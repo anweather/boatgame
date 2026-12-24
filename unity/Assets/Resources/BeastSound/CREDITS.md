@@ -1,64 +1,38 @@
 # The recordings the animals people keep are heard in (#99)
 
-Every one was released under CC0 1.0 on freesound: no credit is owed, and it is given gladly. Cut by `tools/sound/beasts.py` from
-`docs/research/sound/beasts/beasts.json`.
+Every one is in the public domain or under CC0 1.0, from archive.org, which lets a program read it: no credit is owed, and it is given
+gladly. Cut by `tools/sound/beasts.py` from `docs/research/sound/beasts/beasts.json`.
 
 **Dog: bark**
 
-- "Single Dog Bark" by kwahmah_02, https://freesound.org/s/277058/ (CC0 1.0)
-- "single bark - small to medium dog" by haulaway, https://freesound.org/s/630648/ (CC0 1.0)
-
-**Dog: groan**
-
-- "Dog groan.wav" by eZZin, https://freesound.org/s/683970/ (CC0 1.0)
-- "Dog Groan" by qubodup, https://freesound.org/s/827669/ (CC0 1.0)
-
-**Dog: sigh**
-
-- "18-SuspiroPerritoYMiniGuau.wav" by Caap, https://freesound.org/s/427172/ (CC0 1.0)
+- "Red Library: Animals Dogs, R24-15 Dog Barking" by the USC Cinema and Sunset Editorial collections, https://archive.org/details/Red_Library_Animals_Dogs (CC0 1.0)
 
 **Dog: shake**
 
-- "Dog shake.wav" by jedg, https://freesound.org/s/505822/ (CC0 1.0)
-- "Dog_Ear_Flap_Edited.wav" by AmberdeMeillon, https://freesound.org/s/443042/ (CC0 1.0)
-
-**Dog: scratch**
-
-- "Dog scratching and shaking" by peridactyloptrix, https://freesound.org/s/237123/ (CC0 1.0)
-
-**Dog: claws**
-
-- "Puppy Claws 2.wav" by Unknown_Audio, https://freesound.org/s/386063/ (CC0 1.0)
-
-**Dog: tail**
-
-- "Dog wagging tail" by tallandtrue, https://freesound.org/s/657779/ (CC0 1.0)
-
-**Dog: snore**
-
-- "dog snoring.wav" by ruthdt98, https://freesound.org/s/406814/ (CC0 1.0)
+- "Wet Dog Shaking" by Albert Murillo, https://archive.org/details/wet-dog-shaking (CC0 1.0)
 
 **Hen: talk**
 
-- "Chicken clucking" by Breviceps, https://freesound.org/s/456803/ (CC0 1.0)
-- "Chicken Talk.wav" by Zajjman, https://freesound.org/s/406094/ (CC0 1.0)
+- "Słoneczna 11, 62-002 Zlotniki, Polska - chicken den" by maciej janasik, https://archive.org/details/aporee_64058_73872 (Public Domain Mark 1.0)
+- "7245 Laren, Nederland - Henhouse" by Thijs Geritz, https://archive.org/details/aporee_28793_33167 (Public Domain Mark 1.0)
+- "Red Library: Animals Birds, R05-05 Chickens Clucking" by the USC Cinema and Sunset Editorial collections, https://archive.org/details/Red_Library_Animals_Birds (CC0 1.0)
 
 **Hen: squawk**
 
-- "Chicken Talk.wav" by Zajjman, https://freesound.org/s/406094/ (CC0 1.0)
+- "Red Library: Animals Birds, R05-05 Chickens Clucking" by the USC Cinema and Sunset Editorial collections, https://archive.org/details/Red_Library_Animals_Birds (CC0 1.0)
 
 **Cock: crow**
 
-From the takes in `../LivingSound`:
-
-- "Cock Rooster Cockerel Scream Sound.wav" by , https://freesound.org/s/411424/ (CC0 1.0)
-- "Morning rooster crow" by , https://freesound.org/s/719773/ (CC0 1.0)
-- "Rooster Crow 1" by , https://freesound.org/s/435508/ (CC0 1.0)
-- "Rooster" by , https://freesound.org/s/448132/ (CC0 1.0)
+- "Am Rohrbusch, Lübars, Berlin, Germany - Rooster" by Peter Stets, https://archive.org/details/aporee_66561_76966 (Public Domain Mark 1.0)
 
 **Goat: bleat**
 
-From the takes in `../LivingSound`:
+- "SSE Library: ANIMALS, Single goat calling out" by the USC Cinema and Sunset Editorial collections, https://archive.org/details/SSE_Library_ANIMALS (CC0 1.0)
 
-- "Baby goat bleating" by , https://freesound.org/s/200333/ (CC0 1.0)
-- "Single Goat Bleating 2x" by , https://freesound.org/s/581240/ (CC0 1.0)
+**Pig: grunt**
+
+- "Red Library: Animals Farm, R01-40 Pigs Snorting and Squealing" by the USC Cinema and Sunset Editorial collections, https://archive.org/details/Red_Library_Animals_Farm (CC0 1.0)
+
+**Cat: mew**
+
+- "Corniglia, street towards marina - cat" by maciej janasik, https://archive.org/details/aporee_25263_29299 (Public Domain Mark 1.0)

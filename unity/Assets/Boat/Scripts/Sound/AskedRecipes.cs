@@ -10,6 +10,11 @@ public static class AskedRecipes
         ("Animals", new SoundRecipe("Hen: squawk", 0.9f, 613u, (ref Maker m) => YardRecipes.Squawk(ref m))),
         ("Animals", new SoundRecipe("Dog: bark", 0.45f, 617u, (ref Maker m) => YardRecipes.Bark(ref m))),
         ("Animals", new SoundRecipe("Dog: claws", 0.12f, 619u, (ref Maker m) => YardRecipes.Claws(ref m))),
+        ("Animals", new SoundRecipe("Dog: tail", 0.2f, 631u, (ref Maker m) => YardRecipes.Tail(ref m))),
+        ("Animals", new SoundRecipe("Dog: scratch", 0.8f, 641u, (ref Maker m) => YardRecipes.Scratch(ref m))),
+        ("Animals", new SoundRecipe("Dog: sigh", 1.3f, 643u, (ref Maker m) => YardRecipes.Sigh(ref m))),
+        ("Animals", new SoundRecipe("Dog: asleep", 3f, 647u, (ref Maker m) => YardRecipes.Asleep(ref m, 1.1f, 1.5f, 0.2f, 31f))),
+        ("Animals", new SoundRecipe("Pig: asleep", 3.8f, 653u, (ref Maker m) => YardRecipes.Asleep(ref m, 1.4f, 1.9f, 0.1f, 23f))),
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
         ("Game", new SoundRecipe("Fire: hiss", 1.7f, 509u, (ref Maker m) =>

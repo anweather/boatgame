@@ -502,6 +502,60 @@ public class VillageBeastsTests
         Assert.That(gone - t, Is.InRange(8f, 40f));
     }
 
+    static List<(string name, float at)> Heard(VillageBeasts v, float from, float to)
+    {
+        var all = new List<(string, float)>();
+        for (float t = from; t < to; t += 0.1f) v.Crossed(t, t + 0.1f, (name, _, _) => all.Add((name, t)));
+        return all;
+    }
+
+    [Test]
+    public void EveryOneOfTheirSoundsIsARecordingOrMade()
+    {
+        foreach (string name in BeastSounds.All) Assert.IsTrue(BeastTakes.Find(name) != null || AskedRecipes.All.Any(a => a.recipe.name == name), name);
+        foreach (var t in BeastTakes.All) CollectionAssert.Contains(BeastSounds.All, t.name);
+    }
+
+    [Test]
+    public void ThePigGruntsAtHisBowlAndBreathesAsleep()
+    {
+        float bowl = fair.bowls[0];
+        var atIt = Heard(fair, bowl, bowl + 45f).Where(h => h.name == BeastSounds.Grunt).ToArray();
+        Assert.That(atIt.Length, Is.InRange(3, 14));
+        var asleep = Heard(fair, 1f * Hour, 1f * Hour + 240f);
+        TestContext.Out.WriteLine($"{atIt.Length} grunts at a bowl, {asleep.Count(h => h.name == BeastSounds.PigAsleep)} breaths in four minutes of the night");
+        Assert.IsEmpty(asleep.Where(h => h.name == BeastSounds.Grunt));
+        Assert.That(asleep.Count(h => h.name == BeastSounds.PigAsleep), Is.InRange(4, 48));
+    }
+
+    [Test]
+    public void TheCatSaysOneThingAndOnlyOverAFish()
+    {
+        var v = Made();
+        Assert.IsEmpty(Heard(v, 0f, 24f * Hour).Where(h => h.name == BeastSounds.Mew));
+        Beast came = null;
+        float t = 0f;
+        for (float hour = 8f; hour < 17f && came != v.cat; hour += 0.1f)
+        {
+            v = Made();
+            t = hour * Hour;
+            var roof = v.CatsRoofs.FirstOrDefault(r => r.from < t && t < r.to).at;
+            if (roof != null) came = v.Fish(Flat(roof.foot), t);
+        }
+        Assert.AreSame(v.cat, came);
+        Assert.AreEqual(1, Heard(v, t, t + 60f).Count(h => h.name == BeastSounds.Mew));
+    }
+
+    [Test]
+    public void AWholeDayIsMostlyQuiet()
+    {
+        var all = Heard(fair, 0f, 24f * Hour);
+        foreach (var g in all.GroupBy(h => h.name).OrderBy(g => g.Key)) TestContext.Out.WriteLine($"{g.Key}: {g.Count()} in a day of {24f * Hour:0} s");
+        var crows = all.Where(h => h.name == BeastSounds.Crow).Select(h => h.at).ToArray();
+        Assert.AreEqual(fair.crows.Count, crows.Length);
+        for (int k = 1; k < crows.Length; k++) Assert.Greater(crows[k] - crows[k - 1], 20f, "one cock, never answered");
+    }
+
     static void Smooth(VillageBeasts v, int k, float from, float to, float most)
     {
         Vector3? was = null;

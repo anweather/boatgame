@@ -397,6 +397,7 @@ public sealed partial class VillageBeasts
         }
         Claws(was, now, heard);
         Dogs(was, now, In, heard);
+        PigAndCat(was, now, In, heard);
         for (int g = 0; g < goats.Count; g++) Bleats(goats[g], g, was, now, heard);
     }
 
@@ -408,12 +409,21 @@ public sealed partial class VillageBeasts
         var at = n.at;
         bool down = BeastMoves.Down(n.stay.does) && n.was != null && dogOut < 0.1f;
         float from = now - n.into;
-        if (down && In(from + 3.4f)) heard(BeastSounds.Groan, at, 0.8f);
+        if (down && In(from + 3.4f)) heard(BeastSounds.Sigh, at, 0.75f);
         if (BeastMoves.Down(n.stay.does) && n.next != null && In(now + n.left - 0.55f)) heard(BeastSounds.Shake, at, 0.8f);
-        if (n.stay.does == BeastDoes.Scratch && n.into > 1f && n.left > 1f && Reached(was, now, 0.9f, 0f)) heard(BeastSounds.Scratch, at, 0.8f);
-        if (down && n.into > 25f && Mathf.Abs(n.stay.lies) == AshoreShapes.FlatOut && fond <= 0f && U(Mathf.FloorToInt(now / 30f), 64) < 0.5f && Reached(was, now, 4.2f, 0f)) heard(BeastSounds.Snore, at, 0.7f);
-        if (In(liftedAt + 0.3f) || fond > 0.7f && HandsOnHim > 0 && belly < 0.3f && Reached(was, now, 0.38f, 0f) && Mathf.Sin(now * 0.9f) > -0.3f) heard(BeastSounds.Tail, at, 0.8f);
+        if (n.stay.does == BeastDoes.Scratch && n.into > 1f && n.left > 1f && Reached(was, now, 0.9f, 0f)) heard(BeastSounds.Scratch, at, 0.6f + 0.35f * U(Mathf.FloorToInt(now / 0.9f), 67));
+        if (down && n.into > 25f && Mathf.Abs(n.stay.lies) == AshoreShapes.FlatOut && fond <= 0f && U(Mathf.FloorToInt(now / 30f), 64) < 0.5f && Reached(was, now, 4.2f, 0f)) heard(BeastSounds.DogAsleep, at, 0.55f + 0.3f * U(Mathf.FloorToInt(now / 4.2f), 68));
+        if (In(liftedAt + 0.3f) || fond > 0.7f && HandsOnHim > 0 && belly < 0.3f && Reached(was, now, 0.38f, 0f) && Mathf.Sin(now * 0.9f) > -0.3f) heard(BeastSounds.Tail, at, 0.6f + 0.35f * U(Mathf.FloorToInt(now / 0.38f), 69));
         if (belly > 0.6f && bellyWas <= 0.6f && Reached(was, now, 1f / PerSecond, 0f)) heard(BeastSounds.Sigh, at, 0.9f);
+    }
+
+    void PigAndCat(float was, float now, System.Func<float, bool> In, System.Action<string, Vector3, float> heard)
+    {
+        var p = At(pig, now);
+        if (p.stay.does is BeastDoes.Beg or BeastDoes.Eat && Reached(was, now, BeastSounds.GruntsEvery, 0f) && U(Mathf.FloorToInt(now / BeastSounds.GruntsEvery), 70) < 0.55f) heard(BeastSounds.Grunt, p.at, 0.55f + 0.4f * U(Mathf.FloorToInt(now / BeastSounds.GruntsEvery), 71));
+        if (BeastMoves.Down(p.stay.does) && p.into > 12f && U(Mathf.FloorToInt(now / 30f), 72) < 0.5f && Reached(was, now, 5.1f, 0f)) heard(BeastSounds.PigAsleep, p.at, 0.55f + 0.3f * U(Mathf.FloorToInt(now / 5.1f), 73));
+        var c = At(cat, now);
+        if (c.stay.does == BeastDoes.Eat && In(now - c.into + 0.4f)) heard(BeastSounds.Mew, c.at, 0.7f + 0.3f * U(Mathf.FloorToInt(now), 74));
     }
 
     void Bleats(Beast g, int k, float was, float now, System.Action<string, Vector3, float> heard)
@@ -435,20 +445,23 @@ public sealed partial class VillageBeasts
 
 public static class BeastSounds
 {
-    public const string Crow = "Cock: crow", HenTalk = "Hen: talk", Squawk = "Hen: squawk", Bark = "Dog: bark", Claws = "Dog: claws", Tail = "Dog: tail", Groan = "Dog: groan", Sigh = "Dog: sigh", Shake = "Dog: shake", Scratch = "Dog: scratch", Snore = "Dog: snore", Bleat = "Goat: bleat";
+    public const string Crow = "Cock: crow", HenTalk = "Hen: talk", Squawk = "Hen: squawk", Bark = "Dog: bark", Claws = "Dog: claws", Tail = "Dog: tail", Sigh = "Dog: sigh", Shake = "Dog: shake", Scratch = "Dog: scratch", DogAsleep = "Dog: asleep", Bleat = "Goat: bleat", Grunt = "Pig: grunt", PigAsleep = "Pig: asleep", Mew = "Cat: mew";
+    public const float GruntsEvery = 1.7f;
 
-    public static readonly string[] All = { Crow, HenTalk, Squawk, Bark, Claws, Tail, Groan, Sigh, Shake, Scratch, Snore, Bleat };
+    public static readonly string[] All = { Crow, HenTalk, Squawk, Bark, Claws, Tail, Sigh, Shake, Scratch, DogAsleep, Bleat, Grunt, PigAsleep, Mew };
 
     public static (float loud, float near, float far) Heard(string name) => name switch
     {
         Bark => (0.8f, 3f, 160f),
-        Groan => (0.3f, 1.2f, 16f),
         Sigh => (0.3f, 1f, 10f),
         Shake => (0.4f, 1.2f, 22f),
         Scratch => (0.28f, 1.2f, 14f),
         Claws => (0.2f, 1.2f, 16f),
         Tail => (0.42f, 1.2f, 20f),
-        Snore => (0.16f, 0.8f, 7f),
+        DogAsleep => (0.16f, 0.8f, 7f),
+        Grunt => (0.4f, 1.5f, 30f),
+        PigAsleep => (0.2f, 0.9f, 9f),
+        Mew => (0.35f, 1.5f, 26f),
         HenTalk => (0.35f, 1.5f, 28f),
         Squawk => (0.7f, 2f, 70f),
         Crow => (0.75f, 6f, 260f),

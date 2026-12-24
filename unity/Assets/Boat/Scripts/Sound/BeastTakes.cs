@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// What the animals people keep are heard in (#99), as plain data: each voice's file and how many takes it has in Resources/BeastSound (cut by tools/sound/beasts.py from free recordings) and which take the next one is, never the same twice running. A voice with no recording yet is not here, and is silent.
+// What the animals people keep are heard in (#99), as plain data: each voice's file and how many takes it has in Resources/BeastSound (cut by tools/sound/beasts.py from free recordings) and which take the next one is, never the same twice running. A sound with no recording here is made (YardRecipes).
 public sealed class BeastTake
 {
     public string name, file;
@@ -15,18 +15,14 @@ public static class BeastTakes
 
     public static readonly BeastTake[] All =
     {
-        Of("Dog: bark", "dog-bark", 2),
-        Of("Dog: groan", "dog-groan", 2),
-        Of("Dog: sigh", "dog-sigh", 1),
+        Of("Dog: bark", "dog-bark", 3),
         Of("Dog: shake", "dog-shake", 2),
-        Of("Dog: scratch", "dog-scratch", 2),
-        Of("Dog: claws", "dog-claws", 4),
-        Of("Dog: tail", "dog-tail", 4),
-        Of("Dog: snore", "dog-snore", 1),
         Of("Hen: talk", "hen-talk", 5),
         Of("Hen: squawk", "hen-squawk", 2),
         Of("Cock: crow", "cock-crow", 3),
-        Of("Goat: bleat", "goat-bleat", 2),
+        Of("Goat: bleat", "goat-bleat", 3),
+        Of("Pig: grunt", "pig-grunt", 5),
+        Of("Cat: mew", "cat-mew", 2),
     };
 
     static readonly Dictionary<string, BeastTake> byName = ByName();

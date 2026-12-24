@@ -1,4 +1,4 @@
-// The voices of the animals people keep (#99, YardRecipes), by number, for nobody has listened: the cock's last note the longest and falling, the hen's talk softer in its middle than her squawk, the bark one and short, the claws a tick over the wood's own knock.
+// The voices of the animals people keep (#99, YardRecipes), by number, for nobody has listened: the cock's last note the longest and falling, the hen's talk softer in its middle than her squawk, the bark one and short, the claws a tick over the wood's own knock; what is made of wood and noise has no note in it, and no take came from a place that refuses a program.
 using System;
 using NUnit.Framework;
 
@@ -69,5 +69,31 @@ public class BeastVoicesTests
         Assert.That(Sounds(bark), Is.InRange(0.15f, 0.35f), "once, and short");
         Assert.Less(Sounds(claws), 0.09f);
         TestContext.Out.WriteLine($"middles: the crow's pitch {high:0} falling to {low:0} Hz, talk {Middle(talk, 0.86f, 1.2f):0}, squawk {Middle(squawk, 0.35f, 0.7f):0}, bark {Middle(bark, 0.02f, 0.25f):0}");
+    }
+
+    [TestCase("BeastSound")]
+    [TestCase("SoundParts")]
+    public void NoneCameFromAPlaceThatRefuses(string folder)
+    {
+        var d = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!System.IO.Directory.Exists(System.IO.Path.Combine(d.FullName, "unity", "Assets", "Resources"))) d = d.Parent;
+        StringAssert.DoesNotContain("freesound", System.IO.File.ReadAllText(System.IO.Path.Combine(d.FullName, "unity", "Assets", "Resources", folder, "CREDITS.md")));
+    }
+
+    [Test]
+    public void WhatIsMadeStartsAndEndsInSilenceAndIsLow()
+    {
+        foreach (var (name, below) in new[] { ("Dog: tail", 700.0), ("Dog: sigh", 2600.0), ("Dog: asleep", 3000.0), ("Pig: asleep", 2600.0), ("Dog: scratch", 5200.0) })
+        {
+            float[] d = Of(name);
+            float most = 0f;
+            foreach (float x in d) most = Math.Max(most, Math.Abs(x));
+            double middle = Middle(d, 0.01f, d.Length / (float)Noise.Rate - 0.01f);
+            TestContext.Out.WriteLine($"{name}: peak {most:0.00}, middle {middle:0} Hz, heard {Sounds(d):0.00} s");
+            Assert.That(most, Is.InRange(0.12f, 1f), name);
+            Assert.Less(Math.Abs(d[0]), 0.02f, name);
+            Assert.Less(Math.Abs(d[d.Length - 1]), 0.02f, name);
+            Assert.Less(middle, below, name);
+        }
     }
 }

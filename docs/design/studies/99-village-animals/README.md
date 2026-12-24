@@ -15,7 +15,7 @@ kit bench from where a person stands. **None of it has been run by Unity**: it c
   the other goes up on the old man's bench when nobody sits on it (12:38 on a fair day), and both stand in what shade their ropes reach at noon.
 - **A hand on the dog:** one, and he looks round and his tail beats the boards; two (one friend's, or two friends' one each), and after a second and a half he rolls on his
   back and a hind leg runs. Let go, and he waits five seconds for more.
-- **What is heard** is from free recordings (`unity/Assets/Resources/BeastSound/CREDITS.md`). The pig and the cat have none.
+- **What is heard** is from free recordings (`unity/Assets/Resources/BeastSound/CREDITS.md`). What is made of wood and noise, and why: `docs/research/sound/beasts/README.md`.
 - **Real ones looked at:** only photographs of dogs curled and lying like a sphinx; the photograph sites turned the rest away. Village dogs, fowl and goats are from what is known of them.
 
 `second.jpg` is the set the last strangers' words were mended by; `pet-two.gif`, `scratch.gif`, `goat-rears.gif` and `getting-up.gif` are the new films. The other films show the first

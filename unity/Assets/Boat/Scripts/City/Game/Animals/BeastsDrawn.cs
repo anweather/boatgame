@@ -34,6 +34,7 @@ public sealed class BeastsDrawn
     readonly List<Vector3> others = new();
     readonly List<(int which, int hands, int deed, bool take, int who, Vector2 at, double clock)> told = new();
     readonly GameObject body;
+    Vector3 ear;
 
     public Beasts Herd => herd;
 
@@ -56,7 +57,6 @@ public sealed class BeastsDrawn
         lies.height = 0.85f;
         lies.center = new Vector3(0f, 0.12f, 0f);
         body.SetActive(false);
-        foreach (string name in BeastSounds.All) Sounds.Ready(name);
     }
 
     public void Dispose()
@@ -137,7 +137,7 @@ public sealed class BeastsDrawn
         if (home != null)
         {
             Fish(t);
-            Voices(t);
+            Voices(t, eye);
             Lies(t);
         }
         was = t;
@@ -250,8 +250,11 @@ public sealed class BeastsDrawn
         }
     }
 
-    void Voices(float t)
+    void Voices(float t, Vector3 eye)
     {
+        ear = eye;
+        if (float.IsNaN(was))
+            foreach (string name in BeastSounds.All) Sounds.Ready(name);
         if (!float.IsNaN(was)) home.Crossed(was, t, Asked);
         int to = home.TalksToHim(t);
         if (to == saysTo) return;
@@ -263,9 +266,10 @@ public sealed class BeastsDrawn
 
     static readonly HumNote[] Said = { new(0f, 0.16f, 1.12f, 0.6f, true, false, 'h', 'e'), new(0.2f, 0.13f, 1f, 0.45f, false, false, 'l', 'o'), new(0.42f, 0.3f, 0.86f, 0.6f, true, true, 'b', 'o') };
 
-    static void Asked(string name, Vector3 at, float loud)
+    void Asked(string name, Vector3 at, float loud)
     {
         var (much, near, far) = BeastSounds.Heard(name);
+        if ((at - ear).sqrMagnitude > far * far) return;
         Sounds.Once(name, at + Vector3.up * 0.3f, loud * much, 0.94f + 0.12f * Mathf.Repeat(loud * 7.3f, 1f), near, far);
     }
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The voices of the animals people keep (#99) as plain sums: the cock's four notes, the last one long and falling; the hen's talk, short clucks and now and then one drawn out; her squawk; an old dog's one hoarse bark; and his claws on planks. Each voice is a buzz of harmonics through the hollows of a throat, so it is somebody and not a whistle.
+// The voices of the animals people keep (#99) as plain sums: the cock's four notes, the last one long and falling; the hen's talk, short clucks and now and then one drawn out; her squawk; an old dog's one hoarse bark; his claws on planks. What needs no recording is made of wood and noise: his tail on the boards, his scratching, a breath let go, and the breath of a dog and a pig asleep. Each voice is a buzz of harmonics through the hollows of a throat, so it is somebody and not a whistle.
 public static class YardRecipes
 {
     static float Buzz(float turns, float hz, float low, float wide, float high, float wideHigh)
@@ -85,5 +85,43 @@ public static class YardRecipes
             sum += (0.34f - 0.07f * k) * (Noise.Knock(t, 3350f + 720f * k, 0.004f) + 0.7f * Noise.Knock(t, 5100f - 410f * k, 0.003f) + (t > 0f ? 0.3f * white * Noise.Decay(t, 0.0015f) : 0f));
         }
         return sum + 0.4f * Noise.Knock(m.t, 215f, 0.018f) + 0.2f * Noise.Knock(m.t, 540f, 0.009f);
+    }
+
+    public static float Tail(ref Maker m)
+    {
+        m.a += (m.White() - m.a) * 0.12f;
+        float t = m.t - 0.004f;
+        return 0.6f * Noise.Knock(t, 128f, 0.035f) + 0.32f * Noise.Knock(t, 231f, 0.022f) + 0.14f * Noise.Knock(t, 517f, 0.009f) + (t > 0f ? 1.1f * m.a * Noise.Decay(t, 0.02f) : 0f);
+    }
+
+    public static float Scratch(ref Maker m)
+    {
+        float white = m.White(), sum = 0f;
+        m.a += (white - m.a) * 0.5f;
+        m.b += (white - m.b) * 0.09f;
+        for (int k = 0; k < 5; k++)
+        {
+            float t = m.t - 0.01f - 0.142f * k - 0.009f * (k % 2);
+            sum += (0.8f + 0.2f * (k % 3) / 2f) * Swell(t, 0.095f, 0.02f, 0.06f) * (m.a - m.b) * (0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 88f * t)) + 0.16f * Noise.Knock(t - 0.07f, 96f, 0.02f);
+        }
+        return 0.7f * sum;
+    }
+
+    public static float Sigh(ref Maker m)
+    {
+        float t = m.t - 0.01f, white = m.White();
+        m.a += (white - m.a) * Mathf.Lerp(0.22f, 0.07f, Mathf.Clamp01(t / 1.1f));
+        m.b += (m.a - m.b) * 0.03f;
+        return 2.4f * Swell(t, 1.2f, 0.09f, 0.95f) * (m.a - m.b);
+    }
+
+    public static float Asleep(ref Maker m, float drawn, float let, float dark, float flutter)
+    {
+        const float Rest = 0.25f;
+        float white = m.White(), t = m.t - 0.01f, u = t - drawn - Rest;
+        m.a += (white - m.a) * (u < 0f ? dark : dark * 0.6f);
+        m.b += (m.a - m.b) * 0.03f;
+        float late = Mathf.Clamp01((t - 0.35f * drawn) / (0.4f * drawn)), rough = 1f - 0.6f * late * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * flutter * t));
+        return 2.2f * (m.a - m.b) * (Swell(t, drawn, 0.6f * drawn, 0.25f * drawn) * rough + 0.8f * Swell(u, let, 0.15f * let, 0.8f * let));
     }
 }

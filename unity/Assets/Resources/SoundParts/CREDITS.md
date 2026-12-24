@@ -5,29 +5,27 @@ Every one is in the public domain or under CC0 1.0: no credit is owed, and it is
 
 ## sea
 
-- "Sailboat, cockpit at 12kn wind speed" by borralbi, https://freesound.org/s/371172/ (CC0 1.0)
+- "Q3V6+R8 Plouézec, France - Navigation voilier - 23.04.22" by charleshocepied, https://archive.org/details/aporee_56842_65019 (Public Domain Mark 1.0)
 
 ## surf
 
-- "WATRSurf-Gulf of Mexico_Sunrise at Perdido Pass, Medium Size Breaking Waves" by treytatum3, https://freesound.org/s/813318/ (CC0 1.0)
+- "Beach entry 13, Władysławowo, Poland - 1197 sea waves close (AB)" by Piotrek Zyla, https://archive.org/details/aporee_66182_76513 (Public Domain Mark 1.0)
 
 ## rain-light
 
-- "Rain light 2 (rural)" by jmbphilmes, https://freesound.org/s/200273/ (CC0 1.0)
+- "Pačkėnai, Lithuania, rain in the forest" by alas23/sala, https://archive.org/details/aporee_47589_54069 (Public Domain Mark 1.0)
 
 ## rain-heavy
 
-- "Rain heavy 2 (rural)" by jmbphilmes, https://freesound.org/s/200272/ (CC0 1.0)
-- "Heavy Rain" by EricsSoundschmiede, https://freesound.org/s/666624/ (CC0 1.0)
+- "Šmiti, Latvia, balcony, heavy rain" by alas23/sala, https://archive.org/details/aporee_61123_70270 (Public Domain Mark 1.0)
 
 ## stream
 
-- "Large brook, creek, stream, water sound." by SamsterBirdies, https://freesound.org/s/584270/ (CC0 1.0)
-- "Creek - Moderate Flow" by easy_thunder, https://freesound.org/s/264180/ (CC0 1.0)
+- "Burg-Reuland, Belgien - Small stream at the bicycle trail" by Frank Schulte, https://archive.org/details/aporee_14329_16680 (Public Domain Mark 1.0)
 
 ## falls
 
-- "Hidden waterfall.WAV" by BassmanJourney, https://freesound.org/s/632107/ (CC0 1.0)
+- "Koseška korita, Kobarid, Slovenia - Waterfall Brusnik" by Bojan Marusic, https://archive.org/details/aporee_57160_65424 (Public Domain Mark 1.0)
 
 ## wind
 
@@ -35,7 +33,7 @@ Every one is in the public domain or under CC0 1.0: no credit is owed, and it is
 
 ## fire
 
-- "Campfire Close Crackling Sticks.mp3" by FunWithSound, https://freesound.org/s/588401/ (CC0 1.0)
+- "Buryanek State Recreation Area - Camp Fire" by Matt Todd, https://archive.org/details/aporee_57170_65434 (Public Domain Mark 1.0)
 
 # The town in the caps (docs/research/sound/cap-town.json, tools/sound/town.py; the clips are in ../TownSound)
 

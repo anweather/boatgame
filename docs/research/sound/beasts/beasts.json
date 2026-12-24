@@ -3,142 +3,135 @@
  "clips": {
   "dog-bark": {
    "name": "Dog: bark",
-   "floor": 120,
-   "longest": 0.6,
-   "from": [
-    [
-     "277058",
-     1
-    ],
-    [
-     "630648",
-     1
-    ]
-   ]
-  },
-  "dog-groan": {
-   "name": "Dog: groan",
-   "floor": 70,
-   "longest": 1.4,
-   "from": [
-    [
-     "683970",
-     1
-    ],
-    [
-     "827669",
-     1
-    ]
-   ]
-  },
-  "dog-sigh": {
-   "name": "Dog: sigh",
-   "floor": 150,
-   "longest": 1.0,
-   "from": [
-    [
-     "427172",
-     1
-    ]
+   "floor": 140,
+   "sources": [
+    {
+     "item": "Red_Library_Animals_Dogs",
+     "file": "R24-15-Dog Barking.wav",
+     "title": "Red Library: Animals Dogs, R24-15 Dog Barking",
+     "by": "the USC Cinema and Sunset Editorial collections",
+     "licence": "CC0 1.0",
+     "cuts": [[4.62, 5.02], [16.9, 17.36], [23.54, 23.92]]
+    }
    ]
   },
   "dog-shake": {
    "name": "Dog: shake",
    "floor": 120,
-   "longest": 1.3,
-   "from": [
-    [
-     "505822",
-     1
-    ],
-    [
-     "443042",
-     1
-    ]
-   ]
-  },
-  "dog-scratch": {
-   "name": "Dog: scratch",
-   "floor": 200,
-   "longest": 1.2,
-   "from": [
-    [
-     "237123",
-     2
-    ]
-   ]
-  },
-  "dog-claws": {
-   "name": "Dog: claws",
-   "floor": 300,
-   "longest": 0.14,
-   "gap": 0.02,
-   "from": [
-    [
-     "386063",
-     4
-    ]
-   ]
-  },
-  "dog-tail": {
-   "name": "Dog: tail",
-   "floor": 60,
-   "longest": 0.3,
-   "from": [
-    [
-     "657779",
-     4
-    ]
-   ]
-  },
-  "dog-snore": {
-   "name": "Dog: snore",
-   "floor": 80,
-   "longest": 1.8,
-   "from": [
-    [
-     "406814",
-     1
-    ]
+   "sources": [
+    {
+     "item": "wet-dog-shaking",
+     "file": "Wet dog shaking.wav",
+     "title": "Wet Dog Shaking",
+     "by": "Albert Murillo",
+     "licence": "CC0 1.0",
+     "cuts": [[0.12, 1.32], [1.92, 3.3]]
+    }
    ]
   },
   "hen-talk": {
    "name": "Hen: talk",
    "floor": 250,
-   "longest": 1.2,
-   "from": [
-    [
-     "456803",
-     3
-    ],
-    [
-     "406094",
-     2
-    ]
+   "sources": [
+    {
+     "item": "aporee_64058_73872",
+     "file": "kuryen.mp3",
+     "title": "Słoneczna 11, 62-002 Zlotniki, Polska - chicken den",
+     "by": "maciej janasik",
+     "licence": "Public Domain Mark 1.0",
+     "cuts": [[2.2, 3.6], [18.3, 20.4]],
+     "ceiling": 5000
+    },
+    {
+     "item": "aporee_28793_33167",
+     "file": "Henhouse17072015.mp3",
+     "title": "7245 Laren, Nederland - Henhouse",
+     "by": "Thijs Geritz",
+     "licence": "Public Domain Mark 1.0",
+     "cuts": [[10.1, 11.75], [12.95, 14.85]],
+     "ceiling": 2600
+    },
+    {
+     "item": "Red_Library_Animals_Birds",
+     "file": "R05-05-Chickens Clucking.wav",
+     "title": "Red Library: Animals Birds, R05-05 Chickens Clucking",
+     "by": "the USC Cinema and Sunset Editorial collections",
+     "licence": "CC0 1.0",
+     "cuts": [[0.28, 1.32]]
+    }
    ]
   },
   "hen-squawk": {
    "name": "Hen: squawk",
    "floor": 300,
-   "longest": 0.8,
-   "loudest": true,
-   "from": [
-    [
-     "406094",
-     2
-    ]
+   "sources": [
+    {
+     "item": "Red_Library_Animals_Birds",
+     "file": "R05-05-Chickens Clucking.wav",
+     "title": "Red Library: Animals Birds, R05-05 Chickens Clucking",
+     "by": "the USC Cinema and Sunset Editorial collections",
+     "licence": "CC0 1.0",
+     "cuts": [[3.4, 3.76], [12.7, 13.2]]
+    }
    ]
   },
   "cock-crow": {
    "name": "Cock: crow",
-   "living": "cock",
-   "many": 3
+   "floor": 350,
+   "sources": [
+    {
+     "item": "aporee_66561_76966",
+     "file": "2502141319BerlinHermsdorfHahn.wav",
+     "title": "Am Rohrbusch, Lübars, Berlin, Germany - Rooster",
+     "by": "Peter Stets",
+     "licence": "Public Domain Mark 1.0",
+     "cuts": [[6.58, 9.05], [72.78, 75.05], [86.0, 88.45]],
+     "ceiling": 7000
+    }
+   ]
   },
   "goat-bleat": {
    "name": "Goat: bleat",
-   "living": "goats",
-   "many": 2,
-   "skip": 2
+   "floor": 250,
+   "sources": [
+    {
+     "item": "SSE_Library_ANIMALS",
+     "file": "FARM/ANMLFarm_Single goat calling out_CS_USC.wav",
+     "title": "SSE Library: ANIMALS, Single goat calling out",
+     "by": "the USC Cinema and Sunset Editorial collections",
+     "licence": "CC0 1.0",
+     "cuts": [[18.55, 19.95], [24.55, 25.65], [41.3, 42.5]]
+    }
+   ]
+  },
+  "pig-grunt": {
+   "name": "Pig: grunt",
+   "floor": 130,
+   "sources": [
+    {
+     "item": "Red_Library_Animals_Farm",
+     "file": "R01-40-Pigs Snorting and Squealing.wav",
+     "title": "Red Library: Animals Farm, R01-40 Pigs Snorting and Squealing",
+     "by": "the USC Cinema and Sunset Editorial collections",
+     "licence": "CC0 1.0",
+     "cuts": [[7.74, 8.26], [9.12, 9.5], [19.38, 19.86], [20.86, 21.32], [22.34, 22.68]]
+    }
+   ]
+  },
+  "cat-mew": {
+   "name": "Cat: mew",
+   "floor": 420,
+   "sources": [
+    {
+     "item": "aporee_25263_29299",
+     "file": "whistlecat.mp3",
+     "title": "Corniglia, street towards marina - cat",
+     "by": "maciej janasik",
+     "licence": "Public Domain Mark 1.0",
+     "cuts": [[4.68, 5.42], [12.92, 13.75]],
+     "ceiling": 9000
+    }
+   ]
   }
  }
 }
