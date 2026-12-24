@@ -1112,18 +1112,41 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     Texture2D wildsShown;
     [System.NonSerialized] float[] wildsPx;
-    [System.NonSerialized] CloudWilds wildsWere;
+    [System.NonSerialized] CloudWilds wildsBefore;
+    [System.NonSerialized] int wildsX, wildsZ;
+    [System.NonSerialized] bool wildsKnown, wildsOfTwo;
 
     void Wilds(bool gathered)
     {
+        bool known = wildsKnown && mapBlend.CornerX == wildsX && mapBlend.CornerZ == wildsZ;
+        wildsKnown = gathered;
         if (!gathered)
         {
             SetT(WildsId, Texture2D.blackTexture);
             return;
         }
         wildsPx ??= new float[bake.wilds.Length];
-        System.Array.Copy(bake.wilds, wildsPx, wildsPx.Length);
-        if (mapBlend.FromShown) (wildsWere ??= new CloudWilds()).Fill(mapBlend.FromWeather, mapBlend.FromSheets, MapSize, wildsPx, true);
+        wildsBefore ??= new CloudWilds();
+        wildsOfTwo = mapBlend.FromShown;
+        if (wildsOfTwo && !known) wildsBefore.Fill(mapBlend.FromWeather, mapBlend.FromSheets, MapSize);
+        if (wildsOfTwo) wildsBefore.And(bake.wild);
+        else wildsBefore.Same(bake.wild);
+        wildsBefore.Into(wildsPx);
+        wildsBefore.Same(bake.wild);
+        (wildsX, wildsZ) = (mapBlend.CornerX, mapBlend.CornerZ);
+        WildsShown();
+    }
+
+    void WildsSettled()
+    {
+        if (!wildsKnown || !wildsOfTwo) return;
+        wildsOfTwo = false;
+        wildsBefore.Into(wildsPx);
+        WildsShown();
+    }
+
+    void WildsShown()
+    {
         if (wildsShown == null)
             wildsShown = new Texture2D(CloudWilds.Cells, CloudWilds.Cells, TextureFormat.RGBAFloat, false, true)
             {
@@ -1285,6 +1308,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         sheetsShown = Shown(sheetsShown, "Cloud region sheets shown", mapBlend.Sheets);
         SetT(RegionId, regionShown);
         SetT(Region2Id, sheetsShown);
+        if (mapBlend.Settled) WildsSettled();
     }
 
     static Texture2D Shown(Texture2D tex, string name, uint[] data)

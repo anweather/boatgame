@@ -1036,6 +1036,7 @@ static float CloudSeenAt = CloudSeenNowhere;
 #include "CloudGold.hlsl"
 
 static const float SeaValleyDark = 0.35, SeaValleyRise = 1.6, SeaValleyHeight = 1400.0;
+static const float NoonShadeEnough = FluffNoonDeepest / (1.0 + FluffShade);
 static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85, RimWholeFrom = 0.5;
 
 float RimComesIn()
@@ -1083,6 +1084,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     LandAlongRay(d, camera);
     CastKnown = _CloudFluff > 0.0;
     BodiesMarched = AnyBodyMarched();
+    bool highSun = _CloudFluff >= 1.0 && stands >= 0.7 && max(max(_CloudGold.x, _Afterglow.x), max(rim, Silver)) <= 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
@@ -1146,6 +1148,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         float local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
         float3 castSpot = 0.0, toFlash = 0.0;
         bool farHeap = false, shown = false;
+        float shadeEnough = AnyHeight;
         int flashes = 0;
         TowardLight toward = (TowardLight)0;
         [loop] for (int asked = 0; asked <= toward.samples + flashes; asked++)
@@ -1168,7 +1171,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             [branch] if (!above) met = Density(at, onRay ? t : -1.0, l, s);
             [branch] if (!onRay)
             {
-                if (lighting) LightMet(toward, met, asked - 1);
+                if (lighting)
+                {
+                    LightMet(toward, met, asked - 1);
+                    if (toward.depth * _CloudDensity >= shadeEnough) break;
+                }
                 else flashDepth += met * lerp(1.0, StormFlashThick, saturate(_CloudFluff) * s);
                 continue;
             }
@@ -1212,6 +1219,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             toFlash = FlashSource(p) - p;
             flashAway = length(toFlash);
             flashes = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? 3 : 0;
+            shadeEnough = highSun && storm <= 0.0 && cast <= 0.0 && !farHeap && flashes == 0 ? NoonShadeEnough : AnyHeight;
         }
         [branch] if (!shown) continue;
         {
