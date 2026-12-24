@@ -211,7 +211,7 @@ export class Cloth {
     const fast = Math.min(1, (w.fast ?? 11) / 11), a = (w.ribbon ?? 0) * 2.6, Blue = [0.04, 0.1, 0.42];
     let p = hangs;
     for (let i = 0; i < 9; i++) {
-      const wave = 0.16 * Math.sin(clock * 13 - i * 0.9) * (0.3 + 0.1 * i), way = [Math.sin(a) + wave * 0.6, -0.25 - 0.8 * (1 - fast) + 0.12 * Math.sin(clock * 9 - i * 0.8), -Math.cos(a) * 0.75], l = Math.hypot(...way), n = p.map((c, k) => c + ((r[k] * way[0] + u[k] * way[1] + f[k] * way[2]) / l) * 0.085), h = 0.022;
+      const wave = 0.16 * Math.sin(clock * 13 - i * 0.9) * (0.3 + 0.1 * i), way = [Math.sin(a) + wave * 0.6, -0.62 - 0.6 * (1 - fast) + 0.12 * Math.sin(clock * 9 - i * 0.8), -Math.cos(a) * 0.75], l = Math.hypot(...way), n = p.map((c, k) => c + ((r[k] * way[0] + u[k] * way[1] + f[k] * way[2]) / l) * 0.1), h = 0.022;
       for (const [q, s, t] of [[p, 1, 1], [n, 1, 1], [n, -1, 1], [p, 1, 1], [n, -1, 1], [p, -1, 1]]) this.put(q.map((c, k) => c + u[k] * h * s), f.map((c) => -c), Blue);
       for (const [q, s] of [[p, 1], [n, 1], [n, -1], [p, 1], [n, -1], [p, -1]]) this.put(q.map((c, k) => c + (r[k] * 0.75 + u[k] * 0.5) * h * s), f.map((c) => -c), Blue);
       p = n;
@@ -230,7 +230,7 @@ export class Cloth {
   hands(w, Bar, L) {
     const { who } = w, skin = who.skin.map((v) => (v / 255) ** 2.2), sleeve = who.look.map((v) => (v / 255) ** 2.2 * 0.55 + 0.03), point = w.point ?? 0;
     for (const side of [-1, 1]) {
-      const p = side > 0 ? point : 0, on = Bar(side * 0.4), out = w.at.map((c, i) => c + w.look[i] * 0.95 + w.r[i] * 0.16 - w.u[i] * 0.12), hand = lerp(on, out, p), elbow = lerp(L([side * 0.5 - (w.lean ?? 0) * 0.05, -0.62, 0.42 - 0.12 * (w.bar ?? 0)]), L([0.4, -0.42, 0.42]), p), wrist = lerp(elbow, hand, 0.84), shoulder = L([side * 0.3, -0.5, -0.05]);
+      const p = side > 0 ? point : 0, on = Bar(side * 0.4), out = w.at.map((c, i) => c + w.look[i] * 0.95 + w.r[i] * 0.16 - w.u[i] * 0.12), hand = lerp(on, out, p), elbow = lerp(L([side * 0.5 - (w.lean ?? 0) * 0.05, -0.62, 0.42 - 0.12 * (w.bar ?? 0)]), L([0.4, -0.42, 0.42]), p), wrist = lerp(elbow, hand, 0.84), shoulder = L([side * 0.36, -0.66, -0.4]);
       this.tube(shoulder, elbow, 0.062, sleeve, { r2: 0.054, sides: 14, caps: true });
       this.tube(elbow, lerp(elbow, wrist, 0.72), 0.053, sleeve, { r2: 0.044, sides: 14, caps: true });
       this.tube(lerp(elbow, wrist, 0.69), lerp(elbow, wrist, 0.735), 0.049, sleeve.map((v) => v * 0.7), { sides: 14, caps: true });

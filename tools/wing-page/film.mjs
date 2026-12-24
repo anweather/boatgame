@@ -79,6 +79,7 @@ else {
   mkdirSync(folder, { recursive: true });
   await Promise.all(Array.from({ length: parts }, (_, i) => new Promise((done, fails) => spawn(process.execPath, [fileURLToPath(import.meta.url), film, '--only', String(i), '--parts', String(parts), '--size', size.join('x'), '--rate', String(rate), '--quick', String(quick)], { stdio: 'inherit' }).on('exit', (c) => (c ? fails(new Error(`part ${i} ended ${c}`)) : done())))));
   const all = readdirSync(folder).sort();
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(rate), '-pattern_type', 'glob', '-i', join(folder, '*.jpg'), '-c:v', 'libx264', '-crf', '25', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', resolve(film)]);
   console.log(`film: ${all.length} frames, ${(all.length / rate).toFixed(0)} s`);
   if (strip) execFileSync('python3', ['-c', 'import sys,glob\nfrom PIL import Image\na=sorted(glob.glob(sys.argv[1]+"/*.jpg"));n=30;p=[Image.open(a[int(i*(len(a)-1)/(n-1))]).resize((384,216)) for i in range(n)]\nc=Image.new("RGB",(1920,216*6))\nfor i,m in enumerate(p): c.paste(m,(i%5*384,i//5*216))\nc.save(sys.argv[2],quality=82)', folder, resolve(strip)]);
 }

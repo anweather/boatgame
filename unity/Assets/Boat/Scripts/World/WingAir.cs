@@ -6,7 +6,7 @@ public sealed class WingAir
 {
     public const float ByHeightPower = 0.143f, Told = 10f, Lowest = 2f, Gradient = 600f;
     public const float SlopeShare = 0.62f, SlopeReach = 190f, LeeShare = 0.45f, BlockDeep = 50f;
-    public const float UnderCloud = 1.9f, BesideCloud = 0.9f, FeltUnder = 420f, InCloud = 1.5f, SinksWithin = 1.1f, OverCloud = 0.25f;
+    public const float UnderCloud = 1.9f, BesideCloud = 0.9f, FeltUnder = 420f, InCloud = 1.5f, SinksWithin = 2.1f, OverCloud = 0.25f;
     public const float BreathFrom = 90f, BreathTo = 420f;
     public const float ShakesWithin = 0.085f, ShakesUnder = 0.022f;
     static readonly float[] Looks = { 25f, 60f, 110f, 170f };

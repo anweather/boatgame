@@ -163,7 +163,7 @@ void main() {
         vec3 r = (off - vec3(2.9, 2.5, 2.1) - vec3(2.5, 2.3, 2.1) * float(k)) / 0.42;
         rings += exp(-r * r) / (1.0 + 1.6 * float(k));
       }
-      sum += rings * 0.3 * glory * sunLight.g + glory * 0.14 * exp(-off * off * 0.5);
+      sum += rings * 0.2 * glory * sunLight.g + glory * 0.1 * exp(-off * off * 0.5);
     }
   }
   float a = 1.0 - T;
@@ -458,7 +458,7 @@ export class Peak {
 
   given(all) {
     const lit = [0, 1, 2].map((c) => 0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
-    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.top, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
+    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.below ? this.clouds.high(40, 90, all.clock, this.swells) : this.top, melts: this.below ? 1 : 0, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
   }
 
   shifts(from, kind) {

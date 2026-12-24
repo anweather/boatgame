@@ -238,8 +238,9 @@ export class Wing {
 
   leads(o) {
     const { w } = this, p = o.at, gap = Math.hypot(p.x - w.at.x, p.z - w.at.z), raft = [this.raft.at[0] + 25, this.raft.at[1] - 20];
-    if (w.stage === Stage.Afoot && this.mind.since < 75) return [-95 + 70 * Math.sin(this.mind.since * 0.16), Lip.z - 70 + 70 * Math.cos(this.mind.since * 0.16)];
-    if (w.stage !== Stage.Aloft || p.y < Base + 60 || gap < 70 || gap > 420) return raft;
+    if (this.mind.since < 13) return raft;
+    if (w.stage === Stage.Afoot && this.mind.since < 90) return [-95 + 70 * Math.sin(this.mind.since * 0.16), Lip.z - 70 + 70 * Math.cos(this.mind.since * 0.16)];
+    if (w.stage !== Stage.Aloft || gap < 75 || gap > 1100 || w.at.y - Sea < 130) return raft;
     return [w.at.x + Math.sin(w.heading) * 48 + Math.cos(w.heading) * 14, w.at.z + Math.cos(w.heading) * 48 - Math.sin(w.heading) * 14];
   }
 
@@ -260,6 +261,13 @@ export class Wing {
     }
   }
 
+  sheIsAhead() {
+    const o = this.second, { w } = this;
+    if (!o || o.stage !== Stage.Aloft) return false;
+    const dx = o.at.x - w.at.x, dz = o.at.z - w.at.z, far = Math.hypot(dx, dz);
+    return far < 220 && Math.abs(turnTo(this.state.yaw, Math.atan2(dx, dz))) < 0.4;
+  }
+
   feels(dt) {
     const { w } = this, within = (this.within = this.aloft ? this.air.rule.Within(w.at) : 0);
     this.wet = clamp(this.wet + dt * (within > 0.4 ? 0.16 : -0.02), 0, 1);
@@ -269,11 +277,11 @@ export class Wing {
     this.rolled += (soft(within * 1.4) - this.rolled) * ease(dt, 0.9);
     if (w.stage !== Stage.Aloft) return;
     const since = this.clock - this.off;
-    if (since > 1.2) this.says('bar', this.state.touch ? 'Thumb forward pulls the bar in, back pushes it out. Sideways leans.' : 'W pulls the bar in, S pushes it out. A and D lean.', 7);
-    if (since > 14 && within < 0.05) this.says('first', 'She goes first. She knows where the raft is.', 6);
+    if (since > 0.4) this.says('bar', this.state.touch ? 'Thumb forward pulls the bar in, back pushes it out. Sideways leans.' : 'W pulls the bar in, S pushes it out. A and D lean.', 7);
+    if (since > 8 && within < 0.05 && this.sheIsAhead()) this.says('first', 'She goes first. She knows where the raft is.', 6);
     if (within > 0.5) this.says('drops', 'The drops run to the low side. The ribbon blows to the high one.', 8);
     if (w.at.y < Base - 60 && within < 0.05) this.says('below', 'Your raft lies off the smoke. It flies a blue pennant.', 8);
-    if (w.at.y - Sea < 24 && w.at.y - Sea > 6 && this.below.high(w.at.x, w.at.z) < 0) this.says('flare', this.state.touch ? 'Near the water: thumb back, gently.' : 'Near the water: S, gently.', 5);
+    if (w.at.y - Sea < Math.max(26, 11 * w.sinks) && w.at.y - Sea > 6 && this.below.high(w.at.x, w.at.z) < 0) this.says('flare', this.state.touch ? 'Close over the water: thumb back, gently.' : 'Close over the water: S, gently.', 9);
   }
 
   follows() {
@@ -291,7 +299,7 @@ export class Wing {
   eye(dt) {
     const { w, state } = this, s = this.swum, way = (y, p) => [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)];
     if (s) {
-      const a = soft(s.aboard), up = Sea + 0.34 + this.heave(...s.at) - Math.max(0, 0.9 - s.s * 1.1) * (w.end === End.Plunged ? 1 : 0.4), on = this.raftAt([-0.9, 1.25, -1.5]);
+      const a = soft(s.aboard), up = Sea + 0.34 + this.heave(...s.at) - Math.max(0, 0.9 - s.s * 1.1) * (w.end === End.Plunged ? 1 : 0.4), on = this.raftAt([-0.9, 1.6, -1.9]);
       return { eye: [s.at[0], up, s.at[1]].map((v, i) => v + (on[i] - v) * a), way: way(state.yaw, state.pitch), roll: null };
     }
     const bob = w.stage === Stage.Afoot || w.stage === Stage.Skims ? 0.045 * Math.sin(w.steps * Math.PI * 2) * Math.min(1, (w.stage === Stage.Skims ? 4 : w.foot) / 3) : 0;
@@ -331,6 +339,7 @@ export class Wing {
     friend.at = this.raftAt([0.9, 0.3, 0.5]);
     friend.yaw = Math.atan2(me[0] - friend.at[0], me[1] - friend.at[2]);
     friend.floats = true;
+    friend.laidAt = flies.laidAt = -1;
     if (high < 400 || this.swum) out.push(friend);
     const o = this.second;
     if (o && o.stage !== Stage.Down) {
@@ -352,6 +361,7 @@ export class Wing {
     for (const f of friends) {
       const w = f.said?.wing;
       if (!w || !f.at) continue;
+      f.figure.laidAt = -1;
       f.wingAt = f.wingAt ? f.wingAt.map((v, i) => v + (i === 2 ? turnTo(v, w[i]) : w[i] - v) * 0.2) : [...w];
       out.push({ at: [f.at[0], f.at[1] + 1.5, f.at[2]], ...frameOf({ bank: f.wingAt[0], nose: f.wingAt[1], heading: f.wingAt[2] }), bar: 0, flutter: 0.1, wet: 0 });
     }
@@ -363,8 +373,8 @@ export class Wing {
     if (!runs && !(s && since < 1.3)) return out;
     const size = runs ? 1 : w.end === End.Plunged ? 2.4 : 1.5, [x, z] = s ? s.wing.at : [w.at.x, w.at.z], f = [Math.sin(w.heading), Math.cos(w.heading)];
     for (let i = 0; i < 46; i++) {
-      const own = (n) => ((i + 1) * n) % 1, step = Math.floor(w.steps) - (i % 2), age = runs ? (w.steps - step) * 0.32 + own(0.37) * 0.1 : since * (0.8 + 0.4 * own(0.71)), a = own(0.618) * 6.2832, out_ = (0.5 + 1.6 * own(0.29)) * size, up = (1.6 + 2.2 * own(0.83)) * (0.7 + 0.5 * size), y = up * age - 4.9 * age * age, back = runs ? 0.9 - w.fast * age * 0.75 : 1.2, side = (i % 2 ? 0.2 : -0.2) + Math.sin(a) * out_ * age;
-      if (y > -0.05) out.push([x + f[0] * (back + Math.cos(a) * out_ * age) + f[1] * side, Sea + y, z + f[1] * (back + Math.cos(a) * out_ * age) - f[0] * side, (0.012 + 0.03 * own(0.47)) * (0.8 + 0.3 * size)]);
+      const own = (n) => ((i + 1) * n) % 1, step = Math.floor(w.steps) - (i % 2), age = runs ? (w.steps - step) * 0.32 + own(0.37) * 0.1 : since * (0.8 + 0.4 * own(0.71)), a = own(0.618) * 6.2832, out_ = (0.5 + 1.6 * own(0.29)) * size, up = (0.9 + 1.7 * own(0.83)) * (0.7 + 0.4 * size), y = up * age - 4.9 * age * age, back = runs ? 0.9 - w.fast * age * 0.75 : 1.2, side = (i % 2 ? 0.2 : -0.2) + Math.sin(a) * out_ * age;
+      if (y > -0.05) out.push([x + f[0] * (back + Math.cos(a) * out_ * age) + f[1] * side, Sea + y, z + f[1] * (back + Math.cos(a) * out_ * age) - f[0] * side, (0.006 + 0.013 * own(0.47)) * (0.8 + 0.3 * size)]);
     }
     return out;
   }

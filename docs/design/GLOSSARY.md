@@ -3197,3 +3197,7 @@ and the sailing word follows once in brackets.
 **The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
+
+**Wing of sailcloth**, **the bar**, **the white**, a **mush** (a try, brief 334)
+: A wing of cloth and bamboo one person hangs under, run off the Lip of the city above the clouds (`World/ClothWing`). The **bar** is what the two hands hold: pulled in is steep and fast, pushed out is slow. **The white** is the
+  inside of a cloud, where one does not feel which way is level and the drops on the cloth say it. A **mush** is what too slow becomes: a steep, wet way down, never a fall.

@@ -12,7 +12,7 @@ public sealed class ClothWing
     public const float LiftEach = 0.062f, NoLift = -3f, StallFrom = 15f, StallTo = 23f, Flat = 0.95f;
     public const float Bare = 0.115f, Induced = 0.088f, Torn = 1.15f, TornBare = 0.1f;
     public const float Pulled = 3.5f, Eased = 10f, Pushed = 26f, Answers = 0.45f;
-    public const float Rolls = 0.42f, Leans = 0.4f, Winds = 0.075f, WindsTo = 0.32f, Levels = 0.38f, MostBank = 0.85f, OneHand = 0.4f, OneHandPulls = 0.14f, LookLeans = 0.12f;
+    public const float Rolls = 0.42f, Leans = 0.4f, Winds = 0.075f, WindsTo = 0.32f, Levels = 0.55f, MostBank = 0.85f, OneHand = 0.4f, OneHandPulls = 0.14f, LookLeans = 0.12f;
     public const float Slides = 0.32f, SlidesIn = 1.1f, Holds = 3.4f;
     public const float RunMost = 6.4f, RunGathers = 4.2f, Head = 1.5f, WingOverHead = 0.9f;
     public const float SoftSink = 1.9f, SoftFast = 9.5f, SkimSlows = 3f, SkimEnds = 4.2f, StandsFast = 11f;

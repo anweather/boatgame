@@ -33,7 +33,7 @@ export function believed(p, within) {
   const hour = Array.isArray(p.hour) && p.hour.length === 2 && number(p.hour[0], 0, 1) && whole(p.hour[1], 1e9) ? [p.hour[0], p.hour[1]] : null;
   const evening = Array.isArray(p.evening) && p.evening.length === 2 && number(p.evening[0], -100, 1e6) && whole(p.evening[1], 1e9) ? [p.evening[0], p.evening[1]] : null;
   const wing = Array.isArray(p.wing) && p.wing.length === 3 && p.wing.every((v) => number(v, -7, 7)) ? [...p.wing] : null;
-  return { wing, at: [...p.at], yaw: p.yaw % Turn, pitch: p.pitch, s: p.s, doing: p.doing, who: p.who, waves: whole(p.waves, 1e6) ? p.waves : 0, high: number(p.high, 0.2, 0.75) ? p.high : SeatHigh, found: whole(p.found, 31) ? p.found : 0, hour, evening, sits: sitting(p.sits) };
+  return { ...(wing ? { wing } : {}), at: [...p.at], yaw: p.yaw % Turn, pitch: p.pitch, s: p.s, doing: p.doing, who: p.who, waves: whole(p.waves, 1e6) ? p.waves : 0, high: number(p.high, 0.2, 0.75) ? p.high : SeatHigh, found: whole(p.found, 31) ? p.found : 0, hour, evening, sits: sitting(p.sits) };
 }
 
 export class Motion {

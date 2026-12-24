@@ -219,7 +219,7 @@ function harbour(b, [bx, bz]) {
   s.box([qx + 24, 0.4, qz], [62, 3.4, 11], Stone);
   s.box([qx - 12, 1.45, qz - 1], [26, 0.25, 3.2], Board);
   for (let k = 0; k < 7; k++) for (const side of [-1, 1]) s.tube([qx - 24 + k * 4, -4, qz - 1 + side * 1.5], [qx - 24 + k * 4, 2.3 + 0.5 * U(), qz - 1 + side * 1.5], 0.16, Board);
-  const spots = [[58, -40, 0.2], [60, -22, 0.1], [62, 22, -0.1], [58, 40, -0.25], [84, -31, 0.15], [86, -9, 0], [84, 13, -0.1], [82, 34, -0.2], [106, -20, 0.1], [106, 6, -0.05], [104, 27, -0.12]];
+  const spots = [[55, -44, 0.55], [63, -23, 0.18], [58, 19, -0.3], [66, 41, -0.7], [79, -36, 0.9], [90, -11, -0.15], [80, 9, 0.35], [87, 29, -0.5], [112, -27, 0.3], [103, 4, -0.4], [111, 21, 0.2]];
   for (const [dx, dz, turn] of spots) {
     const x = qx + dx, z = qz + dz, y = Math.max(2.2, b.high(x, z)), w = 8.5 + 4 * U(), d = 6.5 + 2 * U(), h = 3.6 + 2.6 * U();
     s.house([x, y, z], [w, h, d], turn + Math.PI / 2, Walls[Math.floor(U() * 3)], Slate);
@@ -275,20 +275,21 @@ function tree() {
 
 function plume() {
   const s = new Shapes();
-  s.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], [0.5, 0.5, 0.5]);
+  for (let k = 0; k < 28; k++) s.quad([-1, k / 28, 0], [1, k / 28, 0], [1, (k + 1) / 28, 0], [-1, (k + 1) / 28, 0], [0.5, 0.5, 0.5]);
   return s;
 }
 
 const smoke = {
   vert: `uniform mat4 seen;
 uniform vec3 from, across;
+uniform float clock;
 uniform vec2 leans;
 layout(location=0) in vec3 place;
 out vec3 at;
 out vec2 on;
 void main() {
-  float up = place.y * 210.0;
-  at = from + across * place.x * (2.6 + 24.0 * place.y) + vec3(leans.x, 0.0, leans.y) * up * (0.25 + 0.5 * place.y) + vec3(0.0, up, 0.0);
+  float up = place.y * 560.0, own = fract(from.x * 0.137) * 6.28;
+  at = from + across * (place.x * (4.0 + 78.0 * place.y) + 26.0 * place.y * sin(place.y * 8.0 + own - clock * 0.09) + 9.0 * place.y * sin(place.y * 23.0 - clock * 0.21 + own * 2.0)) + vec3(leans.x, 0.0, leans.y) * up * (0.08 + 0.5 * place.y) * (0.7 + 0.12 * own) + vec3(0.0, up, 0.0);
   on = place.xy;
   gl_Position = seen * vec4(at, 1.0);
 }`,
@@ -298,7 +299,7 @@ in vec2 on;
 out vec4 colour;
 void main() {
   float n = noise(vec2(on.x * 1.6, on.y * 13.0 - clock * 0.22)) * 0.6 + noise(vec2(on.x * 3.5 + 7.0, on.y * 31.0 - clock * 0.4)) * 0.4, side = max(0.0, 1.0 - abs(on.x + 0.5 * (noise(vec2(on.y * 7.0 - clock * 0.15, 3.0)) - 0.5)));
-  colour = vec4(toned(misty(vec3(0.42, 0.45, 0.48), at)).rgb, side * smoothstep(0.25, 0.7, n) * 0.62 * smoothstep(1.0, 0.45, on.y) * smoothstep(0.0, 0.03, on.y));
+  colour = vec4(toned(misty(mix(vec3(0.6, 0.62, 0.64), vec3(0.4, 0.44, 0.49), on.y), at)).rgb, side * smoothstep(0.2, 0.62, n) * 0.8 * smoothstep(1.0, 0.5, on.y) * smoothstep(0.0, 0.03, on.y) * smoothstep(90.0, 420.0, length(at - eye)));
 }`,
 };
 
@@ -479,7 +480,7 @@ export class Below {
     gl.bindVertexArray(this.smoke.vao);
     const [bx, bz] = this.bay, dx = all.eye[0] - bx - 170, dz = all.eye[2] - bz, l = Math.hypot(dx, dz) || 1;
     told(gl, this.puffs, { ...more, across: [dz / l, 0, -dx / l], leans: [0.5, 0.75] });
-    for (const [x, z] of [[163, -39], [167, 23], [191, -8]]) {
+    for (const [x, z] of [[168, -22], [163, 20], [208, 5]]) {
       told(gl, this.puffs, { from: [bx + x, Sea + 8, bz + z] });
       gl.drawArrays(gl.TRIANGLES, 0, this.smoke.n);
     }
