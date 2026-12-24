@@ -9,7 +9,7 @@ using UnityEngine;
 public static class Peak
 {
     const float Finest = 0.42f;
-    static readonly float[] Reach = { float.MaxValue, 95f, 21f, 4.6f };
+    static readonly float[] Reach = { float.MaxValue, 150f, 34f, 4.6f };
 
     static float CellOf(int level) => Finest * (1 << 3 - level);
 

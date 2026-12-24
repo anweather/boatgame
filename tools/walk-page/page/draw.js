@@ -20,7 +20,7 @@ import { Stride } from './town.js';
 
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
 const NearHalf = 34, FolkHalf = 20;
-const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
+const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
 function dimmed(h, by) {
   if (!(by < 1)) return h;

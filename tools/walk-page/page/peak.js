@@ -4,7 +4,7 @@ import { shared } from './shaders.js';
 
 const Wide = 512, Smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), mix = (a, b, t) => a + (b - a) * t;
 export const Top = -665, Falls = 9;
-const Spans = [10400, 2900, 760], Highs = [150, 175, 62], Storm = [-7600, -4300, 2500, 620], Drift = [3.1, 1.2];
+const Spans = [15500, 4700, 1240, 330], Highs = [230, 330, 92, 13], Storm = [-3300, -1700, 1350, 330], Drift = [3.1, 1.2];
 
 const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -33,8 +33,8 @@ function billows() {
     }
     for (let k = 0; k < sum.length; k++) data[k * 4 + c] = ((sum[k] - lo) / (hi - lo)) * 255;
   };
-  put(0, [[0, 0.56], [1, 0.28], [2, 0.12], [3, 0.05]]);
-  put(1, [[1, 0.5], [2, 0.32], [3, 0.18]]);
+  put(0, [[0, 0.68], [1, 0.25], [2, 0.07]]);
+  put(1, [[1, 0.62], [2, 0.28], [3, 0.1]]);
   put(2, [[4, 0.7], [5, 0.3]]);
   put(3, [[2, 0.55], [3, 0.45]]);
   return data;
@@ -49,8 +49,9 @@ const float Top = ${Top.toFixed(1)};
 float highOf(vec2 p, float lod) {
   vec2 q = p + blown;
   float broad = textureLod(billows, q / ${Spans[0].toFixed(1)}, max(lod - 3.8, 0.0)).b, heads = textureLod(billows, q / ${Spans[1].toFixed(1)}, max(lod - 2.0, 0.0)).r, puffs = textureLod(billows, q / ${Spans[2].toFixed(1)}, lod).g;
-  float grown = smoothstep(0.18, 0.85, broad);
-  float h = Top - ${Highs[0].toFixed(1)} + ${Highs[0].toFixed(1)} * broad + ${Highs[1].toFixed(1)} * swells * heads * heads * (0.35 + 0.95 * grown) + ${Highs[2].toFixed(1)} * puffs * (0.4 + 0.6 * heads);
+  float grown = smoothstep(0.25, 0.8, broad), fine = lod < 2.5 ? textureLod(billows, q / ${Spans[3].toFixed(1)}, lod).a : 0.5;
+  float h = Top - ${Highs[0].toFixed(1)} + ${Highs[0].toFixed(1)} * broad + ${Highs[1].toFixed(1)} * swells * heads * heads * (0.16 + 1.25 * grown) + ${Highs[2].toFixed(1)} * puffs * (0.35 + 0.8 * heads) + ${Highs[3].toFixed(1)} * fine * (0.5 + puffs);
+  if (lod > 0.7) h += 1500.0 * smoothstep(0.7, 2.0, lod) * smoothstep(0.8, 1.0, textureLod(billows, q / 47000.0 + 0.37, max(lod - 5.4, 0.0)).b) * (0.35 + 0.75 * heads + 0.2 * puffs);
   vec2 s = (p - stormAt.xy) / stormAt.z;
   float r = dot(s, s);
   if (r < 6.0) h += stormAt.w * exp(-r * 1.3) * (0.6 + 0.75 * heads);
@@ -74,19 +75,19 @@ in vec3 way;
 out vec4 colour;
 const vec3 White = vec3(0.93, 0.945, 0.97);
 vec3 litAt(vec3 p, vec3 ray, float h, float lod) {
-  float e = 26.0 * exp2(lod), hx = highOf(p.xz + vec2(e, 0.0), lod), hz = highOf(p.xz + vec2(0.0, e), lod);
+  float e = 58.0 * exp2(0.8 * lod), hx = highOf(p.xz + vec2(e, 0.0), lod), hz = highOf(p.xz + vec2(0.0, e), lod);
   vec3 n = normalize(vec3(h - hx, e, h - hz));
   float over = 0.0;
   for (int k = 0; k < 4; k++) {
-    float d = 70.0 * float(k + 1) * float(k + 1) * 0.62;
+    float d = 95.0 * float(k + 1) * float(k + 1) * 0.7;
     vec3 q = p + sunWay * d;
-    over += max(0.0, highOf(q.xz, lod + 0.6 * float(k)) - q.y) / (60.0 + 0.35 * d);
+    over += max(0.0, highOf(q.xz, lod + 0.8 + 0.6 * float(k)) - q.y) / (95.0 + 0.35 * d);
   }
   float shade = exp(-0.85 * over), wrap = clamp(dot(n, sunWay) * 0.62 + 0.38, 0.0, 1.0), toward = max(dot(ray, sunWay), 0.0);
-  float hollow = clamp((h - (Top - 60.0)) / 250.0, 0.0, 1.0), sky = mix(0.42, 1.0, hollow) * (0.72 + 0.28 * n.y);
-  vec3 c = White * sunLight * (0.6 * shade * wrap + 0.09 * exp(-0.3 * over));
+  float hollow = clamp((h - (Top - 90.0)) / 330.0, 0.0, 1.0), sky = mix(0.3, 0.78, hollow) * (0.7 + 0.3 * n.y);
+  vec3 c = White * sunLight * (0.52 * shade * wrap + 0.06 * exp(-0.25 * over));
   c += White * sunLight * shade * pow(toward, 7.0) * 0.55 * (1.0 - 0.6 * wrap);
-  c += White * (skyMean * 1.05 + skyRise * n.y * 0.8) * sky * 0.92 + glow * 0.16 * shade * (0.4 + 0.6 * pow(toward, 3.0));
+  c += White * (skyMean * 1.05 + skyRise * n.y * 0.8) * sky * 0.8 + glow * 0.16 * shade * (0.4 + 0.6 * pow(toward, 3.0));
   for (int k = 0; k < 2; k++) {
     vec4 f = k == 0 ? flash : flashToo;
     if (f.w <= 0.0) continue;
@@ -98,11 +99,11 @@ vec3 litAt(vec3 p, vec3 ray, float h, float lod) {
 }
 void main() {
   vec3 ray = normalize(way);
-  float most = Top + 260.0 + (stormAt.w > 10.0 ? stormAt.w * 1.2 : 0.0), T = 1.0, reach = 60000.0;
+  float T = 1.0, reach = 52000.0;
   colour = vec4(0.0);
-  if (ray.y > 0.012) return;
+  if (ray.y > 0.1) return;
   vec3 sum = vec3(0.0);
-  float t = eye.y > most ? (most - eye.y) / min(ray.y, -1e-4) : 0.0, tipAt = 1e9;
+  float t = 0.0, tipAt = 1e9;
   vec3 tipSeen = vec3(0.0);
   vec2 flat_ = ray.xz / max(length(ray.xz), 1e-4);
   for (int k = 0; k < 7; k++) {
@@ -133,7 +134,7 @@ void main() {
         break;
       }
       if (over > soft) {
-        t += max((over - soft * 0.5) / (max(-ray.y, 0.0) + 0.42), 3.0 + 0.004 * t);
+        t += max((over - soft * 0.5) / (max(-ray.y, 0.0) + 0.42 + 0.3 * smoothstep(5000.0, 14000.0, t)), 3.0 + 0.004 * t);
         continue;
       }
       float dens = smoothstep(soft, -soft * 0.6, over), step_ = 7.0 + 0.0062 * t, a = 1.0 - exp(-dens * step_ / (9.0 + 0.0032 * t));
@@ -154,7 +155,7 @@ void main() {
     }
   }
   float a = 1.0 - T;
-  colour = a > 0.002 ? vec4(toned(sum / a).rgb, a) : vec4(0.0);
+  colour = a > 0.002 ? vec4(toned(sum / a).rgb * a, a) : vec4(0.0);
 }`,
 };
 
@@ -313,7 +314,7 @@ function buffered(gl, data, sizes, use = gl.STATIC_DRAW) {
 
 export class Clouds {
   constructor(gl, small) {
-    Object.assign(this, { gl, small, data: billows(), marched: linked(gl, program(gl, marched)), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-5200, 6100, -300, 1.25], [-9800, 1500, -190, 0.95], [-6900, -9800, -330, 1.1], [3900, -9200, -270, 1.3], [12800, -11800, -60, 0.8], [14500, 2600, -240, 1.05], [-16500, -5200, -40, 0.75]] });
+    Object.assign(this, { gl, small, data: billows(), marched: linked(gl, program(gl, marched)), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
     const t = (this.picture = gl.createTexture());
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Wide, Wide, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.data);
@@ -328,7 +329,7 @@ export class Clouds {
 
   high(x, z, clock, swells) {
     const qx = x + Drift[0] * clock, qz = z + Drift[1] * clock, broad = this.read(qx, qz, Spans[0], 2), heads = this.read(qx, qz, Spans[1], 0), puffs = this.read(qx, qz, Spans[2], 1);
-    return Top - Highs[0] + Highs[0] * broad + Highs[1] * swells * heads * heads * (0.35 + 0.95 * Smooth((broad - 0.18) / 0.67)) + Highs[2] * puffs * (0.4 + 0.6 * heads);
+    return Top - Highs[0] + Highs[0] * broad + Highs[1] * swells * heads * heads * (0.16 + 1.25 * Smooth((broad - 0.25) / 0.55)) + Highs[2] * puffs * (0.35 + 0.8 * heads) + Highs[3] * 0.5;
   }
 
   into(wide, deep) {
@@ -352,7 +353,7 @@ export class Clouds {
         const v = Math.sin(n * 127.1 + s * 311.7 + k * 74.7) * 43758.5453;
         return v - Math.floor(v);
       }, begin = 0.4 + U(1) * 2.2, d = at - begin, pulse = d < 0 ? 0 : Math.exp(-d * 5.5) * (0.55 + 0.45 * Math.sign(Math.sin(d * 46))) + 0.35 * Math.exp(-Math.abs(d - 0.32) * 13);
-      return [Storm[0] + (U(2) - 0.5) * 3000, Top + 60 + U(3) * 260, Storm[1] + (U(4) - 0.5) * 2600, night * pulse * (2.2 + 2.6 * U(5))];
+      return [Storm[0] + (U(2) - 0.5) * 1900, Top + 60 + U(3) * 260, Storm[1] + (U(4) - 0.5) * 1700, night * (0.07 + pulse) * (3.2 + 3.2 * U(5))];
     };
     return [beat(0), beat(1)];
   }
@@ -373,7 +374,7 @@ export class Clouds {
     gl.viewport(0, 0, wide, deep);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.useProgram(this.laid.p);
     told(gl, this.laid, { made: this.made, screen: [wide, deep] });

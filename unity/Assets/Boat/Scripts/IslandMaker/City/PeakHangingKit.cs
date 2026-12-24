@@ -99,7 +99,7 @@ public static class PeakHangingKit
                 PeakParts.Beam(r, low + hole.way * wide * 0.5f, top + hole.way * wide * 0.5f, 0.06f, 0.06f);
             }
             else PeakParts.Shutter(r, low + hole.way * (wide + 0.04f), (hole.way + hole.out_ * 0.45f).normalized, wide, hole.x.high - hole.x.low, PeakParts.Pale, h.seed + 2);
-            r.glows.Add(new KitSolid(SolidShape.Box, CityLooks.Glow, -1, hole.at + hole.way * wide * 0.5f + Vector3.up * (hole.x.low + hole.x.high) * 0.5f, hole.way == Vector3.right ? new Vector3(wide, hole.x.high - hole.x.low, 0.05f) : new Vector3(0.05f, hole.x.high - hole.x.low, wide), Quaternion.identity, 0));
+            r.glows.Add(new KitSolid(SolidShape.Box, CityLooks.Linen, -1, hole.at + hole.way * wide * 0.5f + Vector3.up * (hole.x.low + hole.x.high) * 0.5f, hole.way == Vector3.right ? new Vector3(wide, hole.x.high - hole.x.low, 0.05f) : new Vector3(0.05f, hole.x.high - hole.x.low, wide), Quaternion.identity, 0));
         }
         r.Begin(KitPart.ShingleRoof, PeakParts.Slate);
         if (of == PeakWalling.Mat) Rounded(r, g, h);
@@ -247,7 +247,6 @@ public static class PeakHangingKit
         var g = new Grown(made);
         var own = Households.TryGetValue(h.household.name, out var said) ? said : (Usual[(int)(U(h.seed, 5, 9842) * 4.99f)], Hooks[(int)(U(h.seed, 6, 9842) * 4.99f)]);
         RookeryRooms.Furnish(made, g, form, own.Item1, own.Item2, h.seed);
-        RookeryRooms.Mat(made, form, Standing.Low, h.seed);
         made = made.Restyled(l => Looks.TryGetValue(l, out var to) ? to : l);
         foreach (var s in made.within) r.within.Add(s.Moved(Quaternion.identity, Vector3.zero, -1));
         Joined(r, made, Quaternion.identity, Vector3.zero);

@@ -174,10 +174,10 @@ public static class PeakParts
             float u = (i + 0.5f) / n;
             Vector3 low = Vector3.Lerp(low0, low1, u) + Vector3.up * 0.14f, high = Vector3.Lerp(high0, high1, u) + Vector3.up * 0.14f;
             Line(g, low, high, 0f, 0.018f);
-            var hung = low - Vector3.up * (0.4f + 0.25f * U(seed, i, 9741));
+            var hung = low - Vector3.up * (0.2f + 0.12f * U(seed, i, 9741));
             Line(g, low, hung, 0f, 0.016f);
-            Rock(g, hung - Vector3.up * 0.1f, 0.15f + 0.05f * U(seed, i, 9742), seed + i);
-            Rock(g, Vector3.Lerp(low, high, 0.3f + 0.45f * U(seed, i, 9743)) + Vector3.up * 0.05f, 0.14f + 0.07f * U(seed, i, 9744), seed + i + 40);
+            Rock(g, hung - Vector3.up * 0.07f, 0.1f + 0.03f * U(seed, i, 9742), seed + i, Rubble);
+            for (int k = 0; k < 2; k++) Rock(g, Vector3.Lerp(low, high, 0.2f + 0.4f * k + 0.25f * U(seed, i + k * 9, 9743)) + Vector3.up * 0.03f, 0.13f + 0.07f * U(seed, i + k * 9, 9744), seed + i + 40 + k * 9);
         }
     }
 

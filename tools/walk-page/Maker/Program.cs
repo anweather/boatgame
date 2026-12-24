@@ -47,7 +47,7 @@ public static partial class Program
     }
 
     static readonly HashSet<int> glowing = new();
-    static bool shipped, inside, painted;
+    static bool shipped, inside, painted, slanted;
     static float villageThin = 1f;
 
     public static IEnumerable<PlaceGlow> GlowsOf => PlaceList.All.SelectMany(p => p.glows).Concat(ShipScene.Glows);
@@ -90,9 +90,16 @@ public static partial class Program
         else near = Near(whole, low ? thin * thinSmall : thin);
         HashSet<int> glows, leaves;
         lock (lookOf) (glows, leaves) = (new HashSet<int>(glowing), lookOf.Where(l => Leafy.IsMatch(l.Key)).Select(l => l.Value).ToHashSet());
-        var plain = Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
+        var plain = slanted ? Outside(near) : Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
         var far = Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
+    }
+
+    static Soup Outside(Soup near)
+    {
+        var seen = near.Where(t => (near.kinds[t] & Soup.Indoors) == 0);
+        var piece = seen.Pieces(out var sizes);
+        return Thinner.Thinned(seen.Where(t => sizes[piece[seen.triangles[t * 3]]] > plainDrops), 0.02f, 0.012f, 0.05f);
     }
 
     static Soup Sparser(Soup s, int each, float grown)
@@ -141,6 +148,7 @@ public static partial class Program
         things = args.Where(a => a.StartsWith("thing=")).Select(a => a.Substring(6).Split(',')).Select(f => (f[0], Number(f[1]), Number(f[2]), f.Length > 3 ? Number(f[3]) : 0f, f.Length > 4 ? Number(f[4]) : 0f)).ToArray();
         thinRooms = Said("rooms", 1f);
         plainDrops = Said("drops", PlainDrops);
+        slanted = Said("slanted", 0f) > 0f;
         var clock = Stopwatch.StartNew();
         void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
         string key = args[0], folder = args[1];

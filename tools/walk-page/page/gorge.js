@@ -29,6 +29,25 @@ layout(location=0) in uvec4 place;
 layout(location=1) in vec3 facing;
 layout(location=2) in vec4 look;`;
 
+const Beds = `float laidIn(vec3 p, float across, float each, float wide, float salt, float seen, inout vec3 n, float far) {
+  float q = (p.y + 0.09 * p.x + 0.8 * each * (noise(vec2(across / (each * 5.0) + salt, p.y / (each * 7.0))) - 0.5)) / each, bed = floor(q), f = q - bed, own = hash(vec2(bed, salt));
+  float c = across / (wide * (0.6 + 0.9 * own)) + own * 9.0, block = floor(c), g = c - block, tone = hash(vec2(block + bed * 17.0, salt + 3.0)), ragged = 0.5 + 0.5 * noise(vec2(across / (each * 0.4), p.y / (each * 0.35) + salt));
+  float under = smoothstep(0.16 * ragged, 0.0, f) * smoothstep(0.2, 0.55, ragged + 0.35 * own), beside = smoothstep(0.035 * ragged, 0.0, min(g, 1.0 - g)) * step(0.45, tone);
+  n = normalize(n + vec3(0.0, seen * (0.85 * smoothstep(0.78, 1.0, f) - 0.7 * smoothstep(0.24, 0.0, f)), 0.0) + vec3(-n.z, 0.0, n.x) * (tone - 0.5) * 0.42 * seen);
+  return mix(1.0, (0.8 + 0.36 * tone) * (1.0 - 0.55 * under) * (1.0 - 0.45 * beside), seen);
+}
+float bedded(vec3 p, inout vec3 n, float kind) {
+  vec3 w = normalize(n);
+  float steep = 1.0 - smoothstep(0.5, 0.85, abs(w.y));
+  if (steep <= 0.0 || kind > 0.1) return 1.0;
+  float far = distance(p, eye), across = abs(w.z) > abs(w.x) ? p.x : p.z, much = 1.0;
+  much *= laidIn(p, across, 5.3, 9.0, 1.0, steep * smoothstep(1600.0, 500.0, far), n, far);
+  much *= laidIn(p, across, 1.55, 3.1, 5.0, steep * smoothstep(420.0, 90.0, far), n, far);
+  if (far < 70.0) much *= laidIn(p, across, 0.42, 1.1, 9.0, steep * 0.6 * smoothstep(70.0, 16.0, far), n, far);
+  return much;
+}
+`;
+
 const rockShader = (small, high) => ({
   vert: `${placed}
 out vec3 at_, normal_, share_, turf_;
@@ -67,8 +86,8 @@ in vec2 damp_;
 flat in float kind_;
 flat in vec3 look_;
 out vec4 colour;
-${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;') : paint.rock}
-vec3 turfed(vec3 own) {
+${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;') : paint.rock}
+${high ? Beds : ''}vec3 turfed(vec3 own) {
   vec3 n = normalize(normal_);
   float far = length(at_ - eye), fine = noise(at_.xz / 0.09), mid = noise(at_.xz / 0.35), wide = noise(at_.xz / 3.0);
   own = pow(max(own * (1.0 + 0.14 * (wide - 0.5) + 0.16 * (mid - 0.5) + 0.12 * (fine - 0.5) * clamp(1.0 - far / 40.0, 0.0, 1.0)), 0.0), vec3(2.2));
@@ -76,7 +95,7 @@ vec3 turfed(vec3 own) {
 }
 void main() {
   if (at_.y < under) discard;
-  shadedBy = normalize(normal_);
+  shadedBy = normalize(normal_)${high ? ' * 2.6' : ''};
   if (kind_ > 1.5) {
     colour = toned(turfed(turf_));
     return;
@@ -85,13 +104,13 @@ void main() {
   v.positionCS = gl_FragCoord;
   v.positionWS = v.local = at_;
   v.normalWS = normal_;
-  v.kind = look_;
+${high ? '  float beds = bedded(at_, v.normalWS, look_.b);\n' : ''}  v.kind = look_;
   v.open = open_;
   v.plain = kind_;
   v.damp = damp_;
   v.shares = share_;
   vec3 seen_ = Frag(v, gl_FrontFacing).rgb;
-${high ? '  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
+${high ? '  seen_ = seen_ * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
 }`,
 });
 

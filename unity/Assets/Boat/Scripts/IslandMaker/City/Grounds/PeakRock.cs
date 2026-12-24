@@ -95,7 +95,7 @@ public static class PeakRock
     static float Leans(float y)
     {
         float over = Mathf.Max(0f, y - 40f), under = Mathf.Max(0f, -4f - y);
-        return over * 0.3f + Mathf.Max(0f, y - 95f) * 0.35f + 4.5f * Smooth(under / 26f) - 0.028f * under - 9f * Smooth((under - 190f) / 130f) - 22f * Smooth((under - 520f) / 160f);
+        return over * 0.3f + Mathf.Max(0f, y - 95f) * 0.35f + 7f * Smooth(under / 34f) - 0.004f * under;
     }
 
     static float Broken(float along, float y, float across, bool plain)
@@ -104,7 +104,9 @@ public static class PeakRock
         float sum = 2.1f * Noise(along / 27f, y / 34f, 0f, 71) * wide + 1.2f * Noise(along / 11f, y / 15f, 0f, 72) * wide + far * (5f * Noise(along / 52f, y / 120f, 2f, 77) + 2.2f * Mathf.Abs(Noise(along / 24f, y / 210f, 5f, 78)));
         if (plain) return sum;
         float turned = y + 0.1f * along + 1.1f * Noise(along / 9f, y / 9f, 3f, 73), skewed = along + 0.18f * y + 1.3f * Noise(along / 8f, y / 6f, 7f, 74);
-        sum += 1.05f * Block(skewed, turned, 6.4f * wide, 4.1f, 0.14f, 75) + 0.42f * Block(skewed + 3f, turned * 1.03f, 2.3f, 1.37f, 0.16f, 76);
+        sum += 1.7f * Block(skewed, turned, 12.5f * wide, 8.6f, 0.07f, 70) + 0.95f * Block(skewed + 5f, turned * 1.02f, 5.2f * wide, 3.3f, 0.09f, 75) + 0.36f * Block(skewed + 3f, turned * 1.03f, 1.9f, 1.15f, 0.14f, 76);
+        float bed = turned / 9.4f, seam = Mathf.Abs(bed - Mathf.Floor(bed) - 0.5f) * 9.4f;
+        sum += 1.1f * Smooth(1f - seam / 0.75f) * Mathf.Clamp01(0.6f + 1.4f * Noise(along / 21f, bed, 1f, 69));
         return sum + 0.14f * Noise(along / 0.9f, y / 0.55f, across / 0.9f, 79);
     }
 
@@ -189,8 +191,8 @@ public static class PeakRock
     {
         float down = o.top - p.y, x = p.x - o.at.x, z = p.z - o.at.y, d = Mathf.Sqrt(x * x + z * z);
         if (down < -3f || d > 60f) return -Mathf.Max(-down, d - 40f);
-        float a = Mathf.Atan2(z, x), round = o.round + 0.1f * Mathf.Min(down, 12f) + 0.035f * Mathf.Max(0f, down - 12f) - 1.3f * Smooth((down - 3f) / 5f) * Smooth((14f - down) / 6f);
-        round += 0.8f * Noise(a * 2f + 9f, p.y / 8f, 0f, salt) + 0.5f * Block(a * o.round, p.y, 2.6f, 2.1f, 0.18f, salt + 1);
+        float a = Mathf.Atan2(z, x), round = o.round + 0.1f * Mathf.Min(down, 12f) + 0.006f * Mathf.Max(0f, down - 12f) - 1.3f * Smooth((down - 3f) / 5f) * Smooth((14f - down) / 6f);
+        round += 0.8f * Noise(a * 2f + 9f, p.y / 8f, 0f, salt) + 0.75f * Block(a * o.round, p.y, 3.4f, 4.6f, 0.1f, salt + 1) + 0.3f * Block(a * o.round, p.y, 1.7f, 1.2f, 0.14f, salt + 3);
         return Mathf.Min(down + 0.06f * Noise(p.x / 1.7f, p.z / 1.7f, 0f, salt + 2), round - d);
     }
 
@@ -311,6 +313,7 @@ public static class PeakRock
         else if (top && p.y > 40f) soil = 0.55f + 0.4f * Noise(p.x / 3f, p.z / 3f, 0f, 123);
         else if (top && p.y < -20f && p.y > -300f) soil = 0.5f + 0.4f * Noise(p.x / 6f, p.z / 6f, 0f, 124);
         if (soil > 0.3f) return new Color32((byte)(255f * wet), (byte)(255f * soil), Soil, (byte)(255f * open));
+        if (way.y > 0.8f) wet = Mathf.Max(wet * 0.4f, 0.1f);
         return new Color32((byte)(255f * wet), (byte)(255f * tone), Wall, (byte)(255f * open));
     }
 }

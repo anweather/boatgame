@@ -295,9 +295,7 @@ public static class PeakHangingWorks
         }
         PeakParts.Line(g, a, b, 0.12f, 0.035f);
         PeakParts.Line(g, a - Vector3.up * drop, b - Vector3.up * drop, 0.2f, 0.03f);
-        var low = Vector3.Lerp(a, b, 0.5f) - Vector3.up * (drop + 0.22f);
         g.Leaf(6, 1, (m, j) => (j == 0 ? a - Vector3.up * (drop + 0.05f) : b - Vector3.up * (drop + 0.3f)) + Vector3.Cross((b - a).normalized, Vector3.up) * (0.12f * Mathf.Cos(Mathf.PI * m / 6f)) - Vector3.up * (0.12f * Mathf.Sin(Mathf.PI * m / 6f)), PeakParts.Cane);
-        PeakParts.Rock(g, low - Vector3.up * 0.4f, 0.12f, 3);
     }
 
     static void Lip()
@@ -439,7 +437,14 @@ public static class PeakHangingWorks
                 {
                     var top = p + new Vector3(0.16f * (m - 1), 1.35f + 0.3f * U(k, m, 9982), 0.05f);
                     PeakParts.Pole(g, p + new Vector3(0.14f * (m - 1), 0.4f, 0f), top, 0.014f, PeakParts.Cane, 4);
-                    for (int q = 0; q < 5; q++) PeakParts.Rock(g, Vector3.Lerp(p + Vector3.up * 0.55f, top, q / 4.6f) + new Vector3(0.09f * (q % 2 * 2 - 1), 0f, 0.05f), 0.085f, k + q, q % 3 == 0 ? PeakParts.Young : CityLooks.Moss);
+                    for (int q = 0; q < 13; q++)
+                    {
+                        float a = 2.4f * q + k + m, s = 0.075f + 0.06f * U(k * 5 + m, q, 9983);
+                        Vector3 from = Vector3.Lerp(p + Vector3.up * 0.5f, top, q / 12.6f), out_ = new(Mathf.Cos(a), 0.25f, Mathf.Sin(a)), side = new(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+                        string look = q % 3 == 0 ? PeakParts.Young : CityLooks.Moss;
+                        g.Facet(from, from + out_ * s + side * s * 0.7f, from + out_ * s * 2.1f - Vector3.up * s * 0.5f, look);
+                        g.Facet(from, from + out_ * s * 2.1f - Vector3.up * s * 0.5f, from + out_ * s - side * s * 0.7f, look);
+                    }
                 }
             }
         });
