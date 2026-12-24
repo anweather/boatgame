@@ -1,17 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using static StiltThings;
 
-// The kinds of building the stilt quarter needs to work as a town (docs/design/studies/city-from-ground/quarters/stilt/town/kinds.md), beside StiltQuarterKit and of the same parts (StiltParts): the rain house (a nipa roof turned over like an open hand, its water run down into a staved cistern with spouts and a bench round it), the smokehouse (blind mud walls, a louvred ridge), the bark tannery (vats under a long roof on poles and tall racks of red cloth behind), the canoe yard (a hull on its cradle under a high roof like a hull turned over, open to the water at its back), the watch (a hut on four raking legs with a stair, a shell bell and a beacon) and the long house (three gables over one verandah, the works' crews' home). The front, z = 0, is the side on the boardwalk; y = 0 is the building's own floor, h.floor over the sea at high water.
+// The kinds of building the stilt quarter needs to work as a town (docs/design/studies/city-from-ground/quarters/stilt/town/kinds.md), beside StiltQuarterKit and of the same parts (StiltParts): the rain house (a nipa roof turned over like an open hand, its water run down into a staved cistern with spouts and a bench round it), the smokehouse (blind mud walls, a louvred ridge), the bark tannery (vats under a long roof on poles and tall racks of red cloth behind), the canoe yard (a hull on its cradle under a high roof like a hull turned over, open to the water at its back), the watch (a hut on four raking legs with a stair, a shell bell and a beacon) and the long house (three gables over one verandah, the works' crews' home). The front, z = 0, is the side on the boardwalk; y = 0 is the building's own floor, h.floor over the sea at high water. The watch and the long house are in StiltTownHalls, the tannery and the canoe yard in StiltTownWorkshops.
 public static class StiltTownKit
 {
     public const string RainHouse = "rain house", Smokehouse = "smokehouse", Tannery = "bark tannery", Yard = "canoe yard", Watch = "watch", LongHouse = "stilt long house";
     public static readonly string[] Kinds = { RainHouse, Smokehouse, Tannery, Yard, Watch, LongHouse };
     public const float WatchUp = 7.6f, Head = 2.02f;
-
-    const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale;
-
-    static float U(int seed, int k, int salt) => StiltParts.U(seed, k, salt);
 
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)
     {

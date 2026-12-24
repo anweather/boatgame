@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using static FjordTownKit;
 
-// The fjord town's homes and working buildings of bare wood and stone (#1028), beside FjordTownKit's painted ones and made as they are: the cottage of bare boards or logs (a porch, a lean-to outshot at one end, or plain), the barn (a farm's on a stone byre with an earth and stone ramp up to its drive doors in the gable, a street's low with a short ramp to its wide doors), the byre (low, logs or boards on a stone foot, its hay door in the gable), the stone hearth house (the smithy with its forge, anvil and wide doors, the wharf's fire houses), the mill (the grain mill with its wheel, the saw mill with its open bay) and the shed (firewood behind slats, an open bay of stacked wood, the tar house, the smokehouse).
+// The fjord town's homes and working buildings of bare wood and stone (#1028), beside FjordTownKit's painted ones and made as they are: the cottage of bare boards or logs (a porch, a lean-to outshot at one end, or plain), the barn (a farm's on a stone byre with an earth and stone ramp up to its drive doors in the gable, a street's low with a short ramp to its wide doors), the byre (low, logs or boards on a stone foot, its hay door in the gable), the stone hearth house (the smithy with its forge, anvil and wide doors, the wharf's fire houses), the mill (the grain mill with its wheel, the saw mill with its open bay) and the shed (firewood behind slats, an open bay of stacked wood, the tar house, the smokehouse). The barns are in FjordBarnKit, the byre in FjordByreKit, the mills in FjordMillKit, the sheds in FjordShedKit.
 public static class FjordTownSteads
 {
     public const float StoneThick = 0.5f, RampLong = 6.2f, RampWide = 3.1f, ByreHigh = 2.15f, LowRampLong = 2.3f, WheelAcross = 2.5f, WheelAxle = 1.15f, WheelWide = 0.75f, WheelOff = 0.45f;
@@ -21,11 +21,9 @@ public static class FjordTownSteads
         FjordTownKit.Cottage => h.wall == CityLooks.WornPlank && (FormOf(h) == CottageForm.Plain || U(h.seed, 3, 3401) < 0.45f),
         FjordTownKit.Byre => U(h.seed, 3, 3405) < 0.6f,
         FjordTownKit.Mill => h.wide < 9f,
-        FjordTownKit.Shed => ShedOf(h) == ShedForm.Smoke,
+        FjordTownKit.Shed => FjordShedKit.ShedOf(h) == ShedForm.Smoke,
         _ => false,
     };
-
-    public static ShedForm ShedOf(SettlementBuilding h) => h.household.use == "TarHouse" ? ShedForm.Tar : h.household.use == "Smokehouse" ? ShedForm.Smoke : U(h.seed, 1, 3403) < 0.5f ? ShedForm.Slatted : ShedForm.OpenBay;
 
     public static bool Ramped(SettlementBuilding h) => h.kit == FjordTownKit.Barn && h.eaves > 4f;
 
@@ -36,7 +34,7 @@ public static class FjordTownSteads
     public static string BoardsOf(SettlementBuilding h) => h.kit switch
     {
         FjordTownKit.Barn => h.wall is CityLooks.WornPlank or CityLooks.Tarred ? h.wall : h.eaves > 4f || U(h.seed, 4, 3405) < 0.6f ? CityLooks.RedBoard : CityLooks.WornPlank,
-        FjordTownKit.Shed => ShedOf(h) == ShedForm.Tar || h.wall == CityLooks.Tarred ? CityLooks.Tarred : h.wall == CityLooks.RedBoard && U(h.seed, 4, 3405) < 0.4f ? CityLooks.RedBoard : CityLooks.WornPlank,
+        FjordTownKit.Shed => FjordShedKit.ShedOf(h) == ShedForm.Tar || h.wall == CityLooks.Tarred ? CityLooks.Tarred : h.wall == CityLooks.RedBoard && U(h.seed, 4, 3405) < 0.4f ? CityLooks.RedBoard : CityLooks.WornPlank,
         FjordTownKit.HearthHouse => U(h.seed, 4, 3405) < 0.5f ? CityLooks.Tarred : CityLooks.WornPlank,
         _ => h.wall == CityLooks.Rubble ? CityLooks.WornPlank : h.wall,
     };
@@ -252,76 +250,6 @@ public static class FjordTownSteads
         }
     }
 
-    public static void ByreOf(KitRecipe r, SettlementBuilding h, float down)
-    {
-        float wide = h.wide, deep = h.deep, eaves = h.eaves + 0.05f, door = wide * 0.5f, lift = Logged(h) ? 0.32f : 0.7f, foot = lift, gate = 1.15f;
-        int seed = h.seed;
-        bool logged = Logged(h);
-        string wall = CityLooks.WornPlank;
-        var faces = TimberFace.Round(0f, 0f, wide, deep);
-        float high = Mathf.Min(1.98f, eaves - FloorTop - 0.12f);
-        var entry = new TimberHole(door, FloorTop, gate, high);
-        ByreWalls(r, h, down, eaves, lift, foot, logged, wall, faces, entry);
-        if (logged) TimberParts.Logs(r, 0f, 0f, wide, deep, foot, eaves, LogsOf(seed), new[] { entry }, seed);
-        else TimberParts.Corners(r, faces, CityLooks.OldPlank, foot, eaves);
-        float face = logged ? -0.17f : 0f;
-        r.Begin(KitPart.Post, CityLooks.OldLog);
-        faces[0].Box(r, CityLooks.OldLog, entry.x - 0.16f, entry.x, -down, entry.Top + 0.02f, face - 0.03f, 0.13f);
-        faces[0].Box(r, CityLooks.OldLog, entry.Right, entry.Right + 0.16f, -down, entry.Top + 0.02f, face - 0.03f, 0.13f);
-        faces[0].Box(r, CityLooks.OldLog, entry.x - 0.25f, entry.Right + 0.25f, entry.Top + 0.02f, entry.Top + 0.16f, face - 0.04f, 0.13f);
-        TimberParts.Roof(r, h.roof, CityLooks.OldPlank, 0f, 0f, wide, deep, eaves, h.rise, false, seed);
-        r.Begin(KitPart.Footing, CityLooks.Slate);
-        r.Box(CityLooks.Slate, new Vector3(door - 0.75f, -down, face - 0.8f), new Vector3(door + 0.75f, FloorTop, face - 0.02f));
-        FjordTownKit.Floored(r, Thick, Thick, wide - Thick, deep - Thick, FloorTop, CityLooks.EarthFloor);
-        r.Within = true;
-        r.Begin(KitPart.Panel, CityLooks.OldPlank);
-        foreach (float x in new[] { 1.1f, 2.4f, wide - 2.4f, wide - 1.1f }) r.Box(CityLooks.OldPlank, new Vector3(x - 0.03f, FloorTop, deep - 1.6f), new Vector3(x + 0.03f, 1.15f, deep - Thick));
-        r.Box(CityLooks.OldPlank, new Vector3(Thick, 0.1f, deep - 0.55f), new Vector3(wide - Thick, 0.5f, deep - 0.5f));
-        r.Within = false;
-        float b = KitRecipe.Body + FjordTownKit.InFromWall, into = logged ? 0.1f : 0f, near = Thick + into + TimberParts.LeafThick + 0.05f + b;
-        r.Door(door, gate, high, 0f, FloorTop);
-        r.Threshold(new Vector3(door - gate * 0.5f + 0.06f, FloorTop, face), new Vector3(door + gate * 0.5f - 0.06f, FloorTop + high - 0.08f, near), face);
-        r.Room(new Vector3(Thick + into + b, FloorTop, near), new Vector3(wide - Thick - into - b, FloorTop + high, deep - 1.6f - b));
-        TimberParts.Hang(r, CityLooks.OldPlank, door, Thick + into + 0.01f + TimberParts.LeafThick, gate, high, FloorTop, 0f, 1, false);
-        r.Block(SolidShape.Box, wall, Vector3.zero, new Vector3(wide, eaves, deep));
-        FjordTownKit.FarRoof(r, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), 90f);
-    }
-
-    static void ByreWalls(KitRecipe r, SettlementBuilding h, float down, float eaves, float lift, float foot, bool logged, string wall, TimberFace[] faces, TimberHole entry)
-    {
-        float wide = h.wide;
-        int seed = h.seed;
-        for (int k = 0; k < 4; k++)
-        {
-            var f = faces[k];
-            if (k == 0)
-            {
-                TimberParts.Stone(r, f, 0.02f, entry.x, -down, lift, logged ? Thick + 0.08f : Thick - 0.02f, seed * 5, 0.24f, 0.05f);
-                TimberParts.Stone(r, f, entry.Right, f.length - 0.02f, -down, lift, logged ? Thick + 0.08f : Thick - 0.02f, seed * 5 + 7, 0.24f, 0.05f);
-                TimberParts.Stone(r, f, entry.x, entry.Right, -down, 0f, Thick, seed * 5 + 9, 0.24f, 0.02f);
-            }
-            else TimberParts.Stone(r, f, 0.02f, f.length - 0.02f, -down, lift, logged ? Thick + 0.08f : Thick - 0.02f, seed * 5 + k, 0.24f, 0.05f);
-            var panes = new List<TimberHole>();
-            if (k == 0) foreach (float x in new[] { 0.17f, 0.33f, 0.67f, 0.83f }) panes.Add(new TimberHole(wide * x, 1.2f, 0.5f, 0.42f));
-            if (k == 2) foreach (float x in new[] { 0.25f, 0.75f }) panes.Add(new TimberHole(wide * x, 0.85f, 0.7f, 0.65f));
-            bool gabled = k % 2 == 1;
-            var hay = new TimberHole(f.length * 0.5f, eaves + 0.05f, 0.95f, 0.95f);
-            bool hayed = k == (AtTheLeft(h) ? 3 : 1);
-            if (!logged)
-            {
-                var cut = new List<TimberHole>(panes);
-                if (k == 0) cut.Add(entry);
-                if (hayed) cut.Add(hay);
-                TimberParts.Clad(r, f, wall, TimberCladding.Standing, foot, eaves, gabled ? h.rise : 0f, cut, seed + 11 + k);
-            }
-            else if (gabled) TimberParts.Clad(r, f, wall, TimberCladding.Standing, eaves - 0.02f, eaves, h.rise, hayed ? new[] { hay } : new[] { new TimberHole(f.length * 0.5f, eaves + 0.4f, 0.3f, 0.35f) }, seed + 11 + k);
-            var over = logged ? f.Proud(0.13f) : f;
-            if (k == 0) foreach (var p in panes) TimberParts.Window(r, over, p, CityLooks.OldPlank, 2, 1);
-            if (k == 2) foreach (var p in panes) TimberParts.Hatch(r, over, p, CityLooks.OldPlank, CityLooks.OldPlank, 1);
-            if (hayed) TimberParts.Hatch(r, f, hay, CityLooks.OldPlank, CityLooks.OldPlank, 1);
-        }
-    }
-
     public static void HearthHouseOf(KitRecipe r, SettlementBuilding h, float down)
     {
         bool forge = Smithy(h);
@@ -409,128 +337,5 @@ public static class FjordTownSteads
         r.Begin(KitPart.Wall, CityLooks.OldLimewash);
         r.Add(SolidShape.Prism, CityLooks.OldLimewash, new Vector3(x, 2.55f, z), new Vector3(wide, 0.9f, 1f), Quaternion.identity);
         r.Within = false;
-    }
-
-    public static void ShedOf(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
-    {
-        var form = ShedOf(h);
-        float wide = h.wide, deep = h.deep, eaves = h.eaves, door = wide * 0.5f, gate = 0.95f, high = Mathf.Min(1.98f, eaves - 0.16f);
-        int seed = h.seed;
-        bool gable = deep > wide, left = AtTheLeft(h), logged = form == ShedForm.Smoke;
-        string wall = BoardsOf(h), trim = wall == CityLooks.RedBoard ? CityLooks.WhiteBoard : CityLooks.OldPlank;
-        float bay = form == ShedForm.OpenBay ? 1.45f : 0f, x0 = left ? bay : 0f, x1 = wide - (left ? 0f : bay);
-        var body = TimberFace.Round(x0, 0f, x1, deep);
-        for (int i = 0; i < 4; i++) TimberParts.Stone(r, body[i], 0.02f, body[i].length - 0.02f, -down, 0.02f, Thick + 0.05f, seed * 5 + i, 0.24f, 0.06f);
-        var entry = new TimberHole(door - x0, FloorTop, gate, high);
-        float face = logged ? -0.17f : 0f;
-        if (logged) LogHouse(r, 0f, 0f, wide, deep, 0.02f, eaves, h.rise, gable, CityLooks.OldLog, CityLooks.WornPlank, new[] { entry }, seed);
-        else
-            for (int k = 0; k < 4; k++)
-            {
-                ShedWall(r, h, form, gable, left, wall, body, entry, k);
-            }
-        if (!logged)
-        {
-            TimberParts.Corners(r, body, trim, 0f, eaves);
-            TimberParts.Cased(r, body[0], entry, trim, false);
-        }
-        else
-        {
-            r.Begin(KitPart.Post, CityLooks.WornPlank);
-            body[0].Box(r, CityLooks.WornPlank, entry.x - 0.16f, entry.x, 0f, entry.Top + 0.02f, -0.17f, 0.12f);
-            body[0].Box(r, CityLooks.WornPlank, entry.Right, entry.Right + 0.16f, 0f, entry.Top + 0.02f, -0.17f, 0.12f);
-        }
-        if (bay > 0f)
-        {
-            OpenBay(r, h, down, gable, left, wall, x0, x1);
-        }
-        if (form == ShedForm.Slatted)
-        {
-            FishRacks(r, h);
-        }
-        TimberParts.Roof(r, h.roof, CityLooks.OldPlank, 0f, 0f, wide, deep, eaves, h.rise, gable, seed);
-        if (form == ShedForm.Smoke)
-        {
-            SmokeVent(r, h);
-        }
-        if (form == ShedForm.Tar) TimberParts.Chimney(r, wide * 0.5f, deep * 0.72f, eaves + h.rise * 0.3f, eaves + h.rise + 0.75f, seed, 0.75f, 0.75f);
-        r.Begin(KitPart.Footing, CityLooks.Slate);
-        r.Box(CityLooks.Slate, new Vector3(door - 0.6f, -down, face - 0.5f), new Vector3(door + 0.6f, FloorTop, logged ? Thick + 0.02f : face - 0.01f));
-        if (FloorTop - ground(new Vector2(door, face - 0.65f)) > 0.24f) FjordTownKit.Steps(r, door, 0.8f, face - 0.48f, FloorTop - 0.14f, 0.1f, ground);
-        FjordTownKit.Floored(r, x0 + Thick, Thick, x1 - Thick, deep - Thick, FloorTop, form == ShedForm.Smoke ? CityLooks.Smoked : CityLooks.EarthFloor);
-        float into = logged ? 0.1f : 0f, inside = form == ShedForm.Slatted ? 0.62f : 0f;
-        FjordTownKit.Entered(r, x0 + inside, 0f, x1 - inside, deep, door, gate, high, 0f, FloorTop, into);
-        if (logged)
-        {
-            r.thresholds.Clear();
-            r.Threshold(new Vector3(door - gate * 0.5f + 0.06f, FloorTop, face), new Vector3(door + gate * 0.5f - 0.06f, FloorTop + high - 0.08f, r.rooms[0].lo.z), face);
-        }
-        TimberParts.Hang(r, wall == CityLooks.Tarred ? CityLooks.WornPlank : CityLooks.OldPlank, door, Thick + into + 0.01f + TimberParts.LeafThick, gate, high, FloorTop, 0f, 1, false);
-        r.Block(SolidShape.Box, wall, new Vector3(x0, 0f, 0f), new Vector3(x1, eaves, deep));
-        FjordTownKit.FarRoof(r, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), gable ? 0f : 90f);
-    }
-
-    static void ShedWall(KitRecipe r, SettlementBuilding h, ShedForm form, bool gable, bool left, string wall, TimberFace[] body, TimberHole entry, int k)
-    {
-        float eaves = h.eaves;
-        int seed = h.seed;
-        var f = body[k];
-        bool gabled = gable == (k % 2 == 0);
-        var holes = new List<TimberHole>();
-        if (form == ShedForm.Tar && k != 0 && !gabled) holes.Add(new TimberHole(f.length * 0.5f, 1.1f, 0.6f, 0.5f));
-        if (form == ShedForm.OpenBay && gabled && k != (left ? 3 : 1)) holes.Add(new TimberHole(f.length * 0.5f, 1.15f, 0.5f, 0.45f));
-        if (form == ShedForm.Slatted)
-        {
-            r.Begin(KitPart.Plank, wall);
-            f.Box(r, wall, 0f, f.length, eaves - 0.18f, eaves, 0f, 0.1f);
-            if (gabled) TimberParts.Clad(r, f, wall, TimberCladding.Standing, eaves - 0.02f, eaves, h.rise, Array.Empty<TimberHole>(), seed + 11 + k);
-            r.Begin(KitPart.Plank, wall);
-            for (float x = 0.02f; x < f.length - 0.1f; x += 0.21f)
-                if (k != 0 || x + 0.14f < entry.x || x > entry.Right) f.Box(r, wall, x, x + 0.14f, 0f, eaves - 0.05f, 0.01f, 0.05f);
-            f.Box(r, wall, 0f, k == 0 ? entry.x : f.length, 1f, 1.12f, 0.05f, 0.1f);
-            if (k == 0) f.Box(r, wall, entry.Right, f.length, 1f, 1.12f, 0.05f, 0.1f);
-        }
-        else TimberParts.Clad(r, f, wall, TimberCladding.Standing, 0f, eaves, gabled ? h.rise : 0f, k == 0 ? holes.Append(entry).ToList() : holes, seed + 11 + k);
-        foreach (var p in holes) TimberParts.Window(r, f, p, CityLooks.OldLimewash, 2, 1);
-    }
-
-    static void OpenBay(KitRecipe r, SettlementBuilding h, float down, bool gable, bool left, string wall, float x0, float x1)
-    {
-        float wide = h.wide, deep = h.deep, eaves = h.eaves;
-        int seed = h.seed;
-        float a = left ? 0f : x1, b = left ? x0 : wide, edge = left ? 0.09f : wide - 0.09f;
-        r.Begin(KitPart.Post, CityLooks.OldLog);
-        foreach (float z in new[] { 0.09f, deep - 0.09f }) r.Box(CityLooks.OldLog, new Vector3(edge - 0.08f, -down, z - 0.08f), new Vector3(edge + 0.08f, eaves, z + 0.08f));
-        foreach (float z in new[] { 0.08f, deep - 0.08f }) r.Box(CityLooks.OldLog, new Vector3(a, eaves - 0.12f, z - 0.07f), new Vector3(b, eaves + 0.04f, z + 0.07f));
-        TimberParts.Clad(r, TimberFace.Round(0f, 0f, wide, deep)[left ? 3 : 1], wall, TimberCladding.Standing, eaves - 0.02f, eaves, gable ? 0f : h.rise, Array.Empty<TimberHole>(), seed + 21);
-        FjordMillKit.Stacked(r, a + 0.12f, b - 0.12f, 0.02f, 1.55f + 0.3f * U(seed, 6, 3403), 0.25f, 0.55f, seed);
-        FjordMillKit.Stacked(r, a + 0.12f, b - 0.12f, 0.02f, 1.2f, 0.95f, 0.55f, seed + 1);
-    }
-
-    static void FishRacks(KitRecipe r, SettlementBuilding h)
-    {
-        float wide = h.wide, deep = h.deep;
-        int seed = h.seed;
-        foreach (float s in new[] { -1f, 1f })
-        {
-            r.Within = true;
-            r.Begin(KitPart.Beam, CityLooks.Log);
-            float a = s < 0f ? 0.16f : wide - 0.72f;
-            for (int row = 0; row < 7; row++)
-                for (float z = 0.4f; z < deep - 0.3f; z += 0.19f)
-                    r.Add(SolidShape.Box, CityLooks.Log, new Vector3(a + 0.28f, FloorTop + 0.09f + row * 0.17f, z + (row % 2) * 0.05f), new Vector3(0.55f, 0.15f, 0.16f), Quaternion.Euler(12f * KitNoise.Hash(seed, row * 31 + (int)(z * 9f), 3427), 0f, 0f));
-            r.Within = false;
-        }
-    }
-
-    static void SmokeVent(KitRecipe r, SettlementBuilding h)
-    {
-        float wide = h.wide, deep = h.deep, eaves = h.eaves;
-        int seed = h.seed;
-        float y = eaves + h.rise;
-        r.Begin(KitPart.Panel, CityLooks.OldPlank);
-        r.Box(CityLooks.Soot, new Vector3(wide * 0.5f - 0.45f, y, deep * 0.5f - 0.25f), new Vector3(wide * 0.5f + 0.45f, y + 0.62f, deep * 0.5f + 0.25f));
-        foreach (float x in new[] { -0.45f, 0.45f }) foreach (float z in new[] { -0.25f, 0.25f }) r.Box(CityLooks.OldPlank, new Vector3(wide * 0.5f + x - 0.05f, y, deep * 0.5f + z - 0.05f), new Vector3(wide * 0.5f + x + 0.05f, y + 0.68f, deep * 0.5f + z + 0.05f));
-        TimberParts.Roof(r, CityLooks.OldPlank, null, wide * 0.5f - 0.5f, deep * 0.5f - 0.32f, wide * 0.5f + 0.5f, deep * 0.5f + 0.32f, y + 0.66f, 0.25f, false, seed, 0.1f, 0.1f, 0.1f);
     }
 }

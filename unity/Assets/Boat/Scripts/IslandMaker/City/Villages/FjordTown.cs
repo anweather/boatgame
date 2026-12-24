@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The fjord town on the fjord ground's delta (C152), beside the fjord village and grown out of it over a bridge: the wharf's gabled store rows on the holm between the river and the delta's old channel, the market at the holm's head, the street north with its church, rectory and school, fishermen's cottages and boathouses on the west shore, potato terraces stepped up the west scree cone with a cotter's switchback above, three farm yards and their walled meadows on the east bank, and the fall's mill on the fan; every building's pad chosen from the ground, every row and lot measured off the ground's own edges, every choice fixed data or a fixed hash of the place.
+// The fjord town on the fjord ground's delta (C152), beside the fjord village and grown out of it over a bridge: the wharf's gabled store rows on the holm between the river and the delta's old channel, the market at the holm's head, the street north with its church, rectory and school, fishermen's cottages and boathouses on the west shore, potato terraces stepped up the west scree cone with a cotter's switchback above, three farm yards and their walled meadows on the east bank, and the fall's mill on the fan; every building's pad chosen from the ground, every row and lot measured off the ground's own edges, every choice fixed data or a fixed hash of the place. Its quarters are laid in FjordTownStreets and FjordTownOutskirts, its paths and openings in FjordTownWays, and FjordTownSettled hands it on as a settlement plan.
 public static class FjordTown
 {
     public const float StreetSteepest = 1f / 6f, TrackSteepest = 1f / 6f, PathSteepest = 1f / 3f, StepsSteepest = 1.1f, DoorReach = 1.5f;

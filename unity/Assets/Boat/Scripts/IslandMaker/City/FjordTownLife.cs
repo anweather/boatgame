@@ -62,8 +62,6 @@ public sealed class FjordTownLife
         Works();
     }
 
-    static float Unit(Vector2 at, int salt) => 0.5f + 0.5f * SettlementSums.Hash(Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f), salt);
-
     static int Seed(Vector2 at) => Mathf.RoundToInt(at.x * 7f) * 31 + Mathf.RoundToInt(at.y * 7f);
 
     static float Turn(Vector2 along) => Mathf.Atan2(-along.y, along.x) * Mathf.Rad2Deg;
@@ -196,11 +194,11 @@ public sealed class FjordTownLife
         for (float s = 5f; s < length - 4f; s += 7.5f)
         {
             var p = On(quay.line, s, out var along);
-            var at = p - Left(along) * (QuayHalf + 0.75f + FjordTownThings.RowboatWide * 0.5f + 0.35f * Unit(p, 3701));
-            if (Unit(p, 3703) < 0.3f) continue;
+            var at = p - Left(along) * (QuayHalf + 0.75f + FjordTownThings.RowboatWide * 0.5f + 0.35f * FjordTown.Unit(p, 3701));
+            if (FjordTown.Unit(p, 3703) < 0.3f) continue;
             var boat = FjordTownThings.Rowboat(Seed(at), true);
             KitParts.Beam(boat, CityLooks.Rope, new Vector3(FjordTownThings.RowboatLong * 0.48f, 0.72f, 0f), new Vector3(FjordTownThings.RowboatLong * 0.5f + 0.5f, deck + 0.1f, FjordTownThings.RowboatWide * 0.5f + 1f), 0.03f);
-            float yaw = 0.06f * (Unit(p, 3705) - 0.5f);
+            float yaw = 0.06f * (FjordTown.Unit(p, 3705) - 0.5f);
             Lay(boat, at, (along + Left(along) * yaw).normalized, spot: FjordTownSpot.Water, up: plan.ground.Water);
         }
     }
@@ -213,7 +211,7 @@ public sealed class FjordTownLife
             foreach (float side in new[] { -1f, 1f })
             {
                 var at = face + b.pad.Along * 0.68f + b.pad.Across * (side * (b.pad.size.y * 0.5f - 0.95f));
-                if (Unit(at, 3707) < 0.88f) Lay(FjordTownThings.Goods(Seed(at), Mathf.Min(3, (int)(4f * Unit(at, 3709)))), at, b.pad.Across * -1f, spot: FjordTownSpot.Quay, up: deck);
+                if (FjordTown.Unit(at, 3707) < 0.88f) Lay(FjordTownThings.Goods(Seed(at), Mathf.Min(3, (int)(4f * FjordTown.Unit(at, 3709)))), at, b.pad.Across * -1f, spot: FjordTownSpot.Quay, up: deck);
             }
         }
     }
@@ -224,7 +222,7 @@ public sealed class FjordTownLife
         {
             var p = On(quay.line, s, out var along);
             var at = p - Left(along) * (QuayHalf - 0.5f);
-            float u = Unit(p, 3711);
+            float u = FjordTown.Unit(p, 3711);
             if (u < 0.45f) continue;
             var r = new KitRecipe(FjordTownKit.Id, "coil and net", BuildingRole.Furniture, false, 0.9f, 0.7f, Seed(at));
             r.Begin(KitPart.Lashing, CityLooks.Rope);
@@ -243,7 +241,7 @@ public sealed class FjordTownLife
         {
             var between = (houses[k].door + houses[k + 1].door) * 0.5f;
             var seaward = Outward(houses[k]);
-            if (Unit(between, 3713) < 0.25f) continue;
+            if (FjordTown.Unit(between, 3713) < 0.25f) continue;
             for (float outBy = 1.8f; outBy <= 4f; outBy += 0.6f)
                 if (Lay(FjordTownThings.Rowboat(Seed(between), false, k % 2 == 0), between + seaward * outBy, seaward)) break;
         }
@@ -252,7 +250,7 @@ public sealed class FjordTownLife
         foreach (var b in houses)
         {
             var behind = b.pad.centre + inland * (b.pad.size.x * 0.5f + 1.2f);
-            float u = Unit(behind, 3715);
+            float u = FjordTown.Unit(behind, 3715);
             if (u < 0.4f) Lay(FjordTownThings.NetPoles(Seed(behind), 4.6f), behind + inland * 0.4f, Left(inland));
             else if (u < 0.65f) Lay(FjordTownThings.Goods(Seed(behind), 0), behind - inland * 0.35f, Left(inland));
             else if (u < 0.85f) Lay(FjordTownThings.Logs(Seed(behind)), behind + inland * 0.5f, Left(inland));
@@ -291,12 +289,12 @@ public sealed class FjordTownLife
         var s = Left(f);
         float deep = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, f)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, f)), wide = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, s)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, s));
         bool gable = deep > wide;
-        float hand = Unit(b.door, 3721) < 0.5f ? 1f : -1f;
+        float hand = FjordTown.Unit(b.door, 3721) < 0.5f ? 1f : -1f;
         if (b.use == FjordTownUse.WharfHouse || b.quarter == FjordTownQuarter.Scree) return;
-        if (Unit(b.door, 3723) < 0.55f)
+        if (FjordTown.Unit(b.door, 3723) < 0.55f)
             foreach (float side in new[] { hand, -hand })
                 if (Mathf.Abs(b.DoorOff + side * 1.75f) < wide - 0.75f && Lay(FjordTownThings.Bench(Seed(b.door)), b.door + s * (side * 1.75f) + f * 0.34f, -s)) break;
-        if (Unit(b.door, 3725) < 0.8f)
+        if (FjordTown.Unit(b.door, 3725) < 0.8f)
         {
             float pile = Mathf.Min(3.2f, (gable ? deep : wide) * 2f - 1.4f);
             foreach (float side in new[] { hand, -hand })
@@ -305,7 +303,7 @@ public sealed class FjordTownLife
                 if (Lay(FjordTownThings.Woodpile(Seed(at), pile), at, gable ? f : s)) break;
             }
         }
-        if (Unit(b.door, 3727) < 0.42f)
+        if (FjordTown.Unit(b.door, 3727) < 0.42f)
             foreach (float line in new[] { 5.2f, 3.8f })
             {
                 bool laid = false;
@@ -313,7 +311,7 @@ public sealed class FjordTownLife
                     if (laid = Lay(FjordTownThings.Washing(Seed(b.door), line), b.pad.centre - f * (deep + back), s, line + 1.7f, 0.7f)) break;
                 if (laid) break;
             }
-        float yard = Unit(b.door, 3729);
+        float yard = FjordTown.Unit(b.door, 3729);
         var thing = yard < 0.2f ? FjordTownThings.Sledge(Seed(b.door)) : yard < 0.38f ? FjordTownThings.Handcart(Seed(b.door)) : yard < 0.62f ? FjordTownThings.ChoppingBlock(Seed(b.door)) : null;
         if (thing == null) return;
         foreach (float back in new[] { 0.4f, -1f, 1.6f })
@@ -353,7 +351,7 @@ public sealed class FjordTownLife
                     Lay(FjordTownThings.Woodpile(Seed(b.door), 3f), b.pad.centre + s * (wide + 0.4f), f);
                     Lay(FjordTownThings.Woodpile(Seed(b.door) + 1, 3f), b.pad.centre - s * (wide + 0.4f), f);
                     break;
-                case FjordTownUse.Woodshed when Unit(b.door, 3731) < 0.45f:
+                case FjordTownUse.Woodshed when FjordTown.Unit(b.door, 3731) < 0.45f:
                     Before(FjordTownThings.ChoppingBlock(Seed(b.door)), 1.7f, 1.2f);
                     break;
             }

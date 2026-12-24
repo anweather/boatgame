@@ -2,14 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static StiltThings;
 
 // The stilt quarter's watch and its long houses (StiltTownKit).
 public static class StiltTownHalls
 {
-    const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Mat = StiltParts.Mat, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale;
-
-    static float U(int seed, int k, int salt) => StiltParts.U(seed, k, salt);
-
     internal static void WatchOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
     {
         int seed = h.seed;

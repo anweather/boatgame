@@ -1,7 +1,7 @@
 using UnityEngine;
 using static ConePen;
 
-// What stands between the buildings of the cone's landing quarter, as building kit pieces laid by their place on the mountain: the quay and its mole, the great stair's flights with their lamps and their run of water, the lesser stairs, the walls of great stones that hold each terrace, the low walls along the edges, the paving, the gate at the stair's foot and its arches, the market's stalls and tree, the works' yards, the fountains and the Cold Spring, the hot pools stepping down the rock, the greens with their swings and pumice heaps, the wind rose under the great vane where everyone looks up, the standing stones, the crater's lake of fire, boats, and what is hung overhead.
+// What stands between the buildings of the cone's landing quarter, as building kit pieces laid by their place on the mountain: the quay and its mole, the great stair's flights with their lamps and their run of water, the lesser stairs, the walls of great stones that hold each terrace, the low walls along the edges, the paving, the gate at the stair's foot and its arches, the market's stalls and tree, the works' yards, the fountains and the Cold Spring, the hot pools stepping down the rock, the greens with their swings and pumice heaps, the wind rose under the great vane where everyone looks up, the standing stones, the crater's lake of fire, boats, and what is hung overhead. Each part of it is drawn in a file of its own: ConeLandingStairs, ConeLandingTerraces, ConeLandingMarket, ConeLandingWaters, ConeLandingHeights.
 public static class ConeLandingWorks
 {
     public static void Lay(SettlementPlan plan)

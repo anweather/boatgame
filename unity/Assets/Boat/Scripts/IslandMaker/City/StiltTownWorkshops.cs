@@ -1,13 +1,10 @@
 using System;
 using UnityEngine;
+using static StiltThings;
 
 // The stilt quarter's tannery and its canoe yard (StiltTownKit).
 public static class StiltTownWorkshops
 {
-    const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale;
-
-    static float U(int seed, int k, int salt) => StiltParts.U(seed, k, salt);
-
     internal static void TanneryOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
     {
         int seed = h.seed;

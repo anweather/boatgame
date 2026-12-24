@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The fjord town's own kinds of building (#1028; its design guide docs/design/studies/city-from-ground/towns/fjord/guide.md), each a building kit recipe made from the settlement plan's building (its plot's width and depth, its eaves and roof's rise, its boards' paint and roof, its use and seed) and the ground under it: the wharf store (its long side with the gallery on the passage, its gable with the loading doors and the hoist on the quay, at the plot's right end), the town house (long or gable to the street, one storey or two, the poor's low and turfed, the rich one's white with a gabled dormer), the church (nave, chancel and a west tower with its bells and a tall spire, the town's one vertical and a sailor's mark), the loft on posts (a log store under a jettied one) and the boathouse (dry-stone sides, its gable's double door to the water); the homes and working buildings of bare wood and stone are in FjordTownSteads. The front, z = 0, is the side the plan's door stands in the middle of; y = 0 is the plan's floor.
+// The fjord town's own kinds of building (#1028; its design guide docs/design/studies/city-from-ground/towns/fjord/guide.md), each a building kit recipe made from the settlement plan's building (its plot's width and depth, its eaves and roof's rise, its boards' paint and roof, its use and seed) and the ground under it: the wharf store (its long side with the gallery on the passage, its gable with the loading doors and the hoist on the quay, at the plot's right end), the town house (long or gable to the street, one storey or two, the poor's low and turfed, the rich one's white with a gabled dormer), the church (nave, chancel and a west tower with its bells and a tall spire, the town's one vertical and a sailor's mark), the loft on posts (a log store under a jettied one) and the boathouse (dry-stone sides, its gable's double door to the water); the homes and working buildings of bare wood and stone are in FjordTownSteads. The front, z = 0, is the side the plan's door stands in the middle of; y = 0 is the plan's floor. Each kind has its own file: FjordHouseKit, FjordWharfKit, FjordChurchKit, FjordLoftKit, FjordBarnKit, FjordByreKit, FjordMillKit, FjordShedKit, FjordTownSteads.
 public static class FjordTownKit
 {
     public const string Id = "fjord-town", WharfStore = "wharf store", TownHouse = "town house", Church = "church", Loft = "loft on posts", Boathouse = "boathouse";
@@ -31,10 +31,10 @@ public static class FjordTownKit
             case Boathouse: FjordLoftKit.BoathouseOf(r, h, down); break;
             case Cottage: FjordTownSteads.CottageOf(r, h, down, GroundOf(below)); break;
             case Barn: FjordBarnKit.BarnOf(r, h, down, GroundOf(below)); break;
-            case Byre: FjordTownSteads.ByreOf(r, h, down); break;
+            case Byre: FjordByreKit.ByreOf(r, h, down); break;
             case HearthHouse: FjordTownSteads.HearthHouseOf(r, h, down); break;
             case Mill: FjordMillKit.MillOf(r, h, down, GroundOf(below)); break;
-            case Shed: FjordTownSteads.ShedOf(r, h, down, GroundOf(below)); break;
+            case Shed: FjordShedKit.ShedOf(r, h, down, GroundOf(below)); break;
             default: throw new ArgumentException($"the fjord town has no kind {h.kit}: one of {string.Join(", ", Kinds)}");
         }
         return r;
@@ -74,7 +74,7 @@ public static class FjordTownKit
         {
             With(h.eaves > (h.kit == Loft ? 5f : 4f), "tall"), With(h.eaves > 7f, "three floors"), With(h.deep > h.wide, "gable to the street"), h.wall, h.roof, With(FjordHouseKit.Ark(h), "ark"), With(FjordLoftKit.LogLoft(h), "logs above"), With(FjordLoftKit.Galleried(h), "gallery"), With(h.porch > 0f, "porch"), With(Mathf.Abs(h.doorOff) > 0.1f, "door aside"),
             With(h.kit == Boathouse && U(h.seed, 1, 3241) < 0.5f, "tarred"), With(h.household.standing == Standing.High, "rich"), With(h.household.standing == Standing.Low, "poor"),
-            With(FjordTownSteads.Logged(h), "logs"), With(h.kit == Cottage, FjordTownSteads.FormOf(h).ToString()), With(FjordTownSteads.Ramped(h), "ramp to the loft"), With(h.kit == Shed, FjordTownSteads.ShedOf(h).ToString()), With(FjordTownSteads.Smithy(h), "forge"),
+            With(FjordTownSteads.Logged(h), "logs"), With(h.kit == Cottage, FjordTownSteads.FormOf(h).ToString()), With(FjordTownSteads.Ramped(h), "ramp to the loft"), With(h.kit == Shed, FjordShedKit.ShedOf(h).ToString()), With(FjordTownSteads.Smithy(h), "forge"),
             With(h.kit is Barn or Byre or HearthHouse or Shed or Cottage && FjordTownSteads.AtTheLeft(h), "left-handed"), h.kit is Barn or Shed or HearthHouse ? FjordTownSteads.BoardsOf(h) : "",
         };
     }
@@ -103,7 +103,7 @@ public static class FjordTownKit
                 Byre => FjordTownSteads.Logged(h) ? "logs" : "bare boards",
                 HearthHouse => "stone, " + (FjordTownSteads.Smithy(h) ? "a forge" : "the row's hearth"),
                 Mill => h.wide > 9f ? "bare boards, an open saw bay" : "logs on stone",
-                _ => FjordTownSteads.ShedOf(h) switch { FjordTownSteads.ShedForm.Slatted => "slats", FjordTownSteads.ShedForm.OpenBay => Of(FjordTownSteads.BoardsOf(h)) + ", an open wood bay", FjordTownSteads.ShedForm.Smoke => "logs, a smoke vent", _ => "tarred" },
+                _ => FjordShedKit.ShedOf(h) switch { FjordTownSteads.ShedForm.Slatted => "slats", FjordTownSteads.ShedForm.OpenBay => Of(FjordTownSteads.BoardsOf(h)) + ", an open wood bay", FjordTownSteads.ShedForm.Smoke => "logs, a smoke vent", _ => "tarred" },
             };
             return $"{h.household.name}: {made}, {Of(h.roof)}";
         }
