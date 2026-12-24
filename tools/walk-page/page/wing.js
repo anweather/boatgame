@@ -68,8 +68,9 @@ export class Wing {
     this.cloth = new Cloth(gl);
     this.air = new Air(peak, this.below);
     this.heard = new WingHeard();
+    this.was = { said: peak.said, drift: peak.clouds.drift };
     peak.flying(this.below);
-    this.great = peak.heaven = drawn.small || !place.great ? null : new Great(gl);
+    this.great = peak.heaven = drawn.small || !(place.great || place.heaven) ? null : new Great(gl, place.heaven, place.over);
     this.begins();
   }
 
@@ -208,7 +209,7 @@ export class Wing {
       if (far < 3.4) s.aboard = 1e-3;
     } else if (s.aboard < 1) {
       s.aboard = Math.min(1, s.aboard + dt / 2.2);
-      if (s.aboard === 1) this.hints(this.state.touch ? 'Tap: the lift goes up again.' : 'Space: the lift goes up again.', 9);
+      if (s.aboard === 1) this.hints(this.state.touch ? (this.place.home ? 'Tap: they row you home.' : 'Tap: the lift goes up again.') : this.place.home ? 'Space: they row you home.' : 'Space: the lift goes up again.', 9);
     } else if (jumped) return this.again();
     this.follows();
   }
@@ -219,16 +220,18 @@ export class Wing {
       if (this.ended > 1.6) this.dark = Math.max(this.dark, 0.5);
       if (this.ended > 3) {
         this.nets = false;
+        if (this.place.home) return this.place.home(0);
         this.begins();
       }
       return;
     }
-    if (this.ended > 6) this.says('up', this.state.touch ? 'Tap: the lift goes up again.' : 'Space: the lift goes up again.', 9);
+    if (this.ended > 6) this.says('up', this.state.touch ? (this.place.home ? 'Tap: they row you home.' : 'Tap: the lift goes up again.') : this.place.home ? 'Space: they row you home.' : 'Space: the lift goes up again.', 9);
     if (jumped && this.ended > 1.5) this.again();
     this.follows();
   }
 
   again() {
+    if (this.place.home) return this.place.home(this.w.end);
     this.dark = 1.2;
     this.begins();
   }
@@ -418,6 +421,13 @@ export class Wing {
   }
 
   gone() {
+    const { peak } = this.drawn;
+    if (peak && this.was) {
+      peak.said = this.was.said;
+      Object.assign(peak.clouds, { drift: this.was.drift, glory: 0 });
+      peak.below = peak.heaven = null;
+      Object.assign(peak, { under: false, inCloud: 0 });
+    }
     this.below.gone();
     this.cloth.gone();
     this.heard.gone();

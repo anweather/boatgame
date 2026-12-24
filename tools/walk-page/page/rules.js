@@ -2517,7 +2517,7 @@ export const OwnHang$={Step:_2k};
 export const OwnDeck$={Walks:_2a,Slides:_28,Keeps:_27};
 export const OwnDive$={DeepEnough:_2c,OffLand:_2g,Begins:_2b,Falls:_2d,Glides:_2e};
 export const TownStride$={Slope:55,make:(...a)=>new _x().$new(...a),fresh:()=>new _x()};
-export const Vector2$={fresh:()=>new _12()};
+export const Vector2$={make:(...a)=>new _12().$new(...a),fresh:()=>new _12()};
 export const RopeBridge$={make:(...a)=>new _j().$new(...a),fresh:()=>new _j()};
 export const BridgeCrew$={fresh:()=>new _3()};
 export const ClothWing$={make:(...a)=>new _9().$new(...a),Stalled:_1n,SteadySpeed:_1p,SteadySink:_1o,Glide:_1j,fresh:()=>new _9()};

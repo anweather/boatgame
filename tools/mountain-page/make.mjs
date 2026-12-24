@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), walk = join(root, 'tools/walk-page'), from = join(walk, 'out'), out = join(here, 'out'), Keys = ['the-way-up', 'peak-hanging', 'peak-crown'], Sound = 'peak-hanging', Branch = 'pages/mountain', args = process.argv.slice(2);
 const Title = 'The mountain above the clouds', Said = 'From a quay in the rain, through the cloud, to a town that hangs over it. A place from a game about boats.';
@@ -48,9 +49,17 @@ const reader = readFileSync(join(out, 'clouds.js'), 'utf8'), plainly = `    cons
 if (!reader.includes(plainly)) throw new Error('clouds.js reads its files another way now: teach make.mjs');
 writeFileSync(join(out, 'clouds.js'), reader.replace(plainly, `    const texts = await Promise.all(Array.from({ length: Parts[f] }, async (_, k) => (await fetch(base + f.replace('.gz', \`.\${k}.json\`))).json()));
     return Uint8Array.from(atob(texts.join('')), (c) => c.charCodeAt(0));`).replace('const unzipped =', `const Parts = ${JSON.stringify(long)};\nconst unzipped =`));
+const told = join(walk, 'build/wing-told'), bin = join(walk, 'build/wingbin');
+if (!existsSync(join(told, 'isles.json'))) {
+  execFileSync('dotnet', ['build', join(walk, 'Wing'), '-c', 'Release', '-v', 'q', '--nologo', '-o', bin], { stdio: 'inherit' });
+  execFileSync('dotnet', [join(bin, 'wingtold.dll'), told], { stdio: 'inherit' });
+}
+mkdirSync(join(out, 'isles'), { recursive: true });
+copyFileSync(join(told, 'isles.json'), join(out, 'isles/isles.json'));
+for (const f of readdirSync(told).filter((n) => n.endsWith('.bin'))) writeFileSync(join(out, 'isles', f.replace('.bin', '.json')), JSON.stringify(gzipSync(readFileSync(join(told, f)), { level: 9 }).toString('base64')));
 for (const f of readdirSync(here).filter((n) => /^picture-\d\.jpg$/.test(n))) copyFileSync(join(here, f), join(out, f));
 const Begins = [
-  { name: 'The quay, in the rain', tale: 'One goes up on foot, or in the basket. It is a quarter of an hour, and then it grows light.' },
+  { leap: 'isles', name: 'The quay, in the rain', tale: 'One goes up on foot, or in the basket. It is a quarter of an hour, and then it grows light.' },
   { within: 'the-way-up', spot: 'hanging', name: 'The town that hangs', tale: 'Already up, where the hoist sets one down, at a low sun.' },
   { within: 'the-way-up', spot: 'crown', name: 'The crown', tale: 'Rope bridges, a round lake on the top, and at dusk the cloud comes over the saddle.' },
 ];

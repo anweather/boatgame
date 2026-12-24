@@ -23,6 +23,7 @@ import { Stride } from './town.js';
 
 const Masonry = /^kit\.(rubble|pumicewarm|cob|dulled|smoked|ashstone)$/;
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
+const Clear = { band: [0, -9e5, 0, 85], bandDim: [0, 0, 0, 0], bandLit: [0, 0, 0, 34], bandFalls: 0, cloudScreen: [1, 1, 0] };
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
@@ -660,7 +661,7 @@ export class Drawn {
   }
 
   frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0], flight = null }) {
-    const { mountain } = this, over = mountain?.at() ?? [0, 0, 0], air = mountain?.way ?? this.peak, heaven = mountain ? mountain.heaven : this.heaven, high = (v) => v.map((c, i) => c + over[i]);
+    const mountain = flight ? null : this.mountain, over = mountain?.at() ?? [0, 0, 0], air = mountain?.way ?? this.peak, heaven = mountain ? mountain.heaven : this.heaven, high = (v) => v.map((c, i) => c + over[i]);
     const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
@@ -675,8 +676,9 @@ export class Drawn {
     if (this.box && gone !== null) this.kindles(gone);
     if (!(flight && this.peak.under) && (!this.sunWas || h.sunLight[0] > 0.004)) this.shades(h, eye, still);
     mountain?.shades(h, still);
+    this.mountain?.sunken(eye.map((v, i) => v + (this.mountain.at()[i])));
     this.sharedWas = shared;
-    const under = !!flight && !!this.peak?.under, cam = eyeMatrix(eye, way, fov, width / height, under ? 0.5 : 0.07, under ? 42000 : mountain ? 4200 : this.crown ? 16000 : 1600, up);
+    const under = !!flight && !!this.peak?.under, cam = eyeMatrix(eye, way, fov, width / height, under ? 0.5 : 0.07, under ? 42000 : this.mountain ? 4200 : this.crown ? 16000 : 1600, up);
     this.seen = cam.seen;
     this.basis = { eye, f: cam.f, r: cam.r, u: cam.u };
     const folks = this.crowd && figures.length > 0;
@@ -727,8 +729,9 @@ export class Drawn {
     all.seen = cam.seen;
     const veiled = under || (!!flight && this.peak.inCloud > 0.72);
     if (!veiled) this.stood(all, cam.seen, eye, h, 0);
-    if (!veiled) this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
-    mountain?.others(all, eye, cam.seen, h, this.counted, cam, t, shared);
+    if (!veiled) this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight, this.sunk);
+    if (flight && this.mountain) Object.assign(all, Clear);
+    if (!veiled) this.mountain?.others(all, eye, cam.seen, h, this.counted, cam, t, shared);
     if (!veiled) this.crown?.hangs(all, cam.seen, eye, clock, shared, this.counted);
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
@@ -753,7 +756,7 @@ export class Drawn {
       return h;
     }
     this.grassed(all, cam.seen, eye);
-    if (!mountain) this.vista?.draw(all, eye, this.counted);
+    if (!this.mountain) this.vista?.draw(all, eye, this.counted);
     if (!heaven?.behind()) {
       const s = this.programs.sky;
       gl.useProgram(s.p);
@@ -762,7 +765,7 @@ export class Drawn {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     air?.fogs?.(all, this.counted);
-    if (!mountain) this.crown?.sea(all, cam, height, this.counted);
+    if (!this.mountain) this.crown?.sea(all, cam, height, this.counted);
     this.crown?.water(all, still_, [width, height], this.counted);
     if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
     else if (sea) {
@@ -793,7 +796,7 @@ export class Drawn {
     this.flying.draw(all, clock, shared, this.counted);
     this.crown?.pours(all, eye, this.grids[0], this.counted);
     this.haloed(all, cam, h);
-    if (mountain) for (const p of mountain.pieces) if (p.drawn !== this) p.drawn.lately();
+    if (this.mountain) for (const p of this.mountain.pieces) if (p.drawn !== this) p.drawn.lately();
     if (flight) this.flown(all, flight, eye, way, fov, width / height, up);
     return h;
   }
@@ -825,7 +828,7 @@ export class Drawn {
     if (this.crown) Object.assign(all, this.crown.told(all, t, shared), { tops: this.grids[0].colours, topsAt: this.grids[0].grid });
     if (far < 40) Object.assign(all, { plainly: this.small ? 1 : 0 });
     this.stood(all, seen, eye, h, 0);
-    this.gorge?.draw(all, eye, seen, this.counted, this.tight);
+    this.gorge?.draw(all, eye, seen, this.counted, this.tight * (far > 60 ? 0.6 : 1), this.sunk);
     if (far < 420) this.crown?.hangs(all, seen, eye, all.clock, shared, this.counted);
     if (far < 30) this.roomed(all, seen, eye, h);
     this.shone(all);
@@ -876,7 +879,7 @@ export class Drawn {
     for (const w of this.town.wide) {
       const far = away(w, eye);
       w.far = w.made?.[2] && (rough || w.off || !w.cells.every((c) => c.made?.[1] || c.made?.[0]));
-      if (w.far && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
+      if (w.far && w.hi[1] > (this.sunk ?? -1e9) && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
     }
     if (rough) {
       list.sort((a, b) => a[0] - b[0]);
@@ -889,7 +892,7 @@ export class Drawn {
         if (m) list.push([0, { ...m, from: m.from.map((v, i) => v + from[i]) }]);
         continue;
       }
-      if (!within(seen, c.lo, c.hi)) continue;
+      if (c.hi[1] < (this.sunk ?? -1e9) || !within(seen, c.lo, c.hi)) continue;
       const far = away(c, eye);
       if (c.hour || c.moves ? false : c.wide.far) continue;
       const m = c.made?.[Math.max(least, c.near ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];

@@ -15,7 +15,8 @@ import { Falls, Lift, Outward, turnsTo } from './peak.js';
 import { Basket } from './wayup.js';
 import { Mountain, Spots } from './mountain.js';
 import { Sits } from './sits.js';
-import { Lip, Wing } from './wing.js';
+import { frameOf, Lip, Wing } from './wing.js';
+import { Cloth } from './cloth-wing.js';
 import './sound.js';
 import './talk.js';
 
@@ -248,6 +249,43 @@ function hoisted(dt, vx, vz) {
   return true;
 }
 
+const Lent = { at: [Lip.x + 1.2, Lip.y + 1.25, Lip.z + 0.95], grip: [Lip.x + 0.7, Lip.z + 0.55], near: 0.62 };
+
+function lends(dt, stood) {
+  if (!mountain?.place.leap || key !== 'peak-hanging' || wing) return [];
+  const far = Math.hypot(stood[0] - Lent.at[0], stood[1] - Lip.y, stood[2] - Lent.at[2]);
+  if (far > 70) return [];
+  isles ??= islesOf(mountain.place.leap);
+  const cloth = (mountain.cloth ??= new Cloth(drawn.gl)), rests = { ...frameOf({ heading: Lip.heading, bank: 0.05, nose: 0.05 + 0.02 * Math.sin(performance.now() / 900) }), at: Lent.at, bar: 0, flutter: 0.12, wet: 0, runs: [0, 0] };
+  if (far < 5 && !state.held) {
+    if (!state.lent) hints('A wing, lent to whoever dares. Stand at its bar.', 5);
+    state.lent = true;
+    state.takes = Math.hypot(stood[0] - Lent.grip[0], stood[2] - Lent.grip[1]) < Lent.near ? (state.takes ?? 0) + dt : 0;
+    if (state.takes > 0.9) flies();
+  } else if (far > 8) state.lent = false;
+  return [{ draw: (all, counted) => cloth.draw(all, [rests], counted) }];
+}
+
+async function flies() {
+  if (state.flies) return;
+  state.flies = true;
+  const mine = mountain, place = await isles.catch((e) => console.error(e));
+  state.flies = false;
+  if (!place || mountain !== mine || key !== 'peak-hanging') return;
+  Object.assign(state, { takes: 0, touch });
+  const { heaven } = mine, cone = heaven?.clouds.mountain, was = heaven && { rests: heaven.rests, bare: heaven.bare };
+  wing = new Wing({ state, drawn, body, hints, place: { ...place, heaven, over: mine.at(), home: (end) => {
+    wing.gone();
+    wing = null;
+    if (heaven) Object.assign(heaven, was);
+    if (heaven && cone) heaven.clouds.mountain = cone;
+    $('dark').style.opacity = 0;
+    if (end) goes('quay');
+    else crossed(mine.of('peak-hanging'), [Lip.x + 2.6, Lip.y, Lip.z]);
+    hints(end ? 'They set you down at the quay. The wing goes up in the basket.' : 'They set you on your feet. The wing is whole.', 6);
+  } } });
+}
+
 async function peoples({ place, town, solid }) {
   people ??= Folk.fetched(state.people).catch(() => null);
   const all = await people, came = all && place.folk ? await all.joined(place.folk, place.folks).catch(() => all) : all;
@@ -419,7 +457,7 @@ function frame(now) {
   if (mountain?.hoist) Object.assign(mountain.of('peak-hanging').drawn.peak, { hoist: mountain.hoist, down: state.held?.down ?? mountain.hoist.down });
   else if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: state.shared ?? (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, flight: wing, figures: [...others.map((f) => f.figure), ...(wing ? wing.figures(folk, dt) : []), ...(wing ? wing.clears(lives(dt, eye, stood, others)) : lives(dt, eye, stood, others)), ...(state.figures ?? [])] });
+  drawn.frame({ also: lends(dt, stood), eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: state.shared ?? (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, flight: wing, figures: [...others.map((f) => f.figure), ...(wing ? wing.figures(folk, dt) : []), ...(wing ? wing.clears(lives(dt, eye, stood, others)) : lives(dt, eye, stood, others)), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();

@@ -453,10 +453,10 @@ export class Gorge {
     return (this.now = this.kept.picked(eye, this.reach.map((r) => r * tight)));
   }
 
-  rocks(s, list, seen, counted) {
+  rocks(s, list, seen, counted, sunk = -1e9) {
     const { gl } = this;
     for (const { c } of list) {
-      if (!within(seen, c.lo, c.hi)) continue;
+      if (c.hi[1] < sunk || !within(seen, c.lo, c.hi)) continue;
       const vao = this.mesh(c);
       told(gl, s, { from: c.from, unit: c.unit });
       gl.bindVertexArray(vao);
@@ -492,12 +492,12 @@ export class Gorge {
     gl.bindVertexArray(null);
   }
 
-  draw(all, eye, seen, counted, tight = 1) {
+  draw(all, eye, seen, counted, tight = 1, sunk = -1e9) {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
     gl.useProgram(this.rocky.p);
     told(gl, this.rocky, { ...all, ...this.own, ...(all.turf ? { _RockTurf: [...all.turf, 1] } : {}) });
-    this.rocks(this.rocky, this.picks(eye, tight), seen, counted);
+    this.rocks(this.rocky, this.picks(eye, tight), seen, counted, sunk);
     if (this.wood && Math.hypot(...this.kept.said.bridge.a.map((v, i) => v - eye[i])) < (this.small ? 150 : 420)) {
       gl.useProgram(this.wood.p);
       told(gl, this.wood, { ...all, ...this.own, ...this.pose() });

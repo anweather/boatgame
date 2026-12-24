@@ -5,8 +5,9 @@ import { Base } from './below.js';
 const Lift = 1500 - Base, Near = 0.075, Every = 4;
 
 export class Great {
-  constructor(gl) {
-    Object.assign(this, { gl, within: 0, met: 0, n: 0, heaven: null });
+  constructor(gl, shared = null, over = [0, 0, 0]) {
+    Object.assign(this, { gl, over, within: 0, met: 0, n: 0, heaven: shared });
+    if (shared) return void Object.assign(shared, { lift: Lift, rests: false, bare: false, morning: false });
     try {
       this.heaven = new Heaven(gl, { weather: 'whole', moon: 'full', lift: Lift });
     } catch (e) {
@@ -15,7 +16,7 @@ export class Great {
   }
 
   get shows() {
-    return !!this.heaven?.ready && this.heaven.clouds.come >= 1;
+    return !!this.heaven?.ready && (this.heaven.clouds.come ?? 1) >= 1;
   }
 
   top(y) {
@@ -24,7 +25,7 @@ export class Great {
 
   makes(seen) {
     if (!this.heaven?.ready) return;
-    this.heaven.makes(seen);
+    this.heaven.makes({ ...seen, eye: seen.eye.map((v, i) => (i === 1 ? v : v + this.over[i])) });
     if (++this.n % Every === 0) this.feels();
     this.within += (this.met - this.within) * 0.06;
   }

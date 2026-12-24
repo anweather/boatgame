@@ -3,6 +3,7 @@ import { Drawn } from './draw.js';
 import { Body, Solid } from './body.js';
 import { times } from './gl.js';
 import { fetched } from './town.js';
+import { cloudOn } from './wayup.js';
 
 export const Zero = { 'the-way-up': [0, 0, 0], 'peak-hanging': [943, 522, 586], 'peak-crown': [818, 622, 534] };
 export const Lifts = 120, HoistLasts = 46, HoistWaits = 1.4;
@@ -52,7 +53,7 @@ export class Hoist {
 
 export class Mountain {
   constructor(first, { canvas, small, list }) {
-    Object.assign(this, { canvas, small, pieces: [first], here: first, list, hoist: null, whole: 0 });
+    Object.assign(this, { canvas, small, place: first.place, pieces: [first], here: first, list, hoist: null, whole: 0 });
     first.drawn.mountain = this;
     Object.assign(this, { way: first.drawn.peak, heaven: first.drawn.heaven });
   }
@@ -91,6 +92,7 @@ export class Mountain {
 
   fills(eye, ms) {
     let left = 0;
+    if (this.hidden && eye[1] + this.at()[1] < 120) return 0;
     for (const p of this.pieces) {
       if (p === this.here) continue;
       const n = p.drawn.fill(this.into(p, eye), ms / Math.max(1, this.pieces.length - 1), p.solid);
@@ -119,7 +121,17 @@ export class Mountain {
     return all;
   }
 
+  get hidden() {
+    return !this.way.own?.clear && this.way.out <= 0;
+  }
+
+  sunken([, y]) {
+    const top = cloudOn(this.way.day, this.way.t ?? 0), under = !top.clear && y > top.top + 12 ? top.top - 42 : -1e9;
+    for (const p of this.pieces) p.drawn.sunk = under - this.at(p)[1];
+  }
+
   others(all, eye, seen, h, counted, cam, t, shared) {
+    if (this.hidden) return;
     const o = this.at(), near = this.pieces.filter((p) => p !== this.here).map((p) => [p, less(eye, less(this.at(p), o))]).sort((a, b) => b[0].key.localeCompare(a[0].key));
     for (const [p, e] of near) {
       const off = less(this.at(p), o), by = slid(off);
@@ -129,6 +141,7 @@ export class Mountain {
   }
 
   shades(h, still) {
+    if (this.hidden) return;
     for (const p of this.pieces) if (p !== this.here) p.drawn.farShades(h, still);
   }
 }

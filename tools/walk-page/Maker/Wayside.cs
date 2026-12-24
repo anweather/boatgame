@@ -15,7 +15,7 @@ public static class Wayside
         var walked = WayUpLine.Spots.Where((_, i) => i % 2 == 0).Select(s => s.at + Vector3.up).ToList();
         foreach (var (_, line, _) in WayUp.Lanes)
             for (float t = 0f; t <= 1f; t += 0.06f) walked.Add(Vector3.Lerp(line[0], line[1], t) + Vector3.up);
-        RockCut.Into(folder, new RockCut.Solid { rock = WayUpRock.Rock, out_ = WayUpRock.Out, look = (p, way) => (WayUpRock.Look(p, way), 0), lo = new Vector3(-60f, -30f, 20f), hi = new Vector3(1420f, 520f, 1120f), finest = Finest, reach = Reach }, walked);
+        RockCut.Into(folder, new RockCut.Solid { rock = WayUpRock.Rock, out_ = WayUpRock.Out, look = (p, way) => (WayUpRock.Look(p, way), 0), lo = new Vector3(-60f, -30f, 20f), hi = new Vector3(1330f, 520f, 1000f), finest = Finest, reach = Reach }, walked);
         return new
         {
             basket, barrel = -2, basketAt = P(WayUpRock.LiftFoot), headAt = P(WayUpRock.LiftHead), half = PeakHangingWorks.BasketHalf,
