@@ -36,6 +36,7 @@ public sealed partial class PlayedVoyage
     {
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
+        PassingTime.ForgetTold();
         _ = nearIsle.Value;
         sea = PlayedSea.Of(seed);
         var yard = sea.Yard();
