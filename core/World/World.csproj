@@ -882,6 +882,8 @@
     <Compile Include="$(Game)Sound/VoicesMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/ReefHum.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/ReefSpeaks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/ThirdNote.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/ThirdNoteLeft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/DeepHearing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/DeepRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumRoom.cs" Link="Game/%(Filename)%(Extension)" />

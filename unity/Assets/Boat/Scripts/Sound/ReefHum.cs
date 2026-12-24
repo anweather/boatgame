@@ -64,7 +64,7 @@ public static class ReefHum
         return data;
     }
 
-    static float Rings(float hz, float rings)
+    public static float Rings(float hz, float rings)
     {
         float One(float at, float wide, float much) => much / (1f + (hz - at * rings) * (hz - at * rings) / (wide * wide));
         return One(165f, 70f, 1f) + One(340f, 85f, 0.55f) + One(610f, 120f, 0.2f);

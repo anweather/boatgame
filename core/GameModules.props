@@ -2215,6 +2215,8 @@
     <GameModuleFile Include="$(Game)Sound/SungVoice.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfLine.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ThirdNote.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ThirdNoteLeft.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TimbersHeard.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchLevels.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchMixer.cs"                                  Module="sound" />

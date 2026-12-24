@@ -177,6 +177,25 @@ export class Drawing {
     this.kindOf = Object.fromEntries(this.kinds.map((k) => [k.name, k]));
   }
 
+  adds(name, corners, faces, many = 8) {
+    const gl = this.gl, vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    this.buffer(corners);
+    for (let i = 0; i < 3; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12);
+    }
+    this.buffer(faces, gl.ELEMENT_ARRAY_BUFFER);
+    const laid = this.buffer(many * 56, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+    for (const [i, n, at] of [[3, 4, 0], [4, 4, 16], [5, 4, 32], [6, 2, 48]]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, at);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.bindVertexArray(null);
+    this.kindOf[name] = { name, kind: 0, levels: [{ vao, laid, faces: faces.length, picked: new Float32Array(many * 14), many: 0 }] };
+  }
+
   laysAir() {
     const gl = this.gl, a = this.deep.facts.air, t = (this.air = gl.createTexture());
     gl.bindTexture(gl.TEXTURE_3D, t);
@@ -371,7 +390,7 @@ export class Drawing {
     this.counted[m.kind] = (this.counted[m.kind] ?? 0) + m.faces / 3;
   }
 
-  frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, pale = 0, handed = {}, souls = [], fish = {}, drift = null, held = false, feed = [999, 1, 0], foam = null, clear = 1 }) {
+  frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, pale = 0, handed = {}, souls = [], fish = {}, drift = null, held = false, feed = [999, 1, 0], own = [], foam = null, clear = 1 }) {
     const gl = this.gl;
     this.sized();
     this.counted = { draws: 0, triangles: 0 };
@@ -443,6 +462,12 @@ export class Drawing {
       l.many = Math.min(all.length / 14, l.picked.length / 14);
       if (!l.many) continue;
       l.picked.set(all.length > l.many * 14 ? all.slice(0, l.many * 14) : all);
+      this.laid(g, k, [l]);
+    }
+    for (const [name, data] of own) {
+      const k = this.kindOf[name], l = k.levels[0];
+      l.many = Math.min(data.length / 14, l.picked.length / 14);
+      l.picked.set(data.subarray(0, l.many * 14));
       this.laid(g, k, [l]);
     }
     this.use('fish');

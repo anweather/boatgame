@@ -261,7 +261,7 @@ export class Lives {
     for (const p of this.souls) if (p.errand && !p.asleep) this.runs(p, time);
     this.quarrels(time);
     const near = [];
-    for (const p of [...this.souls, ...(Math.abs(h) > 0.8 ? this.carried.slice(0, 7) : this.carried), ...this.busy(time, h)]) if ((p.far = Math.hypot(p.at[0] - eye[0], p.at[1] + 1 - eye[1], p.at[2] - eye[2])) < 44) near.push(p);
+    for (const p of [...this.souls, ...(Math.abs(h) > 0.8 ? this.carried.slice(0, 7) : this.carried), ...this.busy(time, h)]) if (!p.away && (p.far = Math.hypot(p.at[0] - eye[0], p.at[1] + 1 - eye[1], p.at[2] - eye[2])) < 44) near.push(p);
     near.sort((a, b) => a.far - b.far).splice(most);
     this.turn = (this.turn ?? 0) + 1;
     near.forEach((p, i) => {
@@ -284,7 +284,7 @@ export class Lives {
 
   meets(eye, dt) {
     let p = null;
-    for (const s of this.souls) if (s.far < (s.pose === 'awaits' ? 5 : 2.4) && !s.asleep && !s.b.ours && !/^(sleeping|asleep)/.test(s.act) && (!p || s.far < p.far)) p = s;
+    for (const s of this.souls) if (!s.away && s.far < (s.pose === 'awaits' ? 5 : 2.4) && !s.asleep && !s.b.ours && !/^(sleeping|asleep)/.test(s.act) && (!p || s.far < p.far)) p = s;
     if (p !== this.met) {
       if (this.met) {
         this.met.does(this.met.rests);
