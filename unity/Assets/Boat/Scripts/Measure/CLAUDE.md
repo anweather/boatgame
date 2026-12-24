@@ -18,7 +18,7 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   `NewMastStretch`, `WashedUpStretch`). `TourShots` and `SeaTransect` give its pictures and its SEA lines.
 - **The bench:** `BenchRun` measures a view after the other; `BenchViews` is the table (a view a `BenchView`, its weather a
   `ViewWeather`), `BenchPlaces` where a named place stands, `BenchScene` sets a view out, `BenchSail` the way toward an
-  island, `BenchCast` a charm, `BenchProfile`, `BenchMemory`, `BenchFiles` what is written beside the table;
+  island, `BenchCast` a charm, `BenchProfile`, `BenchMemory`, `BenchHeap` who holds the managed heap, `BenchFiles` what is written beside the table;
   `FrameTally`, `FrameHitches` and `RenderCounts` count. `FrameMeter` is the F3 line, starts what the command line asks
   and hosts `FrameFilm`.
 - **A great city:** `CityWalkAsked` says which switch starts what: `CityWalk` (the walker; the tools call the others

@@ -39,6 +39,7 @@ public static class CommandLine
         new("-bench-film", "measure", "unset: no film"),
         new("-bench-film-rate", "measure", "6"),
         new("-bench-isles", "measure", "off"),
+        new("-bench-heap", "measure", "off"),
         new("-bench-memory", "measure", "off", "#1277"),
         new("-bench-own-weather", "measure", "off"),
         new("-bench-profile", "measure", "unset: no profile"),

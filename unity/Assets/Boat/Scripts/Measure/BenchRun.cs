@@ -85,6 +85,7 @@ public sealed class BenchRun
         files.Add(Counts, counts.Said(v.name));
         yield return DrawsInPlay.On(meter.gameObject).Written(System.IO.Path.ChangeExtension(files.Table, ".kinds.txt"), v.name);
         if (CommandLine.Has(BenchMemory.Flag)) yield return BenchMemory.Weigh(v.name, files.Table);
+        if (CommandLine.Has(BenchHeap.Flag)) BenchHeap.Weigh(v.name, files.Table);
         if (shots != null)
         {
             ScreenCapture.CaptureScreenshot(Path.Combine(shots, v.name + ".png"));
