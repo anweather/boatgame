@@ -52,6 +52,16 @@ const OnlyDamp = (body) => {
 };
 
 export const Lighter = {
+  'Afterglow.hlsl': (t) => bodyOf(t, 'GlowRound GlowAllRound(float3 d, float3 sun)', () => `    GlowRound g = (GlowRound)0;
+    [loop] for (int k = 0; k < 4; k++)
+    {
+        float3 seen = GlowSky(k == 0 ? GlowLean(sun, 1.0, GlowWestRise) : k == 1 ? float3(0.0, 1.0, 0.0) : k == 2 ? GlowLean(sun, -1.0, GlowEastRise) : normalize(float3(d.x, GlowLineRise * length(d.xz), d.z)), sun);
+        if (k == 0) g.west = seen;
+        else if (k == 1) g.top = seen;
+        else if (k == 2) g.east = seen;
+        else g.edge = seen;
+    }
+    return g;`),
   'SkyTufts.hlsl': (t) => swap(swap(t, '    [unroll] for (int r = -1; r <= 1; r++)\n    {\n', '    [loop] for (int near = 0; near < 9; near++)\n    {\n        int r = near / 3 - 1, c = near % 3 - 1;\n'), '        [unroll] for (int c = -1; c <= 1; c++)\n', ''),
   'SkyCommon.hlsl': (t) => [
     [', decks[6];', ';'],

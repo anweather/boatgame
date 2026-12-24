@@ -6,6 +6,17 @@ Full size: [noon](noon.jpg), [an hour after dawn](hour-after-dawn.jpg), [four o'
 [twenty minutes after](twenty-after-sunset.jpg), [thirty](thirty-after-sunset.jpg), [moonlight](moonlight.jpg), [cloud pouring over a saddle at four](pour-and-coast-four-oclock.jpg) and
 [ten minutes after sunset](pour-ten-after-sunset.jpg).
 
+## On a page, joined with the clouds that open at once (brief 357)
+
+[Every hour from the page's own programs](every-hour-joined.jpg): the same picture, hour for hour. The page adds the peak's shadow and the ring of light round one's own head; the shadow is lighter
+at a low sun, where it had been nearly black, and the sea in the holes is this bench's blue in place of a grey.
+
+**The two dark smudges** at both sides of the storm's tower were neither rain nor ice: they were the flat grey sheet at 4,500 m that every storm brings (`Veils`), painted as the dark underside one sees
+from the sea. The drawn storm clears it from above, over the same six radii as it clears the heaps (`ClearOfStormsAloft`, SkyCommon). From the sea nothing changes.
+
+Seconds for Windows' compiler, by `fxc.mjs` (its guess for the user's PC, not timed there): broken 6.0 to 6.9, whole 3.8 to 4.7, a storm 11.0 to 11.7. The four skies round one were asked one by one in the ray's program; in one loop
+they cost a quarter less (`Lighter`, cloudkinds.mjs).
+
 ## What was wrong, and why
 
 | Seen | Cause | Now |

@@ -1518,6 +1518,14 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
 
 #include "LowSunRays.hlsl"
 
+float ClearOfStormsAloft(float2 xz)
+{
+    float clear = 1.0;
+    [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
+        clear = min(clear, 1.0 - _StormAfar[k].w * (1.0 - smoothstep(AfarClearsFrom, StormsReachAloft, length(xz - _StormAfar[k].xy) / _StormAfar[k].z)));
+    return clear;
+}
+
 float3 Veils(float3 d, float3 sun, float3 sky)
 {
     if (d.y < 0.005) return sky;
@@ -1550,6 +1558,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 
     float2 xz2 = camera.xz + d.xz * ((4500.0 - camera.y) / d.y);
     float mid = Region2Soft(xz2).g;
+    [branch] if (mid > 0.01 && SeaOfCloudSeen()) mid *= ClearOfStormsAloft(xz2);
     if (mid > 0.01)
     {
         float lumps = Noise2Lod((xz2 + _CloudWind.xz + _CloudBy.xz) / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0));
