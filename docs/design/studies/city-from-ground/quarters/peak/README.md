@@ -30,4 +30,12 @@ all that stands. Its top lies 665 m under the lift's head, its towers reach over
 
 The guide's four questions (`docs/design/cities/peak/open-questions.md`), and: **the clothes, the voices and the sound** are proposed (briefs 321 and the peak by ear): are they right? **Their letters** are the fjord town's.
 
-**Not merged yet, on purpose (2026-12-24):** `look/clouds-in-the-browser` says READY at af703c09d, but the curator's note after it (6bfe70244) says its shaders may take 9 to 12 minutes to compile in a browser on Windows, and asks for them again. It took 203 s on the owner's PC. This page keeps its own light cloud until `look/clouds-that-open-at-once` and `look/the-sea-of-cloud-from-above` say READY (the curator). To lay the game's: merge the branch (it clashes in `make.mjs`, `page/main.js` and `core/GameModules.props`), give the place `"heaven": {"weather": "whole", "moon": "full", "lift": 2225}` in `places.json`, and leave out `Clouds` in `page/peak.js`.
+**Tried, and not merged yet (2026-12-24):** `look/clouds-that-open-at-once` is READY and fast; `two-skies.jpg` has it above and this page's own cloud below. From here it is still slate by day and dark at
+sunset, which `look/the-sea-of-cloud-from-above` is to mend, and on the way up one sees a sea with a hard edge through the cloud. So the page keeps its own cloud until both are ready. The merge also brings some
+4,000 files of another line, and 19 lint errors against lists that are the curator's (`crosses.txt`, `browser-first.txt`, `inside-known.txt`). When it is taken, these are needed:
+
+- both sides of every conflict; `page/rules.js` and `core/GameModules.props` made again; `CityVoices.cs` as that branch has it (made again it loses its `shore` lines);
+- `"heaven": {"weather": "whole", "moon": "full", "lift": 2225, "mountain": {"at": [105, 150], "top": 320, "slope": 1.15}}` in `places.json`;
+- `Clouds` in `page/peak.js` neither drawn nor greying once the great clouds' `come` is over 0.98, not at `ready`: else there is a hole for a second;
+- in `main.js` no wet screen under the water's level where there is a `peak`: the level here is only a number;
+- `alone.mjs` must carry `page/clouds/`, the `.gz` cut at 699,999 bytes into `.json` of base64, `light.json` naming the pieces, and `unzipped` in `clouds.js` reading them.

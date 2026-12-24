@@ -4,7 +4,7 @@ import { shared } from './shaders.js';
 
 const Wide = 512, Smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), mix = (a, b, t) => a + (b - a) * t;
 export const Top = -665, Falls = 9;
-const Spans = [15500, 4700, 1240, 330], Highs = [230, 330, 92, 13], Storm = [-3300, -1700, 1350, 330], Drift = [3.1, 1.2];
+const Rests = 4, Spans = [15500, 4700, 1240, 330], Highs = [230, 330, 92, 13], Storm = [-3300, -1700, 1350, 330], Drift = [3.1, 1.2];
 
 const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -56,6 +56,13 @@ float highOf(vec2 p, float lod) {
   float r = dot(s, s);
   if (r < 6.0) h += stormAt.w * exp(-r * 1.3) * (0.6 + 0.75 * heads);
   return h;
+}
+float roughOf(vec2 p, float lod) {
+  vec2 q = p + blown;
+  float broad = textureLod(billows, q / ${Spans[0].toFixed(1)}, max(lod - 3.8, 0.0)).b, heads = textureLod(billows, q / ${Spans[1].toFixed(1)}, max(lod - 2.0, 0.0)).r, puffs = textureLod(billows, q / ${Spans[2].toFixed(1)}, lod).g;
+  float h = Top - ${Highs[0].toFixed(1)} + ${Highs[0].toFixed(1)} * broad + ${Highs[1].toFixed(1)} * swells * heads * heads * (0.16 + 1.25 * smoothstep(0.25, 0.8, broad)) + ${Highs[2].toFixed(1)} * puffs * (0.35 + 0.8 * heads) + ${(Highs[3]*0.5).toFixed(1)} * (0.5 + puffs);
+  if (lod > 0.7) h += 1500.0 * smoothstep(0.7, 2.0, lod) * smoothstep(0.8, 1.0, textureLod(billows, q / 47000.0 + 0.37, max(lod - 5.4, 0.0)).b) * (0.35 + 0.75 * heads + 0.2 * puffs);
+  return h;
 }`;
 
 const marched = {
@@ -81,7 +88,7 @@ vec3 litAt(vec3 p, vec3 ray, float h, float lod) {
   for (int k = 0; k < 4; k++) {
     float d = 95.0 * float(k + 1) * float(k + 1) * 0.7;
     vec3 q = p + sunWay * d;
-    over += max(0.0, highOf(q.xz, lod + 0.8 + 0.6 * float(k)) - q.y) / (95.0 + 0.35 * d);
+    over += max(0.0, roughOf(q.xz, lod + 0.8 + 0.6 * float(k)) - q.y) / (95.0 + 0.35 * d);
   }
   float shade = exp(-0.85 * over), wrap = clamp(dot(n, sunWay) * 0.62 + 0.38, 0.0, 1.0), toward = max(dot(ray, sunWay), 0.0);
   float hollow = clamp((h - (Top - 90.0)) / 330.0, 0.0, 1.0), sky = mix(0.3, 0.78, hollow) * (0.7 + 0.3 * n.y);
@@ -124,7 +131,7 @@ void main() {
   if (t < reach) {
     float left = steps;
     for (int k = 0; k < 90; k++) {
-      if (float(k) >= steps || t > reach || T < 0.03) break;
+      if (float(k) >= steps || t > reach || T < 0.05) break;
       vec3 p = eye + ray * t;
       float lod = clamp(log2(max(t, 1.0) / 2600.0), 0.0, 6.0), h = highOf(p.xz, lod), over = p.y - h, soft = 22.0 + 0.006 * t;
       if (tipAt < t) {
@@ -145,7 +152,7 @@ void main() {
       T *= 1.0 - a;
       t += step_;
     }
-    if (T > 0.03 && tipAt < 1e8) {
+    if (T > 0.05 && tipAt < 1e8) {
       sum += T * mix(tipSeen, airOf(vec3(ray.x, 0.02, ray.z)), 1.0 - exp(-tipAt / 21000.0));
       T = 0.0;
     }
@@ -223,7 +230,7 @@ void main() {
   float thread = 0.006, line_ = max(smoothstep(thread + wide, thread, q.x), smoothstep(thread + wide, thread, q.y)), veil = smoothstep(0.02, 0.09, wide), much = mix(line_ * 0.85, 0.3, veil);
   float drop = step(0.72, hash(floor(on / each))) * smoothstep(0.03, 0.008, length(fract(on / each) - 0.5) * each) * (1.0 - veil), lit_ = sunned(at, vec3(0.0, 1.0, 0.0)), toward = pow(max(dot(normalize(at - eye), sunWay), 0.0), 5.0);
   vec3 c = vec3(0.5, 0.49, 0.46) * (skyLight(vec3(0.0, 0.4, 0.0)) * 0.9 + sunLight * lit_ * (0.35 + 1.5 * toward)) + drop * (sunLight * lit_ * 1.2 + 0.4 * airOf(vec3(0.0, 0.3, 1.0)));
-  float dew = veil * step(0.93, hash(floor(on / 0.35) + floor(clock * 0.8 + hash(floor(on / 0.35)) * 9.0))) * lit_;
+  float dew = veil * step(0.93, hash(floor(on / 0.35) + floor(clock * 0.8 + hash(floor(on / 0.35)) * 9.0))) * lit_ * smoothstep(0.34, 0.08, length(fract(on / 0.35) - 0.5));
   c += dew * sunLight * 0.8;
   colour = vec4(toned(hazed(c, at)).rgb, clamp(much + drop + dew * 0.4, 0.0, 0.92));
 }`,
@@ -365,11 +372,8 @@ export class Clouds {
     return true;
   }
 
-  draw(all, [wide, deep], counted, { swells, night }) {
-    if (!this.ready()) return;
-    const { gl } = this, share = this.small ? 0.42 : 0.5, [one, two] = this.strikes(all.clock, night);
-    if (all.inCloud > 0.985) return;
-    this.into(Math.round(wide * share), Math.round(deep * share));
+  marches(all, swells, night, one, two) {
+    const { gl } = this;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.viewport(0, 0, this.wide, this.deep);
     gl.disable(gl.DEPTH_TEST);
@@ -378,6 +382,18 @@ export class Clouds {
     told(gl, this.marched, { ...all, billows: this.picture, blown: [Drift[0] * all.clock, Drift[1] * all.clock], stormAt: [Storm[0], Storm[1], Storm[2], Storm[3] * (0.3 + 0.7 * swells)], swells, flash: one, flashToo: two, tips: this.tips.flat(), steps: this.small ? 38 : 64, night });
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  draw(all, [wide, deep], counted, { swells, night }) {
+    if (!this.ready()) return;
+    const { gl } = this, share = this.small ? 0.4 : 0.44, [one, two] = this.strikes(all.clock, night);
+    if (all.inCloud > 0.985) return;
+    this.into(Math.round(wide * share), Math.round(deep * share));
+    const now = [...all.back, ...all.eye, all.sunLight[0], one[3], two[3], this.wide], still = this.was?.length === now.length && now.every((v, i) => Math.abs(v - this.was[i]) < (i > now.length - 4 ? 0.08 : 2e-4));
+    if (!still || ++this.waited >= Rests) {
+      Object.assign(this, { was: now, waited: 0 });
+      this.marches(all, swells, night, one, two);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, wide, deep);
     gl.enable(gl.DEPTH_TEST);
