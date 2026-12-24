@@ -85,7 +85,8 @@ Two rounds of two, told nothing. Each round one saw only the new ground, the oth
 - Nothing of footprints, soft sand, trodden ways' snow or fire's scorch was pictured with it. By the code: prints and scorch are drawn after it, the village's trodden ground wins over it, and the open beach keeps its own wet sand but on the mangrove's mud. Snow was not looked at.
 - The loose things pop in at 14 m. How that looks walking was not seen.
 - Cliffs keep their own look; `look/1661-the-middle-size` is not merged here.
-- Brief 327's branch was not there yet, so nothing was agreed with it on the mangrove's edge.
+- **With brief 327's ten mends (`look/1709-ten-more-mends`), read but not merged:** it lets grass up to a made island's path too, by its own rule, thins grass into tufts on sand, cuts paths into slopes and fades steep ones. Its rules should win for where grass
+  and paths are; this one only for what they are made of. Four files meet: `Land.shader` (the worn way, one block), `Grass.shader` (the mat: with this switch there is none), `GrassPlan.cs` (take theirs, drop `WayAllowed`) and `PathNear.cs`. The two were never drawn together.
 
 ## Draw them again
 
