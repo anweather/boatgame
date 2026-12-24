@@ -61,8 +61,8 @@ export const Charts = {
   },
   two: {
     title: "Play two's chart: each line is a day's sail. North is up.",
-    places: [{ id: 'home', x: 48, y: 142, under: 'Home' }, { id: '1', x: 190, y: 142, mark: '1' }, { id: '2', x: 312, y: 66, mark: '2' }, { id: '3', x: 344, y: 142, mark: '3' }, { id: '4', x: 312, y: 226, mark: '4' }, { id: '5', x: 454, y: 66, mark: '5', beside: 'north island' }, { id: '6', x: 500, y: 142, mark: '6', beside: 'east island' }, { id: 'AB', x: 454, y: 226, mark: 'A B', under: 'south island' }, { id: 'C', x: 594, y: 226, mark: 'C', under: 'round the point' }],
-    lines: ['home 1', '1 2', '1 3', '1 4', '2 3', '3 4', '2 5', '3 6', '4 AB', '6 4', 'AB C'],
+    places: [{ id: 'home', x: 48, y: 142, under: 'Home' }, { id: '1', x: 190, y: 142, mark: '1' }, { id: '2', x: 312, y: 66, mark: '2' }, { id: '3', x: 344, y: 142, mark: '3' }, { id: '4', x: 312, y: 226, mark: '4' }, { id: '5', x: 454, y: 66, mark: '5', beside: 'north island' }, { id: '6', x: 500, y: 142, mark: '6', beside: 'east island' }, { id: '7', x: 454, y: 226, mark: '7', under: 'south island' }, { id: 'C', x: 594, y: 226, under: 'round the point', after: '7' }],
+    lines: ['home 1', '1 2', '1 3', '1 4', '2 3', '3 4', '2 5', '3 6', '4 7', '6 4', '7 C'],
   },
 };
 export const Numbered = {
@@ -72,6 +72,7 @@ export const Numbered = {
   4: ['The south way', 'The water has gone green. Far ahead is a cliff, and down it a white thread.'],
   5: ['The north island', 'Black ground, warm underfoot, and no stream. The song said to pass by. Next day, sail on or home.'],
   6: ['The east island', 'Thorn and dry grass, and a stream bed with no stream. From the hill you see a cliff to the south, with a white thread on it.'],
+  7: ['The south island', "Green water, and a cliff with a white thread falling down it: this is the song's island. The White Beach and the Ledge lie here; Stream Bay is round the point, a day's sail on."],
 };
 export const Landings = {
   A: { place: 'AB', name: 'The White Beach', far: '3 days', adds: 6, front: 'Wide white sand, easy to come in to. Old drift logs lie high up among the palms. No stream to be seen.', back: 'The sea has been up here before. Landed before the storm? On its first day the sea comes up the beach: each household ashore saves one thing, the rest are lost. Water is a long walk: ADD 6 DAYS.' },
@@ -87,19 +88,19 @@ export const Plays = {
 };
 
 const village = '<p><b>The village</b> has eight households, 24 people. Share the households out: each player speaks for theirs. <b>One ship</b> can carry them to a new home. A great storm is coming. Decide who goes, what goes with them, and where they land.</p>';
-const stormWords = "<ul><li><b>At home</b>, every thing not on the ship is lost. The people are safe on the hill, but <b>worn</b>. Nobody can load on either day.</li><li><b>On the ship</b>, wherever she is, the lower deck is dry. Things on the open deck and a towed canoe are lost; people on the open deck are worn.</li><li>She can sail through it. After it every day is fair, and the people on the hill can still be fetched.</li></ul>";
-export const Words = { village, storm: stormWords, landing: 'Read the three landings on the table and choose one: all later crossings go there. Then turn its card over.' };
+const stormWords = "<ul><li><b>At home</b>, every thing not on the ship is lost. The people are safe on the hill, but <b>worn</b>. Nobody can load on either day.</li><li><b>On the ship</b>, wherever she is, the lower deck is dry. Things on the open deck and a towed canoe are lost; people on the open deck are worn.</li><li>She can sail through it. After it every day is fair, and the people on the hill can still be fetched.</li><li><b>Landing on a day of the storm:</b> the sea takes its due from the open deck first, then the rest comes ashore.</li></ul>";
+export const Words = { village, storm: stormWords, landing: 'Read the three landings on the table and choose one: all later crossings go there. Then turn its card over. A landing is binding once its card is turned. To look before one lands, a crew sails past: one day more, the card is turned, and they may choose again.' };
 export const Rules = [
   ['The village', village],
   ['The ship', '<p><b>The ship</b> has two decks of 12 squares. Each person takes a square; each thing takes the squares it is drawn with. A household stays together on one deck. One canoe may be towed astern instead, and takes no room.</p>'],
-  ['Each day', "<p><b>Each day</b>, slide the strip to uncover the day and read its sign aloud. Then the ship loads, sails or waits:</p><ul><li><b>Load, at home.</b> Six jobs. A job is one household walking aboard or one thing carried aboard, whatever its size. Take turns: the player whose job it is chooses, and the others may only talk.</li><li><b>Sail.</b> One step along the chart. All must agree to go; if you can't, whoever did the last job decides. Nothing aboard changes place at sea.</li></ul><p>Coming in takes no extra day: on the day you arrive, everything goes ashore. Next day you load or sail again.</p>"],
+  ['Each day', "<p><b>Each day</b>, slide the strip to uncover the day and read its sign aloud. Then the ship loads, sails or waits:</p><ul><li><b>Load, at home.</b> Six jobs. A job is one household walking aboard or one thing carried aboard, whatever its size. Take turns: the player whose job it is chooses, and the others may only talk. At home, moving a thing between decks, or carrying it off again, is one job, as loading it was.</li><li><b>Sail.</b> One step along the chart. All must agree to go; if you can't, whoever did the last job decides. Nothing aboard changes place at sea.</li></ul><p>Coming in takes no extra day: on the day you arrive, everything goes ashore, and next day you may sail again. The day the ship comes home is a day at home like any other: what is left of its six jobs may be used for loading.</p>"],
   ["The storm's signs", "<p><b>The storm's signs</b> always come in this order. The first four last one to three days each; the still lasts one.</p><table><tr><th>Sign</th><th>The storm strikes</th></tr><tr><td><b>1. The swell:</b> long waves from one side, and no wind</td><td>5 to 13 days after you first see it</td></tr><tr><td><b>2. High cloud</b>, thicker each day</td><td>4 to 10 days after</td></tr><tr><td><b>3. The birds</b> go out and don't come home</td><td>3 to 7 days after</td></tr><tr><td><b>4. Towers</b> of cloud by day, flashes by night</td><td>2 to 4 days after</td></tr><tr><td><b>5. The still:</b> no wind, a yellow sky</td><td>the next day</td></tr></table>"],
   ['The storm', `<p>${Signs.storm.says}</p>${stormWords}`],
-  ['Landing', '<p><b>Landing.</b> Read the three landings on the table and choose one: all later crossings go there. Then turn its card over.</p>'],
+  ['Landing', '<p><b>Landing.</b> Read the three landings on the table and choose one: all later crossings go there. Then turn its card over. A landing is binding once its card is turned. To look before one lands, a crew sails past: one day more, the card is turned, and they may choose again.</p>'],
   ['Staying', '<p><b>A household may stay.</b> At the last loading its speaker may say "We\'re staying". The others get one try to change their mind; the speaker decides. Leave that household out of the sums.</p>'],
   ['The end', "<p><b>The end</b> is the day everyone who is going has landed. Read the first fire (sheet 5) aloud. Then two numbers, which don't add up to one score:</p><ul><li><b>Dear things</b> brought over, of 8 (marked with a heart, each dear to one household).</li><li><b>The last roof's day:</b> the day of your last landing, plus 30, plus 2 for each worn household, plus what your landing adds, less the days printed on the things you brought.</li></ul>"],
   ['The plays', `<p><b>Play one: the island is known.</b> Use the first storm and the straight chart. It is three days' sail to the White Beach or the Ledge, four to Stream Bay.</p><p><b>Play two: the storm comes first.</b> ${"The signs are nearly over, and nobody has found the island: you have only the song's last verse. Use the second storm and the forked chart. Each line is a day's sail. When the ship comes to a numbered place, turn its card over. The same three landings wait at the right island. Remember or note the way: it's the same going back."}</p>`],
-  ['Two examples', "<p><b>When will the storm come?</b> High cloud was first seen on day 3, so it strikes on day 7 at the soonest and day 13 at the latest.</p><p><b>A sum at the end,</b> from another play: last landing on day 15, at the Ledge (adds nothing), three households worn, the tools (4 days) and the seed nuts (3 days) brought. 15 + 30 + 6 - 7 = <b>the last roof on day 44</b>, and 2 dear things of 8.</p>"],
+  ['Two examples', "<p><b>When will the storm come?</b> High cloud was first seen on day 3, so it strikes on day 7 at the soonest and day 13 at the latest.</p><p><b>A sum at the end,</b> from a play on another island: last landing on day 15, at a landing that adds 2 days, three households worn, the tools (4 days) and the seed nuts (3 days) brought. 15 + 30 + 6 + 2 - 7 = <b>the last roof on day 46</b>, and 2 dear things of 8.</p>"],
 ];
 
 export const Fire = {
@@ -107,6 +108,14 @@ export const Fire = {
   worn: '<b>Each worn household</b> says, in its own words, where it was when the storm went over.',
   stayed: "<b>If a household stayed behind,</b> somebody asks when we're going back to see them. Say when.",
   last: '<b>Last, together:</b> give this place a name. Now work out the two numbers.',
+};
+export const OnTheLedge = {
+  opens: "It is the first evening. The ship lies close under the rock, and the last of us has come up the rope. Somebody has cleared a ring of stones in the grass. Before the fire is lit, each of us says what is here, and what isn't.",
+  nuts: { came: "Six sprouts go in where the grass is deepest, in a row. Grandmother counts them twice.", left: "Grandmother walks the grass from end to end. There is no palm on it." },
+  net: { came: "The net goes down the rock at dawn, and everyone pulls it up silver." },
+  toys: { came: "There is a race in the pool under the dripping rock before the food is cooked." },
+  canoe: { left: "The young fishers lie at the edge and look down at the water, as if there were a canoe on it." },
+  food: { left: "Fish on a line, and a gull's egg each. The children say it's better than at home. It isn't." },
 };
 export const Questions = [
   ['argued', 'Who argued, over which loading, and about what?'],

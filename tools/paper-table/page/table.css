@@ -61,9 +61,9 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px
 .shore { left: 1028px; width: 880px; border-radius: 26px 90px 30px 70px / 40px 30px 60px 34px; background: linear-gradient(160deg, #efe0b8, #e2cd9b); box-shadow: 0 3px 0 #b69f6b, 0 6px 12px rgba(30, 15, 5, .38), 0 0 0 1px #fff6 inset; }
 .shore h3 { position: absolute; left: 22px; top: 4px; margin: 0; font-size: 21px; }
 #home { top: 8px; height: 530px; }
-#new { top: 546px; height: 338px; }
-#sea { left: 1028px; top: 892px; width: 880px; height: 72px; border-radius: 6px; background: repeating-radial-gradient(ellipse at 50% 220%, #527f8a 0 9px, #5b8a95 9px 18px); box-shadow: 0 2px 6px #0006 inset; color: #f3f7f2; }
-#sea h3 { margin: 0; position: absolute; left: 14px; top: 22px; font-size: 21px; font-weight: 400; font-style: italic; }
+#new { top: 546px; height: 300px; }
+#sea { left: 1028px; top: 851px; width: 880px; height: 114px; border-radius: 6px; background: repeating-radial-gradient(ellipse at 50% 220%, #527f8a 0 9px, #5b8a95 9px 18px); box-shadow: 0 2px 6px #0006 inset; color: #f3f7f2; }
+#sea h3 { margin: 0; position: absolute; left: 14px; top: 42px; font-size: 21px; font-weight: 400; font-style: italic; }
 
 .piece { position: absolute; left: 0; top: 0; height: 96px; cursor: grab; touch-action: none; transition: transform .16s ease-out, box-shadow .12s; border: 1.5px solid #4d4335; }
 .piece .name { position: absolute; left: 6px; right: 4px; top: 3px; font-size: 19.5px; line-height: 1; font-weight: 700; white-space: nowrap; }
@@ -87,9 +87,12 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px
 .piece.s1.people .heart { width: 16px; height: 16px; left: 2px; }
 .piece .pencil { position: absolute; right: 8px; bottom: 26px; font: italic 700 23px Georgia, serif; color: #5b6470; transform: rotate(-9deg); text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff; }
 .piece.held { cursor: grabbing; transition: box-shadow .12s; box-shadow: 0 1px 0 #fffbf0 inset, 0 4px 0 var(--edge), 0 24px 26px rgba(30, 15, 5, .5); }
-.piece.sunk { width: 58px !important; height: 58px; opacity: .92; filter: saturate(.6); }
-.piece.sunk > :not(.art) { display: none; }
-.piece.sunk svg.art { width: 54px; height: 46px; bottom: 4px; }
+.piece.settled { transform-origin: 0 0; }
+.piece .gone { display: none; }
+.piece.sunk { width: 128px !important; height: 50px; opacity: .92; filter: saturate(.6); }
+.piece.sunk > :not(.art, .gone) { display: none; }
+.piece.sunk svg.art { left: 2px; transform: none; width: 44px; height: 38px; bottom: 5px; }
+.piece.sunk .gone { position: absolute; left: 47px; right: 0; top: 0; bottom: 0; display: flex; align-items: center; font-size: 15.5px; line-height: 1; }
 
 #cards { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; font-size: var(--read); line-height: 1.32; }
 #cards.dim { background: rgba(35, 20, 8, .45); }

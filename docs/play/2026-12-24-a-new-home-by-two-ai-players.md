@@ -38,7 +38,10 @@ mostly people fetched. Both pairs named a thing they were sorry for unasked, and
 marks, the first evening", which both pairs took as the island's name.
 **Checked out:** the days at sea with nothing to choose. In play two, days 7 to 15.
 
-## What the kit leaves open (for whoever keeps the kit; the page still says what the print says)
+## What the kit left open
+
+**All seven are ruled on** (24 December): the rules are in `../design/paper/P16-a-new-home.md`, and the print and the page
+say the same. What follows is what the players found.
 
 1. **Play two's chart gives the island away:** A, B and C are printed on the south island, so nobody searched.
 2. **The example of a sum says the Ledge "adds nothing",** and everybody reads it before choosing a landing.
@@ -62,5 +65,5 @@ One change for next time: take A, B and C off play two's chart.
   it was closed (now it goes when a piece is taken up); jobs were counted at sea.
 - The one who watched knew the rules only from the other's summary: the opening card now says that everybody can open the
   page to read them.
-- Still so: with much ashore, the pieces in the new home lie over each other like a hand of cards; a lost thing shows its
-  drawing alone, and says its name when it is tapped.
+- Left until the rulings: with much ashore, the pieces in the new home lie over each other like a hand of cards;
+  a lost thing shows its drawing alone. (Mended the same day: rows, smaller, and the name beside the drawing.)
