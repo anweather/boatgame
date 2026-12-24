@@ -13,7 +13,7 @@ public static class GorgeWading
         level = rock.line.Water(s);
         if (rock.TopAt(at.x, at.z, level + 0.4f) > level - Over) return false;
         var step = rock.line.steps[Mathf.Clamp((int)s, 0, rock.line.Length - 1)];
-        float ds = s - GorgeLine.PoolAt, off = Mathf.Sqrt(ds * ds + n * n), still = Mathf.Max(GorgeLine.Hump(s, GorgeLine.LowerFrom - 6f, GorgeLine.LowerTo + 6f), Mathf.Clamp01(1.3f - off / GorgeLine.PoolRound));
+        float ds = s - GorgeLine.PoolAt, off = Mathf.Sqrt(ds * ds + n * n), still = Mathf.Max(GorgeLine.Hump(s, rock.line.LowerFrom - 6f, rock.line.LowerTo + 6f), Mathf.Clamp01(1.3f - off / GorgeLine.PoolRound));
         flow = new Vector3(step.down.x, 0f, step.down.y) * (Draws * Mathf.Lerp(1f, 0.15f, Mathf.Clamp01(still * 2f)));
         if (off > 4.5f || off < 0.01f) return true;
         var middle = rock.line.Place(GorgeLine.PoolAt, 0f, 0f);

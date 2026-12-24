@@ -36,7 +36,7 @@ Shader "Boat/Gorge Falls"
             {
                 float col = floor(p.x), u = frac(p.x) - 0.5, v = p.y + Hash(float2(col, 3.7)) * 9.0, row = floor(v), head = frac(v);
                 float own = Hash(float2(col, row));
-                float body = smoothstep(0.0, 0.12, head) * exp(-head * lerp(5.0, 2.0, own));
+                float body = smoothstep(0.0, 0.3, head) * exp(-head * lerp(3.2, 1.4, own));
                 float wide = lerp(0.42, 0.12, head) * (0.7 + 0.6 * own);
                 return body * smoothstep(wide, wide * 0.25, abs(u + (own - 0.5) * 0.35)) * (0.5 + 0.8 * own);
             }
@@ -55,9 +55,9 @@ Shader "Boat/Gorge Falls"
             {
                 float left = q.y, x = q.x + 0.35 * (Noise(float2(left * 1.1, salt)) - 0.5) * fallen;
                 float ribs = Noise(float2(x * 4.5 + salt, left * 0.6)) * 0.5 + Noise(float2(x * 11.0, left * 1.9 + salt)) * 0.3 + Noise(float2(x * 27.0, left * 6.0)) * 0.2 * seen;
-                float clumps = Clumps(float2(x * 1.9 + salt, left * 5.5)) + 0.8 * Clumps(float2(x * 3.7 + 5.0 + salt, left * 8.0)) + 0.5 * Clumps(float2(x * 7.9 + 11.0, left * 13.0)) * seen;
+                float clumps = Clumps(float2(x * 1.9 + salt, left * 2.6)) + 0.8 * Clumps(float2(x * 3.7 + 5.0 + salt, left * 3.7)) + 0.5 * Clumps(float2(x * 7.9 + 11.0, left * 6.0)) * seen;
                 float grit = Noise(float2(x * 60.0, left * 46.0)) * seen;
-                return lerp(ribs * 1.25, 0.1 * ribs + 0.85 * clumps * (0.6 + 0.8 * grit) * (0.55 + 0.9 * Noise(float2(x * 0.8 + salt, left * 1.7))), smoothstep(0.02, 0.42, fallen));
+                return lerp(ribs * 1.25, 0.5 * ribs * ribs + 0.62 * clumps * (0.85 + 0.3 * grit) * (0.55 + 0.9 * Noise(float2(x * 0.8 + salt, left * 1.7))), smoothstep(0.02, 0.42, fallen));
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -81,7 +81,7 @@ Shader "Boat/Gorge Falls"
                 float through = pow(saturate(dot(view, sun)), 8.0);
                 half3 lit = level * 0.5 + sky * (0.28 + 0.34 * shade) + _MainLightColor.rgb * (0.1 + 0.22 * shade + 0.9 * through);
                 half3 c = lerp(half3(0.42, 0.5, 0.52), half3(0.8, 0.84, 0.85), saturate(body * 1.1)) * lit;
-                a *= smoothstep(0.0, 0.02, fallen + 0.012) * 0.96;
+                a *= smoothstep(0.0, 0.02, fallen + 0.012) * 0.96 * (1.0 - smoothstep(0.93, 1.0, fallen + 0.05 * (Noise(float2(i.uv.x * 3.0, q.y * 6.0)) - 0.5)));
                 return half4(AiredBy(c, far), saturate(a));
             }
             ENDHLSL

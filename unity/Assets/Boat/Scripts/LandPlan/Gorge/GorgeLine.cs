@@ -23,12 +23,13 @@ public struct GorgeStep
 
 public sealed class GorgeLine
 {
-    public const float PoolAt = 10f, PoolRound = 11.5f, PoolDeep = 4.4f, Bend = 13f, BendFrom = 106f, BendTo = 170f, SwayBack = 8f, SwayTo = 222f;
-    public const float LowerFrom = 74f, LowerTo = 116f, LowerDeep = 4.6f, WayWide = 1.9f, HeadRoom = 3.5f, TurnAt = 26f, WayFrom = 70f, Low = 0.95f, WaterOver = 0.3f;
+    public const float PoolAt = 10f, PoolRound = 11.5f, PoolDeep = 4.4f, Bend = 13f, SwayBack = 8f, BendPast = 11f, BendLong = 64f, SwayLong = 52f;
+    public const float LowerHalf = 21f, LowerDeep = 4.6f, WayWide = 1.9f, HeadRoom = 3.5f, TurnAt = 26f, Low = 0.95f, WaterOver = 0.3f;
     public const float CaveDeep = 11f, CaveWide = 7.5f, CaveTall = 6f, CaveFloor = 0.7f;
 
     public readonly GorgeGiven given;
     public readonly GorgeStep[] steps;
+    public readonly float LowerFrom, LowerTo, WayFrom, BendFrom, BendTo, SwayTo;
     public readonly float bridgeAt, sideA, turnHigh, topAt, topHigh, wallTo;
     public readonly Vector2 Lip;
     public readonly float lipHigh;
@@ -45,6 +46,8 @@ public sealed class GorgeLine
         for (int k = 0; k < way.Count; k++)
             if ((way[k] - middle).sqrMagnitude < least) (least, bridge) = ((way[k] - middle).sqrMagnitude, k);
         bridgeAt = bridge;
+        (LowerFrom, LowerTo, WayFrom) = (bridge - LowerHalf, bridge + LowerHalf, bridge - LowerHalf - 4f);
+        (BendFrom, BendTo, SwayTo) = (bridge + BendPast, bridge + BendPast + BendLong, bridge + BendPast + BendLong + SwayLong);
         var along = (way[Mathf.Min(bridge + 3, way.Count - 1)] - way[bridge - 3]).normalized;
         sideA = Vector2.Dot(given.bridgeA - middle, Left(along)) >= 0f ? 1f : -1f;
         var bent = new List<Vector2>(way);

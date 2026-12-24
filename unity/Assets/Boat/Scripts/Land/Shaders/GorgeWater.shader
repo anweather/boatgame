@@ -79,15 +79,17 @@ Shader "Boat/Gorge Water"
 
                 float t = _FallsClock;
                 float ropes = Noise(float2(q.x * 3.1, q.y * 0.9 - t * 2.6)) * 0.6 + Noise(float2(q.x * 9.0 + 3.0, q.y * 2.6 - t * 5.0)) * 0.4;
-                float bubbles = Noise(q * 14.0 + float2(0.0, -t * 5.0)) * Noise(q * 23.0 + float2(t, -t * 6.0));
-                float torn = smoothstep(0.66 - 0.32 * drop, 0.86 - 0.3 * drop, ropes) * saturate(drop * 4.0);
+                float bubbles = Noise(q * 5.0 + float2(0.0, -t * 2.0)) * 0.6 + Noise(q * 11.0 + float2(t, -t * 3.0)) * 0.4;
+                float crests = Noise(float2(q.x * 1.7 + 0.4 * Noise(q * 0.9), q.y * 1.1 - t * 0.8)) * 0.5 + Noise(float2(q.x * 4.3, q.y * 2.9 - t * 1.9)) * 0.3 + Noise(float2(q.x * 11.0, q.y * 7.0 - t * 3.7)) * 0.2;
+                float torn = smoothstep(0.62 - 0.14 * drop, 0.95 - 0.12 * drop, lerp(0.5 + 0.12 * drop, crests, saturate(1.5 - footprint * 4.0)) + 0.12 * ropes) * saturate(drop * 2.5) * 0.75;
                 float boil = Noise(off * 1.4 + t * 0.9) * 0.6 + Noise(off * 3.7 - t * 1.7) * 0.4;
                 float white = saturate(torn + smoothstep(0.75, 0.25, 1.0 - churn - 0.35 * (boil - 0.5)) + 0.55 * exp(-from / 4.5) * smoothstep(0.5, 0.75, boil));
-                float drift = smoothstep(0.66, 0.78, Noise(q * float2(1.1, 0.7) + float2(0.0, -t * 0.25)) * 0.7 + Noise(q * 4.0 - t * 0.2) * 0.3) * exp(-from / 11.0) * 0.6;
+                float drift = smoothstep(0.52, 0.86, Noise(q * float2(1.1, 0.7) + float2(0.0, -t * 0.25)) * 0.7 + Noise(q * 4.0 - t * 0.2) * 0.3) * exp(-from / 11.0) * 0.6;
                 float rim = smoothstep(0.1, 0.0, deep) * smoothstep(0.45, 0.7, Noise(q * 5.0 - float2(0.0, t * 0.8))) * lerp(0.35, 0.1, still);
-                white = saturate(white + drift + rim) * lerp(0.72, 0.66 + 0.6 * bubbles, saturate(1.4 - footprint * 14.0));
+                white = saturate(white + drift + rim) * lerp(0.6, 0.38 + 0.44 * bubbles, saturate(1.4 - footprint * 6.0));
                 half3 foam = half3(0.86, 0.9, 0.9) * (sky * 0.95 + light.color * lit * 0.6);
 
+                foam *= 0.82;
                 float a = saturate(lerp(hides, 1.0, saturate(fresnel)));
                 half3 c = lerp(body * hides, mirrored, saturate(fresnel)) / max(a, 1e-3) + light.color * gleam;
                 c = lerp(c, foam, white);

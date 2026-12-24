@@ -37,7 +37,7 @@ Shader "Boat/Broken Cliff"
 
         float _SeaLevel, _SeaUnder;
 
-        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14, GorgeLeast = 0.42, GorgeMost = 1.25;
+        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14, GorgeLeast = 0.52, GorgeMost = 1.25;
 
         float3 WayOf(float4 way)
         {
@@ -144,6 +144,7 @@ Shader "Boat/Broken Cliff"
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;
                 #ifdef _ROCK_GORGE
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(input.plain > 0.5 ? OpenLeast : GorgeLeast, input.plain > 0.5 ? OpenMost : GorgeMost, lies);
+                if (input.kind.b > 0.9 && input.plain < 0.5) open = max(open, 0.85);
                 #else
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
                 #endif

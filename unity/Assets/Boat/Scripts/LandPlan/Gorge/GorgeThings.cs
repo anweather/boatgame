@@ -160,7 +160,7 @@ public sealed class GorgeThings
             var head = foot + Vector3.up * 1.42f + way * 0.16f + across * (side * 0.04f);
             Tube(new[] { bed, Vector3.Lerp(bed, head, 0.5f) + across * 0.02f, head, head + Vector3.up * 0.01f }, _ => -1f, 0.115f, Barked, U((int)along, 11 + (int)side), 9);
             Tube(new[] { head, head + Vector3.up * 0.035f }, _ => -1f, 0.02f, Barked, 0.9f, 9);
-            var stake = foot + way * 2.5f + across * (side * 0.35f);
+            var stake = foot + way * 2.5f + across * (side * 1.1f);
             stake.y = rock.TopAt(stake.x, stake.z);
             Tube(new[] { bridge.Place(still, along, side * RopeBridge.RailWide, RopeBridge.RailHigh), head - Vector3.up * 0.3f, stake + Vector3.up * 0.16f }, _ => -1f, RopeThick, Laid, 0.5f);
             Tube(new[] { bridge.Place(still, along, side * RopeBridge.HalfWide * 0.86f, -0.05f), bed + Vector3.up * 0.5f, stake + Vector3.up * 0.1f + across * (side * 0.05f) }, _ => -1f, RopeThick * 1.1f, Laid, 0.5f);
@@ -183,7 +183,7 @@ public sealed class GorgeThings
                 at.y = rock.TopAt(at.x, at.z) + 0.05f;
                 Lump(at, new Vector3(0.17f, 0.12f, 0.14f) * (0.7f + 0.7f * U(k, 14)), k + (int)(side * 10f), Rough, U(k, 15));
             }
-            if (side < 0f) Two(Vector3.Lerp(bed, head, 0.76f) + way * 0.13f, across, way);
+            if (side < 0f) Two(Vector3.Lerp(bed, head, 0.66f) + way * 0.13f + across * 0.17f, across, way);
         }
     }
 

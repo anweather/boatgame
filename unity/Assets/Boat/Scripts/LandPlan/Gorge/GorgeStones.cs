@@ -29,8 +29,8 @@ public sealed class GorgeStones
         int count = Mathf.RoundToInt(line.Length * 5f);
         for (int k = 0; k < count; k++)
         {
-            float s = 4f + U(k, 1) * (line.Length - 10f), sill = Mathf.Max(GorgeLine.Hump(s, 18f, 34f), GorgeLine.Hump(s, 60f, 78f), GorgeLine.Hump(s, 112f, 128f));
-            bool lower = s > GorgeLine.LowerFrom && s < GorgeLine.LowerTo - 2f;
+            float s = 4f + U(k, 1) * (line.Length - 10f), sill = Mathf.Max(GorgeLine.Hump(s, 18f, 34f), GorgeLine.Hump(s, line.LowerFrom - 14f, line.LowerFrom + 4f), GorgeLine.Hump(s, line.LowerTo - 4f, line.LowerTo + 12f));
+            bool lower = s > line.LowerFrom && s < line.LowerTo - 2f;
             if (lower && U(k, 2) > 0.1f || U(k, 2) > 0.45f + 0.55f * sill) continue;
             var step = line.steps[Mathf.Clamp((int)s, 0, line.Length - 1)];
             float n = Mathf.Lerp(-step.wideB, step.wideA, U(k, 3)), u = U(k, 4), size = 0.16f + 0.35f * u + 0.95f * u * u * u * u * u * u * (0.6f + 0.6f * sill);

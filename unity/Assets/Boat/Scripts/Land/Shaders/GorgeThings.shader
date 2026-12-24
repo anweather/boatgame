@@ -96,7 +96,7 @@ Shader "Boat/Gorge Things"
                 else c = lerp(half3(0.03, 0.028, 0.026), half3(0.24, 0.235, 0.225), smoothstep(0.35, 0.7, Noise(p.xz * 9.0)) * (1.0 - tone));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float deep = _CaveAt.w > 0.0 ? saturate(1.4 - length(p - _CaveAt.xyz) / _CaveAt.w) : 0.0;
-                float open = lerp(0.8, 0.3, deep) * saturate(0.68 + 0.32 * n.y);
+                float open = lerp(0.8, 0.9, deep) * saturate(0.68 + 0.32 * n.y);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(p.xz) * (1.0 - deep)) + SampleSH(n) * open;
                 return half4(Aired(c * lit, p), 1.0);
             }

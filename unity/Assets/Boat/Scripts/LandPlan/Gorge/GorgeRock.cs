@@ -70,6 +70,10 @@ public sealed class GorgeRock : IBrokenRock
 
     public bool Changed(float x, float z) => InHole(x, z) && Mathf.Abs(TopAt(x, z) - Drawn(x, z)) > ChangedBy;
 
+    public const float EndsClear = 7f;
+
+    public bool KeptClear(Vector2 at) => InHole(at.x, at.y) || (at - line.given.bridgeA).magnitude < EndsClear || (at - line.given.bridgeB).magnitude < EndsClear;
+
     public float TopAt(float x, float z, float from = float.MaxValue)
     {
         float ground = Drawn(x, z);

@@ -106,9 +106,9 @@ public class GorgeWornTests
     public void AndUpTheWallInTwoTurnsToTheBridge()
     {
         var way = new List<Vector2>();
-        for (float s = GorgeLine.WayFrom - 0.5f; s > GorgeLine.TurnAt - 1.5f; s -= 0.5f) way.Add(On(s, rock.solid.Kerb(s, 0) + (s < 36f ? 0.55f : 1f)));
+        for (float s = rock.line.WayFrom - 0.5f; s > GorgeLine.TurnAt - 1.5f; s -= 0.5f) way.Add(On(s, rock.solid.Kerb(s, 0) + (s < 36f ? 0.55f : 1f)));
         for (float s = GorgeLine.TurnAt - 1.5f; s < rock.line.topAt; s += 0.5f) way.Add(On(s, rock.solid.Kerb(s, 1) + (s < 36f ? 1.3f : 1f)));
-        rock.line.WayHigh(GorgeLine.WayFrom - 0.5f, 0, out float low);
+        rock.line.WayHigh(rock.line.WayFrom - 0.5f, 0, out float low);
         Walk("up the wall", way, low);
         var bridge = island.Of<GorgeRaisingStep.Made>().things.bridge;
         var end = way[^1];

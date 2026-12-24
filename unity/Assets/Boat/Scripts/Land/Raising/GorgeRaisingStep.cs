@@ -17,7 +17,7 @@ public sealed partial class GorgeRaisingStep
     public const float DrawnWithin = 2400f, StepsWithin = 260f, ThingsWithin = 420f;
     const int PlanksSolid = 9;
 
-    static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), FromId = Shader.PropertyToID("_BridgeFrom"), WayId = Shader.PropertyToID("_BridgeWay"), GiveId = Shader.PropertyToID("_BridgeGive"), SwingId = Shader.PropertyToID("_BridgeSwing"), CaveId = Shader.PropertyToID("_CaveAt");
+    static readonly int FootId = Shader.PropertyToID("_FallsFoot"), FromId = Shader.PropertyToID("_BridgeFrom"), WayId = Shader.PropertyToID("_BridgeWay"), GiveId = Shader.PropertyToID("_BridgeGive"), SwingId = Shader.PropertyToID("_BridgeSwing"), CaveId = Shader.PropertyToID("_CaveAt");
 
     static RaisedIsland near;
     readonly ISea theSea = SeaInScene.Handed;
@@ -72,7 +72,6 @@ public sealed partial class GorgeRaisingStep
     {
         if (!GorgeSwitch.On) return;
         using var cost = Cost.Of("GorgeRaisingStep.EveryFrame");
-        Shader.SetGlobalFloat(ClockId, (float)(GameClock.Now % 3600.0));
         near = null;
         if (Crews.Here is not { } me) return;
         foreach (var island in islands.Raised)
@@ -154,7 +153,7 @@ public sealed partial class GorgeRaisingStep
         var m = island.root.transform.localToWorldMatrix;
         var root = island.root.transform.position;
         var foot = root + g.water.foot;
-        Shader.SetGlobalVector(FootId, new Vector4(foot.x, foot.z, FallsShape.WhiteWater, foot.y));
+        water.SetVector(FootId, new Vector4(foot.x, foot.z, FallsShape.WhiteWater, foot.y));
         Graphics.DrawMesh(g.stream, m, water, 0, eye, 0, null, false, true);
         Graphics.DrawMesh(g.sheet, m, falls, 0, eye, 0, null, false, false);
         if (mist != null) Graphics.DrawMesh(g.mist, m, mist, 0, eye, 0, null, false, false);

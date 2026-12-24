@@ -169,13 +169,13 @@ public sealed class GorgeSolid
         float round = GorgeLine.PoolRound * GorgeLine.PoolRound - from * from;
         if (from <= 0f) low = GorgeLine.PoolRound;
         else if (round > 0f) low = Mathf.Max(low, Mathf.Sqrt(round));
-        float bend = GorgeLine.Hump(s, GorgeLine.BendFrom, GorgeLine.BendTo), back = GorgeLine.Hump(s, GorgeLine.BendTo - 12f, GorgeLine.SwayTo);
+        float bend = GorgeLine.Hump(s, line.BendFrom, line.BendTo), back = GorgeLine.Hump(s, line.BendTo - 12f, line.SwayTo);
         float inside = sideA ? bend : back, outside = sideA ? back : bend;
         int salt = seed + (sideA ? 21 : 22);
         float shallow = Mathf.Clamp01(1f - high / 14f);
         float lean = 0.15f + 0.05f * GorgeNoise.Along(s / 23f, salt) + 0.3f * inside - 0.07f * outside + 0.75f * shallow;
         float rim = low + lean * high;
-        if (s < 104f) rim = Mathf.Min(Mathf.Max(rim, low), 4.2f + high * 0.2f);
+        if (s < line.bridgeAt + 9f) rim = Mathf.Min(Mathf.Max(rim, low), 4.2f + high * 0.2f);
         float t = Mathf.Clamp01(h / Mathf.Max(high, 1f)), k = 1f + 0.75f * GorgeNoise.Along(s / 19f + 40f, salt);
         t = t / (t + Mathf.Max(0.3f, k) * (1f - t) + 1e-4f);
         return Mathf.Lerp(low, rim, t);
@@ -191,7 +191,7 @@ public sealed class GorgeSolid
         float tall = 6.5f, phase = GorgeNoise.Along(c / 31f, salt + 1) * 0.8f + (y + 0.12f * c) / tall, stage = Mathf.Floor(phase);
         float ledge = Wide(s, sideA, h + (stage + 1f - phase) * tall, high) - w;
         w += Mathf.Min(ledge, 1.6f) * 0.75f * up * (0.6f + 0.4f * GorgeNoise.Along(c / 11f, salt + 2));
-        float bend = GorgeLine.Hump(s, GorgeLine.BendFrom, GorgeLine.BendTo), back = GorgeLine.Hump(s, GorgeLine.BendTo - 12f, GorgeLine.SwayTo);
+        float bend = GorgeLine.Hump(s, line.BendFrom, line.BendTo), back = GorgeLine.Hump(s, line.BendTo - 12f, line.SwayTo);
         float under = (sideA ? back * 1.8f : bend * 2.8f + 0.9f * GorgeLine.Hump(s, 34f, 72f)) * Mathf.Clamp01(high / 10f);
         float hollow = h < 0.8f ? 1f : Mathf.Clamp01(1f - (h - 0.8f) / 3.6f);
         w += under * hollow * hollow * (3f - 2f * hollow);
@@ -210,7 +210,7 @@ public sealed class GorgeSolid
     public float Floor(float s, float n)
     {
         Blend(s, out float water, out _, out _, out _, out float half, out float channel);
-        float lower = GorgeLine.Hump(s, GorgeLine.LowerFrom - 6f, GorgeLine.LowerTo + 6f), dn = Mathf.Abs(n - channel);
+        float lower = GorgeLine.Hump(s, line.LowerFrom - 6f, line.LowerTo + 6f), dn = Mathf.Abs(n - channel);
         float stones = 0.16f * GorgeNoise.At(s / 1.3f, n / 1.3f, 3f, seed + 61) + 0.1f * GorgeNoise.At(s / 0.45f, n / 0.45f, 5f, seed + 62);
         float depth = 0.42f + (GorgeLine.LowerDeep - 0.42f) * Mathf.Clamp01(lower * 2f);
         float bank = Mathf.Min((dn - half) * Mathf.Lerp(0.34f, 0.9f, Mathf.Clamp01(lower * 3f)), Mathf.Lerp(1.05f, 0.7f, Mathf.Clamp01(lower * 3f)));
@@ -277,6 +277,12 @@ public sealed class GorgeSolid
         return Mathf.Sqrt(r * r + a * a);
     }
 
+    static float Round(float a, float b, float over)
+    {
+        float t = Mathf.Max(over - Mathf.Abs(a - b), 0f) / over;
+        return Mathf.Min(a, b) - t * t * over * 0.25f;
+    }
+
     float OnTheWay(float s, float a, float y, float side)
     {
         for (int turn = 0; turn < 2; turn++)
@@ -288,7 +294,7 @@ public sealed class GorgeSolid
             if (d < 0f)
             {
                 float under = a - inner - 0.12f * GorgeNoise.Along(s / 1.7f, seed + 81);
-                side = Mathf.Max(side, Mathf.Min(under + d * -0.05f, -d + 0.03f * GorgeNoise.Along(s / 0.8f, seed + 82)) - Mathf.Clamp01((-d - 2f) / 2f) * 2f);
+                side = Mathf.Max(side, Round(under + d * -0.05f, -d + 0.03f * GorgeNoise.Along(s / 0.8f, seed + 82), 0.55f) - Mathf.Clamp01((-d - 2f) / 2f) * 2f);
             }
             else
             {
@@ -304,7 +310,7 @@ public sealed class GorgeSolid
         line.WayHigh(s, turn, out float y);
         Blend(s, out float water, out float high, out _, out _, out _, out _);
         float tall = Mathf.Max(high - water, 0.5f), w = Wide(s, true, y - water, tall);
-        if (turn == 0) return Mathf.Lerp(w - 0.4f, w - 1.1f, Mathf.Clamp01((GorgeLine.WayFrom - s) / 10f)) - 0.4f;
+        if (turn == 0) return Mathf.Lerp(w - 0.4f, w - 1.1f, Mathf.Clamp01((line.WayFrom - s) / 10f)) - 0.4f;
         return Mathf.Lerp(w - 0.6f, w + 0.2f, Mathf.Clamp01((s - line.topAt + 12f) / 12f));
     }
 

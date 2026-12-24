@@ -1,4 +1,4 @@
-// What grows in a worn gorge (#203): ferns wherever spray and shade reach a ledge or a bank, thickest by the falls and at the walls' feet, moss cushions between the stones, roots and hanging green from the brows; laid as an island's own plants (IslandPlant), so they are drawn and sway as the rest do, clear of the way and the water.
+// What grows in a worn gorge (#203): ferns wherever spray and shade reach a ledge or a bank, thickest by the falls and at the walls' feet; laid as an island's own plants (IslandPlant), so they are drawn and sway as the rest do, clear of the way and the water.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -61,8 +61,7 @@ public static class GorgeGrowth
         float lush = wet * 0.9f + 0.25f * GorgeNoise.At(at.x / 4f, at.y / 4f, at.z / 4f, line.given.seed + 171) + (floor ? 0.12f * h - 0.18f : 0.2f);
         float colony = Mathf.Clamp01(0.5f + 1.9f * GorgeNoise.At(at.x / 5.5f, at.y / 6.5f, at.z / 5.5f, line.given.seed + 172));
         if (pick > lush * 1.6f * colony) return;
-        if (floor && pick < lush * 0.3f) Put(into, IslandPlant.MossCushion, (int)(turn * 97f) % 2, at, 0.6f + 0.6f * grown, turn, way, 1f);
-        else Put(into, IslandPlant.WallFern, (int)(turn * 97f) % 3, at, (floor ? 0.75f : 0.95f) * (0.55f + 0.75f * grown + 0.35f * colony), turn, way, 0.8f);
+        Put(into, IslandPlant.WallFern, (int)(turn * 97f) % 3, at, (floor ? 0.75f : 0.95f) * (0.55f + 0.75f * grown + 0.35f * colony), turn, way, 0.8f);
     }
 
     static void Put(List<PlantedPiece> into, IslandPlant kind, int shape, Vector3 at, float size, float turn, Vector3 way, float high) =>

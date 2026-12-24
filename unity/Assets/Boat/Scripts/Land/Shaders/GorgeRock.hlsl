@@ -31,21 +31,21 @@ BrokenRock GorgeRockOf(BrokenStone stone, float3 p, float3 at, float3 n, float w
     }
     half3 grey = dot(stone.old, half3(0.333, 0.333, 0.333));
     half3 base = lerp(stone.old, grey * half3(1.04, 1.0, 0.94), 0.62);
-    half3 c = base * (0.86 + 0.34 * (tone - 0.5) + 0.22 * broad + 0.16 * patch);
-    float speck = RockSeen(0.03, footprint);
+    half3 c = base * (0.9 + 0.5 * (tone - 0.5) + 0.3 * broad + 0.24 * patch + 0.26 * RockNoise(p / float3(1.9, 0.8, 1.9) + 23.0) * RockSeen(1.0, footprint));
+    float speck = RockSeen(0.014, footprint);
     [branch] if (speck > 0.0)
     {
-        float white = smoothstep(0.35, 0.7, RockNoise(p / 0.031 + 3.0)), black = smoothstep(0.38, 0.7, RockNoise(p / 0.022 + 17.0));
-        c *= 1.0 + speck * (0.42 * white - 0.45 * black);
+        float white = smoothstep(0.1, 0.8, RockNoise(p / 0.014 + 3.0)), black = smoothstep(0.2, 0.8, RockNoise(p / 0.011 + 17.0));
+        c *= 1.0 + speck * (0.3 * white - 0.28 * black);
     }
     c *= 1.0 + 0.3 * grain;
-    float runs = RockNoise(float3(p.x / 1.7, p.y / 34.0, p.z / 1.7)) + 0.6 * RockNoise(float3(p.x / 0.55, p.y / 15.0, p.z / 0.55) + 8.0) * RockSeen(0.55, footprint);
+    float runs = RockNoise(float3(p.x / 1.7, p.y / 34.0, p.z / 1.7)) + 0.3 * RockNoise(float3(p.x / 0.7, p.y / 6.0, p.z / 0.7) + 8.0) * RockSeen(0.7, footprint);
     float steep = saturate(1.2 - up * 1.3);
     float edge = 1.0;
     if (gravel) c = GorgeStones(p.xz, footprint, base * 0.95, grey * half3(1.9, 1.82, 1.7), edge) * (0.92 + 0.25 * patch);
     float drip = saturate(0.25 + 0.95 * runs + 0.35 * broad) * steep * (gravel ? 0.0 : 1.0);
-    float soaked = saturate(wet * 1.15 + drip * (0.2 + 0.65 * wet) - 0.12 + 0.18 * patch);
-    c = lerp(c, stone.dark * (0.8 + 0.4 * tone), 0.62 * drip * saturate(0.35 + wet));
+    float soaked = saturate(wet * 1.15 + drip * (0.1 + 0.3 * wet) - 0.12 + 0.18 * patch);
+    c = lerp(c, stone.dark * (0.8 + 0.4 * tone), 0.45 * drip * saturate(0.35 + wet));
     c *= lerp(1.0, 0.42, soaked * (gravel ? 0.75 : 1.0));
 
     float dry = 1.0 - saturate(wet * 2.2);
@@ -64,16 +64,16 @@ BrokenRock GorgeRockOf(BrokenStone stone, float3 p, float3 at, float3 n, float w
     half3 ground = lerp(stone.turfDeep, stone.turfPale, saturate(0.5 + 0.5 * patch)) * (0.9 + 0.35 * grain);
     c = lerp(c, ground, earth);
     moss *= 1.0 - earth;
-    float cracks = gravel || cairn || earth > 0.5 ? 0.0 : RockCracks(p, footprint) * 0.3 * (1.0 - moss), joints = gravel || cairn ? 0.0 : RockJoints(p, footprint) * (1.0 - 0.7 * moss);
-    c *= (1.0 - 0.6 * cracks) * (1.0 - 0.35 * joints) * lerp(0.7, 1.04, lies);
+    float cracks = gravel || cairn || earth > 0.5 ? 0.0 : RockCracks(p, footprint) * 0.6 * (1.0 - moss), joints = gravel || cairn ? 0.0 : RockJoints(p, footprint) * (1.0 - 0.7 * moss);
+    c *= (1.0 - 0.6 * cracks) * (1.0 - 0.6 * joints) * lerp(0.7, 1.04, lies);
     float sea = 1.0 - smoothstep(0.6, 1.5, at.y + 0.4 * patch);
     c = lerp(c, half3(0.016, 0.018, 0.012), 0.7 * sea * (gravel ? 0.5 : 1.0));
     r.colour = c;
-    r.wet = cairn || earth > 0.5 ? 0.0 : 0.55 * soaked * lerp(1.0, 0.25, moss) * lerp(0.6, 1.0, edge);
+    r.wet = cairn || earth > 0.5 ? 0.0 : 0.55 * saturate(wet * 1.3 - 0.1) * lerp(1.0, 0.25, moss) * lerp(0.6, 1.0, edge);
 
     float e = max(0.04, footprint * 0.7);
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
-    r.bump = rise / e * lerp(0.075, 0.025, soaked);
+    r.bump = rise / e * lerp(0.06, 0.018, soaked);
     if (moss > 0.05)
     {
         float t0 = RockNoise(p / 0.11) * RockSeen(0.11, footprint);

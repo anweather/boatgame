@@ -85,7 +85,7 @@ public sealed class GorgeWater
                 float deep = level - bed;
                 if (deep < -0.55f) continue;
                 float drop = above ? 0.25f : Mathf.Clamp01((line.Water(s - 1f) - line.Water(s + 1f)) * 1.5f - 0.16f);
-                float ds = s - GorgeLine.PoolAt, still = Mathf.Max(Mathf.Clamp01(1.4f - Mathf.Sqrt(ds * ds + n * n) / 11f), GorgeLine.Hump(s, GorgeLine.LowerFrom - 3f, GorgeLine.LowerTo + 3f));
+                float ds = s - GorgeLine.PoolAt, still = Mathf.Max(Mathf.Clamp01(1.4f - Mathf.Sqrt(ds * ds + n * n) / 11f), GorgeLine.Hump(s, line.LowerFrom - 3f, line.LowerTo + 3f));
                 placed[r * (cols + 1) + c] = stream.at.Count;
                 stream.at.Add(new Vector3(at.x, level - 0.015f, at.z));
                 stream.uv.Add(new Vector2(n, s));

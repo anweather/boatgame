@@ -123,6 +123,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static System.Func<Vector2, bool> Changed(RaisedIsland island)
     {
         if (island.Of<Made>().rock is not { } rock) return null;
+        if (JoinedRock.GorgeIn(rock) is { } gorge) return at => rock.Changed(at.x, at.y) || gorge.KeptClear(at);
         return at => rock.Changed(at.x, at.y);
     }
 

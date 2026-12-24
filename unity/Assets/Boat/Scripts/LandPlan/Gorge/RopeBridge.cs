@@ -15,7 +15,7 @@ public struct BridgePose
 
 public sealed class RopeBridge
 {
-    public const float Tick = 1f / 60f, Sag = 1.7f, HalfWide = 0.42f, RailWide = 0.62f, RailHigh = 1.02f, PlankEvery = 0.34f, PlankDeep = 0.27f, PersonGives = 0.2f, Stride = 0.72f, StepPush = 0.25f, LeanPush = 1.5f, SidewaysPush = 2.6f, WindPush = 0.05f, LandingGives = 1.9f, TipsAt = 0.62f, CrowdTwists = 1.1f;
+    public const float Tick = 1f / 60f, Sag = 1.7f, HalfWide = 0.42f, RailWide = 0.62f, RailHigh = 1.02f, PlankEvery = 0.34f, PlankDeep = 0.27f, PersonGives = 0.2f, Stride = 0.72f, StepPush = 0.25f, LeanPush = 1f, SidewaysPush = 0.5f, WindPush = 0.05f, LandingGives = 1.9f, TipsAt = 0.62f, CrowdTwists = 1.1f;
     public const int Most = 2, CatchUp = 240;
 
     static readonly float[] Beat = { 5.2f, 8.4f, 11.8f, 2.35f, 4.3f, 3.7f }, Dies = { 0.09f, 0.1f, 0.12f, 0.055f, 0.08f, 0.11f };
@@ -24,7 +24,7 @@ public sealed class RopeBridge
     public readonly float length;
     public readonly int planks, gone;
     public readonly Vector2 way, across;
-    readonly float[] at = new float[6], going = new float[6];
+    readonly float[] at = new float[6], going = new float[6], push = new float[6];
     long tick = long.MinValue;
 
     public RopeBridge(Vector3 a, Vector3 b, int seed)
@@ -48,18 +48,18 @@ public sealed class RopeBridge
         tick = now;
     }
 
-    public static long TickAt(double clock) => (long)System.Math.Floor(clock / Tick);
+    public static long TickAt(double clock) => (long)System.Math.Floor(clock * 60.0);
 
-    public void Until(double clock, IReadOnlyList<BridgeLoad> on, float wind)
+    public void Until(double clock, List<BridgeLoad> on, float wind)
     {
         long now = TickAt(clock);
         if (tick == long.MinValue || now - tick > CatchUp || now < tick - CatchUp) tick = now - CatchUp;
         for (; tick < now; tick++) Step(tick, on, wind);
     }
 
-    void Step(long now, IReadOnlyList<BridgeLoad> on, float wind)
+    void Step(long now, List<BridgeLoad> on, float wind)
     {
-        System.Span<float> push = stackalloc float[6];
+        for (int k = 0; k < 6; k++) push[k] = 0f;
         float seconds = (now % 216000) * Tick, gust = 0.6f + 0.4f * Mathf.Sin(seconds * 0.41f) * Mathf.Sin(seconds * 0.173f + 1f);
         push[3] = WindPush * wind * gust * (0.6f + 0.4f * Mathf.Sin(seconds * 1.9f));
         push[4] = 0.3f * WindPush * wind * Mathf.Sin(seconds * 1.13f + 2f);
