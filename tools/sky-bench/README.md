@@ -99,6 +99,10 @@ prints both side by side, how far each picture moved of 255, and lays before, af
 a side, that the sea mirrors and the light on things is taken from, as it is and with `-dark-nights`, the stars' part apart; at a moonless midnight, under a half and a full moon and at dusk. About a minute each; several can run at once.
 `--hours 17.4,19.4,0.2,0.5` (from, to, step, month) says the light on level ground hour by hour, for a step at dusk or at moonrise. The sky one sees is summed at the fineness of a screen 1080 high.
 
+## Where the clouds' trace spends it (`where.mjs`, #1647)
+
+`node tools/sky-bench/where.mjs [--lines] [--top 40] <a view as draw takes it>` prints the sums and texture reads of a mean traced dot by function, or by line, dearest first, by the branches truly taken. It needs `spirv-as` and `spirv-dis` (`apt-get install spirv-tools`), some 10 s a view by function and 30 by line.
+
 ## Does it flicker as one turns (`flicker.mjs`, #1518)
 
 `node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the

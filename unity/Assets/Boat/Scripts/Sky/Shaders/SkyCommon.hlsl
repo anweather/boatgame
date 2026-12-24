@@ -860,7 +860,15 @@ float Density(float3 p, float dist, out float local, out float storm)
     [branch] if (cast < 1.0)
     {
         FairFound = false;
-        [branch] if (!PlainHere) heaps = HeapsDensity(p, dist, sheets, local, storm);
+        [branch] if (!PlainHere)
+        {
+            bool nothing = false;
+            FieldRead = _CloudFluff >= 1.0 && layer > WildHigh && layer <= 1.0 && sheets <= 0.0;
+            [branch] if (FieldRead) nothing = NothingStands(layer, placed);
+            local = 1.0;
+            [branch] if (!nothing) heaps = HeapsDensity(p, dist, sheets, local, storm);
+            FieldRead = false;
+        }
         float2 bodyIs = float2(local, storm);
         float bodyThick = heaps;
         [branch] if ((PlainHere || FairFound) && dist >= 0.0) heaps = PlainHeaps(p, dist, sheets, local, storm);
@@ -1122,7 +1130,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
             castTill = t + CastShareEvery;
         }
-        [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
+        RoundIs(CastKnown ? lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)) : 0.0);
         [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
         [branch] if (air.room > 0.0)
         {
