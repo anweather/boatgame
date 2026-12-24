@@ -61,6 +61,14 @@ export const pennantApart = (a, b) => {
   return (Math.acos(dot) * 180) / Math.PI;
 };
 
+export const PennantSwings = 10, PennantSwingsShare = 0.05;
+
+export function pennantFrom(was, then, t, mine) {
+  const turn = ((then.yaw - was.yaw + 540) % 360) - 180, at = (u) => ({ yaw: was.yaw + turn * u, droop: was.droop + (then.droop - was.droop) * u });
+  if (pennantApart(was, then) <= PennantSwings) return pennantApart(at(t), mine);
+  return Math.min(...Array.from({ length: 21 }, (_, k) => pennantApart(at(k / 20), mine)));
+}
+
 export const PennantTumbleTurn = 45, PennantTumbleRoll = 60, PennantRowSwing = 30, PennantSameWind = 5, PennantOtherWind = 20, PennantWindUnshared = 10;
 
 const wayApart = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
@@ -79,7 +87,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   const jumps = rafts.flatMap((rows) => rows.filter((r, i) => i > 0 && jumped(rows[i - 1], r)).map((r) => r.clock));
   const leaps = [...boatLeaps(twinRows(hostText)), ...boatLeaps(twinRows(clientText))];
   const turned = [...windChanges(host), ...windChanges(client)];
-  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0, tumbles = 0, unshared = 0, rowSwings = 0;
+  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0, tumbles = 0, unshared = 0, rowSwings = 0, swung = 0;
   const restart = client.reduce((at, c, i) => (i > 0 && c.clock < client[i - 1].clock - PennantClockRestarts ? i : at), 0);
   const joined = client.find((c, i) => i >= restart && c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
   for (const [i, c] of client.entries()) {
@@ -101,8 +109,8 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
       if (c.clock < joined + PennantJoins) { joining++; continue; }
       if (tumbling(was, then)) { tumbles++; continue; }
       if (pennantApart(was, then) > PennantRowSwing) { rowSwings++; continue; }
-      const turn = ((then.yaw - was.yaw + 540) % 360) - 180;
-      const d = pennantApart({ yaw: was.yaw + turn * h.t, droop: was.droop + (then.droop - was.droop) * h.t }, mine);
+      const d = pennantFrom(was, then, h.t, mine);
+      if (pennantApart(was, then) > PennantSwings) swung++;
       kind.n++;
       kind.sum += d;
       kind.worst = Math.max(kind.worst, d);
@@ -110,7 +118,8 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   }
   const n = kinds.breeze.n + kinds.calm.n, worst = Math.max(kinds.breeze.worst, kinds.calm.worst);
   const said = (k, name) => `${name} ${k.n} moments, at most ${f(k.worst, 1)} degrees apart (mean ${f(k.n ? k.sum / k.n : 0, 1)})`;
-  return { ok: n > 0 && worst <= 10 && unshared <= PennantWindUnshared, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${unshared ? `; ${unshared} with the joiner not yet in the host's wind (over ${PennantOtherWind} degrees off it) left out` : ''}${rowSwings ? `; ${rowSwings} with the host's own pennant swinging over ${PennantRowSwing} degrees between its rows left out` : ''}${tumbles ? `; ${tumbles} while a boat tumbles or spins left out (turning over ${PennantTumbleTurn} degrees between the host's rows or rolled past ${PennantTumbleRoll})` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n === 0 && apart > 0 ? ` (FAIL, no moment to compare: the players were over ${PennantSameWindWithin} m apart at every moment the rest left; the run must bring them within reach)` : n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}${unshared > PennantWindUnshared ? ` (FAIL, the joiner not in the host's wind at ${unshared} moments, over ${PennantWindUnshared})` : ''}`] };
+  const tooMany = swung > Math.max(1, PennantSwingsShare * n);
+  return { ok: n > 0 && worst <= 10 && !tooMany && unshared <= PennantWindUnshared, n, worst, kinds, swung, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${unshared ? `; ${unshared} with the joiner not yet in the host's wind (over ${PennantOtherWind} degrees off it) left out` : ''}${rowSwings ? `; ${rowSwings} with the host's own pennant swinging over ${PennantRowSwing} degrees between its rows left out` : ''}${tumbles ? `; ${tumbles} while a boat tumbles or spins left out (turning over ${PennantTumbleTurn} degrees between the host's rows or rolled past ${PennantTumbleRoll})` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${swung ? `; ${swung} where the host's own pennant turned over ${PennantSwings} degrees between two of its rows held to what lies between them${tooMany ? ` (FAIL, more than one in ${1 / PennantSwingsShare})` : ''}` : ''}${n === 0 && apart > 0 ? ` (FAIL, no moment to compare: the players were over ${PennantSameWindWithin} m apart at every moment the rest left; the run must bring them within reach)` : n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}${unshared > PennantWindUnshared ? ` (FAIL, the joiner not in the host's wind at ${unshared} moments, over ${PennantWindUnshared})` : ''}`] };
 }
 
 export function lastBlade(text) {
