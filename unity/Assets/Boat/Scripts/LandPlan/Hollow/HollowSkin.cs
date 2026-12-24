@@ -44,6 +44,7 @@ public sealed class HollowSkin
                     skin.Edge(place, here, solid[o + nx], o, nx * ny, 1);
                     skin.Edge(place, here, solid[o + nx * ny], o, 1, nx);
                 }
+        skin.Eased();
         return skin;
     }
 
@@ -69,6 +70,20 @@ public sealed class HollowSkin
         sum /= count;
         place[o] = at.Count;
         at.Add(new Vector3(Mathf.Lerp(xs[i], xs[i + 1], sum.x), Mathf.Lerp(ys[j], ys[j + 1], sum.y), Mathf.Lerp(zs[k], zs[k + 1], sum.z)));
+    }
+
+    void Eased()
+    {
+        var sum = new Vector3[at.Count];
+        var many = new int[at.Count];
+        for (int t = 0; t < tris.Count; t += 3)
+            for (int c = 0; c < 3; c++)
+            {
+                sum[tris[t + c]] += at[tris[t + (c + 1) % 3]] + at[tris[t + (c + 2) % 3]];
+                many[tris[t + c]] += 2;
+            }
+        for (int i = 0; i < at.Count; i++)
+            if (many[i] > 0) at[i] = Vector3.Lerp(at[i], sum[i] / many[i], 0.4f);
     }
 
     static Vector3 Corner(int c) => new(c & 1, c >> 1 & 1, c >> 2);

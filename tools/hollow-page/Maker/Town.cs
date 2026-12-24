@@ -25,6 +25,7 @@ public static class Town
             if (HollowPlan.Off(w.at, x, z, out _) < w.wide * 0.5f + margin) return false;
         foreach (var (at, reach) in HollowPlan.Pads)
             if (Mathf.Sqrt((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z)) < reach + margin) return false;
+        if (z > 100f && x > -80f && x < 60f) return false;
         return !(x > -78f && x < -54f && z > -7f && z < 36f);
     }
 
@@ -59,6 +60,14 @@ public static class Town
         Overhead(s);
         s.salt = 9014;
         Yards(s);
+        s.salt = 9015;
+        LampHouse(s);
+        s.salt = 9016;
+        HungRow(s);
+        s.salt = 9017;
+        Windows(s);
+        s.salt = 9018;
+        Gutters(s);
     }
 
     static void Stairs(Shapes s)
@@ -166,13 +175,6 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
 
     static void Market(Shapes s)
     {
-        for (int i = 0; i < 9; i++)
-        {
-            float a = (190f + i * 19f) * Mathf.Deg2Rad, r = 7.6f;
-            float x = 33f + Mathf.Sin(a) * r * 1.02f, z = 45f + Mathf.Cos(a) * r;
-            if (z > 40f || !Free(x, z, 0.7f)) continue;
-            Things.Bench(s, x, Ground(x, z, 12f), z, 1.8f, a * Mathf.Rad2Deg, "plank", true);
-        }
         foreach (var (x, z, turn) in new[] { (-8.6f, 31.5f, 90f), (-6.6f, 14.5f, 60f), (4f, 9.6f, 10f), (13.4f, 8.8f, 0f), (20.4f, 10f, 340f) })
         {
             Things.Bench(s, x, 3f, z, 2.1f, turn, "plank", true);
@@ -184,6 +186,8 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
             Things.Basket(s, x, 3f, z, 0.22f, "mushroom");
             Things.Jar(s, x + 0.5f, 3f, z + 0.2f, 0.5f);
         }
+        s.Turned("iron", new Vector3(20f, 3f, 20.6f), 18, (0.001f, 0.012f), (0.5f, 0.012f), (0.56f, 0.03f), (0.62f, 0.012f));
+        for (int i = -3; i <= 3; i++) s.Box("char", 19.55f, 3.005f, 20.6f + i * 0.13f - 0.025f, 20.45f, 3.02f, 20.6f + i * 0.13f + 0.025f);
         float tx = -3.6f, tz = 9.4f;
         for (int i = 0; i < 12; i++)
         {
@@ -232,6 +236,11 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
 
     static void Lamps(Shapes s)
     {
+        for (int i = 0; i < 6; i++)
+        {
+            float z = 12f + i * 11f, away = HollowPlan.WhiteAway - 5.5f, x = HollowPlan.Ledge.x + Mathf.Sqrt(away * away - (z - HollowPlan.Ledge.z) * (z - HollowPlan.Ledge.z));
+            if (Free(x, z, 0.5f)) Things.Floor(s, x, Ground(x, z, 30f), z, 7f);
+        }
         foreach (var (px, pz, wide) in HollowPlan.Pillars)
             for (int i = 0; i < 5; i++)
             {
@@ -243,8 +252,8 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
             }
         foreach (var w in HollowPlan.Ways)
         {
-            if (w.name is "the lane nobody lights" or "the school steps" or "the way to the shout") continue;
-            bool stair = w.name == "the long stair", small = w.name is "the crooked stair" or "the upper crooked stair" or "the quiet walk" or "the smith's way";
+            if (w.name is "the lane nobody lights" or "the school steps" or "the rope stair" or "the way to the shout") continue;
+            bool stair = w.name == "the long stair", small = w.name is "the crooked stair" or "the upper crooked stair" or "the high stair" or "the west stair" or "the keepers' row" or "the weavers' row" or "the highest row" or "the quiet walk" or "the smith's way";
             float every = stair ? 13f : small ? 8.5f : w.name == "the gate quay" ? 13f : 10.5f, at = stair ? 8f : 4f;
             int side = 1;
             for (int k = 0; k + 1 < w.at.Length; k++)
@@ -560,6 +569,142 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
             float x = 12.5f + (i % 4) * 1.9f, z = 103f + (i / 4) * 2f, g = Ground(x, z, 21f);
             s.Stone("flow", new Vector3(x, g + 0.35f, z), new Vector3(0.28f, 0.55f, 0.13f), s.Any(-8f, 8f), s.Any(-4f, 4f), 0.1f, 4);
             if (i % 3 == 0) Things.Unlit(s, x + 0.35f, g, z - 0.4f);
+        }
+    }
+
+    const float RingFar = 9.6f, RingX = 33f, RingZ = 45f;
+
+    static void LampHouse(Shapes s)
+    {
+        const float From = 150f, Turns = 1530f, Foot = 7f, Rise = 34f;
+        int n = 360;
+        Vector3 At(float t, float r)
+        {
+            float a = (From + Turns * t) * Mathf.Deg2Rad;
+            return new Vector3(RingX + Mathf.Cos(a) * r, Foot + Rise * t, RingZ + Mathf.Sin(a) * r);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            float t = (i + 0.5f) / n, a = From + Turns * t;
+            var p = At(t, RingFar);
+            s.In(Frame.Turned(p, -a), () =>
+            {
+                s.Box("grey plank", -0.95f, -0.1f, -0.42f, 0.95f, 0f, 0.42f);
+                if (i % 2 == 0) s.Box(i % 48 < 24 ? "white" : "ochre", 0.9f, -0.16f, -0.44f, 0.96f, 0.5f, 1.28f, 1.2f, 0.12f);
+                if (i % 6 != 0) return;
+                s.Pole("pole", new Vector3(0.88f, -0.1f, 0f), new Vector3(0.88f, 1f, 0f), 0.04f, 0.035f, 5);
+                if (i % 18 == 0) s.Beam("dark plank", new Vector3(0.5f, -0.2f, 0f), new Vector3(-2.6f, -2.2f, 0f), 0.16f, 0.2f);
+                s.Beam("dark plank", new Vector3(0.8f, -0.18f, 0f), new Vector3(-3f, -0.18f, 0f), 0.14f, 0.16f);
+                if (i % 24 == 0 && t < 0.98f) Things.Hanging(s, 0.88f, 1.75f, 0f, 2.3f, 2.6f, 0.16f);
+                if (i % 24 == 0 && t < 0.98f) s.Pole("pole", new Vector3(0.88f, 0.9f, 0f), new Vector3(0.88f, 2.35f, 0f), 0.035f, 0.03f, 5);
+            });
+            if (i % 6 == 0 && i + 6 < n)
+            {
+                Vector3 b = At(t, RingFar + 0.88f), c = At(t + 6f / n, RingFar + 0.88f);
+                foreach (float up in new[] { 0.95f }) s.Pole("rope", b + Vector3.up * up, c + Vector3.up * up, 0.018f, 0.018f, 4);
+            }
+        }
+        float top = Foot + Rise;
+        for (int i = 0; i < 56; i++)
+        {
+            float a = i * 360f / 56f;
+            s.In(Frame.Turned(new Vector3(RingX + Mathf.Cos(a * Mathf.Deg2Rad) * 9.2f, top, RingZ + Mathf.Sin(a * Mathf.Deg2Rad) * 9.2f), -a), () =>
+            {
+                float ahead = Mathf.DeltaAngle(a, From + Turns);
+                bool opens = ahead > 1f && ahead < 140f;
+                s.Box("plank", -2.4f, -0.08f, -0.54f, opens ? -0.8f : 1.7f, 0.02f, 0.54f);
+                if (i % 2 == 0 && !opens) s.Beam("dark plank", new Vector3(1.5f, -0.2f, 0f), new Vector3(-3.4f, -2.4f, 0f), 0.2f, 0.26f);
+                if (i % 2 == 0) s.Pole("pole", new Vector3(1.6f, 0f, 0f), new Vector3(1.6f, 3.2f, 0f), 0.06f, 0.05f, 6);
+                s.Box("white", 1.52f, 0f, -0.52f, 1.6f, 0.75f, 0.52f);
+                if (i % 4 == 0) Things.Lamp(s, 1.1f, 2.5f, 0f, 6.5f, 0.34f);
+                if (i % 4 == 0) s.Pole("rope", new Vector3(1.1f, 3f, 0f), new Vector3(1.1f, 3.6f, 0f), 0.02f, 0.02f, 4);
+                if (i % 7 == 3) Things.Shelf(s, 1.45f, 0.9f, 0f, 0.9f, 270f, 2, "lamps");
+                s.Box("dark plank", 1.4f, 3.15f, -0.56f, 1.72f, 3.3f, 0.56f);
+                s.Beam("pole", new Vector3(1.6f, 3.3f, 0f), new Vector3(-2.6f, 4.6f, 0f), 0.08f, 0.1f);
+            });
+        }
+        for (int i = 0; i < 28; i++)
+        {
+            float a = i * 360f / 28f, b = (i + 1) * 360f / 28f;
+            Vector3 Round(float at, float r, float up) => new(RingX + Mathf.Cos(at * Mathf.Deg2Rad) * r, top + up, RingZ + Mathf.Sin(at * Mathf.Deg2Rad) * r);
+            s.Lid(i % 2 == 0 ? "linen" : "saffron", Round(a, 10.9f, 3.3f), Round(b, 10.9f, 3.3f), Round(b, 6.6f, 4.7f), Round(a, 6.6f, 4.7f), 0.12f);
+        }
+        s.Stand("stands", RingX + 8.4f, top + 0.02f, RingZ + 2f, 90f);
+        s.Stand("mends", RingX - 8.2f, top + 0.02f, RingZ + 3f, 270f);
+    }
+
+    static void HungRow(Shapes s)
+    {
+        HollowSite? was = null;
+        foreach (var h in HollowSites.All)
+        {
+            if (!h.name.StartsWith("the hung row")) continue;
+            if (was is { } o)
+            {
+                float q = h.at.x > o.at.x ? 1f : -1f;
+                if (Mathf.Abs(h.at.x - o.at.x) > 5f && Mathf.Abs(h.at.y - o.at.y) < 4f)
+                    Boards(s, new Vector3(o.at.x + q * (o.wide * 0.5f - 0.5f), o.at.y + 0.01f, o.at.z - 0.6f), new Vector3(h.at.x - q * (h.wide * 0.5f - 0.5f), h.at.y + 0.01f, h.at.z - 0.6f), 1f, false, 0.045f * Mathf.Abs(h.at.x - o.at.x));
+                else
+                    Things.Ladder(s, new Vector3(o.at.x, o.at.y, o.at.z - 0.95f), new Vector3(o.at.x, h.at.y, h.at.z - 0.95f), 0.5f, new Vector3(o.at.x, o.at.y, o.at.z - 0.5f), new Vector3(o.at.x, h.at.y, h.at.z - 0.5f));
+            }
+            else Boards(s, new Vector3(59.4f, 31.61f, 83.4f), new Vector3(h.at.x + h.wide * 0.5f - 0.5f, h.at.y + 0.01f, h.at.z - 0.6f), 1f, false, 0.3f);
+            if (h.name.EndsWith("4") || h.name.EndsWith("7")) Things.Washing(s, h.at + new Vector3(-h.wide * 0.5f, 2.3f, -1f), h.at + new Vector3(h.wide * 0.5f, 2.3f, -1f), 0.2f);
+            was = h;
+        }
+    }
+
+    static void Windows(Shapes s)
+    {
+        foreach (var (px, pz, wide) in HollowPlan.Pillars)
+        {
+            if (HollowPlan.Nearest(new Vector2(px, pz), HollowPlan.Shore, out float side) * side < 6f || wide < 3f) continue;
+            float foot = solid.At(px, pz).floor, high = Mathf.Min(62f, Roof(new Vector3(px + wide + 5f, foot + 8f, pz)) - 9f);
+            int k = 0;
+            for (float up = Mathf.Max(foot, 1f) + (px == RingX ? 39f : 5f); up < high; up += s.Any(1.5f, 2.6f), k++)
+            {
+                float a = k * 0.62f + px, c = Mathf.Cos(a), q = Mathf.Sin(a), r = wide + 9f;
+                while (r > 1f && solid.Rock(new Vector3(px + c * r, up, pz + q * r)) < 0f) r -= 0.12f;
+                s.In(Frame.Turned(new Vector3(px + c * r, up, pz + q * r), 90f - a * Mathf.Rad2Deg), () =>
+                {
+                    string stone = s.Pick("rubble", "ochre", "rubble", "sooted");
+                    foreach (float side in new[] { -1f, 1f }) s.Box(stone, side * 0.42f - 0.13f, -0.15f, -0.6f, side * 0.42f + 0.13f, 1.2f, 0.16f);
+                    s.Box(stone, -0.58f, 1.08f, -0.6f, 0.58f, 1.32f, 0.2f);
+                    s.Box("sooted", -0.31f, -0.1f, -0.7f, 0.31f, 1.1f, -0.36f);
+                    s.Box("shade", -0.26f, 0.02f, -0.36f, 0.26f, 0.98f, -0.32f);
+                    s.Box("dark plank", -0.62f, -0.14f, -0.3f, 0.62f, 0f, 0.42f);
+                    s.Hung(Things.Dye(s), new Vector3(-0.3f, 1.06f, -0.05f), new Vector3(k % 2 == 0 ? -0.04f : 0.02f, 1.06f, -0.05f), 0.95f, 0.03f, 0f);
+                    Things.Jar(s, 0.36f, 0f, 0.24f, s.Any(0.16f, 0.3f));
+                    s.Light(0f, 0.6f, 0.3f, 0.8f, 0.2f);
+                    if (k % 3 == 1) s.Hung(Things.Dye(s), new Vector3(-0.5f, -0.05f, 0.5f), new Vector3(0.45f, -0.05f, 0.5f), 1.1f, 0.03f, 0f);
+                });
+            }
+        }
+    }
+
+    static void Gutters(Shapes s)
+    {
+        foreach (var (name, side) in new[] { ("the first street", -1f), ("white lane", 1f), ("the school lane", -1f), ("the back lane", 1f), ("the rope walk", 1f), ("the keepers' row", -1f), ("the weavers' row", -1f) })
+        {
+            var w = HollowPlan.Way(name);
+            for (int k = 0; k + 1 < w.at.Length; k++)
+            {
+                Vector3 a = w.at[k], b = w.at[k + 1], d = b - a;
+                float long_ = d.magnitude;
+                if (Mathf.Abs(d.y) / long_ > 0.05f) continue;
+                d /= long_;
+                var out_ = new Vector3(d.z, 0f, -d.x) * (side * (w.wide * 0.5f - 0.32f));
+                s.In(Frame.Turned(a + out_, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg), () =>
+                {
+                    for (float z = 0f; z < long_; z += 0.8f)
+                        foreach (float q in new[] { -1f, 1f }) s.Box("slate", q * 0.19f - 0.07f, -0.12f, z, q * 0.19f + 0.07f, 0.035f + s.Any(-0.012f, 0.012f), Mathf.Min(long_, z + 0.77f), 0.9f);
+                    s.Box("pan water", -0.13f, -0.1f, 0f, 0.13f, 0.012f, long_, 3f);
+                });
+                for (float at = s.Any(2f, 5f); at < long_ - 1f; at += s.Any(5f, 9f))
+                {
+                    var p = a + d * at - out_ * s.Any(1.02f, 1.12f);
+                    s.In(Frame.Turned(p, 0f), () => Things.Bowl(s, 0f, 0f, 0f, s.Any(0.13f, 0.2f), null, "pan water"));
+                }
+            }
         }
     }
 }

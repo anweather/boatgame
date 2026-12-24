@@ -33,6 +33,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
 | `design/studies/nights-one-can-play/` | How much of the first eight hours is night, and which kind, in worlds 1 to 4; the moon at the start, the glow of a covered night, the lamp lent the first evening, shorter nights to choose; pictures before and after |
 | `design/studies/first-three-hours/` | The first three hours of world 1 in forty pictures, as a pair meets them (#1709): the hours, what is broken, dull or gives it away, three strangers' words, the mends, and the first day that waits |
+| `design/studies/the-dark-by-ear/` | The way into the cave city by ear alone: its score minute by minute, the signs one can learn, what the rock must be for a step to come back, and a page to listen to (brief 320) |
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
 | `design/studies/dark-places/` | A cave, a home and the ship's hold as dark as they are, a torch's shadow, and the hollow with its lamps and beam: `-dark-places` |

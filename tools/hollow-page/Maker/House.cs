@@ -39,6 +39,7 @@ public sealed class House
                 case "store": h.Store(); break;
                 case "tall": h.Tall(); break;
                 case "dark": h.Home(true, true); break;
+                case "cut": h.Cut(number); break;
                 case "shop": h.Shop(); break;
                 case "work": h.Work(); break;
                 default: h.Home(number % 3 != 0, false); break;
@@ -334,6 +335,30 @@ public sealed class House
         if (dark) DarkTop(top);
         else Best(top, true, d - 1.45f);
         ByTheDoor(!dark);
+    }
+
+    void Cut(int number)
+    {
+        Base();
+        float t = Thick * 0.5f, high = s.Any(2.2f, 3.1f), other = door > 0f ? -w * 0.5f : w * 0.5f;
+        var front = new List<Gap> { new(w + door, 1.05f, 0f, 2.05f), new(w + other, 0.9f, 0.9f, 1.85f) };
+        front.Sort((p, q) => p.from.CompareTo(q.from));
+        if (front[0].to > front[1].from - 0.1f) front.RemoveAt(front[0].low > 0f ? 0 : 1);
+        Wall(new Vector3(-w, Up, t), new Vector3(w, Up, t), high, wall, Thick, front.ToArray());
+        foreach (float q in new[] { -1f, 1f }) Wall(new Vector3(q * (w - t), Up, Thick), new Vector3(q * (w - t), Up, d), high, wall, Thick);
+        Door(Up, number % 2 == 0);
+        float far = door > 0f ? -w + Thick : w - Thick, sign = door > 0f ? 1f : -1f;
+        Things.Bed(s, far + sign * 0.6f, Up, d - 1.15f, 0f, false);
+        Things.Table(s, far + sign * 0.7f, Up, 1.1f, 0.9f, 0.7f, 0.7f);
+        Things.Stool(s, far + sign * 1.5f, Up, 1.15f);
+        if (number % 3 == 0) s.Stand("sits", far + sign * 1.5f, Up, 1.15f, sign > 0f ? 270f : 90f);
+        Things.Lamp(s, far + sign * 0.6f, Up + 0.86f, 1.1f, 2f, 0.13f, true);
+        Things.Shelf(s, 0f, Up + 1.2f, d - 0.05f, 1.4f, 180f, 1);
+        Things.Rug(s, 0f, Up, d * 0.45f, 1.3f, 1.5f);
+        s.Lid(Things.Dye(s), new Vector3(-w + 0.1f, Up + high + 0.05f, d * 0.35f), new Vector3(w - 0.1f, Up + high + 0.05f, d * 0.35f), new Vector3(w - 0.1f, Up + high + 0.1f, d), new Vector3(-w + 0.1f, Up + high + 0.1f, d), 0.2f);
+        ByTheDoor();
+        if (number % 3 == 1) Things.Washing(s, new Vector3(-w, Up + high + 0.7f, 0.1f), new Vector3(w, Up + high + 0.7f, 0.1f), 0.15f);
+        if (number % 3 == 1) foreach (float q in new[] { -w, w }) s.Pole("pole", new Vector3(q, Up + high - 0.2f, 0.1f), new Vector3(q, Up + high + 0.8f, 0.1f), 0.03f, 0.03f, 5);
     }
 
     void DarkTop(float y)

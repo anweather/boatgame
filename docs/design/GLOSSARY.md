@@ -3343,3 +3343,11 @@ and the sailing word follows once in brackets.
   frames chalked on them in their true size.
 - **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
 - **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.
+
+**The Tied**, the **tell**, a **first line** (of the city above the clouds, proposed)
+: The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
+  the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
+
+**The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
+: The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
+  are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.

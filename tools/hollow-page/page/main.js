@@ -1,8 +1,10 @@
 // The page: one stands on the ledge in the dark, the lamps come slowly, and then one goes down and everywhere; the walk by keys and mouse or by two thumbs, ladders, a seat in one of the boats that are rowed over the lake (swim to it, or from the list; a jump leaves it), the day of ten minutes in which the Light has the middle three, and a small list of places to stand at once.
 import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
+import { Ears } from './ears.js';
 import { Hall, sent, solidOf } from './hall.js';
 import { Life } from './life.js';
 import { Crowd, Folk } from './people.js';
+import { Spots } from './spots.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const Day = 600, Bright = 190, LightFrom = 12 - 21 / 60, LightTo = 12 + 21 / 60;
@@ -27,7 +29,7 @@ async function begin() {
   const canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return void ($('says').textContent = 'This needs WebGL 2, and this browser has none.');
   const [town, folk] = await Promise.all([sent((n) => ($('bar').style.width = `${n * 100}%`)), fetch('folk.json').then((r) => r.json()).then(async (many) => {
-    const all = await Folk.fetched(many.all), looks = all.looks, own = await all.joined('chalk', many.chalk);
+    const all = await Folk.fetched(many.all), looks = all.looks, own = await all.joined('hollow', many.hollow);
     own.looks = [...looks, ...own.looks];
     return own;
   })]);
@@ -56,6 +58,7 @@ async function begin() {
     state.walking = true;
     state.began = performance.now();
     document.body.classList.add('walking');
+    Ears.opened(town.facts).then((e) => (state.ears = e)).catch((e) => console.warn(e.message));
     if (!touch) canvas.requestPointerLock?.()?.catch?.(() => {});
   };
   if (location.hash === '#still') document.body.classList.add('walking', 'still');
@@ -69,14 +72,11 @@ export function goes(at, way) {
   body.set(at[0], at[1] + 0.4, at[2]);
   state.ladder = null;
   state.boat = undefined;
+  state.sees = 3;
   state.yaw = Math.atan2(way[0], way[2]);
   state.pitch = Math.asin(way[1] / Math.hypot(...way));
 }
 
-const Spots = [
-  ['The ledge', [-110.6, 30, -61.4], [0.86, -0.12, 0.5]], ['The first street', [-88, 1.6, 42.2], [0.97, -0.02, -0.22]], ['The market', [-3, 3, 27.4], [0.95, 0.02, -0.3]], ['White lane', [-27, 7, 64], [-0.95, 0, 0.27]], ['The top of the year stair', [8, 18, 98.6], [0, -0.3, -1]],
-  ['The ladder to the hung houses', [71.4, 18, 65.6], [-0.3, 0.45, 0.8]], ['The smithy', [27.4, 9, -40.6], [0.25, -0.05, -1]], ['The jetty', [-66.6, 1.72, 8], [0.3, 0.02, 1]], ['The water gate', [103, 1.4, -77.4], [0.75, 0, -0.6]], ['The green day', [135, 0.9, -119], [0.35, 0.05, -1]],
-];
 
 function listed() {
   for (const [name, at, way] of Spots) {
@@ -100,6 +100,14 @@ function listed() {
   };
   $('places').append(b);
   $('hour').oninput = (e) => (state.at = Number(e.target.value));
+  $('sound').onclick = (e) => {
+    const c = state.ears?.context;
+    if (!c) return;
+    const quiet = c.state === 'running';
+    if (quiet) c.suspend();
+    else c.resume();
+    e.target.textContent = quiet ? 'Sound: off' : 'Sound: on';
+  };
   $('light').onclick = () => {
     state.at = secondsOf(12 - 24 / 60);
     $('more').open = false;
@@ -218,7 +226,7 @@ export function frame(dt, exact) {
   const asleep = Math.max(0, Math.min(1, hour > 12 ? (hour - 21.4) / 1.2 : (5.9 - hour) / 1.2));
   hall.dims = (1 - 0.42 * share) * (1 - 0.45 * asleep);
   const list = alive.hands.map((h) => [Math.hypot(h[0] - eye[0], h[1] - eye[1], h[2] - eye[2]), h]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((x) => x[1]);
-  if (!state.held && state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, 0.42 * (1 - 0.8 * share)]);
+  if (state.held ? state.held.lamp : state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, (state.held ? 1.1 : 0.42) * (1 - 0.8 * share)]);
   hall.hands.fill(0);
   list.slice(0, 4).forEach((h, i) => {
     hall.hands.set(h, i * 4);
@@ -228,8 +236,10 @@ export function frame(dt, exact) {
   life.wakes.forEach((w, i) => hall.wakes.set(w, i * 4));
   hall.halosNow(life.winks(state.clock, minutes), alive.carried);
   const long = state.began ? (performance.now() - state.began) / 1000 : 0;
-  hall.opens = state.held ? 1 : Math.min(1, 0.02 + (long / 26) ** 1.7);
-  hall.draw(eye, way, state.held?.fov ?? (innerHeight > innerWidth ? 78 : 66), { ...alive, crowd }, state.held ? state.share : 1 - Math.exp(-dt * 0.7));
+  state.ears?.hears(dt, { eye, way, steps: step, minutes, night: hour < 5.6 || hour > 22.2 });
+  hall.opens = state.held ? 1 : Math.min(1, 0.03 + (long / 2.4) ** 1.5);
+  hall.draw(eye, way, state.held?.fov ?? (innerHeight > innerWidth ? 78 : 66), { ...alive, crowd }, state.held ? state.share : state.sees > 0 ? 1 : 1 - Math.exp(-dt * 1.5));
+  if (state.sees > 0) state.sees--;
   paced(dt);
   return hall.counted;
 }

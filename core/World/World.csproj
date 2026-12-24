@@ -845,6 +845,11 @@
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownHearing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveEcho.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveAnswer.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveWays.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveAir.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LoopPitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Loudness.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SoftCeiling.cs" Link="Game/%(Filename)%(Extension)" />

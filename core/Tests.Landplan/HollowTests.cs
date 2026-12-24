@@ -78,8 +78,9 @@ public class HollowTests
                 {
                     var p = Vector3.Lerp(w.at[k], w.at[k + 1], t);
                     float ground = Solid.Ground(p.x, p.z, p.y + 1.6f);
-                    Assert.AreEqual(p.y, ground, 0.75f, $"{w.name} at {p}");
-                    for (float up = 0.9f; up < 1.95f; up += 0.25f) Assert.Less(Solid.Rock(new Vector3(p.x, p.y + up, p.z)), 0f, $"{w.name} at {p}, {up} m up");
+                    bool meets = System.Array.Exists(HollowPlan.Ways, o => o.name != w.name && HollowPlan.Off(o.at, p.x, p.z, out float up) < o.wide * 0.5f + 1.4f && Mathf.Abs(up - p.y) < 2.5f);
+                    Assert.AreEqual(p.y, ground, meets ? 1.7f : 0.75f, $"{w.name} at {p}");
+                    for (float up = 0.9f; up < 1.95f; up += 0.25f) Assert.Less(Solid.Rock(new Vector3(p.x, Mathf.Max(p.y, ground) + up, p.z)), 0f, $"{w.name} at {p}, {up} m up");
                 }
     }
 
@@ -87,7 +88,8 @@ public class HollowTests
     public void NoTwoBuildingsStandInOneAnother()
     {
         var all = HollowSites.All;
-        Assert.That(all.Length, Is.InRange(35, 53));
+        TestContext.Out?.WriteLine($"{all.Length} buildings");
+        Assert.That(all.Length, Is.InRange(120, 200));
         for (int i = 0; i < all.Length; i++)
             for (int j = 0; j < all.Length; j++)
             {

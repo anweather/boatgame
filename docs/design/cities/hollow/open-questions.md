@@ -8,4 +8,5 @@
 5. **Winking as a thing players do:** a lamp in one hand and its lid in the other needs no new button. *My answer:* yes, and it is worth a small study: friends far apart in the dark could talk by it.
 6. **Which island?** One per world, inside a mountain whose only sign is a thread of smoke. *My answer:* the smoke is seen only on still days, from the side of the hole.
 7. **Can one row in by the water gate without having found the dark way first?** *My answer:* yes, if one finds the cove; but the cove is shut from the sea by a cliff and is seen only from the hole's side.
-8. **The town takes 52 buildings, two more than the brief's fifty,** because the houses on stilts and the hung ones are small. *My answer:* leave them.
+8. **A city of 154 buildings** (the first brief said 35 to 50 for one quarter; the second round asked for a city): the user said "a hidden city". *My answer:* this size. It fills the hall and still shows black between.
+9. **The people were written for a town of four hundred** (`people.md`, `voice.md`); now they are about a thousand. *My answer:* change the number and nothing else.

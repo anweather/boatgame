@@ -25,7 +25,10 @@ public static class Program
 
     const float Grain = 1024f, SeatGrain = 400f, Cluster = 0.1f;
     const float Smiles = 0.5f, Shut = 0.3f;
-    const int Bones = CrowdMesh.Bones;
+    const int Bones = CrowdMesh.Bones, Burning = 9;
+    static readonly Color32 Flame = new(255, 214, 120, 255);
+
+    static int PartOf((Color32 colour, int part) p) => p.part == 0 && p.colour.r == Flame.r && p.colour.g == Flame.g && p.colour.b == Flame.b ? Burning : p.part;
 
     sealed class Points
     {
@@ -88,7 +91,7 @@ public static class Program
     static object Said(string name, int from, Points whole, Points near, Points plain, PersonFrame frame, List<(Color32 colour, int part)> painted, int[][] wears, int like, float leg) => new
     {
         name, from, levels = new[] { whole, near, plain }.Select(l => new[] { l.at.Count, l.triangles.Count }), height = frame.height, share = frame.share, eye = frame.EyeHeight, child = frame.child,
-        joints = Enumerable.Range(0, Bones).Select(b => A(frame.joints[b])).ToArray(), painted = painted.Select(p => new[] { p.colour.r, p.colour.g, p.colour.b, p.part }).ToArray(), wears, like, leg, hat = painted.Any(p => p.part == (int)PersonPiece.Hat),
+        joints = Enumerable.Range(0, Bones).Select(b => A(frame.joints[b])).ToArray(), painted = painted.Select(p => new[] { p.colour.r, p.colour.g, p.colour.b, PartOf(p) }).ToArray(), wears, like, leg, hat = painted.Any(p => p.part == (int)PersonPiece.Hat),
     };
 
     static PersonShape Lively(PersonShape shape, PersonFrame frame)

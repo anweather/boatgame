@@ -29,7 +29,8 @@
     2.7,
     35.6
    ],
-   "hour": 9
+   "hour": 9,
+   "clock": 57
   },
   {
    "name": "3-market-before",
@@ -313,6 +314,71 @@
     22
    ],
    "hour": 9
+  },
+  {
+   "name": "21-the-lamp-house",
+   "title": "The lamp house, from the market",
+   "eye": [
+    0,
+    4.62,
+    18
+   ],
+   "at": [
+    33,
+    24,
+    45
+   ],
+   "fov": 74,
+   "hour": 9
+  },
+  {
+   "name": "22-the-hung-row",
+   "title": "On the hung row",
+   "eye": [
+    31,
+    36,
+    87.2
+   ],
+   "at": [
+    2,
+    36,
+    87
+   ],
+   "fov": 70,
+   "hour": 9
+  },
+  {
+   "name": "23-the-highest-row",
+   "title": "From the highest row, over the city",
+   "eye": [
+    -20,
+    41.7,
+    128.4
+   ],
+   "at": [
+    10,
+    14,
+    40
+   ],
+   "fov": 70,
+   "hour": 9
+  },
+  {
+   "name": "24-stone-from-near",
+   "title": "The stone, from two metres",
+   "eye": [
+    -122,
+    24.7,
+    -34
+   ],
+   "at": [
+    -127,
+    24.6,
+    -30
+   ],
+   "fov": 66,
+   "hour": 9,
+   "lamp": true
   }
  ]
 }

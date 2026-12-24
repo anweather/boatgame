@@ -29,12 +29,29 @@ public sealed class HollowSolid
 
     static float Noise(float x, float y, float z, float wide, int salt) => GorgeNoise.At(x / wide, y / wide, z / wide, Salt + salt);
 
-    public static float Round(float x, float z) => Mathf.Sqrt(x * x / (HollowPlan.East * HollowPlan.East) + z * z / (HollowPlan.Deep * HollowPlan.Deep));
+    public static float Round(float x, float z)
+    {
+        float deep = z > 0f ? Mathf.Lerp(HollowPlan.North, HollowPlan.Deep, Eased((x - 62f) / 34f)) : HollowPlan.Deep;
+        return Mathf.Sqrt(x * x / (HollowPlan.East * HollowPlan.East) + z * z / (deep * deep));
+    }
 
     public static float Within(float x, float z)
     {
         float round = Round(x, z), reach = round > 1e-4f ? Mathf.Sqrt(x * x + z * z) / round : HollowPlan.Deep;
         return (1f - round) * reach + 9f * Noise(x, 0f, z, 38f, 1) + 3.5f * Noise(x, 0f, z, 13f, 2);
+    }
+
+    public static float White(float x, float z)
+    {
+        if (x < 60f) return 0f;
+        float a = x - HollowPlan.Ledge.x, b = z - HollowPlan.Ledge.z, aside = Mathf.Abs(a * HollowPlan.WhiteToward.z - b * HollowPlan.WhiteToward.x);
+        return Eased((HollowPlan.WhiteWide + 9f - aside) / 14f);
+    }
+
+    static float ToWhite(float x, float y, float z)
+    {
+        float a = x - HollowPlan.Ledge.x, b = y - HollowPlan.Ledge.y - 1.6f, c = z - HollowPlan.Ledge.z;
+        return HollowPlan.WhiteAway - Mathf.Sqrt(a * a + b * b + c * c);
     }
 
     public static float Floor(float x, float z, out bool built)
@@ -82,9 +99,10 @@ public sealed class HollowSolid
 
     public static float Roof(float x, float z)
     {
-        float round = Round(x, z), dome = 27f + (HollowPlan.RoofHigh - 27f) * Mathf.Sqrt(Mathf.Clamp01(1f - round * round * round));
+        float round = Round(x, z), dome = Mathf.Min(HollowPlan.RoofHigh, 27f + (HollowPlan.RoofHigh - 27f) * Mathf.Sqrt(Mathf.Clamp01(1f - round * round * round)) + (z > 60f && x < 70f ? 26f * Eased((z - 60f) / 40f) * Eased((70f - x) / 20f) * Eased((x + 110f) / 25f) : 0f));
         float low = Mathf.Exp(-((x - 74f) * (x - 74f) + (z - 82f) * (z - 82f)) / 1100f);
         float bosses = Noise(x, 60f, z, 24f, 9);
+        dome = Mathf.Lerp(dome, Mathf.Max(dome, HollowPlan.WhiteHigh + 9f), White(x, z));
         return Mathf.Lerp(dome, 41f, low * 0.95f) - 9f * Mathf.Max(0f, bosses) - 4f * Mathf.Abs(Noise(x, 70f, z, 11f, 10)) + 3f;
     }
 
@@ -124,11 +142,12 @@ public sealed class HollowSolid
     public float Rock(in Column c, float x, float y, float z)
     {
         float open = y - c.floor;
-        if (c.wall < 60f && !(open < -6f))
+        if ((c.wall < 60f || x > 100f) && !(open < -6f))
         {
             float beds = 1.6f * GorgeNoise.At(x / 40f, y / 2.6f, z / 40f, Salt + 13) + 0.7f * GorgeNoise.At(x / 22f, y / 0.95f, z / 22f, Salt + 14);
             float lean = 0.0011f * (y - 22f) * (y - 22f) - 4f * Eased((9f - y + c.floor) / 9f) * (c.built ? 0f : 0.6f);
-            open = Mathf.Min(open, c.wall - Mathf.Max(0f, lean) + beds * Mathf.Clamp01((open - 0.3f) / 2f) * 0.9f);
+            float wall = c.wall - Mathf.Max(0f, lean) + beds * Mathf.Clamp01((open - 0.3f) / 2f) * 0.9f, white = White(x, z);
+            open = Mathf.Min(open, white > 0f ? Mathf.Lerp(wall, ToWhite(x, y, z), white) : wall);
         }
         float roof = c.roof - y;
         if (roof < 40f) roof += 2.2f * GorgeNoise.At(x / 7f, y / 9f, z / 7f, Salt + 15) + 0.9f * GorgeNoise.At(x / 2.9f, y / 5f, z / 2.9f, Salt + 16);

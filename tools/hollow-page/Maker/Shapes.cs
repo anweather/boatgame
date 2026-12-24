@@ -77,8 +77,9 @@ public sealed class Shapes
     public readonly List<(string what, Vector3 at, float faces, float high)> stands = new();
     public readonly List<(Vector3 foot, Vector3 head, Vector3 stand, Vector3 top)> ladders = new();
     public Frame f = Frame.World;
-    public float fine = 0.62f;
+    public float fine = 0.78f;
     public int salt = 1;
+    public bool far;
     int drawn;
 
     public float Any(float lo = 0f, float hi = 1f) => lo + (hi - lo) * GorgeNoise.Hash(salt, ++drawn, 7, 5);
@@ -125,6 +126,8 @@ public sealed class Shapes
         byte l = Look.Of(look), s = Shade(shades);
         if (cut <= 0f) cut = fine;
         float p = x.magnitude, q = y.magnitude, r = z.magnitude;
+        if (far && (p * q + q * r + r * p < 0.3f || Mathf.Max(p, Mathf.Max(q, r)) < 0.4f)) return;
+        if (far) cut = 3.4f;
         to.small = p * q + q * r + r * p < 0.075f;
         Vector3 nx = x.normalized, ny = y.normalized, nz = z.normalized;
         Face(middle - x - y + z, x * 2f, y * 2f, nz, grain, l, s, cut);
@@ -167,7 +170,14 @@ public sealed class Shapes
         var x = Vector3.Cross(Mathf.Abs(z.y) > 0.95f ? Vector3.right : Vector3.up, z).normalized;
         var y = Vector3.Cross(z, x);
         byte l = Look.Of(look), s = Shade();
-        int rings = Mathf.Clamp(Mathf.CeilToInt(d.magnitude / 1.2f), 1, 24), first = to.at.Count;
+        to.small = r0 < 0.03f || r0 * d.magnitude < 0.05f;
+        if (far && r0 * d.magnitude < 0.3f)
+        {
+            to.small = false;
+            return;
+        }
+        if (far) sides = 4;
+        int rings = Mathf.Clamp(Mathf.CeilToInt(d.magnitude / (far ? 6f : 1.2f)), 1, 24), first = to.at.Count;
         for (int j = 0; j <= rings; j++)
             for (int i = 0; i <= sides; i++)
             {
@@ -209,8 +219,17 @@ public sealed class Shapes
         int first = to.at.Count, n = form.Length;
         float widest = 0f;
         foreach (var (r, _) in form) widest = Mathf.Max(widest, r);
+        if (far && widest < 0.5f) return;
         to.small = widest < 0.27f;
-        sides = Mathf.Min(sides, widest < 0.06f ? 5 : widest < 0.13f ? 7 : widest < 0.3f ? 9 : 24);
+        if (widest < 0.17f && form.Length > 6)
+        {
+            var fewer = new List<(float r, float y)>();
+            for (int i = 0; i < form.Length; i++)
+                if (i % 2 == 0 || i == form.Length - 1) fewer.Add(form[i]);
+            form = fewer.ToArray();
+            n = form.Length;
+        }
+        sides = Mathf.Min(sides, widest < 0.06f ? 4 : widest < 0.13f ? 6 : widest < 0.3f ? 9 : 24);
         for (int j = 0; j < n; j++)
         {
             var (r, y) = form[j];
@@ -236,6 +255,11 @@ public sealed class Shapes
     public void Sheet(string look, int wide, int high, Func<float, float, Vector3> at)
     {
         byte l = Look.Of(look), s = Shade(0.3f);
+        if (far)
+        {
+            wide = Mathf.Max(2, Mathf.Min(6, wide / 4));
+            high = Mathf.Max(1, Mathf.Min(3, high / 3));
+        }
         int first = to.at.Count;
         const float e = 0.01f;
         for (int j = 0; j <= high; j++)
@@ -271,6 +295,8 @@ public sealed class Shapes
     {
         byte l = Look.Of(look), s = Shade(0.35f);
         int seed = Mathf.FloorToInt(Any() * 9000f);
+        if (far && Mathf.Max(half.x, half.z) < 0.5f) return;
+        if (far) cuts = Mathf.Max(2, cuts / 3);
         var q = Quaternion.Euler(lean, turn, lean * 0.6f);
         int first = to.at.Count;
         var made = new Dictionary<(int, int, int), int>();
@@ -326,6 +352,12 @@ public sealed class Shapes
     {
         byte l = Look.Of(look), s = Shade(0.35f);
         int rings = Mathf.Clamp((int)(long_ / 1.1f) + 3, 4, 14), first = to.at.Count, seed = Mathf.FloorToInt(Any() * 9000f);
+        if (far && long_ < 2.6f) return;
+        if (far)
+        {
+            sides = 5;
+            rings = Mathf.Max(3, rings / 2);
+        }
         float way = down ? -1f : 1f;
         for (int j = 0; j <= rings; j++)
             for (int i = 0; i <= sides; i++)

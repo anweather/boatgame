@@ -27,10 +27,11 @@ export class Life {
     this.talkers = facts.lamps.map((l, i) => [l, i]).filter(([l]) => !l[8] && l[3] > 1.4 && l[1] > 1).filter((_, i) => i % 13 === 4).map(([, i]) => i);
   }
 
-  person(builds, salt) {
-    const n = ++this.n, child = builds === Young, grownOwn = this.own.filter((l) => !l.child && !l.old), pick = hashed(n * 3 + salt);
-    if (!child && builds === Grown && grownOwn.length && pick < 0.5) {
-      const l = grownOwn[Math.floor(hashed(n * 7) * grownOwn.length)];
+  person(builds, salt, only) {
+    const n = ++this.n, child = builds === Young, named = (l) => this.folk.builds[l.build].name, greens = (l) => /cress|keeper/.test(named(l)), grownOwn = this.own.filter((l) => !l.child && !l.old && (only ? named(l).includes(only) : !greens(l))), pick = hashed(n * 3 + salt);
+    const theirs = child ? this.own.filter((l) => l.child) : builds === Old ? this.own.filter((l) => l.old) : grownOwn;
+    if (theirs.length && !(builds === Old && salt === 5)) {
+      const l = theirs[Math.floor(hashed(n * 7) * theirs.length)];
       return new Figure(this.folk, l.build, l.wears, { size: 0.95 + 0.1 * hashed(n * 5) });
     }
     const build = builds[Math.floor(hashed(n * 13 + salt) * builds.length)], some = this.looks.filter((l) => l.build === build), base = (some.length ? some : this.looks)[Math.floor(hashed(n * 29) * (some.length || this.looks.length))];
@@ -58,26 +59,29 @@ export class Life {
   }
 
   crowd() {
-    const kinds = [];
-    for (let i = 0; i < 58; i++) {
-      const r = 0.9 + 6.9 * Math.sqrt((i + 0.6) / 58), a = i * 2.39996, old = i % 6 === 2, child = i % 7 === 4;
-      kinds.push({ off: [Math.cos(a) * r, Math.sin(a) * r * 1.12], role: old ? 'old' : child ? 'child' : 'grown' });
-    }
-    for (let i = kinds.length - 1; i >= 0; i--) if (Math.abs(kinds[i].off[0] + 2.4) < 2.3 && Math.abs(kinds[i].off[1] - 1) < 1.7) kinds.splice(i, 1);
+    const kinds = [], hubs = [[3.6, 3.2], [-5.6, -2.6], [1.2, -4.8], [5.9, -1.2], [-6.2, 2.8], [0.6, 6.2], [3.1, -0.9], [-4.2, 6.4], [6.4, 5], [-1.8, -7.4], [4.9, -5.6]];
+    hubs.forEach(([x, z], h) => {
+      const many = [4, 3, 5, 2, 3, 4, 3, 2, 3, 3, 2][h], turn = hashed(h * 7) * 6.28;
+      for (let i = 0; i < many; i++) {
+        const a = turn + (i / many) * 6.28 + 0.5 * hashed(h * 5 + i), r = many === 2 ? 0.55 : 0.62 + 0.12 * many;
+        kinds.push({ off: [x + Math.cos(a) * r, z + Math.sin(a) * r], hub: [x, z], sits: h % 4 === 1, role: h === 0 && i < 2 ? 'old' : h === 4 && i < 2 ? 'old' : h === 8 && i === 0 ? 'old' : 'grown' });
+      }
+    });
+    for (let i = 0; i < 9; i++) kinds.push({ off: [0, 0], role: 'child', runs: i });
     for (let i = 0; i < 4; i++) kinds.push({ off: [-2.4 + (i === 0 || i === 3 ? -1.55 : 1.55), 1 + (i < 2 ? -1.05 : 1.05)], role: 'sheet', corner: i });
     kinds.forEach((k, i) => {
-      const f = this.person(k.role === 'old' ? Old : k.role === 'child' ? Young : Grown, 5), n = this.n;
+      const f = this.person(k.role === 'old' ? Old : k.role === 'child' ? Young : Grown, 5, i === 0 ? 'keeper' : undefined), n = this.n;
       const a = i * 2.39996, home = [10.4 + Math.cos(a) * (11 + 7 * hashed(n)), 3, 23.4 + Math.sin(a) * (7.5 + 3 * hashed(n * 3))];
       home[0] = Math.max(-7.6, Math.min(28.6, home[0]));
       home[2] = Math.max(13.6, Math.min(34.6, home[2]));
       f.at = [...home];
       f.yaw = hashed(n * 5) * Turn;
-      const p = { ...k, f, n, home, waits: 1 + 1.3 * hashed(n * 9), pace: 0.85 + 0.45 * hashed(n * 15), yaw: f.yaw };
+      const h = k.hub ? hubs.findIndex((o) => o[0] === k.hub[0] && o[1] === k.hub[1]) : 0, p = { ...k, f, n, home, camp: [[-5, 31], [2, 32.6], [14, 33.4], [24, 32], [27, 25], [26.6, 17.4], [18, 14.6], [9.5, 15.2], [-0.5, 17.4], [-6.2, 22], [20.5, 23.6]][h], waits: k.hub ? 1.2 + 0.9 * hashed(h * 9) : 1.4, pace: 0.95 + 0.15 * hashed(n * 15), yaw: f.yaw };
       if (k.role === 'old') this.chairs.push({ name: 'chair', at: [...home], yaw: 0, of: p });
       this.light.push(p);
     });
     ['cress', 'bread', 'cloth', 'mushroom', 'clay', 'fish', 'crystal'].forEach((name, i) => {
-      const a = (-78 + i * 26) * (Math.PI / 180), off = [Math.sin(a) * 10.4, Math.cos(a) * 10.4], f = this.person(Grown, 9), home = [-6 + i * 5.2, 3, 33.2 - (i % 2) * 0.8];
+      const a = (-78 + i * 26) * (Math.PI / 180), off = [Math.sin(a) * 10.4, Math.cos(a) * 10.4], f = this.person(Grown, 9, name === 'cress' ? 'cress' : undefined), home = [-6 + i * 5.2, 3, 33.2 - (i % 2) * 0.8];
       const p = { off, role: 'seller', f, n: this.n, home: [...home], waits: 2.6, pace: 0.55, yaw: Math.PI, face: a + Math.PI, own: { name, at: [...home], yaw: Math.PI } };
       f.at = [...home];
       this.light.push(p);
@@ -135,7 +139,11 @@ export class Life {
       if (night && hashed(p.n * 43) > 0.2 && p.role !== 'seller') continue;
       f.time += dt;
       const wide = p.role === 'seller' ? 1 : 0.94;
-      let want = near ? [s[0] + p.off[0] * wide, s[1] + p.off[1] * wide] : [p.home[0], p.home[2]];
+      if (p.runs !== undefined && lit) {
+        const a = clock * 0.55 * (p.runs % 2 ? 1 : -1) + p.runs * 0.7, r = 2.2 + (p.runs % 3) * 0.6;
+        p.off = [Math.cos(a) * r - 0.4, Math.sin(a) * r * 0.8 + 0.6];
+      } else if (p.runs !== undefined) p.off = [-6 + p.runs * 1.3, 7.4 + 0.6 * (p.runs % 2)];
+      let want = near ? [s[0] + p.off[0] * wide, s[1] + p.off[1] * wide] : p.hub ? [p.camp[0] + p.off[0] - p.hub[0], p.camp[1] + p.off[1] - p.hub[1]] : [p.home[0], p.home[2]];
       const least = p.role === 'seller' ? [-8, 13] : [-9.3, 12.6];
       want = [Math.max(least[0], Math.min(29.3, want[0])), Math.max(least[1], Math.min(p.role === 'seller' ? 34 : 35, want[1]))];
       if (p.own && p.goal && near) want = [want[0], want[1]];
@@ -143,7 +151,7 @@ export class Life {
       if (jump) {
         [f.at[0], f.at[2]] = want;
         p.goal = null;
-      } else if (!p.goal && off > (near ? p.waits : 0.6)) p.goal = want;
+      } else if (!p.goal && off > (p.runs !== undefined && lit ? 0.3 : near ? p.waits : 0.6)) p.goal = want;
       if (p.goal) {
         if (near) p.goal = want;
         const dx = p.goal[0] - f.at[0], dz = p.goal[1] - f.at[2], far = Math.hypot(dx, dz), go = Math.min(far, p.pace * (p.role === 'child' ? 2 : 1) * dt * (this.quick ?? 1));
@@ -155,7 +163,7 @@ export class Life {
         } else p.goal = null;
       }
       if (!p.goal) {
-        const face = p.role === 'seller' ? p.face : near && p.role !== 'sheet' ? Math.PI + (hashed(p.n * 51) - 0.5) * (p.role === 'child' ? 5 : 1.5) : p.role === 'sheet' ? Math.atan2(-2.4 - p.off[0], 1 - p.off[1]) : Math.atan2(10 - f.at[0], 23 - f.at[2]) + (hashed(p.n) - 0.5) * 2;
+        const face = p.role === 'seller' ? p.face : p.hub && p.role !== 'old' ? Math.atan2(p.hub[0] - p.off[0], p.hub[1] - p.off[1]) + (hashed(p.n * 5) - 0.5) * 0.5 : near && p.role !== 'sheet' ? Math.PI + (hashed(p.n * 51) - 0.5) * (p.role === 'child' ? 5 : 1.5) : p.role === 'sheet' ? Math.atan2(-2.4 - p.off[0], 1 - p.off[1]) : Math.atan2(10 - f.at[0], 23 - f.at[2]) + (hashed(p.n) - 0.5) * 2;
         p.yaw = face;
         this.does(f, this.rests(p, near, lit, clock));
       }
@@ -201,7 +209,7 @@ export class Life {
       f.share = 1;
       f.time = clock * w.pace / 1.25;
       if (w.lamp && !w.load) {
-        const side = 0.3, l = [f.at[0] + Math.cos(f.yaw) * side + Math.sin(f.yaw) * 0.16, f.at[1] + 0.72 + 0.02 * Math.sin(clock * 6), f.at[2] - Math.sin(f.yaw) * side + Math.cos(f.yaw) * 0.16];
+        const side = 0.2, l = [f.at[0] + Math.cos(f.yaw) * side + Math.sin(f.yaw) * 0.16, f.at[1] + 1.36 + 0.02 * Math.sin(clock * 6), f.at[2] - Math.sin(f.yaw) * side + Math.cos(f.yaw) * 0.16];
         carried.push([...l, 0.5]);
         hands.push([...l, 0.85]);
       }
@@ -239,6 +247,8 @@ export class Life {
     if (p.role === 'sheet') return near ? 'standing easy' : 'talking, standing';
     if (p.role === 'seller') return h < 0.5 ? 'talking, standing' : 'hands on the hips, standing';
     if (p.role === 'child') return near && lit ? (h < 0.5 ? 'hopping' : 'cheering, standing') : 'hands in the lap, on the ground';
+    if (p.sits) return h < 0.5 ? 'talking, on the ground' : h < 0.75 ? 'eating, on the ground' : 'hands in the lap, on the ground';
+    if (p.hub) return h < 0.4 ? 'talking, standing' : h < 0.6 ? 'nodding, standing' : h < 0.72 ? 'a cup in the hand, standing' : h < 0.8 ? 'clapping, standing' : lit && h < 0.9 ? 'shading the eyes, standing' : 'listening, standing';
     if (lit) return h < 0.24 ? 'shading the eyes, standing' : h < 0.42 ? 'hands in the lap, on the ground' : h < 0.6 ? 'talking, standing' : h < 0.78 ? 'listening, standing' : 'standing easy';
     return h < 0.4 ? 'talking, standing' : h < 0.6 ? 'hands on the hips, standing' : 'listening, standing';
   }

@@ -18,6 +18,23 @@ else {
     b.set(x, y + 0.3, z);
     return b;
   }, fills = (x, z) => solid.near(x, z, 4).forEach((c) => c.solid || solid.binned(c, solidOf(c, facts.looks)));
+  if (!process.env.HOUSES) test('one stands where one is set down, at any pace of frames', async () => {
+    const { Spots } = await import(join(out, 'spots.js')), wrong = [];
+    for (const [name, [x, y, z]] of Spots)
+      for (const dt of [0.004, 0.007, 0.016, 0.05, 0.2]) {
+        const b = new Body(solid, 0);
+        solid.near(x, z, 9).forEach((c) => c.solid || solid.binned(c, solidOf(c, facts.looks)));
+        b.set(x, y + 0.4, z);
+        const from = [...b.at];
+        let least = from[1];
+        for (let t = 0; t < 10; t += dt) {
+          b.step(dt, 0, 0, false);
+          least = Math.min(least, b.at[1]);
+        }
+        if (Math.abs(from[1] - y) > 0.6 || from[1] - least > 0.05 || b.swims) wrong.push(`${name}, steps of ${dt * 1000} ms: set down at ${from[1].toFixed(2)}, fell to ${least.toFixed(2)}`);
+      }
+    assert.deepEqual(wrong, []);
+  });
   const goes = (b, to, near = 0.7, most = 900) => {
     let least = Infinity, since = 0;
     for (let i = 0; i < most; i++) {
@@ -32,6 +49,14 @@ else {
     }
     return `stuck at ${b.at.map((v) => v.toFixed(1))}, ${least.toFixed(1)} m from ${to}`;
   };
+  if (!process.env.HOUSES) test('from the dark way one comes out on the ledge, on ground all the way', () => {
+    const b = at(-120.6, 30, -87), wrong = [];
+    for (const p of [[-120.4, 30, -80], [-119.4, 30, -73.4], [-114, 30, -66], [-108, 30, -58]]) {
+      const r = goes(b, p);
+      if (r) wrong.push(r);
+    }
+    assert.deepEqual(wrong, []);
+  });
   if (!process.env.HOUSES) test('every way can be walked, there and back', () => {
     const wrong = [];
     for (const w of facts.ways)
@@ -75,6 +100,27 @@ else {
     for (const to of [[72.4, 30, 70.9], [78.1, 31.2, 67.2], [72.4, 30, 70.9], [73.1, 30, 71.6], [78.6, 28.6, 80.9]]) {
       const r = goes(b, to, 0.6);
       if (r) wrong.push(r);
+    }
+    assert.deepEqual(wrong, []);
+  });
+  if (!process.env.HOUSES) test('the lamp house is climbed to its crown, and the first hung row walked to its end', () => {
+    const on = (t) => {
+      const a = ((150 + 1530 * t) * Math.PI) / 180;
+      return [33 + Math.cos(a) * 9.6, 7 + 34 * t, 45 + Math.sin(a) * 9.6];
+    }, wrong = [];
+    let b = at(...on(0.004));
+    for (let t = 0.02; t < 0.995 && !wrong.length; t += 0.02) {
+      const r = goes(b, on(t), 0.4);
+      if (r) wrong.push(`the lamp house: ${r}`);
+    }
+    const row = facts.sites.filter((s) => s.name.startsWith("the hung row")).slice(0, 10);
+    b = at(row[0].at[0], row[0].at[1], row[0].at[2] - 0.6);
+    for (const s of row.slice(1)) {
+      const r = goes(b, [s.at[0], s.at[1], s.at[2] - 0.6], 0.4);
+      if (r) {
+        wrong.push(`${s.name}: ${r}`);
+        b = at(s.at[0], s.at[1], s.at[2] - 0.6);
+      }
     }
     assert.deepEqual(wrong, []);
   });
