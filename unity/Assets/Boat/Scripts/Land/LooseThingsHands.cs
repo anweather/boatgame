@@ -76,7 +76,7 @@ public partial class LooseThings
     public bool HandHolds(int who, int hand, Vector3 from, out Vector3 along, out float round, out Vector3 middle)
     {
         var held = HeldOf(who, hand);
-        if (held == null && CarriedElse.Now.Holds?.Invoke(who, hand) is { } grip)
+        if (held == null && CarriedElse.Now.Of(who, hand) is { } grip)
         {
             (along, round, middle) = (grip.along, grip.round, grip.on);
             return true;
@@ -100,7 +100,7 @@ public partial class LooseThings
             on = mast.HandOn(from);
             return true;
         }
-        if (CarriedElse.Now.Holds?.Invoke(who, hand) is not { } grip) return false;
+        if (CarriedElse.Now.Of(who, hand) is not { } grip) return false;
         on = grip.on;
         return true;
     }

@@ -6,7 +6,7 @@ public struct DeepFolkTold
 {
     public const float NearTo = 3f, MiddleTo = 9f, OwnTo = 20f;
 
-    public Vector4 now, was, says, feels, turns, flow;
+    public Vector4 now, was, says, feels, turns, flow, beats;
 
     public static Vector3 Rows(DeepFolkKept.Clip c, float t)
     {
@@ -22,13 +22,13 @@ public struct DeepFolkTold
         return new DeepFolkTold
         {
             now = new Vector4(now.x, now.y, now.z, much), was = new Vector4(was.x, was.y, was.z, p.number), says = new Vector4(p.Crest, p.Hands, p.Opens, p.Brows),
-            feels = new Vector4(p.much[1], p.much[2], p.much[3], p.much[4]), turns = new Vector4(p.headTurn, p.headUp, p.Lid, p.clock), flow = p.flow,
+            feels = new Vector4(p.much[1], p.much[2], p.much[3], p.much[4]), turns = new Vector4(p.headTurn, p.headUp, p.Lid, p.clock), flow = p.flow, beats = p.beats,
         };
     }
 
     public static int Level(DeepFolkKept.Build b, float far) => b.ours ? far < OwnTo ? 0 : 1 : far < NearTo ? 0 : far < MiddleTo ? 1 : 2;
 
-    public static bool Holds(DeepFolkKept.Build b, DeepPerson p) => b.clips[p.act].held;
+    public static bool Holds(DeepFolkKept.Build b, DeepPerson p) => !p.bare && b.clips[p.act].held;
 }
 
 public struct DeepExtra
@@ -52,13 +52,13 @@ public sealed class DeepHeld
 
     public DeepHeld(DeepFolkKept folk, DeepKept place) => (this.folk, this.place) = (folk, place);
 
-    void Put(string shape, Vector3 at, float size, Vector3 up, float turn, Vector3 colour)
+    public void Put(string shape, Vector3 at, float size, Vector3 up, float turn, Vector3 colour)
     {
         var one = new DeepOne { at = new Vector4(at.x, at.y, at.z, size), lean = new Vector4(up.x, up.y, up.z, turn), colour = new Vector4(colour.x, colour.y, colour.z, 1f), light = place.AirAt(at) };
         all.Add(new DeepExtra { shape = shape, one = one, stood = DeepPicked.Stood(one, false) });
     }
 
-    Vector3 On(DeepPerson p, int bone, Vector3 joint)
+    public Vector3 On(DeepPerson p, int bone, Vector3 joint)
     {
         var b = folk.builds[p.build];
         return p.now.at + DeepFolk.Turned(p.now) * folk.Joint(b, (int)DeepFolkTold.Of(b, p).now.x, bone, joint);

@@ -1,6 +1,6 @@
 # The city under the sea: the third note
 
-The one thing to do here that is done nowhere else (brief 351). *Proposed*, played on the branch `pages/the-third-note`, five minutes, headphones; nothing in the game has it.
+The one thing to do here that is done nowhere else (brief 351). *Proposed*, played on the branch `pages/the-third-note`, five minutes, headphones; in the game behind `-the-third-note` ([how](../../studies/390-the-third-note-in-the-game/README.md)).
 **Nobody has listened to it:** it was judged by measurement, by a test that hears nothing but the beat, and by two fresh agents, one with the pictures and one with the numbers.
 
 ![Nine moments](third-note.jpg)
@@ -51,7 +51,7 @@ note at the door lies 25 degrees up, the highest 36. By the hand one always sees
 
 ## For the game
 
-- The rule is `Sound/ThirdNote.cs` (sums) and `Sound/ThirdNoteLeft.cs` (one who waits), 19 tests in `core/Tests.Sound/ThirdNoteTests.cs`. The page runs on the same files, turned (`node tools/third-note/rules.mjs`).
+- The rule is `LandPlan/Deep/ThirdNote.cs` (sums) and `LandPlan/Deep/ThirdNoteLeft.cs` (one who waits), 19 tests in `core/Tests.Sound/ThirdNoteTests.cs`. The page runs on the same files, turned (`node tools/third-note/rules.mjs`).
 - The game would need: a hand that closes near one's own chest and holds nothing; a voice made live, not a clip (`voices.js` says how); one breath that humming spends.
 - On the page the breath comes back by itself, because the page's air never ends.
 

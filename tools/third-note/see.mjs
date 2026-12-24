@@ -1,4 +1,4 @@
-// Pictures of the third note's page (make.mjs) with a player worked by a script: where one floats, what one looks at, how long one hums and how high, then the picture of that moment, 1280x720. Usage: node tools/third-note/see.mjs <folder> [--only child,net]
+// Pictures of the third note's page (make.mjs) with a player worked by a script: where one floats, what one looks at, how long one hums and how high, then the picture of that moment, 1600x900. Usage: node tools/third-note/see.mjs <folder> [--only child,net]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -16,7 +16,7 @@ const Views = [
 mkdirSync(folder, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out')), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function works() {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   page.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 1500)));
   page.on('pageerror', (e) => console.log(e.stack));
   await page.goto(site.at);
@@ -39,7 +39,7 @@ async function works() {
       lives.people(12, 3, v.eye, 46, h, look, true);
       const near = [...lives.people(12, 0, v.eye, 46, h, look, true), ...souls];
       seen.town(near);
-      drawn.frame({ eye: v.eye, way: look, fov: 74, time: 12, souls: near, own: seen.things(), fish: lives.fish(12), feed: burns(h), tied: lives.ties(h, v.eye), foam: (d, eye) => seen.bubbles(d, lives.foam(d, eye, 12, deep.solid.diving, 60), eye, look, 12), drift: (...a) => lives.drift(...a), held: true });
+      drawn.frame({ eye: v.eye, way: look, fov: 74, time: 12, souls: near, own: seen.things(), fish: lives.fish(12), feed: burns(h), handed: lives.handed(near), foam: (d, eye) => seen.bubbles(d, lives.foam(d, eye, 12, deep.solid.diving, 60), eye, look, 12), drift: (...a) => lives.drift(...a), held: true });
       const c = [third.child, third.net, third.alone].map((a) => `${a.name} ${a.state} gives ${a.left.gives.toFixed(2)} beat ${a.left.beat.toFixed(1)} lit ${a.lit.toFixed(2)} clear ${deep.solid.off(a.at).toFixed(1)}`);
       return { picture: drawn.canvas.toDataURL('image/png'), c: `eye clear ${deep.solid.off(v.eye).toFixed(1)}; ${c.join('; ')}` };
     }, v);

@@ -10,8 +10,8 @@ public class ThirdNoteTests
     static float[] Both(float ratio, float note, float seconds)
     {
         var data = new float[(int)(seconds * Noise.Rate)];
-        ThirdNote.Sung(data, ratio, 0.1f);
-        ThirdNote.Sung(data, note, 0.1f);
+        ThirdTone.Sung(data, ratio, 0.1f);
+        ThirdTone.Sung(data, note, 0.1f);
         return data;
     }
 
@@ -67,7 +67,7 @@ public class ThirdNoteTests
         float Rub(float third)
         {
             var data = new float[3 * Noise.Rate];
-            foreach (float r in new[] { ReefSpeaks.Chord(3, 0), ReefSpeaks.Chord(3, 1), third }) ThirdNote.Sung(data, r, 0.1f);
+            foreach (float r in new[] { ReefSpeaks.Chord(3, 0), ReefSpeaks.Chord(3, 1), third }) ThirdTone.Sung(data, r, 0.1f);
             float at = ReefSpeaks.Chord(3, 0) * 5f * ReefSpeaks.Ground;
             var swell = Swell(data, at, 6f / ReefSpeaks.Ground);
             return (swell.Max() - swell.Min()) / (swell.Average() + 1e-6f);

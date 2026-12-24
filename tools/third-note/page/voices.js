@@ -1,4 +1,5 @@
 // The throats of the third note, sung live (brief 351): each note a wave of the game's own partials that beats like a loose drum, so that two of them together beat truly; theirs through the water of the deep's hearing, one's own through one's own bones, and when a note is in, the whole chord rings in the skull. step() lays what third.js says each throat hums into whatever sound context it is given, a page's or a measuring run's.
+import { ThirdTone$ as Tone$ } from './rules.js';
 import { DeepHearing$, Reef, Rule } from './third.js';
 
 export const Loud = { own: 0.1, theirs: 0.15, rings: 0.55, friend: 0.17, town: 0.13 };
@@ -44,8 +45,8 @@ export class Voices {
   }
 
   waved(ratio) {
-    const n = Rule.Partials, sin = new Float32Array(n + 1), cos = new Float32Array(n + 1);
-    for (let h = 1; h <= n; h++) sin[h] = Rule.Partial(h, ratio * Reef.Ground) || 0.02;
+    const n = Tone$.Partials, sin = new Float32Array(n + 1), cos = new Float32Array(n + 1);
+    for (let h = 1; h <= n; h++) sin[h] = Tone$.Partial(h, ratio * Reef.Ground) || 0.02;
     const most = Math.hypot(...sin);
     return this.c.createPeriodicWave(cos, sin.map((v) => v / most), { disableNormalization: true });
   }

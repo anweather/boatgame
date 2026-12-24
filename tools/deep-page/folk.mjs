@@ -5,8 +5,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), Format = 1, Bones = 27, Levels = 3, Columns = 16;
-const Fades = 1.2, Rate = 10, Long = 10, Spans = { swimming: [17.55, 10], darting: [1.84, 20], 'carrying a load': [11.4, 10] };
+const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), Format = 2, Bones = 27, Levels = 3, Columns = 16;
+const Fades = 1.2, Rate = 10, Long = 10, Spans = { swimming: [17.55, 10], darting: [1.84, 20], 'carrying a load': [11.4, 10], hauling: [3.4, 15] };
+const PullAt = 1.05, soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), Hauls = { hauling: (t) => soft((t - PullAt) / 0.45) * (1 - soft((t - PullAt - 0.8) / 0.9)), 'a hand on the breastbone': () => 1 };
 const Feelings = ['calm', 'glad', 'afraid', 'angry', 'joke'];
 
 export class Told {
@@ -70,9 +71,10 @@ function corners(folk, build, k) {
 }
 
 function clip(folk, by, b, act) {
-  const water = by.Water[act], rows = folk.rows.acts[act], [seconds, rate] = water ? Spans[act] ?? [Long, Rate] : [rows.seconds, Rate], loops = Boolean(water) || rows.loops, frames = Math.max(2, Math.round(seconds * rate) + (loops ? 0 : 1)), halves = new Uint16Array(frames * Bones * 8), exact = !water || act === 'swimming' || act === 'darting';
+  const water = by.Water[act], rows = folk.rows.acts[act], [seconds, rate] = water ? Spans[act] ?? [Long, Rate] : [rows.seconds, Rate], loops = Boolean(water) || rows.loops, frames = Math.max(2, Math.round(seconds * rate) + (loops ? 0 : 1)), halves = new Uint16Array(frames * Bones * 8), exact = !water || act === 'swimming' || act === 'darting' || act === 'hauling';
   const laid = (body, t) => {
     if (water) {
+      body.haul = Hauls[act]?.(t);
       water(body, t, 0);
       by.grips(body, act, t);
     } else folk.rows.lay(body, act, t);
@@ -99,7 +101,7 @@ function clip(folk, by, b, act) {
 
 function looked(p) {
   const f = p.family, e = p.b.eyes[0] ?? [0, 1.62, 0.1, 0.02], up = 1.76 / p.b.height, iris = p.b.glows ? [0.42, 0.75, 0.72] : [Math.min(1, f.light[0] * 0.9 + 0.12), f.light[1] * 0.75 + 0.1, f.light[2] * 0.45 + 0.02];
-  const row = [[...f.base, f.kind], [...f.mark, f.size], [...f.edge, f.wander], [...f.light, f.masked], [f.gloved, (f.seed * 3.17) % 50, p.b.height, 0], [e[0] * up, e[1] * up, e[2] * up, 0], [...iris, 0], [0, 0, 0, 0], ...p.b.palette.map((c) => [...c.map((v) => (v / 255) ** 2.2 * 0.82), 0])];
+  const row = [[...f.base, f.kind], [...f.mark, f.size], [...f.edge, f.wander], [...f.light, f.masked], [f.gloved, (f.seed * 3.17) % 50, p.b.height, 0], [e[0] * up, e[1] * up, e[2] * up, 0], [...iris, 0], [0, 0, 0, 0], ...(p.wears ?? p.b.palette.map((c) => c.map((v) => (v / 255) ** 2.2 * 0.82))).map((c) => [...c, 0])];
   while (row.length < Columns) row.push([0, 0, 0, 0]);
   return row.flat();
 }
@@ -114,6 +116,7 @@ function person(to, p) {
 export async function made() {
   const sent = JSON.parse(readFileSync(join(out, 'deep.json'), 'utf8')), from = (f) => import(pathToFileURL(join(out, f)).href);
   const [{ Deep }, { Lives, Round, Errands }, reef, moves, turns] = await Promise.all(['deep.js', 'lives.js', 'reef.js', 'moves.js', 'turns.js'].map(from));
+  await from('third/acts.js');
   const deep = new Deep(new Uint8Array(gunzipSync(Buffer.concat(Array.from({ length: sent.parts }, (_, i) => Buffer.from(JSON.parse(readFileSync(join(out, 'deep', `${i}.json`), 'utf8')), 'base64'))))));
   const said = JSON.parse(readFileSync(join(out, 'people/people.json'), 'utf8')), folk = new reef.Folk(said, await reef.Folk.unpacked(Array.from({ length: said.files }, (_, i) => JSON.parse(readFileSync(join(out, `people/people-${i}.json`), 'utf8')))));
   return { deep, folk, lives: new Lives(deep, folk), Round, Errands, by: { ...moves, ...turns, Open: reef.Open, Person: reef.Person } };
@@ -121,8 +124,15 @@ export async function made() {
 
 const Asleep = 'asleep, wrapped in a leaf', Always = ['hanging still', 'greeting'], Moves = ['swimming', 'darting', 'turning', 'holding out a bell', 'carrying a load'], Quarrel = ['shouting, pointing at it', 'shouting, arms flung', 'taking it badly'];
 
+function thirds(folk, by) {
+  const one = (name, act, more) => Object.assign(new by.Person(folk, name, more), { act, rests: act, at: [0, 0, 0], yaw: 0, tilt: 0, pose: '' });
+  const alone = one('elder', 'a hand on the shut door', { family: 16, off: 5 });
+  alone.wears = alone.b.palette.map((c) => c.map((v, i) => Math.min(0.85, (v / 255) ** 1.7 * [1.5, 1.35, 1.15][i % 3] + 0.04)));
+  return [one('child', 'hanging still', { family: 24, off: 1 }), one('grower', 'hauling', { family: 11, off: 3 }), alone, one('ours', 'a hand on the breastbone', { off: 2 })];
+}
+
 export function written({ deep, folk, lives, Round, Errands, by }) {
-  const to = new Told(), helper = new by.Person(folk, 'gossip-long', { off: 1 }), all = [...lives.souls, ...lives.carried, ...lives.playing, ...lives.walking, lives.feeder, lives.driver, helper], acts = folk.builds.map(() => new Set());
+  const to = new Told(), helper = new by.Person(folk, 'gossip-long', { off: 1 }), all = [...lives.souls, ...lives.carried, ...lives.playing, ...lives.walking, lives.feeder, lives.driver, helper], third = thirds(folk, by), acts = folk.builds.map(() => new Set());
   const does = (p, ...a) => a.forEach((x) => acts[p.build].add(x));
   for (const p of all) does(p, p.act, p.rests ?? p.act);
   for (const p of lives.souls) if (!p.b.ours) does(p, ...Always);
@@ -130,6 +140,8 @@ export function written({ deep, folk, lives, Round, Errands, by }) {
   for (const p of lives.souls) if (p.errand) does(p, 'carrying a load', 'holding out a bell', 'swimming');
   for (const p of lives.souls) if (p.pose.startsWith('quarrels')) does(p, ...Quarrel);
   for (const p of [...lives.playing, ...lives.walking, lives.feeder, lives.driver]) does(p, 'swimming');
+  all.push(...third);
+  third.forEach((p, i) => does(p, p.act, ...[['darting', 'glad, all of it', 'listening'], ['glad, all of it'], ['greeting', 'leaning to whoever stayed'], []][i]));
   does(lives.feeder, 'holding out a bell');
   does(helper, ...Moves, 'leading by the wrist', 'hanging still');
   to.word('the deep, its people');
@@ -191,6 +203,8 @@ export function written({ deep, folk, lives, Round, Errands, by }) {
   }
   to.whole(deep.facts.pens.length);
   for (const p of deep.facts.pens) to.real(...p.at, p.wide);
+  to.whole(third.length);
+  for (const p of third) person(to, p);
   return { file: Buffer.concat(to.parts), people: all.length, clips: clips.reduce((n, c) => n + c.length, 0), rows: clips.flat().reduce((n, c) => n + c.frames, 0) };
 }
 

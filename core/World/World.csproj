@@ -882,9 +882,8 @@
     <Compile Include="$(Game)Sound/VoicesMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/ReefHum.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/ReefSpeaks.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sound/ThirdNote.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sound/ThirdNoteLeft.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sound/DeepHearing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/ThirdTone.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/ThirdVoices.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/DeepRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumRoom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/PartsMixer.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1082,6 +1081,8 @@
     <Compile Include="$(Game)City/Game/Deep/DeepFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolkKept.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolkTold.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/ThirdFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/ThirdShapes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SwumPlace.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownDoorsHeld.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownStruck.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

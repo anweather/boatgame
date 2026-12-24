@@ -15,8 +15,6 @@ public sealed class ChairInPlay : MonoBehaviour
 
     public static bool On => HollowInWorld.On && CommandLine.Has(Flag);
 
-    public static ChairInPlay Instance { get; private set; }
-
     sealed class Made
     {
         public PeopleRows rows;
@@ -72,15 +70,14 @@ public sealed class ChairInPlay : MonoBehaviour
 
     void Awake()
     {
-        Instance = this;
         keeping = new ChairKeeping(Today) { ground = Ground };
         Shared.ChairAsked = Asked;
         Shared.ChairTold = text => arrived = text;
-        CarriedElse.Now.Holds = Grip;
+        CarriedElse.Now.Holds(Grip);
         TownWalk.Rests = Seats;
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance == null || LandCrew.Mine is not { } me) return;
+            if (this == null || LandCrew.Mine is not { } me) return;
             add("The chair: to the old one by the quay", () => me.Strand(Middle + Begins + Vector3.up * 0.1f, BeginsYaw));
             if (Shared.Keeper && theSky.Here) add("The chair: a minute before the Light", () => theSky.ShiftHour(ToTheLight()));
         });
@@ -88,11 +85,10 @@ public sealed class ChairInPlay : MonoBehaviour
 
     void OnDestroy()
     {
-        if (Instance != this) return;
-        Instance = null;
         Shared.ChairAsked = null;
         Shared.ChairTold = null;
-        CarriedElse.Forget();
+        CarriedElse.Now.Lets(Grip);
+        CarriedElse.Now.Carries(false, 0f);
         if (TownWalk.Rests == Seats) TownWalk.Rests = null;
         SolidFolk.Stand(this, null);
         drawn?.Dispose();

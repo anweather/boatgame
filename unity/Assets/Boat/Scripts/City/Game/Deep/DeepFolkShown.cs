@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 // The people of the city under the sea on the card (brief 361), as the towns' crowd is (VillageCrowd): each build one mesh a level and one picture of its acts, many people in a draw, each six rows of numbers (DeepFolkTold); nobody no line reaches is drawn. Boat/Deep Folk paints them.
 public sealed class DeepFolkShown
 {
-    public const string Look = "Deep/Folk";
+    public const string Look = "Deep/Folk", Beats = "_DEEP_BEATS";
     const int Most = 64;
     const float High = 1.2f, Round = 1.4f;
 
@@ -16,21 +16,21 @@ public sealed class DeepFolkShown
     };
 
     static readonly int BonesId = Shader.PropertyToID("_FolkBones"), LooksId = Shader.PropertyToID("_FolkLooks"), NeckId = Shader.PropertyToID("_FolkNeck"), NowId = Shader.PropertyToID("_FolkNow"), WasId = Shader.PropertyToID("_FolkWas"),
-        SaysId = Shader.PropertyToID("_FolkSays"), FeelsId = Shader.PropertyToID("_FolkFeels"), TurnsId = Shader.PropertyToID("_FolkTurns"), FlowId = Shader.PropertyToID("_FolkFlow");
+        SaysId = Shader.PropertyToID("_FolkSays"), FeelsId = Shader.PropertyToID("_FolkFeels"), TurnsId = Shader.PropertyToID("_FolkTurns"), FlowId = Shader.PropertyToID("_FolkFlow"), BeatsId = Shader.PropertyToID("_FolkBeats");
 
     sealed class Batch
     {
         public readonly Matrix4x4[] at = new Matrix4x4[Most];
-        public readonly Vector4[] now = new Vector4[Most], was = new Vector4[Most], says = new Vector4[Most], feels = new Vector4[Most], turns = new Vector4[Most], flow = new Vector4[Most];
+        public readonly Vector4[] now = new Vector4[Most], was = new Vector4[Most], says = new Vector4[Most], feels = new Vector4[Most], turns = new Vector4[Most], flow = new Vector4[Most], beats = new Vector4[Most];
         public readonly MaterialPropertyBlock block = new();
         public int many;
     }
 
     sealed class Build
     {
-        public Material look;
+        public Material look, beating;
         public readonly Mesh[] levels = new Mesh[DeepFolkKept.Levels];
-        public readonly Batch[] batches = new Batch[DeepFolkKept.Levels * 2];
+        public readonly Batch[] batches = new Batch[DeepFolkKept.Levels * 4];
     }
 
     readonly DeepFolkKept folk;
@@ -39,13 +39,14 @@ public sealed class DeepFolkShown
     readonly Build[] builds;
     readonly Plane[] sides = new Plane[6];
     readonly int layer;
+    readonly bool beats;
     Texture2D looks;
 
     public int Drawn { get; private set; }
 
-    public DeepFolkShown(DeepFolkKept folk, DeepKept place, int layer)
+    public DeepFolkShown(DeepFolkKept folk, DeepKept place, int layer, bool beats)
     {
-        (this.folk, this.place, this.layer) = (folk, place, layer);
+        (this.folk, this.place, this.layer, this.beats) = (folk, place, layer, beats);
         builds = new Build[folk.builds.Length];
     }
 
@@ -72,6 +73,7 @@ public sealed class DeepFolkShown
             b.look.SetTexture(BonesId, bones);
             b.look.SetTexture(LooksId, looks);
             b.look.SetVector(NeckId, from.neck);
+            if (beats) (b.beating = Made(new Material(b.look))).EnableKeyword(Beats);
             yield return i;
             for (int k = 0; k < b.levels.Length; k++)
             {
@@ -114,13 +116,13 @@ public sealed class DeepFolkShown
     void Puts(DeepPerson p, DeepTurned lies)
     {
         var from = folk.builds[p.build];
-        int k = DeepFolkTold.Level(from, p.far) * 2 + (DeepFolkTold.Holds(from, p) ? 1 : 0);
+        int k = DeepFolkTold.Level(from, p.far) * 2 + (DeepFolkTold.Holds(from, p) ? 1 : 0) + (beats && p.Beats ? DeepFolkKept.Levels * 2 : 0);
         var b = builds[p.build].batches[k];
         var t = DeepFolkTold.Of(from, p);
         var flow = DeepTurned.Way(t.flow);
         int n = b.many++;
         b.at[n] = Matrix4x4.TRS(lies.World(p.now.at), Quaternion.AngleAxis(DeepTurned.Half, Vector3.up) * DeepFolk.Turned(p.now), Vector3.one);
-        (b.now[n], b.was[n], b.says[n], b.feels[n], b.turns[n], b.flow[n]) = (t.now, t.was, t.says, t.feels, t.turns, flow);
+        (b.now[n], b.was[n], b.says[n], b.feels[n], b.turns[n], b.flow[n], b.beats[n]) = (t.now, t.was, t.says, t.feels, t.turns, flow, t.beats);
         if (b.many == Most) Hands(builds[p.build], k);
     }
 
@@ -134,9 +136,12 @@ public sealed class DeepFolkShown
         b.block.SetVectorArray(FeelsId, b.feels);
         b.block.SetVectorArray(TurnsId, b.turns);
         b.block.SetVectorArray(FlowId, b.flow);
-        var how = new RenderParams(of.look) { layer = layer, receiveShadows = true, shadowCastingMode = k < 4 ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = b.block, worldBounds = new Bounds(b.at[0].GetColumn(3), Vector3.one * 4f * DeepFolk.FolkTo) };
-        DrawsTold.Tell("the deep's people", how, of.levels[k / 2], k % 2, b.many);
-        Graphics.RenderMeshInstanced(how, of.levels[k / 2], k % 2, b.at, b.many);
+        bool beating = k >= DeepFolkKept.Levels * 2;
+        if (beating) b.block.SetVectorArray(BeatsId, b.beats);
+        int level = k % (DeepFolkKept.Levels * 2);
+        var how = new RenderParams(beating ? of.beating : of.look) { layer = layer, receiveShadows = true, shadowCastingMode = level < 4 ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = b.block, worldBounds = new Bounds(b.at[0].GetColumn(3), Vector3.one * 4f * DeepFolk.FolkTo) };
+        DrawsTold.Tell("the deep's people", how, of.levels[level / 2], level % 2, b.many);
+        Graphics.RenderMeshInstanced(how, of.levels[level / 2], level % 2, b.at, b.many);
         Drawn += b.many;
         b.many = 0;
     }

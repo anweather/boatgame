@@ -7,7 +7,7 @@ public class ThirdNoteLeft
     public bool any, filled, kept;
     public float gives, beat, still, beside, phase, shimmer, own;
 
-    public float Note => ReefSpeaks.Chord(family, sought);
+    public float Note => ReefChord.Of(family, sought);
 
     public void Begins(int whose, int place, bool anyPlace)
     {

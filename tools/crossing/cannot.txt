@@ -35,3 +35,6 @@ City/Game/Hollow/ChairFolk.cs holds the living bodies of the chair's people (Cha
 City/Game/Hollow/ChairShapes.cs names the hollow's looks as the kit has them (HollowLookPaint), which asks the kit's own paintings
 LandPlan/Hollow/ChairHour.cs asks the slow sun for the hour (SlowSun), which clamps by .NET's own Math.Clamp on doubles
 LandPlan/Hollow/ChairKeeping.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
+LandPlan/Deep/ThirdKeeping.cs asks the slow sun for the hour (SlowSun), which clamps by .NET's own Math.Clamp on doubles, and is one with ThirdKeepingTold
+LandPlan/Deep/ThirdKeepingTold.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
+City/Game/Deep/ThirdFolk.cs shows what ThirdKeeping holds, which does not cross

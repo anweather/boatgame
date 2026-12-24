@@ -182,6 +182,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepEye.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepField.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepGrowth.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHearing.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHome.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHomesMade.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHours.cs"                           Module="landplan" />
@@ -209,6 +210,14 @@
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTownPlaces.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepWalk.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepWater.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ReefChord.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdEar.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdHum.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdKeeping.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdKeepingTold.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdNote.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdNoteLeft.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/ThirdSung.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DoorChunks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DoorCliffs.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DoorRock.cs"                                 Module="landplan" />
@@ -1968,6 +1977,8 @@
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepSwum.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepThings.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepTurned.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/ThirdFolk.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/ThirdShapes.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/ChairBody.cs"                        Module="city" />
@@ -2154,7 +2165,6 @@
     <GameModuleFile Include="$(Game)Sound/CaveWays.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/CliffRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/DeepHearing.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeepRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarPath.cs"                                     Module="sound" />
@@ -2215,8 +2225,8 @@
     <GameModuleFile Include="$(Game)Sound/SungVoice.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfLine.cs"                                    Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/ThirdNote.cs"                                   Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/ThirdNoteLeft.cs"                               Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ThirdTone.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ThirdVoices.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TimbersHeard.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchLevels.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchMixer.cs"                                  Module="sound" />

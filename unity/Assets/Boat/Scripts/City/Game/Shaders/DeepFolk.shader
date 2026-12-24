@@ -26,6 +26,7 @@ Shader "Boat/Deep Folk"
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_local _ _DEEP_BEATS
             #include "DeepLit.hlsl"
             #include "DeepAirAt.hlsl"
             #include "DeepSkin.hlsl"
@@ -86,6 +87,9 @@ Shader "Boat/Deep Folk"
                 skinClock = turns.w;
                 lid = turns.z;
                 gaze = turns.xy * float2(0.4, -0.4);
+                #if defined(_DEEP_BEATS)
+                beats = UNITY_ACCESS_INSTANCED_PROP(DeepFolks, _FolkBeats).xyz;
+                #endif
                 for (int i = 0; i < 8; i++) hues[i] = i == hue || i < 2 || i == 3 ? FolkLook(8 + i).rgb : 0.0;
             }
 

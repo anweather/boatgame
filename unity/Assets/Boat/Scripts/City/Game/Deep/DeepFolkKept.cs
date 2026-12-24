@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class DeepFolkKept
 {
     public const string Named = "the deep, its people", File_ = "the-deep.folk";
-    public const int Format = 1, Levels = 3, CornerBytes = 28, Texels = 2;
+    public const int Format = 2, Levels = 3, CornerBytes = 28, Texels = 2;
 
     public struct Clip
     {
@@ -122,6 +122,7 @@ public sealed class DeepFolkKept
             one = new DeepOne { at = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), lean = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), colour = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), 1f) },
         });
         c.pens = Many(r, _ => new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+        c.third = Many(r, _ => PersonOf(r, n++));
         return c;
     }
 

@@ -5,6 +5,8 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="sound;world;landplan" />
+    <BoatModule Include="air;far;sky" />
+    <BoatModule Include="planfaces" Why="far's IslandsSeen.cs, which the cave's ways ask, uses PlanFacesFilled.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
   </ItemGroup>
 </Project>

@@ -15,7 +15,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 const passes = [
   ['rock', 'City/Game/Shaders/DeepRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']], ['house', 'City/Game/Shaders/DeepHouse.shader', 0, ['_MAIN_LIGHT_SHADOWS']], ['cloth', 'City/Game/Shaders/DeepHouse.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ALPHATEST_ON']],
   ['growth', 'City/Game/Shaders/DeepGrowth.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'BENCH_MANY']], ['growthshade', 'City/Game/Shaders/DeepGrowth.shader', 1, ['BENCH_MANY']],
-  ['folk', 'City/Game/Shaders/DeepFolk.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'BENCH_MANY', 'BENCH_FOLK']], ['folkshade', 'City/Game/Shaders/DeepFolk.shader', 1, ['BENCH_MANY', 'BENCH_FOLK']],
+  ['folk', 'City/Game/Shaders/DeepFolk.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'BENCH_MANY', 'BENCH_FOLK']], ['folkbeats', 'City/Game/Shaders/DeepFolk.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'BENCH_MANY', 'BENCH_FOLK', '_DEEP_BEATS']], ['folkshade', 'City/Game/Shaders/DeepFolk.shader', 1, ['BENCH_MANY', 'BENCH_FOLK']],
   ['bell', 'City/Game/Shaders/DeepBellWater.shader', 0, []], ['veil', 'City/Game/Shaders/DeepVeil.shader', 0, ['_MAIN_LIGHT_SHADOWS']], ['halo', 'City/Game/Shaders/DeepVeil.shader', 1, []], ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
 ];
 
@@ -130,7 +130,7 @@ try {
     seq.step('plain', reflects, { globals, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
     for (const k of ['rock', 'house', 'cloth']) if (e.counts[k]) seq.step(k, reflects, { globals, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}${k}`, count: e.counts[k] } });
     for (const x of e.lots) seq.step('growth', reflects, { globals: { ...globals, ...how(x) }, images, places: `${e.id}-${x.shape}`, outputs: ['lit'], depth: 'deep', draw: draw(x) });
-    for (const x of e.folk) seq.step('folk', reflects, { globals: { ...globals, ...neck(x) }, images: worn(x), places: x.name, outputs: ['lit'], depth: 'deep', draw: draw(x) });
+    for (const x of e.folk) seq.step(x.beats ? 'folkbeats' : 'folk', reflects, { globals: { ...globals, ...neck(x) }, images: worn(x), places: x.name, outputs: ['lit'], depth: 'deep', draw: draw(x) });
     scene.bells.forEach((b, i) => seq.step('bell', reflects, { globals: { ...globals, _DeepLampHere: b.lamp, _DeepSkyHere: b.sky }, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `bell${i}`, count: 120 } }));
     seq.step('halo', reflects, { globals, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'lamps', count: scene.lamps } });
     seq.step('veil', reflects, { globals, images, outputs: ['lit'], over: true });

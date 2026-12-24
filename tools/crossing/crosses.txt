@@ -84,6 +84,7 @@ City/Game/Deep/DeepLights.cs
 City/Game/Deep/DeepPicked.cs
 City/Game/Deep/DeepSwum.cs
 City/Game/Deep/DeepTurned.cs
+City/Game/Deep/ThirdShapes.cs
 City/Game/Hollow/HollowLaying.cs
 City/Game/Hollow/HollowRock.cs
 City/Game/Hollow/LakeSeen.cs
@@ -387,6 +388,7 @@ LandPlan/Deep/DeepCurrents.cs
 LandPlan/Deep/DeepEye.cs
 LandPlan/Deep/DeepField.cs
 LandPlan/Deep/DeepGrowth.cs
+LandPlan/Deep/DeepHearing.cs
 LandPlan/Deep/DeepHome.cs
 LandPlan/Deep/DeepHours.cs
 LandPlan/Deep/DeepHull.cs
@@ -409,6 +411,12 @@ LandPlan/Deep/DeepTown.cs
 LandPlan/Deep/DeepTownHomes.cs
 LandPlan/Deep/DeepTownPlaces.cs
 LandPlan/Deep/DeepWater.cs
+LandPlan/Deep/ReefChord.cs
+LandPlan/Deep/ThirdEar.cs
+LandPlan/Deep/ThirdHum.cs
+LandPlan/Deep/ThirdNote.cs
+LandPlan/Deep/ThirdNoteLeft.cs
+LandPlan/Deep/ThirdSung.cs
 LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
 LandPlan/FarGround.cs
@@ -684,7 +692,6 @@ Sound/CaveEcho.cs
 Sound/CaveRecipes.cs
 Sound/CaveWays.cs
 Sound/CliffRecipes.cs
-Sound/DeepHearing.cs
 Sound/DeepRecipes.cs
 Sound/EarPath.cs
 Sound/EarWants.cs
@@ -717,6 +724,8 @@ Sound/StepsHeard.cs
 Sound/SungVoice.cs
 Sound/SurfHeard.cs
 Sound/SurfLine.cs
+Sound/ThirdTone.cs
+Sound/ThirdVoices.cs
 Sound/TimbersHeard.cs
 Sound/TouchLevels.cs
 Sound/TouchPieces.cs

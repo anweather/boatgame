@@ -30,12 +30,14 @@ public sealed class DeepPerson
     public int number, build, rests, line, act, was = -1;
     public DeepFeeling usual, feels;
     public DeepPose pose;
-    public bool sits, hasBed, hasErrand, asleep, brings, shown;
+    public bool sits, hasBed, hasErrand, asleep, brings, shown, away, keeps, bare;
     public float off, from, aside, above, time, wasTime, share = 1f, eases = 0.7f, clock, far, mouth, headTurn, headUp;
     public string thing = "";
     public DeepLying day, bed, now;
     public DeepErrand errand;
     public Vector3 flow;
+    public Vector3? gazes;
+    public Vector4 beats;
     public readonly float[] much = new float[Feelings];
 
     public void Begins()
@@ -49,6 +51,8 @@ public sealed class DeepPerson
         if (to == act || to < 0) return;
         (was, wasTime, act, time, share, eases) = (act, time, to, 0f, 0f, over);
     }
+
+    public bool Beats => beats.y > 0.01f || beats.z > 0.01f;
 
     static float Comes(DeepFeeling f) => f switch { DeepFeeling.Calm => 0.9f, DeepFeeling.Glad => 2.2f, DeepFeeling.Afraid => 4.5f, DeepFeeling.Angry => 3.2f, _ => 5f };
 
@@ -82,7 +86,7 @@ public sealed class DeepPerson
 
 public sealed class DeepCast
 {
-    public DeepPerson[] souls, carried, playing, walking;
+    public DeepPerson[] souls, carried, playing, walking, third;
     public DeepPerson feeder, driver, helper;
     public Vector3[] round, errands;
     public DeepBow[] bows;

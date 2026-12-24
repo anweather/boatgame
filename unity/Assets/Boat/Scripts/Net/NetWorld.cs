@@ -137,6 +137,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SailTaken(int mast) => SailTakenRpc(mast);
     public void ChairText(string text) => ChairTextRpc(text);
     public void ChairHand(bool closes, Vector3 at, float yaw) => ChairHandRpc(closes, at, yaw);
+    public void ThirdText(string text) => ThirdTextRpc(text);
+    public void ThirdHummed(int hand, float ratio, float loud, double since) => ThirdHummedRpc(hand, ratio, loud, since);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -247,6 +249,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void ChairHandRpc(bool closes, Vector3 at, float yaw, RpcParams rpc = default) => Shared.ChairAsked?.Invoke((int)rpc.Receive.SenderClientId, closes, at, yaw);
+
+    [Rpc(SendTo.NotServer)]
+    public void ThirdTextRpc(string text) => Shared.Third.told?.Invoke(text);
+
+    [Rpc(SendTo.NotMe)]
+    public void ThirdHummedRpc(int hand, float ratio, float loud, double since, RpcParams rpc = default) => Shared.Third.heard?.Invoke((int)rpc.Receive.SenderClientId, hand, ratio, loud, since);
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);

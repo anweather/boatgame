@@ -1,4 +1,4 @@
-// The third note's rules as the game has them (unity/Assets/Boat/Scripts/Sound/ThirdNote.cs, ThirdNoteLeft.cs), turned to the page's language by tools/walk-code's turner and never written by hand: page/rules.js. Run it after a change to those files; third.test.mjs says when the two are not the same. Usage: node tools/third-note/rules.mjs
+// The third note's rules as the game has them (unity/Assets/Boat/Scripts/LandPlan/Deep/ThirdNote.cs, ThirdNoteLeft.cs; Sound/ThirdTone.cs), turned to the page's language by tools/walk-code's turner and never written by hand: page/rules.js. Run it after a change to those files; third.test.mjs says when the two are not the same. Usage: node tools/third-note/rules.mjs
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import { turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..');
 export const kept = join(here, 'page/rules.js');
-export const Asked = ['ThirdNote:Partials,LooksLow,LooksHigh,PullEvery,PullAt,NetDeep,BreathBegins,StillUnder,OfLook,OfHand,Raised,LookFor,Cents,Apart,Slides,Drawn,SameNote,Gives,Breath,BreathLoud,Partial,Shimmer,Heard,Between,PullsWith,Risen,TownLacks,InTown', 'ThirdNoteLeft:Begins,Step,Answers,Note,family,free,sought,filled,kept,gives,beat,still,beside,phase,shimmer,own', 'ReefSpeaks:Ground,Lacking,GapFrom,GapFilled,Chord', 'DeepHearing:Hum,HumHz'];
+export const Asked = ['ThirdTone:Partials,Partial', 'ThirdNote:LooksLow,LooksHigh,PullEvery,PullAt,NetDeep,BreathBegins,StillUnder,OfLook,OfHand,Raised,LookFor,Cents,Apart,Slides,Drawn,SameNote,Gives,Breath,BreathLoud,Shimmer,Heard,Between,PullsWith,Risen,TownLacks,InTown', 'ThirdNoteLeft:Begins,Step,Answers,Note,family,free,sought,filled,kept,gives,beat,still,beside,phase,shimmer,own', 'ReefSpeaks:Ground,Lacking,GapFrom,GapFilled,Chord', 'DeepHearing:Hum,HumHz'];
 
 export function turned() {
   const folder = mkdtempSync(join(tmpdir(), 'third-note-')), to = join(folder, 'rules.js');
