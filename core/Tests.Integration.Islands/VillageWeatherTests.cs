@@ -1,4 +1,4 @@
-// The villages in all weathers (-village-weather; VillageDay, VillageRain, VillageFog, NoneThrough, HomeVillageParts): over a whole day at a tenth of a second nobody is in anybody, in the home village on several seeds, the near isle's and the ordinary islands' homes; within a minute of real rain everybody is under a roof but the one child who never goes in, and for a cloud ten kilometres off nobody stirs; the lid is on the fire and the mats are in while it rains and out again after; by day in fog somebody stands at the landing with a lamp; the ten minutes before the great storm end with every door barred; two machines have the same day.
+// The villages in all weathers (-village-weather; VillageDay, VillageRain, VillageFog, NoneThrough, HomeVillageParts): over a whole day at a tenth of a second nobody is in anybody, in the home village on several seeds, the near isle's and the ordinary islands' homes; within a minute of real rain everybody is under a roof but the one child who never goes in, and for a cloud ten kilometres off nobody stirs; the lid is on the fire and the mats are in while it rains and out again after; by day in fog somebody stands at the landing with a lamp; the ten minutes before the great storm end with every door barred; two machines have the same day. In an islands' world of its own, for an island keeps the village laid on it, and other classes lay theirs with the made village off.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,6 +14,7 @@ public class VillageWeatherTests
     static Dictionary<string, PersonFrame> frames;
     static readonly Dictionary<string, WayGround> grounds = new();
     static bool wasMade;
+    static IslandWorld before;
 
     static string People(string file)
     {
@@ -26,8 +27,8 @@ public class VillageWeatherTests
     public void Read()
     {
         wasMade = HomeVillageLaid.Made;
+        before = IslandWorld.Use(new IslandWorld(new IslandOptions()));
         HomeVillageLaid.Made = true;
-        wasWorld = IslandWorld.Use(new IslandWorld(IslandWorld.Current.Options));
         rows = new PeopleRows(People("people.txt"), People("parts.txt"));
         frames = PersonFrame.Read(People("bodies.txt"));
     }
@@ -36,11 +37,8 @@ public class VillageWeatherTests
     public void Left()
     {
         HomeVillageLaid.Made = wasMade;
-        IslandWorld.Use(wasWorld);
-        wasWorld = null;
+        IslandWorld.Use(before);
     }
-
-    static IslandWorld wasWorld;
 
     static LiveVillage Village(string which, HomeStormDue due = null)
     {
@@ -79,7 +77,7 @@ public class VillageWeatherTests
     }
 
     [Test]
-    public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 2", "homes 5")] string which, [Values(false, true)] bool rains)
+    public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 5", "homes 9")] string which, [Values(false, true)] bool rains)
     {
         var v = Village(which);
         var day = Lived(v, which, rains ? ShowerAt(v, 15f) : new VillageSky());

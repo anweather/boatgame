@@ -1,6 +1,0 @@
-# From the curator, 20:40 (UTC-7), for whoever holds this branch (brief 252); take this file out when it is read
-
-- **Two branches are in no stack at all**, found after your brief was written; take them in after the sound: origin/feature/1672-joined, the half that draws far islands with shapes of their own (FarSights, FarSkyline, FarSightsDrawn, LandSigns, IslandMarks, FarSpecks.shader, their tests; its bigger islands and valleys are in the story already), and origin/feature/second-evenings (its last two commits: HalfWay, Tales), unless stack/1223-story-whole brings them. Look for others the same way: every branch that the reports of stack/1223-in-play, stack/1223-story-on-play and stack/1223-story-whole name as left out: does a file of it exist in your tree?
-- **Storms far off** (Sky/Shaders/StormAfar.hlsl) are cut-outs in play: the PC's builder switches them off past 26 km on batch/pc-2026-12-23b-story. Keep that until look/1518-storms-afar (brief 269) reports them mended.
-- The Mac has cut two batches of its own from the same parts: batch/mac-2026-12-23t-second-small (a ship that stops, is she still there) and batch/mac-2026-12-23u-sound (all by ear). What it settled there, take from there, so that nothing is settled twice.
-- feature/1711-eyes-aloft (brief 268) may come too.

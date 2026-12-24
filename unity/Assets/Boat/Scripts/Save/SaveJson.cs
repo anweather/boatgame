@@ -9,7 +9,7 @@ public sealed class SaveJson : ISaveFormat
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public string Write(SaveGame save) => SaveGame.WithNoSong(Text(save));
+    public string Write(SaveGame save) => SaveGame.WithNoRuin(SaveGame.WithNoSong(Text(save)));
 
     public SaveGame Read(string text) => (SaveGame)Into(typeof(SaveGame), new Reader(text).Whole());
 
