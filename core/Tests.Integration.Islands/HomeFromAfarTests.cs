@@ -71,6 +71,17 @@ public class HomeFromAfarTests
     }
 
     [Test]
+    public void ItsWoodsAreAskedForWhenNoIslandWillBeRaisedToTellThem()
+    {
+        var unknown = new IslandSeen(IslandPlan.MakeHome(Seed, false, true));
+        Assert.IsFalse(unknown.WoodsKnown);
+        Vector3 Off(float metres) => new(unknown.centre.x + metres, 2f, unknown.centre.y);
+        Assert.IsFalse(Reach.WoodsAsked(unknown, Off(Reach.BuildWithin - 200f)), "the island itself is being raised and will tell");
+        Assert.IsTrue(Reach.WoodsAsked(unknown, Off(Reach.BuildWithin + 200f)));
+        Assert.IsTrue(Reach.WoodsAsked(new IslandSeen(plan), Off(500f)));
+    }
+
+    [Test]
     public void ItsWoodsGrowOutOfTheBareHill()
     {
         var bare = Bare();

@@ -24,6 +24,16 @@ Seed 1, metres from the island's middle:
 
 At 3 and 5 km the island itself is no measure: its trees are not drawn past 2.6 km, so it is bald there and the far shape rightly is not.
 
+## Why the golden view showed khaki, and the bench did not
+
+`docs/golden/mac/home-from-sea.jpg` is the game of before: `tools/views/views.mjs:92` starts the build with `-nothing-new`, where home is not planted, and its far shape
+holds its palms and none of its forest. The bench draws the same bald khaki hill from that home (44 off under grey at 2 km). The friends' game has home planted
+(`-home-planted`, one of `AllNew`'s parts, set before the scene loads), and its far shape comes by the way mended here; read in the code, not seen in a build.
+So the golden view will not show the mend: to see it, take the same eye (`sea:1500,2`) in a build started with `-all-new`.
+
+One hole was found on the way and closed: a game begun far from home kept the bare hill until one came within 3.2 km, for only the raised
+island told its woods; now they are worked out on a worker when no island will be raised (`Reach.WoodsAsked`).
+
 ## The hand-over
 
 `pictures/hand-over.jpg`: what the game shows from 1.7 to 1.1 km off the dock (2.5 to 2 km from the middle). No jump in colour, outline or
@@ -66,7 +76,7 @@ Two, shown near and far without being told which. Both: the same island ("98% su
 ## Not seen here
 
 No Unity ran: these are the bench's pictures, by the game's own shaders. The smoke is not in them. The files a build ships for a quick first start are named by
-the build's code, so `node tools/make/island-files.mjs` must be run on each platform's new build, and the golden views `home-from-sea` and `horizon-*` taken again.
+the build's code, so `node tools/make/island-files.mjs` must be run on each platform's new build.
 
 ## For whoever takes it
 

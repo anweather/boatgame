@@ -447,7 +447,7 @@ public class FarShapes : MonoBehaviour
             if (far.TryGetValue(key, out var had))
             {
                 if (p.FarDetail < had.plan.FarDetail && had.making == null && had.next == null) had.plan = p;
-                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && p.WoodsKnown) && had.making == null && had.next == null)
+                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && Reach.WoodsAsked(p, cam.transform.position)) && had.making == null && had.next == null)
                 {
                     had.nextPlan = p;
                     had.bare = false;
