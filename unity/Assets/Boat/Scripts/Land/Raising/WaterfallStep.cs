@@ -33,6 +33,7 @@ public sealed partial class WaterfallStep : RaisingStep
     public override void Raise(RaisedIsland island)
     {
         var g = island.Of<Made>();
+        if (g.home != null) RaiseHome(g);
         if (g.shape == null) return;
         g.sheet = g.shape.sheet.ToMesh("Waterfall sheet");
         g.pool = g.shape.pool.ToMesh("Waterfall pool");
@@ -45,7 +46,8 @@ public sealed partial class WaterfallStep : RaisingStep
     public override void Draw(RaisedIsland island, Camera eye)
     {
         var g = island.Of<Made>();
-        if (Hidden || !island.shown || g.sheet == null || sheet == null || island.root == null) return;
+        if (g.home != null && g.sheet != null && !Hidden && island.root != null) DrawHome(island, g, eye);
+        if (g.shape == null || Hidden || !island.shown || g.sheet == null || sheet == null || island.root == null) return;
         var foot = g.shape.Foot(island.plan);
         var e = eye.transform.position;
         if (new Vector2(e.x - foot.x, e.z - foot.z).magnitude > DrawnWithin) return;
@@ -60,9 +62,9 @@ public sealed partial class WaterfallStep : RaisingStep
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist })
+        foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist, g.wall, g.wallFar, g.green })
             RaisedIsland.Destroy(mesh);
-        g.sheet = g.pool = g.stream = g.mist = null;
+        g.sheet = g.pool = g.stream = g.mist = g.wall = g.wallFar = g.green = null;
     }
 }
 

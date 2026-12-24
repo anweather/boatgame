@@ -168,8 +168,8 @@ public sealed partial class PlantStand
         block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        var mesh = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour) ? gloryClosed : meshes[slot];
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        bool closed = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour);
+        CutLeavesStood.Draw(rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : shapes[slot], list.Count);
     }
 
     public void Release()

@@ -113,6 +113,7 @@ public static class CommandLine
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-cut-leaves", "world", "off: home's trees, bushes and garden plants a card a leaf as before (on: sprays of leaves with a drawn edge)", "#1709"),
+        new("-home-fall", "world", "off: home's waterfall, its pool and its streams as before (on: water that breaks on ledges over wet rock, thinner in the dry hours, a thread from far off)", "#1709"),
         new("-soft-flames", "world", "off: the huts' hearths as before (on: tongues that rise, split and are gone, with sparks and smoke; the gathering fire stays as it is)", "#1709"),
         new("-leaf-light", "world", "off: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1, 1 when none)", "#1122"),
         new("-legends", "islandmaker", "off: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)", "#1633"),

@@ -46,6 +46,7 @@
     <GameModuleFile Include="$(Game)World/HeardFrom.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HearthFlames.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/HomeFall.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/IceBay.cs"                                      Module="world" />
@@ -165,6 +166,7 @@
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HomeFallShape.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeGardens.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLane.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLift.cs"                                 Module="landplan" />
@@ -259,6 +261,7 @@
     <GameModuleFile Include="$(Game)Patches/Patches.cs"                                   Module="patches" />
     <GameModuleFile Include="$(Game)Materials/FloraKind.cs"                               Module="materials" />
     <GameModuleFile Include="$(Game)Materials/FloraPalette.cs"                            Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/FrondColours.cs"                            Module="materials" />
     <GameModuleFile Include="$(Game)Materials/IslandPlantPalette.cs"                      Module="materials" />
     <GameModuleFile Include="$(Game)Materials/IslandPlantPaletteHome.cs"                  Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                              Module="materials" />
@@ -435,6 +438,7 @@
     <GameModuleFile Include="$(Game)Kit/SmallThings.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaintGreens.cs"                              Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/SprayPaintPalms.cs"                               Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaintShore.cs"                               Module="kit" />
     <GameModuleFile Include="$(Game)Kit/StreetPaint.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TidePaint.cs"                                     Module="kit" />
@@ -1120,6 +1124,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesPetals.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStone.cs"                       Module="look" />
@@ -1127,6 +1132,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/PalmCut.cs"                                      Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                     Module="look" />

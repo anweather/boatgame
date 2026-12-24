@@ -194,12 +194,12 @@ public sealed class HomeFallen
         for (int k = 0; k < 13; k++)
         {
             float a = turn + (k - 6f) * 21f + 14f * (U(seed, k, 8767) - 0.5f), reach = Mathf.Min(2.7f, 0.9f + 0.2f * height) * (0.7f + 0.4f * U(seed, k, 8769));
-            Frond(g, top, a, reach, U(seed, k, 8771) < 0.25f ? CityLooks.DryLeaf : U(seed, k, 8771) < 0.7f ? CityLooks.LeafDeep : CityLooks.Leaf, seed * 31 + k);
+            Frond(r, g, top, a, reach, U(seed, k, 8771) < 0.25f ? CityLooks.DryLeaf : U(seed, k, 8771) < 0.7f ? CityLooks.LeafDeep : CityLooks.Leaf, seed * 31 + k);
         }
         if (height > 6f) HomeParts.Coconuts(r, On(top.x + way.x * 0.35f, top.z + way.y * 0.35f), 3 + seed % 4, seed);
     }
 
-    void Frond(Grown g, Vector3 root, float turn, float reach, string look, int seed)
+    void Frond(KitRecipe r, Grown g, Vector3 root, float turn, float reach, string look, int seed)
     {
         var way = HomeVillageSite.Compass(turn);
         var side = new Vector2(way.y, -way.x);
@@ -209,6 +209,11 @@ public sealed class HomeFallen
             var p = new Vector2(root.x, root.z) + way * (reach * s) + side * (0.12f * reach * Mathf.Sin(s * 2.4f) * (U(seed, 1, 8773) - 0.5f));
             float g0 = ground(p.x, p.y);
             return new Vector3(p.x, Mathf.Lerp(root.y, g0 + 0.05f + 0.1f * Mathf.Sin(s * 3f) * U(seed, 2, 8773), Mathf.Clamp01(s * 2.2f)), p.y);
+        }
+        if (CutLeaves.On)
+        {
+            HomeSprays.Fallen(r, root, Rib, reach, seed);
+            return;
         }
         var skin = g.Of(look);
         for (int k = 0; k < pairs; k++)
@@ -237,7 +242,7 @@ public sealed class HomeFallen
             stem.Add(On(p.x, p.y, Mathf.Lerp(stump, 0.07f, Mathf.Pow(t, 0.6f)) + 0.05f * Mathf.Sin(Mathf.PI * t)));
         }
         g.Tube(stem, t => Mathf.Lerp(0.13f, 0.06f, t) * (Mathf.Abs(t - 0.2f) < 0.06f ? 0.7f : 1f), 7, (i, j) => (i + j) % 3 == 0 ? CityLooks.LeafLight : CityLooks.OldPlait);
-        for (int k = 0; k < 6; k++) Frond(g, On(end.x, end.y, 0.1f), turn + (k - 2.5f) * 34f, high * (0.4f + 0.2f * U(seed, k, 8783)), k % 3 == 0 ? CityLooks.LeafLight : k % 3 == 1 ? CityLooks.Leaf : CityLooks.OldPlait, seed * 7 + k);
+        for (int k = 0; k < 6; k++) Frond(r, g, On(end.x, end.y, 0.1f), turn + (k - 2.5f) * 34f, high * (0.4f + 0.2f * U(seed, k, 8783)), k % 3 == 0 ? CityLooks.LeafLight : k % 3 == 1 ? CityLooks.Leaf : CityLooks.OldPlait, seed * 7 + k);
     }
 
     public static void Caught(KitRecipe r, Vector3 on, float reach, string look, int seed)

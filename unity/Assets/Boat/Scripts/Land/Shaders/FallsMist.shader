@@ -1,4 +1,4 @@
-// The forest island's waterfall's spray and mist (B151, WaterfallStep): soft, clumped puffs that rise from where the fall strikes its pool, grow and thin out, each on its own turn of the world's clock (so a still shows them as a film would), lit like smoke by the sky (by night by the haze, #1689) and the sun and brighter with the sun behind them; a veil of them drifts back into the hollow behind the fall; and where a puff stands between 40 and 42.5 degrees from the point straight away from the sun, the colours of a rainbow, red outside, strongest in a low bright sun at the eye's back.
+// The forest island's waterfall's spray and mist (B151, WaterfallStep): soft, clumped puffs that rise from where the fall strikes its pool, grow and thin out, each on its own turn of the world's clock (so a still shows them as a film would), lit like smoke by the sky (by night by the haze, #1689) and the sun and brighter with the sun behind them; a veil of them drifts back into the hollow behind the fall; and where a puff stands between 40 and 42.5 degrees from the point straight away from the sun, the colours of a rainbow, red outside, strongest in a low bright sun at the eye's back. _HOME_FALL (#1709): the wind carries each puff off as it ages, and there is less of it in the dry hours.
 Shader "Boat/Falls Mist"
 {
     Properties
@@ -16,6 +16,7 @@ Shader "Boat/Falls Mist"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local _ _HOME_FALL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -26,6 +27,10 @@ Shader "Boat/Falls Mist"
             float _FallsClock;
             float4 _SunDirection;
             float4 _Night;
+            #if defined(_HOME_FALL)
+            float _FallFlow;
+            float4 _SeaWind;
+            #endif
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
@@ -44,12 +49,18 @@ Shader "Boat/Falls Mist"
                 float3 home = TransformObjectToWorld(v.positionOS.xyz);
                 float3 centre = home + float3(0, rise * sqrt(age), 0);
                 float grown = size * (0.45 + 0.9 * age);
+                #if defined(_HOME_FALL)
+                centre += float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 0.16 * life * age * age);
+                #endif
                 float3 right = UNITY_MATRIX_V[0].xyz, up = UNITY_MATRIX_V[1].xyz;
                 o.world = centre + (right * v.uv.x + up * v.uv.y) * grown;
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 o.color = v.color;
                 o.above = SkyLightBy(SampleSH(half3(0, 1, 0)) * 1.1, 1.0, o.world, _Night.x);
                 o.color.a *= sin(age * PI) * saturate(age * 6.0);
+                #if defined(_HOME_FALL)
+                o.color.a *= lerp(0.35, 1.0, _FallFlow);
+                #endif
                 o.uv = v.uv;
                 o.seed = phase + floor(_FallsClock / life + phase) * 0.137;
                 return o;

@@ -132,7 +132,7 @@ public static class KitGrain
     {
         CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.LampFlame, CityLooks.OilFlame, CityLooks.OilPane, CityLooks.Ember, CityLooks.Yolk, CityLooks.Moss, CityLooks.Herb, CityLooks.WhiteFeather,
         CityLooks.Limewash, CityLooks.OldLimewash, CityLooks.Cob, CityLooks.Lining, CityLooks.Soot, CityLooks.Gilding, CityLooks.Bronze, CityLooks.Copper, CityLooks.Stockfish, CityLooks.Window, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.Opening, CityLooks.Missing,
-        CityLooks.CutSpray, CityLooks.CutGreen, CityLooks.CutShore, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Grass, CityLooks.Leafage, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.Turf, CityLooks.FarTurf, CityLooks.CliffTurf, CityLooks.EarthFloor,
+        CityLooks.CutSpray, CityLooks.CutGreen, CityLooks.CutShore, CityLooks.CutPalms, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Grass, CityLooks.Leafage, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.Turf, CityLooks.FarTurf, CityLooks.CliffTurf, CityLooks.EarthFloor,
     };
 
     static readonly Dictionary<string, Drawing> own = new()

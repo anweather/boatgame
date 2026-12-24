@@ -35,6 +35,7 @@ public sealed partial class PalmsStep : RaisingStep
         }
         var materials = new[] { islands.palmTrunk, islands.palmFrond != null ? islands.palmFrond : islands.palmLeaf };
         SolidTrunks.Drop(island.plan, SolidPalms);
+        if (!TreeLevels.Off && shapes.stand == null && CutLeaves.On && islands.forestTree != null) shapes.stand = PalmStand.Shapes.OfCut(islands.seed, shapes.near, materials[0], materials[1], islands.forestTree);
         if (!TreeLevels.Off) shapes.stand ??= PalmStand.Shapes.Of(shapes.near, shapes.far, shapes.distant, materials[0], materials[1]);
         if (!TreeLevels.Off && shapes.stand != null)
         {

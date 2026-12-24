@@ -10,6 +10,7 @@ public sealed class Stand
     public float undersides, foot = 0.35f;
     public bool shadow, alike, farOnly, barked;
     public (float lets, float wax, bool twoFaced) leaves;
+    public Vector4? palm;
     public readonly List<Matrix4x4> places = new();
 
     public Stand(string name, params (ForestShapes.Shape shape, float to)[] levels)

@@ -19,7 +19,7 @@ public class SprayPaintTests
     {
         float near = Share(0, spray);
         bool strewn = spray == LeafSpray.FallenPetals;
-        Assert.That(near, strewn ? Is.InRange(0.03f, 0.12f) : Is.InRange(0.2f, 0.72f));
+        Assert.That(near, strewn ? Is.InRange(0.03f, 0.12f) : spray >= LeafSpray.PalmFrond ? Is.InRange(0.1f, 0.6f) : Is.InRange(0.2f, 0.72f));
         for (int m = 1; m < 6; m++) Assert.AreEqual(near, Share(m, spray), m < 4 ? 0.02f : 0.06f, $"copy {m}");
     }
 
@@ -57,7 +57,7 @@ public class SprayPaintTests
     }
 
     [Test]
-    public void ASheetPackedOnAWorkerIsTheSheetThatWasPainted([Values(0, 1, 2)] int sheet)
+    public void ASheetPackedOnAWorkerIsTheSheetThatWasPainted([Values(0, 1, 2, 3)] int sheet)
     {
         var all = SprayPaint.Sheet(sheet);
         var packed = BlockPacked.Packed(all, SprayPaint.Wide, SprayPaint.High);

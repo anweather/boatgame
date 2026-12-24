@@ -24,6 +24,7 @@ public static class ForestShapes
         public readonly List<Vector4> sway = new();
         public readonly List<Color> unders = new();
         public readonly List<Vector2> cut = new();
+        public readonly List<float> grew = new();
         public int cutSheet, cutFrom = -1;
 
         public bool Cut => cut.Count > 0;
@@ -34,7 +35,7 @@ public static class ForestShapes
         {
             var second = Unders().ConvertAll(c => (Vector4)c);
             for (int i = 0; i < cut.Count; i++)
-                if (cut[i] != Vector2.zero) second[i] = new Vector4(cut[i].x, cut[i].y, 0f, 0f);
+                if (cut[i] != Vector2.zero) second[i] = new Vector4(cut[i].x, cut[i].y, i < grew.Count ? grew[i] : 0f, 0f);
             return second;
         }
 

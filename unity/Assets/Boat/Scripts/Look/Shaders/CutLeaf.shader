@@ -1,4 +1,4 @@
-// Leaves with a drawn edge (#1709, -cut-leaves, World/CutLeaves.cs): a few flat pieces, each a spray of many leaves cut from one sheet (_CutSheet, Kit/SprayPaint.cs) and lit as one crown by the normals its shape gives it, with the light that comes through a leaf, the lamps' and the fires'. The outline is a half in the sheet's fourth channel, sharpened to a pixel's width and handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The wind moves a bough with all that hangs on it (one slow wave through the crown), then each spray by its own looseness, then shivers the leaves within it. CUT_STOOD draws many plants from a buffer of their places as ForestTree.shader does; without it the pieces lie in the kit's own meshes. Off, nothing is drawn with it and nothing else asks for it.
+// Leaves with a drawn edge (#1709, -cut-leaves, World/CutLeaves.cs): a few flat pieces, each a spray of many leaves cut from one sheet (_CutSheet, Kit/SprayPaint.cs) and lit as one crown by the normals its shape gives it, with the light that comes through a leaf, the lamps' and the fires'. The outline is a half in the sheet's fourth channel, sharpened to a pixel's width and handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The wind moves a bough with all that hangs on it (one slow wave through the crown), then each spray by its own looseness, then shivers the leaves within it. CUT_STOOD draws many plants from a buffer of their places as ForestTree.shader does; without it the pieces lie in the kit's own meshes. CUT_PALM is a palm's fronds, stood the same way: swept round its crown to leeward, moving one after another round it, their combs shining under the sun. Off, nothing is drawn with it and nothing else asks for it.
 Shader "Boat/Cut Leaf"
 {
     Properties
@@ -12,6 +12,9 @@ Shader "Boat/Cut Leaf"
         Cull Off
 
         HLSLINCLUDE
+        #if defined(CUT_PALM)
+        #define CUT_STOOD
+        #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -52,6 +55,9 @@ Shader "Boat/Cut Leaf"
         #if defined(CUT_STOOD)
         StructuredBuffer<float4x4> _Trees;
         #endif
+        #if defined(CUT_PALM)
+        float4 _PalmCrown;
+        #endif
 
         float CutTone(float3 p)
         {
@@ -69,6 +75,17 @@ Shader "Boat/Cut Leaf"
             #if defined(CUT_STOOD)
             float4x4 place = _Trees[id];
             float3 foot = float3(place._m03, place._m13, place._m23);
+            #if defined(CUT_PALM)
+            float3 lee = normalize(mul(float3(way.x, 0.0, way.y), (float3x3)place));
+            float2 shiver = SwayShiver(float2(input.sway.z * 3.0 + input.sway.y * 4.0, input.sway.z * 5.0));
+            float3 blown = SwayMoved(input.positionOS.xyz, input.sway, float4(_PalmCrown.xyz, SwayWayMark + input.cut.z), lee, float3(0.0, 1.0, 0.0), GrassGust(foot.xz), SwayTreePhase(foot.xz));
+            blown.y += (shiver.x + shiver.y) * input.sway.y * input.sway.w * 0.35;
+            c.at = mul(place, float4(blown, 1.0)).xyz;
+            c.n = normalize(mul((float3x3)place, input.normalOS));
+            c.band = StandInBand(place);
+            c.tint = input.color.rgb * lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453));
+            return c;
+            #endif
             c.at = mul(place, float4(input.positionOS.xyz, 1.0)).xyz;
             c.n = normalize(mul((float3x3)place, input.normalOS));
             c.band = StandInBand(place);
@@ -125,7 +142,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -135,6 +152,9 @@ Shader "Boat/Cut Leaf"
             #include "../../World/Shaders/LeafLight.hlsl"
 
             static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.32, CutLeastDusk = 0.75, CutDuskFrom = 0.3, CutLeastSun = 0.1, CutLitThrough = 0.5, CutSkyThrough = 0.6;
+            #if defined(CUT_PALM)
+            static const float CutComb = 0.17;
+            #endif
 
             struct Varyings
             {
@@ -207,6 +227,11 @@ Shader "Boat/Cut Leaf"
                 half3 glows = albedo * albedo / most;
                 half3 sky = SampleSH(n) * share;
                 half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open * low);
+                #if defined(CUT_PALM)
+                float3 between = normalize(light.direction + view);
+                half comb = saturate(dot(leaf.rgb, half3(1.6, 2.2, 0.5)) * 2.0);
+                lit += sun * (CutComb * comb * open * pow(saturate(dot(n, between)), 14.0)) + SampleSH(reflect(-view, n)) * (0.06 * comb * open);
+                #endif
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);
                 return half4(rgb, cover);
@@ -224,7 +249,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
@@ -285,7 +310,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
 
             struct Varyings
             {
@@ -322,7 +347,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
 
             struct Varyings
             {

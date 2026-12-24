@@ -29,9 +29,9 @@ public static class HomeSprays
 
     static GrownSkin Skin(KitRecipe r, GrownShown shown) => new Grown(r) { shown = shown }.Of(CityLooks.CutSpray);
 
-    static void Lay(KitRecipe r, CutPieces p, GrownShown shown)
+    static void Lay(KitRecipe r, CutPieces p, GrownShown shown, string look = CityLooks.CutGreen)
     {
-        var g = new Grown(r) { shown = shown }.Of(CityLooks.CutGreen);
+        var g = new Grown(r) { shown = shown }.Of(look);
         int first = g.vertices.Count;
         for (int i = 0; i < p.at.Count; i++)
         {
@@ -98,6 +98,39 @@ public static class HomeSprays
             p.Patch(LeafSpray.FallenPetals, k, HomeParts.Way(a) * d, 6.283f * U(k, 7959), PetalPatch * (0.85f + 0.3f * U(k, 7955)), at => ground(new Vector2(at.x, at.z)) + 0.022f);
         }
         Lay(r, p, GrownShown.Whole);
+    }
+
+    public static void Stripped(KitRecipe r, HomeFlameTree.Clump clump, int c, Vector2 blew)
+    {
+        float lee = 0.5f + 0.5f * Vector2.Dot(new Vector2(clump.at.x, clump.at.z).normalized, blew);
+        foreach (bool near in new[] { true, false })
+        {
+            var p = new CutPieces();
+            int twigs = near ? 5 + Mathf.RoundToInt(3f * lee) : 2;
+            for (int k = 0; k < twigs; k++)
+            {
+                int own = c * 64 + k + (near ? 0 : 32);
+                float a = k * 2.39996f + 6.283f * U(c, 8331), length = (near ? 1.9f : 3f) * (0.7f + 0.6f * U(own, 8333)), at = U(own, 8335) < 0.5f ? 0.005f : 0.505f;
+                var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                var way = (out_ + Vector3.up * (0.1f + 1.1f * U(own, 8337)) + new Vector3(blew.x, 0f, blew.y) * 0.8f).normalized;
+                p.Card(LeafSpray.StormTwig, new Vector4(at, 0.003f, 0.49f, 0.994f), clump.at + Vector3.down * 0.25f + out_ * 0.1f, Vector3.Cross(way, Vector3.up + out_ * (U(own, 8339) - 0.5f)).normalized * (length * 0.55f), way * length, Vector3.up + out_ * 0.5f, 0.9f, 0.4f);
+            }
+            Lay(r, p, near ? GrownShown.Whole : GrownShown.Plain, CityLooks.CutPalms);
+        }
+    }
+
+    public static void Fallen(KitRecipe r, Vector3 root, Func<float, Vector3> rib, float reach, int seed)
+    {
+        var p = new CutPieces();
+        float from = U(seed, 8341) < 0.6f ? 0.515f : 0.015f;
+        bool green = U(seed, 8343) < 0.45f;
+        const int Parts = 5;
+        for (int i = 0; i < Parts; i++)
+        {
+            Vector3 a = rib((float)i / Parts), b = rib((i + 1f) / Parts), along = b - a, side = Vector3.Cross(Vector3.up, along).normalized * (reach * 0.44f);
+            p.Card(green ? LeafSpray.PalmFrond : LeafSpray.PalmOld, new Vector4(from, (float)i / Parts, 0.47f, 1f / Parts), a + Vector3.up * 0.05f, side, along, Vector3.up, 0.9f, 0f);
+        }
+        Lay(r, p, GrownShown.Always, CityLooks.CutPalms);
     }
 
     public static void Clump(KitRecipe r, HomeFlameTree.Clump clump, int c, HomeStorm storm)
