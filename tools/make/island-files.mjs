@@ -7,10 +7,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { here, normalGame, playing, startGame } from '../lib/machine.mjs';
 
-const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings]
+const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings | --islands]
   --build <folder>  the built game's folder (default this machine's build)
   --cache <folder>  where the game writes them (default: IslandCache/rock beside Boat.exe; on the Mac under the game's name in the temporary files; the log's "ISLANDS kept in" line says)
   --paintings       only the kit's paintings (StreamingAssets/Paintings), not the islands' files
+  --islands         only the islands' files, the paintings left as they lie in the build
 What the player's own folder held is put back when it is done.`;
 
 const ending = '.rock', isle = '.island';
@@ -36,13 +37,13 @@ export const islesIn = (kept) => (!existsSync(kept) ? [] : readdirSync(kept, { w
 const said = (files) => files.map((f) => `${f.name} ${f.size}`).join('\n');
 const whole = (files) => files.length > 0 && files.every((f) => f.name.endsWith(ending));
 
-async function written({ game, cache, quietMs, mostMs }) {
+async function written({ game, cache, kept, quietMs, mostMs }) {
   const from = Date.now();
   let last = '', since = from;
   while (Date.now() - from < mostMs) {
     await rest(Math.min(500, quietMs / 4));
     if (game.exitCode !== null) throw new Error(`the game ended by itself (${game.exitCode}) before its files were written`);
-    const files = filesIn(cache), now = said(files);
+    const files = filesIn(cache), now = said([...files, ...islesIn(kept)]);
     if (now !== last) { last = now; since = Date.now(); }
     if (whole(files) && Date.now() - since >= quietMs) return Date.now() - from;
   }
@@ -77,14 +78,15 @@ export async function shipIslandFiles({ start, cache, shipped, quietMs = 15000, 
     for (let turn = 1; !done; turn++) {
       const game = start();
       try {
-        if (turn === 1) tookMs = await written({ game, cache, quietMs, mostMs });
+        if (turn === 1) tookMs = await written({ game, cache, kept, quietMs, mostMs });
         else await anew({ game, cache, forMs: tookMs });
       } finally { await ended(game); }
-      const fresh = filesIn(cache).filter((f) => f.name.endsWith(ending));
-      done = fresh.length === 0;
-      if (!done && turn === starts) throw new Error(`with the files in the build it still worked out ${fresh.length} on its start ${turn}: ${fresh.map((f) => f.name).join(', ')}`);
+      const fresh = filesIn(cache).filter((f) => f.name.endsWith(ending)), isles = islesIn(kept);
+      done = fresh.length + isles.length === 0;
+      if (fresh.length && turn === starts) throw new Error(`with the files in the build it still worked out ${fresh.length} on its start ${turn}: ${fresh.map((f) => f.name).join(', ')}`);
+      if (turn === starts) done = true;
       for (const f of fresh) cpSync(path.join(cache, f.name), path.join(shipped, f.name));
-      for (const f of islesIn(kept)) cpSync(path.join(kept, f.name), path.join(shipped, f.name));
+      for (const f of isles) cpSync(path.join(kept, f.name), path.join(shipped, f.name));
       rmSync(kept, { recursive: true, force: true });
     }
     return { files: [...filesIn(shipped).filter((f) => f.name.endsWith(ending)), ...islesIn(shipped)], tookMs };
@@ -131,8 +133,8 @@ async function main(args) {
   const build = path.resolve(flag('--build') ?? here.folder);
   const exe = path.join(build, path.relative(here.folder, here.game)), shipped = shippedIn(build);
   const cache = path.resolve(flag('--cache') ?? cacheOf(build)), sizeOf = (all) => (all.reduce((sum, f) => sum + f.size, 0) / 1048576).toFixed(1);
-  const painted = await shipPaintings({ start: () => startGame(playing(normalGame, ['-paint-files']), { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
-  console.log(`${painted.files.length} paintings, ${sizeOf(painted.files)} MB, in ${paintingsIn(shipped)}, in ${Math.round(painted.tookMs / 1000)} s`);
+  const painted = args.includes('--islands') ? null : await shipPaintings({ start: () => startGame(playing(normalGame, ['-paint-files']), { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
+  if (painted) console.log(`${painted.files.length} paintings, ${sizeOf(painted.files)} MB, in ${paintingsIn(shipped)}, in ${Math.round(painted.tookMs / 1000)} s`);
   if (args.includes('--paintings')) return;
   const { files, tookMs } = await shipIslandFiles({ start: () => startGame(playing(normalGame, []), { game: exe }), cache, shipped });
   if (process.platform === 'darwin') execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(build, 'Boat.app')], { stdio: 'inherit' });
