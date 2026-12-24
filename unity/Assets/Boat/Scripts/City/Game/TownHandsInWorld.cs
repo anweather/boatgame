@@ -75,6 +75,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         if (all.Count == 0 && TownWalk.Rests == RestsBy) TownWalk.Rests = null;
         if (Shared.Doors == (ISharedDoors)this) Shared.Doors = Alive(before) ? before : null;
         foreach (var m in made) Destroy(m);
+        foreach (var drawn in leaves.Concat(goods)) if (drawn != null) Destroy(drawn.gameObject);
     }
 
     bool Heard(ISharedDoors d) => d is TownHandsInWorld t && t != null && (t == this || Heard(t.before));
@@ -85,8 +86,9 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
     {
         var climbs = all[0].climbs;
         climbs.Clear();
-        foreach (var l in all.SelectMany(t => t.ladders))
-            if (new Vector2(l.foot.x - at.x, l.foot.z - at.z).sqrMagnitude < Near * Near) climbs.Add(l);
+        foreach (var t in all)
+            foreach (var l in t.ladders)
+                if (new Vector2(l.foot.x - at.x, l.foot.z - at.z).sqrMagnitude < Near * Near) climbs.Add(l);
         return climbs;
     }
 
@@ -94,8 +96,9 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
     {
         var seats = all[0].seats;
         seats.Clear();
-        foreach (var r in all.SelectMany(t => t.rests))
-            if ((r.at - at).sqrMagnitude < Near * Near) seats.Add(r);
+        foreach (var t in all)
+            foreach (var r in t.rests)
+                if ((r.at - at).sqrMagnitude < Near * Near) seats.Add(r);
         return seats;
     }
 

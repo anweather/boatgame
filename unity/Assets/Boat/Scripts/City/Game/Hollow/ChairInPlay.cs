@@ -7,7 +7,7 @@ public sealed class ChairInPlay : MonoBehaviour
 {
     public const string Flag = "-the-chair", Folder = "HollowFolk/", Said = "Go on. I have had eleven thousand.";
     public const float TellsNear = 0.5f, TellsFar = 3f, SaysWithin = 6f, SaysAfter = 0.6f, SaysFor = 4.4f, GlowReach = 7f, Mouth = 1.45f;
-    public const int Rows = 154, GlowIs = -373;
+    public const int Rows = 163, GlowIs = -373;
 
     public static readonly Vector3 Begins = new(-39.5f, HollowPlan.Quay, 30.6f);
     public const float BeginsYaw = 111f;
@@ -31,6 +31,7 @@ public sealed class ChairInPlay : MonoBehaviour
     ChairKeeping keeping;
     DeedFolk<Chair> people;
     Chair made;
+    readonly List<Transform> laid = new();
     Transform chair;
     BoxCollider chairSolid;
     string arrived;
@@ -51,11 +52,13 @@ public sealed class ChairInPlay : MonoBehaviour
 
     public float Hour => ChairHour.Hour(SkyHour, Pace.HourSeconds);
 
-    public static ChairInPlay Begin(Transform town)
+    public static ChairInPlay Begin(Transform town, string kept)
     {
         var go = new GameObject("The chair in the Light");
         go.transform.SetParent(town, false);
-        return go.AddComponent<ChairInPlay>();
+        var chair = go.AddComponent<ChairInPlay>();
+        if (kept != null) chair.keeping.Read(kept);
+        return chair;
     }
 
     void Awake()
@@ -82,6 +85,7 @@ public sealed class ChairInPlay : MonoBehaviour
         if (TownWalk.Rests == Seats) TownWalk.Rests = null;
         people?.Dispose();
         speaks.Dispose();
+        foreach (var at in laid) KitDrawn.Gone(at);
     }
 
     static int Today => (int)TalkSettings.Default.Day(GameClock.World);
@@ -112,6 +116,7 @@ public sealed class ChairInPlay : MonoBehaviour
         var at = new GameObject(name).transform;
         at.SetParent(transform, false);
         KitDrawn.Skins(at, name, skins, firm);
+        laid.Add(at);
         return at;
     }
 

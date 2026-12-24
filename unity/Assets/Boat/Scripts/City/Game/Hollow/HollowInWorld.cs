@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The city in the cave in the played world (-hollow; without it nothing here runs, and nothing of it is on the voyage's map): read from its file beside the game (HollowKept, Towns/hollow.town, written by the core's hollow-keep) on the workers before the scene loads, laid a few milliseconds a frame where it stands by itself in the open sea (HollowLaying.Middle, its lake 60 m over the waves), dark but for its lamps and its one beam (DarkPlaces, which this switch turns on), walked as a town with its ladders, its people by the hour; whoever falls in the lake or through anything is set back where they last stood. The game begins there, at the end of the dark way behind the ledge.
+// The city in the cave in the played world (-hollow; without it nothing here runs, and nothing of it is on the voyage's map): read from its file beside the game (HollowKept, Towns/hollow.town, written by the core's hollow-keep) on the workers and laid a few milliseconds a frame once somebody comes near, given back once everybody is far (CityNear), where it stands by itself in the open sea (HollowLaying.Middle, its lake 60 m over the waves), dark but for its lamps and its one beam (DarkPlaces, which this switch turns on), walked as a town with its ladders, its people by the hour; whoever falls in the lake or through anything is set back where they last stood. The game begins there, at the end of the dark way behind the ledge.
 public sealed class HollowInWorld : MonoBehaviour
 {
     public const string Flag = DarkPlaces.HollowFlag, File = "hollow.town";
@@ -26,10 +26,19 @@ public sealed class HollowInWorld : MonoBehaviour
         public Folk talk;
     }
 
-    static Task<Opened> opening;
+    sealed class Reading
+    {
+        public Task<Opened> opening;
+        public string file;
+        public bool awaited;
+    }
+
+    static readonly Reading reading = new();
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
+    readonly CityNear near = new();
+    string chairTold;
     HollowLaid laid;
     HollowKept city;
     IEnumerator<int> laying;
@@ -57,17 +66,19 @@ public sealed class HollowInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
     {
-        opening = null;
+        (reading.opening, reading.file, reading.awaited) = (null, null, false);
         if (!On) return;
-        string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, File));
-        if (!System.IO.File.Exists(file))
+        string kept = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, File));
+        if (!System.IO.File.Exists(kept))
         {
-            Debug.LogError($"HOLLOW no file {file}: node tools/make/hollow.mjs file writes it");
+            Debug.LogError($"HOLLOW no file {kept}: node tools/make/hollow.mjs file writes it");
             return;
         }
-        opening = LowWork.Run(() => Open(file));
+        reading.file = kept;
         if (!StartPlace.OnTheHillsBeach)
         {
+            Reads();
+            reading.awaited = true;
             StartPlace.Eye = new Vector2(Middle.x, Middle.z);
             StartPlace.FairHeld = true;
         }
@@ -75,6 +86,12 @@ public sealed class HollowInWorld : MonoBehaviour
         {
             if (Instance != null && LandCrew.Mine != null) add("Go to the city in the cave", () => Instance.StartCoroutine(Instance.Standing()));
         });
+    }
+
+    static void Reads()
+    {
+        string kept = reading.file;
+        reading.opening = LowWork.Run(() => Open(kept));
     }
 
     static Opened Open(string file)
@@ -90,7 +107,7 @@ public sealed class HollowInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (opening == null) return;
+        if (reading.file == null) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -117,26 +134,54 @@ public sealed class HollowInWorld : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        TownInEarshot.Gone(heard);
         TownWalk.Here = null;
         TownWalk.Ground = null;
         TownWalk.Ladders = null;
+        GivesBack();
+    }
+
+    void GivesBack()
+    {
+        TownInEarshot.Gone(heard);
         CanopyLight.Burn(0f, 0f, Color.black, 0f);
         DarkPlaces.Take(this);
+        foreach (Transform part in transform) Destroy(part.gameObject);
+        (laid, city, laying, dark, heard, chair, reading.opening, sunAt) = (null, null, null, null, null, null, null, null);
+        ladders = new List<ClimbLine>();
+        (burns, sunIn, longest) = (-1f, 0f, 0.0);
+    }
+
+    void LetGo()
+    {
+        if (chair != null) chairTold = chair.Keeping.Text();
+        GivesBack();
+        Debug.Log("HOLLOW let go: everybody is far from it");
     }
 
     static bool Within(Vector3 at) => Instance != null && Instance.laid != null && (at - Middle).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
 
     static float Under(Vector3 at) => Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var hit, Falls) ? hit.point.y : at.y - Falls;
 
-    static IReadOnlyList<ClimbLine> Ladders(Vector3 at) => !Within(at) ? System.Array.Empty<ClimbLine>() : Instance.ladders.FindAll(l => (l.On(l.LevelWith(at)) - at).sqrMagnitude < Near * Near);
+    static IReadOnlyList<ClimbLine> Ladders(Vector3 at) => !Within(at) ? System.Array.Empty<ClimbLine>() : Instance.LaddersBy(at);
+
+    readonly List<ClimbLine> climbs = new();
+
+    List<ClimbLine> LaddersBy(Vector3 at)
+    {
+        climbs.Clear();
+        foreach (var l in ladders)
+            if ((l.On(l.LevelWith(at)) - at).sqrMagnitude < Near * Near) climbs.Add(l);
+        return climbs;
+    }
 
     IEnumerator Start()
     {
         while (LandCrew.Mine == null) yield return null;
         if (StartPlace.OnTheHillsBeach) yield break;
         if (!WaysInWorld.BeginsThere) yield return Standing();
+        else while (WaysInWorld.Going) yield return null;
         StartPlace.Eye = null;
+        reading.awaited = false;
     }
 
     IEnumerator Standing()
@@ -171,8 +216,15 @@ public sealed class HollowInWorld : MonoBehaviour
     {
         using var cost = Cost.Of("HollowInWorld.Update");
         var eye = Camera.main;
-        if (eye == null || opening == null || !opening.IsCompleted) return;
+        if (eye == null) return;
         var at = eye.transform.position;
+        if (!near.Step(Middle, at, reading.awaited || Arriving || WaysInWorld.Going))
+        {
+            if (reading.opening != null) LetGo();
+            return;
+        }
+        if (reading.opening == null) Reads();
+        if (!reading.opening.IsCompleted) return;
         if (laid == null) Raise(at);
         if (laying != null) Lay();
         laid.Cooked();
@@ -184,23 +236,24 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Raise(Vector3 eye)
     {
-        city = opening.Result.city;
+        city = reading.opening.Result.city;
         Debug.Log("HOLLOW read: " + city.took);
         laidFrom = GameClock.RealFrameTime;
         ladders = city.ladders.ConvertAll(l => new ClimbLine(l.foot + Middle, l.head + Middle, l.faces, l.wide, l.before + Middle, l.past + Middle));
-        dark = DarkPlaces.Give(this, () => city.box, p => p - Middle, HollowLaying.Beam);
+        var box = city.box;
+        dark = DarkPlaces.Give(this, () => box, p => p - Middle, HollowLaying.Beam);
         if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.Blackness);
         if (dark != null && WaysInWorld.On) dark.owns = p => !DarkWalk.At(p);
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);
-        laying = laid.Laying(city, opening.Result.folk, eye, opening.Result.told?.ids).GetEnumerator();
+        laying = laid.Laying(city, reading.opening.Result.folk, eye, reading.opening.Result.told?.ids).GetEnumerator();
         if (ChairInPlay.On) Chair();
         heard = HollowHeard.Of(Middle, () => Hour, () => sunIn, () => sunAt);
     }
 
     void Chair()
     {
-        chair = ChairInPlay.Begin(transform);
+        chair = ChairInPlay.Begin(transform, chairTold);
         dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 
@@ -216,7 +269,7 @@ public sealed class HollowInWorld : MonoBehaviour
             if (more && laying.Current == 6) return;
             if (more) continue;
             laying = null;
-            if (opening.Result is { told: { } told } o) TownTalkInPlay.Begin(transform, told, o.talk, () => laid.About, () => StartPlace.FairHeld ? TalkSign.Fair : null);
+            if (reading.opening.Result is { told: { } told } o) TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.About : null, () => StartPlace.FairHeld ? TalkSign.Fair : null);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW laid in {0:0.0} s, {1} solids, the longest step {2:0.0} ms", GameClock.RealFrameTime - laidFrom, laid.Solids, longest * 1000.0));
             return;
         }
@@ -229,7 +282,7 @@ public sealed class HollowInWorld : MonoBehaviour
         nextLit = GameClock.Next(LitEvery);
         Footing();
         float hour = Hour, now = HollowLaying.Burn(hour);
-        laid.At(opening.Result.told is { } told ? told.day.PartAt(hour) : (int)HollowLaying.FolkAt(hour));
+        laid.At(reading.opening.Result.told is { } told ? told.day.PartAt(hour) : (int)HollowLaying.FolkAt(hour));
         laid.LakeInSight(city.lake == null || city.lake.From(eye) || WaysInWorld.LakeSeen);
         var sun = RenderSettings.sun;
         var toSun = dark?.thrown?.Invoke() is { } falls ? falls.toSun : sun != null ? -sun.transform.forward : Vector3.up;

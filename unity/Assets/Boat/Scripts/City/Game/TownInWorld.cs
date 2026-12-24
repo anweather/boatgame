@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised (TownLaid), lit by the world's hour, walked as a town (TownWalk) and whoever falls through its ground set back on it, and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
+// Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised and somebody is near and given back once everybody is far (TownLaid, CityNear), lit by the world's hour, walked as a town (TownWalk) and whoever falls through its ground set back on it, and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
 public sealed class TownInWorld : MonoBehaviour
 {
     public const string Flag = StartPlace.Town, StartFlag = StartPlace.TownFlag, StormFlag = "-town-storm", KeptIn = "Towns", Kind = ".town";
@@ -39,6 +39,14 @@ public sealed class TownInWorld : MonoBehaviour
         public Folk talk;
         public WayUpInPlay.Opened wayUp;
         public KitMesh[] wings;
+        public System.Func<Task<Opened>> again;
+
+        public Opened Light()
+        {
+            town.WithoutItsShapes();
+            folk = System.Array.Empty<TownFolkMade>();
+            return this;
+        }
     }
 
     static Task<Opened> opening;
@@ -52,6 +60,12 @@ public sealed class TownInWorld : MonoBehaviour
     TownStart start;
     TownLand land;
     IMadeGround isle;
+    readonly CityNear near = new();
+    RopeInPlay rope;
+    float[] ropeKept;
+    TownHandsInWorld hands;
+    bool stale = !StartsHere;
+    Task<Opened> again;
     TownLaid laid;
     IEnumerator<int> laying;
     OverTheEdge edge;
@@ -92,7 +106,7 @@ public sealed class TownInWorld : MonoBehaviour
         var seat = SailToTheSpires.SeatOn(spot);
         if (seat != null) spot = seat.Seats(spot);
         var up = WayUpInPlay.Open(k => Path.Combine(Path.GetDirectoryName(file), k + Kind));
-        opening = LowWork.Run(() => Open(file, spot, up, seat));
+        opening = LowWork.Run(() => StartsHere ? Open(file, spot, up, seat) : Open(file, spot, up, seat).Light());
         TownUpon.HandIn(key, Path.GetDirectoryName(file), StartsHere);
         overTheCloud = spot.OverTheCloud;
         middle = spot.centre;
@@ -121,7 +135,7 @@ public sealed class TownInWorld : MonoBehaviour
         {
             town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
             told = told, talk = TownTalking.PeopleOf(told, corner, town.folk), wayUp = up,
-            wings = place.wings != null ? WingsDrawn.Shapes() : null,
+            wings = place.wings != null ? WingsDrawn.Shapes() : null, again = () => LowWork.Run(() => Open(file, spot, up, seat)),
         };
     }
 
@@ -185,6 +199,7 @@ public sealed class TownInWorld : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        useGUILayout = false;
         var o = opening.Result;
         transform.position = o.corner;
         (start, land, isle) = (WayUpInPlay.Begins(RopeInPlay.Begins(o.town.start), o.wayUp), o.town.land, o.isle);
@@ -364,9 +379,14 @@ public sealed class TownInWorld : MonoBehaviour
         var eye = Camera.main;
         if (eye == null) return;
         var at = eye.transform.position;
+        if (!near.Step(Corner, at, Arriving))
+        {
+            if (laid != null) LetGo();
+            return;
+        }
         if (laid == null)
         {
-            if (!Raised()) return;
+            if (!Raised() || stale && !ReadAgain()) return;
             var o = opening.Result;
             Debug.Log("TOWN read: " + o.town.took);
             laidFrom = GameClock.RealFrameTime;
@@ -386,6 +406,30 @@ public sealed class TownInWorld : MonoBehaviour
         KitLevels.FollowTheView();
     }
 
+    void LetGo()
+    {
+        Destroy(laid.gameObject);
+        opening.Result.Light();
+        if (rope != null)
+        {
+            ropeKept = rope.Keeping.Told();
+            Destroy(rope.gameObject);
+        }
+        if (talk != null) Destroy(talk.gameObject);
+        if (hands != null) Destroy(hands);
+        TownUpon.LetGo();
+        (laid, laying, rope, talk, hands, stale) = (null, null, null, null, null, true);
+        Debug.Log("TOWN let go: everybody is far from it");
+    }
+
+    bool ReadAgain()
+    {
+        again ??= opening.Result.again();
+        if (!again.IsCompleted) return false;
+        (opening, again, stale) = (again, null, false);
+        return true;
+    }
+
     void Lay()
     {
         double until = GameClock.WorkerSeconds + (Arriving ? HurriesMs : LaysMs) * 0.001;
@@ -397,9 +441,9 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
-            if (RopeInPlay.On) RopeInPlay.Begin(transform);
-            if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid.Folk, SignHeld);
-            if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(opening.Result.town, laid);
+            if (RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept);
+            if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.Folk : null, SignHeld);
+            if (TownHandsInWorld.On) (hands = gameObject.AddComponent<TownHandsInWorld>()).Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;
         }

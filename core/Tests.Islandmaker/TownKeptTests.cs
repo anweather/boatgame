@@ -42,6 +42,10 @@ public class TownKeptTests
             Assert.AreEqual(PlaceList.Find(key).eyes?.Length ?? TownStart.Eyes, again.start.eyes.Length);
             Assert.IsTrue(again.folk.All(f => f.Count > 0), "somebody is about at every hour");
             Assert.Less(again.cells.Max(c => c.near.Length), 24, "looks of one sheen are laid together");
+            float stood = again.land.Height(again.start.stand.x, again.start.stand.z);
+            again.WithoutItsShapes();
+            Assert.IsTrue(again.cells.Count == 0 && again.ground.Count == 0, "at home a town keeps no shapes");
+            Assert.AreEqual(stood, again.land.Height(again.start.stand.x, again.start.stand.z), "but the sea still knows its ground");
         }
         finally { if (File.Exists(file)) File.Delete(file); }
     }

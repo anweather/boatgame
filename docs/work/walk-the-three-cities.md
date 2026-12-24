@@ -152,6 +152,12 @@ Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [sp
 
 ---
 
+## Leave it and come back
+
+A city is read and laid within 3 km and given back once everybody has been past 4.5 km for 20 s. Nobody has seen this in Unity, so try it once a city:
+go there, go home by the menu, wait half a minute, go back. The log must say `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go` or `TOWN let go`, then `read` and `laid` again.
+At home the memory should be back where it was before the visit, and the frame as fast as with no switch.
+
 ## What to time
 
 `eyes <city> --detail 1` and `--detail 0`, at 2560 by 1440 and at 1920 by 1080. Write down each city's dearest eye and its longest frame while it is laid.

@@ -1695,6 +1695,7 @@ World/ChancesInPlay.cs
 World/CitySwitches.cs
 World/ClimbLine.cs
 World/ClothWing.cs
+World/ComesAndGoes.cs
 World/CommandLine.cs
 World/CutLeaves.cs
 World/CutPieces.cs

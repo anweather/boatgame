@@ -18,6 +18,13 @@ public sealed class WaysKept
     public WaysSeen seen;
     public string took;
 
+    public void Handed()
+    {
+        foreach (var p in rock) p.Handed();
+        cells.Clear();
+        water.Clear();
+    }
+
     public void Write(string file)
     {
         looks = cells.SelectMany(c => c.town.parts).SelectMany(p => p).Select(s => s.look).Distinct().OrderBy(l => l, StringComparer.Ordinal).ToList();

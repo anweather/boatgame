@@ -10,6 +10,7 @@ public static class CanopyLight
     static readonly int CanopiesId = Shader.PropertyToID("_Canopies"), ShadeId = Shader.PropertyToID("_CanopyShade"), PlaceId = Shader.PropertyToID("_CanopyPlace"), BurnsId = Shader.PropertyToID("_CanopyBurns"), DayId = Shader.PropertyToID("_CanopyDay"), GridId = Shader.PropertyToID("_CanopyGrid");
     static readonly int RoomAtId = Shader.PropertyToID("_CanopyRoomAt"), RoomSizeId = Shader.PropertyToID("_CanopyRoomSize"), CellsId = Shader.PropertyToID("_CanopyCells"), LampsId = Shader.PropertyToID("_CanopyLamps");
 
+    static readonly Vector4[] roomAt = new Vector4[RoomsMost], roomSize = new Vector4[RoomsMost];
     static Texture2D cells, lamps;
     static Vector3 place;
     static int canopies, rooms;
@@ -44,11 +45,9 @@ public static class CanopyLight
     public static void Near(IReadOnlyList<Vector4> at, IReadOnlyList<Vector4> size)
     {
         rooms = at == null ? 0 : Mathf.Min(at.Count, RoomsMost);
-        var a = new Vector4[RoomsMost];
-        var b = new Vector4[RoomsMost];
-        for (int i = 0; i < rooms; i++) (a[i], b[i]) = (at[i], size[i]);
-        Shader.SetGlobalVectorArray(RoomAtId, a);
-        Shader.SetGlobalVectorArray(RoomSizeId, b);
+        for (int i = 0; i < RoomsMost; i++) (roomAt[i], roomSize[i]) = i < rooms ? (at[i], size[i]) : (Vector4.zero, Vector4.zero);
+        Shader.SetGlobalVectorArray(RoomAtId, roomAt);
+        Shader.SetGlobalVectorArray(RoomSizeId, roomSize);
         Shader.SetGlobalVector(PlaceId, new Vector4(place.x, place.y, place.z, rooms));
     }
 

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The city under the sea in the played world (-the-deep; without it nothing here runs, brief 361): read from its file beside the game (DeepKept, Towns/the-deep.town, written by the core's deep-keep) on the workers before the scene loads, laid in open water a few milliseconds a frame, its water, its people and one's own body there; with -the-deep-start the game opens with one's head out of the water in the bell that hangs over it, and the menu has a row that brings one there. Nothing of it is on the voyage's map.
+// The city under the sea in the played world (-the-deep; without it nothing here runs, brief 361): read from its file beside the game (DeepKept, Towns/the-deep.town, written by the core's deep-keep) on the workers, laid in open water a few milliseconds a frame once somebody comes near and given back once everybody is far (CityNear), its water, its people and one's own body there; with -the-deep-start the game opens with one's head out of the water in the bell that hangs over it, and the menu has a row that brings one there. Nothing of it is on the voyage's map.
 public sealed class DeepInWorld : MonoBehaviour
 {
     public const string Flag = StartPlace.Deep, StartFlag = StartPlace.DeepFlag, Kept = "the-deep.town";
@@ -21,6 +21,7 @@ public sealed class DeepInWorld : MonoBehaviour
     static readonly List<DeepExtra> Nothing = new();
     sealed class Reading
     {
+        public string file, people;
         public Task<DeepOpened> opening;
         public Task<DeepFolkKept> gathering;
     }
@@ -39,6 +40,9 @@ public sealed class DeepInWorld : MonoBehaviour
     DeepMet met;
     DeepWaterShown water;
     IEnumerator<int> laying;
+    readonly CityNear near = new();
+    bool awaited = CommandLine.Has(StartFlag);
+    string thirdTold;
     float began;
     TownHeard heard;
 
@@ -50,8 +54,7 @@ public sealed class DeepInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
     {
-        reading.opening = null;
-        reading.gathering = null;
+        (reading.opening, reading.gathering, reading.file) = (null, null, null);
         if (!Asked) return;
         string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, Kept));
         if (!File.Exists(file))
@@ -60,25 +63,32 @@ public sealed class DeepInWorld : MonoBehaviour
             return;
         }
         string people = Path.Combine(Path.GetDirectoryName(file), DeepFolkKept.File_);
-        if (File.Exists(people)) reading.gathering = LowWork.Run(() => DeepFolkKept.Read(people));
-        else Debug.LogError($"DEEP nobody lives there, no file {people}: node tools/make/deep.mjs file writes it");
-        bool third = ThirdInPlay.On;
-        reading.opening = LowWork.Run(() =>
-        {
-            var read = new DeepOpened(DeepKept.Read(file, () => GameClock.WorkerSeconds));
-            if (third) read.shapes.AddRange(ThirdShapes.All());
-            return read;
-        });
+        reading.people = File.Exists(people) ? people : null;
+        if (reading.people == null) Debug.LogError($"DEEP nobody lives there, no file {people}: node tools/make/deep.mjs file writes it");
+        reading.file = file;
+        if (CommandLine.Has(StartFlag)) Reads();
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null) add("Go to the city under the sea", () => Instance.StartCoroutine(Instance.ToTheBell()));
         });
     }
 
+    static void Reads()
+    {
+        var (file, people, third) = (reading.file, reading.people, ThirdInPlay.On);
+        if (people != null) reading.gathering = LowWork.Run(() => DeepFolkKept.Read(people));
+        reading.opening = LowWork.Run(() =>
+        {
+            var read = new DeepOpened(DeepKept.Read(file, () => GameClock.WorkerSeconds));
+            if (third) read.shapes.AddRange(ThirdShapes.All());
+            return read;
+        });
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (reading.opening == null) return;
+        if (reading.file == null) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -103,10 +113,25 @@ public sealed class DeepInWorld : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
+        GivesBack();
+    }
+
+    void GivesBack()
+    {
         if (SwumPlace.Now == body) SwumPlace.Now = null;
         TownInEarshot.Gone(heard);
         grown?.Gone();
         people?.Gone();
+        foreach (Transform part in transform) Destroy(part.gameObject);
+        (opened, body, shown, met, water, grown, people, folk, held, laying, heard) = (null, null, null, null, null, null, null, null, null, null, null);
+        (reading.opening, reading.gathering) = (null, null);
+    }
+
+    void LetGo()
+    {
+        if (folk?.third != null) thirdTold = folk.third.kept.Text();
+        GivesBack();
+        Debug.Log("DEEP let go: everybody is far from it");
     }
 
     IEnumerator Start()
@@ -120,6 +145,7 @@ public sealed class DeepInWorld : MonoBehaviour
     public IEnumerator ToTheBell()
     {
         float from = GameClock.RealFrameTime;
+        awaited = true;
         do
         {
             body?.ride.FromTheTop();
@@ -127,6 +153,7 @@ public sealed class DeepInWorld : MonoBehaviour
             yield return null;
         }
         while (!Laid && GameClock.RealFrameTime - from < WaitsFor);
+        awaited = false;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "DEEP in the bell {0:0.0} s after it was asked", GameClock.RealFrameTime - from));
     }
 
@@ -161,16 +188,27 @@ public sealed class DeepInWorld : MonoBehaviour
         if (reading.gathering == null) yield break;
         var kept = reading.gathering.Result;
         var some = new DeepFolkShown(kept, opened.kept, gameObject.layer, ThirdInPlay.On);
+        people = some;
         foreach (int _ in some.Laying()) yield return 3;
-        (held, folk, people) = (new DeepHeld(kept, opened.kept), new DeepFolk(kept, opened.kept.solid), some);
-        if (ThirdInPlay.On) folk.third = ThirdInPlay.Begin(this, kept).Folk;
+        (held, folk) = (new DeepHeld(kept, opened.kept), new DeepFolk(kept, opened.kept.solid));
+        if (!ThirdInPlay.On) yield break;
+        folk.third = ThirdInPlay.Begin(this, kept).Folk;
+        if (thirdTold != null) folk.third.kept.Read(thirdTold);
     }
 
     void Update()
     {
         using var cost = Cost.Of("DeepInWorld.Update");
+        var cam = Camera.main;
+        if (cam == null) return;
+        if (!near.Step(transform.position, cam.transform.position, awaited))
+        {
+            if (reading.opening != null) LetGo();
+            return;
+        }
         if (opened == null)
         {
+            if (reading.opening == null) Reads();
             if (!reading.opening.IsCompleted || reading.gathering != null && !reading.gathering.IsCompleted) return;
             Opens();
         }
@@ -179,7 +217,7 @@ public sealed class DeepInWorld : MonoBehaviour
 
     void Lay()
     {
-        double until = GameClock.WorkerSeconds + (CommandLine.Has(StartFlag) ? HurriesMs : LaysMs) * 0.001;
+        double until = GameClock.WorkerSeconds + (awaited ? HurriesMs : LaysMs) * 0.001;
         while (GameClock.WorkerSeconds < until)
         {
             if (laying.MoveNext()) continue;
@@ -198,9 +236,9 @@ public sealed class DeepInWorld : MonoBehaviour
         float hour = theSky.Here ? theSky.Hour : 12f;
         water.Shows(cam, hour);
         shown.Rides(body.ride.at);
-        bool near = DeepPicked.Off(eye, DeepRock.Lo, new Vector3(DeepRock.Hi.x, 0f, DeepRock.Hi.z)) < DeepPicked.Far;
-        shown.gameObject.SetActive(near);
-        if (!near) return;
+        bool close = DeepPicked.Off(eye, DeepRock.Lo, new Vector3(DeepRock.Hi.x, 0f, DeepRock.Hi.z)) < DeepPicked.Far;
+        shown.gameObject.SetActive(close);
+        if (!close) return;
         shown.Picks(eye);
         met.Round(eye);
         if (!Laid) return;

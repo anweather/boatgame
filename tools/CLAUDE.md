@@ -1090,3 +1090,6 @@ added to the core must not touch the engine; one that does breaks
   Play mode) writes the Editor's answers again; commit them with the change.
 - A change there is still compiled and tested in the Editor before a merge
   (`docs/work/how-we-work.md`, "Without Unity").
+
+`node tools/check/given-back.mjs [--all] [folder or file ...]`: every mesh, material, texture, buffer and event of the
+far cities, the caves, the crossing and the air with the line that gives it back, or none.
