@@ -493,6 +493,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
         bool jump = intent.jump, rest = intent.rest;
         Moving = move;
+        rowStick = intent.stick;
         if (intent.flyToggled)
         {
             runOn = false;

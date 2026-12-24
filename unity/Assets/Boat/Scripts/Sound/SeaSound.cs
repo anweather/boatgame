@@ -10,6 +10,7 @@ public class SeaSound : MonoBehaviour
     [Range(0f, 1f)] public float volume = 0.7f;
 
     public const float WindFloor = SeaRecipes.WindFloor, WindTop = SeaRecipes.WindTop, WashFloor = SeaRecipes.WashFloor, AshoreShare = SeaRecipes.AshoreShare;
+    const float SquallHeard = 14f;
     public const float FlyingFloor = SeaRecipes.FlyingFloor, FlyingTop = SeaRecipes.FlyingTop, RoarTop = SeaRecipes.RoarTop;
 
     Voice wind, wash, hull, rain, rainHeavy, motor, creak, roar;
@@ -78,7 +79,7 @@ public class SeaSound : MonoBehaviour
         var sky = theSky.InScene;
         float coming = sky != null && sky.GustWarning ? sky.GustComing : 0f;
         float gust = sea.Gust(SeaRecipes.GustHeardAt(eye, WindGusts.Drift(sea.seed)));
-        float air = (sea.weather.Wind * gust - dir * moving).magnitude + 12f * coming * coming;
+        float air = (sea.weather.Wind * gust - dir * moving).magnitude + 12f * coming * coming + (Sky.SquallWarns && sky != null ? SquallHeard * SquallSigns.Heard(GameClock.World, sky.FirstBreezeNow.Told) : 0f);
 
         if (GameClock.Reached(nextLook))
         {
