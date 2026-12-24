@@ -37,7 +37,8 @@ const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'Smal
 const sprayKinds = { 'spray-round': ['-D', 'AIR_LOOKS=1'], 'spray-torn': ['-D', 'AIR_LOOKS=1', '-D', '_TORN=1'], 'spray-mist': ['-D', 'AIR_LOOKS=1', '-D', '_MIST=1'] };
 const fallsKinds = { 'falls-strands': [], 'falls-mist': ['-D', '_MIST=1'], 'falls-pool': ['-D', '_POOL=1'] };
 export const stormSea = process.argv.includes('--storm-sea') || process.env.SEA_BENCH_STORM_SEA === '1';
-export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}${stormSea ? '-storm-sea' : ''}`);
+export const lowHaze = process.argv.includes('--low-haze') || process.env.SEA_BENCH_LOW_HAZE === '1';
+export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}${stormSea ? '-storm-sea' : ''}${lowHaze ? '-low-haze' : ''}`);
 
 export const compiled = (t, keyword) => oneAtATime(`${spvOf(keyword)}.lock`, () => compiledAlone(t, keyword));
 
@@ -117,7 +118,7 @@ function compiledAlone(t, keyword) {
   return reflects;
 }
 
-const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
+const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, ...(lowHaze ? ['-D', 'LOW_HAZE=1'] : []), '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
 
 const manyStars = process.argv.includes('--many-stars');
 

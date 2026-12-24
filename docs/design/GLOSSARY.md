@@ -1274,6 +1274,10 @@ and the sailing word follows once in brackets.
 : Everything beyond the middle band, in every direction: the far sea, the haze, far islands, storms and the sky's
   foot (D20). Owned by the air; drawn from the world, never from the picture already on the screen.
 
+**Low haze**
+: Haze that lies over the sea and thins with height (#1746, `LowHaze`, `-low-haze`): even up to 100 m, then half as much
+  for every 830 m, so a mountain's head stands clear over a foot lost in the air.
+
 **Far haze**
 : The colour of the air at the horizon on a bearing (F02, `FarHaze`, `Air.hlsl`'s `FarHaze`): the sky's own colour just
   over the horizon that way, without its clouds or sun, gold toward a low sun and violet away from it, grey under a

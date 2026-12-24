@@ -18,8 +18,8 @@ public class AirLooksTests
     [Test]
     public void WhereTheyAreNotWrittenInTheyAreNothing()
     {
-        foreach (var (file, number) in new[] { ("Scripts/Air/Shaders/Air.hlsl", "_AirAloft"), ("Scripts/Sea/Shaders/UnderClear.hlsl", "_UnderClear") })
-            Assert.That(File.ReadAllText(Path.Combine(Scripts(), file)).Replace("\r", ""), Does.Contain($"#if defined(AIR_LOOKS)\nfloat4 {number};\n#else\nstatic const float4 {number} = 0.0;"), number);
+        foreach (var (file, number, also) in new[] { ("Scripts/Air/Shaders/Air.hlsl", "_AirAloft", ""), ("Scripts/Sea/Shaders/UnderClear.hlsl", "_UnderClear", " || defined(DEEP_WATER)") })
+            Assert.That(File.ReadAllText(Path.Combine(Scripts(), file)).Replace("\r", ""), Does.Contain($"#if defined(AIR_LOOKS){also}\nfloat4 {number};\n#else\nstatic const float4 {number} = 0.0;"), number);
     }
 
     [Test]

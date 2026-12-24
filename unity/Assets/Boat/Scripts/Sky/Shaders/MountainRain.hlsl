@@ -1,5 +1,5 @@
 // The rain that hangs under the belt of a mountain in cloud (MountainCloud.cs says how much), along a look as far as what stands solid in it: it begins under the belt, so one who
-// comes down out of the grey comes into it. Compiled in only as SKY_MOUNTAIN.
+// comes down out of the grey comes into it. With -low-haze (_MountainDay.y) the air before it takes it as it takes the foot it hangs before. Compiled in only as SKY_MOUNTAIN.
 #ifndef BOAT_MOUNTAIN_RAIN
 #define BOAT_MOUNTAIN_RAIN
 
@@ -26,7 +26,9 @@ float4 MountainRain(float3 d, float jitter, float upto, float3 air)
         light += through * (1.0 - tr);
         through *= tr;
     }
-    return float4(DeckGrey(lerp(lerp(_AmbientBottom, _AmbientTop, 0.35), air, 0.5)) * 0.8 * light, through);
+    float3 grey = DeckGrey(lerp(lerp(_AmbientBottom, _AmbientTop, 0.35), air, 0.5)) * 0.8;
+    [branch] if (_MountainDay.y > 0.0) grey = lerp(FarHaze(d), grey, AirSeen(0.5 * (start + end)));
+    return float4(grey * light, through);
 }
 
 #endif

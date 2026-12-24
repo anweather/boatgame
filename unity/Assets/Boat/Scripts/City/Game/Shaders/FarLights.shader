@@ -32,6 +32,7 @@ Shader "Boat/Far Lights"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../../../Air/Shaders/Air.hlsl"
 
@@ -93,7 +94,7 @@ Shader "Boat/Far Lights"
                 clip(!doubled && met > 0.0 && met < away ? -1.0 : 1.0);
                 float mirrored = doubled ? saturate((_DoubleGone - away) / max(_DoubleGone - _DoubleTo, 1.0)) : 1.0;
                 float soft = saturate(1.0 - dot(input.corner, input.corner));
-                half seen = AirSeen(length(input.trueWS - _WorldSpaceCameraPos));
+                half seen = AirSeenAt(input.trueWS);
                 return half4(input.color.rgb * (soft * soft * _Bright * _Lit * seen * mirrored), 0.0);
             }
             ENDHLSL

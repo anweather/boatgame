@@ -767,6 +767,7 @@ public static class SeaInputs
         float grade = Sky.StormGrade(here);
         var air = Air.Of(Air.Clear, here.Dark, here.rainSheet, here.humidity, density, look, depth, murk, fogColour).ClearNear(Sky.ClearNearest * grade);
         Global("_Air", air.Shaders);
+        Global("_AirLow", LowHaze.Shaders(air, Number("eye", 1.7f), WorldShapes.Now.ForShaders.x));
         Global("_FogLook", air.FogLook);
         var litBy = sky.GetProperty("_SunDirection");
         var litFrom = new Vector3(litBy[0].GetSingle(), litBy[1].GetSingle(), litBy[2].GetSingle());

@@ -17,6 +17,7 @@ Shader "Boat/Gorge Falls"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_local _ _HOME_FALL
@@ -125,7 +126,7 @@ Shader "Boat/Gorge Falls"
                 #if defined(_HOME_FALL)
                 a *= i.broke.y * lerp(sqrt(i.broke.z), 1.6, 0.8 * i.broke.w);
                 #endif
-                return half4(AiredBy(c, far), saturate(a));
+                return half4(AiredByAt(c, i.world), saturate(a));
             }
             ENDHLSL
         }

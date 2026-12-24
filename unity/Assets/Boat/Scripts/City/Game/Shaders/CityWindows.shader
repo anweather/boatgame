@@ -22,6 +22,7 @@ Shader "Boat/City Windows"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../../../Air/Shaders/Air.hlsl"
 
@@ -56,7 +57,7 @@ Shader "Boat/City Windows"
             {
                 float far = distance(input.positionWS, _WorldSpaceCameraPos);
                 half shown = 1.0 - smoothstep(_Fade.x, _Fade.y, far);
-                half seen = AirSeen(far);
+                half seen = AirSeenAt(input.positionWS);
                 return half4(input.color.rgb * (_Bright * shown * seen), 0.0);
             }
             ENDHLSL

@@ -16,6 +16,7 @@ Shader "Boat/Gorge Water"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_local _ _HOME_FALL
@@ -141,7 +142,7 @@ Shader "Boat/Gorge Water"
                 half3 c = lerp(body * hides, mirrored, saturate(fresnel)) / max(a, 1e-3) + light.color * gleam;
                 c = lerp(c, foam, white);
                 a = lerp(a, 1.0, white * 0.95) * smoothstep(-0.03, 0.05, deep);
-                return half4(AiredBy(c, far), a);
+                return half4(AiredByAt(c, i.world), a);
             }
             ENDHLSL
         }

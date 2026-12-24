@@ -71,6 +71,7 @@ Shader "Boat/Palm Stand"
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
             #pragma vertex PalmForwardVertex
             #pragma fragment PalmForwardFragment
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS

@@ -56,7 +56,7 @@ public sealed class FarSightsDrawn
         var key = (island, sight.kind);
         var wind = WindOverLand.Now;
         float away = (centre - new Vector2(eye.x, eye.z)).magnitude, half = FarSights.Reaches(sight, wind) + new Vector2(sight.at.x, sight.at.z).magnitude, top = FarSights.Top(sight);
-        if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(air))) return;
+        if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(LowHaze.Toward(air, eye.y, top)))) return;
         if (!shown.TryGetValue(key, out var s)) shown[key] = s = Made(FarSights.Most(sight));
         s.seen = round;
         if (GameClock.Reached(s.next) || s.next > GameClock.Time + EverySeconds * 2f)

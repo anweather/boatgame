@@ -23,6 +23,7 @@ Shader "Boat/Peak Cap"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_POUR
             #include "SkyCommon.hlsl"
@@ -219,7 +220,7 @@ Shader "Boat/Peak Cap"
                 float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * (begins > 0.0 ? begins : end)) - _WorldSpaceCameraPos) * CapPulled);
                 depth = front.z / front.w;
                 float shown = saturate((1.0 - transmit) / (1.0 - CapEnds)), dist = length(i.trueWS - _WorldSpaceCameraPos);
-                float kept = (0.4 + 0.6 * AirSeen(dist)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
+                float kept = (0.4 + 0.6 * AirSeenAt(i.trueWS)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
                 float3 seen = AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS);
                 [branch] if (StarlitShare() > 0.0) seen = Starlit(seen, Atmosphere(d, sun) + NightGlowAt(d));
                 return half4(seen, 1.0) * shown * kept;

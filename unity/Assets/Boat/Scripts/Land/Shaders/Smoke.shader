@@ -29,6 +29,7 @@ Shader "Boat/Smoke"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -111,7 +112,7 @@ Shader "Boat/Smoke"
                 half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 4.0, 1.5) * half3(1.0, 0.5, 0.3) * (1.0 - y) * (1.0 - y) * FireByNight();
                 fire = lerp(fire, min(FireLightUnder(i.world, LitHigh, t) * 6.0, 2.0) * half3(1.0, 0.34, 0.1) * FireByNight(), _LitLow);
                 half3 lit = i.color.rgb * (i.above + _MainLightColor.rgb * 0.45 * (0.6 + 0.5 * n) + fire) * (0.75 + 0.45 * n);
-                return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), a * SmokeSoft(i, 2.0));
+                return half4(lerp(lit, AiredByAt(lit, i.world), 0.5), a * SmokeSoft(i, 2.0));
             }
 
             Varyings Vert(Attributes v)
@@ -157,7 +158,7 @@ Shader "Boat/Smoke"
                 float2 suv = i.screen.xy / i.screen.w;
                 float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
                 float soft = saturate((scene - LinearEyeDepth(i.positionCS.z, _ZBufferParams)) / min(1.5, metres * 0.5));
-                return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), i.color.a * thick * soft);
+                return half4(lerp(lit, AiredByAt(lit, i.world), 0.5), i.color.a * thick * soft);
             }
             ENDHLSL
         }

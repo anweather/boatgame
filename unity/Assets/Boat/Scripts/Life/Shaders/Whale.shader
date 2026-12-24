@@ -64,6 +64,7 @@ Shader "Boat/Whale"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
@@ -230,7 +231,7 @@ Shader "Boat/Whale"
                 float shines = max(wet, eyed * 0.35);
                 color = lerp(color, color * (1.0 - glaze) + sky * glaze + spark, shines);
                 color += wet * near * 0.55 * smoothstep(0.74, 0.86, film2) * smoothstep(0.5, 0.75, film) * exp(-max(world.y - sea, 0.0) * 1.3) * (SampleSH(float3(0, 1, 0)) + sun * 0.4) * 0.6;
-                return half4(AiredBy(color, away), 1.0);
+                return half4(AiredByAt(color, world), 1.0);
             }
             ENDHLSL
         }

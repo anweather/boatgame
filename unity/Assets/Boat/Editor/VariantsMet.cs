@@ -21,7 +21,7 @@ public class VariantsMet : IPreprocessShaders
         for (int i = variants.Count - 1; i >= 0; i--)
         {
             var on = variants[i].shaderKeywordSet.GetShaderKeywords().Select(k => k.name).ToArray();
-            bool met = CloudsBeforeLand.Built(shader.name, on.Contains(CloudsBeforeLand.Keyword), WindowsBuild.Mountain) && (SkyLooks.MixedInThisBuild || !on.Contains(SkyLooks.Mixed)) && (WindowsBuild.SingleLooks || !on.Any(SingleLooks.Contains))
+            bool met = LowHaze.Built(on.Contains(LowHaze.Keyword), WindowsBuild.LowHaze) && CloudsBeforeLand.Built(shader.name, on.Contains(CloudsBeforeLand.Keyword), WindowsBuild.Mountain) && (SkyLooks.MixedInThisBuild || !on.Contains(SkyLooks.Mixed)) && (WindowsBuild.SingleLooks || !on.Any(SingleLooks.Contains))
                 && SandPatchPlan.EverDrawn(!patched || on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), snippet.passType == PassType.ShadowCaster);
             if (met) continue;
             variants.RemoveAt(i);

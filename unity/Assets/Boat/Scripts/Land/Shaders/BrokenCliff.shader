@@ -79,6 +79,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile _ DARK_PLACES
             #pragma target 4.5
@@ -221,7 +222,7 @@ Shader "Boat/Broken Cliff"
                 if (_SeaUnder > 0.5)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
-                    return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                    return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeenAt(p)), 1.0);
                 }
                 #ifdef DARK_PLACES
                 return half4(DarkAired(colour, Aired(colour, p), p, dark.sky), 1.0);

@@ -9,6 +9,8 @@ public class AirInPlay : MonoBehaviour
 
     public static Air Written { get; private set; }
 
+    void OnEnable() => AirShown.LaidLow();
+
     void LateUpdate()
     {
         using var cost = Cost.Of("AirInPlay.LateUpdate");
@@ -18,7 +20,13 @@ public class AirInPlay : MonoBehaviour
         var water = FarFaces.Water;
         if (water != null && water.Showing) air = air.Under(water.Level, water.Density, water.Fades);
         Written = air;
-        AirShown.Write(air, WorldShapes.Now.ForShaders, maker.Skybox);
+        AirShown.Write(air, WorldShapes.Now.ForShaders, maker.Skybox, AirShown.Low ? EyeHigh() : 0f);
+    }
+
+    static float EyeHigh()
+    {
+        var cam = Camera.main;
+        return cam != null ? cam.transform.position.y : 0f;
     }
 
     void OnDisable() => AirShown.Off();

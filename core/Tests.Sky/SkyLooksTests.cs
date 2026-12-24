@@ -108,6 +108,6 @@ public class SkyLooksTests
         foreach (string k in SkyLooks.Every) Assert.That(known, Does.Contain($"defined({k})"), k);
         foreach (string file in new[] { "Sky.shader", "CloudPass.shader", "PeakCap.shader" })
             foreach (Match line in Regex.Matches(File.ReadAllText(Path.Combine(shaders, file)), @"multi_compile(?:_fragment)? (.*)"))
-                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every.Concat(SkyParts.Every).Append(CloudsBeforeLand.Keyword)));
+                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every.Concat(SkyParts.Every).Append(CloudsBeforeLand.Keyword).Append(LowHaze.Keyword)));
     }
 }

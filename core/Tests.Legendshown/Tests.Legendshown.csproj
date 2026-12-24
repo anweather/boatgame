@@ -7,6 +7,7 @@
     <BoatModule Include="legendshown;legend;world;sky;islandmaker;land;look" />
     <BoatModule Include="air;far" Why="the sky's own sums stand on the air's and the far view's" />
     <BoatModule Include="landplan" />
+    <BoatModule Include="sea" Why="land's FarFlame.cs asks how far one sees over the sea (OverTheSeas)" />
     <BoatModule Include="patches;boatplan" Why="the island as raised, whose rocks and trunks the tracks go round, is the land's, which stands on these" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />

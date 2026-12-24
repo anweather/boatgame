@@ -366,6 +366,7 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_local_fragment _ LAND_UNDERFOOT
             #if defined(LAND_UNDERFOOT)
@@ -879,7 +880,7 @@ Shader "Boat/Land"
                     [branch] if (clearWater) return half4(UnderSeen(UnderLitThing(lerp(color, dot(color, half3(0.3, 0.59, 0.11)) * half3(1.12, 1.08, 1.0), 0.55 * sandy), p, n,
                         light.shadowAttenuation, max(qStep.x, qStep.y)), p), 1.0);
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
-                    return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                    return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeenAt(p)), 1.0);
                 }
                 #ifdef SAND_RUNS
                 meadow += sandLit;

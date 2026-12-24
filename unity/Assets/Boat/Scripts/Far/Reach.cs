@@ -47,7 +47,7 @@ public static class Reach
 
     public static float MostSeen(IslandSeen plan) => plan.Tall || plan.Grown ? TallSeenTo : LowSeenTo;
 
-    public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
+    public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(LowHaze.Toward(air, eye, top)));
 
     public static float Tallest(IslandSeen plan) => plan.Tall ? plan.TallHighest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest + (FarSights.SmokeShown ? FarSights.MostOver(plan) : 0f);
 

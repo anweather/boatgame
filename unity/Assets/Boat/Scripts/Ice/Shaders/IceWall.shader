@@ -148,6 +148,7 @@ Shader "Boat/IceWall"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
 
             struct Attributes
             {

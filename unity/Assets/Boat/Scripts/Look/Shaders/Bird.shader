@@ -22,6 +22,7 @@ Shader "Boat/Bird"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_fragment _ GREAT_SHADOW
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -49,8 +50,7 @@ Shader "Boat/Bird"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
-                float airDist : TEXCOORD1;
-                float3 positionWS : TEXCOORD2;
+                float3 positionWS : TEXCOORD1;
             };
 
             Varyings Vert(Attributes input)
@@ -69,7 +69,6 @@ Shader "Boat/Bird"
                 o.positionCS = BentClip(world);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.positionWS = world;
-                o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;
             }
 
@@ -79,7 +78,7 @@ Shader "Boat/Bird"
                 half3 color = n.y > 0.0 ? _Top.rgb : _Under.rgb;
                 Light light = GetMainLight();
                 half3 lit = light.color * GreatShadow(input.positionWS) * (saturate(dot(n, light.direction)) * 0.8 + 0.1) + SampleSH(n);
-                return half4(AiredBy(color * lit, input.airDist), 1.0);
+                return half4(AiredByAt(color * lit, input.positionWS), 1.0);
             }
             ENDHLSL
         }

@@ -58,7 +58,7 @@ public static class CloudsBeforeLand
             belt = new Vector4(m.BeltTop(cloudBase), w.rain, w.cap, MountainCloud.NearThick),
             lid = new Vector4(CloudLid.Whole, CloudLid.Gone, CloudLid.High, FarBand((at - eye).magnitude)),
             groundAt = new Vector4(at.x - half, at.y - half, 1f / MountainCloud.GroundSpan, groundLaid ? 1f : 0f),
-            day = new Vector4(w.reach, 0f, 0f, 0f),
+            day = new Vector4(w.reach, LowHaze.Asked ? 1f : 0f, 0f, 0f),
         };
     }
 }
