@@ -22,6 +22,9 @@ Shader "Boat/Broken Cliff"
         Cull Off
 
         HLSLINCLUDE
+        #ifdef _ROCK_STEM
+        #define _ROCK_PEAK 1
+        #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -85,7 +88,10 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK
+            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK _ROCK_STEM
+            #ifdef _ROCK_STEM
+            #include "SeaThrown.hlsl"
+            #endif
             #include "../../World/Shaders/GroundShade.hlsl"
 
             struct Attributes
@@ -173,6 +179,15 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_PEAK
                 rock.colour *= beds;
                 [branch] if (CanopiesHere()) lit += CanopyLamps(p, bent, 0.0);
+                #endif
+                #ifdef _ROCK_STEM
+                float3 over = float3(p.x, p.y - _SeaLevel, p.z);
+                float thrown = ThrownNets(over, n, light.direction, _EffectTime, footprint) * ThrownIn(lies);
+                [branch] if (thrown > 0.0)
+                {
+                    float3 from = ThrownFrom(over, light.direction) + float3(0.0, _SeaLevel, 0.0);
+                    lit += light.color * half3(0.8, 1.0, 0.92) * (thrown * CloudShadow(from.xz) * MainLightRealtimeShadow(TransformWorldToShadowCoord(from)));
+                }
                 #endif
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);

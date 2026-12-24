@@ -35,6 +35,7 @@ public static class SameWorld
         new("broken-cliffs", "the broken cliffs"),
         new("evening-door-rock", "the Evening Door"),
         new("spire-isles", "the islands of spires"),
+        new("stem-isles", "the islands on a stem"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
@@ -96,7 +97,7 @@ public static class SameWorld
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "town-storm", "spire-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "town-storm", "spire-start", "stem-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "update-line", "keeps-itself", "city-heap", "city-weigh",
     };
 

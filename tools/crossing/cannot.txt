@@ -21,3 +21,9 @@ MadeIslands/PlaceRocks.cs hands that rock on
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
+IslandMaker/Stem/StemLand.cs makes the isle's grounds by IslandShape, whose recipe is copied by MemberwiseClone and whose shore is kept in cloned arrays, which a page has not; the page asks StemIsle itself
+Land/Raising/StemAirStepMade.cs is a step of raising an island on its worker (RaisingStep), and a page has one thread; the page asks StemAir itself
+LandPlan/CliffBirds.cs goes over the Evening Door's ledges as its rock hands them one by one (IEnumerable), from a file a page has not
+MadeIslands/StemCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same solid (StemIsle.Rock) beforehand
+MadeIslands/StemFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
+MadeIslands/StemIslesHanded.cs makes the isles once behind a lock, asked by many workers (Lazy, lock), and a page has one thread

@@ -277,6 +277,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The islands of spires** (brief 406, `-spire-isles`, off): `Spires/`: `SpireIsle` (the shape by seed and size: `Land`, `Rock` the needles as a solid, `Height` the land with cores that nowhere show), `SpireBlade`,
   `SpireSizes`, `SpirePlaces` (where: `Great` and `Others` are the lines to change), `SpireLand` (its biome and `IslandShape`). The great one's land and spires are `PeakMountain`'s, never copied. Handed in by
   `../MadeIslands/SpireIslesHanded`, skinned by `SpireCliffs`, seen from afar by `SpireFar`. Its page: `../../../../../docs/design/studies/an-island-of-spires/README.md`.
+- **The islands on a stem** (brief 420, `-stem-isles`, off): `Stem/`: `StemIsle` (the shape by seed: `Land` the sea's bed, `Rock` everything over it as a solid, `Top` the land in the air), `StemShaft` (the crack, the shaft,
+  the hole, the line one goes), `StemPlaces` (where: `Asked` is the line to change), `StemLand` (two grounds: the sea's bed, and `Above` for the wood alone). Handed in by `../MadeIslands/StemIslesHanded`, skinned by `StemCliffs`,
+  its falls and birds by `StemAir`. **Gotcha:** what `Rock` says must not grow faster than the way to the next surface up or down, or the skin steps over a ledge (`GorgeSkin.Made` skips along y): `Plain` holds it down near a bed's edge.
+  Its page: `../../../../../docs/design/studies/an-island-on-a-stem/README.md`.
 - **The Evening Door** (#1625, D64): `EveningDoor/`: `EveningDoorIsle` (the island the story ends on, its ground handed in from its file),
   `DoorArch` (its arch as data and shells), `../LandPlan/DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
   nothing in the game calls it yet), `DoorWind`. `../../../../docs/islands-and-land.md`, "The Evening Door"; `NewHome.Of` is the

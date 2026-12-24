@@ -199,23 +199,27 @@ public sealed class SpiresDrawn
         var made = new SpiresDrawn(size, seed, Vector2.zero);
         made.Ground(new Vector3(1e5f, 0f, 1e5f));
         made.Rock(new Vector3(1e5f, 0f, 1e5f));
+        Shown(file, made.vertices, made.triangles, made.side, made.isle.peak, IslandShape.Compass(made.isle.landingBearing + turned));
+        return 0;
+    }
+
+    public static void Shown(string file, List<float> v, List<uint> triangles, float side, float peak, Vector2 from)
+    {
         const int wide = 900, high = 460;
-        float scale = Mathf.Min(wide / made.side, (high - 30f) / (made.isle.peak * 1.05f));
-        var from = IslandShape.Compass(made.isle.landingBearing + turned);
+        float scale = Mathf.Min(wide / side, (high - 30f) / (peak * 1.05f));
         var right = new Vector2(-from.y, from.x);
         var deep = new float[wide * high];
         var lit = new byte[wide * high];
         Array.Fill(deep, float.MinValue);
         Array.Fill(lit, (byte)235);
         var sun = new Vector3(right.x * 0.7f + from.x * 0.4f, 0.55f, right.y * 0.7f + from.y * 0.4f).normalized;
-        var v = made.vertices;
-        for (int t = 0; t < made.triangles.Count; t += 3)
+        for (int t = 0; t < triangles.Count; t += 3)
         {
             var p = new Vector3[3];
             float light = 0f, rocky = 0f;
             for (int c = 0; c < 3; c++)
             {
-                int o = (int)made.triangles[t + c] * 8;
+                int o = (int)triangles[t + c] * 8;
                 var at = new Vector2(v[o], v[o + 2]);
                 p[c] = new Vector3(wide * 0.5f + Vector2.Dot(at, right) * scale, high - 24f - v[o + 1] * scale, Vector2.Dot(at, from));
                 light += Mathf.Clamp01(v[o + 3] * sun.x + v[o + 4] * sun.y + v[o + 5] * sun.z) / 3f;
@@ -239,7 +243,6 @@ public sealed class SpiresDrawn
         using var f = File.Create(file);
         f.Write(System.Text.Encoding.ASCII.GetBytes($"P5 {wide} {high} 255\n"));
         f.Write(lit);
-        return 0;
     }
 
     public static MountainCloud InClouds(SpireSize size, int seed, Vector2 at)

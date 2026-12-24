@@ -330,6 +330,10 @@ IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
 IslandMaker/Spires/SpireBlade.cs
 IslandMaker/Spires/SpireSizes.cs
+IslandMaker/Stem/StemIsle.cs
+IslandMaker/Stem/StemPlaces.cs
+IslandMaker/Stem/StemShaft.cs
+IslandMaker/Stem/StemSwitch.cs
 IslandMaker/TrailsToViews.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
@@ -375,6 +379,7 @@ Land/VillagePatchesPlan.cs
 Land/VillageStandInsPlan.cs
 Land/WaterCalls.cs
 LandPlan/BehindHills.cs
+LandPlan/BlownFalls.cs
 LandPlan/BrokenCliffsSwitch.cs
 LandPlan/CaveField.cs
 LandPlan/CavePlan.cs
@@ -506,6 +511,7 @@ Look/TreeLevels.cs
 Look/ZoneFlora.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/StemAir.cs
 MadeIslands/WildWoods.cs
 Materials/IslandPlantPalette.cs
 Materials/IslandPlantPaletteHome.cs

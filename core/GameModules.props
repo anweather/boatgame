@@ -291,6 +291,8 @@
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BlownFalls.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffBirds.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
@@ -1180,6 +1182,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpirePlaces.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSizes.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSwitch.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Stem/StemIsle.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Stem/StemLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Stem/StemPlaces.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Stem/StemShaft.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Stem/StemSwitch.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakLift.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakNets.cs"               Module="islandmaker" />
@@ -1300,6 +1307,10 @@
     <GameModuleFile Include="$(Game)MadeIslands/SpireCliffs.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SpireFar.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SpireIslesHanded.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/StemAir.cs"                                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/StemCliffs.cs"                                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/StemFar.cs"                                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/StemIslesHanded.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PeakCliffs.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlaceRocks.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"               Module="islandmaker" />
@@ -1690,6 +1701,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/StemAirStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffsLater.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffsStep.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/FallingWaterStepMade.cs"                 Module="land" />

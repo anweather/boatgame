@@ -50,7 +50,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", GorgeKeyword = "_ROCK_GORGE", PeakKeyword = "_ROCK_PEAK";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", GorgeKeyword = "_ROCK_GORGE", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -195,7 +195,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : rock is IBeddedRock ? PeakKeyword : JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
+    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
 
     static Material LookOf(Material from, CliffLook look, string painted)
     {

@@ -31,6 +31,7 @@ const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|prop
 const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn']];
 
 const sprayKinds = { 'spray-round': ['-D', 'AIR_LOOKS=1'], 'spray-torn': ['-D', 'AIR_LOOKS=1', '-D', '_TORN=1'], 'spray-mist': ['-D', 'AIR_LOOKS=1', '-D', '_MIST=1'] };
+const airKinds = { 'falls-blown': 'BlownFalls.shader', 'falls-birds': 'CliffBirds.shader' };
 const fallsKinds = { 'falls-strands': [], 'falls-mist': ['-D', '_MIST=1'], 'falls-pool': ['-D', '_POOL=1'] };
 export const stormSea = process.argv.includes('--storm-sea') || process.env.SEA_BENCH_STORM_SEA === '1';
 export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}${stormSea ? '-storm-sea' : ''}`);
@@ -92,6 +93,13 @@ function compiledAlone(t, keyword) {
   for (const [name, defines] of Object.entries(fallsKinds)) {
     dxc(join(out, 'falls-pass.hlsl'), 'vs', 'BenchVert', `${name}.vert.spv`, [...defines, '-I', landShaders]);
     dxc(join(out, 'falls-pass.hlsl'), 'ps', falls.fragment, `${name}.frag.spv`, [...defines, '-I', landShaders]);
+    reflects[name] = reflect(`${name}.frag.spv`);
+  }
+  for (const [name, shader] of Object.entries(airKinds)) {
+    const pass = passProgram(readFileSync(join(landShaders, shader), 'utf8'), 0);
+    writeFileSync(join(out, `${name}-pass.hlsl`), `${pass.text}\n${readFileSync(join(here, `${name}.hlsl`), 'utf8')}`);
+    dxc(join(out, `${name}-pass.hlsl`), 'vs', 'BenchVert', `${name}.vert.spv`, ['-I', landShaders]);
+    dxc(join(out, `${name}-pass.hlsl`), 'ps', pass.fragment, `${name}.frag.spv`, ['-I', landShaders]);
     reflects[name] = reflect(`${name}.frag.spv`);
   }
   const wake = passProgram(readFileSync(join(seaShaders, 'Wake.shader'), 'utf8'), 0);
@@ -306,7 +314,7 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
     Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, land.top ?? 340, cz + land.side * 0.82], ShadowSize),
   };
   const globals = {
-    _LandCorner: [cx, cz, land.side, 0], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
+    _LandCorner: [cx, cz, land.side, Number(v.world) % 3600], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
     _LandShadowTexels: [maps.Near.texel, maps.Far.texel, 1 / ShadowSize, 0], _SeaBedRect: [cx, cz, 1 / land.side, 1], _SeaBedShown: 1,
   };
   const draw = { mesh: 'land', count: land.triangles };
@@ -322,8 +330,8 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
   }
   const falls = (reflects, g, into, deep) => {
     if (!land.falls) return;
-    const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: [land.fallsFacing?.[0], land.fallsFacing?.[1], shadedTo(land.fallsShade, sun), 0], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
-    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe', _CameraDepthTexture: 'solidDeep' }, mix: true });
+    const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: [land.fallsFacing?.[0], land.fallsFacing?.[1], land.fallsShade ? shadedTo(land.fallsShade, sun) : 1, 0], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
+    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: airKinds[`falls-${name}`] ? { ...given, _FallsWind: [blown[0] * blown[3], 0, blown[1] * blown[3], 0], _FallsClock: Number(v.world), _BirdsClock: Number(v.world) % 3600, _BirdsOut: 1 } : given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe', _CameraDepthTexture: 'solidDeep' }, mix: true });
   };
   return { globals, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
 }

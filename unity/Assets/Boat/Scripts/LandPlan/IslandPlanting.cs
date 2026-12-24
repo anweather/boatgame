@@ -41,6 +41,7 @@ public sealed class IslandPlanting
     public static IslandPlanting Kept(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
     {
         var planted = plan.planted;
+        if (planted.over is { } over) return Lay(planted, over, Heights(over, n, step, plan.half), n, step, plan.half, solid);
         if (!WorkKept.On || planted.bySquares) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
         planted.home?.Ready();
         string print = PrintOf(plan, n, solid);
@@ -65,6 +66,16 @@ public sealed class IslandPlanting
             w.Put(shade);
         });
         return made;
+    }
+
+    static float[] Heights(IMadeGround of, int n, float step, float half)
+    {
+        var heights = new float[n * n];
+        GridRows.Each(n, j =>
+        {
+            for (int i = 0; i < n; i++) heights[j * n + i] = of.Shape(new Vector2(i * step - half, j * step - half), out _, out _, out _);
+        });
+        return heights;
     }
 
     static string PrintOf(IslandPlan plan, int n, List<Vector3> solid)

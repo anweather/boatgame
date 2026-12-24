@@ -32,6 +32,7 @@ public sealed class PlantedIsland
     public readonly List<Round> built = new();
     public HomePlanted home;
     public bool bySquares;
+    public IMadeGround over;
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();

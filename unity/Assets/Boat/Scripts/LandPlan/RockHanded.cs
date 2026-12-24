@@ -27,6 +27,12 @@ public sealed class RockHanded
 
     public static void Beside(Func<IMadeGround, RockHanded> others) => held = new All { town = held.town, beside = others };
 
+    public static void AlsoBeside(Func<IMadeGround, RockHanded> more)
+    {
+        var before = held.beside;
+        held = new All { town = held.town, beside = before == null ? more : ground => more(ground) ?? before(ground) };
+    }
+
     public static bool Any => Volatile.Read(ref held) is { } all && (all.town != null || all.beside != null);
 
     public static RockHanded Of(IslandPlan plan)
@@ -47,4 +53,14 @@ public sealed class FarRock
 
 public interface IBeddedRock
 {
+}
+
+public interface ISeaLitRock : IBeddedRock
+{
+}
+
+public interface IAiryRock
+{
+    BlownFalls.Piece Falls();
+    System.Collections.Generic.List<CliffBirds.Bird> Birds();
 }
