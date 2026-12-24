@@ -110,7 +110,7 @@ lists the skies a seed gives at its first dusks and dawns, to choose others. `fi
 `node tools/sea-bench/line.mjs <folder> [--only sunset,own-] [--set-of evening,night]` draws `line-views.txt` (sunset, dusk, dawn, nights and grey hours from a deck, the crow's nest,
 60, 250 and 500 m) and judges each picture by `tools/check/guards/horizon_rules.py` and `horizon-rules.mjs` as they stand: the square degrees of flat sea, how much brighter the sea is than the sky at
 the line, a block on it. `--judge` measures what is drawn already. The first run is 30 to 40 minutes (each sky and its foam, then kept), the next 5. On the sea the Mac measured it gave 10.5 and 11.2 levels at night where the
-Mac read 9 to 12, and the same views flat at sunset. At night it draws with `--probe-stars 1`: the game's reflection is 128 a side and holds the stars far too large (#1632), which this bench else leaves out.
+Mac read 9 to 12, and the same views flat at sunset. It draws the many stars, as the game has them, and at night with `--probe-stars 1`: the game's reflection is 128 a side and holds the stars far too large (#1632), which this bench else leaves out.
 The block on the line in the sky's own part at noon and at 18:12, and black specks under a low sun, are the bench's before and after alike.
 
 The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs tools/sea-bench/under.test.mjs tools/sea-bench/line.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

@@ -34,7 +34,7 @@ static const half3 BlueSparkle = half3(0.3, 0.5, 0.58);
 static const float BlueGlintHalf = 1.8, BlueGlintHalfHigh = 3.0, BlueMoonHalf = 0.35, BlueMoonGain = 22.0, BlueMoonLow = 0.4;
 static const float BlueMoonHigh = 0.15, BlueMoonWide = 1.15, BlueMoonLine = 0.45, BlueGlintSeen = 0.05, BlueGlintWider = 3.0, BlueGlintWide = 1.9, BlueGlintLevel = 4.0;
 
-static const float BlueNightOver = 2.8;
+static const float BlueNightOver = 3.3;
 static const half3 BlueSlate = half3(0.034, 0.070, 0.084);
 static const float BlueShutFrom = 0.2, BlueShutUnlit = -0.08, BlueShutWhole = 0.5, BlueDimFrom = 0.3, BlueDimWhole = 0.6, BlueGreyAbove = 1.35, BlueBlueAbove = 1.9, BlueThinShut = 0.12;
 

@@ -58,7 +58,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const next = () => {
     const v = jobs.shift();
     if (!v) return Promise.resolve();
-    const args = ['draw', '--hour', v.hour, '--eye', String(v.eye), '--yaw', v.yaw, '--weather', v.weather, ...(v.month ? ['--month', v.month] : []), '--fov', String(Fov), ...(v.set === 'night' ? ['--probe-stars', '1'] : []), '--size', value('size', '1280x720'), '--foam-seconds', value('foam-seconds', '20'), '--out', picture(v)];
+    const args = ['draw', '--many-stars', '--hour', v.hour, '--eye', String(v.eye), '--yaw', v.yaw, '--weather', v.weather, ...(v.month ? ['--month', v.month] : []), '--fov', String(Fov), ...(v.set === 'night' ? ['--probe-stars', '1'] : []), '--size', value('size', '1280x720'), '--foam-seconds', value('foam-seconds', '20'), '--out', picture(v)];
     return new Promise((done) => execFile(process.execPath, [join(here, 'bench.mjs'), ...args], { maxBuffer: 1 << 26, env: { ...process.env, LP_NUM_THREADS: process.env.LP_NUM_THREADS ?? '1' } }, (e, out, err) => {
       if (e) failed++;
       console.log(e ? `${v.name}: ${err.trim().split('\n').pop()}` : `${v.name}: ${out.split('\n')[0].replace(/.* in /, 'in ')}`);
