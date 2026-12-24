@@ -38,6 +38,12 @@ public static class ChalkHarbour
 
     public static void Harbour(ChalkLaid l)
     {
+        QuayAndGear(l);
+        TablesAndBoats(l);
+    }
+
+    static void QuayAndGear(ChalkLaid l)
+    {
         const float top = 1.72f;
         for (int k = 0; k < 12; k++)
         {
@@ -95,6 +101,10 @@ public static class ChalkHarbour
         l.Stand(ChalkThings.Heap(8, "crab pots"), new Vector2(274.8f, 215.7f), 30f);
         l.Stand(ChalkThings.Heap(9, "rope"), new Vector2(289.4f, 215.5f), 0f);
         l.Stand(Bench(), new Vector2(293.2f, 222.7f), 0f);
+    }
+
+    static void TablesAndBoats(ChalkLaid l)
+    {
         for (int k = 0; k < 2; k++)
         {
             float x = 279.6f + 4.6f * k;
@@ -156,17 +166,7 @@ public static class ChalkHarbour
         At(Stack(6, 7.5f, 5, 3, CityLooks.FreshPlank), 63.6f, 26f, 5f);
         At(ChalkThings.Piece("crooked oaks", 5f, 3f, 7, r =>
         {
-            for (int k = 0; k < 7; k++)
-            {
-                Vector3 last = Vector3.zero;
-                for (int j = 0; j <= 4; j++)
-                {
-                    float a = 0.3f + 0.42f * j;
-                    var p = new Vector3(0.4f + 0.24f * k + 2.6f * (1f - Mathf.Cos(a)), 0.2f + 0.15f * (k % 3), 0.1f + 0.1f * k + 2.4f * Mathf.Sin(a));
-                    if (j > 0) ChalkParts.Slat(r, k % 2 == 0 ? Oak : Dark, last, p, 0.26f, 0.24f, Vector3.up);
-                    last = p;
-                }
-            }
+            CrookedOaks(r);
         }), 9f, 26.5f, 60f);
         At(ChalkThings.Piece("saw pit", 6f, 2.6f, 8, r =>
         {
@@ -191,31 +191,14 @@ public static class ChalkHarbour
         }), 29.8f, 21.4f, 90f);
         At(ChalkThings.Piece("the yard's board", 2.4f, 0.4f, 10, r =>
         {
-            foreach (float x in new[] { 0.1f, 2.1f }) ChalkParts.Bar(r, Dark, new Vector3(x + 0.1f, -0.2f, 0.2f), new Vector3(x + 0.1f, 2.7f, 0.2f), 0.18f, SolidShape.Box);
-            r.Box(White, new Vector3(0.1f, 1.05f, 0.12f), new Vector3(2.3f, 2.3f, 0.26f));
-            for (int k = 0; k < 5; k++)
-            {
-                float x = 0.36f + 0.42f * k;
-                r.Box(k < l.state ? Red : Flint, new Vector3(x - 0.13f, 1.9f, 0.08f), new Vector3(x + 0.13f, 2.16f, 0.13f));
-                for (int j = 0; j < 3; j++) r.Box(Dark, new Vector3(x - 0.12f, 1.2f + 0.2f * j, 0.09f), new Vector3(x + (j < 2 ? 0.12f : 0.02f), 1.26f + 0.2f * j, 0.13f));
-            }
-            r.Add(SolidShape.Prism, Straw, new Vector3(1.2f, 2.86f, 0.2f), new Vector3(0.9f, 0.5f, 2.8f), Quaternion.Euler(0f, 90f, 0f));
-            ChalkParts.Lamp(r, new Vector3(1.2f, 2.62f, -0.1f), 0.15f, 0.9f);
+            YardBoard(l, r);
         }), 60.5f, 12.4f, -58f);
         for (int k = 0; k < 4; k++) At(ChalkThings.Piece("tar barrel", 0.7f, 0.7f, k, r => ChalkParts.Barrel(r, new Vector3(0.35f, 0f, 0.35f), 0.68f, 0.95f, Iron)), 14.6f + 0.8f * (k % 2), 14f + 0.8f * (k / 2), 0f);
         if (l.state == 2)
         {
             At(ChalkThings.Piece("a rib on the ground", 7f, 5.4f, 12, r =>
             {
-                Vector3 last = Vector3.zero;
-                for (int k = 0; k <= 12; k++)
-                {
-                    float t = k / 6f - 1f;
-                    var p = new Vector3(3.5f + Mathf.Sign(t) * 3.3f * Mathf.Pow(1f - Mathf.Pow(1f - Mathf.Abs(t), 2.7f), 1f / 2.7f), 0.24f, 0.3f + 4.9f * Mathf.Abs(t));
-                    if (k > 0) ChalkParts.Slat(r, k % 3 == 0 ? CityLooks.FreshPlank : Oak, last, p, 0.3f, 0.24f, Vector3.up);
-                    last = p;
-                }
-                ChalkParts.Slat(r, Ash, new Vector3(0.3f, 0.4f, 4.6f), new Vector3(6.7f, 0.4f, 4.6f), 0.16f, 0.1f, Vector3.up);
+                RibOnTheGround(r);
             }), 47f, 13.4f, 90f);
         }
         if (l.state >= 4)
@@ -224,5 +207,47 @@ public static class ChalkHarbour
                 foreach (float x in new[] { 1.5f, 5.5f, 9.5f }) { ChalkParts.Bar(r, Dark, new Vector3(x, 0f, 0.1f), new Vector3(x, 0.8f, 0.5f), 0.14f, SolidShape.Box); ChalkParts.Bar(r, Dark, new Vector3(x, 0f, 0.9f), new Vector3(x, 0.8f, 0.5f), 0.14f, SolidShape.Box); }
                 ChalkParts.Bar(r, CityLooks.FreshPlank, new Vector3(0f, 1f, 0.5f), new Vector3(11f, 1f, 0.5f), 0.4f);
             }), 46f, 12.6f + 1.4f * k, 90f);
+    }
+
+    static void CrookedOaks(KitRecipe r)
+    {
+        for (int k = 0; k < 7; k++)
+        {
+            Vector3 last = Vector3.zero;
+            for (int j = 0; j <= 4; j++)
+            {
+                float a = 0.3f + 0.42f * j;
+                var p = new Vector3(0.4f + 0.24f * k + 2.6f * (1f - Mathf.Cos(a)), 0.2f + 0.15f * (k % 3), 0.1f + 0.1f * k + 2.4f * Mathf.Sin(a));
+                if (j > 0) ChalkParts.Slat(r, k % 2 == 0 ? Oak : Dark, last, p, 0.26f, 0.24f, Vector3.up);
+                last = p;
+            }
+        }
+    }
+
+    static void RibOnTheGround(KitRecipe r)
+    {
+        Vector3 last = Vector3.zero;
+        for (int k = 0; k <= 12; k++)
+        {
+            float t = k / 6f - 1f;
+            var p = new Vector3(3.5f + Mathf.Sign(t) * 3.3f * Mathf.Pow(1f - Mathf.Pow(1f - Mathf.Abs(t), 2.7f), 1f / 2.7f), 0.24f, 0.3f + 4.9f * Mathf.Abs(t));
+            if (k > 0) ChalkParts.Slat(r, k % 3 == 0 ? CityLooks.FreshPlank : Oak, last, p, 0.3f, 0.24f, Vector3.up);
+            last = p;
+        }
+        ChalkParts.Slat(r, Ash, new Vector3(0.3f, 0.4f, 4.6f), new Vector3(6.7f, 0.4f, 4.6f), 0.16f, 0.1f, Vector3.up);
+    }
+
+    static void YardBoard(ChalkLaid l, KitRecipe r)
+    {
+        foreach (float x in new[] { 0.1f, 2.1f }) ChalkParts.Bar(r, Dark, new Vector3(x + 0.1f, -0.2f, 0.2f), new Vector3(x + 0.1f, 2.7f, 0.2f), 0.18f, SolidShape.Box);
+        r.Box(White, new Vector3(0.1f, 1.05f, 0.12f), new Vector3(2.3f, 2.3f, 0.26f));
+        for (int k = 0; k < 5; k++)
+        {
+            float x = 0.36f + 0.42f * k;
+            r.Box(k < l.state ? Red : Flint, new Vector3(x - 0.13f, 1.9f, 0.08f), new Vector3(x + 0.13f, 2.16f, 0.13f));
+            for (int j = 0; j < 3; j++) r.Box(Dark, new Vector3(x - 0.12f, 1.2f + 0.2f * j, 0.09f), new Vector3(x + (j < 2 ? 0.12f : 0.02f), 1.26f + 0.2f * j, 0.13f));
+        }
+        r.Add(SolidShape.Prism, Straw, new Vector3(1.2f, 2.86f, 0.2f), new Vector3(0.9f, 0.5f, 2.8f), Quaternion.Euler(0f, 90f, 0f));
+        ChalkParts.Lamp(r, new Vector3(1.2f, 2.62f, -0.1f), 0.15f, 0.9f);
     }
 }

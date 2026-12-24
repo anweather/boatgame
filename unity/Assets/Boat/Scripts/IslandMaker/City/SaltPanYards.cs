@@ -165,6 +165,11 @@ public static class SaltPanYards
             for (int i = 0; i < 3; i++) SaltParts.Heap(y.r, y.W(x - 0.9f + 0.9f * i, Land + 0.03f, z + 0.12f * (i - 1)), 0.52f, 0.2f, k == 2 ? Rose : Pillar, k * 7 + i, false, 9);
         }
         foreach (var (x, z, turn) in new[] { (357f, 250.6f, 85f), (366f, 253f, -95f), (289f, 254.6f, 90f), (175.4f, 307f, 70f) }) Sled(New, x, z, turn);
+        BarrelsAndSigns(New);
+    }
+
+    static void BarrelsAndSigns(Func<string, float, float, SaltYard> New)
+    {
         for (int k = 0; k < 5; k++)
         {
             float x = 336.6f + 1.2f * k + (k > 2 ? 24f : 0f), z = k > 2 ? 259.6f : 251.4f;

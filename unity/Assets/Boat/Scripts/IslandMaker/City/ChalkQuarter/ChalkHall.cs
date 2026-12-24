@@ -33,17 +33,7 @@ public static class ChalkHall
             var holes = side.Where(p => s == 0 || p.middle > StairFrom + 0.5f || p.middle < 4f).ToList();
             Walled(f, 0f, d, 0f, top, holes, ChalkDress.Bands, 5 + s);
             foreach (var p in holes) Tall(r, f, p, seed);
-            r.Begin(KitPart.Wall, White);
-            for (int k = 0; k <= Bays; k++)
-            {
-                float z = Mathf.Clamp(d * k / Bays, 0.5f, d - 0.5f);
-                f.Box(r, Sarsen, z - 0.65f, z + 0.65f, foot, 1f, 0f, 1.5f);
-                f.Box(r, White, z - 0.5f, z + 0.5f, 1f, 4.6f, 0f, 1.25f);
-                f.Box(r, Flint, z - 0.46f, z + 0.46f, 2.4f, 3f, 0f, 1.27f);
-                f.Box(r, White, z - 0.45f, z + 0.45f, 4.6f, 8f, 0f, 0.75f);
-                f.Box(r, Sarsen, z - 0.52f, z + 0.52f, 4.6f, 4.78f, 0f, 1.32f);
-                f.Box(r, Sarsen, z - 0.47f, z + 0.47f, 8f, 8.18f, 0f, 0.8f);
-            }
+            Buttresses(r, foot, d, f);
         }
         foreach (var p in over) Tall(r, front, p, seed);
         foreach (float x in new[] { 0.6f, mid - 5f, mid + 5f, w - 0.6f })
@@ -85,6 +75,21 @@ public static class ChalkHall
             lit.fireMost = 1f;
             lit.lamp = new Vector3(mid, 5.2f, d * (k + 0.5f) / 4f);
             r.storeys.Add(lit);
+        }
+    }
+
+    static void Buttresses(KitRecipe r, float foot, float d, ChalkFace f)
+    {
+        r.Begin(KitPart.Wall, White);
+        for (int k = 0; k <= Bays; k++)
+        {
+            float z = Mathf.Clamp(d * k / Bays, 0.5f, d - 0.5f);
+            f.Box(r, Sarsen, z - 0.65f, z + 0.65f, foot, 1f, 0f, 1.5f);
+            f.Box(r, White, z - 0.5f, z + 0.5f, 1f, 4.6f, 0f, 1.25f);
+            f.Box(r, Flint, z - 0.46f, z + 0.46f, 2.4f, 3f, 0f, 1.27f);
+            f.Box(r, White, z - 0.45f, z + 0.45f, 4.6f, 8f, 0f, 0.75f);
+            f.Box(r, Sarsen, z - 0.52f, z + 0.52f, 4.6f, 4.78f, 0f, 1.32f);
+            f.Box(r, Sarsen, z - 0.47f, z + 0.47f, 8f, 8.18f, 0f, 0.8f);
         }
     }
 

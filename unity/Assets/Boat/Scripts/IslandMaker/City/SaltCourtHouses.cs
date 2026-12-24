@@ -178,18 +178,7 @@ public static class SaltCourtHouses
         float wide = 1.04f;
         if (!c.shop)
         {
-            r.Door(door, wide, 2.05f, 0f, 0f);
-            r.Threshold(V(door - 0.36f, 0f, 0f), V(door + 0.36f, 2.2f, t + 1.42f), 0f);
-            r.Begin(KitPart.Panel, dado);
-            foreach (float x in new[] { t + 0.055f, t + c.passage - 0.055f })
-            {
-                r.Box(dado, V(x - 0.055f, 0f, t + 0.02f), V(x + 0.055f, 0.92f, front));
-                r.Box(Deep, V(x - 0.065f, 0.92f, t + 0.02f), V(x + 0.065f, 0.98f, front));
-            }
-            Leaf(r, door, wide, 1.94f, t);
-            SaltParts.BlueTile(r, V(door + 0.95f, 1.5f, -0.05f), Vector3.back, 0.3f);
-            r.Room(V(t + 0.3f, 0f, t + 1.42f), V(t + c.passage - 0.3f, 2f, front - 0.1f));
-            r.Begin(KitPart.Stair, Old);
+            StreetDoor(r, c, t, front, door, dado, wide);
             r.Box(Old, V(door - 0.75f, low - 0.1f, -0.42f), V(door + 0.75f, -0.02f, 0.02f));
         }
         else
@@ -206,6 +195,22 @@ public static class SaltCourtHouses
         r.Block(SolidShape.Box, Block, V(0f, 0f, back), V(w, c.tall ? upper : SaltQuarterKit.Roof, d));
         if (r.block.Count > 0) r.Block(SolidShape.Box, Block, V(tx - towerWide * 0.5f, SaltQuarterKit.Roof, tz - towerWide * 0.5f), V(tx + towerWide * 0.5f, high, tz + towerWide * 0.5f));
         if (U(seed, 6, 8213) < 0.6f || rich) SpoutsAndPoles(r, w, seed);
+    }
+
+    static void StreetDoor(KitRecipe r, CourtPlan c, float t, float front, float door, string dado, float wide)
+    {
+        r.Door(door, wide, 2.05f, 0f, 0f);
+        r.Threshold(V(door - 0.36f, 0f, 0f), V(door + 0.36f, 2.2f, t + 1.42f), 0f);
+        r.Begin(KitPart.Panel, dado);
+        foreach (float x in new[] { t + 0.055f, t + c.passage - 0.055f })
+        {
+            r.Box(dado, V(x - 0.055f, 0f, t + 0.02f), V(x + 0.055f, 0.92f, front));
+            r.Box(Deep, V(x - 0.065f, 0.92f, t + 0.02f), V(x + 0.065f, 0.98f, front));
+        }
+        Leaf(r, door, wide, 1.94f, t);
+        SaltParts.BlueTile(r, V(door + 0.95f, 1.5f, -0.05f), Vector3.back, 0.3f);
+        r.Room(V(t + 0.3f, 0f, t + 1.42f), V(t + c.passage - 0.3f, 2f, front - 0.1f));
+        r.Begin(KitPart.Stair, Old);
     }
 
     static void SpoutsAndPoles(KitRecipe r, float w, int seed)

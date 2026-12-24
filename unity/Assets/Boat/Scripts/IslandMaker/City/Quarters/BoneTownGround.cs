@@ -104,61 +104,76 @@ public static class BoneTownGround
             if (WallGates.Any(g => Mathf.Abs((s0 + s1) * 0.5f - g.at * whole) < each)) continue;
             Vector2 a = At(s0, out _), b = At(s1, out _);
             if (l.High(a) < 0.2f && l.High(b) < 0.2f) continue;
-            float base_ = l.High(a), fall = l.High(b) - base_;
-            for (float t = 0.2f; t < 1f; t += 0.2f) l.taken.Add((Vector2.Lerp(a, b, t), 1f));
-            l.Put("the rib wall", a.x, a.y, 0f, (r, seed) =>
-            {
-                Vector3 to = new(b.x - a.x, fall, b.y - a.y);
-                var flat = new Vector3(to.x, 0f, to.z).normalized;
-                var out_ = Vector3.Cross(flat, Vector3.up);
-                var turn = Quaternion.LookRotation(to.normalized, Vector3.up);
-                BoneParts.Slab(r, BoneSkin.Grey, to * 0.5f + Vector3.up * 0.35f, new Vector3(0.95f, 1.7f, to.magnitude + 0.2f), turn, KitPart.Wall);
-                for (int j = 0; j < 4; j++)
-                {
-                    var foot = to * ((j + 0.5f) / 4f);
-                    float high = 3.4f + 0.9f * U(seed, j, 9161);
-                    BoneSkin.Rib(r, new[] { foot + Vector3.up * 0.2f, foot + Vector3.up * high * 0.45f - out_ * 0.55f, foot + Vector3.up * high * 0.8f - out_ * 0.5f, foot + Vector3.up * high - out_ * 0.05f }, 0.19f, 0.07f, seed + j, null, 0.2f, 6, 6);
-                }
-                r.Begin(KitPart.Screen, BoneParts.Baleen);
-                BoneParts.Slab(r, BoneParts.Baleen, to * 0.5f + Vector3.up * 1.75f - out_ * 0.25f, new Vector3(0.08f, 1.3f, to.magnitude), turn);
-            });
+            RibWallPiece(l, a, b);
         }
         foreach (var (at, name) in WallGates)
         {
             var p = At(at * whole, out var way);
-            l.taken.Add((p, 5f));
-            l.Put(name, p.x, p.y, Heading(Right(way)), (r, seed) =>
-            {
-                foreach (int s in new[] { -1, 1 })
-                {
-                    BoneSkin.Drum(r, new Vector3(s * 4.2f, -0.6f, 0f), 2.6f, 2.2f, seed + s, BoneSkin.Grey);
-                    BoneSkin.Drum(r, new Vector3(s * 4.2f, 1.6f, 0f), 2.3f, 1.9f, seed + s + 3);
-                    BoneSkin.Rib(r, new[] { new Vector3(s * 3.6f, 0f, 0f), new Vector3(s * 4f, 3f, 0f), new Vector3(s * 2.6f, 6f, 0f), new Vector3(-s * 0.5f, 7.6f, 0.1f * s), new Vector3(-s * 2f, 9f, 0.1f * s) }, 0.5f, 0.16f, seed + s, BoneSkin.Ivory, 0.1f, 8, 12);
-                    BoneSkin.Lamp(r, new Vector3(s * 2.6f, 4.7f, 0f), 0.9f, seed, 1.8f, false, 0.55f);
-                }
-            });
+            WallGate(l, name, p, way);
         }
         foreach (var (at, coast) in new[] { (0.006f, true), (0.994f, true), (0.22f, false), (0.37f, false), (0.52f, false), (0.63f, false), (0.86f, false) })
         {
             var p = At(at * whole, out var way);
-            l.taken.Add((p, 3.5f));
-            l.Put(coast ? "coastal tower" : "watchtower", p.x, p.y, Heading(Right(way)), (r, seed) =>
-            {
-                float wide = coast ? 4.6f : 2.9f, high = coast ? 6.8f : 3.6f, deck = coast ? high : 7f;
-                int rows = Mathf.RoundToInt(high / 1.15f);
-                for (int k = 0; k < rows; k++) BoneSkin.Drum(r, new Vector3(0.12f * KitNoise.Hash(seed, k, 9171), -0.8f + (high + 0.8f) * k / rows, 0f), wide * (1f - 0.02f * k), (high + 0.8f) / rows, seed + k, k == 0 ? BoneSkin.Moss : null, false, 0.92f);
-                if (!coast)
-                    foreach (var (x, z) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) }) BoneSkin.Rib(r, new[] { new Vector3(x * 1.1f, high - 0.6f, z * 1.1f), new Vector3(x * 1.5f, high + 1.6f, z * 1.5f), new Vector3(x * 1.4f, deck, z * 1.4f) }, 0.2f, 0.14f, seed);
-                BoneParts.Slab(r, BoneSkin.Honey, new Vector3(0f, deck + 0.05f, 0f), new Vector3(wide * 1.18f, 0.2f, wide * 1.18f), Quaternion.Euler(0f, 12f, 0f), KitPart.Decking);
-                for (int k = 0; k < 12; k++)
-                {
-                    float a = 0.5236f * k, reach = wide * 0.6f;
-                    BoneSkin.Rib(r, new[] { new Vector3(Mathf.Cos(a) * reach, deck, Mathf.Sin(a) * reach), new Vector3(Mathf.Cos(a) * reach * 1.12f, deck + 1.35f, Mathf.Sin(a) * reach * 1.12f) }, 0.08f, 0.04f, seed + k, null, 0f, 5, 2);
-                }
-                foreach (int s in new[] { -1, 1 }) BoneSkin.Rib(r, new[] { new Vector3(s * wide * 0.5f, deck, 0f), new Vector3(s * wide * 0.52f, deck + 2f, 0f), new Vector3(s * 0.2f, deck + 3.6f, 0f), new Vector3(-s * 0.9f, deck + 4.6f, 0f) }, 0.24f, 0.08f, seed + s, BoneSkin.Ivory);
-                BoneSkin.Lamp(r, new Vector3(0f, deck + 3.4f, 0f), 1.2f, seed, 2.6f, false, 0.6f);
-            });
+            WallTower(l, coast, p, way);
         }
+    }
+
+    static void RibWallPiece(BoneLaying l, Vector2 a, Vector2 b)
+    {
+        float base_ = l.High(a), fall = l.High(b) - base_;
+        for (float t = 0.2f; t < 1f; t += 0.2f) l.taken.Add((Vector2.Lerp(a, b, t), 1f));
+        l.Put("the rib wall", a.x, a.y, 0f, (r, seed) =>
+        {
+            Vector3 to = new(b.x - a.x, fall, b.y - a.y);
+            var flat = new Vector3(to.x, 0f, to.z).normalized;
+            var out_ = Vector3.Cross(flat, Vector3.up);
+            var turn = Quaternion.LookRotation(to.normalized, Vector3.up);
+            BoneParts.Slab(r, BoneSkin.Grey, to * 0.5f + Vector3.up * 0.35f, new Vector3(0.95f, 1.7f, to.magnitude + 0.2f), turn, KitPart.Wall);
+            for (int j = 0; j < 4; j++)
+            {
+                var foot = to * ((j + 0.5f) / 4f);
+                float high = 3.4f + 0.9f * U(seed, j, 9161);
+                BoneSkin.Rib(r, new[] { foot + Vector3.up * 0.2f, foot + Vector3.up * high * 0.45f - out_ * 0.55f, foot + Vector3.up * high * 0.8f - out_ * 0.5f, foot + Vector3.up * high - out_ * 0.05f }, 0.19f, 0.07f, seed + j, null, 0.2f, 6, 6);
+            }
+            r.Begin(KitPart.Screen, BoneParts.Baleen);
+            BoneParts.Slab(r, BoneParts.Baleen, to * 0.5f + Vector3.up * 1.75f - out_ * 0.25f, new Vector3(0.08f, 1.3f, to.magnitude), turn);
+        });
+    }
+
+    static void WallGate(BoneLaying l, string name, Vector2 p, Vector2 way)
+    {
+        l.taken.Add((p, 5f));
+        l.Put(name, p.x, p.y, Heading(Right(way)), (r, seed) =>
+        {
+            foreach (int s in new[] { -1, 1 })
+            {
+                BoneSkin.Drum(r, new Vector3(s * 4.2f, -0.6f, 0f), 2.6f, 2.2f, seed + s, BoneSkin.Grey);
+                BoneSkin.Drum(r, new Vector3(s * 4.2f, 1.6f, 0f), 2.3f, 1.9f, seed + s + 3);
+                BoneSkin.Rib(r, new[] { new Vector3(s * 3.6f, 0f, 0f), new Vector3(s * 4f, 3f, 0f), new Vector3(s * 2.6f, 6f, 0f), new Vector3(-s * 0.5f, 7.6f, 0.1f * s), new Vector3(-s * 2f, 9f, 0.1f * s) }, 0.5f, 0.16f, seed + s, BoneSkin.Ivory, 0.1f, 8, 12);
+                BoneSkin.Lamp(r, new Vector3(s * 2.6f, 4.7f, 0f), 0.9f, seed, 1.8f, false, 0.55f);
+            }
+        });
+    }
+
+    static void WallTower(BoneLaying l, bool coast, Vector2 p, Vector2 way)
+    {
+        l.taken.Add((p, 3.5f));
+        l.Put(coast ? "coastal tower" : "watchtower", p.x, p.y, Heading(Right(way)), (r, seed) =>
+        {
+            float wide = coast ? 4.6f : 2.9f, high = coast ? 6.8f : 3.6f, deck = coast ? high : 7f;
+            int rows = Mathf.RoundToInt(high / 1.15f);
+            for (int k = 0; k < rows; k++) BoneSkin.Drum(r, new Vector3(0.12f * KitNoise.Hash(seed, k, 9171), -0.8f + (high + 0.8f) * k / rows, 0f), wide * (1f - 0.02f * k), (high + 0.8f) / rows, seed + k, k == 0 ? BoneSkin.Moss : null, false, 0.92f);
+            if (!coast)
+                foreach (var (x, z) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) }) BoneSkin.Rib(r, new[] { new Vector3(x * 1.1f, high - 0.6f, z * 1.1f), new Vector3(x * 1.5f, high + 1.6f, z * 1.5f), new Vector3(x * 1.4f, deck, z * 1.4f) }, 0.2f, 0.14f, seed);
+            BoneParts.Slab(r, BoneSkin.Honey, new Vector3(0f, deck + 0.05f, 0f), new Vector3(wide * 1.18f, 0.2f, wide * 1.18f), Quaternion.Euler(0f, 12f, 0f), KitPart.Decking);
+            for (int k = 0; k < 12; k++)
+            {
+                float a = 0.5236f * k, reach = wide * 0.6f;
+                BoneSkin.Rib(r, new[] { new Vector3(Mathf.Cos(a) * reach, deck, Mathf.Sin(a) * reach), new Vector3(Mathf.Cos(a) * reach * 1.12f, deck + 1.35f, Mathf.Sin(a) * reach * 1.12f) }, 0.08f, 0.04f, seed + k, null, 0f, 5, 2);
+            }
+            foreach (int s in new[] { -1, 1 }) BoneSkin.Rib(r, new[] { new Vector3(s * wide * 0.5f, deck, 0f), new Vector3(s * wide * 0.52f, deck + 2f, 0f), new Vector3(s * 0.2f, deck + 3.6f, 0f), new Vector3(-s * 0.9f, deck + 4.6f, 0f) }, 0.24f, 0.08f, seed + s, BoneSkin.Ivory);
+            BoneSkin.Lamp(r, new Vector3(0f, deck + 3.4f, 0f), 1.2f, seed, 2.6f, false, 0.6f);
+        });
     }
 
     public static void Edges(BoneLaying l)

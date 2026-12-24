@@ -230,58 +230,26 @@ public static class BoneWall
     {
         float c = WatchWide * 0.5f, b0 = c - WatchBase * 0.5f, b1 = c + WatchBase * 0.5f;
         float deck = WatchDeckHigh(r.seed);
-        int courses = Mathf.RoundToInt(WatchBaseHigh / GreatCourse);
-        r.Begin(KitPart.Footing, Vertebra);
-        r.Bones = BoneForm.AlongX;
-        int k = 0;
-        for (int course = 0; course < courses; course++)
-        {
-            float inset = course * 0.02f, run = WatchBase - inset * 2f;
-            int each = Mathf.Max(2, Mathf.RoundToInt(run / GreatLong));
-            float len0 = run / each;
-            for (int side = 0; side < 4; side++)
-            {
-                var turn = Quaternion.Euler(0f, side * 90f + (course % 2) * 90f, 0f);
-                for (int i = 0; i < each; i++)
-                {
-                    float u = Seeded.Unit(r.seed, Growth + 8100 + k++), dia = GreatCourse * Mathf.Lerp(0.95f, 1.1f, Seeded.Unit(r.seed, Growth + 8600 + k));
-                    var local = new Vector3(-run * 0.5f + len0 * (i + 0.5f) + GreatDeep * 0.25f, course * GreatCourse + dia * 0.5f, -run * 0.5f + GreatDeep * 0.4f);
-                    r.Add(SolidShape.Box, Vertebra, new Vector3(c, 0f, c) + turn * local, new Vector3(len0 * Mathf.Lerp(0.9f, 1.02f, u), dia, GreatDeep * 0.8f), turn * Quaternion.Euler(0f, 0f, (u - 0.5f) * 4f));
-                }
-            }
-        }
-        r.Bones = BoneForm.Plain;
-        r.Begin(KitPart.Footing, Shingle);
+        WatchPier(r, c);
         r.Box(Shingle, new Vector3(b0 + 0.3f, 0f, b0 + 0.3f), new Vector3(b1 - 0.3f, WatchBaseHigh - 0.05f, b1 - 0.3f));
         r.Begin(KitPart.Floor, Vertebra);
         r.Box(Vertebra, new Vector3(b0 - 0.05f, WatchBaseHigh - 0.02f, b0 - 0.05f), new Vector3(b1 + 0.05f, WatchBaseHigh + 0.2f, b1 + 0.05f));
         r.Bones = BoneForm.Fitted;
         float d0 = c - WatchDeck * 0.5f, d1 = c + WatchDeck * 0.5f, top = deck + PlatformThick;
-        foreach (float x in new[] { b0 + 0.25f, b1 - 0.25f })
-            foreach (float z in new[] { b0 + 0.25f, b1 - 0.25f })
-            {
-                var foot = new Vector3(x, WatchBaseHigh, z);
-                var head = new Vector3(Mathf.Lerp(x, c, -0.12f), top + BreastHigh + 0.1f, Mathf.Lerp(z, c, -0.12f));
-                KitParts.Beam(r, Rib, foot, Vector3.Lerp(foot, head, 0.5f), WatchRib);
-                KitParts.Beam(r, Rib, Vector3.Lerp(foot, head, 0.5f), head, WatchRib * 0.8f);
-            }
-        float brace = Mathf.Lerp(WatchBaseHigh, deck, 0.5f);
-        foreach (float z in new[] { b0 + 0.25f, b1 - 0.25f })
+        WatchRibsAndDeck(r, c, b0, b1, deck, d0, top);
+        LookOut(r, c, d0, d1, top);
+        float lz = b0 - 0.25f;
+        foreach (float side in new[] { -1f, 1f })
+            KitParts.Beam(r, Rib, new Vector3(c + side * LadderWide * 0.5f, 0f, lz), new Vector3(c + side * LadderWide * 0.5f, top + 0.9f, d0 + 0.02f), 0.08f);
+        for (float y = 0.4f; y < top; y += 0.45f)
         {
-            KitParts.Beam(r, Rib, new Vector3(b0 + 0.25f, WatchBaseHigh + 0.2f, z), new Vector3(b1 - 0.1f, deck - 0.1f, z), 0.12f);
-            KitParts.Beam(r, Rib, new Vector3(b1 - 0.25f, WatchBaseHigh + 0.2f, z), new Vector3(b0 + 0.1f, deck - 0.1f, z), 0.12f);
+            float z = Mathf.Lerp(lz, d0 + 0.02f, y / (top + 0.9f));
+            KitParts.Beam(r, Rib, new Vector3(c - LadderWide * 0.5f, y, z), new Vector3(c + LadderWide * 0.5f, y, z), 0.05f);
         }
-        foreach (float x in new[] { b0 + 0.25f, b1 - 0.25f })
-            KitParts.Beam(r, Rib, new Vector3(x, brace, b0 + 0.2f), new Vector3(x, brace, b1 - 0.2f), 0.1f);
-        r.Begin(KitPart.Floor, Vertebra);
-        r.Bones = BoneForm.Plain;
-        int blades = 4;
-        float bladeLong = WatchDeck / blades;
-        for (int i = 0; i < blades; i++)
-        {
-            float u = Seeded.Unit(r.seed, Growth + 8900 + i);
-            r.Add(SolidShape.Round, Vertebra, new Vector3(d0 + bladeLong * (i + 0.5f), deck + PlatformThick * 0.5f, c), new Vector3(bladeLong + 0.12f, PlatformThick, WatchDeck * Mathf.Lerp(0.94f, 1.02f, u)), Quaternion.Euler(0f, (u - 0.5f) * 6f, 0f));
-        }
+    }
+
+    static void LookOut(KitRecipe r, float c, float d0, float d1, float top)
+    {
         r.Begin(KitPart.Screen, Baleen);
         int p = 0;
         for (int side = 0; side < 4; side++)
@@ -334,13 +302,60 @@ public static class BoneWall
             r.Begin(KitPart.Tub, Soot);
             r.Add(SolidShape.Round, Soot, new Vector3(c, hang - LampHang - 0.02f, c), new Vector3(0.26f, 0.04f, 0.26f), Quaternion.identity);
         }
-        float lz = b0 - 0.25f;
-        foreach (float side in new[] { -1f, 1f })
-            KitParts.Beam(r, Rib, new Vector3(c + side * LadderWide * 0.5f, 0f, lz), new Vector3(c + side * LadderWide * 0.5f, top + 0.9f, d0 + 0.02f), 0.08f);
-        for (float y = 0.4f; y < top; y += 0.45f)
+    }
+
+    static void WatchPier(KitRecipe r, float c)
+    {
+        int courses = Mathf.RoundToInt(WatchBaseHigh / GreatCourse);
+        r.Begin(KitPart.Footing, Vertebra);
+        r.Bones = BoneForm.AlongX;
+        int k = 0;
+        for (int course = 0; course < courses; course++)
         {
-            float z = Mathf.Lerp(lz, d0 + 0.02f, y / (top + 0.9f));
-            KitParts.Beam(r, Rib, new Vector3(c - LadderWide * 0.5f, y, z), new Vector3(c + LadderWide * 0.5f, y, z), 0.05f);
+            float inset = course * 0.02f, run = WatchBase - inset * 2f;
+            int each = Mathf.Max(2, Mathf.RoundToInt(run / GreatLong));
+            float len0 = run / each;
+            for (int side = 0; side < 4; side++)
+            {
+                var turn = Quaternion.Euler(0f, side * 90f + (course % 2) * 90f, 0f);
+                for (int i = 0; i < each; i++)
+                {
+                    float u = Seeded.Unit(r.seed, Growth + 8100 + k++), dia = GreatCourse * Mathf.Lerp(0.95f, 1.1f, Seeded.Unit(r.seed, Growth + 8600 + k));
+                    var local = new Vector3(-run * 0.5f + len0 * (i + 0.5f) + GreatDeep * 0.25f, course * GreatCourse + dia * 0.5f, -run * 0.5f + GreatDeep * 0.4f);
+                    r.Add(SolidShape.Box, Vertebra, new Vector3(c, 0f, c) + turn * local, new Vector3(len0 * Mathf.Lerp(0.9f, 1.02f, u), dia, GreatDeep * 0.8f), turn * Quaternion.Euler(0f, 0f, (u - 0.5f) * 4f));
+                }
+            }
+        }
+        r.Bones = BoneForm.Plain;
+        r.Begin(KitPart.Footing, Shingle);
+    }
+
+    static void WatchRibsAndDeck(KitRecipe r, float c, float b0, float b1, float deck, float d0, float top)
+    {
+        foreach (float x in new[] { b0 + 0.25f, b1 - 0.25f })
+            foreach (float z in new[] { b0 + 0.25f, b1 - 0.25f })
+            {
+                var foot = new Vector3(x, WatchBaseHigh, z);
+                var head = new Vector3(Mathf.Lerp(x, c, -0.12f), top + BreastHigh + 0.1f, Mathf.Lerp(z, c, -0.12f));
+                KitParts.Beam(r, Rib, foot, Vector3.Lerp(foot, head, 0.5f), WatchRib);
+                KitParts.Beam(r, Rib, Vector3.Lerp(foot, head, 0.5f), head, WatchRib * 0.8f);
+            }
+        float brace = Mathf.Lerp(WatchBaseHigh, deck, 0.5f);
+        foreach (float z in new[] { b0 + 0.25f, b1 - 0.25f })
+        {
+            KitParts.Beam(r, Rib, new Vector3(b0 + 0.25f, WatchBaseHigh + 0.2f, z), new Vector3(b1 - 0.1f, deck - 0.1f, z), 0.12f);
+            KitParts.Beam(r, Rib, new Vector3(b1 - 0.25f, WatchBaseHigh + 0.2f, z), new Vector3(b0 + 0.1f, deck - 0.1f, z), 0.12f);
+        }
+        foreach (float x in new[] { b0 + 0.25f, b1 - 0.25f })
+            KitParts.Beam(r, Rib, new Vector3(x, brace, b0 + 0.2f), new Vector3(x, brace, b1 - 0.2f), 0.1f);
+        r.Begin(KitPart.Floor, Vertebra);
+        r.Bones = BoneForm.Plain;
+        int blades = 4;
+        float bladeLong = WatchDeck / blades;
+        for (int i = 0; i < blades; i++)
+        {
+            float u = Seeded.Unit(r.seed, Growth + 8900 + i);
+            r.Add(SolidShape.Round, Vertebra, new Vector3(d0 + bladeLong * (i + 0.5f), deck + PlatformThick * 0.5f, c), new Vector3(bladeLong + 0.12f, PlatformThick, WatchDeck * Mathf.Lerp(0.94f, 1.02f, u)), Quaternion.Euler(0f, (u - 0.5f) * 6f, 0f));
         }
     }
 

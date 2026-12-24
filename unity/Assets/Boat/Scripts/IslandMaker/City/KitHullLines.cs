@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // A hull's lines as a city's kit draws them: her length, beam, depth and sheer, and at nine stations from stern to bow her half width and her height, as shares; sampled from the boats' own HullPlan, which CityBuildingsTests holds them to.
 public sealed class KitHullLines
 {

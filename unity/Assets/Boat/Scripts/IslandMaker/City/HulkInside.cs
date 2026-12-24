@@ -228,12 +228,12 @@ public static class HulkInside
         Vector2 At(float along, float into) => mid + deep * along + street * into;
         bool turn = U(seed, 3, 9407) < 0.5f;
         float s = turn ? 1f : -1f;
-        room.Put(HulkThings.Work(who.trade), At(2.4f * s, 1.6f));
+        room.Put(HulkWorkThings.Work(who.trade), At(2.4f * s, 1.6f));
         if (who.children > 3) room.Put(HulkThings.Stacked(who.cover, who.second, 3), At(-3.4f * s, -1.6f));
         if (who.children > 1) room.Put(HulkThings.Stacked(who.cover, who.second, who.children > 2 ? 3 : 2), At(-2.6f * s, -2f));
         else if (who.children == 1) room.Put(HulkThings.Bunk(who.second, CityLooks.Linen, false), At(-2.6f * s, -2f));
         if (!hearth) room.Put(HulkThings.Bunk(who.cover, CityLooks.Linen, who.grown > 1), At(3.4f * s, -1.8f));
-        room.Put(HulkThings.Own(who), At(-0.6f * s, -2.4f));
+        room.Put(HulkOwnThings.Own(who), At(-0.6f * s, -2.4f));
         if (who.People > 2) room.Stand(HulkThings.LowTable(who.People), At(-1.2f * s, -0.3f), 0f, false);
         room.Put(HulkThings.Pegs(who.cover, who.People), At(-1.4f * s, 2f));
         room.Put(HulkThings.Water(), At(1.2f * s, 2f));
@@ -245,12 +245,12 @@ public static class HulkInside
     public static void UnderSail(HulkRoom room, HulkHousehold who, int seed, float back)
     {
         float x = room.Middle.x, front = room.edge.Min(p => p.y), s = U(seed, 3, 9407) < 0.5f ? 1f : -1f;
-        room.Put(HulkThings.Work(who.trade), new Vector2(x, back));
+        room.Put(HulkWorkThings.Work(who.trade), new Vector2(x, back));
         room.Put(HulkThings.EmberTray(), new Vector2(x + 1.4f * s, front + 1.9f));
         room.Put(HulkThings.Pallet(who.cover, who.grown), new Vector2(x - 1.7f * s, back - 1.4f));
         if (who.children > 0) room.Put(HulkThings.Pallet(who.second, Mathf.Min(3, who.children)), new Vector2(x + 1.7f * s, back - 1.4f));
         for (int k = 3; k < who.children; k += 1) room.Put(HulkThings.Hammock(k % 2 == 0 ? who.cover : who.second), new Vector2(x - 1.2f * s, front + 2.6f));
-        room.Put(HulkThings.Own(who), new Vector2(x - 1.2f * s, front + 1f));
+        room.Put(HulkOwnThings.Own(who), new Vector2(x - 1.2f * s, front + 1f));
         room.Put(HulkThings.Water(), new Vector2(x - 1.5f * s, front + 1.6f));
         room.Put(HulkThings.LowTable(who.People), new Vector2(x - 1.2f * s, front + 2.8f), true, false);
         if (who.grown > 2) room.Put(HulkThings.Pallet(who.second, 1), new Vector2(x + 1.6f * s, front + 3.4f), true, false);
@@ -259,10 +259,10 @@ public static class HulkInside
     public static void TapRoom(HulkRoom room, HulkHousehold who, int seed, Vector2 deep)
     {
         var mid = room.Middle;
-        room.Put(HulkThings.Work(who.trade), new Vector2(mid.x, deep.y));
-        room.Put(HulkThings.Work(HulkTrade.Cooking), new Vector2(mid.x - 3f, deep.y - 1f), true, false);
+        room.Put(HulkWorkThings.Work(who.trade), new Vector2(mid.x, deep.y));
+        room.Put(HulkWorkThings.Work(HulkTrade.Cooking), new Vector2(mid.x - 3f, deep.y - 1f), true, false);
         room.Put(HulkThings.Pegs(who.cover, 4), new Vector2(mid.x - 2f, 1.2f));
-        room.Put(HulkThings.Own(who), new Vector2(mid.x + 2f, 1.2f), false);
+        room.Put(HulkOwnThings.Own(who), new Vector2(mid.x + 2f, 1.2f), false);
         room.Stand(HulkThings.HungTable(4, 1.5f), new Vector2(mid.x - 1.2f, 4.2f), 90f);
         room.Stand(HulkThings.HungTable(4, 1.5f), new Vector2(mid.x - 0.4f, 6.8f), 0f, false);
         room.Put(HulkThings.Stool(Brown), new Vector2(mid.x + 1f, deep.y - 1.4f), true, false);
@@ -295,14 +295,14 @@ public static class HulkInside
             "the tar boiler" => new[] { HulkTrade.Caulking, HulkTrade.Fire, HulkTrade.Oakum },
             _ => new[] { HulkTrade.Eels, HulkTrade.Casks, HulkTrade.Fire },
         };
-        low.Put(HulkThings.Work(trades[0]), left);
-        low.Put(HulkThings.Work(trades[1]), back);
+        low.Put(HulkWorkThings.Work(trades[0]), left);
+        low.Put(HulkWorkThings.Work(trades[1]), back);
         low.Put(HulkThings.Stores(seed), front, true, false);
         low.Put(HulkThings.Water(), front, true, false);
         low.Put(HulkThings.Pegs(CityLooks.TanSail, 3), front, true, false);
         low.Put(HulkThings.Hammock(CityLooks.OldSail), back, true, false);
         if (up == null) return;
-        up.Put(HulkThings.Work(trades[2]), new Vector2(up.edge.Min(p => p.x), up.Middle.y));
+        up.Put(HulkWorkThings.Work(trades[2]), new Vector2(up.edge.Min(p => p.x), up.Middle.y));
         up.Stand(HulkThings.LowTable(3), up.Middle, 0f, false);
         up.Put(HulkThings.Pallet(CityLooks.OldSail, 1), new Vector2(up.edge.Max(p => p.x), up.edge.Min(p => p.y)), true, false);
         up.Put(HulkThings.Chest(Brown, 3), up.edge[1], true, false);

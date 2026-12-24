@@ -25,19 +25,7 @@ public static class ChalkGreens
         Vector2 P(float x, float z) => s.at + new Vector2(x, z);
         l.Piece("market house", new Vector3(s.at.x + 3.4f, s.Level(P(8f, 2f)), s.at.y - 1.6f), 0f, r =>
         {
-            const float w = 9.4f, d = 6.6f, up = 3.1f;
-            foreach (float x in new[] { 0.3f, w / 3f, w * 2f / 3f, w - 0.3f })
-                foreach (float z in new[] { 0.3f, d - 0.3f })
-                {
-                    r.Box(Sarsen, new Vector3(x - 0.36f, -0.7f, z - 0.36f), new Vector3(x + 0.36f, 0.36f, z + 0.36f));
-                    r.Box(Oak, new Vector3(x - 0.16f, 0.36f, z - 0.16f), new Vector3(x + 0.16f, up, z + 0.16f));
-                    foreach (int e in new[] { -1, 1 }) if (x + e * 0.8f > 0f && x + e * 0.8f < w) ChalkParts.Slat(r, Dark, new Vector3(x, up - 0.95f, z), new Vector3(x + e * 0.8f, up - 0.12f, z), 0.12f, 0.18f, Vector3.forward);
-                }
-            foreach (float z in new[] { 0.3f, d - 0.3f }) r.Box(Dark, new Vector3(0f, up - 0.12f, z - 0.17f), new Vector3(w, up + 0.16f, z + 0.17f));
-            foreach (float x in new[] { 0.3f, w * 0.5f, w - 0.3f }) r.Box(Dark, new Vector3(x - 0.15f, up - 0.1f, 0f), new Vector3(x + 0.15f, up + 0.16f, d));
-            var t = new ChalkParts.Thatch { alongZ = false, a0 = 0f, a1 = d, l0 = 0f, l1 = w, y = up + 0.1f, rise = 4.6f, over = 0.9f, before = 0.8f, after = 0.8f, hipBefore = 0.8f, hipAfter = 0.8f, hipRun = 2.6f, thick = 0.42f, age = 0.25f };
-            t.Lay(r, 41, false);
-            ChalkParts.Lamp(r, new Vector3(w * 0.5f, up, d * 0.5f), 0.4f, 1.5f);
+            MarketHouse(r);
         });
         l.Stand(ChalkThings.Bales(31, 3, 2, 2), P(10.2f, 2.9f), 0f);
         l.Stand(ChalkThings.Bench(32, "wool grader", 2.4f), P(6f, 0.4f), 0f);
@@ -45,19 +33,7 @@ public static class ChalkGreens
         l.Stand(ChalkThings.Heap(34, "fleeces"), P(5f, 3f), 0f);
         l.Piece("well-head", l.On(P(-5.4f, 1.6f)), 0f, r =>
         {
-            r.Add(SolidShape.Round, Sarsen, new Vector3(0f, 0.08f, 0f), new Vector3(3.8f, 0.34f, 3.8f), Quaternion.identity);
-            for (int k = 0; k < 10; k++)
-            {
-                float a = k * 0.628f;
-                r.Add(SolidShape.Box, k % 2 == 0 ? Sarsen : White, new Vector3(Mathf.Cos(a) * 1f, 0.6f, Mathf.Sin(a) * 1f), new Vector3(0.32f, 0.9f, 0.68f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f));
-            }
-            r.Add(SolidShape.Round, ChalkParts.Spring, new Vector3(0f, 0.5f, 0f), new Vector3(1.75f, 0.2f, 1.75f), Quaternion.identity);
-            foreach (float x in new[] { -1.15f, 1.15f }) ChalkParts.Bar(r, Dark, new Vector3(x, 0.1f, 0f), new Vector3(x, 2.7f, 0f), 0.2f, SolidShape.Box);
-            ChalkParts.Bar(r, Oak, new Vector3(-1.2f, 1.9f, 0f), new Vector3(1.5f, 1.9f, 0f), 0.28f);
-            r.Add(SolidShape.Round, Rope, new Vector3(0f, 1.9f, 0f), new Vector3(0.42f, 0.7f, 0.42f), Quaternion.Euler(0f, 0f, 90f));
-            ChalkParts.Bar(r, Rope, new Vector3(0f, 1.8f, 0.14f), new Vector3(0f, 1.1f, 0.14f), 0.04f);
-            r.Add(SolidShape.Round, Oak, new Vector3(0f, 0.95f, 0.14f), new Vector3(0.36f, 0.34f, 0.36f), Quaternion.identity);
-            r.Add(SolidShape.Pyramid, Straw, new Vector3(0f, 3.2f, 0f), new Vector3(3.4f, 1.3f, 2.4f), Quaternion.identity);
+            WellHead(r);
         });
         l.Piece("standing sarsen", l.On(P(-1.4f, -4.8f)), 20f, r =>
         {
@@ -99,6 +75,40 @@ public static class ChalkGreens
         l.Piece("cart", l.On(P(-13.4f, -1.4f)), 105f, Cart);
         l.Stand(Bench(), P(-2.8f, 1.2f), 90f);
         l.Stand(Bench(), P(1.4f, -6.6f), 200f);
+    }
+
+    static void MarketHouse(KitRecipe r)
+    {
+        const float w = 9.4f, d = 6.6f, up = 3.1f;
+        foreach (float x in new[] { 0.3f, w / 3f, w * 2f / 3f, w - 0.3f })
+            foreach (float z in new[] { 0.3f, d - 0.3f })
+            {
+                r.Box(Sarsen, new Vector3(x - 0.36f, -0.7f, z - 0.36f), new Vector3(x + 0.36f, 0.36f, z + 0.36f));
+                r.Box(Oak, new Vector3(x - 0.16f, 0.36f, z - 0.16f), new Vector3(x + 0.16f, up, z + 0.16f));
+                foreach (int e in new[] { -1, 1 }) if (x + e * 0.8f > 0f && x + e * 0.8f < w) ChalkParts.Slat(r, Dark, new Vector3(x, up - 0.95f, z), new Vector3(x + e * 0.8f, up - 0.12f, z), 0.12f, 0.18f, Vector3.forward);
+            }
+        foreach (float z in new[] { 0.3f, d - 0.3f }) r.Box(Dark, new Vector3(0f, up - 0.12f, z - 0.17f), new Vector3(w, up + 0.16f, z + 0.17f));
+        foreach (float x in new[] { 0.3f, w * 0.5f, w - 0.3f }) r.Box(Dark, new Vector3(x - 0.15f, up - 0.1f, 0f), new Vector3(x + 0.15f, up + 0.16f, d));
+        var t = new ChalkParts.Thatch { alongZ = false, a0 = 0f, a1 = d, l0 = 0f, l1 = w, y = up + 0.1f, rise = 4.6f, over = 0.9f, before = 0.8f, after = 0.8f, hipBefore = 0.8f, hipAfter = 0.8f, hipRun = 2.6f, thick = 0.42f, age = 0.25f };
+        t.Lay(r, 41, false);
+        ChalkParts.Lamp(r, new Vector3(w * 0.5f, up, d * 0.5f), 0.4f, 1.5f);
+    }
+
+    static void WellHead(KitRecipe r)
+    {
+        r.Add(SolidShape.Round, Sarsen, new Vector3(0f, 0.08f, 0f), new Vector3(3.8f, 0.34f, 3.8f), Quaternion.identity);
+        for (int k = 0; k < 10; k++)
+        {
+            float a = k * 0.628f;
+            r.Add(SolidShape.Box, k % 2 == 0 ? Sarsen : White, new Vector3(Mathf.Cos(a) * 1f, 0.6f, Mathf.Sin(a) * 1f), new Vector3(0.32f, 0.9f, 0.68f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f));
+        }
+        r.Add(SolidShape.Round, ChalkParts.Spring, new Vector3(0f, 0.5f, 0f), new Vector3(1.75f, 0.2f, 1.75f), Quaternion.identity);
+        foreach (float x in new[] { -1.15f, 1.15f }) ChalkParts.Bar(r, Dark, new Vector3(x, 0.1f, 0f), new Vector3(x, 2.7f, 0f), 0.2f, SolidShape.Box);
+        ChalkParts.Bar(r, Oak, new Vector3(-1.2f, 1.9f, 0f), new Vector3(1.5f, 1.9f, 0f), 0.28f);
+        r.Add(SolidShape.Round, Rope, new Vector3(0f, 1.9f, 0f), new Vector3(0.42f, 0.7f, 0.42f), Quaternion.Euler(0f, 0f, 90f));
+        ChalkParts.Bar(r, Rope, new Vector3(0f, 1.8f, 0.14f), new Vector3(0f, 1.1f, 0.14f), 0.04f);
+        r.Add(SolidShape.Round, Oak, new Vector3(0f, 0.95f, 0.14f), new Vector3(0.36f, 0.34f, 0.36f), Quaternion.identity);
+        r.Add(SolidShape.Pyramid, Straw, new Vector3(0f, 3.2f, 0f), new Vector3(3.4f, 1.3f, 2.4f), Quaternion.identity);
     }
 
     public static void Sheep(KitRecipe r, Vector3 at, float turn, int k)

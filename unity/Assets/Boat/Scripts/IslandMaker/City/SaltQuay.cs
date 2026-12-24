@@ -8,34 +8,40 @@ public static class SaltQuay
 {
     public static void BargeOf(KitRecipe r, float length, bool sail, int seed) => Barge((_, _, _) => new SaltYard(r, 0f), "a boat", 0f, 0f, 0f, length, sail, seed);
 
+    const float HeadWest = 196f, HeadEast = 284f, HeadSouth = 61f, HeadNorth = 82f;
+
     public static void QuayHead(Func<string, float, float, SaltYard> New)
     {
-        const float x0 = 196f, x1 = 284f, z0 = 61f, z1 = 82f;
         var y = New("quay head", 240f, 70f);
         void Side(float ax, float az, float bx, float bz, Vector3 o)
         {
             var f = new SaltWalling { seed = (int)(ax + bz), thick = 0.9f, batter = 0.09f, stain = 1.9f, crust = 0f, outside = Old, proud = 0.12f };
             SaltWalls.Wall(y.r, y.W(ax, 0f, az), y.W(bx, 0f, bz), Datum - 3.9f, Datum + Quayside, o, f);
         }
-        Side(x0 - 0.5f, z0 - 0.5f, x1 + 0.5f, z0 - 0.5f, Vector3.back);
-        Side(x0 - 0.5f, z1 + 0.5f, x1 + 0.5f, z1 + 0.5f, Vector3.forward);
-        Side(x0 - 0.5f, z0 - 0.5f, x0 - 0.5f, z1 + 0.5f, Vector3.left);
-        Side(x1 + 0.5f, z0 - 0.5f, x1 + 0.5f, z1 + 0.5f, Vector3.right);
-        y.Box(Sand, x0, Quayside - 0.6f, z0, x1, Quayside, z1);
-        foreach (var (a, b) in new[] { (x0, 218f), (218f, 240f), (240f, 262f), (262f, x1) })
+        Side(HeadWest - 0.5f, HeadSouth - 0.5f, HeadEast + 0.5f, HeadSouth - 0.5f, Vector3.back);
+        Side(HeadWest - 0.5f, HeadNorth + 0.5f, HeadEast + 0.5f, HeadNorth + 0.5f, Vector3.forward);
+        Side(HeadWest - 0.5f, HeadSouth - 0.5f, HeadWest - 0.5f, HeadNorth + 0.5f, Vector3.left);
+        Side(HeadEast + 0.5f, HeadSouth - 0.5f, HeadEast + 0.5f, HeadNorth + 0.5f, Vector3.right);
+        y.Box(Sand, HeadWest, Quayside - 0.6f, HeadSouth, HeadEast, Quayside, HeadNorth);
+        QuayPavedAndSet(New);
+    }
+
+    static void QuayPavedAndSet(Func<string, float, float, SaltYard> New)
+    {
+        foreach (var (a, b) in new[] { (HeadWest, 218f), (218f, 240f), (240f, 262f), (262f, HeadEast) })
         {
             var t = New("quay paving", (a + b) * 0.5f, 75f);
-            Paving(t, a, a < 232f ? 74.6f : z0 + 0.4f, b, z1 - 0.3f, Quayside, 1.5f, (int)a, false, Old, Sand, 0.02f);
+            Paving(t, a, a < 232f ? 74.6f : HeadSouth + 0.4f, b, HeadNorth - 0.3f, Quayside, 1.5f, (int)a, false, Old, Sand, 0.02f);
         }
         for (int k = 0; k < 9; k++)
         {
             float x = 235f + 6f * k;
             if (k > 7) continue;
-            var b = New("mooring post", x, z0 + 0.8f);
+            var b = New("mooring post", x, HeadSouth + 0.8f);
             b.r.Begin(KitPart.Post, Pillar);
-            b.r.Add(SolidShape.Smooth, k % 3 == 1 ? Old : Pillar, b.W(x, Quayside + 0.34f, z0 + 0.8f), new Vector3(0.42f, 0.68f, 0.42f), Quaternion.identity);
-            b.r.Add(SolidShape.Dome, Pillar, b.W(x, Quayside + 0.74f, z0 + 0.8f), new Vector3(0.56f, 0.18f, 0.56f), Quaternion.identity);
-            b.r.Add(SolidShape.Smooth, Rope, b.W(x, Quayside + 0.3f, z0 + 0.8f), new Vector3(0.5f, 0.16f, 0.5f), Quaternion.identity);
+            b.r.Add(SolidShape.Smooth, k % 3 == 1 ? Old : Pillar, b.W(x, Quayside + 0.34f, HeadSouth + 0.8f), new Vector3(0.42f, 0.68f, 0.42f), Quaternion.identity);
+            b.r.Add(SolidShape.Dome, Pillar, b.W(x, Quayside + 0.74f, HeadSouth + 0.8f), new Vector3(0.56f, 0.18f, 0.56f), Quaternion.identity);
+            b.r.Add(SolidShape.Smooth, Rope, b.W(x, Quayside + 0.3f, HeadSouth + 0.8f), new Vector3(0.5f, 0.16f, 0.5f), Quaternion.identity);
         }
         var c = New("quay crane", 262f, 66f);
         c.r.Begin(KitPart.Beam, Palm);
@@ -65,8 +71,8 @@ public static class SaltQuay
         for (int k = 0; k < 2; k++)
         {
             float x = k == 0 ? 246f : 274f;
-            var t = New("quay steps", x, z0);
-            for (int i = 0; i < 8; i++) t.Box(i % 3 == 1 ? Rose : Old, x + 0.36f * i, -1.2f, z0 - 1.9f, x + 0.36f * (i + 1f), Quayside - 0.2f * (i + 1f), z0 - 0.4f);
+            var t = New("quay steps", x, HeadSouth);
+            for (int i = 0; i < 8; i++) t.Box(i % 3 == 1 ? Rose : Old, x + 0.36f * i, -1.2f, HeadSouth - 1.9f, x + 0.36f * (i + 1f), Quayside - 0.2f * (i + 1f), HeadSouth - 0.4f);
         }
     }
 

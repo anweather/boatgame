@@ -263,6 +263,35 @@ public static class SaltStore
     static void Tower(KitRecipe r, Vector3 c, int seed)
     {
         float half = HalfTower, t = 0.55f, sill = LookOut + 0.95f, head = Top - 1.5f, wide = 1.12f, size = 2f * (half - t);
+        TowerWalls(r, c, seed, half, t, sill, head);
+        float x0 = c.x - half + t, z0 = c.z - half + t;
+        r.Begin(KitPart.Floor, Sand);
+        void Ring(float y)
+        {
+            r.Box(Sand, V(x0, y - 0.3f, z0), V(x0 + size, y, z0 + wide));
+            r.Box(Sand, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size, y, z0 + size));
+            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
+            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide - 2f), V(x0 + wide, y, z0 + size - wide));
+            r.Box(Pillar, V(x0, y - 0.3f, z0 + size - wide - 2.12f), V(x0 + wide, y + 0.95f, z0 + size - wide - 2f));
+            float rail = 0.95f, th = 0.16f;
+            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide - th), V(x0 + size - wide + th, y + rail, z0 + wide));
+            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + size - wide), V(x0 + size - wide + th, y + rail, z0 + size - wide + th));
+            r.Box(Pillar, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size - wide + th, y + rail, z0 + size - wide));
+            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide), V(x0 + wide, y + rail, z0 + size - wide));
+        }
+        r.Box(Sand, V(x0, Three - 0.3f, z0), V(x0 + size, Three, z0 + wide));
+        r.Box(Sand, V(x0 + size - wide, Three - 0.3f, z0 + wide), V(x0 + size, Three, z0 + size));
+        r.Box(Sand, V(x0, Three - 0.3f, z0 + size - wide), V(x0 + size - wide, Three, z0 + size));
+        r.Box(Sand, V(x0, Three - 0.3f, z0 + wide), V(x0 + wide, Three, z0 + size - wide));
+        foreach (var (ax, az, bx, bz) in new[] { (wide - 0.16f, wide - 0.16f, size - wide + 0.16f, wide), (wide - 0.16f, size - wide, size - wide + 0.16f, size - wide + 0.16f), (size - wide, wide, size - wide + 0.16f, size - wide), (wide - 0.16f, wide, wide, size - wide) })
+            r.Box(Pillar, V(x0 + ax, Three - 0.3f, z0 + az), V(x0 + bx, Three + 0.95f, z0 + bz));
+        SaltWorkhouses.Wound(r, x0, z0, size, wide, Three, LookOut, Block, false);
+        r.Begin(KitPart.Floor, Sand);
+        Ring(LookOut);
+    }
+
+    static void TowerWalls(KitRecipe r, Vector3 c, int seed, float half, float t, float sill, float head)
+    {
         for (int side = 0; side < 4; side++)
         {
             var (o, a) = Sides[side];
@@ -300,29 +329,5 @@ public static class SaltStore
         SaltParts.Bar(r, CityLooks.Rope, c + Vector3.up * (Top - 0.5f), c + Vector3.up * (LookOut + 4.2f), 0.05f);
         SaltParts.Lantern(r, c + Vector3.up * (LookOut + 3.4f), 1.1f, false);
         r.Glow(SolidShape.Round, CityLooks.Glow, c + Vector3.up * (LookOut + 3.4f), Vector3.one * 1.8f, Quaternion.identity);
-        float x0 = c.x - half + t, z0 = c.z - half + t;
-        r.Begin(KitPart.Floor, Sand);
-        void Ring(float y)
-        {
-            r.Box(Sand, V(x0, y - 0.3f, z0), V(x0 + size, y, z0 + wide));
-            r.Box(Sand, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size, y, z0 + size));
-            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
-            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide - 2f), V(x0 + wide, y, z0 + size - wide));
-            r.Box(Pillar, V(x0, y - 0.3f, z0 + size - wide - 2.12f), V(x0 + wide, y + 0.95f, z0 + size - wide - 2f));
-            float rail = 0.95f, th = 0.16f;
-            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide - th), V(x0 + size - wide + th, y + rail, z0 + wide));
-            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + size - wide), V(x0 + size - wide + th, y + rail, z0 + size - wide + th));
-            r.Box(Pillar, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size - wide + th, y + rail, z0 + size - wide));
-            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide), V(x0 + wide, y + rail, z0 + size - wide));
-        }
-        r.Box(Sand, V(x0, Three - 0.3f, z0), V(x0 + size, Three, z0 + wide));
-        r.Box(Sand, V(x0 + size - wide, Three - 0.3f, z0 + wide), V(x0 + size, Three, z0 + size));
-        r.Box(Sand, V(x0, Three - 0.3f, z0 + size - wide), V(x0 + size - wide, Three, z0 + size));
-        r.Box(Sand, V(x0, Three - 0.3f, z0 + wide), V(x0 + wide, Three, z0 + size - wide));
-        foreach (var (ax, az, bx, bz) in new[] { (wide - 0.16f, wide - 0.16f, size - wide + 0.16f, wide), (wide - 0.16f, size - wide, size - wide + 0.16f, size - wide + 0.16f), (size - wide, wide, size - wide + 0.16f, size - wide), (wide - 0.16f, wide, wide, size - wide) })
-            r.Box(Pillar, V(x0 + ax, Three - 0.3f, z0 + az), V(x0 + bx, Three + 0.95f, z0 + bz));
-        SaltWorkhouses.Wound(r, x0, z0, size, wide, Three, LookOut, Block, false);
-        r.Begin(KitPart.Floor, Sand);
-        Ring(LookOut);
     }
 }

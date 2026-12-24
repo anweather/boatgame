@@ -161,6 +161,11 @@ public static class BoneCityGreat
             Ring(0.55f, z);
             Ring(w - 0.55f, z);
         }
+        SkullAndGraves(r, w, d, cx, turn, tall);
+    }
+
+    static void SkullAndGraves(KitRecipe r, float w, float d, float cx, float turn, float tall)
+    {
         r.Bones = BoneForm.Fitted;
         float skullZ = d * 0.68f, sw = Mathf.Min(6f, w * 0.26f), sd = sw * 0.75f;
         KitParts.Floor(r, Shingle, new Vector3(cx - 1f, 0f, 0.7f), new Vector3(cx + 1f, 0.04f, skullZ - sd * 0.5f));

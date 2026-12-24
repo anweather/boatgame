@@ -65,21 +65,26 @@ public static class SaltStreets
                 }
                 continue;
             }
-            float tile = w.rank == SaltRank.Main ? 1.45f : w.rank == SaltRank.Street ? 1f : 0.72f, l0 = Mathf.Min(alongZ ? a.y : a.x, alongZ ? b.y : b.x), l1 = Mathf.Max(alongZ ? a.y : a.x, alongZ ? b.y : b.x);
-            if (w.name == SaltQuarter.White) (l0, l1) = (158f, 203f);
-            if (w.name == SaltQuarter.HillStreet) (l0, l1) = (238.4f, 300f);
-            if (w.name == SaltQuarter.Weighers) (l0, l1) = (244f, 330f);
-            if (w.name is SaltQuarter.PalmStreet) (l0, l1) = (245f, 300f);
-            if (w.name == SaltQuarter.Yard) (l0, l1) = (214f, 268f);
-            if (w.name == SaltQuarter.Mirror) (l0, l1) = (263f, 331f);
-            int cuts = Mathf.Max(1, Mathf.RoundToInt((l1 - l0) / 14f));
-            for (int k = 0; k < cuts; k++)
-            {
-                float v0 = Mathf.Lerp(l0, l1, k / (float)cuts), v1 = Mathf.Lerp(l0, l1, (k + 1f) / cuts), mid = (v0 + v1) * 0.5f, off = alongZ ? Mathf.Lerp(a.x, b.x, (mid - a.y) / (b.y - a.y)) : a.y;
-                var y = alongZ ? New("paving", off, mid) : New("paving", mid, off);
-                if (alongZ) Paving(y, off - w.half, v0, off + w.half, v1, Land, tile, seed + k, true);
-                else Paving(y, v0, off - w.half, v1, off + w.half, Land, tile, seed + k, false);
-            }
+            PavedInLengths(New, w, seed, a, b, alongZ);
+        }
+    }
+
+    static void PavedInLengths(Func<string, float, float, SaltYard> New, SaltWay w, int seed, Vector2 a, Vector2 b, bool alongZ)
+    {
+        float tile = w.rank == SaltRank.Main ? 1.45f : w.rank == SaltRank.Street ? 1f : 0.72f, l0 = Mathf.Min(alongZ ? a.y : a.x, alongZ ? b.y : b.x), l1 = Mathf.Max(alongZ ? a.y : a.x, alongZ ? b.y : b.x);
+        if (w.name == SaltQuarter.White) (l0, l1) = (158f, 203f);
+        if (w.name == SaltQuarter.HillStreet) (l0, l1) = (238.4f, 300f);
+        if (w.name == SaltQuarter.Weighers) (l0, l1) = (244f, 330f);
+        if (w.name is SaltQuarter.PalmStreet) (l0, l1) = (245f, 300f);
+        if (w.name == SaltQuarter.Yard) (l0, l1) = (214f, 268f);
+        if (w.name == SaltQuarter.Mirror) (l0, l1) = (263f, 331f);
+        int cuts = Mathf.Max(1, Mathf.RoundToInt((l1 - l0) / 14f));
+        for (int k = 0; k < cuts; k++)
+        {
+            float v0 = Mathf.Lerp(l0, l1, k / (float)cuts), v1 = Mathf.Lerp(l0, l1, (k + 1f) / cuts), mid = (v0 + v1) * 0.5f, off = alongZ ? Mathf.Lerp(a.x, b.x, (mid - a.y) / (b.y - a.y)) : a.y;
+            var y = alongZ ? New("paving", off, mid) : New("paving", mid, off);
+            if (alongZ) Paving(y, off - w.half, v0, off + w.half, v1, Land, tile, seed + k, true);
+            else Paving(y, v0, off - w.half, v1, off + w.half, Land, tile, seed + k, false);
         }
     }
 

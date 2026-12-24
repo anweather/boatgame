@@ -29,30 +29,7 @@ public static class ChalkYardKit
         var none = Array.Empty<ChalkHole>();
         var fb = new ChalkFace(true, d, 1);
         var f0 = new ChalkFace(true, 0f, -1);
-        r.Begin(KitPart.Footing, Sarsen);
-        for (int k = 0; k <= bays; k++)
-        {
-            float x = Mathf.Lerp(0.3f, w - 0.3f, (float)k / bays);
-            foreach (float z in new[] { 0.3f, d - 0.3f })
-            {
-                r.Box(Sarsen, new Vector3(x - 0.42f, foot, z - 0.42f), new Vector3(x + 0.42f, 0.35f, z + 0.42f));
-                r.Box(Dark, new Vector3(x - 0.2f, 0.35f, z - 0.2f), new Vector3(x + 0.2f, top, z + 0.2f));
-                foreach (int s in new[] { -1, 1 })
-                    if (x + s * 1.3f > 0f && x + s * 1.3f < w) ChalkParts.Slat(r, Oak, new Vector3(x, LoftUp - 1.25f, z), new Vector3(x + s * 1.3f, LoftUp - 0.2f, z), 0.16f, 0.24f, Vector3.forward);
-            }
-            for (int s = -1; s <= 1; s += 2)
-            {
-                Vector3 a = new(x, LoftUp - 1.4f, d * 0.5f + s * (d * 0.5f - 0.35f)), b = new(x, top + h.rise * 0.42f, d * 0.5f + s * d * 0.33f), c = new(x, top + h.rise * 0.93f, d * 0.5f + s * 0.15f);
-                Vector3 last = a;
-                for (int q = 1; q <= 5; q++)
-                {
-                    float t0 = q / 5f;
-                    var p = Vector3.Lerp(Vector3.Lerp(a, b, t0), Vector3.Lerp(b, c, t0), t0);
-                    ChalkParts.Slat(r, Oak, last, p, 0.24f, 0.34f, Vector3.right);
-                    last = p;
-                }
-            }
-        }
+        LoftPosts(r, h, foot, bays, w, d, top);
         ChalkParts.Plinth(r, 0f, d - 0.5f, w, d, foot, 0.7f, seed);
         var rear = Enumerable.Range(0, bays).Select(k => new ChalkHole(w * (k + 0.5f) / bays, 1.2f, 1.6f, 1.2f)).ToList();
         Boarded(r, fb, 0f, w, 0.6f, LoftUp, rear, seed);
@@ -69,6 +46,11 @@ public static class ChalkYardKit
             Boarded(r, f, 0f, w, LoftUp - 0.02f, top, wins, seed + 6);
             foreach (var p in wins) ChalkParts.Window(r, f, p, seed, null, true, 0.12f, false);
         }
+        LoftFloor(r, h, seed, bays, w, d, top);
+    }
+
+    static void LoftFloor(KitRecipe r, SettlementBuilding h, int seed, int bays, float w, float d, float top)
+    {
         float sx0 = w - 4.9f, sx1 = w - 1.6f, sz = d - 0.85f;
         (float, float, float, float) gap = (sx0 + 0.55f, d - 1.5f, sx1 - 0.02f, d - 0.14f);
         ChalkFloors.Floored(r, White, 0.14f, 0.14f, w - 0.14f, d - 0.14f, LoftUp, 0.14f, gap, true, true, false);
@@ -99,6 +81,34 @@ public static class ChalkYardKit
         ChalkParts.Bar(r, Iron, new Vector3(bay * 3f, LoftUp - 0.5f, 0.2f), new Vector3(bay * 3f, LoftUp - 0.5f, -0.35f), 0.04f);
         r.Block(SolidShape.Box, Grey, new Vector3(0f, 0f, 0f), new Vector3(w, top, d));
         r.Block(SolidShape.Prism, ChalkParts.OldStraw, new Vector3(-0.6f, top - 0.2f, -0.7f), new Vector3(w + 0.6f, top + h.rise, d + 0.7f), 90f);
+    }
+
+    static void LoftPosts(KitRecipe r, SettlementBuilding h, float foot, int bays, float w, float d, float top)
+    {
+        r.Begin(KitPart.Footing, Sarsen);
+        for (int k = 0; k <= bays; k++)
+        {
+            float x = Mathf.Lerp(0.3f, w - 0.3f, (float)k / bays);
+            foreach (float z in new[] { 0.3f, d - 0.3f })
+            {
+                r.Box(Sarsen, new Vector3(x - 0.42f, foot, z - 0.42f), new Vector3(x + 0.42f, 0.35f, z + 0.42f));
+                r.Box(Dark, new Vector3(x - 0.2f, 0.35f, z - 0.2f), new Vector3(x + 0.2f, top, z + 0.2f));
+                foreach (int s in new[] { -1, 1 })
+                    if (x + s * 1.3f > 0f && x + s * 1.3f < w) ChalkParts.Slat(r, Oak, new Vector3(x, LoftUp - 1.25f, z), new Vector3(x + s * 1.3f, LoftUp - 0.2f, z), 0.16f, 0.24f, Vector3.forward);
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Vector3 a = new(x, LoftUp - 1.4f, d * 0.5f + s * (d * 0.5f - 0.35f)), b = new(x, top + h.rise * 0.42f, d * 0.5f + s * d * 0.33f), c = new(x, top + h.rise * 0.93f, d * 0.5f + s * 0.15f);
+                Vector3 last = a;
+                for (int q = 1; q <= 5; q++)
+                {
+                    float t0 = q / 5f;
+                    var p = Vector3.Lerp(Vector3.Lerp(a, b, t0), Vector3.Lerp(b, c, t0), t0);
+                    ChalkParts.Slat(r, Oak, last, p, 0.24f, 0.34f, Vector3.right);
+                    last = p;
+                }
+            }
+        }
     }
 
     public static void ShedOf(KitRecipe r, SettlementBuilding h, float foot)

@@ -70,6 +70,23 @@ public static class BoneCityShops
         CoursedFace(r, new Vector3(x0, 0f, z0 + d), true, ws, high, 1f, r.seed + 1, StoreBlock);
         CoursedFace(r, new Vector3(leftBay ? x0 + ws : x0, 0f, z0), false, d, high, leftBay ? 1f : -1f, r.seed + 2, StoreBlock, new Vector4(thick + slit.at, thick + slit.at + slit.wide, slit.sill, slit.sill + slit.high));
         float dx = x0 + door;
+        OilSellersDoor(r, d, ws, high, x0, z0, dx);
+        BoneWalled(r, x0, z0, ws, d, high, r.seed, x0 + door, 0.75f);
+        float postX = bx + (leftBay ? 0.15f : bay - 0.15f), wallX = leftBay ? x0 : x0 + ws;
+        LeanTo(r, d, bay, z0, out1, postX, wallX);
+        int potCount = Mathf.FloorToInt((d - 0.8f) / 0.85f * Mathf.Lerp(0.6f, 1f, pots));
+        for (int k = 0; k < potCount; k++)
+            KitParts.Tub(r, Vertebra, new Vector3(bx + bay * 0.5f, 0f, z0 + 0.8f + k * 0.85f), 0.7f, 0.75f + 0.1f * ((k + v.age) % 2));
+        r.Door(dx, 1.1f, 2.1f, z0);
+        WalledRoom(r, x0, z0, x0 + ws, z0 + d, thick + 0.05f);
+        EnterBy(r, dx, z0, 1.1f, 2.1f, z0 + thick + 0.05f + KitRecipe.Body + 0.05f, 0.26f);
+        KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(door < ws * 0.5f ? x0 + ws - 1.3f : x0 + 0.1f, 2.3f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.3f, 0.25f, 0.3f));
+        OilSellersRoom(r, d, ws, high, thick, x0, z0);
+        r.Block(SolidShape.Box, Kelp, new Vector3(bx, 0f, z0), new Vector3(bx + bay, 2.3f, z0 + d));
+    }
+
+    static void OilSellersDoor(KitRecipe r, float d, float ws, float high, float x0, float z0, float dx)
+    {
         KitParts.Post(r, Rib, new Vector3(dx - 0.62f, 0f, z0 - 0.05f), 2.1f, 0.14f);
         KitParts.Post(r, Rib, new Vector3(dx + 0.62f, 0f, z0 - 0.05f), 2.1f, 0.14f);
         r.Begin(KitPart.Beam, Rib);
@@ -92,8 +109,10 @@ public static class BoneCityShops
             foreach (float x in new[] { x0 + 0.2f, x0 + ws - 0.2f })
                 ParapetDrum(r, new Vector3(x, high, z), r.seed + p++);
         r.Bones = BoneForm.Fitted;
-        BoneWalled(r, x0, z0, ws, d, high, r.seed, x0 + door, 0.75f);
-        float postX = bx + (leftBay ? 0.15f : bay - 0.15f), wallX = leftBay ? x0 : x0 + ws;
+    }
+
+    static void LeanTo(KitRecipe r, float d, float bay, float z0, float out1, float postX, float wallX)
+    {
         foreach (float z in new[] { z0 + 0.25f, z0 + d - 0.25f })
             KitParts.Beam(r, Rib, new Vector3(postX + out1 * 0.1f, 0f, z), new Vector3(postX, 1.75f, z), 0.13f);
         int strips = Mathf.CeilToInt(d / 0.6f);
@@ -110,13 +129,10 @@ public static class BoneCityShops
             float hang = (Mathf.RoundToInt((z - z0) / 0.26f) % 3) switch { 0 => 0.4f, 1 => 0.26f, _ => 0.33f };
             r.Add(SolidShape.Box, Kelp, new Vector3(postX + out1 * 0.22f, 1.72f - hang * 0.5f, z), new Vector3(0.02f, hang, 0.12f), Quaternion.identity);
         }
-        int potCount = Mathf.FloorToInt((d - 0.8f) / 0.85f * Mathf.Lerp(0.6f, 1f, pots));
-        for (int k = 0; k < potCount; k++)
-            KitParts.Tub(r, Vertebra, new Vector3(bx + bay * 0.5f, 0f, z0 + 0.8f + k * 0.85f), 0.7f, 0.75f + 0.1f * ((k + v.age) % 2));
-        r.Door(dx, 1.1f, 2.1f, z0);
-        WalledRoom(r, x0, z0, x0 + ws, z0 + d, thick + 0.05f);
-        EnterBy(r, dx, z0, 1.1f, 2.1f, z0 + thick + 0.05f + KitRecipe.Body + 0.05f, 0.26f);
-        KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(door < ws * 0.5f ? x0 + ws - 1.3f : x0 + 0.1f, 2.3f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.3f, 0.25f, 0.3f));
+    }
+
+    static void OilSellersRoom(KitRecipe r, float d, float ws, float high, float thick, float x0, float z0)
+    {
         r.sign = "a lamp";
         KitBuildings.Inner(r, Shingle, Vertebra, x0, z0, ws, d, thick, high);
         r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), x0 + ws * 0.5f, z0 + 2.4f, 0f);
@@ -127,7 +143,6 @@ public static class BoneCityShops
         KitParts.Tub(r, Vertebra, new Vector3(x0 + ws - thick - 0.4f, r.floor, z0 + d - thick - 1.2f), 0.6f, 0.7f);
         r.Inside = false;
         r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + ws, high + 0.45f, z0 + d));
-        r.Block(SolidShape.Box, Kelp, new Vector3(bx, 0f, z0), new Vector3(bx + bay, 2.3f, z0 + d));
     }
 
     const int SellerGrowth = 96;
@@ -175,6 +190,13 @@ public static class BoneCityShops
         GablePlates(r, zm, half - 0.15f, x0 + w - 0.42f, eave, rise - 0.25f, false, -MatBehind);
         RoofGable(r, z0 - 0.1f, d + 0.2f, rise + 0.25f, 6, eave, x0 + 0.42f + MatBehind + 0.04f, z0 + FillIn, z0 + d - FillIn, true);
         RoofGable(r, z0 - 0.1f, d + 0.2f, rise + 0.25f, 6, eave, x0 + w - 0.42f - MatBehind - 0.04f, z0 + FillIn, z0 + d - FillIn, true);
+        BaleenMakersDoor(r, w, d, x0, z0, thick, door);
+        r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + rise, z0 + d), 90f);
+    }
+
+    static void BaleenMakersDoor(KitRecipe r, float w, float d, float x0, float z0, float thick, float door)
+    {
         float dx = x0 + door;
         KitParts.Post(r, Rib, new Vector3(dx - 0.62f, 0f, z0 - 0.05f), 2.1f + Lintel, DoorJamb);
         KitParts.Post(r, Rib, new Vector3(dx + 0.62f, 0f, z0 - 0.05f), 2.1f + Lintel, DoorJamb);
@@ -196,8 +218,6 @@ public static class BoneCityShops
         r.Place(KitBuildings.Furniture(Id, "oil lamp"), x0 + 0.9f, z0 + d - 0.6f, 0f);
         KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.5f, r.floor, z0 + d * 0.25f), false, 1.4f, 1.6f, 5, 1, 0.08f);
         r.Inside = false;
-        r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
-        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + rise, z0 + d), 90f);
     }
 
     const int MakerGrowth = 98;
@@ -326,6 +346,13 @@ public static class BoneCityShops
         EnterBy(r, px, z0, doorHalf * 2f, 2.1f, z0 + InnWall + KitRecipe.Body + 0.05f);
         float signX = door < w * 0.5f ? x0 + w - 1.4f : x0 + 0.3f;
         KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(signX, 2.4f, 0.15f), 1f, SolidShape.Round, new Vector3(0.22f, 0.3f, 0.22f));
+        InnRoom(r, w, x0, z0, d, mid, cz);
+        r.Block(SolidShape.Box, Baleen, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + rise + 0.3f, z0 + d));
+    }
+
+    static void InnRoom(KitRecipe r, float w, float x0, float z0, float d, float mid, float cz)
+    {
         r.sign = "a tankard";
         KitBuildings.Inner(r, Shingle, null, x0, Inset, w, z0 + d - Inset, 0.45f, 0f);
         r.Place(KitBuildings.Furniture(Id, "try-pot hearth"), mid, cz, 0f);
@@ -340,8 +367,6 @@ public static class BoneCityShops
         r.Place(KitBuildings.Furniture(Id, "oil lamp"), x0 + w - 1.2f, z0 + 1.2f, 0f);
         r.Place(KitBuildings.Furniture(Id, "baleen chest"), mid, z0 + d - 0.9f, 0f);
         r.Inside = false;
-        r.Block(SolidShape.Box, Baleen, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
-        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + rise + 0.3f, z0 + d));
     }
 
     const float InnWall = 0.5f;

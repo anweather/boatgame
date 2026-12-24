@@ -111,6 +111,16 @@ public static class BoneHouseFaces
                     BoneParts.Slab(r, BoneSkin.BoneOf(seed + row * 19 + i, 0.35f), new Vector3(x, y, s.Face(y) - 0.07f - 0.03f * (row % 2)), new Vector3(2f * half / n + 0.05f, 0.54f, 0.04f), TiltAt(s, y) * Quaternion.Euler(-7f, 0f, 7f * KitNoise.Hash(seed, row * 9 + i, 8919)));
                 }
             }
+        Studs(r, f, s, style, band, seed, window);
+        if (!f.tall) return;
+        BoneSkin.Pane(r, new Vector3(f.mid, window, s.Face(window) - 0.06f), TiltAt(s, window), 0.82f, 0.8f, seed + 5);
+        BoneSkin.Inside(r, new Vector3(f.mid, window, s.Face(window) + 0.17f), TiltAt(s, window), 0.76f, 0.74f);
+        if (!f.long_) return;
+        foreach (float x in new[] { -1.75f, 1.75f }) BoneSkin.Pane(r, new Vector3(f.mid + x, window - 0.05f, s.Face(window) - 0.08f), TiltAt(s, window), 0.7f, 0.66f, seed + 6);
+    }
+
+    static void Studs(KitRecipe r, BoneFrame f, BoneShell s, int style, float band, int seed, float window)
+    {
         int studs = f.long_ ? 6 : f.tall ? 4 : 3;
         for (int i = 0; i <= studs; i++)
         {
@@ -135,11 +145,6 @@ public static class BoneHouseFaces
             }
         if (f.home.mark)
             for (int i = 0; i < 5; i++) BoneParts.Slab(r, BoneSkin.Ochre, new Vector3(f.mid + (i - 2) * 0.24f, s.high * 0.84f - 0.09f * Mathf.Abs(i - 2), s.Face(s.high * 0.84f) - 0.13f), new Vector3(0.09f, 0.36f, 0.015f), TiltAt(s, s.high * 0.8f) * Quaternion.Euler(0f, 0f, (i - 2) * 11f));
-        if (!f.tall) return;
-        BoneSkin.Pane(r, new Vector3(f.mid, window, s.Face(window) - 0.06f), TiltAt(s, window), 0.82f, 0.8f, seed + 5);
-        BoneSkin.Inside(r, new Vector3(f.mid, window, s.Face(window) + 0.17f), TiltAt(s, window), 0.76f, 0.74f);
-        if (!f.long_) return;
-        foreach (float x in new[] { -1.75f, 1.75f }) BoneSkin.Pane(r, new Vector3(f.mid + x, window - 0.05f, s.Face(window) - 0.08f), TiltAt(s, window), 0.7f, 0.66f, seed + 6);
     }
 
     public static void Counter(KitRecipe r, BoneFrame f)

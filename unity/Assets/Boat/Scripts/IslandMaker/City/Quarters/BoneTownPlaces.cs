@@ -22,6 +22,11 @@ public static class BoneTownPlaces
             foreach (int s in new[] { -1, 1 }) l.taken.Add((new Vector2(x, c.y + s * 8.7f), 0.9f));
             Great(x, c.y, 90f, 8.7f, 12.6f);
         }
+        UnderTheSails(l, c, xs);
+    }
+
+    static void UnderTheSails(BoneLaying l, Vector2 c, float[] xs)
+    {
         for (int i = 0; i < 2; i++)
         {
             float x = xs[i];

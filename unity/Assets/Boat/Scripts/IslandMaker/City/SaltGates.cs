@@ -68,6 +68,12 @@ public static class SaltGates
         SaltThings.Put(r, "water jar", mid + 1.8f, room, d - 1.66f, 180f, SaltThings.WaterJar(seed));
         SaltThings.Put(r, "gatekeeper's bed", 2.5f, 0f, t + 0.02f, 0f, SaltThings.StringBed(Pink));
         SaltThings.Put(r, "keys and ropes", 3.4f, 0f, d - t - 0.02f, 180f, SaltThings.Clothes(seed, Grey, Pink));
+        GateRoomAndWay(r, h, w, d, tower, room, mid);
+        r.Block(SolidShape.Box, Block, V(tower, 6.5f, 0f), V(w - tower, top, d));
+    }
+
+    static void GateRoomAndWay(KitRecipe r, SettlementBuilding h, float w, float d, float tower, float room, float mid)
+    {
         foreach (float x in new[] { tower + 0.62f, w - tower - 0.62f }) SaltParts.Lantern(r, V(x, 3.3f, -0.12f), 0.5f, true);
         r.Glow(SolidShape.Round, CityLooks.Glow, V(mid, room + 2f, d * 0.5f), Vector3.one * 0.5f, Quaternion.identity);
         var s = new SaltParts.Shape(r);
@@ -77,7 +83,6 @@ public static class SaltGates
         r.Room(V(mid - 0.6f, 0f, 0.3f), V(mid + 0.6f, 2f, d - 0.3f), false);
         r.Block(SolidShape.Box, Block, V(0f, 0f, 0f), V(tower, h.rise, d));
         r.Block(SolidShape.Box, Block, V(w - tower, 0f, 0f), V(w, h.rise - 1f, d));
-        r.Block(SolidShape.Box, Block, V(tower, 6.5f, 0f), V(w - tower, top, d));
     }
 
     public static void LandGateOf(KitRecipe r, SettlementBuilding h)

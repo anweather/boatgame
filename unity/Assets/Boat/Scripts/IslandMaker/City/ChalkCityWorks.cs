@@ -135,6 +135,11 @@ public static class ChalkCityWorks
             KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(cx - 1.4f, 0.22f, z - 0.25f), new Vector3(cx + 1.4f, 0.5f, z + 0.25f));
             KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(cx - 0.4f, 0.5f, z - 0.3f), new Vector3(cx + 0.4f, blocks, z + 0.3f));
         }
+        FrameOverTheShip(r, cx, stern, bow, lo, hi);
+    }
+
+    static void FrameOverTheShip(KitRecipe r, float cx, float stern, float bow, Vector3 lo, Vector3 hi)
+    {
         for (float z = bow + 2f; z < stern - 1.5f; z += 4f)
             foreach (int side in new[] { -1, 1 })
             {

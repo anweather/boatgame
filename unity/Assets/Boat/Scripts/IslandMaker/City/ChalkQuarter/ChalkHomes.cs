@@ -73,37 +73,10 @@ public static class ChalkHomes
                 ChalkParts.Wall(r, f, upper, zb, y, next, eyes, high == ChalkDress.Chequer ? ChalkDress.Flint : high, seed + 30 + k + s, OldLime, high == ChalkDress.Plain ? look : null);
                 foreach (var p in eyes) ChalkParts.Window(r, f, p, seed, null);
             }
-            r.Begin(KitPart.Beam, Dark);
-            if (jetty)
-            {
-                float by = Jetty * k;
-                if (k == 1)
-                {
-                    r.Box(Dark, new Vector3(-0.06f, y - 0.26f, upper - 0.05f), new Vector3(w + 0.06f, y + 0.02f, 0.05f));
-                    for (float x = 0.12f; x < w; x += (w - 0.24f) / 4f)
-                    {
-                        if (x > door.Lo - 0.25f && x < door.Hi + 0.25f) continue;
-                        ChalkParts.Bar(r, Dark, new Vector3(x, y - 0.75f, -0.02f), new Vector3(x, y - 0.22f, upper + 0.02f), 0.13f, SolidShape.Box);
-                    }
-                }
-                else r.Box(Dark, new Vector3(-0.04f, y - 0.08f, upper - 0.05f), new Vector3(w + 0.04f, y + 0.1f, upper));
-            }
-            else r.Box(k == 1 ? Sarsen : Dark, new Vector3(-0.05f, y - 0.06f, -0.06f), new Vector3(w + 0.05f, y + 0.1f, 0f));
+            FloorBeams(r, w, jetty, upper, door, k, y);
             if (high == ChalkDress.Plain)
             {
-                int posts = Mathf.RoundToInt(w / 1.15f);
-                for (int i = 0; i <= posts; i++)
-                {
-                    float x = Mathf.Lerp(0.08f, w - 0.08f, (float)i / posts);
-                    if (wins.Any(p => x > p.Lo - 0.12f && x < p.Hi + 0.12f)) continue;
-                    r.Box(Dark, new Vector3(x - 0.08f, y, upper - 0.03f), new Vector3(x + 0.08f, next, upper + 0.02f));
-                }
-                r.Box(Dark, new Vector3(0f, next - 0.16f, upper - 0.035f), new Vector3(w, next, upper + 0.02f));
-                foreach (int s in new[] { 0, 1 })
-                {
-                    float a = s == 0 ? 0.15f : w - 0.15f, b = s == 0 ? 0.95f : w - 0.95f;
-                    if (!wins.Any(p => Mathf.Max(a, b) > p.Lo && Mathf.Min(a, b) < p.Hi)) ChalkParts.Slat(r, Dark, new Vector3(a, y + 0.1f, upper - 0.012f), new Vector3(b, next - 0.2f, upper - 0.012f), 0.14f, 0.05f, Vector3.forward);
-                }
+                TimberFrame(r, w, upper, y, next, wins);
             }
             Floored(r, Ash, T, jetty ? upper + T : T, w - T, d - T, y, FloorThick, gap, true, true);
             r.Within = true;
@@ -172,6 +145,43 @@ public static class ChalkHomes
             ChalkParts.Bar(r, Iron, hook + new Vector3(0f, 0f, 0.36f), hook, 0.04f);
             ChalkParts.Lamp(r, hook, 0.28f, 0.8f);
         }
+    }
+
+    static void TimberFrame(KitRecipe r, float w, float upper, float y, float next, List<ChalkHole> wins)
+    {
+        int posts = Mathf.RoundToInt(w / 1.15f);
+        for (int i = 0; i <= posts; i++)
+        {
+            float x = Mathf.Lerp(0.08f, w - 0.08f, (float)i / posts);
+            if (wins.Any(p => x > p.Lo - 0.12f && x < p.Hi + 0.12f)) continue;
+            r.Box(Dark, new Vector3(x - 0.08f, y, upper - 0.03f), new Vector3(x + 0.08f, next, upper + 0.02f));
+        }
+        r.Box(Dark, new Vector3(0f, next - 0.16f, upper - 0.035f), new Vector3(w, next, upper + 0.02f));
+        foreach (int s in new[] { 0, 1 })
+        {
+            float a = s == 0 ? 0.15f : w - 0.15f, b = s == 0 ? 0.95f : w - 0.95f;
+            if (!wins.Any(p => Mathf.Max(a, b) > p.Lo && Mathf.Min(a, b) < p.Hi)) ChalkParts.Slat(r, Dark, new Vector3(a, y + 0.1f, upper - 0.012f), new Vector3(b, next - 0.2f, upper - 0.012f), 0.14f, 0.05f, Vector3.forward);
+        }
+    }
+
+    static void FloorBeams(KitRecipe r, float w, bool jetty, float upper, ChalkHole door, int k, float y)
+    {
+        r.Begin(KitPart.Beam, Dark);
+        if (jetty)
+        {
+            float by = Jetty * k;
+            if (k == 1)
+            {
+                r.Box(Dark, new Vector3(-0.06f, y - 0.26f, upper - 0.05f), new Vector3(w + 0.06f, y + 0.02f, 0.05f));
+                for (float x = 0.12f; x < w; x += (w - 0.24f) / 4f)
+                {
+                    if (x > door.Lo - 0.25f && x < door.Hi + 0.25f) continue;
+                    ChalkParts.Bar(r, Dark, new Vector3(x, y - 0.75f, -0.02f), new Vector3(x, y - 0.22f, upper + 0.02f), 0.13f, SolidShape.Box);
+                }
+            }
+            else r.Box(Dark, new Vector3(-0.04f, y - 0.08f, upper - 0.05f), new Vector3(w + 0.04f, y + 0.1f, upper));
+        }
+        else r.Box(k == 1 ? Sarsen : Dark, new Vector3(-0.05f, y - 0.06f, -0.06f), new Vector3(w + 0.05f, y + 0.1f, 0f));
     }
 
     static void Hung(KitRecipe r, string look, ChalkHole door) => ChalkParts.Hung(r, look, door, 0f);

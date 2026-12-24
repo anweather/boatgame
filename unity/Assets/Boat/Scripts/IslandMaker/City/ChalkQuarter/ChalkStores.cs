@@ -130,6 +130,25 @@ public static class ChalkStores
         r.Within = true;
         ChalkParts.Flight(r, new Vector3(sx1 + 0.35f, 0f, sz), new Vector3(sx0, up, sz), 0.9f);
         ChalkParts.Rail(r, new Vector3(sx0, up, d - T - 1.08f), new Vector3(sx1 + 0.05f, up, d - T - 1.08f), 0.95f, Oak);
+        OpenLoft(r, w, d, up, top, bays);
+        var t = new ChalkParts.Thatch { alongZ = false, a0 = 0f, a1 = d, l0 = 0f, l1 = w, y = top, rise = h.rise, age = 0.35f, over = 0.8f, before = 0.8f, after = 0.8f, hipBefore = 0.62f, hipAfter = 0.62f, hipRun = 1.9f, thick = 0.42f };
+        t.Lay(r, seed, true);
+        t.Rafters(r, 1.2f, w - 1.2f, 1.5f, up);
+        ClothsHung(r, seed, dyes, w, top, door, bays);
+        TimberParts.Hang(r, Oak, doorX, T + 0.012f + TimberParts.LeafThick, door.wide, door.high, 0f, 0f, 1, true);
+        Entered(r, T, T, w - T, d - T, 2.5f, door, 0f, T, 1.2f);
+        r.storeys.Add(lit);
+        ChalkRooms.Works(r, dyes, w, d, up, top, (sx0 - 0.9f, d - T - 1.15f, w, d), seed, lit, door);
+        ChalkThings.Sign(r, new Vector3(door.Hi + 0.75f, 2.9f, 0f), dyes ? "dye house" : "loom house", seed, 1.2f);
+        ChalkParts.Bar(r, Iron, new Vector3(door.Lo - 0.4f, 2.6f, 0f), new Vector3(door.Lo - 0.4f, 2.6f, -0.45f), 0.04f);
+        ChalkParts.Lamp(r, new Vector3(door.Lo - 0.4f, 2.6f, -0.45f), 0.25f);
+        if (dyes) ChalkParts.Stack(r, new Vector3(0.5f, 0f, d - T - 0.9f), 0.9f, 0.8f, top + h.rise + 0.4f, seed);
+        r.Block(SolidShape.Box, White, new Vector3(0f, foot, 0f), new Vector3(w, up, d));
+        r.Block(SolidShape.Prism, ChalkParts.Straw, new Vector3(-0.5f, top - 0.2f, -0.6f), new Vector3(w + 0.5f, top + h.rise, d + 0.6f), 90f);
+    }
+
+    static void OpenLoft(KitRecipe r, float w, float d, float up, float top, int bays)
+    {
         r.Within = false;
         r.Begin(KitPart.Post, Dark);
         int posts = bays + 1;
@@ -153,9 +172,10 @@ public static class ChalkStores
             r.Box(Dark, new Vector3(x - 0.14f, top - 0.2f, 0f), new Vector3(x + 0.14f, top, d));
             ChalkParts.Rail(r, new Vector3(x, up, 0.14f), new Vector3(x, up, d - 0.14f), 0.95f, Oak, 0.75f);
         }
-        var t = new ChalkParts.Thatch { alongZ = false, a0 = 0f, a1 = d, l0 = 0f, l1 = w, y = top, rise = h.rise, age = 0.35f, over = 0.8f, before = 0.8f, after = 0.8f, hipBefore = 0.62f, hipAfter = 0.62f, hipRun = 1.9f, thick = 0.42f };
-        t.Lay(r, seed, true);
-        t.Rafters(r, 1.2f, w - 1.2f, 1.5f, up);
+    }
+
+    static void ClothsHung(KitRecipe r, int seed, bool dyes, float w, float top, ChalkHole door, int bays)
+    {
         string[] cloths = dyes ? new[] { ChalkParts.Blue, ChalkParts.PaleBlue, ChalkParts.Gold, ChalkParts.Blue, ChalkParts.Wool, ChalkParts.PaleBlue } : new[] { ChalkParts.Wool, ChalkParts.Linen, ChalkParts.PaleBlue, ChalkParts.Wool, ChalkParts.Blue, ChalkParts.Gold };
         for (int k = 0; k < bays; k++)
         {
@@ -165,15 +185,5 @@ public static class ChalkStores
             bool overDoor = b > door.Lo - 0.2f && a < door.Hi + 0.2f;
             ChalkParts.Cloth(r, cloths[k % cloths.Length], new Vector3(a, top - 0.25f, -0.12f), new Vector3(b, top - 0.25f, -0.12f), overDoor ? Mathf.Min(drop, top - 0.25f - 2.75f) : drop, seed + k, 0.12f);
         }
-        TimberParts.Hang(r, Oak, doorX, T + 0.012f + TimberParts.LeafThick, door.wide, door.high, 0f, 0f, 1, true);
-        Entered(r, T, T, w - T, d - T, 2.5f, door, 0f, T, 1.2f);
-        r.storeys.Add(lit);
-        ChalkRooms.Works(r, dyes, w, d, up, top, (sx0 - 0.9f, d - T - 1.15f, w, d), seed, lit, door);
-        ChalkThings.Sign(r, new Vector3(door.Hi + 0.75f, 2.9f, 0f), dyes ? "dye house" : "loom house", seed, 1.2f);
-        ChalkParts.Bar(r, Iron, new Vector3(door.Lo - 0.4f, 2.6f, 0f), new Vector3(door.Lo - 0.4f, 2.6f, -0.45f), 0.04f);
-        ChalkParts.Lamp(r, new Vector3(door.Lo - 0.4f, 2.6f, -0.45f), 0.25f);
-        if (dyes) ChalkParts.Stack(r, new Vector3(0.5f, 0f, d - T - 0.9f), 0.9f, 0.8f, top + h.rise + 0.4f, seed);
-        r.Block(SolidShape.Box, White, new Vector3(0f, foot, 0f), new Vector3(w, up, d));
-        r.Block(SolidShape.Prism, ChalkParts.Straw, new Vector3(-0.5f, top - 0.2f, -0.6f), new Vector3(w + 0.5f, top + h.rise, d + 0.6f), 90f);
     }
 }

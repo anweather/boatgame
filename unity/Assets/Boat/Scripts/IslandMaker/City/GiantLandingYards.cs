@@ -296,6 +296,11 @@ public static class GiantLandingYards
             var low = Ground(height, at, turn);
             lay(what == 2 ? Washing(40 + n++, half, low) : Drying(40 + n++, half, low, what == 1), at, turn, 0.6f);
         }
+        BesideTheHouses(p, height, lay, n);
+    }
+
+    static void BesideTheHouses(GiantLandingPlan p, Func<Vector2, float> height, Func<KitRecipe, Vector2, float, float, bool> lay, int n)
+    {
         foreach (var b in p.buildings)
         {
             if (b.kit is GiantLandingKit.WellHouse or GiantLandingKit.BrowHouse) continue;

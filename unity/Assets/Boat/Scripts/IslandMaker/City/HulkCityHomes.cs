@@ -73,34 +73,19 @@ public static class HulkCityHomes
         r.waterline = h.depth * WaterShare;
         float street = r.waterline + StreetAbove;
         float hulkX = x0 - 0.9f - h.HalfWidth(4);
-        foreach (float s in new[] { -1f, 1f })
-        {
-            float hx = xc + s * (xc - hulkX);
-            for (int n = 0; n < 2; n++)
-            {
-                float hz = z0 + 0.5f + n * (h.length + 0.6f);
-                float deck = HulkCityHulls.Hull(r, h, hx, hz, h.depth, false, 0f, -1, 0, 3, -1);
-                float inner = xc + s * (need.x * 0.5f + 0.12f);
-                for (int k = 1; k <= 3; k++)
-                {
-                    float z = hz + h.length * k / 4f;
-                    Shore(r, new Vector3(hx + (inner - hx) * 0.45f, deck, z), new Vector3(inner, 3.2f, z));
-                }
-                KitParts.Lashing(r, new Vector3(hx, deck + 0.3f, hz + h.length + 0.3f), 0.25f, false);
-            }
-        }
+        HullsBeside(r, h, need, xc, z0, hulkX);
         KitParts.Decking(r, Worn, new Vector3(x0 - 0.8f, 0f, z0), need.x + 1.6f, YardRoom, DockFloor, 0.6f, true);
-        r.Begin(KitPart.Footing, Fresh);
-        for (float z = z0 + 1f; z < z1 - 0.5f; z += 2f)
-        {
-            r.Box(Tar, new Vector3(xc - 0.45f, DockFloor, z - 0.35f), new Vector3(xc + 0.45f, DockFloor + KeelBlock * 0.5f, z + 0.35f));
-            r.Box(Fresh, new Vector3(xc - 0.35f, DockFloor + KeelBlock * 0.5f, z - 0.3f), new Vector3(xc + 0.35f, keel, z + 0.3f));
-        }
-        for (float z = z0 + 4f; z < z1 - 3f; z += 6f)
-            foreach (float s in new[] { -1f, 1f })
-                Shore(r, new Vector3(xc + s * (need.x * 0.5f + 0.7f), DockFloor, z), new Vector3(xc + s * (need.x * 0.5f + 0.12f), 1.8f, z));
+        KeelBlocks(r, need, xc, z0, z1, keel);
         r.ShipOn(new Vector3(x0, keel, z0), new Vector3(x1, keel + need.y, z1));
         float headTo = z0 - 0.6f;
+        YardHeadDeck(r, w, xc, z1, street, headTo);
+        r.Block(SolidShape.Box, Tar, new Vector3(hulkX - h.HalfWidth(4), 0f, z0 + 0.5f), new Vector3(hulkX + h.HalfWidth(4), h.depth, z0 + 0.5f + 2f * h.length + 0.6f));
+        r.Block(SolidShape.Box, Tar, new Vector3(w - hulkX - h.HalfWidth(4), 0f, z0 + 0.5f), new Vector3(w - hulkX + h.HalfWidth(4), h.depth, z0 + 0.5f + 2f * h.length + 0.6f));
+        r.Block(SolidShape.Box, Worn, new Vector3(0.2f, 0f, 0.05f), new Vector3(w - 0.2f, street + 0.6f, headTo));
+    }
+
+    static void YardHeadDeck(KitRecipe r, float w, float xc, float z1, float street, float headTo)
+    {
         KitParts.Decking(r, Worn, new Vector3(0.2f, street - 0.08f, 0.05f), w - 0.4f, headTo - 0.05f, 0.08f, 0.35f, false);
         foreach (float x in new[] { 0.4f, w - 0.4f })
             foreach (float z in new[] { 0.4f, headTo - 0.3f })
@@ -131,9 +116,39 @@ public static class HulkCityHomes
             r.Add(SolidShape.Round, Tar, new Vector3(x, 0.3f, z1 + 1.2f), new Vector3(0.45f, 2f, 0.45f), Quaternion.Euler(90f, 0f, 0f));
         KitParts.Beam(r, Rope, new Vector3(0.4f, 0.55f, z1 + 1.2f), new Vector3(w - 0.4f, 0.55f, z1 + 1.2f), 0.04f);
         r.floor = 0f;
-        r.Block(SolidShape.Box, Tar, new Vector3(hulkX - h.HalfWidth(4), 0f, z0 + 0.5f), new Vector3(hulkX + h.HalfWidth(4), h.depth, z0 + 0.5f + 2f * h.length + 0.6f));
-        r.Block(SolidShape.Box, Tar, new Vector3(w - hulkX - h.HalfWidth(4), 0f, z0 + 0.5f), new Vector3(w - hulkX + h.HalfWidth(4), h.depth, z0 + 0.5f + 2f * h.length + 0.6f));
-        r.Block(SolidShape.Box, Worn, new Vector3(0.2f, 0f, 0.05f), new Vector3(w - 0.2f, street + 0.6f, headTo));
+    }
+
+    static void HullsBeside(KitRecipe r, KitHullLines h, Vector3 need, float xc, float z0, float hulkX)
+    {
+        foreach (float s in new[] { -1f, 1f })
+        {
+            float hx = xc + s * (xc - hulkX);
+            for (int n = 0; n < 2; n++)
+            {
+                float hz = z0 + 0.5f + n * (h.length + 0.6f);
+                float deck = HulkCityHulls.Hull(r, h, hx, hz, h.depth, false, 0f, -1, 0, 3, -1);
+                float inner = xc + s * (need.x * 0.5f + 0.12f);
+                for (int k = 1; k <= 3; k++)
+                {
+                    float z = hz + h.length * k / 4f;
+                    Shore(r, new Vector3(hx + (inner - hx) * 0.45f, deck, z), new Vector3(inner, 3.2f, z));
+                }
+                KitParts.Lashing(r, new Vector3(hx, deck + 0.3f, hz + h.length + 0.3f), 0.25f, false);
+            }
+        }
+    }
+
+    static void KeelBlocks(KitRecipe r, Vector3 need, float xc, float z0, float z1, float keel)
+    {
+        r.Begin(KitPart.Footing, Fresh);
+        for (float z = z0 + 1f; z < z1 - 0.5f; z += 2f)
+        {
+            r.Box(Tar, new Vector3(xc - 0.45f, DockFloor, z - 0.35f), new Vector3(xc + 0.45f, DockFloor + KeelBlock * 0.5f, z + 0.35f));
+            r.Box(Fresh, new Vector3(xc - 0.35f, DockFloor + KeelBlock * 0.5f, z - 0.3f), new Vector3(xc + 0.35f, keel, z + 0.3f));
+        }
+        for (float z = z0 + 4f; z < z1 - 3f; z += 6f)
+            foreach (float s in new[] { -1f, 1f })
+                Shore(r, new Vector3(xc + s * (need.x * 0.5f + 0.7f), DockFloor, z), new Vector3(xc + s * (need.x * 0.5f + 0.12f), 1.8f, z));
     }
 
     public static void GreatHull(KitRecipe r)
