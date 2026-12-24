@@ -36,6 +36,7 @@ Boats/KitShipLaid.cs
 Boats/Motor.cs
 Boats/Oars.cs
 Boats/PegPlan.cs
+Boats/PulledUp.cs
 Boats/RaftCrossBeams.cs
 Boats/RaftHem.cs
 Boats/RaftKeeps.cs

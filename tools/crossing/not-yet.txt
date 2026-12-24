@@ -53,7 +53,6 @@ Boats/LineChafe.cs
 Boats/MastLightning.cs
 Boats/MastLightnings.cs
 Boats/PartRoles.cs
-Boats/PulledUp.cs
 Boats/RaftFire.cs
 Boats/RaftFireMarks.cs
 Boats/RaftMade.cs
