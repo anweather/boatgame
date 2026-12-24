@@ -33,7 +33,7 @@ bool LandCloudNear(float2 xz)
 
 bool LandCloudsAlong(float2 from, float2 way)
 {
-    float4 reach = LandCloudsReach(), x = float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x) - from.x, z = float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y) - from.y;
+    float4 reach = LandCloudsReach(), z, x = LandCloudsFrom(from, z);
     float4 along = max(x * way.x + z * way.y, 0.0) / max(dot(way, way), 1e-8), aside = x - way.x * along, ahead = z - way.y * along, wide = reach + LandAskedOffRay;
     return any(reach > 0.0 && aside * aside + ahead * ahead < wide * wide);
 }

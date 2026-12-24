@@ -790,9 +790,15 @@ float3 UnderDeck(float3 d, float3 air, float3 sun, bool shutAsked, out DeckOnRay
 static bool LandCloudsOnRay = true, LandCloudHere = true;
 static float4 LandReachSquared = -1.0;
 
+float4 LandCloudsFrom(float2 xz, out float4 z)
+{
+    z = float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y) - xz.y;
+    return float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x) - xz.x;
+}
+
 float4 LandCloudsOff(float2 xz)
 {
-    float4 x = xz.x - float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x), z = xz.y - float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y);
+    float4 z, x = LandCloudsFrom(xz, z);
     return x * x + z * z;
 }
 
