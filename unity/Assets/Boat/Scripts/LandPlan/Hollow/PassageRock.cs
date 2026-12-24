@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class PassageRock
 {
-    public const float Cell = 4f, Beyond = 2.2f, Blend = 0.3f, Dry = -999f;
+    public const float Cell = 4f, Beyond = 2.2f, Blend = 0.3f, Dry = -999f, RoomTo = 1.95f, RoomFor = 0.53f;
 
     public readonly PassageNet net;
     readonly float west, south;
@@ -136,7 +136,7 @@ public sealed class PassageRock
         if (mine > -Beyond) air = Most(air, mine, Blend);
         foreach (int h in halls[cell]) air = Most(air, InHall(net.halls[h], x, y, z), Blend * 2f);
         if (air < -0.6f) return air;
-        foreach (int s in stones[cell]) air = Least(air, OffStone(net.stones[s], x, y, z), 0.12f);
+        foreach (int s in stones[cell]) air = Least(air, OffStone(net.stones[s], x, y, z), net.stones[s].kind == CaveStoneKind.Block ? 0.02f : 0.12f);
         return air;
     }
 
@@ -154,10 +154,22 @@ public sealed class PassageRock
         float ox = px - dx * t, oz = pz - dz * t, off = Mathf.Sqrt(ox * ox + oz * oz), half = w * 0.5f;
         if (off > half * 1.5f + Beyond) return -Beyond;
         float side = ox * dz - oz * dx >= 0f ? off : -off;
-        float rough = Mathf.Min(w * 0.085f, 0.3f), worn = rough * GorgeNoise.At(x / 1.9f, y / 1.5f, z / 1.9f, net.seed + 3) + rough * 0.45f * GorgeNoise.At(x / 0.62f, y / 0.5f, z / 0.62f, net.seed + 4);
+        float rough = Mathf.Min(w * 0.06f, 0.3f), worn = rough * GorgeNoise.At(x / 1.9f, y / 1.5f, z / 1.9f, net.seed + 3) + rough * 0.45f * GorgeNoise.At(x / 0.62f, y / 0.5f, z / 0.62f, net.seed + 4);
         float under = 0.05f * GorgeNoise.At(x / 0.9f, 2f, z / 0.9f, net.seed + 5) + 0.02f * GorgeNoise.At(x / 0.3f, 5f, z / 0.3f, net.seed + 6);
-        return Mathf.Max(-Beyond, Worn(passage.kind, side, h, half, high, x, y, z, worn, under));
+        float beds = CaveBeds.Out(x, y, z, net.seed) * Mathf.Min(w * StandsOut(passage.kind), 0.3f);
+        if (h < RoomTo) beds = Mathf.Min(beds, Mathf.Max(half - RoomFor, 0f));
+        if (passage.kind == PassageKind.Tube && high < RoomTo + 0.2f) beds = Mathf.Min(beds * 0.6f, 0f);
+        return Mathf.Max(-Beyond, Worn(passage.kind, side, h, half, high, x, y, z, worn - beds, under));
     }
+
+    static float StandsOut(PassageKind kind) => kind switch
+    {
+        PassageKind.Tube => 0.045f,
+        PassageKind.Crawl => 0.06f,
+        PassageKind.Squeeze => 0.07f,
+        PassageKind.Rift => 0.17f,
+        _ => 0.15f,
+    };
 
     float Worn(PassageKind kind, float side, float h, float half, float high, float x, float y, float z, float worn, float under)
     {
@@ -168,7 +180,7 @@ public sealed class PassageRock
             float round = 1f - Mathf.Sqrt(q * q + r * r);
             return Least(round * Mathf.Min(half, up) + worn, floor, 0.35f);
         }
-        if (kind == PassageKind.Crawl) return Least(Least(half - Mathf.Abs(side) + worn, floor, Mathf.Min(high, 0.3f)), high - h + worn * 0.3f, Mathf.Min(high, 0.3f));
+        if (kind == PassageKind.Crawl) return Least(Least(half - Mathf.Abs(side) + worn, floor, Mathf.Min(high, 0.3f)), high - h + worn * 0.2f, Mathf.Min(high, 0.3f));
         if (kind == PassageKind.Squeeze)
         {
             float lean = side - (h - 1f) * 0.07f;
@@ -181,7 +193,7 @@ public sealed class PassageRock
             return Least(Least(narrows - Mathf.Abs(bent) + worn, floor, 0.15f), high - h, 0.5f);
         }
         float ledge = 0.3f * half * GorgeNoise.At(x / 6f, y / 0.55f, z / 6f, net.seed + 8), sway = half * 0.5f * GorgeNoise.At(x / 4.2f, y / 1.9f, z / 4.2f, net.seed + 9) * Mathf.Clamp01((h - 1.4f) / 1.5f);
-        float slot = half - Mathf.Abs(side + sway) + worn + ledge * Mathf.Clamp01((h - 0.9f) * 0.8f);
+        float slot = half - Mathf.Abs(side + sway) + worn + ledge * 0.5f * Mathf.Clamp01((h - 0.9f) * 0.8f);
         if (kind == PassageKind.Keyhole)
         {
             float radius = Mathf.Max(half * 1.7f, high * 0.2f), top = high - radius * 0.72f, flat = Mathf.Sqrt(side * side / (radius * radius) + (h - top) * (h - top) / (radius * radius * 0.52f));
@@ -201,8 +213,26 @@ public sealed class PassageRock
         if (!(down ? first : last)) tall -= 1f;
         float past = Mathf.Max(low, tall);
         if (off > half + Beyond || past > Beyond) return -Beyond;
-        float flutes = half * 0.12f * GorgeNoise.At(x / 0.7f, y / 4f, z / 0.7f, net.seed + 10) + half * 0.1f * GorgeNoise.At(x / 1.6f, y / 1.1f, z / 1.6f, net.seed + 11);
-        return Mathf.Max(-Beyond, Least(half - off + flutes, -past, 0.3f));
+        float flutes = -CaveBeds.Out(x, y, z, net.seed) * half * 0.17f + half * 0.08f * GorgeNoise.At(x / 0.7f, y / 4f, z / 0.7f, net.seed + 10) + half * 0.1f * GorgeNoise.At(x / 1.6f, y / 1.1f, z / 1.6f, net.seed + 11);
+        return Mathf.Max(-Beyond, Least(half - off + flutes - Ledges(x, y, z), -past, 0.3f));
+    }
+
+    float Ledges(float x, float y, float z)
+    {
+        const float apart = 0.36f, wide = 0.23f;
+        foreach (var h in net.holds)
+        {
+            if (h.rope || y < h.from.y - 1f || y > h.to.y + 0.1f) continue;
+            float t = (y - h.from.y) / (h.to.y - h.from.y), dx = x - Mathf.LerpUnclamped(h.from.x, h.to.x, t), dz = z - Mathf.LerpUnclamped(h.from.z, h.to.z, t), u = dx * h.outward.z - dz * h.outward.x, out_ = dx * h.outward.x + dz * h.outward.z;
+            if (u < -0.62f || u > 0.62f || out_ < -0.6f || out_ > 0.6f) continue;
+            int column = Mathf.FloorToInt(u / wide);
+            float up = y / apart + 0.5f * (column & 1) + 0.24f * GorgeNoise.Hash(column, 2, 3, net.seed + 21);
+            int row = Mathf.FloorToInt(up);
+            float luck = GorgeNoise.Hash(column, row, 5, net.seed + 22), on = up - row, under = 0.35f + 0.35f * GorgeNoise.Hash(column, row, 6, net.seed + 22);
+            if (luck < 0.16f || on < under) return 0f;
+            return (0.08f + 0.1f * luck) * Mathf.Clamp01((on - under) / 0.22f) * Mathf.Clamp01((1f - on) / 0.08f);
+        }
+        return 0f;
     }
 
     float InHall(CaveHall hall, float x, float y, float z)
@@ -217,10 +247,17 @@ public sealed class PassageRock
         if (air < big * 2.5f)
         {
             air += big * GorgeNoise.At(x / 5.5f, y / 4f, z / 5.5f, net.seed + 12) + big * 0.5f * GorgeNoise.At(x / 2.1f, y / 1.3f, z / 2.1f, net.seed + 13) + 0.05f * GorgeNoise.At(x / 0.5f, y / 0.4f, z / 0.5f, net.seed + 14);
-            air += big * 0.35f * GorgeNoise.Block(x + z * 0.7f, y, 3.4f, 1.2f, 0.25f, net.seed + 15);
+            air -= Mathf.Min(big * 0.42f, 0.55f) * ByRope(x, z) * CaveBeds.Out(x, y, z, net.seed);
         }
         if (floor < 1.6f) floor -= hall.rough * (0.6f * GorgeNoise.At(x / 3.7f, 1f, z / 3.7f, net.seed + 16) + 0.18f * GorgeNoise.At(x / 1.1f, 1f, z / 1.1f, net.seed + 17)) + 0.02f * GorgeNoise.At(x / 0.3f, 1f, z / 0.3f, net.seed + 18);
         return Mathf.Max(-Beyond, Least(air, floor, 0.8f));
+    }
+
+    float ByRope(float x, float z)
+    {
+        float all = 1f;
+        foreach (var h in net.holds) if (h.rope) all = Mathf.Min(all, Mathf.Clamp01(Mathf.Sqrt((x - h.from.x) * (x - h.from.x) + (z - h.from.z) * (z - h.from.z)) - 0.9f));
+        return all;
     }
 
     float OffStone(CaveStone stone, float x, float y, float z)
@@ -238,10 +275,19 @@ public sealed class PassageRock
         }
         float c = Cos(stone.turn), s = Sin(stone.turn), lx = dx * c - dz * s, lz = dx * s + dz * c, ct = Cos(stone.tilt), st = Sin(stone.tilt), ly = dy * ct - lx * st;
         lx = lx * ct + dy * st;
-        float qx = Mathf.Abs(lx) - stone.half.x + 0.12f, qy = Mathf.Abs(ly) - stone.half.y + 0.12f, qz = Mathf.Abs(lz) - stone.half.z + 0.12f;
+        float qx = Mathf.Abs(lx) - stone.half.x, qy = Mathf.Abs(ly) - stone.half.y, qz = Mathf.Abs(lz) - stone.half.z;
         float ox = Mathf.Max(qx, 0f), oy = Mathf.Max(qy, 0f), oz = Mathf.Max(qz, 0f);
-        float box = Mathf.Sqrt(ox * ox + oy * oy + oz * oz) + Mathf.Min(Mathf.Max(qx, Mathf.Max(qy, qz)), 0f) - 0.12f;
-        return box + 0.09f * GorgeNoise.At(x / 0.8f, y / 0.8f, z / 0.8f, net.seed + 20);
+        float box = Mathf.Sqrt(ox * ox + oy * oy + oz * oz) + Mathf.Min(Mathf.Max(qx, Mathf.Max(qy, qz)), 0f);
+        if (box > 0.6f) return box;
+        int salt = Mathf.FloorToInt(stone.at.x * 7f) + Mathf.FloorToInt(stone.at.z * 13f) * 31;
+        float least = Mathf.Min(stone.half.x, Mathf.Min(stone.half.y, stone.half.z));
+        for (int cut = 0; cut < 5; cut++)
+        {
+            float nx = GorgeNoise.Hash(salt, cut, 1, 77) * 2f - 1f, ny = GorgeNoise.Hash(salt, cut, 2, 77) * 1.4f - 0.4f, nz = GorgeNoise.Hash(salt, cut, 3, 77) * 2f - 1f, m = Mathf.Sqrt(nx * nx + ny * ny + nz * nz) + 1e-4f;
+            float reach = (Mathf.Abs(nx) * stone.half.x + Mathf.Abs(ny) * stone.half.y + Mathf.Abs(nz) * stone.half.z) / m;
+            box = Mathf.Max(box, (lx * nx + ly * ny + lz * nz) / m - reach * (0.62f + 0.22f * GorgeNoise.Hash(salt, cut, 4, 77)));
+        }
+        return box + Mathf.Min(0.05f, least * 0.12f) * GorgeNoise.At(x / 0.5f, y / 0.3f, z / 0.5f, net.seed + 20);
     }
 
     static float Sin(float a) => a - a * a * a / 6f + a * a * a * a * a / 120f - a * a * a * a * a * a * a / 5040f;
@@ -281,7 +327,11 @@ public sealed class PassageRock
         return best;
     }
 
-    void Along(int n, float x, float z, out Vector3 on, out Vector3 way)
+    public WornPassage PassageOf(int step) => net.passages[ofPassage[step]];
+
+    public PassagePoint PointOf(int step) => net.passages[ofPassage[step]].points[ofStep[step]];
+
+    public void Along(int n, float x, float z, out Vector3 on, out Vector3 way)
     {
         var points = net.passages[ofPassage[n]].points;
         var a = points[ofStep[n]].at;

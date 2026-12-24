@@ -120,6 +120,7 @@
     <Compile Include="$(Game)LandPlan/Gorge/GorgeWater.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeWading.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/CaveBeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/WornPassage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowWayIn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageBody.cs" Link="Game/%(Filename)%(Extension)" />

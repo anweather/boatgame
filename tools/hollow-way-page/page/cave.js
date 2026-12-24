@@ -1,7 +1,10 @@
 // The rock as sent (told.json, skin-*.json): unpacked chunk by chunk, drawn as far as light reaches, laid into the torch's shadow on six sides, with the water, the things lying in it, the flames and the city's far lamps, in the order a picture needs them.
 import { eyeMatrix, linked, program, texture, told, within } from './walk/gl.js';
 import * as looks from './looks.js';
-import { Shapes, bundle, cairn, cord, heap, luck, oldOne, rope, rung } from './tubes.js';
+import { bedded, patterned } from './stone.js';
+import { Shapes, bundle, cairn, cord, heap, luck, oldOne, rope, straw } from './tubes.js';
+
+export const Stride = 20;
 
 export async function unpacked(texts) {
   const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
@@ -9,14 +12,14 @@ export async function unpacked(texts) {
 }
 
 export function chunkOf([x, y, z, n, tris, day, glow], from, o) {
-  const corners = new ArrayBuffer(n * 16), s = new Uint16Array(corners), b = new Uint8Array(corners), ends = new Uint16Array(tris * 3);
+  const corners = new ArrayBuffer(n * Stride), s = new Uint16Array(corners), b = new Uint8Array(corners), ends = new Uint16Array(tris * 3);
   const back = (v) => (v & 1 ? -(v + 1) / 2 : v / 2);
   for (let k = 0; k < 3; k++) {
-    for (let i = 0, was = 0; i < n; i++) s[i * 8 + k] = was = (was + back(from[o + i] | (from[o + n + i] << 8))) & 65535;
+    for (let i = 0, was = 0; i < n; i++) s[(i * Stride) / 2 + k] = was = (was + back(from[o + i] | (from[o + n + i] << 8))) & 65535;
     o += n * 2;
   }
-  for (let k = 0; k < 8; k++) {
-    for (let i = 0, was = 0; i < n; i++) b[i * 16 + 8 + k] = was = (was + back(from[o + i])) & 255;
+  for (let k = 6; k < Stride; k++) {
+    for (let i = 0, was = 0; i < n; i++) b[i * Stride + k] = was = (was + back(from[o + i])) & 255;
     o += n;
   }
   for (let i = 0, was = 0; i < ends.length; i++) ends[i] = was = (was + back(from[o + i] | (from[o + ends.length + i] << 8))) & 65535;
@@ -45,7 +48,7 @@ export function faceMatrix(at, [f, r, u], near = 0.05, far = 16) {
 }
 
 export class Cave {
-  constructor(gl, said, bytes, { shadowWide = 512, reach = 26 } = {}) {
+  constructor(gl, said, bytes, { shadowWide = 512, reach = 16 } = {}) {
     Object.assign(this, { gl, said, reach, shadowWide, counted: { draws: 0, triangles: 0 } });
     this.programs = Object.fromEntries(['rock', 'deep', 'thing', 'water', 'flame', 'outside', 'hall', 'lamps', 'beam'].map((k) => [k, linked(gl, program(gl, looks[k]))]));
     let o = 0;
@@ -60,6 +63,7 @@ export class Cave {
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, n, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
     gl.generateMipmap(gl.TEXTURE_3D);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    this.stone = { hollows: patterned(gl, 'hollows'), broken: patterned(gl, 'broken'), grit: patterned(gl, 'grain'), beds: bedded(gl, said.beds) };
     this.shadow = this.cube();
     this.things = this.shapes(this.lying());
     this.water = this.waters();
@@ -76,11 +80,15 @@ export class Cave {
     gl.bindBuffer(gl.ARRAY_BUFFER, a);
     gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
-    gl.vertexAttribIPointer(0, 3, gl.UNSIGNED_SHORT, 16, 0);
+    gl.vertexAttribIPointer(0, 3, gl.UNSIGNED_SHORT, Stride, 0);
     gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 4, gl.BYTE, true, 16, 8);
+    gl.vertexAttribPointer(1, 4, gl.BYTE, true, Stride, 8);
     gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 16, 12);
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, Stride, 12);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 2, gl.BYTE, true, Stride, 6);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, true, Stride, 16);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ends, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
@@ -138,10 +146,8 @@ export class Cave {
       put(part[Math.floor(part.length / 2)], 15, (s) => cord(s, part));
     }
     for (const h of this.said.holds) if (h.rope) put(h.from, 18, (s) => rope(s, [h.to[0], h.to[1] - 0.35, h.to[2] + 0.02], [h.from[0], h.from[1] - 1, h.from[2]]).tube([[0, -0.35, 0.02], [0, -0.18, 0.06], [0.01, -0.1, 0.2], [0, -0.13, 0.5], [-0.08, -0.2, 1.1], [-0.05, -0.24, 1.8], [-0.2, -0.24, 2.6]].map((d) => d.map((v, i) => v + h.to[i])), 0.016, [0.46, 0.36, 0.21, 0.05]));
-    for (let i = 0; i < this.said.rungs.length; i += 10) {
-      const some = this.said.rungs.slice(i, i + 10);
-      put(some[0][0], 16, (s) => some.forEach(([at, out, half]) => rung(s, at, out, half)));
-    }
+    const byPlace = Map.groupBy ? Map.groupBy(this.said.straws, ([at]) => `${at[0] >> 3} ${at[2] >> 3}`) : new Map([['all', this.said.straws]]);
+    for (const some of byPlace.values()) put(some[0][0], 13, (s) => some.forEach(([at, tall]) => straw(s, at, tall)));
     for (const { mark, at } of this.said.marks) put(at, 16, (s) => {
       if (mark === 'Torches') bundle(s, at, luck(at[0]) * 6);
       if (mark === 'Cairn') cairn(s, at);
@@ -239,7 +245,7 @@ export class Cave {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.sides[i]);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       this.use('deep', { seen, grain: this.said.grain, back: this.said.size * 0.05 });
-      for (const c of this.near(at, 12, seen, false)) {
+      for (const c of this.near(at, 9, seen, false)) {
         told(gl, this.programs.deep, { lo: c.lo });
         gl.bindVertexArray(c.vao);
         gl.drawElements(gl.TRIANGLES, c.count, gl.UNSIGNED_SHORT, 0);
@@ -306,7 +312,7 @@ export class Cave {
   draw({ eye, way, up, fov, wide, high, all, flames, shaft = 0, crowd, held = true }) {
     const gl = this.gl, aspect = wide / high, view = { ...eyeMatrix(eye, way, fov, aspect, 0.04, 330, up), eye, aspect };
     this.counted = { draws: 0, triangles: 0 };
-    const seenIn = { ...all, noises: this.noises, shadow: this.shadow, shaft: [414, 4, 62, shaft] };
+    const seenIn = { ...all, ...this.stone, noises: this.noises, shadow: this.shadow, shaft: [414, 4, 62, shaft] };
     if (all.shadowed) this.shade(all.shadowAt);
     const pools = this.water.filter((w) => w.rows && within(view.seen, w.lo, w.hi) && eye[1] > w.level + 0.05 && Math.hypot(Math.max(0, w.lo[0] - eye[0], eye[0] - w.hi[0]), Math.max(0, w.lo[2] - eye[2], eye[2] - w.hi[2])) < 14), pool = this.plain ? null : pools[0];
     gl.enable(gl.DEPTH_TEST);
@@ -321,7 +327,7 @@ export class Cave {
       gl.viewport(0, 0, w, h);
       gl.clearColor(...(pool.name === 'sea' && eye[0] < 26 ? [0.72, 0.8, 0.84] : [0, 0, 0]), 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      this.solid({ seen, eye: [eye[0], 2 * pool.level - eye[1], eye[2]], at: eye }, { ...seenIn, reach: 18 }, pool.level - 0.02, false);
+      this.solid({ seen, eye: [eye[0], 2 * pool.level - eye[1], eye[2]], at: eye }, { ...seenIn, reach: 13 }, pool.level - 0.02, false);
       this.fires({ ...view, seen }, flames, seenIn);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -330,7 +336,7 @@ export class Cave {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (eye[0] < 72) {
       gl.depthMask(false);
-      this.use('outside', { ...seenIn, back: view.back, inHall: 0, eye });
+      this.use('outside', { ...seenIn, back: view.back, eye });
       gl.bindVertexArray(this.empty);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.depthMask(true);

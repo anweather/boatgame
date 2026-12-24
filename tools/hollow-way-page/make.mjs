@@ -36,7 +36,7 @@ function make() {
   copyFileSync(join(build, 'rules.js'), join(out, 'rules.js'));
   copyFileSync(join(build, 'made/told.json'), join(out, 'told.json'));
   const people = Buffer.concat([0, 1].map((i) => Buffer.from(JSON.parse(readFileSync(join(root, `tools/walk-page/people/${i}.json`), 'utf8')), 'base64')));
-  const sent = { skin: parted('skin', gzipSync(readFileSync(join(build, 'made/skin.bin')), { level: 9 })), people: parted('people', people) };
+  const sent = { skin: parted('skin', gzipSync(readFileSync(join(build, 'made/skin.bin')), { level: 6 })), people: parted('people', people) };
   writeFileSync(join(out, 'sent.json'), JSON.stringify(sent));
 }
 

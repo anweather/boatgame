@@ -7,7 +7,8 @@ uniform float exposure, touch, clock;
 uniform highp samplerCubeShadow shadow;
 uniform vec3 shadowAt;
 uniform float shadowed;
-const vec3 Fire = vec3(1.0, 0.59, 0.27);
+const vec3 Fire = vec3(1.0, 0.66, 0.36);
+float falling(float strong, float d2) { return strong * exp(-d2 / 38.0) / (d2 + 0.22); }
 float grainOf(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float shade(vec3 p, vec3 n) {
   if (shadowed < 0.5) return 1.0;
@@ -15,7 +16,7 @@ float shade(vec3 p, vec3 n) {
   vec3 a = abs(way);
   float most = max(a.x, max(a.y, a.z)), near = 0.05, far = 16.0;
   if (most > far) return 0.0;
-  float deep = ((far + near) / (far - near) - 2.0 * far * near / (far - near) / (most * 0.985 - 0.012)) * 0.5 + 0.5, sum = 0.0, wide = 0.006 * most + 0.004;
+  float deep = ((far + near) / (far - near) - 2.0 * far * near / (far - near) / (most * 0.985 - 0.012)) * 0.5 + 0.5, sum = 0.0, wide = 0.012 * most + 0.012;
   float turn = grainOf(gl_FragCoord.xy) * 6.28;
   vec3 side = normalize(cross(way, abs(way.y) < 0.9 * most ? vec3(0, 1, 0) : vec3(1, 0, 0))), up = normalize(cross(side, way));
   for (int k = 0; k < 4; k++) {
@@ -31,13 +32,13 @@ vec3 torchlight(vec3 p, vec3 n, vec3 look, vec3 own, float open, float rough, fl
     if (strong <= 0.0) continue;
     vec3 to = torches[i].xyz - p;
     float d2 = dot(to, to), d = sqrt(d2);
-    if (d > 17.0) continue;
+    if (d > 15.0) continue;
     to /= d;
-    float falls = strong * exp(-d / 6.2) / (d2 + 1.1), lit = max(dot(n, to), 0.0), s = i == 0 ? shade(p, n) : 1.0;
+    float falls = falling(strong, d2), lit = max(dot(n, to), 0.0), s = i == 0 ? shade(p, n) : 1.0;
     vec3 half_ = normalize(to - look);
     float gloss = shine * pow(max(dot(n, half_), 0.0), rough) * (rough + 8.0) / 42.0;
     sum += Fire * falls * s * (own * lit + gloss * smoothstep(0.0, 0.2, lit) * (0.04 + 0.5 * pow(1.0 - max(dot(-look, n), 0.0), 4.0)));
-    sum += Fire * vec3(1.0, 0.86, 0.72) * own * strong * 0.05 * open * open * exp(-d / 3.6) / (0.8 + d2 * 0.32);
+    sum += Fire * vec3(1.0, 0.86, 0.72) * own * strong * 0.022 * open * open * exp(-d2 / 16.0) / (0.6 + d2 * 0.4);
   }
   return sum;
 }
@@ -57,27 +58,35 @@ uniform float grain, back;
 layout(location=0) in uvec3 corner;
 layout(location=1) in vec4 facing;
 layout(location=2) in vec4 looks;
+layout(location=3) in vec2 current;
+layout(location=4) in vec4 worked;
 out vec3 at, normal;
-out vec4 look;
+out vec4 look, work;
+out vec2 flow;
 out float open;
 void main() {
   at = lo - back + vec3(corner) * grain;
   normal = facing.xyz;
   open = facing.w < 0.0 ? 2.0 + facing.w : facing.w;
   look = looks;
+  work = worked;
+  flow = current;
   gl_Position = seen * vec4(at, 1.0);
 }`,
   frag: `
 precision highp sampler3D;
 ${light}
 uniform sampler3D noises;
+uniform sampler2D hollows, broken, grit, beds;
 uniform vec4 soot[10];
-uniform vec4 handsAt;
+uniform vec4 handsAt, below;
 uniform float under;
 in vec3 at, normal;
-in vec4 look;
+in vec4 look, work;
+in vec2 flow;
 in float open;
 out vec4 colour;
+const float Little = 0.42, Wide = 2.9, Faces = 1.7, Grain = 0.36;
 float hand(vec2 p, float turn) {
   float c = cos(turn), s = sin(turn);
   p = mat2(c, s, -s, c) * p;
@@ -90,30 +99,105 @@ float hand(vec2 p, float turn) {
   }
   return d;
 }
+const float Cobbles = 0.95, Clods = 0.6;
+struct Relief { vec2 slope; float high, paint, fine, vein; };
+vec4 laid(sampler2D from, vec2 uv, vec2 x, vec2 y, float size) { return textureGrad(from, uv / size, x / size, y / size); }
+Relief reliefOf(vec2 uv, vec2 x, vec2 y, vec3 kinds, float near, float floor_, float mud) {
+  Relief r = Relief(vec2(0.0), 0.0, 0.0, 0.0, 0.0);
+  if (kinds.x > 0.02) { vec4 t = laid(hollows, uv, x, y, Little); r.slope += (t.rg - 0.5) * 1.9 * kinds.x; r.high += t.b * 0.013 * kinds.x; r.paint += t.a * kinds.x; }
+  if (kinds.y > 0.02) { vec4 t = laid(hollows, uv, x, y, Wide); r.slope += (t.rg - 0.5) * 1.9 * kinds.y; r.high += t.b * 0.085 * kinds.y; r.paint += t.a * kinds.y; }
+  if (kinds.z > 0.02) { vec4 t = laid(broken, uv, x, y, Faces); r.slope += (t.rg - 0.5) * 2.3 * kinds.z; r.high += t.b * 0.09 * kinds.z; r.paint += t.a * kinds.z; }
+  if (floor_ > 0.02) { vec4 t = laid(hollows, uv.yx, x.yx, y.yx, Cobbles); r.slope -= (t.gr - 0.5) * 2.2 * floor_; r.high += (1.0 - t.b) * 0.04 * floor_; r.paint += t.a * floor_; }
+  if (mud > 0.02) { vec4 t = laid(broken, uv.yx, x.yx, y.yx, Clods); r.slope += (t.gr - 0.5) * 0.55 * mud; r.high += t.b * 0.02 * mud; r.paint += (0.3 + 0.4 * t.a) * mud; }
+  vec4 t = laid(grit, uv, x, y, Grain), g = laid(grit, uv.yx + 0.37, x.yx, y.yx, Grain * 4.3);
+  r.slope += (t.rg - 0.5) * 1.1 * near + (g.rg - 0.5) * 0.9;
+  r.fine = t.b * 0.6 + g.b * 0.4;
+  r.vein = mix(g.a, t.a, 0.4 * near);
+  return r;
+}
+float highAt(vec2 uv, vec2 x, vec2 y, vec3 kinds) {
+  if (kinds.x > max(kinds.y, kinds.z)) return laid(hollows, uv, x, y, Little).b * 0.013;
+  return kinds.y > kinds.z ? laid(hollows, uv, x, y, Wide).b * 0.085 : laid(broken, uv, x, y, Faces).b * 0.09;
+}
+float ownShade(vec2 uv, vec2 x, vec2 y, vec3 kinds, vec3 to, vec3 n, vec3 across, vec3 along) {
+  float up = max(dot(to, n), 0.06), deep = kinds.x > max(kinds.y, kinds.z) ? 0.013 : 0.085, here = highAt(uv, x, y, kinds), hides = 0.0;
+  vec2 way = vec2(dot(to, across), dot(to, along)) / up;
+  float most = min(deep / max(length(way) * deep, 1e-4), 1.0);
+  for (int k = 1; k <= 4; k++) {
+    float rise = deep * 0.9 * float(k * k) / 16.0;
+    hides = max(hides, (highAt(uv + way * rise, x, y, kinds) - here - rise) / (deep * 0.16));
+  }
+  return 1.0 - 0.85 * clamp(hides, 0.0, 1.0);
+}
 void main() {
   if (under > -90.0 && at.y < under) discard;
-  vec3 toEye = at - eye;
+  vec3 toEye = at - eye, dx = dFdx(at), dy = dFdy(at);
   float far = length(toEye);
-  vec3 way = toEye / far, n = normalize(normal);
-  vec4 big = texture(noises, at * 0.045), mid = texture(noises, at * vec3(0.17, 0.23, 0.17)), small = texture(noises, at * 0.62), fine = texture(noises, at * 2.3);
-  float close = exp(-far * 0.13), white = smoothstep(0.25, 0.75, look.x + (mid.a - 0.5) * 0.7), wet = clamp(look.y + (mid.a - 0.5) * 0.5, 0.0, 1.0), flat_ = smoothstep(0.55, 0.85, n.y);
-  vec4 grit = texture(noises, at * 7.1), dust = texture(noises, at * 19.0);
-  vec3 bent = (small.rgb - 0.5) * (1.05 - 0.75 * white) + (fine.rgb - 0.5) * 0.55 * close * (1.0 - 0.7 * white) + ((grit.rgb - 0.5) * 0.6 + (dust.rgb - 0.5) * 0.5 * close) * close * close * (1.0 - 0.7 * white) + (mid.rgb - 0.5) * 0.7;
-  float ripples = sin(at.y * 34.0 + mid.a * 9.0 + small.a * 4.0);
-  bent.y += white * (1.0 - flat_) * ripples * 0.2 * close;
-  n = normalize(n + bent - n * dot(bent, n));
-  float bed = smoothstep(0.34, 0.5, abs(fract(at.y * 0.62 + big.a * 1.7 + mid.a * 0.2) - 0.5));
-  vec3 own = mix(vec3(0.1, 0.095, 0.092), vec3(0.27, 0.245, 0.215), smoothstep(0.15, 0.95, mid.a * 0.65 + big.a * 0.75 - 0.2));
-  own *= mix(1.0, 0.55, bed * (1.0 - white)) * (0.6 + 0.8 * small.a) * (0.72 + 0.56 * fine.a) * (0.8 + 0.4 * grit.a) * (1.0 + (dust.a - 0.5) * 0.7 * close * close);
-  own = mix(own, vec3(0.19, 0.125, 0.08) * (0.65 + 0.7 * small.a), flat_ * (1.0 - white) * 0.75 * smoothstep(0.35, 0.65, big.a + small.a * 0.25));
-  own = mix(own, vec3(0.56, 0.51, 0.42) * (0.72 + 0.4 * mid.a), white);
-  if (at.x < 24.0) own = mix(own, vec3(0.07, 0.085, 0.05), smoothstep(1.2, 0.2, at.y) * (1.0 - flat_) * 0.8);
-  own *= mix(1.0, 0.55, wet * (1.0 - 0.5 * white));
+  vec3 way = toEye / far, smooth_ = normalize(normal), flat_ = normalize(cross(dx, dy));
+  if (dot(flat_, way) > 0.0) flat_ = -flat_;
+  vec3 n = normalize(mix(smooth_, flat_, smoothstep(0.86, 0.66, dot(smooth_, flat_)))), face = n;
+  vec4 big = texture(noises, at * 0.045), mid = texture(noises, at * vec3(0.17, 0.23, 0.17)), small = texture(noises, at * 0.62);
+  float near = exp(-far * 0.22), white = smoothstep(0.25, 0.75, look.x + (mid.a - 0.5) * 0.7), rag = texture(noises, at * 3.1).a - 0.5, mud = smoothstep(0.42, 0.56, work.z + (small.a - 0.5) * 0.45 + rag * 0.35), worn = clamp(work.w * 1.25 - 0.12 + (small.a - 0.5) * 0.3, 0.0, 1.0);
+  float runs = texture(noises, vec3(at.x * 0.7, at.y * 0.045, at.z * 0.7)).a, seeps = texture(noises, at * vec3(0.075, 0.05, 0.075)).a, steep = 1.0 - smoothstep(0.35, 0.8, abs(normalize(normal).y)), wet = smoothstep(0.445, 0.5, look.y * 0.3 + seeps * 0.62 + (runs - 0.5) * 0.5 * steep + (mid.a - 0.5) * 0.16 + rag * 0.07 + 0.01);
+  vec3 kinds = vec3(work.x, work.y * (1.0 - work.x), 0.0);
+  kinds.z = max(1.0 - kinds.x - kinds.y, 0.0);
+  kinds *= (1.0 - 0.85 * white) * (1.0 - 0.8 * mud) * (1.0 - 0.75 * worn);
+  float ground = smoothstep(0.72, 0.9, face.y) * (1.0 - white) * (1.0 - mud) * smoothstep(0.35, 0.6, mid.a * 0.6 + small.a * 0.5) * step(24.0, at.x);
+  kinds *= 1.0 - ground;
+  kinds.y = max(kinds.y, white * smoothstep(0.6, 0.85, face.y) * 0.8);
+  vec3 weigh = pow(abs(face), vec3(7.0));
+  weigh /= weigh.x + weigh.y + weigh.z;
+  weigh = max(weigh - 0.08, 0.0);
+  weigh /= weigh.x + weigh.y + weigh.z;
+  vec2 goes = vec2(flow.x < 0.0 ? -1.0 : 1.0, flow.y < 0.0 ? -1.0 : 1.0);
+  bool alongX = abs(flow.x) > abs(flow.y);
+  vec3 slope = vec3(0.0), across0, along0;
+  vec2 uv0, x0, y0;
+  float high = 0.0, paint = 0.0, fine = 0.0, vein = 0.0, most = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float w = weigh[k];
+    if (w <= 0.0) continue;
+    vec3 across = k == 0 ? vec3(0, 0, goes.y) : k == 2 ? vec3(goes.x, 0, 0) : alongX ? vec3(goes.x, 0, 0) : vec3(0, 0, goes.y), along = k != 1 ? vec3(0, 1, 0) : alongX ? vec3(0, 0, 1) : vec3(1, 0, 0);
+    vec2 uv = vec2(dot(at, across), dot(at, along)), x = vec2(dot(dx, across), dot(dx, along)), y = vec2(dot(dy, across), dot(dy, along));
+    Relief r = reliefOf(uv, x, y, kinds, near, ground, mud);
+    slope += (across * r.slope.x + along * r.slope.y) * w;
+    high += r.high * w;
+    paint += r.paint * w;
+    fine += r.fine * w;
+    vein += r.vein * w;
+    if (w > most) { most = w; uv0 = uv; x0 = x; y0 = y; across0 = across; along0 = along; }
+  }
+  vec4 bed = texelFetch(beds, ivec2(clamp((at.y + 14.0) / 96.0 * 2048.0, 0.0, 2047.0), 0), 0);
+  float wander = (small.a - 0.5) * 0.03 + (mid.a - 0.5) * 0.02, off = at.y + wander, lowGap = off - bed.x, highGap = bed.y - off, gap = min(abs(lowGap), abs(highGap)), parts = lowGap < highGap ? step(2.0, bed.z) : step(2.0, bed.w), tone = mod(bed.z, 2.0), side = 1.0 - smoothstep(0.55, 0.85, abs(face.y));
+  float bare = (1.0 - white) * (1.0 - mud) * (1.0 - 0.6 * worn), slot = parts * side * bare * smoothstep(0.46, 0.66, mid.a * 0.8 + small.a * 0.35), mouth = 0.002 + 0.013 * small.a * small.a + 0.004 * mid.a, seam = slot * smoothstep(mouth + 0.006 + far * 0.0015, mouth, gap);
+  slope.y += slot * (lowGap < highGap ? 1.0 : -1.0) * smoothstep(mouth * 3.0, mouth, gap) * 0.8;
+  float layers = fract(off * mix(23.0, 41.0, tone) + small.a * 0.8), thin = side * bare * step(0.55, tone) * smoothstep(0.06, 0.02, abs(layers - 0.5)) * exp(-far * 0.35);
+  vec2 knobCell = floor(vec2(uv0.x / 0.19, bed.x * 7.0)), knobLuck = vec2(grainOf(knobCell), grainOf(knobCell + 7.0));
+  vec2 knobOff = vec2(uv0.x - (knobCell.x + 0.5 + (knobLuck.x - 0.5) * 0.5) * 0.19, (at.y - mix(bed.x, bed.y, 0.45 + 0.2 * knobLuck.y)) * 1.7) + (vec2(small.r, small.g) - 0.5) * 0.07 + rag * 0.03;
+  float knobSize = 0.03 + 0.05 * knobLuck.y, knob = most > 0.7 && tone < 0.3 && knobLuck.x > 0.62 ? side * bare * smoothstep(knobSize, knobSize * 0.84, length(knobOff)) : 0.0;
+  if (knob > 0.0) slope = mix(slope, -(across0 * knobOff.x + along0 * knobOff.y) / knobSize * 1.1, knob * 0.8);
+  float gours = sin(at.y * 70.0 + mid.a * 14.0 + small.a * 6.0) * white * side;
+  slope *= mix(1.0, mix(0.7, 0.35, side), white) * (1.0 - 0.6 * worn);
+  slope.y -= gours * 0.22 * exp(-far * 0.3);
+  float rimmed = white * (1.0 - side);
+  slope += vec3(small.r - 0.5, 0.0, small.b - 0.5) * 0.7 * rimmed;
+  n = normalize(n - (slope - face * dot(slope, face)));
+  vec3 own = vec3(0.185, 0.19, 0.198) * mix(0.72, 1.25, tone) * (0.72 + 0.56 * mid.a) * (0.78 + 0.44 * paint) * (0.62 + 0.76 * fine);
+  own = mix(own, vec3(0.42, 0.42, 0.41), smoothstep(0.62, 0.82, vein) * 0.7 * bare);
+  own *= 1.0 - 0.18 * thin * side;
+  own = mix(own, vec3(0.4, 0.39, 0.37), knob * 0.8);
+  own = mix(own, vec3(0.05, 0.048, 0.05) * (0.7 + 0.8 * fine), knob * smoothstep(knobSize * 0.86, knobSize * 0.7, length(knobOff)));
+  own = mix(own, vec3(0.3, 0.295, 0.28) * (0.8 + 0.4 * fine), worn * 0.75);
+  own = mix(own, vec3(0.074, 0.062, 0.05) * (0.7 + 0.6 * paint) * (0.8 + 0.4 * fine), mud);
+  own = mix(own, vec3(0.47, 0.455, 0.42) * (0.72 + 0.4 * mid.a), white);
+  if (at.x < 24.0) own = mix(own, vec3(0.07, 0.085, 0.05), smoothstep(1.2, 0.2, at.y) * side * 0.8);
+  float cavity = clamp(high / max(0.013 * kinds.x + 0.085 * kinds.y + 0.09 * kinds.z, 0.004), 0.0, 1.0);
+  own *= (1.0 - 0.94 * seam) * mix(0.62, 1.1, mix(1.0, cavity, kinds.x + kinds.y + kinds.z)) * mix(1.0, mix(0.17, 0.55, white), wet * (1.0 - 0.5 * worn));
   for (int k = 0; k < 10; k++) {
     if (soot[k].w <= 0.0) continue;
-    vec3 off = at - soot[k].xyz;
-    off.y = off.y > 0.0 ? off.y * 0.42 : off.y * 1.4;
-    own *= 1.0 - 0.93 * smoothstep(0.24, 0.05, length(off) + (small.a - 0.5) * 0.13);
+    vec3 gone = at - soot[k].xyz;
+    gone.y = gone.y > 0.0 ? gone.y * 0.42 : gone.y * 1.4;
+    own *= 1.0 - 0.93 * smoothstep(0.24, 0.05, length(gone) + (small.a - 0.5) * 0.13);
   }
   if (handsAt.w > 0.0 && distance(at, handsAt.xyz) < 2.4) {
     vec2 p = vec2(at.z, at.y) - handsAt.zy;
@@ -121,15 +205,22 @@ void main() {
     float luck = grainOf(cell + 3.0), size = 0.72 + 0.4 * grainOf(cell + 9.0);
     vec2 q = p - place - (vec2(grainOf(cell + 5.0), luck) - 0.5) * 0.12;
     if (luck > 0.3 && length(place * vec2(0.62, 1.0)) < 0.95) {
-      float d = hand(q / size * vec2(grainOf(cell + 1.0) > 0.5 ? 1.0 : -1.0, 1.0), (luck - 0.6) * 1.4) * size, puff = smoothstep(0.12, 0.0, d + (fine.a - 0.5) * 0.06);
+      float d = hand(q / size * vec2(grainOf(cell + 1.0) > 0.5 ? 1.0 : -1.0, 1.0), (luck - 0.6) * 1.4) * size, puff = smoothstep(0.12, 0.0, d + (fine - 0.5) * 0.06);
       own = mix(own, luck > 0.62 ? vec3(0.34, 0.07, 0.035) : vec3(0.05, 0.04, 0.035), puff * smoothstep(-0.004, 0.004, d) * 0.92);
     }
   }
-  float day = look.z * look.z, glow = look.w * look.w;
-  vec3 c = torchlight(at, n, way, own, open, mix(18.0, 90.0, wet), wet * (0.75 + 0.5 * grit.a));
-  float faces = 0.75 + 0.5 * dot(n, normalize(normal));
+  own *= mix(1.0, 0.75 + 0.5 * paint, ground);
+  float day = look.z * look.z, glow = look.w * look.w, gloss = max(wet, max(worn * 0.55, knob * 0.7)) * (1.0 - 0.45 * mud), shut = 1.0;
+  if (torches[0].w > 0.0 && far < 7.0 && kinds.x + kinds.y + kinds.z > 0.15) shut = ownShade(uv0, x0, y0, kinds, normalize(torches[0].xyz - at), face, across0, along0);
+  vec3 c = torchlight(at, n, way, own, open, mix(26.0, 150.0, wet), gloss * (0.8 + 1.1 * fine)) * mix(1.0, shut, 0.8);
+  if (below.w > 0.0) {
+    vec3 up = below.xyz - at;
+    float d2 = dot(up, up), dance = texture(noises, vec3(at.x * 0.8 + clock * 0.11, at.y * 0.5, at.z * 0.8 - clock * 0.17)).a;
+    c += own * Fire * below.w * pow(dance, 3.0) * 1.6 * max(dot(n, up / sqrt(d2)), 0.0) / (d2 + 0.6);
+  }
+  float faces = 0.75 + 0.5 * dot(n, smooth_);
   c += own * faces * (dayTint * day * 3.0 + glowTint * glow * 3.2) * (0.35 + 0.65 * open);
-  c += wet * 0.06 * pow(1.0 - max(dot(-way, n), 0.0), 3.0) * (dayTint * day + glowTint * glow) * 2.0;
+  c += gloss * 0.09 * pow(1.0 - max(dot(-way, n), 0.0), 3.0) * (dayTint * day + glowTint * glow) * 2.0;
   c += own * touch * exp(-far * 1.5) * vec3(0.5, 0.62, 0.8) * open;
   colour = vec4(seenBy(fogged(c, far)), 1.0);
 }` };
@@ -172,7 +263,7 @@ void main() {
   vec3 n = normalize(normal), way = toEye / far;
   if (dot(n, way) > 0.0) n = -n;
   vec3 paint = own.rgb * (0.86 + 0.28 * grainOf(floor(at.xy * 90.0) + floor(at.z * 70.0)));
-  vec3 c = torchlight(at, n, way, paint, 0.8, 24.0, own.a) * mix(1.0, 0.34, held);
+  vec3 c = torchlight(at, n, way, paint, 0.8, 24.0, own.a) * mix(1.0, 0.13, held);
   c += paint * (dayTint * lit.x + glowTint * lit.y) * (0.6 + 0.4 * n.y);
   c += paint * touch * exp(-far * 1.5) * vec3(0.5, 0.62, 0.8);
   colour = vec4(seenBy(fogged(c, far)), 1.0);
@@ -261,7 +352,7 @@ out vec4 colour;
 void main() {
   if (halo > 0.5) {
     float d = length((uv - vec2(0.5, 0.42)) * 2.0);
-    colour = vec4(vec3(1.0, 0.5, 0.18) * strong * 0.2 * pow(max(1.0 - d, 0.0), 2.6), 0.0);
+    colour = vec4(vec3(1.0, 0.5, 0.18) * strong * 0.085 * pow(max(1.0 - d, 0.0), 2.6), 0.0);
     return;
   }
   vec2 p = vec2((uv.x - 0.5) * 2.0, uv.y);
@@ -283,12 +374,11 @@ void main() {
   frag: `
 ${light}
 uniform mat4 back;
-uniform float inHall;
 in vec2 uv;
 out vec4 colour;
 void main() {
   vec3 way = normalize((back * vec4(uv, 1.0, 1.0)).xyz - eye * 0.0), c = vec3(0.0);
-  if (inHall < 0.5) {
+  if (eye.x < 34.0 || way.y > 0.75) {
     float up = way.y;
     c = up > 0.0 ? mix(vec3(0.95, 0.97, 0.95), vec3(0.42, 0.58, 0.72), pow(clamp(up, 0.0, 1.0), 0.6)) * 2.2 : mix(vec3(0.6, 0.72, 0.74), vec3(0.09, 0.2, 0.23), clamp(-up * 5.0, 0.0, 1.0)) * 1.5;
   }

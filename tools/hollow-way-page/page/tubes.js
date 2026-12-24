@@ -126,12 +126,6 @@ export function rope(s, from, to) {
   return s;
 }
 
-export function rung(s, at, outward, half) {
-  const side = unit(cross([0, 1, 0], outward));
-  for (const [on, big] of [[-0.45, 0.9], [0.1, 1.15], [0.6, 0.75]]) s.ball(add(add(at, side, on * half), [0, 1, 0], (luck(at[1], on) - 0.6) * 0.035), [Math.abs(side[0]) * half * 0.75 * big + 0.07, 0.055 * big + 0.02, Math.abs(side[2]) * half * 0.75 * big + 0.07], [0.17, 0.15, 0.13, 0.35], 0.3, at[1] + on, 7);
-  return s;
-}
-
 export const pebble = (s, at, salt, size = 1) => s.ball([at[0], at[1] + 0.035 * size, at[2]], [0.085 * size, 0.042 * size, 0.07 * size], salt % 3 === 0 ? [0.6, 0.57, 0.5, 0.2] : Stone, 0.35, salt, 6);
 
 export function heap(s, at, many) {
@@ -165,4 +159,9 @@ export function oldOne(s, at) {
     for (let k = 0; k < 16; k++) s.tube([add(h, [0.75 + k * 0.1, -0.02 - k * 0.012, m * (0.27 - k * 0.015)]), add(h, [0.77 + k * 0.1, -0.15 - k * 0.01, m * (0.26 - k * 0.015)])], [0.022, 0.004], [0.75, 0.7, 0.58, 0.4], 5);
   }
   return s;
+}
+
+export function straw(s, at, tall) {
+  const lean = (luck(at[0], 7) - 0.5) * 0.01;
+  return s.tube([[at[0], at[1] + 0.03, at[2]], [at[0], at[1] - 0.02, at[2]], [at[0] + lean, at[1] - tall, at[2]]], [0.012, 0.0045, 0.0032], [0.66, 0.63, 0.56, 0.8], 5);
 }

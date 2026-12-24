@@ -66,6 +66,35 @@ public class HollowWayInTests
     }
 
     [Test]
+    public void TheLongWrongWayComesBackToTheForkFromAnotherSide()
+    {
+        Goes(At(new Vector3(214f, 1.2f, 83f)).To(217f, 1.2f, 86f).To(224f, 1.5f, 93f).To(228.5f, 2f, 102.5f).Through("the long way", false).To(214f, 1.2f, 83f), "the long way", 500f);
+        Goes(At(new Vector3(214f, 1.2f, 83f)).Through("the long way", true).To(228.5f, 2f, 102.5f), "the long way, backwards", 500f);
+    }
+
+    [Test]
+    public void ItsRingBringsOneBackToWhereOneWas()
+    {
+        var points = Rock.Value.net.Named("the long way").points;
+        var w = At(new Vector3(256f, 3f, 108f)).Through("the ring", false);
+        for (int i = points.Length - 1; i >= 0; i--) if (points[i].at.z > 115.5f) w.To(points[i].at + Vector3.up * 0.6f);
+        Goes(w, "round the ring", 200f);
+        Assert.Less(Vector3.Distance(w.body.at, new Vector3(262f, 3.4f, 117f)), 3f);
+    }
+
+    [Test]
+    public void OneBedLiesAtOneHeightEverywhereAndNoneIsThinnerThanAHand()
+    {
+        for (float y = -10f; y < 60f; y += 0.013f)
+        {
+            int bed = CaveBeds.At(y, HollowWayIn.Seed);
+            Assert.GreaterOrEqual(y, CaveBeds.Under(bed, HollowWayIn.Seed) - 1e-4f);
+            Assert.Less(y, CaveBeds.Under(bed + 1, HollowWayIn.Seed) + 1e-4f);
+            Assert.Greater(CaveBeds.Under(bed + 1, HollowWayIn.Seed) - CaveBeds.Under(bed, HollowWayIn.Seed), 0.1f);
+        }
+    }
+
+    [Test]
     public void TheWayRoundComesBackToTheBlackHallFromAbove()
     {
         var w = At(new Vector3(202f, 6.5f, 118f)).Through("the way round", false).Through("the balcony", true).To(166f, 1.4f, 86f).To(168f, 1.4f, 74f);
@@ -85,12 +114,12 @@ public class HollowWayInTests
     }
 
     [Test]
-    public void SomeSevenHundredMetresOfPassage()
+    public void SomeNineHundredMetresOfPassage()
     {
         var net = Rock.Value.net;
         float all = net.passages.Where(p => p.name != "the slit" && p.name != "the rill").Sum(p => p.Length) + 200f;
         TestContext.Out?.WriteLine($"{all:0} m with the halls, the right way's passages {net.passages.Where(p => p.right).Sum(p => p.Length):0} m");
-        Assert.That(all, Is.InRange(620f, 780f));
+        Assert.That(all, Is.InRange(780f, 1000f));
     }
 
     [Test]
@@ -148,7 +177,7 @@ public class HollowWayInTests
             }
         }
         foreach (var hall in rock.net.halls) if (hall.at.x < 309f) Assert.IsTrue(Seen(hall.at.x, hall.at.y + 1f, hall.at.z, 0.6f), hall.name);
-        foreach (string leg in new[] { "the breathing crack", "the way round", "the high way", "the wide way", "the crawl" })
+        foreach (string leg in new[] { "the breathing crack", "the long way", "the way round", "the high way", "the wide way", "the crawl" })
         {
             var p = rock.net.Named(leg).points;
             var mid = p[p.Length / 2].at;

@@ -52,6 +52,15 @@ function facesHold(a) {
   });
 }
 
+function clearOf(p, least) {
+  for (let turn = 0; turn < 3; turn++) {
+    const air = airAt(p);
+    if (air >= least) break;
+    p = add(p, arr(rock.Out(p[0], p[1], p[2], 0.05)), least - air);
+  }
+  return p;
+}
+
 function reachedBy(eye, way) {
   for (let on = 0.3; on < Arm; on += 0.05) {
     const p = add(eye, way, on);
@@ -207,6 +216,11 @@ function leanAt(p) {
   return [d.x, d.y * 0.25, d.z].map((v) => clamp(v * 0.85, -1.15, 1.15) * g);
 }
 
+function lit0(torches, eye) {
+  const [x, y, z, strong] = torches[0], water = strong > 0.5 ? rock.WaterAt(x, y - 0.5, z) : -999, deep = water > -900 ? water : strong > 0.5 ? rock.WaterAt(eye[0], eye[1] - 1, eye[2]) : -999;
+  return deep > -900 && y > deep ? [x, 2 * deep - y, z, strong] : [0, 0, 0, 0];
+}
+
 function lookAt(dt) {
   if (state.pose) return { eye: state.pose.eye, yaw: state.pose.yaw, pitch: state.pose.pitch, roll: 0 };
   const at = arr(body.at), walks = body.grounded ? Math.sin(state.bob * 2) * 0.014 : 0, eye = [at[0], body.Eye + walks, at[2]];
@@ -251,7 +265,8 @@ function frame(dt) {
   if (tip) {
     const goal = leanAt(eye), wind = state.pose ? [0, 0, 0] : [-body.vel.x * 0.28, 0, -body.vel.z * 0.28];
     state.lean = state.lean.map((v, i) => v + (clamp(goal[i] + wind[i], -1.2, 1.2) - v) * (1 - Math.exp(-dt * 4)));
-    torches.push([tip[0] + state.lean[0] * 0.08 + Math.sin(state.clock * 13) * 0.006, tip[1] + 0.1, tip[2] + state.lean[2] * 0.08 + Math.sin(state.clock * 17) * 0.006, strong]);
+    const flame = clearOf([tip[0] + state.lean[0] * 0.08 + Math.sin(state.clock * 13) * 0.012, tip[1] + 0.1 + Math.sin(state.clock * 8.3) * 0.008, tip[2] + state.lean[2] * 0.08 + Math.sin(state.clock * 17) * 0.012], 0.17);
+    torches.push([...flame, strong]);
     flames.push({ foot: tip, lean: state.lean, strong });
   } else torches.push([0, 0, 0, 0]);
   const people = friendsNow(dt, flames, torches);
@@ -262,14 +277,16 @@ function frame(dt) {
   }
   const day = dayAt(eye), glow = glowAt(eye), dark = strong <= 0 && torches.every((t) => t[3] < 1 || far(t, eye) > 7) && day < 0.02;
   state.touch += ((dark ? 0.16 : 0) - state.touch) * (1 - Math.exp(-dt / (dark ? 6 : 0.6)));
-  const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(3, 4.2, glow) * (strong > 0 ? clamp(0.22 + airAt(eye) * 0.42, body.holds ? 0.28 : 0.3, body.holds ? 0.4 : 1) : 1);
+  const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(1.4, 3.4, glow) * (strong > 0 ? clamp(0.3 + airAt(eye) * 0.5, 0.42, 1) : 1.8);
   state.exposure = state.pose ? wants : state.exposure + (wants - state.exposure) * (1 - Math.exp(-dt / (wants > state.exposure ? 2.6 : 0.5)));
+  const wetFloor = lit0(torches, eye);
   const soot = cave.said.soot.filter((p) => far(p, eye) < 16).sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 10), lit = torches.sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 4);
   while (lit.length < 4) lit.push([0, 0, 0, 0]);
   const ownHands = marks.find((m) => m.mark === 'Hands');
   const all = {
     eye, clock: state.clock, exposure: state.exposure, touch: state.touch, torches: new Float32Array(lit.flat()), dayTint: [0.72, 0.9, 1], glowTint: [1, 0.62, 0.3], lit: [day * 0.8, glow * 0.12, 0, 0],
     fog: [under ? 0.24 : 0.006, 0, 0, 0], fogTint: under ? [0.05, 0.24, 0.28].map((v) => v * (day + 0.01)) : [0, 0, 0], shadowed: lit[0][3] > 0.05 && !state.plain ? 1 : 0, shadowAt: lit[0].slice(0, 3),
+    below: wetFloor,
     soot: new Float32Array([...soot.flatMap((p) => [...p, 1]), ...Array((10 - soot.length) * 4).fill(0)]), handsAt: ownHands ? [...ownHands.at.slice(0, 1), ownHands.at[1] + 1.5, ownHands.at[2], 1] : [0, 0, 0, 0],
   };
   const drawn = cave.draw({
