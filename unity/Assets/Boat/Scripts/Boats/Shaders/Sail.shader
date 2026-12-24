@@ -89,6 +89,7 @@ Shader "Boat/Sail"
             KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
             #include "SailSeeThrough.hlsl"
             #include "SailCloth.hlsl"
+            #define KIT_CUT 1
             #define KIT_SURFACE_HOOK(input, s) ApplySailCloth(input.uv, s)
             #include "../../Materials/Shaders/KitPatches.hlsl"
 

@@ -150,7 +150,9 @@ void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surfa
     half cracks = saturate(crackLine * crackMask + glowPatch) * hot;
     surface.emission += KitFlame * embers * smoothstep(0.6, 0.95, burning) * (cracks * 2.4 + 0.012) * (0.4 + 0.6 * slow) * flicker;
     surface.emission += KitFlame * (1.0 - charLine) * (1.0 - hole) * embers * 1.5;
+    #ifdef KIT_CUT
     if (opens) clip(0.5 - hole);
+    #endif
     surface.albedo = lerp(surface.albedo, half3(0.012, 0.01, 0.009), hole);
     surface.smoothness *= 1.0 - hole;
 }

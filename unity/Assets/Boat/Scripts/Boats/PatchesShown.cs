@@ -67,6 +67,7 @@ public class PatchesShown : MonoBehaviour
         {
             Instance = null;
             KitPatches.Hide();
+            LooksCompiled.Cut(false);
         }
     }
 
@@ -83,6 +84,7 @@ public class PatchesShown : MonoBehaviour
         if (!shown)
         {
             KitPatches.Hide();
+            LooksCompiled.Cut(false);
             return;
         }
         if (Share == null || keeper != Shared.Keeper)
