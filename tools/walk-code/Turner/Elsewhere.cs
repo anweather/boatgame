@@ -261,6 +261,7 @@ public sealed partial class Writer
         if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
         string at = Expression(i.Instance);
+        if (whose == "Dictionary" && name == "TryRemove" && i.Arguments.Length == 2 && i.Arguments[1].Value is IDiscardOperation or IDeclarationExpressionOperation { Expression: IDiscardOperation }) return $"{at}.delete({Expression(i.Arguments[0].Value)})";
         if (whose is "Dictionary" or "Weak" && name == "TryGetValue")
         {
             var after = new List<string>();

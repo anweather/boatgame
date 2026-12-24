@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
 // Many things at once: rows, sequences that are worked out only as they are walked (Linq, yield), tables, sets, queues and stacks, each walked in .NET's own order. A sequence is walked afresh each time it is asked, as in C#.
@@ -34,6 +35,24 @@ public sealed partial class Writer
         return all.Length == 0 || all.Contains(null) ? null : string.Join(" && ", all);
     }
 
+    static bool SameByItsFields(INamedTypeSymbol own)
+    {
+        var said = own.GetMembers("Equals").OfType<IMethodSymbol>().FirstOrDefault(m => m.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(m.Parameters[0].Type, own));
+        if (said?.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not MethodDeclarationSyntax { ExpressionBody.Expression: { } sum }) return false;
+        var names = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic).Select(f => f.Name).ToHashSet();
+        var words = sum.DescendantTokens().Select(w => w.ValueText).ToArray();
+        return names.IsSubsetOf(words) && words.All(w => names.Contains(w) || w == said.Parameters[0].Name || w is "Equals" or "==" or "&&" or "." or "(" or ")");
+    }
+
+    static IEnumerable<string> PartsOf(INamedTypeSymbol own, string at)
+    {
+        foreach (var f in own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic))
+            if (f.AssociatedSymbol == null && (InPair(f.Type) || Kind(f.Type) == SpecialType.System_Single)) yield return $"{at}.{f.Name}";
+            else if (f.AssociatedSymbol == null && f.Type is INamedTypeSymbol { IsValueType: true, IsTupleType: false, IsGenericType: false } inner && Reached.Ours(inner) && SameByItsFields(inner))
+                foreach (string part in PartsOf(inner, $"{at}.{f.Name}")) yield return part;
+            else yield return null;
+    }
+
     static string Keyer(ITypeSymbol of)
     {
         if (KeyFine(of)) return "";
@@ -42,6 +61,8 @@ public sealed partial class Writer
             var parts = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic).ToArray();
             return parts.Length > 0 && parts.All(f => f.AssociatedSymbol == null && InPair(f.Type)) ? $"(k) => $together([{string.Join(", ", parts.Select(f => "k." + f.Name))}])" : null;
         }
+        if (of is INamedTypeSymbol { IsValueType: true, IsTupleType: false, IsGenericType: false } told && Reached.Ours(told) && SameByItsFields(told))
+            return PartsOf(told, "k").ToArray() is { Length: > 0 } all && !all.Contains(null) ? $"(k) => $together([{string.Join(", ", all)}])" : null;
         if (of is not INamedTypeSymbol { IsTupleType: true } pair) return null;
         return pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String) ? "JSON.stringify" : InPair(pair) ? "$together" : null;
     }

@@ -79,4 +79,4 @@ IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked a
 IslandMaker/City/Grounds/PeakSeats.cs asks the stair for its bed (PeakStair), which keeps the way it finds until it is asked again (Lazy)
 IslandMaker/City/Grounds/PeakMountain.cs is cut for the harbour, the landings and the stair (PeakSeats), which ask the stair for its bed
 Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
-Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
+Sky/TomorrowsKite.cs asks the weather, whose kinds are gathered by their types (WeatherKind: Type.GetConstructor, Activator); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
