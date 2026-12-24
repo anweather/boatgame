@@ -312,9 +312,9 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
         * RockSeen(2.1, footprint);
     col = lerp(col, col * half3(0.4, 0.41, 0.43), (tangle ? 0.75 : 0.45) * distant * smoothstep(0.12, 0.75, runs + 0.3 * broad) * upright0);
     float parts = 0.03 + 0.16 * footprint;
-    float upright = 1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(6.0, 15.0, 6.0) + 107.0)));
-    float level = 1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(12.0, 5.0, 12.0) + 109.0)));
-    float cracks = tangle ? max(upright, 0.8 * level) * RockSeen(5.0, footprint) * saturate(0.45 + 1.5 * RockNoise(world / 14.0 + 113.0)) : 0.0;
+    float standing = 1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(6.0, 15.0, 6.0) + 107.0)));
+    float lying = 1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(12.0, 5.0, 12.0) + 109.0)));
+    float cracks = tangle ? max(standing, 0.8 * lying) * RockSeen(5.0, footprint) * saturate(0.45 + 1.5 * RockNoise(world / 14.0 + 113.0)) : 0.0;
     col *= 1.0 - 0.42 * lerp(0.6, 1.0, saturate(footprint / 0.06)) * cracks * saturate(3.0 - 4.0 * n.y);
     col *= 1.0 - lerp(0.3, 0.42, distant) * smoothstep(5.0, 0.0, abs(c.over + 2.5 + 2.0 * patch)) * upright0;
     col *= lerp(0.72, 1.0, smoothstep(2.0, 17.0, above + 5.0 * patch));
