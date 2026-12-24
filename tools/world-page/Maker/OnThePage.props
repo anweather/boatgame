@@ -1,0 +1,7 @@
+<!-- What core/World changes when it is built for the world's page (-p:OnThePage=true, make.mjs): a browser's worker has one thread, so LowWork is the page's own. Everything else is the game's. -->
+<Project>
+  <ItemGroup>
+    <Compile Remove="$(Game)World/LowWork.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LowWork.cs" Link="Page/LowWork.cs" />
+  </ItemGroup>
+</Project>

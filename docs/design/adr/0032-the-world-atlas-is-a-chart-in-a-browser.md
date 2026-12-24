@@ -1,7 +1,7 @@
 # D32. The world atlas is a chart in a browser (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "let's see what it would take to get a medium fidelity html version of
-the generated world map")
+**Status:** Accepted (the user, 2026-12-23, #1710: for us who build, not for players; proposed 2026-11-23, "let's see what
+it would take to get a medium fidelity html version of the generated world map")
 
 - **Decision:** `dotnet run --project core/Islands -c Release -- atlas [seed] [folder]` renders every island of a
   world once from above (the island maker's own heights, grounds, crops and ways; its deep water clear), each at
@@ -19,3 +19,6 @@ the generated world map")
   lanes' routes round the land, the weather and the storms from the seed at the slider's hour, and the chart the
   players draw (D25's charted share) laid over the true one.
 - **Built by:** `core/Islands/Atlas.cs`, `tools/atlas/index.html`.
+- **Since 2026-12-24 (#1710):** `tools/world-page/`: any seed, made in the browser by the game's own C# compiled to WebAssembly, so
+  nothing is made beforehand; asked in plain words, and a passage timed by raft and ship. `tools/atlas/` stays, with its
+  drawn views of the sights, which the new page has not.

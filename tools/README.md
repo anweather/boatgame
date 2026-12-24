@@ -16,6 +16,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |
 | `atlas/` | the world's chart in a browser |
+| `world-page/` | any seed's whole world as a sea chart one asks and sails on, the game's own C# in the browser (D32); its page goes to `pages/world` |
 | `loop/` | the loop prototype, played by the computer and by hand |
 | `nature/` | the field guide's page |
 | `city/` | a great city's paper map: its island exported (`city/plan-export.mjs`, C131), the planner (`city/planner.html`, C132) and its pictures |
