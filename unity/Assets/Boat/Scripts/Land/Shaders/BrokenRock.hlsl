@@ -101,10 +101,12 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     half3 c = lerp(old, rust, soft * saturate(0.5 + 0.4 * broad)) * (column ? 0.55 + 0.75 * tone : 0.9 + 0.18 * tone);
     float beds = RockNoise(float3(p.x / 120.0, (p.y + 0.06 * p.x) / 4.2, p.z / 120.0));
     c *= 1.0 + 0.3 * broad + 0.2 * patch + 0.2 * beds;
+    float stony = 1.0;
     if (heap)
     {
         float2 big = RockStones(p.xz / 1.7 + 0.35 * patch), small = RockStones(p.xz / 0.6 + 9.0);
         float lying = saturate(n.y * 2.2 - 0.9), seenBig = RockSeen(1.7, footprint) * lying, seenSmall = RockSeen(0.6, footprint) * lying;
+        stony = lerp(1.0, (0.74 + 0.3 * smoothstep(0.0, 0.4, big.x)) * (0.82 + 0.3 * big.y), seenBig) * lerp(1.0, (0.5 + 0.55 * smoothstep(0.0, 0.35, small.x)) * (0.75 + 0.45 * small.y), 0.8 * seenSmall);
         c = lerp(old, pale, 0.12 + 0.3 * big.y * seenBig) * (0.6 + 0.28 * tone + 0.25 * patch) * lerp(1.0, 0.68 + 0.36 * smoothstep(0.0, 0.5, big.x), seenBig);
         c *= lerp(1.0, (0.7 + 0.5 * small.y) * (0.7 + 0.36 * smoothstep(0.0, 0.35, small.x)), 0.7 * seenSmall);
         c = lerp(c, half3(0.085, 0.066, 0.043) * (1.0 + 0.5 * grain + 0.3 * patch), (1.0 - fresh) * 0.62 * saturate(0.75 + 0.5 * broad - 0.45 * big.x * seenBig) * smoothstep(3.0, 7.0, p.y));
@@ -117,7 +119,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     clean = lerp(clean, dot(clean, 0.333) * half3(1.03, 1.0, 0.95), 0.35);
     float dust = fresh * smoothstep(0.35, 0.75, n.y + 0.12 * grain) * (heap ? 0.35 : 0.8);
     clean = lerp(clean, dot(pale, 0.333) * half3(1.42, 1.37, 1.27), dust);
-    c = lerp(c, clean, fresh * (soft > 0.5 && !heap ? 0.7 : 0.94));
+    c = lerp(c, clean * stony, fresh * (soft > 0.5 && !heap ? 0.7 : 0.94));
     float close = RockSeen(0.09, footprint), fine = 0.0;
     [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
     c *= 1.0 + 0.42 * grain + 0.3 * fine;

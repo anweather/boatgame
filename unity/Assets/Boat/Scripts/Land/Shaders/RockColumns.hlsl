@@ -326,8 +326,8 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     half3 ochre = lerp(half3(0.26, 0.19, 0.068), half3(0.215, 0.21, 0.125), saturate(0.55 + 0.6 * RockNoise(world / 3.7 + 21.0)));
     ochre = lerp(ochre, half3(0.205, 0.187, 0.115), distant);
     col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.48 * lichen);
-    half3 clean = half3(0.29, 0.281, 0.26) * lerp(1.0, clamp(dot(col, 3.0), 0.3, 1.35), lerp(0.35, 0.6, distant)) * (1.0 + 0.3 * shown * (c.own - 0.5) + 0.12 * patch + 0.3 * grain) * (1.0 - 0.3 * cracks);
-    clean = lerp(clean, half3(0.35, 0.339, 0.315), 0.7 * smoothstep(0.35, 0.75, n.y + 0.12 * grain));
+    half3 clean = lerp(half3(0.36, 0.349, 0.325), half3(0.31, 0.3, 0.278), distant) * lerp(1.0, clamp(dot(col, 3.0), 0.3, 1.35), lerp(0.15, 0.6, distant)) * (1.0 + 0.3 * shown * (c.own - 0.5) + 0.12 * patch + 0.3 * grain) * (1.0 - 0.3 * cracks);
+    clean = lerp(clean, half3(0.43, 0.417, 0.387), 0.7 * (1.0 - 0.6 * distant) * smoothstep(0.35, 0.75, n.y + 0.12 * grain));
     col = lerp(col, clean, 0.94 * fresh * lerp(1.0, saturate(0.72 + 0.8 * RockNoise(world / float3(4.5, 7.0, 4.5) + 131.0)), 0.7 * distant));
     float turf = smoothstep(0.62, 0.85, n.y + 0.16 * patch) * smoothstep(16.0, 24.0, above) * (1.0 - fresh);
     col = lerp(col, half3(0.095, 0.115, 0.036) * (1.0 + 0.5 * grain), turf);
