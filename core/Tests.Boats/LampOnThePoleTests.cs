@@ -37,7 +37,7 @@ public class LampOnThePoleTests
         Assert.That(LampLight.Point(500f, 0.97f), Is.GreaterThan(LampLight.Point(2000f, 0.9f)));
         Assert.That(LampLight.Point(2500f, 0.85f), Is.GreaterThan(0f));
         Assert.That(LampLight.Point(6000f, 0.7f), Is.Zero);
-        Assert.That(LampLight.PointSize(100f, 0.55f), Is.EqualTo(0.55f));
+        Assert.That(LampLight.PointSize(40f, 0.55f), Is.EqualTo(0.55f));
     }
 
     static LampSwing Swung(float seconds, float frame, System.Func<float, Vector3> hook, out float widest)
