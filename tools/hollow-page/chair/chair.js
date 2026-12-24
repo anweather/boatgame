@@ -19,7 +19,7 @@ function lightens(folk) {
 }
 
 export class Chair {
-  constructor({ hall, life, body, state, facts }) {
+  constructor({ hall, crowd, life, body, state, facts }) {
     Object.assign(this, { hall, life, body, state, facts, floor: life.floor, clock: 0, talk: -1, hands: 0, went: 0, gaits: new Map(), ring: document.getElementById('ring'), word: document.getElementById('word') });
     lightens(life.folk);
     const looks = facts.looks.map((l) => l.name), studs = Array.from({ length: 21 }, (_, i) => ({ x: Rule.NoonX - 16.5 + i * 1.65, great: i % 5 === 0 }));
@@ -43,6 +43,7 @@ export class Chair {
     life.strays = (at, side, own) => this.strays(at, side, own);
     life.parts = (p, want) => this.parts(p, want);
     this.again();
+    for (const f of [this.old, this.me, this.child, this.mate]) crowd.rowOf(f);
   }
 
   figure(which, size = 1) {
@@ -56,12 +57,14 @@ export class Chair {
     this.old ??= this.figure((l) => l.old, 0.97);
     this.me ??= this.figure((l) => /lake-hand/.test(named(l)));
     this.child ??= this.figure((l) => l.child);
+    this.mate ??= this.figure((l) => /crystal|smith/.test(named(l)));
     this.old.share = 1;
     Object.assign(this.child, { at: [-17.2, 1.7, 24.2], yaw: 1.85, share: 1 });
     this.child.does('pointing the way, standing');
     Object.assign(state, { at: 0, share: 1, sees: 3 });
     Object.assign(this, { talk: -1, two: null, told: false, drawn: null });
     this.body.home = null;
+    if (this.friend) this.friend.at = [Begins[0][0] + 0.6, 1.6, Begins[0][2] + 1.4];
     return Begins;
   }
 
@@ -70,9 +73,9 @@ export class Chair {
   }
 
   befriends() {
-    const { life, body, state } = this;
+    const { body, state } = this;
     if (this.friend) return void ((this.friend = null), (this.two = null));
-    this.friend = this.figure((l) => /crystal|smith/.test(life.folk.builds[l.build].name));
+    this.friend = this.mate;
     this.friend.at = [body.at[0] + Math.cos(state.yaw) * 1.1, body.at[1], body.at[2] - Math.sin(state.yaw) * 1.1];
     this.friend.share = 1;
   }

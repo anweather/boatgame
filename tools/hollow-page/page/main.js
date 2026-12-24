@@ -53,7 +53,7 @@ async function begin() {
   state.at = secondsOf(6.6);
   const Chair = await wants();
   if (Chair) {
-    chair = new Chair({ hall, life, body, state, facts: town.facts });
+    chair = new Chair({ hall, crowd, life, body, state, facts: town.facts });
     goes(...chair.again());
   }
   listed();
