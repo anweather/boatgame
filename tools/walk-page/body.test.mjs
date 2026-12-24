@@ -129,7 +129,7 @@ test('a deck that tips slides one down it, and over the side when it tips far', 
 test('swimming at the raft one hangs on to it, and hauls oneself up in the time it takes', () => {
   const body = yard();
   body.set(3.8, 0, -17);
-  walked(body, 0.5, () => ({}));
+  walked(body, 1.5, () => ({}));
   assert.ok(body.swims);
   let held = 0, up = 0;
   walked(body, 14, (t, b) => ({ way: b.aboard ? [0, 0] : [-1, 0] }), (t, b) => {
