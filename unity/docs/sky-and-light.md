@@ -790,7 +790,9 @@ from its middle))`. `TownInWorld` does, for a town over the clouds (`-town peak-
 - **Past 7 km** land is drawn squeezed onto a ball of 7 km (`EarthBent`), so its depth says nothing: there the look is walked over the mountain's own ground (`_MountainGround`, 192 by 192 heights, laid 4 rows a frame).
 - **The steps:** from 1.5 m at the eye, a tenth longer each metre, to the march's own; the last one cut at the rock; no blind first stride. Within 25 m of the eye the belt is 13 times as thick, so one sees 10 m in the thick of it; gone by 90 m.
 - **The lid** (`CloudLid`): a fair heap's top `h` becomes `0.056 (1 - exp(-h / 0.056))` of the layer, never over 1,950 m; whole within 22 km of the mountain, gone at 55. Storms go through it. The ceilings come down with it.
-- **What the mountain wears** (`MountainCloud.Wears`): the belt by the damp there (from 0.2, whole at 0.5) and the wind, the banner from 4 to 11 m/s, the rain under the belt from a damp of 0.55. Its own daytime cloud (`LandClouds`) is left out.
+- **What the mountain wears** (`MountainCloud.Wears`): the belt by the damp there (from 0.2, whole at 0.5) and the wind; a cap in a strong damp wind (10 to 13 m/s, the belt then a quarter), a banner in a strong dry one (8 to 13), as a plume on an ordinary day is taken for smoke; the rain under the belt from a damp of 0.55.
+- **The belt is a flat sheet, never a ball** (`MountainCloud.hlsl`, `BeltAt`): its floor level at the clouds' floor, 340 m thick and gently heaped, thicker before the wind, falling away behind, 1.1 km beyond the mountain before the wind and beside it, 3.3 km and torn behind it, up to half as much again when it is damp (`_MountainDay.x`).
+  From 25 km a thick cloud on a narrow mountain is a mushroom cloud, and nobody can unsee it (brief 393). Its own daytime cloud (`LandClouds`) is left out.
 
 Pictures and numbers: `docs/design/studies/clouds-before-land/README.md`; `tools/peak-bench/README.md` draws them.
 

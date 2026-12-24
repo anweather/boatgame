@@ -114,6 +114,7 @@ Far/ForestFar.cs
 Far/IWorldShape.cs
 Far/IslandFar.cs
 Far/SphereWorld.cs
+Far/ViewSums.cs
 Far/WorldShapes.cs
 Games/GameBoard.cs
 Games/Konane.cs

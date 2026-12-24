@@ -33,7 +33,7 @@ Metres are the town's own: x along the face to the east, up from the lift's floo
 | 9 | the reader's bench: 61.4, 27, 70.6 | The picture above. The cloud against the foot of the pinnacles |
 | 10 | the hung row: 155, 17, 94 | Look down between the houses: cloud, and no grey plain |
 
-Then from a boat, a kilometre off: a mountain of 2,430 m whose top is in the cloud.
+Then from a boat, 8 km off: a mountain of 3,230 m with a belt of cloud and some forty spires ([from the sea](../from-the-sea/README.md)).
 
 ## Is it fast enough
 

@@ -65,6 +65,8 @@ public sealed class IslandPlan
     public GrownHome Grown { get; private set; }
     public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }
+
+    public float Landmark { get; private set; }
     public IslandExtent Extent => Grown != null ? Grown.ExtentAt(centre) : new IslandExtent(centre, radius, stretch, turn, rough, reefAt, peak);
     public Vector2 AnchorShift { get; private set; }
     public Vector2 Anchor => centre + AnchorShift;
@@ -447,6 +449,8 @@ public sealed class IslandPlan
         p.Finish();
         p.half = stood.half;
         p.GridStep = stood.step;
+        p.Landmark = stood.seenTo;
+        p.planted = stood.planted;
         return p;
     }
 
