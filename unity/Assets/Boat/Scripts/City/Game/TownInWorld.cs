@@ -36,6 +36,7 @@ public sealed class TownInWorld : MonoBehaviour
         public TownIsle isle;
         public MadePlace place;
         public TownLift.Shapes lift;
+        public WayUpInPlay.Opened wayUp;
     }
 
     static Task<Opened> opening;
@@ -53,6 +54,7 @@ public sealed class TownInWorld : MonoBehaviour
     IEnumerator<int> laying;
     OverTheEdge edge;
     TownLift lift;
+    WayUpInPlay wayUp;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -79,7 +81,8 @@ public sealed class TownInWorld : MonoBehaviour
             return;
         }
         called = key.Replace('-', ' ');
-        opening = LowWork.Run(() => Open(file, spot));
+        var up = WayUpInPlay.Open(k => Path.Combine(Path.GetDirectoryName(file), k + Kind));
+        opening = LowWork.Run(() => Open(file, spot, up));
         overTheCloud = spot.OverTheCloud;
         middle = spot.centre;
         mountain = PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
@@ -98,11 +101,11 @@ public sealed class TownInWorld : MonoBehaviour
         });
     }
 
-    static Opened Open(string file, TownSpot spot)
+    static Opened Open(string file, TownSpot spot, WayUpInPlay.Opened up)
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place), wayUp = up };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
@@ -167,11 +170,12 @@ public sealed class TownInWorld : MonoBehaviour
         Instance = this;
         var o = opening.Result;
         transform.position = o.corner;
-        (start, land, isle) = (o.town.start, o.town.land, o.isle);
+        (start, land, isle) = (WayUpInPlay.Begins(o.town.start, o.wayUp), o.town.land, o.isle);
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
         edge = new OverTheEdge(o.place.lostUnder);
-        if (o.lift != null)
+        if (o.wayUp != null) wayUp = WayUpInPlay.Begin(transform, o.place, o.wayUp);
+        else if (o.lift != null)
         {
             lift = new GameObject("The lift").AddComponent<TownLift>();
             lift.transform.SetParent(transform, false);
@@ -179,6 +183,7 @@ public sealed class TownInWorld : MonoBehaviour
         }
         TownWalk.Here = InTown;
         TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
+        if (wayUp != null) wayUp.Walked();
     }
 
     void OnDestroy()
@@ -215,7 +220,7 @@ public sealed class TownInWorld : MonoBehaviour
     void Edge()
     {
         var s = LandCrew.Mine;
-        if (s == null || Arriving || lift != null && lift.Rides || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
+        if (s == null || Arriving || lift != null && lift.Rides || wayUp != null && !edge.Falls && wayUp.Bears(s.transform.position) || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
         if (!edge.Step(s.transform.position.y - Corner.y, GameClock.FrameTookSeconds)) return;
         s.Strand(Corner + start.stand, start.yaw);
         Debug.Log("TOWN set back where one begins from over the edge");
@@ -343,6 +348,7 @@ public sealed class TownInWorld : MonoBehaviour
             laid = new GameObject("Laid").AddComponent<TownLaid>();
             laid.transform.SetParent(transform, false);
             laying = laid.Laying(o.town, o.folk, at).GetEnumerator();
+            if (wayUp != null) wayUp.Stands(laid);
         }
         if (laying != null) Lay();
         laid.Cooked();
@@ -376,7 +382,7 @@ public sealed class TownInWorld : MonoBehaviour
         var burns = TownHours.At(hour);
         laid.At((int)TownHours.FolkAt(hour));
         CanopyLight.Burn(burns.lamps, burns.small, Daylight() * burns.windows, burns.bounce);
-        laid.Lit(at, burns.fire, burns.lamp);
+        if (wayUp == null || !wayUp.Elsewhere) laid.Lit(at, burns.fire, burns.lamp);
     }
 
     static readonly Vector3[] ways = { Vector3.up, Vector3.forward, Vector3.back, Vector3.left, Vector3.right };

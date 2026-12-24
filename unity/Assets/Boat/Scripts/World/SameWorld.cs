@@ -50,6 +50,7 @@ public static class SameWorld
         new("dinosaurs", "the island of dinosaurs"),
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
+        new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
@@ -95,7 +96,7 @@ public static class SameWorld
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "town-storm", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "keeps-itself", "city-heap", "city-weigh",
     };
 

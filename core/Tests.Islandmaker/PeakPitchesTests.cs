@@ -85,7 +85,8 @@ public class PeakPitchesTests
             foreach (float d in new[] { 0f, 100f, p.Length * 0.5f, p.Length })
             {
                 var stands = new Vector3(0.6f, 0f, -0.4f);
-                Assert.Less((p.Within(p.BasketAt(d) + stands) - stands).magnitude, 0.02f);
+                Assert.Less((p.Rides(p.BasketAt(d) + stands, Mathf.Clamp(d - 3f, 0f, p.Length)).Value - stands).magnitude, 0.02f, "told a little late");
+                Assert.IsNull(p.Rides(p.BasketAt(d) + new Vector3(p.open.x, 0f, p.open.y) * 1.6f, d));
                 Assert.IsTrue(p.Holds(d, p.BasketAt(d) + stands));
                 Assert.IsFalse(p.Holds(d, p.BasketAt(d) + new Vector3(p.open.x, 0f, p.open.y) * 1.6f));
             }

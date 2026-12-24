@@ -37,7 +37,7 @@ public static class PeakSeats
 
     static Shelf Quay(float x0, float x1, float z0, float z1, float high) => new(HarbourCorner.x + x0, HarbourCorner.x + x1, HarbourCorner.y + z0, HarbourCorner.y + z1, high);
 
-    public static readonly Seat Harbour = new(HarbourCorner, HarbourSize, Quay(57f, 126f, 41.6f, 62.6f, 1.6f), Quay(60f, 122f, 62.6f, 73.4f, 5.2f), Quay(66f, 112f, 73.4f, 84.4f, 9.5f));
+    public static readonly Seat Harbour = new(HarbourCorner, HarbourSize, Quay(57f, 126f, 41.6f, 62.6f, 1.7f), Quay(60f, 122f, 62.6f, 73.4f, 5.3f), Quay(66f, 112f, 73.4f, 84.4f, 9.6f));
     public static readonly Seat LowLanding = Round(Low, LowHigh), HighLanding = Round(High, HighHigh);
     public static readonly Seat[] All = { Harbour, LowLanding, HighLanding };
 

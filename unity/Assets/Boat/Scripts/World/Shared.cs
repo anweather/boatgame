@@ -64,6 +64,8 @@ public interface ISharedWorld
     void ShoreDeed(int thing, string boat, Vector3 at);
     void ClothTaken(string player);
     void SailTaken(int mast);
+    void BasketSaid(float[] told);
+    void BasketHand(int basket, int hands);
 }
 
 public interface ISharedDoors
@@ -139,6 +141,8 @@ public sealed class Alone : ISharedWorld
     public void ShoreDeed(int thing, string boat, Vector3 at) { }
     public void ClothTaken(string player) { }
     public void SailTaken(int mast) { }
+    public void BasketSaid(float[] told) { }
+    public void BasketHand(int basket, int hands) { }
 }
 
 public static class Shared
@@ -198,6 +202,9 @@ public static class Shared
     public static System.Action<int, string, Vector3> ShoreDone;
     public static System.Action<string> ClothAsked;
     public static System.Action<int> SailAsked;
+    public static System.Action<float[]> BasketTold;
+    public static System.Action<int, int, int> BasketAsked;
+    public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

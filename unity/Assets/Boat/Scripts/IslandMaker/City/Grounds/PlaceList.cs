@@ -118,6 +118,7 @@ public sealed class MadePlace
     public (Vector3 stand, Vector3 faces)? begins;
     public float lostUnder = float.NegativeInfinity;
     public PlaceLift lift;
+    public string standsOn;
     public Vector3[] eyes;
 
     readonly Lazy<SettlementPlan> plan;
@@ -170,6 +171,7 @@ public static class PlaceList
         IslandHomePlaces.Places,
         NearVillageMade.Places,
         PeakHangingGround.Places,
+        PeakStopGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

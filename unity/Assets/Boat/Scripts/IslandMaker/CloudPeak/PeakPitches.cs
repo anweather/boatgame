@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The three pitches of the lift from the harbour in the rain to the town above the clouds, on the game's own mountain (PeakMountain), in the town's own metres (up is measured from the town's zero, 2,225 m over the sea): where each basket stands at its foot and at its head, which way its open side faces, and the line its barrel runs beside it. A basket hangs on fixed ropes that go straight from foot to head, so where it is follows from how far it has climbed (CloudPeakLift); and from where somebody's feet are told to be, where in the basket they stand (Within).
+// The three pitches of the lift from the harbour in the rain to the town above the clouds, on the game's own mountain (PeakMountain), in the town's own metres (up is measured from the town's zero, 2,225 m over the sea): where each basket stands at its foot and at its head, which way its open side faces, and the line its barrel runs beside it. A basket hangs on fixed ropes that go straight from foot to head, so where it is follows from how far it has climbed (CloudPeakLift); and from where somebody's feet are told to be, where in the basket they stand (Rides).
 public sealed class PeakPitch
 {
     public const float Beside = 5f, HangsUnder = 3.5f, BarrelUnder = 2.6f, High = 2.6f, Low = -0.6f;
@@ -38,14 +38,19 @@ public sealed class PeakPitch
         return Mathf.Abs(at.x) < half && Mathf.Abs(at.z) < half && at.y > Low && at.y < High;
     }
 
-    public Vector3 Within(Vector3 feet)
-    {
-        var from = feet - BasketAt(Mathf.Clamp01((feet.y - foot.y) / (head.y - foot.y)) * Length);
-        float off = new Vector2(from.x, from.z).magnitude, most = PeakHangingWorks.BasketHalf * 1.4f;
-        return off > most ? new Vector3(from.x * most / off, from.y, from.z * most / off) : from;
-    }
-
     public CloudPeakLift Machine() => new() { length = Length, lean = Lean };
+
+    public const float Trails = 30f;
+
+    public Vector3? Rides(Vector3 feet, float climbed)
+    {
+        float to = Mathf.Clamp01((feet.y - foot.y) / (head.y - foot.y)) * Length;
+        if (Mathf.Abs(to - climbed) > Trails) return null;
+        var from = feet - BasketAt(to);
+        var at = Local(from);
+        const float half = PeakHangingWorks.BasketHalf + 0.2f;
+        return Mathf.Abs(at.x) < half && Mathf.Abs(at.z) < half && at.y > Low && at.y < High ? from : null;
+    }
 
     const float Sea = PeakMountain.Sea;
 

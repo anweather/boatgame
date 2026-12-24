@@ -19,3 +19,11 @@ IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is dra
 IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread
+IslandMaker/City/Grounds/WayUpRock.cs fills its table on many threads at once (LowWork), when first asked (Lazy)
+IslandMaker/City/Villages/WayUp.cs hands over a settlement plan of kit recipes, on which the turner falls over
+IslandMaker/City/WayUpHarbour.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/WayUpTrees.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/WayUpWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/Grounds/PeakStopGround.cs is the harbour's and the landings' line in the list of places, whose buildings and works are kit recipes, on which the turner falls over
+IslandMaker/City/Villages/PeakStops.cs hands over a settlement plan of kit recipes, on which the turner falls over
+IslandMaker/City/PeakStopWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over

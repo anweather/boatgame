@@ -264,7 +264,7 @@ public sealed class TownWalkedKept
         landed = feet.taken > 0;
         if (!landed) faults.Add(("start", "nobody can stand where one begins" + Why(stand), stand));
         var open = Open(out int n, Deep);
-        var berth = Enumerable.Range(0, open.Length).Where(k => open[k]).Select(k => new Vector2(land.farFrom + k % n * Grid, land.farFrom + k / n * Grid)).OrderBy(p => (p - new Vector2(stand.x, stand.z)).sqrMagnitude).First();
+        var berth = Enumerable.Range(0, open.Length).Where(k => open[k]).Select(k => new Vector2(land.farFrom + k % n * Grid, land.farFrom + k / n * Grid)).OrderBy(p => (p - new Vector2(stand.x, stand.z)).sqrMagnitude).DefaultIfEmpty(new Vector2(stand.x, stand.z)).First();
         var over = (berth - middle).normalized;
         town.start = new TownStart { stand = stand, yaw = Mathf.Atan2(faces.x - stand.x, faces.z - stand.z) * Mathf.Rad2Deg, berth = new Vector3(berth.x, land.sea + 0.1f, berth.y), berthYaw = Mathf.Atan2(-over.y, over.x) * Mathf.Rad2Deg, post = new Vector3(berth.x - over.x * RaftOff, land.sea + 0.6f, berth.y - over.y * RaftOff) };
     }

@@ -30,14 +30,11 @@ public sealed class TownLaid : MonoBehaviour
     public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye)
     {
         eye = transform.InverseTransformPoint(eye);
-        Shader.SetGlobalVector(PlaceId, transform.position);
-        Shader.SetGlobalFloat(TroddenId, 1f);
-        Shader.SetGlobalFloat(WetId, 1f);
         lamps = town.lamps;
-        CanopyLight.Show(lamps.canopies, lamps.lamps, lamps.grid, transform.position, TownLamps.LeastOpen);
+        Shows();
         Looks(town.land);
         Palette(town.looks);
-        if (ahead.Count == 0) CookAhead(town);
+        if (!town.ground.TrueForAll(p => ahead.ContainsKey(p))) CookAhead(town);
         yield return 0;
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))
         {
@@ -66,6 +63,16 @@ public sealed class TownLaid : MonoBehaviour
         Scattered(town.land);
         while (cooking.Count > 0) yield return 6;
         Done = true;
+    }
+
+    public bool Shows()
+    {
+        if (lamps == null) return false;
+        Shader.SetGlobalVector(PlaceId, transform.position);
+        Shader.SetGlobalFloat(TroddenId, 1f);
+        Shader.SetGlobalFloat(WetId, 1f);
+        CanopyLight.Show(lamps.canopies, lamps.lamps, lamps.grid, transform.position, TownLamps.LeastOpen);
+        return true;
     }
 
     public void Walkers(List<Vector3> into, List<Vector3> heading)
