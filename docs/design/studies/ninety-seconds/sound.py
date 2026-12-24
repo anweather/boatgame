@@ -79,7 +79,9 @@ def bed(name, t0, t1, db, comes=0.4, goes=0.4, low=None, high=None, pan=0.0, to=
 
 
 def one(name, take, t, db, pan=0.0, low=None, high=None, to=None, seconds=None):
-    from_, long_ = told[name]['takes'][take % len(told[name]['takes'])]
+    takes = told[name]['takes']
+    twice = 0.5 if sum(takes[-1]) > 1.5 * len(clip(name)) / Rate else 1
+    from_, long_ = (v * twice for v in takes[take % len(takes)])
     a = clip(name)[int(from_ * Rate) : int((from_ + min(long_, seconds or 99)) * Rate)].copy()
     n = min(len(a) // 3, int(0.04 * Rate))
     a[-n:] *= np.linspace(1, 0, n)[:, None]
@@ -157,11 +159,13 @@ a, b = shots['blue']
 bed('peak-edge', a, b + 0.1, -16, 0.6, 0.3, high=250)
 bed('peak-shore', a + 0.4, b + 0.3, -20, 2.5, 0.4, low=2500)
 
-a, b = shots['raft']
-bed('deep-laps', a - 0.05, b + 0.7, -11, 0.1, 0.2)
-bed('peak-shore', a, b, -21, 0.2, 0.3)
-one('peak-creak', 7, a + 0.9, -17, -0.3, seconds=1.6)
-one('dark-breath-in', 0, b - 0.9, -10)
+a, b = shots['mouth']
+bed('dark-sea', a - 0.05, b, -13, 0.1, 0.6, to=hall)
+bed('dark-lap', a, b, -15, 0.2, 0.3, to=close)
+one('dark-wade', 0, a + 0.8, -15, -0.2)
+one('dark-wade', 3, a + 2.2, -15, 0.2)
+one('dark-drop', 5, a + 1.6, -13, 0.4, to=hall)
+one('dark-breath-in', 0, b - 0.3, -11)
 
 a, b = shots['dive']
 under = a + 1.7
@@ -209,6 +213,13 @@ bed('dark-lap', a, b + 0.2, -17, 0.4, 0.3)
 one('peak-bird', 1, a + 0.9, -17, 0.4, seconds=4.0)
 one('dark-boat', 0, a + 2.9, -15, 0.2)
 
+a, b = shots['hangs']
+one('deep-shuts', 0, a - 0.05, -9)
+bed('deep-body', a, b, -18, 0.3, 0.1)
+bed('deep-crackle', a + 0.3, b, -14, 1.0, 0.1)
+one('deep-bubbles', 0, a + 0.9, -15, -0.3, low=4000)
+one('peak-creak', 6, a + 1.8, -18, 0.2, low=600, seconds=2.0, to=sea)
+
 a, b = shots['bell']
 bed('deep-pool', a, b + 0.1, -14, 0.2, 0.2)
 for k, t in enumerate((0.6, 2.4, 4.2)):
@@ -218,25 +229,22 @@ one('deep-breath-out', 1, a + 2.7, -15, to=close)
 one('deep-breath-in', 1, b - 1.1, -10, to=close)
 bed('deep-body', a + 0.5, b, -24, 2.0, 0.3)
 
-a, b = shots['past']
-one('deep-shuts', 0, a - 0.05, -8)
-bed('deep-body', a, shots['lamps'][0] + 0.3, -17, 0.3, 0.6)
-bed('deep-crackle', a + 0.3, shots['greets'][1] + 0.4, -13, 1.5, 1.0)
-one('deep-bubbles', 0, a + 0.9, -14, -0.3, low=4000)
+a, b = shots['lamps']
+last = shots['follows'][1]
+one('deep-shuts', 1, a - 0.05, -10)
+bed('deep-body', a, last + 0.6, -18, 0.3, 1.2)
+bed('deep-crackle', a + 0.3, last + 0.4, -13, 1.0, 1.0)
+two(a + 0.9, -19, -0.4, 1000, to=sea, seconds=1.9)
+hums(a + 3.4, Ground * 1.25, 1.0, -26, 0.4, 0.8, 0.5, 800, sea)
 one('deep-bubbles', 3, a + 2.6, -17, 0.2, low=4000)
 
-a, b = shots['lamps']
-bed('deep-body', a, shots['greets'][1] + 0.6, -20, 0.5, 1.2)
-two(a + 0.7, -19, -0.4, 1000, to=sea)
-hums(a + 3.6, Ground * 1.25, 1.5, -26, 0.4, 0.9, 0.5, 800, sea)
-one('deep-bubbles', 2, a + 3.1, -19, 0.3, low=3500)
-
-a, b = shots['greets']
-one('deep-bubbles', 4, a + 0.6, -18, -0.2, low=3500)
+a, b = shots['follows']
+one('deep-bubbles', 2, a + 0.5, -15, -0.3, low=3500)
+one('deep-bubbles', 4, a + 2.9, -18, -0.1, low=3500)
 for k in range(5):
-    one('deep-heart', k, a + 0.5 + k * 1.15, -15, low=300)
-two(b - 3.0, -15, -0.15, to=sea, seconds=3.0)
-hums(b + 0.75, Ground * Chord[2], 1.1, -10.5, 0.3, 1.45, 0.1, None, sea)
+    one('deep-heart', k, a + 0.5 + k * 1.2, -15, low=300)
+two(b - 3.1, -15, -0.15, to=sea, seconds=3.0)
+hums(b + 0.6, Ground * Chord[2], 1.25, -10.5, 0.3, 1.45, 0.1, None, sea)
 
 
 def answer(seconds, dull, before, seed):

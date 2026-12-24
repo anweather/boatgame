@@ -1,4 +1,4 @@
-# Lays the pictures film.mjs took and the sound sound.py mixed into the film: hard cuts, out of the dark at the start, two dips, and three words on black under the last note. A picture that is missing is the one before it. Usage: python3 cut.py <frames> <sound.wav> <film.mp4> [--crf 23] [--sheet sheet.jpg (twenty stills in order)]. Needs Pillow, numpy and ffmpeg.
+# Lays the pictures film.mjs took and the sound sound.py mixed into the film: hard cuts, out of the dark at the start, two dips, and three words on black under the last note. A picture that is missing is the one before it. Usage: python3 cut.py <frames> <sound.wav> <film.mp4> [--most 14.3 (megabytes)] [--sheet sheet.jpg (twenty stills in order)]. Needs Pillow, numpy and ffmpeg.
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -16,11 +16,11 @@ def taken(name, usual=None):
     return value
 
 
-crf, sheet = taken('--crf', '23'), taken('--sheet')
+most, sheet = float(taken('--most', 14.3)), taken('--sheet')
 frames, sound, film = args
 told = json.load(open(os.path.join(here, 'shots.json')))
 rate, Black, Words = told['rate'], 3.5, 'Above. Within. Below.'
-Comes, Goes = {'01-grey': (1.6, 0), '05-white': (0.35, 0), '09-crack': (0.25, 0)}, {'04-run': (0.35, 255), '08-dive': (0.35, 0), '16-greets': (0.45, 0)}
+Comes, Goes = {'01-grey': (1.6, 0), '05-white': (0.35, 0), '09-crack': (0.25, 0)}, {'04-run': (0.35, 255), '08-dive': (0.35, 0), '16-follows': (0.45, 0)}
 Light = {'05-white': 255}
 soft = lambda u: max(0.0, min(1.0, u)) ** 2 * (3 - 2 * max(0.0, min(1.0, u)))
 
@@ -55,7 +55,9 @@ def drawn(one):
 
 
 all_ = list(pictures())
-made = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', str(rate), '-i', '-', '-i', sound, '-c:v', 'libx264', '-preset', 'medium', '-crf', crf, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', film], stdin=subprocess.PIPE)
+seconds = len(all_) / rate + Black
+raw, bits = f'{film}.raw.mp4', int(most * 8e6 / seconds) - 132000
+made = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', str(rate), '-i', '-', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '6', '-pix_fmt', 'yuv420p', raw], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(3) as pool:
     for i in range(0, len(all_), 48):
         for data in pool.map(drawn, all_[i : i + 48]):
@@ -65,6 +67,11 @@ for i in range(round(Black * rate)):
 made.stdin.close()
 if made.wait():
     raise SystemExit('ffmpeg failed')
+small = ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', str(bits), '-maxrate', '3500k', '-bufsize', '7000k', '-passlogfile', f'{film}.pass']
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, *small, '-pass', '1', '-an', '-f', 'null', '-'], check=True)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-i', sound, *small, '-pass', '2', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-t', str(seconds), '-movflags', '+faststart', film], check=True)
+for f in (raw, f'{film}.pass-0.log', f'{film}.pass-0.log.mbtree'):
+    os.remove(f)
 print(f'{(len(all_) / rate + Black):.1f} s, {os.path.getsize(film) / 1e6:.1f} MB')
 if sheet:
     page = Image.new('RGB', (1600, 5 * 225))

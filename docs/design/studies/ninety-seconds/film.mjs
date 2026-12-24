@@ -110,6 +110,7 @@ const Pages = {
       for (let i = 0; i < 400 && w.state.left; i++) await window.really(30);
       if (!window.held) await window.holds();
       window.held = true;
+      Object.assign(w.state, { t: shot.hour ?? 0.4, want: shot.hour ?? 0.4, points: 0 });
       g.lonely = !!shot.lonely;
       g.begins();
       const mind = {}, rad = Math.PI / 180;
@@ -133,6 +134,7 @@ const Pages = {
       }
       window.poses = (s) => {
         const heading = g.swum ? 0 : g.w.heading, aside = (window.keyed(shot.keys, 'aside', s) ?? 0) * rad, up = (window.keyed(shot.keys, 'up', s) ?? 0) * rad;
+        w.state.evening?.turned(shot.hour ?? 0.4, Date.now() / 1000);
         Object.assign(w.state, { yaw: heading + aside + 0.006 * Math.sin(s * 0.83), pitch: up + 0.005 * Math.sin(s * 0.67), share: 1 });
         const runs = window.keyed(shot.keys, 'runs', s);
         if (runs) w.state.keys.add('KeyW');
@@ -202,8 +204,22 @@ const Pages = {
           const e = window.heads(shot, s);
           Object.assign(body, { at: v3([e.eye[0], e.eye[1] - 1.6, e.eye[2]]), high: shot.high ?? 1.72, turned: shot.turned ?? 0 });
           Object.assign(state, { pose: { eye: e.eye, yaw: e.yaw, pitch: e.pitch, torch: shot.torch !== 0 }, clock: state.clock + dt });
-        } else h.step(dt);
+        } else if (shot.eased) eases(dt);
+        else h.step(dt);
         if (shows) h.frame(dt);
+      };
+      const walked = [], Ahead = 14, at = () => {
+        const [x, , z] = h.arr(body.at);
+        return [x, body.Eye, z, state.yaw, state.pitch];
+      };
+      const eases = (dt) => {
+        while (walked.length < Ahead * 2 + 1) {
+          h.step(1 / 24);
+          walked.push(at());
+        }
+        const weighs = walked.map((_, i) => Math.exp(-(((i - Ahead) / 6) ** 2))), all = weighs.reduce((x, y) => x + y), [x, y, z, yaw, pitch] = walked[0].map((_, k) => walked.reduce((sum, w, i) => sum + w[k] * weighs[i], 0) / all);
+        state.pose = { eye: [x, y, z], yaw, pitch, torch: true };
+        if (dt > 0.01) walked.shift();
       };
       for (let i = 0; i < 3; i++) window.films(0, 1e-4, true);
     },
@@ -248,12 +264,12 @@ const jobs = told.shots.filter((s) => !only || only.includes(s.name)).map((shot)
   const count = Math.round(shot.seconds * Rate), folder = join(frames, shot.name), wants = stills ? Array.from({ length: stills }, (_, i) => Math.round((i / Math.max(1, stills - 1)) * (count - 1))) : Array.from({ length: count }, (_, i) => i).filter((i) => !half || i % 2 === 0);
   mkdirSync(folder, { recursive: true });
   return { shot, count, folder, wants: new Set(wants.filter((i) => !existsSync(join(folder, `${String(i).padStart(4, '0')}.jpg`)))) };
-}).filter((j) => j.wants.size);
+}).filter((j) => j.wants.size).sort((a, b) => Number(!!b.shot.town) - Number(!!a.shot.town));
 
 async function works() {
   const { chromium } = createRequire(import.meta.url)('playwright');
   while (jobs.length) {
-    const { shot, count, folder, wants } = jobs.shift(), kind = Pages[shot.page], site = await served(join(pages, kind.folder)), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    const { shot, count, folder, wants } = jobs.shift(), kind = Pages[shot.page], site = await served(join(pages, kind.folder)), browser = await chromium.launch({ handleSIGTERM: false, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     try {
       const page = await browser.newPage({ viewport: { width: wide, height: high } }), said = [];
       page.on('pageerror', (e) => said.push(e.message));
