@@ -183,7 +183,8 @@ public static class HulkLandingWorks
                 up[i, j] = g.turn * Vector3.up;
                 uv[i, j] = new Vector2(Mathf.Clamp(0.5f + 0.5f * x / half, 0.004f, 0.996f), (first + boards * j / (float)strips) / StreetPaint.Across);
             }
-        bool Gone(int j) => gaps && U(n, j, 9815) < 0.06f;
+        bool Rotten(int j) => U(n, j, 9815) < 0.045f;
+        bool Gone(int j) => gaps && j > 0 && j < boards - 1 && Rotten(j) && !Rotten(j - 1);
         g.Of(CityLooks.StreetSkin).Painted(p, up, uv, (_, j) => Gone(j));
         var edge = g.Of(OldPlank);
         var down = g.turn * Vector3.down * thick;
@@ -234,6 +235,7 @@ public static class HulkLandingWorks
         int posts = Mathf.Max(1, Mathf.RoundToInt(length / 2.6f));
         foreach (float x in new[] { -half, half })
         {
+            g.Rail(turn * new Vector3(x, 0f, 0f), turn * new Vector3(x, 0f, length));
             for (int k = 0; k <= posts; k++) RigShapes.Spar(g, turn * new Vector3(x, 0f, length * k / posts), turn * new Vector3(x, 0f, length * k / posts) + Vector3.up * 1.02f, 0.07f, 0.055f, OldPlank, 5);
             for (int k = 0; k < posts; k++)
                 foreach (float up in new[] { 0.55f, 0.98f }) RigShapes.Line(g, turn * new Vector3(x, 0f, length * k / posts) + Vector3.up * up, turn * new Vector3(x, 0f, length * (k + 1) / posts) + Vector3.up * up, 0.09f, 0.04f, 4);

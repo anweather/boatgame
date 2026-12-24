@@ -143,7 +143,7 @@ public partial class LooseThings
         var saved = new List<LooseSaved>();
         foreach (var x in All)
         {
-            if (x == null || !(x.OneHanded || x.IsTimber)) continue;
+            if (x == null || x.IsGuests || !(x.OneHanded || x.IsTimber)) continue;
             string boat = x.State == LooseState.Aboard && !LandFaces.Gone(x.On) && x.On != raft && keyOf != null ? keyOf(x.On) : null;
             bool aboard = x.State == LooseState.Aboard && !LandFaces.Gone(x.On) && (x.On == raft || !string.IsNullOrEmpty(boat));
             bool towed = !LandFaces.Gone(raft) && TowedBy(x) == raft;

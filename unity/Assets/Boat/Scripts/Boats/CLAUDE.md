@@ -311,6 +311,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   storm over the village with the raft tied (or laid untied) at the dock:
   its greatest tilt and roll, the bow's distance from the post, whether it
   capsized or the line let go, and whether the player stayed aboard.
+- **Its passengers' weight (#1627):** `Boat.Passengers`, a weight and a place each, weighed as the crew's are but never counted as crew
+  (nobody's hands; a moored ship goes on resting): the village's people and their things (`../City/Game/AboardInPlay.cs`).
 - **Its crew's weight (B27):** 75 kg each, weighed where they stand, their
   middle 0.55 m over the deck as they kneel, 0.36 sitting and 0.14 lying (`ICrew.Place`, `ICrew.High`,
   B120), a place off the deck taken as on its nearest edge (`BoatWeight.OnDeck`, B180); the hull's own

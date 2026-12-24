@@ -31,9 +31,10 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
   and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
   fine each way and halves the picture.
-- `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow,under-clear` (the last only with `--depth`); the sea mirrors the sky so drawn.
+- `--looks` is `all` of itself, every look of the sky and the sea as the game draws them (D65); `none` draws them as they were before (`-not all-looks`), or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,sunset-blue,afterglow,moon-silver,fog-drifts` (and `cirrus-combed`, which `all` leaves out) and `sea-blue,foam-torn,sea-glow,under-clear` (the last only with `--depth`); the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
 - With `sea-blue` and an eye over 9 m the sea is drawn by its `SEA_FROM_HIGH` variant, as in the game. `python3 corduroy.py a.png b.png` says how striped each picture's water is: the share of its pattern in one wave, and in one way (0.11 is no way at all).
+- `whale.mjs <views.json> <folder> [--only a,b] [--fine 1] [--part 0/4]` draws the whales (#1502) by the game's own shaders, stills and films' frames, many moments in one run (one process alone first after a shader changes: two compiling at once spoil each other); `Inputs/WhaleLaid.cs` says the `whale-` words. `whale-film.py` joins a film's frames with the game's sounds. No foam of the waves is laid.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
@@ -46,7 +47,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `--puffs smoke|cap|both` lays the village fire's smoke (its particle system said again in `Inputs/PuffsLaid.cs`, its noise a slow sway) and the home island's cloud cap
   (`ForestCap`'s own heaps) over the picture by `Smoke.shader` and `FarCap.shader` as they stand; no island stands under them and nothing solid hides them. `SEA_BENCH_PUFFS` names
   another checkout's `Scripts`, for a before and after. `--ambient 3.4` makes the sky's light on things as strong at a moonless midnight as the game's was measured (0.056, #1632).
-- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with `--looks all`, as `-all-looks` sets it, else 1. The films (`looks: "all"` in the plan, or `shadeKept`) and `steady.mjs --looks all` take it the same way.
+- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with every look, as the game has it, else 1. The films (`looks: "all"` in the plan, or `shadeKept`) and `steady.mjs --looks all` take it the same way.
 - `--glow 1 --thick 1` is `-sea-glow` and how thick the plankton are; `--torn 1` is `-foam-torn`.
 - `--beach home|coral|black` draws a beach of the game's own islands (the home island's, the wreck's cay, the forest island's cove) as the game makes them in the core:
   the ground, rocks and soft sand by `Land.shader` as it stands, the prints by `Footprint.shader`, 90 s of waves through `WetSand.compute`, palms,

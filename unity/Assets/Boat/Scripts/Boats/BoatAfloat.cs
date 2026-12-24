@@ -248,6 +248,7 @@ public sealed class BoatAfloat
             weight.Hull(a.HullMass, Local(b, a.dryCentre), b.Bilge.Mass, Local(b, b.Bilge.Centre), a.dryInertia, b.design.mass);
             foreach (var c in b.Crew) weight.Load(BoatWeight.CrewMass, Local(b, BoatWeight.CrewAt(BoatWeight.OnDeck(b.design, c.Place), c.High)));
             foreach (var load in b.Cargo) weight.Load(load.Mass, Local(b, load.transform.localPosition));
+            foreach (var (mass, at) in b.Passengers) weight.Load(mass, Local(b, at));
         }
         foreach (var beam in boat.Lashing.Beams) weight.Beam(Beam.Mass, beam.look.localPosition);
         weight.Sum();

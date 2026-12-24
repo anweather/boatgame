@@ -38,6 +38,8 @@ assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
+assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
+assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands
 assembly Boat.Trade      Scripts/Asks/Drawn/   trade
 assembly Boat.Meteor      Scripts/Meteor/       meteor
 assembly Boat.Player      Scripts/Play/         player planfaces
@@ -53,6 +55,8 @@ place Scripts/MadeIslands/  Boat.MadeIslands
 place Scripts/City/CityChecks.cs Boat.Measure
 place Scripts/Net/Net*Test.cs    Boat.NetRuns
 place Scripts/Net/VoiceMeter.cs  Boat.NetRuns
+place Scripts/Legend/Drawn/ Boat.LegendDrawn
+place Scripts/Legend/Shown/ Boat.LegendShown
 place Scripts/City/Look/    Boat.CityLook
 place Scripts/City/Faces/   Boat.CityFaces
 place Scripts/City/Scene/   Boat.CityScene

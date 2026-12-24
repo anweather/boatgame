@@ -55,13 +55,25 @@ public sealed class PackRush
         s = settings;
     }
 
+    public void From(in PackTold told)
+    {
+        Become(told.doing);
+        Since = told.since;
+        for (int k = 0; k < at.Length; k++)
+        {
+            at[k] = told.At(k);
+            heading[k] = new Vector2(Mathf.Sin(told.Turn(k)), Mathf.Cos(told.Turn(k)));
+            ways[k] = null;
+        }
+    }
+
     public Knock? Step(double world, float dt, float storm, SailorNear sailor, out int clicked)
     {
         clicked = -1;
         Since += dt;
         sinceLooked += dt;
         bool hunting = pack.Hunting(world, storm, out long hunt) && hunt != done;
-        bool barred = sailor.torch || sailor.aboard || sailor.depth > s.deepWater || !hunting;
+        bool barred = sailor.torch || sailor.aboard || sailor.depth > s.deepWater || !hunting || pack.Camp(sailor.at);
         switch (Doing)
         {
             case PackDoing.Hunting:

@@ -1,4 +1,4 @@
-// The foam torn from the waves (FoamTorn.cs, -foam-torn, off by default), as the sea's shader draws it from the square SeaFoam.compute's
+// The foam torn from the waves (FoamTorn.cs, -foam-torn, on since D65), as the sea's shader draws it from the square SeaFoam.compute's
 // StepTorn keeps (r the foam lying there, g how fresh it is, b the bubbles stirred under it, a what breaks this moment): a crest white
 // along its top in a ragged broken line, soft grey-white streaks dragged from it down the wave's back along the wind and fading along
 // their length, old foam in ragged patches full of holes, and the water round it stained turquoise by the bubbles under it. Every pattern

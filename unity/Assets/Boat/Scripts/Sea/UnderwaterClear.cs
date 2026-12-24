@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The water under the surface clear and lit, and the line crossed slowly (-under-clear [s], off by default, s its strength, 1 when no number follows; on with -all-looks): what the eye's own place under the sea gives Shaders/UnderClear.hlsl. The line stands on a lens a hand before the eye, so going under takes as long as the lens is tall; Side says whether the view is all over the water, all under it, or cut by it; the bed's depth round the eye says where the water is turquoise and where deep blue. Underwater.cs hands it over, and the sea bench does the same.
+// The water under the surface clear and lit, and the line crossed slowly (-under-clear, on with the other looks since D65; -not under-clear leaves it out, a number after it is its strength): what the eye's own place under the sea gives Shaders/UnderClear.hlsl. The line stands on a lens a hand before the eye, so going under takes as long as the lens is tall; Side says whether the view is all over the water, all under it, or cut by it; the bed's depth round the eye says where the water is turquoise and where deep blue. Underwater.cs hands it over, and the sea bench does the same.
 public static class UnderwaterClear
 {
     public const string Flag = "-under-clear";

@@ -55,6 +55,16 @@ public static class SameWorld
         new("beach-fire", "fires on the beach"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("deck-voice", "voices carrying along a deck"),
+        new("everybody-aboard", "the village's people carried in the ship"),
+        new("new-home", "the new home on the Evening Door"),
+        new("new-home-day", "the new home so many days old", true),
+        new("new-home-bare", "the new home with no timber brought"),
+        new("song-in-pieces", "the old song kept by people", true),
+        new("whales", "the whales"),
+        new("legends", "the giant bird and the glowing tracks"),
+        new("dinosaurs", "the island of dinosaurs"),
+        new("village-weather", "what the villages do in rain and storm"),
+        new("people-make-way", "people who step aside"),
     };
 
     public static readonly string[] TheHosts =
@@ -67,7 +77,7 @@ public static class SameWorld
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "fish-flick",
         "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
@@ -127,11 +137,21 @@ public static class SameWorld
         string plain = StartedBy(started);
         if (plain.Length == 0) return "";
         var on = new HashSet<string>(Words(plain));
-        var parts = AllNew.Parts.Where(p => Array.FindIndex(Starts, s => s.flag == p.flag) >= 0).Select(p => p.flag).ToList();
-        var left = parts.Where(p => !on.Contains(p)).ToList();
-        string rest = Text(Read(Words(plain), Starts).Where(s => !parts.Contains(s.of.flag)));
-        string all = AllNew.Flag + (left.Count > 0 ? " " + AllNew.Without + " " + string.Join(" ", left.Select(p => p.Substring(1))) : "") + (rest.Length > 0 ? " " + rest : "");
+        bool Missing(string flag) => !on.Contains(flag) && Array.FindIndex(Starts, s => s.flag == flag) >= 0;
+        var left = AllNew.Parts.Select(p => p.flag).Where(Missing).ToList();
+        left.AddRange(AllNew.Given(AllBut(left)).Where(Missing).ToList());
+        var brought = new HashSet<string>(AllNew.Given(AllBut(left)));
+        string rest = Text(Read(Words(plain), Starts).Where(s => s.value.Length > 0 || !brought.Contains(s.of.flag)));
+        string all = string.Join(" ", AllBut(left)) + (rest.Length > 0 ? " " + rest : "");
         return all.Length < plain.Length ? all : plain;
+    }
+
+    static string[] AllBut(List<string> left)
+    {
+        var words = new List<string> { AllNew.Flag };
+        if (left.Count > 0) words.Add(AllNew.Without);
+        words.AddRange(left.Select(flag => flag.Substring(1)));
+        return words.ToArray();
     }
 
     static string Named(List<string> names)

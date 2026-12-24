@@ -8,7 +8,7 @@ import { folder as valleyIsle } from '../make/valley-isle.mjs';
 
 const vendored = (f) => (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
 
-export const made = ['tools/atlas/out', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs', 'tools/sky-bench/build', 'tools/sea-bench/build', 'tools/ashore-bench/build'];
+export const made = ['tools/atlas/out', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs', 'tools/sky-bench/build', 'tools/sea-bench/build', 'tools/ashore-bench/build', 'tools/walk-page/out'];
 export const elsewhere = ['tools/workers/', 'tools/probe.sh'];
 export const gone = ['tools/tour.sh', 'tools/cost.sh', 'tools/sky.sh', 'tools/lint.mjs'];
 const history = /^(docs\/backlog\/[A-Z]+[0-9]+-[^/]*\.md$|docs\/backlog\/LOG\.md|docs\/backlog\/tasks\.json|docs\/BACKLOG\.md|docs\/design\/studies\/|docs\/play\/|docs\/design\/reports\/|docs\/design\/research_notes\/|docs\/work\/kickoff\.md|docs\/backlog\/pictures\/|docs\/backlog\/issues\.json)/;

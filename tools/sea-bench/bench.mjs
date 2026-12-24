@@ -64,6 +64,14 @@ function compiledAlone(t, keyword) {
     dxc(near, 'ps', entry, `${name}.frag.spv`);
     reflects[name] = reflect(`${name}.frag.spv`);
   }
+  for (const [name, file] of [['whale', 'Whale.shader'], ['spout', 'WhaleSpout.shader']]) {
+    const from = join(scripts, 'Life/Shaders'), made = passProgram(readFileSync(join(from, file), 'utf8'), 0);
+    writeFileSync(join(out, `${name}-pass.hlsl`), made.text);
+    dxc(join(out, `${name}-pass.hlsl`), 'vs', made.vertex, `${name}.vert.spv`, ['-I', from]);
+    dxc(join(out, `${name}-pass.hlsl`), 'ps', made.fragment, `${name}.frag.spv`, ['-I', from]);
+    reflects[name] = reflect(`${name}.vert.spv`);
+    reflects[`${name}Seen`] = reflect(`${name}.frag.spv`);
+  }
   const spray = passProgram(readFileSync(join(seaShaders, 'Spray.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'spray-pass.hlsl'), `${spray.text}\n${readFileSync(join(here, 'spray.hlsl'), 'utf8')}`);
   for (const [name, defines] of Object.entries(sprayKinds)) {
@@ -86,7 +94,7 @@ function compiledAlone(t, keyword) {
   return reflects;
 }
 
-const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-D', 'SEA_LEE=1', '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
+const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-D', 'SEA_LEE=1', '-D', 'SEA_MET=1', '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, Math.max(g._BeachLook?.[0] ?? 0, g._UnderClear?.[0] ?? 0, g._AirAloft?.[0] ?? 0), g._DuskSteady?.[0] ?? 0);
 
@@ -493,7 +501,7 @@ export function options(args) {
   const [width, height] = (value('size') ?? '1280x720').split('x').map(Number);
   if (!(width > 0 && height > 0)) throw new Error('--size is <width>x<height>');
   const v = { width, height, keep, dry, sets, more };
-  for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: '', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
+  for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: 'all', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1, ambient: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   v.under = more.depth !== undefined;
   v.skyStill = value('sky-still');
@@ -522,7 +530,7 @@ export function options(args) {
 
 const usage = `usage, from the repository's root:
   node tools/sea-bench/bench.mjs draw --out <file.png> [--look noon|low|overcast|gale] [--hour 12] [--weather wind=4 | humidity=0.8,overcast=0.8]
-       [--looks all|cloud-fluff,sea-blue] [--yaw 81|sun|moon|moon+90] [--month 0.5] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
+       [--looks all|none|cloud-fluff,sea-blue] [--yaw 81|sun|moon|moon+90] [--month 0.5] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
        [--foam played|held] [--foam-seconds 20] [--foam-step 0.1] [--still 0] [--breeze 1] [--shade-kept 0] [--spray 1 (2: as without -foam-torn)] [--puffs smoke|cap|both] [--ambient 1] [--set _Name=a,b,c ...] [--keep]
        [--fine 2] [--land <folder made by e1625 land>, which says the eye]
   node tools/sea-bench/bench.mjs compare <ours.png> <golden.jpg> <out.jpg> [--from <share from the top>] [--without left,top,right,bottom ...]`;

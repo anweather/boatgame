@@ -196,6 +196,74 @@ public static partial class IslandPlantShapes
         return b.Done(0.22f);
     }
 
+    static ForestShapes.Shape Snag(int shape, Level level)
+    {
+        var b = new PlantBrush(24700 + shape * 71);
+        float high = shape == 3 ? 15f : 11f;
+        var trunk = new[] { V(0f, -0.3f, 0f), V(0f, 2f, 0f), V(0.2f, high * 0.5f, 0.1f), V(0.45f, high * 0.94f, 0.2f), V(0.7f, high, 0.1f) };
+        b.Tube(trunk, new[] { 1.0f, 0.74f, 0.55f, 0.4f, 0.08f }, By(level, 9, 6, 4), GiantBarkLow, RubbedBark, 0.16f);
+        for (int k = 0; k < By(level, 9, 7, 5); k++)
+        {
+            float a = k * 2.39996f + shape, up = Mathf.Lerp(high * 0.35f, high * 0.9f, k / 8f), l = b.U(0.9f, 3.4f);
+            var from = V(0.2f * up / high, up, 0.1f);
+            var on = from + V(Mathf.Sin(a) * l, l * b.U(0.2f, 0.9f), Mathf.Cos(a) * l);
+            b.Stem(from, on, 0.13f, RubbedBark);
+            if (level != Level.Far) b.Stem(on, on + V(b.U(-0.5f, 0.5f), b.U(-0.9f, 0.2f), b.U(-0.5f, 0.5f)), 0.06f, TornBark);
+        }
+        return b.Done(0.1f);
+    }
+
+    static ForestShapes.Shape BrowsedTree(int shape, Level level)
+    {
+        if (shape > 2) return Snag(shape, level);
+        var b = new PlantBrush(24100 + shape * 71);
+        float high = shape == 0 ? 29f : shape == 1 ? 27f : 31f, line = high * 0.76f, bend = shape - 1f;
+        var trunk = new[] { V(0f, -0.3f, 0f), V(0f, 2f, 0f), V(0.25f * bend, high * 0.25f, 0.15f), V(0.5f * bend, high * 0.5f, 0.2f), V(0.35f * bend, high * 0.74f, 0f), V(0.3f * bend, high * 0.9f, 0f) };
+        Vector3 On(float up)
+        {
+            int k = 1;
+            while (k < trunk.Length - 1 && trunk[k].y < up) k++;
+            return Vector3.Lerp(trunk[k - 1], trunk[k], (up - trunk[k - 1].y) / (trunk[k].y - trunk[k - 1].y));
+        }
+        if (level == Level.Far) b.Stem(V(0f, 0f, 0f), trunk[5], 0.62f, RubbedBark);
+        else
+        {
+            b.Tube(trunk, new[] { 1.05f, 0.82f, 0.68f, 0.56f, 0.42f, 0.2f }, By(level, 9, 6, 3), GiantBarkLow, RubbedBark, 0.12f);
+            int fins = By(level, 6, 4, 0);
+            for (int k = 0; k < fins; k++)
+            {
+                float a = k * 2f * Mathf.PI / fins + 0.4f * shape;
+                Vector3 w = V(Mathf.Sin(a), 0f, Mathf.Cos(a)), side = V(w.z, 0f, -w.x), tip = w * b.U(1.9f, 2.6f) + V(0f, -0.25f, 0f), up = w * 0.6f + V(0f, b.U(2.2f, 3.4f), 0f), mid = w * 1.05f + V(0f, 0.95f, 0f);
+                foreach (float d in new[] { 1f, -1f })
+                {
+                    var n = (side * d + Vector3.up * 0.25f).normalized;
+                    int o = b.Corner(w * 0.4f - V(0f, 0.3f, 0f) + side * (d * 0.14f), n, GiantBarkLow), t = b.Corner(tip, n, GiantBarkLow), m = b.Corner(mid + side * (d * 0.05f), n, GiantBarkLow), u = b.Corner(up, n, GiantBark);
+                    b.Tri(o, t, m);
+                    b.Tri(o, m, u);
+                }
+            }
+        }
+        for (int k = 0; k < By(level, 15, 9, 0); k++)
+        {
+            float a = k * 2.39996f + shape * 0.8f, up = Mathf.Lerp(6.5f, line - 1f, (k + b.U(0f, 0.8f)) / By(level, 15, 9, 1)), broken = b.U(0.9f, 1f) * b.U(1.1f, 4.4f);
+            var from = On(up);
+            var way = V(Mathf.Sin(a), b.U(0.25f, 0.75f), Mathf.Cos(a)).normalized;
+            var mid = from + way * broken * 0.6f;
+            b.Stem(from, mid, 0.13f, GiantBark);
+            b.Stem(mid, mid + (way + V(b.U(-0.4f, 0.4f), b.U(-0.5f, 0.1f), b.U(-0.4f, 0.4f))) * broken * 0.45f, 0.07f, TornBark);
+        }
+        for (int k = 0; k < 9; k++)
+        {
+            float a = k * 2.39996f + shape, reach = k == 0 ? 0f : b.U(2.6f, 5.2f), up = k == 0 ? high * 0.98f : Mathf.Lerp(line + 1.3f, high * 0.95f, b.U(0f, 1f));
+            var at = V(Mathf.Sin(a) * reach + 0.3f * bend, up, Mathf.Cos(a) * reach);
+            if (reach > 0f && level != Level.Far) b.Stem(On(high * 0.7f), at, 0.15f, GiantBark);
+            var size = V(1.12f, 0.42f, 1.12f) * b.U(2.4f, 3.1f);
+            b.Lump(at, size * (level == Level.Far ? 1.05f : 0.76f), By(level, 6, 6, 5), By(level, 3, 2, 2), GiantDeep, level == Level.Far ? Color.Lerp(GiantDeep, GiantLit, 0.6f) : GiantDeep, 0.5f, 0.2f, 0.45f);
+            if (level != Level.Far) b.Leaves(at, size, By(level, 74, 24, 0), By(level, 72, 125, 0) * 0.01f, By(level, 34, 72, 0) * 0.01f, GiantDeep, GiantLit, 0.2f);
+        }
+        return b.Done(0.22f);
+    }
+
     static ForestShapes.Shape TreeFern(int shape, Level level)
     {
         var b = new PlantBrush(22900 + shape * 67);

@@ -10,10 +10,7 @@
 2. **`song-9-village-under-the-arch`**: is it an ending?
 3. **`storm-1-on-the-beach`**: do you want to run, and then hold your breath?
 
-Each is an MP3 and a WAV; the two storms' WAVs are in two halves, to stay under 6 MB. **The 24 sound files are
-not here**, for they would add 47 MB to the game's history for good. They are in this same folder on the branch
-`feature/1628-song-and-storm-heard` (commit 5cdecd585): on GitHub, or `git fetch origin feature/1628-song-and-storm-heard`, then
-`git archive FETCH_HEAD docs/research/sound/song-and-storm | tar -x -C <a folder outside the repository>`. Headphones: the storm's low note is under what a phone can play.
+Each is an MP3 and a WAV; the two storms' WAVs are in two halves, to stay under 6 MB. Headphones: the storm's low note is under what a phone can play.
 
 ## The song
 

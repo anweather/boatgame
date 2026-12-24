@@ -37,6 +37,8 @@ public interface IVillageHomes
 
     bool CoversTheLoom { get; }
 
+    bool InPlaceOfTheOld { get; }
+
     BonfireLight Bonfire { get; }
 }
 

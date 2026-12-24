@@ -38,7 +38,7 @@ public class CapLandingTests
             Assert.Greater(b.floor, 1.2f, b.household.name);
             var below = CottageDress.Below(b, Ground);
             var r = Made(b);
-            float deepest = r.near.Min(s => { s.Bounds(out var lo, out _); return lo.y; });
+            float deepest = Mathf.Min(r.near.Min(s => { s.Bounds(out var lo, out _); return lo.y; }), r.grown.Where(g => g.look == CityLooks.TuffCourses).SelectMany(g => g.vertices).Select(v => v.y).DefaultIfEmpty(0f).Min());
             for (int k = 0; k < 24; k++)
             {
                 float a = 2f * Mathf.PI * k / 24f, wide = b.kit == CapLandingKit.QueenHall ? 10f : b.wide * 0.5f - 0.9f, deep = b.kit == CapLandingKit.QueenHall ? 10f : b.deep * 0.5f - 0.9f;
@@ -228,7 +228,7 @@ public class CapLandingTests
                 Vector3 a = g.vertices[g.triangles[i]], b = g.vertices[g.triangles[i + 1]], c = g.vertices[g.triangles[i + 2]];
                 var face = Vector3.Cross(b - a, c - a);
                 Assert.Greater(Vector3.Dot(face, g.normals[g.triangles[i]] + g.normals[g.triangles[i + 1]] + g.normals[g.triangles[i + 2]]), 0f);
-                if (a.y > 0.2f && g.look != CityLooks.CapGill) Assert.Greater(Vector3.Dot(face, (a + b + c) / 3f - middle), 0f, "the skin over the cap faces out");
+                if (a.y > 0.2f && g.look is not (CityLooks.CapGill or CityLooks.GillSkin)) Assert.Greater(Vector3.Dot(face, (a + b + c) / 3f - middle), 0f, "the skin over the cap faces out");
             }
         }
         var laid = KitMesh.Of(r);

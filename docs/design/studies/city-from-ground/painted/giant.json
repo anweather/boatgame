@@ -1,0 +1,295 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "52,205",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.96,0.88",
+   "high": "0.36,0.53,0.74",
+   "low": "0.74,0.82,0.86",
+   "glow": "0.25,0.22,0.16",
+   "haze": "2600,80",
+   "lit": 0.25,
+   "hour": "noon"
+  },
+  "low": {
+   "sun": "13,236",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": 1.9,
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "1800,60",
+   "lit": 0.6,
+   "hour": "noon"
+  },
+  "dusk": {
+   "sun": "4,262",
+   "sun-colour": "0.5,0.42,0.62",
+   "sun-strength": 0.3,
+   "sky": "0.3,0.29,0.44",
+   "side": "0.3,0.26,0.37",
+   "ground": "0.16,0.14,0.17",
+   "high": "0.15,0.17,0.33",
+   "low": "0.46,0.32,0.42",
+   "glow": "0.42,0.2,0.16",
+   "haze": "1800,80",
+   "lit": 1.5,
+   "hour": "dusk"
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "key": "giant-landing",
+   "eye": [
+    92,
+    2.6,
+    -70
+   ],
+   "at": [
+    214,
+    17,
+    262
+   ],
+   "fov": 39,
+   "reach": 600,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-sea-middle",
+   "key": "giant-landing",
+   "eye": [
+    92,
+    2.6,
+    -70
+   ],
+   "at": [
+    214,
+    17,
+    262
+   ],
+   "fov": 16,
+   "reach": 600,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "landing",
+   "key": "giant-landing",
+   "eye": [
+    243,
+    2.9,
+    74
+   ],
+   "at": [
+    262,
+    10,
+    190
+   ],
+   "fov": 66,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "landing-middle",
+   "key": "giant-landing",
+   "eye": [
+    243,
+    2.9,
+    74
+   ],
+   "at": [
+    262,
+    10,
+    190
+   ],
+   "fov": 28,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "main-street-night",
+   "key": "giant-landing",
+   "eye": [
+    281.6,
+    1.7,
+    172
+   ],
+   "at": [
+    268,
+    13,
+    240
+   ],
+   "fov": 64,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "main-street-night-middle",
+   "key": "giant-landing",
+   "eye": [
+    281.6,
+    1.7,
+    172
+   ],
+   "at": [
+    268,
+    13,
+    240
+   ],
+   "fov": 27,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "market",
+   "key": "giant-landing",
+   "eye": [
+    219.4,
+    1.7,
+    279.5
+   ],
+   "at": [
+    205.5,
+    3.6,
+    291
+   ],
+   "fov": 72,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "market-middle",
+   "key": "giant-landing",
+   "eye": [
+    219.4,
+    1.7,
+    279.5
+   ],
+   "at": [
+    205.5,
+    3.6,
+    291
+   ],
+   "fov": 30,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "shoulder",
+   "key": "giant-landing",
+   "eye": [
+    269.4,
+    1.7,
+    243.6
+   ],
+   "at": [
+    264.6,
+    2.7,
+    266
+   ],
+   "fov": 72,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "shoulder-middle",
+   "key": "giant-landing",
+   "eye": [
+    269.4,
+    1.7,
+    243.6
+   ],
+   "at": [
+    264.6,
+    2.7,
+    266
+   ],
+   "fov": 30,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "the-fold",
+   "key": "giant-landing",
+   "eye": [
+    262,
+    1.65,
+    226
+   ],
+   "at": [
+    246,
+    1.6,
+    239
+   ],
+   "fov": 70,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "the-fold-middle",
+   "key": "giant-landing",
+   "eye": [
+    262,
+    1.65,
+    226
+   ],
+   "at": [
+    246,
+    1.6,
+    239
+   ],
+   "fov": 29,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  }
+ ]
+}

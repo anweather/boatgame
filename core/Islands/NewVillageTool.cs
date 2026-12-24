@@ -40,7 +40,7 @@ public static class NewVillageTool
 
     static int Marks(int seed)
     {
-        var scene = new NewVillageScene(seed, 0.0, "brings timber");
+        var scene = seed == 0 ? NewVillageScene.Of(NewVillageScene.Prefix + NewVillageScene.Door + ":0") : new NewVillageScene(seed, 0.0, "brings timber");
         var v = scene.plan.village;
         void Say(string what, Vector2 p) => Console.WriteLine(string.Format(c, "{0}: {1:0.0},{2:0.0} at {3:0.0} m", what, (p + scene.shift).x, (p + scene.shift).y, v.Ground(p)));
         Say("fire", v.site.middle);

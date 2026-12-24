@@ -132,6 +132,15 @@ into a settlement's chest; the goods spent are used up.
   yard (`slip`) for pieces not paid yet. The yard builds one after another: `Standing(now)` pieces are up, `Rising(now)` is how far
   the next has come, `DoneAt(k)`, `ReadyAt`. All of it is `paidAt`, `slip` and `launched`, which is what is saved
   (`../Asks/AsksSaved.cs`). `state` is read from them. `PlayedCrew` still pays her whole. Tests: `ShipPiecesTests`.
+- **The old song in pieces** (`SongPieces`, behind `-song-in-pieces`, in `-all-new`; `docs/design/studies/ship-to-the-door.md`; the village has `VillageLine` from the first evening, though nobody has been `Heard`): `Of(cities)` says which
+  city keeps which of the four lines, by how far each lies from home; `SongHeard` is what one crew knows: `Heard(place)` (the yard's
+  city's line is known at once, a far city's singer comes `Aboard`), `CameHome()` (their lines become known), `Sung()` (a null is the
+  silence), `Next(from, metres)` (the city named next), `SaysWhereToSail`, `Whole`, and its `Text()`.
+  `SongStory` is that and all else of the story a save keeps (who lives at home since when, who waits by the gangway, the Evening
+  Door seen, when the storm was given); `SongTold` is what the deciding machine tells the others; `SongKeeping.Step(SongSeen)`
+  makes every change of it, from what is seen a few times a second; `QuaySong` what a singer on a quay sings by the second;
+  `RuinBegins` when the swell may begin. In play they are read by `City/Game/SongInPlay`. Tests: `SongPiecesTests`,
+  `SongStoryTests`, `SongKeepingTests`, `RuinBeginsTests`, `SongCitiesTests` (long: 60 worlds).
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,

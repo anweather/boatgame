@@ -1,4 +1,4 @@
-// `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder for the pictures] [pictures at the most, 24, or the numbers of some: 3,7,12]`: a person sent over a whole settlement (TownWalked): how many homes, stairs, ladders, bridges, ways, doors and windows were tried and how many are wrong, each fault in a line, and a small picture of each from where a person would see it. `walked <key> see <eye x,y,z> <at x,y,z> <file.png> [and again]` draws views, each from its eye; `walked <key> map <lo x,z> <hi x,z> <from> <to>` prints the ground between two heights: o come to, + could be stood on, . not.
+// `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder for the pictures] [pictures at the most, 24, or the numbers of some: 3,7,12]`: a person sent over a whole settlement (TownWalked): how many homes, stairs, ladders, bridges, ways, doors and windows were tried and how many are wrong, each fault in a line, and a small picture of each from where a person would see it. `walked <key> see <eye x,y,z> <at x,y,z> <file.png> [and again]` draws views, each from its eye; `walked <key> map <lo x,z> <hi x,z> <from> <to>` prints the ground between two heights: o come to, + could be stood on, . not, a blank nothing there; a column 8 cm.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -81,8 +81,10 @@ public static class TownWalkTool
 
     static string Map(TownWalked town, Vector3 lo, Vector3 hi, float from, float to)
     {
-        var rows = town.walk.Spots(new Vector2(lo.x, lo.y), new Vector2(hi.x, hi.y), from, to).GroupBy(q => q.at.z).OrderByDescending(g => g.Key);
-        return string.Join("\n", rows.Select(row => $"{row.Key:0.00} {string.Concat(row.GroupBy(q => q.at.x).OrderBy(c => c.Key).Select(c => c.Any(q => q.reached) ? 'o' : c.Any(q => q.stands) ? '+' : '.'))}"));
+        var spots = town.walk.Spots(new Vector2(lo.x, lo.y), new Vector2(hi.x, hi.y), from, to).ToLookup(q => (Mathf.RoundToInt(q.at.x / TownWalk.Cell - 0.5f), Mathf.RoundToInt(q.at.z / TownWalk.Cell - 0.5f)));
+        int Column(float v) => Mathf.FloorToInt(v / TownWalk.Cell);
+        char Said(IEnumerable<TownWalk.Spot> here) => !here.Any() ? ' ' : here.Any(q => q.reached) ? 'o' : here.Any(q => q.stands) ? '+' : '.';
+        return string.Join("\n", Enumerable.Range(Column(lo.y), Column(hi.y) - Column(lo.y) + 1).Reverse().Select(z => $"{(z + 0.5f) * TownWalk.Cell:0.00} {string.Concat(Enumerable.Range(Column(lo.x), Column(hi.x) - Column(lo.x) + 1).Select(x => Said(spots[(x, z)])))}"));
     }
 
     static Vector3 Point(string said)

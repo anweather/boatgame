@@ -18,7 +18,7 @@ console.log(r.stdout.split('\n').filter((l) => /made:|MB,|read again/.test(l)).j
 if (r.status !== 0) { console.log(r.stdout.slice(-2000), r.stderr.slice(-2000)); process.exit(1); }
 if (what === 'file') process.exit(0);
 
-export const flags = ['-aboard', '-cap-town', '-cap-town-start', '-new-game', '-start-hour', '16.5', '-day-minutes', '96', '-all-looks', '-raft-made', ...more];
+export const flags = ['-aboard', '-cap-town', '-cap-town-start', '-new-game', '-start-hour', '16.5', '-day-minutes', '96', '-raft-made', ...more];
 const start = `@echo off
 cd /d "%~dp0"
 start "" "%~dp0Boat.exe" ${flags.join(' ')} -save-folder "%~dp0save" -logFile "%~dp0save\\walk.log"

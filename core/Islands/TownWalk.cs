@@ -24,12 +24,14 @@ public sealed class TownWalk
 
     readonly Dictionary<long, Tile> tiles = new();
     readonly List<(int x, int z)> disc = new();
+    readonly List<float> clears = new();
+    readonly bool round;
     readonly Func<float, float, float> height;
-    readonly float water, tall;
+    readonly float water, tall, cell;
 
     static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
-    static int Of(float v) => (int)Math.Floor(v / Cell);
+    int Of(float v) => (int)Math.Floor(v / cell);
 
     static int Tiled(int c) => c >> 5;
 
@@ -49,15 +51,14 @@ public sealed class TownWalk
         }
     }
 
-    public TownWalk(IReadOnlyList<(int source, List<Vector3> triangles)> drawn, IEnumerable<(Vector2 lo, Vector2 hi)> trodden, Func<float, float, float> height, float water, float tall = Tall)
+    public TownWalk(IReadOnlyList<(int source, List<Vector3> triangles)> drawn, IEnumerable<(Vector2 lo, Vector2 hi)> trodden, Func<float, float, float> height, float water, float tall = Tall, float wide = Wide, float cell = Cell, bool round = false)
     {
         this.height = height;
         this.water = water;
         this.tall = tall;
-        int r = Mathf.CeilToInt(Wide * 0.5f / Cell);
-        for (int x = -r; x <= r; x++)
-            for (int z = -r; z <= r; z++)
-                if (Mathf.Sqrt(x * x + z * z) * Cell <= Wide * 0.5f) disc.Add((x, z));
+        this.cell = cell;
+        this.round = round;
+        Bodied(wide);
         var parts = new Dictionary<long, List<Laid>>[drawn.Count];
         Parallel.For(0, drawn.Count, i => parts[i] = Rastered(drawn[i].triangles, drawn[i].source));
         var laid = new Dictionary<long, List<List<Laid>>>();
@@ -80,11 +81,35 @@ public sealed class TownWalk
         for (int i = 0; i < keys.Length; i++) tiles[keys[i]] = made[i];
     }
 
+    TownWalk(TownWalk other, float wide, float tall)
+    {
+        (height, water, cell, round, this.tall) = (other.height, other.water, other.cell, other.round, tall);
+        Bodied(wide);
+        foreach (var (k, t) in other.tiles) tiles[k] = new Tile { x = t.x, z = t.z, first = t.first, lo = t.lo, hi = t.hi, source = t.source, ground = t.ground, stood = new byte[t.stood.Length], reached = new bool[t.reached.Length], groundStood = new byte[t.groundStood.Length], groundReached = new bool[t.groundReached.Length] };
+    }
+
+    public const float Foot = 0.2f, FootLifts = 0.36f, Strides = 0.15f, Shoulder = 1.15f;
+
+    void Bodied(float wide)
+    {
+        int r = Mathf.CeilToInt(wide * 0.5f / cell);
+        for (int x = -r; x <= r; x++)
+            for (int z = -r; z <= r; z++)
+            {
+                float off = Mathf.Sqrt(x * x + z * z) * cell;
+                if (off > wide * 0.5f) continue;
+                disc.Add((x, z));
+                clears.Add(!round ? Knee : off > Foot ? Shoulder : FootLifts + Foot - Mathf.Sqrt(Mathf.Max(0f, Foot * Foot - off * off)));
+            }
+    }
+
+    public TownWalk Again(float wide, float tall) => new(this, wide, tall);
+
     public int Tiles => tiles.Count;
 
     public int Spans => tiles.Values.Sum(t => t.lo.Length);
 
-    static Dictionary<long, List<Laid>> Rastered(List<Vector3> v, int source)
+    Dictionary<long, List<Laid>> Rastered(List<Vector3> v, int source)
     {
         var into = new Dictionary<long, List<Laid>>();
         long lastKey = long.MinValue;
@@ -115,8 +140,8 @@ public sealed class TownWalk
                 a[0] = p;
                 a[1] = q;
                 a[2] = s;
-                int n = Cut(a, 3, b, 0, x * Cell, true);
-                n = Cut(b, n, a, 0, (x + 1) * Cell, false);
+                int n = Cut(a, 3, b, 0, x * cell, true);
+                n = Cut(b, n, a, 0, (x + 1) * cell, false);
                 if (n < 3) continue;
                 float zl = float.MaxValue, zh = float.MinValue;
                 for (int i = 0; i < n; i++)
@@ -129,8 +154,8 @@ public sealed class TownWalk
                 int from = Of(zl), to = Of(zh);
                 for (int z = from; z <= to; z++)
                 {
-                    int m = Cut(strip, n, b, 2, z * Cell, true);
-                    m = Cut(b, m, a, 2, (z + 1) * Cell, false);
+                    int m = Cut(strip, n, b, 2, z * cell, true);
+                    m = Cut(b, m, a, 2, (z + 1) * cell, false);
                     if (m < 3) continue;
                     float lo = float.MaxValue, hi = float.MinValue;
                     for (int i = 0; i < m; i++)
@@ -145,7 +170,7 @@ public sealed class TownWalk
         return into;
     }
 
-    static int Cut(Vector3[] from, int n, Vector3[] to, int axis, float at, bool above)
+    public static int Cut(Vector3[] from, int n, Vector3[] to, int axis, float at, bool above)
     {
         int m = 0;
         for (int i = 0; i < n; i++)
@@ -210,7 +235,7 @@ public sealed class TownWalk
         const int posts = Side / GroundEvery + 1;
         var post = new float[posts * posts];
         for (int x = 0; x < posts; x++)
-            for (int z = 0; z < posts; z++) post[x * posts + z] = height((tx * Side + x * GroundEvery) * Cell, (tz * Side + z * GroundEvery) * Cell);
+            for (int z = 0; z < posts; z++) post[x * posts + z] = height((tx * Side + x * GroundEvery) * cell, (tz * Side + z * GroundEvery) * cell);
         t.ground = new float[Side * Side];
         for (int x = 0; x < Side; x++)
             for (int z = 0; z < Side; z++)
@@ -236,16 +261,18 @@ public sealed class TownWalk
 
     bool Free(int cx, int cz, float y)
     {
-        foreach (var (dx, dz) in disc)
+        for (int i = 0; i < disc.Count; i++)
         {
-            var t = At(cx + dx, cz + dz);
+            int x = cx + disc[i].x, z = cz + disc[i].z;
+            var t = At(x, z);
             if (t == null) continue;
-            int c = Within(cx + dx, cz + dz);
-            if (t.ground[c] > y + Knee) return false;
+            int c = Within(x, z);
+            float over = y + clears[i];
+            if (t.ground[c] > over) return false;
             for (int k = t.first[c]; k < t.first[c + 1]; k++)
             {
                 if (t.lo[k] >= y + tall) break;
-                if (t.hi[k] > y + Knee) return false;
+                if (t.hi[k] > over) return false;
             }
         }
         return true;
@@ -276,9 +303,10 @@ public sealed class TownWalk
             var t = At(cx + dx, cz + dz);
             if (t == null) continue;
             int c = Within(cx + dx, cz + dz);
-            if (t.ground[c] > at.y + Knee) return $"ground {t.ground[c] - at.y:0.00} up";
+            float over = clears[disc.IndexOf((dx, dz))];
+            if (t.ground[c] > at.y + over) return $"ground {t.ground[c] - at.y:0.00} up";
             for (int k = t.first[c]; k < t.first[c + 1]; k++)
-                if (t.lo[k] < at.y + tall && t.hi[k] > at.y + (dx == 0 && dz == 0 ? 0.001f : Knee)) return $"{t.source[k]}: {t.lo[k] - at.y:0.00} to {t.hi[k] - at.y:0.00} over, {dx} {dz} off";
+                if (t.lo[k] < at.y + tall && t.hi[k] > at.y + (dx == 0 && dz == 0 ? 0.001f : over)) return $"{t.source[k]}: {t.lo[k] - at.y:0.00} to {t.hi[k] - at.y:0.00} over, {dx} {dz} off";
         }
         return at.y <= water - Wades ? "under water" : "under the ground";
     }
@@ -302,7 +330,7 @@ public sealed class TownWalk
 
     public bool SetDown(Vector3 at, float within, float up)
     {
-        int cx = Of(at.x), cz = Of(at.z), r = Mathf.CeilToInt(within / Cell);
+        int cx = Of(at.x), cz = Of(at.z), r = Mathf.CeilToInt(within / cell);
         for (int ring = 0; ring <= r; ring++)
             for (int x = -ring; x <= ring; x++)
                 for (int z = -ring; z <= ring; z++)
@@ -333,7 +361,7 @@ public sealed class TownWalk
                 if (t == null) continue;
                 int c = Within(x + dx, z + dz);
                 float ground = t.ground[c];
-                if (Math.Abs(ground - y) <= (span == Bare ? Cell * Steepest * 1.1f : Step)) Enter(t, x + dx, z + dz, Bare);
+                if (Math.Abs(ground - y) <= (span == Bare ? cell * Steepest * 1.1f : Step)) Enter(t, x + dx, z + dz, Bare);
                 for (int k = t.first[c]; k < t.first[c + 1]; k++)
                 {
                     if (t.hi[k] < y - Step) continue;
@@ -350,7 +378,7 @@ public sealed class TownWalk
     {
         (int, int, int)? best = null;
         float least = float.MaxValue;
-        int cx = Of(at.x), cz = Of(at.z), r = Mathf.CeilToInt(within / Cell);
+        int cx = Of(at.x), cz = Of(at.z), r = Mathf.CeilToInt(within / cell);
         for (int x = cx - r; x <= cx + r; x++)
             for (int z = cz - r; z <= cz + r; z++)
             {
@@ -362,7 +390,7 @@ public sealed class TownWalk
                     int span = k < t.first[c] ? Bare : k;
                     float y = span == Bare ? t.ground[c] : t.hi[span];
                     if (!Took(t, c, span) || Mathf.Abs(y - at.y) > up) continue;
-                    float off = new Vector2((x - cx) * Cell, (z - cz) * Cell).magnitude + Mathf.Abs(y - at.y);
+                    float off = new Vector2((x - cx) * cell, (z - cz) * cell).magnitude + Mathf.Abs(y - at.y);
                     if (off < least) (best, least) = ((x, z, span), off);
                 }
             }
@@ -372,7 +400,7 @@ public sealed class TownWalk
     Vector3 Of((int x, int z, int span) c)
     {
         var t = At(c.x, c.z);
-        return new Vector3((c.x + 0.5f) * Cell, c.span == Bare ? t.ground[Within(c.x, c.z)] : t.hi[c.span], (c.z + 0.5f) * Cell);
+        return new Vector3((c.x + 0.5f) * cell, c.span == Bare ? t.ground[Within(c.x, c.z)] : t.hi[c.span], (c.z + 0.5f) * cell);
     }
 
     public List<Vector3> Way(Vector3 from, Vector3 to, IReadOnlyList<(Vector3 foot, Vector3 head)> ladders, float within = 0.6f, float up = 0.4f, float most = float.MaxValue)
@@ -413,9 +441,9 @@ public sealed class TownWalk
                 var t = At(c.x + dx, c.z + dz);
                 if (t == null) continue;
                 int k = Within(c.x + dx, c.z + dz);
-                if (t.groundReached[k] && Math.Abs(t.ground[k] - here.y) <= (c.span == Bare ? Cell * Steepest * 1.1f : Step)) Go((c.x + dx, c.z + dz, Bare), Cell);
+                if (t.groundReached[k] && Math.Abs(t.ground[k] - here.y) <= (c.span == Bare ? cell * Steepest * 1.1f : Step)) Go((c.x + dx, c.z + dz, Bare), cell);
                 for (int i = t.first[k]; i < t.first[k + 1]; i++)
-                    if (t.reached[i] && Math.Abs(t.hi[i] - here.y) <= Step) Go((c.x + dx, c.z + dz, i), Cell + 0.5f * Math.Abs(t.hi[i] - here.y));
+                    if (t.reached[i] && Math.Abs(t.hi[i] - here.y) <= Step) Go((c.x + dx, c.z + dz, i), cell + 0.5f * Math.Abs(t.hi[i] - here.y));
             }
         }
         if (!cost.ContainsKey(b)) return null;
@@ -427,6 +455,62 @@ public sealed class TownWalk
         }
         way.Reverse();
         return way;
+    }
+
+    public float? Between(Vector3 a, float byA, Func<Spot, bool> from, Func<Vector3, bool> to, float most)
+    {
+        var far = new Dictionary<(int, int, int), int>();
+        var todo = new Queue<(int x, int z, int span)>();
+        foreach (var (at, q) in Around(a, byA))
+            if (q.stands && from(q))
+            {
+                far[at] = 0;
+                todo.Enqueue(at);
+            }
+        int limit = Mathf.CeilToInt(most / cell);
+        while (todo.Count > 0)
+        {
+            var c = todo.Dequeue();
+            var here = Of(c);
+            int so = far[c];
+            if (to(here)) return so * cell;
+            if (so >= limit) continue;
+            foreach (var (dx, dz) in Round)
+                for (int j = 1; j <= Mathf.Max(1, Mathf.FloorToInt(Strides / cell)); j++)
+                {
+                    int x = c.x + dx * j, z = c.z + dz * j;
+                    var t = At(x, z);
+                    if (t == null) break;
+                    int k = Within(x, z);
+                    bool floor = false;
+                    void Go(int span)
+                    {
+                        if (!Stands(t, x, z, span)) return;
+                        floor = true;
+                        if (far.TryGetValue((x, z, span), out int had) && had <= so + j) return;
+                        far[(x, z, span)] = so + j;
+                        todo.Enqueue((x, z, span));
+                    }
+                    if (Math.Abs(t.ground[k] - here.y) <= (c.span == Bare ? cell * j * Steepest * 1.1f : Step)) Go(Bare);
+                    for (int i = t.first[k]; i < t.first[k + 1]; i++)
+                        if (Math.Abs(t.hi[i] - here.y) <= Step) Go(i);
+                    if (floor) break;
+                }
+        }
+        return null;
+    }
+
+    IEnumerable<((int x, int z, int span) at, Spot spot)> Around(Vector3 a, float within)
+    {
+        for (int x = Of(a.x - within); x <= Of(a.x + within); x++)
+            for (int z = Of(a.z - within); z <= Of(a.z + within); z++)
+            {
+                var t = At(x, z);
+                if (t == null || new Vector2((x + 0.5f) * cell - a.x, (z + 0.5f) * cell - a.z).magnitude > within) continue;
+                int c = Within(x, z);
+                yield return ((x, z, Bare), new Spot(Of((x, z, Bare)), Bare, Stands(t, x, z, Bare), t.groundReached[c], 0f));
+                for (int k = t.first[c]; k < t.first[c + 1]; k++) yield return ((x, z, k), new Spot(Of((x, z, k)), t.source[k], Stands(t, x, z, k), t.reached[k], 0f));
+            }
     }
 
     public readonly struct Spot
@@ -454,7 +538,7 @@ public sealed class TownWalk
                 var t = At(x, z);
                 if (t == null) continue;
                 int c = Within(x, z);
-                Vector3 P(float y) => new((x + 0.5f) * Cell, y, (z + 0.5f) * Cell);
+                Vector3 P(float y) => new((x + 0.5f) * cell, y, (z + 0.5f) * cell);
                 if (t.ground[c] >= from && t.ground[c] <= to) yield return new Spot(P(t.ground[c]), Bare, Stands(t, x, z, Bare), t.groundReached[c], Clear(t, c, t.first[c] - 1, t.ground[c]));
                 for (int k = t.first[c]; k < t.first[c + 1]; k++)
                     if (t.hi[k] >= from && t.hi[k] <= to) yield return new Spot(P(t.hi[k]), t.source[k], Stands(t, x, z, k), t.reached[k], Clear(t, c, k, t.hi[k]));
@@ -486,9 +570,9 @@ public sealed class TownWalk
                 if (t == null) continue;
                 int c = Within(x, z);
                 for (int k = t.first[c]; k < t.first[c + 1]; k++)
-                    if (t.lo[k] < to && t.hi[k] > from) yield return (new Vector3((x + 0.5f) * Cell, Mathf.Clamp((t.lo[k] + t.hi[k]) * 0.5f, from, to), (z + 0.5f) * Cell), t.source[k]);
+                    if (t.lo[k] < to && t.hi[k] > from) yield return (new Vector3((x + 0.5f) * cell, Mathf.Clamp((t.lo[k] + t.hi[k]) * 0.5f, from, to), (z + 0.5f) * cell), t.source[k]);
             }
     }
 
-    public float Area => tiles.Values.Sum(t => t.reached.Count(r => r) + t.groundReached.Count(r => r)) * Cell * Cell;
+    public float Area => tiles.Values.Sum(t => t.reached.Count(r => r) + t.groundReached.Count(r => r)) * cell * cell;
 }

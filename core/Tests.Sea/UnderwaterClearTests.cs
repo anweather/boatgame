@@ -1,20 +1,19 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The clear water under the surface and its line (-under-clear, UnderwaterClear): off unless asked for; the water round the eye read back from its heights; a view all over, all under or cut by the line, sliding from one to the other with no jump; a splash once a crossing and none for a lap at the lens; deep water bluer and darker, shoal water greener; the bed's fall round the eye.
+// The clear water under the surface and its line (-under-clear, UnderwaterClear): on with the other looks (D65) and left out by its name; the water round the eye read back from its heights; a view all over, all under or cut by the line, sliding from one to the other with no jump; a splash once a crossing and none for a lap at the lens; deep water bluer and darker, shoal water greener; the bed's fall round the eye.
 public class UnderwaterClearTests
 {
     static UnderwaterClear.Line Level(float depth, Vector2 slope = default) =>
         UnderwaterClear.Seen(UnderwaterClear.Round(off => Vector2.Dot(off, slope), -depth), Vector3.forward, Vector3.right, Vector3.up, Mathf.Tan(30f * Mathf.Deg2Rad), 16f / 9f);
 
     [Test]
-    public void OffUnlessAskedForByItsOwnSwitchOrWithEveryLook()
+    public void OnWithEveryLookAndLeftOutByItsNameOrWithThemAll()
     {
-        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe" }), Is.EqualTo(0f));
-        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", AllLooks.Flag }), Is.EqualTo(1f));
-        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", UnderwaterClear.Flag }), Is.EqualTo(1f));
+        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", AllNew.Without, "under-clear" }), Is.EqualTo(0f));
+        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", AllNew.Without, "all-looks" }), Is.EqualTo(0f));
         Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", UnderwaterClear.Flag, "0" }), Is.EqualTo(0f));
-        Assert.That(UnderwaterClear.Shown, Is.EqualTo(0f));
     }
 
     [Test]

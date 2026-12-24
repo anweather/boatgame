@@ -29,6 +29,7 @@ You wake wrecked on a small island with nothing but what the sea threw up after 
 - Storms are moving discs of rain with an edge you can see, so you can steer round one. The greatest hang curtains of rain on the horizon, and a wave far bigger than the rest can come out of them. There are signs before it does.
 - Before lightning strikes your mast, the masthead glows. A worn rope frays before it parts.
 - Whirlpools turn in the sea, and roar well before they pull. Steady currents carry a boat left to drift.
+- The sea is a truer blue, foam is torn and not dotted, and broken water glows a little at night.
 - Go under, and the surface is a bright, rippling sheet above you, with deep blue below.
 
 *Farther out*
@@ -38,7 +39,8 @@ You wake wrecked on a small island with nothing but what the sea threw up after 
 - Night comes round the world: sail far enough east and the sun is up before it is at home.
 
 *The sky*
-- The sky is a deeper blue overhead, the low sun glows and flattens as it sets, and in clear air there may be a flash of green as it goes.
+- Clouds you will want to stop for: tall white heaps by day, gold in a low sun, and a sea of them under you from a high place. Fog drifts, and is brighter toward the sun.
+- The sky is a deeper blue overhead, the low sun glows and flattens as it sets, and in clear air there may be a flash of green as it goes. After it comes an afterglow, and a moonlit night is ink-blue and silver.
 
 *Together*
 - Many fixes for playing together: joining late, leaving, handing a boat from one of you to another, rafts lashed together, and what a friend holds.
@@ -60,7 +62,7 @@ You wake wrecked on a small island with nothing but what the sea threw up after 
 - Lying down on the ship's lower deck in a sea, water can flash across the view.
 - The setting sun is sometimes drawn a second time, faintly, on the other side of the sky.
 - A joining friend's game can stop for a second or two when the whole crew is moved to a far place.
-- On some Macs the sky is slow to draw.
+- On a Mac or a weaker graphics card the clouds are drawn more simply, and on some Macs the sky is still slow. High detail in the menu draws the clouds in full, if you have the patience.
 - A sandcastle's mould can hang in the air when the waves take the sand from under it.
 <!-- /A -->
 
@@ -92,7 +94,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through.
 
 *The sea and the sky*
-- Clouds you will want to stop for: gold in a low sun, fine wisps high up, fog that drifts.
+- Clouds you will want to stop for: gold in a low sun, a sea of them under you from a high place, fog that drifts.
 - The sun sets slowly, with an afterglow, and a moonlit night is ink-blue and silver.
 - The sea is a truer blue, foam is torn and not dotted, and broken water glows a little at night.
 - On a beach the bottom comes up turquoise, the light makes nets on the sand, and your footprints stay behind you.
@@ -129,7 +131,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - A raft roped alongside the ship can come loose after a load.
 - If a friend sails the ship onto a reef far from the host, she splinters but takes no water, and only they see the hole.
 - The setting sun is sometimes drawn a second time, faintly, on the other side of the sky.
-- On some Macs the sky is slow to draw.
+- On a Mac or a weaker graphics card the clouds are drawn more simply, and on some Macs the sky is still slow. High detail in the menu draws the clouds in full, if you have the patience.
 <!-- /B -->
 
 <!-- both -->

@@ -19,10 +19,12 @@ Shader "Boat/Reef"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ AIR_LOOKS
+            #pragma multi_compile_fragment _ GREAT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
+            #include "../../Air/Shaders/GreatShadow.hlsl"
             #include "../../Sea/Shaders/Underwater.hlsl"
 
             float _SeaLevel, _SeaUnder;
@@ -154,7 +156,7 @@ Shader "Boat/Reef"
                     #endif
                 }
                 Light light = GetMainLight();
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 float deep = _SeaLevel - p.y;
                 if (under && deep > 0.0)
                 {

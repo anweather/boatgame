@@ -1,29 +1,16 @@
 # What each prototype owes (#1542, docs/work/prototype-mode.md): a line a prototype whose code is in develop behind its switch, off by default:
 # <switch> <experiment's issue> <tidy-up's issue> <the date it began>. The switch may not go on by default, nor its code lose its switch,
 # until its tidy-up is done and its line taken out (tools/work/lint.mjs, both modes). Printed by node tools/work/prototypes.mjs list.
--cloud-sea      #1490  #1541  2026-12-21
--cirrus-combed  #1491  #1541  2026-12-21
--cloud-rim      #1492  #1541  2026-12-21
--cloud-fluff    #1518  #1541  2026-12-21
--cloud-gold     #1526  #1541  2026-12-22
 -bolt-forked    #1533  #1550  2026-12-22
 -sky-openness   #1536  #1550  2026-12-22
--sunset-blue    #1549  #1541  2026-12-22
+-cirrus-combed  #1491  #1541  2026-12-21
 -under-teal     #1493  #1541  2026-12-22
--afterglow      #1518  #1541  2026-12-22
--moon-silver    #1518  #1541  2026-12-22
--fog-drifts     #1518  #1541  2026-12-23
--sea-blue       #1518  #1541  2026-12-22
--foam-torn      #1518  #1541  2026-12-22
--sea-glow       #1651  #1541  2026-12-22
--shade-kept     #1644  #1541  2026-12-22
--evening-light  #1644  #1541  2026-12-22
--clouds-light   #1647  #1541  2026-12-22
--leaf-light     #1122  #1541  2026-12-23
 -people         #149   #1550  2026-12-22
 -beach-fire     #1662  #1550  2026-12-23
 -hurry-ashore   #1662  #1550  2026-12-23
 -deck-voice     #1663  #1550  2026-12-23
 -wind-shadow    #1183  #1550  2026-12-23
 -town-nights    #1671  #1550  2026-12-23
--under-clear    #1493  #1541  2026-12-23
+-whales         #1502  #1550  2026-12-23
+-legends        #1633  #1550  2026-12-23
+-people-make-way #149  #1550  2026-12-23

@@ -577,7 +577,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float sunUp = trueSun.y;
         var dir = NightSky(trueSun, baseIntensity, out var lightNow);
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
-        CirrusCombed.Set();
+        CirrusWispsShown.Set();
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
@@ -662,7 +662,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void LooksDrawn(string keyword)
     {
         if (looksDrawn == keyword) return;
-        if (AllLooks.DrawnByTheMix(LooksAsked, keyword) is string said) Debug.Log(said);
+        if (AllLooks.DrawnByTheMix(LooksAsked, keyword, CirrusCombed.On) is string said) Debug.Log(said);
         looksDrawn = keyword;
         SkyLooks.Shown = keyword;
         foreach (string k in SkyLooks.Every)

@@ -17,12 +17,16 @@ TEXTURE2D(_MainLightShadowmapTexture);
 TEXTURE2D(_ScreenSpaceOcclusionTexture);
 SAMPLER(sampler_PointClamp);
 SamplerComparisonState sampler_LinearClampCompare;
+SamplerState sampler_LinearClamp;
 
 float4 _BaseMap_ST;
 float4 _BaseColor;
 float4 _BenchEmission;
 float _Smoothness;
 float _ClearCoatMask;
+float _Parallax;
+float _ClearCoatSmoothness;
+float _BenchWetSky;
 float _Surface;
 float4x4 _MainLightWorldToShadow[5];
 float4 _ShadowBias;
@@ -247,11 +251,15 @@ Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
     return light;
 }
 
+half3 BenchAir(float3 way);
+
 half3 GlobalIllumination(BRDFData b, half3 bakedGI, half occlusion, half3 n, half3 toEye)
 {
     half facing = saturate(dot(n, toEye));
     half fresnel = (1.0 - facing) * (1.0 - facing) * (1.0 - facing) * (1.0 - facing);
-    half3 mirrored = SampleSH(reflect(-toEye, n));
+    float3 off = reflect(-toEye, n);
+    half3 mirrored = SampleSH(off);
+    if (_BenchWetSky > 0.0) mirrored = lerp(mirrored, BenchAir(normalize(float3(off.x, max(off.y, 0.0) + b.roughness, off.z))), _BenchWetSky * saturate(1.3 - b.roughness * 3.0) * saturate(off.y * 3.0 + 0.6));
     return (bakedGI * b.diffuse + mirrored * lerp(b.specular, b.grazingTerm.xxx, fresnel) / (b.roughness2 + 1.0)) * occlusion;
 }
 

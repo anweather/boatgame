@@ -238,3 +238,21 @@ its last test prints a day's fishing from a raft as a table).
   of its weight keeps it; `Chill(from, to)` is time on ice, which counts for a quarter (`IceKeeps`, W24).
 - The game's half, once it uses these, reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.
+
+- **Hushed and crowded (K43, #1633):** `Hushes.Answer` says whether an island's birds are hushed now (`Flocks` flies them by it,
+  `WorldSound` gives no cry of a silent or flat one); `Colony.Crowds` how many times as many birds an island's colonies hold
+  (the bird mountains, nine): the extra ones stay by their ledges all day (`ColonyCrowd`). Both null without `-legends`.
+
+## Whales (`-whales`, off, #1502)
+
+`Whales/`, plain but for `Whales` itself: `WhaleRoads` (the roads, who is on them and when), `WhaleGroup`, `WhaleRound` (190 s: four breaths,
+the deep dive), `WhaleVisit` (turning aside to a boat, by sightings), `WhalePose` (her backbone at a moment), `WhaleShape` (her body), `WhaleWater`
+and `WhaleWave` (what she does to the sea, drawn and felt), `WhaleDrops` (breath and tail water, moved in the shader), `WhaleFollowers`, `WhaleSaid`.
+Shaders: `Whale.shader`, `WhaleSkin.hlsl` (hangs `WhaleShape`'s points on the joints), `WhaleSpout.shader`. What it looks like, how often, what it
+costs: `docs/design/studies/whale-met/README.md`. Tests: `core/Tests.Life/WhalesTests.cs`; pictures: `tools/sea-bench/whale.mjs`.
+
+- **A whale is a sum of the seed, the clock and the sightings:** never step her. The keeper asks `WhaleVisit.Would` as a round begins and sends each
+  sighting (`Shared.Send.WhaleTurned`); a machine that hears them late draws her within half a metre after `Eases`.
+- **Gotchas:** her places are the world's, the water she hands over the scene's (`WhaleWater.origin`). `WhaleWater`'s numbers are said again in
+  `SeaWhale.hlsl`, `WhaleShape`'s shoulder in `WhaleSkin.hlsl`: change both. `Whales` is laid by `Editor/LifePart.cs`, so the scene must be built again
+  before the switch does anything.

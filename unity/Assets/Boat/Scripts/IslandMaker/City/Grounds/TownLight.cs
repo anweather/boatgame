@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A settlement laid light, level by level (docs/building-kit.md, "Thinned"): the whole of it made from its own recipes by the kit's general step (KitThin) at five levels, each first seen from the distance at which what it leaves out is a few dots on a screen of 1440 lines (near, plain, middle, skyline, sea), and one far block of the whole town past that. The ground is cut in cells, coarser for the two far levels, and each thing broader than a cell is a group of its own. A home's rooms are drawn by KitHome's rule only. InSight counts what a player at an eye looking one way is drawn; DrawnIn brings the lines nearer round a place where that would pass the budget; where even the nearest lines would (DrawnInLast), a cell past the plain level's line is drawn at the skyline's level by itself, before the whole wide cell round it is far.
@@ -121,7 +122,7 @@ public sealed class TownLight
                     if (thin == null || Drawn[l].plain && !Drawn[l - 1].plain && KitThin.PlainIsAlike(r)) thin = new KitThin(r, Drawn[l].plain, Under);
                     made[order[i], l] = thin.At(Drawn[l], shapes[l][n]);
                 }
-                thinner[order[i]] = thin;
+                thinner[order[i]] = thin.Crowned ? new KitThin(r, true, Under) : thin;
             }
         });
         var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost * sightMost / SightMost, lots, order, shapes[count - 1]);
@@ -141,7 +142,7 @@ public sealed class TownLight
             float across = mirrored ? r.frontage : float.NaN;
             for (int l = 0; l < count; l++)
             {
-                if (l > 1 && (part == QuarterPieces.Furniture || part == QuarterPieces.Yards)) continue;
+                if (l > 1 && (part == QuarterPieces.Furniture || part == QuarterPieces.Yards) || l > 0 && r.nearOnly) continue;
                 foreach (var (middle, great, high, skins) in made[i, l].outside)
                 {
                     var key = great ? (high ? 2 * i + 2 : 2 * i + 1, default(Vector2Int)) : (0, KitMesh.CellAt(corner + turn * (mirrored ? new Vector3(across - middle.x, middle.y, middle.z) : middle), Cell));
@@ -174,6 +175,25 @@ public sealed class TownLight
             foreach (var k in made[i, 0].shut.all) Put(In(h.shut, k.look), k, corner, turn, across);
             homes.Add(h);
         }
+        void Sheeted(List<KitMesh.Skin> skins)
+        {
+            for (int k = 0; k < skins.Count; k++)
+            {
+                skins[k] = KitSheet.Cut(skins[k]);
+                looks.Add(skins[k].look);
+            }
+        }
+        foreach (var g in groups.Concat(wider))
+        {
+            foreach (var level in g.levels) Sheeted(level);
+            Sheeted(g.alone);
+        }
+        foreach (var h in homes)
+        {
+            Sheeted(h.rooms);
+            Sheeted(h.shut);
+        }
+        Sheeted(block);
         foreach (var g in wider) Bound(g, Wider);
         foreach (var g in groups)
         {
@@ -182,6 +202,11 @@ public sealed class TownLight
             hi = Vector3.Max(hi, g.high);
         }
     }
+
+    readonly HashSet<string> looks = new();
+    KitSheet sheet;
+
+    public KitSheet Sheet => sheet ??= new KitSheet(looks);
 
     public readonly List<KitMesh.Skin> block = new();
     public Vector3 lo = new(float.MaxValue, float.MaxValue, float.MaxValue), hi = new(float.MinValue, float.MinValue, float.MinValue);
@@ -339,7 +364,7 @@ public sealed class TownLight
             around += n;
             if (!InView(g.middle, g.round + about, eye, way)) return;
             seen += n;
-            draws += level == 0 ? g.levels[0].Count : KitPaintings.Draws(g.Laid(level));
+            draws += KitPaintings.Draws(g.Laid(level), level == 0);
         }
         foreach (var g in groups)
             if (!g.Whole(eye, drawnIn, about)) Count(g, g.LevelFrom(eye, drawnIn, about));
@@ -353,7 +378,7 @@ public sealed class TownLight
             around += n;
             if (!h.Within(eye) && !InView(h.Middle, h.Round + about, eye, way)) continue;
             seen += n;
-            draws += open ? h.rooms.Count : 1;
+            draws += KitPaintings.Draws(open ? h.rooms : h.shut, open);
         }
         return new Sight(seen, around, draws);
     }

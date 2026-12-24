@@ -1,4 +1,4 @@
-// The open sea's blue (-sea-blue, SeaBlue.cs, off by default): the water's own colour as light come back up from deep inside it, strong
+// The open sea's blue (-sea-blue, SeaBlue.cs, on since D65): the water's own colour as light come back up from deep inside it, strong
 // and saturated, eased so an overcast sea is still blue; the sky mirrored only where a slope faces it; turquoise light through the thin
 // top of a steep wave; and a low sun's glitter held to gold. Sea.shader's fragment calls these inside its _SeaBlue branches and nowhere
 // else.

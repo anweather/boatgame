@@ -341,6 +341,8 @@ public sealed class MadeIslands : IIslandSource
 
     public static System.Action<int> Making;
 
+    public static System.Action<MadeIslands, int, PlacedIsland, IslandPlan, IslandShape> Planted;
+
     public static System.Func<double> Clock = () => 0.0;
 
     readonly Dictionary<(int, int), (double asked, double coarseFrom, double coarseTo, double wholeFrom, double wholeTo)> took = new();
@@ -680,6 +682,17 @@ public sealed class MadeIslands : IIslandSource
 
     public void TradersNear(int worldSeed, Vector2 at, float within, double time, List<TraderPlace> into) => Of(worldSeed).sites.TradersNear(at, within, time, into);
 
+    public List<PlacedIsland> PlacedIn(int worldSeed)
+    {
+        var all = new List<PlacedIsland>();
+        foreach (var square in Of(worldSeed).bySquare.Values) all.AddRange(square);
+        return all;
+    }
+
+    public SiteGrant GrantOf(int worldSeed, PlacedIsland p) => Of(worldSeed).sites.GrantOf(p);
+
+    public (IslandShape shape, IslandSites sites) SettledOf(int worldSeed, PlacedIsland p) => Settle(Of(worldSeed), p, out _);
+
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
 
     public bool IsCity(int worldSeed, int key) => Of(worldSeed).sites.cityKeys.Contains(key);
@@ -927,6 +940,7 @@ public sealed class MadeIslands : IIslandSource
         plan.made = ground;
         IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
+        if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {
