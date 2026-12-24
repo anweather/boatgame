@@ -49,9 +49,12 @@ public class CloudsBeforeLandTests
     [Test]
     public void ABuildLeavesTheirShadersOutUntilAMountainIsRaised()
     {
-        Assert.That(CloudsBeforeLand.Built("Hidden/Boat/Cloud Pass", false), Is.True);
-        Assert.That(CloudsBeforeLand.Built("Hidden/Boat/Cloud Pass", true), Is.EqualTo(CloudsBeforeLand.RaisedInThisBuild));
-        Assert.That(CloudsBeforeLand.Built(CloudsBeforeLand.Shader, false), Is.EqualTo(CloudsBeforeLand.RaisedInThisBuild));
+        Assert.That(CloudsBeforeLand.Built("Hidden/Boat/Cloud Pass", false, false), Is.True);
+        Assert.That(CloudsBeforeLand.Built("Hidden/Boat/Cloud Pass", true, false), Is.False);
+        Assert.That(CloudsBeforeLand.Built("Hidden/Boat/Cloud Pass", true, true), Is.True);
+        Assert.That(CloudsBeforeLand.Built(CloudsBeforeLand.Shader, false, false), Is.False);
+        Assert.That(CloudsBeforeLand.Built(CloudsBeforeLand.Shader, false, true), Is.True);
+        Assert.That(CloudsBeforeLand.RaisedInThisBuild, Is.False);
         Assert.That(Shader("CloudsBefore.shader"), Does.Contain($"Shader \"{CloudsBeforeLand.Shader}\""));
     }
 
@@ -184,7 +187,7 @@ public class CloudsBeforeLandTests
     [Test]
     public void EveryLineOfItIsBehindItsKeywordInTheShadersEverySkyIsDrawnBy()
     {
-        foreach (string file in new[] { "SkyCommon.hlsl", "ClearAir.hlsl", "PlainHeaps.hlsl", "HeapsDensity.hlsl", "TracedClouds.hlsl", "CloudPass.shader" })
+        foreach (string file in new[] { "SkyCommon.hlsl", "ClearAir.hlsl", "PlainHeaps.hlsl", "HeapsDensity.hlsl", "CloudTraced.hlsl", "CloudPass.shader" })
         {
             string text = Regex.Replace(Shader(file), @"//.*|#pragma.*", "");
             string without = WithNoMountain(text);

@@ -8,15 +8,16 @@ public sealed class PeakMountain : ITestGround
 
     static readonly TestPalette Colours = new(new Color(0.27f, 0.36f, 0.17f), new Color(0.47f, 0.46f, 0.28f), new Color(0.7f, 0.63f, 0.48f), new Color(0.52f, 0.47f, 0.38f), new Color(0.44f, 0.4f, 0.33f), new Color(0.46f, 0.43f, 0.37f), new Color(0.26f, 0.27f, 0.25f), new Color(0.4f, 0.38f, 0.34f), new Color(0.8f, 0.77f, 0.7f), new Color(0.5f, 0.47f, 0.42f));
 
-    public const float SeenFor = 1100f, RockOut = 70f;
+    public const float SeenFor = 1100f, RockOut = 45f, RockEnds = 470f;
 
     public static Vector2 Axis => Middle - Vector2.one * 110f;
 
     public static float OverTheSea(Vector2 fromAxis)
     {
         float x = fromAxis.x + Middle.x, z = fromAxis.y + Middle.y, high = Whole.Height(x, z);
-        if (x < -RockOut || x > 395f + RockOut || z < 60f - RockOut || z > 330f + RockOut) return high - Sea;
-        for (int k = 0; k < 8; k++) high = Mathf.Max(high, Whole.Height(x + RockOut * Mathf.Cos(k * Mathf.PI / 4f), z + RockOut * Mathf.Sin(k * Mathf.PI / 4f)));
+        if (x < -70f - RockOut || x > RockEnds + RockOut || z < 40f - RockOut || z > 330f + RockOut) return high - Sea;
+        for (float y = 260f; y > high; y -= 20f)
+            if (PeakRock.Mass(new Vector3(x, y, z), true) > -RockOut) return y - Sea;
         return high - Sea;
     }
 

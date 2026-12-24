@@ -10,7 +10,7 @@ using UnityEngine;
 
 public sealed class RealPeak
 {
-    public const float Side = 2400f, Step = 6f, Rock = 11f, Plain = 2f;
+    public const float Side = 2400f, Step = 6f, Rock = 11f, Plain = 2f, Lamps = 12f;
     const int Cells = 1024, Bed = 512;
 
     readonly PeakMountain mountain = new();
@@ -110,12 +110,23 @@ public sealed class RealPeak
             }
     }
 
-    public static void Write(string folder, string scene, float x, float z)
+    void Star(float wide)
+    {
+        var at = Placed(100f, 24f, 60f);
+        uint first = (uint)(vertices.Count / 8);
+        var aside = Quaternion.Euler(0f, 90f, 0f) * new Vector3(at.x + centre.x, 0f, at.z + centre.y).normalized * (wide * 0.5f);
+        var up = Vector3.up * (wide * 0.5f);
+        foreach (var corner in new[] { -aside - up, aside - up, aside + up, -aside + up }) Vertex(at + corner, Vector3.up, 0f, Lamps);
+        foreach (uint t in new uint[] { 0, 1, 2, 0, 2, 3 }) triangles.Add(first + t);
+    }
+
+    public static void Write(string folder, string scene, float x, float z, float star = 0f)
     {
         var made = new RealPeak(new Vector2(x, z));
         made.Slopes();
         made.RockOf(scene);
         made.TownOf(scene);
+        if (star > 0f) made.Star(star);
         Directory.CreateDirectory(folder);
         PeakDrawn.Raw(Path.Combine(folder, "land-vertices.bin"), made.vertices.ToArray());
         File.WriteAllBytes(Path.Combine(folder, "land-triangles.bin"), MemoryMarshal.AsBytes<uint>(made.triangles.ToArray()).ToArray());

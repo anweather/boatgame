@@ -1,4 +1,4 @@
-// The rock a place brings with it (PlaceRocks: the city above the clouds) as its isle raises it, for the bench to draw by the game's own rock shader (BrokenCliff.shader, _ROCK_GORGE): the chunks an eye would be shown, each at its own fineness, in one mesh whose corners are the game's (place, look, way), and the same faces once more as a plain shape that throws the shade.
+// The rock a place brings with it (PlaceRocks: the city above the clouds) as its isle raises it, for the bench to draw by the game's own rock shader (BrokenCliff.shader, _ROCK_GORGE): the chunks an eye would be shown, each at its own fineness, in one mesh whose corners are the game's (place, look, way), and the same faces once more as a plain shape that throws the shade. BENCH_ROCK_OVER=-60 leaves out what lies under that height, for a picture laid behind (--behind) that has it in its cloud.
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -9,8 +9,19 @@ public sealed class RockLaid
     public readonly List<(CliffPiece.Corner[] corners, int[] tris)> pieces = new();
     public readonly CliffLook look = CliffLook.Peak;
 
+    static float Over => float.TryParse(System.Environment.GetEnvironmentVariable("BENCH_ROCK_OVER"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float over) ? over : float.MinValue;
+
+    static int[] Kept(CliffPiece.Corner[] corners, int[] tris, float over)
+    {
+        var kept = new List<int>(tris.Length);
+        for (int t = 0; t < tris.Length; t += 3)
+            if (Mathf.Max(corners[tris[t]].at.y, Mathf.Max(corners[tris[t + 1]].at.y, corners[tris[t + 2]].at.y)) > over) kept.AddRange(new[] { tris[t], tris[t + 1], tris[t + 2] });
+        return kept.ToArray();
+    }
+
     public RockLaid(Vector3 eye)
     {
+        float over = Over;
         rock = PeakRockTool.Raised(out _);
         var shown = Shown(rock.Chunks, eye - rock.Off);
         var made = new (CliffPiece.Corner[], int[])[shown.Count];
@@ -18,7 +29,7 @@ public sealed class RockLaid
         {
             var piece = rock.Piece(shown[k], out _).rock;
             for (int i = 0; i < piece.corners.Length; i++) piece.corners[i].at += rock.Off;
-            made[k] = (piece.corners, piece.tris);
+            made[k] = (piece.corners, over > float.MinValue ? Kept(piece.corners, piece.tris, over) : piece.tris);
         });
         pieces.AddRange(made);
     }

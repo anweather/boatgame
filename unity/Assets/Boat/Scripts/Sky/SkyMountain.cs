@@ -16,7 +16,7 @@ public partial class Sky
 
     public void Raise(MountainCloud mountain)
     {
-        if (mountain != null && !CloudsBeforeLand.RaisedInThisBuild && !Application.isEditor) Debug.LogError("Sky: a mountain is raised in the clouds, and this build has no clouds to draw before it: set CloudsBeforeLand.RaisedInThisBuild");
+        if (mountain != null && !CloudsBeforeLand.RaisedInThisBuild && !Application.isEditor) Debug.LogError("Sky: a mountain is raised in the clouds, and this build has no clouds to draw before it: build it with tools/make/build.mjs --mountain");
         Mountain = mountain;
     }
 

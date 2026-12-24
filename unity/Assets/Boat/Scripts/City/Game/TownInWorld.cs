@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 // Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised (TownLaid), lit by the world's hour, walked as a town (TownWalk) and whoever falls through its ground set back on it, and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
 public sealed class TownInWorld : MonoBehaviour
 {
-    public const string Flag = "-town", StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
+    public const string Flag = "-town", StartFlag = StartPlace.TownFlag, StormFlag = "-town-storm", KeptIn = "Towns", Kind = ".town";
     public const int Rows = 151;
     public const float LaysMs = 3.5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
 
@@ -41,6 +41,8 @@ public sealed class TownInWorld : MonoBehaviour
     static Task<Opened> opening;
     static string called;
     static bool overTheCloud;
+    static Vector2 middle;
+    static Task<MountainCloud> mountain;
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -79,11 +81,13 @@ public sealed class TownInWorld : MonoBehaviour
         called = key.Replace('-', ' ');
         opening = LowWork.Run(() => Open(file, spot));
         overTheCloud = spot.OverTheCloud;
+        middle = spot.centre;
+        mountain = PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
+        if (mountain != null || StartsHere) Sky.Waking = SkyWakes;
         if (StartsHere)
         {
             StartPlace.Eye = spot.centre;
             StartPlace.FairHeld = true;
-            Sky.Waking = HoldTheEvening;
         }
         IslandWorld.Current.StandTown(spot, opening.Result.isle);
         RockHanded.HandIn(PlaceRocks.Handed(spot, opening.Result.isle));
@@ -105,10 +109,37 @@ public sealed class TownInWorld : MonoBehaviour
     public static readonly WeatherCells.Local CloudUnderOne = new() { humidity = 0.6f, overcast = 0.95f, cirrus = 0.55f };
     public static readonly SeaWeather QuietSea = new() { windStrength = 1.4f, gusts = 0.12f, windToward = new Vector2(0.86f, -0.51f), swellHeight = 0.22f, swellLength = 70f, swellToward = new Vector2(0.6f, 0.8f) };
 
+    static void SkyWakes(Sky sky)
+    {
+        if (mountain != null) sky.Raise(mountain.Result);
+        if (StartsHere) HoldTheEvening(sky);
+    }
+
+    static (float km, float bearing, float size)? StormAsked()
+    {
+        var given = CommandLine.Given;
+        int i = System.Array.IndexOf(given, StormFlag);
+        var said = i >= 0 && i + 1 < given.Length ? given[i + 1].Split('@', ':') : new string[0];
+        float Of(int k) => float.Parse(said[k], CultureInfo.InvariantCulture);
+        return said.Length == 3 ? (Of(0), Of(1), Of(2)) : null;
+    }
+
     static void HoldTheEvening(Sky sky)
     {
         int seed = sky.seed;
         var weather = overTheCloud ? CloudUnderOne : FairEvening;
+        if (StormAsked() is { } storm)
+        {
+            float b = storm.bearing * Mathf.Deg2Rad;
+            var from = middle + new Vector2(Mathf.Sin(b), Mathf.Cos(b)) * (storm.km * 1000f);
+            sky.held = (at, into) =>
+            {
+                WeatherCells.Hold(seed, at, weather, into);
+                Storms.Hold(seed, from, storm.size, into);
+            };
+            sky.driveSea = false;
+            return;
+        }
         sky.force = weather;
         sky.held = (at, into) => WeatherCells.Hold(seed, at, weather, into);
         sky.driveSea = false;

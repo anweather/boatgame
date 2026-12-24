@@ -96,6 +96,39 @@ public class PeakInPlayTests
         }
     }
 
+    static MountainCloud InClouds()
+    {
+        var m = PlaceRocks.Mountain(spot);
+        return MountainCloud.Of(spot.centre + m.off, m.reach, m.high);
+    }
+
+    [Test]
+    public void TheCloudsAreHandedAMountainHigherThanTheirFloorAndTheTownStandsOverItsBelt()
+    {
+        var m = InClouds();
+        Assert.IsTrue(CloudsBeforeLand.LooksRound(m, 1500f, spot.centre));
+        Assert.Less(m.BeltTop(1500f), PeakRock.LiftHigh - PeakMountain.Sea - 40f, "the lift's head is in the belt");
+        Assert.That(m.summit, Is.InRange(2300f, 2600f));
+        Assert.IsNull(PlaceRocks.Mountain(TownSpots.Of("fjord-town").Value));
+    }
+
+    [Test]
+    public void WhatTheCloudsTakeForTheGroundHoldsTheRocksOwnFace()
+    {
+        var m = InClouds();
+        int seen = 0, missed = 0;
+        foreach (float y in new[] { -100f, -250f, -500f })
+            for (float x = 50f; x < 340f; x += 10f)
+            {
+                float z = PeakRock.FaceAt(x, y, 60f);
+                if (z >= 140f) continue;
+                seen++;
+                if (m.ground(new Vector2(x, z) - Vector2.one * (spot.size * 0.5f) - PlaceRocks.Mountain(spot).off) < y - PeakMountain.Sea) missed++;
+            }
+        Assert.Greater(seen, 60);
+        Assert.Less(missed, seen / 20, "cloud before the cliff would be cut away at its edge");
+    }
+
     [Test]
     public void EveryDoorRoomAndWayIsWalkedOnWhatIsKeptForPlay()
     {

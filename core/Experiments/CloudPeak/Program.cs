@@ -16,7 +16,7 @@ public static class CloudPeakProgram
             case "place": PeakSights.Place(seed); PeakSights.FirstEvening(); PeakSights.From(seed); return 0;
             case "weather": PeakWeather.Days(seed); PeakWeather.Ahead(seed); return 0;
             case "land": PeakViews.Of(args[2], PeakSights.Of(WorldSites.GameSeed).at).Write(args[1]); return 0;
-            case "real": RealPeak.Write(args[1], args[2], float.Parse(args[3], CultureInfo.InvariantCulture), float.Parse(args[4], CultureInfo.InvariantCulture)); return 0;
+            case "real": RealPeak.Write(args[1], args[2], float.Parse(args[3], CultureInfo.InvariantCulture), float.Parse(args[4], CultureInfo.InvariantCulture), args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f); return 0;
             case "real-clouds": return PeakClouds.WriteOf(RealPeak.InClouds(new Vector2(float.Parse(args[2], CultureInfo.InvariantCulture), float.Parse(args[3], CultureInfo.InvariantCulture))), args[1], Array.ConvertAll(args[4..], v => float.Parse(v, CultureInfo.InvariantCulture)));
             case "clouds": return PeakClouds.Write(args[1], Array.ConvertAll(args[2..], v => float.Parse(v, CultureInfo.InvariantCulture)));
             case "breaks": PeakBreaks.All(); return 0;

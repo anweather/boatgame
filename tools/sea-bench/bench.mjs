@@ -284,7 +284,7 @@ const ShadowSize = 4096, ShadowNear = 120;
 
 const fireOf = (land, sun) => (land.fire ? [...land.fire.slice(0, 3), land.fire[3] * (sun[1] < 0.12 ? 1.4 : 0.5)] : [0, 0, 0, 0]);
 
-function landOf(seq, v, sun, eye, forward) {
+function landOf(seq, v, sun, eye, forward, ownBed = true) {
   const land = JSON.parse(readFileSync(join(v.land, 'land.json'), 'utf8')), [cx, cz] = land.corner;
   for (const file of ['land-vertices.bin', 'land-triangles.bin']) linkSync(join(v.land, file), join(seq.folder, file));
   seq.lines.push('mesh land land-vertices.bin land-triangles.bin');
@@ -294,8 +294,10 @@ function landOf(seq, v, sun, eye, forward) {
   };
   picture('_LandSoft', land.cells, land.mips, 'soft.f32');
   picture('_LandCover', land.cells, land.mips, 'cover.f32');
-  picture('_SeaBed', land.bed, 1, 'bed.f32');
-  picture('_SeaShoreWay', land.bed, 1, 'ways.f32');
+  if (ownBed) {
+    picture('_SeaBed', land.bed, 1, 'bed.f32');
+    picture('_SeaShoreWay', land.bed, 1, 'ways.f32');
+  }
   const near = [eye[0] + forward[0] * ShadowNear * 0.7, eye[1], eye[2] + forward[2] * ShadowNear * 0.7];
   const maps = {
     Near: seenFromSun(sun, near.map((x) => x - ShadowNear), near.map((x) => x + ShadowNear), ShadowSize),
@@ -353,7 +355,7 @@ function underGlobals(sea, behind) {
 }
 
 export function draw(v) {
-  if (v.land) stoodByTheLand(v);
+  if (v.land && !v.beach) stoodByTheLand(v);
   const began = Date.now(), seconds = {};
   const folder = join(build, `run-${process.pid}`);
   const lap = (name, since) => (seconds[name] = (Date.now() - since) / 1000);
@@ -392,7 +394,7 @@ export function draw(v) {
     const cam = camera({ yaw: v.yaw, pitch: v.pitch, fov: v.fov, width: v.width, height: v.height });
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
     const wide = v.width * v.fine, high = v.height * v.fine;
-    const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward);
+    const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward, !beach);
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
     const g = { ...sky.globals, ...v.mountain?.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
     const torch = v.torch && torchIn(cam, sea.globals._WorldSpaceCameraPos, v.torch), dimmed = torch ? torch.dim : 1;
@@ -488,6 +490,7 @@ export function draw(v) {
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
       backdrop('solid');
+      drawnLand('solid', 'solidDeep');
       for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid);
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
       shore.smoke(reflects, g, 'lit', 'deep', 'solid');

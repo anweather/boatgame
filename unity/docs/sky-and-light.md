@@ -777,7 +777,7 @@ fails (`twiceFindings`).
 ## The clouds before land (brief 346)
 
 Off, and costing nothing, until somebody raises a mountain higher than the clouds' floor (1,500 m) and says so: `sky.Raise(MountainCloud.Of(place in the world, how far its land reaches, height of the ground by metres
-from its middle))`, and sets `CloudsBeforeLand.RaisedInThisBuild` (until then a player's build leaves the shaders out, `VariantsMet`; the Editor has them). Then:
+from its middle))`. `TownInWorld` does, for a town over the clouds (`-town peak-hanging`), before the sky's first frame. A player's build has the shaders only when made by `tools/make/build.mjs --mountain` (`VariantsMet`; the Editor has them). Then:
 
 - **When** (`CloudsBeforeLand`, plain): within 117 km (the lid's 55 and the 62 a cloud is seen) the keyword `SKY_MOUNTAIN` is on; with the mountain also over the curve and in the picture, or the eye within 9 km of it, the clouds
   before solid things are marched and laid.

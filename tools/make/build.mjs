@@ -13,10 +13,10 @@ import { onExit } from '../lib/steps.mjs';
 import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 
-const usage = `node tools/make/build.mjs [--single-looks]     (here: ${here.menu}, into ${here.folder})
+const usage = `node tools/make/build.mjs [--single-looks] [--mountain]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
-const single = process.argv.includes('--single-looks');
+const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain');
 onExit('build.mjs', 'build');
 
 claim('build.mjs');
@@ -39,7 +39,7 @@ try {
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);
   const log = editor.text(await editor.evaluate('return UnityEngine.Application.consoleLogPath;')), pid = Number(await editor.evaluate('return System.Diagnostics.Process.GetCurrentProcess().Id;')), from = logSize(log);
-  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); return 1;`);
+  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); UnityEditor.SessionState.SetBool(WindowsBuild.MountainAsked, ${mountain}); return 1;`);
   let returned = false;
   const menu = editor.menu(here.menu, 900).then(() => { returned = true; });
   await builtOrQuiet({ ready: async () => returned && await editor.tryEvaluate('return 1;', { timeoutSeconds: 20 }) === 1, log: () => logSince(log, from), alive: () => alive(pid) });

@@ -35,19 +35,87 @@
       "km": 25,
       "from": 200,
       "pitch": 3.5,
-      "fov": 30
+      "fov": 30,
+      "fine": 2
     },
     "sea-8": {
       "km": 8,
       "from": 200,
       "pitch": 10,
-      "fov": 46
+      "fov": 46,
+      "fine": 2
     },
     "sea-2": {
       "km": 2,
       "from": 200,
       "pitch": 26,
       "fov": 74
+    }
+  },
+  "corner": [
+    110,
+    -2225,
+    110
+  ],
+  "stands": {
+    "market.noon": {
+      "eye": [
+        99.5,
+        14.2,
+        95.2
+      ],
+      "at": [
+        78,
+        8.2,
+        62
+      ],
+      "fov": 68,
+      "hour": 12,
+      "weather": "storm=15@213:0.8,humidity=0.8,overcast=0.95",
+      "world": 1000,
+      "sun": "62,196",
+      "light": {
+        "sun-colour": "1,0.96,0.88",
+        "sun-strength": 1.7,
+        "sky": "0.6,0.7,0.86",
+        "side": "0.66,0.72,0.8",
+        "ground": "0.72,0.75,0.79",
+        "high": "0.13,0.27,0.55",
+        "low": "0.66,0.79,0.91",
+        "haze": "9000,200",
+        "lit": 0.2
+      }
+    }
+  },
+  "fromHome": {
+    "world": 1,
+    "km": 53.5,
+    "bearing": 206,
+    "at": [
+      -22997,
+      -47713
+    ]
+  },
+  "home": {
+    "home.first-dawn": {
+      "hour": 6.35,
+      "weather": "humidity=0.28,wind=1.5",
+      "fov": 38,
+      "pitch": 4
+    },
+    "home.night": {
+      "hour": 21.5,
+      "weather": "humidity=0.25,wind=1.5",
+      "fov": 38,
+      "pitch": 4,
+      "month": 0.5,
+      "star": 46
+    },
+    "home.a-day-between": {
+      "hour": 9.5,
+      "weather": "humidity=0.62,overcast=0.3,wind=2.5",
+      "fov": 38,
+      "pitch": 4
     }
   }
 }

@@ -342,6 +342,7 @@ public static class CommandLine
         new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
         new("-town-hands", "city", "on (D66); -not town-hands: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
+        new("-town-storm", "city", "unset: no storm held; <km>@<bearing>:<size> stands one that far from the town, with -town-start"),
         new("-town-try", "measure", "unset: no scripted player"),
         new("-under-clear", "sea", "on (D65); -not under-clear: the water under the surface and its line as before (a number after it: any over 0 turns it on)"),
         new("-village-weather", "city", "on (D66); -not village-weather: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too"),
