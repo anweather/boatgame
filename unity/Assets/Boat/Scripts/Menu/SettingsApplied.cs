@@ -70,7 +70,7 @@ public static class SettingsApplied
                     back.msaaSampleCount = editorSamples;
                     back.upscalingFilter = editorFilter;
                     PictureDrawn.Share = editorScale;
-                    ShadeByDetail.Apply(back, false);
+                    ShadeByDetail.Apply(back, ShadeDrawn.Whole);
                 }
             };
         }
@@ -80,7 +80,7 @@ public static class SettingsApplied
         CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsKeptLight, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
         string clouds = $"CLOUDS {(CloudsLight.On ? "light" : "full")}: detail {Settings.Detail}{(Settings.DetailGiven ? " as given" : "")}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize} MB";
         if (clouds != cloudsSaid) Debug.Log(cloudsSaid = clouds);
-        if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, Settings.Detail <= 0);
+        if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, ShadeByDetail.Asked);
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);
     }
 }
