@@ -15,6 +15,9 @@ the lighter clouds on weaker machines?": "Yea do that").
     lets some slow cards through, so a card that takes over 16 ms of its own a picture for 20 seconds with the full clouds goes
     over to the light ones by itself, once, and keeps them (`CloudsWatched`). The menu is over both: low detail is always light,
     high always full.
+  - **Under the light clouds a second net** (2026-12-24, #1647): a card that still takes over 22 ms of its own a picture for 15 seconds
+    draws a smaller one, 85, 75, then 67 in the hundred of each side, spread and sharpened by URP (`PictureStepped`). The menu's
+    "Picture size" is over it. Words and the menu stay at the screen's size.
   - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for
     the tools and for a machine that chokes, and is no setting in the menu.
   - **Not with them:** the high clouds combed by the wind (`-cirrus-combed`), whose wisps look like shuttlecocks in play and are

@@ -7,7 +7,8 @@ using UnityEngine.Rendering.Universal;
 // The clouds' own pass (phase 2 of docs/design/reports/Realistic sky and weather.md), on URP's Render Graph: for
 // the game camera, trace the clouds at low resolution with a different start each frame, blend the
 // result into a history kept from frame to frame (reprojected by the camera's turning, and by its moving
-// against each cloud at the distance the trace saw it, F37: flying, near clouds move across the view), and hand it to the skybox (Sky.shader), which looks it
+// against each cloud at the distance the trace saw it, F37: flying, near clouds move across the view; looked up by direction, so the clouds
+// kept at one picture size are still good at the next, PictureDrawn, and only the half written next is made anew, #1647), and hand it to the skybox (Sky.shader), which looks it
 // up by direction. Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
 // traced at half resolution with a clamped history. For other cameras (the sky's reflection probe, the
 // Scene view) it only says "no clouds from the pass", and the skybox marches them itself, more cheaply.
@@ -151,6 +152,7 @@ public class CloudFeature : ScriptableRendererFeature
         bool valid;
         View before;
         int width, height;
+        float share = 1f;
 
         string mixesDrawnFor;
         int framesDrawn;
@@ -183,14 +185,12 @@ public class CloudFeature : ScriptableRendererFeature
             var desc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16B16A16_SFloat, GraphicsFormat.None);
             var raysDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16_SFloat, GraphicsFormat.None);
             var seenDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16_SFloat, GraphicsFormat.None);
-            for (int i = 0; i < 2; i++)
-            {
-                RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: CloudsKept[i]);
-                RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[i], raysDesc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: RaysKept[i]);
-            }
-            if (w != width || h != height) valid = false;
+            bool stepped = share != PictureDrawn.Share && !Still;
+            if ((w != width || h != height) && !stepped) valid = false;
+            share = PictureDrawn.Share;
             width = w;
             height = h;
+            if (!valid) Sized(1 - write, desc, raysDesc);
             bool everyMix = Application.isPlaying && mixesDrawnFor != SkyLooks.Shown;
             if (everyMix)
             {
@@ -218,6 +218,7 @@ public class CloudFeature : ScriptableRendererFeature
             raysTracedDesc.height = tracedDesc.height;
             for (int t = 0; t < traces; t++)
             {
+                Sized(write, desc, raysDesc);
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
                 if (light) (turn.x, turn.y) = CloudsLight.Turn(GameClock.Frame + t);
                 var sparse = new Vector4(turn.x, turn.y, step, light ? CloudsLight.UntracedShare : 0f);
@@ -313,6 +314,12 @@ public class CloudFeature : ScriptableRendererFeature
                 write = 1 - write;
                 valid = true;
             }
+        }
+
+        void Sized(int which, RenderTextureDescriptor clouds, RenderTextureDescriptor rays)
+        {
+            RenderingUtils.ReAllocateHandleIfNeeded(ref history[which], clouds, FilterMode.Bilinear, TextureWrapMode.Clamp, name: CloudsKept[which]);
+            RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[which], rays, FilterMode.Bilinear, TextureWrapMode.Clamp, name: RaysKept[which]);
         }
 
         class LineData

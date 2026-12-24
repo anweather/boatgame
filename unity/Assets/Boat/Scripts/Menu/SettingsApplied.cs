@@ -25,6 +25,7 @@ public static class SettingsApplied
         var filter = size < PictureSizes.Whole ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
         if (urp.upscalingFilter != filter) urp.upscalingFilter = filter;
+        PictureDrawn.Share = scale;
     }
 
     public static int SamplesFor(bool smoothing) => smoothing ? 4 : 1;
@@ -54,6 +55,7 @@ public static class SettingsApplied
                         back.renderScale = editorScale;
                         back.msaaSampleCount = editorSamples;
                         back.upscalingFilter = editorFilter;
+                        PictureDrawn.Share = editorScale;
                     }
                 };
             }
