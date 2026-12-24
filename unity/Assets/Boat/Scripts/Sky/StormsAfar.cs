@@ -1,10 +1,13 @@
 using UnityEngine;
 
-// The storms the sky draws as shapes far off (with -cloud-fluff; Shaders/StormAfar.hlsl): of the storms the weather has laid round the eye, the few that look largest from 15 to 76 km, each its place, how wide its cloud stands and how whole it is, and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
+// The storms the sky draws as shapes far off (-storms-afar with -cloud-fluff, off until they are made anew; Shaders/StormAfar.hlsl): of the storms the weather has laid round the eye, the few that look largest from 15 to 76 km, each its place, how wide its cloud stands and how whole it is, and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
 public static class StormsAfar
 {
+    public const string Flag = "-storms-afar";
     public const int Most = 3;
     public const float From = 15000f, Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f;
+
+    public static readonly bool Drawn = CommandLine.Has(Flag);
 
     public static float LooksLarge(float storm, float radius, float away) => away <= From || away >= Gone || storm <= LeastStorm ? 0f : storm * radius / away * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Gone, Gone * 0.8f, away));
 
