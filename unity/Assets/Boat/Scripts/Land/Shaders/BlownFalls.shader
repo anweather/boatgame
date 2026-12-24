@@ -82,7 +82,7 @@ Shader "Boat/Blown Falls"
                     float across = i.corner.x * (Narrow + Widens * i.thick.y), run = i.corner.y - Runs * _FallsClock;
                     float strands = 0.6 * Noise(float2(3.1 * across, 0.09 * run)) + 0.4 * Noise(float2(7.3 * across + 5.0, 0.31 * run));
                     float parted = lerp(0.12, 0.62, 1.0 - i.thick.x * exp2(-0.12 * i.thick.y));
-                    thick = 0.9 * smoothstep(parted, parted + 0.3, strands) * (1.0 - i.corner.x * i.corner.x) * lerp(1.0, 0.75, saturate(0.3 * i.thick.y)) * saturate(3.0 * i.thick.x);
+                    thick = 0.72 * smoothstep(parted, parted + 0.3, strands) * (1.0 - i.corner.x * i.corner.x) * lerp(1.0, 0.75, saturate(0.3 * i.thick.y)) * saturate(3.0 * i.thick.x);
                 }
                 else
                 {

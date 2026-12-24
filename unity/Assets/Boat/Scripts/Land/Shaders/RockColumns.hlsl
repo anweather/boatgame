@@ -219,7 +219,7 @@ float2 ColumnPlace(int salt, float wide, int i, int j)
     return float2(i + 0.5 * (j & 1) + ColumnUneven * (ColumnLow(h) - 0.5), (j + ColumnUneven * (ColumnHigh(h) - 0.5)) * ColumnRow) * wide;
 }
 
-static const float ColumnsFarthest = 0.71, GrainDots = 2.4;
+static const float ColumnsFarthest = 0.71, GrainDots = 2.0;
 
 ColumnHere ColumnAt(float3 world, float2 bent, float footprint)
 {
@@ -294,6 +294,8 @@ static const int Threads = 3;
 static const float4 ThreadAt[Threads] = { float4(-335.0, 131.0, -1.0, 0.0), float4(-330.0, -141.0, -1.0, 0.0), float4(-112.0, 226.0, 0.3, -0.954) };
 static const float2 ThreadFrom[Threads] = { float2(20.0, 152.0), float2(1.0, 140.0), float2(1.0, 145.0) };
 
+float _FallsClock;
+
 float FlowWetted(float3 p, float footprint)
 {
     int own = p.x > -200.0 ? 2 : p.z > 0.0 ? 0 : 1;
@@ -339,7 +341,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
         hackly = RockNoise(world / 1.9 + 31.0) * RockSeen(1.9, footprint);
     }
     col *= 1.0 + 0.26 * sheaf + 0.3 * hackly;
-    col *= 1.0 + (tangle ? 0.14 : 0.36) * bundles * lerp(1.0, 0.55, shown);
+    col *= 1.0 + (tangle ? 0.14 : 0.2) * bundles * lerp(1.0, 0.55, shown);
     [branch] if (!tangle && distant > 0.0)
     {
         float flutes = RockNoise(float3(east / 7.5, along0 / 70.0, north / 7.5) + 87.0), coarser = log2(max(footprint * GrainDots, ColumnWide) / ColumnWide), whole = exp2(floor(coarser)) * ColumnWide, share = frac(coarser);
@@ -421,6 +423,9 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float splashed = smoothstep(11.0, 4.5, above + 2.6 * patch + 2.4 * broad) * (1.0 - weed) * (1.0 - turf);
     col *= 1.0 - 0.68 * splashed;
     r.wet = max(max(0.8 * damp, weed), 0.4 * (1.0 - smoothstep(1.2, 2.6, above)));
+    float reaches = lerp(0.55, 1.3, distant) + lerp(0.45, 0.9, distant) * sin(0.7 * _FallsClock + 5.0 * broad + world.z / 11.0) + 0.8 * patch;
+    float swash = smoothstep(reaches, reaches - 0.7, above + 0.6 * grain) * saturate((-200.0 - world.x) / 50.0) * saturate(0.75 + 1.1 * patch);
+    col = lerp(col, half3(0.62, 0.66, 0.67), lerp(0.6 * smoothstep(0.02, 0.3, grain + 0.35 * bundles), 0.8, distant) * swash);
     r.colour = max(col, 0.004);
 
     float round_ = lerp(0.3, 0.1, endOn) * shown * (1.0 - 0.5 * saturate(0.4 / max(footprint * 6.0, 0.4)));
@@ -446,9 +451,9 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
 
 static const float SprayHigh = 30.0, SprayThick = 0.27, SprayFull = 800.0;
 
-half3 ColumnSprayed(half3 colour, half3 haze, float above, float away)
+float ColumnUnsprayed(float above, float away)
 {
-    return lerp(colour, haze, SprayThick * saturate(away / SprayFull) * exp2(-max(above, 0.0) / SprayHigh));
+    return 1.0 - SprayThick * saturate(away / SprayFull) * exp2(-max(above, 0.0) / SprayHigh);
 }
 
 BrokenRock StandingRockOf(BrokenStone stone, float3 local, float3 p, float3 n, float4 look, float lies, float footprint)

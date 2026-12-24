@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class RockShoals
 {
-    public const float LeastRound = 2.2f, Skirt = 9f, Awash = -0.2f, Shelf = -0.35f, ShelfWide = 12f, AtTheWall = 3f, WallFrom = 4f, SeawayHalf = 62f, SeawayTo = 40f;
+    public const float LeastRound = 2.2f, Skirt = 9f, Awash = -0.2f, Shelf = -0.35f, ShelfWide = 30f, AtTheWall = 12f, WallFrom = 4f, SeawayHalf = 62f, SeawayTo = 40f;
 
     public static float[] Laid(float[] heights, int n, float step, float half, DoorRock rock)
     {

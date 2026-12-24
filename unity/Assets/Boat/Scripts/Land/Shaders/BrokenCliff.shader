@@ -149,9 +149,12 @@ Shader "Boat/Broken Cliff"
                 }
                 colour = DulledFar(colour, p, 0.0);
                 #ifdef _ROCK_COLUMNS
-                colour = ColumnSprayed(colour, FarHaze(p - _WorldSpaceCameraPos), at.y, length(p - _WorldSpaceCameraPos));
-                #endif
+                float3 toward = p - _WorldSpaceCameraPos;
+                float away = length(toward);
+                return half4(lerp(HazeToward(toward), colour, AirSeen(away) * ColumnUnsprayed(at.y, away)), 1.0);
+                #else
                 return half4(Aired(colour, p), 1.0);
+                #endif
             }
             ENDHLSL
         }

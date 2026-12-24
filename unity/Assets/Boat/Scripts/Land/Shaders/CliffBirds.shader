@@ -18,7 +18,7 @@ Shader "Boat/Cliff Birds"
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 corner : TEXCOORD0; float4 ring : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; half shade : TEXCOORD1; };
 
-            static const float Period = 3600.0, Shallow = 0.5, Rises = 2.6, Beat = 9.0, Stroke = 0.45, Sat = 0.44, Level = 0.77, Banked = 0.64, SeenAt = 0.0031, SeenMost = 3.0;
+            static const float Period = 3600.0, Shallow = 0.5, Rises = 2.6, Beat = 9.0, Stroke = 0.45, Sat = 0.44, Level = 0.77, Banked = 0.64, SeenAt = 0.0024, SeenMost = 3.0;
 
             float _BirdsClock, _BirdsOut;
 

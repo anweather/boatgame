@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class LandDrawn
 {
-    public const float Ground = 0f, Leaf = 1f, Plain = 2f, Falling = 3f, Water = 4f, Bare = 5f, Mist = 6f, Smoke = 7f, Flame = 8f, Rock = 9f;
+    public const float Ground = 0f, Leaf = 1f, Plain = 2f, Falling = 3f, Blown = 3.5f, Water = 4f, Bare = 5f, Mist = 6f, Smoke = 7f, Flame = 8f, Rock = 9f;
     public static readonly Vector2 Centre = new(30000f, 9000f);
     const int BedCells = 600;
 
@@ -170,9 +170,9 @@ public sealed class LandDrawn
                 var at = r.at + BlownFalls.Carried(wind, outward, r.age);
                 float left = BlownFalls.Left(wind.magnitude, r.age), wide = BlownFalls.Narrow + BlownFalls.Widens * r.age;
                 var across = Vector3.Cross(Vector3.up, eye - at).normalized * wide;
-                int first = Vertex(at - across, outward, 1.98f - 0.98f * left, Falling);
-                Vertex(at, outward, 1f + 0.7f * (1f - left), Falling);
-                Vertex(at + across, outward, 1.98f - 0.98f * left, Falling);
+                int first = Vertex(at - across, new Vector3(-1f, r.age * 0.1f, left), r.along, Blown);
+                Vertex(at, new Vector3(0f, r.age * 0.1f, left), r.along, Blown);
+                Vertex(at + across, new Vector3(1f, r.age * 0.1f, left), r.along, Blown);
                 if (before >= 0)
                     for (int k = 0; k < 2; k++)
                     {

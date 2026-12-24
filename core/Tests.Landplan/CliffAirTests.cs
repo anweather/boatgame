@@ -29,7 +29,7 @@ public class CliffAirTests
         var all = birds.Value;
         int[] by = Enumerable.Range(0, 4).Select(k => all.Count(b => (int)(b.middle.y / 60f) == k)).ToArray();
         TestContext.Out.WriteLine($"{all.Count} birds, {all.Count(b => b.Sits)} of them sitting; by sixty metres of height {string.Join(", ", by)}");
-        Assert.That(all, Has.Count.InRange(1800, CliffBirds.Flying + CliffBirds.Sitting));
+        Assert.That(all, Has.Count.InRange(2500, CliffBirds.Flying + CliffBirds.Sitting));
         for (int k = 2; k < by.Length; k++) Assert.That(by[k], Is.LessThan(0.7f * by[k - 1]).Or.LessThan(30));
         Assert.That(by[2] + by[3], Is.LessThan(all.Count / 4));
         Assert.That(all.Select(b => b.size), Is.All.InRange(CliffBirds.Least, CliffBirds.Most));
@@ -56,7 +56,7 @@ public class CliffAirTests
     public void ItIsAllOneSmallMesh()
     {
         var p = CliffBirds.Laid(birds.Value);
-        Assert.That(p.tris.Length / 3, Is.LessThan(15000));
+        Assert.That(p.tris.Length / 3, Is.LessThan(16000));
         Assert.That(p.middle.Length, Is.LessThan(65000));
         Assert.That(p.tris.Max(), Is.EqualTo(p.middle.Length - 1));
         var falls = BlownFalls.Of(rock.Value);

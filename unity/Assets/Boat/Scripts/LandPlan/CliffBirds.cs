@@ -20,7 +20,7 @@ public static class CliffBirds
         public int[] tris;
     }
 
-    public const float Period = 3600f, Shallow = 0.5f, Rises = 2.6f, Off = 5f, Speed = 11f, Lowest = 11f, Thins = 62f, Highest = 235f, Least = 0.85f, Most = 1.25f, ShownWithin = 2600f, Beat = 9f, Stroke = 0.45f, Sat = 0.44f, Level = 0.77f, Banked = 0.64f, SeenAt = 0.0031f, SeenMost = 3f, SeaSide = -140f;
+    public const float Period = 3600f, Shallow = 0.5f, Rises = 2.6f, Off = 5f, Speed = 11f, Lowest = 11f, Thins = 62f, Highest = 235f, Least = 0.85f, Most = 1.25f, ShownWithin = 2600f, Beat = 9f, Stroke = 0.45f, Sat = 0.44f, Level = 0.77f, Banked = 0.64f, SeenAt = 0.0024f, SeenMost = 3f, SeaSide = -140f;
     public const int Flying = 2300, Sitting = 1500, Tries = 160000, Each = 6;
     const int Salt = 16680;
 

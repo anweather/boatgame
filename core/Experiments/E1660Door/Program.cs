@@ -128,13 +128,13 @@ public static class E1660Program
             Say($"skinned, {all.Sum(p => (long)p.look.Length)} triangles, {all.Sum(p => p.stones.Count)} stones");
             bool Grounded(Vector3 p) => field.big.Rocky(p.x, p.z) < 3f && Mathf.Abs(p.y - field.big.Height(p.x, p.z)) < 4f;
             var light = new DoorLight(all, plain, broad, Say, Grounded);
-            for (int again = 0; again < 12; again++)
+            for (int again = 0; again < MostAgain; again++)
             {
                 var hurt = bake.Holding.Seen(light.levels[0].at, light.levels[0].tris);
                 Say($"the skin as drawn asked: {hurt.Count} squares to skin again");
-                if (hurt.Count == 0)
+                if (hurt.Count <= FewHurt)
                 {
-                    hurt = bake.Holding.Loosed(DoorStanding.Fallen(DoorRock.Of(light.Packed(field.big, new List<RockPiece>(), bake.scars.found.all)), 0));
+                    hurt = hurt.Union(bake.Holding.Loosed(DoorStanding.Fallen(DoorRock.Of(light.Packed(field.big, new List<RockPiece>(), bake.scars.found.all)), 0))).OrderBy(t => t).ToList();
                     Say($"as kept in the file: {hurt.Count} squares to skin again");
                 }
                 if (hurt.Count == 0) break;
@@ -180,7 +180,7 @@ public static class E1660Program
         return 0;
     }
 
-    const int Stones = 16100, MostRounds = 24;
+    const int Stones = 16100, MostRounds = 24, MostAgain = 24, FewHurt = 4;
 
     static Func<RockPiece, Vector3, bool> Clear(DoorBake bake) => (p, at) => bake.MayLie(p, at) && at.y + 0.6f * p.round > 1f;
 

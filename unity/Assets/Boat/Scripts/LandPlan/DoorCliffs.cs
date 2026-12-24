@@ -11,6 +11,7 @@ public sealed class DoorCliffs : IBrokenRock
     public readonly DoorRock rock;
     readonly float[] heights;
     readonly bool[] hole, tucked;
+    readonly HashSet<int> flaps = new();
     readonly DoorChunks chunks;
     readonly int n;
     readonly float step, half;
@@ -81,7 +82,12 @@ public sealed class DoorCliffs : IBrokenRock
             {
                 bool whole = true;
                 for (int c = 0; c < 9 && whole; c++) whole = rocky[(2 * j + c / 3) * m + 2 * i + c % 3];
-                all[j * (n - 1) + i] = whole || Flap(tucked, heights, n, j * n + i, step) && RockUnder(i, j);
+                if (!whole && Flap(tucked, heights, n, j * n + i, step) && RockUnder(i, j))
+                {
+                    flaps.Add(j * (n - 1) + i);
+                    whole = true;
+                }
+                all[j * (n - 1) + i] = whole;
             }
         return all;
     }
@@ -241,6 +247,14 @@ public sealed class DoorCliffs : IBrokenRock
             all.Add((key, solid));
         }
         return all;
+    }
+
+    public bool FlapLeftOut(int i, int j) => flaps.Contains(j * (n - 1) + i);
+
+    public bool RockAt(float x, float z)
+    {
+        Meet(x, z, float.MaxValue, out float under, out _, out _);
+        return under > float.MinValue;
     }
 
     public bool Hole(int i, int j) => hole[j * (n - 1) + i];
