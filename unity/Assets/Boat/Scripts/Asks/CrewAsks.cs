@@ -37,7 +37,22 @@ public sealed class CrewAsks
     public readonly List<Ask> board = new();
     public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
     public int day = -1, jobs, gullDay = -1;
-    public bool givesTheRaft, still;
+    public bool givesTheRaft;
+    bool stilled;
+
+    public bool still
+    {
+        get => stilled;
+        set
+        {
+            if (stilled == value) return;
+            stilled = value;
+            if (!stilled) return;
+            board.Clear();
+            hands.all.RemoveAll(a => a.state == AskState.Offered);
+        }
+    }
+
     public readonly RaftEarned raft = new();
     public readonly List<GivenThing> given = new();
 
@@ -245,7 +260,7 @@ public sealed class CrewAsks
 
     public bool VillageGives(double now, float hour)
     {
-        if (!VillageGift.Evening(hour) || !gift.Wanted(yard, now)) return false;
+        if (still || !VillageGift.Evening(hour) || !gift.Wanted(yard, now)) return false;
         int owed = 0;
         foreach (var a in Hanging()) owed += a.reward.coins;
         return gift.Lay(Home, (Home.chest.coins - owed) / 2, now) > 0;

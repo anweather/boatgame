@@ -53,7 +53,7 @@ public partial class Sailor
                 case Grip.Halyard:
                 {
                     var own = boat.SailOf(h.side);
-                    own.set = SailorSums.Hoisted(own.set, move.y, GameClock.Step);
+                    if (!boat.YardBare(h.side)) own.set = SailorSums.Hoisted(own.set, move.y, GameClock.Step);
                     anchored = true;
                     break;
                 }

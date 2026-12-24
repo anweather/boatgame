@@ -71,8 +71,20 @@ public sealed class NewHomeAlive : LiveVillage
         this.today = today;
         if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), centre, Way, who => CarryPlan.Guest(who) ? GuestAt(who, false) : FlatOf(Fire(who, false, "hands in the lap").Approach), who => CarryPlan.Guest(who) ? singers?[who - CarryPlan.People] ?? people[HomeCast.Kas].frame : people[who].frame);
         for (int i = 0; i < HomeCast.Count; i++) new Living(this, i, people[i].stays).Live();
+        foreach (var (at, mast) in deeds.back) CarryItBack(people, at, mast);
         NewHomeApart.Lay(people, SecondsAt(23.999f), p => feet.Free(p - centre), p => plan.Ground(p - centre) + Lifted, Lands);
         life = new VillageLife(NewHomeLaid.Seed * 7919 + 1631, people);
+    }
+
+    static readonly int[] bearers = { HomeCast.Moralik, HomeCast.Kas };
+
+    void CarryItBack(List<LivePerson> people, double at, int mast)
+    {
+        float from = (float)(at - dawn);
+        if (from < SecondsAt(1f) || from > SecondsAt(22.6f)) return;
+        var sail = laid.camp.sails.Find(s => At(HourAt(from)).Under(s.huts[0]) == At(HourAt(from)).SailOf(mast));
+        if (sail == null) return;
+        for (int k = 0; k < bearers.Length; k++) new Living(this, bearers[k], people[bearers[k]].stays).Bears(from, sail, k == 0 ? -1f : 1f);
     }
 
     Vector2 FlatOf(Vector3 p) => new(p.x - centre.x, p.z - centre.y);
@@ -413,6 +425,26 @@ public sealed class NewHomeAlive : LiveVillage
             Until(v.Fire(who, AtTheVillage(evening), "drinking"), bed);
             if (v.At(22.5f).Housed(hut)) To(home.DoorOut);
             else Lays(end + 60f);
+        }
+
+        public void Bears(float from, CampSail sail, float side)
+        {
+            var on = stays.Find(s => from >= s.from && from < s.to);
+            if (on == null) return;
+            here = on.Walks ? Flat(on.path[Mathf.Clamp(Array.FindIndex(on.along, a => a >= (from - on.from) * on.Pace), 0, on.path.Length - 1)]) : Flat(on.post.Approach);
+            stays.RemoveAll(s => s.from >= from);
+            free = from;
+            on.to = from;
+            if (on.Walks) (on.path, on.along) = (on.path[..Mathf.Max(2, Array.FindIndex(on.along, a => a >= (from - on.from) * on.Pace) + 1)], on.along[..Mathf.Max(2, Array.FindIndex(on.along, a => a >= (from - on.from) * on.Pace) + 1)]);
+            To(sail.at + sail.Front * (sail.deep * 0.5f + 0.7f) + new Vector2(sail.Front.y, -sail.Front.x) * (side * 0.7f));
+            var shore = EveningDoorIsle.Landing + new Vector2(-2f, side * 0.7f);
+            var line = v.Way(here, shore);
+            Walk(line, "a sail on the head, going");
+            here = line[line.Count - 1];
+            float bed = Mathf.Max(Bed(), free + 5f);
+            Until(v.Fire(who, AtTheVillage(v.At(v.HourAt(Mathf.Min(free, S(23.9f))))), "drinking"), bed);
+            if (v.At(22.5f).Housed(HomeCast.All[who].hut)) To(v.plan.huts[HomeCast.All[who].hut].DoorOut);
+            else Lays(S(23.999f) + 60f);
         }
 
         void Lays(float until)

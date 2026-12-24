@@ -136,6 +136,12 @@ public sealed class NewHomeStands
             int step = rising.SailStep(rising.Under(s.huts[0]));
             if (step > 0) Put(step == VillageRising.SailSteps ? $"sail {k}" : $"sail {k} {step}", "a sail over two spars", s.at, s.turn, 4.5f, true, (r, under) => Sail(r, step == VillageRising.SailSteps ? s : s.Raised((float)step / VillageRising.SailSteps), own, under));
         }
+        for (int k = 0; k < camp.sails.Count; k++)
+        {
+            var s = camp.sails[k];
+            int own = k;
+            if (rising.UnderLeaves(rising.Under(s.huts[0]))) Put($"leaves {k}", "palm leaves over two spars", s.at, s.turn, 4.5f, true, (r, under) => Sail(r, s, own, under, true), slot: $"sail {k}");
+        }
         foreach (var s in camp.stacks)
         {
             if (!rising.deeds.Saved(s.thing) || Taken(s.thing) || !rising.Stacked(s.thing)) continue;
@@ -161,7 +167,23 @@ public sealed class NewHomeStands
         _ => true,
     };
 
-    static void Sail(KitRecipe r, CampSail s, int seed, Func<Vector2, float> under)
+    static void Leaves(Grown g, Func<int, int, Vector3> on, int n, int m, int seed)
+    {
+        for (int row = 0; row < m; row++)
+            for (int i = 0; i < n; i++)
+            {
+                int across = i, down = row;
+                float droops = 0.05f + 0.07f * U(seed * 40 + i, 8541 + row), aside = 0.3f * (U(seed * 40 + i, 8551 + row) - 0.5f);
+                g.Leaf(1, 2, (e, j) =>
+                {
+                    Vector3 a = on(across, Mathf.Min(m, down + (j == 2 ? 1 : 0))), b = on(across + 1, Mathf.Min(m, down + (j == 2 ? 1 : 0)));
+                    if (j == 1) (a, b) = ((on(across, down) + on(across, down + 1)) * 0.5f, (on(across + 1, down) + on(across + 1, down + 1)) * 0.5f);
+                    return Vector3.LerpUnclamped(a, b, e + aside * j * 0.5f) + Vector3.up * (0.03f * (row % 2) + (j == 1 ? 0.05f : 0f) - (j == 2 ? droops : 0f));
+                }, (i + row) % 4 == 0 ? CityLooks.LeafLight : (i + row) % 4 == 2 ? CityLooks.OldPlait : CityLooks.Leaf);
+            }
+    }
+
+    static void Sail(KitRecipe r, CampSail s, int seed, Func<Vector2, float> under, bool leaves = false)
     {
         float half = s.wide * 0.5f, deep = s.deep * 0.5f, lean = 0.12f * (U(seed, 8531) - 0.5f);
         Vector3 On(float x, float z, float up) => new(x, under(new Vector2(x, z)) + up, z);
@@ -184,8 +206,9 @@ public sealed class NewHomeStands
             return Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(c, d, u), v) + Vector3.down * belly;
         }
         var g = new Grown(r);
-        g.Leaf(n, m, P, seed % 2 == 0 ? CityLooks.ShipCanvasOld : CityLooks.ShipCanvas);
-        for (int i = 2; i < n; i += 3)
+        if (leaves) Leaves(g, P, n, m, seed);
+        else g.Leaf(n, m, P, seed % 2 == 0 ? CityLooks.ShipCanvasOld : CityLooks.ShipCanvas);
+        for (int i = 2; i < n && !leaves; i += 3)
         {
             int at = i;
             g.Leaf(1, m, (e, j) => Vector3.Lerp(P(at, j), P(at + 1, j), 0.1f * e) + Vector3.up * 0.012f, CityLooks.ShipCanvasOld);

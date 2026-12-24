@@ -138,6 +138,7 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             nextSecond = GameClock.Next(1f);
             NearStallStands();
+            HomeStandsWhereItsPeopleAre();
         }
         if (Shared.Keeper)
         {
@@ -172,9 +173,38 @@ public sealed class TradeInPlay : MonoBehaviour
         sea = HomeSea.Of(places.Result);
         village = HomeVillageLaid.PlanOf(home);
         purses.Stands(village);
+        StandsAtHome();
+        return true;
+    }
+
+    void StandsAtHome()
+    {
         TradeFrame board = VillageTrade.Board(village), stall = VillageTrade.Stall(village);
         Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving)));
-        return true;
+    }
+
+    BoardAt standsAt = BoardAt.OldVillage;
+
+    void HomeStandsWhereItsPeopleAre()
+    {
+        var rising = NewHomeInPlay.Instance != null ? NewHomeInPlay.Instance.Rising : null;
+        var at = BoardStands.Now(VillagePeople.Storm?.Invoke(), RuiningStorm.Since(Pace.Settings, GameClock.World), NewHomeKept.Lands != null, rising);
+        if (Shared.Keeper) Asks.still = at == BoardAt.Nowhere;
+        if (at == standsAt) return;
+        standsAt = at;
+        Gone(HomeSea.Home);
+        if (at == BoardAt.Nowhere) return;
+        if (at == BoardAt.OldVillage)
+        {
+            StandsAtHome();
+            return;
+        }
+        var plan = NewHomeInPlay.Instance.LaidVillage;
+        var isle = new Vector3(EveningDoorPlace.Centre.x, 0f, EveningDoorPlace.Centre.y);
+        TradeFrame board = VillageTrade.NewHomes(plan, HomePieceKind.AskBoard, isle), stall = VillageTrade.NewHomes(plan, HomePieceKind.Stall, isle);
+        sea.MovesTo(new Vector2(board.at.x, board.at.z));
+        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.LaidOn(plan, stall, TradePlaces.Trading, isle), board, VillageTrade.LaidOn(plan, board, TradePlaces.Giving, isle)));
+        Debug.Log("TRADE the board and the stall stand at the new home");
     }
 
     void NearStallStands()

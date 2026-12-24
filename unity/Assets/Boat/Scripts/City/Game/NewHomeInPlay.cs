@@ -14,6 +14,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     public static NewHomeInPlay Instance { get; private set; }
 
     public NewHomeLaid Laid { get; private set; }
+    public HomeVillagePlan LaidVillage => Laid.Plan.village;
     public RisingDeeds Deeds { get; private set; } = new();
     public VillageRising Rising { get; private set; }
     public NewHomeShown Shown { get; private set; }
@@ -66,6 +67,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         NewHomeKept.Text = () => Deeds.ashore.Count == 0 && Deeds.timber.Count == 0 ? "" : Deeds.Text;
         NewHomeKept.Told += Arrived;
         NewHomeKept.Lands += Land;
+        Shared.SailAsked = TakesBack;
         NewHomeLaid.Now = () => Rising;
         laying = LowWork.Run(() => Laid.Plan);
     }
@@ -76,6 +78,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         Instance = null;
         NewHomeKept.Told -= Arrived;
         NewHomeKept.Lands -= Land;
+        Shared.SailAsked = null;
         NewHomeLaid.Now = null;
         Yards(0);
     }
@@ -89,6 +92,42 @@ public sealed class NewHomeInPlay : MonoBehaviour
         changed = true;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NEW HOME households {0} ashore at {1:0} s of the world's clock", households, world));
     }
+
+    void TakesBack(int mast)
+    {
+        if (!Shared.Keeper || Rising == null || !Rising.CanGoBack(mast) || !Deeds.TakeBack(GameClock.World, mast)) return;
+        changed = true;
+        Debug.Log($"NEW HOME her sail {mast} goes back to her; whoever lay under it goes under palm leaves");
+    }
+
+    bool sailPointed, sailWasClosed;
+
+    void HandOnASail()
+    {
+        var me = Crews.Here;
+        if (sailPointed && me != null) me.LooseAt = null;
+        sailPointed = false;
+        var cam = Camera.main;
+        if (me == null || cam == null || Rising == null || Rising.BareYards == 0) return;
+        bool closed = me.HandClosed;
+        if (!me.Aboard && !me.Swimming && !me.Diving && !me.Hanging && me.HandsEmpty && me.LooseAt == null)
+            for (int mast = 0; mast < VillageRising.Yards && !sailPointed; mast++)
+            {
+                if (!Rising.CanGoBack(mast)) continue;
+                var sail = Laid.Plan.camp.sails.Find(s => Rising.Under(s.huts[0]) == Rising.SailOf(mast));
+                var edge = sail.at + sail.Front * (sail.deep * 0.5f);
+                var at = InTheWorld(edge, Laid.Plan.village.Ground(edge) + sail.high);
+                if (!Pointing.AtPoint(cam.transform.position, cam.transform.forward, me.ArmsReach + SailReaches, at, SailReaches)) continue;
+                me.LooseAt = at;
+                sailPointed = true;
+                if (!closed || sailWasClosed) continue;
+                if (Shared.Crew) Shared.Send.SailTaken(mast);
+                else TakesBack(mast);
+            }
+        sailWasClosed = closed;
+    }
+
+    public const float SailReaches = 1.1f;
 
     static RisingDeeds Told(double landed, bool none)
     {
@@ -135,6 +174,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
             laying = null;
         }
         Hears();
+        HandOnASail();
         if (Shown != null) Shown.ShowAll(Islands.Instance != null && raised != null && Islands.Instance.ShowsNear(raised.plan));
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
@@ -153,9 +193,9 @@ public sealed class NewHomeInPlay : MonoBehaviour
     static void Yards(int bare)
     {
         var ship = CityBoats.Ship;
-        if (ship == null || !ship.TryGetComponent<ShipLook>(out var look)) return;
+        if (ship == null) return;
         var at = ship.transform.position;
-        look.bareYards = EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) < EveningDoorPlace.Half ? bare : 0;
+        ship.bareYards = EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) < EveningDoorPlace.Half ? bare : 0;
     }
 
     void Hears()
