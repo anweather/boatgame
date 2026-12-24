@@ -30,6 +30,7 @@ for run in sys.argv[1:]:
             for place in m:
                 faces.append((q @ place[:3, :3].T + place[:3, 3]).reshape(-1, 9))
                 uvs.append(uv.reshape(-1, 6))
+        if not faces: continue
         p, ok = screen(np.concatenate(faces).astype(float), e['eye'], e['at'], 60)
         u = np.ascontiguousarray(np.concatenate(uvs)[ok].astype(np.float32))
         p = np.ascontiguousarray(p[ok])

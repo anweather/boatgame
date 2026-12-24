@@ -55,4 +55,27 @@ public class SprayPaintTests
         Assert.Greater(Of(LeafSpray.Flowers).r, Of(LeafSpray.Flowers).g * 1.8f);
         Assert.Greater(Of(LeafSpray.Fronds).g, Of(LeafSpray.Fronds).r * 1.5f);
     }
+
+    [Test]
+    public void ASheetPackedOnAWorkerIsTheSheetThatWasPainted([Values(0, 1, 2)] int sheet)
+    {
+        var all = SprayPaint.Sheet(sheet);
+        var packed = BlockPacked.Packed(all, SprayPaint.Wide, SprayPaint.High);
+        Assert.AreEqual(BlockPacked.Bytes(SprayPaint.Wide, SprayPaint.High, SprayPaint.Mips), packed.Length);
+        float off = 0f;
+        int seen = 0, crossed = 0;
+        for (int y = 3; y < SprayPaint.High; y += 11)
+            for (int x = 3; x < SprayPaint.Wide; x += 11)
+            {
+                Color was = all[0][y * SprayPaint.Wide + x], now = BlockPacked.At(packed, 0, SprayPaint.Wide, x, y), shown = was.gamma;
+                if (was.a >= 0.5f != now.a >= 0.5f && Mathf.Abs(was.a - 0.5f) > 0.08f) crossed++;
+                if (was.a < 0.5f) continue;
+                seen++;
+                off += (Mathf.Abs(shown.r - now.r) + Mathf.Abs(shown.g - now.g) + Mathf.Abs(shown.b - now.b)) / 3f;
+            }
+        TestContext.Out?.WriteLine($"sheet {sheet}: colours off by {off / seen:0.000}");
+        Assert.Less(off / seen, 0.03f);
+        Assert.AreEqual(0, crossed);
+    }
+
 }
