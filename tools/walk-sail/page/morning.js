@@ -156,7 +156,8 @@ export class Morning {
     }
     if (this.greets >= 0 && this.handAt && Math.hypot(at[0] - this.handAt[0], at[1] - this.handAt[1]) < (this.touch ? 90 : 130)) {
       this.hand = { id: t.id, at, x: t.x, y: t.y, raises: true };
-      return taken;
+      this.voyage.page.hint('You raise your hand', 1.6);
+      return 'hand';
     }
     if (this.touch && Mended && this.signAt && Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) < 44) return this.voyage.uses(true) ? 'hand' : null;
     if (this.whole || this.voyage.on) return null;
@@ -391,7 +392,7 @@ export class Morning {
 
   squall(dt) {
     const { voyage, raft, watched } = this, { water, trip: s, row, pose } = voyage, broken = s?.[12] > 0.5;
-    this.here().drawn.dims = s?.[0] ? this.light_(s[1]) : 1;
+    this.here().drawn.dims = s?.[0] ? this.light_(s[1]) * this.shade_(s[13]) : 1;
     if (s?.[0] && s[1] < -99) {
       water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], s[5]], way: [s[6], s[7], s[8], s[9]] } : null;
       watched.did('patch');
@@ -421,11 +422,15 @@ export class Morning {
     this.broke = Math.min(1, this.broke + dt / 0.9);
     raft.fallen = -this.leans * 1.22 * this.broke * this.broke;
     const at = this.body.at;
-    if (this.met && this.afoot && this.done && Math.hypot(at[0] - pose.at[0], at[2] - pose.at[2]) > 9) voyage.worker.postMessage({ mends: true });
+    if (this.met && this.afoot && this.done && Math.hypot(at[0] - pose.at[0], at[2] - pose.at[2]) > 30) voyage.worker.postMessage({ mends: true });
   }
 
   light_(since) {
     return 1 - 0.6 * soft((since + 8) / 5) * (1 - soft((since - 6) / 14));
+  }
+
+  shade_(since) {
+    return 1 - 0.32 * soft((since + 1.5) / 1.5) * (1 - soft((since - 2) / 1.5));
   }
 
   blown(x, z) {

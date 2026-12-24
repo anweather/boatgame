@@ -7,7 +7,7 @@ public sealed class FirstSquall
     const float Forgotten = 30f, TakesBy = StartingWind.Holds * 0.75f, Gathered = 0.22f;
     public readonly float[] said = new float[Told];
     public const float PatchAt = 240f, PatchWarns = 5f, PatchPushes = 3f, PatchShown = 15f, PatchStrength = 1.7f, Lull = 0.3f, LullFrom = 6f;
-    const float PatchWide = 26f, PatchLong = 26f;
+    const float PatchWide = 42f, PatchLong = 34f, PatchDark = 1.35f;
     readonly Vector2 dock;
     readonly float breeze;
     WeatherHere.FirstBreeze first;
@@ -67,7 +67,7 @@ public sealed class FirstSquall
         said[2] = patchPlace.x;
         said[3] = patchPlace.y;
         said[4] = -since * WeatherHereNow.GustRuns;
-        said[5] = shown;
+        said[5] = shown * PatchDark;
         said[6] = way.x;
         said[7] = way.y;
         said[8] = PatchWide;

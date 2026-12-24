@@ -105,6 +105,7 @@ public static class CommandLine
         new("-home-village-made", "city", "off: the starting village as laid and drawn before (C149)"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),
+        new("-sit-together", "player", "off: time hurries only with every player aboard one boat, or every player resting ashore, and nobody is asked", "#1667"),
         new("-hurry-ashore", "player", "off: a passage hurries only with every player aboard", "#1662"),
         new("-island-homes", "islandmaker", "off: nobody lives at the farmsteads, hamlets and small villages of the ordinary islands; wants -made-islands"),
         new("-island-plants", "islandmaker", "off: every ordinary island raised with home's shore plants, as before"),
