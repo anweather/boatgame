@@ -24,17 +24,17 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 }, 0);
 
 const passes = [
-  ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_NEW']],
-  ['landfoot', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_NEW', 'GROUND_UNDERFOOT']],
+  ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['landfoot', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
-  ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_NEW']],
-  ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, ['GROUND_NEW']],
+  ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, []],
   ['cut', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'CUT_STOOD', 'LEAF_LIT']],
   ['palm', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'CUT_PALM', 'LEAF_LIT']],
   ['palmshadow', 'Look/Shaders/CutLeaf.shader', 1, ['CUT_PALM']],
   ['cutshadow', 'Look/Shaders/CutLeaf.shader', 1, ['CUT_STOOD']],
-  ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_NEW']],
-  ['grassfoot', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_NEW', 'GROUND_UNDERFOOT']],
+  ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['grassfoot', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['ashore', 'Look/Shaders/Ashore.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['ashoreshadow', 'Look/Shaders/Ashore.shader', 1, []],
   ['beast', 'Legend/Drawn/Shaders/Beast.shader', 0, ['_MAIN_LIGHT_SHADOWS']],

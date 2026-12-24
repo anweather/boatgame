@@ -128,12 +128,11 @@ public class RunningSandTests
     [Test]
     public void ABuildHoldsTheLandWithItOnlyAsAPlayersGameDrawsTheLand()
     {
-        Assert.IsTrue(RunningSand.EverDrawn(true, true, true));
-        Assert.IsTrue(RunningSand.EverDrawn(false, true, false));
-        Assert.IsTrue(RunningSand.EverDrawn(false, false, false));
-        Assert.IsFalse(RunningSand.EverDrawn(true, false, true));
-        Assert.IsFalse(RunningSand.EverDrawn(true, true, false));
-        foreach (string part in new[] { "-trodden-ground", "-ground-underfoot" }) Assert.IsTrue(System.Array.Exists(AllNew.Parts, p => p.flag == part), part);
+        Assert.IsTrue(RunningSand.EverDrawn(true, true));
+        Assert.IsTrue(RunningSand.EverDrawn(false, true));
+        Assert.IsTrue(RunningSand.EverDrawn(false, false));
+        Assert.IsFalse(RunningSand.EverDrawn(true, false));
+        Assert.IsTrue(System.Array.Exists(AllNew.Parts, p => p.flag == "-ground-underfoot"));
     }
 
     [Test]

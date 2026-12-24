@@ -16,8 +16,9 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
 - **Gotchas:** a rename or move of `Air.hlsl` breaks every include of it; a shader that will not compile draws magenta and
   says nothing (ask `ShaderUtil.GetShaderMessages`); a number typed in both the haze and the sky's shaders fails
   the lint (F25: the haze is the sky's own sum, never a copy). **A line changed in `Air.hlsl` makes a build compile some
-  2,000 forms again,** 45 minutes on the Mac with every core busy (2026-12-24): what one shader alone asks goes in that
-  shader's own include.
+  500 forms again** (1,425 until 2026-12-24, 47 minutes on the Mac): what one shader alone asks goes in that
+  shader's own include, and before a new `multi_compile` line `node tools/measure/shader-forms.mjs --words` says what it
+  doubles (`docs/research/looks/look-fewer-shader-forms/README.md`).
 - **The atmosphere's tables (`Atmosphere`):** heights in km; the transmittance in Bruneton's parametrisation (fine near
   the horizon), multiple scattering as Hillaire's (eq. 5-10: second-order light from every direction, taken as isotropic,
   summed as a geometric series) over a Fibonacci lattice of directions (fixed, no chance).

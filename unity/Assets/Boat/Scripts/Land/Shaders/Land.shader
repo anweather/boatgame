@@ -71,10 +71,14 @@ Shader "Boat/Land"
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
+        #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+        #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #define GREAT_SHADOW 1
         #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Look/Shaders/GroundLayers.hlsl"
@@ -327,17 +331,13 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_fragment _ GROUND_UNDERFOOT
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include "../../World/Shaders/GroundShade.hlsl"
             #include "../../World/Shaders/SkyOpen.hlsl"
@@ -581,7 +581,6 @@ Shader "Boat/Land"
                 }
                 float troddenShine = 0.0, troddenPool = 0.0;
                 float2 troddenSlope = float2(0.0, 0.0);
-                #ifdef GROUND_NEW
                 float troddenPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
                 [branch] if (_TroddenRect.z > 0.0 && _PathStonesHere < 0.5 && stone < 0.5)
                 {
@@ -601,7 +600,6 @@ Shader "Boat/Land"
                         troddenShine = max(walked.pool * 1.4, saturate(walked.gloss - 0.2) * 0.5);
                     }
                 }
-                #endif
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 #if defined(GROUND_UNDERFOOT)
                 float2 floorLean = float2(0.0, 0.0);
@@ -690,9 +688,7 @@ Shader "Boat/Land"
                 float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
-                #ifdef GROUND_NEW
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
-                #endif
                 #if defined(GROUND_UNDERFOOT)
                 n = normalize(n + floorSide * floorLean.x + floorUp * floorLean.y);
                 troddenShine = max(troddenShine, floorGloss);
@@ -805,9 +801,9 @@ Shader "Boat/Land"
             #pragma vertex Vert
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -865,9 +861,9 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Deep
             {
@@ -911,9 +907,9 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {

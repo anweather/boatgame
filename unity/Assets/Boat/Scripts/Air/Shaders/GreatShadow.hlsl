@@ -1,8 +1,8 @@
 // The giant bird's shadow (K43): how much of the sun comes past it to a place, 1 with none passing. The sum of
 // RocPassing.Shade, from the numbers GreatShadowShown writes: the place carried down the sun's rays to the sea,
 // turned into the bird's own frame, and the outline read from a small picture of how deep inside it a point lies;
-// the edge as soft as the sun is broad. Compiled in only while one may pass
-// (LooksCompiled): else it is 1 and nothing is asked.
+// the edge as soft as the sun is broad. The rock, the reef, the birds and the sea have it compiled in only while one may
+// pass (LooksCompiled): else it is 1 and nothing is asked. The ground, its grass and its trees always have it.
 #ifndef BOAT_GREAT_SHADOW_INCLUDED
 #define BOAT_GREAT_SHADOW_INCLUDED
 
@@ -18,7 +18,7 @@ float2 GreatOnTheBird(float2 v)
 float GreatShadow(float3 p)
 {
     float through = 1.0;
-#if defined(GREAT_SHADOW) || defined(SEA_MET) || defined(GROUND_NEW)
+#if defined(GREAT_SHADOW) || defined(SEA_MET)
     [branch] if (_GreatShadow.w > 0.0)
     {
         float high = max(p.y, 0.0), lift = _GreatShadowWings.x;

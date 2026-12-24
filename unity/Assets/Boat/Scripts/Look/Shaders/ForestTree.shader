@@ -19,9 +19,13 @@ Shader "Boat/Forest Tree"
         Cull Off
 
         HLSLINCLUDE
+        #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+        #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #define GREAT_SHADOW 1
         #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
@@ -116,10 +120,6 @@ Shader "Boat/Forest Tree"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
-            #pragma multi_compile_fragment _ AIR_LOOKS
-                        #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ GROUND_NEW
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "../../World/Shaders/FireLight.hlsl"
 
             struct Attributes

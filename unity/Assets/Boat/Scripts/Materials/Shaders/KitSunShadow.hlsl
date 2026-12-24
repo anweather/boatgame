@@ -1,4 +1,4 @@
-// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; the sun's light the kit's surface took from URP's own shadow is put right by the difference (KitSunShadowMend), so every other term stays URP's. Off where the pipeline has no soft shadows or casts them in screen space.
+// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; the sun's light the kit's surface took from URP's own shadow is put right by the difference (KitSunShadowMend), so every other term stays URP's. Off where the sun casts no shadow (a night with none), and where the pipeline casts them in screen space.
 #ifndef BOAT_KIT_SUN_SHADOW_INCLUDED
 #define BOAT_KIT_SUN_SHADOW_INCLUDED
 
@@ -36,12 +36,7 @@ bool KitSunBlocks(float stored, float receiver)
 
 half KitSunRealtime(float3 positionWS, half3 normalWS, half3 toSun, float2 pixel)
 {
-#if defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-    half cascade = ComputeCascadeIndex(positionWS);
-#else
-    half cascade = half(0.0);
-#endif
-    float4x4 toMap = _MainLightWorldToShadow[cascade];
+    float4x4 toMap = _MainLightWorldToShadow[ComputeCascadeIndex(positionWS)];
     float3 at = mul(toMap, float4(positionWS, 1.0)).xyz;
     if (at.z <= 0.0 || at.z >= 1.0) return half(1.0);
     float uvPerMetre = length(toMap[0].xyz);
@@ -80,7 +75,7 @@ half3 KitSunShadowMend(InputData inputData, SurfaceData surfaceData)
 #ifdef _LIGHT_LAYERS
     if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return half3(0.0, 0.0, 0.0);
 #endif
-    if (dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
+    if (GetMainLightShadowParams().x <= 0.0 || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
     half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), GetMainLightShadowFade(inputData.positionWS));
     half change = ours - sun.shadowAttenuation;
     if (abs(change) < half(0.002)) return half3(0.0, 0.0, 0.0);
