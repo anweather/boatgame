@@ -831,6 +831,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCoversStrange.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandLayout.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandMaker.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandMark.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandMarks.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandNeck.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandPlantsSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandRecipe.cs"                          Module="islandmaker" />
@@ -841,6 +843,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                     Module="islandmaker" />
@@ -986,7 +989,10 @@
     <GameModuleFile Include="$(Game)Air/GreatShadowNumbers.cs"                            Module="air" />
     <GameModuleFile Include="$(Game)Air/RocOutline.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
+    <GameModuleFile Include="$(Game)Far/FarGrown.cs"                                      Module="far" />
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
+    <GameModuleFile Include="$(Game)Far/FarSights.cs"                                     Module="far" />
+    <GameModuleFile Include="$(Game)Far/FarSkyline.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/FlatWorld.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/ForestFar.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/IWorldShape.cs"                                   Module="far" />

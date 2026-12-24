@@ -318,6 +318,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   streams that run to the sea clear of the city. Beaches there end `BeachesReach` inland and cliffs are `LowCliff` high.
   Drawn and measured by `core/Islands -- sizes` (`survey`, `cost`, `sound`, `ways`, `chart`, `sheet`, `one`);
   `IslandSizesTests`; pictures and numbers in `docs/design/studies/935-mix-of-sizes/`.
+- **A mark to know an island by** (#1274, an experiment, off): `IslandShape.mark` is null and nothing in the game fills it.
+  `IslandMarks.Give` shares the kinds out over a laid world from the recipes (rock, age, seed; none twice within 15 km),
+  `IslandMarks.Lay` finds clear ground for one on a settled island and sets `mark`, which `IslandShape.Height` applies
+  last. The arch's span, the great tree and the wood are `IslandMark.Span`'s triangles, drawn by nothing yet. Proved by
+  `IslandMarksTests`; what it does from the sea: `docs/research/experiments/1274-outlines/`.
 
 - **The ship** (D34): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
   depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). On a grown island a floating quay
@@ -465,7 +470,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   along a given line (the rim walk).
 
 - **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
-  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river) that is no city's it runs the `Flood` on the
+  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river; not one of inner valleys, which its own streams drain) that is no city's it runs the `Flood` on the
   island's own ground: the hollows over 1 m deep, 2,000 m2 and a five-hundredth of the island, the five largest at most and none by a landing, are `lakes`
   (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
   In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never

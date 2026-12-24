@@ -30,6 +30,7 @@ public static class AllNew
         new("new-home", "the new home rising inside the Evening Door"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
+        new("far-sights", "smoke over far villages and cones, birds over far bird mountains"),
         new("song", "the old song and the great storm's sounds, which nothing in play asks for yet"),
         new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
         new("animals-ashore", "twelve kinds of animal on the planted islands"),

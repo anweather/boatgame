@@ -122,6 +122,11 @@ Scripts/Air/FarHaze.cs           far
 Scripts/Ice/                     middle far
 Scripts/Far/FarShapes.cs         far
 Scripts/Far/FarKeys.cs           far
+Scripts/Far/FarSkyline.cs        far
+Scripts/Far/FarSights.cs         far
+Scripts/Far/FarSightsDrawn.cs    far
+Scripts/Far/Shaders/FarSpecks.shader far
+Scripts/Far/FarGrown.cs          far
 Scripts/Far/FlatWorld.cs         far
 Scripts/Sky/Fog.cs               far
 Scripts/Sky/ForestBeacon.cs      far

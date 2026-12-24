@@ -98,6 +98,7 @@ public static class CommandLine
         new("-ears-voices", "sound", "2: how people murmur with -ears (1 made from numbers, bettered; 2 spoken nonsense from recordings; 3 the two joined)"),
         new("-evening-door-rock", "landplan", "off: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
+        new("-far-sights", "far", "off: no smoke over a far village, city or smoking cone, no birds over a far bird mountain", "#1672"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-left-safe", "boats", "off: a raft lost off an island is lost", "#1694"),
         new("-raft-made", "boats", "off: the raft as she leaves the wreck"),

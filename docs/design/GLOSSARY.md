@@ -63,6 +63,11 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Land signs**
+: What an island gives of itself past where it can be seen (`LandSigns`, only the smoke drawn, behind `-far-sights`, off): the
+  **standing cloud** over a high island while the others drift, the **lagoon's green** on a cloud's belly, and a lived-in or
+  burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
+
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
@@ -332,6 +337,11 @@ and the sailing word follows once in brackets.
 : Read off a made island's outline (I40, `IslandShore`): a place's stand is how far it stands out of the chord across
   its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
   beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
+
+**Mark** (an island's)
+: The one thing on a made island's skyline to know it by from the sea (#1274, `IslandMark`; off, an experiment): a tooth
+  of rock, three fingers, two horns, a table top, a hill broken off to a cliff, a stack, a row of stacks, an arch, a
+  stand of tall trees or one great tree. Not a **site mark**, nor a **landmark** a city's people give directions by.
 
 **Beach fire** (proposed)
 : A fire a washed-up sailor makes on a beach (#1662, `BeachFire`; plain rules only, off): three pieces of driftwood laid
