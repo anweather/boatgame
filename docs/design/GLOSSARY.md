@@ -2751,6 +2751,13 @@ and the sailing word follows once in brackets.
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
 
+**Heave**, **pulled up** and **half in the water**
+: A raft on the sand (#1705, behind `-pulled-up`). Two hands on her and a walk heave her: she comes in tugs, the sand
+  hissing, a groove behind her, quicker with two and slower with wet logs. Pulled up is when her lower end lies clear
+  of the wash: she drops into place with a thud, the hands come off, and only hands move her again. Half in the water,
+  each wave that lifts her knocks her logs and slips her a hand's breadth, a minute at least before the sea has her;
+  then she goes **round** the island's shore to sand one can walk to, her sail loose.
+
 **Harpoon gun**
 : The ship's mounted weapon (D24, B297): a big crossbow on a swivel at her bow, taken by a hand as the wheel is
   and turned by where its holder looks. The other hand closed fires its harpoon (5 kg at 40 m/s, falling as a

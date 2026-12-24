@@ -49,7 +49,7 @@ public sealed class PulledUp
     Vector2 at, stride, lie;
     float yaw, tug = Tug, begun = Tug, drop, adrift, sinceWave = Forgets, slipped, lieYaw;
     int waves;
-    bool uphill, wasLifted;
+    bool uphill, wasLifted, dropped, already;
     float meanWater;
 
     public static float StrideFor(int people, float wet, float grade)
@@ -129,6 +129,7 @@ public sealed class PulledUp
         var by = way * StrideFor(people, Wet, grade);
         if (grade > Steepest || sand.blocked != null && sand.blocked(at + by + way * (length * 0.5f))) return;
         uphill = grade >= 0f;
+        already = dropped && Enough(at, way, sand);
         stride = by;
         Now = Lies.Heaved;
         tug = begun = 0f;
@@ -145,11 +146,12 @@ public sealed class PulledUp
         float was = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(tug / Comes));
         tug += dt;
         at += stride * (Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(tug / Comes)) - was);
-        bool enough = uphill && Enough(at, stride.normalized, sand);
-        drop = enough ? Mathf.Clamp01((ThudsAfter + Drops - tug) / Drops) : uphill ? Mathf.Clamp01(tug / Comes) * Mathf.Clamp01((LowerEnd(at, sand) + 0.5f) / (Clear + 0.5f)) : 0f;
+        bool enough = uphill && !already && Enough(at, stride.normalized, sand);
+        drop = enough ? Mathf.Clamp01((ThudsAfter + Drops - tug) / Drops) : uphill && !already ? Mathf.Clamp01(tug / Comes) * Mathf.Clamp01((LowerEnd(at, sand) + 0.5f) / (Clear + 0.5f)) : 0f;
         if (enough && tug >= ThudsAfter + Drops)
         {
             Thuds++;
+            dropped = true;
             drop = 0f;
             tug = Tug;
             Now = Lies.Up;
@@ -162,6 +164,7 @@ public sealed class PulledUp
         Now = Lies.Free;
         tug = Tug;
         drop = 0f;
+        dropped = false;
         Forget();
     }
 
@@ -256,6 +259,7 @@ public sealed class PulledUp
         at = new Vector2(position.x, position.z);
         yaw = YawOf(rotation);
         Now = lies == Lies.Heaved ? Lies.Free : lies;
+        dropped = Now == Lies.Up;
         (At, Turned) = (position, rotation);
     }
 }

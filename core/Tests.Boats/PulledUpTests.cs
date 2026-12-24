@@ -59,6 +59,18 @@ public class PulledUpTests
     }
 
     [Test]
+    public void LyingUpAlreadySheCanBeMovedAlongTheBeachWithoutDroppingAtEveryTug()
+    {
+        var up = Heave(1, Vector2.up, new PulledUp(raft), Landed()).rules;
+        float from = up.At.x;
+        for (float t = 0f; t < 8f; t += Dt) up.Step(up.At, up.Turned, 1, Vector2.right, Calm(), Dt);
+        Assert.AreEqual(1, up.Thuds);
+        Assert.Greater(up.At.x - from, 2f);
+        for (float t = 0f; t < 2f; t += Dt) up.Step(up.At, up.Turned, 0, Vector2.zero, Calm(), Dt);
+        Assert.AreEqual(PulledUp.Lies.Up, up.Now);
+    }
+
+    [Test]
     public void SavedAndLoadedSheLiesWhereSheLay()
     {
         var up = Heave(1, Vector2.up, new PulledUp(raft), Landed()).rules;

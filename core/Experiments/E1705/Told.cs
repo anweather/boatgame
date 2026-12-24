@@ -26,6 +26,7 @@ public sealed class Told
     readonly LeftRaft raft;
     readonly Person[] crew = { new() { name = "A" }, new() { name = "B" } };
     readonly Vector2 edge;
+    readonly RaftRound.Shore[] shore;
     double t;
     float clock;
 
@@ -42,6 +43,7 @@ public sealed class Told
         var spot = Trials.Spots(40)[landing];
         beach = spot.beach;
         isle = beach.isle;
+        shore = RaftRound.ShoreOf(isle.plan, 0f);
         double begins = Trials.Begins(spot, when);
         t = begins - 40.0;
         var skies = new Skies(isle.seed, beach.shore, t - 20.0, 5400.0);
@@ -64,12 +66,15 @@ public sealed class Told
         she = new SandRaft(raft, isle, sea) { aboard = true };
     }
 
-    float Up(Vector2 p) => Vector2.Dot(edge - p, beach.out_);
-    float Along(Vector2 p) => Vector2.Dot(p - edge, new Vector2(beach.out_.y, -beach.out_.x));
-    Vector2 Way(string way) => way switch
+    RaftRound.Shore Near(Vector2 p) => shore[(int)Mathf.Repeat(Mathf.Atan2(p.x - isle.plan.centre.x, p.y - isle.plan.centre.y) * Mathf.Rad2Deg / 2f + 0.5f, 180f) % 180];
+    float Up(Vector2 p) => (Near(p).edge - isle.plan.centre).magnitude - (p - isle.plan.centre).magnitude;
+    float Along(Vector2 p, Vector2 from) => Vector2.SignedAngle(p - isle.plan.centre, from - isle.plan.centre) * Mathf.Deg2Rad * (Near(p).edge - isle.plan.centre).magnitude * -1f;
+
+    Vector2 Way(string way, Vector2 at)
     {
-        "inland" => -beach.out_, "sea" => beach.out_, "left" => new Vector2(-beach.out_.y, beach.out_.x), "right" => new Vector2(beach.out_.y, -beach.out_.x), _ => Vector2.zero,
-    };
+        var sea = (at - isle.plan.centre).normalized;
+        return way switch { "inland" => -sea, "sea" => sea, "left" => new Vector2(sea.y, -sea.x), "right" => new Vector2(-sea.y, sea.x), _ => Vector2.zero };
+    }
 
     void Read(Person p, string said)
     {
@@ -97,7 +102,7 @@ public sealed class Told
             int people = 0;
             foreach (var p in crew)
             {
-                if (p.holds) { people++; way += Way(p.way); }
+                if (p.holds) { people++; way += Way(p.way, raft.At); }
                 else if (!p.aboard) Walk(p);
             }
             she.people = people;
@@ -147,7 +152,7 @@ public sealed class Told
             if (p.way is "jump" or "inland" or "left" or "right" or "sea")
             {
                 p.aboard = false;
-                p.at = raft.At - beach.out_ * 2.6f + Way("right") * (p.name == "A" ? -0.8f : 0.8f);
+                p.at = raft.At - beach.out_ * 2.6f + Way("right", raft.At) * (p.name == "A" ? -0.8f : 0.8f);
                 said.Add($"{p.name} steps off her bow onto the wet sand.");
                 p.way = p.way == "jump" ? "stay" : p.way;
             }
@@ -159,11 +164,12 @@ public sealed class Told
         else { p.aboard = true; p.spent = true; said.Add($"{p.name} climbs aboard."); }
     }
 
+    bool Swims(Person p) => isle.Height(p.at) - sea.level < -1.25f;
+
     void Walk(Person p)
     {
-        var way = p.way == "to-raft" ? (raft.At - p.at).magnitude > 2.7f ? (raft.At - p.at).normalized : Vector2.zero : Way(p.way);
-        var to = p.at + way * (Walks * Dt);
-        if (isle.Height(to) - sea.level > -1.2f) p.at = to;
+        var way = p.way == "to-raft" ? (raft.At - p.at).magnitude > 2.7f ? (raft.At - p.at).normalized : Vector2.zero : Way(p.way, p.at);
+        p.at += way * ((Swims(p) ? 1.2f : Walks) * Dt);
     }
 
     string Said(int? knocks)
@@ -171,28 +177,27 @@ public sealed class Told
         var o = new List<string> { $"[{(int)clock / 60}:{(int)clock % 60:00} since you landed]" };
         foreach (var p in crew)
         {
-            if (p.aboard) { o.Add($"{p.name} stands on the raft. {She(0f, knocks)}"); continue; }
+            if (p.aboard) { o.Add($"{p.name} stands on the raft. {She(raft.At, 0f, knocks)}"); continue; }
             float far = (p.at - raft.At).magnitude;
-            string where = Up(p.at) < 0f ? "stands in the shallows" : Up(p.at) < 12f ? "stands on the beach" : $"is {Up(p.at):0} m inland among the trees";
-            o.Add($"{p.name} {where}{(p.holds ? ", both hands on the raft" : "")}, {far:0} m from the raft. {She(far, knocks)}");
+            string where = Swims(p) ? "swims" : Up(p.at) < 0f ? "stands in the shallows" : Up(p.at) < 12f ? "stands on the beach" : $"is {Up(p.at):0} m inland among the trees";
+            o.Add($"{p.name} {where}{(p.holds ? ", both hands on the raft" : "")}, {far:0} m from the raft. {She(p.at, far, knocks)}");
         }
         return string.Join("\n", o);
     }
 
-    string She(float far, int? knocks)
+    string She(Vector2 at, float far, int? knocks)
     {
         string heard = knocks is > 0 && far < Hears ? $" Her logs knocked {(knocks == 1 ? "once" : knocks + " times")}, and with each wave she slipped a hand's breadth back toward the water." : "";
         if (far > Sees)
         {
-            var at = crew.OrderBy(p => Mathf.Abs((p.at - raft.At).magnitude - far)).First().at;
             string empty = Up(at) < 12f && (at - edge).magnitude < 25f ? "The sand where the raft was is empty, a smooth furrow running into the water. " : "";
             if (!Seen.InSight(isle, at, raft.At)) return empty + "The raft is not in sight.";
-            string side = Along(raft.At) > Along(at) ? "right" : "left";
+            string side = Along(raft.At, at) > 0f ? "right" : "left";
             return empty + (she.found ? $"Along the shore to the {side}, some {far:0} m off, a mast stands over the beach with a loose sail flapping." : $"Out along the shore to the {side}, some {far:0} m off, a raft's bare mast moves over the water.");
         }
         string lies;
-        float along = Along(raft.At);
-        if (she.found) lies = $"The raft lies up on the sand {Mathf.Abs(along):0} m along the shore to the {(along > 0f ? "right" : "left")}, her sail loose and flapping.";
+        float along = Along(raft.At, at);
+        if (she.found && she.rules.Now == PulledUp.Lies.Up) lies = $"The raft lies up on the sand {(far < 8f ? "beside you" : Mathf.Abs(along).ToString("0") + " m along the shore to the " + (along > 0f ? "right" : "left"))}, her sail loose and flapping.";
         else if (she.round != null) lies = $"The raft floats {Mathf.Max(0f, -Up(raft.At)):0} m off with nobody aboard, going along the shore to the {(along > 0f ? "right" : "left")}, {Mathf.Abs(along):0} m along.";
         else if (she.rules.Now == PulledUp.Lies.Up) lies = "The raft lies quite still up the sand, a groove leading down from her to the water; the waves end below her.";
         else if (she.rules.Now == PulledUp.Lies.Taken) lies = $"The raft has slid off the sand and floats, {Mathf.Max(0f, -Up(raft.At)):0} m off the beach.";
