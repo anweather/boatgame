@@ -1,4 +1,4 @@
-# Lays the pictures film.mjs took and the sound sound.py mixed into the film: hard cuts, out of the dark at the start, two dips, and three words on black under the last note. A picture that is missing is the one before it. Usage: python3 cut.py <frames> <sound.wav> <film.mp4> [--most 14.3 (megabytes)] [--sheet sheet.jpg (twenty stills in order)]. Needs Pillow, numpy and ffmpeg.
+# Lays the pictures film.mjs took and the sound sound.py mixed into the film: hard cuts, out of the dark at the start, two dips, and five words on black under the last note. A picture that is missing is the one before it. Usage: python3 cut.py <frames> <sound.wav> <film.mp4> [--most 14.3 (megabytes)] [--sheet sheet.jpg (twenty stills in order)]. Needs Pillow, numpy and ffmpeg.
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -19,8 +19,8 @@ def taken(name, usual=None):
 most, sheet = float(taken('--most', 14.3)), taken('--sheet')
 frames, sound, film = args
 told = json.load(open(os.path.join(here, 'shots.json')))
-rate, Black, Words = told['rate'], 3.5, 'Above. Within. Below.'
-Comes, Goes = {'01-grey': (1.6, 0), '05-white': (0.35, 0), '09-crack': (0.25, 0)}, {'04-run': (0.35, 255), '08-dive': (0.35, 0), '16-follows': (0.45, 0)}
+rate, Black, Words = told['rate'], 3.5, 'Three cities nobody has seen'
+Comes, Goes = {'01-grey': (1.2, 0), '05-white': (0.35, 0), '09-crack': (0.25, 0)}, {'04-run': (0.35, 255), '08-dive': (0.35, 0), '16-follows': (0.45, 0)}
 Light = {'05-white': 255}
 soft = lambda u: max(0.0, min(1.0, u)) ** 2 * (3 - 2 * max(0.0, min(1.0, u)))
 
@@ -42,8 +42,8 @@ def pictures():
 
 def words(t):
     picture = Image.new('RGB', (1280, 720))
-    share = soft((t - 0.7) / 0.9) * soft((Black - t) / 0.5)
-    font = ImageFont.truetype(next(f for f in ('/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', '/usr/share/fonts/truetype/freefont/FreeSerif.ttf') if os.path.exists(f)), 40)
+    share = soft((t - 0.8) / 0.5) * soft((Black - t) / 0.5)
+    font = ImageFont.truetype(next(f for f in ('/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', '/usr/share/fonts/truetype/freefont/FreeSerif.ttf') if os.path.exists(f)), 32)
     ImageDraw.Draw(picture).text((640, 352), Words, font=font, anchor='mm', fill=tuple(int(c * share) for c in (233, 226, 204)))
     return picture.tobytes()
 
@@ -67,7 +67,7 @@ for i in range(round(Black * rate)):
 made.stdin.close()
 if made.wait():
     raise SystemExit('ffmpeg failed')
-small = ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', str(bits), '-maxrate', '3500k', '-bufsize', '7000k', '-passlogfile', f'{film}.pass']
+small = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-tune', 'animation', '-b:v', str(bits), '-maxrate', '3500k', '-bufsize', '7000k', '-passlogfile', f'{film}.pass']
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, *small, '-pass', '1', '-an', '-f', 'null', '-'], check=True)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-i', sound, *small, '-pass', '2', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-t', str(seconds), '-movflags', '+faststart', film], check=True)
 for f in (raw, f'{film}.pass-0.log', f'{film}.pass-0.log.mbtree'):

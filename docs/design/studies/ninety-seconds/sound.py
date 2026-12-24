@@ -74,7 +74,7 @@ def bed(name, t0, t1, db, comes=0.4, goes=0.4, low=None, high=None, pan=0.0, to=
     a = np.tile(a, (need // len(a) + 2, 1))[int(skip * Rate) :][:need]
     a = shaped(a, low, high)
     n = np.arange(need) / Rate
-    env = np.clip(n / max(comes, 1e-3), 0, 1) * np.clip((n[-1] - n) / max(goes, 1e-3), 0, 1)
+    env = np.clip(n / max(comes, 0.06), 0, 1) * np.clip((n[-1] - n) / max(goes, 0.06), 0, 1)
     lay(a * np.sin(env * np.pi / 2)[:, None], t0, db, pan, to)
 
 
@@ -117,20 +117,12 @@ def two(t, db, pan=0.0, low=None, to=None, seconds=2.2):
 a, b = shots['grey']
 bed('peak-thrum', a, b + 0.3, -15, 1.5, 0.5, high=90)
 bed('peak-lee', a, b, -26, 2.0, 0.5)
-bed('peak-rush', a + 4, b + 0.2, -22, 3.5, 0.3)
-for k, (t, p) in enumerate(((0.9, -0.3), (3.1, 0.35), (5.6, -0.2), (7.7, 0.3))):
+bed('peak-rush', a + 2, b + 0.2, -22, 3.0, 0.3)
+for k, (t, p) in enumerate(((0.7, -0.3), (2.7, 0.35), (4.6, -0.2))):
     one('peak-creak', k, a + t, -15, p, seconds=1.8)
 for k, t in enumerate((1.9, 2.8, 4.3)):
     one('peak-drip', k, a + t, -16, 0.2)
-two(a + 5.4, -19, 0.35, 900)
-
-a, b = shots['market']
-bed('peak-market', a - 0.15, b + 0.2, -13, 0.2, 0.5)
-bed('peak-gutter', a, b + 0.3, -21, 0.3, 0.4, pan=0.3)
-bed('peak-rush', a, b, -26)
-for k in range(8):
-    one('peak-hollow', k, a + 0.25 + k * 0.571, -13, 0.08 * (-1) ** k, seconds=0.5)
-one('peak-children', 1, a + 1.3, -16, -0.5)
+two(a + 2.7, -19, 0.35, 900)
 
 a, b = shots['town']
 bed('peak-gutter', a - 0.2, b + 0.2, -14, 0.4, 0.5, pan=-0.3)
@@ -139,10 +131,17 @@ bed('peak-edge', a, b + 0.3, -20, 0.8, 0.4)
 one('peak-call', 0, a + 1.2, -20, -0.4)
 one('peak-creak', 5, a + 3.4, -18, 0.4, seconds=2.2)
 one('peak-voices', 2, a + 3.9, -22, -0.5)
+one('peak-children', 1, a + 0.3, -20, 0.4)
+
+a, b = shots['pour']
+bed('peak-rush', a - 0.1, b + 0.2, -15, 0.8, 0.4, low=2600)
+bed('peak-lee', a, b, -19, 0.6, 0.4)
+bed('peak-runnel', a, b, -27, 0.5, 0.4, pan=0.3)
+one('peak-creak', 4, a + 1.9, -20, 0.4, seconds=1.8)
 
 a, b = shots['run']
 leaves = a + 3.3
-bed('peak-edge', a - 0.2, leaves + 0.4, -15, 0.4, 0.5)
+bed('peak-edge', a - 0.2, leaves + 0.4, -11, 0.4, 0.5)
 bed('peak-cloth', a, leaves + 0.6, -17, 0.4, 0.8)
 one('peak-boards-work', 1, a + 0.4, -14, -0.2)
 for k in range(8):
@@ -168,15 +167,12 @@ one('dark-drop', 5, a + 1.6, -13, 0.4, to=hall)
 one('dark-breath-in', 0, b - 0.3, -11)
 
 a, b = shots['dive']
-under = a + 1.7
-bed('dark-lap', a - 0.1, under + 0.1, -15, 0.2, 0.15, to=close)
-one('dark-wade', 1, a + 0.3, -13)
-one('dark-drop', 2, a + 0.7, -14, 0.3, to=hall)
-one('dark-submerge', 0, under - 0.05, -11)
-bed('dark-under', under + 0.2, b + 0.1, -17, 0.3, 0.1, low=900)
-for k in range(2):
-    one('deep-heart', k, under + 0.5 + k * 0.95, -11, low=300)
-one('deep-bubbles', 1, under + 0.4, -20, 0.2, low=2500)
+one('dark-submerge', 0, a - 0.12, -10)
+bed('dark-under', a + 0.1, b + 0.05, -15, 0.3, 0.1, low=900)
+for k in range(3):
+    one('deep-heart', k, a + 1.1 + k * 1.05, -11, low=300)
+one('deep-bubbles', 1, a + 1.0, -19, 0.2, low=2500)
+one('deep-bubbles', 3, a + 3.0, -21, -0.2, low=2500)
 
 a, b = shots['crack']
 one('dark-breath-in', 2, a + 0.05, -11, to=close)
@@ -207,18 +203,20 @@ one('dark-hammer', 4, a + 0.5, -17, 0.4, to=hall)
 one('dark-call', 0, a + 3.4, -17, -0.2, low=2500, to=hall)
 bed('dark-stream', a, b, -30, 0.4, 0.4, pan=0.3)
 
-a, b = shots['green']
-bed('dark-stream', a - 0.2, b + 0.1, -20, 0.5, 0.4, pan=-0.3)
-bed('dark-lap', a, b + 0.2, -17, 0.4, 0.3)
-one('peak-bird', 1, a + 0.9, -17, 0.4, seconds=4.0)
-one('dark-boat', 0, a + 2.9, -15, 0.2)
+a, b = shots['boat']
+bed('dark-lap', a - 0.1, b + 0.1, -14, 0.3, 0.2)
+bed('dark-murmur', a, b, -20, 0.3, 0.5, skip=15)
+one('dark-wade', 2, a + 0.6, -19, -0.3, low=2500)
+one('dark-wade', 4, a + 2.5, -19, 0.3, low=2500)
+one('dark-boat', 0, a + 1.7, -16, 0.2, to=hall)
+one('dark-hammer', 5, a + 3.0, -20, 0.4, to=hall)
 
 a, b = shots['hangs']
 one('deep-shuts', 0, a - 0.05, -9)
 bed('deep-body', a, b, -18, 0.3, 0.1)
 bed('deep-crackle', a + 0.3, b, -14, 1.0, 0.1)
 one('deep-bubbles', 0, a + 0.9, -15, -0.3, low=4000)
-one('peak-creak', 6, a + 1.8, -18, 0.2, low=600, seconds=2.0, to=sea)
+one('peak-creak', 6, a + 1.8, -18, 0.2, low=600, seconds=1.6, to=sea)
 
 a, b = shots['bell']
 bed('deep-pool', a, b + 0.1, -14, 0.2, 0.2)
@@ -265,10 +263,32 @@ mixed = shaped(mixed, None, 45)
 fine = Rate // 100
 loud = np.sqrt(np.convolve((mixed**2).mean(1), np.ones(fine * 20) / (fine * 20), 'same') + 1e-9)
 mixed *= (np.clip(loud / 0.09, 1, None) ** -0.4)[:, None]
-mixed *= 0.1 / np.sqrt((mixed[: int(End * Rate)] ** 2).mean())
-mixed = np.where(abs(mixed) > 0.6, np.sign(mixed) * (0.6 + 0.25 * np.tanh((abs(mixed) - 0.6) / 0.25)), mixed)
+heard = shaped(mixed, None, 120)
+level = lambda t0, t1: 20 * np.log10(np.sqrt((heard[int(t0 * Rate) : int(t1 * Rate)] ** 2).mean()) + 1e-9)
+leap = level(shots['run'][0], shots['run'][0] + 3.6)
+spans = [*[(n, *ab) for n, ab in shots.items()], ('third', End, End + Tail)]
+steps = [min(0, leap - 1.5 - level(t0 + 0.3, t1 - 0.3)) if n != 'run' else 0 for n, t0, t1 in spans]
+times = [t for _, t0, t1 in spans for t in (t0 + 0.12, t1 - 0.12)]
+mixed *= 10 ** (np.interp(np.arange(size) / Rate, times, np.repeat(steps, 2)) / 20)[:, None]
 mixed[-int(0.25 * Rate) :] *= np.linspace(1, 0, int(0.25 * Rate))[:, None]
-wavfile.write(out, Rate, (mixed * 32767).astype(np.int16))
+rough = f'{out}.rough.wav'
+wavfile.write(rough, Rate, mixed.astype(np.float32))
+
+
+def measured(file):
+    said = subprocess.run(['ffmpeg', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    tell = lambda name: float(said[said.rindex(name) :].split(':')[1].split()[0])
+    return tell('I:'), tell('Peak:')
+
+
+gain = -16 - measured(rough)[0]
+for _ in range(3):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', rough, '-af', f'volume={gain}dB,aresample=192000,alimiter=limit=0.62:attack=4:release=120:level=false,aresample={Rate}', '-c:a', 'pcm_s16le', out], check=True)
+    whole, peak = measured(out)
+    gain += -16 - whole
+os.remove(rough)
+mixed = wavfile.read(out)[1] / 32768
+print(f'{whole} LUFS, true peak {peak} dB')
 small = shaped(mixed.mean(1)[:, None], 9000, 300)[:, 0]
 db = lambda v: round(20 * np.log10(np.sqrt((v**2).mean()) + 1e-9), 1)
 print(f'{len(mixed) / Rate:.1f} s, peak {20 * np.log10(abs(mixed).max()):.1f} dB')

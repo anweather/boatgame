@@ -145,6 +145,14 @@ const Pages = {
         window.turns(1000 / 24);
         if (i % 6 === 0) await window.really(1);
       }
+      const sky = g.great?.heaven;
+      if (sky) {
+        for (let i = 0; i < 900 && !sky.ready; i++) await window.really(100);
+        sky.clouds.forced = 1;
+        window.shows = true;
+        for (let i = 0, more = 26; (sky.clouds.come < 1 || more-- > 0) && i < 120; i++, await window.really(1)) window.turns(0.5);
+        g.great.within = g.great.met;
+      }
       window.shows = true;
       for (let i = 0; i < 10; i++, await window.really(60)) window.turns(1);
       window.shows = false;
@@ -249,7 +257,7 @@ const Pages = {
         if (!shows) return;
         if (drawn.at !== h) drawn.hour(h);
         drawn.share = 1;
-        drawn.frame({ eye: e.eye, way: e.way, fov: e.fov ?? 74, time: t, dt, souls: people, fish: lives.fish(t), feed: burns(h), tied: lives.ties(h, e.eye), foam: (data, eye) => lives.foam(data, eye, t, deep.solid.diving, ride.t), drift: (...a) => lives.drift(...a), held: true, clear: ride.milky });
+        drawn.frame({ eye: e.eye, way: e.way, fov: e.fov ?? 74, time: t, dt, souls: people, fish: lives.fish(t), feed: burns(h), tied: lives.ties?.(h, e.eye) ?? null, foam: (data, eye) => lives.foam(data, eye, t, deep.solid.diving, ride.t), drift: (...a) => lives.drift(...a), held: true, clear: ride.milky });
       };
       for (let i = 0; i < 3; i++) window.films(0, i ? 0 : 3, true);
     },
@@ -259,6 +267,9 @@ const Pages = {
     },
   },
 };
+
+Pages.crown = { ...Pages.peak, folder: 'peak-crown', hash: '#peak-crown' };
+Pages.great = { ...Pages.wing, hash: '#peak-hanging&great' };
 
 const jobs = told.shots.filter((s) => !only || only.includes(s.name)).map((shot) => {
   const count = Math.round(shot.seconds * Rate), folder = join(frames, shot.name), wants = stills ? Array.from({ length: stills }, (_, i) => Math.round((i / Math.max(1, stills - 1)) * (count - 1))) : Array.from({ length: count }, (_, i) => i).filter((i) => !half || i % 2 === 0);
