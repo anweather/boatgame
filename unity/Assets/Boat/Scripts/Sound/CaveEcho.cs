@@ -8,7 +8,7 @@ public delegate int CaveWall(float x, float y, float z, float up);
 
 public static class CaveWalls
 {
-    public const int Dry = 0, Wet = 1, Clay = 2, Water = 3, Open = 4, Broken = 6;
+    public const int Dry = 0, Wet = 1, Clay = 2, Water = 3, Open = 4, Flowstone = 5, Broken = 6;
 
     static readonly float[] drinks = { 0.03f, 0.05f, 0.09f, 0.03f, 0.04f, 0.07f, 0.16f, 0.34f, 0.55f, 0.008f, 0.012f, 0.02f, 1f, 1f, 1f, 0.02f, 0.03f, 0.05f, 0.3f, 0.45f, 0.6f };
     static readonly float[] scatters = { 0.45f, 0.3f, 0.7f, 0.05f, 0f, 0.12f, 0.8f };

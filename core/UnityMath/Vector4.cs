@@ -30,5 +30,13 @@ namespace UnityEngine
         public static implicit operator Vector4(Vector3 v) => new(v.x, v.y, v.z, 0f);
 
         public static implicit operator Vector3(Vector4 v) => new(v.x, v.y, v.z);
+
+        public static Vector4 operator +(Vector4 a, Vector4 b) => new Vector4(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w);
+
+        public static Vector4 operator -(Vector4 a, Vector4 b) => new Vector4(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w);
+
+        public static Vector4 operator *(Vector4 a, float d) => new Vector4(a.x * d, a.y * d, a.z * d, a.w * d);
+
+        public static Vector4 operator /(Vector4 a, float d) => new Vector4(a.x / d, a.y / d, a.z / d, a.w / d);
     }
 }

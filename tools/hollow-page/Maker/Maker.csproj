@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>hollowmaker</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+    <ServerGarbageCollector>true</ServerGarbageCollector>
+    <Game>../../../unity/Assets/Boat/Scripts/</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../core/Islands/Hollow/HollowShapes.cs;../../../core/Islands/Hollow/HollowTown.cs;../../../core/Islands/Hollow/HollowHouse.cs;../../../core/Islands/Hollow/HollowThings.cs;../../../core/Islands/Hollow/HollowStone.cs" Link="Town/%(Filename)%(Extension)" />
+    <ProjectReference Include="../../../core/World/World.csproj" />
+  </ItemGroup>
+</Project>

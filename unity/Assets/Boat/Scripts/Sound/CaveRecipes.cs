@@ -9,6 +9,8 @@ public static class CaveRecipes
 
     public static readonly SoundRecipe[] Pebble = SoundRecipe.Takes("Cave: pebble", 3221u, 8, Knock, 0.3f);
 
+    public static readonly SoundRecipe[] Pat = SoundRecipe.Takes("Cave: hand on rock", 3241u, 4, Hand, 0.35f);
+
     static float Drop(ref Maker m)
     {
         var s = m.Bank(12);

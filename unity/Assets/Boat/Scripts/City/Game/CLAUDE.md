@@ -203,3 +203,9 @@ whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or 
 - **The bell:** `DeepRide` (plain, `LandPlan/Deep`) says where it hangs and what a pull on its cord does; `DeepSwum` steps it and carries the body; `the-bell-in-the-game.md` beside the study says what is missing.
 - **The sun:** `DeepSunReach` (plain, `LandPlan/Deep`) says how deep it reaches, `DeepSunShown` hands it over; rock and houses throw no shade in the game's own shadow picture.
 - **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).
+
+## The chair in the hollow's Light (`-the-chair` beside `-hollow`, off; brief 373)
+
+`Hollow/ChairInPlay` is the thin component: it hands `ChairKeeping` (`../../LandPlan/Hollow/`: whose arm, who carries, the next day) where the crew stands and what hands do, and shows what `ChairFolk` makes of it (`ChairBody` the old one's bones, `ChairShapes` the
+chair, the line and the last seat). The host decides and tells a line of numbers (`Shared.Send.ChairText`), a friend asks (`ChairHand`). `Land/CarriedElse` tells the sailor both hands are full. People: `Resources/HollowFolk`, by `tools/make/hollow-folk.py`.
+**Gotchas:** a field added to `HollowChair` goes into `ChairKeeping.Text` and `Read`; a change to `HollowChair` is turned for the page again (`tools/hollow-page/make.mjs --chair`). Tests, pictures and the builder's page: `docs/design/studies/373-the-chair-in-the-game/`.

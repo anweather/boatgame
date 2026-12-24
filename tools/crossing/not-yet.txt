@@ -79,7 +79,6 @@ Boats/ShipMadeRooms.cs
 Boats/ShipMadeSlip.cs
 Boats/ShipMadeThings.cs
 Boats/ShipMesh.cs
-Boats/ShipOars.cs
 Boats/ShipParts.cs
 Boats/ShipRooms.cs
 Boats/ShipSailPaint.cs

@@ -428,6 +428,11 @@ and the sailing word follows once in brackets.
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
 
+**The chair in the Light**, **the day's line**, **the last seat**
+: The one thing to do that belongs to the city in the cave (brief 350, `HollowChair`, tried on its page): an old one is walked to where the
+  sun's spot, **the Light**, will be, their chair carried in two hands and set down there, and again when it has gone on. The **day's line** is the brass line in the market's
+  floor along the spot's way, a stud for every two minutes; it goes up the **last seat**, a hollowed white stone at its end, where there is room for one.
+
 **Hollow cottage**
 : Since furniture-brief.md part 4 a lived-in cottage of the fishing quarter and the villages is drawn open
   (`ThingPieces`, `KitOpening.Opened`): its doorway an open hole with a step, its windows open with a cross of tarred
@@ -3354,3 +3359,11 @@ and the sailing word follows once in brackets.
   **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
   low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
   The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
+
+**The Tied**, the **tell**, a **first line** (of the city above the clouds, proposed)
+: The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
+  the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
+
+**The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
+: The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
+  are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
