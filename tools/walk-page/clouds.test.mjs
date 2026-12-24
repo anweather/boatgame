@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Hours, Moons, Programs, Weathers, kept, shaders, shortened, sources } from './clouds.mjs';
-import { Clouds, Ladder } from './page/clouds.js';
+import { NeverTold, Skies, heldIn, kindsOf } from './cloudkinds.mjs';
+import { Clouds, Ladder, kindFor } from './page/clouds.js';
 import { askedFor } from './page/heaven.js';
 
 const read = (f) => JSON.parse(readFileSync(join(kept, f), 'utf8')), told = read('shaders.json'), light = read('light.json');
@@ -23,6 +24,48 @@ test('turned again they come out the same', { skip: !existsSync('/opt/vksdk') &&
   } finally {
     rmSync(again, { recursive: true });
   }
+});
+
+test('what is written into the shaders as a number is never told another', () => {
+  for (const [sky, weathers] of Object.entries(Skies)) for (const w of weathers) for (const m of Object.values(light.weathers[w].moons)) for (const [name, value] of Object.entries(heldIn(light, sky))) {
+    if (NeverTold.includes(name)) assert.ok(!m.still[name] && !m.moves.some(([n]) => n === name), name);
+    else assert.deepEqual(m.still[name], value, `${w} ${name}`);
+  }
+  const page = ['clouds.js', 'heaven.js'].map((f) => readFileSync(new URL(`page/${f}`, import.meta.url), 'utf8')).join('');
+  for (const name of [...NeverTold, ...Object.keys(heldIn(light))]) assert.ok(!page.includes(`${name}:`), name);
+});
+
+test('what a sky leaves out is not on its maps', () => {
+  for (const [weather, { pictures }] of Object.entries(light.weathers)) {
+    const raw = gunzipSync(Buffer.concat(pictures.files.map((f) => readFileSync(join(kept, f)))));
+    const most = (name, channel) => {
+      const p = pictures.index[name], from = p.at, whole = p.eight ? p.long : p.long / 4;
+      let top = 0;
+      for (let i = channel; i < whole; i += p.channels) top = Math.max(top, p.eight ? raw[from + i] : raw.readFloatLE(from + i * 4));
+      return top;
+    };
+    assert.ok(most('_CloudCeilings', 1) <= 0.5, `${weather}: a plain heap's map`);
+    if (!Skies.fair.includes(weather)) continue;
+    for (const channel of [1, 2]) assert.equal(most('_CloudRegion', channel), 0, `${weather}: a storm`);
+    for (const channel of [0, 1, 2, 3]) assert.equal(most('_CloudRegion2', channel), 0, `${weather}: a sheet of rain`);
+  }
+  assert.equal(heldIn(light)._CloudRegionRect[3], 1);
+});
+
+test('every place of the eye and every weather has its march, and another stands in until it is ready', () => {
+  const names = kindsOf().map((k) => k.name), at = (weather, high) => kindFor(weather, high, light.weathers.whole.moons.full.still._CloudBase[0]);
+  for (const weather of Object.keys(Weathers)) for (const high of [2, 1500, 1501, 2189, 2190, 9000]) assert.ok(names.includes(at(weather, high)));
+  assert.deepEqual([1500, 1501, 2189, 2190].map((h) => at('whole', h)), ['under', 'within', 'within', 'above'].map((p) => `trace-fair-${p}`));
+  const asked = [], c = Object.assign(Object.create(Clouds.prototype), { now: { weather: 'whole' }, file: { still: { _CloudBase: [1500] } }, programs: {}, program: async (n) => void (c.programs[n] = { loading: asked.push(n) }) });
+  assert.equal(c.marches(2300), null);
+  c.programs['trace-fair-above'].loading = null;
+  assert.equal(c.marches(2300), 'trace-fair-above');
+  assert.equal(c.marches(1800), 'trace-fair-above');
+  c.now.weather = 'storm';
+  assert.equal(c.marches(2300), 'trace-fair-above');
+  c.programs['trace-storm-above'].loading = null;
+  assert.equal(c.marches(2300), 'trace-storm-above');
+  assert.deepEqual(asked, ['trace-fair-above', 'trace-fair-within', 'trace-storm-above']);
 });
 
 test('shortening keeps every number and name apart', () => {
