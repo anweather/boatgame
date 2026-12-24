@@ -50,6 +50,7 @@ public class ScarsInPlay : MonoBehaviour
         watch.Clear();
         on.Clear();
         ScarStones.Now(raised);
+        ScarStones.KeepOnly(raised);
         foreach (var r in raised)
         {
             on[r.middle] = r;

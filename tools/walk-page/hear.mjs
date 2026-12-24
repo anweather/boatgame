@@ -16,7 +16,7 @@ function sent(name, kbps) {
 }
 
 for (const file of readdirSync(join(here, 'heard')).filter((f) => !asked || asked.split(',').includes(f.slice(0, -5)))) {
-  const key = file.slice(0, -5), list = JSON.parse(readFileSync(join(here, 'heard', file), 'utf8')), clips = {}, parts = [{}];
+  const key = file.slice(0, -5), own = new RegExp(`^sound-${key}(-\\d+)?\\.json$`), list = JSON.parse(readFileSync(join(here, 'heard', file), 'utf8')), clips = {}, parts = [{}];
   let size = 0;
   const put = (name, text) => {
     if (size + text.length > PartMost && size) {
@@ -26,7 +26,7 @@ for (const file of readdirSync(join(here, 'heard')).filter((f) => !asked || aske
     for (let at = 0, k = 0; at < text.length; at += PartMost, k++) {
       if (k) parts.push({});
       parts.at(-1)[k ? `${name}+${k}` : name] = text.slice(at, at + PartMost);
-      size = Math.min(PartMost, text.length - at);
+      size += Math.min(PartMost, text.length - at);
     }
   };
   for (const [name, { kbps = 56, takes, whole }] of Object.entries(list.clips)) {
@@ -40,10 +40,10 @@ for (const file of readdirSync(join(here, 'heard')).filter((f) => !asked || aske
     put(w.clip, readFileSync(join(steps, game.clips[w.clip].file)).toString('base64'));
   }
   const usual = walks.find((w) => w.walks === list.feet.under[0]), sounds = [...list.sounds, ...['boards', 'tuff', 'sand', 'moss'].map((under) => ({ ...(walks.find((w) => w.walks === under) ?? usual), walks: under }))];
-  for (const f of readdirSync(join(here, 'page'))) if (f.startsWith(`sound-${key}`)) rmSync(join(here, 'page', f));
-  writeFileSync(join(here, 'page', `sound-${key}.json`), JSON.stringify({ parts: parts.length, town: key, seed: list.seed, clips, sounds, feet: { sandUnder: list.feet.sandUnder, paved: [] } }));
+  for (const f of readdirSync(join(here, 'page'))) if (own.test(f)) rmSync(join(here, 'page', f));
+  writeFileSync(join(here, 'page', `sound-${key}.json`), JSON.stringify({ parts: parts.length, town: key, seed: list.seed, clips, sounds, feet: { sandUnder: list.feet.sandUnder, paved: [] }, ...(list.wind ? { wind: list.wind } : {}) }));
   parts.forEach((p, i) => writeFileSync(join(here, 'page', `sound-${key}-${i}.json`), JSON.stringify(p)));
-  if (existsSync(join(here, 'out'))) for (const f of readdirSync(join(here, 'page'))) if (f.startsWith(`sound-${key}`)) copyFileSync(join(here, 'page', f), join(here, 'out', f));
+  if (existsSync(join(here, 'out'))) for (const f of readdirSync(join(here, 'page'))) if (own.test(f)) copyFileSync(join(here, 'page', f), join(here, 'out', f));
   console.log(`hear: ${key}: ${sounds.length - 4} sounds, ${Object.keys(clips).length} clips, ${(parts.reduce((n, p) => n + JSON.stringify(p).length, 0) / 1e6).toFixed(2)} MB`);
 }
 if (song) writeFileSync(join(here, 'heard-song.json'), `${JSON.stringify(song)}\n`);

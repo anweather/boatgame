@@ -389,6 +389,48 @@ def bud(p, d, band, rng, far=False):
     return on_head(X, F, C)
 
 
+def tell(p, d, band, rng, far=False):
+    wool, cloth = tone_of(p, 'hat colour', (.66, .56, .42)), tone_of(p, 'tell', (.93, .92, .88))
+    n = 8 if far else 14
+    th = np.linspace(0, 2 * np.pi, n, endpoint=False) + FRONT
+    away = .5 - .5 * np.cos(th - FRONT)
+    side = np.abs(np.sin(th - FRONT))
+    low = -.02 - 1.0 * np.clip(side * 1.7 - .55, 0, 1) * 1.25 - .75 * away ** 2
+    patch = np.array([wool * (1.03 if j % 2 else .95) for j in range(n)])
+    rows = [(1, low, .002), (1, low + .04, .016), (1, low + .42, .017), (1, .46, .012), (.90, .84, .012), (.66, 1.12, .010), (.38, 1.40, .008), (.10, 1.66, .004)]
+    X, F, C, q = crowned(d, rows, [wool * .72, wool * .72, patch, patch[::-1], patch, patch[::-1], wool], n, .013, -.10, start=FRONT)
+    k, c = q['k'], q['c']
+    slump = np.clip((X[:, 2] - q['zb']) / q['high'] - .55, 0, None)
+    X[:, 1] += slump ** 1.5 * .110 * k
+    X[:, 2] -= slump ** 2 * .040 * k
+    top = X[-1].copy() - [0, 0, .006 * k]
+    long = p.get('tell long', 1.) * k
+    P = top + np.array([[0, -.004, 0], [.036, .040, .026], [.086, .090, .030], [.138, .140, .006], [.180, .185, -.048], [.202, .215, -.124], [.206, .235, -.205]])[::2 if far else 1] * long
+    half = np.array([.010, .022, .028, .031, .034, .038, .042])[::2 if far else 1] * k
+    m = len(P)
+    lift = np.array([.75, .25, .62])
+    V = np.concatenate([P + lift * half[:, None], P - lift * half[:, None], [P[-1] * .55 + P[-2] * .45]])
+    f = [t for i in range(m - 2) for t in ((i, i + 1, m + i + 1), (i, m + i + 1, m + i))] + [(m - 2, m - 1, 2 * m), (m - 2, 2 * m, 2 * m - 2), (2 * m - 2, 2 * m, 2 * m - 1)]
+    f, o = np.array(f), len(V)
+    both = 1 if far else 2
+    w = on_head(np.r_[V, V + [.004 * k, 0, 0]][:o * both], np.r_[f, f[:, ::-1] + o][:len(f) * both], [cloth * (1.03 if i % 4 < 2 else .94) for i in range(len(f))] * both)
+    w.blow = np.tile(np.r_[np.tile(np.linspace(0, 1, m) ** 1.3 * .13 * k, 2), .13 * k], both)
+    return join_blown([on_head(X, F, C), w])
+
+
+def padded(p, d, band, rng, far=False):
+    cloth = tone_of(p, 'hat colour', (.86, .85, .80))
+    n = 8 if far else 16
+    th = np.linspace(0, 2 * np.pi, n, endpoint=False) + FRONT
+    away = .5 - .5 * np.cos(th - FRONT)
+    low = -.04 - 1.15 * np.clip(away * 1.5 - .3, 0, 1)
+    seam = np.where(np.arange(n) % 2, .016, .004)
+    ridge = np.array([cloth * (1.02 if j % 2 else .84) for j in range(n)])
+    rows = [(1, low, .002), (1, low + .05, .010), (1, low + .22, .010), (1, .50, seam), (.80, 1.02, seam * .8), (.34, 1.22, 0)]
+    X, F, C, q = crowned(d, rows, [band, band, ridge, ridge, ridge, cloth], n, .012, -.10, start=FRONT)
+    return on_head(X, F, C)
+
+
 def none(p, d, band, rng, far=False):
     fr = d['fr']
     e, top = fr['e'], fr['top']
@@ -397,7 +439,7 @@ def none(p, d, band, rng, far=False):
     return on_head(v, [(0, 1, 2)], [(.1, .1, .1)])
 
 
-HATS.update(square=square, block=block, comb=comb, beak=beak, wester=wester, kerchief=kerchief, felt=felt, plume=plume, bandhead=bandhead, scale=scale, netcap=netcap, canoe=canoe, mushroom=mushroom, bud=bud, none=none)
+HATS.update(square=square, block=block, comb=comb, beak=beak, wester=wester, kerchief=kerchief, felt=felt, plume=plume, bandhead=bandhead, scale=scale, netcap=netcap, canoe=canoe, mushroom=mushroom, bud=bud, tell=tell, padded=padded, none=none)
 
 
 class Eased:
@@ -409,7 +451,7 @@ class Eased:
         s.R = np.stack([rig.R[b] for b in mh.BN])
         s.O = np.stack([rig.P[b] - rig.R[b] @ d['J'][b][0] for b in mh.BN])
         body = d['V'][:13380]
-        own = [(body, mh.W0[:13380])] + [(f['parts'][a].V, f['parts'][a].W) for a in ('shirt', 'over', 'skirt', 'sash', 'quilt', 'apron') if a in f['parts']]
+        own = [(body, mh.W0[:13380])] + [(f['parts'][a].V, f['parts'][a].W) for a in ('shirt', 'over', 'skirt', 'sash', 'quilt', 'apron', 'harness') if a in f['parts']]
         s.P = np.concatenate([s.laid(V, W) for V, W in own])
         s.W = np.concatenate([W for _, W in own])
         hand = s.W[:, [BI[b] for b in mh.BN if b.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]].sum(1) > .3
@@ -580,7 +622,7 @@ def shingles(es, spec, colours, rng, far=False):
 def quilt(p, d, shirt, spec, colour, trim, rng, far=False):
     J, k = d['J'], p['height'] / 1.76
     pit, hem = J['upperarm_l'][0][2] - .075 * k, J['thigh_l'][0][2] - spec.get('low', .07) * k
-    n, puffs = (9, 3) if far else (16, spec.get('puffs', 5))
+    n, puffs = (9, 2 if spec.get('upright') else 3) if far else (16, spec.get('puffs', 5))
     step = (0, .18, .50, .82) if not far else (0, .5)
     m_ = len(step)
     zs = pit + (hem - pit) * np.array([(i + v) / puffs for i in range(puffs) for v in step] + [1.])
@@ -590,11 +632,18 @@ def quilt(p, d, shirt, spec, colour, trim, rng, far=False):
     half = J['upperarm_l'][0][0] + .015 * k
     P = P[np.abs(P[:, 0]) < half]
     fat = spec.get('fat', .040) * .8
+    if spec.get('upright'):
+        n = 8 if far else 20
+        th = np.linspace(0, 2 * np.pi, n, endpoint=False) + FRONT
     X, prev = [], None
     for i, z in enumerate(zs):
         c, r = ring(P[np.abs(P[:, 2] - z) < .045 * k][:, :2], th, .010 * k)
         r = r if prev is None else np.maximum(r, prev * .985)
         prev = r
+        if spec.get('upright'):
+            r = r + (np.where(np.arange(n) % 2, fat, .30 * fat) if i % m_ or far else np.full(n, .012)) * k + (.014 * k if far else 0)
+            X.append(np.c_[c[0] + np.cos(th) * r, c[1] + np.sin(th) * r, np.full(n, z)])
+            continue
         X.append(np.c_[c[0] + np.cos(th) * (r + ((.008, fat * .72, fat, fat * .72)[i % m_] if not far else (.008, fat)[i % m_]) * k), c[1] + np.sin(th) * (r + ((.008, fat * .72, fat, fat * .72)[i % m_] if not far else (.008, fat)[i % m_]) * k), np.full(n, z)])
     X = np.concatenate(X)
     C = []
@@ -739,6 +788,174 @@ def coil(es, spec, colour, rng, far=False):
     return join(out)
 
 
+def dense(es, cloth):
+    P, A = [es.P], [es.arm]
+    for q in cloth:
+        X = es.laid(q.V, q.W)[q.F]
+        w = q.W[q.F].mean(1)
+        arm = sum(wsum(w, ARM(s)) for s in 'lr')
+        for u in ((1 / 3, 1 / 3, 1 / 3), (.5, .5, 0), (0, .5, .5), (.5, 0, .5), (.6, .2, .2), (.2, .6, .2), (.2, .2, .6)):
+            P.append(np.einsum('i,fij->fj', np.array(u), X))
+            A.append(arm)
+    es.P2, es.arm2 = np.concatenate(P), np.concatenate(A)
+
+
+def body_at(es, x, z, front, arm=.35):
+    k = es.k
+    for wide in (.025, .05, .09):
+        B = es.P2[(np.abs(es.P2[:, 2] - z) < wide * k) & (np.abs(es.P2[:, 0] - x) < wide * 1.2 * k) & (es.arm2 < arm)]
+        if len(B):
+            return B[:, 1].min() if front else B[:, 1].max()
+    return es.J['spine_02'][1]
+
+
+def webbing(es, P, out, wide, colour):
+    P, out = np.array(P, float), nrm(np.array(out, float))
+    T = nrm(np.gradient(P, axis=0))
+    side = nrm(np.cross(T, out)) * wide / 2
+    X = np.concatenate([P - side, P + side, P + out * .006 * es.k])
+    m = len(P)
+    F = [t for i in range(m - 1) for t in ((i, i + 1, 2 * m + i + 1), (i, 2 * m + i + 1, 2 * m + i), (2 * m + i, 2 * m + i + 1, m + i + 1), (2 * m + i, m + i + 1, m + i))]
+    F = np.array(F)
+    nn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]])
+    bad = (nn * (out[F % m].mean(1))).sum(1) < 0
+    F[bad] = F[bad][:, ::-1]
+    C = np.repeat([np.asarray(colour) * (1 + .07 * (-1) ** i) for i in range(m - 1)], 4, 0)
+    return X, F, C
+
+
+def harness(es, spec, colour, ring_, rng, far=False):
+    J, k = es.J, es.k
+    wide, n = spec.get('wide', .046) * k, 5 if far else 9
+    waist, neck = J['pelvis'][2] + .10 * k, J['neck_01']
+    out = []
+    for sg in (-1, 1):
+        for front in (True, False):
+            rows = []
+            for u in np.linspace(0, 1, n):
+                x, z = sg * (.088 - .215 * u) * k, neck[2] - .035 * k + (waist - neck[2] + .035 * k) * u
+                rows.append((x, body_at(es, x, z, front) + (-1 if front else 1) * .012 * k, z))
+            rows = [(sg * .090 * k, neck[1] + .012 * k, over_at(es, sg * .090 * k) + .012 * k)] + rows
+            to = np.array([(0, 0, 1)] + [(x * 1.2, (-1 if front else 1) * .16 * k, .02) for x, y, z in rows[1:]], float)
+            X, F, C = webbing(es, rows, to, wide, colour)
+            W = es.weights(X)
+            W[:, BI['spine_03']] += .6
+            W /= W.sum(1, keepdims=True)
+            out.append(Piece(es.back(X, W), F, C, W, mat='cloth'))
+    if not far:
+        z = (waist + neck[2]) / 2 + .055 * k
+        at = np.array([0, body_at(es, 0, z, True) - .026 * k, z])
+        q = line([at + np.array([np.cos(a) * .034, .004, np.sin(a) * .034]) * k for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)], .0085 * k, ring_, 4, True)
+        W = np.tile(onto('spine_02') * .5 + onto('spine_03') * .5, (len(q.V), 1))
+        out.append(Piece(es.back(q.V, W), q.F, q.C, W, mat='cloth'))
+    return join(out)
+
+
+def over_at(es, x):
+    k = es.k
+    on = es.P[(np.abs(es.P[:, 0] - x) < .03 * k) & (es.head < .3) & (es.arm < .6)]
+    return on[:, 2].max()
+
+
+def thigh_loops(p, d, lower, colour, far=False):
+    J, k = d['J'], p['height'] / 1.76
+    V = np.concatenate([d['V'][:13380], lower.dense if hasattr(lower, 'dense') else lower.V])
+    n, out = (6, 10)[not far], []
+    for s in 'lr':
+        A_, B_ = J['thigh_' + s][0], J['calf_' + s][0]
+        own = V[(V[:, 0] > 0) == (s == 'l')]
+        th = np.linspace(0, 2 * np.pi, n, endpoint=False)
+        X = []
+        for t in (.30, .41):
+            c = A_ + (B_ - A_) * t
+            near = own[np.abs(own[:, 2] - c[2]) < .03 * k][:, :2] - c[:2]
+            ang, r = np.arctan2(near[:, 1], near[:, 0]), np.linalg.norm(near, axis=1)
+            for a in th:
+                off = np.abs((ang - a + np.pi) % (2 * np.pi) - np.pi)
+                on = off < .5
+                rr = min(r[on].max() if on.any() else .08 * k, .13 * k) + .010 * k
+                X.append([c[0] + np.cos(a) * rr, c[1] + np.sin(a) * rr, c[2] + (.035 * np.cos(a) * (1 if s == 'l' else -1)) * k])
+        X = np.array(X)
+        F = outward_(X, bars(2, n), X.mean(0))
+        out.append(Piece(X, F, np.repeat([np.asarray(colour) * (1 + .05 * (-1) ** j) for j in range(n)], 2, 0), np.tile(onto('thigh_' + s), (len(X), 1)), mat='cloth'))
+    return join(out)
+
+
+FLAME = np.array([255, 214, 120]) / 255
+
+
+def lidded(at, k, tin, far=False, big=1.):
+    n = 4 if far else 7
+    r = .036 * k * big
+    out = [lathe([(-1.35 * r, .75 * r), (-1.05 * r, 1.05 * r)], n, [tin], at=at), lathe([(.95 * r, 1.45 * r), (1.65 * r, .85 * r), (2.0 * r, .20 * r)][::2 if far else 1], n, [tin * 1.1, tin * 1.2], at=at)]
+    glass = lathe([(-1.05 * r, .85 * r), (.0, 1.05 * r), (.95 * r, .80 * r)][::2 if far else 1], n, [FLAME, FLAME], at=at)
+    glass.C = np.tile(FLAME, (len(glass.F), 1))
+    return out[far:] + [glass]
+
+
+def shoulder_lamp(es, spec, tin, horn, rng, far=False):
+    J, k = es.J, es.k
+    x = spec.get('side', 1) * .150 * k
+    foot = np.array([x, J['neck_01'][1] + .010 * k, over_at(es, x) + .002 * k])
+    tip = foot + np.array([.022 * spec.get('side', 1), -.052, .155]) * k
+    P = [foot, foot + np.array([.018 * spec.get('side', 1), .020, .085]) * k, foot + np.array([.024 * spec.get('side', 1), -.010, .150]) * k, tip]
+    out = [line(P[::1 if not far else 3], .0095 * k, horn, 4 if not far else 3)] + lidded(tip - np.array([0, .012, .075]) * k, k, tin, far, spec.get('big', 1.))
+    q = join([Piece(o.V, o.F, o.C, mat='flat') for o in out])
+    W = np.tile(onto('spine_03') * .75 + onto('clavicle_l' if x > 0 else 'clavicle_r') * .25, (len(q.V), 1))
+    return Piece(es.back(q.V, W), q.F, q.C, W, mat='flat')
+
+
+def shell(es, spec, inner, outer, rng, far=False):
+    J, k = es.J, es.k
+    n, rows = (5, 2) if far else (11, 4)
+    high, flare, gape = spec.get('high', .20) * k, spec.get('flare', .085) * k, spec.get('gape', 1.05)
+    c = np.array([0, J['neck_01'][1] - .004 * k])
+    a = np.linspace(gape, 2 * np.pi - gape, n) + FRONT
+    away = np.clip((np.cos(gape) - np.cos(a - FRONT)) / (1 + np.cos(gape)), 0, 1)
+    X = []
+    for i in range(rows):
+        u = i / (rows - 1)
+        r = (.098 + .020 * np.abs(np.sin(a - FRONT))) * k + flare * u ** 1.4 * (.45 + .55 * away)
+        z = J['neck_01'][2] - .012 * k + (.035 * k + high * away ** .75) * u + (0 if far else .007 * k * (-1) ** np.arange(n) * u)
+        X.append(np.c_[c[0] + np.cos(a) * r, c[1] + np.sin(a) * r, z])
+    X = np.concatenate(X)
+    F = outward_(X, bars(rows, n, False), np.array([c[0], c[1], X[:, 2].mean()]))
+    lap = np.array([np.cos(np.tile(a, rows)), np.sin(np.tile(a, rows)), np.zeros(len(X))]).T
+    m = len(X)
+    fold = lambda col: [np.asarray(col) * (1 + .05 * (-1) ** j) for i in range(rows - 1) for j in range(n - 1) for _ in (0, 1)]
+    edge = lambda C: [np.asarray(spec['trim']) if 'trim' in spec and i >= (rows - 2) * (n - 1) * 2 and not far else q for i, q in enumerate(C)]
+    V, F, C = (X, F[:, ::-1], np.array(fold(inner))) if far else (np.r_[X + lap * .006 * k, X], np.r_[F, F[:, ::-1] + m], np.array(edge(fold(outer)) + fold(inner)))
+    W = np.tile(onto('spine_03') * .8 + onto('neck_01') * .2, (len(V), 1))
+    return Piece(es.back(V, W), F, C, W, mat='cloth')
+
+
+def brow_band(es, load, d, colour, far=False):
+    k, fr = es.k, d['fr']
+    e, top = fr['e'], fr['top']
+    V = es.laid(d['V'][:13380], mh.W0[:13380])
+    head = V[mh.W0[:13380, BI['head']] > .9]
+    z = head[:, 2].max() - (top - e[2]) * .42
+    band = head[np.abs(head[:, 2] - z) < .012 * k]
+    c = band[:, :2].mean(0)
+    n = 5 if far else 9
+    a = np.linspace(-np.pi * .56, np.pi * .56, n)
+    th = a + FRONT
+    c2, r = ring(band[:, :2], th, .012 * k)
+    P = np.c_[c2[0] + np.cos(th) * r, c2[1] + np.sin(th) * r, z - .012 * k * (1 - np.cos(a))]
+    L = es.laid(load.V, load.W)
+    high = np.array([0, np.percentile(L[:, 1], 45), np.percentile(L[:, 2], 80)])
+    half = np.percentile(np.abs(L[:, 0]), 80) * .75
+    ends = [high + [s * half, 0, 0] for s in (np.sign(P[0, 0]), np.sign(P[-1, 0]))]
+    P = np.r_[[ends[0], ends[0] * .45 + P[0] * .55], P, [ends[1] * .45 + P[-1] * .55, ends[1]]]
+    out = P - np.array([c2[0], c2[1], 0])
+    out[:, 2] = 0
+    X, F, C = webbing(es, P, out, .042 * k, colour)
+    on = np.r_[0, .55, np.ones(n), .55, 0]
+    on = np.tile(on, 3)[:, None]
+    W = onto('head') * on + onto('spine_03') * (1 - on)
+    return Piece(es.back(X, W), F, C, W, mat='cloth')
+
+
 def thing(name, c):
     dark = np.array([.20, .16, .13])
     I = np.eye(3)
@@ -766,6 +983,12 @@ def thing(name, c):
         return [Piece(np.array([(-.045, .004, .01), (.045, .004, .01), (.060, .012, -.20), (-.035, .012, -.24), (0, .022, -.11)]), np.array([(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]), np.array([c, c * .94, c * 1.05, c * .9]))]
     if name == 'hook':
         return [stick((0, 0, .02), (0, .004, -.12), .009, (.35, .35, .36), 5), line([(0, .004, -.12), (.012, .004, -.150), (.040, .004, -.155), (.058, .004, -.130), (.055, .004, -.105)], .009, (.35, .35, .36), 4)]
+    if name == 'tether':
+        return [line([(-.010, .004, .01), (-.030, .016, -.10), (-.012, .024, -.23), (.030, .024, -.25), (.052, .016, -.13), (.030, .004, .0)], .0105, c, 4), stick((.018, .020, -.255), (.060, .026, -.215), .017, (.70, .62, .42), 5)]
+    if name == 'cord':
+        return [line([(0, .004, .01), (.006, .010, -.14), (-.004, .012, -.34)], .008, c, 4)] + [lump((.003, .011, -.06 - .062 * i), .015, c * 1.1, n=2, m=5, rough=0) for i in range(5)]
+    if name == 'spindle':
+        return [stick((0, .006, .02), (0, .010, -.24), .008, (.60, .48, .32), 5), lathe([(-.17, .012), (-.12, .040), (-.05, .012)], 7, [c, c * .95], at=(0, .010, 0)), lathe([(-.215, .034), (-.200, .034)], 7, [dark * 1.4], at=(0, .010, 0))]
     if name == 'feathers':
         return [Piece(np.array([(0, .004, 0), (.016 + (i - 1) * .03, .012, -.08), ((i - 1) * .055, .010, -.20), (-.016 + (i - 1) * .03, .006, -.08)]), np.array([(0, 1, 2), (0, 2, 3)]), np.array([c, c * .86])) for i in range(3)]
     raise SystemExit('no belt thing ' + name)
@@ -840,23 +1063,38 @@ def bundle(kind, c, c2, rng):
         out = [lathe([(-.20, .115), (-.18, .135), (.18, .135), (.20, .115)], 9, [c, c, c], np.c_[[0, 0, 1], [0, 1, 0], [-1, 0, 0]], (0, 0, .135)), *[line([(x, np.cos(a) * .14, .135 + np.sin(a) * .14) for a in np.linspace(0, 2 * np.pi, 9, endpoint=False)], .010, c2, 4, True) for x in (-.09, .09)]]
     if kind == 'weedhead':
         out = [lathe([(0, .08), (.03, .09)], 8, [c2])] + [stick((-.34 + .05 * rng.random(), y, .06 + z), (.34 - .05 * rng.random(), y * 1.2, .06 + z + .02), .040, c * rng.uniform(.8, 1.15), 5, .030) for y, z in ((-.07, 0), (0, 0), (.07, 0), (-.035, .06), (.035, .06), (0, .11))]
+    if kind == 'kite':
+        B = np.array([(0, .02, .52), (.36, .05, .12), (.0, .02, -.46), (-.36, .05, .12), (0, .075, .10)])
+        out = [Piece(B, np.array([(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]), np.array([c, c2, c * .95, c2 * .92])), Piece(B - [0, .010, 0], np.array([(1, 0, 4), (2, 1, 4), (3, 2, 4), (0, 3, 4)]), np.array([c, c2, c, c2]) * .8)]
+        out += [stick((0, .012, .54), (0, .012, -.49), .010, (.70, .62, .42), 4), stick((-.37, .035, .12), (.37, .035, .12), .009, (.70, .62, .42), 4)]
+        out += [line([(0, .02, -.47), (.05, .05, -.56), (-.03, .07, -.64), (.04, .06, -.73)], .010, c2, 3)]
+    if kind == 'net':
+        out = [lathe([(-.30, .070), (-.26, .105), (.0, .118), (.26, .105), (.30, .070)], 9, [c, c * .88, c * 1.06, c], np.c_[[0, 0, 1], [0, 1, 0], [-1, 0, 0]])]
+        out += [stick((-.44, .09, .06), (.44, .09, .06), .013, (.70, .62, .42), 5), *[line([(x, np.cos(a) * .125, np.sin(a) * .125) for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)], .010, c2, 3, True) for x in (-.17, .17)]]
+    if kind == 'chair':
+        wood = c
+        out = [stick((sx * .17, .03, -.30), (sx * .17, .03, .36), .015, wood, 5) for sx in (-1, 1)] + [slab((0, .045, z), (.33, .018, .07), wood * 1.12) for z in (.30, .17)]
+        out += [slab((0, .075, -.05), (.36, .030, .30), c2), *[stick((sx * .15, .09, -.18), (sx * .15, .30, -.16), .014, wood * .92, 5) for sx in (-1, 1)], *[stick((sx * .15, .09, .07), (sx * .15, .30, .09), .014, wood * .92, 5) for sx in (-1, 1)]]
+    if kind == 'crate':
+        out = [slab((0, .10, z), (.40, .24, .19), q) for z, q in ((-.16, c), (.05, c * 1.12))] + [lump((0, .10, .20), .105, c2, (1.5, 1.0, .8), 3, 7, 6)]
+        out += [line([(x, -.03, -.27), (x, .23, -.27), (x, .24, .15), (x, .10, .30), (x, -.03, .15)], .010, c2 * .6, 3) for x in (-.12, .12)]
     if not out:
         raise SystemExit('no load ' + kind)
     return join(out)
 
 
-def on_back(es, kind, c, c2, rng, up=0., far=False):
+def on_back(es, kind, c, c2, rng, up=0., far=False, straps=True, strap=None):
     J, k = es.J, es.k
     z = J['spine_03'][2] + (.02 + up) * k
     P = es.P[(np.abs(es.P[:, 2] - z) < .20 * k) & (np.abs(es.P[:, 0]) < .13 * k)]
     y = np.percentile(P[:, 1], 99)
     q = bundle(kind, np.asarray(c), np.asarray(c2), rng)
-    gap = dict(strands=.0, sheaf=.09, sack=.12, basket=.11, eggs=.11, roll=.10, frame=.045, plates=.0, pots=.03).get(kind, .05)
-    X = q.V * k + [0, y + gap * k, z]
+    gap = dict(strands=.0, sheaf=.09, sack=.12, basket=.11, eggs=.11, roll=.10, frame=.045, plates=.0, pots=.03, kite=.03, net=.12, chair=.03, crate=.0).get(kind, .05)
+    X = q.V * k + [0, y + gap * k, z + dict(kite=.17, crate=.10).get(kind, 0) * k]
     if kind == 'roll':
         X[:, 2] -= .20 * k
     out = [Piece(X, q.F, q.C, None, mat='cloth')]
-    if kind not in ('strands',) and not far:
+    if kind not in ('strands',) and not far and straps:
         for sg in (-1, 1):
             s = J['upperarm_l'][0] * .62 * sg
             top = es.P[(np.abs(es.P[:, 0] - s) < .03 * k) & (es.arm < .5) & (es.head < .3)][:, 2].max()
@@ -864,7 +1102,7 @@ def on_back(es, kind, c, c2, rng, up=0., far=False):
             side = es.P[(np.abs(es.P[:, 2] - top + .30 * k) < .03 * k) & (es.arm < .2)]
             x1 = np.abs(side[:, 0]).max()
             rear = lambda z_: es.P[(np.abs(es.P[:, 0] - s) < .04 * k) & (np.abs(es.P[:, 2] - z_) < .05 * k) & (es.arm < .5)][:, 1].max() + .010 * k
-            out.append(line([(s, rear(top - .16 * k), top - .16 * k), (s, rear(top - .07 * k), top - .06 * k), (s, es.J['upperarm_l'][1], top + .012 * k), (s, front - .012 * k, top - .15 * k), (s * 1.3, front + .005, top - .24 * k), (sg * (x1 + .012 * k), side[:, 1].mean(), top - .31 * k), (s, rear(top - .34 * k), top - .34 * k)], .012 * k, np.asarray(c2) * .8, 4))
+            out.append(line([(s, rear(top - .16 * k), top - .16 * k), (s, rear(top - .07 * k), top - .06 * k), (s, es.J['upperarm_l'][1], top + .012 * k), (s, front - .012 * k, top - .15 * k), (s * 1.3, front + .005, top - .24 * k), (sg * (x1 + .012 * k), side[:, 1].mean(), top - .31 * k), (s, rear(top - .34 * k), top - .34 * k)], .012 * k, np.asarray(c2 if strap is None else strap) * .8, 4))
     q = join([Piece(o.V, o.F, o.C, mat='cloth') for o in out])
     W = np.tile(onto('spine_03'), (len(q.V), 1))
     return Piece(es.back(q.V, W), q.F, q.C, W, mat='cloth')
@@ -967,6 +1205,8 @@ def dressed(p, city, o, far=False, looks=(), parts=None):
     q['hemmed'] = bool(o.get('hem') or (skirt or {}).get('hem'))
     if o.get('vest'):
         q['over'] = own(o['vest'])
+    if o.get('smooth'):
+        q['smooth'] = True
     if o.get('hair'):
         q['style'] = o['hair']
     for a, v in o.get('hat', {}).items():
@@ -996,6 +1236,9 @@ def dressed(p, city, o, far=False, looks=(), parts=None):
                     C[(t > (.66 if q['top'] == 'robe' else .76)) & (np.abs(M[:, 0]) > J['lowerarm_l'][0][0] * .9) & ((M[:, 0] > 0) == (s == 'l'))] = cuff
             return C
         painted(shirt, edge, X)
+    if o.get('body'):
+        arm = sum(wsum(shirt.W, ARM(s)) for s in 'lr')[shirt.F].mean(1)
+        shirt.C[arm < .45] = tint(o['body']) * rng.uniform(.95, 1.03, ((arm < .45).sum(), 1))
     if o.get('bib'):
         J = d['J']
         painted(shirt, lambda M, C: np.where(((M[:, 1] < J['neck_01'][0][1] - .02) & (np.abs(M[:, 0]) < .125 * k) & (M[:, 2] < J['upperarm_l'][0][2] + .0 * k))[:, None], tint(o['bib']) * rng.uniform(.96, 1.04, (len(C), 1)), C), shirt.V)
@@ -1037,7 +1280,13 @@ def dressed(p, city, o, far=False, looks=(), parts=None):
         rows = [(n, a, own(c)) for n, a, c in o['belt']]
         if not far:
             ps['belt'] = belted(q, d, over, rows, rng)
-    es = Eased(d, f) if any(o.get(a) for a in ('cape', 'shingles', 'coil', 'back')) else None
+    es = Eased(d, f) if any(o.get(a) for a in ('cape', 'shingles', 'coil', 'back', 'harness', 'shell', 'lamp')) else None
+    if o.get('harness'):
+        h = o['harness']
+        dense(es, over)
+        ps['harness'] = harness(es, h, tint(h['cloth']), tint(h.get('ring', 'rope')), rng, far)
+        if q['wear'] != 'wrap' and not skirt:
+            ps['loops'] = thigh_loops(q, d, lower, tint(h['cloth']), far)
     if o.get('cape'):
         c = o['cape']
         ps['cape'] = cape(es, c, tint(c['cloth']), tint(c['edge']) if c.get('edge') else None, rng, far)
@@ -1050,14 +1299,22 @@ def dressed(p, city, o, far=False, looks=(), parts=None):
         ps['coil'] = coil(es, o['coil'], tint(o['coil'].get('cloth', 'rope')), rng, far)
     if o.get('back'):
         kind, c, c2 = o['back']
-        ps['back'] = on_back(es, kind, tint(c), tint(c2), rng, far=far)
+        ps['back'] = on_back(es, kind, tint(c), tint(c2), rng, far=far, straps=not o.get('brow'), strap=tint(o['strap']) if o.get('strap') else None)
+        if o.get('brow'):
+            ps['brow'] = brow_band(es, ps['back'], d, tint(o['brow']), far)
+    if o.get('shell'):
+        c = o['shell']
+        ps['shell'] = shell(es, dict(c, trim=tint(c['trim'])) if c.get('trim') else c, tint(c['cloth']), tint(c.get('outer', c['cloth'])), rng, far)
+    if o.get('lamp'):
+        c = o['lamp']
+        ps['lamp'] = shoulder_lamp(es, c, tint(c['tin']), tint(c.get('horn', c['tin'])), rng, far)
     if o.get('top load'):
         kind, c, c2 = o['top load']
         ps['load'] = on_top(q, d, kind, tint(c), tint(c2), rng)
     new = {'skirt': LOWER, 'cape': UPPER}
     for a, g in ps.items():
-        if a in ('patches', 'skirt', 'soles', 'wraps', 'quilt', 'apron', 'belt', 'cape', 'shingles', 'coil', 'back', 'load'):
-            if a in ('soles', 'belt', 'coil', 'back', 'load'):
+        if a in ('patches', 'skirt', 'soles', 'wraps', 'quilt', 'apron', 'belt', 'cape', 'shingles', 'coil', 'back', 'load', 'harness', 'loops', 'brow', 'shell', 'lamp'):
+            if a in ('soles', 'belt', 'coil', 'back', 'load', 'lamp'):
                 righted(g)
             g.cut(4)
             g.dye = 0.

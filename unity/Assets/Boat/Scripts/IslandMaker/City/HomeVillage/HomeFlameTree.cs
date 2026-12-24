@@ -115,7 +115,7 @@ public static class HomeFlameTree
                 float a = 6.283f * U(own, 7931), up = Mathf.Lerp(-0.75f, 1f, Mathf.Pow(U(own, 7933), 0.8f)), round = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.72f + 0.36f * U(own, 7935);
                 var way = new Vector3(Mathf.Cos(a) * round, up, Mathf.Sin(a) * round);
                 var at = clump.at + (stripped == null ? Vector3.Scale(way, clump.size) * deep : way * (0.18f + 0.3f * U(own, 7947)) + Vector3.down * 0.25f);
-                bool flower = up > -0.12f && U(own, 7937) < (stripped != null ? 0.12f : storm.Fallen > 0f ? FlowersKept : 0.86f);
+                bool flower = up > -0.12f && U(own, 7937) < (stripped == null ? storm.Fallen > 0f ? FlowersKept : 0.86f : 0.12f);
                 if (storm.Fallen > 0f && U(own, 7943) < 0.3f) continue;
                 float pick = U(own, 7939);
                 string look = flower ? pick < 0.58f ? CityLooks.Flame : pick < 0.86f ? CityLooks.FlameDeep : CityLooks.FlameGold : pick < 0.5f ? CityLooks.LeafLight : pick < 0.88f ? CityLooks.Leaf : CityLooks.LeafDeep;

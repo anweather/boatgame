@@ -92,4 +92,21 @@ public class SongStoryTests
             Assert.AreEqual(0, s.Heard.Known);
         }
     }
+
+    [Test]
+    public void TheLinesComeHomeOneAfterAnotherFromTheDebugPageUntilTheSongIsWhole()
+    {
+        var s = new SongStory(Keepers);
+        var came = new List<int>();
+        for (int k = 0; k < SongPieces.Lines && s.NextUnknown() < SongPieces.Lines; k++)
+        {
+            int line = s.NextUnknown();
+            s.LearnsAtHome(line);
+            Assert.IsTrue(s.Heard.Knows(line));
+            came.Add(line);
+            s = Again(s);
+        }
+        Assert.IsTrue(s.Heard.Whole);
+        Assert.AreEqual(came.Distinct().Count(), came.Count);
+    }
 }

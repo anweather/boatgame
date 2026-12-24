@@ -339,7 +339,8 @@ public static partial class IslandPlantShapes
         if (level == Level.Whole) b.Tube(bow, thick, 5, HarpWood * 0.7f, HarpWood);
         else for (int k = 0; k < parts; k++) b.Stem(bow[k], bow[k + 1], thick[k] * 1.2f, HarpWood);
         for (int k = 0; k < By(level, 4, 3, 2); k++) b.Kite(bow[0] + V(0f, 0.02f, 0f), PlantBrush.Way(k * 1.6f, 0.55f), Vector3.up, 0.5f, 0.17f, HarpLeaf, HarpLeafLit, 0.1f, 0.3f);
-        int strings = By(level, 17, 9, 5);
+        int strings = By(level, 17, 7, 4);
+        var thread = Color.Lerp(HarpThread, HarpLeaf, By(level, 0, 55, 80) * 0.01f);
         for (int s = 0; s < strings; s++)
         {
             float x = Mathf.Lerp(0.16f, 0.96f, s / (strings - 1f)) * parts;
@@ -348,12 +349,12 @@ public static partial class IslandPlantShapes
             float drop = Mathf.Min(from.y - 0.14f, high * b.U(0.62f, 0.86f));
             if (drop < 0.15f) continue;
             var to = from - V(0f, drop, 0f);
-            float w = By(level, 5, 11, 24) * 0.001f;
+            float w = By(level, 5, 16, 40) * 0.001f;
             float beat = s * 0.6f;
             foreach (var side in new[] { V(w, 0f, 0f), V(0f, 0f, w) })
             {
                 var n = V(side.z, 0.6f, side.x).normalized;
-                int p = b.Corner(from - side, n, HarpThread, 0f, 0.4f, beat), q = b.Corner(from + side, n, HarpThread, 0f, 0.4f, beat), r = b.Corner(to + side, n, HarpThread, 0.8f, 0.4f, beat), t = b.Corner(to - side, n, HarpThread, 0.8f, 0.4f, beat);
+                int p = b.Corner(from - side, n, thread, 0f, 0.4f, beat), q = b.Corner(from + side, n, thread, 0f, 0.4f, beat), r = b.Corner(to + side, n, thread, 0.8f, 0.4f, beat), t = b.Corner(to - side, n, thread, 0.8f, 0.4f, beat);
                 b.Tri(p, q, r);
                 b.Tri(p, r, t);
             }

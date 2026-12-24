@@ -1,18 +1,22 @@
 #!/usr/bin/env node
-// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
+// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks). A Windows build gets licences.txt beside Boat.exe (lib/licences.mjs) and loses the voices' library for ARM chips, which it cannot run (lib/leftout.mjs). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
+import { licenceRefusals, licencesName, licencesText } from '../lib/licences.mjs';
+import { leaveOutArm } from '../lib/leftout.mjs';
 import { clearStamp, stampOf, writeStamp } from '../lib/release-guards.mjs';
 import { buildLooks, buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
 import { onExit } from '../lib/steps.mjs';
 import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 
-const usage = `node tools/make/build.mjs [--single-looks]     (here: ${here.menu}, into ${here.folder})
+const usage = `node tools/make/build.mjs [--single-looks] [--mountain]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
-const single = process.argv.includes('--single-looks');
+const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain');
 onExit('build.mjs', 'build');
 
 claim('build.mjs');
@@ -35,7 +39,7 @@ try {
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);
   const log = editor.text(await editor.evaluate('return UnityEngine.Application.consoleLogPath;')), pid = Number(await editor.evaluate('return System.Diagnostics.Process.GetCurrentProcess().Id;')), from = logSize(log);
-  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); return 1;`);
+  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); UnityEditor.SessionState.SetBool(WindowsBuild.MountainAsked, ${mountain}); return 1;`);
   let returned = false;
   const menu = editor.menu(here.menu, 900).then(() => { returned = true; });
   await builtOrQuiet({ ready: async () => returned && await editor.tryEvaluate('return 1;', { timeoutSeconds: 20 }) === 1, log: () => logSince(log, from), alive: () => alive(pid) });
@@ -46,6 +50,12 @@ try {
   if (looks) console.log(looks);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
+  if (process.platform === 'win32') {
+    console.log(leaveOutArm(here.folder));
+    writeFileSync(path.join(here.folder, licencesName), licencesText(root));
+    const unsaid = licenceRefusals(root, here.folder);
+    console.log(unsaid.length ? `${licencesName} is NOT whole, and no release can ship this build:\n  ${unsaid.join('\n  ')}` : `${licencesName}: everything in the build is named`);
+  }
   writeStamp(here.folder, stamp);
   console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}`);
   process.exit(0);

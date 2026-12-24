@@ -31,7 +31,8 @@ Shader "Boat/Sky"
             #pragma fragment Frag
             #pragma target 3.5
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
-            #pragma multi_compile_fragment _ SKY_KEPT SKY_KEPT_RAYS SKY_KEPT_STARS SKY_KEPT_RAYS_STARS
+            #pragma multi_compile_fragment _ SKY_KEPT SKY_KEPT_RAYS SKY_KEPT_STARS SKY_KEPT_RAYS_STARS SKY_STARS_HELD
+            #pragma multi_compile_fragment _ SKY_STORM
 
             #include "SkyCommon.hlsl"
             #include "StarField.hlsl"
@@ -92,6 +93,19 @@ Shader "Boat/Sky"
 
             static const float3 WayAxis = normalize(float3(0.45, 0.35, 0.82));
 
+            float StarHeld(float size)
+            {
+                float share = min(StarSeenWide / size, 1.0);
+                return StarsHeld ? share * share : 1.0;
+            }
+
+            static const float3 MoonSpread = float3(0.0408, 0.0399, 0.0390);
+
+            float3 MoonGives()
+            {
+                return StarsHeld ? MoonSpread * _Night.w : 0.0;
+            }
+
             float3 Stars(float3 d)
             {
                 float3 s = ToStars(d);
@@ -102,11 +116,12 @@ Shader "Boat/Sky"
                 float face;
                 StarFace(s, uv, face);
                 float size = max(StarSmallest, length(fwidth(d)) * 1.2);
-                float3 col = StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size);
+                float held = StarHeld(size);
+                float3 col = (StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size)) * held;
                 float band = dot(s, WayAxis);
-                [branch] if (_CloudFluff > 0.0) return col + MilkyWay(s, band) + FigureStars(s, size);
+                [branch] if (_CloudFluff > 0.0) return col + MilkyWay(s, band) + FigureStars(s, size) * held;
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));
-                col += FigureStars(s, size);
+                col += FigureStars(s, size) * held;
                 return col;
 #endif
             }
@@ -149,7 +164,7 @@ Shader "Boat/Sky"
                 [branch] if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + SilverStars(d, Stars(d), clear) * (open * _Night.y * _Night.x);
                 [branch] if (_EveningStar.w > 0.0) col += EveningStarSeen(d, max(length(ddx(d)), length(ddy(d)))) * open;
 #else
-                if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + SilverStars(d, Stars(d), clear) * bodiesShown * _Night.y
+                if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + (SilverStars(d, Stars(d), clear) * _Night.y + MoonGives()) * bodiesShown
                     * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) * _Night.x;
 #endif
                 col += (moon.rgb * moon.a + small.rgb * float3(1.0, 0.85, 0.75) * small.a) * _MoonLight;

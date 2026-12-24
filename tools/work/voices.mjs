@@ -1,15 +1,15 @@
-// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, its murmur's numbers, K32, and K31's days: what they care about, their trades and where each works, the reasons they give; and what they say in their own words, each city's `says.txt`, #1567) from the city compendium's voice.json files, and what each of home's and the first landfall's people say (`PeopleLines.cs`, from `docs/design/cities/home/says/`), so the code says what the compendium says, a village's own voice (#1556, home's) in a list of its own beside the cities'; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
+// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, its murmur's numbers, K32, and K31's days: what they care about, their trades and where each works, the reasons they give; and what they say in their own words, each city's `says.txt`, #1567) from the city compendium's voice.json files, and what each of home's and the first landfall's people say (`PeopleLines.cs`, from `docs/design/cities/home/says/`), so the code says what the compendium says, a village's own voice (#1556, home's) in a list of its own beside the cities', and so the cities written before their code (the peak, the hollow); `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root } from '../lib/machine.mjs';
-import { compendium, foldersHere, folderOf, kitsHere, murmurNumbers, themesFile, themesIn, villagesHere } from './cities.mjs';
+import { compendium, foldersHere, folderOf, kitsHere, murmurNumbers, proposedHere, themesFile, themesIn, villagesHere } from './cities.mjs';
 
 export const voicesFile = 'unity/Assets/Boat/Scripts/Talk/CityVoices.cs';
 export const ownFile = 'unity/Assets/Boat/Scripts/Talk/PeopleLines.cs';
 export const ownSays = { home: ['home/says/people-1.txt', 'home/says/people-2.txt'], near: ['home/says/near.txt'] };
 const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'neverSaid'];
-const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain'];
+const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain', 'shore', 'shoreWaits', 'shoreEcho', 'cloth'];
 const talkMaps = ['jobs', 'places', 'toward', 'by'];
 const talkLists = ['whereILive', 'arrive', 'here', 'wayFar', 'unknown', 'ask', 'taken', 'refused', 'done', 'never'];
 const talkBooks = ['weather', 'heard'];
@@ -102,10 +102,10 @@ export function saysOf(id) {
   return existsSync(at) ? linesIn(readFileSync(at, 'utf8')) : null;
 }
 
-export function source(voices, villages = []) {
+export function source(voices, villages = [], proposed = []) {
   return `using System.Collections.Generic;
 
-// The nine cities' voices (D50) and the villages' that have their own (#1556), written by tools/work/voices.mjs from the city compendium's voice.json files (docs/design/cities/<id>/voice.json); change the compendium and run the tool again, never this file.
+// The nine cities' voices (D50), the villages' that have their own (#1556) and those of the cities written before their code (Proposed), written by tools/work/voices.mjs from the city compendium's voice.json files (docs/design/cities/<id>/voice.json); change the compendium and run the tool again, never this file.
 public static class CityVoices
 {
     public static readonly CityVoice[] All =
@@ -117,6 +117,11 @@ ${voices.map(({ id, plan, v }) => voiceSource(id, plan, v)).join('\n')}
     {
 ${villages.map(({ id, v }) => voiceSource(id, id, v)).join('\n')}
     };
+
+    public static readonly CityVoice[] Proposed =
+    {
+${proposed.map(({ id, v }) => voiceSource(id, id, v)).join('\n')}
+    };
 }
 `;
 }
@@ -125,9 +130,9 @@ export function voicesHere() {
   const at = (p) => path.join(root, p);
   const kits = kitsHere();
   const themes = themesIn(readFileSync(at(themesFile), 'utf8'));
-  const villages = villagesHere();
+  const apart = [...villagesHere(), ...proposedHere()];
   return foldersHere()
-    .filter((id) => !villages.includes(id))
+    .filter((id) => !apart.includes(id) && existsSync(at(`${compendium}/${id}/voice.json`)))
     .sort()
     .map((id) => {
       const theme = themes.find((t) => folderOf(t, kits) === id);
@@ -141,13 +146,19 @@ export function villageVoicesHere() {
     .map((id) => ({ id, v: JSON.parse(readFileSync(path.join(root, `${compendium}/${id}/voice.json`), 'utf8')) }));
 }
 
+export function proposedVoicesHere() {
+  return proposedHere()
+    .sort()
+    .map((id) => ({ id, v: { ...JSON.parse(readFileSync(path.join(root, `${compendium}/${id}/voice.json`), 'utf8')), says: saysOf(id) } }));
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--help')) {
     console.log('node tools/work/voices.mjs [--check]: writes the talk module\'s CityVoices.cs and PeopleLines.cs from the compendium\'s voices and says; --check fails when it differs');
     process.exit(0);
   }
   const written = [
-    [voicesFile, source(voicesHere(), villageVoicesHere())],
+    [voicesFile, source(voicesHere(), villageVoicesHere(), proposedVoicesHere())],
     [ownFile, ownSource(Object.keys(ownSays).map((cast) => ({ cast, people: peopleHere(cast) })))],
   ];
   for (const [name, text] of written) {

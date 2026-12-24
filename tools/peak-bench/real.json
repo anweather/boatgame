@@ -1,0 +1,127 @@
+{
+  "place": "peak-hanging",
+  "at": [
+    -108000,
+    -30000
+  ],
+  "axis": [
+    40,
+    120
+  ],
+  "wind": [
+    -0.92,
+    0.39
+  ],
+  "lights": {
+    "morning": {
+      "hour": 7.4,
+      "weather": "humidity=0.4,wind=1.5"
+    },
+    "noon": {
+      "hour": 12,
+      "weather": "humidity=0.5,wind=2.5"
+    },
+    "evening": {
+      "hour": 17.1,
+      "weather": "humidity=0.45,wind=2"
+    },
+    "grey": {
+      "hour": 11,
+      "weather": "humidity=0.9,overcast=0.9,mid=0.3,wind=2.5"
+    }
+  },
+  "eyes": {
+    "sea-25": {
+      "km": 25,
+      "from": 200,
+      "pitch": 3.5,
+      "fov": 30,
+      "fine": 2
+    },
+    "sea-8": {
+      "km": 8,
+      "from": 200,
+      "pitch": 10,
+      "fov": 46,
+      "fine": 2
+    },
+    "sea-2": {
+      "km": 2,
+      "from": 200,
+      "pitch": 26,
+      "fov": 74
+    }
+  },
+  "corner": [
+    110,
+    -2225,
+    110
+  ],
+  "stands": {
+    "market.noon": {
+      "eye": [
+        104,
+        16,
+        94
+      ],
+      "at": [
+        92,
+        15.3,
+        76
+      ],
+      "fov": 68,
+      "hour": 12,
+      "weather": "storm=15.5@212:0.9,humidity=0.8,overcast=0.95",
+      "world": 1000,
+      "sun": "62,196",
+      "light": {
+        "sun-colour": "1,0.96,0.88",
+        "sun-strength": 1.7,
+        "sky": "0.6,0.7,0.86",
+        "side": "0.66,0.72,0.8",
+        "ground": "0.72,0.75,0.79",
+        "high": "0.13,0.27,0.55",
+        "low": "0.66,0.79,0.91",
+        "haze": "9000,200",
+        "lit": 0.2
+      }
+    }
+  },
+  "fromHome": {
+    "world": 4,
+    "km": 32.9,
+    "bearing": 338,
+    "at": [
+      -12325,
+      30504
+    ]
+  },
+  "home": {
+    "home.first-dawn": {
+      "hour": 6.35,
+      "weather": "humidity=0.28,wind=1.5",
+      "fov": 36,
+      "pitch": 3
+    },
+    "home.night": {
+      "hour": 21.5,
+      "weather": "humidity=0.25,wind=1.5",
+      "fov": 36,
+      "pitch": 3,
+      "month": 0.5,
+      "star": 110
+    },
+    "home.a-day-between": {
+      "hour": 9.5,
+      "weather": "humidity=0.62,overcast=0.3,wind=2.5",
+      "fov": 36,
+      "pitch": 3
+    },
+    "home.a-damp-day": {
+      "hour": 9.5,
+      "weather": "humidity=0.88,overcast=0.75,wind=2.5",
+      "fov": 36,
+      "pitch": 3
+    }
+  }
+}

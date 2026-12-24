@@ -114,6 +114,11 @@ public sealed class MadePlace
     public Action<PlacePerson, PersonSkins, float> body;
     public Vector2? quay;
     public bool wholeUnderfoot;
+    public Func<ITestGround> isle;
+    public (Vector3 stand, Vector3 faces)? begins;
+    public float lostUnder = float.NegativeInfinity;
+    public PlaceLift lift;
+    public Vector3[] eyes;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -164,6 +169,7 @@ public static class PlaceList
         BoneLandingGround.Places,
         IslandHomePlaces.Places,
         NearVillageMade.Places,
+        PeakHangingGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

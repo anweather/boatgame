@@ -145,6 +145,9 @@ into a settlement's chest; the goods spent are used up.
   makes every change of it, from what is seen a few times a second; `QuaySong` what a singer on a quay sings by the second;
   `RuinBegins` when the swell may begin. In play they are read by `City/Game/SongInPlay`. Tests: `SongPiecesTests`,
   `SongStoryTests`, `SongKeepingTests`, `RuinBeginsTests`, `SongCitiesTests` (long: 60 worlds).
+- **`VillageGift`** (#1655): when the village lays a cloth with coins on its board, how many, and that whoever took it is trusted at the yard
+  (`Shipyard.vouched`, `Trusts`, `BeginOnTheirWord`, `owed`, `Settle`): one piece at a time; while something is owed no other is paid for; a debt does
+  not hold the launch. Its numbers come from the crews' study (`docs/design/studies/1655-the-village-gives/`). Tests: `VillageGiftTests`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,

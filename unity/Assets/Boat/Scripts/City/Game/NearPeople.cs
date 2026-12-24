@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The near village's twelve in the sailing world (#1571, D61; NearVillageAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), wherever the isle stands: laid with the village and let go with it. The boats afloat are looked at once a second; one that comes in by the gap brings Maru down to the landing, who tells the crew once a visit of the shore the village knows (KnownHere), as anybody there who stands does to a raised hand.
+// The near village's twelve in the sailing world (#1571, D61; NearVillageAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), wherever the isle stands: laid with the village and let go with it. The boats afloat are looked at once a second; one that comes in by the gap brings Maru down to the landing. With -talk they talk as home's do (VillageTalk, #1724), and Maru speaks first, once a visit; without it Maru tells the crew once a visit of the shore the village knows (KnownHere), as anybody there who stands does to a raised hand. The machine that decides has them wherever one of the crew is by the isle, though its own player is far off and sees nobody of them (NearIsleInWorld).
 public sealed class NearPeople : VillagePeople
 {
     public const float BoatsEvery = 1f;
@@ -16,16 +16,17 @@ public sealed class NearPeople : VillagePeople
     TalkTown town;
     float nextBoats;
     bool met, toldNow;
+    int clothSaid;
 
     protected override bool Away => false;
 
     protected override bool Wanted => plan != null;
 
-    protected override bool Talks => false;
+    protected override Vector2 Middle => plan != null ? plan.site.middle + at : at;
 
     protected override bool IsHome => false;
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new NearVillageAlive(plan, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new NearVillageAlive(plan, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), day, VillageDay.On ? VillageDay.Dry(sky) : sky, world, names);
 
     protected override void Before(LiveVillage village, float t)
     {
@@ -35,7 +36,8 @@ public sealed class NearPeople : VillagePeople
         speaks.Written(t, talkLetters);
         if (!GameClock.Reached(nextBoats)) return;
         nextBoats = GameClock.Next(BoatsEvery);
-        Tells(alive, t);
+        if (Talk != null) Greets(alive, t);
+        else Tells(alive, t);
         if (alive.TellsAt(t)) return;
         bool comes = false;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
@@ -43,6 +45,32 @@ public sealed class NearPeople : VillagePeople
         if (comes && alive.Meet(t) && !met) Debug.Log("NEAR ISLE a boat comes in by the gap: Maru walks down to the landing");
         if (!comes) toldNow = false;
         met = comes;
+    }
+
+    public const float Welcomes = 9f;
+
+    void Greets(NearVillageAlive alive, float t)
+    {
+        const int maru = NearVillageFolk.Maru;
+        if (Talk.shown.Talks(maru)) toldNow = true;
+        if (toldNow || !Shared.Keeper || Talk.NeverTalked || !alive.Meeting(t) || Talk.shown.Now(maru, t, null) is not { seen: true, walks: false } now || now.stay is not { Walks: false }) return;
+        int to = Talk.NearestTo(now.at, NearVillageAlive.Unasked);
+        if (to < 0) return;
+        toldNow = true;
+        Talk.hands.SpeaksUp(maru, to, Welcomes);
+    }
+
+    public static NearPeople Begin(Transform under, HomeVillagePlan plan, Vector2 at, VillagePeople bodies)
+    {
+        var go = new GameObject("Near village's people");
+        go.SetActive(false);
+        go.transform.SetParent(under, false);
+        var people = go.AddComponent<NearPeople>();
+        people.Like(bodies);
+        people.plan = plan;
+        people.at = at;
+        go.SetActive(true);
+        return people;
     }
 
     void Tells(NearVillageAlive alive, float t)
@@ -63,7 +91,10 @@ public sealed class NearPeople : VillagePeople
         toldNow = true;
         var one = alive.life.people[who];
         var person = new Person { town = town ??= new TalkTown { seed = plan.site.seed, centre = alive.middle, name = "", voice = Voice, kind = SettlementKind.SmallVillage }, index = who, name = one.name, trade = "", age = AgeBand.Grown };
-        string words = KnownHere.Words(Voice, told);
+        int cloth = KnownHere.ClothFor(World.Of(alive.middle));
+        bool ofTheCloth = cloth != KnownHere.NoCloth && cloth != clothSaid;
+        if (ofTheCloth) clothSaid = cloth;
+        string words = ofTheCloth ? ClothWords.Lies(Voice) : KnownHere.Words(Voice, told);
         Debug.Log($"NEAR ISLE {one.name} said: {words}");
         speaks.Says(new TalkLine { kind = TalkKind.Reason, who = person, words = words, moment = TalkSettings.Default.Moment(GameClock.World) }, one.row, t, now => alive.life.Now(one, now).at + Vector3.up * HomesPeople.MouthUp);
     }

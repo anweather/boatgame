@@ -39,7 +39,7 @@ public class HomeVillageAfterTests
         {
             var b = after.ruin.buildings[s.building.seed];
             Assert.AreEqual(b.left, s.broken.left, b.hut.name);
-            Assert.AreEqual(b.left <= HomeLeft.Torn, s.recipe.near.Exists(k => k.look == CityLooks.Drift) && s.recipe.grown.Exists(g => g.look == CityLooks.HomeStrands && g.shown == GrownShown.Whole && !g.within), b.hut.name + " keeps thatch");
+            Assert.AreEqual(b.left <= HomeLeft.Torn, s.recipe.near.Exists(k => k.look == CityLooks.Drift) && s.recipe.grown.Exists(g => (g.look == CityLooks.HomeThatch || g.look == CityLooks.HomeStrands) && g.shown == GrownShown.Whole && !g.within), b.hut.name + " keeps thatch");
         }
         var posts = after.stood.Where(s => s.broken.Down && s.building.seed != HomeVillageData.Shed).Select(s => string.Join(",", Enumerable.Range(0, 12).Select(k => Mathf.RoundToInt(s.broken.Post(k).share * 10f)))).ToList();
         CollectionAssert.AllItemsAreUnique(posts);

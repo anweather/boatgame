@@ -8,10 +8,7 @@
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
-static const int StormsAfarMost = 4;
-float4 _StormAfar[4];
-float4 _StormAfarLife[4];
-float4 _StormAfarWay;
+#include "StormShade.hlsl"
 
 static const float AfarFrom = 15000.0;
 static const float AfarWhole = 17000.0;
@@ -52,13 +49,9 @@ static const float AfarClearsFrom = 1.7, AfarClearsTo = 2.5;
 static const float AfarNoonFrom = 0.15, AfarNoonWhole = 0.4;
 static const float AfarFlashReach = 1700.0, AfarFlashWide = 0.05;
 static const float AfarFlashGain = 0.9;
-static const float AfarShowerHigh = 0.4;
-static const float AfarYoungHigh = 0.45;
 static const float AfarLumpsSmall = 0.6;
 static const float StormAirAway = 52000.0;
 static const float StormAirHigh = 9000.0;
-static const float AfarShowerWide = 1900.0;
-static const float AfarTowerWide = 3000.0;
 static bool StormsAfarSeen = true;
 static float AfarSeenAt = 1.0e7;
 
@@ -124,8 +117,7 @@ AfarStorm AfarStormOf(int k)
     s.full = AfarFull(length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz));
     s.radius = _StormAfar[k].z;
     s.way = _StormAfarWay.xy;
-    s.top = _CloudBase + (_StormAfarWay.z - _CloudBase) * lerp(AfarShowerHigh, 1.0, smoothstep(AfarShowerWide, AfarTowerWide, s.radius)) * lerp(1.0, 0.94, s.full)
-        * lerp(AfarYoungHigh, 1.0, _StormAfarLife[k].x);
+    s.top = _CloudBase + StormTall(k) * lerp(1.0, 0.94, s.full);
     s.iced = _StormAfarLife[k].z;
     s.rains = _StormAfarLife[k].y;
     s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);
@@ -154,12 +146,16 @@ float AfarBody(AfarStorm s, float3 p)
     out_ = AfarColumn(out_, from - 0.58 * round_, p.y, s.radius * lerp(0.5, 0.56, s.full), _CloudBase + tall * 0.72, tall * 0.3, joins);
     out_ = AfarColumn(out_, from + 0.5 * round_ - 0.4 * over, p.y, s.radius * lerp(0.48, 0.58, s.full), _CloudBase + tall * lerp(0.54, 0.66, s.full), tall * 0.26, joins);
     out_ = AfarColumn(out_, from + 0.3 * round_ + 0.7 * over, p.y, s.radius * lerp(0.42, 0.54, s.full), _CloudBase + tall * lerp(0.33, 0.5, s.full), tall * 0.2, joins);
+#ifdef SKY_STORM_ALOFT
+    return out_;
+#else
     float2 lies = from - s.way * (s.radius * AfarAnvilOut * lerp(0.15, 1.0, s.iced));
     float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full), tall * AfarAnvilThick, s.radius * lerp(AfarAnvilWide, 0.75, s.full));
     float3 in_ = float3(dot(lies, s.way), p.y - s.top + lens.y, lies.y * s.way.x - lies.x * s.way.y);
     lens *= lerp(0.45, 1.0, s.iced);
     float far = length(in_ / lens), anvil = far * (far - 1.0) / max(length(in_ / (lens * lens)), 1e-6), share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
     return lerp(out_, anvil, share) - joins * share * (1.0 - share);
+#endif
 }
 
 float AfarLumpy(AfarStorm s, float y)

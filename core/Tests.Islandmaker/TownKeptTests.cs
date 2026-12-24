@@ -39,7 +39,7 @@ public class TownKeptTests
             Assert.IsTrue(walked.landed, $"the raft can come to no stand in {key}");
             var (tried, wrong) = walked.counted["door"];
             Assert.GreaterOrEqual(tried - wrong, (Doors.TryGetValue(key, out float share) ? share : 0.8f) * tried, $"{key}'s doors: {string.Join("; ", walked.faults.Where(f => f.kind == "door").Select(f => f.what))}");
-            Assert.AreEqual(TownStart.Eyes, again.start.eyes.Length);
+            Assert.AreEqual(PlaceList.Find(key).eyes?.Length ?? TownStart.Eyes, again.start.eyes.Length);
             Assert.IsTrue(again.folk.All(f => f.Count > 0), "somebody is about at every hour");
             Assert.Less(again.cells.Max(c => c.near.Length), 24, "looks of one sheen are laid together");
         }

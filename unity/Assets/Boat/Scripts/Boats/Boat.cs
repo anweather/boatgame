@@ -64,6 +64,16 @@ public class Boat : MonoBehaviour, ILandBoat
 
     public BoatStep Step { get; private set; }
     public Sail Sail => Step?.Sail;
+    [System.NonSerialized] public int bareYards;
+
+    public bool YardBare(int mast) => (bareYards >> mast & 1) != 0;
+
+    void KeepsBareYardsBare()
+    {
+        for (int m = 0; bareYards != 0 && m < MastCount; m++)
+            if (YardBare(m)) SailOf(m).set = 0f;
+    }
+
     public int MastCount => Step != null ? Step.Sails.Length : 1;
     public Sail SailOf(int mast) => Step == null ? null : Step.Sails[Mathf.Clamp(mast, 0, Step.Sails.Length - 1)];
 
@@ -236,6 +246,7 @@ public class Boat : MonoBehaviour, ILandBoat
         var sea = theSea;
         if (!sea.Here) return;
         float dt = GameClock.PhysicsStep;
+        KeepsBareYardsBare();
         if (Stowed)
         {
             Afloat.laid = true;

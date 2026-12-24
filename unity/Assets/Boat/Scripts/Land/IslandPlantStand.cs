@@ -31,6 +31,7 @@ public sealed partial class IslandPlantStand
 
     sealed class Square32
     {
+        public Laid of;
         public Bounds bounds;
         public bool seen, wasSeen;
         public float away;
@@ -46,7 +47,7 @@ public sealed partial class IslandPlantStand
     public HillsSeen hills;
     Bounds extent;
 
-    public int Count { get; }
+    public int Count { get; private set; }
 
     public static System.Collections.IEnumerable MeshesInParts(Laid laid, double msAFrame)
     {
@@ -65,40 +66,52 @@ public sealed partial class IslandPlantStand
         }
     }
 
+    readonly Dictionary<int, SlotDrawn> bySlot = new();
+
     public IslandPlantStand(IslandPlan plan, Laid laid, Material material)
     {
         this.material = material;
         foreach (var _ in MeshesInParts(laid, double.MaxValue)) { }
-        var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        extent = new Bounds(c, Vector3.one);
-        var bySlot = new Dictionary<int, SlotDrawn>();
-        foreach (int k in laid.slots)
-        {
-            var slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
-            for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
-            bySlot[k] = slot;
-            slots.Add(slot);
-        }
+        extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
+        Put(laid);
+    }
+
+    SlotDrawn SlotOf(int k)
+    {
+        if (bySlot.TryGetValue(k, out var slot)) return slot;
+        slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
+        for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
+        bySlot[k] = slot;
+        slots.Add(slot);
+        return slot;
+    }
+
+    public void Put(Laid laid)
+    {
         foreach (var patch in laid.patches)
         {
             var bounds = new Bounds();
-            bounds.SetMinMax(patch.low + c, patch.high + c);
-            var square = new Square32 { bounds = bounds };
+            bounds.SetMinMax(patch.low, patch.high);
+            var square = new Square32 { bounds = bounds, of = laid };
             squares.Add(square);
             extent.Encapsulate(bounds);
             foreach (var pair in patch.kinds)
             {
-                var places = new List<Matrix4x4>(pair.Value.Count);
-                foreach (var m in pair.Value)
-                {
-                    var place = m;
-                    place.m03 += c.x;
-                    place.m23 += c.z;
-                    places.Add(place);
-                }
-                Count += places.Count;
-                bySlot[pair.Key].held.Add(new Held { square = square, places = places });
+                Count += pair.Value.Count;
+                SlotOf(pair.Key).held.Add(new Held { square = square, places = pair.Value });
             }
+        }
+    }
+
+    public void Take(Laid laid)
+    {
+        squares.RemoveAll(s => s.of == laid);
+        foreach (int k in laid.slots)
+        {
+            var slot = SlotOf(k);
+            foreach (var h in slot.held)
+                if (h.square.of == laid) Count -= h.places.Count;
+            if (slot.held.RemoveAll(h => h.square.of == laid) > 0) slot.stale = true;
         }
     }
 

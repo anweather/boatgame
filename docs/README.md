@@ -31,7 +31,12 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
+| `design/studies/nights-one-can-play/` | How much of the first eight hours is night, and which kind, in worlds 1 to 4; the moon at the start, the glow of a covered night, the lamp lent the first evening, shorter nights to choose; pictures before and after |
+| `design/studies/first-three-hours/` | The first three hours of world 1 in forty pictures, as a pair meets them (#1709): the hours, what is broken, dull or gives it away, three strangers' words, the mends, and the first day that waits |
+| `design/studies/a-mountain-above-the-clouds/` | The mountain the city on the peak stands on (brief 312): what our world does with 2,600 m and the mends, from the sea, the way up in stages, the lift as a true machine, what the top sees |
+| `design/studies/clouds-before-land/` | Clouds pass in front of land in the game itself (brief 346): how, what it costs, that nothing is paid without a mountain, how others hide the edges, and what a builder with Unity must look at |
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
+| `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
@@ -40,7 +45,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
 | `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |
 | `research/sound/song-and-storm/` | The old song's tune, its score and how it is met, and the great storm from the beach and from a hut, to listen to (#1628) |
-| `research/second-evenings/` | Why half the evenings after the first were dull, what is made already and lies in reach of home, and two rules that mend it, played by 120 crews on twenty worlds; both are in the game now, `-somebody-knows` (pictures: `design/studies/half-way/`) |
+| `research/second-evenings/` | Why half the evenings after the first were dull, what is made already and lies in reach of home, and two rules that mend it, played by 120 crews on twenty worlds; both are in the game now, `-somebody-knows` (pictures: `design/studies/half-way/`); a third for the slowest crews, `design/studies/1655-the-village-gives/` |
 | `research/weather/people-in-the-wind/` | What a person on foot could do in the great storm: where on the home island one can stand, stronger storms, an eye |
 
 ## `work/`: how the work is done and where it stands

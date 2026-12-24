@@ -137,6 +137,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `showers` | 0.8 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
 | `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
 | `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
+| `shortNights` | 1 | how many times as fast the deep night goes as the deep day (`game-clock.md`); 1 just as fast | `-short-nights` (1.6 with no number) |
+| `moonStart` | 6.5 | days into the moon's month of eight at the world's first midnight (`MoonStart`); 0 a full moon, 4 none; a save from before has 0 | `-moon-start` |
 | `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
 | `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
@@ -664,6 +666,19 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   is at any moment of the weather's clock, before its clouds show as after (the same track
   `Gather` puts it on, turned aside round home as there). `Gather` and `Raising` share the
   sites' and periods' sums, so the storms are B105's to the number.
+
+## A storm from over the clouds
+
+- `StormAloft` (plain C#) and `Shaders/StormAloft.hlsl`, compiled into the clouds' Trace by `SKY_STORM_ALOFT` alone: `CloudFeature` sets it while the eye is
+  over the clouds' base and `Sky.StormsStand` is not 0. From the sea nothing of it is compiled in, and the picture is the same to the byte.
+- The body is `StormAfar.hlsl`'s own, drawn out to 42 to 56 km in place of 17 to 22. The weather map's coarse heaps are cleared round it
+  (they were the two upright banks, and one before the tower was its dark hole).
+- `Stand`: six younger towers in a line behind the nearest storm, each rising for 15 minutes as it comes in, and two ahead of it that rise and sink in 7; from the storm's place and `GameClock.World`, into
+  `_StormTurrets`. If another storm becomes the nearest, the line is its, at once.
+- `Heaved`: the floor of cloud lifted, most (620 m) in an arc 1.75 storm radii ahead. A town at 2,250 m goes into the cloud as that arc comes over it. The shader's sum is written a second time in `FloorHeave`.
+- `Strike`: a flash's three hearts, low, middle and high in the tower, lit stroke by stroke (`_FlashHearts`). For 0.6 s after one the kept picture gives way (`CloudSea.StruckBlend`), or it would never show.
+- `ClearVeils` takes the storm's flat grey sheets off the map the sky shows, for the thick anvil stands in their place.
+- See it without Unity: `node tools/sky-bench/above.mjs take <folder> --set stand`; twelve seconds of a night: `tools/sky-bench/night-film.mjs`.
 
 ## Lightning and the storm's look
 

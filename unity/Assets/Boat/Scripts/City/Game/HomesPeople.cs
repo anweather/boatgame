@@ -13,6 +13,7 @@ public sealed class HomesPeople : VillagePeople
     HomesWalks walks;
     float nextBoats;
     bool shoreLast;
+    int clothSaid;
 
     public HomesAlive Now { get; private set; }
 
@@ -28,6 +29,8 @@ public sealed class HomesPeople : VillagePeople
 
     protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new HomesAlive(laid, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), walks ??= new HomesWalks(laid));
 
+    protected override Beasts Keeps(LiveVillage village, int day) => new FarmBeasts(laid, at, day, village.secondsAnHour);
+
     protected override void Before(LiveVillage village, float t)
     {
         Now = (HomesAlive)village;
@@ -40,12 +43,15 @@ public sealed class HomesPeople : VillagePeople
         if (Now.Boat(t, nearest)) Debug.Log($"HOMES a boat comes in to {laid.home.name}: {Now.greeters.Count} go down to the landing");
         if (Now.Teller < 0) return;
         var told = KnownHere.From?.Invoke(World.Of(Middle));
+        int cloth = KnownHere.ClothFor(World.Of(Middle));
+        if (cloth == clothSaid) cloth = KnownHere.NoCloth;
+        if (cloth != KnownHere.NoCloth) told = null;
         foreach (var ear in HomesInWorld.Ears)
         {
             Shows(told);
             string words = Now.Hears(t, ear);
             if (words == null) continue;
-            Say(told, words, t);
+            Say(told, cloth != KnownHere.NoCloth ? OfTheCloth(cloth) : words, t);
             return;
         }
         foreach (var ear in HomesInWorld.Asking)
@@ -53,9 +59,15 @@ public sealed class HomesPeople : VillagePeople
             var next = shoreLast ? null : told;
             Shows(next);
             if (!Now.Asked(t, ear)) continue;
-            Say(next, Now.reason.said, t);
+            Say(next, cloth != KnownHere.NoCloth ? OfTheCloth(cloth) : Now.reason.said, t);
             return;
         }
+    }
+
+    string OfTheCloth(int cloth)
+    {
+        clothSaid = cloth;
+        return ClothWords.Lies(laid.home.people);
     }
 
     void Shows(ShoreTold told)

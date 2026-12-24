@@ -19,6 +19,8 @@ public readonly struct TownSpot
         this.sea = sea;
     }
 
+    public bool OverTheCloud => sea < -1500f;
+
     public float Half => size * 0.5f + rim;
 
     public float Step => Mathf.Max(StepLeast, Half * 2f / Most);
@@ -53,6 +55,7 @@ public static class TownSpots
         new("chalk-quarter", At(1, 3), 640f, 120f, 0f),
         new("salt-quarter", At(2, 3), 480f, 80f, 0f),
         new("bone-landing", At(-1, 3), 460f, 80f, 0f),
+        new("peak-hanging", At(0, 4), 220f, 980f, -2225f),
     };
 
     public static TownSpot? Of(string key)

@@ -300,6 +300,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool HandClosed { get; private set; }
     public bool ChartUp { get; set; }
     public bool HandHeld => held[0] || held[1];
+    public int HandsHeld => (held[0] ? 1 : 0) + (held[1] ? 1 : 0);
     public bool Down(int hand) => held[hand];
     public bool Closed(int hand) => closedNow[hand];
     public readonly bool[] Laden = new bool[2];
@@ -419,6 +420,15 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
 
+    public void Carried(Vector3 by)
+    {
+        if (boat != null) return;
+        at += by;
+        JumpedFrom += by;
+        JumpTop += by.y;
+        transform.position = at;
+    }
+
     public void Leave(Vector3 way) => Leave(way, 0.9f);
 
     void Leave(Vector3 way, float outBy)
@@ -498,6 +508,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         bool jump = intent.jump, rest = intent.rest;
         rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);
         Moving = move;
+        rowStick = intent.stick;
         if (intent.flyToggled)
         {
             runOn = false;

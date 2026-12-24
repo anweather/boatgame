@@ -10,6 +10,8 @@ public interface IHere
     bool Swimming { get; }
     bool InAir { get; }
     bool HandClosed { get; }
+    bool HandHeld { get; }
+    int HandsHeld { get; }
     bool HandsEmpty { get; }
     bool HandRaised { get; }
     bool HandHeldOut { get; }

@@ -774,6 +774,26 @@ one refused, the curve between bearings, the mean, under the water. Lint (`tools
 is read only in `Air.hlsl`; a number (not a whole count under 1,000) typed in both `FarHaze.cs` and the sky's shaders
 fails (`twiceFindings`).
 
+## The clouds before land (brief 346)
+
+Off, and costing nothing, until somebody raises a mountain higher than the clouds' floor (1,500 m) and says so: `sky.Raise(MountainCloud.Of(place in the world, how far its land reaches, height of the ground by metres
+from its middle))`. `TownInWorld` does, for a town over the clouds (`-town peak-hanging`), before the sky's first frame. A player's build has the shaders only when made by `tools/make/build.mjs --mountain` (`VariantsMet`; the Editor has them). Then:
+
+- **When** (`CloudsBeforeLand`, plain): within 117 km (the lid's 55 and the 62 a cloud is seen) the keyword `SKY_MOUNTAIN` is on; with the mountain also over the curve and in the picture, or the eye within 9 km of it, the clouds
+  before solid things are marched and laid.
+- **The order of the picture:** the sky's clouds are traced before anything is drawn, as ever (nothing in them knows of land). Then all that is solid, URP's copy of its depth, the skybox; then `CloudsBeforePass` (before the see-through
+  things): Trace, Resolve, Lay. Then the sea and what is see-through, then `CloudPass.shader`'s Over (the sea of cloud from above). So smoke, flames and spray are drawn over the cloud laid on the rock behind them, and get none of their own.
+- **Who lays which cloud:** where the solid thing stands inside the clouds' layer, Lay; where it stands beyond all cloud of its look (the sea under a town in the sky), Over with the sky's own clouds, already marched. With the keyword Over's
+  depth is where the look leaves the layer, not where it enters.
+- **The edge:** a kept place holds, beside its cloud, how far its look went, where the cloud began and ended and how far off it is seen. `CloudUpTo` brings it to another distance by the law the light follows (as much lost in each metre), in the
+  Resolve (what was kept, brought to this frame's look) and in the Lay (four places, weighed by how near their distance is). Lay is drawn with `ZTest NotEqual` at the far end, so with four samples a pixel the sky's samples of an edge are left alone.
+- **Past 7 km** land is drawn squeezed onto a ball of 7 km (`EarthBent`), so its depth says nothing: there the look is walked over the mountain's own ground (`_MountainGround`, 192 by 192 heights, laid 4 rows a frame).
+- **The steps:** from 1.5 m at the eye, a tenth longer each metre, to the march's own; the last one cut at the rock; no blind first stride. Within 25 m of the eye the belt is 13 times as thick, so one sees 10 m in the thick of it; gone by 90 m.
+- **The lid** (`CloudLid`): a fair heap's top `h` becomes `0.056 (1 - exp(-h / 0.056))` of the layer, never over 1,950 m; whole within 22 km of the mountain, gone at 55. Storms go through it. The ceilings come down with it.
+- **What the mountain wears** (`MountainCloud.Wears`): the belt by the damp there (from 0.2, whole at 0.5) and the wind, the banner from 4 to 11 m/s, the rain under the belt from a damp of 0.55. Its own daytime cloud (`LandClouds`) is left out.
+
+Pictures and numbers: `docs/design/studies/clouds-before-land/README.md`; `tools/peak-bench/README.md` draws them.
+
 ## Fog as it looks (B66)
 
 `SkyFog.cs` (the sky's part), drawn from how far the weather says you see

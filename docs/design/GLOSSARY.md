@@ -43,6 +43,10 @@ and the sailing word follows once in brackets.
   **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
+**Belt**, **banner** and **lid** (of a mountain in the clouds)
+: The **belt** is the cloud that hangs on a high mountain's slopes, thick to the weather side and poured over to the lee; the **banner** streams from its top in a wind; the **lid** is the dry air
+  over its waters that holds the fair clouds down under its top (`MountainCloud`, `CloudLid`). Not the village's **lid** on a jar. None is in the game until such a mountain is raised.
+
 **Berth**
 : A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
   neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).
@@ -146,6 +150,10 @@ and the sailing word follows once in brackets.
 **Slow sun**
 : The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
   and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
+
+**Short nights** (`-short-nights`, off, the user's to choose)
+: The deep night going 1.6 times as fast as the deep day (`SlowSun`), so that of a day's twenty minutes six are dark and not nearly eight; dusk and
+  dawn as long as with the slow sun, noon and midnight where they were, the sun up earlier by the clock and down later.
 
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
@@ -1208,6 +1216,10 @@ and the sailing word follows once in brackets.
   unlocked and drawn in when its people sleep; the **bar**, a rib laid across the doorway outside when it is locked
   with nobody in.
 
+**The first day waits**
+: `-first-day-waits`, off. In a new game the sun eases toward an hour past noon and hardly moves there until the raft
+  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset.
+
 **Fair start**
 : A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
   the starting island to the village, no fog, calm or front, and one storm going by far off on the horizon. Then the
@@ -1245,6 +1257,10 @@ and the sailing word follows once in brackets.
   4 s and breaks the mast if its sail is up. After it the starting wind
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
+  Behind `-first-squall-warns` (`Sky/SquallSigns.cs`) more tells of it: a **small gust** passes first, 240 m from the
+  dock, black water with white crests that shoves the sail and is seen running on ahead; before the squall itself the
+  light goes, the wind drops so that the sail hangs, and it is heard coming over the water. The **ribbon** on the
+  raft's mast, at the height of a seated eye, says that it is wind: it streams, falls limp and lifts back toward one.
 
 **Field ground** (a biome test ground), its **headland**, **tramlines**, **ridge and furrow** and **sunken lane**
 : The worked farmland's test ground (C143's biome test grounds, `FieldGround`, `FieldGroundScatter`): old enclosed
@@ -1392,6 +1408,10 @@ and the sailing word follows once in brackets.
   distance the fog gives, all in a flat grey; the sun a pale disc; the
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
+
+**White pan**, the **covers**, the **dip**, the **red strand**
+: The near village's own words (`docs/design/cities/near/voice.md`): a pan that is **white** is ready to be raked; its plaited **covers** go on every night and before rain; the dip is the pole that
+  lifts the sea into the pans; the red strand is the one red thread in every rope made there.
 
 **Near isle**, the **near village** and its **salt pans**, **flax plot** and **stall**
 : The **near isle** is a small palm isle 7.4 km from home at 335 degrees, the same in every world (D61, #1571;
@@ -1731,10 +1751,19 @@ and the sailing word follows once in brackets.
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
 
+**Village's gift** and **on their word** (`-trade` with `-somebody-knows`; `docs/design/studies/1655-the-village-gives/`)
+: The gift is a cloth with small coins in it, five from everybody, hung on home's ask board of an evening when a crew has gone long without paying
+  for a piece of the ship; once in a game, twice at most (`VillageGift`). A crew the village has given to is vouched for: when it cannot pay, the
+  wright begins the next piece **on their word** and says what she wants for it, one piece at a time (`Shipyard.BeginOnTheirWord`).
+
 **Gorge**, **falls**, **rope bridge** and **rim walk**
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
+
+**Heart of a flash**
+: Where in a storm a flash of lightning glows, seen from over the clouds: three to
+  a flash, low, middle and high, one stroke after another (`StormAloft.Strike`).
 
 **Gust front**
 : A storm's cold wind running out ahead of its rain (`GustFront`, experiment
@@ -2131,7 +2160,12 @@ and the sailing word follows once in brackets.
 
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
-  small moon of its own that goes round it in 2.6 days (D15).
+  small moon of its own that goes round it in 2.6 days (D15). A new game begins with a moon near full over its first evening (`MoonStart`), and
+  each save keeps its own.
+
+**Covered night**
+: A night under a closed sky (`NightClouds`): never black. The cloud glows a little, evenly, twice as much with the moon behind it; with no moon it
+  is the darkest there is, and after half a minute without a light near the eye is **used to the dark** and finds the lines of land, sea and sky.
 
 **Moonless night**
 : A night, or the part of one, with no moon up (D60): as dark as its sky. The beach is nearly black, the deck and the
@@ -3284,6 +3318,10 @@ and the sailing word follows once in brackets.
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
 - **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
+- **Village animals:** the ones people keep (#99, `-village-animals`, off by default): at home the old yellow dog, hens and a cock, two
+  goats on ropes, the growers' pig and nobody's cat; on the farms of the nine peoples one kind each.
+- **Errand:** what calls one of them from its day a while (a fish laid down, a hand letting it go) and brings it back to it.
+- **The dog's visits:** how often somebody of the crew has come near the old dog after being right away; from the fourth he gets up for them.
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
   **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream
@@ -3313,3 +3351,11 @@ and the sailing word follows once in brackets.
   frames chalked on them in their true size.
 - **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
 - **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.
+
+**The Tied**, the **tell**, a **first line** (of the city above the clouds, proposed)
+: The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
+  the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
+
+**The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
+: The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
+  are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.

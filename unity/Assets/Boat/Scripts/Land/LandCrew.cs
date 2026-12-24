@@ -22,6 +22,7 @@ public interface ILandCrew : IHere
     Vector3 Palm(int hand, out Vector3 facing);
     void Rested();
     void Strand(Vector3 where, float facing);
+    void Carried(Vector3 by);
     void WakeLying(Vector3 where, float facing);
     bool Lies { get; }
     void BoardAt(Component deck, Vector3 where);

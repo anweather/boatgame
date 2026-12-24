@@ -50,7 +50,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", GorgeKeyword = "_ROCK_GORGE";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", GorgeKeyword = "_ROCK_GORGE", PeakKeyword = "_ROCK_PEAK";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -89,7 +89,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public override void Begin(Islands islands)
     {
         GorgeSwitch.On = GorgeSwitch.OnIn(CommandLine.Given);
-        if (!On && !GorgeSwitch.On && !DoorRockSwitch.On(CommandLine.Given)) return;
+        if (!On && !GorgeSwitch.On && !RockHanded.Any && !DoorRockSwitch.On(CommandLine.Given)) return;
         FrameShare.Now.Join("BrokenCliffsStep.Work");
         if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave, enableInstancing = true };
     }
@@ -195,7 +195,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
+    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : rock is IBeddedRock ? PeakKeyword : JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
 
     static Material LookOf(Material from, CliffLook look, string painted)
     {
@@ -352,7 +352,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         island.colliders.Add(shown.solid);
     }
 
-    static Mesh StoneShape(int shape)
+    internal static Mesh StoneShape(int shape)
     {
         if (stoneShapes == null || stoneShapes[0] == null)
         {

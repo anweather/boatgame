@@ -36,7 +36,7 @@ StormRain StormRainAt(float3 p, float4 above, float2 lands)
     float2 with_ = lands + _CloudWind.xz + _CloudBy.xz;
     r.strand = smoothstep(0.32, 0.68, SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x / RainStrandsWide, p.y / RainStrandsLong, with_.y / RainStrandsWide), 0).r);
     float foot = RainFootHigh * saturate(1.15 - r.strand - r.middle * falls);
-    r.thick = RainThick * falls * lerp(RainStrandLeast, 1.0, r.strand) * lerp(RainSideLeast, 1.0, r.middle) * smoothstep(foot - 2.0 * RainFootSoft, foot, p.y);
+    r.thick = RainThick * falls * lerp(RainStrandLeast, 1.0, r.strand) * lerp(RainSideLeast, 1.0, r.middle) * smoothstep(foot - 2.0 * RainFootSoft, foot, p.y) + StormFootThick(p.y, r.middle) * falls;
     return r;
 }
 
@@ -53,6 +53,7 @@ float3 StormRainLight(StormRain r, float3 p, float t, float mu, float3 sun, floa
     l += SunAt(p.y, sun) * _CloudLight * (RainGlows * low * thin * min(0.12 + Phase(mu, RainGlowForward), RainGlowMost));
     [branch] if (_Afterglow.x > 0.0) l = lerp(l, AfarGlowBody * _Afterglow.z * lerp(1.1, 0.75, r.middle), _Afterglow.x);
     float spray = RainSpray * exp(-max(p.y, 0.0) / RainSprayHigh);
+    l = lerp(l, StormFootLit(), StormFootPale(p.y));
     return lerp(l, air, saturate(1.0 - exp(-t / RainAirAway) * (1.0 - spray)));
 }
 

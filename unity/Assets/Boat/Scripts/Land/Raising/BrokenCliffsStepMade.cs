@@ -79,6 +79,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static System.Func<int, int, bool> Hole(RaisedIsland island)
     {
         var g = island.Of<Made>();
+        if (g.rock == null && RockHanded.Of(island.plan) is { } brought) (g.rock, g.look) = (brought.rock(island.heights, island.n, island.step, island.plan.half), brought.look);
         if (g.rock == null && GorgeSwitch.On && GorgeHanded.Of(island.plan, island.worldSeed) is { } gorge)
         {
             g.rock = new GorgeRock(gorge, island.heights, island.n, island.step, island.plan.half);
@@ -104,7 +105,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public static void Begin(RaisedIsland island)
     {
-        if (!On || Folder == null || !WorkKept.On || DoorRockHanded.Of(island.plan) != null || Worn(island)) return;
+        if (!On || Folder == null || !WorkKept.On || DoorRockHanded.Of(island.plan) != null || RockHanded.Of(island.plan) != null || Worn(island)) return;
         var g = island.Of<Made>();
         g.reading = LowWork.Run(() => KeptCliffs(island, g));
     }
@@ -284,6 +285,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         planting.pieces.RemoveAll(p => p.stem > 0f && rock.Changed(p.at.x, p.at.z));
         planting.shade.RemoveAll(s => rock.Changed(s.foot.x, s.foot.y));
         Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
+    public static void Seat(RaisedIsland island, List<PlantedPiece> low)
+    {
+        if (island.Of<Made>().rock is { } rock) Seat(low, rock, p => p.at, (p, at) => { p.at = at; return p; });
     }
 
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)

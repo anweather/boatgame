@@ -13,9 +13,11 @@
     <ServerGarbageCollector>true</ServerGarbageCollector>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Isle/RockPacked.cs" Link="RockPacked.cs" />
     <Compile Include="../../kit-bench/Meshes/Cast.cs" Link="Bench/Cast.cs" />
     <Compile Include="../../kit-bench/Meshes/ThinKept.cs" Link="Bench/ThinKept.cs" />
     <Compile Include="../../kit-bench/Meshes/AboardScene.cs" Link="Bench/AboardScene.cs" />
+    <Compile Include="../../kit-bench/Meshes/PurseScene.cs" Link="Bench/PurseScene.cs" />
     <Compile Include="../../kit-bench/Meshes/FolkLaid.cs" Link="Bench/FolkLaid.cs" />
     <Compile Include="../../kit-bench/Meshes/TradeScene.cs" Link="Bench/TradeScene.cs" />
     <Compile Include="../../kit-bench/Meshes/ShipScene.cs" Link="Bench/ShipScene.cs" />

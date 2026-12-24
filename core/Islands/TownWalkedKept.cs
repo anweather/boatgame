@@ -56,7 +56,8 @@ public sealed class TownWalkedKept
         void Took(string what) => said.Add(FormattableString.Invariant($"{what} {clock.Elapsed.TotalSeconds:0.0}"));
         feet = new TownFeet(solid, trodden, land.Height, land.sea);
         Took("laid");
-        Land();
+        if (place.begins is { } begins) Begins(begins.stand, begins.faces);
+        else Land();
         Took("landed");
         Climbs();
         Took("climbs");
@@ -72,6 +73,8 @@ public sealed class TownWalkedKept
     }
 
     IEnumerable<(Vector2[] line, float half)> Ways() => plan.ways.Concat(plan.decks.Select(d => (d.line, d.half)));
+
+    float Top => (place.begins?.stand.y ?? land.sea) + 400f;
 
     float High(Vector2 p) => land.Height(p.x, p.y) - land.sea;
 
@@ -218,7 +221,7 @@ public sealed class TownWalkedKept
             feet.Walk();
             parts[feet.part] = feet.taken;
         }
-        var leads = Ways().SelectMany(w => w.line).Concat(plan.buildings.Select(b => b.front * 1.2f + b.at + b.front * b.deep * 0.5f)).SelectMany(p => feet.Spots(p - Vector2.one * 0.5f, p + Vector2.one * 0.5f, land.sea - 0.6f, land.sea + 400f).Select(s => s.part).Where(k => k != 0).Distinct()).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
+        var leads = Ways().SelectMany(w => w.line).Concat(plan.buildings.Select(b => b.front * 1.2f + b.at + b.front * b.deep * 0.5f)).SelectMany(p => feet.Spots(p - Vector2.one * 0.5f, p + Vector2.one * 0.5f, land.sea - 0.6f, Top).Select(s => s.part).Where(k => k != 0).Distinct()).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
         ushort main = parts.OrderByDescending(p => leads.TryGetValue(p.Key, out int n) ? n : 0).ThenByDescending(p => p.Value).First().Key;
         mine.Clear();
         mine.Add(main);
@@ -251,6 +254,19 @@ public sealed class TownWalkedKept
         }
         var side = new Vector2(-over.y, over.x);
         town.start = new TownStart { stand = stand, yaw = yaw, berth = new Vector3(best.berth.x, land.sea + 0.1f, best.berth.y), berthYaw = Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg, post = post };
+    }
+
+    void Begins(Vector3 stand, Vector3 faces)
+    {
+        feet.part = 1;
+        Count("start", !feet.SetDown(stand, 0.4f, 0.4f));
+        feet.Walk();
+        landed = feet.taken > 0;
+        if (!landed) faults.Add(("start", "nobody can stand where one begins" + Why(stand), stand));
+        var open = Open(out int n, Deep);
+        var berth = Enumerable.Range(0, open.Length).Where(k => open[k]).Select(k => new Vector2(land.farFrom + k % n * Grid, land.farFrom + k / n * Grid)).OrderBy(p => (p - new Vector2(stand.x, stand.z)).sqrMagnitude).First();
+        var over = (berth - middle).normalized;
+        town.start = new TownStart { stand = stand, yaw = Mathf.Atan2(faces.x - stand.x, faces.z - stand.z) * Mathf.Rad2Deg, berth = new Vector3(berth.x, land.sea + 0.1f, berth.y), berthYaw = Mathf.Atan2(-over.y, over.x) * Mathf.Rad2Deg, post = new Vector3(berth.x - over.x * RaftOff, land.sea + 0.6f, berth.y - over.y * RaftOff) };
     }
 
     void Count(string kind, bool wrong)
@@ -380,12 +396,12 @@ public sealed class TownWalkedKept
             for (float t = 0f; t < far; t += 0.5f)
             {
                 var p = Vector2.Lerp(line[k - 1], line[k], t / far);
-                if (High(p) < -0.6f && !feet.Spots(p - Vector2.one * half, p + Vector2.one * half, land.sea - 0.3f, land.sea + 200f).Any(s => s.stands))
+                if (High(p) < -0.6f && !feet.Spots(p - Vector2.one * half, p + Vector2.one * half, land.sea - 0.3f, Top).Any(s => s.stands))
                 {
                     run = 0f;
                     continue;
                 }
-                bool come = feet.Spots(p - Vector2.one * (half + 0.3f), p + Vector2.one * (half + 0.3f), land.sea - 0.6f, land.sea + 400f).Any(Mine);
+                bool come = feet.Spots(p - Vector2.one * (half + 0.3f), p + Vector2.one * (half + 0.3f), land.sea - 0.6f, Top).Any(Mine);
                 any |= come;
                 if (come) run = 0f;
                 else
@@ -398,7 +414,7 @@ public sealed class TownWalkedKept
         }
         bool wrong = worst > 2f;
         Count("way", wrong);
-        if (wrong) faults.Add(("way", $"{worst:0} m of it {(any ? "cannot be walked" : "cut off, none of it can be come to")}", new Vector3(at.x, feet.Spots(at - Vector2.one * half, at + Vector2.one * half, land.sea - 0.6f, land.sea + 400f).Where(s => s.stands).Select(s => s.at.y).DefaultIfEmpty(land.Height(at.x, at.y)).Max(), at.y)));
+        if (wrong) faults.Add(("way", $"{worst:0} m of it {(any ? "cannot be walked" : "cut off, none of it can be come to")}", new Vector3(at.x, feet.Spots(at - Vector2.one * half, at + Vector2.one * half, land.sea - 0.6f, Top).Where(s => s.stands).Select(s => s.at.y).DefaultIfEmpty(land.Height(at.x, at.y)).Max(), at.y)));
     }
 
     void Home(SettlementBuilding b)
@@ -570,8 +586,13 @@ public sealed class TownWalkedKept
     void Eyes()
     {
         if (!landed) return;
+        if (place.eyes != null)
+        {
+            town.start.eyes = place.eyes.Select(e => (feet.Near(e, 0.5f, 0.6f, 0.6f).Where(s => Mine(s) && s.stands).Select(s => (Vector3?)s.at).FirstOrDefault() ?? throw new ArgumentException($"{place.key}: nobody can stand at its eye {e.x} {e.y} {e.z}")) + Vector3.up * 1.62f).ToArray();
+            return;
+        }
         var eyes = new List<Vector3> { town.start.stand };
-        var along = Ways().SelectMany(w => w.line).Select(p => feet.Spots(p - Vector2.one * 0.3f, p + Vector2.one * 0.3f, land.sea, land.sea + 400f).Where(s => Mine(s) && s.stands).Select(s => (Vector3?)s.at).FirstOrDefault()).Where(p => p != null).Select(p => p.Value).ToList();
+        var along = Ways().SelectMany(w => w.line).Select(p => feet.Spots(p - Vector2.one * 0.3f, p + Vector2.one * 0.3f, land.sea, Top).Where(s => Mine(s) && s.stands).Select(s => (Vector3?)s.at).FirstOrDefault()).Where(p => p != null).Select(p => p.Value).ToList();
         if (along.Count > 0) eyes.Add(along.OrderByDescending(p => p.y).First());
         while (eyes.Count < TownStart.Eyes && along.Count > 0) eyes.Add(along.OrderByDescending(p => eyes.Min(e => (e - p).magnitude) * (1f - 0.3f * Mathf.Clamp01(((new Vector2(p.x, p.z) - middle).magnitude - 60f) / 200f))).First());
         town.start.eyes = eyes.Select(e => e + Vector3.up * 1.62f).ToArray();

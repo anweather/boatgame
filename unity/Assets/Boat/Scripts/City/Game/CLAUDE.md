@@ -15,9 +15,14 @@ the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `Sma
 `HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
-The great storm over home (S10, behind `-storm-over-home`): `HomeStorm` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
+The great storm over home (S10, behind `-storm-over-home`): `StormOverHome` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
 people from the hour of gong and shutters, which is any storm's (`HomeStormFolk`, `HomeStormDue.ruins`) and goes over into the way up the hill, to the evening after, `HomeStormInPlay` the one that joins them to the game (the hooks in `RuinKept`, the Debug rows, the text sent), `HomeStormShown` the
-houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Integration.Islands/`); `docs/design/studies/after-the-storm/README.md`.
+houses in three states. The singers who live at home sit out the storm with the others (`HomeStormLife.Guest`), each household goes up from where it stands and in file (`Behind`), and no game is begun that evening (`NoGame`). `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Integration.Islands/`); `docs/design/studies/after-the-storm/README.md`.
+
+**What the whole voyage needed** (`core/Islands/Voyage/`, the story played from its first morning to its last lamp; `docs/design/studies/the-whole-voyage.md`;
+`dotnet run --project core/Islands -c Release -- voyage <world> <players> [slow]`, `TheWholeVoyageTests`): `YardTold`, who at home says where ships are built (after two jobs, until her keel is
+paid); `BoardStands`, where home's board is: at the village, nowhere while it lies in ruin and its people are away (`CrewAsks.still`), at the new home once that stands; the village walks
+down from the hill to the beach (`PeopleCarried.GoDown`, `AshoreWay.Down`) and is never put there; and the ship's sails go back aboard from the new home (`RisingDeeds.TakeBack`, `NewHomeInPlay.HandOnASail`): until then her yards are bare.
 
 Ordinary storms over home (#1706, `-storms-at-home`): `HomeStormComes` hands the village the next one, `HomeStormFolk.SailHouse` who sits it out where a crew can sit too, `StormSays` what is asked of
 whoever stands by, `StormTakes` what the sea takes off the low sand and where it lies at dawn, `StormAtHomeInPlay` the last two in play. `docs/design/studies/1706-storms-at-home/README.md`.
@@ -35,6 +40,9 @@ whoever stands by, `StormTakes` what the sea takes off the low sand and where it
   without `-trade` keeps the book itself: saves it, tells friends. Only that city's slip ever holds her.
 - **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
   Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
+- **The village's gift:** `VillageGiftInPlay` (`VillageGiftSwitch`: `-trade`, `-somebody-knows` and `-home-village-made`): the cloth on the made village's board
+  (`ClothOnTheBoard`, `../../Asks/GiftCloth`), the hand that takes it (`Shared.ClothTaken`), and what the talk knows of it (`KnownHere.Cloth`, `WhyUnsaid`).
+  Every teller of shores says it first, once a cloth (`Talk/ClothWords`, each people's `cloth` in its `voice.json`).
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
 - **The ship on the slip** (`-ship-on-the-slip`, off): `SlipInPlay` lays the yard in every city that builds ships (the kit's own yard is cleared,
@@ -63,6 +71,31 @@ whoever stands by, `StormTakes` what the sea takes off the low sand and where it
 - **Heard:** `HomeVillageHeard` writes the home village's list of sounds as the caps' is written, for `Sound/TownHearing`.
 - **Prove a change:** `VillageWeatherTests`, `HomeVillageHeardTests`, `BeforeTheStormTests` (`core/Tests.Integration.Islands`); `village-weather shower|through|spells|cost` of `core/Islands`; the bench's `--weather`.
 - **Gotcha:** `HomeVillageLaid.PlanOf` lays the old houses unless `HomeVillageLaid.Made` is set: a test or a tool of the made village sets it first, and puts it back.
+## The village's animals (#99, `-village-animals`, off; wants `-people -home-village-made`, the farms `-island-homes`)
+
+- **Who:** `Animals/VillageBeasts`: Rar and Niloth's old yellow dog; Moralik and Sano's four hens and the cock; Sukir and Loth's three hens; Neth and Zer's
+  two goats; Nel and Kas's pig; nobody's cat. `Animals/FarmBeasts`: one kind a people, where `HomesLaid.spots` has its beasts (`HomesLaying.BeastsGoAbout`
+  leaves the building kit's still ones out, on every machine alike, so it is set by the switch in `HomeVillageLaid.Fill`).
+- **Where each is:** `BeastDay`, laid once a day on the people's worker from their own day and `DaySky`, on `YardGround` (a 0.25 m grid of what is shut). Never add
+  a branch that puts one elsewhere at once: send it (`Beasts.Send`, an errand that begins where it stands and ends where its day has it).
+- **What is learnt, four times a second of the world's clock:** the step out of a body's way, how far the dog has got up (`dogOut`, seconds into getting up, walking and
+  sitting, run backward to lie down again). Both go toward a target and forget how they began, so two machines agree and a late joiner starts at the target.
+- **How each lies:** `BeastStay.lies` and `AshoreShapes.Lays` (like a sphinx, on a hip with the chin on a paw, flat on a side, curled, on the back; below nought the other
+  side round). The dog's is by the hour (`LiesBy`), with a scratch between two; `BeastDay.sleeps` is a kind's own. Look at a change from above, the side and the nose in a second:
+  `tools/kit-bench/Bodies` (its first line says how).
+- **Perched:** a stay off the ground (`BeastStay.perched`: a hen's own place on the pole, the goat on the old man's bench, the cat's roof) is not pushed aside by a body.
+- **A hand on the dog:** `Petted`, one grip a person with how many of their hands; `belly` and `fond` go toward a target like `dogOut`. The holder says it again every 1.2 s,
+  so one who joins late sees it. Two hands, one friend's or two friends' one each, and he rolls over.
+- **Called from their day:** the loose goat is fetched by Neth when his day has room (`Fetched` lays his stays again), else she walks home at dusk; a fish is taken away by the
+  keeper of the loose things when it is eaten (`Eaten`).
+- **The signs:** hens under a house (`RainSoon`), goats down by day (`WindSoon`), the dog at the dock's end (`SailsWatched`). They must stay true: nothing else
+  may put a hen under a house or a goat down by day (`VillageBeastsTests`).
+- **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
+  Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
+- **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
+- **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
+- **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.
+- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
@@ -71,17 +104,24 @@ whoever stands by, `StormTakes` what the sea takes off the low sand and where it
 - **What each machine shows** from them: `TalkShown` (who stands and turns, `People/LivePause`; what body and face do; the mouth by the murmur's
   beats; the words for this player alone), `WordsLaid`, `WordsRoom` and `WordsShown` (below), `TalkHum` (the line as notes and
   the person's mouth, to `World/Hums`, heard by `Sound/HumsHeard`).
+- **One talk for both villages (#1724):** `VillageTalking` is the plain half (the round, what is shown, the open talks; tests run it), `VillageTalk` the Unity half, one of each for a `LiveVillage` that has
+  a `Folk`. What is told says which village (`LiveVillage.Number`, four bits of `TalkPacked`), and `VillageHands` is one a village. The book is one for the crew; what a village has *seen* of them
+  (gone two days, no mast, a storm) is written under its own name (`CrewWatched.At`). A third village: a `Folk`, a number and a voice, and no new class.
+- **The near village's people** are the talk's by `TalkTowns.Near`; they live `NearDays`, handed to the talk by `Folk.lived`, a reason a place from `docs/design/cities/near/voice.json` (`days.work`).
+  Their island is raised only round this machine's eye, so when a friend is there and the host is not, the host makes the people alone (`NearIsleInWorld.Unseen`).
+- **A raft leaves with the two gleaners:** `KeepsTheClock`: they are never held back by a talk, and answer over the shoulder.
 - **Who raises the first hand:** the nearest grown one with free hands within 6 m of a crew that has never talked (`TalkRound.MeetsFirst`, by the host; `Talker.hails`): their hand goes up, they say
   their own `first-wood` or `first-resin` line (`CrewLacks`, from the canoe yard; a greeting when nothing is lacking) and wait 6 s for a hand in answer. Once in a save: a grown one talked to is in
   the `SpokenBook`. A crew that raises its hand first hears the same line after the greeting. It wants `-talk` as well as `-people`.
 - **Put down or not:** `TalkShown.KeepsAt`: a pot, fish on the fire, the loom and anything done sitting go on; the rest waits.
 - **Gotchas:** a leave-taking is still being said when the talk has ended, so ask `Speaking`, not `Talks`. A walker's own time is held, never their place.
 - **Left open:** asks and tokens (`Talker.ask`, `Hearer.tookToken`; their half in play is #1560), news of other places (`Talker.news`), thanks (said only for an ask done).
-- **Prove a change:** `core/Tests.Islandmaker/TalkRoundTests`, `core/Tests.Integration.Islands/HomeVillageTalksTests`, `core/Tests.People/LivePauseTests`,
+- **Prove a change:** `core/Tests.Islandmaker/TalkRoundTests`, `core/Tests.Integration.Islands/HomeVillageTalksTests`, `NearVillageTalksTests`, `core/Tests.People/LivePauseTests`,
   `core/Tests.Sound/HumMadeTests`; `dotnet run --project core/SoundRender -c Release -- murmurs <folder>` for the ear.
 
 ## The old song kept by people (behind `-song-in-pieces`, in `-all-new`)
 
+The Debug page: "The old song: line N of 4 comes home", the next line not known yet, its singer living at home at once.
 `docs/design/studies/song-kept-by-people.md` says what it is and shows it. `SongInPlay` finds the five cities on a worker, looks at the
 crew, lets `SongKeeping` (Goals) decide on the deciding machine and tells the rest. `VillageSings` and `FireSung` are the home
 village's people at the fire; `SingersShown` and `SingersAlive` the singers on a quay, by the gangway, aboard and at home;
@@ -109,6 +149,28 @@ it is, shows it and says what is not proved.
 - **The old song's singers** who live with the village are 24 and up (`CarryPlan.Guest`, `PeopleCarried.Of`): they do what the lore keeper's household does, a few steps after her; `SingersShown` draws them.
 - **Tests:** `CarryPlanTests`, `CarryingTests`, `WholeWayTests` (beach to first morning, five worlds, by `core/Islands/WholeWay.cs`), `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
+
+## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
+
+- **What is kept:** `RisingDeeds` alone (who landed when, the timber brought), one line of text, by the deciding machine (`NewHomeInPlay`): told by
+  `Shared.Send.NewHomeText`, saved as `newHome`. All else each machine works out from it and the clock (`VillageRising`).
+- **Who lands the people:** the crossing, once, in the step in which the last who came is on the sand (`PeopleCarried.HandsOver`, `AboardInPlay`: `NewHomeKept.Land(second, households)`);
+  or the Debug page's rows or `-new-home-day 14` (`-new-home-bare`: no timber). They are `CarriedAt.Home` from then on: the ship and the old home have them no more.
+- **From the sand to the camp:** `Landfall`, legs from the second they were handed over, begun where the crossing stood them (`CameAshore`, from the crossing's own text). Two who draw
+  them: `AboardShown` until `NewHomePeople.Shows` them, for `CoversFor` at the most, then only the new home. Change a moment of theirs and `VillageRising`'s settings (`fireHours`,
+  `shipSailHours`, `stackHours`) must agree: a sail is up, a stack lies and the fire burns by those, never by who has arrived.
+- **Her sails:** `VillageRising.fromHer`, `TakenAt`, `YardBare`; `ShipLook.bareYards` hides a furled sail while she lies inside the Evening Door.
+- **What stands:** `NewHomeStands` (a list, a key a thing), a home at its step `RisingHome`, solids `NewHomeSolids`, made on a worker `NewHomeMade`, drawn
+  `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
+- **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.
+- **What comes after the last roof** (206): `IslandMaker/City/NewVillage/NewHomeLife` (which, when, where, by whom, how old; `Of(rising)`), its recipes `NewLifeThings`,
+  the plants, the trails and the roofs' years beside it; the ground's `NewHomeLaid.Worn`. A new thing is a row in `NewHomeLife.All`, a place in `Lay`, a recipe, and rows in `NewHomePosts`.
+- **How they walk:** `NewHomeFeet` (a grid, round what stands or will, rather on the ways), then `NewHomeApart` bends or delays a walk where two would touch. Add a post
+  too near another and `NobodyIsInAnybodyOverAWholeDay` says whose.
+- **The evening:** `NewHomeEvening` says when each lamp burns, `NewHomePosts.Lighter` who stands there; `HomeVillageLamps.Hang(..., burns)` shows it; the bell is rung with the last.
+- **They talk** with `-talk` once every household has come (`TalkTowns.NewHome`, `LiveVillage.Tells`): the lines tagged `ashore`, `roof`, `roofs`, `quiet`.
+- **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`, `NewHomeLivesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`, `new-home-lives/`.
+
 ## Words that stand out and are never hidden (D50, 2026-12-23; compiled, never seen in Unity)
 
 - **The sums, plain:** `WordsLaid` (a capital 2.6 to 5 in a hundred of the picture's height, rows, when a word comes, how long a line stays, how dark the glow
@@ -125,20 +187,5 @@ it is, shows it and says what is not proved.
 
 ## Hands held out (#1567)
 
-`VillageHands` is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
+`VillageHands`, one a village (`Home`, `Near`), is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
 whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.
-
-## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
-
-- **What is kept:** `RisingDeeds` alone (who landed when, the timber brought), one line of text, by the deciding machine (`NewHomeInPlay`): told by
-  `Shared.Send.NewHomeText`, saved as `newHome`. All else each machine works out from it and the clock (`VillageRising`).
-- **Who lands the people:** the crossing, once, in the step in which the last who came is on the sand (`PeopleCarried.HandsOver`, `AboardInPlay`: `NewHomeKept.Land(second, households)`);
-  or the Debug page's rows or `-new-home-day 14` (`-new-home-bare`: no timber). They are `CarriedAt.Home` from then on: the ship and the old home have them no more.
-- **From the sand to the camp:** `Landfall`, legs from the second they were handed over, begun where the crossing stood them (`CameAshore`, from the crossing's own text). Two who draw
-  them: `AboardShown` until `NewHomePeople.Shows` them, for `CoversFor` at the most, then only the new home. Change a moment of theirs and `VillageRising`'s settings (`fireHours`,
-  `shipSailHours`, `stackHours`) must agree: a sail is up, a stack lies and the fire burns by those, never by who has arrived.
-- **Her sails:** `VillageRising.fromHer`, `TakenAt`, `YardBare`; `ShipLook.bareYards` hides a furled sail while she lies inside the Evening Door.
-- **What stands:** `NewHomeStands` (a list, a key a thing), a home at its step `RisingHome`, solids `NewHomeSolids`, made on a worker `NewHomeMade`, drawn
-  `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
-- **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.
-- **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`.

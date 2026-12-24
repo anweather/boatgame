@@ -3611,5 +3611,677 @@
   },
   "way": "Go {legs}. That's {place}.",
   "side": "Look {side}."
+ },
+ "peak-hanging": {
+  "voice": "peak",
+  "spots": {
+   "market": [
+    95,
+    85
+   ],
+   "quay": [
+    156,
+    87
+   ],
+   "great": [
+    29,
+    111
+   ],
+   "well": [
+    98.25,
+    92.8
+   ],
+   "inn": [
+    87.8,
+    93.6
+   ],
+   "yard": [
+    101,
+    94
+   ],
+   "gate": [
+    58,
+    103
+   ]
+  },
+  "streets": [
+   {
+    "name": "the lift's head",
+    "half": 1.6,
+    "points": [
+     [
+      168.0,
+      92.0
+     ],
+     [
+      146.5,
+      92.3
+     ]
+    ]
+   },
+   {
+    "name": "the plank street",
+    "half": 1.35,
+    "points": [
+     [
+      147.5,
+      92.3
+     ],
+     [
+      141.4,
+      92.3
+     ],
+     [
+      136.4,
+      92.3
+     ],
+     [
+      130.6,
+      92.3
+     ],
+     [
+      123.4,
+      92.5
+     ],
+     [
+      112.4,
+      92.8
+     ]
+    ]
+   },
+   {
+    "name": "the market",
+    "half": 1.6,
+    "points": [
+     [
+      113.0,
+      92.6
+     ],
+     [
+      84.0,
+      92.6
+     ]
+    ]
+   },
+   {
+    "name": "the hollow",
+    "half": 1.1,
+    "points": [
+     [
+      84.6,
+      91.8
+     ],
+     [
+      80.6,
+      94.6
+     ],
+     [
+      77.0,
+      98.4
+     ],
+     [
+      66.0,
+      101.6
+     ],
+     [
+      58.6,
+      104.5
+     ]
+    ]
+   },
+   {
+    "name": "the Lip",
+    "half": 1.6,
+    "points": [
+     [
+      35.6,
+      111.2
+     ],
+     [
+      22.6,
+      111.2
+     ]
+    ]
+   },
+   {
+    "name": "the cleft stair",
+    "half": 0.9,
+    "points": [
+     [
+      118.3,
+      93.4
+     ],
+     [
+      116.4,
+      97.0
+     ],
+     [
+      116.4,
+      101.4
+     ],
+     [
+      116.4,
+      111.0
+     ],
+     [
+      116.8,
+      112.4
+     ],
+     [
+      119.4,
+      112.4
+     ],
+     [
+      119.8,
+      110.8
+     ],
+     [
+      119.8,
+      101.4
+     ],
+     [
+      119.8,
+      95.0
+     ]
+    ]
+   },
+   {
+    "name": "the goats' ledge",
+    "half": 1.6,
+    "points": [
+     [
+      72.5,
+      93.2
+     ],
+     [
+      114.0,
+      93.4
+     ],
+     [
+      113.2,
+      93.4
+     ],
+     [
+      122.8,
+      93.4
+     ],
+     [
+      122.0,
+      93.4
+     ],
+     [
+      132.4,
+      93.2
+     ]
+    ]
+   },
+   {
+    "name": "the long stair",
+    "half": 0.9,
+    "points": [
+     [
+      88.6,
+      88.4
+     ],
+     [
+      72.4,
+      88.6
+     ],
+     [
+      70.4,
+      89.0
+     ],
+     [
+      71.6,
+      92.0
+     ],
+     [
+      73.4,
+      93.2
+     ]
+    ]
+   },
+   {
+    "name": "the hung row",
+    "half": 0.9,
+    "points": [
+     [
+      132.0,
+      93.2
+     ],
+     [
+      143.4,
+      94.0
+     ],
+     [
+      170.6,
+      94.0
+     ]
+    ]
+   },
+   {
+    "name": "the spur stair",
+    "half": 0.85,
+    "points": [
+     [
+      170.4,
+      94.0
+     ],
+     [
+      180.4,
+      93.6
+     ],
+     [
+      181.6,
+      93.2
+     ],
+     [
+      181.6,
+      91.4
+     ],
+     [
+      180.2,
+      91.0
+     ],
+     [
+      170.2,
+      91.0
+     ],
+     [
+      167.0,
+      91.6
+     ]
+    ]
+   },
+   {
+    "name": "the nether row",
+    "half": 0.9,
+    "points": [
+     [
+      84.4,
+      90.4
+     ],
+     [
+      77.2,
+      91.6
+     ],
+     [
+      56.6,
+      92.0
+     ]
+    ]
+   },
+   {
+    "name": "the west gallery",
+    "half": 0.9,
+    "points": [
+     [
+      59.0,
+      99.4
+     ],
+     [
+      56.6,
+      95.8
+     ],
+     [
+      44.4,
+      95.2
+     ]
+    ]
+   },
+   {
+    "name": "the kite bridge",
+    "half": 0.8,
+    "points": [
+     [
+      97.4,
+      79.4
+     ],
+     [
+      97.4,
+      77.4
+     ],
+     [
+      98.8,
+      67.0
+     ]
+    ]
+   },
+   {
+    "name": "the reader's bridge",
+    "half": 0.7,
+    "points": [
+     [
+      70.6,
+      88.4
+     ],
+     [
+      62.4,
+      73.6
+     ]
+    ]
+   }
+  ],
+  "out": [
+   "In the air.",
+   "Down there."
+  ],
+  "greet": [
+   "You are not tied. Never mind, nor is the goat.",
+   "New feet. The boards will learn them.",
+   "Don't look up. Everybody looks up.",
+   "So you came in the basket. Your knees say so.",
+   "Slowly. It has all been here a while."
+  ],
+  "greetNoon": [
+   "You can see tomorrow from here. It is wet."
+  ],
+  "greetDusk": [
+   "Go to the Lip, now. I will finish here.",
+   "It is lit from below tonight."
+  ],
+  "leave": [
+   "Go tied.",
+   "Mind the board that speaks."
+  ],
+  "leaveNoon": [
+   "Drink first. It was a cloud this morning."
+  ],
+  "leaveDusk": [
+   "Count your children, then go in."
+  ],
+  "weather": {
+   "noon": [
+    "Somebody's rain, down there. Not ours.",
+    "That tall one will reach the third island by night.",
+    "Dry nets. The cloud keeps low today."
+   ],
+   "dusk": [
+    "It swells. The nets will run tonight.",
+    "Look, it is lit inside. They will hear it down there before we do."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Standing. It is most of the work.",
+    "Listening to the ropes. That one is lying.",
+    "I had a hat. It is weather now."
+   ],
+   "walk": [
+    "Never run. It wakes the boards.",
+    "Down is harder. Ask my knees."
+   ],
+   "carry": [
+    "Mind. This is somebody's soil.",
+    "The band goes on the brow. The brow gets used to it."
+   ],
+   "old": [
+    "I was let go twice. They held on.",
+    "My mother tied that knot. We don't touch it."
+   ],
+   "sit": [
+    "I sit here. The cloud does the walking."
+   ],
+   "floor": [
+    "It is warm here, over the inn's smoke."
+   ]
+  },
+  "child": [
+   "No. I'm on a line. It's blue.",
+   "No. I dropped a stone, and I'm still listening.",
+   "No! The goat isn't tied either.",
+   "No. Mother says that one is a cloud.",
+   "No, no. You go first."
+  ],
+  "asleep": [
+   "Mm... pull...",
+   "...three strands...",
+   "Mmh. Who's tied?"
+  ],
+  "near": {
+   "the inn": [
+    "The inn. Beans, and what the basket brought."
+   ],
+   "the cloth seller": [
+    "The cloth seller. The blue is not for sale, it is for finding you."
+   ],
+   "the rope maker": [
+    "The rope maker. Every house here is his fault."
+   ],
+   "the root dyer": [
+    "The dyer. You will know him by the hands."
+   ],
+   "the lift keeper's house": [
+    "The lift keeper. She has never been down."
+   ],
+   "the kite maker's house": [
+    "The kite maker. If it flies, it is hers."
+   ],
+   "the weather reader's house": [
+    "The weather reader. He says rain, and somebody down there has it."
+   ],
+   "the grandmother's house": [
+    "Her door is blue. You may knock at any hour."
+   ],
+   "the goat woman's house": [
+    "The goat woman. The roof is the pasture."
+   ],
+   "the storm watcher's house": [
+    "The storm watcher. Sleeps by day, and badly."
+   ],
+   "the first hung house": [
+    "The first one we hung. It has not come down."
+   ]
+  },
+  "say": [
+   "We are the Tied. You will see why, if you lean.",
+   "Water is nobody's. A dry gutter is everybody's.",
+   "When a rope is old we give it a day off, and then a fire.",
+   "From here the thunder comes up. It takes some getting used to."
+  ],
+  "bird": {
+   "3": "A wooden bird drinks at the market's barrel. It never finishes.",
+   "4": "Somebody left a small bird behind the kite maker's house. It is the only one there that doesn't fly."
+  },
+  "way": "Go {legs}. That's {place}.",
+  "side": "Look {side}."
+ },
+ "peak": {
+  "voice": "peak",
+  "spots": {},
+  "out": [
+   "Till the wind turns."
+  ],
+  "greet": [],
+  "greetNoon": [
+   "Mind the light. It comes off the cloud as well."
+  ],
+  "greetDusk": [
+   "You're in time for the pour."
+  ],
+  "leave": [
+   "My line to yours."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Tie the door."
+  ],
+  "weather": {
+   "noon": [
+    "Clear down to the sea. Tomorrow too.",
+    "All that sun up here, and they've got the lid on below.",
+    "See how it's heaped up on the cold side? They'll be wet by evening.",
+    "A hole in the cloud, there. Look, somebody's whole island.",
+    "Flat as milk today. You'd think you could walk on it, and you'd be wrong."
+   ],
+   "dusk": [
+    "Here it comes over the saddle. Slow as cattle.",
+    "It's gold for as long as it takes to say so.",
+    "It'll lightning tonight, down on the left. We've kept you a place.",
+    "Our shadow's out there on the cloud, look. That's how big we are.",
+    "The cloud's coming up. By dark you could touch it, if you leaned, and don't."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I'm looking at tomorrow. It's nearly finished.",
+    "I'm waiting for the basket. It's waiting for the barrel.",
+    "Catching my breath. I had it a moment ago.",
+    "I like this board. It says the same thing each time."
+   ],
+   "sit": [
+    "Best seat in the world, and it's a plank.",
+    "My feet are over the sea. It does them good.",
+    "I only sat down to look at a knot.",
+    "If you sit, sit back a bit. No, I'm fine here."
+   ],
+   "work": [
+    "Three strands, and each one thinks it's holding up the house.",
+    "It was a good knot. Now it's a better one.",
+    "This gutter's got a leaf in it. We've no trees, so I'm keeping the leaf.",
+    "Hold that. No, really hold it."
+   ],
+   "walk": [
+    "You go by the rock side. I'm used to the other.",
+    "Slowly. The street's got all day.",
+    "One foot, then ask the board, then the other foot.",
+    "I'm walking up the gutter. Somebody's got my water."
+   ],
+   "carry": [
+    "Heavy? It's the going round corners.",
+    "Mind out. My neck can't look at you.",
+    "It's salt. It came all this way up to be on an egg.",
+    "I'd wave, but I'm holding on."
+   ],
+   "old": [
+    "I've stood on this board since it was a tree. Somebody else's tree.",
+    "I've let go of nothing yet, and I'm eighty.",
+    "My line's older than your boat."
+   ]
+  },
+  "child": [
+   "No. I'm not allowed past the knot.",
+   "No, my line's longer than yours.",
+   "No. You smell of sea.",
+   "No! I saw the ship first.",
+   "No. I'm being weather.",
+   "No, he pushed the goat."
+  ],
+  "asleep": [
+   "Mm... got hold of it...",
+   "...pull up the washing...",
+   "Mmh... not that goat..."
+  ],
+  "near": {},
+  "say": [
+   "Two knots, one goat.",
+   "A tight rope sings, a slack one tells lies.",
+   "Everybody's roof is somebody's street.",
+   "The storm's back is prettier than its face.",
+   "Whoever finds the gutter dry walks up it."
+  ],
+  "bird": {},
+  "way": "{place}: {legs}.",
+  "side": "It's {side} of you."
+ },
+ "hollow": {
+  "voice": "hollow",
+  "spots": {},
+  "out": [
+   "Till the Light."
+  ],
+  "greet": [],
+  "greetNoon": [
+   "You're nice and early for the Light."
+  ],
+  "greetDusk": [
+   "Lids are up. Come where I can see you."
+  ],
+  "leave": [
+   "Mind the drip."
+  ],
+  "leaveNoon": [
+   "Till the Light."
+  ],
+  "leaveDusk": [
+   "Mind the last step, it isn't there."
+  ],
+  "weather": {
+   "noon": [
+    "A bright one coming down. Fetch your sheets.",
+    "Watch the third stud. That's where it'll be when you've counted sixty.",
+    "It's green up there today. You can see it on the edges.",
+    "Dust in the Light. That's the only gold we've got, and it's free.",
+    "It's warm just here. Put your hand in it."
+   ],
+   "dusk": [
+    "The Light's gone up the wall. It always looks back once.",
+    "Still as a jar tonight. You can hear them wash up across the lake.",
+    "The flames stand straight. No wind up there at all.",
+    "The drip's slower. That's a dry month coming.",
+    "Lamps on the water. I never know which half to look at."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I'm listening. No, not to you, dear, to the drip.",
+    "I'm waiting for the Light. It's never once been late.",
+    "I'm only standing where it was. It's still a bit warm.",
+    "Somebody's walking behind you. It's you, it comes back."
+   ],
+   "sit": [
+    "Come near. My voice doesn't go that far, I've trained it.",
+    "This chair's been a rudder. It still pulls to the left.",
+    "We're all sitting here not saying anything about her soup.",
+    "Sit. You're blocking a lamp."
+   ],
+   "work": [
+    "One nail. I straighten it, and then we both have a rest.",
+    "I do it by the sound. When it's right it stops complaining.",
+    "Every bit's used. The bit that isn't is my lunch.",
+    "Softly, or it splits."
+   ],
+   "walk": [
+    "Walk where it's worn. Four hundred of us can't be wrong.",
+    "I go by the wall. It remembers things for me.",
+    "That lane's got no lamp on purpose. They sleep by day.",
+    "Count the steps. There's one we don't talk about."
+   ],
+   "carry": [
+    "It's oil. I'm walking like a bride.",
+    "Boards. I can smell which ship.",
+    "Water, a week of it, one drop at a time.",
+    "Not heavy. Only quiet."
+   ],
+   "old": [
+    "I knew that stone when it was shorter.",
+    "My lamp's been my mother's and her mother's. The dents are all ours.",
+    "I've never seen a horizon. They tell me it's thin."
+   ]
+  },
+  "child": [
+   "No. My knots aren't for looking at.",
+   "No, I'm a bat.",
+   "No. You talk too big.",
+   "No, it was dripping when I got here.",
+   "No, I'm not whispering, this is my voice.",
+   "No. I found that nail."
+  ],
+  "asleep": [
+   "Mm... lids down...",
+   "...is it the Light...",
+   "Mmh... mind the drip..."
+  ],
+  "near": {},
+  "say": [
+   "Nobody's lost while somebody's counting.",
+   "The Light waits for no cheese.",
+   "A wet guest first, the question after.",
+   "White is for being found.",
+   "Every knot was somebody's bad hour."
+  ],
+  "bird": {},
+  "way": "{place}: {legs}.",
+  "side": "It's {side}, and lit."
  }
 }

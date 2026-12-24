@@ -40,7 +40,7 @@ or left at zero, and `draw` names every global left at zero. For a fair day thos
 ```sh
 apt-get install -y mesa-vulkan-drivers libvulkan-dev
 mkdir -p /opt/vksdk && curl -sS https://sdk.lunarg.com/sdk/download/1.4.370.0/linux/vulkan-sdk.tar.xz | tar -xJ -C /opt/vksdk \
-  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-cross'
+  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-*'
 # and .NET 8 (dotnet-install.sh --channel 8.0) on the PATH or in /opt/dotnet
 ```
 
@@ -91,6 +91,19 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 sunset, dusk, overcast, from above and in a storm; every look off at noon, sunset, night and in a storm) and counts each one's steps and reads; `against <before> <after> [sheet.jpg]`
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
+
+## How much light the night's sky gives (`night.mjs`, #1632)
+
+`node tools/sky-bench/night.mjs [half full ...]` sums the light over the line (the mean brightness of the upper half of the sky, in the shader's own numbers) of the sky one sees and of the small picture, 128 dots
+a side, that the sea mirrors and the light on things is taken from, as it is and with `-dark-nights`, the stars' part apart; at a moonless midnight, under a half and a full moon and at dusk. About a minute each; several can run at once.
+`--hours 17.4,19.4,0.2,0.5` (from, to, step, month) says the light on level ground hour by hour, for a step at dusk or at moonrise. The sky one sees is summed at the fineness of a screen 1080 high.
+## From above, hour by hour (`above.mjs`)
+
+`node tools/sky-bench/above.mjs take <folder> --set hours|floors|mountain|sea|all [--only a,b] [--size 1600x900] [--count]` draws the sea of cloud from 2,250 m at every hour (`hours`), looking three ways and
+over broken floors (`floors`), and against a stand-in mountain with cloud pouring over its saddle (`mountain`; `SKY_BENCH_SADDLE=x,y,z,lee x,lee z,half,runs,falls` places one). `sheet` lays a folder on one picture.
+`stand` is a storm at six moments (far at sunset, far by night with a flash, near at noon, over the mountain, under one's feet, gone). `night-film.mjs <folder>` draws twelve seconds of a night over one,
+the flashes by the game's own rule; `--each <file>` gives a `--film` its own globals for every frame.
+`sea` is six views from the sea: `same <before> <after>` says whether a change for the eye above has touched them. `_BenchSea` 1 stands a plain sea in the floor's holes.
 
 ## Does it flicker as one turns (`flicker.mjs`, #1518)
 

@@ -8,6 +8,36 @@ public class ReachTests
     const int Seed = 1;
     static readonly float[] Humidities = { 0f, 0.25f, 0.5f, 0.75f, 1f }, Darks = { 0f, 0.5f, 1f }, Fogs = { 0f, 0.004f, 0.02f, 0.08f };
 
+    [Test]
+    public void WhoStandsHighOnAMountainIsNearIt()
+    {
+        var peak = new IslandSeen(IslandPlan.MakeTownIsle(TownSpots.Of("peak-hanging").Value, Seed, new High()));
+        foreach (var off in new[] { Vector2.zero, new Vector2(110f, -110f), new Vector2(-110f, 60f) })
+        {
+            Assert.AreEqual(0f, Reach.FarLeft(peak, Reach.Away(peak.centre, peak.centre + off, FarGrown.Over(2260f, peak.Extent.peak))), "its far shape is laid over it");
+            Assert.IsTrue(Reach.ShownNear(peak, Reach.Away(peak.centre, peak.centre + off, FarGrown.Over(2260f, peak.Extent.peak))));
+        }
+        Assert.AreEqual(2200f, FarGrown.Over(2260f, 60f), "over a low island one is as high as before");
+    }
+
+    sealed class High : IMadeGround
+    {
+        public float Peak => 2430f;
+        public float Shape(Vector2 local, out float coral, out float rock, out float ashore) => coral = rock = ashore = 0f;
+        public MadeLook UnderAt(Vector2 local, out float sand)
+        {
+            sand = 0f;
+            return MadeLook.Beach;
+        }
+        public MadeLook GroundAt(Vector2 local) => MadeLook.Beach;
+        public Vector3 WayAt(Vector2 local) => Vector3.zero;
+        public Color Look(MadeLook look) => Color.black;
+        public Color Look(MadeLook look, Vector2 local) => Color.black;
+        public Color LookAt(Vector2 local) => Color.black;
+        public Color Stone(IslandRocks.Kind kind) => Color.black;
+        public IReadOnlyList<WornPath> WornPaths(int seed) => System.Array.Empty<WornPath>();
+    }
+
     static Vector2 Dock => IslandsSeen.Home(Seed).DockHead;
 
     [Test]
@@ -19,7 +49,7 @@ public class ReachTests
         foreach (var p in near)
         {
             float within = Reach.NearWithin(p);
-            Assert.AreEqual(p.Tall ? Reach.TallNear : Reach.LowNear, within, $"{p.kind} at {p.centre}");
+            Assert.AreEqual(p.Tall ? Reach.TallNear : Mathf.Max(Reach.LowNear, p.half + Reach.PastTheShore), within, $"{p.kind} at {p.centre}");
             float from = Reach.ShownFrom(p);
             Assert.That(from - p.half, Is.LessThan(Reach.BuildWithin), $"{p.kind} at {p.centre}: built before its hand-over");
             Assert.That(from + p.half, Is.LessThan(Reach.DropBeyond + p.half), $"{p.kind} at {p.centre}: dropped past it");

@@ -365,9 +365,10 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     half3 ochre = lerp(half3(0.26, 0.19, 0.068), half3(0.215, 0.21, 0.125), saturate(0.55 + 0.6 * RockNoise(world / 3.7 + 21.0)));
     ochre = lerp(ochre, half3(0.205, 0.187, 0.115), distant);
     col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.48 * lichen);
-    half3 clean = half3(0.29, 0.281, 0.26) * lerp(1.0, clamp(dot(col, 3.0), 0.3, 1.35), lerp(0.35, 0.6, distant)) * (1.0 + 0.3 * shown * (c.own - 0.5) + 0.12 * patch + 0.3 * grain)
+    half3 clean = lerp(half3(0.36, 0.349, 0.325), half3(0.31, 0.3, 0.278), distant)
+        * lerp(1.0, clamp(dot(col, 3.0), 0.3, 1.35), lerp(0.15, 0.6, distant)) * (1.0 + 0.3 * shown * (c.own - 0.5) + 0.12 * patch + 0.3 * grain)
         * (1.0 - 0.3 * cracks);
-    clean = lerp(clean, half3(0.35, 0.339, 0.315), 0.7 * smoothstep(0.35, 0.75, n.y + 0.12 * grain));
+    clean = lerp(clean, half3(0.43, 0.417, 0.387), 0.7 * (1.0 - 0.6 * distant) * smoothstep(0.35, 0.75, n.y + 0.12 * grain));
     col = lerp(col, clean, 0.94 * fresh * lerp(1.0, saturate(0.72 + 0.8 * RockNoise(world / float3(4.5, 7.0, 4.5) + 131.0)), 0.7 * distant));
     float turf = smoothstep(0.62, 0.85, n.y + 0.16 * patch) * smoothstep(16.0, 24.0, above) * (1.0 - fresh);
     col = lerp(col, half3(0.095, 0.115, 0.036) * (1.0 + 0.5 * grain), turf);
@@ -402,6 +403,15 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     col = lerp(col, half3(0.33, 0.29, 0.205) * (0.75 + 0.6 * grain + 0.25 * c.drum), 0.52 * salt * (1.0 - 0.6 * joint) * saturate(0.75 + 0.5 * broad));
     float weed = 1.0 - smoothstep(0.2, 1.3, above + 0.6 * patch + 0.3 * grain);
     col = lerp(col, lerp(half3(0.03, 0.034, 0.012), half3(0.1, 0.075, 0.028), saturate(0.5 + 0.9 * RockNoise(world / 0.45))), 0.88 * weed);
+    RockMiddle middle = (RockMiddle)0;
+    [branch] if (tangle)
+    {
+        middle = RockMiddleAt(world, n, float2(broad, patch), footprint);
+        float bare = (1.0 - turf) * (1.0 - 0.7 * weed);
+        col *= 1.0 + bare * (0.2 * (middle.own - 0.5) + (0.14 + 0.2 * fresh) * middle.lip + (0.12 + 0.25 * fresh) * middle.chip);
+        col *= (1.0 - 0.5 * bare * middle.shade) * (1.0 - 0.6 * bare * middle.joint);
+        middle.bump *= bare;
+    }
     float showered = 0.0;
     [branch] if (FallNear(world)) col = FallWetted(col, world, n, patch, grain, footprint, showered);
     r.wet = max(max(max(0.8 * damp, weed), 0.4 * (1.0 - smoothstep(1.2, 2.6, above))), showered);
@@ -425,7 +435,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float skin = smoothstep(1.5, 0.5, above + 0.35 * patch);
     r.colour *= 1.0 - 0.45 * skin * (1.0 - weed);
     r.wet = max(r.wet, 0.85 * skin);
-    r.bump = pitted + bulge + 0.1 * rough + c.along * (0.13 * (c.drum - 0.5) * fineShown * sideOn);
+    r.bump = middle.bump + pitted + bulge + 0.1 * rough + c.along * (0.13 * (c.drum - 0.5) * fineShown * sideOn);
     return r;
 }
 

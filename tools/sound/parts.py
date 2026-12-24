@@ -107,6 +107,13 @@ def credits(spec):
     return '\n'.join(lines)
 
 
+def written_by_hand(path):
+    if not os.path.exists(path):
+        return ''
+    before, mark, after = open(path, encoding='utf-8').read()[1:].partition('\n# ')
+    return mark + after
+
+
 def main(argv):
     spec_path, root, raw, builds = argv[0], argv[1], argv[2], argv[3]
     only = argv[4:]
@@ -124,7 +131,9 @@ def main(argv):
     json.dump(report, open(report_path, 'w', encoding='utf-8'), indent=1)
     lengths = {name: report[name]['pieces'] for name in spec['parts'] if name in report}
     open(os.path.join(root, spec['pieces_file']), 'w', encoding='utf-8', newline='\n').write(pieces_cs(lengths))
-    open(os.path.join(ogg_dir, 'CREDITS.md'), 'w', encoding='utf-8', newline='\n').write(credits(spec))
+    named = os.path.join(ogg_dir, 'CREDITS.md')
+    more = written_by_hand(named)
+    open(named, 'w', encoding='utf-8', newline='\n').write(credits(spec) + more)
     print('bank %.2f MB' % (sum(r['ogg_bytes'] for r in report.values()) / 1e6))
     return 0
 

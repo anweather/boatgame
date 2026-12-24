@@ -33,7 +33,7 @@ public sealed class HandAsks
 
     public bool Lay(int today, IEnumerable<Ask> wanted)
     {
-        if (today <= day) return false;
+        if (today <= day || asks.still) return false;
         day = today;
         all.RemoveAll(a => a.state is not (AskState.Taken or AskState.Done));
         foreach (var ask in wanted)
@@ -62,6 +62,7 @@ public sealed class HandAsks
     public bool Take(Ask ask, string player, double now)
     {
         if (ask == null || !all.Contains(ask) || ask.state != AskState.Offered || now > ask.until) return false;
+        (ask.until, ask.offered) = (Math.Max(now, ask.offered) + ask.until - ask.offered, Math.Max(now, ask.offered));
         ask.state = AskState.Taken;
         asks.takers[ask.id] = player ?? "";
         return true;

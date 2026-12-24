@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
+// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Somebody a raft leaves with (LiveVillage.KeepsTheClock) stops for nobody: on their way or afloat they go on and answer over the shoulder. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
 public sealed class TalkShown
 {
     public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f, LooksThere = 0.8f;
@@ -40,7 +40,7 @@ public sealed class TalkShown
         public float actFrom, wasFrom, wantedFrom, changed = -100f, turned = float.NaN;
     }
 
-    public readonly HomeVillageAlive alive;
+    public readonly LiveVillage alive;
     public System.Func<int, float, float> Held = (_, t) => t;
     readonly PersonActing acting;
     readonly HumMouth[] mouths;
@@ -48,7 +48,7 @@ public sealed class TalkShown
     readonly List<Voiced> begins = new();
     readonly Dictionary<PersonAct, float> together = new();
 
-    public TalkShown(HomeVillageAlive alive, PersonActing acting)
+    public TalkShown(LiveVillage alive, PersonActing acting)
     {
         this.alive = alive;
         this.acting = acting;
@@ -203,7 +203,8 @@ public sealed class TalkShown
     {
         var o = all[person];
         var p = alive.life.people[person];
-        var n = alive.life.Now(p, Held(person, o.pause.Own(t)));
+        bool clocks = alive.KeepsTheClock(person);
+        var n = alive.life.Now(p, Held(person, clocks ? t : o.pause.Own(t)));
         float glance = o.glance.Open(t), open = Mathf.Max(o.pause.Open(t), n.walks ? 0f : glance), turned = o.pause.Turned(t);
         if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes != null) n.looks = eyes;
         if (!n.seen || open <= 0f && turned <= 0f)
@@ -211,6 +212,12 @@ public sealed class TalkShown
             o.turned = float.NaN;
             o.act = o.was = null;
             o.wanted = null;
+            return n;
+        }
+        if (clocks && (n.stay == null || n.stay.Walks))
+        {
+            GoesOn(o, ref n, eyes, turned, dt);
+            n.speaks = Voice(person, t) > 0f;
             return n;
         }
         if (!o.chosen)
@@ -261,6 +268,13 @@ public sealed class TalkShown
         if (posture is not (Posture.Stand or Posture.Seat or Posture.Floor)) return n;
         Acts(o, ref n, posture, t, open, offers);
         return n;
+    }
+
+    static void GoesOn(One o, ref LiveNow n, Vector3? eyes, float turned, float dt)
+    {
+        if (eyes != null) n.looks = eyes;
+        o.act = o.was = null;
+        if (!float.IsNaN(o.turned)) Turn(o, ref n, n.turn, n.turn, turned, dt);
     }
 
     float handUpAt = float.NaN;

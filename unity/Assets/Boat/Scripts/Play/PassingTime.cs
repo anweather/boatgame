@@ -54,10 +54,10 @@ public sealed class PassingTime
 
     public static double NextLight(double world, PaceSettings pace, float hourShift)
     {
-        double day = pace.ClockDays(world, hourShift), start = (pace.startHour + hourShift) / 24.0;
-        double half = System.Math.Floor((day - Dawn / 24.0) * 2.0) + 1.0;
-        double next = (pace.Sun.ClockDays(Dawn / 24.0 + half * 0.5) - start) * pace.DaySeconds;
-        return next > world ? next : next + pace.DaySeconds * 0.5;
+        double start = (pace.startHour + hourShift) / 24.0, half = System.Math.Floor((pace.Days(world, hourShift) - Dawn / 24.0) * 2.0) + 1.0;
+        double Light(double halves) => (pace.Sun.ClockDays(Dawn / 24.0 + halves * 0.5) - start) * pace.DaySeconds;
+        double next = Light(half);
+        return next > world ? next : Light(half + 1.0);
     }
 
     public static bool LooksNow(double before, double after) => System.Math.Floor(after / LooksEvery) > System.Math.Floor(before / LooksEvery);

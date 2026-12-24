@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// A strange island told in plain files for the walk page's maker, from a clone that plants them (feature/202-ashore-strange until it is merged): `isletold <folder> <seed> <key> [box=x0,z0,x1,z1] [way=x,z;x,z... (a path worn before anything is planted, so that all keeps off it)] [worn=... (one worn after, past what stands there: only the low things on it go)]` writes isle.json (where its landing, trail, view, hearth and shore are), ground.bin (heights a metre apart), fine.bin and wide.bin (each cell's colour, and how much grass, half a metre apart in the box one walks in and two metres apart over all of it), rocks.bin (its rocks' faces) and flora.json with flora-shapes.bin and flora-places.bin (every plant's shapes at three levels with a colour a corner, and where each stands). Every place in metres from the island's corner.
+// A strange island told in plain files for the walk page's maker, from a clone that plants them (feature/202-ashore-strange until it is merged): `isletold <folder> <seed> <key> [box=x0,z0,x1,z1] [way=x,z;x,z... (a path worn before anything is planted, so that all keeps off it)] [worn=... (one worn after, past what stands there: only the low things on it go)] [gorge (its worn gorge and broken cliffs too: GorgeTold)]` writes isle.json (where its landing, trail, view, hearth and shore are), ground.bin (heights a metre apart), fine.bin and wide.bin (each cell's colour, and how much grass, half a metre apart in the box one walks in and two metres apart over all of it), rocks.bin (its rocks' faces) and flora.json with flora-shapes.bin and flora-places.bin (every plant's shapes at three levels with a colour a corner, and where each stands). Every place in metres from the island's corner.
 public static class Program
 {
     const float Step = 1f, Fine = 0.5f, Wide = 2f;
@@ -28,6 +28,16 @@ public static class Program
         int seed = int.Parse(args[1]), key = int.Parse(args[2]);
         Directory.CreateDirectory(folder);
         IslandPlantsSwitch.On = true;
+#if GORGE
+        bool worn_ = args.Contains("gorge");
+        if (worn_)
+        {
+            GorgeSwitch.On = BrokenCliffsStep.On = true;
+            GorgesAnswered.Fill();
+            CliffsAnswered.Fill();
+            BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
+        }
+#endif
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == key);
         var source = MadeIslands.Use();
         source.Only = key;
@@ -49,7 +59,11 @@ public static class Program
         string biome = planted.biome;
         float half = Mathf.Floor(plan.half / Wide) * Wide - Wide, size = half * 2f;
         var corner = new Vector3(half, 0f, half);
-        float High(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
+        Func<Vector2, float> over_ = null;
+#if GORGE
+        if (JoinedRock.GorgeIn(island.Of<BrokenCliffsStep.Made>().rock) is { } gorge_) over_ = p => gorge_.InHole(p.x - 1.1f, p.y - 1.1f) && gorge_.InHole(p.x + 1.1f, p.y - 1.1f) && gorge_.InHole(p.x - 1.1f, p.y + 1.1f) && gorge_.InHole(p.x + 1.1f, p.y + 1.1f) ? gorge_.TopAt(p.x, p.y) : float.NaN;
+#endif
+        float High(Vector2 p) => over_ != null && over_(p) is var top_ && !float.IsNaN(top_) ? top_ : BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
         int side = Mathf.RoundToInt(size / Step) + 1;
         using (var w = new BinaryWriter(File.Create(Path.Combine(folder, "ground.bin"))))
             for (int j = 0; j < side; j++)
@@ -80,12 +94,19 @@ public static class Program
             return Mathf.Sqrt(best);
         }
         float N(Vector2 p, float wide, int salt) => PlantFields.At(seed, salt, p, wide);
+        Func<Vector2, bool> bare_ = null;
+        Func<Vector2, float> turf_ = null;
+#if GORGE
+        if (island.Of<BrokenCliffsStep.Made>().rock is { } broken) bare_ = p => broken.InHole(p.x, p.y);
+        if (JoinedRock.GorgeIn(island.Of<BrokenCliffsStep.Made>().rock) is { } worn__) turf_ = p => GorgeTold.Turfed(worn__, p);
+#endif
         (Color colour, float grass) At(Vector2 p, bool far)
         {
             float h = High(p), slope = new Vector2(High(p + Vector2.right) - High(p - Vector2.right), High(p + Vector2.up) - High(p - Vector2.up)).magnitude * 0.5f;
             var c = IslandLooks(ground, p, out bool water, out var over);
             float rough = 0.6f * N(p, 1.1f, 31) + 0.4f * N(p, 3.7f, 32);
             if (water) return (c, 0f);
+            if (bare_ != null && bare_(p)) return (c, turf_ == null ? 0f : turf_(p) * (0.4f + 0.5f * N(p, 1.3f, 38)));
             float sandy = S(-0.05f, 0.05f, over.w - 8f + (N(p, 3.2f, 33) - 0.5f) * 0.24f), away = OffTrail(p) + (N(p, 1.3f, 34) - 0.5f) * 0.55f;
             float roadly = over.z > 0f ? S(-0.1f, 0.1f, over.z - 8f - new Vector2(over.x, over.y).magnitude + (N(p, 1.1f, 35) - 0.5f) * 0.25f) : 0f, trod = Mathf.Max(roadly, S(0.72f, 0.42f, away));
             float bare = S(0.7f, 1.3f, slope);
@@ -108,6 +129,14 @@ public static class Program
                 "whalefall" => 0.75f * S(0.36f, 0.6f, N(p, 13f, 37)),
                 _ => 0.5f,
             };
+            if (bare_ != null)
+                for (int k = 0; k < 24; k++)
+                {
+                    float r = 1.4f * (1 + k / 8), a = k * Mathf.PI / 4f;
+                    if (turf_ != null && turf_(p) >= 0f || !bare_(p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r)) continue;
+                    grass *= S(0f, 1f, (r - 1.4f) / 4.2f + 0.9f * N(p, 1.3f, 38) - 0.15f);
+                    break;
+                }
             grass *= (1f - sandy) * (1f - trod) * (1f - bare) * S(0.8f, 1.5f, h);
             return (c, grass);
         }
@@ -137,9 +166,17 @@ public static class Program
         Coloured("fine.bin", box[0], box[1], fw, fd, Fine);
         Coloured("wide.bin", -half, -half, ww, ww, Wide);
 
+#if GORGE
+        if (worn_)
+        {
+            GorgeTold.Write(folder, island, corner, size, p => { var (c, grass) = At(p, false); return (c.gamma, grass); });
+            if (args.Contains("rockonly")) return 0;
+        }
+#endif
+
         int faces = 0;
         using (var w = new BinaryWriter(File.Create(Path.Combine(folder, "rocks.bin"))))
-            foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+            foreach (var cut in (island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>()).Select(c => c.levels[0]))
                 for (int k = 0; k + 2 < cut.tris.Length; k += 3)
                 {
                     Vector3 n = Vector3.zero;

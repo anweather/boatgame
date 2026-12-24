@@ -42,8 +42,8 @@ public sealed class WayRules
     public EveningRules rules = Played;
     public TriedThing[] things = Array.Empty<TriedThing>();
     public TriedPiece[] pieces = TriedPiece.Whole(ShipPrice.Default);
-    public bool yardKeeps, slowRaft, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece, playsOn, tales, halfWay, curious, everyOther, greedyHeeds;
-    public int jobsAWork;
+    public bool yardKeeps, slowRaft, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece, playsOn, tales, halfWay, curious, everyOther, greedyHeeds, gift, trust;
+    public int jobsAWork, bringsWorth, bringsStanding, tallyMilli, tallyMost = 200, tallyStanding, giftFirst = VillageGift.BeforeTheKeel, giftNext = VillageGift.BetweenPieces, giftEach = VillageGift.FromEach, giftMost = VillageGift.Most, heardKm = 1000, goesHomeMinutes = 100000;
     public int homeAsksAStanding, homeStandingMost = 4, runShareMilli;
 
     public int CoinsInAll => pieces.Sum(p => p.coins);

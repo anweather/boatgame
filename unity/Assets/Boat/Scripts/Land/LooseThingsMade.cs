@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The loose things made: flax bundles, timber, fish, poles, resin, coconuts, the raft's next steps rolled up (HandTo makes a thing straight into a player's hand: what is bought), torches, moulds and rolled sails, each with its shape, weight and line it fades at (LooseThings).
+// The loose things made: flax bundles, timber, fish, poles, resin, coconuts, lengths of cloth, the raft's next steps rolled up (HandTo makes a thing straight into a player's hand: what is bought), torches, moulds and rolled sails, each with its shape, weight and line it fades at (LooseThings).
 public partial class LooseThings
 {
     public Loose Add(Transform t, LooseKind kind, float mass, float radius, int id)
@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.GuestsBundle;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Cloth;
 
     static Material Wood()
     {
@@ -370,6 +370,21 @@ public partial class LooseThings
         foreach (var x in All)
             if (x != null && x != but && x.IsTorch && x.State == LooseState.Stood && x.Slot == slot) return true;
         return false;
+    }
+
+    public Loose MakeCloth(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Length of cloth, rolled");
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = CarriedParts.ClothThick * 0.5f;
+        solid.height = CarriedParts.ClothLong;
+        PartsDrawn.Draw(go.transform, "Roll", CarriedParts.SailRoll(CarriedParts.ClothThick, CarriedParts.ClothLong), BuildingKit.Of(KitLook.Cloth));
+        var x = Add(go.transform, LooseKind.Cloth, WovenSailMass / CarriedParts.ClothsASail, CarriedParts.ClothThick * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
     }
 
     public Loose MakeSail(LooseKind kind, int id, Vector3 at, Quaternion turn)

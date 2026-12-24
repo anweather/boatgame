@@ -25,6 +25,10 @@ public sealed class BoatSails
 
     public float Posed { get; set; } = float.NaN;
 
+    static readonly bool Tucks = CommandLine.Has(SailShape.TuckedFlag);
+
+    public bool TucksItsFoot => Tucks && Design.squareSail && Design.awash && !Design.carved;
+
     public float Luff => Design.squareSail ? 0f : MastWidth * 0.5f + SailShape.ClothGap;
     public float MastWidth => 0.08f * Mathf.Max(1f, Design.beam * 0.4f);
     public int Masts => Mathf.Max(1, Design.masts);
@@ -95,6 +99,7 @@ public sealed class BoatSails
             yardRound = YardRound;
             hang.Even(Width, tall, Foot, square ? r + YardRound + SailShape.ClothGap : 0f, square ? 0f : Luff, square ? SailShape.ClothGap * 0.5f + YardRound * 0.5f : float.PositiveInfinity);
         }
+        hang.tuck = TucksItsFoot ? SailShape.TuckedUp * set : 0f;
         if (square)
         {
             for (int j = 0; j <= SailShape.Up; j++) hang.clear[j] *= ahead;

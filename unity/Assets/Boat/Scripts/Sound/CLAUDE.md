@@ -122,6 +122,10 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
 The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
+**The animals people keep (#99):** free recordings, a file a take (`Resources/BeastSound`, public domain or CC0, credits beside them; 0.3 MB), listed in `BeastTakes`, read ahead in the
+background by `BeastClips` and played by `AskedSounds` when asked for by name (`BeastSounds`, the city's); until a take is read, `YardRecipes`' sums for the crow, the
+hens and the bark. The dog's claws, tail, scratching, sigh and sleep and the pig's sleep are always `YardRecipes`. Cut by `python3 tools/sound/beasts.py fetch|make <folder>` from
+`docs/research/sound/beasts/beasts.json`. Before taking from a new place read its robots.txt and terms; one that refuses programs (freesound) is left alone: `docs/research/sound/beasts/README.md`. Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
 
 **The whole mix, `-ears` (#1436; off by default, with `-all-new` on; the user's ear decides):** one switch over all of it: it
 turns `-sound-2` and `-sound-3` on (`NewSounds`) and then
@@ -163,6 +167,10 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
 
 `soundrender hands-and-feet <folder> <banks> [bare]` writes nine places three ways; the rounds and the numbers are in
 `../../../../../docs/research/sound/223.md`; `core/Tests.Sound/HandsAndFeetTests`. Nobody has judged it by ear.
+
+**A place that knows its wind:** `WindByShape` (plain) says from the shape round one how hard it blows there; `TownNow.air`, `over` and `from` carry it, and a town's
+sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. Only the
+walking page hands a wind over so far: `../../../../../docs/design/cities/peak/sound.md`; `core/Tests.Sound/WindByShapeTests`.
 
 ## As a module (R25)
 

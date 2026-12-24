@@ -24,6 +24,9 @@ public sealed partial class EveningCrew
     partial void AtLast(int to);
     partial void Next(ref bool gone);
     partial void Snapped(Cut cut);
+    partial void OnTheirWord();
+    partial void Evenings();
+    partial void BringsToTheYard();
 
     bool noTimberYet = true;
     bool sailing, setOut, provided;
@@ -54,7 +57,7 @@ public sealed partial class EveningCrew
 
     int NeedLeft(string good) => way.game ? yard.StillWanted(good) : way.pieces.Skip(piece).Sum(p => p.Of(good));
 
-    int CoinsLeft => way.game ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) : way.pieces.Skip(piece).Sum(p => p.coins);
+    int CoinsLeft => way.game ? yard.owed + yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) : way.pieces.Skip(piece).Sum(p => p.coins);
 
     int StandingWanted => way.pieces[^1].standing;
 
@@ -107,6 +110,7 @@ public sealed partial class EveningCrew
     {
         if (way == null) return;
         sailing = what == "sailing";
+        Evenings();
         if (sailing) AtSea();
         if (sailing && weather.At(pos, now).sun < NightSun)
         {
@@ -284,6 +288,7 @@ public sealed partial class EveningCrew
         UnloadRun();
         if (way.game)
         {
+            if (shipPaid) SettleUp();
             if (shipPaid) Launched();
             else AtTheYard();
             return;
@@ -305,11 +310,18 @@ public sealed partial class EveningCrew
                 noTimberYet = false;
                 New("ship", "the first timber for the ship");
             }
+        BringsToTheYard();
+        SettleUp();
         while (yard.Left > 0)
         {
             var q = yard.Quote(economy, City, journal, kit, way.inPieces ? 1 : yard.Left);
             int paid = yard.Pay(economy, City, journal, purse, kit, now, q.pieces.Count);
-            if (paid < 0) return;
+            if (paid < 0)
+            {
+                OnTheirWord();
+                if (yard.Left == 0) break;
+                return;
+            }
             Spent("the ship's goods", q.ForGoods);
             Spent("the ship", q.building);
             piece = yard.paidAt.Count;
@@ -319,6 +331,16 @@ public sealed partial class EveningCrew
         e.orderedAt = played;
         finished = !way.playsOn;
         shipPaid = way.playsOn;
+    }
+
+    void SettleUp()
+    {
+        if (yard.owed > 0 && purse.coins < yard.owed) told_.stillOwed = yard.owed;
+        int coins = yard.Settle(economy, City, purse);
+        if (coins <= 0) return;
+        told_.stillOwed = 0;
+        Spent("the ship", coins);
+        Say($"Paid the wright the {Coins_(coins)} owed her.");
     }
 
     void Launched()

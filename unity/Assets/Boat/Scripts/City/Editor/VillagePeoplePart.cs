@@ -19,6 +19,7 @@ public class VillagePeoplePart : ScenePart
         people.crowd = All("Crowd");
         people.whole = All("Whole");
         people.crowdLook = Shader.Find("Boat/Crowd Person");
+        people.beastLook = SceneKit.Mat("Ashore", Shader.Find("Boat/Ashore"), Color.white);
         people.talkLetters = SceneKit.Mat("Talk letters", Shader.Find("Boat/WordsInAir"), Color.white);
     }
 

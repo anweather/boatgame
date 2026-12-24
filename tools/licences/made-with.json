@@ -1,0 +1,63 @@
+{
+  "engine": {
+    "name": "Unity, the player and what is inside it (Mono, PhysX, Direct3D 12 and others, named in its notices)",
+    "whose": "Unity Technologies and those its notices name",
+    "licence": "Unity Editor Software Terms, 2.2 (the Unity Runtime): https://unity.com/legal/editor-terms-of-service/software",
+    "files": ["UnityPlayer.dll", "UnityCrashHandler64.exe", "UnityEngine(\\..*)?.dll", "mscorlib.dll", "netstandard.dll", "System(\\..*)?.dll", "Mono\\..*.dll", "mono-2.0-bdwgc.dll", "MonoPosixHelper.dll", "D3D12Core.dll", "d3d12SDKLayers.dll", "Unity.InternalAPIEngineBridge\\..*.dll"],
+    "text": "unity-player"
+  },
+  "packages": {
+    "com.unity.ai.navigation": { "licence": "UCL", "files": ["Unity.AI.Navigation.*.dll"] },
+    "com.unity.burst": { "licence": "UCL and UPDL", "files": ["Unity.Burst(\\..*)?.dll"] },
+    "com.unity.collections": { "licence": "UCL", "files": ["Unity.Collections(\\..*)?.dll"] },
+    "com.unity.inputsystem": { "licence": "UCL", "files": ["Unity.InputSystem(\\..*)?.dll"] },
+    "com.unity.mathematics": { "licence": "UCL", "files": ["Unity.Mathematics(\\..*)?.dll"] },
+    "com.unity.netcode.gameobjects": { "licence": "UCL", "files": ["Unity.Netcode\\..*.dll"] },
+    "com.unity.nuget.newtonsoft-json": { "licence": "UCL, and MIT for Newtonsoft.Json itself", "files": ["Newtonsoft.Json.dll"] },
+    "com.unity.pipeline": { "licence": "Unity Terms of Service", "files": ["Unity.Pipeline(\\..*)?.dll", "UnityPipeline\\..*.dll"] },
+    "com.unity.render-pipelines.core": { "licence": "UCL", "files": ["Unity.RenderPipelines.Core\\..*.dll", "Unity.RenderPipelines.GPUDriven\\..*.dll", "Unity.UnifiedRayTracing\\..*.dll"] },
+    "com.unity.render-pipelines.universal": { "licence": "UCL", "files": ["Unity.RenderPipelines?.Universal\\.(?!Config).*.dll"] },
+    "com.unity.render-pipelines.universal-config": { "licence": "UCL", "files": ["Unity.RenderPipelines.Universal.Config\\..*.dll"] },
+    "com.unity.shadergraph": { "licence": "UCL", "files": ["Unity.RenderPipelines.ShaderGraph\\..*.dll"] },
+    "com.unity.services.authentication": { "licence": "Unity Terms of Service", "files": ["Unity.Services.Authentication(\\..*)?.dll"] },
+    "com.unity.services.core": { "licence": "Unity Terms of Service", "files": ["Unity.Services.Core(\\..*)?.dll"] },
+    "com.unity.services.multiplayer": { "licence": "Unity Terms of Service", "files": ["Unity.Services.Multiplayer(\\..*)?.dll"] },
+    "com.unity.services.qos": { "licence": "Unity Terms of Service", "files": ["Unity.Services.QoS.dll"] },
+    "com.unity.services.vivox": { "licence": "Unity Terms of Service", "files": ["Unity.Services.Vivox.dll", "VivoxNative.dll", "vivoxsdk.dll"] },
+    "com.unity.services.wire": { "licence": "Unity Terms of Service", "files": ["Unity.Services.Wire(\\..*)?.dll", "websocket-sharp.dll", "unity-websocket-sharp.dll"] },
+    "com.unity.timeline": { "licence": "UCL", "files": ["Unity.Timeline.dll"] },
+    "com.unity.transport": { "licence": "UCL", "files": ["Unity.Networking.Transport.dll"] },
+    "com.unity.ugui": { "licence": "UCL", "files": ["UnityEngine.UI.dll", "Unity.TextMeshPro.dll"] }
+  },
+  "editorOnly": {
+    "com.unity.ext.nunit": "the Editor's tests",
+    "com.unity.ide.rider": "the Editor's code editor",
+    "com.unity.ide.visualstudio": "the Editor's code editor",
+    "com.unity.multiplayer.playmode": "two players inside the Editor",
+    "com.unity.nuget.mono-cecil": "the Editor's code generators",
+    "com.unity.searcher": "a window of the Editor",
+    "com.unity.services.deployment": "a window of the Editor",
+    "com.unity.services.deployment.api": "a window of the Editor",
+    "com.unity.settings-manager": "the Editor's settings",
+    "com.unity.test-framework": "the Editor's tests",
+    "com.unity.test-framework.performance": "the Editor's tests"
+  },
+  "ours": ["Boat.exe", "BoatLauncher.exe", "lib_burst_generated.dll"],
+  "launcher": {
+    "Velopack": { "whose": "Caelan Sayler and Velopack Ltd.", "licence": "MIT", "text": "velopack" },
+    ".NET": { "whose": ".NET Foundation and Contributors", "licence": "MIT", "text": "dotnet" }
+  },
+  "figure": {
+    "name": "Human Base Meshes",
+    "version": "1.4.1",
+    "whose": "Blender Studio",
+    "licence": "CC0 1.0 (public domain): https://creativecommons.org/publicdomain/zero/1.0/",
+    "from": "https://download.blender.org/demo/asset-bundles/human-base-meshes/"
+  },
+  "robot": {
+    "folder": "unity/Assets/Starter Assets",
+    "name": "Starter Assets (the figure of earlier versions)",
+    "whose": "Unity Technologies",
+    "licence": "Unity Asset Store EULA: https://unity.com/legal/as-terms"
+  }
+}

@@ -4,7 +4,6 @@
 
 TEXTURE2D(_BenchFacings);
 SamplerState sampler_PointClamp;
-float4 _ZBufferParams;
 float4 _BenchForward;
 float4x4 _BenchFromClip;
 #undef UNITY_MATRIX_I_VP
