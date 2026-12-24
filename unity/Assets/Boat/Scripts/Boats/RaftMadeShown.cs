@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or those a script asks for (Redraw), to be looked at; with -trade only those the crew has earned (Earn, a bit a step, RaftEarned), every raft of theirs alike. Its shade is thrown by all its looks as two meshes, what is thin from both sides and the rest (#1647), for a shadow has no colour, and from RaftMadeAfar.From metres off she is one mesh in the looks' own mean colours. Never compiled in Unity by its maker.
+// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or those a script asks for (Redraw), to be looked at; with -trade only those the crew has earned (Earn, a bit a step, RaftEarned), every raft of theirs alike. Its shade is thrown by all its looks as two meshes, what is thin from both sides and the rest (#1647), for a shadow has no colour, and from RaftMadeAfar.From metres off all but her woven mats, whose weave is seen from there, is one mesh in the looks' own mean colours. Never compiled in Unity by its maker.
 public static class RaftMadeShown
 {
     const float DaysShown = 14f;
@@ -52,13 +52,15 @@ public static class RaftMadeShown
             var drawn = go.AddComponent<MeshRenderer>();
             drawn.sharedMaterial = Painted(id);
             drawn.shadowCastingMode = ShadowCastingMode.Off;
-            drawnNear.Add(drawn);
+            if (!Woven(id)) drawnNear.Add(drawn);
         }
         Shade(root);
         RaftMadeAfar.Hang(root, drawnNear, One(root));
     }
 
     static Material oneLook;
+
+    static bool Woven(string look) => KitMesh.PaintOf(look) == nameof(KitLook.Mat);
 
     static MeshRenderer One(Transform root)
     {
@@ -68,9 +70,10 @@ public static class RaftMadeShown
             if (afar != null) Object.Destroy(afar);
             afarSteps = laidSteps;
             afar = new Mesh { name = Afar, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-            afar.CombineMeshes(laid.ConvertAll(p => new CombineInstance { mesh = p.mesh, transform = Matrix4x4.identity }).ToArray(), true, true);
+            var plain = laid.FindAll(p => !Woven(p.id));
+            afar.CombineMeshes(plain.ConvertAll(p => new CombineInstance { mesh = p.mesh, transform = Matrix4x4.identity }).ToArray(), true, true);
             var uvs = new List<Vector2>(afar.vertexCount);
-            foreach (var (id, mesh) in laid)
+            foreach (var (id, mesh) in plain)
             {
                 var at = new Vector2(KitDrawn.PaletteU(id), 0.5f);
                 for (int k = 0; k < mesh.vertexCount; k++) uvs.Add(at);
