@@ -136,7 +136,7 @@ public sealed class PeakCliffs : IBrokenRock, IBeddedRock
 public sealed class PeakChunks : RockChunks
 {
     static readonly float[] FinerBy = { float.MaxValue, 150f, 40f, 6f };
-    static readonly Vector3 From = new(-70f, -1220f, 40f), To = new(420f, 250f, 215f);
+    static readonly Vector3 From = new(-70f, -1850f, 40f), To = new(420f, 250f, 215f);
 
     public PeakChunks(PeakCliffs of)
     {
