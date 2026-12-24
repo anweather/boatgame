@@ -56,6 +56,7 @@
     <GameModuleFile Include="$(Game)World/IceSigns.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceStack.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceWeather.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/IslandLeaves.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                  Module="world" />
@@ -407,6 +408,10 @@
     <GameModuleFile Include="$(Game)Kit/GabledThatch.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/GrownPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/HullPaint.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/IslandBarkPictures.cs"                            Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/IslandSprayCanvas.cs"                             Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/IslandSprayPaint.cs"                              Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/IslandSprayPictures.cs"                           Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrain.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrown.cs"                                      Module="kit" />
@@ -1114,12 +1119,17 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafed.cs"                      Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedFells.cs"                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedOpen.cs"                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStone.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/LeafBrush.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />

@@ -26,6 +26,14 @@ public static class Program
             HomeMap.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "sheet")
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var made = IslandSprayPaint.Sheet(Enum.Parse<LeafSheet>(args[1]));
+            Console.WriteLine($"{args[1]}: painted in {clock.Elapsed.TotalSeconds:0.00} s");
+            SheetTo(args[2], made);
+            return 0;
+        }
         if (args[0] == "life")
         {
             foreach (string one in args.Skip(1)) AnimalsCounted.Said(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]));
@@ -61,13 +69,20 @@ public static class Program
         CutLeaves.On = args.Contains("--cut-leaves");
         if (CutLeaves.On)
         {
-            using var sheet = File.Create(Path.Combine(folder, "sprays.f32"));
-            foreach (var mip in SprayPaint.Sheet) sheet.Write(MemoryMarshal.AsBytes<Color>(mip));
+            var own = args[3] is "cay" or "near" or "home" ? null : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
+            Stands.Sheet = own;
+            SheetTo(Path.Combine(folder, "sprays.f32"), own is { } sheet ? IslandSprayPaint.Sheet(sheet) : SprayPaint.Sheet);
         }
         if (args[3] is "cay" or "near") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] == "home") HomeScene.Write(folder, seed, asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));
         return 0;
+    }
+
+    static void SheetTo(string file, Color[][] mips)
+    {
+        using var into = File.Create(file);
+        foreach (var mip in mips) into.Write(MemoryMarshal.AsBytes<Color>(mip));
     }
 
     static string Word(string[] args, string name)

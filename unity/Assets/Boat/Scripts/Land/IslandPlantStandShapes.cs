@@ -40,6 +40,20 @@ public sealed partial class IslandPlantStand
         }
     }
 
+    static readonly Dictionary<(int, LeafSheet), ForestShapes.Shape[]> leafed = new();
+
+    public static ForestShapes.Shape[] LeafedOf(int slot, LeafSheet sheet)
+    {
+        if (!IslandPlantShapes.Leafs(KindOf(slot), sheet)) return null;
+        lock (leafed)
+        {
+            if (leafed.TryGetValue((slot, sheet), out var known)) return known;
+            var shapes = new ForestShapes.Shape[Levels];
+            for (int l = 0; l < Levels; l++) shapes[l] = IslandPlantShapes.Leafed(KindOf(slot), slot % MostShapes, (IslandPlantShapes.Level)l, sheet);
+            return leafed[(slot, sheet)] = shapes;
+        }
+    }
+
     public static void Prepare(List<PlantedPiece> pieces)
     {
         var slots = new HashSet<int>();
