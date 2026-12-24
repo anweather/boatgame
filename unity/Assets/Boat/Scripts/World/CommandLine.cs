@@ -300,7 +300,7 @@ public static class CommandLine
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
         new("-shade-kept", "sky", "0, the shade as dark as a clear sky makes it (D65); -not shade-kept: 1, the sky's light on shaded ground as bright as before the haze under the horizon was dimmed (a number from 0 to 1 after it: that much of it)"),
-        new("-shade-light", "menu", "off but at middle detail on a weak graphics card (ShadeChoice); on: at middle and high detail no soft shade in corners and two rings of the sun's shadow for four, as at low"),
+        new("-shade-light", "menu", "off, and nothing to ask for under high detail (ShadeChoice); on: at high detail too no soft shade in corners and two rings of the sun's shadow for four, as at low"),
         new("-ship-check", "measure", "unset: no check"),
         new("-ship-made", "boats", "on (D66); -not ship-made: the ship drawn from her parts list (lived-in or last-night after it: how far her story has gone before a save says so; new when neither)"),
         new("-ship-on-the-slip", "boats", "on (D66); -not ship-on-the-slip: the ship's five pieces stood on the yard's slip as -ship-made has them (it needs -ship-made and a city's yard: the whole yard drawn, her days' work, her launch)"),
