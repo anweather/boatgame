@@ -559,6 +559,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceMoment.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlacePeople.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceSolids.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceStir.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/QuarterPieces.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryCliff.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryLandingDrawn.cs"      Module="islandmaker" />
@@ -670,6 +671,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/RisingHome.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/SpotFinder.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/VillageRising.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/CrownRock.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakCrown.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakDrawn.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakFolk.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakHome.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakKit.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakLife.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakParts.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneFolk.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneGreat.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneHomes.cs"               Module="islandmaker" />
@@ -1199,8 +1209,8 @@
     <GameModuleFile Include="$(Game)Land/PartInHands.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                     Module="land" />
-    <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/PrintQuads.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />
@@ -1545,8 +1555,8 @@
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
-    <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
+    <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />

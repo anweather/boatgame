@@ -6,6 +6,7 @@ import { nighted, tints, turns } from './nights.js';
 import { Fall, Surf, Vista } from './afar.js';
 import { Flora } from './flora.js';
 import { Gorge } from './gorge.js';
+import { Crown } from './crown.js';
 import { Heat } from './heat.js';
 import { Motes } from './motes.js';
 import { Snails } from './snails.js';
@@ -17,6 +18,7 @@ import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
 import { kindledIn } from './evening.js';
 import { Stride } from './town.js';
 
+const Masonry = /^kit\.(rubble|pumicewarm|cob|dulled|smoked|ashstone)$/;
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
@@ -69,7 +71,7 @@ export class Drawn {
     this.town = town;
     this.own = [];
     const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], Wide = f.paint ? 5 : 3, each = Wide * 4, data = new Float32Array(painted.length * each);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), /^(rock|stone)/.test(f.lookNames[i] ?? '') ? 1 : 0], i * each));
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), f.aloft && f.lookNames[i] === 'kit.cliffbare' ? 2 : /^(rock|stone)/.test(f.lookNames[i] ?? '') || (f.aloft && Masonry.test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
     for (const { look, painting, much = 0 } of f.paint?.looks ?? []) {
       const { x, y, wide, deep, mean } = f.paint.paintings[painting], own = painted[look];
       data.set([x / f.paint.wide, y / f.paint.deep, wide / f.paint.wide, deep / f.paint.deep, ...mean.map((m, c) => own[c] / Math.max(m, 1e-4)), much], look * each + 12);
@@ -107,6 +109,7 @@ export class Drawn {
     this.ropes ??= new Ropes(gl);
     this.flora = town.flora ? new Flora(gl, town, this.can) : null;
     this.gorge = town.gorge ? new Gorge(gl, town, this.small) : null;
+    this.crown = f.aloft ? new Crown(gl, town, this.small) : null;
     this.holed(town, kept);
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
@@ -163,6 +166,8 @@ export class Drawn {
     this.flora?.gone();
     this.flora = null;
     this.gorge?.gone();
+    this.crown?.gone();
+    this.crown = null;
     this.gorge = null;
     this.drop(this.lamps);
     this.drop(this.smokes);
@@ -241,6 +246,7 @@ export class Drawn {
 
   patched(town) {
     const out = [];
+    if (town.facts.aloft) return out;
     town.grids.forEach((g, which) => {
       const x1 = g.x + (g.wide - 1) * g.step, z1 = g.z + (g.deep - 1) * g.step, fine = this.grids[0], across = which ? Math.max(64, Math.ceil((g.wide * g.step) / 900) * 64) * (this.small ? 2 : 1) : this.small && town.flora ? 128 : this.can.patch;
       for (let z = g.z; z < z1; z += across)
@@ -386,7 +392,7 @@ export class Drawn {
   }
 
   shone(all) {
-    if (!this.shines || all.lit < 0.13) return;
+    if (!this.shines || all.lit < (this.crown ? 0.9 : 0.13)) return;
     const gl = this.gl, s = this.programs.shine;
     gl.useProgram(s.p);
     gl.enable(gl.BLEND);
@@ -454,7 +460,7 @@ export class Drawn {
 
   weigh(c, level) {
     c.weight ??= [];
-    return (c.weight[level] ??= c.parts.reduce((n, i) => n + (this.town.shapes[this.town.facts.parts[i][0]].weight ??= this.town.shapes[this.town.facts.parts[i][0]].levels.map((l) => l.reduce((m, g) => m + (this.town.facts.dry && g.kind & 2 ? 0 : g.tri.length / 3), 0)))[level], 0));
+    return (c.weight[level] ??= c.parts.reduce((n, i) => n + (this.town.stirs.has(i) ? 0 : (this.town.shapes[this.town.facts.parts[i][0]].weight ??= this.town.shapes[this.town.facts.parts[i][0]].levels.map((l) => l.reduce((m, g) => m + (this.town.facts.dry && g.kind & 2 ? 0 : g.tri.length / 3), 0)))[level]), 0));
   }
 
   comes(bytes) {
@@ -482,6 +488,7 @@ export class Drawn {
     this.pickedAt = this.nearWas = null;
     if (this.gorge) this.sunWas = null;
     this.gorge?.forgets();
+    this.crown?.forgets();
   }
 
   eased() {
@@ -500,7 +507,7 @@ export class Drawn {
   }
 
   pickedIn(all, eye, share) {
-    let near = this.can.nearMost * share, plain = this.can.plainMost * this.tight, sum = 0;
+    let near = this.can.nearMost * share * (this.crown && !this.small ? 2.2 : 1), plain = this.can.plainMost * this.tight, sum = 0;
     for (const [far, c] of all) {
       const fine = this.weigh(c, 0);
       c.near = far < this.can.nearTo * (c.wood ? 0.4 : 1) * (c.near ? 1.08 : 1) && (near >= fine || (far < 1 && fine < this.can.nearMost * 1.2));
@@ -567,6 +574,7 @@ export class Drawn {
         this.counted.draws += own.draws;
       }
       this.gorge?.casts(map.seen, middle, map === near, this.counted);
+      this.crown?.casts(map.seen, this.clockWas ?? 0, this.sharedWas ?? 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
     const was = { ...this.counted };
@@ -584,7 +592,7 @@ export class Drawn {
     }
     if (this.sunWas !== key) {
       const half = Math.hypot(g.x1 - g.grid[0], g.z1 - g.grid[1]) / 2;
-      cast(far, half, [(g.grid[0] + g.x1) / 2, 8, (g.grid[1] + g.z1) / 2], half + 60, 1);
+      cast(far, half, [(g.grid[0] + g.x1) / 2, this.crown ? 50 : 8, (g.grid[1] + g.z1) / 2], half + 60, 1);
       this.sunWas = key;
       this.nearWas = null;
     }
@@ -638,7 +646,8 @@ export class Drawn {
     this.counted = { triangles: 0, draws: 0 };
     if (this.box && gone !== null) this.kindles(gone);
     if (!this.sunWas || h.sunLight[0] > 0.004) this.shades(h, eye, still);
-    const cam = eyeMatrix(eye, way, fov, width / height, 0.07, 1600, up);
+    this.sharedWas = shared;
+    const cam = eyeMatrix(eye, way, fov, width / height, 0.07, this.crown ? 16000 : 1600, up);
     this.seen = cam.seen;
     this.basis = { eye, f: cam.f, r: cam.r, u: cam.u };
     const folks = this.crowd && figures.length > 0;
@@ -653,6 +662,7 @@ export class Drawn {
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared), keelAt: keel.at, keelLean: [...keel.way, keel.s, keel.c],
       ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back,
     };
+    if (this.crown) Object.assign(all, this.crown.told(all, t, shared), { tops: this.grids[0].colours, topsAt: this.grids[0].grid });
     this.flora?.picks(eye, cam, { seen: eyeMatrix(eye, way, Math.min(fov + 22, 120), width / height, 0.07, 1600, up).seen, key: `${fov}${width}` });
     let sea = false;
     let shore = 1e9;
@@ -675,11 +685,13 @@ export class Drawn {
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
+    const still_ = this.crown?.near(eye) ? this.bowled(all, cam, eye, h, folks) : null;
     gl.viewport(0, 0, width, height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
     this.stood(all, cam.seen, eye, h, 0);
     this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
+    this.crown?.hangs(all, cam.seen, eye, clock, shared, this.counted);
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
@@ -694,6 +706,7 @@ export class Drawn {
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
     const held = figures.flatMap((f) => (f.rope && f.hands ? [{ from: f.hands[1], to: f.hands[0], sag: 0.02 }, { from: f.hands[f.rope.hand ?? 0], to: f.rope.to, sag: f.rope.sag ?? 0.1 }, ...(f.rope.falls ? [{ from: f.hands[1], to: f.rope.falls, sag: -0.06 }] : [])] : []));
     if (f.strings && Math.hypot(f.strings[0][0][0] - eye[0], f.strings[0][0][2] - eye[2]) < 40) f.strings.forEach(([from, to], i) => held.push({ from, to, wide: 0.004, sag: 0.006 * Math.sin(clock * (31 + 7 * i)) * (0.5 + 0.5 * Math.sin(clock * 0.26 + i)) }));
+    if (this.crown) held.push(...this.crown.ropes(shared));
     if (held.length) this.ropes.draw(all, eye, held, this.counted);
     this.grassed(all, cam.seen, eye);
     this.vista?.draw(all, eye, this.counted);
@@ -702,6 +715,8 @@ export class Drawn {
     gl.bindVertexArray(this.empty ??= gl.createVertexArray());
     told(gl, s, all);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.crown?.sea(all, cam, height, this.counted);
+    this.crown?.water(all, still_, [width, height], this.counted);
     if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
     else if (sea) {
       const w = this.programs.water, g = this.grids[1];
@@ -724,6 +739,7 @@ export class Drawn {
     this.smoked(all, cam);
     this.motes?.draw(all, cam, h.lit, this.counted);
     this.flying.draw(all, clock, shared, this.counted);
+    this.crown?.pours(all, eye, this.grids[0], this.counted);
     if (h.lit > 0.4) {
       const l = this.programs.halo;
       gl.useProgram(l.p);
@@ -740,12 +756,27 @@ export class Drawn {
     return h;
   }
 
+  bowled(all, cam, eye, h, folks) {
+    const { gl } = this, level = this.town.facts.bowl[1], wide = Math.round(this.canvas.width * this.can.mirror), deep = Math.round(this.canvas.height * this.can.mirror), glass = this.mirror(wide, deep), seen = mirrored(cam.seen, level), own = { ...all, seen, plainly: 1, under: level - 0.02 };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, glass.into);
+    gl.viewport(0, 0, wide, deep);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.frontFace(gl.CCW);
+    this.stood(own, seen, eye, h, 1);
+    this.crown.hangs(own, seen, eye, own.clock, this.sharedWas, this.counted, 1);
+    if (folks) this.crowd.draw('person', own, (o) => o.far < (this.small ? 8 : 40) && !o.near, this.counted, 2);
+    gl.frontFace(gl.CW);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return glass;
+  }
+
   stands(c) {
     return c.hour === (this.open ? 'open' : 'shut');
   }
 
   stood(all, seen, eye, h, least) {
-    const gl = this.gl, s = this.programs.town, list = [], rough = least > 0 && this.small;
+    const gl = this.gl, s = this.crown?.programs.stone ?? this.programs.town, list = [], rough = least > 0 && this.small;
     for (const w of this.town.wide) {
       const far = away(w, eye);
       w.far = w.made?.[2] && (rough || w.off || !w.cells.every((c) => c.made?.[1] || c.made?.[0]));
@@ -781,7 +812,7 @@ export class Drawn {
   }
 
   roomed(all, seen, eye, h) {
-    const gl = this.gl, s = this.programs.room, near = [];
+    const gl = this.gl, s = this.crown?.programs.inside ?? this.programs.room, near = [];
     this.rooms.forEach((r, i) => {
       const shape = this.town.boundsOf(this.town.shapes[this.town.facts.parts[i][0]]), round = Math.hypot(shape.hi[0] - shape.lo[0], shape.hi[2] - shape.lo[2]) / 2, at = r.rooms[0]?.at ?? r.at, far = Math.hypot(at[0] - eye[0], (at[1] - eye[1]) * 1.5, at[2] - eye[2]) - Math.min(round, 6);
       if (far < this.can.roomsTo + 8) near.push([far, i, r]);

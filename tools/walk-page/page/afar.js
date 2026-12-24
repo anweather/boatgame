@@ -24,7 +24,7 @@ export function vistaOf(town, coarse = false) {
 export class Vista {
   constructor(gl, town, coarse) {
     const { bytes, tri, lo, hi } = vistaOf(town, coarse);
-    Object.assign(this, { gl, lo, hi, s: linked(gl, program(gl, shaders.vista)), vao: gl.createVertexArray(), count: tri.length, buffers: [gl.createBuffer(), gl.createBuffer()] });
+    Object.assign(this, { gl, lo, hi, reach: town.facts.aloft ? 1e9 : Reach, s: linked(gl, program(gl, town.facts.aloft ? shaders.vistaAloft : shaders.vista)), vao: gl.createVertexArray(), count: tri.length, buffers: [gl.createBuffer(), gl.createBuffer()] });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
@@ -46,7 +46,7 @@ export class Vista {
   }
 
   draw(all, eye, counted) {
-    const { gl, s, lo, hi } = this, far = Math.hypot(...[0, 2].map((k) => Math.max(Math.abs(lo[k] - eye[k]), Math.abs(hi[k] - eye[k])))), nearer = Math.min(1, Reach / far);
+    const { gl, s, lo, hi } = this, far = Math.hypot(...[0, 2].map((k) => Math.max(Math.abs(lo[k] - eye[k]), Math.abs(hi[k] - eye[k])))), nearer = Math.min(1, this.reach / far);
     const drawn = [0, 1, 2].map((k) => [eye[k] + (lo[k] - eye[k]) * nearer, eye[k] + (hi[k] - eye[k]) * nearer]);
     if (!within(all.seen, drawn.map((d) => d[0]), drawn.map((d) => d[1]))) return;
     gl.useProgram(s.p);

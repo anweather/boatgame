@@ -1,4 +1,4 @@
-// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--looks (the colours alone laid anew in the places already in the made page)] [--out folder].
+// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--looks (the colours alone laid anew in the places already in the made page)] [--out folder] [--list a list of places of its own (places-peak-crown.json: a page with that place alone, none of the others' sounds and words in it)].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -106,6 +106,8 @@ export async function packet(folder, place) {
     const made = hourOf({ ...views.lights[own.of], ...own }, usual);
     return { ...made, at: own.at, folk: 'dusk', indoors: made.indoors ?? indoorsBy.dusk };
   });
+  if (place.lights?.before) facts.hours.before = place.lights.before.map((own) => ({ ...hourOf({ ...views.lights[own.of], ...own }, usual), at: own.at, folk: 'noon', indoors: indoorsBy.low }));
+  for (const k of ['bowl', 'pour', 'bank']) if (place[k]) facts[k] = place[k];
   if (!place.balls) facts.shines = facts.shines.filter((s) => s[7] !== 2);
   facts.lookNames = facts.looks.map((l) => l.name);
   const tinted = facts.looks.map((l) => place.looks?.[l.name]);
@@ -193,7 +195,7 @@ export function cut(bytes) {
 
 async function main() {
   const args = process.argv.slice(2), taken = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
-  const list = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')), only = taken('only')?.split(','), out = resolve(taken('out') ?? join(here, 'out'));
+  const list = JSON.parse(readFileSync(resolve(here, taken('list') ?? 'places.json'), 'utf8')), only = taken('only')?.split(','), out = resolve(taken('out') ?? join(here, 'out'));
   const maker = join(here, 'Maker/bin/Release/net8.0/walkmaker.dll');
   if (args.includes('--build') || !existsSync(maker)) execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
   mkdirSync(out, { recursive: true });
@@ -201,7 +203,8 @@ async function main() {
   mkdirSync(join(out, 'people'), { recursive: true });
   copyFileSync(join(here, 'pictures/who.jpg'), join(out, 'who.jpg'));
   for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
-  for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
+  const foreign = (f) => taken('list') && /^(sound|talk|letters)-/.test(f) && !list.places.some((p) => f.includes(p.key) || (p.folk && f === `letters-${p.folk}.json`));
+  for (const f of readdirSync(join(here, 'page'))) if (!foreign(f)) copyFileSync(join(here, 'page', f), join(out, f));
   const said = [];
   for (const place of list.places) {
     const folder = join(here, 'build', place.key), to = join(out, place.key);

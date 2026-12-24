@@ -11,6 +11,7 @@ import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Sits } from './sits.js';
+import { Wind } from './crown.js';
 import './sound.js';
 import './talk.js';
 
@@ -35,7 +36,7 @@ function kept(name, value) {
   }
 }
 
-const slid = (t) => (state.evening && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) => (state.evening && v > 1 ? 1 + (v - 1) * 2 : v);
+const slid = (t) => ((state.evening || state.nights) && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) => ((state.evening || state.nights) && v > 1 ? 1 + (v - 1) * 2 : v);
 
 async function choose() {
   state.walking = false;
@@ -139,8 +140,11 @@ async function enter(place, from = null, skips = false) {
     state.t = state.want = from ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);
     const sets = town.facts.sets;
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
-    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(sets ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
-    $('hour').max = sets ? 1.5 : 1;
+    state.nights = !sets && !!town.facts.hours.after;
+    const dawns = !!town.facts.hours.before;
+    $('hour-said').replaceChildren(...[...(dawns ? ['Dawn'] : []), 'Noon', 'Low sun', 'Dusk', ...(sets || state.nights ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour').min = dawns ? -0.5 : 0;
+    $('hour').max = sets || state.nights ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
     state.walking = true;
@@ -277,7 +281,8 @@ function wish() {
   return [((x * c + z * s) / m) * pace, ((z * c - x * s) / m) * pace];
 }
 
-let last = 0, jumped = false;
+let last = 0, jumped = false, last_ = 0, wind = null;
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { if (drawn?.crown && !wind) wind = new Wind(); });
 function frame(now) {
   requestAnimationFrame(frame);
   if (!state.walking) return void (last = now);
@@ -305,9 +310,11 @@ function frame(now) {
   if (state.wakes) state.low = 0.34;
   else if (state.rises) rising(dt);
   else state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
-  const seen = voyage?.on ? voyage.eye(dt, stood, state.low) : null, eye = state.held?.eye ?? seen?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  const seen = voyage?.on ? voyage.eye(dt, stood, state.low) : null, borne = drawn.crown && !state.held ? drawn.crown.carries(stood, now / 1000) : [0, 0, 0], eye = state.held?.eye ?? seen?.eye ?? [stood[0] + borne[0], stood[1] + state.low + borne[1], stood[2] + borne[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   voyage?.fills(eye);
+  if (drawn.crown && wind && !state.held && Math.floor(now / 200) !== Math.floor(last_ / 200)) wind.blows(now / 1000, solid.under(eye[0], eye[2], eye[1] + 0.2, eye[1] + 4) < Infinity ? 0 : 1, state.hushed);
+  last_ = now;
   const tall = innerHeight > innerWidth, others = together.step(dt);
   const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
   if (key && says) together.tell(says);
@@ -316,7 +323,7 @@ function frame(now) {
     finds.enters(stood, now);
   }
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: state.shared ?? (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
@@ -407,6 +414,11 @@ function moved(dt) {
     state.high += (body.at[1] - state.high) * (1 - Math.exp(-dt * 16));
     return;
   }
+  if (drawn.crown?.rides(dt, vx, vz, body, (Date.now() / 1000 + sits.ahead) % 86400, falls)) {
+    state.air = 0;
+    state.high += (body.at[1] - state.high) * (1 - Math.exp(-dt * 9));
+    return;
+  }
   const was = [...body.at], high = state.high;
   const [gx, gz] = life && body.stands ? slides.bent(body, state.low, [vx, vz], dt, life.all) : [vx, vz];
   body.step(dt, gx * dt, gz * dt, jumped);
@@ -417,6 +429,13 @@ function moved(dt) {
   state.air = body.stands || body.swims ? 0 : state.air + dt;
   state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
   if (!state.climb) state.high += (body.at[1] - state.high) * (Math.abs(body.at[1] - state.high) > 3 ? 1 : 1 - Math.exp(-dt * 13));
+}
+
+function falls(begins) {
+  shown('fall', begins);
+  if (begins) return;
+  Object.assign(state, { climb: null, ladder: null, sat: null, high: body.at[1], air: 0 });
+  hints('Somebody shakes their head at you, kindly.', 5);
 }
 
 function rising(dt) {

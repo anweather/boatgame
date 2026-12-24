@@ -49,6 +49,7 @@ export class Villager {
       const kin = folk.looks.filter((l) => l.child === look.child && l.old === look.old), like = kin[Math.floor(unit(p.n, 33) * kin.length)];
       for (const c of [0, 1, 4]) wears[c] = like.wears[c];
       for (const c of [2, 3]) wears[c] = (cloths && wears[c] ? cloths[Math.floor(unit(p.n, 40 + c) * cloths.length)] : wears[c])?.map((v) => Math.min(255, v * (0.86 + 0.26 * unit(p.n, 30 + c))));
+      if (cloths) wears.forEach((v, c) => v && c > 1 && Math.max(...v) - Math.min(...v) > 46 && (wears[c] = cloths[Math.floor(unit(p.n, 50 + c) * cloths.length)]));
     } else {
       wears[5] = wears[6] = p.d ?? Dyes[Math.floor(unit(p.n, 3) * Dyes.length)];
       if (p.d && wears[2]) wears[2] = p.d;
