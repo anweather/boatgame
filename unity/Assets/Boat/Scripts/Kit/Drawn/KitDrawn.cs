@@ -78,6 +78,13 @@ public static class KitDrawn
         return root;
     }
 
+    public static void Gone(Transform root)
+    {
+        if (root == null) return;
+        foreach (var drawn in root.GetComponentsInChildren<MeshFilter>(true)) if (drawn.sharedMesh != null) Object.Destroy(drawn.sharedMesh);
+        Object.Destroy(root.gameObject);
+    }
+
     public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid, bool homely = true)
     {
         if (k.vertices.Count == 0) return null;

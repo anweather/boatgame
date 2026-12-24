@@ -91,6 +91,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         people?.Dispose();
         speaks.Dispose();
         if (netMesh != null) Destroy(netMesh);
+        KitDrawn.Gone(gutter);
+        KitDrawn.Gone(kite);
     }
 
     void Start()

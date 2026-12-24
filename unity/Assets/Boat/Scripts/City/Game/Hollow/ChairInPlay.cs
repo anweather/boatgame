@@ -31,6 +31,7 @@ public sealed class ChairInPlay : MonoBehaviour
     ChairKeeping keeping;
     DeedFolk<Chair> people;
     Chair made;
+    readonly List<Transform> laid = new();
     Transform chair;
     BoxCollider chairSolid;
     string arrived;
@@ -84,6 +85,7 @@ public sealed class ChairInPlay : MonoBehaviour
         if (TownWalk.Rests == Seats) TownWalk.Rests = null;
         people?.Dispose();
         speaks.Dispose();
+        foreach (var at in laid) KitDrawn.Gone(at);
     }
 
     static int Today => (int)TalkSettings.Default.Day(GameClock.World);
@@ -114,6 +116,7 @@ public sealed class ChairInPlay : MonoBehaviour
         var at = new GameObject(name).transform;
         at.SetParent(transform, false);
         KitDrawn.Skins(at, name, skins, firm);
+        laid.Add(at);
         return at;
     }
 
