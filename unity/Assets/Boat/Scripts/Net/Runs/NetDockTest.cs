@@ -33,7 +33,7 @@ public class NetDockTest : NetRun
         bool host = Net.IsServer;
         ulong me = Net.LocalClientId;
         string who = Named(host) + me;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Log(who, own);
         }

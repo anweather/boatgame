@@ -20,7 +20,7 @@ public class NetShelfTest : NetRun
         var v = Village.Instance;
         if (!InSession || s == null || things == null || v == null || !Moulds.Shelved || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             Log(things, host);
         }

@@ -23,7 +23,7 @@ public class NetFireTest : NetRun
         bool host = Net.IsServer;
         var ship = berth.ship;
         var ps = PatchesShown.Instance;
-        if (ps != null && ps.Set != null && GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (ps != null && ps.Set != null && GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             var share = ps.Share as HostPatchShare;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FIRE clock={0:0} {1} hash={2:X16} burning={3} sent={4} taken={5} fire={6:0}",

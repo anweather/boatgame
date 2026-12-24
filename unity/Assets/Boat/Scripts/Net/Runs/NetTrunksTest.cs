@@ -26,7 +26,7 @@ public class NetTrunksTest : NetRun
         if (!InSession || cast == null || s == null || !cast.Begun || cast.Waiting || Islands.Instance == null || !Islands.Instance.Ready) return;
         if (palms.Count < 2 && !Find(cast.Site)) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             Log(host);
         }

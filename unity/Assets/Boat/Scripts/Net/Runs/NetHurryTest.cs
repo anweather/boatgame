@@ -20,7 +20,7 @@ public class NetHurryTest : NetRun
         var raft = Raft();
         if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             var p = raft.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HURRY clock={0:0.0} {1} times={2:0.00} raft=({3:0.00},{4:0.00},{5:0.00}) {6} lift={7:0.000} stretch={8:0.00} top={9:0.00}", ToHalfSecond, Named(host), GameClock.Multiplier, p.x, p.y, p.z, s.Pose.ToString().ToLowerInvariant(), Voices.Lift, Hurry.Stretch(GameClock.Multiplier), Hurrying.Instance != null ? Hurrying.Instance.Top : 0f));

@@ -31,13 +31,6 @@ public class NetHandbackTest : NetRun
         }
     }
 
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b != null && b.IsTheRaft) return b;
-        return null;
-    }
-
     static Vector3 Aboard(Boat ship, float side) => ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(side, 0f, 2f));
 
     static string Held(BoatHarpoon g) => g.Gun.Now != HarpoonGun.State.Holding ? "none" : g.Gun.HeldFast ? "fast" : g.Gun.Held != null ? "boat" : "none";
@@ -72,7 +65,7 @@ public class NetHandbackTest : NetRun
         var s = Sailor.Mine;
         if (!InSession || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
         var ship = berth.ship;
-        var raft = Raft();
+        var raft = RaftEvenStowed();
         if (Net.IsServer) Host(s, ship, raft, berth);
         else Joiner(s, ship);
         if (step >= Step.Settling || !Net.IsServer && joinerBoarded)

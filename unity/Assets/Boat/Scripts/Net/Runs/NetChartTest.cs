@@ -26,7 +26,7 @@ public class NetChartTest : NetRun
         if (leaves && Leave(sheet)) return;
         if (!InSession || s == null || chart == null || sheet == null || lectern == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             bool otherHolds = false;
             foreach (var o in Object.FindObjectsByType<NetSailor>(FindObjectsSortMode.None)) if (!o.IsOwner && o.ChartUp) otherHolds = true;

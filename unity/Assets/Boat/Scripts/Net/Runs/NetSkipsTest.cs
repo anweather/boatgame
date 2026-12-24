@@ -40,7 +40,7 @@ public class NetSkipsTest : NetRun
         if (!InSession || s == null || c == null) return;
         if (!Net.IsServer)
         {
-            if (GameClock.Time < 8f || !Due(ref nextLog, Second)) return;
+            if (GameClock.Time < 8f || !Due(ref nextLog, EachSecond)) return;
             var p = s.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SKIPS joiner at ({0:0.0},{1:0.0}) aboard {2}", p.x, p.z, s.boat != null ? s.boat.name : "nothing"));
             return;

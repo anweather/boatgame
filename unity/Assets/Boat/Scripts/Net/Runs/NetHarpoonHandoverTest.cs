@@ -17,13 +17,6 @@ public class NetHarpoonHandoverTest : NetRun
     bool joinerBoarded, joinerWinding, joinerLoadedSaid;
     float joinerTookAt, joinerWoundAtTaking;
 
-    static Boat RaftEvenStowed()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b != null && b.IsTheRaft) return b;
-        return null;
-    }
-
     static string Held(BoatHarpoon g) => g.Gun.Now != HarpoonGun.State.Holding ? "none" : g.Gun.HeldFast ? "fast" : g.Gun.Held != null ? "boat" : "none";
 
     void Say(string who, string when, Boat ship)

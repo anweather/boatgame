@@ -23,7 +23,7 @@ public class NetRestTest : NetRun
         var raft = Raft();
         if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Log(host, s);
         }

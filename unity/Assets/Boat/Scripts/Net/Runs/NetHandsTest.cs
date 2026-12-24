@@ -83,7 +83,7 @@ public class NetHandsTest : NetRun
     void LogDips(string who)
     {
         bool first = nextDips == 0.0;
-        if (!Due(ref nextDips, Second)) return;
+        if (!Due(ref nextDips, EachSecond)) return;
         if (!first && dipHigh > float.MinValue) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDS clock={0:0.0} {1} sees the joiner's bucket dip {2} times in a second", ToSecond, who, dips));
         dips = 0;
     }
@@ -134,13 +134,13 @@ public class NetHandsTest : NetRun
             if (o == null || o.Robot == null) return;
             Went(o.OnBoat != null ? o.OnBoat : raft, o.HandleIn(0) != null ? o.Robot.GripAt(0) : null, o.HandleIn(1) != null ? o.Robot.GripAt(1) : null);
             string held = Holding(o.HandleIn(0), o.HandleIn(1));
-            if (held == "nothing" || !Due(ref nextLog, HalfSecond)) return;
+            if (held == "nothing" || !Due(ref nextLog, EachHalfSecond)) return;
             Log("host", held, Gap(o.HandleIn(0), o.Robot.GripAt(0)), Gap(o.HandleIn(1), o.Robot.GripAt(1)), Going() + Reached(o.Robot, o.HandleIn(0), o.HandleIn(1)));
             return;
         }
         if (s.Robot == null) return;
         Went(s.boat != null ? s.boat : raft, s.Holding[0] != null ? s.Robot.GripAt(0) : null, s.Holding[1] != null ? s.Robot.GripAt(1) : null);
-        if (s.Holding[0] == null && s.Holding[1] == null || !Due(ref nextLog, HalfSecond)) return;
+        if (s.Holding[0] == null && s.Holding[1] == null || !Due(ref nextLog, EachHalfSecond)) return;
         Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.GripAt(0)), Gap(s.Holding[1], s.Robot.GripAt(1)), Going() + Reached(s.Robot, s.Holding[0], s.Holding[1]));
     }
 

@@ -22,7 +22,7 @@ public class NetHoldTest : NetRun
         if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
         float t = GameClock.Time;
-        if (t > 8f && Due(ref nextLog, HalfSecond))
+        if (t > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HOLD {0} at {1:0.0} s: holding {2} and {3}, the rudder {4:0.0} deg", Named(host), t,
                 s.Holding[0] != null ? s.Holding[0].Label : "nothing", s.Holding[1] != null ? s.Holding[1].Label : "nothing", raft.Rudder.angle));

@@ -21,7 +21,7 @@ public class NetVillageFireTest : NetRun
         bool host = Net.IsServer;
         var hut = vp.Nearest(v.Huts[0].Door);
         if (hut == null) return;
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET VILLAGE FIRE clock={0:0} {1} {2} hash={3:X16} burning={4} burnt={5} roofGone={6} fire={7:0}",
                 ToSecond, Named(host), hut.name, hut.set.Hash(), hut.set.CountOf(i => hut.set.Burning(i)), hut.set.CountOf(i => hut.set.BurntShare(i) >= 1f), hut.roofGone, double.IsNaN(litAt) ? -1.0 : GameClock.Now - litAt));

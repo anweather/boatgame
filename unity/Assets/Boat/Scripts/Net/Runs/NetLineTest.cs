@@ -56,7 +56,7 @@ public class NetLineTest : NetRun
                 lines.Pull(line.key);
             }
         }
-        if (!Due(ref nextLog, Second)) return;
+        if (!Due(ref nextLog, EachSecond)) return;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LINE {0} t={1:0.0} {2} trailed={3} baited={4} hooked={6} players={5}", Named(host), t, line.key, line.trailed, line.baited, host ? Net.ConnectedClientsIds.Count : 0, line.HookedShown));
     }
 }

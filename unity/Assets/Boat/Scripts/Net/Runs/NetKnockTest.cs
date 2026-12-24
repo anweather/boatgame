@@ -30,7 +30,7 @@ public class NetKnockTest : NetRun
         if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
         float t = GameClock.Time;
-        if (t > 8f && Due(ref nextLog, HalfSecond))
+        if (t > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Log(host, s);
         }

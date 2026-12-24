@@ -23,7 +23,7 @@ public class NetJumpTest : NetSteps
         var way = RunPlaces.Seaward(village.seed);
         var side = new Vector3(way.z, 0f, -way.x);
         var face = village.DockHead + way * 1.3f;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Log(host);
         }

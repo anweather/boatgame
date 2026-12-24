@@ -37,7 +37,7 @@ public class NetTorchTest : NetSteps
         var raft = Raft();
         if (!InSession || s == null || village == null || raft == null || Torch.All.Count < Torches.Places) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Log(host);
         }

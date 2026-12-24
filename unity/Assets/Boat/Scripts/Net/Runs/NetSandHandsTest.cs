@@ -26,7 +26,7 @@ public class NetSandHandsTest : NetSteps
         var s = Sailor.Mine;
         if (!InSession || cast == null || s == null || !cast.Begun || cast.Waiting) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > From && Due(ref nextLog, Second))
+        if (GameClock.Time > From && Due(ref nextLog, EachSecond))
         {
             Log(host);
         }

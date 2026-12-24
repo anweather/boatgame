@@ -35,10 +35,10 @@ public class NetOwnRaftTest : NetRun
         var own = OwnRafts.Instance;
         if (!InSession || s == null || own == null || own.rafts.Length < 2 || HostAlone) return;
         bool host = Net.IsServer;
-        Boat a = moored ? TheRaft() : own.rafts[0], b = moored ? own.rafts[0] : own.rafts[1];
+        Boat a = moored ? RaftEvenStowed() : own.rafts[0], b = moored ? own.rafts[0] : own.rafts[1];
         if (a == null) return;
         float apart = Vector3.Distance(Flat(a.transform.position), Flat(b.transform.position));
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             var p = a.transform.position;
             var q = b.transform.position;
@@ -193,12 +193,6 @@ public class NetOwnRaftTest : NetRun
     static NetSailor Joiner()
     {
         foreach (var o in NetSailor.All) if (o != null && !o.IsOwner) return o;
-        return null;
-    }
-
-    static Boat TheRaft()
-    {
-        foreach (var b in Every<Boat>.All) if (b.IsTheRaft) return b;
         return null;
     }
 

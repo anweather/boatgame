@@ -50,7 +50,7 @@ public class NetHaulTest : NetSteps
         if (x == null) return;
         var plan = IslandPlan.Forest(village.seed);
         var t = plan.tall;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             var p = x.transform.position;
             var r = raft.transform.position;

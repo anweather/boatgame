@@ -4,7 +4,7 @@ using UnityEngine;
 // What every two-player run stands on: the session it runs in, which copy this is, the raft and the other player as this copy has them, and the moments of the shared clock both copies log at, so that the two logs can be set side by side. A run whose copies go through numbered steps is a NetSteps.
 public abstract class NetRun : MonoBehaviour
 {
-    public const double HalfSecond = 0.5, Second = 1.0;
+    public const double EachHalfSecond = 0.5, EachSecond = 1.0;
 
     protected static NetworkManager Net => NetworkManager.Singleton;
 
@@ -27,6 +27,13 @@ public abstract class NetRun : MonoBehaviour
     {
         foreach (var b in Every<Boat>.All)
             if (b != null && b.IsTheRaft && !b.Stowed) return b;
+        return null;
+    }
+
+    protected static Boat RaftEvenStowed()
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.IsTheRaft) return b;
         return null;
     }
 

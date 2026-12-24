@@ -31,7 +31,7 @@ public class NetShipWheelTest : NetSteps
         if (HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Log(ship, host);
         }

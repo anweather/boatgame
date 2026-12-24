@@ -27,7 +27,7 @@ public class NetSwitchesTest : NetRun
         var raft = Raft();
         if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             var p = raft.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SWITCHES clock={0:0.0} {1} hour={2:0.00} pegged={3} heading={4:0} holds={5:0} aboard={6} gong={7} storm={8} calm={9} raft=({10:0.0},{11:0.0})",

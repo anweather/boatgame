@@ -23,7 +23,7 @@ public class NetCrewTest : NetRun
         if (!InSession || s == null || HostAlone) return;
         bool host = Net.IsServer;
         float t = GameClock.Time;
-        if (t > 8f && Due(ref nextLog, Second))
+        if (t > 8f && Due(ref nextLog, EachSecond))
         {
             Say(host, s);
         }

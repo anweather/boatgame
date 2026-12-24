@@ -39,7 +39,7 @@ public class NetShipTest : NetSteps
         if (HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             int crew = 0;
             foreach (var o in NetSailor.All) if (o != null && o.OnBoat == ship) crew++;
@@ -360,7 +360,7 @@ public class NetShipTest : NetSteps
             s.TestLook(() => o.Eyes - Vector3.up * 0.3f);
             return;
         }
-        if (Due(ref nextLadderLog, HalfSecond))
+        if (Due(ref nextLadderLog, EachHalfSecond))
         {
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP LADDER host sees the joiner on a ladder: wrists {0:0.000} {1:0.000} m from their rungs", (o.Robot.HandAt(0) - o.HandsOnRungs[0]).magnitude, (o.Robot.HandAt(1) - o.HandsOnRungs[1]).magnitude));
         }

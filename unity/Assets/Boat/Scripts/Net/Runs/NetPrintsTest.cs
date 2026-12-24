@@ -25,7 +25,7 @@ public class NetPrintsTest : NetSteps
         var prints = Footprints.Instance;
         if (!InSession || cast == null || s == null || prints == null || !cast.Begun || cast.Waiting) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             Log(prints, host);
         }

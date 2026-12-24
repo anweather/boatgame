@@ -25,7 +25,7 @@ public class NetSleepTest : NetRun
         var sky = theSky;
         if (!InSession || s == null || !sky.Here || Village.Instance == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             var h = Hurrying.Instance;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SLEEP clock={0:0.0} world={1:0.0} hour={2:0.000} pose={3} passing={4} pace={5:0.00} stopped={6}",

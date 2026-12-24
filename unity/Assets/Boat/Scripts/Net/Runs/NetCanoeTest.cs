@@ -18,7 +18,7 @@ public class NetCanoeTest : NetSteps
         var things = LooseThings.Instance;
         if (!InSession || yard == null || things == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             Boat canoe = null;
             foreach (var b in Every<Boat>.All) if (b.name == CanoeYard.CanoeName) canoe = b;

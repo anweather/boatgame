@@ -42,7 +42,7 @@ public class NetQuayTieTest : NetRun
         if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
         float t = GameClock.Time;
-        if (t > 8f && Due(ref nextLog, Second))
+        if (t > 8f && Due(ref nextLog, EachSecond))
         {
             var tie = raft.Afloat.TiedTo;
             var p = raft.transform.position;

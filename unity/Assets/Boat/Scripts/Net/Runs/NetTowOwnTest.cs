@@ -32,7 +32,7 @@ public class NetTowOwnTest : NetSteps
         var log = things.Find(Haul.FirstTimber);
         if (log == null) return;
         var tow = log.GetComponent<Tow>();
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             float apart = tow != null && tow.Boat != null ? (tow.Stern - tow.Tied).magnitude : -1f;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET TOWOWN clock={0:0.0} {1} runs={2} towed={3} pull={4:0} pace={5:0.00} apart={6:0.0}", GameClock.Now, Named(host), !raft.remote, log.State == LooseState.Towed, tow != null ? tow.Pull : 0f, raft.Body != null ? raft.Body.linearVelocity.magnitude : 0f, apart));

@@ -26,7 +26,7 @@ public class NetCastleTest : NetSteps
         var things = LooseThings.Instance;
         if (!InSession || cast == null || s == null || castles == null || things == null || !cast.Begun || cast.Waiting) return;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, Second))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
             Log(castles, things, host);
         }

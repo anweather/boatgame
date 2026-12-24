@@ -27,7 +27,7 @@ public class NetGamesTest : NetRun
         if (!InSession || s == null || Village.Instance == null || GamePost.All.Count < 2 || DockBell.Instance == null || HostAlone && !met) return;
         met = true;
         bool host = Net.IsServer;
-        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
             var bell = DockBell.Instance;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET GAMES clock={0:0.0} {1} rung={2} flat={3} tolled={4} | {5}", ToHalfSecond, Named(host), bell.Rung, bell.Flat, bell.Tolled, GamePost.Said()));

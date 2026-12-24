@@ -10,7 +10,7 @@ A run is a page: what it tests, and nothing of how two copies meet.
 
 - `NetRun`, the base of every run: the session (`Net`, `InSession`, `HostAlone`: this copy hosts and nobody has joined),
   which copy this is (`Copy`, `Named(host)`: "host" or "joiner"), the raft and the other player (`Raft()`, `Other()`), the
-  shared log's moments (`Due(ref next, HalfSecond)` and the clock to write beside it, `ToHalfSecond`: both copies log at
+  shared log's moments (`Due(ref next, EachHalfSecond)` and the clock to write beside it, `ToHalfSecond`: both copies log at
   the same moments, so `tools/lib/reports.mjs` can set them side by side), the wind by hand (`SetWind`), both aboard the
   ship (`BoardByTheHelm`), a run on an object of its own (`StartAlone`).
 - `NetSteps`, a run told as numbered steps: `Next(seconds, what)` logs `Says` + what, and waits; `stepAt` is when. Never

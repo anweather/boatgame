@@ -28,7 +28,7 @@ public class NetAshoreHandsTest : NetSteps
             return;
         }
         if (!Net.IsConnectedClient) return;
-        if (GameClock.Time > From && s.Robot != null && Due(ref nextLog, HalfSecond))
+        if (GameClock.Time > From && s.Robot != null && Due(ref nextLog, EachHalfSecond))
         {
             var held = Held(things, LooseThings.Me);
             if (held != null) Log("joiner", Name(held), Gap(held, s.Robot.GripAt(0)), Gap(held, s.Robot.GripAt(1)), OneHand(held));
@@ -58,7 +58,7 @@ public class NetAshoreHandsTest : NetSteps
         var held = Held(things, (int)o.OwnerClientId);
         if (held == null || o.Robot == null) return;
         string name = Name(held);
-        if (Due(ref nextLog, HalfSecond))
+        if (Due(ref nextLog, EachHalfSecond))
         {
             Log("host", name, Gap(held, o.Robot.GripAt(0)), Gap(held, o.Robot.GripAt(1)), OneHand(held));
         }
