@@ -47,6 +47,7 @@ Material:
     m_Colors:
     - _Dry: {r: 0.52, g: 0.5, b: 0.27, a: 1}
     - _Earth: {r: 0.43, g: 0.34, b: 0.23, a: 1}
+    - _FloorStrewn: {r: 0, g: 0.7, b: 0.3, a: 0.6}
     - _Grass: {r: 0.19999996, g: 0.32999998, b: 0.11999995, a: 1}
     - _GrassLook: {r: 1, g: 1, b: 0, a: 0}
     - _GrassOffRect: {r: 0, g: 0, b: 0, a: 0}

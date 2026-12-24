@@ -178,6 +178,8 @@ MonoBehaviour:
   breezeUntil: -Infinity
   gustStrikes: NaN
   gustPlace: {x: 0, y: 0}
+  smallGust: NaN
+  smallGustPlace: {x: 0, y: 0}
   gustStrength: 0
   gustLeaves: 1
   hour: 15.5
@@ -449,14 +451,14 @@ MonoBehaviour:
   palmFrond: {fileID: 2100000, guid: 1b74c18a6117a3a4aabe87c363c66b5f, type: 2}
   seed: 1
   brokenCliff: {fileID: 2100000, guid: b3101a9eabc4844498c0ec4ec649482b, type: 2}
+  cliffBirds: {fileID: 2100000, guid: d60b2ba6b164f89f4feb7e8fe4c3ff5e, type: 2}
+  blownFalls: {fileID: 2100000, guid: 0298ab7625234d6989cbab5c85e9e78d, type: 2}
   cliffRock: {fileID: 2100000, guid: 05ef51c1fde709443925e2959c83ebe2, type: 2}
   gorgeFalls: {fileID: 2100000, guid: 0593b2139636940bfb6cf92294d8101f, type: 2}
   gorgeWater: {fileID: 2100000, guid: 5dd53a06ec25a4d79a9cfcdf85e5dfc1, type: 2}
   gorgeThings: {fileID: 2100000, guid: afc0a44a0049147dab1686619ef1e554, type: 2}
   fallsWater: {fileID: 2100000, guid: 7a7d69f30ebd04b468673fd97a03b451, type: 2}
   fallsMist: {fileID: 2100000, guid: 6d72963b1bcc045268761860fe907ee6, type: 2}
-  cliffBirds: {fileID: 2100000, guid: d60b2ba6b164f89f4feb7e8fe4c3ff5e, type: 2}
-  blownFalls: {fileID: 2100000, guid: 0298ab7625234d6989cbab5c85e9e78d, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
