@@ -28,7 +28,8 @@ function copied(a, b, keeps = () => true) {
 }
 
 const list = JSON.parse(readFileSync(join(from, 'places.json'), 'utf8')), folk = 'peak', sounds = new Set(Keys.flatMap((k) => (existsSync(join(walk, `page/sound-${k}.json`)) ? [JSON.parse(readFileSync(join(walk, `page/sound-${k}.json`), 'utf8')).clipsOf ?? k] : [])));
-const kept = (f) => !/^(sound|talk|letters)-/.test(f) || Keys.some((k) => f === `sound-${k}.json` || f === `talk-${k}.json`) || [...sounds].some((k) => new RegExp(`^sound-${k}-\\d+\\.json$`).test(f)) || f === 'letters-peak.json' || f === 'letters-chalk.json';
+const letters = new Set(['letters-chalk.json', ...Keys.map((k) => `letters-${JSON.parse(readFileSync(join(walk, `page/talk-${k}.json`), 'utf8')).voice}.json`)]);
+const kept = (f) => !/^(sound|talk|letters)-/.test(f) || Keys.some((k) => f === `sound-${k}.json` || f === `talk-${k}.json`) || [...sounds].some((k) => new RegExp(`^sound-${k}-\\d+\\.json$`).test(f)) || letters.has(f);
 rmSync(out, { recursive: true, force: true });
 for (const k of Keys) copied(join(from, k), join(out, k));
 copied(join(from, 'people'), join(out, 'people'));
@@ -62,7 +63,7 @@ for (const f of readdirSync(told).filter((n) => n.endsWith('.bin'))) writeFileSy
 for (const f of readdirSync(here).filter((n) => /^picture-\d\.jpg$/.test(n))) copyFileSync(join(here, f), join(out, f));
 const Begins = [
   { leap: 'isles', name: 'The quay, in the rain', tale: 'One goes up on foot, or in the basket. It is a quarter of an hour, and then it grows light.' },
-  { within: 'the-way-up', spot: 'hanging', name: 'The town that hangs', tale: 'Already up, where the hoist sets one down, at a low sun.' },
+  { within: 'the-way-up', spot: 'boards', name: 'The town that hangs', tale: 'Already up, where the hoist sets one down, at a low sun.' },
   { within: 'the-way-up', spot: 'crown', name: 'The crown', tale: 'Rope bridges, a round lake on the top, and at dusk the cloud comes over the saddle.' },
 ];
 const own = join(out, 'sound-peak-hanging.json');

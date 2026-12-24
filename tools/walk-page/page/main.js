@@ -13,7 +13,7 @@ import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Falls, Lift, Outward, turnsTo } from './peak.js';
 import { aired, Basket } from './wayup.js';
-import { Lifts, Mountain, Spots } from './mountain.js';
+import { Lifts, Mountain, seaBy, Spots } from './mountain.js';
 import { Sits } from './sits.js';
 import { frameOf, Lip, Wing } from './wing.js';
 import { Cloth } from './cloth-wing.js';
@@ -444,7 +444,7 @@ function frame(now) {
   else if (state.rises) rising(dt);
   else state.low = afloat ? state.low + (low - state.low) * (1 - Math.exp(-dt * 7)) : low;
   const seen = afloat ? voyage.eye(dt, stood, state.low) : wing && !state.held ? wing.eye(dt) : null, borne = drawn.crown && !state.held ? drawn.crown.carries(stood, now / 1000) : [0, 0, 0], back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, eye = state.held?.eye ?? seen?.eye ?? [stood[0] + borne[0] - Math.sin(turned) * back, stood[1] + state.low + borne[1], stood[2] + borne[2] - Math.cos(turned) * back], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
-  const wet = afloat || wing ? 0 : body.water - eye[1];
+  const wet = afloat || wing || !seaBy(drawn) ? 0 : body.water - eye[1];
   $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid) + (mountain?.fills(eye, state.held ? 60 : 5) ?? 0);
   voyage?.fills(eye);
@@ -903,7 +903,7 @@ async function start() {
     $('list').append(step);
   }
   if (debug) shown('debug', true);
-  const asked = list.find((p) => location.hash.startsWith(`#${p.key}`)) ?? (list[0].mountain && Object.keys(Spots).some((n) => location.hash.startsWith(`#${n}`)) ? list[0] : list.length === 1 ? list[0] : undefined);
+  const asked = list.find((p) => location.hash.startsWith(`#${p.key}`)) ?? (list[0].mountain || list.length === 1 ? list[0] : undefined);
   if (asked) enter(asked);
   else shown('places', true);
   requestAnimationFrame(frame);

@@ -9,9 +9,11 @@ export const Zero = { 'the-way-up': [0, 0, 0], 'peak-hanging': [943, 522, 586], 
 export const Lifts = 120, HoistLasts = 46, HoistWaits = 1.4;
 export const Spots = {
   quay: ['the-way-up', [84, 1.85, 45.5], [86, 6, 64]], out: ['the-way-up', [979, 321.2, 516], [1011, 350, 544]], shoulder: ['the-way-up', [1096, 406.1, 652], [1096, 430, 700]],
-  hanging: ['peak-hanging', [154, 4.04 - Lifts, 82.05], [60, 20, 40]], bench: ['peak-hanging', [63.4, 27.02, 73.4], [100, 24, 92]], lip: ['peak-hanging', [28, 20.03, 111.2], [0, 18, 111.2]], ladder: ['peak-hanging', [131, 24.04, 92.6], [143, 34, 93]],
+  hanging: ['peak-hanging', [154, 4.04 - Lifts, 82.05], [60, 20, 40]], boards: ['peak-hanging', [154, 4.04, 86.6], [100, 16, 92]], bench: ['peak-hanging', [63.4, 27.02, 73.4], [100, 24, 92]], lip: ['peak-hanging', [28, 20.03, 111.2], [0, 18, 111.2]], ladder: ['peak-hanging', [131, 24.04, 92.6], [143, 34, 93]],
   crown: ['peak-crown', [250, 4.2, 180], [300, 30, 215]], green: ['peak-crown', [318, 57.2, 277], [340, 58, 277]], bowl: ['peak-crown', [272, 96.2, 374], [248, 96, 376]],
 };
+
+export const seaBy = ({ peak, crown }) => !crown && (!peak || !!peak.said.way);
 
 const slid = ([x, y, z]) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]), less = (a, b) => a.map((v, i) => v - b[i]), plus = (a, b) => a.map((v, i) => v + b[i]);
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));

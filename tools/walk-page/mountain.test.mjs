@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Body, Solid } from './page/body.js';
-import { Hoist, Lifts, Zero } from './page/mountain.js';
+import { Hoist, Lifts, seaBy, Zero } from './page/mountain.js';
 import { opened, unzipped } from './page/town.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Keys = ['the-way-up', 'peak-hanging', 'peak-crown'], skip = !Keys.every((k) => existsSync(join(here, 'out', k, '0.json')));
@@ -75,4 +75,11 @@ test('the hoist takes whoever stands in it up and down, and sets them down on a 
 test('from where the way up ends one walks to the hoist', { skip }, () => {
   const all = way.town.facts.peak.way, end = [all.at(-3), all.at(-2), all.at(-1)], [x, y, z] = way ? hanging.town.facts.peak.basketAt.map((v, i) => v + Zero['peak-hanging'][i]) : [];
   assert.equal(goes(way, [end, [x, y - Lifts, z - 2]]), null);
+});
+
+test('the sea closes over the eyes at the harbour alone, never in the basket under the town', () => {
+  assert.equal(seaBy({ peak: { said: { way: [0, 0, 0] } } }), true);
+  assert.equal(seaBy({ peak: { said: {} } }), false);
+  assert.equal(seaBy({ peak: null, crown: {} }), false);
+  assert.equal(seaBy({ peak: null, crown: null }), true);
 });
