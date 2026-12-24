@@ -524,6 +524,7 @@
     <Compile Include="$(Game)Net/HostClockFollow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/JoinWait.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/TalkPacked.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Net/TextPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SailShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SailTrim.cs" Link="Game/%(Filename)%(Extension)" />
