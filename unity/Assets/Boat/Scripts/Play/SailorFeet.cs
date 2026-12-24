@@ -118,7 +118,7 @@ public partial class Sailor
         if (now == OwnSwim.Now.FellIn) Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
         settleGround = ground;
         if (!Swimming && !InAir && depth < Rest.Wet && TakesRestingPlace(took)) return;
-        Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, sitAshore ??= () => SitAshore(settleGround), lieAshore ??= () => LieAshore(settleGround));
+        Settle(CarriedElse.Now.Sits(restPressed, Rest.Seated(Pose)), CarriedElse.Now.Walks(move.magnitude > 0.2f), !Swimming && !InAir && depth < Rest.Wet, sitAshore ??= () => SitAshore(settleGround), lieAshore ??= () => LieAshore(settleGround));
 
         var heading = SailorDeeds.Heading(yaw, move);
         if (!Swimming && Gangway.Instance is { } gangway && gangway.TakesAboard(at, heading, underfoot))
@@ -131,6 +131,7 @@ public partial class Sailor
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         var step = OwnWalk.Strides(Numbers, own, new OwnWalk.Seen { heading = heading, pushed = InAir ? Vector3.zero : Staggered(dt) + Blown, runs = Running, laden = CarriesLoose, strokesHard = Running && Carrying == 0, hauls = Hauls * CarriedElse.Now.Share(landSpeed * RunsBy), going = Going, crouches = Rest.Pace(Pose), depth = depth, weary = Weary, wearySlows = WashUp.Slowest }, dt);
+        step = CarriedElse.Now.Stepped(step, dt);
         if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
         if (town && UpALadder(move, step, dt)) return;
         if (town && !Swimming)
@@ -258,7 +259,7 @@ public partial class Sailor
     {
         bool dived = Under > 0.05f;
         float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff;
-        var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
+        var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack + CarriedElse.Now.eyes);
         var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke));
         view.transform.SetPositionAndRotation(head, facing);
         if (restFov > 0f) view.fieldOfView = SailorDeeds.Widened(view.fieldOfView, restFov, Flying ? Flight.Widen(flyBoost) : 0f, GameClock.Step);
@@ -271,6 +272,7 @@ public partial class Sailor
         {
             var from = SailorSums.BodyFrom(head, turned, HangingOn != null, Swimming, Diving);
             robot.Deck = null;
+            robot.Thread(CarriedElse.Now.Wears?.Invoke(LooseThings.Me) ?? 0f);
             if (HangingOn != null) for (int i = 0; i < 2; i++) robot.GraspsRung(i, turned * Vector3.right);
             if (Flying) robot.Pose(head, Body, 0f, 0f, true, pitch, null, null, FlightLaid, Rest.Pose.Up, false, true);
             else robot.Pose(from, Body, SailorDeeds.AfootPace(moving, Swimming, swimSpeed, landSpeed, RunsBy, Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, GripAfoot(0, head, turned), GripAfoot(1, head, turned), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);

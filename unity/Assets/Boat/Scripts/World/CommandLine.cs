@@ -117,6 +117,7 @@ public static class CommandLine
         new("-first-day-waits", "world", "in a new game off: in a new game the sun waits past noon until the raft is under way, an hour at most"),
         new("-hollow", "city", "off: the city in the cave stands nowhere"),
         new("-the-chair", "city", "off: nobody in the city in the cave has a chair to be carried into the Light (with -hollow)"),
+        new("-hold-the-rope", "city", "off: nobody in the city above the clouds ties a rope round herself and gives you its end (with -town peak-hanging)"),
         new("-home-planted", "landplan", "on (D66); -not home-planted: home's hill and woods planted as before"),
         new("-worn-gorges", "landplan", "on (D66); -not worn-gorges: a made island's gorge is the straight cut of the height map, with no bridge, pool or cave"),
         new("-new-home", "islandmaker", "on (D66); -not new-home: nobody raises a new home on the Evening Door (with -evening-door-rock)"),

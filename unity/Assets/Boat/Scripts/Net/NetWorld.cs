@@ -137,6 +137,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SailTaken(int mast) => SailTakenRpc(mast);
     public void ChairText(string text) => ChairTextRpc(text);
     public void ChairHand(bool closes, Vector3 at, float yaw) => ChairHandRpc(closes, at, yaw);
+    public void RopeSaid(float[] told) => RopeSaidRpc(told);
+    public void RopeHand(int hands) => RopeHandRpc(hands);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -244,6 +246,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void ChairTextRpc(string text) => Shared.ChairTold?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void RopeSaidRpc(float[] told) => Shared.RopeTold?.Invoke(told);
+
+    [Rpc(SendTo.Server)]
+    public void RopeHandRpc(int hands, RpcParams rpc = default) => Shared.RopeAsked?.Invoke((int)rpc.Receive.SenderClientId, hands);
 
     [Rpc(SendTo.Server)]
     public void ChairHandRpc(bool closes, Vector3 at, float yaw, RpcParams rpc = default) => Shared.ChairAsked?.Invoke((int)rpc.Receive.SenderClientId, closes, at, yaw);

@@ -1032,6 +1032,11 @@
     <Compile Include="$(Game)City/Game/Hollow/ChairBody.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/ChairFolk.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/ChairShapes.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Peak/RopeBody.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Peak/RopeFolk.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Peak/RopeGround.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Peak/RopeLines.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Peak/RopeShapes.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowDress.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowLaying.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />

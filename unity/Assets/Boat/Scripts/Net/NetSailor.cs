@@ -548,6 +548,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
+            robot.Thread(CarriedElse.Now.Wears?.Invoke((int)OwnerClientId) ?? 0f);
             if (ClimbsOn(on, pitch)) return;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
             if (hangs) for (int i = 0; i < 2; i++) robot.GraspsRung(i, turned * Vector3.right);

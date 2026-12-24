@@ -467,6 +467,7 @@
     <GameModuleFile Include="$(Game)Games/Morris.cs"                                      Module="games" />
     <GameModuleFile Include="$(Game)Games/MuTorere.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Games/RidgeGust.cs"                                   Module="games" />
+    <GameModuleFile Include="$(Game)Games/RopeFelt.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Games/RopeKeeping.cs"                                 Module="games" />
     <GameModuleFile Include="$(Game)Games/RopeRound.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/SandcastleContest.cs"                           Module="games" />
@@ -1979,6 +1980,11 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeApart.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/RopeBody.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/RopeFolk.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/RopeGround.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/RopeLines.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/RopeShapes.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShoreLine.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />

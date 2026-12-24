@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using System.Globalization;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // The chair in the hollow's Light in the played world (-the-chair beside -hollow; off, and then nothing here is made, loaded or sent): once a day an old one sits by the quay in the dark, and whoever gives them an arm may carry their chair to where the sun comes through the roof, and on. The hall's noon is drawn out (ChairHour), the rules decide on the host's machine (ChairKeeping), a friend's hands ask and are told; every machine steps the same rules between two tellings and shows what comes of them (ChairFolk): the chair, the old one, the people who go with the Light, the hands on the rails. Nothing is written on the screen but what the old one says.
 public sealed class ChairInPlay : MonoBehaviour
 {
     public const string Flag = "-the-chair", Folder = "HollowFolk/", Said = "Go on. I have had eleven thousand.";
-    public const float TellsNear = 0.5f, TellsFar = 3f, WholeTo = 16f, SaysWithin = 6f, SaysAfter = 0.6f, SaysFor = 4.4f, GlowReach = 7f, Mouth = 1.45f;
+    public const float TellsNear = 0.5f, TellsFar = 3f, SaysWithin = 6f, SaysAfter = 0.6f, SaysFor = 4.4f, GlowReach = 7f, Mouth = 1.45f;
     public const int Rows = 154, GlowIs = -373;
 
     public static readonly Vector3 Begins = new(-39.5f, HollowPlan.Quay, 30.6f);
@@ -17,14 +16,9 @@ public sealed class ChairInPlay : MonoBehaviour
 
     public static ChairInPlay Instance { get; private set; }
 
-    sealed class Made
+    sealed class Chair
     {
-        public PeopleRows rows;
-        public PersonActing acting;
         public ChairFolk folk;
-        public readonly Dictionary<string, CrowdPacked> packed = new();
-        public readonly Dictionary<string, CrowdBake> bakes = new();
-        public readonly Dictionary<string, PersonShape> near = new();
         public List<KitMesh.Skin> chair, line, seat;
     }
 
@@ -32,17 +26,11 @@ public sealed class ChairInPlay : MonoBehaviour
 
     readonly List<ChairOne> crew = new();
     readonly List<TownWalk.Rest> rests = new();
-    readonly List<Vector3> solid = new();
-    readonly List<FaceNear> faces = new();
     readonly OneSpeaks speaks = new();
     readonly ChairHands hands = new();
-    readonly Dictionary<int, VillagerShown> whole = new();
     ChairKeeping keeping;
-    Task<Made> making;
-    Made made;
-    VillageCrowd drawn;
-    Material look, letters;
-    Shader crowdLook;
+    DeedFolk<Chair> people;
+    Chair made;
     Transform chair;
     BoxCollider chairSolid;
     string arrived;
@@ -94,11 +82,8 @@ public sealed class ChairInPlay : MonoBehaviour
         Shared.ChairTold = null;
         CarriedElse.Forget();
         if (TownWalk.Rests == Seats) TownWalk.Rests = null;
-        SolidFolk.Stand(this, null);
-        drawn?.Dispose();
+        people?.Dispose();
         speaks.Dispose();
-        foreach (var b in whole.Values) b.Dispose();
-        if (look != null) Destroy(look);
     }
 
     static int Today => (int)TalkSettings.Default.Day(GameClock.World);
@@ -113,47 +98,15 @@ public sealed class ChairInPlay : MonoBehaviour
 
     void Start()
     {
-        var bodies = FindObjectsByType<VillagePeople>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        string rows = Text("people"), frames = Text("bodies");
-        if (bodies.Length == 0 || rows == null || frames == null)
-        {
-            Debug.LogError($"CHAIR nobody can be drawn: {bodies.Length} peoples in the scene, Resources/{Folder}");
-            enabled = false;
-            return;
-        }
-        (crowdLook, letters) = (bodies[0].crowdLook, bodies[0].talkLetters);
-        var moves = System.Array.ConvertAll(bodies[0].moves, a => (a.name, a.bytes));
-        var shapes = System.Array.ConvertAll(Resources.LoadAll<TextAsset>(Folder), a => (a.name, a.bytes));
-        making = LowWork.Run(() => Make(rows, frames, moves, shapes));
+        people = DeedFolk<Chair>.Begin(transform, Folder, ChairFolk.Seed, this, Cast);
+        if (people == null) enabled = false;
     }
 
-    static string Text(string name) => Resources.Load<TextAsset>(Folder + name) is { } t ? t.text : null;
-
-    static Made Make(string rows, string frames, (string name, byte[] data)[] moves, (string name, byte[] data)[] shapes)
+    static (Chair, List<LivePerson>, IEnumerable<PersonAct>) Cast(PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, PersonActing acting)
     {
-        const string near = "near-";
-        var all = new PersonMoves();
-        foreach (var (name, data) in moves) all.Add(name, data);
-        var m = new Made { rows = new PeopleRows(rows, ""), acting = new PersonActing(all) };
-        m.folk = new ChairFolk(m.rows, PersonFrame.Read(frames), m.acting);
-        var wear = m.folk.people.ConvertAll(p => p.row);
-        var acts = new List<PersonAct>(ChairFolk.Every());
-        foreach (var (name, data) in shapes)
-        {
-            if (name is "people" or "bodies") continue;
-            if (name.StartsWith(near))
-            {
-                string model = name.Substring(near.Length);
-                VillagerMeshes.Pack(m.near[model] = new PersonShape(model, data), m.folk.people.Find(p => p.row.model == model).frame);
-                continue;
-            }
-            if (!wear.Exists(r => r.model == name)) continue;
-            m.packed[name] = new CrowdPacked(new PersonShape(name, data), m.rows, wear);
-            m.bakes[name] = new CrowdBake(m.folk.people.Find(p => p.row.model == name).frame, m.acting, acts);
-        }
         var floor = new HollowSolid();
-        (m.chair, m.line, m.seat) = (ChairShapes.Chair(), ChairShapes.Line((x, z) => floor.Ground(x, z, HollowPlan.MarketHigh + 1f)), ChairShapes.LastSeat());
-        return m;
+        var c = new Chair { folk = new ChairFolk(rows, frames, acting), chair = ChairShapes.Chair(), line = ChairShapes.Line((x, z) => floor.Ground(x, z, HollowPlan.MarketHigh + 1f)), seat = ChairShapes.LastSeat() };
+        return (c, c.folk.people, ChairFolk.Every());
     }
 
     Transform Laid(string name, List<KitMesh.Skin> skins, bool firm)
@@ -166,9 +119,7 @@ public sealed class ChairInPlay : MonoBehaviour
 
     void Raise()
     {
-        made = making.Result;
-        look = PeopleLooks.Unpainted(KitDrawn.Paint(KitLook.Cloth));
-        drawn = new VillageCrowd(crowdLook, look, made.packed, made.bakes, made.folk.people);
+        made = people.made.deed;
         chair = Laid("The old one's chair", made.chair, false);
         chairSolid = chair.gameObject.AddComponent<BoxCollider>();
         (chairSolid.center, chairSolid.size) = (new Vector3(0f, 0.45f, -0.03f), new Vector3(0.5f, 0.9f, 0.5f));
@@ -244,15 +195,10 @@ public sealed class ChairInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("ChairInPlay.Update");
-        if (made == null && making is { IsCompleted: true })
+        if (made == null)
         {
-            if (making.IsFaulted)
-            {
-                Debug.LogException(making.Exception);
-                enabled = false;
-                return;
-            }
-            Raise();
+            if (people.Ready(out bool failed)) Raise();
+            else if (failed) enabled = false;
         }
         if (made == null || HollowInWorld.Instance is not { Laid: true }) return;
         float seconds = Seconds, dt = GameClock.Step;
@@ -287,44 +233,10 @@ public sealed class ChairInPlay : MonoBehaviour
         folk.Step(dt, seconds, keeping, crew);
         chair.SetPositionAndRotation(Middle + folk.chair.at, folk.chair.Turned);
         chairSolid.enabled = !keeping.chair.carried && !keeping.Borne && keeping.chair.old != ChairOld.Shows;
-        if (drawn.Waits) drawn.Step();
-        else if (VillagerMeshes.Waits) VillagerMeshes.Step();
-        drawn.Begin();
-        solid.Clear();
-        faces.Clear();
-        var eye = cam.transform.position;
-        for (int i = 0; i < folk.now.Length; i++)
-        {
-            var n = folk.now[i];
-            if (!n.seen) continue;
-            n.at += Middle;
-            if (n.looks is { } looks) n.looks = looks + Middle;
-            float far = (n.at - eye).magnitude;
-            if (Whole(i, n, far, dt, eye)) drawn.Shadow(i, n, false);
-            else drawn.Person(i, n, false);
-            if (far > SolidFolk.Near || i == ChairFolk.Old && (keeping.Borne || keeping.Held(out var one) && one.who == Shared.Me)) continue;
-            solid.Add(n.at);
-            faces.Add(new FaceNear { at = n.at + Vector3.up * folk.people[i].frame.EyeHeight, turn = n.turn, size = 1f, who = i });
-        }
-        drawn.Draw(gameObject.layer);
-        SolidFolk.Stand(this, solid, faces);
+        people.Begin(Middle, cam.transform.position, dt);
+        for (int i = 0; i < folk.now.Length; i++) people.Person(i, folk.now[i], i <= ChairFolk.Child, i != ChairFolk.Old || !keeping.Borne && !(keeping.Held(out var one) && one.who == Shared.Me), i == ChairFolk.Old ? folk.old.live : null);
+        people.Draw(gameObject.layer);
         Says(dt);
-    }
-
-    bool Whole(int i, LiveNow n, float far, float dt, Vector3 eye)
-    {
-        string model = made.folk.people[i].row.model;
-        bool wanted = i <= ChairFolk.Child && far < WholeTo && made.near.ContainsKey(model) && VillagerMeshes.Wanted(model, false);
-        if (!whole.TryGetValue(i, out var body))
-        {
-            if (!wanted) return false;
-            whole[i] = body = new VillagerShown(transform, made.folk.people[i], made.near[model], made.rows, made.acting, look, ChairFolk.Seed + i, true);
-        }
-        body.Show(wanted);
-        if (!wanted) return false;
-        if (i == ChairFolk.Old) body.Lies(made.folk.old.live, Middle, eye, false);
-        else body.Step(n, GameClock.Time, dt, eye, false);
-        return true;
     }
 
     void Says(float dt)
@@ -345,7 +257,7 @@ public sealed class ChairInPlay : MonoBehaviour
                 speaks.Says(new TalkLine { kind = TalkKind.Reason, who = who, words = Said, moment = TalkSettings.Default.Moment(GameClock.World) }, made.folk.people[ChairFolk.Old].row, GameClock.Time, _ => Middle + made.folk.now[ChairFolk.Old].at + Vector3.up * Mouth);
             }
         }
-        speaks.Written(GameClock.Time, letters);
+        speaks.Written(GameClock.Time, people.letters);
     }
 
     void Light(float seconds)

@@ -136,7 +136,7 @@ public sealed class TownInWorld : MonoBehaviour
         Instance = this;
         var o = opening.Result;
         transform.position = o.corner;
-        (start, land, isle) = (o.town.start, o.town.land, o.isle);
+        (start, land, isle) = (RopeInPlay.Begins(o.town.start), o.town.land, o.isle);
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
         edge = new OverTheEdge(o.place.lostUnder);
@@ -233,7 +233,7 @@ public sealed class TownInWorld : MonoBehaviour
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
-        if (lift != null) lift.Take(LandCrew.Mine);
+        if (lift != null && !RopeInPlay.On) lift.Take(LandCrew.Mine);
         Moor();
         if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
     }
@@ -332,6 +332,7 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
+            if (RopeInPlay.On) RopeInPlay.Begin(transform);
             if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;
