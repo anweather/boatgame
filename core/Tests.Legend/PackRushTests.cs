@@ -104,6 +104,32 @@ public class PackRushTests
     }
 
     [Test]
+    public void TheyGoRoundTheSailorAtADistanceUntilTheyRush()
+    {
+        var settings = LegendSettings.Default;
+        float holds = settings.packRush * settings.turnSeconds + settings.knockReach;
+        int silences = 0;
+        foreach (var (isle, day) in Evenings)
+        {
+            var at = Beside(isle, day);
+            var rush = new PackRush(isle.pack, isle.range.narrow, settings);
+            double from = isle.range.WorldAt(day + 17.05 / 24.0);
+            for (double t = 0.0; t < 150.0; t += Dt)
+            {
+                float was = rush.Nearest(at);
+                var doing = rush.Doing;
+                rush.Step(from + t, Dt, 0f, new SailorNear { at = at }, out _);
+                if (doing != rush.Doing || doing != PackDoing.Clicking && doing != PackDoing.Silent) continue;
+                Assert.That(rush.Nearest(at), Is.GreaterThanOrEqualTo(Mathf.Min(was, holds) - 1e-3f), $"seed {isle.seed} day {day}");
+                if (doing != PackDoing.Silent || rush.Since < settings.silenceLeast - Dt) continue;
+                silences++;
+                Assert.GreaterOrEqual(rush.Nearest(at), holds, $"seed {isle.seed} day {day}: far enough off to turn");
+            }
+        }
+        Assert.Greater(silences, 0);
+    }
+
+    [Test]
     public void ATorchDeepWaterAndADeckKeepItOff()
     {
         foreach (var (isle, day) in Evenings.Take(4))

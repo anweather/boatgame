@@ -20,6 +20,7 @@ public static class NewVillage
     public const float KeepWithin = NewHomeRules.VillageRound, HearthWithin = 24f, HearthRound = 9f, LowestHome = NewHomeRules.LowestGround, ShoreWithin = 78f, LandingClear = 4f, WayHalf = 1.4f;
     public const float HomesApart = 2.6f, RingRound = 7.4f, MostStep = 0.3f, MostCut = 0.5f, MostWall = 1.2f, SteepestWay = 0.7f;
     public const int MostTries = 60, Shed = HomeVillageData.Shed, Works = 6;
+    public const float CampBanned = 4f, CampBannedCosts = 1000f;
     public const float ClimbsEasy = 0.35f, ClimbCosts = 12f;
     public const float QuayLong = 24f, QuayHalfWide = 2f, HeadlandFrom = 60f, HeadlandTo = 520f, HeadlandSea = 90f;
     public const float PathEvery = 4f;
@@ -80,7 +81,7 @@ public static class NewVillage
 
     public static NewVillagePlan Lay(ISettlementGround ground, int paidWorks = 0)
     {
-        var banned = new List<Vector2>[HomeVillageData.Huts.Length];
+        var banned = new List<Vector2>[HomeVillageData.Huts.Length + 1];
         for (int i = 0; i < banned.Length; i++) banned[i] = new List<Vector2>();
         NewVillagePlan best = null;
         for (int tries = 1; tries <= MostTries; tries++)
@@ -90,11 +91,14 @@ public static class NewVillage
             if (best == null || plan.faults.Count < best.faults.Count) best = plan;
             if (plan.faults.Count == 0) break;
             int at = AtFault(plan);
-            if (at < 0) break;
-            banned[at].Add(plan.village.huts[at].at);
+            if (at >= 0) banned[at].Add(plan.village.huts[at].at);
+            else if (ThroughTheCamp(plan) != null) banned[^1].Add(plan.camp.fire);
+            else break;
         }
         return best;
     }
+
+    static string ThroughTheCamp(NewVillagePlan plan) => plan.village.ways.Find(w => w.kind != HomeWayKind.Shore && w.Distance(plan.camp.fire) <= NewCamp.SailsOut)?.name;
 
     static int AtFault(NewVillagePlan plan)
     {
@@ -200,6 +204,7 @@ public static class NewVillage
                 if (kind == ThingKind.SleepingMat) plan.faults.Add($"no room for a mat in {plan.village.huts[hut].name}");
                 else plan.leftOut.Add($"{why} ({plan.village.huts[hut].name})");
             foreach (var (_, what) in Walked(plan.village)) plan.faults.Add(what);
+            if (ThroughTheCamp(plan) is { } name) plan.faults.Add($"{name}: through the camp");
             return plan;
         }
 
@@ -422,7 +427,7 @@ public static class NewVillage
             bool found = false;
             var at = landing;
             for (int loose = 0; loose < 4 && !found; loose++)
-                found = Spot(landing - site.toSea * 14f - site.Side * 16f, landing, NewCamp.Round, 0.3f, 0f, ShoreWithin + 10f * loose, NewCamp.TideLine, 1.6f + 1.2f * loose, out at);
+                found = Spot(landing - site.toSea * 14f - site.Side * 16f, landing, NewCamp.Round, 0.3f, 0f, ShoreWithin + 10f * loose, NewCamp.TideLine, 1.6f + 1.2f * loose, out at, also: p => banned[^1].Exists(b => (b - p).magnitude < CampBanned) ? CampBannedCosts : 0f);
             if (!found)
             {
                 plan.faults.Add("no ground for the camp by the landing");

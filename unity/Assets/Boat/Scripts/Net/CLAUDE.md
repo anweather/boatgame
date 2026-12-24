@@ -53,6 +53,12 @@ GameObjects, one player hosting.
   host's hitch of half a second left its clock half a second behind the network's; before B386 the crew member ran on
   meanwhile with the raft held at its last place, up to 1.5 m (2.11 m in one X28 run) off the host's at the same shared
   moment, and was then set back by the next anchor.
+- **One world for two friends** (`NetVersion`, `../World/SameWorld.cs`): a joiner sends its version and, when it has any, the switches that make its world;
+  the host refuses another version first, then another world, with one sentence saying what differs, how to start the same, and (after a mark the menu cuts off)
+  the switches themselves. The Play together page then has "Start again like your friend's" (`IPlayTogether.StartsLike`, `PauseMenu.StartLike`): the game saves, starts again with the
+  host's world and its own picture, and joins by the same code. **Why a running game cannot take the host's:** the home island is begun before the scene is there
+  and the switches are read once, as each class wakes. Only the names in `SameWorld.Same` are ever taken from a host. The refusal must stay under Netcode's 1,296 bytes, two a letter
+  (`SameWorld.MostSaid`). The host's made islands and pace need no refusal: they are followed. A reason Netcode writes itself (`[Disconnect Event]...`) is never shown.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
@@ -74,7 +80,7 @@ GameObjects, one player hosting.
   stall and step back by 0.08 to 0.14 m a frame for about 0.75 s. The sea is one sum of the seed and the shared clock on
   every machine, so two masters' seas differ only by what each takes for the sea's strength near its own eye (about 8 cm
   under her as they met in the `meet` run); nothing of it is eased. A load takes every boat back to the host
-  (`IPeers.TakeBoatsBack`).
+  (`IPeers.TakeBoatsBack`) and keeps them its own until it is done (`LetBoatsGo`; `DomainSteps`, #1573).
 - `NetBoat`: the machine that runs a boat (her owner) feels the water for her; the others get a moved copy and its
   sail, rudder, oars and water; also its spare and its cloth. Asks go to the owner (`SendTo.Owner`): a mooring, a
   jump, the spare, a broken mast, a meteor's blow. What the land keeps (a raft's booking, her post, the canoe's save)
@@ -281,10 +287,12 @@ stops only this clone's build, by its path, never another clone's.
   ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
   the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open
   sea, load (`Net/Runs/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
-  the canoe's metres from where she was saved.
+  the canoe's metres from where she was saved. The two copies' boats are compared too: it found that every load lashed the
+  canoe's outrigger 4 m off on her other side, since a load lets every lashing go and the float's place is in no save.
 - `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
   is from it after each and the boat each is aboard (`Net/Runs/NetSkipsTest`, which adds itself on `-net-test-skips`); the
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
+- `world` (60): the host has `-people -island-plants` and the joiner nothing: refused, told what differs and how to start the same, never together (`reports.world`).
 - `version` (60, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
   line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
   `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line. The two never play
@@ -335,12 +343,17 @@ stops only this clone's build, by its path, never another clone's.
   network's half is still tried (`Net/Runs/NetChafeTest`, `-net-test-chafe`; `NET CHAFE` lines: frayed, parted and whole
   as each sees them, and every second the wear, parted and the sail's `SheetParted`). `reports.chafe` fails it unless both
   see it fray, part with the sail flogging and come whole with the sail set again, and the joiner's hand knotted it and
-  the host logged the knot.
+  the host logged the knot. `chafefar` (200, #1579, `-net-test-chafe-far` as well): the raft 3.2 km off with the joiner alone
+  aboard, the host on the dock, so the joiner's machine runs her and the host wears her sheet by the pull it is told.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
   must strike (or run aground) on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
   `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
+- `reef` (240, #1575, #1577): the ship laid 45 m short of a hard reef 3.5 to 9 km off, the joiner aboard, the host on the
+  dock; the joiner's machine drives her on at 6.5 m/s, fills for 20 s, lays her in deep water, then the host comes to 300 m
+  and takes her over (`Net/Runs/NetReefTest`, `-net-test-reef`; `NET REEF` rows). `reports.reef` fails it unless both have
+  the same broken patches, the water rose and is the same on both, and nobody hears a strike again at the handover.
 - `farleave` (120, #1384): the host on the village's dock; the raft, with the joiner aboard, laid `NetFarLeaveTest.Out`
   (3.2 km) off it in open water, so the joiner's machine runs her; 10 s after it does, the joiner leaves the session. 3 s
   later the host counts its spawned boats and the raft's place, saves, and 3 s after reads the save back

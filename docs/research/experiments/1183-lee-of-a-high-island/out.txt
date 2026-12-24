@@ -1,0 +1,17 @@
+2832 lees: out to half the wind, straight across it, in 68 s in the middle case, 194 s in the worst twentieth; 0 over four minutes
+  seed 4, a hill of 28 m 95 km off (a city), wind toward 135, 10.0 heights: 224 s, 308 m, half as wide 346
+  seed 2, a hill of 62 m 24 km off (a city), wind toward 135, 10.0 heights: 220 s, 302 m, half as wide 392
+  seed 2, a hill of 62 m 24 km off (a city), wind toward 0, 10.0 heights: 220 s, 302 m, half as wide 358
+  seed 2, a hill of 62 m 24 km off (a city), wind toward 90, 10.0 heights: 220 s, 302 m, half as wide 310
+  seed 2, a hill of 62 m 24 km off (a city), wind toward 0, 10.1 heights: 218 s, 300 m, half as wide 358
+  seed 8, a hill of 25 m 14 km off, wind toward 135, 10.0 heights: 216 s, 298 m, half as wide 349
+  seed 8, a hill of 25 m 14 km off, wind toward 135, 8.0 heights: 216 s, 299 m, half as wide 349
+  seed 8, a hill of 25 m 14 km off, wind toward 0, 10.0 heights: 216 s, 298 m, half as wide 357
+  seed 8, a hill of 25 m 14 km off, wind toward 0, 8.0 heights: 216 s, 299 m, half as wide 357
+  seed 9, a hill of 65 m 22 km off, wind toward 90, 11.2 heights: 214 s, 293 m, half as wide 363
+  seed 4, a hill of 28 m 95 km off (a city), wind toward 135, 8.0 heights: 214 s, 295 m, half as wide 346
+  seed 9, a hill of 65 m 22 km off, wind toward 135, 11.2 heights: 214 s, 293 m, half as wide 363
+  seed 2, a hill of 314 m 1 km off (home), wind toward 135, 5.0 heights: 190 s, 259 m, half as wide 360
+  seed 2, a hill of 314 m 1 km off (home), wind toward 45, 5.0 heights: 190 s, 259 m, half as wide 326
+  seed 2, a hill of 314 m 1 km off (home), wind toward 0, 5.0 heights: 190 s, 259 m, half as wide 395
+  seed 5, a hill of 314 m 1 km off (home), wind toward 0, 5.0 heights: 188 s, 258 m, half as wide 395

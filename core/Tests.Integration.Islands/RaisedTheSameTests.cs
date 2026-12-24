@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit; a field added to a plan since and left empty is not told (AddedSince).
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,50 +38,50 @@ public class RaisedTheSameTests
 
     static readonly string[] Isles =
     {
-        "6799d42c8f54a723",
-        "1620d31378e0dcd2",
-        "842c5249bdbbe763",
-        "752e8ce1677083ab",
-        "056039da271ffc49",
-        "5bedb5f1dda8c47a",
-        "c2b1b7c58d8bdbd4",
-        "5cb5ea131ba65234",
-        "238a8037b68f76c9",
-        "65e3937fbc15f2ae",
-        "5802a77232d0cf6e",
-        "4f4d0c7269697d6e",
-        "d5059370e9aaaea0",
-        "d764cea9441ef1ad",
-        "505adfa816e686f1",
-        "520d45d6aa1f83a7",
-        "18be98546ad51140",
-        "91bc3171a18025ff",
-        "a7590deb069a76ee",
-        "9c2e48abcb3eaac5"
+        "491c01c9614af4b9",
+        "0a9b48335777f46b",
+        "5af5f495fa769af2",
+        "802c10b72c4400d8",
+        "7456cec18ce3d7b8",
+        "dc46f0aa0036aa51",
+        "ff615e4b727fc553",
+        "461b4c1641632fa2",
+        "a6a476e1e5a1ee11",
+        "8712280e57de8b16",
+        "1ab3b88501030f50",
+        "91954b44d089f41a",
+        "55ae79308077f3fc",
+        "6762519c52d33a94",
+        "31cd4ae70a3cf14c",
+        "9788ad7ab833a29d",
+        "e510930dce1091f8",
+        "14c80f8abeb473c7",
+        "1a51f129200cbdf8",
+        "b2c9981b7f416810"
     };
 
     static readonly string[] Cities =
     {
-        "52b44593109ab280",
-        "f1280680c5e7d86d",
-        "4b9f82ed45ff3f47",
-        "7e5b8a9de11d9a8a",
-        "0af829c585d89aa0",
-        "43e7339651676b26",
-        "3c9e0234e7f3262b",
-        "e398b1318370397e",
-        "577cf7bc1174d0fa",
-        "24ee7f127d938c6f",
-        "d2c701d933327e92",
-        "ccadc54649784e4d",
-        "395a07e7f99c90fd",
-        "84274f9b19950ada",
-        "f341c788c19409c7",
-        "740ef38d79d866dd",
-        "6060f96dc6213473",
-        "1b270bdd2ab98802",
-        "794113927421fca5",
-        "d42a590d254840fc"
+        "d97929699ca495f4",
+        "abbbeed13b4cfd85",
+        "df976c4b66439357",
+        "a431e2514eeaebe5",
+        "d8674bdd96d55322",
+        "a269b5dfa09ec90d",
+        "97186ae30d5a2098",
+        "0596444219e644de",
+        "eef015594d6f3a9a",
+        "47376446e5d53d87",
+        "6d80288c2b15c428",
+        "7e9f479088e17c3e",
+        "82a7ad36783f74b9",
+        "b35b6467c65d49c8",
+        "d9a53aeb14d0983e",
+        "bb6441cc5618420a",
+        "90515f7f8f2436d6",
+        "4e172313167409a7",
+        "cacd53a6fc08d2c1",
+        "12cff606ceafbdf6"
     };
 
     IslandWorld before;
@@ -183,9 +183,9 @@ public class RaisedTheSameTests
         readonly byte[] four = new byte[4];
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
-        static readonly (Type of, string field)[] AddedSince = { (typeof(Biome), nameof(Biome.palmsBelow)) };
+        static readonly (Type of, string field)[] AddedSince = { (typeof(RaisedIsland), nameof(RaisedIsland.raisedSteps)) };
 
-        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or ICollection { Count: 0 });
+        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or 0 or ICollection { Count: 0 });
 
         void Int(int v)
         {

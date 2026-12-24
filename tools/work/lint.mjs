@@ -153,7 +153,7 @@ export function unsafePrints(path, text) {
   return found;
 }
 export const unityBases = ['MonoBehaviour', 'NetworkBehaviour', 'ScriptableObject', 'StateMachineBehaviour', 'EditorWindow'];
-const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
+const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|GlobalKeyword\.Create|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
 
 export function unityClasses(texts, bases = unityBases) {
   const derived = new Set(bases);

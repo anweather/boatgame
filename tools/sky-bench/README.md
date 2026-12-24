@@ -61,11 +61,11 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   says the view, the weather at the eye, the seconds and every global left at zero.
 - `--weather humidity=0.5,overcast=0.6`: the weather held by hand, as a view gives it (`Sky.ForcedAt`). Its patches come from
   `Inputs/Perlin.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
-  than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
+  than the game puts it. `SKY_BENCH_BUILD` names another build folder.
 - With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
-  `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
-  shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
-- `--looks all`, or `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` (the sea bench adds its own three): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
+  `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. Several can draw at once, the
+  first time too: what they share (the inputs, the plain code, the shaders by what is in them) is made by one, whole, while the others wait. `--run <name>` keeps the run's folder.
+- `--looks` is `all` of itself, as the game draws them (D65); `none` is the sky of before (`-not all-looks`), or a few by name: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,sunset-blue,afterglow,moon-silver,fog-drifts` (the sea bench adds its own four); `cirrus-combed`, being made again, only by its name (`all,cirrus-combed`): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - With `cloud-fluff` on and the eye within 9 km of the forest island (`skyinputs.dll forest 0` prints where its top is), its peak's soft cap is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), with no peak under it and no overcast's shade on it.
   like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - `--month 0.03` (0 a full moon to 1 the next) holds the month; without it the moon is where the world's days put it. The moon and its light, the small moon, the stars and the night's glow are set as `Sky.NightSky` does.
@@ -75,6 +75,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
+- The shaders are read by the language's rules of 2018, as Unity reads them: both sides of `a ? b : f()` are worked out (until 2026-12-23 the bench read them by newer rules, which leave one out).
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
@@ -90,6 +91,20 @@ sunset, dusk, overcast, from above and in a storm; every look off at noon, sunse
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
 
+## Does it flicker as one turns (`flicker.mjs`, #1518)
+
+`node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the
+camera's turning, and how far each patch stands off the mean of the two, by degrees from the sun. 2 is just seen. The answer for a low sun's far clouds: `docs/research/looks/along-the-line/README.md`.
+
+## What a compiled variant holds (`cost.mjs`, #1647)
+
+`node tools/sky-bench/cost.mjs table [--before <another checkout's root>]` compiles what draws today's game and every look at noon, under a low sun and in a storm, and prints each shader's
+instructions and texture reads and, from Mesa's own compiler for AMD's cards (`cost.c`; no card needed, `RADV_FORCE_FAMILY` picks which), the registers, spills and cycles. An Apple card's compiler is another:
+read them as more or less. `cost.mjs variants` counts how many variants each pass's keyword lines make. About a minute on 4 cores.
+
+The bench compiles every mix of the sky's parts (`SkyParts.hlsl`) and draws with the one the game would (`partsIn`, by `SkyParts.cs`' own numbers); `SKY_BENCH_PARTS=all` draws with rays and lightning in whatever the sky,
+and `SEA_BENCH_KEYWORD=SEA_ALL` the sea with every look in, to hold the variants to one picture.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,
@@ -104,3 +119,9 @@ machine with Unity: it has never been run.
 `node --test tools/sky-bench/lib.test.mjs` (with the tools' tests): the passes taken out of their `.shader` files, the
 camera, the globals packed as the compiled block lays them out, the tone curve's numbers, the PNG and the dumper's
 code; none needs dxc, Vulkan or Unity.
+The bench's weather is the one the golden views were taken in: no fair start (`fairMinutes` 0) and a fog a day (`fogDays` 1), which a new world had until 2026-12-23. Take the two lines out of `Inputs/Program.cs` when the golden views are taken again.
+
+## Half-width numbers (`halves.mjs`, #1647)
+
+`node tools/sky-bench/halves.mjs <folder> [march|light|none]` writes a copy of the sky's shaders with 16-bit numbers in the clouds' march; draw it with `SKY_BENCH_HALF=1 SKY_BENCH_SHADERS=<folder>/Sky/Shaders`.
+`SKY_BENCH_HALF=1` makes every `half` of the sky's and the sea's shaders a true 16-bit number, as Unity's Unified precision model would. The answer: `docs/research/looks/look-only-what-is-there/README.md`.

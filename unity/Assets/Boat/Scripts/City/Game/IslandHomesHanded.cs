@@ -5,6 +5,6 @@ public static class IslandHomesHanded
     {
         if (IslandHomes.Islands != null) return;
         IslandHomes.Islands = seed => IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
-        IslandHomes.Sites = (seed, placed) => WorldSites.Make(seed, placed, eveningDoor: IslandWorld.Current.Options.eveningDoor);
+        IslandHomes.Sites = (seed, placed) => WorldSites.Make(seed, placed);
     }
 }

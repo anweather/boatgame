@@ -53,6 +53,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Attributes

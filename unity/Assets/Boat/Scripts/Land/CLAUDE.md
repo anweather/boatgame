@@ -224,7 +224,9 @@ mast, skip point, wash up, lost.
   `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
-- The player is held on the beach until the island's ground is made (it is still being made as the game starts).
+- The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then for the rest near by, 30 s
+  from the start at the most. Meanwhile one line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
+  the work done (`Islands.Work`: the steps made, raised and made solid), never with the clock. A game that opens elsewhere (`StartPlace.Eye`) keeps the 30 s: its ground is not the wreck's.
 - A crew member's machine follows the host's raft (`Castaway.Follow`): a host who loads a save from before the raft
   was built, or with fewer logs laid, takes the crew back to that (`Unbuild`, B16), not only onward; a host's jump
   takes the crew along aboard the raft; one who joins a crew whose raft is long built and gone is put aboard it,
@@ -256,7 +258,7 @@ the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if
 island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
 (Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
 forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
-The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
+The raft may cross (D34, amended 2026-12-23): nothing holds her back since the canoe was shelved and a world begins fair.
 `node tools/measure/boats/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
 the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
@@ -300,8 +302,8 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 - Blows from the moment you are wrecked, 1.6 straight for the village's dock
   (`IslandPlan.BreezeStrength`, the starting island's `villageWay`), whatever
-  the weather, until you have landed. 1.6 is what the world's own wind is there in its first six minutes (seed 1:
-  1.4 to 1.7), so the first crossing takes the same six minutes whenever it is made.
+  the weather, until you have landed. The world's own wind blows the same way as hard for its
+  first half hour (`Sky/FairStart`), so the first crossing takes the same six minutes whenever it is made.
 - Landed (B39): the raft tied to a dock post, or one of the crew on the home
   island's ground or the dock (`Castaway.Landed`; `BREEZE let go ... : <how>`
   in the log).

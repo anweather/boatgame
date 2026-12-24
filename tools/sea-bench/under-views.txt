@@ -1,0 +1,38 @@
+# The views under the water and at its line (under-views.mjs): name, beach (- the open sea), metres inland of the still water's line (negative: out to sea) and along it, depth under the surface there (negative: over it), way (sun, away, or degrees from inland on a beach), pitch, field of view, light, what else
+up-03        -     0    0    0.3   sun    40   70  noon   -
+up-2         -     0    0    2     sun    50   70  noon   -
+up-8         -     0    0    8     sun    50   70  noon   -
+up-20        -     0    0    20    sun    50   70  noon   -
+over-2       -     0    0    2     sun    89   90  noon   -
+sun-03       -     0    0    0.3   sun    0    70  morn   -
+sun-2        -     0    0    2     sun    5    70  morn   -
+sun-8        -     0    0    8     sun    5    70  morn   -
+sun-20       -     0    0    20    sun    5    70  morn   -
+away-2       -     0    0    2     away   0    70  morn   -
+away-20      -     0    0    20    away   0    70  morn   -
+down-2       -     0    0    2     sun    -89  70  noon   -
+low-2        -     0    0    2     sun    15   70  low    -
+low-8        -     0    0    8     sun    10   70  low    -
+moon-2       -     0    0    2     sun    30   70  moon   -
+wind-2       -     0    0    2     sun    35   70  wind   -
+wind-03      -     0    0    0.3   away   15   70  wind   -
+grey-2       -     0    0    2     sun    30   70  grey   -
+sand-03      home  -9   -18    0.3   0      -8   70  noon   -
+sand-2       home  -14  -18    2     0      -5   70  noon   -
+sand-down    home  -14  -18    1.2   0      -60  70  morn   -
+sand-up      home  -14  -18    2.5   180    40   70  noon   -
+sand-out     home  -20  12   1.5   180    0    70  morn   -
+lip-out      home  -84  20   0.5   180    -25  70  noon   -
+lip-2        home  -89  20   3     180    -5   70  noon   -
+lip-back     home  -100 20   8     0      8    70  morn   -
+lip-20       home  -112 20   20    0      15   70  noon   -
+raft         home  -21  6    2.6   56     30   70  noon   -
+raft-low     home  -21  6    2.6   56     30   70  low    -
+wake         -     0    0    3     0      25   80  noon   --boat 455.7,378.2,60,3
+line-over    home  -16  -18    -0.05 180    -6   70  noon   -
+line-half    home  -16  -18    0     180    -4   70  noon   -
+line-under   home  -16  -18    0.05  180    -2   70  noon   -
+line-shore   home  -16  -18    0     0      -2   70  morn   -
+line-open    -     0    0    0     sun    0    70  morn   -
+line-wind    -     0    0    0     away   0    70  wind   -
+drops        home  -16  -18    -0.6  0      0    70  noon   --since-up 0.35

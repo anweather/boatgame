@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the looks -all-looks turns on (AllLooks), and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
+// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the sky's and the sea's looks, on with no switch (AllLooks), and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
 public static class AllNew
 {
     public const string Flag = "-all-new", Without = "-not";
@@ -10,7 +10,6 @@ public static class AllNew
 
     public static readonly NewPart[] Parts =
     {
-        new("all-looks", "the new looks of the sky and the sea"),
         new("slow-sun", "the slow sun at dusk and dawn"),
         new("beach", "the beach and the shallows"),
         new("cay-made", "the island one wakes on, with the camp somebody left"),
@@ -21,6 +20,7 @@ public static class AllNew
         new("home-planted", "home's hill and woods planted as six places"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
+        new("wind-shadow", "the lee of a high island"),
         new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
@@ -28,6 +28,7 @@ public static class AllNew
         new("new-home", "the new home rising inside the Evening Door"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
+        new("song", "the old song and the great storm's sounds, which nothing in play asks for yet"),
         new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
         new("animals-ashore", "twelve kinds of animal on the planted islands"),
         new("whales", "a whale met half way across"),

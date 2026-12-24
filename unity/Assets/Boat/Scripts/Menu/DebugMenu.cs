@@ -32,7 +32,7 @@ public static class DebugMenu
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void PlaceRows() => MenuRows.Place(ViewRows, true, add => add(Settings.ThirdPerson ? "First person" : "Third person", ThirdPersonToggled));
 
-    static Vector2 Here(Camera cam) => new Vector2(cam.transform.position.x, cam.transform.position.z);
+    static Vector2 Here(Camera cam) => World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
 
     public static List<Row> Rows(System.Action advanced)
     {

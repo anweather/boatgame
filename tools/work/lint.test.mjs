@@ -37,6 +37,13 @@ test('a MaterialPropertyBlock made where a MonoBehaviour declares it is found, o
   assert.match(found[1].said, /Shader\.Find/);
 });
 
+test('a shader keyword made in a static field of a component is found: it killed the whole class as the scene made it', () => {
+  const text = 'using UnityEngine;\n\npublic partial class Foam : MonoBehaviour\n{\n    static readonly GlobalKeyword Drawn = GlobalKeyword.Create("FOAM");\n    static class CompiledIn\n    {\n        public static readonly GlobalKeyword Late = GlobalKeyword.Create("LATE");\n    }\n}\n';
+  const found = unityInitializers(path, text);
+  assert.deepEqual(found.map((f) => f.line), [5]);
+  assert.match(found[0].said, /GlobalKeyword\.Create/);
+});
+
 test('the same made in Awake, a plain class, a const, a property id and a string are not', () => {
   const text = [
     'using UnityEngine;',
