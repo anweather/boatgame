@@ -18,6 +18,9 @@ UNITY_INSTANCING_BUFFER_START(DeepFolks)
     UNITY_DEFINE_INSTANCED_PROP(float4, _FolkFeels)
     UNITY_DEFINE_INSTANCED_PROP(float4, _FolkTurns)
     UNITY_DEFINE_INSTANCED_PROP(float4, _FolkFlow)
+    #if defined(_DEEP_BEATS)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _FolkBeats)
+    #endif
 UNITY_INSTANCING_BUFFER_END(DeepFolks)
 
 struct FolkCorner

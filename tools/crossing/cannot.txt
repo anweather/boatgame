@@ -60,3 +60,6 @@ City/Game/Deep/DeepSolidMade.cs is written in and read from the deep's file besi
 City/Game/Deep/DeepPiece.cs lays a corner's bytes as Unity's card reads them, which a page does its own way
 City/Game/Deep/DeepOpened.cs lays a corner's bytes as Unity's card reads them on every worker, which a page does its own way
 City/Game/Deep/DeepFolkKept.cs reads the people's file beside the game, and a page has no files of its own
+LandPlan/Deep/ThirdKeeping.cs asks the slow sun for the hour (SlowSun), which clamps by .NET's own Math.Clamp on doubles, and is one with ThirdKeepingTold
+LandPlan/Deep/ThirdKeepingTold.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
+City/Game/Deep/ThirdFolk.cs shows what ThirdKeeping holds, which does not cross

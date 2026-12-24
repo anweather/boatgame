@@ -37,6 +37,7 @@ public sealed class HollowInWorld : MonoBehaviour
     double longest;
     static Vector3 Begins => ChairInPlay.On ? ChairInPlay.Begins : HollowLaying.Begins;
 
+    ChairInPlay chair;
     Vector3 lastStood = Begins;
 
     public bool Laid => laid != null && laid.Done;
@@ -185,7 +186,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Chair()
     {
-        var chair = ChairInPlay.Begin(transform);
+        chair = ChairInPlay.Begin(transform);
         dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 
@@ -210,7 +211,7 @@ public sealed class HollowInWorld : MonoBehaviour
     {
         nextLit = GameClock.Next(LitEvery);
         Footing();
-        float hour = ChairInPlay.Instance is { } chair ? chair.Hour : theSky.Here ? theSky.Hour : 12f, now = HollowLaying.Burn(hour);
+        float hour = chair != null ? chair.Hour : theSky.Here ? theSky.Hour : 12f, now = HollowLaying.Burn(hour);
         laid.At((int)HollowLaying.FolkAt(hour));
         laid.LakeInSight(city.lake == null || city.lake.From(eye) || WaysInWorld.LakeSeen);
         var sun = RenderSettings.sun;

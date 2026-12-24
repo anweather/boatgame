@@ -34,7 +34,11 @@ Recommended: yes. Two notes, and whoever answers puts the third in. It makes gre
 
 ## May a player hum back?
 
-Recommended: yes, later, and with no new button: an open hand held out to one of them is answered as a hum. Then a visitor can put the note in for the house that lacks one.
+Recommended: yes, as on the page `pages/the-third-note`: a hand closed over one's own breastbone, as high as one looks ([the third note](third-note.md)). It needs no new button.
+
+## Does one hum by looking or by the hand's height?
+
+Recommended: by looking. The other can be tried there with `#hand`: one then keeps one's eyes on whoever one sings to.
 
 ## Are the bells of air hung with dry kelp?
 

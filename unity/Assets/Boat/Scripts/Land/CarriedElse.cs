@@ -1,4 +1,4 @@
-// What the player has in both hands that is none of the loose things (the old one's chair in the hollow, -the-chair): whoever keeps such a thing says here that this player's hands are full of it, how many metres a second one goes with it, and where each player's hands are on it, their own and a friend's; the sailor and the loose things ask. It may also pull at one's feet (Steps), sit one down and keep one sitting, put one's feet where no ground is (stands), move the eyes a little (eyes), and tie a thread round a wrist (Wears): the rope of the city above the clouds does (-hold-the-rope). Nobody having said anything, nothing is asked.
+// What the player has in both hands that is none of the loose things (the old one's chair in the hollow, -the-chair; and one's own breastbone in the city under the sea, -the-third-note, where nothing is in the hand): whoever keeps such a thing says here that this player's hands are full of it, how many metres a second one goes with it, and where each player's hands are on it, their own and a friend's; the sailor and the loose things ask. It may also pull at one's feet (Steps), sit one down and keep one sitting, put one's feet where no ground is (stands), move the eyes a little (eyes), and tie a thread round a wrist (Wears): the rope of the city above the clouds does (-hold-the-rope). Nobody having said anything, nothing is asked.
 using UnityEngine;
 
 public sealed class CarriedElse
@@ -24,7 +24,17 @@ public sealed class CarriedElse
 
     public float Share(float walks) => Both ? Mathf.Min(1f, goes / Mathf.Max(walks, 0.01f)) : 1f;
 
-    public System.Func<int, int, Grip?> Holds;
+    readonly System.Collections.Generic.List<System.Func<int, int, Grip?>> all = new();
+
+    public void Holds(System.Func<int, int, Grip?> says) => all.Add(says);
+
+    public void Lets(System.Func<int, int, Grip?> says) => all.Remove(says);
+
+    public Grip? Of(int who, int hand)
+    {
+        foreach (var says in all) if (says(who, hand) is { } grip) return grip;
+        return null;
+    }
 
     public System.Func<Vector3, float, Vector3> Steps;
 
@@ -47,12 +57,17 @@ public sealed class CarriedElse
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Forget()
     {
-        Now.Holds = null;
-        Now.Steps = null;
-        Now.Wears = null;
-        Now.stands = null;
-        Now.eyes = Now.wants = Vector3.zero;
-        Now.sitsDown = Now.staysSeated = false;
-        Now.Carries(false, 0f);
+        Now.all.Clear();
+        Now.Unties();
+    }
+
+    public void Unties()
+    {
+        Steps = null;
+        Wears = null;
+        stands = null;
+        eyes = wants = Vector3.zero;
+        sitsDown = staysSeated = false;
+        Carries(false, 0f);
     }
 }

@@ -19,8 +19,13 @@ public sealed class DeepInWorld : MonoBehaviour
     public static bool Asked => CommandLine.Has(Flag);
 
     static readonly List<DeepExtra> Nothing = new();
-    static Task<DeepOpened> opening;
-    static Task<DeepFolkKept> gathering;
+    sealed class Reading
+    {
+        public Task<DeepOpened> opening;
+        public Task<DeepFolkKept> gathering;
+    }
+
+    static readonly Reading reading = new();
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -44,8 +49,8 @@ public sealed class DeepInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
     {
-        opening = null;
-        gathering = null;
+        reading.opening = null;
+        reading.gathering = null;
         if (!Asked) return;
         string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, Kept));
         if (!File.Exists(file))
@@ -54,9 +59,15 @@ public sealed class DeepInWorld : MonoBehaviour
             return;
         }
         string people = Path.Combine(Path.GetDirectoryName(file), DeepFolkKept.File_);
-        if (File.Exists(people)) gathering = LowWork.Run(() => DeepFolkKept.Read(people));
+        if (File.Exists(people)) reading.gathering = LowWork.Run(() => DeepFolkKept.Read(people));
         else Debug.LogError($"DEEP nobody lives there, no file {people}: node tools/make/deep.mjs file writes it");
-        opening = LowWork.Run(() => new DeepOpened(DeepKept.Read(file, () => GameClock.WorkerSeconds)));
+        bool third = ThirdInPlay.On;
+        reading.opening = LowWork.Run(() =>
+        {
+            var read = new DeepOpened(DeepKept.Read(file, () => GameClock.WorkerSeconds));
+            if (third) read.shapes.AddRange(ThirdShapes.All());
+            return read;
+        });
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null) add("Go to the city under the sea", () => Instance.StartCoroutine(Instance.ToTheBell()));
@@ -66,7 +77,7 @@ public sealed class DeepInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (opening == null) return;
+        if (reading.opening == null) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -99,7 +110,9 @@ public sealed class DeepInWorld : MonoBehaviour
     IEnumerator Start()
     {
         while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
-        if (CommandLine.Has(StartFlag)) yield return ToTheBell();
+        if (!CommandLine.Has(StartFlag)) yield break;
+        yield return ToTheBell();
+        if (ThirdInPlay.On && LandCrew.Mine is { } me) ThirdInPlay.ToTheChild(me, Lies);
     }
 
     public IEnumerator ToTheBell()
@@ -117,7 +130,7 @@ public sealed class DeepInWorld : MonoBehaviour
 
     void Opens()
     {
-        opened = opening.Result;
+        opened = reading.opening.Result;
         body = new DeepSwum(opened.kept.solid, transform.position);
         SwumPlace.Now = body;
         shown = Part<DeepShown>("Rock and houses");
@@ -142,11 +155,12 @@ public sealed class DeepInWorld : MonoBehaviour
     {
         foreach (int _ in shown.Laying(opened, body.ride.at, DeepRide.Ship)) yield return 1;
         foreach (int _ in grown.Laying(opened, transform, gameObject.layer)) yield return 2;
-        if (gathering == null) yield break;
-        var kept = gathering.Result;
-        var some = new DeepFolkShown(kept, opened.kept, gameObject.layer);
+        if (reading.gathering == null) yield break;
+        var kept = reading.gathering.Result;
+        var some = new DeepFolkShown(kept, opened.kept, gameObject.layer, ThirdInPlay.On);
         foreach (int _ in some.Laying()) yield return 3;
         (held, folk, people) = (new DeepHeld(kept, opened.kept), new DeepFolk(kept, opened.kept.solid), some);
+        if (ThirdInPlay.On) folk.third = ThirdInPlay.Begin(this, kept).Folk;
     }
 
     void Update()
@@ -154,7 +168,7 @@ public sealed class DeepInWorld : MonoBehaviour
         using var cost = Cost.Of("DeepInWorld.Update");
         if (opened == null)
         {
-            if (!opening.IsCompleted || gathering != null && !gathering.IsCompleted) return;
+            if (!reading.opening.IsCompleted || reading.gathering != null && !reading.gathering.IsCompleted) return;
             Opens();
         }
         if (laying != null) Lay();
@@ -197,6 +211,7 @@ public sealed class DeepInWorld : MonoBehaviour
         if (body.Rescue != null) folk.Helps(body.Rescue, GameClock.StepAtMost(0.1f));
         people.Draw(cam, eye, Lies, folk.about);
         held.Of(folk.about);
+        folk.third?.Things(held, eye);
         DeepFishes.All(held, folk.Pens, GameClock.Time, h, eye);
     }
 }

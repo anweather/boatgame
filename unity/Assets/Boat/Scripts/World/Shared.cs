@@ -69,6 +69,8 @@ public interface ISharedWorld
     void ChairHand(bool closes, Vector3 at, float yaw);
     void RopeSaid(float[] told);
     void RopeHand(int hands);
+    void ThirdText(string text);
+    void ThirdHummed(int hand, float ratio, float loud, double since);
 }
 
 public interface ISharedDoors
@@ -149,6 +151,14 @@ public sealed class Alone : ISharedWorld
     public void ChairHand(bool closes, Vector3 at, float yaw) { }
     public void RopeSaid(float[] told) { }
     public void RopeHand(int hands) { }
+    public void ThirdText(string text) { }
+    public void ThirdHummed(int hand, float ratio, float loud, double since) { }
+}
+
+public sealed class ThirdSaid
+{
+    public System.Action<string> told;
+    public System.Action<int, int, float, float, double> heard;
 }
 
 public static class Shared
@@ -212,6 +222,7 @@ public static class Shared
     public static System.Action<int, bool, Vector3, float> ChairAsked;
     public static System.Action<float[]> RopeTold;
     public static System.Action<int, int> RopeAsked;
+    public static readonly ThirdSaid Third = new();
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

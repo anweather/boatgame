@@ -69,7 +69,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = (who, hands) => keeping.Hand(who, (RopeHands)hands);
         Shared.RopeTold = told => arrived = told;
         var carried = CarriedElse.Now;
-        (carried.Holds, carried.Steps, carried.Wears) = (Grip, Steps, Wears);
+        carried.Holds(Grip);
+        (carried.Steps, carried.Wears) = (Steps, Wears);
         MenuRows.Place(Rows, true, add =>
         {
             if (this == null || LandCrew.Mine is not { } me) return;
@@ -83,7 +84,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = null;
         Shared.RopeTold = null;
         if (palm && LandCrew.Mine is { } me) me.PurseHand = -1;
-        CarriedElse.Forget();
+        CarriedElse.Now.Lets(Grip);
+        CarriedElse.Now.Unties();
         people?.Dispose();
         speaks.Dispose();
         if (netMesh != null) Destroy(netMesh);

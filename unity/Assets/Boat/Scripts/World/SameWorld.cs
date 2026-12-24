@@ -53,9 +53,11 @@ public static class SameWorld
         new("town", "a town in the sea", true),
         new("cap-town", "the town in the caps"),
         new("hollow", "the city in the cave"),
+        new("the-deep", "the city under the sea"),
         new("the-chair", "the chair in the Light"),
         new("hold-the-rope", "the rope in the city above the clouds"),
         new("hollow-ways", "the two ways to the city in the cave"),
+        new("the-third-note", "the third note of the city under the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("aboard", "a start aboard the raft"),
@@ -102,7 +104,7 @@ public static class SameWorld
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "the-deep-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead",
     };
 

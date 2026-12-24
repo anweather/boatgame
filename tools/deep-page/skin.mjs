@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), File = join(here, '../../unity/Assets/Boat/Scripts/City/Game/Shaders/DeepSkin.hlsl');
-const Words = [[/\bvec([234])\b/g, 'float$1'], [/\bmix\(/g, 'lerp('], [/\bfract\(/g, 'frac('], [/\batan\(/g, 'atan2('], [/\binversesqrt\(/g, 'rsqrt('], [/\bline\(/g, 'lineOf('], [/\bskinned\(/g, 'DeepSkinned('], [/\bnoise3\(/g, 'DeepSkinNoise('], [/\bhash3\(/g, 'DeepSkinHash('], [/\bcells\(/g, 'DeepSkinCells(']];
+const Words = [[/\bvec([234])\b/g, 'float$1'], [/#ifdef BEATS/g, '#ifdef _DEEP_BEATS'], [/\bmix\(/g, 'lerp('], [/\bfract\(/g, 'frac('], [/\batan\(/g, 'atan2('], [/\binversesqrt\(/g, 'rsqrt('], [/\bline\(/g, 'lineOf('], [/\bskinned\(/g, 'DeepSkinned('], [/\bnoise3\(/g, 'DeepSkinNoise('], [/\bhash3\(/g, 'DeepSkinHash('], [/\bcells\(/g, 'DeepSkinCells(']];
 
 const turned = (text) => Words.reduce((t, [from, to]) => t.replace(from, to), text).replace(/\bfloat[234]\((-?[\d.]+)\)/g, '$1');
 const own = (text) => text.replace(/^uniform /gm, 'static ').replace(/^const /gm, 'static const ');

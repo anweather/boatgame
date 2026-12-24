@@ -17,6 +17,7 @@ public sealed class DeepFolk
     DeepPerson met, grower, herder;
 
     public readonly List<DeepPerson> about = new();
+    public ThirdFolk third;
 
     public DeepPerson Met => met;
 
@@ -44,6 +45,7 @@ public sealed class DeepFolk
         about.Clear();
         foreach (var p in cast.souls)
         {
+            if (p.away) continue;
             Sleeps(p, h, eye, way);
             if (p.hasErrand && !p.asleep) Runs(p, time);
             about.Add(p);
@@ -56,6 +58,7 @@ public sealed class DeepFolk
             about.Add(cast.carried[i]);
         }
         Busy(time, h);
+        third?.Goes(dt, eye, about);
         foreach (var p in about) p.far = Vector3.Distance(p.now.at + Vector3.up, eye);
         Meets(eye, dt);
         foreach (var p in about) if (p.far < FolkTo) Lives(p, eye, dt);
@@ -67,10 +70,10 @@ public sealed class DeepFolk
         float turn = 0f, up = 0f;
         string act = Of(p).clips[p.act].act;
         var other = p == grower ? herder : p == herder ? grower : null;
-        bool looks = !p.asleep && Mathf.Abs(p.now.tilt) < 0.9f && act != Swimming && act != "darting" && act != "turning" && (other != null || p.far < LooksTo);
+        bool looks = !p.asleep && Mathf.Abs(p.now.tilt) < 0.9f && act != Swimming && act != "darting" && act != "turning" && !p.keeps && (other != null || p.gazes != null || p.far < LooksTo);
         if (looks)
         {
-            var to = Quaternion.Inverse(Turned(p.now)) * ((other != null ? other.now.at + Vector3.up * (Of(other).height * 0.92f) : eye) - p.now.at) - Vector3.up * Of(p).eyeHigh;
+            var to = Quaternion.Inverse(Turned(p.now)) * ((other != null ? other.now.at + Vector3.up * (Of(other).height * 0.92f) : p.gazes ?? eye) - p.now.at) - Vector3.up * Of(p).eyeHigh;
             int row = (int)DeepFolkTold.Rows(Of(p).clips[p.act], p.time).x;
             var faces = kept.Joint(Of(p), row, Head, Vector3.forward) - kept.Joint(Of(p), row, Head, Vector3.zero);
             turn = Mathf.Atan2(to.x, to.z) - Mathf.Atan2(faces.x, faces.z);
@@ -97,9 +100,11 @@ public sealed class DeepFolk
         p.feels = night ? DeepFeeling.Calm : p.usual;
     }
 
-    void Along(DeepPerson p, Vector3 at, Vector3 way, bool upright)
+    void Along(DeepPerson p, Vector3 at, Vector3 way, bool upright) => Along(p, Of(p), at, way, upright);
+
+    public static void Along(DeepPerson p, DeepFolkKept.Build b, Vector3 at, Vector3 way, bool upright)
     {
-        float high = Of(p).height * Middle;
+        float high = b.height * Middle;
         var w = way.normalized;
         p.now.yaw = Mathf.Atan2(w.x, w.z);
         p.now.tilt = upright ? 0f : -Mathf.Asin(Mathf.Clamp(w.y, -1f, 1f)) * 0.9f;
@@ -216,7 +221,7 @@ public sealed class DeepFolk
     void Meets(Vector3 eye, float dt)
     {
         DeepPerson p = null;
-        foreach (var s in cast.souls) if (s.far < (s.pose == DeepPose.Awaits ? AwaitsAt : MeetsAt) && !s.asleep && !Of(s).ours && (p == null || s.far < p.far)) p = s;
+        foreach (var s in cast.souls) if (!s.away && s.far < (s.pose == DeepPose.Awaits ? AwaitsAt : MeetsAt) && !s.asleep && !Of(s).ours && (p == null || s.far < p.far)) p = s;
         if (p != met)
         {
             if (met != null && !met.asleep)

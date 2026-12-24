@@ -3425,8 +3425,4 @@ and the sailing word follows once in brackets.
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
 
-**People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
-: The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
-  **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
-  low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
-  The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
+  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).

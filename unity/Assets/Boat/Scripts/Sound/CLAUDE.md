@@ -417,3 +417,5 @@ of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads 
 
 **The deep by ear (brief 336, nothing in the game plays it yet):** `DeepHearing` says what is left of each sound at a depth, an hour and a distance, `DeepRecipes` makes the sounds no free recording was found for, `ReefSpeaks`
 the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound.md` says what plays where; `node tools/deep-by-ear/rules.mjs` after a change to `DeepHearing`.
+
+**The third note (`-the-third-note` beside `-the-deep`, briefs 351 and 390):** `ThirdVoices` runs its throats live on the listener (`ThirdPlayed`, put there after `UnderEar` by `ThirdListener`) from what the city tells `ThirdEar`; `ThirdTone` is one throat's wave. The rules are in `LandPlan/Deep` (`ThirdNote`, `ThirdNoteLeft`, `ThirdKeeping`, `ReefChord`, `DeepHearing`): the city may not use this module. `docs/design/studies/390-the-third-note-in-the-game/`; `node tools/third-note/rules.mjs` after a change to the sums.

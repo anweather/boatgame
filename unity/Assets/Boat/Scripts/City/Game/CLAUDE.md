@@ -218,3 +218,8 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 - **The bell:** `DeepRide` (plain, `LandPlan/Deep`) says where it hangs and what a pull on its cord does; `DeepSwum` steps it and carries the body; `the-bell-in-the-game.md` beside the study says what is missing.
 - **The sun:** `DeepSunReach` (plain, `LandPlan/Deep`) says how deep it reaches, `DeepSunShown` hands it over; rock and houses throw no shade in the game's own shadow picture.
 - **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).
+
+### The third note (`-the-third-note` beside `-the-deep`, off; brief 390)
+
+`Deep/ThirdInPlay` is the thin component: one's closed empty hand hums (`ThirdHum`), `ThirdKeeping` (`../../LandPlan/Deep/`) says who is answered, `ThirdSung` what each throat hums by the world's clock, `ThirdFolk` who is seen. The host decides and tells a line of numbers (`Shared.Send.ThirdText`); each says how high they hum (`ThirdHummed`).
+**Gotchas:** a turn of one of the three is said `Ahead` of its moment, or a friend hears the chord late; a field added to `ThirdKeeping` goes into `Text` and `Read`; a new move goes into `tools/third-note/page/acts.js` and `folk.mjs`, and the people's file is made again. Builder's page and pictures: `docs/design/studies/390-the-third-note-in-the-game/`.

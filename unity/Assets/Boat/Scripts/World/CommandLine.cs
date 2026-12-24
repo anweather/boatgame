@@ -358,6 +358,7 @@ public static class CommandLine
         new("-trade", "city", "on (D66); -not trade: nothing can be earned or bought: the made village's board and stall are for the eye (it needs -home-village-made)"),
         new("-the-deep", "city", "off: no city stands under the sea (its file: node tools/make/deep.mjs file)"),
         new("-the-deep-start", "city", "off: a new game begins wrecked on the small island"),
+        new("-the-third-note", "city", "off: nobody in the city under the sea leaves a note free for one to hum (with -the-deep)"),
         new("-the-deep-try", "measure", "unset: no scripted player"),
         new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
         new("-town-hands", "city", "on (D66); -not town-hands: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),

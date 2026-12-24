@@ -178,7 +178,7 @@ export class Under {
     sure(L.pool.g, this.dry && this.dry !== 'open' ? Loud.pool : 0);
     sure(this.rooms.grotto.gain, p.grotto ?? 0);
     if (wet) {
-      const heart = Loud.heart * H.Heart(d) * (0.4 + 0.6 * Math.exp(-Math.max(0, t - this.since - 60) / 25)) + Loud.heart * 1.5 * (p.last ?? 0);
+      const heart = Loud.heart * H.Heart(d) * (0.4 + 0.6 * Math.exp(-Math.max(0, t - this.since - 60) / 25)) * (1 - 0.8 * (p.humming ?? 0)) + Loud.heart * 1.5 * (p.last ?? 0);
       if (heart > 0.004) this.every('heart', t, () => H.HeartApart(d) * (1 - 0.45 * (p.last ?? 0)), (at) => this.once('heart', at, heart));
       if (p.still) this.next.bubbles = t + 1.5;
       this.every('bubbles', t, (k) => 13 + 9 * luck(k, 1), (at, k) => this.once('bubbles', at, Loud.bubbles * (0.26 + 0.14 * luck(k, 2)), { rate: H.BubblePitch(d) * (0.75 + 0.5 * luck(k, 13)), hz: 800 + 900 * luck(k, 14), side: 0.4 * luck(k, 3) - 0.2 }));

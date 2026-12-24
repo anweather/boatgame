@@ -77,6 +77,9 @@ export class Heard {
     const now = this.air.currentTime;
     if (now - this.laid < 0.05) return;
     this.laid = now;
-    this.sounds.step(now + 0.03, placed(this.deep, this.longs, this.kept, { eye, yaw, time, dry, hour: this.hour, last }));
+    const p = placed(this.deep, this.longs, this.kept, { eye, yaw, time, dry, hour: this.hour, last });
+    if (this.hushed) for (const h of p.hums) h.loud *= this.hushed(h);
+    p.humming = this.humming ?? 0;
+    this.sounds.step(now + 0.03, p);
   }
 }
