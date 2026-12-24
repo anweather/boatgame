@@ -8,7 +8,7 @@ import { served } from '../walk-page/look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined);
 
-export async function begun({ size = [960, 540], film = null } = {}) {
+export async function begun({ size = [960, 540], film = null, rate = 12, keeps = () => true } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out-chair')), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await browser.newPage({ viewport: { width: size[0], height: size[1] } }), said = [];
   let filmed = 0, begins = 0;
   page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
@@ -37,10 +37,9 @@ export async function begun({ size = [960, 540], film = null } = {}) {
     };
     w.shows = () => {
       w.state.sees = 2;
-      frame(0.0001);
-      frame(0.0001);
+      frame(0);
+      frame(0);
     };
-    if (location.hash) w.state.at = 0;
   });
   if (film) mkdirSync(film, { recursive: true });
   const saves = async (to) => {
@@ -50,14 +49,15 @@ export async function begun({ size = [960, 540], film = null } = {}) {
   }, runs = async (seconds, keys = [], turns = 0, looks = 0) => {
     if (!film) return page.evaluate((a) => window.hollow.runs(...a), [seconds, keys, turns, looks]);
     begins += seconds;
-    const many = Math.max(1, Math.round(begins * 12 - filmed));
+    const many = Math.max(1, Math.round(begins * rate - filmed));
     for (let i = 0; i < many; i++) {
       await page.evaluate((a) => window.hollow.runs(...a), [seconds / many, keys, turns / many, looks / many]);
-      await saves(join(film, `${String(filmed++).padStart(5, '0')}.jpg`));
+      if (keeps(filmed)) await saves(join(film, `${String(filmed).padStart(5, '0')}.jpg`));
+      filmed++;
     }
   };
   const does = async (move) => {
-    const [name, much] = move.trim().split(/\s+/), n = Math.min(30, Math.max(-360, Number(much ?? 1)));
+    const [name, much] = move.trim().split(/\s+/), n = /^(turn|look)$/.test(name) ? Math.min(360, Math.max(-360, Number(much ?? 0))) : Math.min(30, Math.max(0, Number(much ?? 1)));
     if (name === 'walk') return runs(n, ['w']);
     if (name === 'run') return runs(n, ['w', 'run']);
     if (name === 'back') return runs(n, ['s']);
@@ -92,7 +92,7 @@ export async function begun({ size = [960, 540], film = null } = {}) {
     for (const k of ['x', 'z', 'yaw', 'oldX', 'oldZ', 'old', 'mood', 'warm', 'carried', 'holds', 'seated', 'atWall', 'given', 'times', 'late']) kept[k] = n(rule[k]);
     return { s: n(state.at), you: body.at.map(n), looks: n(state.yaw), spot: hall.at.map(n), sway: two && n(two.rule.sway), ...kept };
   });
-  return { page, does, saves, facts, said, close: async () => (await browser.close(), site.close()) };
+  return { page, filmed: () => filmed, does, saves, facts, said, close: async () => (await browser.close(), site.close()) };
 }
 
 async function serve(port) {

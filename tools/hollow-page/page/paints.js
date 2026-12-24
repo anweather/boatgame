@@ -279,7 +279,7 @@ void main() {
   light += handed(at, b) * hollow;
   light += skyTint * more.y * (0.75 + 0.25 * dot(b, vec3(0.0, 1.0, 0.0)));
   light += sunTint * more.z * (0.8 + 0.2 * dot(b, n));
-  float direct = sunned(at, n), face = dot(b, sunWay);
+  float direct = sunned(at, n), face = dot(kind < 2 ? mix(n, b, 0.4) : b, sunWay);
   if (kind == 5) light += sunTint * direct * (max(face, 0.0) + 0.42 * max(-dot(n, sunWay), 0.0) + 0.1);
   else light += sunTint * direct * max(face, 0.0);
   float outdoors = 1.0 - smoothstep(-152.0, -134.0, at.z);

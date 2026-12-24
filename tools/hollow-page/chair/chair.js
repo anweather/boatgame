@@ -4,7 +4,7 @@ import { line, niche } from './laid.js';
 import { ChairForTwo$, HollowChair$ as Rule } from './rules-chair.js';
 
 const Old = { Sits: 0, Rises: 1, Stands: 2, Goes: 3, Lowers: 4, Shows: 5 }, Hand = { Nothing: 0, Arm: 1, Chair: 2, Down: 3, Seat: 4 }, Mood = { Dark: 0, Coming: 1, Basks: 2, Gone: 3, Laughs: 4, Still: 5 };
-const Quay = [-31.3, 27.7, -1.36], Begins = [[-43, 1.6, 31.9], [0.97, -0.03, -0.25]], Beam = 22.1, Lift = 0.5, Round = 0.44, Said = 'Go on. I have had eleven thousand.';
+const Quay = [-31.3, 27.7, -1.36], Begins = [[-36.6, 1.6, 29.8], [0.95, -0.1, -0.29]], Beam = 22.1, Lift = 0.5, Round = 0.44, Said = 'Go on. I have had eleven thousand.';
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), turn = (a, b) => ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, nearer = (a, b, by) => a + (b - a) * Math.min(1, by);
 
 function lightens(folk) {
@@ -39,6 +39,7 @@ export class Chair {
       hall.open = Rule.Open(minutes);
       hall.share = minutes < 0 ? hall.open : 0.05 * hall.open + 0.95 * hall.open * (1 - Rule.Closed(minutes)) ** 1.4;
     };
+    Object.assign(life, { hurries: 'the first street', keeps: -1.1, until: 23, stays: (p, minutes) => p.role === 'old' && minutes < -19.6 });
     life.strays = (at, side, own) => this.strays(at, side, own);
     life.parts = (p, want) => this.parts(p, want);
     this.again();
@@ -168,7 +169,7 @@ export class Chair {
 
   parts(p, want) {
     const { rule, state, body } = this, { at } = p.f, minutes = Rule.Minutes(state.at), out = { want, now: false };
-    if (minutes > Rule.ClosesFrom - 1.5 && minutes < 23) {
+    if (minutes > Rule.ClosesFrom - 1.5 && minutes < 24) {
       const s = Math.sin(Rule.SeatFaces), c = Math.cos(Rule.SeatFaces);
       let dx = want[0] - this.wall[0], dz = want[1] - this.wall[2], on = dx * s + dz * c, aside = dx * c - dz * s;
       if (on < 3.4) on = 3.4 + Math.abs(on - 3.4) * 0.45;
@@ -184,7 +185,7 @@ export class Chair {
     let by = both ? Rule.Aside(at[0], at[2], body.at[0], body.at[2], way[0], way[1], 3.4, this.two ? 1.9 : 1.25) : null;
     if (!by || (!by.x && !by.y)) {
       by = null;
-      for (const [x, z, r] of [[rule.x + Math.sin(rule.yaw) * 0.5, rule.z + Math.cos(rule.yaw) * 0.5, 1.5], [rule.oldX, rule.oldZ, 0.85], [body.at[0], body.at[2], rule.seated ? 1.5 : 0.8], [(body.at[0] + rule.oldX) / 2, (body.at[2] + rule.oldZ) / 2, Math.hypot(body.at[0] - rule.oldX, body.at[2] - rule.oldZ) < 3.4 ? 0.95 : 0]]) {
+      for (const [x, z, r] of [[rule.x + Math.sin(rule.yaw) * 0.5, rule.z + Math.cos(rule.yaw) * 0.5, 1.5], [rule.oldX, rule.oldZ, 0.85], [body.at[0], body.at[2], rule.seated ? 1.5 : 1.05], [this.wall[0], this.wall[2], 1.5], ...[-2, 2].map((u) => [this.wall[0] + Math.cos(Rule.SeatFaces) * u, this.wall[2] - Math.sin(Rule.SeatFaces) * u, 1.1]), [(body.at[0] + rule.oldX) / 2, (body.at[2] + rule.oldZ) / 2, Math.hypot(body.at[0] - rule.oldX, body.at[2] - rule.oldZ) < 3.4 ? 0.95 : 0]]) {
         const d = Math.hypot(at[0] - x, at[2] - z), w = Math.hypot(out.want[0] - x, out.want[1] - z);
         if (d < r) by = { x: ((at[0] - x) / (d || 1)) * (r + 0.1 - d), y: ((at[2] - z) / (d || 1)) * (r + 0.1 - d) };
         else if (w < r) out.want = [x + ((out.want[0] - x) / (w || 1)) * (r + 0.15), z + ((out.want[1] - z) / (w || 1)) * (r + 0.15)];
@@ -238,7 +239,8 @@ export class Chair {
     this.says(minutes, dt);
     const shut = Rule.Closed(minutes) * Rule.Open(minutes), s = Math.sin(Rule.SeatFaces), c = Math.cos(Rule.SeatFaces);
     this.glow = shut > 0.01 ? [this.wall[0] + s * 0.7, this.wall[1] + Math.max(0.6, Math.min(4.6, Rule.Climbed(minutes) * 0.5 + 2.4)), this.wall[2] + c * 0.7, 9 * shut * Math.min(1, (Rule.WallHigh + 0.4 - Rule.Climbed(minutes)) / 3)] : null;
-    return { people, loose: [this.chairAt, ...this.still] };
+    const h = this.old.head, y = this.old.yaw, lamps = h && Rule.Open(minutes) < 0.5 ? [[h[0] - Math.cos(y) * 0.24, h[1] - 0.2, h[2] + Math.sin(y) * 0.24, 0.5]] : [];
+    return { people, lamps, loose: [this.chairAt, ...this.still] };
   }
 
   poses(dt, minutes, eye) {
@@ -258,7 +260,7 @@ export class Chair {
     } else if (seatedNow) {
       f.time += dt;
       f.share = Math.min(1, f.share + dt * 1.5);
-      const { mood } = rule, warm = soft(rule.warm), sun = Math.max(-0.75, Math.min(0.75, turn(f.yaw, Rule.SunYaw(minutes)))), asks = (mood === Mood.Gone || mood === Mood.Dark) && far < 5 && !rule.seated;
+      const { mood } = rule, warm = soft(rule.warm), sun = Math.max(-0.75, Math.min(0.75, turn(f.yaw, Rule.SunYaw(minutes)))), asks = (mood === Mood.Gone || mood === Mood.Dark) && far < 9 && !rule.seated;
       f.does(mood === Mood.Still ? 'chin in hand, on a seat' : 'hands in the lap, on a seat', 0, 0.45);
       lean = 0.25 - 1.15 * warm;
       if (warm > 0.02) {
@@ -278,7 +280,7 @@ export class Chair {
         reach = [null, hand(0.07, 0.27, 1.0 + 0.012 * shakes)];
       } else if (asks) {
         head = [Math.max(-1.1, Math.min(1.1, toYou)), 0.2];
-        const u = soft((5 - far) / 1.2) * (mood === Mood.Gone ? soft((rule.dark - Rule.Notices) / 0.8) : 1), a = f.yaw + Math.max(-1.2, Math.min(1.2, toYou)), to = [f.at[0] + Math.sin(a) * 0.62, f.at[1] + 1.02 + 0.03 * Math.sin(this.clock * 2.4), f.at[2] + Math.cos(a) * 0.62], lap = hand(side ? 0.12 : -0.12, 0.3, 0.62), mine = to.map((v, i) => lap[i] + (v - lap[i]) * u);
+        const u = soft((9 - far) / 1.2) * (mood === Mood.Gone ? soft((rule.dark - Rule.Notices) / 0.8) : 1), a = f.yaw + Math.max(-1.2, Math.min(1.2, toYou)), to = [f.at[0] + Math.sin(a) * 0.62, f.at[1] + 1.02 + 0.03 * Math.sin(this.clock * 2.4) + (far > 3 ? 0.3 + 0.1 * Math.sin(this.clock * 5) : 0), f.at[2] + Math.cos(a) * 0.62], lap = hand(side ? 0.12 : -0.12, 0.3, 0.62), mine = to.map((v, i) => lap[i] + (v - lap[i]) * u);
         reach = side ? [null, mine] : [mine, null];
         palms = 1.6 * u;
         if (mood === Mood.Gone) {
@@ -296,12 +298,15 @@ export class Chair {
       this.gait(f, dt);
       lean = 0.55;
       if (rule.old === Old.Stands) {
-        if (rule.holds) reach = [this.arm(0, 1.04)?.[0] ?? null, null];
+        const still = (this.gaits.get(f)?.pace ?? 1) < 0.12;
+        this.stood = still ? (this.stood ?? 0) + dt : 0;
+        const goal = Math.max(-1.3, Math.min(1.3, turn(f.yaw, Math.atan2(Math.max(-8, this.hall.at[0]) - f.at[0], this.hall.at[2] - f.at[2])))), shows = rule.holds && minutes < 14 && this.stood > 0.3 && this.stood < 7;
+        if (rule.holds) reach = [this.arm(0, 1.04)?.[0] ?? null, shows ? [f.at[0] + Math.sin(f.yaw + goal) * 0.62, f.at[1] + 1.22, f.at[2] + Math.cos(f.yaw + goal) * 0.62] : null];
         else if (far < 9) {
           const a = f.yaw + Math.max(-0.8, Math.min(0.8, toYou));
           reach = [null, [f.at[0] + Math.sin(a) * 0.5, f.at[1] + 1.1, f.at[2] + Math.cos(a) * 0.5]];
         }
-        head = [Math.max(-0.8, Math.min(0.8, rule.holds ? toYou * 0.4 : toYou)), 0.1];
+        head = [Math.max(-0.8, Math.min(0.8, rule.holds ? (shows && Math.sin(this.clock * 1.6) < 0.4 ? goal : toYou * 0.5) : toYou)), 0.1];
       } else if (rule.old === Old.Shows) {
         const chair = rule.seated ? 0 : Math.sin(this.clock * 1.9) > 0, a = rule.seated ? null : chair ? [rule.x, 3.55, rule.z] : [body.at[0], body.at[1] + 1.25, body.at[2]], d = a && Math.hypot(a[0] - f.at[0], a[1] - f.at[1] - 1.25, a[2] - f.at[2]);
         this.points = this.points ?? [f.at[0], f.at[1] + 0.9, f.at[2]];

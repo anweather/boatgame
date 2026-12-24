@@ -268,6 +268,7 @@ export function frame(dt, exact) {
     const more = chair.step(dt, minutes, eye);
     alive.people.push(...more.people);
     alive.loose.push(...more.loose);
+    alive.carried.unshift(...more.lamps);
   }
   if (state.blind) return null;
   const share = chair ? 0.75 * hall.share + 0.25 * hall.open : Math.max(0, Math.min(1, (20.5 - Math.abs(minutes)) / 3));

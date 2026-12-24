@@ -12,7 +12,7 @@ public sealed class HollowChair
     public const float Before = 120f, Lasts = 190f, After = 120f, From = -20f, To = 20f, EarlyFrom = -45f, LateTo = 45f;
     public const float RiseTakes = 2.4f, LowerTakes = 1.7f, OldPace = 1.05f, CarryPace = 1.05f, Sleeve = 2.1f, Again = 1.25f, Comes = 9f, Tether = 2.6f, Tires = 14f, ArmLong = 2.5f, Cone = 0.72f;
     public const float HoldsAhead = 0.55f, SetsAhead = 0.95f, Shuffle = 1.25f, Enough = 1.05f, ShuffleTakes = 1.2f, HeadHigh = 1.12f, Warms = 0.9f, Cools = 0.55f, Laughing = 5f, Notices = 1.6f;
-    public const float SeatX = 26f, SeatZ = 19.6f, SeatFaces = 3.665f, SeatNear = 2.1f, GivesNear = 4.6f, WallBehind = 0.62f, WallHigh = 4.6f, GivesFrom = 11f;
+    public const float SeatX = 26f, SeatZ = 22.1f, SeatFaces = 3.665f, SeatNear = 2.1f, GivesNear = 6.4f, WallBehind = 0.62f, WallHigh = 4.6f, GivesFrom = 12.4f;
     public const float ClosesFrom = 15.6f, ClosesTo = 17.8f, ClimbsFrom = 17.2f, ClimbsTo = 19.95f, SlitHalf = 0.62f, NearHead = 1.1f;
     public const float Floor = 3f, NoonX = 8f;
 
@@ -111,7 +111,8 @@ public sealed class HollowChair
     {
         if (seated) return ChairHand.Nothing;
         if (carried) return ChairHand.Down;
-        bool toChair = Within(youX, youZ, lookYaw, x, z), toOld = Within(youX, youZ, lookYaw, oldX, oldZ);
+        float arm = old == ChairOld.Shows ? ArmLong * 1.4f : ArmLong;
+        bool toChair = Within(youX, youZ, lookYaw, x, z, arm), toOld = Within(youX, youZ, lookYaw, oldX, oldZ, arm);
         if (old == ChairOld.Shows) return toChair || toOld ? ChairHand.Seat : ChairHand.Nothing;
         if (old == ChairOld.Sits) return toOld ? ChairHand.Arm : ChairHand.Nothing;
         if (old == ChairOld.Rises || old == ChairOld.Lowers) return ChairHand.Nothing;
@@ -119,10 +120,10 @@ public sealed class HollowChair
         return toOld && !holds ? ChairHand.Arm : ChairHand.Nothing;
     }
 
-    static bool Within(float youX, float youZ, float lookYaw, float px, float pz)
+    static bool Within(float youX, float youZ, float lookYaw, float px, float pz, float arm)
     {
         float far = Apart(youX, youZ, px, pz);
-        return far < ArmLong && (far < 0.5f || (Mathf.Sin(lookYaw) * (px - youX) + Mathf.Cos(lookYaw) * (pz - youZ)) / far > Cone);
+        return far < arm && (far < 0.5f || (Mathf.Sin(lookYaw) * (px - youX) + Mathf.Cos(lookYaw) * (pz - youZ)) / far > Cone);
     }
 
     public ChairHand Takes(float youX, float youZ, float lookYaw)
@@ -212,7 +213,7 @@ public sealed class HollowChair
         else if (old == ChairOld.Stands) Stands(dt, youX, youZ, youYaw, minutes);
         else if (old == ChairOld.Goes) Goes(dt, minutes);
         else if (old == ChairOld.Lowers) Lowers();
-        else Shows(dt);
+        else Shows(dt, youX, youZ);
         if (old != ChairOld.Sits) warm = Mathf.Max(0f, warm - dt * Cools);
     }
 
@@ -257,7 +258,7 @@ public sealed class HollowChair
         }
         if (Gives(minutes))
         {
-            if (Walks(dt, x + Mathf.Cos(yaw) * 1.2f + Mathf.Sin(yaw) * 0.1f, z - Mathf.Sin(yaw) * 1.2f + Mathf.Cos(yaw) * 0.1f, 0.05f)) Does(ChairOld.Shows);
+            if (Walks(dt, x - Mathf.Cos(yaw) * 1.2f + Mathf.Sin(yaw) * 0.15f, z + Mathf.Sin(yaw) * 1.2f + Mathf.Cos(yaw) * 0.15f, 0.05f)) Does(ChairOld.Shows);
             return;
         }
         float s = Mathf.Sin(yaw), c = Mathf.Cos(yaw), dx = oldX - x, dz = oldZ - z, ahead = dx * s + dz * c, aside = dx * c - dz * s;
@@ -279,9 +280,10 @@ public sealed class HollowChair
         mood = ChairMood.Coming;
     }
 
-    void Shows(float dt)
+    void Shows(float dt, float youX, float youZ)
     {
-        oldYaw += Turn(oldYaw, seated ? yaw : yaw + 0.9f) * Mathf.Min(1f, dt * 3f);
+        float toYou = Mathf.Atan2(youX - oldX, youZ - oldZ);
+        oldYaw += Turn(oldYaw, seated ? yaw + Turn(yaw, toYou) * 0.55f : toYou) * Mathf.Min(1f, dt * 3f);
     }
 
     void Sits(float dt, float minutes)

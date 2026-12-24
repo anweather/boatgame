@@ -129,7 +129,7 @@ public class HollowChairTests
         for (float t = 40f; t < 320f; t += Dt)
         {
             float m = HollowChair.Minutes(t), spot = HollowSun.Spot(Mathf.Max(m, HollowChair.From), HollowChair.Floor).x;
-            bool last = m > 7f;
+            bool last = m > 8f;
             float goalX = last ? HollowChair.SeatX : Mathf.Min(spot + before, 20f), goalZ = last ? HollowChair.SeatZ : 21.8f, toX, toZ;
             if (c.carried)
             {
@@ -154,7 +154,7 @@ public class HollowChairTests
         }
         Assert.IsTrue(c.given, $"{c.old} {c.mood} at {c.x}, {c.z}");
         Assert.AreEqual(seats, c.times + 1);
-        Assert.Less(gave, 17f, "in time to sit in it");
+        Assert.Less(gave, 17.5f, "in time to sit in it");
         Assert.AreEqual(0, c.late);
     }
 
@@ -163,7 +163,7 @@ public class HollowChairTests
     {
         var c = SetAt(HollowChair.SeatX - 3.4f, HollowChair.SeatZ, 4f, 5f, out _);
         Assert.IsFalse(c.atWall);
-        for (int i = 0; i < 240; i++) c.Step(Dt, 22f, 17f, 0f, 12f);
+        for (int i = 0; i < 240; i++) c.Step(Dt, 22f, 17f, 0f, 13f);
         Assert.AreEqual(ChairOld.Shows, c.old);
         Assert.AreEqual(ChairHand.Seat, c.Takes(c.x - 1f, c.z, Mathf.PI / 2f));
         Assert.IsTrue(c.given);
@@ -175,7 +175,7 @@ public class HollowChairTests
         float wx = HollowChair.SeatX - Mathf.Sin(HollowChair.SeatFaces) * HollowChair.WallBehind, wz = HollowChair.SeatZ - Mathf.Cos(HollowChair.SeatFaces) * HollowChair.WallBehind;
         float At(float up, float m) => HollowChair.Lit(wx, HollowChair.Floor + up, wz, m);
         Assert.AreEqual(1f, HollowChair.Lit(HollowChair.SeatX, 4.1f, HollowChair.SeatZ, 15.5f), 1e-3f);
-        Assert.AreEqual(1f, HollowChair.Lit(HollowChair.SeatX - 3f, 3f, 21f, 15.5f), 1e-3f);
+        Assert.AreEqual(1f, HollowChair.Lit(HollowChair.SeatX - 3f, 3f, 22f, 15.5f), 1e-3f);
         Assert.AreEqual(0f, HollowChair.Lit(HollowChair.SeatX - 3f, 3f, 21f, 18f));
         Assert.AreEqual(1f, At(3f, 18f), 1e-3f);
         float was = -1f;
