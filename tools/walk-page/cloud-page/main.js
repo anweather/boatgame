@@ -62,7 +62,7 @@ function told() {
   worst = [];
   if (!('debug' in asked)) return;
   const card = gl.getExtension('WEBGL_debug_renderer_info');
-  $('debug').textContent = [`${middle.toFixed(1)} ms a frame, the slowest of 60: ${sorted[59].toFixed(1)}`, `the card's own time: ${clouds.gpu ? `${clouds.gpu.toFixed(2)} ms` : 'not told by this browser'}`, `step: ${Ladder[clouds.step].name} (${clouds.step + 1} of ${Ladder.length})`, `rays a frame ${r.traced}, kept ${r.kept.join(' x ')}, shown ${r.shown.join(' x ')}`, `made ready in ${(clouds.took / 1000).toFixed(1)} s; the march's shader in ${(clouds.spent.trace / 1000).toFixed(1)} s`, card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : ''].join('\n');
+  $('debug').textContent = [`${middle.toFixed(1)} ms a frame, the slowest of 60: ${sorted[59].toFixed(1)}`, `the card's own time: ${clouds.gpu ? `${clouds.gpu.toFixed(2)} ms` : 'not told by this browser'}`, `step: ${Ladder[clouds.step].name} (${clouds.step + 1} of ${Ladder.length})`, `rays a frame ${r.traced}, kept ${r.kept.join(' x ')}, shown ${r.shown.join(' x ')}`, `the sky stood in ${(clouds.took / 1000).toFixed(1)} s; shaders over half a second: ${Object.entries(clouds.spent).filter(([, t]) => t > 500).map(([n, t]) => `${n} ${(t / 1000).toFixed(1)} s`).join(', ') || 'none'}${clouds.come ? '' : '; the clouds are on their way'}`, card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : ''].join('\n');
 }
 
 let held = null;
@@ -98,6 +98,7 @@ async function starts() {
   platform = new Platform(gl);
   await clouds.begins(state.weather, state.moon);
   clouds.took = performance.now() - began;
+  if (asked.settle) await clouds.marching(state.eye + Eyes);
   if ('step' in asked) clouds.forced = Number(asked.step);
   window.held = state;
   if (asked.settle) {
