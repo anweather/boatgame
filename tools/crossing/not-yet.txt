@@ -536,6 +536,7 @@ IslandMaker/City/Quarters/BoneTownSums.cs
 IslandMaker/City/Quarters/BoneTownWorks.cs
 IslandMaker/City/Quarters/BoneTownYards.cs
 IslandMaker/City/RookeryFace.cs
+IslandMaker/City/RookeryFacePaint.cs
 IslandMaker/City/RookeryHutKit.cs
 IslandMaker/City/RookeryKit.cs
 IslandMaker/City/RookeryLandingKit.cs
@@ -543,6 +544,7 @@ IslandMaker/City/RookeryLandingWorks.cs
 IslandMaker/City/RookeryLiftKit.cs
 IslandMaker/City/RookeryParts.cs
 IslandMaker/City/RookeryRooms.cs
+IslandMaker/City/RookeryWalls.cs
 IslandMaker/City/SaltCityBuildings.cs
 IslandMaker/City/SaltCityPieces.cs
 IslandMaker/City/SaltCityShops.cs
@@ -953,7 +955,6 @@ LandPlan/RockClearance.cs
 LandPlan/RockFade.cs
 LandPlan/RockFalls.cs
 LandPlan/RockHold.cs
-LandPlan/RockKept.cs
 LandPlan/RockKind.cs
 LandPlan/RockSettling.cs
 LandPlan/RockSkin.cs
@@ -964,7 +965,6 @@ LandPlan/TownSpots.cs
 LandPlan/WallMaking.cs
 LandPlan/WallPiece.cs
 LandPlan/WallSets.cs
-LandPlan/WorkKept.cs
 LandPlan/WornRock.cs
 Legend/DinosaurIsle.cs
 Legend/DinosaurRange.cs

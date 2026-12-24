@@ -108,7 +108,8 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     {
         float2 big = RockStones(p.xz / 1.7 + 0.35 * patch), small = RockStones(p.xz / 0.6 + 9.0);
         float lying = saturate(n.y * 2.2 - 0.9), seenBig = RockSeen(1.7, footprint) * lying, seenSmall = RockSeen(0.6, footprint) * lying;
-        stony = lerp(1.0, (0.74 + 0.3 * smoothstep(0.0, 0.4, big.x)) * (0.82 + 0.3 * big.y), seenBig) * lerp(1.0, (0.5 + 0.55 * smoothstep(0.0, 0.35, small.x)) * (0.75 + 0.45 * small.y), 0.8 * seenSmall);
+        stony = lerp(1.0, (0.74 + 0.3 * smoothstep(0.0, 0.4, big.x)) * (0.82 + 0.3 * big.y), seenBig) *
+            * lerp(1.0, (0.5 + 0.55 * smoothstep(0.0, 0.35, small.x)) * (0.75 + 0.45 * small.y), 0.8 * seenSmall);
         c = lerp(old, pale, 0.12 + 0.3 * big.y * seenBig) * (0.6 + 0.28 * tone + 0.25 * patch) * lerp(1.0, 0.68 + 0.36 * smoothstep(0.0, 0.5, big.x), seenBig);
         c *= lerp(1.0, (0.7 + 0.5 * small.y) * (0.7 + 0.36 * smoothstep(0.0, 0.35, small.x)), 0.7 * seenSmall);
         c = lerp(c, half3(0.085, 0.066, 0.043) * (1.0 + 0.5 * grain + 0.3 * patch), (1.0 - fresh) * 0.62 * saturate(0.75 + 0.5 * broad - 0.45 * big.x * seenBig) * smoothstep(3.0, 7.0, p.y));
@@ -153,7 +154,8 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     {
         middle = RockMiddleAt(p, n, float2(broad, patch), footprint);
         float bare = 1.0 - grass;
-        c = lerp(c, lerp(half3(0.075, 0.062, 0.042), turf, saturate(0.4 + patch)) * (1.0 + 0.4 * grain), 0.7 * middle.ledge * saturate(0.35 + 1.6 * grain + 0.8 * patch) * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
+        c = lerp(c, lerp(half3(0.075, 0.062, 0.042), turf, saturate(0.4 + patch)) * (1.0 + 0.4 * grain),
+            0.7 * middle.ledge * saturate(0.35 + 1.6 * grain + 0.8 * patch) * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
         c *= 1.0 + bare * (0.16 * (middle.own - 0.5) + (0.12 + 0.2 * fresh) * middle.lip + (0.1 + 0.25 * fresh) * middle.chip);
         c *= (1.0 - 0.5 * bare * middle.shade) * (1.0 - 0.6 * bare * middle.joint);
         float sheltered = saturate(1.0 - 1.9 * lies) * (1.0 - fresh) * smoothstep(3.0, 8.0, above);
