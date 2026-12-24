@@ -9,7 +9,7 @@ using UnityEngine;
 public static class NightTool
 {
     const int Wide = 1600, High = 900;
-    const float Fov = 60f, Size = 2.5f, SizeTo = 2500f, Least = 0.75f, Bright = 3f;
+    const float Fov = 60f, Size = 2.5f, SizeTo = 2500f;
 
     public static int Run(string[] args)
     {
@@ -110,7 +110,7 @@ public static class NightTool
                 float away = (at - from).magnitude, up = lamp.y - Outlook.Sunk(eye, away);
                 if (up <= 0f || !homes.ShowsTo(i, from - off, eye) || !Open(height, from, eye, at, up, reach)) continue;
                 seen++;
-                float half = Mathf.Clamp(Size * SizeTo / away, Least, Size), bearing = Mathf.Repeat(Mathf.Atan2((at - from).x, (at - from).y) * Mathf.Rad2Deg, 360f), side = Mathf.DeltaAngle(faces, bearing);
+                float half = Mathf.Clamp(Size * SizeTo / away, FarLampsLaid.LeastHalfDot, Size), bearing = Mathf.Repeat(Mathf.Atan2((at - from).x, (at - from).y) * Mathf.Rad2Deg, 360f), side = Mathf.DeltaAngle(faces, bearing);
                 Console.WriteLine($"  from {what}: {away / 1000f:0.0} km at {bearing:0} degrees ({side:+0;-0} of the way it faces), {2f * half:0.0} dots across, {clear.Seen(away) * 100f:0}% through clear air, {damp.Seen(away) * 100f:0}% through damp");
                 if (Mathf.Abs(side) > 45f) continue;
                 float cx = Wide * 0.5f + focal * Mathf.Tan(side * Mathf.Deg2Rad), cy = High * 0.55f - focal * ((up - eye) / away) / Mathf.Cos(side * Mathf.Deg2Rad);
@@ -125,7 +125,7 @@ public static class NightTool
                             float u = (x + (s % fine + 0.5f) / fine - cx) / half, v = (y + (s / fine + 0.5f) / fine - cy) / half, soft = Mathf.Clamp01(1f - u * u - v * v);
                             sum += soft * soft;
                         }
-                        float light = sum / (fine * fine) * Bright * clear.Seen(away);
+                        float light = sum / (fine * fine) * FarLampsLaid.Bright * clear.Seen(away);
                         int k = (y * Wide + x) * 3;
                         picture[k] += warm.linear.r * light;
                         picture[k + 1] += warm.linear.g * light;

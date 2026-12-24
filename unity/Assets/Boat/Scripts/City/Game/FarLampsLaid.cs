@@ -4,7 +4,7 @@ using UnityEngine;
 // The lamps of far homes laid as points for one draw (D36, -trails-to-views; HomesFarLamps): each lamp four corners at its own place, warm by its own hour and faded in where the near drawing of its island's homes lets go, so that a crew coming in sees one lamp the whole way; none by day. Nothing here asks what hides a lamp: the far island and the sea in front of it do, as they are drawn.
 public static class FarLampsLaid
 {
-    public const float Farthest = 14000f, ComeOn = 0.3f;
+    public const float Farthest = 14000f, ComeOn = 0.3f, LeastHalfDot = 1.7f, Bright = 4.5f;
 
     public struct Isle
     {

@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class HomesFarLamps : MonoBehaviour
 {
     public const float LaysEvery = 1f, GathersEvery = 3f, Pull = 0.004f;
-    static readonly int LitId = Shader.PropertyToID("_Lit"), PullId = Shader.PropertyToID("_Pull");
+    static readonly int LitId = Shader.PropertyToID("_Lit"), PullId = Shader.PropertyToID("_Pull"), LeastId = Shader.PropertyToID("_Least"), BrightId = Shader.PropertyToID("_Bright");
 
     Task<List<FarLampsLaid.Isle>> gathering;
     List<FarLampsLaid.Isle> isles = new();
@@ -107,6 +107,8 @@ public sealed class HomesFarLamps : MonoBehaviour
         look = new Material(shader) { name = "Homes' lamps, far", hideFlags = HideFlags.DontSave };
         look.SetFloat(LitId, 1f);
         look.SetFloat(PullId, Pull);
+        look.SetFloat(LeastId, FarLampsLaid.LeastHalfDot);
+        look.SetFloat(BrightId, FarLampsLaid.Bright);
         mesh = new Mesh { name = "Homes' lamps, far", hideFlags = HideFlags.DontSave };
         mesh.MarkDynamic();
         return true;
