@@ -102,5 +102,5 @@ public class ReefGrowingTests
     }
 
     [Test]
-    public void WithoutItsSwitchTheReefIsAsItWas() => Assert.That(ReefGrowing.AsInLife, Is.False);
+    public void TheReefIsAsInLifeWithNoSwitchAsked() => Assert.That(ReefGrowing.AsInLife, Is.True);
 }

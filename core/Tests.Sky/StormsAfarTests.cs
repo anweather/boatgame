@@ -13,6 +13,9 @@ public class StormsAfarTests
     }
 
     [Test]
+    public void NoneIsDrawnUnlessAsked() => Assert.That(StormsAfar.Drawn, Is.False);
+
+    [Test]
     public void AHeldStormIsFoundWhereItStandsAndAsWideAsItIsGreat()
     {
         var into = new Vector4[StormsAfar.Most];

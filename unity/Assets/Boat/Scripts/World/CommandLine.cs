@@ -287,6 +287,7 @@ public static class CommandLine
         new("-storm-in", "sky", "unset: the weather's own"),
         new("-storm-line", "sky", "off", "#1293"),
         new("-storm-line-only", "sky", "off", "#1293"),
+        new("-storms-afar", "sky", "off: a storm past 20 km is as the clouds' own march draws it (its far shapes are to be made anew, #1518)"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "on (D65); -not sunset-blue: the low sun's sky and darks as before (a number after it: the strength)"),
         new("-talk", "city", "on (D66); -not talk: the home village's people say nothing (it needs -people too; #1567)"),

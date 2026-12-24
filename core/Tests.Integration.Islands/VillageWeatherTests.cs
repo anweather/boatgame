@@ -77,7 +77,7 @@ public class VillageWeatherTests
     }
 
     [Test]
-    public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 2", "homes 5")] string which, [Values(false, true)] bool rains)
+    public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 5", "homes 9")] string which, [Values(false, true)] bool rains)
     {
         var v = Village(which);
         var day = Lived(v, which, rains ? ShowerAt(v, 15f) : new VillageSky());
