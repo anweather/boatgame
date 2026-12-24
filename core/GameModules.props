@@ -1020,6 +1020,7 @@
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/WeatherGathered.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherHere.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherHereNow.cs"                                Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherKind.cs"                                   Module="sky" />
@@ -1494,6 +1495,7 @@
     <GameModuleFile Include="$(Game)Sound/PlainJson.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SamplesAhead.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongPlayers.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongRecipes.cs"                                 Module="sound" />

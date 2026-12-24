@@ -339,6 +339,8 @@ sea breezes and the weather ahead do; the first hour of play stays the world's. 
 
 ## Calm (`Calm`, B59)
 
+The plans are kept once for all threads (#1647; before, each thread planned a calm again while the frame waited), and the sky's worker makes them and the fogs' ahead of the view, 600 m round it and two minutes on (`WeatherGathered`), so no frame plans one.
+
 - A lattice of calm sites `calmKm` (9 km; fitted to 27 around the world, 8.89 km) apart, each nudged by the seed; a
   place belongs to its nearest, so a calm covers that site's own ground
   (6.5 to 8.6 km across at the five places) and fades over 2 km past it.

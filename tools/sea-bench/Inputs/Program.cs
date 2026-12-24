@@ -447,8 +447,8 @@ public static class SeaInputs
         float texel = WeatherCells.MapSize / n;
         float x0 = Mathf.Floor((at.x - WeatherCells.MapSize * 0.5f) / texel) * texel, z0 = Mathf.Floor((at.y - WeatherCells.MapSize * 0.5f) / texel) * texel;
         var bake = new WeatherMapBake();
-        bake.Begin(seed, x0, z0, texel, drifted, systems);
-        bake.Rows(0, n, everywhere, HeldWeather.InPatches);
+        bake.Begin(seed, x0, z0, texel, drifted, systems, forced: everywhere, forcedAt: HeldWeather.InPatches);
+        bake.Rows(0, n);
         bake.Gathered();
         var px = new float[n * n * 4];
         for (int i = 0; i < n * n; i++)
