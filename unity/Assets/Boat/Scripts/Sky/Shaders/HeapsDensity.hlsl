@@ -10,11 +10,20 @@ static const float SheetFrom = 5000.0, SheetTo = 5350.0;
 static bool FairHere = false, FairFound = false;
 static float2 PlainAir = 0.0;
 static bool LandNear = true;
-static bool WildThickens = true;
+static bool WildThickens = true, FieldRead = false;
+static float4 WanderedHere = 0.0, FieldHere = 0.0;
 static float WildHigh = 1.0e9, WildLies = 0.0, WildDamp = 1.0;
 
 float4 PlainField(float layer, float3 q, float4 wander);
 float PlainHeap(float4 field, float air, out float top, out float mountain);
+
+bool NothingStands(float layer, float3 q)
+{
+    WanderedHere = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+    FieldHere = PlainField(layer, q, WanderedHere);
+    float top = 0.0, swells = 0.0, heap = PlainHeap(FieldHere, WildDamp, top, swells);
+    return layer >= top + WildLies || (!WildThickens && heap < 0.02);
+}
 
 float HeapsOfMap(float3 p, float dist, float thin, float marched, out float local, out float storm)
 {
@@ -26,23 +35,19 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float2 lean = _CloudWindDir * layer * 2500.0;
     float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
-    float2 warp, wander;
+    float2 warp = 0.0, wander = 0.0;
     float4 field = 0.0;
     [branch] if (gather > 0.0)
     {
-        float4 wandered = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+        float4 wandered = WanderedHere;
+        field = FieldHere;
+        [branch] if (!FieldRead)
+        {
+            wandered = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+            field = PlainField(layer, q, wandered);
+        }
         warp = wandered.xy;
         wander = wandered.zw;
-        field = PlainField(layer, q, wandered);
-        [branch] if (gather >= 1.0 && layer > WildHigh && thin <= 0.0)
-        {
-            float heapTop, swells, heapHere = PlainHeap(field, WildDamp, heapTop, swells);
-            [branch] if (layer >= heapTop + WildLies || (!WildThickens && heapHere < 0.02))
-            {
-                local = 1.0;
-                return 0.0;
-            }
-        }
     }
     else warp = wander = WarpAt(q.xz);
     float4 wide = 0.0;
@@ -230,7 +235,7 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float whole = smoothstep(0.0, CottonWhole, envelope);
     [branch] if (cotton > 0.0) v = lerp(v, (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * (dist < 0.0 ? CottonLightLumps : 1.0) * whole, cotton);
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
-    if (detail > 0.0 && v > -0.15)
+    if (detail > 0.0 && v > -0.15 && (cotton < 1.0 || v * CottonWispsWithin < 1.0))
     {
         float3 dq = qd + float3(0, _CloudWind.y, 0);
         float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0) : 0.0).r;
