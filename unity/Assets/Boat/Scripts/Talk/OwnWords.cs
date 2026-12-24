@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 
-// Which of somebody's own lines they say now (#1567), by plain rules and never a roll: only a line that fits the hour, the weather and what the crew has done; none twice in an evening; first something about what the crew did lately (one such line an evening from each, but a parcel of theirs always and before the rest), then the weather if it is any but fair, then the line longest unsaid, the few everybody knows coming round sooner; something said only once, only by somebody talked to on three days, and one such in a whole place an evening. One of home's or of the first landfall's own people has lines of their own; everybody else has their city's. After the great storm over home nobody of home says anything but what they have to say of it (Hushed). A line that fits nothing is not said, and then nothing is.
+// Which of somebody's own lines they say now (#1567), by plain rules and never a roll: only a line that fits the hour, the weather and what the crew has done; none twice in an evening; first something about what the crew did lately (one such line an evening from each, but a parcel of theirs always and before the rest), then the weather if it is any but fair, then the line longest unsaid, the few everybody knows coming round sooner; something said only once, only by somebody talked to on three days, and one such in a whole place an evening. One of home's or of the first landfall's own people has lines of their own, one of a city's who stand by name (PeopleLines.AlsoTheirCitys) has theirs and their city's, a line of the city's said by whoever comes to it first; everybody else has their city's. After the great storm over home nobody of home says anything but what they have to say of it (Hushed). A line that fits nothing is not said, and then nothing is.
 public static class OwnWords
 {
     public const int FreshEvenings = 3, KnownAfterDays = 3, OftenSooner = 6;
@@ -14,13 +14,22 @@ public static class OwnWords
 
     public static SpokenLine[] Read(string[] texts) => texts == null ? none : read.GetOrAdd(texts, t => t.Select((x, i) => SpokenLine.Read(x, i)).ToArray());
 
+    static readonly ConcurrentDictionary<string[], SpokenLine[]> joined = new();
+
     public static bool HasTheirOwn(Person p) => p.town.cast != null && PeopleLines.Of(p.town.cast, p.index) != null;
 
-    public static SpokenLine[] Of(Person p) => Read(HasTheirOwn(p) ? PeopleLines.Of(p.town.cast, p.index) : p.CityVoice?.says);
+    public static SpokenLine[] Of(Person p)
+    {
+        if (!HasTheirOwn(p)) return Read(p.CityVoice?.says);
+        var own = PeopleLines.Of(p.town.cast, p.index);
+        return PeopleLines.AlsoTheirCitys(p.town.cast) && p.CityVoice?.says is { } citys ? joined.GetOrAdd(own, o => Read(o.Concat(citys).ToArray())) : Read(own);
+    }
+
+    static bool IsTheirOwn(Person p, SpokenLine line) => HasTheirOwn(p) && line.index < PeopleLines.Of(p.town.cast, p.index).Length;
 
     public static string KeyOf(Person p) => (p.town.cast ?? p.town.voice + "@" + p.town.place) + "/" + p.index;
 
-    public static string KeyOf(Person p, SpokenLine line) => (HasTheirOwn(p) ? KeyOf(p) : p.town.voice) + "#" + StableOf(line.words);
+    public static string KeyOf(Person p, SpokenLine line) => (IsTheirOwn(p, line) ? KeyOf(p) : p.town.voice) + "#" + StableOf(line.words);
 
     static string StableOf(string words)
     {
@@ -29,17 +38,30 @@ public static class OwnWords
         return h.ToString("x16");
     }
 
-    static bool Speaks(SpokenLine l, Person p) => l.SaidBy(p.age, p.job, HasTheirOwn(p));
+    static bool Speaks(SpokenLine l, Person p) => l.SaidBy(p.age, p.job, IsTheirOwn(p, l));
 
-    public static string[] Hellos(Person p) => Of(p).Where(l => l.hello && Speaks(l, p)).Select(l => l.words).ToArray();
+    public static string[] Hellos(Person p) => TheirsFirst(p, l => l.hello);
 
-    public static string[] Byes(Person p) => Of(p).Where(l => l.bye && Speaks(l, p)).Select(l => l.words).ToArray();
+    public static string[] Byes(Person p) => TheirsFirst(p, l => l.bye);
+
+    public static SpokenLine Stranger(Person p, SpokenWhen now, SpokenBook book)
+    {
+        var may = Of(p).Where(l => l.stranger && Speaks(l, p) && book.LastSaid(KeyOf(p, l)) != now.evening).ToList();
+        return may.Count > 0 ? First(may, p, now, book) : null;
+    }
+
+    static string[] TheirsFirst(Person p, System.Func<SpokenLine, bool> which)
+    {
+        var all = Of(p).Where(l => which(l) && Speaks(l, p)).ToList();
+        if (all.Exists(l => IsTheirOwn(p, l))) all.RemoveAll(l => !IsTheirOwn(p, l));
+        return all.Select(l => l.words).ToArray();
+    }
 
     public static SpokenLine First(Person p, CrewLacks lacks) => lacks == CrewLacks.Nothing || p.age == AgeBand.Child ? null : System.Array.Find(Of(p), l => l.first == lacks);
 
     public static bool May(SpokenLine l, Person p, SpokenWhen now, SpokenBook book)
     {
-        if (l.hello || l.bye || l.OfAJob || l.first != CrewLacks.Nothing || !Speaks(l, p) || !l.Fits(now)) return false;
+        if (l.hello || l.bye || l.stranger || l.OfAJob || l.first != CrewLacks.Nothing || !Speaks(l, p) || !l.Fits(now)) return false;
         int last = book.LastSaid(KeyOf(p, l));
         if (last == now.evening || l.once && last != SpokenBook.Never) return false;
         foreach (var d in l.done)

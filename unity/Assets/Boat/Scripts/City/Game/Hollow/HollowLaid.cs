@@ -20,6 +20,8 @@ public sealed class HollowLaid : MonoBehaviour
     readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
     TownFolkMade[][] people;
+    System.Func<PlacePerson, bool, int> ids;
+    readonly List<TownFolkShown> about = new();
     IEnumerator<int> coming;
     GameObject folk, next;
     readonly List<GameObject> drawn = new();
@@ -32,9 +34,10 @@ public sealed class HollowLaid : MonoBehaviour
     public int Solids { get; private set; }
     public int Hour { get; private set; } = -1;
 
-    public IEnumerable<int> Laying(HollowKept town, TownFolkMade[][] people, Vector3 eye)
+    public IEnumerable<int> Laying(HollowKept town, TownFolkMade[][] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null)
     {
         this.people = people;
+        this.ids = ids;
         eye = transform.InverseTransformPoint(eye);
         shapes.Palette(town.looks, KitGrain.ColourOf);
         rock = Rock();
@@ -82,13 +85,16 @@ public sealed class HollowLaid : MonoBehaviour
         foreach (var part in people[hour])
         {
             var shown = At(next.transform, "Folk", Vector3.zero).gameObject.AddComponent<TownFolkShown>();
-            foreach (int _ in shown.Laying(part)) yield return 0;
+            foreach (int _ in shown.Laying(part, ids)) yield return 0;
             if (part.walkers.Count == 0) Levels(shown.transform, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
         }
         Destroy(folk);
         (folk, next) = (next, null);
         folk.SetActive(true);
+        folk.GetComponentsInChildren(about);
     }
+
+    public IReadOnlyList<TownFolkShown> About => about;
 
     public void Comes()
     {

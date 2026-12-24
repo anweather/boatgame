@@ -155,6 +155,7 @@ City/Game/Deep/DeepEyes.cs
 City/Game/Deep/DeepFishes.cs
 City/Game/Deep/DeepFolk.cs
 City/Game/Deep/DeepFolkTold.cs
+City/Game/Deep/DeepHands.cs
 City/Game/Deep/DeepLights.cs
 City/Game/Deep/DeepPicked.cs
 City/Game/Deep/DeepSwum.cs
@@ -166,6 +167,7 @@ City/Game/GuestThings.cs
 City/Game/Hollow/CavePatterns.cs
 City/Game/Hollow/CityOpened.cs
 City/Game/Hollow/HollowRock.cs
+City/Game/Hollow/HollowTold.cs
 City/Game/Hollow/LakeSeen.cs
 City/Game/Hollow/WaysPlace.cs
 City/Game/Hollow/WaysRock.cs
@@ -182,6 +184,7 @@ City/Game/NearDays.cs
 City/Game/NearTold.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
+City/Game/Peak/PeakTold.cs
 City/Game/Peak/RopeGround.cs
 City/Game/Peak/RopeLines.cs
 City/Game/Peak/RopeShapes.cs
@@ -193,6 +196,8 @@ City/Game/SpecialMoments.cs
 City/Game/StormTakes.cs
 City/Game/TalkHum.cs
 City/Game/TownDoorsHeld.cs
+City/Game/Towns/TownDay.cs
+City/Game/Towns/TownTold.cs
 City/Game/VillageLaying.cs
 City/Game/WordsLaid.cs
 City/Game/WordsRoom.cs

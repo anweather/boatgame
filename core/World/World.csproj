@@ -1155,7 +1155,12 @@
     <Compile Include="$(Game)City/Game/Peak/RopeLines.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Peak/RopeShapes.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Peak/RopeSpeaks.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Peak/PeakTold.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Towns/TownDay.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Towns/TownTold.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Towns/TownTalking.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/HollowTold.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowLaying.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowRock.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
@@ -1212,6 +1217,7 @@
     <Compile Include="$(Game)City/Game/Deep/DeepCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFishes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepHands.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolkKept.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolkTold.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/ThirdFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

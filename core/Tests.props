@@ -910,6 +910,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HandFirstTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkRoundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalesTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitiesSpeakTests.cs" Project="islandmaker" Why="it uses the places and the talk" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OwnWordsTests.cs" Project="islandmaker" Why="it uses TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SingersTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/ChartTests.cs" Project="chart" />

@@ -7,7 +7,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
 {
     public const string Flag = "-hold-the-rope", Folder = "PeakFolk/";
     public const int Rows = 155;
-    public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f, StandsClear = 3.4f;
+    public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f;
 
     public static readonly Vector3 Stand = new(118.9f, 12.1f, 93.4f);
     public const float StandYaw = 200f;
@@ -17,8 +17,6 @@ public sealed partial class RopeInPlay : MonoBehaviour
     public static bool BeginsThere => On && CommandLine.BeginsThere(Flag);
 
     public static TownStart Begins(TownStart usual) => BeginsThere ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
-
-    public static bool InTheWay(PlacePerson p) => On && RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) < StandsClear;
 
     sealed class Rope
     {

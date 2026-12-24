@@ -103,6 +103,7 @@ City/Game/TalkWeather.cs
 City/Game/TownGoodsTaken.cs
 City/Game/TownStruck.cs
 City/Game/TownWayGround.cs
+City/Game/Towns/TownTalking.cs
 City/Game/VillageDay.cs
 City/Game/VillageFog.cs
 City/Game/VillageRain.cs
@@ -625,6 +626,7 @@ Talk/SpokenBook.cs
 Talk/SpokenLine.cs
 Talk/Tales.cs
 Talk/TalkRound.cs
+Talk/TalkSent.cs
 Talk/TalkWords.cs
 Talk/Talker.cs
 Talk/TownRoutes.cs

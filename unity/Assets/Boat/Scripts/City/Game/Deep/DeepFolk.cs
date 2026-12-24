@@ -15,14 +15,19 @@ public sealed class DeepFolk
     readonly DeepSolid solid;
     readonly float[] longs;
     DeepPerson met, grower, herder;
+    readonly DeepHands hands = new();
+    readonly System.Func<Vector3, Vector3, bool> sees;
 
     public readonly List<DeepPerson> about = new();
     public ThirdFolk third;
 
     public DeepPerson Met => met;
 
-    public DeepFolk(DeepFolkKept kept, DeepSolid solid)
+    public DeepHands Hands => hands;
+
+    public DeepFolk(DeepFolkKept kept, DeepSolid solid, System.Func<Vector3, Vector3, bool> sees = null)
     {
+        this.sees = sees ?? ((a, b) => solid.Clear(a, b, DeepHands.Room));
         (this.kept, cast, this.solid) = (kept, kept.cast, solid);
         foreach (var some in new[] { cast.souls, cast.carried, cast.playing, cast.walking, new[] { cast.feeder, cast.driver, cast.helper } }) foreach (var p in some) p.Begins();
         longs = new float[solid.lines.Length];
@@ -37,6 +42,28 @@ public sealed class DeepFolk
     DeepFolkKept.Build Of(DeepPerson p) => kept.builds[p.build];
 
     void Does(DeepPerson p, string act, float over = 0.7f) => p.Does(Of(p).Of(act), over);
+
+    public void Raises(bool raised, int evening, float h, bool storm, Vector3 eye, Vector3 way, float dt)
+    {
+        if (hands.Whom is { } w && (w.asleep || Vector3.Distance(w.now.at + Vector3.up, eye) > DeepHands.KeepsTo)) hands.LetsGo();
+        if (hands.Raised(raised) && DeepHands.Meant(about, eye, way, p => !Of(p).ours && p.usual != DeepFeeling.Angry && System.Array.IndexOf(cast.souls, p) >= 0 && sees(eye, p.now.at + Vector3.up * Of(p).eyeHigh)) is { } meant) hands.Answers(meant);
+        hands.Goes(raised, evening, h, storm, hands.Whom != null ? Of(hands.Whom).name : "", dt);
+    }
+
+    void Signs(DeepPerson p)
+    {
+        if (hands.Whom != p) return;
+        if (hands.Says is not { } s)
+        {
+            if (!p.sits) Does(p, hands.Greets ? Greeting : Still, 0.6f);
+            p.feels = hands.Greets ? DeepFeeling.Glad : DeepFeeling.Calm;
+            p.gazes = null;
+            return;
+        }
+        p.feels = s.feels;
+        if (!p.sits) Does(p, s.act, 0.5f);
+        p.gazes = s.up > 0f ? p.now.at + Vector3.up * 9f + Turned(p.now) * Vector3.forward * 4f : null;
+    }
 
     public static bool Night(float h) => h > 0.8f || h < -0.86f;
 
@@ -222,19 +249,23 @@ public sealed class DeepFolk
     {
         DeepPerson p = null;
         foreach (var s in cast.souls) if (!s.away && s.far < (s.pose == DeepPose.Awaits ? AwaitsAt : MeetsAt) && !s.asleep && !Of(s).ours && (p == null || s.far < p.far)) p = s;
+        if (hands.Whom is { } answers && !answers.asleep) p = answers;
         if (p != met)
         {
             if (met != null && !met.asleep)
             {
                 met.Does(met.rests);
                 met.feels = met.usual;
+                met.gazes = null;
             }
             met = p;
             if (p == null || p.usual == DeepFeeling.Angry) return;
             if (!p.sits) Does(p, Greeting, 0.6f);
             p.feels = DeepFeeling.Glad;
         }
-        if (p == null || p.sits || Mathf.Abs(p.now.tilt) >= 1f) return;
+        if (p == null) return;
+        Signs(p);
+        if (p.sits || Mathf.Abs(p.now.tilt) >= 1f) return;
         float to = Mathf.Atan2(eye.x - p.now.at.x, eye.z - p.now.at.z) - p.now.yaw;
         p.now.yaw += (Mathf.Repeat(to + Mathf.PI, 2f * Mathf.PI) - Mathf.PI) * (1f - Mathf.Exp(-dt * 1.6f));
     }

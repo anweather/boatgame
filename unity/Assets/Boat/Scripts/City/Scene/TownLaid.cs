@@ -12,7 +12,7 @@ public sealed class TownLaid : MonoBehaviour
     static readonly int LookId = Shader.PropertyToID("_BaseMap"), LitId = Shader.PropertyToID("_Glow"), PlaceId = Shader.PropertyToID("_TestGroundPlace"), TroddenId = Shader.PropertyToID("_TestGroundTrodden"), WetId = Shader.PropertyToID("_TestGroundWet");
 
     readonly TownDrawn shapes = new();
-    readonly TownFolkShown[] folk = new TownFolkShown[TownKept.Hours];
+    TownFolkShown[] folk = new TownFolkShown[TownKept.Hours];
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
     TownLamps lamps;
     TownGrass grass;
@@ -26,7 +26,7 @@ public sealed class TownLaid : MonoBehaviour
 
     static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);
 
-    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye)
+    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null)
     {
         eye = transform.InverseTransformPoint(eye);
         Shader.SetGlobalVector(PlaceId, transform.position);
@@ -51,12 +51,13 @@ public sealed class TownLaid : MonoBehaviour
         }
         foreach (var c in near)
             foreach (int _ in Cell(c)) yield return 3;
+        folk = new TownFolkShown[people.Length];
         for (int h = 0; h < folk.Length; h++)
         {
-            folk[h] = new GameObject("Folk at " + (PlaceHour)h).AddComponent<TownFolkShown>();
+            folk[h] = new GameObject("Folk at " + h).AddComponent<TownFolkShown>();
             folk[h].transform.SetParent(transform, false);
             folk[h].gameObject.SetActive(h == Hour);
-            foreach (int _ in folk[h].Laying(people[h])) yield return 4;
+            foreach (int _ in folk[h].Laying(people[h], ids)) yield return 4;
         }
         grass = new GameObject("Grass").AddComponent<TownGrass>();
         grass.transform.SetParent(transform, false);
@@ -65,6 +66,18 @@ public sealed class TownLaid : MonoBehaviour
         Scattered(town.land);
         while (cooking.Count > 0) yield return 6;
         Done = true;
+    }
+
+    readonly List<TownFolkShown> about = new();
+
+    public IReadOnlyList<TownFolkShown> Folk
+    {
+        get
+        {
+            about.Clear();
+            if (Done) about.Add(folk[Hour]);
+            return about;
+        }
     }
 
     public void Walkers(List<Vector3> into, List<Vector3> heading)
