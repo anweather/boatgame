@@ -1,4 +1,4 @@
-// What stands round the game's clouds on a page: the corners' halves for its shaders, the clouds' distance kept from frame to frame, a plain sea seen from high up, the clouds laid by distance over a place's picture, a mountain's shadow on them with the ring of light round one's own head, and the picture written to the screen.
+// What stands round the game's clouds on a page: the corners' halves for its shaders, the clouds' distance kept from frame to frame, their blinding edges held and softened, a plain sea seen from high up, the clouds laid by distance over a place's picture, a mountain's shadow on them with the ring of light round one's own head, and the picture written to the screen.
 export const Plain = `#version 300 es
 precision highp float;
 out vec2 in_var_TEXCOORD0;
@@ -41,8 +41,23 @@ uniform sampler2D clouds, rays;
 uniform float come;
 layout(location = 0) out vec4 made;
 layout(location = 1) out float shade;
+const float Blinds = 1.4;
+vec4 held(vec2 at) {
+  vec4 c = textureLod(clouds, at, 0.0);
+  return vec4(c.rgb * min(1.0, Blinds * (1.0 - c.a) / max(max(c.r, max(c.g, c.b)), 1e-4)), c.a);
+}
+vec4 softened() {
+  vec4 own = held(uv), all = own * 2.0;
+  vec2 texel = 1.0 / vec2(textureSize(clouds, 0));
+  for (int k = 0; k < 12; k++) {
+    float turn = float(k) * 2.4, away = 0.9 + 0.32 * float(k);
+    all += held(uv + texel * away * vec2(cos(turn), sin(turn)));
+  }
+  all /= 14.0;
+  return mix(own, all, smoothstep(0.45, 0.9, max(all.r, max(all.g, all.b)) * 1.3));
+}
 void main() {
-  made = come > 0.0 ? mix(vec4(0.0, 0.0, 0.0, 1.0), texture(clouds, uv), come) : vec4(0.0, 0.0, 0.0, 1.0);
+  made = come > 0.0 ? mix(vec4(0.0, 0.0, 0.0, 1.0), softened(), come) : vec4(0.0, 0.0, 0.0, 1.0);
   shade = come > 0.0 ? mix(1.0, texture(rays, uv).r, come) : 1.0;
 }`;
 

@@ -1,11 +1,11 @@
 // The game's clouds over a place one walks in (clouds.js): begun beside the place so that nobody waits for them, turned so that their sun stands where the place's own does, laid where its painted sky was, and drawn before whatever stands behind them. A place asks for them with `heaven` in places.json: the weather, the moon and how high above the sea its zero lies; `nights`, where its hours go on past dusk into a night under the moon. `#own` in the address keeps the place's own sky.
 import { Clouds } from './clouds.js';
 
-const Evening = [[1, null], [1.6, 18.25], [1.8, 18.5], [2, 20.5]], WholeAt = 0.98, InCloud = 1600;
+const Evening = [[0.6, null], [1, 17.87], [1.25, 18.08], [1.6, 18.25], [1.8, 18.5], [2, 20.5]], WholeAt = 0.98, InCloud = 1600;
 
-export function eveningHour(t, dusk) {
+export function eveningHour(t, before) {
   const i = Math.max(1, Evening.findIndex(([at]) => at >= t)), [[from, a], [till, b]] = [Evening[i - 1], Evening[i]];
-  return (a ?? dusk) + ((b - (a ?? dusk)) * (t - from)) / (till - from);
+  return (a ?? before) + ((b - (a ?? before)) * (t - from)) / (till - from);
 }
 
 export const askedFor = (facts, hash) => {
@@ -26,9 +26,9 @@ export class Heaven {
   }
 
   hourOf(sun, t, dusk) {
-    if (!this.nights || t <= 1) return this.clouds.like(sun, this.morning);
-    const last = this.clouds.like(dusk, this.morning);
-    return { hour: eveningHour(Math.min(t, 2), last.hour), turn: last.turn };
+    if (!this.nights || t <= Evening[0][0]) return this.clouds.like(sun, this.morning);
+    const own = this.clouds.like(t < 1 ? sun : dusk, this.morning);
+    return { hour: eveningHour(Math.min(t, 2), own.hour), turn: own.turn };
   }
 
   makes({ eye, way, up, fov, clock, wide, deep, sun, t = 0, dusk = sun }) {

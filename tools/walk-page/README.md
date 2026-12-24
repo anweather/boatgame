@@ -185,6 +185,19 @@ node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through 
 `page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
 where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
 
+## The game's clouds over a place
+
+1. In `places.json`: `"heaven": {"weather": "whole", "moon": "full", "lift": 2225, "nights": true, "mountain": {"at": [x, z], "top": 320, "slope": 1.15}}`.
+2. `weather`: `whole`, `broken`, `storm` (14 km off on the clouds' east) or `storm-west`; another place for a storm is a line in `Weathers` (`clouds.mjs`), then `node tools/walk-page/clouds.mjs light` (about a minute).
+3. `lift`: how high the place's zero lies over the sea, in metres. The cloud lies from 1,500 to about 2,270; over 300 the place's own sea is not drawn.
+4. The clouds turn until their sun stands where the place's does. `nights`: past a low sun the evening goes by `Evening` in `page/heaven.js` instead, through sunset to the moon.
+5. `mountain`: its shadow on the cloud, with the ring of light round one's own head. `top` is in the place's own metres.
+6. A place with a cloud of its own (`page/peak.js`) keeps it until `heaven.stands`, and greys the eye itself inside the cloud; `behind(much)` and `veils({ much })` lay the great ones by a share.
+7. In the address: `&own` keeps the place's own sky, `&clouds=broken,2225` asks for others.
+8. After a change to a sky shader: `clouds.mjs shaders`, `clouds.test.mjs`, then `fxc.mjs` for Windows' seconds.
+9. A page of its own (`alone.mjs`) takes `clouds/` along, its `.gz` cut into `.json`.
+10. Until they are ready, and where they cannot run, the painted sky stays.
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.

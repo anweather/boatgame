@@ -410,7 +410,7 @@ export class Clouds {
       this.pass('far', farNext, { valid: frame._CloudHistoryValid }, { traced: traced.pictures[1], was: farWas.pictures[0] });
       this.come = Math.min(1, this.come + 1 / ComesIn);
     }
-    const shown = this.come < 1 ? this.coming(next, w, h) : next;
+    const shown = this.coming(next, w, h);
     if (!now.quiet) this.finished(told, frame, pictures, shown, farNext, now, [wide, deep]);
     this.write = 1 - (this.write ?? 1);
     this.frame++;

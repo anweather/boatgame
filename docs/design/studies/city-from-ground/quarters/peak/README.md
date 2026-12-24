@@ -30,12 +30,17 @@ all that stands. Its top lies 665 m under the lift's head, its towers reach over
 
 The guide's four questions (`docs/design/cities/peak/open-questions.md`), and: **the clothes, the voices and the sound** are proposed (briefs 321 and the peak by ear): are they right? **Their letters** are the fjord town's.
 
-**Tried, and not merged yet (2026-12-24):** `look/clouds-that-open-at-once` is READY and fast; `two-skies.jpg` has it above and this page's own cloud below. From here it is still slate by day and dark at
-sunset, which `look/the-sea-of-cloud-from-above` is to mend, and on the way up one sees a sea with a hard edge through the cloud. So the page keeps its own cloud until both are ready. The merge also brings some
-4,000 files of another line, and 19 lint errors against lists that are the curator's (`crosses.txt`, `browser-first.txt`, `inside-known.txt`). When it is taken, these are needed:
+## Under the game's great clouds (brief 357, 2026-12-24)
 
-- both sides of every conflict; `page/rules.js` and `core/GameModules.props` made again; `CityVoices.cs` as that branch has it (made again it loses its `shore` lines);
-- `"heaven": {"weather": "whole", "moon": "full", "lift": 2225, "mountain": {"at": [105, 150], "top": 320, "slope": 1.15}}` in `places.json`;
-- `Clouds` in `page/peak.js` neither drawn nor greying once the great clouds' `come` is over 0.98, not at `ready`: else there is a hole for a second;
-- in `main.js` no wet screen under the water's level where there is a `peak`: the level here is only a number;
-- `alone.mjs` must carry `page/clouds/`, the `.gz` cut at 699,999 bytes into `.json` of base64, `light.json` naming the pieces, and `unzipped` in `clouds.js` reading them.
+The page stands under the game's own clouds, lit from above at every hour, with a storm to the south-west by day and beside the sun when it sets. `#own` in the address (`#peak-hanging&own`) keeps the page's
+own cloud, which also stands until the great ones are ready (a storm's ray takes Windows about 11 s to compile, by the bench). Left the page's own cloud, right the great ones, from the same eyes at noon, low sun, dusk and night:
+[the lip](skies-lip.jpg), [the bench](skies-bench.jpg), [the market](skies-market.jpg); [the lift's head and down between the boards](skies-head-and-boards.jpg). [Out of the cloud in the basket](skies-lift.jpg), and [over the edge](skies-over-the-edge.jpg).
+
+**Which is more beautiful?** One builder's eye, not the user's. The lip, the market: the great clouds at every hour. The bench: by day and at sunset the great ones; an hour after sunset
+they are violet where the page's own are amber, and hold their own beside the best picture of that night. **At night it is a draw:** the page's own has more stars and a neutral grey moonlight that suits the rock; the great ones are a strong blue. The lift's head sees rock, and nothing changes there.
+
+- **The hours:** up to a low sun the clouds' sun stands where the city's does; then the evening goes by `Evening` in `page/heaven.js` (the city's dusk is ten minutes before sunset, its night the moon an hour or two up).
+  As the city's sun goes round 56 degrees in its afternoon and the clouds' only 14, the storm moves with the day, from south-west to west.
+- **In the basket** the page's own grey stands in the cloud and thins into the great ones over 60 m (`Peak.greys`): no sea, no line. It is the one place where both are drawn.
+- **The rock** goes into the cloud by its depth, softly. `feature/clouds-before-land` was not READY and is not in it: the clouds do not yet lap against the rock.
+- **Not seen on a real graphics card.** All pictures are a software one's. After dusk the city's light swings over to its moon while the clouds' sun is still setting, so for that while the shadows do not point away from it (as they did not under the page's own sky).

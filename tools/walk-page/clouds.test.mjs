@@ -8,7 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import { Hours, Moons, Programs, Weathers, kept, shaders, shortened, sources } from './clouds.mjs';
 import { CastWhole, NeverTold, heldIn, kindsOf, Skies } from './cloudkinds.mjs';
 import { Clouds, Ladder, kindFor } from './page/clouds.js';
-import { askedFor } from './page/heaven.js';
+import { Heaven, askedFor, eveningHour } from './page/heaven.js';
 
 const read = (f) => JSON.parse(readFileSync(join(kept, f), 'utf8')), told = read('shaders.json'), light = read('light.json');
 
@@ -141,6 +141,27 @@ test('a place asks for its clouds, and the address may ask for others', () => {
   assert.deepEqual(askedFor({ heaven: { weather: 'whole', lift: 2250 } }, '#peak'), { weather: 'whole', lift: 2250 });
   assert.deepEqual(askedFor({ heaven: { weather: 'whole', lift: 2250, moon: 'none' } }, '#peak&clouds=storm'), { weather: 'storm', lift: 2250, moon: 'none' });
   assert.equal(askedFor({}, '#the-cay&clouds=broken,40').lift, 40);
+});
+
+test('a place with nights goes from its low sun through sunset into the night and never back, and the address may keep its own sky', () => {
+  const c = opened('storm-west', 'full'), heaven = Object.assign(Object.create(Heaven.prototype), { nights: true, morning: false, clouds: c }), sun = (high, side) => [Math.sin(side) * Math.cos(high), Math.sin(high), Math.cos(side) * Math.cos(high)], dusk = sun(0.087, 4.43);
+  const hours = Array.from({ length: 41 }, (_, i) => i / 20).map((t) => heaven.hourOf(t < 1 ? sun(0.77 - 0.683 * t, 3.46 + 0.97 * t) : sun(0.3, 2), t, dusk).hour);
+  hours.slice(1).forEach((h, i) => assert.ok(h >= hours[i] - 0.03, `${i} ${h}`));
+  assert.ok(hours[20] > 17.7 && hours[20] < 18 && c.at(hours[40])._MoonDir[1] > 0.3);
+  assert.equal(eveningHour(0.6, 17), 17);
+  assert.equal(askedFor({ heaven: { weather: 'whole' } }, '#peak-hanging&own'), null);
+});
+
+test('the storm in the west is the storm, only elsewhere, and its flashes stand in it', () => {
+  const [east, west] = ['storm', 'storm-west'].map((w) => light.weathers[w].moons.full.still);
+  assert.equal(kindFor('storm-west', 2250), 'march-storm-above');
+  assert.deepEqual(west._StormAfarWay, east._StormAfarWay);
+  assert.ok(west._StormAfar[0] < light.place[0]);
+  const c = Object.assign(Object.create(Clouds.prototype), { now: { weather: 'storm-west' }, light });
+  for (let i = 0; i < 2000; i++) {
+    const { flash, flashAt } = c.flashed(i / 10);
+    if (flash[0]) assert.ok(Math.hypot(flashAt[0] - west._StormAfar[0], flashAt[2] - west._StormAfar[1]) < 3700);
+  }
 });
 
 test('no file is over what a page may hold', () => {
