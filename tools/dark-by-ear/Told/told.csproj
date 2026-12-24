@@ -9,6 +9,13 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Way)' != ''">
+    <DefineConstants>$(DefineConstants);WAYIN</DefineConstants>
+    <Drawn>$(Way)/unity/Assets/Boat/Scripts/LandPlan/Hollow/</Drawn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Way)' != ''">
+    <Compile Include="$(Drawn)HollowWayIn.cs;$(Drawn)PassageNet.cs;$(Drawn)PassageRock.cs;$(Drawn)WornPassage.cs" LinkBase="WayIn" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../core/World/World.csproj" />
     <Compile Include="../../../core/SoundRender/Track.cs" Link="SoundRender/Track.cs" />

@@ -3,7 +3,7 @@ using UnityEngine;
 // What a hollow gives back (CaveEcho) made into samples that any dry sound can be sent through, a side at a time: the first tenth of a second as single returns, the rest a rough grain whose strength follows the rays, low, middle and high each on its own, with the hum of two near walls laid in where they sing. In a hollow as large as a great hall the far returns are lifted by one stated share, for an ear strains in the dark and headphones do not; nothing else is chosen by hand. The same rock, the same samples.
 public static class CaveAnswer
 {
-    public const float LowUnder = 420f, HighOver = 2600f, Lifts = 0.5f, LiftsPast = 12f, LiftsFrom = 0.04f, LiftsWhole = 0.16f, Early = 0.09f, SingsLoud = 0.05f, Ends = 0.12f;
+    public const float LowUnder = 420f, HighOver = 2600f, Lifts = 0.65f, LiftsPast = 12f, LiftsFrom = 0.04f, LiftsWhole = 0.16f, Early = 0.09f, SingsLoud = 0.05f, Ends = 0.12f;
 
     public static float Large(CaveHeard heard) => Mathf.Clamp01((heard.open - heard.lost - LiftsFrom) / (LiftsWhole - LiftsFrom));
 

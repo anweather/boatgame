@@ -4,7 +4,7 @@ import { CaveAir$, CaveEcho$ } from './cave.js';
 export const Bodies = {
   stand: { breath: 4.6, loud: 0.055 }, breathe: { breath: 3.4, loud: 0.15 }, shingle: { stride: 0.72, clip: 'shingle', loud: 0.42, breath: 4.2, breathLoud: 0.06 }, wade: { stride: 0.75, clip: 'wade', loud: 0.42, breath: 3.4, breathLoud: 0.1 },
   walk: { stride: 0.7, clip: 'step', loud: 0.25, breath: 4.1, breathLoud: 0.07 }, clay: { stride: 0.62, clip: 'step', loud: 0.15, dull: 0.5, breath: 3.8, breathLoud: 0.09 }, crawl: { stride: 0.5, clip: 'scrape', loud: 0.2, cloth: 0.17, breath: 2.7, breathLoud: 0.17 },
-  sidle: { stride: 0.55, clip: 'cloth', loud: 0.15, foot: 0.13, breath: 3.4, breathLoud: 0.09 }, tight: { breath: 3.1, breathLoud: 0.15 }, quiet: { breath: 5.6, breathLoud: 0.028 }, pocket: { breath: 2.5, breathLoud: 0.15 }, hold: { breath: 0 }, dive: { breath: 0 },
+  sidle: { stride: 0.55, clip: 'cloth', loud: 0.15, foot: 0.13, breath: 3.4, breathLoud: 0.09 }, tight: { breath: 3.1, breathLoud: 0.15 }, quiet: { breath: 5.6, breathLoud: 0.028 }, pocket: { breath: 2.5, breathLoud: 0.09 }, hold: { breath: 0 }, dive: { breath: 0 },
 };
 
 const luck = (a, b, c) => CaveEcho$.Luck(a, b, c), soft = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));

@@ -20,5 +20,6 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `nature/` | the field guide's page |
 | `city/` | a great city's paper map: its island exported (`city/plan-export.mjs`, C131), the planner (`city/planner.html`, C132) and its pictures |
 | `sound/` | the game's sounds with no Unity: rendered to WAVs from the game's own recipes, pictured (pitch against time) and measured, and set beside real recordings (T179) |
+| `dark-by-ear/` | the listening page of the way into the cave city: the rock asked what it gives back (.NET), the score, the page, and its measuring with no ears (brief 320) |
 | `telemetry/` | what agent work cost, as commit trailers |
 | `analyzers/` | the game's own Roslyn analyzers, the lint's rules held by Unity's compiler (R17) |

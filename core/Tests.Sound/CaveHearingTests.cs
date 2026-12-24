@@ -98,7 +98,7 @@ public class CaveHearingTests
         Assert.That(CaveAnswer.Large(At(Ball(5f), CaveWalls.Wet, 0.5f)), Is.Zero);
         Assert.That(CaveAnswer.Large(At(Ball(120f), CaveWalls.Flowstone, 1f)), Is.EqualTo(1f));
         Assert.That(CaveAnswer.Lift(500f, 0f), Is.EqualTo(1f));
-        Assert.That(CaveAnswer.Lift(480f, 1f), Is.EqualTo(40f).Within(0.5f));
+        Assert.That(CaveAnswer.Lift(480f, 1f), Is.EqualTo(Mathf.Pow(40f, 2f * CaveAnswer.Lifts)).Within(0.5f));
     }
 
     static float Bent(float x, float y, float z) => Mathf.Max(Box(x, y, z, 0f, 0f, 10f, 1.2f, 11.2f), Box(x, y, z, 10f, 0f, 20f, 11.2f, 1.2f));

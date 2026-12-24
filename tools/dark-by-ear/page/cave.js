@@ -231,7 +231,7 @@ function CaveAir_Struck(Z) { { return Mathf_Clamp_Single_Single_Single($f(0.3499
 function CaveAnswer_Large(aa) { { return Mathf_Clamp01($f($f($f(aa.open - aa.lost) - 0.03999999910593033) / 0.11999999731779099));
 }
 }
-function CaveAnswer_Lift(W, ab) { let $1; { return $f(Math.pow(($1 = $f(W / 12), ((1 > $1) ? 1 : $1)), $f(1 * ab)));
+function CaveAnswer_Lift(W, ab) { let $1; { return $f(Math.pow(($1 = $f(W / 12), ((1 > $1) ? 1 : $1)), $f(1.2999999523162842 * ab)));
 }
 }
 function CaveAnswer_Samples(aa, ac, ad) { let $1, $2, $3; { let o = $at(aa.left, 0).length;
@@ -248,8 +248,8 @@ let J = 0;
 let p = 0;
 let aj = 0;
 { let d = 0;
-for (; (d < o); (d = (d + 1 | 0))) { let ak = $f($at(ai, d) * $f(Math.pow(($1 = $f($f($f($f(d) + 0.5) * W) / 12), ((1 > $1) ? 1 : $1)), $f(1 * ab))));
-let H = (((d + 1 | 0) < o) ? $f($at(ai, (d + 1 | 0)) * $f(Math.pow(($2 = $f($f($f($f(d) + 1.5) * W) / 12), ((1 > $2) ? 1 : $2)), $f(1 * ab)))) : 0);
+for (; (d < o); (d = (d + 1 | 0))) { let ak = $f($at(ai, d) * $f(Math.pow(($1 = $f($f($f($f(d) + 0.5) * W) / 12), ((1 > $1) ? 1 : $1)), $f(1.2999999523162842 * ab))));
+let H = (((d + 1 | 0) < o) ? $f($at(ai, (d + 1 | 0)) * $f(Math.pow(($2 = $f($f($f($f(d) + 1.5) * W) / 12), ((1 > $2) ? 1 : $2)), $f(1.2999999523162842 * ab)))) : 0);
 let al = ($f($f(d) * 0.009999999776482582) < 0.09000000357627869);
 let l = $f(Math.sqrt($f($f(2 * ak) / $f(ae))));
 let m = $f(Math.sqrt($f($f(2 * H) / $f(ae))));
