@@ -35,6 +35,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
 | `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |
 | `research/sound/song-and-storm/` | The old song's tune, its score and how it is met, and the great storm from the beach and from a hut, to listen to (#1628) |
+| `research/second-evenings/` | Why half the evenings after the first were dull, what is made already and lies in reach of home, and two rules that mend it, played by 120 crews on twenty worlds; both are in the game now, `-somebody-knows` (pictures: `design/studies/half-way/`) |
 | `research/weather/people-in-the-wind/` | What a person on foot could do in the great storm: where on the home island one can stand, stronger storms, an eye |
 
 ## `work/`: how the work is done and where it stands

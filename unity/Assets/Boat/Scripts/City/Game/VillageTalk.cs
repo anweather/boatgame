@@ -87,13 +87,15 @@ public sealed class VillageTalk
             int who = v.person;
             Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
         }
-        words.Draw(shown.Words(Shared.Me, t), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
+        words.Draw(shown.Words(Shared.Me, t, who => mouths.TryGetValue(who, out var says) && (says - eyes).magnitude < OverhearsAt), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
     }
+
+    public const float OverhearsAt = 9f;
 
     public LiveNow Now(int person, float t, Vector3 eyes)
     {
         int to = shown.SpeaksTo(person, t);
-        var n = shown.Now(person, t, to >= 0 ? EyesOf(to, eyes) : null, GameClock.Step);
+        var n = shown.Now(person, t, to >= KnownHere.Neighbour ? mouths.TryGetValue(to - KnownHere.Neighbour, out var beside) ? beside : (Vector3?)null : to >= 0 ? EyesOf(to, eyes) : null, GameClock.Step);
         if (n.seen) mouths[person] = MouthOf(n, person);
         else mouths.Remove(person);
         return n;
@@ -161,7 +163,7 @@ public sealed class VillageTalk
             var p = alive.Folk.people[i];
             var parts = alive.Folk.Day(p, alive.day).parts;
             int part = parts.FindIndex(x => hour >= x.from && hour < x.to);
-            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), reason = part >= 0 ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
+            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
         }
         while (VillageHands.Told.Count > 0)
         {

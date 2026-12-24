@@ -11,7 +11,7 @@ public static class WayTemper
 public sealed class Cut
 {
     public double played, world, km;
-    public int coins, standing, earned, jobs, landed, places, sighted, nights, storms, harms, gales, waits, turned, works, villageCoins, pieces, timber, resin, cloth;
+    public int coins, standing, earned, jobs, landed, places, sighted, nights, storms, harms, gales, waits, turned, works, villageCoins, pieces, timber, resin, cloth, unseen, unseenKinds;
     public string at;
     public SortedDictionary<string, int> spent = new();
     public SortedDictionary<string, double> time = new();
@@ -27,6 +27,10 @@ public sealed class WayTold
     public List<Cut> cuts = new();
     public List<(double played, string kind, string what)> seen = new();
     public List<(double played, string name)> things = new();
+    public List<(double played, double world, string text)> log = new();
+    public List<(double played, double minutes)> idle = new();
+    public List<(double began, double ended, int to)> trips = new();
+    public double shipAt = double.NaN;
     public List<(double played, string kind, int pay)> paid = new();
     public SortedDictionary<string, double> missing = new(StringComparer.Ordinal), until = new(StringComparer.Ordinal);
 
@@ -41,6 +45,9 @@ public sealed class WayTold
         orderedAt = e.orderedAt;
         if (cuts.Count == 0 || last.played > cuts[^1].played + 1.0) cuts.Add(last);
         seen.AddRange(e.seen);
+        log.AddRange(e.log);
+        idle.AddRange(e.idle);
+        shipAt = e.shipAt;
         paid.AddRange(e.paid);
     }
 

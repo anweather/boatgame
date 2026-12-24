@@ -41,6 +41,7 @@ public partial class Sailor
     IReadOnlyList<RestingPlaces.Place> TownPlaces(Vector3 near)
     {
         townPlaces.Clear();
+        foreach (var r in ViewSeats.At(near)) townPlaces.Add(new RestingPlaces.Place(RestingPlaces.Kind.Bench, r.at, r.facing, Rest.Pose.Sitting, r.takes));
         if (TownWalk.Rests == null || !TownWalk.At(near)) return townPlaces;
         foreach (var r in TownWalk.Rests(near)) townPlaces.Add(SeatOf(r.at, r.facing, r.lying, r.takes));
         return townPlaces;

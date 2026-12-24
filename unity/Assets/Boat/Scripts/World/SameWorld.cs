@@ -65,6 +65,7 @@ public static class SameWorld
         new("deck-voice", "voices carrying along a deck"),
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
+        new("somebody-knows", "the shores people tell of, and what lies half way"),
         new("left-safe", "lost rafts found on the shore"),
     };
 

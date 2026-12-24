@@ -292,9 +292,11 @@
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                        Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Economy.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Goods.cs"                                       Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/HalfWay.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Hirelings.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Hoard.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/IceTrade.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/KnownShores.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Ledger.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Market.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/MarketRun.cs"                                   Module="goals" />
@@ -306,6 +308,7 @@
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/ShoreSigns.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/SongKeeping.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/SongPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/SongStory.cs"                                   Module="goals" />
@@ -383,6 +386,7 @@
     <GameModuleFile Include="$(Game)Talk/Directions.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Errands.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                         Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/KnownHere.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Murmur.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Needs.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/OwnWords.cs"                                     Module="talk" />
@@ -395,6 +399,8 @@
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenBook.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenLine.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/TaleWords.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/Tales.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkRound.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkSettings.cs"                                 Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
@@ -1446,6 +1452,7 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShoreLine.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SingersAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SongWay.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SpecialMoments.cs"                          Module="city" />
@@ -1646,6 +1653,11 @@
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                               Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/WalkerReach.cs"                               Module="measure" />
+    <GameModuleFile Include="$(Game)Crossing/HalfWayShapes.cs"                            Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/KnownIsles.cs"                               Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/SeaBirds.cs"                                 Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/ShoreSignCards.cs"                           Module="crossing" />
     <GameModuleFile Include="$(Game)../Editor/SceneIds.cs"                                Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/StormPasses.cs"                     Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/WeatherTables.cs"                   Module="editor" />

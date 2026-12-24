@@ -119,6 +119,9 @@
       "{place}, {bearing}{past}. {time}, {time}.",
       "{bearing}{past}, to {place}. {time}."
     ],
+    "shore": "{W}. Look once, look twice: {S}.",
+    "shoreWaits": "Light first, boat after: {w}. Look once, look twice: {S}.",
+    "shoreEcho": "Far to go, near to come home.",
     "unknown": [
       "Not my ring, not my spoke. Ask at the quay."
     ],

@@ -85,6 +85,7 @@ public class SaveGameTests
     const double ChanceSettles = 1265.0;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
+    const string ShoresTold = "shores 1\ntold 1 3 9 0 0 4000 100 4 1 0 downs smoke from farm chimneys\nthing 4 1 3 9 2000 50 12 \n";
     const string HerStory = "1;GREYLAG;bells,knot;0;0;";
     const string AsksSaid = "asks 3\nday 2\nplace 1 311 0 0\npurse 'ann 21\njobs 1 2 0\n";
     const double GotAt = 1234.5;
@@ -221,6 +222,7 @@ public class SaveGameTests
         if (version >= 41) n.Add("newHome", TheNewHome);
         if (version >= 42) n.Add("carried", TheCarried);
         if (version >= 43) n.Add("ruin", TheRuin);
+        if (version >= 44) n.Add("shores", ShoresTold);
         return Text(n);
     }
 
@@ -378,6 +380,7 @@ public class SaveGameTests
         if (version >= 41) e.newHome = TheNewHome;
         if (version >= 42) e.carried = TheCarried;
         if (version >= 43) e.ruin = TheRuin;
+        if (version >= 44) e.shores = ShoresTold;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }

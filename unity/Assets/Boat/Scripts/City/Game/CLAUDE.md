@@ -37,6 +37,12 @@ houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Inte
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
 
+## A shore told of (`-somebody-knows`, on since D66; `../../Crossing/`)
+
+- `KnownHere` hands the shore; `ShowsTheWay` turns the teller so that the arm of the move lies along the way and sets their eyes on the horizon; `LiveVillage.Telling` does
+  it for an island's people (`HomesPeople`, `NearPeople`; `OneSpeaks` hums and writes the line), `TalkShown` for home's. One who sits points only within 45 degrees.
+- `CityTells`: a great city's people say it in words alone, once a visit and to a raised hand; its crowd has no bodies to point with yet.
+
 ## A village in all weathers (`-village-weather`, off; compiled, never seen in Unity)
 
 - **One word for five things:** it turns on `-people-make-way`, `-towns-in-the-rain`, `-town-sound` and `-trodden-ground` too, and is a part of `-all-new`. Study and pictures:

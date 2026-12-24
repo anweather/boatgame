@@ -682,6 +682,11 @@
     <Compile Include="$(Game)Life/Whales/WhaleGroup.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhalePose.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleRoads.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/HalfWayShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/SeaBirds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/KnownIsles.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/SealsAt.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/ShoreSignCards.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleSaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleShape.cs" Link="Game/%(Filename)%(Extension)" />
@@ -904,6 +909,7 @@
     <Compile Include="$(Game)City/Game/TownWayGround.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CapCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomePosts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShowsTheWay.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/LiveVillage.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearDays.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
