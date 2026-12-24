@@ -20,7 +20,7 @@ export async function opened({ size: [width, height] = size, scale: s = scale, s
   await page.goto(site.at);
   await page.waitForFunction((p) => window.black?.trouble || (window.black?.ready && (!p || window.black.people)), people, { timeout: 60000 }).catch((e) => { throw new Error(`${said.join('\n')}\n${e.message}`); });
   const trouble = await page.evaluate(() => window.black.trouble);
-  if (trouble) said.push(trouble);
+  if (trouble) throw new Error(trouble);
   await page.evaluate(() => {
     window.black.state.stopped = true;
     document.getElementById('first').remove();

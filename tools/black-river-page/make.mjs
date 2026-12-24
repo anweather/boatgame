@@ -38,7 +38,7 @@ function make() {
   for (const f of ['walk', 'cave']) mkdirSync(join(out, f), { recursive: true });
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   for (const f of ['gl.js', 'shaders.js', 'people.js', 'friends.js', 'manners.js', 'words.js', 'rules.js', 'gorgeshaders.js']) copyFileSync(join(root, 'tools/walk-page/page', f), join(out, 'walk', f));
-  for (const f of ['cave.js', 'looks.js', 'tubes.js']) writeFileSync(join(out, 'cave', f), readFileSync(join(root, 'tools/hollow-way-page/page', f), 'utf8').replaceAll("'./walk/", "'../walk/"));
+  for (const f of ['cave.js', 'looks.js', 'tubes.js', 'stone.js']) writeFileSync(join(out, 'cave', f), readFileSync(join(root, 'tools/hollow-way-page/page', f), 'utf8').replaceAll("'./walk/", "'../walk/"));
   copyFileSync(join(root, 'tools/walk-sail/kept/raft.json'), join(out, 'raft.json'));
   copyFileSync(join(build, 'rules.js'), join(out, 'rules.js'));
   copyFileSync(join(build, 'made/told.json'), join(out, 'told.json'));

@@ -79,56 +79,48 @@ in vec3 at, normal;
 in vec4 look;
 in float open;
 out vec4 colour;
+uniform sampler2D hollows, broken, grit;
 float hashed(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 9137.317); }
-vec3 hollows(vec2 q, float far) {
-  vec2 base = floor(q), to = vec2(0.0);
-  float best = 9.0, second = 9.0;
-  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-    vec2 g = base + vec2(i, j), d = g + 0.15 + 0.7 * vec2(hashed(g), hashed(g + 17.7)) - q;
-    float m = dot(d, d);
-    if (m < best) { second = best; best = m; to = d; }
-    else second = min(second, m);
-  }
-  return vec3(to, sqrt(second) - sqrt(best));
-}
+vec4 laid(sampler2D from, vec2 uv, vec2 x, vec2 y, float size) { return textureGrad(from, uv / size, x / size, y / size); }
 void main() {
   if (under > -90.0 && at.y < under) discard;
   vec3 toEye = at - eye;
   float far = length(toEye), foot = max(length(dFdx(at)), length(dFdy(at)));
   vec3 way = toEye / far, plain = normalize(normal), n = plain, p = at;
   float white = look.x, over = look.y, quick = look.w, close = clamp(1.3 - far * 0.09, 0.0, 1.0), near = clamp(1.4 - far * 0.35, 0.0, 1.0);
-  vec4 big = texture(noises, p * 0.043), mid = texture(noises, p * vec3(0.19, 0.27, 0.19) + 0.3), small = texture(noises, p * 0.71), fine = texture(noises, p * 2.9), grit = texture(noises, p * 9.3), dust = texture(noises, p * 31.0);
+  vec4 big = texture(noises, p * 0.043), mid = texture(noises, p * vec3(0.19, 0.27, 0.19) + 0.3), small = texture(noises, p * 0.71), fine = texture(noises, p * 2.9);
   white = smoothstep(0.3, 0.72, white + (mid.a - 0.5) * 0.8);
   float bent = p.y + 0.06 * (mid.a - 0.5) + 0.03 * p.x, row = bent / 0.58, id = floor(row), f = row - id, own_ = hashed(vec2(id, 3.0)), steep = 1.0 - abs(plain.y);
   float slit = (smoothstep(0.075 + foot, 0.0, f) + smoothstep(0.03 + foot, 0.0, 1.0 - f)) * smoothstep(0.25, 0.7, steep) * (0.35 + 0.65 * own_) * (1.0 - white) * clamp(1.0 - foot * 9.0, 0.0, 1.0) * smoothstep(0.38, 0.58, mid.a * 0.6 + big.a * 0.4) * (p.x < -58.0 ? 0.6 : 1.0);
   float lower = f < 0.5 ? 1.0 : -1.0;
-  vec3 bump = (mid.rgb - 0.5) * 0.55 + (small.rgb - 0.5) * 0.75 + (fine.rgb - 0.5) * 0.6 * close + (grit.rgb - 0.5) * 0.65 * close * close + (dust.rgb - 0.5) * 0.7 * near;
-  float crack = 0.0, pits = smoothstep(0.3, 0.16, grit.a) * close;
-  for (int k = 0; k < 2; k++) {
-    vec3 across = k == 0 ? vec3(0.86, 0.12, 0.5) : vec3(-0.47, 0.2, 0.86);
-    float apart = k == 0 ? 2.9 : 3.7, c = (dot(p, across) + 0.22 * (mid.a - 0.5) + 0.05 * (small.a - 0.5)) / apart, id_ = floor(c), meets = sqrt(clamp(1.0 - dot(plain, across) * dot(plain, across), 0.0, 1.0)), off = abs(c - id_ - 0.2 - 0.6 * hashed(vec2(id_, float(k) + 5.0))) * apart / max(meets, 0.25);
-    crack = max(crack, smoothstep(0.012 + foot * 1.4, 0.002, off) * smoothstep(0.4, 0.62, big.a + 0.3 * (mid.a - 0.5)) * smoothstep(0.35, 0.7, meets) * clamp(1.0 - foot * 20.0, 0.0, 1.0));
+  float cut = clamp(quick * 1.9, 0.0, 1.0) * smoothstep(3.0, 1.3, over + (mid.a - 0.5)) * (1.0 - white), slowly = clamp(1.0 - cut, 0.0, 1.0) * smoothstep(3.0, 1.0, over) * (1.0 - white) * 0.7, rough = clamp(1.0 - cut - slowly, 0.0, 1.0) * (1.0 - 0.8 * white), nose = clamp(1.3 - far * 0.45, 0.0, 1.0);
+  vec3 weigh = abs(plain) * abs(plain) * abs(plain), slope = vec3(0.0), dx = dFdx(p) * 1.2, dy = dFdy(p) * 1.2;
+  weigh *= weigh;
+  weigh /= weigh.x + weigh.y + weigh.z + 1e-6;
+  float cavity = 0.0, paint = 0.0, dust = 0.0, vein = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float w = weigh[k];
+    if (w < 0.06) continue;
+    vec3 u = k == 0 ? vec3(0, 0, 1) : vec3(1, 0, 0), v = k == 1 ? vec3(0, 0, 1) : vec3(0, 1, 0);
+    vec2 uv = vec2(dot(p, u), dot(p, v)), x = vec2(dot(dx, u), dot(dx, v)), y = vec2(dot(dy, u), dot(dy, v)), lean = vec2(0.0);
+    if (cut > 0.03) { vec4 t = laid(hollows, uv, x, y, quick > 0.62 ? 0.95 : 1.6); lean += (t.rg - 0.5) * 1.9 * cut; cavity += t.b * cut * w; paint += t.a * cut * w; }
+    if (slowly > 0.03) { vec4 t = laid(hollows, uv, x, y, 3.1); lean += (t.rg - 0.5) * 1.7 * slowly; cavity += t.b * slowly * w; paint += t.a * slowly * w; }
+    if (rough > 0.03) { vec4 t = laid(broken, uv, x, y, 1.9); lean += (t.rg - 0.5) * 2.2 * rough; cavity += t.b * rough * w; paint += t.a * rough * w; }
+    vec4 t = laid(grit, uv, x, y, 0.36), g = laid(grit, uv.yx + 0.37, x.yx, y.yx, 1.55);
+    lean += (t.rg - 0.5) * 1.1 * nose + (g.rg - 0.5) * (0.9 + 0.7 * nose);
+    dust += (t.b * 0.55 + g.b * 0.45) * w;
+    vein += g.a * w;
+    slope += (u * lean.x + v * lean.y) * w;
   }
-  crack *= 1.0 - white;
-  bump += (grit.rgb - 0.5) * 0.45 * close + (dust.rgb - 0.5) * 0.4 * near;
-  bump *= mix(1.0, 0.3, white);
-  bump.y += slit * lower * 1.3;
-  float cut = clamp(quick * 2.2, 0.0, 1.0) * smoothstep(2.9, 0.9, over + (mid.a - 0.5)) * (1.0 - white) * clamp(1.2 - foot * 9.0, 0.0, 1.0), rim = 0.0;
-  if (cut > 0.02) {
-    float size = quick > 0.62 ? 0.12 : quick > 0.3 ? 0.21 : 0.38;
-    vec3 a = abs(plain);
-    vec3 u = a.y > max(a.x, a.z) ? vec3(1, 0, 0) : a.x > a.z ? vec3(0, 0, 1) : vec3(1, 0, 0), v = a.y > max(a.x, a.z) ? vec3(0, 0, 1) : vec3(0, 1, 0);
-    vec2 q = vec2(dot(p, u), dot(p, v)) + (small.rg - 0.5) * 0.16;
-    vec3 h = hollows(q * vec2(0.62, 1.0) / size, foot);
-    bump = mix(bump, bump * 0.45 - (u * h.x + v * h.y) * 0.9, cut * 0.85);
-    rim = cut * smoothstep(0.16, 0.02, h.z);
-  }
+  vec3 bump = -slope * mix(1.0, 0.35, white) + (mid.rgb - 0.5) * 0.4;
+  bump.y += slit * lower * 1.1;
   n = normalize(n + bump - n * dot(bump, n));
   float runs = 0.5 * texture(noises, vec3(p.x * 0.23, p.y * 0.021, p.z * 0.23)).a + 0.3 * texture(noises, vec3(p.x * 0.61, p.y * 0.05 + 0.4, p.z * 0.61)).a + 0.2 * mid.a, tone = 0.72 + 0.34 * own_;
-  vec3 own = mix(vec3(0.27, 0.262, 0.25), vec3(0.45, 0.435, 0.405), smoothstep(0.2, 0.85, big.a * 0.6 + mid.a * 0.5)) * tone;
-  own *= (0.74 + 0.52 * small.a) * (0.78 + 0.44 * fine.a) * (1.0 + (grit.a - 0.5) * 0.55 * close) * (1.0 + (dust.a - 0.5) * 0.6 * near);
+  vec3 own = mix(vec3(0.17, 0.17, 0.172), vec3(0.31, 0.305, 0.295), smoothstep(0.2, 0.85, big.a * 0.6 + mid.a * 0.5)) * tone * (p.x < -58.0 ? 1.5 : 1.0);
+  own *= (0.76 + 0.48 * small.a) * (0.72 + 0.56 * paint) * (0.55 + 0.9 * dust) * mix(0.6, 1.12, clamp(cavity + white, 0.0, 1.0));
+  own = mix(own, vec3(0.44, 0.43, 0.41), smoothstep(0.64, 0.84, vein) * 0.6 * (1.0 - white));
   if (own_ > 0.9) own = mix(own, vec3(0.075, 0.066, 0.06) * (0.7 + 0.7 * fine.a), 0.7 * smoothstep(0.6, 0.78, small.a * 0.7 + fine.a * 0.3 + 0.2 * smoothstep(0.3, 0.0, abs(f - 0.5))) * (1.0 - white));
-  own *= (1.0 - 0.72 * slit) * (1.0 - 0.78 * crack) * (1.0 - 0.45 * pits);
+  own *= (1.0 - 0.72 * slit);
   own = mix(own, vec3(0.62, 0.59, 0.53) * (0.78 + 0.34 * mid.a) * (0.93 + 0.12 * sin(p.y * 38.0 + mid.a * 9.0) * close), white);
   float edge = over + 0.11 * (small.a - 0.5) + 0.05 * (fine.a - 0.5), flood = 1.12 + 0.14 * (big.a - 0.5);
   float below = smoothstep(flood + 0.03, flood - 0.05, edge) * step(over, 2.95), soaked = smoothstep(0.24, 0.03, edge) * step(over, 2.95);
@@ -138,7 +130,6 @@ void main() {
   float wet = clamp(max(soaked, smoothstep(0.44, 0.72, runs) * 0.75) + 0.3 * below + 0.16, 0.0, 1.0);
   own *= mix(1.0, 0.36, wet * (1.0 - 0.55 * white));
   own = mix(own, vec3(0.016, 0.017, 0.014), 0.7 * soaked);
-  own *= 1.0 + 0.22 * rim;
   if (p.x < -52.0) own = mix(own, own * vec3(0.62, 0.78, 0.4), smoothstep(1.7, 0.4, edge) * 0.6);
   for (int k = 0; k < 10; k++) {
     if (soot[k].w <= 0.0) continue;
@@ -146,7 +137,7 @@ void main() {
     off.y = off.y > 0.0 ? off.y * 0.42 : off.y * 1.4;
     own *= 1.0 - 0.93 * smoothstep(0.24, 0.05, length(off) + (small.a - 0.5) * 0.13);
   }
-  vec3 c = lamplight(at, n, way, own, open, mix(16.0, 85.0, wet), wet * (0.55 + 0.9 * grit.a));
+  vec3 c = lamplight(at, n, way, own, open, mix(16.0, 85.0, wet), wet * (0.5 + 0.9 * dust));
   float faces = 0.6 + 0.8 * max(dot(n, plain), 0.0) + 0.9 * dot(n - plain, normalize(vec3(-0.62, 0.62, -0.48)));
   vec3 tint = p.x > 200.0 ? glowTint * 0.5 : p.x < -58.0 ? mix(vec3(0.78, 0.87, 1.0), vec3(1.25, 1.1, 0.88), smoothstep(0.32, 0.62, look.z)) : dayTint;
   if (p.x < -58.0) {

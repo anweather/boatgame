@@ -3,6 +3,7 @@ import { eyeMatrix, linked, program, texture, told, within } from './walk/gl.js'
 import * as looks from './looks.js';
 import { flame } from './cave/looks.js';
 import { faceMatrix, unpacked } from './cave/cave.js';
+import { patterned } from './cave/stone.js';
 import { Shapes, bundle, cairn, cord, heap, luck, rope, rung } from './cave/tubes.js';
 
 export { unpacked };
@@ -52,6 +53,7 @@ export class River {
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, n, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
     gl.generateMipmap(gl.TEXTURE_3D);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    this.stone = { hollows: patterned(gl, 'hollows'), broken: patterned(gl, 'broken'), grit: patterned(gl, 'grain') };
     this.shadow = this.cube();
     this.waters(wet);
     this.fall = this.sheet();
@@ -304,7 +306,7 @@ export class River {
   }
 
   solid(view, all, under, held, raft) {
-    const gl = this.gl, s = this.use('rock', { ...all, seen: view.seen, eye: view.eye, under });
+    const gl = this.gl, s = this.use('rock', { ...all, ...this.stone, seen: view.seen, eye: view.eye, under });
     for (const c of this.near(view.at ?? view.eye, all.reach ?? this.reach, view.seen, true)) {
       told(gl, s, { lo: c.lo, grain: c.grain, back: c.back });
       gl.bindVertexArray(c.vao);

@@ -5,7 +5,7 @@ Drawn on a page of its own (branch `pages/black-river`); nothing of it is in the
 
 ![](pictures/16-behind-the-pillar.jpg)
 
-Film: [the whole way](the-whole-way.mp4), small and without sound.
+Film: [the whole way](the-whole-way.mp4), small, four times as fast as it is, without sound.
 
 ## The score
 
@@ -55,7 +55,7 @@ Two on one raft: whoever has been on the river longest works her for both, the o
 
 ## Rounds
 
-[Five, and one after the stranger](rounds/).
+[Five, one after the stranger, and one after the curator's note](rounds/).
 
 | Round | What was wrong, most of it mended in the next |
 |---|---|
@@ -64,6 +64,8 @@ Two on one raft: whoever has been on the river longest works her for both, the o
 | 3 | wires still, the wreck a heap of specks, a lamp that burns its own hand white |
 | 4 | cracks in the rock like worms, foam that drew itself out longer by the minute |
 | 5 | the paddle hand in the middle of the view, the torches under the fall lay under water |
+| 6 | hands without fingers, a rope that reassures; stone pale and smooth near the lamp |
+| 7 | the way in's own stone (brief 332's `stone.js`), a lamp that swings with the raft, gulls over the cove that never sit, the newest town |
 
 **A stranger** (an agent shown 14 stills in order, told nothing): would go on everywhere but in the dark, "not until I have light"; most afraid under the low roof; would remember that, the ember, and "the lit town after all that dark".
 At the fork it took the wrong arm: "bigger, straight ahead, headroom". A still has no sound, and the sound is that arm's sign.
@@ -72,7 +74,8 @@ The strung rope reassured it, where it should warn: pieces of a raft hang in it 
 ## Weak still
 
 - **Nobody has heard it.** The sounds are sums made in the page (`heard.js`). The dark by ear (brief 320) is not in it, and the fall's roar is the river's most important sign.
-- The stone is this page's own. Brief 332's better stone was not there yet; take it when it is.
+- The stone has brief 332's patterns, not its rock: its beds as ledges in the shape itself, its worn holds and its mud are not in here.
+- Foam still lies in patches along the stream more than it turns in the eddies behind stones.
 - Rock is drawn out along the narrow tunnels, columns are too even, the town's hung houses stand in copied rows from far.
 - Two hands that work look stiff. On a phone one thumb goes and a held finger works both hands; tried on no phone.
 

@@ -16,7 +16,7 @@ const Burns = 660, Strong = 5, $ = (id) => document.getElementById(id), canvas =
 const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.keepsPicture });
 const vec = Vector3$.make_Single_Single_Single, v3 = (a) => vec(a[0], a[1], a[2]), arr = (v) => [v.x, v.y, v.z], add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), unit = (v) => v.map((x) => x / (Math.hypot(...v) || 1));
 const rock = PassageRock$.make(BlackRiver$.Make()), run = RiverRun$.make(rock, BlackRiver$.Rivers), raft = RiverRaft$.make(run, BlackRiver$.Begin, 1.5), lamp = RiverLamp$.fresh(), crew = RiverCrew$.make(raft, lamp, vec(0, 0, -0.7)), mates = [crew];
-const state = { yaw: 1.5, pitch: 0.02, keys: new Set(), left: false, right: false, walking: false, clock: 0, exposure: 1, touch: 0, torch: 0, frame: 16, scale: 1, bob: 0, shake: 0, seconds: 0, drops: 0, told: new Set(), lean: [0, 0, 0], roll: 0 };
+const state = { yaw: 1.5, pitch: 0.02, keys: new Set(), left: false, right: false, walking: false, clock: 0, exposure: 1, touch: 0, torch: 0, frame: 16, scale: 1, bob: 0, shake: 0, seconds: 0, drops: 0, told: new Set(), lean: [0, 0, 0], roll: 0, swing: [0, 0], swung: [0, 0] };
 let river, crowd, folk, heard, together, marks, deck;
 
 function hint(name, text, long = 6) {
@@ -121,8 +121,8 @@ function says() {
   return here;
 }
 
-const flecks = Array.from({ length: 170 }, (_, i) => ({ at: [1e9, 0, 0], turn: luck(i, 1) * 6, size: 0.05 + 0.13 * luck(i, 2) ** 2, salt: luck(i, 3), age: luck(i, 4) * 30, way: null }));
-const sticks = Array.from({ length: 12 }, (_, i) => ({ at: [-116 + luck(i, 5) * 42, 4, -112 + luck(i, 6) * 34], turn: luck(i, 7) * 6, long: 0.25 + luck(i, 8) * 0.8, salt: i }));
+const flecks = Array.from({ length: 170 }, (_, i) => ({ at: [1e9, 0, 0], turn: luck(i, 1) * 6, size: 0.05 + 0.17 * luck(i, 2) ** 2, salt: luck(i, 3), age: luck(i, 4) * 30, way: null }));
+const sticks = Array.from({ length: 18 }, (_, i) => ({ at: [-116 + luck(i, 5) * 42, 4, -112 + luck(i, 6) * 34], turn: luck(i, 7) * 6, long: 0.25 + luck(i, 8) * 0.8, salt: i }));
 const puffs = Array.from({ length: 130 }, (_, i) => ({ age: 9, life: 1, i })), drops = Array.from({ length: 190 }, (_, i) => ({ at: [1e9, 0, 0], i }));
 const foamy = (x) => (x < -56 ? 1 : x > 100 && x < 172 ? 0.8 : 0.22);
 
@@ -290,7 +290,15 @@ function frame(dt) {
   const flicker = 0.94 + 0.04 * Math.sin(state.clock * 9.7) * Math.sin(state.clock * 5.1) + 0.02 * Math.sin(state.clock * 23), torches = [], flames = [], s = new Shapes(), gear = new Shapes(), show = !state.pose || state.pose.hands;
   if (show) drawnHands(crew, eye, way, r, u, s, true);
   const people = friendsNow(dt, gear, torches, flames), body = bodyOf(raft);
-  const lit = lamp.lost ? (state.torch > 0 ? arr(vec(0, 0, 0)) : null) : lamp.lit ? arr(lamp.holder ? crew.LampAt() : lamp.On(raft)) : null;
+  if (lamp.hangs) {
+    const c = Math.cos(raft.yaw), s_ = Math.sin(raft.yaw), was = state.gone ?? [raft.vel.x, raft.vel.y], pull = [raft.vel.x - was[0], raft.vel.y - was[1]], t = Math.min(dt, 0.05), push = [c * pull[0] - s_ * pull[1], s_ * pull[0] + c * pull[1]];
+    state.gone = [raft.vel.x, raft.vel.y];
+    [raft.lean * 0.5, raft.dip * 0.5].forEach((rest, k) => {
+      state.swung[k] += ((rest + (k ? 0.05 : 0.03) * Math.sin(state.clock * (k ? 0.83 : 1.07)) * (0.4 + Math.min(1, Math.hypot(...was))) - state.swing[k]) * 34 - state.swung[k] * 0.9) * t - push[k] * 0.35;
+      state.swing[k] = clamp(state.swing[k] + state.swung[k] * t, -0.16, 0.16);
+    });
+  }
+  const lit = lamp.lost ? (state.torch > 0 ? arr(vec(0, 0, 0)) : null) : lamp.lit ? arr(lamp.holder ? crew.LampAt() : lamp.hangs ? raft.Out(0.95 + state.swing[0], 0.36, 1.75 + state.swing[1]) : lamp.On(raft)) : null;
   if (lamp.lost && state.torch > 0) {
     const wrist = [0, 1, 2].map((i) => eye[i] + r[i] * 0.36 + u[i] * 0.02 + way[i] * 0.62);
     torches.push([...wrist, 3.4 * flicker]);
@@ -320,12 +328,17 @@ function frame(dt) {
     const c = Math.cos(st.turn) * st.long * 0.5, d = Math.sin(st.turn) * st.long * 0.5, q = add(st.at, [0, run.Wave(st.at[0], st.at[2], st.white ?? 0, state.clock) + 0.005, 0]);
     gear.tube([add(q, [-c, 0, -d]), add(q, [0, 0.02, 0]), add(q, [c, 0.004, d])], [0.02, 0.03, 0.013], [0.24, 0.2, 0.15, 0.4], 6);
   }
+  if (eye[0] < -62) for (let i = 0; i < 6; i++) {
+    const a = state.clock * (0.16 + 0.03 * luck(i, 21)) * (i % 2 ? 1 : -1) + i * 1.9, r = 13 + 9 * luck(i, 22), at = [-92 + Math.cos(a) * r, 15 + 5 * luck(i, 23) + 1.5 * Math.sin(state.clock * 0.3 + i), -96 + Math.sin(a) * r], on = i % 2 ? [-Math.sin(a), 0, Math.cos(a)] : [Math.sin(a), 0, -Math.cos(a)], side = [on[2], 0, -on[0]], flap = 0.16 + 0.2 * Math.sin(state.clock * 5 + i * 2) * Math.max(0, Math.sin(state.clock * 0.5 + i * 1.3)), white = [0.72, 0.73, 0.72, 0.02];
+    gear.tube([add(at, on, -0.24), at, add(at, on, 0.2), add(at, on, 0.29)], [0.02, 0.065, 0.045, 0.012], white, 6);
+    for (const k of [-1, 1]) gear.tube([at, add(add(at, side, 0.32 * k), [0, 1, 0], flap * 0.6 + 0.05), add(add(add(at, side, 0.72 * k), [0, 1, 0], flap * 0.4), on, -0.16)], [0.07, 0.055, 0.012], white, 5, 0.18);
+  }
   if (raft.tied) {
     const a = arr(raft.Out(0, 0.36, -1.78)), b = arr(raft.horn), n = 12, slack = Math.max(0.03, 0.5 * (1 - far(a, b) / 5.5));
     gear.tube(Array.from({ length: n + 1 }, (_, i) => a.map((v, k) => v + ((b[k] - v) * i) / n - (k === 1 ? slack * Math.sin((i / n) * Math.PI) : 0))), 0.016, [0.42, 0.31, 0.17, 0.05], 7);
   }
   river.fill(river.gear, gear);
-  const lies = raft.half ? [new Shapes(), new Shapes()] : onDeck(mates, lamp);
+  const lies = raft.half ? [new Shapes(), new Shapes()] : onDeck(mates, lamp, state.swing);
   river.fill(deck.gear, lies[0]);
   river.fill(deck.lamp, lies[1]);
   const mastBody = times(body, mastAt(raft.mast)), cut = raft.half ? { cutAt: -0.3 } : {}, parts = [[deck.hull, body, cut], [deck.gear, body, { wood: 0 }], [deck.lamp, body, { wood: 0 }], ...(raft.mastBroken || raft.half ? (raft.half ? [] : [[deck.stump, body, {}]]) : [[deck.mast, mastBody, {}]])];

@@ -27,8 +27,14 @@ const chunkOf = (x, y, z) => {
   if (!c) cells.set(k, (c = { lo: [x, y, z].map((v) => Math.floor(v / Size) * Size - 4), corners: new Map(), sums: [], tris: [] }));
   return c;
 };
-for (const [layer, count, ends, x0, y0, z0, unit] of said.cells) {
-  const at = (k, i) => bytes[k * n + first + i], small = (v) => (v > 127 ? v - 256 : v) / 127, tri = new Uint16Array(ends);
+for (const [layer, count, ends, x0, y0, z0, unit, , , , square] of said.cells) {
+  const at = (k, i) => bytes[k * n + first + i], told_ = square !== undefined, places = [0, 2, 4].map((k) => {
+    let sum = 0;
+    return Uint16Array.from({ length: count }, (_, i) => {
+      const v = at(k, i) | (at(k + 1, i) << 8);
+      return (sum = told_ ? (sum + ((v >>> 1) ^ -(v & 1))) & 65535 : v);
+    });
+  }), small = (v) => (v > 127 ? v - 256 : v) / 127, tri = new Uint16Array(ends);
   for (let i = 0, w = 0; i < ends; i++) {
     let v = 0, by = 0, b;
     do {
@@ -40,7 +46,7 @@ for (const [layer, count, ends, x0, y0, z0, unit] of said.cells) {
     tri[i] = w;
   }
   const own = Array.from({ length: count }, (_, i) => {
-    const x = x0 + (at(0, i) | (at(1, i) << 8)) * unit, y = y0 + (at(2, i) | (at(3, i) << 8)) * unit, z = z0 + (at(4, i) | (at(5, i) << 8)) * unit, look = said.looks[at(6, i)], tint = at(7, i) / 255, m = logged(at(15, i));
+    const x = x0 + places[0][i] * unit, y = y0 + places[1][i] * unit, z = z0 + places[2][i] * unit, look = said.looks[at(6, i)], tint = at(7, i) / 255, m = logged(at(15, i));
     const flow = said.looks[1].c, base = look.name === 'rock' ? look.c.map((v, k) => v + (flow[k] - v) * Math.min(1, tint * 2)) : look.c.map((v) => v * (0.75 + 0.5 * tint)), lit = [12, 13, 14].map((k) => (at(k, i) / 255) * m), open = at(11, i) / 255;
     const colour = look.kind === 9 ? look.c.map((v) => v * look.glows * 0.6) : base.map((v, k) => v * (lit[k] + 0.0006 * open));
     return { x, y, z, colour, skip: look.kind === 6 || look.kind === 12, size: Math.max(0.2, off(x, y, z) * (layer === 0 ? 0.0125 : 0.0078)) };
@@ -48,7 +54,7 @@ for (const [layer, count, ends, x0, y0, z0, unit] of said.cells) {
   for (let t = 0; t < ends; t += 3) {
     const p = [own[tri[t]], own[tri[t + 1]], own[tri[t + 2]]];
     was++;
-    if (p.some((q) => q.skip)) continue;
+    if (layer === 5 || p.some((q) => q.skip)) continue;
     const mx = (p[0].x + p[1].x + p[2].x) / 3, my = (p[0].y + p[1].y + p[2].y) / 3, mz = (p[0].z + p[1].z + p[2].z) / 3, [tx, tz] = turned(mx, mz);
     if (opened(tx, my, tz) || my < -2.2 || mx > 60 && mz < -70) continue;
     const c = chunkOf(tx, my, tz), ids = p.map((q) => {

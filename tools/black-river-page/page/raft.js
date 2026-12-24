@@ -79,7 +79,7 @@ export function lantern(s, at, lit) {
   return s;
 }
 
-export function onDeck(crew, lamp) {
+export function onDeck(crew, lamp, swing) {
   const s = new Shapes();
   if (crew.every((c) => c.polesFree)) pole(s, [-0.98, 0.1, -2.05], [-0.94, 0.1, 2.0]);
   if (crew.every((c) => c.paddleFree)) paddle(s, [0.94, 0.09, -1.35], [0.02, 0.004, 1], [0, 0.35, 0.02].map((v, i) => (i === 0 ? 0.94 : v)));
@@ -90,6 +90,6 @@ export function onDeck(crew, lamp) {
   s.tube([add(e, [0.11, 0.01, 0.06]), add(e, [0.13, 0.1, 0.075])], [0.075, 0.07], Clay, 10, 0.25);
   const own = new Shapes();
   own.tube([[0.95, -0.05, 1.78], [0.95, 0.4, 1.78], [0.95, 0.55, 1.77], [0.95, 0.56, 1.72]], [0.026, 0.021, 0.014, 0.01], Wood, 8);
-  if (!lamp.holder && !lamp.lost) lantern(own, lamp.hangs ? [0.95, 0.36, 1.72] : [lamp.lies.x, 0.17, lamp.lies.z], lamp.lit);
+  if (!lamp.holder && !lamp.lost) lantern(own, lamp.hangs ? [0.95 + swing[0], 0.36, 1.72 + swing[1]] : [lamp.lies.x, 0.17, lamp.lies.z], lamp.lit);
   return [s, own];
 }
