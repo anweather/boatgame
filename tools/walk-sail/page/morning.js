@@ -5,7 +5,7 @@ import { atHour, dayOf, hourOf } from './day.js';
 import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Lifts = 0.3;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5];
 const Line = 'It takes everybody\u2019s first mast.';
 
@@ -30,12 +30,17 @@ export class Morning {
     dayOf(cay.town.facts);
     for (const h of Object.values(cay.town.facts.hours).flat()) h.clouds = [0.4, 0.5, 2, 1];
     this.light = true;
+    document.body.classList.add('morning');
     worker.postMessage({ squalls: crossing.home.dockHead });
     if (watches) addEventListener('keydown', (e) => e.code === 'KeyL' && this.watched.strip());
   }
 
   get quiet() {
     return !this.done;
+  }
+
+  get sees() {
+    return Mended;
   }
 
   get draws() {
@@ -154,15 +159,25 @@ export class Morning {
       return taken;
     }
     if (this.whole || this.voyage.on) return null;
+    if (this.hand?.stays) {
+      if (!this.onTheLog(at) && !(this.beach.lays && this.placeAt && Math.hypot(at[0] - this.placeAt[0], at[1] - this.placeAt[1]) < 80)) return null;
+      this.letting = { id: t.id, x: t.x, y: t.y, far: 0 };
+      return 'hand';
+    }
     if (this.hand) {
       if (!this.touch || state.stick || (Mended && t.x >= innerWidth / 2)) return null;
       state.stick = { id: t.id, x0: t.x, y0: t.y, x: t.x, y: t.y };
       return 'hand';
     }
     if (this.touch && !this.under(at)) return null;
-    this.hand = { id: t.id, at, x: t.x, y: t.y };
+    this.hand = { id: t.id, at, x: t.x, y: t.y, from: this.gone };
     this.closes = true;
     return taken;
+  }
+
+  onTheLog(at) {
+    const tops = this.lineOf(this.beach.held).map((p) => this.screen([p[0], p[1] + 0.2, p[2]])).filter(Boolean);
+    return tops.length > 0 && at[1] > Math.min(...tops.map((p) => p[1])) - 12;
   }
 
   under(at) {
@@ -184,6 +199,15 @@ export class Morning {
       Object.assign(t, { x, y });
       return true;
     }
+    if (this.letting?.id === id) {
+      const l = this.letting;
+      l.far = Math.max(l.far, Math.hypot(x - l.x, y - l.y));
+      if (l.far < 14) return true;
+      this.letting = null;
+      if (l.x < innerWidth / 2) this.state.stick = { id, x0: l.x, y0: l.y, x, y };
+      else this.state.look = { id, x, y, far: 99, from: 0 };
+      return true;
+    }
     if (this.hand?.id !== id || !this.touch) return false;
     if (this.carries) {
       this.state.yaw += (x - this.hand.x) * 0.0062;
@@ -203,8 +227,12 @@ export class Morning {
       }
       return true;
     }
+    if (this.letting?.id === id) {
+      this.hand = this.letting = null;
+      return true;
+    }
     if (this.hand?.id !== id) return false;
-    this.hand = null;
+    this.hand = Mended && this.touch && this.carries && this.gone - this.hand.from > Lifts ? { stays: true } : null;
     return this.touch;
   }
 
@@ -273,7 +301,8 @@ export class Morning {
       return { q, at: [q[0], q[1], q[2]], way: line[4].map((v, k) => (v - line[2][k]) / 1.9), foot, state: beach.said[i * 9 + 7], mast: x.kind === 2 };
     }) });
     const v = beach.on, shown = beach.looked >= 0 || (this.carries && beach.lays), gaps = [];
-    this.ring.on(shown ? this.screen([v.x, v.y, v.z]) : null, this.carries ? 'plus' : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
+    this.placeAt = shown && this.carries ? this.screen([v.x, v.y, v.z]) : null;
+    this.ring.on(shown ? this.screen([v.x, v.y, v.z]) : null, this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
     if (beach.ShowsGaps(this.body.at[0], this.body.at[2]))
       for (let i = beach.raft.LogsPlaced; i < 6; i++) for (let k = -2; k <= 2; k++) {
         const p = beach.PlaceOf(i, k * 0.18);
@@ -414,6 +443,7 @@ export class Morning {
     this.ring.says(this.screen([v.figure.head[0], v.figure.head[1] + 0.35, v.figure.head[2]]), met.t > 1.6 && met.t < 9 ? Line : null);
     if (met.t < 11) return;
     this.done = true;
+    document.body.classList.remove('morning');
     v.eyes = undefined;
     if (!watches) return;
     document.exitPointerLock?.();

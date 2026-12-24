@@ -3,13 +3,16 @@
 #rings > * { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.15s; }
 #rings .on { opacity: 1; }
 #ring { width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 3px solid #fff0c7d9; box-shadow: 0 0 0 1.5px #0005, inset 0 0 0 1.5px #0004; display: grid; place-items: center; }
-#ring:has(svg) { width: 58px; height: 58px; margin: -29px; background: #1c1a2659; }
+#ring:has(svg) { width: 62px; height: 62px; margin: -31px; background: #1c1a2673; }
 #ring svg { width: 46px; height: 46px; }
 #rings svg { fill: none; stroke: #fff0c7; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 #rings svg .full { fill: #ffd27d; stroke: #ffd27d; }
 #rings svg .wide { stroke-width: 4; }
-#rings .press { animation: press 1.8s infinite; }
-@keyframes press { 0%, 25% { transform: translateY(-1.5px); } 40%, 90% { transform: translateY(1.5px); } 100% { transform: translateY(-1.5px); } }
+#rings .pushes { stroke: #ffd27d; stroke-width: 2.6; animation: pushes 2.4s infinite; }
+@keyframes pushes { 0%, 15% { transform: translateY(-3px); } 25%, 95% { transform: translateY(0); } 100% { transform: translateY(-3px); } }
+#rings .stays { stroke: #ffd27d; stroke-width: 2; }
+#rings .whole { stroke-dasharray: 66; animation: fills 2.4s infinite linear; }
+@keyframes fills { 0%, 10% { stroke-dashoffset: 66; } 75%, 100% { stroke-dashoffset: 0; } }
 #rings i { width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; border: 2px solid #fff0c7c0; box-shadow: 0 0 0 1px #0004; }
 #rings u { top: auto; bottom: max(64px, calc(env(safe-area-inset-bottom) + 52px)); width: 92px; text-decoration: none; text-align: center; }
 #has-left { left: calc(50% - 98px); }
@@ -35,3 +38,6 @@
 #strip .own { color: #a79d92; font-size: 14px; margin-top: 10px; }
 #rings .over { transform: translateX(var(--over, 0)); } #rings .out { transform: translateY(var(--out, 0)); } #rings .rail { opacity: 0.7; }
 #rings u span { min-height: 34px; } #rings u kbd:nth-child(3) { margin-left: 2px; }
+body.morning #birds, body.morning #house { display: none; }
+#rings .taps { animation: taps 1.2s infinite; }
+@keyframes taps { 0%, 40% { opacity: 0; } 50%, 70% { opacity: 1; } 100% { opacity: 0; } }

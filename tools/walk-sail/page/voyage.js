@@ -517,7 +517,7 @@ export class Voyage {
     let lean = 0;
     if (seated || this.how === Sits) {
       const looks = soft(1 - (Math.abs(aside) - 0.5) / 0.6), way = this.course;
-      lean = looks * Deck$.LeanFor({ x: this.local[0], y: this.local[2] }, { x: Math.sin(way), y: Math.cos(way) }, { x: 0, y: Deck$.MastZ }, row[18], 1.73, this.lean) * (this.page.tall() || !seated ? 1 : 0.62);
+      lean = looks * Deck$.LeanFor({ x: this.local[0], y: this.local[2] }, { x: Math.sin(way), y: Math.cos(way) }, { x: 0, y: Deck$.MastZ }, row[18], 1.73, this.lean) * (this.page.tall() || !seated || this.morning?.sees ? 1 : 0.62);
       if (Math.abs(aside) > 0.5) lean += 0.35 * Math.sign(aside) * (1 - looks);
     }
     this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 1.6));

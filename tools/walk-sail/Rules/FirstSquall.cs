@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// The squall that takes everybody's first mast, watched over the page's raft as Castaway watches it over the game's: 120 m from the dock's head it is told, eight seconds later it strikes (StartingWind), and the dark band on the water runs up from behind (WeatherHereNow.SquallOf). The mast breaks by its own strain, or holds if the sail was let go. Whoever holds nothing is thrown into the sea (SailorSums).
+// The squall that takes everybody's first mast, watched over the page's raft as Castaway watches it over the game's: 120 m from the dock's head it is told, eight seconds later it strikes (StartingWind), and the dark band on the water runs up from behind (WeatherHereNow.SquallOf). The mast breaks by its own strain; one in nine held with the sail up (a lucky heading), so what still stands three seconds in goes too, and only a sail let go is spared. Whoever holds nothing is thrown into the sea (SailorSums).
 public sealed class FirstSquall
 {
     public const int Told = 13;
-    const float Forgotten = 30f;
+    const float Forgotten = 30f, TakesBy = StartingWind.Holds * 0.75f;
     public readonly float[] said = new float[Told];
     readonly Vector2 dock;
     readonly float breeze;
@@ -38,6 +38,8 @@ public sealed class FirstSquall
             she.weather.windStrength = breeze;
             return;
         }
+        double since = she.boat.time - first.gustStrikes;
+        if (since >= TakesBy && since < StartingWind.Holds && !she.boat.step.MastBroken && !she.boat.step.Sail.SheetParted) she.boat.step.BreakMast();
         if (!due) she.weather.windStrength = StartingWind.Strength(she.boat.time, first.gustStrikes, breeze, StartingWind.GustStrength, StartingWind.GustLeaves, true);
     }
 
