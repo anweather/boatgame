@@ -137,7 +137,8 @@ async function enter(place, came = null) {
     shown('wait', false);
     shown('bar', true);
     shown('birds', true);
-    $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
+    if (voyage?.morning?.quiet) $('hint').textContent = '';
+    else $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     clearTimeout(state.hinting);
     state.hinting = setTimeout(() => shown('hint', false), 6000);
@@ -240,7 +241,7 @@ function wish() {
     }
   }
   state.ahead = z ? (z / Math.hypot(x, z)) * much : 0;
-  const m = Math.hypot(x, z) || 1, pace = much * (runs ? Run : Walk), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  const m = Math.hypot(x, z) || 1, pace = much * (runs && !voyage?.morning?.carries ? Run : Walk), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
   return [((x * c + z * s) / m) * pace, ((z * c - x * s) / m) * pace];
 }
 
@@ -304,7 +305,7 @@ function lives(dt, eye, stood, others) {
   state.stoodAt = stood;
   life.sees = (at) => !drawn.seen || within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
   life.gone = state.gone;
-  life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock, state.t);
+  life.hour(state.t > 0.7 && !voyage?.morning?.light ? 'dusk' : 'noon', eye, clock, voyage?.morning?.light ? 0.4 : state.t);
   return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);
 }
 
@@ -462,7 +463,8 @@ const fingers = {
 canvas.addEventListener('pointerdown', (e) => {
   shown('panel', false);
   const mouse = e.pointerType === 'mouse';
-  if (voyage?.down({ id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }, mouse)) fingers.down(e);
+  const taken = voyage?.down({ id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }, mouse);
+  if (taken) taken === 'hand' || fingers.down(e);
   else if (mouse) {
     if (voyage?.on === 'raft' && (document.pointerLockElement || voyage.pointsAt(e.clientX, e.clientY))) voyage.uses();
     state.look = { id: e.pointerId, x: e.clientX, y: e.clientY };

@@ -4,15 +4,15 @@ using UnityEngine;
 // Where the castaway's skips put the boat (R47, from Castaway): the crossing to the forest island and its landing, the valley isle's shore and landing, the open sea past the home waters, the glass sea's place, the storm's sky and place, whether a log or the mast would be laid where the crew looks or stands, whether the crew is by the site or at home, and the shore round the site; plain sums of the seed and the pace.
 public static class CastawayPlaces
 {
-    public const float CrossingOff = 60f, LogsLaidWithin = 3.6f, MastSteppedWithin = 1.8f, LooksWithin = 30f;
+    public const float CrossingOff = 60f, LogsLaidWithin = 3.6f, LogsLaidFromFarther = 5.6f, MastSteppedWithin = 1.8f, LooksWithin = 30f;
 
-    public static bool Lays(bool log, Vector3 crew, Vector3 site, Vector3 at, Vector3 eye, Vector3 forward, float armsReach)
+    public static bool Lays(bool log, Vector3 crew, Vector3 site, Vector3 at, Vector3 eye, Vector3 forward, float armsReach, bool fromFarther = false)
     {
-        var flat = crew - (log ? site : at);
+        var flat = crew - (log || fromFarther ? site : at);
         flat.y = 0f;
         var to = at - eye;
         bool looked = to.magnitude < armsReach + 2.5f && Vector3.Angle(forward, to) < LooksWithin;
-        return looked || flat.magnitude < (log ? LogsLaidWithin : MastSteppedWithin);
+        return looked || flat.magnitude < (fromFarther ? LogsLaidFromFarther : log ? LogsLaidWithin : MastSteppedWithin);
     }
 
     public static bool Within(Vector3 crew, Vector3 site, float within)

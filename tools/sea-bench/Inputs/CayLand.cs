@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// What stands on the made starting cay for the sea bench (--beach cay): its recipes (CayWreck, CayCamp, CayShore) in their looks' plain colours, its terns, the raft's frame, logs and mast at a stage of the building (woken, building, afloat), and over the water the home island, coarse, with its palms as plain shapes and its smoke as one sheet turned to the eye. The game draws the same recipes by the kit's shader and the raft by its own parts.
+// What stands on the made starting cay for the sea bench (--beach cay): its recipes (CayWreck, CayCamp, CayShore) in their looks' plain colours, its terns, the raft's frame, logs and mast at a stage of the building (woken, building, afloat; bare: only the spar with its strip of cloth, for the page whose hands carry the parts), and over the water the home island, coarse, with its palms as plain shapes and its smoke as one sheet turned to the eye. The game draws the same recipes by the kit's shader and the raft by its own parts.
 public static class CayLand
 {
     public delegate void Lay(IReadOnlyList<Vector3> verts, IReadOnlyList<Vector3> normals, Func<int, Color> colour, IEnumerable<int> tris, Vector3 at, float kind);
@@ -54,10 +54,11 @@ public static class CayLand
             var there = cay.Local(new Vector2(4f, 330f));
             site = new Vector3(there.x, 0.12f, there.y);
         }
-        int have = stage == "woken" ? 2 : stage == "building" ? 4 : 6;
+        bool bare = stage == "bare";
+        int have = bare ? 0 : stage == "woken" ? 2 : stage == "building" ? 4 : 6;
         int[] order = { 0, 5, 1, 4, 2, 3 };
         for (int i = 0; i < have; i++) Parts(WreckParts.Log(thick, length), site + turned * new Vector3((order[i] - 2.5f) * thick, 0f, 0f), turned);
-        foreach (float z in new[] { -0.3f * length, 0.3f * length })
+        foreach (float z in bare ? new float[0] : new[] { -0.3f * length, 0.3f * length })
         {
             Parts(WreckParts.Log(0.13f, thick * 6f + 0.35f), site + turned * new Vector3(0f, thick * 0.55f, z), turned * Quaternion.Euler(0f, 90f, 0f));
             foreach (int outer in new[] { 0, 5 })
@@ -66,20 +67,20 @@ public static class CayLand
                 Parts(WreckParts.CrossLashing(new Vector3(x, thick * 0.55f, z), 0.13f, new Vector3(x, 0f, z), thick), site, turned);
             }
         }
-        for (int i = have - 2; i < CayPlan.LogsLie.Length; i++)
+        for (int i = Mathf.Max(0, have - 2); !bare && i < CayPlan.LogsLie.Length; i++)
         {
             var s = CayPlan.LogsLie[i];
             var dry = cay.Dry(s, high);
             var at = maker.On(dry.x, dry.y, thick * 0.42f);
             Parts(WreckParts.Log(thick, length), at, maker.Lies(at, s.turn));
         }
-        if (!afloat)
+        if (!afloat && !bare)
         {
             var dry = cay.Dry(CayPlan.MastLies, high);
             var at = maker.On(dry.x, dry.y, 0.14f);
             Parts(WreckParts.RolledSail(0.11f, 0.26f, 2.2f, 0.5f), at, maker.Lies(at, CayPlan.MastLies.turn));
         }
-        else
+        else if (afloat)
         {
             Parts(WreckParts.Log(0.12f, 3.6f), site + turned * new Vector3(0f, 2f, 0.3f), turned * Quaternion.Euler(-90f, 0f, 0f));
             var sail = new CayLaid(cay, high, seed);

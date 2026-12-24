@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// The starting cay told in plain files for the walk page's maker, from a clone that holds it (feature/the-cay until it is merged): `caytold <folder> [seed]` writes cay.json (its palms, where the sea breaks, the smoke over home, what one sees on waking), ground.bin (heights half a metre apart), things.bin (the wreck, the camp, the shores, the terns, the raft's frame as one wakes to it) and home.bin (home on the horizon), every place in the cay's own metres: x to the right of the way to the smoke, z along it.
+// The starting cay told in plain files for the walk page's maker, from a clone that holds it (feature/the-cay until it is merged): `caytold <folder> [seed] [woken, or bare: without the raft's parts]` writes cay.json (its palms, where the sea breaks, the smoke over home, what one sees on waking), ground.bin (heights half a metre apart), things.bin (the wreck, the camp, the shores, the terns, the raft's frame as one wakes to it) and home.bin (home on the horizon), every place in the cay's own metres: x to the right of the way to the smoke, z along it.
 public static class Program
 {
     const int Side = 641;
@@ -15,7 +15,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
-        string folder = args[0];
+        string folder = args[0], stage = args.Length > 2 ? args[2] : "woken";
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
@@ -45,7 +45,7 @@ public static class Program
         {
             int near = 0, far = 0;
             var nests = CayTerns.Of(cay, High, seed).Select(b => b.at).ToList();
-            CayLand.Stand(plan, High, seed, "woken", CayPlan.Wakes.At, (verts, normals, colour, tris, at, kind) =>
+            CayLand.Stand(plan, High, seed, stage, CayPlan.Wakes.At, (verts, normals, colour, tris, at, kind) =>
             {
                 if (nests.Any(b => (b - at).sqrMagnitude < 1e-6f)) return;
                 var t = tris.ToArray();

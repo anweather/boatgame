@@ -16,6 +16,5 @@
     <Compile Include="$(Cay)/core/Experiments/E1280/Mathematics.cs" Link="Mathematics.cs" />
     <Compile Include="$(Cay)/tools/sea-bench/Inputs/MeshHeld.cs" Link="MeshHeld.cs" />
     <Compile Include="$(Cay)/unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="Game/PalmShape.cs" />
-    <Compile Include="$(Cay)/tools/kit-bench/Meshes/People.cs" Link="Bench/People.cs" />
   </ItemGroup>
 </Project>

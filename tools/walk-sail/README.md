@@ -15,13 +15,20 @@ node tools/walk-sail/phone.mjs <folder>          # an upright phone by touches; 
 node tools/walk-sail/same.mjs 600                # .NET's raft and the page's, how far apart (--ashore: among shoals)
 node tools/walk-sail/asked.mjs                   # how far she ends when the sea is asked less often
 node tools/walk-sail/cost.mjs                    # milliseconds a frame, slowed four times too
+node tools/walk-sail/strangers.mjs <folder> [--phone] [--was]   # the first ten minutes for somebody who cannot hold a mouse or a phone; deed.mjs hands it a deed
+node tools/walk-sail/loads.mjs                   # seconds until one can move, against the page that is online
 node --test tools/walk-sail/*.test.mjs
 ```
+
+The first ten minutes (waking, the raft made whole by hand, the squall, the oars, the dock) begin at The Cay by themselves; what was found:
+`docs/research/experiments/1692-sail-on-the-page/the-morning/README.md`. After `#the-cay`: `,crossing` leaves them out (the scripts of the
+crossing do), `,was` plays them as the game is without the mends, `,watched` shows at the end when each thing was first done (L at any time).
 
 | | |
 |---|---|
 | `Rules/` | C# run by .NET and the page alike: `Afloat` (boat, wind, ground, posts, painter), `Alike` (keeping two pages the same), `HerWord` (what is told of her), `Crew` (who has oar and rope), `Which` (which raft is one's own), `Deck` (feet, hands, water, looking past the sail), `Lull` (the wind that turns), `SailSeen`, `Aboard`; `Trial`, `TwoTrial` |
-| `Told/`, `kept/` | .NET tells the crossing and the raft's faces; what it told, kept |
-| `page/` | `voyage.js` joins it to the walk (`walk-page/page/main.js` asks for it at the cay, or when a raft is heard of at home); `mates.js` the others aboard; `worker.js` sails her; `water.js`, `raft.js`, `farisle.js` draw |
+| `Rules/FirstSquall.cs`, `Begins/` | the squall that takes the first mast; the beach's parts in one's hands and the first hand raised, turned into `begins.js` |
+| `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, with the cay without the raft's parts (`kept/the-cay`) |
+| `page/` | `voyage.js` joins it to the walk (`walk-page/page/main.js` asks for it at the cay, or when a raft is heard of at home); `mates.js` the others aboard; `worker.js` sails her; `water.js`, `raft.js`, `farisle.js` draw; `morning.js` is the first ten minutes, with `ring.js` (the marks), `day.js` (the light), `beachseen.js` (the parts, the ghosts), `watched.js` (the strip) |
 
 Keys: click (or E) takes hold and lets go; A D the oar, W S the sheet; C sits, F points.

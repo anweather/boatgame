@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun, Mouse }
 
 public static class Marks
 {
@@ -152,6 +152,18 @@ public static class Marks
                 Line(-0.46f, 0.08f, 0f, -0.16f);
                 Line(0f, -0.16f, 0.46f, 0.08f);
                 ArrowHead(new Vector2(0f, 0.5f), new Vector2(0f, 0f));
+                break;
+            case Mark.Mouse:
+                Line(-0.26f, 0.14f, -0.26f, -0.2f, 0.08f);
+                Line(0.26f, 0.14f, 0.26f, -0.2f, 0.08f);
+                for (int i = 0; i < 12; i++)
+                {
+                    float a0 = i / 6f * Mathf.PI, a1 = (i + 1) / 6f * Mathf.PI, mid = i < 6 ? 0.14f : -0.2f;
+                    Line(Mathf.Cos(a0) * 0.26f, mid + Mathf.Sin(a0) * 0.26f, Mathf.Cos(a1) * 0.26f, mid + Mathf.Sin(a1) * 0.26f, 0.08f);
+                }
+                Line(0f, 0.4f, 0f, 0.06f, 0.06f);
+                Line(-0.26f, 0.06f, 0.26f, 0.06f, 0.06f);
+                Line(-0.13f, 0.15f, -0.13f, 0.24f, 0.2f);
                 break;
             case Mark.Spar:
                 Line(-0.5f, 0f, 0.5f, 0f, 0.22f);

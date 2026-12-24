@@ -22,7 +22,7 @@ export const Bad = { rate: 30, lost: 0.1, least: 0.15, late: 0.03 };
 
 export async function browsed(line = null) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(undefined, 0, line), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), contexts = new Map(), said = [];
-  const opens = async ({ place = 'the-cay', phone = false, size = phone ? [390, 844] : [960, 540], scale = 1, share = 0.5, name = '' } = {}) => {
+  const opens = async ({ place = 'the-cay', phone = false, size = phone ? [390, 844] : [960, 540], scale = 1, share = 0.5, name = '', morning = false } = {}) => {
     const kind = `${phone}${size}${scale}`, context = contexts.get('one') ?? (await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }));
     contexts.set('one', context);
     const page = await context.newPage();
@@ -38,7 +38,7 @@ export async function browsed(line = null) {
     page.kind = kind;
     page.on('console', (m) => m.type() === 'error' && said.push(`${name}: ${m.text()}`));
     page.on('pageerror', (e) => said.push(`${name}: ${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
-    await page.goto(`${site.at}#${place}debug`);
+    await page.goto(`${site.at}#${place}${morning ? '' : ',crossing'}debug`);
     await page.waitForFunction(() => window.walk?.state.walking || document.getElementById('trouble').classList.contains('on'), null, { timeout: 60000, polling: 100 });
     await page.addStyleTag({ content: '#debug{display:none!important}' });
     await page.evaluate((s) => {

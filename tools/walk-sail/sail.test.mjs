@@ -118,7 +118,7 @@ test('nothing that arrives is believed unless it is whole numbers in their bound
   assert.equal(her.length, HerWord$.Long);
   const b = believedAtSea(good);
   assert.deepEqual([b.on, b.raft, b.works, b.sheet, b.her.length], ['raft', 1, true, 45, HerWord$.Long]);
-  for (const [at, wrong] of [[0, -1], [1, 1e9], [4, 20000], [7, 1e6], [15, 2000], [19, 9], [3, 0.5], [2, NaN], [5, '1']]) {
+  for (const [at, wrong] of [[0, -1], [1, 1e9], [4, 20000], [7, 1e6], [15, 2000], [19, 17], [3, 0.5], [2, NaN], [5, '1']]) {
     const bent = [...her];
     bent[at] = wrong;
     assert.equal(believedAtSea({ ...good, her: bent }).her, null, `${at}: ${wrong}`);

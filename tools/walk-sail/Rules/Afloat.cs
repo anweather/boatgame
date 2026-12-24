@@ -10,8 +10,8 @@ public sealed class Afloat
         public bool HasTiller { get; set; }
         public float Steer { get; set; }
         public float Throttle => 0f;
-        public float OarPort => 0f;
-        public float OarStarboard => 0f;
+        public float OarPort { get; set; }
+        public float OarStarboard { get; set; }
         public bool Bailing => false;
         public float Anchoring => 0f;
         public float High { get; set; } = BoatWeight.CrewHigh;
@@ -98,6 +98,12 @@ public sealed class Afloat
 
     public float Fold => Breakers.FoldAt(weather.windStrength);
 
+    public void Whole()
+    {
+        if (boat.step.MastBroken) boat.step.StepMast(boat.design.sailArea);
+        boat.step.Sail.set = 1f;
+    }
+
     public void Put(float x, float z, float yaw)
     {
         CastOff();
@@ -123,6 +129,9 @@ public sealed class Afloat
         haulHeard = ownSheet ? 0f : word[HerWord.Haul] * 0.01f;
         if (whole || !ownSheet) step.Sail.sheet = word[HerWord.Sheet] * 0.1f;
         step.Sail.SheetParted = (is_ & HerWord.Sheeted) == 0;
+        bool noMast = (is_ & HerWord.NoMast) != 0;
+        if (noMast && !step.MastBroken) step.BreakMast();
+        else if (whole && !noMast) Whole();
         if (whole) step.Sail.Show(word[HerWord.Boom] * 0.1f);
         leg = word[HerWord.Leg];
         turnsFrom = word[HerWord.Turns] < 0 ? -1.0 : word[HerWord.Turns] * 0.001;

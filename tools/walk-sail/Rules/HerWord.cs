@@ -5,7 +5,7 @@ public static class HerWord
 {
     public const int Long = 26;
     public const int Clock = 0, At = 1, Turn = 4, Goes = 7, Swings = 10, Set = 13, Oar = 14, Sheet = 15, Boom = 16, Steer = 17, Haul = 18, Is = 19, Leg = 20, Turns = 21, Post = 22, Slack = 24, Over = 25;
-    public const int Sheeted = 1, Tied = 2, ByTheStern = 4;
+    public const int Sheeted = 1, Tied = 2, ByTheStern = 4, NoMast = 8;
     public const int Furthest = 20000000;
 
     static int Whole(float v, float grain) => Mathf.RoundToInt(v * grain);
@@ -26,7 +26,7 @@ public static class HerWord
         w[Oar] = Whole(step.Rudder.angle, 10f);
         w[Sheet] = Whole(step.Sail.sheet, 10f);
         w[Boom] = Whole(step.Sail.Boom, 10f);
-        w[Is] = (step.Sail.SheetParted ? 0 : Sheeted) + (step.tied ? Tied : 0) + (step.tied && step.painterCleat.z < 0f ? ByTheStern : 0);
+        w[Is] = (step.Sail.SheetParted ? 0 : Sheeted) + (step.tied ? Tied : 0) + (step.tied && step.painterCleat.z < 0f ? ByTheStern : 0) + (step.MastBroken ? NoMast : 0);
         w[Leg] = she.leg;
         w[Turns] = she.turnsFrom < 0.0 ? -1 : (int)System.Math.Round(she.turnsFrom * 1000.0);
         w[Post] = Whole(step.post.x, 1000f);
@@ -52,7 +52,7 @@ public static class HerWord
             if (Mathf.Abs(w[Turn + i]) > 10000 || Mathf.Abs(w[Goes + i]) > 20000 || Mathf.Abs(w[Swings + i]) > 20000) return false;
         }
         if (Mathf.Abs(w[Set]) > 350 || Mathf.Abs(w[Oar]) > 350 || w[Sheet] < 0 || w[Sheet] > 900 || Mathf.Abs(w[Boom]) > 900) return false;
-        if (Mathf.Abs(w[Steer]) > 100 || Mathf.Abs(w[Haul]) > 100 || w[Is] < 0 || w[Is] > 7 || w[Leg] < 0 || w[Leg] > 1 || w[Turns] < -1) return false;
+        if (Mathf.Abs(w[Steer]) > 100 || Mathf.Abs(w[Haul]) > 100 || w[Is] < 0 || w[Is] > 15 || w[Leg] < 0 || w[Leg] > 1 || w[Turns] < -1) return false;
         return Mathf.Abs(w[Post]) <= Furthest && Mathf.Abs(w[Post + 1]) <= Furthest && w[Slack] >= 0 && w[Slack] <= 20000 && Mathf.Abs(w[Over]) <= 20000;
     }
 

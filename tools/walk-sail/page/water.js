@@ -49,6 +49,14 @@ uniform vec2 wind, hullWay;
 uniform vec3 shallow, deepest;
 uniform float clearTo, fold, gusty;
 uniform vec3 wakes[24];
+#ifdef SQUALL
+uniform vec4 squallAt, squallWay;
+float squalled(vec2 p) {
+  vec2 d = p - squallAt.xy;
+  float across = d.x * squallWay.y - d.y * squallWay.x, up_ = -dot(d, squallWay.xy) - squallAt.z + 5.0 * sin(across * 0.071) + 2.5 * sin(across * 0.23 + 1.3);
+  return smoothstep(0.0, 9.0, up_) * (1.0 - smoothstep(squallWay.w - 14.0, squallWay.w, up_)) * (1.0 - smoothstep(squallWay.z * 0.55, squallWay.z, abs(across))) * squallAt.w;
+}
+#endif
 in vec3 at;
 in vec2 wet, slope;
 in float torn, up, bed;
@@ -77,6 +85,10 @@ void main() {
   float far = length(to), deep = at.y - bed;
   if (deep < 0.0) discard;
   float blows = gustAt(wet), streaks = noise(vec2(dot(wet, vec2(-wind.y, wind.x)) * 0.22, dot(wet, wind) * 0.05 - clock * 0.35)), paw = smoothstep(0.15, 1.0, blows * 0.75 + 0.75 * (streaks - 0.45)) * gusty;
+#ifdef SQUALL
+  float dark = squalled(wet);
+  paw = max(paw, dark * (0.8 + 0.5 * streaks));
+#endif
   vec2 fine = wayOf(ripples(wet, wind, far, 0.55 + 1.15 * paw));
   vec2 lean = slope + fine;
   vec3 n = normalize(vec3(-lean.x, 1.0, -lean.y)), ray = to / far;
@@ -89,6 +101,9 @@ void main() {
   vec3 body = mix(shallow, deepest, 1.0 - exp(-2.3 * deep / clearTo)) * (sunLight * sun * 0.62 + low * 0.45);
   body += shallow * sunLight * through * 0.16;
   vec3 c = mix(body, mirrored, fresnel);
+#ifdef SQUALL
+  c *= 1.0 - 0.52 * dark;
+#endif
   float glint = max(dot(normalize(vec3(flipped.x, max(flipped.y, 0.02), flipped.z)), sunWay), 0.0), tight = mix(900.0, 90.0, clamp(rough * 4.0, 0.0, 1.0));
   c += sunLight * (0.16 + 0.12 * tight / 300.0) * pow(glint, tight) * (0.6 + 0.8 * noise(wet * 2.7 + clock * 0.8));
   float foams = clamp((fold - torn) / fold, 0.0, 1.0), lace = fbm(wet * 1.3 + vec2(clock * 0.05, 0.0)), white = foams * smoothstep(0.35, 0.65, lace + foams * 0.5);
@@ -152,17 +167,24 @@ export class Water {
     Object.assign(this, { gusts, wind: [wind[0] / blows, wind[2] / blows], frame, hull: [pose.at[0], pose.at[2], Math.sin(pose.yaw), Math.cos(pose.yaw)], hullWay: [Math.min(1, speed / 3), 0] });
   }
 
+  readies() {
+    this.dark ??= program(this.gl, { vert, frag: `#define SQUALL\n${frag}` });
+  }
+
   crossed() {
     this.trail = [];
   }
 
   draw(all, counted) {
-    const { gl, s, frame: f } = this, sea = [0.2, 0.74, 0.7, 0.016, 0.2, 0.33].map((c) => c ** 2.2);
+    if (this.squall) this.readies();
+    if (this.squall && !this.dark.at) this.dark = linked(this.gl, this.dark);
+    const { gl, frame: f, squall } = this, s = squall ? this.dark : this.s, sea = [0.2, 0.74, 0.7, 0.016, 0.2, 0.33].map((c) => c ** 2.2);
     if (!this.many || !f) return;
     gl.useProgram(s.p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.CULL_FACE);
+    if (squall) told(gl, s, { squallAt: squall.at, squallWay: squall.way });
     told(gl, s, { ...all, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, fold: this.fold, gusty: this.share, share: this.share, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });
     gl.bindVertexArray(this.vao);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
