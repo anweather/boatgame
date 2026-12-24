@@ -647,6 +647,7 @@ Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
+Sky/TomorrowsKite.cs
 Sky/WorldRadius.cs
 Sound/BeastRecipes.cs
 Sound/BeastTakes.cs

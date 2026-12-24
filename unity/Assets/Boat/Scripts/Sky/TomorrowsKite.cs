@@ -10,7 +10,7 @@ public static class TomorrowsKite
     }
 
     public const float DaysAhead = 1f, Latitude = Sky.DefaultLatitude;
-    public const float LiftsFrom = 2.2f, LiftsWhole = 6.5f, HangsAt = -58f, StandsAt = 56f, LiesFlatter = 0.75f, BlownFrom = 16f, LeastStands = 24f;
+    public const float LiftsFrom = 2.2f, LiftsWhole = 6.5f, HangsAt = -84f, StandsAt = 56f, LiesFlatter = 0.75f, BlownFrom = 16f, LeastStands = 24f;
     public const float SeesStorms = 90000f;
     public const float SeenTurn = 40f, SeenRise = 18f;
     public const float DriesFrom = 0.92f, DriesBy = 1f, LostInto = 0.25f, FreeOut = 0.5f;

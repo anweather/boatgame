@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hasNet, root, turned } from '../walk-code/make.mjs';
-import { Weather, named, swapped } from './make.mjs';
+import { Weather, named, peaks, swapped } from './make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s weather is not held against the game\'s', folder = mkdtempSync(join(tmpdir(), 'kite-test-'));
 writeFileSync(join(folder, 'package.json'), '{"type":"module"}');
@@ -28,9 +28,10 @@ test('the weather and the storms on the page are the game\'s to the bit', { skip
   });
 });
 
-test('each line swapped is there once', () => {
+const there = spawnSync('git', ['cat-file', '-e', 'origin/pages/peak:main.js'], { cwd: root }).status === 0;
+test('each line swapped is there once', { skip: there ? false : 'the branch pages/peak is not fetched here' }, () => {
   const swaps = JSON.parse(readFileSync(join(here, 'swaps.json'), 'utf8'));
-  for (const [f, list] of Object.entries(swaps)) if (f.endsWith('.js')) swapped(f, readFileSync(join(root, 'tools/walk-page/page', f), 'utf8'), list);
+  for (const [f, list] of Object.entries(swaps)) swapped(f, peaks(f), list);
 });
 
 test('between two moments the wind goes from the one to the other, and tomorrow is the row a day later', async () => {

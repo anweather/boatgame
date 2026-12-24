@@ -1,4 +1,4 @@
-// Makes the page of tomorrow's kite (brief 381) into a folder: the made city above the clouds from the branch pages/peak (its town, people, clouds, sounds), this branch's own page files with the few lines swaps.json gives them, the game's weather turned to JavaScript (tools/walk-code), its first days told, and this folder's page/. Usage: node tools/kite-page/make.mjs <new folder> [--days 5] [--again (only the page's own files anew, a second)] [--push pages/tomorrows-kite "what changed"]
+// Makes the page of tomorrow's kite (brief 381) into a folder: the made city above the clouds from the branch pages/peak (its town, people, clouds, sounds and the page's own files, with the few lines swaps.json gives them), the game's weather turned to JavaScript (tools/walk-code), its first days told, and this folder's page/. Usage: node tools/kite-page/make.mjs <new folder> [--days 5] [--again (only the page's own files anew, a second)] [--push pages/tomorrows-kite "what changed"]
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -6,13 +6,15 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { root, turned } from '../walk-code/make.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), Peak = 'pages/peak', Seed = 1, First = 31, Hour = 15.2, Each = 12.5;
+const here = dirname(fileURLToPath(import.meta.url)), Peak = 'pages/peak', Seed = 1, First = 27, Hour = 15.2, Each = 12.5;
 export const Weather = ['TomorrowsKite:Now,Tomorrow,StormsSeen,Rise,Latitude', 'StormsAfar:Most', 'WeatherCells+Systems', 'PaceSettings:Default,DaySeconds,HourAt', 'UnityEngine.Vector2:x,new2', 'UnityEngine.Vector4:x', 'Sky:SunDirection', 'SkyFaces:FillPlan', 'IslandsSeen:Fill', 'LaneEnds:AsFound', 'IslandBounds:new7', 'IslandSeen:new1', 'WeatherAhead:DayBegins'];
 export const Kite = ['TomorrowsKite:Rise,Flies,Dry,Lost,Free'];
 export const named = (asked) => asked.map((a) => `${a.split(':')[0].replace('UnityEngine.', '').replace('+', '_')}$`);
 const Title = "Tomorrow's Kite", Said = 'A little after noon, over the clouds, and not a breath of wind. Two kites are tied to one beam.', Line = 'A basket of washing, four bars to hang it on, and a kite that is always early.';
 
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1e9 });
+
+export const peaks = (file) => git('show', `origin/${Peak}:${file}`);
 
 export function swapped(file, text, swaps) {
   for (const [was, now] of swaps) {
@@ -48,9 +50,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   if (!again) git('fetch', '-q', 'origin', `+refs/heads/${Peak}:refs/remotes/origin/${Peak}`);
   execFileSync('bash', ['-c', `git archive origin/${Peak} | tar x -C "$1"`, '-', out], { cwd: root });
-  const swaps = JSON.parse(readFileSync(join(here, 'swaps.json'), 'utf8')), own = join(root, 'tools/walk-page/page');
-  for (const f of readdirSync(own)) if (f.endsWith('.js') && existsSync(join(out, f))) copyFileSync(join(own, f), join(out, f));
-  for (const [f, list] of Object.entries(swaps)) writeFileSync(join(out, f), swapped(f, readFileSync(join(out, f), 'utf8'), list));
+  for (const [f, list] of Object.entries(JSON.parse(readFileSync(join(here, 'swaps.json'), 'utf8')))) writeFileSync(join(out, f), swapped(f, peaks(f), list));
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   if (!again) await weathered(out, days);
   const places = JSON.parse(readFileSync(join(out, 'places.json'), 'utf8'));

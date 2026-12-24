@@ -211,8 +211,6 @@ const $longMax = (a, b) => (a > b ? a : b);
 const $longMin = (a, b) => (a < b ? a : b);
 const $clamped = (v, lo, hi) => (lo > hi ? $throw('ArgumentException') : v < lo ? lo : v > hi ? hi : v);
 const $lazy = (makes) => ({ value() { if (makes) { this.kept = makes(); makes = null; } return this.kept; } });
-const $orAdds = (t, k, makes) => { if (!t.has(k)) t.set(k, makes(k)); return t.get(k); };
-const $removeAll = (a, is) => { const n = a.length, left = a.filter((v) => !is(v)); a.length = 0; for (const v of left) a.push(v); return n - left.length; };
 const $within = (a, from, n) => (from < 0 || n < 0 || from + n > a.length ? $throw('ArgumentException') : null);
 const $lay = (a, i, v) => (a[i] !== null && a[i]?.$set ? a[i].$set(v) : (a[i] = v));
 const $clear = (a, none, from = 0, n = a.length) => { $within(a, from, n); for (let i = from; i < from + n; i++) $lay(a, i, none()); };

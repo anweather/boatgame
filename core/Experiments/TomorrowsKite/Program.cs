@@ -125,7 +125,6 @@ public static class Program
         var pace = PaceSettings.Default;
         var rows = Enumerable.Range(1, 3).AsParallel().AsOrdered().Select(seed =>
         {
-            var clock = System.Diagnostics.Stopwatch.StartNew();
             var place = Peak(seed);
             var s = new WeatherCells.Systems();
             var airs = Enumerable.Range(0, (Days + 1) * Steps).Select(k => TomorrowsKite.Now(seed, place, WeatherAhead.DayBegins(First, pace) + k * pace.DaySeconds / Steps, pace, s)).ToArray();
@@ -149,7 +148,7 @@ public static class Program
                 if (n >= 14) long_++;
             }
             var sp = airs.Select(a => a.speed).OrderBy(v => v).ToArray();
-            return string.Format(C, "world {0}: differ {1:P0} of daylight; some time on {2} of {3} days, half the day or more on {4}; one flies one hangs {5:P0}, opposite {6:P0}, storm tomorrow {7:P1}, hangs {8:P0}; speeds {9:0.0} {10:0.0} {11:0.0} {12:0.0}; {13} ms for {14}", seed, hours / (float)all, days, Days, long_, apartBy[0] / (float)all, apartBy[1] / (float)all, apartBy[2] / (float)all, apartBy[3] / (float)all, sp[sp.Length / 10], sp[sp.Length / 2], sp[sp.Length * 9 / 10], sp[^1], clock.ElapsedMilliseconds, airs.Length);
+            return string.Format(C, "world {0}: differ {1:P0} of daylight; some time on {2} of {3} days, half the day or more on {4}; one flies one hangs {5:P0}, opposite {6:P0}, storm tomorrow {7:P1}, hangs {8:P0}; speeds {9:0.0} {10:0.0} {11:0.0} {12:0.0}", seed, hours / (float)all, days, Days, long_, apartBy[0] / (float)all, apartBy[1] / (float)all, apartBy[2] / (float)all, apartBy[3] / (float)all, sp[sp.Length / 10], sp[sp.Length / 2], sp[sp.Length * 9 / 10], sp[^1]);
         }).ToArray();
         foreach (var r in rows) Console.WriteLine(r);
         return 0;

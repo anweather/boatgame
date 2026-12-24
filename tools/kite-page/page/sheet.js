@@ -40,8 +40,8 @@ export class Sheet {
           continue;
         }
         const a = at(i + 1, j), b = at(i - 1, j), d = at(i, j + 1), e = at(i, j - 1), u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [d[0] - e[0], d[1] - e[1], d[2] - e[2]];
-        const nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0], l = Math.hypot(nx, ny, nz) || 1, gust = 1 + (0.12 + gusts * 0.5) * Math.sin(clock * 5.3 + i * 0.5 + j * 0.9) + 0.18 * Math.sin(clock * 11.7 - j * 1.4 + i * 0.3), lift = fast * 0.24 * Math.sin(clock * 7.1 - j * 1.1);
-        const wx = wind[0] * gust - (p[0] - o[0]) / Step, wy = lift - (p[1] - o[1]) / Step, wz = wind[2] * gust - (p[2] - o[2]) / Step, on = ((wx * nx + wy * ny + wz * nz) / l) * Pulls * (0.05 + 0.95 * dry), drag = 0.5 * (0.15 + dry);
+        const nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0], l = Math.hypot(nx, ny, nz) || 1, gust = 1 + (0.12 + gusts * 0.5) * Math.sin(clock * 5.3 + i * 0.5 + j * 0.9) + 0.18 * Math.sin(clock * 11.7 - j * 1.4 + i * 0.3), lift = fast * (0.24 * Math.sin(clock * 7.1 - j * 1.1) + (held[Across - 1] ? 0 : 0.35));
+        const wx = wind[0] * gust - (p[0] - o[0]) / Step, wy = lift - (p[1] - o[1]) / Step, wz = wind[2] * gust - (p[2] - o[2]) / Step, on = ((wx * nx + wy * ny + wz * nz) / l) * Pulls * (0.12 + 0.88 * dry), drag = 0.5 * (0.2 + dry);
         const pull = [(on * nx) / l + wx * drag, (on * ny) / l + wy * drag - Heavy, (on * nz) / l + wz * drag];
         for (let c = 0; c < 3; c++) {
           const goes = Math.max(-Most, Math.min(Most, (p[c] - o[c]) * 0.992 + pull[c] * Step * Step));
