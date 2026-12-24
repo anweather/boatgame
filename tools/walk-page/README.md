@@ -13,6 +13,7 @@ node tools/walk-page/look.mjs cap-landing out-folder --only market-dusk,landing-
 node tools/walk-page/rooms.mjs cap-landing out-folder 0.5 0,12                          # inside its rooms (0 noon, 0.5 low sun, 1 dusk)
 node tools/walk-page/route.mjs cap-landing homes           # can a body walk to every room?
 node --test tools/walk-page/*.test.mjs                     # the walks, the friends and the people held (left out where the page is not made)
+node tools/walk-page/trials.mjs folder                       # one's own body put through eleven trials by keys, by today's numbers and the felt ones; trials-film.mjs draws them
 ONLY=cap-wood node --test tools/walk-page/opens.test.mjs   # opens every place (or those) as a phone does: no error, and within the budget
 node tools/walk-page/standin/serve.mjs                     # the page with a stand-in room: two tabs of one browser are two friends (--slow: a bad line)
 node tools/walk-page/together.mjs cap-landing out-folder   # films friends walking together, and says how far their feet slid (--rate, --lost)

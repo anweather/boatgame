@@ -37,7 +37,7 @@ public partial class Sailor
         if (!Knocked.Knock(seconds)) return false;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
-        OwnFall.Lies(own);
+        OwnFall.Lies(Numbers, own);
         Debug.Log(SailorDeeds.Knock(seconds));
         return true;
     }

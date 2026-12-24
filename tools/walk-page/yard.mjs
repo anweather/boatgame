@@ -40,11 +40,11 @@ export function walked(body, seconds, does, seen = () => {}, dt = 1 / 60) {
   for (let i = 0; i * dt < seconds - 1e-9; i++) {
     const { to = null, way = [0, 0], runs = false, jumps = false, pitch = 0, rests = false } = does(i * dt, body) ?? {}, far = to && Math.hypot(to[0] - body.at[0], to[1] - body.at[2]);
     const heading = to ? (far < 0.05 ? [0, 0] : [(to[0] - body.at[0]) / far, (to[1] - body.at[2]) / far]) : way, moves = !!(heading[0] || heading[1]);
-    if (moves && body.own.pose < 2) body.turns(Math.atan2(heading[0], heading[1]), pitch);
+    if (body.own.pose < 2 && !body.down && !body.own.diving) body.turns(moves ? Math.atan2(heading[0], heading[1]) : (body.own.yaw * Math.PI) / 180, pitch);
     body.raft?.step(dt);
     const leaps = body.rests(dt, rests, moves, runs && moves, jumps);
     if (!body.down && body.own.pose < 2) {
-      const [vx, vz] = body.strides(dt, heading, runs, pitch);
+      const [vx, vz] = body.strides(dt, heading, runs);
       body.step(dt, vx * dt, vz * dt, leaps);
     }
     seen(i * dt, body, body.shown + body.eyes(dt));

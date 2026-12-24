@@ -26,17 +26,24 @@ public static class OneBody
         n.ropeLadderPace = f.ropeLadderPace;
         n.swimPace = f.swimPace;
         n.swimHardTimesAsFast = f.swimHardTimesAsFast;
+        n.floatsUpBy = f.floatsUpBy;
         n.headAboveWater = f.headAboveWater;
         n.haulsOutAfter = f.haulsOutAfter;
         n.diveOut = f.diveOut;
         n.diveUp = f.diveUp;
         n.waterStops = f.waterStops;
         n.divesLookingDown = f.divesLookingDown;
+        n.diveKeepsLook = f.diveKeepsLook;
         n.haulsOntoRaftIn = f.haulsOntoRaftIn;
         n.haulsOntoHullIn = f.haulsOntoHullIn;
         n.posesIn = f.posesIn;
+        n.liesBackIn = f.liesBackIn;
         n.headBobs = f.headBobs;
         n.headBobsRound = f.headBobsRound;
+        n.stepLong = f.stepLong;
+        n.stepLongerByPace = f.stepLongerByPace;
+        n.landingDips = f.landingDips;
+        n.waterEasesIn = f.waterEasesIn;
         return n;
     }
 

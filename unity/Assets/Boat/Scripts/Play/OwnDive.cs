@@ -21,8 +21,11 @@ public static class OwnDive
         s.diving = true;
         s.diveWet = false;
         s.rise = 0f;
+        s.diveLook = s.pitch;
         s.diveSpeed = SailorSums.DiveSpeed(push, outward, n.diveOut, n.diveUp);
     }
+
+    static float Highest(BodyNumbers n, BodyState s) => n.diveKeepsLook <= 0f || s.diveWet ? HighestLook : Mathf.Lerp(HighestLook, Mathf.Clamp(s.diveLook, HighestLook, LowestLook), n.diveKeepsLook);
 
     public static bool Falls(BodyNumbers n, BodyState s, float water, float dt)
     {
@@ -53,7 +56,7 @@ public static class OwnDive
             s.diveSpeed.y = Mathf.Max(s.diveSpeed.y, 0f);
         }
         float going = Mathf.Atan2(-s.diveSpeed.y, new Vector2(s.diveSpeed.x, s.diveSpeed.z).magnitude) * Mathf.Rad2Deg;
-        s.pitch = Mathf.MoveTowards(s.pitch, Mathf.Clamp(going, HighestLook, LowestLook), Turns * dt);
+        s.pitch = Mathf.MoveTowards(s.pitch, Mathf.Clamp(going, Highest(n, s), LowestLook), Turns * dt);
         s.swimming = true;
         s.floatAt = water;
         s.under = Mathf.Max(0f, water + n.headAboveWater - (s.at.y + n.eyesHigh));

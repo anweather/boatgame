@@ -1,10 +1,7 @@
 // The walk to the home island's five places (#1555): WalkerReach's quickest way on foot is as long as the ground makes it and goes round what a body cannot climb; and (long) on seeds 1 to 20 each of the five is reached from the dock, the walk 2 to 12 minutes at the sailor's pace on land by Footing.
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -38,13 +35,9 @@ public class HomePlacesWalkTests
     [Test]
     public void ThePaceIsTheSailorsOnLand()
     {
-        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
-        string Sailor(DirectoryInfo at) => Path.Combine(at.FullName, "unity", "Assets", "Boat", "Scripts", "Play", "Sailor.cs");
-        while (d != null && !File.Exists(Sailor(d))) d = d.Parent;
-        string text = File.ReadAllText(Sailor(d));
-        float Of(string name) => float.Parse(Regex.Match(text, name + @" = ([\d.]+)f").Groups[1].Value, CultureInfo.InvariantCulture);
-        Assert.That(Of("landSpeed"), Is.EqualTo(LandSpeed));
-        Assert.That(Of("standHeight"), Is.EqualTo(HomePlaces.EyeHigh), "the eyes the notched stone is cut for");
+        var body = OneBody.Numbers(false);
+        Assert.That(body.walkPace, Is.EqualTo(LandSpeed));
+        Assert.That(body.eyesHigh, Is.EqualTo(HomePlaces.EyeHigh), "the eyes the notched stone is cut for");
     }
 
     [TestCaseSource(nameof(Seeds)), Category("Long")]

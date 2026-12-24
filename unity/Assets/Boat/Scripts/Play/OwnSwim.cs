@@ -41,7 +41,7 @@ public static class OwnSwim
     public static float Sinks(BodyNumbers n, BodyState s, float pitch, float forward, float water, float depth, bool sinking, float held, float dt)
     {
         s.floatAt = SailorSums.Floated(s.floatAt, water, dt, n.swimCalm, n.headAboveWater);
-        float down = SailorSums.SwimDown(pitch, forward, n.swimPace, s.under, s.breath, sinking), most = SailorSums.UnderAtMost(n.divesDeepest, depth);
+        float down = SailorSums.SwimDown(pitch, forward, n.swimPace, s.under, s.breath, sinking, n.floatsUpBy, n.swimsDownAgainst), most = SailorSums.UnderAtMost(n.divesDeepest, depth);
         s.under = Mathf.Clamp(s.under + down * dt, 0f, most);
         if (held >= 0f)
         {
@@ -62,6 +62,16 @@ public static class OwnSwim
         if (s.under > 0f) s.at -= SailorDeeds.DivedBack(step, pitch, forward);
         s.at.y = SailorDeeds.SwimmingY(s.floatAt, n.headAboveWater, s.under, n.eyesHigh);
         s.stroke += SailorSums.Stroked(s.under, s.moving, dt);
+    }
+
+    public static void Eases(BodyNumbers n, BodyState s, bool changed, float dt)
+    {
+        if (n.waterEasesIn > 0f)
+        {
+            if (changed) s.eyesOff += s.eyeWas - s.at.y;
+            s.eyesOff *= Mathf.Exp(-dt / n.waterEasesIn);
+        }
+        s.eyeWas = s.at.y;
     }
 
     public static void Dry(BodyState s, float water, float dt)

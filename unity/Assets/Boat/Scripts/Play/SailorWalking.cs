@@ -17,6 +17,7 @@ public partial class Sailor
             var deck = BoatUnder(at + Vector3.up * 1.2f, 1.3f, out var on);
             if (deck != null && on.y >= at.y)
             {
+                OwnWalk.Lands(Numbers, own, -rise);
                 Board(deck, on);
                 return true;
             }

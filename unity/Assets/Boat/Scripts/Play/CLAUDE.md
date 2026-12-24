@@ -43,6 +43,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
   `SailorSand.cs` (below). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
+- **One's own body is plain rules** (`docs/work/one-set-of-rules.md`): each way it goes is a file with no Unity in it, `OwnWalk`, `TownStride`,
+  `OwnRungs` (and `World/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
+  `at`, `rise`, `yaw` and the rest are doors on to it) by the numbers of `BodyNumbers`; `-one-body` (off) plays `BodyFelt`'s in their place. A part of
+  the Sailor reads the ground, the walls, the water and moves the transform; a new sum goes in the rule, a new number at nothing in `BodyNumbers`.
+  `OwnBodyAsItWasTests` holds each to the sums it came from, to the bit.
 - **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
   hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
   mouse and gamepad give it (`DeviceIntent`, an `IIntentSource`, with the settings and invert-Y); a test's or the

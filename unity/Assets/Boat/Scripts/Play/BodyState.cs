@@ -12,6 +12,7 @@ public sealed class BodyState
     public bool onEdge;
     public int restingAt = -1;
     public float bodyYaw, lowered, backBy, restLowered;
+    public float dip, dipSpeed, footfall, eyesOff, eyeWas, diveLook, tilts;
     public Vector3 pace;
     public float offGround, askedJump = Long, climbedTo, haul;
     public float floatAt, under, breath = 1f, settledWater;

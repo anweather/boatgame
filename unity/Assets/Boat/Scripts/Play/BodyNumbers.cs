@@ -25,6 +25,8 @@ public sealed class BodyNumbers
     public float ropeLadderPace = 0.7f;
     public float swimPace = 1.2f;
     public float swimHardTimesAsFast = 1.35f;
+    public float floatsUpBy = 0.3f;
+    public float swimsDownAgainst = 0.3f;
     public float swimsFromDeep = 1.25f;
     public float swimMargin = 0.2f;
     public float waterSettlesIn = 2.5f;
@@ -37,6 +39,7 @@ public sealed class BodyNumbers
     public float diveUp = 3.1f;
     public float waterStops = 2.6f;
     public float divesLookingDown = 0f;
+    public float diveKeepsLook = 0f;
     public float jumpsOffPace = 2.6f;
     public float haulsOutHigh = 1.9f;
     public float haulsOutAfter = 0.25f;
@@ -50,6 +53,11 @@ public sealed class BodyNumbers
     public float slidesAtMost = 3.5f;
     public float tippedOffFrom = 0.8f;
     public float posesIn = 0.3f;
+    public float liesBackIn = 0f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
+    public float stepLong = 0f;
+    public float stepLongerByPace = 0f;
+    public float landingDips = 0f;
+    public float waterEasesIn = 0f;
 }

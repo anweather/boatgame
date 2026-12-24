@@ -18,10 +18,10 @@ public static class OwnFall
         return by;
     }
 
-    public static void Lies(BodyState s)
+    public static void Lies(BodyNumbers n, BodyState s)
     {
         s.bodyYaw = s.yaw;
-        s.pitch = Mathf.Min(s.pitch, Rest.LieLooks);
+        OwnRest.LiesBack(n, s);
         s.pose = Rest.Pose.Lying;
         s.onEdge = false;
         s.restingAt = -1;

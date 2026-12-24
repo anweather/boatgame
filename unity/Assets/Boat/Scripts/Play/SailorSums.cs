@@ -82,12 +82,12 @@ public static class SailorSums
         return Mathf.Max(floatAt, water - headAbove + 0.05f);
     }
 
-    public static float SwimDown(float pitch, float forward, float swimSpeed, float under, float breath, bool sinking)
+    public static float SwimDown(float pitch, float forward, float swimSpeed, float under, float breath, bool sinking, float floatsUp = 0.3f, float against = 0.3f)
     {
         float down = Mathf.Sin(pitch * Mathf.Deg2Rad) * forward * swimSpeed;
         if (under <= 0f && pitch < 25f) down = 0f;
         if (breath <= 0f) down = -1.6f;
-        else if (under > 0f) down -= 0.3f;
+        else if (under > 0f) down -= down > 0f ? against : floatsUp;
         if (sinking) down = 1.2f;
         return down;
     }

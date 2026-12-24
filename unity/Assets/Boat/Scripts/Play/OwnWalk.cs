@@ -3,7 +3,7 @@ using UnityEngine;
 // One's own body walking, running and jumping, in the open and in a town: the pace over the ground (Strides), the step taken there or not (Goes), leaving the ground, falling and landing (Falls), and the head's rise and fall (Bobs). What only the world knows is handed in: the ground's height, a wall ahead, how the going is, a push. By the game's numbers one is at full pace at once and stands at once, and a jump counts only in the frame one stands on the ground.
 public static class OwnWalk
 {
-    public const float OnIt = 0.03f, TooDeep = 0.5f, Still = 0.01f;
+    public const float OnIt = 0.03f, TooDeep = 0.5f, Still = 0.01f, LandsAtMost = 9f;
 
     public struct Seen
     {
@@ -43,12 +43,13 @@ public static class OwnWalk
     {
         if (!walled && SailorDeeds.Stepped(s.swimming, s.inAir, ground, nextGround, step, s.at.y, n.scrambleUp)) s.at = next;
         else nextGround = ground;
-        Moves(s, step, move, dt);
+        Moves(n, s, step, move, dt);
         return nextGround;
     }
 
-    public static void Moves(BodyState s, Vector3 step, Vector2 move, float dt)
+    public static void Moves(BodyNumbers n, BodyState s, Vector3 step, Vector2 move, float dt)
     {
+        if (n.stepLong > 0f && dt > 0f && !s.inAir) s.footfall = Mathf.Repeat(s.footfall + step.magnitude / (n.stepLong + n.stepLongerByPace * step.magnitude / dt), 1f);
         s.stroke = SailorDeeds.Stroked(s.stroke, step, s.swimming);
         s.moving = SailorSums.Moving(s.moving, move, dt);
     }
@@ -79,6 +80,7 @@ public static class OwnWalk
         }
         if (s.at.y <= ground)
         {
+            if (s.inAir) Lands(n, s, -s.rise);
             s.at.y = ground;
             s.rise = 0f;
         }
@@ -87,8 +89,18 @@ public static class OwnWalk
         return leaps;
     }
 
+    public static void Lands(BodyNumbers n, BodyState s, float falling) => s.dipSpeed -= Mathf.Clamp(falling, 0f, LandsAtMost) * n.landingDips;
+
+    public static void Gives(BodyNumbers n, BodyState s, float dt)
+    {
+        if (n.landingDips > 0f) AboardSums.Spring(ref s.dip, ref s.dipSpeed, dt);
+    }
+
+    public static float Eyes(BodyNumbers n, BodyState s) => n.landingDips > 0f ? Bobs(n, s) + Mathf.Clamp(s.dip, AboardSums.DipLowest, AboardSums.DipHighest) : Bobs(n, s);
+
     public static float Bobs(BodyNumbers n, BodyState s)
     {
+        if (n.stepLong > 0f) return n.headBobs * s.moving * 0.5f * (1f - Mathf.Cos(2f * Mathf.PI * s.footfall));
         float beat = s.stroke * 2.6f, sharp = n.headBobs * Mathf.Abs(Mathf.Sin(beat));
         return n.headBobsRound <= 0f ? sharp : Mathf.Lerp(sharp, n.headBobs * s.moving * 0.5f * (1f - Mathf.Cos(2f * beat)), n.headBobsRound);
     }

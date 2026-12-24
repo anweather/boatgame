@@ -3151,3 +3151,6 @@ and the sailing word follows once in brackets.
   lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
   the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
   and old sail.
+- **One's own body, its felt numbers** (`-one-body`, off by default): how the player's own body walks, jumps, climbs, swims, dives, rests and hangs
+  on, by one rule in the game and on the walking page (`Play/OwnWalk` and its kin). `BodyNumbers` are the game's as they are, `BodyFelt` those felt out
+  by walking with them. A **late jump** is one asked for a moment past the edge, an **early** one a moment before landing.

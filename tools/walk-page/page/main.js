@@ -214,6 +214,8 @@ function frame(now) {
   else if (state.rises) rising(dt);
   else state.low = low;
   const back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, eye = state.held?.eye ?? [stood[0] - Math.sin(turned) * back, stood[1] + state.low, stood[2] - Math.cos(turned) * back], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  const wet = body.water - eye[1];
+  $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   const tall = innerHeight > innerWidth, others = together.step(dt);
   if (key) together.tell({ at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) });
@@ -292,14 +294,13 @@ function moved(dt) {
     return;
   }
   const was = [...body.at], high = state.high;
-  const goes = body.strides(dt, [vx, vz], runs, state.pitch), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
+  const goes = body.strides(dt, [vx, vz], runs), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
   body.step(dt, gx * dt, gz * dt, leaps);
-  if (body.own.diving) state.pitch = (-body.looks * Math.PI) / 180;
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;
   state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
-  if (!state.climb) state.high += (body.shown - state.high) * (Math.abs(body.shown - state.high) > 3 ? 1 : 1 - Math.exp(-dt * (body.swims ? 30 : 60)));
+  if (!state.climb) state.high = body.shown;
 }
 
 function rising(dt) {
@@ -336,7 +337,8 @@ function sits() {
     if (top === -Infinity || solid.under(px, pz, top + 0.1, top + 1) < Infinity) continue;
     state.sat = { high: Math.min(0.7, Math.max(0.24, top - y)), at: [px, y, pz] };
     state.yaw += Math.PI;
-    OwnRest$.Takes(body.own, (state.yaw * 180) / Math.PI, 2, false, -1);
+    OwnRest$.Takes(body.numbers, body.own, (state.yaw * 180) / Math.PI, 2, false, -1);
+    body.gave = [body.own.yaw, body.own.pitch];
     return;
   }
   rested = true;
@@ -344,7 +346,7 @@ function sits() {
 
 function stands() {
   state.sat = null;
-  OwnRest$.StandsUp(body.own);
+  OwnRest$.StandsUp(body.numbers, body.own);
 }
 
 function waves() {

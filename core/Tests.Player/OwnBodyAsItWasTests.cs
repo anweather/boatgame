@@ -431,6 +431,7 @@ public class OwnBodyAsItWasTests
     [Test]
     public void Knocked_over_and_getting_up_are_as_they_were()
     {
+        var n = OneBody.Numbers(false);
         var dice = new Dice(5);
         var s = new BodyState();
         var Stagger = Vector3.zero;
@@ -454,7 +455,7 @@ public class OwnBodyAsItWasTests
             Stagger = left.sqrMagnitude < 1e-6f ? Vector3.zero : left;
             (s.yaw, s.pitch) = (dice.In(-180f, 180f), dice.In(-80f, 80f));
             float pitch = Mathf.Min(s.pitch, -40f), yaw = s.yaw;
-            OwnFall.Lies(s);
+            OwnFall.Lies(n, s);
             Assert.That((s.pitch, s.bodyYaw, s.pose, s.onEdge, s.restingAt), Is.EqualTo((pitch, yaw, Rest.Pose.Lying, false, -1)));
         }
         Assert.That(pushed, Is.GreaterThan(40));
@@ -483,7 +484,7 @@ public class OwnBodyAsItWasTests
                 if (Pose >= Rest.Pose.Sitting) jumps = false;
                 (Pose, OnEdge) = (Rest.Pose.Up, false);
             }
-            Assert.That(OwnRest.Rises(s, jump), Is.EqualTo(jumps), $"jumps, step {i}");
+            Assert.That(OwnRest.Rises(n, s, jump), Is.EqualTo(jumps), $"jumps, step {i}");
             yaw += lookX;
             if (Pose == Rest.Pose.Lying || OnEdge) yaw = BodyYaw + Mathf.Clamp(Mathf.DeltaAngle(BodyYaw, yaw), -120f, 120f);
             else BodyYaw = yaw;
@@ -498,7 +499,7 @@ public class OwnBodyAsItWasTests
                 Pose = next;
                 if (Pose < Rest.Pose.Sitting) OnEdge = false;
             }
-            OwnRest.Settles(s, knocked, pressed, walking, running, free, canSit, () => edge, () => room);
+            OwnRest.Settles(n, s, knocked, pressed, walking, running, free, canSit, () => edge, () => room);
             float up = aboard ? 1f : 1.6f, settles = 1f - Mathf.Exp(-dt / 0.3f), lean = aboard ? 0.1f : 0f, restLowered = up - Rest.Eyes(Pose, aboard, up);
             lowered = Mathf.Lerp(lowered, restLowered + lean, settles);
             backBy = Mathf.Lerp(backBy, Pose == Rest.Pose.Lying ? 0.36f : 0f, settles);

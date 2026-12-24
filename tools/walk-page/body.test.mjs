@@ -27,7 +27,7 @@ test('a table is walked round, not up; a jump puts one on it', () => {
   const body = yard(), [x, , z] = Yard.table;
   body.set(x, 1, z - 2);
   walked(body, 2, () => ({ way: [0, 1] }), (t, b) => assert.ok(b.at[1] < 1.1, 'it climbed the table'));
-  body.set(x, 1, z - 2.4);
+  body.set(x, 1, z - 1.7);
   walked(body, 1.5, (t, b) => ({ way: b.at[1] < 1.7 || !b.stands ? [0, 1] : [0, 0], jumps: t < 0.01 }));
   near(body.at[1], 1.75, 0.02, 'it stands on the table');
 });

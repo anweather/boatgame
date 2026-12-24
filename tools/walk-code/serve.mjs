@@ -147,7 +147,7 @@ async function main() {
   if (!hasNet()) throw new Error('.NET 8 or later is needed: https://dotnet.microsoft.com/download');
   if (!existsSync(join(made, 'places.json')) && spawnSync('git', ['rev-parse', '-q', '--verify', From], { cwd: root }).status !== 0) execFileSync('git', ['fetch', 'origin', 'pages/walk:refs/remotes/origin/pages/walk'], { cwd: root, stdio: 'inherit' });
   const places = JSON.parse(towns('places.json')).places.map((p) => p.key);
-  if (place && !places.includes(place)) throw new Error(`no place ${place}; there are ${places.join(', ')}`);
+  if (place && place !== 'yard' && !places.includes(place)) throw new Error(`no place ${place}; there are ${places.join(', ')}`);
   mkdirSync(join(here, 'build'), { recursive: true });
   const live = new Turner(join(here, 'build/live.js')), told = await live.first;
   if (!told.fine) throw new Error(`the rules cannot be turned:\n  ${told.refused.join('\n  ')}`);
@@ -231,11 +231,14 @@ async function main() {
     if (turned) return versions[turned[1]] ? sends(versions[turned[1]], Kinds['.js']) : sends('', 'text/plain', 404);
     if (path === 'rules.js') return sends(rulesOf(versions[0]), Kinds['.js']);
     if (/^drawer\.(js|css)$/.test(path)) return sends(readFileSync(join(drawer, path)), Kinds[extname(path)]);
+    if (path === 'yard.html') return sends(String(readFileSync(join(here, 'page/yard.html'))).replace('</body>', '<script type="module" src="drawer.js"></script>\n</body>'), Kinds['.html']);
+    if (path === 'yard-page.js') return sends(readFileSync(join(here, 'page/yard-page.js')), Kinds['.js']);
+    if (path === 'yard.js') return sends(String(readFileSync(join(root, 'tools/walk-page/yard.mjs'))).replaceAll('./page/', './'), Kinds['.js']);
     if (path === '' || path === 'index.html') return sends(String(readFileSync(join(page, 'index.html'))).replace('</body>', '<script type="module" src="drawer.js"></script>\n</body>'), Kinds['.html']);
     const own = join(page, path), body = !own.startsWith(page + sep) ? null : existsSync(own) && statSync(own).isFile() ? readFileSync(own) : towns(path);
     return body ? sends(body, Kinds[extname(path)] ?? 'application/octet-stream') : sends('', 'text/plain', 404);
   }).listen(port, '127.0.0.1', () => {
-    const url = `http://127.0.0.1:${port}/${place ? `#${place}` : ''}`;
+    const url = `http://127.0.0.1:${port}/${place === 'yard' ? 'yard.html' : place ? `#${place}` : ''}`;
     console.log(`${url}: ${told.methods} methods of the game's own files run there; the button Numbers opens the drawer. Ctrl+C ends it.`);
     if (process.argv.includes('--quiet')) return;
     const [opens, ...more] = process.platform === 'win32' ? ['cmd', '/c', 'start', '""', url] : [process.platform === 'darwin' ? 'open' : 'xdg-open', url];

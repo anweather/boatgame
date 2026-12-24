@@ -132,10 +132,12 @@ public partial class Sailor
         if (town && UpALadder(move, step, dt)) return;
         if (town && !Swimming)
         {
-            OwnWalk.Moves(own, step, move, dt);
+            OwnWalk.Moves(Numbers, own, step, move, dt);
             if (TownStep(step, dt, water, depth)) return;
         }
         else if (!(town && HaulsOutOfTheWater(heading, water, dt)) && OpenStep(move, step, dt, water, ground, depth, look, flow)) return;
+        OwnWalk.Gives(Numbers, own, dt);
+        OwnSwim.Eases(Numbers, own, now != OwnSwim.Now.AsBefore, dt);
         transform.SetPositionAndRotation(town ? at + Vector3.up * Stride.Lift : at, Quaternion.Euler(0f, yaw, 0f));
         LendAHand(took, hand);
     }
@@ -252,7 +254,7 @@ public partial class Sailor
     void PlaceAfoot(Vector3 headBack)
     {
         bool dived = Under > 0.05f;
-        float sway = Swimming ? SailorSums.Afloat(dived, stroke) : OwnWalk.Bobs(Numbers, own);
+        float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff;
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
         var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke));
         view.transform.SetPositionAndRotation(head, facing);

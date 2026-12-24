@@ -40,7 +40,9 @@ public partial class Sailor
     {
         bool leaps = OwnWalk.Leaps(Numbers, own, !InAir, jumped, depth, dt);
         if (leaps && DivesOffLand(step)) return false;
+        float falling = InAir ? -rise : 0f;
         Stride.Steps(at, step, rise, InAir, leaps, Numbers.jumpSpeed, dt);
+        if (!Stride.InAir) OwnWalk.Lands(Numbers, own, falling);
         (at, rise, InAir) = (Stride.At, Stride.Rise, Stride.InAir);
         JumpTop = Mathf.Max(JumpTop, at.y);
         if (own.leapt && rise > 0f && Numbers.hoistsUp > 0f && HoistsOntoALedge(step)) return false;
@@ -50,6 +52,7 @@ public partial class Sailor
             if (deck != null && on.y >= at.y - 0.1f)
             {
                 Stride.Settled();
+                if (InAir) OwnWalk.Lands(Numbers, own, falling);
                 Board(deck, on);
                 return true;
             }

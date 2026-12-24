@@ -68,3 +68,4 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #under { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(92vw, 34em); padding: 9px 16px 10px; border-radius: 4px; background: #14121cdb; font-size: calc(20px * var(--much, 1)); line-height: 1.35; text-align: center; display: none; pointer-events: none; }
 #under.on { display: block; }
 #under b { display: block; font-size: 0.75em; font-weight: 500; color: #e9b66a; }
+#wet { position: fixed; inset: 0; background: linear-gradient(#2f7f86, #0c3a45); opacity: 0; pointer-events: none; }

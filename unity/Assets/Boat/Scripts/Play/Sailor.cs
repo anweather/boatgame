@@ -195,7 +195,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     readonly bool[] held = new bool[2];
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
-    float dip, dipSpeed, joltedAt, struckSeen, steadyEyes;
+    ref float dip => ref own.dip;
+    ref float dipSpeed => ref own.dipSpeed;
+    float joltedAt, struckSeen, steadyEyes;
     static float restFov => Settings.Fov;
     ref Vector3 feet => ref own.feet;
     ref float yaw => ref own.yaw;
@@ -481,7 +483,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (intent.runToggled) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
         Running = (runOn || intent.runHeld) && move.magnitude > 0.2f;
-        jump = OwnRest.Rises(own, jump);
+        jump = OwnRest.Rises(Numbers, own, jump);
         jumped = jump;
         restPressed = rest;
         if (boat == null && !Flying && DigAtSand(move, look, hand))

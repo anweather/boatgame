@@ -9,9 +9,11 @@ const made = (tag, more = {}, ...inside) => {
 const words = (name) => name.replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase(), short = (v) => String(Number(v.toPrecision(4)));
 const said = made('p', { id: 'drawer-said' }), list = made('div', { id: 'drawer-list' }), finds = made('input', { type: 'search', placeholder: 'find a number' }), all = made('input', { type: 'checkbox' });
 const drawer = made('aside', { id: 'drawer' }, made('h2', { textContent: 'The rules\' numbers' }), finds, made('label', {}, all, ' the ones nothing here asks for too'), said, list), knob = made('button', { id: 'drawer-knob', textContent: 'Numbers', title: 'The rules\' numbers' });
-const falls = made('button', { textContent: 'Knock me over', title: 'Three seconds down, as a blow does it in the game' });
-drawer.append(falls);
+const falls = made('button', { textContent: 'Knock me over', title: 'Three seconds down, as a blow does it in the game' }), today = made('input', { type: 'checkbox' });
+list.before(made('label', {}, today, ' one\'s body by the game\'s numbers of today (BodyNumbers), not by the felt ones (BodyFelt)'), falls);
 falls.addEventListener('click', () => window.walk.body?.knock(3, [2, 0]));
+today.addEventListener('change', () => window.walk.body && (window.walk.body.constructor.felt = !today.checked));
+const First = ['BodyFelt.cs', 'BodyNumbers.cs'], order = (f) => (First.indexOf(f.name) + 1 || First.length + 1);
 const rows = new Map(), waits = new Map();
 let busy = false;
 
@@ -71,13 +73,14 @@ function row(n) {
   return one;
 }
 
-function lays(files) {
+function lays(told) {
+  const files = [...told].sort((a, b) => order(a) - order(b));
   const wanted = files.flatMap((f) => f.numbers.map((n) => n.id));
   if (wanted.join() !== [...rows.keys()].join()) {
     rows.clear();
     list.replaceChildren(...files.map((f) => {
-      const settings = f.numbers.some((n) => n.setting);
-      return made('details', { open: f.numbers.some((n) => n.asked && n.turns && !n.setting) }, made('summary', { textContent: f.name }), made('p', { className: 'says', textContent: f.says }), ...(settings ? [made('p', { className: 'says', textContent: 'The first of these are what a town has that says nothing of its own; every town of the page says its own, in its voice.json.' })] : []), ...f.numbers.map((n) => row(n).e));
+      const settings = f.numbers.some((n) => n.setting && n.type === 'CityMurmur');
+      return made('details', { open: f.name === First[0] || f.numbers.some((n) => n.asked && n.turns && !n.setting) }, made('summary', { textContent: f.name }), made('p', { className: 'says', textContent: f.name === First[1] ? `${f.says} A number that is in BodyFelt too counts only with the box above ticked.` : f.says }), ...(settings ? [made('p', { className: 'says', textContent: 'The first of these are what a town has that says nothing of its own; every town of the page says its own, in its voice.json.' })] : []), ...f.numbers.map((n) => row(n).e));
     }));
   }
   for (const n of files.flatMap((f) => f.numbers)) rows.get(n.id).shows(n);
