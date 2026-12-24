@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Any place of the list made ready to be walked in (-town <place>): `file <place>` writes its kept file beside the build (Towns/<place>.town, by the core's town-keep, 5 to 60 s), `play <place> <folder>` that and a copy of the build in a folder of its own with a file to double-click, its own save folder and settings; `way-up <folder>` that for the city above the clouds with its harbour, its two landings and the baskets between them (-the-way-up), beginning on the quay. The place's key is one of the list's (town-keep prints them when it is given none). Build first (tools/make/build.mjs).
+// Any place of the list made ready to be walked in (-town <place>): `file <place>` writes its kept file beside the build (Towns/<place>.town, by the core's town-keep, 5 to 60 s), `play <place> <folder>` that and a copy of the build in a folder of its own with a file to double-click, its own save folder and settings; `way-up <folder>` that for the city above the clouds with its harbour, its two landings, the stair and the baskets between them (-the-way-up), beginning on the quay. The place's key is one of the list's (town-keep prints them when it is given none). Build first (tools/make/build.mjs).
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -8,15 +8,15 @@ import { here, root, oldGame, playing } from '../lib/machine.mjs';
 const usage = 'node tools/make/town.mjs file <place> | play <place> <folder> [-- <more of the game\'s own flags>] | way-up <folder>';
 const args = process.argv.slice(2);
 const more = args.includes('--') ? args.splice(args.indexOf('--')).slice(1) : [];
-const up = args[0] === 'way-up', stops = ['peak-foot', 'peak-low-landing', 'peak-high-landing'];
+const up = args[0] === 'way-up', stairs = Array.from({ length: 8 }, (_, i) => `peak-stair-${i + 1}`), stops = ['peak-foot', 'peak-low-landing', 'peak-high-landing', ...stairs];
 const [what, place, folder] = up ? ['play', 'peak-hanging', args[1]] : args;
 if (!place || (what !== 'file' && !(what === 'play' && folder))) { console.log(usage); process.exit(1); }
 
 const built = path.dirname(here.game);
 const keptAt = (key) => path.join(built, 'Towns', `${key}.town`);
 const files = [place, ...(up ? stops : [])].map(keptAt);
-for (const key of [place, ...(up ? stops : [])]) {
-  const r = spawnSync('dotnet', ['run', '-c', 'Release', '--project', path.join(root, 'core', 'Islands'), '--', 'town-keep', key, keptAt(key)], { encoding: 'utf8' });
+for (const asked of up ? [['all', path.join(built, 'Towns'), place, ...stops]] : [[place, files[0]]]) {
+  const r = spawnSync('dotnet', ['run', '-c', 'Release', '--project', path.join(root, 'core', 'Islands'), '--', 'town-keep', ...asked], { encoding: 'utf8' });
   console.log(r.stdout);
   if (r.status !== 0) { console.log(r.stderr.slice(-2000)); process.exit(1); }
 }

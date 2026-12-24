@@ -119,6 +119,7 @@ public sealed class MadePlace
     public float lostUnder = float.NegativeInfinity;
     public PlaceLift lift;
     public string standsOn;
+    public (string keys, Action hand)? further;
     public Vector3[] eyes;
 
     readonly Lazy<SettlementPlan> plan;
@@ -180,7 +181,16 @@ public static class PlaceList
 
     public static void Hand(MadePlace place) => byKey[place.key] = place;
 
-    public static MadePlace Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
+    public static MadePlace Find(string key)
+    {
+        if (!byKey.TryGetValue(key, out var p))
+        {
+            foreach (var by in All)
+                if (by.further is { } more && key.StartsWith(more.keys)) more.hand();
+            byKey.TryGetValue(key, out p);
+        }
+        return p != null && p.ready() ? p : null;
+    }
 
     static readonly Dictionary<string, PlaceKit> byKind = All.Select(p => p.kit).Where(k => k != null).Distinct().SelectMany(k => k.kinds.Select(n => (n, k))).ToDictionary(x => x.n, x => x.k);
 

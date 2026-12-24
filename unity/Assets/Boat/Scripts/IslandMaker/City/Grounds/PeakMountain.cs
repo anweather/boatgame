@@ -126,7 +126,7 @@ public sealed class PeakMountain : ITestGround
         return (top < 0f ? top * 2f : top) - 14f * (1f - Ridged(x, z, 60f, 144));
     }
 
-    public float Height(float x, float z) => Sea + PeakSeats.Sunk(x, z, Natural);
+    public float Height(float x, float z) => Sea + PeakSeats.Sunk(x, z);
 
     public static float Natural(float x, float z) => Mathf.Max(Slopes(x, z) - Sea, Needles(x, z));
 

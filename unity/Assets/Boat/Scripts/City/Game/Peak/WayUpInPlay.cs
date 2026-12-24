@@ -4,12 +4,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The way up to the city above the clouds in the played world (-the-way-up with -town peak-hanging; off, and then nothing here is made, read or sent): the harbour in the rain at the mountain's foot, where one then begins, and the lift's two landings, each a kept town of its own (PeakStops, Towns/<key>.town) read on the workers and laid when somebody comes near, put away again when one is far; and the three baskets between them (BasketsInPlay). One walks in each as in a town, whoever falls through its ground is set back on it, and the lamps nearest the eye are those of the place one is in. TownInWorld makes it, asks it where one begins and tells it when the town is being laid.
+// The way up to the city above the clouds in the played world (-the-way-up with -town peak-hanging; off, and then nothing here is made, read or sent): the harbour in the rain at the mountain's foot, where one then begins, the lift's two landings and the stair between them, each a kept town of its own (PeakStops, Towns/<key>.town) read on the workers and laid when somebody comes near, put away again when one is far; and the three baskets between them (BasketsInPlay). One walks in each as in a town, whoever falls through its ground is set back on it, and the lamps nearest the eye are those of the place one is in. The rain at the foot, the grey of the cloud and the clear air over it are the game's own weather and fog, held by how high the eye is (WayUpAir). TownInWorld makes it, asks it where one begins and tells it when the town is being laid.
 public sealed class WayUpInPlay : MonoBehaviour
 {
     public const string Flag = "-the-way-up";
     public const int Rows = 156;
-    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, AwayFrom = 700f, LitEvery = 0.12f, LooksEvery = 0.25f, Under = 1.2f, DeepUnder = 60f;
+    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.4f, Under = 1.2f, DeepUnder = 60f;
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
@@ -22,7 +22,8 @@ public sealed class WayUpInPlay : MonoBehaviour
         public IEnumerator<int> laying;
 
         public TownKept Town => read is { IsCompletedSuccessfully: true } ? read.Result.town : null;
-        public Vector3 Middle => root.position + new Vector3(of.seat.size * 0.5f, of.begins?.stand.y ?? 2f, of.seat.size * 0.5f);
+        public Vector3 Middle => root.position + new Vector3(of.seat.size * 0.5f, of.run < 0 ? of.begins?.stand.y ?? 2f : of.eyes[1].y, of.seat.size * 0.5f);
+        public float From => of.run < 0 ? LaidFrom : StairFrom;
     }
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -32,7 +33,8 @@ public sealed class WayUpInPlay : MonoBehaviour
     TownLaid townLaid, shown;
     Stop nearest;
     float nextLit, nextLook, lostUnder;
-    Vector3 lastStood;
+    Vector3 lastStood, middle;
+    float nextAir;
 
     static Vector3 Corner => TownInWorld.Instance.Corner;
 
@@ -47,17 +49,18 @@ public sealed class WayUpInPlay : MonoBehaviour
     {
         if (!On) return null;
         var opened = new Opened();
-        foreach (var s in PeakStops.All)
+        foreach (string key in PeakStops.Keys)
         {
-            string file = fileOf(s.key);
-            if (File.Exists(file)) opened.read[s.key] = LowWork.Run(() => Read(file));
-            else Debug.LogError($"TOWN no file {file}: write it with node tools/make/town.mjs file {s.key}");
+            string file = fileOf(key);
+            if (File.Exists(file)) opened.read[key] = LowWork.Run(() => Read(file));
+            else Debug.LogError($"TOWN no file {file}: node tools/make/town.mjs way-up <folder> writes them all");
         }
         return opened;
     }
 
     static (TownKept, TownFolkMade[]) Read(string file)
     {
+        PeakStopGround.HandStairs();
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds);
         var place = PlaceList.Find(town.key);
         return (town, town.folk.Select(f => new TownFolkMade(place, f)).ToArray());
@@ -82,7 +85,7 @@ public sealed class WayUpInPlay : MonoBehaviour
 
     void Raise(Opened opened)
     {
-        foreach (var s in PeakStops.All)
+        foreach (var s in PeakStops.Everywhere)
         {
             if (!opened.read.TryGetValue(s.key, out var read)) continue;
             var root = new GameObject(s.key).transform;
@@ -91,11 +94,12 @@ public sealed class WayUpInPlay : MonoBehaviour
             stops.Add(new Stop { of = s, read = read, root = root });
         }
         baskets = BasketsInPlay.Begin(transform);
+        middle = new Vector3(PeakMountain.Middle.x, 0f, PeakMountain.Middle.y);
         MenuRows.Place(Rows, true, add =>
         {
             if (this == null || LandCrew.Mine is not { } me) return;
             foreach (var s in stops)
-                if (s.Town is { } town) add("The way up: to the " + s.of.key.Replace("peak-", "").Replace('-', ' '), () => me.Strand(s.root.position + town.start.stand, town.start.yaw));
+                if (s.Town is { } town && (s.of.run < 0 || s.of.run % 2 == 0)) add("The way up: to the " + s.of.key.Replace("peak-", "").Replace('-', ' '), () => me.Strand(s.root.position + town.start.stand, town.start.yaw));
         });
     }
 
@@ -127,24 +131,40 @@ public sealed class WayUpInPlay : MonoBehaviour
         var eye = Camera.main;
         if (eye == null || TownInWorld.Instance == null) return;
         var at = eye.transform.position;
+        if (GameClock.Reached(nextAir)) Air(at);
         nearest = null;
         foreach (var s in stops)
         {
             if (s.Town == null) continue;
             float off = (s.Middle - at).magnitude;
-            if (s.laid == null && off < LaidFrom) Begins(s, at);
+            if (s.laid == null && off < s.From) Begins(s, at);
             if (s.laying != null) Lay(s);
             if (s.laid == null) continue;
             s.laid.Cooked();
-            if (off < LaidFrom && !s.root.gameObject.activeSelf) s.root.gameObject.SetActive(true);
-            if (off > AwayFrom && s.laying == null && s.root.gameObject.activeSelf) s.root.gameObject.SetActive(false);
-            if (off < LaidFrom && (nearest == null || off < (nearest.Middle - at).magnitude)) nearest = s;
+            if (off < s.From && !s.root.gameObject.activeSelf) s.root.gameObject.SetActive(true);
+            if (off > s.From * Goes && s.laying == null && s.root.gameObject.activeSelf) s.root.gameObject.SetActive(false);
+            if (off < s.From && (nearest == null || off < (nearest.Middle - at).magnitude)) nearest = s;
         }
         Shows(nearest != null ? nearest.laid : townLaid);
         if (nearest == null) return;
         nearest.laid.Round(at);
         if (GameClock.Reached(nextLit)) Light(at);
         if (GameClock.Reached(nextLook)) Footing();
+    }
+
+    void Air(Vector3 at)
+    {
+        nextAir = GameClock.Next(AirEvery);
+        if (!theSky.Here || theSky.InScene is not { } sky) return;
+        var from = at - Corner - middle;
+        float high = at.y, away = new Vector2(from.x, from.z).magnitude, sees = WayUpAir.Sees(high, theSky.CloudBase, theSky.CloudBase + MountainCloud.BeltOver, away);
+        var (fog, deep) = WayUpAir.AsFog(sees);
+        sky.heldFog = fog > 0.001f ? new Fog.Amounts { fog = fog, deep = deep } : null;
+        if (sky.force is not { } held) return;
+        float rain = WayUpAir.Rain(high, theSky.CloudBase, away);
+        if (Mathf.Abs(held.rainSheet - rain) < 0.01f) return;
+        held.rainSheet = rain;
+        sky.force = held;
     }
 
     void Begins(Stop s, Vector3 eye)

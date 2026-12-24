@@ -729,6 +729,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PeakMountain.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PeakRock.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PeakSeats.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PeakStair.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PeakStopGround.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PeakWays.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PersonBody.cs"               Module="islandmaker" />
@@ -889,6 +890,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingWorks.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakParts.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakPiecesOnTheLedges.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/PeakStairWorks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakStopWorks.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneFolk.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneGreat.cs"               Module="islandmaker" />
@@ -1190,6 +1192,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakPlace.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakWay.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/PeakPitches.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/WayUpAir.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurSwitch.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                             Module="islandmaker" />

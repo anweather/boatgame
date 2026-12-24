@@ -3359,3 +3359,7 @@ and the sailing word follows once in brackets.
 **The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
+
+**Basket**, **barrel**, **pitch**, **landing** and **brake** (of the lift to the city above the clouds)
+: A **basket** goes up when water is let into the **barrel** at the other end of its rope, and down when it is let out. A **pitch** is one basket's rope, from its foot to its head; three lead from the harbour to the town. A **landing**
+  here is the shelf in the wall where one pitch ends and the next begins (not a quay landing). The **brake** is the lever in the basket: no hand lets it run, one slows it, both stop it (`BasketRide`).

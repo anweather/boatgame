@@ -9,10 +9,7 @@ public class PeakPitchesTests
 
     static float Fine(float x, float z)
     {
-        float natural = PeakMountain.Natural(x, z);
-        foreach (var s in PeakSeats.All)
-            if (s.Within(x, z) > 0f) return Sea + PeakSeats.Cut(s, x, z, natural);
-        return Sea + natural;
+        return Sea + PeakSeats.Made(x, z);
     }
 
     [Test]

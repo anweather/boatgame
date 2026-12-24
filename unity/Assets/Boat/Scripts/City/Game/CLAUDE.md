@@ -189,3 +189,12 @@ it is, shows it and says what is not proved.
 
 `VillageHands`, one a village (`Home`, `Near`), is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
 whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.
+
+## The way up to the city above the clouds (`-the-way-up` with `-town peak-hanging`, off; compiled, never seen in Unity)
+
+- **`Peak/WayUpInPlay`** lays the harbour, the two landings and the stair's squares as kept towns of their own (`PeakStops`, `Towns/peak-*.town`) when one comes near, hands the sky the rain and the grey by the eye's height
+  (`WayUpAir`), and says to `TownInWorld` where one begins (`Begins`) and that one is not fallen from the town's edge (`Bears`). Of several laid towns the nearest shows its lamps (`TownLaid.Shows`).
+- **`Peak/BasketsInPlay`** is Unity's half of `BasketRides`: the hands, the solids, the ropes, the sounds, and the telling (`ISharedWorld.BasketSaid`, `BasketHand`). It steps before the sailor (-60). A friend in a basket is drawn in this
+  machine's basket: `Shared.Rides`, asked by `NetSailor`.
+- **The mountain is cut for them:** `PeakSeats.Made` is the ground with the shelves and the stair in it, `PeakMountain.Height` the isle's, sunk under every place that has a finer one.
+- **Prove a change:** `BasketRideTests`, `PeakPitchesTests`, `PeakStopsTests`, `WayUpAirTests`. The page: `docs/design/studies/411-the-way-up-in-the-game/README.md`.

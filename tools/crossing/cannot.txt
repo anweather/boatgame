@@ -27,3 +27,5 @@ IslandMaker/City/WayUpWorks.cs grows kit recipes (Grown, KitRecipe), on which th
 IslandMaker/City/Grounds/PeakStopGround.cs is the harbour's and the landings' line in the list of places, whose buildings and works are kit recipes, on which the turner falls over
 IslandMaker/City/Villages/PeakStops.cs hands over a settlement plan of kit recipes, on which the turner falls over
 IslandMaker/City/PeakStopWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where people cut themselves a place to stand on the side of the mountain under the city above the clouds (PeakMountain), in the town's own metres across and metres over the sea: the harbour's three shelves at its foot, and a round shelf at each of the two landings. Each is cut into the slope behind it and walled up before it (Cut). The isle's own ground is drawn coarsely, so under a place that lays a fine ground of its own (PeakStops) it is kept lower than anything near it (Sunk), and comes up again to the mountain at the place's edge.
+// Where people cut themselves a place to stand on the side of the mountain under the city above the clouds (PeakMountain), in the town's own metres across and metres over the sea: the harbour's three shelves at its foot, and a round shelf at each of the two landings. Each is cut into the slope behind it and walled up before it (Shelved), and the stair between them (PeakStair) into what is left (Made). The isle's own ground is drawn coarsely, so under a place that lays a fine ground of its own (PeakStops) it is kept lower than anything near it (Sunk), and comes up again to the mountain at the place's edge.
 public static class PeakSeats
 {
     public readonly struct Shelf
@@ -33,7 +33,7 @@ public static class PeakSeats
     public const float CutSteep = 2.4f, WalledSteep = 4.5f, Coarse = 10.5f, SunkBy = 1.4f, Rises = 14f, RisesFrom = 6f, Landing = 13f;
 
     public static readonly Vector2 HarbourCorner = new(-408f, -1109f), Low = new(-390f, -730f), High = new(-260f, -340f);
-    public const float LowHigh = 663f, HighHigh = 1291f, HarbourSize = 168f, LandingSize = 96f;
+    public const float LowHigh = 663f, HighHigh = 1291f, HarbourSize = 160f, LandingSize = 96f;
 
     static Shelf Quay(float x0, float x1, float z0, float z1, float high) => new(HarbourCorner.x + x0, HarbourCorner.x + x1, HarbourCorner.y + z0, HarbourCorner.y + z1, high);
 
@@ -43,7 +43,7 @@ public static class PeakSeats
 
     static Seat Round(Vector2 middle, float high) => new(middle - Vector2.one * (LandingSize * 0.5f), LandingSize, Shelf.Round(middle, Landing, high - 0.2f));
 
-    public static float Cut(in Seat seat, float x, float z, float natural)
+    public static float Shelved(in Seat seat, float x, float z, float natural)
     {
         bool first = true;
         float walls = float.MinValue, digs = float.MaxValue;
@@ -58,20 +58,33 @@ public static class PeakSeats
         return Mathf.Max(Mathf.Min(natural, digs), walls);
     }
 
-    public static float Sunk(float x, float z, System.Func<float, float, float> natural)
+    public static float Made(float x, float z)
     {
-        foreach (var seat in All)
+        float high = PeakMountain.Natural(x, z);
+        bool level = false;
+        foreach (var s in All)
         {
-            float within = seat.Within(x, z);
-            if (within <= 0f) continue;
-            float whole = Cut(seat, x, z, natural(x, z)), least = whole;
-            for (int k = 0; k < 8; k++)
-            {
-                float px = x + Coarse * Mathf.Cos(k * Mathf.PI * 0.25f), pz = z + Coarse * Mathf.Sin(k * Mathf.PI * 0.25f);
-                least = Mathf.Min(least, Cut(seat, px, pz, natural(px, pz)));
-            }
-            return Mathf.Lerp(natural(x, z), least - SunkBy, Mathf.SmoothStep(0f, 1f, (within - RisesFrom) / Rises));
+            if (s.Within(x, z) <= 0f) continue;
+            high = Shelved(s, x, z, high);
+            foreach (var shelf in s.shelves) level |= shelf.Off(x, z) <= 0f;
         }
-        return natural(x, z);
+        return PeakStair.Cut(x, z, high, level);
+    }
+
+    static float Inside(float x, float z)
+    {
+        float most = 0f;
+        foreach (var s in All) most = Mathf.Max(most, s.Within(x, z));
+        foreach (var s in PeakStair.Reaches) most = Mathf.Max(most, s.Within(x, z));
+        return most;
+    }
+
+    public static float Sunk(float x, float z)
+    {
+        float within = Inside(x, z), natural = PeakMountain.Natural(x, z);
+        if (within <= RisesFrom) return natural;
+        float least = Made(x, z);
+        for (int k = 0; k < 8; k++) least = Mathf.Min(least, Made(x + Coarse * Mathf.Cos(k * Mathf.PI * 0.25f), z + Coarse * Mathf.Sin(k * Mathf.PI * 0.25f)));
+        return Mathf.Lerp(natural, least - SunkBy, Mathf.SmoothStep(0f, 1f, (within - RisesFrom) / Rises));
     }
 }

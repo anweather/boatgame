@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Where one stops on the way up to the city above the clouds in play: the harbour in the rain at the mountain's foot, whose houses and quay are the way up's own (WayUp, WayUpHarbour), and the two landings of the lift, each a shelf in the wall with a keeper's house, a wheel, a kettle on the embers and somebody at work. Everything is set by hand, in each stop's own metres from its corner; its ground is PeakStopGround, what stands on it PeakStopWorks, where on the mountain it lies PeakSeats.
+// Where one stops on the way up to the city above the clouds in play: the harbour in the rain at the mountain's foot, whose houses and quay are the way up's own (WayUp, WayUpHarbour), and the two landings of the lift, each a shelf in the wall with a keeper's house, a wheel, a kettle on the embers and somebody at work. Everything is set by hand, in each stop's own metres from its corner; between them the stair (PeakStair) in squares that lap over one another (Reaches); its ground is PeakStopGround, what stands on it PeakStopWorks, where on the mountain it lies PeakSeats.
 public sealed class PeakStop
 {
     public string key;
+    public int run = -1;
     public PeakSeats.Seat seat;
     public Func<IReadOnlyList<SettlementBuilding>> buildings;
     public (string name, Vector3[] line, float half)[] ways;
@@ -35,7 +36,7 @@ public sealed class PeakStop
 
 public static class PeakStops
 {
-    public const string HarbourKey = "peak-foot", LowKey = "peak-low-landing", HighKey = "peak-high-landing";
+    public const string HarbourKey = "peak-foot", LowKey = "peak-low-landing", HighKey = "peak-high-landing", StairKey = "peak-stair-";
 
     static readonly Color Felt = new(0.51f, 0.49f, 0.46f), Undyed = new(0.86f, 0.84f, 0.79f), Tawny = new(0.66f, 0.54f, 0.39f), Dun = new(0.27f, 0.22f, 0.19f), Deep = new(0.1f, 0.19f, 0.46f);
 
@@ -81,5 +82,38 @@ public static class PeakStops
             ("the upper keeper", new(-9.6f, 0f, -1.4f), 120f, PlacePose.Work, 1.7f, Felt, false), ("Joss", new(7.6f, 0f, 0.2f), 240f, PlacePose.Squat, 1.74f, Dun, false), ("a girl with a lamp", new(1.2f, 0f, 1.8f), 200f, PlacePose.Wave, 1.4f, Deep, false)),
     };
 
-    public static PeakStop Of(string key) => All.FirstOrDefault(s => s.key == key);
+    static readonly (string who, PlacePose pose, float tall, Color cloth, bool old)[] Met =
+    {
+        ("a carrier who rests", PlacePose.Stand, 1.66f, Tawny, false), ("who cuts ferns", PlacePose.Squat, 1.62f, Undyed, false), ("a carrier who comes down", PlacePose.Carry, 1.7f, Tawny, false), ("who mends the steps", PlacePose.Work, 1.74f, Felt, false),
+        ("one who waves", PlacePose.Wave, 1.6f, Dun, false), ("an old climber", PlacePose.Stand, 1.68f, Undyed, true), ("who sweeps the steps", PlacePose.Work, 1.58f, Dun, false), ("a net keeper", PlacePose.Reach, 1.76f, Undyed, false),
+    };
+
+    static PeakStop Reach(int run)
+    {
+        var (seat, leg, from, to) = PeakStair.Runs[run];
+        var spots = PeakStair.Legs[leg].Skip(from).Take(to - from + 1).Select(s => (at: s.at - new Vector3(seat.corner.x, 0f, seat.corner.y), s.along, s.half)).ToArray();
+        int rest = Array.FindIndex(spots, spots.Length / 2, s => s.half > PeakStair.Half);
+        var by = spots[rest < 0 ? spots.Length / 2 : rest];
+        var met = Met[run % Met.Length];
+        var stand = by.at + new Vector3(by.along.z, 0f, -by.along.x) * (by.half - 0.45f);
+        return new PeakStop
+        {
+            key = StairKey + (run + 1), run = run, seat = seat, buildings = () => Array.Empty<SettlementBuilding>(), begins = (spots[1].at, spots[Mathf.Min(8, spots.Length - 1)].at),
+            ways = new[] { ("the stair", spots.Where((_, i) => i % 3 == 0 || i == spots.Length - 1).Select(s => s.at).ToArray(), PeakStair.Half - 0.3f) },
+            eyes = new[] { 0.1f, 0.5f, 0.9f }.Select(t => spots[(int)(t * (spots.Length - 1))].at).ToArray(),
+            folk = new[] { (met.who, stand, Mathf.Atan2(-by.along.x, -by.along.z) * Mathf.Rad2Deg, met.pose, met.tall, met.cloth, met.old) },
+        };
+    }
+
+    static readonly Lazy<PeakStop[]> reaches = new(() => Enumerable.Range(0, PeakStair.Runs.Length).Select(Reach).ToArray());
+
+    public static PeakStop[] Reaches => reaches.Value;
+
+    public const int Squares = 8;
+
+    public static IEnumerable<string> Keys => All.Select(s => s.key).Concat(Enumerable.Range(1, Squares).Select(n => StairKey + n));
+
+    public static IEnumerable<PeakStop> Everywhere => All.Concat(Reaches);
+
+    public static PeakStop Of(string key) => Everywhere.FirstOrDefault(s => s.key == key);
 }

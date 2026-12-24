@@ -13,6 +13,7 @@ public static class PeakStopWorks
 
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Pieces(PeakStop stop)
     {
+        if (stop.run >= 0) return PeakStairWorks.Pieces(stop);
         lock (one)
         {
             var all = new List<(KitRecipe, Vector3, float)>();
@@ -191,15 +192,16 @@ public static class PeakStopWorks
         float half = stop.seat.size * 0.5f, y = stop.begins.Value.stand.y;
         Vector3 At(float x, float z) => new(half + x, y, half + z);
         Vector3 head = stop.Here(PeakPitch.All[way - 1].head) - At(0f, 0f), barrel = stop.Here(PeakPitch.All[way - 1].barrelHead) - At(0f, 0f);
+        var ends = PeakStair.Legs.SelectMany(l => new[] { l[0].at, l[^1].at }).Select(p => new Vector3(p.x - stop.seat.corner.x - half, 0f, p.z - stop.seat.corner.y - half)).ToArray();
         for (int part = 0; part < 6; part++)
         {
             int from = part * 9;
             put("the landing's kerb", At(12f * Mathf.Cos((from + 4.5f) * Mathf.PI / 27f), 12f * Mathf.Sin((from + 4.5f) * Mathf.PI / 27f)), (r, g, _) =>
             {
-                for (int k = from; k < from + 9; k++) Kerb(r, g, At(0f, 0f), k, head, barrel);
+                for (int k = from; k < from + 9; k++) Kerb(r, g, At(0f, 0f), k, head, barrel, ends);
             });
         }
-        put("the cistern", At(9.6f, -2.6f), (r, g, at) =>
+        put("the cistern", At(8.6f, -6.2f), (r, g, at) =>
         {
             foreach (var (x, z, wide, deep) in new[] { (-1f, 0f, 0.3f, 2.3f), (1f, 0f, 0.3f, 2.3f), (0f, -1f, 2.3f, 0.3f), (0f, 1f, 2.3f, 0.3f) }) Block(r, x * z == 0f && x < 0f ? StepDark : WayUpLooks.Step, at + new Vector3(x, 0.4f, z), new Vector3(wide, 0.95f, deep), Quaternion.identity);
             Block(r, CityLooks.FreshWater, at + Vector3.up * 0.62f, new Vector3(1.8f, 0.05f, 1.8f), Quaternion.identity);
@@ -231,13 +233,13 @@ public static class PeakStopWorks
         });
     }
 
-    static void Kerb(KitRecipe r, Grown g, Vector3 middle, int k, Vector3 head, Vector3 barrel)
+    static void Kerb(KitRecipe r, Grown g, Vector3 middle, int k, Vector3 head, Vector3 barrel, Vector3[] ends)
     {
         Vector3 On(float n, float round) => new(round * Mathf.Cos(n * Mathf.PI / 27f), 0f, round * Mathf.Sin(n * Mathf.PI / 27f));
         Vector3 at = On(k + 0.5f, PeakSeats.Landing - 0.25f), next = On(k + 1f, PeakSeats.Landing - 0.4f), was = On(k, PeakSeats.Landing - 0.4f);
         var turn = Quaternion.LookRotation(at.normalized, Vector3.up);
         for (int row = 0; row < 3; row++) Block(r, U(k, row, 741) switch { < 0.5f => WayUpLooks.Step, < 0.8f => StepDark, _ => StepPale }, middle + at * (1f + 0.004f * row) - Vector3.up * (0.2f + 0.5f * row), new Vector3(1.46f, 0.48f, 0.7f), turn * Quaternion.Euler(0f, 3f * (U(k, row, 742) - 0.5f), 0f));
-        bool Open(Vector3 p, float wide) => (new Vector3(p.x, 0f, p.z) - new Vector3(head.x, 0f, head.z)).magnitude < wide || (new Vector3(p.x, 0f, p.z) - new Vector3(barrel.x, 0f, barrel.z)).magnitude < 2.4f;
+        bool Open(Vector3 p, float wide) => (new Vector3(p.x, 0f, p.z) - new Vector3(head.x, 0f, head.z)).magnitude < wide || (new Vector3(p.x, 0f, p.z) - new Vector3(barrel.x, 0f, barrel.z)).magnitude < 2.4f || ends.Any(e => (new Vector3(p.x, 0f, p.z) - e).magnitude < 2.6f);
         if (at.z > 5f || Open(was, 3.3f) || Open(next, 3.3f)) return;
         PeakParts.Pole(g, middle + was - Vector3.up * 0.4f, middle + was + Vector3.up * 1.1f, 0.05f, PeakParts.Timber);
         PeakParts.Pole(g, middle + next - Vector3.up * 0.4f, middle + next + Vector3.up * 1.1f, 0.05f, PeakParts.Timber);

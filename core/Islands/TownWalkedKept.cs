@@ -27,7 +27,7 @@ public sealed class TownWalkedKept
         this.town = town;
         plan = place.Plan;
         land = town.land;
-        middle = plan.buildings.Aggregate(Vector2.zero, (s, b) => s + b.at) / plan.buildings.Count;
+        middle = plan.buildings.Count == 0 ? plan.ways[0].line[plan.ways[0].line.Length / 2] : plan.buildings.Aggregate(Vector2.zero, (s, b) => s + b.at) / plan.buildings.Count;
         var trodden = plan.buildings.Select(b => (b.at - Vector2.one * 9f, b.at + Vector2.one * 9f)).ToList();
         trodden.Add((land.from - Vector2.one * Past, land.from + new Vector2(land.across - 1, land.along - 1) * TownLand.Step + Vector2.one * Past));
         void Tread(Vector2[] line, float half)

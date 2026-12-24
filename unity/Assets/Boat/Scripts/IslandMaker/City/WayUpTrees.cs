@@ -146,5 +146,7 @@ public static class WayUpTrees
 
     public static void Tall(KitRecipe r, Grown g, int kind) => Conifer(r, g, kind);
 
+    public static void Bent(KitRecipe r, Grown g, int kind) => Gnarled(r, g, kind);
+
     public static void Fronds(KitRecipe r, Grown g, int kind) => Ferns(r, g, kind);
 }

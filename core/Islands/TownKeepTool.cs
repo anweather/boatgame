@@ -177,7 +177,7 @@ public static class TownKeepTool
         }
         if (args[1] != "all") return PlaceList.Find(args[1]) is { } place ? One(place, args[2]) : throw new ArgumentException($"no place {args[1]}: one of {string.Join(", ", PlaceList.Keys)}");
         int wrong = 0;
-        foreach (var p in PlaceList.Keys.Select(PlaceList.Find).Where(p => args.Length < 4 || args.Skip(3).Contains(p.key)))
+        foreach (var p in (args.Length < 4 ? PlaceList.Keys : args.Skip(3)).Select(PlaceList.Find).Where(p => p != null))
             try
             {
                 wrong += One(p, Path.Combine(args[2], p.key + ".town"));
