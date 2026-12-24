@@ -1,5 +1,7 @@
 # The first ten minutes, played in a browser (#1692, brief 238)
 
+Rowing, the sail and the squall's signs were changed after this: `../second-morning/README.md`.
+
 **The question.** Can the game's beginning be played by anybody with a link, and does somebody who is told nothing understand it?
 
 **The answer.** Yes, and mostly. It runs from the link, from lying under the palm to a hand raised on the dock, in seven to nine minutes. Told nothing,
