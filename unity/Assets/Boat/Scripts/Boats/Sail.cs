@@ -77,6 +77,13 @@ public class Sail
         Burnt = share;
     }
 
+    public void NewCloth(float whole, bool mastUp)
+    {
+        Burnt = 0f;
+        if (Split) wholeArea = whole;
+        else if (mastUp) area = whole;
+    }
+
     public void Square()
     {
         side = 0f;

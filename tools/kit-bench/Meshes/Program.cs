@@ -84,10 +84,13 @@ public static class Program
         (eye, at) = (ship.Rides(eye), ship.Rides(at));
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Directory.CreateDirectory(folder);
+        var halves = ShipMesh.HullHalves(ShipPlan.Lines, out float most);
+        File.WriteAllBytes(Path.Combine(folder, "halves.f32"), halves.SelectMany(BitConverter.GetBytes).ToArray());
         Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, new
         {
             eye = A(eye), at = A(at), water = ShipPlan.Waterline, lo = A(ship.Lo), hi = A(ship.Hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(),
             lamps = LampsOf(ship.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
+            hull = new { wide = ShipMesh.HullAlong, high = ShipMesh.HullUp, most, size = new[] { ShipPlan.Lines.length, ShipMesh.HullBottom(ShipPlan.Lines), ShipMesh.HullTop(ShipPlan.Lines), 1f } },
         }, ShipScene.Glows);
         Console.WriteLine(ship.Said);
         return 0;
@@ -170,6 +173,7 @@ public static class Program
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.afar = set["afar"].Any();
+        ask.shade = set["shade"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
@@ -323,7 +327,7 @@ public static class Program
                 }
                 foreach (int i in tri) triangles.Write(i + vertexAt);
                 var stuff = KitWetLooks.Of(look == "the thatch" ? CityLooks.Thatch : look);
-                skins.Add(new { look, stuff.porous, stuff.shine, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
+                skins.Add(new { look, stuff.porous, stuff.shine, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, uncast = scene is Scene { ask: { shade: true } } && t.what == "near", lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }
@@ -346,6 +350,28 @@ public static class Program
         if (scene != null)
         {
             var skins = new List<object>();
+            if (scene is Scene { ask: { shade: true } } shaded)
+            {
+                var shade = new ShadeCells(things[0].mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices, k.triangles, k.look.EndsWith(KitMesh.Indoors))).ToList());
+                var from = shaded.Seen(shaded.ask.eye);
+                int before = indexAt;
+                foreach (bool sheets in new[] { false, true })
+                {
+                    int first = indexAt;
+                    foreach (var cell in shade.cells)
+                    {
+                        var shape = cell.shapes[ShadeCells.LevelAt(cell.Away(from), 0)];
+                        for (int i = 0; i < shape.at.Length; i++)
+                            foreach (float f in new[] { shape.at[i].x, shape.at[i].y, shape.at[i].z, shape.ways[i].x, shape.ways[i].y, shape.ways[i].z, 0f, 0f }) vertices.Write(f);
+                        var own = sheets ? shape.sheets : shape.tris;
+                        foreach (int i in own) triangles.Write(i + vertexAt);
+                        vertexAt += shape.at.Length;
+                        indexAt += own.Length;
+                    }
+                    if (indexAt > first) skins.Add(new { look = "what throws the shade", caster = true, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first, count = indexAt - first, smoothness = 0f, twoSided = !sheets });
+                }
+                Console.Error.WriteLine($"the village's shade: {things[0].mesh.Triangles} triangles whole, {(indexAt - before) / 3} as the game lays it for this eye");
+            }
             foreach (var p in scene.Plains)
             {
                 for (int i = 0; i < p.vertices.Count; i++)

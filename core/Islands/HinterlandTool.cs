@@ -188,7 +188,7 @@ public static class HinterlandTool
                     int m = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / Metre));
                     for (int t = 0; t <= m; t++) Mark(Vector2.Lerp(a, b, t / (float)m), place.kind == HinterlandPlaceKind.Village ? 1 : 0, new Color(0.62f, 0.36f, 0.12f));
                 }
-        foreach (var g in Hinterland.Gates(plan)) Mark(g, 4, new Color(1f, 0.85f, 0.1f));
+        foreach (var g in HinterlandMaker.Gates(plan)) Mark(g, 4, new Color(1f, 0.85f, 0.1f));
         foreach (var place in h.places)
             Mark(place.at, place.kind == HinterlandPlaceKind.Village ? 7 : place.kind == HinterlandPlaceKind.Hamlet ? 5 : 4, place.kind == HinterlandPlaceKind.Village ? new Color(0.85f, 0.1f, 0.1f) : place.kind == HinterlandPlaceKind.Hamlet ? new Color(0.1f, 0.25f, 0.85f) : new Color(1f, 0.5f, 0.05f));
         pic.Save(path);

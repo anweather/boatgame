@@ -1,14 +1,6 @@
 # The structure rules' known offenders (#1542, tools/work/rules/structure.mjs): <rule> <file> <count>, a warning at that count or under; the curator's, only shrinking (node tools/work/lint.mjs --structure-known writes it).
 include-size unity/Assets/Boat/Scripts/Sky/Shaders/SkyCommon.hlsl 1
 reader-copy unity/Assets/Boat/Scripts/Land/Torches.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/CityDoorsTwo.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/CityPassage.cs 2
-reader-copy unity/Assets/Boat/Scripts/Measure/CityStay.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/CityVisit.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/CityWalk.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/FrameMeter.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/Probe.cs 1
-reader-copy unity/Assets/Boat/Scripts/Measure/TourRunner.cs 3
 reader-copy unity/Assets/Boat/Scripts/Net/Runs/NetHandbackTest.cs 1
 reader-copy unity/Assets/Boat/Scripts/Net/Runs/QuitByMenuTest.cs 1
 reader-copy unity/Assets/Boat/Scripts/Play/Collector.cs 1
@@ -44,7 +36,7 @@ shader-line unity/Assets/Boat/Scripts/Land/Shaders/FallsWater.shader 1
 shader-line unity/Assets/Boat/Scripts/Land/Shaders/FireOptions.hlsl 1
 shader-line unity/Assets/Boat/Scripts/Land/Shaders/Flame.shader 4
 shader-line unity/Assets/Boat/Scripts/Land/Shaders/Footprint.shader 1
-shader-line unity/Assets/Boat/Scripts/Land/Shaders/Land.shader 3
+shader-line unity/Assets/Boat/Scripts/Land/Shaders/Land.shader 2
 shader-line unity/Assets/Boat/Scripts/Land/Shaders/PatchCells.compute 1
 shader-line unity/Assets/Boat/Scripts/Land/Shaders/SandPatch.compute 1
 shader-line unity/Assets/Boat/Scripts/Land/Shaders/SandPatch.hlsl 1
@@ -93,7 +85,6 @@ switch-test unity/Assets/Boat/Scripts/Measure/FrameWatch.cs 1
 switch-test unity/Assets/Boat/Scripts/Net/Runs/NetCityLateTest.cs 1
 switch-test unity/Assets/Boat/Scripts/Net/Runs/NetTowOwnTest.cs 1
 switch-test unity/Assets/Boat/Scripts/Sky/GreenFlash.cs 1
-switch-test unity/Assets/Boat/Scripts/Sky/StormLine.cs 2
 switch-test unity/Assets/Boat/Scripts/World/ChanceBag.cs 1
 switch-test unity/Assets/Boat/Scripts/World/GroundShade.cs 1
 switch-test unity/Assets/Boat/Scripts/World/HeldGlow.cs 1

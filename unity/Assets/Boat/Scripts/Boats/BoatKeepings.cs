@@ -17,6 +17,8 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
     public float gunWound;
     public ushort strikes, slams;
     public float struckBy, slam;
+    public byte sand;
+    public ushort sandTugs, sandKnocks, sandThuds;
 
     public const byte HeldNothing = 0, HeldFast = 1, HeldBoat = 2;
 
@@ -94,7 +96,8 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
     public bool SameButMotion(BoatKeepings o) => pegHeading == o.pegHeading && pegByWheel == o.pegByWheel && holed == o.holed && fought == o.fought && burnt == o.burnt
         && sailBurnt0 == o.sailBurnt0 && sailBurnt1 == o.sailBurnt1 && sailBurnt2 == o.sailBurnt2 && sailBurnt3 == o.sailBurnt3 && sheetsParted == o.sheetsParted
         && gun == o.gun && gunHeld == o.gunHeld && gunHeldBoat == o.gunHeldBoat && gunHeldLocal == o.gunHeldLocal
-        && strikes == o.strikes && slams == o.slams && struckBy == o.struckBy && slam == o.slam;
+        && strikes == o.strikes && slams == o.slams && struckBy == o.struckBy && slam == o.slam
+        && sand == o.sand && sandTugs == o.sandTugs && sandKnocks == o.sandKnocks && sandThuds == o.sandThuds;
 
     public bool Equals(BoatKeepings o) => SameButMotion(o) && going == o.going && spin == o.spin && gunAt == o.gunAt && gunGoing == o.gunGoing && gunWound == o.gunWound;
 

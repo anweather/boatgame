@@ -6,6 +6,13 @@ public sealed partial class PalmsStep : RaisingStep
     public sealed partial class Made
     {
         public List<PalmGroves.Palm> palms;
+        readonly object placing = new();
+        List<PalmGroves.Palm> placed;
+
+        internal List<PalmGroves.Palm> Placed(RaisedIsland island)
+        {
+            lock (placing) return placed ??= PalmGroves.Place(island.plan, island.worldSeed);
+        }
     }
 
     public const int PalmsAFrame = 40;
@@ -19,7 +26,7 @@ public sealed partial class PalmsStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
-        var palms = PalmGroves.Place(island.plan, island.worldSeed);
+        var palms = new List<PalmGroves.Palm>(island.Of<Made>().Placed(island));
         island.Of<Made>().palms = palms;
         foreach (var p in palms) island.standing.Add(p.Foot);
         HomePlaces.OffThePlaces(island.plan, palms, p => p.Foot, _ => 0f);

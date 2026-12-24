@@ -64,9 +64,9 @@ public static class FieldGroundScatter
             return;
         }
         if (b < FieldGround.BrookHalf + 3f || l < FieldGround.LaneHalf + 0.6f || g.OnTheGreen(x, z) || Vector2.Distance(new Vector2(x, z), FieldGround.Green + GreenOak) < 10f) return;
-        var cell = g.Cell(x, z, out _, out float edge, out var use, out _);
+        g.Cell(x, z, out _, out float edge, out var use, out _);
         bool bank = Mathf.Abs(l - FieldGround.LaneHalf - 2.6f) < 0.9f && TestGround.Noise(x / 14f, z / 14f, 1210) > -0.7f;
-        bool hedge = bank || (g.Hedged(x, z, cell, edge) && edge < FieldGround.HedgeHalf * 0.8f);
+        bool hedge = bank || (g.Hedged(x, z, edge) && edge < FieldGround.HedgeHalf * 0.8f);
         if (hedge)
         {
             if (U(i, j, 1211) > 0.9f) return;
@@ -110,7 +110,7 @@ public static class FieldGroundScatter
         float h = g.Height(x, z);
         if (h < FieldGround.WaterLevel - 0.1f) return;
         float b = g.FromBrook(x, z), l = g.FromLane(x, z);
-        var cell = g.Cell(x, z, out _, out float edge, out var use, out _);
+        g.Cell(x, z, out _, out float edge, out var use, out _);
         float roll = U(i, j, 1243), u = U(i, j, 1244);
         float turn = TestGround.Hash(i, j, 1245) * 180f, tone = U(i, j, 1246);
         int shape = Mathf.Abs((int)(TestGround.Hash(i, j, 1247) * 1000f)) % TestGroundScatter.Shapes;

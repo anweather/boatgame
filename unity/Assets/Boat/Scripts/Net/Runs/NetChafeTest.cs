@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A chafed sheet in play on both machines (B512; tools/make/net.mjs <folder> 150 local chafe), on both copies (-net-test-chafe): the host lays the raft on the sea under her Off metres off the village's dock on a beam reach under her autopilot, both aboard, and SettlesFor seconds later, once she rides the waves (set down flat and hauled hard at once she could heel past 40 degrees and throw both players off, and an unmanned sail spills: #1494), sets her sail and hauls its sheet hard (the autopilot trims nothing); the wind set by hand to Wind (a fresh breeze) with no gusts, and lays her sheet worn to Worn as a save would bring it (ChafedSheets.Load), so it frays in seconds, not in ten minutes. The chance book's own bags (ChanceBook.Bags, the -chance-bag experiment's hook) give the chafed line Hurried times its odds on both machines, so a frayed line loaded over half its strength parts at its first draw (at Hurried 3 the moment passed unparted in two runs of four, the load dipping under half); no rule of play is changed. KnotsAfter seconds after the joiner sees it parted, the joiner stands by the sheet's end where it is made fast, looks at it and closes an empty hand, which knots it on the host (Shared.Send.KnotLine); if the line is still parted HandTries seconds later it says the hand did not knot it and knots it by ChafedSheets.Knot, so the network's half is still tried. Each machine logs NET CHAFE: the line frayed, parted and whole again as it sees them, by the shared clock, and every Every seconds its wear, whether it is parted, the sail's SheetParted and its push; reports.chafe sets them side by side. With -net-test-chafe-far as well (local chafefar, 200 s, #1579) the raft is laid FarOff off with the joiner alone aboard and the host stays on the dock, so the joiner's machine runs her, steers and hauls, and the host wears her sheet by the pull it is told.
-public class NetChafeTest : MonoBehaviour
+public class NetChafeTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -17,7 +16,6 @@ public class NetChafeTest : MonoBehaviour
 
     static readonly System.Func<ChanceKind, ChanceBag> Hurry = kind => kind == ChanceKind.ChafedLine ? new ChanceBag(Hurried, 0f) : new ChanceBag(1f, 0f);
 
-    NetworkManager Net => NetworkManager.Singleton;
     bool laid, set, wasFrayed, wasParted, tried;
     double laidAt = double.NaN, partedAt = double.NaN, lookedAt = double.NaN, closedAt = double.NaN, nextLog = double.NaN;
 
@@ -27,7 +25,7 @@ public class NetChafeTest : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("NetChafeTest.Update");
-        if (Net == null || !Net.IsListening) return;
+        if (!InSession) return;
         Boat raft = null;
         foreach (var b in Every<Boat>.All) if (b != null && b.IsTheRaft && !b.Stowed) raft = b;
         if (raft == null) return;
@@ -66,8 +64,7 @@ public class NetChafeTest : MonoBehaviour
 
     static Vector3 ToSea(Village village)
     {
-        var plan = IslandPlan.Home(village.seed);
-        return new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+        return RunPlaces.Seaward(village.seed);
     }
 
     void Lay(Boat raft)
@@ -88,13 +85,7 @@ public class NetChafeTest : MonoBehaviour
 
     void Steady(Boat raft, Vector3 toSea)
     {
-        var sea = theSea.InScene;
-        if (theSky.Here) theSky.InScene.driveSea = false;
-        var w = sea.weather;
-        w.windStrength = Wind;
-        w.windToward = new Vector2(toSea.x, toSea.z);
-        w.gusts = 0f;
-        sea.weather = w;
+        SetWind(theSky, theSea, Wind, new Vector2(toSea.x, toSea.z));
         var pilot = raft.GetComponent<Autopilot>();
         if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
         pilot.offWind = 90f;
@@ -121,13 +112,13 @@ public class NetChafeTest : MonoBehaviour
     {
         var lines = ChafedSheets.Lines;
         bool frayed = lines.Frayed(raft.name, 0), parted = lines.Parted(raft.name, 0);
-        if (frayed && !wasFrayed) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} frayed {1} sheet 0 world={2:0.00}", Who(host), raft.name, GameClock.World));
+        if (frayed && !wasFrayed) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} frayed {1} sheet 0 world={2:0.00}", Named(host), raft.name, GameClock.World));
         if (parted && !wasParted)
         {
             partedAt = GameClock.World;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} parted {1} sheet 0 world={2:0.00}", Who(host), raft.name, GameClock.World));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} parted {1} sheet 0 world={2:0.00}", Named(host), raft.name, GameClock.World));
         }
-        if (!parted && wasParted) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} whole {1} sheet 0 world={2:0.00}", Who(host), raft.name, GameClock.World));
+        if (!parted && wasParted) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} whole {1} sheet 0 world={2:0.00}", Named(host), raft.name, GameClock.World));
         wasFrayed = frayed;
         wasParted = parted;
         if (!double.IsNaN(nextLog) && GameClock.World < nextLog) return;
@@ -136,7 +127,7 @@ public class NetChafeTest : MonoBehaviour
         var sail = raft.SailOf(0);
         var book = ChancesInPlay.Book;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} world={1:0.0} chafe={2:0.000} frayed={3} parted={4} sheetParted={5} knots={6} crew={13} push={7:0} straining={8} remote={9} load={10:0.00} waiting={11} quietUntil={12:0.0}",
-            Who(host), GameClock.World, line != null ? line.Chafe : 0f, frayed ? 1 : 0, parted ? 1 : 0, sail != null && sail.SheetParted ? 1 : 0, line != null ? line.Knots : 0,
+            Named(host), GameClock.World, line != null ? line.Chafe : 0f, frayed ? 1 : 0, parted ? 1 : 0, sail != null && sail.SheetParted ? 1 : 0, line != null ? line.Knots : 0,
             sail != null ? sail.Force.magnitude : 0f, lines.Straining(book, raft.name, 0) ? 1 : 0, raft.remote ? 1 : 0,
             line != null && sail != null ? line.Load(sail.Force.magnitude) : 0f, book != null && book.IsWaiting ? book.Waiting.Kind.ToString() : "none", book != null ? book.Shared.quietUntil : 0.0, raft.Crew.Count));
     }
@@ -189,5 +180,4 @@ public class NetChafeTest : MonoBehaviour
         ChafedSheets.Knot(raft.name, 0);
     }
 
-    static string Who(bool host) => host ? "host" : "joiner";
 }

@@ -55,7 +55,7 @@ public static class TrailLaid
         _ => null,
     };
 
-    public static (Vector3 at, Quaternion turn) Lies(LeftOnShore left, Func<Vector2, float> height) => FindPieces.OnLeft(left.find, new Vector3(left.at.x, height(left.at), left.at.y), left.turn, left.byHomes);
+    public static (Vector3 at, Quaternion turn) Lies(LeftOnShore left, Func<Vector2, float> height) => FindPieces.OnLeft(left.find, new Vector3(left.at.x, height(left.at), left.at.y), left.turn, left.byHomes, left.seed);
 
     public static SmallPlace Place(LeftOnShore left, Func<Vector2, float> height, int sightMost) => new(FindPieces.LeftHere, Of(left, height), (x, z) => height(new Vector2(x, z)), sightMost);
 

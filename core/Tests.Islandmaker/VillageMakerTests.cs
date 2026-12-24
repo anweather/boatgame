@@ -102,7 +102,7 @@ public class VillageMakerTests
     [Test]
     public void OnTheTestGroundTheLandingIsByTheRiversMouthAsTheHandMadeSlipwayIs()
     {
-        float off = Vector2.Distance(OnTheTestGround.landing.at, FjordIsland.VillageSlipHead);
+        float off = Vector2.Distance(OnTheTestGround.landing.at, FjordSurvey.VillageSlipHead);
         TestContext.Out?.WriteLine($"{off:0} m from the hand-made slipway's head");
         Assert.Less(off, 75f);
     }

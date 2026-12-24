@@ -493,7 +493,7 @@ stand-ins leave it out; `-no-small-standins` draws them at every distance as bef
   logs at the raft's `mastForward`), or within `MastSteppedWithin` (1.8 m) of
   it, and letting go steps it. Carrying either within `PlacesShownWithin`
   (25 m) of the frame with a log missing, each empty log place shows a row of
-  five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
+  five small faint rings (`ShowsEmptyPlaces`, drawn by `AimRing`), and the socket shows
   nothing. `node tools/measure/land/mast.mjs [--pictures <folder>]` checks it in play.
   Carrying any loose thing, Shift runs at 0.8 of running empty-handed (B76,
   `Sailor.carriedRuns`); `node tools/measure/land/carry.mjs` measures walking and running
@@ -878,7 +878,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   height (the feet's ground: a bed lifted to the mat's top left the sleeper in the air and stood them up). `RestingPlaces.Of`
   adds them after the round huts' (`hut` numbered on from the round huts), and `Sailor.VillagePlaces` is made again once
   the homes are laid. `Village.HomeFires` lights a hearth in every round hut and each long house's hearth or lamp after
-  dark (`Village.HomeHearths`), seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
+  dark, seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
   2026-12-10, `resting.mjs --only places`): 21 beds, the long houses' 6 lain on with the eyes 0.42 to 0.43 m up.
 - **The homes' insides lit as rooms (C149, the user: insides "flat and one dimensional"):** once the village is merged
   (`VillageStandIns`), `Village.Roomed` gives every renderer under the village `IndoorLight.Roomed` and hands the kit's

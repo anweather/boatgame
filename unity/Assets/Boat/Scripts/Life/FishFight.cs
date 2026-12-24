@@ -62,11 +62,10 @@ public sealed class FishFight
     public const float Breaks = 180f, LineLength = 60f, Landed = 1.5f;
     public const float HaulSpeed = 0.9f, HaulEffort = 30f, Snatch = 2f, HoldGive = 0.2f, EaseFeel = 0.3f;
     public const float RestShare = 0.2f, RunCost = 0.25f, RestCost = 0.3f, Recover = 0.03f;
-    public const float WarnFor = 0.8f, SlackFor = 4f, ThrowsWhileFresh = 0.25f, SingsAt = 0.75f;
+    public const float WarnFor = 0.8f, SlackFor = 4f, ThrowsWhileFresh = 0.25f;
 
     public readonly HookedFish fish;
     public float LineOut { get; private set; }
-    public float Tension { get; private set; }
     public float Fresh { get; private set; } = 1f;
     public float Time { get; private set; }
     public FishDoing Doing { get; private set; }
@@ -84,8 +83,6 @@ public sealed class FishFight
         runEnds = runAt + fish.Run(0);
         runs = 1;
     }
-
-    public bool Sings => Tension > SingsAt * Breaks;
 
     public float Pull(bool running) => running ? fish.RunPull * (0.3f + 0.7f * Fresh) : fish.RunPull * RestShare * (0.5f + 0.5f * Fresh);
 
@@ -137,7 +134,6 @@ public sealed class FishFight
             if (running) tension = Mathf.Max(tension, pull);
             slack = false;
         }
-        Tension = tension;
         if (tension > Breaks) return End = FightEnd.Parted;
         float load = tension / fish.RunPull;
         float drain = running ? RunCost + load : load * RestCost;

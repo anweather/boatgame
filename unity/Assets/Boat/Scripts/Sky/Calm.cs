@@ -179,7 +179,12 @@ public static class Calm
         public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, hourShift, pace.GetHashCode());
     }
 
-    [System.ThreadStatic] static Dictionary<Key, Planned> known;
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, Planned> known = new();
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, System.Lazy<Planned>> planning = new();
+    static int plansMade, keptFrom;
+
+    public static int PlansMade => plansMade;
+
     [System.ThreadStatic] static bool[] busy;
     [System.ThreadStatic] static WeatherCells.Systems scratch, still;
     [System.ThreadStatic] static float[] distances;
@@ -187,13 +192,31 @@ public static class Calm
 
     public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
-        known ??= new Dictionary<Key, Planned>();
         var key = new Key(seed, i, j, g, pace, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
-        if (known.Count > 8192) known.Clear();
-        using (Cost.Of("Calm.Plan")) found = Find(seed, i, j, g, site, pace, hourShift);
+        var shared = planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() =>
+        {
+            if (known.TryGetValue(key, out var already)) return already;
+            System.Threading.Interlocked.Increment(ref plansMade);
+            return Find(seed, i, j, g, site, pace, hourShift);
+        }, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication));
+        using (Cost.Of("Calm.Plan")) found = shared.Value;
+        if (plansMade - keptFrom > 8192)
+        {
+            known.Clear();
+            keptFrom = plansMade;
+        }
         known[key] = found;
+        planning.TryRemove(key, out _);
         return found;
+    }
+
+    public static Planned PlanAlone(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift) => Find(seed, i, j, g, site, pace, hourShift);
+
+    public static void PlanAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift)
+    {
+        Regional(seed, xz, weather, pace, hourShift);
+        for (int k = 0; k < 4; k++) Regional(seed, xz + within * new Vector2(k == 0 ? 1f : k == 1 ? -1f : 0f, k == 2 ? 1f : k == 3 ? -1f : 0f), weather, pace, hourShift);
     }
 
     static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)

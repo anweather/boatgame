@@ -28,10 +28,13 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | Path | What it is |
 |---|---|
 | `design/studies/1706-storms-at-home/` | The ordinary storms over home: how often, what a crew ashore and one at sea can do, what it costs, what tells the great one apart; a film |
+| `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
+| `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
+| `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
@@ -54,7 +57,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
-| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`) |
+| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`) |
 
 ## `play/`: what playing found
 

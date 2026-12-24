@@ -50,7 +50,7 @@ public static class StrangePalette
         BandRed = C(0xA8402A), BandBlack = C(0x2C2226), BandPale = C(0xC87850), LodeLow = C(0x1C1A20), LodeHigh = C(0x5A5862), NailRust = C(0xC0683C), NailBright = C(0xF0E4D4);
 
     public static readonly Color
-        ReefShade = C(0xB8A48C), ReefWhite = C(0xFBF4E6), ReefPink = C(0xF4A8A0), ReefRose = C(0xE4607C), BrainGold = C(0xD8B064), BrainGroove = C(0x8C6A40), BrainGreen = C(0xA8B070), FanViolet = C(0x7C3E90), FanVioletLit = C(0xC878C8), FanOchre = C(0xD08428), FanOchreLit = C(0xF4C060), FanRed = C(0xB02C34), FanRedLit = C(0xEC6C54),
+        ReefShade = C(0xB8A48C), ReefWhite = C(0xFBF4E6), ReefPink = C(0xF4A8A0), BrainGold = C(0xD8B064), BrainGroove = C(0x8C6A40), BrainGreen = C(0xA8B070), FanViolet = C(0x7C3E90), FanVioletLit = C(0xC878C8), FanOchre = C(0xD08428), FanOchreLit = C(0xF4C060), FanRed = C(0xB02C34), FanRedLit = C(0xEC6C54),
         ClamOut = C(0xC8BCA4), ClamIn = C(0xFFFBF4), ClamLipA = C(0x2E6AC8), ClamLipB = C(0x38C8B4), ClamWater = C(0x8ED8EC);
 
     public static readonly Color
@@ -58,7 +58,7 @@ public static class StrangePalette
 
     public static readonly Color
         StrandWood = C(0x9C9080), StrandWoodPale = C(0xD4CABA), StrandShell = C(0xF6EEDC), StrandPink = C(0xF0A894), StrandGold = C(0xE0B070), StrandGrey = C(0x7C7E80), StrandGreyPale = C(0xB8BAB8), StrandDark = C(0x2E3036), StrandDarkPale = C(0x5E626C),
-        PebbleGreen = C(0x38A888), PebbleBlue = C(0x4C98D8), PebbleWhite = C(0xE0F6F0), PebbleAmber = C(0xD88C2C), PumiceLow = C(0x7E766E), PumiceHigh = C(0xD4CCC0), ClinkerLow = C(0x241C1C), ClinkerHigh = C(0x7A4238), NutBrown = C(0x6A4628), NutPale = C(0xB08A54), LeafScrap = C(0x9C8240),
+        PebbleGreen = C(0x38A888), PebbleBlue = C(0x4C98D8), PebbleWhite = C(0xE0F6F0), PumiceHigh = C(0xD4CCC0), ClinkerLow = C(0x241C1C), ClinkerHigh = C(0x7A4238), NutBrown = C(0x6A4628), NutPale = C(0xB08A54), LeafScrap = C(0x9C8240),
         BankTurf = C(0x5C7E38), BankTurfLit = C(0x9CB458), BankStone = C(0x5E5A54), BankStoneHigh = C(0x9A948A), BankDry = C(0x9A7E68), BankDryHigh = C(0xD8BEA0), RootDark = C(0x4A3626), RootPale = C(0x9A7A58), BankMossDeep = C(0x38552A), BankMossLit = C(0x80A046), BankWet = C(0x2A3634), BankWater = C(0xC8E6F0), BankFern = C(0x7CB044);
 
     public static readonly Color

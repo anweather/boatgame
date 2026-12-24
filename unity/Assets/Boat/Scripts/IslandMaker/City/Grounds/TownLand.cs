@@ -86,6 +86,18 @@ public sealed class TownLand : ITestGround
         int across = (i1 - i0) * Quads + 1, along = (j1 - j0) * Quads + 1, wide = Mathf.Max(across, along);
         var shifted = new Shifted(ground, from);
         var fine = TestGroundPicture.Heights(shifted, Step, wide);
+        var (heights, colours, turf, palette) = Near(ground, from, across, along, wide, shifted, fine);
+        float half = size * 0.5f + rim;
+        int n = Mathf.CeilToInt(half * 2f / coarse / 4f) * 4 + 1;
+        float farStep = half * 2f / (n - 1);
+        var (farHeights, farColours) = Far(rim, sea, ground, size, palette, n, farStep);
+        MeetTheFar(rim, from, across, along, heights, n, farStep, farHeights);
+        var kept = KeptOn(ground, from, across, along);
+        return new TownLand(place.key, size, sea, palette, ground.Granite, ground.Littered, from, across, along, heights, colours, turf, -rim, farStep, n, farHeights, farColours, kept);
+    }
+
+    static (float[] heights, Color32[] colours, Color32[] turf, TestPalette palette) Near(ITestGround ground, Vector2 from, int across, int along, int wide, Shifted shifted, float[] fine)
+    {
         var heights = new float[across * along];
         var colours = new Color32[across * along];
         var turf = new Color32[across * along];
@@ -102,9 +114,11 @@ public sealed class TownLand : ITestGround
                 turf[at] = new Color(look.lush, look.seeding, 0f, look.Grass);
             }
         });
-        float half = size * 0.5f + rim;
-        int n = Mathf.CeilToInt(half * 2f / coarse / 4f) * 4 + 1;
-        float farStep = half * 2f / (n - 1);
+        return (heights, colours, turf, palette);
+    }
+
+    static (float[] farHeights, Color32[] farColours) Far(float rim, float sea, ITestGround ground, float size, TestPalette palette, int n, float farStep)
+    {
         var farHeights = new float[n * n];
         var farColours = new Color32[n * n];
         float Fallen(float x, float z)
@@ -129,6 +143,11 @@ public sealed class TownLand : ITestGround
                 farColours[j * n + i] = c;
             }
         });
+        return (farHeights, farColours);
+    }
+
+    static void MeetTheFar(float rim, Vector2 from, int across, int along, float[] heights, int n, float farStep, float[] farHeights)
+    {
         LowWork.For(0, along, j =>
         {
             for (int i = 0; i < across; i++)
@@ -139,6 +158,10 @@ public sealed class TownLand : ITestGround
                 heights[j * across + i] = Mathf.Lerp(Between(farHeights, n, n, x / farStep, z / farStep), heights[j * across + i], Mathf.SmoothStep(0f, 1f, within / Meets));
             }
         });
+    }
+
+    static TestGroundScatter KeptOn(ITestGround ground, Vector2 from, int across, int along)
+    {
         var all = ground.Scatter();
         var kept = new TestGroundScatter();
         Vector2 a = from, b = from + new Vector2(across - 1, along - 1) * Step;
@@ -146,7 +169,7 @@ public sealed class TownLand : ITestGround
         kept.stones.AddRange(all.stones.Where(s => Seen(s.at)));
         kept.tufts.AddRange(all.tufts.Where(s => Seen(s.at)));
         kept.trees.AddRange(all.trees);
-        return new TownLand(place.key, size, sea, palette, ground.Granite, ground.Littered, from, across, along, heights, colours, turf, -rim, farStep, n, farHeights, farColours, kept);
+        return kept;
     }
 
     sealed class Shifted : ITestGround

@@ -478,7 +478,7 @@ public sealed class PeopleMakeWay
         else
         {
             s.vel += Most(goes - s.vel, (most > 2f ? 14f : hurried || child ? 9f : 4.5f) * dt);
-            s.vel = Held(i, s.vel, dt, players, count);
+            s.vel = OffThePlayers(i, Held(i, s.vel, dt, players, count), dt, players, count);
         }
         s.at += s.vel * dt;
         float rate = pace > 0.05f ? Mathf.Clamp(Dot(s.vel, s.basis) / (pace * pace) + 3f * led, 0f, s.behind > -Ahead ? 1f + CatchesUp + led : 1f) * (keeps > 0f ? 1f : 0f) : s.behind > 0f ? 3f : s.behind < 0f ? 0f : 1f, was = s.behind;
@@ -717,6 +717,26 @@ public sealed class PeopleMakeWay
             if (second) return other;
         }
         return Vector2.zero;
+    }
+
+    Vector2 OffThePlayers(int i, Vector2 v, float dt, WayPlayer[] players, int count)
+    {
+        var off = v;
+        for (int p = 0; p < count; p++)
+            if (Pressed(i, players[p], out var way)) off = Without(off, way, 0f);
+        if (off.x == v.x && off.y == v.y) return v;
+        for (int p = 0; p < count; p++)
+            if (Pressed(i, players[p], out var way) && Dot(off, way) > 1e-3f) return Vector2.zero;
+        return ground.Clear(all[i].at + off * dt) < MathF.Min(WallApart, all[i].clear) - 1e-3f ? Vector2.zero : off;
+    }
+
+    bool Pressed(int i, in WayPlayer p, out Vector2 way)
+    {
+        way = Flat(p.at) - all[i].at;
+        float far = Long(way);
+        if (far >= KeepsOff || far < 1e-3f || !Reaches(all[i], p)) return false;
+        way /= far;
+        return true;
     }
 
     void Shown(int i, float t, float dt, WayPlayer[] players, int count)

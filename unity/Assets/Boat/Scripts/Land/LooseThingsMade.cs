@@ -440,12 +440,18 @@ public partial class LooseThings
             return;
         }
         var was = boat.Cloth;
+        bool burnt = boat.SailBurnt;
         boat.Fit(x.Cloth);
         Remove(x);
+        if (burnt)
+        {
+            Debug.Log($"SAIL a new one bent on the {boat.design.name} in place of the burnt one");
+            return;
+        }
         var old = MakeSail(Loose.RolledSail(was), nextId++, boat.transform.position, boat.transform.rotation);
         PutAboard(old, boat, Inside(boat.design, new Vector3(HullShape.HalfWidth(boat.design, 0f) * 0.45f, boat.Floor + RolledSailThick * 0.45f, boat.design.mastForward - 0.9f)), Quaternion.identity);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL the {0} fitted to the {1} ({2:0.0} m2) at {3:0.0} s of the world's clock; the {4} rolled on its deck, thing {5}", boat.Cloth == SailCloth.Woven ? "woven sail" : "old sail", boat.design.name, boat.SailArea, GameClock.World, was == SailCloth.Woven ? "woven sail" : "old sail", old.Id));
     }
 
-    public static bool Fits(ILandBoat boat, SailCloth cloth) => !LandFaces.Gone(boat) && !boat.Stowed && !boat.MastBroken && boat.design.sailArea > 0f && boat.design.squareSail && boat.Cloth != cloth;
+    public static bool Fits(ILandBoat boat, SailCloth cloth) => !LandFaces.Gone(boat) && !boat.Stowed && !boat.MastBroken && boat.design.sailArea > 0f && boat.design.squareSail && (boat.Cloth != cloth || boat.SailBurnt);
 }

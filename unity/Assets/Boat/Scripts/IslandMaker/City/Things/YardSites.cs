@@ -1,31 +1,28 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The valley's fishing quarter and the six village plans as yard sites (C148): each lived-in house a home with its door and its household, its trade from the plan (the building's use and name, the village's work), every other building, way, door path, bound, boat, rack and thing already laid kept clear of; the ground the worked ground's own.
+// The valley's fishing quarter and the six village plans as yard sites (C148): each lived-in house a home with its door and its household, its trade from the plan (the building's use and name, the village's work), every other building, way, door path, bound, boat, rack and thing already laid kept clear of; the ground the worked ground's own. Each site is laid the first time it is asked for and kept: its plan never changes.
 public static class YardSites
 {
     public const string Quarter = "quarter", Coastal = "coastal", Field = "field", Fjord = "fjord", Forest = "forest", Mountain = "mountain", Tundra = "tundra";
 
     public static readonly string[] All = { Quarter, Coastal, Field, Fjord, Forest, Mountain, Tundra };
 
-    static readonly Dictionary<string, YardSite> made = new();
-
-    public static YardSite Of(string key)
+    static readonly Dictionary<string, Lazy<YardSite>> sites = new()
     {
-        if (made.TryGetValue(key, out var site)) return site;
-        site = key switch
-        {
-            Quarter => FishingQuarterSite(),
-            Coastal => VillageSite(Coastal, TestGroundVillages.Plan(CoastalVillage.Key)),
-            Field => VillageSite(Field, TestGroundVillages.Plan(FieldVillage.Key)),
-            Fjord => VillageSite(Fjord, TestGroundVillages.Plan(FjordVillage.Key)),
-            Forest => VillageSite(Forest, TestGroundVillages.Plan(ForestVillage.Key)),
-            Tundra => VillageSite(Tundra, TestGroundVillages.Plan(TundraVillage.Key)),
-            _ => VillageSite(Mountain, TestGroundVillages.Plan(MountainVillage.Key)),
-        };
-        made[key] = site;
-        return site;
-    }
+        [Quarter] = new(FishingQuarterSite),
+        [Coastal] = Village(Coastal, CoastalVillage.Key),
+        [Field] = Village(Field, FieldVillage.Key),
+        [Fjord] = Village(Fjord, FjordVillage.Key),
+        [Forest] = Village(Forest, ForestVillage.Key),
+        [Mountain] = Village(Mountain, MountainVillage.Key),
+        [Tundra] = Village(Tundra, TundraVillage.Key),
+    };
+
+    static Lazy<YardSite> Village(string key, string village) => new(() => VillageSite(key, TestGroundVillages.Plan(village)));
+
+    public static YardSite Of(string key) => sites.TryGetValue(key, out var site) ? site.Value : sites[Mountain].Value;
 
     public static YardSite FishingQuarterSite()
     {

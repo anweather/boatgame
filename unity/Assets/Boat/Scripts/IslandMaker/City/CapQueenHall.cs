@@ -51,12 +51,12 @@ public static class CapQueenHall
         g.within = true;
         Floor(g, w, m, seed);
         Vault(g, w, m, seed);
-        Pillar(g, w, m, seed);
+        Pillar(g, m, seed);
         MossWalls(g, lit, w, seed);
         Pool(g, lit, m, seed);
         Count(g, m);
         Seats(g, r, w, m, seed);
-        Quarrel(g, r, lit, w, m, seed);
+        Quarrel(g, r, lit, m, seed);
         g.within = false;
         foreach (float s in new[] { -1f, 1f })
         {
@@ -104,7 +104,7 @@ public static class CapQueenHall
         }
     }
 
-    static void Pillar(Grown g, WallForm w, Vector3 m, int seed)
+    static void Pillar(Grown g, Vector3 m, int seed)
     {
         var foot = m + new Vector3(0f, -0.1f, PillarBack);
         var top = m + new Vector3(0f, Crown + 0.2f, PillarBack * 0.35f);
@@ -186,7 +186,6 @@ public static class CapQueenHall
                 g.Leaf(3, 1, (k, j) => On(e, Mathf.Lerp(inner - 0.1f, outer, k / 3f), j == 0 ? high - 0.01f : 0f), CapGrowth.WornTuff);
             }
         }
-        var c = new CapCraft(g, r, new KitStorey(), null, seed);
         for (int k = 0; k < 34; k++)
         {
             float a = Front + Round * (k + 0.5f) / 34f;
@@ -198,7 +197,7 @@ public static class CapQueenHall
         }
     }
 
-    static void Quarrel(Grown g, KitRecipe r, KitStorey lit, WallForm w, Vector3 m, int seed)
+    static void Quarrel(Grown g, KitRecipe r, KitStorey lit, Vector3 m, int seed)
     {
         var c = new CapCraft(g, r, lit, null, seed);
         foreach (float s in new[] { -1f, 1f })

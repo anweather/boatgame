@@ -2,29 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The fjord test ground (C143's biome grounds): 800 m square, no seed, a glacier's trough drowned by the sea, its walls rising some 350 to 420 m from the water as a U (steepest high up, plunging under the water, rounded onto the shoulders above), its spurs truncated, its faces ribbed, banded by ledges and smoothed to slabs low down; couloirs worn down the fall line each feed a scree cone at the wall's foot, its blocks sorted largest at the toe; on the east a hanging valley ends at the trough's wall in a notch the stream has cut, the stream falls from it onto a fan it built into the fjord; at the head the river's delta fills the trough flat, a plain a metre or two above the water, its front a low bank onto tidal flats, then a steep slope under the water. Every number is chosen by hand and every unevenness is a fixed hash of the place. Metres, x east and z north from its south-west corner, the sea at Water; past the edges the trough, its walls and the river go on.
-public enum FjordCover { Water, Mud, Sand, Shingle, Grass, Heather, Moss, Scree, Rock, Slab, Snow }
-
-public enum FjordForm { Rock, Cone, Fan, Plain, Flat, Seabed }
-
-public readonly struct FjordCone
-{
-    public readonly Vector2 apex, down;
-    public readonly float top, toe, deep, eases;
-    public readonly Vector2[] couloir;
-
-    public FjordCone(Vector2 apex, Vector2 down, float top, float toe, float deep, float eases, Vector2[] couloir)
-    {
-        this.down = down;
-        this.eases = eases;
-        this.apex = apex;
-        this.deep = deep;
-        this.top = top;
-        this.toe = toe;
-        this.couloir = couloir;
-    }
-}
-
-public static class FjordGround
+public static partial class FjordGround
 {
     public const float Size = 800f, Water = 0f, Power = 2.3f, Floor = -55f, Upland = 0.12f;
     public const float PlainHigh = 1.3f, PlainRise = 0.004f, BankRun = 7f, FlatHigh = 0.25f, FlatLow = -0.7f, FlatRun = 45f, Foreset = 0.35f;
@@ -51,8 +29,8 @@ public static class FjordGround
     };
 
     const int RiverSteps = 16;
-    static readonly Vector2[] riverLine = Curve(RiverPoints, RiverSteps);
-    static readonly Vector2[] oldLine = Curve(OldChannelPoints, RiverSteps);
+    static readonly Vector2[] riverLine = GroundLines.Curve(RiverPoints, RiverSteps);
+    static readonly Vector2[] oldLine = GroundLines.Curve(OldChannelPoints, RiverSteps);
     static readonly Vector2[] hangingLine = HangingLine();
     static FjordCone[] cones;
     static Vector2[] fallLine;
@@ -176,97 +154,12 @@ public static class FjordGround
         return h;
     }
 
-    public static float Rock(float x, float z, bool worn)
-    {
-        float ax = Along(Axis, z);
-        float d = x - ax;
-        bool east = d > 0f;
-        float ad = Mathf.Abs(d);
-        float reach = (east ? 292f : 305f) + Spurs(z, east ? 501 : 503);
-        float rim = (east ? 345f : 405f) + Summits(x, z, east ? 505 : 506);
-        float bottom = -90f + 55f * Ease(Mathf.Clamp01((z - 380f) / 260f));
-        float t = ad / reach;
-        float wall = bottom + (rim - bottom) * Mathf.Pow(t, Power);
-        float shoulder = rim + Upland * (ad - reach) + 9f * Noise(x / 70f, z / 70f, 507) + 3.5f * Noise(x / 23f, z / 23f, 508);
-        float rock = SoftMin(wall, shoulder, 40f);
-        if (east) rock = SoftMin(rock, Hanging(x, z), 18f);
-        float onWall = Ease(Mathf.Clamp01((t - 0.3f) / 0.25f)) * (1f - Ease(Mathf.Clamp01((t - 0.92f) / 0.15f)));
-        float slab = Slabby(x, z);
-        float ribs = 12f * Ridged(x / 110f, z / 38f, 511) + 5f * Noise(x / 45f, z / 15f, 512) + 2f * Noise(x / 20f, z / 6f, 515);
-        float rough = 1.6f * Noise(x / 7f, z / 7f, 513) + 0.5f * Noise(x / 2.3f, z / 2.3f, 514);
-        rock += onWall * (ribs * (1f - 0.7f * slab) + rough * (1f - 0.85f * slab));
-        rock = Ledged(x, z, rock, onWall * (1f - slab));
-        if (!worn) return rock;
-        if (cones != null)
-            foreach (var c in cones) rock -= Couloir(c.couloir, x, z, c.deep);
-        rock -= Notch(x, z);
-        return rock;
-    }
-
-    public static float Slabby(float x, float z)
-    {
-        float n = Noise(x / 90f, z / 90f, 521) + 0.4f * Noise(x / 30f, z / 30f, 522);
-        return Ease(Mathf.Clamp01((n - 0.15f) / 0.3f));
-    }
-
-    public static float Ledged(float x, float z, float h, float on)
-    {
-        if (on <= 0f) return h;
-        const float band = 13f;
-        float tilted = h + 9f * Noise(x / 95f, z / 95f, 532) + 3f * Noise(x / 30f, z / 30f, 534);
-        float at = tilted / band;
-        int k = Mathf.FloorToInt(at);
-        float f = at - k;
-        float present = Hash(k, 0, 531) * 0.5f + 0.5f;
-        if (present < 0.68f) return h;
-        float tread = 0.25f + 0.35f * (Hash(k, 1, 531) * 0.5f + 0.5f);
-        float rise = Mathf.Clamp01((f - tread) / (1f - tread));
-        float stepped = (k + Mathf.Lerp(rise, Ease(rise), 0.6f)) * band - (tilted - h);
-        float pinch = Ease(Mathf.Clamp01((Noise(x / 60f, z / 45f, 533 + k) + 0.05f) / 0.35f));
-        return Mathf.Lerp(h, stepped, 0.7f * pinch * on);
-    }
-
-    public static float Spurs(float z, int salt) => 38f * Noise(z / 170f, 3.3f, salt) + 14f * Noise(z / 60f, 7.1f, salt + 7) + 5f * Noise(z / 23f, 5.5f, salt + 9);
-
-    public static float Summits(float x, float z, int salt) => 45f * Ridged(z / 140f + 0.3f * Noise(x / 90f, z / 90f, salt + 5), x / 170f, salt) + 18f * Noise(z / 55f, x / 70f, salt + 3) - 15f;
-
-    public static float Ridged(float x, float y, int salt) => 1f - 2f * Mathf.Abs(Noise(x, y, salt));
-
-    public static float Hanging(float x, float z)
-    {
-        float zh = HangingZ(x);
-        float across = Mathf.Abs(z - zh);
-        float floor = LipHeight + LipRise * (x - 640f) + 2f * Noise(x / 40f, z / 40f, 541);
-        float wall = floor + 170f * Mathf.Pow(across / 125f, 2.1f);
-        return SoftMin(wall, 420f + 0.1f * across, 30f);
-    }
-
-    public static float HangingZ(float x) => 362f + 14f * Mathf.Sin(x / 70f + 0.8f) + 5f * Noise(x / 30f, 2.5f, 542);
-
-    public static float Notch(float x, float z)
-    {
-        float cut = 0f;
-        var p = new Vector2(x, z);
-        float d = Distance(hangingLine, p, out float along, out _);
-        float deep = NotchDeep * (1f - Ease(Mathf.Clamp01(along / 110f))) + StreamDeep;
-        float half = StreamHalf + 0.9f * deep;
-        if (d < half + 8f) cut = Mathf.Max(cut, deep * (1f - Ease(Mathf.Clamp01(d / half))));
-        if (fallLine != null)
-        {
-            float df = Distance(fallLine, p, out float down, out float length);
-            float slot = 13f * Ease(Mathf.Clamp01(down / 20f)) * (1f - Ease(Mathf.Clamp01((down - length + 25f) / 25f)));
-            float wide = 14f + 6f * Ease(Mathf.Clamp01(down / length));
-            if (df < wide) cut = Mathf.Max(cut, slot * (1f - Ease(df / wide)));
-        }
-        return cut;
-    }
-
     public static float Fill(float x, float z, out FjordForm form)
     {
         float front = Front(x);
         float into = z - front;
         float plain = PlainHigh + PlainRise * Mathf.Max(0f, into) + 0.22f * Noise(x / 38f, z / 38f, 551) + 0.1f * Noise(x / 9f, z / 9f, 552) + 0.12f * Mathf.Max(0f, Noise(x / 3.5f, z / 3.5f, 556));
-        plain -= 0.45f * Patch(x, z, 70f, 553) * Ease(Mathf.Clamp01((Vector2.Distance(new Vector2(x, z), Nearest(riverLine, x, z)) - 30f) / 40f));
+        plain -= 0.45f * TestGround.Patch(x, z, 70f, 553) * Ease(Mathf.Clamp01((Vector2.Distance(new Vector2(x, z), Nearest(riverLine, x, z)) - 30f) / 40f));
         float h;
         float bankRun = BankRun * (0.4f + 1.4f * (Noise(x / 35f, 2.5f, 557) * 0.5f + 0.5f));
         float flatRun = FlatRun * (0.5f + 1.1f * (Noise(x / 60f, 6.5f, 558) * 0.5f + 0.5f));
@@ -316,72 +209,6 @@ public static class FjordGround
         float oldFade = Ease(Mathf.Clamp01(oa / 25f)) * Ease(Mathf.Clamp01((ol - oa) / 15f + 1f));
         if (od < oldHalf + 6f) h = Mathf.Min(h, Mathf.Lerp(h, Water + 0.2f, oldFade * (1f - Ease(Mathf.Clamp01((od - oldHalf) / 6f)))));
         return h;
-    }
-
-    static float ConeAt(FjordCone c, float d)
-    {
-        if (d >= c.toe) return Water - ConeUnder * (d - c.toe);
-        return c.top - d * (Repose - c.eases * d);
-    }
-
-    public static float ConeDistance(FjordCone c, float x, float z)
-    {
-        var away = new Vector2(x, z) - c.apex;
-        float along = Vector2.Dot(away, c.down);
-        float across = c.down.x * away.y - c.down.y * away.x;
-        float narrow = 1.15f + 0.25f * Noise(along / 40f, c.apex.y / 50f, 631);
-        float lobe = 1f + 0.12f * Noise(Mathf.Atan2(across, along + 1f) * 3f, c.apex.x / 40f, 632);
-        return Mathf.Sqrt(along * along + narrow * narrow * across * across) * lobe;
-    }
-
-    static float Chutes(FjordCone c, float x, float z, float d)
-    {
-        if (d < 8f || d > c.toe) return 0f;
-        float sum = 0f;
-        var away = new Vector2(x, z) - c.apex;
-        for (int k = 0; k < 3; k++)
-        {
-            float a = (Hash((int)c.apex.x, (int)c.apex.y, 621 + k) * 0.5f + 0.5f) * 6.2832f;
-            var along = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            float ahead = Vector2.Dot(away, along);
-            if (ahead <= 0f) continue;
-            float wander = 3f * Noise(ahead / 14f, k, 622);
-            float side = Mathf.Abs(along.x * away.y - along.y * away.x + wander);
-            float reach = 1f - Ease(Mathf.Clamp01((ahead - c.toe * (0.55f + 0.4f * (Hash(k, (int)c.apex.y, 623) * 0.5f + 0.5f))) / 10f));
-            float channel = -1.1f * (1f - Ease(Mathf.Clamp01(side / 2.2f)));
-            float levee = 0.45f * Mathf.Exp(-Mathf.Pow((side - 3.5f) / 1.4f, 2f));
-            sum += (channel + levee) * reach * Ease(Mathf.Clamp01((d - 8f) / 10f));
-        }
-        return sum;
-    }
-
-    static float Fan(float x, float z)
-    {
-        var apex = fallLine[fallLine.Length - 1];
-        float d = Vector2.Distance(new Vector2(x, z), apex);
-        float s = fanTop - FanSlope * d + 0.4f * Noise(x / 17f, z / 17f, 581);
-        float shore = fanTop / FanSlope;
-        if (d > shore) s = Water - FanUnder * (d - shore);
-        float sd = Distance(fanStream, new Vector2(x, z), out _, out _);
-        s -= StreamDeep * (1f - Ease(Mathf.Clamp01(sd / (StreamHalf + 4f))));
-        return s;
-    }
-
-    static float Couloir(Vector2[] line, float x, float z, float most)
-    {
-        var first = line[0];
-        var last = line[line.Length - 1];
-        float minX = Mathf.Min(first.x, last.x) - 40f, maxX = Mathf.Max(first.x, last.x) + 40f;
-        float minZ = Mathf.Min(first.y, last.y) - 60f, maxZ = Mathf.Max(first.y, last.y) + 60f;
-        if (x < minX || x > maxX || z < minZ || z > maxZ) return 0f;
-        float d = Distance(line, new Vector2(x, z), out float along, out float length);
-        float t = along / length;
-        float deep = most * Ease(Mathf.Clamp01(t / 0.3f)) * (1f - Ease(Mathf.Clamp01((t - 0.75f) / 0.25f)));
-        deep *= 0.8f + 0.4f * (Noise(along / 25f, most, 591) * 0.5f + 0.5f);
-        float half = 6f + 0.8f * deep;
-        if (d >= half) return 0f;
-        float v = d / half;
-        return deep * (1f - v * v * (3f - 2f * v));
     }
 
     static void Ready()
@@ -461,76 +288,6 @@ public static class FjordGround
         return line.ToArray();
     }
 
-    public static FjordCover Cover(float x, float z)
-    {
-        float h = Height(x, z);
-        return Look(x, z, h, Slope(x, z), Hollow(x, z), Form(x, z));
-    }
-
-    public static FjordCover Look(float x, float z, float h, float slope, float hollow, FjordForm form)
-    {
-        var p = new Vector2(x, z);
-        float stream = Mathf.Min(Distance(hangingLine, p, out _, out _), fanStream != null ? Distance(fanStream, p, out _, out _) : 1e9f);
-        if (stream < StreamHalf && form != FjordForm.Rock) return FjordCover.Water;
-        if (h < Water) return FjordCover.Water;
-        float n = Noise(x / 11f, z / 11f, 701) + 0.4f * Noise(x / 3.5f, z / 3.5f, 702);
-        float spray = fallLine != null ? Ease(Mathf.Clamp01(1f - (Vector2.Distance(p, fallLine[fallLine.Length - 1]) - 15f) / 50f)) : 0f;
-        switch (form)
-        {
-            case FjordForm.Flat:
-            case FjordForm.Seabed:
-            case FjordForm.Plain:
-            {
-                float river = Distance(riverLine, p, out _, out _);
-                float sheltered = Ease(Mathf.Clamp01((river - 35f) / 60f)) * Ease(Mathf.Clamp01((0.6f + Noise(x / 45f, z / 45f, 703)) / 0.8f));
-                if (form != FjordForm.Plain)
-                {
-                    if (h < Water + 0.25f) return sheltered > 0.45f ? FjordCover.Mud : FjordCover.Sand;
-                    return sheltered > 0.6f ? FjordCover.Mud : n > 0.35f ? FjordCover.Shingle : FjordCover.Sand;
-                }
-                if (river < RiverHalf(0f, 1f) + 3f + 2f * n) return FjordCover.Shingle;
-                if (h < Water + 0.45f) return sheltered > 0.4f ? FjordCover.Mud : FjordCover.Sand;
-                if (h < Water + 0.8f || hollow > 0.12f) return sheltered > 0.3f ? (n > -0.1f ? FjordCover.Moss : FjordCover.Mud) : FjordCover.Grass;
-                return n > 0.75f ? FjordCover.Moss : FjordCover.Grass;
-            }
-            case FjordForm.Fan:
-            {
-                if (stream < StreamHalf + 2.5f) return FjordCover.Shingle;
-                if (h < Water + 0.8f) return FjordCover.Shingle;
-                if (spray > 0.3f) return FjordCover.Moss;
-                return n > 0.3f ? FjordCover.Heather : FjordCover.Grass;
-            }
-            case FjordForm.Cone:
-            {
-                if (h < Water + 1.2f) return FjordCover.Shingle;
-                float fresh = 0.45f + 0.15f * n;
-                if (slope > fresh) return FjordCover.Scree;
-                if (slope > fresh - 0.12f) return n > 0f ? FjordCover.Heather : FjordCover.Scree;
-                return n > 0.2f ? FjordCover.Heather : n > -0.35f ? FjordCover.Grass : FjordCover.Moss;
-            }
-            default:
-            {
-                if (h < Water + 1.5f) return FjordCover.Rock;
-                if (spray > 0.2f && slope < 1.6f) return FjordCover.Moss;
-                float shade = Downhill(x, z).y;
-                if (h > 290f && hollow > 1.5f && shade < -0.2f) return FjordCover.Snow;
-                if (slope > 1.25f) return Slabby(x, z) > 0.5f ? FjordCover.Slab : FjordCover.Rock;
-                if (slope > 0.85f) return Slabby(x, z) > 0.5f ? FjordCover.Slab : n > 0.35f ? FjordCover.Heather : FjordCover.Rock;
-                if (h > 330f) return n > 0.1f ? FjordCover.Rock : n > -0.3f ? FjordCover.Heather : FjordCover.Moss;
-                if (hollow > 0.6f) return FjordCover.Moss;
-                return n > -0.25f ? FjordCover.Heather : FjordCover.Grass;
-            }
-        }
-    }
-
-    public static float Patch(float x, float z, float across, int salt)
-    {
-        float wx = x + 0.45f * across * Noise(x / (across * 0.8f), z / (across * 0.8f), salt + 1);
-        float wz = z + 0.45f * across * Noise(x / (across * 0.8f), z / (across * 0.8f), salt + 2);
-        float n = Noise(wx / across, wz / across, salt) + 0.35f * Noise(wx / (across * 0.3f), wz / (across * 0.3f), salt + 3);
-        return Ease(Mathf.Clamp01((n + 0.05f) / 0.3f));
-    }
-
     public static float Noise(float x, float y, int salt) => TestGround.Noise(x, y, salt);
 
     public static float Hash(int x, int y, int salt) => TestGround.Hash(x, y, salt);
@@ -605,24 +362,5 @@ public static class FjordGround
             if (key <= points[i].y)
                 return Mathf.Lerp(points[i - 1].x, points[i].x, Ease((key - points[i - 1].y) / (points[i].y - points[i - 1].y)));
         return points[points.Length - 1].x;
-    }
-
-    static Vector2[] Curve(Vector2[] points, int steps)
-    {
-        var line = new List<Vector2>();
-        for (int i = 0; i < points.Length - 1; i++)
-        {
-            var p0 = points[Mathf.Max(0, i - 1)];
-            var p1 = points[i];
-            var p2 = points[i + 1];
-            var p3 = points[Mathf.Min(points.Length - 1, i + 2)];
-            for (int s = 0; s < steps; s++)
-            {
-                float t = s / (float)steps, t2 = t * t, t3 = t2 * t;
-                line.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
-            }
-        }
-        line.Add(points[points.Length - 1]);
-        return line.ToArray();
     }
 }

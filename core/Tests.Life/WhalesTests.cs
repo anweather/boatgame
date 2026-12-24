@@ -276,7 +276,7 @@ public class WhalesTests
             TestContext.Out?.WriteLine($"{(near ? "near" : "far")}: {s.points.Count} points, {s.tris.Count / 3} triangles");
             Assert.Less(s.tris.Count / 3, near ? 12000 : 1200);
         }
-        Assert.IsTrue(CommandLine.Switches.Any(w => w.name == WhalesSwitch.Flag && w.byDefault.StartsWith("off")));
+        Assert.IsTrue(CommandLine.Switches.Any(w => w.name == WhalesSwitch.Flag && w.byDefault.StartsWith("on")));
         Assert.IsFalse(WhalesSwitch.On);
     }
 

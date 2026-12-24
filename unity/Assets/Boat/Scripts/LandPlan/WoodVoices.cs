@@ -60,6 +60,7 @@ public sealed class WoodVoices
         IslandPlant.BrushTree => (Voice.Leaves, 1.4f),
         IslandPlant.BackThicket => (Voice.Leaves, 0.8f),
         IslandPlant.TeaBush => (Voice.Leaves, 0.3f),
+        IslandPlant.WallFern => (Voice.Fronds, 0.2f),
         IslandPlant.LightningTree => (Voice.Needles, 1f),
         IslandPlant.GlassPipes => (Voice.Needles, 0.6f),
         IslandPlant.CrustedThorn => (Voice.Needles, 0.6f),

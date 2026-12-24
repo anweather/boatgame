@@ -89,12 +89,4 @@ public sealed class CliffOpen
         }
         return all > 0f ? Mathf.Max(Least, sum / all) : 1f;
     }
-
-    public int Held
-    {
-        get
-        {
-            lock (blocks) return blocks.Count * Side * Side * Side / 8;
-        }
-    }
 }

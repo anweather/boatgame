@@ -51,14 +51,27 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
   nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
   plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
+  `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
+  stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
+- **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is
+  poured; `BrokenCliffs.scars`, `DoorRock.scars`, `IBrokenRock.Scars`), `FreshScar` (one: its stepped hollow `Bite` in whole numbers, its bare heap `Heaped`, its
+  strewn blocks), `ScarFalls` (what comes down and when, by the world's clock alone; where a stone is at any moment), `LedgePlants` (bushes on the old steps).
+  Every other scar is old: `CliffPiece.LookOf` hands the painter 255 for fresh and nearly nothing for old. **Gotcha:** the clock is cut in slots
+  so that any step gives the same falls; a new kind of fall must keep that (`FreshScarTests.TheSameHoweverTheClockIsStepped`). Played by `../Meteor/ScarsInPlay`.
+  A change to `FreshScars` moves the Door's too: make `rock.bin` again.
 - **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
   `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
   painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
+- **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).
+- What each of those is made of: `HillPathFound` and `HillPathSearch` (the path found), `RockLump`, `RockWeathering`, `RockGround` (a rock, its wear, the ground that
+  holds it), `ForestLaying` (the forest's trees laid), `InlandRoom` and `PlantBuckets` (where a plant may stand), `ShrinePictures`; and beside `CliffFace`: `CliffJoints`,
+  `CliffCollapse`, `CliffPlatform`, `CliffDistance`.
 - `IslandWorld` (R30, the glossary's islands' world): the context that owns what `IslandPlan` kept in statics before
   it: the source and `SourceAlone`, the focus and `FocusSeed`, the counts (`Changes`, `Making`), the generation options
   (`IslandOptions`: rocks, beach plants and inland plants hidden; `-no-rocks` sets the current world's), the inland
@@ -91,7 +104,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   Seed 1 on a 4-core cloud machine in .NET, before and after (medians of three): the home island raised 7.8 and 5.1 s,
   three made islands 4.6 and 2.7 s, the bone city 21.2 and 14.2 s, the giant's 12.1 and 5.1 s. Mono not measured.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
-  (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
+  (`HillPathFound.Grades` and the like, `IslandPlan.LogAngles`).
 - `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
   ridge's foothills, a ridge of about 300 m with two tops, a saddle and buttresses toward the dock, a hanging valley and its
   falls, three winding valleys, their streams and deltas, the reef, the lagoon and the island flora study's zones by

@@ -183,10 +183,10 @@ public class VillagePeople : MonoBehaviour
 
     void Begin(int day)
     {
-        (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
         string people = rows.text, pictures = parts.text, frames = bodies.text;
         var was = made ?? (Shares ? stock : null);
-        bool own = made != null;
+        bool own = made != null, first = was == null;
+        (string name, byte[] data)[] m = first ? Read(moves) : null, c = first ? Read(crowd) : null, w = first ? Read(whole) : null;
         int world = seed, stamp = Stamp;
         bool ways = makesWay && Weathers;
         Dawns(GameClock.World, Hour(GameClock.World));

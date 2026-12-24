@@ -302,7 +302,7 @@ public sealed class CapRoom
                         }
                         if (run > 0 && a - i >= 5 && run >= 6 && take(i, j - run, a, j - 1))
                         {
-                            float size = (a - i + 1) * run, fresh = 0f;
+                            float fresh = 0f;
                             for (int x = i; x <= a; x++)
                                 for (int z = j - run; z < j; z++) fresh += done[x, z] ? 0.05f : 1f;
                             if (fresh > area)

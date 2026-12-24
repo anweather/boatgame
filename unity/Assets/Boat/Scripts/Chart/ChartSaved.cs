@@ -54,22 +54,29 @@ public static class ChartSaved
         foreach (var n in chart.learned) sb.Append("name ").Append(n.Key).Append(' ').Append(Word(n.Value)).Append('\n');
         foreach (var s in chart.seen) sb.Append("seen ").Append(s.Key).Append(' ').Append(s.Value.x).Append(' ').Append(s.Value.y).Append(' ').Append((int)s.Value.what).Append('\n');
         foreach (var track in chart.tracks)
+            if (track.Drawn) Line(track, sb);
+        Sea(chart, sb);
+    }
+
+    static void Line(ChartTrack track, StringBuilder sb)
+    {
+        if (track.afoot) sb.Append("foot ").Append(Word(track.of));
+        else sb.Append("boat ").Append(Word(track.of)).Append(' ').Append((int)track.kind);
+        foreach (var leg in track.legs)
         {
-            if (!track.Drawn) continue;
-            if (track.afoot) sb.Append("foot ").Append(Word(track.of));
-            else sb.Append("boat ").Append(Word(track.of)).Append(' ').Append((int)track.kind);
-            foreach (var leg in track.legs)
+            sb.Append(" /");
+            var last = new Vector2Int(0, 0);
+            foreach (var t in leg)
             {
-                sb.Append(" /");
-                var last = new Vector2Int(0, 0);
-                foreach (var t in leg)
-                {
-                    sb.Append(' ').Append(t.x - last.x).Append(',').Append(t.y - last.y);
-                    last = t;
-                }
+                sb.Append(' ').Append(t.x - last.x).Append(',').Append(t.y - last.y);
+                last = t;
             }
-            sb.Append('\n');
         }
+        sb.Append('\n');
+    }
+
+    static void Sea(Chart chart, StringBuilder sb)
+    {
         var rows = new SortedDictionary<int, List<int>>();
         foreach (var k in chart.sea)
         {
@@ -131,6 +138,76 @@ public static class ChartSaved
         return track;
     }
 
+    static void Take(Chart chart, string[] w, int version)
+    {
+        switch (w[0])
+        {
+            case "crew":
+                chart.crewX = P(w[1]);
+                chart.round = w[2] == "1";
+                chart.whole = w[3] == "1";
+                if (w.Length > 4) chart.slowest = (AskBoat)I(w[4]);
+                break;
+            case "span":
+                chart.span.step = I(w[1]);
+                chart.span.centreX = P(w[2]);
+                chart.span.centreY = P(w[3]);
+                chart.span.joined = w[4] == "1";
+                chart.span.redraws = I(w[5]);
+                chart.span.daySail = w.Length > 6 ? P(w[6]) : -1f;
+                break;
+            case "isle":
+                var island = new ChartedIsland { key = long.Parse(w[1], CultureInfo.InvariantCulture), x = I(w[2]), y = I(w[3]), half = I(w[4]), top = I(w[5]), width = I(w[6]), named = w[8] == "1" };
+                for (int s = 0; s < ChartedIsland.Sides; s++) island.sides[s] = (Charted)(w[7][s] - '0');
+                chart.islands[island.key] = island;
+                break;
+            case "place":
+                var place = new ChartPlace { key = I(w[1]), x = I(w[2]), y = I(w[3]), city = w[4] == "1", name = w.Length > 5 ? Unword(w[5]) : null };
+                chart.visited[place.key] = place;
+                break;
+            case "name":
+                chart.learned[long.Parse(w[1], CultureInfo.InvariantCulture)] = Unword(w[2]);
+                break;
+            case "seen":
+                chart.seen[long.Parse(w[1], CultureInfo.InvariantCulture)] = new ChartSeen(I(w[2]), I(w[3]), (SeenFar)I(w[4]));
+                break;
+            case "track" when version <= OneTrack:
+                Together(chart, w);
+                break;
+            case "boat":
+                chart.tracks.Add(Legs(new ChartTrack { of = Unword(w[1]) ?? ChartTrack.Unnamed, kind = (AskBoat)I(w[2]) }, w, 3));
+                break;
+            case "foot":
+                chart.tracks.Add(Legs(new ChartTrack { of = Unword(w[1]) ?? ChartTrack.Unnamed, afoot = true }, w, 2));
+                break;
+            case "sea":
+                Cells(chart, w[1]);
+                break;
+        }
+    }
+
+    static void Together(Chart chart, string[] w)
+    {
+        var together = new List<Vector2Int>();
+        for (int k = 1; k < w.Length; k++) together.Add(Point(w[k]));
+        if (together.Count == 0) return;
+        var old = new ChartTrack { of = ChartTrack.Unnamed, kind = chart.slowest };
+        old.Unpick(together, chart.settings);
+        chart.tracks.Add(old);
+    }
+
+    static void Cells(Chart chart, string runs)
+    {
+        var parts = runs.Split(':');
+        int j = I(parts[0]);
+        foreach (var run in parts[1].Split(','))
+        {
+            var ab = run.Split('~');
+            int a = I(ab[0]), b = ab.Length > 1 ? I(ab[1]) : a;
+            for (int i = a; i <= b; i++) chart.sea.Add(Chart.CellKey(i, j));
+        }
+    }
+
     public static Read Parse(string text, int worldSeed, ChartSettings settings, out Chart chart)
     {
         chart = new Chart(worldSeed, settings);
@@ -146,63 +223,7 @@ public static class ChartSaved
             {
                 var line = lines[n];
                 if (line.Length == 0) continue;
-                var w = line.Split(' ');
-                switch (w[0])
-                {
-                    case "crew":
-                        chart.crewX = P(w[1]);
-                        chart.round = w[2] == "1";
-                        chart.whole = w[3] == "1";
-                        if (w.Length > 4) chart.slowest = (AskBoat)I(w[4]);
-                        break;
-                    case "span":
-                        chart.span.step = I(w[1]);
-                        chart.span.centreX = P(w[2]);
-                        chart.span.centreY = P(w[3]);
-                        chart.span.joined = w[4] == "1";
-                        chart.span.redraws = I(w[5]);
-                        chart.span.daySail = w.Length > 6 ? P(w[6]) : -1f;
-                        break;
-                    case "isle":
-                        var island = new ChartedIsland { key = long.Parse(w[1], CultureInfo.InvariantCulture), x = I(w[2]), y = I(w[3]), half = I(w[4]), top = I(w[5]), width = I(w[6]), named = w[8] == "1" };
-                        for (int s = 0; s < ChartedIsland.Sides; s++) island.sides[s] = (Charted)(w[7][s] - '0');
-                        chart.islands[island.key] = island;
-                        break;
-                    case "place":
-                        var place = new ChartPlace { key = I(w[1]), x = I(w[2]), y = I(w[3]), city = w[4] == "1", name = w.Length > 5 ? Unword(w[5]) : null };
-                        chart.visited[place.key] = place;
-                        break;
-                    case "name":
-                        chart.learned[long.Parse(w[1], CultureInfo.InvariantCulture)] = Unword(w[2]);
-                        break;
-                    case "seen":
-                        chart.seen[long.Parse(w[1], CultureInfo.InvariantCulture)] = new ChartSeen(I(w[2]), I(w[3]), (SeenFar)I(w[4]));
-                        break;
-                    case "track" when version <= OneTrack:
-                        var together = new List<Vector2Int>();
-                        for (int k = 1; k < w.Length; k++) together.Add(Point(w[k]));
-                        if (together.Count == 0) break;
-                        var old = new ChartTrack { of = ChartTrack.Unnamed, kind = chart.slowest };
-                        old.Unpick(together, chart.settings);
-                        chart.tracks.Add(old);
-                        break;
-                    case "boat":
-                        chart.tracks.Add(Legs(new ChartTrack { of = Unword(w[1]) ?? ChartTrack.Unnamed, kind = (AskBoat)I(w[2]) }, w, 3));
-                        break;
-                    case "foot":
-                        chart.tracks.Add(Legs(new ChartTrack { of = Unword(w[1]) ?? ChartTrack.Unnamed, afoot = true }, w, 2));
-                        break;
-                    case "sea":
-                        var parts = w[1].Split(':');
-                        int j = I(parts[0]);
-                        foreach (var run in parts[1].Split(','))
-                        {
-                            var ab = run.Split('~');
-                            int a = I(ab[0]), b = ab.Length > 1 ? I(ab[1]) : a;
-                            for (int i = a; i <= b; i++) chart.sea.Add(Chart.CellKey(i, j));
-                        }
-                        break;
-                }
+                Take(chart, line.Split(' '), version);
             }
         }
         catch (System.Exception)

@@ -56,7 +56,7 @@ Sumun Road (major, 358 m), Fadu Girth (minor, 195 m).
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Per's streets are one network; before C35 it was 3 pieces of streets that no street joined to the rest (20 homes on them). The plan joins any piece left apart to the rest by a

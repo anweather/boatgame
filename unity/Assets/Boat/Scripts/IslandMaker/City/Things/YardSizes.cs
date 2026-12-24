@@ -3,7 +3,7 @@ using UnityEngine;
 // The yard's things by the body (C148, furniture-brief.md "sized by the body"): one rule of sizes for every piece (a seat 0.45 m, a table 0.75 m, a door 1.8 m), each kind's half length and half width on the ground, how high it stands, whether it is leant on a wall, whether its legs sink into the earth or it sits in a worn ring, and how far round it the ground is trodden.
 public static class YardSizes
 {
-    public const float Seat = 0.45f, TableTop = 0.75f, Door = 1.8f, Hand = 0.75f;
+    public const float Seat = 0.45f, TableTop = 0.75f, Door = 1.8f;
 
     public static Vector2 Half(ThingKind kind) => kind switch
     {
@@ -46,23 +46,6 @@ public static class YardSizes
         ThingKind.HenCoop => new Vector2(0.55f, 0.4f),
         ThingKind.Trough => new Vector2(0.6f, 0.25f),
         _ => new Vector2(0.3f, 0.3f),
-    };
-
-    public static float High(ThingKind kind) => kind switch
-    {
-        ThingKind.Table => TableTop,
-        ThingKind.Bench or ThingKind.Stool => Seat,
-        ThingKind.Chair => Seat * 2f,
-        ThingKind.Woodpile => 1.1f,
-        ThingKind.Barrel or ThingKind.WaterButt => 0.9f,
-        ThingKind.ChoppingBlock => 0.5f,
-        ThingKind.Ladder => 3f,
-        ThingKind.Washline => Door,
-        ThingKind.Anvil => 0.7f,
-        ThingKind.Spade or ThingKind.Shovel or ThingKind.Hoe or ThingKind.Rake or ThingKind.Pitchfork or ThingKind.Broom => 1.3f,
-        ThingKind.Oar => 2.6f,
-        ThingKind.Scythe => 1.5f,
-        _ => 0.5f,
     };
 
     public static bool Leant(ThingKind kind) => kind is ThingKind.Spade or ThingKind.Shovel or ThingKind.Hoe or ThingKind.Rake or ThingKind.Pitchfork or ThingKind.Scythe or ThingKind.Broom or ThingKind.Oar or ThingKind.Ladder;

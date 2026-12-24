@@ -4,7 +4,7 @@ using UnityEngine;
 // Where the people of the cone's landing quarter are and what they do by day, of a morning and of an evening, each by its place on the mountain: a radius from the crater's middle, metres east of the stair, how high over the floor, the way they face (0 uphill, 180 to the sea), a pose, a height, a cloth.
 public static class ConeFolk
 {
-    const string Red = CityLooks.FlameDeep, Gold = CityLooks.Saffron, Blue = CityLooks.Indigo, Pale = CityLooks.Linen, Rose = CityLooks.Madder, Green = CityLooks.LeafDeep, Black = CityLooks.DarkWood;
+    const string Red = CityLooks.FlameDeep, Gold = CityLooks.Saffron, Blue = CityLooks.Indigo, Pale = CityLooks.Linen, Rose = CityLooks.Madder, Black = CityLooks.DarkWood;
     const PlacePose Stand = PlacePose.Stand, Walk = PlacePose.Walk, Seat = PlacePose.Sit, Floor = PlacePose.Floor, Squat = PlacePose.Squat, Work = PlacePose.Reach, Carry = PlacePose.Carry, Wave = PlacePose.Wave;
 
     static readonly (float r, float s, float up, float turn, PlacePose pose, float tall, string cloth, string what)[] Always =

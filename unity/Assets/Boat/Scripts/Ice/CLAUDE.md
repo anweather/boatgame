@@ -1,8 +1,9 @@
 # The ice (`Boat.Ice`)
 
 The ice wall in the north and what comes off it (W03 to W07; its own module since R38, out of the far view): the wall's
-plain sums (`IceWall`: its line, face, bays and headlands fixed by the seed, its mist), the drifting ice before it
-(`IceDrift`), the calvings (`IceCalving`), the brash at its foot (`IceBrash`) and the ice broken by a meteor or a calving
+plain sums (`IceWall`: its line, bays, headlands and seracs fixed by the seed; `IceStrip`: its face as mesh data; `IceFoot`:
+the brash and the surge at its foot; `IceMist`), the drifting ice before it (`IceDrift` where each piece lies, `IceShape` its
+shape), the calvings (`IceCalving`), the brash at its foot (`IceBrash`) and the ice broken by a meteor or a calving
 (`IceBreaks`: the bites out of the wall and the drifting ice shattered, filled back in from the north, saved as the
 save's `ice`), each drawn by its `*Drawn` component laid on the sea by the sea's part (`Sea/Editor/SeaPart.cs`). Near
 things solid to a hull, above the sea. It is not the iceberg charm (the meteor's `Iceberg`), the warmth or the ice a
@@ -15,7 +16,7 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
   #1380: the drifting ice and the wall's face are made solid round each and the camera, `IceSolidNear`), all filled by the game with the sea's and the sky's
   (`Play/SeaFacesFilled.cs`); the islands' seed and which islands are near come through the far view's face
   (`FarFaces.Islands`, `IslandsSeen`; `IceDrift.LandNear`, #1553). The sky's view through the mist is handed to the sky the other way, `SkyFaces.MistSee`
-  (`IceWall.See`), filled there too, so the sky names no ice.
+  (`IceMist.See`), filled there too, so the sky names no ice.
 - **Faces' rules (R31):** `IceFaces.Reset` (`SubsystemRegistration`) begins each play session unfilled and clears the
   broken ice (`IceBreaks.Clear`); `SeaFacesFilled.Fill` (`AfterAssembliesLoaded`, and as the Editor loads) fills it.
 - **May reference:** `Boat.World`, `Boat.Far` (the map lets it use the sky, the air and the sea too).

@@ -202,7 +202,7 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
   lift compounds each frame; `core/Tests.Sound/LoopPitchTests`). The sound module answers (`AskedSounds`, registered at load
   in a build and in the Editor): each name's recipe and the voice group it plays
   in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
-  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28; a door's `Door: baleen`, `mat`, `planks`, `rattle` and `bar`, C64; the boat hook's `Pole: strike` and `Pole: fend`, B294; the ice's `Ice: crack`, `trickle` and `roar`, W05; the chart's `Chart: inked`; a board game's `Game: knock` and `Game: falling knock`), the clip made once on the first ask.
+  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28; a door's `Door: baleen`, `mat`, `planks`, `rattle` and `bar`, C64; the boat hook's `Pole: strike` and `Pole: fend`, B294; the ice's `Ice: crack`, `trickle` and `roar`, W05; the chart's `Chart: inked`; a board game's `Game: knock` and `Game: falling knock`), the clip made once on the first ask, its samples before that on a low worker: all the names one after another from the start (`AskedSounds.EveryoneAhead`, `SamplesAhead`, plain, `core/Tests.Sound/SamplesAheadTests`; #1647, a whale's song made on the first ask held a frame up by a tenth of a second or more).
   A name it does not know is a warning, not a sound. A new one-shot is a recipe
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their
@@ -379,6 +379,10 @@ first; a sound not named there matters as `Usual`, so nothing changed for the re
 `World/AfloatHeard`, `IslandMaker/City/HomeVillage/HomeRuinHeard`, `City/Game/AboardHeard`, `People/ActsHeard`; `World/Uneven` gives moments never evenly
 apart. `soundrender heard <folder> [levels] [-sound-2]` writes the page's sounds or how far each is heard; the page:
 `../../../../../docs/design/studies/what-one-hears/listen.html`. Nobody has judged them by ear.
+## A fresh scar (#1661)
+
+`CliffRecipes`: `Cliff: crack`, `Cliff: pebble`, `Cliff: block` (names in `World/ScarHeard`), asked for by `Meteor/ScarsInPlay`. The crack is the warning and must stay
+unlike anything else on a shore. Nobody has judged them by ear.
 
 ## The whale (#1502)
 

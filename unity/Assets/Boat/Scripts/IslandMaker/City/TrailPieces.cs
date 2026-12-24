@@ -5,7 +5,7 @@ using UnityEngine;
 public static class TrailPieces
 {
     public const string Start = "the start of a trail", Days = "a trunk with days cut in it", Stumps = "stumps", Beside = "what grows beside the trail", View = "the seat with a view", Wreck = "the raft on the reef", Stop = "something worth a stop", Beached = "the canoe on the shore";
-    public const float SeatHigh = 0.44f, SeatHalf = 1.05f, RaftLong = 15f, MastHigh = 12f, CanoeLong = 8.5f, RaftDeck = 0.72f, CanoeThwart = 0.375f, CanoeUp = 0.12f;
+    public const float SeatHigh = 0.44f, SeatHalf = 1.05f, RaftLong = 15f, MastHigh = 12f, CanoeLong = 8.5f, RaftDeck = 0.72f, CanoeThwart = 0.415f, CanoeUp = 0.12f;
 
     public static Quaternion RaftLies(float turn, float heel) => Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(-5f, 0f, heel);
 
@@ -201,7 +201,7 @@ public static class TrailPieces
     }
 
     public static void Bowl(Grown g, Vector3 at, float wide) =>
-        HomeParts.Lathe(g, at, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.93f, 0.55f), new Vector2(0.66f, 0.2f), new Vector2(0f, 0.12f) }, wide, 18, CityLooks.GourdSkin);
+        HomeParts.Lathe(g, at, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.93f, 0.55f), new Vector2(0.66f, 0.2f), new Vector2(0f, 0.12f) }, wide, 18, CityLooks.DarkWood);
 
     static void WhoseSheWas(KitRecipe r, Grown g, Func<float, float, float, Vector3> P, Quaternion by, int seed)
     {
@@ -250,6 +250,8 @@ public static class TrailPieces
             r.Add(SolidShape.Round, CityLooks.Saffron, P(0f, 0.55f, z), new Vector3(0.36f, 0.03f, 0.36f), by * Quaternion.Euler(90f, 0f, 0f));
             HomeParts.Bar(r, CityLooks.Coral, P(-0.68f, 0.36f, z), P(0.68f, 0.36f, z), 0.05f);
         }
+        foreach (float s in new[] { -0.55f, 0.55f }) HomeParts.Bar(r, CityLooks.Drift, P(s, -0.02f, -0.75f), P(s, 1.05f, -0.03f), 0.07f);
+        HomeParts.Bar(r, CityLooks.Drift, P(-0.85f, 0.06f, 0.02f), P(0.85f, 0.06f, 0.02f), 0.12f);
         CloverKnot.Tie(g, P(0.62f, 1.36f, 0.08f), by, 0.12f);
         _ = seed;
     }

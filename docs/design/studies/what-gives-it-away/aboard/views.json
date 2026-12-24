@@ -1,0 +1,24 @@
+{
+ "base": {"boat": "raft", "heading": 81, "speed": 2.2, "hour": "11", "weather": "humidity=0.4,wind=2", "fov": 70, "more": {"spray": "1"}, "raft": {"steps": 8, "days": 14, "boom": 74, "fill": 0.75, "mark": 1}},
+ "views": {
+  "tiller-noon": {"eye": [0.36, 1.0, -1.5], "at": [0.14, 0.72, 2.5], "people": [{"dye": 1, "hips": [0.62, 0.36, 0.68], "yaw": 205, "lean": 10, "left": [0.8, 0.38, 0.35], "right": [0.4, 0.5, 0.4], "footLeft": [0.78, 0.03, 0.22], "footRight": [0.44, 0.03, 0.2], "headYaw": -12}]},
+  "feet-noon": {"eye": [0.1, 1.55, -0.2], "at": [0.25, 0.0, 0.75]},
+  "lashings-noon": {"eye": [-0.35, 0.75, 0.55], "at": [-0.45, 0.1, 1.25], "fov": 60},
+  "sail-noon": {"eye": [0.3, 1.3, 0.0], "at": [-0.1, 2.7, 1.2]},
+  "wake-breeze": {"eye": [0.05, 1.5, 0.3], "at": [0.0, 0.2, -5.0], "weather": "humidity=0.4,wind=3", "speed": 3.6},
+  "friend-low": {"eye": [0.7, 1.35, 1.5], "at": [-0.1, 0.75, -1.4], "hour": "17.2", "people": [{"dye": 0, "hips": [0.36, 0.2, -1.62], "yaw": 0, "lean": 8, "left": [0.03, 0.13, -1.32], "right": [0.5, 0.32, -1.2], "footLeft": [0.2, 0.02, -1.0], "footRight": [0.52, 0.02, -0.98], "headYaw": 8, "headPitch": -2}]},
+  "gale": {"eye": [0.2, 1.5, -1.0], "at": [1.6, 0.9, 3.0], "hour": "14", "weather": "humidity=0.9,overcast=0.8,mid=0.4,wind=4", "speed": 4},
+  "lantern-night": {"eye": [0.6, 1.35, 1.5], "at": [-0.1, 0.8, -1.4], "hour": "22", "month": "0.2", "lit": 0.55},
+  "ship-wheel": {"boat": "ship", "dress": "deckhands", "eye": [-0.45, 3.85, -12.95], "at": [0.3, 2.2, -4], "speed": 5},
+  "ship-deck": {"boat": "ship", "dress": "furled-deckhands", "eye": [1.55, 1.05, 5.0], "at": [-0.6, 0.1, -6.5], "speed": 1},
+  "ship-nest": {"boat": "ship", "dress": "crew", "eye": [0.3, 12.05, 1.9], "at": [-0.6, 0, 7.6], "speed": 5, "fov": 82},
+  "ship-rail": {"boat": "ship", "dress": "crew", "eye": [3.0, 1.35, 1.0], "at": [5.4, -2.2, -3.5], "speed": 5, "weather": "humidity=0.4,wind=3"},
+  "gale-weather": {"eye": [0.9, 1.5, -0.4], "at": [4.5, 1.1, -0.8], "hour": "14", "weather": "humidity=0.9,overcast=0.8,mid=0.4,wind=4", "speed": 4},
+  "gale-aft": {"eye": [0.1, 1.5, 0.9], "at": [-1.8, 1.1, -4.0], "hour": "14", "weather": "humidity=0.9,overcast=0.8,mid=0.4,wind=4", "speed": 4},
+  "rail-down": {"boat": "ship", "dress": "crew", "eye": [3.25, 1.5, -1.5], "at": [4.6, -2.9, 2.5], "speed": 5, "weather": "humidity=0.4,wind=3"},
+  "tiller-dawn": {"eye": [0.36, 1.0, -1.5], "at": [0.14, 0.72, 2.5], "people": [{"dye": 1, "hips": [0.62, 0.36, 0.68], "yaw": 205, "lean": 10, "left": [0.8, 0.38, 0.35], "right": [0.4, 0.5, 0.4], "footLeft": [0.78, 0.03, 0.22], "footRight": [0.44, 0.03, 0.2], "headYaw": -12}], "hour": "7.2"},
+  "tiller-evening": {"eye": [0.36, 1.0, -1.5], "at": [0.14, 0.72, 2.5], "people": [{"dye": 1, "hips": [0.62, 0.36, 0.68], "yaw": 205, "lean": 10, "left": [0.8, 0.38, 0.35], "right": [0.4, 0.5, 0.4], "footLeft": [0.78, 0.03, 0.22], "footRight": [0.44, 0.03, 0.2], "headYaw": -12}], "hour": "17.2"},
+  "deck-dawn": {"boat": "ship", "dress": "furled-deckhands", "eye": [1.55, 1.05, 5.0], "at": [-0.6, 0.1, -6.5], "speed": 1, "hour": "7.2"},
+  "deck-evening": {"boat": "ship", "dress": "furled-deckhands", "eye": [1.55, 1.05, 5.0], "at": [-0.6, 0.1, -6.5], "speed": 1, "hour": "17.2"}
+ }
+}

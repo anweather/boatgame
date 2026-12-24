@@ -58,7 +58,9 @@ Behind `-people-make-way`; the study, its film and what a builder does next: `do
 - **Prove a change:** `dotnet test core/Tests.People` (`PeopleMakeWayTests`, `WayBodyTests`), `MakeWayWalksTests` in `core/Tests.Integration.Islands` (500 walks, 30 s);
   `make-way walks 100 caps` lists what went wrong and when, `make-way one caps <seed> <person>` follows one person through it.
 - **Gotcha:** the clock itself walks some people through each other and through a few things; near a player they part, farther off they do not,
-  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside, 0.5 m between any two), all but a child in a lap.
+  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside and back, a seat come to once it is left, 0.5 m between any two), all but a child in a lap.
+  Where the ground is too narrow for that it gives up under half a metre (`Left`, `left`), but where two would touch (`Touches`) it tries again with one of them well sooner or later.
+- **Gotcha:** sliding along a wall can turn a step back toward the player it was held off: `OffThePlayers` has the last word on a step, after `Held`.
 
 ## Across machines
 

@@ -4,8 +4,7 @@ using UnityEngine;
 // A great city's street furniture in play (C45): each thing its plan places (CityPlan.furniture: the market's stalls, well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts and benches along the major roads) drawn as its city kit's own piece for that kind (PieceOf: for the bone city the kelp stall, the oil lamp, the jawbone bench and the bone bollard, its furniture.md's lines), or, where the kit has none (the well-head, the troughs; C61: the inn's fire in a city whose kit has no piece for it), a plain shape in the city's footing look (Plain, said as the guide's silence) where the kit keeps it (KitBuildings.DrawsPlain; C116: only bone's; C117: chalk's well-heads its own sarsen well-head, its streetPieces), and where it has neither (C109: chalk's stalls, lamp posts, benches and bollards; C110: the inn's tables, benches and lamp, which have no plain shape) a block of the part's size in the missing look, magenta and black (KitBuildings.Missing), never another kit's piece; and the guide's own street things the plan does not place, by a rule (Guided): for the bone city the jaw gate at the market's way in along the main street when the city has no wall with gates (C52: else its gates are the wall's great jaw gates, BoneWall), the ambergris censer beside it, and a harpoon rack at the quay's landward end "where the boats come in". Every piece stands on the ground at its place, its front (the recipe's street side) the way the plan faces it; gathered into tiles of Tile metres by its size (F51: SmallLevels' size classes, a piece's longest side), each one KitMesh, so a tile is a mesh a look (KitDrawn) dither cross-faded to nothing at its class's line from the tile's middle (SmallStandIns), or for the largest drawn to StandIns.CityPlain and faded out there by a dither as the buildings' levels are (F47, KitLevels); no colliders, so nothing stands in a street's way or a door. A piece the plan puts within a street's own width (and StreetClear) or a doorway's step (InADoorway: DoorHalf either side of the door's middle and DoorClear out from its wall; C66: the plan's doors and each laid recipe's own, which may stand off its front's middle) is slid along its way up to 8 m either side (Slides: the plan's rhythm kept), else moved straight off it, up to MovesMost times, else left out (Cleared; the jaw gate stands over its way by design; within the market's square no street's way counts, the square being open ground); counts by kind, how many were moved or left out, and how many stand within a street's width or at a door after (onWay, atDoor: none).
 public sealed class CityFurniture
 {
-    public const float Tile = 64f, DoorClear = 1.6f, DoorHalf = 0.8f, GateBack = 2f, StreetClear = 0.15f;
-    public const int MovesMost = 8;
+    public const float Tile = 64f, GateBack = 2f;
 
     public readonly struct Placed
     {
@@ -25,15 +24,6 @@ public sealed class CityFurniture
     public readonly Dictionary<string, int> counts = new(), blockers = new();
     public readonly Dictionary<(long tile, int size), KitMesh> tiles = new();
     public int onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, byTower;
-    public const float TowerClear = 1.5f;
-
-    static bool ByATower(CityPlan plan, Vector2 at)
-    {
-        if (plan.wall == null) return false;
-        foreach (var t in plan.wall.towers)
-            if ((at - t.at).magnitude < t.wide * 0.5f + TowerClear) return true;
-        return false;
-    }
 
     public static string PieceOf(string theme, string kind) => KitBuildings.Face(theme)?.StreetPiece(kind);
 
@@ -84,8 +74,6 @@ public sealed class CityFurniture
     public const float BesideKept = 2.5f;
     public int heldBy;
 
-    static readonly List<(Vector2 at, Vector2 front)> laid = new();
-
     public const float BollardOverSea = 0.1f, BollardHighest = 2f, BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 0.5f, BollardOffEnd = 0.3f, QuayEndBeyond = 2f;
 
     public static bool OnTheQuay(CityPlan plan, Vector2 at)
@@ -130,9 +118,31 @@ public sealed class CityFurniture
         sea = seaLevel;
         underSea = 0;
         outOfReach = 0;
-        laid.Clear();
-        if (laidDoors != null) laid.AddRange(laidDoors);
+        var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
+        foreach (var asked in Asked(plan))
+        {
+            if (stallsHeld && asked.kind == "stall")
+            {
+                heldBy++;
+                continue;
+            }
+            var p = asked;
+            if (!Spotted(ref p, plan, ways, kept)) continue;
+            float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
+            if (p.kind == "bollard" && !BollardServes(y)) continue;
+            var mesh = Shaped(p, y, city, FootingOf(plan.theme.id));
+            if (mesh == null) continue;
+            Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
+            placed.Add(p);
+            counts[p.kind] = counts.TryGetValue(p.kind, out int n) ? n + 1 : 1;
+            if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
+            if (ways.NearADoor(p.at)) atDoor++;
+        }
+    }
+
+    static List<Placed> Asked(CityPlan plan)
+    {
         var all = new List<Placed>();
         foreach (var f in plan.furniture)
             if (f.kind != "bollard" || !OnTheQuay(plan, f.at)) all.Add(new Placed(f.kind, PieceOf(plan.theme.id, f.kind), f.at, f.facing));
@@ -141,69 +151,65 @@ public sealed class CityFurniture
             if (e.kind == CityEdgeKind.Quay)
                 foreach (var m in e.moorings) all.Add(new Placed("bollard", PieceOf(plan.theme.id, "bollard"), m, plan.seaward));
         all.AddRange(Guided(plan));
-        foreach (var asked in all)
+        return all;
+    }
+
+    bool Spotted(ref Placed p, CityPlan plan, CityWaysClear ways, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept)
+    {
+        if (kept != null && p.kind == "well-head" && CityBlocks.InKept(kept, p.at))
+            foreach (var k in kept)
+                if (CityBlocks.InKept(new[] { k }, p.at)) p = new Placed(p.kind, p.piece, k.mid + k.front * (k.deep * 0.5f + BesideKept), p.facing);
+        if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
         {
-            var p = asked;
-            if (stallsHeld && p.kind == "stall")
-            {
-                heldBy++;
-                continue;
-            }
-            if (kept != null && p.kind == "well-head" && CityBlocks.InKept(kept, p.at))
-                foreach (var k in kept)
-                    if (CityBlocks.InKept(new[] { k }, p.at)) p = new Placed(p.kind, p.piece, k.mid + k.front * (k.deep * 0.5f + BesideKept), p.facing);
-            if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
-            {
-                underBuildings++;
-                continue;
-            }
-            if (ByATower(plan, p.at))
-            {
-                byTower++;
-                continue;
-            }
-            if (p.kind != "jaw gate")
-            {
-                var at = Slid(plan, p.at, p.facing, out bool clear);
-                if (!clear)
-                {
-                    leftOut++;
-                    var by = BlockedBy(plan, at);
-                    blockers[by] = blockers.TryGetValue(by, out int b) ? b + 1 : 1;
-                    continue;
-                }
-                if ((at - p.at).sqrMagnitude > 1e-4f) moved++;
-                p = new Placed(p.kind, p.piece, at, p.facing);
-            }
-            var facing = p.facing.sqrMagnitude > 1e-6f ? p.facing.normalized : Vector2.up;
-            var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece) : null;
-            float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
-            if (p.kind == "bollard" && y < sea + BollardOverSea)
-            {
-                underSea++;
-                continue;
-            }
-            if (p.kind == "bollard" && y > sea + BollardHighest)
-            {
-                outOfReach++;
-                continue;
-            }
-            var back = new Vector3(-facing.x, 0f, -facing.y);
-            var turn = Quaternion.LookRotation(back, Vector3.up);
-            var mesh = new KitMesh();
-            if (recipe != null || !KitBuildings.DrawsPlain(city, p.kind) || !Plain(mesh, p.kind, new Vector3(p.at.x, y, p.at.y), turn, FootingOf(plan.theme.id)))
-            {
-                recipe ??= city != null ? KitBuildings.Missing(city.id, p.kind) : null;
-                if (recipe == null) continue;
-                var corner = new Vector3(p.at.x, y, p.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f);
-                mesh.Add(recipe, corner, turn);
-            }
-            Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
-            placed.Add(p);
-            counts[p.kind] = counts.TryGetValue(p.kind, out int n) ? n + 1 : 1;
-            if (p.kind != "jaw gate" && OnAStreet(plan, p.at)) onWay++;
-            if (NearADoor(plan, p.at)) atDoor++;
+            underBuildings++;
+            return false;
         }
+        if (ways.ByATower(p.at))
+        {
+            byTower++;
+            return false;
+        }
+        if (p.kind == "jaw gate") return true;
+        var at = ways.Slid(p.at, p.facing, out bool clear);
+        if (!clear)
+        {
+            leftOut++;
+            var by = ways.BlockedBy(at);
+            blockers[by] = blockers.TryGetValue(by, out int b) ? b + 1 : 1;
+            return false;
+        }
+        if ((at - p.at).sqrMagnitude > 1e-4f) moved++;
+        p = new Placed(p.kind, p.piece, at, p.facing);
+        return true;
+    }
+
+    bool BollardServes(float y)
+    {
+        if (y < sea + BollardOverSea)
+        {
+            underSea++;
+            return false;
+        }
+        if (y > sea + BollardHighest)
+        {
+            outOfReach++;
+            return false;
+        }
+        return true;
+    }
+
+    static KitMesh Shaped(in Placed p, float y, KitCity city, string footing)
+    {
+        var facing = p.facing.sqrMagnitude > 1e-6f ? p.facing.normalized : Vector2.up;
+        var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece) : null;
+        var foot = new Vector3(p.at.x, y, p.at.y);
+        var turn = Quaternion.LookRotation(new Vector3(-facing.x, 0f, -facing.y), Vector3.up);
+        var mesh = new KitMesh();
+        if (recipe == null && KitBuildings.DrawsPlain(city, p.kind) && Plain(mesh, p.kind, foot, turn, footing)) return mesh;
+        recipe ??= city != null ? KitBuildings.Missing(city.id, p.kind) : null;
+        if (recipe == null) return null;
+        mesh.Add(recipe, foot - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+        return mesh;
     }
 
     KitMesh TileOf(Vector2 at, int size)
@@ -261,134 +267,6 @@ public sealed class CityFurniture
                 mesh.Add(new KitSolid(SolidShape.Round, CityLooks.Opening, 0, at + Vector3.up * 0.31f, new Vector3(0.7f, 0.02f, 0.7f), Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
                 return true;
         }
-        return false;
-    }
-
-    public static readonly float[] Slides = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f };
-
-    public static Vector2 Slid(CityPlan plan, Vector2 at, Vector2 facing, out bool clear)
-    {
-        var f = facing.sqrMagnitude > 1e-6f ? facing.normalized : Vector2.up;
-        var along = new Vector2(f.y, -f.x);
-        foreach (float by in Slides)
-        {
-            var tried = at + along * by;
-            if (!Free(plan, tried)) continue;
-            clear = true;
-            return tried;
-        }
-        return Cleared(plan, at, facing, out clear);
-    }
-
-    static bool Free(CityPlan plan, Vector2 at)
-    {
-        if (OnAStreetCleared(plan, at)) return false;
-        foreach (var (door, front) in Doors(plan))
-            if (InADoorway(at, door, front)) return false;
-        return true;
-    }
-
-    static string BlockedBy(CityPlan plan, Vector2 at)
-    {
-        foreach (var s in plan.streets)
-            if ((at - NearestOn(s.way.points, at)).magnitude < s.way.halfWidth + StreetClear) return s.rank + " " + s.kind;
-        return "a doorway";
-    }
-
-    static bool OnAStreetCleared(CityPlan plan, Vector2 at)
-    {
-        if ((at - plan.market).magnitude < plan.marketRadius) return false;
-        foreach (var s in plan.streets)
-            if ((at - NearestOn(s.way.points, at)).magnitude < s.way.halfWidth + StreetClear) return true;
-        return false;
-    }
-
-    public static Vector2 Cleared(CityPlan plan, Vector2 at, Vector2 facing, out bool clear)
-    {
-        for (int k = 0; k < MovesMost; k++)
-        {
-            bool blocked = false;
-            bool inSquare = (at - plan.market).magnitude < plan.marketRadius;
-            foreach (var s in plan.streets)
-            {
-                if (inSquare) break;
-                var q = NearestOn(s.way.points, at);
-                float d = (at - q).magnitude, want = s.way.halfWidth + StreetClear;
-                if (d >= want) continue;
-                var away = d > 1e-3f ? (at - q) / d : (facing.sqrMagnitude > 1e-6f ? -facing.normalized : Vector2.up);
-                at = q + away * want;
-                blocked = true;
-                break;
-            }
-            if (!blocked)
-                foreach (var (door, front) in Doors(plan))
-                {
-                    if (!InADoorway(at, door, front)) continue;
-                    var side = new Vector2(front.y, -front.x);
-                    at += side * (Vector2.Dot(at - door, side) >= 0f ? 1f : -1f) * (DoorHalf + 0.2f);
-                    blocked = true;
-                    break;
-                }
-            if (!blocked)
-            {
-                clear = true;
-                return at;
-            }
-        }
-        clear = false;
-        return at;
-    }
-
-    static Vector2 NearestOn(List<Vector3> pts, Vector2 p)
-    {
-        var best = new Vector2(pts[0].x, pts[0].z);
-        float most = (p - best).sqrMagnitude;
-        for (int k = 1; k < pts.Count; k++)
-        {
-            var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
-            var ab = new Vector2(pts[k].x, pts[k].z) - a;
-            float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-            var q = a + ab * t;
-            float d = (p - q).sqrMagnitude;
-            if (d < most)
-            {
-                most = d;
-                best = q;
-            }
-        }
-        return best;
-    }
-
-    static IEnumerable<(Vector2 at, Vector2 front)> Doors(CityPlan plan)
-    {
-        foreach (var q in plan.plots)
-        {
-            if (!CityBlocks.Drawn(q)) continue;
-            var front = q.front.sqrMagnitude > 1e-6f ? q.front.normalized : Vector2.up;
-            yield return (q.Building + front * (q.BuildingDepth * 0.5f), front);
-        }
-        foreach (var d in laid) yield return d;
-    }
-
-    public static bool InADoorway(Vector2 at, Vector2 door, Vector2 front)
-    {
-        var d = at - door;
-        float out_ = Vector2.Dot(d, front), side = Mathf.Abs(Vector2.Dot(d, new Vector2(front.y, -front.x)));
-        return out_ > -0.3f && out_ < DoorClear && side < DoorHalf;
-    }
-
-    static bool OnAStreet(CityPlan plan, Vector2 at)
-    {
-        if ((at - plan.market).magnitude < plan.marketRadius) return false;
-        foreach (var s in plan.streets)
-            if (s.way.Nearest(at, out _) < s.way.halfWidth) return true;
-        return false;
-    }
-
-    static bool NearADoor(CityPlan plan, Vector2 at)
-    {
-        foreach (var (door, front) in Doors(plan))
-            if (InADoorway(at, door, front)) return true;
         return false;
     }
 

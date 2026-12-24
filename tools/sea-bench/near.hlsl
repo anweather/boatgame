@@ -44,6 +44,7 @@ float4 _WakeRect;
 float4 _BenchBoat;
 float4 _BenchBoatWay;
 float _BenchStep;
+float4 _BenchHull;
 
 float Within(float2 off, float2 half2)
 {
@@ -57,7 +58,8 @@ float4 Bodies(BenchWhole i) : SV_Target
     float back = _BenchBoatWay.z - _BenchStep;
     float2 d = world - (_BenchBoat.xy - _BenchBoat.zw * _BenchBoatWay.x * back);
     float2 local = float2(d.x * _BenchBoat.w - d.y * _BenchBoat.z, dot(d, _BenchBoat.zw));
-    float hull = Within(local, float2(1.2, 2.0)) * (0.92 + 0.08 * sin(_BenchStep * 0.09));
+    float narrow = 1.0 - _BenchHull.z * pow(saturate(abs(local.y) / _BenchHull.y * 1.05), 3.0);
+    float hull = Within(local, float2(_BenchHull.x * narrow, _BenchHull.y)) * (0.92 + 0.08 * sin(_BenchStep * 0.09));
     float4 seen = float4(hull, 0.0, hull * _BenchBoatWay.y, 0.0);
     [branch] if (_BenchBoatWay.w > 0.5)
     {

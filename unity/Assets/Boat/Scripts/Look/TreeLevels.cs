@@ -39,5 +39,12 @@ public static class TreeLevels
         return place;
     }
 
+    public static bool AnyFades(System.Collections.Generic.List<Matrix4x4> places)
+    {
+        foreach (var m in places)
+            if (m.m30 > 0f || m.m31 > 0f) return true;
+        return false;
+    }
+
     public static Vector2 BandOf(Matrix4x4 place) => new Vector2(place.m30, 1f - place.m31);
 }

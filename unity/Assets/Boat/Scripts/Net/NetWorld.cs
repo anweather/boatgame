@@ -121,6 +121,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
     public void ThingPatches(string thing, byte[] message) => ThingPatchesRpc(thing, message);
     public void ThingPatchesAsk(string thing) => ThingPatchesAskRpc(thing);
+    public void ThingDeed(string thing, int deed, Vector3 local) => ThingDeedRpc(thing, deed, local);
     public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChanceRpc(kind, place, began, settles, quietUntil, bitesHarmless);
     public void LineState(string boat, bool trailed, bool baited, bool hooked) => LineStateRpc(boat, trailed, baited, hooked);
     public void HaulLine(string boat) => HaulLineRpc(boat);
@@ -207,6 +208,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void ThingPatchesAskRpc(string thing) => PatchThings.Of(thing)?.asked?.Invoke();
+
+    [Rpc(SendTo.Server)]
+    public void ThingDeedRpc(string thing, int deed, Vector3 local) => PatchThings.Of(thing)?.deed?.Invoke(deed, local);
 
     [Rpc(SendTo.NotServer)]
     public void ChanceRpc(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChancesInPlay.Heard(new ChanceShared { waiting = new ChanceMoment { kind = kind, place = place, began = began, settles = settles }, quietUntil = quietUntil, bitesHarmless = bitesHarmless }, GameClock.World, Shared.Keeper);

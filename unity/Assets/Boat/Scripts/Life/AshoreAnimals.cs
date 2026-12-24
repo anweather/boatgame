@@ -225,6 +225,7 @@ public class AshoreAnimals : MonoBehaviour
         if (isle.mesh == null || isle.shown.indices == 0) return;
         var centre = isle.island.Centre;
         var rp = new RenderParams(material) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(centre, isle.mesh.bounds.size) };
+        DrawsTold.Tell("animals ashore", rp, isle.mesh, 0, 1);
         Graphics.RenderMesh(rp, isle.mesh, 0, Matrix4x4.Translate(centre));
     }
 

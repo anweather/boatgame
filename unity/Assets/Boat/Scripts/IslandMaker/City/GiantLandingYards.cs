@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 // The things the giant landing's riders make, dry, mend and leave by their doors, each a building kit recipe: racks of shed scale curing, weed and fish hung to dry, stacks of trimmed scale, coils and cargo nets, water skins and sling seats on their tripods, lashing frames, hammocks, turning drums at the girths' ends, goats on the weed behind hurdles, and the Lap's swing and bouncing net; laid by each house's trade and standing, never in a way or a doorway.
 public static class GiantLandingYards
 {
-    const string Weed = GiantGrowth.Weed, WornWeed = GiantGrowth.WornWeed, Scale = GiantGrowth.Scale, Thicket = GiantGrowth.Thicket, WornThicket = GiantGrowth.WornThicket;
+    const string WornWeed = GiantGrowth.WornWeed, Scale = GiantGrowth.Scale, Thicket = GiantGrowth.Thicket, WornThicket = GiantGrowth.WornThicket;
     const float Round = 2f * Mathf.PI;
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
@@ -232,7 +231,7 @@ public static class GiantLandingYards
     public static KitRecipe Drummed(int seed)
     {
         var r = Recipe("a turning drum", seed);
-        GiantLandingKit.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);
+        GiantLandingCommons.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);
         return r;
     }
 
@@ -280,7 +279,7 @@ public static class GiantLandingYards
         {
             var way = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), -Mathf.Sin(turn * Mathf.Deg2Rad));
             for (float d = -half - 0.2f; d <= half + 0.2f; d += 0.4f)
-                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f || p.buildings.Any(b => GiantLandingKit.OffSteps(b, at + way * d, height) < 0.85f)) return false;
+                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f || p.buildings.Any(b => GiantLandingShell.OffSteps(b, at + way * d, height) < 0.85f)) return false;
             return true;
         }
         foreach (var (x, z, turn, half) in Racks)
@@ -297,6 +296,11 @@ public static class GiantLandingYards
             var low = Ground(height, at, turn);
             lay(what == 2 ? Washing(40 + n++, half, low) : Drying(40 + n++, half, low, what == 1), at, turn, 0.6f);
         }
+        BesideTheHouses(p, height, lay, n);
+    }
+
+    static void BesideTheHouses(GiantLandingPlan p, Func<Vector2, float> height, Func<KitRecipe, Vector2, float, float, bool> lay, int n)
+    {
         foreach (var b in p.buildings)
         {
             if (b.kit is GiantLandingKit.WellHouse or GiantLandingKit.BrowHouse) continue;

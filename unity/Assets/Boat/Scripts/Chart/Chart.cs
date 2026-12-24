@@ -63,7 +63,7 @@ public readonly struct ChartSeen
     }
 }
 
-public sealed class Chart
+public sealed partial class Chart
 {
     public readonly int worldSeed;
     public readonly ChartSettings settings;

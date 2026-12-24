@@ -54,6 +54,8 @@ public static class IcebergsPlan
         return away * ((float)bounce * closing - along);
     }
 
+    public static long PieceFallsAt(Iceberg plan, int p) => plan.CalvesAt + p * 2 * plan.TicksPerSecond;
+
     public static (double x, double z) PieceOff(Iceberg plan, int p, int pieces) => plan.Local(plan.Length * (p - (pieces - 1) * 0.5) / pieces, 0.0);
 
     public sealed class DeckWatch

@@ -220,7 +220,7 @@ public sealed class NearVillageShown : MonoBehaviour
         p.go = root.gameObject;
         p.go.SetActive(false);
         if (p.painted)
-            foreach (var k in p.skins) KitDrawn.Skin(root, p.name, k, false);
+            KitDrawn.Skins(root, p.name, p.skins, false);
         else
         {
             var mesh = new KitMesh();

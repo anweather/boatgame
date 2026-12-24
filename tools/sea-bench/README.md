@@ -41,6 +41,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
+- `--craft <views.json>#<name>` puts the crew's own raft or ship on this sea by the kit's shader (`../kit-bench/craft.mjs`), her eye, hour and weather from the view; the sea is kept out of the ship's hull. Her sails and people are the kit bench's stand-ins.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
 - `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The bench compiles the lee in always and asks it by its number (`SEA_LEE`).
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems

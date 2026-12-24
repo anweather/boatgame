@@ -1,4 +1,4 @@
-// The by-hand islands' pictures (#1625): `node core/Experiments/E1625/pictures.mjs <folder> [--draft] [--only sail:beach,door] [--at-once 3] [--rock <folder of rock.bin>[,<level>]]` draws each island's seven views (the Evening Door's in the broken rock e1660 make keeps, #1660, when told where), and the steps of coming home to the Evening Door (coming), one eye where the rock's fineness changes (levels) through the sea bench (tools/sea-bench, its machine set up as its README says) and its map; tools/make/by-hand.py letters them and lays the sheets. A view is where the eye stands (east, up from the ground or the sea, north), what it looks at (its height from the sea), the lens and the hour; once the sun is down the game takes its disc out of the sky, which the bench must be told (set).
+// The by-hand islands' pictures (#1625): `node core/Experiments/E1625/pictures.mjs <folder> [--draft] [--only sail:beach,door] [--at-once 3] [--rock <folder of rock.bin>[,<level>]]` draws each island's seven views (the Evening Door's in the broken rock e1660 make keeps, #1660, when told where), and the steps of coming home to the Evening Door (coming), one eye where the rock's fineness changes (levels) through the sea bench (tools/sea-bench, its machine set up as its README says) and its map; tools/make/by-hand.py letters them and lays the sheets. A name with an hour after it (`coming:fallbeach@17.5`) is that view then. A view is where the eye stands (east, up from the ground or the sea, north), what it looks at (its height from the sea), the lens and the hour; once the sun is down the game takes its disc out of the sky, which the bench must be told (set).
 import { execFile } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -66,7 +66,16 @@ export const views = {
     right: { eye: [-760, 6.1, -480], at: [-330, 80, -170], fov: 50, hour: 14.2, with: 'afloat' },
     foot: { eye: [-438, 3.2, -128], at: [-330, 34, -240], fov: 66, hour: 15.6, with: 'afloat' },
     home: { eye: [203, 1.7, -4], at: [-60, 74, 210], fov: 66, hour: 11.5, with: 'afloat' },
+    fallbeach: { eye: [203, 1.7, -4], at: [132, 40, 210], fov: 40, hour: 11.5, with: 'afloat' },
+    fallbay: { eye: [70, 4, 60], at: [132, 42, 212], fov: 52, hour: 11.5, with: 'afloat' },
+    fallunder: { eye: [146.5, 1.7, 197], at: [129, 26, 206], fov: 78, hour: 11.5, with: '' },
+    fallbehind: { eye: [139, 10.2, 218.5], at: [118, 13, 196], fov: 80, hour: 11.5, with: 'afloat' },
+    fallfoot: { eye: [112, 1.7, 199], at: [133, 14, 209], fov: 62, hour: 16.5, with: '' },
+    falllip: { eye: [100, 60, 170], at: [136, 62, 218], fov: 44, hour: 14, with: 'afloat' },
     edge: { eye: [-316, 1.7, -22], at: [-352, 112, 120], fov: 70, hour: 15, with: '' },
+    scar: { eye: [-452, 6.1, 372], at: [-364, 26, 333], fov: 62, hour: 15.6, with: 'afloat' },
+    scarfoot: { eye: [-404, 3.2, 352], at: [-364, 24, 333], fov: 74, hour: 15.6, with: 'afloat' },
+    scarin: { eye: [-130, 4, 76], at: [-232, 30, 143], fov: 60, hour: 10, with: 'afloat' },
     causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },
   levels: {
@@ -82,10 +91,10 @@ const lands = { coming: 'door', levels: 'door' };
 const env = { ...process.env, PATH: `/opt/dotnet:${process.env.PATH}` }, most = { cwd: root, env, maxBuffer: 1 << 26 };
 
 async function drawn(folder, island, name, draft, rock) {
-  const v = views[island][name], land = join(folder, `land-${island}-${name}`), out = join(folder, `${island}-${name}.png`);
+  const [plainName, hour] = name.split('@'), v = { ...views[island][plainName], ...(hour && { hour }) }, land = join(folder, `land-${island}-${name}`), out = join(folder, `${island}-${name}.png`);
   mkdirSync(land, { recursive: true });
   try {
-    await run('dotnet', [join(here, 'bin/Release/net8.0/e1625.dll'), 'land', lands[island] ?? island, land, ...v.eye.map(String), ...v.at.map(String), `${v.with ?? ''}${rock && (lands[island] ?? island) === 'door' ? ` rock:${rock}` : ''}`], most);
+    await run('dotnet', [process.env.E1625 ?? join(here, 'bin/Release/net8.0/e1625.dll'), 'land', lands[island] ?? island, land, ...v.eye.map(String), ...v.at.map(String), `${v.with ?? ''}${rock && (lands[island] ?? island) === 'door' ? ` rock:${rock}` : ''}`], most);
     await run('node', ['tools/sea-bench/bench.mjs', 'draw', '--land', land, '--out', out, '--fov', String(v.fov), '--hour', String(v.hour), '--weather', 'humidity=0.35,wind=2', ...(v.set ? ['--set', v.set] : []), '--foam', 'held', '--still', '200', '--size', draft ? '720x405' : '1600x900', '--fine', draft ? '1' : '2', '--frames', draft ? '12' : '40'], most);
   } finally {
     rmSync(land, { recursive: true, force: true });
@@ -99,7 +108,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   mkdirSync(folder, { recursive: true });
   if (!args.includes('--built')) await run('dotnet', ['build', here, '-c', 'Release', '-v', 'q', '-nologo'], most);
   for (const island of Object.keys(views))
-    for (const name of Object.keys(views[island])) if (!only || only.includes(island) || only.includes(`${island}:${name}`)) jobs.push([island, name]);
+    for (const name of Object.keys(views[island])) if (!only || only.includes(island) || only.some((o) => o.split('@')[0] === `${island}:${name}`)) for (const o of (only ?? ['']).filter((o) => o.includes(':') && o.split('@')[0] === `${island}:${name}`).concat(!only || only.includes(island) ? [''] : [])) jobs.push([island, o.includes('@') ? `${name}@${o.split('@')[1]}` : name]);
   await Promise.all(Array.from({ length: Number(value('--at-once') ?? 3) }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) await drawn(folder, ...job, draft, value('--rock')).catch((e) => {
       process.exitCode = 1;

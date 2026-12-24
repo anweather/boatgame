@@ -154,6 +154,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var figure = Figure();
         SetV(PoleStarId, Star(figure.pole));
         for (int i = 0; i < PointerIds.Length; i++) SetV(PointerIds[i], i < figure.pointers.Length ? Star(figure.pointers[i]) : Vector4.zero);
+        if (ManyStars.Switched) ManyStarsShown.Set(seed, Night, MoonLit, MoonDirection.y, windHere.magnitude, GameClock.Now, EveningStar.Direction(seed, days, hourHere, latitudeHere), EveningStar.Shown(seed, days, sunDir.y));
         var seen = Here.Seen;
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast), Mathf.Max(seen.rainSheet, seen.stratus));
         SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
@@ -523,20 +524,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
             WeatherAhead.FogIn(seed, at, fogIn);
             now = Pace.WeatherNow;
         }
-        if (bakeRow < 0 && GameClock.Reached(nextRegion))
+        if (bakeRow < 0 && GameClock.Reached(nextRegion) && Gathered(at, now, out double then))
         {
             nextRegion = GameClock.Next(0.5f);
-            bakeSmooth = Application.isPlaying && Mathf.Abs((float)(now - bakeWeather)) <= WeatherJumpSnaps && object.Equals(force, bakeForce) && held == bakeHeld;
-            bakeWeather = now;
+            bakeSmooth = Application.isPlaying && Mathf.Abs((float)(then - bakeWeather)) <= WeatherJumpSnaps && object.Equals(force, bakeForce) && held == bakeHeld;
+            bakeWeather = then;
             bakeForce = force;
             bakeHeld = held;
-            var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
+            var unwrapped = new Vector2((float)(toward.x * drift * then), (float)(toward.y * drift * then));
             driftNow = unwrapped;
-            using (Cost.Of("Sky.Cells"))
-            {
-                if (held != null) held(at, systems);
-                else WeatherCells.Now(seed, now, Pace.Settings, at, systems, hourShift: Shift);
-            }
             if (force != null) systems.weatherTime = double.NaN;
             using (Cost.Of("Sky.StartRegion")) StartRegion(at, unwrapped);
             StormsOut(at, toward);
@@ -551,10 +547,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
             StillHere = still;
             windHere = LandAndSeaBreeze.Blow(OwnWindHere, RuiningStorm.Hushes(Here.storm, at, systems.ruin), BreezeHere, still);
             Fog.Amounts bank;
-            using (Cost.Of("Sky.Fog")) bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : FogNow(at, now));
+            using (Cost.Of("Sky.Fog")) bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : FogNow(at, then));
             BankHere = bank;
             FogHere = bank.fog;
-            SeeHere = Mathf.Min(Fog.SeeFar(bank, Pace.Settings), SkyFaces.SeeThroughMist(seed, at, now));
+            SeeHere = Mathf.Min(Fog.SeeFar(bank, Pace.Settings), SkyFaces.SeeThroughMist(seed, at, then));
             HereNow(at, unwrapped, bank);
             if (Application.isPlaying) using (Cost.Of("Sky.Feel")) Feel();
         }
@@ -655,6 +651,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         Shader.DisableKeyword(SkyParts.Kept);
         Shader.DisableKeyword(SkyParts.KeptRays);
+        Shader.DisableKeyword(SkyParts.KeptStars);
+        Shader.DisableKeyword(SkyParts.KeptRaysStars);
     }
 
     [System.NonSerialized] string looksDrawn;
@@ -1082,14 +1080,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (CloudFluff.Strength >= 1f && CloudFields.Made)
         {
             overcastMost ??= new byte[cells];
-            System.Array.Clear(overcastMost, 0, cells);
-            WeatherMapBake.GatherOvercast(bake.drawn, overcastMost);
+            System.Array.Copy(bake.overcast, overcastMost, cells);
             if (mapBlend.FromShown) WeatherMapBake.GatherOvercast(mapBlend.FromWeather, overcastMost);
             WeatherMapBake.Plain(tops, storm, rain, overcastMost, ceilingShare, ceilingAcross, plainPx);
         }
         else System.Array.Clear(plainPx, 0, cells);
         dampPx ??= new float[cells];
-        WeatherMapBake.Damp(bake.drawn, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
+        System.Array.Copy(bake.damp, dampPx, cells);
         if (mapBlend.FromShown)
         {
             dampWas ??= new float[cells];
@@ -1112,6 +1109,40 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetT(CeilingsId, ceilings);
     }
 
+    [System.NonSerialized] WeatherGathered gathered;
+
+    bool Gathered(Vector2 at, double now, out double then)
+    {
+        then = now;
+        using var cost = Cost.Of("Sky.Cells");
+        if (held != null)
+        {
+            held(at, systems);
+            return true;
+        }
+        if (!Application.isPlaying || region == null || GameClock.FramesFixed)
+        {
+            WeatherCells.Now(seed, now, Pace.Settings, at, systems, hourShift: Shift);
+            return true;
+        }
+        gathered ??= new WeatherGathered();
+        if (gathered.Begun && !gathered.Done) return false;
+        if (gathered.Gathers(seed, now, Pace.Settings, at, Shift))
+        {
+            then = gathered.Weather;
+            gathered.Land(systems);
+            return true;
+        }
+        if (gathered.Begun)
+        {
+            gathered.Forget();
+            WeatherCells.Now(seed, now, Pace.Settings, at, systems, hourShift: Shift);
+            return true;
+        }
+        gathered.Begin(seed, now, Pace.Settings, at, Shift);
+        return false;
+    }
+
     void StartRegion(Vector2 at, Vector2 drift)
     {
         float texel = MapSize / RegionTexels;
@@ -1119,8 +1150,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
         bakeRow = 0;
         if (bake == null || bake.Busy) bake = new WeatherMapBake();
-        bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems);
-        bakeAway = Application.isPlaying && region != null && force == null && !GameClock.Scripted;
+        bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems, CloudFluff.Strength <= 0f, force, forcedAt ??= ForcedAt);
+        bakeAway = Application.isPlaying && region != null && !GameClock.Scripted && (force == null || !GameClock.FramesFixed);
         landWhenDone = bakeAway && !GameClock.FramesFixed;
         if (bakeAway) bake.BakeAway();
         LandClouds(at);
@@ -1143,7 +1174,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float texel = MapSize / RegionTexels;
         if (landWhenDone && bake.Busy) return;
         int end = landWhenDone ? RegionTexels : Mathf.Min(RegionTexels, bakeRow + rows);
-        if (!bakeAway) bake.Rows(bakeRow, end, force, forcedAt ??= ForcedAt);
+        if (!bakeAway) bake.Rows(bakeRow, end);
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;

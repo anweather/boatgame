@@ -818,6 +818,12 @@ and the sailing word follows once in brackets.
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
   **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
+**Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
+: Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its
+  steps, green over the heap below. A **fresh scar** (`FreshScar`), one in thirty **stretches** of cliff some 40 m long (one in fourteen at the Evening
+  Door), is pale and sharp, dust on its ledges, its **bare heap** grey below it and blocks flung out over the beach. It is the sign of a danger (D2): more
+  comes down from it, so do not stand or anchor under it. A **facet** is the flat face one block left in it.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
@@ -1017,6 +1023,12 @@ and the sailing word follows once in brackets.
 : The red line of the way a boat has sailed with someone aboard (#1665, `ChartTrack`): one a boat, told apart by her
   stroke and her small picture at its end; one who is aboard no boat leaves footprints of their own. A **leg** is a
   stretch of it drawn without lifting the pen. The arrow at an end is the way of whoever holds the chart. Not a storm track.
+
+**Last sure place**, and a **company** (on the chart)
+: With `-no-arrow-at-sea` (#1670, `ChartCrew`): the players near each other are a company, and it is **sure** of its place
+  while one of them sees land the chart knows, or stands ashore. Else the chart keeps its last sure place, small and
+  pale, with the hour and the heading, and what they sail and see is **held back** until they are sure again. The loop
+  drawn round the island that told them is the **known-again loop**. Not a goods-carrying company.
 
 **Chart's span** and its **redrawing**
 : How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
@@ -2249,6 +2261,10 @@ and the sailing word follows once in brackets.
   alone it gives the near map, the **verge** (the grass brought to the earth's ragged edge), the earth by its ground,
   the stones, and the path's far look as one worn line. The hill path is the first made by it.
 
+**Dry things** (a raft's)
+: What burns on a raft (#1592, `RaftFire`, `DryCargo`): her sail, her halyard and sheets, a mat, and dry cargo. Her logs and mast are wet: they
+  blacken and never burn, and the black on the logs wears off. The **bailer** is the jar she carries to throw water with.
+
 **Patch** and **skin** (a boat's, a building's)
 : A small square of one material on a thing's surface (D38): about 25 cm on wood, 50 cm on a sail. Each is dry,
   damp or soaked, and may be warm, smoking, scorched, burning or burnt through; fire passes from patch to patch by
@@ -2632,6 +2648,11 @@ and the sailing word follows once in brackets.
   red); no two in a world are alike. The seed says which group has which place. Not the **pointers**, which are the pole
   star's own.
 
+**Evening star**
+: The one light of the night sky that wanders (#1715, `EveningStar`, with `-many-stars`): brighter than any star, never flickering,
+  always near the sun. In a world's first weeks it stands in the west after sunset; then it is lost for some days and stands in the east
+  before dawn, once round in 30 days. The home village calls it **the Lamplighter**: it is lit before the lamps are.
+
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's
   dock, up the starting wind: about six minutes under sail.
@@ -2915,6 +2936,13 @@ and the sailing word follows once in brackets.
 **Weapon**
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
+
+**Heave**, **pulled up** and **half in the water**
+: A raft on the sand (#1705, behind `-pulled-up`). Two hands on her and a walk heave her: she comes in tugs, the sand
+  hissing, a groove behind her, quicker with two and slower with wet logs. Pulled up is when her lower end lies clear
+  of the wash: she drops into place with a thud, the hands come off, and only hands move her again. Half in the water,
+  each wave that lifts her knocks her logs and slips her a hand's breadth, a minute at least before the sea has her;
+  then she goes **round** the island's shore to sand one can walk to, her sail loose.
 
 **Harpoon gun**
 : The ship's mounted weapon (D24, B297): a big crossbow on a swivel at her bow, taken by a hand as the wheel is

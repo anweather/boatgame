@@ -55,7 +55,7 @@ public static class HomeHouseholds
         if (plan.layout.shed < 0) return;
         var shed = plan.huts[plan.layout.shed];
         int k = 100;
-        foreach (var w in ShedThings(plan, shed)) Lay(plan, shed, w, k++);
+        foreach (var w in ShedThings(shed)) Lay(plan, shed, w, k++);
     }
 
     static float U(HomeVillagePlan plan, int hut, int k) => Seeded.Unit(plan.site.seed, hut * 61 + k, Salt);
@@ -264,7 +264,7 @@ public static class HomeHouseholds
         }
     }
 
-    static IEnumerable<Want> ShedThings(HomeVillagePlan plan, HomeHut shed)
+    static IEnumerable<Want> ShedThings(HomeHut shed)
     {
         yield return new Want { kind = ThingKind.Paddle, at = shed.World(new Vector2(shed.wide * 0.5f + 0.25f, -1.5f)), turn = shed.doorTo + 90f, use = YardUse.Leant, onWall = true, why = "paddles against a post of the canoe shed" };
         yield return new Want { kind = ThingKind.Paddle, at = shed.World(new Vector2(shed.wide * 0.5f + 0.25f, -1.2f)), turn = shed.doorTo + 92f, use = YardUse.Leant, onWall = true, why = "its pair" };

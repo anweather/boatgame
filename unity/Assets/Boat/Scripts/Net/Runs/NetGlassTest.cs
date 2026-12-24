@@ -1,27 +1,20 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // The glass pressed with two players (net.mjs glass, -net-test-glass): once both are in, the host makes the raft with both aboard and presses the glass four times, 20 s apart, logging NET GLASS.
-public class NetGlassTest : MonoBehaviour
+public class NetGlassTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-glass", go => go.AddComponent<NetGlassTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-glass", go => go.AddComponent<NetGlassTest>());
 
-    bool on = true;
     float testAt;
     int glassStep;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {
         using var cost = Cost.Of("NetGlassTest.Update");
         if (Net == null) return;
-        if (on && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip && glassStep < 6)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip && glassStep < 6)
         {
             if (glassStep == 0) { glassStep = 1; testAt = GameClock.Time + 6f; }
             else if (GameClock.Time >= testAt)

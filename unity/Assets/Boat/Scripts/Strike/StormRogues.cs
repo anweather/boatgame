@@ -24,8 +24,6 @@ public static class StormRogues
             Z = z;
             Time = time;
         }
-
-        public long Key => unchecked(I * 73856093L ^ J * 19349663L ^ N * 83492791L);
     }
 
     public static bool In(int seed, long i, long j, long n, out Rogue rogue)

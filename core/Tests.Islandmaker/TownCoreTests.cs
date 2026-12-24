@@ -27,7 +27,7 @@ public class TownCoreTests
         foreach (var p in rows)
         {
             Assert.IsTrue(TownCore.InCore(plan, p.at) || p.street != null && p.street.main, $"a row's {p.type.name} at {p.at - plan.market} is in the core or on the main street");
-            if (CityPlans.Home(p)) Assert.LessOrEqual(CityLayouts.FrontOff(plan, p), plan.Rules.buildingLine + 1e-3f, $"a row's {p.type.name} at {p.at - plan.market} fronts at the building line");
+            if (CityPlans.Home(p)) Assert.LessOrEqual(CityPlotRules.FrontOff(plan, p), plan.Rules.buildingLine + 1e-3f, $"a row's {p.type.name} at {p.at - plan.market} fronts at the building line");
         }
         foreach (var p in plan.plots)
             foreach (var q in plan.plots)

@@ -123,6 +123,13 @@ public static class SailorSums
 
     public static Vector3 SwimKnees(Quaternion lie, bool dived) => lie * new Vector3(0f, dived ? -1f : -0.3f, dived ? 0.2f : 1f);
 
+    public static (Vector3 at, Vector3 outward) RimBy(Vector3 local, float halfWide, float halfLong)
+    {
+        float x = Mathf.Clamp(local.x, -halfWide, halfWide), z = Mathf.Clamp(local.z, -halfLong, halfLong);
+        bool end = Mathf.Abs(local.z) - halfLong > Mathf.Abs(local.x) - halfWide;
+        return end ? (new Vector3(x, 0f, Mathf.Sign(local.z) * halfLong), new Vector3(0f, 0f, Mathf.Sign(local.z))) : (new Vector3(Mathf.Sign(local.x) * halfWide, 0f, z), new Vector3(Mathf.Sign(local.x), 0f, 0f));
+    }
+
     public static Vector3 HandAhead(Vector3 head, Quaternion facing, int i) => head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
 
     public static Vector3 WalkPose(Vector3 head, Vector3 stood, Quaternion turned, float stroke, float moving, Vector3[] feet)

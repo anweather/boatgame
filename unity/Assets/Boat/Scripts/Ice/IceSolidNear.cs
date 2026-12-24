@@ -32,11 +32,11 @@ public static class IceSolidNear
     public static void WallRuns(float middle, IReadOnlyList<float> xs, float half, List<(int lo, int hi)> into)
     {
         into.Clear();
-        int last = IceWall.Columns - 1;
+        int last = IceStrip.Columns - 1;
         for (int i = 0; i < xs.Count; i++)
         {
-            if (Mathf.Abs(World.Toward(middle, xs[i])) > IceWall.Span - half) continue;
-            int lo = Mathf.Max(0, IceWall.ColumnOf(middle, xs[i] - half)), hi = Mathf.Min(last, IceWall.ColumnOf(middle, xs[i] + half));
+            if (Mathf.Abs(World.Toward(middle, xs[i])) > IceStrip.Span - half) continue;
+            int lo = Mathf.Max(0, IceStrip.ColumnOf(middle, xs[i] - half)), hi = Mathf.Min(last, IceStrip.ColumnOf(middle, xs[i] + half));
             if (hi > lo) into.Add((lo, hi));
         }
         into.Sort((a, b) => a.lo.CompareTo(b.lo));

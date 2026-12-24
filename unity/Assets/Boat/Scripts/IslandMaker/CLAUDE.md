@@ -16,6 +16,18 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 
 ## Its face
 
+- **Which file a city's step is in** (#1699): `CityLayouts` holds only the order. Roads `CityRoads`, `CityPatterns` (each theme's shape), `CityForks`,
+  `CityStreetEnds`, `CityKnits`; the ground they take `CityWork` over `CityCells`; buildings `CityGreatGround`, `CityTrades`, `CitySpots`, `CityHousing`, `CityYardHomes`,
+  `CityStandings`, `CityWorkshops`, `CityLandings`; put right again `CityFronting`, `CityRehoused`, `CityPlotRules`, `CityRowFill`, `CityOnTheBeds`; named and
+  furnished `CityWords`, `CityFurnishing`; meetings `CityMeetings`, `CityPlaces`, `CitySquares` (`CitySquareFit`, `CitySquareStreets`, `CitySquareFronts`); joins `CityJoins`, `CityMending`,
+  `CitySquareEnds`, `CityHooks`, `CityCornersInside`; the wall `CityWalls` (its order), then `CityWall*`, `CityLandGate` and `CityWatchtowers`; the land round it `Hinterland`,
+  `HinterlandMaker`, `HinterlandVillages`, `HinterlandFields`, `HinterlandShares`.
+- **Where a people's kit is** (#1699): the great city's `<People>Kit` (bone, chalk, hulks, salt, giant) is its catalog and
+  names, kind by kind, the `<People>City...` file that makes it (`BoneCityHouses`, `ChalkCityWorks`, `HulkCityHulls`); what
+  they share is `...CityParts`. Its landing quarter's `...LandingKit`/`...QuarterKit` and `...Works` call one file a subject
+  (`BoneTownQuay`, `ChalkStreets`, `SaltHill`, `GiantLandingShell`), and its things one method a trade (`HulkWorkThings`,
+  `GiantWorkThings`, `SaltTradeThings`, `BoneHomeWork`). A town's network of ways is `Grounds/TownNet`, a ground kept by the
+  metre `Grounds/MetreGrid`. The one-line forwards in `BoneKit`, `HulkInside`, `SaltParts` and the rest keep names other files use.
 - **A household's things** (C146): `City/Things/`, the furniture kit: `ThingKind` (the catalog), `ThingBody` (the one
   rule of sizes), `ThingKit.Make(kind, variation, wall)` (a `ThingRecipe` of `ThingPart`s), `ThingMesh` (its triangles);
   `ThingKitTests`, drawn by `things-kit <folder>`. The detail: `../../../../docs/building-kit.md`, "A household's things".
@@ -531,7 +543,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `CityThemes.NearestTakes` makes the city nearest home, not the giant's or the hulks', `WorldSites.GameSeedsNearestCity`
   (bone), trading kinds with any city that held it: C67, the owner's answer "Put a bone city near the start", so seed 1's
   Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed keeps what the fit gives,
-  `GameSeedCityTests`). Before `Houses` leaves its spare plots open (C67), `CityLayouts.OffCliffs` takes out a house whose ground a street
+  `GameSeedCityTests`). Before `Houses` leaves its spare plots open (C67), `CityRehoused.OffCliffs` takes out a house whose ground a street
   laid after it (an infill round's back lane) has banked into a cliff, the houses are filled in again (`Infill`, up to `InfillRounds` times) and a last sweep follows, and once more last in `Lay`. A street the last sweep took a house from and left with over a third of its houses of one form (C74) has one of that form's houses laid wider for another form that keeps the rule (`FormsAgain`, `Widen`: into the room beside it, standing as any plot, off a cliff, the water, the furniture, its doorway and the wall), the outermost first; only where none can is it given to the open plots (`CityOpen.Open`), and the city builds as many again on open plots by the form rule (since the sweep moved into the house rounds the last sweep takes no house from the four bone cities, so none is laid wider). A theme's fit is its biome's weight times its landform's (and, for
   the hulks, its reef's). `WorldSites.names` names every island of a world in the loop prototype's way (`CityNames.For`,
   the port of `tools/loop/rules.js` `nameFor` on `Seeded.Loop`, its hash; cities first, then the rest by key, a
@@ -618,7 +630,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `RiksWoodsAreGrownAndItsOpenGroundKeptClearOfTrees` (long).
   **Whole fields and holdings (C96, the user: "Smooth them first"):** the hinterland's field patches lay whole plots
   in straight rows, kept in `Hinterland.plots` (`FieldPlot`, none over another, a half plot where a whole one will not
-  go, found by `PlotAt` on a 16 m grid; one `FieldPatch` with `plotted` stands for them all in `IslandShape.fields`) (`FieldPatch.Whole`, `Hinterland.Lays`: its middle inside the patch and its middle and four corners on the
+  go, found by `PlotAt` on a 16 m grid; one `FieldPatch` with `plotted` stands for them all in `IslandShape.fields`) (`FieldPatch.Whole`, `HinterlandFields.Lays`: its middle inside the patch and its middle and four corners on the
   farmland, so a field's edges are the plot's own straight lines, never the 8 m cells; no bend along its rows), its
   hedge round all four sides, and the slope is not asked point by point (the farmland is already gentle); a garden is
   drawn as beds only where its whole holding lies on the gardens (`Hinterland.WholeGarden`, holdings staggered row by
@@ -705,7 +717,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   with workshops (`MainFilled`, `TownCore.Rows` and `Gaps` outside the core) and trades its homes for workshops
   (`MainShops`), and last gives each street its order's floor (`CityStreet.floor`, `CityMainStreet.Floors`), which play
   draws (`CityPaving.SurfaceOf`). The wall leads a lane's crossing on no major road round outside it to a major road's gate
-  within `FoldGates` (`CityWalls.ToTheMainRoads`; `GatesOffTheMainRoads`, `MainRoadsUngated`). The rows' measure leaves out a
+  within `FoldGates` (`CityWallRoads.ToTheMainRoads`; `GatesOffTheMainRoads`, `MainRoadsUngated`). The rows' measure leaves out a
   lane's metres beside the market's stalls and troughs and the small squares (`CityRows.Unhoused`), and the row filler first
   draws a row house standing back off a gap to the building line (`TownCore.Closer`), then fills each gap (`Gaps`). Tonos:
   the main street 326 m, 94% on it, 10 m, fronted 32% (11% before) and 71% of that by shops and works; 6 gates, all on major
@@ -717,11 +729,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   settled, `OutAndBackIn` reads the city's streets outside the line (a point every 2 m, joined where an end comes within
   their half widths and `JoinWithin` of another street, or onto a square or place outside), takes off every branch that
   ends outside (a leaf at a time), and keeps each network left that reaches the line at two crossings or more
-  (`LoopGatesApart` 20 m apart), one of them on a run; one over `CityJoins.OutsideMost` (60 m, longer than C98's corner,
-  which `CityJoins.InsideTheWall` still cuts) is taken in: the line laid again with its streets as built ground and the
+  (`LoopGatesApart` 20 m apart), one of them on a run; one over `CityCornersInside.OutsideMost` (60 m, longer than C98's corner,
+  which `CityCornersInside.InsideTheWall` still cuts) is taken in: the line laid again with its streets as built ground and the
   outlying things within `LoopTakeClose` (30 m) of it, or of one so taken, taken back in (`TakeIn`), kept only where the
   streets (the island's paths too) then cross the line fewer times (`Crossings`), else put back as it was; up to
-  `LoopPasses` (3). `CityWall.loopsIn` counts them, `CityWalls.RoadsOutAndBackIn` counts what is left. Tonos: Riru
+  `LoopPasses` (3). `CityWall.loopsIn` counts them, `CityWallLoops.RoadsOutAndBackIn` counts what is left. Tonos: Riru
   Street's loop south-west (out at one gate and in by two, with Hamu Street's end, through a square outside) and Nilonen
   Street's north-east (through the lean-to cottages outside) taken in; 6 gates to 1 (Hamu Street's, to the summit's mill
   and the island's path west), the bank 1,829 to 1,673 m, homes outside 23 to 1; the main street as before. Seed 24's
@@ -768,7 +780,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`CityPlanRules.landmarks`, the guide's); trees and the giant caps are left out. `CityLandmarks.Lay`, in `Lay` after
   `Gardens`: a city whose rules name a `second` (cone, salt, stilt, caps, cliff) and where over `BlindMost` (15%) of the
   streets, or the quay, the market or a gate, see none, gets that building where the most of the blind places see it, up to
-  `Most` (4), on an open plot that holds it, else free ground beside a street (`CityLayouts.StandsClear`): no street or house
+  `Most` (4), on an open plot that holds it, else free ground beside a street (`CityPlotRules.StandsClear`): no street or house
   moves. Every kit's great building stands `GreatLeast` (15 m; afloat 12). `Lay` lays a city again, its great building
   on other ground (`GreatElsewhere` 60 m off, `GreatLays` 3 times, till a major road
   reaches it), where the plan dropped it (Kath, Nelor and Nir had
@@ -784,13 +796,13 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   San Street was cut back 10 m to mitre with Ril Street and its rib hall fronted no street); a dead end the mend stretched
   past `DeadEndMost` is cut back to it at its free end (`DeadEndsHeld`, after `Mend`: Mawas's Toki Lane, 120.15 m); a row of
   homes the wall leaves outside, apart from its line and from the main ground, is a **suburb** (C99, the user: "Mawas's west row
-  STAYS OUTSIDE the wall as a suburb and keeps its play green"): `CityWalls.Suburbs`, first in `OffTheWall`, counts as outlying
+  STAYS OUTSIDE the wall as a suburb and keeps its play green"): `CityWallOutside.Suburbs`, first in `OffTheWall`, counts as outlying
   (`wall.outside`, `outsideAreas`) every plot outside the wall and more than its room and `BeyondReach` off its
   line, in a group (within `Close` of each other) of `SuburbHomes` (4) homes or more, and every area within `Close` of one,
   so its homes stay where the plan laid them and its green is kept (`plan.suburbs`; Mawas's west row: greens 5 to 6, homes
   outside 7 to 30); last in `Lay`, a street front with open plots and no building gets one built on again inside the
   wall or loses its open plots outside it (`NoFrontWhollyOpen`, Mawas's Manor Lane);
-  a wall's end carried to the shore takes no way whose last stretch runs along the water (`CityWalls.AlongTheShore`, the
+  a wall's end carried to the shore takes no way whose last stretch runs along the water (`CityWallShore.AlongTheShore`, the
   test's own measure: within `ShoreClear` of the water a metre must close on it by `ShoreFall`), trying the next cheapest,
   then the terraces, then a cliff top ("every way runs along the shore": Rik's south-west end, which went 62 m down four
   terraces along the shore, now ends in a cliff-top tower as it did at 12 m); a street whose very last piece drops off a
@@ -811,7 +823,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   downwind, a fifth high, dry and upwind.
 - **Names and signs:** the city's name is on its quay (and over the gate of each major road through its wall, C52), with its mark; a named
   main or side street's name at its two ends (C37, the user's answer: a lane keeps its name, said in directions, with no
-  sign; `CityLayouts.Signed`); each open shop's sign carries its picture and its name ("Kalinol's chandlery", a sail);
+  sign; `CityWords.Signed`); each open shop's sign carries its picture and its name ("Kalinol's chandlery", a sail);
   the great building carries the mark only; quarters are named but carry no sign (people say them). The street furniture
   is `plan.furniture` by kind: a well-head in the market, its stalls, troughs, bollards along the quay, lamp posts every
   25 m and benches every 60 m along the major roads, and the theme's own (rope lifts, lanterns, mooring piles, ladders).
@@ -821,7 +833,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   mooring (`MooringClear`), a walled building (`Open`: one that holds water, or the market's hall, is not walled) or
   `Apart` of another piece; slid along its line up to 8 m first, then stepped off. A lamp or bench is tried on its side,
   the other side, then a metre further out each time up to `KerbPast` (8 m), and left out where none is clear (81 to 100%
-  of their places laid; a hulk's ladder beside its door). **By each inn (K36, the owner's answer "Yes, tables outside"):** `CityLayouts.InnYard`, last in
+  of their places laid; a hulk's ladder beside its door). **By each inn (K36, the owner's answer "Yes, tables outside"):** `CityFurnishing.InnYard`, last in
   `Furnish` (so nothing else moves): up to `InnTables` (3) tables (`inn table`, each with an `inn bench` either side,
   `InnBenchOff` 0.75 m, facing it) before the inn's door in two rows (`InnFromWall` 2.2 m and 2.4 m on), `InnAlong` 3 to
   10.5 m either side of the doorway, else along its sides; each table and bench clear by `CityClear.Free` and of the
@@ -858,7 +870,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   by a **works spur** (a major road from the major roads, kept only if the majors stay one) where it lies off them, or
   stated in `plan.absent` with why; the fish landing may stand wholly on the beach (`BuildingType.wades`). Every theme
   has a yard (the grid's mending slip, the caps' root slip and the cliff's cave slip added), the giant's its floating
-  pontoon since C37 (`CityThemes.Pontoon`, `BuildingType.floating`: laid by `CityLayouts.Pontoon` on the floating quay's
+  pontoon since C37 (`CityThemes.Pontoon`, `BuildingType.floating`: laid by `CityTrades.Pontoon` on the floating quay's
   line, its head 2 m out from the landing, not on the ground grid; `yardInstead` is left for towns). Every building type names its kit recipe (`BuildingType.kit`, `kitCity`;
   `CityThemes.HasRecipe`); since C36 a recipe of its own name (`CityThemes.OwnRecipe`), or one it is merged into where two
   types are one building (`==` in the kit line, `CityThemes.SameAs`). A yard is 16 x 40 (`YardWide`, `YardDeep`) and
@@ -873,7 +885,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   2 m, streets joined where they meet within their half widths and `JoinWithin`, every street at the market joined across
   it; the island's own paths count where they come within `ReachShare` 1.5 of the radius): its `PiecesApart`, `Gap`,
   `HomesApart`, `Walk` and `DoorRatios` (600 pairs of dwelling doors 30 m or more apart, by the streets over the
-  straight line; `Middle`, `Share`). `CityLayouts.Rungs` lays **cross lanes** where the walk round from a street to the
+  straight line; `Middle`, `Share`). `CityKnits.Rungs` lays **cross lanes** where the walk round from a street to the
   next beside it is over `RungDetour` (1.6) times the line across (plus `RungSlack`), each `RungApart` (35 m since C37, 45 before) or more
   from the last between the same two streets: on open ground after `JoinEnds` and in each round of `Infill` (only from
   that round's new streets), then through the house rows at the end of `Houses` (`Through`: a lane may move up to
@@ -921,7 +933,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   A yard (not the giant's pontoon or the hulks' breaking yard, which float) is placed with its back to the sea
   (`CityYard.Slips`: its head on land no higher than `HeadMost`, the middle of its plot on land (`OnLand`), and the run of
   its ways and `Beyond` past them all sea and free; `KeepRun` keeps that water clear of later plots), first by the old
-  places, then anywhere along the city's shore (`CityLayouts.YardOnShore`: from three points every 3 degrees, turned up to
+  places, then anywhere along the city's shore (`CitySpots.YardOnShore`: from three points every 3 degrees, turned up to
   40 degrees); a yard's plot is exempt from `Fits`' wet and rise rules, as its slip grades it. At the end of the laying
   (before `CityShore.Raise`) `CityYard.Lay` makes `plan.slip` (`CitySlip`) and lays its ground as an `EarthworkKind.Slip`:
   the head at the quay's height or over it, the bed along the plot at `BedGrade` (1 in 24; to `BedSteepest` 1 in 9 where
@@ -976,9 +988,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `CityJoins.Joint` or `LaneJoint`, play's `CityPaving.Joint`); a quay landing left off its street moved onto it; a
   demoted major road narrowed to its new rank (`JoinMajors`). `plan.joins` (`CityJoins.Said`) says what was done and
   why each square was laid. **No street doubles back (C90):** after the ends' passes, and again once the wall and the
-  last houses are laid (before the street beds), a street corner within `CityJoins.HookReach` (20 m) of an end, or its
+  last houses are laid (before the street beds), a street corner within `CityHooks.HookReach` (20 m) of an end, or its
   first or last corner, that turns back over `HookBack` (120 degrees; `GateHookBack` 90 within `GateWithin` 40 m of a gate) is
-  taken out (`CityJoins.Unhook`, `said.unhooked`), but not on a major road (its end may be what reaches the great
+  taken out (`CityHooks.Unhook`, `said.unhooked`), but not on a major road (its end may be what reaches the great
   building) nor where the piece left would climb over `HookSteepest` (2) times the street's grade (it would run down a
   terrace's face), and where taking it out would leave a building other than a home fronting no street, the street ends at
   that corner instead (`LeavesAFrontless`, `EndsAtTheCorner`; C107: Tonos's burial ground so lost Nes Street's end, 15 m
@@ -987,15 +999,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   street is taken off (`LoopsByAGate`, `ServesNothing`: seed 25's Rith Lane, #832); every walled city is held to it by
   `CityWallTests.NoStreetTurnsBackByAGate` (`docs/design/studies/C90/`). **No road goes out of one gate and back in by another (C98):** where the wall's
   line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
-  and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
+  and comes back within `CityCornersInside.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
   the run carried on to the shore across their corner), the corner is cut by a straight piece inside the wall
-  (`CityJoins.InsideTheWall`, right after the wall is laid): each side cut back `CutBackLeast` to `CutBackMost` (8 to
+  (`CityCornersInside.InsideTheWall`, right after the wall is laid): each side cut back `CutBackLeast` to `CutBackMost` (8 to
   40 m) past its crossing, the bends rounded (`RoundMost`, 8 m) and two streets joined in the middle of the new piece, in
   line; taken only where it keeps `WallRoom` (1 m) past the wall's face, touches no plot, leaves every plot of those
   streets within `FrontLoss` (3 m) of its old frontage, and every street that ended on the old corner ends on the new one
   (cut back where it now crosses it, or carried on up to `MeetReach`, 15 m), a small square laid where one now meets it
-  at under 60 degrees; then the gates are laid again (`CityWalls.Regate`). `said.cornersIn` and `cornersLeft`. The `level`
-  tool counts the corners left outside (`CityJoins.CornersOutside`) and the major roads bending back over 90 degrees
+  at under 60 degrees; then the gates are laid again (`CityWallGates.Regate`). `said.cornersIn` and `cornersLeft`. The `level`
+  tool counts the corners left outside (`CityCornersInside.CornersOutside`) and the major roads bending back over 90 degrees
   (15 m either side) within 100 m of a gate, inside or outside the wall: Mawas's corner 1 to 0, the other four bone
   cities' plans unchanged (Perinen's Ril Road bends 96 degrees among its houses inside the wall). `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
@@ -1004,9 +1016,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   should probably be places of commerce or markets"; seeing the first pictures: "fix the cause"):** the rule. A main road
   joins two places the city needs joined (the quay and the market, the market and the great building, a gate and the
   market, a works and the roads, the theme's own shape); main roads meet only at a place (the market, a square, a well,
-  a shrine, a gate's yard, the great building's yard); no two fork under about `CityPlaces.SquareLeast` (60) degrees; a
+  a shrine, a gate's yard, the great building's yard); no two fork under about `CityMeetings.SquareLeast` (60) degrees; a
   meeting is a place sized to the roads; minor streets and lanes branch off main roads as C84 joins them; not a grid and
-  not greedy. **Where a road joins (`CityPlaces.Joiner`):** `From(p)` gives the joins for a road from `p`, cheapest
+  not greedy. **Where a road joins (`CityForks.Joiner`):** `From(p)` gives the joins for a road from `p`, cheapest
   first: the market's edge or a meeting already made (its distance times `PlaceLean`, 0.8) where the new arm leaves
   `SquareLeast` or more from every arm there (at the market, or where the two part inside its radius); the dead end of a
   major road (a works road run on, `p` ahead of its end); or a point of a major road where the line from `p` meets it at
@@ -1016,13 +1028,13 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   each failed try taken back: before, Mawas kept all twelve of the rib hall's failed tries as a fan of main roads), the
   joins of pieces of main road (`JoinMajors`, from a point of the piece that leaves it square or from its end), the bone
   city's road to the great building where it would leave the market at a slant (`ToTheGreat`) and the road out where it
-  would (`RoadOut`) are laid to them by `CityLayouts.Spur`: `SpurLead` (24 m) straight from the join, then by the way
+  would (`RoadOut`) are laid to them by `CityRoads.Spur`: `SpurLead` (24 m) straight from the join, then by the way
   finder, the whole taken back where it runs beside another major road away from its two ends (`Beside`). A plot no
   join serves tries the joins without that test, and only then, after every spot is tried, a major road's nearest point
   as before (`CityWork.nearestSpur`, counted in `plan.nearestSpurs`: Rik's spine slip by the market, 1; Mawas none).
-  `CityPlaces.Unfork` (after `JoinMajors`, and after `Ensure`) lays again, from its far end to another join, any spur or
+  `CityForks.Unfork` (after `JoinMajors`, and after `Ensure`) lays again, from its far end to another join, any spur or
   join (`CityWork.joining`, kept through `CityMajors.Apart`) that ends at a meeting where two arms part under 60 degrees,
-  kept only if the forks fall (`plan.unforked`). `CityPlaces.Find` reads every **meeting** (three or more arms of major
+  kept only if the forks fall (`plan.unforked`). `CityMeetings.Find` reads every **meeting** (three or more arms of major
   road leaving one spot: the ends and crossings gathered within `Gather` 24 m, the arms where the roads cross a circle
   `ArmsOut` 14 m past them; its angle the narrowest between two neighbouring arms). `CityPlaces.Reserve` keeps each
   meeting's circle from the houses once the majors are laid (after the first `CityMajors.Apart`); `CityPlaces.Lay`, once
@@ -1049,7 +1061,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   every street is held to the form rule (`FormsAgain`, the poor houses counted as houses: the joins give a street's
   plots to its joined pieces, so Nelo's Nino Cross and Perinen's Nilis Rib came over a third of one form), a house
   given to the open plots never the last of its street's front; after the wall, a house it crosses or comes within its
-  room of (`CityWalls.Crowds`, the room less `CrowdSlack`), not an outlying one, is taken off and an open plot inside
+  room of (`CityWallOutside.Crowds`, the room less `CrowdSlack`), not an outlying one, is taken off and an open plot inside
   built on again (`OffTheWall`, `plan.offTheWall`: Nelo 1, Zel 1, the rest none); after the last `Unhook`, a house a
   street runs across (`Across`, `CityPlanTests`' rule; a hairpin `Unhook` keeps where taking it out would climb a
   terrace, Rik's Favapar Rib) is taken off the same way (`OffTheStreets`, `plan.offTheStreets`); and the land gate's
@@ -1058,15 +1070,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Squares where a city's streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty
   terrible"; lay it as European city maps do; chalk's only, by its plan rules):** `CitySquares`, for a city whose
   `CityPlanRules` ask for them (`squareArms` 3, `squareRank` Minor, `squareArm` 3 m: chalk's; every other kind 0, so
-  nothing of it runs). `Find` is `CityPlaces.Find` over the streets of `squareRank` or above, kept where `squareArms` or
+  nothing of it runs). `Find` is `CityMeetings.Find` over the streets of `squareRank` or above, kept where `squareArms` or
   more arms meet. `Reserve` (before `Houses`) keeps each meeting's circle from the houses; `Lay` (after `Hallow`) lays
   each meeting off the market as a **sarsen square**, a place of use `CityPlaces.Sarsen` named "... Stone"
   (`CityPlaces.Put`, so its houses and open plots are taken off as a place's are; a place already there is turned into
-  one and keeps its name's stem), its radius `RadiusFor`: `squareArm` an arm, at least `CityPlaces.RadiusFor`, at most
-  `Most` (`GreatestShare` 0.8 of the market's, under `CityPlaces.MostRadius`), so the market is the greatest. `Front`
+  one and keeps its name's stem), its radius `RadiusFor`: `squareArm` an arm, at least `CityMeetings.RadiusFor`, at most
+  `Most` (`GreatestShare` 0.8 of the market's, under `CityMeetings.MostRadius`), so the market is the greatest. `Front`
   (after `HousedAgain`) trades a home on a square's edge (`Fronting`: within `FrontReach` 6 m of it) with the nearest
-  workshop off every square whose plot fits each (`Swap`: the plots' ground swapped, the buildings kept). `CityLayouts.Squared`,
-  after `Sign` (before the waterfront is raised) and again last before `StreetBeds.Lay`, `Cut`s every street (not a
+  workshop off every square whose plot fits each (`Swap`: the plots' ground swapped, the buildings kept). `CityRehoused.Squared`,
+  after `Sign` (before the waterfront is raised) and again last before `StreetBedLaying.Lay`, `Cut`s every street (not a
   bridge, the island's own way, nor a street the waterfront is raised along) that runs into a square or the market,
   at its edge (`Outside`; pieces under `LeastPiece` dropped, and of two pieces of one street that would
   lie on one another the shorter, `Apart`; the plots, stairs, gates, `CityWork.joining` and the street's corner signs
@@ -1078,7 +1090,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   reaches (`CitySquares.Fronts`). A house built on an open plot late (`HousedElsewhere`, `OffCliffsAtTheEnd`) keeps
   clear of a thing of the street's furniture at its door (`AtItsDoor`), as of one in its plot. After the street beds,
   a cliff-top tower whose foot a bed's cut face made unsafe is searched for again from its end
-  (`CityWalls.CliffTopsOnTheGroundAsLaid`; Lor's, seed 24, beside Keho Lane). `Furnish` stands a sarsen (`CitySquares.Stone`) at the middle of each square and of
+  (`CityWallCliffTops.OnTheGroundAsLaid`; Lor's, seed 24, beside Keho Lane). `Furnish` stands a sarsen (`CitySquares.Stone`) at the middle of each square and of
   the market, its well-head then `WellOut` 0.4 of the market's radius off the middle (`FurnitureOf`: the sarsen, and
   benches facing it in the gaps of 60 degrees or more); play draws it as a magenta block of `KitBuildings.MissingSize`
   until chalk's round draws it. The same rules data narrows chalk's lanes (`laneHalf` 1.2, 2.4 m; bone's 1.5) and gives a
@@ -1089,21 +1101,21 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   for byte the same. Tests
   `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
 - **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
-  rules, so bone's plans are unchanged to the byte):** `CitySquares.Trade` (after `Front`, and again after the last
+  rules, so bone's plans are unchanged to the byte):** `CitySquareFronts.Trade` (after `Front`, and again after the last
   `Squared`) makes every home still on a square's edge (`Fronting`) the kit's workshop (`edgeTrades`); the homes lost are
   made up by `CityPlans.Households`, which gives a home up to `mostHouseholds` (2) households until the plan's
   `housesWanted` are housed (`HouseholdsWanted`, `HouseholdsAHome(homes, wanted, first)`: the tall houses first). A house
   is `Tall` (`tallFloors` 3) only on a plot at least `tallDepth` (16 m) deep and, with `tallMiddleOnly`, of middle
-  standing, so the high quarter's and shallow plots' flint houses stand two. Every home's front (`CityLayouts.Face`) stands
+  standing, so the high quarter's and shallow plots' flint houses stand two. Every home's front (`CityPlotRules.Face`) stands
   within `buildingLine` (2 m) of a street's or a square's edge (`FrontOff`): after the last `Squared` a home beyond it is
   housed elsewhere (`OffTheLine`, `plan.offTheLine`), and no open plot off the line is built on again (`OnTheLine` in
   `HousedAgain`, `HousedElsewhere`, `OffCliffsAtTheEnd`, `FrontsBuiltAgain`, `NoFrontWhollyOpen`). In `OnTheBeds` a home
   whose ground stands more than `doorStep` (0.5 m) over the street at its door (`DoorHeight`: the nearest bed or levelled
   square) is set down to it on a plot bed (`OverItsDoor`, `plan.doorsSetDown`), and one whose street stands more than that
   over its floor has its floor raised to it (`plan.doorsRaised`; play carries it down to the ground). A square is laid no
-  wider than keeps its ground within `squareRise` (2 m) (`CitySquares.Fitted`, `Spread`, down to its roads' ask), and
-  `StreetBeds.Lay` levels it at its `top` (`StreetBeds.Top`: of the heights of the streets ending on its edge and of
-  `CitySquares.Level`, the middle of the most of its ground within `squareRise` of one height, the one most ends lie within
+  wider than keeps its ground within `squareRise` (2 m) (`CitySquareFit.Fitted`, `Spread`, down to its roads' ask), and
+  `StreetBedLaying.Lay` levels it at its `top` (`StreetBedLaying.Top`: of the heights of the streets ending on its edge and of
+  `CitySquareFit.Level`, the middle of the most of its ground within `squareRise` of one height, the one most ends lie within
   `MeetMost` of, then most ground within `squareRise` of; never under the shore's line, `CityShore.Line`;
   `StreetBeds.Level`, `Stepped`): over its disc the ground within `squareRise` of the top is cut or filled to it and the
   rest stepped `squareStep` (0.5 m) a step (no ground over the line stepped under it), banked beyond its edge at `Bank`,
@@ -1115,9 +1127,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   off the line, 129 set down, 34 raised); 6 of its 20 squares level whole, the rest 6% (Sanek Stone) to 90% level and stepped or banked over the rest; the island's own main street
   ends on the squares' edges since C115. Tests `CityCorridorsTests` (long). Pictures
   `docs/design/studies/chalk-city/` (C114).
-- **The main street from the landing ends at the squares' edges (C115):** `CitySquares.Cut` cuts the island's own main
+- **The main street from the landing ends at the squares' edges (C115):** `CitySquareStreets.Cut` cuts the island's own main
   street as the others (never dropping a piece of it by `Apart`: its switchbacks lie by one another), its pieces mapped to
-  the island's way (`CityWork.islandWays`); after `CityShore.Raise`, `CitySquares.Raised` raises that way (which stays
+  the island's way (`CityWork.islandWays`); after `CityShore.Raise`, `CitySquareStreets.Raised` raises that way (which stays
   whole in the ground) with its pieces, and to the shore's line within a square, held by `StreetBeds.Hold` until `Undo`.
   `CitySquares.Crossed` (in `Squared`'s passes) squares any crossing of two streets the cut leaves outside a square, and
   `Covered` (after `Squared` and after `CityJoins.Sweep`) takes up a small square a square covers or that stands on no
@@ -1140,7 +1152,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   house's width (`CityPlot.row`; `CityWork.Fits` lets a row's plot share a cell with its neighbour's, `Overlaps` keeps
   them off each other), its front at the building line, half a block deep (`DepthFor`), sliding `Slide` past a crossing.
   `Houses` counts the rows as laid; a row's plot is never opened, made a green or moved by a cross lane (`CityOpen`,
-  `Through`), is swapped with its row flag (`CitySquares.Swap`), and `Rank` takes the poor from the other homes first
+  `Through`), is swapped with its row flag (`CitySquareFronts.Swap`), and `Rank` takes the poor from the other homes first
   (`RowsLast`). A building moved to a street (`Moved`) is not stood with its door over the water. `CityRows.Fronted(plan,
   street, reach)` walks a street's two sides within the core a metre at a time (`Every`): a metre is measured unless
   another street, the market or a square meets it (`Met`), and fronted where a building's footprint stands within the
@@ -1149,19 +1161,19 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   fronted, 25% of 1,519 m of their sides (round 2, along the cross street: 17% of 1,942 m; develop: 6% of 1,146 m within
   10 m of the market's or a square's edge); 239 households in 239 homes, 5 plots open; the market's terrace holds 4 lanes,
   the rest of the core stands on other terraces. A cross lane is cut at each bank into a piece on each terrace, with a
-  terrace stair between (`CityPlan.bankStairs`, put in `plan.stairs` by `StreetBeds.Lay` and fitted as C100's; Tonos's one,
+  terrace stair between (`CityPlan.bankStairs`, put in `plan.stairs` by `StreetBedLaying.Lay` and fitted as C100's; Tonos's one,
   Falol Lane's, does not fit and is cut back). The inn is never taken from a row house; chalk's works are served again
-  after `CityPlaces.Unfork` (`Ensure`); a city with blocks that would leave no plot open leaves `KeptOpenLeast` (4) of its
+  after `CityForks.Unfork` (`Ensure`); a city with blocks that would leave no plot open leaves `KeptOpenLeast` (4) of its
   outskirts' homes open and sizes its households to the homes left (`HouseholdsSized`, `CityOpen.KeptOpen`).
   **Round 4 (the user, 2026-12-05: the 80% is the market's terrace's lanes' only; the other terraces keep detached
   houses):** `TownCore.Lay` keeps the lines of the lanes it laid on the market's terrace (`CityPlan.terraceLanes`: the
   contour lanes and the cross lanes' pieces there), and `CityRows.TerraceLanes` finds the plan's lanes lying along them
   at the end (`OnALine` 1.5 m, more than half their points: a laid lane is cut into pieces and renamed later). Last before
-  `StreetBeds.Lay`, `CityLayouts.RowsFilled` fills their gaps: `TownCore.Rows` again on each with a late check (off a
+  `StreetBedLaying.Lay`, `CityRowFill.RowsFilled` fills their gaps: `TownCore.Rows` again on each with a late check (off a
   cliff, a street, the building line, the wall, the furniture, the signs and the squares and places), from the house's
   width down to `RowFillNarrowest` (4.5 m) a metre at a time and down to `CornerShare` of its depth twice, an end row
   house's yard (all of its plot behind its building but `YardKept`) given up where that lets a house face the lane
-  beside it (`Yard`, `Trimmed`), never a home on a square's edge (`CitySquares.FrontReach`); then as many outskirts homes
+  beside it (`Yard`, `Trimmed`), never a home on a square's edge (`CitySquareFronts.FrontReach`); then as many outskirts homes
   left open as houses laid (`CityOpen.KeptOpen`, the houses first, then the lean-to cottages, the poor ranked again), those
   past it made the kit's workshops up to the workshops wanted (`WorkshopsWanted`), and the rest taken up again, each time
   the one whose loss leaves the terrace's lanes most fronted (`TerraceFronted`), so the households stay 239. A home built
@@ -1202,16 +1214,16 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   Pictures `docs/design/studies/chalk-city/` (C119).
   **Round 3 (the user, 2026-12-05: "a street from another terrace stops at its own terrace's edge and runs along it to
   where a stair fits; a square is levelled whole only where every such street has its stair, otherwise it stays
-  stepped"):** `SquareStairs.Lay`, in `StreetBeds.Lay` once a square's top is known: the square is first levelled whole
+  stepped"):** `SquareStairs.Lay`, in `StreetBedLaying.Lay` once a square's top is known: the square is first levelled whole
   (`StreetBeds.Level(..., whole)`: its whole disc at its top); a street ending on its edge whose height `OwnBack` (20 m)
-  back along it stands more than `StreetBeds.MeetMost` over the top is cut back to where it leaves its terrace and given a
+  back along it stands more than `StreetBedLaying.MeetMost` over the top is cut back to where it leaves its terrace and given a
   terrace stair down to the edge, fitted on the levelled ground (`TerraceStairFit`), else carried along its terrace's edge
   (`TerraceAlong`); never where another street ends on the piece cut away (`Met`). A street from a lower terrace has none
   (a terrace stair is laid down from its street). Only where every such street has its stair is the square kept whole and
   its stairs kept (`CityArea.whole`, `SquareStairs.Said`, `plan.squareStairs`; `Meet` does not move a street so cut,
   `Holds`); else its streets are put back and it is stepped (`KeepStepped`). Where a kept stair is lost on the ground as
   laid (`StairsOnTheGroundAsLaid`), the square is refused and the beds laid once more (`SquareStairs.Lost`, the island's
-  main street raised again by `CitySquares.Raised`). Tonos: 29 streets reach a square from another terrace, 14 from a
+  main street raised again by `CitySquareStreets.Raised`). Tonos: 29 streets reach a square from another terrace, 14 from a
   lower one, 12 with no stair that fits or a lane ending on the piece a cut would take, 3 whose stair fits on a square
   another street keeps stepped; so no square with such a street is whole: 1 of 15 levelled whole by the rule (it has none),
   4 of 15 level whole on the ground. `CitySquaresWholeTests.ASquareIsLevelledWholeOnlyWhereEveryStreetFromAnotherTerraceHasItsStair`.
@@ -1251,7 +1263,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   treads under the ground without it). The stair rules (C91, C100, C119) are unchanged.
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
-  `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps
+  `StreetBedLaying.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBedLaying.Undo`, which gives the heights and steps
   back). Each street on land but bridges and walkways (no afloat city) gets a **street bed** (`StreetBed`, in
   `IslandShape.beds`, applied last in `Height`). Its line first: smoothed along it (`Smooth`, `SmoothPasses` 8; its ends,
   its stretches on the waterfront's fills, `Kept`, and the island's own ways as they are), so a stair where the old
@@ -1362,7 +1374,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   for a town (radius under `TownShare` of a city's), a city of under `HousesLeast` (60) homes, a theme whose kind is open
   or the hulks, none (`none` says why). A **gate** (`CityGate`: `at`, `along`, `outward`, `width` along the wall, its
   streets) wherever a street crosses a run, crossings near one another one gate; a **pier** either side and at a run's
-  ends. The kind is the plan rules' `wall` (`WallStyle`: `CityWalls.Bone` the rib wall, `CityWalls.Chalk` the bank and
+  ends. The kind is the plan rules' `wall` (`WallStyle`: `CityWallStyles.Bone` the rib wall, `CityWallStyles.Chalk` the bank and
   ditch, the rest `Open`); `CityClear.AtTheWall` keeps the furniture off it; a major road's gate carries the city's name
   sign (it was the chalk city's `plan.bank`, a circle, before); the bone city's jaw gate leaves the market's way in for
   the gates when it has any (`CityWalls.GatesAtTheWall`). The bone wall's and gate's recipes: `City/BoneWall.cs`. Tool:
@@ -1445,7 +1457,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   stands at the water as C55's, `terraces` the cliffs it stepped down. Only Tonos (chalk, seed 6) of the 24 has such an
   end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`. Since chalk's 10 m terraces (C107) Tonos's ends no
   longer step down; Sagorith (chalk, seed 5) carries one down 2 terraces and is the test's example.
-- **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, after the house rounds in `Houses`:
+- **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityYardHomes.YardRow`, after the house rounds in `Houses`:
   up to `YardHomes` (12) house plots along the streets within `YardRowReach` (60 m) of the yard's middle, `YardRowAlong`
   (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked
   `CityPlot.byYard` (laid first, it moved more of a city: Rik's homes by its great building went); then within `YardRowFar` (100 m), and where that lays none a lane on dry ground (`YardLaneLowest`, kept only if homes front it)

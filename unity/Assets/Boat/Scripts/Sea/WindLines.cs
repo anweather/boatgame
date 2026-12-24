@@ -51,7 +51,6 @@ public class WindLines : MonoBehaviour
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;
             lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.25f, 1f), new Keyframe(0.7f, 0.8f), new Keyframe(1f, 0f));
-            lr.widthMultiplier = width;
             lines[i] = lr;
         }
     }
@@ -120,7 +119,8 @@ public class WindLines : MonoBehaviour
             var drawn = lines[index];
             drawn.positionCount = l.laid;
             drawn.SetPositions(l.trail);
-            var c = new Color(bright, bright, bright, alpha * fade * (0.7f + 0.3f * share));
+            drawn.widthMultiplier = width / PictureDrawn.Share;
+            var c = new Color(bright, bright, bright, alpha * fade * (0.7f + 0.3f * share) * PictureDrawn.Share);
             drawn.colorGradient = Faded(c);
         }
     }

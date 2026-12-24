@@ -6,7 +6,7 @@ public sealed class HomeGardens
 {
     public const int Rows = 42;
     public const float RowApart = 1.15f, PlantApart = 0.92f, WayClear = 2.4f, Lowest = 1.7f, Highest = 9f, Near = 24f, Far = 95f, Water = 1.9f;
-    public const float TreeNear = 40f, TreeFar = 92f, TreeSeen = 12f, TreeClear = 8f, TreeSide = 25f;
+    public const float TreeNear = 40f, TreeFar = 92f, TreeClear = 8f, TreeSide = 25f;
 
     static readonly float[] Levels = { 0.16f, 0.24f, 0.36f };
 

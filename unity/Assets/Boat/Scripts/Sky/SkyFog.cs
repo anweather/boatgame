@@ -23,8 +23,6 @@ public partial class Sky
 
     public float SunThroughFog { get; private set; } = 1f;
 
-    public Color FogGrey { get; private set; }
-
     public global::Air AirHere { get; private set; }
 
     float fogShare;
@@ -56,7 +54,6 @@ public partial class Sky
         FogSeen = SeenAt(FogLook, clearSee, thick);
         FogDensity = FogLook > 0f ? Told / FogSeen : 0f;
         FogAdded = global::Air.Beyond(FogDensity, clear);
-        FogGrey = global::Air.Grey(seen);
         Shader.SetGlobalFloat(FogWallHazedId, WallHazed);
         Shader.SetGlobalFloat(FogWallBrightId, Mathf.GammaToLinearSpace(WallBright));
         float depth = SkyDepthInFog * FogLook * FogLook * FogLook;

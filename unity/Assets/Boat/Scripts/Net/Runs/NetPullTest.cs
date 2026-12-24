@@ -1,19 +1,13 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Pulling a friend out of the sea (net.mjs pull, -net-test-pull): 24 s in, the host looks at the other player in the water and holds, logging NET PULL TRY.
-public class NetPullTest : MonoBehaviour
+public class NetPullTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-pull", go => go.AddComponent<NetPullTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-pull", go => go.AddComponent<NetPullTest>());
 
     bool on = true;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

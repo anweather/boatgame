@@ -44,7 +44,6 @@ public sealed class TugOfWar
     public static TugSide Other(TugSide side) => side == TugSide.Left ? TugSide.Right : TugSide.Left;
 
     public float Weary(int player) => haulers.TryGetValue(player, out var h) ? h.weary : 0f;
-    public bool OnRope(int player) => haulers.TryGetValue(player, out var h) && h.holding;
 
     public bool Take(int player, TugSide side, double now)
     {

@@ -176,7 +176,7 @@ public static class RoomsTool
 
     public static readonly (string type, int blueprint, string name)[] Sheets =
     {
-        ("rib house", BoneKit.LowEndOn, "rib-house-low"), ("rib house", BoneKit.Loft, "rib-house-loft"), ("rib house", BoneKit.SideOn, "rib-house-side-on"), ("rib house", BoneKit.Double, "rib-house-double"),
+        ("rib house", BoneCityHouses.LowEndOn, "rib-house-low"), ("rib house", BoneCityHouses.Loft, "rib-house-loft"), ("rib house", BoneCityHouses.SideOn, "rib-house-side-on"), ("rib house", BoneCityHouses.Double, "rib-house-double"),
         ("kelp hut", 0, "kelp-hut"), ("kelp hut", 1, "kelp-hut-pair"), ("workshop", 0, "workshop"), ("bone carver", 0, "bone-carver"), ("oil seller", 0, "oil-seller"), ("baleen maker", 0, "baleen-maker"),
         ("baleen screen-house", 0, "screen-house"), ("inn", 0, "inn"),
     };

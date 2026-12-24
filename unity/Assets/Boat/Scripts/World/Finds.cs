@@ -61,7 +61,7 @@ public static class Finds
 {
     public static readonly FindRow[] All =
     {
-        new(Find.MarusSail, FindSort.Use, FindPlace.MarusRaft, "a new sail, rolled and never bent on", "Maru", "I wove that to go on with. I stopped here; you go on."),
+        new(Find.MarusSail, FindSort.Use, FindPlace.MarusRaft, "a new sail, rolled and never bent on", "Maru", "I wove that sail to leave with. I stopped here; you go on."),
         new(Find.BoatHook, FindSort.Use, FindPlace.Raft, "a boat hook, laid ready by the rail"),
         new(Find.CarvedTern, FindSort.Give, FindPlace.Raft, "a small tern, cut from driftwood", "Keo", "That is our tern, only small! Somebody could see her from out there.", "Another one! Now they are a flock."),
         new(Find.MarkedBark, FindSort.Know, FindPlace.Raft, "a piece of bark with a shore scratched in it"),

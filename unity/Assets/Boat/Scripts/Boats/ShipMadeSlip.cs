@@ -23,14 +23,14 @@ public static class ShipMadeSlip
             float under = HullPlan.BottomAt(ShipPlan.Lines, z) - Mathf.Lerp(ShipPlan.KeelDepth, ShipParts.KeelEnds, Mathf.Pow(Mathf.Abs(z) / 11.2f, 2f));
             for (float y = Ground + 0.1f; y < under - 0.06f; y += 0.26f) w.Box(Log, new Vector3(0f, Mathf.Min(y + 0.13f, under - 0.13f), z), new Vector3(0.95f, 0.25f, 0.34f));
         }
-        if (d.stage >= ShipStage.Ribs) Shores(w, d);
+        if (d.stage >= ShipStage.Ribs) Shores(w);
         if (d.stage is ShipStage.Ribs or ShipStage.Planks) Staging(w, d.stage == ShipStage.Planks ? 2 : 1);
         if (d.stage is ShipStage.Keel or ShipStage.Ribs) SheerLegs(w, d.stage == ShipStage.Keel ? 11.2f : 5f);
         Yard(w, d);
         return w.r;
     }
 
-    static void Shores(ShipWright w, ShipDress d)
+    static void Shores(ShipWright w)
     {
         foreach (float s in new[] { -1f, 1f })
             for (float z = -11f; z < 11f; z += 2.75f)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static CapCraft;
 
 // The homes of the cap landing from inside (docs/design/studies/city-from-ground/quarters/cap/inside/): a cap house's or a root hut's floors laid out for the household that lives there (CapHousehold) and drawn: the ceiling of gills under its own cap, the stair of shelf fungus grown up the wall through its hole in the floor, its rail, the beds, the hearth, the table, the stores, the work half done and the one thing that is only theirs; the light each room is lit by; and the floor left clear for the game's rooms. What a home could not hold is in left, which the tests hold empty.
 public readonly struct CapStair
@@ -49,7 +50,7 @@ public sealed class CapHome
 
 public static class CapHomes
 {
-    const float Front = -Mathf.PI * 0.5f, Round = 2f * Mathf.PI;
+    const float Front = -Mathf.PI * 0.5f;
 
     static float Rel(float degrees) => Front + degrees * Mathf.Deg2Rad;
 
@@ -60,8 +61,6 @@ public static class CapHomes
     };
 
     static Vector2 P(Vector3 v) => new(v.x, v.z);
-
-    static Vector3 V(float x, float y, float z) => new(x, y, z);
 
     public static void Doorway(CapRoom room, float x, float plane, float wide, int hinge)
     {
@@ -289,7 +288,7 @@ public static class CapHomes
         for (int tried = 0; tried < 40; tried++)
         {
             var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, (Array.IndexOf(CapHousehold.All, who) is var known && known >= 0 ? known : Mathf.Abs(seed) % 89) + tried, poor, ceiling, start);
-            float worth = next.left.Count + (Entry(next, start, plane) ? 0f : 0.5f);
+            float worth = next.left.Count + (Entry(next, start) ? 0f : 0.5f);
             if (worth >= least) continue;
             (room, least) = (next, worth);
             if (least == 0f) break;
@@ -298,11 +297,11 @@ public static class CapHomes
         home.hearth = float.NaN;
         foreach (var p in room.placed)
             if (p.thing.name == "a tuff stove") home.hearth = Mathf.Atan2(p.at.y - room.Middle.y, p.at.x - room.Middle.x);
-        if (upper > 0f) home.floors.Add(Upstairs(home, who, w, x, plane, upper, windows, seed, balcony, room.placed.All(p => p.thing.name != who.own)));
+        if (upper > 0f) home.floors.Add(Upstairs(home, who, w, upper, windows, seed, balcony, room.placed.All(p => p.thing.name != who.own)));
         return home;
     }
 
-    static bool Entry(CapRoom room, Vector2 start, float plane)
+    static bool Entry(CapRoom room, Vector2 start)
     {
         var clear = room.Clear(1f, start - new Vector2(0f, 0.05f), 1);
         return clear.Count > 0 && clear[0].hi.x - clear[0].lo.x >= 0.65f && clear[0].hi.z - start.y >= 0.75f;
@@ -338,7 +337,7 @@ public static class CapHomes
             for (int k = 0; k < young; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
         if (flue) room.Lay(CapThings.Stove(), Way(1), true, true, a => Away(a, Front, 60f) && (upper <= 0f || Away(a, Front + 1.15f, 17f) && Away(a, Front - 1.2f, 17f) && Away(a, Mathf.PI * 0.5f, 17f)) && (!annex || Away(a, 0f, 50f)));
         else if (!smokes) room.Lay(CapThings.EmberPot(poor), Way(1));
-        room.LayOne(Way(3), true, true, CapThings.Work(who.work, poor), CapThings.Work(who.work, poor, true));
+        room.LayOne(Way(3), true, true, CapTrades.Work(who.work, poor), CapTrades.Work(who.work, poor, true));
         int table = (int)(3f * CapGrowth.U(seed, 4, 8331));
         var tray = CapThings.LowTray(who.People, who.cover, poor);
         var nook = CapThings.Nook(who.People, table == 1 ? who.cover : who.second, ceiling);
@@ -349,7 +348,7 @@ public static class CapHomes
         else room.LayOne(Way(2), false, true, table == 0 ? new[] { round, nook, small, least } : new[] { nook, round, small, least });
         if (annex) room.Lay(CapThings.Sacks(), Way(4), false, false);
         else room.LayOne(Way(4), false, true, CapThings.Niche(!poor), CapThings.Sacks(), CapThings.SackAndJar());
-        room.Lay(CapThings.Own(who), Way(6), false, !tall);
+        room.Lay(CapOwnThings.Own(who), Way(6), false, !tall);
         room.LayOne(Way(5), false, true, CapThings.Water(), CapThings.WaterJars());
         if (!room.Lay(CapThings.Pegs(who.People, who.cover, who.second), Way(4), false, false)) room.LayOne(Way(0), false, !tall, CapThings.Hooks(who.People, who.cover, who.second), CapThings.Hooks(1, who.cover, who.second));
         if (tall) room.Lay(CapThings.Sacks(), Way(0), false, false);
@@ -357,7 +356,7 @@ public static class CapHomes
         return room;
     }
 
-    static CapRoom Upstairs(CapHome home, CapHousehold who, WallForm w, float x, float plane, float upper, IReadOnlyList<(float angle, float y, float half)> windows, int seed, bool balcony, bool own)
+    static CapRoom Upstairs(CapHome home, CapHousehold who, WallForm w, float upper, IReadOnlyList<(float angle, float y, float half)> windows, int seed, bool balcony, bool own)
     {
         CapRoom best = null;
         var s = home.stair.Value;
@@ -380,7 +379,7 @@ public static class CapHomes
             int young = who.children - (crowded ? 1 : 0);
             if (young > 1 && room.Lay(CapThings.Shared(who.second), mid + off, true, false)) young -= 2;
             for (int k = 0; k < young; k++) room.LayOne(mid + off * (k + 2), true, true, CapThings.Child(k % 2 == 0 ? who.cover : who.second), CapThings.Child(k % 2 == 0 ? who.cover : who.second, true));
-            if (own) room.Lay(CapThings.Own(who), mid - 1.5f * off, false);
+            if (own) room.Lay(CapOwnThings.Own(who), mid - 1.5f * off, false);
             room.Lay(CapThings.Lamp(), mid - off, false);
             if (!room.Lay(CapThings.Pegs(who.People, who.second, who.cover), mid + 2f * off, true, false)) room.LayOne(mid + 2f * off, false, true, CapThings.Hooks(who.People, who.second, who.cover), CapThings.Hooks(1, who.second, who.cover));
             room.Lay(CapThings.Wash(), mid - 2f * off, true, false);

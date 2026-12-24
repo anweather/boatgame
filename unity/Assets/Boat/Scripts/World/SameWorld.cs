@@ -37,6 +37,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
+        new("worn-gorges", "the gorges and their rope bridges"),
         new("new-home", "the new home on the Evening Door"),
         new("everybody-aboard", "the village's voyage in the ship"),
         new("storm-over-home", "the great storm over home"),
@@ -44,6 +45,7 @@ public static class SameWorld
         new("song-in-pieces", "the old song's keepers", true),
         new("whales", "the whale half way"),
         new("legends", "the giant bird and the glowing tracks"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
         new("dinosaurs", "the island of dinosaurs"),
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
@@ -71,6 +73,7 @@ public static class SameWorld
         new("hand-first", "somebody who raises a hand first"),
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
+        new("pulled-up", "a raft that lies up on the sand"),
     };
 
     public static readonly string[] TheHosts =
@@ -82,8 +85,8 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "far-sights", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
+        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "sunset-blue", "town-nights",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 

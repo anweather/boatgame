@@ -2,7 +2,7 @@ using System.Globalization;
 using UnityEngine;
 
 // A quit by the menu's Quit in a build (T95; -quit-by-menu <seconds>, it adds itself): that many seconds after the start, alone, as a host or as a guest, the game quits as a player quitting from the pause menu does (PauseMenu.QuitNow: a save first, alone or the host), so a tool can count the exits that crashed.
-public class QuitByMenuTest : MonoBehaviour
+public class QuitByMenuTest : NetRun
 {
     float after;
 

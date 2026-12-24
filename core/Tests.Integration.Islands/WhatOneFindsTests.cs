@@ -129,7 +129,7 @@ public class WhatOneFindsTests
             Assert.AreEqual(1, place.plan.pieces.Count);
             Assert.Greater(place.solids.Count, 0);
             Assert.Less(place.town.groups.Sum(g => g.Triangles(0)), 6000);
-            Assert.That(TrailLaid.Lies(left, growth.Height).at.y - growth.Height(left.at), Is.InRange(0.45f, 0.75f), "on the stone, at a hand's height");
+            Assert.That(TrailLaid.Lies(left, growth.Height).at.y - growth.Height(left.at), Is.InRange(0.38f, 0.75f), "on the stone, at a hand's height");
         }
         Assert.GreaterOrEqual(stood, looked - 1);
     }

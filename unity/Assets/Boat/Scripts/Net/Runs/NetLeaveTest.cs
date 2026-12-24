@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of a session ending (B333; tools/make/net.mjs <folder> 70 local leave), on both copies (-net-test-leave; it adds itself): the host launches the village's canoe and hurries the world thirty times for 20 s (ten minutes), then leaves the session; the joiner logs its world's clock each frame from two seconds before to two after, the canoe's step, and then quits by the menu's Quit.
-public class NetLeaveTest : MonoBehaviour
+public class NetLeaveTest : NetRun
 {
     public const float HurryFor = 20f, Hurried = 30f;
 
@@ -15,15 +14,10 @@ public class NetLeaveTest : MonoBehaviour
     double worstJump;
     readonly System.Collections.Generic.List<string> frames = new();
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-leave")) return;
-        var go = new GameObject("Net leave test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetLeaveTest>();
+        if (CommandLine.Has("-net-test-leave")) StartAlone<NetLeaveTest>("Net leave test");
     }
 
     static string Canoe() => CanoeYard.Instance != null ? CanoeYard.Instance.Step.ToString().ToLowerInvariant() : "none";

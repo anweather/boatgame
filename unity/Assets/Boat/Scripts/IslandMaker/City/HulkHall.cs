@@ -1,12 +1,10 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 // The flagship of the hulk landing from inside (docs/design/studies/city-from-ground/quarters/hulks/inside/): her great cabin behind the red door, where berths are given out; a broad stair down through its floor into the hall of the harbour court, the whole hold of a great ship open from her keel to the beams under the market, her ribs showing, the mainmast standing through it, a gallery along either side at the upper gunports, the figureheads of the ships that were lost standing under it and looking in, a lamp hung for each, the name of each on a board over her head, and at the mast's foot the court's round table under the great knot; and above, under the poop, the cabin of the one who keeps the court's book.
 public static class HulkHall
 {
-    const string Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, Tar = RigShapes.Tar, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Iron = RigShapes.Iron, Red = RigShapes.Red, Bleached = RigShapes.Bleached, Gilt = RigShapes.Gilt;
+    const string Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Red = RigShapes.Red, Bleached = RigShapes.Bleached, Gilt = RigShapes.Gilt;
     public const float Floor = -4.5f, Gallery = -2.28f, From = 11.6f, To = 41f, StairWide = 1.5f, StairHead = 40f, StairFoot = 34.2f, GalleryFrom = 14f, GalleryTo = 31f;
     const float GalleryWide = 1.35f, Low = 5.6f;
 
@@ -22,11 +20,11 @@ public static class HulkHall
     {
         float xc = b.wide * 0.5f;
         var plumb = HulkInside.Plumb(b);
-        Cabin(r, g, h, xc, plumb, b);
+        Cabin(r, g, h, xc, plumb);
         Hold(r, g, h, xc, plumb, b);
     }
 
-    static void Cabin(KitRecipe r, Grown g, HullForm h, float xc, Vector3 plumb, SettlementBuilding b)
+    static void Cabin(KitRecipe r, Grown g, HullForm h, float xc, Vector3 plumb)
     {
         const float from = HulkLandingKit.CabinAt + 0.08f, to = 49.5f, high = HulkLandingKit.Quarter - 0.24f;
         var gap = new HulkGap(HoleFrom, StairHead, StairX(xc) - xc - StairWide * 0.5f - 0.04f, StairX(xc) - xc + StairWide * 0.5f + 0.04f);
@@ -42,10 +40,10 @@ public static class HulkHall
         room.Put(HulkThings.WindowSeat(CityLooks.Madder), new Vector2(xc - 1.6f, 50f));
         room.Put(HulkThings.WindowSeat(CityLooks.Madder), new Vector2(xc + 1.6f, 50f));
         room.Stand(HulkThings.HungTable(6, 2.3f), new Vector2(xc - 0.4f, 44.4f), 90f);
-        room.Put(HulkThings.Work(HulkTrade.Berths), new Vector2(xc - 5f, 37f));
-        room.Put(HulkThings.Work(HulkTrade.Ledger), new Vector2(xc - 5f, 40f));
+        room.Put(HulkWorkThings.Work(HulkTrade.Berths), new Vector2(xc - 5f, 37f));
+        room.Put(HulkWorkThings.Work(HulkTrade.Ledger), new Vector2(xc - 5f, 40f));
         room.Put(HulkThings.Stove(), new Vector2(xc + 5f, 43.6f));
-        room.Put(HulkThings.Work(HulkTrade.Captain), new Vector2(xc - 4.6f, 45f));
+        room.Put(HulkWorkThings.Work(HulkTrade.Captain), new Vector2(xc - 4.6f, 45f));
         room.Put(HulkThings.Pegs(CityLooks.Woad, 4), new Vector2(xc - 3f, 33f));
         room.Put(HulkThings.Chest(Red, 2), new Vector2(xc - 5f, 42.4f), true, false);
         room.Put(HulkThings.Chest(Brown, 1), new Vector2(xc + 5f, 46.6f), true, false);
@@ -54,7 +52,7 @@ public static class HulkHall
         HulkInside.Daylight(lit, h, HulkLandingKit.CabinPorts(h, Low), from, to);
         for (int k = -1; k <= 1; k++) lit.windows.Add((h.On(h.length, Low + 1.3f, 2.6f * k) + h.fore * 0.5f, 1.5f, RigShapes.Sail));
         HulkInside.Fill(r, g, room, lit, plumb, 7, true);
-        HulkInside.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 33.2f), new Vector2(xc, 49.6f), new Vector2(xc - 2.5f, 49.6f), new Vector2(xc + 2.5f, 49.6f) }, 5, 5);
+        HulkRoomWalls.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 33.2f), new Vector2(xc, 49.6f), new Vector2(xc - 2.5f, 49.6f), new Vector2(xc + 2.5f, 49.6f) }, 5, 5);
         HulkInside.Lamps(r, g, room, lit, plumb, new Vector2(xc - 0.4f, 44.4f), new Vector2(xc - 1.4f, 36f), new Vector2(xc - 1f, 40f), new Vector2(xc + 3.6f, 46.6f));
         g.within = true;
         g.shown = GrownShown.Whole;
@@ -85,7 +83,7 @@ public static class HulkHall
         var room = new HulkRoom("in the book keeper's cabin", HulkInside.Edge(h, from + 0.08f, 49.6f, floor + 0.1f, 0.3f), HulkLandingKit.Quarter + 0.02f, high, door);
         room.Leave(door, Vector2.right, 0.5f, 0.52f);
         room.Put(HulkThings.WindowSeat(CityLooks.Woad), new Vector2(xc, 50f));
-        room.Put(HulkThings.Work(HulkTrade.Log), new Vector2(xc - 5f, 45f));
+        room.Put(HulkWorkThings.Work(HulkTrade.Log), new Vector2(xc - 5f, 45f));
         room.Put(HulkThings.Bunk(CityLooks.Madder, CityLooks.Linen, false), new Vector2(xc + 5f, 46f));
         bool lit0 = room.Put(HulkThings.Stove(), new Vector2(xc - 5f, 42f));
         var stove = room.placed[^1];
@@ -97,7 +95,7 @@ public static class HulkHall
         lit.doors.Add(V(door.x, HulkLandingKit.Quarter + 1.1f, from));
         for (int k = -1; k <= 1; k++) lit.windows.Add((h.On(h.length, floor + 1.3f, 2.2f * k) + h.fore * 0.45f, 1.3f, RigShapes.Sail));
         HulkInside.Fill(r, g, room, lit, plumb, 11, false);
-        HulkInside.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 49.6f), new Vector2(xc - 2f, 49.6f), new Vector2(xc + 2f, 49.6f), door }, 9, 3);
+        HulkRoomWalls.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 49.6f), new Vector2(xc - 2f, 49.6f), new Vector2(xc + 2f, 49.6f), door }, 9, 3);
         HulkInside.Lamps(r, g, room, lit, plumb, new Vector2(xc, 45.4f), new Vector2(xc - 1.6f, 43f));
         return lit0 ? stove.On(0.1f, 0.16f) : null;
     }
@@ -110,6 +108,22 @@ public static class HulkHall
     {
         float floor = Low + Floor, high = -Floor - 0.2f;
         var ports = HulkLandingKit.FlagPorts(h, b);
+        HoldPlanked(g, h, xc, floor, ports);
+        r.ladders.Add((V(StairX(xc), Floor, StairFoot), V(StairX(xc), 0f, StairHead), StairWide));
+        Galleries(g, h, xc);
+        var mast = V(xc, Floor, HulkLandingKit.MainAt);
+        g.Tube(new[] { mast, mast + Vector3.up * 2f, V(xc, 0f, mast.z) }, _ => 0.6f, 14, (_, j) => j % 2 == 0 ? OldTar : OldPlank);
+        for (int k = 0; k < 9; k++) RigShapes.Fender(g, mast + Vector3.up * (2.5f + 0.11f * k), Vector3.up, 0.6f, 0.055f, k);
+        for (int k = 0; k < 4; k++) RigShapes.Slab(g, OldTar, mast + Quaternion.Euler(0f, 90f * k, 0f) * V(0f, 0.18f, 0.72f), V(1.6f, 0.36f, 0.24f), Quaternion.Euler(0f, 90f * k, 0f));
+        g.within = false;
+        var room = new HulkRoom("in the court's hall", HulkInside.Edge(h, From + 0.2f, To - 0.15f, floor + 0.15f, 0.36f), Floor + 0.02f, high, new Vector2(StairX(xc), StairFoot - 0.5f));
+        room.Keep(new Vector2(StairX(xc), (StairFoot + StairHead) * 0.5f), Vector2.up, (StairHead - StairFoot) * 0.5f, StairWide * 0.5f + 0.06f);
+        room.Keep(new Vector2(xc, mast.z), Vector2.right, 0.92f, 0.92f);
+        HoldFurnished(r, g, h, xc, plumb, ports, room);
+    }
+
+    static void HoldPlanked(Grown g, HullForm h, float xc, float floor, System.Collections.Generic.List<HullHole> ports)
+    {
         g.within = true;
         g.shown = GrownShown.Whole;
         HulkShapes.Strakes(g, h, From, To, _ => floor - 0.05f, _ => Low + 0.03f, 13, (j, k) => j is > 0 and < 5 ? U(j, k, 9402) < 0.15f ? Plank : CityLooks.OldLimewash : U(j + 40, k, 9402) is var u && u < 0.14f ? OldTar : u < 0.5f ? Brown : OldPlank, ports, 1.5f, false, 0.12f);
@@ -137,16 +151,10 @@ public static class HulkHall
             foreach (float y in new[] { -3.2f, -1.2f }) RigShapes.Beam(g, OldTar, V(xc - w, y, z + (z == From ? 0.08f : -0.08f)), V(xc + w, y, z + (z == From ? 0.08f : -0.08f)), 0.08f, 0.2f);
         }
         Stair(g, xc);
-        r.ladders.Add((V(StairX(xc), Floor, StairFoot), V(StairX(xc), 0f, StairHead), StairWide));
-        Galleries(g, h, xc);
-        var mast = V(xc, Floor, HulkLandingKit.MainAt);
-        g.Tube(new[] { mast, mast + Vector3.up * 2f, V(xc, 0f, mast.z) }, _ => 0.6f, 14, (_, j) => j % 2 == 0 ? OldTar : OldPlank);
-        for (int k = 0; k < 9; k++) RigShapes.Fender(g, mast + Vector3.up * (2.5f + 0.11f * k), Vector3.up, 0.6f, 0.055f, k);
-        for (int k = 0; k < 4; k++) RigShapes.Slab(g, OldTar, mast + Quaternion.Euler(0f, 90f * k, 0f) * V(0f, 0.18f, 0.72f), V(1.6f, 0.36f, 0.24f), Quaternion.Euler(0f, 90f * k, 0f));
-        g.within = false;
-        var room = new HulkRoom("in the court's hall", HulkInside.Edge(h, From + 0.2f, To - 0.15f, floor + 0.15f, 0.36f), Floor + 0.02f, high, new Vector2(StairX(xc), StairFoot - 0.5f));
-        room.Keep(new Vector2(StairX(xc), (StairFoot + StairHead) * 0.5f), Vector2.up, (StairHead - StairFoot) * 0.5f, StairWide * 0.5f + 0.06f);
-        room.Keep(new Vector2(xc, mast.z), Vector2.right, 0.92f, 0.92f);
+    }
+
+    static void HoldFurnished(KitRecipe r, Grown g, HullForm h, float xc, Vector3 plumb, System.Collections.Generic.List<HullHole> ports, HulkRoom room)
+    {
         room.Leave(new Vector2(xc, 28.6f), Vector2.up, 4.4f, 1f);
         var lit = HulkInside.Storey(r, room, 0.5f);
         lit.lo.y = Floor - 0.1f;
@@ -161,7 +169,7 @@ public static class HulkHall
         }
         g.within = true;
         g.shown = GrownShown.Whole;
-        Court(r, g, h, xc, lit, room, plumb);
+        Court(r, g, xc, lit, room, plumb);
         Lost(r, g, h, xc, lit, room, plumb);
         g.within = true;
         g.shown = GrownShown.Whole;
@@ -223,7 +231,7 @@ public static class HulkHall
         }
     }
 
-    static void Court(KitRecipe r, Grown g, HullForm h, float xc, KitStorey lit, HulkRoom room, Vector3 plumb)
+    static void Court(KitRecipe r, Grown g, float xc, KitStorey lit, HulkRoom room, Vector3 plumb)
     {
         var at = V(xc, Floor, 17.4f);
         g.Tube(new[] { at + Vector3.up * 0.7f, at + Vector3.up * 0.78f, at + Vector3.up * 0.79f }, t => t < 0.9f ? 1.5f : 1.46f, 24, (i, j) => j > 0 ? i % 4 == 0 ? OldPlank : Plank : OldTar);

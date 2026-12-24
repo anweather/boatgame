@@ -27,7 +27,7 @@ public static class FoundThings
     public static (float length, float thick, float mass) Size(LooseKind kind) => kind switch
     {
         LooseKind.MarusSail => (1.6f, 0.24f, 15f),
-        LooseKind.CarvedTern => (0.34f, 0.12f, 0.4f),
+        LooseKind.CarvedTern => (0.34f, 0.11f, 0.4f),
         LooseKind.MarkedBark => (0.4f, 0.05f, 0.2f),
         LooseKind.RopeFid => (0.36f, 0.05f, 0.5f),
         LooseKind.WarningStick => (0.62f, 0.05f, 0.5f),

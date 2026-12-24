@@ -2,14 +2,14 @@
 public struct CrewSeen
 {
     public bool anyHome, inAStorm, hasABoat, hasASail, guest;
-    public bool soldAFish, hut, lamp, shipBegun, shipAfloat, landedNear, foundTheDoor;
+    public bool soldAFish, hut, lamp, shipBegun, shipAfloat, landedNear, foundTheDoor, sailsWithNoArrow;
 }
 
 public static class CrewWatched
 {
     public const int LongAway = 2;
-    public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Door = "door", Swell = "swell", Ruin = "ruin";
-    public static readonly string[] Deeds = { Catch, Hut, Lamp, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Door, Swell, Ruin };
+    public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Door = "door", Swell = "swell", Ruin = "ruin", NoArrow = "noarrow";
+    public static readonly string[] Deeds = { Catch, Hut, Lamp, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Door, Swell, Ruin, NoArrow };
     const string Out = "out", OutSailing = "out-sailing", OutInABoat = "out-in-a-boat", OutInAStorm = "out-in-a-storm";
 
     public static void Step(SpokenBook book, CrewSeen seen, int evening)
@@ -25,6 +25,7 @@ public static class CrewWatched
         First(seen.shipAfloat, Afloat);
         First(seen.landedNear, Near);
         First(seen.foundTheDoor, Door);
+        First(seen.sailsWithNoArrow, NoArrow);
         if (!seen.anyHome)
         {
             First(true, Out);

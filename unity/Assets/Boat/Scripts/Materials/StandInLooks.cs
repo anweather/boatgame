@@ -8,8 +8,6 @@ public static class StandInLooks
     static readonly Dictionary<(Texture, int), Color> means = new();
     static readonly HashSet<(Texture, int)> reading = new();
 
-    public static bool Known(Texture tex, int side) => tex == null || means.ContainsKey((tex, side));
-
     public static void Warm(Texture tex, int side)
     {
         if (tex == null || means.ContainsKey((tex, side)) || reading.Contains((tex, side))) return;
@@ -55,6 +53,27 @@ public static class StandInLooks
         var mean = sum / (side * side);
         means[(tex, side)] = mean;
         return mean;
+    }
+
+    static readonly Dictionary<Texture, Color> dots = new();
+
+    public static Color FirstDot(Texture tex, Vector2 at)
+    {
+        if (tex == null) return Color.white;
+        if (dots.TryGetValue(tex, out var known)) return known;
+        var rt = RenderTexture.GetTemporary(1, 1, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+        var before = RenderTexture.active;
+        Graphics.Blit(tex, rt, Vector2.zero, at);
+        RenderTexture.active = rt;
+        var read = new Texture2D(1, 1, TextureFormat.RGBAFloat, false, true);
+        read.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+        read.Apply();
+        RenderTexture.active = before;
+        RenderTexture.ReleaseTemporary(rt);
+        var dot = read.GetPixel(0, 0);
+        if (Application.isPlaying) Object.Destroy(read);
+        else Object.DestroyImmediate(read);
+        return dots[tex] = dot;
     }
 
     public static Color Afar(Material m, int side)

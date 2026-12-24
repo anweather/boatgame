@@ -67,12 +67,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   |---|---|---|
   | `Afloat` | `BoatAfloat.cs` | the hull afloat: the body set up and weighed, laid on the sea, resting and riding the swell (`Settle`, `Stir`, `Ride`), shoves, the mooring (`TiedTo`, `MakeFast`, `ShowTie`, `HeldBy`, `Alongside`), the flight and slam, the ground's touch and strikes |
   | `Lashing` | `BoatLashing.cs` | `BoatLashing.Lash`, the beams and their load, a lashed boat's held body and keel |
-  | `Rig` | `BoatRig.cs` | the mast broken and stepped, the cloth fitted, each sail drawn (its sums `SailShape`, plain, in the core), the other masts' rigs, the sheets drawn, the pennant and its wind, the sail's cut of a line, the mast in the way |
+  | `Rig` | `BoatRig.cs` | the mast broken and stepped, the cloth fitted, each sail drawn (its sums `SailShape`, plain, in the core), the other masts' rigs, the sheets drawn, the pennant and its wind, the sail's cut of a line, the mast in the way; each sail's shape and measures in `BoatSails.cs`, a mast as drawn in `MastDrawn.cs`, the sheets and halyards in `BoatSheets.cs`, the pennant in `BoatPennant.cs` |
   | `Rowing` | `BoatRowing.cs` | the oars laid and drawn sweeping, the rowing place (`Place`, `OarOn`), the hands' work shown falling behind a hurried world (`ShownStroke`, `BailDip`) |
   | `Helm` | `BoatHelm.cs` | the crew's orders: the helm's sail wanted and the oar place's stroke heard (`WheelOrders`), the cast-off, the course held, a hand's trim, the peg |
   | `Sharing` | `BoatSharing.cs` | the network's face (`Shared`), a jump sent, the peg asked, and what a copy is shown: the mast, the cone, the peg, the order, the lashing |
   | `Look` | `BoatLook.cs` | the hull or the raft's logs and cross beams (their sums `RaftCrossBeams`, plain, in the core), the lid, the deck, the water in her drawn, the rudder drawn |
-  | `Gear` | `BoatGear.cs` | the handles laid with their looks, where a hand holds each (`GripLine`; a raft's oar along the drawn loom, `RaftParts.OarHeld`), the spare spar, the anchor, the cone and the painter drawn on their lines |
+  | `Gear` | `BoatGear.cs` | the handles laid with their looks, where a hand holds each (`GripLine`; a raft's oar along the drawn loom, `RaftParts.OarHeld`), the spare spar, the anchor, the cone and the painter drawn on their lines; the handles are laid by `BoatHandlesLaid.cs`, a method a handle, and the anchor's, the cone's and the painter's lines drawn by `BoatLines.cs` |
 - `Motor`: the test's motor, on the motor canoe only.
 - `Beam`, `BoatLashing.Lash`: boats lashed into one craft with beams;
   `LashedAtStart` for the outrigger canoe (D9). Where a lashed hull and its beams sit is `LashPlan` (plain, in the
@@ -94,7 +94,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   past that), holds in what a step's segment strikes (a body: `Held`; fast ground: a still point), and pulls with its
   line as the anchor's does, a damped spring past 60 m scaled by the two bodies' shared mass (`SharedMass`), at the bow
   on the ship and the struck point on the other; `Cut` ends the pull, `Wind` loads it again in 10 s. `BoatHarpoon`
-  (Boats, `boat.Harpoon`, ship only: `BoatGear.BuildHandles` under `Design.wheel`) is the swivel on her fore deck
+  (Boats, `boat.Harpoon`, ship only: `BoatHandlesLaid` under `Design.wheel`) is the swivel on her fore deck
   (`Swivel`), turned by its holder's look within 110 degrees each side, 25 down and 40 up; `Step` runs after her
   step in `Boat.FixedUpdate` on the host with `boat.forces`, its strikes a ray along each flight step that skips her
   own craft and anyone's body, rousing a resting boat struck; `Show` in `LateUpdate` draws the gun, the harpoon and
@@ -120,6 +120,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   in 240 went (`docs/research/experiments/1694-is-she-still-there/README.md`). **`-left-safe` (off):** `RaftAshore` (plain,
   `RaftAshoreTests`): the crew's raft afloat, empty, held by nothing and 500 m from everyone for a minute with the whole crew
   ashore is found high on the sand of the island they are on, on the side she went (`OwnRafts.LostRaft`, the host's).
+- **On the sand (#1705, `-pulled-up`, off, on `-all-new`'s list):** `PulledUp` (plain, `core/Tests.Boats/PulledUpTests`) is the
+  whole rule: the tugs of a heave, when it is enough (her lower end `Clear` over the sea's level, or `DrySand` of beach below
+  her, or as high as a flat cay goes), the knock and slip of one half in the water (`WarnsFor`, `WarnsWaves`), and when one alone
+  sets off round the island. `RaftRound` lays the way: outside the breakers to sand that can be walked to, at most 8 minutes.
+  `BoatOnSand` (`boat.OnSand`) runs both on her runner: heaved, pulled up or going round, her body is kinematic and her hull's
+  water off (`Afloat.Resting` is true; `Afloat.Settled` is the berth's rest alone); else its push is added to the physics. Hands reach
+  her by `Take`, a friend's from `NetSailor.heaves`. Friends and a new runner read it from `BoatKeepings` (`sand` and three counts,
+  each a sound); saved as `raftSand` and each own raft's `sand` (version 37). Never taken on the waking cay (`OnTheWakingCay`). A
+  stone on sand no deeper than `DugIn` does not drag; while hands heave her it comes along. Anything that lays her somewhere else must
+  call `Afloat.Jumped`, which forgets it. Measured: `docs/research/experiments/1705-pulled-up/README.md`.
 - `Bilge` (m3): water comes in over each stretch of gunwale under the sea as over a sharp-crested weir
   (Q = Cd (2/3) sqrt(2g) b h^1.5, Cd 0.62) and through the seams, and goes out a bucket at a time on a steady stroke
   (D2), never a puddle; capsized, it pours out. For 3 s after a boat is put in the water (or put back) nothing counts as
@@ -150,7 +160,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   sums for the feet are as they were. The ship keeps hers (C177).
 - **The raft made a home (#1656, `-raft-made`, off):** `RaftSteps` (her eight steps and the keepsakes as data: earned, use, room, what
   each leaves free), `RaftKeeps` (what must stay free, read from the raft's own sums), `RaftSea` (weed, barnacles, fish, the mat, what a
-  sea takes: only what is loose, after it has slid), `RaftMade` (her drawn, through `RaftSkins`; `Over` is what is laid on the game's raft)
+  sea takes: only what is loose, after it has slid), `RaftMade` (her drawn, through `RaftSkins`, a file a thing: `RaftMadeSides`, `RaftMadeShelter`, `RaftMadeStores`, `RaftMadeLamp`, `RaftMadeGifts`, `RaftMadeGrowth`, `RaftSailMark`; `Over` is what is laid on the game's raft)
   are plain, in `core/Tests.Boats/RaftMadeTests.cs`; `RaftMadeShown` draws it in play in place of the
   raft's own logs, every step at once or as many as a script asks (`Redraw`); `RaftLamp` lights the deck from dusk to dawn and gives the glass its glow;
   `RaftMark` draws the crew's mark once into a picture the size of the sail, which `SailCloth.hlsl` soaks into the cloth (`_SailMark`). Nothing taller
@@ -180,7 +190,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   crosses its mast. Drawn only (no wall or floor). Views: `tools/views/near/c178-ship-views.txt`.
 - **The ship, round three (C178, the curator: "the hull's inside walls still read as red brick"):** inside her stern room,
   cabin and lower deck her planking is lined with a ceiling of oak boards (`Kind.Ceiling`, the kit's fresh plank,
-  `CeilingThick` inside each strake, wale and castle plank, clipped at the deck above: `ShipParts.Lined`, `LinedTo`), with
+  `CeilingThick` inside each strake, wale and castle plank, clipped at the deck above: `KitShipHull.Lined`, `LinedTo`), with
   dark frames standing on it (`Kind.Frame`, tarred, `RibWide` by `RibProud`, between the oar ports below and between the
   portholes above: `Ribs`, `InsideFace`). Her chests are three boards with iron straps over the lid, iron corners and
   hasps (`Kind.Strap`, the kit's dark), the lid weathered; her casks' hoops iron; her tables three worn boards on trestle
@@ -204,7 +214,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `node tools/measure/land/kit.mjs` now fails on any drawn bare shape in the boats and carried things (168 hidden ones, a plain
   hull or a kept collider, are counted apart); `kit-shots.mjs <folder> carried` pictures them on the dock's head.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
-  ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
+  ship) has one more handle, `Grip.Rowing`, laid by `BoatHandlesLaid` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `BoatRowing.SeatAft`). One hand closing on it takes both oars at once,
   the port oar in the left hand and the starboard in the right (`Sailor.TakeTheOars`, only with both hands empty and
   both oars free), and the hands row as before; the oars stay held while that one hand stays closed
@@ -329,7 +339,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   weight is its stats' less one crew member. `CrewStub` is a test's crew
   member. Loose things aboard are weighed where they lie (`Boat.Cargo`,
   `../Land/CLAUDE.md`).
-- **The sail's cloth (`BoatRig.ShapeSail`), each frame:** it fills with the push
+- **The sail's cloth (`BoatSails.Shape`), each frame:** it fills with the push
   on it, hangs slack in a calm, shivers when it flaps (not pulling). A square sail hangs from
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
@@ -372,20 +382,20 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   4 km. The sail's shader takes the dither (`Sail.shader`, one line); the crew's figures have no stand-in (B368).
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
-  to 0.2 m/s (`BoatRig.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
+  to 0.2 m/s (`BoatPennant.Hangs`, `LimpBelow`, `StreamsFrom`):
   in a calm with the raft still, it hangs. The wind it feels (B91) is the
   wind where the boat is less the boat's own way over the sea, measured from
-  how its body moves (`BoatRig.PennantWind`, smoothed over `PennantSmooth`), not
+  how its body moves (`BoatPennant.WindOnBoard`, smoothed over `Smooth`), not
   the sail's apparent wind: so a copy of a boat another machine runs feels
   the same as the boat itself, and every player sees the same pennant
   (`make/net.mjs` prints the pennants on both machines, `reports.pennant`); the
   rocking of the masthead no longer flicks it in a calm. A boat more than
   250 m from this machine's view feels the weather where it is, looked up
-  once a second (`BoatRig.WindAt`, `PennantOwnWindPast`, B275): the sea's own
+  once a second (`BoatPennant.WindAt`, `OwnWindPast`, B275): the sea's own
   wind is the one round the view, and a joiner 900 m off saw the host's
   pennant 105 degrees off.
   A boat resting on the host (`BoatAfloat.Settle`: alongside, tied up) turns her
-  pennant too (`BoatRig.ShowPennant`, and the ship's other masts', `FollowPennants`),
+  pennant too (`BoatPennant.Show`, and the ship's other masts', `FollowPennants`),
   where before it stood still on the host while every copy turned it: the
   ship alongside heeled read 90.7 degrees apart on the joiner, 9.5 after
   (`net.mjs ship`). The two-player check leaves stowed boats out (the NET report's
@@ -399,7 +409,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   square sail. Each mast has its own `Sail`, a third of the area at its own mast (`BoatStep.Sails`, `MastOffset`; `Sail`
   is the middle one's, `Boat.SailOf(m)`, `SetSails`), its own sheet and halyard (the handles' `side` is the mast: 0 the
   middle, 1 the fore, 2 the aft; the fore's sheet to starboard, the aft's to port, each 1.6 m aft of its mast) and its own
-  drawn cloth, yard and sheet line (`BoatRig.OtherRigs`, `FollowRigs`; only the pennant follows the middle one's). The mast's
+  drawn cloth, yard and sheet line (`BoatRig.BuildOthers`, `FollowRigs`; only the pennant follows the middle one's). The mast's
   strain is the most any one sail pushes. Shared per mast (`NetBoat.rig`, `rig2`, `rig3`; `TrimRpc` names the mast); the
   autopilot, the peg and the debug helm trim every sail. B256, `measure/boats/polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
   from 40 to 180 degrees off it): one sail 2.8 to 5.7; two (the middle and the fore) 5.4 to 7.4, and it pulls off its
@@ -542,7 +552,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   its blades still in the water; nobody rowing, every blade lifted clear. Every oar of a side moves together, by the
   boat's shown stroke (`BoatRowing.ShownStroke`). `ShipLook` draws them (`ShipOars.Parts`, a loom and a blade in the kit's
   fresh plank) and poses them each frame, with an empty `Place at oar n` on her lower deck beside each
-  (`ShipOars.FigureAt`) for whoever is chosen to be seen there; the two plain oars `BoatGear.BuildHandles` lays at her rail
+  (`ShipOars.FigureAt`) for whoever is chosen to be seen there; the two plain oars `BoatHandlesLaid` lays at her rail
   are hidden (their handles stay). A copy of a boat (`Boat.remote`) keeps its stroke from the host's efforts
   (`Oars.Keep`), so a second player sees the oars move (before, a copy's stroke stood still). `ShipOarsSeenTests` (core);
   `make/net.mjs <folder> 130 local shiprow` (`Net/Runs/NetShipRowTest`): the host rows her off her pier ahead and backs her,
@@ -652,7 +662,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   is her 24 blades' (#1674), only in the drive: on the back stroke they push nothing and nothing is asked. The
   core is as it was (it gives no batch and runs on `CoreBody`), so her tables there are unchanged; in play only the
   last bits of her sums move. Every other boat is as it was.
-- **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
+- **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws (its measures and her outer lines there;
+  each part of her laid by its own file into one `KitShipLaid`: `KitShipHull`, `KitShipDecks`, `KitShipRails`, `KitShipRooms`, `KitShipRig`), worked out from
   `ShipPlan` as building-kit parts (`ShipParts.All`: kind, `KitLook`, shape, middle, size, turn and the thing it
   belongs to): the keel, a curved stem and the sternpost; 16 strakes a side that follow her lines from the keel to
   the **sheer** (`ShipParts.Sheer`), which sweeps up from 0.45 m over the main deck midships to the wheel deck aft and
@@ -717,7 +728,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   as she sheers: on 50, 70, 90 and 120 m she lies 20, 31, 39 and 45 degrees off the sea on average in a great storm). **Its line (B314):** it pulls at her stem near the water (`SeaAnchor.stem`, `StemOf`: her waterline's fore end, `StemOver` 0.25 m over her half depth and never over her gunwale; the ship's 0.85 m over her waterline, where the post the hand works is 2.6), not at the post (`cleat`, where the hand works it and the line is drawn from); the cone pulls only once it is in the water (hanging off the stem in the air it pulls nothing, `Wet`); while the hand pays out the line runs and pulls nothing; and the line is nylon, stretching `Stretches` (5%) of its length at the cone's drag at 2 m/s, the stretch pulling the cone after her as fast as its drag matches. Before it the line pulled from the post 2.6 m over the sea, rigid, the cone 2 m under the sea with half a metre of line out: streamed while she lay beam-on in a great storm she went over in seconds (900 kN in the core, 150 to 225 kN in play). `QuickRun.StreamsByHand`; `SeaAnchorTests`. **In the hand (B309):** the hand on the anchor's line bends the cone on in the stone's place when it starts to pay
   out over water deeper than the line is long (`BoatStep.BendsOnTheCone`: a boat with a sea anchor, both lines in, the
   bed further under her bow than `Anchor.line`); over shallower water it lets the stone go as before. Drawn
-  (`BoatGear.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
+  (`BoatLines.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
   boat, the line drawn from the post down to her stem (`SeaAnchor.stem`, where it pulls, B314) and out from there to
   the cone, straight when taut (stretched) and sagging when slack; shared with the others (`NetBoat`'s `cone`).
   `sailing.mjs cone`
@@ -1134,7 +1145,7 @@ stairs are as they were. Her sailing is unchanged (the crew's weight is still ta
   square yard while it is down; her sails start with their yards square (`Sail.Show(maxBoom)`), not fore and aft through
   her masts and castles.
 - **Her sheets run from blocks on her rail:** each sheet is drawn from its sail's lower corner down to a block on her main
-  deck's rail on that side (`ShipPlan.SheetBlock`, `BoatRig.ShipSheets`), not across her deck from a cleat amidships, and not
+  deck's rail on that side (`ShipPlan.SheetBlock`, `BoatSheets.OverHerSide`), not across her deck from a cleat amidships, and not
   at all while the sail is furled.
 - **A jump on her deck is a jump:** a jump goes over only out past her side or her ends (`ShipWalk.OverHerSide`) where
   no deck is within a step; anywhere else aboard her it is a hop on the spot (`CrewSums.Hop`, 2.4 m/s up, `Sailor.Hops`).
@@ -1205,7 +1216,7 @@ glow). Over 0.25, St Elmo's fire glows in the 20 s spells of the clock the seed 
 is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute of glow at a charge of 1); the glow gone,
 it passes. Taking sail in lowers the odds (the user, 2026-11-24): the sign, and so the odds and the glow's brightness, is
 the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) furled up to 1 set: 1 in 6 a minute set,
-1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 and drawn slack, `BoatRig.ShapeSail`), the boat sails
+1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 and drawn slack, `BoatSails.Shape`), the boat sails
 on the others, until a spar is stepped (a spare or the village's new mast: `BoatStep.StepMast` mends every split sail
 and leaves the other masts' sails as they were set, a burnt sail still burnt, #1363, #1637; `BoatStep.NeedsAMast`, `BoatRig.NeedsAMast` say a split sail wants one, and the hands, the village's mast, the
 network's shared broken mast, the save and the debug helm ask it), and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). Given
@@ -1272,7 +1283,7 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   each patch's first smoke on the ship's own set in play, so one harms `harmAfter` after it; a leak wakes a resting
   ship (`BoatAfloat.Stir`), since a resting ship skips her step and her bilge with it. Woken at her pier she stays where
   she lay (B416, "Resting" above).
-- **Drawn (B375):** a broken hull patch is written with alpha `ThereAndBroken` (240) and the hull patches within
+- **Drawn (B375; `PatchCellsShown` the texture's cells and what each says, `SpurtsShown` the water, `HullSplinters` the slivers, `DeckFireShown` the fire, `PatchParticles` their particles; `PatchesShown` steps, shares and holds them):** a broken hull patch is written with alpha `ThereAndBroken` (240) and the hull patches within
   `NearAlong` columns and `NearAcross` rows of it with `NearABreak` (248), unless fire has marked them (`MarkOf`: a
   burnt neighbour keeps its char; `HullHoleMarkTests`). `KitPatches.hlsl` draws that zone torn: the hole follows the
   planks' grain (`KitPlankCourse`) with staggered torn ends, a rim of bare splintered wood, and the hold's dark wet
@@ -1325,9 +1336,27 @@ is 0.6 m across: a hole of about three patches each way), nor water thrown or co
 the deck below (a bucket's `Bucket` soaks only what lies within its reach). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
 
-**Only the ship burns in play (#1592):** she alone carries patches there (`PatchesShown`, laid by `OwnRafts.LayShip`; the
-shader takes one thing's patches). The raft is cut into patches in the core (`BoatPatches.Raft`) and burns in its tests,
-but in play a torch held to her does nothing, by what is built so far and not by a rule about wet logs.
+**A raft burns too, what is dry on her (#1592; the user, 2026-12-23):** until then only the ship was given patches in play
+(`OwnRafts` adds `PatchesShown` to her alone), so a torch held to a raft had nothing to light. Now `RaftFires` (one
+component, laid after the scene loads) keeps for every raft a `RaftFire`: her sail, halyard, sheets and laid mat (drawn with `-raft-made`) as
+patches of the ship's own materials, and her logs and mast as patches the sea keeps **soaked**, which by the patches' own rule
+never catch and only blacken. `BoatPatches.Raft` is another thing, a bare boat of dry timber the patches' tests burn.
+
+- **Loose things** lying on a raft (`DryCargo`: flax, a rolled sail, the mat, poles, the roof's roll) carry patches of their own, so one
+  burns in the hand that throws it overboard; a torch, fish, a nut, resin, a mould and a guest's bundle do not burn.
+- **Between parts that move** (`FireAcross`): heat passes by where things stand now, not by the cut's links, the sail's patches following
+  its hoist and boom. Between two boats it reaches 1.6 m and no patch is warmed faster than by a torch, so there is always smoke first.
+  A raft can be lit by the ship or by a burning building; neither is lit by a raft (#1442's question is still the user's).
+- **What puts it out:** the bailer she now carries (`Grip.Bucket`, worked with W or S, a throw each 3 s at the nearest fire in reach),
+  an empty hand closed while looking at the fire, rain, the sail let down (`Trim`: under 0.15 of its hoist it is in the sea), a thing
+  dropped in the water. Wet cloth is wet through: 2 min of full rain, or spray from a 6 m/s wind up, and it does not catch until dry.
+- **What is left:** cloth burnt through is cut from the sail's mesh (`BoatRig.CutCloth`) and from its pull at once, with no `harmAfter`; a
+  halyard burnt through lets the sail down until she is tied up at the village; a burnt sheet parts as a chafed one does and is knotted the
+  same way; the logs' black (`RaftFireMarks`) wears off in 20 to 60 minutes. A new sail of either cloth makes her whole.
+- **Asleep** unless a flame is near: a look every 0.5 s, no step. The host steps, every machine shows the shared patches (`PatchThings`: "the fire
+  on <boat>", "loose thing <id>"); a guest's wet hands go by `Shared.Send.ThingDeed`. The save keeps them with the ship's.
+- **Tests:** `core/Tests.Boats/RaftFireTests.cs` (two hundred careless evenings, two copies the same). The Debug page lights her sail, puts it
+  out and makes her whole.
 
 
 ## The boat workbench (C179)
@@ -1365,9 +1394,9 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   10 km out, float noise moved a face across the 3 mm line from one pose to the next), and counts a pair of meshes once,
   so one line can hide thousands of face pairs (the ship's 61 hid 7,172; 156 since). How the kit keeps faces apart:
   parts that meet face to face are set a few mm in or proud (`RaftParts.PinSunk`, `EndProud`, `SmallBoatParts.CapIn`,
-  `ShipParts.JambSunk`, `BedPostOut`, the canoe's starboard oar `BoatRowing.OarAbove` over the port one, the shipped
+  `KitShipRooms.JambSunk`, `BedPostOut`, the canoe's starboard oar `BoatRowing.OarAbove` over the port one, the shipped
   oars `ShipOars.RackStagger`); a run of like pieces (frames, keel, stem, rails, caps, waterways, nest rim, transom rows)
-  alternates its pieces 8 mm thinner (`ShipParts.Inset`) so their shared ends never lie in one plane; a plank's end that
+  alternates its pieces 8 mm thinner (`KitShipLaid.Inset`) so their shared ends never lie in one plane; a plank's end that
   butts on the next plank's is not drawn (`Part.backButted`, `foreButted`, found by `ShipParts.ButtEnds` from matching
   corners; `ShipMesh` skips it). Eased blocks are closed at their corners (`BoatFittings.Block`), stones at their poles,
   rope tubes capped and carried along the line without a twist (`SailTrim.Tube`), one roband a head point. Left on the
@@ -1376,7 +1405,7 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   to a point at the stern. The sweeps before and after and the ship's pairs by part: `unity/Builds/pictures/C182/`.
 - **Clips:** `sail` and `row` film from alongside (the eye swings from her bow quarter to her stern quarter); `sweep`
   writes `sweep.txt` and films nothing.
-- **The cloth sweep (C181):** `workbench.mjs <vessel|all> cloth` (`WorkbenchFaults.Cloth`, into `cloth.txt`; exits 1 on a
+- **The cloth sweep (C181):** `workbench.mjs <vessel|all> cloth` (`ClothSwept`, into `cloth.txt`; exits 1 on a
   crossing): every sail of the vessel posed (`BoatRig.Posed`: set, swung to each boom angle from its `minBoom` to its
   `maxBoom` both sides every 2 degrees, full one way, the other and slack; the ship's yards braced with it,
   `ShipLook.BraceYards`) at heels of -20, 0 and 20 degrees, its cloth's triangles tested against every other drawn part
@@ -1390,7 +1419,7 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
 
 - **The sail's cloth** is painted over its whole face by `Shaders/SailCloth.hlsl` (hooked into `KitPatches.hlsl` by
   `KIT_SURFACE_HOOK`, which only `Sail.shader` defines). The sail mesh's uv is 0..1 across and up. Each sail renderer
-  (other masts' copies too) carries `_SailMetres` in a property block (`BoatRig.ClothLook`): its width and height, its
+  (other masts' copies too) carries `_SailMetres` in a property block (`BoatSails.Look`): its width and height, its
   kind (0 canvas for a square sail, 1 a woven mat for a fore-and-aft one) and its panel width (`CanvasBolt` 0.6 m,
   `MatStrip` 0.35 m). A canvas shows bolts with double-stitched seams, tabling, two reef bands with eyelets and clew
   patches; a mat shows plaited strips. Both are weathered: the foot dirtier, the head bleached, stains, mildew. Thin
@@ -1412,3 +1441,4 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
 melts it, pouring what drains inboard into her bilge weight for weight (`ToTheBilge`; `OffTheDeck` ran off), `Weigh(weight)` loads each stack on her
 `BoatWeight` where it lies, `Save` and `Load` keep it by her name. To put it in play: `BoatAfloat`'s weighing calls `Weigh`, whoever runs
 her steps it, and a resting ship must be stirred while her ice melts, as her step and bilge are skipped. `core/Tests.Boats/IceAboardTests.cs`.
+- **What she is painted with (#1709):** the raft's looks go through `RaftSkins.Drawn` to painted ones (`Kit/AboardPaint.cs`), and the ship's ropes, decks and masts through `ShipWright`; the paintings are made on the worker that lays her out (`KitPaintings.Ahead`), and a city's warming leaves them alone (`OnlyAboard`).

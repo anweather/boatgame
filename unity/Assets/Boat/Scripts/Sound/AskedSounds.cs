@@ -26,7 +26,8 @@ public sealed class AskedSounds : Sounds.IAnswer
         };
         foreach (var roll in ThunderSound.Rolls) all[roll] = new Made("Thunder", () => Noise.Once(roll, () => ThunderSound.Samples(roll)));
         foreach (var (group, recipe) in AskedRecipes.Played) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
-        foreach (var recipe in WhaleRecipes.All) all[recipe.name] = new Made("Whale", () => Noise.Once(recipe));
+        foreach (var recipe in WhaleRecipes.All) all[recipe.name] = new Made(WhalesGroup, () => Noise.Once(recipe));
+        foreach (var recipe in CliffRecipes.All) all[recipe.name] = new Made("Cliff", () => Noise.Once(recipe));
         foreach (var (group, recipe) in AskedRecipes.Played)
         {
             var takes = AskedRecipes.TakesOf(recipe.name);
@@ -38,6 +39,15 @@ public sealed class AskedSounds : Sounds.IAnswer
             }
         }
         return all;
+    }
+
+    const string WhalesGroup = "Whale";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void EveryoneAhead()
+    {
+        foreach (var (name, made) in recipes)
+            if (made.group != WhalesGroup || WhalesSwitch.On) Noise.Ahead(name, made.make);
     }
 
     static string TakeName(string name, int take) => take == 0 ? name : name + " #" + take;

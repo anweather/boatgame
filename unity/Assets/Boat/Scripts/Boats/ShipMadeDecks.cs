@@ -59,11 +59,12 @@ public static class ShipMadeDecks
         if (grating is { } open) holes.Add(open);
         const float pitch = ShipParts.BoardPitch;
         int lanes = 18;
+        float narrowest = float.MaxValue;
+        for (float z = from; z <= to; z += 0.25f) narrowest = Mathf.Min(narrowest, f.HalfAt(z) - 0.02f);
         for (int lane = -lanes; lane < lanes; lane++)
         {
             float x0 = lane * pitch + 0.006f, x1 = (lane + 1) * pitch - 0.006f, inner = Mathf.Min(Mathf.Abs(x0), Mathf.Abs(x1));
-            float joint = f.deck == ShipPlan.Deck.Main ? 1.5f : 1.2f, start = Mathf.Floor(from / joint) * joint;
-            float butt = 4.4f * ShipWright.U(lane + 40, 51);
+            float third = f.deck == ShipPlan.Deck.Main ? 1.5f : 1.2f, plank = 3f * third, joint = Mathf.Max(Mathf.Abs(x0), Mathf.Abs(x1)) < narrowest ? plank : third, butt = plank * ShipWright.U(lane + 40, 51), start = Mathf.Floor((from - butt) / joint) * joint + butt;
             for (float a = start; a < to; a += joint)
             {
                 float z0 = Mathf.Max(a, from), z1 = Mathf.Min(a + joint, to);
@@ -84,9 +85,9 @@ public static class ShipMadeDecks
                 float h0 = f.HalfAt(z0) + (under ? 0.06f : -0.02f), h1 = f.HalfAt(z1) + (under ? 0.06f : -0.02f);
                 if (inner >= Mathf.Max(h0, h1)) continue;
                 float mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f;
-                int key = (lane + 30) * 37 + Mathf.FloorToInt((mz + 20f + butt) / 4.4f);
-                float u = ShipWright.U(key, 52), worn = d.Worn ? Trod(f.deck, mx, mz) + 0.35f * (u - 0.5f) : 9f;
-                string look = under ? Pale : !d.Worn ? u < 0.25f ? Trodden : Board : worn < 0.42f ? Trodden : u < 0.2f ? OldBoard : Board;
+                int along = Mathf.FloorToInt((mz - butt) / plank), key = (lane + 30) * 37 + along + 9;
+                float u = ShipWright.U(key, 52), worn = d.Worn ? Trod(f.deck, mx, Mathf.Clamp((along + 0.5f) * plank + butt, from + 0.4f, to - 0.4f)) + 0.35f * (u - 0.5f) : 9f;
+                string look = under ? Pale : (d.Worn ? worn < 0.42f : u < 0.25f) ? CityLooks.DeckWoodTrod : CityLooks.DeckWood;
                 float y = f.y - (under ? ShipParts.BoardThick : 0.004f * ShipWright.U(key, 53));
                 Vector3 P(float x, float half, float z) => new(Mathf.Clamp(x, -half, half), y, z);
                 w.Quad(look, P(x0, h0, z0), P(x0, h1, z1), P(x1, h1, z1), P(x1, h0, z0), ShipWright.Uv(look, key, z0, 0f), ShipWright.Uv(look, key, z1, 0f), ShipWright.Uv(look, key, z1, 1f), ShipWright.Uv(look, key, z0, 1f), under ? Vector3.down : Vector3.up);

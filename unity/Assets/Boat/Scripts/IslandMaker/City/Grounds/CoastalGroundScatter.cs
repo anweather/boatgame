@@ -61,20 +61,10 @@ public sealed class CoastalGroundScatter
         float h = p.height;
         if (h < p.water - 0.02f) return;
         float slope = CoastalGround.Slope(x, z), hollow = CoastalGround.Hollow(x, z);
-        var look = CoastalGround.Look(x, z, p, slope, hollow);
+        var look = CoastalCovers.Look(x, z, p, slope, hollow);
         float roll = U(i, j, 803);
 
-        if (look.shingle > 0.3f)
-            for (int k = 0; k < Pebbles; k++)
-            {
-                if (U(i, j, 851 + k) > look.shingle) continue;
-                float px = (i + 0.5f + 0.5f * TestGround.Hash(i, j, 861 + k)) * Cell, pz = (j + 0.5f + 0.5f * TestGround.Hash(i, j, 871 + k)) * Cell;
-                var q = CoastalGround.At(px, pz);
-                if (q.height < q.water - 0.02f) continue;
-                float u = U(i, j, 881 + k);
-                float big = p.part == CoastalPart.Stream ? 0.1f : Mathf.Lerp(0.05f, 0.16f, Mathf.Clamp01((p.shore - 4f) / 8f));
-                things.Add(new CoastalThing(CoastalThingKind.Pebble, new Vector3(px, q.height, pz), Mathf.Lerp(0.025f, big, u * u), 0.4f + 0.3f * u, u * 977f % 180f, U(i, j, 891 + k), k % Shapes));
-            }
+        PlaceShingle(i, j, p, look);
 
         float stone = StoneChance(x, z, p, slope, look, out float largest);
         if (roll < stone)
@@ -100,21 +90,41 @@ public sealed class CoastalGroundScatter
         float plant = PlantChance(x, z, p, slope, hollow, look, out var kind);
         if (roll < stone + plant)
         {
-            float u = U(i, j, 814), v = U(i, j, 815);
-            float wide, high;
-            switch (kind)
-            {
-                case CoastalThingKind.Marram: wide = Mathf.Lerp(0.3f, 0.9f, u); high = Mathf.Lerp(0.55f, 1f, v); break;
-                case CoastalThingKind.Rush: wide = Mathf.Lerp(0.2f, 0.45f, u); high = Mathf.Lerp(0.5f, 0.95f, v); break;
-                case CoastalThingKind.Thrift: wide = Mathf.Lerp(0.08f, 0.3f, u); high = wide * Mathf.Lerp(0.5f, 0.8f, v); break;
-                case CoastalThingKind.Gorse: wide = Mathf.Lerp(0.6f, 2.2f, u * u); high = wide * Mathf.Lerp(0.45f, 0.75f, v) * (p.part == CoastalPart.Top ? 0.45f : 1f); break;
-                case CoastalThingKind.Thorn: wide = Mathf.Lerp(2.5f, 5f, u); high = Mathf.Lerp(2.8f, 4.8f, v); break;
-                default: wide = Mathf.Lerp(0.15f, 0.5f, u * u); high = wide * Mathf.Lerp(0.8f, 1.4f, v); break;
-            }
-            float lean = Mathf.Atan2(-CoastalGround.WindFrom.x, -CoastalGround.WindFrom.y) * Mathf.Rad2Deg;
-            float turn = kind == CoastalThingKind.Thorn || kind == CoastalThingKind.Gorse ? lean + 15f * TestGround.Hash(i, j, 816) : TestGround.Hash(i, j, 816) * 180f;
-            things.Add(new CoastalThing(kind, new Vector3(x, h, z), wide, high, turn, U(i, j, 817), (int)(U(i, j, 818) * 999f) % Shapes));
+            PlacePlant(i, j, x, z, p, h, kind);
         }
+    }
+
+    void PlaceShingle(int i, int j, CoastalPoint p, CoastalLook look)
+    {
+        if (look.shingle > 0.3f)
+            for (int k = 0; k < Pebbles; k++)
+            {
+                if (U(i, j, 851 + k) > look.shingle) continue;
+                float px = (i + 0.5f + 0.5f * TestGround.Hash(i, j, 861 + k)) * Cell, pz = (j + 0.5f + 0.5f * TestGround.Hash(i, j, 871 + k)) * Cell;
+                var q = CoastalGround.At(px, pz);
+                if (q.height < q.water - 0.02f) continue;
+                float u = U(i, j, 881 + k);
+                float big = p.part == CoastalPart.Stream ? 0.1f : Mathf.Lerp(0.05f, 0.16f, Mathf.Clamp01((p.shore - 4f) / 8f));
+                things.Add(new CoastalThing(CoastalThingKind.Pebble, new Vector3(px, q.height, pz), Mathf.Lerp(0.025f, big, u * u), 0.4f + 0.3f * u, u * 977f % 180f, U(i, j, 891 + k), k % Shapes));
+            }
+    }
+
+    void PlacePlant(int i, int j, float x, float z, CoastalPoint p, float h, CoastalThingKind kind)
+    {
+        float u = U(i, j, 814), v = U(i, j, 815);
+        float wide, high;
+        switch (kind)
+        {
+            case CoastalThingKind.Marram: wide = Mathf.Lerp(0.3f, 0.9f, u); high = Mathf.Lerp(0.55f, 1f, v); break;
+            case CoastalThingKind.Rush: wide = Mathf.Lerp(0.2f, 0.45f, u); high = Mathf.Lerp(0.5f, 0.95f, v); break;
+            case CoastalThingKind.Thrift: wide = Mathf.Lerp(0.08f, 0.3f, u); high = wide * Mathf.Lerp(0.5f, 0.8f, v); break;
+            case CoastalThingKind.Gorse: wide = Mathf.Lerp(0.6f, 2.2f, u * u); high = wide * Mathf.Lerp(0.45f, 0.75f, v) * (p.part == CoastalPart.Top ? 0.45f : 1f); break;
+            case CoastalThingKind.Thorn: wide = Mathf.Lerp(2.5f, 5f, u); high = Mathf.Lerp(2.8f, 4.8f, v); break;
+            default: wide = Mathf.Lerp(0.15f, 0.5f, u * u); high = wide * Mathf.Lerp(0.8f, 1.4f, v); break;
+        }
+        float lean = Mathf.Atan2(-CoastalGround.WindFrom.x, -CoastalGround.WindFrom.y) * Mathf.Rad2Deg;
+        float turn = kind == CoastalThingKind.Thorn || kind == CoastalThingKind.Gorse ? lean + 15f * TestGround.Hash(i, j, 816) : TestGround.Hash(i, j, 816) * 180f;
+        things.Add(new CoastalThing(kind, new Vector3(x, h, z), wide, high, turn, U(i, j, 817), (int)(U(i, j, 818) * 999f) % Shapes));
     }
 
     public static float ShoreBearing(float x, float z)
@@ -238,7 +248,7 @@ public sealed class CoastalGroundScatter
         return tussock * clump * look.grass;
     }
 
-    static float Worn(float x, float z) => CoastalGround.Worn01(x, z);
+    static float Worn(float x, float z) => CoastalCovers.Worn01(x, z);
 
     static float Ease(float t) => t * t * (3f - 2f * t);
 }

@@ -94,6 +94,8 @@ public class ViewTaker : MonoBehaviour
         int detailWas = detailAsSet = Settings.Detail;
         bool givenWas = Settings.DetailGiven;
         Settings.DetailGiven = true;
+        int pictureWas = Settings.PictureSize;
+        Settings.PictureSize = PictureSizes.ByItself;
         float fovWas = Settings.Fov;
         float kmWas = Pace.Settings[global::WorldRadius.Km];
         Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
@@ -107,6 +109,7 @@ public class ViewTaker : MonoBehaviour
         }
         Settings.Detail = detailWas;
         Settings.DetailGiven = givenWas;
+        Settings.PictureSize = pictureWas;
         Settings.Fov = fovWas;
         SettingsApplied.Apply(false);
         WorldRadius(kmWas);

@@ -15,10 +15,16 @@ public static class Program
     public static int Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = Inv;
+        Scene.Shown = args.Contains("--shown");
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {
             Costs.HomeSaid(int.Parse(args[1]), args.Contains("--plants"));
+            return 0;
+        }
+        if (args[0] == "where")
+        {
+            Where.Said(int.Parse(args[1]), args);
             return 0;
         }
         if (args[0] == "home-map")
@@ -47,6 +53,11 @@ public static class Program
             Film.Found(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        GorgeSwitch.On = args.Contains("--gorge");
+        GorgesAnswered.Fill();
+        CliffsAnswered.Fill();
+        BrokenCliffsStep.On = args.Contains("--cliffs");
+        BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);

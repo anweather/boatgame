@@ -75,6 +75,12 @@ public static class GameFolder
         return Kept().TryGetValue(key, out var v) && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : otherwise;
     }
 
+    public static string GetString(string key, string otherwise)
+    {
+        if (!Given) return PlayerPrefs.GetString(key, otherwise);
+        return Kept().TryGetValue(key, out var v) ? v : otherwise;
+    }
+
     public static void SetInt(string key, int value)
     {
         if (!Given) PlayerPrefs.SetInt(key, value);
@@ -85,6 +91,12 @@ public static class GameFolder
     {
         if (!Given) PlayerPrefs.SetFloat(key, value);
         else Kept()[key] = value.ToString("R", CultureInfo.InvariantCulture);
+    }
+
+    public static void SetString(string key, string value)
+    {
+        if (!Given) PlayerPrefs.SetString(key, value);
+        else Kept()[key] = value;
     }
 
     public static void SaveSettings()

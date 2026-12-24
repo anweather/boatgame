@@ -92,6 +92,7 @@ public class Handle : MonoBehaviour
         Grip.Oar => (paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)") + StillSet,
         Grip.Sheet => "W ease out / S haul in",
         Grip.Halyard => "W raise / S lower the sail",
+        Grip.Bucket when Boat != null && Boat.design.awash => "W/S throw water from it on a fire near you",
         Grip.Bucket => "W/S bail",
         Grip.Spar => "let go on a boat alongside to lash it on, or on a broken mast's step",
         Grip.Horn => "in hand, your voice carries several times as far",

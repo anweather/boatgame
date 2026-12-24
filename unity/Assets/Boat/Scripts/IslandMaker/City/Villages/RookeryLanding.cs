@@ -83,8 +83,8 @@ public sealed class RookPlan
 
 public static class RookeryLanding
 {
-    public const string Key = "rookery-landing", QuayName = "the quay", GutName = "the Gut", WeighName = "the weighing ground", MarketName = "the egg market", StreetName = "Landing Street", LowName = "the Low Gallery", HighName = "the High Gallery", CountName = "the Count Stair", NestName = "the Nest Stair";
-    public const float QuayX = 284f, QuayFrom = 262f, QuayTo = 303f, QuayDeck = 2.05f, WeighReach = 5.2f, MarketDeck = 3.95f, MarketFrom = 243.5f, MarketTo = 290.5f, MarketOut = 8.2f, Deep = 6.6f;
+    public const string Key = "rookery-landing", QuayName = "the quay", GutName = "the Gut", MarketName = "the egg market", StreetName = "Landing Street", LowName = "the Low Gallery", HighName = "the High Gallery", CountName = "the Count Stair", NestName = "the Nest Stair";
+    public const float QuayX = 284f, QuayFrom = 262f, QuayTo = 303f, QuayDeck = 2.05f, MarketDeck = 3.95f, MarketFrom = 243.5f, MarketTo = 290.5f, MarketOut = 8.2f, Deep = 6.6f;
 
     public static readonly Vector2 Weigh = new(296.5f, 318f), Basin = new(237.8f, 334.4f), Green = new(224.4f, 326.4f), Evening = new(333.4f, 325.4f), Slip = new(243f, 304.6f);
     public static readonly (CliffLedge ledge, float x)[] Cisterns = { (CliffLedge.LowGallery, 224.4f), (CliffLedge.LowGallery, 277.8f), (CliffLedge.LowGallery, 342.4f), (CliffLedge.HighGallery, 343.6f), (CliffLedge.HighGallery, 234.6f), (CliffLedge.HighGallery, 251.2f) };

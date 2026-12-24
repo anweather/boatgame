@@ -20,10 +20,10 @@ public static class AllNew
         new("beach", "the beach and the shallows"),
         new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
+        new("pulled-up", "a raft heaved up the sand stays, and one left half in the water is found further round the shore"),
         new("left-safe", "a raft lost off an island washes up on it"),
         new("sit-together", "time runs by when everybody sits, wherever each one is"),
         new("ship-made", "the crew's ship as a home"),
-        new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
         new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
         new("home-village-made", "the home village as made"),
         new("trodden-ground", "the ground trodden at each well, fire, door and landing"),
@@ -38,6 +38,7 @@ public static class AllNew
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
+        new("worn-gorges", "the gorges worn, with their pools, cave, way and rope bridge"),
         new("new-home", "the new home rising inside the Evening Door"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
@@ -58,6 +59,8 @@ public static class AllNew
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
         new("ears", "the new sound: the sea, wind, rain and fire from real recordings, each thing as loud as it truly is, and nothing round twice, dulled by walls and woods, with the boat, the towns and the hands heard"),
+        new("many-stars", "the night's stars as unlike as real ones, and the evening star"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of the land it knows"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 

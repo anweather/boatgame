@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -53,9 +52,6 @@ public sealed class StiltGround : ITestGround
 
     static readonly Lazy<ISettlementGround> high = new(() => Handed(false)), low = new(() => Handed(true));
     static readonly Lazy<StiltQuarterPlan> plan = new(() => StiltQuarter.Make(high.Value)), planLow = new(() => StiltQuarter.Make(low.Value));
-
-    public static ISettlementGround HighTide => high.Value;
-    public static ISettlementGround LowTide => low.Value;
     public static StiltQuarterPlan Plan => plan.Value;
     public static StiltQuarterPlan PlanLow => planLow.Value;
 

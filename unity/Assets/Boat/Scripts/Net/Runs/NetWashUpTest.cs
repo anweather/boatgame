@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of washing up with things in hand, two players (B57; tools/make/net.mjs <folder> 220 local washup), on both copies (-net-test-washup on the joiner, -net-test-washup-host on the host; NetSession adds it). Once the joiner is in, the host lays two bundles of flax on its raft's deck and a third aboard to stay; the joiner, put in the sea 900 m off by NetSession, takes the two in its hands and holds them until it washes up. Every 5 s of the shared clock each copy logs a NET THINGS line: how many bundles it has, and each one's state and place (on the deck, where on it).
-public class NetWashUpTest : MonoBehaviour
+public class NetWashUpTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
@@ -25,17 +24,14 @@ public class NetWashUpTest : MonoBehaviour
     float handsAt = -1f;
     bool laid, taken;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     void Update()
     {
         using var cost = Cost.Of("NetWashUpTest.Update");
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
-        if (Net == null || !Net.IsListening || s == null || things == null) return;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (!InSession || s == null || things == null) return;
+        if (GameClock.Time > 8f && Due(ref nextLog, 5.0))
         {
-            nextLog = System.Math.Floor(GameClock.Now / 5.0 + 1.0) * 5.0;
             Log(things);
         }
         if (Net.IsServer)

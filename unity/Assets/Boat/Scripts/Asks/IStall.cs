@@ -26,8 +26,6 @@ public sealed class StallMat
 
     public bool Has(int thing) => things.ContainsKey(thing);
 
-    public string GoodOf(int thing) => things.TryGetValue(thing, out var t) ? t.good : null;
-
     public void Lay(int thing, string good, double gotAt) => things[thing] = (good, gotAt);
 
     public bool TakeBack(int thing) => things.Remove(thing);

@@ -166,7 +166,10 @@ public partial class Islands : MonoBehaviour
     public bool SolidAt(Vector2 xz)
     {
         var b = Under(xz);
-        return b != null && b.root != null && b.solid && b.collider != null;
+        if (b == null || b.root == null || !b.solid || b.collider == null) return false;
+        foreach (var s in RaisingStep.ByRaise)
+            if (!s.SolidAt(b, xz - b.plan.centre)) return false;
+        return true;
     }
 
     public bool CannotBeMadeAt(Vector2 xz) => Under(xz)?.making is { IsFaulted: true };

@@ -7,6 +7,7 @@ public sealed class KeptLand
     public readonly List<Vector2> middles = new();
     public float radius, treesLeft = 1f;
     public System.Func<Vector2, bool> clear;
+    public System.Func<Vector2, bool> bare;
 
     public bool Touches(Vector2 at, float reach)
     {
@@ -15,6 +16,8 @@ public sealed class KeptLand
             if ((m - at).sqrMagnitude < within * within) return true;
         return false;
     }
+
+    public bool Bare(Vector2 at) => bare != null && bare(at);
 
     public bool Holds(Vector2 at) => Touches(at, 0f);
 }

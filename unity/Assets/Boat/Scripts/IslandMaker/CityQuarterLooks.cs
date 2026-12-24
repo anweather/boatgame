@@ -28,7 +28,7 @@ public static class CityQuarterLooks
         var plan = w.plan;
         if (!plan.Rules.Quartered || w.afloat) return 0;
         int narrowed = 0, kept = 0;
-        var off = new HashSet<CityPlot>(plan.plots.FindAll(p => CityPlans.Home(p) && CityLayouts.OffTheLine(plan, p)));
+        var off = new HashSet<CityPlot>(plan.plots.FindAll(p => CityPlans.Home(p) && CityPlotRules.OffTheLine(plan, p)));
         foreach (var s in plan.streets)
         {
             if (!Narrowable(plan, s)) continue;
@@ -40,7 +40,7 @@ public static class CityQuarterLooks
                 continue;
             }
             s.way.halfWidth = half;
-            if (plan.plots.Exists(p => CityPlans.Home(p) && !off.Contains(p) && s.way.Near(CityLayouts.Face(p)) && CityLayouts.OffTheLine(plan, p)))
+            if (plan.plots.Exists(p => CityPlans.Home(p) && !off.Contains(p) && s.way.Near(CityPlotRules.Face(p)) && CityPlotRules.OffTheLine(plan, p)))
             {
                 s.way.halfWidth = was;
                 kept++;
@@ -60,7 +60,7 @@ public static class CityQuarterLooks
             if (t == s || t.way.points.Count < 2) continue;
             foreach (bool first in new[] { true, false })
             {
-                var e = CityLayouts.End(t, first);
+                var e = CityStreetEnds.End(t, first);
                 if (s.way.Near(e) && s.way.Nearest(e, out _) <= s.way.halfWidth + EndReach) return true;
             }
         }
@@ -149,7 +149,7 @@ public static class CityQuarterLooks
         var plan = w.plan;
         var shape = w.shape;
         float line = CityShore.Line(shape, plan);
-        var face = CityLayouts.Face(p);
+        var face = CityPlotRules.Face(p);
         if (shape.Height(face) < line + DoorOver) return false;
         float lowest = float.MaxValue, highest = float.MinValue;
         foreach (var q in p.Points(CityPlans.Cell, true))
@@ -168,8 +168,8 @@ public static class CityQuarterLooks
             if (Corners(p).Exists(c => (c - at).magnitude < r) || (p.at - at).magnitude < r) return false;
         foreach (var a in plan.areas)
             if (a.radius > 0f && (p.at - a.at).magnitude < a.radius + (p.width + p.depth) * 0.5f) return false;
-        if (CityLayouts.Across(plan, p) || CityLayouts.OffTheLine(plan, p)) return false;
-        if (plan.wall != null && plan.wall.Stands && CityWalls.Crowds(plan.wall, p)) return false;
+        if (CityPlotRules.Across(plan, p) || CityPlotRules.OffTheLine(plan, p)) return false;
+        if (plan.wall != null && plan.wall.Stands && CityWallOutside.Crowds(plan.wall, p)) return false;
         var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
         foreach (var f in plan.furniture)
             if (CityClear.InADoorway(f.at, face, front) || InBuilding(p, f.at)) return false;

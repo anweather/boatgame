@@ -1,27 +1,20 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Tying up at the dock with two players (net.mjs tie, -net-test-tie): the host lays the raft at the dock's head every 2 s until it is tied; the joiner takes the painter, looks at the bollard beside it and lets the painter go there, logging NET TIE.
-public class NetTieTest : MonoBehaviour
+public class NetTieTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-tie", go => go.AddComponent<NetTieTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-tie", go => go.AddComponent<NetTieTest>());
 
-    bool on = true;
     float testAt;
     int tieStep;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {
         using var cost = Cost.Of("NetTieTest.Update");
         if (Net == null) return;
-        if (on && Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
+        if (Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
         {
             Boat raft = null;
             foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b;

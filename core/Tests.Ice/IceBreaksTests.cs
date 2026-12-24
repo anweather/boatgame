@@ -47,14 +47,14 @@ public class IceBreaksTests
         float half = 0.5f * bite.width;
         float steepest = 0f;
         var walls = new HashSet<float>();
-        for (float dx = 0f; dx < half; dx += IceWall.FineStep)
+        for (float dx = 0f; dx < half; dx += IceStrip.FineStep)
         {
-            float a = IceBreaks.Dent(X + dx, 1000.0, active), b = IceBreaks.Dent(X + dx + IceWall.FineStep, 1000.0, active);
-            steepest = Mathf.Max(steepest, (a - b) / IceWall.FineStep);
+            float a = IceBreaks.Dent(X + dx, 1000.0, active), b = IceBreaks.Dent(X + dx + IceStrip.FineStep, 1000.0, active);
+            steepest = Mathf.Max(steepest, (a - b) / IceStrip.FineStep);
         }
         for (int k = 0; k < 12; k++)
         {
-            float jag = IceBreaks.JagAt(bite, X + k * IceWall.FineStep);
+            float jag = IceBreaks.JagAt(bite, X + k * IceStrip.FineStep);
             walls.Add(Mathf.Round(jag * 10f));
         }
         Assert.That(steepest, Is.GreaterThan(1f), "its walls stand steeper than 45 degrees across one column");

@@ -41,7 +41,7 @@ public static class IslandFar
 
     public static ForestFar.Shape Make(IslandSeen plan, List<IslandSeen.Palm> palms) => ForestFar.Lay(plan, StepFor(plan), Crowns(palms), ColourAt, DryFrom);
 
-    public const float DullsFar = 0f, HoldsFar = 1f;
+    public const float DullsFar = 0f;
 
     public static bool Dulls(IslandSeen plan) => plan.Made || plan.outline;
 
