@@ -8,7 +8,7 @@ import { served } from '../walk-page/look.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n, or) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : or);
 const only = taken('only')?.split(','), hour = Number(taken('hour', 0)), many = Number(taken('workers', 3)), time = Number(taken('time', 12)), told = JSON.parse(readFileSync(join(here, '../../docs/design/studies/city-from-ground/quarters/deep/views.json'), 'utf8')), size = taken('size', told.size).split('x').map(Number), folder = args[0];
 mkdirSync(folder, { recursive: true });
-const views = [...told.views, ...(told.second ?? []), ...(told.closer ?? [])].filter((v) => only || !told.closer.includes(v)).filter((v) => !only || only.some((o) => v.name === o || v.name.startsWith(`${o}-`))), { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out'));
+const views = [...told.views, ...(told.second ?? []), ...(told.third ?? []), ...(told.closer ?? [])].filter((v) => only || !told.closer.includes(v)).filter((v) => !only || only.some((o) => v.name === o || v.name.startsWith(`${o}-`))), { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out'));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 async function works() {
@@ -16,12 +16,13 @@ async function works() {
   page.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 1500)));
   page.on('pageerror', (e) => console.log(e.stack));
   await page.goto(site.at);
-  await page.waitForFunction(() => window.deep?.state.frames > 0 && (window.deep.state.stopped = true), null, { timeout: 100000 });
+  await page.waitForFunction(() => document.getElementById('line').textContent.startsWith('That did not work') || (window.deep?.state.frames > 0 && (window.deep.state.stopped = true)), null, { timeout: 60000 });
+  if (await page.evaluate(() => !window.deep?.state.frames)) process.exit(1);
   await page.addStyleTag({ content: '#day,#said,#wait{display:none!important}' });
   while (views.length) {
     const v = views.shift(), begun = Date.now();
     const facts = await page.evaluate(([v, hour, time]) => {
-      const { deep, drawn, lives, ride, burns } = window.deep, f = deep.facts;
+      const { deep, drawn, lives, ride, burns, breath, Rescue, led, folk, helper, own } = window.deep, f = deep.facts;
       const put = (p) => {
         if (Array.isArray(p)) return p;
         if (p.wall) return [p.wall[0], p.wall[1], p.wall[2] + f.edge[Math.round(p.wall[0] - f.solid.lo[0])]];
@@ -44,7 +45,18 @@ async function works() {
       const eye = put(v.eye), to = put(v.at), way = to.map((c, i) => c - eye[i]), m = Math.hypot(...way);
       if (drawn.at !== h) drawn.hour(h);
       drawn.share = 1;
-      drawn.frame({ eye, way: way.map((c) => c / m), fov: v.fov ?? 74, time: t, souls: (lives.people(t, 3, eye, 60, h, way.map((c) => c / m), true), lives.people(t, 0, eye, 60, h, way.map((c) => c / m), true)), fish: lives.fish(t), feed: burns(h), tied: lives.ties(h, eye), foam: (data, eye) => lives.foam(data, eye, t, deep.solid.diving, ride.t), drift: (...a) => lives.drift(...a), held: true, clear: ride.milky });
+      const w = way.map((c) => c / m), souls = (lives.people(t, 3, eye, 60, h, w, true), lives.people(t, 0, eye, 60, h, w, true));
+      breath.left = v.left ?? 1;
+      breath.beat = 0.6;
+      breath.helped = v.led !== undefined;
+      breath.puffs = v.left ? [0.4, 2.2].map((ago) => ({ at: eye.map((c, i) => c + w[i] * (0.9 + ago * 0.2) - (i === 1 ? 0.35 : 0)), time: t - ago, many: Math.round(2 + 15 * v.left), wide: 0.006 + 0.024 * v.left })) : [];
+      if (v.led !== undefined) {
+        const r = new Rescue(deep.solid, eye, Math.atan2(w[0], w[2]));
+        while (r.time < v.led) souls.splice(souls.length - (r.shown ? 2 : 0), 2, ...led(folk, helper, own, (r.step(0.05), (r.shown = true), r), r.eye, t, 0.05));
+        r.eye.forEach((c, i) => (eye[i] = c));
+        r.way.forEach((c, i) => (w[i] = c + (i === 1 ? v.down ?? 0 : 0)));
+      }
+      drawn.frame({ eye, way: w, fov: v.fov ?? 74, time: t, souls, breath: breath.sight, pale: breath.last, fish: lives.fish(t), feed: burns(h), handed: lives.handed(souls), foam: (data, eye) => lives.foam(data, eye, t, deep.solid.diving, ride.t, breath), drift: (...a) => lives.drift(...a), held: true, clear: ride.milky });
       return { ...drawn.counted, off: deep.solid.off(eye), exposed: drawn.exposed, picture: drawn.canvas.toDataURL('image/png') };
     }, [v, hour, time]);
     const { writeFileSync } = await import('node:fs');

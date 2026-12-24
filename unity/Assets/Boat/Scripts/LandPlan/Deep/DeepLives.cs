@@ -27,7 +27,13 @@ public static class DeepLives
                 if (i % 2 == 0) Is("hangs", h.World(new Vector3(1.1f, 2.3f, 2.2f)), h.yaw + 200f, i + 3);
                 continue;
             }
-            if (h.rooms.Count == 0) continue;
+            if (h.rooms.Count == 0 || h.kind == DeepKind.Bell) continue;
+            if (h.steps.Count > 0)
+            {
+                var step_ = h.steps[0].c;
+                if (i is 0 or 1 or 2 || (i % 4 == 3 && i != 6)) Is("shakes", h.World(step_ + new Vector3((step_.x < 0f ? 1f : -1f) * 1.25f, 1.2f, 0.95f)), h.yaw + (step_.x < 0f ? 38f : -38f), i);
+                if (i is 1 or 7 || i % 5 == 4) Is("chats by the door", h.World(step_ + new Vector3((step_.x < 0f ? -1f : 1f) * 0.9f, 1.3f, 1.7f)), h.yaw + (step_.x < 0f ? 110f : -110f), i + 4);
+            }
             var r = h.rooms[0];
             if (h.kind == DeepKind.Nest)
             {
@@ -68,10 +74,10 @@ public static class DeepLives
         }
         for (int i = 0; i < 7; i++) Is(i % 2 == 0 ? "hangs" : "trades", new Vector3(4f + 4.1f * Mathf.Cos(i * 0.9f), -31.4f + 0.5f * (i % 3), -37f + 4f * Mathf.Sin(i * 0.9f)), i * 100f, i, i % 3 == 2 ? 0.6f : 1f);
         void Facing(string pose, Vector3 at, Vector3 to, int family, float size = 1f) => Is(pose, at, Mathf.Atan2(to.x - at.x, to.z - at.z) * Mathf.Rad2Deg, family, size);
-        Vector3 one = new(-1.6f, -31.5f, -33.6f), other = new(0.3f, -31.4f, -34.6f);
+        Vector3 one = new(-1.25f, -31.5f, -33.85f), other = new(-0.02f, -31.35f, -34.4f);
         Facing("quarrels grower", one, other, 5);
         Facing("quarrels herder", other, one, 9);
-        Facing("watches", new Vector3(-1.4f, -31.3f, -36.4f), (one + other) * 0.5f, 2);
+        Facing("watches", new Vector3(-0.6f, -31.2f, -36.5f), (one + other) * 0.5f, 2);
         Facing("laughs", new Vector3(-3.1f, -31.8f, -35.4f), (one + other) * 0.5f, 6, 0.62f);
         var teacher = DeepTown.InChapel(0, -0.55f, 1.95f, -1.9f);
         Facing("teaches", teacher, DeepTown.InChapel(0, 0f, 1.8f, 3f), 4);

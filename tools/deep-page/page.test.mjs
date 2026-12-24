@@ -5,8 +5,10 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { Breath, Lasts } from './page/breath.js';
 import { Deep } from './page/deep.js';
 import { LampEvery, LampFrom, Lamps, burns, feeds, passes, pastured } from './page/hours.js';
+import { Rescue } from './page/rescue.js';
 import { Ride } from './page/ride.js';
 import { Swimmer, Wide } from './page/swim.js';
 
@@ -83,6 +85,58 @@ test('the bell comes down over the town, lets one out under its rim and in again
   goes(4, { up: 1 });
   assert.ok(s.dry?.diving, 'not in again');
   solid.diving = null;
+});
+
+const swims = (b, how, until) => {
+  let t = 0;
+  while (t < 999 && !until(b)) b.step(1 / 30, { ...how, time: (t += 1 / 30) });
+  return t;
+};
+
+test('one breath is long, ends, and says so three ways before it does', () => {
+  const b = new Breath(), signs = [];
+  const long = swims(b, { stroke: 1 }, (b) => (signs.push([b.left, b.sight, b.last, b.puffs.at(-1)?.many ?? 17, b.puffs.at(-1)?.wide ?? 1]), b.gone));
+  assert.ok(long > Lasts && long < Lasts * 1.5, `${long} s`);
+  const early = signs.find((s) => s[0] < 0.6), late = signs.find((s) => s[0] < 0.08);
+  assert.ok(early[1] > 0.99 && early[2] === 0 && late[1] < 0.7 && late[2] > 0.9 && late[3] < early[3] / 2 && late[4] < early[4] / 1.5);
+  assert.ok(swims(new Breath(), { stroke: 0 }, (b) => b.gone) > long && swims(new Breath(), { stroke: 1, hurry: true }, (b) => b.gone) < long);
+  assert.ok(swims(b, { air: true }, (b) => b.left === 1) < 6);
+});
+
+test('air is within one breath of every door and all along the ring, and whoever has none left is brought to it through water', { skip: !made }, () => {
+  const { solid, facts } = deep(), from = [...facts.homes.flatMap((h) => h.doors.map((d) => d.at.map((v, i) => v + d.way[i]))), ...facts.homes.filter((h) => !h.away && h.kind !== 'Bell').flatMap((h) => h.rooms), ...solid.lines.flatMap((l) => Array.from({ length: Math.floor(l.at.length / 12) }, (_, i) => [...l.at.slice(i * 12, i * 12 + 3)]))];
+  let most = 0, longest = 0;
+  for (const p of from) {
+    const r = new Rescue(solid, p, 1), end = r.path.at(-1);
+    assert.ok(end[1] > -0.6 || solid.bell(end), `led to no air from ${p.map((v) => v.toFixed(1))}: ${end.map((v) => v.toFixed(1))}`);
+    let t = 0;
+    for (; !r.done && t < 60; t += 1 / 20) {
+      r.step(1 / 20);
+      assert.ok(solid.off(r.eye) > -0.05, `through a wall from ${p.map((v) => v.toFixed(1))} at ${r.eye.map((v) => v.toFixed(1))}`);
+    }
+    most = Math.max(most, r.long);
+    longest = Math.max(longest, t);
+  }
+  console.log(`air at most ${most.toFixed(0)} m off, ${longest.toFixed(0)} s by the wrist, from ${from.length} places`);
+  assert.ok(most / 1.2 < Lasts * 0.75 && longest < 30);
+});
+
+test('nobody swims off the edge of what there is', { skip: !made }, () => {
+  const { solid } = deep();
+  for (const yaw of [0, 1.6, 3.1, -1.6]) for (const pitch of [0, -1.2]) {
+    const s = new Swimmer(solid, [30, -20, 40]);
+    for (let i = 0; i < 30 * 120; i++) s.step(1 / 30, { ahead: 1, yaw, pitch, hurry: true });
+    assert.ok(s.at[0] > -125 && s.at[0] < 119 && s.at[1] > -72 && s.at[2] < 72, `${s.at}`);
+  }
+});
+
+test('no shader takes a root or a power of what may lie under nothing, nor the way of what may have none', () => {
+  const texts = [['the deep', readFileSync(join(here, 'page/shaders.js'), 'utf8')], ['the people', ['reef.js', 'skin.js'].map((f) => readFileSync(join(here, '../reef-people/page', f), 'utf8')).join('')]];
+  for (const [name, text] of texts) {
+    const bad = [...text.matchAll(/\b(pow|sqrt|log2|acos|asin)\(([^;]{0,60})/g)].filter(([, , a]) => !/^(max|clamp|saturate|level|toward|1\.75|0\.85|9\.8|1\.0 - facing)/.test(a)).filter((m) => !/Math\.$/.test(text.slice(m.index - 5, m.index))).map((m) => m[0]);
+    assert.deepEqual(bad, [], name);
+    assert.doesNotMatch(text, /normalize\((vOut|normal|ray|eyeAt - at|uEye - vAt|eye - p)\)/);
+  }
 });
 
 test('nothing one can see is told as hidden', { skip: !made }, () => {

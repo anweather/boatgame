@@ -10,7 +10,7 @@ public static class DeepWalk
     {
         var wrong = new ConcurrentBag<string>();
         const float g = 1f;
-        int nx = 224, ny = 76, nz = 144;
+        int nx = Mathf.RoundToInt(DeepRock.Hi.x - DeepRock.Lo.x), ny = 76, nz = 144;
         var seen = new bool[nx * ny * nz];
         var next = new Queue<(int, int, int)>();
         void See(int i, int j, int k)
@@ -20,7 +20,7 @@ public static class DeepWalk
             seen[(k * ny + j) * nx + i] = true;
             next.Enqueue((i, j, k));
         }
-        See(74, 72, 40);
+        See(Mathf.RoundToInt(-30f - DeepRock.Lo.x), 72, 40);
         while (next.Count > 0)
         {
             var (i, j, k) = next.Dequeue();

@@ -4,8 +4,8 @@ using static DeepSums;
 
 public static class DeepRock
 {
-    public const float GrottoFloor = -33f, Street = -45f, Lane = -9.6f, UpperBell = -16.4f, LowerBell = -43f;
-    public static readonly Vector3 Lo = new(-104f, -78f, -76f), Hi = new(120f, -4f, 68f);
+    public const float GrottoFloor = -33f, Street = -45f, Lane = -9.6f, UpperBell = -16.4f, LowerBell = -43f, Road = -24f;
+    public static readonly Vector3 Lo = new(-136f, -78f, -76f), Hi = new(120f, -4f, 68f);
 
     public readonly struct Ledge
     {
@@ -15,7 +15,7 @@ public static class DeepRock
 
     public static readonly Ledge[] Ledges =
     {
-        new(-62f, 70f, Street, 11.5f), new(24f, 57f, -30f, 12f), new(-9f, 28f, GrottoFloor - 0.2f, 8f), new(-50f, -17f, -22.5f, 5.5f), new(-46f, -20f, -34.5f, 7f),
+        new(-62f, 70f, Street, 11.5f), new(24f, 57f, -30f, 12f), new(-9f, 28f, GrottoFloor - 0.2f, 8f), new(-50f, -17f, -22.5f, 5.5f), new(-46f, -20f, -34.5f, 7f), new(-134f, -57f, Road, 7.5f),
     };
 
     static readonly Vector4[] Pillars = { new(-25f, -47f, 3f, 1f), new(35f, -18f, 2.7f, 2f), new(24f, -57f, 2.3f, 3f), new(-9f, -22f, 2.2f, 4f) };
@@ -37,7 +37,7 @@ public static class DeepRock
         (new(-24f, -44f), new(-15f, -52f), -14f, -24.5f), (new(-6f, -60f), new(3f, -63f), -14f, -26f), (new(38f, -58f), new(44f, -48f), -14f, -25f), (new(46f, -30f), new(40f, -22f), -15f, -24f), (new(-22f, -27f), new(-14f, -20f), -15f, -25f),
     };
 
-    public static float Edge(float x) => 5.5f * GorgeNoise.Along(x / 37f + 3.3f, 31601) + 2.2f * GorgeNoise.Along(x / 12f, 31602);
+    public static float Edge(float x) => 25f * Eased(-84f, -109f, x) - 34f * Eased(-114f, -134f, x) + 5.5f * GorgeNoise.Along(x / 37f + 3.3f, 31601) + 2.2f * GorgeNoise.Along(x / 12f, 31602);
 
     public static Vector3 OnWall(float x, float y, float out_) => new(x, y, Edge(x) + out_);
 

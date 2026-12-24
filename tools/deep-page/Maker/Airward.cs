@@ -1,0 +1,48 @@
+// How far every place in the water of the city under the sea is from air one can breathe, by swimming (brief 344): the sea's face, the bells in the rock and the hung ones, spread outward through all water a body fits in; half metres in a byte, on the grid of the water's light, so that whoever goes downhill in it is led to air.
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class Airward
+{
+    public static byte[] Of(DeepField field, Vector3Int32 n, float cell, out float most)
+    {
+        var far = new float[n.x * n.y * n.z];
+        System.Array.Fill(far, 1e6f);
+        var next = new PriorityQueue<int, float>();
+        Vector3 At(int i) => DeepRock.Lo + new Vector3(i % n.x + 0.5f, i / n.x % n.y + 0.5f, i / n.x / n.y + 0.5f) * cell;
+        void Reach(int i, float d)
+        {
+            if (d >= far[i]) return;
+            far[i] = d;
+            next.Enqueue(i, d);
+        }
+        var bells = new List<Vector3>();
+        foreach (bool upper in new[] { true, false }) bells.Add(DeepRock.BellAt(upper));
+        foreach (var (at, _) in field.town.hung) bells.Add(at);
+        for (int i = 0; i < far.Length; i++)
+        {
+            var p = At(i);
+            if (p.y > -cell && field.Rock(p) > 0.4f) Reach(i, -p.y);
+            foreach (var b in bells) if ((b + Vector3.down * 0.9f - p).magnitude < cell && field.Off(p) > 0.3f) Reach(i, (b - p).magnitude);
+        }
+        most = 0f;
+        while (next.TryDequeue(out int i, out float d))
+        {
+            if (d > far[i]) continue;
+            most = Mathf.Max(most, d);
+            var p = At(i);
+            for (int c = 0; c < 27; c++)
+            {
+                int x = i % n.x + c % 3 - 1, y = i / n.x % n.y + c / 3 % 3 - 1, z = i / n.x / n.y + c / 9 - 1;
+                if (c == 13 || x < 0 || y < 0 || z < 0 || x >= n.x || y >= n.y || z >= n.z) continue;
+                int o = (z * n.y + y) * n.x + x;
+                var q = At(o);
+                float m = (q - p).magnitude;
+                if (d + m < far[o] && field.Clear(p, (q - p) / m, m, 0.01f) > 0f && field.Off(q) > 0.4f && field.Off((p + q) * 0.5f) > 0.35f) Reach(o, d + m);
+            }
+        }
+        var told = new byte[far.Length];
+        for (int i = 0; i < far.Length; i++) told[i] = (byte)Mathf.Min(255, Mathf.RoundToInt(far[i] * 2f));
+        return told;
+    }
+}

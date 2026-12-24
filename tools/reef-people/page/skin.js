@@ -140,7 +140,7 @@ vec3 skinned(vec3 o, vec3 n, float lips, float fin, vec3 eye, out float shine) {
   float breath = sin(t * 1.05 - from * 3.4);
   c *= 1.0 + calm * 0.13 * breath;
   if (glad > 0.01) {
-  float ring = pow(0.5 + 0.5 * sin(t * 4.2 - from * 13.0), 5.0);
+  float ring = pow(max(0.5 + 0.5 * sin(t * 4.2 - from * 13.0), 0.0), 5.0);
   c = mix(c, mix(mix(c, famLight * 0.6, 0.45), famLight * vec3(1.35, 1.12, 0.9) + 0.03, 0.05 + 0.95 * ring), glad * 0.94);
   shine += glad * ring * 0.30;
   }

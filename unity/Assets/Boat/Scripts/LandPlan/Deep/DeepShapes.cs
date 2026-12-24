@@ -46,6 +46,53 @@ public sealed class DeepShape
         for (int s = 0; s < sides; s++) faces.AddRange(new[] { last + s, last + (s + 1) % sides, tip });
     }
 
+    public void Turned(Vector3 foot, Vector3 way, int sides, Func<float, float> round, params (float r, float up, float bright, float white)[] by)
+    {
+        int first = at.Count;
+        var side = Vector3.Cross(way, Mathf.Abs(way.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        var other = Vector3.Cross(way, side);
+        for (int i = 0; i < by.Length; i++)
+        {
+            var (b, a) = (by[Mathf.Min(i + 1, by.Length - 1)], by[Mathf.Max(i - 1, 0)]);
+            float over = b.up - a.up, out__ = a.r - b.r;
+            for (int s = 0; s <= sides; s++)
+            {
+                float t = s % sides * 2f * Mathf.PI / sides;
+                var o = side * Mathf.Cos(t) + other * Mathf.Sin(t);
+                Corner(foot + way * by[i].up + o * (by[i].r * round(t)), o * over + way * out__, by[i].bright, by[i].white, 0f);
+            }
+        }
+        for (int i = 0; i + 1 < by.Length; i++)
+            for (int s = 0; s < sides; s++)
+            {
+                int a = first + i * (sides + 1) + s, b = a + sides + 1;
+                faces.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b });
+            }
+    }
+
+    public void Sheet(int n, int m, float thick, Func<float, float, (Vector3 at, float bright, float white, float gives)> of)
+    {
+        int layers = thick > 0f ? 2 : 1, first = at.Count, row = n + 1;
+        for (int l = 0; l < layers; l++)
+            for (int j = 0; j <= m; j++)
+                for (int i = 0; i <= n; i++)
+                {
+                    float u = i / (float)n, v = j / (float)m;
+                    const float e = 0.03f;
+                    var p = of(u, v);
+                    var out__ = Vector3.Cross(of(u + e, v).at - of(u - e, v).at, of(u, Mathf.Min(1f, v + e)).at - of(u, Mathf.Max(0f, v - e)).at).normalized * (l == 0 ? 1f : -1f);
+                    bool rim = i == 0 || i == n || j == m;
+                    Corner(p.at + out__ * (rim ? 0.15f * thick : thick * 0.5f), out__, p.bright * (l == 0 ? 1f : 0.72f), p.white, p.gives);
+                }
+        for (int l = 0; l < layers; l++)
+            for (int j = 0; j < m; j++)
+                for (int i = 0; i < n; i++)
+                {
+                    int a = first + l * row * (m + 1) + j * row + i;
+                    faces.AddRange(new[] { a, a + 1, a + row, a + 1, a + row + 1, a + row });
+                }
+    }
+
     public void Egg(Vector3 c, Vector3 r, int round, int tall, float bright, float white, float gives, Func<Vector3, float> out__ = null)
     {
         int first = at.Count;
@@ -121,9 +168,9 @@ public static class DeepShapes
             for (int j = 0; j <= rings; j++)
                 for (int i = 0; i <= round; i++)
                 {
-                    float a = (i % round) * 2f * Mathf.PI / round, t = j / (float)rings, r = t * (0.85f + 0.22f * GorgeNoise.At(Mathf.Cos(a) * 1.7f, Mathf.Sin(a) * 1.7f, 0f, seed));
+                    float a = (i % round) * 2f * Mathf.PI / round, t = j / (float)rings, r = t * (0.85f + 0.22f * GorgeNoise.At(Mathf.Cos(a) * 1.7f, Mathf.Sin(a) * 1.7f, 0f, seed) + 0.1f * GorgeNoise.At(Mathf.Cos(a) * 5f, Mathf.Sin(a) * 5f, 1f, seed));
                     float y = 0.42f + 0.1f * t * t + 0.05f * GorgeNoise.At(Mathf.Cos(a) * r * 4f, 3f, Mathf.Sin(a) * r * 4f, seed) - face * 0.05f * (1.2f - t);
-                    s.Corner(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), new Vector3(-Mathf.Cos(a) * 0.2f, face == 0 ? 1f : -1f, -Mathf.Sin(a) * 0.2f), face == 0 ? 0.75f + 0.25f * t : 0.45f, j == rings ? 0.45f : 0f, 0f);
+                    s.Corner(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), new Vector3(-Mathf.Cos(a) * 0.2f, face == 0 ? 1f : -1f, -Mathf.Sin(a) * 0.2f), face == 0 ? 0.66f + 0.2f * t : 0.38f, j == rings ? 0.35f : 0f, 0f);
                 }
             for (int j = 0; j < rings; j++)
                 for (int i = 0; i < round; i++)
@@ -138,66 +185,84 @@ public static class DeepShapes
     static DeepShape Brain(int seed, bool fine)
     {
         var s = new DeepShape();
-        s.Egg(new Vector3(0f, 0.1f, 0f), new Vector3(0.62f, 0.5f, 0.58f), fine ? 26 : 10, fine ? 16 : 6, 1f, 0f, 0f, d =>
-        {
-            float g = Mathf.Abs(GorgeNoise.At(d.x * 5.5f, d.y * 5.5f, d.z * 5.5f, seed)) + 0.5f * Mathf.Abs(GorgeNoise.At(d.x * 11f, d.y * 11f, d.z * 11f, seed + 1));
-            return 0.93f + 0.15f * Mathf.Min(g, 0.6f) + 0.12f * GorgeNoise.At(d.x * 1.6f, d.y * 1.6f, d.z * 1.6f, seed + 2);
-        });
+        s.Egg(new Vector3(0f, 0.08f, 0f), new Vector3(0.62f, 0.52f, 0.58f), fine ? 22 : 9, fine ? 13 : 5, 1f, 0f, 0f, d => 0.98f + 0.2f * GorgeNoise.At(d.x * 1.5f, d.y * 1.5f, d.z * 1.5f, seed + 2) + 0.07f * GorgeNoise.At(d.x * 3.4f, d.y * 3.4f, d.z * 3.4f, seed + 1));
         return s;
     }
+
+    static float FanWide(float a, int seed) => (0.8f + 0.16f * GorgeNoise.Along(a * 2.3f, seed) + 0.09f * GorgeNoise.Along(a * 7f, seed + 1)) * (1f - 0.2f * a * a);
+
+    static Vector3 OnFan(float a, float r, int seed)
+    {
+        float cup = 0.24f * r * r * (0.5f + 0.5f * Mathf.Cos(a)) + 0.05f * Mathf.Sin(a * 4f + seed) * r;
+        return new Vector3(Mathf.Sin(a) * r, 0.13f + Mathf.Cos(a) * r * 0.98f, cup);
+    }
+
+    static float FanGives(Vector3 p) => 0.6f * Mathf.Pow(Mathf.Clamp01(p.y), 1.4f);
+
+    static void Web(DeepShape s, int seed, int n, int m) => s.Sheet(n, m, 0f, (u, v) =>
+    {
+        float a = (u - 0.5f) * 2.7f, r = Mathf.Lerp(0.03f, FanWide(a, seed), v);
+        var p = OnFan(a, r, seed);
+        return (p, 0.72f + 0.28f * v, 0.25f * v * v, Mathf.Max(0.03f, FanGives(p)));
+    });
 
     static DeepShape Fan(int seed, bool fine)
     {
         var s = new DeepShape();
-        int count = 0;
-        void Vein(Vector3 at, float a, float long_, float thick, int deep)
+        s.Tube(new[] { new Vector3(0f, -0.1f, 0f), new Vector3(0.015f, 0.04f, 0.01f), new Vector3(0f, 0.17f, 0f) }, t => 0.075f - 0.045f * Mathf.Sqrt(t), fine ? 7 : 4, 0.6f, 0f, Still, false);
+        Web(s, seed, fine ? 16 : 8, fine ? 7 : 3);
+        int veins = fine ? 9 : 3;
+        for (int i = 0; i < veins; i++)
         {
-            int me = count++;
-            var way = new Vector3(Mathf.Sin(a), Mathf.Cos(a), 0.12f * (U(seed, me) - 0.5f));
-            var line = Curve(at, way, long_, new Vector3((U(seed, me + 500) - 0.5f) * 0.5f, 0.1f, 0f), 3);
-            s.Tube(line, t => thick * (1f - 0.4f * t), 3, 0.9f, 0f, t => 0.25f * (at.y + long_ * t), false);
-            if (deep == 0) return;
-            for (int i = 0; i < 2 + (deep > 1 ? 1 : 0); i++) Vein(line[i == 2 ? 1 : 2], a + (i == 0 ? -1f : i == 1 ? 1f : (me & 1) == 0 ? -1.4f : 1.4f) * (0.3f + 0.22f * U(seed, me + i + 700)), long_ * 0.78f, thick * 0.66f, deep - 1);
+            float a = ((i + 0.5f) / veins - 0.5f) * 2.3f + 0.12f * (U(seed, i) - 0.5f), long_ = FanWide(a, seed) * (0.62f + 0.3f * U(seed, 30 + i));
+            var line = new Vector3[fine ? 5 : 3];
+            for (int k = 0; k < line.Length; k++)
+            {
+                float t = k / (line.Length - 1f);
+                line[k] = OnFan(a * Mathf.Pow(t, 0.45f), 0.02f + long_ * t, seed);
+            }
+            int first = s.at.Count;
+            s.Tube(line, t => 0.022f * (1f - 0.75f * t), 3, 0.78f, 0f, Still, false);
+            for (int k = first; k < s.at.Count; k++) s.tint[k] = new Color(s.tint[k].r, 0f, Mathf.Min(0.019f, FanGives(s.at[k])), 1f);
         }
-        Vein(Vector3.zero, 0f, 0.3f, 0.035f, fine ? 4 : 2);
         return s;
     }
 
     static DeepShape Sponge(int seed, bool fine)
     {
         var s = new DeepShape();
-        int sides = fine ? 9 : 5;
+        int sides = fine ? 13 : 7;
         for (int i = 0; i < 5; i++)
         {
-            float a = i * 1.257f + U(seed, i), high = 0.45f + 0.75f * U(seed, 10 + i), r = 0.09f + 0.05f * U(seed, 20 + i);
-            var foot = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (i == 0 ? 0f : 0.2f);
-            var way = (Vector3.up + foot * 0.8f).normalized;
-            s.Tube(Curve(foot, way, high, Vector3.zero, fine ? 6 : 3), t => r * (0.8f + 0.35f * t + 0.05f * Mathf.Sin(t * 30f)), sides, 1f, 0.2f, Still, false);
-            s.Tube(Curve(foot + way * high, -way, high * 0.4f, Vector3.zero, 2), t => r * (0.86f - 0.25f * t), sides, 0.3f, 0f, Still, false);
+            float a = i * 1.257f + U(seed, i), high = (i == 0 ? 0.75f : 0.35f) + 0.55f * U(seed, 10 + i), r = 0.1f + 0.05f * U(seed, 20 + i), off = U(seed, 40 + i) * 6f;
+            var foot = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (i == 0 ? 0f : 0.21f);
+            var way = (Vector3.up + foot * 0.9f).normalized;
+            float Round(float t) => 1f + 0.07f * Mathf.Sin(t * 3f + off) + (fine ? 0.04f * Mathf.Sin(t * 5f + off) : 0f);
+            if (fine) s.Turned(foot, way, sides, Round, (r * 1.15f, -0.08f, 0.55f, 0f), (r * 0.8f, high * 0.22f, 0.72f, 0f), (r * 1.06f, high * 0.58f, 0.86f, 0f), (r * 1.02f, high * 0.86f, 0.95f, 0.04f), (r * 0.98f, high * 0.97f, 1f, 0.12f), (r * 0.84f, high, 1f, 0.16f), (r * 0.7f, high * 0.965f, 0.74f, 0.04f), (r * 0.62f, high * 0.82f, 0.44f, 0f), (r * 0.45f, high * 0.55f, 0.2f, 0f), (0.01f, high * 0.5f, 0.14f, 0f));
+            else s.Turned(foot, way, sides, Round, (r, -0.08f, 0.6f, 0f), (r * 1.04f, high * 0.6f, 0.86f, 0f), (r * 0.92f, high, 1f, 0.12f), (r * 0.66f, high * 0.93f, 0.55f, 0f), (0.01f, high * 0.6f, 0.2f, 0f));
         }
         return s;
+    }
+
+    static void Leaves(DeepShape s, int seed, int many, int n, int m, float thick)
+    {
+        for (int l = 0; l < many; l++)
+        {
+            float a0 = l * 2.4f + 0.7f * U(seed, l), share = l / (float)many, tilt = 0.22f + 0.62f * share, wide = 1.5f + 0.7f * U(seed, 20 + l), high = 0.66f - 0.26f * share + 0.12f * U(seed, 30 + l), off = U(seed, 40 + l) * 6f;
+            s.Sheet(n, m, thick, (u, v) =>
+            {
+                float x = (u - 0.5f) * 2f, round = 1f - 0.34f * x * x * v, ruff = Mathf.Sin(u * 11f + off) * 0.065f * v * v;
+                float a = a0 + x * wide * (0.35f + 0.25f * v), r = 0.07f + (0.62f * tilt * v + 0.16f * v * v) * round + ruff;
+                return (new Vector3(Mathf.Cos(a) * r, -0.06f + high * v * (1.05f - 0.42f * tilt * v) * round + ruff * 0.5f, Mathf.Sin(a) * r), 0.46f + 0.5f * v, v > 0.95f ? 0.42f : 0f, 0f);
+            });
+        }
     }
 
     static DeepShape Lettuce(int seed, bool fine)
     {
         var s = new DeepShape();
-        for (int l = 0; l < 7; l++)
-        {
-            float a0 = l * 0.9f + U(seed, l), tilt = 0.35f + 0.5f * U(seed, 10 + l);
-            int n = fine ? 9 : 4, m = fine ? 4 : 2, first = s.at.Count;
-            for (int j = 0; j <= m; j++)
-                for (int i = 0; i <= n; i++)
-                {
-                    float a = a0 + (i / (float)n - 0.5f) * 1.9f, t = j / (float)m, r = 0.12f + 0.5f * t * tilt + 0.05f * Mathf.Sin(i * 2.1f + l) * t;
-                    s.Corner(new Vector3(Mathf.Cos(a) * r, 0.6f * t * (1.15f - tilt * 0.7f), Mathf.Sin(a) * r), new Vector3(-Mathf.Cos(a), 0.7f, -Mathf.Sin(a)), 0.55f + 0.45f * t, j == m ? 0.5f : 0f, 0f);
-                }
-            for (int j = 0; j < m; j++)
-                for (int i = 0; i < n; i++)
-                {
-                    int a = first + j * (n + 1) + i;
-                    s.faces.AddRange(new[] { a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1 });
-                }
-        }
+        if (fine) s.Egg(new Vector3(0f, -0.02f, 0f), new Vector3(0.17f, 0.13f, 0.17f), 8, 5, 0.5f, 0f, 0f);
+        Leaves(s, seed, fine ? 8 : 7, fine ? 9 : 4, fine ? 5 : 2, fine ? 0.026f : 0f);
         return s;
     }
 
@@ -389,6 +454,35 @@ public static class DeepShapes
         return s;
     }
 
+    static DeepShape Broom(bool fine)
+    {
+        var s = new DeepShape();
+        for (int i = 0; i < (fine ? 14 : 6); i++)
+        {
+            float a = i * 2.4f, r = 0.09f * Mathf.Sqrt(i);
+            s.Tube(new[] { new Vector3(Mathf.Cos(a) * 0.05f, 0.75f, Mathf.Sin(a) * 0.05f), new Vector3(Mathf.Cos(a) * r, -0.3f, Mathf.Sin(a) * r) }, t => 0.05f - 0.03f * t, 3, 0.9f, 0f, Still, false);
+        }
+        return s;
+    }
+
+    static DeepShape Cloth(bool fine)
+    {
+        var s = new DeepShape();
+        s.Sheet(fine ? 10 : 5, fine ? 10 : 5, 0f, (u, v) => (new Vector3(u - 0.5f, -v, 0f), 0.86f + 0.14f * Mathf.Sin(u * 15f), v is > 0.8f and < 0.93f || v is > 0.06f and < 0.12f ? 0.8f : 0f, v));
+        return s;
+    }
+
+    static DeepShape Wrap(bool fine)
+    {
+        var s = new DeepShape();
+        s.Sheet(fine ? 14 : 8, fine ? 10 : 5, 0f, (u, v) =>
+        {
+            float a = u * 6.6f, r = 0.235f * Mathf.Sqrt(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.1f + 0.7f * v))) * (1f + 0.05f * Mathf.Sin(u * 40f)) + 0.05f * u * v;
+            return (new Vector3(Mathf.Cos(a) * r, v * 1.16f - 0.05f, Mathf.Sin(a) * r * 0.82f), 0.62f + 0.26f * Mathf.Sin(v * 9f + u * 13f) * Mathf.Sin(u * 13f) + 0.12f * v, v > 0.93f ? 0.6f : 0f, 0.04f);
+        });
+        return s;
+    }
+
     static DeepShape Lamp(bool fine, bool cage)
     {
         var s = new DeepShape();
@@ -419,18 +513,22 @@ public static class DeepShapes
             s.faces.AddRange(new[] { a, a + 1, a + 2 });
         }
         Vector3 Round(float a, float r, float y) => new(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r);
+        int seed = name.EndsWith("1") ? 32131 : 32100;
         if (name.StartsWith("fan"))
-            for (int i = 0; i < 11; i++)
-            {
-                float a = -1.05f + 0.21f * i, r = 0.78f + 0.2f * U(4, i), b = a + 0.12f;
-                var root = new Vector3(Mathf.Sin(a) * 0.1f, 0.08f, 0f);
-                int k = s.Corner(root, Vector3.forward, 0.6f, 0f, 0f);
-                s.Corner(new Vector3(Mathf.Sin(a) * r, 0.05f + Mathf.Cos(a) * r, 0f), Vector3.forward, 1f, 0f, 0.2f);
-                s.Corner(new Vector3(Mathf.Sin(b) * r * 0.9f, 0.05f + Mathf.Cos(b) * r * 0.9f, 0.02f), Vector3.forward, 0.85f, 0f, 0.2f);
-                s.faces.AddRange(new[] { k, k + 1, k + 2 });
-            }
+        {
+            Web(s, seed, 5, 2);
+            Blade(new Vector3(0f, -0.1f, 0f), new Vector3(0f, 0.2f, 0f), new Vector3(0.05f, 0f, 0f), 0f);
+        }
         else if (name.StartsWith("staghorn"))
-            for (int i = 0; i < 10; i++) Blade(Round(i * 2.4f, 0.08f, 0f), Round(i * 2.4f, 0.32f + 0.32f * U(1, i), 0.45f + 0.4f * U(2, i)), Round(i * 2.4f + 1.57f, 0.07f, 0f), 0f);
+            for (int i = 0; i < 9; i++)
+            {
+                Vector3 foot = Round(i * 2.4f, 0.06f, 0f), tip = Round(i * 2.4f, 0.2f + 0.36f * U(1, i), 0.42f + 0.36f * U(2, i)), side = Round(i * 2.4f + 1.57f, 0.045f, 0f);
+                int k = s.Corner(foot - side, Round(i * 2.4f, 0.6f, 0.6f), 0.55f, 0f, 0f);
+                s.Corner(foot + side, Round(i * 2.4f, 0.6f, 0.6f), 0.55f, 0f, 0f);
+                s.Corner(tip - side * 0.8f, Round(i * 2.4f - 0.7f, 0.4f, 0.8f), 0.95f, 0.35f, 0f);
+                s.Corner(tip + side * 0.8f, Round(i * 2.4f + 0.7f, 0.4f, 0.8f), 0.95f, 0.35f, 0f);
+                s.faces.AddRange(new[] { k, k + 1, k + 2, k + 1, k + 3, k + 2 });
+            }
         else if (name.StartsWith("table") || name.StartsWith("brain"))
         {
             bool flat = name.StartsWith("table");
@@ -447,21 +545,13 @@ public static class DeepShapes
                 s.faces.AddRange(new[] { mid, a, b, a, b, a + n, b, b + n, a + n });
             }
         }
-        else if (name.StartsWith("lettuce"))
-            for (int i = 0; i < 7; i++)
-            {
-                float a = i * 0.9f, b = a + 0.9f;
-                int k = s.Corner(Round(a, 0.12f, 0f), Vector3.up, 0.55f, 0f, 0f);
-                s.Corner(Round(b, 0.12f, 0f), Vector3.up, 0.55f, 0f, 0f);
-                s.Corner(Round(a - 0.1f, 0.5f, 0.42f + 0.12f * U(5, i)), Vector3.up - Round(a, 0.8f, 0f), 1f, 0.2f, 0f);
-                s.Corner(Round(b - 0.2f, 0.46f, 0.36f + 0.12f * U(6, i)), Vector3.up - Round(b, 0.8f, 0f), 0.95f, 0.2f, 0f);
-                s.faces.AddRange(new[] { k, k + 1, k + 2, k + 1, k + 3, k + 2 });
-            }
+        else if (name.StartsWith("lettuce")) Leaves(s, seed + 93, 5, 3, 1, 0f);
         else if (name.StartsWith("sponge"))
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 4; i++)
             {
-                var foot = i == 0 ? Vector3.zero : Round(i * 1.257f, 0.2f, 0f);
-                s.Tube(new[] { foot, foot * 1.8f + Vector3.up * (0.6f + 0.5f * U(3, i)) }, t => 0.11f + 0.03f * t, 4, 1f, 0.2f, Still, false);
+                var foot = i == 0 ? Vector3.zero : Round(i * 1.9f, 0.2f, 0f);
+                float high = 0.6f + 0.45f * U(3, i);
+                s.Turned(foot, (Vector3.up + foot * 0.9f).normalized, 5, _ => 1f, (0.11f, -0.06f, 0.6f, 0f), (0.13f, high, 1f, 0.1f), (0.01f, high * 0.8f, 0.24f, 0f));
             }
         else return far;
         return s;
@@ -499,6 +589,9 @@ public static class DeepShapes
         Add("spoon", f => Spoon(f));
         Add("hammock", f => Hammock(f));
         Add("bow", f => Bow(f));
+        Add("broom", f => Broom(f));
+        Add("cloth", f => Cloth(f));
+        Add("wrap", f => Wrap(f));
         Add("lamp", f => Lamp(f, false));
         Add("cage", f => Lamp(f, true));
         return all;

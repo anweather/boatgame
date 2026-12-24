@@ -13,7 +13,7 @@ public class DeepQuarterTests
     public void SomebodySwimsIntoEveryRoomAndNoHouseStandsInAnother() => Assert.That(DeepWalk.Wrong(Field), Is.Empty);
 
     [Test]
-    public void ThereAreBetweenTwentyFiveAndFortyBuildingsBesideTheStalls() => Assert.That(Field.town.homes.Count(h => h.kind != DeepKind.Stall), Is.InRange(25, 40));
+    public void ThereAreBetweenTwentyFiveAndFortyBuildingsBesideTheStalls() => Assert.That(Field.town.homes.Count(h => !h.away && h.kind is not (DeepKind.Stall or DeepKind.Bell)), Is.InRange(25, 40));
 
     [Test]
     public void EachCurrentEndsWhereTheNextBegins()
@@ -82,6 +82,39 @@ public class DeepQuarterTests
         var skull = Field.town.homes.Single(h => h.kind == DeepKind.Skull);
         Assert.That(Field.Rock(skull.at + Vector3.down * 15f), Is.GreaterThan(1.5f));
         Assert.That(skull.at.y - 15.5f, Is.GreaterThan(DeepRock.GrottoFloor + 2.5f));
+    }
+
+    [Test]
+    public void EveryHungBellHoldsAirIsOpenBelowAndHasALampUnderIt()
+    {
+        Assert.That(Field.town.hung.Count, Is.GreaterThanOrEqualTo(4));
+        foreach (var (at, wide) in Field.town.hung)
+        {
+            Assert.That(Field.Off(at + Vector3.up * 0.6f), Is.GreaterThan(0.3f), $"no room in it at {at}");
+            for (float down = 0f; down < 3f; down += 0.25f) Assert.That(Field.Off(at + new Vector3(0.6f, -down, 0f)), Is.GreaterThan(0.3f), $"shut below at {at}");
+            for (int i = 0; i < 12; i++) Assert.That(Field.Clear(at + Vector3.up * 0.4f, new Vector3(Mathf.Cos(i * 0.5236f), 0.3f, Mathf.Sin(i * 0.5236f)).normalized, 4f), Is.EqualTo(0f), $"air leaves {at} at {i}");
+            Assert.That(Field.town.homes.Single(h => h.kind == DeepKind.Bell && (h.at - at).magnitude < 0.5f).lamps.Any(l => l.at.y < 0f), Is.True);
+        }
+    }
+
+    [Test]
+    public void TheRoadGoesRoundTheCornerAndRoofsStandBeyondTheQuarterBothWays()
+    {
+        Assert.That(DeepRock.Edge(-108f) - DeepRock.Edge(-80f), Is.GreaterThan(15f));
+        Assert.That(DeepRock.Edge(-108f) - DeepRock.Edge(-132f), Is.GreaterThan(15f));
+        Assert.That(Field.town.homes.Count(h => h.away && h.at.x < -60f), Is.GreaterThanOrEqualTo(8));
+        Assert.That(Field.town.homes.Count(h => h.away && h.at.x > 70f), Is.GreaterThanOrEqualTo(5));
+    }
+
+    [Test]
+    public void AHouseIsKnownByItsWindowsItsStepAndItsChimney()
+    {
+        foreach (var h in Field.town.homes.Where(h => h.kind is DeepKind.Nest or DeepKind.Heap))
+        {
+            Assert.That(h.panes.Count, Is.GreaterThanOrEqualTo(2), h.who);
+            Assert.That(h.kitchen, Is.Not.Null, h.who);
+            Assert.That(Field.Off(h.World(h.kitchen.Value) + Vector3.up * 0.3f), Is.GreaterThan(0.1f), $"the chimney of {h.who} is stopped");
+        }
     }
 
     [Test]

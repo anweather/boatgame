@@ -49,6 +49,40 @@ public sealed class DeepGrowth
         return false;
     }
 
+    struct Family { public float near, kind, hue; }
+
+    static Family Of(Vector3 p)
+    {
+        const float wide = 4.6f;
+        var best = new Family { near = 0f };
+        int i = Mathf.FloorToInt(p.x / wide), j = Mathf.FloorToInt(p.y / wide), k = Mathf.FloorToInt(p.z / wide);
+        for (int c = -1; c <= 1; c++)
+            for (int b = -1; b <= 1; b++)
+                for (int a = -1; a <= 1; a++)
+                {
+                    float H(int salt) => GorgeNoise.Hash(i + a, j + b, k + c, 32450 + salt);
+                    if (H(0) > 0.72f) continue;
+                    var at = new Vector3(i + a + 0.2f + 0.6f * H(1), j + b + 0.2f + 0.6f * H(2), k + c + 0.2f + 0.6f * H(3)) * wide;
+                    float near = 1f - (p - at).magnitude / (1.7f + 1.9f * H(4));
+                    if (near > best.near) best = new Family { near = near, kind = H(5), hue = H(6) };
+                }
+        return best;
+    }
+
+    Vector3 Feeds(Vector3 p, out bool fed)
+    {
+        var way = town.currents.Nearest(p, out float off);
+        bool open = p.z > DeepRock.Edge(p.x) - 3f;
+        fed = off < 8f || open;
+        return off < 11f ? way : new Vector3(1f, 0.12f, -(DeepRock.Edge(p.x + 1f) - DeepRock.Edge(p.x - 1f)) * -0.5f).normalized;
+    }
+
+    static float Broadside(Vector3 up, Vector3 way)
+    {
+        var side = (Mathf.Abs(up.y) > 0.99f ? Vector3.right : Vector3.Cross(Vector3.up, up)).normalized;
+        return Mathf.Atan2(-Vector3.Dot(way, side), Vector3.Dot(way, Vector3.Cross(side, up))) * Mathf.Rad2Deg;
+    }
+
     public void OnRock(Vector3 p, Vector3 n, bool sand)
     {
         float u = U(p, 32401), heap = DeepSums.Mottle(p, 5.5f, 32402) + 0.5f * DeepSums.Mottle(p, 2.1f, 32403), depth = -p.y;
@@ -60,37 +94,47 @@ public sealed class DeepGrowth
             else if (u > 0.996f) Lay(p, Vector3.up, U(p, 1) < 0.5f ? "star" : "shell", 0.12f + 0.1f * U(p, 2), Bright[(int)(U(p, 3) * 7.9f)], 0f);
             return;
         }
-        float much = depth < 11f ? 0.55f : depth < 24f ? 0.42f : depth < 38f ? 0.26f : 0.16f;
-        if (grotto) much *= 0.12f;
-        if (grotto && u < 0.3f && n.y > -0.5f && p.y > DeepRock.GrottoFloor + 1f && Sunned(p, n))
+        var family = Of(p);
+        bool home = family.near > 0f;
+        float much = (depth < 11f ? 0.55f : depth < 24f ? 0.42f : depth < 38f ? 0.26f : 0.16f) * (home ? 1.15f + 0.5f * family.near : 0.46f);
+        if (grotto)
         {
-            float w = U(p, 32412);
-            if (u < (p.y > -15f ? 0.05f : 0.1f)) Lay(p, (n + Vector3.up * 0.45f).normalized, w < 0.72f ? w < 0.36f ? "fan0" : "fan1" : w < 0.86f ? "sponge0" : "table1", 0.9f + 1.5f * U(p, 32413), Bright[(int)(U(p, 32414) * 2.99f)], 0.5f);
+            if (!home || u > 0.16f + 0.2f * family.near || n.y < -0.5f || p.y < DeepRock.GrottoFloor + 1f || !Sunned(p, n)) return;
+            var fan = Feeds(p, out bool fed);
+            float w = family.kind;
+            if (!fed && w < 0.6f) return;
+            Lay(p, (n + Vector3.up * 0.45f).normalized, w < 0.6f ? w < 0.3f ? "fan0" : "fan1" : w < 0.86f ? "sponge0" : "lettuce1", (0.55f + 1.5f * family.near) * (0.75f + 0.5f * U(p, 32413)), Bright[(int)(family.hue * 2.99f)] * (0.9f + 0.2f * U(p, 32414)), 0.4f, fan);
             return;
         }
-        if (u > much * Mathf.Clamp01(0.55f + heap * 1.5f)) return;
-        float v = U(p, 32404), size = 0.45f + 1.3f * U(p, 32405) * U(p, 32406);
-        int variant = v * 97f % 1f < 0.5f ? 0 : 1;
+        if (u > much * Mathf.Clamp01(0.6f + heap * 1.4f)) return;
+        float v = home && U(p, 32415) < 0.84f ? family.kind : U(p, 32404), size = home ? (0.32f + 1.15f * family.near) * (0.6f + 0.7f * U(p, 32405)) : 0.3f + 0.55f * U(p, 32405) * U(p, 32406);
+        int variant = U(p, 32416) < 0.5f ? 0 : 1;
         string shape;
         if (depth < 11f) shape = n.y < 0.5f ? v < 0.5f ? "lettuce" : "staghorn" : v < 0.4f ? "staghorn" : v < 0.5f ? "table" : v < 0.7f ? "brain" : v < 0.88f ? "lettuce" : "weed";
         else if (depth < 24f) shape = n.y < 0.45f ? v < 0.42f ? "fan" : v < 0.6f ? "sponge" : v < 0.85f ? "lettuce" : "weed" : v < 0.25f ? "table" : v < 0.5f ? "staghorn" : v < 0.7f ? "brain" : "sponge";
         else shape = n.y < 0.45f ? v < 0.6f ? "fan" : v < 0.85f ? "sponge" : "weed" : v < 0.5f ? "sponge" : v < 0.75f ? "weed" : "brain";
-        if (shape == "table") size *= 1.15f;
-        if (shape == "fan") size *= 1.5f;
+        var way = Vector3.zero;
+        if (shape == "fan")
+        {
+            way = Feeds(p, out bool fed);
+            if (!home || !fed) return;
+            size *= 1.35f;
+        }
+        if (shape == "table") size *= 1.2f;
         if (n.y < -0.35f && shape != "fan" && shape != "sponge") return;
-        var bright = Bright[(int)(Mathf.Clamp01(0.5f + 0.55f * DeepSums.Mottle(p, 4f, 32407) + 0.35f * (U(p, 32408) - 0.5f)) * 7.99f)];
+        var bright = Bright[(int)(Mathf.Clamp01(home ? family.hue + 0.07f * (U(p, 32408) - 0.5f) : 0.5f + 0.55f * DeepSums.Mottle(p, 4f, 32407)) * 7.99f)];
         if (shape == "weed") bright = v > 0.9f ? DeepTown.Gold : DeepTown.Olive;
-        Lay(p, shape is "fan" or "sponge" or "lettuce" ? (n + Vector3.up * 0.35f).normalized : (n + Vector3.up * 1.4f).normalized, shape + variant, size, bright, size);
+        Lay(p, shape is "fan" or "sponge" or "lettuce" ? (n + Vector3.up * 0.35f).normalized : (n + Vector3.up * 1.4f).normalized, shape + variant, size, bright, size, way);
     }
 
     static readonly Vector3 Noon = new Vector3(0.297f, 0.859f, 0.416f);
 
     bool Sunned(Vector3 p, Vector3 n) => field.Clear(p + n * 0.5f, Noon, 30f) > 0f || field.Clear(p + n * 0.5f, new Vector3(0.05f, 1f, 0.05f), 30f) > 0f;
 
-    void Lay(Vector3 p, Vector3 up, string shape, float size, Color c, float room)
+    void Lay(Vector3 p, Vector3 up, string shape, float size, Color c, float room, Vector3 way = default)
     {
         if (Kept(p, room * 0.6f)) return;
-        things.Add(new DeepThing { shape = shape, at = p - up * 0.04f, up = up, turn = U(p, 32410) * 360f, size = size, colour = c * (0.8f + 0.35f * U(p, 32411)) });
+        things.Add(new DeepThing { shape = shape, at = p - up * 0.04f, up = up, turn = way == default ? U(p, 32410) * 360f : Broadside(up, way) + 24f * (U(p, 32410) - 0.5f), size = size, colour = c * (0.8f + 0.35f * U(p, 32411)) });
     }
 
     public void OnHome(DeepHome h, Vector3 local, Vector3 n)
@@ -119,6 +163,21 @@ public sealed class DeepGrowth
                 while (gone < 14f && field.Rock(p) > 0f) { p.z -= 0.25f; gone += 0.25f; }
                 if (gone is < 1f or >= 14f || field.Homes(p + Vector3.forward, out _) < 0.6f) continue;
                 kelp.Add((p, Mathf.Min(gone * 0.75f + 1.6f, 7f), (way * 0.8f + Vector3.forward * 0.9f) * 1.15f, u * 700f));
+            }
+    }
+
+    public void RoundTheCorner()
+    {
+        for (float x = -55f; x > -126f; x -= 0.95f)
+            for (int s = 0; s < 2; s++)
+            {
+                float u = Seeded.Unit(32445, Mathf.RoundToInt(x * 10f), s), v = Seeded.Unit(32446, Mathf.RoundToInt(x * 10f), s);
+                if (u > 0.9f) continue;
+                var p = DeepRock.OnWall(x + u, DeepRock.Road + 1.5f, s == 0 ? 0.9f + 0.7f * v : 6.1f + 0.9f * v);
+                float g = Ground(p, 5f);
+                if (float.IsNaN(g) || field.Homes(p, out _) < 0.6f) continue;
+                var way = (DeepRock.OnWall(x - 1f, 0f, 0f) - DeepRock.OnWall(x + 1f, 0f, 0f)).normalized;
+                kelp.Add((new Vector3(p.x, g - 0.1f, p.z), 3f + 3.4f * v, way * (0.55f + 0.25f * u), u * 700f));
             }
     }
 

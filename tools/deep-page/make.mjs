@@ -24,7 +24,7 @@ function packed(file) {
   const parts = [], sections = {}, wides = new Map(facts.meshes.flatMap((m) => [[`${m.name}-v`, 20], [`${m.name}-f`, m.wide ? 12 : 6]]));
   let at = 0;
   for (const [name, [start, long]] of Object.entries(facts.sections)) {
-    const raw = all.subarray(from + start, from + start + long), wide = wides.get(name) ?? (/^things-/.test(name) ? 56 : name === 'sight' ? 630 : /^(solid|air)/.test(name) ? (name === 'air' ? 4 : 1) : 0), pad = (4 - (at % 4)) % 4;
+    const raw = all.subarray(from + start, from + start + long), wide = wides.get(name) ?? (/^things-/.test(name) ? 56 : name === 'sight' ? facts.sight.wide : /^(solid|air|toair)/.test(name) ? (name === 'air' ? 4 : 1) : 0), pad = (4 - (at % 4)) % 4;
     parts.push(Buffer.alloc(pad));
     at += pad;
     sections[name] = [at, long, long % wide === 0 ? wide : 0];
@@ -48,7 +48,7 @@ for (const f of readdirSync(join(here, '../reef-people/page/people')).filter((f)
 if (!process.argv.includes('--page')) {
   if (!process.argv.includes('--again')) execFileSync(dotnet, ['build', join(here, 'Maker'), '-c', 'Release', '-o', join(build, 'maker'), '-v', 'q', '--nologo'], { stdio: 'inherit' });
   execFileSync(dotnet, [join(build, 'maker/deepmaker.dll'), join(build, 'deep.bin')], { stdio: 'inherit' });
-  const zipped = gzipSync(packed(join(build, 'deep.bin')), { level: 6 }), text = zipped.toString('base64'), parts = Math.ceil(text.length / Most);
+  const zipped = gzipSync(packed(join(build, 'deep.bin')), { level: 9 }), text = zipped.toString('base64'), parts = Math.ceil(text.length / Most);
   rmSync(join(out, 'deep'), { recursive: true });
   mkdirSync(join(out, 'deep'));
   for (let i = 0; i < parts; i++) writeFileSync(join(out, 'deep', `${i}.json`), JSON.stringify(text.slice(i * Most, (i + 1) * Most)));

@@ -14,12 +14,12 @@ export const Hummers = [
   { who: 'the one who hums for babies', clip: 'hum-lullaby', every: 88, hours: [18.9, 24], reach: 6 },
 ];
 
-export function placed(deep, longs, kept, { eye, yaw = 0, time, dry = null, hour = 12 }) {
+export function placed(deep, longs, kept, { eye, yaw = 0, time, dry = null, hour = 12, last = 0 }) {
   const f = deep.facts, depth = Math.max(0, -eye[1]), edge = f.edge[Math.max(0, Math.min(f.edge.length - 1, Math.round(eye[0] - f.solid.lo[0])))], out = Math.max(0, eye[2] - edge), to = (at) => {
     const d = at.map((v, i) => v - eye[i]), metres = Math.hypot(...d);
     return { metres, side: Math.sin(Math.atan2(d[0], d[2]) - yaw) * Math.min(1, Math.hypot(d[0], d[2]) / Math.max(0.5, metres)) };
   };
-  const p = { depth, hour, reef: out, dry: dry ? (dry.at[1] > -30 ? 'upper' : 'lower') : null, run: 0, hums: [] };
+  const p = { depth, hour, reef: out, dry: dry ? (dry.at[1] > -30 ? 'upper' : 'lower') : null, run: 0, last, hums: [] };
   p.grotto = eye[2] < edge - 6 && depth > 15 ? H.Grotto(Math.hypot((eye[0] - 8) / 1.15, eye[2] + 37), 30) : 0;
   const run = deep.solid.runs(eye);
   p.run = Math.min(1, Math.hypot(...run.flow) / f.current.pace) * 0.85;
@@ -72,11 +72,11 @@ export class Heard {
     }).catch((e) => console.error(e.message));
   }
 
-  step(eye, yaw, time, dry) {
+  step(eye, yaw, time, dry, last = 0) {
     if (!this.sounds || this.air.state !== 'running') return;
     const now = this.air.currentTime;
     if (now - this.laid < 0.05) return;
     this.laid = now;
-    this.sounds.step(now + 0.03, placed(this.deep, this.longs, this.kept, { eye, yaw, time, dry, hour: this.hour }));
+    this.sounds.step(now + 0.03, placed(this.deep, this.longs, this.kept, { eye, yaw, time, dry, hour: this.hour, last }));
   }
 }

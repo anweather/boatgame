@@ -23,12 +23,15 @@ public static class Program
 
     static byte Small(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);
 
+    static byte Coarse(float v, int by) => (byte)Mathf.Min(255 / by * by, Mathf.RoundToInt(Mathf.Clamp01(v) * 255f / by) * by);
+
     static float Rooted(float v) => Mathf.Sqrt(Mathf.Clamp01(v / 4f));
 
     sealed class Mesh
     {
         public string kind;
         public int home = -1;
+        public bool alone;
         public Vector3 lo, hi;
         public readonly List<Vector3> at = new(), out_ = new();
         public readonly List<Color> colour = new();
@@ -72,15 +75,15 @@ public static class Program
                 v[o + 6] = stuff[i].stuff;
                 v[o + 7] = stuff[i].gives;
                 for (int c = 0; c < 3; c++) v[o + 8 + c] = (byte)(sbyte)Mathf.RoundToInt(Mathf.Clamp(out_[i][c], -1f, 1f) * 127f);
-                v[o + 12] = Small(colour[i].r);
-                v[o + 13] = Small(colour[i].g);
-                v[o + 14] = Small(colour[i].b);
+                v[o + 12] = stuff[i].stuff == (byte)DeepStuff.Net ? Small(colour[i].r) : Coarse(colour[i].r, 5);
+                v[o + 13] = stuff[i].stuff == (byte)DeepStuff.Net ? Small(colour[i].g) : Coarse(colour[i].g, 5);
+                v[o + 14] = stuff[i].stuff == (byte)DeepStuff.Net ? Small(colour[i].b) : Coarse(colour[i].b, 5);
                 v[o + 15] = Small(colour[i].a);
                 var l = light == null ? new Color(1f, 0f, 0f, 0f) : light[i];
-                v[o + 16] = Small(l.r);
-                v[o + 17] = Small(l.g);
-                v[o + 18] = Small(l.b);
-                v[o + 19] = Small(l.a);
+                v[o + 16] = Coarse(l.r, 3);
+                v[o + 17] = Coarse(l.g, 3);
+                v[o + 18] = Coarse(l.b, 3);
+                v[o + 19] = Coarse(l.a, 3);
             }
             Put(name + "-v", v);
             bool wide = at.Count > 65535;
@@ -89,7 +92,7 @@ public static class Program
                 if (wide) BitConverter.TryWriteBytes(f.AsSpan(i * 4), (uint)faces[i]);
                 else BitConverter.TryWriteBytes(f.AsSpan(i * 2), (ushort)faces[i]);
             Put(name + "-f", f);
-            return new { name, kind, home, lo = new[] { lo.x, lo.y, lo.z }, size = size.x, hi = V(top), corners = at.Count, faces = faces.Count, wide, boxes = boxes.OrderBy(b => b) };
+            return new { name, kind, home, alone, lo = new[] { lo.x, lo.y, lo.z }, size = size.x, hi = V(top), corners = at.Count, faces = faces.Count, wide, boxes = boxes.OrderBy(b => b) };
         }
     }
 
@@ -137,6 +140,26 @@ public static class Program
                 m.stuff.Add(((byte)r.stuff, Small(s.tint[i].b)));
             }
             m.faces.AddRange(s.faces.Select(f => f + first));
+        }
+    }
+
+    static void Panes(Mesh m, DeepHome h)
+    {
+        const int round = 14;
+        foreach (var (at, way, wide, lit) in h.panes)
+        {
+            var side = Vector3.Cross(Vector3.up, way).normalized;
+            var up = Vector3.Cross(way, side);
+            int first = m.at.Count;
+            for (int i = 0; i <= round; i++)
+            {
+                float a = i * 2f * Mathf.PI / round;
+                m.at.Add(h.World(at + (i == round ? Vector3.zero : (side * Mathf.Cos(a) + up * Mathf.Sin(a)) * wide)));
+                m.out_.Add(h.Turned(way));
+                m.colour.Add(lit ? new Color(0.46f, 0.3f, 0.13f) * (i == round ? 1.12f : 0.86f) : new Color(0.1f, 0.16f, 0.17f));
+                m.stuff.Add(((byte)DeepStuff.Glow, 0));
+            }
+            for (int i = 0; i < round; i++) m.faces.AddRange(new[] { first + round, first + i, first + (i + 1) % round });
         }
     }
 
@@ -235,13 +258,14 @@ public static class Program
         for (int k = 0; k < (field.nz - 1 + Chunk - 1) / Chunk; k++) for (int j = 0; j < (field.ny - 1 + Chunk - 1) / Chunk; j++) for (int i = 0; i < (field.nx - 1 + Chunk - 1) / Chunk; i++) chunks.Add((i, j, k));
         Parallel.ForEach(chunks, c =>
         {
-            foreach (int step in new[] { 1, 2 })
+            bool alone = DeepRock.Lo.x + (c.Item1 + 1) * Chunk * DeepField.Cell <= -70f || DeepRock.Lo.x + c.Item1 * Chunk * DeepField.Cell >= 104f || DeepRock.Lo.y + (c.Item2 + 1) * Chunk * DeepField.Cell <= -60f;
+            foreach (int step in alone ? new[] { 2 } : new[] { 1, 2 })
             {
                 int n = Mathf.CeilToInt(Chunk / (float)step);
                 var lo = DeepRock.Lo + new Vector3(c.Item1 * Chunk - step, c.Item2 * Chunk - step, c.Item3 * Chunk - step) * DeepField.Cell;
                 var skin = DeepSkin.Of(step == 1 ? field.Rock : p => field.Rock(p) + 0.16f, lo, new Vector3Int32(n + 1, n + 1, n + 1), DeepField.Cell * step);
                 if (skin.faces.Count == 0) continue;
-                var m = new Mesh { kind = step == 1 ? "rock" : "rockfar" };
+                var m = new Mesh { kind = step == 1 ? "rock" : "rockfar", alone = alone };
                 var name_ = new int[skin.at.Count];
                 Array.Fill(name_, -1);
                 foreach (int f in skin.faces)
@@ -261,7 +285,7 @@ public static class Program
                 made.Add(($"{m.kind}-{c.Item1}-{c.Item2}-{c.Item3}", m));
             }
         });
-        foreach (var (_, m) in made.OrderBy(x => x.name)) if (m.kind == "rock") for (int i = 0; i < m.at.Count; i++) growth.OnRock(m.at[i], m.out_[i], m.stuff[i].stuff == (byte)DeepStuff.Sand);
+        foreach (var (_, m) in made.OrderBy(x => x.name)) if (m.kind == "rock" || m.alone) for (int i = 0; i < m.at.Count; i++) growth.OnRock(m.at[i], m.out_[i], m.stuff[i].stuff == (byte)DeepStuff.Sand);
         Say($"rock: {made.Count(m => m.mesh.kind == "rock")} pieces, {made.Where(m => m.mesh.kind == "rock").Sum(m => m.mesh.faces.Count) / 3:n0} triangles near, {made.Where(m => m.mesh.kind == "rockfar").Sum(m => m.mesh.faces.Count) / 3:n0} far");
 
         var homeMeshes = new ConcurrentBag<(string name, Mesh mesh)>();
@@ -270,9 +294,10 @@ public static class Program
             var o = town.homes[h];
             foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.15f : 0.165f), ("homemid", o.hull != null ? 0.2f : 0.27f), ("homefar", o.hull != null ? 0.32f : 0.46f) })
             {
+                if (o.away && kind == "home") continue;
                 var size = o.hi - o.lo;
                 var skin = DeepSkin.Of(kind == "home" ? o.Off : kind == "homemid" ? p => o.Off(p) - 0.085f : p => o.Off(p) - 0.13f, o.lo, new Vector3Int32(Mathf.CeilToInt(size.x / step), Mathf.CeilToInt(size.y / step), Mathf.CeilToInt(size.z / step)), step);
-                var m = new Mesh { kind = kind, home = h };
+                var m = new Mesh { kind = kind, home = h, alone = o.away };
                 for (int i = 0; i < skin.at.Count; i++)
                 {
                     var stuff = o.Stuff(skin.at[i], out var c);
@@ -288,8 +313,9 @@ public static class Program
                     m.faces.Add(skin.faces[i + 1]);
                     m.faces.Add(skin.faces[i + 2]);
                 }
-                if (kind == "home" && o.kind != DeepKind.Stall) lock (growth) for (int i = 0; i < skin.at.Count; i++) growth.OnHome(o, skin.at[i], skin.out_[i]);
+                if (kind == (o.away ? "homemid" : "home") && o.kind is not (DeepKind.Stall or DeepKind.Bell)) lock (growth) for (int i = 0; i < skin.at.Count; i++) growth.OnHome(o, skin.at[i], skin.out_[i]);
                 Rods(m, kind != "homefar" ? o.rods : o.rods.Where(r => r.thick > 0.08f), o.World, kind == "home" ? 10 : kind == "homemid" ? 7 : 4);
+                Panes(m, o);
                 homeMeshes.Add(($"{kind}-{h:00}", m));
             }
             var cloth = new Mesh { kind = "cloth", home = h };
@@ -320,6 +346,7 @@ public static class Program
 
         growth.Banks();
         growth.Road();
+        growth.RoundTheCorner();
         growth.Gardens();
         var things = growth.things;
         void Lay(DeepHome.Good g, Func<Vector3, Vector3> to, float yaw) => things.Add(new DeepThing { shape = g.shape, at = to(g.at), up = Vector3.up, turn = g.turn + yaw, size = g.size, colour = g.colour, gives = g.gives });
@@ -408,6 +435,8 @@ public static class Program
                 }
         });
         Put("air", air);
+        Put("toair", Airward.Of(field, new Vector3Int32(bx, by, bz), Big, out float most));
+        Say($"air: at most {most:0} m from anywhere one can be");
         Put("solid", field.rock.Select(d => (byte)(sbyte)Mathf.Clamp(Mathf.RoundToInt(d * 40f), -127, 127)).ToArray());
         for (int h = 0; h < field.homes.Length; h++) Put($"solid-{h}", field.homes[h].d.Select(d => (byte)(sbyte)Mathf.Clamp(Mathf.RoundToInt(d * 100f), -127, 127)).ToArray());
         foreach (var l in town.currents.lines) Put($"line-{l.name}", Raw(l.at.SelectMany(p => new[] { p.x, p.y, p.z }).ToArray()));
@@ -422,17 +451,18 @@ public static class Program
                 return new { s.pose, s.family, at = V(s.at), s.turn, s.size };
             }),
             lamps = light.lamps.Select(l => new { at = V(l.at), light = V(l.light) }),
-            homes = field.homes.Select(k => new { kind = k.home.kind.ToString(), k.home.who, at = V(k.home.at), k.home.yaw, lo = V(k.lo), n = new[] { k.nx, k.ny, k.nz }, rooms = k.home.rooms.Select(r => V(k.home.World(r))), doors = k.home.holes.Where(o => o.wide > 0.5f).Select(o => new { at = V(k.home.World(o.at)), way = V(k.home.Turned(o.way)) }), low = V(k.home.lo), high = V(k.home.hi) }),
+            homes = field.homes.Select(k => new { kind = k.home.kind.ToString(), k.home.who, k.home.away, at = V(k.home.at), k.home.yaw, lo = V(k.lo), n = new[] { k.nx, k.ny, k.nz }, rooms = k.home.rooms.Select(r => V(k.home.World(r))), doors = k.home.holes.Where(o => o.wide > 0.5f && !k.home.away).Select(o => new { at = V(k.home.World(o.at)), way = V(k.home.Turned(o.way)) }), low = V(k.home.lo), high = V(k.home.hi) }),
             pens = town.pens.Select(p => new { at = V(p.at), p.wide, p.high }),
-            bells = new[] { true, false }.Select(u => new { at = V(DeepRock.BellAt(u)), wide = DeepRock.BellWide(u) }),
+            bells = new[] { true, false }.Select(u => new { at = V(DeepRock.BellAt(u)), wide = DeepRock.BellWide(u), high = 3.4f }).Concat(town.hung.Select(b => new { at = V(b.at), wide = b.wide, high = 1.6f })),
+            kitchens = town.homes.Where(h => h.kitchen != null).Select(h => V(h.World(h.kitchen.Value))),
             lines = town.currents.lines.Select(l => new { l.name, l.long_, many = l.at.Length }),
             solid = new { lo = V(DeepRock.Lo), n = new[] { field.nx, field.ny, field.nz }, cell = DeepField.Cell, fine = DeepField.Fine },
             air = new { lo = V(DeepRock.Lo), n = new[] { bx, by, bz }, cell = Big },
-            sight = new { n = new[] { sight.nx, sight.ny, sight.nz }, box = Sight.Box },
+            sight = new { n = new[] { sight.nx, sight.ny, sight.nz }, wide = (sight.nx * sight.ny * sight.nz + 7) / 8, box = Sight.Box },
             hoops = DeepTown.Hoops.Select(V),
             water = new { falls = V(DeepWater.FallsDown), takes = V(DeepWater.TakesAlong), clearer = DeepWater.Clearer },
             current = new { pace = DeepCurrents.Pace, wide = DeepCurrents.Wide },
-            edge = Enumerable.Range(0, 225).Select(i => MathF.Round(DeepRock.Edge(DeepRock.Lo.x + i), 2)),
+            edge = Enumerable.Range(0, Mathf.RoundToInt(DeepRock.Hi.x - DeepRock.Lo.x) + 1).Select(i => MathF.Round(DeepRock.Edge(DeepRock.Lo.x + i), 2)),
             sections,
         };
         var head = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(facts));

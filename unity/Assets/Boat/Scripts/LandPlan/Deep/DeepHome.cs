@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static DeepSums;
 
-public enum DeepKind { Nest, Heap, Shelves, RibHall, Pipes, Wreck, Stall, Skull }
+public enum DeepKind { Nest, Heap, Shelves, RibHall, Pipes, Wreck, Stall, Skull, Bell }
 
 public enum DeepStuff { Rock, Sand, Coral, Bone, Oak, Silk, Kelp, Net, Cord, Glow, Shell, Ember, Stave, Iron }
 
@@ -61,12 +61,17 @@ public sealed class DeepHome
     public readonly List<Hole> holes = new();
     public readonly List<(Vector3 c, Vector3 r)> open = new();
     public readonly List<(Vector3 c, float r)> bowls = new();
+    public readonly List<(Vector3 c, float wide)> steps = new();
+    public readonly List<(Vector3 at, Vector3 way, float wide, bool lit)> panes = new();
     public readonly List<Rod_> rods = new();
     public readonly List<Cloth> cloths = new();
     public readonly List<Lamp> lamps = new();
     public readonly List<Good> goods = new();
     public readonly List<Vector3> rooms = new();
     public Vector3 lo, hi;
+    public Vector3? kitchen;
+    public float dome;
+    public bool away;
     public (float half, float high, float deep)? vault;
     public DeepHull hull;
 
@@ -87,6 +92,8 @@ public sealed class DeepHome
         foreach (var (a, b, ra, rb) in stalks) { Takes(a, Vector3.one * (ra + 0.5f)); Takes(b, Vector3.one * (rb + 0.5f)); }
         foreach (var (a, b, ra, rb) in pipes) { Takes(a, Vector3.one * (ra + 0.5f)); Takes(b, Vector3.one * (rb + 0.5f)); }
         foreach (var (c, w) in plates) Takes(c, new Vector3(w + 0.5f, 0.7f, w + 0.5f));
+        foreach (var (c, w) in steps) Takes(c, new Vector3(w + 0.4f, 0.6f, w + 0.4f));
+        if (dome > 0f) Takes(Vector3.zero, Vector3.one * (dome + 0.5f));
         if (vault is { } v) Takes(new Vector3(0f, v.high * 0.5f, 0f), new Vector3(v.half + 0.6f, v.high * 0.5f + 0.8f, v.deep + 0.8f));
         if (hull != null) Takes(new Vector3(0f, hull.high * 0.5f, 0f), new Vector3(hull.half + 0.8f, hull.high * 0.5f + 1f, hull.beam + 0.8f));
     }
@@ -152,6 +159,8 @@ public sealed class DeepHome
             end = Both(end, p.z - 1.6f - 0.6f * Mottle(p, 1.3f, seed + 9), 0.3f);
             d = Join(d, Both(Join(shell, end, 0.3f), -0.6f - p.y, 0.2f), 0.3f);
         }
+        foreach (var (c, w) in steps) d = Join(d, Plate(p, c, w * (1f + 0.1f * Mottle(new Vector3(p.x, c.y, p.z), 0.9f, seed + 13)), 0.14f) + 0.03f * Mottle(p, 0.4f, seed + 14), 0.4f);
+        if (dome > 0f) d = Both(Mathf.Abs(Egg(p, Vector3.zero, new Vector3(1f, 0.95f, 1f) * dome)) - 0.09f - 0.03f * Mathf.Cos(Mathf.Atan2(p.z, p.x) * 11f) * Mathf.Clamp01(1f - p.y / dome), -p.y, 0.08f);
         foreach (var o in open) d = Without(d, Egg(p, o.c, o.r) + 0.5f * Knobs(p), 0.16f);
         foreach (var h in holes)
         {
@@ -178,6 +187,12 @@ public sealed class DeepHome
         if (kind == DeepKind.Skull)
         {
             c = Color.Lerp(new Color(0.82f, 0.78f, 0.67f), new Color(0.5f, 0.5f, 0.36f), Eased(0.15f, 0.5f, n + 0.3f * m)) * (0.94f + 0.12f * m);
+            c.a = 1f;
+            return DeepStuff.Bone;
+        }
+        if (kind == DeepKind.Bell)
+        {
+            c = Color.Lerp(new Color(0.9f, 0.82f, 0.72f), new Color(0.78f, 0.56f, 0.58f), Eased(-0.3f, 0.5f, Mathf.Cos(Mathf.Atan2(p.z, p.x) * 11f) * 0.4f + m * 0.5f));
             c.a = 1f;
             return DeepStuff.Bone;
         }

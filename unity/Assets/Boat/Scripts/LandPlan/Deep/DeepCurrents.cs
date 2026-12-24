@@ -51,6 +51,12 @@ public sealed class DeepCurrents
 
     public Vector3 At(Vector3 p, out float off)
     {
+        var way = Nearest(p, out off);
+        return way * (Pace * Mathf.Clamp01(1f - (off - Wide * 0.5f) / Wide));
+    }
+
+    public Vector3 Nearest(Vector3 p, out float off)
+    {
         off = float.MaxValue;
         var way = Vector3.zero;
         foreach (var l in lines)
@@ -62,6 +68,6 @@ public sealed class DeepCurrents
                 off = d;
                 way = ab.normalized;
             }
-        return way * (Pace * Mathf.Clamp01(1f - (off - Wide * 0.5f) / Wide));
+        return way;
     }
 }
