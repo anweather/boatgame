@@ -13,10 +13,22 @@ public sealed class CutLine
         for (int k = 1; k < at.Length; k++) upto[k] = upto[k - 1] + (at[k] - at[k - 1]).magnitude;
     }
 
+    public static CutLine Rounded(int times, params Vector2[] at)
+    {
+        for (int n = 0; n < times; n++)
+        {
+            var next = new Vector2[2 * at.Length];
+            next[0] = at[0];
+            for (int k = 0; k + 1 < at.Length; k++) (next[2 * k + 1], next[2 * k + 2]) = (Vector2.Lerp(at[k], at[k + 1], k == 0 ? 0.5f : 0.25f), Vector2.Lerp(at[k], at[k + 1], k == at.Length - 2 ? 0.5f : 0.75f));
+            next[next.Length - 1] = at[at.Length - 1];
+            at = next;
+        }
+        return new CutLine(at);
+    }
+
     public Vector2 First => at[0];
     public Vector2 Last => at[at.Length - 1];
     public float Length => upto[at.Length - 1];
-    public float Upto(int corner) => upto[corner];
 
     public (float off, float along) Near(Vector2 p)
     {

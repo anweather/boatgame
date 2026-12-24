@@ -22,6 +22,7 @@ MadeIslands/CutFar.cs skins the far shape on every worker at once (LowWork), and
 MadeIslands/CutIsles/CutIsle.cs holds a place's few voids on the stack (Span) so that ten million questions ask for no memory, and a page has no such thing
 MadeIslands/CutIsles/CutIsleWalls.cs is the other half of CutIsle
 MadeIslands/CutIsles/CutLand.cs makes the island maker's own shape, whose shore (IslandShore) does not cross yet
+MadeIslands/CutIsles/CutWallsPacked.cs packs the island's walls for the sea's shader, and asks CutIsle, which does not cross
 MadeIslands/CutIslesHanded.cs hands that rock on and works its islands out on every worker at once
 MadeIslands/CutWinds.cs asks the islands as they are handed on; the wind itself (CutWind) crosses
 MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs

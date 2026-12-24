@@ -24,7 +24,16 @@ A table of red sandstone, its layers all dipping five degrees to the east, so th
 
 ![Another seed: from 3 km, where it opens, and between its walls](another-seed.jpg)
 
+## The water between the walls
+
+Dark green and still, clear only over the shingle, and **the red walls stand on their heads in it**: one strip of sky down the middle. It is the game's own sea: near such an island its shader follows each mirrored ray up between the walls (`Sea/Shaders/SeaWalls.hlsl`, told by `CutWallsPacked`), and finds the rock's bands in the sun or in the shade.
+Anywhere else, and with the switch off, nothing of it is compiled in (`SEA_WALLS`). It compiles for Windows and the Mac; what it costs a frame has not been measured. It adds one keyword to the sea, so a build has twice as many forms of that shader to make.
+
+At the walls' foot the tide has cut a notch, with weed in it, and blocks as big as a raft have fallen, some half under.
+
 ## The wind, a danger one can read
+
+`CutWind`, plain C#, eight tests. It asks for a chasm (`IChasm`: which way, how long, how wide where) and not for this island, so the gaps between needles (brief 427) can use the same rule.
 
 | The wind blows | In the cut | One sees it beforehand by |
 |---|---|---|
@@ -84,11 +93,11 @@ They called fake: orange slivers on the ledges and green boxes among the stand-i
 
 ## What is weak
 
-- **Its height is still guessed at half.** Birds are true to size (1.3 m) and so too small to see from the sea; the trees are 5 to 15 m high.
+- **Its height was guessed at half,** and has not been asked again. Birds are true to size (1.3 m) and so too small to see from the sea. The trees are 5 to 15 m high; on a windy rim they ought to be 3 to 8 and lean. That rule is made (`WindPruned`, `look/1745-true-to-size`) and the game's planter there asks it for every island, so ours has it when the two branches meet.
+- The cairn on the wedged stone, to measure by, is in the pictures and on the page, not in the game.
 - **From 1 km on home's side it is only a handsome cliff.** Nothing there tells of the cut. The wind's paws at its mouth and the birds over it would.
 - **The rock is drawn by the city mountain's painter,** with lines too even and too alike. The sandstone of `look/1660-every-cliff-in-flows` has its own painter; that branch changes a dozen shared files and is not merged here. Its layers (`StoneLayers`) are taken, but for two names nothing here asks.
-- No surf at the walls' foot, no red light thrown from wall to wall; the strip of sun is there at evening, how long it lasts has not been measured.
-- The water's own mirror does not know of the walls: it shows open sky between them. The game would do the same.
+- No surf at the walls' foot. The red light that sunlit water throws up the walls is on the page to sail, not in the game's rock yet; the strip of sun is there at evening, how long it lasts has not been measured.
 - The pictures' trees, birds and raft are stand-ins; the haze is the game's of today, not one that lies low.
 
 ## Made again

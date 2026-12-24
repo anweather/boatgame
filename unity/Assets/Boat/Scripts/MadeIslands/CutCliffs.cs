@@ -6,7 +6,7 @@ using UnityEngine;
 // The rock of an island cut in two (brief 421) as an isle raises, streams and draws it, as SpireCliffs is for the spires: its solid (CutIsle.Rock) skinned in the cliffs' four finenesses, coarse for all of it, fine and solid at the feet of the walls, along the rim, up the ravine and round the wedged stone. Each layer keeps its own tone right across the island, so both walls of the cut show the same bands at the same heights.
 public sealed class CutCliffs : IBrokenRock, IBeddedRock
 {
-    public const float Sunk = 2.5f, RoomBeside = 1f, SoilFacing = 0.72f, LiesFrom = 0.12f, BandThick = 13f, FineThick = 3.1f;
+    public const float Sunk = 2.5f, RoomBeside = 1f, SoilFacing = 0.72f, LiesFrom = 0.4f, BandThick = 13f, FineThick = 3.1f;
 
     static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
 
@@ -59,7 +59,7 @@ public sealed class CutCliffs : IBrokenRock, IBeddedRock
         bool onTheStone = isle.Wedged(p) > -1f;
         if (way.y > LiesFrom)
         {
-            float grows = Mathf.Clamp01((p.y - 4f) / 3f) * Mathf.Clamp01((way.y - SoilFacing + 0.08f) / 0.12f), soil = grows * Mathf.Clamp01((onTheStone ? 0.42f : 0.66f) + 0.34f * isle.Lumps(p.x / 7f, 0f, p.z / 7f, 42));
+            float grows = Mathf.Clamp01((p.y - 4f) / 3f) * Mathf.Clamp01((way.y - SoilFacing + 0.08f) / 0.12f), soil = grows * Mathf.Clamp01((onTheStone ? 0.2f : 0.66f) + 0.34f * isle.Lumps(p.x / 7f, 0f, p.z / 7f, 42));
             return new Color32((byte)(int)(255f * wet), (byte)(int)(255f * soil), PeakRock.Soil, (byte)(int)(255f * open));
         }
         return new Color32((byte)(int)(255f * wet), (byte)(int)(255f * Band(isle, p)), PeakRock.Wall, (byte)(int)(255f * open));

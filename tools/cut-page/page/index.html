@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The island cut in two</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<main id="first">
+  <h1>The island cut in two</h1>
+  <p id="says">A street of water runs through it. It can be sailed when the wind blows along.</p>
+  <div id="ways"></div>
+  <div id="track"><div id="bar"></div></div>
+  <p class="keys mouse">On the raft: <b>W</b> row, <b>A D</b> steer, <b>F</b> sail up or down, <b>E</b> step ashore. On foot: <b>W A S D</b>, <b>Shift</b> to run, <b>Space</b> to jump. <b>Q</b> shouts. <b>Esc</b> brings you back here.</p>
+  <p class="keys thumbs">Left thumb rows and steers, or walks. Right thumb looks.</p>
+</main>
+<div id="tells" hidden></div>
+<nav id="hands" hidden>
+  <button id="sail">Sail</button><button id="step">Ashore</button><button id="shout">Shout</button><button id="fast">Faster</button>
+</nav>
+<details id="more" hidden>
+  <summary>Wind and hour</summary>
+  <div id="winds"></div>
+  <label>Hour <input id="hour" type="range" min="6" max="18.4" step="0.05"></label>
+  <button id="again">Other places</button>
+</details>
+<script type="module" src="main.js"></script>
+</body>
+</html>

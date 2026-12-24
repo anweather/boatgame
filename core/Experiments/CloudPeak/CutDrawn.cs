@@ -239,6 +239,18 @@ public sealed class CutDrawn
         Box(foot, turn, new Vector3(0f, 1.6f, 0f), new Vector3(0.22f, 0.26f, 0.22f), new Color(0.3f, 0.15f, 0.08f));
     }
 
+    void Cairn()
+    {
+        var on = new Vector2(isle.stone.x, isle.stone.z) + isle.across * (isle.side * 5.4f) - isle.along * (Mathf.Sign(isle.stoneAt - isle.beachAt) * 6.3f);
+        float y = isle.StandsOn(on, High(on.x, on.y)) - 0.05f;
+        for (int k = 0; k < 7; k++)
+        {
+            float wide = 0.85f - 0.11f * k, tall = 0.2f - 0.012f * k;
+            Box(new Vector3(on.x + 0.05f * Mathf.Sin(k * 2.1f), y, on.y + 0.05f * Mathf.Cos(k * 3.3f)), k * 47f, new Vector3(0f, 0.5f * tall, 0f), new Vector3(wide, tall, wide * 0.8f), new Color(0.31f, 0.2f, 0.14f) * (0.85f + 0.1f * (k % 3)));
+            y += tall;
+        }
+    }
+
     static readonly Color Red = new(0.55f, 0.08f, 0.04f), Blue = new(0.05f, 0.16f, 0.38f);
 
     void Raft(Vector2 on, float turn)
@@ -319,6 +331,7 @@ public sealed class CutDrawn
         made.Trees(eye.at);
         made.Birds(eye.at);
         made.Raft(eye.raft, eye.raftTurn);
+        made.Cairn();
         if (which == "spot") made.Person(On(new Vector2(isle.stone.x, isle.stone.z) - isle.across * (isle.side * 3.4f) - isle.along * (isle.stoneAt > isle.beachAt ? 5.8f : -5.8f), isle.stoneHigh), 30f, Red);
         Directory.CreateDirectory(folder);
         PeakDrawn.Raw(Path.Combine(folder, "land-vertices.bin"), made.vertices.ToArray());
@@ -334,11 +347,12 @@ public sealed class CutDrawn
         PeakDrawn.Raw(Path.Combine(folder, "bed.f32"), PeakDrawn.Laid(cells));
         PeakDrawn.Raw(Path.Combine(folder, "ways.f32"), PeakDrawn.Laid(ways));
         var look = CutIslesHanded.LookOf(isle);
+        var walls = new CutWallsPacked(isle);
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
         string V(Vector4 v) => $"[{N(v.x)}, {N(v.y)}, {N(v.z)}, {N(v.w)}]";
         var way = eye.to - eye.at;
         float yaw = Mathf.Repeat(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 360f), pitch = Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg;
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": {N(isle.peak + 50f)}, \"corner\": [{N(x - isle.half)}, {N(z - isle.half)}], \"side\": {N(made.side)}, \"x\": {N(x + eye.at.x)}, \"z\": {N(z + eye.at.z)}, \"eye\": {N(eye.at.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"fov\": {N(eye.fov)}, \"stone\": [{N(isle.tint.r * 0.75f)}, {N(isle.tint.g * 0.9f)}, {N(isle.tint.b * 1.1f)}, 0.1], \"stoneDark\": {V(look.dark)}, \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {V(look.old)}, \"_LandRockDark\": {V(look.dark)}, \"_LandRockFresh\": {V(look.fresh)}, \"_LandRockSoft\": {V(look.soft)}, \"_LandRockTurf\": {V(look.turf)} }} }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": {N(isle.peak + 50f)}, \"corner\": [{N(x - isle.half)}, {N(z - isle.half)}], \"side\": {N(made.side)}, \"x\": {N(x + eye.at.x)}, \"z\": {N(z + eye.at.z)}, \"eye\": {N(eye.at.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"fov\": {N(eye.fov)}, \"stone\": [{N(isle.tint.r * 0.75f)}, {N(isle.tint.g * 0.9f)}, {N(isle.tint.b * 1.1f)}, 0.1], \"stoneDark\": {V(look.dark)}, \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {V(look.old)}, \"_LandRockDark\": {V(look.dark)}, \"_LandRockFresh\": {V(look.fresh)}, \"_LandRockSoft\": {V(look.soft)}, \"_LandRockTurf\": {V(look.turf)} }}, \"sea\": {{ \"_SeaWallsAt\": {V(walls.At(new Vector2(x, z)))}, \"_SeaWallsBy\": {V(walls.by)}, \"_SeaWallsHigh\": {V(walls.high)}, \"_SeaWallsRock\": {V(walls.rock)}, \"_SeaWallsLine\": [{string.Join(", ", walls.line.SelectMany(o => new[] { N(o.x), N(o.y), N(o.z), N(o.w) }))}] }} }}\n");
         return 0;
     }
 

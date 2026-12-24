@@ -509,6 +509,7 @@ MadeIslands/CutIsles/CutLine.cs
 MadeIslands/CutIsles/CutPlaces.cs
 MadeIslands/CutIsles/CutSwitch.cs
 MadeIslands/CutIsles/CutWind.cs
+MadeIslands/CutIsles/IChasm.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
 MadeIslands/WildWoods.cs

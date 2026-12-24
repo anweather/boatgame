@@ -1183,6 +1183,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutLine.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutPlaces.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutSwitch.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutWallsPacked.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutWind.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireBlade.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireIsle.cs"                      Module="islandmaker" />
@@ -1309,6 +1310,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/Outlook.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutCliffs.cs"                                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutFar.cs"                                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/IChasm.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIslesHanded.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutWinds.cs"                                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SolidPiece.cs"                                    Module="islandmaker" />

@@ -3,9 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The island cut in two (brief 421), a kind of the island maker's own, made from a seed: a table of red sandstone whose layers all dip a few degrees one way, weathered to coves, side valleys and skirts of fallen rock, split from top to sea by one cut a ship can sail. The cut bends once, so that nobody in it sees both ends at the water, yet high up it is wide enough for one straight look through the whole island; half way lies a beach, from it a ravine climbs behind the wall to a stone wedged high over the water, and on to the top. Every opening is a void with a wall and a floor of its own (Voids); Rock is what they leave as a solid, Ground what a height map can hold of it: each floor, and the table's top as far as the solid hides the height map's own steep faces. Metres from the island's middle, x east, z north, heights from the sea. A pure function of the seed and the cut's bearing; any thread.
-public sealed partial class CutIsle
+public sealed partial class CutIsle : IChasm
 {
-    public const float Deep = 34f, Edge = 12f, Dip = 0.09f, SeaFalls = 0.2f, Narrowest = 7.6f, ChannelDeep = 21f, ReliefMost = 13f, StoneWide = 16f, CleftHalf = 4.6f, RavineHalf = 6.5f, BeachHalf = 21f, BeachIn = 34f, NoWall = 1e6f, Level = 38f, Talus = 0.7f, SunkIn = 6f, FromTheCut = 54f, FromTheWay = 185f, FromTheMouth = 120f;
+    int IChasm.Seed => seed;
+    Vector2 IChasm.Along => along;
+    float IChasm.LongHalf => longHalf;
+
+    public float HalfOver(float v)
+    {
+        float mid = Mid(v);
+        return 0.5f * (HalfWide(mid + 1f, v, 4f) + HalfWide(mid - 1f, v, 4f));
+    }
+
+    public float BehindTheRim(Vector2 p)
+    {
+        var (u, v) = In(p);
+        float top = TopAt(p);
+        return Mathf.Abs(u - MidAt(v, top)) - HalfWide(u, v, top);
+    }
+
+    public const float Deep = 34f, Edge = 12f, Dip = 0.09f, SeaFalls = 0.2f, Narrowest = 7.6f, ChannelDeep = 21f, ReliefMost = 13f, StoneWide = 16f, CleftHalf = 4.6f, RavineHalf = 6.5f, BeachHalf = 21f, BeachIn = 34f, NoWall = 1e6f, Level = 38f, Talus = 0.7f, SunkIn = 6f, FromTheCut = 54f, FromTheWay = 185f, FromTheMouth = 120f, FootTo = 8f;
 
     public readonly int seed;
     public readonly float bearing, inside, high, longHalf, wideHalf, half, reach, bendDeep, beachAt, stoneAt, stoneHigh, side, grade, peak, landingBearing;
@@ -15,6 +32,7 @@ public sealed partial class CutIsle
     public readonly CutLine ravine, cleft;
     public readonly CutLine[] valleys;
     public readonly Stack[] stacks;
+    public readonly Block[] blocks;
     public readonly Color tint;
 
     readonly Vector2 noiseAt;
@@ -26,6 +44,14 @@ public sealed partial class CutIsle
         public readonly float round, top;
 
         public Stack(Vector2 at, float round, float top) => (this.at, this.round, this.top) = (at, round, top);
+    }
+
+    public readonly struct Block
+    {
+        public readonly Vector3 at, size;
+        public readonly float turn, tilt;
+
+        public Block(Vector3 at, Vector3 size, float turn, float tilt) => (this.at, this.size, this.turn, this.tilt) = (at, size, turn, tilt);
     }
 
     float U(int k) => Seeded.Plan(seed, 4210 + k);
@@ -42,7 +68,7 @@ public sealed partial class CutIsle
         wideHalf = Mathf.Lerp(560f, 800f, U(5));
         side = across.x > 0f ? -1f : 1f;
         if (Mathf.Abs(across.x) < 0.25f) side = U(8) < 0.5f ? -1f : 1f;
-        bendDeep = side * Mathf.Lerp(90f, 98f, U(6));
+        bendDeep = side * Mathf.Lerp(95f, 103f, U(6));
         float way = U(9) < 0.5f ? -1f : 1f;
         beachAt = -way * Mathf.Lerp(20f, 60f, U(10));
         stoneAt = beachAt + way * Mathf.Lerp(190f, 225f, U(11));
@@ -54,9 +80,9 @@ public sealed partial class CutIsle
 
         float from = Mid(beachAt) + side * BeachIn, turn = side * Mathf.Lerp(94f, 106f, U(14));
         Vector2 a = At(from, beachAt), b = At(Mid(beachAt) + turn, beachAt + way * 26f), c = At(Mid(stoneAt - way * 70f) + turn * 1.08f, stoneAt - way * 70f), d = At(Mid(stoneAt) + turn, stoneAt), e = At(Mid(stoneAt) + turn * 1.9f, stoneAt + way * 95f), f = At(Mid(stoneAt) + turn * 3.6f, stoneAt + way * 60f);
-        ravine = new CutLine(a, b, c, d, e, f);
+        ravine = CutLine.Rounded(3, a, b, c, d, e, f);
         ravineTo = Mathf.Max(TopAt(f), 90f) + 0.5f;
-        levelFrom = ravine.Upto(3);
+        levelFrom = ravine.Near(d).along;
         grade = (ravineTo - 3.6f) / (ravine.Length - 2f * Level);
         stoneHigh = RavineFloor(levelFrom);
         var stoneMid = At(MidAt(stoneAt, stoneHigh), stoneAt);
@@ -78,6 +104,7 @@ public sealed partial class CutIsle
         }
         landing = LandingAt();
         stacks = StacksAt();
+        blocks = BlocksAt();
         float most = 0f;
         for (float x = -reach; x <= reach; x += 24f)
             for (float z = -reach; z <= reach; z += 24f)
@@ -180,23 +207,29 @@ public sealed partial class CutIsle
     {
         Span<Void> voids = stackalloc Void[Most];
         int n = Voids(p, voids);
-        float top = TopAt(p), ground = top;
+        for (int k = 1; k < n; k++)
+            for (int j = k; j > 0 && voids[j].floor > voids[j - 1].floor; j--) (voids[j], voids[j - 1]) = (voids[j - 1], voids[j]);
+        float ground = TopAt(p);
         for (int k = 0; k < n; k++)
-            if (voids[k].floor < ground && Least(voids[k], p, top) < inside) ground = voids[k].floor;
+            if (voids[k].floor < ground && Least(voids[k], p, ground) < inside) ground = voids[k].floor;
         return Mathf.Max(ground, -Deep);
     }
 
-    float Sunk(Span<Void> voids, int n, int own, Vector2 p, float floor, float inside)
+    float Under(Span<Void> voids, int n, int own, Vector2 p, float floor, float high, float inside)
     {
+        float under = floor - high;
+        if (under < -SunkIn) return under;
+        if (under > SunkIn + 1f) return under - SunkIn;
         float least = NoWall;
         for (int k = 0; k < n; k++)
-            if (k != own && voids[k].floor < floor - 3f) least = Mathf.Min(least, Wall(voids[k], p, floor));
-        return SunkIn * Smooth(inside + 4f, inside + 16f, least);
+            if (k != own && voids[k].floor < floor - 3f) least = Mathf.Min(least, Least(voids[k], p, floor));
+        return under - SunkIn * Smooth(inside + 4f, inside + 16f, least);
     }
 
     float Set(Vector3 p, int kind)
     {
         float share = kind == Way || kind == Side ? 0.3f : kind == Cut ? 0.85f : 1f;
+        if (kind != Way && kind != Side) p.y = Mathf.Max(p.y, FootTo);
         var here = layers.At(p.x, p.y, p.z);
         var joint = layers.JointAt(here, p.x, p.z);
         return share * layers.StandsBack(here, joint, p.x, p.y, p.z, 0f);
@@ -209,15 +242,15 @@ public sealed partial class CutIsle
         var flat = new Vector2(p.x, p.z);
         Span<Void> voids = stackalloc Void[Most];
         int n = Voids(flat, voids);
-        float top = TopAt(flat), solid = top - Sunk(voids, n, -1, flat, top, inside) - p.y;
+        float solid = Under(voids, n, -1, flat, TopAt(flat), p.y, inside);
         for (int k = 0; k < n && solid > -40f; k++)
         {
             float under = voids[k].floor - p.y, wall = Wall(voids[k], flat, p.y);
             if (wall > -4f && wall < ReliefMost + 4f && under < 4f) wall -= Set(p, voids[k].kind);
-            if (wall < under) wall = Mathf.Max(wall, under - (under > -SunkIn - 40f ? Sunk(voids, n, k, flat, voids[k].floor, inside) : 0f));
+            if (wall < under) wall = Mathf.Max(wall, Under(voids, n, k, flat, voids[k].floor, p.y, inside));
             solid = Mathf.Min(solid, wall);
         }
-        return Mathf.Max(Mathf.Max(solid, Wedged(p)), Standing(p));
+        return Mathf.Max(Mathf.Max(solid, Wedged(p)), Mathf.Max(Standing(p), Fallen(p)));
     }
 
     public float Wedged(Vector3 p)

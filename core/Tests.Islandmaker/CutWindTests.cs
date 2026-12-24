@@ -111,6 +111,25 @@ public class CutWindTests
     }
 
     [Test]
+    public void TheSeaIsToldTheWallsThatStandThere()
+    {
+        var walls = new CutWallsPacked(isle);
+        string sums = System.IO.File.ReadAllText(System.IO.Path.Combine(IslandsKeptInTheCore.Root(), "unity/Assets/Boat/Scripts/Sea/Shaders/SeaWalls.hlsl"));
+        foreach (string said in new[] { $"WallsStraight = {CutIsle.StraightAloft}", $"SEA_WALLS_MOST {CutWallsPacked.Most}", "defined(SEA_WALLS)", $"WallsBand = {CutCliffs.BandThick:0.0}", $"WallsFine = {CutCliffs.FineThick}" }) StringAssert.Contains(said, sums);
+        for (float v = -0.95f * isle.longHalf; v < 0.95f * isle.longHalf; v += 9f)
+        {
+            if (Mathf.Abs(v - isle.beachAt) < CutIsle.BeachHalf + 14f) continue;
+            float k = (v - walls.by.x) / walls.by.y, mid = isle.Mid(v);
+            Vector4 a = walls.line[(int)k], b = walls.line[(int)k + 1];
+            float t = k - (int)k;
+            var at = new Vector3(Mathf.Lerp(a.x, b.x, t), Mathf.Lerp(a.y, b.y, t), Mathf.Lerp(a.z, b.z, t));
+            Assert.AreEqual(mid, at.x, 0.3f);
+            Assert.AreEqual(isle.HalfWide(mid + 1f, v, 0.5f), at.y, 5f);
+            Assert.AreEqual(isle.HalfWide(mid - 1f, v, 0.5f), at.z, 5f);
+        }
+    }
+
+    [Test]
     public void OnesOarsComeBackLaterAndStrongerTowardTheMiddle()
     {
         var heard = new CutHeard(isle);

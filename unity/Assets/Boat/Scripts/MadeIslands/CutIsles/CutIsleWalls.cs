@@ -56,13 +56,15 @@ public sealed partial class CutIsle
     float TalusAt(Vector2 p, float off)
     {
         float tall = 40f + 74f * Lumps(p.x / 150f, 2f, p.y / 150f, 7) + 14f * Lumps(p.x / 43f, 2f, p.y / 43f, 8);
+        var (u, v) = In(p);
+        tall -= 110f * (1f - Smooth(24f, 125f, Mathf.Abs(u - Mid(v))));
         float cone = Mathf.Max(tall, -30f) + Talus * Mathf.Min(off, 0f);
         float lumps = cone > -4f ? 2.4f * Lumps(p.x / 13f, 0f, p.y / 13f, 9) + 1.1f * Lumps(p.x / 6f, 0f, p.y / 6f, 10) : 0f;
         float shelf = -4f + SeaFalls * Mathf.Min(off + 24f, 0f);
         return Mathf.Max(Mathf.Max(cone + lumps, shelf), -Deep);
     }
 
-    public const float StraightAloft = 0.52f;
+    public const float StraightAloft = 0.55f;
 
     public float MidAt(float v, float y) => Mid(v) * (1f - StraightAloft * Smooth(4f, 95f, y));
 
@@ -82,11 +84,13 @@ public sealed partial class CutIsle
         return Mathf.Max(w, 6f);
     }
 
+    public static float Notch(float y) => 1.9f * Bump((y - 0.9f) / 1.5f);
+
     float CutWall(Vector2 p, float y)
     {
         var (u, v) = In(p);
         if (Mathf.Abs(u - Mid(v)) > 260f) return NoWall;
-        return (Mathf.Abs(u - MidAt(v, y)) - HalfWide(u, v, y)) * 0.95f;
+        return (Mathf.Abs(u - MidAt(v, y)) - HalfWide(u, v, y)) * 0.95f - Notch(y);
     }
 
     public float RavineFloor(float s)
@@ -139,6 +143,38 @@ public sealed partial class CutIsle
             found.Add(new Stack(at, round, Mathf.Clamp(TopAt(at) * Mathf.Lerp(0.3f, 0.8f, U(100 + k)), 30f, round * 6.5f)));
         }
         return found.ToArray();
+    }
+
+    Block[] BlocksAt()
+    {
+        var found = new List<Block>();
+        for (int k = 0; k < 150 && found.Count < 46; k++)
+        {
+            float V(int c) => Seeded.Unit(seed, k, c, 4213);
+            float v = (2f * V(0) - 1f) * longHalf * 0.97f, hand = V(1) < 0.5f ? 1f : -1f, big = Mathf.Lerp(1.6f, 6.2f, V(2) * V(2)), mid = Mid(v), wide = HalfWide(mid + hand, v, 1f);
+            if (wide - 0.55f * big < Narrowest + 0.6f || Mathf.Abs(v - beachAt) < BeachHalf + 8f && hand == side) continue;
+            var on = At(mid + hand * (wide + 0.3f), v);
+            found.Add(new Block(new Vector3(on.x, Mathf.Lerp(-0.45f, 0.35f, V(3)) * big, on.y), new Vector3(big * Mathf.Lerp(0.55f, 0.85f, V(4)), big * Mathf.Lerp(0.4f, 0.65f, V(5)), big * Mathf.Lerp(0.6f, 1f, V(6))), V(7) * Mathf.PI, 0.6f * (V(8) - 0.5f)));
+        }
+        return found.ToArray();
+    }
+
+    public float Fallen(Vector3 p)
+    {
+        if (p.y > 9f || p.y < -9f) return -9f;
+        var (u, v) = In(new Vector2(p.x, p.z));
+        if (Mathf.Abs(v) > longHalf * 1.05f || Mathf.Abs(u - Mid(v)) > 60f) return -9f;
+        float best = -9f;
+        foreach (var o in blocks)
+        {
+            var q = p - o.at;
+            if (Mathf.Abs(q.x) + Mathf.Abs(q.z) > 18f) continue;
+            float c = Mathf.Cos(o.turn), s = Mathf.Sin(o.turn), x = q.x * c + q.z * s, z = q.z * c - q.x * s, y = q.y + o.tilt * x;
+            float a = Mathf.Abs(x) - o.size.x, b = Mathf.Abs(y) - o.size.y, d = Mathf.Abs(z) - o.size.z, worn = 0.22f * o.size.y;
+            float cut = Mathf.Max(a, Mathf.Max(b, d)), corner = (Mathf.Abs(x) / o.size.x + Mathf.Abs(y) / o.size.y + Mathf.Abs(z) / o.size.z - 2.25f) * worn * 1.6f;
+            best = Mathf.Max(best, -Mathf.Max(cut, corner) + 0.18f * Lumps(p.x / 1.1f, p.y / 1.1f, p.z / 1.1f, 28));
+        }
+        return best;
     }
 
     public float Standing(Vector3 p, float most = 60f)

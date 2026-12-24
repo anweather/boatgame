@@ -60,6 +60,13 @@ public sealed class CutIslesHanded : ISpiresStood
         }
     }
 
+    public Isle Near(int worldSeed, Vector2 to, float within)
+    {
+        foreach (var isle in Of(worldSeed))
+            if (World.Distance(isle.place.centre, to) < within) return isle;
+        return null;
+    }
+
     public Isle Under(IMadeGround ground)
     {
         lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => ReferenceEquals(isle.Ground, ground));

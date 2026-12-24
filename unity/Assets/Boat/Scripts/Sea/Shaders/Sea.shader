@@ -40,6 +40,7 @@ Shader "Boat/Sea"
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
             #pragma multi_compile _ SEA_LEE
+            #pragma multi_compile_fragment _ SEA_WALLS
             #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS
             #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
@@ -63,6 +64,7 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../World/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
+            #include "SeaWalls.hlsl"
 
             float4 _IceWall;
 
@@ -631,6 +633,18 @@ Shader "Boat/Sea"
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), p - _WorldSpaceCameraPos), blue * (1.0 - stormMet));
                 sky = StormInWater(sky, stormMet, stormLit, storm);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
+                #if defined(SEA_WALLS)
+                float2 wallsPlace;
+                float between = SeaBetweenWalls(p.xz, wallsPlace);
+                [branch] if (between > 0.0)
+                {
+                    half3 skyThere = SampleSH(half3(0, 1, 0)) * sqrt(shade);
+                    half4 wall = SeaWallSeen(p.xz, wallsPlace, normalize(lerp(reflect(-v, normalize(input.normalWS)), mirrored, 0.6)), light.direction, light.color * cloud, skyThere);
+                    sky = lerp(sky, wall.rgb, wall.a * between);
+                    color = SeaWallsWater(color, between, depth, skyThere, light.color * cloud, light.shadowAttenuation);
+                    mirrorShare = lerp(mirrorShare, mirrorSeen, between);
+                }
+                #endif
                 color = lerp(color, sky, mirrorShare);
                 [branch] if (blue * BlueShut * (1.0 - BlueUp) > 0.0) color = lerp(color, BlueSeen(color), blue * BlueShut * (1.0 - BlueUp));
                 [branch] if (max(slick, lee.z) > 0.0) color = LeeSeen(color, p, v, slick, lee.z);
