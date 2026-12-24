@@ -281,13 +281,6 @@ public static class Program
             things.Add(new DeepThing { shape = "lamp", at = at, up = Vector3.up, size = 1f, colour = c, turn = at.x * 50f });
             things.Add(new DeepThing { shape = "cage", at = at, up = Vector3.up, size = 1f, colour = DeepTown.Pale, turn = at.x * 50f });
         }
-        foreach (var s in DeepLives.All(field))
-        {
-            float a = s.turn * Mathf.Deg2Rad;
-            Vector3 Held(float x, float y, float z) => s.at + new Vector3(x * Mathf.Cos(a) + z * Mathf.Sin(a), y, z * Mathf.Cos(a) - x * Mathf.Sin(a)) * s.size;
-            if (s.pose == "carries") things.Add(new DeepThing { shape = "basket", at = Held(0f, 0.86f, 0.14f), up = Vector3.up, turn = s.turn, size = 0.27f * s.size, colour = DeepTown.Tan });
-            if (s.pose == "trades") things.Add(new DeepThing { shape = s.family % 2 == 0 ? "shell" : "jar", at = Held(0.02f, 0.13f, 0.56f), up = Vector3.up, turn = s.turn, size = 0.13f * s.size, colour = s.family % 2 == 0 ? DeepTown.Rose : DeepTown.Ochre });
-        }
         var shapes = new List<object>();
         var all = DeepShapes.All();
         foreach (var (name, near, far) in all)
@@ -325,42 +318,8 @@ public static class Program
         }
         Say($"growth: {things.Count:n0} things, {growth.kelp.Count:n0} kelp");
 
-        var poses = DeepFolk.Poses();
-        var folk = new object[poses.Count];
         var souls = DeepLives.All(field);
-        var laid = new (DeepSkin near, DeepSkin far)[poses.Count];
-        Parallel.For(0, poses.Count, i =>
-        {
-            DeepSkin At(float step)
-            {
-                var lo = new Vector3(-0.85f, -1.45f, -1.65f);
-                if (poses[i].name != "swims") lo.z = -0.75f;
-                if (poses[i].name == "sleeps") lo = new Vector3(-1.45f, -0.4f, -0.4f);
-                var hi = poses[i].name == "swims" ? new Vector3(0.85f, 0.6f, 1.25f) : poses[i].name == "sleeps" ? new Vector3(0.95f, 0.6f, 0.75f) : new Vector3(0.85f, 1.15f, 1.15f);
-                var n = (hi - lo) / step;
-                return DeepSkin.Of(poses[i].Off, lo, new Vector3Int32((int)n.x, (int)n.y, (int)n.z), step);
-            }
-            laid[i] = (At(0.017f), At(0.036f));
-        });
-        for (int i = 0; i < poses.Count; i++)
-        {
-            var families = souls.Where(s => s.pose == poses[i].name).Select(s => s.family % (poses[i].ours ? 2 : 5)).Concat(poses[i].name == "swims" ? Enumerable.Range(0, 5) : Enumerable.Empty<int>()).Distinct().OrderBy(x => x).ToArray();
-            var parts = new List<object>();
-            foreach (var (level, s) in new[] { ("near", laid[i].near), ("far", laid[i].far) })
-            {
-                Put($"folk-{i}-{level}-v", Raw(s.at.SelectMany((p, k) => new[] { p.x, p.y, p.z, s.out_[k].x, s.out_[k].y, s.out_[k].z }).ToArray()));
-                Put($"folk-{i}-{level}-f", Raw(s.faces.Select(f => (uint)f).ToArray()));
-                foreach (int fam in families)
-                    Put($"folk-{i}-{level}-c{fam}", s.at.SelectMany((p, k) =>
-                    {
-                        var stuff = poses[i].Stuff(p, s.out_[k], fam, out var c);
-                        return new[] { Small(c.r), Small(c.g), Small(c.b), (byte)stuff };
-                    }).ToArray());
-                parts.Add(new { corners = s.at.Count, faces = s.faces.Count });
-            }
-            folk[i] = new { poses[i].name, poses[i].ours, families, near = parts[0], far = parts[1] };
-        }
-        Say($"people: {souls.Count}, {laid.Average(l => l.near.faces.Count) / 3:n0} triangles near");
+        Say($"people: {souls.Count}");
 
         const float Big = 2.5f;
         int bx = Mathf.CeilToInt((DeepRock.Hi.x - DeepRock.Lo.x) / Big), by = Mathf.CeilToInt((0f - DeepRock.Lo.y) / Big), bz = Mathf.CeilToInt((DeepRock.Hi.z - DeepRock.Lo.z) / Big);
@@ -397,12 +356,9 @@ public static class Program
         {
             meshes,
             shapes,
-            folk,
             souls = souls.Select(s =>
             {
-                var over = s.at + Vector3.up * 0.3f;
-                var lamp = light.Lamps(over, Vector3.up, true);
-                return new { pose = poses.FindIndex(p => p.name == s.pose), s.family, at = V(s.at), s.turn, s.size, sky = MathF.Round(light.Sky(over, Vector3.up), 3), lamp = V(lamp) };
+                return new { s.pose, s.family, at = V(s.at), s.turn, s.size };
             }),
             lamps = light.lamps.Select(l => new { at = V(l.at), light = V(l.light) }),
             homes = field.homes.Select(k => new { kind = k.home.kind.ToString(), k.home.who, at = V(k.home.at), k.home.yaw, lo = V(k.lo), n = new[] { k.nx, k.ny, k.nz }, rooms = k.home.rooms.Select(r => V(k.home.World(r))), doors = k.home.holes.Where(o => o.wide > 0.5f).Select(o => new { at = V(k.home.World(o.at)), way = V(k.home.Turned(o.way)) }), low = V(k.home.lo), high = V(k.home.hi) }),

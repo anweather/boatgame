@@ -26,7 +26,7 @@ async function works() {
         if (Array.isArray(p)) return p;
         if (p.wall) return [p.wall[0], p.wall[1], p.wall[2] + f.edge[Math.round(p.wall[0] - f.solid.lo[0])]];
         if (p.soul !== undefined) {
-          const o = f.souls.filter((s) => f.folk[s.pose].name === p.soul)[p.nth ?? 0], b = (o.turn * Math.PI) / 180, [x, y, z] = p.at;
+          const o = f.souls.filter((s) => s.pose === p.soul)[p.nth ?? 0], b = (o.turn * Math.PI) / 180, [x, y, z] = p.at;
           return [o.at[0] + x * Math.cos(b) + z * Math.sin(b), o.at[1] + y, o.at[2] + z * Math.cos(b) - x * Math.sin(b)];
         }
         if (p.bell !== undefined) return f.bells[p.bell].at.map((c, i) => c + p.at[i]);
@@ -36,7 +36,7 @@ async function works() {
       const eye = put(v.eye), to = put(v.at), way = to.map((c, i) => c - eye[i]), m = Math.hypot(...way);
       if (drawn.at !== (v.hour ?? hour)) drawn.hour(v.hour ?? hour);
       drawn.share = 1;
-      drawn.frame({ eye, way: way.map((c) => c / m), fov: v.fov ?? 74, time: v.time ?? time, souls: lives.people(v.time ?? time), fish: lives.fish(v.time ?? time), drift: (...a) => lives.drift(...a), held: true });
+      drawn.frame({ eye, way: way.map((c) => c / m), fov: v.fov ?? 74, time: v.time ?? time, souls: (lives.people(v.time ?? time, 3, eye), lives.people(v.time ?? time, 0, eye)), fish: lives.fish(v.time ?? time), drift: (...a) => lives.drift(...a), held: true });
       return { ...drawn.counted, off: deep.solid.off(eye), exposed: drawn.exposed, picture: drawn.canvas.toDataURL('image/png') };
     }, [v, hour, time]);
     const { writeFileSync } = await import('node:fs');

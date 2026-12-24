@@ -12,5 +12,5 @@
 
 Every house's every door lets a body through, and every room is reached from the open sea (`DeepWalk`, `page.test.mjs`).
 
-**Counts.** The whole at its finest: some 1.6 million triangles of rock and houses, and 48,000 small things. Drawn in one picture of the views measured: 630,000 to 970,000; the same first view on a
-phone's screen 330,000. A settlement seen from far may have 150,000 (D53): not met, and not needed while water hides it past 60 m. The page is 30 MB.
+**Counts.** The whole at its finest: some 1.6 million triangles of rock and houses, and 48,000 small things. Drawn in one picture of the views: 240,000 to 1,120,000, the people in it; the first view on a
+phone's screen 270,000. A settlement seen from far may have 150,000 (D53): not met, and not needed while water hides it past 60 m. The page is 30 MB.

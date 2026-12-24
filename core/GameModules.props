@@ -140,7 +140,6 @@
     <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepCurrents.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepField.cs"                           Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepFolk.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepGrowth.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHome.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHull.cs"                            Module="landplan" />

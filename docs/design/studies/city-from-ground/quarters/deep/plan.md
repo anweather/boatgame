@@ -24,10 +24,15 @@ Why each way is there: the Fall takes people home from the top and the market; t
 9. Far rock lit from inside itself, hence dark hard edges; benches under those who sit; things in hands; ragged cloth; crusted bone.
 10. Curtains cut to scraps by the ragged edge; ribs across the doors in the roofs.
 11. Half the triangles taken out of the sea fans and antler corals, which had most of them.
+12. The people of brief 317 moved in: they turn to one, greet, and say their lines; some live upside down.
+13. The people lit a little better, and the whole set again.
+
+![Rounds 1 and 13](rounds-1-and-13.jpg)
 
 ## Weak
 
-- The people: stiff, one pose each, no faces worth a talk. They wait for brief 317.
+- Nobody has seen the page move: greeting, lines and hums run without a fault in the browser, but no person has met them. Bodies are not solid to one another, nor to the swimmer.
+- Brief 317's own weak points come with its people (knees through a long wrap when one sits).
 - The first look from above is hazy; the ship reads as a ship only from beside her.
 - The grotto's walls are plain and dark; the net has a slight seam still; round door rims are a little jagged near by.
 - No children's green was laid out, and nothing marks the way back up for a guest who is short of breath but the bells.

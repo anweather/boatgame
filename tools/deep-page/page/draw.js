@@ -1,5 +1,6 @@
 // The drawing of the city under the sea's page: what is near enough at which fineness, one shade map laid once an hour, the scene lit into a picture of light, the water marched over it at a share of the size, and both shown as an eye gets used to them.
 import { eyeMatrix, linked, program, sunMatrix, told, within } from './gl.js';
+import { Drawn } from './reef.js';
 import * as S from './shaders.js';
 
 const Far = 72, Reach = { near: 15, home: 13, thing: 8 };
@@ -77,7 +78,7 @@ function tiled(gl, n, inside, format, data) {
 }
 
 export class Drawing {
-  constructor(canvas, deep, { phone = false } = {}) {
+  constructor(canvas, deep, folk, { phone = false } = {}) {
     const gl = (this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }));
     if (!gl) throw new Error('this browser cannot draw it (no WebGL2)');
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('this device cannot hold a picture of light');
@@ -88,7 +89,7 @@ export class Drawing {
     this.exposed = 0;
     this.turn = 0;
     this.counted = {};
-    const names = { solid: S.solid, grown: S.grown, folk: S.folk, fish: S.fish, shadeSolid: S.shade.solid, shadeGrown: S.shade.grown, face: S.face, specks: S.specks, veil: S.veil, shown: S.shown, halo: S.halo }, made = {};
+    const names = { solid: S.solid, grown: S.grown, fish: S.fish, shadeSolid: S.shade.solid, shadeGrown: S.shade.grown, face: S.face, specks: S.specks, veil: S.veil, shown: S.shown, halo: S.halo }, made = {};
     for (const k in names) made[k] = program(gl, names[k]);
     this.with = {};
     for (const k in made) try { this.with[k] = linked(gl, made[k]); } catch (e) { throw new Error(`${k}: ${e.message}`); }
@@ -96,7 +97,7 @@ export class Drawing {
     this.grain = grainMade(gl);
     this.pieces();
     this.shapes();
-    this.folk();
+    this.people = new Drawn(gl, folk, S.seenAs);
     this.laysAir();
     this.lamps();
     const n = (this.shadeWide = phone ? 2048 : 4096), t = (this.shade = gl.createTexture());
@@ -157,31 +158,6 @@ export class Drawing {
     });
     gl.bindVertexArray(null);
     this.kindOf = Object.fromEntries(this.kinds.map((k) => [k.name, k]));
-  }
-
-  folk() {
-    const gl = this.gl;
-    this.people = this.deep.facts.folk.map((f, i) => ({
-      ...f,
-      levels: ['near', 'far'].map((level) => {
-        const at = this.buffer(this.deep.part(`folk-${i}-${level}-v`)), faces = this.buffer(this.deep.part(`folk-${i}-${level}-f`), gl.ELEMENT_ARRAY_BUFFER), vaos = {};
-        for (const fam of f.families) {
-          vaos[fam] = gl.createVertexArray();
-          gl.bindVertexArray(vaos[fam]);
-          gl.bindBuffer(gl.ARRAY_BUFFER, at);
-          for (let k = 0; k < 2; k++) {
-            gl.enableVertexAttribArray(k);
-            gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 24, k * 12);
-          }
-          this.buffer(this.deep.part(`folk-${i}-${level}-c${fam}`));
-          gl.enableVertexAttribArray(2);
-          gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 4, 0);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faces);
-          gl.bindVertexArray(null);
-        }
-        return { vaos, faces: f[level].faces };
-      }),
-    }));
   }
 
   laysAir() {
@@ -371,23 +347,7 @@ export class Drawing {
       }
       this.laid(this.with.fish, k, [near, far]);
     }
-    const p = this.use('folk');
-    for (const who of souls) {
-      const d = Math.hypot(...who.at.map((v, i) => v - eye[i]));
-      if (d > 46 || !within(e.seen, who.at.map((v) => v - 1.6), who.at.map((v) => v + 1.6))) continue;
-      const kind = this.people[who.pose], level = kind.levels[d < 4.5 ? 0 : 1], fam = kind.ours ? who.family % 2 : who.family % 5;
-      gl.uniform4f(p.at.uPlace.where, ...who.at, who.size);
-      gl.uniform4f(p.at.uTurn.where, (who.turn * Math.PI) / 180, who.pitch ?? 0, 0, 0);
-      gl.uniform1f(p.at.uBeat.where, who.beat ?? 0);
-      gl.uniform1i(p.at.uSwims.where, kind.name === 'swims' ? 1 : /sits|sleeps|guest/.test(kind.name) ? 2 : 0);
-      gl.uniform3fv(p.at.uLamp.where, who.lamp);
-      gl.uniform3fv(p.at.uLampAt.where, who.lampAt);
-      gl.uniform1f(p.at.uSkyHere.where, who.sky);
-      gl.bindVertexArray(level.vaos[fam]);
-      gl.drawElements(gl.TRIANGLES, level.faces, gl.UNSIGNED_INT, 0);
-      this.counted.draws++;
-      this.counted.triangles += level.faces / 3;
-    }
+    this.people.draw(souls, { ...this.common, seen: e.seen, eye, dusk: 0.35 + 0.65 * (1 - Math.exp(Math.min(0, eye[1]) / 25)) }, this.counted);
     const w = this.use('face', { uBell: 0, uDisc: [eye[0], 0, eye[2], 140] });
     gl.bindVertexArray(this.empty);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.flat);

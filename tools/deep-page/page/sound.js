@@ -1,4 +1,4 @@
-// What the city under the sea sounds like, by sums and no recording: the water all round, low; the parrotfish biting coral, which is the sound of the town, loud by the pens and heard from far; and the people's hum, low and wide, where they gather. Nothing in it rings.
+// What the city under the sea sounds like, by sums and no recording: the water all round, low; and the parrotfish biting coral, which is the sound of the town, loud by the pens and heard from far. Nothing in it rings. The people's hum is brief 317's (voice.js).
 export class Heard {
   constructor(deep) {
     this.deep = deep;
@@ -27,21 +27,6 @@ export class Heard {
     level.gain.value = 0.16;
     water.connect(deepening).connect(level).connect(this.out);
     water.start();
-    this.hums = [98, 123.5, 146.8].map((f, i) => {
-      const o = a.createOscillator(), sway = a.createOscillator(), by = a.createGain(), g = a.createGain(), soften = a.createBiquadFilter();
-      o.type = 'triangle';
-      o.frequency.value = f;
-      sway.frequency.value = 0.17 + i * 0.06;
-      by.gain.value = f * 0.014;
-      sway.connect(by).connect(o.frequency);
-      soften.type = 'lowpass';
-      soften.frequency.value = 340;
-      g.gain.value = 0;
-      o.connect(soften).connect(g).connect(this.out);
-      o.start();
-      sway.start();
-      return g;
-    });
   }
 
   crunches(loud, side) {
@@ -67,8 +52,6 @@ export class Heard {
     const now = this.air.currentTime, off = (p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
     this.deepening.frequency.setTargetAtTime(dry ? 900 : 170 + 260 * Math.exp(eye[1] / 14), now, 0.4);
     this.level.gain.setTargetAtTime(dry ? 0.05 : 0.17, now, 0.3);
-    const hall = Math.min(off([8, -30, -52]), off([8, -31, -37]) + 5, off([16, -43, eye[2]]) + 9);
-    this.hums.forEach((g, i) => g.gain.setTargetAtTime((0.05 / (1 + (hall / 9) ** 2)) * (0.55 + 0.45 * Math.sin(time * (0.21 + i * 0.09) + i * 2)), now, 0.5));
     if (time < this.next) return;
     const pen = this.deep.facts.pens[this.n % this.deep.facts.pens.length], d = off(pen.at), a = Math.atan2(pen.at[0] - eye[0], pen.at[2] - eye[2]) - yaw;
     this.next = time + 0.35 + 1.1 * ((this.n * 0.618) % 1);

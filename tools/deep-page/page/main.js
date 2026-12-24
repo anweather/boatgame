@@ -3,7 +3,13 @@ import { fetched } from './deep.js';
 import { Drawing } from './draw.js';
 import { Lives } from './lives.js';
 import { Heard } from './sound.js';
+import { Folk } from './reef.js';
 import { Swimmer } from './swim.js';
+import { Voice } from './voice.js';
+
+class Hums extends Voice {
+  bed() {}
+}
 
 const by = (id) => document.getElementById(id), phone = matchMedia('(pointer: coarse)').matches, debug = location.hash.includes('debug');
 const state = { yaw: 2.2, pitch: -0.42, keys: new Set(), pushed: { ahead: 0, side: 0, up: 0 }, held: null, time: 0, frames: 0 };
@@ -50,9 +56,9 @@ const wished = () => {
 };
 
 async function begins() {
-  const { parts } = await (await fetch('deep.json')).json(), deep = await fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`));
-  const canvas = by('view'), drawn = new Drawing(canvas, deep, { phone }), lives = new Lives(deep, (p) => drawn.airAt(p)), body = new Swimmer(deep.solid, [30, -4.2, deep.facts.edge[134] + 14]), heard = new Heard(deep);
-  for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => heard.begins());
+  const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
+  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), body = new Swimmer(deep.solid, [30, -4.2, deep.facts.edge[134] + 14]), heard = new Heard(deep);
+  for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (heard.begins(), voice.begun()));
   drawn.hour(0);
   Object.assign(window, { deep: { deep, drawn, lives, body, state } });
   by('hour').addEventListener('input', (e) => drawn.hour(Number(e.target.value)));
@@ -77,8 +83,16 @@ async function begins() {
       if (on >= 0 && on !== line && !at) says(`This current is ${deep.solid.lines[on].name}.`);
       if (on >= 0) line = on;
       heard.step(eye, state.yaw, state.time, body.dry);
+      const met = lives.meets(eye, dt), all = met && lines[met.name]?.says;
+      if (all) {
+        const n = said.get(met.name) ?? 0, [feeling, text] = all[n % all.length];
+        said.set(met.name, n + 1);
+        met.mood.feels(feeling);
+        says(text, 7);
+        voice.hums(met.name === 'grower' ? 'stout' : met.b.voice || 'man', feeling, 0.8).catch(() => {});
+      }
     }
-    drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: lives.people(state.time), fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held) });
+    drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: lives.people(state.time, dt, eye, phone ? 18 : 60), fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held) });
     state.frames++;
     if (!state.held && !phone && slow > 30 && drawn.share > 0.7 && state.frames % 90 === 0) drawn.share *= 0.85;
     if (debug) by('debug').textContent = `${slow.toFixed(1)} ms  ${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles  ${drawn.counted.draws} draws  ${eye.map((v) => v.toFixed(1)).join(' ')}`;

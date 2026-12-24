@@ -180,38 +180,16 @@ void main() {
 }`,
 };
 
-export const folk = {
-  vert: `
-layout(location=0) in vec3 aAt; layout(location=1) in vec3 aOut; layout(location=2) in vec4 aColour;
-uniform mat4 uSees; uniform vec4 uPlace, uTurn; uniform float uTime, uBeat; uniform int uSwims;
-out vec3 vAt, vOut, vStill; out vec3 vColour; flat out int vStuff;
-void main() {
-  vec3 q = aAt;
-  float t = uTime * (uSwims == 1 ? 4.2 : 1.1) + uBeat;
-  if (uSwims == 1) q.y += sin(t + q.z * 2.4) * 0.1 * smoothstep(0.3, -1.1, q.z);
-  else if (uSwims == 0) q += vec3(sin(t + q.y * 2.0), 0.35 * sin(t * 0.8), cos(t * 0.83 + q.y * 2.0)) * 0.035 * smoothstep(0.35, -0.9, q.y) + vec3(0.0, sin(t * 0.8) * 0.025, 0.0);
-  float s = sin(uTurn.x), c = cos(uTurn.x), sp = sin(uTurn.y), cp = cos(uTurn.y);
-  mat3 m = mat3(c, 0, -s, 0, 1, 0, s, 0, c) * mat3(1, 0, 0, 0, cp, sp, 0, -sp, cp);
-  vStill = q; vAt = uPlace.xyz + m * q * uPlace.w; vOut = m * aOut; vColour = aColour.rgb; vStuff = int(aColour.a * 255.0 + 0.5);
-  gl_Position = uSees * vec4(vAt, 1.0);
-}`,
-  frag: `${water}${Lit}
-in vec3 vAt, vOut, vStill, vColour; flat in int vStuff;
-uniform vec3 uEye, uLamp; uniform float uSkyHere; uniform int uDry;
-uniform vec3 uLampAt;
-out vec4 o;
-void main() {
-  vec3 n = normalize(vOut), a = pow(vColour, vec3(2.2)), w = pow(abs(n), vec3(4.0));
-  w /= w.x + w.y + w.z;
-  float g = at4(uGrain, vStill * (vStuff == 8 ? 5.0 : 3.0), w, vStuff == 8 ? 1 : 0), near = 1.0 - smoothstep(2.0, 7.0, distance(uEye, vAt));
-  if (vStuff != 10) { a *= mix(1.0, 0.82 + 0.3 * g, near); n = bumped(n, vStill, g * (vStuff == 5 ? 0.008 : 0.0016) * near, 1.0); }
-  vec3 to = normalize(uLampAt - vAt);
-  float face = 0.36 + 0.64 * max(dot(n, to), 0.0), deep = vStuff == 8 ? 0.25 : 0.0;
-  face = mix(face, 0.5 + 0.5 * dot(n, to), deep);
-  o = vec4(lit(a, n, vAt, uSkyHere, sqrt(uLamp * face / 4.0), 0.05, vStuff == 10 ? 1.4 : vStuff == 8 ? 0.1 : 0.05, uEye), 1.0);
-  if (vStuff == 10) o.rgb += pow(max(dot(reflect(normalize(vAt - uEye), n), to), 0.0), 60.0) * uLamp * 6.0;
-}`,
-};
+export const seenAs = `${water}${Lit}
+uniform vec3 eyeAt, uAirLo, uAirSize;
+uniform highp sampler3D uAir;
+vec4 seenAs(vec3 own, vec3 at, vec3 normal, float shine, float sheen) {
+  vec4 a = textureLod(uAir, (at - uAirLo) / uAirSize, 0.0), b = textureLod(uAir, (at + normal * 1.3 - uAirLo) / uAirSize, 0.0);
+  vec3 lamps = a.rgb * (0.62 + 0.38 * normal.y) + max(b.rgb - a.rgb, 0.0) * 1.5;
+  lamps = min(lamps * 1.3, vec3(0.62));
+  vec3 c = lit(own, normal, at, mix(a.a, b.a, 0.5), lamps, 0.12, 0.05 + 0.1 * sheen, eyeAt);
+  return vec4(c + own * shine * (0.25 * uSkyLight * left(-at.y) + 0.03), 1.0);
+}`;
 
 export const fish = {
   vert: grown.vert.replace('vAt = iAt.xyz + m * (q * size);\n  }', 'q.x += sin(uTime * 9.0 + iColour.w * 40.0 + q.z * -5.0) * 0.09 * aTint.z; vAt = iAt.xyz + m * (q * size);\n  }').replace('normalize(abs(up.y) > 0.99 ? vec3(1, 0, 0) : cross(vec3(0, 1, 0), up))', 'vec3(1, 0, 0)').replace('fore = cross(side, up)', 'fore = vec3(0, 0, 1)').replace('normalize(iUp.xyz)', 'vec3(0, 1, 0)').replace('mat3(side * c + fore * s, up, fore * c - side * s)', 'mat3(c, 0, -s, 0, 1, 0, s, 0, c) * mat3(1, 0, 0, 0, cos(iUp.x), sin(iUp.x), 0, -sin(iUp.x), cos(iUp.x))').replace('vSky = iColour.w * (0.55 + 0.45 * aTint.x)', 'vSky = iUp.y'),

@@ -12,6 +12,7 @@ the counts: [kinds.md](kinds.md).
 | ![](6-the-ship.jpg) The upside-down ship | ![](12-inside-the-ship.jpg) and inside her |
 | ![](7-the-pens.jpg) The pens | ![](8-the-bell-of-air.jpg) The upper bell of air |
 | ![](14-carried.jpg) Carried down the Fall | ![](10-looking-up.jpg) Looking up from 43 m |
+| ![](21-hangs.jpg) By an ember lamp | ![](23-sits.jpg) Two on the bench of the deep street |
 | ![](11-the-arch.jpg) The great arch | ![](15-over-the-edge-at-night.jpg) Over the edge, at night |
 
 ## The user should see first
@@ -33,4 +34,4 @@ and never the town as a whole. What is left with depth is the game's own to the 
 1. Look at the rock and one house in the game's own look under water; the page's surfaces, shafts and people are the page's own.
 2. `DeepRock` uses only + - x / and square roots, so every machine agrees; the plan's places and the houses use sines and must be baked or changed before two players share them.
 3. Give the currents to the swimmer (`DeepCurrents.At` is a speed to add) if the user wants that rule.
-4. Join briefs 317 (the people here are stand-ins) and 318 (the page's water) when they are ready: neither branch was there when this was finished.
+4. Join brief 318's water when it is ready (its branch was not there when this was finished). Brief 317's people live here already, in the page's own light.

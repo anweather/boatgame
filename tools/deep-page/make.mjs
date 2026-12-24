@@ -24,7 +24,7 @@ function packed(file) {
   const parts = [], sections = {}, wides = new Map(facts.meshes.flatMap((m) => [[`${m.name}-v`, 20], [`${m.name}-f`, m.wide ? 12 : 6]]));
   let at = 0;
   for (const [name, [start, long]] of Object.entries(facts.sections)) {
-    const raw = all.subarray(from + start, from + start + long), wide = wides.get(name) ?? (/^folk-.*-v$/.test(name) ? 24 : /^folk-.*-f$/.test(name) ? 12 : /^folk-.*-c\d$/.test(name) ? 4 : /^things-/.test(name) ? 56 : /^(solid|air)/.test(name) ? (name === 'air' ? 4 : 1) : 0), pad = (4 - (at % 4)) % 4;
+    const raw = all.subarray(from + start, from + start + long), wide = wides.get(name) ?? (/^things-/.test(name) ? 56 : /^(solid|air)/.test(name) ? (name === 'air' ? 4 : 1) : 0), pad = (4 - (at % 4)) % 4;
     parts.push(Buffer.alloc(pad));
     at += pad;
     sections[name] = [at, long, long % wide === 0 ? wide : 0];
@@ -40,6 +40,9 @@ mkdirSync(join(out, 'deep'), { recursive: true });
 mkdirSync(build, { recursive: true });
 for (const f of readdirSync(join(here, 'page'))) cpSync(join(here, 'page', f), join(out, f));
 cpSync(join(here, '../walk-page/page/gl.js'), join(out, 'gl.js'));
+for (const f of ['reef.js', 'skin.js', 'moves.js', 'turns.js', 'voice.js', 'hum.json', 'lines.json']) cpSync(join(here, '../reef-people/page', f), join(out, f));
+mkdirSync(join(out, 'people'), { recursive: true });
+for (const f of readdirSync(join(here, '../reef-people/page/people')).filter((f) => f.startsWith('people'))) cpSync(join(here, '../reef-people/page/people', f), join(out, 'people', f));
 if (!process.argv.includes('--page')) {
   if (!process.argv.includes('--again')) execFileSync(dotnet, ['build', join(here, 'Maker'), '-c', 'Release', '-o', join(build, 'maker'), '-v', 'q', '--nologo'], { stdio: 'inherit' });
   execFileSync(dotnet, [join(build, 'maker/deepmaker.dll'), join(build, 'deep.bin')], { stdio: 'inherit' });
