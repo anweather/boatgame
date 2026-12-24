@@ -186,8 +186,8 @@ public class RopeFolkTests
                 {
                     var feet = RopeGround.Town(0f, 0f, 1.2f);
                     var (on, along) = RopeLines.Grip(feet, sits, 1f, hand, true, RopeGround.Bend(new RopeKeeping(0)), reach);
-                    var shoulder = feet + new Vector3(hand == 0 ? 0.18f : -0.18f, (sits ? 0.62f : 1.36f), 0.1f);
-                    Assert.Less((on - shoulder).magnitude, 0.98f, $"hand {hand}, reach {reach}, sits {sits}");
+                    var shoulder = feet + new Vector3(hand == 0 ? 0.18f : -0.18f, sits ? 0.6f : 1.36f, 0.24f - RopeFelt.HandsLead * Mathf.Max(0f, reach));
+                    Assert.Less((on - shoulder).magnitude, 0.7f, $"hand {hand}, reach {reach}, sits {sits}");
                     Assert.AreEqual(1f, along.magnitude, 1e-3f);
                 }
     }

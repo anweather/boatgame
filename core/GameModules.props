@@ -470,6 +470,7 @@
     <GameModuleFile Include="$(Game)Games/RopeFelt.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Games/RopeKeeping.cs"                                 Module="games" />
     <GameModuleFile Include="$(Game)Games/RopeRound.cs"                                   Module="games" />
+    <GameModuleFile Include="$(Game)Games/RopeRoundStages.cs"                              Module="games" />
     <GameModuleFile Include="$(Game)Games/SandcastleContest.cs"                           Module="games" />
     <GameModuleFile Include="$(Game)Games/TugOfWar.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Talk/AskGivers.cs"                                    Module="talk" />
@@ -1985,6 +1986,7 @@
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeGround.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeLines.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeShapes.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/RopeSpeaks.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShoreLine.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />

@@ -39,6 +39,12 @@ public sealed class RopeBody
 
     public Vector3 Eyes => InWorld(live.pose.EyesAt);
 
+    public static (Vector3 fingers, Vector3 palm) Fist(int side, Vector3 rod)
+    {
+        var palm = Vector3.ProjectOnPlane(new Vector3(side == 0 ? 0.95f : -0.95f, 0.25f, 0f), rod).normalized;
+        return (side == 0 ? Vector3.Cross(palm, rod) : Vector3.Cross(rod, palm), palm);
+    }
+
     static float Turn(float from, float to) => Mathf.DeltaAngle(from * Mathf.Rad2Deg, to * Mathf.Rad2Deg) * Mathf.Deg2Rad;
 
     void Does(PersonAct next)
@@ -103,10 +109,8 @@ public sealed class RopeBody
         if (along is { } bar && w > 0.5f)
         {
             var rod = into * bar.normalized;
-            var palm = Vector3.ProjectOnPlane(new Vector3(-x * 0.8f, -0.5f, 0.1f), rod);
-            var fingers = Vector3.Cross(rod, palm);
-            if (Vector3.Dot(fingers, arm) < 0f) fingers = -fingers;
-            PersonHands.Put(p, side, at, fingers, palm, 1f, 0.014f);
+            var (fingers, palm) = Fist(side, rod);
+            PersonHands.Put(p, side, at, fingers, palm, 1.2f, 0.014f);
             return;
         }
         PersonHands.Put(p, side, at, Vector3.Lerp(arm, new Vector3(-x * 0.35f, 0.1f, 0.9f), 0.4f), new Vector3(-x, -0.45f, 0.1f), Mathf.Lerp(0.3f, shuts[side], w));

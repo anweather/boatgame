@@ -4,7 +4,8 @@ using UnityEngine;
 
 public sealed class RopeLines
 {
-    public const float Rope = 0.011f, Second = 0.008f, Pole = 0.016f, Thread = 0.0052f, Water = 0.062f, PostHigh = 0.52f, PostRound = 0.112f, CoilRound = 0.21f, ATurn = 1.35f, PulseSpeed = 3.2f, StripeEvery = 0.5f;
+    public const float Rope = 0.011f, Second = 0.008f, Pole = 0.016f, Thread = 0.0052f, Water = 0.062f, PostHigh = 0.52f, PostRound = 0.112f, CoilRound = 0.21f, ATurn = 1.35f, PulseSpeed = 3.2f, SpillsRound = 0.013f;
+    public const int Strands = 6;
 
     public sealed class Line
     {
@@ -53,11 +54,11 @@ public sealed class RopeLines
 
     public static (Vector3 on, Vector3 along) Grip(Vector3 feet, bool sits, float leans, int hand, bool closed, Vector3 toward, float drawn)
     {
-        var c = feet + new Vector3(0f, (sits ? 0.66f : 1.32f) - 0.05f * leans, 0.2f * leans);
-        var d = new Vector3(toward.x - c.x, Mathf.Clamp((toward.y - c.y) * 0.6f, -0.4f, 0.3f), toward.z - c.z).normalized;
+        var c = feet + new Vector3(0f, (sits ? 0.62f : 1.3f) - 0.05f * leans, 0.2f * leans);
+        var d = new Vector3(toward.x - c.x, Mathf.Clamp((toward.y - c.y) * 0.4f, -0.4f, 0.3f), toward.z - c.z).normalized;
         var side = new Vector3(d.z, 0f, -d.x).normalized;
-        float on = (hand == 0 ? closed ? 0.56f : 0.5f : closed ? 0.36f : 0.32f) + (sits ? 0.05f : 0f) + 0.05f * leans + drawn;
-        return (c + d * on + side * (closed ? 0.02f : hand == 0 ? -0.07f : 0.11f) + Vector3.up * (closed ? -0.02f : 0.05f), d);
+        float on = (hand == 0 ? closed ? 0.42f : 0.38f : closed ? 0.29f : 0.27f) + 0.03f * leans + drawn;
+        return (c + d * on + side * (closed ? 0f : hand == 0 ? -0.07f : 0.11f) + Vector3.up * (closed ? hand == 0 ? -0.05f : -0.09f : 0.05f), d);
     }
 
     public static (Vector3 from, Vector3 to, Vector3 grip) OutPole(RopeKeeping k, float clock)
@@ -79,7 +80,7 @@ public sealed class RopeLines
         if (r.drop > 0.2f)
         {
             Vector3 waist = RopeGround.Feet(k) + Vector3.up * 0.96f, up = (RopeGround.Bend(k) - waist).normalized;
-            return (waist + up * (hand == 0 ? 0.62f : 0.4f), up);
+            return (waist + up * (hand == 0 ? 0.5f : 0.32f), up);
         }
         if (k.Ties && r.since < 2.9f || r.low > 0.4f || r.stage > RopeStage.Rests) return null;
         var (from, to, grip) = OutPole(k, clock);
@@ -152,11 +153,11 @@ public sealed class RopeLines
         else if ((r.stage != RopeStage.Ties || r.since > 4f) && r.outer < 0 && r.stage < RopeStage.Coils && r.stage != RopeStage.Done) Round(tip, yaw, 0.16f, 2f);
         else if (r.outer >= 0 && !ownWaist && r.stage < RopeStage.Thread) Round(tip, 0f, 0.17f, 2f);
         if (r.stage is >= RopeStage.Goes and <= RopeStage.Returns or RopeStage.Caught or RopeStage.Alone) Other(k, tip);
-        if (folk.pole is { } pole) Between(CityLooks.StiltPost, Pole, pole.from, pole.to);
+        if (folk.pole is { } pole) Between(CityLooks.WornPlank, Pole, pole.from, pole.to);
         else if (r.outer >= 0 && r.stage is >= RopeStage.Goes and <= RopeStage.Rests && r.drop <= 0.2f && r.low < 0.4f && !(k.Ties && r.since < 2.9f))
         {
             var (from, to, _) = OutPole(k, clock);
-            Between(CityLooks.StiltPost, Pole, from, to);
+            Between(CityLooks.WornPlank, Pole, from, to);
         }
         if (folk.strand is { } strand)
         {
@@ -303,12 +304,16 @@ public sealed class RopeLines
     {
         var r = k.round;
         Vector3 spout = PeakHanging.RopeSpout, end = r.hung >= 1f ? PeakHanging.RopeHook - Vector3.up * 0.02f : spout - Vector3.up * 34f;
-        var falls = New(CityLooks.SpringWater, 0.05f);
         float blows = r.gust.Here;
-        for (int i = 0; i <= 14; i++)
+        for (int strand = 0; strand < Strands; strand++)
         {
-            float u = i / 14f, d = (spout.y - end.y) * u * (r.hung >= 1f ? 1f : u);
-            falls.at.Add(new Vector3(spout.x + 0.0011f * blows * d * d + 0.03f * u * Mathf.Sin(clock * 5.1f - d * 0.9f), spout.y - d, spout.z + 0.025f * u * Mathf.Sin(clock * 9.7f - d * 2.3f)));
+            var falls = New(CityLooks.SaltWhite, 0.018f - 0.002f * strand);
+            float turn = strand * 2.1f;
+            for (int i = 0; i <= 18; i++)
+            {
+                float u = i / 18f, d = (spout.y - end.y) * u * (r.hung >= 1f ? 1f : u), wide = 0.02f + 0.012f * Mathf.Min(d, 12f);
+                falls.at.Add(new Vector3(spout.x + 0.0011f * blows * d * d + wide * Mathf.Sin(clock * 5.1f - d * 0.9f + turn), spout.y - d, spout.z + wide * Mathf.Cos(clock * 7.7f - d * 1.3f + turn)));
+            }
         }
         if (r.water <= 0f) return;
         var line = New(CityLooks.SpringWater, Water);
@@ -337,7 +342,7 @@ public sealed class RopeLines
             if (water < Mathf.Lerp(from, to, u)) return;
             var p = Vector3.Lerp(a, b, u) - Vector3.up * 0.06f;
             float sways = 0.01f * Mathf.Sin(clock * 11f + tub.x);
-            Between(CityLooks.SpringWater, 0.016f, new Vector3(p.x, p.y, p.z), new Vector3(tub.x + sways, tub.y + 0.6f, tub.z + 0.02f));
+            Between(CityLooks.SaltWhite, SpillsRound, new Vector3(p.x, p.y, p.z), new Vector3(tub.x + sways, tub.y + 0.6f, tub.z + 0.02f));
             return;
         }
     }

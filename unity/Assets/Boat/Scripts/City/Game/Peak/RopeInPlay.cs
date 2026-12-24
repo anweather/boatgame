@@ -3,20 +3,20 @@ using System.Globalization;
 using UnityEngine;
 
 // Hold the rope in the played world (-hold-the-rope with -town peak-hanging; off, and then nothing here is made, loaded or sent): at the head of the plank street, by day, a woman of the Tied ties a rope round herself and holds its end out to whoever comes; what comes of it the rule says (RopeKeeping over RopeRound). The rule decides on the host's machine; a friend's hands are told to it and it tells everybody; each machine steps its own feet and a fall under way between two tellings, and shows what comes of it: her and three children (RopeFolk), the ropes as a boat's sheets are drawn, a line renderer each in the kit's rope (RopeLines), the loose gutter, the nets and the kite (RopeShapes), and in one's own arms, eyes and ears what the rope does (RopeFelt). Nothing is written on the screen but what she says.
-public sealed class RopeInPlay : MonoBehaviour
+public sealed partial class RopeInPlay : MonoBehaviour
 {
     public const string Flag = "-hold-the-rope", Folder = "PeakFolk/";
     public const int Rows = 155;
-    public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f;
+    public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f, StandsClear = 3.4f;
 
     public static readonly Vector3 Stand = new(118.9f, 12.1f, 93.4f);
     public const float StandYaw = 200f;
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
-    public static RopeInPlay Instance { get; private set; }
-
     public static TownStart Begins(TownStart usual) => On ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
+
+    public static bool InTheWay(PlacePerson p) => On && RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) < StandsClear;
 
     sealed class Rope
     {
@@ -65,7 +65,6 @@ public sealed class RopeInPlay : MonoBehaviour
 
     void Awake()
     {
-        Instance = this;
         keeping = new RopeKeeping(Today);
         Shared.RopeAsked = (who, hands) => keeping.Hand(who, (RopeHands)hands);
         Shared.RopeTold = told => arrived = told;
@@ -73,7 +72,7 @@ public sealed class RopeInPlay : MonoBehaviour
         (carried.Holds, carried.Steps, carried.Wears) = (Grip, Steps, Wears);
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance == null || LandCrew.Mine is not { } me) return;
+            if (this == null || LandCrew.Mine is not { } me) return;
             add("The rope: to the one who ties herself on", () => me.Strand(Corner + Stand, StandYaw));
             if (Shared.Keeper && theSky.Here) add("The rope: on to the next noon", () => theSky.ShiftHour(Mathf.Repeat(12f - Hour, 24f) + 24f));
         });
@@ -81,8 +80,6 @@ public sealed class RopeInPlay : MonoBehaviour
 
     void OnDestroy()
     {
-        if (Instance != this) return;
-        Instance = null;
         Shared.RopeAsked = null;
         Shared.RopeTold = null;
         if (palm && LandCrew.Mine is { } me) me.PurseHand = -1;
@@ -205,7 +202,7 @@ public sealed class RopeInPlay : MonoBehaviour
         if (outThere && !wasOut) tiedFrom = s.transform.position - Corner;
         if (outThere)
         {
-            var feet = RopeGround.Feet(keeping);
+            var feet = RopeGround.OutFeet(keeping);
             if (keeping.Ties) feet = Vector3.Lerp(tiedFrom, feet, RopeGround.Soft((keeping.round.since - 2.6f) / 1.4f));
             CarriedElse.Now.stands = Corner + feet;
         }
@@ -301,102 +298,5 @@ public sealed class RopeInPlay : MonoBehaviour
         bool near = crew.Count > 0, goes = keeping.round.stage is > RopeStage.Offers and < RopeStage.Done or RopeStage.Caught or RopeStage.Alone;
         nextTell = GameClock.Next(goes ? TellsOut : near ? TellsNear : TellsFar);
         Shared.Send.RopeSaid(keeping.Told());
-    }
-
-    void Show(float dt)
-    {
-        var cam = Camera.main;
-        if (cam == null) return;
-        var folk = made.folk;
-        var eye = cam.transform.position;
-        float far = (eye - Corner - RopeGround.Edge).magnitude;
-        folk.wrist = Wrist();
-        folk.Step(dt, keeping, crew);
-        if (folk.says != null) Says(folk.says);
-        speaks.Written(GameClock.Time, people.letters);
-        people.Begin(Corner, eye, dt);
-        bool here = keeping.Works(Hour) && far < SeesNets;
-        for (int i = 0; i < folk.now.Length && here; i++) people.Person(i, folk.now[i], true, i != RopeFolk.Hers || keeping.round.outBy < 0f || keeping.round.stage >= RopeStage.Thread, i == RopeFolk.Hers ? folk.her.live : folk.kids[i - RopeFolk.Child].live);
-        people.Draw(gameObject.layer);
-        gutter.localRotation = RopeGround.GutterTurn(keeping.round.hung, clock);
-        Lines(dt, here && far < NearTo);
-        FarSigns(far);
-    }
-
-    Vector3? Wrist()
-    {
-        var r = keeping.round;
-        if (r.stage != RopeStage.Thread) return null;
-        int whose = r.First?.id ?? r.outer;
-        if (whose != Shared.Me)
-        {
-            foreach (var c in Crews.Shared)
-                if (Crews.Alive(c) && !c.IsOwner && c.Who == whose) return c.Palm(0, out _) - Corner;
-            return null;
-        }
-        return LandCrew.Mine is { } s ? s.Palm(0, out _) - Corner : null;
-    }
-
-    void Lines(float dt, bool near)
-    {
-        if (near) lines.Lay(dt, keeping, made.folk, Friend(), keeping.Out(Shared.Me), (who, hand) => who == Shared.Me ? Held(who, hand) : null);
-        int n = near ? lines.Used : 0;
-        while (drawn.Count < n) drawn.Add(Line("A line of the rope"));
-        for (int i = 0; i < drawn.Count; i++)
-        {
-            var line = drawn[i];
-            bool shown = i < n;
-            if (line.enabled != shown) line.enabled = shown;
-            if (!shown) continue;
-            var laid = lines.lines[i];
-            line.sharedMaterial = KitDrawn.Material(laid.look);
-            line.widthMultiplier = laid.round * 2f;
-            line.positionCount = laid.at.Count;
-            for (int k = 0; k < laid.at.Count; k++) line.SetPosition(k, laid.at[k]);
-        }
-    }
-
-    void FarSigns(float far)
-    {
-        bool seen = far < SeesNets;
-        if (nets.enabled != seen) nets.enabled = seen;
-        if (kite.gameObject.activeSelf != seen) kite.gameObject.SetActive(seen);
-        if (kiteLine.enabled != seen) kiteLine.enabled = seen;
-        if (!seen) return;
-        var gust = keeping.round.gust;
-        RopeShapes.Nets(net, gust, clock);
-        netMesh.SetVertices(net);
-        kite.localPosition = RopeShapes.KiteAt(gust, clock);
-        kiteLine.SetPosition(0, RopeShapes.TheKite.from);
-        kiteLine.SetPosition(1, kite.localPosition);
-    }
-
-    void Says(string words)
-    {
-        var at = Corner + RopeGround.Edge;
-        var who = new Person { town = new TalkTown { seed = RopeFolk.Seed, centre = World.Of(new Vector2(at.x, at.z)), name = "", voice = "peak", kind = SettlementKind.City }, index = 0, name = "the one who ties herself on", trade = "", age = AgeBand.Grown };
-        speaks.Says(new TalkLine { kind = TalkKind.Reason, who = who, words = words, moment = TalkSettings.Default.Moment(GameClock.World) }, made.folk.people[RopeFolk.Hers].row, GameClock.Time, _ => Corner + made.folk.now[RopeFolk.Hers].at + Vector3.up * Mouth);
-    }
-
-    void Heard()
-    {
-        foreach (var c in felt.cues)
-        {
-            var (name, near, far) = RopeFelt.Sound(c.what);
-            var at = c.what switch
-            {
-                RopeHeard.Creaks => RopeGround.Bend(keeping),
-                RopeHeard.Hooked => PeakHanging.RopeHook,
-                RopeHeard.Wind => RopeGround.Edge + new Vector3(-30f, 4f, -20f),
-                RopeHeard.Snaps when !keeping.Tied(Shared.Me) => RopeGround.Bend(keeping),
-                _ => Mine() is { } me ? RopeGround.Town(me.aside, me.high + 1.1f, me.back) : RopeGround.Edge,
-            };
-            Sounds.Once(name, Corner + at, c.loud, c.pitch, near, far);
-        }
-        int full = 0;
-        foreach (var tub in PeakHanging.RopeTubs)
-            if (lines.Full(tub, keeping.round.water)) full++;
-        if (full > tubs && keeping.round.water < RopeKeeping.RunsOn) Sounds.Once(RopeFelt.Sound(RopeHeard.Drop).name, Corner + PeakHanging.RopeTubs[full - 1] + Vector3.up * 0.6f, 0.8f, 1f, 2f, 30f);
-        tubs = full;
     }
 }

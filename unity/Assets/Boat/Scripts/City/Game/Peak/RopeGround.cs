@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class RopeGround
 {
-    public const float Swings = -1.02f, NearlyUp = 0.985f, OffTheWay = 1.2f, StepsOver = 1.3f;
+    public const float Swings = -1.02f, NearlyUp = 0.985f, OffTheWay = 1.2f, StepsOver = 1.3f, OffTheRope = 0.34f;
 
     public static Vector3 Edge => PeakHanging.RopeEdge;
 
@@ -21,6 +21,13 @@ public static class RopeGround
         var r = k.round;
         float hangs = Soft(r.drop * 1.6f), sways = 0.3f * Mathf.Sin(r.now * 2.1f) * Mathf.Clamp01(r.drop - 0.3f);
         return new Vector3(Edge.x + k.falls * 0.56f * Soft(r.drop * 2.2f) + sways, BeamHigh(r.outBy) - r.drop - 0.95f * hangs, Edge.z - r.outBy - 0.25f * Soft(r.drop));
+    }
+
+    public static Vector3 OutFeet(RopeKeeping k)
+    {
+        Vector3 feet = Feet(k), from = Bend(k);
+        var away = new Vector3(feet.x - from.x, 0f, feet.z - from.z);
+        return away.sqrMagnitude < 1e-6f ? feet : feet + away.normalized * (OffTheRope * Soft(k.round.drop * 1.6f));
     }
 
     public static Vector3 Bend(RopeKeeping k) => new(Edge.x + 0.17f * k.falls, PeakHanging.RopeBeamTop + 0.015f, Edge.z - k.round.outBy);

@@ -22,7 +22,7 @@ public enum RopeHands { None = 0, Left = 1, Right = 2, Leans = 4, Sits = 8, Crou
 public sealed class RopeKeeping
 {
     public const int Format = 1, Runs = 3, Nobody = -1;
-    public const float Near = 5.5f, Comes = 9f, Reach = 2.7f, ByAHolder = 2.2f, ToHer = 2.4f, ToTheLoop = 2.2f, Before = 0.55f, LetsGoAt = 8f, From = 6.5f, To = 18.5f, LoopFrom = 6.2f, AsksFrom = 7.2f, TiesFor = 4f, GoesHome = 30f, RunsOn = 400f, LongStep = 0.05f, MostSteps = 40f;
+    public const float Near = 5.5f, Comes = 9f, HandsTo = 2.7f, ByAHolder = 2.2f, ToHer = 2.4f, ToTheLoop = 2.2f, Before = 0.55f, LetsGoAt = 8f, From = 6.5f, To = 18.5f, LoopFrom = 6.2f, AsksFrom = 7.2f, TiesFor = 4f, GoesHome = 30f, RunsOn = 400f, LongStep = 0.05f, MostSteps = 40f;
     public const float Taut = 0.05f, Pulls = 25f, StaysDown = 60f, WithIt = 0.7f, BackWithIt = 0.55f, Backs = 0.25f, RoomBehind = 3.2f, Kerb = 0.38f, TugsTo = 3.8f;
 
     public RopeRound round = new();
@@ -44,7 +44,7 @@ public sealed class RopeKeeping
 
     public bool Out(int who) => who != Nobody && round.outer == who && (round.stage < RopeStage.Thread || round.stage is RopeStage.Caught or RopeStage.Alone);
 
-    public bool Holds(int who) => !round.lies && round.stage < RopeStage.Thread && round.Holder(who) is { Closed: > 0 };
+    public bool Holds(int who) => !round.lies && round.stage < RopeStage.Thread && round.Holder(who) is { } h && h.Closed > 0;
 
     public bool Tied(int who) => Out(who) || round.stage <= RopeStage.Returns && round.Holder(who) != null;
 
@@ -87,7 +87,7 @@ public sealed class RopeKeeping
     {
         if (round.stage < RopeStage.Offers || round.stage > RopeStage.Returns || round.Holder(o.who) != null || round.outer == o.who) return false;
         var (x, z) = Her;
-        if (Mathf.Min(o.Off(x, z), o.Off(0f, 1f)) < Reach) return true;
+        if (Mathf.Min(o.Off(x, z), o.Off(0f, 1f)) < HandsTo) return true;
         foreach (var h in round.holders)
             if (o.Off(h.aside, h.back) < ByAHolder) return true;
         return false;
@@ -228,7 +228,7 @@ public sealed class RopeKeeping
         }
         if (round.stage != RopeStage.Done || Hung) return;
         hungOn = day;
-        threads.UnionWith(had);
+        foreach (int who in had) threads.Add(who);
     }
 
     public bool Has(int who) => had.Contains(who);

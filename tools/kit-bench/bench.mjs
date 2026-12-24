@@ -564,6 +564,7 @@ const usage = `usage, from the repository's root:
        [--storm since[,lasts] (the home village so many seconds from a storm's first gust, before it as -300, and how long it blows)]
        [--weather shower,20 | fog | dry (the home village's people living that weather, -village-weather: so many seconds since it rains in earnest, before it as shower,-15; its mats and washing as they then are)]
        [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)]
+       [--rope 4-she-slips (hold the rope at that moment, its people, ropes and one's own hands, from its own eye: core/Islands/Peak/RopePictured.cs; --eye and --at are then only there to be given)]
        [--trade asked+sold (a board and a stall in use: asked, paid, sold, gull, joined by +)]
        [--wet 0.8 (after rain, the older look: the whole ground alike)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--ripple 1 (small waves on water laid flat)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
        [--beasts 1 (the home village's animals by the hour, with its people; or words joined by +: sail, known, rain<hour>, wind<hour>, fish:u:v, hold, pet<hands>, alone)]
@@ -600,6 +601,8 @@ export function sceneOptions(args) {
   if (sunIn >= 0) rest.splice(sunIn, 1);
   const behind = taken('behind'), trade = taken('trade');
   if (trade) asked.trade = trade;
+  const rope = taken('rope');
+  if (rope) asked.rope = rope;
   const storm = numbers('storm', null, 1, 2);
   if (storm) asked.storm = storm.join(',');
   const weather = taken('weather');

@@ -98,7 +98,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, RopeInPlay.On ? f.Where(p => p.Walks || !RopeInPlay.InTheWay(p.who)).ToArray() : f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };

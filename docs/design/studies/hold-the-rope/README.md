@@ -62,7 +62,7 @@ On the page: `tools/walk-page/page/tied.js` (hands, her, who keeps the round), `
 - Open hands stay open: when she or a friend holds a pole or a rope, seen from outside, the fingers do not close on it. One's own hands do, and look carved.
 - Who walks out on the beam with no rope is stopped at its end by nothing one can see, as everywhere on the walking page.
 - The long middle, holding while she works with her back to you, was called dull in every round, less after it was cut.
-- The game itself has none of this yet. It would need her as a person who walks a line, the rope drawn, and the hands closing on a rope that moves (the grips are there).
+- In the game it stands behind `-hold-the-rope`, not yet seen in Unity: [389](../389-hold-the-rope-in-the-game/README.md).
 
 ## What it costs
 

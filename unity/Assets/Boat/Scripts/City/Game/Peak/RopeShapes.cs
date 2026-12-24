@@ -20,7 +20,7 @@ public static class RopeShapes
     {
         const int parts = 8;
         const float round = 0.095f;
-        KitMesh.Skin cane = new(PeakParts.Cane), dark = new(PeakParts.Timber);
+        KitMesh.Skin cane = new(PeakParts.Pale), dark = new(PeakParts.Dark);
         float far = RopeGround.GutterLong;
         Vector3 On(int k, float r) => new(Mathf.Cos(Mathf.PI * k / parts) * r, -Mathf.Sin(Mathf.PI * k / parts) * r, 0f);
         for (int k = 0; k < parts; k++)
@@ -56,10 +56,12 @@ public static class RopeShapes
         return at + new Vector3(1.1f * Mathf.Sin(clock * 0.5f) + 4f * blows, 0.8f * Mathf.Sin(clock * 0.83f) - Drops * blows, 0.6f * Mathf.Sin(clock * 0.37f));
     }
 
-    static IEnumerable<(Vector3 a, Vector3 b, float drop)> Strung()
+    static List<(Vector3 a, Vector3 b, float drop)> Strung()
     {
+        var all = new List<(Vector3 a, Vector3 b, float drop)>();
         foreach (var n in PeakHanging.Nets)
-            if (n.a.x > NetFrom && n.a.x < NetTo && n.a.z < NetFront) yield return n;
+            if (n.a.x > NetFrom && n.a.x < NetTo && n.a.z < NetFront) all.Add(n);
+        return all;
     }
 
     static Vector3 Net((Vector3 a, Vector3 b, float drop) n, float u, float v, RidgeGust gust, float clock)
@@ -67,7 +69,7 @@ public static class RopeShapes
         var p = Vector3.Lerp(n.a, n.b, u) - Vector3.up * (n.drop * v);
         float hump = Mathf.Sin(Mathf.PI * v) * (0.35f + 0.65f * Mathf.Sin(Mathf.PI * u)), blows = gust.At(p.x - RopeGround.Edge.x);
         p.z += hump * (Bellies * blows + 0.1f * Mathf.Sin(clock * 1.1f + u * 5f + p.x) + 0.12f * blows * Mathf.Sin(clock * 11f + u * 9f));
-        p.y += hump * 0.35f * blows;
+        p.y += hump * 0.95f * blows;
         return p;
     }
 

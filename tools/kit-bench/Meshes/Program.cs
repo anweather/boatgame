@@ -176,6 +176,12 @@ public static class Program
         ask.shade = set["shade"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
+        if (set["rope"].FirstOrDefault() is { } moment)
+        {
+            ask.rope = RopePictured.At(moment);
+            (ask.eye, ask.at) = (ask.rope.eye, ask.rope.look);
+            Console.Error.WriteLine($"rope {moment}: {ask.rope.said}");
+        }
         ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);

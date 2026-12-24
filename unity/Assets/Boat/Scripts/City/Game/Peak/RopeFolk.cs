@@ -6,7 +6,7 @@ public sealed class RopeFolk
 {
     public const int Hers = 0, Child = 1, Kids = 3, Seed = 389;
     public const float LeansBy = 0.72f, Tugs = 0.45f, KidsPace = 2.5f, Pause = 3.2f, HerPace = 0.95f, OneHandFor = 2.5f;
-    public const string First = "One, wait. Two, more.", Asks = "Or you?", Fish = "Both hands. Fish it up.", Next = "Tomorrow.";
+    public const string First = "One, wait. Two, more.", Asks = "Or you?", CallsOut = "Both hands. Fish it up.", Next = "Tomorrow.";
 
     static readonly string[] names = { "peak 3 kite maker", "peak 4 child", "peak 10 child", "peak 4 child" };
     static readonly Vector3[] kidsAt = { new(121.7f, 12.04f, 93.6f), new(122.6f, 12.04f, 92.3f), new(120.9f, 12.04f, 94f) };
@@ -25,6 +25,8 @@ public sealed class RopeFolk
     bool begun, comes, wasTying;
     float clock, tuggedAt = -9f, last, oneHand;
     int tugs;
+
+    public static bool Hatted(int i) => i != Child + 1;
 
     public static IEnumerable<PersonAct> Every() => new[] { stands, walks, climbs, hugs, heels, hips, points, runs, cheers };
 
@@ -148,7 +150,7 @@ public sealed class RopeFolk
     {
         var r = m.r;
         a.shut = 0.95f;
-        if (r.stage == RopeStage.Offers) a.right = Chest(a.at, 1.12f, 0.48f, 0.08f);
+        if (r.stage == RopeStage.Offers) (a.left, a.right) = (Chest(a.at, 0.95f, 0.2f, -0.36f), Chest(a.at, 1.12f, 0.46f, 0.1f));
         else if (r.since is > 4.4f and < 6f) a.right = Chest(a.at, 1f, 0.3f - 0.12f * Mathf.Abs(Mathf.Sin(r.since * 4f)), 0.05f);
         if (!m.k.HoldsOutTheLoop && !(r.holders.Count == 1 && r.friends > 0 && r.since > RopeKeeping.LoopFrom && r.stage == RopeStage.Looks)) return;
         float off = RopeGround.Soft((r.since - RopeKeeping.LoopFrom) / 1.1f), up = 0.98f + 0.14f * off, on = 0.04f + 0.44f * off;
@@ -379,40 +381,5 @@ public sealed class RopeFolk
             at = at, yaw = goes ? Mathf.PI * 0.5f : Toward(at, to), turns = goes ? 7f : 4f, act = goes ? runs : wet && r.stage != RopeStage.Done ? cheers : !wet && !frightened && i == 2 ? points : stands, gone = gone * 0.7f, looks = to, mood = frightened ? FaceShape.Afraid : FaceShape.Smile, feels = frightened ? 0.7f : 0.3f,
         }, m.dt);
         now[Child + i] = kids[i].live.Now;
-    }
-}
-
-public sealed class RopeSpeaks
-{
-    public const float SpeaksFor = 2.2f, Idle = 1.5f, Calls = 2f, Again = 11f;
-
-    public RopeOne? free;
-    string line;
-    float since = 99f, idles;
-    bool first, asked, next;
-
-    public bool Speaking => line != null && since < SpeaksFor;
-
-    public bool Shows => idles > Idle;
-
-    string Says(string words)
-    {
-        (line, since) = (words, 0f);
-        return words;
-    }
-
-    public string Step(RopeKeeping k, RopeRound r, IReadOnlyList<RopeOne> crew, float dt)
-    {
-        since += dt;
-        free = k.Free(crew);
-        if (r.stage < RopeStage.Looks) first = asked = next = false;
-        bool waits = r.outer >= 0 && r.stage is RopeStage.Goes or RopeStage.Leans && r.outBy > 3.6f && r.lean < 0.02f && r.low < 0.6f && r.lifts == 0;
-        idles = waits ? idles + dt : Mathf.Min(idles, 0f);
-        if (r.stage == RopeStage.Looks && !first && r.since is > 1.1f and < 4f && (first = true)) return Says(RopeFolk.First);
-        if (k.offered && !asked && (asked = true)) return Says(RopeFolk.Asks);
-        if (r.stage == RopeStage.Tomorrow && !next && r.since is > 0.3f and < 3f && (next = true)) return Says(RopeFolk.Next);
-        if (idles <= Calls) return null;
-        idles = -Again;
-        return Says(RopeFolk.Fish);
     }
 }

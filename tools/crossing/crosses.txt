@@ -82,6 +82,10 @@ City/Game/HomePosts.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
 City/Game/NewHomePosts.cs
+City/Game/Peak/RopeGround.cs
+City/Game/Peak/RopeLines.cs
+City/Game/Peak/RopeShapes.cs
+City/Game/Peak/RopeSpeaks.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SpecialMoments.cs
@@ -113,8 +117,14 @@ Far/IslandFar.cs
 Far/SphereWorld.cs
 Far/WorldShapes.cs
 Games/GameBoard.cs
+Games/HeldRope.cs
 Games/Konane.cs
 Games/MuTorere.cs
+Games/RidgeGust.cs
+Games/RopeFelt.cs
+Games/RopeKeeping.cs
+Games/RopeRound.cs
+Games/RopeRoundStages.cs
 Goals/AskPace.cs
 Goals/CrewSea.cs
 Goals/RuinBegins.cs

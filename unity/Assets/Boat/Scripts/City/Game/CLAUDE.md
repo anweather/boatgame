@@ -195,3 +195,10 @@ whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or 
 `Hollow/ChairInPlay` is the thin component: it hands `ChairKeeping` (`../../LandPlan/Hollow/`: whose arm, who carries, the next day) where the crew stands and what hands do, and shows what `ChairFolk` makes of it (`ChairBody` the old one's bones, `ChairShapes` the
 chair, the line and the last seat). The host decides and tells a line of numbers (`Shared.Send.ChairText`), a friend asks (`ChairHand`). `Land/CarriedElse` tells the sailor both hands are full. People: `Resources/HollowFolk`, by `tools/make/hollow-folk.py`.
 **Gotchas:** a field added to `HollowChair` goes into `ChairKeeping.Text` and `Read`; a change to `HollowChair` is turned for the page again (`tools/hollow-page/make.mjs --chair`). Tests, pictures and the builder's page: `docs/design/studies/373-the-chair-in-the-game/`.
+
+## Hold the rope in the city above the clouds (`-hold-the-rope` beside `-town peak-hanging`, off; brief 389)
+
+`Games/RopeRound` (the rope, her, the fall) and `Games/RopeKeeping` (who of the crew holds, who is out, the next days) decide; `Peak/RopeInPlay` is the one component. Shown by plain sums: `RopeFolk` (her, three children, on `RopeBody`), `RopeLines` (every rope as
+points, drawn a line renderer each like a boat's sheets), `RopeShapes` (the loose gutter, the nets, the kite), `Games/RopeFelt` (one's hands, eyes and sounds). The host tells numbers (`Shared.Send.RopeSaid`), a friend their hands (`RopeHand`). `DeedFolk` draws the few people of a deed, this
+one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and puts one where no ground is (`Play/SailorOnARope`). People: `Resources/PeakFolk`, by `tools/make/peak-folk.py`.
+**Gotchas:** a field added to `RopeRound` goes into `Told` and `Hears`; a change to it is turned for the page (`node tools/walk-code/make.mjs`). Metres are counted from the kerb (`RopeGround.Edge`), the drop is toward -z. Tests, pictures and the builder's page: `docs/design/studies/389-hold-the-rope-in-the-game/`.

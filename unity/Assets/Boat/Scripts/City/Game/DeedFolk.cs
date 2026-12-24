@@ -109,20 +109,20 @@ public sealed class DeedFolk<T>
         faces.Clear();
     }
 
-    public void Person(int i, LiveNow n, bool mayBeWhole, bool stands, LiveBody laid = null)
+    public void Person(int i, LiveNow n, bool mayBeWhole, bool stands, LiveBody laid = null, bool hat = false)
     {
         if (!n.seen) return;
         n.at += middle;
         if (n.looks is { } looks) n.looks = looks + middle;
         float far = (n.at - eye).magnitude;
-        if (Whole(i, n, mayBeWhole && far < WholeTo, laid)) drawn.Shadow(i, n, false);
-        else drawn.Person(i, n, false);
+        if (Whole(i, n, mayBeWhole && far < WholeTo, laid, hat)) drawn.Shadow(i, n, hat);
+        else drawn.Person(i, n, hat);
         if (far > SolidFolk.Near || !stands) return;
         solid.Add(n.at);
         faces.Add(new FaceNear { at = n.at + Vector3.up * made.people[i].frame.EyeHeight, turn = n.turn, size = 1f, who = i });
     }
 
-    bool Whole(int i, LiveNow n, bool wanted, LiveBody laid)
+    bool Whole(int i, LiveNow n, bool wanted, LiveBody laid, bool hat)
     {
         string model = made.people[i].row.model;
         wanted = wanted && made.near.ContainsKey(model) && VillagerMeshes.Wanted(model, false);
@@ -133,8 +133,8 @@ public sealed class DeedFolk<T>
         }
         body.Show(wanted);
         if (!wanted) return false;
-        if (laid != null) body.Lies(laid, middle, eye, false);
-        else body.Step(n, GameClock.Time, dt, eye, false);
+        if (laid != null) body.Lies(laid, middle, eye, hat);
+        else body.Step(n, GameClock.Time, dt, eye, hat);
         return true;
     }
 

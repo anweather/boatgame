@@ -26,7 +26,7 @@ public sealed class RopeFelt
         _ => ("Morning: drips", 2f, 24f),
     };
 
-    public const float Full = 420f, Drawn = 0.17f, Torn = 0.3f, Slack = -0.09f, Springs = 190f, Damps = 15f, Most = 0.34f, SnapsAt = 200f, SnapSpeed = 7.5f, TugSpeed = 1.1f, HandsLead = 0.62f, EyesGive = 0.05f, RunsEvery = 0.55f, StrainsEvery = 1.9f, DragsEvery = 0.4f, WindFrom = -34f;
+    public const float Full = 420f, Drawn = 0.17f, Torn = 0.3f, Slack = -0.09f, Springs = 190f, Damps = 15f, Most = 0.34f, SnapsAt = 200f, SnapSpeed = 7.5f, TugSpeed = 1.1f, HandsLead = 0.9f, EyesGive = 0.05f, RunsEvery = 0.55f, StrainsEvery = 1.9f, DragsEvery = 0.4f, WindFrom = -34f;
 
     public float reach, leans, down, holds, shakes;
     public Vector3 eyes;
