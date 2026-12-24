@@ -832,6 +832,11 @@ and the sailing word follows once in brackets.
   Door), is pale and sharp, dust on its ledges, its **bare heap** grey below it and blocks flung out over the beach. It is the sign of a danger (D2): more
   comes down from it, so do not stand or anchor under it. A **facet** is the flat face one block left in it.
 
+**The deep**, its **currents** (the **Fall**, the **Lamps**, the **Breath**), **bell of air**, **ember lamp** and **deep street** (brief 316, proposed)
+: The city under the sea on a reef's edge. A **current** is a street one is carried along; the Fall goes over the edge and down, the Lamps along the **deep street** at 45 m, the
+  Breath up through the grotto's roof. A **bell of air** is a hollow under an overhang filled with air, with a bench for guests. An **ember lamp** is a slow animal that glows orange, the
+  only warm light there.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
@@ -3343,3 +3348,9 @@ and the sailing word follows once in brackets.
   frames chalked on them in their true size.
 - **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
 - **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.
+
+**People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
+: The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
+  **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
+  low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
+  The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).

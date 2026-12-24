@@ -1,4 +1,4 @@
-// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--looks (the colours alone laid anew in the places already in the made page)] [--out folder].
+// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--looks (the colours alone laid anew in the places already in the made page)] [--out folder] [--list file (another list of places than places.json: a page of its own)].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -10,7 +10,7 @@ import { castOf, lifeOf } from './ways.mjs';
 import { linear, materials, skyLight, toSun, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
-const PartMost = 959996, PaintMost = 245000;
+const Most = 959996, PaintMost = 245000;
 
 export function hourOf(light, usual) {
   const n = (v) => String(v).split(',').map(Number), l = { ...usual };
@@ -131,6 +131,19 @@ export async function packet(folder, place) {
     laterOn.push({ name: 'gorge-rock-3', bytes: readFileSync(join(worn, 'gorge-rock-3.bin')) });
     facts.canopies.push(...(place.echoes ?? []));
   }
+  const wet = place.told && existsSync(join(here, place.told, 'under.json')) ? JSON.parse(readFileSync(join(here, place.told, 'under.json'), 'utf8')) : null;
+  if (wet || place.under) {
+    const { shoals = [], ...own } = place.under ?? {};
+    facts.under = { ...wet, ...own, shoals: [...(wet?.shoals ?? []).filter((s) => !own.within || Math.hypot(s.home[0] - place.eye[0], s.home[2] - place.eye[2]) < own.within), ...shoals] };
+    if (wet && own.framed) {
+      const [sx, , sz] = wet.shore, [ix, iz] = wet.inland, laid = (out, along) => [sx - ix * out + iz * along, sz - iz * out - ix * along].map((v) => Math.round(v * 100) / 100), deep = ([out, y, along]) => (([x, z]) => [x, y, z])(laid(out, along)), { turtle, large } = facts.under;
+      facts.under.shoals = facts.under.shoals.map((s) => (shoals.includes(s) ? { ...s, home: deep(s.home) } : s));
+      if (turtle) facts.under.turtle = { ...turtle, line: turtle.line.map((p) => laid(...p)) };
+      if (large) facts.under.large = { ...large, from: deep(large.from), to: deep(large.to) };
+    }
+    if (wet?.reef) parts.push({ name: 'reef', bytes: readFileSync(join(here, place.told, 'reef.bin')) });
+  }
+  if (place.hoursNamed) facts.hoursNamed = place.hoursNamed;
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {
     const from = at;
@@ -185,7 +198,7 @@ export function painted(folder, to) {
   return execFileSync('python3', [join(here, 'paint.py'), join(folder, 'sheet.rgb'), String(paint.wide), String(paint.deep), join(to, 'paint.webp'), String(PaintMost)], { encoding: 'utf8' }).trim();
 }
 
-export function cut(bytes) {
+export function cut(bytes, PartMost = Most) {
   const text = gzipSync(bytes, { level: 9 }).toString('base64'), out = [];
   for (let at = 0; at < text.length; at += PartMost) out.push(JSON.stringify(text.slice(at, at + PartMost)));
   return out;
@@ -193,14 +206,16 @@ export function cut(bytes) {
 
 async function main() {
   const args = process.argv.slice(2), taken = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
-  const list = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')), only = taken('only')?.split(','), out = resolve(taken('out') ?? join(here, 'out'));
+  const list = JSON.parse(readFileSync(resolve(taken('list') ?? join(here, 'places.json')), 'utf8')), only = taken('only')?.split(','), out = resolve(taken('out') ?? join(here, 'out'));
   const maker = join(here, 'Maker/bin/Release/net8.0/walkmaker.dll');
   if (args.includes('--build') || !existsSync(maker)) execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
   mkdirSync(out, { recursive: true });
   const people = join(here, 'people'), folk = folkFiles();
   mkdirSync(join(out, 'people'), { recursive: true });
   copyFileSync(join(here, 'pictures/who.jpg'), join(out, 'who.jpg'));
-  for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
+  const shared = folk.map((f) => JSON.parse(readFileSync(join(people, f), 'utf8'))).join(''), pieces = list.most ? Array.from({ length: Math.ceil(shared.length / list.most) }, (_, i) => JSON.stringify(shared.slice(i * list.most, (i + 1) * list.most))) : null;
+  if (pieces) pieces.forEach((p, i) => writeFileSync(join(out, 'people', `${i}.json`), p));
+  else for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   const said = [];
   for (const place of list.places) {
@@ -208,7 +223,7 @@ async function main() {
     if (!only || only.includes(place.key)) {
       if (args.includes('--again') && existsSync(folder)) for (const f of readdirSync(folder)) if (/\.(bin|later)$/.test(f)) rmSync(join(folder, f));
       if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...(place.without ?? []).map((w) => `without=${w}`), ...(place.lamps ?? []).map((l) => `lamp=${l}`), ...figuresOf(place), ...(place.things ?? []).map((t) => `thing=${t}`), ...(place.told ? [`told=${join(here, place.told)}`] : []), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, ...Object.entries(place.borrows ?? {}).map(([k, v]) => `borrow=${k},${v}`), 'said'], { encoding: 'utf8' }));
-      const made = await packet(folder, place), parts = cut(made.first), later = cut(made.later);
+      const made = await packet(folder, place), parts = cut(made.first, list.most), later = cut(made.later, list.most);
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });
       parts.forEach((p, i) => writeFileSync(join(to, `${i}.json`), p));
@@ -225,7 +240,7 @@ async function main() {
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
     said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, ...(place.joins ? { joins: place.joins } : {}), sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: readdirSync(to).reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
-  writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
+  writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: pieces?.length ?? folk.length, places: said }, null, 1));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
