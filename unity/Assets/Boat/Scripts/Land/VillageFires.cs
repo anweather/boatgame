@@ -16,7 +16,6 @@ public partial class Village
         licks = FireOption.Licks(transform, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 7));
         sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));
-        foreach (var drawn in new[] { ps, licks, sparks }) Unseen(drawn);
     }
 
     public (Light light, ParticleSystem flames, ParticleSystem licks) GatheringFire(Transform under, Vector3 at, float size)

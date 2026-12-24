@@ -93,13 +93,19 @@ public static class HomeScene
         }
         foreach (var (recipe, corner, turn) in made.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        var shape = Plain(mesh.skins.Where(k => k.triangles.Count > 0 && k.look != CityLooks.CutSpray).Select(k => ((IList<Vector3>)k.vertices.Select(v => v - c).ToList(), (IList<Vector3>)k.normals, (IList<int>)k.triangles, KitMesh.ColourOf(KitMesh.Outdoors(k.look)))));
+        var shape = Plain(mesh.skins.Where(k => k.triangles.Count > 0 && System.Array.IndexOf(CityLooks.CutSheets, k.look) < 0).Select(k => ((IList<Vector3>)k.vertices.Select(v => v - c).ToList(), (IList<Vector3>)k.normals, (IList<int>)k.triangles, KitMesh.ColourOf(KitMesh.Outdoors(k.look)))));
         var stand = new Stand("Village", (shape, 1e9f)) { shadow = true, foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f) };
         stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
         stands.Add(stand);
-        if (mesh.skins.Find(k => k.look == CityLooks.CutSpray) is not { } sprays) return;
+        for (int sheet = 0; sheet < CityLooks.CutSheets.Length; sheet++)
+            if (mesh.skins.Find(k => k.look == CityLooks.CutSheets[sheet]) is { } sprays) Sprays(stands, sprays, sheet, c);
+    }
+
+    static void Sprays(List<Stand> stands, KitMesh.Skin sprays, int sheet, Vector3 c)
+    {
         var cut = Plain(new[] { ((IList<Vector3>)sprays.vertices.Select(v => v - c).ToList(), (IList<Vector3>)sprays.normals, (IList<int>)sprays.triangles, Color.white) });
         cut.cut.AddRange(sprays.uvs);
+        cut.cutSheet = sheet;
         var leaves = new Stand("Village sprays", (cut, 1e9f)) { shadow = true, foot = 1f };
         leaves.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
         stands.Add(leaves);

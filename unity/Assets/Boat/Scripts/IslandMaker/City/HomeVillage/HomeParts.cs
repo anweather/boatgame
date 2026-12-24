@@ -87,6 +87,11 @@ public static class HomeParts
         for (int k = 0; k < n; k++)
         {
             float a = 360f * (k + 0.5f * U(seed, k, 7703)) / n, up = 0.5f + 0.95f * U(seed, k, 7705);
+            if (CutLeaves.On)
+            {
+                HomeSprays.Banana(r, top, Way(a) + Vector3.up * up, high * (0.55f + 0.22f * U(seed, k, 7709)), high * 0.19f, 0.42f + 0.3f * U(seed, k, 7711), seed * 16 + k);
+                continue;
+            }
             Blade(g, U(seed, k, 7707) < 0.5f ? CityLooks.LeafLight : CityLooks.Leaf, top, Way(a) + Vector3.up * up, high * (0.5f + 0.22f * U(seed, k, 7709)), high * 0.15f, 0.42f + 0.3f * U(seed, k, 7711), 6);
         }
         if (U(seed, 2, 7701) < 0.55f)
@@ -120,6 +125,11 @@ public static class HomeParts
 
     public static void Fern(KitRecipe r, Vector3 foot, float high, int seed, string look = null)
     {
+        if (CutLeaves.On && (look == null || look == CityLooks.LeafLight))
+        {
+            HomeSprays.Fern(r, foot, high, seed);
+            return;
+        }
         var g = new Grown(r) { shown = GrownShown.Whole };
         Puff(r, foot + Vector3.up * (high * 0.3f), new Vector3(1.6f, 0.8f, 1.6f) * high, look ?? CityLooks.Leaf, seed);
         for (int k = 0; k < 9; k++)
@@ -131,6 +141,11 @@ public static class HomeParts
         r.Begin(KitPart.Post, CityLooks.TreeBark);
         var top = foot + Vector3.up * (high * 0.5f) + Way(360f * U(seed, 1, 7741)) * 0.08f;
         Bar(r, CityLooks.TreeBark, foot, top, 0.05f);
+        if (CutLeaves.On)
+        {
+            HomeSprays.Ti(r, top, high, seed);
+            return;
+        }
         var g = new Grown(r) { shown = GrownShown.Whole };
         Puff(r, top, new Vector3(0.9f, 0.7f, 0.9f) * high, CityLooks.FlameDeep, seed);
         for (int k = 0; k < 11; k++)

@@ -28,7 +28,7 @@ const passes = [
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
   ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_LEGEND']],
   ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, ['GROUND_LEGEND']],
-  ['cut', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'CUT_STOOD']],
+  ['cut', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'CUT_STOOD', 'LEAF_LIT']],
   ['cutshadow', 'Look/Shaders/CutLeaf.shader', 1, ['CUT_STOOD']],
   ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_LEGEND']],
   ['ashore', 'Look/Shaders/Ashore.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
@@ -173,9 +173,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'nearest', data: new Float32Array(4) });
   texture('white', 1, 1, 'nearest', { data: new Float32Array([1, 1, 1, 1]) });
   texture('_BenchSky', FaceSize * 5, FaceSize, 'linear', { path: sky.file });
-  if (o.cut) seq.texture('_CutSheet', { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, 'sprays.f32') });
+  const sheets = o.cut ? [...new Set(scene.shapes.filter((s) => s.cut).map((s) => s.sheet))] : [];
+  for (const k of sheets) seq.texture(`_CutSheet${k}`, { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, `sprays${k}.f32`) });
   for (const m of scene.maps) texture(m.name, m.width, m.height, m.filter, { path: join(folder, `${m.name}.map`) });
-  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white', ...(o.cut ? { _CutSheet: '_CutSheet' } : {}) };
+  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
   if (!maps._PathNear) maps._PathNear = 'white';
   if (!maps._VillageGround) maps._VillageGround = 'black';
   seq.lines.push('mesh ground ground.bin ground-tris.bin 3,3,4,4,4,4');
@@ -215,16 +216,19 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
     if (first) for (const b of e.beasts) seq.lines.push(`places ${e.id}-${b.shape} ${e.id}-${b.shape}.places`);
     const beasts = e.beasts.map((b) => ({ draw: { mesh: `beast${b.shape}`, count: b.tris, instances: b.count }, places: `${e.id}-${b.shape}`, own: { _BonesEach: b.rows } }));
-    const things = e.drawn.map((d) => ({ s: shapes[d.shape], draw: { mesh: `shape${d.shape}`, count: shapes[d.shape].tris, instances: d.count }, places: `${e.id}-${d.shape}` }));
+    const things = e.drawn.flatMap((d) => {
+      const s = shapes[d.shape], part = (cut, first, count) => ({ s: { ...s, cut }, draw: { mesh: `shape${d.shape}`, first, count, instances: d.count }, places: `${e.id}-${d.shape}` });
+      return [part(false, 0, s.cutFrom), part(true, s.cutFrom, s.tris - s.cutFrom)].filter((x) => x.draw.count > 0);
+    });
     if (!e.far) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
-    for (const x of things) if (x.s.shadow) seq.step(x.s.cut ? 'cutshadow' : 'treeshadow', reflects, { globals: { ...cast, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, depth: 'shadow', draw: x.draw });
+    for (const x of things) if (x.s.shadow) seq.step(x.s.cut ? 'cutshadow' : 'treeshadow', reflects, { globals: { ...cast, _LeafLets: x.s.lets, _LeafCrown: x.s.crown, _CutAloneFrom: x.s.aloneFrom }, images: { ...images, _CutSheet: `_CutSheet${x.s.sheet}` }, places: x.places, depth: 'shadow', draw: x.draw });
     if (e.ashore) seq.step('ashoreshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beastshadow', reflects, { globals: { ...cast, ...Beast, ...b.own }, images, places: b.places, depth: 'shadow', draw: b.draw });
     seq.step('sky', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
     seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (!e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: scene.groundCount } });
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
-    for (const x of things) seq.step(x.s.cut ? 'cut' : 'tree', reflects, { globals: { ...eye, _AlphaToMaskAvailable: (o.fine ?? Fine) > 1 ? 1 : 0, _BenchFine: o.fine ?? Fine, _BenchSamples: (o.fine ?? Fine) > 1 ? 1 : 0, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
+    for (const x of things) seq.step(x.s.cut ? 'cut' : 'tree', reflects, { globals: { ...eye, _AlphaToMaskAvailable: (o.fine ?? Fine) > 1 ? 1 : 0, _BenchFine: o.fine ?? Fine, _BenchSamples: (o.fine ?? Fine) > 1 ? 1 : 0, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown, _CutAloneFrom: x.s.aloneFrom }, images: { ...images, _CutSheet: `_CutSheet${x.s.sheet}` }, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
     if (e.ashore) seq.step('ashore', reflects, { globals: { ...eye, _Shines: 7 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beast', reflects, { globals: { ...eye, ...Beast, ...b.own }, images, places: b.places, outputs: ['lit'], depth: 'deep', draw: b.draw });
     if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step('grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });

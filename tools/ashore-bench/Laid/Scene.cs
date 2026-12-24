@@ -148,13 +148,13 @@ public static class Scene
                 for (int i = 0; i < shape.verts.Count; i++)
                 {
                     Vector3 a = shape.verts[i], b = shape.normals[i];
-                    Color c = shape.colors[i], u = shape.cut.Count > 0 ? new Color(shape.cut[i].x, shape.cut[i].y, 0f) : unders[i];
+                    Color c = shape.colors[i], u = shape.Cut ? new Color(shape.cut[i].x, shape.cut[i].y, 0f) : unders[i];
                     var w = i < shape.sway.Count ? shape.sway[i] : Vector4.zero;
                     v.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, Mathf.Min(c.a, PlantStand.Glossiest), u.r, u.g, u.b, 0f, w.x, w.y, w.z, w.w });
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"cut\":{(shape.cut.Count > 0 ? "true" : "false")},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"cut\":{(shape.Cut ? "true" : "false")},\"cutFrom\":{shape.CutFrom},\"sheet\":{shape.cutSheet},\"aloneFrom\":{CutLeaves.AloneOn(shape.cutSheet)},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
         var seen = new List<string>();

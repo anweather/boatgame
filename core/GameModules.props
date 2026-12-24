@@ -31,6 +31,7 @@
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/CutLeaves.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/CutPieces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/EveningDoorPlace.cs"                            Module="world" />
     <GameModuleFile Include="$(Game)World/EveningLight.cs"                                Module="world" />
@@ -432,6 +433,7 @@
     <GameModuleFile Include="$(Game)Kit/RockPaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SmallThings.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaint.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/SprayPaintGreens.cs"                              Module="kit" />
     <GameModuleFile Include="$(Game)Kit/StreetPaint.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TidePaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TimberPaint.cs"                                   Module="kit" />

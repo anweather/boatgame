@@ -6,8 +6,8 @@ public class SprayPaintTests
 {
     static float Share(int mip, LeafSpray spray)
     {
-        var all = SprayPaint.Sheet[mip];
-        int size = CutLeaves.Tile >> mip, wide = SprayPaint.Wide >> mip, k = (int)spray, n = 0;
+        var all = SprayPaint.Sheet(CutLeaves.SheetOf(spray))[mip];
+        int size = CutLeaves.Tile >> mip, wide = SprayPaint.Wide >> mip, k = (int)spray % CutLeaves.Each, n = 0;
         for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
                 if (all[(k / CutLeaves.Across * size + y) * wide + k % CutLeaves.Across * size + x].a >= 0.5f) n++;
@@ -18,15 +18,16 @@ public class SprayPaintTests
     public void EveryPictureIsAsThickFarOffAsNear([Values] LeafSpray spray)
     {
         float near = Share(0, spray);
-        Assert.That(near, Is.InRange(0.25f, 0.72f));
+        bool strewn = spray == LeafSpray.FallenPetals;
+        Assert.That(near, strewn ? Is.InRange(0.03f, 0.12f) : Is.InRange(0.25f, 0.72f));
         for (int m = 1; m < 6; m++) Assert.AreEqual(near, Share(m, spray), m < 4 ? 0.02f : 0.06f, $"copy {m}");
     }
 
     [Test]
-    public void ASprayLiesInsideThePieceItIsLaidOn([Values(LeafSpray.Flowers, LeafSpray.FlowersGold, LeafSpray.Fronds, LeafSpray.Broad, LeafSpray.BroadGold, LeafSpray.BroadCoral)] LeafSpray spray)
+    public void ASprayLiesInsideThePieceItIsLaidOn([Values(LeafSpray.Flowers, LeafSpray.FlowersGold, LeafSpray.Fronds, LeafSpray.Broad, LeafSpray.BroadGold, LeafSpray.BroadCoral, LeafSpray.Breadfruit, LeafSpray.Candlenut, LeafSpray.HillLeaf, LeafSpray.CloudLeaf, LeafSpray.GreatLeaf)] LeafSpray spray)
     {
-        var all = SprayPaint.Sheet[0];
-        int k = (int)spray, leaf = 0, cut = 0;
+        var all = SprayPaint.Sheet(CutLeaves.SheetOf(spray))[0];
+        int k = (int)spray % CutLeaves.Each, leaf = 0, cut = 0;
         for (int y = 0; y < CutLeaves.Tile; y++)
             for (int x = 0; x < CutLeaves.Tile; x++)
             {
@@ -43,7 +44,7 @@ public class SprayPaintTests
     {
         (float r, float g) Of(LeafSpray spray)
         {
-            var all = SprayPaint.Sheet[3];
+            var all = SprayPaint.Sheet(0)[3];
             int size = CutLeaves.Tile >> 3, wide = SprayPaint.Wide >> 3, k = (int)spray;
             float r = 0f, g = 0f;
             for (int y = 0; y < size; y++)

@@ -8,6 +8,7 @@ public sealed partial class IslandPlantStand
 
     public const float ShadowReach = PalmStand.ShadowReach;
     const int Whole = 0, LowShading = 1, LowQuiet = 2, Far = 3, Lists = 4;
+    static readonly int[] LevelOf = { 0, 1, 1, 2 };
 
     sealed class SlotDrawn
     {
@@ -176,9 +177,12 @@ public sealed partial class IslandPlantStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var look = CutLeaves.On && ShapesOf(slot.slot)[0].cut.Count > 0 && CutLeavesDrawn.Stood is { } cut ? cut : material;
-        var rp = new RenderParams(look) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var shape = ShapesOf(slot.slot)[LevelOf[which]];
+        if (shape.CutFrom > 0) Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        if (!shape.Cut || CutLeavesDrawn.Stood(shape.cutSheet) is not { } leaves) return;
+        rp.material = leaves;
+        Graphics.RenderMeshPrimitives(rp, mesh, 1, list.Count);
     }
 
     public void Release()

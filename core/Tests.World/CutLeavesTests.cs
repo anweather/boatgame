@@ -1,4 +1,4 @@
-// The cut leaves' corners and the soft flames' sum (#1709): a corner's two numbers give back its place on the sheet, its share of the sky and its looseness; both tries are off unless asked for; and a hearth is the same fire for the same second, its cards born and gone at nothing, its smoke over its flames, its glow about one.
+// The cut leaves' corners and the soft flames' sum (#1709): a corner's two numbers give back its place on the sheet, its share of the sky and its looseness; both are off unless asked for, and on in everything new; and a hearth is the same fire for the same second, its cards born and gone at nothing, its smoke over its flames, its glow about one.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -7,11 +7,13 @@ using UnityEngine;
 public class CutLeavesTests
 {
     [Test]
-    public void BothAreOffUnlessAskedForAndNotInAllNew()
+    public void BothAreOffUnlessAskedForAndAllNewTurnsThemOn()
     {
         Assert.IsFalse(CutLeaves.On);
         Assert.IsFalse(HearthFlames.On);
-        Assert.IsFalse(AllNew.Parts.Any(p => p.flag == CutLeaves.Flag || p.flag == HearthFlames.Flag || "-" + p.flag == CutLeaves.Flag));
+        var given = AllNew.Given(new[] { AllNew.Flag });
+        foreach (string flag in new[] { CutLeaves.Flag, HearthFlames.Flag }) CollectionAssert.Contains(given, flag);
+        CollectionAssert.DoesNotContain(AllNew.Given(new[] { AllNew.Flag, AllNew.Without, "cut-leaves" }), CutLeaves.Flag);
     }
 
     [Test]
@@ -25,8 +27,30 @@ public class CutLeavesTests
                     Vector2 whole = new(Mathf.Floor(c.x), Mathf.Floor(c.y)), at = c - whole;
                     Assert.AreEqual(0.6f, whole.x / CutLeaves.Steps, 0.51f / CutLeaves.Steps);
                     Assert.AreEqual(1f, whole.y / CutLeaves.Steps, 1e-4f);
-                    Assert.AreEqual((int)spray, Mathf.FloorToInt(at.x * CutLeaves.Across) + CutLeaves.Across * Mathf.FloorToInt(at.y * CutLeaves.Down));
+                    Assert.AreEqual((int)spray % CutLeaves.Each, Mathf.FloorToInt(at.x * CutLeaves.Across) + CutLeaves.Across * Mathf.FloorToInt(at.y * CutLeaves.Down));
                 }
+    }
+
+    [Test]
+    public void ALeafThatStandsAloneIsAmongTheLastOfItsSheet()
+    {
+        foreach (var alone in new[] { LeafSpray.Taro, LeafSpray.TaroTorn, LeafSpray.FernFronds, LeafSpray.Blades, LeafSpray.FallenPetals }) Assert.IsTrue(CutLeaves.Alone(alone), alone.ToString());
+        foreach (var twig in new[] { LeafSpray.Flowers, LeafSpray.BroadCoral, LeafSpray.Breadfruit, LeafSpray.GreatLeaf }) Assert.IsFalse(CutLeaves.Alone(twig), twig.ToString());
+        Assert.AreEqual((System.Enum.GetValues(typeof(LeafSpray)).Length + CutLeaves.Each - 1) / CutLeaves.Each, CutLeaves.Sheets);
+    }
+
+    [Test]
+    public void APatchFollowsTheGroundAndALongLeafBendsFromItsRoot()
+    {
+        var p = new CutPieces();
+        p.Patch(LeafSpray.FallenPetals, 2, new Vector3(3f, 0f, 1f), 0.7f, 0.6f, at => 0.1f * at.x);
+        foreach (var v in p.at) Assert.AreEqual(0.1f * v.x, v.y, 1e-5f);
+        p.Clear();
+        p.Strip(LeafSpray.FernFronds, 0f, 0.5f, Vector3.up, new Vector3(1f, 1f, 0f), 1f, 0.4f, 0.6f, 4, 0.1f, 1f, 0.5f);
+        Assert.AreEqual(4 * 4 * 3, p.triangles.Count);
+        Assert.Less((p.at[1] - Vector3.up).magnitude, 1e-4f);
+        Assert.Less(p.at[^2].y, 1f + 0.7072f - 0.5f);
+        foreach (var n in p.normals) Assert.AreEqual(1f, n.magnitude, 1e-3f);
     }
 
     [Test]

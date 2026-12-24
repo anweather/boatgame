@@ -61,8 +61,11 @@ public static class Program
         CutLeaves.On = args.Contains("--cut-leaves");
         if (CutLeaves.On)
         {
-            using var sheet = File.Create(Path.Combine(folder, "sprays.f32"));
-            foreach (var mip in SprayPaint.Sheet) sheet.Write(MemoryMarshal.AsBytes<Color>(mip));
+            for (int k = 0; k < CutLeaves.Sheets; k++)
+            {
+                using var sheet = File.Create(Path.Combine(folder, $"sprays{k}.f32"));
+                foreach (var mip in SprayPaint.Sheet(k)) sheet.Write(MemoryMarshal.AsBytes<Color>(mip));
+            }
         }
         if (args[3] is "cay" or "near") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] == "home") HomeScene.Write(folder, seed, asked, view, args.Contains("--plants"));

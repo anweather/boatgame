@@ -24,6 +24,29 @@ public static class ForestShapes
         public readonly List<Vector4> sway = new();
         public readonly List<Color> unders = new();
         public readonly List<Vector2> cut = new();
+        public int cutSheet, cutFrom = -1;
+
+        public bool Cut => cut.Count > 0;
+
+        public int CutFrom => cutFrom >= 0 ? cutFrom : Cut ? 0 : tris.Count;
+
+        public void CutLast()
+        {
+            if (!Cut) return;
+            while (cut.Count < verts.Count) cut.Add(default);
+            var leaves = new List<int>();
+            int kept = 0;
+            for (int i = 0; i < tris.Count; i += 3)
+            {
+                bool leaf = cut[tris[i]] != Vector2.zero;
+                for (int k = 0; k < 3; k++)
+                    if (leaf) leaves.Add(tris[i + k]);
+                    else tris[kept++] = tris[i + k];
+            }
+            tris.RemoveRange(kept, tris.Count - kept);
+            cutFrom = kept;
+            tris.AddRange(leaves);
+        }
 
         public int Tris => tris.Count / 3;
 
