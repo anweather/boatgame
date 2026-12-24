@@ -72,9 +72,9 @@ public sealed class CityNetwork
                         if ((nodes[m] - nodes[k]).magnitude <= Reach(s, streetOf[m])) Link(k, m);
                     }
                 }
-            if ((nodes[k] - plan.market).magnitude <= plan.marketRadius + s.way.halfWidth + CityLayouts.JoinWithin) Link(k, market);
+            if ((nodes[k] - plan.market).magnitude <= plan.marketRadius + s.way.halfWidth + CityRoads.JoinWithin) Link(k, market);
             foreach (var (node, at, radius) in squares)
-                if ((nodes[k] - at).magnitude <= radius + s.way.halfWidth + CityLayouts.JoinWithin) Link(k, node);
+                if ((nodes[k] - at).magnitude <= radius + s.way.halfWidth + CityRoads.JoinWithin) Link(k, node);
         }
         Pieces();
     }
@@ -83,7 +83,7 @@ public sealed class CityNetwork
 
     float Half(CityStreet s) => s.kind == CityStreetKind.Bridge ? plan.Rules.laneHalf : s.way.halfWidth;
 
-    float Reach(CityStreet a, CityStreet b) => Half(a) + Half(b) + CityLayouts.JoinWithin;
+    float Reach(CityStreet a, CityStreet b) => Half(a) + Half(b) + CityRoads.JoinWithin;
 
     int Add(Vector2 p, CityStreet s)
     {
@@ -147,7 +147,7 @@ public sealed class CityNetwork
         {
             var door = Door(p);
             foreach (var s in mine)
-                if (s.way.Nearest(door, out _) <= s.way.halfWidth + CityLayouts.FrontWithin) return true;
+                if (s.way.Nearest(door, out _) <= s.way.halfWidth + CityRoads.FrontWithin) return true;
         }
         return false;
     }

@@ -81,8 +81,8 @@ public class PlanExportTests
         Assert.AreEqual(CityPlaces.GateYard, Num(r, "squares", "gateYard"), 0.005f);
         Assert.AreEqual(rules.terrace, Num(r, "terrace"), 0.005f);
         Assert.AreEqual(CityPlans.StreetLowest, Num(r, "streetLowest"), 0.005f);
-        Assert.AreEqual(CityLayouts.PlotFront, Num(r, "plot", "front"), 0.005f);
-        Assert.AreEqual(CityLayouts.PlotDeep, Num(r, "plot", "deep"), 0.005f);
+        Assert.AreEqual(CityHousing.PlotFront, Num(r, "plot", "front"), 0.005f);
+        Assert.AreEqual(CityPatterns.PlotDeep, Num(r, "plot", "deep"), 0.005f);
     }
 
     [Test]

@@ -59,7 +59,7 @@ public static class CityJoins
     {
         if (plan.great == null || s.rank != RoadRank.Major) return false;
         var front = plan.great.at + plan.great.front * (plan.great.depth * 0.5f);
-        return (end - front).magnitude <= s.way.halfWidth + CityLayouts.FrontWithin;
+        return (end - front).magnitude <= s.way.halfWidth + CityRoads.FrontWithin;
     }
 
     static bool Editable(CityStreet s) => s.kind != CityStreetKind.Bridge && !s.cut && !s.island && s.way.points.Count >= 2;
@@ -677,11 +677,11 @@ public static class CityJoins
 
     static bool ServesNothing(CityPlan plan, CityStreet s)
     {
-        if (plan.plots.Exists(p => p.street == s || CityLayouts.FrontsOnly(plan, p, s)) || plan.open.Exists(p => p.street == s)) return false;
+        if (plan.plots.Exists(p => p.street == s || CityKnits.FrontsOnly(plan, p, s)) || plan.open.Exists(p => p.street == s)) return false;
         var mouth = Flat(s)[0];
         return !plan.streets.Exists(o => o != s && o.kind != CityStreetKind.Bridge && Flat(o) is var l && (EndsUpIt(l[0]) || EndsUpIt(l[^1])));
 
-        bool EndsUpIt(Vector2 end) => (end - mouth).magnitude > CityLayouts.JoinWithin && s.way.Nearest(end, out _) <= s.way.halfWidth + StubPast;
+        bool EndsUpIt(Vector2 end) => (end - mouth).magnitude > CityRoads.JoinWithin && s.way.Nearest(end, out _) <= s.way.halfWidth + StubPast;
     }
 
     static void TakeOff(CityWork w, CityStreet s, Said said)
@@ -727,13 +727,13 @@ public static class CityJoins
 
     static bool LeavesAFrontless(CityPlan plan, CityStreet s, List<Vector2> was, List<Vector2> now)
     {
-        float reach = s.way.halfWidth + CityLayouts.FrontWithin;
+        float reach = s.way.halfWidth + CityRoads.FrontWithin;
         foreach (var p in plan.plots)
         {
             if (p.type.floating || p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) continue;
             var front = p.at + p.front * (p.depth * 0.5f);
             if (CityStreetSurface.Nearest(was, front, out _, out _) > reach || CityStreetSurface.Nearest(now, front, out _, out _) <= reach) continue;
-            if (!plan.streets.Exists(o => o != s && o.way.Nearest(front, out _) <= o.way.halfWidth + CityLayouts.FrontWithin)) return true;
+            if (!plan.streets.Exists(o => o != s && o.way.Nearest(front, out _) <= o.way.halfWidth + CityRoads.FrontWithin)) return true;
         }
         return false;
     }
@@ -1007,14 +1007,14 @@ public static class CityJoins
 
     static void RelayKeepingSigns(CityWork w, CityStreet s, List<Vector2> line, Said said)
     {
-        var start = CityLayouts.End(s, true);
-        var end = CityLayouts.End(s, false);
+        var start = CityStreetEnds.End(s, true);
+        var end = CityStreetEnds.End(s, false);
         Relay(w, s, line, said);
         foreach (var sign in w.plan.signs)
         {
             if (sign.on != "street corner" || sign.words != s.name || s.name == null) continue;
-            if ((sign.at - start).sqrMagnitude < 1e-4f) sign.at = CityLayouts.End(s, true);
-            else if ((sign.at - end).sqrMagnitude < 1e-4f) sign.at = CityLayouts.End(s, false);
+            if ((sign.at - start).sqrMagnitude < 1e-4f) sign.at = CityStreetEnds.End(s, true);
+            else if ((sign.at - end).sqrMagnitude < 1e-4f) sign.at = CityStreetEnds.End(s, false);
         }
     }
 

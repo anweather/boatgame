@@ -1,0 +1,174 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A city's buildings and stairs on the ground as its street beds cut it (C124): a building over its door or on a cut face set down to its street, a floor raised to a door that would stand in a bank, a stair carried on or cut back where it no longer meets the ground.
+public static class CityOnTheBeds
+{
+    public const int SetDownRounds = 4;
+
+    internal static void StairsOnTheGroundAsLaid(CityWork w)
+    {
+        var plan = w.plan;
+        foreach (var t in plan.stairs)
+        {
+            var end = t.street.way.points[t.street.way.points.Count - 1];
+            if (t.square != null) t.foot = new Vector3(t.foot.x, end.y, t.foot.z);
+            else t.top = new Vector3(t.top.x, end.y, t.top.z);
+        }
+        foreach (var t in TerraceStairFit.Unfit(plan, w.shape.Height))
+        {
+            plan.stairs.Remove(t);
+            var c = t.square != null ? null : TerraceAlong.Search(plan, t, w.shape.Height, out _);
+            if (c != null && CarriedAlong(w, t, c)) plan.stairs.Add(c.stair);
+            else plan.cutBack.Add(t);
+        }
+        foreach (var t in plan.cutBack)
+            if (t.square == null) CityLandings.LandingToTheQuay(w, t);
+    }
+
+    static bool CarriedAlong(CityWork w, CityStair t, TerraceAlong.Carried c)
+    {
+        var plan = w.plan;
+        var s = t.street;
+        var bed = w.shape.beds.Carry(s, c.line);
+        if (!TerraceStairFit.Fits(plan, c.stair, w.shape.Height))
+        {
+            w.shape.beds.Uncarry(bed);
+            return false;
+        }
+        var end = new Vector2(t.top.x, t.top.z);
+        var top = new Vector2(c.stair.top.x, c.stair.top.z);
+        s.way.points.AddRange(c.line);
+        s.way.Seal();
+        c.stair.carriedFrom = t.top;
+        foreach (var g in plan.signs)
+            if (g.words == s.name && (g.at - end).magnitude < 0.01f) g.at = top;
+        for (int k = 0; k < plan.quayLandings.Count; k++)
+            if ((plan.quayLandings[k] - end).magnitude < StreetBeds.LandingOn) plan.quayLandings[k] = top;
+        return true;
+    }
+
+    internal static void OnTheBeds(CityWork w)
+    {
+        var plan = w.plan;
+        var shape = w.shape;
+        if (plan.theme.afloat || shape.beds.Count == 0) return;
+        float line = CityShore.Line(shape, plan);
+        var setDown = new HashSet<CityPlot>();
+        var doors = new HashSet<CityPlot>();
+        for (int round = 0; round < SetDownRounds; round++)
+        {
+            var off = plan.plots.FindAll(p => !p.type.floating && (CityPlotRules.OnACliff(shape, p) || !doors.Contains(p) && OverItsDoor(shape, plan, p)));
+            if (off.Count == 0) break;
+            int laid = 0;
+            foreach (var p in off)
+            {
+                float y;
+                if (OverItsDoor(shape, plan, p))
+                {
+                    if (!DoorHeight(shape, plan, p, out y)) continue;
+                    doors.Add(p);
+                }
+                else if (!StreetHeight(shape, p, out y)) continue;
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, y);
+                setDown.Add(p);
+                laid++;
+            }
+            if (laid == 0) break;
+        }
+        plan.doorsSetDown = doors.Count;
+        foreach (var p in setDown)
+        {
+            if (!plan.plots.Contains(p)) continue;
+            float floor = line;
+            foreach (var q in p.Points(CityPlans.Cell, true)) floor = Mathf.Max(floor, shape.Height(q));
+            p.floor = floor;
+        }
+        plan.setDown = setDown.Count;
+        var was = new List<CityPlot>(plan.plots);
+        plan.offTheBeds = CityRehoused.OffCliffsAtTheEnd(w);
+        foreach (var p in plan.plots.ToArray())
+            if (!p.type.floating && CityPlotRules.OnACliff(shape, p))
+            {
+                w.Unplace(p);
+                plan.offTheBeds++;
+                plan.gave.Add($"a {p.type.name} taken off a street bed's cut face");
+            }
+        CityRehoused.FrontsBuiltAgain(w, was);
+        foreach (var p in plan.plots)
+            if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
+            {
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
+                plan.doorsSetDown++;
+            }
+        foreach (var p in plan.plots)
+            if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
+        plan.doorsRaised = 0;
+        if (plan.Rules.doorStep <= 0f) return;
+        foreach (var p in plan.plots)
+        {
+            if (!CityPlans.Home(p)) continue;
+            float floor = line;
+            foreach (var q in p.Points(CityPlans.Cell, true)) floor = Mathf.Max(floor, shape.Height(q));
+            p.floor = floor;
+            if (DoorHeight(shape, plan, p, out float y) && y - p.floor > plan.Rules.doorStep)
+            {
+                p.floor = y;
+                plan.doorsRaised++;
+            }
+        }
+    }
+
+    static bool OverItsDoor(IslandShape shape, CityPlan plan, CityPlot p)
+    {
+        if (plan.Rules.doorStep <= 0f || !CityPlans.Home(p) || !DoorHeight(shape, plan, p, out float y)) return false;
+        float lowest = float.MaxValue, highest = float.MinValue;
+        foreach (var q in p.Points(CityPlans.Cell, true))
+        {
+            float h = shape.Height(q);
+            lowest = Mathf.Min(lowest, h);
+            highest = Mathf.Max(highest, h);
+        }
+        return highest - y > plan.Rules.doorStep && lowest - y <= StreetBeds.Deepest;
+    }
+
+    public static bool DoorHeight(IslandShape shape, CityPlan plan, CityPlot p, out float y)
+    {
+        y = 0f;
+        var face = CityPlotRules.Face(p);
+        float best = float.MaxValue;
+        foreach (var b in shape.beds.All)
+            for (int k = 0; k < b.Segments; k++)
+            {
+                b.Nearest(k, face, out float off, out float at);
+                if (off < best) { best = off; y = at; }
+            }
+        foreach (var a in plan.areas)
+            if (CitySquares.IsSquare(a) && !float.IsNegativeInfinity(a.top) && (face - a.at).magnitude - a.radius < best)
+            {
+                best = (face - a.at).magnitude - a.radius;
+                y = a.top;
+            }
+        return best <= plan.Rules.buildingLine + StreetBeds.Shoulder;
+    }
+
+    static bool StreetHeight(IslandShape shape, CityPlot p, out float y)
+    {
+        y = 0f;
+        var door = p.Building + p.front * (p.BuildingDepth * 0.5f);
+        float best = float.MaxValue;
+        foreach (var b in shape.beds.All)
+        {
+            if (p.street != null && b.street != p.street) continue;
+            for (int k = 0; k < b.Segments; k++)
+            {
+                b.Nearest(k, door, out float off, out float at);
+                if (off < best) { best = off; y = at; }
+            }
+        }
+        if (best > CityRoads.FrontWithin) return false;
+        float lowest = float.MaxValue;
+        foreach (var q in p.Points(CityPlans.Cell, true)) lowest = Mathf.Min(lowest, shape.Height(q));
+        return y < lowest && lowest - y <= StreetBeds.Deepest;
+    }
+}

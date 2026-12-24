@@ -74,7 +74,7 @@ public static class CityOpen
     {
         var plan = w.plan;
         foreach (var p in plan.open) w.Unplace(p);
-        int before = plan.streets.Count, made = CityLayouts.Rungs(w, false, null, 0, AcrossDetour);
+        int before = plan.streets.Count, made = CityKnits.Rungs(w, false, null, 0, AcrossDetour);
         var lanes = plan.streets.GetRange(before, plan.streets.Count - before);
         plan.open.RemoveAll(p => lanes.Exists(s => s.way.Nearest(p.at, out _) < (p.width + p.depth) * 0.5f + s.way.halfWidth && Crosses(p, s)));
         foreach (var p in plan.open) w.MarkPlot(p);
@@ -108,7 +108,7 @@ public static class CityOpen
                 float t = Mathf.Clamp01(Vector2.Dot(edge - a, ab) / ab.sqrMagnitude);
                 var off = p.at - (a + ab * t);
                 float d = (a + ab * t - edge).magnitude - s.way.halfWidth;
-                if (d >= best || d > CityLayouts.FrontWithin) continue;
+                if (d >= best || d > CityRoads.FrontWithin) continue;
                 best = d;
                 p.street = s;
                 p.side = ab.x * off.y - ab.y * off.x >= 0f ? 1 : -1;
@@ -453,7 +453,7 @@ public static class CityOpen
         bool water = false;
         for (int k = 0; k < 8 && !water; k++) water = w.H(p.at + IslandShape.Compass(k * 45f) * WaterWithin) < 0f;
         bool edge = (p.at - plan.market).magnitude >= plan.radius * EdgeShare;
-        bool downwind = CityLayouts.Upwind(plan, p.at) < 0f;
+        bool downwind = CityStandings.Upwind(plan, p.at) < 0f;
         var suit = new List<OpenUse>();
         foreach (var u in UsesOf(plan.theme))
             if (u.where == OpenWhere.Any || u.where == OpenWhere.Water && (water || w.afloat) || u.where == OpenWhere.Edge && edge || u.where == OpenWhere.Downwind && downwind) suit.Add(u);

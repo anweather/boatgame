@@ -61,10 +61,10 @@ public class CityCorridorsTests
         var steps = new List<float>();
         foreach (var p in homes)
         {
-            float off = CityLayouts.FrontOff(plan, p);
+            float off = CityPlotRules.FrontOff(plan, p);
             offs.Add(off);
             Assert.LessOrEqual(off, plan.Rules.buildingLine, $"a {p.type.name} at {p.at - plan.market} stands {off:0.0} m back from its street");
-            Assert.IsTrue(CityLayouts.DoorHeight(shape, plan, p, out float y), $"a {p.type.name} at {p.at - plan.market}: no street at its door");
+            Assert.IsTrue(CityOnTheBeds.DoorHeight(shape, plan, p, out float y), $"a {p.type.name} at {p.at - plan.market}: no street at its door");
             steps.Add(p.floor - y);
             Assert.LessOrEqual(Mathf.Abs(p.floor - y), plan.Rules.doorStep + 0.01f, $"a {p.type.name} at {p.at - plan.market}: its floor {p.floor:0.00} m, its street {y:0.00} m at its door");
         }

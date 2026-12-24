@@ -706,30 +706,50 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityClear.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityExtent.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityFronting.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityFurnishing.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityGreatGround.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityHousing.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityIslands.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityJoins.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityKeep.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityKnits.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityLandings.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLandmarks.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityLines.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMainStreet.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMajors.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityNetwork.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityOnTheBeds.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityOpen.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityPatterns.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlaces.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlan.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlanRules.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityPlotRules.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityQuarterEdges.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityQuarterLooks.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRegions.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityRehoused.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityRoads.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityRowFill.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRows.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityShore.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CitySights.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CitySpots.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CitySquares.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityStandings.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityStreetEnds.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetLevel.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetSurface.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityThemes.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityTrades.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityWall.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityWords.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityWorkshops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CliffRelief.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                             Module="islandmaker" />

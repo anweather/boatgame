@@ -177,9 +177,9 @@ public static class HouseForms
     public static List<CityPlot> Elsewhere(CityWork w, CityStreet near, BuildingType house, int want)
     {
         var laid = new List<CityPlot>();
-        var at = CityLayouts.Mid(near);
+        var at = CityLines.Mid(near);
         var order = w.plan.streets.FindAll(s => s != near && s.kind != CityStreetKind.Bridge && w.serves(s));
-        order.Sort((a, b) => (CityLayouts.Mid(a) - at).sqrMagnitude.CompareTo((CityLayouts.Mid(b) - at).sqrMagnitude));
+        order.Sort((a, b) => (CityLines.Mid(a) - at).sqrMagnitude.CompareTo((CityLines.Mid(b) - at).sqrMagnitude));
         for (int k = 0; k < Mathf.Min(order.Count, ElsewhereStreets) && laid.Count < want; k++)
             foreach (int side in new[] { 1, -1 })
             {

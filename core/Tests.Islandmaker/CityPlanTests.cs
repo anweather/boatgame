@@ -173,7 +173,7 @@ public class CityPlanTests
             var majors = plan.streets.Where(s => s.rank == RoadRank.Major).ToList();
             foreach (var p in plan.plots)
             {
-                Assert.IsTrue(CityLayouts.Fronts(plan, p), $"{what}: {p.type.name} at {p.at} fronts no street");
+                Assert.IsTrue(CityFronting.Fronts(plan, p), $"{what}: {p.type.name} at {p.at} fronts no street");
                 Assert.LessOrEqual(majors.Min(s => s.way.Nearest(p.at, out _)), CityLayouts.MajorWalk, $"{what}: {p.type.name} at {p.at}");
                 Assert.LessOrEqual((p.at - plan.market).magnitude, CityLayouts.MarketWalk, $"{what}: {p.type.name} at {p.at}");
             }
@@ -187,14 +187,14 @@ public class CityPlanTests
         {
             var plan = sites.city;
             var majors = plan.streets.Where(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge).ToList();
-            bool AtMarket(CityStreet s) => s.way.Nearest(plan.market, out _) <= plan.marketRadius + s.way.halfWidth + CityLayouts.JoinWithin;
-            Assert.AreEqual(1, CityLayouts.MajorGroups(plan).Count, $"{what}: the major roads fall apart");
+            bool AtMarket(CityStreet s) => s.way.Nearest(plan.market, out _) <= plan.marketRadius + s.way.halfWidth + CityRoads.JoinWithin;
+            Assert.AreEqual(1, CityRoads.MajorGroups(plan).Count, $"{what}: the major roads fall apart");
             Assert.IsTrue(majors.Any(AtMarket), what);
-            bool squareAtTheQuay = plan.areas.Exists(a => CitySquares.IsSquare(a) && (plan.quay - a.at).magnitude <= a.radius + CityLayouts.FrontWithin + 12f && majors.Any(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth + CityLayouts.JoinWithin));
-            Assert.IsTrue(majors.Any(s => s.way.Nearest(plan.quay, out _) <= s.way.halfWidth + CityLayouts.FrontWithin + 12f) || squareAtTheQuay, $"{what}: no major road at the quay, nor a square a major road reaches");
-            Assert.IsTrue(CityLayouts.FrontsRank(plan, plan.great, RoadRank.Major), $"{what}: the great building is off the major roads");
+            bool squareAtTheQuay = plan.areas.Exists(a => CitySquares.IsSquare(a) && (plan.quay - a.at).magnitude <= a.radius + CityRoads.FrontWithin + 12f && majors.Any(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth + CityRoads.JoinWithin));
+            Assert.IsTrue(majors.Any(s => s.way.Nearest(plan.quay, out _) <= s.way.halfWidth + CityRoads.FrontWithin + 12f) || squareAtTheQuay, $"{what}: no major road at the quay, nor a square a major road reaches");
+            Assert.IsTrue(CityFronting.FrontsRank(plan, plan.great, RoadRank.Major), $"{what}: the great building is off the major roads");
             float fromQuay = (plan.market - plan.quay).magnitude;
-            Assert.That(fromQuay, Is.InRange(CityLayouts.MarketFromQuayLeast, CityLayouts.MarketFromQuayMost), what);
+            Assert.That(fromQuay, Is.InRange(CityLayouts.MarketFromQuayLeast, CityGreatGround.MarketFromQuayMost), what);
         }
     }
 
@@ -208,17 +208,17 @@ public class CityPlanTests
             var rich = plan.plots.Where(p => p.type.zone == CityZone.Dwelling && p.standing == Standing.High).ToList();
             foreach (var p in plan.plots)
             {
-                if (p.type.water) Assert.IsTrue(CityLayouts.TouchesWater(work, p), $"{what}: {p.type.name} is off the water");
+                if (p.type.water) Assert.IsTrue(CitySpots.TouchesWater(work, p), $"{what}: {p.type.name} is off the water");
                 if (!p.type.smoky) continue;
                 foreach (var r in rich)
                 {
                     if (plan.theme.zoneBy == ZoneBy.Height) Assert.Greater(r.floor, p.floor, $"{what}: {p.type.name} above a house of high standing");
-                    else Assert.Greater(CityLayouts.Upwind(plan, r.at), CityLayouts.Upwind(plan, p.at), $"{what}: {p.type.name} upwind of a house of high standing");
+                    else Assert.Greater(CityStandings.Upwind(plan, r.at), CityStandings.Upwind(plan, p.at), $"{what}: {p.type.name} upwind of a house of high standing");
                 }
-                if (plan.theme.afloat) Assert.GreaterOrEqual((p.at - plan.market).magnitude, CityLayouts.HulkOuter * plan.radius, $"{what}: {p.type.name} too far in to cut loose");
+                if (plan.theme.afloat) Assert.GreaterOrEqual((p.at - plan.market).magnitude, CitySpots.HulkOuter * plan.radius, $"{what}: {p.type.name} too far in to cut loose");
             }
-            Assert.IsTrue(plan.plots.Any(p => p.type.name == "inn" && (p.at - plan.quay).magnitude <= CityLayouts.InnFromQuay), $"{what}: an inn by the quay");
-            Assert.GreaterOrEqual(CityLayouts.SeaView(shape, plan.great.at, plan.great.floor + CityLayouts.GreatHigh), CityLayouts.LeastSeaBearings, $"{what}: the great building sees the sea");
+            Assert.IsTrue(plan.plots.Any(p => p.type.name == "inn" && (p.at - plan.quay).magnitude <= CityStandings.InnFromQuay), $"{what}: an inn by the quay");
+            Assert.GreaterOrEqual(CityGreatGround.SeaView(shape, plan.great.at, plan.great.floor + CityGreatGround.GreatHigh), CityGreatGround.LeastSeaBearings, $"{what}: the great building sees the sea");
         }
     }
 
@@ -234,9 +234,9 @@ public class CityPlanTests
                 if (s.rank == RoadRank.Major || s.kind == CityStreetKind.Bridge) continue;
                 foreach (bool first in new[] { true, false })
                 {
-                    var e = CityLayouts.End(s, first);
-                    if (CityLayouts.Joined(plan, s, e) || CityLayouts.EndsByDesign(work, s, e)) continue;
-                    Assert.LessOrEqual(s.Length, CityLayouts.DeadEndMost, $"{what}: a {s.rank} {s.kind} dead end of {s.Length:0} m at {e}");
+                    var e = CityStreetEnds.End(s, first);
+                    if (CityStreetEnds.Joined(plan, s, e) || CityStreetEnds.EndsByDesign(work, s, e)) continue;
+                    Assert.LessOrEqual(s.Length, CityStreetEnds.DeadEndMost, $"{what}: a {s.rank} {s.kind} dead end of {s.Length:0} m at {e}");
                 }
             }
         }
@@ -284,7 +284,7 @@ public class CityPlanTests
         var off = pontoon.at - plan.quay;
         Assert.Less(Mathf.Abs(Vector2.Dot(off, new Vector2(along.y, -along.x))), 0.5f, "its middle on the quay's line");
         Assert.AreEqual(-1f, Vector2.Dot(pontoon.front, along), 1e-3f, "its head to the shore");
-        Assert.AreEqual(pontoon.depth * 0.5f + CityLayouts.PontoonOff, Vector2.Dot(off, along), 1e-3f, "from the giant's flank out along the floating quay");
+        Assert.AreEqual(pontoon.depth * 0.5f + CityTrades.PontoonOff, Vector2.Dot(off, along), 1e-3f, "from the giant's flank out along the floating quay");
         Assert.Less(shape.Height(pontoon.at + along * (pontoon.depth * 0.5f - 1f)), 0f, "its far end on the water");
         Assert.IsFalse(plan.absent.Exists(x => x.StartsWith("shipyard")), string.Join("; ", plan.absent));
         TestContext.Out?.WriteLine($"{plan.name}: the {pontoon.type.name} {pontoon.width:0} x {pontoon.depth:0} m at {pontoon.at}, {(pontoon.at - plan.quay).magnitude:0.0} m out from the landing along the floating quay ({(plan.quayEnd - plan.quay).magnitude:0} m long), its far end over {-shape.Height(pontoon.at + along * (pontoon.depth * 0.5f - 1f)):0.0} m of water");
@@ -299,7 +299,7 @@ public class CityPlanTests
             var corners = plan.signs.Where(s => s.on == "street corner").ToList();
             foreach (var s in plan.streets.Where(s => s.name != null && !s.borrowed))
             {
-                int signs = corners.Count(g => g.words == s.name && ((g.at - CityLayouts.End(s, true)).magnitude < 0.01f || (g.at - CityLayouts.End(s, false)).magnitude < 0.01f));
+                int signs = corners.Count(g => g.words == s.name && ((g.at - CityStreetEnds.End(s, true)).magnitude < 0.01f || (g.at - CityStreetEnds.End(s, false)).magnitude < 0.01f));
                 Assert.AreEqual(s.rank == RoadRank.Lane ? 0 : 2, signs, $"{what}: the {s.rank} {s.name}");
             }
             Assert.IsTrue(plan.streets.Any(s => s.rank == RoadRank.Lane && s.name != null), $"{what}: its lanes keep their names");
@@ -314,23 +314,23 @@ public class CityPlanTests
         {
             var plan = sites.city;
             var shops = plan.plots.Where(p => p.type.workshop).ToList();
-            Assert.That(shops.Count, Is.InRange(1, CityLayouts.WorkshopsWanted(plan) + shops.Count(p => p.street != null && p.street.main)), what);
+            Assert.That(shops.Count, Is.InRange(1, CityWorkshops.WorkshopsWanted(plan) + shops.Count(p => p.street != null && p.street.main)), what);
             foreach (var p in shops)
             {
                 Assert.AreEqual(CityZone.Craft, p.zone, what);
-                Assert.IsTrue(CityLayouts.Fronts(plan, p), $"{what}: a workshop at {p.at} fronts no street");
-                Assert.IsTrue(plan.plots.Any(h => h.type.zone == CityZone.Dwelling && (h.at - p.at).magnitude <= CityLayouts.WorkshopAmong + CityLayouts.WorkshopRow * (p.width + CityPlans.PlotGap + 1f)), $"{what}: a workshop at {p.at} stands among no houses");
+                Assert.IsTrue(CityFronting.Fronts(plan, p), $"{what}: a workshop at {p.at} fronts no street");
+                Assert.IsTrue(plan.plots.Any(h => h.type.zone == CityZone.Dwelling && (h.at - p.at).magnitude <= CityWorkshops.WorkshopAmong + CityWorkshops.WorkshopRow * (p.width + CityPlans.PlotGap + 1f)), $"{what}: a workshop at {p.at} stands among no houses");
             }
-            int rows = shops.Count(p => shops.Any(q => q != p && (q.at - p.at).magnitude <= p.width + CityPlans.PlotGap + CityLayouts.RowSlack[CityLayouts.RowSlack.Length - 1] + 0.5f));
+            int rows = shops.Count(p => shops.Any(q => q != p && (q.at - p.at).magnitude <= p.width + CityPlans.PlotGap + CityWorkshops.RowSlack[CityWorkshops.RowSlack.Length - 1] + 0.5f));
             if (plan.theme.layout != CityLayout.Hulks && plan.theme.layout != CityLayout.CapsAndBridges) Assert.Greater(rows, 0, $"{what}: no workshop stands in a row");
-            Assert.LessOrEqual(plan.quayLandings.Count, CityLayouts.LandingsMost, what);
+            Assert.LessOrEqual(plan.quayLandings.Count, CityLandings.LandingsMost, what);
             foreach (var l in plan.quayLandings)
             {
-                Assert.GreaterOrEqual((l - plan.quay).magnitude, CityLayouts.LandingApart - 1e-3f, what);
-                Assert.IsTrue(plan.quayLandings.All(o => o == l || (o - l).magnitude >= CityLayouts.LandingApart - 1e-3f), what);
+                Assert.GreaterOrEqual((l - plan.quay).magnitude, CityLandings.LandingApart - 1e-3f, what);
+                Assert.IsTrue(plan.quayLandings.All(o => o == l || (o - l).magnitude >= CityLandings.LandingApart - 1e-3f), what);
                 Assert.IsTrue(plan.streets.Any(s => s.kind != CityStreetKind.Bridge && s.way.Nearest(l, out _) < 0.5f), $"{what}: a landing at {l} is on no street");
             }
-            TestContext.Out?.WriteLine($"{what}: {shops.Count} workshops ({rows} in rows) of {CityLayouts.WorkshopsWanted(plan)} wanted; the quay and {plan.quayLandings.Count} quay landings");
+            TestContext.Out?.WriteLine($"{what}: {shops.Count} workshops ({rows} in rows) of {CityWorkshops.WorkshopsWanted(plan)} wanted; the quay and {plan.quayLandings.Count} quay landings");
         }
     }
 
@@ -338,8 +338,8 @@ public class CityPlanTests
     public void TheMarketIsWithinItsWalkOfTheQuay()
     {
         foreach (var (what, _, sites) in Cities())
-            Assert.LessOrEqual((sites.city.market - sites.city.quay).magnitude, CityLayouts.MarketFromQuayMost, what);
-        Assert.AreEqual(250f, CityLayouts.MarketFromQuayMost);
+            Assert.LessOrEqual((sites.city.market - sites.city.quay).magnitude, CityGreatGround.MarketFromQuayMost, what);
+        Assert.AreEqual(250f, CityGreatGround.MarketFromQuayMost);
     }
 
     [Test]
@@ -380,7 +380,7 @@ public class CityPlanTests
     {
         foreach (var (what, _, sites) in Cities())
         {
-            Assert.IsEmpty(CityLayouts.UnnamedFronted(sites.city).Select(s => $"a {s.rank} {s.kind} of {s.Length:0} m"), what);
+            Assert.IsEmpty(CityFronting.UnnamedFronted(sites.city).Select(s => $"a {s.rank} {s.kind} of {s.Length:0} m"), what);
             foreach (var s in sites.city.streets)
                 if (CityNetwork.Belongs(sites.city, s)) Assert.IsNotNull(s.name, $"{what}: a {s.rank} {s.kind} of {s.Length:0} m");
         }
@@ -444,7 +444,7 @@ public class CityPlanTests
             int inns = plan.plots.Count(p => p.type.name == "inn");
             TestContext.Out?.WriteLine($"{what}: {Laid("inn table")} inn tables, {Laid("inn bench")} benches, {Laid("inn lamp") + Laid("inn fire")} lights by {inns} inns");
             Assert.AreEqual(Laid("inn table") * 2, Laid("inn bench"), $"{what}: two benches a table");
-            Assert.That(Laid("inn table"), Is.InRange(inns > 0 ? 1 : 0, inns * CityLayouts.InnTables), $"{what}: tables by the inn");
+            Assert.That(Laid("inn table"), Is.InRange(inns > 0 ? 1 : 0, inns * CityFurnishing.InnTables), $"{what}: tables by the inn");
             Assert.That(Laid("inn lamp") + Laid("inn fire"), Is.LessThanOrEqualTo(inns), $"{what}: a light by the inn");
         }
     }

@@ -386,7 +386,7 @@ public static class CityWalls
             if (k != first) walked += (line[k] - line[k - inward]).magnitude;
             if (!wall.Inside(line[k])) continue;
             foreach (var m in majors)
-                if (m.way.Near(line[k]) && m.way.Nearest(line[k], out _) <= m.way.halfWidth + s.way.halfWidth + CityLayouts.JoinWithin) { inAt = k; break; }
+                if (m.way.Near(line[k]) && m.way.Nearest(line[k], out _) <= m.way.halfWidth + s.way.halfWidth + CityRoads.JoinWithin) { inAt = k; break; }
         }
         if (inAt < 0) return false;
         int outAt = -1;
@@ -413,7 +413,7 @@ public static class CityWalls
         }
         if (outAt < 0) return false;
         int lo = Mathf.Min(inAt, outAt), hi = Mathf.Max(inAt, outAt);
-        if ((to - line[outAt]).magnitude > s.way.halfWidth + CityLayouts.JoinWithin && lane(CityWork.Line(line[outAt], to)) == null) return false;
+        if ((to - line[outAt]).magnitude > s.way.halfWidth + CityRoads.JoinWithin && lane(CityWork.Line(line[outAt], to)) == null) return false;
         var pieces = new List<CityStreet>();
         foreach (var (from, end) in new[] { (0, lo), (hi, pts.Count - 1) })
         {
@@ -519,7 +519,7 @@ public static class CityWalls
                 for (int dx = -2; dx <= 2; dx++)
                     if (cells.TryGetValue(((long)(cx + dx) << 32) ^ (uint)(cy + dy), out var l))
                         foreach (int j in l)
-                            if (j != i && !edges[i].Contains(j) && (at[j] - at[i]).magnitude <= half[i] + half[j] + CityLayouts.JoinWithin) Link(i, j);
+                            if (j != i && !edges[i].Contains(j) && (at[j] - at[i]).magnitude <= half[i] + half[j] + CityRoads.JoinWithin) Link(i, j);
         }
         foreach (var a in plan.areas)
         {
@@ -529,7 +529,7 @@ public static class CityWalls
             for (int i = 0; i < streetNodes; i++)
             {
                 if (!end[i]) continue;
-                float reach = half[i] + CityLayouts.JoinWithin;
+                float reach = half[i] + CityRoads.JoinWithin;
                 bool on = a.radius > 0f ? (at[i] - a.at).magnitude <= a.radius + reach : rim.Exists(q => (q - at[i]).magnitude <= reach + Step);
                 if (on) Link(n, i);
             }

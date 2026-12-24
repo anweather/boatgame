@@ -91,7 +91,7 @@ public class CitySquaresTests
         var fronting = CitySquares.Fronting(plan);
         int trades = fronting.Count(p => !CityPlans.Home(p));
         TestContext.Out?.WriteLine($"{plan.name}: {fronting.Count} plots front its squares, {trades} of them shops and works: {string.Join(", ", fronting.GroupBy(p => p.type.name).Select(g => $"{g.Key} {g.Count()}"))}");
-        int giveable = plan.plots.Count(p => CitySquares.Trades(p) && !fronting.Contains(p) && !CityLayouts.RowMate(plan, p));
+        int giveable = plan.plots.Count(p => CitySquares.Trades(p) && !fronting.Contains(p) && !CityWorkshops.RowMate(plan, p));
         if (giveable > 0) Assert.IsFalse(fronting.Exists(CityPlans.Home), $"{giveable} shops and works stand off the squares while a home fronts one");
     }
 

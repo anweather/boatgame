@@ -35,7 +35,7 @@ public static class CityMajors
     public static List<Vector2> Meetings(CityStreet a, List<Vector2> aLine, CityStreet b, List<Vector2> bLine)
     {
         var meet = new List<Vector2>();
-        float both = a.way.halfWidth + b.way.halfWidth + CityLayouts.JoinWithin, least = Mathf.Sin(MeetAngle * Mathf.Deg2Rad);
+        float both = a.way.halfWidth + b.way.halfWidth + CityRoads.JoinWithin, least = Mathf.Sin(MeetAngle * Mathf.Deg2Rad);
         for (int i = 1; i < aLine.Count; i++)
         {
             var p = aLine[i - 1];

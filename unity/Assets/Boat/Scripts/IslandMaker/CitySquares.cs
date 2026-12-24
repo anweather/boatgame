@@ -115,7 +115,7 @@ public static class CitySquares
     public static bool Fronts(CityPlan plan, Vector2 front, RoadRank most)
     {
         foreach (var a in plan.areas)
-            if (IsSquare(a) && (front - a.at).magnitude <= a.radius + CityLayouts.FrontWithin && plan.streets.Exists(s => s.rank <= most && s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth + CityLayouts.JoinWithin)) return true;
+            if (IsSquare(a) && (front - a.at).magnitude <= a.radius + CityRoads.FrontWithin && plan.streets.Exists(s => s.rank <= most && s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth + CityRoads.JoinWithin)) return true;
         return false;
     }
 
@@ -124,7 +124,7 @@ public static class CitySquares
         var plan = w.plan;
         var fronting = Fronting(plan);
         var homes = fronting.FindAll(CityPlans.Home);
-        var trades = plan.plots.FindAll(p => Trades(p) && !fronting.Contains(p) && !CityLayouts.RowMate(plan, p));
+        var trades = plan.plots.FindAll(p => Trades(p) && !fronting.Contains(p) && !CityWorkshops.RowMate(plan, p));
         int swapped = 0;
         foreach (var home in homes)
         {
@@ -269,7 +269,7 @@ public static class CitySquares
             if (s.way.points.Count < 2) continue;
             foreach (bool first in new[] { true, false })
             {
-                var e = CityLayouts.End(s, first);
+                var e = CityStreetEnds.End(s, first);
                 if ((e - square.at).magnitude <= square.radius + ApartFromEnds) ends.Add(e);
             }
         }
@@ -559,14 +559,14 @@ public static class CitySquares
                 int at = g.streets.IndexOf(from);
                 if (at >= 0) g.streets[at] = Nearest(g.at);
             }
-            if (plan.wall.landGate == from) plan.wall.landGate = Nearest(CityLayouts.Mid(from));
+            if (plan.wall.landGate == from) plan.wall.landGate = Nearest(CityLines.Mid(from));
         }
         if (w.joining.Remove(from)) foreach (var s in to) w.joining.Add(s);
-        if (from.name == null || from.borrowed || !CityLayouts.Signed(from)) return;
-        var ends = new[] { CityLayouts.End(from, true), CityLayouts.End(from, false) };
+        if (from.name == null || from.borrowed || !CityWords.Signed(from)) return;
+        var ends = new[] { CityStreetEnds.End(from, true), CityStreetEnds.End(from, false) };
         plan.signs.RemoveAll(g => g.on == CornerSign && g.words == from.name && System.Array.Exists(ends, e => (g.at - e).sqrMagnitude < 1e-6f));
         foreach (var s in to)
-            foreach (bool first in new[] { true, false }) plan.signs.Add(new CitySign { on = CornerSign, at = CityLayouts.End(s, first), facing = Vector2.up, words = s.name });
+            foreach (bool first in new[] { true, false }) plan.signs.Add(new CitySign { on = CornerSign, at = CityStreetEnds.End(s, first), facing = Vector2.up, words = s.name });
     }
 
     static List<List<Vector3>> Outside(List<Vector3> points, List<(Vector2 at, float radius)> discs)

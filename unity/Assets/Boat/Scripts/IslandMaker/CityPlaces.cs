@@ -45,7 +45,7 @@ public static class CityPlaces
             for (int j = 0; j < majors.Count; j++)
             {
                 if (i == j) continue;
-                float both = majors[i].way.halfWidth + majors[j].way.halfWidth + CityLayouts.JoinWithin;
+                float both = majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin;
                 foreach (var e in new[] { lines[i][0], lines[i][lines[i].Count - 1] })
                 {
                     float d = CityStreetSurface.Nearest(lines[j], e, out _, out var foot);
@@ -97,7 +97,7 @@ public static class CityPlaces
         for (int i = 0; i < majors.Count; i++)
         {
             var line = lines[i];
-            if (CityStreetSurface.Nearest(line, m.at, out _, out _) > m.spread + majors[i].way.halfWidth + CityLayouts.JoinWithin) continue;
+            if (CityStreetSurface.Nearest(line, m.at, out _, out _) > m.spread + majors[i].way.halfWidth + CityRoads.JoinWithin) continue;
             for (int k = 1; k < line.Count; k++)
             {
                 float d0 = (line[k - 1] - m.at).magnitude, d1 = (line[k] - m.at).magnitude;
@@ -208,7 +208,7 @@ public static class CityPlaces
                     if (d.sqrMagnitude < 1f || Vector2.Dot(d.normalized, (end - before).normalized) < 0f || (end - plan.market).magnitude < apart) continue;
                     bool dead = true;
                     for (int j = 0; j < lines.Count && dead; j++)
-                        if (j != i && CityStreetSurface.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityLayouts.JoinWithin + Gather) dead = false;
+                        if (j != i && CityStreetSurface.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin + Gather) dead = false;
                     if (dead) found.Add((d.magnitude, end));
                 }
                 float run = 0f, length = 0f, next = JoinEndClear;
@@ -249,7 +249,7 @@ public static class CityPlaces
             {
                 var p = from + (to - from) * (t / run);
                 for (int i = 0; i < lines.Count; i++)
-                    if (CityStreetSurface.Nearest(lines[i], p, out _, out _) < 2f * majors[i].way.halfWidth + CityLayouts.JoinWithin) return false;
+                    if (CityStreetSurface.Nearest(lines[i], p, out _, out _) < 2f * majors[i].way.halfWidth + CityRoads.JoinWithin) return false;
             }
             return true;
         }
@@ -284,8 +284,8 @@ public static class CityPlaces
                 foreach (var s in new[] { b.street, a.street })
                 {
                     if (!w.joining.Contains(s) || tried.Contains(s)) continue;
-                    var first = CityLayouts.End(s, true);
-                    var last = CityLayouts.End(s, false);
+                    var first = CityStreetEnds.End(s, true);
+                    var last = CityStreetEnds.End(s, false);
                     float reach = m.spread + ArmsOut;
                     bool endsHere = (first - m.at).magnitude <= reach || (last - m.at).magnitude <= reach;
                     if (!endsHere) continue;
@@ -306,7 +306,7 @@ public static class CityPlaces
             var meetings = Find(plan);
             int sharp = Sharp(meetings);
             var s = SharpJoin(w, meetings, tried, out var far);
-            if (System.Environment.GetEnvironmentVariable("DBG") != null) { System.Console.WriteLine($"DBG unfork pass {pass} sharp {sharp} joining {w.joining.Count} s {(s == null ? "none" : CityLayouts.End(s, true) - plan.market + " " + (CityLayouts.End(s, false) - plan.market))}"); foreach (var m in meetings) System.Console.WriteLine($"DBG   meet {m.at - plan.market} {string.Join(",", m.arms.ConvertAll(a => $"{a.bearing:0}{(w.joining.Contains(a.street) ? "j" : "")}:{plan.streets.IndexOf(a.street)}"))}"); foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG   major #{plan.streets.IndexOf(st)} {st.name} {CityLayouts.End(st, true) - plan.market} -> {CityLayouts.End(st, false) - plan.market} {(w.joining.Contains(st) ? "joining" : "")}"); }
+            if (System.Environment.GetEnvironmentVariable("DBG") != null) { System.Console.WriteLine($"DBG unfork pass {pass} sharp {sharp} joining {w.joining.Count} s {(s == null ? "none" : CityStreetEnds.End(s, true) - plan.market + " " + (CityStreetEnds.End(s, false) - plan.market))}"); foreach (var m in meetings) System.Console.WriteLine($"DBG   meet {m.at - plan.market} {string.Join(",", m.arms.ConvertAll(a => $"{a.bearing:0}{(w.joining.Contains(a.street) ? "j" : "")}:{plan.streets.IndexOf(a.street)}"))}"); foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG   major #{plan.streets.IndexOf(st)} {st.name} {CityStreetEnds.End(st, true) - plan.market} -> {CityStreetEnds.End(st, false) - plan.market} {(w.joining.Contains(st) ? "joining" : "")}"); }
             if (s == null) break;
             int at = plan.streets.IndexOf(s);
             plan.streets.RemoveAt(at);
@@ -315,8 +315,8 @@ public static class CityPlaces
             {
                 int before = plan.streets.Count;
                 if ((to - far).magnitude >= CityPlans.LeastStreet) lay(to, far);
-                bool reaches = plan.streets.Exists(x => x.rank == RoadRank.Major && x.kind != CityStreetKind.Bridge && x.way.Nearest(far, out _) <= x.way.halfWidth + CityLayouts.FrontWithin);
-                if (plan.streets.Count > before && reaches && CityLayouts.MajorGroups(plan).Count <= 1 && Sharp(Find(plan)) < sharp)
+                bool reaches = plan.streets.Exists(x => x.rank == RoadRank.Major && x.kind != CityStreetKind.Bridge && x.way.Nearest(far, out _) <= x.way.halfWidth + CityRoads.FrontWithin);
+                if (plan.streets.Count > before && reaches && CityRoads.MajorGroups(plan).Count <= 1 && Sharp(Find(plan)) < sharp)
                 {
                     for (int k = before; k < plan.streets.Count; k++) w.joining.Add(plan.streets[k]);
                     w.joining.Remove(s);
