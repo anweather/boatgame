@@ -229,14 +229,18 @@ public sealed class GorgeThings
         return slab + side * (u * SlabWide * 0.5f) + up * ((v + 1f) * SlabHigh * 0.5f + 0.1f) + slabWay * (0.35f + bow + over);
     }
 
+    float Hewn(float u, float v) => 0.03f * GorgeNoise.At(u * 2.6f, v * 2.6f, 5f, seed + 164) + 0.012f * GorgeNoise.At(u * 7f, v * 6f, 2f, seed + 162);
+
+    Vector3 OnPeck(float u, float v) => OnSlab(u, v, Hewn(u, v) + 0.014f);
+
     void Slab(GorgeLine line)
     {
         const int across = 26, tall = 18;
         int first = shape.at.Count;
         Vector3 Edge(float u, float v)
         {
-            float r = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)), round = 1f - 0.16f * u * u * v * v + 0.05f * GorgeNoise.At(u * 2.4f, v * 2.4f, 4f, seed + 161);
-            return OnSlab(u * round, v * round, r > 0.999f ? -0.55f : r > 0.9f ? -0.05f : 0.012f * GorgeNoise.At(u * 7f, v * 6f, 2f, seed + 162));
+            float r = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)), round = 1f - 0.1f * u * u * v * v + 0.11f * GorgeNoise.At(u * 1.9f, v * 1.9f, 4f, seed + 161) + 0.05f * GorgeNoise.Block(u * 6f, v * 5f, 1f, 1f, 0.2f, seed + 163);
+            return OnSlab(u * round, v * round, r > 0.999f ? -0.55f : (r > 0.95f ? -0.03f : 0f) + Hewn(u, v));
         }
         for (int j = 0; j <= tall; j++)
             for (int i = 0; i <= across; i++)
@@ -292,11 +296,11 @@ public sealed class GorgeThings
     {
         const int around = 14;
         float x = 2f / SlabWide, y = 2f / SlabHigh;
-        int middle = Corner(OnSlab(u, v, 0.016f), slabWay, -1f, u * 9f, v * 9f, Pecked, 1f), first = middle + 1;
+        int middle = Corner(OnPeck(u, v), slabWay, -1f, u * 9f, v * 9f, Pecked, 1f), first = middle + 1;
         for (int c = 0; c < around; c++)
         {
             float turn = c * 2f * Mathf.PI / around, r = round * (1f + 0.22f * GorgeNoise.At(Mathf.Cos(turn) * 1.5f + salt, Mathf.Sin(turn) * 1.5f, 1f, 19));
-            Corner(OnSlab(u + Mathf.Cos(turn) * r * x, v + Mathf.Sin(turn) * r * y, 0.016f), slabWay, -1f, u * 9f + Mathf.Cos(turn), v * 9f + Mathf.Sin(turn), Pecked, 0.6f);
+            Corner(OnPeck(u + Mathf.Cos(turn) * r * x, v + Mathf.Sin(turn) * r * y), slabWay, -1f, u * 9f + Mathf.Cos(turn), v * 9f + Mathf.Sin(turn), Pecked, 0.6f);
         }
         for (int c = 0; c < around; c++) shape.tris.AddRange(new[] { middle, first + c, first + (c + 1) % around });
         if (!ringed) return;
@@ -307,7 +311,7 @@ public sealed class GorgeThings
             for (int c = 0; c <= 36; c++)
             {
                 float turn = c * 2f * Mathf.PI / 36f, wild = 0.012f * GorgeNoise.At(Mathf.Cos(turn) * 3f, Mathf.Sin(turn) * 3f, ring, 23);
-                foreach (float r in new[] { inner + wild, outer + wild }) Corner(OnSlab(u + Mathf.Cos(turn) * r * x, v + Mathf.Sin(turn) * r * y, 0.016f), slabWay, -1f, turn * 4f, r * 30f, Pecked, 0.8f);
+                foreach (float r in new[] { inner + wild, outer + wild }) Corner(OnPeck(u + Mathf.Cos(turn) * r * x, v + Mathf.Sin(turn) * r * y), slabWay, -1f, turn * 4f, r * 30f, Pecked, 0.8f);
             }
             for (int c = 0; c < 36; c++) shape.tris.AddRange(new[] { from + 2 * c, from + 2 * c + 1, from + 2 * c + 2, from + 2 * c + 1, from + 2 * c + 3, from + 2 * c + 2 });
         }

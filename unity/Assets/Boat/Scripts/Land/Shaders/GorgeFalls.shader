@@ -1,4 +1,6 @@
-// A tall thin fall in a gorge (#203, GorgeWater.cs): every thread of it is known by the moment it left the lip, so it stretches as it speeds up and tears into falling clumps with thin tails, ragged at its edges, the dark rock seen between; lit by the sky from above, grey in its own shade, bright where the sun reaches it and with the sun behind it, and hazed with distance.
+// A tall thin fall in a gorge (#203, GorgeWater.cs): every thread of it is known by the moment it left the lip, so it stretches as it speeds up and
+// tears into falling clumps with thin tails, ragged at its edges, the dark rock seen between; lit by the sky from above, grey in its own shade,
+// bright where the sun reaches it and with the sun behind it, and hazed with distance.
 Shader "Boat/Gorge Falls"
 {
     SubShader
@@ -69,7 +71,8 @@ Shader "Boat/Gorge Falls"
                 float seen = saturate(1.5 - fwidth(i.uv.x) * 14.0);
                 float t = Thick(q, fallen, salt, seen), beside = Thick(q + float2(0.09, 0.012), fallen, salt, seen);
                 float edge = 1.0 - smoothstep(0.1, 0.95, side + 0.7 * (Noise(float2(i.uv.x * 2.0 + 7.0, q.y * 1.7)) - 0.5));
-                float reach = lerp(0.95, 0.3 + 0.75 * Noise(float2(i.uv.x > 0.0 ? 3.0 : 41.0, q.y * 5.0 + salt)) * (0.45 + 0.9 * Noise(float2(i.uv.x > 0.0 ? 9.0 : 57.0, q.y * 14.0 + salt))), smoothstep(0.03, 0.3, fallen));
+                float reach = lerp(0.95, 0.3 + 0.75 * Noise(float2(i.uv.x > 0.0 ? 3.0 : 41.0, q.y * 5.0 + salt)) * (0.45 + 0.9 * Noise(float2(i.uv.x > 0.0 ? 9.0 : 57.0, q.y *
+                    14.0 + salt))), smoothstep(0.03, 0.3, fallen));
                 float core = 1.0 - smoothstep(reach * 0.25, reach, side);
                 float surge = 0.35 + 1.3 * Noise(float2(i.uv.x * 0.9 + salt, q.y * 3.1)) * (0.5 + Noise(float2(i.uv.x * 0.4, q.y * 1.3 + salt)));
                 float body = t * core * lerp(1.1, surge * 1.25, smoothstep(0.05, 0.3, fallen)) + 0.05 * edge * t;
