@@ -100,41 +100,62 @@ public static class SailShape
     public static void Shape(Vector3[] points, bool square, float fill, float shiver, float wind, float time, float wide, float tall, float foot, float clear, bool aback, float panel = 0f) =>
         Shape(points, square, fill, shiver, wind, time, even.Even(wide, tall, foot, clear), aback, panel);
 
+    sealed class Spots
+    {
+        public readonly float[] hold = new float[Points], up = new float[Points], free = new float[Points], along = new float[Points];
+
+        public Spots(bool square)
+        {
+            float looseFoot = LooseFoot(square);
+            for (int j = 0, k = 0; j <= Up; j++)
+                for (int i = 0; i <= Across; i++, k++)
+                {
+                    float u = i / (float)Across, v = j / (float)Up;
+                    if (square)
+                    {
+                        float out_ = Mathf.Abs(2f * u - 1f);
+                        float corner = Mathf.Pow(out_, 3f) * Mathf.Pow(1f - v, 3f);
+                        hold[k] = (0.4f + 0.6f * Mathf.Cos(out_ * Mathf.PI * 0.5f)) * (1f - corner);
+                        up[k] = Mathf.Sin(Mathf.PI * 0.5f * Mathf.Pow(1f - v, 0.7f));
+                        free[k] = hold[k] * up[k];
+                        along[k] = u - 0.5f;
+                    }
+                    else
+                    {
+                        hold[k] = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f)) * (0.25f + 0.75f * u);
+                        up[k] = Mathf.Sin(Mathf.PI * Mathf.Lerp(looseFoot * 0.5f, 1f, v));
+                        free[k] = Mathf.Max(hold[k] * up[k], u * (1f - v) * looseFoot);
+                        along[k] = u;
+                    }
+                }
+        }
+    }
+
+    static readonly Spots squareSpots = new(true), foreAndAftSpots = new(false);
+
+    static float LooseFoot(bool square) => square ? 1f : 0.08f;
+
     public static void Shape(Vector3[] points, bool square, float fill, float shiver, float wind, float time, Hang hang, bool aback, float panel = 0f)
     {
+        var spots = square ? squareSpots : foreAndAftSpots;
         float full = Mathf.Abs(fill), side = fill >= 0f ? 1f : -1f;
         float slack = 1f - full;
-        float looseFoot = square ? 1f : 0.08f;
+        float looseFoot = LooseFoot(square);
         float wide = hang.Widest, tall = hang.y[Up] - hang.y[0];
-        for (int j = 0; j <= Up; j++)
+        for (int j = 0, k = 0; j <= Up; j++)
         {
-            float rowWide = hang.wide[j], clear = hang.clear[j], ahead = clear < 0f ? -1f : 1f;
-            for (int i = 0; i <= Across; i++)
+            float rowWide = hang.wide[j], clear = hang.clear[j], ahead = clear < 0f ? -1f : 1f, v = j / (float)Up;
+            float sways = 0.9f * Mathf.Sin(time * 0.9f + v * 2f);
+            for (int i = 0; i <= Across; i++, k++)
             {
-                float u = i / (float)Across, v = j / (float)Up;
-                float hold, up, free, along;
-                if (square)
-                {
-                    float out_ = Mathf.Abs(2f * u - 1f);
-                    float corner = Mathf.Pow(out_, 3f) * Mathf.Pow(1f - v, 3f);
-                    hold = (0.4f + 0.6f * Mathf.Cos(out_ * Mathf.PI * 0.5f)) * (1f - corner);
-                    up = Mathf.Sin(Mathf.PI * 0.5f * Mathf.Pow(1f - v, 0.7f));
-                    free = hold * up;
-                    along = u - 0.5f;
-                }
-                else
-                {
-                    hold = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f)) * (0.25f + 0.75f * u);
-                    up = Mathf.Sin(Mathf.PI * Mathf.Lerp(looseFoot * 0.5f, 1f, v));
-                    free = Mathf.Max(hold * up, u * (1f - v) * looseFoot);
-                    along = u;
-                }
+                float u = i / (float)Across;
+                float hold = spots.hold[k], up = spots.up[k], free = spots.free[k], along = spots.along[k];
                 float x = side * full * rowWide * Belly * hold * (square ? up : 0.35f + 0.65f * up);
-                x += slack * 0.035f * wide * free * Mathf.Sin(u * 9f + v * 1.3f + 0.9f * Mathf.Sin(time * 0.9f + v * 2f));
-                x += shiver * wide * 0.07f * (0.3f + 0.7f * wind) * free * (Mathf.Sin(u * 11f - time * 17f + v * 2.5f) + 0.5f * Mathf.Sin(u * 19f - time * 29f - v * 4f));
+                x += slack * 0.035f * wide * free * Mathf.Sin(u * 9f + v * 1.3f + sways);
+                if (shiver != 0f) x += shiver * wide * 0.07f * (0.3f + 0.7f * wind) * free * (Mathf.Sin(u * 11f - time * 17f + v * 2.5f) + 0.5f * Mathf.Sin(u * 19f - time * 29f - v * 4f));
                 float edge = square ? (1f - v) * (1f - v) : u * u * (1f - Mathf.Abs(2f * v - 1f) * 0.5f);
-                x += full * wind * wide * 0.012f * edge * Mathf.Sin((square ? u : v) * 14f - time * 21f + (square ? v : u) * 5f);
-                if (panel > 0f)
+                if (full != 0f) x += full * wind * wide * 0.012f * edge * Mathf.Sin((square ? u : v) * 14f - time * 21f + (square ? v : u) * 5f);
+                if (panel > 0f && full != 0f)
                 {
                     float across = square ? u * rowWide : v * tall;
                     float inPanel = across / panel - Mathf.Floor(across / panel);
@@ -149,7 +170,7 @@ public static class SailShape
                     x *= Mathf.Clamp01(off * 2.4f) * (0.6f + 0.4f * off);
                 }
                 if (square && clear != 0f) x = ahead * Mathf.Max(ahead * x, -hang.back);
-                points[j * (Across + 1) + i] = new Vector3(x + clear, hang.y[j] - droop + lift, -hang.luff - rowWide * along * drawn);
+                points[k] = new Vector3(x + clear, hang.y[j] - droop + lift, -hang.luff - rowWide * along * drawn);
             }
         }
     }

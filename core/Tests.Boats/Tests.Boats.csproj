@@ -14,6 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Tests/PlainBody.cs" Link="Tests/%(Filename)%(Extension)" />
+    <Compile Include="SailAsBefore.cs" />
     <Compile Include="../Tests/SideBySide.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="kit" />
     <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />

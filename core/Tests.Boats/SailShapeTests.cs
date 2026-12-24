@@ -120,4 +120,35 @@ public class SailShapeTests
         SailShape.Shape(points, true, -1f, 0f, 0f, 12.5f, h, true);
         foreach (var p in points) Assert.That(p.x, Is.GreaterThanOrEqualTo(0.4f - 0.04f - 1e-5f));
     }
+
+    [Test]
+    public void TheClothAndItsRopeAreAsTheyWereBeforeTheirUnchangingSumsWereKept([Values(false, true)] bool square)
+    {
+        Vector3[] now = new Vector3[SailShape.Points], before = new Vector3[SailShape.Points];
+        SailTrim.Shape rope = new(), ropeBefore = new();
+        var hang = new SailShape.Hang();
+        for (int k = 0; k < 400; k++)
+        {
+            float U(int salt) => Seeded.Unit(341, k, salt);
+            float fill = k % 5 == 0 ? 0f : U(1) * 2f - 1f, shiver = k % 3 == 0 ? U(2) : 0f, wind = k % 7 == 0 ? 0f : U(3), time = U(4) * 1000f, panel = k % 4 == 0 ? 0f : 0.35f;
+            if (k % 2 == 0) hang.Even(Wide + U(5), Tall * U(6), Foot, square ? U(7) - 0.5f : 0f, U(8), square ? 0.07f : float.PositiveInfinity);
+            else SailShape.ShipHang(hang, ShipPlan.Masts[k % ShipPlan.Masts.Length], U(6), 0.1f);
+            bool aback = square && k % 6 == 0;
+            SailShape.Shape(now, square, fill, shiver, wind, time, hang, aback, panel);
+            SailAsBefore.Cloth(before, square, fill, shiver, wind, time, hang, aback, panel);
+            for (int i = 0; i < now.Length; i++) Assert.IsTrue(now[i].x == before[i].x && now[i].y == before[i].y && now[i].z == before[i].z, $"case {k}, point {i}: {now[i]} for {before[i]}");
+            if (k % 8 != 0) continue;
+            SailTrim.Build(rope, now, SailShape.Across, SailShape.Up, hang.Widest, square, square, new Vector3(0.1f, Tall, 0f), 0.06f);
+            SailAsBefore.Rope(ropeBefore, now, SailShape.Across, SailShape.Up, hang.Widest, square, square, new Vector3(0.1f, Tall, 0f), 0.06f);
+            CollectionAssert.AreEqual(ropeBefore.verts, rope.verts);
+            CollectionAssert.AreEqual(ropeBefore.normals, rope.normals);
+            CollectionAssert.AreEqual(ropeBefore.uvs, rope.uvs);
+            CollectionAssert.AreEqual(ropeBefore.tris, rope.tris);
+        }
+        SailTrim.Build(rope, now, SailShape.Across, SailShape.Up, hang.Widest, square, square, new Vector3(0.1f, Tall, 0f), 0.06f);
+        long made = System.GC.GetAllocatedBytesForCurrentThread();
+        SailShape.Shape(now, square, 0.7f, 0.2f, 0.5f, 3f, hang, false, 0.35f);
+        SailTrim.Build(rope, now, SailShape.Across, SailShape.Up, hang.Widest, square, square, new Vector3(0.1f, Tall, 0f), 0.06f);
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - made, 200, "a sail is shaped every frame: it makes no garbage");
+    }
 }
