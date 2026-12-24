@@ -5,6 +5,7 @@
 // sea's line. The air before it is the sky's own colour there, thickest low. It is drawn in the clouds' own pass (BeforeStormsAfar in SkyCommon.hlsl), behind every marched cloud: a part of the
 // pixels a frame, kept with theirs, so it is as soft as they are and costs a part of what it would in the skybox. The march draws the same body near by (StormBody.hlsl) and comes in before
 // this from 22 to 17 km; this goes from 17 to 15.
+// By day (AfarDay; the Day numbers) it is a white top over a slate foot with its rain down to the line, seen to 90 km; under a low sun and by night none of that is in it.
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
@@ -29,7 +30,7 @@ static const float AfarHeadsFineHigh = 420.0;
 static const float AfarHeadsFinestHigh = 170.0;
 static const float AfarHeadsMiddle = 0.55;
 static const float AfarAnvilOut = 0.55, AfarAnvilLong = 1.25, AfarAnvilWide = 1.05, AfarAnvilThick = 0.12, AfarLumpsIced = 0.36, AfarLumpsFull = 0.75, AfarBareUpTo = 1100.0;
-static const int AfarSteps = 9, AfarBareSteps = 7;
+static const int AfarSteps = 9, AfarBareSteps = 7, DaySteps = 16;
 static const float AfarStride = 0.7, AfarLeastStride = 260.0, AfarLeans = 2500.0, AfarJoins = 0.22, AfarReaches = 2.0;
 static const float AfarSoft = 60.0, AfarSoftLow = 420.0, AfarSoftIced = 260.0, AfarFootFrom = -900.0, AfarFootTo = 1300.0, AfarFootRags = 1500.0;
 static const float AfarIceReach = 2.5, AfarIceBack = 0.9, AfarIceWide = 1.35, AfarIceWider = 0.35, AfarIceMost = 0.6, AfarIceHighest = 2.6;
@@ -47,6 +48,12 @@ static const float3 AfarGlowBody = float3(0.05, 0.022, 0.055);
 static const float3 AfarShade = float3(0.7, 0.9, 1.3);
 static const float AfarClearsFrom = 1.7, AfarClearsTo = 2.5;
 static const float AfarNoonFrom = 0.15, AfarNoonWhole = 0.4;
+static const float DayGoes = 80000.0, DayGone = 90000.0, DayAirAway = 78000.0, DayAirHigh = 4500.0, DayAirLeast = 900.0, DayFootFrom = -250.0, DayFootTo = 250.0, DayFootRags = 1000.0;
+static const float DaySoftLow = 110.0, DaySoftIced = 90.0, DaySoftLeast = 20.0, DaySunGain = 2.6, DayRainMost = 1.0, DayRainDark = 0.55, DayRainMeets = 30.0, DayRainFoot = 0.85, DayBaseDark = 0.16, DayBaseTo = 0.62, DayCrease = 0.62;
+static const float DayAnvilOut = 0.85, DayAnvilLong = 1.3, DayAnvilThin = 0.9, DayDeckRain = 0.5;
+static const float3 DayFootSlate = float3(0.8, 0.95, 1.18);
+static const float DayRainSides = 0.15, DayRainRags = 0.45, DayRainWide = 1.2, DayPinch = 0.45, DayHeadsTill = 900.0, DayShoulders = 0.1, DayFullLeast = 0.3, DayLumps = 1.0, DayAnvilJoins = 2.2, DayShadeTop = 0.36, DayCorners = 800.0, DayUnderIce = 0.55, DayIce = 1.5, DayFootLostFrom = 48000.0, DayFootLost = 84000.0, DayFootLostBy = 1.1, DayUnderDeck = 200.0;
+static const float3 DayAirTakes = float3(0.8, 1.0, 1.22), DayRainSlate = float3(0.78, 0.95, 1.16);
 static const float AfarFlashReach = 1700.0, AfarFlashWide = 0.05;
 static const float AfarFlashGain = 0.9;
 static const float AfarLumpsSmall = 0.6;
@@ -58,6 +65,11 @@ static float AfarSeenAt = 1.0e7;
 float3 TowerHeld(float3 l);
 float3 GoldHeld(float3 c, float gold, float front);
 float FacesTheSun(float mu);
+
+float AfarDay(float3 sun)
+{
+    return smoothstep(AfarNoonFrom, AfarNoonWhole, sun.y) * _SunDisc;
+}
 
 float StormAfarShare(float away)
 {
@@ -103,7 +115,7 @@ float AfarLoose(float3 at)
 struct AfarStorm
 {
     float2 way;
-    float radius, top, slice, pixel, full, iced, rains;
+    float radius, top, slice, pixel, full, iced, rains, day;
 };
 
 float AfarFull(float away)
@@ -114,7 +126,8 @@ float AfarFull(float away)
 AfarStorm AfarStormOf(int k)
 {
     AfarStorm s;
-    s.full = AfarFull(length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz));
+    s.day = AfarDay(normalize(_SunDirection));
+    s.full = max(AfarFull(length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz)), DayFullLeast * s.day);
     s.radius = _StormAfar[k].z;
     s.way = _StormAfarWay.xy;
     s.top = _CloudBase + StormTall(k) * lerp(1.0, 0.94, s.full);
@@ -141,28 +154,32 @@ float AfarBody(AfarStorm s, float3 p)
     float tall = s.top - _CloudBase, rise = saturate((p.y - _CloudBase) / tall), joins = s.radius * AfarJoins;
     float2 from = p.xz - s.way * (rise * AfarLeans);
     float2 round_ = float2(cos(s.slice * 6.283), sin(s.slice * 6.283)) * s.radius, over = float2(-round_.y, round_.x);
-    float out_ = AfarColumn(1e6, from, p.y, s.radius * (lerp(0.92, 1.04, s.full) - lerp(0.24, 0.42, s.full) * smoothstep(0.0, lerp(0.6, 0.95, s.full), rise) + lerp(0.14, 0.06,
+    float out_ = AfarColumn(1e6, from, p.y, s.radius * (lerp(0.92, 1.04, s.full) - lerp(0.24, 0.42, s.full) * lerp(1.0, DayPinch, s.day) * smoothstep(0.0, lerp(0.6, 0.95, s.full), rise) + lerp(0.14, 0.06,
         s.full) * smoothstep(0.7, 0.98, rise)), s.top, tall * 0.2, joins);
-    out_ = AfarColumn(out_, from - 0.58 * round_, p.y, s.radius * lerp(0.5, 0.56, s.full), _CloudBase + tall * 0.72, tall * 0.3, joins);
-    out_ = AfarColumn(out_, from + 0.5 * round_ - 0.4 * over, p.y, s.radius * lerp(0.48, 0.58, s.full), _CloudBase + tall * lerp(0.54, 0.66, s.full), tall * 0.26, joins);
+    out_ = AfarColumn(out_, from - 0.58 * round_, p.y, s.radius * lerp(0.5, 0.56, s.full), _CloudBase + tall * (0.72 + DayShoulders * s.day), tall * 0.3, joins);
+    out_ = AfarColumn(out_, from + 0.5 * round_ - 0.4 * over, p.y, s.radius * lerp(0.48, 0.58, s.full), _CloudBase + tall * (lerp(0.54, 0.66, s.full) + DayShoulders * s.day), tall * 0.26, joins);
     out_ = AfarColumn(out_, from + 0.3 * round_ + 0.7 * over, p.y, s.radius * lerp(0.42, 0.54, s.full), _CloudBase + tall * lerp(0.33, 0.5, s.full), tall * 0.2, joins);
-    float2 lies = from - s.way * (s.radius * AfarAnvilOut * lerp(0.15, 1.0, s.iced));
-    float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full), tall * AfarAnvilThick, s.radius * lerp(AfarAnvilWide, 0.75, s.full));
+    float2 lies = from - s.way * (s.radius * lerp(AfarAnvilOut, DayAnvilOut, s.day) * lerp(0.15, 1.0, s.iced));
+    float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full) * lerp(1.0, DayAnvilLong, s.day), tall * AfarAnvilThick * lerp(1.0, DayAnvilThin, s.day), s.radius * lerp(AfarAnvilWide, 0.75, s.full));
     float3 in_ = float3(dot(lies, s.way), p.y - s.top + lens.y, lies.y * s.way.x - lies.x * s.way.y);
     lens *= lerp(0.45, 1.0, s.iced);
-    float far = length(in_ / lens), anvil = far * (far - 1.0) / max(length(in_ / (lens * lens)), 1e-6), share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
+    float far = length(in_ / lens), anvil = far * (far - 1.0) / max(length(in_ / (lens * lens)), 1e-6);
+    anvil = s.day > 0.0 ? max(anvil, -lens.y) : anvil;
+    joins *= lerp(1.0, DayAnvilJoins, s.day);
+    float share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
     return lerp(out_, anvil, share) - joins * share * (1.0 - share);
 }
 
 float AfarLumpy(AfarStorm s, float y)
 {
-    return lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full)
+    return lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full) * lerp(1.0, DayLumps, s.day)
         * lerp(1.0, AfarLumpsIced, smoothstep(0.68, 0.9, (y - _CloudBase) / (s.top - _CloudBase)));
 }
 
 float AfarSkin(AfarStorm s, float3 p)
 {
-    return AfarBody(s, p) - AfarLumpy(s, p.y) * (AfarHeadsHigh * AfarHeadsOf(p + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * AfarHeadsOf(p.zxy, AfarHeadsFine, s.pixel));
+    float body = AfarBody(s, p), held = lerp(1.0, smoothstep(DayHeadsTill, 0.0, body), s.day);
+    return body - AfarLumpy(s, p.y) * held * (AfarHeadsHigh * AfarHeadsOf(p + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * AfarHeadsOf(p.zxy, AfarHeadsFine, s.pixel));
 }
 
 float AfarLooseAt(float3 at, float size, float pixel)
@@ -181,12 +198,12 @@ float AfarIceAt(float2 lies, float2 way, float radius, float slice, float pixel,
     return AfarIceMost * smoothstep(0.0, 0.55, left);
 }
 
-float AfarRainAt(float2 at, float radius, float runs, float slice)
+float AfarRainAt(float2 at, float radius, float runs, float slice, float day)
 {
     float falls = saturate((_CloudBase - at.y) / _CloudBase), x = at.x + (_CloudBase - at.y) * AfarRainLeans * runs;
     float broad = AfarLoose(float3(x / 16000.0, 0.2, slice)), fine = AfarLoose(float3(x / 4200.0, at.y / 30000.0, slice + 0.5));
-    return AfarRainMost * smoothstep(1.0, 0.1, abs(x) / (radius * AfarRainWide) + (broad - 0.4) * 0.6) * lerp(0.75, 1.1, fine) * lerp(1.0, 0.45, falls)
-        * smoothstep(AfarFootTo, AfarFootFrom, at.y - _CloudBase);
+    return lerp(AfarRainMost, DayRainMost, day) * smoothstep(1.0, lerp(0.1, DayRainSides, day), abs(x) / (radius * lerp(AfarRainWide, DayRainWide, day)) + (broad - 0.4) * lerp(0.6, DayRainRags, day)) * lerp(0.75, 1.1, fine) * lerp(1.0, lerp(0.45, DayRainFoot, day), falls)
+        * smoothstep(AfarFootTo, lerp(AfarFootFrom, DayFootTo, day), at.y - _CloudBase);
 }
 
 float3 AfarHeldLight(float3 l, float3 d, float3 sun)
@@ -208,7 +225,7 @@ float4 AfarOver(float4 behind, float3 light, float share)
     return float4(behind.rgb * (1.0 - share) + light * share, behind.a * (1.0 - share));
 }
 
-float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
+float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air, float deck)
 {
     float4 seen = float4(0.0, 0.0, 0.0, 1.0);
     if (_StormAfarWay.w <= 0.0 || _CloudFluff <= 0.0 || !StormsAfarSeen || SeaOfCloudSeen()) return seen;
@@ -218,24 +235,29 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
     air = lerp(haze, lerp(haze * AfarAirHeld, air * held, smoothstep(0.2, 0.7, held)), smoothstep(0.0, 0.06, d.y));
     [branch] if (_Night.x > 0.001) air += NightGlowAt(d) * smoothstep(0.0, 0.06, d.y);
     float2 ahead = d.xz / level;
+    float day = AfarDay(sun);
+    int steps = day > 0.0 ? DaySteps : AfarSteps;
     [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
     {
         float2 off = _StormAfar[k].xy - _WorldSpaceCameraPos.xz;
         float away = length(off);
         AfarStorm s = AfarStormOf(k);
         float2 toward = off / max(away, 1.0), side = float2(toward.y, -toward.x);
-        float straight = dot(ahead, toward), shown = _StormAfar[k].w * StormAfarShare(away) * (1.0 - smoothstep(AfarGoes, AfarGone, away));
+        float straight = dot(ahead, toward), shown = _StormAfar[k].w * StormAfarShare(away) * (1.0 - smoothstep(lerp(AfarGoes, DayGoes, day), lerp(AfarGone, DayGone, day), away));
         if (shown <= 0.0 || straight < 0.3) continue;
         float across = dot(ahead, side) / straight * away, high = _WorldSpaceCameraPos.y + climbs / straight * away + away * away * 0.5 / Earth;
         if (abs(across) > s.radius * (AfarIceReach + 1.0) * max(1.0, high / s.top) || high > s.top * AfarIceHighest || high < 0.0) continue;
+        shown *= 1.0 - deck * smoothstep(_CloudBase - DayUnderDeck, _CloudBase, high);
+        if (shown <= 0.0) continue;
         s.pixel = max(SkyPixelSpread * away, 15.0);
         float2 at = float2(across, high);
         float rise = saturate((high - _CloudBase) / (s.top - _CloudBase));
-        float3 clear = exp(-AfarAirTakes * (away / AfarAirAway * exp(-max(high, AfarAirLeast) / AfarAirHigh) + 0.08));
+        float3 clear = exp(-lerp(AfarAirTakes, DayAirTakes, day) * (away / lerp(AfarAirAway, DayAirAway, day) * exp(-max(high, lerp(AfarAirLeast, DayAirLeast, day)) / lerp(AfarAirHigh, DayAirHigh, day)) + 0.08
+            + day * DayFootLostBy * smoothstep(DayFootLostFrom, DayFootLost, away) * exp(-max(high, 0.0) / 2500.0)));
         float back = saturate(dot(toward, sun.xz));
         float over = (climbs + dips) * away;
         float3 far = air * lerp(1.0, AfarAirDims, smoothstep(0.0, 0.35, rise) * back * low);
-        float3 sunlight = SunAt(max(high, 1500.0), sun) * _CloudLight * AfarSunGain, ambient = lerp(_AmbientBottom, _AmbientTop, 0.25 + 0.6 * rise);
+        float3 sunlight = SunAt(max(high, 1500.0), sun) * _CloudLight * lerp(AfarSunGain, DaySunGain, day), ambient = lerp(_AmbientBottom, _AmbientTop, 0.25 + 0.6 * rise);
         sunlight = lerp(sunlight, dot(sunlight, Luminance709), AfarSunPale * smoothstep(AfarNoonFrom, AfarNoonWhole, sun.y))
             * lerp(1.0, lerp(AfarLowFoot, lerp(AfarLowMiddle, AfarLowTop, smoothstep(0.35, 0.95, rise)), smoothstep(0.0, 0.45, rise)), low);
         ambient = dot(ambient, Luminance709) * lerp(AfarShade, AfarLowShade, low) * AfarSkyGain;
@@ -246,8 +268,9 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
         float4 sky = float4(0.0, 0.0, 0.0, 1.0);
         [branch] if (high < _CloudBase + AfarFootTo)
         {
-            float rain = AfarRainAt(at, s.radius, dot(s.way, side), s.slice);
-            sky = AfarOver(sky, lerp(far, ambient * lerp(AfarRainDark, 0.36, s.full), clear * rain * smoothstep(0.0, 900.0, over)), smoothstep(0.0, AfarRainHides, rain) * s.rains * shown);
+            float rain = AfarRainAt(at, s.radius, dot(s.way, side), s.slice, day);
+            float3 rainLight = ambient * lerp(lerp(AfarRainDark, 0.36, s.full), DayRainDark * DayRainSlate, day);
+            sky = AfarOver(sky, lerp(far, lerp(rainLight, min(rainLight, haze * DayDeckRain), deck), clear * lerp(rain, 1.0, day) * smoothstep(0.0, lerp(900.0, DayRainMeets, day), over)), smoothstep(0.0, lerp(AfarRainHides, 1.0, day), rain) * s.rains * shown);
         }
         [branch] if (abs(across) < reaches && high > _CloudBase + AfarFootFrom - 400.0 && high < s.top * (1.0 + reaches / away) + 600.0)
         {
@@ -259,7 +282,7 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
                 if (bare < 0.0 || t > upTo) break;
                 t += max(bare, AfarLeastStride);
             }
-            [loop] for (int i = 0; i < AfarSteps; i++)
+            [loop] for (int i = 0; i < steps; i++)
             {
                 float out_ = AfarSkin(s, middle + ray * t);
                 [branch] if (out_ < least)
@@ -278,23 +301,23 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
                 t += max(out_ * AfarStride, AfarLeastStride);
             }
             p = middle + ray * best;
-            float iced = smoothstep(0.75, 1.0, rise), soft = s.pixel + AfarSoft + AfarSoftLow * (1.0 - smoothstep(0.1, 0.65, rise)) + AfarSoftIced * iced;
-            float finest = AfarHeadsOf(p.yzx, AfarHeadsFinest, s.pixel);
+            float iced = smoothstep(0.75, 1.0, rise), soft = s.pixel + lerp(AfarSoft, DaySoftLeast, day) + lerp(AfarSoftLow, DaySoftLow, day) * (1.0 - smoothstep(0.1, 0.65, rise)) + lerp(AfarSoftIced, DaySoftIced, day) * iced;
+            float finest = AfarHeadsOf(p.yzx, AfarHeadsFinest, s.pixel) * (1.0 - 0.8 * day * smoothstep(0.55, 0.85, rise));
             float cloud = smoothstep(reaches, reaches * 0.9, abs(across)) * smoothstep(soft, -soft * 0.2, least - AfarHeadsFinestHigh * AfarLumpy(s, high) * finest)
-                * smoothstep(AfarFootFrom, AfarFootTo, high - _CloudBase + AfarFootRags * (AfarLoose(float3(at / 9000.0, s.slice)) - 0.4));
-            inTower = cloud * (1.0 - 0.6 * iced);
+                * smoothstep(lerp(AfarFootFrom, DayFootFrom, day), lerp(AfarFootTo, DayFootTo, day), high - _CloudBase - day * DayCorners * smoothstep(0.55, 1.25, abs(across) / s.radius) + lerp(AfarFootRags, DayFootRags, day) * (AfarLoose(float3(at / 9000.0, s.slice)) - 0.4));
+            inTower = cloud * (1.0 - 0.6 * iced * (1.0 - day));
             [branch] if (cloud > 0.004)
             {
                 float here = AfarSkin(s, p), stands = AfarBody(s, p) - here, near = (AfarSkin(s, p + sun * 450.0) - here) / 450.0, mid = (AfarSkin(s, p + sun * 1700.0) - here) / 1700.0;
                 float up = clamp((AfarBody(s, p + float3(0.0, 900.0, 0.0)) - stands - here) / 900.0 + stands / 1500.0, -1.0, 1.0), wide = AfarBody(s, p + sun * 4500.0) / 4500.0;
-                float lit = lerp(lerp(AfarShadeLeast, 0.5, s.full), 1.0, smoothstep(-900.0, 300.0, stands) * smoothstep(-0.8, 1.0, near) * smoothstep(-0.7, 0.45, mid)) * smoothstep(-0.7, 0.25, wide);
-                float foot = lerp(AfarBaseDark, 1.0, smoothstep(-0.05, AfarBaseTo, rise));
-                float3 l = sunlight * (lit * foot * (0.85 + 0.3 * finest)) + ambient * (foot * (0.75 + 0.35 * up + 0.25 * finest));
-                l *= lerp(lerp(AfarCrease, 0.85, s.full), 1.0, smoothstep(-900.0, 500.0, stands));
+                float lit = lerp(lerp(lerp(AfarShadeLeast, 0.5, s.full), DayShadeTop, day * smoothstep(0.3, 0.85, rise)), 1.0, smoothstep(-900.0, 300.0, stands) * smoothstep(-0.8, 1.0, near) * smoothstep(-0.7, 0.45, mid)) * lerp(smoothstep(-0.7, 0.25, wide), 1.0, day * DayUnderIce * smoothstep(0.3, 0.85, rise));
+                float foot = lerp(lerp(AfarBaseDark, DayBaseDark, day), 1.0, smoothstep(-0.05, lerp(AfarBaseTo, DayBaseTo, day), rise));
+                float3 l = sunlight * (lit * foot * (0.85 + 0.3 * finest)) + ambient * lerp(1.0, lerp(DayFootSlate, 1.0, smoothstep(0.0, DayBaseTo, rise)), day) * (lerp(foot, 0.4 + 0.6 * foot, day) * (0.75 + 0.35 * up + 0.25 * finest));
+                l *= lerp(lerp(lerp(AfarCrease, 0.85, s.full), DayCrease, day), 1.0, smoothstep(-900.0, 500.0, stands));
                 [branch] if (_Afterglow.x > 0.0) l = lerp(l, lerp(AfarGlowBody * _Afterglow.z * (0.75 + 0.55 * up) * smoothstep(-1300.0, 900.0, stands), GlowOnHigh(d, sun, high),
                     smoothstep(0.1, 1.0, rise) * lerp(0.12, 0.85, saturate(0.5 + 0.5 * near) * smoothstep(-900.0, 700.0, stands))), _Afterglow.x);
                 l += AfarFlash(p, _StormAfar[k].xy) * lerp(0.45, 1.0, smoothstep(-1100.0, 700.0, stands));
-                sky = AfarOver(sky, lerp(far, AfarHeldLight(l, d, sun), clear * smoothstep(0.0, 700.0, over)), cloud * shown);
+                sky = AfarOver(sky, lerp(far, AfarHeldLight(l, d, sun), clear * smoothstep(0.0, lerp(700.0, DayRainMeets, day), over)), cloud * shown);
                 [branch] if (sky.a < 0.5) AfarSeenAt = min(AfarSeenAt, away);
             }
         }
@@ -302,7 +325,7 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
         {
             float3 l = sunlight * lerp(0.8, 0.45, under) + ambient * lerp(1.0, 0.8, under);
             [branch] if (_Afterglow.x > 0.0) l = lerp(l, GlowOnHigh(d, sun, s.top), _Afterglow.x);
-            sky = AfarOver(sky, lerp(far, AfarHeldLight(l, d, sun), clear), ice * s.iced * (1.0 - inTower) * (1.0 - s.full) * shown);
+            sky = AfarOver(sky, lerp(far, AfarHeldLight(l, d, sun), clear), ice * s.iced * (1.0 - inTower) * lerp(1.0 - s.full, DayIce * smoothstep(0.0, 0.3, ice), day) * shown);
         }
         seen = float4(seen.rgb + seen.a * sky.rgb, seen.a * sky.a);
         if (seen.a < 0.01) break;

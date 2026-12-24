@@ -993,6 +993,7 @@ float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own, float deck)
 }
 
 static const float CloudSeenNowhere = 1.0e7;
+static float CloudHazed = 0.0;
 static float CloudSeenAt = CloudSeenNowhere;
 
 #include "CloudGold.hlsl"
@@ -1320,6 +1321,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
     float melted = MeltedOnTheLine(far, height, stormSeen);
     haze = lerp(haze, 1.0, melted);
+    CloudHazed = haze;
     float airOnly = saturate((FarHeapAir(far) * AgainstALowSun() - haze) / max(1.0 - haze, 1e-3));
     float3 airBefore = behind * min(1.0, FarHeapMeltHeld / max(max(behind.r, max(behind.g, behind.b)), 1e-4));
     behind *= lerp(1.0, min(1.0, FarHeapMeltHeld * lerp(1.0, FarHeapDiscHeld, smoothstep(FarHeapDiscFrom, FarHeapDiscTo, mu)) / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), farShare);
@@ -1352,6 +1354,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     float ds = upto / steps;
     float t = ds * jitter;
     float transmit = 1.0;
+    float meltsByDay = AfarDay(sun) * saturate(_CloudFluff);
     float3 light = 0.0;
     for (int i = 0; i < steps; i++)
     {
@@ -1367,6 +1370,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             sheetAbove = Region2(lands).b;
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
             float marched = StormMarched(p.xz);
+            marched *= 1.0 - meltsByDay * smoothstep(LineMeltsFrom, LineMelted, t);
             rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * marched, saturate(sheetAbove * 2.2 - 1.0) * 0.5);
             [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom && marched > 0.0)
             {
@@ -1480,14 +1484,19 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     return sky;
 }
 
-static const float FlashSeeps = 0.35;
+static const float FlashSeeps = 0.35, VeilThinsFrom = 0.25, VeilThin = 0.7;
 
 float4 BeforeStormsAfar(float4 clouds, float3 d, float3 sun, float3 air, float deck)
 {
     float seeps = FlashSeeps * saturate(_FlashColor.r) * _Night.x;
-    [branch] if (_StormAfarWay.w <= 0.0 || max(clouds.a, seeps) < 0.004 || deck >= 1.0) return clouds;
-    float4 storms = StormsAfar(d, sun, HazeToward(d), air);
+    [branch] if (_StormAfarWay.w <= 0.0 || max(max(clouds.a, seeps), AfarDay(sun) * CloudHazed - VeilThinsFrom) < 0.004) return clouds;
+    float under = deck * AfarDay(sun);
+    deck -= under;
+    [branch] if (deck >= 1.0) return clouds;
+    float4 storms = StormsAfar(d, sun, HazeToward(d), air, under);
     if (clouds.a > 0.5) CloudSeenAt = min(CloudSeenAt, AfarSeenAt);
+    float thins = AfarDay(sun) * smoothstep(VeilThinsFrom, VeilThin, CloudHazed) * (1.0 - storms.a);
+    clouds = lerp(clouds, float4(0.0, 0.0, 0.0, 1.0), thins);
     return float4(clouds.rgb + max(clouds.a, seeps) * (1.0 - deck) * storms.rgb, clouds.a * lerp(storms.a, 1.0, deck));
 }
 

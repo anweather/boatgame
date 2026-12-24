@@ -69,6 +69,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - The sun slows as it nears the sea and takes more than a minute over the last of the day, with an afterglow, and a moonlit night is ink-blue and silver.
 - The first evening has a big moon, so you can see where you are going. A night under a closed sky is grey and no longer black: wait half a minute away from the fire and your eyes find the shore.
 - A storm is one great cloud from the horizon until you are under it. It flashes from inside, and its rain hangs below it like a veil.
+- A storm far off at noon is a small white tower; nearer, it stands on a black foot with its rain down to the sea.
 - The sea knows of a storm. The water goes slate grey in its shade, and the wind comes as a dark line with white caps behind it, before the rain does.
 - Among the clouds there are no smooth grey ovals any more, and rain far off at night is a softer dark. Grass comes up to the paths, thins out to single tufts on the sand, and a steep hillside is scrub.
 - Climb a hill or the ship's mast in the evening: the swells are light on one side and dark on the other, far out, and the wind's lanes lie on the water. On a night with no moon the sea is properly dark.
