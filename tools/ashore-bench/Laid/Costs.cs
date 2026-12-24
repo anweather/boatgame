@@ -38,7 +38,7 @@ public static class Costs
         source.Only = key;
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == key);
         var into = new List<IslandPlan>();
-        source.In(seed, placed.i, placed.j, into);
+        source.In(seed, placed.StandsIn.x, placed.StandsIn.y, into);
         var island = new RaisedIsland(into[0], seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         var ground = (MadeGround)into[0].made;

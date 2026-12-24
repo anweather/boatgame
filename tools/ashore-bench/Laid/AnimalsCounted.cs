@@ -16,7 +16,7 @@ public static class AnimalsCounted
         source.Only = key;
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == key);
         var into = new List<IslandPlan>();
-        source.In(seed, placed.i, placed.j, into);
+        source.In(seed, placed.StandsIn.x, placed.StandsIn.y, into);
         if (into[0].planted == null)
         {
             Console.WriteLine($"{seed}:{key}: a city's island, or a kind with no plants of its own: no animals");

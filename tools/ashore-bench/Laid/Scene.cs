@@ -32,7 +32,7 @@ public static class Scene
         source.Only = placed.key;
         MadeIslands.Planted = film != null ? LegendIsle.KeepTheLedge : null;
         var into = new List<IslandPlan>();
-        source.In(seed, placed.i, placed.j, into);
+        source.In(seed, placed.StandsIn.x, placed.StandsIn.y, into);
         var plan = into[0];
         var sites = source.SitesOf(seed, placed.key);
         var ground = (MadeGround)plan.made;

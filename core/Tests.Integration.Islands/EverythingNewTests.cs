@@ -142,7 +142,7 @@ public class EverythingNewTests
         source.Only = jungle;
         var placed = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).First(q => q.key == jungle);
         var found = new List<IslandPlan>();
-        source.In(1, placed.i, placed.j, found);
+        source.In(1, placed.StandsIn.x, placed.StandsIn.y, found);
         var island = Raised(found[0]);
         var cliffs = Cliffs(island);
         var pieces = island.Of<IslandPlantsStep.Made>().planting.pieces;
@@ -170,7 +170,7 @@ public class EverythingNewTests
         source.Only = key;
         var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world)).First(q => q.key == key);
         var found = new List<IslandPlan>();
-        source.In(world, placed.i, placed.j, found);
+        source.In(world, placed.StandsIn.x, placed.StandsIn.y, found);
         var plan = found[0];
         var homes = (HomesLand)plan.made;
         var island = new RaisedIsland(plan, world);
@@ -199,7 +199,7 @@ public class EverythingNewTests
         source.Only = key;
         var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world)).First(q => q.key == key);
         var found = new List<IslandPlan>();
-        source.In(world, placed.i, placed.j, found);
+        source.In(world, placed.StandsIn.x, placed.StandsIn.y, found);
         var plan = found[0];
         var island = new RaisedIsland(plan, world);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
@@ -225,7 +225,7 @@ public class EverythingNewTests
             var there = placed.First(q => q.key == WorldSites.Make(world, placed).dinosaurKey);
             source.Only = there.key;
             var found = new List<IslandPlan>();
-            source.In(world, there.i, there.j, found);
+            source.In(world, there.StandsIn.x, there.StandsIn.y, found);
             var island = Raised(found[0]);
             var g = island.Of<IslandPlantsStep.Made>();
             var isle = (DinosaurIsle)g.wild;
@@ -264,7 +264,7 @@ public class EverythingNewTests
             var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
             var there = placed.First(q => q.key == key);
             var found = new List<IslandPlan>();
-            source.In(world, there.i, there.j, found);
+            source.In(world, there.StandsIn.x, there.StandsIn.y, found);
             var island = Raised(found[0]);
             var cliffs = Cliffs(island);
             var isle = LegendIsle.Of(world, there, ((MadeGround)found[0].made).shape, source.SitesOf(world, key), island, PaceSettings.Default, 0f, LegendSettings.Default);

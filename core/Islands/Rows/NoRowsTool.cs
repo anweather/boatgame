@@ -1,4 +1,4 @@
-// The island tool's `no-rows` (brief 339): `no-rows numbers` says how regular the game's seas stand today and laid three other ways, beside four real archipelagos and chance; `no-rows costs` what each way costs, how far it moves an island and what it does to the lanes; `no-rows charts <folder> <way>` draws the fullest 80 km of worlds 1 to 6; `no-rows sheet <folder> [world]` the same sea today, three ways and a real one, as a crew's own chart draws it.
+// The island tool's `no-rows` (brief 339): `no-rows numbers` says how regular the game's seas stand today and laid three other ways, beside four real archipelagos and chance; `no-rows costs [way]` what each way costs, how far it moves an island and what it does to the lanes; `no-rows charts <folder> <way>` draws the fullest 80 km of worlds 1 to 6; `no-rows sheet <folder> [world]` the same sea today, three ways and a real one, as a crew's own chart draws it.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,10 +18,10 @@ public static class NoRowsTool
     {
         string what = args.Length > 1 ? args[1] : "";
         if (what == "numbers") return Numbers();
-        if (what == "costs") return Costs();
+        if (what == "costs") return Costs(args.Length > 2 ? args[2] : null);
         if (what == "charts" && args.Length > 3) return Charts(args[2], args[3]);
         if (what == "sheet" && args.Length > 2) return Sheet(args[2], args.Length > 3 ? int.Parse(args[3]) : 6);
-        Console.WriteLine("no-rows numbers | costs | charts <folder> <way> | sheet <folder> [world]");
+        Console.WriteLine("no-rows numbers | costs [way] | charts <folder> <way> | sheet <folder> [world]");
         return 1;
     }
 
@@ -73,42 +73,46 @@ public static class NoRowsTool
         return Enumerable.Range(0, isles.Count).GroupBy(Of).Select(g => new Vector2(g.Average(k => isles[k].x), g.Average(k => isles[k].y))).ToList();
     }
 
-    static int Costs()
+    static int Costs(string only)
     {
-        int Seeds = Worlds;
-        Console.WriteLine("| way | a world laid | moved (median, most) | least water between two (the big) | lanes' length to the straight line (the worst) | lanes narrower than 400 m | empty circles over 10 km | neighbours' water, shore to shore (median) |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|");
-        foreach (var (name, what, way) in ThreeWays.All)
+        const int Seeds = 20;
+        Console.WriteLine("| way | a world laid | moved (median, most) | least water between two (the big) | lanes' length to the straight line (the worst) | lanes narrower than 400 m | empty circles over 10 km | neighbours' water, shore to shore (median) | islands 12 to 24 km from home (the fewest) | islands |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|");
+        foreach (var (name, what, way) in ThreeWays.All.Where(w => only == null || w.name == only))
         {
             var moved = new List<float>();
             var water = new List<float>();
             float least = float.MaxValue, leastBig = float.MaxValue, sum = 0f, worst = 0f;
-            int lanes = 0, narrow = 0, count = 0, same = 0;
+            int lanes = 0, narrow = 0, count = 0, same = 0, near = 0, fewest = int.MaxValue;
             double ms = 0;
             float open = 0f, north = 0f;
     for (int seed = 1; seed <= Seeds; seed++)
             {
                 var hand = IslandWorld.Current.HandMade(seed);
                 var before = IslandLayout.All(seed, hand, null);
+                IslandLayout.All(seed, hand, way);
                 var watch = Stopwatch.StartNew();
                 var placed = IslandLayout.All(seed, hand, way);
                 ms = Math.Max(ms, seed == 1 ? 0 : watch.Elapsed.TotalMilliseconds);
                 count += placed.Count;
+                int ring = placed.Count(p => World.Distance(p.centre, World.HomeCentre) is > 12000f and < 24000f);
+                near += ring;
+                fewest = Mathf.Min(fewest, ring);
                 if (placed.Count == before.Count) same++;
                 foreach (var p in placed) moved.Add(World.Distance(p.centre, p.Laid));
                 foreach (var p in placed) north = Mathf.Max(north, Mathf.Abs(p.centre.y - p.Laid.y));
                 foreach (var p in placed)
                 {
-                    float near = float.MaxValue;
+                    float nearest = float.MaxValue;
                     foreach (var o in placed)
                     {
                         if (o == p) continue;
                         float w = World.Distance(p.centre, o.centre) - p.recipe.LandReach - o.recipe.LandReach;
-                        near = Mathf.Min(near, w);
+                        nearest = Mathf.Min(nearest, w);
                         if (p.recipe.scale >= IslandScale.Broad) leastBig = Mathf.Min(leastBig, w);
                     }
-                    least = Mathf.Min(least, near);
-                    water.Add(near);
+                    least = Mathf.Min(least, nearest);
+                    water.Add(nearest);
                 }
                 var sites = WorldSites.Make(seed, placed);
                 sites.LayWays(hand);
@@ -131,7 +135,7 @@ public static class NoRowsTool
             }
             moved.Sort();
             water.Sort();
-            Console.WriteLine($"| {what} | {ms:0} ms | {moved[moved.Count / 2] / 1000f:0.0}, {moved[^1] / 1000f:0.0} km; north or south {north / 1000f:0.0} km | {least:0} m ({leastBig:0} m) | {sum / lanes:0.000} ({worst:0.000}) | {narrow} of {lanes} | {100f * open:0}% of the sea | {water[water.Count / 2] / 1000f:0.0} km | {count / Seeds} islands, as many as today on {same} of {Seeds} |");
+            Console.WriteLine($"| {what} | {ms:0} ms | {moved[moved.Count / 2] / 1000f:0.0}, {moved[^1] / 1000f:0.0} km; north or south {north / 1000f:0.0} km | {least:0} m ({leastBig:0} m) | {sum / lanes:0.000} ({worst:0.000}) | {narrow} of {lanes} | {100f * open:0}% of the sea | {water[water.Count / 2] / 1000f:0.0} km | {near / (float)Seeds:0.0} ({fewest}) | {count / Seeds}, as many as today on {same} of {Seeds} |");
         }
         return 0;
     }

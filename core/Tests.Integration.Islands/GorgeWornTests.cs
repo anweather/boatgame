@@ -21,7 +21,7 @@ public class GorgeWornTests
             var source = MadeIslands.Use();
             source.Only = Nearest;
             var into = new List<IslandPlan>();
-            source.In(1, placed.i, placed.j, into);
+            source.In(1, placed.StandsIn.x, placed.StandsIn.y, into);
             var made = new RaisedIsland(into[0], 1);
             foreach (var step in RaisingStep.ByMake)
                 if (step is GroundStep or GorgeRaisingStep) step.Make(made);

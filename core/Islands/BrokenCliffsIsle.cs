@@ -44,7 +44,7 @@ public sealed class BrokenCliffsIsle
                         if (p.key.ToString() == key) placed = p;
                 source.Only = placed.key;
                 var found = new List<IslandPlan>();
-                source.In(seed, placed.i, placed.j, found);
+                source.In(seed, placed.StandsIn.x, placed.StandsIn.y, found);
                 plan = found[0];
                 sites = source.SitesOf(seed, placed.key);
                 ground = (MadeGround)plan.made;

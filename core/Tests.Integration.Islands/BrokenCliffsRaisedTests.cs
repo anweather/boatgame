@@ -51,7 +51,7 @@ public class BrokenCliffsRaisedTests
         var p = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).First(q => q.key == key);
         source.Only = key;
         var found = new List<IslandPlan>();
-        source.In(1, p.i, p.j, found);
+        source.In(1, p.StandsIn.x, p.StandsIn.y, found);
         return found[0];
     }
 

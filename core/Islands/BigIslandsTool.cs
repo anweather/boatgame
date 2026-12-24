@@ -122,7 +122,7 @@ public static class BigIslandsTool
         source.Only = p.key;
         var clock = Stopwatch.StartNew();
         var found = new List<IslandPlan>();
-        source.In(seed, p.i, p.j, found);
+        source.In(seed, p.StandsIn.x, p.StandsIn.y, found);
         var plan = found[0];
         Said("the plan", clock);
         var island = new RaisedIsland(plan, seed);

@@ -32,7 +32,7 @@ public static class Program
         var source = MadeIslands.Use();
         source.Only = key;
         var into = new List<IslandPlan>();
-        source.In(seed, placed.i, placed.j, into);
+        source.In(seed, placed.StandsIn.x, placed.StandsIn.y, into);
         var plan = into[0];
         var island = new RaisedIsland(plan, seed);
         float edge = Mathf.Floor(plan.half / Wide) * Wide - Wide;

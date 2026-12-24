@@ -86,7 +86,7 @@ public static class StartCostTool
         else
         {
             var found = new List<IslandPlan>();
-            source.In(seed, there.i, there.j, found);
+            source.In(seed, there.StandsIn.x, there.StandsIn.y, found);
             plan = found[0];
         }
         double planned = clock.Elapsed.TotalSeconds;

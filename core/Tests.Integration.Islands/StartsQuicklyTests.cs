@@ -62,7 +62,7 @@ public class StartsQuicklyTests
         source.Only = Jungle;
         var placed = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).First(q => q.key == Jungle);
         var found = new List<IslandPlan>();
-        source.In(1, placed.i, placed.j, found);
+        source.In(1, placed.StandsIn.x, placed.StandsIn.y, found);
         return found[0];
     }
 

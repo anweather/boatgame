@@ -96,7 +96,7 @@ public static class Program
         {
             source.Only = p.key;
             var into = new List<IslandPlan>();
-            source.In(seed, p.i, p.j, into);
+            source.In(seed, p.StandsIn.x, p.StandsIn.y, into);
             if (into.Count == 0) continue;
             var island = new RaisedIsland(into[0], seed);
             foreach (var step in RaisingStep.ByMake.Where(s => s.MakeOrder <= new PlantsStep().MakeOrder)) step.Make(island);
