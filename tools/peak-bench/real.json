@@ -109,11 +109,17 @@
       "fov": 36,
       "pitch": 3,
       "month": 0.5,
-      "star": 46
+      "star": 110
     },
     "home.a-day-between": {
       "hour": 9.5,
       "weather": "humidity=0.62,overcast=0.3,wind=2.5",
+      "fov": 36,
+      "pitch": 3
+    },
+    "home.a-damp-day": {
+      "hour": 9.5,
+      "weather": "humidity=0.88,overcast=0.75,wind=2.5",
       "fov": 36,
       "pitch": 3
     }

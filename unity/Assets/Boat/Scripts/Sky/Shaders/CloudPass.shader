@@ -13,7 +13,8 @@
 //   9 Rays: after the trace, while a low sun's rays can show, their shade into the red of the trace's second target alone;
 //   4 Over: with the sea of cloud asked for (#1490) and the eye over the clouds' base, the kept clouds below
 //     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them;
-//     with a mountain through the clouds (SKY_COAST, Sky.mountainStands) at the depth of the floor of cloud itself (OvercastFloor.hlsl FloorMet), so it laps round the rock as a sea does round a coast.
+//     with a mountain through the clouds (SKY_COAST, Sky.mountainStands) at the depth of the floor of cloud itself (OvercastFloor.hlsl FloorMet), so it laps round the rock as a sea does
+// round a coast.
 Shader "Hidden/Boat/Cloud Pass"
 {
     SubShader

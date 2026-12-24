@@ -75,11 +75,18 @@ in Unity's own body is yours to try.
 | Shadows, voices | Go by the distance from the eye: nothing found by reading |
 | Floating numbers | A quarter of a millimetre up there, a millimetre sideways, as at the other towns |
 
-## The clouds: the light was taken, the branch was not merged
+## The clouds
 
-`look/the-sea-of-cloud-from-above` stands on the clouds that do not wait, which the stack took out again (fba7276ea) because Unity's shader compiler gives up on them. Merging it would have brought them back, with 21
-conflicts. So only its light was carried over to the march we have: white by day, rose after sunset, silver by moon. Two views from the sea are the same to the byte. **To be tried on Windows:** the older
-compiler does not run here, so `node tools/check/unity-compile.mjs --shaders Sky` there first. Left on that branch: the pour over a saddle, a storm's clean edge.
+`feature/clouds-before-land` and `look/stand-over-a-storm` are merged (brief 379), **on the march this stack kept:** the one that does not wait stays out, for Unity's compiler gave up on it. Their own parts were laid into the older march by hand.
+
+- The town raises its mountain in the sky (`TownInWorld`, `Sky.Raise`): the belt, the banner, the rain, and the lid that holds the fair clouds under it.
+- **Build with `node tools/make/build.mjs --mountain`.** Without it a player's build has no shaders for this, as nobody else needs them, and says so in the log.
+- **Who has no mountain pays nothing, but for one thing:** the clouds' and the sky's programs are the same byte for byte as before the two merges (`tools/peak-bench/off.mjs`). The cloud on home's own peak (`PeakCap.shader`) now asks at each step whether the eye is over the clouds, for everybody; read, not measured, and its picture from the sea should be the same.
+- `-town-storm 15@212:0.9` with `-town-start`: a storm 15 km off, bearing 212, that size, over the town's sea of cloud. By night it flashes from within.
+- On a Mac the clouds near this mountain, and a storm seen from above, are drawn and not computed, which was the slower way there. Look at the frame time.
+- **On Windows first:** `node tools/check/unity-compile.mjs --shaders CloudPass,CloudsBefore`. The older compiler does not run here.
+
+What it looks like: [from the sea, the market, home](../from-the-sea/README.md). What the way up and the crown would take: [the rest of the mountain](../the-rest-of-the-mountain.md).
 
 ## What is lost and won beside the page
 
@@ -102,7 +109,7 @@ More: [the lift](lift.jpg), [the Lip](lip.jpg), [the ledge](ledge.jpg), [dusk](d
 
 Built because they mattered most: the lift, the fall, the lamps on the rock.
 
-**A stand-in:** the mountain under 1,100 m below the town (`PeakMountain`), a cone nobody has drawn. The people's movements are poses and walks, the page's hundred acts are not in the game.
+**Hardly looked at:** the mountain lower than 1,700 m below the town (`PeakMountain`), slopes made by sums and seen only from the sea. The people's movements are poses and walks, the page's hundred acts are not in the game.
 
 ## A stranger, told nothing
 
@@ -115,9 +122,3 @@ not asked again. Not mended: ropes like poles, the awnings flat, the bean plants
 - **The lint does not end with "no errors": three remain**, all counts of the island maker (files over 400 lines 57 for 56, long methods 370 for 364, statics 59 for 57). They came with `feature/peak-hanging-side`; the
   numbers are the curator's.
 - **`TownKeptTests`, the long set:** 36 small places (farmsteads, hamlets, the near village) fail at once because nobody hands them over in that project. Every place with an isle of its own passes.
-
-## Waiting for a decision
-
-The curator's note (`docs/work/CURATOR-its-sky.md`, 06:18) asks for `feature/clouds-before-land` and `look/stand-over-a-storm` to be merged here, and for four pictures from a raft with them. **Not done.** The brief says never
-merge, and both still hold the clouds that do not wait: by the first one's own page its marches take 91 to 125 s a form with the older compiler, where `unity-compile.mjs` calls 60 an error. Each conflicts with this branch in 27
-places. When it is settled, `Sky.Raise` wants this mountain: its heights are `PeakMountain`, its rock `PeakCliffs`.

@@ -888,7 +888,6 @@ float Density(float3 p, float dist, out float local, out float storm)
     CastHere = 0.0;
     CastOver = CastShareNow;
     float own = 0.0, mountain = MountainThick(p, dist);
-    [branch] if (mountain > 0.0 && SeaOfCloudSeen()) mountain *= 1.0 - saturate(CastOver) * FloorShare();
     [branch] if (p.y >= _CloudBase) own = DensityWithNoMountain(p, dist, local, storm);
     [flatten] if (mountain > own)
     {
@@ -1276,7 +1275,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 * lerp(GatherBaseDark, 1.0, saturate(shadeLocal * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
 #ifdef SKY_STORM_ALOFT
-            ambient += dot(sunAtIt, Luminance709) * _CloudLight * AloftBounce * _SunDisc * smoothstep(0.05, 0.3, stands) * saturate(storm * 4.0) * (1.0 - 0.6 * smoothstep(_CloudBase, _CloudBase + 7000.0, p.y));
+            ambient += dot(sunAtIt, Luminance709) * _CloudLight * AloftBounce * _SunDisc * smoothstep(0.05, 0.3, stands) * saturate(storm * 4.0) * (1.0 - 0.6 * smoothstep(_CloudBase,
+                _CloudBase + 7000.0, p.y));
 #endif
             float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
             [branch] if (modelled > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(shadeLocal * SeaValleyRise), modelled * (1.0 - storm));
@@ -1350,7 +1350,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                     * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
 #ifdef SKY_STORM_ALOFT
-            float asFloor = 0.7 * saturate(storm * 4.0) * _SunDisc * smoothstep(-0.07, 0.0, sun.y) * (1.0 - smoothstep(0.02, 0.2, sun.y)) * (1.0 - smoothstep(_CloudBase + 600.0, _CloudBase + 4200.0, p.y));
+            float asFloor = 0.7 * saturate(storm * 4.0) * _SunDisc * smoothstep(-0.07, 0.0, sun.y) * (1.0 - smoothstep(0.02, 0.2, sun.y)) * (1.0 - smoothstep(_CloudBase + 600.0,
+                _CloudBase + 4200.0, p.y));
             l = lerp(l, dot(l, Luminance709) * FootGilt, asFloor);
 #endif
             float shaded = castOd, highIn = SeaOfCloudSeen() ? GlowHighIn(p.y) : local, silverIn = local;
@@ -1447,7 +1448,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 #endif
     [branch] if (StarlitShare() > 0.0) light = Starlit(light / max(1.0 - transmit, 1e-4), behind + NightGlowAt(d)) * (1.0 - transmit);
 #ifdef SKY_STORM_ALOFT
-    light = lerp(light, (behind + NightGlowAt(d)) * (1.0 - transmit) * lerp(StormStarlitFoot, StormStarlit, smoothstep(_CloudBase + 500.0, _CloudBase + 7000.0, height)), 0.85 * StarlitShare() * saturate(stormSeen * 3.0) * (1.0 - floorKept));
+    light = lerp(light, (behind + NightGlowAt(d)) * (1.0 - transmit) * lerp(StormStarlitFoot, StormStarlit, smoothstep(_CloudBase + 500.0, _CloudBase + 7000.0, height)), 0.85
+        * StarlitShare() * saturate(stormSeen * 3.0) * (1.0 - floorKept));
     light += struck;
 #endif
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);

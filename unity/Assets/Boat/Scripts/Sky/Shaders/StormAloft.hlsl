@@ -1,4 +1,7 @@
-// A storm seen from over the clouds (StormAloft.cs; brief 354), compiled in by SKY_STORM_ALOFT alone, so from the sea nothing here is read: the same body as StormBody.hlsl draws, with the line of younger towers behind it and those that spring up ahead of it, an anvil that is thick, has an underside and frays downwind, no coarse heaps of the weather map standing round it, the floor of cloud heaved up in an arc before it and shaded by it, and lightning that lights it from within: the folds glow, the heads stand dark before them, and the floor round about takes the light.
+// A storm seen from over the clouds (StormAloft.cs; brief 354), compiled in by SKY_STORM_ALOFT alone, so from the sea nothing here is read: the same body as StormBody.hlsl draws, with the
+// line of younger towers behind it and those that spring up ahead of it, an anvil that is thick, has an underside and frays downwind, no coarse heaps of the weather map standing round it,
+// the floor of cloud heaved up in an arc before it and shaded by it, and lightning that lights it from within: the folds glow, the heads stand dark before them, and the floor round about
+// takes the light.
 #ifndef BOAT_STORM_ALOFT
 #define BOAT_STORM_ALOFT
 
@@ -8,10 +11,12 @@ float4 _FlashHearts[3];
 
 static const int AloftTurrets = 8, AloftHearts = 3;
 static const float AloftGoes = 42000.0, AloftGone = 56000.0, AloftWide = 4.6, AloftFloorWide = 2.6, AloftMapFrom = 300.0, AloftMapTo = 900.0, AloftClearsFrom = 2.2;
-static const float AloftSoft = 45.0, AloftSoftAway = 0.005, AloftFinestTill = 30000.0, AloftFinest = 2.0, CrumbsWithin = 420.0, AloftNearTill = 9000.0, AloftNearWide = 165.0, AloftNearHigh = 110.0, FootSoft = 260.0, AloftTurretLeans = 0.35, AloftTurretJoins = 0.4, AloftTurretLumps = 2400.0;
+static const float AloftSoft = 45.0, AloftSoftAway = 0.005, AloftFinestTill = 30000.0, AloftFinest = 2.0, CrumbsWithin = 420.0, AloftNearTill = 9000.0, AloftNearWide = 165.0,
+    AloftNearHigh = 110.0, FootSoft = 260.0, AloftTurretLeans = 0.35, AloftTurretJoins = 0.4, AloftTurretLumps = 2400.0;
 static const float AnvilThin = 180.0, AnvilThickest = 950.0, AnvilDense = 0.5, AnvilLightThick = 0.14, AnvilPouch = 320.0, AnvilPouchWide = 1500.0, AnvilOver = 200.0, AnvilSpreads = 1.55;
 static const float AloftStormy = 0.4, HeaveOver = 600.0, HeaveSwells = 14000.0, AloftShadeMost = 0.85;
-static const float HeartWide = 850.0, HeartReach = 3000.0, HeartFold = 1.2, HeartHead = 0.6, HeartYoung = 0.14, CloudHeartHeld = 0.75, StormStarlit = 0.6, StormStarlitFoot = 0.4, HeartGain = 13.0, FloorHeartWide = 4500.0, FloorHeartReach = 14000.0, FloorHeartGain = 11.0;
+static const float HeartWide = 850.0, HeartReach = 3000.0, HeartFold = 1.2, HeartHead = 0.6, HeartYoung = 0.14, CloudHeartHeld = 0.75, StormStarlit = 0.6, StormStarlitFoot = 0.4,
+    HeartGain = 13.0, FloorHeartWide = 4500.0, FloorHeartReach = 14000.0, FloorHeartGain = 11.0;
 static const float UnderWide = 400.0, UnderReach = 1500.0, UnderGain = 7.0, HeartHeld = 0.7, AloftBounce = 0.24;
 
 static const float3 HeartSkirt = float3(0.82, 0.88, 1.14);
@@ -114,7 +119,8 @@ StormHere StormAloftAt(float3 p, float dist)
                 [branch] if (dist < AloftNearTill) loose -= AloftNearHigh * lumpy * (1.0 - dist / AloftNearTill) * AfarHeadsOf(q.zxy, AloftNearWide, s.pixel);
             }
         }
-        float soft = AloftSoft + max(dist, 0.0) * AloftSoftAway + FootSoft * (1.0 - smoothstep(_CloudBase + 700.0, _CloudBase + 1700.0, p.y)), whole = smoothstep(soft * 0.4, -soft, loose), ice = AloftAnvil(s, q);
+        float soft = AloftSoft + max(dist, 0.0) * AloftSoftAway + FootSoft * (1.0 - smoothstep(_CloudBase + 700.0, _CloudBase + 1700.0, p.y)), whole = smoothstep(soft * 0.4, -soft, loose),
+            ice = AloftAnvil(s, q);
         float thick = shown * (dist < 0.0 ? max(BodyLightThick * smoothstep(120.0, -500.0, loose), ice * AnvilLightThick) : max(BodyThick * whole, ice));
         [branch] if (thick > here.thick)
         {

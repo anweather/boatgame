@@ -2,7 +2,8 @@
 // born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
 // near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
-// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20). Over a saddle it is the sea of cloud pouring down the lee side (CloudPour.cs, SKY_POUR).
+// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20). Over a saddle it is the sea of cloud pouring down the lee side
+// (CloudPour.cs, SKY_POUR).
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -132,7 +133,8 @@ Shader "Boat/Peak Cap"
 
             float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
             {
-                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, (SeaOfCloudSeen() ? GlowFromAbove(GlowAllRound(d, sun), d, sun, float3(0.0, y, 0.0), dist, exp(-od), local, 0.0) : GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0)) * kept);
+                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, (SeaOfCloudSeen() ? GlowFromAbove(GlowAllRound(d, sun), d, sun, float3(0.0, y, 0.0), dist, exp(-od), local,
+                    0.0) : GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0)) * kept);
                 [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
                 return l;
             }
