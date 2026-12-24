@@ -104,16 +104,20 @@
     <GameModuleFile Include="$(Game)LandPlan/CayPlan.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaySwitch.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffCollapse.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffDistance.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFeet.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFoot.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffJoints.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffKey.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffLook.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffMesh.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffOpen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffPacked.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffPiece.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffPlatform.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffSolid.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffStones.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffStream.cs"                              Module="landplan" />
