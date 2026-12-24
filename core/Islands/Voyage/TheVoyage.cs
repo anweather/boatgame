@@ -11,7 +11,7 @@ public sealed partial class TheVoyage
 
     public const double Day = GameDay.Seconds;
     const string Ann = "ann", Bo = "bo";
-    const float ACoconut = 10f, AFish = 360f, AFlax = 12f, AResin = 15f, ATorch = 45f, Reads = 30f, Lays = 6f, ToTheBoard = 45f, CastsOff = 60f, Lands = 60f, RestTimes = 4f;
+    const float ACoconut = 10f, AFish = 360f, AFlax = 12f, AResin = 15f, ATorch = 45f, Reads = 30f, Lays = 6f, ToTheBoard = 45f, CastsOff = 60f, Lands = 60f, RestTimes = 4f, SitStep = 0.5f, SitsDown = 5f, HeavesUp = 12f, SetsOff = 10f, SteersBy = 2.5f, Unsure = 20f;
 
     public readonly int seed, players;
     public readonly bool slow;
@@ -37,12 +37,14 @@ public sealed partial class TheVoyage
 
     float Seated => slow ? 0.55f : 0.9f;
 
+    public double Played => played;
+
     public string Crew => $"{(players == 1 ? "a crew alone" : "a crew of two")}, {(slow ? "slow" : "ordinary")}";
 
     public TheVoyage(int seed, int players, bool slow, PeopleFiles files)
     {
         (this.seed, this.players, this.slow, this.files) = (seed, players, slow, files);
-        pace = PaceSettings.Default;
+        pace = InPlay();
         sea = new VoyageSea(seed, pace);
         board = HomeSea.Of(AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
         cities = SongCities.Of(seed);
@@ -56,6 +58,14 @@ public sealed partial class TheVoyage
             break;
         }
         Begin(null);
+    }
+
+    static PaceSettings InPlay()
+    {
+        var p = PaceSettings.Default;
+        p[StormsAtHome.On] = 1f;
+        p[SunPace.Slow] = SlowSun.Asked;
+        return p;
     }
 
     void Begin(string text)
@@ -85,9 +95,40 @@ public sealed partial class TheVoyage
 
     void Hands(double seconds, string what) => Pass(seconds * Slowly, what);
 
-    void Rests(double seconds, string what) => Pass(seconds, what, false, RestTimes);
+    void Rests(double seconds, string what)
+    {
+        double until = now + seconds, looks = now;
+        var seats = new SitTogether();
+        while (now < until)
+        {
+            seats.Seats(players, players, 0, SitStep);
+            bool looksNow = now >= looks;
+            if (looksNow) looks = now + PassingTime.LooksEvery;
+            var stops = looksNow && PassingTime.StormSigns(seed, at, now, pace, 0f) ? PassingTime.Why.Sign : PassingTime.Why.None;
+            double to = seats.StepAshore(players, players, Hour is >= 21f or < 5.5f ? players : 0, 0, stops, SitStep, PassingTime.FastestByDefault, now, Math.Min(until, PassingTime.NextLight(now, pace, 0f)));
+            double step = Math.Max(to - now, Math.Min(SitStep, until - now));
+            Pass(step, what, false, 1.0 + (Math.Max(1.0, step / SitStep) - 1.0) * Seated);
+            if (!seats.passing.Held) continue;
+            Pass(SitsDown, "getting up to look about");
+            seats = new SitTogether();
+        }
+    }
 
-    void UntilHour(float hour, string what) => Rests((hour - Hour + 24f) % 24f / 24.0 * Day, what);
+    double Next(float hour)
+    {
+        double when = now;
+        for (int k = 0; k < 4000 && (sea.HourAt(when) - hour + 24f) % 24f > 0.2f; k++) when += 5.0;
+        return when;
+    }
+
+    void UntilHour(float hour, string what) => Rests(Next(hour) - now, what);
+
+    void Shelters()
+    {
+        if (!sea.StormOver(at, now)) return;
+        book.Met(played, "a storm over home, and the crew sits it out in the sail house");
+        while (sea.StormOver(at, now)) Rests(VoyageSea.StormWaits, "sitting out a storm at home");
+    }
 
     partial void Ticks();
 
@@ -97,7 +138,9 @@ public sealed partial class TheVoyage
         float metres = Mathf.Max(0f, way.magnitude - landAt), gone = 0f;
         var from = at;
         var near = sea.Along(at, way);
-        bool stormed = false;
+        bool stormed = false, sure = true;
+        double knewAt = now;
+        float astray = 0f;
         while (gone < metres)
         {
             if (!stormed && sea.StormOver(at, now))
@@ -126,23 +169,43 @@ public sealed partial class TheVoyage
             at = World.Wrap(from + way.normalized * Mathf.Min(gone, metres));
             Pass(step, $"sailing to {where}", true, times);
             Sights(near);
+            if (boat == AskBoat.Ship)
+            {
+                if (KnownInView(near)) knewAt = now;
+                else if (now - knewAt > Unsure) astray += (float)(speed * step) * Mathf.Tan(SteersBy * Mathf.Deg2Rad);
+                bool knows = now - knewAt <= Unsure;
+                if (knows != sure) book.Met(played, knows ? "land they know: the chart has its arrow again" : "no land they know in sight, and no arrow on the chart");
+                sure = knows;
+            }
             passes?.Invoke(gone / metres);
         }
+        if (astray > 0f) Pass(astray / sea.Speed(boat, at, way.normalized, now).metres, "looking for the island after a way with no arrow");
     }
 
     const float InAGale = 0.5f;
+
+    bool KnownInView(List<KnownIsles.Isle> near)
+    {
+        foreach (var i in near)
+            if ((sighted.Contains(i.key) || walked.Contains(i.key)) && i.placed != null && KnownIsles.FromShore(i, at) < InViewFrom(i, 20f)) return true;
+        return false;
+    }
+
+    static float InViewFrom(KnownIsles.Isle i, float eye)
+    {
+        var s = ChartSettings.Default;
+        return Mathf.Min(Mathf.Sqrt(2f * s.curveRadius * eye) + Mathf.Sqrt(2f * s.curveRadius * (i.placed.recipe.peak + s.trees)), 2f * i.half / s.narrowestNoticed);
+    }
 
     readonly HashSet<long> sighted = new();
 
     void Sights(List<KnownIsles.Isle> near)
     {
-        var s = ChartSettings.Default;
         float eye = boat == AskBoat.Ship ? 20f : 2.5f;
         foreach (var i in near)
         {
             if (sighted.Contains(i.key) || i.placed == null) continue;
-            float reach = Mathf.Min(Mathf.Sqrt(2f * s.curveRadius * eye) + Mathf.Sqrt(2f * s.curveRadius * (i.placed.recipe.peak + s.trees)), 2f * i.half / s.narrowestNoticed);
-            if (KnownIsles.FromShore(i, at) > Mathf.Min(reach, SeesNoFarther) || Hour is < 5.5f or > 19f) continue;
+            if (KnownIsles.FromShore(i, at) > Mathf.Min(InViewFrom(i, eye), SeesNoFarther) || Hour is < 5.5f or > 19f) continue;
             sighted.Add(i.key);
             book.Met(played, $"a new island comes up: {i.biome}");
         }
@@ -152,6 +215,7 @@ public sealed partial class TheVoyage
 
     void Lies(KnownIsles.Isle isle, string where)
     {
+        if (boat != AskBoat.Ship && NearestTo(at) != homeIsle) Hands(SetsOff / players, "taking the raft down the sand");
         var told = shores.Told.FirstOrDefault(t => t.to == isle.key && t.from == Chart.KeyOf(NearestTo(at)?.centre ?? at));
         var thing = told != null && told.thing >= 0 ? shores.Thing(told.thing) : null;
         Sails(isle.centre, isle.half, where, share =>
@@ -164,6 +228,7 @@ public sealed partial class TheVoyage
             return true;
         });
         Pass(Lands, "landing");
+        if (boat != AskBoat.Ship && isle != homeIsle) Hands(HeavesUp / players, "heaving the raft up the sand, so that no tide takes her");
         bool first = walked.Add(isle.key);
         if (first) book.Met(played, $"first ashore on {where}");
         asks.raft.Landed(PlaceOf(isle), Hour is > 18f or < 6f);
@@ -287,6 +352,7 @@ public sealed partial class TheVoyage
                 Hands(ATorch * count, "making a torch at the fire");
                 break;
             case AskPlaces.FishGood:
+                Shelters();
                 Hands(CastsOff, "pushing off to fish");
                 for (int k = 0; k < count; k++)
                 {
@@ -325,6 +391,7 @@ public sealed partial class TheVoyage
 
     void EarnsADay()
     {
+        Shelters();
         int day = asks.day;
         Hands(ToTheBoard + Reads, "reading the board");
         foreach (var ask in asks.Hanging().Where(a => a.state == AskState.Offered).ToList())
