@@ -36,6 +36,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
+| `research/storm-near-cost/` | What a storm near costs a weak graphics card (#1647): each pass by its sums, what was mended with the same picture, and which clouds the Mac has to time |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
 | `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |

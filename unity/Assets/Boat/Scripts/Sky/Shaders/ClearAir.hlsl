@@ -28,7 +28,7 @@ float4 CeilingsAt(float2 xz)
 {
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
-    LandCloudHere = land;
+    LandClose = land;
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
@@ -55,8 +55,9 @@ ClearAir OverHead(float3 p)
     air.asked = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
-    air.room = 0.0;
-    [branch] if (OverTheRoof(p.y, roof)) air.room = p.y > LandTops(p) ? AnyRoom : 0.0;
+    bool over = OverTheRoof(p.y, roof);
+    [branch] if (over && LandClose) over = p.y > LandTops(p);
+    air.room = over ? AnyRoom : 0.0;
     return air;
 }
 
@@ -64,6 +65,7 @@ float HighestTop(float2 need, float damp)
 {
 #ifdef LOOK_FLUFF
     float heap = saturate((HeapsAir(damp) - need.x) * (1.2 * GatherFat / 0.5));
+    [branch] if (heap <= 0.0) return -1.0;
     heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * FluffTower);
     return heap < HeapLeast ? -1.0 : need.y * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome)));
 #else
@@ -94,9 +96,14 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
     [branch] if (_CloudNeedsLook.x <= 0.0 || air.damp > DampAnywhere || (CastShareNow > 0.0 && !overCast)) return air;
     float4 need = SAMPLE_TEXTURE2D_LOD(_CloudNeeds, sampler_CloudNeeds, (column + _CloudWind.xz + _CloudBy.xz) * _CloudNeedsLook.x, 0);
     float damp = min(air.damp + DampMargin, 1.0), range = _CloudTop - _CloudBase;
-    float wide = _CloudBase + (HighestTop(need.zw, damp) + TopMargin) * range, near = _CloudBase + (HighestTop(need.xy, damp) + TopMargin) * range;
-    air.room = p.y > wide ? _CloudNeedsLook.w : p.y > near ? _CloudNeedsLook.z : 0.0;
-    air.from = max(p.y > wide ? wide : near, p.y > SheetTo ? SheetTo : 0.0);
+    float over = _CloudBase + (HighestTop(need.zw, damp) + TopMargin) * range;
+    air.room = _CloudNeedsLook.w;
+    [branch] if (p.y <= over)
+    {
+        over = _CloudBase + (HighestTop(need.xy, damp) + TopMargin) * range;
+        air.room = p.y > over ? _CloudNeedsLook.z : 0.0;
+    }
+    air.from = max(over, p.y > SheetTo ? SheetTo : 0.0);
     return air;
 }
 
