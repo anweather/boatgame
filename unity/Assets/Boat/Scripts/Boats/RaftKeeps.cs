@@ -36,8 +36,6 @@ public static class RaftKeeps
 
     public static Vector3 HelmsEye(float side = 1f) => new(side * 0.36f, HelmEye, -1.42f);
 
-    public static readonly Vector3 RowersEye = new(0f, HelmEye, -0.4f);
-
     public static List<(string what, Vector3 at)> Handles()
     {
         float half = Design.length * 0.5f, beam = Design.beam * 0.5f, size = Mathf.Clamp(Design.length / 6f, 0.7f, 1.6f);
