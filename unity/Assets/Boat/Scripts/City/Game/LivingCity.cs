@@ -65,6 +65,14 @@ public sealed class LivingCity : ILivingPlace
 
     Vector3 Up(Vector2 p, float by) => new(p.x, ground(p) + by, p.y);
 
+    readonly Dictionary<int, (Vector2 at, float high)> stood = new();
+
+    Vector3 Over(Person who, Vector2 at, float by)
+    {
+        if (!stood.TryGetValue(who.index, out var last) || last.at != at) stood[who.index] = last = (at, ground(at));
+        return new Vector3(at.x, last.high + by, at.y);
+    }
+
     static bool Talks(CrowdPose p) => p is CrowdPose.Standing or CrowdPose.Sitting or CrowdPose.Buying or CrowdPose.Keeping;
 
     public void Near(Vector3 ear, float metres, List<LivingSoul> into)
@@ -87,7 +95,7 @@ public sealed class LivingCity : ILivingPlace
 
     LivingSoul Soul(Person p, Vector2 at, bool talks, string does, CrowdPose pose, bool indoors) => new()
     {
-        id = p.index, at = Up(at, 1f), does = does, age = p.age == AgeBand.Child ? LivingAge.Child : p.age == AgeBand.Old ? LivingAge.Old : LivingAge.Grown, woman = MouthOf(p).hz > 150f,
+        id = p.index, at = Over(p, at, 1f), does = does, age = p.age == AgeBand.Child ? LivingAge.Child : p.age == AgeBand.Old ? LivingAge.Old : LivingAge.Grown, woman = MouthOf(p).hz > 150f,
         talks = talks, voice = talks ? indoors ? AtHomeSpeaks : SpeakShare : 0f, walks = pose is CrowdPose.Walking or CrowdPose.Carrying, crafts = pose is CrowdPose.AtWork or CrowdPose.Crafting, indoors = indoors, sells = !indoors && (pose == CrowdPose.Keeping || pose == CrowdPose.AtWork && Sells(p.trade)),
     };
 
@@ -157,7 +165,7 @@ public sealed class LivingCity : ILivingPlace
             long beat = (long)System.Math.Floor(shifted);
             into.Add(new LivingTalk.Speaker
             {
-                id = f.who.index, at = Up(f.at, f.pose == CrowdPose.Sitting ? 1.1f : 1.5f), person = f.who, mouth = MouthOf(f.who), beat = beat, into = (float)(shifted - beat) * Turn,
+                id = f.who.index, at = Over(f.who, f.at, f.pose == CrowdPose.Sitting ? 1.1f : 1.5f), person = f.who, mouth = MouthOf(f.who), beat = beat, into = (float)(shifted - beat) * Turn,
                 speaks = Seeded.Unit(Seed, f.who.index, (int)(beat % 1000003), LivingTalk.Salt + 2) < SpeakShare,
             });
         }
