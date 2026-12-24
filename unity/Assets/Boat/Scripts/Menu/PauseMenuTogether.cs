@@ -27,7 +27,7 @@ public partial class PauseMenu
         if (net.StartsLike != null) items.Add((SameWorld.StartAgain, () => StartLike(net.StartsLike, net.JoiningTo)));
         items.Add(("Host", net.HostOnline));
         items.Add(("Host on this network", net.Host));
-        items.Add((MenuWords.JoinWithCode, () => { page = Page.Code; aimed = -1; }));
+        items.Add((MenuWords.JoinWithCode, AskCode));
         if (joinCode.Trim().Length > 0) items.Add((MenuWords.JoinTyped(joinCode), () => JoinTyped(net)));
     }
 

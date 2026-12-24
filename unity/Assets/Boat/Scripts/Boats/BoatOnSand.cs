@@ -9,6 +9,7 @@ public sealed class BoatOnSand
 
     readonly Boat boat;
     readonly PulledUp rules;
+    readonly bool anothersFloat;
     readonly Dictionary<object, (Vector2 way, float until)> hands = new();
     readonly List<object> open = new();
     static readonly List<IslandPlan> near = new();
@@ -22,10 +23,11 @@ public sealed class BoatOnSand
     {
         this.boat = boat;
         rules = new PulledUp(boat.design);
+        anothersFloat = boat.TryGetComponent(out LashedAtStart _);
         seaAt = p => asked.HeightAt(new Vector3(p.x, 0f, p.y));
     }
 
-    public bool Able => PulledUp.On && PulledUp.Can(boat.design);
+    public bool Able => PulledUp.On && PulledUp.Can(boat.design) && !anothersFloat;
     public bool Still => held && !boat.remote;
     public bool LiesUp => boat.remote ? toldUp : rules.Now == PulledUp.Lies.Up;
     public bool GoesRound => round != null;

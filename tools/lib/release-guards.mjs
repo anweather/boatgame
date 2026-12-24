@@ -6,7 +6,7 @@ import { mainBranch, remote } from './branches.mjs';
 
 export const stampName = 'build-stamp.json';
 export const releaseBranches = [mainBranch];
-export const madeFrom = ['unity/Assets', 'unity/Packages', 'unity/ProjectSettings', 'docs/play/terms.txt', 'tools/make/licences', 'tools/make/licences.mjs', 'tools/make/terms.mjs'];
+export const madeFrom = ['unity/Assets', ':(exclude)unity/Assets/*.md', 'unity/Packages', 'unity/ProjectSettings', 'docs/play/terms.txt', 'tools/make/licences', 'tools/make/licences.mjs', 'tools/make/terms.mjs'];
 
 export const gitIn = (repo) => (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
