@@ -944,6 +944,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterKit.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterWorks.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltShops.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltStreetKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltThingsForSale.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltThingsToSleepIn.cs"             Module="islandmaker" />
