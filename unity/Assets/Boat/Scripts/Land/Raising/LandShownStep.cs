@@ -40,7 +40,9 @@ public sealed partial class LandShownStep : RaisingStep
             if (!again && !shade.Turned(light) && (eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
             looked = eye;
             shade = new ShadeThrown(eye - centre, light);
-            foreach (var s in squares) Show(s, eye - centre, hills != null && hills.Hides(s.of.lo + centre, s.of.hi + centre));
+            if (again)
+                for (int k = 0; k < squares.Count; k++) hidden[k] = hills != null && hills.Hides(squares[k].of.lo + centre, squares[k].of.hi + centre);
+            for (int k = 0; k < squares.Count; k++) Show(squares[k], eye - centre, hidden[k]);
             foreach (var j in joins) j.Hand();
         }
 
