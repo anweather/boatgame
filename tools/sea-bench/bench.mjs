@@ -433,16 +433,21 @@ export function draw(v) {
       for (const [mesh, count, ground] of [['raft', raft, 0], ['bed', bed, 1]])
         if (count) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: ground }, outputs: [into], depth: deep, draw: { mesh, count } });
     };
+    const metFile = join(folder, 'sea/crossing.json'), met = existsSync(metFile) ? JSON.parse(readFileSync(metFile, 'utf8')) : null;
+    if (met) seq.lines.push('mesh met met-vertices.bin met-triangles.bin');
+    const drawnMet = (into, deep) => met && seq.step('met.vert.spv', 'met', reflects.met, { globals: g, outputs: [into], depth: deep, draw: { mesh: 'met', count: met.met } });
     const drawnLand = (into, deep) => land && seq.step('land.vert.spv', 'land', reflects.land, { globals: g, outputs: [into], depth: deep, draw: land.draw, images: { ...land.images, _CloudShadowTex: 'shadows', _BenchProbe: 'probe' } });
     if (land) land.cast(reflects);
     const craft = v.craft && craftIn({ run, t, seq, craft: v.craft, globals: g, behind: behind.globals, sun, eye: sea.globals._WorldSpaceCameraPos, cam, width: wide, height: high });
     backdrop('lit');
     drawnLand('lit', 'deep');
-    if ((land || v.under || craft) && !shore) {
+    drawnMet('lit', 'deep');
+    if ((land || v.under || craft || met) && !shore) {
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
       backdrop('solid');
       drawnLand('solid', 'solidDeep');
+      drawnMet('solid', 'solidDeep');
       if (craft) craft.draw('solid', 'solidDeep');
       else if (v.under) beside('solid', 'solidDeep');
     }
@@ -462,7 +467,7 @@ export function draw(v) {
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, false, v.craft?.boat === 'ship');
     if (!v.dry) seq.step(drawnBy.vert, drawnBy.name, drawnBy.reflect, {
       globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
-      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
+      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
     if (!craft) beside('lit', 'deep');
     land?.falls(reflects, g, 'lit', 'deep');
@@ -531,7 +536,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs', 'craft-half']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs', 'craft-half', 'gust', 'crossing', 'crossing-bearing', 'crossing-metres', 'crossing-turn', 'isles']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }
