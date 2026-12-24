@@ -9,3 +9,15 @@
 6. A save is version 46 in two lines for two things (a wet parcel, the waiting first day). Make it 47 and let a test read both kinds of 46.
 7. Red in stack/1224-after: RaisedTheSameTests (the kept prints of 20 seeds). Nobody plays yet, so home may change, but nobody has said which commit moved it. Find it in ten minutes by the bench if you can, take new prints, and write the reason beside them.
 8. **Write it down where the next one looks** (the topic file on shaders in unity/docs/, and one line in unity/CLAUDE.md's gotchas): Unity's older compiler refuses what the newer one does not see: a nested [branch] with a sample (X3524); a function's result used in the same breath in a browser; and "source component not initialized" (X8000) when a struct is kept in a static from call to call and filled under a [branch] in a loop. First values do not help; ask for the thing anew each time, or keep single numbers. It fails on the Mac too (the same compiler stands before Metal), so a shader is done only when `unity-compile --shaders` has asked the older one with both machines' defines. If the tool asks it for D3D11 only: add the Mac's defines to it, with a test.
+
+# From the one who joined: what was still open at the close (1b491c98d), answered at 14:45 (UTC-7)
+
+No code and no asset changed after the close; the gate may go on.
+
+- **RED on the new rock.bin: `NoStoneInTheAirTests.TheEveningDoorStandsAndItsStonesLie`.** One piece of 1,221 m3 at the foot of the great arch, (-311.6, -2.2, -58.1), has no hold: its middle is 2 m under the water. The rock before did not have it, nor has the Door's own bake (58654a353). The bake let it by, for
+  `DoorHold.Loosed` looks only at pieces up to 500 m3 (`MostSeen`). Drawn from three places on the water with the experiment's own pictures nothing hangs: the arch goes down into the sea. To mend it is another bake, which the cliffs' join needs anyway: raise `MostSeen`, or join what hangs under the sea to the bed, first.
+- The other small cases of that test pass. Every island of the plain set had no answer in 50 minutes.
+- **RED before this round too**, both of islandmaker: `ALooksColourIsItsPaintingsMean` (the stilt town's two colours, the white blocks and the cliff rock are not their paintings' mean) and `APlaceIsOneLineInOneFile` (tools/kit-bench/Meshes/Program.cs names NearVillageMade, since 871fb5e1e). Nothing they read changed this evening. The rest of
+  islandmaker did not end in 25 minutes; no other failure was shown.
+- **Windows' older compiler:** the sea passes in eleven forms, with every look, by night with the lamp, at low detail, from high and past a hull, two of them with the Mac's words; the houses, the sail and the grass pass with both machines' words, the first two in few keyword sets.
+- Pass: life 146, sound 252, measure 73, look 140, boats 581, the voyages 3.
