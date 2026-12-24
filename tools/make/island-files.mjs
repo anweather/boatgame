@@ -2,14 +2,14 @@
 // The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder to see that nothing is worked out anew. Run after build.mjs and before release.mjs, on each platform for its own build: the files are named by the build's own code, so another build's are not found and are worked out as before.
 import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { homedir } from 'node:os';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { companyOf, here, normalGame, startGame } from '../lib/machine.mjs';
+import { here, normalGame, startGame } from '../lib/machine.mjs';
 
 const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings]
   --build <folder>  the built game's folder (default this machine's build)
-  --cache <folder>  where the game writes them (default: IslandCache/rock beside Boat.exe; on the Mac in the player's Caches; the log's "ISLANDS kept in" line says)
+  --cache <folder>  where the game writes them (default: IslandCache/rock beside Boat.exe; on the Mac under the game's name in the temporary files; the log's "ISLANDS kept in" line says)
   --paintings       only the kit's paintings (StreamingAssets/Paintings), not the islands' files
 What the player's own folder held is put back when it is done.`;
 
@@ -20,8 +20,8 @@ export const shippedIn = (folder, platform = process.platform) => (platform === 
   ? path.join(folder, 'Boat.app', 'Contents', 'Resources', 'Data', 'StreamingAssets', 'IslandCache')
   : path.join(folder, 'Boat_Data', 'StreamingAssets', 'IslandCache'));
 
-export const cacheOf = (folder, platform = process.platform, home = homedir()) => (platform === 'darwin'
-  ? path.join(home, 'Library', 'Caches', companyOf(), 'Boat', 'IslandCache', 'rock')
+export const cacheOf = (folder, platform = process.platform, temporary = tmpdir(), game = here.settings.domain) => (platform === 'darwin'
+  ? path.join(temporary, game, 'IslandCache', 'rock')
   : path.join(folder, 'IslandCache', 'rock'));
 
 export function filesIn(folder) {

@@ -71,6 +71,10 @@ function painted(t, kind) {
   return { kept, shipped, run: () => shipPaintings({ start: () => spawn(process.execPath, ['-e', painter, kept, kind], { stdio: 'ignore' }), kept, shipped, mostMs: 2500 }) };
 }
 
+test('a Mac keeps them where Unity says the game keeps what is temporary, under its own name', () => {
+  assert.equal(cacheOf('/builds', 'darwin', '/var/folders/x/T', 'com.somebody.boat'), path.join('/var/folders/x/T', 'com.somebody.boat', 'IslandCache', 'rock'));
+});
+
 test("every painting made is in the build, and the player's own are back where they were", async (t) => {
   const { kept, shipped, run } = painted(t, 'paints');
   mkdirSync(path.join(kept, 'mine'), { recursive: true });
