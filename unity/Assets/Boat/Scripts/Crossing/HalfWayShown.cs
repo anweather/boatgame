@@ -165,7 +165,7 @@ public sealed class HalfWayShown : MonoBehaviour
 
     static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
-    static Boat Named(string name)
+    public static Boat Named(string name)
     {
         if (string.IsNullOrEmpty(name)) return null;
         foreach (var b in Every<Boat>.All)
@@ -173,7 +173,7 @@ public sealed class HalfWayShown : MonoBehaviour
         return null;
     }
 
-    static Vector3 SternOf(Boat boat)
+    public static Vector3 SternOf(Boat boat)
     {
         BoatDesign design = boat.design;
         return boat.transform.TransformPoint(new Vector3(0f, boat.Floor + 0.2f, -design.length * 0.5f));
