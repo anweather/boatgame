@@ -76,9 +76,9 @@ test('what is new is told from what was there', () => {
 });
 
 test('what is said outside the game counts as used: a scene, a tool, a string, and apart from them the tests', () => {
-  const files = new Map([['unity/Assets/a.unity', '  m_Script: {fileID: 1, guid: 0123456789abcdef0123456789abcdef, type: 3}\n  shownFar: 1\n'], ['tools/t.mjs', "run('Sea.Go')"], ['core/Tests.Sea/T.cs', 'Sea.Still();'], [B + 'Sea/S.cs', 'Send("Struck");']]);
+  const files = new Map([['unity/Assets/a.unity', '  m_Script: {fileID: 1, guid: 0123456789abcdef0123456789abcdef, type: 3}\n  shownFar: 1\n'], ['tools/t.mjs', "run('return Sea.Go + Sea.Hooks')"], ['core/Tests.Sea/T.cs', 'Sea.Still();'], [B + 'Sea/S.cs', 'Send("Struck");']]);
   const { said, saidByTests, guids } = spokenOf(files);
-  assert.ok(['shownFar', 'Go', 'Struck'].every((n) => said.has(n)));
+  assert.ok(['shownFar', 'Go', 'Hooks', 'Struck'].every((n) => said.has(n)));
   assert.ok(saidByTests.has('Still') && !said.has('Still'));
   assert.ok(guids.has('0123456789abcdef0123456789abcdef'));
 });

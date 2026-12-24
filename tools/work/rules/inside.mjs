@@ -168,7 +168,7 @@ export function spokenOf(files) {
       for (const m of scanned(text).code.matchAll(/[A-Za-z_]\w*/g)) into.add(m[0]);
     } else if (path.startsWith('tools/')) {
       if (path.endsWith('.cs')) for (const m of scanned(text).code.matchAll(/[A-Za-z_]\w*/g)) spoken.add(m[0]);
-      else for (const m of text.matchAll(/[.'"`]([A-Za-z_]\w*)\b|\b([A-Z]\w*)\./g)) spoken.add(m[1] ?? m[2]);
+      else for (const m of text.matchAll(/(?<=[.'"`])[A-Za-z_]\w*|\b[A-Z]\w*(?=\.)/g)) spoken.add(m[0]);
     }
   }
   return { said: spoken, saidByTests, guids };

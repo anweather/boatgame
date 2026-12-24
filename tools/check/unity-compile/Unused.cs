@@ -127,7 +127,7 @@ static class Unused
         {
             made.WithType = Implements(symbol) || Attributed(symbol) && !symbol.IsStatic || unity && Messages.Contains(symbol.Name) || ByShape.Contains(symbol.Name)
                 || symbol is IMethodSymbol { MethodKind: MethodKind.StaticConstructor or MethodKind.Destructor or MethodKind.UserDefinedOperator or MethodKind.Conversion } || symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters.Length: 0 }
-                || symbol.ContainingType.TypeKind == TypeKind.Enum;
+                || symbol is IPropertySymbol { IsIndexer: true } || symbol.ContainingType.TypeKind == TypeKind.Enum;
             made.Root = Attributed(symbol) && symbol.IsStatic;
             made.Shape = symbol is IFieldSymbol && (type.GetAttributes().Any(a => a.AttributeClass?.Name is "StructLayoutAttribute" or "SerializableAttribute") || Attributed(symbol) || symbol is IFieldSymbol { IsConst: true });
         }
