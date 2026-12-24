@@ -71,21 +71,19 @@ public sealed class SpireCliffs : IBrokenRock, IBeddedRock
         var piece = new CliffPiece { key = key, raw = skin.tris.Count / 3, lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
         var part = new RockPart();
         var place = new int[skin.at.Count];
+        int Placed(int v)
+        {
+            if (place[v] > 0) return place[v] - 1;
+            var p = skin.at[v];
+            var way = Out(p, Mathf.Min(0.5f, cell * 0.3f));
+            part.corners.Add(new CliffPiece.Corner { at = p, way = CliffPiece.Packed(way), look = Look(p, way) });
+            place[v] = part.corners.Count;
+            return place[v] - 1;
+        }
         for (int t = 0; t < skin.tris.Count; t += 3)
         {
             if (Under(skin.at[skin.tris[t]]) && Under(skin.at[skin.tris[t + 1]]) && Under(skin.at[skin.tris[t + 2]])) continue;
-            for (int c = 0; c < 3; c++)
-            {
-                int v = skin.tris[t + c];
-                if (place[v] == 0)
-                {
-                    var p = skin.at[v];
-                    var way = Out(p, Mathf.Min(0.5f, cell * 0.3f));
-                    part.corners.Add(new CliffPiece.Corner { at = p, way = CliffPiece.Packed(way), look = Look(p, way) });
-                    place[v] = part.corners.Count;
-                }
-                part.tris.Add(place[v] - 1);
-            }
+            for (int c = 0; c < 3; c++) part.tris.Add(Placed(skin.tris[t + c]));
         }
         met = key.level is CliffKey.Feet or CliffKey.Near ? Solid(key, part) : null;
         part.curtain = part.tris.Count;
@@ -125,16 +123,7 @@ public sealed class SpireChunks : RockChunks
     public SpireChunks(SpireCliffs of)
     {
         var isle = of.isle;
-        var asked = new HashSet<CliffKey>();
-        float size = CliffKey.CellOf(CliffKey.Coarsest) * GorgeSkin.Cells;
-        foreach (var s in isle.spires)
-            foreach (var b in s.blades)
-            {
-                float off = b.Reaches + 6f;
-                for (int x = Mathf.FloorToInt((b.at.x - off) / size); x <= Mathf.FloorToInt((b.at.x + off) / size); x++)
-                    for (int z = Mathf.FloorToInt((b.at.y - off) / size); z <= Mathf.FloorToInt((b.at.y + off) / size); z++)
-                        for (int y = Mathf.FloorToInt((Lowest(of, x * size, z * size, size) - 8f) / size); y <= Mathf.FloorToInt((b.top + 12f) / size); y++) asked.Add(new CliffKey(0, x, y, z));
-            }
+        var asked = new HashSet<CliffKey>(isle.spires.SelectMany(s => s.blades).SelectMany(b => Round(of, b)));
         var town = isle.Great ? PeakChunks.Lists(new Vector3(SpireIsle.TownHalf, -SpireIsle.TownHigh, SpireIsle.TownHalf), CliffKey.Finest) : null;
         for (int level = 0; level < CliffKey.Levels; level++)
         {
@@ -144,12 +133,20 @@ public sealed class SpireChunks : RockChunks
             LowWork.For(0, tried.Length, k => meets[k] = GorgeSkin.Meets(isle.Rock, tried[k].Lo, tried[k].Size));
             var found = tried.Where((_, k) => meets[k]).ToList();
             List(level, found);
-            asked = new HashSet<CliffKey>();
             if (level == CliffKey.Finest) break;
-            var parted = town == null ? new HashSet<CliffKey>() : new HashSet<CliffKey>(town[level + 1].Select(k => k.Coarser));
-            foreach (var key in found)
-                if (parted.Contains(key) || Reached(of, key))
-                    for (int c = 0; c < 8; c++) asked.Add(key.Finer(c));
+            var parted = new HashSet<CliffKey>(town == null ? new List<CliffKey>() : town[level + 1].ConvertAll(k => k.Coarser));
+            asked = new HashSet<CliffKey>(found.Where(key => parted.Contains(key) || Reached(of, key)).SelectMany(key => Enumerable.Range(0, 8).Select(key.Finer)));
+        }
+    }
+
+    static IEnumerable<CliffKey> Round(SpireCliffs of, SpireBlade b)
+    {
+        float size = CliffKey.CellOf(CliffKey.Coarsest) * GorgeSkin.Cells, off = b.Reaches + 6f;
+        int x0 = Mathf.FloorToInt((b.at.x - off) / size), z0 = Mathf.FloorToInt((b.at.y - off) / size), wide = Mathf.FloorToInt((b.at.x + off) / size) - x0 + 1, deep = Mathf.FloorToInt((b.at.y + off) / size) - z0 + 1;
+        for (int k = 0; k < wide * deep; k++)
+        {
+            int x = x0 + k % wide, z = z0 + k / wide;
+            for (int y = Mathf.FloorToInt((Lowest(of, x * size, z * size, size) - 8f) / size); y <= Mathf.FloorToInt((b.top + 12f) / size); y++) yield return new CliffKey(CliffKey.Coarsest, x, y, z);
         }
     }
 

@@ -1,7 +1,6 @@
 // An island of spires (brief 406) for the sea bench, the game's own: its ground as its plan holds it (MadeGround's heights and looks), its spires as SpireCliffs cuts them, coarse far off and fine by the eye, a stand-in wood near by; and its numbers: `spires <size> <seed>` prints them, `spires-land <folder> <size> <seed> <x> <z> <eye x> <eye up> <eye z>` writes what is drawn for one eye (metres from the island's middle), `spires-outline <file.pgm> <size> <seed> <degrees from the landing>` its outline by plain light in a few seconds.
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -42,9 +41,7 @@ public sealed class SpiresDrawn
 
     public static int Numbers(SpireSize size, int seed)
     {
-        var clock = Stopwatch.StartNew();
         var made = new SpiresDrawn(size, seed, Vector2.zero);
-        double grounds = clock.Elapsed.TotalSeconds;
         var isle = made.isle;
         Console.WriteLine($"{size} {seed}: peak {isle.peak:0} m, land to {isle.reach:0} m, square {isle.half * 2f:0} m in steps of {made.step:0.0}, massif {isle.massif:0} m, landing {isle.landingBearing:0} at {isle.landing.magnitude:0} m, ridges {isle.longBearing:0} and {isle.steepBearing:0}");
         foreach (var g in isle.spires.GroupBy(s => s.stand)) Console.WriteLine($"  {g.Key}: {g.Count()}, high {string.Join(" ", g.Select(s => s.High.ToString("0")).OrderByDescending(s => float.Parse(s)))}, times as high as thick {g.Min(s => s.Ratio):0.0} to {g.Max(s => s.Ratio):0.0}");
@@ -57,14 +54,13 @@ public sealed class SpiresDrawn
                 Console.WriteLine($"  {CliffKey.CellOf(level)} m: {keys.Count} pieces, made when near");
                 continue;
             }
-            clock.Restart();
             var pieces = new CliffPiece[keys.Count];
             LowWork.For(0, keys.Count, k => pieces[k] = made.rock.Piece(keys[k], out _));
             long bytes = pieces.Sum(p => (long)p.Bytes), t = pieces.Sum(p => (long)p.Triangles);
             (kept, tris) = (kept + bytes, tris + t);
-            Console.WriteLine($"  {CliffKey.CellOf(level)} m: {keys.Count} pieces, {t} triangles, {bytes / 1048576.0:0.0} MB, {clock.Elapsed.TotalSeconds:0.0} s, most corners {pieces.Max(p => p.rock.corners.Length)}");
+            Console.WriteLine($"  {CliffKey.CellOf(level)} m: {keys.Count} pieces, {t} triangles, {bytes / 1048576.0:0.0} MB, most corners {pieces.Max(p => p.rock.corners.Length)}");
         }
-        Console.WriteLine($"  ground {made.n} a side, {made.n * (long)made.n * 22 / 1048576.0:0.0} MB kept, made with the pieces' list in {grounds:0.0} s; rock kept {kept / 1048576.0:0.0} MB");
+        Console.WriteLine($"  ground {made.n} a side, {made.n * (long)made.n * 22 / 1048576.0:0.0} MB kept; rock kept {kept / 1048576.0:0.0} MB");
         return 0;
     }
 

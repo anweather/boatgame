@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // An island of spires as the islands' world is handed it (brief 406): its ground, its middle on the sea, how far its square and its land go, how fine its grid is, how high its highest spire stands.
@@ -7,4 +8,9 @@ public sealed class SpireStood
     public IMadeGround ground;
     public Vector2 centre;
     public float half, reach, step, peak;
+}
+
+public interface ISpiresStood
+{
+    List<SpireStood> Stood(int worldSeed);
 }

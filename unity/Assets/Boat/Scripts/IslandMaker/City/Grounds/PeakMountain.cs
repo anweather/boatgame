@@ -128,7 +128,7 @@ public sealed class PeakMountain : ITestGround
 
     public float Height(float x, float z) => Mathf.Max(Slopes(x, z), Sea + Needles(x, z));
 
-    static float Slopes(float x, float z)
+    public static float Slopes(float x, float z)
     {
         float massif = Sea + Massif(x, z), behind = z - PeakRock.Face(x) - Behind, beside = x - PeakRock.WestAt - Behind + 1.6f * Mathf.Max(0f, z - 260f);
         float out_ = Mathf.Max(Mathf.SmoothStep(0f, 1f, (x - EastFrom) / EastOver), Mathf.SmoothStep(0f, 1f, (z - 262f) / 60f) * Mathf.Clamp01((130f - x) / 50f)), steep = Mathf.Lerp(400f, 2.1f, out_);

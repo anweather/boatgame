@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A world's islands of spires made and handed to the islands' plan (brief 406), each with its rock and its shape from afar: their places by SpirePlaces on what already stands in that world, their ground a made island's (MadeGround, so its sand, wood and stone are the island maker's looks), their spires a rock of their own (SpireCliffs). An island is worked out when it is first asked for; the plan of where they stand is kept by the world's seed.
-public sealed class SpireIslesHanded
+public sealed class SpireIslesHanded : ISpiresStood
 {
     public sealed class Isle
     {
@@ -20,7 +21,7 @@ public sealed class SpireIslesHanded
         public SpireIsle Shape => shape.Value;
         public MadeGround Ground => ground.Value;
         public Vector2 LandingInWorld => place.centre + Shape.landing;
-        public RockHanded Rock => new(Ground, (heights, n, step, half) => new SpireCliffs(Shape, heights, n, step, half), CliffLook.Peak);
+        public RockHanded Rock => new(Ground, (heights, n, step, half) => new SpireCliffs(Shape, heights, n, step, half), CliffLook.Peak) { far = () => SpireFar.Of(Shape) };
         public TownSpot Seats(TownSpot spot) => new(spot.key, place.centre, spot.size, Shape.half - spot.size * 0.5f, spot.sea);
 
         public SpireStood Stood => new() { seed = place.seed % 1000, ground = Ground, centre = place.centre, half = Shape.half, reach = Shape.reach, step = SpireLand.Step(Shape), peak = Shape.peak };
@@ -57,25 +58,22 @@ public sealed class SpireIslesHanded
 
     public Isle Under(IMadeGround ground)
     {
-        lock (made)
-            foreach (var some in made.Values)
-                foreach (var isle in some)
-                    if (ReferenceEquals(isle.Ground, ground)) return isle;
-        return null;
+        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => ReferenceEquals(isle.Ground, ground));
+    }
+
+    public List<SpireStood> Stood(int worldSeed)
+    {
+        var all = Of(worldSeed);
+        var stood = new SpireStood[all.Count];
+        LowWork.For(0, all.Count, k => stood[k] = all[k].Stood);
+        return new List<SpireStood>(stood);
     }
 
     public void HandIn()
     {
-        Current = this;
         RockHanded.Beside(ground => Under(ground)?.Rock);
-        world.StandSpires(seed =>
-        {
-            var all = Of(seed);
-            var stood = new SpireStood[all.Count];
-            LowWork.For(0, all.Count, k => stood[k] = all[k].Stood);
-            return new List<SpireStood>(stood);
-        });
+        world.StandSpires(this);
     }
 
-    public static SpireIslesHanded Current { get; private set; }
+    public static SpireIslesHanded Current => IslandWorld.Current.SpiresFrom as SpireIslesHanded;
 }

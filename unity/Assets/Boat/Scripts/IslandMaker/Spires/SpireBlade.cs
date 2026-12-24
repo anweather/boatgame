@@ -1,18 +1,20 @@
 using UnityEngine;
 
-// One blade of a spire (brief 406): a needle of rock as a solid, for a height map cannot hold one that overhangs. It stands on upright joints, longer along them than across, narrows as Narrows says, leans a little as it rises and ends in a slanting edge; its faces are broken by its own beds and cracks. Metres from the island's middle, x east, y up from the sea, z north. Inside is above nought, about as many metres as to the nearest face. Plain sums, any thread.
+// One blade of a spire (brief 406): a needle of rock as a solid, for a height map cannot hold one that overhangs. It stands on upright joints, longer along them than across, narrows as Narrows says but never under Tip, or the coarsest skin would lose its end and leave stones in the air, leans a little as it rises and ends in a slanting edge; its faces are broken by its own beds and cracks. Metres from the island's middle, x east, y up from the sea, z north. Inside is above nought, about as many metres as to the nearest face. Plain sums, any thread.
 public readonly struct SpireBlade
 {
-    public const float Buried = 0.12f, ThickAtHalf = 0.53f, Along = 1.28f, Across = 0.8f, Corners = 3f, Widest = 1.6f, Breaks = 0.3f;
+    public const float Buried = 0.12f, ThickAtHalf = 0.53f, FinAlong = 1.28f, FinAcross = 0.8f, Corners = 3f, Widest = 1.6f, Breaks = 0.3f, Tip = 3.1f, Slimmest = 6.3f;
 
     static readonly float[] Ups = { -1f, 0f, 0.08f, 0.32f, 0.6f, 0.82f, 0.94f, 1f }, Rounds = { 1.6f, 1f, 0.84f, 0.68f, 0.44f, 0.23f, 0.08f, 0f };
 
     public readonly Vector2 at, lean;
-    public readonly float foot, top, round, cos, sin, slant;
+    public readonly float foot, top, round, cos, sin, slant, along, across;
     public readonly int salt;
 
-    public SpireBlade(Vector2 at, float foot, float top, float round, float turn, Vector2 lean, float slant, int salt)
+    public SpireBlade(Vector2 at, float foot, float top, float round, float turn, Vector2 lean, float slant, int salt, float along = FinAlong, float across = FinAcross)
     {
+        this.along = along;
+        this.across = across;
         this.at = at;
         this.foot = foot;
         this.top = top;
@@ -28,7 +30,7 @@ public readonly struct SpireBlade
 
     public float Thick => 2f * round * ThickAtHalf;
 
-    public float Reaches => round * Widest * Along + lean.magnitude;
+    public float Reaches => round * Widest * Mathf.Max(along, across) + lean.magnitude;
 
     public static float Narrows(float up)
     {
@@ -47,12 +49,12 @@ public readonly struct SpireBlade
     public float Inside(Vector3 p, bool plain = false)
     {
         var axis = AxisAt(p.y);
-        float x = p.x - axis.x, z = p.z - axis.y, a = (x * cos + z * sin) / Along, b = (-x * sin + z * cos) / Across;
+        float x = p.x - axis.x, z = p.z - axis.y, a = (x * cos + z * sin) / along, b = (-x * sin + z * cos) / across;
         float off = Mathf.Pow(Mathf.Pow(Mathf.Abs(a), Corners) + Mathf.Pow(Mathf.Abs(b), Corners), 1f / Corners), up = (p.y - foot) / High;
         float over = p.y - top - slant * a;
-        if (off > round * 2f + 30f || over > 40f) return -Mathf.Max(off - round * Widest, over) * Across;
-        float inside = (round * Narrows(up + slant * a / High) - off) * Across;
-        return plain || Mathf.Abs(inside) > Breaks * round + 3f ? inside : inside + Broken(p, a, b, off);
+        if (off > round * 2f + 30f || over > 40f) return -Mathf.Max(off - round * Widest, over) * across;
+        float wide = Mathf.Max(round * Narrows(up + slant * a / High), Tip), inside = Mathf.Min((wide - off) * across, -over);
+        return plain || Mathf.Abs(inside) > Breaks * round + 3f ? inside : inside + Broken(p, a, b, off) * Mathf.Clamp01((wide - Tip) / (0.3f * round) + 0.15f);
     }
 
     float Broken(Vector3 p, float a, float b, float off)

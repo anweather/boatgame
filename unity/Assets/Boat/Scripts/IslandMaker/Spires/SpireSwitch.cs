@@ -3,7 +3,7 @@ public static class SpireSwitch
 {
     public const string Asked = "-spire-isles", StartFlag = "-spire-start";
 
-    public static bool On { get; set; } = CommandLine.Has(Asked);
+    public static readonly bool On = CommandLine.Has(Asked);
 
     public static SpireSize? StartOf(string[] given)
     {

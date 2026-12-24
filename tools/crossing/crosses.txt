@@ -327,6 +327,8 @@ IslandMaker/SeaWay.cs
 IslandMaker/Sights.cs
 IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
+IslandMaker/Spires/SpireBlade.cs
+IslandMaker/Spires/SpireSizes.cs
 IslandMaker/TrailsToViews.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
@@ -436,6 +438,7 @@ LandPlan/ScarFalls.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
+LandPlan/SpireStood.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs

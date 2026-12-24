@@ -19,7 +19,10 @@ public sealed class SailToTheSpires : MonoBehaviour
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    static SailToTheSpires here;
+    static SailToTheSpires Here => FindAnyObjectByType<SailToTheSpires>();
+
+    public static MountainCloud Clouds(SpireIslesHanded.Isle isle) => MountainCloud.Of(isle.place.centre, isle.Shape.reach, isle.Shape.Highest);
+
     bool arriving;
     float dark;
 
@@ -27,9 +30,9 @@ public sealed class SailToTheSpires : MonoBehaviour
     static void PlaceRows()
     {
         if (!Stands) return;
-        IslandFar.Beside = SpireFar.Of;
         MenuRows.Place(Rows, true, add =>
         {
+            var here = Here;
             if (here == null || here.arriving || Castaway.Instance == null || !Castaway.Instance.CanSkip) return;
             foreach (SpireSize size in System.Enum.GetValues(typeof(SpireSize)))
             {
@@ -42,7 +45,7 @@ public sealed class SailToTheSpires : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!Stands || here != null || Islands.Instance == null) return;
+        if (!Stands || Here != null || Islands.Instance == null) return;
         var go = new GameObject("Sail to the spires");
         SceneManager.MoveGameObjectToScene(go, SceneManager.GetActiveScene());
         go.AddComponent<SailToTheSpires>();
@@ -50,14 +53,8 @@ public sealed class SailToTheSpires : MonoBehaviour
 
     void Awake()
     {
-        here = this;
         arriving = StartsHere;
         dark = arriving ? 1f : 0f;
-    }
-
-    void OnDestroy()
-    {
-        if (here == this) here = null;
     }
 
     IEnumerator Start()
@@ -98,7 +95,7 @@ public sealed class SailToTheSpires : MonoBehaviour
             }
             if (to.Shape.Great && theSky.Here && theSky.InScene.Mountain == null)
             {
-                var clouds = LowWork.Run(() => SpireFar.Clouds(to));
+                var clouds = LowWork.Run(() => Clouds(to));
                 while (!clouds.IsCompleted) yield return null;
                 theSky.InScene.Raise(clouds.Result);
             }

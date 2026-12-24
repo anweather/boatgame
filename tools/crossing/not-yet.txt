@@ -118,7 +118,6 @@ City/Game/Animals/VillageBeastsHands.cs
 City/Game/Animals/YardGround.cs
 City/Game/AshoreWay.cs
 City/Game/BoardStands.cs
-City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CapTownAlive.cs
 City/Game/CapWayGround.cs
@@ -791,6 +790,10 @@ IslandMaker/Places/TemplePlace.cs
 IslandMaker/SeaWays.cs
 IslandMaker/ShipAccess.cs
 IslandMaker/SitePlanner.cs
+IslandMaker/Spires/SpireIsle.cs
+IslandMaker/Spires/SpireLand.cs
+IslandMaker/Spires/SpirePlaces.cs
+IslandMaker/Spires/SpireSwitch.cs
 IslandMaker/SquareStairs.cs
 IslandMaker/StairBed.cs
 IslandMaker/StreetBedLaying.cs
@@ -874,6 +877,7 @@ Land/Raising/RocksStepMade.cs
 Land/Raising/SkyOpenStepMade.cs
 Land/Raising/TroddenBitsStepMade.cs
 Land/Raising/WaterfallStepMade.cs
+Land/RockFar.cs
 Land/ShrineShape.cs
 Land/StartHold.cs
 Land/Strewn.cs
@@ -1074,6 +1078,9 @@ MadeIslands/NewHomeLaid.cs
 MadeIslands/Outlook.cs
 MadeIslands/PlannedSettlementGround.cs
 MadeIslands/SongCities.cs
+MadeIslands/SpireCliffs.cs
+MadeIslands/SpireFar.cs
+MadeIslands/SpireIslesHanded.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TroddenGiven.cs
 MadeIslands/ValleyIsleDress.cs

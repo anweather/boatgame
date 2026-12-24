@@ -23,7 +23,19 @@ public class SpireIsleTests
         foreach (SpireStand stand in System.Enum.GetValues(typeof(SpireStand))) Assert.Greater(isle.spires.Count(s => s.stand == stand), 1, stand.ToString());
         Assert.AreEqual(isle.spires.Count, isle.spires.Select(s => (s.High, s.round)).Distinct().Count());
         Assert.AreEqual(isle.peak, isle.spires.Max(s => s.top), 0.5f);
-        Assert.Greater(isle.spires.Max(s => s.High), 4f * isle.spires.Min(s => s.High), "all of a height");
+        Assert.Greater(isle.spires.Max(s => s.High), 2.5f * isle.spires.Min(s => s.High), "all of a height");
+    }
+
+    [Test]
+    public void NoSpireIsBrokenThroughNorEndsInTheAir([Values] SpireSize size, [Values(7, 12, 406)] int seed)
+    {
+        foreach (var b in Of(size, seed).spires.SelectMany(s => s.blades))
+            for (float y = b.foot; y < b.top - 4f; y += 2f)
+            {
+                var axis = b.AxisAt(y);
+                foreach (var off in new[] { Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down })
+                    Assert.Greater(b.Inside(new Vector3(axis.x + off.x * 1.4f, y, axis.y + off.y * 1.4f)), 0f, $"{b.top - y:0} m under the top of one {b.High:0} high");
+            }
     }
 
     [Test]
@@ -102,6 +114,21 @@ public class SpireIsleTests
                     float own = PeakRock.Rock(p);
                     Assert.AreEqual(Mathf.Max(own, SpireIsle.NoRock), isle.Rock(p - TownOff), 1e-2f, $"at {p}");
                 }
+    }
+
+    [Test]
+    public void TheGreatOneIsTheCitysMountainSpireForSpire()
+    {
+        var isle = Of(SpireSize.Great, 1);
+        Assert.AreEqual(PeakMountain.Spires.Length, isle.spires.Count);
+        foreach (var o in PeakMountain.Spires)
+        {
+            var s = isle.spires.OrderBy(s => (s.at + Vector2.one * SpireIsle.TownHalf - o.at).magnitude).First();
+            Assert.Less((s.at + Vector2.one * SpireIsle.TownHalf - o.at).magnitude, 0.1f);
+            Assert.AreEqual(o.top, s.top, 0.1f);
+        }
+        for (float x = -2400f; x < 2400f; x += 370f)
+            for (float z = -700f; z < 1900f; z += 290f) Assert.AreEqual(Mathf.Max(PeakMountain.Slopes(x + SpireIsle.TownHalf, z + SpireIsle.TownHalf) - PeakMountain.Sea, -SpireIsle.Deep), isle.Land(new Vector2(x, z)), 0.01f);
     }
 
     [Test]

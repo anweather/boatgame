@@ -710,6 +710,7 @@
     <Compile Include="$(Game)Land/IslandPlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/ForestStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/DoorFar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RockFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PalmStandLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/CayStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/PlantsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
@@ -976,6 +977,7 @@
     <Compile Include="$(Game)IslandMaker/Spires/*.cs" Link="Game/IslandMaker/Spires/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SpireStood.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/SpireCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/SpireFar.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/SpireIslesHanded.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/*.cs" Link="Game/IslandMaker/City/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/Grounds/*.cs" Link="Game/IslandMaker/City/Grounds/%(Filename)%(Extension)" />

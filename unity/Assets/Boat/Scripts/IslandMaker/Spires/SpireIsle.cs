@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-// The island of spires (brief 406), a kind of the island maker's own, made from a seed: a broad mountain, ridged, one ridge long and one steep, with a saddle in each, a bay with one landing, and out of it spires in rows along the joints of the rock, on the crests, in the wood at the foot and in the sea before the shore, each five to ten times as high as it is thick. Land is the mountain without them, Rock the spires as a solid (and the city's own rock on the great one, its square's middle at the island's middle, to the metre), Height the ground a height map can hold: the land, and in each spire a core that nowhere shows. Metres from the island's middle, x east, z north, heights from the sea. A pure function of seed and size; any thread.
+// The island of spires (brief 406), a kind of the island maker's own, made from a seed: a broad mountain, ridged, one ridge long and one steep, with a saddle in each, a bay with one landing, and out of it spires in rows along the joints of the rock, on the crests, in the wood at the foot and in the sea before the shore, each five to ten times as high as it is thick. Land is the mountain without them, Rock the spires as a solid (and the city's own rock on the great one, its square's middle at the island's middle, to the metre; its land and the places and heights of its spires are the city's mountain's, PeakMountain, whatever the seed), Height the ground a height map can hold: the land, and in each spire a core that nowhere shows. Metres from the island's middle, x east, z north, heights from the sea. A pure function of seed and size; any thread.
 public sealed class SpireIsle
 {
-    public const float Deep = 34f, SeaFalls = 0.17f, Foot = 0.42f, Steepens = 1.6f, BackLong = 0.17f, BackWide = 0.02f, Bed = 0.155f, Beds = 0.85f, TownHalf = 110f, TownHigh = 2225f, Shoal = 14f, LeastSpire = 26f, Cell = 128f;
+    public const float Deep = 34f, SeaFalls = 0.17f, Foot = 0.42f, Steepens = 1.6f, BackLong = 0.17f, BackWide = 0.02f, Bed = 0.155f, Beds = 0.85f, TownHalf = 110f, TownHigh = 2225f, GreatHalf = 2990f, BayEast = 640f, StandsIn = 14f, LeastSpire = 41f, Cell = 128f;
     public const float LeastRatio = 5.2f, MostRatio = 9.6f, EdgeOver = 90f, Edge = 12f;
     const int Rows = 9;
 
@@ -39,10 +40,10 @@ public sealed class SpireIsle
         this.seed = seed;
         this.size = size;
         numbers = SpireNumbers.Of(size);
-        peak = numbers.Peak(U(1));
+        peak = Great ? PeakMountain.Spires.Max(o => o.top) : numbers.Peak(U(1));
         reach = numbers.Reach(peak);
         massif = numbers.massif * peak;
-        joint = Great ? 0f : U(2) * Mathf.PI;
+        joint = Great ? -PeakMountain.JointTurn : U(2) * Mathf.PI;
         along = new Vector2(Mathf.Cos(joint), Mathf.Sin(joint));
         across = new Vector2(-along.y, along.x);
         noiseAt = new Vector2(U(3) * 900f, U(4) * 900f);
@@ -50,10 +51,11 @@ public sealed class SpireIsle
         float side = U(6) < 0.5f ? -1f : 1f;
         longBearing = landingBearing + side * Mathf.Lerp(118f, 150f, U(7));
         steepBearing = landingBearing - side * Mathf.Lerp(72f, 104f, U(8));
-        middle = Great ? new Vector2(0f, 330f) : IslandShape.Compass(landingBearing + 180f) * (reach * 0.12f);
-        half = Mathf.Ceil((reach * 1.08f + EdgeOver) / 8f) * 8f;
+        middle = Great ? PeakMountain.Axis : IslandShape.Compass(landingBearing + 180f) * (reach * 0.12f);
+        half = Great ? GreatHalf : Mathf.Ceil((reach * 1.08f + EdgeOver) / 8f) * 8f;
         landing = LandingAt();
-        Stand();
+        if (Great) StandAsTheCitysMountain();
+        else Stand();
         foreach (var s in spires)
             foreach (var b in s.blades) Keep(b);
     }
@@ -72,9 +74,22 @@ public sealed class SpireIsle
         return reach * Mathf.Min(bends, 1f);
     }
 
-    public float Inland(Vector2 p) => ShoreAt(IslandShape.Bearing(p)) - p.magnitude;
+    public float Inland(Vector2 p)
+    {
+        if (!Great) return ShoreAt(IslandShape.Bearing(p)) - p.magnitude;
+        float land = Land(p);
+        return land < 0f ? land * 3f : Mathf.Min(land * 1.5f, 400f);
+    }
 
-    Vector2 LandingAt() => IslandShape.Compass(landingBearing) * (ShoreAt(landingBearing) - Mathf.Min(numbers.landing * 0.4f, 22f));
+    static float Mountain(Vector2 p) => PeakMountain.Slopes(p.x + TownHalf, p.y + TownHalf) - PeakMountain.Sea;
+
+    Vector2 LandingAt()
+    {
+        if (!Great) return IslandShape.Compass(landingBearing) * (ShoreAt(landingBearing) - Mathf.Min(numbers.landing * 0.4f, 22f));
+        var at = new Vector2(BayEast, -half);
+        while (at.y < 0f && Mountain(at) < 1f) at.y += 4f;
+        return at + Vector2.up * 22f;
+    }
 
     float Ridge(Vector2 q, float bearing, float high, float length, float falls, float steep, float saddle)
     {
@@ -95,6 +110,7 @@ public sealed class SpireIsle
 
     public float Land(Vector2 p)
     {
+        if (Great) return AtTheBay(p, Mathf.Max(Mountain(p), -Deep));
         float bearing = IslandShape.Bearing(p), inland = ShoreAt(bearing) - p.magnitude;
         if (inland <= 0f) return Mathf.Max(-Deep, inland * SeaFalls);
         var q = p - middle;
@@ -109,7 +125,6 @@ public sealed class SpireIsle
         float stony = 1f - Mathf.Abs(Noise(p.x / (0.055f * reach), 0f, p.y / (0.055f * reach), 207));
         high += near * massif * Mathf.Clamp01(3.2f * (1f - t)) * Mathf.Clamp01(4f * out1) * (0.24f * (ribs - 0.62f) + 0.11f * (gullies - 0.62f) + 0.03f * (stony - 0.6f));
         high = Mathf.Max(Bedded(p, high), 1.2f + 0.045f * inland);
-        if (Great) high = Mathf.Max(high * Mathf.Lerp(0.6f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-60f, 190f, p.y))), UnderTheTown(p));
         return Landed(p, inland, high);
     }
 
@@ -120,9 +135,14 @@ public sealed class SpireIsle
         return high + (risen - bed) * Bed * massif * share;
     }
 
-    static float UnderTheTown(Vector2 p) => p.magnitude > PeakMountain.Reaches ? 0f : TownsOwn.Height(p.x + TownHalf, p.y + TownHalf) - PeakMountain.Sea;
-
-    static readonly PeakMountain TownsOwn = new();
+    float AtTheBay(Vector2 p, float high)
+    {
+        float deep = numbers.landing, aside = Mathf.Abs(p.x - landing.x), inland = p.y - landing.y + 22f;
+        if (aside > deep * 2.6f || inland < -deep * 3f || inland > deep * 3.4f) return high;
+        float flat = inland > 0f ? 0.35f + 0.085f * inland : Mathf.Max(-Deep, inland * SeaFalls), over = Mathf.InverseLerp(deep * 1.4f, deep * 3.4f, inland) + Mathf.InverseLerp(-deep * 1.6f, -deep * 3f, inland);
+        float held = (1f - Mathf.SmoothStep(0f, 1f, over)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(deep, deep * 2.6f, aside)));
+        return Mathf.Lerp(high, Mathf.Min(high, flat), held);
+    }
 
     float Landed(Vector2 p, float inland, float high)
     {
@@ -136,16 +156,25 @@ public sealed class SpireIsle
     bool KeptOpen(Vector2 p, float round)
     {
         var way = IslandShape.Compass(landingBearing);
-        float down = Vector2.Dot(p, way), aside = Mathf.Abs(p.x * way.y - p.y * way.x) - round * SpireBlade.Along;
+        float down = Vector2.Dot(p, way), aside = Mathf.Abs(p.x * way.y - p.y * way.x) - round * SpireBlade.FinAlong;
         if (down > landing.magnitude - numbers.landing * 4f && aside < numbers.landing * (down > landing.magnitude ? 1.5f : 0.9f)) return true;
-        if (!Great) return false;
-        if (p.y < 60f && down > 0f && aside < 190f) return true;
-        return p.x > -190f - round * 1.4f && p.x < 390f + round * 1.4f && p.y > -190f - round * 1.4f && p.y < 235f + round * 1.4f;
+        return false;
+    }
+
+    void StandAsTheCitysMountain()
+    {
+        for (int k = 0; k < PeakMountain.Spires.Length; k++)
+        {
+            var o = PeakMountain.Spires[k];
+            var at = o.at - Vector2.one * TownHalf;
+            float land = Land(at), high = o.top - Mathf.Max(land, -StandsIn), round = 1.3f * o.round * Mathf.Pow(high / PeakMountain.SpireDown, 0.66f);
+            Raise(land < 0f ? SpireStand.Sea : land > 0.42f * massif ? SpireStand.Crest : SpireStand.Wood, at, o.top, high, Mathf.Clamp(high / (2f * round * SpireBlade.ThickAtHalf), LeastRatio, MostRatio), 3000 + k, true, o.fin);
+        }
     }
 
     void Stand()
     {
-        var first = Great ? new Vector2(70f, 420f) : middle;
+        var first = middle;
         Raise(SpireStand.Crest, first, peak, peak - Land(first), Mathf.Lerp(LeastRatio, 6.6f, U(20)), 21, true);
         var second = first + along * (spires[0].round * (U(9) < 0.5f ? -2.05f : 2.05f)) + across * (spires[0].round * 0.3f);
         Raise(SpireStand.Crest, second, 0f, (peak - Land(second)) * Mathf.Lerp(0.66f, 0.84f, U(10)), Mathf.Lerp(5.6f, 7.4f, U(22)), 23, true);
@@ -159,7 +188,7 @@ public sealed class SpireIsle
                 var p = middle * 0.5f + across * ((row - Rows / 2 + 0.24f * (U(k) - 0.5f)) * gap) + along * (s + 0.045f * reach * (U(k + 1) - 0.5f));
                 p += across * (0.03f * reach * Noise(s / (0.4f * reach), row, 0f, 208));
                 float land = Land(p), inland = Inland(p);
-                if (inland < 0f && (land < -Shoal || inland < -0.1f * reach) || inland >= 0f && inland < 0.03f * reach) continue;
+                if (inland < 0f && (land < -StandsIn || inland < -0.1f * reach) || inland >= 0f && inland < 0.03f * reach) continue;
                 var stand = inland < 0f ? SpireStand.Sea : land > 0.42f * massif ? SpireStand.Crest : SpireStand.Wood;
                 float around = 0.25f * (Land(p + across * (0.06f * reach)) + Land(p - across * (0.06f * reach)) + Land(p + along * (0.06f * reach)) + Land(p - along * (0.06f * reach)));
                 float crested = stand == SpireStand.Crest ? Mathf.Clamp((land - around) / (0.05f * massif), -1f, 1f) : 0f;
@@ -173,13 +202,13 @@ public sealed class SpireIsle
             if (left <= 0) continue;
             float land = Mathf.Max(Land(t.at), 0f), tall = U(t.k + 3);
             float high = peak * (t.stand == SpireStand.Crest ? Mathf.Lerp(numbers.least, 0.5f, Mathf.Pow(tall, 1.4f)) : t.stand == SpireStand.Wood ? Mathf.Lerp(0.07f, 0.24f, Mathf.Pow(tall, 2f)) : Mathf.Lerp(0.05f, 0.17f, tall));
-            high = Mathf.Min(Mathf.Max(high, LeastSpire), 0.9f * peak - land);
-            if (high < LeastSpire || !Raise(t.stand, t.at, 0f, high, Mathf.Lerp(LeastRatio, MostRatio, U(t.k + 4)), t.k + 5)) continue;
+            high = Mathf.Min(Mathf.Max(high, LeastSpire * (1f + 0.5f * U(t.k + 6))), 0.9f * peak - land);
+            if (high < LeastSpire || !Raise(t.stand, t.at, 0f, high, Mathf.Lerp(LeastRatio, numbers.slimmest, U(t.k + 4)), t.k + 5)) continue;
             left--;
         }
     }
 
-    bool Raise(SpireStand stand, Vector2 at, float top, float high, float ratio, int k, bool must = false)
+    bool Raise(SpireStand stand, Vector2 at, float top, float high, float ratio, int k, bool must = false, float fin = 0f)
     {
         float foot = Land(at), round = high / ratio / (2f * SpireBlade.ThickAtHalf);
         if (top <= 0f) top = foot + high;
@@ -189,18 +218,18 @@ public sealed class SpireIsle
         float lowest = foot;
         for (int c = 0; c < 8; c++) lowest = Mathf.Min(lowest, Land(at + IslandShape.Compass(c * 45f) * round));
         lowest = Mathf.Max(lowest, foot - 0.3f * high);
-        round = (top - lowest) / ratio / (2f * SpireBlade.ThickAtHalf);
+        round = Mathf.Max((top - lowest) / ratio / (2f * SpireBlade.ThickAtHalf), SpireBlade.Slimmest * (1f + 0.12f * U(k + 2)));
         int salt = 300 + Mathf.FloorToInt(U(k) * 5000f), many = 1 + (int)(float)(Seeded.Plan(seed, salt + 1) * 2.99f);
         float V(int c) => Seeded.Plan(seed, salt + c);
-        var blades = new SpireBlade[many + 1];
-        SpireBlade Of(Vector2 where, float to, float wide, int c) => new(where, lowest, to, wide, joint + 0.3f * (V(c) - 0.5f), (along * (V(c + 1) - 0.5f) + across * (V(c + 2) - 0.5f)) * (1.1f * wide), (V(c + 3) - 0.5f) * 1.5f, salt + 40 + c);
-        blades[0] = Of(at, top, round, 2);
+        var blades = new List<SpireBlade>();
+        SpireBlade Of(Vector2 where, float to, float wide, int c) => new(where, lowest, to, wide, joint + 0.3f * (V(c) - 0.5f), (along * (V(c + 1) - 0.5f) + across * (V(c + 2) - 0.5f)) * (1.1f * wide), (V(c + 3) - 0.5f) * 1.5f, salt + 40 + c, fin > 0f ? fin : SpireBlade.FinAlong, fin > 0f ? 1f : SpireBlade.FinAcross);
+        blades.Add(Of(at, top, round, 2));
         for (int b = 1; b <= many; b++)
         {
             float side = (b % 2 == 0 ? -1f : 1f) * (V(6) < 0.5f ? -1f : 1f), wide = round * Mathf.Lerp(0.4f, 0.68f, V(b * 8));
-            blades[b] = Of(at + along * (side * round * Mathf.Lerp(0.62f, 0.95f, V(b * 8 + 1))) + across * (round * (V(b * 8 + 2) - 0.5f) * 0.6f), lowest + (top - lowest) * Mathf.Lerp(0.34f, 0.82f, V(b * 8 + 3)), wide, b * 8 + 4);
+            if (wide >= SpireBlade.Slimmest) blades.Add(Of(at + along * (side * round * Mathf.Lerp(0.62f, 0.95f, V(b * 8 + 1))) + across * (round * (V(b * 8 + 2) - 0.5f) * 0.6f), lowest + (top - lowest) * Mathf.Lerp(0.34f, 0.82f, V(b * 8 + 3)), wide, b * 8 + 4));
         }
-        spires.Add(new Spire { stand = stand, at = at, foot = foot, top = top, round = round, blades = blades });
+        spires.Add(new Spire { stand = stand, at = at, foot = foot, top = top, round = round, blades = blades.ToArray() });
         return true;
     }
 
@@ -221,7 +250,9 @@ public sealed class SpireIsle
 
     public bool AnyNear(Vector2 p) => near.ContainsKey((Square(p.x), Square(p.y))) || Great && TownRockNear(p);
 
-    static bool TownRockNear(Vector2 p) => p.x > -220f && p.x < 330f && p.y > -110f && p.y < 260f;
+    static bool TownRockNear(Vector2 p) => p.x > TownFrom.x && p.x < TownTo.x && p.y > TownFrom.y && p.y < TownTo.y;
+
+    static readonly Vector2 TownFrom = new(-220f, -110f), TownTo = new(PeakMountain.RockEnds - TownHalf, 260f);
 
     public float Spires(Vector3 p, bool plain = false)
     {

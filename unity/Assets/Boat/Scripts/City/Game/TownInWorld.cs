@@ -84,7 +84,7 @@ public sealed class TownInWorld : MonoBehaviour
         opening = LowWork.Run(() => Open(file, spot, seat));
         overTheCloud = spot.OverTheCloud;
         middle = spot.centre;
-        mountain = seat != null ? LowWork.Run(() => SpireFar.Clouds(seat)) : PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
+        mountain = seat != null ? LowWork.Run(() => SailToTheSpires.Clouds(seat)) : PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
         if (mountain != null || StartsHere) Sky.Waking = SkyWakes;
         if (StartsHere)
         {
