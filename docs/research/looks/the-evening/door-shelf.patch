@@ -1,0 +1,46 @@
+--- a/core/Experiments/E1660Door/DoorBody.cs
++++ b/core/Experiments/E1660Door/DoorBody.cs
+@@ -213,8 +213,9 @@
+         if (!plain && c.flow.up < c.flow.soil) f = here + 0.35f * (Lump.At(p, 0.7f * SmallLump).Own(2) - 0.5f);
+         if (c.facesUp > 0f) f = Mathf.Lerp(f, here + 0.2f * u * v, c.facesUp);
+         if (k.set == ColumnSet.Coast && Rocky(p) is var r0 && r0 < 7f) f = Mathf.Lerp(field.Old(p), f, Mathf.Clamp01((r0 - 1f) / 6f));
+-        if (p.y < StubsUnder && k.set == ColumnSet.Coast && middle < StubsReach && middle > -1f) f = Mathf.Min(f, Shelf(c, p, axis, middle, end));
+-        if (p.y < StubsUnder && k.set == ColumnSet.Leg && middle < StubsReach + 2f)
++        bool drowned = k.set == ColumnSet.Tangle && c.flow.flow == 0 && p.y < 0f, atArch = drowned ? RockColumns.AtArch(Low(p)) : k.set == ColumnSet.Leg;
++        if (p.y < StubsUnder && (k.set == ColumnSet.Coast || drowned && !atArch) && middle < StubsReach && middle > -1f) f = Mathf.Min(f, Shelf(c, p, axis, middle, end));
++        if (p.y < StubsUnder && atArch && middle < StubsReach + 2f)
+         {
+             if (c.plain) u = RockColumns.Own(RockColumns.At(c.frame, q), 0);
+             f = Mathf.Min(f, Stub(c, p, axis, middle, end, bi, bj, u));
+--- a/core/Tests.Landplan/SkinCubes.cs
++++ b/core/Tests.Landplan/SkinCubes.cs
+@@ -1,4 +1,4 @@
+-// A drawn skin read back as cubes of rock and air (#1660), a column at a time from the top: past a face that looks up is rock, past one that looks down is air. What the eye sees is what is asked, not the sums it was made from.
++// A drawn skin read back as cubes of rock and air (#1660), a column at a time from the top: past a face that looks up is rock, past one that looks down is air, and an edge just grazed, one of each at one height, changes nothing. What the eye sees is what is asked, not the sums it was made from.
+ using System;
+ using System.Collections.Generic;
+ using System.Threading.Tasks;
+@@ -6,6 +6,7 @@
+ 
+ public sealed class SkinCubes
+ {
++    const float Grazed = 0.001f;
+     readonly Vector3 lo;
+     readonly float cell;
+     public readonly int nx, ny, nz;
+@@ -51,10 +52,13 @@
+                 for (; from >= 0 && lo.y + from * cell > to; from--)
+                     if (rock) grid[c * words + (from >> 6)] |= 1UL << (from & 63);
+             }
+-            foreach (var (y, up) in some)
++            for (int k = 0; k < some.Count;)
+             {
++                float y = some[k].y;
++                int more = 0;
++                for (; k < some.Count && some[k].y > y - Grazed; k++) more += some[k].up ? 1 : -1;
+                 Down(y);
+-                rock = up;
++                if (more != 0) rock = more > 0;
+             }
+             Down(float.MinValue);
+         });
