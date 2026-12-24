@@ -9,7 +9,7 @@ float4 _MountainAt, _MountainForm, _MountainWind, _MountainBelt, _MountainLid, _
 TEXTURE2D(_MountainGround); SAMPLER(sampler_MountainGround);
 
 static const float MountainRags = 260.0, MountainNearStep = 1.5, MountainNearGrows = 0.1;
-static const float BeltSoftFoot = 60.0, BeltSoftRoof = 110.0, BeltLee = 4200.0, BeltWeather = 750.0, BeltBeside = 1000.0, BeltThins = 190.0;
+static const float BeltSoftFoot = 60.0, BeltSoftRoof = 110.0, BeltLee = 3300.0, BeltWeather = 1300.0, BeltBeside = 1500.0, BeltThins = 190.0;
 static const float BeltHeaps = 140.0, BeltShades = 1.5, NearThickTill = 90.0, NearThickFrom = 25.0;
 static const float BannerFoot = 170.0, BannerLong = 3000.0, BannerWide = 55.0, BannerSpreads = 0.16;
 
@@ -61,14 +61,14 @@ float BeltAt(float3 p, float2 off, bool fine, float3 drift)
     float flank = MountainRound(_CloudBase + 200.0), lee = max(along, 0.0) / (flank + BeltLee * _MountainDay.x);
     float beside = across / (flank + BeltBeside * _MountainDay.x * (1.0 - 0.35 * saturate(lee)));
     float2 lies = float2(along > 0.0 ? lee : along / (flank + BeltWeather * _MountainDay.x), beside);
-    float out_ = dot(lies, lies), sheet = saturate((1.0 - out_ + 1.5 * big + (0.5 + 0.9 * lee) * mid) * 1.6);
+    float out_ = dot(lies, lies), sheet = saturate((1.0 - out_ + 2.4 * big + (0.7 + 1.1 * lee) * mid) * 1.6);
     [branch] if (sheet <= 0.0) return 0.0;
     float roof = _MountainBelt.x + 140.0 * mid + 90.0 * big - BeltThins * saturate(out_);
     float foot = _CloudBase - 30.0 - 60.0 * saturate(mid * 2.2);
     float up = saturate((roof - p.y) / BeltSoftRoof) * saturate((p.y - foot) / BeltSoftFoot);
     [branch] if (up <= 0.0) return 0.0;
-    float torn = fine ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(420.0, 300.0, 420.0), 0).r : 0.62;
-    return saturate(sheet * up * 2.1 - (0.42 - mid) * (0.5 + 0.7 * lee) - (1.0 - torn) * (0.4 + 0.5 * lee));
+    float torn = fine ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(1100.0, 330.0, 1100.0), 0).r : 0.62;
+    return saturate((sheet * up * 1.7 - (0.42 - mid) * (0.7 + 0.8 * lee) - (1.0 - torn) * (0.6 + 0.5 * lee)) * 0.6);
 }
 
 float CapAt(float3 p, float2 off, float3 drift)

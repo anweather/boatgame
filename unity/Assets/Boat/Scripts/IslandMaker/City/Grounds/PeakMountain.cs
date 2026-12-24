@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The mountain under the city above the clouds as the ground of its isle in play (-town peak-hanging): a massif of ridges (Crowns, metres over the sea), its highest top behind the town and a lower one on either side, one long ridge to the east and one steep one to the west; under the town a bowl and only air. It fills the rock from inside where PeakRock is not skinned and stays inside it wherever the rock is seen (PeakInPlayTests). As broad where the clouds lie as half its foot, or it is taken for a mushroom cloud from the sea.
+// The mountain under the city above the clouds as the ground of its isle in play (-town peak-hanging): a massif of ridges (Crowns, metres over the sea) and out of it rows of tall spires along the joints of its rock (Spires), the greatest behind the town, the last ones in the sea; under the town a bowl and only air. It fills the rock from inside where PeakRock is not skinned and stays inside it wherever the rock is seen (PeakInPlayTests). As broad where the clouds lie as half its foot, or it is taken for a mushroom cloud from the sea.
 public sealed class PeakMountain : ITestGround
 {
     public const float Sea = -2225f, SeaBed = 28f, Behind = 54f, Inside = 26f, EastFrom = 330f, EastOver = 90f, UnderTown = 1385f, BowlRound = 190f, BowlRises = 0.95f;
@@ -15,12 +15,36 @@ public sealed class PeakMountain : ITestGround
 
     public static readonly Crown[] Crowns =
     {
-        new(310f, 2800f, 790f, 430f, 2960f, 770f, 1.5f), new(430f, 2960f, 770f, 610f, 2800f, 745f, 1.5f), new(610f, 2800f, 745f, 860f, 2420f, 690f, 1.6f), new(860f, 2420f, 690f, 1210f, 2390f, 560f, 1.7f), new(1210f, 2390f, 560f, 1530f, 1560f, 460f, 1.9f), new(1530f, 1560f, 460f, 1880f, 760f, 330f, 1.9f), new(1880f, 760f, 330f, 2480f, 50f, 110f, 1.3f),
-        new(310f, 2800f, 790f, 40f, 2500f, 770f, 1.6f), new(40f, 2500f, 770f, -330f, 2190f, 700f, 1.7f), new(-330f, 2190f, 700f, -640f, 2500f, 650f, 1.7f), new(-640f, 2500f, 650f, -950f, 1700f, 600f, 2f), new(-950f, 1700f, 600f, -1210f, 780f, 450f, 1.9f), new(-1210f, 780f, 450f, -1690f, 40f, 250f, 1.3f),
-        new(430f, 2960f, 770f, 560f, 1800f, 1230f, 1.7f), new(560f, 1800f, 1230f, 430f, 900f, 1640f, 1.7f), new(430f, 900f, 1640f, 500f, 60f, 2100f, 1.5f),
-        new(1210f, 2390f, 560f, 1210f, 1420f, -40f, 1.7f), new(1210f, 1420f, -40f, 1310f, 640f, -680f, 1.7f), new(1310f, 640f, -680f, 1220f, 40f, -1300f, 1.5f),
-        new(-640f, 2500f, 650f, -730f, 1430f, 20f, 1.75f), new(-730f, 1430f, 20f, -680f, 640f, -600f, 1.7f), new(-680f, 640f, -600f, -800f, 40f, -1160f, 1.5f),
-        new(210f, 1500f, 130f, 270f, 1010f, -330f, 1.55f), new(270f, 1010f, -330f, 130f, 460f, -880f, 1.5f), new(130f, 460f, -880f, 210f, 30f, -1480f, 1.3f),
+        new(80f, 2440f, 335f, 400f, 2470f, 350f, 1.7f), new(330f, 2560f, 540f, 700f, 2260f, 640f, 1.6f), new(700f, 2260f, 640f, 1210f, 2130f, 560f, 1.7f), new(1210f, 2130f, 560f, 1530f, 1560f, 460f, 1.9f), new(1530f, 1560f, 460f, 1880f, 760f, 330f, 1.9f), new(1880f, 760f, 330f, 2480f, 50f, 110f, 1.3f),
+        new(330f, 2560f, 540f, -40f, 2200f, 650f, 1.6f), new(-40f, 2200f, 650f, -330f, 1990f, 670f, 1.7f), new(-330f, 1990f, 670f, -640f, 2160f, 650f, 1.7f), new(-640f, 2160f, 650f, -950f, 1640f, 600f, 2f), new(-950f, 1640f, 600f, -1210f, 780f, 450f, 1.9f), new(-1210f, 780f, 450f, -1690f, 40f, 250f, 1.3f),
+        new(330f, 2560f, 540f, 480f, 2060f, 920f, 1.7f), new(480f, 2060f, 920f, 560f, 1500f, 1330f, 1.7f), new(560f, 1500f, 1330f, 500f, 60f, 2060f, 1.6f),
+        new(1210f, 2130f, 560f, 1170f, 1790f, 0f, 1.9f), new(1170f, 1790f, 0f, 1290f, 1130f, -620f, 2f), new(1290f, 1130f, -620f, 1210f, 40f, -1420f, 1.9f),
+        new(1530f, 1560f, 460f, 1880f, 1010f, -130f, 2f), new(1880f, 1010f, -130f, 2210f, 40f, -640f, 1.8f),
+        new(-640f, 2160f, 650f, -700f, 1840f, 40f, 1.9f), new(-700f, 1840f, 40f, -600f, 1080f, -600f, 2f), new(-600f, 1080f, -600f, -760f, 40f, -1290f, 1.9f),
+        new(-950f, 1700f, 600f, -1290f, 930f, 40f, 2f), new(-1290f, 930f, 40f, -1580f, 40f, -400f, 1.8f),
+        new(210f, 1500f, 130f, 330f, 1220f, -330f, 1.8f), new(330f, 1220f, -330f, 190f, 760f, -900f, 1.9f), new(190f, 760f, -900f, 290f, 30f, -1600f, 1.7f),
+    };
+
+    public readonly struct Spire
+    {
+        public readonly Vector2 at;
+        public readonly float top, round, fin;
+
+        public Spire(float x, float z, float top, float round, float fin = 1f) => (at, this.top, this.round, this.fin) = (new Vector2(x, z), top, round, fin);
+    }
+
+    public const float SpireDown = 600f, JointTurn = 0.2f;
+
+    public static readonly Spire[] Spires =
+    {
+        new(330f, 560f, 3240f, 92f), new(462f, 580f, 2790f, 46f, 1.5f), new(205f, 596f, 2690f, 48f), new(588f, 612f, 2930f, 56f, 1.3f), new(752f, 640f, 2570f, 38f), new(872f, 622f, 2440f, 31f, 1.6f), new(1112f, 588f, 2690f, 52f), new(1236f, 566f, 2390f, 32f),
+        new(14f, 650f, 2520f, 40f, 1.4f), new(-168f, 668f, 2400f, 33f), new(-404f, 676f, 2560f, 44f), new(-560f, 668f, 2800f, 57f, 1.2f), new(-704f, 640f, 2450f, 36f),
+        new(478f, 900f, 2540f, 46f), new(150f, 880f, 2330f, 38f), new(770f, 930f, 2230f, 40f),
+        new(-690f, 150f, 2290f, 42f), new(-668f, -160f, 1890f, 36f, 1.4f), new(-606f, -430f, 1640f, 42f), new(-640f, -800f, 1130f, 34f), new(-722f, -1080f, 690f, 30f),
+        new(1176f, 120f, 2340f, 46f), new(1222f, -205f, 1960f, 34f), new(1284f, -560f, 1720f, 46f), new(1250f, -930f, 1050f, 34f), new(1216f, -1240f, 560f, 28f),
+        new(338f, -430f, 1500f, 34f), new(196f, -880f, 1140f, 40f), new(262f, -1270f, 610f, 29f),
+        new(-1284f, 60f, 1420f, 42f), new(-1470f, -210f, 730f, 30f), new(1888f, -110f, 1480f, 44f), new(2062f, -390f, 880f, 32f),
+        new(-790f, -1590f, 330f, 36f), new(-700f, -1735f, 150f, 27f), new(300f, -1850f, 400f, 38f), new(395f, -1965f, 170f, 26f), new(1190f, -1690f, 250f, 32f), new(2300f, -880f, 300f, 34f), new(-1850f, -560f, 270f, 33f),
     };
 
     static readonly TestPalette Colours = new(new Color(0.27f, 0.36f, 0.17f), new Color(0.47f, 0.46f, 0.28f), new Color(0.7f, 0.63f, 0.48f), new Color(0.52f, 0.47f, 0.38f), new Color(0.44f, 0.4f, 0.33f), new Color(0.46f, 0.43f, 0.37f), new Color(0.26f, 0.27f, 0.25f), new Color(0.4f, 0.38f, 0.34f), new Color(0.8f, 0.77f, 0.7f), new Color(0.5f, 0.47f, 0.42f));
@@ -72,6 +96,21 @@ public sealed class PeakMountain : ITestGround
         return high <= 0f ? Mathf.Max(-SeaBed, high * 0.6f) : Mathf.Max(high + stands * ribs, 3f * Mathf.Clamp01(high / 12f));
     }
 
+    static float Needles(float x, float z)
+    {
+        float high = float.MinValue;
+        for (int k = 0; k < Spires.Length; k++)
+        {
+            var s = Spires[k];
+            float dx = x - s.at.x, dz = z - s.at.y;
+            if (dx * dx + dz * dz > 420f * 420f) continue;
+            float along = (dx * Mathf.Cos(JointTurn) - dz * Mathf.Sin(JointTurn)) / s.fin, across = dx * Mathf.Sin(JointTurn) + dz * Mathf.Cos(JointTurn), off = Mathf.Sqrt(along * along + across * across), by = Mathf.Atan2(across, along);
+            off *= 1f + 0.2f * PeakRock.Noise(Mathf.Cos(by) * 1.9f, k, Mathf.Sin(by) * 1.9f, 154) + 0.09f * PeakRock.Noise(Mathf.Cos(by) * 6f, k, Mathf.Sin(by) * 6f, 155);
+            high = Mathf.Max(high, s.top - SpireDown * Mathf.Pow(off / (1.3f * s.round), 1.35f + 0.13f * (k % 5)) - 30f * (1f - Ridged(x, z, 37f, 156)));
+        }
+        return high;
+    }
+
     static float Bowl(float x, float z)
     {
         float along = x - Mathf.Clamp(x, 40f, 330f), across = z - 95f;
@@ -87,7 +126,9 @@ public sealed class PeakMountain : ITestGround
         return (top < 0f ? top * 2f : top) - 14f * (1f - Ridged(x, z, 60f, 144));
     }
 
-    public float Height(float x, float z)
+    public float Height(float x, float z) => Mathf.Max(Slopes(x, z), Sea + Needles(x, z));
+
+    static float Slopes(float x, float z)
     {
         float massif = Sea + Massif(x, z), behind = z - PeakRock.Face(x) - Behind, beside = x - PeakRock.WestAt - Behind + 1.6f * Mathf.Max(0f, z - 260f);
         float out_ = Mathf.Max(Mathf.SmoothStep(0f, 1f, (x - EastFrom) / EastOver), Mathf.SmoothStep(0f, 1f, (z - 262f) / 60f) * Mathf.Clamp01((130f - x) / 50f)), steep = Mathf.Lerp(400f, 2.1f, out_);

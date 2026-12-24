@@ -46,7 +46,7 @@ public sealed class RealPeak
             for (int i = 0; i < n - 1; i++)
             {
                 int k = j * n + i;
-                if (Mathf.Max(Mathf.Max(high[k], high[k + 1]), Mathf.Max(high[k + n], high[k + n + 1])) < -14f) continue;
+                if (Mathf.Max(Mathf.Max(high[k], high[k + 1]), Mathf.Max(high[k + n], high[k + n + 1])) < -3f) continue;
                 foreach (int t in new[] { k, k + n, k + 1, k + 1, k + n, k + n + 1 }) triangles.Add(first + (uint)t);
             }
     }

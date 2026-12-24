@@ -32,7 +32,7 @@ public class PeakInPlayTests
             for (float b = -spot.rim; b <= spot.size + spot.rim; b += 10f) top = Mathf.Max(top, mountain.Height(a, b));
         }
         Assert.Less(edge, PeakMountain.Sea - 1f, "the isle's rim is dry");
-        Assert.That(top, Is.InRange(600f, 850f));
+        Assert.That(top, Is.InRange(900f, 1100f));
     }
 
     static float Across(float level, float from)
@@ -143,7 +143,7 @@ public class PeakInPlayTests
         var m = InClouds();
         Assert.IsTrue(CloudsBeforeLand.LooksRound(m, 1500f, spot.centre));
         Assert.Less(m.BeltTop(1500f), PeakRock.LiftHigh - PeakMountain.Sea - 40f, "the lift's head is in the belt");
-        Assert.That(m.summit, Is.InRange(2850f, 3100f));
+        Assert.That(m.summit, Is.InRange(3100f, 3300f));
         Assert.IsNull(PlaceRocks.Mountain(TownSpots.Of("fjord-town").Value));
     }
 
