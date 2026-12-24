@@ -239,8 +239,9 @@ public static class PeakHangingWorks
         foreach (float x in new[] { -H, H })
             foreach (float z in new[] { -H, H })
             {
-                PeakParts.Pole(g, At(x, -0.15f, z), At(x, 1.12f, z), 0.05f);
-                PeakParts.Line(g, At(x, 1.05f, z), At(0f, 3.4f, 0f), 0f, 0.03f);
+                PeakParts.Knotted(g, At(x, -0.15f, z), At(x, 1.12f, z), 0.042f, 4);
+                PeakParts.Line(g, At(x, 1.05f, z), At(0f, 3.4f, 0f), 0f, 0.016f);
+                foreach (float y in new[] { 0.42f, 0.9f, 1.05f }) PeakParts.Lashed(g, At(x, y, z), 0.058f, 0.09f);
             }
         foreach (float y in new[] { 0.18f, 0.36f, 0.54f, 0.72f, 0.9f })
         {

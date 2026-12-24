@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Body } from './page/body.js';
-import { Lasts, Lift, Rise, Top } from './page/peak.js';
+import { Lasts, Lift, Rise, Top, turnsTo } from './page/peak.js';
 import { movesOf } from './page/town.js';
 import { bodyIn, townOf } from './route.mjs';
 
@@ -77,4 +77,10 @@ test('who steps off falls into the cloud, and where one is set again there is a 
 test('only the basket and the barrel move, and nothing at all where there is no lift', () => {
   assert.deepEqual([0, 1, 2].map((i) => movesOf({ basket: 1, barrel: 2 }, i)), [-1, 0, 1]);
   for (const none of [null, undefined]) assert.equal(movesOf(none, 0) >= 0, false);
+});
+
+test('one looks out on the way up, and is turned to the keeper only in the last seconds', () => {
+  assert.equal(turnsTo(Lasts), 0);
+  assert.equal(turnsTo(8), 0);
+  assert.equal(turnsTo(1), 1);
 });

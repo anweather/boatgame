@@ -96,12 +96,20 @@ public static class Peak
             int a = tris[t], b = tris[t - t % 3 + (t + 1) % 3];
             if (!open.Remove((b, a))) open.Add((a, b));
         }
+        var past = new Dictionary<int, Vector3>();
+        for (int t = 0; t < tris.Count; t++)
+        {
+            int a = tris[t], b = tris[t - t % 3 + (t + 1) % 3], c = tris[t - t % 3 + (t + 2) % 3];
+            if (!open.Contains((a, b))) continue;
+            Vector3 edge = (corners[b].at - corners[a].at).normalized, off = corners[a].at - corners[c].at, away = (off - edge * Vector3.Dot(off, edge)).normalized;
+            foreach (int k in new[] { a, b }) past[k] = (past.TryGetValue(k, out var was) ? was : Vector3.zero) + away;
+        }
         var under = new Dictionary<int, int>();
         int Under(int k)
         {
             if (under.TryGetValue(k, out int known)) return known;
             var c = corners[k];
-            c.at -= c.way * (cell * 0.7f);
+            c.at += past[k].normalized * (cell * 0.55f) - c.way * (cell * 0.3f);
             corners.Add(c);
             return under[k] = corners.Count - 1;
         }

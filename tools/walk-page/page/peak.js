@@ -416,7 +416,8 @@ export class Peak {
     this.inCloud = deep;
     this.top = top;
     if (deep <= 0) return h;
-    const lit = [0, 1, 2].map((c) => (h.mean[c] * 0.62 + h.sunLight[c] * 0.13) * light), gold = Smooth((y - (top - 60)) / 60);
+    const lit = [0, 1, 2].map((c) => h.mean[c] * 0.79 * light), gold = Smooth((y - (top - 60)) / 60);
+    this.grey = lit.map((v, c) => v + gold * h.sunLight[c] * 0.12);
     for (const k of ['high', 'low']) h[k] = h[k].map((v, c) => mix(v, lit[c] + gold * h.sunLight[c] * 0.12, deep));
     h.glow = h.glow.map((v) => mix(v, v * 0.35 * gold, deep));
     h.sunLight = h.sunLight.map((v) => v * mix(1, 0.05 + 0.3 * gold, deep));
@@ -427,7 +428,7 @@ export class Peak {
   }
 
   given(all) {
-    const lit = [0, 1, 2].map((c) => 0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
+    const lit = [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3), this.grey?.[c] ?? 0, this.inCloud));
     Object.assign(all, { inCloud: this.inCloud, cloudTop: this.top, cloudLit: lit });
   }
 
@@ -500,6 +501,8 @@ export class Peak {
 
 export const Rise = 742, Lasts = 74, Grey = 26;
 
+export const Outward = [Math.atan2(-94, -42), 0.1], turnsTo = (left) => Smooth((7 - left) / 6);
+
 export class Lift {
   constructor(said) {
     Object.assign(this, { said, s: 0, away: false });
@@ -512,6 +515,10 @@ export class Lift {
 
   get there() {
     return this.s >= Lasts;
+  }
+
+  get left() {
+    return Lasts - this.s;
   }
 
   step(dt, body, [vx, vz]) {
