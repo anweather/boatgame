@@ -75,7 +75,7 @@ public class MastLightningInPlay : MonoBehaviour
         {
             if (b == null || b.Stowed || b.Step == null) continue;
             var at = b.transform.position;
-            var r = new MastLightnings.Rigged(b.name, b.design, b.Step.Sails, MastLightning.FlashOver(sky.seed, weather, pace, new Vector2(at.x, at.z), systems, GatherWithin, sky.HourShift));
+            var r = new MastLightnings.Rigged(b.name, b.design, b.Step.Sails, MastLightning.FlashOver(sky.seed, weather, pace, new Vector2(at.x, at.z), systems, WeatherAhead.Near, sky.HourShift));
             afloat.Add(b);
             names.Add(b.name);
             rigged.Add(r);

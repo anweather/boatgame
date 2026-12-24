@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>every-frame</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Islands/BrokenCliffsIsle.cs" LinkBase="Islands" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

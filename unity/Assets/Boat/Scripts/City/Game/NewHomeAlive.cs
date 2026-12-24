@@ -106,11 +106,15 @@ public sealed class NewHomeAlive : LiveVillage
         return landfall != null && landfall.RollLies(hers, dawn + t, out at, out turn);
     }
 
+    VillageRising risen;
+
+    VillageRising RisenAt(double world) => risen != null && risen.now == world ? risen : risen = VillageRising.At(world, deeds, null, laid.places);
+
     public bool Lies(int who, float t, out PersonThing thing, out Vector3 at, out Quaternion turn)
     {
         (thing, at, turn) = (PersonThing.None, default, Quaternion.identity);
         double world = dawn + t;
-        return Lands(who) && world >= came.handed[who] - 0.05 && !VillageRising.At(world, deeds, null, laid.places).Housed(HomeCast.All[who].hut) && landfall.Lies(who, world, out thing, out at, out turn);
+        return Lands(who) && world >= came.handed[who] - 0.05 && !RisenAt(world).Housed(HomeCast.All[who].hut) && landfall.Lies(who, world, out thing, out at, out turn);
     }
 
     public Vector3 Flames(float hour)

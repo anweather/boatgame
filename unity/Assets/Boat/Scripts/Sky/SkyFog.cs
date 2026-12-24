@@ -111,6 +111,7 @@ public partial class Sky
     void FogWall()
     {
         if (!Application.isPlaying || fogWall == null) return;
+        using var cost = Cost.Of("Sky.FogWall");
         var cam = Camera.main;
         if (cam == null) return;
         var eye = cam.transform.position;
@@ -160,7 +161,7 @@ public partial class Sky
         foreach (float s in WallSteps)
         {
             if (!FogKnown(at + way * s, now, pace, 0f)) return;
-            float f = Fog.At(seed, at + way * s, now, pace, Shift).fog;
+            float f = (GameClock.Scripted ? Fog.At(seed, at + way * s, now, pace, Shift) : Fog.AtKnown(seed, at + way * s, now, pace, Shift)).fog;
             if (f >= 0.5f)
             {
                 wallFar[k] = Mathf.Lerp(from, s, Mathf.Clamp01((0.5f - before) / Mathf.Max(f - before, 1e-4f)));
