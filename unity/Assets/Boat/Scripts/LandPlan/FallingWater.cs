@@ -212,12 +212,14 @@ public sealed class FallingWater
             var s = strands[k];
             float kind = (k * 0.618034f + 0.21f) % 1f, own = Next(), thin = kind < 0.45f ? 0.42f : kind < 0.75f ? 0.95f : 0.2f, thick = kind < 0.45f ? 0.95f : kind < 0.75f ? 0.55f : 1f, drifts = kind < 0.45f ? 0.75f : kind < 0.75f ? 1.5f : 0.45f;
             float over = Mathf.Sqrt(place.wide / 3.4f);
+            float brink = Mathf.Clamp01(Mathf.Abs(Vector2.Dot(new Vector2(s[0].at.x - place.lip.x, s[0].at.z - place.lip.z), new Vector2(-place.way.y, place.way.x))) / (0.5f * place.wide));
             int last = -1;
             for (int j = 0; j < s.Count; j++)
             {
                 var step = s[j];
                 float half = over * (thin * (1f + 0.55f * step.free) + (step.free < 0.05f ? 0.3f : 0.1f));
-                float seen = Mathf.Clamp01(step.since * 3f) * (step.free < 0.05f ? 0.95f : thick * Mathf.Lerp(1f, 0.62f, step.free / 3.6f));
+                float seen = Mathf.Clamp01(step.since * 3f) * (step.free < 0.05f ? 0.95f - 0.75f * brink * brink : thick * Mathf.Lerp(1f, 0.62f, step.free / 3.6f));
+                if (j == s.Count - 1) seen *= 0.15f;
                 int first = falling.corners.Count;
                 for (int c = 0; c < 2; c++) falling.Put(new FallCorner { at = step.at, run = step.run, along = new Vector4(c * 2f - 1f, step.since, half, step.free), own = new Vector4(own, seen, drifts, kind) });
                 if (last >= 0)

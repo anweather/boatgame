@@ -274,7 +274,7 @@ function landOf(seq, v, sun, eye, forward) {
   const falls = (reflects, g, into, deep) => {
     if (!land.falls) return;
     const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: [land.fallsFacing?.[0], land.fallsFacing?.[1], shadedTo(land.fallsShade, sun), 0], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
-    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe' }, mix: true });
+    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe', _CameraDepthTexture: 'solidDeep' }, mix: true });
   };
   return { globals, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
 }

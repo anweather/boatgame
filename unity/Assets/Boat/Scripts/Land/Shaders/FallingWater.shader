@@ -19,6 +19,7 @@ Shader "Boat/Falling Water"
             #pragma multi_compile_local _ _MIST _POOL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "FallingWater.hlsl"
 
@@ -49,6 +50,7 @@ Shader "Boat/Falling Water"
             #if defined(_MIST)
                 world = FallingPuffed(world, run, o.along, o.own);
             #elif defined(_POOL)
+                run.xz -= FallingBlown(1.0) * 12.0;
                 o.along.xy = v.along.w > 0.5 ? v.along.xy : run.xz;
                 o.along.w = v.along.w > 0.5 ? 99.0 : length(run.xz);
             #else
@@ -64,12 +66,15 @@ Shader "Boat/Falling Water"
             {
                 float3 toward = i.world - _WorldSpaceCameraPos;
                 float far = length(toward);
+                float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(i.positionCS)), _ZBufferParams) - i.positionCS.w;
             #if defined(_MIST)
                 half4 c = FallingMist(i.along.xy, i.own, i.lit, i.through, toward / max(far, 1e-3), far);
+                c.a *= saturate(behind / (0.35 * i.own.z + 0.2));
             #elif defined(_POOL)
-                half4 c = FallingPool(i.along, i.own, i.lit, toward / max(far, 1e-3), i.world);
+                half4 c = FallingPool(i.along, i.own, i.lit, toward / max(far, 1e-3), i.world, behind);
             #else
                 half4 c = FallingBolts(i.along, i.own, i.lit, i.through);
+                c.a *= lerp(saturate(behind * 2.5), 1.0, saturate(1.0 - 4.0 * i.along.w));
             #endif
                 return half4(AiredToward(c.rgb, i.world), c.a);
             }

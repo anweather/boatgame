@@ -34,11 +34,15 @@ void FallingLit(float3 world, out half3 lit, out half3 through)
     through = _MainLightColor.rgb * seen * behind * 0.55;
 }
 
+float2 FallingBlown(float drifts)
+{
+    return _FallsWind.xy * (min(length(_FallsWind.xy), 14.0) * 0.012 * drifts);
+}
+
 float3 FallingStrung(float3 world, float3 run, float4 along, float4 own)
 {
     float free = along.w, let = _FallsWind.w - along.y;
-    float gust = 0.75 + 0.5 * FallsNoise(float2(let * 0.45, 3.0)), hard = length(_FallsWind.xy);
-    float2 blown = _FallsWind.xy * (min(hard, 14.0) * 0.012 * own.z * gust);
+    float2 blown = FallingBlown(own.z * (0.75 + 0.5 * FallsNoise(float2(let * 0.45, 3.0))));
     world.xz += blown * free * free;
     run.xz += 2.0 * blown * free;
     float2 strays = float2(FallsNoise(float2(let * 1.7, own.x * 71.0)), FallsNoise(float2(let * 1.7, own.x * 71.0 + 19.0))) - 0.5;
@@ -63,11 +67,11 @@ half4 FallingBolts(float4 along, float4 own, half3 lit, half3 through)
     float lumps = lerp(0.5, FallsNoise(float2(m * 1.7, let * 5.5)), seen), rags = lerp(0.5, FallsNoise(float2(m * 5.2 + 9.0, let * 23.0)), fine), drops = 0.5;
     [branch] if (finest > 0.01) drops = lerp(0.5, FallsNoise(float2(m * 17.0 + 3.0, let * 150.0)), finest);
     float bolts = lerp(0.36, 1.5 * FallsBolts(x, let, own.x, 3.7), seen);
-    float ragged = (lumps - 0.5) * 0.9 + (rags - 0.5) * 0.7 + (drops - 0.5) * 0.9;
-    float torn = smoothstep(0.12, 0.72, bolts * 1.15 + 0.12 + ragged), slides = smoothstep(0.25, 0.8, 0.42 + 0.5 * bolts + 1.2 * ragged);
+    float ragged = (lumps - 0.5) * 0.9 + (rags - 0.5) * 0.5 + (drops - 0.5) * 0.3;
+    float torn = 0.16 + 0.84 * smoothstep(0.0, 1.0, bolts * 1.05 + 0.2 + ragged), slides = smoothstep(0.25, 0.8, 0.42 + 0.5 * bolts + 1.2 * ragged);
     float body = lerp(slides, torn, saturate(free * 2.2)), edge = smoothstep(0.0, 0.75, 1.0 - abs(x) + (0.55 * (lumps - 0.5) + 0.2 * (rags - 0.5)) * saturate(abs(x) * 1.6));
     half3 c = lerp(half3(0.4, 0.47, 0.51), half3(0.94, 0.96, 0.97), saturate(0.02 + 0.6 * body + 1.15 * ragged)) * lit + through * (1.1 - 0.6 * body);
-    return half4(c, saturate(0.86 * body * edge * own.y));
+    return half4(c, saturate(0.9 * body * edge * own.y));
 }
 
 float3 FallingPuffed(float3 home, float3 run, inout float4 along, inout float4 own)
@@ -101,10 +105,10 @@ half4 FallingMist(float2 at, float4 own, half3 lit, half3 through, float3 view, 
     float away = 40.0 + (0.76604 + dot(view, _MainLightPosition.xyz)) * 86.8;
     float band = smoothstep(39.6, 40.6, away) * (1.0 - smoothstep(42.0, 43.0, away));
     half3 bow = FallsBow(saturate((away - 40.0) / 2.5)) * (band * smoothstep(-0.02, 0.06, _MainLightPosition.y)) * _MainLightColor.rgb;
-    return half4(0.95 * lit + 0.7 * through + 0.3 * bow, saturate(own.y * puff * (1.0 + 1.2 * band) * smoothstep(0.6, 5.0, far)));
+    return half4(0.95 * lit + 0.7 * through + (0.06 + 0.3 * clump) * bow, saturate(own.y * puff * (1.0 + 0.5 * band) * smoothstep(0.6, 5.0, far)));
 }
 
-half4 FallingPool(float4 along, float4 own, half3 lit, float3 view, float3 world)
+half4 FallingPool(float4 along, float4 own, half3 lit, float3 view, float3 world, float behind)
 {
     float clock = _FallsWind.w, r = along.w, deep = along.z, foam, rough;
     float2 off = along.xy;
@@ -135,18 +139,21 @@ half4 FallingPool(float4 along, float4 own, half3 lit, float3 view, float3 world
     }
     else
     {
-        float churn = exp(-r * r / 22.0), spreads = exp(-r / 8.0);
-        foam = saturate(1.5 * churn * (0.35 + 0.9 * broken) + 1.1 * spreads * smoothstep(0.55, 1.0, lace) * smoothstep(0.3, 0.75, broken) * (0.4 + 0.6 * h));
+        float about = r * (0.7 + 0.35 * h + 0.35 * broken), churn = exp(-about * about / 24.0), spreads = exp(-r / 8.0);
+        foam = saturate(1.7 * churn * (0.45 + 0.8 * broken) + 1.1 * spreads * smoothstep(0.55, 1.0, lace) * smoothstep(0.3, 0.75, broken) * (0.4 + 0.6 * h));
         rough = 0.1 + 0.7 * spreads;
     }
-    float3 n = normalize(lerp(float3(0, 1, 0), normalize(float3(h - hx, e.x * 2.2 / rough, h - hz)), near));
+    float under = max(behind, 0.0) * saturate(-view.y + 0.08), shore = smoothstep(0.34, 0.05, under + 0.16 * (broken - 0.5) + 0.05 * sin(clock * 0.9 + 3.0 * h));
+    foam = max(foam, 0.5 * shore * broken);
+    float2 fine = close * (float2(FallsNoise(ripple * 5.7 + 11.0), FallsNoise(ripple * 5.7 + 37.0)) - 0.5);
+    float3 n = normalize(lerp(float3(0, 1, 0), normalize(float3(h - hx + 0.03 * fine.x, e.x * 1.8 / rough, h - hz + 0.03 * fine.y)), near));
     half milky = runs ? 0.15 : exp(-r / 9.0);
     half3 body = lerp(half3(0.05, 0.11, 0.07), half3(0.012, 0.075, 0.052), saturate(deep / 1.6));
     body = lerp(body, half3(0.2, 0.36, 0.32), 0.75 * milky) * lit;
     float glance = 0.02 + 0.98 * pow(1.0 - saturate(dot(-view, n)), 5.0);
     half3 mirrored = GlossyEnvironmentReflection(reflect(view, n), world, 0.15, 1.0, 0.0) * 0.6;
     half3 c = lerp(lerp(body, mirrored, glance * (1.0 - 0.6 * milky)), half3(0.9, 0.93, 0.93) * lit, foam);
-    return half4(c, own.y * saturate(0.55 + 0.35 * deep + foam + glance));
+    return half4(c, own.y * smoothstep(0.0, 0.22, under) * saturate(0.55 + 0.35 * deep + foam + glance));
 }
 
 #endif

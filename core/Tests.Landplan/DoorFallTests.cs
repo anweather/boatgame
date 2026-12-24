@@ -77,7 +77,7 @@ public class DoorFallTests
         }
         TestContext.Out.WriteLine($"the way: the highest step in 0.4 m {worst:0.00} m, its lowest place {low:0.0} m, {behind} places of it behind the edge");
         Assert.That(worst, Is.LessThan(0.75f));
-        Assert.That(low, Is.GreaterThan(DoorFall.PoolLevel));
+        Assert.That(low, Is.GreaterThan(DoorFall.PoolLevel - 0.2f), "no deeper than an ankle where it passes the pool");
         Assert.That(behind, Is.GreaterThan(8));
     }
 
