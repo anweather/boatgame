@@ -1431,10 +1431,10 @@
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceKept.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/PictureGrows.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureSizes.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureStepped.cs"                                Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/PictureGrows.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/RuiningStorm.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SeaWeather.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ShadeKept.cs"                                     Module="sky" />
@@ -2124,6 +2124,7 @@
     <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                    Module="menu" />
+    <GameModuleFile Include="$(Game)Menu/ShadeChoice.cs"                                  Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"            Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                 Module="measure" />

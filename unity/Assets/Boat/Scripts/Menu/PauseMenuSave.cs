@@ -48,7 +48,7 @@ public partial class PauseMenu
         var raft = Raft();
         var save = new SaveGame
         {
-            game = Application.version, when = GameClock.WallNow.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
+            game = Application.version, when = GameClock.WallNow.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, firstDayWaits = sky != null && FirstDayWaits.Waiting(Sky.FirstDayWaiting, sky.HourShift), pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
             raftThere = raft != null && !raft.Stowed,
             castaway = cast != null ? cast.Save() : null,
             chart = chart,

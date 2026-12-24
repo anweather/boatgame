@@ -521,6 +521,7 @@
     <Compile Include="$(Game)Net/NetWords.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/HelmShown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/HelmWords.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Menu/ShadeChoice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/MenuWords.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/HandsLearnt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/HostClockFollow.cs" Link="Game/%(Filename)%(Extension)" />

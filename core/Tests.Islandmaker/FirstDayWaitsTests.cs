@@ -53,4 +53,30 @@ public class FirstDayWaitsTests
         Assert.IsFalse(FirstDayWaits.Holds(3600.0, 0f, false));
         Assert.That(PaceSettings.Default.HourAt(3600.0 + 400.0, FirstDayWaits.Laid(Waits(3600.0))), Is.GreaterThan(20f));
     }
+
+    [Test]
+    public void ASaveMadeUnderWayKeepsItsHourAndOneWithoutThePartIsLeftAsItIs()
+    {
+        float laid = FirstDayWaits.Laid(Waits(1420.0));
+        Assert.IsFalse(FirstDayWaits.Waiting(true, laid));
+        Assert.AreEqual(laid, FirstDayWaits.Loaded(true, laid, false));
+        Assert.AreEqual(0f, FirstDayWaits.Loaded(false, 0f, false));
+    }
+
+    [Test]
+    public void AFriendWhoJoinsWhileItWaitsHasTheHostsHourBeforeAndAfterItIsLaid()
+    {
+        const double sails = 1420.0;
+        float waits = Waits(sails), laid = FirstDayWaits.Laid(waits);
+        Assert.AreEqual(PaceSettings.Default.HourAt(sails, 0f + waits), PaceSettings.Default.HourAt(sails, laid + 0f), 0.01f, "the sky does not jump for either as the wait is laid");
+        Assert.IsTrue(System.Array.Exists(SameWorld.Same, s => s.flag == FirstDayWaits.Asked), "a game that does not wait is told so before it joins");
+        Assert.IsTrue(System.Array.Exists(AllNew.Parts, p => p.flag == FirstDayWaits.Asked), "and every game waits by itself");
+    }
+
+    [TestCase(12f)]
+    [TestCase(20f)]
+    public void AWorldBegunLateInTheDayDoesNotTurnItsSunBack(float startHour)
+    {
+        for (double w = 0.0; w < FirstDayWaits.MostSeconds; w += 60.0) Assert.AreEqual(0f, FirstDayWaits.Waits(w, startHour, PaceSettings.Default.DaySeconds));
+    }
 }

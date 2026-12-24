@@ -226,6 +226,7 @@ public class SaveGameTests
         if (version >= 43) n.Add("ruin", TheRuin);
         if (version >= 44) n.Add("shores", ShoresTold);
         if (version >= 45) n.Add("raftSand", LiesUp);
+        if (version >= 46) n.Add("firstDayWaits", true);
         return Text(n);
     }
 
@@ -385,6 +386,7 @@ public class SaveGameTests
         if (version >= 43) e.ruin = TheRuin;
         if (version >= 44) e.shores = ShoresTold;
         if (version >= 45) e.raftSand = e.ownRafts[0].sand = LiesUp;
+        if (version >= 46) e.firstDayWaits = true;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }

@@ -42,6 +42,7 @@ Mending the first means deciding by the friend's machine, or by the plan alone a
 | Part | What is shared | How | If it is not |
 |---|---|---|---|
 | slow-sun, storms-at-home | the sun's pace, which fronts bring a storm | the host's pace, followed | another hour, another storm |
+| first-day-waits | how far the sun lags, and the hour's shift it is laid into | the host works it out and sends both; same switch | another hour |
 | sit-together | who sits, what their boat meets | each player's own word; the host sets the clock | time would run for one |
 | cay-made, home-village-made, near-isle, new-home, broken-cliffs, evening-door-rock, worn-gorges, home-planted, island-plants, island-homes | where things stand | seed; same switch | two shores |
 | made-islands | on or off, and the seed | sent; a joiner switches | two worlds |
