@@ -116,4 +116,39 @@ public class SlipPayTests
         Assert.AreEqual(SlipPay.Answer.Cut, pay.Step(10.1 + SlipPay.Takes + SlipPay.Cuts), "the bargain goes on");
         Assert.Greater(KeepSoon.Asked, asked, "a piece paid is worth keeping at once");
     }
+
+    [Test]
+    public void AJobAtHomeIsAWordInTheCityAndTheWrightTakesItForThePieceNotForMore()
+    {
+        var asks = Begun(9000, 0);
+        asks.journal.standings.Clear();
+        var pay = new SlipPay(asks);
+        Assert.AreEqual(SlipPay.Answer.StandingLow, pay.Lay(Ann, pay.Price, 1.0));
+        pay.GiveBack();
+        asks.journal.Stands(HomeSea.Home, 1);
+        Assert.AreEqual(SlipPay.Answer.Taken, pay.Lay(Ann, pay.Price, 2.0));
+        while (pay.Bargained) pay.Step(100.0);
+        Assert.AreEqual(1, asks.yard.paidAt.Count);
+        Assert.AreEqual(SlipPay.Answer.StandingLow, pay.Lay(Ann, pay.Price, 200.0), "the ribs want a second");
+    }
+
+    [Test]
+    public void WhatTheYardTookInComesHomeAgainForWhatHomeMakesAndNoCoinIsMadeOrLost()
+    {
+        var asks = Begun(9000, 0);
+        asks.journal.Stands(HomeSea.Home, 10);
+        var city = asks.economy.At(City.place);
+        while (asks.yard.Left > 0) Assert.Greater(asks.PayTheYard(Ann, 1.0), 0);
+        long all = asks.Coins;
+        int over = city.chest.coins - city.StartCoins, home = asks.Home.chest.coins;
+        Assert.Greater(over, 0);
+        for (int day = 1; day < 60; day++)
+        {
+            asks.Advance(HomeBoardTests.At(day));
+            Assert.AreEqual(all, asks.Coins, $"day {day}");
+        }
+        Assert.Less(city.chest.coins - city.StartCoins, over / 2, "the city spends it");
+        Assert.Greater(asks.Home.chest.coins, home + over / 2, "at home's door");
+        Assert.GreaterOrEqual(city.chest.coins, asks.economy.Reserve(city), "and never what it keeps by");
+    }
 }
