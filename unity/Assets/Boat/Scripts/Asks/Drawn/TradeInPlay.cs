@@ -500,6 +500,7 @@ public sealed class TradeInPlay : MonoBehaviour
         seen.soldAtTheNear |= Asks.stalls.TryGetValue(NearStall.Place, out var near) && near is NearCounter { TookCoconuts: true };
         seen.hut |= RaftSteps.On && Asks.raft.Has(RaftEarned.Shelter);
         seen.lamp |= RaftSteps.On && Asks.raft.Has(RaftEarned.Lamp);
+        seen.lampFound |= RaftSteps.On && Asks.raft.lampFound;
         return seen;
     }
 
@@ -511,9 +512,10 @@ public sealed class TradeInPlay : MonoBehaviour
             if (x == null) continue;
             if (x.IsFish && fishKnown.Add(x.Id) && allFishKnown && x.State != LooseState.Held && Asks.raft.FishLanded()) Earned("the line of drying fish");
             if (!x.IsRaftStep || x.State != LooseState.Aboard || x.On is not Boat boat || !RaftMadeShown.IsDressed(boat)) continue;
+            if (x.IsLamp && Asks.raft.Has(RaftEarned.Lamp)) continue;
             string good = TradeGoods.GoodOf(x.Kind) ?? TradeGoods.StepOf(x.Kind);
             things.Remove(x);
-            if (Asks.raft.Fit(RaftEarned.StepOf(good))) Earned(good);
+            if (x.IsLamp ? Asks.raft.HangTheFound() : Asks.raft.Fit(RaftEarned.StepOf(good))) Earned(good);
         }
         allFishKnown = true;
     }

@@ -280,6 +280,7 @@ any: Salt we have, flax we have, rope we have. Look up, and guess what we have n
 any: They smoke their fish, at home. When the wind is kind I pretend.
 often: You may choose.
 once: They never asked me from where, they asked had I eaten. So I stayed.
++found-lamp since once: Turn the glass a little. That one smokes on the left.
 +swam: So did I, the last of it. Nobody here knows that.
 +guest: You bring people in too? Then you know what to ask first.
 +near: Have you eaten? That comes first here, and then the rest.

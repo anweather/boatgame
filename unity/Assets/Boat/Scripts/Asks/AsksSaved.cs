@@ -9,7 +9,7 @@ public static class AsksSaved
 {
     public const int Version = 5;
     public const string Head = "asks";
-    const string Nothing = "-";
+    const string Nothing = "-", Found = " found";
     const int InTheJournal = 0, OnTheBoard = 1, FromAHand = 2;
 
     public enum Read
@@ -77,7 +77,7 @@ public static class AsksSaved
             foreach (var t in trades) Line(sb, "trade").And(place).And(t.Value).And(Word(t.Key)).Append('\n');
         foreach (var g in asks.given) Line(sb, "gave").And(Word(g.good)).And(F(g.at.x)).And(F(g.at.y)).And(F(g.at.z)).And(F(g.yaw)).Append('\n');
         for (int k = 0; k < RaftEarned.Count; k++)
-            if (asks.raft.steps[k] != RaftHeld.No) Line(sb, "raft").And(k).And((int)asks.raft.steps[k]).Append('\n');
+            if (asks.raft.steps[k] != RaftHeld.No) Line(sb, "raft").And(k).And((int)asks.raft.steps[k]).Append(k == RaftEarned.Lamp && asks.raft.lampFound ? Found : "").Append('\n');
         foreach (var l in asks.raft.landings) Line(sb, "landed").And(l.Key).And(l.Value).Append('\n');
         if (toAFriend)
             foreach (var s in asks.stalls)
@@ -203,6 +203,7 @@ public static class AsksSaved
                         break;
                     case "raft":
                         asks.raft.steps[I(w[1])] = (RaftHeld)I(w[2]);
+                        if (w.Length > 3 && w[3] == Found.Trim()) asks.raft.lampFound = true;
                         break;
                     case "landed":
                         asks.raft.landings[I(w[1])] = I(w[2]);

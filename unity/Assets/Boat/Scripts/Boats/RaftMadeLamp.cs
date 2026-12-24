@@ -6,13 +6,18 @@ public static class RaftMadeLamp
 {
     public static void Lamp(RaftSkins s, RaftDressed d)
     {
+        Pole(s);
+        if (!d.lampApart) s.Take(Hung(d).Turned(d.lampTurn, LampHook - d.lampTurn * LampHook));
+    }
+
+    public static void Pole(RaftSkins s)
+    {
         float x = RaftSteps.LampX, z = RaftSteps.LampZ;
         s.Along(CityLooks.Pole, new[] { new Vector3(x, DeckAt(x) - 0.06f, z), new Vector3(x + 0.008f, 1f, z), new Vector3(x, RaftSteps.LampPole, z) }, i => 0.028f - 0.005f * i, 7);
         s.Rod(CityLooks.Pole, new Vector3(x + 0.05f, RaftSteps.LampPole - 0.1f, z), new Vector3(x - 0.27f, RaftSteps.LampPole - 0.04f, z), 0.03f, 5);
         s.Rod(CityLooks.Pole, new Vector3(x, RaftSteps.LampPole - 0.32f, z), new Vector3(x - 0.17f, RaftSteps.LampPole - 0.07f, z), 0.022f, 5);
         s.Lashed(CityLooks.Rope, new Vector3(x, RaftSteps.LampPole - 0.09f, z), new Vector3(0.6f, 0.8f, 0f), 0.06f, 3);
         foreach (float y in new[] { 0.02f, 0.06f }) s.Lashed(CityLooks.Rope, new Vector3(x, DeckAt(x) + y, z), Vector3.up, 0.06f, 2, 0.022f);
-        if (!d.lampApart) s.Take(Hung(d).Turned(d.lampTurn, LampHook - d.lampTurn * LampHook));
     }
 
     public static RaftSkins Hung(RaftDressed d)

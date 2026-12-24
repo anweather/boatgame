@@ -5,9 +5,11 @@ public sealed class RaftLamp : MonoBehaviour
 {
     public const float Bright = 2.6f, Reach = 9f, GlowWide = 0.55f, GlowBefore = 0.4f;
     static readonly Vector3 InFromTheGlass = new(-0.35f, -0.25f, 0.5f);
-    static readonly Color GlowColour = new(1f, 0.74f, 0.4f, 0.85f);
+    public static readonly Color GlowColour = new(1f, 0.74f, 0.4f, 0.85f);
 
     static Material glowing;
+
+    public static Material Glowing => glowing != null ? glowing : glowing = LampGlow.Paint("A lamp's glow", GlowBefore);
 
     Boat boat;
     Light light;
@@ -58,8 +60,7 @@ public sealed class RaftLamp : MonoBehaviour
     void Glow()
     {
         if (glow != null || FireLooks.Flame == null) return;
-        if (glowing == null) glowing = LampGlow.Paint("A lamp's glow", GlowBefore);
-        var one = LampGlow.Made(hangs != null ? light.transform : transform, "Glow", glowing, 1);
+        var one = LampGlow.Made(hangs != null ? light.transform : transform, "Glow", Glowing, 1);
         var main = one.main;
         main.startSize = GlowWide;
         main.startColor = GlowColour;
@@ -107,19 +108,10 @@ public sealed class RaftLamp : MonoBehaviour
             else SeaLamp.Drop();
             FireLights.Dazzle(LampLight.Dazzles(eye, cam.transform.forward, light.transform.position));
         }
-        Afar(eye, away);
+        if (point != null) LampGlow.Afar(point, glow, eye, light.transform.position, boat.theSky.InScene);
     }
 
     float Away(Vector3 eye) => (light.transform.position - eye).magnitude;
-
-    void Afar(Vector3 eye, float away)
-    {
-        if (point == null) return;
-        float bright = away < LampLight.PointFrom ? 1f : LampLight.Point(away, boat.theSky.InScene.ShapeThrough(away)) * LightsOverSea.Seen(eye, light.transform.position);
-        glow.enabled = bright > 0f;
-        point.transform.localScale = Vector3.one * (LampLight.PointSize(away, GlowWide) / GlowWide);
-        LampGlow.Tint(glow, bright);
-    }
 
     void Darkened()
     {

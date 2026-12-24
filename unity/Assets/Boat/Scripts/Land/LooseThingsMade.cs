@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.Lamp ? MakeLamp(id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Cloth;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Lamp;
 
     static Material Wood()
     {
@@ -261,6 +261,27 @@ public partial class LooseThings
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
         return x;
+    }
+
+    public Loose MakeLamp(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Lamp from the camp");
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.radius = FirstLamp.Wide * 0.5f;
+        solid.height = FirstLamp.High * 0.8f;
+        LandFaces.Boats.DrawTheLamp(go.transform);
+        var x = Add(go.transform, LooseKind.Lamp, FirstLamp.Mass, FirstLamp.Wide * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, Mathf.Max(FirstBundle, id + 1));
+        return x;
+    }
+
+    public void MakeTheCampsLamp(IslandPlan cay)
+    {
+        if (!FirstLamp.On || cay.cay == null || Find(FirstLamp.Id) != null) return;
+        var at = FirstLamp.PlaceOn(cay);
+        PlaceStill(MakeLamp(FirstLamp.Id, at, Quaternion.identity), at, Quaternion.identity);
     }
 
     public Loose HandTo(int who, int hand, LooseKind kind, Vector3 at)

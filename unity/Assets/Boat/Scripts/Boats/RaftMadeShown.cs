@@ -25,6 +25,7 @@ public static class RaftMadeShown
                 foreach (var g in RaftSteps.Gifts) d.gifts.Add(g.gift);
             d.mark = SunOverAWave;
             d.lampApart = DarkNights.Switched;
+            d.poleWaits = FirstLamp.On;
             return d;
         }
     }
@@ -35,6 +36,8 @@ public static class RaftMadeShown
     public static bool Dresses(BoatDesign design) => RaftSteps.On && design.awash && !design.carved && design.rowers > 0;
 
     public static bool HasMat(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.MatAndBox) != 0;
+
+    public static bool WaitsForALamp(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.Lamp) == 0;
 
     public static bool IsDressed(Boat boat) => Dresses(boat.design);
 

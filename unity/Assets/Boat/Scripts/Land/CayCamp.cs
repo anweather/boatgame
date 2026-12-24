@@ -55,6 +55,24 @@ public static class CayCamp
         return c;
     }
 
+    public static CayLaid TheLampsStick(CayPlan cay, Vector3 lamp, Func<Vector2, float> high, int seed)
+    {
+        var c = new CayLaid(cay, high, seed * 31 + 7) { world = seed };
+        var toTheFire = (c.On(CayPlan.FireRing.side, CayPlan.FireRing.ahead) - lamp).normalized;
+        toTheFire = new Vector3(toTheFire.x, 0f, toTheFire.z).normalized;
+        var foot = lamp + toTheFire * 0.42f;
+        foot.y = high(new Vector2(foot.x, foot.z)) - 0.25f;
+        Vector3 hook = lamp + Vector3.up * FirstLamp.High, fork = new(foot.x, hook.y - 0.16f, foot.z);
+        RigShapes.Spar(c.g, foot, fork, 0.062f, 0.05f, CityLooks.Drift, 6);
+        RigShapes.Spar(c.g, fork - Vector3.up * 0.03f, fork + Vector3.up * 0.34f - toTheFire * -0.1f, 0.044f, 0.024f, CityLooks.Drift, 5);
+        RigShapes.Spar(c.g, fork, hook - toTheFire * 0.06f + Vector3.up * 0.05f, 0.044f, 0.028f, CityLooks.Drift, 5);
+        c.Turns(hook + Vector3.up * 0.02f, toTheFire + Vector3.down * 0.3f, 0.018f, 0.012f, 3, Cord);
+        c.Turns(fork - Vector3.up * 0.06f, Vector3.up, 0.032f, 0.014f, 4, Cord);
+        c.Clover(fork - Vector3.up * 0.2f - toTheFire * 0.05f, Quaternion.LookRotation(toTheFire, Vector3.up), 0.07f);
+        c.Solid("the lamp's stick", new Vector3(foot.x, (foot.y + fork.y) * 0.5f, foot.z), new Vector3(0.08f, fork.y - foot.y, 0.08f), Quaternion.identity);
+        return c;
+    }
+
     static void TheDays(CayLaid c, Vector3[] trunk, PalmGroves.Palm grown)
     {
         var lee = c.Way(0f);

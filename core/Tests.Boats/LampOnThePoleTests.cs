@@ -91,6 +91,28 @@ public class LampOnThePoleTests
     }
 
     [Test]
+    public void ABarePoleWaitsForTheLampAndNoneStandsWhenNoneIsToBeFound()
+    {
+        RaftDressed Bare(bool waits) => new() { poleWaits = waits };
+        var waiting = new RaftSkins();
+        RaftMadeLamp.Pole(waiting);
+        Assert.That(waiting.Triangles, Is.GreaterThan(0));
+        Assert.That(RaftMade.Over(Bare(true)).Triangles - RaftMade.Over(Bare(false)).Triangles, Is.EqualTo(waiting.Triangles));
+        var lit = Bare(true);
+        lit.steps.Add(RaftStep.Lamp);
+        Assert.That(RaftMade.Over(lit).Triangles - RaftMade.Over(Bare(true)).Triangles, Is.EqualTo(RaftMadeLamp.Hung(lit).Triangles), "the lamp and nothing else comes with it");
+    }
+
+    [Test]
+    public void TheCampsLampIsAsLongAsTheOneOnThePole()
+    {
+        Assert.That((RaftMade.LampHook - RaftMade.LampAt).magnitude, Is.EqualTo(FirstLamp.High).Within(0.01f));
+        Assert.IsFalse(FirstLamp.On, "off with no switch");
+        Assert.IsFalse(FirstLamp.HasLeft(Vector3.one, Vector3.one));
+        Assert.IsTrue(FirstLamp.HasLeft(Vector3.one, Vector3.one + Vector3.right * 0.3f));
+    }
+
+    [Test]
     public void HungApartItIsTheSameLamp()
     {
         var whole = RaftDressed.After(8);

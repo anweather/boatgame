@@ -140,6 +140,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CaveWalk.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CayPlan.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaySwitch.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FirstLamp.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffCollapse.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffDistance.cs"                            Module="landplan" />

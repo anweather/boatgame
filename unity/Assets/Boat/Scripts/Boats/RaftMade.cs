@@ -34,6 +34,7 @@ public static class RaftMade
         if (d.Has(RaftStep.CargoRack)) RaftMadeStores.Rack(all, d);
         if (d.Has(RaftStep.Shelter)) RaftMadeShelter.Lay(all, d);
         if (d.Has(RaftStep.Lamp)) RaftMadeLamp.Lamp(all, d);
+        else if (d.poleWaits) RaftMadeLamp.Pole(all);
         if (d.Has(RaftStep.FishLine)) RaftMadeLamp.FishLine(all, d);
         if (d.Has(RaftStep.CarvedPost)) RaftMadeGifts.CarvedPost(all, d);
         RaftMadeGifts.Gifts(all, d);

@@ -292,6 +292,21 @@ public class OwnWordsTests
     }
 
     [Test]
+    public void TheOneWhoCountsSaysOfALampWhoseItIs()
+    {
+        var she = Home().Single(p => OwnWords.Of(p).Any(l => l.words.StartsWith("That lamp on your pole is ours")));
+        string[] Says(bool found, SpokenPart part)
+        {
+            var book = new SpokenBook();
+            CrewWatched.Step(book, new CrewSeen { anyHome = true, hasABoat = true, hasASail = true, lamp = true, lampFound = found }, 1);
+            return OwnWords.Of(she).Where(l => l.done.Count > 0 && OwnWords.May(l, she, When(part, TalkSign.Fair, 1), book)).Select(l => l.words).ToArray();
+        }
+        Assert.That(Says(false, SpokenPart.Evening).Single(), Does.StartWith("That lamp on your pole is ours"));
+        Assert.That(Says(true, SpokenPart.Evening).Single(), Does.StartWith("Whose was that lamp?"));
+        Assert.IsEmpty(Says(true, SpokenPart.Work), "she trims it in the evening, not at the dock by day");
+    }
+
+    [Test]
     public void InATalkTheySayTheirOwnAndAnyMachineMakesTheSameWords()
     {
         var folk = new Folk(TalkTowns.Home(IslandPlan.Home(1)));

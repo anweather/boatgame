@@ -22,33 +22,6 @@ public sealed class BoatSails
     readonly SailTrim.Shape trimShape = new();
     readonly SailShape.Hang hang = new();
     readonly HashSet<Mesh> stillFurled = new();
-    static readonly bool Tucks = CommandLine.Has(SailShape.TuckedFlag);
-    LineRenderer tuckLine;
-
-    bool TucksItsFoot => Tucks && Design.squareSail && Design.awash && !Design.carved;
-
-    public void ShowTuck(MastDrawn on)
-    {
-        if (tuckLine == null || on.yard == null) return;
-        bool set = !rig.MastBroken && boat.Sail.set > 0.5f;
-        if (tuckLine.enabled != set) tuckLine.enabled = set;
-        tuckLine.SetPosition(0, on.boom.TransformPoint(on.points[SailShape.Across / 2]));
-        tuckLine.SetPosition(1, on.yard.position);
-    }
-
-    public void BuildTuck(Transform look, Material rope)
-    {
-        tuckLine = null;
-        if (!TucksItsFoot) return;
-        var tuck = new GameObject("Tuck line");
-        tuck.transform.SetParent(look, false);
-        tuckLine = tuck.AddComponent<LineRenderer>();
-        tuckLine.sharedMaterial = rope;
-        tuckLine.widthMultiplier = 0.02f;
-        tuckLine.positionCount = 2;
-        tuckLine.useWorldSpace = true;
-        tuckLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-    }
 
     public float Posed { get; set; } = float.NaN;
 

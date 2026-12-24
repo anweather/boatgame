@@ -21,6 +21,7 @@ public static class SameWorld
     public static readonly SharedSwitch[] Same =
     {
         new("cay-made", "the new island to wake on"),
+        new("first-lamp", "the lamp at the camp on the island to wake on"),
         new("people", "the people"),
         new("talk", "the people's talk"),
         new("home-village-made", "the new home village"),
@@ -88,7 +89,7 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "dark-nights", "evening-light", "far-sights", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sail-tucked", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };

@@ -77,7 +77,7 @@ public static class RaftSteps
         new()
         {
             step = RaftStep.Lamp, evening = 2, name = "a lamp on a pole", playUse = true,
-            earned = "Lent by the old woman at home who counts who is out at night, the first time the crew is ashore there after dark; or given by the first people reached elsewhere after dark, so that the next time they are seen coming.",
+            earned = "Found at the camp somebody left on the island the crew wakes on, carried to her and hung there; or lent by the old woman at home who counts who is out at night, the first time the crew is ashore there after dark; or given by the first people reached elsewhere after dark, so that the next time they are seen coming.",
             use = "Her deck is lit, and a friend's raft or a shore sees her a long way off at night.",
             lashed = "Its pole to the outer starboard log at her stern.",
             leavesFree = "It stands behind and above whoever steers, so it never shines in their eyes.",
@@ -144,7 +144,7 @@ public sealed class RaftDressed
     public readonly HashSet<RaftGift> gifts = new();
     public float daysAfloat, matDays;
     public float cargo = 1f;
-    public bool blindDown, lampApart;
+    public bool blindDown, lampApart, poleWaits;
     public Quaternion lampTurn = Quaternion.identity;
     public float boom = 75f, fill = 0.75f, helm = 0f, tuck;
     public int mark, fish = 9;

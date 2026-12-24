@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// The fires' light on what has no light of Unity's of its own (X32): the ground, its grass and the smoke read up to Slots fires' places, reaches and colours from the shader's globals (FireLight.hlsl), each held by its fire under its own slot (as wide as the fire is, so a long front lights the ground round it evenly, not as a point) (the village's fire, its nearest torches, the valley isle's fire, the ship's) and flickering a little in the shader by the slot's own beat; a big fire's slot names the Unity light casting its shadows (ShadowFrom, X42), so the ground's pool is shadowed by what stands in it; and how much fire's light falls at the eye (AtEye, felt out to three times the light's reach on the ground, as a fire is seen glaring from well past its pool), which the sky's adjusting to the dark gives way to (X42: the night darker round a fire).
+// The fires' light on what has no light of Unity's of its own (X32): the ground, its grass and the smoke read up to Slots fires' places, reaches and colours from the shader's globals (FireLight.hlsl), each held by its fire under its own slot (as wide as the fire is, so a long front lights the ground round it evenly, not as a point) (the village's fire, its nearest torches, the valley isle's fire, the ship's, the camp's lamp in a hand) and flickering a little in the shader by the slot's own beat; a big fire's slot names the Unity light casting its shadows (ShadowFrom, X42), so the ground's pool is shadowed by what stands in it; and how much fire's light falls at the eye (AtEye, felt out to three times the light's reach on the ground, as a fire is seen glaring from well past its pool), which the sky's adjusting to the dark gives way to (X42: the night darker round a fire).
 public static class FireLights
 {
     public const float EyeReach = 3f;
-    public const int Slots = 8, VillageFire = 0, FirstTorch = 1, TorchSlots = 3, Valley = 4, Ship = 5;
+    public const int Slots = 8, VillageFire = 0, FirstTorch = 1, TorchSlots = 3, Valley = 4, Ship = 5, Lamp = 7;
 
     static readonly Vector4[] at = new Vector4[Slots], of = new Vector4[Slots], shadowAt = new Vector4[Slots];
     static readonly float[] soft = { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };

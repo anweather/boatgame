@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The land's faces on the boats above it (R20, as the sea's SeaFaces): every boat here, what the land does with one (stows the raft at the start, lays it and the canoe on the sea, puts things aboard, ties a tow, fits a sail), and the dock's bell that brings a raft. The game fills them once its assemblies load, before any scene (Boats/LandFacesFilled), and Boat wears ILandBoat; each play session begins unfilled (R31), and the boats read unfilled throw. The land names nothing of the boats but their plain plans.
+// The land's faces on the boats above it (R20, as the sea's SeaFaces): every boat here, what the land does with one (stows the raft at the start, lays it and the canoe on the sea, puts things aboard, ties a tow, fits a sail), the dock's bell that brings a raft, and a lamp's look and where on a boat it is hung. The game fills them once its assemblies load, before any scene (Boats/LandFacesFilled), and Boat wears ILandBoat; each play session begins unfilled (R31), and the boats read unfilled throw. The land names nothing of the boats but their plain plans.
 public static class LandFaces
 {
     static ILandBoats boats;
@@ -24,6 +24,8 @@ public interface ILandBoats
 {
     IReadOnlyList<ILandBoat> All { get; }
     bool BellBrings();
+    void DrawTheLamp(Transform lamp);
+    Vector3? LampHangsAt(ILandBoat boat);
 }
 
 public interface ILandBoat

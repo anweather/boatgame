@@ -1,4 +1,6 @@
-// A raft's lamp in the water round her on a dark night (SeaLamp.cs, SEA_ALL_STARS_LAMP): its warm light goes in, loses its red on the way down and back, and comes up green round the logs; it lies on the small waves as a broken path toward the eye, and on foam as it is. It falls by the square of the distance and is gone at LampReach. Nothing of it is compiled into the sea drawn when no lamp burns.
+// A raft's lamp in the water round her on a dark night (SeaLamp.cs, SEA_ALL_STARS_LAMP): its warm light goes in, loses its red on the way down and back, and comes up green round the logs;
+// it lies on the small waves as a broken path toward the eye, and on foam as it is. It falls by the square of the distance and is gone at LampReach. Nothing of it is compiled into the sea
+// drawn when no lamp burns.
 #ifndef BOAT_SEA_LAMP
 #define BOAT_SEA_LAMP
 

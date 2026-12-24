@@ -13,3 +13,4 @@ LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home'
 LandPlan/MadeAhead.cs makes the next few things on the workers while the frame takes one, and a page has one thread
 Land/Raising/GroundPoints.cs cuts the squares of an island that is raised, by the raising steps a page does not have
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
+LandPlan/FirstLamp.cs hangs the lamp over the made cay's ground (IslandPlan.Height), which reads the grown home's heights through Span<float>

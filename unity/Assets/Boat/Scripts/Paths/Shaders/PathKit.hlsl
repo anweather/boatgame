@@ -2,7 +2,10 @@
 // path's middle is, its wear, its half width, the ground it crosses), its verge (PathVerge, PathVerge.cs the same in
 // C#), how much of a place is its earth (PathEarth, past PathFar's distance a soft line of the mean width), and the
 // earth's own colour by the ground it crosses (PathEarthColour: the trodden line, rougher sides, a dark line under
-// the grass's edge, cracks, a rut and damp, PathEarthLook's table; the cracks' fineness, crackFine, is fwidth(q.x * 3.5) taken by the caller outside any branch). On a steep slope (PathOnASlope), or where it is worn little (PathFaint: a path along a hillside), its earth thins out into the ground at its sides (PathThinsOut), and a path is in the ground's own colour, cut into it: dark under the bank on its uphill side, paler on the lip below (PathCutIn), and from far off hardly seen (PathSlopeSeen). Included by the ground's and the grass's shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
+// the grass's edge, cracks, a rut and damp, PathEarthLook's table; the cracks' fineness, crackFine, is fwidth(q.x * 3.5) taken by the caller outside any branch). On a steep slope
+// (PathOnASlope), or where it is worn little (PathFaint: a path along a hillside), its earth thins out into the ground at its sides (PathThinsOut), and a path is in the ground's own
+// colour, cut into it: dark under the bank on its uphill side, paler on the lip below (PathCutIn), and from far off hardly seen (PathSlopeSeen). Included by the ground's and the grass's
+// shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
 #ifndef BOAT_PATH_KIT
 #define BOAT_PATH_KIT
 
@@ -78,7 +81,8 @@ float PathEarthFar(PathHere here, float3 verge, float far, float4 look)
     return lerp(PathEarth(verge), band, smoothstep(look.x, look.y, far));
 }
 
-static const float PathOwnGround = 0.45, PathFaintFrom = 0.54, PathFaintWhole = 0.22, PathSlopeFrom = 0.93, PathSlopeWhole = 0.76, PathSlopeOwn = 0.8, PathSlopeDark = 0.86, PathCutDark = 0.5, PathLipPale = 0.16, PathSlopeFadesFrom = 18.0, PathSlopeFaded = 75.0, PathSlopeLeft = 0.3;
+static const float PathOwnGround = 0.45, PathFaintFrom = 0.54, PathFaintWhole = 0.22, PathSlopeFrom = 0.93, PathSlopeWhole = 0.76, PathSlopeOwn = 0.8, PathSlopeDark = 0.86;
+static const float PathCutDark = 0.5, PathLipPale = 0.16, PathSlopeFadesFrom = 18.0, PathSlopeFaded = 75.0, PathSlopeLeft = 0.3;
 
 float PathOnASlope(PathHere here, float upright)
 {
