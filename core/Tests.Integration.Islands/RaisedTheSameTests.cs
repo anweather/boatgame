@@ -231,7 +231,8 @@ public class RaisedTheSameTests
             if (!pair && type.Namespace != null && type.Namespace.StartsWith("System")) return;
             if (!fields.TryGetValue(type, out var ours))
                 fields[type] = ours = type.GetFields(BindingFlags.Public | BindingFlags.Instance | (pair ? BindingFlags.NonPublic : 0)).Where(f => !f.FieldType.IsInterface).ToArray();
-            foreach (var f in ours) Object(f.GetValue(o));
+            foreach (var f in ours)
+                if (!AddedAndEmpty(f, o)) Object(f.GetValue(o));
         }
 
         public string Said() => Convert.ToHexString(hash.GetHashAndReset()).Substring(0, 16).ToLowerInvariant();
