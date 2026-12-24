@@ -638,6 +638,7 @@ export class Drawn {
     const keel = this.heave.keel(shared), aboard = this.heave.said?.lean ? this.heave.much(eye[0], eye[2]) : 0, up = aboard ? this.heave.turned([0, 1, 0], aboard, keel) : roll ?? [0, 1, 0];
     eye = this.heave.moves(eye, shared);
     if (aboard) way = this.heave.turned(way, aboard, keel);
+    if (flight && !this.peak.under) flight.skies({ eye, way, up, fov, clock: shared % 7200, wide: width, deep: height, sun: h.sun });
     this.peak?.greys(h, eye, shared % 7200, t);
     if (this.small) this.eased();
     this.counted = { triangles: 0, draws: 0 };

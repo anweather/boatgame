@@ -420,10 +420,10 @@ export class Peak {
     const [x, y, z] = eye;
     this.swells = 0.62 + 0.5 * Smooth(t * 1.4) - 0.25 * Smooth((t - 1.2) / 0.6);
     this.night = Smooth((t - 1) / 0.7);
-    const top = this.clouds.high(x, z, clock, this.swells), floor = this.below ? Smooth((y - (Base - 46 + 22 * Math.sin(x / 31 + z / 47))) / 78) : 1, deep = Smooth((top + 26 - y) / 62) * floor, light = 0.52 + 0.48 * Smooth((y - (top - 78)) / 72);
+    const great = this.heaven?.shows, top = great ? this.heaven.top(y) : this.clouds.high(x, z, clock, this.swells), floor = this.below ? Smooth((y - (Base - 46 + 22 * Math.sin(x / 31 + z / 47))) / 78) : 1, deep = Math.max(great ? this.heaven.within : Smooth((top + 26 - y) / 62), great ? Smooth((Base + 190 - y) / 90) : 0) * floor, light = 0.52 + 0.48 * Smooth((y - (top - 78)) / 72);
     this.inCloud = deep;
     this.top = top;
-    this.under = !!this.below && y < Math.min(Base + 60, top);
+    this.under = !!this.below && y < (great ? Base + 60 : Math.min(Base + 60, top));
     if (this.under) this.below.light(h);
     if (deep <= 0) return h;
     if (this.below) return this.whites(h, deep, Smooth((y - Base) / Math.max(120, top - Base)), x, y, z, clock);
@@ -458,7 +458,7 @@ export class Peak {
 
   given(all) {
     const lit = [0, 1, 2].map((c) => 0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
-    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.below ? this.clouds.high(40, 90, all.clock, this.swells) : this.top, melts: this.below ? 1 : 0, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
+    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.heaven?.shows ? -5000 : this.below ? this.clouds.high(40, 90, all.clock, this.swells) : this.top, melts: this.below && !this.heaven?.shows ? 1 : 0, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
   }
 
   shifts(from, kind) {
@@ -466,6 +466,10 @@ export class Peak {
   }
 
   draw(all, screen, counted) {
+    if (this.heaven?.shows) {
+      this.heaven.behind(all);
+      return void counted.draws++;
+    }
     this.clouds.draw(all, screen, counted, this);
   }
 

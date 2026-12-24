@@ -151,7 +151,7 @@ async function enter(place, from = null, skips = false) {
     if (flown) {
       state.touch = touch;
       state.t = state.want = 0.56;
-      wing = new Wing({ state, drawn, body, hints, place: await flown });
+      wing = new Wing({ state, drawn, body, hints, place: { ...(await flown), great: location.hash.includes('great') } });
     }
     $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
     $('hour').max = state.nights ? 1.5 : 1;

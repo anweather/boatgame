@@ -5,6 +5,7 @@ import { Who, turnTo } from './friends.js';
 import { Below, Sea, Base } from './below.js';
 import { Cloth } from './cloth-wing.js';
 import { WingHeard } from './wing-heard.js';
+import { Great } from './wing-sky.js';
 
 export const Lip = { x: 30.4, y: 20.06, z: 111.2, ends: 22.5, heading: -Math.PI / 2, half: 1.5 }, Raft = [-2330, 395], Stage = { Afoot: 0, Aloft: 1, Skims: 2, Down: 3 }, End = { None: 0, Stood: 1, RanTheWaves: 2, Plunged: 3, InTheTrees: 4 };
 const Wind = [0.9, 1.3], Breath = [3.4, 0], Step = 1 / 60, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), ease = (dt, k) => 1 - Math.exp(-dt * k), soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
@@ -29,6 +30,7 @@ export class Air {
   }
 
   top(x, z) {
+    if (this.peak.heaven?.shows) return this.peak.heaven.top(this.eyeAt);
     return this.peak.clouds.high(x, z, this.clock, this.peak.swells ?? 1);
   }
 
@@ -37,6 +39,7 @@ export class Air {
   }
 
   at(p) {
+    this.eyeAt = p.y;
     return this.rule.At(p);
   }
 }
@@ -66,6 +69,7 @@ export class Wing {
     this.air = new Air(peak, this.below);
     this.heard = new WingHeard();
     peak.flying(this.below);
+    this.great = peak.heaven = drawn.small || !place.great ? null : new Great(gl);
     this.begins();
   }
 
@@ -402,6 +406,10 @@ export class Wing {
     const oar = beside || (s && s.aboard && s.aboard < 1) ? { from: this.raftAt([0.9, 1.35, 0.5]), to: this.reach(s) } : null;
     if ((this.within ?? 0) > 0.02 && !s) this.cloth.rags(all, this.within, w.at.y > Base ? Math.min(1, (w.at.y - Base) / 260) : 0, counted);
     this.cloth.draw(all, list, counted, { oar, spray: this.sprays() });
+  }
+
+  skies(seen) {
+    if (this.great && !this.swum) this.great.makes(seen);
   }
 
   hears() {

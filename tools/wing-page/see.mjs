@@ -1,4 +1,4 @@
-// Pictures of the page of the wing (tools/wing-page/out) from under the wing, held still: each view is name:x,altitude over the page's sea,z:heading,bank,look aside,look up[:key=value;...] in metres and degrees; `raft` or `swims` in place of the numbers stands one there. Usage: node tools/wing-page/see.mjs <sheet.jpg> [<view> ...] [--phone] [--size 1280x720] [--each] [--across 2]; without a view, the round's own set (Views).
+// Pictures of the page of the wing (tools/wing-page/out) from under the wing, held still: each view is name:x,altitude over the page's sea,z:heading,bank,look aside,look up[:key=value;...] in metres and degrees; `raft` or `swims` in place of the numbers stands one there. Usage: node tools/wing-page/see.mjs <sheet.jpg> [<view> ...] [--phone] [--great (under the game's own clouds, slow without a card)] [--size 1280x720] [--each] [--across 2]; without a view, the round's own set (Views).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -44,22 +44,30 @@ export async function still(page, name, said) {
       if (i > 2 && (!w.state.left || g.w.at.y < -500)) break;
     }
     w.state.share = 1;
+    if (g.great?.heaven && window.greatly) {
+      const from = performance.now(), sky = g.great.heaven;
+      while (!sky.ready && performance.now() - from < 90000) await new Promise((r) => setTimeout(r, 200));
+      sky.clouds.forced = 1;
+      for (let i = 0, more = 26; (sky.clouds.come < 1 || more-- > 0) && i < 120; i++) await turn();
+      g.great.within = g.great.met;
+    } else if (g.great) g.great.heaven = null;
     for (let i = 0; i < 3; i++) await turn();
-    return { ...w.drawn.counted };
+    return { ...w.drawn.counted, within: g.great?.within };
   }, [name, said]);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const phone = flag('phone'), each = flag('each'), across = Number(taken('across') ?? 2), size = taken('size')?.split('x').map(Number) ?? (phone ? [390, 844] : [1280, 720]), [sheet, ...given] = args, views = (given.length ? given : Object.keys(Views)).map((v) => (v.includes(':') ? [v.split(':')[0], v.slice(v.indexOf(':') + 1)] : [v, Views[v]])), folder = resolve(dirname(sheet), 'each');
+  const phone = flag('phone'), greatly = flag('great'), each = flag('each'), across = Number(taken('across') ?? 2), size = taken('size')?.split('x').map(Number) ?? (phone ? [390, 844] : [1280, 720]), [sheet, ...given] = args, views = (given.length ? given : Object.keys(Views)).map((v) => (v.includes(':') ? [v.split(':')[0], v.slice(v.indexOf(':') + 1)] : [v, Views[v]])), folder = resolve(dirname(sheet), 'each');
   mkdirSync(folder, { recursive: true });
   const many = Math.min(3, views.length);
   await Promise.all(Array.from({ length: many }, async (_, i) => {
-    const { page, said, close } = await opened(join(here, 'out'), 'peak-hanging', { size, phone });
+    const { page, said, close } = await opened(join(here, 'out'), greatly ? 'peak-hanging&great' : 'peak-hanging', { size, phone });
     await page.addStyleTag({ content: '#bar,#hint,#debug,#birds,#house,#dark{display:none!important}' });
+    await page.evaluate((v) => (window.greatly = v), greatly);
     for (const [name, v] of views.filter((_, k) => k % many === i)) {
       const facts = await still(page, name, v);
       await page.screenshot({ path: join(folder, `${name}.png`), timeout: 90000 });
-      console.log(`see: ${name}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws`);
+      console.log(`see: ${name}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws${greatly ? `, within ${facts.within?.toFixed(2)}` : ''}`);
     }
     if (said.length) console.log(said.join('\n').slice(0, 3000));
     await close();

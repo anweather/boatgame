@@ -99,8 +99,14 @@ once in a world, by the sail.
 
 ## The sky
 
-The game's own clouds in the browser (`look/clouds-in-the-browser`) said READY and were taken back by the curator's note: 203 s to compile on the user's PC. So the clouds from above are the hanging side's own, a
-ring of colours round one's shadow added; from beneath and from within they are new here (`below.js`, `cloth-wing.js`): no loop in them.
+Two skies, side by side in `skies.jpg` (left the light one, right the game's own):
+
+- **The light one, as the page opens:** the hanging side's own clouds from above, with the ring of colours round one's shadow; from beneath and from within new here (`below.js`, `cloth-wing.js`), with no loop in them.
+- **The game's own clouds** (`look/clouds-that-open-at-once`, READY in the night): add `#peak-hanging&great` to the page's address. Their floor at 1,500 m lies where the page's cloud ends, they come over the light ones
+  when they are compiled, and their own picture of how far off the cloud stands tells the wing whether the eye is in it (`wing-sky.js`). Only their files were taken, not the branch, which
+  brings some 4,000 others with it.
+- **Why they are not the first one sees:** at five in the afternoon they are brown and flat beside the light ones, on this machine's drawer and to our eye. Their light from above is being made anew
+  (`look/the-sea-of-cloud-from-above`); when the two are one, `great` in `main.js` becomes the usual. The way down under them was looked at in stills, not flown.
 
 ## What is built
 
@@ -110,6 +116,7 @@ ring of colours round one's shadow added; from beneath and from within they are 
 | `tools/walk-page/page/below.js` | everything beneath the cloud |
 | `tools/walk-page/page/cloth-wing.js` | the wing, the hands, the ribbon, the drops, the white |
 | `tools/walk-page/page/wing-heard.js` | its sound, all from noise |
+| `tools/walk-page/page/wing-sky.js`, `heaven.js`, `clouds.js`, `clouds/` | the game's own clouds over it, when asked |
 | `tools/walk-page/Wing/` | the peak's foot, and eight islands by the game's own maker |
 | `tools/wing-page/` | `make.mjs` (the page, `--publish`), `see.mjs` (stills), `film.mjs`, `play.mjs` (one picture at a time), `two.mjs`, `wing.test.mjs` |
 
@@ -142,11 +149,11 @@ nothing tells height or speed (they had no sound, which is where both are told);
 ## What is weak
 
 - **Over the cloud, a minute or more with little to do.** Shorten it, or give it something: another wing's games, birds, a thermal over a dome.
-- **The clouds' edges far off are blocky** (drawn at half the picture's size, `peak.js`): the clouds of briefs 337 and 340 will mend it.
+- **The clouds' edges far off are blocky** (drawn at half the picture's size, `peak.js`).
 - **Hands** are mittens with fingers; whitecaps from high up are flecks; the cliff's rock repeats.
 - **Where the wind is wrong:** the hanging side's kites fly away from the wall, so its wind blows off the mountain, at one's back on the Lip. A wing needs it the other way. Here it has turned by five
   o'clock and the kites are in.
-- Its cost on a real card is not known; this machine draws without one. The heaviest view beneath the cloud is some 500,000 triangles, the woods.
+- On the user's PC round 4 ran at 130 pictures a second (the curator's note). The heaviest view since is the woods beneath the cloud, some 650,000 triangles.
 - The sound was made and wired but heard by nobody: no ears here.
 
 ## What the user decides

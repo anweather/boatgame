@@ -43,6 +43,19 @@ if (!args.includes('--page')) {
 const list = JSON.parse(readFileSync(join(from, 'places.json'), 'utf8')), place = list.places.find((p) => p.key === Key);
 const parts = recut(join(out, Key), /^\d+\.json$/), later = recut(join(out, Key), /^later-\d+\.json$/), people = recut(join(out, 'people'), /^\d+\.json$/), folks = recut(join(out, 'people', place.folk), /^\d+\.json$/);
 copied(join(walk, 'page'), out, ownTalk);
+rmSync(join(out, 'clouds'), { recursive: true, force: true });
+copied(join(walk, 'page/clouds'), join(out, 'clouds'), (f) => !/storm/.test(f));
+for (const f of readdirSync(join(out, 'clouds')).filter((n) => n.endsWith('.gz'))) {
+  const text = readFileSync(join(out, 'clouds', f)).toString('base64');
+  rmSync(join(out, 'clouds', f));
+  for (let k = 0; k * Most < text.length || !k; k++) writeFileSync(join(out, 'clouds', f.replace('.gz', `.${k}.json`)), JSON.stringify(text.slice(k * Most, (k + 1) * Most)));
+}
+const reader = readFileSync(join(out, 'clouds.js'), 'utf8'), plainly = `    const got = await fetch(base + f);
+    if (!got.ok) throw new Error(\`\${f}: \${got.status}\`);
+    return got.arrayBuffer();`, long = Object.fromEntries(readdirSync(join(walk, 'page/clouds')).filter((n) => n.endsWith('.gz')).map((f) => [f, Math.max(1, Math.ceil((Math.ceil(statSync(join(walk, 'page/clouds', f)).size / 3) * 4) / Most))]));
+if (!reader.includes(plainly)) throw new Error('clouds.js reads its files another way now: teach make.mjs');
+writeFileSync(join(out, 'clouds.js'), reader.replace(plainly, `    const texts = await Promise.all(Array.from({ length: Parts[f] }, async (_, k) => (await fetch(base + f.replace('.gz', \`.\${k}.json\`))).json()));
+    return Uint8Array.from(atob(texts.join('')), (c) => c.charCodeAt(0));`).replace('const unzipped =', `const Parts = ${JSON.stringify(long)};\nconst unzipped =`));
 mkdirSync(join(out, 'isles'), { recursive: true });
 copyFileSync(join(told, 'isles.json'), join(out, 'isles/isles.json'));
 for (const f of readdirSync(told).filter((n) => n.endsWith('.bin'))) writeFileSync(join(out, 'isles', f.replace('.bin', '.json')), JSON.stringify(gzipSync(readFileSync(join(told, f)), { level: 9 }).toString('base64')));
