@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 
-// No stone in the air (#1660), asked of what is drawn: the Evening Door's file, home on twenty seeds and four made islands on each, a stretch 128 m wide round each one's tallest face. No stone of the wall of a cubic metre or more without a hold (RockHold asked of the skin read back as cubes), every fallen one on three places with its middle between them and none a hand deep in another, the ground under every way, camp and tree where it was, and next to nothing in the far shapes that has fallen near by (under one place in 200). One seed plain, all twenty long.
+// No stone in the air (#1660), asked of what is drawn: the Evening Door's file, home on twenty seeds and four made islands on each, a stretch 128 m wide round each one's tallest face. No stone of the wall of a cubic metre or more without a hold (RockHold asked of the skin read back as cubes), every fallen one on three places with its middle between them and none a hand deep in another, the ground under every way, camp and tree where it was, and next to nothing in the far shapes that has fallen near by (under one place in 200). One seed plain, all twenty long; and two small made-up headlands on which stones hung in the air before their reasons were mended, in seconds, for a gate.
 [Parallelizable(ParallelScope.All)]
 public sealed class NoStoneInTheAirTests
 {
@@ -32,6 +32,43 @@ public sealed class NoStoneInTheAirTests
         Assert.That(fell.Where(f => f.cubes >= CrumbDoor), Is.Empty);
         Assert.That(said.stones, Is.GreaterThan(16000), "broken, not combed");
         Assert.That(said.faults, Is.Empty);
+    }
+
+    [TestCase("sandstone", 2)]
+    [TestCase("granite", 2)]
+    public void NothingHangsOnASmallHeadland(string rock, int seed)
+    {
+        var s = new IsleStanding(CliffHeadland.Made(rock, seed: seed), Vector3.zero, 72f);
+        TestContext.Out.WriteLine(s.Said);
+        Assert.That(s.fell.Concat(s.seen).Where(f => f.cubes >= Crumb).Select(f => $"{f.cubes * 0.125f:0.0} m3 at {f.at}"), Is.Empty);
+    }
+
+    [Test]
+    public void NothingIsSeatedOnAFinOfRock()
+    {
+        var of = CliffHeadland.Made("sandstone", seed: 2);
+        var rock = new IslandCliffs(of);
+        int fins = 0;
+        for (int k = 0; k < 280 * 280; k++)
+        {
+            float x = (k % 280 - 140) * 0.5f, z = (k / 280 - 140) * 0.5f;
+            if (!of.InHole(x, z) || !of.Slender(x, z)) continue;
+            fins++;
+            var at = new Vector3(x, of.Drawn(x, z), z);
+            Assert.That(of.Changed(x, z) && !rock.Seated(ref at), $"seated on a fin at {at}");
+        }
+        TestContext.Out.WriteLine($"{fins} places on fins");
+        Assert.That(fins, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void LaidStoneEndsWhereALaidPlaceMeetsAnUnlaidOne()
+    {
+        const float no = BrokenCliffs.NoHeap;
+        Assert.That(BrokenCliffs.LaidBetween(5f, 6f, 7f, 8f, 0.25f, 0.5f), Is.EqualTo(6.25f).Within(1e-4f));
+        Assert.That(BrokenCliffs.LaidBetween(no, 6f, 7f, 8f, 0.5f, 0.5f), Is.EqualTo(no), "no blade along the line across");
+        Assert.That(BrokenCliffs.LaidBetween(5f, no, 7f, 8f, 0f, 0.5f), Is.EqualTo(no), "none along an edge");
+        Assert.That(BrokenCliffs.LaidBetween(5f, no, no, no, 0f, 0f), Is.EqualTo(no), "and no needle on a corner");
     }
 
     static readonly string[] rocks = { "basalt", "sandstone", "granite", "chalk", WallSets.Columns };

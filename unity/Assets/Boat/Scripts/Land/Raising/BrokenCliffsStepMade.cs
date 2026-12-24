@@ -284,13 +284,23 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (planting == null || island.Of<Made>().rock is not { } rock) return;
         planting.pieces.RemoveAll(p => p.stem > 0f && rock.Changed(p.at.x, p.at.z));
         planting.shade.RemoveAll(s => rock.Changed(s.foot.x, s.foot.y));
-        Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        Seat(planting.pieces, rock);
     }
 
     public static void Seat(RaisedIsland island, List<PlantedPiece> low)
     {
-        if (island.Of<Made>().rock is { } rock) Seat(low, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        if (island.Of<Made>().rock is { } rock) Seat(low, rock);
     }
+
+    const float BankWide = 0.9f;
+
+    static void Seat(List<PlantedPiece> pieces, IBrokenRock rock)
+    {
+        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && BankGone(rock, p.at));
+        Seat(pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
+    static bool BankGone(IBrokenRock rock, Vector3 at) => rock.Changed(at.x - BankWide, at.z) || rock.Changed(at.x + BankWide, at.z) || rock.Changed(at.x, at.z - BankWide) || rock.Changed(at.x, at.z + BankWide);
 
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
     {
