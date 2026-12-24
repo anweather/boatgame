@@ -1,0 +1,20 @@
+{
+ "title": "The Crown of the Peak",
+ "said": "Eight pinnacles over a sea of cloud, tied together with rope. They drink the sky here.",
+ "people": 2,
+ "places": [
+  {
+   "key": "peak-crown",
+   "name": "The Crown of the Peak",
+   "line": "People live here on the tops of rocks. They comb water out of the cloud.",
+   "tale": "Eight pinnacles over a sea of cloud, tied together with rope. They drink the sky here.",
+   "parts": 3,
+   "later": 2,
+   "sound": true,
+   "bytes": 3789506,
+   "folk": "peak",
+   "folks": 2,
+   "picture": "peak-crown.jpg"
+  }
+ ]
+}
