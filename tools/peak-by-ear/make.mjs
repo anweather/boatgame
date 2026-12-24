@@ -1,4 +1,4 @@
-// Makes the page to hear the peak by (tools/peak-by-ear/out): its own files, the walking page's sound.js, wind.js and rules.js as they are, the peak's sounds and its rough shape. `--publish "<what changed>"` puts it on pages/peak-by-ear, one commit with no parent, replaced each time; no other branch is ever touched, and never over a version this clone has not fetched. Usage: node tools/peak-by-ear/make.mjs [--publish "<what changed>"].
+// Makes the page to hear the peak by (into out/ beside this file): its own files, the walking page's sound.js, wind.js and rules.js as they are, the peak's sounds and its rough shape. `--publish "<what changed>"` puts it on pages/peak-by-ear, one commit with no parent, replaced each time; no other branch is ever touched, and never over a version this clone has not fetched. Usage: node tools/peak-by-ear/make.mjs [--publish "<what changed>"].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
