@@ -275,6 +275,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonMoveTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/BodySaysTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonLayingTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleReadTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleRowsTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/ActsHeardTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonActsTests.cs" Project="people" />

@@ -91,6 +91,17 @@ public sealed class DoorRock
 
     public static DoorRock Read(string folder) => Of(File.ReadAllBytes(Path.Combine(folder, FileName)));
 
+    Func<DoorRock> again;
+
+    public DoorRock FromAfar(Func<DoorRock> again)
+    {
+        var seen = new DoorRock { far = far, ground = ground, again = again };
+        seen.scars.AddRange(scars);
+        return seen;
+    }
+
+    public DoorRock Whole() => again == null ? this : again();
+
     public static DoorRock Of(byte[] packed)
     {
         using var open = new DeflateStream(new MemoryStream(packed), CompressionMode.Decompress);

@@ -398,6 +398,7 @@
     <GameModuleFile Include="$(Game)People/NoneThrough.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleMakeWay.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/PeoplePicked.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PeopleRead.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleRows.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PersonActing.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonActs.cs"                                 Module="people" />
@@ -1889,6 +1890,7 @@
     <GameModuleFile Include="$(Game)City/Game/LivingVillage.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearDays.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/NearIsleFar.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleGround.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearVillageAlive.cs"                        Module="city" />

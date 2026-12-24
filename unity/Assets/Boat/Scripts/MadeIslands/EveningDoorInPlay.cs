@@ -21,8 +21,9 @@ public static class EveningDoorInPlay
         try
         {
             var rock = DoorRock.Read(folder);
-            var isle = EveningDoorHanded.Read(folder, rock);
-            var ground = EveningDoorHanded.HandIn(world, isle, rock);
+            var seen = rock.FromAfar(() => DoorRock.Read(folder));
+            var isle = EveningDoorHanded.Read(folder, seen);
+            var ground = EveningDoorHanded.HandIn(world, isle, seen);
             if (NewHomeLaid.On) NewHomeLaid.HandIn(isle, ground);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "EVENING DOOR handed in with its rock: {0} cubes, {1} loose stones, read in {2:0.00} s", rock.cubes.Count, rock.stones.Length, GameClock.WorkerSeconds - began));
         }

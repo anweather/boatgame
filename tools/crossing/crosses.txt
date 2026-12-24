@@ -646,6 +646,7 @@ Sound/Echoes.cs
 Sound/EndlessRun.cs
 Sound/Farness.cs
 Sound/HandStuffs.cs
+Sound/HeldSamples.cs
 Sound/HereRecipes.cs
 Sound/HullHeard.cs
 Sound/HullsHeard.cs

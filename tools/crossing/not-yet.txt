@@ -1214,7 +1214,6 @@ Sky/WindGusts.cs
 Sky/WindShadow.cs
 Sound/AskedRecipes.cs
 Sound/Groves.cs
-Sound/HeldSamples.cs
 Sound/HumMade.cs
 Sound/LivingBeds.cs
 Sound/LivingClips.cs

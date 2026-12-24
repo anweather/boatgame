@@ -97,6 +97,7 @@ public sealed class VillageShade : MonoBehaviour
             one.tris = System.Array.ConvertAll(cell.shapes[ShadeCells.OwnShapes..], s => Joined(tris, cell, s, s.tris));
             one.sheets = System.Array.ConvertAll(cell.shapes[ShadeCells.OwnShapes..], s => Joined(sheets, cell, s, s.sheets));
             stood.Add(one);
+            System.Array.Clear(cell.shapes, 0, cell.shapes.Length);
             if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs) continue;
             yield return null;
             from = GameClock.WorkerSeconds;

@@ -24,7 +24,7 @@ public sealed class HomeVillageShapes
         if (island.villageRound <= 0f) return null;
         var plan = HomeVillageLaid.PlanOf(island);
         HomeVillageMade.Hand(() => plan, null);
-        return new HomeVillageShapes(plan, weather, sounds);
+        return new HomeVillageShapes(plan, weather, sounds, island);
     });
 
     public static HomeVillageShapes Of(HomeVillagePlan plan, Task<HomeVillageShapes> ahead, bool weather, bool sounds)
@@ -34,14 +34,14 @@ public sealed class HomeVillageShapes
         return shapes != null && ReferenceEquals(shapes.plan, plan) ? shapes : new HomeVillageShapes(plan, weather, sounds);
     }
 
-    public HomeVillageShapes(HomeVillagePlan plan, bool weather, bool sounds)
+    public HomeVillageShapes(HomeVillagePlan plan, bool weather, bool sounds, IslandPlan island = null)
     {
         this.plan = plan;
         stain = HomeVillageGround.StainOf(plan);
         HomeVillageStones.Of(plan);
         if (!HomeVillageLaid.Made) return;
         heard = weather && sounds ? HomeVillageHeard.Of(plan) : null;
-        parts = weather ? new HomeVillageParts(plan, true) : null;
+        parts = !weather ? null : island != null ? HomeVillageParts.Kept(plan, island) : new HomeVillageParts(plan, true);
         HomeVillageMade.In(HomeStorm.Calm, Laid);
         if (parts == null) return;
         foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) apart.Add((p, Meshed(p)));

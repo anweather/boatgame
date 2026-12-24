@@ -22,6 +22,18 @@ public sealed class PersonShape
 
     public int Triangles => corners.Length / 3;
 
+    PersonShape(PersonShape of)
+    {
+        (name, painted) = (of.name, of.painted);
+        points = new Vector3[0];
+        bones = weights = new byte[0];
+        corners = planes = squares = new int[0];
+        colours = new Color32[0];
+        parts = new PersonPiece[0];
+    }
+
+    public PersonShape Bare() => new(this);
+
     public PersonShape(string name, byte[] d)
     {
         this.name = name;

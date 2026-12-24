@@ -27,9 +27,11 @@ public static class VillagerMeshes
         turns.Clear();
     }
 
+    public static bool Has(string build) => packed.ContainsKey(build);
+
     public static void Pack(PersonShape shape, PersonFrame frame)
     {
-        if (packed.ContainsKey(shape.name)) return;
+        if (Has(shape.name)) return;
         var whole = new PersonWhole(shape);
         var stance = new Matrix4x4[PersonBones.Count];
         for (int b = 0; b < stance.Length; b++) stance[b] = Matrix4x4.Translate(-frame.joints[b]);
@@ -64,6 +66,7 @@ public static class VillagerMeshes
             steps.Add(() => made[piece] = Bodied(parts[piece]));
             foreach (var shape in parts[piece].part.shapes) steps.Add(() => made[piece].AddBlendShapeFrame(shape.Key, 100f, shape.Value, null, null));
         }
+        steps.Add(() => packed[build] = Array.Empty<Packed>());
         turns.Put(build, steps);
     }
 

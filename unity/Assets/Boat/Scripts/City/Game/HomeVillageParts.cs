@@ -42,6 +42,27 @@ public sealed class HomeVillageParts
         }
     }
 
+    HomeVillageParts(HomeVillagePlan plan, string[] changes, string[] showers)
+    {
+        this.plan = plan;
+        this.changes.UnionWith(changes);
+        this.showers.UnionWith(showers);
+    }
+
+    public static HomeVillageParts Kept(HomeVillagePlan plan, IslandPlan island)
+    {
+        string print = WorkKept.Print("the home village's parts by weather", island).Said();
+        string[] changes = null, showers = null;
+        if (WorkKept.Read(print, r => (changes, showers) = (r.ReadString().Split('\n'), r.ReadString().Split('\n')))) return new HomeVillageParts(plan, changes, showers);
+        var parts = new HomeVillageParts(plan, true);
+        if (WorkKept.On) RockKept.Write(print, w =>
+        {
+            w.Write(string.Join("\n", parts.changes));
+            w.Write(string.Join("\n", parts.showers));
+        });
+        return parts;
+    }
+
     public HashSet<string> Apart(HomeStorm state) => state.Any ? changes : showers;
 
     public static bool Moves(string key) => key.StartsWith("a boat before the storm") || key.StartsWith("the storm sail");
