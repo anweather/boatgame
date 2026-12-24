@@ -1,0 +1,80 @@
+// Who is where in the first quarter of the city under the sea (brief 316): somebody in most houses, sellers and buyers at the market, herders by the pens, a few in the streets, old ones on the bench of the deep street, and two guests with two of theirs in each bell of air.
+using System.Collections.Generic;
+using UnityEngine;
+
+public struct DeepSoul
+{
+    public string pose;
+    public int family;
+    public Vector3 at;
+    public float turn, size;
+}
+
+public static class DeepLives
+{
+    public static List<DeepSoul> All(DeepField field)
+    {
+        var all = new List<DeepSoul>();
+        void Is(string pose, Vector3 at, float turn, int family, float size = 1f) => all.Add(new DeepSoul { pose = pose, at = at, turn = turn, family = family, size = size });
+        var town = field.town;
+        for (int i = 0; i < town.homes.Count; i++)
+        {
+            var h = town.homes[i];
+            if (h.kind == DeepKind.Stall)
+            {
+                Is("trades", h.World(new Vector3(0.1f, 1.75f, -1.35f)), h.yaw, i);
+                Is(i % 3 == 0 ? "greets" : "trades", h.World(new Vector3(-0.5f, 1.9f, 1.75f)), h.yaw + 180f, i + 2, i % 4 == 1 ? 0.62f : 0.97f);
+                if (i % 2 == 0) Is("hangs", h.World(new Vector3(1.1f, 2.3f, 2.2f)), h.yaw + 200f, i + 3);
+                continue;
+            }
+            if (h.rooms.Count == 0) continue;
+            var r = h.rooms[0];
+            if (h.kind == DeepKind.Nest)
+            {
+                int k = h.eggs[1].c.x < 0f ? 1 : -1;
+                if (i % 3 != 1) Is(i % 3 == 0 ? "hangs" : "trades", h.World(r + new Vector3(-0.35f * k, 0.1f, -0.75f)), h.yaw + 25f * k, i);
+                if (i % 2 == 0) Is("sleeps", h.World(new Vector3(-2.28f * k, 1.24f, -0.42f)), h.yaw + (k > 0 ? 45f : 135f), i, 0.8f);
+                if (i % 4 == 3) Is("hangs", h.World(new Vector3(1.2f * k, 0.2f, 0.3f)), h.yaw - 120f * k, i, 0.6f);
+            }
+            else if (h.kind == DeepKind.RibHall)
+                for (int n = 0; n < 3; n++) Is(n == 1 ? "hangs" : "trades", h.World(new Vector3(-1.6f + 2.4f * n, 1.55f, 0.25f)), h.yaw + 180f, i + n);
+            else
+            {
+                Is(i % 2 == 0 ? "hangs" : "floats old", h.World(r + new Vector3(0.45f, -0.1f, -0.35f)), h.yaw + 15f, i);
+                if (h.rooms.Count > 2 && h.kind == DeepKind.Wreck)
+                    for (int n = 0; n < 5; n++) Is(n % 2 == 0 ? "trades" : "hangs", h.World(new Vector3(-9f + 4.4f * n, 1.9f + 0.5f * (n & 1), 0.5f)), h.yaw + n * 77f, n);
+            }
+        }
+        foreach (var (at, wide, _) in town.pens) Is(wide > 5f ? "carries" : "hangs", at + new Vector3(-wide - 1.1f, 1.6f, 0.8f), 80f, 0);
+        Is("hangs", DeepRock.OnWall(-10f, -13.6f, 5f), 40f, 2);
+        Is("greets", DeepRock.OnWall(47.5f, -14f, 5.5f), -20f, 1);
+        Is("floats old", DeepRock.OnWall(18f, -43.3f, 4.6f), 10f, 3);
+        Is("sits", DeepRock.OnWall(20.2f, -43.5f, 4.7f), -15f, 4);
+        Is("hangs", DeepRock.OnWall(0.5f, -43.4f, 4.4f), 30f, 1);
+        Is("carries", DeepRock.OnWall(31f, -43.4f, 5.4f), 270f, 2);
+        for (int i = 0; i < 15; i++)
+        {
+            float x = 56f - i * 6.7f;
+            if (x is > -34f and < -21f) continue;
+            float high = -43.6f + 0.6f * (i % 3), out_ = i % 2 == 0 ? 5.2f : 8.6f;
+            Is(i % 5 == 0 ? "carries" : i % 3 == 0 ? "trades" : i % 4 == 1 ? "greets" : "hangs", DeepRock.OnWall(x, high, out_), i * 77f, i, i % 6 == 2 ? 0.6f : 1f);
+            if (i % 3 == 0) Is("hangs", DeepRock.OnWall(x + 0.9f, high + 0.1f, out_ + 0.8f), i * 77f + 200f, i + 1);
+        }
+        for (int i = 0; i < 7; i++) Is(i % 2 == 0 ? "hangs" : "trades", new Vector3(4f + 4.1f * Mathf.Cos(i * 0.9f), -31.4f + 0.5f * (i % 3), -37f + 4f * Mathf.Sin(i * 0.9f)), i * 100f, i, i % 3 == 2 ? 0.6f : 1f);
+        foreach (bool upper in new[] { true, false })
+        {
+            var c = DeepRock.BellAt(upper);
+            float r = DeepRock.BellWide(upper) - 0.62f;
+            void Seat(string pose, float a, int family, float high)
+            {
+                float b = a * Mathf.Deg2Rad;
+                Is(pose, c + new Vector3(Mathf.Sin(b) * r, high, Mathf.Cos(b) * r), a + 180f, family);
+            }
+            Seat("guest sits", 170f, 0, 0.42f);
+            Seat("sits", 212f, upper ? 1 : 3, 0.42f);
+            Seat("guest tells", 128f, 1, 0.42f);
+            Seat("sits", 262f, upper ? 0 : 2, 0.42f);
+        }
+        return all;
+    }
+}

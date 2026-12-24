@@ -110,6 +110,7 @@
     <Compile Include="$(Game)LandPlan/CaySwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomePlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/TownSpots.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Deep/*.cs" Link="Game/Deep/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeHanded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs" Link="Game/%(Filename)%(Extension)" />

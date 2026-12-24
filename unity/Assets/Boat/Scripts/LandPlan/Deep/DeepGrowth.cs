@@ -1,0 +1,146 @@
+// Where everything small stands in the city under the sea (brief 316): corals by depth and by how the rock lies, in heaps with bare rock between; weed on the houses; kelp in two banks along every current, leaning the way it runs; gardens of anemones; and nothing in a door, a pen or a street.
+using System.Collections.Generic;
+using UnityEngine;
+
+public struct DeepThing
+{
+    public string shape;
+    public Vector3 at, up;
+    public float turn, size;
+    public Color colour;
+}
+
+public sealed class DeepGrowth
+{
+    readonly DeepField field;
+    readonly DeepTown town;
+    public readonly List<DeepThing> things = new();
+    public readonly List<(Vector3 at, float high, Vector3 lean, float turn)> kelp = new();
+
+    static readonly Color[] Bright = { new(0.86f, 0.6f, 0.28f), new(0.86f, 0.42f, 0.5f), new(0.7f, 0.5f, 0.72f), new(0.92f, 0.84f, 0.62f), new(0.55f, 0.62f, 0.32f), new(0.9f, 0.5f, 0.3f), new(0.35f, 0.6f, 0.62f), new(0.78f, 0.7f, 0.32f) };
+
+    public DeepGrowth(DeepField field)
+    {
+        this.field = field;
+        town = field.town;
+    }
+
+    static float U(Vector3 p, int salt) => GorgeNoise.Hash(Mathf.FloorToInt(p.x * 50f), Mathf.FloorToInt(p.y * 50f), Mathf.FloorToInt(p.z * 50f), salt);
+
+    bool Kept(Vector3 p, float size)
+    {
+        town.currents.At(p, out float off);
+        if (off < 1.5f + size) return true;
+        foreach (var (at, wide, _) in town.pens)
+            if (Mathf.Abs(p.y - at.y) < 3f && new Vector2(p.x - at.x, p.z - at.z).magnitude < wide + 0.8f) return true;
+        if (field.Homes(p + Vector3.up * 0.4f, out int h) < 0.3f + size * 0.5f) return true;
+        foreach (var home in field.homes)
+        {
+            var l = home.home.Local(p);
+            if (home.home.hull is { } hull && Mathf.Abs(l.x) < hull.half + 0.4f && Mathf.Abs(l.z) < hull.beam + 0.5f && l.y > -1f && l.y < hull.high) return true;
+            if ((l - (home.home.lo + home.home.hi) * 0.5f).magnitude > 13f) continue;
+            foreach (var hole in home.home.holes)
+                if (hole.wide > 0.5f && (l - hole.at - hole.way * 0.9f).magnitude < 1.5f + size) return true;
+            foreach (var r in home.home.rooms)
+                if ((l - r).magnitude < 2.1f) return true;
+        }
+        foreach (bool upper in new[] { true, false })
+            if ((p - DeepRock.BellAt(upper)).magnitude < 5f) return true;
+        return false;
+    }
+
+    public void OnRock(Vector3 p, Vector3 n, bool sand)
+    {
+        float u = U(p, 32401), heap = DeepSums.Mottle(p, 5.5f, 32402) + 0.5f * DeepSums.Mottle(p, 2.1f, 32403), depth = -p.y;
+        bool grotto = p.z < DeepRock.Edge(p.x) - 9f && depth > 11f;
+        if (sand)
+        {
+            if (u < 0.012f && !grotto) Lay(p, n, U(p, 1) < 0.5f ? "weed0" : "weed1", 0.5f + 0.5f * U(p, 2), DeepTown.Olive, 0.1f);
+            else if (u > 0.996f) Lay(p, Vector3.up, U(p, 1) < 0.5f ? "star" : "shell", 0.12f + 0.1f * U(p, 2), Bright[(int)(U(p, 3) * 7.9f)], 0f);
+            return;
+        }
+        float much = depth < 11f ? 0.55f : depth < 24f ? 0.42f : depth < 38f ? 0.26f : 0.16f;
+        if (grotto) much *= 0.12f;
+        if (u > much * Mathf.Clamp01(0.55f + heap * 1.5f)) return;
+        float v = U(p, 32404), size = 0.45f + 1.3f * U(p, 32405) * U(p, 32406);
+        int variant = v * 97f % 1f < 0.5f ? 0 : 1;
+        string shape;
+        if (depth < 11f) shape = n.y < 0.5f ? v < 0.5f ? "lettuce" : "staghorn" : v < 0.4f ? "staghorn" : v < 0.5f ? "table" : v < 0.7f ? "brain" : v < 0.88f ? "lettuce" : "weed";
+        else if (depth < 24f) shape = n.y < 0.45f ? v < 0.42f ? "fan" : v < 0.6f ? "sponge" : v < 0.85f ? "lettuce" : "weed" : v < 0.25f ? "table" : v < 0.5f ? "staghorn" : v < 0.7f ? "brain" : "sponge";
+        else shape = n.y < 0.45f ? v < 0.6f ? "fan" : v < 0.85f ? "sponge" : "weed" : v < 0.5f ? "sponge" : v < 0.75f ? "weed" : "brain";
+        if (shape == "table") size *= 1.15f;
+        if (shape == "fan") size *= 1.5f;
+        if (n.y < -0.35f && shape != "fan" && shape != "sponge") return;
+        var bright = Bright[(int)(Mathf.Clamp01(0.5f + 0.55f * DeepSums.Mottle(p, 4f, 32407) + 0.35f * (U(p, 32408) - 0.5f)) * 7.99f)];
+        if (shape == "weed") bright = v > 0.9f ? DeepTown.Gold : DeepTown.Olive;
+        Lay(p, shape is "fan" or "sponge" or "lettuce" ? (n + Vector3.up * 0.35f).normalized : (n + Vector3.up * 1.4f).normalized, shape + variant, size, bright, size);
+    }
+
+    void Lay(Vector3 p, Vector3 up, string shape, float size, Color c, float room)
+    {
+        if (Kept(p, room * 0.6f)) return;
+        things.Add(new DeepThing { shape = shape, at = p - up * 0.04f, up = up, turn = U(p, 32410) * 360f, size = size, colour = c * (0.8f + 0.35f * U(p, 32411)) });
+    }
+
+    public void OnHome(DeepHome h, Vector3 local, Vector3 n)
+    {
+        if (n.y < -0.1f || U(local, 32420) > 0.03f) return;
+        foreach (var hole in h.holes) if ((local - hole.at).magnitude < hole.wide + 0.5f) return;
+        foreach (var r in h.rooms) if ((local - r).magnitude < 1.9f) return;
+        foreach (var (c, r) in h.eggs) if (DeepSums.Egg(local, c, r - Vector3.one * 0.12f) < 0f) return;
+        foreach (var (c, r) in h.open) if (DeepSums.Egg(local, c, r + Vector3.one * 0.3f) < 0f) return;
+        float v = U(local, 32421);
+        string shape = v < 0.3f ? "weed0" : v < 0.5f ? "staghorn1" : v < 0.68f ? "lettuce0" : v < 0.82f ? "sponge1" : v < 0.92f ? "brain0" : "fan1";
+        things.Add(new DeepThing { shape = shape, at = h.World(local), up = h.Turned((n + Vector3.up * 0.5f).normalized), turn = v * 999f, size = 0.22f + 0.38f * U(local, 32422), colour = shape == "weed0" ? DeepTown.Olive : Color.Lerp(h.second, Bright[(int)(U(local, 32423) * 7.9f)], 0.5f) });
+    }
+
+    float Ground(Vector3 p, float most)
+    {
+        for (float down = 0f; down < most; down += 0.25f)
+            if (field.Rock(p + Vector3.down * down) < 0f) return p.y - down;
+        return float.NaN;
+    }
+
+    public void Banks()
+    {
+        foreach (var line in town.currents.lines)
+            for (int i = 1; i + 1 < line.at.Length; i++)
+                for (int s = 0; s < 4; s++)
+                {
+                    var way = (line.at[i + 1] - line.at[i - 1]).normalized;
+                    var side = Vector3.Cross(Vector3.up, way);
+                    if (side.magnitude < 0.45f) continue;
+                    float u = Seeded.Unit(32430, i * 4 + s, line.name.Length), v = Seeded.Unit(32431, i * 4 + s, line.name.Length);
+                    if (u > 0.62f) continue;
+                    var p = line.at[i] + side.normalized * ((s & 1) == 0 ? 1f : -1f) * (2.5f + 1.9f * v * v) + way * (u - 0.3f) * 1.4f;
+                    float g = Ground(p + Vector3.up * 0.5f, 9f);
+                    if (float.IsNaN(g)) continue;
+                    var foot = new Vector3(p.x, g - 0.1f, p.z);
+                    if (field.Homes(foot + Vector3.up * 0.8f, out _) < 0.7f) continue;
+                    town.currents.At(foot + Vector3.up * 2f, out float off);
+                    if (off < 1.7f) continue;
+                    if (foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f && u > 0.12f) continue;
+                    float high = foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f ? 1.3f + v : Mathf.Min(1.6f + 3.4f * v + (line.at[i].y - g) * 0.55f, -1.2f - g);
+                    if (field.Rock(foot + Vector3.up * high) < 0.4f) high *= 0.5f;
+                    if (high < 0.9f) continue;
+                    kelp.Add((foot, high, new Vector3(way.x, 0f, way.z).normalized * (0.55f + 0.25f * u), u * 700f));
+                }
+    }
+
+    public void Gardens()
+    {
+        foreach (var (mid, wide, deep, kind) in new[] { (DeepRock.OnWall(-33f, -22.4f, 3.6f), 5f, 1.3f, 0), (DeepRock.OnWall(-33.5f, -34.4f, 3.4f), 2.6f, 1.5f, 1), (new Vector3(-17f, -32.8f, -29f), 4f, 3f, 0), (new Vector3(-27f, -9.5f, -23f), 5f, 4f, 1), (new Vector3(33f, -32.8f, -49f), 3f, 3f, 0), (DeepRock.OnWall(-8f, -45f, 8f), 4f, 1.6f, 2) })
+            for (float x = -wide; x <= wide; x += 1.05f)
+                for (float z = -deep; z <= deep; z += 0.95f)
+                {
+                    var p = mid + new Vector3(x + 0.25f * (U(new Vector3(x, 1f, z), 5) - 0.5f), 1.5f, z);
+                    float g = Ground(p, 4f);
+                    if (float.IsNaN(g) || field.Homes(new Vector3(p.x, g + 0.4f, p.z), out _) < 0.6f) continue;
+                    town.currents.At(new Vector3(p.x, g, p.z), out float off);
+                    if (off < 1.7f) continue;
+                    int row = Mathf.RoundToInt((z + deep) / 0.95f);
+                    var c = Bright[(row * 2 + kind + 1) % 8];
+                    things.Add(new DeepThing { shape = kind == 1 && row % 2 == 0 ? "sponge0" : kind == 2 ? "weed1" : "anemone", at = new Vector3(p.x, g, p.z), up = Vector3.up, turn = x * 90f + z * 31f, size = 0.6f + 0.35f * U(p, 6), colour = c });
+                }
+    }
+}
