@@ -217,8 +217,11 @@ public sealed class TownFolkShown : MonoBehaviour
         LayBack();
     }
 
-    void OnDestroy()
+    void OnDestroy() => Gone();
+
+    public void Gone()
     {
         foreach (var o in made) if (o != null) Destroy(o);
+        made.Clear();
     }
 }

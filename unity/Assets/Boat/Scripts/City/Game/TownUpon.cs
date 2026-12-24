@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// A second kept town upon the isle of the one asked for (-town peak-hanging: the crown over the hanging side, TownSpots.Upon), from its own file beside it (Towns/<place>.town): read on the workers with the first, laid once the first is whole, its own people, lamps, doors, chair and edge; its lamps are the ones that light things while the eye is among its houses, the first town's else, for the shaders hold the lamps of one town at a time. With no file the first town stands alone and the log says so. -town-stand <place> begins there.
+// A second kept town upon the isle of the one asked for (-town peak-hanging: the crown over the hanging side, TownSpots.Upon), from its own file beside it (Towns/<place>.town): read on the workers with the first, laid once the first is whole and given back with it, its own people, lamps, doors, chair and edge; its lamps are the ones that light things while the eye is among its houses, the first town's else, for the shaders hold the lamps of one town at a time. With no file the first town stands alone and the log says so. -town-stand <place> begins there.
 public sealed class TownUpon : MonoBehaviour
 {
     public const string StandFlag = "-town-stand";
@@ -17,6 +17,7 @@ public sealed class TownUpon : MonoBehaviour
         public MadePlace place;
         public Vector3 off;
         public TownChair.Shapes chair;
+        public string file;
     }
 
     static readonly List<Task<Opened>> opening = new();
@@ -25,14 +26,32 @@ public sealed class TownUpon : MonoBehaviour
     Opened of;
     TownLaid laid;
     IEnumerator<int> laying;
+    TownHandsInWorld hands;
+    Task<Opened> again;
+    System.Func<Task<Opened>> reads;
     OverTheEdge edge;
     bool shines;
 
     public static bool Laid => all.All(u => u.laid != null && u.laid.Done);
 
-    public static float Dark => all.Count == 0 ? 0f : all.Max(u => u.edge.Dark);
+    public static float Dark
+    {
+        get
+        {
+            float dark = 0f;
+            foreach (var u in all) dark = Mathf.Max(dark, u.edge.Dark);
+            return dark;
+        }
+    }
 
-    public static bool Falls => all.Exists(u => u.edge.Falls);
+    public static bool Falls
+    {
+        get
+        {
+            foreach (var u in all) if (u.edge.Falls) return true;
+            return false;
+        }
+    }
 
     public static IEnumerable<Vector3> Eyes => all.SelectMany(u => u.of.town.start.eyes.Select(e => u.transform.position + e));
 
@@ -52,7 +71,7 @@ public sealed class TownUpon : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == key).InPlay;
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), place = place, off = off, chair = TownChair.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), place = place, off = off, file = file, chair = TownChair.Shapes.Of(place) };
     }
 
     public static (Vector3 stand, float yaw)? Stand(Vector3 corner)
@@ -84,7 +103,28 @@ public sealed class TownUpon : MonoBehaviour
 
     void OnDestroy() => all.Remove(this);
 
-    public static bool Holds(Vector3 at) => all.Exists(u => u.Within(at));
+    public static void LetGo()
+    {
+        foreach (var u in all) u.GivesBack();
+    }
+
+    void GivesBack()
+    {
+        shines = false;
+        if (laid == null) return;
+        Destroy(laid.gameObject);
+        if (hands != null) Destroy(hands);
+        (laid, laying, hands) = (null, null, null);
+        var (file, key, off) = (of.file, of.town.key, of.off);
+        reads = () => LowWork.Run(() => Open(file, key, off));
+    }
+
+
+    public static bool Holds(Vector3 at)
+    {
+        foreach (var u in all) if (u.Within(at)) return true;
+        return false;
+    }
 
     bool Within(Vector3 at)
     {
@@ -127,6 +167,12 @@ public sealed class TownUpon : MonoBehaviour
 
     bool LaySome(Vector3 eye, double until)
     {
+        if (reads != null)
+        {
+            again ??= reads();
+            if (!again.IsCompleted) return false;
+            (of, again, reads) = (again.Result, null, null);
+        }
         if (laid == null)
         {
             Debug.Log($"TOWN read {of.town.key}: {of.town.took}");
@@ -142,7 +188,7 @@ public sealed class TownUpon : MonoBehaviour
                 continue;
             }
             laying = null;
-            if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(of.town, laid);
+            if (TownHandsInWorld.On) (hands = gameObject.AddComponent<TownHandsInWorld>()).Begin(of.town, laid);
             Debug.Log($"TOWN laid {of.town.key}, {laid.Solids} solids");
             return false;
         }

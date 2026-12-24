@@ -18,6 +18,7 @@ public sealed class TownLaid : MonoBehaviour
     TownGrass grass;
     Material ground, blades;
     Texture2D straw;
+    TownKept of;
     static readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
 
     public bool Done { get; private set; }
@@ -34,8 +35,9 @@ public sealed class TownLaid : MonoBehaviour
         bool grounded = town.ground.Count > 0;
         if (grounded) Looks(town.land);
         shapes.Palette(town.looks, KitGrain.ColourOf);
-        if (!town.ground.TrueForAll(p => ahead.ContainsKey(p))) CookAhead(town);
+        of = town;
         yield return 0;
+        foreach (int _ in Cooks(town)) yield return 0;
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))
         {
             Ground(p);
@@ -207,15 +209,36 @@ public sealed class TownLaid : MonoBehaviour
 
     public static void CookAhead(TownKept town)
     {
-        foreach (var p in town.ground.Where(p => !ahead.ContainsKey(p))) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
+        foreach (int _ in Cooks(town)) { }
+    }
+
+    static IEnumerable<int> Cooks(TownKept town)
+    {
+        foreach (var p in town.ground)
+        {
+            if (ahead.ContainsKey(p)) continue;
+            ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
+            yield return 0;
+        }
         foreach (var c in town.cells)
-            if (c.solidTriangles.Length > 0 && !ahead.ContainsKey(c)) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
+        {
+            if (c.solidTriangles.Length == 0 || ahead.ContainsKey(c)) continue;
+            ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
+            yield return 0;
+        }
+    }
+
+    static void Uncooked(object what)
+    {
+        if (!ahead.Remove(what, out var one)) return;
+        one.cooked.Wait();
+        Destroy(one.mesh);
     }
 
     static (Mesh, Task) Cooking(Mesh mesh)
     {
         var id = mesh.GetEntityId();
-        return (mesh, Task.Run(() => Physics.BakeMesh(id, false)));
+        return (mesh, LowWork.Run(() => Physics.BakeMesh(id, false)));
     }
 
     Mesh Cooked(object what, Transform on)
@@ -303,6 +326,12 @@ public sealed class TownLaid : MonoBehaviour
 
     void OnDestroy()
     {
+        foreach (var (_, _, cooked) in cooking) cooked.Wait();
+        if (of != null)
+        {
+            foreach (var p in of.ground) Uncooked(p);
+            foreach (var c in of.cells) Uncooked(c);
+        }
         CanopyLight.None();
         IndoorLight.None();
         Shader.SetGlobalVector(PlaceId, Vector4.zero);

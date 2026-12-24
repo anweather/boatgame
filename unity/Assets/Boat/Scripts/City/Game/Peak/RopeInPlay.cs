@@ -56,11 +56,13 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     float Hour => theSky.Here ? theSky.Hour : 12f;
 
-    public static RopeInPlay Begin(Transform town)
+    public static RopeInPlay Begin(Transform town, float[] kept)
     {
         var go = new GameObject("Hold the rope");
         go.transform.SetParent(town, false);
-        return go.AddComponent<RopeInPlay>();
+        var rope = go.AddComponent<RopeInPlay>();
+        if (kept != null) rope.keeping.Hears(kept);
+        return rope;
     }
 
     void Awake()

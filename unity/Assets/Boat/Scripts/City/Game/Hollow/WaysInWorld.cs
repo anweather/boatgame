@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The two ways to the city in the cave in the played world (-hollow-ways; without it nothing here runs, and nothing of them is on the voyage's map): read from their file beside the game (Towns/hollow-ways.town, the core's hollow-ways-keep) on the workers before the scene loads, laid a few milliseconds a frame round the city, which this switch stands up too (HollowInWorld), its rock opened where they come out. One goes in on foot by PassageBody's rules (DarkWalk), or on the crew's raft down the black river, whose water the sea answers with (CavesHere), so that her hull floats and drifts as on any current; her mast meets the roof, and a free hand pressed on rock pushes her off it. The game begins in the sea cave, or with `-hollow-ways river` aboard in the cove.
+// The two ways to the city in the cave in the played world (-hollow-ways; without it nothing here runs, and nothing of them is on the voyage's map): read from their file beside the game (Towns/hollow-ways.town, the core's hollow-ways-keep) on the workers and laid a few milliseconds a frame round the city once somebody comes near, given back once everybody is far (CityNear), which this switch stands up too (HollowInWorld), its rock opened where they come out. One goes in on foot by PassageBody's rules (DarkWalk), or on the crew's raft down the black river, whose water the sea answers with (CavesHere), so that her hull floats and drifts as on any current; her mast meets the roof, and a free hand pressed on rock pushes her off it. The game begins in the sea cave, or with `-hollow-ways river` aboard in the cove.
 public sealed class WaysInWorld : MonoBehaviour
 {
     public const string Flag = DarkPlaces.WaysFlag, File = "hollow-ways.town", River = "river";
@@ -35,10 +35,12 @@ public sealed class WaysInWorld : MonoBehaviour
         public double took;
     }
 
-    static readonly System.Lazy<Task<Opened>> reading = new(Reads);
+    static Task<Opened> opening;
+    static string file;
 
-    static Task<Opened> opening => On ? reading.Value : null;
+    public static bool Going => Instance != null && Instance.Arriving;
 
+    readonly CityNear near = new();
     WaysLaid laid;
     IEnumerator<int> laying;
     WaysHere here;
@@ -57,7 +59,16 @@ public sealed class WaysInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
     {
-        if (opening == null) return;
+        (opening, file) = (null, null);
+        if (!On) return;
+        string kept = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, File));
+        if (!System.IO.File.Exists(kept))
+        {
+            Debug.LogError($"HOLLOW WAYS no file {kept}: node tools/make/hollow.mjs file writes it");
+            return;
+        }
+        file = kept;
+        if (!StartPlace.OnTheHillsBeach) Reads();
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance == null || LandCrew.Mine == null) return;
@@ -66,15 +77,10 @@ public sealed class WaysInWorld : MonoBehaviour
         });
     }
 
-    static Task<Opened> Reads()
+    static void Reads()
     {
-        string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, File));
-        if (!System.IO.File.Exists(file))
-        {
-            Debug.LogError($"HOLLOW WAYS no file {file}: node tools/make/hollow.mjs file writes it");
-            return null;
-        }
-        return LowWork.Run(() => Open(file));
+        string kept = file;
+        opening = LowWork.Run(() => Open(kept));
     }
 
     static Opened Open(string file)
@@ -89,7 +95,7 @@ public sealed class WaysInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (opening == null) return;
+        if (file == null) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -113,8 +119,22 @@ public sealed class WaysInWorld : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
+        GivesBack();
+    }
+
+    void GivesBack()
+    {
         CavesHere.Take(here);
         DarkPlaces.Take(this);
+        foreach (Transform part in transform) Destroy(part.gameObject);
+        (laid, laying, here, dark, hands, opening) = (null, null, null, null, null, null);
+        longest = 0.0;
+    }
+
+    void LetGo()
+    {
+        GivesBack();
+        Debug.Log("HOLLOW WAYS let go: everybody is far from them");
     }
 
     public static void Burn(float much)
@@ -126,7 +146,7 @@ public sealed class WaysInWorld : MonoBehaviour
 
     IEnumerator Start()
     {
-        while (LandCrew.Mine == null || opening == null || !opening.IsCompleted) yield return null;
+        while (LandCrew.Mine == null) yield return null;
         if (BeginsThere && !StartPlace.OnTheHillsBeach) yield return CommandLine.After(Flag) == River ? Aboard() : OnFoot();
         Arriving = false;
     }
@@ -170,8 +190,15 @@ public sealed class WaysInWorld : MonoBehaviour
     {
         using var cost = Cost.Of("WaysInWorld.Update");
         var cam = Camera.main;
-        if (cam == null || opening == null || !opening.IsCompleted) return;
+        if (cam == null) return;
         eye = cam.transform.position;
+        if (!near.Step(Middle, eye, Arriving))
+        {
+            if (opening != null) LetGo();
+            return;
+        }
+        if (opening == null) Reads();
+        if (!opening.IsCompleted) return;
         if (laid == null) Raise();
         if (laying != null) Lay();
         if (dark != null) dark.handShare = WaysPlace.HandShareAt(eye - Middle);

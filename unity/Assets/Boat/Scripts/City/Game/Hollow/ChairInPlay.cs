@@ -51,11 +51,13 @@ public sealed class ChairInPlay : MonoBehaviour
 
     public float Hour => ChairHour.Hour(SkyHour, Pace.HourSeconds);
 
-    public static ChairInPlay Begin(Transform town)
+    public static ChairInPlay Begin(Transform town, string kept)
     {
         var go = new GameObject("The chair in the Light");
         go.transform.SetParent(town, false);
-        return go.AddComponent<ChairInPlay>();
+        var chair = go.AddComponent<ChairInPlay>();
+        if (kept != null) chair.keeping.Read(kept);
+        return chair;
     }
 
     void Awake()
