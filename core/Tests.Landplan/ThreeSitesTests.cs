@@ -67,7 +67,7 @@ public class ThreeSitesTests
         Assert.AreEqual(1, new ThreeSites(w, false).peak.by);
         w.called[0] = 2;
         Assert.AreEqual(2, new ThreeSites(w, false).peak.by);
-        w.cities[2] = new Vector2(100000f, 0f);
+        w.cities[2] = new Vector2(70000f, 0f);
         w.stormy = at => Mathf.Abs(at.y) > 9000f;
         var t = new ThreeSites(w, false);
         Assert.AreEqual(ThreeEased.AnotherCity, t.peak.eased);

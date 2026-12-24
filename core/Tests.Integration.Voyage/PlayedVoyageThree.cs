@@ -32,7 +32,7 @@ public sealed partial class PlayedVoyage
         }
         var toward = World.Offset(site.at, way[after]);
         var lands = site.at + toward.normalized * Mathf.Min(site.reach, toward.magnitude);
-        return (way.Take(after + 1).Append(lands).ToList(), way.Skip(after + 1).Prepend(lands).ToList());
+        return (way.Take(after + 1).Append(World.Near(lands, way[after])).ToList(), way.Skip(after + 1).Prepend(World.Near(lands, way[after + 1])).ToList());
     }
 
     void Visits(string what, params (double seconds, string doing, string met)[][] rows)
