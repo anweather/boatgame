@@ -27,12 +27,12 @@ function meanOf(pixels, face, from, to) {
 export function villageLight(s) {
   const sky = skyOf(tools(), { seed: 1, world: String(s.world), spot: s.at.join(','), hour: String(s.hour), weather: '', looks: skyAndLand('all') });
   const pixels = new Float32Array(new Uint8Array(readFileSync(sky.file)).buffer), around = (from, to) => [0, 1, 2, 3].map((f) => meanOf(pixels, f, from, to)).reduce((a, b) => a.map((v, i) => v + b[i] / 4), [0, 0, 0]);
-  const top = meanOf(pixels, 4, 0, Side), middle = around(100, 400), high = top.map((v, i) => (v + middle[i]) / 2), low = around(560, 636), side = around(200, 636), strength = Math.max(...sky.landSun, 1e-4), [x, y, z] = sky.sun;
-  const text = (c) => c.map((v) => shown(v).toFixed(3)).join(','), dark = Math.max(...high) < 0.05;
+  const top = meanOf(pixels, 4, 0, Side), middle = around(100, 400), high = top.map((v, i) => (v + middle[i]) / 2), low = around(560, 636), side = around(200, 636), lit = sky.sunLight.map((v, i) => Math.min(v, sky.landSun[i])), strength = Math.max(...lit, 1e-4), [x, y, z] = sky.sun;
+  const text = (c) => c.map((v) => shown(v).toFixed(3)).join(','), dark = Math.max(...high) < 0.05, burn = dark || s.hour > 17.6 || s.hour < 6.4;
   return {
-    sun: `${((Math.asin(y) * 180) / Math.PI).toFixed(1)},${(((Math.atan2(x, z) * 180) / Math.PI + 360) % 360).toFixed(1)}`, 'sun-strength': strength.toFixed(4), 'sun-colour': text(sky.landSun.map((v) => v / strength)),
-    high: text(high), low: text(low), sky: text(high), side: text(side), ground: text(side.map((v, i) => 0.3 * v + 0.05 * sky.landSun[i])), haze: s.thick ? `${s.thick},3` : '4200', shade: 0.5,
-    lit: dark || s.hour > 17.6 || s.hour < 6.4 ? 2 : 0.25, ...(dark || s.hour > 17.6 || s.hour < 6.4 ? { lamps: 16 } : {}), ...(dark ? { stars: '1,0' } : {}), sea: dark ? '0.03,0.06,0.09,0.01,0.02,0.04,3.4' : '0.30,0.78,0.72,0.03,0.24,0.36,3.4',
+    sun: `${((Math.asin(y) * 180) / Math.PI).toFixed(1)},${(((Math.atan2(x, z) * 180) / Math.PI + 360) % 360).toFixed(1)}`, 'sun-strength': strength.toFixed(4), 'sun-colour': text(lit.map((v) => v / strength)),
+    high: text(high), low: text(low), sky: text(high), side: text(side), ground: text(side.map((v, i) => 0.3 * v + 0.05 * lit[i])), haze: s.thick ? `${s.thick},3` : '4200', shade: 0.5,
+    lit: dark ? 2 : burn ? 0.5 : 0.25, ...(burn ? { lamps: dark ? 16 : 5 } : {}), ...(dark ? { stars: '1,0' } : {}), sea: dark ? '0.03,0.06,0.09,0.01,0.02,0.04,3.4' : '0.30,0.78,0.72,0.03,0.24,0.36,3.4',
   };
 }
 
@@ -50,8 +50,8 @@ function drawRaft(s, out, size, folder) {
 }
 
 function drawVillage(s, out, size, folder) {
-  const light = Object.entries(villageLight(s)).flatMap(([k, v]) => [`--${k}`, v]);
-  const said = bench('kit-bench', ['scene', 'home-village', s.name, folder, '--eye', s.eye.join(','), '--at', s.look.join(','), '--fov', s.fov, '--reach', 300, '--size', size, '--hour', s.hour, ...light, ...(s.trade ? ['--trade', s.trade] : [])], { BENCH_PEOPLE: 'unity/Assets/Boat/People/Whole' });
+  const measured = villageLight(s), light = Object.entries(measured).flatMap(([k, v]) => [`--${k}`, v]), leaning = Math.min(5, Math.max(1, 0.8 / Math.sin((Math.max(5, Number(measured.sun.split(',')[0])) * Math.PI) / 180))).toFixed(2);
+  const said = bench('kit-bench', ['scene', 'home-village', s.name, folder, '--eye', s.eye.join(','), '--at', s.look.join(','), '--fov', s.fov, '--reach', 300, '--size', size, '--hour', s.hour, '--bias', leaning, ...light, ...(s.trade ? ['--trade', s.trade] : [])], { BENCH_PEOPLE: 'unity/Assets/Boat/People/Whole' });
   execFileSync('cp', [join(folder, `home-village-${s.name}-given.png`), out]);
   return said;
 }
