@@ -36,6 +36,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 *Beyond home*
 - Islands come in all sizes now, a few of them vast. Each has its own woods, plants and footpaths, and on some there are farms and small villages. Children run down to meet a boat, and somebody will tell you one true thing.
 - Seven kilometres to the north-north-west is a second village on a small palm island, behind a calm lagoon. Twelve people live there. Keep the wooden fish under the wooden tern as you sail in.
+- They answer a raised hand too, and hum it their own way. They have salt, flax and rope, no coconuts, and family where you come from.
 - Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.
 - Your chart shows where you are only while you can see land it knows. Out of sight of it there is no arrow; there are the sun, the stars, the swell and the birds. See known land again and the way you came is drawn in.
@@ -77,7 +78,6 @@ You wake on your back on a small island, with a crab looking at you and a thread
 **Known**
 - Starting takes a minute or more, longer the first time. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to: hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
-- The people of the second village do not answer a raised hand yet.
 - The big ship and the village sailing in her can also be reached from the menu's Debug page, for a look ahead.
 - An old save opens in these new islands. If the island you stood on is gone, you wake by the dock at home.
 - A friend's hands can stop a little short of what they hold.

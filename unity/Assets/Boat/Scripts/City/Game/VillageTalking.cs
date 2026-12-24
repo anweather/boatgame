@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. Nothing here is shared between two villages but that book.
+public sealed class VillageTalking
+{
+    public const float HandUp = 1.02f, HandAhead = 0.3f, LongestLate = 30f;
+
+    public readonly LiveVillage alive;
+    public readonly TalkShown shown;
+    public readonly TalkRound round;
+    readonly SpokenBook book;
+    readonly TalkStand[] stands;
+    readonly Dictionary<int, TalkSent> open = new();
+
+    public VillageTalking(LiveVillage alive, PersonActing acting, SpokenBook book, System.Func<int, Ask> asked = null)
+    {
+        this.alive = alive;
+        this.book = book;
+        shown = new TalkShown(alive, acting) { Asked = asked };
+        round = new TalkRound(alive.Folk) { book = book, asked = asked };
+        stands = new TalkStand[alive.life.people.Count];
+    }
+
+    public IReadOnlyCollection<TalkSent> Open => open.Values;
+
+    public IReadOnlyList<TalkStand> Stands => stands;
+
+    public bool Hears(int player, Vector2 at) => (at - alive.middle).magnitude <= alive.TalksWithin || TalksWith(player) >= 0;
+
+    public int TalksWith(int player)
+    {
+        for (int i = 0; i < stands.Length; i++)
+            if (shown.Talks(i) && shown.TalksTo(i) == player) return i;
+        return -1;
+    }
+
+    public void Sees(CrewSeen crew, double now)
+    {
+        if (alive.Number == LiveVillage.NearNumber) crew.landedNear = crew.anyHome;
+        CrewWatched.Step(book, crew, round.WhenAt(now).evening, alive.Folk.town.cast);
+    }
+
+    public List<TalkSent> Decide(double now, float t, IReadOnlyList<Hearer> hearers)
+    {
+        float hour = alive.HourAt(t);
+        bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(hour);
+        for (int i = 0; i < stands.Length; i++)
+        {
+            var n = shown.Now(i, t, null);
+            var p = alive.Folk.people[i];
+            var parts = alive.Folk.Day(p, alive.day).parts;
+            int part = parts.FindIndex(x => hour >= x.from && hour < x.to);
+            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 && !wet ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
+        }
+        var sent = round.Step(now, stands, hearers);
+        foreach (var s in sent)
+        {
+            if (s.kind == TalkSent.Opens) open[s.person] = s;
+            if (s.kind == TalkSent.Ends) open.Remove(s.person);
+        }
+        return sent;
+    }
+
+    public void Hear(TalkSent s, double now, float t) => shown.Heard(s, t - (float)System.Math.Max(0.0, System.Math.Min(now - s.at, LongestLate)), round.settings);
+
+    public Vector3? HandOf(int person, float t)
+    {
+        if (person < 0 || person >= stands.Length) return null;
+        var n = shown.Now(person, t, null);
+        if (!n.seen || TalkShown.MoodOf(n, false, false) is TalkMood.Asleep or TalkMood.Away) return null;
+        return n.at + Vector3.up * HandUp + Quaternion.Euler(0f, n.turn, 0f) * Vector3.forward * HandAhead;
+    }
+}

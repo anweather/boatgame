@@ -72,6 +72,7 @@ City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/HomePosts.cs
 City/Game/NearDays.cs
+City/Game/NearTold.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SpecialMoments.cs

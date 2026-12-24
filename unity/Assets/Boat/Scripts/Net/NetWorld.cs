@@ -140,7 +140,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
     public void Door(Vector2 city, int doorway, bool open, int under) => DoorRpc(city, doorway, open, under);
-    public void Talk(int person, int to, int kind, int about, bool read, double at) => TalkRpc(TalkPacked.Pack(person, to, kind, about, read), at);
+    public void Talk(int village, int person, int to, int kind, int about, bool read, double at) => TalkRpc(TalkPacked.Pack(village, person, to, kind, about, read), at);
     public void AsksText(string text) => AsksTextRpc(text);
     public void TradeDeed(string deed) => TradeDeedRpc(deed);
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) => DoorSwungRpc(city, doorway, open, under);

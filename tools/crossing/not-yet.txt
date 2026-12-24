@@ -159,6 +159,7 @@ City/Game/StormTakes.cs
 City/Game/TalkShown.cs
 City/Game/TalkTowns.cs
 City/Game/TalkTownsHome.cs
+City/Game/TalkTownsNear.cs
 City/Game/TalkWeather.cs
 City/Game/TownDoorsHeld.cs
 City/Game/TownGoodsTaken.cs
@@ -168,6 +169,7 @@ City/Game/VillageDay.cs
 City/Game/VillageFog.cs
 City/Game/VillageRain.cs
 City/Game/VillageSky.cs
+City/Game/VillageTalking.cs
 City/Game/VillageWet.cs
 City/Game/WordsCloth.cs
 City/Look/CityBlocks.cs

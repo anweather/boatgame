@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village's people for one day as whoever draws them needs them (VillagePeople): their life, how many seconds an hour of it is, the middle it is lived round, and who wears a hat by day; and what its weather has to ask of it (-village-weather, VillageRain, VillageFog, NoneThrough): the way from one place to another, how high the ground is, each one's door, what is a roof, and who takes what in. Somebody who stands may tell the crew something there and then (Telling): turned to them first, and then, when it is a shore they tell of, with the arm along the way to it and their eyes on the horizon over it.
+// A village's people for one day as whoever draws them needs them (VillagePeople): their life, how many seconds an hour of it is, the middle it is lived round, and who wears a hat by day; and what its weather has to ask of it (-village-weather, VillageRain, VillageFog, NoneThrough): the way from one place to another, how high the ground is, each one's door, what is a roof, and who takes what in. One whose people talk (VillageTalking) also says who they are to the talk (Folk), which village it is to a friend's machine (Number), from how far off a player is among them, and who can be kept waiting by nothing, since a raft leaves with them (KeepsTheClock). Somebody who stands may tell the crew something there and then (Telling): turned to them first, and then, when it is a shore they tell of, with the arm along the way to it and their eyes on the horizon over it.
 public class LiveVillage
 {
     static readonly List<VillageTask> none = new();
@@ -11,6 +11,19 @@ public class LiveVillage
     public Vector2 middle;
     public IReadOnlyList<bool> hats;
     public VillageDay weather;
+    public int day;
+
+    public const int HomeNumber = 0, NearNumber = 1;
+
+    public virtual int Number => HomeNumber;
+
+    public virtual Folk Folk => null;
+
+    public virtual float TalksWithin => 110f;
+
+    public virtual bool WetAt(float hour) => weather != null && weather.sky.Wet(SecondsAt(hour));
+
+    public virtual bool KeepsTheClock(int who) => false;
 
     public virtual WayGround WaysGround() => null;
 

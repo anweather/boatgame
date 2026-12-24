@@ -124,6 +124,8 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual void Before(LiveVillage village, float t) { }
 
+    protected VillageTalk Talk => made?.talk;
+
     protected float ArmOff(int person) => made == null ? 0f : ShowsTheWay.ArmOff(made.acting, made.alive.life.people[person].frame);
 
     protected virtual bool Shares => false;
@@ -192,7 +194,7 @@ public class VillagePeople : MonoBehaviour
         bool ways = makesWay && Weathers;
         Dawns(GameClock.World, Hour(GameClock.World));
         var sky = Weather?.Invoke(day);
-        bool talks = Talks;
+        bool talks = Talks, home = IsHome;
         var acts = Acts;
         var pace = Pace.Settings;
         var storm = due;
@@ -205,12 +207,12 @@ public class VillagePeople : MonoBehaviour
         weather &= !ruined;
         LiveVillage Through(LiveVillage village)
         {
-            if (great != null && hours != null && village is HomeVillageAlive home) HomeStormLife.Lay(home, great.morning, hours);
+            if (great != null && hours != null && village is HomeVillageAlive ruinedHome) HomeStormLife.Lay(ruinedHome, great.morning, hours);
             return village;
         }
         Made Make()
         {
-            if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
+            if (talks) sky ??= TalkTowns.SkyOf(world, home ? World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle) : place, day, TalkSettings.Default, pace);
             if (was != null)
             {
                 var again = Through(Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm));
@@ -445,7 +447,7 @@ public class VillagePeople : MonoBehaviour
             }
             made?.talk?.Dispose();
             made = making.Result;
-            if (Talks && talkLetters != null && made.alive is HomeVillageAlive home) made.talk = new VillageTalk(home, made.acting, talkLetters, seed);
+            if (Talks && talkLetters != null && made.alive.Folk != null) made.talk = new VillageTalk(made.alive, made.acting, talkLetters, seed);
             if (Shares) stock = made;
             if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
             made.stools = Stools(made.alive.life);

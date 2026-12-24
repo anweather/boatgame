@@ -239,6 +239,7 @@ often: One thread at a time.
 +nosail: It was the sail that went, and not you. That is the right way round.
 +ship: Three sails, three. I have told them nearly.
 +door since once: I finished it. Take it down before I look.
+any >sail-word: My sister rakes salt over the water. Say this sail is nearly done.
 +blue-mat since once >blue-answer: She kept that mat? It has a mistake in it, and tell her I know where.
 +blue-answer once: My sister, still raking? She has our mother's back and nobody's patience.
 +ruin: My thread is in that tree, all of it. Do not pull it, I want to see how it went.

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement's people with their days (K31): Townsfolk's people (a name, a job and trade, a home, a workplace) and, made on demand a household at a time and the same every time, each one's kin (the household), one or two friends from the homes nearest, two or three things they care about from their city's compendium, and whether a neighbour (of the homes nearest) owes them; who keeps the city's night watch (the share of its job who live nearest the post); each person's day on a day of the world under its sky, made the first time it is asked for and kept; where anyone is at an hour, who is near a spot, and the asks their needs make. Nothing is stepped: a person's place is a function of the clock, their day and the seed.
+// A settlement's people with their days (K31): Townsfolk's people (a name, a job and trade, a home, a workplace) and, made on demand a household at a time and the same every time, each one's kin (the household), one or two friends from the homes nearest, two or three things they care about from their city's compendium, and whether a neighbour (of the homes nearest) owes them; who keeps the city's night watch (the share of its job who live nearest the post); each person's day on a day of the world under its sky, made the first time it is asked for and kept; where anyone is at an hour, who is near a spot, and the asks their needs make. A village whose people live a day written out for them hands that day in (lived), and it is each one's day whatever is asked. Nothing is stepped: a person's place is a function of the clock, their day and the seed.
 public sealed class Folk
 {
     public const int FriendSalt = 401, CareSalt = 433, OwedSalt = 467;
@@ -18,6 +18,7 @@ public sealed class Folk
     readonly Dictionary<(int, int), PersonDay> fairDays = new();
     readonly object guard = new();
     public System.Func<string, bool> settled;
+    public System.Func<Person, PersonDay> lived;
 
     public Folk(TalkTown town, PeopleSettings settings = null, TalkSettings talk = null, TownRoutes routes = null, CityDay day = null)
     {
@@ -144,6 +145,7 @@ public sealed class Folk
 
     public PersonDay Day(Person p, int day, DaySky sky = null, Settlement stock = null)
     {
+        if (lived != null) return lived(p);
         ForgottenWithTheSun();
         if (sky == null && stock == null)
             lock (guard)

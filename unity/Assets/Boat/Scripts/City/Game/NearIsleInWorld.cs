@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The near isle in the sailing world (#1571, D61), behind -near-isle, off: handed to the islands' plan as the game loads, as the valley isle is (its shape and no more), so the sea, the far view, the chart and the raising have it with every other island. Every LookEvery it looks how near the isle is: within the far lights' reach its village is made on a worker (NearIsleMade), its sign and lamps stood beside the isle's far shape (FarShapes.Beside); while the isle is raised the village is drawn on it (NearVillageShown), as shown or hidden as its isle; past the isle's reach the village is let go, and past LetGoPast its far shape too. With the switch off none of this is begun.
+// The near isle in the sailing world (#1571, D61), behind -near-isle, off: handed to the islands' plan as the game loads, as the valley isle is (its shape and no more), so the sea, the far view, the chart and the raising have it with every other island. Every LookEvery it looks how near the isle is: within the far lights' reach its village is made on a worker (NearIsleMade), its sign and lamps stood beside the isle's far shape (FarShapes.Beside); while the isle is raised the village is drawn on it (NearVillageShown), as shown or hidden as its isle; past the isle's reach the village is let go, and past LetGoPast its far shape too. On the machine that decides, its people are there without it while somebody of the crew is by the isle and this player is not (Unseen), so that a raised hand is answered. With the switch off none of this is begun.
 public sealed class NearIsleInWorld : MonoBehaviour
 {
     public const float LookEvery = 0.5f, LetGoPast = NearIsleMade.From + 2000f, LampsComeOn = 0.3f;
@@ -22,6 +22,8 @@ public sealed class NearIsleInWorld : MonoBehaviour
     Material lights;
     bool beside;
     Vector2 besideAt;
+    NearPeople unseen;
+    Task<HomeVillagePlan> laying;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
@@ -81,6 +83,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || isles == null || IslandPlan.SourceAlone) return;
         var centre = IslandPlan.NearIsle(isles.seed).centre;
+        Unseen(centre);
         float away = World.Distance(centre, new Vector2(cam.transform.position.x, cam.transform.position.z));
         if (away > LetGoPast)
         {
@@ -143,13 +146,49 @@ public sealed class NearIsleInWorld : MonoBehaviour
         go.transform.SetParent(transform, false);
         go.transform.position = new Vector3(b.plan.centre.x, 0f, b.plan.centre.y);
         Village = go.AddComponent<NearVillageShown>();
-        VillagePeople bodies = null;
-        foreach (var p in FindObjectsByType<VillagePeople>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (p.GetType() == typeof(VillagePeople)) bodies = p;
+        LetTheUnseenGo();
+        var bodies = Bodies();
         if (bodies == null) Debug.LogWarning("NEAR ISLE no people's files in this scene: its village stands empty");
         Village.Begin(made, bodies);
         Village.ShowAll(false);
         Debug.Log("NEAR ISLE its village laid on the isle");
+    }
+
+    static VillagePeople Bodies()
+    {
+        foreach (var p in FindObjectsByType<VillagePeople>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (p.GetType() == typeof(VillagePeople)) return p;
+        return null;
+    }
+
+    public const float FriendWithin = 600f;
+
+    static bool FriendBy(Vector2 centre)
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && (new Vector2(c.Feet.x, c.Feet.z) - centre).magnitude < FriendWithin) return true;
+        return false;
+    }
+
+    void Unseen(Vector2 centre)
+    {
+        if (Village != null) return;
+        if (!Shared.Keeper || !Shared.Together || !CommandLine.Has(VillageTalk.Flag) || !FriendBy(centre))
+        {
+            LetTheUnseenGo();
+            return;
+        }
+        if (unseen != null) return;
+        laying ??= LowWork.Run(() => laid.Plan);
+        if (!laying.IsCompletedSuccessfully || Bodies() is not { } bodies) return;
+        unseen = NearPeople.Begin(transform, laying.Result, centre, bodies);
+        Debug.Log("NEAR ISLE a friend is by it and this player is not: its people are there to answer");
+    }
+
+    void LetTheUnseenGo()
+    {
+        if (unseen != null) Destroy(unseen.gameObject);
+        unseen = null;
     }
 
     void LetGo()
