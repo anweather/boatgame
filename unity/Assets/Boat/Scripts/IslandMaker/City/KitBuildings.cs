@@ -186,7 +186,9 @@ public static class KitBuildings
 
     public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
 
-    public static KitPeople People(string city) => Own(city, c => c.people, c => MissingPeople);
+    public static KitPeople People(string city) => Own(city, c => c.people, c => PeopleFor(Undrawn.Marked));
+
+    public static KitPeople PeopleFor(bool marked) => marked ? MissingPeople : ChalkKit.City.people;
 
     public static string DoorStuff(KitRecipe r) => Own(r.city, c => c.doorStuff)?.Invoke(r);
 
@@ -221,9 +223,11 @@ public static class KitBuildings
 
     public static KitRecipe Missing(string city, string kind) => Missing(city, kind, MissingSize(kind));
 
-    public static KitRecipe Missing(string city, string kind, Vector3 size)
+    public static KitRecipe Missing(string city, string kind, Vector3 size) => Missing(city, kind, size, Undrawn.Marked);
+
+    public static KitRecipe Missing(string city, string kind, Vector3 size, bool marked)
     {
-        var c = city != null ? City(city) : null;
+        var c = marked && city != null ? City(city) : null;
         if (c == null) return null;
         var r = new KitRecipe(c.id, kind, BuildingRole.Furniture, false, size.x, size.z, 0);
         Slab(r, KitPart.Post, CityLooks.Missing, Vector3.zero, size);
@@ -268,9 +272,11 @@ public static class KitBuildings
     public static KitRecipe FieldWall(string city, IReadOnlyList<float> rise, int seed) =>
         Own(city, c => c.fieldWall?.Invoke(rise, seed), c => MissingRun(c.id, rise, FieldWallStep, FieldWallWide, FieldWallHigh));
 
-    public static KitRecipe MissingRun(string city, IReadOnlyList<float> rise, float step, float wide, float high)
+    public static KitRecipe MissingRun(string city, IReadOnlyList<float> rise, float step, float wide, float high) => MissingRun(city, rise, step, wide, high, Undrawn.Marked);
+
+    public static KitRecipe MissingRun(string city, IReadOnlyList<float> rise, float step, float wide, float high, bool marked)
     {
-        var c = city != null ? City(city) : null;
+        var c = marked && city != null ? City(city) : null;
         if (c == null) return null;
         var r = new KitRecipe(c.id, FieldWallKind, BuildingRole.Furniture, true, rise.Count * step, wide, 0);
         r.Begin(KitPart.Wall, CityLooks.Missing);
