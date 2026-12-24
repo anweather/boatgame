@@ -199,6 +199,8 @@ half3 LightingPhysicallyBased(BRDFData b, BRDFData coat, Light light, half3 n, h
     return brdf * radiance;
 }
 
+half ComputeCascadeIndex(float3 positionWS) { return half(0.0); }
+
 half4 GetMainLightShadowParams()
 {
     return half4(1.0, 1.0, 0.0, 0.0);

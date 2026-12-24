@@ -4,7 +4,7 @@ using UnityEngine;
 // The wind shadow (GLOSSARY, #1183; -wind-shadow, one of the new parts everybody has, D66): what the high ground does to the wind, as plain sums of the islands' plan, the wind's way and the shared clock, nothing kept. Behind a hill the wind falls to about a third from 5 to 10 of its heights downwind and is back by 20 to 30; the shadow's edges widen as they run, gusty and turning there, and it is never so wide that oars take over four minutes to leave it (WidestLee); beside the hill the wind is squeezed and stronger, and where two hills' sides meet over a gap the two are added; down a steep lee side in a strong wind single gusts fall, one at a time from each hill, their dark fans running out over the water before them. A thermal breeze is the land's own and has no shadow. The sea's shader is handed the same numbers (Pack, SeaLee.hlsl); the waves the wind raises lie lower where it is taken from them (Waves), as the far swell already does behind an island (SwellBend).
 public sealed class WindShadow
 {
-    public const string Flag = "-wind-shadow", Keyword = "SEA_LEE";
+    public const string Flag = "-wind-shadow";
     public static readonly bool Switched = CommandLine.Has(Flag);
 
     public const int MostShown = 6, MostHills = 24, NumbersPerHill = 3;

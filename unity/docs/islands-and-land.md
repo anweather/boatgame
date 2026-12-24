@@ -721,6 +721,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the island's rock's (`Look/BeachSands`: coral, one low island in five pink, gold, lava; a generated island's leans to its cliffs), set
   by `GroundLookStep` only with the look on. The sea's half: `sea-and-waves.md`, "The shallows and the wash's lace". Pictures without Unity:
   `node tools/sea-bench/beach-views.mjs <folder>`; the rounds: `docs/research/looks/look-beach/`.
+- **The ground works out only what lies there (#1647).** `Land.shader`'s Frag first asks what covers the place (`onlySand`: no green, rock, reef, path, trodden or village ground); where the beach's look covers it whole (`allBeach`)
+  nothing of the plain sand is worked out, and a turf, a path's edge, a face's joints or a wet are only where there is one. In `BeachSand.hlsl` and `BeachBed.hlsl` a stick, a lump or a wave's line answers at once when its cell holds none.
+  What lies near the eye (`Underfoot.hlsl`) is asked the same way: not worked out on dry sand where nothing of it could show (`bareSandHere`), and where mud, shells or grass do lie on the sand the plain sand is kept under them.
+  A new layer goes behind such a question, with its `fwidth` taken outside it. What a dot costs: `node tools/ashore-bench/bench.mjs ... --count land` (`tools/ashore-bench/README.md`).
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with back faces culled
   (`Palm trunk` in `Boat/Palm`, `Palm leaf` in the kit's `Boat/Kit`). A trunk's faces wind outward and

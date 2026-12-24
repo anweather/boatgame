@@ -50,9 +50,8 @@ Shader "Boat/Grass"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ GROUND_NEW
+            #define AIR_LOOKS
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile _ GROUND_UNDERFOOT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
@@ -60,6 +59,7 @@ Shader "Boat/Grass"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
+            #define GREAT_SHADOW 1
             #include "../../Air/Shaders/GreatShadow.hlsl"
             #include "Tread.hlsl"
             #include "GroundLayers.hlsl"
@@ -262,9 +262,7 @@ Shader "Boat/Grass"
                 float charred = smoothstep(0.08, 0.35, cellsHere.r + (ragged - 0.5) * 0.3);
                 float h = input.grow.y;
                 float2 trodden = TreadAt(input.positionWS.xz);
-                #ifdef GROUND_NEW
                 clip(1.02 - trodden.x * (0.8 + 0.4 * GroundNoise(asToday * 45.0)) - h);
-                #endif
                 float3 view = input.positionWS - _WorldSpaceCameraPos;
                 float drop = input.slab;
                 float into = -dot(view, normalize(input.normalWS));

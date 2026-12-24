@@ -252,9 +252,6 @@ half3 TGGlow(InputData inputData, half3 albedo, half grass)
 void TestGroundPassFragment(
     Varyings input
     , out half4 outColor : SV_Target0
-#ifdef _WRITE_RENDERING_LAYERS
-    , out uint outRenderingLayers : SV_Target1
-#endif
 )
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -292,9 +289,6 @@ void TestGroundPassFragment(
     InitializeInputData(input, surfaceData.normalTS, inputData);
     SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));
 
-#if defined(_DBUFFER)
-    ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);
-#endif
 
     InitializeBakedGIData(input, inputData);
 
@@ -307,9 +301,6 @@ void TestGroundPassFragment(
 
     outColor = color;
 
-#ifdef _WRITE_RENDERING_LAYERS
-    outRenderingLayers = EncodeMeshRenderingLayer();
-#endif
 }
 
 #endif

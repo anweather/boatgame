@@ -132,7 +132,7 @@ public class RunningSandTests
         Assert.IsTrue(RunningSand.EverDrawn(false, true));
         Assert.IsTrue(RunningSand.EverDrawn(false, false));
         Assert.IsFalse(RunningSand.EverDrawn(true, false));
-        foreach (string part in new[] { "-trodden-ground", "-ground-underfoot" }) Assert.IsTrue(System.Array.Exists(AllNew.Parts, p => p.flag == part), part);
+        Assert.IsTrue(System.Array.Exists(AllNew.Parts, p => p.flag == "-ground-underfoot"));
     }
 
     [Test]
