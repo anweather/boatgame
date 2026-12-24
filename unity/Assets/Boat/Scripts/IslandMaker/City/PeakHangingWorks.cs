@@ -469,7 +469,10 @@ public static class PeakHangingWorks
         {
             var turn = Quaternion.Euler(0f, 67f, 0f);
             r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Pale, -1, at + Vector3.up * 0.43f, new Vector3(2.1f, 0.07f, 0.44f), turn, 0));
-            foreach (float x in new[] { -0.75f, 0.75f }) PeakParts.Rock(g, at + turn * new Vector3(x, 0.2f, 0f), 0.25f, x > 0f ? 5 : 9);
+            foreach (float x in new[] { -0.75f, 0.75f }) {
+                r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Stone, -1, at + turn * new Vector3(x, 0.08f, 0.01f), new Vector3(0.44f, 0.26f, 0.42f), turn * Quaternion.Euler(0f, 5f * x, 0f), 0));
+                r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Rubble, -1, at + turn * new Vector3(x * 1.03f, 0.3f, -0.01f), new Vector3(0.36f, 0.19f, 0.37f), turn * Quaternion.Euler(0f, -9f * x, 0f), 0));
+            }
         });
         put("bean baskets", new Vector3(86.4f, High, 90.9f), at =>
         {

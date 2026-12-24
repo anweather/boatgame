@@ -45,3 +45,7 @@ Done: boards, beams, stone and cloth are painted, each board along its own lengt
 - **Looking back from the Lip one does not see the town:** the rock with the dark stair stands between. The seat is where the whole town is seen instead.
 - **Not done:** a lamp in somebody's hand on a ladder, birds below one, rags of cloud through the street, the mountain's shadow on the cloud, a bucket that falls, more of the town far along the cliff,
   end grain, lichen, worn hollows. The steps of the plank street and the Lip get little lamplight; near a lamp the rock is lit in soft blots, for the box of light is 1.2 m coarse.
+- **After the owner's own card had shown it** (7.6 ms a frame at first, 15 from the bench after the second round): the cost was this page's cloud, some 43% of a frame here, not the lamps, the paint or the
+  grain, which lie in noise. It is marched at 0.44 of the size, and afresh only every fourth frame while the eye is still. **How fast it is now on a real card is not measured.** One rides up looking out at the
+  light; the cracks at -51.6 are closed; the basket's posts are knotted bamboo; the nets' glints are round.
+- **Where it meets the crown** (brief 310) is not settled: the long stair and the goats' ledge both end where a way up could begin.
