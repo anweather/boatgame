@@ -337,7 +337,7 @@ public class NetSailor : NetworkBehaviour, IMate
         }
         var c = boat != null && s.OnALadder ? new Vector2(s.Climbing + 1, s.ClimbedTo) : Vector2.zero;
         if ((c - climb.Value).sqrMagnitude > 1e-6f) climb.Value = c;
-        var r = new Vector2(Rest.Code(s.Pose, s.OnEdge), s.BodyYaw);
+        var r = new Vector2(SittingTogether.Code(Rest.Code(s.Pose, s.OnEdge)), s.BodyYaw);
         if ((r - rest.Value).sqrMagnitude > 1e-4f) rest.Value = r;
         int h = 0;
         for (int i = 0; i < 2; i++)

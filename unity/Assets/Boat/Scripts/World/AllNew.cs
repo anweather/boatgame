@@ -16,6 +16,7 @@ public static class AllNew
         new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
         new("left-safe", "a raft lost off an island washes up on it"),
+        new("sit-together", "time runs by when everybody sits, wherever each one is"),
         new("ship-made", "the crew's ship as a home"),
         new("home-village-made", "the home village as made"),
         new("trodden-ground", "the ground trodden at each well, fire, door and landing"),

@@ -31,6 +31,9 @@ public class Dinosaurs : MonoBehaviour
     DinosaurVoices voices;
     PackHunt hunt;
     readonly PackWatch watch = new();
+
+    public bool HuntsMe => watch.Last.doing == PackDoing.Hunting && watch.Last.prey == Shared.Me;
+
     Task<DinosaurShow.Seen> drawing;
     DinosaurShow.Seen seen;
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[BeastLooks.Count];

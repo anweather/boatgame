@@ -1425,6 +1425,10 @@
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitAsked.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitTogether.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitWords.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/SittingAsks.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/StormArrivalLog.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ThirdPerson.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/TownStride.cs"                                   Module="player" />

@@ -345,6 +345,10 @@ Play/Rest.cs
 Play/SailorIntent.cs
 Play/SailorStates.cs
 Play/ScriptedIntent.cs
+Play/SitAsked.cs
+Play/SitTogether.cs
+Play/SitWords.cs
+Play/SittingAsks.cs
 Play/ThirdPerson.cs
 Play/TownStride.cs
 Play/ViewClear.cs
