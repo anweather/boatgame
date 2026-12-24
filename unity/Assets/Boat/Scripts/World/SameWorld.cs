@@ -67,6 +67,7 @@ public static class SameWorld
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
         new("somebody-knows", "the shores people tell of, and what lies half way"),
+        new("hand-first", "somebody who raises a hand first"),
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
     };
@@ -87,7 +88,7 @@ public static class SameWorld
 
     public static readonly string[] MyOwn =
     {
-        "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
     };
 

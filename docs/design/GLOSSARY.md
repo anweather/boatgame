@@ -1215,7 +1215,7 @@ and the sailing word follows once in brackets.
   sheet of each frame's motion, which a flame's few big particles play (`tools/make/fire-bake.mjs`).
 
 **First hand** (raised)
-: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe. Once in a save.
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe, once in a save; and, for each newcomer who has not raised theirs yet, the hand that same villager, or the nearest who is free within 5 m, then holds up until one is raised back (`-hand-first`, `Talk/HandFirst.cs`).
 
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes

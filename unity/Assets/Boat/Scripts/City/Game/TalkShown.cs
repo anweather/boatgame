@@ -263,6 +263,35 @@ public sealed class TalkShown
         return n;
     }
 
+    float handUpAt = float.NaN;
+
+    public void HoldsAHandUp(ref LiveNow n, Vector3 eyes)
+    {
+        var act = VillageLife.ActFor("hailing", Posture.Stand);
+        if (act == null) return;
+        if (float.IsNaN(handUpAt)) handUpAt = Highest(act);
+        n.turn = Mathf.Atan2(eyes.x - n.at.x, eyes.z - n.at.z) * Mathf.Rad2Deg;
+        n.looks = eyes;
+        n.act = act;
+        n.actTime = handUpAt;
+        n.share = 1f;
+    }
+
+    float Highest(PersonAct act)
+    {
+        float most = float.NegativeInfinity, at = 0f, seconds = acting.SecondsOf(act);
+        var pose = new PersonPose(alive.life.people[0].frame);
+        for (int k = 0; k < Phases; k++)
+        {
+            acting.Lay(pose, act, seconds * k / Phases, 0f);
+            float high = Mathf.Max(pose.at[PersonBones.Hand(0)].y, pose.at[PersonBones.Hand(1)].y);
+            if (high <= most) continue;
+            most = high;
+            at = seconds * k / Phases;
+        }
+        return at;
+    }
+
     static void Turn(One o, ref LiveNow n, float own, float want, float turned, float dt)
     {
         if (float.IsNaN(o.turned)) o.turned = own;

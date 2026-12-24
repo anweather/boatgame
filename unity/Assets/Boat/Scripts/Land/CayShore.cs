@@ -149,10 +149,12 @@ public static class CayShore
             c.Slab(CityLooks.HideDark, at, 0.1f, 0.27f, 0.022f, q, 9);
             g.Tube(new[] { at + q * new Vector3(-0.045f, 0.01f, 0.03f), at + q * new Vector3(0f, 0.06f, 0.06f), at + q * new Vector3(0.045f, 0.01f, 0.03f) }, _ => 0.009f, 4, (_, _) => CityLooks.Rope);
         }
-        var oar = c.On(-5f, 25.2f, 0.06f);
-        var oq = c.Lies(oar, 96f);
-        RigShapes.Spar(g, oar - oq * Vector3.forward * 1.3f, oar + oq * Vector3.forward * 0.9f, 0.055f, 0.05f, Grey, 6);
-        WreckPaint.Plank(g, oar + oq * Vector3.forward * 1.3f, oq, 0.17f, 0.025f, 0.85f, 1, 1.1f, System.Array.Empty<float>());
+        var brokenOar = c.On(-5f, 25.2f, 0.1f);
+        var oq = c.Lies(brokenOar, 96f) * Quaternion.Euler(13f, 0f, 6f);
+        var snapped = brokenOar + oq * Vector3.forward * 0.1f;
+        RigShapes.Spar(g, snapped, brokenOar + oq * Vector3.forward * 0.9f, 0.055f, 0.05f, Grey, 6);
+        for (int k = -1; k <= 1; k += 2) RigShapes.Spar(g, snapped, snapped + oq * new Vector3(k * 0.02f, 0.012f * k, -0.13f - 0.05f * k), 0.026f, 0.004f, Grey, 4);
+        WreckPaint.Plank(g, brokenOar + oq * Vector3.forward * 1.3f, oq, 0.17f, 0.025f, 0.85f, 1, 1.1f, System.Array.Empty<float>());
         const int folds = 12;
         var cloth = c.On(10.4f, 23.4f, 0.02f);
         foreach (bool under in new[] { false, true })
