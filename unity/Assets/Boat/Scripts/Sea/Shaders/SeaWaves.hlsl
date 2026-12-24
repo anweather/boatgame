@@ -108,14 +108,22 @@ float4 SeaBedAt(float2 world)
     return SAMPLE_TEXTURE2D_LOD(_SeaBed, sampler_SeaBed, uv, 0);
 }
 
-float2 SeaShoreWayAt(float2 world)
+float2 SeaShoreWayAt(float2 world, out float shelter)
 {
+    shelter = 1.0;
     if (_SeaBedRect.w < 0.5) return 0.0;
     float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
     if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
-    float2 way = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0).xy;
-    float size = sqrt(dot(way, way));
-    return size > 1e-6 ? way / size : 0.0;
+    float3 there = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0).xyz;
+    shelter = there.z;
+    float size = sqrt(dot(there.xy, there.xy));
+    return size > 1e-6 ? there.xy / size : 0.0;
+}
+
+float2 SeaShoreWayAt(float2 world)
+{
+    float shelter;
+    return SeaShoreWayAt(world, shelter);
 }
 
 float SeaShelterAt(float2 world)

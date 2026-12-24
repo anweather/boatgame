@@ -6,7 +6,7 @@
 #define BOAT_FOAM_NET_INCLUDED
 
 static const float NetWide = 3.7, NetFine = 0.83, NetCloseFrom = 0.018, NetCloseGone = 0.05, NetSlides = 0.16, NetFineFrom = 0.004, NetFineGone = 0.012, NetSmallFrom = 0.012, NetSmallGone = 0.035;
-static const float NetEdge = 0.07, NetSteep = 1.2, NetFilm = 0.16, NetRimFrom = 0.02, NetRimWhole = 0.2, NetCreamFrom = 0.8, NetEases = 1.4;
+static const float NetEdge = 0.07, NetSteep = 1.2, NetFilm = 0.16, NetRimFrom = 0.02, NetRimWhole = 0.2, NetCreamFrom = 0.8, NetEases = 1.4, NetNone = 0.0115;
 
 struct FoamNet
 {
@@ -67,6 +67,7 @@ FoamNet FoamNetAhead(float2 still, float2 dx, float2 dy)
 float FoamNetted(FoamNet net, float thick)
 {
     thick *= lerp(net.uneven, 1.0, saturate(thick));
+    [branch] if (thick <= NetRimFrom) return 0.0;
     float4 threads = lerp(float4(0.035, -0.12, -0.3, -0.45), float4(0.62, 0.8, 0.9, 1.0), saturate(thick) * saturate(thick));
     float4 drawn = 1.0 - smoothstep(threads - 0.5 * net.blur, threads + NetEdge + net.blur, net.walls);
     drawn = lerp(drawn, saturate(threads * 0.9), net.lost) * saturate(threads * 40.0 + 1.0);

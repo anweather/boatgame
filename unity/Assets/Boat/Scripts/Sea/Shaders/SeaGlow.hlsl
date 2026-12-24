@@ -10,6 +10,7 @@
 static const half3 GlowHot = half3(0.13, 0.7, 1.0), GlowBlue = half3(0.012, 0.27, 0.95), GlowDeep = half3(0.004, 0.1, 0.42);
 static const half3 StainAbsorbs = half3(0.06, 0.34, 0.5), StainScatters = half3(0.024, 0.0085, 0.004);
 static const float GlowBright = 0.3, GlowSparkBright = 3.2, GlowHaloBright = 0.05, GlowSparkCell = 0.03, GlowSparkPixels = 5.0, GlowSparksGone = 6.3, GlowFlashes = 1.7;
+static const float StainFrom = 0.42, StainWhole = 0.68;
 
 float GlowNight()
 {
@@ -70,8 +71,9 @@ half3 SeaGlowOf(float torn, float round, float2 still, float2 dx, float2 dy, flo
 void SeaStained(float2 still, inout half3 absorbed, inout half3 scattered)
 {
     float2 way = normalize(_SeaStreakA.xy + float2(1e-4, 0.0)), rows = float2(dot(still, way), still.y * way.x - still.x * way.y);
-    float broad = GustNoise(still / 210.0 + 7.7), drawn = GustNoise(rows / float2(95.0, 17.0)) * 0.65 + GustNoise(rows / float2(31.0, 5.0) + 23.0) * 0.35;
-    float stain = _SeaGlow.z * (1.0 - _Night.x) * smoothstep(0.42, 0.68, 0.45 * broad + 0.55 * drawn + 0.2 * _SeaGlow.z);
+    float thick = 0.45 * GustNoise(still / 210.0 + 7.7) + 0.55 * 0.65 * GustNoise(rows / float2(95.0, 17.0)) + 0.2 * _SeaGlow.z;
+    [branch] if (thick < StainWhole && thick > StainFrom - 0.55 * 0.35) thick += 0.55 * 0.35 * GustNoise(rows / float2(31.0, 5.0) + 23.0);
+    float stain = _SeaGlow.z * (1.0 - _Night.x) * smoothstep(StainFrom, StainWhole, thick);
     absorbed += stain * StainAbsorbs;
     scattered += stain * StainScatters;
 }
