@@ -41,7 +41,8 @@ marks, the first evening", which both pairs took as the island's name.
 ## What the kit left open
 
 **All seven are ruled on** (24 December): the rules are in `../design/paper/P16-a-new-home.md`, and the print and the page
-say the same. What follows is what the players found.
+say the same. Play two was played once more by them: `2026-12-24-a-new-home-play-two-after-the-rulings.md`. What follows is
+what the first players found.
 
 1. **Play two's chart gives the island away:** A, B and C are printed on the south island, so nobody searched.
 2. **The example of a sum says the Ledge "adds nothing",** and everybody reads it before choosing a landing.
