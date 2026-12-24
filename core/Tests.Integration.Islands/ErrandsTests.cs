@@ -199,10 +199,9 @@ public class ErrandsTests
     }
 
     [Test]
-    public void AFarJobIsThereLongEnoughForARaftThereAndBack([NUnit.Framework.Range(1, 6)] int world)
+    public void AFarJobIsThereLongEnoughForARaftToTheEndOfHerReachAndBack()
     {
-        var home = IslandPlan.Home(world);
-        double there = (IslandPlan.Forest(world).centre - home.DockHead).magnitude / BoatPace.Raft;
-        Assert.Less(2.0 * there + 600.0, Errands.FarDays * GameDay.Seconds, "for resin, at the raft's own fair pace, with ten minutes ashore");
+        double there = AskPace.Default.raftReachKm * 1000.0 / BoatPace.Raft;
+        Assert.Less(2.0 * there + 600.0, Errands.FarDays * GameDay.Seconds, "at the raft's own fair pace, with ten minutes ashore");
     }
 }
