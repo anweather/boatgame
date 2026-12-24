@@ -366,11 +366,12 @@ public partial class Village : MonoBehaviour
         if (glow != null && cam != null)
         {
             float far = (cam.transform.position - Fire).magnitude;
-            float clear = VillageLights.ClearGlow(lit, seenFrom, far);
+            float clear = VillageLights.ClearGlow(lit, VillageLights.SeenFrom(seenFrom, DarkNights.Switched), far);
             float fogged = 0f, wide = 0f, held = 0f;
             if (sky != null)
             {
                 clear *= sky.ShapeThrough(far);
+                if (DarkNights.Switched) clear *= LightsOverSea.Seen(cam.transform.position, Fire + Vector3.up * ClearGlowHigh);
                 fogged = lit ? sky.GlowThrough(far, out wide) : 0f;
                 held = sky.AirHere.HoldsGlow;
             }
@@ -380,7 +381,7 @@ public partial class Village : MonoBehaviour
             {
                 VillageLights.Glow(clear, fogged, wide, held, far, out float glowUp, out float glowSize);
                 glow.SetPositionAndRotation(Fire + Vector3.up * glowUp, cam.transform.rotation);
-                glow.localScale = Vector3.one * glowSize;
+                glow.localScale = Vector3.one * VillageLights.Wide(glowSize, far, DarkNights.Switched);
                 var c = VillageLights.GlowColor(shows, t);
                 for (int i = 0; i < 4; i++) glowColors[i] = c;
                 glowMesh.SetColors(glowColors);

@@ -34,6 +34,7 @@ public static class RaftMade
         if (d.Has(RaftStep.CargoRack)) RaftMadeStores.Rack(all, d);
         if (d.Has(RaftStep.Shelter)) RaftMadeShelter.Lay(all, d);
         if (d.Has(RaftStep.Lamp)) RaftMadeLamp.Lamp(all, d);
+        else if (d.poleWaits) RaftMadeLamp.Pole(all);
         if (d.Has(RaftStep.FishLine)) RaftMadeLamp.FishLine(all, d);
         if (d.Has(RaftStep.CarvedPost)) RaftMadeGifts.CarvedPost(all, d);
         RaftMadeGifts.Gifts(all, d);
@@ -150,6 +151,8 @@ public static class RaftMade
         s.Turn(CityLooks.Rope, new Vector3(0.35f, 0.1f, 1.65f), Vector3.forward, Vector3.up, 0.35f, 0.29f, 0.03f, 10, 3);
         for (int k = 0; k < 3; k++) s.Turn(CityLooks.Rope, new Vector3(-0.4f, 0.02f + 0.018f * k, 1.63f), Vector3.right, Vector3.forward, 0.2f - 0.02f * k, 0.2f - 0.02f * k, 0.026f, 10, 3);
     }
+
+    public static Vector3 LampHook => new(RaftSteps.LampX - 0.2f, RaftSteps.LampPole - 0.055f, RaftSteps.LampZ);
 
     public static Vector3 LampAt => new(RaftSteps.LampX - 0.2f, RaftSteps.LampHangs, RaftSteps.LampZ);
 }

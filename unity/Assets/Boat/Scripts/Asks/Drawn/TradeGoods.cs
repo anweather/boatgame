@@ -20,6 +20,7 @@ public static class TradeGoods
         LooseKind.RaftMat => RaftEarned.MatGood,
         LooseKind.RackPoles => RaftEarned.RackGood,
         LooseKind.ShelterRoll => RaftEarned.ShelterGood,
+        LooseKind.Lamp => RaftEarned.LampGood,
         _ => null,
     };
 

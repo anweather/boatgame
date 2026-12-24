@@ -39,7 +39,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
-            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS
+            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS SEA_ALL_STARS_LAMP
             #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
@@ -347,6 +347,9 @@ Shader "Boat/Sea"
             #include "FoamTorn.hlsl"
             #include "FoamByLowSun.hlsl"
             #include "SeaGlow.hlsl"
+            #if defined(SEA_LAMP)
+            #include "SeaLamp.hlsl"
+            #endif
 
             Varyings Vert(Attributes input)
             {
@@ -661,6 +664,9 @@ Shader "Boat/Sea"
                 else color += glinted;
                 [branch] if (_MoonSilver > 0.0) color = SilverTinted(color, saturate(_MoonSilver));
 
+                #if defined(SEA_LAMP)
+                color += LampInTheSea(p, n, v, max(mss, 0.004), absorbed);
+                #endif
                 for (int f = 0; f < 4; f++)
                 {
                     if (_FireAt[f].w <= 0.0) continue;
@@ -816,6 +822,9 @@ Shader "Boat/Sea"
                 [branch] if (_FoamTorn.x > 0.0) foamLight = lerp(foamLight, FoamLitLow(foamLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y), _FoamTorn.x);
                 [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));
                 [branch] if (_BeachLook.x > 0.0) foamLight *= laceThick;
+                #if defined(SEA_LAMP)
+                foamLight += LampOn(p, n);
+                #endif
                 color = lerp(color, _Foam.rgb * foamLight, foam);
 
                 float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking

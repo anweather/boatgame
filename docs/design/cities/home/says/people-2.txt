@@ -415,7 +415,8 @@ any: {Sukir} goes down to pat them at night. We are not to know.
 often: He means the wind.
 often: I heard.
 often: Come back dry.
-+lamp: That lamp on your pole is ours: I count you at night, and a dark raft counts as none.
++lamp -found-lamp: That lamp on your pole is ours: I count you at night, and a dark raft counts as none.
+evening +found-lamp since: Whose was that lamp? I filled it and cut the wick, and now I count you by it.
 +back: There. That is all of them, then.
 +back: Two days. I looked at the view a good deal.
 +nosail: I counted you before I saw there was no sail. That is the right order.

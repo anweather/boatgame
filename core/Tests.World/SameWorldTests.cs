@@ -30,7 +30,7 @@ public class SameWorldTests
     [Test]
     public void EveryNewPartButALookOrTheHostsMustBeTheSame()
     {
-        var free = new[] { "-slow-sun", "-storms-at-home", "-beach", "-cut-leaves", "-home-fall", "-soft-flames", "-trodden-ground", "-made-islands", "-song", "-town-nights", "-ears", "-far-sights", "-hand-shown", "-helm-shown", "-many-stars", "-keeps-itself", "-sail-tucked", "-oars-where-to", "-storm-on-the-sea", "-running-sand", "-ground-underfoot" };
+        var free = new[] { "-slow-sun", "-storms-at-home", "-beach", "-cut-leaves", "-home-fall", "-soft-flames", "-trodden-ground", "-made-islands", "-song", "-town-nights", "-ears", "-far-sights", "-hand-shown", "-helm-shown", "-many-stars", "-keeps-itself", "-sail-tucked", "-oars-where-to", "-storm-on-the-sea", "-running-sand", "-ground-underfoot", "-dark-nights" };
         CollectionAssert.AreEquivalent(free, AllNew.Parts.Select(p => p.flag).Where(f => SameWorld.Same.All(s => s.flag != f)));
     }
 
@@ -93,7 +93,7 @@ public class SameWorldTests
         Assert.AreEqual("You would not see the same world: your friend's game has the people and the people's talk, and yours has not.", SameWorld.Differs("-people -talk", ""));
         Assert.AreEqual("You would not see the same world: your game has the animals, and your friend's has not.", SameWorld.Differs("", "-animals-ashore"));
         Assert.AreEqual("You would not see the same world: your friend's game has a town in the sea (bone), and yours has a town in the sea (salt).", SameWorld.Differs("-town bone", "-town salt"));
-        StringAssert.IsMatch(@"has the new island to wake on, the people and \d+ other things, and yours has not\.$", SameWorld.Differs(World("-all-new"), ""));
+        StringAssert.IsMatch(@"has the new island to wake on, the lamp at the camp on the island to wake on and \d+ other things, and yours has not\.$", SameWorld.Differs(World("-all-new"), ""));
         var (said, hosts) = SameWorld.Told(SameWorld.Refusal(Started("-all-new"), World()));
         StringAssert.EndsWith($"To join, choose \"{SameWorld.StartAgain}\" below, or start Boat yourself with nothing after its name.", said);
         StringAssert.DoesNotContain("#", said);

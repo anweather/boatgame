@@ -131,6 +131,7 @@ Scripts/Sky/CloudsLight.cs                   sky
 Scripts/Sky/DarkNights.cs                    sky
 Scripts/Sky/MoonStart.cs                     sky
 Scripts/Sky/NightClouds.cs                   sky
+Scripts/Sky/NightEye.cs                      sky
 Scripts/Sky/MoonSilver.cs                    sky
 Scripts/Sky/StormsAfar.cs                    sky
 Scripts/Sky/FogAloft.cs                      sky

@@ -20,6 +20,8 @@ public static class AllNew
         new("beach", "the beach and the shallows"),
         new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
+        new("first-lamp", "the lamp at the old camp of the island one wakes on, for the raft's pole"),
+        new("dark-nights", "a night with no moon as dark as its sky, and eyes that get used to it"),
         new("pulled-up", "a raft heaved up the sand stays, and one left half in the water is found further round the shore"),
         new("left-safe", "a raft lost off an island washes up on it"),
         new("sit-together", "time runs by when everybody sits, wherever each one is"),

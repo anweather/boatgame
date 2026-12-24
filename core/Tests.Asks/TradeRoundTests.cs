@@ -166,6 +166,24 @@ public class TradeRoundTests
     }
 
     [Test]
+    public void TheLampFoundAtTheCampIsHungByHandAndHomeLendsNoSecond()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        asks.Advance(At(0));
+        Assert.AreEqual(RaftEarned.Lamp, RaftEarned.StepOf(RaftEarned.LampGood));
+        Assert.IsTrue(asks.raft.HangTheFound());
+        Assert.IsTrue(asks.raft.Has(RaftEarned.Lamp) && asks.raft.lampFound);
+        Assert.IsFalse(asks.raft.AtHome(true), "she fills it and lends none");
+        Assert.IsTrue(Reread(asks, false).raft.lampFound, "a save keeps whose lamp it is");
+        Assert.IsTrue(Reread(asks, true).raft.lampFound, "and a friend who joins hears it");
+        var lent = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        lent.Advance(At(0));
+        Assert.IsTrue(lent.raft.AtHome(true));
+        Assert.IsFalse(lent.raft.HangTheFound(), "a pole holds one lamp");
+        Assert.IsFalse(Reread(lent, false).raft.lampFound);
+    }
+
+    [Test]
     public void TheNearStallTradesByTheSameLines()
     {
         var asks = Begun();

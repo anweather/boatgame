@@ -19,6 +19,7 @@ public static class HeldStuffs
         LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail or LooseKind.GuestsBundle => (TouchStuff.Cloth, 10f),
         LooseKind.Parcel => (TouchStuff.Cloth, 5f),
         LooseKind.RackPoles => (TouchStuff.Bamboo, 4f),
+        LooseKind.Lamp => (TouchStuff.Iron, 1.1f),
         LooseKind.Mould => (TouchStuff.Oak, 0.4f),
         LooseKind.Resin => (TouchStuff.Stone, 0.4f),
         LooseKind.Fish => (TouchStuff.Flesh, 1.3f),

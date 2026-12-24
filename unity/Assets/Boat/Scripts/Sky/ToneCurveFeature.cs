@@ -26,6 +26,7 @@ public class ToneCurveFeature : ScriptableRendererFeature
         if (material == null || renderingData.cameraData.cameraType != CameraType.Game) return;
         material.SetFloat(KneeId, ToneCurve.Knee);
         material.SetFloat(SpreadId, ToneCurve.WhiteSpread);
+        material.SetKeyword(new LocalKeyword(shader, "NIGHT_EYE"), DarkNights.Switched && Shader.GetGlobalVector(Sky.NightEyeId).x > 0f);
         pass.material = material;
         renderer.EnqueuePass(pass);
     }

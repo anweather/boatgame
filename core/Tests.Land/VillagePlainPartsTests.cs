@@ -95,4 +95,16 @@ public class VillagePlainPartsTests
         Assert.AreEqual(32 * 32, px.Length);
         Assert.That(px[0].a, Is.GreaterThan(px[16 * 32 + 16].a));
     }
+
+    [Test]
+    public void OnADarkNightAFireIsSeenUntilTheWorldsEdgeHidesItAndElseAsFarAsEver()
+    {
+        Assert.AreEqual(2700f, VillageLights.SeenFrom(2700f, false));
+        Assert.AreEqual(0f, VillageLights.ClearGlow(true, VillageLights.SeenFrom(2700f, false), 3900f));
+        Assert.AreEqual(1f, VillageLights.ClearGlow(true, VillageLights.SeenFrom(2700f, true), 3900f));
+        Assert.AreEqual(5f, VillageLights.Wide(5f, 2000f, false));
+        Assert.That(VillageLights.Wide(5f, 2000f, true), Is.GreaterThan(15f));
+        const float radius = 2000000f, eye = 1.6f, fire = 2.6f;
+        Assert.That(VillageLights.SeenInTheDark, Is.EqualTo(Mathf.Sqrt(2f * radius * eye) + Mathf.Sqrt(2f * radius * fire)).Within(200f));
+    }
 }

@@ -67,6 +67,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Clouds you will want to stop for: gold in a low sun, heaped high at noon, fog that drifts. The day before bad weather the high sky fills with fine combed cloud.
 - At dusk one steady light comes before the stars. Then a few brilliant ones, and more and fainter ones as the night deepens; some of them show the way.
 - The sun slows as it nears the sea and takes more than a minute over the last of the day, with an afterglow, and a moonlit night is ink-blue and silver.
+- A night with no moon is truly dark now. There is a lamp at the old camp on the first island: take it, and hang it on the bare pole at the raft's stern. It lights itself at dusk, and somebody in the village keeps it filled.
 - The first evening has a big moon, so you can see where you are going. A night under a closed sky is grey and no longer black: wait half a minute away from the fire and your eyes find the shore.
 - A storm is one great cloud from the horizon until you are under it. It flashes from inside, and its rain hangs below it like a veil.
 - A storm far off at noon is a small white tower; nearer, it stands on a black foot with its rain down to the sea.

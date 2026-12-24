@@ -598,9 +598,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
         landRaised = EveningLight.Sun(sunUp);
         float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
+        float moonGives = DarkNights.Moon(MoonLit, MoonDirection.y);
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
         LeafLightShown.Set(sunUp);
-        ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y) * NightClouds.Sees(usedToTheDark), EveningLight.ShadeTint(sunUp));
+        ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y) * NightEye.Things(usedToTheDark, closedHere, DarkNights.Switched), EveningLight.ShadeTint(sunUp));
+        SetV(NightEyeId, NightEye.Shown(NightEye.NoColour(usedToTheDark, Night, moonGives, DarkNights.Switched)));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
@@ -719,13 +721,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float FireDim { get; private set; } = 1f;
 
+    public static readonly int NightEyeId = Shader.PropertyToID("_NightEye");
+
     float closedHere, usedToTheDark;
 
     void CloudsGlow(bool smooth)
     {
         float wanted = NightClouds.Closed(Here.Seen), moon = DarkNights.Moon(MoonLit, MoonDirection.y);
         closedHere = smooth ? Mathf.Lerp(closedHere, wanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : wanted;
-        usedToTheDark = Application.isPlaying ? NightClouds.Eye(usedToTheDark, closedHere, Night, moon, FireDim, GameClock.Step) : closedHere * Night * (1f - moon);
+        float dark = NightEye.Darkness(closedHere, DarkNights.Switched);
+        usedToTheDark = Application.isPlaying ? NightClouds.Eye(usedToTheDark, dark, Night, moon, FireDim, GameClock.Step) : dark * Night * (1f - moon);
         SetV(CloudGlowId, NightClouds.Glow(closedHere, Night, moon, usedToTheDark, FireDim));
     }
 

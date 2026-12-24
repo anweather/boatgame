@@ -4,19 +4,19 @@ using System.Collections.Generic;
 public struct CrewSeen
 {
     public bool anyHome, inAStorm, hasABoat, hasASail, noMast, guest;
-    public bool soldAFish, hut, lamp, shipBegun, shipAfloat, landedNear, soldAtTheNear, foundTheDoor, sailsWithNoArrow, broughtResin, broughtFlax;
+    public bool soldAFish, hut, lamp, lampFound, shipBegun, shipAfloat, landedNear, soldAtTheNear, foundTheDoor, sailsWithNoArrow, broughtResin, broughtFlax;
     public bool ashore, firstRoof, lastRoof, nothingLeft;
 }
 
 public static class CrewWatched
 {
     public const int LongAway = 2;
-    public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Brought = "brought", Door = "door", Swell = "swell", Ruin = "ruin", Ashore = "ashore", Roof = "roof", Roofs = "roofs", Quiet = "quiet", NoArrow = "noarrow", ResinHome = "resin", FlaxHome = "flax";
+    public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Found = "found-lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Brought = "brought", Door = "door", Swell = "swell", Ruin = "ruin", Ashore = "ashore", Roof = "roof", Roofs = "roofs", Quiet = "quiet", NoArrow = "noarrow", ResinHome = "resin", FlaxHome = "flax";
     public const string Sent = "parcel-sent", Parcel = "parcel", ParcelWet = "parcel-wet", ParcelLost = "parcel-lost";
     public const string Lids = "lids";
     public static readonly string[] BehindASwitch = { Lids };
     public static readonly string[] OfOne = { Sent, Parcel, ParcelWet, ParcelLost };
-    public static readonly string[] Deeds = { Catch, Hut, Lamp, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Brought, Door, Swell, Ruin, Ashore, Roof, Roofs, Quiet, NoArrow, ResinHome, FlaxHome, Sent, Parcel, ParcelWet, ParcelLost };
+    public static readonly string[] Deeds = { Catch, Hut, Lamp, Found, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Brought, Door, Swell, Ruin, Ashore, Roof, Roofs, Quiet, NoArrow, ResinHome, FlaxHome, Sent, Parcel, ParcelWet, ParcelLost };
     const string Out = "out", OutSailing = "out-sailing", OutInABoat = "out-in-a-boat", OutInAStorm = "out-in-a-storm";
 
     static readonly HashSet<string> seenThere = new() { Back, NoSail, Swam, Rode, Guest, Swell, Ruin, SpokenBook.StormHere, Out, OutSailing, OutInABoat, OutInAStorm };
@@ -32,6 +32,7 @@ public static class CrewWatched
         }
         First(seen.soldAFish, Catch);
         First(seen.hut, Hut);
+        First(seen.lampFound, Found);
         First(seen.lamp, Lamp);
         First(seen.shipBegun, Ship);
         First(seen.shipAfloat, Afloat);

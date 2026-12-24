@@ -21,6 +21,7 @@ public static class Scene
         public List<Stand> stands;
         public Func<string, (Vector3 eye, Vector3 at)> eyes;
         public Eyes own;
+        public FallsShape falls;
         public string kind;
     }
 
@@ -294,6 +295,11 @@ public static class Scene
         {
             Field("gorge", gorge.Counts());
             Field("gorgeLook", gorge.Globals());
+        }
+        if (of.falls is { } falls)
+        {
+            foreach (var (name, piece) in new[] { ("sheet", falls.sheet), ("pool", falls.pool), ("stream", falls.stream) }) GorgeLaid.Written(folder, "falls", name, piece);
+            Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));

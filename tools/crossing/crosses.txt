@@ -64,6 +64,8 @@ Boats/HaulsTold.cs
 Boats/HullSplinters.cs
 Boats/ICrew.cs
 Boats/KitShipLaid.cs
+Boats/LampLight.cs
+Boats/LampSwing.cs
 Boats/LineChafe.cs
 Boats/MastLightnings.cs
 Boats/Motor.cs
@@ -1297,6 +1299,7 @@ Save/UpdateLine.cs
 Sea/BeachLook.cs
 Sea/Breakers.cs
 Sea/FoamTorn.cs
+Sea/OverTheSeas.cs
 Sea/SeaBlue.cs
 Sea/SeaCliffs.cs
 Sea/SeaCurrents.cs
@@ -1343,6 +1346,7 @@ Sky/GlowLook.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/NightClouds.cs
+Sky/NightEye.cs
 Sky/NightStars.cs
 Sky/PaceKept.cs
 Sky/PictureRungs.cs

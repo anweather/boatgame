@@ -21,6 +21,7 @@ public static class SameWorld
     public static readonly SharedSwitch[] Same =
     {
         new("cay-made", "the new island to wake on"),
+        new("first-lamp", "the lamp at the camp on the island to wake on"),
         new("people", "the people"),
         new("talk", "the people's talk"),
         new("home-village-made", "the new home village"),

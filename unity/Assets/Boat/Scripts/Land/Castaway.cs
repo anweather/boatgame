@@ -473,6 +473,7 @@ public class Castaway : MonoBehaviour
         mouldAt.y = plan.Height(new Vector2(mouldAt.x, mouldAt.z)) + Moulds.Height * 0.5f + 0.05f;
         Moulds.SetPlace(Moulds.ByTheWreck, mouldAt);
         things.MakeMoulds();
+        things.MakeTheCampsLamp(plan);
         for (int i = 0; i < 5 && plan.cay == null; i++)
         {
             var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);

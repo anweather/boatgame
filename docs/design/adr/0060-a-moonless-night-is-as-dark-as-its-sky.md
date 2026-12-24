@@ -17,6 +17,9 @@ Amends D15 ("Night is dark but readable"). Built behind `-dark-nights`, off unti
   - **Under a closed sky the cloud glows a little** (2026-12-24, `NightClouds`): it was black, and three strangers took it for a failed
     screen (`docs/design/studies/first-three-hours/`). Evenly, twice as much with the moon behind it; with no moon it stays the darkest there is,
     and the eye gets used to it in half a minute. The clear moonless night is as chosen.
+  - **The eye gets used to a clear night too** (2026-12-24, `NightEye`, brief 345, to be judged by the user): the night is as dark as its sky for whoever comes from the light; after
+    half a minute with no flame near, what is about one is seen some seven times as well, and without colour. The sky is not brightened. `docs/design/studies/a-night-at-sea/`.
+  - **On for everybody** (the user, 2026-12-24), together with the lamp at the first island's old camp (`-first-lamp`), so that a first crossing by night has a light.
 - **Why:** a night lit ten times brighter than its sky reads as dusk and makes a storm's foam glow. A dark one gives the
   stars, a torch and the moon something to do.
 - **Not chosen:** the light as it was, or half of it.

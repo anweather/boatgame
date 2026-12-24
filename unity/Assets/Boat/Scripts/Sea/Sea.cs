@@ -77,7 +77,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
         DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
-        DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk"), BlueId = Shader.PropertyToID("_SeaBlue"), GlowId = Shader.PropertyToID("_SeaGlow"), BeachId = Shader.PropertyToID("_BeachLook");
+        DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk"), BlueId = Shader.PropertyToID("_SeaBlue"), LampId = Shader.PropertyToID("_SeaLamp"), GlowId = Shader.PropertyToID("_SeaGlow"), BeachId = Shader.PropertyToID("_BeachLook");
     Texture2D detail, lace;
     readonly SeaDrift drift = new();
     static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
@@ -464,6 +464,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalFloat(MurkId, SeaDrift.Murk(murk, w.SignificantHeight));
         LooksDrawn(SeaLooks.Drawn(SeaBlue.Shown, FoamTorn.Switched, SeaGlow.Switched, Sky.MoonSilverStrength));
         Shader.SetGlobalFloat(BlueId, SeaBlue.Shown);
+        if (SeaLamp.Lit) Shader.SetGlobalVector(LampId, SeaLamp.Held);
         Shader.SetGlobalVector(BeachId, new Vector4(BeachLook.Shown, 0f, 0f, 0f));
         Shader.SetGlobalVector(GlowId, SeaGlow.Shown(SeaGlow.Switched, SeaGlow.Thickness));
     }
@@ -473,7 +474,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     void LooksDrawn(string asked)
     {
         bool air = AirLooks.Drawn(Sky.FogDriftsStrength, UnderwaterClear.Shown);
-        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady, manyStars: ManyStars.Switched);
+        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady, manyStars: ManyStars.Switched, lamp: SeaLamp.Lit);
         if (looksDrawn == keyword) return;
         if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);
         looksDrawn = keyword;

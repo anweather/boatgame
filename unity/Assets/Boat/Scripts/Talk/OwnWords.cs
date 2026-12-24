@@ -44,6 +44,8 @@ public static class OwnWords
         if (last == now.evening || l.once && last != SpokenBook.Never) return false;
         foreach (var d in l.done)
             if (!book.Has(DeedAt(p, d)) || !l.since && book.Since(DeedAt(p, d), now.evening) > FreshEvenings) return false;
+        foreach (var d in l.never)
+            if (book.Has(DeedAt(p, d))) return false;
         if (l.done.Count > 0) return l.since || last < DoneOn(l, p, book);
         return true;
     }

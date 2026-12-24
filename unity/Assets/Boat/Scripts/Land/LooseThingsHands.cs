@@ -4,7 +4,8 @@ using UnityEngine;
 // The loose things in the hands: carried in front of the holder, looked at, taken, and let go where they go (a deck, a mast, the rack, a shelf, a torch's place) (LooseThings).
 public partial class LooseThings
 {
-    public static readonly Vector3 PartCarried = PartInHands.Carried, TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
+    public static readonly Vector3 PartCarried = PartInHands.Carried, TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f), LampCarried = new(0.3f, -0.66f, 0.3f);
+    public const float LampHungFrom = 1.5f, LampHungWithin = 25f;
 
     static void Carry(Loose x, Vector3 eyes, Quaternion look, bool own = false)
     {
@@ -28,6 +29,11 @@ public partial class LooseThings
         if (x.IsTorch)
         {
             x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(TorchCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(-35f, side * 8f, 0f));
+            return;
+        }
+        if (x.IsLamp)
+        {
+            x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(LampCarried, new Vector3(side, 1f, 1f)), upright);
             return;
         }
         if (x.IsLidLamp)
@@ -211,11 +217,10 @@ public partial class LooseThings
             int place = ShelfPlaceLooked(s, eye);
             if (place >= 0) return new Put { goes = Goes.Shelves, slot = place, at = Moulds.ShelfAt(place) };
         }
-        if (x.IsTorch)
-        {
-            int place = TorchPlaceLooked(s, eye);
-            if (place >= 0) return new Put { goes = Goes.Stands, slot = place, at = Torches.PlaceAt(place), turn = Torches.PlaceTurn(place) };
-        }
+        if (x.IsLamp && PoleLooked(s, eye, out var pole, out var hook))
+            return new Put { goes = Goes.Aboard, boat = pole, local = hook, turn = Quaternion.identity, at = pole.transform.TransformPoint(hook) };
+        if (x.IsTorch && TorchPlaceLooked(s, eye) is >= 0 and var stand)
+            return new Put { goes = Goes.Stands, slot = stand, at = Torches.PlaceAt(stand), turn = Torches.PlaceTurn(stand) };
         if (x.IsLidLamp && MastForALamp(s, eye) is { } lampMast) return HungOn(lampMast);
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
@@ -320,7 +325,7 @@ public partial class LooseThings
         return best;
     }
 
-    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : Flax.BundleThick * 0.45f;
+    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : x.IsLamp ? FirstLamp.High * 0.4f : Flax.BundleThick * 0.45f;
 
     static Put HungOn(ILandBoat b)
     {
@@ -357,6 +362,22 @@ public partial class LooseThings
             }
         }
         return best;
+    }
+
+    static bool PoleLooked(ILandCrew s, Transform eye, out ILandBoat boat, out Vector3 hook)
+    {
+        boat = null;
+        hook = Vector3.zero;
+        float angle = LampHungWithin;
+        foreach (var b in LandFaces.BoatsHere)
+        {
+            if (LandFaces.Gone(b) || b.Stowed || LandFaces.Boats.LampHangsAt(b) is not { } at) continue;
+            var to = b.transform.TransformPoint(at) - eye.position;
+            float a = Vector3.Angle(eye.forward, to);
+            if (to.magnitude >= s.ArmsReach + LampHungFrom || a >= angle) continue;
+            (angle, boat, hook) = (a, b, at);
+        }
+        return boat != null;
     }
 
     static bool OnDeck(ILandBoat b, Vector3 world)

@@ -65,6 +65,8 @@ public static class RaftScene
         d.helm = F("helm", 0f);
         d.mark = (int)F("mark", 0f);
         d.seaOverDeck = F("over", -1f);
+        if (F("lamp", 0f) > 0f) d.steps.Add(RaftStep.Lamp);
+        if (spec.TryGetProperty("lampHangs", out var hangs)) d.lampTurn = Quaternion.FromToRotation(Vector3.down, V(hangs));
         d.waterline = RaftSea.Waterline(F("carried", 160f));
         return d;
     }

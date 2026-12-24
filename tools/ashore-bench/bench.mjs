@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, compile as compileSky, inputs, nightSaid, run, skyBegun, skyPasses, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
+import { torchIn } from '../sea-bench/bench.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
 import { counting, saidOf } from './counting.mjs';
 
@@ -47,6 +48,7 @@ const passes = [
   ['thingsshadow', 'Land/Shaders/GorgeThings.shader', 1, []],
   ['gorgewater', 'Land/Shaders/GorgeWater.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['falls', 'Land/Shaders/GorgeFalls.shader', 0, []],
+  ['fallswater', 'Land/Shaders/FallsWater.shader', 0, []],
   ['fallsmist', 'Land/Shaders/FallsMist.shader', 0, []],
   ['fallrock', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['fallbed', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_BED']],
@@ -57,6 +59,7 @@ const passes = [
   ['fallmist', 'Land/Shaders/FallsMist.shader', 0, ['_HOME_FALL']],
   ['farisland', 'Far/Shaders/FarIsland.shader', 0, []],
   ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
+  ['tone-night', 'Sky/Shaders/ToneCurve.shader', 0, ['NIGHT_EYE']],
 ];
 
 export function compiled(t) {
@@ -73,7 +76,7 @@ export function compiled(t) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
     writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text));
-    const include = [name === 'tone' ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
+    const include = [name.startsWith('tone') ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', p.fragment, `${name}.frag.spv`, include) };
   }
   const around = join(here, 'around.hlsl'), include = [join(here, 'include'), join(scripts, 'Air/Shaders')];
@@ -144,7 +147,7 @@ export function skyOf(t, o) {
     for (let y = 0; y < FaceSize; y++) all.set(px.subarray(y * FaceSize * 4, (y + 1) * FaceSize * 4), (y * FaceSize * 5 + i * FaceSize) * 4);
   });
   const g = given.globals;
-  const light = { sun: g._SunDirection, sunLight: g._SunColor, top: g._AmbientTop, bottom: g._AmbientBottom, haze: g._FarHaze, fog: g.unity_FogColor, dim: g._SunDim, landSun: g._LandSun, lowSun: g._LowSun, landShade: g._LandShade, landKept: g._LandShadeKept, trueSun: g._TrueSun };
+  const light = { sun: g._SunDirection, sunLight: g._SunColor, top: g._AmbientTop, bottom: g._AmbientBottom, haze: g._FarHaze, fog: g.unity_FogColor, dim: g._SunDim, landSun: g._LandSun, lowSun: g._LowSun, landShade: g._LandShade, landKept: g._LandShadeKept, trueSun: g._TrueSun, ...(process.env.BENCH_NIGHT_EYE === '1' && { nightEye: g._NightEye, nightKept: g._BenchNightKept[0] }) };
   writeFileSync(join(kept, 'faces.f32'), Buffer.from(all.buffer));
   writeFileSync(join(kept, 'light.json'), JSON.stringify(light));
   rmSync(join(kept, 'run'), { recursive: true });
@@ -233,14 +236,17 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3');
+  if (scene.falls) for (const name of ['sheet', 'pool', 'stream']) seq.lines.push(`mesh falls-${name} falls-${name}.bin falls-${name}-tris.bin 3,3,4,2,4`);
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
   const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count ? 1 : Fine)));
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
+  const nightly = sky.nightEye?.[0] > 0 ? 'tone-night' : 'tone', harmonics = lightFrom(sky).map((c) => c.map((x) => x * (sky.nightKept ?? 1)));
+  if (sky.nightEye) tone._NightEye = sky.nightEye;
   const steady = {
     ...scene.globals, _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _GroundShade: 0, _SeaLevel: 0, _SeaUnder: 0, _SeaGusts: 0,
-    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: lightFrom(sky).flat(), _BenchSkyMean: lightFrom(sky)[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
+    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
   };
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
   for (const e of scene.eyes) {
@@ -256,6 +262,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       ...steady, ...e.lit, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [o.shade * ShadowFrom / ShadowTo, o.shade, 1 / ShadowSize, 1.5 * sun.texel / (hi[0] - lo[0])],
       ...e.globals, _MarkEyeSpan: (2 * tall) / h, _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * wide), 0], _BenchUp: [...up.map((v) => v * tall), 0],
     };
+    if (o.torch) {
+      const held = torchIn({ forward, right }, e.eye, o.torch);
+      Object.assign(eye, held.globals, { _EffectTime: 1.3, _BenchHarmonics: eye._BenchHarmonics.map((x) => x * held.dim), _BenchSkyMean: eye._BenchSkyMean.map((x) => x * held.dim) });
+    }
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
     const images = { ...maps, _BenchShadow: 'shadow' };
     if (e.tread) {
@@ -307,6 +317,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step(o.underfoot ? 'grassfoot' : 'grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });
     if (e.things) seq.step('thing', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}things`, count: e.things } });
     if (scene.marksCount) seq.step('marks', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'marks', count: scene.marksCount } });
+    if (scene.falls && !e.far) ['sheet', 'pool', 'stream'].forEach((name, kind) => {
+      const running = { ...eye, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], _FallsFoot: scene.falls.foot, _Kind: kind };
+      seq.step('fallswater', reflects, { globals: running, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `falls-${name}`, count: scene.falls[name] } });
+    });
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };
       seq.step('gorgewater', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'gorge-stream', count: scene.gorge.stream } });
@@ -323,7 +337,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       continue;
     }
     seq.target(`out-${e.shown}`, ...o.size);
-    seq.step('tone', reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.shown}`] });
+    seq.step(nightly, reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.shown}`] });
     seq.lines.push(`save out-${e.shown} ${e.shown}.f32`);
   }
   seq.run(t);

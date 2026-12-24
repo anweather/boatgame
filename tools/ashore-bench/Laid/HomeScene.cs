@@ -76,7 +76,7 @@ public static class HomeScene
             }
             else OldFall(folder, island.Of<WaterfallStep.Made>().shape);
         }
-        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place }, asked, view, clock, made);
+        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place, falls = place == "forest" ? island.Of<WaterfallStep.Made>().shape : null }, asked, view, clock, made);
     }
 
     static ForestShapes.Shape Plain(IEnumerable<(IList<Vector3> v, IList<Vector3> n, IList<int> t, Color c)> parts)

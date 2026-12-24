@@ -386,6 +386,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.RaftMat => CarriedParts.MatThick * 0.5f,
         LooseKind.RackPoles or LooseKind.ShelterRoll => CarriedParts.BundleThick * 0.4f,
         LooseKind.Cloth => CarriedParts.ClothThick * 0.5f,
+        LooseKind.Lamp => FirstLamp.High * 0.4f,
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => FoundThings.Size(x.Kind).thick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };

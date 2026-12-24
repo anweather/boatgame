@@ -182,6 +182,7 @@
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FarGround.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FirstLamp.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestLaying.cs"                             Module="landplan" />
@@ -1486,6 +1487,7 @@
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonStart.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightClouds.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/NightEye.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceKept.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
@@ -1538,6 +1540,7 @@
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                       Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/OverTheSeas.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaBlue.cs"                                       Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCliffs.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
@@ -1849,6 +1852,8 @@
     <GameModuleFile Include="$(Game)Boats/KitShipRails.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/KitShipRig.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/KitShipRooms.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/LampLight.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/LampSwing.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightnings.cs"                              Module="boats" />
