@@ -139,7 +139,7 @@ public sealed class GatherAsk : Archetype
 
 public sealed class CarryAsk : Archetype
 {
-    public const string Kind = "carry", Good = "parcel";
+    public const string Kind = "carry", Carried = "parcel";
     public override string Id => Kind;
     public override float Weight => 2f;
 
@@ -149,8 +149,8 @@ public sealed class CarryAsk : Archetype
         if (to < 0) return null;
         var a = New(s, "Take this parcel to them over there.", Trip(s, w, s.place, to) + 10);
         a.onDelivery = s.pace.onDelivery;
-        a.steps.Add(S(DeedKind.Got, Good, s.place, 1));
-        a.steps.Add(S(DeedKind.Gave, Good, to, 1));
+        a.steps.Add(S(DeedKind.Got, Carried, s.place, 1));
+        a.steps.Add(S(DeedKind.Gave, Carried, to, 1));
         return a;
     }
 }
