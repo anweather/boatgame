@@ -194,7 +194,7 @@ export class Drawn {
   }
 
   held() {
-    let sum = this.air.bytes + [this.can.shade, this.can.near, this.can.folk].reduce((n, x) => n + (x * x * this.can.deep) / 8, 0) + this.canvas.width * this.canvas.height * 8;
+    let sum = this.air.bytes + 1.1e6 + (this.gorge ? 4.3e6 : 0) + [this.can.shade, this.can.near, this.can.folk].reduce((n, x) => n + (x * x * this.can.deep) / 8, 0) + this.canvas.width * this.canvas.height * 8;
     for (const c of [...this.town.cells, ...this.town.wide]) for (const m of c.made ?? []) sum += m?.bytes ?? 0;
     for (const r of this.rooms) sum += r.made?.bytes ?? 0;
     for (const g of this.town.grids) sum += g.wide * g.deep * 12;

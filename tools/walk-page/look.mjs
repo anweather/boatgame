@@ -19,10 +19,10 @@ export function served(folder) {
   });
 }
 
-export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1 } = {}) {
+export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1, screen = null } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(folder);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), said = [], pages = [];
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale, ...(screen ? { screen } : {}) }), said = [], pages = [];
   if (standin) await context.addInitScript(`window.standin=${JSON.stringify(standin)};\n${readFileSync(join(here, 'standin/room.js'), 'utf8')}`);
   for (let i = 0; i < tabs; i++) {
     const page = await context.newPage();

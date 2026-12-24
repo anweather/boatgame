@@ -211,6 +211,8 @@ where the body is, and walks one over the bridge by the game's `RopeBridge` and 
 | `make.mjs` | runs the maker, adds the lights and looks, gzips, writes base64 `.json` files of under 1 MB |
 | `page/town.js` | reads a town back; lays a square of it into corners as one comes near |
 | `page/draw.js`, `shaders.js`, `light.js`, `gl.js` | the drawing, WebGL2 by hand; the lamps' light is laid once into a box of air |
+| `page/grains.js` | the noise laid once, read by the ground, the houses and the rock in place of being reckoned |
+| `cost.mjs`, `times.mjs` | what a pixel asks of a card, by Mesa's compiler; where a frame's time goes, part by part, day beside night |
 | `page/body.js` | the body that walks, against the triangles that are drawn |
 
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
