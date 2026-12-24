@@ -221,7 +221,7 @@ public sealed class DoorCliffsTests
         var met = stones.Met();
         TestContext.Out.WriteLine($"{rock.Value.stones.Length} stones, {met.Count} big and low enough to be met; as an eye moves {LooseStones.MovedBy} m one grows by at most {most:0.0} dots of a 1080 screen");
         Assert.That(most, Is.LessThan(4f));
-        Assert.That(met.Count, Is.InRange(50, 6000));
+        Assert.That(met.Count, Is.InRange(50, 6600));
     }
 
     [Test]

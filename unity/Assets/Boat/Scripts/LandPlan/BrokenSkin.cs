@@ -195,7 +195,7 @@ public sealed class BrokenSkin
         bool any = false;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
-                for (int y = 0; y < S; y++) any |= solid[(z * S + x) * S + y] = Tidy(raw, ((z + 1) * W + x + 1) * W + y + 1);
+                for (int y = 0; y < S; y++) any |= solid[(z * S + x) * S + y] = cell > 1f ? raw[((z + 1) * W + x + 1) * W + y + 1] : Tidy(raw, ((z + 1) * W + x + 1) * W + y + 1);
         return any;
     }
 

@@ -12,7 +12,7 @@ struct RockMiddle
 };
 
 static const float3 MiddleBlock = float3(1.7, 0.46, 1.4);
-static const float MiddleFine = 0.27, MiddleFarthest = 0.6, FraysFrom = 0.045;
+static const float MiddleFine = 0.27, MiddleFarthest = 0.45, FraysFrom = 0.045;
 
 float MiddleCut(float v, float row, out float low, out float high)
 {
@@ -90,13 +90,15 @@ RockMiddle MiddleOf(float3 p, float3 n, float2 bends, float3 frays, float size, 
     float above = saturate(0.35 + 0.65 * toward.y), under = max(rise, 0.0);
     m.shade = plain * under / (under + 0.012 * size) * saturate(1.0 - d / (3.2 * under + 0.03 * size + footprint)) * lerp(0.45, 1.0, above);
     float thin = (0.004 + 0.024 * other * saturate(0.5 + 14.0 * (frays.x + frays.z))) * (0.4 + 0.6 * size), soft = max(0.012 * size, 0.7 * footprint);
-    m.joint = plain * open * lerp(1.0, 0.45, smoothstep(0.06, 0.2, footprint)) * (1.0 - smoothstep(thin, thin + soft, d)) * saturate(2.0 * (thin + 0.4 * soft) / max(footprint, 0.02 * size));
+    float ragged = saturate(1.0 - 22.0 * (frays.y + 0.6 * frays.x));
+    m.joint = plain * open * ragged * lerp(1.0, 0.45, smoothstep(0.06, 0.2, footprint)) * (1.0 - smoothstep(thin, thin + soft, d)) * saturate(2.0 * (thin + 0.4 * soft) / max(footprint, 0.02 * size));
     m.ledge = plain * saturate(-rise / (0.05 * size)) * saturate(toward.y) * saturate(1.0 - d / (0.09 * size + footprint));
     m.lip = plain * saturate(-rise / (0.05 * size)) * saturate(1.0 - d / (0.05 * size + footprint));
     float bitten = size * (0.1 + 0.3 * own * own) * step(0.45, other), corner = length(float2(d, next));
     m.chip = plain * smoothstep(0.0, 0.25, 1.0 - corner / max(bitten, 1e-3)) * step(0.01, bitten);
     float3 outward = MiddleTurned(first * side * d + second * side * next);
     m.bump -= outward / max(corner, 1e-3) * (m.chip * 0.9 * saturate(corner / max(bitten, 1e-3) + 0.25));
+    m.bump += frays * 9.0;
     m.own = own;
     return m;
 }
@@ -107,12 +109,12 @@ RockMiddle RockMiddleAt(float3 p, float3 n, float2 bends, float footprint)
     m.own = 0.5;
     [branch] if (footprint < MiddleFarthest)
     {
-        float worn = 0.2 + 0.8 * smoothstep(-0.45, 0.2, RockNoise(p / float3(5.1, 3.7, 5.1) + 17.0)), seen = RockSeen(0.6, footprint) * worn;
+        float worn = 0.2 + 0.8 * smoothstep(-0.45, 0.2, RockNoise(p / float3(5.1, 3.7, 5.1) + 17.0)), seen = RockSeen(MiddleFarthest, footprint) * worn;
         float3 frays = 0.0;
         [branch] if (footprint < FraysFrom)
         {
             float3 a = p / 0.21, b = p / 0.06 + 5.0;
-            frays = float3(RockNoise(a), RockNoise(a + 13.0), RockNoise(a + 29.0)) * 0.042 + float3(RockNoise(b), RockNoise(b + 13.0), RockNoise(b + 29.0)) * 0.013;
+            frays = float3(RockNoise(a), RockNoise(a + 13.0), RockNoise(a + 29.0)) * 0.05 + float3(RockNoise(b), RockNoise(b + 13.0), RockNoise(b + 29.0)) * 0.024;
             frays *= saturate(1.5 - 1.5 * footprint / FraysFrom);
         }
         m = MiddleOf(p, n, bends, frays, 1.0, 5.0, footprint);

@@ -124,7 +124,8 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     c = lerp(c, clean * stony, fresh * (soft > 0.5 && !heap ? 0.7 : 0.94));
     float close = RockSeen(0.09, footprint), fine = 0.0;
     [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
-    c *= 1.0 + 0.42 * grain + 0.3 * fine;
+    float pits = smoothstep(0.1, 0.55, -fine);
+    c *= (1.0 + 0.42 * grain + 0.55 * fine) * (1.0 - 0.45 * pits);
 
     float above = p.y;
     float shaded = saturate(0.5 + 0.5 * dot(n, float3(0.36, 0.12, 0.92))), damp = saturate(0.55 * shaded + 0.5 * (1.0 - lies) + 0.35 * smoothstep(30.0, 6.0, above)), dry = saturate(1.1 * lies * (0.55 + 0.5 * n.y) + 0.35 * (1.0 - shaded));
@@ -148,7 +149,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     {
         middle = RockMiddleAt(p, n, float2(broad, patch), footprint);
         float bare = 1.0 - grass;
-        c = lerp(c, lerp(half3(0.075, 0.062, 0.042), turf, saturate(0.4 + patch)) * (1.0 + 0.4 * grain), 0.7 * middle.ledge * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
+        c = lerp(c, lerp(half3(0.075, 0.062, 0.042), turf, saturate(0.4 + patch)) * (1.0 + 0.4 * grain), 0.7 * middle.ledge * saturate(0.35 + 1.6 * grain + 0.8 * patch) * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
         c *= 1.0 + bare * (0.16 * (middle.own - 0.5) + (0.12 + 0.2 * fresh) * middle.lip + (0.1 + 0.25 * fresh) * middle.chip);
         c *= (1.0 - 0.5 * bare * middle.shade) * (1.0 - 0.6 * bare * middle.joint);
         float sheltered = saturate(1.0 - 1.9 * lies) * (1.0 - fresh) * smoothstep(3.0, 8.0, above);
@@ -169,7 +170,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
     r.bump = rise / e * (heap ? 0.35 * lerp(1.0, 0.3, close) : 0.13 * lerp(1.0, 0.6, close)) + middle.bump;
     [branch] if (footprint < 0.027)
-        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 0.5;
+        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 1.1;
     return r;
 }
 

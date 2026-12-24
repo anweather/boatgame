@@ -1,0 +1,78 @@
+diff --git a/tools/kit-bench/Meshes/Program.cs b/tools/kit-bench/Meshes/Program.cs
+index 40684677..d8df9df0 100644
+--- a/tools/kit-bench/Meshes/Program.cs
++++ b/tools/kit-bench/Meshes/Program.cs
+@@ -351,7 +351,7 @@ public static class Program
+         {
+             using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
+             foreach (var c in pixels)
+-                foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
++                foreach (float f in name == "cliff-face" ? new[] { c.r, c.g, c.b, c.a } : new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
+             paintings[name] = new { file = name + ".rgb", width, height };
+         }
+         Painted("plait", Paint.Plait());
+diff --git a/tools/kit-bench/include/Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl b/tools/kit-bench/include/Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl
+index 11311e2f..e13f7953 100644
+--- a/tools/kit-bench/include/Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl
++++ b/tools/kit-bench/include/Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl
+@@ -33,6 +33,13 @@ void InitializeInputData(Varyings input, half3 normalTS, out InputData i)
+     i.positionWS = input.positionWS;
+     i.positionCS = input.positionCS;
+     i.normalWS = normalize(input.normalWS);
++    float2 du = ddx(input.uv), dv = ddy(input.uv);
++    float here = _BaseMap.Sample(sampler_BaseMap, input.uv).a;
++    float hx = _BaseMap.Sample(sampler_BaseMap, input.uv + du).a - here, hy = _BaseMap.Sample(sampler_BaseMap, input.uv + dv).a - here;
++    float3 px = ddx(input.positionWS), py = ddy(input.positionWS), r1 = cross(py, i.normalWS), r2 = cross(i.normalWS, px);
++    float det = dot(px, r1);
++    float3 rises = (hx * r1 + hy * r2) * 1.5 / (abs(det) < 1e-9 ? 1e-9 : det);
++    i.normalWS = normalize(i.normalWS - rises * min(1.0, 1.5 / max(length(rises), 1e-4)));
+     i.viewDirectionWS = normalize(_WorldSpaceCameraPos - input.positionWS);
+     i.normalizedScreenSpaceUV = input.positionCS.xy / _ScreenParams.xy;
+ }
+diff --git a/tools/kit-bench/lib.mjs b/tools/kit-bench/lib.mjs
+index c052b6cc..07d5fcbe 100644
+--- a/tools/kit-bench/lib.mjs
++++ b/tools/kit-bench/lib.mjs
+@@ -34,16 +34,17 @@ export function readPng(bytes) {
+ const decoded = Float32Array.from({ length: 256 }, (_, i) => linear(i / 255));
+ 
+ export function painting({ width, height, rgb }, { firstRowOnTop, mips = true }) {
++  const each = rgb.length / (width * height);
+   let level = new Float32Array(width * height * 4);
+   const mean = [0, 0, 0];
+   for (let y = 0; y < height; y++)
+     for (let x = 0; x < width; x++) {
+-      const from = ((firstRowOnTop ? height - 1 - y : y) * width + x) * 3, to = (y * width + x) * 4;
++      const from = ((firstRowOnTop ? height - 1 - y : y) * width + x) * each, to = (y * width + x) * 4;
+       for (let c = 0; c < 3; c++) {
+         level[to + c] = decoded[rgb[from + c]];
+         mean[c] += level[to + c] / (width * height);
+       }
+-      level[to + 3] = 1;
++      level[to + 3] = each > 3 ? rgb[from + 3] / 255 : 1;
+     }
+   const levels = [level];
+   for (let w = width, h = height; mips && (w > 1 || h > 1);) {
+diff --git a/unity/Assets/Boat/Scripts/IslandMaker/City/RookeryFacePaint.cs b/unity/Assets/Boat/Scripts/IslandMaker/City/RookeryFacePaint.cs
+index a7f2430e..295cb970 100644
+--- a/unity/Assets/Boat/Scripts/IslandMaker/City/RookeryFacePaint.cs
++++ b/unity/Assets/Boat/Scripts/IslandMaker/City/RookeryFacePaint.cs
+@@ -117,6 +117,7 @@ public static class RookeryFacePaint
+         float shade = Ease(0.18f, 0.02f, y - low) * (0.3f + 0.4f * wild) * (1f - 0.6f * here.Birds(b)) * Ease(0.3f, 0.6f, N(s / 3.7f, b * 1.7f, 9927)), juts = Mathf.Clamp01(1.3f * here.Ledge(b)), under = Ease(0.3f, 0.66f, f) * Ease(0.8f, 0.74f, f) * Mathf.Max(0.5f * soft, juts) * wild * (1f - 0.35f * here.Birds(b)) * Ease(0.2f, 0.6f, N(s / 3.3f, b * 1.9f, 9928)), lit = Ease(0.78f, 0.84f, f) * juts;
+         c = Times(c, 1f - 0.62f * Mathf.Max(crack, shade) - 0.55f * under + 0.12f * lit);
+ 
++        float stands = Mathf.Clamp01(0.3f + 0.28f * (1f - soft) * wild + 0.42f * juts * Ease(0.7f, 0.78f, f) * Ease(1f, 0.93f, f) - 0.45f * crack * wild + 0.12f * (own - 0.5f) + 0.08f * (patch - 0.5f));
+         float damp = Mathf.Max(wet, 0.8f * Ease(0.62f, 0.8f, N(s / 1.4f, y / 23f, 9921)) * Ease(0.5f, 0.75f, N(s / 9f, y / 30f, 9922)) * wild);
+         c = Color.Lerp(c, new Color(c.r * 0.55f, c.g * 0.62f, c.b * 0.5f, 1f), 0.5f * damp);
+         float rust = Ease(0.7f, 0.86f, N(s / 0.9f, y / 13f, 9923)) * Ease(0.55f, 0.75f, N(s / 7f, y / 17f, 9924)) * wild;
+@@ -145,7 +146,9 @@ public static class RookeryFacePaint
+         float earth = Ease(hang - 1.3f, hang - 0.3f, y), grass = Ease(hang - 0.15f, hang + 0.15f, y);
+         float tuft = Ease(0.62f, 0.76f, N(s / 2.2f, b * 3.1f, 9933)) * Ease(0.62f, 0.85f, f) * Ease(lip - 22f, lip - 5f, y) * (1f - Mathf.Max(here.Birds(b), here.Birds(b + 1))) * wild;
+         c = Color.Lerp(c, new Color(t[0].r * 0.55f, t[0].g * 0.46f, t[0].b * 0.36f, 1f), 0.8f * earth);
+-        return Color.Lerp(c, Times(t[2], 0.72f + 0.35f * fine + 0.2f * patch), Mathf.Max(grass, tuft));
++        c = Color.Lerp(c, Times(t[2], 0.72f + 0.35f * fine + 0.2f * patch), Mathf.Max(grass, tuft));
++        c.a = 0.05f + 0.9f * stands;
++        return c;
+     }
+ 
+     static Color Front(Color c, RookeryFace.Room o, float s, float y, float patch)

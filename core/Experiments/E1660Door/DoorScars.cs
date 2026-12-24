@@ -4,8 +4,8 @@ using UnityEngine;
 
 public sealed class DoorScars
 {
-    const int OneIn = 14, Each = 850;
-    const float HeapPast = 17f;
+    const int OneIn = 14, Each = 1900;
+    const float HeapPast = 9f;
     const float LooksAt = 24f, WaysOff = 34f, ArchOff = 104f;
 
     readonly DoorField field;
@@ -83,7 +83,7 @@ public sealed class DoorScars
             for (int k = 0; k < Each; k++)
             {
                 var s = found.all[n];
-                int key = 70000000 + n * 1000 + k, shape = DoorStones.Shape(key);
+                int key = 70000000 + n * 10000 + k, shape = DoorStones.Shape(key);
                 float U(int what) => Seeded.Unit(DoorBake.Seed, 17400 + what, key);
                 bool heaped = k % 7 != 0;
                 float outside = 1f + (heaped ? s.HeapOut + 1f : FreshScar.BlocksTo - 2f) * U(0), along = (U(1) - 0.5f) * (heaped ? s.wide + HeapPast : s.wide + 0.6f * outside), big = U(2) * U(2);
