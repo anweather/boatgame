@@ -67,6 +67,6 @@ test('the build is given the file, the release refuses one without it', () => {
     assert.ok(named > 25);
     assert.match(readFileSync(path.join(folder, fileName), 'utf8'), /^BOAT: WHOSE WORK IS IN IT\r\n/);
   } finally { rmSync(folder, { recursive: true, force: true }); }
-  assert.match(read('tools/make/build.mjs'), /writeStamp\(here\.folder, stamp\);\n {2}console\.log\(said\(putIn\(here\.folder\)\)\);/);
+  assert.match(read('tools/make/build.mjs'), /writeStamp\(here\.folder, stamp\);\n[\s\S]*^ {2}console\.log\(said\(putIn\(here\.folder\)\)\);$/m);
   assert.match(read('tools/make/release.mjs'), /if \(!existsSync\(path\.join\(build, licencesFile\)\)\) checked\.refusals\.push/);
 });

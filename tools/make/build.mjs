@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks), with whose work is in it beside it (licences.txt, licences.mjs). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
+// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks), with whose work is in it beside it (licences.txt, licences.mjs) and the lines the players agree to (terms.txt, terms.mjs). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
@@ -9,6 +9,7 @@ import { onExit } from '../lib/steps.mjs';
 import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 import { putIn, said } from './licences.mjs';
+import { putIn as putTerms } from './terms.mjs';
 import { bareTheBuild } from '../lib/pdb-paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -65,6 +66,7 @@ try {
   writeStamp(here.folder, stamp);
   if (process.platform === 'win32') console.log(`the place they were made at taken out of ${bareTheBuild(here.folder)} of the game's compiled files`);
   console.log(said(putIn(here.folder)));
+  console.log(putTerms(here.folder));
   console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}`);
   process.exit(0);
 } catch (e) { editor.fail(e); }

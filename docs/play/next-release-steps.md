@@ -21,12 +21,12 @@ Times marked * are from the project's own notes; the rest are guesses.
 
 - **The notes** come from `docs/play/next-release.md` now. The tool held 0.0.13's text in its code and would have published that again. It refuses notes of another number.
 - **An old raft** comes along, and the old save is kept (`OldRaftTests`).
-- **Private things.** The notes hold none (a test). 0.0.13's published build holds the folder `C:\Users\Andrew\Development\boatgame` in its code file, and nothing else of the user's was found in it (names, mail addresses and user paths searched). The PC scans the new build the same way in step 5. No keys were found in the game's files.
+- **Private things.** The notes hold none (a test). 0.0.13's published build holds the folder `C:\Users\Andrew\Development\boatgame` in its code file, and nothing else of the user's was found in it (names, mail addresses and user paths searched). `node tools/check/private.mjs` scans a build the same way, and `release.mjs` refuses one that has any; what wrote that path is mended. No keys were found in the game's files.
 - **Licences.** Sounds: public domain or CC0, named in `unity/Assets/Resources/SoundParts/CREDITS.md`. People: CC0 (`docs/design/adr/0059-the-people-are-one-free-figure-in-our-clothes.md`). Fire, islands and cities: our own.
 
 ## Still to do, and by whom
 
 - **The sheet of golden views (PC):** `golden.mjs release-sheet v0.0.13-alpha` refuses, for that tag holds no pictures. Use `golden.mjs sheet <take> <out.jpg>`, this once with nothing beside it.
-- **The robot (the user):** the players are our own people now. Unity's Starter Assets figure, from the Asset Store, is still in the build for `-nothing-new`, as earlier releases had it; its files may not be handed on. Read its terms once.
-- **Others' licences (PC):** the build carries no file that names Velopack, .NET, Newtonsoft and Unity's packages. Put a `licences.txt` beside `Boat.exe`.
+- **The papers (the user):** five things to say yes or no to, and your own steps in order, on half a page: `docs/play/before-you-press-release.md` (what they rest on: `docs/play/the-papers.md`). The old robot figure may stay.
+- **Others' licences (PC):** `build.mjs` writes `licences.txt` beside `Boat.exe` now, and says what it cannot name. See that it is there, and `terms.txt` with it. `release.mjs` refuses a build without either.
 - **Nothing to type:** a friend starts Boat and has everything new. Two friends who did start differently are told what differs and can start again alike from the menu.
