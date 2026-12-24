@@ -316,7 +316,7 @@ function frame(dt) {
     eye, clock: state.clock, exposure: state.exposure, touch: state.touch, torches: new Float32Array(lit.flat()), dayTint: [0.72, 0.9, 1], glowTint: eye[0] < 60 ? [0.36, 1.7, 1.2] : [1, 0.62, 0.3], lit: [day * 0.8, glow * 0.12, 0, 0],
     fog: [under ? 0.24 : 0.006, 0, 0, 0], fogTint: under ? [0.05, 0.24, 0.28].map((v) => v * (day + 0.01)) : [0, 0, 0], shadowed: lit[0][3] > 0.05 && !state.plain ? 1 : 0, shadowAt: lit[0].slice(0, 3),
     below: wetFloor,
-    soot: new Float32Array([...soot.flatMap((p) => [...p, 1]), ...Array((10 - soot.length) * 4).fill(0)]), handsAt: ownHands ? [...ownHands.at.slice(0, 1), ownHands.at[1] + 1.5, ownHands.at[2], 1] : [0, 0, 0, 0],
+    soot: new Float32Array([...soot.flat(), ...Array((10 - soot.length) * 4).fill(-99)]), handsAt: ownHands ? [...ownHands.at.slice(0, 1), ownHands.at[1] + 1.5, ownHands.at[2], 1] : [0, 0, 0, 0],
   };
   const fov = innerHeight > innerWidth ? 78 : 66, behind = !!town && eye[0] > Sees;
   if (behind) town.behind(dt, { eye, yaw: look.yaw, pitch: look.pitch, fov, scale: canvas.width / innerWidth });

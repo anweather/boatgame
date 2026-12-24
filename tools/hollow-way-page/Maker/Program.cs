@@ -55,7 +55,7 @@ public static class HollowMade
         said.AppendJoin(",", all.Select(c => $"[{N(c.Lo.x)},{N(c.Lo.y)},{N(c.Lo.z)},{c.Count},{c.Quads},{c.Cells},{N(c.Day)},{N(c.Glow)}]"));
         said.Append($"],\"beds\":{{\"lowest\":{N(CaveBeds.Lowest)},\"all\":[").AppendJoin(",", Beds()).Append("]}");
         said.Append(",\"straws\":[").AppendJoin(",", Straws().Select(s => $"[{V(s.at)},{N(s.tall)}]"));
-        said.Append("],\"soot\":[").AppendJoin(",", Soot().Select(V));
+        said.Append("],\"soot\":[").AppendJoin(",", Soot().Select(s => $"[{N(s.at.x)},{N(s.at.y)},{N(s.at.z)},{N(Mathf.Atan2(s.onward.x, s.onward.z))}]"));
         said.Append("],\"cords\":[").AppendJoin(",", Cords().Select(c => $"[{string.Join(",", c.Select(V))}]"));
         said.Append("],\"line\":[").AppendJoin(",", DiveRope().Select(V));
         said.Append("],\"rungs\":[").AppendJoin(",", Rungs());
@@ -264,7 +264,7 @@ public static class HollowMade
         (229f, 104f, 3.4f, 1.1f, 24), (262f, 117f, 4.8f, 1f, 26), (273f, 117f, 6.4f, 1f, 22), (246f, 152f, 2f, 8f, 260), (181f, 159f, 12f, 4f, 40), (255.7f, 56.2f, 16f, 1.3f, 24), (299f, 44.5f, 30.8f, 1f, 12),
     };
 
-    static IEnumerable<Vector3> Soot()
+    static IEnumerable<(Vector3 at, Vector3 onward)> Soot()
     {
         foreach (string name in new[] { "the canyon", "the squeeze", "under the pit", "the low arch", "the breathing crack" })
         {
@@ -278,15 +278,15 @@ public static class HollowMade
                 if (on < next) continue;
                 next = on + 5.5f;
                 var side = new Vector3(way.z, 0f, -way.x).normalized * (turn++ % 2 == 0 ? 1f : -1f);
-                if (Wall(points[i].at + Vector3.up * Mathf.Min(1.45f, points[i].high * 0.6f), side, 4f, out var at)) yield return at;
+                if (Wall(points[i].at + Vector3.up * Mathf.Min(1.45f, points[i].high * 0.6f), side, 4f, out var at)) yield return (at, way);
             }
         }
-        foreach (var from in new[] { new Vector3(214.5f, 2f, 81.4f) }) if (Wall(from, new Vector3(0.75f, 0f, -0.66f), 5f, out var at)) yield return at;
+        foreach (var from in new[] { new Vector3(214.5f, 2f, 81.4f) }) if (Wall(from, new Vector3(0.75f, 0f, -0.66f), 5f, out var at)) yield return (at, new Vector3(0.66f, 0f, -0.75f));
     }
 
     static IEnumerable<List<Vector3>> Cords()
     {
-        foreach (var (name, from, to) in new[] { ("the canyon", 0.55f, 1f), ("the squeeze", 0f, 1f), ("under the pit", 0f, 1f), ("the low arch", 0.12f, 1f), ("the breathing crack", 0f, 1f) })
+        foreach (var (name, from, to) in new[] { ("the canyon", 0.55f, 1f), ("the squeeze", 0f, 1f), ("under the pit", 0f, 1f), ("the low arch", 0f, 1f), ("the breathing crack", 0f, 1f) })
         {
             var points = Net.Named(name).points;
             var cord = new List<Vector3>();
@@ -305,6 +305,7 @@ public static class HollowMade
         var rill = Net.Named("the rill").points;
         for (int i = 0; i < 15; i++) black.Add(Stand(rill[i].at + new Vector3(0.2f, 0.4f, 1.6f + 0.3f * GorgeNoise.Along(i * 0.6f, 82))) + Vector3.up * 0.03f);
         yield return black;
+        yield return new[] { (208.6f, 81.9f), (209.6f, 81.3f), (210.8f, 81.6f), (212f, 81.2f), (213.2f, 81.5f), (214.4f, 81f), (215.6f, 81.3f), (216.6f, 80.9f) }.Select(p => Stand(new Vector3(p.Item1, 1f, p.Item2)) + Vector3.up * 0.03f).ToList();
     }
 
     static IEnumerable<Vector3> DiveRope()

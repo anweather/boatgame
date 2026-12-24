@@ -69,7 +69,7 @@ async function films() {
   mkdirSync(folder, { recursive: true });
   const all = views.films.filter((v) => !only || only.includes(v.name)), seldom = Number(taken('--every', 0)), rate = seldom ? 1 / seldom : 24;
   await Promise.all(all.map(async (film) => {
-    const work = mkdtempSync(join(tmpdir(), 'hollow-film-')), { page, said, close } = await opened();
+    const work = mkdtempSync(join(tmpdir(), 'hollow-film-')), { page, said, close } = await opened({ town: !!film.town });
     await page.evaluate((f) => {
       const h = window.hollow, { state, body, v3 } = h;
       h.sized();
@@ -77,8 +77,9 @@ async function films() {
       Object.assign(state, { walking: true, torch: f.torch ?? 600, yaw: (f.yaw * Math.PI) / 180, pitch: 0, eyeY: undefined, exposure: f.torch === 0 ? 1.2 : 3 });
       const w = h.walker();
       w.yaw = state.yaw;
-      for (const leg of f.through) Array.isArray(leg) ? w.To(...leg) : w.Through(leg, false);
+      for (const leg of f.through) Array.isArray(leg) ? w.To_Single_Single_Single(...leg) : w.Through(leg, false);
       state.film = w;
+      state.filmsTown = !!f.town;
       state.nod = (t) => 0.1 * Math.sin(t * 0.5) * Math.sin(t * 0.21) - 0.06;
       for (let i = 0; i < 30 * (f.skip ?? 0); i++) h.step(1 / 30);
     }, film);
@@ -86,7 +87,11 @@ async function films() {
     for (let i = 0; i < frames; i++) {
       const picture = await page.evaluate((dt) => {
         const h = window.hollow;
-        for (let left = dt; left > 1e-4; left -= 1 / 24) h.step(Math.min(left, 1 / 24));
+        for (let left = dt; left > 1e-4; left -= 1 / 24) {
+          if (!h.town?.inside) h.step(Math.min(left, 1 / 24));
+          h.goesOut();
+        }
+        if (h.town?.inside) h.town.all.state.yaw += dt * 0.06;
         h.frame(dt);
         return document.getElementById('view').toDataURL('image/jpeg', 0.92);
       }, 1 / rate);

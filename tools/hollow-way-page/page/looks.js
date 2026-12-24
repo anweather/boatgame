@@ -203,10 +203,14 @@ void main() {
   float cavity = clamp(high / max(0.013 * kinds.x + 0.085 * kinds.y + 0.09 * kinds.z, 0.004), 0.0, 1.0);
   own *= (1.0 - 0.94 * seam) * mix(0.62, 1.1, mix(1.0, cavity, kinds.x + kinds.y + kinds.z)) * mix(1.0, mix(mix(0.33, 0.56, smoothstep(0.5, 0.9, face.y)), 0.75, white), wet * (1.0 - 0.5 * worn)) * mix(1.12, 0.66, damp * (1.0 - 0.6 * white));
   for (int k = 0; k < 10; k++) {
-    if (soot[k].w <= 0.0) continue;
+    if (soot[k].w < -50.0) continue;
     vec3 gone = at - soot[k].xyz;
-    gone.y = gone.y > 0.0 ? gone.y * 0.42 : gone.y * 1.4;
-    own *= 1.0 - 0.93 * smoothstep(0.24, 0.05, length(gone) + (small.a - 0.5) * 0.13);
+    if (dot(gone, gone) > 1.2) continue;
+    vec3 onward = vec3(sin(soot[k].w), 0.0, cos(soot[k].w));
+    float on = dot(gone, onward), tail = clamp(on, 0.0, 0.62);
+    gone -= onward * tail;
+    gone.y = gone.y > 0.0 ? gone.y * 0.55 : gone.y * 1.4;
+    own *= 1.0 - 0.95 * smoothstep(0.17 * (1.0 - tail * 1.45), 0.02, length(gone) + (small.a - 0.5) * 0.07);
   }
   if (handsAt.w > 0.0 && distance(at, handsAt.xyz) < 2.4) {
     vec2 p = vec2(at.z, at.y) - handsAt.zy;

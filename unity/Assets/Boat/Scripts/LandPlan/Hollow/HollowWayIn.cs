@@ -157,6 +157,7 @@ public static class HollowWayIn
         Mark(net, CaveMark.LooseStones, 263.2f, 3.5f, 118.2f);
         Mark(net, CaveMark.Torches, 272.6f, 5.3f, 116.2f);
         Mark(net, CaveMark.LooseStones, 203f, 6.4f, 117f);
+        Mark(net, CaveMark.Cairn, 214.6f, 1.05f, 80f);
         for (float x = 154f; x < 210f; x += 5.5f) Mark(net, CaveMark.Cairn, x, 1.4f, Mathf.Lerp(66.6f, 81.6f, (x - 154f) / 55f));
     }
 

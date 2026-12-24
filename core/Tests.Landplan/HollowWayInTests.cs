@@ -103,6 +103,22 @@ public class HollowWayInTests
     }
 
     [Test]
+    public void WhereStrangersWereHeldFastOneGoesOnNow()
+    {
+        foreach (var p in new[] { new Vector3(225.42f, 1.96f, 93.15f), new Vector3(270.62f, 5.05f, 118.02f), new Vector3(189.36f, 1.96f, 50.33f), new Vector3(250.78f, 4.68f, 95.56f), new Vector3(205.3f, 5.64f, 114.12f), new Vector3(67.3f, 3.77f, 23.49f) })
+        {
+            int ways = 0;
+            for (int k = 0; k < 12; k++)
+            {
+                var body = new PassageBody(Rock.Value, p);
+                for (int i = 0; i < 90; i++) body.Step(1f / 30f, new BodyAsks { yaw = k * 0.5236f, ahead = 1f });
+                if (Vector3.Distance(p, body.at) > 1f) ways++;
+            }
+            Assert.GreaterOrEqual(ways, 8, $"at {p}");
+        }
+    }
+
+    [Test]
     public void AndOutAgain()
     {
         var w = At(new Vector3(308f, 30.1f, 50f));

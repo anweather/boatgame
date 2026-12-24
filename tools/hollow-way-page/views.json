@@ -403,9 +403,16 @@
    ],
    "yaw": 120,
    "through": [
-    "the glow"
+    "the glow",
+    [
+     314,
+     30.5,
+     50
+    ]
    ],
-   "seconds": 24
+   "seconds": 22,
+   "town": true,
+   "skip": 6
   }
  ]
 }

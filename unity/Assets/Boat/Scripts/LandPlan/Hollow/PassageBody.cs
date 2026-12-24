@@ -14,13 +14,14 @@ public sealed class PassageBody
     readonly PassageRock rock;
     public Vector3 at, vel, lastAir, lastStood;
     Vector3 pressedAt;
+    Vector3 slowFrom;
     WornPassage follows;
     int toward, onward;
     public float high = Tall, turned, breath = Breath, hurt, climbed, gone, pitch, yaw;
     public bool grounded, swims, under, torch, teeth, sinks;
     public int washed;
     public CaveHold holds;
-    float along, fell, over, pressed, blocked;
+    float along, fell, over, pressed, blocked, slowed, aside;
     readonly Vector3[] trail = new Vector3[24];
     int last;
     bool upward, spent;
@@ -312,6 +313,7 @@ public sealed class PassageBody
         if (water > PassageRock.Dry) speed *= 1f - 0.45f * Mathf.Clamp01((water - at.y) / 0.9f);
         if (m > 1f) speed /= m;
         var want = new Vector3((sy * asks.ahead + cy * asks.side) * speed, vel.y, (cy * asks.ahead - sy * asks.side) * speed);
+        want = Slips(dt, want);
         vel = Toward(vel, want, (grounded ? 9f : 2.5f) * dt);
         vel.y = grounded ? 0f : vel.y - 9.8f * dt;
         if (asks.jump && grounded && high > 1.3f)
@@ -325,6 +327,46 @@ public sealed class PassageBody
         gone += Mathf.Sqrt((at.x - from.x) * (at.x - from.x) + (at.z - from.z) * (at.z - from.z));
     }
 
+    Vector3 Slips(float dt, Vector3 want)
+    {
+        float fast = Mathf.Sqrt(want.x * want.x + want.z * want.z);
+        aside = Mathf.MoveTowards(aside, 0f, dt * 0.9f);
+        if (fast < 0.1f)
+        {
+            slowed = aside = 0f;
+            slowFrom = at;
+            return want;
+        }
+        slowed += dt;
+        if ((at - slowFrom).magnitude > 0.22f)
+        {
+            slowed = 0f;
+            slowFrom = at;
+        }
+        if (slowed > 0.35f)
+        {
+            float most = 0.03f;
+            slowed = 0f;
+            for (int k = -4; k <= 4; k++)
+            {
+                float turn = k * 0.33f, c = Mathf.Cos(turn), n = Mathf.Sin(turn), x = (want.x * c + want.z * n) / fast, z = (want.z * c - want.x * n) / fast, open = 0f;
+                for (int on = 1; on <= 3; on++)
+                {
+                    float air = Mathf.Min(rock.Air(at.x + x * on * 0.28f, at.y + high * 0.42f, at.z + z * on * 0.28f), rock.Air(at.x + x * on * 0.28f, at.y + high * 0.85f, at.z + z * on * 0.28f));
+                    if (air < 0.1f) break;
+                    open += Mathf.Min(air, 0.35f);
+                }
+                open -= Mathf.Abs(k) * 0.02f;
+                if (k == 0 || open <= most) continue;
+                most = open;
+                aside = turn;
+            }
+        }
+        if (aside == 0f) return want;
+        float ca = Mathf.Cos(aside), sa = Mathf.Sin(aside);
+        return new Vector3(want.x * ca + want.z * sa, want.y, want.z * ca - want.x * sa);
+    }
+
     void Frees(float dt, Vector3 want, float speed)
     {
         if (grounded && (at - trail[last]).magnitude > 0.25f)
@@ -336,7 +378,7 @@ public sealed class PassageBody
         }
         float asked = want.magnitude;
         blocked = asked > 0.3f ? blocked + dt : 0f;
-        if (blocked < 1.4f) return;
+        if (blocked < 1.1f) return;
         float most = 0.25f;
         var back = at;
         foreach (var p in trail)
@@ -349,7 +391,26 @@ public sealed class PassageBody
             most = along;
             back = p;
         }
-        at = Toward(at, back, speed * 0.6f * dt);
+        if (back == at) back = Loose(want / asked);
+        at = Toward(at, back, Mathf.Max(speed * 0.6f, 0.5f) * dt);
+    }
+
+    Vector3 Loose(Vector3 want)
+    {
+        var best = at;
+        float most = -9f;
+        for (int k = 0; k < 16; k++)
+            for (int ring = 1; ring <= 2; ring++)
+                for (int down = -1; down <= 2; down++)
+                {
+                    float a = k * 0.3927f, x = Mathf.Sin(a), z = Mathf.Cos(a), good = x * want.x + z * want.z - ring * 0.4f - Mathf.Abs(down) * 0.1f;
+                    if (good <= most) continue;
+                    var p = at + new Vector3(x * ring * 0.35f, -down * 0.25f, z * ring * 0.35f);
+                    if (rock.Air(p.x, p.y + 0.6f, p.z) < Round || rock.Air(p.x, p.y + 0.95f, p.z) < Round || rock.Air(p.x, p.y + 0.3f, p.z) < 0.05f) continue;
+                    most = good;
+                    best = p;
+                }
+        return best;
     }
 
     bool Goes(Vector3 to, float dt)
