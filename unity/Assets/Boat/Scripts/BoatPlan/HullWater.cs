@@ -124,6 +124,17 @@ public sealed class HullWater
         }
         Volume = volume;
         length = shapeLength;
+        afloatFor = float.NaN;
+    }
+
+    public const float AfloatAgainAfter = 1f;
+    float afloatFor = float.NaN, afloatAt;
+
+    public float AfloatWithinAKilogram(float mass)
+    {
+        if (Mathf.Abs(mass - afloatFor) < AfloatAgainAfter) return afloatAt;
+        afloatFor = mass;
+        return afloatAt = Afloat(mass);
     }
 
     public float Afloat(float mass)

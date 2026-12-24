@@ -63,7 +63,7 @@ public sealed class BoatOnSand
         return (SolidTrunks.Out(p) - p).sqrMagnitude > 1e-4f;
     }
 
-    PulledUp.Sand Sand(ISea sea) => new(Bed, p => sea.HeightAt(new Vector3(p.x, 0f, p.y)), sea.Level, boat.Hull.Water.Loaded ? boat.Hull.Water.Afloat(boat.Body.mass) : 0f, Blocked);
+    PulledUp.Sand Sand(ISea sea) => new(Bed, p => sea.HeightAt(new Vector3(p.x, 0f, p.y)), sea.Level, boat.Hull.Water.Loaded ? boat.Hull.Water.AfloatWithinAKilogram(boat.Body.mass) : 0f, Blocked);
 
     public bool Step(ISea sea, float dt)
     {
