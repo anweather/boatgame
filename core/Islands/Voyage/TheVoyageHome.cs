@@ -23,10 +23,19 @@ public sealed partial class TheVoyage
     SingersAlive singers;
     HomeSea moved;
     int villageDay = int.MinValue;
-    Folk folk;
+    CityCrowd crowd;
     bool ashoreAtHome, atTheDoor;
 
-    Folk Folk => folk ??= new Folk(TalkTowns.Home(HomeVillageLaid.PlanOf(IslandPlan.Home(seed)), null));
+    CityCrowd Crowd
+    {
+        get
+        {
+            var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
+            return crowd ??= HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
+        }
+    }
+
+    Folk Folk => Crowd.folk;
 
     float Since => storm == null ? float.NegativeInfinity : RuiningStorm.Since(pace, now);
 
@@ -54,7 +63,7 @@ public sealed partial class TheVoyage
         villageDay = ClockDay;
         var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
         var sky = TalkTowns.SkyOf(seed, plan.site.middle, sea.Day(now), TalkSettings.Default, pace);
-        village = HomeVillageAlive.Of(plan, new CityCrowd(Folk, Folk.town.standing), files.rows, files.frames, sea.Day(now), sky);
+        village = HomeVillageAlive.Of(plan, Crowd, files.rows, files.frames, sea.Day(now), sky);
         singers = new SingersAlive(village, cities, files.rows, files.frames, seed, sky) { DayBegan = _ => now - T };
         if (storm != null) HomeStormLife.Lay(village, storm.morning, Hours);
         return village;
@@ -288,8 +297,8 @@ public sealed partial class TheVoyage
                 w.seen[i] = false;
                 continue;
             }
-            float jump = way == null ? (n.at - w.was[i]).magnitude : Mathf.Min((n.at - w.was[i]).magnitude, (way.ship.Local(n.at) - w.ship.Local(w.was[i])).magnitude);
-            if (w.seen[i] && dt < 2.0 && jump > (n.pace > 2f ? 4.6f : 2.5f) * dt + 0.5f) book.Wrong(played, $"{name(i)} jumps {jump:0.0} m at {Hour:0.0} doing {n.act.name}");
+            float jump = way == null ? new Vector2(n.at.x - w.was[i].x, n.at.z - w.was[i].z).magnitude : Mathf.Min((n.at - w.was[i]).magnitude, (way.ship.Local(n.at) - w.ship.Local(w.was[i])).magnitude);
+            if (w.seen[i] && dt < 2.0 && jump > (n.pace > 2f ? 4.6f : 2.5f) * dt + 0.5f) book.Wrong(played, $"{name(i)} jumps {jump:0.0} m at {Hour:0.0} doing {n.act.name}, {(storm == null ? 0f : Since - storm.LeavesFrom):0} s after the first go up, from {w.was[i]:0.0} to {n.at:0.0}");
             (w.seen[i], w.was[i]) = (true, n.at);
         }
         (w.at, w.ship) = (now, way?.ship ?? default);
@@ -419,7 +428,7 @@ public sealed partial class TheVoyage
                 ((HomeSea)asks.sea).MovesTo(EveningDoorPlace.Centre + EveningDoorIsle.Landing);
                 book.Met(played, "the board and the stall are up, and somebody has hung a token");
             }
-            if (r.EveryoneHoused && r.DaysSinceLanding >= LastDay && way.HourNow is > 18f and < 21f) break;
+            if (r.EveryoneHoused && r.DaysSinceLanding >= LastDay) break;
             if (brought < 3)
             {
                 brought++;
@@ -439,7 +448,7 @@ public sealed partial class TheVoyage
             else Hands(200.0, "helping raise the next house");
         }
         if (!way.Rising.EveryoneHoused) book.Wrong(played, $"day {way.Rising.DaysSinceLanding:0}: only {way.Rising.PeopleHoused} have a roof");
-        for (int i = 0; i < 400 && !(way.HourNow > NewHomeEvening.Last && way.HourNow < 21f); i++) Pass(20.0, "sitting by the fire between the houses");
+        for (int i = 0; i < 80 && !(way.HourNow > NewHomeEvening.Last && way.HourNow < 21f); i++) Pass(20.0, "sitting by the fire between the houses", way.HourNow is > 17f and < 21f, way.HourNow is > 17f and < 21f ? 1.0 : RestTimes);
         int lamps = HomeCast.All.Select(h => h.hut).Distinct().Count(h => way.HourNow >= NewHomeEvening.LitAt(h));
         book.Met(played, $"the last lamp is lit: {lamps} homes, one at the landing, the fire");
     }

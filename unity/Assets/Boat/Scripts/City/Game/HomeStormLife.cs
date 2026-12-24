@@ -172,6 +172,19 @@ public static class HomeStormLife
 
     public static List<LiveStay> Guest(HomeVillageAlive alive, HomeVillageAfter after, HomeStormDay day, int who, HomeSheltered s, LivePost fire, List<LiveStay> usual) => StaysOf(alive, after, day, who, usual, s, fire);
 
+    const float InFile = 1.1f;
+
+    static float Behind(HomeVillageRuin ruin, HomeSheltered one, int who)
+    {
+        int n = 0;
+        foreach (var p in ruin.people)
+        {
+            if (p == one) break;
+            if (p.hut == one.hut && !p.late) n++;
+        }
+        return who == HomeCast.Potath ? Behind(ruin, Of(ruin, HomeCast.Viri), HomeCast.Viri) + 0.6f : n * InFile;
+    }
+
     static Vector3 WalkedTo(LiveStay walk, float metres, out int leg)
     {
         for (leg = 1; leg < walk.path.Length - 1 && walk.along[leg] < metres; leg++) { }
@@ -180,13 +193,13 @@ public static class HomeStormLife
 
     static Vector2 StoodAt(LiveStay u, float t) => Flat(u.Walks ? WalkedTo(u, (t - u.from) * u.Pace, out _) : u.post.Approach);
 
-    static List<LiveStay> Dashes(HomeVillageAlive alive, List<LiveStay> usual, Vector2 door, float leaves)
+    static List<LiveStay> Dashes(HomeVillageAlive alive, List<LiveStay> usual, LivePerson one, Vector2 door, float leaves)
     {
         for (float goes = leaves - 1f; goes > 0f; goes -= 2f)
         {
-            var on = usual.Find(u => goes >= u.from && goes < u.to && !(u.post?.Rings ?? false));
+            var on = usual.Find(u => goes >= u.from && goes < u.to);
             if (on == null) return null;
-            var way = HomeVillageAlive.Way(alive.plan, alive.crowd.folk.routes.Walk(StoodAt(on, goes), door, true), goes, HomeVillageAlive.Hurries);
+            var way = HomeVillageAlive.Way(alive.plan, alive.crowd.folk.routes.Walk(one != null && on.post?.place != NoGame && alive.life.Now(one, goes) is { seen: true } n ? Flat(n.at) : StoodAt(on, goes), door, true), goes, HomeVillageAlive.Hurries);
             if (way.to > leaves) continue;
             var all = usual.FindAll(u => u != on && u.to <= on.from + 0.01f);
             if (!on.Walks) all.Add(new LiveStay { from = on.from, to = goes, post = on.post });
@@ -196,6 +209,29 @@ public static class HomeStormLife
             return all;
         }
         return null;
+    }
+
+    const string NoGame = "no game today";
+
+    static List<LiveStay> NobodyPlays(HomeVillageAlive alive, List<LiveStay> usual, HomeStormDay day, HomeVillageRuin ruin)
+    {
+        float first = float.PositiveInfinity;
+        foreach (var p in ruin.people) first = Mathf.Min(first, p.leaves);
+        first = day.ClockAt(first);
+        var all = new List<LiveStay>();
+        Vector2? stood = null;
+        foreach (var u in usual)
+        {
+            if (u.Walks) stood = Flat(u.path[^1]);
+            if (u.post is not { Rings: true } || u.to < first)
+            {
+                all.Add(u);
+                continue;
+            }
+            var at = stood ?? Flat(u.post.Approach);
+            all.Add(new LiveStay { from = u.from, to = u.to, post = new LivePost { at = On(alive.plan, at), heading = alive.plan.site.toSea, acts = new[] { "listening", "shading the eyes" }, steady = 1f, place = NoGame, speaks = false } });
+        }
+        return all;
     }
 
     static LiveStay PartOf(LiveStay walk, float until)
@@ -218,7 +254,8 @@ public static class HomeStormLife
         if (s.late)
             foreach (var o in after.ruin.people)
                 if (o.hut == s.hut) goesHome = Mathf.Min(goesHome, o.leaves);
-        float leaves = day.ClockAt(goesHome);
+        usual = NobodyPlays(alive, usual, day, after.ruin);
+        float leaves = day.ClockAt(goesHome), behind = s.late ? 0f : Behind(after.ruin, s, who);
         Vector2 at = s.door;
         void Walk(IReadOnlyList<Vector2> way, float from, float to, string going)
         {
@@ -241,7 +278,7 @@ public static class HomeStormLife
                 home = way;
             }
             if (last != null && last.to + home.to < leaves - 90f && !usual.Exists(u => u.from < leaves && u.to >= leaves - 1f)) last = null;
-            if (last == null && Dashes(alive, usual, s.door, leaves) is { } dash)
+            if (last == null && Dashes(alive, usual, guest == null ? alive.life.people[who] : null, s.door, leaves) is { } dash)
             {
                 all.AddRange(dash);
                 usual = new List<LiveStay>();
@@ -262,7 +299,7 @@ public static class HomeStormLife
         for (int k = 0; k < s.legs.Count - 1; k++)
         {
             var leg = s.legs[k];
-            float from = day.ClockAt(leg.from), to = day.ClockAt(leg.to);
+            float from = day.ClockAt(leg.from) + behind, to = day.ClockAt(leg.to) + behind;
             if (k > 0) all.Add(new LiveStay { from = till, to = from, post = s.late && k == 1 ? Caught(plan, who, at, s.across) : InTheLee(alive, after, who, s, s.late || k > 1) });
             var line = (Vector2[])leg.way.Clone();
             if (who == HomeCast.Potath)

@@ -79,7 +79,7 @@ public static class Voices
         if (voice.source != null) Object.Destroy(voice.source.gameObject);
     }
 
-    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f, int matter = HeardHere.Usual, float late = 0f)
+    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f, int matter = HeardHere.Usual, float late = 0f, float degreesWide = 0f)
     {
         if (clip == null || volume <= 1e-4f) return;
         MakePool();
@@ -91,7 +91,7 @@ public static class Voices
         next = (next + 1) % pool.Length;
         bool placed = at.HasValue;
         Place(s, near, placed ? far : 0f);
-        if (placed) s.transform.position = at.Value;
+        if (placed) (s.transform.position, s.spatialBlend) = (at.Value, HeardFrom.Lean(degreesWide));
         s.clip = clip;
         s.volume = Mathf.Clamp01(volume);
         s.pitch = Mathf.Clamp(pitch * Lift, 0.3f, 2.5f);

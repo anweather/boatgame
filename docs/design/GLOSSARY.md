@@ -809,6 +809,7 @@ and the sailing word follows once in brackets.
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
   broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site. A **drum** is
   one length of a basalt column, whole or gone; a **shell** is one sheet of granite, peeling parallel to the face.
+  A stone's **hold** is the faces it truly shares with rock that stands; past what its hold can carry it breaks and falls.
 
 **Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
 : A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging
@@ -1201,6 +1202,9 @@ and the sailing word follows once in brackets.
   a recipe (the torch, the bonfire, the meadow's wall, the ship's fire) is fed at its bed, burnt, lifted, swirled and
   cooled by the seed, and baked into a flipbook, a looping sheet of 64 frames (8 by 8) of heat and soot with a second
   sheet of each frame's motion, which a flame's few big particles play (`tools/make/fire-bake.mjs`).
+
+**First hand** (raised)
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe. Once in a save.
 
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes

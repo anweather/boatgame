@@ -164,7 +164,7 @@ public class SaveGameTests
                 l.Add("at", V3(LooseAt[i])).Add("turn", Q(PartTurn[i % 2]));
                 if (version >= 9) l.Add("flame", 0.25f * i);
                 if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
-                if (version >= 39) l.Add("gotAt", GotAt + i);
+                if (version >= 38) l.Add("gotAt", GotAt + i);
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -214,14 +214,15 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
-        if (version >= 36) n.Add("spoken", SpokenLines);
-        if (version >= 38) n.Add("shipStory", HerStory);
-        if (version >= 39) n.Add("asks", AsksSaid);
+        if (version >= 36) n.Add("shipStory", HerStory);
+        if (version >= 37) n.Add("handsLearnt", 1);
+        if (version >= 38) n.Add("asks", AsksSaid);
+        if (version >= 39) n.Add("spoken", SpokenLines);
         if (version >= 40) n.Add("song", TheSong);
         if (version >= 41) n.Add("newHome", TheNewHome);
         if (version >= 42) n.Add("carried", TheCarried);
-        if (version >= 43) n.Add("shores", ShoresTold);
-        if (version >= 44) n.Add("ruin", TheRuin);
+        if (version >= 43) n.Add("ruin", TheRuin);
+        if (version >= 44) n.Add("shores", ShoresTold);
         return Text(n);
     }
 
@@ -284,7 +285,7 @@ public class SaveGameTests
         if (version >= 6)
         {
             for (int i = 0; i < LooseKinds.Length; i++)
-                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 39 ? GotAt + i : 0.0 });
+                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0 });
             e.pulls.Add(new FlaxPull { island = Island, stand = 3, at = PulledAt });
         }
         if (version >= 7)
@@ -371,14 +372,15 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
-        if (version >= 36) e.spoken = SpokenLines;
-        if (version >= 38) e.shipStory = HerStory;
-        if (version >= 39) e.asks = AsksSaid;
+        if (version >= 36) e.shipStory = HerStory;
+        if (version >= 37) e.handsLearnt = 1;
+        if (version >= 38) e.asks = AsksSaid;
+        if (version >= 39) e.spoken = SpokenLines;
         if (version >= 40) e.song = TheSong;
         if (version >= 41) e.newHome = TheNewHome;
         if (version >= 42) e.carried = TheCarried;
-        if (version >= 43) e.shores = ShoresTold;
-        if (version >= 44) e.ruin = TheRuin;
+        if (version >= 43) e.ruin = TheRuin;
+        if (version >= 44) e.shores = ShoresTold;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -549,13 +551,16 @@ public class SaveGameTests
         Assert.AreEqual(2, again.iceTaken[0].blocks);
     }
 
-    [TestCase(36)]
-    [TestCase(37)]
-    public void TheShipsStoryAndTheAsksAreKeptAndAnOlderSaveHasNeither(int version)
+    [TestCase(35, false, false, false)]
+    [TestCase(36, true, false, false)]
+    [TestCase(37, true, false, false)]
+    [TestCase(38, true, true, false)]
+    [TestCase(39, true, true, true)]
+    public void TheShipsStoryAndTheAsksAreKeptAndAnOlderSaveHasOnlyWhatItsNumberKept(int version, bool story, bool asks, bool spoken)
     {
         var older = SaveGame.Parse(OldSave(version), Json, out _);
-        Assert.AreEqual((false, "", ""), (older.ShipStoryKept, older.shipStory, older.asks));
-        Assert.AreEqual(SpokenLines, older.spoken);
+        Assert.AreEqual((story, story ? HerStory : "", asks ? AsksSaid : "", spoken ? SpokenLines : ""),
+            (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
         var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
         Assert.AreEqual((true, HerStory, AsksSaid), (again.ShipStoryKept, again.shipStory, again.asks));
     }

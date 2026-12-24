@@ -49,11 +49,12 @@ public class StormRoguesComing : MonoBehaviour
         {
             var (strength, hs) = SeaAt(sea, eye, at, now);
             if (!Great(strength)) continue;
-            StormRogues.Near(theSky.Seed, at.x, at.z, Reach, from, now, found);
+            var inWorld = World.Of(at);
+            StormRogues.Near(theSky.Seed, inWorld.x, inWorld.z, Reach, from, now, found);
             foreach (var r in found)
             {
                 if (!raised.Add((r.I, r.J, r.N))) continue;
-                var place = new Vector3((float)r.X, 0f, (float)r.Z);
+                var place = World.InScene(new Vector3((float)r.X, 0f, (float)r.Z));
                 var way = StormsInPlay.Way(sea.weather.Wind);
                 due.Add(r);
                 meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
@@ -66,8 +67,8 @@ public class StormRoguesComing : MonoBehaviour
         if (StormsInPlay.Near(at, eye)) return (sea.weather.SeaStrength, sea.Waves.SignificantHeight);
         var sky = theSky.InScene;
         if (sky == null) return (0f, 0f);
-        var xz = new Vector2(at.x, at.z);
-        float strength = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), systems).seaStrength;
+        var xz = World.Of(new Vector2(at.x, at.z));
+        float strength = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, Warmth.Latitude(xz.y), systems).seaStrength;
         float hs = Great(strength) ? SeaOfWeatherAhead.Sea(sky.seed, xz, now, Pace.Settings, farWaves, energy, scratch, systems) : 0f;
         return (strength, hs);
     }

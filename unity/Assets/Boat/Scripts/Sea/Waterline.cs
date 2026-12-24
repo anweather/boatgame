@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The waterline across the view (#1506): while the eye is within a hand or two of the surface a sheet just past the near plane cuts the view where the water stands (Shaders/Waterline.shader), the water's side drawn as the water and the air's side as the sky, so going under and coming up show both at once; a splash of drops flies up as the eye breaks the surface either way, and drops run down the view a moment after coming up. The sums are WaterlinePlan's; where each drop starts is a fixed scatter (no dice, D2).
+// The waterline across the view (#1506): while the eye is within a hand or two of the surface a sheet just past the near plane cuts the view where the water stands (Shaders/Waterline.shader), the water's side drawn as the water and the air's side as the sky, so going under and coming up show both at once; a splash of drops flies up as the eye breaks the surface either way, and drops run down the view a moment after coming up; never while the player is dry aboard a boat, whose planks keep the sea out (#1578). The sums are WaterlinePlan's; where each drop starts is a fixed scatter (no dice, D2).
 public class Waterline : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -89,7 +89,8 @@ public class Waterline : MonoBehaviour
             return;
         }
         var eye = cam.transform.position;
-        float here = theSea.HeightAt(eye), depth = here - eye.y;
+        bool dry = Underwater.DryAboard(eye, SeaFaces.Mine);
+        float depth = WaterlinePlan.Depth(theSea.HeightAt(eye) - eye.y, dry), here = eye.y + depth;
         bool under = Underwater.Instance != null && Underwater.Instance.Showing;
         if (!float.IsNaN(was) && WaterlinePlan.Crossed(was, depth)) Splash(cam.transform, depth > 0f);
         sinceUp = depth > 0f ? WaterlinePlan.DropsFor : (!float.IsNaN(was) && was > 0f ? 0f : sinceUp + GameClock.StepAtMost(0.05f));
@@ -99,7 +100,7 @@ public class Waterline : MonoBehaviour
             Hide();
             return;
         }
-        var slope = WaterlinePlan.Slope(here, theSea.HeightAt(eye + Vector3.right * WaterlinePlan.Step), theSea.HeightAt(eye + Vector3.forward * WaterlinePlan.Step));
+        var slope = dry ? Vector2.zero : WaterlinePlan.Slope(here, theSea.HeightAt(eye + Vector3.right * WaterlinePlan.Step), theSea.HeightAt(eye + Vector3.forward * WaterlinePlan.Step));
         Shader.SetGlobalVector(LineId, new Vector4(here, slope.x, slope.y, under ? 1f : 0f));
         Shader.SetGlobalVector(LookId, new Vector4(WaterlinePlan.Drops(sinceUp), sinceUp, 1f, 0f));
         Lay(cam);

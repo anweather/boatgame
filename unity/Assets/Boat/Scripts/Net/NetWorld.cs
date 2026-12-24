@@ -473,8 +473,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     System.Collections.IEnumerator JoiningPlanned()
     {
+        int join = following.Join();
         double hostWorld = HostClockNow() + worldAhead.Value;
         yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }, hourShift.Value), "joining the host");
+        if (!following.StillJoined(join)) yield break;
         GameClock.UseHost(HostClockNow);
         joinPlanned = true;
     }
@@ -549,6 +551,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (Shared.LeapTogether == (System.Action<double, Vector2[], System.Action>)LeapPlannedEverywhere) Shared.LeapTogether = null;
         if (!IsServer)
         {
+            following.Leave();
+            joinPlanned = false;
             double world = GameClock.World;
             GameClock.GiveUpSpeed(TheHost);
             GameClock.GiveUpAhead(TheHost);

@@ -1108,7 +1108,7 @@ lie 20, 18, 13, 7 and 3.
   fast near the strongest and slow at slack, and on every machine the same from the world's clock.
 - **Heard** (`Sound/SeaSound`): a low churning roar with gulps (`Whirlpool` loop), its loudness `Whirlpool.Heard`: the
   foam's share of its reach, full inside the foam's edge, fading to nothing `HeardBeyond` (500 m) past it; so at the
-  strongest it is heard from about 760 m, where nothing pulls yet (the pull ends at 260 m). Nobody has listened to it.
+  strongest it is heard from about 760 m, where nothing pulls yet (the pull ends at 260 m), from where it lies (`HeardFrom`), all round in its core. Nobody has listened to it.
 - **Proved:** `core/Tests.Sea/WhirlpoolSignsTests.cs` (the turn is the strength summed, faster near the strongest, the
   roar before the pull, the shader's nearest four across the seam). Pictures: `node tools/views/water.mjs <folder> 2 14
   tools/views/sea/whirlpool-views.txt` (seed 1's reef whirlpool from above, its rim, near and at slack). A film:

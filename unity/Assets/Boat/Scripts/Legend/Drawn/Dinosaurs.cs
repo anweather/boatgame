@@ -279,7 +279,7 @@ public class Dinosaurs : MonoBehaviour
         heardTo = world;
         foreach (var t in heardTold) voices.Told(t, heard);
         heardTold.Clear();
-        foreach (var h in heard) Sounds.Once(h.name, h.at + centre, h.loud, h.pitch, h.near, h.far, h.late);
+        foreach (var h in heard) Sounds.Once(h.name, h.at + centre, h.loud, h.pitch, h.near, h.far, late: h.late);
     }
 
     void Tread(double world)

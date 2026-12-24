@@ -153,7 +153,7 @@ public sealed class CliffPiece
             var into = parts[turfs[f] ? 1 : 0];
             for (int c = 0; c < 3; c++) into.tris.Add(place[3 * f + c]);
         }
-        foreach (var stone in StonesDrawn(of, key)) parts[0].Lay(stone, open, eye);
+        foreach (var stone in StonesDrawn(of, key, at, tris)) parts[0].Lay(stone, open, eye);
         foreach (var part in parts) part.curtain = part.tris.Count;
         var outward = new Vector3[at.Length];
         var edges = Open(tris);
@@ -177,21 +177,29 @@ public sealed class CliffPiece
 
     public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
 
-    public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key)
+    public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key, Vector3[] at, int[] tris)
     {
-        var laid = StonesOf(of, key, key.level == CliffKey.Finest);
+        var laid = StonesOf(of, key);
+        if (key.level == CliffKey.Finest) laid.AddRange(GravelOf(of, key, at, tris));
         laid.RemoveAll(s => s.size < StonesFrom[key.level]);
         return laid;
     }
 
-    public static List<CliffStone> StonesOf(BrokenCliffs of, CliffKey key, bool small)
+    public static List<CliffStone> StonesOf(BrokenCliffs of, CliffKey key)
     {
         var lo = key.Lo;
         float size = key.Size;
-        var laid = CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size, false);
-        if (small) laid.AddRange(CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size, true));
+        var laid = CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size);
         laid.RemoveAll(s => s.at.y < lo.y || s.at.y >= lo.y + size);
         return laid;
+    }
+
+    public static List<CliffStone> GravelOf(BrokenCliffs of, CliffKey key, Vector3[] at, int[] tris)
+    {
+        var skin = new SkinBed();
+        skin.Add(at, tris);
+        Vector3 lo = key.Lo, hi = lo + Vector3.one * key.Size;
+        return CliffStones.Gravel(of, lo.x, lo.z, hi.x, hi.z, lo.y, hi.y, skin);
     }
 
     public static Color32 Packed(Vector3 way) => new((byte)Mathf.RoundToInt(way.x * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.y * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.z * 127.5f + 127.5f), 255);

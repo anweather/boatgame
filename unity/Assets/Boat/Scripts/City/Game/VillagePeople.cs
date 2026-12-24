@@ -148,14 +148,14 @@ public class VillagePeople : MonoBehaviour
 
     static Made stock;
 
-    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting)
+    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting, IEnumerable<PersonAct> acts)
     {
         var all = had;
         foreach (var p in alive.life.people)
         {
             if (all.ContainsKey(p.row.model)) continue;
             if (all == had) all = new Dictionary<string, CrowdBake>(had);
-            all[p.row.model] = new CrowdBake(p.frame, acting);
+            all[p.row.model] = new CrowdBake(p.frame, acting, acts);
         }
         return all;
     }
@@ -238,7 +238,7 @@ public class VillagePeople : MonoBehaviour
             if (was != null)
             {
                 var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm);
-                return Through(Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { alive = again, far = was.far, near = was.near, bakes = Baked(was.bakes, again, was.acting), acting = was.acting, rows = was.rows, day = day, stamp = stamp })));
+                return Through(Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { alive = again, far = was.far, near = was.near, bakes = Baked(own || acts == null ? was.bakes : new(), again, was.acting, acts), acting = was.acting, rows = was.rows, day = day, stamp = stamp })));
             }
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);

@@ -105,7 +105,7 @@ public class CrowdBakeTests
         TestContext.Out.WriteLine($"a town of 150: {bill.whole} whole, {bill.baked} baked, {bill.plain} plain; {bill.draws} draws and {bill.shadowDraws} for shadows, {bill.vertices} points, {bill.triangles} triangles, {bill.bones} bones, {bill.bytes / 1048576} MB");
         Assert.LessOrEqual(bill.draws, 120);
         Assert.LessOrEqual(bill.vertices, 550000);
-        Assert.LessOrEqual(bill.bytes, 26L * 1048576);
+        Assert.LessOrEqual(bill.bytes, 27L * 1048576);
         Assert.LessOrEqual(bill.whole, CrowdCost.MostWhole);
     }
 

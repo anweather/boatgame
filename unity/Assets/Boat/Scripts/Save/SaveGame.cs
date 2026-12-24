@@ -95,14 +95,15 @@ public class SaveGame
     public List<IceSaved> iceAboard = new();
     public List<IceTakenSaved> iceTaken = new();
     public string rogues = "";
-    public string spoken = "";
     public string shipStory = "";
+    public int handsLearnt;
     public string asks = "";
+    public string spoken = "";
     public string song = "";
     public string newHome = "";
     public string carried = "";
-    public string shores = "";
     public string ruin = "";
+    public string shores = "";
 
     [System.Serializable]
     public class Beginning
@@ -184,10 +185,14 @@ public class SaveGame
     public bool ChafeKept => version >= 32;
     public bool IceAboardKept => version >= 34;
     public bool RoguesKept => version >= 35;
-    public bool ShipStoryKept => version >= 38 || shipStory.Length > 0;
-    public bool AsksKept => version >= 39 || asks.Length > 0;
-    public bool SpokenKept => version >= 36;
-    public bool ShoresKept => version >= 43;
+    public bool ShipStoryKept => version >= 36 || shipStory.Length > 0;
+    public bool SpokenKept => version >= 39;
+
+    public const int LaidAtTheStart = 2, BothHands = 3;
+
+    public int HandsKnown => version >= 37 ? handsLearnt : castaway is { begun: true, done: false } && castaway.logs <= LaidAtTheStart ? 0 : BothHands;
+    public bool AsksKept => version >= 38 || asks.Length > 0;
+    public bool ShoresKept => version >= 44;
 
     public int Lifted(System.Func<Vector3, Vector3> onto) => Lifted(onto, onto);
 

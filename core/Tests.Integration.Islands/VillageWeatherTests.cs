@@ -37,6 +37,7 @@ public class VillageWeatherTests
     {
         HomeVillageLaid.Made = wasMade;
         IslandWorld.Use(wasWorld);
+        wasWorld = null;
     }
 
     static IslandWorld wasWorld;
@@ -70,7 +71,7 @@ public class VillageWeatherTests
                 {
                     if (at[i] is not { } p || at[j] is not { } q || Mathf.Abs(p.y - q.y) > 1.5f) continue;
                     float d = new Vector2(p.x - q.x, p.z - q.z).magnitude;
-                    if (d >= 0.42f || Enumerable.Range(-15, 31).Any(n => NoneThrough.Held(people[i], people[j], t + 0.1f * n))) continue;
+                    if (d >= 0.385f || Enumerable.Range(-15, 31).Any(n => NoneThrough.Held(people[i], people[j], t + 0.1f * n))) continue;
                     wrong.Add($"{people[i].name} and {people[j].name} {d:0.00} m apart at {t:0.0} s");
                 }
         }

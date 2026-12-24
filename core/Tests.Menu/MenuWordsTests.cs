@@ -40,6 +40,8 @@ public class MenuWordsTests
             string keys = MenuWords.Keys(pad);
             StringAssert.Contains("Look", keys);
             StringAssert.Contains("To throw", keys);
+            StringAssert.Contains("hold one down to take hold with that hand", keys);
+            StringAssert.Contains("Raise an open hand", keys);
             StringAssert.Contains("Menu", keys);
             StringAssert.Contains("notes folder", keys);
             StringAssert.DoesNotContain("F2", keys);
@@ -48,6 +50,8 @@ public class MenuWordsTests
         StringAssert.Contains("<b>Esc</b>", MenuWords.Keys(false));
         StringAssert.Contains("<b>Start</b>", MenuWords.Keys(true));
         StringAssert.Contains("triggers", MenuWords.Keys(true));
+        StringAssert.Contains("bumper", MenuWords.Keys(true));
+        StringAssert.Contains("middle mouse", MenuWords.Keys(false));
         StringAssert.DoesNotContain("WASD", MenuWords.Keys(true));
     }
 

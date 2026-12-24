@@ -59,7 +59,7 @@ public sealed class AskedSounds : Sounds.IAnswer
 
     public static string GroupOf(string name) => recipes.TryGetValue(name, out var made) ? made.group : null;
 
-    public void Once(string name, Vector3? at, float volume, float pitch, float near, float far, float late)
+    public void Once(string name, Vector3? at, float volume, float pitch, float near, float far, float degreesWide, float late)
     {
         int count = asked.TryGetValue(name, out int n) ? n : 0;
         asked[name] = count + 1;
@@ -74,7 +74,7 @@ public sealed class AskedSounds : Sounds.IAnswer
             Debug.LogWarning("SOUND asked for, but none is made by that name: " + name);
             return;
         }
-        Voices.Play(GroupOf(name), clip, at, volume, pitch, near, far, HeardHere.Matters(name), late);
+        Voices.Play(GroupOf(name), clip, at, volume, pitch, near, far, HeardHere.Matters(name), late, degreesWide);
     }
 
     public void Lifted(float lift) => Voices.Lifted(lift);

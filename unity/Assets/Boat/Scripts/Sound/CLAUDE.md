@@ -134,6 +134,11 @@ The home village is heard the same way (`-village-weather`): its list is written
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their
   recipes `ThunderSound.RumbleSamples` and `ThunderSound.CrackSamples`, in the `Thunder` group.
+- **A sound whose owner works out its loudness** (thunder, the whirlpool's roar) still has its place: `HeardFrom` (World,
+  plain, `core/Tests.World/HeardFromTests`) puts it on the ear's side of the seam, with a near and a far so wide that
+  `Voices.Fall` takes nothing off. `degreesWide` says how broad a piece of sky or sea it comes from (`HeardFrom.Lean`, as
+  the source's `spatialBlend`): thunder a point under 1 km and 150 degrees from 8 km (`ThunderSound.DegreesWide`), from
+  the middle of its bolt; the whirlpool as wide as its core looks, all round inside it.
 
 ## What plays
 

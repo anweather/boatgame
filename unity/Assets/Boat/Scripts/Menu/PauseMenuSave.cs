@@ -49,6 +49,7 @@ public partial class PauseMenu
                 chance = ChancesInPlay.Saved,
                 freakWaves = ChancesInPlay.Freaks.Saved(),
                 rogues = FreakWaves.Running(),
+                handsLearnt = HandsLearnt.Mine.Bits,
                 spoken = WordsKept.Saved,
                 shores = ShoresKept.Saved,
                 asks = AsksKept.Saved,
