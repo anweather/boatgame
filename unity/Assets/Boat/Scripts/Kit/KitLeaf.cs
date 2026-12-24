@@ -199,7 +199,7 @@ public sealed class KitLeaf
         return clear;
     }
 
-    public const float Bites = 5f, FrameTo = 10f, HalfOpen = 90f;
+    public const float Bites = 5f, FrameTo = 10f;
     public static readonly float[] Heights = { 0.12f, 0.35f, 0.7f, 1.1f, 1.45f, 1.8f };
 
     public static List<Vector3> GrownNear(KitRecipe r, Vector3 lo, Vector3 hi)
