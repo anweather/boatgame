@@ -48,6 +48,10 @@ public static class HollowPlan
         (Top, new[] { P(-190f, 140f), P(-70f, 115f), P(-30f, 100f), P(0f, 92f), P(30f, 85f), P(60f, 73f), P(82f, 52f), P(94f, 32f), P(120f, 20f), P(190f, 14f) }),
     };
 
+    public const float WhiteAway = 257f, WhiteWide = 40f, WhiteHigh = 66f;
+
+    public static readonly Vector3 WhiteToward = V(0.915f, 0f, 0.403f);
+
     public static readonly HollowWay[] Ways =
     {
         new("the long stair", 2.4f, V(-108f, 30f, -58f), V(-115f, 27.5f, -48f), V(-122f, 23f, -33f), V(-126f, 18f, -16f), V(-127f, 13f, 1f), V(-125f, 7.5f, 19f), V(-119f, 2.6f, 36f), V(-112f, 1.6f, 47f)),
@@ -87,7 +91,7 @@ public static class HollowPlan
 
     public static readonly (float x, float z, float wide)[] Pillars =
     {
-        (33f, 45f, 5.6f), (-47f, 58f, 3.4f), (-82f, 73f, 3f), (66f, 66f, 3.4f), (98f, -22f, 6f), (-101f, 10f, 2.6f), (-38f, -44f, 4.4f), (58f, -92f, 5f), (-22f, -72f, 7.5f), (112f, 44f, 4.5f), (-12f, 97f, 3.2f), (78f, -30f, 2.6f),
+        (33f, 45f, 5.6f), (-47f, 58f, 3.4f), (-82f, 73f, 3f), (66f, 66f, 3.4f), (98f, -22f, 6f), (-101f, 10f, 2.6f), (-38f, -44f, 4.4f), (58f, -92f, 5f), (-22f, -72f, 7.5f), (-12f, 97f, 3.2f), (78f, -30f, 2.6f),
     };
 
     public static HollowWay Way(string name)

@@ -10,5 +10,7 @@
 | 4 | orange specks on every wall; no hole to see from below | stray light held down and evened; the cleft lit from its mouth |
 | 5 | the lane ran into a pillar, the gate's path lay under water, the houses on stilts were not joined to their jetty, a lamp hung at a head's height on the hung bridge, two ways crossed 4 m apart: all found by the body and the tests, none seen in a picture | mended in the plan |
 | 6 | the market an empty floor; the rock's two colours still leaf-shaped | the eye among the people; soft long stains |
+| 7 | two strangers: blurred rock from near, dots in the haze, bare house sides, paving like tiles, leaves like diamonds | finer grain, a finer haze, nets, shelves and wood on the walls, broken paving, smaller leaves |
+| 8 | nothing came back from the far wall; the people wore another city's clothes | the white wall; their own quilting and shoulder lamps; sound |
 
 **Weak still:** the ground between the ways is bare; the walls of the hall are soft from near; people do not walk round each other; the crowd's chairs are carried a little stiffly.

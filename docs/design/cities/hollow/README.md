@@ -18,7 +18,7 @@ comes by the dark (314) and stands on **the ledge**, with the whole town across 
 
 1. **The air goes to the hall.** It comes in by every crack and goes out by the hole, so a flame leans towards the town.
 2. **The water goes to the lake,** and the lake goes out by the water gate. It stands still: no wind, no tide past the gate's sill.
-3. **The hall gives everything back.** A word said aloud comes back three times, the last after nearly two seconds. So they speak low, and say things over a distance by
+3. **The hall gives everything back.** Across the lake from the ledge the rock is one smooth, white, curved wall, 257 m off, and it is a mirror for the ear: a step on the ledge comes back after a second and a half, and again, fainter, after three. So they speak low, and say things over a distance by
    **winking**: a lamp has a lid, and a lid lifted and dropped is a word. One may shout in one place, a side hall called **the Shout**, behind two thick curtains.
 
 ## Where things are
@@ -34,6 +34,7 @@ Metres; x east, z north, y up from the lake. The hall's middle is 0, 0. `HollowP
 | the market | 5, 3, 22 | the Light crosses it |
 | the terraces | north and east of the market, at 3, 7, 12 and 18 m | white flowstone; the houses |
 | the fall | south of the market, under the hole | blocks as big as houses; the smithy stands on it |
+| the white wall | the north-east end of the hall, curved round the ledge | nothing is built against it; six lamps at its foot |
 | the hung houses | under the low roof in the north-east, 12 m over the highest terrace | those who like it quiet |
 | the Shout | a side hall, north-west | |
 | the beds | a side hall, east | mushrooms |

@@ -21,6 +21,7 @@ for (const [name, more] of [['computer', { viewport: { width: 640, height: 360 }
   });
   await page.waitForTimeout(6000);
   const now = await page.evaluate(() => [...window.hollow.body.at]), went = Math.hypot(now[0] - was[0], now[2] - was[2]);
+  if (!(await page.evaluate(() => window.hollow.state.ears?.rooms.length === 7))) said.push('nothing is heard');
   if (folder) await page.screenshot({ path: join(folder, `open-${name}.png`), timeout: 60000 });
   await page.evaluate(() => {
     const w = window.hollow;

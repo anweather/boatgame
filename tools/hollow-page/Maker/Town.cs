@@ -232,6 +232,11 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
 
     static void Lamps(Shapes s)
     {
+        for (int i = 0; i < 6; i++)
+        {
+            float z = 12f + i * 11f, away = HollowPlan.WhiteAway - 5.5f, x = HollowPlan.Ledge.x + Mathf.Sqrt(away * away - (z - HollowPlan.Ledge.z) * (z - HollowPlan.Ledge.z));
+            if (Free(x, z, 0.5f)) Things.Floor(s, x, Ground(x, z, 30f), z, 7f);
+        }
         foreach (var (px, pz, wide) in HollowPlan.Pillars)
             for (int i = 0; i < 5; i++)
             {

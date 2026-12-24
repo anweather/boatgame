@@ -1,5 +1,5 @@
 // How the hollow is painted, told to the graphics card: rock, flowstone, rubble, board and cloth from sums; the lamps' light as it was laid into every corner; the sun's one beam worked out at every dot from its true way through the hole, on whatever it meets and in the dust of the air; black water; and the eye's slow opening to the dark.
-import { person as someone, personShade, foot } from './shaders.js';
+import { personBurning, personShade, foot } from './shaders.js';
 
 export const Moments = 5;
 
@@ -305,20 +305,22 @@ float sunned(vec3 p, vec3 n) {
 }`;
 
 export const person = {
-  vert: someone.vert.replaceAll('lifted(at)', 'at'),
+  vert: personBurning.vert.replaceAll('lifted(at)', 'at'),
   frag: `${sums}${air}${shaded}
 in vec3 at, normal, own;
+in float burns;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
   vec3 n = normalize(normal), v = normalize(eye - at);
   if (dot(n, v) < 0.0) n = -n;
-  vec3 worn = own.g > own.r * 1.02 && own.g > own.b ? vec3(own.g * 1.05, own.g * 0.82, own.g * 0.52) : own;
+  vec3 worn = own;
   vec3 light = airLight(at, n);
   if (coveDay > 0.0 && at.z < -138.0) light += vec3(coveDay * (0.6 + 0.5 * max(n.y, 0.0)));
   float direct = sunned(at, n);
   light += sunTint * direct * max(dot(n, sunWay), 0.0);
   vec3 c = worn * light + worn * light * 0.25 * pow(1.0 - max(dot(n, v), 0.0), 3.0);
+  c = mix(c, vec3(1.0, 0.6, 0.3) * 1.9 * dims, burns);
   colour = vec4(aired(c, at), 1.0);
 }`,
 };

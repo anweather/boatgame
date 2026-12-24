@@ -31,6 +31,11 @@ public static class Program
         int town = s.to.tris.Count / 3;
         Said($"town of {town} triangles, {s.lamps.Count} lamps, {s.stands.Count} places for people, {clock.Elapsed.TotalSeconds:0.0} s");
         var m = s.to;
+        if (args.Contains("--echo"))
+        {
+            Echo.Tell(folder, solid, Said);
+            return;
+        }
         if (args.Contains("--count"))
         {
             foreach (var g in Enumerable.Range(0, town).GroupBy(t => (Look.All[m.look[m.tris[t * 3]]].name, m.fine.Contains(t * 3))).OrderByDescending(g => g.Count()).Take(26)) Said($"{g.Count()} {g.Key}");
@@ -58,6 +63,7 @@ public static class Program
             if (kind is Kind.Glow or Kind.Water) continue;
             for (int c = 0; c < 3; c++) stops.Add(m.tris[t + c]);
         }
+        Echo.Tell(folder, solid, Said);
         var bake = new Bake(m, stops, s.lamps, Said, quick, rock, probes);
         Air(folder, bake, probes);
         Write(folder, m, bake, s, rock, Said);
@@ -77,6 +83,7 @@ public static class Program
         if (p.y < 3.4f && p.y > 2.6f && n.y > 0.5f)
             foreach (var (at, reach) in HollowPlan.Pads)
                 if (at.y == 3f && at.x > 0f && at.x < 30f) paved = Mathf.Max(paved, Mathf.Clamp01((reach + 0.4f - Mathf.Sqrt((at.x - p.x) * (at.x - p.x) + (at.z - p.z) * (at.z - p.z))) / 0.8f));
+        if (HollowSolid.White(p.x, p.z) > 0.4f && p.x > 98f && p.y > c.floor + 1f) return (Look.Of("white wall"), 128);
         float flow = Mathf.Clamp01(0.5f + 0.8f * (noise + 0.25f * fine - 0.12f)) * (p.y > 34f ? 0.8f : 1f);
         flow = Mathf.Max(flow, Mathf.Clamp01((c.pillar + 6f) / 4f));
         float terrace = Mathf.Clamp01((p.x + 106f) / 5f) * Mathf.Clamp01((c.floor + 4.2f - p.y) / 2f) * (p.y > 0.9f ? 1f : 0f) * Mathf.Clamp01(p.x > -2f ? (p.z + 34f - Mathf.Max(0f, 30f - p.x) * 0.6f) / 8f : 1f);
@@ -235,6 +242,7 @@ public static class Program
         told.Append("\"ways\":[" + string.Join(",", HollowPlan.Ways.Select(w => $"{{\"name\":\"{w.name}\",\"wide\":{N(w.wide)},\"at\":[{string.Join(",", w.at.Select(P))}]}}")) + "],");
         told.Append("\"sites\":[" + string.Join(",", HollowSites.All.Select(h => $"{{\"name\":\"{h.name}\",\"kind\":\"{h.kind}\",\"at\":{P(h.at)},\"faces\":{N(h.faces)},\"wide\":{N(h.wide)},\"deep\":{N(h.deep)}}}")) + "],");
         told.Append($"\"air\":{{\"from\":{P(AirFrom)},\"step\":{N(AirStep)},\"many\":[{AirMany.x},{AirMany.y},{AirMany.z}]}},");
+        told.Append("\"rooms\":" + File.ReadAllText(Path.Combine(folder, "rooms.json")) + ",");
         told.Append("\"sledges\":" + Loose.Told(folder) + ",");
         told.Append($"\"ledge\":{P(HollowPlan.Ledge)},\"looks_from_ledge\":{P(HollowPlan.LedgeLooks)},\"mouth\":{P(HollowSun.Mouth)},\"mouthRadius\":{N(HollowSun.MouthRadius)},\"moments\":[{string.Join(",", Enumerable.Range(0, Bake.Moments).Select(k => N(Bake.MomentAt(k))))}],\"north\":{N(HollowSun.North)},\"today\":{N(HollowSun.Today)},\"minutes\":{N(HollowSun.Minutes)}}}");
         File.WriteAllText(Path.Combine(folder, "told.json"), told.ToString());

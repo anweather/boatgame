@@ -23,6 +23,7 @@ From the ledge, after five minutes of dark.
 - **The light** is laid once into every corner by rays: 408 lamps with their shadows, two bounces, the day from the hole and the gate, and the Light's spot thrown back from five places on its way. The beam itself, its shadows and
   its edge are worked out at every dot.
 - **The page's own:** the shaders. They are not the game's, for the game has no indoor dark, no laid light and no beam yet. That is the first thing the game would need.
+- **The echo** is the rock's own, by `CaveEcho`: from the ledge the white wall answers after 1.50 s, four times over what is round it. Nobody has listened to the page's sound yet: it was only opened, without an error.
 - **The day** takes ten minutes, and the Light has 190 seconds of them, for at true pace it would be over in 17.
 
 ## What a builder with Unity does next
@@ -30,7 +31,7 @@ From the ledge, after five minutes of dark.
 1. `HollowSkin` into chunks (the gorge's `GorgeRock` shows how), with its far shapes.
 2. The laid light: a colour, a way and five spot values a corner, as `tools/hollow-page/Maker/Bake.cs` writes them.
 3. The houses into kit recipes; `House.cs` is written in the same boxes, poles and turned things.
-4. The weight. The whole is about 1.9 million triangles, and some 2 to 3 million are drawn from the ledge with the lake's mirror. A town far off may have 150,000 (D53). **How fast it runs on a real phone or an old computer is not known:** it was only
+4. The weight. The whole is about 2 million triangles, and some 2 to 3 million are drawn from the ledge with the lake's mirror. A town far off may have 150,000 (D53). **How fast it runs on a real phone or an old computer is not known:** it was only
    drawn here without a graphics card. The page draws fewer dots when it falls behind.
 
 ## What two strangers said

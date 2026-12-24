@@ -21,4 +21,5 @@ node tools/hollow-page/publish.mjs "what changed"                            # o
 | `page/life.js` | the people by the clock; the crowd that goes with the Light |
 | `page/main.js` | walking, the day of ten minutes, the list of places |
 
-The people, the body and the few helpers come from `tools/walk-page/` when the page is made. No sound: that is brief 320's. No friends' room yet.
+The people, the body and the few helpers come from `tools/walk-page/` when the page is made. The clothes are the hollow's own (`tools/walk-page/people/hollow/`, brief 321).
+`page/ears.js` is what is heard: `Maker/Echo.cs` asks the rock at seven places by the game's `CaveEcho` (brief 320), the clips are the town sounds the game has. No friends' room, and nobody speaks in words yet.

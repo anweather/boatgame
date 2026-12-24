@@ -18,6 +18,7 @@
     <Compile Include="../../../core/UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs" Link="Game/GorgeNoise.cs" />
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/LowWork.cs" />
+    <Compile Include="$(Game)Sound/CaveEcho.cs" Link="Game/CaveEcho.cs" />
     <Compile Include="$(Game)LandPlan/Hollow/*.cs" Link="Game/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

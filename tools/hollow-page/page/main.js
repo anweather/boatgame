@@ -1,5 +1,6 @@
 // The page: one stands on the ledge in the dark, the lamps come slowly, and then one goes down and everywhere; the walk by keys and mouse or by two thumbs, ladders, a seat in one of the boats that are rowed over the lake (swim to it, or from the list; a jump leaves it), the day of ten minutes in which the Light has the middle three, and a small list of places to stand at once.
 import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
+import { Ears } from './ears.js';
 import { Hall, sent, solidOf } from './hall.js';
 import { Life } from './life.js';
 import { Crowd, Folk } from './people.js';
@@ -27,7 +28,7 @@ async function begin() {
   const canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return void ($('says').textContent = 'This needs WebGL 2, and this browser has none.');
   const [town, folk] = await Promise.all([sent((n) => ($('bar').style.width = `${n * 100}%`)), fetch('folk.json').then((r) => r.json()).then(async (many) => {
-    const all = await Folk.fetched(many.all), looks = all.looks, own = await all.joined('chalk', many.chalk);
+    const all = await Folk.fetched(many.all), looks = all.looks, own = await all.joined('hollow', many.hollow);
     own.looks = [...looks, ...own.looks];
     return own;
   })]);
@@ -56,6 +57,7 @@ async function begin() {
     state.walking = true;
     state.began = performance.now();
     document.body.classList.add('walking');
+    Ears.opened(town.facts).then((e) => (state.ears = e)).catch((e) => console.warn(e.message));
     if (!touch) canvas.requestPointerLock?.()?.catch?.(() => {});
   };
   if (location.hash === '#still') document.body.classList.add('walking', 'still');
@@ -100,6 +102,14 @@ function listed() {
   };
   $('places').append(b);
   $('hour').oninput = (e) => (state.at = Number(e.target.value));
+  $('sound').onclick = (e) => {
+    const c = state.ears?.context;
+    if (!c) return;
+    const quiet = c.state === 'running';
+    if (quiet) c.suspend();
+    else c.resume();
+    e.target.textContent = quiet ? 'Sound: off' : 'Sound: on';
+  };
   $('light').onclick = () => {
     state.at = secondsOf(12 - 24 / 60);
     $('more').open = false;
@@ -228,6 +238,7 @@ export function frame(dt, exact) {
   life.wakes.forEach((w, i) => hall.wakes.set(w, i * 4));
   hall.halosNow(life.winks(state.clock, minutes), alive.carried);
   const long = state.began ? (performance.now() - state.began) / 1000 : 0;
+  state.ears?.hears(dt, { eye, way, steps: step, minutes, night: hour < 5.6 || hour > 22.2 });
   hall.opens = state.held ? 1 : Math.min(1, 0.02 + (long / 26) ** 1.7);
   hall.draw(eye, way, state.held?.fov ?? (innerHeight > innerWidth ? 78 : 66), { ...alive, crowd }, state.held ? state.share : 1 - Math.exp(-dt * 0.7));
   paced(dt);
