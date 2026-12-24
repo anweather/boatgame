@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
 import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock, seenWidely } from './lib.mjs';
+import { aPicture } from './bench.mjs';
 import { variantsOf } from './cost.mjs';
 import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
@@ -241,4 +242,11 @@ test('the ring at the line carries, beside each bearing, what a wide eye sees th
   assert.ok(Math.abs(wide[3] - 1) < 1e-9);
   const cs = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Air/FarHaze.cs', import.meta.url), 'utf8');
   assert.match(cs, /WideWays = 44;/);
+});
+
+test('a pass counts for the dots it draws of a whole screen, the shade every second picture', () => {
+  const seen = aPicture({ 'sky-rays': { dots: 60, sums: 100, reads: 2, worst: 120 }, shadow: { dots: 256 * 256, sums: 10, reads: 1, worst: 12 } }, 100);
+  assert.equal(seen.sky.share, 0.6);
+  assert.equal(seen.sky.sumsADot, 60);
+  assert.ok(Math.abs(seen.shadow.sumsADot - (10 * 65536) / (1920 * 1080) / 2) < 1e-9);
 });
