@@ -436,8 +436,8 @@ Shader "Boat/Sea"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 StormSea storm = StormSeaAt(p, light.direction, over.y, input.surf.z);
                 shade *= storm.skyLeft * storm.skyLeft;
-                ruffle = max(ruffle, storm.front);
-                float local = clamp(max(_SeaWind.z + 2.6 * (over.y - mine.y), storm.level), 0.0, 5.999);
+                ruffle = StormRaised(ruffle, storm.front);
+                float local = clamp(StormRaised(_SeaWind.z + 2.6 * (over.y - mine.y), storm.level), 0.0, 5.999);
                 float blow = local * lerp(1.0, gust, 0.8);
                 int rung = (int)local;
                 wind *= lerp(_SeaSpeedBy7[rung], _SeaSpeedBy7[rung + 1], local - rung) / max(_SeaWind.w, 0.1);
@@ -547,7 +547,7 @@ Shader "Boat/Sea"
                 {
                     BlueUp = BlueSunUp(light.direction.y);
                     BlueShut = BlueShutUnder(SampleSH(half3(0, 1, 0)), light.direction.y);
-                    BlueShut = max(BlueShut, storm.shut * (1.0 - night));
+                    BlueShut = StormRaised(BlueShut, storm.shut * (1.0 - night));
                     float stirred = saturate((_SeaHs * roughHere - 1.3) / 1.6);
                     half3 water = BlueWater(blueLight, into, stirred, max(_StormMurk, over.y * 1.5), sunward);
                     color = lerp(color, lerp(BlueOverSand, 1.0, blueOpen / blue) * water, max(blueOpen, blue * BlueShoalKept));
@@ -748,7 +748,7 @@ Shader "Boat/Sea"
                         afar = max(1.0 - inside, lerp(TornCapsInside, 1.0, blows.caps) * smoothstep(closer * lerp(TornCapsFrom, TornLowFrom, low), closer * lerp(TornCapsWhole, TornLowWhole, low),
                         input.surf.z)), deepest = max(length(stillDx), length(stillDy)),
                         specks = smoothstep(TornSpecksFrom, TornSpecksWhole, deepest * lerp(1.0, 1.0 / TornSpecksLow, low));
-                    afar = max(afar, storm.caps);
+                    afar = StormRaised(afar, storm.caps);
                     float caps = afar * _FoamTorn.y * blows.more * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) * max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass);
                     [branch] if (caps > 0.0 && specks < 1.0) laidThere = max(laidThere, TornCaps(still, stillDx, stillDy, caps) * (1.0 - specks));
                     foam *= 1.0 - _FoamTorn.x;

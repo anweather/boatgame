@@ -149,6 +149,11 @@ float3 StormMirrored(float3 p, float3 way, out float met, out float lit)
     return seen;
 }
 
+float StormRaised(float was, float storms)
+{
+    return max(was, storms);
+}
+
 float StormShaded(float cloud, StormSea s)
 {
     return min(cloud, s.sunLeft / max(_CloudShadowHere, 0.1));
@@ -156,7 +161,7 @@ float StormShaded(float cloud, StormSea s)
 
 half3 StormInWater(half3 sky, float met, float lit, StormSea s)
 {
-    sky = lerp(sky, dot(sky, StormGreys) * StormSlate, GreysMirrored * met);
+    sky = lerp(sky, dot(sky, StormGreys) * StormSlate, GreysMirrored * met * BlueUp);
     return sky * (1.0 - lerp(MirrorDarkSmooth, MirrorDark, s.front) * met * (1.0 - saturate(_StormMurk))) + FlashTint * (FlashMirrored * lit);
 }
 
@@ -180,6 +185,8 @@ float3 StormMirrored(float3 p, float3 way, out float met, out float lit)
     met = lit = 0.0;
     return way;
 }
+
+float StormRaised(float was, float storms) { return was; }
 
 float StormShaded(float cloud, StormSea s) { return cloud; }
 
