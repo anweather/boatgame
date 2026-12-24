@@ -52,6 +52,28 @@
       "fov": 62
     }
   },
+  "two": {
+    "red-evening": {
+      "hour": 17.55,
+      "weather": "humidity=0.45,wind=2",
+      "km": 8,
+      "from": 215,
+      "pitch": 10,
+      "fov": 46,
+      "fine": 2
+    },
+    "lamps-at-night": {
+      "hour": 20.5,
+      "weather": "humidity=0.4,wind=1.5",
+      "month": 0.35,
+      "km": 5,
+      "from": 200,
+      "pitch": 23,
+      "fov": 30,
+      "fine": 2,
+      "lit": 9
+    }
+  },
   "days": {
     "cap": {
       "hour": 10,
@@ -132,7 +154,7 @@
       "fov": 36,
       "pitch": 3,
       "month": 0.5,
-      "star": 110
+      "star": 12
     },
     "home.a-day-between": {
       "hour": 9.5,
