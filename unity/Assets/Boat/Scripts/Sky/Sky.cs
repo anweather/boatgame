@@ -850,10 +850,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormOnTheSea.Switched) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
+        StormOnTheSeaShown.Set(systems, at, World.By, stormsAfar, count);
     }
 
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");

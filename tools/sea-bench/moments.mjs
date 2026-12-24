@@ -12,7 +12,7 @@ const toneCurve = resolve(dirname(fileURLToPath(import.meta.url)), '../../unity/
 
 export function seasMade(t, plan, jobs, list) {
   const more = Object.entries(plan.more).map(([k, v]) => `${k}=${v}`);
-  const lines = jobs.map((j) => [j.into, `sky=${j.sky}`, `material=${material_()}`, `seed=${plan.seed}`, `world=${j.world}`, `hour=${j.hour}`, `x=${plan.x}`, `z=${plan.z}`, 'eye=1.7', `yaw=${plan.yaw}`, `weather=${plan.weather}`, 'foam=held', 'foam-seconds=0', ...more].join('\t'));
+  const lines = jobs.map((j) => [j.into, `sky=${j.sky}`, `material=${material_()}`, `seed=${plan.seed}`, `world=${j.world}`, `hour=${j.hour}`, `x=${plan.x}`, `z=${plan.z}`, 'eye=1.7', `yaw=${plan.yaw}`, `weather=${j.weather ?? plan.weather}`, 'foam=held', 'foam-seconds=0', ...more].join('\t'));
   writeFileSync(list, lines.join('\n') + '\n');
   execFileSync(t.dotnet, [seaPlainBuilt(t), 'many', list], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });
 }

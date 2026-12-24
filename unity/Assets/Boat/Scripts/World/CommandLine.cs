@@ -310,6 +310,7 @@ public static class CommandLine
         new("-storm-in", "sky", "unset: the weather's own"),
         new("-storm-line", "sky", "off", "#1293"),
         new("-storm-line-only", "sky", "off", "#1293"),
+        new("-storm-on-the-sea", "sky", "off: the sea before and under a storm as it was, a fair day's", "#1725"),
         new("-storm-over-home", "city", "on (D66); -not storm-over-home: the great storm comes over home as weather only and leaves the village as it was (a number after it: its signs begun at the start and the clock moved to so many minutes before it strikes; under 0, after)"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "on (D65); -not sunset-blue: the low sun's sky and darks as before (a number after it: the strength)"),
