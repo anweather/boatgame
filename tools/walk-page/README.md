@@ -183,6 +183,20 @@ node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through 
 `page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
 where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
 
+## The way up
+
+`the-way-up` is the walk from a harbour in the rain through the cloud to under the city (`docs/design/studies/city-from-ground/quarters/the-way-up/`), told by `Maker/Wayside.cs`, its rock cut by `Maker/RockCut.cs`.
+`page/wayup.js` has the height of the cloud by day and hour, the air laid into every shader while one is here (`gl.airs`), the rain, the shadow with its ring, and the basket.
+
+```sh
+node tools/walk-page/make.mjs --only the-way-up --again       # half a minute
+node tools/walk-page/see-way.mjs sheet.jpg "out:350:0:8:0:0"  # name:height on the way:turn:tilt:hour:day, or two points; the clouds are given time
+node tools/walk-page/lend.mjs the-way-up                      # its sounds, borrowed from other places' packs
+node tools/walk-page/talk.mjs --only the-way-up               # its people's words alone
+node --test tools/walk-page/wayup.test.mjs
+node tools/walk-page/way-page.mjs publish "what changed"      # its own page, pages/the-way-up
+```
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.

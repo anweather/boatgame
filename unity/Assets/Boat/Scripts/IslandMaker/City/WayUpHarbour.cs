@@ -147,8 +147,9 @@ public static class WayUpHarbour
             PeakParts.Line(g, at + new Vector3(half, y, -half), at + new Vector3(half, y, half), 0.02f, 0.035f);
         }
         foreach (float z in new[] { -1f, 1f }) PeakParts.Hanging(g, at + new Vector3(-half, 0.98f, z * half), at + new Vector3(half, 0.98f, z * half), 0.8f, PeakParts.OldMat, 3, 0.02f);
-        PeakParts.Line(g, at + Vector3.up * 3.6f, at + Vector3.up * 190f, 0f, 0.055f, 1);
         PeakParts.Lashed(g, at + Vector3.up * 3.62f, 0.13f, 0.34f);
+        PeakParts.Beam(r, at + new Vector3(-0.3f, 3.66f, 0f), at + new Vector3(Beside + 0.12f, 3.66f, 0f), 0.12f, 0.14f, PeakParts.Dark);
+        foreach (float y in new[] { 1.2f, 3.66f }) PeakParts.Lashed(g, at + new Vector3(Beside, y, 0f), 0.11f, 0.26f);
         var brake = at + new Vector3(half * 0.72f, 0.04f, 0f);
         PeakParts.Beam(r, brake, brake + Vector3.up * 1.5f, 0.1f, 0.1f, PeakParts.Dark);
         PeakParts.Pole(g, brake + new Vector3(-0.08f, 1.05f, -0.1f), brake + new Vector3(-0.3f, 1.34f, 0.42f), 0.035f, PeakParts.Pale);
@@ -160,6 +161,20 @@ public static class WayUpHarbour
         put("the basket", WayUpRock.LiftFoot, (r, g, at) => Basket(r, g, at));
         Gallows(put);
         Stage(put);
+        Ropes(put, WayUpRock.LiftFoot + Vector3.right * Beside, 0f, 215f);
+        Ropes(put, new Vector3(WayUpRock.LiftHead.x + Beside, 215f, WayUpRock.LiftHead.z), 0f, 195f);
+    }
+
+    const float Beside = PeakHangingWorks.BasketHalf + 0.16f;
+
+    static void Ropes(WayUpPut put, Vector3 foot, float from, float to)
+    {
+        const float each = 40f;
+        for (float y = from; y < to; y += each)
+        {
+            Vector3 a = foot + Vector3.up * y, b = foot + Vector3.up * Mathf.Min(to, y + each);
+            put("the rope that goes up", (a + b) * 0.5f, (_, g, _) => PeakParts.Line(g, a, b, 0f, 0.05f, 1));
+        }
     }
 
     static void Gallows(WayUpPut put)

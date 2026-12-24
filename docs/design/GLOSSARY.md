@@ -3320,3 +3320,7 @@ and the sailing word follows once in brackets.
 **The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
+
+**The way up**, **the rib**, **the shoulder** (of the city above the clouds, proposed)
+: The **way up** is the walk from the harbour at the mountain's foot to the city. The **rib** is its last bare stretch with nothing on either hand, where one comes out of the cloud; the
+  **shoulder** is the level place it ends on, where the basket's upper end stands.

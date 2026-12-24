@@ -15,7 +15,7 @@ export class Heaven {
 
   makes({ eye, way, up, fov, clock, wide, deep, sun }) {
     if (!this.ready || this.rests) return;
-    this.clouds.paler = this.paler ?? 0;
+    Object.assign(this.clouds, { paler: this.paler ?? 0, rim: this.rim ?? 0 });
     const now = performance.now(), key = `${sun.map((v) => v.toFixed(3))}${this.moonlit ? 'moon' : ''}`;
     if (this.sunWas !== key) Object.assign(this, { sunWas: key, as: this.moonlit ? this.clouds.moonlike(sun) : this.clouds.like(sun, this.morning) });
     this.clouds.makes({ eye: [eye[0], eye[1] + this.lift, eye[2]], way, up, fov, clock, wide, deep, hour: this.as.hour, turn: this.as.turn, ms: this.last ? now - this.last : 0 });

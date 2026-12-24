@@ -206,7 +206,7 @@ public static class WayUpWorks
         put("the fallen tree", under.at, (r, g, at) =>
         {
             Vector3 root = at - under.side * 9f + Vector3.up * 5.6f, crown = at + under.side * 13f - Vector3.up * 2.2f, middle = at + Vector3.up * 2.95f;
-            g.Tube(new[] { root, Vector3.Lerp(root, middle, 0.5f) + Vector3.up * 0.15f, middle, Vector3.Lerp(middle, crown, 0.5f), crown }, t => 0.72f - 0.3f * t, 11, (i, j) => (i * 5 + j * 3) % 7 < 4 ? Moss : OldBark, (a, t) => 1f + 0.08f * Mathf.Sin(a * 4f + 9f * t));
+            g.Tube(new[] { root, Vector3.Lerp(root, middle, 0.5f) + Vector3.up * 0.15f, middle, Vector3.Lerp(middle, crown, 0.5f), crown }, t => 0.72f - 0.3f * t, 11, (i, _) => i < 7 ? Moss : OldBark, (a, t) => 1f + 0.08f * Mathf.Sin(a * 4f + 9f * t));
             for (int k = 0; k < 12; k++)
             {
                 float a = 2f * Mathf.PI * k / 12f;

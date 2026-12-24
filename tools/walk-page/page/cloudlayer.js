@@ -49,7 +49,7 @@ uniform vec2 _CloudViewTan;
 uniform vec3 eye;
 uniform vec4 peak, flashAt;
 uniform vec3 flash;
-uniform float paler;
+uniform float paler, rim;
 out vec4 made;
 const float Falls = 2.5e-7;
 
@@ -128,6 +128,7 @@ void main() {
   }
   c.rgb += glow;
   seen = under > 0.5 ? c.rgb + seen * c.a : seen + glow;
+  if (rim > 0.0) seen = mix(seen, texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, rim * smoothstep(-0.028, 0.004, d.y + dip) * smoothstep(0.075, 0.035, d.y + dip));
   made = vec4(seen, 1.0);
 }`;
 

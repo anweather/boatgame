@@ -147,14 +147,14 @@ void main() {
   if (facing < 0.9) discard;
   vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), to)), up = cross(to, side);
   vec2 p = vec2(dot(d, side), dot(d, up)) / facing * 10.0;
-  float man = min(limb(p, vec2(0.0), vec2(0.0, -0.02), 0.12), min(limb(p, vec2(0.0, -0.36), vec2(0.0, -0.8), 0.2), min(limb(p, vec2(-0.1, -0.9), vec2(-0.2, -1.75), 0.09), limb(p, vec2(0.1, -0.9), vec2(0.2, -1.75), 0.09))));
-  man = min(man, min(limb(p, vec2(-0.22, -0.34), vec2(-0.34, -0.85), 0.055), limb(p, vec2(0.22, -0.34), vec2(0.34, -0.85), 0.055)));
+  float man = min(limb(p, vec2(0.0), vec2(0.0, -0.02), 0.12), min(limb(p, vec2(0.0, -0.36), vec2(0.0, -0.82), 0.3), min(limb(p, vec2(-0.1, -0.9), vec2(-0.2, -1.75), 0.09), limb(p, vec2(0.1, -0.9), vec2(0.2, -1.75), 0.09))));
+  man = min(man, min(limb(p, vec2(-0.3, -0.36), vec2(-0.52, -0.95), 0.09), limb(p, vec2(0.3, -0.36), vec2(0.52, -0.95), 0.09)));
   float dark = smoothstep(0.16, -0.1, man), ray = 0.35 * exp(-max(man, 0.0) * 3.0) * smoothstep(0.35, 0.75, noise(vec2(atan(p.x, p.y) * 9.0, 2.0)));
   float away = acos(clamp(facing, -1.0, 1.0));
   vec3 x = away / (vec3(1.0, 0.82, 0.68) * 0.034), one = exp(-(x - 2.05) * (x - 2.05) * 5.0), two = 0.4 * exp(-(x - 3.75) * (x - 3.75) * 4.0);
   vec3 ringed = one + two + 0.35 * exp(-x * x * 0.8);
   float much = own * smoothstep(0.02, -0.06, d.y);
-  colour = vec4(ringed * vec3(1.0, 0.92, 0.95) * much * 0.13 * below, clamp((dark * 0.42 + ray * 0.35) * much, 0.0, 0.7));
+  colour = vec4(ringed * vec3(1.0, 0.92, 0.95) * much * 0.13 * below, clamp((dark * 0.6 + ray * 0.2) * much, 0.0, 0.7));
 }`,
 };
 
@@ -206,7 +206,7 @@ export class WayUp extends Peak {
     } else this.discs = true;
     this.inCloud = 1 - out;
     if (this.heaven) {
-      Object.assign(this.heaven, { rests: y < top - 16, bare: true, paler: 1.25 * (1 - soft(0, 0.9, t)) + 0.35 * soft(0.3, 1, t) * (1 - this.night) + 1.6 * this.night, lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4, moonlit: t >= 1.4 });
+      Object.assign(this.heaven, { rests: y < top - 16, bare: true, rim: 0.92, paler: 1.25 * (1 - soft(0, 0.9, t)) + 0.35 * soft(0.3, 1, t) * (1 - this.night) + 1.6 * this.night, lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4, moonlit: t >= 1.4 });
       if (this.heaven.clouds.mountain) this.heaven.clouds.mountain.top = 900 + this.heaven.lift;
     }
     return h;

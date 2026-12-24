@@ -192,7 +192,9 @@ public static class WayUpRock
         return Mathf.Min(rock, -Mathf.Min(1.15f + 0.4f * PeakRock.Noise(p.x / 2f, p.y / 2f, p.z / 2f, 242) + 0.55f * Mathf.Max(0f, up) - off, up + 0.14f));
     }
 
-    static float Rock(Vector3 p, bool plain)
+    static float Rock(Vector3 p, bool plain) => p.x > 1090f && p.z < 675f ? Lifted(p, Whole(p, plain)) : Whole(p, plain);
+
+    static float Whole(Vector3 p, bool plain)
     {
         float h = At(p.x, p.z, out float dx, out float dz), steep = Mathf.Sqrt(dx * dx + dz * dz), rock = (h - p.y) / Mathf.Sqrt(1f + steep * steep);
         if (rock > 14f || rock < -18f) return rock;
@@ -202,14 +204,14 @@ public static class WayUpRock
         rock += Rough(p, steep, plain) * Mathf.Max(s.stage == WayStage.Grey ? 0.3f : 0.08f, Mathf.Max(calm, over));
         if (!plain && s.stage is WayStage.Wood or WayStage.Moss) rock = Mathf.Max(rock, Boulders(p, h, off));
         if (p.x < 270f) rock = Watered(p, rock);
+        if (p.x < 130f && p.z < 90f || p.x > 1080f && p.z > 635f && p.z < 685f) rock = Padded(p, rock);
         if (off < half + 4f && up > -7f && up < (s.stage == WayStage.Grey ? WayUpLine.HeadRoom + 1f : 14f))
         {
             float laid = WayUpLine.Stepped(s) ? 0.24f : 0f, down = -up - laid, ragged = plain ? 0f : 0.22f * PeakRock.Noise(p.x / 1.1f, p.y / 0.9f, p.z / 1.1f, 243);
             rock = Mathf.Max(rock, Mathf.Min(half + 0.42f + ragged + Mathf.Max(0f, down - 0.3f) * 0.3f - off, down));
             rock = Mathf.Min(rock, -Mathf.Min(half + 0.3f + ragged - off, s.stage == WayStage.Grey ? Mathf.Min(up + laid, WayUpLine.HeadRoom + ragged - up) : up + laid));
         }
-        if (p.x < 130f && p.z < 90f || p.x > 1080f && p.z > 635f && p.z < 685f) rock = Padded(p, rock);
-        return p.x > 1090f && p.z < 675f ? Lifted(p, rock) : rock;
+        return rock;
     }
 
     const float HeadOver = 5f;

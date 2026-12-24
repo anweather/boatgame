@@ -10,7 +10,7 @@ public static class WayUpTrees
     static void Conifer(KitRecipe r, Grown g, int kind)
     {
         float high = 23f + 3f * kind, round = 0.34f + 0.07f * kind;
-        g.Tube(new[] { new Vector3(0f, -1.2f, 0f), new Vector3(0f, 0.5f, 0f), new Vector3(0.05f, 2.2f, 0f), new Vector3(0.12f, high * 0.45f, 0.08f), new Vector3(0.05f, high, 0f) }, t => round * (t < 0.1f ? 1.7f : t < 0.3f ? 1.28f : t < 0.6f ? 1f : t < 0.9f ? 0.72f : 0.12f), 9, (i, j) => (i + j + kind) % 5 == 0 ? OldBark : Bark, (a, t) => 1f + (t < 0.3f ? 0.22f : 0.06f) * Mathf.Sin(a * 5f + kind));
+        g.Tube(new[] { new Vector3(0f, -1.2f, 0f), new Vector3(0f, 0.5f, 0f), new Vector3(0.05f, 2.2f, 0f), new Vector3(0.12f, high * 0.45f, 0.08f), new Vector3(0.05f, high, 0f) }, t => round * (t < 0.1f ? 1.7f : t < 0.3f ? 1.28f : t < 0.6f ? 1f : t < 0.9f ? 0.72f : 0.12f), 9, (_, _) => Bark, (a, t) => 1f + (t < 0.3f ? 0.22f : 0.06f) * Mathf.Sin(a * 5f + kind));
         for (int k = 0; k < 4 + kind; k++)
         {
             float a = 2.4f * k + kind, y = 3.4f + 2.3f * k;
@@ -39,7 +39,7 @@ public static class WayUpTrees
     {
         float high = 6.4f + 1.3f * kind, lean = 0.9f + 0.5f * (kind % 3);
         Vector3 On(float t) => new(lean * t * t + 0.35f * Mathf.Sin(5f * t + kind), high * t, 0.45f * Mathf.Sin(4f * t + 2f * kind));
-        g.Tube(new[] { new Vector3(0f, -1f, 0f), On(0.06f), On(0.2f), On(0.42f), On(0.66f), On(0.86f), On(1f) }, t => (0.42f + 0.05f * kind) * (t < 0.1f ? 1.5f : 1.12f - 0.85f * t), 9, (i, j) => (i * 3 + j * 5 + kind) % 7 < 4 ? Moss : Bark, (a, t) => 1f + 0.17f * Mathf.Sin(a * 3f + 7f * t));
+        g.Tube(new[] { new Vector3(0f, -1f, 0f), On(0.06f), On(0.2f), On(0.42f), On(0.66f), On(0.86f), On(1f) }, t => (0.42f + 0.05f * kind) * (t < 0.1f ? 1.5f : 1.12f - 0.85f * t), 9, (i, _) => i < 6 ? Moss : Bark, (a, t) => 1f + 0.17f * Mathf.Sin(a * 3f + 7f * t));
         for (int k = 0; k < 4; k++)
         {
             float a = 2f * Mathf.PI * k / 4f + kind;

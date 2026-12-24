@@ -733,7 +733,7 @@ async function start() {
     $('list').append(step);
   }
   if (debug) shown('debug', true);
-  const asked = list.find((p) => location.hash.startsWith(`#${p.key}`));
+  const asked = list.find((p) => location.hash.startsWith(`#${p.key}`)) ?? (list.length === 1 ? list[0] : undefined);
   if (asked) enter(asked);
   else shown('places', true);
   requestAnimationFrame(frame);

@@ -428,6 +428,6 @@ export class Clouds {
 
   shaded(now) {
     const m = this.mountain, at = m && now.turned([m.at[0], m.top, m.at[1]]);
-    return { ...this.flashed(now.clock), paler: [this.paler ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
+    return { ...this.flashed(now.clock), paler: [this.paler ?? 0], rim: [this.rim ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
   }
 }
