@@ -29,7 +29,7 @@ public sealed class ViewRoom
 
     public bool FellBack { get; private set; }
 
-    public bool Stands(Vector2 p, int home)
+    public bool Stands(Vector2 p)
     {
         for (int i = 0; i < site.homes.Count; i++)
         {
@@ -92,7 +92,7 @@ public sealed class ViewRoom
                 for (float step = reach; step > (reach > back ? back : 2.5f); step -= 0.25f)
                 {
                     var p = from + front * step + side * shift;
-                    if (!Stands(p, home)) continue;
+                    if (!Stands(p)) continue;
                     if (Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
                     fallback ??= p;
                 }
@@ -102,7 +102,7 @@ public sealed class ViewRoom
                 float turn = (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 15f * Mathf.Deg2Rad;
                 var dir = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
                 var p = from + dir * reach;
-                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+                if (Stands(p) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
             }
         foreach (float reach in new[] { back * 0.8f, back * 1.2f, back * 1.6f })
             for (int k = 1; k <= 14; k++)
@@ -110,13 +110,13 @@ public sealed class ViewRoom
                 float turn = (k % 2 == 0 ? 1f : -1f) * (45f + ((k + 1) / 2) * 10f) * Mathf.Deg2Rad;
                 var dir = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
                 var p = from + dir * reach;
-                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+                if (Stands(p) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
             }
         foreach (float along in new[] { 3f, -3f, 4f, -4f, 5f, -5f, 6.5f, -6.5f, 8f, -8f })
             foreach (float outward in new[] { 1.8f, 1.4f, 1.1f, 2.4f })
             {
                 var p = from + front * outward + side * along;
-                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+                if (Stands(p) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
             }
         foreach (float reach in new[] { back * 1.5f, back * 2f, back * 2.6f, back * 3.2f })
             for (int k = 1; k <= 22; k++)
@@ -124,7 +124,7 @@ public sealed class ViewRoom
                 float turn = (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 15f * Mathf.Deg2Rad;
                 var dir = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
                 var p = from + dir * reach;
-                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+                if (Stands(p) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
             }
         FellBack = true;
         return fallback ?? from + front * back;
@@ -139,7 +139,7 @@ public sealed class ViewRoom
                 float a = (k % 2 == 0 ? 1f : -1f) * (k / 2) * 15f * Mathf.Deg2Rad + 0.64f;
                 var dir = new Vector2(away.x * Mathf.Cos(a) - away.y * Mathf.Sin(a), away.x * Mathf.Sin(a) + away.y * Mathf.Cos(a));
                 var p = thing + dir * r;
-                if (!Stands(p, home)) continue;
+                if (!Stands(p)) continue;
                 if (Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
                 fallback ??= p;
             }

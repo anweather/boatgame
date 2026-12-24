@@ -176,7 +176,7 @@ public static class InteriorLivedIn
         }
     }
 
-    public static void Daily(InteriorWork w, CottageHousehold hh)
+    public static void Daily(InteriorWork w)
     {
         if (Count(w, ThingKind.Bucket) == 0) Near(w, ThingKind.Bucket, 201, "water by the door");
         bool broom = false;
@@ -218,7 +218,7 @@ public static class InteriorLivedIn
                 var at = new Vector2(Mathf.Lerp(u0 + 0.2f, u1 - 0.2f, w.U(250 + tries)), Mathf.Lerp(v0 + 0.2f, v1 - 0.2f, w.U(260 + tries)));
                 float wallNear = Mathf.Min(Mathf.Min(at.x - u0, u1 - at.x), Mathf.Min(at.y - v0, v1 - at.y));
                 if (wallNear > 0.6f && (w.table == null || Vector2.Distance(at, w.table.at) > 0.8f)) continue;
-                var t = Free(w, room, at, 360f * w.U(270 + tries), size.x, size.y, k, Mathf.Min(size.x, size.y), "dropped where it was played with");
+                var t = Free(room, at, 360f * w.U(270 + tries), size.x, size.y, k, Mathf.Min(size.x, size.y), "dropped where it was played with");
                 t.blocks = false;
                 if (Fit(w, t)) break;
             }
@@ -246,7 +246,7 @@ public static class InteriorLivedIn
             if (Fit(w, t))
             {
                 if (hh.Alone) break;
-                var stool = Free(w, room, t.at - t.Front * 0.55f + t.Along * 0.1f, t.facing + 10f * w.H(282), 0.36f, 0.36f, ThingKind.Stool, Seat, "at the wheel");
+                var stool = Free(room, t.at - t.Front * 0.55f + t.Along * 0.1f, t.facing + 10f * w.H(282), 0.36f, 0.36f, ThingKind.Stool, Seat, "at the wheel");
                 Fit(w, stool);
                 break;
             }

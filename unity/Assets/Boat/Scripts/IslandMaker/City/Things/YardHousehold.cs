@@ -75,6 +75,16 @@ public readonly struct YardHome
 
     public float LengthOf(int side) => side < 2 ? wide : deep;
 
+    public float FrontTurn => YardSite.Bearing(front);
+
+    public Vector2 FrontAt(float along, float outward) => door + Across * along + front * outward;
+
+    public Vector2 WallAt(int side, float along, float outward) => at + Wall(side) * (HalfOf(side) + outward) + WallAlong(side) * along;
+
+    public float WallTurn(int side) => YardSite.Bearing(Wall(side));
+
+    public Vector2 WallAlong(int side) => new(-Wall(side).y, Wall(side).x);
+
     public Vector2 Corner(int k) => at + Across * ((k == 1 || k == 2 ? 0.5f : -0.5f) * wide) + front * ((k < 2 ? 0.5f : -0.5f) * deep);
 }
 
@@ -122,6 +132,24 @@ public sealed class YardSite
 
     public static readonly Vector2 Sun = new Vector2(-0.38f, -0.92f).normalized;
     public static readonly Vector2 WindFrom = new Vector2(-0.92f, -0.38f).normalized;
+
+    public Vector2 WayNear(Vector2 p, out float half)
+    {
+        var best = p;
+        float d = float.MaxValue;
+        half = 0f;
+        foreach (var (line, h) in ways)
+            for (int i = 1; i < line.Length; i++)
+            {
+                var a = line[i - 1];
+                var ab = line[i] - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+                var q = a + ab * t;
+                float e = Vector2.Distance(p, q) - h;
+                if (e < d && e > 0.5f) { d = e; best = q; half = h; }
+            }
+        return best;
+    }
 
     public static float Bearing(Vector2 dir) => Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
 

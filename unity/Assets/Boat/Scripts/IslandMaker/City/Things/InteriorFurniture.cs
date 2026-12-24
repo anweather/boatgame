@@ -17,13 +17,13 @@ public static class InteriorFurniture
         if (!ok) return;
         w.hearth = t;
         w.lay.worn.Add((t.use, 0.6f));
-        var pot = Free(w, 0, t.at + t.Along * (0.25f * w.H(1)) + t.Front * 0.08f, 360f * w.U(2), 0.36f, 0.36f, ThingKind.Pot, 0.32f, "on the fire");
+        var pot = Free(0, t.at + t.Along * (0.25f * w.H(1)) + t.Front * 0.08f, 360f * w.U(2), 0.36f, 0.36f, ThingKind.Pot, 0.32f, "on the fire");
         pot.lift = t.high;
         pot.on = true;
         w.things.Add(pot);
         if (w.c.standing != Standing.Low || w.U(3) < 0.5f)
         {
-            var kettle = Free(w, 0, t.at + t.Along * (a * 0.38f * Mathf.Sign(w.H(4) + 0.01f)) + t.Front * 0.22f, 360f * w.U(5), 0.26f, 0.26f, ThingKind.Kettle, 0.24f, "at the hearth's edge");
+            var kettle = Free(0, t.at + t.Along * (a * 0.38f * Mathf.Sign(w.H(4) + 0.01f)) + t.Front * 0.22f, 360f * w.U(5), 0.26f, 0.26f, ThingKind.Kettle, 0.24f, "at the hearth's edge");
             kettle.lift = t.high;
             kettle.on = true;
             w.things.Add(kettle);
@@ -62,7 +62,7 @@ public static class InteriorFurniture
         {
             float sign = side == 0 ? 1f : -1f;
             var at = bed.at + bed.Along * sign * (bed.size.x * 0.5f + a * 0.5f + 0.06f) - bed.Front * (bed.size.y - b) * 0.5f;
-            tries.Add(Free(w, bed.room, at, bed.facing, a, b, ThingKind.Chest, 0.5f, "at the bed's foot"));
+            tries.Add(Free(bed.room, at, bed.facing, a, b, ThingKind.Chest, 0.5f, "at the bed's foot"));
         }
         tries.Sort((p, q) => q.at.x.CompareTo(p.at.x));
         foreach (var t in tries)
@@ -142,7 +142,7 @@ public static class InteriorFurniture
             {
                 float side = (k % 2 == 0 ? 1f : -1f) * (w.H(42) > 0f ? 1f : -1f);
                 var at = new Vector2(w.hearth.size.y + 0.55f + 0.1f * (k / 2), w.D * 0.5f + side * (0.45f + 0.15f * (k / 2)));
-                var t = Free(w, 0, at, 270f + side * (25f + 20f * w.U(43)), 0.48f, 0.48f, ThingKind.Chair, 0.9f, "by the fire");
+                var t = Free(0, at, 270f + side * (25f + 20f * w.U(43)), 0.48f, 0.48f, ThingKind.Chair, 0.9f, "by the fire");
                 t.sunk = 0.02f;
                 if (Fit(w, t)) { seats++; break; }
             }
@@ -197,7 +197,7 @@ public static class InteriorFurniture
         {
             if (got >= want) break;
             n++;
-            var t = Free(w, why == "in the chamber" ? 1 : 0, at, facing, 0.36f, 0.36f, ThingKind.Stool, Seat, why);
+            var t = Free(why == "in the chamber" ? 1 : 0, at, facing, 0.36f, 0.36f, ThingKind.Stool, Seat, why);
             bool tipped = w.lay.household.children > 0 && got == 1 && w.U(50 + n) < 0.35f;
             if (why == Tucked) Used(t, 0f, 8f * w.H(70 + n));
             else Used(t, -(0.05f + 0.35f * w.U(60 + n)), 35f * w.H(70 + n));
@@ -214,7 +214,7 @@ public static class InteriorFurniture
         return got;
     }
 
-    public static void Shelf(InteriorWork w, CottageHousehold hh)
+    public static void Shelf(InteriorWork w)
     {
         int crocks = 2 + Mathf.FloorToInt(w.U(81) * (w.c.standing == Standing.Low ? 2f : 3f));
         bool placed = false;
@@ -232,7 +232,7 @@ public static class InteriorFurniture
             placed = true;
             for (int k = 0; k < crocks; k++)
             {
-                var cr = Free(w, room, t.at + t.Along * (-0.36f + 0.72f * (k + 0.5f) / crocks + 0.04f * w.H(82 + k)) + t.Front * (0.01f + 0.02f * w.U(90 + k)), t.facing + 40f * w.H(95 + k), 0.18f, 0.18f, ThingKind.Crock, 0.24f, "on the shelf");
+                var cr = Free(room, t.at + t.Along * (-0.36f + 0.72f * (k + 0.5f) / crocks + 0.04f * w.H(82 + k)) + t.Front * (0.01f + 0.02f * w.U(90 + k)), t.facing + 40f * w.H(95 + k), 0.18f, 0.18f, ThingKind.Crock, 0.24f, "on the shelf");
                 cr.lift = ShelfHigh + 0.04f;
                 cr.on = true;
                 w.things.Add(cr);
@@ -288,7 +288,7 @@ public static class InteriorFurniture
                 if (ok) break;
                 for (int k = 0; k < 6 && !ok; k++)
                 {
-                    var t = Free(w, 0, at + new Vector2(0.15f * w.H(220 + n), 0.15f * w.H(221 + n)), 90f + 50f * w.H(222 + n), 0.9f, 0.5f, ThingKind.Cradle, Seat, "by the bed, rocked");
+                    var t = Free(0, at + new Vector2(0.15f * w.H(220 + n), 0.15f * w.H(221 + n)), 90f + 50f * w.H(222 + n), 0.9f, 0.5f, ThingKind.Cradle, Seat, "by the bed, rocked");
                     n++;
                     ok = Fit(w, t);
                 }

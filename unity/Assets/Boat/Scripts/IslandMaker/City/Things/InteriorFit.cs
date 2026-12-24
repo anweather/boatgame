@@ -21,7 +21,7 @@ public static class InteriorFit
         return t;
     }
 
-    public static InteriorThing Free(InteriorWork w, int room, Vector2 at, float facing, float a, float b, ThingKind k, float high, string why) => new() { kind = k, room = room, at = at, facing = facing, size = new Vector2(a, b), high = high, why = why };
+    public static InteriorThing Free(int room, Vector2 at, float facing, float a, float b, ThingKind k, float high, string why) => new() { kind = k, room = room, at = at, facing = facing, size = new Vector2(a, b), high = high, why = why };
 
     public static void Used(InteriorThing t, float push, float twist)
     {

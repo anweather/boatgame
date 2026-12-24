@@ -105,8 +105,8 @@ public static class InteriorPlan
         Cradle(w, hh);
         Trade(w, hh);
         Seats(w, hh);
-        Shelf(w, hh);
-        Daily(w, hh);
+        Shelf(w);
+        Daily(w);
         Toys(w, hh);
         Spinning(w, hh);
         Stores(w, hh);
