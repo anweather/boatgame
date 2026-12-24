@@ -86,6 +86,9 @@ it asks a few more numbers a pixel of ground and sea than before, so **its frame
   of before and of now. The benches stand in for Unity's own shadows, so they do not show the rings or the softness.
 - **No form is missing.** A form is asked for only by a word the shader names. A word that was written in or taken out is no longer named, so nothing can ask for the
   other one. The sieve (`VariantsMet`) now asks whether a half of a pass has the live sand's word before it judges by it; else the laid sand's corners would have been thrown out.
+- **The core's tests:** every project was run. One test fails, and fails the same on the stack before this work (`ALooksColourIsItsPaintingsMean`, the kit's paint). The islands' joined
+  tests ran this machine out of memory before their end: the seven that fell were run again by themselves and pass, as do the forest island's; the rest of that project
+  was not seen through. The one Tests project with no answer is `core/Tests` itself. The tools' tests were run for `check/` and `measure/`: one fails there, as before this work.
 
 Not the same as before, on purpose:
 
