@@ -30,7 +30,7 @@ public class FjordTownTests
             if (!b.Home) continue;
             Assert.IsFalse(string.IsNullOrEmpty(b.household), $"{b.name} has its household");
             Assert.GreaterOrEqual(b.people, b.households * 3, $"{b.name}'s households are people");
-            Assert.IsFalse(FjordTown.Outbuilding(b.use), $"{b.name} is a home, not an outbuilding");
+            Assert.IsFalse(FjordTownWays.Outbuilding(b.use), $"{b.name} is a home, not an outbuilding");
         }
         Assert.Greater(plan.buildings.Where(b => b.Home).Select(b => b.trade).Distinct().Count(), 12, "a town of many trades");
         foreach (var b in plan.buildings.Where(b => b.use is FjordTownUse.Loft or FjordTownUse.Barn or FjordTownUse.Woodshed or FjordTownUse.Byre))
@@ -108,14 +108,14 @@ public class FjordTownTests
     {
         foreach (var b in plan.buildings)
         {
-            float reach = FjordTown.Reach(plan, b.door, plan.ways.Count);
+            float reach = FjordTownWays.Reach(plan, b.door, plan.ways.Count);
             if (b.use == FjordTownUse.Boathouse)
             {
                 Assert.IsTrue(ToWater(b.door, b.outward, 12f), $"{b.name}'s doors open to the water");
                 continue;
             }
             bool yard = plan.plots.Any(p => p.kind != FjordTownPlotKind.Terrace && p.Holds(b.door));
-            if (FjordTown.Outbuilding(b.use)) Assert.IsTrue(yard || reach <= 12f, $"{b.name}'s door is {reach:0.0} m from a way and in no yard");
+            if (FjordTownWays.Outbuilding(b.use)) Assert.IsTrue(yard || reach <= 12f, $"{b.name}'s door is {reach:0.0} m from a way and in no yard");
             else Assert.LessOrEqual(reach, FjordTown.DoorReach, $"{b.name}'s door is {reach:0.0} m from a way");
         }
         foreach (var w in plan.ways)
