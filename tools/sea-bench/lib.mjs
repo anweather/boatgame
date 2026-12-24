@@ -109,6 +109,16 @@ export function halves(bytes) {
   });
 }
 
+export function laidOf(counted, channels) {
+  let sums = 0, reads = 0;
+  for (let at = 0; at < counted.length; at += channels) {
+    sums += counted[at];
+    reads += counted[at + 1];
+  }
+  const texels = counted.length / channels;
+  return { sums: sums / texels, reads: reads / texels, all: sums };
+}
+
 export function shrunk(floats, width, height, by) {
   if (by === 1) return floats;
   const w = width / by, h = height / by, out = new Float32Array(w * h * 4);

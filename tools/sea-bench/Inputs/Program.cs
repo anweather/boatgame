@@ -617,19 +617,29 @@ public static class SeaInputs
         Global("_FoamTorn", FoamTorn.Shown(torn));
         Global("_TornLaid", FoamTorn.Laid(strength, dt));
         Global("_TornNear", FoamTorn.Near);
-        Global("_TornShort", FoamTorn.Short);
+        Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
+        Vector4[] longer = new Vector4[SeaWaves.MaxDrawn], shortWay = new Vector4[SeaWaves.MaxDrawn], shortFold = new Vector4[SeaWaves.MaxDrawn];
+        int Shorter()
+        {
+            SeaPublished.Waves(waves, a, b, seam);
+            return FoamTorn.Waves(a, b, waves.drawn, weather.windToward, longer, shortWay, shortFold);
+        }
+        Global("_TornShortCount", Shorter());
+        Global("_TornWaves", longer);
+        Global("_TornShortWay", shortWay);
+        Global("_TornShortFold", shortFold);
+        Global("_TornLongAt", FoamTexel * FoamTorn.LongCoarser, 0f, 0f, 0f);
         if (torn > 0f) Global("_Fresh", FoamTorn.Fresh(dt), 0f, 0f, 0f);
         Global("_TornSpread", FoamTorn.Spread(weather.windToward, dt));
         var moments = new List<string>();
         if (played)
         {
-            Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
             for (int n = 1; n <= steps; n++)
             {
                 double t = world - (steps - n) * (double)dt;
                 waves.Advance(t, ox, oz);
-                SeaPublished.Waves(waves, a, b, seam);
-                moments.Add($"    {{ \"_SeaWaveSetB\": {List(Flat(b))}, \"_SeaWaveSeam\": {List(Flat(seam))}, \"_SmallTime\": {F(t % SmallLoop)} }}");
+                Shorter();
+                moments.Add($"    {{ \"_TornShortWay\": {List(Flat(shortWay))}, \"_SeaWaveSetB\": {List(Flat(b))}, \"_SeaWaveSeam\": {List(Flat(seam))}, \"_SmallTime\": {F(t % SmallLoop)} }}");
             }
         }
         return $"{{ \"torn\": {(torn > 0f ? "true" : "false")}, \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
