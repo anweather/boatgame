@@ -6,7 +6,8 @@ import { root } from '../lib/machine.mjs';
 import { piece, ownFiles } from '../make/chemistry.mjs';
 import { folder as valleyIsle } from '../make/valley-isle.mjs';
 
-const vendored = (f) => (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
+const licences = 'tools/make/licences/';
+const vendored = (f) => f.startsWith(licences) || (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
 
 export const made = ['tools/atlas/out', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs', 'tools/sky-bench/build', 'tools/sea-bench/build', 'tools/ashore-bench/build', 'tools/walk-page/out', 'tools/sound/Bench/bin', 'tools/sound/Bench/obj'];
 export const elsewhere = ['tools/workers/', 'tools/probe.sh', 'tools/new-thing.mjs', 'tools/score.mjs', 'tools/check.mjs'];

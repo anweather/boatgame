@@ -25,7 +25,7 @@ materials 45.9
 measure 5.4
 menu 36.7
 meteor 33.2
-net 38.5
+net 36.5
 patches 8.1
 paths 81.3
 people 40.0

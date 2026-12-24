@@ -157,7 +157,7 @@ public sealed partial class Writer
         {
             var given = i.Arguments.Select(a => Expression(a.Value)).ToArray();
             var k = Kind(m.ReturnType);
-            if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32)) return Say(i, m.ToDisplayString());
+            if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32) && !(k == SpecialType.System_UInt32 && name is "Max" or "Min")) return Say(i, m.ToDisplayString());
             string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : name == "Clamp" ? $"Math.min(Math.max({given[0]}, {given[1]}), {given[2]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
             if (call == null) return Say(i, m.ToDisplayString());
             return m.ContainingType.Name == "MathF" ? $"$f({call})" : call;

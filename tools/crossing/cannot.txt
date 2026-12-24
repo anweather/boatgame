@@ -11,5 +11,6 @@ Save/RunMark.cs the mark of a program's run and its log copied from a folder: a 
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
+Net/TextPacked.cs packs a text with .NET's own deflate for the network, and a page has neither
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
