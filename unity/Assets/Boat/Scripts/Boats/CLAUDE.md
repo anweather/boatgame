@@ -849,8 +849,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   masts)`: the ship's three a third each); stepped with each sheet's pull it tells what changed (`News`: frayed, straining,
   parted, held), eases a waiting line whose boat is no longer stepped or that is renewed, so its moment passes, knots
   (`Knot`) and renews tied up within `RenewWithin` (90 m) of the village's hearth (`RenewsAt`); kept and shared as
-  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's `Force` (only boats it runs:
-  another machine's copy has no force, so a boat run by another domain's master does not chafe), writes
+  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's pull (`Sail.Haul`: its
+  `Force`, or on a boat another machine runs what her runner tells of it twice a second, `HaulsTold`, #1579), writes
   `Sail.SheetParted` on every machine, draws a frayed sheet's strands (`RubsAt` along it from its cleat; one springing
   while its moment waits) and a parted sheet's end flogging from the clew, and knots it for an empty hand looking at
   where it is made fast (`BoatRig.SheetMadeFast`; the cleat, or a ship mast's block) and closing. `CHAFE` lines.
@@ -1266,8 +1266,9 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
 **In play (X16's Unity half):** the harm is `FireHarm` (core), pulled out of `BoatFire` (which keeps its members and runs
 one), run on the ship's own patches by `PatchesShown.HarmOf()`, no second fire step: on the keeper every `LeaksEvery`
 `Watch` then `Harm` (the hull's holes into the bilge, a sail's burnt share off its area, a mast burnt through all round
-split, `Sail.SplitMast`); on a guest `Watch` and `Rig` alone (the set's clock comes with the keeper's shares), so the
-mast falls on every machine. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
+split, `Sail.SplitMast`); on a guest the same water when its machine runs her (`FireHarm.Seen`, #1575, #1362), `Watch`
+and `Rig` alone when it does not (the set's clock comes with the keeper's shares), so the mast falls on every machine. A
+strike on a boat a guest runs is told to the host as a deed (`PatchesShown.DeedHole`), which breaks the patches there. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
 a pivot of its own (`Mast i`, at the mast's foot); once `MastDown`, it falls to the low side to `MastLies` (80 degrees)
 under `MastFallPull` (about 2.5 s), its foot rising to the deck as it goes, the cloth rig's sail on it hidden, and the
 boat says so. The burning patches' flames and char stay where the mast stood (patches are drawn in the ship's frame).
@@ -1292,6 +1293,10 @@ inside or show the sea's floor. Not built: a loose thing or a player on it dropp
 is 0.6 m across: a hole of about three patches each way), nor water thrown or come aboard onto a hole falling on through to
 the deck below (a bucket's `Bucket` soaks only what lies within its reach). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
+
+**Only the ship burns in play (#1592):** she alone carries patches there (`PatchesShown`, laid by `OwnRafts.LayShip`; the
+shader takes one thing's patches). The raft is cut into patches in the core (`BoatPatches.Raft`) and burns in its tests,
+but in play a torch held to her does nothing, by what is built so far and not by a rule about wet logs.
 
 
 ## The boat workbench (C179)

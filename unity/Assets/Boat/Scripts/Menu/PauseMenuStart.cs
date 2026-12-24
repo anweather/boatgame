@@ -70,6 +70,11 @@ public partial class PauseMenu
             waited += GameClock.FrameTookSeconds;
             yield return null;
         }
+        if (Crew)
+        {
+            Debug.Log("SAVE not continued: in a friend's game by now");
+            yield break;
+        }
         Debug.Log("SAVE continued on launch");
         LoadNow();
     }
@@ -96,10 +101,28 @@ public partial class PauseMenu
         var args = new List<string>();
         var given = CommandLine.Given;
         for (int i = 1; i < given.Length; i++)
-            if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i].Contains(" ") ? "\"" + given[i] + "\"" : given[i]);
+            if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i]);
         args.Add(StartedNew);
         Debug.Log("SAVE a new game asked: starting again over the saved one");
-        System.Diagnostics.Process.Start(given[0], string.Join(" ", args));
+        StartAgain(args);
+    }
+
+    void StartLike(string hosts, string joining)
+    {
+        if (Application.isEditor)
+        {
+            Say("A game starts again from a build, not the Editor");
+            return;
+        }
+        if (keeping && !Crew && !friendsWorld) SaveNow();
+        var args = SameWorld.StartedLike(CommandLine.Given, hosts, joining, MenuWords.IsAddress(joining));
+        Debug.Log("START again as the friend's game was started: " + string.Join(" ", args));
+        StartAgain(args);
+    }
+
+    void StartAgain(List<string> args)
+    {
+        System.Diagnostics.Process.Start(CommandLine.Given[0], string.Join(" ", args.ConvertAll(a => a.Contains(" ") ? "\"" + a + "\"" : a)));
         keeping = false;
         Application.Quit();
     }

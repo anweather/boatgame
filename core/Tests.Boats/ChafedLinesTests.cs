@@ -177,4 +177,48 @@ public class ChafedLinesTests
         loaded.Load(null);
         Assert.AreEqual(0, loaded.Count);
     }
+
+    static (double frayed, double parted) Chafe(bool runByAFriend, double minutes)
+    {
+        var lines = new ChafedLines();
+        var book = new ChanceBook(Seed);
+        var sail = new Sail(BoatDesign.Raft);
+        var told = new HaulsTold();
+        float strength = ChafedLines.StrengthOf(BoatDesign.Raft, 1), sent = 0f;
+        double frayed = double.NaN, parted = double.NaN;
+        const float dt = 1f / 60f;
+        for (int i = 0; i < minutes * 3600.0; i++)
+        {
+            float t = i * dt, pull = strength * (0.72f + 0.12f * Mathf.Sin(t * 0.8f));
+            if (told.Due(new Vector3(sent, 0f, 0f), new Vector3(pull, 0f, 0f), t)) sent = pull;
+            sail.HeardHaul = sent;
+            var hauled = new List<ChafedLines.Hauled> { new() { boat = "Raft", mast = 0, strength = strength, pull = runByAFriend ? sail.Haul(true) : pull } };
+            foreach (var news in lines.Step(book, hauled, t, dt))
+            {
+                if (news.news == ChafedLines.News.Frayed && double.IsNaN(frayed)) frayed = t / 60.0;
+                if (news.news == ChafedLines.News.Parted && double.IsNaN(parted)) parted = t / 60.0;
+            }
+        }
+        return (frayed, parted);
+    }
+
+    [Test]
+    public void AFriendsSheetFarFromTheHostFraysAsSoonAsTheHostsOwn()
+    {
+        var (host, _) = Chafe(false, 30.0);
+        var (friend, _) = Chafe(true, 30.0);
+        TestContext.Out?.WriteLine($"hauled hard in a fresh breeze: frayed after {host:0.00} minutes on the host's boat, {friend:0.00} on a friend's");
+        Assert.IsFalse(double.IsNaN(host));
+        Assert.AreEqual(host, friend, 0.1);
+    }
+
+    [Test]
+    public void AHaulIsToldAtMostTwiceASecondAndNotWhenItHasHardlyMoved()
+    {
+        var told = new HaulsTold();
+        Assert.IsTrue(told.Due(Vector3.zero, new Vector3(0f, 200f, 0f), 0f), "any mast's");
+        Assert.IsFalse(told.Due(Vector3.zero, new Vector3(0f, 900f, 0f), 0.3f));
+        Assert.IsTrue(told.Due(Vector3.zero, new Vector3(0f, 900f, 0f), 0.5f));
+        Assert.IsFalse(told.Due(new Vector3(0f, 900f, 0f), new Vector3(0f, 903f, 0f), 5f));
+    }
 }
