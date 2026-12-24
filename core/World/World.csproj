@@ -156,6 +156,11 @@
     <Compile Include="$(Game)LandPlan/Hollow/PassageNet.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageWalker.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/BlackRiver.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/RiverRun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/RiverRaft.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/RiverCrew.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/RiverPilot.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/BridgeCrew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/JoinedRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeGrowth.cs" Link="Game/%(Filename)%(Extension)" />

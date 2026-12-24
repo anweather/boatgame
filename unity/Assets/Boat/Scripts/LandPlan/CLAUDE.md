@@ -66,6 +66,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
 - **The way in to the city in the cave** (brief 314, not in the game): `Hollow/`, a cave as a net of passages worn into rock (`PassageNet`, `PassageRock`, `HollowWayIn`), a simple body in it (`PassageBody`); its page runs the same files.
   Keep them turnable (`docs/work/one-set-of-rules.md`). `../../../../../docs/design/studies/hollow-way-in/README.md`.
+- **The black river** (brief 333, not in the game): `Hollow/BlackRiver` lays a river into the way in's rock; `RiverRun` is its current, `RiverRaft` the raft on it, `RiverCrew` the hands, `RiverPilot` a crew that knows the way. **Gotchas:** a passage with `flow` is
+  a river, its points' `deep` the water over their floor; a hall with `skyFrom` is open above and to the west. `../../../../../docs/design/studies/black-river/README.md`.
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.

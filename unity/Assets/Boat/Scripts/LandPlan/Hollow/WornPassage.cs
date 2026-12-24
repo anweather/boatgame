@@ -10,10 +10,11 @@ public enum CaveMark { Soot, Cairn, Torches, Cord, Knot, LooseStones, Bones, Han
 public struct PassagePoint
 {
     public Vector3 at;
-    public float wide, high;
+    public float wide, high, deep;
 
     public PassagePoint(float x, float y, float z, float wide, float high)
     {
+        deep = 0f;
         at = new Vector3(x, y, z);
         this.wide = wide;
         this.high = high;
@@ -25,7 +26,7 @@ public sealed class WornPassage
     public string name;
     public PassageKind kind;
     public PassagePoint[] points;
-    public float rill, draught, along;
+    public float rill, draught, along, flow;
     public bool right;
 
     public float Length
@@ -43,7 +44,8 @@ public sealed class CaveHall
 {
     public string name;
     public Vector3 at;
-    public float acrossX, acrossZ, high, fallX, fallZ, rough;
+    public float acrossX, acrossZ, high, fallX, fallZ, rough, skyFrom;
+    public bool river;
 
     public float Floor(float x, float z) => at.y + (x - at.x) * fallX + (z - at.z) * fallZ;
 }

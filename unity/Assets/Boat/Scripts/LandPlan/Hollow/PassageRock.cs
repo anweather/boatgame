@@ -154,12 +154,15 @@ public sealed class PassageRock
         float ox = px - dx * t, oz = pz - dz * t, off = Mathf.Sqrt(ox * ox + oz * oz), half = w * 0.5f;
         if (off > half * 1.5f + Beyond) return -Beyond;
         float side = ox * dz - oz * dx >= 0f ? off : -off;
-        float rough = Mathf.Min(w * 0.06f, 0.3f), worn = rough * GorgeNoise.At(x / 1.9f, y / 1.5f, z / 1.9f, net.seed + 3) + rough * 0.45f * GorgeNoise.At(x / 0.62f, y / 0.5f, z / 0.62f, net.seed + 4);
+        bool river = passage.flow > 0f;
+        float rough = Mathf.Min(w * (river ? 0.085f : 0.06f), 0.3f), worn = rough * GorgeNoise.At(x / 1.9f, y / 1.5f, z / 1.9f, net.seed + 3) + rough * 0.45f * GorgeNoise.At(x / 0.62f, y / 0.5f, z / 0.62f, net.seed + 4);
+        if (passage.flow > 0f && w < 13f) worn += Bed(y + 0.03f * x) * Mathf.Min(0.15f, w * 0.02f) * Mathf.Clamp01((h - passage.points[s].deep + 0.4f) * 2f);
         float under = 0.05f * GorgeNoise.At(x / 0.9f, 2f, z / 0.9f, net.seed + 5) + 0.02f * GorgeNoise.At(x / 0.3f, 5f, z / 0.3f, net.seed + 6);
+        if (river) return Mathf.Max(-Beyond, Worn(passage.kind, river, side, h, half, high, x, y, z, worn, under));
         float beds = CaveBeds.Out(x, y, z, net.seed) * Mathf.Min(w * StandsOut(passage.kind), 0.3f);
         if (h < RoomTo) beds = Mathf.Min(beds, Mathf.Max(half - RoomFor, 0f));
         if (passage.kind == PassageKind.Tube && high < RoomTo + 0.2f) beds = Mathf.Min(beds * 0.6f, 0f);
-        return Mathf.Max(-Beyond, Worn(passage.kind, side, h, half, high, x, y, z, worn - beds, under));
+        return Mathf.Max(-Beyond, Worn(passage.kind, river, side, h, half, high, x, y, z, worn - beds, under));
     }
 
     static float StandsOut(PassageKind kind) => kind switch
@@ -171,7 +174,15 @@ public sealed class PassageRock
         _ => 0.15f,
     };
 
-    float Worn(PassageKind kind, float side, float h, float half, float high, float x, float y, float z, float worn, float under)
+    float Bed(float y)
+    {
+        float row = y / 0.58f;
+        int id = Mathf.FloorToInt(row);
+        float f = row - id, own = GorgeNoise.Hash(id, 5, 9, net.seed + 30) * 2f - 1f, next = GorgeNoise.Hash(id + 1, 5, 9, net.seed + 30) * 2f - 1f;
+        return f < 0.78f ? own : Mathf.Lerp(own, next, (f - 0.78f) / 0.22f);
+    }
+
+    float Worn(PassageKind kind, bool river, float side, float h, float half, float high, float x, float y, float z, float worn, float under)
     {
         float floor = h - under;
         if (kind == PassageKind.Tube)
@@ -180,7 +191,7 @@ public sealed class PassageRock
             float round = 1f - Mathf.Sqrt(q * q + r * r);
             return Least(round * Mathf.Min(half, up) + worn, floor, 0.35f);
         }
-        if (kind == PassageKind.Crawl) return Least(Least(half - Mathf.Abs(side) + worn, floor, Mathf.Min(high, 0.3f)), high - h + worn * 0.2f, Mathf.Min(high, 0.3f));
+        if (kind == PassageKind.Crawl) return Least(Least(half - Mathf.Abs(side) + worn, floor, Mathf.Min(high, 0.3f)), high - h + worn * (river ? 0.3f : 0.2f), Mathf.Min(high, 0.3f));
         if (kind == PassageKind.Squeeze)
         {
             float lean = side - (h - 1f) * 0.07f;
@@ -193,7 +204,7 @@ public sealed class PassageRock
             return Least(Least(narrows - Mathf.Abs(bent) + worn, floor, 0.15f), high - h, 0.5f);
         }
         float ledge = 0.3f * half * GorgeNoise.At(x / 6f, y / 0.55f, z / 6f, net.seed + 8), sway = half * 0.5f * GorgeNoise.At(x / 4.2f, y / 1.9f, z / 4.2f, net.seed + 9) * Mathf.Clamp01((h - 1.4f) / 1.5f);
-        float slot = half - Mathf.Abs(side + sway) + worn + ledge * 0.5f * Mathf.Clamp01((h - 0.9f) * 0.8f);
+        float slot = half - Mathf.Abs(side + sway) + worn + ledge * (river ? 1f : 0.5f) * Mathf.Clamp01((h - 0.9f) * 0.8f);
         if (kind == PassageKind.Keyhole)
         {
             float radius = Mathf.Max(half * 1.7f, high * 0.2f), top = high - radius * 0.72f, flat = Mathf.Sqrt(side * side / (radius * radius) + (h - top) * (h - top) / (radius * radius * 0.52f));
@@ -237,7 +248,7 @@ public sealed class PassageRock
 
     float InHall(CaveHall hall, float x, float y, float z)
     {
-        float dx = x - hall.at.x, dz = z - hall.at.z, floorAt = hall.Floor(x, z), dy = y - floorAt - hall.high * 0.2f;
+        float dx = hall.skyFrom > 0f ? Mathf.Max(0f, x - hall.at.x) : x - hall.at.x, dz = z - hall.at.z, floorAt = hall.Floor(x, z), dy = y - floorAt - hall.high * 0.2f;
         float up = hall.high * 0.8f, ax = dx / hall.acrossX, ay = dy / up, az = dz / hall.acrossZ, k0 = Mathf.Sqrt(ax * ax + ay * ay + az * az);
         if (k0 > 1.6f && Mathf.Abs(dx) + Mathf.Abs(dz) > 8f) return -Beyond;
         float gx = ax / hall.acrossX, gy = ay / up, gz = az / hall.acrossZ, k1 = Mathf.Sqrt(gx * gx + gy * gy + gz * gz);
@@ -247,9 +258,15 @@ public sealed class PassageRock
         if (air < big * 2.5f)
         {
             air += big * GorgeNoise.At(x / 5.5f, y / 4f, z / 5.5f, net.seed + 12) + big * 0.5f * GorgeNoise.At(x / 2.1f, y / 1.3f, z / 2.1f, net.seed + 13) + 0.05f * GorgeNoise.At(x / 0.5f, y / 0.4f, z / 0.5f, net.seed + 14);
-            air -= Mathf.Min(big * 0.42f, 0.55f) * ByRope(x, z) * CaveBeds.Out(x, y, z, net.seed);
+            if (hall.river) air += big * 0.35f * GorgeNoise.Block(x + z * 0.7f, y, 3.4f, 1.2f, 0.25f, net.seed + 15);
+            else air -= Mathf.Min(big * 0.42f, 0.55f) * ByRope(x, z) * CaveBeds.Out(x, y, z, net.seed);
         }
         if (floor < 1.6f) floor -= hall.rough * (0.6f * GorgeNoise.At(x / 3.7f, 1f, z / 3.7f, net.seed + 16) + 0.18f * GorgeNoise.At(x / 1.1f, 1f, z / 1.1f, net.seed + 17)) + 0.02f * GorgeNoise.At(x / 0.3f, 1f, z / 0.3f, net.seed + 18);
+        if (hall.skyFrom > 0f)
+        {
+            float top = hall.skyFrom + 0.3f * dx + 3.2f * GorgeNoise.At(x / 11f, 3f, z / 11f, net.seed + 21) + 0.9f * GorgeNoise.At(x / 2.7f, 3f, z / 2.7f, net.seed + 22);
+            air = Mathf.Max(air, (y - top) * 0.7f);
+        }
         return Mathf.Max(-Beyond, Least(air, floor, 0.8f));
     }
 
@@ -307,8 +324,13 @@ public sealed class PassageRock
         int n = StepAt(x, y, z);
         if (n < 0) return Dry;
         var passage = net.passages[ofPassage[n]];
-        if (passage.rill <= 0f) return Dry;
+        if (passage.rill <= 0f && passage.flow <= 0f) return Dry;
         Along(n, x, z, out var on, out _);
+        if (passage.flow > 0f)
+        {
+            float level = on.y + passage.points[ofStep[n]].deep;
+            return y < level + 0.4f ? level : Dry;
+        }
         return y < on.y + 1.5f ? on.y + passage.rill : Dry;
     }
 
