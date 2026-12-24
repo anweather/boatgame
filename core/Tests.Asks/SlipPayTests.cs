@@ -81,12 +81,11 @@ public class SlipPayTests
     }
 
     [Test]
-    public void TwoJobsAtHomeAreAWordInTheCityAndTheWrightTakesItForThePieceNotForMore()
+    public void AJobAtHomeIsAWordInTheCityAndTheWrightTakesItForThePieceNotForMore()
     {
         var asks = Begun(9000, 0);
         asks.journal.standings.Clear();
         var pay = new SlipPay(asks);
-        asks.journal.Stands(HomeSea.Home, Shipyard.JobsForAWord - 1);
         Assert.AreEqual(SlipPay.Answer.StandingLow, pay.Lay(Ann, pay.Price, 1.0));
         pay.GiveBack();
         asks.journal.Stands(HomeSea.Home, 1);
@@ -114,5 +113,20 @@ public class SlipPayTests
         Assert.Less(city.chest.coins - city.StartCoins, over / 2, "the city spends it");
         Assert.Greater(asks.Home.chest.coins, home + over / 2, "at home's door");
         Assert.GreaterOrEqual(city.chest.coins, city.StartCoins, "and never what it had before");
+    }
+
+    [Test]
+    public void AnOrderIsPaidHalfWayBetweenWhatHomeAsksAndWhatItIsWorthInTheCity()
+    {
+        var asks = Begun(0, 0);
+        var city = asks.economy.At(City.place);
+        city.chest.coins += 60;
+        asks.Home.chest.Add("fish", 400);
+        int asked = Market.AsksFor(asks.Home, "fish"), pays = Market.Pays(city, "fish"), had = asks.Home.chest.coins;
+        Assert.Greater(pays, asked + 2);
+        int bought = asks.economy.Orders(city, asks.Home, true);
+        Assert.Greater(bought, 0);
+        Assert.Greater(asks.Home.chest.coins - had, bought * asked, "more than home asks");
+        Assert.Less(asks.Home.chest.coins - had, bought * pays, "and less than the city would");
     }
 }

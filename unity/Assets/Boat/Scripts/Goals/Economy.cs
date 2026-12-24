@@ -52,7 +52,7 @@ public sealed class Economy
         day++;
         foreach (var s in settlements.Values) Live(s);
         foreach (var (buyer, seller) in buyers)
-            if (!cutOff.Contains(buyer) && !cutOff.Contains(seller) && At(buyer) is { } from && At(seller) is { } of) Orders(from, of);
+            if (!cutOff.Contains(buyer) && !cutOff.Contains(seller) && At(buyer) is { } from && At(seller) is { } of) Orders(from, of, true);
         foreach (var t in traders)
         {
             if (cutOff.Contains(t.a) || cutOff.Contains(t.b)) continue;
@@ -68,7 +68,7 @@ public sealed class Economy
 
     public int Rich(Settlement s) => richMilli <= 0 ? int.MaxValue : (int)((long)s.StartCoins * richMilli / Milli);
 
-    public int Orders(Settlement buyer, Settlement seller)
+    public int Orders(Settlement buyer, Settlement seller, bool halfWay = false)
     {
         int spare = buyer.chest.coins - Rich(buyer), bought = 0;
         for (int n = 0; n < Trader.Cargo && spare > 0; n++)
@@ -78,7 +78,7 @@ public sealed class Economy
             foreach (var g in seller.chest.goods)
             {
                 if (g.Value <= Market.NeedAWeek(seller, g.Key) || g.Value <= Trader.LeavesStock) continue;
-                int ask = Market.AsksFor(seller, g.Key), d = Market.Pays(buyer, g.Key) - ask;
+                int pays = Market.Pays(buyer, g.Key), asked = Market.AsksFor(seller, g.Key), ask = halfWay && pays > asked ? (asked + pays) / 2 : asked, d = pays - ask;
                 if (d > gain && ask <= spare)
                 {
                     gain = d;
