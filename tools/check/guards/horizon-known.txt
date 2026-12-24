@@ -2,7 +2,7 @@
 # The guards are red only for a view that fails and is not here, or one here that now passes. Moved only by the curator's commit.
 # A line whose third word is @pc or @mac holds on that machine alone (#1425); one with no mark on both.
 # A line whose next word is noisy (after its mark, if any) may pass or fail without red, named noisy either way: a view whose own takes straddle the limit (the curator, 2026-12-20).
-hz-2000-storm haze the night sea brighter than the sky just over the line
+hz-2000-storm haze @pc noisy passes on the Mac since the black bar under the night storm went with the stripes on the sea (#1712, #1518; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-3m flat one flat colour, no water to be seen (T60)
 under-3m block @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-10m flat one flat colour, no water to be seen (T60)
@@ -47,3 +47,6 @@ hz-1754-storm flat noisy a low sun and a storm 12 km off: the sea in its shade t
 hz-0530-storm flat noisy the same storm before dawn, the sea under it one dark slate: 8.2 on the Mac against 8 (the curator, 2026-12-24); noisy until the PC has looked
 near-palm-noon haze noisy the line seen between the new leaves of home (#1700), which let more of the bright edge through: 0.67 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked
 d0-hz-0618-fair black noisy the sun just up: the troughs between the glitter a little darker: 0.0028 on the Mac against 0.002; the sun shows its disc now, which it did not; the curator, 2026-12-24; noisy until the PC has looked
+hz-0000-fair haze noisy a moonless midnight with the stripes on the sea gone (#1712, #1518): the sea at the line is as dark as the sky over it, so the rule finds the water some dots lower: 0.67 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked
+hz-0000-wind4 haze noisy the same midnight in a fresh wind: 1.0 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked
+d0-hz-1200-fog block noisy the storm 43 km off stands on the line as a pale grey patch, here through a thin fog (#1518): 0.22 on the Mac against 0.2; mended at its root on look/1518-the-far-storm-at-noon, for the round after; the curator, 2026-12-24
