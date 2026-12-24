@@ -1441,3 +1441,4 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
 melts it, pouring what drains inboard into her bilge weight for weight (`ToTheBilge`; `OffTheDeck` ran off), `Weigh(weight)` loads each stack on her
 `BoatWeight` where it lies, `Save` and `Load` keep it by her name. To put it in play: `BoatAfloat`'s weighing calls `Weigh`, whoever runs
 her steps it, and a resting ship must be stirred while her ice melts, as her step and bilge are skipped. `core/Tests.Boats/IceAboardTests.cs`.
+- **What she is painted with (#1709):** the raft's looks go through `RaftSkins.Drawn` to painted ones (`Kit/AboardPaint.cs`), and the ship's ropes, decks and masts through `ShipWright`; the paintings are made on the worker that lays her out (`KitPaintings.Ahead`), and a city's warming leaves them alone (`OnlyAboard`).

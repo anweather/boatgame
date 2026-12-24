@@ -68,8 +68,8 @@ public static class RaftMade
             for (int k = 0; k < 2; k++)
                 s.Turn(CityLooks.Rope, new Vector3(x, -d * 0.5f, z + side * (t * 0.5f + Rope * 1.6f + k * thick * 1.05f)), Vector3.right, Vector3.up, d, d, thick, 9, 3, 5f, 175f);
             var lean = Quaternion.Euler(0f, 90f + side * RaftParts.Frap, 0f);
-            float top = r.BeamY + t * 0.5f;
-            s.Turn(CityLooks.Rope, new Vector3(x, r.BeamY, z), lean * Vector3.right, Vector3.up, t * 1.32f, (top - r.BeamY) * 2f + Rope * (side > 0f ? 3f : 2.2f), thick, 10, 3, 0f, 180f);
+            float top = r.BeamY + t * 0.5f, off = d * 0.5f * 0.35f;
+            s.Turn(CityLooks.Rope, new Vector3(x, r.BeamY, z), lean * Vector3.right, Vector3.up, t * 1.32f, (top - r.BeamY) * 2f + Rope * (side > 0f ? 3f : 2.2f) + off, thick, 9, 3, -20f, 200f);
         }
     }
 
@@ -141,13 +141,13 @@ public static class RaftMade
     {
         float z = RaftSteps.PostZ;
         if (!d.Has(RaftStep.CarvedPost)) s.Rod(CityLooks.Pole, new Vector3(0f, -0.08f, z), new Vector3(0f, 0.43f, z), 0.09f, 8);
-        for (int k = 0; k < 4; k++) s.Turn(CityLooks.Rope, new Vector3(0f, 0.03f + (k % 2) * 0.03f, z), Vector3.right, Vector3.forward, 0.2f + 0.06f * (k / 2), 0.2f + 0.06f * (k / 2), 0.032f, 10, 4);
+        for (int k = 0; k < 4; k++) s.Turn(CityLooks.Rope, new Vector3(0f, 0.03f + (k % 2) * 0.03f, z), Vector3.right, Vector3.forward, 0.2f + 0.06f * (k / 2), 0.2f + 0.06f * (k / 2), 0.032f, 10, 3);
         float waist = d.Has(RaftStep.CarvedPost) ? 0.17f : 0.12f;
-        s.Turn(CityLooks.Rope, new Vector3(0f, d.Has(RaftStep.CarvedPost) ? 0.225f : 0.34f, z), Vector3.right, Vector3.forward, waist, waist, 0.03f, 8, 4);
+        s.Turn(CityLooks.Rope, new Vector3(0f, d.Has(RaftStep.CarvedPost) ? 0.225f : 0.34f, z), Vector3.right, Vector3.forward, waist, waist, 0.03f, 8, 3);
         s.Add(CityLooks.Damp, BuiltParts.Shape.Cask, new Vector3(0.35f, 0.1f, 1.65f), new Vector3(0.3f, 0.24f, 0.3f), Quaternion.Euler(0f, 90f, 0f));
-        s.Turn(CityLooks.Rope, new Vector3(0.35f, 0.1f, 1.65f), Vector3.right, Vector3.up, 0.36f, 0.29f, 0.03f, 10, 4);
-        s.Turn(CityLooks.Rope, new Vector3(0.35f, 0.1f, 1.65f), Vector3.forward, Vector3.up, 0.35f, 0.29f, 0.03f, 10, 4);
-        for (int k = 0; k < 3; k++) s.Turn(CityLooks.Rope, new Vector3(-0.4f, 0.02f + 0.018f * k, 1.63f), Vector3.right, Vector3.forward, 0.2f - 0.02f * k, 0.2f - 0.02f * k, 0.026f, 10, 4);
+        s.Turn(CityLooks.Rope, new Vector3(0.35f, 0.1f, 1.65f), Vector3.right, Vector3.up, 0.36f, 0.29f, 0.03f, 10, 3);
+        s.Turn(CityLooks.Rope, new Vector3(0.35f, 0.1f, 1.65f), Vector3.forward, Vector3.up, 0.35f, 0.29f, 0.03f, 10, 3);
+        for (int k = 0; k < 3; k++) s.Turn(CityLooks.Rope, new Vector3(-0.4f, 0.02f + 0.018f * k, 1.63f), Vector3.right, Vector3.forward, 0.2f - 0.02f * k, 0.2f - 0.02f * k, 0.026f, 10, 3);
     }
 
     public static Vector3 LampAt => new(RaftSteps.LampX - 0.2f, RaftSteps.LampHangs, RaftSteps.LampZ);

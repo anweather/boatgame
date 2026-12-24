@@ -46,18 +46,23 @@ public static class RaftMadeLamp
     static void Fish(RaftSkins s, Vector3 hook, float size, int key)
     {
         var turn = Quaternion.Euler(6f * Off(key, 52), 90f + 24f * Off(key, 53), 0f);
-        string look = U(key, 54) < 0.35f ? CityLooks.TanSail : CityLooks.Stockfish;
+        float wide = 0.85f + 0.35f * U(key, 54), curl = 0.05f + 0.07f * U(key, 55), wring = 0.05f * Off(key, 56);
+        var line = new (float along, float wide)[] { (-0.05f, 0.11f), (0.04f, 0.035f), (0.2f, 0.07f), (0.46f, 0.15f), (0.76f, 0.19f), (0.93f, 0.13f), (1f, 0.08f) };
+        Vector3 out_ = turn * Vector3.right, over = turn * Vector3.forward;
         foreach (int side in new[] { -1, 1 })
         {
-            Vector3 P(float along, float wide) => hook + turn * new Vector3(0.02f * Mathf.Sin(along * 9f + key), -along * size, side * wide * size);
-            var line = new (float along, float wide)[] { (0.0f, 0.03f), (0.1f, 0.045f), (0.3f, 0.14f), (0.62f, 0.17f), (0.86f, 0.11f), (1f, 0.02f) };
+            Vector3 P(int k, float share)
+            {
+                float a = line[k].along, half = line[k].wide * wide * (1f + 0.22f * Off(key * 16 + k + (side + 1) * 4, 57));
+                return hook + turn * new Vector3(0.02f * Mathf.Sin(a * 7f + key) + share * share * curl * size * Mathf.Sin(Mathf.PI * Mathf.Clamp01(a)), -(a + share * (k == line.Length - 1 ? 0.05f * Off(key + 30 * side, 58) : k == 0 ? -0.05f : 0f)) * size, (side * share * half + wring * a) * size);
+            }
+            var lean = (out_ - over * (side * 0.35f)).normalized;
+            Vector2 On(int k, float share) => new(0.5f + 0.49f * side * share, Mathf.Clamp01(1f - line[k].along * 0.98f));
             for (int k = 0; k + 1 < line.Length; k++)
             {
-                Vector3 m0 = P(line[k].along, 0f), m1 = P(line[k + 1].along, 0f), e0 = P(line[k].along, line[k].wide) + turn * Vector3.right * 0.025f, e1 = P(line[k + 1].along, line[k + 1].wide) + turn * Vector3.right * 0.025f;
-                s.Triangle(look, m0, e0, e1, turn * Vector3.right);
-                s.Triangle(look, m0, e1, m1, turn * Vector3.right);
+                s.Laid(CityLooks.SplitFish, P(k, 0f), P(k, 1f), P(k + 1, 1f), On(k, 0f), On(k, 1f), On(k + 1, 1f), out_, lean, lean);
+                s.Laid(CityLooks.SplitFish, P(k, 0f), P(k + 1, 1f), P(k + 1, 0f), On(k, 0f), On(k + 1, 1f), On(k + 1, 0f), out_, lean, out_);
             }
-            s.Triangle(look, hook + Vector3.down * (0.03f * size), hook + turn * new Vector3(0f, 0.09f * size, side * 0.11f * size), hook + turn * new Vector3(0f, 0.02f * size, side * 0.03f * size), turn * Vector3.right);
         }
         s.Turn(CityLooks.Rope, hook + Vector3.up * 0.004f, turn * Vector3.right, Vector3.up, 0.02f, 0.03f, 0.008f, 5, 3);
     }

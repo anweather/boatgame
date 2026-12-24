@@ -61,8 +61,8 @@ public static class RaftMadeShelter
 
     static void Leaves(RaftSkins s)
     {
-        const int courses = 5, fronds = 26;
-        s.Sheet(CityLooks.OldThatch, (u, v) => RoofAt(u, Mathf.Lerp(RaftSteps.HutAft + 0.04f, RaftSteps.HutFore - 0.03f, v)) + RoofUp(u) * 0.004f, 10, 1, 1.4f, 1.6f);
+        const int courses = 5, fronds = 20;
+        s.Sheet(CityLooks.RoofLeaf, (u, v) => RoofAt(u, Mathf.Lerp(RaftSteps.HutAft + 0.04f, RaftSteps.HutFore - 0.03f, v)) + RoofUp(u) * 0.004f, 10, 1, 3f, 3f);
         foreach (int side in new[] { -1, 1 })
             for (int c = 0; c < courses; c++)
                 for (int i = 0; i < fronds; i++)
@@ -74,21 +74,22 @@ public static class RaftMadeShelter
                     Vector3 On(float t) => t is >= 0f and <= 1f ? RoofAt(t, z) + RoofUp(t) * lift : RoofAt(Mathf.Clamp01(t), z) + RoofUp(Mathf.Clamp01(t)) * lift + Vector3.down * (Mathf.Abs(t - Mathf.Clamp01(t)) * 0.7f) + Vector3.right * (side * 0.02f);
                     var root = On(from);
                     var tip = On(to) + new Vector3(0f, -0.006f, 0.05f * Off(key, 32));
-                    s.Leaf(U(key, 33) < 0.3f ? CityLooks.PalmLeaf : U(key, 34) < 0.5f ? CityLooks.DryLeaf : CityLooks.OldThatch, root, tip, Vector3.forward, 0.085f, RoofUp(Mathf.Clamp01((from + to) * 0.5f)), 0.45f);
+                    s.Frond(CityLooks.RoofLeaf, root, On((from + to) * 0.5f) + RoofUp(Mathf.Clamp01((from + to) * 0.5f)) * (0.008f * U(key, 33)), tip, Vector3.forward, 0.068f + 0.02f * U(key, 34), RoofUp(Mathf.Clamp01((from + to) * 0.5f)), key);
                 }
-        for (int i = 0; i < 44; i++)
+        for (int i = 0; i < 40; i++)
             foreach (int side in new[] { -1, 1 })
             {
                 int key = 3000 + i * 2 + (side + 1) / 2;
-                float z = Mathf.Lerp(RaftSteps.HutAft - 0.02f, RaftSteps.HutFore + 0.02f, (i + 0.5f + 0.4f * Off(key, 37)) / 44f), t = side < 0 ? 0.07f : 0.93f;
+                float z = Mathf.Lerp(RaftSteps.HutAft - 0.02f, RaftSteps.HutFore + 0.02f, (i + 0.5f + 0.4f * Off(key, 37)) / 40f), t = side < 0 ? 0.07f : 0.93f;
                 var root = RoofAt(t, z) + RoofUp(t) * 0.022f;
-                s.Leaf(U(key, 38) < 0.4f ? CityLooks.PalmLeaf : CityLooks.DryLeaf, root, new Vector3(root.x + side * 0.05f, RaftSteps.EavesHigh - 0.02f - 0.09f * U(key, 39), z + 0.03f * Off(key, 40)), Vector3.forward, 0.07f, new Vector3(side, 0.25f, 0f), 0.4f);
+                var tip = new Vector3(root.x + side * (0.03f + 0.03f * U(key, 38)), RaftSteps.EavesHigh - 0.01f - 0.11f * U(key, 39), z + 0.05f * Off(key, 40));
+                s.Frond(CityLooks.RoofLeaf, root, Vector3.Lerp(root, tip, 0.45f) + new Vector3(side * 0.018f, 0.01f, 0f), tip, Vector3.forward, 0.034f + 0.016f * U(key, 41), new Vector3(side, 0.25f, 0f), key);
             }
         for (int i = 0; i < 16; i++)
         {
             float z = Mathf.Lerp(RaftSteps.HutAft, RaftSteps.HutFore, (i + 0.5f) / 16f);
             foreach (int side in new[] { -1, 1 })
-                s.Leaf(U(i, 35) < 0.4f ? CityLooks.PalmLeaf : CityLooks.DryLeaf, RoofAt(0.5f - side * 0.05f, z) + Vector3.up * 0.05f, RoofAt(0.5f + side * 0.16f, z + 0.03f * Off(i, 36)) + Vector3.up * 0.04f, Vector3.forward, 0.12f, Vector3.up);
+                s.Frond(CityLooks.RoofLeaf, RoofAt(0.5f - side * 0.05f, z) + Vector3.up * 0.05f, RoofAt(0.5f + side * 0.06f, z) + Vector3.up * 0.05f, RoofAt(0.5f + side * 0.16f, z + 0.03f * Off(i, 36)) + Vector3.up * 0.04f, Vector3.forward, 0.1f, Vector3.up, 700 + i * 2 + (side + 1) / 2);
         }
         foreach (float across in new[] { 0.36f, 0.64f })
         {
@@ -132,7 +133,7 @@ public static class RaftMadeShelter
     {
         var c = RaftSteps.Cask;
         float x = (c.lo.x + c.hi.x) * 0.5f, z = (c.lo.z + c.hi.z) * 0.5f, thick = 0.27f, y = 0.2f;
-        s.Add(CityLooks.WornPlank, BuiltParts.Shape.Cask, new Vector3(x, y, z), new Vector3(thick, thick, 0.5f), Quaternion.identity);
+        s.Round(CityLooks.WaterCask, new Vector3(x, y, z - 0.25f), Quaternion.Euler(90f, 0f, 0f), new[] { (0f, thick * 0.5f), (0.25f, thick * 0.5f * PartsMesh.CaskSwell), (0.5f, thick * 0.5f) }, 14);
         foreach (float at in new[] { -0.19f, -0.07f, 0.07f, 0.19f })
         {
             float round = thick * Mathf.Lerp(PartsMesh.CaskSwell, 1f, Mathf.Abs(at) / 0.25f) - 0.006f;

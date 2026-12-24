@@ -70,6 +70,7 @@ public static class RaftMadeShown
     {
         var skins = RaftMade.Logs(dressed);
         skins.Take(RaftMade.Over(dressed));
+        KitPaintings.Ahead(skins.skins.Keys);
         return skins;
     }
 

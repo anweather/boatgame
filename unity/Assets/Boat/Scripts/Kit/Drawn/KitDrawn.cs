@@ -58,7 +58,7 @@ public static class KitDrawn
             if (Paint(l) is { } m && m.HasProperty("_BaseMap")) StandInLooks.Warm(m.GetTexture("_BaseMap"), MeanSide);
         if (plait == null) plait = global::Paint.Plait();
         StandInLooks.Warm(plait, MeanSide);
-        foreach (string look in KitPaintings.Looks) StandInLooks.Warm(Painting(look), MeanSide);
+        foreach (string look in KitPaintings.Looks) if (!KitPaintings.OnlyAboard(look)) StandInLooks.Warm(Painting(look), MeanSide);
     }
 
     static readonly Dictionary<string, Texture2D> paintings = new();

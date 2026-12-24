@@ -66,10 +66,9 @@ public static class ShipMadeNest
             for (int row = 0; row < 5; row++)
             {
                 float up = 0.08f + 0.19f * row;
-                string look = row % 3 == 1 ? CityLooks.OldRope : row % 3 == 0 ? CityLooks.Mat : CityLooks.Rope;
-                w.g.Tube(run.ConvertAll(k => At(k, up, (k + row) % 2 == 0 ? 0.035f : -0.02f)), _ => 0.1f, 4, (_, _) => look, null, false);
+                w.Hawser(run.ConvertAll(k => At(k, up, (k + row) % 2 == 0 ? 0.02f : -0.01f)), 0.1f, 4, false);
             }
-            w.g.Tube(run.ConvertAll(k => At(k, ShipPlan.Rail)), _ => 0.06f, 6, (i, j) => j % 4 == 0 ? CityLooks.OldRope : CityLooks.Rope);
+            w.Hawser(run.ConvertAll(k => At(k, ShipPlan.Rail)), 0.06f, 6, true);
             foreach (int k in run) if (k % 3 == 0) w.Spar(CityLooks.ShipBeam, At(k, -0.1f), At(k, ShipPlan.Rail), 0.05f, 0.04f, 5, false);
             run.Clear();
         }

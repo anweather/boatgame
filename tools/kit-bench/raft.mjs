@@ -38,6 +38,8 @@ export function picture(name, view, out, fine = 2) {
     const paintings = {};
     const paintingOf = (skin) => {
       if (skin.painting === 'none') return null;
+      const own = made.paintings[skin.painting];
+      if (own) return (paintings[skin.painting] ??= Object.assign(painting({ ...own, rgb: readFileSync(join(folder, own.file)) }, { firstRowOnTop: false }), { name: `painting${Object.keys(paintings).length}` }));
       const key = skin.painting === 'plait' ? 'plait' : (laid[skin.paint] ?? laid.Stone).picture;
       if (!key) return null;
       return (paintings[key] ??= Object.assign(key === 'plait' ? painting({ ...made.plait, rgb: readFileSync(join(folder, 'plait.rgb')) }, { firstRowOnTop: false }) : painting(readPng(readFileSync(key)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` }));

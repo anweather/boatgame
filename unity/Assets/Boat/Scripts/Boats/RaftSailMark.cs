@@ -83,7 +83,7 @@ public static class RaftSailMark
         }
     }
 
-    public static IEnumerable<(string look, Vector2 a, Vector2 b, Vector2 c, Vector2 e)> OnSail(int mark)
+    public static IEnumerable<(string look, Vector2 a, Vector2 b, Vector2 c, Vector2 e)> OnSail(int mark, int fine = 1)
     {
         static Vector2 On(Vector2 m) => new(Mathf.Clamp(0.5f + m.x * MarkSize / RaftKeeps.Wide, 0f, 0.9999f), Mathf.Clamp(MarkHigh + m.y * MarkSize / RaftKeeps.Tall, 0f, 0.9999f));
         var marks = Marks[Mathf.Abs(mark) % Marks.Length];
@@ -92,7 +92,7 @@ public static class RaftSailMark
             var (line, wide, ends, red) = marks[k];
             string look = red ? CityLooks.MarkRed : CityLooks.MarkBlack;
             bool closed = (line[0] - line[line.Length - 1]).sqrMagnitude < 1e-6f;
-            var points = Rounded(line, line.Length > 8 ? 2 : 4);
+            var points = Rounded(line, (line.Length > 8 ? 2 : 4) * fine);
             for (int i = 0; i + 1 < points.Count; i++)
             {
                 Vector2 Side(int n)
@@ -101,7 +101,7 @@ public static class RaftSailMark
                     var way = points[n == last && closed ? 1 : Mathf.Min(n + 1, last)] - points[n == 0 && closed ? last - 1 : Mathf.Max(n - 1, 0)];
                     way = way.normalized;
                     float end = closed ? 1f : Mathf.Min(1f, 0.4f + 0.3f * Mathf.Min(n, last - n));
-                    return new Vector2(-way.y, way.x) * (Mathf.Lerp(wide, ends, n / (points.Count - 1f)) * 0.5f * end * (1f + 0.09f * Off(k * 100 + (closed && n == last ? 0 : n), 60)));
+                    return new Vector2(-way.y, way.x) * (Mathf.Lerp(wide, ends, n / (points.Count - 1f)) * 0.5f * end * (1f + 0.09f * Off(k * 100 + (closed && n == last ? 0 : n / fine), 60) * (fine > 1 ? 0.4f : 1f)));
                 }
                 Vector2 s0 = Side(i), s1 = Side(i + 1);
                 yield return (look, On(points[i] - s0), On(points[i] + s0), On(points[i + 1] + s1), On(points[i + 1] - s1));

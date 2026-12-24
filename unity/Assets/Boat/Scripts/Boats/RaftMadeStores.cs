@@ -9,23 +9,18 @@ public static class RaftMadeStores
         float worn = RaftSea.MatWorn(d.matDays);
         var m = RaftSteps.Mat;
         float Lay(float x, float z) => 0.012f + 0.35f * Mathf.Min(0f, TheRaft.Top(x, 0.09f)) + 0.004f * Mathf.Sin(z * 17f);
-        const int strips = 5, along = 16;
-        float wide = (m.hi.x - m.lo.x) / strips, end = (m.hi.z - m.lo.z) * 0.02f * (1f + 2f * worn);
-        for (int k = 0; k < strips; k++)
-            for (int j = 0; j < along; j++)
-            {
-                float z0 = Mathf.Lerp(m.lo.z + end, m.hi.z - end, j / (float)along), z1 = Mathf.Lerp(m.lo.z + end, m.hi.z - end, (j + 1) / (float)along), x0 = m.lo.x + wide * k, middle = (z0 + z1) * 0.5f;
-                bool trodden = U(300 + k * along + j, 1) < worn * (k is > 0 and < 4 ? 0.9f : 0.4f) * (middle < 0.2f ? 1f : 0.6f);
-                s.Sheet(trodden ? CityLooks.WornMat : CityLooks.DeckMat, (u, v) => new Vector3(x0 + wide * u, Lay(x0 + wide * u, Mathf.Lerp(z0, z1, v)), Mathf.Lerp(z0, z1, v)), 1, 1, wide, z1 - z0);
-            }
-        foreach (float x in new[] { m.lo.x, m.hi.x }) s.Rope(CityLooks.OldRope, 0.016f, 3, new Vector3(x, 0.014f, m.lo.z + end), new Vector3(x, 0.014f, m.hi.z - end));
-        int frays = 18 + Mathf.RoundToInt(worn * 34f);
+        string mat = worn > 0.3f ? CityLooks.RaftMatWorn : CityLooks.RaftMat;
+        float end = (m.hi.z - m.lo.z) * 0.02f * (1f + 2f * worn), wide = m.hi.x - m.lo.x, far = m.hi.z - m.lo.z - 2f * end;
+        float Curl(float u, float v) => 0.012f * Mathf.Pow(Mathf.Abs(2f * v - 1f), 9f) * (0.6f + 0.4f * Mathf.Sin(u * 7f + 9f * v));
+        s.Sheet(mat, (u, v) => new Vector3(m.lo.x + wide * u, Lay(m.lo.x + wide * u, m.lo.z + end + far * v) + Curl(u, v), m.lo.z + end + far * v), 3, 8, wide, far);
+        foreach (float x in new[] { m.lo.x, m.hi.x }) s.Rope(CityLooks.OldRope, 0.022f, 3, new Vector3(x, 0.016f, m.lo.z + end), new Vector3(x, 0.014f, m.hi.z - end));
+        int frays = 8 + Mathf.RoundToInt(worn * 34f);
         for (int i = 0; i < frays; i++)
         {
             bool aft = i % 2 == 0;
-            float x = Mathf.Lerp(m.lo.x, m.hi.x, U(i, 2)), z = aft ? m.lo.z + end : m.hi.z - end, far = (0.03f + 0.07f * worn) * (0.5f + U(i, 3));
+            float x = Mathf.Lerp(m.lo.x, m.hi.x, U(i, 2)), z = aft ? m.lo.z + end : m.hi.z - end, frayed = (0.03f + 0.07f * worn) * (0.5f + U(i, 3));
             var root = new Vector3(x, 0.014f, z);
-            s.Leaf(CityLooks.WornMat, root, root + new Vector3(Off(i, 4) * 0.03f, -0.005f, (aft ? -far : far)), Vector3.right, 0.012f, Vector3.up);
+            s.Leaf(mat, root, root + new Vector3(Off(i, 4) * 0.03f, -0.005f, aft ? -frayed : frayed), Vector3.right, 0.009f, Vector3.up);
         }
         Chest(s);
     }
@@ -81,7 +76,7 @@ public static class RaftMadeStores
                 s.Add(CityLooks.Log, BuiltParts.Shape.Hewn, new Vector3(x, y, -1.2f), new Vector3(thick, thick, 1.4f), Quaternion.Euler(0f, 1.5f, 0f));
         void Sack(float x, float y, float z, float wide, float high, float turn, string look)
         {
-            s.Round(look, new Vector3(x, y, z), Quaternion.Euler(0f, turn, 0f), new[] { (0f, wide * 0.36f), (high * 0.14f, wide * 0.5f), (high * 0.55f, wide * 0.5f), (high * 0.8f, wide * 0.27f), (high * 0.86f, wide * 0.12f), (high, wide * 0.2f) }, 8);
+            s.Round(look, new Vector3(x, y, z), Quaternion.Euler(0f, turn, 0f), new[] { (0f, wide * 0.36f), (high * 0.14f, wide * 0.5f), (high * 0.55f, wide * 0.5f), (high * 0.8f, wide * 0.27f), (high * 0.86f, wide * 0.12f), (high, wide * 0.2f) }, 10);
             s.Turn(CityLooks.OldRope, new Vector3(x, y + high * 0.86f, z), Vector3.right, Vector3.forward, wide * 0.24f, wide * 0.24f, 0.014f, 6, 3);
         }
         Basket(s, new Vector3(0.9f, floor, -0.56f), 0.27f, 0.19f);
@@ -98,14 +93,14 @@ public static class RaftMadeStores
 
     static void Jar(RaftSkins s, Vector3 at, float wide, float high)
     {
-        s.Round(CityLooks.Clay, at, Quaternion.identity, new[] { (0f, wide * 0.3f), (high * 0.3f, wide * 0.5f), (high * 0.6f, wide * 0.46f), (high * 0.85f, wide * 0.22f), (high, wide * 0.27f) }, 9);
+        s.Round(CityLooks.Clay, at, Quaternion.identity, new[] { (0f, wide * 0.3f), (high * 0.3f, wide * 0.5f), (high * 0.6f, wide * 0.46f), (high * 0.85f, wide * 0.22f), (high, wide * 0.27f) }, 10);
         s.Round(CityLooks.OldSail, at + Vector3.up * high, Quaternion.identity, new[] { (0f, wide * 0.29f), (0.02f, wide * 0.24f), (0.03f, 0f) }, 8);
     }
 
     static void Basket(RaftSkins s, Vector3 at, float wide, float high)
     {
-        s.Round(CityLooks.Mat, at, Quaternion.identity, new[] { (0f, wide * 0.4f), (high, wide * 0.5f) }, 9);
-        s.Turn(CityLooks.WornMat, at + Vector3.up * high, Vector3.right, Vector3.forward, wide * 0.98f, wide * 0.98f, 0.025f, 9, 3);
+        s.Round(CityLooks.RaftMatWorn, at, Quaternion.identity, new[] { (0f, wide * 0.38f), (high * 0.5f, wide * 0.5f), (high, wide * 0.49f) }, 12);
+        s.Turn(CityLooks.OldRope, at + Vector3.up * high, Vector3.right, Vector3.forward, wide * 0.98f, wide * 0.98f, 0.025f, 9, 3);
         for (int i = 0; i < 4; i++) s.Round(CityLooks.OldLog, at + new Vector3(0.06f * Mathf.Cos(i * 1.7f), high * 0.8f, 0.06f * Mathf.Sin(i * 1.7f)), Quaternion.Euler(20f * i, 0f, 30f), new[] { (0f, 0.02f), (0.04f, 0.06f), (0.1f, 0.055f), (0.13f, 0.01f) }, 6);
     }
 }
