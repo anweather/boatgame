@@ -151,6 +151,17 @@ public class StiltQuarterTests
     }
 
     [Test]
+    public void AHouseMadeASecondTimeDrawsWhatItDrewTheFirst()
+    {
+        static string Drawn(KitRecipe r) => $"{string.Join(", ", r.grown.Select(g => $"{g.look} {g.vertices.Count} {g.normals.Count} {g.uvs.Count} {g.triangles.Sum(t => (long)t)}"))}; {r.ladders.Count} ladders, {r.climbs.Count} climbs, {r.canopies.Count} canopies, {r.placedInside.Count} placed inside, {r.within.Count} within, {r.inside.Count} inside, {r.marks.Count} marks, doors to {string.Join(", ", r.Leaves.Select(l => l.opens))}";
+        foreach (var (b, _, _) in StiltGround.Plan.buildings)
+        {
+            var first = Drawn(Made(b));
+            Assert.AreEqual(first, Drawn(Made(b)), $"{b.kit} of {b.household.name}");
+        }
+    }
+
+    [Test]
     public void EveryBuildingStandsInTheMudAndTheTideMovesOnlyWhatFloats()
     {
         var high = StiltGround.Plan.buildings;

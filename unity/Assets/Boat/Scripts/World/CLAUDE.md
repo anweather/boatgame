@@ -5,7 +5,7 @@ The floor every other module stands on (T111, R17): the world's size and wrap, t
 `Shared`), the sounds asked for by name (`Sounds`), the chance moments, the city names, the menu's rows (`MenuRows`).
 It is not the weather, the sea or anything drawn: only what everything may use.
 
-- **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Sounds` (a sound by name, the sound
+- **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Hums` (a person's murmur, answered by the sound), `PlacesTold` (what an island is called, filled by the chart), `Sounds` (a sound by name, the sound
   module answers), `MenuRows` (a module adds its row, the menu reads them), the hull's water contract (`WaterFaces.cs`, R29: `IWaterSurface`,
   `IBreakingWater`, a gale's `BreakingWater`; the sea answers it, `HullWater` asks it), the home lane's city (`LaneFaces.cs`, R35:
   `INearestCity`; the made islands' `NearestCity` answers it, `HomeLane` asks it), the fire's looks (`FireLooks`, I26b: the
@@ -14,6 +14,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   chemistry shows them, the ground and the grass read them), the wind over the land (`WindOverLand`, I33: the sea's wind,
   filled by `SeaFacesFilled`; the valley isle's chemistry asks, its fire running downwind), the rogue waves
   running (`FreakWaves.Running` and `RaiseAgain`, #1582: the meteors' module fills them, the menu saves and loads through them).
+- **Whales (#1502):** `GreatBacks` (a harpoon asks whether it struck a great creature; life answers), `WhaleHeard` (their sounds' names, loudness and lateness), `Shared.WhaleTurnedTold` and `WhaleStruckTold` (the network tells, life hears).
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
@@ -98,3 +99,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   the waiting thread. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
+- **The light through a leaf (#1122, off by default):** `-leaf-light [s]` (`LeafLight.cs`, plain, `core/Tests.World/LeafLightTests.cs`, which also holds the shader's numbers to these;
+  `LeafLightShown` writes `_LeafLight` from `Sky`'s true sun). `Shaders/LeafLight.hlsl` is the one file every shader of a leaf includes (`ForestTree`, `Palm` and `PalmStand` by `PalmLeaf.hlsl`,
+  `Grass`, `Land` for the meadow past the blades, `Kit` for the flame tree). What it adds is nothing at all looking away from the sun by day. `Shaders/LeafShadow.hlsl` keeps the shadow URP's
+  lighting looked up, so a leaf URP lights never reads the shadow map twice: include it before URP's lighting. Why plants were black at dusk: once the sun is down a face turned down gets a tenth of the
+  sky's light a face turned up does, and nothing came through; and `_FootLight`, the shade under a wood by day, cut it again. A leaf now takes the sky behind it and `LeafSkyShare`, from the sun 3 degrees up to 2 under.

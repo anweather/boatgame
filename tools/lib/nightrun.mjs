@@ -1,9 +1,10 @@
-// How a night runs and what its reds mean (#1551, tools/make/nightly.mjs): the stages in turn, each given the Editor and the build it needs or said not to have run; then every red check once more, alone, after everything else; for another branch's run, what is red twice once on develop too; and the settling of it: failed at random (a line in flakes.txt, an issue at three in 14 days), known already (counted the first night only), or red.
+// How a night runs and what its reds mean (#1551, tools/make/nightly.mjs): the stages in turn, each given the graphics lock, the Editor and the build it needs (the lock let go before a stage with no Unity in it, #1669) or said not to have run; then every red check once more, alone, after everything else; for another branch's run, what is red twice once on develop too; and the settling of it: failed at random (a line in flakes.txt, an issue at three in 14 days), known already (counted the first night only), or red.
 import path from 'node:path';
 import { rowsOf } from './nightly.mjs';
 import { stagesFor, whyNotRun } from './nightstages.mjs';
 
 export const againMinutes = 90;
+export const lockWaitMinutes = 60;
 export const flakeDays = 14;
 export const flakesForIssue = 3;
 
@@ -23,17 +24,47 @@ export function editorKeeper({ open, close }) {
   };
 }
 
-export async function runStages(stages, { step, editor, hasBuild, minutesLeft = () => Infinity }) {
+export function lockKeeper({ take, release, now = Date.now, waitMinutes = lockWaitMinutes }) {
+  const spans = [];
+  let from = null, waited = 0;
+  return {
+    get held() { return from !== null; },
+    get spans() { return from === null ? [...spans] : [...spans, { from, to: null }]; },
+    async want(mostMinutes = Infinity) {
+      if (from !== null) return null;
+      const asked = now();
+      const got = await take(Math.max(0, Math.min(mostMinutes, waitMinutes - waited)));
+      waited += (now() - asked) / 60000;
+      if (!got) return 'waited for the graphics lock past its deadline';
+      from = now();
+      return null;
+    },
+    free() {
+      if (from === null) return;
+      release();
+      spans.push({ from, to: now() });
+      from = null;
+    },
+  };
+}
+
+export async function runStages(stages, { step, editor, lock = null, hasBuild, minutesLeft = () => Infinity }) {
   const done = {};
   const noBuild = () => {
     if (done.build) return done.build.notRun ? 'the build did not run' : done.build.code === 0 ? null : 'the build failed';
     return hasBuild() ? null : 'there is no build';
   };
   for (const s of stages) {
-    const left = minutesLeft();
+    if (!s.unity && lock?.held) { await editor.want('closed'); lock.free(); }
+    let left = minutesLeft();
     let why = left < 1 ? 'no time left' : s.build ? noBuild() : null;
     if (!why && s.after && done[s.after]?.notRun) why = done[s.after].notRun;
     why ??= s.busy?.() ?? null;
+    if (!why && s.unity && lock) {
+      why = await lock.want(left);
+      left = minutesLeft();
+      if (!why && left < 1) why = 'no time left';
+    }
     why ??= await editor.want(s.editor ?? null);
     if (why) { done[s.key] = { code: null, text: '', minutes: 0, notRun: why }; continue; }
     const r = await step({ ...s, minutes: Math.min(s.minutes, left) });
@@ -43,14 +74,14 @@ export async function runStages(stages, { step, editor, hasBuild, minutesLeft = 
   return done;
 }
 
-export async function runNight({ out, list, wanted = () => true, step, editor, hasBuild, judge, develop = null, now = Date.now, mostMinutes = againMinutes }) {
-  const steps = await runStages(list({ out }).filter((s) => wanted(s.step)), { step, editor, hasBuild });
+export async function runNight({ out, list, wanted = () => true, step, editor, lock = null, hasBuild, judge, develop = null, now = Date.now, mostMinutes = againMinutes }) {
+  const steps = await runStages(list({ out }).filter((s) => wanted(s.step)), { step, editor, lock, hasBuild });
   const first = judge(out, steps);
   const reds = rowsOf(first).filter((r) => r.state === 'failed' && r.stages);
   if (!reds.length) return { steps, first, second: null, third: null };
   const end = now() + mostMinutes * 60000;
   const again = path.join(out, 'again');
-  const second = judge(again, await runStages(stagesFor(reds, (o) => list({ out: again, ...o })), { step, editor, hasBuild, minutesLeft: () => (end - now()) / 60000 }));
+  const second = judge(again, await runStages(stagesFor(reds, (o) => list({ out: again, ...o })), { step, editor, lock, hasBuild, minutesLeft: () => (end - now()) / 60000 }));
   const held = rowsOf(second).filter((r) => r.state === 'failed' && reds.some((x) => x.name === r.name));
   if (!develop || !held.length) return { steps, first, second, third: null };
   const there = path.join(out, 'develop');
@@ -58,7 +89,7 @@ export async function runNight({ out, list, wanted = () => true, step, editor, h
   editor.forget();
   try {
     await develop.go();
-    const third = judge(there, await runStages(stagesFor(held, (o) => list({ out: there, ...o }), { rebuild: true }), { step, editor, hasBuild }));
+    const third = judge(there, await runStages(stagesFor(held, (o) => list({ out: there, ...o }), { rebuild: true }), { step, editor, lock, hasBuild }));
     return { steps, first, second, third };
   } catch (e) {
     return { steps, first, second, third: null, developFault: String(e?.message ?? e).split('\n')[0] };

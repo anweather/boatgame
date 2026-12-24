@@ -4,9 +4,9 @@ using UnityEngine;
 // Timber and resin from the forest island (B152), as numbers: where each timber log lies (beside its windfall on the logs' slope above the cove), how fast its holders go (one drags it slowly, two lift it, swimming with it), where it sits between their hands or trails behind one, the line it is towed astern on, the resin a resin tree gives (counted on the flax's list of pulls), and the village's shore it is brought to. Plain arithmetic for the core; LooseThings and Tow use it in play.
 public static class Haul
 {
-    public const int FirstTimber = 70, MostTimber = ForestTrees.MostLogs, ResinFirst = 1000, ResinLumps = 3;
+    public const int FirstTimber = 70, MostTimber = ForestTrees.MostLogs, ResinFirst = 1000, ResinLumps = 3, NutFirst = 20000;
     public const float TimberLength = 6f, TimberRadius = 0.3f, TimberMass = 240f, ResinMass = 0.4f, ResinSize = 0.14f;
-    public const float FishLength = 0.48f, FishThick = 0.12f, FishMass = 1.3f;
+    public const float FishLength = 0.48f, FishThick = 0.12f, FishMass = 1.3f, NutMass = 1.5f;
     public const float Dragged = 0.3f, Lifted = 0.75f, SwumWith = 0.6f, ApartMost = 3f, TakeReach = 1.6f;
     public const float TowLine = 5f, TiesWithin = 3f, LineStiff = 3000f, LineDamp = 900f, LineFar = 30f;
     public const int Samples = 8;
@@ -25,11 +25,13 @@ public static class Haul
         return holders >= 2 ? Lifted : Dragged;
     }
 
-    public static bool IsResin(int stand) => stand >= ResinFirst;
+    public static bool IsResin(int stand) => stand >= ResinFirst && stand < NutFirst;
+
+    public static bool IsNut(int stand) => stand >= NutFirst;
 
     public static int ResinStand(int tree) => ResinFirst + tree;
 
-    public static int Lumps(int stand, int bundles) => IsResin(stand) ? ResinLumps : bundles;
+    public static int Lumps(int stand, int bundles) => IsNut(stand) ? 1 : IsResin(stand) ? ResinLumps : bundles;
 
     public static List<Lying> Timber(IslandPlan plan, List<ForestTrees.Tree> windfalls)
     {

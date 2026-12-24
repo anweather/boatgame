@@ -1,0 +1,22 @@
+/* The numbers' drawer at the page's right side (drawer.js). */
+#drawer { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); overflow: auto; padding: 12px 14px 60px; box-sizing: border-box; background: #14181ff2; color: #f2ecdf; font: 14px/1.4 system-ui, sans-serif; display: none; text-align: left; }
+.drawn #drawer { display: block; }
+#drawer h2 { margin: 0 0 8px; font-size: 17px; }
+#drawer > input[type=search] { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+#drawer label { display: block; margin: 6px 0; opacity: 0.8; }
+#drawer-said { min-height: 1.4em; margin: 4px 0; color: #bfe3c0; }
+#drawer-said.bad { color: #ffb59a; white-space: pre-wrap; }
+#drawer summary { cursor: pointer; font-weight: 600; margin-top: 10px; }
+#drawer .says { margin: 4px 0 8px; font-size: 12px; opacity: 0.7; }
+#drawer .number { display: grid; grid-template-columns: 1fr 74px 48px 48px; gap: 2px 6px; align-items: center; padding: 5px 0; border-top: 1px solid #ffffff1c; }
+#drawer .number[hidden], #drawer details[hidden] { display: none; }
+#drawer .name { overflow-wrap: anywhere; }
+#drawer .number input { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; margin: 0; }
+#drawer .number input[type=range] { grid-column: 1 / -1; grid-row: 2; height: 22px; }
+#drawer .number button, #drawer-knob { font: inherit; padding: 2px 4px; border: 0; border-radius: 5px; background: #f2ecdf; color: #14181f; cursor: pointer; }
+#drawer .number button:disabled { opacity: 0.25; }
+#drawer .turned .name { color: #ffd27a; }
+#drawer .kept .name { color: #a7e3a8; }
+#drawer .idle { opacity: 0.55; }
+#drawer-knob { font: 14px/1.4 system-ui, sans-serif !important; position: fixed; z-index: 51; right: 12px; bottom: 12px; padding: 8px 12px; }
+.drawn #drawer-knob { right: min(396px, calc(100vw - 90px)); }

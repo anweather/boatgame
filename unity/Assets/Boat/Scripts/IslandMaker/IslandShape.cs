@@ -311,7 +311,7 @@ public sealed class IslandShape
     {
         if (site == null || !site.Reaches(p)) return OwnHeight(p, out inland, out lake);
         float h = site.Keeps(p) ? site.SiteHeight(p) : site.Blended(p, q => OwnHeight(q, out _, out _));
-        inland = Inland(p, out _);
+        inland = site.Inland(p, Inland(p, out _));
         inland = h < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
         lake = false;
         return h;
@@ -532,6 +532,7 @@ public sealed class IslandShape
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
         if (slope > CliffSlope) return IslandGround.Cliff;
+        if (site != null && site.Wet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)

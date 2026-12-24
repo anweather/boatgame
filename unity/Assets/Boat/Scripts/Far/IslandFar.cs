@@ -7,12 +7,16 @@ public static class IslandFar
     public const float Step = 4f, CrownDip = 2.5f, Canopied = 2f, LowestCrown = 2.5f, DryFrom = 0.1f;
     public static readonly Color Sand = new(0.62f, 0.56f, 0.42f), Grass = new(0.16f, 0.26f, 0.09f), Dry = new(0.36f, 0.35f, 0.18f), Rock = new(0.3f, 0.29f, 0.26f), Palms = new(0.06f, 0.12f, 0.035f), PalmsLit = new(0.1f, 0.18f, 0.05f);
 
+    public delegate ForestFar.Shape Remade(IslandSeen plan, ForestFar.Shape shape);
+
+    public static Remade Own;
+
     public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
     {
         var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed));
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
-        return shape;
+        return Own?.Invoke(plan, shape) ?? shape;
     }
 
     public static List<ForestFar.Top> Crowns(List<IslandSeen.Palm> palms)
@@ -21,7 +25,7 @@ public static class IslandFar
         foreach (var p in palms)
         {
             var c = p.Crown;
-            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = CrownDip });
+            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = p.dip > 0f ? p.dip : CrownDip, leaf = p.leaf });
         }
         return tops;
     }

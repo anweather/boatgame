@@ -79,8 +79,9 @@ public sealed class TownLight
     public readonly List<Group> groups = new(), wider = new();
     public readonly List<KitHome> homes = new();
     public readonly List<KitShapes>[] shapes;
-    readonly int sightMost;
     const int Together = 48;
+
+    public readonly int sightMost;
 
     public TownLight(SettlementPlan plan, Func<float, float, float> height, int sightMost = SightMost)
     {
@@ -104,7 +105,7 @@ public sealed class TownLight
         var thinner = new KitThin[things.Count];
         foreach (var t in things) _ = t.recipe.Leaves;
         if (things.Count > 0) _ = height(things[0].corner.x, things[0].corner.z);
-        System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
+        LowWork.For(0, lots.Count, n =>
         {
             for (int l = 0; l < count; l++) shapes[l][n] = new KitShapes();
             for (int i = lots[n].from; i < lots[n].to; i++)
@@ -124,9 +125,9 @@ public sealed class TownLight
                 thinner[order[i]] = thin.Crowned ? new KitThin(r, true, Under) : thin;
             }
         });
-        var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost, lots, order, shapes[count - 1]);
+        var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost * sightMost / SightMost, lots, order, shapes[count - 1]);
         for (int i = 0; i < things.Count; i++) made[i, count - 1] = sea[i];
-        var far = Fitted(thinner, Far, FarMost, lots, order, new List<KitShapes>(new KitShapes[lots.Count]));
+        var far = Fitted(thinner, Far, FarMost * sightMost / SightMost, lots, order, new List<KitShapes>(new KitShapes[lots.Count]));
         for (int i = 0; i < things.Count; i++)
         {
             var (r, corner, turn, mirrored, _) = things[i];
@@ -230,7 +231,7 @@ public sealed class TownLight
         for (int tries = 0; tries < 24; tries++, by = by.Looser(Loosened))
         {
             var now = by;
-            System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
+            LowWork.For(0, lots.Count, n =>
             {
                 shapes[n] = new KitShapes();
                 for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(now, shapes[n]);

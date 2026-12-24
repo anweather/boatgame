@@ -73,12 +73,21 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
+(`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
+drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five
+cities' instruments), in a place by `Echoes`; the clips are `SongRecipes.All`, asked for by name through
+`AskedRecipes.Played`. The storm's own sounds and how loud each is by its hour are `StormHeard` (`At(StormShape, since)`),
+not wired to anything yet. `node tools/sound/sound.mjs song` makes the pieces to listen to, the score and the storm's
+table; `core/Tests.Sound/SongTests`, `StormHeardTests`. What each is, costs and lacks:
+`../../../../../docs/research/sound/song-and-storm/README.md`.
 **A town's own sounds, -town-sound (off by default; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
 is heard, at most twelve, from the town's plain file and clips (`Assets/Resources/TownSound/`, public-domain recordings, credits
 in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its rooms and caps (`TownHeard.Here`,
-`CapTownInWorld`). `TownHearing` is plain and has a twin in the browser (`tools/walk-page/page/sound.js`): change both, then
+`CapTownInWorld`). `TownHearing` is plain, and the browser hears by it too (`tools/walk-page/page/sound.js` through `rules.js`: `docs/work/one-set-of-rules.md`): after a change `node tools/walk-code/make.mjs`, then
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
+The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
 
 ## As a module (R25)
 
@@ -146,7 +155,7 @@ when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`
     lie between the ears and the breaking water (`Sounds.LandBetween`, `CityScene.LandBetween`: ground over the sea by
     `LandOver` 0.5 m, read every `ShelterStep` 4 m along the line), and the surf halves each `Sounds.ShelterHalves`
     (10 m) of land past `ShelterFrom` (15 m) (`Sounds.Shelter`, looked at with the breaking water every 0.5 s);
-    elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
+    the town in the caps the same (`CapTownGround.LandBetween`), and there a step sounds of earth or boards by the town's own ground (`TownWalk.GroundOr`); elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
     market, the wall, and the starting beach);
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
     from the seed and the clock, none roosting or sheltering); the colonies are
@@ -248,3 +257,21 @@ On the listener (put there by `SeaSound` with the dulling under water).
 - ten seconds of the beach, wading knee deep and the storm as wav files, for
   a person to listen to, each with its level and spectrum
   (`SoundCheck.BandsOfWav`).
+
+**The murmur of people talking (#1567):** `HumMade` (plain, `core/Tests.Sound/HumMadeTests`) hums a line (`World/Hums`: its notes, its mouth) from numbers:
+folds that open and shut with jitter, five throat resonances sliding from vowel to vowel, a nose, half-shut lips, breath. The pitch leans on one word a
+sentence, sinks through it and drops at its end, or climbs for a question. About 10 ms a line, on a worker. `HumsHeard` plays it from the speaker's mouth,
+1.55 to 14 m (`HumRoom`), dulled behind something solid; for the one talked to (`Hums.TalkedTo`) the surf, wash, wind and leaves go 3 dB down; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
+bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writes the ten manners and three of home.
+
+## Wind in the woods (#202)
+
+On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`' four voices from `WoodRecipes`' loops
+(24 s each, made on another thread the first time a crew comes near such an island; about 8 MB as floats), each as loud as
+what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
+`node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.
+
+## The whale (#1502)
+
+`WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and
+how late a sound comes are `World/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.

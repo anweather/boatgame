@@ -4,13 +4,15 @@
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
 - **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `HomeGrownInPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: the Evening Door's rock painted; only the sea bench reads it yet), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `HomeGrownInPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Files by job (R45):** `Village` is one class in four files: `Village.cs` (its fields, `Start`, the levels, `Update`), `VillageDock.cs`
   (the dock and what stands by it), `VillageHuts.cs` (the huts, the smokehouse, their rooms and light) and `VillageFires.cs` (the fire,
   sparks, smoke, the torches' glow); `LooseThings` in five: `LooseThings.cs` (keeping: each thing's state, resting, `Tick`, `Burn`),
   `LooseThingsMade.cs` (making each kind), `LooseThingsTimber.cs` (hauling and towing timber), `LooseThingsHands.cs` (carrying, looking,
   taking and letting go) and `LooseThingsShared.cs` (`LooseShared`, following the host, the save). A change goes in the file of its job;
   a new job gets a file of its own, each under 600 lines.
+- **A floor over a head (`HighFloors`):** the player's look for its ground begins 3 m over its feet, so an upper floor's collider is listed
+  here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
 - **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
   so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
   shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
@@ -204,6 +206,9 @@ Glossary: the start, starting island, starting wind, first trip's gust, new
 mast, skip point, wash up, lost.
 
 ### How a game begins (`Castaway`, D16)
+
+- With `-cay-made` (off) the starting island is the made cay: `../../../../docs/islands-and-land.md`, "The starting cay made".
+  `Castaway` then lays its parts by `CayPlan` and wakes the player lying down.
 
 - Wrecked on the starting island (`IslandPlan.Wreck`), with logs and a mast
   on the beach to carry to the shallows and lay into a raft. The raft itself
@@ -424,6 +429,10 @@ then the wind comes back as it would. `GLASS` lines in the log.
   (a strewn thing is saved unmoved, and loads lying still).
 - `WASHUP` lines in the log: what was held, what lost, and each strewn thing's
   place, its distance from where come to and its height above the sea.
+
+- **A beach fire (#1662, `BeachFire`, `-beach-fire`, off; plain rules only, nothing in play reads it yet):** three pieces of
+  driftwood laid within a metre, two rubbed until they catch, what they burn and how far the glow and the smoke are seen
+  (`core/Tests.Land/BeachFireTests`; `docs/research/experiments/1662-finding-each-other/`).
 
 Checks:
 
@@ -841,6 +850,9 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   (`facing`), sitting or lying (`pose`), on an edge (`Edge`, the legs over it), how many it takes (`takes`).
   `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
   (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
+- **How far the village's fire lights** is its homes' to say (`IVillageHomes.Bonfire`): `BonfireLight.TightPool`, 8 m, as it was; `WholeGathering`, 18 m
+  and five times as bright, where the made village stands (`-home-village-made`), whose sail house also stands over the loom in place of the old
+  shelter (`CoversTheLoom`).
 - **The long houses' beds (C149):** where the starting village's homes are laid (`VillageHomes.Laid`, filled by the
   city's `HomeVillageDrawn`), each long house is a `VillageRoom` (`IVillageHomes.Rooms`: its floor, turn, walls' half
   sizes, its hearth or lamp corner and its beds); a bed is a sleeping mat its household sleeps on (`HomeVillagePlan.Beds`:
@@ -917,3 +929,8 @@ of the class's own name, does the Unity work:
   `Moulds.cs`.
 
 A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClock`) goes in its Unity half.
+
+**An ordinary island's plants** (#202, `-island-plants`): `Raising/IslandPlantsStep` lays, raises and draws them, `IslandPlantStand`
+by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
+the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
+- **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.

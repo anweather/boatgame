@@ -436,7 +436,7 @@ public static class ChalkParts
 
     public static void Barrel(KitRecipe r, Vector3 foot, float wide, float high, string look = Oak) => SmallThings.Barrel(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, look, Iron);
 
-    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string full = null) => SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, Ash, DarkOak, full);
+    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string full = null) => r.Handled(wide < HandWords.CarriedMost ? HandWords.Basket : null, () => SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, Ash, DarkOak, full));
 
     public static void TwoSided(Grown g, int across, int along, Func<int, int, Vector3> point, string look, float thick = 0.04f)
     {
@@ -473,6 +473,7 @@ public static class ChalkParts
 
     public static float Flight(KitRecipe r, Vector3 foot, Vector3 head, float wide, string tread = Oak, string side = DarkOak, bool solid = false, float thick = 0.06f)
     {
+        r.ladders.Add((foot, head, wide));
         r.Begin(KitPart.Stair, tread);
         float rise = head.y - foot.y;
         int n = Mathf.Max(2, Mathf.CeilToInt(rise / 0.205f));

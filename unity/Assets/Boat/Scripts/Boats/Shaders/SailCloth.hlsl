@@ -1,9 +1,10 @@
-// A sail's cloth painted over its whole face (C180, C181, BoatRig's sails, _SailMetres from its renderer: its width and height in metres, its kind, its panels' width): a canvas sail as bolts of cloth sewn side by side down the sail with double-stitched seams, each bolt its own shade, a tabling round its edges, two reef bands with their eyelets and patches at its clews; a woven sail as strips of plaited mat sewn across; both weathered, sun-bleached at the head, stained and darker toward the foot, streaked where rain ran down from the yard, flecked with mildew; a canvas sail warm buff, its seams a broad shadow that still reads from 20 m, here and there a patch of older or newer cloth stitched on; the mat plaited of over-and-under straw strands, each strip's weave turned the other way so the strips read as chevrons from afar. A furled sail or anything else in the sail's material, with no _SailMetres, keeps its texture.
+// A sail's cloth painted over its whole face (C180, C181, BoatRig's sails, _SailMetres from its renderer: its width and height in metres, its kind, its panels' width): a canvas sail as bolts of cloth sewn side by side down the sail with double-stitched seams, each bolt its own shade, a tabling round its edges, two reef bands with their eyelets and patches at its clews; a woven sail as strips of plaited mat sewn across; both weathered, sun-bleached at the head, stained and darker toward the foot, streaked where rain ran down from the yard, flecked with mildew; a canvas sail warm buff, its seams a broad shadow that still reads from 20 m, here and there a patch of older or newer cloth stitched on; the mat plaited of over-and-under straw strands, each strip's weave turned the other way so the strips read as chevrons from afar. A furled sail or anything else in the sail's material, with no _SailMetres, keeps its texture. A picture may be soaked into the cloth (_SailMark: the raft's mark, the ship's patches, bolts and greylag): _SailMarked says how much of its height the cloth shows, from the head, and is below zero where the cloth's port edge has gone over to starboard; _SailStained lets the sun behind the cloth take the picture's colour.
 #ifndef BOAT_SAIL_CLOTH_INCLUDED
 #define BOAT_SAIL_CLOTH_INCLUDED
 
 float4 _SailMetres;
 float _SailMarked;
+float _SailStained;
 TEXTURE2D(_SailMark); SAMPLER(sampler_SailMark);
 
 float SailHash(float2 p)
@@ -19,6 +20,7 @@ float SailNoise(float2 p)
 }
 
 static float sailBlur = 0.0;
+static half3 sailStain = half3(1, 1, 1);
 
 float SailBand(float d, float half)
 {
@@ -95,7 +97,7 @@ half3 SailThrough(float3 positionWS, float3 normalWS)
     if (_SailMetres.x <= 0.0) return half3(0, 0, 0);
     Light sun = GetMainLight(TransformWorldToShadowCoord(positionWS));
     half behind = saturate(dot(-normalize(normalWS), sun.direction));
-    return _BaseColor.rgb * half3(0.95, 0.82, 0.6) * sun.color * behind * sun.shadowAttenuation * 0.3;
+    return _BaseColor.rgb * sailStain * half3(0.95, 0.82, 0.6) * sun.color * behind * sun.shadowAttenuation * 0.3;
 }
 
 void ApplySailCloth(float2 uv, inout SurfaceData s)
@@ -124,11 +126,13 @@ void ApplySailCloth(float2 uv, inout SurfaceData s)
     c *= 1.0 - 0.3 * patchStitch - 0.1 * inPatch * (1.0 - smoothstep(0.0, 0.03 + sailBlur, min(toPatch.x, toPatch.y)));
     c = lerp(c, c * half3(1.04, 1.04, 1.06), 0.5 * bleach);
     c *= 1.0 - 0.4 * mildew;
-    [branch] if (_SailMarked > 0.0)
+    [branch] if (_SailMarked != 0.0)
     {
-        half4 mark = SAMPLE_TEXTURE2D(_SailMark, sampler_SailMark, uv);
+        float2 inPicture = float2(_SailMarked < 0.0 ? 1.0 - uv.x : uv.x, 1.0 - (1.0 - uv.y) * abs(_SailMarked));
+        half4 mark = SAMPLE_TEXTURE2D(_SailMark, sampler_SailMark, inPicture);
         float worn = 0.93 - 0.3 * smoothstep(0.45, 0.9, SailNoise(m * 7.0)) * SailNoise(m * float2(60.0, 60.0));
         c = lerp(c, mark.rgb * (0.35 + 0.95 * dot(c, half3(0.3, 0.6, 0.1))), mark.a * worn);
+        sailStain = lerp(half3(1, 1, 1), mark.rgb, mark.a * worn * _SailStained);
     }
     s.albedo = s.albedo * 0.0 + _BaseColor.rgb * 0.92 * c;
     s.smoothness = min(s.smoothness, 0.12);

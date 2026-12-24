@@ -143,6 +143,8 @@ public partial class Sailor
         float speed = SailorSums.AfootSpeed(Swimming, Hauls, swimSpeed, Running && Carrying == 0, swimsHard, WashUp.Slowest, Weary, landSpeed, RunsBy, Going, Rest.Pace(Pose), wadeSpeed, depth);
         if (!InAir) fly = heading * speed + Staggered(dt);
         var step = fly * dt;
+        if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
+        if (town && UpALadder(move, step, dt)) return;
         if (town && !Swimming)
         {
             stroke = SailorDeeds.Stroked(stroke, step, false);

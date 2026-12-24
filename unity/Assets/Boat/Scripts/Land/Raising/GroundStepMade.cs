@@ -14,6 +14,7 @@ public sealed partial class GroundStep : RaisingStep
         public Vector4[] farLooks, farOvers;
         public GroundTiles.Tile[] tiles;
         public FineGround skin;
+        internal Vector4[] skinLooks, skinOvers;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -47,7 +48,7 @@ public sealed partial class GroundStep : RaisingStep
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
         var made = plan.made;
-        var areasOf = IslandPlan.FineAreasOf;
+        System.Func<IslandPlan, System.Collections.Generic.List<FineArea>> areasOf = plan.laid is IWorkedLand worked ? p => worked.Fine(p.centre) : IslandPlan.FineAreasOf;
         var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
         island.looks = made != null ? new Vector4[n * n] : null;
         island.overs = made != null ? new Vector4[n * n] : null;
@@ -67,6 +68,7 @@ public sealed partial class GroundStep : RaisingStep
         }
         if (made == null) GridRows.Each(n, Row);
         else for (int j = 0; j < n; j++) Row(j);
+        BrokenCliffsStep.Under(island);
         GridRows.Each(n, j =>
         {
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
@@ -75,9 +77,17 @@ public sealed partial class GroundStep : RaisingStep
         var areas = laying?.Result;
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
+        if (g.skin != null && made != null)
+        {
+            g.skinLooks = new Vector4[g.skin.verts.Length];
+            g.skinOvers = new Vector4[g.skin.verts.Length];
+            for (int k = 0; k < g.skinLooks.Length; k++) g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]);
+        }
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
         var cliffHole = CliffsStep.Hole(island);
+        var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
+        cliffHole ??= brokenHole;
         System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
@@ -103,5 +113,14 @@ public sealed partial class GroundStep : RaisingStep
                 g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
             }
         g.farTris = GroundTiles.Grid(m, m);
+        if (brokenHole == null) return;
+        var far = FarGround.Of(island.heights, n, step, plan.half, brokenHole);
+        g.farTris = far.tris;
+        g.farVerts = far.verts;
+        g.farNormals = System.Array.ConvertAll(far.from, k => island.normals[k]);
+        g.farColors = System.Array.ConvertAll(far.from, k => island.colors[k]);
+        if (made == null) return;
+        g.farLooks = System.Array.ConvertAll(far.from, k => island.looks[k]);
+        g.farOvers = System.Array.ConvertAll(far.from, k => new Vector4(0f, 0f, 0f, island.overs[k].w));
     }
 }

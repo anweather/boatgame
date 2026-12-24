@@ -420,6 +420,40 @@
    "at": [0, 3.6, 0],
    "fov": 74,
    "sun": "18,310"
+  },
+  {
+   "name": "in-play-way",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [-27, -0.7, 29],
+   "at": [0, 6.6, 2.5],
+   "fov": 50,
+   "sun": "44,275"
+  },
+  {
+   "name": "in-play-fifty",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [-34, -0.7, 48],
+   "at": [-0.5, 7, 3],
+   "fov": 40,
+   "sun": "40,340"
+  },
+  {
+   "name": "in-play-fore-deck",
+   "key": "ship-played-furled",
+   "light": "noon",
+   "eye": [1.3, 3.2, 8.7],
+   "at": [-0.6, 1.7, 12.4],
+   "fov": 76
+  },
+  {
+   "name": "in-play-stern-night",
+   "key": "ship-played-furled",
+   "light": "night",
+   "eye": [6.5, -1.1, -35],
+   "at": [0, 0.9, -13],
+   "fov": 33
   }
  ]
 }

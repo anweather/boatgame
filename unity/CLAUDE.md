@@ -13,6 +13,9 @@ holding its code, its shaders (`Shaders/`), its scene parts (`Editor/`) and a
 `Scripts/Sea/`, `Sky/`, `Far/` and `Air/` keep their longer detail in `docs/`
 beside this file.
 
+**Some rules run on the walking page too** (`Murmur`, `TownHearing`, `WordsLaid`, `WordsRoom`, `SolidFolk`, `FolkManners`, `WalkedLine`): after changing
+one, `node tools/walk-code/make.mjs`; how to write a rule for both, and turn its numbers by hand: `../docs/work/one-set-of-rules.md`.
+
 ## Where things are
 
 | Folder | What lives there | Detail |
@@ -52,7 +55,7 @@ beside this file.
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth; `Boat.Life` (R20) | `Assets/Boat/Scripts/Life/CLAUDE.md` |
-| `Scripts/Legend/` | the three creatures of legend that are met (K43 to K45): the giant bird's shadow, the one island's dinosaurs, the unicorn's tracks, as plain sums; an assembly of its own, `Boat.Legend`; not drawn in play yet | `Assets/Boat/Scripts/Legend/CLAUDE.md` |
+| `Scripts/Legend/` | the three creatures of legend that are met (K43 to K45): the giant bird's shadow, the one island's dinosaurs, the unicorn's tracks, as plain sums; an assembly of its own, `Boat.Legend`; the dinosaurs drawn, heard and hunting in play by `Drawn/` (`Boat.LegendDrawn`, `-dinosaurs`, off), the other two not yet | `Assets/Boat/Scripts/Legend/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Look/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers: `Boat.Sound` (R22; its meter is `Measure/SoundMeter`) | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices: `Boat.Net` (R23), sealed, the game reaching it only through its faces (`Peers`, `IMate`, `Shared`, `ISharedBoat`); the two-player runs in `Runs/` (`Boat.NetRuns`), each registered by its flag | `Assets/Boat/Scripts/Net/CLAUDE.md`, `Assets/Boat/Scripts/Net/Runs/CLAUDE.md` |
@@ -76,6 +79,9 @@ node tools/work/lint.mjs             # ends "no errors"
 node tools/check/tour.mjs [quick]     # the scripted run against this machine's kept numbers
 node tools/make/build.mjs; node tools/make/net.mjs <folder> 60   # the build starts, two players
 ```
+
+With no Unity on the machine, or none open: `node tools/check/unity-compile.mjs` compiles all of it as Unity does (the
+Editor, a Windows and a Mac player), and `--shaders` every shader too; run it before a push that touches `unity/`.
 
 Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 

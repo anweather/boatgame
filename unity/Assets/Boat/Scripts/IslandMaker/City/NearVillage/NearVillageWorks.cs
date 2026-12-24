@@ -140,12 +140,17 @@ public sealed class NearVillageWorks : VillageLayer
             r.Add(SolidShape.Cone, CityLooks.SaltWhite, on + Vector3.up * (0.2f + 0.03f * k), new Vector3(0.34f, 0.42f + 0.06f * k, 0.34f), Quaternion.identity);
             r.Add(SolidShape.Smooth, CityLooks.Pandanus, on + Vector3.up * 0.02f, new Vector3(0.44f, 0.05f, 0.44f), Quaternion.identity);
         }
-        for (int k = 0; k < 4; k++) HomeParts.Bar(r, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, at + new Vector3(-0.9f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), at + new Vector3(-0.42f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), 0.15f);
+        for (int k = 0; k < 4 && !HomeVillageWorks.Traded; k++) HomeParts.Bar(r, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, at + new Vector3(-0.9f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), at + new Vector3(-0.42f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), 0.15f);
         for (int k = 0; k < 2; k++) NearInsides.Coil(r, at + new Vector3(-0.68f, 0.83f, 0.78f + 0.46f * k), 0.19f, 0.05f + 0.012f * k, 4, k == 0 ? CityLooks.Linen : CityLooks.Rope, Quaternion.identity, 10);
         for (int k = 0; k < 5; k++) NearInsides.Hank(r, at + new Vector3(-0.98f, 2.12f, -1.15f + 0.5f * k), 0.5f, 0.17f, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, 50 + k);
         HomeParts.Bar(r, CityLooks.DarkWood, at + new Vector3(-1f, 2.18f, 1.35f), at + new Vector3(-1.75f, 2.36f, 1.35f), 0.07f);
-        HomeParts.Bar(r, CityLooks.FlameDeep, at + new Vector3(-1.68f, 2.34f, 1.35f), at + new Vector3(-1.68f, 1.95f, 1.35f), 0.03f);
-        HomeParts.Ball(r, CityLooks.TreeBark, at + new Vector3(-1.68f, 1.8f, 1.35f), new Vector3(0.3f, 0.34f, 0.3f));
+        var nut = at + new Vector3(-1.68f, 1.8f, 1.35f);
+        var tied = nut + Vector3.up * 0.4f;
+        var g = new Grown(r);
+        RigShapes.Line(g, nut + Vector3.up * 0.54f, tied, 0f, 0.018f, 1, CloverKnot.Cord);
+        CloverKnot.Tie(g, tied, Quaternion.LookRotation(Vector3.right, Vector3.up), 0.085f);
+        CloverKnot.ThreeCords(g, tied - Vector3.up * 0.04f, nut + Vector3.up * 0.04f, 0.15f, 0.012f);
+        HomeParts.Ball(r, CityLooks.TreeBark, nut, new Vector3(0.3f, 0.34f, 0.3f));
         HomeParts.Basket(r, at + new Vector3(0.45f, 0f, -0.9f), 0.55f, 0.4f, CityLooks.SaltWhite, 57);
         HomeParts.Jar(r, at + new Vector3(0.5f, 0f, 0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 58);
         HomeVillageKit.Chest(r, at + new Vector3(0.55f, 0f, 0f), 90f);

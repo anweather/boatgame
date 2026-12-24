@@ -329,7 +329,10 @@ public static class HomeThingKit
         {
             float x = -0.85f + k * (1.7f / (fish - 1)), y = Mathf.Lerp(left, right, (x + half) / (2f * half));
             b.Rod("cord", Twine, V(x, y - 0.02f, 0f), V(x, y - 0.18f, 0f), 0.008f);
-            b.Slab("fish", Cloth, V(x, y - 0.33f, 0f), V(0.12f, 0.3f, 0.025f), V(0f, 10f * (k % 3 - 1), 3f), 0f);
+            float lng = k % 3 == 1 ? 0.42f : 0.32f, turned = 10f * (k % 3 - 1);
+            foreach (var (down, wide, tall) in new[] { (0.12f, 0.035f, 0.14f), (0.36f, 0.09f, 0.26f), (0.6f, 0.13f, 0.28f), (0.83f, 0.085f, 0.22f) })
+                b.Slab("fish", Cloth, V(x, y - 0.18f - lng * down, 0f), V(wide, lng * tall, 0.022f), V(0f, turned, 0f), 0.2f);
+            foreach (float lobe in new[] { -1f, 1f }) b.Slab("tail", Cloth, V(x + lobe * 0.022f, y - 0.18f, 0f), V(0.024f, 0.09f, 0.014f), V(0f, turned, lobe * -28f), 0.2f);
         }
         if (v == 2)
         {

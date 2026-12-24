@@ -1,11 +1,11 @@
-// Puts the made page (tools/walk-page/out) on its own branch, pages/walk: one commit with no parent, replaced by force each time, so that no history carries the towns. Only that branch is ever forced, and never over a version this clone has not fetched: somebody else may have published. It refuses a folder over 110 MB, without a page or without one of the places in places.json. Usage: node tools/walk-page/publish.mjs "<what changed>" [--dry].
+// Puts the made page (tools/walk-page/out) on its own branch, pages/walk: one commit with no parent, replaced by force each time, so that no history carries the towns. Only that branch is ever forced, and never over a version this clone has not fetched: somebody else may have published. It refuses a folder over 110 MB, without a page or without one of the places in places.json. Usage: node tools/walk-page/publish.mjs "<what changed>" [--dry] [--sail (the whole page with the crossing in it, tools/walk-sail/out)].
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), out = join(root, 'tools/walk-page/out'), Branch = 'pages/walk', Most = 110e6;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), out = join(root, process.argv.includes('--sail') ? 'tools/walk-sail/out' : 'tools/walk-page/out'), Branch = 'pages/walk', Most = 110e6;
 const [said] = process.argv.slice(2);
 if (!said || !existsSync(join(out, 'index.html'))) throw new Error('usage: publish.mjs "<what changed>", after make.mjs');
 const size = (f) => (statSync(f).isDirectory() ? readdirSync(f).reduce((n, x) => n + size(join(f, x)), 0) : statSync(f).size), all = size(out);

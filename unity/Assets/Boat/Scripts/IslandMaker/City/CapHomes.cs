@@ -288,7 +288,7 @@ public static class CapHomes
         float least = float.MaxValue;
         for (int tried = 0; tried < 40; tried++)
         {
-            var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, Array.IndexOf(CapHousehold.All, who) + tried, poor, ceiling, start);
+            var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, (Array.IndexOf(CapHousehold.All, who) is var known && known >= 0 ? known : Mathf.Abs(seed) % 89) + tried, poor, ceiling, start);
             float worth = next.left.Count + (Entry(next, start, plane) ? 0f : 0.5f);
             if (worth >= least) continue;
             (room, least) = (next, worth);
@@ -308,7 +308,11 @@ public static class CapHomes
         return clear.Count > 0 && clear[0].hi.x - clear[0].lo.x >= 0.65f && clear[0].hi.z - start.y >= 0.75f;
     }
 
-    public static CapStair StairOf(WallForm w, int hinge, float upper) => new(Rel(46f * hinge), hinge, Mathf.Min(w.across, w.deep) - w.thick, upper - CapLandingKit.FloorTop);
+    public static CapStair StairOf(WallForm w, int hinge, bool annex, float upper)
+    {
+        int climbs = Climbs(hinge, annex);
+        return new CapStair(Rel((climbs == hinge ? 46f : 60f) * climbs), climbs, Mathf.Min(w.across, w.deep) - w.thick, upper - CapLandingKit.FloorTop);
+    }
 
     static CapRoom Lower(CapHome home, CapHousehold who, WallForm w, float x, float plane, float wide, int hinge, float upper, bool flue, bool annex, IReadOnlyList<(float angle, float y, float half)> windows, int seed, int order, bool poor, float ceiling, Vector2 start)
     {
@@ -319,7 +323,7 @@ public static class CapHomes
         bool tall = upper > 0f;
         if (tall)
         {
-            home.stair = StairOf(w, hinge, upper);
+            home.stair = StairOf(w, hinge, annex, upper);
             Climb(room, new CapRoom(w, upper, start), home.stair.Value);
         }
         var ways = Ways[order % Ways.Length];
@@ -331,7 +335,7 @@ public static class CapHomes
         int young = tall ? 0 : who.children;
         if (young > 1 && room.Lay(CapThings.Shared(who.second), Way(6), true, false)) young -= 2;
         if (!tall)
-            for (int k = 0; k < who.children; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
+            for (int k = 0; k < young; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
         if (flue) room.Lay(CapThings.Stove(), Way(1), true, true, a => Away(a, Front, 60f) && (upper <= 0f || Away(a, Front + 1.15f, 17f) && Away(a, Front - 1.2f, 17f) && Away(a, Mathf.PI * 0.5f, 17f)) && (!annex || Away(a, 0f, 50f)));
         else if (!smokes) room.Lay(CapThings.EmberPot(poor), Way(1));
         room.LayOne(Way(3), true, true, CapThings.Work(who.work, poor), CapThings.Work(who.work, poor, true));

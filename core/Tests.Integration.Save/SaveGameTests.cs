@@ -83,6 +83,9 @@ public class SaveGameTests
     const double ChanceSettles = 1265.0;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
+    const string HerStory = "1;GREYLAG;bells,knot;0;0;";
+    const string AsksSaid = "asks 3\nday 2\nplace 1 311 0 0\npurse 'ann 21\njobs 1 2 0\n";
+    const double GotAt = 1234.5;
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
     static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), CrewFeet = new(0.2f, 0.02f, 0.6f), NewMastAt = new(20f, 1f, 30f);
@@ -158,6 +161,7 @@ public class SaveGameTests
                 l.Add("at", V3(LooseAt[i])).Add("turn", Q(PartTurn[i % 2]));
                 if (version >= 9) l.Add("flame", 0.25f * i);
                 if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
+                if (version >= 38) l.Add("gotAt", GotAt + i);
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -207,6 +211,10 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
+        if (version >= 36) n.Add("spoken", SpokenLines);
+        if (version >= 37) n.Add("shipStory", HerStory);
+        if (version >= 38) n.Add("asks", AsksSaid);
+        if (version >= 39) n.Add("song", TheSong);
         return Text(n);
     }
 
@@ -269,7 +277,7 @@ public class SaveGameTests
         if (version >= 6)
         {
             for (int i = 0; i < LooseKinds.Length; i++)
-                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f });
+                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0 });
             e.pulls.Add(new FlaxPull { island = Island, stand = 3, at = PulledAt });
         }
         if (version >= 7)
@@ -356,6 +364,10 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
+        if (version >= 36) e.spoken = SpokenLines;
+        if (version >= 37) e.shipStory = HerStory;
+        if (version >= 38) e.asks = AsksSaid;
+        if (version >= 39) e.song = TheSong;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -416,6 +428,21 @@ public class SaveGameTests
         var r = new StringBuilder();
         for (int i = 0; i < 6; i++) r.Append(h[i].ToString("x2"));
         return r.ToString();
+    }
+
+    const string TheSong = "song1;2 3@17;;-1;0;0;4;1";
+
+    [Test]
+    public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
+    {
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, song = TheSong }), Json, out _);
+        Assert.AreEqual(TheSong, kept.song);
+        StringAssert.Contains(TheSong, SaveGame.WithNoSong(Json.Write(kept)));
+        string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoSong(none);
+        StringAssert.DoesNotContain("song", plain);
+        Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Match(none, ",\\s*\"song\":\\s*\"\"").Length);
+        Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
+        Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }
 
     [Test]
@@ -483,7 +510,7 @@ public class SaveGameTests
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;
-    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385";
+    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385", SpokenLines = "spoken 1\ndeed back 4\nsaid home/6#00ab12 3\n";
 
     [Test]
     public void TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole()
@@ -654,7 +681,7 @@ public class SaveGameTests
         var second = Expected(10);
         second.world = 200.0;
         SaveGame.Write(store, "save.json", second, Json);
-        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak" }, store.Texts.Keys, "nothing left half written");
+        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak", "save.from-v10.json" }, store.Texts.Keys, "nothing left half written, and the older version's save kept beside them");
         Assert.AreEqual(Json.Write(first), store.Text("save.bak"), "the last good one is kept");
         var read = SaveGame.Read(store, "save.json", Json, out said);
         Assert.IsNull(said);

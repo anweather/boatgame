@@ -7,7 +7,7 @@ using UnityEngine;
 public class ChartTests
 {
     const int Seed = 1;
-    const string Golden = "3E942116E96B6BFD";
+    const string Golden = "D3C264F66773D5AD";
 
     [SetUp]
     public void Squares() => MadeIslands.Stop();
@@ -162,7 +162,7 @@ public class ChartTests
         chart.Fleet(AskBoat.Canoe);
         Assert.AreEqual(pace.raftMetresASecond * GameDay.Minutes * 60f, ChartDrawing.Draw(chart).knotMetres, 0.01f, "the cord is not tied again between redraws");
         int redraws = chart.span.redraws;
-        var at = new Vector2(chart.track[^1].x, chart.track[^1].y);
+        var at = new Vector2(chart.tracks[0].End.x, chart.tracks[0].End.y);
         for (int k = 1; chart.span.redraws == redraws && k < 4000; k++) chart.Sailed(at + new Vector2(k * 25f, 0f));
         Assert.AreEqual(pace.canoeMetresASecond * GameDay.Minutes * 60f, ChartDrawing.Draw(chart).knotMetres, 0.01f, "the next redraw ties the cord by the canoe's day");
         var whole = Chart.Whole(Seed);
@@ -238,7 +238,7 @@ public class ChartTests
     static IslandPlan Unseen(Chart chart)
     {
         var found = new List<IslandPlan>();
-        var at = new Vector2(chart.track[^1].x, chart.track[^1].y);
+        var at = new Vector2(chart.tracks[0].End.x, chart.tracks[0].End.y);
         for (float r = 20000f; r < 200000f; r += 20000f)
         {
             IslandPlan.Near(Seed, at, r, found);
@@ -269,10 +269,10 @@ public class ChartTests
             h ^= b;
             h *= 1099511628211ul;
         }
-        Assert.AreEqual(DrawnGolden, h.ToString("X16"), "the drawn sheet differs from the one drawn before B527");
+        Assert.AreEqual(DrawnGolden, h.ToString("X16"), "the drawn sheet differs from the one kept");
     }
 
-    const string DrawnGolden = "2163C75A60D4F549";
+    const string DrawnGolden = "0E1FFD025DD029E7";
 
     [Test]
     public void TheSameVoyageGivesTheSameChartOnAnyMachine()
@@ -311,8 +311,8 @@ public class ChartTests
         back.Known(out var b);
         Assert.AreEqual(a.xMin, b.xMin);
         Assert.AreEqual(a.yMax, b.yMax);
-        Assert.AreEqual(chart.track.Count, back.track.Count);
-        back.Sailed(new Vector2(back.track[^1].x, back.track[^1].y));
+        Assert.AreEqual(chart.tracks[0].Points, back.tracks[0].Points);
+        back.Sailed(new Vector2(back.tracks[0].End.x, back.tracks[0].End.y));
         Assert.AreEqual(chart.span.step, back.span.step, "the loaded chart keeps its span");
         Assert.AreEqual(ChartSaved.Read.Newer, ChartSaved.Parse("chart 99\n", Seed, null, out _));
         Assert.AreEqual(ChartSaved.Read.WillNotRead, ChartSaved.Parse("not a chart", Seed, null, out _));
@@ -369,18 +369,18 @@ public class ChartTests
         float farthest = World.Half + 1000f;
         for (float east = 0f; east <= farthest; east += 400f)
         {
-            chart.Sailed(new Vector2(World.Wrap(stay), y));
-            chart.Sailed(new Vector2(World.Wrap(home.x + east), y + 2000f));
+            chart.Sailed(new Vector2(World.Wrap(stay), y), "Raft");
+            chart.Sailed(new Vector2(World.Wrap(home.x + east), y + 2000f), "Ship", AskBoat.Ship);
             chart.Look(new Vector2(World.Wrap(stay), y), chart.settings.deckEye, 60000f);
         }
         Assert.IsFalse(chart.round, "half the world sailed is not round");
         Assert.IsFalse(chart.span.joined);
-        var last = chart.track[^1];
+        var last = chart.TrackOf("Ship", false).End;
         Assert.Greater(last.x, home.x + World.Half, "the far player's track runs on east past the seam");
         chart.Known(out var box);
         Assert.Less(box.xMax - box.xMin, World.Around, "what is known is drawn once");
-        chart.Sailed(new Vector2(World.Wrap(home.x + 200f), y - 2000f));
-        Assert.AreEqual(home.x + 200f, chart.track[^1].x, 1f, "a player back home is drawn at home");
+        chart.Sailed(new Vector2(World.Wrap(home.x + 200f), y - 2000f), "Ship", AskBoat.Ship);
+        Assert.AreEqual(home.x + 200f, chart.TrackOf("Ship", false).End.x, 1f, "a player back home is drawn at home");
         Assert.IsFalse(chart.round);
     }
 

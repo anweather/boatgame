@@ -6,6 +6,7 @@ using UnityEngine;
 // What stands on the near isle outside its village: the tern on the top; and for one who walks all the way round by the beach (Round, twelve minutes), what only they find: on the windward side the bones of the first raft with one red rope still sound on its mast, and past it a rope of conches between two leaning poles that the wind plays, a shell for everyone lost at sea; on the far shore a giant clam's shell that sweet water drips into, a gourd beside it; on the evening side a hammock no one in the village speaks of. Also the two stakes at the reef's gap and the gleaners' reef raft.
 public sealed class NearIsleFinds : VillageLayer
 {
+    public static readonly float[] Bearings = { RaftBearing, ShellsBearing, ClamBearing, HammockBearing };
     public static readonly Vector2 Middle = new(0f, -134.26f);
     public const float RaftBearing = 279f, ShellsBearing = 296f, ClamBearing = 186f, HammockBearing = 93f;
     public const float GapHalf = 21f, GapAt = 143f;

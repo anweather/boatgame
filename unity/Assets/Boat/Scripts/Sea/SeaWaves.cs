@@ -284,6 +284,7 @@ public sealed partial class SeaWaves
             sumSq += swell[i].a * swell[i].a;
         }
         count = swellCount;
+        calmed = 1f;
         for (int n = 0; n < room; n++)
         {
             float a = Mathf.Sqrt(Mathf.Max(0f, -sortKey[n]));
@@ -316,6 +317,17 @@ public sealed partial class SeaWaves
     }
 
     public void LayFlat() => count = drawn = 0;
+
+    readonly float[] wholeA = new float[MaxDrawn];
+    float calmed = 1f;
+
+    public void Calm(float share)
+    {
+        if (share == calmed) return;
+        if (calmed == 1f) System.Array.Copy(floatA, wholeA, drawn);
+        calmed = share;
+        for (int i = 0; i < drawn; i++) floatA[i] = wholeA[i] * share;
+    }
 
     public void SetSharpness(float q)
     {
@@ -554,6 +566,8 @@ public sealed partial class SeaWaves
         into.flowDown = a * w.omega;
     }
 
+    partial void SampleSideBySide(Vector3[] places, int n, float[] height, Vector3[] velocity, float level, ref bool sampled);
+
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity, float level)
     {
         for (int i = 0; i < count; i++)
@@ -561,6 +575,9 @@ public sealed partial class SeaWaves
             Flatten(ref flat[i], i, floatA[i]);
             flatHere[i] = flat[i];
         }
+        bool sampled = false;
+        SampleSideBySide(places, n, height, velocity, level, ref sampled);
+        if (sampled) return;
         var phaseNow = new System.ReadOnlySpan<float>(phaseHere, 0, count);
         var phaseThere = new System.ReadOnlySpan<float>(phaseAcross, 0, count);
         int stale = 0;

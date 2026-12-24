@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: the material library's swatch for the look, CityLooks: a city look in its kind or under its city's layer, or a shared look under the cities' layer, M04) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (a city look drawn as a bone, CityLook.Bone: the bone city's rib and vertebra, C173; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour a shade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; since C64 (the owner: "darker away from the door") an indoor skin is one of three by how far it lies from the nearest of the recipe's doorways (IndoorLook: NearShade within FarFrom, FarShade, FarthestShade from FarthestFrom), in place of one even 0.45; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). A city's stand-ins (F47, D53): plain draws a recipe as its plain level, its bones as their boxes, its round shapes squared (Squared: a round post a box, a cone, round thatch or dome a pyramid) and its small parts left out (Small: under PlainLeast on its longest side, or under PlainThin across, a rope, a peg or a thin pole a pixel at 150 m); AddBlock draws its block level, the recipe's block list (C31), or where it has none (the wall's parts) the box of its near list in its largest look (BoundsOf). Plain sums: the Unity half (City/KitDrawn) makes the meshes. Laid in cells (lod-r1, KitLevel: made by Made inside LaidAs), each skin is also its part (Mark) where that part is kept apart (the fine part, and apartPart; every other part in one skin a look) and the cell its recipe's middle stands in (a recipe wider than half a cell, a yard's, each solid its own), a fine part (the furniture inside) in finer cells, the thatch in each cell laid twice, fringed and bare; a recipe's furniture (its inside list) is laid only when asked (AddInside), so a settlement lays it in the part it draws only near; a face in one of a recipe's lit volumes (KitLit) seen from some corner of it at its eye's height is indoors as a walled room's is; laid plain, small solids are left off (shorter than least) and nothing within is laid.
-public sealed class KitMesh
+public class KitMesh
 {
     public sealed class Skin
     {
@@ -42,9 +42,8 @@ public sealed class KitMesh
     public readonly List<Vector3> hearths = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
-    bool underLids;
-    public bool plainBones, leavesWithin, leavesApart, plain;
-    public const float PlainLeast = 0.4f, PlainThin = 0.12f;
+    public bool plainBones, leavesWithin, leavesApart, plain, grownWhole;
+    public const float PlainLeast = 0.4f, PlainThin = 0.12f, RoundUnderfoot = 0.89f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
     public readonly GabledThatch thatch = new();
     public readonly Dictionary<string, (int outdoors, int indoors, int thatch)> parts = new();
@@ -111,15 +110,15 @@ public sealed class KitMesh
 
     public static KitMesh Made()
     {
-        var m = new KitMesh();
-        if (gathering) m.gathered = new();
+        var m = gathering ? new GatheringMesh() : new KitMesh();
         if (laying == null) return m;
         m.cells = laying.cells;
         m.fineCells = laying.fineCells;
         m.finePart = laying.finePart;
         m.apartPart = laying.apartPart;
         m.plain = laying.plain;
-        m.leavesWithin = laying.plain;
+        m.grownWhole = laying.grownWhole;
+        m.leavesWithin = laying.plain && !laying.within;
         m.least = laying.least;
         return m;
     }
@@ -141,22 +140,29 @@ public sealed class KitMesh
         return m;
     }
 
-    public List<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored, string part)> gathered;
+    public virtual List<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored, string part)> gathered => null;
 
-    public static KitMesh Gathered(Func<KitMesh> make)
+    sealed class GatheringMesh : KitMesh
+    {
+        readonly List<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored, string part)> kept = new();
+
+        public override List<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored, string part)> gathered => kept;
+    }
+
+    public static KitMesh Gathered(System.Func<KitMesh> make)
     {
         gathering = true;
         try { return make(); }
         finally { gathering = false; }
     }
 
-    [ThreadStatic] static bool gathering;
+    [System.ThreadStatic] static bool gathering;
 
     public void Add(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
     {
-        if (gathered != null)
+        if (gathered is { } into)
         {
-            gathered.Add((r, corner, turn, mirrored, marking));
+            into.Add((r, corner, turn, mirrored, marking));
             return;
         }
         bool was = PlaceRecipe(r, corner, turn);
@@ -188,7 +194,7 @@ public sealed class KitMesh
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
         if (storeys != null && storeys.Count == 0) storeys = null;
         doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
-        if (plain && r.plain.Count > 0)
+        if (plain && leavesWithin && r.plain.Count > 0)
         {
             PlainAs(r, corner, turn, mirrored ? r.frontage : float.NaN);
             rooms = null;
@@ -197,7 +203,7 @@ public sealed class KitMesh
         }
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
-            if (!g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
+            if (!g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         if (!plain) foreach (var t in r.thatches) Thatched(t, corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         storeys = null;
@@ -205,7 +211,7 @@ public sealed class KitMesh
         doorsAt = DoorsOf(r);
         foreach (var s in r.within) Add(s.Looked(IndoorLook(s.look, FromADoor(doorsAt, s.at))), corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
-            if (g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
+            if (g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         doorsAt = null;
         if (leavesApart) return;
         foreach (var l in r.Leaves)
@@ -261,6 +267,8 @@ public sealed class KitMesh
         if (began == null) return;
         foreach (var (k, from) in began) k.soft.Add((from, k.triangles.Count));
     }
+
+    bool underLids;
 
     void PlainAs(KitRecipe r, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
@@ -337,6 +345,7 @@ public sealed class KitMesh
     public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN, bool given = false)
     {
         if (plain && !given && Small(s, least)) return;
+        if (plain && !given && !leavesWithin && (s.shape is SolidShape.Round or SolidShape.Smooth)) s = new KitSolid(s.shape, s.look, s.part, s.at, new Vector3(s.size.x * RoundUnderfoot, s.size.y, s.size.z * RoundUnderfoot), s.turn, s.tris, s.course, s.bone);
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
@@ -805,10 +814,12 @@ public sealed class KitLevel
 {
     public readonly float cells, fineCells, least;
     public readonly string finePart, apartPart;
-    public readonly bool plain;
+    public readonly bool plain, within, grownWhole;
 
-    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast)
+    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast, bool within = false, bool grownWhole = false)
     {
+        this.within = within;
+        this.grownWhole = grownWhole;
         this.apartPart = apartPart;
         this.cells = cells;
         this.fineCells = fineCells;

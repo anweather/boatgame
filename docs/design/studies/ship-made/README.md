@@ -31,19 +31,19 @@ its tail fanned over her stern. The name is data and the crew's to change.
 
 Furled is counted with the hammocks slung. Her oars (1,536) are counted outside.
 
-## What a builder with Unity does next
+## In the game (feature/ship-in-play)
 
-1. **Compile it.** Nothing here has been compiled or seen in Unity: `node tools/make/compile.mjs`, then a build with `-ship-made`.
-2. **The sails.** In the game the boat's own cloth is still what is set; the made sails (panels, patches, the mark) are only in the
-   bench. Hand `Sail.shader` the mark and the panels' tones, or hang `ShipMadeRig.Set`'s cloth on the brace.
-3. **Which ship she is.** `ShipLook.DrawMade` draws a lived-in ship with every keepsake. Give it the crew's own: her name, the cities
-   she has called at (`CityKind.keepsake`), new or lived in, the last voyage; save them.
-4. **The slip:** `ShipMade.Pieces` with `ShipDress.stage`, and `ShipMadeSlip.Laid`, at the shipyard for each piece paid (#1655).
-5. **Light.** Each lamp is a glow in its recipe; the game lights only the five hooks it had. Sails the sun shines through, and the
-   mirroring sea, are the bench's.
-6. **Draw what is inside only from inside or through a door:** the piece named `rooms`, and what is `within` in the piece `hull`.
-7. **The patches** (fire, holes) still lie on the old planks' places; look at them on the new ones.
-8. Walk her. What stands in her has no colliders, as the old stores had none; the test keeps it out of her ways.
+Drawn by the game itself behind `-ship-made`, off. The C# compiles against Unity 6000.3.27's own assemblies; nobody has seen it in Unity.
+How it works is in `unity/Assets/Boat/Scripts/Boats/CLAUDE.md`, "The ship made as a home". Four pictures of her as the game would show
+her, drawn by the bench from the game's own numbers: `in-play-way.jpg`, `in-play-fifty.jpg` (her lighter shape), `in-play-fore-deck.jpg`,
+`in-play-stern-night.jpg`. In them the cloth has no weave and lets no sun through: the game's shader does that.
+
+- **Her anchor** is worked at the windlass on the fore deck; the stone hangs from the port cathead. The cabin's aisle is clear. Where the
+  line pulls at her has not moved, so she lies to it as before.
+- **Two faults of the drawing mended:** daylight through the seams of her castles' bulwarks, and her shipped oars lying through the hands'
+  sea chests.
+
+What a builder with Unity looks at, in order, is in the last commit of that branch.
 
 ## For the user to decide
 
@@ -53,8 +53,6 @@ Furled is counted with the hammocks slung. Her oars (1,536) are counted outside.
 
 ## What in her plan I would change (nothing is changed)
 
-- **The anchor's post stands in the middle of the cabin** (`AnchorPostForward`, 10.6 m): the crew's own room has the anchor line and
-  its stone in the aisle. Move it to the fore deck above. It is not in these pictures; in the game it will be.
 - **A staysail or two** from the fore mast to the pole: the pole over the bow carries nothing.
 - **A way into the hold:** a real hatch where the grating is, so stores are fetched and the bilge is seen.
 - **The canoe on her deck** (ADR 0034 says it rides there): there is no place for it between the masts that leaves both sides free.

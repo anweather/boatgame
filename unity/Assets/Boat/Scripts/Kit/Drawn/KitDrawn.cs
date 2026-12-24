@@ -5,6 +5,7 @@ using UnityEngine;
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
+    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale");
 
     public static Transform Draw(Transform parent, string name, KitMesh mesh, bool solid)
     {
@@ -36,11 +37,16 @@ public static class KitDrawn
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = Material(k.look);
-        if (k.look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(k.look);
-        else if (IsWashed(k.look)) drawn.renderingLayerMask |= Washed;
-        else if (k.look == CityLooks.Lining || KitMesh.IsSheltered(k.look)) drawn.renderingLayerMask |= Sheltered;
+        Layered(drawn, k.look);
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    public static void Layered(MeshRenderer drawn, string look)
+    {
+        if (look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(look);
+        else if (IsWashed(look)) drawn.renderingLayerMask |= Washed;
+        else if (look == CityLooks.Lining || KitMesh.IsSheltered(look)) drawn.renderingLayerMask |= Sheltered;
     }
 
     public const float PlaitMetres = 0.6f;
@@ -267,6 +273,8 @@ public static class KitDrawn
         var mat = painting != null
             ? MaterialFaces.Materials.Averaging(paint, painting, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
+        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
+        if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
         materials[look] = mat;
         return mat;
     }

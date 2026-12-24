@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow] [the month held, 0 a full moon to 1 the next: the night's moon and stars, none without it]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow, and slow-sun for the mends of a dusk that come with it] [the month held, 0 a full moon to 1 the next: the night's moon and stars, none without it]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing; skyinputs many <file> makes one folder a line of it, the arguments of each parted by tabs, all with the same looks, what no moment changes made once and linked to; skyinputs evenings <seeds> <x> <z> prints the sky the seed gives there at the first four dusks and dawns of each.
 public static class Program
 {
     const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
@@ -16,7 +16,101 @@ public static class Program
     static readonly List<string> textures = new();
     static readonly List<string> globals = new();
 
+    static string keptIn;
+    static bool duskSteady;
+
     public static int Main(string[] args)
+    {
+        if (args.Length < 2 || args[0] != "many") return One(args);
+        foreach (var line in File.ReadLines(args[1]))
+        {
+            if (line.Trim().Length == 0) continue;
+            textures.RemoveRange(keptIn == null ? 0 : keptTextures, textures.Count - (keptIn == null ? 0 : keptTextures));
+            globals.Clear();
+            One(line.Split('\t'));
+        }
+        return 0;
+    }
+
+    static int keptTextures;
+
+    static int Evenings(int seeds, Vector2 at)
+    {
+        PlanFacesFilled.Fill();
+        var pace = PaceSettings.Default;
+        var systems = new WeatherCells.Systems();
+        for (int seed = 1; seed <= seeds; seed++)
+        {
+            IslandPlan.FocusSeed = seed;
+            for (int half = 0; half < 8; half++)
+            {
+                double world = 550.0 + 600.0 * half, now = pace.Weather(world);
+                WeatherCells.Now(seed, now, pace, at, systems);
+                var toward = WeatherCells.Steering(seed) * 8f;
+                var here = WeatherCells.At(seed, at, new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now)), systems);
+                var fog = Fog.At(seed, at, now, pace);
+                float darkest = 0f, km = 0f;
+                for (int ring = 1; ring <= 6; ring++)
+                    for (int way = 0; way < 16; way++)
+                    {
+                        float a = way * Mathf.PI / 8f, off = ring * 4000f;
+                        float dark = WeatherCells.At(seed, at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * off, new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now)), systems).Seen.Dark;
+                        if (dark > darkest + 0.05f) (darkest, km) = (dark, ring * 4f);
+                    }
+                var seen = here.Seen;
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2} damp {3:0.00} overcast {4:0.00} mid {5:0.00} high {6:0.00} stratus {7:0.00} rain {8:0.00} dark {9:0.00} fog {10:0.00} storm {11:0.00} at {12} km", seed, world, half % 2 == 0 ? "dusk" : "dawn", seen.humidity, seen.overcast, seen.mid, seen.high, seen.stratus, seen.rainSheet, seen.Dark, fog.fog, darkest, km));
+            }
+        }
+        return 0;
+    }
+
+    static string mapOf, mapIn;
+    static readonly List<string> mapTextures = new(), mapGlobals = new();
+
+    static void MapOnce(string of, Action make)
+    {
+        int t = textures.Count, g = globals.Count;
+        if (mapOf != of)
+        {
+            make();
+            (mapOf, mapIn) = (of, folder);
+            mapTextures.Clear();
+            mapGlobals.Clear();
+            mapTextures.AddRange(textures.GetRange(t, textures.Count - t));
+            mapGlobals.AddRange(globals.GetRange(g, globals.Count - g));
+            return;
+        }
+        textures.AddRange(mapTextures);
+        globals.AddRange(mapGlobals);
+        LinkedFrom(mapIn, mapTextures);
+    }
+
+    static void LinkedFrom(string from, List<string> named)
+    {
+        foreach (var file in Directory.GetFiles(from))
+        {
+            string name = Path.GetFileName(file), here = Path.Combine(folder, name);
+            if (!File.Exists(here) && named.Exists(t => t.Contains($"\"{name}\""))) File.CreateSymbolicLink(here, Path.GetFullPath(file));
+        }
+    }
+
+    static void TheSameEveryTime()
+    {
+        if (keptIn != null)
+        {
+            LinkedFrom(keptIn, textures);
+            return;
+        }
+        Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
+        Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
+        Footprints();
+        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Slices);
+        AirTables();
+        keptIn = folder;
+        keptTextures = textures.Count;
+    }
+
+    static int One(string[] args)
     {
         if (args.Length >= 2 && (args[0] == "sea" || args[0] == "home" || args[0] == "forest"))
         {
@@ -35,6 +129,7 @@ public static class Program
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2}", place.x, place.y, (yaw + 360f) % 360f));
             return 0;
         }
+        if (args.Length == 4 && args[0] == "evenings") return Evenings(int.Parse(args[1], CultureInfo.InvariantCulture), new Vector2(Number(args[2]), Number(args[3])));
         if (args.Length < 1)
         {
             Console.Error.WriteLine("usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [weather] [looks] [month]");
@@ -53,11 +148,7 @@ public static class Program
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
 
-        Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
-        Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
-        Footprints();
-        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Slices);
-        AirTables();
+        TheSameEveryTime();
 
         var pace = PaceSettings.Default;
         double now = pace.Weather(world);
@@ -66,8 +157,10 @@ public static class Program
         var systems = new WeatherCells.Systems();
         weather.Now(seed, now, pace, at, systems);
         var here = weather.Everywhere ?? WeatherCells.At(seed, at, drift, systems);
-        WeatherMap(seed, at, drift, systems, weather.Everywhere);
+        MapOnce($"{seed} {world} {at.x} {at.y} {(args.Length > 7 ? args[7] : "")}", () => WeatherMap(seed, at, drift, systems, weather.Everywhere));
 
+        duskSteady = SunsDisc.Steady(Look("slow-sun") > 0f, LooksAsked, Look("sunset-blue"));
+        Global("_DuskSteady", duskSteady ? 1f : 0f);
         var trueSun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
         var sun = NightSky(trueSun, hour, Warmth.Latitude(at.y), pace.Days(world, 0f), month, seed, out var sunLight, out var glow);
         untinted = SunsetBlue.Untinted(Look("sunset-blue"), trueSun.y);
@@ -112,6 +205,7 @@ public static class Program
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
         LandClouds(at, hour, here.storm, pace, weather.Everywhere != null);
         Global("_SunDirection", sun.x, sun.y, sun.z);
+        OnTheLand(sun, trueSun.y, sunLight, seen);
 
         File.WriteAllText(Path.Combine(folder, "inputs.json"), Json(seed, world, now, hour, at, eye, here));
         Console.WriteLine($"skyinputs: seed {seed}, world {world} s, weather {now:0} s, hour {hour}, at {at.x},{at.y}: humidity {seen.humidity:0.00}, overcast {seen.overcast:0.00}, tops {seen.tops:0.00}, storm {seen.storm:0.00}, cirrus {here.cirrus:0.00}");
@@ -150,11 +244,11 @@ public static class Program
         Global("_MoonLight", shine.r, shine.g, shine.b);
         glow = new Vector3(over.r, over.g, over.b) * night;
 
-        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sun.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, moon.y));
-        bool moonlit = sun.y < -0.17f && byMoon > 0f;
+        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Sky.MoonTakesOver, -0.27f, sun.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, moon.y));
+        bool moonlit = sun.y < Sky.MoonTakesOver && byMoon > 0f;
         Global("_SunDisc", moonlit ? 0f : 1f);
         Global("_MoonSilver", MoonSilver.Shown(Look("moon-silver"), byMoon, lit));
-        var c = moonlit ? MoonTint * (MoonBright * lit * byMoon * SunIntensity) : SunBase.linear * SunIntensity;
+        var c = moonlit ? MoonTint * (MoonBright * lit * byMoon * SunIntensity) : SunBase.linear * (SunIntensity * Sky.SunKept(sun.y, moon.y, duskSteady));
         light = new Vector3(c.r, c.g, c.b);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: month {0:0.000}, the moon {1:0.0} degrees up on bearing {2:0.0}, {3:0.00} lit; the light {4}", month, NightStars.Altitude(moon), NightStars.Bearing(moon), lit, moonlit ? "the moon's" : "the sun's"));
         return moonlit ? moon : sun;
@@ -212,6 +306,8 @@ public static class Program
 
     static HashSet<string> looks = new();
 
+    static string LooksAsked => SkyLooks.Drawn(Look("cloud-fluff"), Look("cloud-gold"), Look("cloud-rim"), Look("cloud-sea"), Look("cirrus-combed") > 0f, Look("afterglow"), Look("moon-silver"), Look("fog-drifts"));
+
     static float Look(string name) => looks.Contains(name) ? 1f : 0f;
 
     static void Four(string name, Vector4 v) => Global(name, v.x, v.y, v.z, v.w);
@@ -258,6 +354,22 @@ public static class Program
         }
         Global("_FarHaze", ring);
         Global("_Adapt", adapt);
+        adapted = adapt;
+    }
+
+    static float adapted = 1f;
+
+    static void OnTheLand(Vector3 way, float sunUp, Vector3 above, WeatherCells.Local seen)
+    {
+        EveningLight.Strength = Look("evening-light");
+        float veiled = Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet) * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * Mathf.Lerp(1f, 0.4f, seen.stratus);
+        var on = EveningLight.Colour(Scale(Scale(above, Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, way.y)), Sky.SunWarmth(way.y)), sunUp) * (adapted * veiled * EveningLight.Sun(sunUp));
+        Global("_LandSun", on.x, on.y, on.z);
+        Global("_LowSun", EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
+        var tint = EveningLight.ShadeTint(sunUp);
+        Global("_LandShade", tint.x, tint.y, tint.z, EveningLight.ShadeMore * EveningLight.Share(sunUp));
+        Global("_LandShadeKept", 1f - Look("shade-kept"));
+        EveningLight.Strength = 0f;
     }
 
     static float Luminance(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
@@ -433,7 +545,7 @@ public static class Program
         sb.Append("{\n");
         sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
         sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
-        sb.Append($"  \"keyword\": \"{SkyLooks.Drawn(Look("cloud-fluff"), Look("cloud-gold"), Look("cloud-rim"), Look("cloud-sea"), Look("cirrus-combed") > 0f, Look("afterglow"), Look("moon-silver"), Look("fog-drifts"))}\",\n");
+        sb.Append($"  \"keyword\": \"{LooksAsked}\",\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         return sb.ToString();

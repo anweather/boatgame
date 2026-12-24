@@ -179,7 +179,7 @@ public static class RookeryLandingKit
         Entered(r, f, door, x0 + 1.3f, x1 - 1.3f, back - 1.35f, LeafOf(h));
     }
 
-    static void Balcony(KitRecipe r, Grown g, FrontForm f, float x0, float x1, float y, float out_, int seed)
+    public static void Balcony(KitRecipe r, Grown g, FrontForm f, float x0, float x1, float y, float out_, int seed)
     {
         r.Begin(KitPart.Decking, Scrub);
         float z1 = Mathf.Min(f.Z(x0, y), f.Z(x1, y)), mid = f.Z((x0 + x1) * 0.5f, y), z0 = mid - out_;
@@ -353,7 +353,7 @@ public static class RookeryLandingKit
         DoorSteps(r, steps, new FrontHole(h.wide * 0.5f, 0f, 1f, 2f, true), ground);
     }
 
-    static void Dome(Grown g, SettlementBuilding h, float eaves, int seed)
+    public static void Dome(Grown g, SettlementBuilding h, float eaves, int seed)
     {
         const int sides = 26, rows = 6;
         float rise = h.rise;
@@ -445,12 +445,15 @@ public static class RookeryLandingKit
 
     public static void Fish(Grown g, Vector3 at, float size, float turn, int seed, bool hung = false)
     {
-        var q = hung ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, turn, 0f);
-        Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z) * size;
-        g.Tube(new[] { P(0f, 0f, 0.5f), P(0f, 0f, 0.3f), P(0f, 0f, 0f), P(0f, 0f, -0.38f) }, t => size * (t < 0.5f ? 0.12f : 0.05f + 0.1f * (1f - t)), 6, (i, _) => i < 3 ? CityLooks.Slate : RookeryParts.Feather);
-        Vector3 a = P(0f, 0f, -0.34f), b = P(0f, 0.12f, -0.54f), c = P(0f, -0.12f, -0.54f);
-        g.Facet(a, b, c, CityLooks.Slate);
-        g.Facet(a, c, b, CityLooks.Slate);
+        g.Handled(HandWords.Caught, () =>
+        {
+            var q = hung ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, turn, 0f);
+            Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z) * size;
+            g.Tube(new[] { P(0f, 0f, 0.5f), P(0f, 0f, 0.3f), P(0f, 0f, 0f), P(0f, 0f, -0.38f) }, t => size * (t < 0.5f ? 0.12f : 0.05f + 0.1f * (1f - t)), 6, (i, _) => i < 3 ? CityLooks.Slate : RookeryParts.Feather);
+            Vector3 a = P(0f, 0f, -0.34f), b = P(0f, 0.12f, -0.54f), c = P(0f, -0.12f, -0.54f);
+            g.Facet(a, b, c, CityLooks.Slate);
+            g.Facet(a, c, b, CityLooks.Slate);
+        });
     }
 
     static void Sign(KitRecipe r, Grown g, Vector3 at, string trade, int seed)
@@ -506,7 +509,7 @@ public static class RookeryLandingKit
         Entered(r, f, door, middle - 1.3f, middle + 1.3f, back - 1.35f, LeafOf(h), true);
     }
 
-    static void Lift(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
+    public static void Lift(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
         var f = Front(h, 0.75f);
         f.square = 5f;
@@ -553,7 +556,7 @@ public static class RookeryLandingKit
 
     public static float LiftOut(SettlementBuilding h) => h.lean ? 5.9f : 7.1f;
 
-    static void Car(Grown g, Vector3 at, int seed)
+    public static void Car(Grown g, Vector3 at, int seed)
     {
         const int sides = 14;
         g.Tube(new[] { at, at + Vector3.up * 0.06f, at + Vector3.up * 0.5f, at + Vector3.up * 1.02f }, t => 0.62f + 0.2f * t, sides, (i, j) => (i + j) % 2 == 0 ? Scrub : CityLooks.Plait, null, false);

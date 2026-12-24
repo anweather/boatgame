@@ -1,0 +1,50 @@
+{
+  "eighthsPerBar": 4,
+  "phrases": [
+    { "words": "Sail to the morning until you see", "notes": [
+      { "word": "Sail", "pitch": 4, "eighths": 2, "rest": false },
+      { "word": "to", "pitch": 2, "eighths": 1, "rest": false },
+      { "word": "the", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "morn-", "pitch": 9, "eighths": 2, "rest": false },
+      { "word": "ing", "pitch": 7, "eighths": 1, "rest": false },
+      { "word": "un-", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "til", "pitch": 7, "eighths": 3, "rest": false },
+      { "word": "you", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "see", "pitch": 2, "eighths": 3, "rest": false }
+    ] },
+    { "words": "the sun come up inside a stone.", "notes": [
+      { "word": "the", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "sun", "pitch": 7, "eighths": 3, "rest": false },
+      { "word": "come", "pitch": 7, "eighths": 1, "rest": false },
+      { "word": "up", "pitch": 9, "eighths": 2, "rest": false },
+      { "word": "", "pitch": 9, "eighths": 1, "rest": true },
+      { "word": "in-", "pitch": 7, "eighths": 1, "rest": false },
+      { "word": "side", "pitch": 11, "eighths": 3, "rest": false },
+      { "word": "a", "pitch": 9, "eighths": 1, "rest": false },
+      { "word": "stone", "pitch": 4, "eighths": 4, "rest": false }
+    ] },
+    { "words": "Lower no sail: the door is high.", "notes": [
+      { "word": "Low-", "pitch": 7, "eighths": 2, "rest": false },
+      { "word": "er", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "no", "pitch": 2, "eighths": 1, "rest": false },
+      { "word": "sail:", "pitch": 4, "eighths": 3, "rest": false },
+      { "word": "the", "pitch": 7, "eighths": 1, "rest": false },
+      { "word": "door", "pitch": 9, "eighths": 3, "rest": false },
+      { "word": "is", "pitch": 9, "eighths": 1, "rest": false },
+      { "word": "high.", "pitch": 12, "eighths": 3, "rest": false }
+    ] },
+    { "words": "Go in with the evening, and be home.", "notes": [
+      { "word": "Go", "pitch": 9, "eighths": 1, "rest": false },
+      { "word": "in", "pitch": 7, "eighths": 2, "rest": false },
+      { "word": "with", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "the", "pitch": 7, "eighths": 1, "rest": false },
+      { "word": "eve-", "pitch": 9, "eighths": 2, "rest": false },
+      { "word": "ning,", "pitch": 7, "eighths": 1, "rest": false },
+      { "word": "and", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "be", "pitch": 2, "eighths": 2, "rest": false },
+      { "word": "-", "pitch": 4, "eighths": 1, "rest": false },
+      { "word": "-", "pitch": 2, "eighths": 1, "rest": false },
+      { "word": "home.", "pitch": 0, "eighths": 4, "rest": false }
+    ] }
+  ]
+}

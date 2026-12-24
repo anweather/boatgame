@@ -21,7 +21,7 @@ const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
 export class Drawn {
-  constructor(canvas, small) {
+  constructor(canvas, small, beside = null) {
     const gl = (this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }));
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
@@ -29,12 +29,12 @@ export class Drawn {
     this.tight = 1;
     this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraDraws: small ? 19 : 200, floraMost: small ? 112e3 : 2.9e5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
-    this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
+    this.programs = beside?.programs ?? Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.frontFace(gl.CW);
     this.counted = { triangles: 0, draws: 0 };
-    this.shadows = { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
+    this.shadows = beside?.shadows ?? { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
   }
 
   map(size) {
@@ -118,6 +118,15 @@ export class Drawn {
     this.pickedAt = null;
     this.seaFrom = null;
     this.crowd?.forget();
+  }
+
+  async paintedFrom(folder) {
+    const { town } = this;
+    if (!town.facts.paint) return;
+    const r = await fetch(`${folder}/paint.webp`);
+    if (!r.ok) throw new Error(`the paint did not come: ${r.status}`);
+    const picture = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    if (this.town === town) this.paints(picture, performance.now() / 1000);
   }
 
   paints(picture, now) {
@@ -595,12 +604,12 @@ export class Drawn {
     return (this.glass = { wide, deep, picture, into, depth });
   }
 
-  frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null }) {
+  frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0] }) {
     const gl = this.gl, town = this.town, f = town.facts, h = hourAt(f.hours, t), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
     this.open = !!own.eye && (fete > 0.3 || looksUp(shared));
-    const keel = this.heave.keel(shared), aboard = this.heave.said?.lean ? this.heave.much(eye[0], eye[2]) : 0, up = aboard ? this.heave.turned([0, 1, 0], aboard, keel) : [0, 1, 0];
+    const keel = this.heave.keel(shared), aboard = this.heave.said?.lean ? this.heave.much(eye[0], eye[2]) : 0, up = aboard ? this.heave.turned([0, 1, 0], aboard, keel) : roll ?? [0, 1, 0];
     eye = this.heave.moves(eye, shared);
     if (aboard) way = this.heave.turned(way, aboard, keel);
     if (this.small) this.eased();
@@ -617,7 +626,7 @@ export class Drawn {
     }
     const all = {
       folkShade: this.shadows.folk.picture, folkSun: this.shadows.folk.seen, folks: folks ? 1 : 0,
-      eye, clock, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds, disc: f.disc ?? 0, discTint: h.tint ?? h.sunLight, ember: [...(h.ember ?? [0, 0, 0]), h.ember ? 1 : 0], doorAt: f.sets?.door ?? [0, 0, 0], hearth: [...(f.sets?.hearth ?? [0, 0, 0]), f.sets ? 6 + 22 * Math.max(0, Math.min(1, t - 0.9)) : 0], stars: h.stars?.[0] ?? 0, firstStar: [...(f.sets?.first ?? [0, 1, 0]), h.stars?.[1] ?? 0], dotted: ((fov * Math.PI) / 180 / height) * 1.1, kindles: this.box ? 1 : 0, bounces: f.bounces ?? 0, ringed: f.coarse ? 1 : 0, ringShade: (f.coarse ? this.shadows.ring : this.shadows.near).picture, ringSun: this.shadows.ring?.seen ?? this.shadows.near.seen,
+      eye, clock, skyTurn, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds, disc: f.disc ?? 0, discTint: h.tint ?? h.sunLight, ember: [...(h.ember ?? [0, 0, 0]), h.ember ? 1 : 0], doorAt: f.sets?.door ?? [0, 0, 0], hearth: [...(f.sets?.hearth ?? [0, 0, 0]), f.sets ? 6 + 22 * Math.max(0, Math.min(1, t - 0.9)) : 0], stars: h.stars?.[0] ?? 0, firstStar: [...(f.sets?.first ?? [0, 1, 0]), h.stars?.[1] ?? 0], dotted: ((fov * Math.PI) / 180 / height) * 1.1, kindles: this.box ? 1 : 0, bounces: f.bounces ?? 0, ringed: f.coarse ? 1 : 0, ringShade: (f.coarse ? this.shadows.ring : this.shadows.near).picture, ringSun: this.shadows.ring?.seen ?? this.shadows.near.seen,
       farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared), keelAt: keel.at, keelLean: [...keel.way, keel.s, keel.c],
       ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back,
@@ -628,7 +637,7 @@ export class Drawn {
     for (const p of this.patches) if (p.lo[1] + 1.5 < f.water && within(cam.seen, p.lo, p.hi)) [sea, shore] = [true, Math.min(shore, away(p, eye))];
     if (f.open) [sea, shore] = [true, Math.min(shore, 40)];
     sea = sea && eye[1] > f.water;
-    const glassy = sea && (!this.small || (shore < 45 && this.bySea(eye)));
+    const glassy = sea && !deep && (!this.small || (shore < 45 && this.bySea(eye)));
     if (glassy) {
       const wide = Math.round(width * this.can.mirror), deep = Math.round(height * this.can.mirror), glass = this.mirror(wide, deep), seen = mirrored(cam.seen, f.water);
       gl.bindFramebuffer(gl.FRAMEBUFFER, glass.into);
@@ -657,6 +666,7 @@ export class Drawn {
     this.grounded(all, cam.seen, eye, 0);
     this.snails?.left(all, eye, this.counted);
     this.shone(all);
+    for (const o of also) o.draw(all, this.counted, this);
     if (folks) this.crowd.under(all, this.counted);
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
     const held = figures.flatMap((f) => (f.rope && f.hands ? [{ from: f.hands[1], to: f.hands[0], sag: 0.02 }, { from: f.hands[f.rope.hand ?? 0], to: f.rope.to, sag: f.rope.sag ?? 0.1 }, ...(f.rope.falls ? [{ from: f.hands[1], to: f.rope.falls, sag: -0.06 }] : [])] : []));
@@ -669,7 +679,8 @@ export class Drawn {
     gl.bindVertexArray(this.empty ??= gl.createVertexArray());
     told(gl, s, all);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (sea) {
+    if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
+    else if (sea) {
       const w = this.programs.water, g = this.grids[1];
       gl.useProgram(w.p);
       gl.enable(gl.BLEND);

@@ -362,6 +362,7 @@ public static class FjordTownThings
         }
         r.FineTo();
         r.PlainBox(CityLooks.WornPlank, new Vector3(-0.5f, 0f, -0.15f), new Vector3(0.5f, 0.45f, 0.15f));
+        r.Rest(new Vector3(0f, 0.47f, -0.02f), 180f, RestPose.Seat, 2);
         return r;
     }
 
@@ -428,13 +429,16 @@ public static class FjordTownThings
 
     static void HungFish(KitRecipe r, Vector3 rail, float size, int seed)
     {
-        foreach (float s in new[] { -1f, 1f })
+        r.Handled(HandWords.Caught, () =>
         {
-            var t = Quaternion.Euler(s * -7f, 0f, 6f * H(seed, (int)s, 3571));
-            float drop = 0.62f * size;
-            r.Add(SolidShape.Pyramid, U(seed, 1 + (int)s, 3569) < 0.45f ? CityLooks.OldLimewash : CityLooks.Stockfish, rail + new Vector3(0f, 0.02f, s * 0.04f) + t * new Vector3(0f, -drop * 0.5f, 0f), new Vector3(0.2f * size, drop, 0.045f), t);
-        }
-        r.Add(SolidShape.Box, CityLooks.Stockfish, rail + Vector3.up * 0.03f, new Vector3(0.07f, 0.035f, 0.14f), Quaternion.identity);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var t = Quaternion.Euler(s * -7f, 0f, 6f * H(seed, (int)s, 3571));
+                float drop = 0.62f * size;
+                r.Add(SolidShape.Pyramid, U(seed, 1 + (int)s, 3569) < 0.45f ? CityLooks.OldLimewash : CityLooks.Stockfish, rail + new Vector3(0f, 0.02f, s * 0.04f) + t * new Vector3(0f, -drop * 0.5f, 0f), new Vector3(0.2f * size, drop, 0.045f), t);
+            }
+            r.Add(SolidShape.Box, CityLooks.Stockfish, rail + Vector3.up * 0.03f, new Vector3(0.07f, 0.035f, 0.14f), Quaternion.identity);
+        });
     }
 
     public static KitRecipe FishRack(int seed, float wide)
@@ -560,15 +564,15 @@ public static class FjordTownThings
         switch (sells)
         {
             case 0:
-                for (int k = 0; k < 9; k++) r.Add(SolidShape.Pyramid, CityLooks.Stockfish, T(-1f + 0.25f * k, 0.02f * H(seed, k, 3603)) + Vector3.up * 0.04f, new Vector3(0.21f, 0.66f, 0.06f), Yaw(5f * H(seed, k, 3605)) * Quaternion.Euler(-90f, 0f, 0f));
+                for (int k = 0; k < 9; k++) r.Handled(HandWords.Caught, () => r.Add(SolidShape.Pyramid, CityLooks.Stockfish, T(-1f + 0.25f * k, 0.02f * H(seed, k, 3603)) + Vector3.up * 0.04f, new Vector3(0.21f, 0.66f, 0.06f), Yaw(5f * H(seed, k, 3605)) * Quaternion.Euler(-90f, 0f, 0f)));
                 KitParts.Beam(r, pole, new Vector3(-hw, 1.85f, hd - 0.15f), new Vector3(hw, 1.85f, hd - 0.15f), 0.05f);
                 r.Begin(KitPart.Panel, CityLooks.Stockfish);
                 for (int k = 0; k < 8; k++) HungFish(r, new Vector3(-1.05f + 0.3f * k, 1.86f, hd - 0.15f), 1f, seed + k);
                 Barrel(r, new Vector3(hw - 0.5f, 0f, hd - 0.45f), seed);
                 break;
             case 1:
-                for (int k = 0; k < 6; k++) r.Add(SolidShape.Dome, CityLooks.OchreBoard, T(-1f + 0.3f * k, -0.2f + 0.24f * (k % 2)) + Vector3.up * 0.06f, new Vector3(0.28f, 0.14f, 0.22f), Yaw(30f * k));
-                for (int k = 0; k < 4; k++) r.Add(SolidShape.Smooth, CityLooks.OldLimewash, T(0.85f - 0.33f * (k % 2), k < 2 ? -0.12f : 0.16f) + Vector3.up * (0.07f + (k == 3 ? 0.13f : 0f)), new Vector3(0.32f, 0.13f, 0.32f), Quaternion.identity);
+                for (int k = 0; k < 6; k++) r.Handled(HandWords.Bread, () => r.Add(SolidShape.Dome, CityLooks.OchreBoard, T(-1f + 0.3f * k, -0.2f + 0.24f * (k % 2)) + Vector3.up * 0.06f, new Vector3(0.28f, 0.14f, 0.22f), Yaw(30f * k)));
+                for (int k = 0; k < 4; k++) r.Handled(HandWords.Cheese, () => r.Add(SolidShape.Smooth, CityLooks.OldLimewash, T(0.85f - 0.33f * (k % 2), k < 2 ? -0.12f : 0.16f) + Vector3.up * (0.07f + (k == 3 ? 0.13f : 0f)), new Vector3(0.32f, 0.13f, 0.32f), Quaternion.identity));
                 break;
             case 2:
                 for (int k = 0; k < 7; k++) r.Add(SolidShape.Smooth, new[] { CityLooks.Madder, CityLooks.Woad, CityLooks.Linen, CityLooks.Cloth }[k % 4], T(-0.95f + 0.31f * k, 0f) + Vector3.up * 0.1f, new Vector3(0.2f, 0.72f, 0.2f), Quaternion.Euler(90f, 6f * H(seed, k, 3607), 0f));
@@ -585,7 +589,7 @@ public static class FjordTownThings
                 break;
             default:
                 for (int k = 0; k < 4; k++) r.Add(SolidShape.Smooth, k % 2 == 0 ? CityLooks.FreshPlank : CityLooks.WornPlank, T(-0.95f + 0.45f * k, 0f) + Vector3.up * 0.13f, new Vector3(0.36f - 0.03f * k, 0.26f, 0.36f - 0.03f * k), Quaternion.identity);
-                for (int k = 0; k < 3; k++) r.Add(SolidShape.Round, CityLooks.Mat, T(0.85f, 0f) + Vector3.up * (0.1f + 0.16f * k), new Vector3(0.46f - 0.05f * k, 0.17f, 0.46f - 0.05f * k), Quaternion.identity);
+                for (int k = 0; k < 3; k++) r.Handled(HandWords.Basket, () => r.Add(SolidShape.Round, CityLooks.Mat, T(0.85f, 0f) + Vector3.up * (0.1f + 0.16f * k), new Vector3(0.46f - 0.05f * k, 0.17f, 0.46f - 0.05f * k), Quaternion.identity));
                 foreach (float x in new[] { -0.7f, 0.1f }) r.Add(SolidShape.Round, CityLooks.Mat, new Vector3(x, 0.2f, hd - 0.4f), new Vector3(0.55f, 0.4f, 0.55f), Quaternion.identity);
                 break;
         }

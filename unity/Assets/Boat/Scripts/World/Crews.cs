@@ -11,6 +11,8 @@ public interface IHere
     bool InAir { get; }
     bool HandClosed { get; }
     bool HandsEmpty { get; }
+    bool HandRaised { get; }
+    bool HandHeldOut { get; }
     float ArmsReach { get; }
     Vector3? LooseAt { get; set; }
     void Touch(Transform on, Vector3 local, float seconds);
@@ -33,6 +35,8 @@ public interface IShared
     void SharePrint(Vector3 at, Vector3 forward, bool left);
     void Struck(Vector3 stagger, float blow);
     bool IsOwnedByServer { get; }
+    bool HandRaised { get; }
+    bool HandHeldOut { get; }
 }
 
 public static class Crews

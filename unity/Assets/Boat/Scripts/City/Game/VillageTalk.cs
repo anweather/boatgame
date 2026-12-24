@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The home village's people talking in the sailing world (#1567, behind -talk; TalkRound, TalkShown, WordsShown): the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that; every machine shows it from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the book of what was said (SpokenBook, in the save through WordsKept) and tells it what the village can see of the crew (CrewWatched): that they were gone two days, that the raft came home with no mast, that the ship is afloat; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (SpeaksUp: the stall's keeper at what is laid before him), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). No asks yet in words: the board has them (#1560); Talker.ask is where they go.
+public sealed class VillageTalk
+{
+    public const string Flag = "-talk";
+    public const float StepsEvery = 0.2f, SignEvery = 10f, TellsEvery = 3f, Reaches = 110f, Moored = 300f, CallsFor = 0.7f;
+
+    public static System.Func<CrewSeen, CrewSeen> Also;
+    static readonly Dictionary<int, (int person, double until)> calls = new();
+
+    public static void SpeaksUp(int person, int to) => calls[to] = (person, GameClock.World + CallsFor);
+
+    public readonly TalkShown shown;
+    readonly HomeVillageAlive alive;
+    readonly TalkRound round;
+    readonly WordsShown words;
+    readonly int seed;
+    static SpokenBook Book = new();
+    readonly TalkStand[] stands;
+    readonly List<Hearer> hearers = new();
+    readonly Queue<TalkSent> arrived = new();
+    readonly Dictionary<int, TalkSent> open = new();
+    readonly Dictionary<int, Vector3> mouths = new();
+    Task<TalkSign> reading;
+    float next, nextSign, nextTell;
+
+    public VillageTalk(HomeVillageAlive alive, PersonActing acting, Material letters, int seed)
+    {
+        this.alive = alive;
+        this.seed = seed;
+        shown = new TalkShown(alive, acting);
+        round = new TalkRound(alive.Folk) { book = Book };
+        WordsKept.Text = () => Book.Text();
+        stands = new TalkStand[alive.life.people.Count];
+        words = new WordsShown(letters);
+        Shared.TalkSaid += Arrived;
+    }
+
+    public void Dispose()
+    {
+        Shared.TalkSaid -= Arrived;
+        Hums.TalkedTo = false;
+        words.Dispose();
+    }
+
+    void Arrived((int person, int to, int kind, int about, bool read) s, double at) => arrived.Enqueue(new TalkSent(s.person, s.to, s.kind, s.about, s.read, at));
+
+    public void Step(float t, Vector3 eyes, Vector3 looks)
+    {
+        double now = GameClock.World;
+        if (Shared.Keeper && GameClock.Reached(next))
+        {
+            next = GameClock.Next(StepsEvery);
+            Decide(now, t, looks);
+        }
+        while (arrived.Count > 0) Hear(arrived.Dequeue(), now, t);
+        bool toMe = false;
+        for (int i = 0; i < stands.Length && !toMe; i++) toMe = shown.Talks(i) && shown.TalksTo(i) == Shared.Me;
+        Hums.TalkedTo = toMe;
+        foreach (var v in shown.Begun())
+        {
+            int who = v.person;
+            Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
+        }
+        words.Draw(shown.Words(Shared.Me, t), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
+    }
+
+    public LiveNow Now(int person, float t, Vector3 eyes)
+    {
+        int to = shown.SpeaksTo(person, t);
+        var n = shown.Now(person, t, to >= 0 ? EyesOf(to, eyes) : null, GameClock.Step);
+        if (n.seen) mouths[person] = MouthOf(n, person);
+        else mouths.Remove(person);
+        return n;
+    }
+
+    public const float AsideWithin = 14f;
+
+    public void Aside(int person, string words, float t, Vector3 eyes)
+    {
+        var n = alive.life.Now(alive.life.people[person], t);
+        if (n.seen && (n.at - eyes).magnitude < AsideWithin) shown.Aside(person, words, t, Shared.Me);
+    }
+
+    public void MouthIs(int person, Vector3 at) => mouths[person] = at;
+
+    Vector3 MouthOf(LiveNow n, int person) => alive.life.Middle(alive.life.people[person], n);
+
+    static Vector3? EyesOf(int player, Vector3 mine)
+    {
+        if (player == Shared.Me) return mine;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && c.Who == player) return c.Eyes;
+        return null;
+    }
+
+    void Hear(TalkSent s, double now, float t)
+    {
+        float when = t - (float)System.Math.Max(0.0, System.Math.Min(now - s.at, 30.0));
+        shown.Heard(s, when, round.settings);
+        if (!Shared.Keeper || s.kind != (int)TalkKind.WayFar) return;
+        var town = alive.Folk.town;
+        if (s.about >= 0 && s.about < town.neighbours.Count) PlacesTold.Named?.Invoke(World.Of(town.centre + town.neighbours[s.about].offset), town.neighbours[s.about].name);
+    }
+
+    void Decide(double now, float t, Vector3 looks)
+    {
+        if (WordsKept.Loaded != null)
+        {
+            var read = Book.Take(WordsKept.Loaded);
+            WordsKept.Loaded = null;
+            if (read is SpokenBook.ReadAs.Newer or SpokenBook.ReadAs.WillNotRead) Debug.Log($"SAVE what was said would not read ({read}): forgotten");
+        }
+        Hearers(looks);
+        CrewWatched.Step(Book, Seen(), round.WhenAt(now).evening);
+        if (hearers.Count == 0 && open.Count == 0) return;
+        var centre = World.Of(alive.plan.site.middle);
+        if (GameClock.Reached(nextSign))
+        {
+            nextSign = GameClock.Next(SignEvery);
+            var pace = Pace.Settings;
+            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace));
+        }
+        if (reading is { IsCompletedSuccessfully: true })
+        {
+            round.sign = reading.Result;
+            reading = null;
+        }
+        float hour = alive.HourAt(t);
+        bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(hour);
+        for (int i = 0; i < stands.Length; i++)
+        {
+            var n = shown.Now(i, t, null);
+            var p = alive.Folk.people[i];
+            var parts = alive.Folk.Day(p, alive.day).parts;
+            int part = parts.FindIndex(x => hour >= x.from && hour < x.to);
+            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, reason = part >= 0 ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
+        }
+        foreach (var s in round.Step(now, stands, hearers)) Tell(s);
+        if (open.Count == 0 || !Shared.Together || !GameClock.Reached(nextTell)) return;
+        nextTell = GameClock.Next(TellsEvery);
+        foreach (var s in open.Values) Send(s);
+    }
+
+    CrewSeen Seen()
+    {
+        var raft = CityBoats.Raft;
+        bool anyHome = hearers.Count > 0, raftHome = raft != null && Home(raft.transform.position), whole = raft != null && !raft.Rig.NeedsAMast;
+        var seen = new CrewSeen
+        {
+            anyHome = anyHome,
+            hasABoat = true,
+            hasASail = anyHome ? whole || !raftHome : whole && !raftHome,
+            shipAfloat = CityBoats.Ship is { Stowed: false },
+        };
+        return Also != null ? Also(seen) : seen;
+    }
+
+    bool Home(Vector3 at) => (new Vector2(at.x, at.z) - alive.plan.site.middle).magnitude <= Moored;
+
+    void Tell(TalkSent s)
+    {
+        if (s.kind == TalkSent.Opens) open[s.person] = s;
+        if (s.kind == TalkSent.Ends) open.Remove(s.person);
+        arrived.Enqueue(s);
+        if (Shared.Together) Send(s);
+    }
+
+    static void Send(TalkSent s) => Shared.Send.Talk(s.person, s.to, s.kind, s.about, s.read, s.at);
+
+    void Hearers(Vector3 looks)
+    {
+        hearers.Clear();
+        var me = Crews.Here;
+        if (me != null) Add(Shared.Me, me.transform.position, looks, me.HandRaised, me.HandHeldOut);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Add(c.Who, c.Feet, Quaternion.Euler(0f, c.LookYaw, 0f) * Vector3.forward, c.HandRaised, c.HandHeldOut);
+    }
+
+    void Add(int id, Vector3 feet, Vector3 looks, bool raised, bool heldOut)
+    {
+        var at = new Vector2(feet.x, feet.z);
+        bool near = false;
+        for (int i = 0; i < stands.Length && !near; i++) near = shown.Talks(i) && shown.TalksTo(i) == id;
+        if (!near && (at - alive.plan.site.middle).magnitude > Reaches) return;
+        int called = calls.TryGetValue(id, out var call) && GameClock.World < call.until ? call.person : -1;
+        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut });
+    }
+}

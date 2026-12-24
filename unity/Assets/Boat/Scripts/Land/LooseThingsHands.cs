@@ -34,6 +34,8 @@ public partial class LooseThings
         x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(OneCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(x.IsMould ? 0f : -20f, side * 6f, 0f));
     }
 
+    public static System.Func<Transform, float, float> Others;
+
     public void CarryMine(Vector3 eyes, Quaternion look)
     {
         var cam = Camera.main;
@@ -336,7 +338,7 @@ public partial class LooseThings
         return Mathf.Abs(local.z) < b.design.length * 0.42f && Mathf.Abs(local.x) < half;
     }
 
-    static Vector3 Inside(BoatDesign d, Vector3 local)
+    public static Vector3 Inside(BoatDesign d, Vector3 local)
     {
         local.z = Mathf.Clamp(local.z, -d.length * 0.4f, d.length * 0.4f);
         float half = HullShape.HalfWidth(d, local.z) * (d.awash ? 0.85f : 0.55f);
@@ -482,7 +484,7 @@ public partial class LooseThings
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
-    Loose Looked(ILandCrew s, Transform eye, out FlaxStand stand, out ResinTree tree, out Vector3 at)
+    Loose Looked(ILandCrew s, Transform eye, out FlaxStand stand, out IGathered tree, out Vector3 at)
     {
         stand = null;
         tree = null;
@@ -500,7 +502,17 @@ public partial class LooseThings
                 at = point;
             }
         }
+        if (Others != null && Others(eye, s.ArmsReach + 1f) < bestOff)
+        {
+            at = Vector3.zero;
+            return null;
+        }
         if (best != null) return best;
+        if (CoconutsLying.Looked(eye, s.ArmsReach + 1f, out var nut, out at))
+        {
+            tree = nut;
+            return null;
+        }
         float bestAngle = 25f;
         foreach (var r in ResinTree.All)
         {
@@ -531,7 +543,7 @@ public partial class LooseThings
         return null;
     }
 
-    static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off)
+    public static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off)
     {
         var axis = b - a;
         float length = axis.magnitude;

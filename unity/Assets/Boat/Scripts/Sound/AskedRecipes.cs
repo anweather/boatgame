@@ -3,10 +3,16 @@ using UnityEngine;
 // The sounds asked for by name as plain sums (R12, T179), compiled by Unity and the core alike: each one-shot's recipe and the voice group it plays in (the bell, the switches, the peg, the hurry, the charm, the doors, the boat hook, the ice, the chart, a board game); AskedSounds makes their clips, and the thunder's (ThunderSound) beside them.
 public static class AskedRecipes
 {
-    public static readonly (string group, SoundRecipe recipe)[] All =
+    static readonly (string group, SoundRecipe recipe)[] plain =
     {
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Game", new SoundRecipe("Fire: hiss", 1.7f, 509u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.35f;
+            float spits = Mathf.Max(0f, Mathf.Sin(m.t * 29f) * Mathf.Sin(m.t * 17f + 0.7f) * Mathf.Sin(m.t * 11f + 2f));
+            return Mathf.Clamp01(m.t / 0.05f) * Noise.Decay(m.t, 0.5f) * (m.White() - m.a) * (0.45f + 1.3f * spits);
+        })),
         ("Chart", new SoundRecipe("Chart: inked", 0.9f, 449u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.08f;
@@ -17,6 +23,20 @@ public static class AskedRecipes
             Noise.Knock(m.t, 180f, 0.06f) + 0.6f * Noise.Knock(m.t, 410f, 0.03f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ("Game", new SoundRecipe("Game: falling knock", 0.5f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 140f, 0.09f) + 0.5f * Noise.Knock(m.t, 300f, 0.05f) + 0.35f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Trade", new SoundRecipe("Trade: coins", 0.55f, 503u, (ref Maker m) =>
+            0.5f * Noise.Knock(m.t, 3150f, 0.05f) + 0.35f * Noise.Knock(m.t, 4730f, 0.035f) + 0.4f * Noise.Knock(m.t - 0.07f, 2870f, 0.06f) + 0.25f * Noise.Knock(m.t - 0.07f, 5210f, 0.03f) + 0.3f * Noise.Knock(m.t - 0.16f, 3390f, 0.05f) + 0.12f * m.White() * Noise.Decay(m.t, 0.002f))),
+        ("Trade", new SoundRecipe("Trade: gull", 1.3f, 509u, (ref Maker m) =>
+        {
+            float cry = 0f;
+            for (int k = 0; k < 3; k++)
+            {
+                float t = m.t - 0.4f * k;
+                if (t < 0f || t > 0.34f) continue;
+                float f = 1150f - 900f * t * (t < 0.08f ? -2f : 1f);
+                cry += Mathf.Sin(Mathf.PI * t / 0.34f) * (0.5f * Mathf.Sin(2f * Mathf.PI * f * t) + 0.3f * Mathf.Sin(4f * Mathf.PI * f * t) + 0.15f * Mathf.Sin(6f * Mathf.PI * f * t));
+            }
+            return 0.7f * cry;
+        })),
         ("Hurry", new SoundRecipe("Hurry: sign", 1f, 463u, (ref Maker m) =>
             0.7f * Noise.Knock(m.t, 220f, 0.35f) + 0.6f * Noise.Knock(m.t - 0.3f, 165f, 0.45f) + 0.2f * m.White() * (Noise.Decay(m.t, 0.004f) + Noise.Decay(m.t - 0.3f, 0.004f)))),
         ("Hurry", new SoundRecipe("Hurry: light", 1.4f, 467u, (ref Maker m) =>
@@ -95,6 +115,8 @@ public static class AskedRecipes
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
 
+    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(plain, BeastRecipes.All));
+
     public static readonly SoundRecipe[][] KnockTakes =
     {
         Knocked("Door: planks", 0.4f, 457u, new[] { 180f, 330f, 610f, 1050f, 1700f, 2600f }, new[] { 0.05f, 0.035f, 0.02f, 0.012f, 0.008f, 0.004f }, new[] { 1f, 0.9f, 0.8f, 0.6f, 0.4f, 0.25f }, 0.0004f, 0.3f, 0f, 1f),
@@ -122,7 +144,16 @@ public static class AskedRecipes
 
     public static readonly (string group, SoundRecipe recipe)[] All2 = Replaced(Replaced(All, Knocks2), new[] { Gong2 });
 
-    public static (string group, SoundRecipe recipe)[] Played => NewSounds.On ? All2 : All;
+    public static (string group, SoundRecipe recipe)[] Played => NewSounds.Song ? WithSong(NewSounds.On ? All2 : All) : NewSounds.On ? All2 : All;
+
+    static (string group, SoundRecipe recipe)[] WithSong((string group, SoundRecipe recipe)[] all)
+    {
+        var song = SongRecipes.All;
+        var made = new (string group, SoundRecipe recipe)[all.Length + song.Length];
+        all.CopyTo(made, 0);
+        for (int i = 0; i < song.Length; i++) made[all.Length + i] = (SongRecipes.Group, song[i]);
+        return made;
+    }
 
     static SoundRecipe[] Knocked(string name, float seconds, uint seed, float[] hz, float[] decays, float[] gains, float hard, float grit, params float[] hits) =>
         SoundRecipe.Takes(name, seed, Knocks, (ref Maker m) =>

@@ -7,7 +7,7 @@ using UnityEngine;
 public static class CapStemStair
 {
     const float Round = 2f * Mathf.PI;
-    public const float WellOut = 0.6f, WellRail = 0.12f, WellLong = 1.55f, WellPast = 0.06f, OffTheBridge = 0.55f, Wide = 0.86f, Thick = 0.26f, Hand = 0.92f;
+    public const float WellLong = 1.55f, WellPast = 0.06f, OffTheBridge = 0.55f, Wide = 0.86f, Thick = 0.26f, Hand = 0.92f, Widens = 0.28f;
 
     public readonly struct CapStemStep
     {
@@ -46,17 +46,20 @@ public static class CapStemStair
     public static List<CapStemStep> Steps(CapTree c, float head)
     {
         var steps = new List<CapStemStep>();
-        float turn = head;
+        float turn = head, last = float.MaxValue;
         for (int k = Mathf.RoundToInt(c.landing / CapLandingKit.StepRise); k > 0; k--)
         {
             float up = k * CapLandingKit.StepRise;
             var (at, round) = StemAt(c, up, turn);
+            last = round = Mathf.Min(round, last + Widens);
             steps.Add(new CapStemStep(up, turn, round, at));
             turn -= CapLandingKit.StepRun / (round + 0.6f);
         }
         steps.Reverse();
         return steps;
     }
+
+    public static List<Vector3> Treads(CapTree c, float head, Func<float, float, float> ground) => Steps(c, head).SkipLast(1).Select(s => s.On(0.5f * CapLandingKit.StepOut)).SkipWhile(t => t.y < ground(t.x, t.z)).ToList();
 
     static (Vector3 at, float round) StemAt(CapTree c, float up, float turn)
     {
@@ -66,9 +69,10 @@ public static class CapStemStair
         return (CapGrowth.Along(s, t), most);
     }
 
-    public static void Lay(Grown g, KitRecipe r, CapTree c, float head)
+    public static void Lay(Grown g, KitRecipe r, CapTree c, float head, List<Vector3> treads)
     {
         var steps = Steps(c, head);
+        r.climbs.Add(new KitClimb("the stair round the stem", treads));
         var last = Vector3.zero;
         for (int k = 0; k < steps.Count; k++)
         {
@@ -84,19 +88,6 @@ public static class CapStemStair
             if (k % 18 != 9) continue;
             CapGrowth.Puffball(g, s.On(0.02f) + Vector3.up * 2f, 0.2f, k, CapGrowth.Moss);
             r.Glow(SolidShape.Dome, CapGrowth.Moss, s.On(0.3f) + Vector3.up * 2f, Vector3.one * 0.5f, Quaternion.identity);
-        }
-    }
-
-    public static void Well(Grown g, int first, int last, Func<float, float, float, Vector3> on)
-    {
-        g.Sheet(last - first, 1, (i, j) => on(first + i, WellOut, j == 0 ? 0f : -0.22f), (_, _) => CityLooks.CapRim, false, true);
-        g.Sheet(3, 1, (i, j) => on(first, WellOut * (1f - i / 3f), j == 0 ? 0f : -0.4f), (_, _) => CityLooks.CapRim, false, false);
-        var posts = Enumerable.Range(0, (last - first) / 2 + 1).Select(k => on(first + 2 * k, WellOut + WellRail * 0.5f, 0f)).Prepend(on(first - 0.4f, WellOut * 0.55f, 0f)).Prepend(on(first - 0.4f, WellOut * 0.12f, 0f)).ToList();
-        for (int k = 0; k < posts.Count; k++)
-        {
-            g.Tube(new[] { posts[k] - Vector3.up * 0.1f, posts[k] + Vector3.up * 1.02f }, _ => 0.045f, 6, (_, _) => CapGrowth.Shelf);
-            if (k == 0) continue;
-            foreach (float y in new[] { 0.5f, 0.95f }) CapGrowth.Rope(g, posts[k - 1] + Vector3.up * y, posts[k] + Vector3.up * y, 0.03f, 0.032f, 4);
         }
     }
 }

@@ -38,12 +38,14 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
+            #pragma multi_compile _ SEA_WHALE
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
+            #include "SeaWhale.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "Underwater.hlsl"
             #include "../../Sky/Shaders/StarField.hlsl"
@@ -96,6 +98,7 @@ Shader "Boat/Sea"
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float SwellShown = 0.3, SwellSunShare = 0.5, SwellFlattest = 0.0005, SwellSunUp = 4.0;
+            static const float SunWayDisc = 0.0285 / 937.5, ShadowsBlur = 0.25, ShadowsWhole = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35;
             static const float ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4;
@@ -108,7 +111,7 @@ Shader "Boat/Sea"
             TEXTURE2D(_CloudRegion);
             TEXTURE2D(_CloudRegion2);
             float4 _CloudRegionRect;
-            float _CloudBase, _StormMurk;
+            float _CloudBase, _StormMurk, _DuskSteady;
             static const float SunWayAbove = 700.0, SunWayFarthest = 60000.0, SunWayHighFrom = 0.3, SunWayHighTo = 0.4, SunWayMurkGone = 0.6;
 
             TEXTURE2D(_WakeTex);
@@ -154,15 +157,17 @@ Shader "Boat/Sea"
                 return float3(t.x * turn.x + t.y * turn.y, -t.x * turn.y + t.y * turn.x, t.z);
             }
 
-            float3 Weather(float2 xz)
+            float3 Weather(float2 xz, float mip)
             {
                 if (_CloudRegionRect.z <= 0.0) return float3(1.0, 0.0, 0.0);
                 float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
-                float4 a = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_LinearClamp, uv, 0);
-                float4 b = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_LinearClamp, uv, 0);
+                float4 a = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_LinearClamp, uv, mip);
+                float4 b = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_LinearClamp, uv, mip);
                 float light = lerp(1.0, 0.3, a.b) * lerp(1.0, 0.7, a.a) * lerp(1.0, 0.85, b.r) * lerp(1.0, 0.35, b.g) * lerp(1.0, 0.5, b.b) * lerp(1.0, 0.4, b.a);
                 return float3(light, a.b, max(saturate((a.b - 0.35) * 2.5), b.b));
             }
+
+            float3 Weather(float2 xz) { return Weather(xz, 0.0); }
 
             float SunWayLight(float2 xz, float here, float3 toSun)
             {
@@ -170,7 +175,8 @@ Shader "Boat/Sea"
                 float low = (1.0 - smoothstep(SunWayHighFrom, SunWayHighTo, toSun.y)) * (1.0 - saturate(_StormMurk / SunWayMurkGone));
                 if (low <= 0.0 || level < 1e-3) return here;
                 float reach = min((_CloudBase + SunWayAbove) / max(toSun.y / level, 0.02), SunWayFarthest);
-                return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
+                if (_DuskSteady < 0.5) return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
+                return max(here, lerp(here, Weather(xz + toSun.xz / level * reach, clamp(log2(max(reach * SunWayDisc * level / max(toSun.y, 0.02), 1.0)), 0.0, 5.0)).x, low));
             }
 
             static const float GustsSeenWithin = 500.0, GustsGoneBy = 1200.0, GustsFarAcross = 260.0, GustsFarWarp = 240.0;
@@ -300,6 +306,7 @@ Shader "Boat/Sea"
 
             float _MoonSilver;
 
+            #include "SeaShallows.hlsl"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
             #include "SeaBlue.hlsl"
@@ -336,6 +343,7 @@ Shader "Boat/Sea"
                 p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
                 p.y += WhirlpoolDip(p.xz, n);
+                if (SeaHasWhales()) p.y += SeaWhaleWaves(p.xz, n);
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
                 float seenFrom = length(p - _WorldSpaceCameraPos);
@@ -408,7 +416,7 @@ Shader "Boat/Sea"
                 c0.z = lerp(0.5, c0.z, 1.0 - saturate(input.surf.z / 70.0));
 
                 float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain) * CalmRough(glass);
-                float2 slope = 0.0;
+                float2 slope = 0.0, softSlope = 0.0;
                 float seen = 0.0, squeeze = 0.0;
                 if (_SeaSmallSize.w > 0.5)
                 {
@@ -422,6 +430,9 @@ Shader "Boat/Sea"
                     seen = dot(left, _SeaSmallOctaves.xyz) / _SeaSmallOctaves.w;
                     float steep = sqrt(0.85 * whole);
                     slope = (s0.xy + s1.xy + s2.xy) * steep;
+                    [branch] if (_BeachLook.x > 0.0 && NearWaterShare(input.surf.z) > 0.0)
+                        softSlope = (s0.xy + SAMPLE_TEXTURE2D_LOD(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw,
+                            max(lod, log2(BendSmoothed * 256.0)) - log2(_SeaSmallSize.y)).xy) * steep;
                     squeeze = (s0.w + s1.w + s2.w) * steep;
                 }
                 float mss = max(whole * (1.0 - 0.85 * seen), lerp(0.0004, 0.00003, glass));
@@ -431,6 +442,15 @@ Shader "Boat/Sea"
                 {
                     slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, farCrest, farSlopes) * farShare;
                     mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
+                }
+                float whaleHoles = 0.0;
+                [branch] if (SeaHasWhales() && _SeaWhales.x + _SeaWhales.y > 0.5)
+                {
+                    whaleHoles = saturate(a0.z * 0.55 + b1.z * 0.45);
+                    float slick = SeaWhaleSlick(p.xz, saturate(b0.z * 0.6 + a1.z * 0.4));
+                    slope *= 1.0 - slick;
+                    softSlope *= 1.0 - slick;
+                    mss = lerp(mss, min(mss, 0.0006), slick);
                 }
                 farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);
 
@@ -454,11 +474,12 @@ Shader "Boat/Sea"
                     }
                 }
                 half3 n = normalize(input.normalWS - float3(slope.x + wake.x + surfSlope.x, 0, slope.y + wake.y + surfSlope.y));
+                half3 soft = normalize(input.normalWS - float3(softSlope.x + wake.x + surfSlope.x, 0, softSlope.y + wake.y + surfSlope.y));
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 light.color = LowSunOnTheSea(light.color);
-                float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
+                float cloud = lerp(_DuskSteady < 0.5 ? CloudShadow(p.xz) : lerp(1.0, CloudShadow(p.xz), smoothstep(ShadowsBlur, ShadowsWhole, light.direction.y)), 1.0, saturate(over.y * 2.0));
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 
@@ -472,13 +493,21 @@ Shader "Boat/Sea"
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
                 float blue = saturate(_SeaBlue) * (1.0 - FogTakesBlue * saturate(_FogDrifts * _FogLook.x)), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
+                float sunward = blue > 0.0 ? BlueSunward(-v, light.direction) : 0.0;
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
-                [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6), max(_StormMurk, over.y * 1.5)), blueOpen);
+                [branch] if (blue > 0.0)
+                {
+                    float stirred = saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6);
+                    half3 water = BlueWater(blueLight, light.direction.y, into, stirred, max(_StormMurk, over.y * 1.5), sunward);
+                    color = lerp(color, lerp(BlueOverSand, 1.0, blueOpen / blue) * water, max(blueOpen, blue * BlueShoalKept));
+                }
 
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
                 float along = FarWaterAlong;
-                [branch] if (nearWater > 0.0) color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, along);
+                float stirred = _BeachLook.x > 0.0 ? SeaStirred(surfPresence, surfBroken, depth, local) : 0.0;
+                [branch] if (nearWater > 0.0)
+                    color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, soft, along);
 
                 float tip = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.55, 0.25) - 0.45);
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
@@ -505,7 +534,7 @@ Shader "Boat/Sea"
                 float3 mirrored = reflect(-v, n);
                 mirrored.y = abs(mirrored.y);
                 mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
-                [branch] if (blue > 0.0) mirrored = normalize(lerp(mirrored, BlueMirrored(mirrored, into, light.direction.y), blue));
+                [branch] if (blue > 0.0) mirrored = normalize(lerp(mirrored, BlueMirrored(mirrored, into, light.direction.y, sunward), blue));
                 float2 starSwell = input.swell.xy * StarSwellShare * saturate(v.y * v.y / (StarFoldBy * input.swell.z * max(_WorldSpaceCameraPos.y - p.y, 0.5) + 1e-6));
                 float3 starRay = reflect(-v, normalize(float3(-starSwell.x, 1.0, -starSwell.y)));
                 starRay.y = abs(starRay.y);
@@ -544,9 +573,9 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)),
-                    light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
+                    light.direction.y, sunward) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
-                [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
+                [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y, sunward), blue);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
@@ -682,19 +711,33 @@ Shader "Boat/Sea"
                 float rising = WashRising(washWobble);
                 float frontLine = exp(-max(sheetDeep - edgeAt, 0.0) / lerp(0.01, 0.028, rising)) * lerp(0.4, 0.85, rising) * (0.45 + 0.55 * (1.0 - fringe));
                 float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
+                float washEdge = shoreNear * exp(-max(sheetDeep - edgeAt, 0.0) / 0.012) * lerp(0.35, 0.95, rising);
                 float surf = max(max(breaking * crest * 0.4, breaker), washFoam) * _SeaBedShown;
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
-                foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
+                float shoreLace = saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes);
+                float laceThick = 1.0;
+                float2 lacedDx = ddx(still), lacedDy = ddy(still);
+                [branch] if (_BeachLook.x > 0.0 && surf > 0.01 && input.surf.z < LaceReach)
+                {
+                    float2 carried = still - SeaShoreCarried(p.xz, washWobble);
+                    float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
+                    trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
+                    float lacy = WashLace(carried, saturate(trailing), max(length(lacedDx), length(lacedDy)), laceThick);
+                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(0.6, 1.0, input.surf.z / LaceReach));
+                }
+                foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;
                 float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
                 foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
+                [branch] if (SeaHasWhales() && _SeaWhales.x > 0.5) foam = max(foam, SeaWhaleWash(p.xz, a1.z, saturate(holes * 0.75 + whaleHoles * 0.25)));
                 float throat;
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
                 half3 foamLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
                 [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));
+                [branch] if (_BeachLook.x > 0.0) foamLight *= laceThick;
                 color = lerp(color, _Foam.rgb * foamLight, foam);
 
                 float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking

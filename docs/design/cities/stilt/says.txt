@@ -1,0 +1,32 @@
+hello: Hand up, hand back.
+hello: You found the ladder, the ladder found you.
+hello: Come up. The step that creaks is the good one.
+day: Watching the water, watching the watchers.
+day: Dropped a spoon, watching for the spoon.
+day: Quick on the boards, slow on the ladder.
+day: Crab here, crab there, crab on your boot.
+day: That plank is new. We're all being nice to it.
+day dry: Hot boards, cool mud. Pick one, pick quick.
+evening: Lamps up, lamps under.
+night: The house rocks a little. Lie on your left.
+night: Something went under us. It does that.
+wind: Tie the boat, tie the pot, tie the baby.
+storm: Stay in the middle of the floor. The edges are for the brave, and there aren't any.
+after: That's our ladder, over there on their roof.
+calm: So still I nodded to myself. I nodded back.
+any: The canoe builder's first one sank. The second one's his roof.
+any: The crab seller has nine toes. The crab had one.
+any: The net maker caught a husband, then let him go to grow.
+any: The mark keeper cuts the tide on the post, then argues with the post.
+any: The widow has two chairs, and sweeps under both.
+any: The youngest sister has the pan. The eldest is on her way.
+any: The lamp keeper lights them all, then trips in the dark.
+often: Mud gives, mud takes.
+often: Stay on the boards.
+old: Old knees, old boards. You say the rest.
+old: I was a ladder-child, now I'm the ladder.
+child: No. My ladder.
+child: No, I didn't push him. He jumped.
+child: No, what crab? No.
+child: No. I'm a heron.
+child night: No... tide in... tide...

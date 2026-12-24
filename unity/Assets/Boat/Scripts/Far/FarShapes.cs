@@ -33,6 +33,7 @@ public class FarShapes : MonoBehaviour
         public Material lit;
         public float from, fadesOver, highest, shown;
         public MaterialPropertyBlock block, glow;
+        public System.Func<float> litBy;
     }
 
     readonly Dictionary<long, Besides> besides = new();
@@ -104,12 +105,12 @@ public class FarShapes : MonoBehaviour
 
     public static long Key(Vector2 centre) => FarKeys.Of(centre);
 
-    public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest)
+    public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest, System.Func<float> litBy = null)
     {
         if (Instance == null) return false;
         var key = FarKeys.Beside(centre);
         Instance.LetGoBeside(key);
-        Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest };
+        Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest, litBy = litBy };
         return true;
     }
 
@@ -303,9 +304,10 @@ public class FarShapes : MonoBehaviour
             Graphics.RenderMesh(rp, b.shape, 0, put);
             DrawnBeside++;
         }
-        if (b.lights == null || b.lit == null || LightsLit <= 0f) return;
+        float lit = b.litBy != null ? b.litBy() : LightsLit;
+        if (b.lights == null || b.lit == null || lit <= 0f) return;
         b.glow ??= new MaterialPropertyBlock();
-        b.glow.SetFloat(LitId, LightsLit * shown);
+        b.glow.SetFloat(LitId, lit * shown);
         b.glow.SetFloat(PullId, handing ? HandOverPull : 0f);
         Graphics.RenderMesh(new RenderParams(b.lit) { worldBounds = rp.worldBounds, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, matProps = b.glow }, b.lights, 0, put);
         DrawnBeside++;
@@ -378,6 +380,8 @@ public class FarShapes : MonoBehaviour
 
     public const int RaisedAFrame = 1;
 
+    static bool MayRaise() => !Application.isPlaying || FrameShare.Now.Begin("FarShapes.Raise", GameClock.Frame, GameClock.WorkerSeconds);
+
     void Make(int seed)
     {
         using var cost = Cost.Of("FarShapes.Make");
@@ -385,7 +389,7 @@ public class FarShapes : MonoBehaviour
         foreach (var f in far.Values)
         {
             if (f.making == null) continue;
-            if (!f.making.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.making.IsFaulted)
+            if (!f.making.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.making.IsFaulted || !MayRaise())
             {
                 busy++;
                 continue;
@@ -393,12 +397,13 @@ public class FarShapes : MonoBehaviour
             raised++;
             if (f.making.IsFaulted) Debug.LogException(f.making.Exception);
             else Raise(f, f.making.Result);
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             f.making = null;
         }
         foreach (var f in far.Values)
         {
             if (f.next == null) continue;
-            if (!f.next.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.next.IsFaulted)
+            if (!f.next.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.next.IsFaulted || !MayRaise())
             {
                 busy++;
                 continue;
@@ -411,6 +416,7 @@ public class FarShapes : MonoBehaviour
                 Raise(f, f.next.Result);
                 f.plan = f.nextPlan;
             }
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             f.next = null;
             f.nextPlan = default;
         }

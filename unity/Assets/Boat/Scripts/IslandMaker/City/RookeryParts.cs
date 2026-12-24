@@ -331,23 +331,26 @@ public static class RookeryParts
 
     public static void Basket(Grown g, Vector3 at, float size, int seed, string full = Egg)
     {
-        g.Tube(new[] { at, at + Vector3.up * size * 0.45f, at + Vector3.up * size * 0.85f }, t => size * (0.36f + 0.16f * t), 9, (i, j) => (i + j) % 2 == 0 ? Scrub : CityLooks.OldPlait);
-        g.Tube(new[] { at + Vector3.up * size * 0.82f, at + Vector3.up * size * 0.92f }, _ => size * 0.56f, 9, (_, _) => Scrub, null, true);
-        var was = g.shown;
-        g.shown = GrownShown.Whole;
-        if (full != null)
+        g.Handled(size < HandWords.CarriedMost ? HandWords.Basket : null, () =>
         {
-            g.Tube(new[] { at + Vector3.up * size * 0.86f, at + Vector3.up * size * 0.95f }, _ => size * 0.47f, 8, (_, _) => Straw);
-            for (int k = 0; k < 7; k++)
+            g.Tube(new[] { at, at + Vector3.up * size * 0.45f, at + Vector3.up * size * 0.85f }, t => size * (0.36f + 0.16f * t), 9, (i, j) => (i + j) % 2 == 0 ? Scrub : CityLooks.OldPlait);
+            g.Tube(new[] { at + Vector3.up * size * 0.82f, at + Vector3.up * size * 0.92f }, _ => size * 0.56f, 9, (_, _) => Scrub, null, true);
+            var was = g.shown;
+            g.shown = GrownShown.Whole;
+            if (full != null)
             {
-                float a = 2.4f * k + seed, out_ = k == 0 ? 0f : 0.27f * size;
-                EggAt(g, at + new Vector3(out_ * Mathf.Cos(a), size * 0.98f, out_ * Mathf.Sin(a)), 0.1f * Mathf.Sqrt(size), full);
+                g.Tube(new[] { at + Vector3.up * size * 0.86f, at + Vector3.up * size * 0.95f }, _ => size * 0.47f, 8, (_, _) => Straw);
+                for (int k = 0; k < 7; k++)
+                {
+                    float a = 2.4f * k + seed, out_ = k == 0 ? 0f : 0.27f * size;
+                    EggAt(g, at + new Vector3(out_ * Mathf.Cos(a), size * 0.98f, out_ * Mathf.Sin(a)), 0.1f * Mathf.Sqrt(size), full);
+                }
             }
-        }
-        var bail = new List<Vector3>();
-        for (int k = 0; k <= 6; k++) bail.Add(at + new Vector3(size * 0.52f * Mathf.Cos(Mathf.PI * k / 6f), size * (0.9f + 0.6f * Mathf.Sin(Mathf.PI * k / 6f)), 0.1f * size * Mathf.Sin(Mathf.PI * k / 6f)));
-        g.Tube(bail, _ => 0.02f, 4, (_, _) => CityLooks.Rope, null, false);
-        g.shown = was;
+            var bail = new List<Vector3>();
+            for (int k = 0; k <= 6; k++) bail.Add(at + new Vector3(size * 0.52f * Mathf.Cos(Mathf.PI * k / 6f), size * (0.9f + 0.6f * Mathf.Sin(Mathf.PI * k / 6f)), 0.1f * size * Mathf.Sin(Mathf.PI * k / 6f)));
+            g.Tube(bail, _ => 0.02f, 4, (_, _) => CityLooks.Rope, null, false);
+            g.shown = was;
+        });
     }
 
     public static void EggAt(Grown g, Vector3 at, float size, string look = Egg) => g.Tube(new[] { at - Vector3.up * size * 0.6f, at, at + Vector3.up * size * 0.62f, at + Vector3.up * size }, t => size * (t < 0.2f ? 0.45f : t < 0.5f ? 0.72f : t < 0.8f ? 0.52f : 0.2f), 6, (_, _) => look);

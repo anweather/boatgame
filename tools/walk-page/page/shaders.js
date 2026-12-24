@@ -19,6 +19,7 @@ const air = `
 uniform vec3 eye, sunWay, sunLight, skyMean, skyRise, skyBend, high, low, glow;
 uniform vec4 haze, clouds, ember, firstStar;
 uniform vec3 discTint;
+uniform vec2 skyTurn;
 uniform float clock, disc, stars, dotted;
 vec3 skyLight(vec3 n) { return max(skyMean + skyRise * n.y + skyBend * (1.5 * n.y * n.y - 0.5), 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -81,8 +82,8 @@ vec3 skyOf(vec3 way) {
   vec4 sun_ = sunDisc(way);
   vec3 sky = mix(airOf(way) + sunSeen(way) + starsOf(way, 1.0), sun_.rgb, sun_.a);
   if (clouds.x <= 0.0 || way.y < 0.004) return sky;
-  vec2 at = way.xz / (way.y + 0.09) * clouds.y + clouds.zw;
-  float thick = fbm(at), toward = fbm(at + sunWay.xz * 0.22), sun = max(dot(way, sunWay), 0.0);
+  vec2 turnedWay = way.xz + vec2(way.x * skyTurn.x + way.z * skyTurn.y, way.z * skyTurn.x - way.x * skyTurn.y), turnedSun = sunWay.xz + vec2(sunWay.x * skyTurn.x + sunWay.z * skyTurn.y, sunWay.z * skyTurn.x - sunWay.x * skyTurn.y), at = turnedWay / (way.y + 0.09) * clouds.y + clouds.zw;
+  float thick = fbm(at), toward = fbm(at + turnedSun * 0.22), sun = max(dot(way, sunWay), 0.0);
   float cover = smoothstep(1.0 - clouds.x, 1.25 - clouds.x, thick + 0.12) * clamp(way.y * 14.0, 0.0, 1.0), lit = clamp(0.62 + 2.2 * (thick - toward), 0.0, 1.0);
   vec3 cloud = mix(low * 0.62 + high * 0.2, low * 0.75 + sunLight * 0.34, lit) + glow * pow(sun, 5.0) * 0.7;
   return mix(sky, cloud, cover * 0.9);
@@ -447,6 +448,8 @@ void main() {
   colour = toned(c) + (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 }`,
 };
+
+export const shared = { air, heights, lit };
 
 export const water = {
   vert: `

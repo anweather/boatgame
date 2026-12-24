@@ -95,14 +95,14 @@ public static class RaftScene
         var things = new RaftSkins();
         things.Take(raft.Turned(turn, stands));
         var others = new RaftSkins();
-        var crew = new Skins();
+        var crew = new PersonSkins();
         if (all.TryGetProperty("people", out var people))
             foreach (var p in people.EnumerateArray())
             {
                 bool swims = p.TryGetProperty("swims", out var sw) && sw.GetBoolean();
                 float G(string name, float o) => p.TryGetProperty(name, out var v) ? v.GetSingle() : o;
                 int dye = (int)G("dye", 0f);
-                var body = new Body
+                var body = new PersonBody
                 {
                     hips = V(p, "hips", Vector3.zero), handLeft = V(p, "left", Vector3.zero), handRight = V(p, "right", Vector3.zero), footLeft = V(p, "footLeft", Vector3.zero), footRight = V(p, "footRight", Vector3.zero),
                     yaw = G("yaw", 0f), lean = G("lean", 0f), headYaw = G("headYaw", 0f), headPitch = G("headPitch", 0f), number = dye, cloth = KitPalette.Dye(dye), wrap = Linen, own = p.TryGetProperty("own", out var o1) && o1.GetBoolean(), hat = !p.TryGetProperty("bare", out var b1) || !b1.GetBoolean(),

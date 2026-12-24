@@ -4,6 +4,9 @@ The user, 2026-12-22: "at what point is a storm so big that it's not safe to be 
 blows you away." A study in plain C#; nothing in play is changed. The real numbers and their sources are in
 `storms-nobody-can-stand-in.md` (branch `chore/T162-video-research`), the storm is #1626's.
 
+The storm has had a shape and an eye since (#1648): `../storm-shape/README.md`. This is the storm as it was before, flat for 19
+minutes; the study's program now draws the new one, and drew this at commit `9631ed8d`.
+
 ![Where on the home island a person could stand, at five moments of the storm](on-foot-in-the-storm.png)
 
 ## The answer

@@ -103,6 +103,7 @@ public static class GiantLandingKit
             treads.Add(new Vector3(x, y + 0.016f, z + 0.13f));
             foreach (float off in ladder ? new[] { 0f } : new[] { -0.07f, 0.07f }) g.Tube(new[] { new Vector3(x - wide * 0.55f, y - 0.05f, z + 0.13f + off), new Vector3(x + wide * 0.55f, y - 0.05f, z + 0.13f + off) }, _ => 0.066f, 6, (_, _) => k % 2 == 0 ? Thicket : WornThicket);
         }
+        if (ladder && y < -0.6f) r.Ladder(new Vector3(x, y, z + 0.13f), new Vector3(x, 0f, -out_), wide);
         foreach (float side in new[] { -1f, 1f })
         {
             float low = ground(new Vector2(x + side * wide * 0.42f, z + 0.05f));
@@ -238,7 +239,7 @@ public static class GiantLandingKit
     const float StepsReach = 3.4f;
     const int RopedFrom = 8;
 
-    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
+    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => h.sideOn || ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
 
     static void Hut(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
@@ -313,7 +314,7 @@ public static class GiantLandingKit
         Entered(r, s.cx, s.z0, 0.94f, 1.95f);
         int leaf = -TimberParts.FirstHinge(h.seed);
         var room = GiantRooms.Lit(r, s, 0.94f, 3.4f);
-        float x = -leaf * Mathf.Min(1.15f, 0.5f * (0.56f + s.half(s.z0)));
+        float x = -leaf * Mathf.Min(h.sideOn ? 0.92f : 1.15f, 0.5f * (0.56f + s.half(s.z0)));
         GiantGrowth.Pane(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.04f), 0.17f, CityLooks.PearlLit);
         GiantGrowth.Turns(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.03f), Vector3.forward, 0.17f, 1, 0.03f, Thicket);
         room.windows.Add((new Vector3(s.cx + x, 1.4f, s.z0 + 0.4f), 0.2f, CityLooks.PearlLit));
@@ -580,24 +581,27 @@ public static class GiantLandingKit
 
     public static void Drum(Grown g, Vector3 foot, float size)
     {
-        foreach (float s in new[] { -1f, 1f })
+        g.Handled(HandWords.Drum, () =>
         {
-            GiantGrowth.Pole(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), foot + new Vector3(s * size * 0.62f, size * 1.55f, 0f), 0.05f * size + 0.02f, 3 + (int)s);
-            GiantGrowth.Pad(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), 0.2f * size, 4);
-        }
-        GiantGrowth.Pole(g, foot + new Vector3(-size * 0.8f, size * 1.42f, 0f), foot + new Vector3(size * 0.8f, size * 1.42f, 0f), 0.05f * size, 2);
-        var at = foot + Vector3.up * size * 0.78f;
-        for (int k = 0; k < 4; k++)
-        {
-            float a = Round * (k + 0.5f) / 4f;
-            CapGrowth.Rope(g, at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * size * 0.45f, foot + new Vector3(Mathf.Sign(Mathf.Cos(a)) * size * 0.68f, size * (Mathf.Sin(a) > 0f ? 1.4f : 0.2f), 0f), 0f, 0.03f, 1);
-        }
-        g.Sheet(20, 4, (i, j) =>
-        {
-            float a = Round * i / 20f, v = j / 4f;
-            return at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (size * 0.45f * (1f + 0.12f * Mathf.Sin(Mathf.PI * v))) + Vector3.forward * (size * 0.34f * (v - 0.5f));
-        }, (i, j) => j is 0 or 3 ? CityLooks.Dulse : i % 5 == 0 ? CityLooks.Rope : CityLooks.OldScale, true, true);
-        foreach (float s in new[] { -1f, 1f })
-            g.Sheet(20, 2, (i, j) => at + new Vector3(Mathf.Cos(Round * i / 20f), Mathf.Sin(Round * i / 20f), 0f) * (size * 0.45f * (1f - j / 2f)) + Vector3.forward * (s * size * 0.17f), (_, j) => j == 0 ? GiantGrowth.Pearl : CityLooks.HidePale, true, s > 0f);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                GiantGrowth.Pole(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), foot + new Vector3(s * size * 0.62f, size * 1.55f, 0f), 0.05f * size + 0.02f, 3 + (int)s);
+                GiantGrowth.Pad(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), 0.2f * size, 4);
+            }
+            GiantGrowth.Pole(g, foot + new Vector3(-size * 0.8f, size * 1.42f, 0f), foot + new Vector3(size * 0.8f, size * 1.42f, 0f), 0.05f * size, 2);
+            var at = foot + Vector3.up * size * 0.78f;
+            for (int k = 0; k < 4; k++)
+            {
+                float a = Round * (k + 0.5f) / 4f;
+                CapGrowth.Rope(g, at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * size * 0.45f, foot + new Vector3(Mathf.Sign(Mathf.Cos(a)) * size * 0.68f, size * (Mathf.Sin(a) > 0f ? 1.4f : 0.2f), 0f), 0f, 0.03f, 1);
+            }
+            g.Sheet(20, 4, (i, j) =>
+            {
+                float a = Round * i / 20f, v = j / 4f;
+                return at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (size * 0.45f * (1f + 0.12f * Mathf.Sin(Mathf.PI * v))) + Vector3.forward * (size * 0.34f * (v - 0.5f));
+            }, (i, j) => j is 0 or 3 ? CityLooks.Dulse : i % 5 == 0 ? CityLooks.Rope : CityLooks.OldScale, true, true);
+            foreach (float s in new[] { -1f, 1f })
+                g.Sheet(20, 2, (i, j) => at + new Vector3(Mathf.Cos(Round * i / 20f), Mathf.Sin(Round * i / 20f), 0f) * (size * 0.45f * (1f - j / 2f)) + Vector3.forward * (s * size * 0.17f), (_, j) => j == 0 ? GiantGrowth.Pearl : CityLooks.HidePale, true, s > 0f);
+        });
     }
 }

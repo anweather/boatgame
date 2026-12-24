@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The ship's crew seen at her lines (B363, the user: "the crew (NPCs, or players who take a place) are seen at the lines"): a hand for each mast stands by it, and when her sail is raised, lowered or trimmed (from her wheel's order, B359, or anyone's) walks to its halyard or its sheet, hauls hand over hand while the line moves and for Lingers after, and walks back. Read only from the sail's own set and sheet, which every machine is sent, so every player sees the same hand at the same line; a player holding that mast's halyard or sheet takes the hand's place, and it is not drawn. Plain arithmetic in the ship's own frame; ShipLook draws it.
+// The ship's crew seen at her lines (B363, the user: "the crew (NPCs, or players who take a place) are seen at the lines"): a hand for each mast stands by it, and when her sail is raised, lowered or trimmed (from her wheel's order, B359, or anyone's) walks to its halyard or its sheet, hauls hand over hand while the line moves and for Lingers after, and walks back. Read only from the sail's own set and sheet, which every machine is sent, so every player sees the same hand at the same line; a player holding that mast's halyard or sheet takes the hand's place, and it is not drawn. On the ship made as a home (atRacks) each stands off the pin rack that is round every mast there, and none goes in through a castle's wall to a sheet. Plain arithmetic in the ship's own frame; ShipLook draws it.
 public sealed class ShipLineHands
 {
-    public const float WalkSpeed = 1.4f, Lingers = 1.2f, Moves = 0.002f, MovesSheet = 0.2f, Reached = 0.05f, HaulPeriod = 1.1f, BySpot = 0.55f;
+    public const float WalkSpeed = 1.4f, Lingers = 1.2f, Moves = 0.002f, MovesSheet = 0.2f, Reached = 0.05f, HaulPeriod = 1.1f, BySpot = 0.55f, OffTheRack = 1f, RestsAside = 0.75f, SheetAside = 0.9f, SheetAft = 1.2f;
 
     public enum Doing
     {
@@ -31,7 +31,7 @@ public sealed class ShipLineHands
         for (int m = 0; m < masts; m++) hands[m] = new Hand();
     }
 
-    public void Place(int mast, Vector3 halyardLine, Vector3 sheetLine, float deck)
+    public void Place(int mast, Vector3 halyardLine, Vector3 sheetLine, float deck, bool atRacks = false)
     {
         var h = hands[mast];
         h.halyardLine = halyardLine;
@@ -39,6 +39,12 @@ public sealed class ShipLineHands
         h.halyard = Beside(halyardLine, deck, new Vector3(0f, 0f, -1f));
         h.sheet = Beside(sheetLine, deck, new Vector3(-Mathf.Sign(sheetLine.x == 0f ? 1f : sheetLine.x), 0f, 0f));
         h.rest = new Vector3(halyardLine.x + 1.1f, deck, halyardLine.z - 1.2f);
+        if (atRacks)
+        {
+            h.halyard = new Vector3(halyardLine.x, deck, halyardLine.z - OffTheRack);
+            h.rest = h.halyard + Vector3.right * RestsAside;
+            h.sheet = new Vector3(Mathf.Sign(sheetLine.x) * SheetAside, deck, Mathf.Max(sheetLine.z, halyardLine.z - SheetAft));
+        }
         if (float.IsNaN(h.lastSet)) h.at = h.rest;
     }
 

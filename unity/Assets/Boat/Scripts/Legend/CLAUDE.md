@@ -2,7 +2,7 @@
 
 The three that are met (K43 to K45, D37 amended; the user, 2026-12-22: "a few, rarely seen"), as plain sums of the seed,
 the clock and the weather over the island maker's ground: where each is, when, and the sign it gives. Nothing here draws,
-sounds or sends. The other creatures of myth are told of and never met (`Natures`, `Animal.met`). Sheets and tables:
+sounds or sends; the dinosaurs are drawn by `Drawn/` (`Boat.LegendDrawn`, its own `CLAUDE.md`), the other two by nobody yet. The other creatures of myth are told of and never met (`Natures`, `Animal.met`). Sheets and tables:
 `docs/design/studies/creatures-of-legend/`.
 
 ## As a module (R25)
@@ -10,9 +10,10 @@ sounds or sends. The other creatures of myth are told of and never met (`Natures
 - **Is:** `Boat.Legend`: plain C#, in the core. Not which island is the dinosaurs' (the island maker's `DinosaurIsland`,
   `WorldSites.dinosaurKey`, `SiteGrant.Wild`), nor the birds' hush (life's `ColonyHush`).
 - **Faces:** none; what it needs comes in as arguments (a ground, solids, the pace, the hour's shift, the storm).
-- **May reference:** `Boat.World`, `Boat.Sky`, `Boat.IslandMaker` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Legend/` (`RocTests`, `UnicornTests`, `DinosaurTests`, `PackRushTests`; the
-  sixty worlds' is long); none in Unity. **Scene part:** none yet.
+- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Sky`, `Boat.IslandMaker` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the dinosaurs' in `Drawn/`). **Tests:** `core/Tests.Legend/` (`RocTests`, `UnicornTests`, `DinosaurTests`,
+  `PackRushTests`, `DinosaurIsleTests` on the island as raised, `BeastBodyTests`, `PackToldTests`; the
+  sixty worlds' is long); none in Unity. **Scene part:** `Drawn/Editor/LegendPart.cs`.
 - **Prove a change:** `dotnet test core/Tests.Legend`, `node tools/work/lint.mjs`,
   `dotnet run --project core/Islands -c Release -- legend <shadow|dinosaurs|unicorn> <folder> [seed]`, and
   `legend table 1 20`, `legend isles 1 60`.
@@ -29,10 +30,25 @@ sounds or sends. The other creatures of myth are told of and never met (`Natures
   `ColonyHush`. `RocOutline` is its shape. The bird is nowhere.
 - **The dinosaurs** (K44): `DinosaurRange` (stands, waters, landings), `LongNecks.At(herd, member, world, storm)`,
   `Shake`, `Treads`, `Prints`, `Stripped`; `RaptorPack.At(member, world)`, `Hunting`; `PackRush.Step` (the one stepped
-  thing: the machine that masters the place runs it, D19). `DayRounds` is one animal's day. `Gait` puts the feet;
-  `LongNeckShape` and `RaptorShape` build a `LoftedBody` (z ahead, y up; the same triangles in every pose).
+  thing: the machine that masters the place runs it, D19). `DayRounds` is one animal's day. `Gait` puts the feet.
 - **The unicorn's tracks** (K45): `UnicornIsland.Has`, `HasWater`, `Now(world)` give a `HoofTrack`; `Glow(print, world)` is
   each print's light, dark by day; `HoofPrint.Holds` is its shape.
+
+## The dinosaurs in play (#1634)
+
+- **Ground:** `HerdWays`: a herd's water, at most six stands, the streets between them, the places to stand with the tree each
+  faces and its own way out. Nobody leaves them, so the wood is planted beside them. `DinosaurIsle` (`IWildWood`, asked by
+  `IslandPlantsStep.Make` through `PlantedIsland.wild`) clears them, strips, leans and fells the trees about them, opens the
+  wood toward the sea the ship comes from (`FromTheSea`), then makes the pack's ground between the trunks, the nest, the camp.
+- **Bodies:** `BeastFlesh` (cones and eggs melted together, each on a bone) made triangles once by `BeastMesh`;
+  `LongNeckBody`, `RaptorBody` (sizes, bones, paint, claws, feathers), `BeastPaint`, `BeastProps` (prints, dung, a bough, the nest).
+  `BeastLooks.Shape` makes each once. `BeastBones` is a skeleton at rest and posed.
+- **What they do:** `LongNeckActs` and `RaptorActs` turn where one is and the clock into a pose; `LongNecks.Calf` is the calf.
+- **A frame:** `DinosaurShow.Frame` gives the rows of bones of every shape in sight; `DinosaurSigns` the prints and what is laid;
+  `DinosaurVoices` the sounds between two moments (recipes: `Sound/BeastRecipes`).
+- **The hunt:** `PackHunt` runs `PackRush` in even steps and says what to tell (`PackTold`, 34 bytes); `PackWatch` draws it
+  0.45 s behind, on the running machine too.
+- **Look at them:** `tools/ashore-bench`, `--beasts`; sheets and films in `docs/design/studies/creatures-of-legend/in-play/`.
 
 ## Gotchas
 
@@ -42,3 +58,6 @@ sounds or sends. The other creatures of myth are told of and never met (`Natures
 - About one island of dinosaurs in four has no stream on the gentle ground: its herds drink at a wallow
   (`LongNecks.AtAStream` false), which must be drawn as a pool or they put their heads to dry ground.
 - Change the pace or the hour's shift in play and make them again: both are read once, at making.
+- **Anything new that blends into a pose must fade in from nothing:** a term that starts at a full value makes a head 20 m out on
+  a neck jump metres. `BeastBodyTests.NobodyJumpsInAWholeDay` finds it; it needs the raised ground, not the shape's.
+- A body's kinds of stuff (`BeastPaint.Skin`, `Coat`, ...) are blended across a triangle: two that meet on one skin must be next numbers.

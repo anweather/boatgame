@@ -38,7 +38,7 @@ public sealed partial class PlantsStep : RaisingStep
         {
             yield return null;
             foreach (var _ in PlantStand.ShapesInParts(MeshesMsAFrame)) yield return null;
-            using (Cost.Of(Plants)) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+            using (Cost.Of(Plants)) g.plants = new PlantStand(plan, BeachLook.Shown > 0f ? g.beach.FindAll(p => p.kind != BeachPlants.Kind.Weed) : g.beach, g.inland, g.fallen, material);
         }
         yield return null;
         using (Cost.Of(Kept)) InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));

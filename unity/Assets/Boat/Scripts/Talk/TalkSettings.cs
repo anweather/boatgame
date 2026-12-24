@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said.
+// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little.
 public sealed class TalkSettings
 {
     public float addressMetres = 3f, lookDegrees = 20f, lookSeconds = 0.6f;
@@ -26,7 +26,14 @@ public sealed class TalkSettings
     public int mostSentences = 2;
     public AskPace pace = AskPace.Default;
 
+    public bool handHolds;
+    public double lowerSeconds = 1.2, breathSeconds = 0.7;
+    public int childLines = 2, ladenLines = 3, ownLines = 2;
+    public float farPointDegrees = 9f, farMostKm = 60f;
+
     public static readonly TalkSettings Default = new();
+
+    public static readonly TalkSettings InPlay = new() { handHolds = true };
 
     public long Moment(double now) => (long)System.Math.Floor(now / momentSeconds);
 
@@ -40,9 +47,9 @@ public sealed class TalkSettings
 
     public float HourAt(double now)
     {
-        double d = now / daySeconds + startHour / 24.0;
+        double d = SlowSun.Now.SkyDays(now / daySeconds + startHour / 24.0);
         return (float)((d - System.Math.Floor(d)) * 24.0);
     }
 
-    public double TimeOf(double day, float hour) => (day + hour / 24.0 - startHour / 24.0) * daySeconds;
+    public double TimeOf(double day, float hour) => (SlowSun.Now.ClockDays(day + hour / 24.0) - startHour / 24.0) * daySeconds;
 }

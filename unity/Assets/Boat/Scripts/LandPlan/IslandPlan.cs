@@ -57,9 +57,11 @@ public sealed class IslandPlan
                 }
                 paths.Add(moved);
             }
+        if (planted != null) paths.AddRange(planted.Worn(centre));
         return paths;
     }
     public TallLand tall;
+    public CayPlan cay { get; private set; }
     public GrownHome Grown { get; private set; }
     public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }
@@ -73,6 +75,8 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
+    public PlantedIsland planted { get; set; }
+    public ILaidLand laid;
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;
@@ -91,6 +95,7 @@ public sealed class IslandPlan
     {
         get
         {
+            if (laid != null) return laid.Trodden;
             if (villageRound <= 0f || VillageGroundOf == null) return null;
             lock (villageGroundGate)
             {
@@ -120,6 +125,14 @@ public sealed class IslandPlan
     }
 
     public int Detail => outline ? 0 : coarse ? 1 : 2;
+
+    System.Func<Vector2, float> brokenTop;
+
+    public bool Broken => System.Threading.Volatile.Read(ref (of ?? this).brokenTop) != null;
+
+    public void Break(System.Func<Vector2, float> topAt) => System.Threading.Volatile.Write(ref (of ?? this).brokenTop, topAt);
+
+    public float Standing(Vector2 xz) => System.Threading.Volatile.Read(ref (of ?? this).brokenTop)?.Invoke(xz - centre) ?? Height(xz);
     public static Vector2 Focus
     {
         get => IslandWorld.Current.Focus;
@@ -202,7 +215,7 @@ public sealed class IslandPlan
         }
     }
 
-    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false)
+    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false, bool planted = false)
     {
         var p = MakeHome(worldSeed);
         p.Finished = false;
@@ -214,6 +227,7 @@ public sealed class IslandPlan
         p.GridStep = GrownHome.Step;
         p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
         if (places) p.Places = HomePlaces.Of(g);
+        if (planted) p.planted = HomePlanted.For(p);
         p.Finished = true;
         return p;
     }
@@ -225,7 +239,7 @@ public sealed class IslandPlan
 
     public static IslandPlan Wreck(int worldSeed) => IslandWorld.Current.Wreck(worldSeed);
 
-    public static IslandPlan MakeWreck(int worldSeed, IslandPlan home)
+    public static IslandPlan MakeWreck(int worldSeed, IslandPlan home, bool made = false)
     {
         {
             var to = home.DockHead;
@@ -245,11 +259,12 @@ public sealed class IslandPlan
             };
             p.Finish();
             var way = (to - p.centre).normalized;
+            if (made) p.cay = new CayPlan(p.centre, way, p.seed);
             float s = p.radius * 1.9f;
             while (s > 4f && p.Height(p.centre + way * s) < -1f) s -= 0.5f;
             p.dockFrom = p.centre + way * s;
             while (s > 4f && p.Height(p.centre + way * s) < 1f) s -= 0.5f;
-            p.village = p.centre + way * s;
+            p.village = made ? p.cay.World(CayPlan.Wakes) : p.centre + way * s;
             p.villageWay = way;
             return p;
         }
@@ -356,10 +371,37 @@ public sealed class IslandPlan
         };
         p.Finish();
         p.half = NearIsleHalf;
+        p.laid = ground as ILaidLand;
+        if (p.laid != null) p.bare = p.laid.Bare;
         return p;
     }
 
     public static bool CrowdsNearIsle(IslandPlan p) => (p.centre - NearIsleCentre).magnitude - p.half - NearIsleReach < NearIsleClear;
+
+    public static IslandPlan MakeEveningDoor(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 67 + 41,
+            centre = EveningDoorPlace.Centre,
+            radius = EveningDoorPlace.LandReach,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = EveningDoorPlace.Half;
+        return p;
+    }
+
+    public static bool CrowdsEveningDoor(IslandPlan p) => EveningDoorPlace.Crowded(p.centre, p.half);
+
+    public static IslandPlan EveningDoor(int worldSeed) => IslandWorld.Current.EveningDoor(worldSeed);
 
     public static IslandPlan NearIsle(int worldSeed) => IslandWorld.Current.NearIsle(worldSeed);
 
@@ -393,6 +435,29 @@ public sealed class IslandPlan
     public static bool CrowdsCapsIsle(IslandPlan p) => (p.centre - CapsIsleCentre).magnitude - p.half - CapsIsleHalf < CapsIsleClear;
 
     public static IslandPlan CapsIsle(int worldSeed) => IslandWorld.Current.CapsIsle(worldSeed);
+
+    public static IslandPlan MakeTownIsle(TownSpot spot, int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.Islet,
+            seed = worldSeed * 61 + 37,
+            centre = spot.centre,
+            radius = spot.Half * TownSpot.RoundShare,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+            bare = _ => true,
+        };
+        p.Finish();
+        p.half = spot.Half;
+        p.GridStep = spot.Step;
+        return p;
+    }
 
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 
@@ -674,6 +739,7 @@ public sealed class IslandPlan
         if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels, path);
         if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
+        if (cay != null) return cay.Shape(xz, out coral, out rock, out ashore);
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
         var bent = Bent(xz, out var np);
         float r = bent.magnitude;

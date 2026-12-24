@@ -84,7 +84,7 @@ public static class BoneHomes
 
     public static IEnumerable<BoneHome> All => all;
 
-    public static BoneHome Of(string name) => byName.TryGetValue(name, out var h) ? h : throw new ArgumentException($"nobody has furnished {name}");
+    public static BoneHome Of(string name) => byName.TryGetValue(name, out var h) ? h : CountryBone.HomeOf(name) ?? CountryHulks.HomeOf(name) ?? throw new ArgumentException($"nobody has furnished {name}");
 
     static float U(int seed, int k, int salt) => BoneSkin.U(seed, k, salt);
 

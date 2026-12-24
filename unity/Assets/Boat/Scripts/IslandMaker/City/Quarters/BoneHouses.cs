@@ -43,23 +43,33 @@ public static class BoneHouses
         return f;
     }
 
-    public static void Make(KitRecipe r, SettlementBuilding b)
+    public static void Make(KitRecipe r, SettlementBuilding b, Action<KitRecipe, BoneFrame> roofed = null, Action<KitRecipe, BoneFrame> furnished = null)
     {
         var f = FrameOf(b);
         bool poor = f.standing == Standing.Low;
         float turf = f.tall ? 0.42f + 0.3f * U(f.seed, 13, 8901) : 0.12f + 0.15f * U(f.seed, 13, 8901);
-        BoneSkin.Thatch(r, f.shell, f.mid, f.seed, turf, poor);
-        BoneSkin.Lining(r, f.shell, f.mid, f.home.wall, f.tall ? CityLooks.PaleHide : BoneParts.Rye);
-        BoneSkin.End(r, f.shell, f.mid, f.shell.back, turf < 0.3f ? BoneSkin.Turf : BoneSkin.DarkKelp, false);
-        BoneSkin.Pane(r, new Vector3(f.mid, f.tall ? BoneFrame.Level + 1.1f : 1.5f, f.shell.back + 0.1f), Quaternion.Euler(0f, 180f, 0f), 0.55f, 0.55f, f.seed, false);
-        BoneSkin.Inside(r, new Vector3(f.mid, f.tall ? BoneFrame.Level + 1.1f : 1.5f, f.shell.back - 0.16f), Quaternion.Euler(0f, 180f, 0f), 0.5f, 0.5f);
-        Bank(r, f);
-        Bones(r, f, poor);
+        if (furnished == null) BoneSkin.Lining(r, f.shell, f.mid, f.home.wall, f.tall ? CityLooks.PaleHide : BoneParts.Rye);
+        if (roofed != null) roofed(r, f);
+        else
+        {
+            BoneSkin.Thatch(r, f.shell, f.mid, f.seed, turf, poor);
+            BoneSkin.End(r, f.shell, f.mid, f.shell.back, turf < 0.3f ? BoneSkin.Turf : BoneSkin.DarkKelp, false);
+            BoneSkin.Pane(r, new Vector3(f.mid, f.tall ? BoneFrame.Level + 1.1f : 1.5f, f.shell.back + 0.1f), Quaternion.Euler(0f, 180f, 0f), 0.55f, 0.55f, f.seed, false);
+            BoneSkin.Inside(r, new Vector3(f.mid, f.tall ? BoneFrame.Level + 1.1f : 1.5f, f.shell.back - 0.16f), Quaternion.Euler(0f, 180f, 0f), 0.5f, 0.5f);
+            Bank(r, f);
+            Bones(r, f, poor);
+        }
         Face(r, f);
         Floors(r, f);
         Chimney(r, f);
         if (b.household.use == "shop") Counter(r, f);
         if (f.long_) InnFront(r, f);
+        if (furnished != null)
+        {
+            furnished(r, f);
+            r.Block(SolidShape.Prism, BoneSkin.Turf, new Vector3(0.1f, 0f, 0.3f), new Vector3(b.wide - 0.1f, b.eaves, b.deep - 0.2f));
+            return;
+        }
         BoneHomes.Lay(r, f);
         r.Room(new Vector3(f.mid - f.shell.half + 0.4f, BoneParts.Floor, f.room0 + 0.3f), new Vector3(f.mid + f.shell.half - 0.4f, 2f, f.room1 - 0.3f));
         r.Block(SolidShape.Prism, BoneSkin.Turf, new Vector3(0.1f, 0f, 0.3f), new Vector3(b.wide - 0.1f, b.eaves, b.deep - 0.2f));
@@ -353,7 +363,7 @@ public static class BoneHouses
 
     const float PaneAt = 1.95f;
 
-    public static void Hut(KitRecipe r, SettlementBuilding b)
+    public static void Hut(KitRecipe r, SettlementBuilding b, bool paned = true)
     {
         int seed = b.seed;
         var home = BoneHomes.Of(b.household.name);
@@ -377,8 +387,8 @@ public static class BoneHouses
             g.Sheet(round, 2, P, (i, _) => row <= 1 || row >= 8 && U(seed, row * 7 + i / 3, 8935) < 0.7f ? BoneSkin.Turf : BoneSkin.KelpOf(seed, row * 23 + i, true), true, false, (i, j) => Under((P(i, 0) + P((i + 1) % round, 2)) * 0.5f, 0.12f));
         }
         new Grown(r) { shown = GrownShown.Plain }.Sheet(9, 4, (i, j) => On(2f * Mathf.PI * (i + 0.5f) / 9f, Y(j / 4f), 0.1f), (_, j) => j == 0 ? BoneSkin.Turf : BoneSkin.DarkKelp, true);
-        new Grown(r) { shown = GrownShown.Whole, within = true }.Sheet(round, 7, (i, j) => On(2f * Mathf.PI * i / round, Y(j / 7f) * 0.965f, -0.1f), (_, j) => j < 3 ? home.wall : BoneParts.OldRye, true, true, (i, j) => Under(On(2f * Mathf.PI * (i + 0.5f) / round, Y((j + 0.5f) / 7f), -0.1f), 0.02f) || Vector3.Distance(On(2f * Mathf.PI * (i + 0.5f) / round, Y((j + 0.5f) / 7f), 0f), On(PaneAt, 1.5f, 0f)) < 0.36f);
-        BoneSkin.Inside(r, On(PaneAt, 1.5f, -0.12f), Quaternion.Euler(0f, -PaneAt * Mathf.Rad2Deg, 0f), 0.76f, 0.76f);
+        new Grown(r) { shown = GrownShown.Whole, within = true }.Sheet(round, 7, (i, j) => On(2f * Mathf.PI * i / round, Y(j / 7f) * 0.965f, -0.1f), (_, j) => j < 3 ? home.wall : BoneParts.OldRye, true, true, (i, j) => Under(On(2f * Mathf.PI * (i + 0.5f) / round, Y((j + 0.5f) / 7f), -0.1f), 0.02f) || paned && Vector3.Distance(On(2f * Mathf.PI * (i + 0.5f) / round, Y((j + 0.5f) / 7f), 0f), On(PaneAt, 1.5f, 0f)) < 0.36f);
+        if (paned) BoneSkin.Inside(r, On(PaneAt, 1.5f, -0.12f), Quaternion.Euler(0f, -PaneAt * Mathf.Rad2Deg, 0f), 0.76f, 0.76f);
         float[] rises = { 0.06f, 0.4f, 0.8f, 0.87f, 0.97f, 1.04f };
         string woven = U(seed, 5, 8993) < 0.5f ? BoneSkin.Ochre : CityLooks.Woad;
         new Grown(r) { shown = GrownShown.Whole, within = true }.Sheet(round, 5, (i, j) => On(2f * Mathf.PI * i / round, rises[j], -0.14f), (i, j) => j == 3 ? (i % 2 == 0 ? woven : CityLooks.Linen) : j is 2 or 4 ? BoneSkin.DarkHide : i % 2 == 0 ? BoneParts.Rye : BoneParts.OldRye, true, true, (i, j) => Under(On(2f * Mathf.PI * (i + 0.5f) / round, rises[j], -0.1f), 0.02f));
@@ -406,7 +416,7 @@ public static class BoneHouses
             if (way.z < -0.5f) continue;
             BoneSkin.Drum(r, new Vector3(cx, -0.15f, cz) + way * (reach + 0.2f), 0.46f, 0.4f, seed + 20 + i);
         }
-        BoneSkin.Pane(r, On(PaneAt, 1.5f, 0.17f), Quaternion.Euler(0f, -PaneAt * Mathf.Rad2Deg, 0f), 0.42f, 0.42f, seed);
+        if (paned) BoneSkin.Pane(r, On(PaneAt, 1.5f, 0.17f), Quaternion.Euler(0f, -PaneAt * Mathf.Rad2Deg, 0f), 0.42f, 0.42f, seed);
         BoneSkin.Smoke(r, new Vector3(cx, high + 0.3f, cz), 0.6f);
         BoneParts.InnerFloor(r, cx - 0.6f, z0 - 0.05f, cx + 0.6f, cz - reach * 0.6f, home.floor);
         new Grown(r) { within = true }.Sheet(12, 1, (i, j) => new Vector3(cx, BoneParts.Floor, cz) + (j == 0 ? new Vector3(Mathf.Sin(0.5236f * i), 0f, -Mathf.Cos(0.5236f * i)) * (reach - 0.05f) : Vector3.zero), (_, _) => home.floor, true);

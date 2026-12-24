@@ -257,7 +257,7 @@ public partial class LooseThings : MonoBehaviour
         return false;
     }
 
-    void PlaceStill(Loose x, Vector3 at, Quaternion turn)
+    public void PlaceStill(Loose x, Vector3 at, Quaternion turn)
     {
         x.State = LooseState.Free;
         x.Moved = false;
@@ -267,6 +267,13 @@ public partial class LooseThings : MonoBehaviour
         x.Body.rotation = turn;
     }
 
+    public void LieStill(Loose x, Vector3 at, Quaternion turn)
+    {
+        if (x == null || x.State != LooseState.Free) return;
+        x.Body.interpolation = RigidbodyInterpolation.None;
+        PlaceStill(x, at, turn);
+    }
+
     public void LetGoOfAll()
     {
         mine[0] = mine[1] = null;
@@ -274,8 +281,12 @@ public partial class LooseThings : MonoBehaviour
 
     public const int TheNewMast = -1;
 
+    public static System.Action<int, Vector3> CameAshore;
+    public static System.Func<Vector3, bool> SpokenFor;
+
     public void WashAshore(int who, Vector3 cameTo)
     {
+        CameAshore?.Invoke(who, cameTo);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var held = new List<Loose>();
         foreach (var x in All)
@@ -292,7 +303,7 @@ public partial class LooseThings : MonoBehaviour
             if (mastHeld) mast.Release();
         }
         var list = new List<Strewn.Held>();
-        foreach (var x in held) list.Add(new Strewn.Held { id = x.Id, needed = x.Part });
+        foreach (var x in held) list.Add(new Strewn.Held { id = x.Id, needed = x.Part || x.IsRaftStep });
         if (mastHeld) list.Add(new Strewn.Held { id = TheNewMast, needed = true });
         var xz = new Vector2(cameTo.x, cameTo.z);
         int seed = WashUp.Seed;
@@ -357,6 +368,9 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Resin => Haul.ResinSize * 0.375f,
         LooseKind.Fish => Haul.FishThick * 0.4f,
         LooseKind.Timber => Haul.TimberRadius,
+        LooseKind.Coconut => CarriedParts.NutSize * 0.44f,
+        LooseKind.RaftMat => CarriedParts.MatThick * 0.5f,
+        LooseKind.RackPoles or LooseKind.ShelterRoll => CarriedParts.BundleThick * 0.4f,
         _ => RolledSailThick * 0.5f,
     };
 

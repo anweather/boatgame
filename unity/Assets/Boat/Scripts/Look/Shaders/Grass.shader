@@ -47,6 +47,7 @@ Shader "Boat/Grass"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ LEAF_LIT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -61,7 +62,8 @@ Shader "Boat/Grass"
             #include "../../World/Shaders/GroundShade.hlsl"
             #include "../../World/Shaders/LowSun.hlsl"
             #include "../../World/Shaders/SkyOpen.hlsl"
-            static const float NearFireLights = 1.8;
+            #include "../../World/Shaders/LeafLight.hlsl"
+            static const float NearFireLights = 1.8, BladeLets = 0.8;
 
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
@@ -96,6 +98,7 @@ Shader "Boat/Grass"
                 float slab : TEXCOORD6;
                 float lawn : TEXCOORD5;
                 float3 normalWS : TEXCOORD7;
+                half cloud : TEXCOORD8;
             };
 
             Varyings Vert(Attributes input)
@@ -131,7 +134,9 @@ Shader "Boat/Grass"
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
                 SkyOpened(o.ambient, q);
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
-                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * CloudShadow(ground.xz), green);
+                green = lerp(green, 0.75, _GrassLook.z * saturate(input.made.a - 1.0));
+                o.cloud = CloudShadow(ground.xz);
+                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * o.cloud, green);
                 o.normalWS = n;
                 o.lawn = GrassLawn(cover, green, layer);
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
@@ -253,7 +258,14 @@ Shader "Boat/Grass"
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);
                 c = lerp(c, half3(0.018, 0.014, 0.01), charred);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _EffectTime) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred));
-                return half4(Aired(c * lit, input.positionWS), 1.0);
+                half3 through = half3(0.0, 0.0, 0.0);
+                [branch] if (LeafLit() && !mat && LeafSeen(-view, light.direction))
+                {
+                    float up = saturate(h / best.top);
+                    float3 toEye = -normalize(view);
+                    through = LeafThrough(c, light.color * (light.shadowAttenuation * input.cloud), SampleSH(-toEye), toEye, toEye, light.direction, BladeLets * up * up, 1.0);
+                }
+                return half4(Aired(c * lit + through, input.positionWS), 1.0);
             }
             ENDHLSL
         }

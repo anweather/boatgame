@@ -23,8 +23,11 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        HomesHand.OneLight = true;
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
         if (args.Length > 2 && args[1].StartsWith(ThinPrefix)) return ThinKept.Made(args[0], args[1].Substring(ThinPrefix.Length), args.Skip(2).Select(a => a.Split(':')).Select(a => (Point(a[0]), Point(a[1]))).ToList(), Handed(args[1].Substring(ThinPrefix.Length)));
+        if (args.Length > 2 && args[1] == "wetting") return Wetting(args.Skip(2).Select(Number).ToArray());
+        if (args.Length > 3 && args[1] == "wet") return Wetted(args.Skip(2).ToArray());
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)
         {
@@ -59,14 +62,14 @@ public static class Program
     {
         var f = said.Split(',');
         string pose = f.Length > 4 ? f[4] : "stand";
-        bool child = pose == "child" || pose is "run" or "swing" or "swim";
-        var as_ = child && pose == "child" ? PlacePose.Stand : Enum.Parse<PlacePose>(pose, true);
+        bool child = pose is "child" or "splash" || pose is "run" or "swing" or "swim";
+        var as_ = pose == "child" ? PlacePose.Stand : pose == "splash" ? PlacePose.Play : Enum.Parse<PlacePose>(pose, true);
         return new PlacePerson(new Vector3(Number(f[0]), f.Length > 2 ? Number(f[2]) : 0f, Number(f[1])), f.Length > 3 ? Number(f[3]) : number * 137 % 360, as_, number, child ? 1.06f + 0.1f * (number % 4) : 1.6f + 0.05f * (number % 4));
     }
 
     static MadePlace Handed(string key)
     {
-        if (PlaceList.Find(key) == null) NearIsleGround.Fill();
+        if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         return PlaceList.Find(key);
     }
@@ -82,6 +85,32 @@ public static class Program
             lamps = LampsOf(ship.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
         }, ShipScene.Glows);
         Console.WriteLine(ship.Said);
+        return 0;
+    }
+
+    static object Said(WetWeather w) => new { ground = VillageWet.Ground(w) is var g ? new[] { g.x, g.y, g.z } : null, w.spots, w.soak, w.film, w.pool, w.steam, drying = w.Drying };
+
+    static int Wetting(float[] fallen)
+    {
+        var w = new WetWeather();
+        var all = new List<object>();
+        for (int k = 0; k < fallen.Length; k++)
+        {
+            w = w.Then(new WetWeather.Air(1f, 0f, 0f), 0f, fallen[k] - (k > 0 ? fallen[k - 1] : 0f));
+            all.Add(Said(w));
+        }
+        Console.WriteLine(JsonSerializer.Serialize(all));
+        return 0;
+    }
+
+    static int Wetted(string[] said)
+    {
+        var f = said.Select(Number).ToArray();
+        float seconds = f[0], rain = f[1], after = f.Length > 2 ? f[2] : 0f, sun = f.Length > 3 ? f[3] : 0f, wind = f.Length > 4 ? f[4] : 0f;
+        var w = new WetWeather();
+        for (float t = 0f; t < seconds; t++) w = w.Then(new WetWeather.Air(rain, 0f, 0f), 0f, Mathf.Min(1f, seconds - t));
+        for (float t = 0f; t < after; t++) w = w.Then(new WetWeather.Air(0f, sun, wind), PatchRules.Default.Drying(sun, wind), Mathf.Min(1f, after - t));
+        Console.WriteLine(JsonSerializer.Serialize(Said(w)));
         return 0;
     }
 
@@ -105,22 +134,52 @@ public static class Program
         if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Number(hour);
         if (set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } film) ask.seconds = Enumerable.Range(0, (int)film[0]).Select(i => film[2] + i / film[1]).ToArray();
         if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
+        if (set["rain"].FirstOrDefault() is { } rain)
+        {
+            var f = rain.Split(',').Select(Number).ToArray();
+            ask.rain = f[0];
+            ask.fall = new Vector3(f[1], -8.5f, f[2]).normalized;
+        }
+        if (set["storm"].FirstOrDefault() is { } storm)
+        {
+            var f = storm.Split(',').Select(Number).ToArray();
+            ask.storm = HomeVillageMade.Storm = new HomeStorm(f[0], f.Length > 1 ? f[1] : 600f);
+        }
+        if (set["weather"].FirstOrDefault() is { } weather)
+        {
+            ask.lived = FolkLaid.Living(HomeVillageMade.Plan, ask.hour, ask.storm, weather);
+            float t = ask.hour * ask.lived.secondsAnHour;
+            if (!ask.storm.Any) HomeVillageMade.Storm = HomeStorm.Shower(id => ask.lived.weather.Put(id, t));
+        }
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.afar = set["afar"].Any();
+        ask.trodden = set["trodden"].Any();
+        ask.trade = set["trade"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);
+        if (scene.wet != null) File.WriteAllBytes(Path.Combine(folder, "wetground.bin"), System.Runtime.InteropServices.MemoryMarshal.AsBytes<float>(scene.wet.Picture()).ToArray());
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Vector3 eye = scene.Row ? ask.eye : scene.Seen(ask.eye), at = scene.Row ? ask.at : scene.Seen(ask.at);
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
             eye = A(eye), at = A(at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi),
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
-            lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null,
+            lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
+            gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
         }, scene.Shines, ask.thin);
         return 0;
+    }
+
+    static object TroddenSaid(string folder, Scene scene)
+    {
+        var m = scene.trodden;
+        File.WriteAllBytes(Path.Combine(folder, "trodden.rgba"), m.rgba);
+        float[] C(Color c) => new[] { c.r, c.g, c.b };
+        var p = scene.Colours;
+        return new { width = m.wide, height = m.deep, rect = new[] { m.Rect.x, m.Rect.y, m.Rect.z, m.Rect.w }, earth = C(p.earth), sand = C(p.sand), stone = C(TroddenColours.Stone(p.shingle, p.earth)) };
     }
 
     const float LitTo = 40f;
@@ -247,7 +306,8 @@ public static class Program
                     foreach (float f in new[] { v[i].x, v[i].y, v[i].z, n[i].x, n[i].y, n[i].z, at.x, at.y }) vertices.Write(f);
                 }
                 foreach (int i in tri) triangles.Write(i + vertexAt);
-                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, first = indexAt, count = tri.Count });
+                var stuff = KitWetLooks.Of(look == "the thatch" ? CityLooks.Thatch : look);
+                skins.Add(new { look, stuff.porous, stuff.shine, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }
@@ -275,7 +335,8 @@ public static class Program
                 for (int i = 0; i < p.vertices.Count; i++)
                     foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
-                skins.Add(new { p.look, p.frame, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                var stuff = Scene.StuffOf(p.look, scene is Scene { Sandy: true });
+                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }

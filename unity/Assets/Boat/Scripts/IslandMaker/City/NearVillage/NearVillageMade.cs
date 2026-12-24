@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The near village as it is made to be looked at (docs/design/studies/near-village-made/), one settlement plan (D56) on the plan NearVillage lays (its five homes, twelve people, stall, board, pans and plot where D61 has them): the homes by the home village's own recipes in this village's dress (NearVillageKit), the hammock house a crew sleeps in, what stands between them and over the isle (NearVillageWorks, NearIsleFinds, NearTern), and the ways it needs beside the plan's own. Plan is the plan being drawn, handed in with its ground by whoever knows the isle's growth (City/Game's NearIsleGround). Everything is in the village's own frame: the fire at the middle, u across, v to the sea.
+// The near village as it is made to be looked at (#1571, D61; its study is on feature/near-village-made), one settlement plan (D56) on the plan NearVillage lays (its five homes, twelve people, stall, board, pans and plot where D61 has them): the homes by the home village's own recipes in this village's dress (NearVillageKit), the hammock house a crew sleeps in, what stands between them and over the isle (NearVillageWorks, NearIsleFinds, NearTern), and the ways it needs beside the plan's own. Plan is the plan being drawn, handed in with its ground by whoever knows the isle's growth (City/Game's NearIsleGround). Everything is in the village's own frame: the fire at the middle, u across, v to the sea.
 public static class NearVillageMade
 {
     public const string Key = NearVillage.Key, Flag = "-near-village-made", HillWay = "the hill path to the tern";
@@ -23,7 +23,7 @@ public static class NearVillageMade
     {
         new(Key, () => Settlement(Plan), () => ground, new PlaceKit(NearVillageKit.Kinds, NearVillageKit.Make, b => b.household.name, b => new[] { b.household.name }))
         {
-            ready = () => ground != null, sight = SightMost, people = () => Plan.huts.Sum(h => h.household.People), folk = hour => NearVillageFolk.Placed(Plan, hour), still = NearVillageWorks.Waters,
+            ready = () => ground != null, sightMost = SightMost, people = () => Plan.huts.Sum(h => h.household.People), folk = hour => NearVillageFolk.Placed(Plan, hour), still = NearVillageWorks.Waters,
             ways = () => Plan.ways.Select(w => (w.name, w.line, w.wide * 0.5f)).Append(("round the isle by the beach", NearIsleFinds.Round(Plan), 0.6f)), surf = () => surf(), afar = () => afar(),
             glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) },
         },
@@ -32,6 +32,11 @@ public static class NearVillageMade
     public static bool On => CommandLine.Has(Flag);
 
     public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the near village has been handed no plan: NearIsleGround.Fill first");
+
+    public static void Handed(HomeVillagePlan p)
+    {
+        if (plan == null && from == null) plan = p;
+    }
 
     public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn, Func<IEnumerable<(Vector2[] line, float wide)>> breaks, Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> beyond)
     {

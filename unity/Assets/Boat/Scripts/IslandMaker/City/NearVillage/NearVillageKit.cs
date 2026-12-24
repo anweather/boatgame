@@ -24,6 +24,7 @@ public static class NearVillageKit
     static readonly HomeStyle Style = new()
     {
         band = BandOf,
+        lined = true,
         curtain = t => t is HomeTrade.StallKeeper ? CityLooks.Saffron : t is HomeTrade.RopeMaker ? CityLooks.Linen : CityLooks.FlaxBlue,
         age = h => 1.0f + 0.16f * h.age,
         roofed = RopedDown,
@@ -69,7 +70,7 @@ public static class NearVillageKit
         const float top = 2.62f, w = NearVillageMade.HammocksWide * 0.5f, d = NearVillageMade.HammocksDeep * 0.5f;
         const int seed = 57;
         var rim = new HomeRim(w, d, 0.9f);
-        var roof = HomeVillageKit.RoofOver(rim, top, 0.95f, 0.95f, 0.75f, 0.5f, 1.05f, seed);
+        var roof = HomeVillageKit.RoofOver(rim, top, 0.95f, 0.95f, 0.75f, 0.5f, 1.05f, seed, true);
         roof.Lay(r);
         RopedDown(r, roof);
         HomeVillageKit.Finial(r, roof, HomeTrade.Gleaner, seed);

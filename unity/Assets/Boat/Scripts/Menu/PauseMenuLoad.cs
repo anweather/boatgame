@@ -84,6 +84,8 @@ public partial class PauseMenu
     static void LiftOntoTheHome(SaveGame save)
     {
         if (Islands.Instance == null) return;
+        var old = OldWorld.For(save.version, Islands.Instance.seed, IslandWorld.Current);
+        if (old != null) Debug.Log("SAVE from before the forest island moved: " + save.Lifted(old.Person, old.Afloat) + " places carried over");
         var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
@@ -95,12 +97,7 @@ public partial class PauseMenu
         loading = true;
         var cast = Castaway.Instance;
         if (cast != null && save.castaway != null && save.castaway.begun && !cast.Begun) cast.Begin();
-        float waited = 0f;
-        while (cast != null && cast.Begun && cast.Waiting && waited < 40f)
-        {
-            waited += GameClock.FrameTookSeconds;
-            yield return null;
-        }
+        for (float waited = 0f; cast != null && cast.Begun && cast.Waiting && waited < 40f; waited += GameClock.FrameTookSeconds) yield return null;
         yield return AtTheCity(save);
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
         LiftOntoTheHome(save);
@@ -116,6 +113,9 @@ public partial class PauseMenu
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
+        WordsKept.Loaded = save.spoken;
+        AsksKept.Loaded = save.asks;
+        SongKept.Loaded = save.song;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
@@ -183,11 +183,12 @@ public partial class PauseMenu
                     BesideMe(o);
                     continue;
                 }
-                Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{(at.aboard ? at.onShip ? ", aboard the ship" : at.ownRaft >= 0 ? $", aboard own raft {at.ownRaft + 1}" : ", aboard" : ", ashore")}");
+                Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{MenuWords.WhereSaved(at.aboard, at.onShip, at.ownRaft)}");
                 var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
                 o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }
+        CrewChart.GiveTheOldTrack();
         loading = false;
     }
 }

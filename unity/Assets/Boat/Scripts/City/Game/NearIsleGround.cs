@@ -65,7 +65,12 @@ public sealed class NearIsleGround : ITestGround
     sealed class Shifted : ISettlementGround
     {
         readonly ISettlementGround of;
-        public Shifted(ISettlementGround of) => this.of = of;
+        public Shifted(ISettlementGround of, SiteMarks marks)
+        {
+            this.of = of;
+            Marks = marks;
+        }
+
         public int Seed => of.Seed;
         public SettlementBounds Bounds => new(of.Bounds.min + Fire, of.Bounds.max + Fire);
         public float Water => of.Water;
@@ -74,7 +79,7 @@ public sealed class NearIsleGround : ITestGround
         public float WaterAt(float x, float z) => of.WaterAt(x - Fire.x, z - Fire.y);
         public bool Wet(float x, float z) => of.Wet(x - Fire.x, z - Fire.y);
         public TestLook Look(float x, float z) => of.Look(x - Fire.x, z - Fire.y);
-        public SiteMarks Marks { get; set; }
+        public SiteMarks Marks { get; }
     }
 
     static SiteMarks Marks() => new SiteMarks().Point(NearVillage.Fire, Fire).Point(NearVillage.SeaWay, Vector2.up).Number(NearVillage.Level, NearVillageGround.Level).Number(NearVillage.Round, NearVillageGround.Round)
@@ -82,7 +87,7 @@ public sealed class NearIsleGround : ITestGround
 
     NearIsleGround()
     {
-        plan = NearVillageMade.Lay(new Shifted(isle.VillageGround(Seed)) { Marks = Marks() });
+        plan = NearVillageMade.Lay(new Shifted(isle.VillageGround(Seed), Marks()));
         n = Mathf.CeilToInt(Span / Step) + 2;
         coarse = new float[n * n];
         _ = isle.Height(Vector2.zero);
@@ -153,20 +158,6 @@ public sealed class NearIsleGround : ITestGround
         return new TestLook(0f, 0f, shells, earth - shells, Mathf.Clamp01(0.5f - 0.35f * high + 0.25f * broad + 0.2f * broken), 0.3f * Mathf.Clamp01(broad) + 0.45f * high, rock, 0f, sand);
     }
 
-    bool Clear(Vector2 foot, float height)
-    {
-        var at = foot - Fire;
-        float lean = 1f + 0.12f * height;
-        if (at.magnitude < HomeVillage.FireClear + 3f || plan.ways.Exists(w => w.Distance(foot) < w.wide * 0.5f + 1.1f)) return false;
-        if (plan.huts.Exists(h => h.Outside(foot) < 2.6f) || plan.pieces.Exists(p => p.Outside(foot) < 2.5f) || plan.shore.Exists(s => s.Outside(foot) < 1.5f)) return false;
-        bool In(float u0, float v0, float u1, float v1) => at.x > u0 - lean && at.x < u1 + lean && at.y > v0 - lean && at.y < v1 + lean;
-        if (In(-46f, -20f, -26f, 30f) || In(26f, -23f, 58f, 4f) || In(-43f, -35f, 23f, -24f) || In(6.5f, 18f, 16.5f, 25f) || In(-7f, 5f, 8f, 46f) || In(-22f, -66f, 24f, -36f) || (at - NearVillageMade.Green).magnitude < 5f || (at - NearVillageMade.Well).magnitude < 4f) return false;
-        if ((at - NearVillageMade.Summit).magnitude < 17f) return false;
-        foreach (float bearing in new[] { NearIsleFinds.RaftBearing, NearIsleFinds.ShellsBearing, NearIsleFinds.ClamBearing, NearIsleFinds.HammockBearing })
-            if ((at - NearIsleFinds.Ashore(plan, bearing, 1.2f)).magnitude < 9.5f) return false;
-        return true;
-    }
-
     public TestGroundScatter Scatter()
     {
         var s = new TestGroundScatter();
@@ -178,13 +169,11 @@ public sealed class NearIsleGround : ITestGround
             {
                 k++;
                 var foot = isle.site.ToSite(p.Foot) + Fire;
-                if (!Clear(foot, p.height)) continue;
+                if (!NearIslePalms.Clear(plan, foot, p.height)) continue;
                 float turn = p.leanTurn * Mathf.Rad2Deg + NearIsle.HomeBearing + 180f;
                 Palm(foot, p.height, 2.5f + 0.13f * p.height, Mathf.Min(0.3f * p.height, p.lean * p.height * 0.3f), turn, k);
             }
-        foreach (var at in NearVillageWorks.WalkPalms) Palm(at + Fire, 8.4f + 1.8f * TestGround.Hash(k, 3, 8463), 3.6f, 0.9f, at.y < -30f ? 0f : 180f, k++);
-        foreach (var (u, v, h, turn) in new[] { (-13.5f, 27.5f, 8.8f, 20f), (-15.6f, 29.4f, 7.2f, 330f), (23.4f, 26.5f, 9.2f, 40f), (25.4f, 28.4f, 6.8f, 350f), (21.8f, 17.6f, 9.6f, 60f), (-22.4f, 24.8f, 9f, 300f), (29.6f, 4f, 9.4f, 30f), (31.5f, 6.3f, 7.4f, 80f), (-9.6f, -5.1f, 9.8f, 250f) })
-            Palm(new Vector2(u, v) + Fire, h, 3.5f, 0.26f * h, turn, k++);
+        foreach (var (at, high, lean) in NearIslePalms.Planted()) Palm(at + Fire, high, 3.6f, 0.26f * high, lean, k++);
         for (int i = 0; i < 260; i++)
             for (int j = 0; j < 260; j++)
             {

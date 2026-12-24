@@ -35,7 +35,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the frame to (`SailorWays.cs`: a `WayOfBeing` says by its `Order` and `Takes` whether this frame is its, and by
   `Places` whether it places the eyes and the body; the ways are found by reflection, so a new one is a new file):
   `SailorFlying.cs` (0), `SailorDiving.cs` the dive (10), `SailorHanging.cs` hanging on to a boat's side and hauling
-  aboard (20), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
+  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`) and `SailorTownLadder.cs` on its ladders (`World/LadderWalk`, `-town-hands`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
@@ -67,7 +67,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `FramePhases` is the core's half (the frame's phases timed from ticks given it); `FramePhasesHooked.cs` hooks it
   into the player loop and reads `GameClock.Ticks`. `HurryWatch` (from `Hurrying`): the weather's signs ahead, a
   break told once, the wind's direction, the HURRY and PASSING lines. `CrewChartFeed` (from `CrewChart`): how far
-  the eyes see, the slowest boat, ashore, a landing, the village visited. `ChartSheetPlan` (from `ChartSheet`): the
+  the eyes see, the slowest boat, ashore, a landing, the village visited, whose way the arrow shows, the boat an old save's track was of. `ChartSheetPlan` (from `ChartSheet`): the
   picture's rows turned, the daylight on the sheet, the village's lectern, a sheet looked at. `ChafedSheetsShown`
   (from `ChafedSheets`): a frayed sheet's strands and a parted one flogging. `TrailedLinePlan` (from
   `TrailedLines`): a line's place by its name, its coil, its float bobbing, the BITE lines. `HelmKeys` (from `Helm`)
@@ -147,6 +147,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **A hand and an animal** (#246, `-animals-ashore`): `AnimalsAtHand` puts the aim ring on a crab, the roped goat or a goose's nest (`LooseAt`), as
+  `TrailedLines` does on its coil, and tells the crew when the hand closes and opens; the rules are life's (`AshoreHeld`).
 - **One handle, one hand across machines** (B439): a handle a crew mate on another machine holds (its index in their
   `NetSailor` `hands`, read through `IMate.HandleIn`) is not free here: `Sailor.Free` (no `HeldBy` here and no
   `MateHolding`) gates `FindLookingAt`, the deck's take and `TakeTheOars`. If two take the same handle in one moment,
@@ -330,6 +332,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `node tools/measure/play/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
   the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
+
+- **A mate waiting ashore (#1662, `HurryAshore`, `-hurry-ashore`, off; plain rules only, `Hurrying` does not read it yet):** a mate
+  who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
+  (`core/Tests.Player/HurryAshoreTests`).
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:

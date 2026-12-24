@@ -330,9 +330,15 @@ public static class GiantGrowth
     {
         CapGrowth.Rope(g, at, at - Vector3.up * drop, 0f, 0.022f, 1, look ?? CityLooks.Dulse);
         for (int k = 0; k < knots; k++)
-            CapGrowth.Puffball(g, at - Vector3.up * (drop * (k + 0.6f + 0.4f * U(number, k, 8751)) / knots), 0.036f + 0.02f * U(number, k, 8752), number + k, look ?? CityLooks.Dulse);
+            KnotAt(g, at - Vector3.up * (drop * (k + 0.6f + 0.4f * U(number, k, 8751)) / knots), 0.036f + 0.02f * U(number, k, 8752), look ?? CityLooks.Dulse);
         g.Tube(new[] { at - Vector3.up * drop, at - Vector3.up * (drop + 0.12f) }, t => 0.012f + 0.03f * t, 5, (_, _) => look ?? CityLooks.Dulse);
     }
+
+    static void KnotAt(Grown g, Vector3 at, float reach, string look) => g.Sheet(6, 3, (i, j) =>
+    {
+        float a = Round * i / 6f, up = Mathf.PI * (j / 3f - 0.5f);
+        return at + new Vector3(Mathf.Cos(a) * Mathf.Cos(up), 0.9f * Mathf.Sin(up) + 0.2f, Mathf.Sin(a) * Mathf.Cos(up)) * reach;
+    }, (_, _) => look, true);
 
     public static void Net(Grown g, Func<float, float, Vector3> on, int across, int up, float thick = 0.014f, string look = null) => SmallThings.Net(g, on, across, up, thick, look ?? CityLooks.Rope);
 }

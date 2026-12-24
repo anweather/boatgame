@@ -718,9 +718,9 @@ public sealed class CityCrowd
         var s = settings;
         var g = town.ground;
         var part = d.parts[k];
-        float until = part.to;
-        for (int n = k + 1; n < d.parts.Count && !d.parts[n].Walking && (d.parts[n].at - part.at).sqrMagnitude < 1e-6f; n++) until = d.parts[n].to;
-        var piece = new Piece { from = part.from, to = part.to, pose = PoseOf(p, part), part = part };
+        float begins = WalkedTime.Clock(part.from), until = WalkedTime.Clock(part.to);
+        for (int n = k + 1; n < d.parts.Count && !d.parts[n].Walking && (d.parts[n].at - part.at).sqrMagnitude < 1e-6f; n++) until = WalkedTime.Clock(d.parts[n].to);
+        var piece = new Piece { from = WalkedTime.Clock(part.from), to = WalkedTime.Clock(part.to), pose = PoseOf(p, part), part = part };
         if (piece.pose == CrowdPose.Crafting) piece.thing = folk.settings.CraftOf(p.job)?.thing;
         bool atTheInn = part.doing == Doing.Gather && part.outside && part.spot != null && part.spot.kind == TalkSpotKind.Inn;
         if (s.posted?.Invoke(p, part) is { } post)
@@ -730,7 +730,7 @@ public sealed class CityCrowd
             piece.stand = post.stand;
             piece.heading = post.heading;
             piece.toward = post.stand + post.heading;
-            AddClaim(post.stand, part.from, until);
+            AddClaim(post.stand, begins, until);
             return piece;
         }
         if (!CrowdFigure.Out(piece.pose))
@@ -755,7 +755,7 @@ public sealed class CityCrowd
         TalkThing stall = null;
         if (atTheInn)
         {
-            if (piece.pose == CrowdPose.Sitting && TableSeat(spot, part.from, until, out var place, out var looks))
+            if (piece.pose == CrowdPose.Sitting && TableSeat(spot, begins, until, out var place, out var looks))
             {
                 piece.stand = place;
                 piece.heading = looks;
@@ -809,14 +809,14 @@ public sealed class CityCrowd
             if (green != null && green.Holds(part.at)) toward = green.at;
             piece.sways = true;
         }
-        if (part.doing == Doing.Great && spot != null && MatSeat(p, spot, part.from, until, out var mat, out var fireward))
+        if (part.doing == Doing.Great && spot != null && MatSeat(p, spot, begins, until, out var mat, out var fireward))
         {
             piece.stand = mat;
             piece.heading = fireward;
             piece.toward = mat + fireward;
             return piece;
         }
-        if (piece.pose == CrowdPose.Sitting && Seat(want, part.from, until, out var seat, out var facing))
+        if (piece.pose == CrowdPose.Sitting && Seat(want, begins, until, out var seat, out var facing))
         {
             piece.stand = seat;
             piece.heading = facing;
@@ -824,7 +824,7 @@ public sealed class CityCrowd
             return piece;
         }
         if (part.spot != null && AcrossTheWall(part.spot.at, want)) want = part.spot.at;
-        piece.stand = Claim(want, part.from, until);
+        piece.stand = Claim(want, begins, until);
         piece.toward = toward;
         var look = toward - piece.stand;
         float a = U(p, 8) * Mathf.PI * 2f;
@@ -907,7 +907,7 @@ public sealed class CityCrowd
                 if ((round[m] - way[way.Count - 1]).sqrMagnitude > 1e-6f) way.Add(round[m]);
         }
         if (way.Count == 1) way.Add(end);
-        var piece = new Piece { from = part.from, to = part.to, pose = CrowdPose.Walking, path = way, along = TownRoutes.Along(way), part = part };
+        var piece = new Piece { from = WalkedTime.Clock(part.from), to = WalkedTime.Clock(part.to), pose = CrowdPose.Walking, path = way, along = TownRoutes.Along(way), part = part };
         piece.shift = Mathf.Min(s.shiftMetres, piece.Metres * s.shiftShare) * (U(p, 11) * 2f - 1f);
         Pace(piece);
         bool fromMarket = before != null && before.part.doing == Doing.Market;
@@ -973,6 +973,13 @@ public sealed class CityCrowd
     public CrowdDay Day(int day, DaySky sky = null, Settlement stock = null)
     {
         bool fair = sky == null && stock == null;
+        if (sunOfDays != WalkedTime.Sun)
+            lock (guard)
+            {
+                days.Clear();
+                lastFair = null;
+                sunOfDays = WalkedTime.Sun;
+            }
         if (fair && lastFair is { } was && was.day == day) return was.cd;
         sky ??= DaySky.Fair();
         string key = Key(day, sky, stock);
@@ -1001,6 +1008,7 @@ public sealed class CityCrowd
     }
 
     volatile FairDay lastFair;
+    float sunOfDays = float.NaN;
 
     CrowdDay Prepare(int day, DaySky sky, Settlement stock)
     {
@@ -1144,7 +1152,7 @@ public sealed class CityCrowd
         return f;
     }
 
-    public CrowdFigure Of(Person p, int day, float hour, DaySky sky = null, Settlement stock = null) => Figure(p, Day(day, sky, stock).tracks[p.index], hour);
+    public CrowdFigure Of(Person p, int day, float hour, DaySky sky = null, Settlement stock = null) => Figure(p, Day(day, sky, stock).tracks[p.index], WalkedTime.Clock(hour));
 
     public List<CrowdStay> Stays(Person p, int day, DaySky sky = null, Settlement stock = null)
     {
@@ -1157,6 +1165,7 @@ public sealed class CityCrowd
     {
         var cd = Day(day, sky, stock);
         var all = new List<CrowdFigure>(folk.people.Count);
+        hour = WalkedTime.Clock(hour);
         foreach (var p in folk.people) all.Add(Figure(p, cd.tracks[p.index], hour));
         return all;
     }
@@ -1169,6 +1178,7 @@ public sealed class CityCrowd
         var s = settings;
         if (most < 0) most = s.nearest;
         var cd = Day(day, sky, stock);
+        hour = WalkedTime.Clock(hour);
         into.Clear();
         int buckets = cd.index.Length;
         int b = Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp(hour, 0f, 24f) / s.bucketHours), 0, buckets - 1);

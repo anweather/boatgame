@@ -1,7 +1,7 @@
 # Three creatures of legend, drawn without Unity (K43, K44, K45)
 
 The user, 2026-12-22, on the creatures of legend: "A few, rarely seen" (D37, amended): a giant bird's shadow, one island of
-dinosaurs, a unicorn's glowing tracks. These sheets show the plain half (`Boat.Legend`, not in play yet), all on the game's
+dinosaurs, a unicorn's glowing tracks. These sheets show the plain half (`Boat.Legend`, the dinosaurs since drawn in play: `in-play/`), all on the game's
 own world, seed 1. Made by `dotnet run --project core/Islands -c Release -- legend <shadow|dinosaurs|unicorn> <folder>`, and
 the tables by `legend table 1 20` and `legend isles 1 60`.
 
@@ -16,7 +16,7 @@ the tables by `legend table 1 20` and `legend isles 1 60`.
 
 ![the two animals beside a man, their walks in eight steps, and a day's ways over their island](dinosaurs.jpg)
 
-Top: a long-neck browsing, drinking and lying down, and a raptor, each beside a man of 1.8 m (red). Middle: each walk in
+Top: a long-neck browsing, drinking and lying down, and a raptor, each beside a man of 1.8 m (red), as their bodies are since #1634. Middle: each walk in
 eight steps; a yellow dot is a foot that is down. Bottom: their island, whole and close, with one day's ways: a colour a
 herd, its stands as dots, its water blue; the pack and its lair red; landings white, the ship's anchorage black.
 

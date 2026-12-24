@@ -153,6 +153,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
     with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
     Rounds: `docs/research/looks/look-foam-torn/`.
+  - A spot looked at for spray (`SprayFlecks.Crests`) is dropped first by the most the waves the mesh leaves out could add
+    (`Sea.UndrawnMost`, #1674), and they are summed only where it might still pass: at a tenth or so of the spots, every speck the same (`core/Tests.Sea/SprayThrownTests.cs`).
   - **The torn foam grows with the wind (#1518, `FoamTorn.hlsl` `TornBlows`, by the wind's strength at the place, so a storm's wall is white
     before it is reached):** from strength 2.3 to 3.2 (25 knots) small caps come nearer and up to eleven times as many (`TornCapsMore`); from
     3.2 (`TornGale`) thin threads meander down the wind, whole by 5.6, with a torn sheet between them that lies thicker on the crests than
@@ -182,6 +184,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
+- **Spray torn (#1518, with `-foam-torn`):** `SprayTorn` (plain, in the core): a crest or a bow throws small drops, each a short streak, and a thin
+  puff torn to rags as it ages (`Spray.shader` `_TORN`), gone in about half a second; the far crests' mist is the same rags. The mist's soft streaks,
+  1 to 2 m wide from 12 m off, were the pale discs seen by day: a streak seen along its flight is a disc. Off, all is as before.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
   (`Spray.shader`). From wind level 4 spindrift is torn off the crests: fine
   streaks 0.1 to 0.3 m wide drawn along their flight (`Spindrift`, its own
@@ -815,6 +820,15 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
+### The shallows and the wash's lace (`-beach`, off by default)
+
+`Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
+`ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
+light pale sand sends back into the water, growing with depth, so a thin sheet stays clear. `SeaStirred`: sand in the water where waves break,
+from wind level 2 (`StirFrom`), whole at 4.4. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
+carried up and back with the wash, within `LaceReach` (60 m); a bright bead at the sheet's edge while it rises (`washEdge`).
+The land's half and the pictures: `islands-and-land.md`, "The beach's own look".
+
 ### One island's surf drawn, coming in by degrees (F45)
 
 The sea's shaders hold one island's bed at a time (`_SeaBed`, `_SeaShoreWay`, `_SeaBedRect`, set by `SurfStep`);
@@ -1086,6 +1100,10 @@ ways), and a **channel** through the gap between two islands whose shores lie un
 across), across the line between them the way the nearer stream runs (`StreamWay`, also where the stream itself has died away, `core/Tests.Sea/SeaCurrentsTests.cs`, #1638), 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
 under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
 
+- **Many spots at once (#1674):** `SeaCurrentWaters.AddFlow` asks once, at the first spot, whether a belt's stream reaches any
+  of them, and works none out where it does not (three quarters of a belt; home on seeds 1 to 5). Within a stream it is
+  still each spot's own, so a hull's water is the same to the bit; one answer for all would be out by up to 0.2 m/s over
+  150 m at a stream's side.
 - **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandsSeen.NearInWorld`, either
   island source) and their channels, again once the place has moved 1.5 km, the last four gatherings kept, as the
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,

@@ -36,6 +36,7 @@ Scripts/Games/                   shared
 Scripts/Talk/                    shared
 Scripts/Chart/                   shared
 Scripts/Asks/                    shared
+Scripts/Asks/Drawn/              middle
 Scripts/IslandMaker/             middle
 Scripts/CityKinds/               middle
 Scripts/IslandMaker/City/CitySkyline.cs far
@@ -136,6 +137,7 @@ Scripts/Sea/Sea.cs               near,far
 Scripts/Sea/SeaFoam.cs           near
 Scripts/Sea/FoamTorn.cs                      near far
 Scripts/Sea/SeaBlue.cs                       near far
+Scripts/Sea/BeachLook.cs                     near middle
 Scripts/Sea/SeaGlow.cs                       near
 Scripts/Sea/UnderTeal.cs                     near
 Scripts/Sea/SeaRings.cs          far
@@ -145,6 +147,9 @@ Scripts/Sky/Sky.cs               sky
 Scripts/Sky/SkyAmbient.cs        sky
 Scripts/Sky/ShadeKept.cs         sky
 Scripts/Sky/SkyFigures.cs        sky
+Scripts/Sky/GreenFlash.cs        sky
+Scripts/Sky/SunPace.cs           sky
+Scripts/Sky/SunsDisc.cs          sky
 Scripts/Sky/ThunderSound.cs      shared
 Scripts/Sky/SkyFog.cs            far
 Scripts/Sky/FogWallLook.cs       far
@@ -152,6 +157,9 @@ Scripts/Sky/SkyForestCap.cs      far
 Scripts/Sea/SmallWaves.cs        near
 Scripts/Far/SphereWorld.cs       far
 Scripts/Sea/Spray.cs             near
+Scripts/Sea/SprayFlecks.cs       near
+Scripts/Sea/SprayThrown.cs       near
+Scripts/Sea/SprayTorn.cs         near
 Scripts/Sea/Surf.cs              middle
 Scripts/Sea/SurfDrawn.cs         middle
 Scripts/Sea/SurfShown.cs         middle
@@ -176,6 +184,7 @@ Scripts/World/LaneFaces.cs       shared
 Scripts/Sky/LandAndSeaBreeze.cs  shared
 Scripts/Sky/AfternoonStorms.cs   shared
 Scripts/Sea/OpenSea.cs           shared
+Scripts/Sea/SeaPublished.cs      shared
 Scripts/Sea/Breakers.cs          shared
 Scripts/Sea/BreakersForJobs.cs   shared
 Scripts/Sky/Pace.cs              shared
@@ -270,11 +279,13 @@ Scripts/Boats/Shaders/Sail.shader near middle
 Scripts/Boats/Shaders/SailSeeThrough.hlsl near
 Scripts/Land/Shaders/SandPatch.compute        middle
 Scripts/Land/Shaders/SandPatch.hlsl           middle
+Scripts/Land/Shaders/BeachSand.hlsl          middle
 Scripts/Sea/Shaders/Sea.shader               near,far
 Scripts/Sea/Shaders/SeaFar.hlsl              far
 Scripts/Sea/Shaders/SeaFoam.compute          near
 Scripts/Sea/Shaders/FoamTorn.hlsl            near far
 Scripts/Sea/Shaders/SeaBlue.hlsl             near far
+Scripts/Sea/Shaders/SeaShallows.hlsl         near
 Scripts/Sea/Shaders/SeaGlow.hlsl             near
 Scripts/Sea/Shaders/SeaGust.hlsl             near,far
 Scripts/Sea/Shaders/SeaNear.hlsl             near

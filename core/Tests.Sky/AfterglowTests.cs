@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The afterglow: off unless asked for, nothing with the sun a degree up or more, whole from the sea's line to 5 degrees under, gone by 7, and the darks of -sunset-blue handed over and back with it.
+// The afterglow: off unless asked for, nothing until the sun's disc touches the sea's line, coming over the whole of the setting and some ten seconds after, whole to 5 degrees under, gone by 10, in no half second a step of its own, and the darks of -sunset-blue handed over and back with it.
 public class AfterglowTests
 {
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
@@ -17,9 +17,9 @@ public class AfterglowTests
     }
 
     [Test]
-    public void NothingWithTheSunMoreThanADegreeUp()
+    public void NothingUntilTheDiscTouchesTheLine()
     {
-        foreach (float up in new[] { 1.01f, 3f, 20f, 85f })
+        foreach (float up in new[] { 1.61f, 3f, 20f, 85f })
         {
             Assert.That(Afterglow.Share(1f, Up(up)), Is.EqualTo(0f));
             Assert.That(Afterglow.DarksLeft(1f, Up(up)), Is.EqualTo(1f));
@@ -27,13 +27,20 @@ public class AfterglowTests
     }
 
     [Test]
-    public void WholeFromTheLineToFiveUnderAndGoneBySeven()
+    public void WholeSomeTenSecondsAfterTheDiscIsGoneAndGoneByTen()
     {
-        Assert.That(Afterglow.Share(1f, Up(0f)), Is.EqualTo(1f).Within(1e-5f));
-        Assert.That(Afterglow.Share(1f, Up(-3f)), Is.EqualTo(1f).Within(1e-5f));
+        Assert.That(Afterglow.Share(1f, Up(0f)), Is.InRange(0.1f, 0.6f));
+        Assert.That(Afterglow.Share(1f, Up(-3.5f)), Is.EqualTo(1f).Within(1e-5f));
         Assert.That(Afterglow.Share(1f, Up(-4.99f)), Is.EqualTo(1f).Within(1e-3f));
-        Assert.That(Afterglow.Share(1f, Up(-7.01f)), Is.EqualTo(0f));
+        Assert.That(Afterglow.Share(1f, Up(-10.01f)), Is.EqualTo(0f));
         Assert.That(Afterglow.Share(1f, Up(-60f)), Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void ComesAndGoesWithNoStepInHalfASecondOfTheEvenSun()
+    {
+        const float half = 0.15f;
+        for (float up = 3f; up > -12f; up -= half) Assert.That(Mathf.Abs(Afterglow.Share(1f, Up(up)) - Afterglow.Share(1f, Up(up - half))), Is.LessThan(0.05f), $"{up} degrees");
     }
 
     [Test]

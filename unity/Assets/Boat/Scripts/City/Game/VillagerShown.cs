@@ -14,13 +14,16 @@ public sealed class VillagerShown
     readonly Material look;
     readonly Texture2D colours;
     readonly int seated;
+    bool headless;
+
+    public const float EyeIn = 0.35f, EyeOut = 0.39f;
 
     public LiveNow Now => live.Now;
     public PersonPose Pose => live.pose;
 
-    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed)
+    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed, bool makesWay = false)
     {
-        live = new LiveBody(who, acting, seed);
+        live = new LiveBody(who, acting, seed) { makesWay = makesWay };
         body = new GameObject(who.name);
         body.transform.SetParent(under, false);
         for (int b = 0; b < bones.Length; b++)
@@ -100,9 +103,11 @@ public sealed class VillagerShown
         if (body.activeSelf != on) body.SetActive(on);
     }
 
-    public void Step(VillageLife village, float t, float dt, Vector3 player, bool hat)
+    public Vector3 Mouth => body.transform.position + body.transform.rotation * live.pose.EyesAt;
+
+    public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null, WayAside aside = default, Vector3? child = null)
     {
-        if (!live.Step(village, t, dt, player)) return;
+        if (!live.Step(now, t, dt, player, voice, aside, child)) return;
         body.transform.SetPositionAndRotation(live.Now.at, Quaternion.Euler(0f, live.Now.turn, 0f));
         for (int b = 0; b < bones.Length; b++)
         {
@@ -114,7 +119,9 @@ public sealed class VillagerShown
         if (seated >= 0) pieces[1].SetBlendShapeWeight(seated, PersonShape.SeatedShare(live.pose) * 100f);
         int under = pieces[0].sharedMesh.GetBlendShapeIndex(PersonShape.UnderHat);
         if (under >= 0) pieces[0].SetBlendShapeWeight(under, hat ? 100f : 0f);
-        pieces[2].enabled = hat;
+        bool inside = (Mouth - player).sqrMagnitude < (headless ? EyeOut * EyeOut : EyeIn * EyeIn);
+        if (inside != headless) pieces[0].enabled = !(headless = inside);
+        pieces[2].enabled = hat && !inside;
     }
 
     public void Dispose()

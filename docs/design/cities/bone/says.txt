@@ -1,0 +1,33 @@
+hello: You waved, so. I saw it.
+hello: Stand in the lee. So.
+hello: A new face. The bones will know it by dusk.
+day: I stand here a while each day. So.
+day: Scrape, then rest. Then scrape.
+day: It was begun by my mother. It will be done.
+day: A jaw makes a good bench. It has done its talking.
+day dry: Warm bone, from the sun. Put your back to it.
+day: Oil. Walk behind me, not before.
+evening: The wind goes down with the sun. Then you hear them.
+evening: The lamp-master counts his lamps at night. His wife's he counts last.
+night: Listen. No, that was you.
+night: Two went by at dusk. One of them was in no haste.
+wind: It blows from the tail. So we smell of supper till it turns.
+storm: Put a hand on the wall. It has stood in worse, and was swimming.
+fog: Do not call out in it. Something may answer, and then where are you.
+after: It brought us a bone, small. We will find whose.
+any: The bell woman has not rung it in nine years. She polishes it every day.
+any: That one sings to the eels. They come up to complain.
+any: The story-keeper knows forty. She tells the same three.
+any: The drum maker made one so quiet that nobody has heard it. He is proud.
+any: The widow feeds everybody's cat. There are no cats.
+any: He says good morning to the sea. He waits for the answer.
+any: The comb cutter cuts by feel. Her own hair is a nest.
+often: Put your ear to the big rib. Then do not tell me.
+often: The gull argues. The bone waits.
+old: I have counted them home for sixty winters.
+old: The young ones talk fast. The wind taught them.
+old: I carried the lamp when that rib went up.
+child: No. I'm a whale.
+child: No. Whales don't answer.
+child: No. You're too loud.
+child: No. We're listening.

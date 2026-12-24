@@ -192,7 +192,7 @@ public sealed class HomeRoof
     {
         int n = Mathf.Max(14, Mathf.RoundToInt(rim.length / 0.7f));
         void Lined(bool within, float from, float to, int rows) =>
-            new Grown(r) { within = within, shown = GrownShown.Whole }.Sheet(n, rows, (i, j) => At(rim.length * (i % n) / n, Mathf.Lerp(from, to, (float)j / rows), -0.09f), (i, j) => (i * 5 + j * 3) % 7 < 3 ? CityLooks.HomeStraw : CityLooks.HomeThatch, true);
+            new Grown(r) { within = within, shown = GrownShown.Whole }.Sheet(n, rows, (i, j) => At(rim.length * (i % n) / n, from > 0f || to < 0.985f ? Mathf.Lerp(from, to, (float)j / rows) : (float)j / rows * 0.985f, -0.09f), (i, j) => (i * 5 + j * 3) % 7 < 3 ? CityLooks.HomeStraw : CityLooks.HomeThatch, true);
         if (walled > 0f) Lined(false, 0f, walled, 2);
         Lined(true, walled, 0.985f, walled > 0f ? 7 : 9);
         r.Begin(KitPart.Beam, CityLooks.Drift);

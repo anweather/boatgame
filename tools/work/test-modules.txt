@@ -21,6 +21,7 @@ path **.gitignore                       nothing
 path .gitattributes                     everything
 path unity/                             nothing
 path core/                              everything
+path core/Experiments/                  nothing
 path core/Tests/                        own
 path core/Tests/Tests.csproj            everything
 path core/Tests/*.runsettings           everything

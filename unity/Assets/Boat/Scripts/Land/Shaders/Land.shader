@@ -44,14 +44,18 @@ Shader "Boat/Land"
         _Wet ("How wet the ground is", Float) = 0
         _Litter ("Leaf litter under a canopy", Color) = (0.4, 0.32, 0.22, 1)
         _LitterShare ("How much of the floor under a canopy is litter", Float) = 0
+        _LitterUnder ("Litter only where a crown shades it", Float) = 0
         _GrownLook ("The grown island: grass up steeper, no sand high up, the noise round today's middle", Vector) = (0, 0, 0, 0)
         _Columns ("Basalt columns in the cliffs", Float) = 0
+        _WaysWorn ("Ways rutted, grassy between, sand blown over", Float) = 0
         _Lichen ("Lichen on rock", Color) = (0.37, 0.42, 0.31, 1)
         _LichenPale ("Pale lichen on rock", Color) = (0.63, 0.66, 0.51, 1)
         _LichenBright ("Orange lichen on rock", Color) = (0.75, 0.35, 0.05, 1)
         _MadeLook ("A generated island's own ground looks", Float) = 0
         _VillageGround ("The village's own ground", 2D) = "black" {}
         _VillageGroundRect ("The village's ground's place", Vector) = (0, 0, 0, 0)
+        _TroddenMap ("The trodden ground", 2D) = "black" {}
+        _TroddenRect ("The trodden ground's place, none drawn while nought", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -66,12 +70,15 @@ Shader "Boat/Land"
         #include "../../Look/Shaders/GroundLayers.hlsl"
         #include "../../Look/Shaders/GrassWind.hlsl"
         #include "../../Paths/Shaders/PathKit.hlsl"
+        #include "../../Paths/Shaders/TroddenGround.hlsl"
+        float4 _TroddenWet;
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
         #include "../../World/Shaders/ValleyCells.hlsl"
         #include "../../World/Shaders/FireLight.hlsl"
         #include "../../World/Shaders/CanopyLight.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/LeafLight.hlsl"
 
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
@@ -127,8 +134,8 @@ Shader "Boat/Land"
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter, _Lichen, _LichenPale, _LichenBright;
-        float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect, _PathNearRect, _PathFarLook;
-        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere;
+        float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect, _PathNearRect, _PathFarLook, _TroddenRect;
+        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere, _WaysWorn, _LitterUnder;
         float4 _GrownLook;
         CBUFFER_END
 
@@ -232,6 +239,16 @@ Shader "Boat/Land"
             return lerp(rock, crustColour * (1.0 - 0.3 * rim), max(cover, bright * a));
         }
 
+        half3 WayWorn(half3 under, float4 over, float sandy, float2 q)
+        {
+            float across = length(over.xy) / max(over.z - 8.0, 0.5) + (Noise(q * 0.45 + 61.0) - 0.5) * 0.22;
+            float rut = smoothstep(0.3, 0.12, abs(across - 0.52));
+            float grown = saturate(smoothstep(0.34, 0.1, across) + smoothstep(0.72, 0.95, across)) * smoothstep(0.3, 0.55, Noise(q * 1.7 + 13.0) * 0.6 + Noise(q * 5.3 + 3.0) * 0.4);
+            half3 earth = lerp(_Worn.rgb * lerp(1.06, 0.84, rut), under, grown * 0.8);
+            half3 sand = _Sand.rgb * lerp(1.0, 0.86, rut * (0.6 + 0.4 * Noise(q * 0.8 + 29.0)));
+            return lerp(earth, sand, sandy);
+        }
+
         half3 MadeOver(half3 under, float4 over, float2 q)
         {
             float sandEdge = over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
@@ -239,7 +256,9 @@ Shader "Boat/Land"
             half3 ground = lerp(under, _Sand.rgb, smoothstep(-sandSoft, sandSoft, sandEdge));
             float wayEdge = over.z - 8.0 - length(over.xy) + (Noise(q * 0.9 + 37.0) - 0.5) * 0.25;
             float waySoft = max(fwidth(wayEdge) * 0.75, 0.06);
-            return lerp(ground, _Worn.rgb, smoothstep(-waySoft, waySoft, wayEdge));
+            half3 way = _Worn.rgb;
+            [branch] if (_WaysWorn > 0.0 && wayEdge > -waySoft) way = lerp(way, WayWorn(under, over, smoothstep(-0.25, 0.2, sandEdge), q), _WaysWorn);
+            return lerp(ground, way, smoothstep(-waySoft, waySoft, wayEdge));
         }
         ENDHLSL
 
@@ -252,6 +271,8 @@ Shader "Boat/Land"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ LEAF_LIT
+            #pragma multi_compile_fragment _ TRODDEN_GROUND
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -261,6 +282,7 @@ Shader "Boat/Land"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include "../../World/Shaders/GroundShade.hlsl"
             #include "../../World/Shaders/SkyOpen.hlsl"
+            #include "BeachSand.hlsl"
 
             struct Attributes
             {
@@ -306,6 +328,8 @@ Shader "Boat/Land"
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
             }
+
+            static const float MeadowLets = 0.5;
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -369,7 +393,7 @@ Shader "Boat/Land"
                 float highUp = _GrownLook.y * smoothstep(4.0, 9.0, p.y);
                 color = lerp(color, _Earth.rgb * (0.8 + 0.3 * rough), highUp);
                 color = lerp(color, turf, green);
-                float litter = _LitterShare * (1.0 - layer.dry);
+                float litter = _LitterShare * (1.0 - layer.dry) * lerp(1.0, smoothstep(0.06, 0.3, palmShade.g + (Noise(q * 0.8) - 0.5) * 0.12), _LitterUnder);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);
                 float bare = GroundBare(input.color.g, upright + steeper, rough, p.y);
@@ -391,10 +415,12 @@ Shader "Boat/Land"
                 float pathEarth = PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook) * pathHere.mapped * (1.0 - _PathStonesHere);
                 worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
                 float crackFine = fwidth(qm.x * 3.5);
+                half3 unwalked = color;
+                float3 vergeLined = float3(verge.x, lerp(verge.y, 1.0, _TroddenWet.w * (1.0 - smoothstep(0.25, 0.7, green))), verge.z);
                 [branch] if (worn > 0.0)
                 {
                     half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
-                    trodden = PathEarthColour(qm, pathHere, verge, trodden, _Worn.rgb, crackFine);
+                    trodden = PathEarthColour(qm, pathHere, vergeLined, trodden, _Worn.rgb, crackFine);
                     trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
                     color = lerp(color, trodden, worn);
                 }
@@ -431,6 +457,26 @@ Shader "Boat/Land"
                     color *= lerp(1.0, 0.5, shade);
                     worn = max(worn, trod);
                 }
+                float troddenShine = 0.0, troddenPool = 0.0;
+                float2 troddenSlope = float2(0.0, 0.0);
+                #ifdef TRODDEN_GROUND
+                float troddenPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
+                [branch] if (_TroddenRect.z > 0.0 && _PathStonesHere < 0.5)
+                {
+                    half4 troddenMap = TroddenMapAt(qm, _TroddenRect);
+                    [branch] if (max(troddenMap.r, max(troddenMap.b, troddenMap.a)) > 0.02)
+                    {
+                        half3 bareEarth = lerp(_Worn.rgb, _Sand.rgb, 0.22) * 1.12, bareStone = lerp(_Rock.rgb, _Sand.rgb, 0.42);
+                        half3 beneath = lerp(color, unwalked, smoothstep(0.02, 0.12, troddenMap.r));
+                        TroddenHere walked = TroddenAt(qm, troddenMap, beneath, bareEarth, _Sand.rgb * 0.92, bareStone, _TroddenWet.xyz, troddenPixel, n.y);
+                        color = walked.color * lerp(1.0, 1.0 - 0.5 * village.a, 0.6);
+                        worn = max(worn, walked.over);
+                        troddenSlope = walked.slope;
+                        troddenPool = walked.pool;
+                        troddenShine = max(walked.pool * 1.4, saturate(walked.gloss - 0.2) * 0.5);
+                    }
+                }
+                #endif
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
@@ -456,10 +502,24 @@ Shader "Boat/Land"
                 }
 
                 float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - highUp) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
+                float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
+                #ifdef TRODDEN_GROUND
+                n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
+                #endif
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz);
+                half3 meadow = half3(0.0, 0.0, 0.0);
+                [branch] if (LeafLit() && LeafSeen(-input.fromEye, light.direction))
+                {
+                    float away = length(input.fromEye);
+                    float3 toEye = -input.fromEye / max(away, 1e-3);
+                    float grassy = max(green, saturate(input.made.a - 1.0)) * (1.0 - bare) * (1.0 - worn) * (1.0 - water) * (1.0 - layer.earth) * (1.0 - litter);
+                    half meadowLets = MeadowLets * grassy * smoothstep(_GrassSway.z, _GrassSway.w, away);
+                    half3 meadowSun = light.color * (light.shadowAttenuation * sunHere);
+                    meadow = LeafThrough(color, meadowSun, SampleSH(-toEye), toEye, toEye, light.direction, meadowLets, 1.0);
+                }
                 float deep = _SeaLevel - p.y;
                 if (_SeaUnder > 0.5 && deep > 0.0)
                 {
@@ -467,20 +527,38 @@ Shader "Boat/Land"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
+                float beachStill = 0.0;
+                float2 beachStep = fwidth(q);
+                [branch] if (_BeachLook.x > 0.0 && sandy + coral > 0.0 && p.y - _SeaLevel < 6.0 && _SeaUnder < 0.5)
+                {
+                    half3 bareSand = lerp(_Sand.rgb, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
+                    float beachPixel = max(beachStep.x, beachStep.y), above = p.y - _SeaLevel;
+                    float3 toSun = light.direction;
+                    BeachGround beach = BeachAt(bareSand, q, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
+                    float beachShare = saturate(sandy + coral) * saturate(_BeachLook.x);
+                    color = lerp(color, SandGrain(beach.color, q) * (1.0 - palmShade.r), beachShare);
+                    float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
+                    n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
+                    shine = lerp(shine, max(beach.film, beach.still), beachShare);
+                    beachStill = beachShare;
+                    [branch] if (above < 0.0) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
+                }
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n)
                     * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
                 SkyClosedOff(lit, SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS)), input.local);
                 lit += FireLightShadowedOn(p, n, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
                 lit += CanopyLamps(p, n, 0.0) - SampleSH(n) * (GroundShadeAt(input.positionCS) * (1.0 - CanopyOpen(p, n)));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                float sheen = max(max(shine * sandy, water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
+                float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
+                sheen = max(sheen, troddenShine);
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
+                [branch] if (beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere)), beachStill);
                 if (_SeaUnder > 0.5)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                return half4(Aired(DulledFar(color * lit + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
+                return half4(Aired(DulledFar(color * lit + meadow + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
             }
             ENDHLSL
         }

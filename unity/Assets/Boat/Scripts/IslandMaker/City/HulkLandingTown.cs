@@ -271,6 +271,7 @@ public static class HulkLandingTown
     static KitRecipe Bench(int n)
     {
         var r = Recipe("a bench", n);
+        r.Rest(V(0f, 0.49f, -0.02f), 180f, RestPose.Seat, 2);
         SmallThings.Bench(r, Vector3.zero, 0f, 1.9f, Plank, OldTar, OldPlank);
         return r;
     }
@@ -432,6 +433,7 @@ public static class HulkLandingTown
         for (int k = 0; k < 9; k++) if (k is < 3 or > 5) RigShapes.Slab(g, k % 3 == 0 ? OldPlank : Plank, V(-half + 0.3f * (k + 0.5f), high - 0.04f, -half + 0.4f), V(0.285f, 0.07f, 0.8f), Quaternion.identity);
         for (int k = 0; k < 28; k++) RigShapes.Slab(g, k % 4 == 1 ? OldPlank : Fresh, V(0f, 0.29f * (k + 1), Mathf.Lerp(-2.5f, -half + 0.3f, k / 27f)), V(0.62f, 0.05f, 0.2f), Quaternion.identity);
         g.shown = GrownShown.Always;
+        g.Ladder(V(0f, 0f, -2.5f), V(0f, 0.29f * 28f, -half + 0.3f), 0.62f);
         foreach (float x in new[] { -0.33f, 0.33f }) RigShapes.Beam(g, OldTar, V(x, 0f, -2.55f), V(x, high + 0.9f, -half + 0.28f), 0.08f, 0.14f);
         foreach (float y in new[] { 0.55f, 1.02f })
         {
@@ -442,7 +444,10 @@ public static class HulkLandingTown
         g.shown = GrownShown.Whole;
         RigShapes.Beam(g, OldTar, V(-1.1f, high + 2.3f, 1.1f), V(1.1f, high + 2.3f, 1.1f), 0.14f, 0.16f);
         foreach (float x in new[] { -1.05f, 1.05f }) RigShapes.Spar(g, V(x, high, 1.1f), V(x, high + 2.3f, 1.1f), 0.14f, 0.12f, OldTar, 6);
-        g.Tube(new[] { V(-0.35f, high + 1.5f, 1.1f), V(-0.35f, high + 1.62f, 1.1f), V(-0.35f, high + 1.95f, 1.1f), V(-0.35f, high + 2.12f, 1.1f) }, t => t < 0.2f ? 0.3f : 0.24f - 0.12f * t, 12, (_, _) => CityLooks.Gilding);
+        g.Handled(HandWords.Bell, () =>
+        {
+            g.Tube(new[] { V(-0.35f, high + 1.5f, 1.1f), V(-0.35f, high + 1.62f, 1.1f), V(-0.35f, high + 1.95f, 1.1f), V(-0.35f, high + 2.12f, 1.1f) }, t => t < 0.2f ? 0.3f : 0.24f - 0.12f * t, 12, (_, _) => CityLooks.Gilding);
+        });
         RigShapes.Line(g, V(-0.35f, high + 1.5f, 1.1f), V(-0.35f, high + 0.95f, 1.1f), 0f, 0.03f, 1);
         g.shown = GrownShown.Always;
         var pole = V(-1.5f, high + 0.2f, -1.5f);
@@ -508,11 +513,13 @@ public static class HulkLandingTown
         var g = new Grown(r) { shown = GrownShown.Whole };
         for (int k = 0; k < 2; k++) RigShapes.Slab(g, k == 0 ? Plank : OldPlank, V(0f, 0.76f, -0.15f + 0.3f * k), V(1.9f, 0.06f, 0.28f), Quaternion.identity);
         foreach (float x in new[] { -0.6f, 0.6f }) RigShapes.Cask(g, V(x, 0f, 0f), 0.73f, 0.24f, false, 0f, x < 0f ? Brown : OldPlank);
+        r.Rest(V(0f, 0.46f, -0.62f), 0f, RestPose.Seat, 2);
+        foreach (float x in new[] { -0.65f, 0.1f, 0.7f }) r.Rest(V(x, 0.42f, 0.55f), 180f, RestPose.Seat);
         RigShapes.Beam(g, Plank, V(-0.95f, 0.43f, -0.62f), V(0.95f, 0.43f, -0.62f), 0.28f, 0.06f);
         foreach (float x in new[] { -0.7f, 0.7f }) RigShapes.Slab(g, OldTar, V(x, 0.2f, -0.62f), V(0.08f, 0.4f, 0.24f), Quaternion.identity);
         foreach (float x in new[] { -0.65f, 0.1f, 0.7f }) RigShapes.Cask(g, V(x, 0f, 0.55f), 0.42f, 0.18f, false, 0f, Brown);
         HulkLandingKit.Crock(g, V(0.1f, 0.79f, 0f), 0.26f, CityLooks.Smoked);
-        for (int k = 0; k < 4; k++) g.Tube(new[] { V(-0.75f + 0.45f * k, 0.79f, 0.16f * (k % 2 * 2 - 1)), V(-0.75f + 0.45f * k, 0.91f, 0.16f * (k % 2 * 2 - 1)) }, _ => 0.045f, 7, (_, _) => k % 2 == 0 ? OldPlank : CityLooks.Cob);
+        for (int k = 0; k < 4; k++) g.Handled(HandWords.Cup, () => g.Tube(new[] { V(-0.75f + 0.45f * k, 0.79f, 0.16f * (k % 2 * 2 - 1)), V(-0.75f + 0.45f * k, 0.91f, 0.16f * (k % 2 * 2 - 1)) }, _ => 0.045f, 7, (_, _) => k % 2 == 0 ? OldPlank : CityLooks.Cob));
         g.Tube(new[] { V(-0.35f, 0.79f, 0.02f), V(-0.35f, 0.82f, 0.02f) }, t => 0.11f + 0.05f * t, 10, (_, j) => j > 0 ? CityLooks.Stockfish : CityLooks.Cob);
         return r;
     }

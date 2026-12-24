@@ -1,0 +1,205 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. Nobody running from the rain answers, and a talk is broken off when they start to.
+public struct TalkStand
+{
+    public Vector2 at;
+    public TalkMood mood;
+    public string reason;
+    public int part;
+}
+
+public readonly struct TalkSent
+{
+    public const int Opens = 100, Ends = 101, Stirs = 102, AtOnce = 1;
+
+    public readonly int person, to, kind, about;
+    public readonly bool read;
+    public readonly double at;
+
+    public TalkSent(int person, int to, int kind, int about, bool read, double at)
+    {
+        this.person = person;
+        this.to = to;
+        this.kind = kind;
+        this.about = about;
+        this.read = read;
+        this.at = at;
+    }
+
+    public bool IsLine => kind < Opens;
+
+    public static TalkSent Line(TalkSaid said, int about, double at) => new(said.line.who.index, said.to, (int)said.line.kind, about, said.words.Count > 0, at);
+
+    public TalkLine Said(Folk folk, Vector2 from, TalkSettings s)
+    {
+        if (!IsLine || person < 0 || person >= folk.people.Count) return null;
+        var p = folk.people[person];
+        var town = p.town;
+        switch ((TalkKind)kind)
+        {
+            case TalkKind.Greeting: return Speech.Greeting(p, at, s);
+            case TalkKind.Nod: return Speech.Nod(p, at, s);
+            case TalkKind.LeaveTaking: return Speech.LeaveTaking(p, at, s);
+            case TalkKind.Yes: return Speech.Yes(p, at, s);
+            case TalkKind.No: return Speech.No(p, at, s);
+            case TalkKind.Thanks: return Speech.Thanks(p, at, s);
+            case TalkKind.WhereILive: return Speech.WhereILive(p, at, s);
+            case TalkKind.Weather: return Speech.Weather(p, (TalkSign)about, at, s);
+            case TalkKind.Way: return about >= 0 && about < town.spots.Count ? Speech.Way(p, folk.routes.graph, from, town.spots[about], at, s) : Speech.Unknown(p, at, s);
+            case TalkKind.WayFar: return about >= 0 && about < town.neighbours.Count ? Speech.WayFar(p, town.neighbours[about], at, s) : Speech.Unknown(p, at, s);
+            case TalkKind.Unknown: return Speech.Unknown(p, at, s);
+            case TalkKind.Own: return Speech.Own(p, about, at, s);
+            case TalkKind.Reason:
+                int day = (int)s.Day(at, World.Of(town.centre));
+                var parts = folk.Day(p, day).parts;
+                return about >= 0 && about < parts.Count ? Speech.Reason(p, folk.ReasonOf(p, parts[about], day), at, s) : null;
+            default: return null;
+        }
+    }
+}
+
+public sealed class TalkRound
+{
+    public const float StirsEvery = 20f;
+
+    public readonly Folk folk;
+    public readonly TalkSettings settings;
+    public readonly Talker[] talkers;
+    public TalkSign sign = TalkSign.Fair;
+    public SpokenBook book;
+    SpokenWhen when;
+    readonly TalkMemory memory = new();
+    readonly Dictionary<int, int> meant = new();
+    readonly HashSet<int> up = new();
+    readonly Dictionary<(int to, TalkSign sign), double> warned = new();
+    readonly Dictionary<int, double> stirred = new();
+    readonly List<int> order = new();
+    readonly List<Hearer> near = new();
+    double lastCall = double.NegativeInfinity;
+
+    public TalkRound(Folk folk, TalkSettings settings = null)
+    {
+        this.folk = folk;
+        this.settings = settings ?? TalkSettings.InPlay;
+        talkers = new Talker[folk.people.Count];
+        for (int i = 0; i < talkers.Length; i++) talkers[i] = new Talker(folk.people[i], Vector2.zero) { memory = memory, graph = folk.routes?.graph };
+    }
+
+    public static bool Answers(TalkMood m) => m is TalkMood.Free or TalkMood.Child or TalkMood.Working or TalkMood.Laden;
+
+    public int Meant(Hearer h, IReadOnlyList<TalkStand> stands)
+    {
+        int best = -1;
+        float least = float.PositiveInfinity;
+        for (int i = 0; i < stands.Count; i++)
+        {
+            var s = stands[i];
+            if (!Answers(s.mood) && s.mood != TalkMood.Asleep || talkers[i].talkingTo >= 0 && talkers[i].talkingTo != h.id) continue;
+            var to = s.at - h.at;
+            float far = to.magnitude, off = far > 0.01f ? Vector2.Angle(h.facing, to) : 0f;
+            if (far > settings.waveMetres || off > settings.lookDegrees) continue;
+            float score = far / settings.waveMetres + off / settings.lookDegrees + (s.mood == TalkMood.Asleep ? 4f : 0f);
+            if (score >= least - 1e-5f) continue;
+            least = score;
+            best = i;
+        }
+        return best;
+    }
+
+    public List<TalkSent> Step(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)
+    {
+        var sent = new List<TalkSent>();
+        when = WhenAt(now);
+        if (sign == TalkSign.Storm) book?.Done(SpokenBook.StormHere, when.evening);
+        foreach (var h in hearers)
+        {
+            bool raised = h.waving && up.Add(h.id);
+            if (!h.waving) up.Remove(h.id);
+            bool talks = meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id;
+            if (raised && !talks)
+            {
+                meant[h.id] = whom = h.called >= 0 && h.called < stands.Count && Answers(stands[h.called].mood) && talkers[h.called].talkingTo < 0 ? h.called : Meant(h, stands);
+                if (whom < 0) meant.Remove(h.id);
+                else if (stands[whom].mood == TalkMood.Asleep)
+                {
+                    meant.Remove(h.id);
+                    if (!stirred.TryGetValue(whom, out var last) || now - last >= StirsEvery)
+                    {
+                        stirred[whom] = now;
+                        sent.Add(new TalkSent(whom, h.id, TalkSent.Stirs, -1, false, now));
+                    }
+                }
+            }
+        }
+        bool anyTalk = false;
+        order.Clear();
+        for (int i = 0; i < talkers.Length; i++)
+        {
+            anyTalk |= talkers[i].talkingTo >= 0;
+            if (Nearest(stands[i].at, hearers) <= settings.callMetres + settings.passMetres || talkers[i].talkingTo >= 0) order.Add(i);
+        }
+        order.Sort((a, b) => Nearest(stands[a].at, hearers) is var x && Nearest(stands[b].at, hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
+        foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
+        return sent;
+    }
+
+    public SpokenWhen WhenAt(double now)
+    {
+        var place = World.Of(folk.town.centre);
+        return SpokenWhen.At(settings.Day(now, place), settings.HourAt(now, place), sign, book);
+    }
+
+    static float Nearest(Vector2 at, IReadOnlyList<Hearer> hearers)
+    {
+        float least = float.PositiveInfinity;
+        foreach (var h in hearers) least = Mathf.Min(least, (h.at - at).magnitude);
+        return least;
+    }
+
+    void One(int i, double now, TalkStand stand, IReadOnlyList<Hearer> hearers, ref bool anyTalk, List<TalkSent> sent)
+    {
+        var t = talkers[i];
+        t.at = stand.at;
+        t.mood = stand.mood;
+        int was = t.talkingTo;
+        if (!Answers(stand.mood))
+        {
+            if (was < 0) return;
+            t.Broken();
+            sent.Add(new TalkSent(i, was, TalkSent.Ends, TalkSent.AtOnce, false, now));
+            return;
+        }
+        near.Clear();
+        foreach (var h in hearers)
+        {
+            bool mine = meant.TryGetValue(h.id, out int whom) && whom == i;
+            near.Add(new Hearer { id = h.id, at = h.at, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
+        }
+        t.reason = stand.reason;
+        t.book = book;
+        t.when = when;
+        t.sign = Unwarned(near, now) ? sign : Speech.Danger(sign) ? TalkSign.Fair : sign;
+        t.mayCall = was < 0 && !anyTalk && stand.mood != TalkMood.Child && now - lastCall >= settings.callGapSeconds;
+        foreach (var said in t.Step(now, near, settings))
+        {
+            var kind = said.line.kind;
+            if (was < 0 && t.talkingTo >= 0) sent.Add(new TalkSent(i, t.talkingTo, TalkSent.Opens, -1, false, now));
+            else if (t.talkingTo < 0 && was < 0 && kind != TalkKind.Nod) lastCall = now;
+            if (kind == TalkKind.Weather) warned[(said.to, sign)] = now;
+            int about = kind switch { TalkKind.Weather => (int)t.sign, TalkKind.Reason => stand.part, _ => said.line.about };
+            sent.Add(TalkSent.Line(said, about, now));
+            anyTalk |= t.talkingTo >= 0;
+        }
+        if (was >= 0 && t.talkingTo < 0) sent.Add(new TalkSent(i, was, TalkSent.Ends, -1, false, now));
+    }
+
+    bool Unwarned(List<Hearer> all, double now)
+    {
+        if (!Speech.Danger(sign)) return true;
+        foreach (var h in all)
+            if (!warned.TryGetValue((h.id, sign), out var last) || now - last >= settings.warnAgainSeconds) return true;
+        return false;
+    }
+}

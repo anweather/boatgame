@@ -68,3 +68,4 @@ Every one is in the public domain or under CC0 1.0: no credit is owed, and it is
 - night: "Ellend, Hangfarm, 7744 Magyarország - Crickets of the nightfall" by xrc, https://archive.org/details/aporee_46225_52518 (Public Domain Mark 1.0)
 - drum: the old song on drums of cap skin, made from numbers by the game (`song-5-cap-town`, #1628), no recording
 - moths: made from numbers, no recording
+- crickets, dawn, loom: made from numbers by `tools/sound/home-village.py`, no recording

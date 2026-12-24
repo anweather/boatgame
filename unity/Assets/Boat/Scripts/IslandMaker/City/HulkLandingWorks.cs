@@ -146,6 +146,7 @@ public static class HulkLandingWorks
         void Slab(string look, Vector3 at, Vector3 size, float yaw = 0f) => RigShapes.Slab(g, look, at, size, Quaternion.Euler(0f, yaw, 0f));
         g.shown = GrownShown.Whole;
         Boarded(g, half, length, n, low);
+        Slab(low ? OldPlank : WornPale, new Vector3(0f, 0.005f, length * 0.5f + 0.02f), new Vector3(w.clear * 1.7f, 0.05f, 0.34f), 1.2f * (U(n, 7, 9819) - 0.5f));
         foreach (float x in new[] { -half + 0.16f, half - 0.16f })
         {
             Slab(OldTar, new Vector3(x, -0.18f, 0f), new Vector3(0.2f, 0.22f, length - 0.1f));

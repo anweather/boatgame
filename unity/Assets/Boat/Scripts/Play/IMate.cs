@@ -5,6 +5,7 @@ public interface IMate : IShared, ICrewMember
 {
     Boat OnBoat { get; }
     string CrewId { get; }
+    bool ChartUp { get; }
     bool IsCrewPlace(string saved);
     void PullAboard(Boat boat, Vector3 deckPlace);
     void PutBack(Boat aboard, Vector3 at, float yaw);

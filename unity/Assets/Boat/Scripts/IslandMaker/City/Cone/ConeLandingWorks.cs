@@ -129,7 +129,7 @@ public static class ConeLandingWorks
         Put(plan, "boat", r, s, ashore ? ConeLandingGround.HeightAt(at.x, at.y) + 0.05f : -0.18f, q => q.p.Moved(Vector3.zero, turn, () => Hull(q.p, long_, seed, sail, ashore)));
     }
 
-    static void Hull(ConePen p, float l, int seed, bool sail, bool ashore)
+    public static void Hull(ConePen p, float l, int seed, bool sail, bool ashore)
     {
         float w = l * 0.13f, high = 0.55f + l * 0.05f;
         Vector3 S(float t, float u)
@@ -244,12 +244,16 @@ public static class ConeLandingWorks
             foreach (float e in new[] { -1f, 1f })
             {
                 q.p.Block(Sheen, V(e * 4.6f - 0.4f, 0f, -2.2f), V(e * 4.6f + 0.4f, 0.44f, 2.2f), 0.04f, 0.04f, Ash);
+                q.p.r.Rest(q.p.at + q.p.turn * V(e * 4.35f, 0.44f, -1.2f), KitRest.Bearing(q.p.turn, -90f * e), RestPose.Seat, e > 0f ? 1 : 3);
                 q.p.Block(Clinker, V(e * 5.4f - 0.3f, -2f, -3f), V(e * 5.4f + 0.3f, 1f, 3f), 0.1f, 0f);
                 q.p.Block(Clinker, V(e > 0f ? half + 0.05f : -5.6f, -2f, -3.3f), V(e > 0f ? 5.6f : -half - 0.05f, 0.85f, -2.8f), 0f, 0.08f);
             }
             foreach (float e in new[] { -1f, 1f }) q.p.Bar(Ohia, V(4.6f, 0f, e * 0.9f + 1.4f), V(4.6f, 2.9f, e * 0.55f + 1.4f), 0.18f, SolidShape.Round);
             q.p.Bar(Ohia, V(4.6f, 2.8f, 0.3f), V(4.6f, 2.8f, 2.5f), 0.18f, SolidShape.Round);
-            q.p.Turned(V(4.6f, 1.55f, 1.4f), new[] { new Vector2(0.46f, 0f), new Vector2(0.34f, 0.25f), new Vector2(0.26f, 0.75f), new Vector2(0f, 0.9f) }, 14, ConePen.Obsidian);
+            q.p.r.Handled(HandWords.Bell, () =>
+            {
+                q.p.Turned(V(4.6f, 1.55f, 1.4f), new[] { new Vector2(0.46f, 0f), new Vector2(0.34f, 0.25f), new Vector2(0.26f, 0.75f), new Vector2(0f, 0.9f) }, 14, ConePen.Obsidian);
+            });
         });
     }
 
@@ -461,7 +465,7 @@ public static class ConeLandingWorks
         });
     }
 
-    static void Stall(ConePen p, int seed, float wide = 2.6f)
+    public static void Stall(ConePen p, int seed, float wide = 2.6f)
     {
         string[] cloths = { CityLooks.FlameDeep, CityLooks.Saffron, Fern, CityLooks.Indigo, CityLooks.Linen, CityLooks.Madder };
         string a = ConePen.Pick(cloths, seed, 1), b = seed % 2 == 0 ? CityLooks.Linen : Fern;
@@ -521,6 +525,7 @@ public static class ConeLandingWorks
             Put(plan, "bench", r, s, Level(2), q => q.p.Moved(Vector3.zero, turn, () =>
             {
                 q.p.Block(Sheen, V(-1.1f, 0f, -0.3f), V(1.1f, 0.43f, 0.25f), 0.03f, 0.03f, Ash);
+                q.p.r.Rest(q.p.at + q.p.turn * V(0f, 0.43f, -0.05f), KitRest.Bearing(q.p.turn, 180f), RestPose.Seat, 3);
                 q.p.Block(Lava, V(-1.1f, 0f, 0.25f), V(1.1f, 0.9f, 0.45f), 0.05f, 0.04f);
             }));
         foreach (float r in new[] { 241.5f, 234f, 227f }) foreach (float e in new[] { -1f, 1f }) Put(plan, "stair lamp", r, e * 3.9f, Level(2), q => { q.p.Block(Lava, V(-0.32f, 0f, -0.32f), V(0.32f, 1.3f, 0.32f), 0.12f, 0.12f, Rust); q.p.Lantern(V(0f, 1.3f, 0f), 0.46f, ConePen.Amber); });
@@ -537,7 +542,7 @@ public static class ConeLandingWorks
         }
     }
 
-    static void Goat(ConePen p, Vector3 foot, float turn, int seed, bool laden) => p.Moved(foot, turn, () =>
+    public static void Goat(ConePen p, Vector3 foot, float turn, int seed, bool laden) => p.Moved(foot, turn, () =>
     {
         string coat = ConePen.Pick(new[] { CityLooks.Linen, Rust, CityLooks.DarkWood, Ash }, seed, 1);
         new Grown(p.r) { at = p.at, turn = p.turn }.Tube(new[] { V(0f, 0.62f, -0.48f), V(0f, 0.66f, -0.2f), V(0f, 0.63f, 0.2f), V(0f, 0.6f, 0.48f) }, t => 0.12f + 0.1f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => coat);
@@ -832,7 +837,7 @@ public static class ConeLandingWorks
             }
     }
 
-    static void Standing(ConePen p, Vector3 foot, float high, int seed)
+    public static void Standing(ConePen p, Vector3 foot, float high, int seed)
     {
         float w = high * 0.17f;
         p.Moved(foot, 40f * U(seed, 1, 9121) - 20f, () =>

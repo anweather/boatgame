@@ -36,6 +36,12 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 
 **What is drawn**
 
+- `--storm -300[,600]` the home village so many seconds before a storm's first gust (over 0: after it began), its boats, sail, roofs and doors in
+  that moment's state, and with `--hour` its people at their deeds (`HomeStorm`, #1153).
+- `--weather shower,<seconds>|fog|dry` with `--hour`, the home village: its people living that weather (`VillageDay`), so many seconds since it rains in earnest
+  (`shower,-12` the first drops), its mats, washing and lid as they then are. The sky, the drops and the wetness stay `--rain`, `--rained` and the light's.
+- `--rain now[,x,z]`, `--rained seconds,rain[,dry seconds[,sun,wind]]`, `--clock`, `--lamp-air`, `--wet-lamps`: rain falling and what it has wet
+  (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
 - `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
   that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
 - `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed. `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.
@@ -44,6 +50,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--hour dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6: the place's own people then. In the home village they are its real
   ones as they live by the clock (`HomeVillageAlive`, `Meshes/FolkLaid.cs`), near the eye in their near bodies with
   `BENCH_PEOPLE=unity/Assets/Boat/People/Whole`; elsewhere stand-ins at the nearest of the place's three hours (`MadePlace.folk`).
+  `BENCH_SONG=4,13.2,0` has them sing the old song (`FireSung`; from 18.6 on the clock): the lines the village has, the second of the
+  song, and the days since their singers came, who are laid too with what they brought; its lines' seconds are printed by the meshes' program.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
@@ -77,6 +85,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **The ground and the water**
 
 - `--snow 0.8` lies where the sun falls (set it overhead, `--sun 86,205`) and falls, but not with `--in`.
+- `--trodden` the ground as `-trodden-ground` draws it (the game's `TroddenGround.hlsl` over the painting, and the loose bits).
 - `--wet 0.8` after rain. `--ripple 1` small waves on water laid flat. `--sea r,g,b,r,g,b,metres` its colour shallow, deep, and how far
   down it clears. The swell, the shut water, and still water
   that is not the sea (a pan of brine, a cistern: a mirror at the sea's level, the sky above it) are the place's own (`MadePlace.swell`, `shut`, `still`), and so are the lines where the sea breaks white (`surf`).
@@ -122,6 +131,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the chalk city's harbour | `city-from-ground/quarters/chalk/views.json` |
 | the salt city | `city-from-ground/quarters/salt/views.json` |
 | the bone city | `city-from-ground/quarters/bone/views.json` |
+| the ordinary islands' farmsteads, hamlets and villages | `island-homes/views.json`, written by `islands homes-laid views`; `BENCH_CAST=<folder of .cast files>` gives their people their clothes |
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the crew's raft | `raft-made/views.json`, for `raft.mjs`: its own form, a view its steps, sea, light and who is aboard |
 | every place, a picture each | `city-from-ground/all-places.json` |

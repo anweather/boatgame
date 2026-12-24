@@ -59,7 +59,9 @@ public class Spray : MonoBehaviour, ISprayDrawn
         tornMaterial.SetVector(NearFadeId, new Vector4(sprayClear, sprayFull, 0f, 0f));
         rainMaterial = Falling(rainClear, 1f);
         sheetMaterial = Falling(sheetClear, sheetFull);
+        flecks.tornNear = FoamTorn.Strength(CommandLine.Given) > 0f;
         spray = Make("Spray", 5000, false);
+        if (flecks.tornNear) Torn(spray);
         rain = Make("Rain", 8000, true, rainMaterial);
         Parallel(rain);
         drift = Make("Spindrift", 6000, true, driftMaterial);
@@ -73,12 +75,13 @@ public class Spray : MonoBehaviour, ISprayDrawn
         tornMain.gravityModifier = 0.7f;
         Fades(torn);
         mistMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
-        mistMaterial.EnableKeyword("_MIST");
+        mistMaterial.EnableKeyword(flecks.tornNear ? "_TORN" : "_MIST");
         mistMaterial.SetVector(NearFadeId, new Vector4(mistFrom * 0.75f, mistFrom * 0.5f, 0f, 0f));
         mist = Make("Crest mist", 6000, true, mistMaterial);
         var mistDraw = mist.GetComponent<ParticleSystemRenderer>();
         mistDraw.velocityScale = 0.25f;
         mistDraw.lengthScale = 1.2f;
+        if (flecks.tornNear) mistDraw.SetActiveVertexStreams(TornStreams);
         var mistMain = mist.main;
         mistMain.gravityModifier = 0.03f;
         Fades(mist);
@@ -95,6 +98,27 @@ public class Spray : MonoBehaviour, ISprayDrawn
         ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
         ParticleSystemVertexStream.Center, ParticleSystemVertexStream.SizeX,
     };
+
+    static readonly List<ParticleSystemVertexStream> TornStreams = new()
+    {
+        ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
+        ParticleSystemVertexStream.StableRandomX, ParticleSystemVertexStream.AgePercent,
+    };
+
+    void Torn(ParticleSystem ps)
+    {
+        material.EnableKeyword("_TORN");
+        material.SetVector(NearFadeId, new Vector4(SprayTorn.PuffClear, SprayTorn.PuffFull, 0f, 0f));
+        var draw = ps.GetComponent<ParticleSystemRenderer>();
+        draw.renderMode = ParticleSystemRenderMode.Stretch;
+        draw.velocityScale = SprayTorn.PuffStretch;
+        draw.lengthScale = 1f;
+        draw.SetActiveVertexStreams(TornStreams);
+        var main = ps.main;
+        main.gravityModifier = SprayTorn.PuffFalls;
+        var grows = ps.sizeOverLifetime;
+        grows.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, SprayTorn.PuffFrom, 1f, SprayTorn.PuffTo));
+    }
 
     Material Falling(float clear, float full)
     {

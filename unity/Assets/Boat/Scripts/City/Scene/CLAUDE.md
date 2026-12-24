@@ -12,3 +12,40 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs build`, the city's walk and pictures
   (`tools/measure/city/city.mjs <folder> --walk`).
 - **Doc:** `../CLAUDE.md`.
+
+## The town in the caps in play (-cap-town)
+
+- **The way it goes:** `../Game/CapTownInWorld` hands the isle (`MadeIslands/CapTownIsle`, `IslandPlan.CapsIsle`: one more fixed island,
+  at -3500, -3500) to the islands' plan before the scene loads and reads the town from `CapTown/town.bin` beside the game
+  (`CapTownKept`, about a second; with no file it is made there and then, most of a minute); when the isle is raised,
+  `CapTownLaid` lays it, a few milliseconds a frame. Everything is in the test ground's own metres from `CapTownIsle.Corner`.
+- **`town.bin` is not in git and goes stale:** after any change to the town's plan, kits, people or lamps run
+  `node tools/make/cap-town.mjs file` (15 s), or the build shows the old town. A changed layout of the file: raise `CapTownKept.Format`.
+- **Draws:** `CapTownLot` merges a cell's looks by sheen (matt, shell, wet) and by indoor shade, coloured from one palette; a
+  look with a picture of its own (`Plait`) stays apart, and what glows (`_KitGlow`). 2,600 draws became about 320.
+- **Solids:** the drawn triangles but moss and the small growth under a great cap (`KitMesh.Skin.soft`: a recipe with a canopy, `GrownShown.Whole`), up to 14.5 m.
+- **Ground:** `CapTownGround` in tiles of 32 m, half a metre fine near; below 0.4 m it dives under the isle's own ground, which draws the shore.
+- **Feet:** `TownWalk.Here` says where one walks as in a town; `Play/TownStride` holds the rules, `Play/SailorTown` Unity's character
+  controller. The stair up a great cap's stem and its well in the landing: `IslandMaker/City/CapStemStair`.
+- **Light:** `CapTownHours` by the hour; `-cap-town-start` opens the game on the quay on a fair evening held (`StartPlace`).
+- **Prove a change:** `CapTownPlayedTests`, `TownStrideTests`; `node tools/measure/city/cap-town-try.mjs <try file> <folder>` walks a script in
+  the build (go, keys, jump, wander, shot, fps) and says where the player stuck; `node tools/make/cap-town.mjs play <folder>` makes the folder to double-click.
+
+## Any town of the list in play (-town <place>)
+
+- **A kept town** is a place of the list (`PlaceList`) written whole in one file by the core's `town-keep <place> <file>` (`core/Islands/TownKeepTool.cs`;
+  `town-keep all <folder> [place ...]` prints the table of what each costs and what cannot be walked, `beside-whole` which faults are the packing's).
+  `node tools/make/town.mjs file <place>` puts it beside the build (`Towns/<place>.town`), `play <place> <folder>` makes a folder to double-click.
+  The files are never committed; a changed layout: raise `TownKept.Format`.
+- **Its parts:** `TownLand` (the ground, half a metre near the town, coarse over the isle; it is the town's `ITestGround` in play), `TownLamps`, `TownMade` (the
+  cells of shapes and what feet meet), `TownFolkMade` over `PersonBody`, `TownKept` over `TownPacked` (the file), `TownLaid` (Unity's half), `Game/TownInWorld`
+  (the switch, the isle, the hours, the quay). Where its isle lies: `LandPlan/TownSpots.cs`.
+- **What a place says for itself** is in its line of the list (`MadePlace`): `glows`, `doorLamps`, `meets` (which looks stop a body), `wholeUnderfoot` (its plain
+  shapes have no decks), `tall`, `quay` (near where the raft should lie), `body` (who draws its people), `folk`.
+- **What hands can do** (`-town-hands`, off): the ladders, door leaves, seats, bells and small goods come from the recipes a town is drawn from
+  (`KitRecipe.Ladder`, `Rest`, `Handled`, `TownHandsMade`), are tried by the core (`town-hands <folder> <place ...>`, `together`, `map`) and kept in the
+  town's file (`TownHandsKept`). In play `TownLeaves` lifts each leaf and good out of the drawn cells as the file is read; the rules are plain:
+  `TownDoorsHeld`, `TownStruck`, `TownGoodsTaken` (`../Game/`), `World/LadderWalk`; Unity's half is `../Game/TownHandsInWorld` and `Play/SailorTownLadder`.
+  Tests: `TownHandsTests`, `TownHandsHeldTests`, `LadderWalkTests`. The count and what fails: `docs/design/studies/town-hands/README.md`.
+- **A new place** needs its line in `PlaceList` and one in `TownSpots`; `TownSpotsTests` and `TownKeptTests` then hold it.
+- **Prove a change:** those two (the long set makes and walks every place), then in a build `-town <place> -town-start -town-try <folder>`: eight eyes, frame times, pictures.

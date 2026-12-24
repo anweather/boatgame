@@ -168,18 +168,24 @@ half3 StarsInWater(float3 ray, float3 rayDx, float3 rayDy, bool flip, float pixe
     return seen * kept;
 }
 
-half3 SeenThrough(half3 color, float2 screen, float here, float3 v, half3 n, Light light, float shade, half3 absorbed, float rain, float squeeze, out float along)
+half3 SeenThrough(half3 color, float2 screen, float here, float3 v, half3 n, Light light, float shade, half3 absorbed, float rain, float squeeze, float stirred, half3 soft, out float along)
 {
     float behind = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
+    float facing = max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2), down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78);
     float2 bent = screen + n.xz * 0.04 * saturate((behind - here) * 0.5);
+    [branch] if (_BeachLook.x > 0.0) bent = screen + ShallowBend(n, soft, here, max(0.0, behind - here) / facing * down);
     float bentBehind = LinearEyeDepth(SampleSceneDepth(bent), _ZBufferParams);
     if (bentBehind > here) behind = bentBehind;
     else bent = screen;
-    along = max(0.0, behind - here) / max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2);
-    float down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78);
+    along = max(0.0, behind - here) / facing;
     float water = along + along * down / max(light.direction.y, 0.2);
     half3 through = exp(-absorbed * water) * (1.0 - 0.75 * rain);
     float under = along * down;
+    [branch] if (_BeachLook.x > 0.0)
+    {
+        half3 lit = SampleSH(half3(0, 1, 0)) * sqrt(shade) + light.color * (light.shadowAttenuation * shade * max(light.direction.y, 0.0));
+        return ShallowSeen(color, SampleSceneColor(bent), along, under, water, lit, absorbed, rain, stirred);
+    }
     float gathered = saturate(1.0 + squeeze * 2.2 * saturate(under / 0.7) * exp(-under / 5.0)) ;
     half3 bed = SampleSceneColor(bent) * lerp(1.0, gathered * gathered * 1.15, saturate(light.shadowAttenuation * shade) * 0.8);
     return lerp(color, bed, through);
