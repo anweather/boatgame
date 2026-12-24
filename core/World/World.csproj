@@ -545,6 +545,7 @@
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/OverTheEdge.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HillSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CitySwitches.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CavesHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SeatsLaid.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1165,6 +1166,7 @@
     <Compile Include="$(Game)MadeIslands/CutCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CutFar.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CutIslesHanded.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/KindsApart.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SpireStood.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/SpireCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/SpireFar.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

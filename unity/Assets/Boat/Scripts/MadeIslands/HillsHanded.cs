@@ -22,7 +22,7 @@ public sealed class HillsHanded : IStandingIsles
     public readonly HillLine[] lines;
     readonly bool madeIslands;
     readonly Dictionary<int, IReadOnlyList<StandingIsle>> kept = new();
-    readonly Dictionary<string, SleepingHill> hills = new();
+    static readonly Dictionary<(int, HillSize), SleepingHill> hills = new();
     IReadOnlyList<GroundOpening> openings;
 
     public HillsHanded(HillLine[] lines, bool madeIslands) => (this.lines, this.madeIslands) = (lines, madeIslands);
@@ -38,9 +38,9 @@ public sealed class HillsHanded : IStandingIsles
 
     public static void Stop(IslandWorld world) => world.Standing = null;
 
-    public SleepingHill HillOf(HillLine line)
+    public static SleepingHill HillOf(HillLine line)
     {
-        lock (hills) return hills.TryGetValue(line.key, out var known) ? known : hills[line.key] = new SleepingHill(line.seed, line.size);
+        lock (hills) return hills.TryGetValue((line.seed, line.size), out var known) ? known : hills[(line.seed, line.size)] = new SleepingHill(line.seed, line.size);
     }
 
     public IReadOnlyList<StandingIsle> In(int worldSeed)
@@ -48,6 +48,7 @@ public sealed class HillsHanded : IStandingIsles
         lock (kept)
         {
             if (kept.TryGetValue(worldSeed, out var known)) return known;
+            if (KindsApart.Shared(worldSeed) is { } shared) return kept[worldSeed] = shared.hills.ConvertAll(h => Isle(h.line, HillOf(h.line), h.at));
             var others = Neighbours(worldSeed, madeIslands);
             var stand = new List<StandingIsle>();
             foreach (var line in lines)

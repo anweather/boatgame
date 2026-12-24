@@ -52,13 +52,20 @@ public sealed class StemIslesHanded : ISpiresStood
         lock (made)
         {
             if (made.TryGetValue(worldSeed, out var known)) return known;
+            if (KindsApart.Shared(worldSeed) is { } shared) return made[worldSeed] = Isles(worldSeed, shared.stems);
             var kept = world.HandMade(worldSeed);
             var placed = IslandLayout.All(worldSeed, kept);
             var spires = world.SpiresFrom is SpireIslesHanded of ? of.Of(worldSeed).ConvertAll(isle => isle.place) : new List<SpirePlace>();
-            var all = StemPlaces.Of(worldSeed, placed, WorldSites.Make(worldSeed, placed), kept, spires, asked).ConvertAll(p => new Isle(p));
-            foreach (var isle in all) Told?.Invoke(worldSeed, isle);
-            return made[worldSeed] = all;
+            var all = StemPlaces.Of(worldSeed, placed, WorldSites.Make(worldSeed, placed), kept, spires, asked);
+            return made[worldSeed] = Isles(worldSeed, all);
         }
+    }
+
+    List<Isle> Isles(int worldSeed, List<StemPlace> places)
+    {
+        var all = places.ConvertAll(p => new Isle(p));
+        foreach (var isle in all) Told?.Invoke(worldSeed, isle);
+        return all;
     }
 
     public Isle Nearest(int worldSeed, Vector2 to)

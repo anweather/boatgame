@@ -65,6 +65,7 @@
     <GameModuleFile Include="$(Game)World/HeardHere.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HearthFlames.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/HillSwitch.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/HomeFall.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
@@ -1553,6 +1554,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/HomeLaneFilled.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/HomesLand.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/IslandPlantsHanded.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/KindsApart.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/LitHomes.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearIsleHanded.cs"                        Module="islandmaker" />

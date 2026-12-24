@@ -16,18 +16,27 @@ public static class CutPlaces
     public const int Many = 2, Salt = 421;
     public const float Nearest = 28f, Farthest = 58f, Turned = 58f, Leans = 35f;
 
+    public static List<SpireAsked> Asked(int world)
+    {
+        float turn = Leans * (2f * Seeded.Unit(world, Salt) - 1f);
+        var all = new List<SpireAsked>();
+        for (int k = 0; k < Many; k++) all.Add(new SpireAsked(SpireSize.Middle, turn + 180f * k, Mathf.Lerp(Nearest, Farthest, Seeded.Unit(world, Salt + 10 + k))));
+        return all;
+    }
+
+    public static CutPlace At(int world, int k, Vector2 at) => new((int)(Seeded.Unit(world, Salt + 20 + k) * 1e6f), at, CutFor(IslandShape.Bearing(World.Offset(at, World.HomeCentre)), Seeded.Unit(world, Salt + 30 + k) < 0.5f));
+
     public static List<CutPlace> Of(int world, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, List<SpirePlace> spires)
     {
         var stood = new List<SpirePlace>(spires);
         var cuts = new List<CutPlace>();
-        float turn = Leans * (2f * Seeded.Unit(world, Salt) - 1f);
+        var asked = Asked(world);
         for (int k = 0; k < Many; k++)
         {
-            var asked = new SpireAsked(SpireSize.Middle, turn + 180f * k, Mathf.Lerp(Nearest, Farthest, Seeded.Unit(world, Salt + 10 + k)));
-            if (SpirePlaces.Free(asked, placed, sites, kept, stood) is not { } at) continue;
-            int seed = (int)(Seeded.Unit(world, Salt + 20 + k) * 1e6f);
-            stood.Add(new SpirePlace(SpireSize.Middle, seed, at));
-            cuts.Add(new CutPlace(seed, at, CutFor(IslandShape.Bearing(World.Offset(at, World.HomeCentre)), Seeded.Unit(world, Salt + 30 + k) < 0.5f)));
+            if (SpirePlaces.Free(asked[k], placed, sites, kept, stood) is not { } at) continue;
+            var cut = At(world, k, at);
+            stood.Add(new SpirePlace(SpireSize.Middle, cut.seed, at));
+            cuts.Add(cut);
         }
         return cuts;
     }

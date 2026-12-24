@@ -23,6 +23,8 @@ public static class StemPlaces
         return all;
     }
 
+    public static int SeedOf(int world, int k) => (int)(Seeded.Unit(world, Salt + 40 + k) * 1e6f);
+
     public static List<StemPlace> Of(int world, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, List<SpirePlace> spires, List<SpireAsked> asked = null)
     {
         var stood = new List<SpirePlace>(spires);
@@ -30,7 +32,7 @@ public static class StemPlaces
         int k = 0;
         foreach (var one in asked ?? Asked(world))
         {
-            int seed = (int)(Seeded.Unit(world, Salt + 40 + k++) * 1e6f);
+            int seed = SeedOf(world, k++);
             if (SpirePlaces.Free(one, placed, sites, kept, stood) is not { } at) continue;
             stood.Add(new SpirePlace(SpireSize.Small, seed, at));
             all.Add(new StemPlace(seed, at));

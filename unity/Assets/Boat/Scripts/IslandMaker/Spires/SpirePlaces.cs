@@ -47,7 +47,7 @@ public static class SpirePlaces
 
     public static float Clear(SpireSize size) => size == SpireSize.Great ? 3200f : size == SpireSize.Middle ? 2200f : 1100f;
 
-    static bool Fits(Vector2 at, SpireSize size, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, List<SpirePlace> stood)
+    static bool Fits(Vector2 at, SpireSize size, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, System.Func<Vector2, bool> clear)
     {
         bool great = size == SpireSize.Great;
         float most = SpireNumbers.Of(size).Reach(SpireNumbers.Of(size).highest) * 1.08f;
@@ -55,8 +55,7 @@ public static class SpirePlaces
         if (World.Distance(at, World.HomeCentre) < FromHome + most || EveningDoorPlace.Off(at) < EveningDoorPlace.Quiet + most) return false;
         foreach (var k in kept)
             if (World.Distance(at, new Vector2(k.x, k.y)) < k.z + most + 500f) return false;
-        foreach (var s in stood)
-            if (World.Distance(at, s.centre) < Apart) return false;
+        if (!clear(at)) return false;
         foreach (var p in placed)
         {
             var grant = sites.GrantOf(p);
@@ -67,7 +66,9 @@ public static class SpirePlaces
         return true;
     }
 
-    public static Vector2? Free(SpireAsked asked, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, List<SpirePlace> stood)
+    public static Vector2? Free(SpireAsked asked, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, List<SpirePlace> stood) => Free(asked, placed, sites, kept, at => stood.TrueForAll(s => World.Distance(at, s.centre) >= Apart));
+
+    public static Vector2? Free(SpireAsked asked, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, System.Func<Vector2, bool> clear)
     {
         Vector2? best = null;
         float nearest = float.MaxValue;
@@ -77,11 +78,20 @@ public static class SpirePlaces
             {
                 var at = new Vector2(World.Wrap(i * IslandRecipe.Square), j * IslandRecipe.Square);
                 float off = World.Distance(at, asked.At) + ShortCosts * Mathf.Max(0f, asked.km * 1000f - World.Distance(at, World.HomeCentre));
-                if (off >= nearest || !Fits(at, asked.size, placed, sites, kept, stood)) continue;
+                if (off >= nearest || !Fits(at, asked.size, placed, sites, kept, clear)) continue;
                 nearest = off;
                 best = at;
             }
         return best;
+    }
+
+    public static int SeedOf(int world, int k) => (int)(Seeded.Unit(world, Salt + 40 + k) * 1e6f);
+
+    public static List<SpireAsked> Asked(int world)
+    {
+        var all = new List<SpireAsked> { Great(world) };
+        all.AddRange(Others(world));
+        return all;
     }
 
     public static List<SpirePlace> Of(int world, List<PlacedIsland> placed, WorldSites sites, List<Vector3> kept, SpireAsked? great = null)
@@ -89,7 +99,7 @@ public static class SpirePlaces
         var stood = new List<SpirePlace>();
         void Stand(SpireAsked asked, int k)
         {
-            if (Free(asked, placed, sites, kept, stood) is { } at) stood.Add(new SpirePlace(asked.size, (int)(Seeded.Unit(world, Salt + 40 + k) * 1e6f), at));
+            if (Free(asked, placed, sites, kept, stood) is { } at) stood.Add(new SpirePlace(asked.size, SeedOf(world, k), at));
         }
         Stand(great ?? Great(world), 0);
         int n = 1;

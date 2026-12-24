@@ -1,6 +1,6 @@
 # Walk the three cities: forty minutes, the one above the clouds first, and the way up to it if there is time
 
-For the builder with Unity. Branch `stack/three-cities-in-the-game`. **Nobody has seen any of this in Unity.** What was proved without it: the whole compiles as Unity compiles it, for Windows and the Mac, every shader too, and on what the game collides with
+For the builder with Unity. Branch `stack/three-cities-in-the-game`. **The PC has seen the city above the clouds in Unity (24 December, 13:00 to 13:50) and mended what it found; the rest nobody has.** What was proved without it: the whole compiles as Unity compiles it, for Windows and the Mac, every shader too, and on what the game collides with
 a scripted body comes from each city's first place to every eye named here and has a way back.
 
 ## First: the clouds and Unity's older compiler
@@ -125,6 +125,7 @@ Back in the bell, hold the jump and you are heaved up.
   Where to stand and what is likely wrong: [the way up](../design/studies/411-the-way-up-in-the-game/README.md).
 - **The crown,** the upper town, by the ladder way from the goats' ledge, or at once: `node tools/make/three-cities.mjs --only clouds -- -town-stand peak-crown`. Ten eyes and what is likely wrong: [the crown](../design/studies/city-from-ground/quarters/peak-crown/in-the-game/README.md).
 - **The wing of sailcloth:** two hang on a rack in the city above the clouds; both hands take one, and one leaps. What to look at: [the wing](../design/studies/334-a-wing-of-sailcloth/in-the-game/README.md).
+- **How one hears of them** (`-hear-of-the-cities`, off): a kite, a raft and a line of fish that go there by themselves.
 - **What one hears:** five spots a city, with shut eyes: [the cities heard](../design/studies/414-the-cities-heard/README.md).
 - **What one brings:** the menu's Debug has *At my feet: Fish, SaltCake, Coconut, Timber, LidLamp, BlueKite*. Two fish at the hooks west of the lift's head must hang there, and a reel lie by the frame. The five things to try: [why one goes back](../design/studies/why-one-goes-back/README.md), its part 6.
 
@@ -137,7 +138,7 @@ Back in the bell, hold the jump and you are heaved up.
 | `-stem-isles` | a wood in the air on one pillar, two a world; one sails in under it | `-stem-start` |
 | `-cut-isles` | a red table split from top to sea by a bent street of water, two a world; the wind runs along it | by sail, 28 to 58 km from home |
 
-**One kind a game for now.** Each kind keeps clear of the ordinary islands and the cities by its own rule. No rule yet keeps two of the new kinds out of each other's sight.
+**Several kinds in one game** (two or more of the switches): one rule places them all (`MadeIslands/KindsApart`): no two within 60 km of each other, none within sight of home, at least one of each, held over fifty worlds. There are then fewer of each than with its switch alone, for the world is 240 km by 120. The rule does not know of a city's own isle: with a city's switch and two kinds beside it, look once where they stand (the log names each).
 Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [spires](../design/studies/an-island-of-spires/README.md), [on a stem](../design/studies/an-island-on-a-stem/README.md), [cut in two](../design/studies/an-island-cut-in-two/README.md).
 
 **Haze that lies low** is on for everybody (`-not low-haze` for the old one). It adds a third to the shader forms of a build; `build.mjs --no-low-haze` leaves them out.
@@ -147,8 +148,7 @@ Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [sp
 | What | Why |
 |---|---|
 | `feature/whoever-is-there-decides` | Ready, but it is about friends and not the cities, and clashes in twelve files |
-| How one hears of the cities, the island of pools, birds and trees true to size, every cliff in flows | Not ready yet, or their curator asked for another round |
-| What the PC found in Unity: the city 42 km farther north, grain for nine stuffs, the mountain's coarse shade, lamps too weak by night | On the PC's own branch, `pc/three-cities-walk` |
+| The island of pools, birds and trees true to size, every cliff in flows | Not ready yet, or their curator asked for another round |
 
 ---
 

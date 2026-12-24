@@ -89,7 +89,7 @@ public sealed class SpireIslesHanded : ISpiresStood
             var kept = world.HandMade(worldSeed);
             var placed = IslandLayout.All(worldSeed, kept);
             var sites = WorldSites.Make(worldSeed, placed);
-            var all = SpirePlaces.Of(worldSeed, placed, sites, kept, great).ConvertAll(p => new Isle(p));
+            var all = (KindsApart.Shared(worldSeed)?.spires ?? SpirePlaces.Of(worldSeed, placed, sites, kept, great)).ConvertAll(p => new Isle(p));
             var ordinary = placed.ConvertAll(p => FarIsle.Of(p, sites));
             foreach (var isle in all) isle.others = ordinary.Concat(all.Where(o => o != isle).Select(o => new FarIsle { centre = o.place.centre, reach = SpireNumbers.Of(o.place.size).Reach(SpireNumbers.Of(o.place.size).lowest), top = SpireNumbers.Of(o.place.size).lowest, name = "an island of spires" })).ToList();
             foreach (var isle in all) Told?.Invoke(worldSeed, isle);

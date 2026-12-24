@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // The sleeping hills in the played world (-sleeping-hill; without it nothing here runs and no island is other than it was): handed to the islands' world before anything asks where the city in the cave stands (HillsHanded), so that with -hollow or -hollow-ways the city and its ways lie in the greatest one; the menu's Debug rows go to its beach, its cove, the hole in its roof and the back; and as the eye goes in and out of the rock the world on the other side is not drawn (HollowOutside, ShutIn). `-sleeping-hill near` stands the greatest at its near place, `beach` begins the game on its beach, `near-beach` both.
 public sealed class HillInWorld : MonoBehaviour
 {
-    public const string Flag = StartPlace.HillFlag;
+    public const string Flag = HillSwitch.Asked;
     public const int Rows = 155;
     public const float WaitsFor = 240f, StandsFor = 0.6f;
 
@@ -27,8 +27,7 @@ public sealed class HillInWorld : MonoBehaviour
         HillsHanded.Stop(IslandWorld.Current);
         if (!On) return;
         double began = GameClock.WorkerSeconds;
-        var lines = SleepingHillPlace.All;
-        if (CommandLine.After(Flag) is StartPlace.HillNear or StartPlace.HillNearBeach) lines = System.Array.ConvertAll(lines, l => l.key == SleepingHillPlace.TheCitys ? SleepingHillPlace.NearHome : l);
+        var lines = KindsApart.HillLines;
         var handed = HillsHanded.HandIn(IslandWorld.Current, lines, MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept), Islands.FirstSeed);
         foreach (var stands in handed.In(Islands.FirstSeed))
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} at {1:0} {2:0}, {3:0.0} km from home", stands.key, stands.centre.x, stands.centre.y, World.Distance(stands.centre, World.HomeCentre) / 1000f));
