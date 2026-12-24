@@ -137,6 +137,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `showers` | 0.8 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
 | `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
 | `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
+| `shortNights` | 1 | how many times as fast the deep night goes as the deep day (`game-clock.md`); 1 just as fast | `-short-nights` (1.6 with no number) |
+| `moonStart` | 4.5 | days into the moon's month of eight at the world's first midnight (`MoonStart`); 0 a full moon, 4 none; a save from before has 0 | `-moon-start` |
 | `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
 | `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |

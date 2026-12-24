@@ -154,6 +154,18 @@ public class TradeRoundTests
     }
 
     [Test]
+    public void HomeLendsItsLampTheFirstDarkEveningAshoreAndOnlyOnce()
+    {
+        var raft = new RaftEarned();
+        Assert.IsFalse(raft.AtHome(false), "not by day");
+        Assert.IsTrue(raft.AtHome(true));
+        Assert.IsTrue(raft.Has(RaftEarned.Lamp));
+        Assert.IsFalse(raft.AtHome(true));
+        Assert.IsFalse(raft.Landed(5, true), "nobody elsewhere hangs a second");
+        Assert.AreEqual(0, raft.Landings(HomeSea.Home), "an evening at home is no landing a carver counts");
+    }
+
+    [Test]
     public void TheNearStallTradesByTheSameLines()
     {
         var asks = Begun();

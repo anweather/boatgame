@@ -7,10 +7,10 @@ public sealed class SlowSunAgreesTests
 {
     const float TenthOfADegree = 0.1f;
 
-    static PaceSettings Paced(float times)
+    static PaceSettings Paced(float times, float nights = SlowSun.Even)
     {
         var pace = PaceSettings.Default;
-        pace[SunPace.Slow] = times;
+        (pace[SunPace.Slow], pace[SunPace.Nights]) = (times, nights);
         return pace;
     }
 
@@ -19,10 +19,11 @@ public sealed class SlowSunAgreesTests
 
     static float Apart(float hour, float other) => Mathf.Abs(Mathf.DeltaAngle(hour * 15f, other * 15f));
 
-    [Test]
-    public void EverybodyAgreesWhereTheSunIs()
+    [TestCase(SlowSun.Even)]
+    [TestCase(SlowSun.NightsQuicker)]
+    public void EverybodyAgreesWhereTheSunIs(float nights)
     {
-        var pace = Paced(SlowSun.Asked);
+        var pace = Paced(SlowSun.Asked, nights);
         Pace.Use(pace);
         Assert.IsTrue(SlowSun.Now.On, "the world's own pace is the world's own sun");
         var talk = new TalkSettings();
@@ -49,10 +50,11 @@ public sealed class SlowSunAgreesTests
         }
     }
 
-    [Test]
-    public void TheMoonAndTheStarsKeepTheirPlaceBesideTheSun()
+    [TestCase(SlowSun.Even)]
+    [TestCase(SlowSun.NightsQuicker)]
+    public void TheMoonAndTheStarsKeepTheirPlaceBesideTheSun(float nights)
     {
-        var pace = Paced(SlowSun.Asked);
+        var pace = Paced(SlowSun.Asked, nights);
         for (double world = 0.0; world < 8.0 * pace.DaySeconds; world += 37.0)
         {
             double days = pace.Days(world, 0f);
@@ -63,10 +65,11 @@ public sealed class SlowSunAgreesTests
         }
     }
 
-    [Test]
-    public void TheFogsComeInTheDawnAndTheCalmsAtNoonByTheSlowedSun()
+    [TestCase(SlowSun.Even)]
+    [TestCase(SlowSun.NightsQuicker)]
+    public void TheFogsComeInTheDawnAndTheCalmsAtNoonByTheSlowedSun(float nights)
     {
-        var pace = Paced(SlowSun.Asked);
+        var pace = Paced(SlowSun.Asked, nights);
         int dawn = 0, noon = 0;
         for (long i = -2; i <= 2; i++)
             for (long j = -2; j <= 2; j++)
@@ -92,12 +95,19 @@ public sealed class SlowSunAgreesTests
         Assert.That(noon, Is.GreaterThan(3));
     }
 
-    [Test]
-    public void DawnAndDuskStopARestAndTheHourMovedByHandLandsWhereAsked()
+    [TestCase(SlowSun.Even)]
+    [TestCase(SlowSun.NightsQuicker)]
+    public void DawnAndDuskStopARestAndTheHourMovedByHandLandsWhereAsked(float nights)
     {
-        var pace = Paced(SlowSun.Asked);
+        var pace = Paced(SlowSun.Asked, nights);
         double dusk = PassingTime.NextLight(0.0, pace, 0f), dawn = PassingTime.NextLight(dusk + 1.0, pace, 0f);
-        Assert.That(dusk, Is.EqualTo(PassingTime.NextLight(0.0, PaceSettings.Default, 0f)).Within(1e-6), "the sun sets when it did");
+        if (nights == SlowSun.Even) Assert.That(dusk, Is.EqualTo(PassingTime.NextLight(0.0, PaceSettings.Default, 0f)).Within(1e-6), "the sun sets when it did");
+        for (double world = 0.0; world < 3.0 * pace.DaySeconds; world += 41.0)
+        {
+            double light = PassingTime.NextLight(world, pace, 0f);
+            Assert.That(light - world, Is.InRange(1e-9, pace.DaySeconds * 0.6), "the next, never one gone by or skipped");
+            Assert.That(Mathf.Repeat(pace.HourAt(light, 0f) + 1f, 12f), Is.EqualTo(7f).Within(0.001f));
+        }
         Assert.That(pace.HourAt(dusk, 0f), Is.EqualTo(18f).Within(0.001f));
         Assert.That(pace.HourAt(dawn, 0f), Is.EqualTo(6f).Within(0.001f));
         for (double world = 0.0; world < pace.DaySeconds; world += 61.0)
@@ -119,6 +129,8 @@ public sealed class SlowSunAgreesTests
         Assert.AreEqual(3f, Of("Boat.exe", "-slow-sun", "-aboard")[SunPace.Slow]);
         Assert.AreEqual(2f, Of("Boat.exe", "-slow-sun", "2")[SunPace.Slow]);
         Assert.AreEqual(1f, Of("Boat.exe", "-aboard")[SunPace.Slow]);
+        Assert.AreEqual(SlowSun.NightsQuicker, Of("Boat.exe", "-slow-sun", "-short-nights")[SunPace.Nights]);
+        Assert.AreEqual(1f, Of("Boat.exe", "-slow-sun")[SunPace.Nights], "off unless asked for");
         var mine = Of("Boat.exe", "-slow-sun");
         Assert.AreEqual(1f, PaceSettings.Default.FilledFrom(mine)[SunPace.Slow], "the host's even sun is the crew's");
         var older = PaceSettings.Default;

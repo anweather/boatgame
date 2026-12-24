@@ -501,13 +501,14 @@ public sealed class TradeInPlay : MonoBehaviour
         foreach (var (who, key, feet) in Everybody())
         {
             int place = 0;
+            float hour = sky.Here ? sky.HourAt(now, new Vector2(feet.x, feet.z)) : 12f;
+            if (stands.TryGetValue(HomeSea.Home, out var home) && (feet - home.stall.at).magnitude < PeopledWithin && Asks.raft.AtHome(RaftLamp.LitAt(hour))) Earned("a lamp of home's");
             foreach (var s in stands)
                 if (s.Key != HomeSea.Home && (feet - s.Value.stall.at).magnitude < PeopledWithin) place = s.Key;
             ashoreAt.TryGetValue(who, out var was);
             if (place == 0 && was.place != 0 && now - was.at < 60.0) continue;
             ashoreAt[who] = (place, now);
             if (place == 0 || was.place == place) continue;
-            float hour = sky.Here ? sky.HourAt(now, new Vector2(feet.x, feet.z)) : 12f;
             if (Asks.raft.Landed(place, RaftLamp.LitAt(hour))) Earned("something from the people there");
         }
     }

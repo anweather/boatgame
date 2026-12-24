@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Sequence, compile as compileSky, inputs, run, skyBegun, skyPasses, tools } from '../sky-bench/bench.mjs';
+import { Sequence, compile as compileSky, inputs, nightSaid, run, skyBegun, skyPasses, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
@@ -97,7 +97,7 @@ function laidIsland(t, o, folder) {
 
 export function skyOf(t, o) {
   const [x, z] = (o.spot ?? '0,0').split(','), when = o.world && o.world !== '2400' ? `w${o.world}-${x}_${z}-` : '';
-  const name = `${process.env.BENCH_AS_PLAYED === '1' ? 'played-' : ''}${when}h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}`, kept = join(build, 'skies', name);
+  const name = `${process.env.BENCH_AS_PLAYED === '1' ? 'played-' : ''}${nightSaid()}${when}h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}`, kept = join(build, 'skies', name);
   if (existsSync(join(kept, 'light.json'))) return { file: join(kept, 'faces.f32'), ...JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8')) };
   mkdirSync(kept, { recursive: true });
   const folder = inputs(t, { seed: String(o.seed ?? 1), world: o.world ?? '2400', hour: o.hour, x, z, eye: '1.7', weather: o.weather, looks: o.looks, month: o.month ?? '' });

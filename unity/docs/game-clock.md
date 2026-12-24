@@ -41,9 +41,12 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   With a pace in hand ask it (`PaceSettings.HourAt`, `DaysAt`, `Sun`); without one, `SlowSun.Now`, which the pace sets.
 - **Never work an hour out from the world's seconds by hand**, nor an hour into seconds: `Sun.ClockHoursBetween` for a span,
   `Sun.ClockDays` for a moment, `ShiftBy` to move the hour. `Warmth.LocalHour` turns home's hour into a place's.
+- **The short nights** (`-short-nights`, off, for the user to choose; `SunPace.Nights`, 1.6 with no number): the same function sends the deep night
+  through 1.6 times as fast as the deep day. Six minutes of twenty are dark in place of 7.6, dusk and dawn keep their seconds, noon and midnight their
+  moments; the sun rises at 5.03 by the even clock and sets at 18.97 (`Sun.Sunrise`, `Sunset`), so **sunrise is not the clock's six o'clock**: ask `ClockHour(6)`.
 - The setting is the pace's (`SunPace.Slow`): the host's is everyone's, a save keeps it, the debug panel changes it.
 - The zone is laid by home's latitude. By the ice wall, where the sun sinks at a slant, it is 3.9 degrees either way.
-- `core/Tests.World/SlowSunTests.cs`, `core/Tests/SlowSunAgreesTests.cs`.
+- `core/Tests.World/SlowSunTests.cs`, `core/Tests.World/ShortNightsTests.cs`, `core/Tests/SlowSunAgreesTests.cs`.
 
 ## The rule
 

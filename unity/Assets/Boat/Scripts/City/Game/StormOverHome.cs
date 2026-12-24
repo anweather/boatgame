@@ -44,7 +44,7 @@ public sealed class StormOverHome
         float hour = pace.HourAt(strikes, 0f, home), off = StrikesAt - hour;
         if (off > 12f) off -= 24f;
         if (off < -12f) off += 24f;
-        double days = (strikes - begun) / day + off / 24f;
+        double days = (strikes - begun) / day + pace.ShiftBy(off, strikes, 0f, home.x) / 24f;
         if (days < LeastSigns) days += 1.0;
         pace[RuiningStorm.RuinSignDays] = (float)days;
         return pace;

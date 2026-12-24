@@ -1201,11 +1201,12 @@ Sky/CloudRim.cs
 Sky/CloudSea.cs
 Sky/CloudsChoice.cs
 Sky/CloudsLight.cs
+Sky/DarkNights.cs
+Sky/MoonStart.cs
 Sky/FairStart.cs
 Sky/Fog.cs
 Sky/FogAloft.cs
 Sky/FogDrifts.cs
-Sky/DarkNights.cs
 Sky/ForestCap.cs
 Sky/GustFront.cs
 Sky/LandAndSeaBreeze.cs

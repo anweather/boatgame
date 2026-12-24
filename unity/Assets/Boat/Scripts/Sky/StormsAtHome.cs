@@ -35,16 +35,16 @@ public static class StormsAtHome
     readonly struct Key : System.IEquatable<Key>
     {
         readonly int seed;
-        readonly float day, hour, pace, sun, fair;
+        readonly float day, hour, pace, sun, nights, fair;
         readonly double start;
 
-        public Key(int seed, PaceSettings p) => (this.seed, day, hour, pace, sun, fair, start) = (seed, p.dayMinutes, p.startHour, p.weatherPace, p[SunPace.Slow], p[FairStart.Minutes], p.weatherStart);
+        public Key(int seed, PaceSettings p) => (this.seed, day, hour, pace, sun, nights, fair, start) = (seed, p.dayMinutes, p.startHour, p.weatherPace, p[SunPace.Slow], p[SunPace.Nights], p[FairStart.Minutes], p.weatherStart);
 
-        public bool Equals(Key o) => seed == o.seed && day == o.day && hour == o.hour && pace == o.pace && sun == o.sun && fair == o.fair && start == o.start;
+        public bool Equals(Key o) => seed == o.seed && day == o.day && hour == o.hour && pace == o.pace && sun == o.sun && nights == o.nights && fair == o.fair && start == o.start;
 
         public override bool Equals(object o) => o is Key k && Equals(k);
 
-        public override int GetHashCode() => System.HashCode.Combine(seed, day, hour, pace, sun, fair, start);
+        public override int GetHashCode() => System.HashCode.Combine(seed, day, hour, pace, sun, System.HashCode.Combine(nights, fair), start);
     }
 
     sealed class Laid

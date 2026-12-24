@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>nights-counted</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <LangVersion>12</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FirstEvenings/FirstEvenings.csproj" />
+  </ItemGroup>
+</Project>

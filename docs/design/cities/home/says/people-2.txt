@@ -398,7 +398,7 @@ any: {Sukir} goes down to pat them at night. We are not to know.
 often: He means the wind.
 often: I heard.
 often: Come back dry.
-+lamp: That is a better light than ours, from my bed. I happened to look.
++lamp: That lamp on your pole is ours: I count you at night, and a dark raft counts as none.
 +back: There. That is all of them, then.
 +back: Two days. I looked at the view a good deal.
 +nosail: I counted you before I saw there was no sail. That is the right order.

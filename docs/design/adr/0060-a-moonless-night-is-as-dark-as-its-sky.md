@@ -14,6 +14,9 @@ Amends D15 ("Night is dark but readable"). Built behind `-dark-nights`, off unti
     what a crew can do, not only how the night looks.
   - **Every danger keeps its sign** (D2), heard or lit where it can no longer be seen: the surf on a reef is heard, a
     village's fire and the torches on its dock are seen over the water.
+  - **Under a closed sky the cloud glows a little** (2026-12-24, `NightClouds`): it was black, and three strangers took it for a failed
+    screen (`docs/design/studies/first-three-hours/`). Evenly, twice as much with the moon behind it; with no moon it stays the darkest there is,
+    and the eye gets used to it in half a minute. The clear moonless night is as chosen.
 - **Why:** a night lit ten times brighter than its sky reads as dusk and makes a storm's foam glow. A dark one gives the
   stars, a torch and the moon something to do.
 - **Not chosen:** the light as it was, or half of it.

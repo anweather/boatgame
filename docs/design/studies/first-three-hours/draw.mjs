@@ -1,4 +1,4 @@
-// Draws the storyboard of the first three hours (storyboard.mjs): `node docs/design/studies/first-three-hours/draw.mjs <folder> [--only 1,12] [--part 0/2] [--size 1280x720] [--first-day-waits]`, each picture by its bench at the voyage's own second, place and hour, under the seed's own sky; the village's light is measured from that sky.
+// Draws the storyboard of the first three hours (storyboard.mjs): `node docs/design/studies/first-three-hours/draw.mjs <folder> [--only 1,12] [--part 0/2] [--size 1280x720] [--first-day-waits] [--hours hours.json (each picture's hour, by its number)] [--dark-nights]`, each picture by its bench at the voyage's own second, place and hour, under the seed's own sky; the village's light is measured from that sky.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -9,6 +9,7 @@ import { skyAndLand } from '../../../../tools/ashore-bench/lib.mjs';
 import { story, waiting } from './storyboard.mjs';
 
 process.env.BENCH_AS_PLAYED = '1';
+const nights = process.argv.includes('--dark-nights') ? ['--dark-nights', 1] : [];
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..'), Side = 1280;
 const shown = (v) => Math.max(0, Math.min(1, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
 const bench = (which, args, env = {}) => execFileSync(process.execPath, [join(root, `tools/${which}/bench.mjs`), ...args.map(String)], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, ...env } });
@@ -38,7 +39,7 @@ export function villageLight(s) {
 
 function drawCay(s, out, size) {
   const [along, inland, up, face, pitch, fov] = s.stood;
-  return bench('sea-bench', ['draw', '--beach', 'cay', '--along', along, '--inland', inland, '--up', up, '--face', face, '--pitch', pitch, '--fov', fov, '--stage', s.stage, '--world', s.world, '--hour', s.hour, '--breeze', 1, '--wind-to', 215, '--set', '_BeachLook=1', '--foam-seconds', 6, '--size', size, '--out', out]);
+  return bench('sea-bench', ['draw', '--beach', 'cay', '--along', along, '--inland', inland, '--up', up, '--face', face, '--pitch', pitch, '--fov', fov, '--stage', s.stage, '--world', s.world, '--hour', s.hour, '--breeze', 1, '--wind-to', 215, '--set', '_BeachLook=1', '--foam-seconds', 6, ...nights, '--size', size, '--out', out]);
 }
 
 function drawRaft(s, out, size, folder) {
@@ -46,7 +47,7 @@ function drawRaft(s, out, size, folder) {
   const file = join(folder, `${s.name}.craft.json`);
   writeFileSync(file, JSON.stringify({ boat: 'raft', heading: s.heading, speed: s.speed ?? 2.8, hour: String(s.hour), world: String(s.world), weather: '', fov: s.fov ?? 70, eye: s.eye, at, people: s.people, raft: { steps: s.steps, days: Math.max(1, Math.round(s.world / 1200)), boom: s.look.aft ? 60 : 74, fill: 0.75, mark: 0 }, more: { spray: '1' } }));
   const met = s.met ? ['--crossing', s.met, '--crossing-bearing', s.look.bearing - 12, '--crossing-metres', s.metres] : [];
-  return bench('sea-bench', ['draw', '--craft', file, '--x', s.at[0], '--z', s.at[1], '--world', s.world, '--hour', s.hour, '--size', size, '--foam-seconds', 8, ...(s.isles ? ['--isles', s.isles] : []), ...met, ...(s.breeze ? ['--breeze', 1, '--wind-to', 215] : []), ...(s.gust === undefined ? [] : ['--gust', s.gust]), '--out', out]);
+  return bench('sea-bench', ['draw', '--craft', file, '--x', s.at[0], '--z', s.at[1], '--world', s.world, '--hour', s.hour, '--size', size, '--foam-seconds', 8, ...nights, ...(s.isles ? ['--isles', s.isles] : []), ...met, ...(s.breeze ? ['--breeze', 1, '--wind-to', 215] : []), ...(s.gust === undefined ? [] : ['--gust', s.gust]), '--out', out]);
 }
 
 function drawVillage(s, out, size, folder) {
@@ -64,10 +65,10 @@ function drawAshore(s, out, size, folder) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), value = (n, otherwise) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : otherwise);
-  const folder = resolve(args[0]), only = value('only')?.split(',').map(Number), [part, parts] = value('part', '0/1').split('/').map(Number), size = value('size', '1280x720');
+  const folder = resolve(args[0]), only = value('only')?.split(',').map(Number), [part, parts] = value('part', '0/1').split('/').map(Number), size = value('size', '1280x720'), hours = value('hours') ? JSON.parse(readFileSync(resolve(value('hours')), 'utf8')) : {};
   mkdirSync(folder, { recursive: true });
   let failed = 0;
-  for (const s of story.map((v) => (args.includes('--first-day-waits') ? waiting(v) : v)).filter((v) => !only || only.includes(v.n)).filter((_, i) => i % parts === part)) {
+  for (const s of story.map((v) => (args.includes('--first-day-waits') ? waiting(v) : v)).map((v) => ({ ...v, hour: hours[v.n] ?? v.hour })).filter((v) => !only || only.includes(v.n)).filter((_, i) => i % parts === part)) {
     const began = Date.now(), stem = `${String(s.n).padStart(2, '0')}-${s.name}`, png = join(folder, `${stem}.png`);
     try {
       ({ cay: drawCay, raft: drawRaft, village: drawVillage, ashore: drawAshore })[s.bench](s, png, size, folder);
