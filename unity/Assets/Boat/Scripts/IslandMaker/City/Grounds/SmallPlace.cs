@@ -26,6 +26,7 @@ public sealed class SmallPlace
     public readonly List<PlaceSolids.Box> solids;
     public readonly List<Lamp> landing = new(), doors = new(), rooms = new();
     public readonly List<Vector3> smokes = new(), fires = new();
+    public readonly List<LaidSeat> rests = new();
     public readonly List<Vector3> vertices = new(), normals = new();
     public readonly List<Color> colours = new();
     public readonly List<int> triangles = new();
@@ -37,7 +38,11 @@ public sealed class SmallPlace
     {
         this.name = name;
         this.plan = plan;
-        foreach (var (recipe, corner, turn, mirrored, _) in KitMesh.Gathered(() => QuarterPieces.Village(plan, ground)).gathered) Burning(recipe, corner, turn, mirrored);
+        foreach (var (recipe, corner, turn, mirrored, _) in KitMesh.Gathered(() => QuarterPieces.Village(plan, ground)).gathered)
+        {
+            Burning(recipe, corner, turn, mirrored);
+            VillageSeats.Add(rests, recipe, corner, turn, mirrored);
+        }
         solids = PlaceSolids.Of(plan, ground);
         town = new TownLight(plan, ground, sightMost);
         foreach (var k in town.block)

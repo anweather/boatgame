@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Two players closing a hand on the village's new mast in the same moment (B454; tools/make/net.mjs <folder> 200 local mastrace, -net-test-mast): ten races at shared moments 10 s apart, the joiner letting go 0.6 s after; 2.5 s after each race both machines log who holds it, which must be the host on both.
-public class NetMastTest : MonoBehaviour
+public class NetMastTest : NetRun
 {
     public const int Races = 10;
     public const double FirstAt = 60.0, Every = 10.0, JoinerLets = 0.6, Before = 0.3, Ready = 0.5, Looked = 2.5, HostLets = 5.0;
@@ -12,15 +11,10 @@ public class NetMastTest : MonoBehaviour
     int done;
     bool said;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-mast")) return;
-        var go = new GameObject("Net mast test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetMastTest>();
+        if (CommandLine.Has("-net-test-mast")) StartAlone<NetMastTest>("Net mast test");
     }
 
     void Update()
@@ -28,7 +22,7 @@ public class NetMastTest : MonoBehaviour
         using var cost = Cost.Of("NetMastTest.Update");
         var s = Sailor.Mine;
         var mast = VillageMast.Instance;
-        if (Net == null || !Net.IsListening || s == null || mast == null || race >= Races) return;
+        if (!InSession || s == null || mast == null || race >= Races) return;
         bool host = Net.IsServer;
         double begins = FirstAt + race * Every, now = GameClock.World;
         if (now < begins - Ready) return;
@@ -45,13 +39,13 @@ public class NetMastTest : MonoBehaviour
         if (done == -1)
         {
             mast.Take();
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MAST race {0} {1} closes a hand on it at {2:0.00} s of the world, state {3}", race, host ? "host" : "joiner", now, mast.State));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MAST race {0} {1} closes a hand on it at {2:0.00} s of the world, state {3}", race, Named(host), now, mast.State));
             done = 1;
         }
         if (done == 1 && now >= begins + Before && !said)
         {
             said = true;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MAST race {0} {1} before the let-go at +{2:0.0} s: state {3}, held here {4}, afoot {5}, hand {6}", race, host ? "host" : "joiner", now - begins, mast.State, mast.HeldHere, !s.Aboard && !s.Hanging && !s.Diving, s.HandHeld));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MAST race {0} {1} before the let-go at +{2:0.0} s: state {3}, held here {4}, afoot {5}, hand {6}", race, Named(host), now - begins, mast.State, mast.HeldHere, !s.Aboard && !s.Hanging && !s.Diving, s.HandHeld));
         }
         if (done == 1 && now >= begins + JoinerLets)
         {
@@ -64,7 +58,7 @@ public class NetMastTest : MonoBehaviour
         }
         if (done == 2 && now >= begins + Looked)
         {
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MAST race {0} {1} at +{2:0.0} s: state {3}, held here {4}", race, host ? "host" : "joiner", now - begins, mast.State, mast.HeldHere));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MAST race {0} {1} at +{2:0.0} s: state {3}, held here {4}", race, Named(host), now - begins, mast.State, mast.HeldHere));
             done = 3;
         }
         if (done == 3 && now >= begins + HostLets)

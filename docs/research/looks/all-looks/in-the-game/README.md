@@ -1,5 +1,12 @@
 # Every look in the built game (2026-12-23, on the Mac)
 
+**On for everybody since 2026-12-23 (D65),** all but the combed high clouds, which are being made again (#1491). What that did to the
+game's 24 fixed views is on one sheet, each pair as it was and as it is, taken with the light clouds a Mac draws:
+[golden-before-after.jpg](golden-before-after.jpg). Still wrong on it, and in hand: the sea is too blue under a closed sky (grey day, fog
+bank); it lost its white water under a storm (storm edge); its foam lies in dashed lines in a fresh wind (whitecaps); the small clouds
+on home's peak are flat brown shapes against a low sun and dark ones on a grey day (#1704). The canoe in the old beach picture was the picture
+run's own raft, which lies elsewhere since the 22nd; the three stones by the dock are to sit on (#638).
+
 The bench's pictures in [`../`](../) say what was meant; these are the game's own, from the build at 1280x720: nothing on, `-all-looks`, and `-all-looks -clouds-light 1`.
 
 | | |

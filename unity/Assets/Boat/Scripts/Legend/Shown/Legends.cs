@@ -277,7 +277,7 @@ public sealed class Legends : MonoBehaviour
         }
         float night = unicorn.Shown(now);
         TreadShown.Lit(hoofLight * night);
-        float eyeSpan = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(cam.pixelHeight, 1);
+        float eyeSpan = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(PictureDrawn.Rows(cam), 1f);
         Shader.SetGlobalFloat(EyeSpanId, eyeSpan);
         if (h.trackMesh != null) Drawn(h, h.trackMesh, (float)(now - track.begins), LegendSettings.Default.glowSeconds, night);
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z) - h.plan.centre;

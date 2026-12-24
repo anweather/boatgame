@@ -14,6 +14,7 @@ struct PalmCorner
 };
 
 StructuredBuffer<float4x4> _PalmPlaces;
+int _PalmFirst;
 
 static uint palmInstance;
 static float2 palmBand;
@@ -56,7 +57,7 @@ void PalmSetup()
 
 void PalmBegin(uint instanceID)
 {
-    palmInstance = instanceID;
+    palmInstance = instanceID + (uint)_PalmFirst;
     PalmSetup();
 }
 

@@ -75,7 +75,7 @@ public class BoneVillageTests
         {
             var r = KitBlueprints.Make("bone", BoneVillage.Name, BoneVillage.Wide, BoneVillage.Deep, 1 + b, b);
             Assert.IsNotNull(r, $"layout {b}");
-            Assert.AreEqual(b, BoneVillage.BlueprintOf(r), $"layout {b}: its blueprint");
+            Assert.AreEqual(b, BoneFarmstead.BlueprintOf(r), $"layout {b}: its blueprint");
             Assert.Greater(r.near.Count, 300, $"layout {b}: its pieces drawn");
             Assert.IsFalse(string.IsNullOrEmpty(r.shut), $"layout {b}: says why it is not entered whole");
         }

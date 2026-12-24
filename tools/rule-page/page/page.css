@@ -1,0 +1,12 @@
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #23313a; background: #dfe8e6; overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; }
+header { position: fixed; left: 16px; top: 12px; max-width: 30em; pointer-events: none; }
+h1 { font-size: 20px; margin: 0; }
+p { margin: 4px 0; }
+#how { color: #5b6b73; }
+form { position: fixed; right: 12px; top: 12px; width: 270px; background: #fffc; border-radius: 8px; padding: 8px 12px; }
+label { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px; margin: 6px 0; }
+input { grid-column: 1 / -1; width: 100%; margin: 0; }
+button { font: inherit; padding: 0 8px; }
+pre { position: fixed; left: 16px; bottom: 10px; margin: 0; font-size: 13px; }
+#refused { background: #fff3ec; border-left: 4px solid #c4572b; padding: 8px 12px; bottom: 96px; max-width: 90vw; white-space: pre-wrap; }

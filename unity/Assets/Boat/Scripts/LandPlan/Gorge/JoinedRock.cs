@@ -20,6 +20,8 @@ public sealed class JoinedRock : IBrokenRock
 
     public LooseStones Stones => null;
 
+    public IReadOnlyList<FreshScar> Scars => cliffs.Scars;
+
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => cliffs.Standing();
 
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)
@@ -31,24 +33,17 @@ public sealed class JoinedRock : IBrokenRock
         if (met != null) met.tris = Outside(met.at, met.tris);
         solid = own == null ? met : met == null ? own : Together(own, met);
         if (other == null) return one;
-        for (int k = 0; k < other.rock.corners.Length; k++) other.rock.corners[k].way.a = 0;
-        Trim(other.rock);
+        AsCliff(other.rock);
         Trim(other.ground);
+        if (other.core != null) AsCliff(other.core);
         if (one == null) return other;
+        one.core = other.core;
         one.lo = Vector3.Min(one.lo, other.lo);
         one.hi = Vector3.Max(one.hi, other.hi);
         one.rock = Together(one.rock, other.rock);
         one.ground = Together(one.ground, other.ground);
         one.raw += other.raw;
         return one;
-    }
-
-    public CliffPiece.Part Core(CliffKey key)
-    {
-        if (!cliffs.Chunks.Listed(key) || cliffs.Core(key) is not { } core) return null;
-        for (int k = 0; k < core.corners.Length; k++) core.corners[k].way.a = 0;
-        Trim(core);
-        return core;
     }
 
     int[] Outside(Vector3[] at, int[] tris)
@@ -63,6 +58,12 @@ public sealed class JoinedRock : IBrokenRock
             kept.Add(tris[t + 2]);
         }
         return kept.ToArray();
+    }
+
+    void AsCliff(CliffPiece.Part part)
+    {
+        for (int k = 0; k < part.corners.Length; k++) part.corners[k].way.a = 0;
+        Trim(part);
     }
 
     void Trim(CliffPiece.Part part)

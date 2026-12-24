@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The people in place of the robot (#149, off by default; -people turns them on): which person a player's body is (PeoplePicked, by the world's seed; -people <name> makes everyone's first player that one, for a look at them), and each model's own measures (docs/design/studies/149-figures/people/).
+// The people in place of the robot (#149, -people, one of the new parts everybody has, D66): which person a player's body is (PeoplePicked, by the world's seed; -people <name> makes everyone's first player that one, for a look at them), and each model's own measures (docs/design/studies/149-figures/people/).
 public static class PlayerFigures
 {
     public const string Flag = "-people";

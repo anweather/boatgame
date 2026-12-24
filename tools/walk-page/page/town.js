@@ -181,6 +181,10 @@ export class Town {
     return Object.assign(shape, { lo, hi });
   }
 
+  get banded() {
+    return !!(this.facts.coarse || this.facts.peak?.way);
+  }
+
   squares() {
     const across = this.facts.cell, by = new Map(), folk = this.facts.when ?? {};
     const hourOf = (i) => Object.keys(folk).find((h) => i >= folk[h][0] && i < folk[h][0] + folk[h][1]) ?? '';

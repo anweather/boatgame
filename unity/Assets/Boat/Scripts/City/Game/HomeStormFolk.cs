@@ -5,10 +5,11 @@ using UnityEngine;
 public sealed class HomeStormDue
 {
     public readonly float comes, lasts;
-    public readonly bool boatOut, ruins;
+    public readonly bool boatOut, ruins, company;
 
-    public HomeStormDue(float comes, float lasts, bool boatOut, bool ruins = false)
+    public HomeStormDue(float comes, float lasts, bool boatOut, bool ruins = false, bool company = false)
     {
+        this.company = company;
         this.ruins = ruins;
         this.comes = comes;
         this.lasts = lasts;
@@ -22,7 +23,7 @@ public sealed class HomeStormDue
 
 public sealed class HomeStormFolk
 {
-    public const float Brisk = 1.9f, Laden = 1.7f, Slow = 1.25f, Runs = 2.7f, Climbs = 0.62f, Stays = 6f, Deepest = -0.95f, Worth = 15f, WaitsOn = 40f, Hastens = 1.35f;
+    public const float Brisk = 1.9f, Laden = 1.7f, Slow = 1.25f, Runs = 2.7f, Climbs = 0.62f, Stays = 6f, Deepest = -0.95f, Worth = 15f, WaitsOn = 40f, SitsOn = 6f, SitsBy = 30f, Hastens = 1.35f;
 
     readonly HomeVillagePlan plan;
     readonly TownRoutes routes;
@@ -46,6 +47,17 @@ public sealed class HomeStormFolk
 
     static string GoingOf(int who, string carries) => Child(who) && carries == "walking" ? "running away" : carries;
 
+    public static readonly IReadOnlyDictionary<int, HomeDeed> SailHouse = new Dictionary<int, HomeDeed>
+    {
+        [HomeCast.Ratasen] = Sits(HomeCast.Ratasen, 3.2f, -5.4f, 250f),
+        [HomeCast.Sano] = Sits(HomeCast.Sano, -2.4f, -5f, 120f),
+        [HomeCast.Kas] = Sits(HomeCast.Kas, 0.9f, -4.75f, 200f),
+    };
+
+    static HomeDeed Sits(int who, float u, float v, float turn) => new HomeDeed { who = who, order = HomeOrder.Wait, from = SitsBy, to = 0f, u = u, v = v, turn = turn, does = "hands in the lap", leads = true }.Sitting();
+
+    bool SitsOut(int who) => due.company && SailHouse.ContainsKey(who);
+
     bool Holds(HomeDeed d) => d.order != HomeOrder.Wait || d.after || d.who != HomeCast.Niloth || due.boatOut;
 
     public void Ready(LivePerson one, Vector2 door)
@@ -54,6 +66,7 @@ public sealed class HomeStormFolk
         var after = new List<HomeDeed>();
         foreach (var d in HomeStormDeeds.All)
             if (d.who == one.index && Holds(d) && !(due.ruins && d.after)) (d.after ? after : before).Add(d);
+        if (SitsOut(one.index)) before.Add(SailHouse[one.index]);
         before.Sort((a, b) => b.from.CompareTo(a.from));
         after.Sort((a, b) => a.from.CompareTo(b.from));
         var day = new List<LiveStay>(one.stays);
@@ -65,14 +78,17 @@ public sealed class HomeStormFolk
             one.stays.Add(s.to <= leaves ? s : HomeVillageAlive.CutAt(plan, s, leaves));
         }
         Run(one, before, d => due.comes - boats.From(d), from, leaves, indoors, door, true);
-        bool waits = one.index == HomeCast.Niloth && due.boatOut;
-        if (waits) one.stays[one.stays.Count - 1].to = due.Goes + WaitsOn;
+        bool waits = SitsOrWaits(one.index);
+        float on = SitsOut(one.index) ? SitsOn : WaitsOn;
+        if (waits) one.stays[one.stays.Count - 1].to = due.Goes + on;
         var last = waits ? Foot(one.stays[one.stays.Count - 1].post) : door;
-        float free = waits ? due.Goes + WaitsOn : due.Goes;
+        float free = waits ? due.Goes + on : due.Goes;
         if (due.ruins) return;
         var (stood, at, isIn) = Run(one, after, d => due.Goes + boats.From(d), last, free, !waits, door, false);
         Resume(one, day, stood, at, isIn, door);
     }
+
+    bool SitsOrWaits(int who) => who == HomeCast.Niloth && due.boatOut || SitsOut(who);
 
     static Vector2 Foot(LivePost p) => HomeVillageAlive.Foot(p);
 
@@ -152,7 +168,7 @@ public sealed class HomeStormFolk
             at = Climb(one, until, false);
             stood = place;
         }
-        if (indoors || !ends || deeds.Count > 0 && deeds[deeds.Count - 1].who == HomeCast.Niloth && due.boatOut) return (at, stood, indoors);
+        if (indoors || !ends || deeds.Count > 0 && SitsOrWaits(who)) return (at, stood, indoors);
         return (Walks(one, stood, door, at, carries), door, true);
     }
 
@@ -198,7 +214,6 @@ public sealed class HomeStormFolk
     {
         ["hands in the lap"] = new[] { "hands in the lap", "nodding", "a hand to the ear", "shrugging", "chin in hand" },
         ["hailing"] = new[] { "hailing", "shading the eyes", "pointing the way", "beckoning" },
-        ["holding a lamp"] = new[] { "holding a lamp", "shading the eyes" },
         ["beckoning"] = new[] { "beckoning", "hailing", "hands on the hips" },
         ["telling them no"] = new[] { "telling them no", "shrugging" },
         ["cheering"] = new[] { "cheering", "pointing up", "hopping" },
@@ -215,7 +230,7 @@ public sealed class HomeStormFolk
         return new LivePost
         {
             at = new Vector3(at.x, up, at.y), heading = HomeVillageSite.Compass(d.turn + plan.site.Facing), posture = d.sits ? Posture.Floor : squats ? Posture.Squat : Posture.Stand, steady = talks ? 0.5f : 1f,
-            acts = talks ? acts : new[] { d.does }, place = "storm " + (d.id ?? d.who + " " + d.from), speaks = false,
+            acts = talks ? acts : new[] { d.does }, place = "storm " + (d.id ?? d.who + " " + d.from), speaks = due.company && SailHouse.TryGetValue(d.who, out var seat) && seat == d, roofed = due.company && SailHouse.TryGetValue(d.who, out var under) && under == d,
         };
     }
 

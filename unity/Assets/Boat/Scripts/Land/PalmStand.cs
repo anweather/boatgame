@@ -6,13 +6,15 @@ using UnityEngine.Rendering;
 // An island's palms drawn many at a time (F49, D53, docs/design/lod-standins.md S4; PalmStand.shader): PalmGroves' palms in squares of the island, each palm's place worked out once from where PalmsStep laid it, drawn whole within TreeLevels.PalmWholeTo of the eye and plain past it, each level and shape one draw of the shape's own mesh for the trunks and one for the fronds (B409: before, a level's five shapes shared one draw pulling every corner of every triangle, each palm as many as the largest shape's, from buffers), those within ShadowReach of the eye casting shadows and those past it none (B401: past it no shadow of theirs falls in the near shadows' 50 m, and each was drawn into all four cascades); a palm crossing its line cross-fades between its two shapes over TreeLevels.FadeSeconds, none in a square out of the view unless it is near enough to shade it, and one out of the view takes its level at once; a square whose palms have all come to their levels and lie wholly on one side of each line is passed over until it crosses one (B409). PalmsStep makes it with the island and Islands draws it while the island itself is shown. Lift gives one palm back as a thing of its own (a near view's palm taken away, ViewTaker), and drawn whole from then on.
 public sealed partial class PalmStand
 {
-    static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces");
+    static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces"), FirstId = Shader.PropertyToID("_PalmFirst"), CullId = Shader.PropertyToID("_Cull");
 
     public sealed class Shapes
     {
         internal readonly Mesh[][] levels = new Mesh[Levels][];
         internal readonly int[,] triangles = new int[Levels, Parts];
         internal Material[] drawn, own;
+        internal Material shade;
+        internal Mesh[] shades;
         internal Mesh[] whole;
 
         public int Count => whole.Length;
@@ -32,6 +34,9 @@ public sealed partial class PalmStand
             s.Fill(0, whole);
             s.Fill(1, plain);
             s.Fill(2, distant);
+            s.shade = new Material(s.drawn[1]) { name = ShaderName + ", shade", hideFlags = HideFlags.DontSave };
+            s.shade.SetFloat(CullId, (float)CullMode.Off);
+            s.shades = System.Array.ConvertAll(whole, Shade);
             return s;
         }
 
@@ -46,11 +51,32 @@ public sealed partial class PalmStand
             }
         }
 
+        static Mesh Shade(Mesh whole)
+        {
+            var mesh = Object.Instantiate(whole);
+            mesh.name = "Palm, its shade";
+            mesh.hideFlags = HideFlags.DontSave;
+            var tris = PalmStand.OneSided(whole.GetTriangles(0), whole.GetTriangles(1));
+            mesh.subMeshCount = 1;
+            mesh.SetTriangles(tris, 0);
+            return mesh;
+        }
+
+        static void Gone(Object o)
+        {
+            if (Application.isPlaying) Object.Destroy(o);
+            else Object.DestroyImmediate(o);
+        }
+
         public void Release()
         {
             foreach (var m in drawn)
-                if (Application.isPlaying) Object.Destroy(m);
-                else Object.DestroyImmediate(m);
+            {
+                StandInFades.LetGo(m);
+                Gone(m);
+            }
+            Gone(shade);
+            foreach (var m in shades) Gone(m);
         }
     }
 
@@ -75,21 +101,26 @@ public sealed partial class PalmStand
     readonly int[] shapeOf;
     readonly bool[] shading, felled;
     readonly Plane[] planes = new Plane[6];
-    bool[] seen;
+    bool[] seen, framed;
     int[] sides;
+    readonly bool[] fades;
+    readonly HiddenBoxes hidden = new();
+    public HillsSeen hills;
+    readonly List<Matrix4x4> shadeOf = new();
+    readonly List<(int shape, int first, int count, Bounds bounds)> shadeDraws = new();
+    readonly List<MaterialPropertyBlock> shadeBlocks = new();
+    readonly SortedDictionary<(int x, int z, int shape), List<int>> shadeCells = new();
+    GraphicsBuffer shadeBuffer;
     Bounds extent;
     bool stale = true;
 
     public bool Hidden;
     public int Count => places.Length;
-    public int Drawn(int level) => Shading(level) + Quiet(level);
-    public int Shading(int level) => Sum(level * 2);
-    int Quiet(int level) => Sum(level * 2 + 1);
 
-    int Sum(int set)
+    public int Drawn(int level)
     {
         int sum = 0;
-        for (int shape = 0; shape < shapes.Count; shape++) sum += drawn[set * shapes.Count + shape].Count;
+        for (int shape = 0; shape < shapes.Count; shape++) sum += drawn[level * shapes.Count + shape].Count;
         return sum;
     }
 
@@ -101,10 +132,11 @@ public sealed partial class PalmStand
         this.root = root;
         places = new Matrix4x4[palms.Count];
         shapeOf = new int[palms.Count];
-        int lists = Levels * 2 * shapes.Count;
+        int lists = Levels * shapes.Count;
         drawn = Enumerable.Range(0, lists).Select(_ => new List<Matrix4x4>()).ToArray();
         buffers = new GraphicsBuffer[lists];
         blocks = new MaterialPropertyBlock[lists];
+        fades = new bool[lists];
         middles = new Vector3[palms.Count];
         shading = new bool[palms.Count];
         felled = new bool[palms.Count];
@@ -136,6 +168,7 @@ public sealed partial class PalmStand
             extent.Encapsulate(patch.bounds);
         }
         seen = new bool[patches.Count];
+        framed = new bool[patches.Count];
         sides = Enumerable.Repeat(-1, patches.Count).ToArray();
         Live.Add(this);
     }
@@ -146,11 +179,14 @@ public sealed partial class PalmStand
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
         float step = GameClock.Step;
+        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = away <= ShadeNear || GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            bool inPicture = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds), inView = away <= ShadeNear || inPicture;
+            if (inPicture != framed[i]) stale = true;
+            framed[i] = inPicture;
             if (inView != seen[i]) stale = true;
             float at = inView && seen[i] ? step : -1f;
             int side = Side(away, Farthest(eye, p.bounds));
@@ -177,20 +213,72 @@ public sealed partial class PalmStand
         {
             stale = false;
             foreach (var list in drawn) list.Clear();
+            foreach (var cell in shadeCells.Values) cell.Clear();
             for (int i = 0; i < patches.Count; i++)
             {
                 if (!seen[i]) continue;
                 foreach (int palm in patches[i].palms)
                 {
                     if (lifted[palm] != null || felled[palm]) continue;
-                    int quiet = shading[palm] ? 0 : 1, shape = shapeOf[palm], n = shapes.Count;
-                    Add(drawn[quiet * n + shape], places[palm], TreeLevels.Whole(1f, whole[palm]));
-                    Add(drawn[(2 + quiet) * n + shape], places[palm], TreeLevels.Plain(1f, whole[palm], distant[palm]));
-                    Add(drawn[(4 + quiet) * n + shape], places[palm], TreeLevels.Distant(1f, whole[palm], distant[palm]));
+                    int shape = shapeOf[palm], n = shapes.Count;
+                    if (shading[palm]) Casts(palm);
+                    if (!framed[i]) continue;
+                    Add(drawn[shape], places[palm], TreeLevels.Whole(1f, whole[palm]));
+                    Add(drawn[n + shape], places[palm], TreeLevels.Plain(1f, whole[palm], distant[palm]));
+                    Add(drawn[2 * n + shape], places[palm], TreeLevels.Distant(1f, whole[palm], distant[palm]));
                 }
             }
         }
         for (int set = 0; set < drawn.Length; set++) Drawn(set, upload);
+        Shaded(upload);
+    }
+
+    void Casts(int palm)
+    {
+        var at = middles[palm];
+        var key = (Mathf.FloorToInt(at.x / ShadeSquare), Mathf.FloorToInt(at.z / ShadeSquare), shapeOf[palm]);
+        if (!shadeCells.TryGetValue(key, out var cell)) shadeCells[key] = cell = new List<int>();
+        cell.Add(palm);
+    }
+
+    void Shaded(bool upload)
+    {
+        if (upload)
+        {
+            shadeOf.Clear();
+            shadeDraws.Clear();
+            foreach (var (key, cell) in shadeCells)
+            {
+                if (cell.Count == 0) continue;
+                var bounds = new Bounds(middles[cell[0]], Vector3.zero);
+                foreach (int palm in cell)
+                {
+                    float tall = 2f * (middles[palm] - places[palm].MultiplyPoint3x4(Vector3.zero)).magnitude;
+                    bounds.Encapsulate(new Bounds(middles[palm], new Vector3(tall * 1.6f, tall * 1.3f, tall * 1.6f)));
+                }
+                shadeDraws.Add((key.shape, shadeOf.Count, cell.Count, bounds));
+                foreach (int palm in cell) shadeOf.Add(places[palm]);
+            }
+            if (shadeOf.Count > 0)
+            {
+                if (shadeBuffer == null || shadeBuffer.count < shadeOf.Count)
+                {
+                    shadeBuffer?.Release();
+                    shadeBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(shadeOf.Count), 64);
+                }
+                shadeBuffer.SetData(shadeOf);
+            }
+        }
+        for (int k = 0; k < shadeDraws.Count; k++)
+        {
+            var (shape, first, count, bounds) = shadeDraws[k];
+            if (k == shadeBlocks.Count) shadeBlocks.Add(new MaterialPropertyBlock());
+            shadeBlocks[k].SetBuffer(PlacesId, shadeBuffer);
+            shadeBlocks[k].SetInteger(FirstId, first);
+            var rp = new RenderParams(shapes.shade) { shadowCastingMode = ShadowCastingMode.ShadowsOnly, receiveShadows = false, worldBounds = bounds, matProps = shadeBlocks[k] };
+            DrawsTold.Tell("palms' shade", rp, shapes.shades[shape], 0, count);
+            Graphics.RenderMeshPrimitives(rp, shapes.shades[shape], 0, count);
+        }
     }
 
     public static float Farthest(Vector3 eye, Bounds b)
@@ -208,8 +296,7 @@ public sealed partial class PalmStand
     {
         var places = drawn[list];
         if (places.Count == 0) return;
-        int set = list / shapes.Count, shape = list % shapes.Count, level = set / 2;
-        var shadows = set % 2 == 0 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        int level = list / shapes.Count, shape = list % shapes.Count;
         var buffer = buffers[list];
         if (buffer == null || buffer.count < places.Count)
         {
@@ -217,13 +304,18 @@ public sealed partial class PalmStand
             buffer = buffers[list] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(places.Count), 64);
             upload = true;
         }
-        if (upload) buffer.SetData(places);
+        if (upload)
+        {
+            buffer.SetData(places);
+            fades[list] = TreeLevels.AnyFades(places);
+        }
         var block = blocks[list] ??= new MaterialPropertyBlock();
         block.SetBuffer(PlacesId, buffer);
         var mesh = shapes.levels[level][shape];
         for (int part = 0; part < Parts; part++)
         {
-            var rp = new RenderParams(shapes.drawn[part]) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+            var rp = new RenderParams(StandInFades.Of(shapes.drawn[part], fades[list])) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+            DrawsTold.Tell("palms", rp, mesh, part, places.Count);
             Graphics.RenderMeshPrimitives(rp, mesh, part, places.Count);
         }
     }
@@ -281,6 +373,8 @@ public sealed partial class PalmStand
     public void Release()
     {
         Live.Remove(this);
+        shadeBuffer?.Release();
+        shadeBuffer = null;
         for (int i = 0; i < buffers.Length; i++)
         {
             buffers[i]?.Release();

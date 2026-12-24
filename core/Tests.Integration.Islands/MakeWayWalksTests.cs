@@ -41,6 +41,22 @@ public class MakeWayWalksTests
     }
 
     [Test]
+    public void BetweenAWallAndFourWhoRunNobodyStepsNearerAtAnyMomentAndFrameRate([Values(20f, 30f, 45f, 60f)] float rate)
+    {
+        var place = Place("the caps");
+        var sum = new WayJudged();
+        for (int k = -40; k < 40; k++)
+        {
+            var walk = WayWalk.Of(place, 91, 4);
+            walk.start += k * 0.037f;
+            sum.Add(WayJudged.Of(place, walk, rate));
+        }
+        Assert.Greater(sum.runInto, 0, "they are run at");
+        Assert.AreEqual(0, sum.walls);
+        Assert.AreEqual(0, sum.tooNear, string.Join("\n", sum.said.Where(s => s.Contains("stepped to")).Take(12)));
+    }
+
+    [Test]
     public void TheCapsStandInsAreDrawnWhereTheClockHasThemUntilAPlayerComes()
     {
         var settlement = TestGroundVillages.Plan(CapLanding.Key);

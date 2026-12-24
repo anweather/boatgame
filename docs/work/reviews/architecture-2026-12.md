@@ -6,6 +6,8 @@ the lint (`node tools/work/lint.mjs`), `git` at four points in time, or a count 
 checked alone (D22), its **face** is what it offers the others, a **reach across the map** is a use the map does not
 allow, **handed** means a user is given the sea's or the sky's face at start instead of finding the one in the scene.
 
+Where its list stands since: `inside-2026-12-23.md`, "The architecture review's list, point by point".
+
 ## The three answers
 
 **1. Are we still on the right path for a decoupled, modular game? Yes, but the path has started to bend.**

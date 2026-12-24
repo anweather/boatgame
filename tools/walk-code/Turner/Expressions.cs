@@ -34,6 +34,13 @@ public sealed partial class Writer
 
     string Default(ITypeSymbol t, SyntaxNode at)
     {
+        if (t is ITypeParameterSymbol)
+        {
+            var each = Generics.Now.Of(t).Select(g => Default(g, at)).Distinct().ToArray();
+            if (each.Length == 1) return each[0];
+            refused.Say(at, each.Length == 0 ? "a generic nothing here gives a type" : "an empty one of a generic given things that are empty in more ways than one");
+            return "null";
+        }
         if (!t.IsValueType || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T }) return "null";
         if (t is INamedTypeSymbol { IsTupleType: true } tuple) return $"[{string.Join(", ", tuple.TupleElements.Select(e => Default(e.Type, at)))}]";
         var k = Kind(t);
@@ -41,6 +48,7 @@ public sealed partial class Writer
         if (Long(k)) return "0n";
         if (k is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_UInt32 || Small(k)) return "0";
         if (Reached.Ours(t) && t is INamedTypeSymbol { IsGenericType: false } n) return $"new {TypeName(n)}()";
+        if (Reached.Ours(t) && t is INamedTypeSymbol { IsGenericType: true } g2) return $"new {TypeName(g2)}()";
         refused.Say(at, $"a {t.ToDisplayString()}");
         return "null";
     }
@@ -77,6 +85,12 @@ public sealed partial class Writer
         bool kept = to != null && reached.changed.Contains(to is IFieldSymbol { CorrespondingTupleField: { } f } ? f : to);
         if (!kept && !reached.IsChanged(v)) return said;
         return v.Type.IsTupleType ? $"{said}.slice()" : v.Type is INamedTypeSymbol { IsGenericType: false } && Reached.Ours(v.Type) ? $"{said}.$copy()" : $"$copy({said})";
+    }
+
+    string Laid(IOperation v, ISymbol to, bool changes)
+    {
+        string said = Value(v, to);
+        return !changes || v.Type == null || Plain(v.Type) || Fresh(v) || said.StartsWith("$copy(") ? said : $"$copy({said})";
     }
 
     string Bare(IOperation o) => o switch
@@ -127,11 +141,11 @@ public sealed partial class Writer
             case IConditionalAccessInstanceOperation: return asked.Peek();
             case IInvocationOperation i: return Called(i);
             case IObjectCreationOperation c: return Created(c);
-            case ISimpleAssignmentOperation a: return a.IsRef ? Say(o, "a ref") : Assign(a.Target, Value(a.Value, Target(a.Target)));
+            case ISimpleAssignmentOperation a: return a.IsRef ? Say(o, "a ref") : Assign(a.Target, Laid(a.Value, Target(a.Target), a.Target is IArrayElementReferenceOperation row && reached.RowChanged(row.Type)));
             case ICompoundAssignmentOperation a: return Compound(a);
             case IIncrementOrDecrementOperation i: return Step(i, false);
             case IDeconstructionAssignmentOperation d: return Taken(d);
-            case ITupleOperation t: return $"[{string.Join(", ", t.Elements.Select(e => Value(e, null)))}]";
+            case ITupleOperation t: return $"[{string.Join(", ", t.Elements.Select((e, k) => Laid(e, null, t.Type is INamedTypeSymbol { IsTupleType: true } n && reached.changed.Contains(n.TupleElements[k].CorrespondingTupleField ?? n.TupleElements[k]))))}]";
             case IDefaultValueOperation d: return Default(d.Type, d.Syntax);
             case IIsPatternOperation p:
                 {
@@ -173,7 +187,7 @@ public sealed partial class Writer
 
     string Field(IFieldReferenceOperation f)
     {
-        if (f.Field.IsStatic) return Reached.Ours(f.Field) ? StaticField(f.Field) : Say(f, f.Field.ToDisplayString());
+        if (f.Field.IsStatic) return Reached.Ours(f.Field) && !Reached.Queue(f.Field) ? StaticField(f.Field) : Say(f, f.Field.ToDisplayString());
         return Expression(f.Instance) + Part(f.Field);
     }
 
@@ -197,6 +211,7 @@ public sealed partial class Writer
             case IInstanceReferenceOperation: return $"this.$set({value})";
             case IDeclarationExpressionOperation d: return Assign(d.Expression, value);
             case IDiscardOperation: return value;
+            case IArrayElementReferenceOperation { Type: ITypeParameterSymbol } g when Generics.Now.Of(g.Type).Any(t => reached.lent.Contains(reached.all.CreateArrayTypeSymbol(t))): return Say(to, "a generic's row of things lent elsewhere");
             case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0].Type.SpecialType == SpecialType.System_Int32: return $"$put({Expression(e.ArrayReference)}, {Expression(e.Indices[0])}, {value})";
             case IPropertyReferenceOperation p:
                 if (!Reached.Ours(p.Property)) return PutElsewhere(p, value);
@@ -207,7 +222,7 @@ public sealed partial class Writer
         }
     }
 
-    static bool Simple(IOperation o) => o == null || o.ConstantValue.HasValue || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Simple(v.Operand) || o is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation || o is IFieldReferenceOperation f && Simple(f.Instance) || o is IBinaryOperation { OperatorMethod: null } b && Simple(b.LeftOperand) && Simple(b.RightOperand);
+    static bool Simple(IOperation o) => o == null || o is IConditionalOperation { WhenFalse: not null } either && Simple(either.Condition) && Simple(either.WhenTrue) && Simple(either.WhenFalse) || o.ConstantValue.HasValue || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Simple(v.Operand) || o is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation || o is IFieldReferenceOperation f && Simple(f.Instance) || o is IBinaryOperation { OperatorMethod: null } b && Simple(b.LeftOperand) && Simple(b.RightOperand);
 
     bool Twice(IOperation target)
     {
@@ -313,7 +328,7 @@ public sealed partial class Writer
     {
         var of = ((IArrayTypeSymbol)a.Type).ElementType;
         if (a.DimensionSizes.Length != 1) return Say(a, "an array of more than one way");
-        if (a.Initializer != null) return $"[{string.Join(", ", a.Initializer.ElementValues.Select(e => Value(e, null)))}]";
+        if (a.Initializer != null) return $"[{string.Join(", ", a.Initializer.ElementValues.Select(e => Laid(e, null, reached.RowChanged(of))))}]";
         return $"$made({Expression(a.DimensionSizes[0])}, () => {Default(of, a.Syntax)})";
     }
 

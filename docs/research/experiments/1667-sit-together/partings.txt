@@ -1,0 +1,31 @@
+1000 partings again, everybody sitting (#1667): the one ashore rubs a fire alight (150 s) and only then sits; land 1000 m off stops it, and 12.5 s go before they have got up, sat down again and it runs
+raft, day: minutes apart (middle, nine in ten, more than 8, never in 60 min); minutes with nothing to go by (middle)
+  as it is                            36.8  60.0   99%  16.7%    26.8
+  they sit, turn back first           13.0  34.3   97%   2.3%     6.7
+  they sit, go straight there         10.5  34.7   91%   2.8%     5.4
+  straight, up from land's sight on   15.4  60.0   91%  10.8%     5.4
+raft, night: minutes apart (middle, nine in ten, more than 8, never in 60 min); minutes with nothing to go by (middle)
+  as it is                            35.6  60.0   98%  18.2%    24.9
+  they sit, turn back first           12.9  34.5   98%   2.4%     6.6
+  they sit, go straight there         10.5  35.2   91%   2.8%     4.9
+  straight, up from land's sight on   15.4  60.0   91%  10.8%     4.9
+raft, fog: minutes apart (middle, nine in ten, more than 8, never in 60 min); minutes with nothing to go by (middle)
+  as it is                            36.9  60.0  100%  17.0%    27.0
+  they sit, turn back first           12.0  34.4   99%   2.4%     6.7
+  they sit, go straight there         10.5  36.4   94%   3.1%     5.7
+  straight, up from land's sight on   15.4  60.0   94%  11.1%     5.7
+ship, day: minutes apart (middle, nine in ten, more than 8, never in 60 min); minutes with nothing to go by (middle)
+  as it is                            17.0  50.4   97%   6.0%     8.4
+  they sit, turn back first            8.3  19.4   64%   0.0%     2.6
+  they sit, go straight there          6.8  18.8   16%   0.0%     2.0
+  straight, up from land's sight on    7.7  34.7   37%   2.8%     2.0
+ship, night: minutes apart (middle, nine in ten, more than 8, never in 60 min); minutes with nothing to go by (middle)
+  as it is                            17.2  51.4   95%   8.5%     5.9
+  they sit, turn back first            8.3  19.5   62%   0.0%     4.7
+  they sit, go straight there          6.8  19.0   16%   0.1%     4.2
+  straight, up from land's sight on    7.7  34.9   36%   2.9%     4.2
+ship, fog: minutes apart (middle, nine in ten, more than 8, never in 60 min); minutes with nothing to go by (middle)
+  as it is                            17.1  51.0   98%   6.4%    10.9
+  they sit, turn back first            8.1  19.5   53%   0.1%     5.9
+  they sit, go straight there          7.1  19.3   25%   0.4%     5.2
+  straight, up from land's sight on    8.0  35.3   48%   3.2%     5.3

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -244,7 +243,7 @@ public static class ConeTempleKit
         for (int k = 0; k < 10; k++) p.Lit(ConePen.Way(36f * k + 18f) * (Hall - 1.3f) + Vector3.up * 3.6f, 0.8f, Hues[k * 2 % 5]);
     });
 
-    public const float TowerWall = 2.35f, TowerIn = 1.95f, TowerHigh = 11.55f, TowerFoot = 0.6f;
+    public const float TowerWall = 2.35f, TowerIn = 1.95f, TowerHigh = 11.55f;
     public const int TowerTreads = 56;
     public const float TowerTurns = 1250f;
 
@@ -280,40 +279,55 @@ public static class ConeTempleKit
             }
             foreach (float s in new[] { -1f, 1f }) p.Block(ConePen.Pumice, new Vector3(s < 0f ? -0.95f : 0.58f, 0f, -2.95f), new Vector3(s < 0f ? -0.58f : 0.95f, 2.25f, -1.85f));
             p.Block(ConePen.Rust, new Vector3(-1.05f, 2.2f, -2.98f), new Vector3(1.05f, 2.6f, -1.85f));
-            p.In(() =>
-            {
-                p.Lathe(Vector3.zero, new[] { new Vector2(TowerIn, 0.02f), new Vector2(0.02f, 0.021f) }, sides, (i, _) => ConePen.Pick(ConePen.Ashes, seed, i, 8777));
-                p.Poly(ConePen.Ash, Vector3.up, new Vector3(-0.58f, 0.02f, -2.95f), new Vector3(0.58f, 0.02f, -2.95f), new Vector3(0.58f, 0.02f, -1.7f), new Vector3(-0.58f, 0.02f, -1.7f));
-                p.Lathe(Vector3.zero, new[] { new Vector2(0.24f, 0f), new Vector2(0.22f, TowerHigh + 0.9f), new Vector2(0.02f, TowerHigh + 1f) }, 10, (_, j) => ConePen.Ohia);
-                Vector3 P(float a, float reach, float y) => ConePen.Way(a) * reach + Vector3.up * y;
-                for (int k = 0; k < TowerTreads; k++)
-                {
-                    float a0 = 232f + TowerTurns * k / TowerTreads, a1 = 232f + TowerTurns * (k + 1f) / TowerTreads, y0 = 0.02f + (TowerHigh - 0.02f) * k / TowerTreads, y1 = 0.02f + (TowerHigh - 0.02f) * (k + 1f) / TowerTreads;
-                    string look = k % 2 == 0 ? ConePen.Ohia : CityLooks.TreeBark;
-                    p.Poly(look, Vector3.up, P(a0, 0.2f, y1), P(a1, 0.2f, y1), P(a1, TowerIn, y1), P(a0, TowerIn, y1));
-                    p.Poly(look, Vector3.down, P(a0, 0.2f, y1 - 0.14f), P(a1, 0.2f, y1 - 0.14f), P(a1, TowerIn, y1 - 0.14f), P(a0, TowerIn, y1 - 0.14f));
-                    p.Poly(look, ConePen.Way(a0 - 90f), P(a0, 0.2f, y1 - 0.14f), P(a0, TowerIn, y1 - 0.14f), P(a0, TowerIn, y1), P(a0, 0.2f, y1));
-                    p.Poly(look, ConePen.Way(a1 + 90f), P(a1, 0.2f, y1 - 0.14f), P(a1, TowerIn, y1 - 0.14f), P(a1, TowerIn, y1), P(a1, 0.2f, y1));
-                }
-            });
-            float last = 232f + TowerTurns;
-            for (int i = 0; i < 24; i++)
-            {
-                float a0 = last + 15f * i, a1 = a0 + 15f;
-                bool hole = 15f * i + 7.5f > 360f - 225f;
-                Vector3 P(float a, float reach, float y) => ConePen.Way(a) * reach + Vector3.up * y;
-                if (!hole) p.Poly(ConePen.Pick(ConePen.Ashes, seed, i, 8779), Vector3.up, P(a0, 0.2f, TowerHigh), P(a1, 0.2f, TowerHigh), P(a1, TowerIn + 0.1f, TowerHigh), P(a0, TowerIn + 0.1f, TowerHigh));
-                if (!hole) p.In(() => p.Poly(ConePen.Ohia, Vector3.down, P(a0, 0.2f, TowerHigh - 0.12f), P(a1, 0.2f, TowerHigh - 0.12f), P(a1, TowerIn, TowerHigh - 0.12f), P(a0, TowerIn, TowerHigh - 0.12f)));
-            }
-            p.Lathe(Vector3.zero, new[] { new Vector2(2.7f, TowerHigh - 0.05f), new Vector2(2.7f, TowerHigh + 0.95f), new Vector2(2.32f, TowerHigh + 0.95f), new Vector2(2.32f, TowerHigh) }, sides, (i, j) => j == 0 ? ConePen.Pick(ConePen.Rusts, seed, i, 8781) : ConePen.Clinker);
-            for (int k = 0; k < 6; k++) p.Bar(ConePen.Ohia, ConePen.Way(60f * k + 15f) * 2.5f + Vector3.up * (TowerHigh + 0.9f), ConePen.Way(60f * k + 15f) * 2.35f + Vector3.up * (TowerHigh + 3.1f), 0.13f, SolidShape.Round);
-            p.Lathe(Vector3.zero, new[] { new Vector2(3.2f, TowerHigh + 2.85f), new Vector2(2.2f, TowerHigh + 3.5f), new Vector2(1f, TowerHigh + 4.5f), new Vector2(0.06f, TowerHigh + 6.3f) }, 14, (i, j) => (i + j) % 3 == 0 ? ConePen.Rust : ConePen.Clinker);
-            p.In(() => p.Lathe(Vector3.zero, new[] { new Vector2(3.15f, TowerHigh + 2.85f), new Vector2(0.06f, TowerHigh + 3.6f) }, 14, (i, _) => ConePen.Ohia, 0f, 360f, true));
+            TowerStair(p, sides, seed);
+            TowerFloor(p, seed);
+            TowerCap(p, sides, seed);
             p.Lantern(new Vector3(0f, TowerHigh + 2.3f, -1.4f), 0.4f, ConePen.Ruby);
         });
         r.Door(c.x, 1.16f, 2.2f, c.z - 2.9f, 0f);
         r.Threshold(new Vector3(c.x - 0.5f, 0f, c.z - 2.9f), new Vector3(c.x + 0.5f, 2.1f, c.z - 1.6f), c.z - 2.9f);
         r.Room(c + new Vector3(-1.3f, 0f, -1.3f), c + new Vector3(1.3f, 2.2f, 1.3f));
         r.Block(SolidShape.Smooth, ConePen.Pumice, c + new Vector3(-2.5f, 0f, -2.5f), c + new Vector3(2.5f, TowerHigh + 3f, 2.5f));
+    }
+
+    static void TowerStair(ConePen p, int sides, int seed)
+    {
+        p.In(() =>
+        {
+            p.Lathe(Vector3.zero, new[] { new Vector2(TowerIn, 0.02f), new Vector2(0.02f, 0.021f) }, sides, (i, _) => ConePen.Pick(ConePen.Ashes, seed, i, 8777));
+            p.Poly(ConePen.Ash, Vector3.up, new Vector3(-0.58f, 0.02f, -2.95f), new Vector3(0.58f, 0.02f, -2.95f), new Vector3(0.58f, 0.02f, -1.7f), new Vector3(-0.58f, 0.02f, -1.7f));
+            p.Lathe(Vector3.zero, new[] { new Vector2(0.24f, 0f), new Vector2(0.22f, TowerHigh + 0.9f), new Vector2(0.02f, TowerHigh + 1f) }, 10, (_, j) => ConePen.Ohia);
+            Vector3 P(float a, float reach, float y) => ConePen.Way(a) * reach + Vector3.up * y;
+            for (int k = 0; k < TowerTreads; k++)
+            {
+                float a0 = 232f + TowerTurns * k / TowerTreads, a1 = 232f + TowerTurns * (k + 1f) / TowerTreads, y1 = 0.02f + (TowerHigh - 0.02f) * (k + 1f) / TowerTreads;
+                string look = k % 2 == 0 ? ConePen.Ohia : CityLooks.TreeBark;
+                p.Poly(look, Vector3.up, P(a0, 0.2f, y1), P(a1, 0.2f, y1), P(a1, TowerIn, y1), P(a0, TowerIn, y1));
+                p.Poly(look, Vector3.down, P(a0, 0.2f, y1 - 0.14f), P(a1, 0.2f, y1 - 0.14f), P(a1, TowerIn, y1 - 0.14f), P(a0, TowerIn, y1 - 0.14f));
+                p.Poly(look, ConePen.Way(a0 - 90f), P(a0, 0.2f, y1 - 0.14f), P(a0, TowerIn, y1 - 0.14f), P(a0, TowerIn, y1), P(a0, 0.2f, y1));
+                p.Poly(look, ConePen.Way(a1 + 90f), P(a1, 0.2f, y1 - 0.14f), P(a1, TowerIn, y1 - 0.14f), P(a1, TowerIn, y1), P(a1, 0.2f, y1));
+            }
+        });
+    }
+
+    static void TowerFloor(ConePen p, int seed)
+    {
+        float last = 232f + TowerTurns;
+        for (int i = 0; i < 24; i++)
+        {
+            float a0 = last + 15f * i, a1 = a0 + 15f;
+            bool hole = 15f * i + 7.5f > 360f - 225f;
+            Vector3 P(float a, float reach, float y) => ConePen.Way(a) * reach + Vector3.up * y;
+            if (!hole) p.Poly(ConePen.Pick(ConePen.Ashes, seed, i, 8779), Vector3.up, P(a0, 0.2f, TowerHigh), P(a1, 0.2f, TowerHigh), P(a1, TowerIn + 0.1f, TowerHigh), P(a0, TowerIn + 0.1f, TowerHigh));
+            if (!hole) p.In(() => p.Poly(ConePen.Ohia, Vector3.down, P(a0, 0.2f, TowerHigh - 0.12f), P(a1, 0.2f, TowerHigh - 0.12f), P(a1, TowerIn, TowerHigh - 0.12f), P(a0, TowerIn, TowerHigh - 0.12f)));
+        }
+    }
+
+    static void TowerCap(ConePen p, int sides, int seed)
+    {
+        p.Lathe(Vector3.zero, new[] { new Vector2(2.7f, TowerHigh - 0.05f), new Vector2(2.7f, TowerHigh + 0.95f), new Vector2(2.32f, TowerHigh + 0.95f), new Vector2(2.32f, TowerHigh) }, sides, (i, j) => j == 0 ? ConePen.Pick(ConePen.Rusts, seed, i, 8781) : ConePen.Clinker);
+        for (int k = 0; k < 6; k++) p.Bar(ConePen.Ohia, ConePen.Way(60f * k + 15f) * 2.5f + Vector3.up * (TowerHigh + 0.9f), ConePen.Way(60f * k + 15f) * 2.35f + Vector3.up * (TowerHigh + 3.1f), 0.13f, SolidShape.Round);
+        p.Lathe(Vector3.zero, new[] { new Vector2(3.2f, TowerHigh + 2.85f), new Vector2(2.2f, TowerHigh + 3.5f), new Vector2(1f, TowerHigh + 4.5f), new Vector2(0.06f, TowerHigh + 6.3f) }, 14, (i, j) => (i + j) % 3 == 0 ? ConePen.Rust : ConePen.Clinker);
+        p.In(() => p.Lathe(Vector3.zero, new[] { new Vector2(3.15f, TowerHigh + 2.85f), new Vector2(0.06f, TowerHigh + 3.6f) }, 14, (i, _) => ConePen.Ohia, 0f, 360f, true));
     }
 }

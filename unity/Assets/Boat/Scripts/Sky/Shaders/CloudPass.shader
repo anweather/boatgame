@@ -10,6 +10,8 @@
 //     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
 //     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
+//   9 Rays: after the trace, while a low sun's rays can show, their shade into the red of the trace's second target alone;
+//   10, 11 Trace and Line again, several places of a ray asked for at once (CloudsTogether.hlsl, #1647);
 //   4 Over: with the sea of cloud asked for (#1490) and the eye over the clouds' base, the kept clouds below
 //     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them.
 Shader "Hidden/Boat/Cloud Pass"
@@ -44,6 +46,25 @@ Shader "Hidden/Boat/Cloud Pass"
         float4 _CloudSparse;
 
         float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
+
+        static const float JitterStep = 0.618034;
+
+        float Scattered(float2 at)
+        {
+            uint s = (uint)at.x + (uint)at.y * 65536u;
+            s = s * 747796405u + 2891336453u;
+            uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+            return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
+        }
+
+        float3 TracedRay(float2 uv, out float2 whole, out float jitter)
+        {
+            float2 block = floor(uv * TracedSize());
+            whole = block * _CloudSparse.z + _CloudSparse.xy;
+            jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
+            SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
+            return ViewDirection((whole + 0.5) * _CloudTexel.xy);
+        }
         ENDHLSL
 
         Pass
@@ -53,50 +74,9 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_FLASH
 
-            struct Traced
-            {
-                float4 clouds : SV_Target0;
-                float2 rays : SV_Target1;
-            };
-
-            static const float CloudsUnderTheHorizon = 0.02;
-            static const float JitterStep = 0.618034;
-
-            float Scattered(float2 at)
-            {
-                uint s = (uint)at.x + (uint)at.y * 65536u;
-                s = s * 747796405u + 2891336453u;
-                uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
-                return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
-            }
-
-            Traced Trace(Varyings i)
-            {
-                Traced o;
-                Silver = _MoonSilver;
-                float2 block = floor(i.uv * TracedSize());
-                float2 whole = block * _CloudSparse.z + _CloudSparse.xy;
-                float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
-                o.clouds = float4(0.0, 0.0, 0.0, 1.0);
-                o.rays = float2(1.0, CloudSeenNowhere * 0.001);
-                bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
-                if (below && !SeaOfCloudSeen()) return o;
-                float3 sun = normalize(_SunDirection);
-                SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
-                float jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
-                float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
-                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air);
-                [branch] if (!below)
-                {
-                    float4 rain = Rain(d, jitter, air);
-                    clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
-                }
-                o.clouds = clouds;
-                float seen = CloudSeenAt * 0.001;
-                o.rays = float2(RaysShade(d, sun, jitter, air), seen);
-                return o;
-            }
+            #include "TracedClouds.hlsl"
             ENDHLSL
         }
 
@@ -106,6 +86,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Resolve
+            #pragma multi_compile_fragment _ SKY_RAYS
 
             TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
             TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
@@ -158,6 +139,7 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float RaysNow(float2 at, float2 size)
             {
+                if (!RaysInIt) return 1.0;
                 float sum = 0.0, weight = 0.0;
                 [unroll] for (int y = -1; y <= 1; y++)
                 [unroll] for (int x = -1; x <= 1; x++)
@@ -202,7 +184,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, HeldWhenSparse);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
                 o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend));
-                o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
+                o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }
             ENDHLSL
@@ -214,7 +196,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Shadow
-            #pragma multi_compile_fragment _ SKY_FLUFF SKY_SEA SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
@@ -265,23 +247,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Line
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
-            #include "SkyOver.hlsl"
-
-            float4 _HazeGrey;
-            float4 _HazeLine;
-
-            float4 Line(Varyings i) : SV_Target
-            {
-                Silver = _MoonSilver;
-                float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
-                float3 d = JustOverTheLine(way, _HazeLine.y);
-                float3 sun = normalize(_SunDirection);
-                SkyAir a = SkyAirAt(d, sun, 0.0);
-                float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
-                float look = floor(i.positionCS.y);
-                float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air);
-                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)(_HazeGrey.rgb * FogLit(d, sun)), RainCurtainsOnTheLine(d)), 1.0);
-            }
+            #pragma multi_compile_fragment _ SKY_FLASH
+            #include "HazeRing.hlsl"
             ENDHLSL
         }
 
@@ -381,6 +348,67 @@ Shader "Hidden/Boat/Cloud Pass"
             {
                 return PushDrawn(i.uv);
             }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Rays"
+            ColorMask 0 0
+            ColorMask R 1
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Rays
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+
+            struct Rayed
+            {
+                float4 clouds : SV_Target0;
+                float2 rays : SV_Target1;
+            };
+
+            Rayed Rays(Varyings i)
+            {
+                Rayed o;
+                o.clouds = 0.0;
+                o.rays = 1.0;
+                float2 whole;
+                float jitter;
+                float3 d = TracedRay(i.uv, whole, jitter), sun = normalize(_SunDirection);
+                if (!RaysSeen(d, sun)) return o;
+                DeckOnRay over;
+                float3 air = UnderDeck(d, Atmosphere(d, sun), sun, true, over);
+                o.rays = RaysShade(d, sun, jitter, air, over.shut);
+                return o;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Trace together"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Trace
+            #pragma multi_compile_fragment _ SKY_ALL
+            #pragma multi_compile_fragment _ SKY_FLASH
+
+            #define CLOUDS_TOGETHER
+            #include "TracedClouds.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Line together"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Line
+            #pragma multi_compile_fragment _ SKY_ALL
+            #pragma multi_compile_fragment _ SKY_FLASH
+
+            #define CLOUDS_TOGETHER
+            #include "HazeRing.hlsl"
             ENDHLSL
         }
     }

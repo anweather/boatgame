@@ -64,7 +64,8 @@ public class CityLandmarksTests
     [Category("Long")]
     [TestCase(2, "cone", 0.15f)]
     [TestCase(5, "cone", 0.25f)]
-    [TestCase(3, "grid", 0.15f)]
+    [TestCase(9, "grid", 0.15f)]
+    [TestCase(10, "grid", 0.15f)]
     [TestCase(26, "stilt", 0.15f)]
     [TestCase(3, "caps", 0.15f)]
     [TestCase(1, "cliff", 0.15f)]
@@ -78,15 +79,15 @@ public class CityLandmarksTests
         string what = $"seed {seed} {which} {plan.name}";
         Assert.IsNotNull(plan.great, $"{what}: its great building");
         Assert.Contains(plan.great, plan.plots, what);
-        Assert.IsTrue(CityLayouts.FrontsRank(plan, plan.great, RoadRank.Major), $"{what}: the great building on a major road");
+        Assert.IsTrue(CityFronting.FrontsRank(plan, plan.great, RoadRank.Major), $"{what}: the great building on a major road");
         var sights = CitySights.Of(shape, plan);
         Assert.IsTrue(sights.views.Exists(v => v.spot == CitySights.Spot.Market && v.Any), $"{what}: a landmark from the market");
         Assert.LessOrEqual(sights.Share(v => !v.Any), blindMost, $"{what}: streets that see no landmark");
         foreach (var p in Seconds(plan))
         {
             string where = $"{what}: the {p.type.name} at {p.at}";
-            Assert.IsTrue(CityLayouts.Fronts(plan, p), $"{where} fronts no street");
-            Assert.IsFalse(CityLayouts.Across(plan, p), $"{where} stands across a street");
+            Assert.IsTrue(CityFronting.Fronts(plan, p), $"{where} fronts no street");
+            Assert.IsFalse(CityPlotRules.Across(plan, p), $"{where} stands across a street");
             foreach (var q in p.Points(CityPlans.Cell, true))
             {
                 Assert.GreaterOrEqual(p.floor + 1e-3f, shape.Height(q), $"{where}: the ground over its floor");

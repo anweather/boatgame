@@ -67,7 +67,7 @@ public class GameSeedCityTests
         var plan = sites.city;
         Assert.AreEqual("Rik", plan.name);
         Assert.AreEqual("bone", plan.theme.id);
-        Assert.AreSame(CityWalls.Bone, plan.wall.style, "the rib wall");
+        Assert.AreSame(CityWallStyles.Bone, plan.wall.style, "the rib wall");
         Assert.IsTrue(plan.wall.Stands);
         Assert.That(plan.wall.gates.Count, Is.GreaterThanOrEqualTo(1));
         Assert.AreEqual(2, plan.wall.towers.Count, "a tower at both flanks");

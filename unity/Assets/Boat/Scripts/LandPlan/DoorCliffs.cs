@@ -18,6 +18,7 @@ public sealed class DoorCliffs : IBrokenRock
     readonly Dictionary<(int, int), List<int>> cubesOver = new();
     readonly Lazy<Dictionary<(int, int), List<Vector3>>> ledges;
     readonly HashSet<Vector3> taken = new();
+    readonly FreshScars scars;
 
     public DoorCliffs(DoorRock rock, float[] heights, int n, float step, float half)
     {
@@ -26,6 +27,7 @@ public sealed class DoorCliffs : IBrokenRock
         this.n = n;
         this.step = step;
         this.half = half;
+        scars = new FreshScars(rock.scars);
         chunks = new DoorChunks(rock);
         Stones = new LooseStones(rock);
         tops = new Tops[rock.cubes.Count];
@@ -122,6 +124,8 @@ public sealed class DoorCliffs : IBrokenRock
 
     public LooseStones Stones { get; }
 
+    public IReadOnlyList<FreshScar> Scars => rock.scars;
+
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)
     {
         solid = null;
@@ -177,8 +181,6 @@ public sealed class DoorCliffs : IBrokenRock
         piece.ground = new CliffPiece.Part { corners = new CliffPiece.Corner[0], tris = new int[0] };
         return piece;
     }
-
-    public CliffPiece.Part Core(CliffKey key) => null;
 
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing()
     {
@@ -257,6 +259,7 @@ public sealed class DoorCliffs : IBrokenRock
 
     public bool Seated(ref Vector3 at)
     {
+        if (scars.Heaped(at.x, at.z)) return false;
         if (!Changed(at.x, at.z)) return true;
         int i = Mathf.FloorToInt(at.x / LedgeWithin), j = Mathf.FloorToInt(at.z / LedgeWithin);
         float least = LedgeWithin * LedgeWithin;

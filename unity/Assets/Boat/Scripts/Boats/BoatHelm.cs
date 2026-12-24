@@ -33,7 +33,8 @@ public sealed class BoatHelm
         var step = boat.Step;
         bool held = false;
         foreach (var c in boat.Crew) held |= c.HasTiller;
-        if (step.HearTheWheel(dt)) boat.Tell(WheelOrders.Said(step.Orders.Order));
+        step.tied = boat.Afloat.TiedTo != null;
+        if (step.HearTheWheel(boat.design, dt)) boat.Tell(step.Orders.Said());
         orderShown = SailOrdered;
         var afloat = boat.Afloat;
         if (step.Orders.CastOffAsked)
@@ -112,6 +113,13 @@ public sealed class BoatHelm
                 Peg(false, "the tiller taken");
                 return;
             }
+        if (PegPlan.OarsTakeIt)
+            foreach (var c in boat.Crew)
+                if (PegPlan.SteeredFromTheOars(c.OarPort, c.OarStarboard))
+                {
+                    Peg(false, "steered from the oars");
+                    return;
+                }
         var here = boat.transform;
         if (!pegByWheel && GameClock.Time >= pegLookAt)
         {

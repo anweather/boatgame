@@ -7,7 +7,6 @@ public class IceBrashDrawn : MonoBehaviour
     public Shader shader;
 
     static readonly int CalvedId = Shader.PropertyToID("_IceCalved");
-    static readonly int CalvedSinceId = Shader.PropertyToID("_IceCalvedSince");
 
     Mesh mesh;
     MeshRenderer shown;

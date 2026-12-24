@@ -65,6 +65,9 @@
     "askAgain": "Ask again at {mark}.",
     "here": ["Here. You are at it."],
     "wayFar": ["{place} is {bearing}{past}. {time}."],
+    "shore": "{W}. You will see {S}.",
+    "shoreWaits": "When it is light, {w}. You will see {S}.",
+    "shoreEcho": "Somebody should go and look.",
     "unknown": ["I have not been there."],
     "weather": {
       "fair": ["A good day."],

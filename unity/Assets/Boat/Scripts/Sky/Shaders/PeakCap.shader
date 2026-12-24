@@ -1,8 +1,8 @@
-// The cloud cap on an island's peak and its stream downwind (B148), as the same soft stuff as the fair sky's banks (with -cloud-fluff, in
-// place of FarCap's solid heaps, whose own outlines showed as scribbled loops; ForestBeacon draws the one or the other): a heap a seventh
-// the size of the sky's banks (CapScale: the heaps' own body and edge, HeapStuff, read in a world seven times as large), a dome over the
-// peak trailing downwind and parting into shreds, marched through a box round it, lit as the heaps are, drawn at the depth where the look
-// enters it, so nearer land hides it by the depth test and the peak stands in it (no read of the screen, D20), and thinned by the air.
+// The cloud that stands on an island's peak (B148, #1689; drawn by ForestBeacon with the sky's looks, FarCap's solid heaps without them): one thin cloud
+// born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
+// (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
+// near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
+// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20).
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -28,26 +28,36 @@ Shader "Boat/Peak Cap"
 
             float4 _PeakCap, _PeakCapAt, _PeakCapWay, _PeakCapReach;
 
-            static const float CapScale = 7.0, CapNear = 4.0, CapThick = 1.0, CapEnds = 0.02, CapTailWide = 0.7, CapTailTall = 0.5, CapParts = 0.8, CapUnder = 0.25;
-            static const float CapFine = 11.0, CapFineFar = 0.004, CapStride = 3.0, CapRimKept = 0.35, CapUnderCast = 0.92, CapLitThrough = 0.3, CapBegins = 0.8;
-            static const float CapPulled = 0.998;
-            static const float3 CapSkyUnderCast = float3(0.6, 0.5, 0.36);
-            static const int CapSteps = 110, CapSunSteps = 5;
+            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02, CapUnder = 0.6, CapHighest = 1.2, CapFound = 0.985;
+            static const float CapTailWide = 1.3, CapPours = 0.55, CapPouredBy = 0.4, CapTorn = 0.34, CapTornLee = 1.0, CapLeast = 0.03, CapWhole = 0.4;
+            static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03, CapMeetsGround = 18.0;
+            static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
+            static const float3 CapGrey = float3(0.84, 0.98, 1.2);
+            static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
+            static const int CapSteps = 64, CapSunSteps = 3;
+
+            TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
+            float4 _PeakCapGroundAt;
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 trueWS : TEXCOORD0;
-                nointerpolation float4 light : TEXCOORD1;
+                nointerpolation float cast : TEXCOORD1;
             };
+
+            float CapUnderCast()
+            {
+                float whole;
+                return CastShare(_PeakCapAt.xz, whole);
+            }
 
             Varyings Vert(float4 positionOS : POSITION)
             {
                 Varyings o;
                 o.trueWS = TransformObjectToWorld(positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
-                float whole, cast = CastShare(_PeakCapAt.xz, whole);
-                o.light = 1.0 - float4(CapSkyUnderCast, CapUnderCast) * cast;
+                o.cast = CapUnderCast();
                 return o;
             }
 
@@ -65,36 +75,50 @@ Shader "Boat/Peak Cap"
             {
                 local = 1.0;
                 float wide = _PeakCapWay.z, tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w);
-                if (q.y < -CapUnder * tall || q.y > tall * 1.5 || q.z < -wide || q.z > _PeakCapAt.w) return 0.0;
+                if (q.z < -wide || q.z > _PeakCapAt.w) return 0.0;
+                float before = min(q.z, 0.0) / wide, poured = q.y + tall * (CapPours * smoothstep(0.0, CapPouredBy, tail) + 0.45 * before * before);
+                if (abs(q.x) > wide * (1.0 + CapTailWide * tail) || poured > tall * CapHighest || poured < -CapUnder * tall) return 0.0;
                 float2 flowed = CapFlowed(q).xz;
-                float bend = (CapBroad(flowed, 3600.0, 0.31) - 0.5) * 2.0, heaps = smoothstep(0.3, 0.7, CapBroad(flowed, 1200.0, 0.67));
-                float across = (q.x - bend * wide * 1.2 * tail) / (wide * lerp(1.0, CapTailWide, tail) * (0.7 + 0.5 * heaps));
-                float before = q.z < 0.0 ? q.z / wide : 0.0;
+                float bend = (CapBroad(flowed, 2600.0, 0.31) - 0.5);
+                float across = (q.x - bend * wide * tail) / (wide * lerp(1.0, CapTailWide, tail));
                 float round = saturate(1.0 - across * across - before * before);
                 if (round <= 0.0) return 0.0;
                 round = sqrt(round);
-                float lumps = CapBroad(flowed, 600.0, 0.13) - 0.5;
-                float top = tall * (0.1 + 0.9 * round * sqrt(round)) * (1.0 + lumps * 0.5) * lerp(1.0, CapTailTall, tail) * lerp(lerp(0.75, 0.35, tail), 1.35, heaps);
-                float h = q.y / top;
+                float lumps = CapBroad(flowed, 520.0, 0.13), torn = CapBroad(flowed + q.y * 0.6, 300.0, 0.57);
+                float top = tall * (0.25 + 0.75 * round) * (0.75 + 0.6 * lumps) * lerp(1.0, 0.45, smoothstep(0.0, 0.6, tail));
+                float h = poured / top;
                 if (h >= 1.0) return 0.0;
                 local = saturate(h);
-                return round * (1.0 - local * local * local) * smoothstep(-CapUnder * tall, 0.15 * tall, q.y + lumps * 0.5 * tall)
-                    * (1.0 - smoothstep(0.15, 1.0, tail + (0.5 - heaps) * CapParts)) * lerp(0.8, 1.15, _PeakCap.x);
+                float whole = round * (1.0 - local * local) * smoothstep(-CapUnder * tall, 0.1 * tall, poured);
+                return saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail)) + CapWhole * (1.0 - tail) * whole);
+            }
+
+            float CapStuff(float tail)
+            {
+                return CapDense * _CloudDensity * (1.0 - CapTailThin * tail);
+            }
+
+            float CapGround(float3 q, float3 aside, float3 along)
+            {
+                if (_PeakCapGroundAt.z <= 0.0) return 1.0;
+                float2 xz = _PeakCapAt.xz + aside.xz * q.x + along.xz * q.z;
+                float ground = SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r;
+                return saturate((q.y + _PeakCapAt.y - ground) / CapMeetsGround);
             }
 
             float CapToSun(float3 q, float3 toSun)
             {
-                float depth = 0.0, step = 60.0 / CapScale, t = 0.0;
+                float depth = 0.0, step = CapSunFirst, t = 0.0;
                 [loop] for (int j = 0; j < CapSunSteps; j++)
                 {
-                    t += step;
                     float local;
-                    float3 at = q + toSun * t;
+                    float3 at = q + toSun * (t + step * 0.5);
                     float envelope = CapEnvelope(at, local);
-                    if (envelope >= 0.03) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step;
-                    step *= 1.9;
+                    if (envelope >= CapLeast) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
+                    t += step;
+                    step *= CapSunGrows;
                 }
-                return depth * CapScale * _CloudDensity * CapThick;
+                return depth;
             }
 
             float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
@@ -104,35 +128,25 @@ Shader "Boat/Peak Cap"
                 return l;
             }
 
-            float3 CapLit(float y, float3 d, float3 sun, float mu, float od, float local, float4 shaded)
+            float3 CapLit(float y, float3 d, float3 sun, float mu, float od, float local, float cast)
             {
                 float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45), body = lerp(1.0, LowSunBody, RaysShown(sun));
-                float low = 1.0 - smoothstep(0.1, 0.35, sun.y), high = smoothstep(0.3, 0.7, sun.y);
-                float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu), rimLobe = rim > 0.0 ? RimComesIn() * GlowLeaves() * CapRimKept * _CloudRim.z * Phase(mu, _CloudRim.y)
-                    * smoothstep(0.2, 0.5, mu) : 0.0;
-                od *= 1.0 + FluffShade * smoothstep(0.3, 1.5, od);
-                od = lerp(od, min(od, FluffNoonDeepest), high);
-                od *= 1.0 + FluffLowShade * low * smoothstep(0.15, 1.0, od);
-                float kept = 1.0 - (1.0 - RimBodyKept) * rim;
-                od *= 1.0 + RimDeepens * rim;
-                float gold = _CloudGold.x, front = FacesTheSun(mu) * gold, skyKept = lerp(1.0, lerp(_CloudGold.y, FrontSkyKept, front), gold);
-                float sunlit = lerp(max(exp(-od), FluffFloor * exp(-0.22 * od) * body * kept * lerp(1.0, _CloudGold.y, gold)), GoldInFront(od), front) * phase + rimLobe * exp(-_CloudRim.w * od);
-                float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
-                float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5))
-                    * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)) * (0.45 + 0.55 * exp(-0.1 * od)) * lerp(0.5, 1.0, _SunDim);
-                ambient *= (SeaValleyDark + (1.0 - SeaValleyDark) * saturate(local * SeaValleyRise)) * skyKept * shaded.rgb;
-                float3 sunHere = Golden(SunAt(y, sun), gold, front) * shaded.a;
+                float high = smoothstep(0.3, 0.7, sun.y), rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu);
+                float rimLobe = rim > 0.0 ? RimComesIn() * GlowLeaves() * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
+                od = lerp(od, min(od, FluffNoonDeepest), high) * (1.0 + CapDeepens * rim);
+                float kept = 1.0 - (1.0 - RimBodyKept) * rim, gold = _CloudGold.x, front = FacesTheSun(mu) * gold, skyKept = lerp(1.0, lerp(CapSkyKept, FrontSkyKept, front), gold);
+                float sunlit = lerp(max(exp(-od), FluffFloor * exp(-0.22 * od) * body * kept), GoldInFront(od), front) * phase + rimLobe * exp(-_CloudRim.w * od);
+                float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * CapSeeps;
+                float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(0.3 + local)) * lerp(CapFootShade, 1.0, saturate(local * 1.4))
+                    * (0.6 + 0.4 * exp(-0.3 * od)) * lerp(0.5, 1.0, _SunDim) * skyKept;
+                float3 sunAtIt = SunAt(y, sun), sunHere = Golden(sunAtIt, gold, front);
                 float neutral = FluffTopWhite * high;
                 sunHere = lerp(sunHere, dot(sunHere, Luminance709), neutral);
                 ambient = lerp(ambient, dot(ambient, Luminance709) * FluffShadeTint, neutral);
                 float3 l = GoldHeld(sunHere * _CloudLight * (sunlit + seep * body * skyKept) + ambient, gold, front);
-                float3 least = _AmbientTop * FluffShadeFloor;
-                l += least * saturate(1.0 - dot(l, Luminance709) / max(dot(least, Luminance709) * 3.0, 1e-4));
-                l *= lerp(lerp(FluffBaseTint, FluffBaseLowTint, low), 1.0, smoothstep(0.0, FluffGradeTop, local));
                 l *= 1.0 + GatherTopLift * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y);
-                float against = saturate(_CloudRim.x) * gold * smoothstep(0.3, 0.8, mu) * smoothstep(FarHeapSunGone, FarHeapSunSets, sun.y) * GlowLeaves();
-                [branch] if (against > 0.0) l = lerp(l, FarHeapLight(float3(0.0, y, 0.0), sun, mu, exp(-CapLitThrough * od)) * shaded.a, against);
-                return l;
+                float3 grey = dot(_AmbientTop, Luminance709) * CapGrey * lerp(CapGreyFoot, CapGreyCrown, saturate(local + 0.4 * exp(-0.5 * od)));
+                return lerp(l, grey, cast);
             }
 
             half4 Frag(Varyings i, out float depth : SV_Depth) : SV_Target
@@ -149,8 +163,9 @@ Shader "Boat/Peak Cap"
                 float start = max(max(near.x, max(near.y, near.z)), 0.0);
                 float end = min(far.x, min(far.y, far.z)), begins = -1.0;
                 if (end <= start) return 0.0;
-                float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.6)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
-                float3 light = 0.0;
+                float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
+                float3 light = 0.0, last = 0.0;
+                bool lit = false;
                 float first = t;
                 int close = 0;
                 [loop] for (int k = 0; k < CapSteps; k++)
@@ -159,7 +174,7 @@ Shader "Boat/Peak Cap"
                     float local;
                     float3 q = o + l * t;
                     float envelope = CapEnvelope(q, local);
-                    [branch] if (envelope < 0.03)
+                    [branch] if (envelope < CapLeast)
                     {
                         t += close > 0 ? fine : fine * CapStride;
                         close--;
@@ -172,15 +187,21 @@ Shader "Boat/Peak Cap"
                         continue;
                     }
                     close = (int)CapStride;
-                    float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear);
+                    float ground = CapGround(q, aside, along);
+                    if (ground <= 0.0) break;
+                    float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * ground;
                     [branch] if (dens > 0.001)
                     {
-                        float tr = exp(-dens * _CloudDensity * CapThick * CapScale * fine);
-                        float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);
-                        float3 lit = CapLit(y, d, sun, mu, od, local, i.light);
-                        light += transmit * (1.0 - tr) * CapLateLit(lit, y, d, sun, mu, t, od, local, dens, i.light.a);
+                        float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine), share = transmit * (1.0 - tr);
+                        [branch] if (!lit || share >= CapLightLeast)
+                        {
+                            float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);
+                            last = CapLateLit(CapLit(y, d, sun, mu, od, local, i.cast), y, d, sun, mu, t, od, local, dens, 1.0 - i.cast);
+                            lit = true;
+                        }
+                        light += share * last;
                         transmit *= tr;
-                        if (begins < 0.0 && transmit < CapBegins) begins = t;
+                        if (begins < 0.0 && transmit < CapFound) begins = t;
                     }
                     t += fine;
                 }

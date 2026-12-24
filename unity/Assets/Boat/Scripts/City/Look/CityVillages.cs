@@ -30,7 +30,7 @@ public static class CityVillages
             foreach (var part in v.parts)
             {
                 float reach = Mathf.Max(part.frontage, part.depth) * 0.5f;
-                if (OnAWay(ways, part.at, reach))
+                if (CityWaysClear.OnAny(ways, part.at, reach))
                 {
                     said.offWays++;
                     continue;
@@ -54,7 +54,7 @@ public static class CityVillages
                     {
                         var recipe = BoneVillage.Piece(plan.theme.id, part, v.seed);
                         if (recipe == null) continue;
-                        Stand(blocks, ground, recipe, part.at, part.front);
+                        blocks.Stand(recipe, part.at, Mathf.Max(ground(part.at), 0f), part.front, ground);
                         said.pieces++;
                         break;
                     }
@@ -64,29 +64,5 @@ public static class CityVillages
             said.laid.Add((v.at, v.layout, v.mirrored, homes));
         }
         return said;
-    }
-
-    static bool OnAWay(List<Way> ways, Vector2 p, float reach)
-    {
-        foreach (var w in ways)
-        {
-            var pts = w.points;
-            for (int i = 1; i < pts.Count; i++)
-            {
-                var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
-                var b = new Vector2(pts[i].x, pts[i].z);
-                if (BoneVillage.Segment(p, a, b) < w.halfWidth + reach + 0.5f) return true;
-            }
-        }
-        return false;
-    }
-
-    static void Stand(CityBlocks blocks, System.Func<Vector2, float> ground, KitRecipe recipe, Vector2 at, Vector2 front)
-    {
-        var side = new Vector2(front.y, -front.x);
-        var corner = at + side * (recipe.frontage * 0.5f) + front * (recipe.depth * 0.5f);
-        var c = new Vector3(corner.x, Mathf.Max(ground(at), 0f), corner.y);
-        blocks.kits.Add(new CityBlocks.Laid(recipe, c, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
-        blocks.carried += CityBlocks.CarryDown(recipe, c, front, false, ground);
     }
 }

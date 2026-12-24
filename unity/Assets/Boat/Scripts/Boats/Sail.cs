@@ -29,6 +29,8 @@ public class Sail
     public float set = 1f;
     public bool Spilled;
     public bool SheetParted;
+    public bool Flaps;
+    public const float FlapDrag = 0.1f;
 
     public float Boom { get; private set; }
     public float AngleOfAttack { get; private set; }
@@ -73,6 +75,13 @@ public class Sail
         area *= keep;
         wholeArea *= keep;
         Burnt = share;
+    }
+
+    public void NewCloth(float whole, bool mastUp)
+    {
+        Burnt = 0f;
+        if (Split) wholeArea = whole;
+        else if (mastUp) area = whole;
     }
 
     public void Square()
@@ -136,6 +145,9 @@ public class Sail
         {
             AngleOfAttack = 0f;
             Force = Carried = Vector3.zero;
+            if (!Flaps) return;
+            Force = Carried = body.TransformDirection(local) * (0.5f * AirDensity * local.magnitude * area * set * FlapDrag);
+            body.AddForceAtPosition(Force, at);
             return;
         }
 

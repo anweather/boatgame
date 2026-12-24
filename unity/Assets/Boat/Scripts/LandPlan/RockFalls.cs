@@ -40,7 +40,7 @@ public sealed class RockFalls
     readonly Func<Vector3, float> old;
     readonly Func<Vector3, bool> spared;
     readonly float[] weak;
-    readonly float crest, foot;
+    readonly float foot;
     readonly Vector3[] middles;
     readonly bool rooted;
     readonly float[] summed;
@@ -74,7 +74,7 @@ public sealed class RockFalls
             rock[l] = Mathf.Max(rock[l], 0.002f * volume);
             float below = lip(middle) - middle.y, stretch = RockNoise.Rough(middle.x + 0.6f * middle.z, middle.y * 0.8f, 34f, 3, tree.seed * 7 + 5);
             weak[l] = Mathf.Exp(-2.1f * stretch) * (0.45f + 0.55f * Mathf.Clamp01((below - 1f) / 9f)) * (0.55f + 0.45f * Mathf.Clamp01((middle.y - foot) / 9f)) * tree.kind.holds * (0.35f + 0.65f * tree.Hardness(tree.Bed(l)));
-            leans[l] = Sides(l, body);
+            leans[l] = Sides(body);
         });
         leant = new List<int>[n];
         for (int l = 0; l < n; l++) leant[l] = none;
@@ -105,7 +105,7 @@ public sealed class RockFalls
         return within / (float)all;
     }
 
-    RockLean[] Sides(int leaf, ConvexRock body)
+    RockLean[] Sides(ConvexRock body)
     {
         var some = new List<RockLean>();
         for (int f = 0; f < body.rings.Count; f++)

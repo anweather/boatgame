@@ -11,18 +11,20 @@ public static class HomeScene
 
     public static GroundPalette Palette(IslandPlan plan) => IslandPlantsStep.Home(plan) ? GroundPalette.HomePlanted : GroundPalette.For(plan.kind);
 
-    static void Began(int seed, bool plants, out IslandPlan plan)
+    static void Began(int seed, bool plants, bool made, out IslandPlan plan)
     {
         HomePlanted.RoostsOf = Colony.RoostsOf;
         IslandWorld.Current.PlantHome(plants);
-        HomeVillageLaid.Made = true;
+        HomeVillageLaid.Made = made;
         HomeVillageLaid.Fill();
         plan = IslandPlan.Home(seed);
     }
 
-    public static List<Stand> Raised(int seed, bool plants, out IslandPlan plan, out RaisedIsland island)
+    public static List<Stand> Raised(int seed, bool plants, out IslandPlan plan, out RaisedIsland island) => Raised(seed, plants, true, out plan, out island);
+
+    public static List<Stand> Raised(int seed, bool plants, bool village, out IslandPlan plan, out RaisedIsland island)
     {
-        Began(seed, plants, out plan);
+        Began(seed, plants, village, out plan);
         island = new RaisedIsland(plan, seed);
         List<ForestTrees.Tree> trees = null;
         foreach (var step in RaisingStep.ByMake)
@@ -38,7 +40,7 @@ public static class HomeScene
         foreach (var kind in (trees ?? new List<ForestTrees.Tree>()).GroupBy(t => t.kind))
         {
             bool low = ForestTrees.Low(kind.Key);
-            var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f };
+            var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest };
             foreach (var t in kind)
             {
                 ForestShapes.Stand(t, Vector2.zero, out var at, out var turn, out var size);

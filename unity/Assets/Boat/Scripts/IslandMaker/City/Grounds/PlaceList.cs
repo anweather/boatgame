@@ -167,11 +167,14 @@ public static class PlaceList
         NearVillageMade.Places,
         PeakDrawn.Places,
         PeakHangingGround.Places,
+        WayUpGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);
 
     public static IEnumerable<string> Keys => All.Where(p => p.ready()).Select(p => p.key);
+
+    public static void Hand(MadePlace place) => byKey[place.key] = place;
 
     public static MadePlace Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
 

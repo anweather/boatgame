@@ -172,7 +172,7 @@ public sealed class CoastalTestGround : ITestGround
 
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
-        var l = CoastalGround.Look(x, z, CoastalGround.At(x, z), slope, hollow);
+        var l = CoastalCovers.Look(x, z, CoastalGround.At(x, z), slope, hollow);
         float wetSand = l.sand * Mathf.Clamp01(l.wet * 1.4f) * 0.6f, wetStone = (l.rock + l.shingle) * l.wet * 0.35f;
         float weed = l.rock * l.weed;
         float duneSand = l.dune * 0.45f;

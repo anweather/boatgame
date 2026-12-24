@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 // How open the ground is to the sky (experiment #1536), the half Unity holds: each island's openness map kept as a texture and handed to its ground, its rocks and its grass, whose shaders (Land.shader, Grass.shader, SkyOpen.hlsl) take the sky's light by it; the switch and making the map are SkyOpenStepMade.cs.
@@ -11,16 +12,16 @@ public sealed partial class SkyOpenStep : RaisingStep
 
     static readonly int OpenId = Shader.PropertyToID("_SkyOpen"), RectId = Shader.PropertyToID("_SkyOpenRect");
 
-    public override void Raise(RaisedIsland island)
+    public override IEnumerable RaiseInParts(RaisedIsland island)
     {
-        if (!On) return;
+        var turn = InParts.Turn();
+        if (!On) yield break;
         var g = island.Of<Made>();
         var map = g.map;
-        if (map == null) return;
+        if (map == null) yield break;
         g.map = null;
         g.open = RaisedIsland.Map("Sky openness", map.width, map.height, TextureFormat.R8);
-        g.open.SetPixelData(map.open, 0);
-        g.open.Apply(false, true);
+        foreach (var _ in InParts.Filled(g.open, map.open, turn)) yield return null;
         g.rect = map.Rect;
         Shade(island.Shading, g);
         var block = new MaterialPropertyBlock();

@@ -139,10 +139,10 @@ public class TerraceStairFitCityTests
         }
         Assert.IsEmpty(plan.stairs.Intersect(plan.cutBack));
         foreach (var t in plan.cutBack)
-            Assert.IsFalse(plan.quayLandings.Any(l => (l - new Vector2(t.top.x, t.top.z)).magnitude < StreetBeds.LandingOn), $"{plan.name}'s {t.street.name}: a quay landing left on its cut end");
+            Assert.IsFalse(plan.quayLandings.Any(l => (l - new Vector2(t.top.x, t.top.z)).magnitude < StreetBedLaying.LandingOn), $"{plan.name}'s {t.street.name}: a quay landing left on its cut end");
         foreach (var m in plan.toTheQuay) CollectionAssert.Contains(plan.quayLandings, m.to, $"{plan.name}: a landing moved to the quay");
         foreach (var m in plan.landingsOff)
-            Assert.Less(plan.quayLandings.Select(l => (l - m.nearest).magnitude).Append((plan.quay - m.nearest).magnitude).Min(), CityLayouts.LandingApart, $"{plan.name}: a landing taken off though the nearest point of the quay had none within {CityLayouts.LandingApart} m");
+            Assert.Less(plan.quayLandings.Select(l => (l - m.nearest).magnitude).Append((plan.quay - m.nearest).magnitude).Min(), CityLandings.LandingApart, $"{plan.name}: a landing taken off though the nearest point of the quay had none within {CityLandings.LandingApart} m");
         foreach (var t in plan.stairs.Where(t => t.carriedFrom != null))
         {
             var from = t.carriedFrom.Value;

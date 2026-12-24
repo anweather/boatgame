@@ -1,25 +1,19 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the hands on what they carry ashore with two players (B217; tools/make/net.mjs <folder> 100 local ashore), on both copies (-net-test-ashore-hands; NetSession adds it). Both begin wrecked on the starting island. The joiner takes up, in turn, a log of the raft (both hands), the sandcastle mould by the wreck (the left hand) and the raft's mast (both hands), and with each stands, then walks inland and stops; the host stands 3 m off watching it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner carries and how far each holding wrist is from the drawn thing's surface, on its own body (the joiner) or the body it sees (the host); with -net-film the host saves a picture of each.
-public class NetAshoreHandsTest : MonoBehaviour
+public class NetAshoreHandsTest : NetSteps
 {
+    protected override string Says => "NET HANDS the joiner ";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-ashore-hands", go => go.AddComponent<NetAshoreHandsTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-ashore-hands", go => go.AddComponent<NetAshoreHandsTest>());
 
     const float From = 20f, Each = 12f;
 
-    float stepAt;
     double nextLog;
-    int step;
     float watchedAt = -100f;
     readonly System.Collections.Generic.HashSet<string> pictured = new();
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {
@@ -27,16 +21,15 @@ public class NetAshoreHandsTest : MonoBehaviour
         var cast = Castaway.Instance;
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
-        if (Net == null || !Net.IsListening || cast == null || s == null || things == null || !cast.Begun || cast.Waiting) return;
+        if (!InSession || cast == null || s == null || things == null || !cast.Begun || cast.Waiting) return;
         if (Net.IsServer)
         {
             Host(s, things);
             return;
         }
         if (!Net.IsConnectedClient) return;
-        if (GameClock.Now >= nextLog && GameClock.Time > From && s.Robot != null)
+        if (GameClock.Time > From && s.Robot != null && Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var held = Held(things, LooseThings.Me);
             if (held != null) Log("joiner", Name(held), Gap(held, s.Robot.GripAt(0)), Gap(held, s.Robot.GripAt(1)), OneHand(held));
         }
@@ -57,7 +50,7 @@ public class NetAshoreHandsTest : MonoBehaviour
             if (toward.magnitude > 4.5f || toward.magnitude < 2f)
             {
                 var away = o.Feet - (toward.sqrMagnitude > 1e-4f ? toward.normalized : Vector3.forward) * 3f;
-                away.y = Ground(away);
+                away.y = RunPlaces.Ground(away);
                 s.Strand(away, Mathf.Atan2(o.Feet.x - away.x, o.Feet.z - away.z) * Mathf.Rad2Deg);
             }
             s.TestLook(() => o.Eyes - Vector3.up * 0.6f);
@@ -65,17 +58,15 @@ public class NetAshoreHandsTest : MonoBehaviour
         var held = Held(things, (int)o.OwnerClientId);
         if (held == null || o.Robot == null) return;
         string name = Name(held);
-        if (GameClock.Now >= nextLog)
+        if (Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log("host", name, Gap(held, o.Robot.GripAt(0)), Gap(held, o.Robot.GripAt(1)), OneHand(held));
         }
         if (!pictured.Contains(name) && GameClock.Time - held.Taken > 5f)
         {
             pictured.Add(name);
-            var film = Film();
-            if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, "host-sees-the-joiner-carry-" + name + ".png"));
-            Debug.Log("NET HANDS a picture: host-sees-the-joiner-carry-" + name + (film != null ? "" : " (no film folder)"));
+            RunFilm.Take("host-sees-the-joiner-carry-" + name + ".png");
+            Debug.Log("NET HANDS a picture: host-sees-the-joiner-carry-" + name + RunFilm.NoFolder);
         }
     }
 
@@ -103,10 +94,10 @@ public class NetAshoreHandsTest : MonoBehaviour
                 int index = Part(cast, thing == 0 ? (int)LooseKind.Log : (int)LooseKind.Mast);
                 if (index < 0) { Next(Each, "finds no " + (thing == 0 ? "log" : "mast") + " lying"); step += 4; return; }
                 var p = (Vector3)cast.PartPlace(index);
-                var inland = Flat(cast.Camp - p).normalized;
+                var inland = RunPlaces.Flat(cast.Camp - p).normalized;
                 var feet = p + inland * 1.5f;
-                feet.y = Ground(feet) + 0.05f;
-                s.Strand(feet, Yaw(-inland));
+                feet.y = RunPlaces.Ground(feet) + 0.05f;
+                s.Strand(feet, RunPlaces.Yaw(-inland));
                 s.TestLook(() => (Vector3)cast.PartPlace(index));
                 Next(1f, "stands by the raft's " + (thing == 0 ? "log" : "mast"));
                 return;
@@ -116,7 +107,7 @@ public class NetAshoreHandsTest : MonoBehaviour
                 return;
             case 2:
                 {
-                    var away = Flat(cast.Camp - s.transform.position).normalized;
+                    var away = RunPlaces.Flat(cast.Camp - s.transform.position).normalized;
                     if (thing != 1) s.TestLookAndHold(() => s.view.transform.position + away * 20f);
                     else s.TestLook(() => s.view.transform.position + away * 20f);
                     s.TestMove(new Vector2(0f, 1f));
@@ -134,13 +125,6 @@ public class NetAshoreHandsTest : MonoBehaviour
                 Next(2f, "lets it go");
                 return;
         }
-    }
-
-    void Next(float wait, string said)
-    {
-        stepAt = GameClock.Time + wait;
-        step++;
-        Debug.Log("NET HANDS the joiner " + said);
     }
 
     static Loose Held(LooseThings things, int who)
@@ -186,19 +170,6 @@ public class NetAshoreHandsTest : MonoBehaviour
         return -1;
     }
 
-    static float Ground(Vector3 p) => Islands.Instance != null ? Islands.Instance.HeightAt(new Vector2(p.x, p.z)) : -100f;
-
-    static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-
-    static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
-
     static void Log(string who, string held, string left, string right, bool oneHand) =>
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDS clock={0:0.0} {1} has the joiner holding {2}: its hands {3} and {4} m from their grips", System.Math.Round(GameClock.Now * 2.0) / 2.0, who, held, left, oneHand ? "-" : right));
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-    }
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDS clock={0:0.0} {1} has the joiner holding {2}: its hands {3} and {4} m from their grips", ToHalfSecond, who, held, left, oneHand ? "-" : right));
 }

@@ -21,7 +21,7 @@ public enum RuinSign
 
 public static class RuiningStorm
 {
-    public const float Size = 1f, Speed = 10f, RainFrom = 600f, VeilStays = 150f, WindSpeed = 35f, SwellRises = 600f, SwellFrom = 0.45f, SwellStays = 1200f, SwellSource = 60000f, SwellGrowsFrom = 40000f, BirdsStayDays = 1f, WallSeenFrom = 600f, WallWholeFrom = 300f, WallTall = 1500f, RainSheet = 0.85f, RoundTheEye = 0.7f;
+    public const float Size = 1f, Speed = 10f, RainFrom = 600f, VeilStays = 150f, WindSpeed = 35f, SwellRises = 600f, SwellFrom = 0.45f, SwellStays = 1200f, SwellSource = 60000f, SwellGrowsFrom = 40000f, MendedIn = 520f, BirdsStayDays = 1f, WallSeenFrom = 600f, WallWholeFrom = 300f, WallTall = 1500f, RainSheet = 0.85f, RoundTheEye = 0.7f;
     public const int Key = 0x30000001;
     public const float OwnVeilLead = 740f;
     static readonly float[] leads = { 1f, 0.8f, 0.6f, 0.5f, 0.4f, 0.2f };
@@ -98,6 +98,8 @@ public static class RuiningStorm
         if (!Begun(pace)) pace[RuinDay] = (float)(System.Math.Max(world, 1.0) / pace.DaySeconds);
         return pace;
     }
+
+    public static PaceSettings BeginAfterAny(int seed, PaceSettings pace, double world) => Begin(pace, StormsAtHome.BeginsAfter(seed, pace, world, MendedIn));
 
     public static RuinSaved Saved(PaceSettings pace, string village = null) => new() { day = pace[RuinDay], signDays = pace[RuinSignDays], shape = ShapeOf(pace), village = village ?? "" };
 

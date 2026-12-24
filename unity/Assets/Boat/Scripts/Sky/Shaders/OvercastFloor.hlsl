@@ -103,8 +103,17 @@ FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
     float2 bent = FloorBent(q);
     float flat = max(length(sun.xz), 1e-3), reach = 70.0 + dist * 0.004;
     float2 way = sun.xz / flat, aside = float2(-way.y, way.x);
-    float slope = (FloorNear(bent - way * reach, dist) - FloorNear(bent + way * reach, dist)) / (2.0 * reach);
-    float across = (FloorNear(bent - aside * reach, dist) - FloorNear(bent + aside * reach, dist)) / (2.0 * reach);
+    float slope = 0.0, across = 0.0, hidden = 0.0;
+    [loop] for (int k = 0; k < 6; k++)
+    {
+        float side = k % 2 == 0 ? 1.0 : -1.0, away = 400.0 + (k - 4) * 800.0;
+        float high = FloorNear(bent + (k < 4 ? (k < 2 ? way : aside) * (-side * reach) : way * away), dist);
+        if (k < 2) slope += side * high;
+        else if (k < 4) across += side * high;
+        else hidden = max(hidden, (high - up) / away - sun.y / flat);
+    }
+    slope /= 2.0 * reach;
+    across /= 2.0 * reach;
     float facing = (slope * flat + sun.y) / sqrt(1.0 + slope * slope + across * across);
     FloorForm form;
     form.facing = facing;
@@ -112,12 +121,6 @@ FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
     form.puff = FloorPuff(q, dist);
     form.relief = form.puff - FloorPuff(q + sun * lerp(28.0, 80.0, smoothstep(500.0, 6000.0, dist)), dist);
     form.high = saturate((up + FloorSunk - FloorLowest) / FloorTall);
-    float hidden = 0.0;
-    [unroll] for (int k = 0; k < 2; k++)
-    {
-        float away = 400.0 + k * 800.0;
-        hidden = max(hidden, (FloorNear(bent + way * away, dist) - up) / away - sun.y / flat);
-    }
     form.open = 1.0 - smoothstep(0.0, 0.5, hidden);
     return form;
 }

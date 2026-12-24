@@ -44,6 +44,7 @@ assembly Boat.Player      Scripts/Play/         player planfaces
 assembly Boat.Sound       Scripts/Sound/        sound
 assembly Boat.Menu        Scripts/Menu/         menu -Boat.Net
 assembly Boat.Net         Scripts/Net/          net +Boat.Menu
+assembly Boat.Crossing    Scripts/Crossing/     crossing +Boat.MadeIslands
 assembly Boat.Measure     Scripts/Measure/      measure
 assembly Boat.NetRuns     Scripts/Net/Runs/     +*
 assembly Assembly-CSharp  -                     +*

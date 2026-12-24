@@ -24,12 +24,8 @@ public class CityLamps : MonoBehaviour
     MeshRenderer flamesDrawn, pointsDrawn;
     float nextPosts, litNow = -1f;
     bool shownNow = true;
-
-    public int Posts => posts.Count;
     public int PostsLit { get; private set; }
     public int PostLightsOn { get; private set; }
-
-    public int Count => lamps.Count;
     public bool Lit { get; private set; }
     public CityNight Night { get; private set; } = CityNights.Unlit;
 

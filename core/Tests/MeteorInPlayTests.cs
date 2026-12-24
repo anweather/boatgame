@@ -71,15 +71,15 @@ public class MeteorInPlayTests
         Assert.AreEqual(0f, CalvingSlab.Freshness(CalvingSlab.Fresh));
         var c = new IceCalving.Calving { stretch = 3, k = 7 };
         Assert.AreEqual((3L << 32) ^ 7, CalvingSlab.KeyOf(c));
-        var outward = new float[IceWall.Rows];
-        var up = new float[IceWall.Rows];
-        for (int i = 0; i < IceWall.Rows; i++)
+        var outward = new float[IceStrip.Rows];
+        var up = new float[IceStrip.Rows];
+        for (int i = 0; i < IceStrip.Rows; i++)
         {
             outward[i] = i;
             up[i] = i * 10f;
         }
         Assert.AreEqual(2.5f, CalvingSlab.OutwardAt(outward, up, 25f), 1e-5f);
-        Assert.AreEqual(outward[IceWall.FaceRowsTop], CalvingSlab.OutwardAt(outward, up, 1e6f));
+        Assert.AreEqual(outward[IceStrip.FaceRowsTop], CalvingSlab.OutwardAt(outward, up, 1e6f));
         var s = new CalvingShown { plan = new IceCalving.Calving { at = 100.0 }, falls = 2f };
         Assert.AreEqual(609L, CalvingSlab.RingTick(s, Tps), "its ring at four fifths of its fall");
     }

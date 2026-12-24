@@ -48,7 +48,7 @@ public class KitSheetTests
         foreach (string look in looks)
             for (int i = 0; i < 40; i++)
             {
-                var painting = KitPaintings.Of(look);
+                var painting = KitPaintings.Of(look) ?? KitGrain.Of(look);
                 int x = i * 37 % (painting?.width ?? 1), y = i * 53 % (painting?.height ?? 1);
                 var uv = painting == null ? Vector2.zero : new Vector2((x + 0.5f) / painting.width, (y + 0.5f) / painting.height);
                 var at = sheet.At(look, uv, 0);

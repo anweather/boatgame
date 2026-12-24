@@ -35,13 +35,14 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool Weathers => true;
 
-    protected virtual HomeStormDue DueNow(int world, int day, double now, PaceSettings pace, bool boatOut) => VillageStormWatch.Due(world, day, now, pace, boatOut);
+    protected virtual HomeStormDue DueNow(int world, int day, double now, PaceSettings pace, bool boatOut, HomeVillageRuin great) => VillageStormWatch.Due(world, day, now, pace, boatOut, great);
 
     sealed class Made
     {
         public LiveVillage alive;
         public Dictionary<string, PersonShape> far, near;
         public Dictionary<string, CrowdBake> bakes;
+        public Dictionary<string, CrowdPacked> packed;
         public PersonActing acting;
         public PeopleRows rows;
         public int day, stamp;
@@ -80,11 +81,13 @@ public class VillagePeople : MonoBehaviour
     readonly WayPlayersNear near = new();
     float last = float.NaN;
     bool makesWay;
+    readonly Dictionary<int, float> struck = new();
     int seed;
     Vector2 centre;
 
     void Start()
     {
+        gameObject.AddComponent<WaterCallsShown>().letters = talkLetters;
         if (!Wanted)
         {
             enabled = false;
@@ -105,10 +108,13 @@ public class VillagePeople : MonoBehaviour
         foreach (var b in bodiesNear.Values) b.Dispose();
         bodiesNear.Clear();
         if (unpainted != null) Destroy(unpainted);
+        if (living != null) global::Living.Gone(living);
         Gone();
     }
 
     protected virtual void Gone() { }
+
+    LivingVillage living;
 
     protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
 
@@ -117,6 +123,9 @@ public class VillagePeople : MonoBehaviour
     protected virtual bool Talks => CommandLine.Has(VillageTalk.Flag);
 
     protected virtual void Before(LiveVillage village, float t) { }
+
+    protected float ArmOff(int person) => made == null ? 0f : ShowsTheWay.ArmOff(made.acting, made.alive.life.people[person].frame);
+
     protected virtual bool Shares => false;
 
     protected virtual Vector2 Middle => Vector2.zero;
@@ -175,10 +184,10 @@ public class VillagePeople : MonoBehaviour
 
     void Begin(int day)
     {
-        (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
-        string people = rows.text, pictures = parts.text, frames = bodies.text;
         var was = made ?? (Shares ? stock : null);
-        bool own = made != null;
+        bool own = made != null, first = was == null, undrawn = drawn == null, wet = GetsWet;
+        string people = first ? rows.text : null, pictures = first ? parts.text : null, frames = own ? null : bodies.text;
+        (string name, byte[] data)[] m = first ? Read(moves) : null, c = first ? Read(crowd) : null, w = first ? Read(whole) : null;
         int world = seed, stamp = Stamp;
         bool ways = makesWay && Weathers;
         Dawns(GameClock.World, Hour(GameClock.World));
@@ -205,7 +214,7 @@ public class VillagePeople : MonoBehaviour
             if (was != null)
             {
                 var again = Through(Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm));
-                return Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, far = was.far, near = was.near, bakes = Baked(own || acts == null ? was.bakes : new(), again, was.acting, acts), acting = was.acting, rows = was.rows, day = day, stamp = stamp }));
+                return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, far = was.far, near = was.near, bakes = Baked(own || acts == null ? was.bakes : new(), again, was.acting, acts), acting = was.acting, rows = was.rows, day = day, stamp = stamp })));
             }
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);
@@ -215,9 +224,40 @@ public class VillagePeople : MonoBehaviour
             o.alive = Through(Living(world, o.rows, PersonFrame.Read(frames), day, sky, names, storm));
             foreach (var p in o.alive.life.people)
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
-            return Weathered(world, day, pace, weather, Ways(ways, null, o));
+            return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, null, o)));
         }
         making = Shares ? LowWork.Run(Make) : Task.Run(Make);
+    }
+
+    static Made Packed(bool undrawn, bool wet, Made o)
+    {
+        var people = o.alive.life.people;
+        if (undrawn) o.packed = CrowdPacked.All(o.far, o.rows, people.ConvertAll(p => p.row), wet);
+        foreach (var p in people) VillagerMeshes.Pack(o.near[p.row.model], p.frame);
+        return o;
+    }
+
+    public const string Turn = "VillagePeople.Hand";
+    const double HandsFor = 0.001;
+
+    void HandOver()
+    {
+        if (!drawn.Waits && !VillagerMeshes.Waits) return;
+        if (GameClock.Scripted)
+        {
+            while (drawn.Waits) drawn.Step();
+            return;
+        }
+        if (!FrameShare.Now.Begin(Turn, GameClock.Frame, GameClock.WorkerSeconds)) return;
+        double from = GameClock.WorkerSeconds;
+        using (Cost.Of(Turn))
+            do
+            {
+                if (drawn.Waits) drawn.Step();
+                else VillagerMeshes.Step();
+            }
+            while ((drawn.Waits || VillagerMeshes.Waits) && GameClock.WorkerSeconds - from < HandsFor && FrameShare.Now.Left(GameClock.WorkerSeconds));
+        FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
     static Made Weathered(int world, int day, PaceSettings pace, bool on, Made o)
@@ -250,7 +290,8 @@ public class VillagePeople : MonoBehaviour
         var pace = Pace.Settings;
         int of = seed;
         bool boatOut = VillageStormWatch.BoatOut(made.alive);
-        asking = LowWork.Run(() => DueNow(of, day, world, pace, boatOut));
+        var great = StormHere?.ruin;
+        asking = LowWork.Run(() => DueNow(of, day, world, pace, boatOut, great));
     }
 
     static Made Ways(bool on, WayGround ground, Made o)
@@ -306,6 +347,33 @@ public class VillagePeople : MonoBehaviour
                 made.talk.Aside(i, sorry[(people[i].index * 7 + (int)(t / SaysAgain)) % sorry.Length], t, me.transform.position);
             }
         SolidFolk.Stand(this, solid, solidFaces);
+    }
+
+    readonly HashSet<int> stormSaid = new();
+    float stormSaidOf = float.NaN, stormSaidAt;
+    const float StormSaysEvery = 5f;
+
+    void StormAsks(float t, List<LivePerson> people)
+    {
+        var me = Crews.Here;
+        if (made.talk == null || me == null || me.Aboard || me.Swimming || made.alive.Due is not { company: true } storm) return;
+        if (storm.comes != stormSaidOf)
+        {
+            stormSaid.Clear();
+            (stormSaidOf, stormSaidAt) = (storm.comes, float.NegativeInfinity);
+        }
+        if (t - stormSaidAt < StormSaysEvery && t >= stormSaidAt) return;
+        var state = storm.At(t);
+        for (int i = 0; i < people.Count; i++)
+        {
+            if (!now[i].seen || (now[i].at - me.transform.position).magnitude > StormSays.Within) continue;
+            int line = StormSays.Next(people[i].index, state, StormAtHomeInPlay.LiesLow, stormSaid);
+            if (line < 0) continue;
+            stormSaid.Add(line);
+            stormSaidAt = t;
+            made.talk.Aside(i, StormSays.Lines[line].words, t, me.transform.position);
+            return;
+        }
     }
 
     FaceNear FaceOf(int i, LivePerson who)
@@ -383,13 +451,24 @@ public class VillagePeople : MonoBehaviour
             made.stools = Stools(made.alive.life);
             making = null;
             OnLaid(made.alive);
+            if (NewSounds.Ears)
+            {
+                global::Living.Gone(living);
+                living = LivingVillage.Of(made.alive);
+                var talk = made.talk;
+                if (talk != null) living.busy = i => talk.shown.Talks(i);
+                global::Living.Laid(living);
+            }
             centre = made.alive.middle;
-            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people, GetsWet);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.packed, made.bakes, made.alive.life.people, GetsWet);
+            made.packed = null;
+            foreach (var p in made.alive.life.people) VillagerMeshes.Ready(p.row.model);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
         }
         var cam = Camera.main;
         if (made == null || cam == null) return;
+        HandOver();
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
         if (day != made.day) t = Late(made.alive, t, day - made.day);
@@ -426,6 +505,14 @@ public class VillagePeople : MonoBehaviour
         return n;
     }
 
+    void Strikes(int person, in LiveNow n, Vector3 eye)
+    {
+        if (!n.seen || n.act == null || n.act.thing != PersonThing.Mallet) return;
+        float was = struck.TryGetValue(person, out float then) ? then : float.MaxValue;
+        struck[person] = n.actTime;
+        if (ActsHeard.Strikes(n.act, was, n.actTime, out int nth)) HeardHere.Play(ActsHeard.Blow(seed, person, nth, n.at, n.Turned), eye);
+    }
+
     void Everybody(Vector3 eye, float t)
     {
         var people = made.alive.life.people;
@@ -435,12 +522,17 @@ public class VillagePeople : MonoBehaviour
         {
             var n = NowOf(p, t, eye);
             now.Add(n);
+            if (n.seen && n.walks) Walkers.Is(p.index, n.at);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
+            Strikes(p.index, n, eye);
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
         MakeWay(t, people, eye);
         Solid(t, people);
+        living?.Stands(now, t);
+        StormAsks(t, people);
         var levels = LevelsOf(metres);
+        bool bodied = false;
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
@@ -448,6 +540,11 @@ public class VillagePeople : MonoBehaviour
         for (int i = 0; i < people.Count; i++)
         {
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
+            if (near && !bodiesNear.ContainsKey(i))
+            {
+                near = (GameClock.Scripted || !bodied) && VillagerMeshes.Wanted(people[i].row.model, GameClock.Scripted);
+                bodied |= near;
+            }
             if (bodiesNear.TryGetValue(i, out var body)) body.Show(near);
             if (!now[i].seen || levels[i] == CrowdLevel.None) continue;
             bool hat = made.alive.hats[i] && t < made.alive.SecondsAt(17f);
@@ -463,7 +560,7 @@ public class VillagePeople : MonoBehaviour
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
             }
-            else if (levels[i] == CrowdLevel.Baked)
+            else if (levels[i] is CrowdLevel.Baked or CrowdLevel.Whole && drawn.Whole(i))
             {
                 shownBaked++;
                 drawn.Person(i, now[i], hat);

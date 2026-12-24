@@ -117,7 +117,7 @@ public class ShipClimbTests
         float Horizon(float h) => Mathf.Sqrt(2f * r * h + h * h);
         float nestEye = ShipPlan.NestFloor + ShipPlan.Eye - ShipPlan.Waterline, deckEye = ShipPlan.MainDeck + ShipPlan.Eye - ShipPlan.Waterline;
         TestContext.Out?.WriteLine($"the eye in the crow's nest {nestEye:0.0} m over the sea (on the main deck {deckEye:0.0}); the horizon {Horizon(nestEye) / 1000f:0.0} km off ({Horizon(deckEye) / 1000f:0.0} from the deck); a 10 m palm's top seen to {(Horizon(nestEye) + Horizon(10f)) / 1000f:0.0} km ({(Horizon(deckEye) + Horizon(10f)) / 1000f:0.0} from the deck), on the {WorldShapes.NewGameKm:0} km world");
-        Assert.That(nestEye, Is.InRange(14f, 16f));
-        Assert.That(Horizon(nestEye), Is.GreaterThan(Horizon(deckEye) * 1.8f), "the horizon nearly twice as far");
+        Assert.That(nestEye, Is.InRange(21f, 23f));
+        Assert.That(Horizon(nestEye), Is.GreaterThan(Horizon(deckEye) * 2.2f), "the horizon more than twice as far");
     }
 }

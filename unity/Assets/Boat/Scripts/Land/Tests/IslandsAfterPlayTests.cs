@@ -9,11 +9,11 @@ public class IslandsAfterPlayTests
         var was = IslandWorld.Use(new IslandWorld());
         try
         {
-            IslandWorld.Current.Options = IslandWorld.Current.Options.WithEveningDoor(true);
+            IslandWorld.Current.Options = IslandWorld.Current.Options.WithCayMade(true);
             IslandsAfterPlay.AfterPlay(UnityEditor.PlayModeStateChange.ExitingPlayMode);
-            Assert.IsTrue(IslandWorld.Current.Options.eveningDoor, "as the game set it while the game ends");
+            Assert.IsTrue(IslandWorld.Current.Options.cayMade, "as the game set it while the game ends");
             IslandsAfterPlay.AfterPlay(UnityEditor.PlayModeStateChange.EnteredEditMode);
-            Assert.IsFalse(IslandWorld.Current.Options.eveningDoor, "back in the Editor, a fresh world");
+            Assert.IsFalse(IslandWorld.Current.Options.cayMade, "back in the Editor, a fresh world");
         }
         finally
         {

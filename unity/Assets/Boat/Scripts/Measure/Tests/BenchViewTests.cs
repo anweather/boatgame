@@ -12,10 +12,10 @@ public class BenchViewTests
     {
         if (v.place != null)
         {
-            BenchViews.Place(v.place, Seed, out var at, out _, out _);
+            BenchPlaces.Place(v.place, Seed, out var at, out _, out _);
             return new Vector2(at.x, at.z);
         }
-        return BenchViews.Over(v, Seed);
+        return BenchPlaces.Over(v, Seed);
     }
 
     static WeatherCells.Systems Held(BenchView v)
@@ -30,13 +30,13 @@ public class BenchViewTests
     [Test]
     public void TheForestViewsStandOnTheForestIslandWhereverItLies()
     {
-        var middle = BenchViews.ForestMiddle(Seed);
+        var middle = BenchPlaces.ForestMiddle(Seed);
         foreach (var name in new[] { "forest-under", "forest-sea", "cliff-storm" })
         {
             var eye = Eye(Named(name));
-            Assert.That((eye - middle).magnitude, Is.LessThan(BenchViews.ForestReach + 200f), $"{name} stands {(eye - middle).magnitude:0} m from the forest island's middle");
+            Assert.That((eye - middle).magnitude, Is.LessThan(BenchPlaces.ForestReach + 200f), $"{name} stands {(eye - middle).magnitude:0} m from the forest island's middle");
         }
-        Assert.That(BenchViews.ForestGround(Eye(Named("forest-under")), Seed), Is.GreaterThan(0f), "forest-under is not over the forest island's land");
+        Assert.That(BenchPlaces.ForestGround(Eye(Named("forest-under")), Seed), Is.GreaterThan(0f), "forest-under is not over the forest island's land");
     }
 
     static string Sampled(BenchView v, Vector2 drift)

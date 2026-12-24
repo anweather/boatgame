@@ -87,12 +87,6 @@ public sealed class ChalkQuarterPlan
 
     Near At(float x, float z) => Cells[Mathf.Clamp((int)(z / Cell), 0, Across - 1) * Across + Mathf.Clamp((int)(x / Cell), 0, Across - 1)];
 
-    static float Ease(float t)
-    {
-        t = Mathf.Clamp01(t);
-        return t * t * (3f - 2f * t);
-    }
-
     public static float Outside(SettlementBuilding b, Vector2 p)
     {
         var d = p - b.at;
@@ -115,8 +109,6 @@ public sealed class ChalkQuarterPlan
         return (best, out_);
     }
 
-    public static bool OutOfDoors(ChalkRank rank) => rank == ChalkRank.Path;
-
     public float Worked(float x, float z, float bare)
     {
         if (x < 0f || z < 0f || x > ChalkQuarterGround.Span || z > ChalkQuarterGround.Span || bare < -0.02f) return bare;
@@ -127,23 +119,23 @@ public sealed class ChalkQuarterPlan
         if (near.bank.Count > 0)
         {
             var (off, out_) = Bank(near, p);
-            h += BankHigh * Ease((BankHalf + 1.2f - off) / 2.4f);
-            if (out_) h -= DitchDeep * Ease((DitchHalf + 1f - Mathf.Abs(off - DitchOff)) / 1.8f);
+            h += BankHigh * EasedShare.Smooth((BankHalf + 1.2f - off) / 2.4f);
+            if (out_) h -= DitchDeep * EasedShare.Smooth((DitchHalf + 1f - Mathf.Abs(off - DitchOff)) / 1.8f);
         }
-        foreach (var s in near.greens) h = Mathf.Lerp(h, s.Level(p), 1f - Ease((s.Off(p) + 0.5f) / 4f));
+        foreach (var s in near.greens) h = Mathf.Lerp(h, s.Level(p), 1f - EasedShare.Smooth((s.Off(p) + 0.5f) / 4f));
         float inside = float.MaxValue, floor = 0f;
         foreach (var b in near.buildings)
         {
             float o = Outside(b, p);
             if (o < inside) (inside, floor) = (o, b.floor);
         }
-        if (inside < 3.6f) h = Mathf.Lerp(h, floor - 0.12f, 1f - Ease((inside - 0.5f) / 3.1f));
+        if (inside < 3.6f) h = Mathf.Lerp(h, floor - 0.12f, 1f - EasedShare.Smooth((inside - 0.5f) / 3.1f));
         ChalkWay on = null;
         float level = 0f, best = float.MaxValue;
         void Lay()
         {
             if (on == null) return;
-            float w = 1f - Ease((best - on.half - 0.35f) / (on.rank is ChalkRank.Main or ChalkRank.Quay ? 3.6f : 2f));
+            float w = 1f - EasedShare.Smooth((best - on.half - 0.35f) / (on.rank is ChalkRank.Main or ChalkRank.Quay ? 3.6f : 2f));
             h = Mathf.Lerp(h, level, w);
         }
         foreach (var (w, i) in near.ways)
@@ -157,7 +149,7 @@ public sealed class ChalkQuarterPlan
             if (d < best) (best, level) = (d, Mathf.Lerp(w.level[i - 1], w.level[i], t));
         }
         Lay();
-        foreach (var s in near.squares) h = Mathf.Lerp(h, s.Level(p), 1f - Ease((s.Off(p) + 0.4f) / 3f));
+        foreach (var s in near.squares) h = Mathf.Lerp(h, s.Level(p), 1f - EasedShare.Smooth((s.Off(p) + 0.4f) / 3f));
         return inside < -0.06f ? Mathf.Min(h, floor - 0.12f) : h;
     }
 

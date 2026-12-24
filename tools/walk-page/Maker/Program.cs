@@ -377,7 +377,8 @@ public static partial class Program
         Took("the ground");
 
         int Of(string name) => parts.FindIndex(p => p.name == name);
-        var peak = key == PeakHanging.Key ? Peak.Told(folder, Of("the basket"), Of("the barrel")) : null;
+        object peak = key == PeakHanging.Key ? Peak.Told(folder, Of("the basket"), Of("the barrel")) : null;
+        if (key == global::WayUp.Key) peak = Wayside.Told(folder, Of("the basket"));
         if (peak != null) Took("the peak's rock");
 
         object vista = null;

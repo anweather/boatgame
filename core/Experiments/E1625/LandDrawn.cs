@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -236,6 +237,7 @@ public sealed class LandDrawn
     {
         foreach (var s in land.streams)
         {
+            if (rock != null) break;
             int before = -1;
             for (int k = 0; k < s.line.Count; k++)
             {
@@ -253,6 +255,11 @@ public sealed class LandDrawn
                 before = a;
             }
         }
+        if (rock != null)
+        {
+            WaterFollowed();
+            return;
+        }
         foreach (var l in land.pools)
         {
             int middle = Vertex(new Vector3(l.at.x, l.level, l.at.y), Vector3.up, 0f, Water), first = -1, last = -1;
@@ -266,6 +273,33 @@ public sealed class LandDrawn
             }
         }
         foreach (var f in land.falls) Fell(f);
+    }
+
+    FallingWater falling;
+
+    void WaterFollowed()
+    {
+        const float Step = 4f;
+        int n = Mathf.RoundToInt(2f * EveningDoorPlace.Half / Step) + 1;
+        var heights = new float[n * n];
+        Parallel.For(0, heights.Length, k => heights[k] = Drawn(new Vector2(k % n * Step - EveningDoorPlace.Half, k / n * Step - EveningDoorPlace.Half), Step));
+        var cliffs = new DoorCliffs(rock, heights, n, Step, EveningDoorPlace.Half);
+        falling = FallingWater.Of(DoorFallWater.Place(), (x, z, from) => cliffs.TopAt(x, z, from));
+        Console.WriteLine($"falling: {falling.strands.Count} strands, {falling.struck.Count} times struck, lands at {falling.lands}, {falling.seconds:0.00} s in the air, {falling.highest:0.0} s from the lip; triangles {falling.falling.tris.Count / 3} strands, {falling.mist.tris.Count / 3} mist, {falling.pool.tris.Count / 3} water");
+    }
+
+    static void Piece(string folder, string name, FallPiece piece)
+    {
+        var all = new float[piece.corners.Count * 14];
+        for (int k = 0; k < piece.corners.Count; k++)
+        {
+            var c = piece.corners[k];
+            new[] { c.at.x + Centre.x, c.at.y, c.at.z + Centre.y, c.run.x, c.run.y, c.run.z, c.along.x, c.along.y, c.along.z, c.along.w, c.own.x, c.own.y, c.own.z, c.own.w }.CopyTo(all, k * 14);
+        }
+        Raw(Path.Combine(folder, $"falls-{name}-vertices.bin"), all);
+        var bytes = new byte[piece.tris.Count * 4];
+        Buffer.BlockCopy(piece.tris.ToArray(), 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(Path.Combine(folder, $"falls-{name}-triangles.bin"), bytes);
     }
 
     void Fell(Fall f)
@@ -349,7 +383,7 @@ public sealed class LandDrawn
         foreach (var g in land.Key == "door" ? DoorHome.Grows(land, lived) : Woods.Of(land))
         {
             var p = new Vector2(g.foot.x, g.foot.z);
-            if (!Shown(p, 20f) || Rocky(p)) continue;
+            if (!Shown(p, 20f) || Rocky(p) || rock != null && !DoorFall.Grows(p)) continue;
             float off = (g.foot - eye).magnitude, far = off / Mathf.Max(g.high, 3f);
             if (off < 2.2f + 0.12f * g.high) continue;
             Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant));
@@ -367,7 +401,7 @@ public sealed class LandDrawn
             }
         if (eye.y > 60f + land.Height(flat) || (flat.magnitude > SongIsland.HalfSide)) return;
         foreach (var g in Woods.Under(land, flat, toward))
-            if (!Rocky(new Vector2(g.foot.x, g.foot.z)) && (lived == null || lived.Wild(new Vector2(g.foot.x, g.foot.z)))) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
+            if (!Rocky(new Vector2(g.foot.x, g.foot.z)) && (rock == null || DoorFall.Grows(new Vector2(g.foot.x, g.foot.z))) && (lived == null || lived.Wild(new Vector2(g.foot.x, g.foot.z)))) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
         Blades();
     }
 
@@ -563,8 +597,15 @@ public sealed class LandDrawn
         Raw(Path.Combine(folder, "bed.f32"), Laid(cells));
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+        if (falling != null)
+        {
+            Piece(folder, "pool", falling.pool);
+            Piece(folder, "strands", falling.falling);
+            Piece(folder, "mist", falling.mist);
+        }
+        string falls = falling == null ? "" : $" \"falls\": {{ \"pool\": {falling.pool.tris.Count}, \"strands\": {falling.falling.tris.Count}, \"mist\": {falling.mist.tris.Count} }}, \"fallsFacing\": [{N(DoorFall.Out.x)}, {N(DoorFall.Out.y)}, 0, 0], \"fallsShade\": [{string.Join(", ", falling.shade.Select(N))}],";
         string C(Color c) => $"[{N(c.r)}, {N(c.g)}, {N(c.b)}, 1]";
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(land.Stone.r)}, {N(land.Stone.g)}, {N(land.Stone.b)}, {N(land.Clinging)}], \"stoneDark\": {C(land.StoneDark)}, \"fire\": [{N(Centre.x + fire.x)}, {N(fire.y + 0.7f)}, {N(Centre.y + fire.z)}, {(lived != null ? 1 : 0)}] }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{{falls} \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(land.Stone.r)}, {N(land.Stone.g)}, {N(land.Stone.b)}, {N(land.Clinging)}], \"stoneDark\": {C(land.StoneDark)}, \"fire\": [{N(Centre.x + fire.x)}, {N(fire.y + 0.7f)}, {N(Centre.y + fire.z)}, {(lived != null ? 1 : 0)}] }}\n");
     }
 
     void Pictures(string folder, out int mips)

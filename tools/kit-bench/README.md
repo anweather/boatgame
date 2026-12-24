@@ -44,7 +44,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
 - `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
   that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
-- `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed. `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.
+- `--shade-light` the shadows thrown by the light shapes the game lays for that eye (`ShadeCells`, #1647), the things themselves as ever.
+- `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed, each painting by itself, as a kept town is drawn; `BENCH_SHEET=1` draws it from its one sheet (up to a gigabyte a picture). `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.
 - `--in "a building's name"` a room: eye, `--at` and figures in the building's own frame (x along its front, up from its floor, z
   back). Several joined by `+` stand side by side, cut open. `--cut 2.3`: nothing higher over each floor.
 - `--hour dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6: the place's own people then. In the home village they are its real
@@ -137,6 +138,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |
 | the village landing at its new home, and the first night | `they-land/film.mjs` |
+| the crew's ship on the slip and her launch | `ship-on-the-slip/views.json` (keys `slip-<keel, ribs, planks, deck, whole>-<eighths done>`, `slip-launch` with `--time`: `Meshes/SlipScene.cs`) and its `film.mjs` |
 | the crew's raft | `raft-made/views.json`, for `raft.mjs`: its own form, a view its steps, sea, light and who is aboard |
 | every place, a picture each | `city-from-ground/all-places.json` |
 

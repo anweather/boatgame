@@ -1,6 +1,6 @@
 // Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--looks (the colours alone laid anew in the places already in the made page)] [--out folder].
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -115,7 +115,7 @@ export async function packet(folder, place) {
   const tinted = facts.looks.map((l) => place.looks?.[l.name]);
   facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
   for (const l of facts.paint?.looks ?? []) for (const [k, v] of Object.entries(place.softens ?? {})) if (new RegExp(`^(${k})$`).test(facts.lookNames[l.look])) l.much = -v;
-  Object.assign(facts, { ...(place.grains ? { grains: place.grains } : {}), name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null, cloths: place.cloths ?? null, trims: place.trims ?? null });
+  Object.assign(facts, { ...(place.grains ? { grains: place.grains } : {}), name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, heaven: place.heaven ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null, cloths: place.cloths ?? null, trims: place.trims ?? null, hoursSaid: place.hoursSaid ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   const told = place.told && existsSync(join(here, place.told, 'flora.json')) ? join(here, place.told) : null;
   if (place.key === 'the-cay') {
@@ -129,7 +129,7 @@ export async function packet(folder, place) {
   }
   const worn = place.told && existsSync(join(here, place.told, 'gorge.json')) ? join(here, place.told) : null, laterOn = [];
   if (facts.peak) {
-    facts.gorge = { ...JSON.parse(readFileSync(join(folder, 'rock.json'), 'utf8')), stone: place.stone, nearer: 1.2 };
+    facts.gorge = { ...JSON.parse(readFileSync(join(folder, 'rock.json'), 'utf8')), stone: place.stone, nearer: place.key === 'the-way-up' ? 1 : 1.2 };
     facts.nights = true;
   }
   if (worn) {
@@ -209,7 +209,7 @@ async function main() {
   mkdirSync(join(out, 'people'), { recursive: true });
   copyFileSync(join(here, 'pictures/who.jpg'), join(out, 'who.jpg'));
   for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
-  for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
+  cpSync(join(here, 'page'), out, { recursive: true });
   const said = [];
   for (const place of list.places) {
     const folder = join(here, 'build', place.key), to = join(out, place.key);

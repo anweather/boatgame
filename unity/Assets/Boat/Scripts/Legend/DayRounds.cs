@@ -10,6 +10,14 @@ public sealed class DayRounds
     {
         public Trail trail;
         public double leaves, arrives;
+        public float[] beside;
+
+        public readonly float Beside(float part)
+        {
+            float at = Mathf.Clamp01(part) * (beside.Length - 1);
+            int k = Mathf.Min(beside.Length - 2, (int)at);
+            return Mathf.Lerp(beside[k], beside[k + 1], at - k);
+        }
     }
 
     public struct Moment

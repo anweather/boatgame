@@ -132,12 +132,13 @@ public static class CliffsKept
             foreach (var p in s.at) line.Add(new Vector3(p.x - plan.centre.x, 0f, p.y - plan.centre.y));
             Line(line, 5f, Round);
         }
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++)
-            {
-                var at = new Vector2(i * step - half, j * step - half);
-                if (plan.Grown.KeptWeight(at + plan.centre) < 1f) Round(at, step * 0.75f, WayFades);
-            }
+        var kepts = new bool[n * n];
+        LowWork.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++) kepts[j * n + i] = plan.Grown.KeptWeight(new Vector2(i * step - half, j * step - half) + plan.centre) < 1f;
+        });
+        for (int k = 0; k < kepts.Length; k++)
+            if (kepts[k]) Round(new Vector2(k % n * step - half, k / n * step - half), step * 0.75f, WayFades);
         return kept;
     }
 

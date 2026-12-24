@@ -1,6 +1,7 @@
 // Far heaps against a low sun (#1492, only with -cloud-gold and -cloud-rim both on, never from above the clouds): how near its sunward outline a
 // point is picks dark body, fringe or gold side, in place of the march toward the sun. The air before one takes more of it than of an island as
-// far off (FarHeapAir), so what is farther is paler and more golden than what is nearer.
+// far off (FarHeapAir), so what is farther is paler and more golden than what is nearer. With -cloud-fluff alone: the farthest clouds go over
+// wholly into the air (MeltedOnTheLine), and a storm's tower, lit by a high sun, is held under white so its folds show (TowerHeld).
 #ifndef BOAT_FAR_HEAPS
 #define BOAT_FAR_HEAPS
 
@@ -41,18 +42,40 @@ float3 FarHeapWay(float3 d, float3 sun, float mu, out float reach, out float acr
     return normalize(aside * round + float3(0.0, FarHeapUp + 1.0 - round, 0.0));
 }
 
-float3 FarHeapLight(float3 p, float3 sun, float mu, float lit)
+float3 FarHeapLight(float3 c, float mu, float lit)
 {
     float across = smoothstep(0.7, 0.2, mu), bySun = smoothstep(0.93, 0.985, mu);
     float3 fringe = lerp(lerp(FringeFar, FringeRound, smoothstep(0.75, 0.87, mu)), FringeBySun, smoothstep(0.93, 0.98, mu));
     float3 shade = lerp(BodyRound, BodyBySun, smoothstep(0.85, 0.99, mu));
-    float3 c = SunAt(p.y, sun);
     float most = max(c.r, max(c.g, c.b));
     float3 dark = lerp(shade, BodyAcross, across);
     float3 middle = lerp(min(fringe, lerp(FringeDeep, FringeGlow, bySun)), LitAcross * float3(0.36, 0.31, 0.33), across);
     float4 opens = lerp(FarHeapOpens, FarHeapOpensAcross, across);
     float3 seen = lit < opens.y ? lerp(dark, middle, smoothstep(opens.x, opens.y, lit)) : lerp(middle, lerp(fringe, LitAcross, across), smoothstep(opens.z, opens.w, lit));
     return seen * most / (most + FarHeapSunHalf);
+}
+
+static const float LineMeltsFrom = 24000.0, LineMelted = 50000.0, LineTallFrom = 3000.0, LineTallTo = 7000.0, StormyFrom = 0.2, StormyWhole = 0.5;
+static const float TowerFrom = 1800.0, TowerWhole = 5500.0, TowerSunFrom = 0.15, TowerSunWhole = 0.4, TowerBrightest = 2.6, TowerFolds = 1.3, TowerWhite = 2.0, TowerMost = 1.6;
+static const float3 TowerShade = float3(0.86, 0.96, 1.14);
+
+float MeltedOnTheLine(float far, float height, float stormy)
+{
+    if (_CloudFluff <= 0.0 || SeaOfCloudSeen()) return 0.0;
+    return saturate(_CloudFluff) * smoothstep(LineMeltsFrom, LineMelted, far)
+        * (1.0 - smoothstep(LineTallFrom, LineTallTo, height) * smoothstep(StormyFrom, StormyWhole, stormy));
+}
+
+float TowerShare(float height, float storm, float sunY)
+{
+    return saturate(_CloudFluff) * max(smoothstep(StormyFrom, StormyWhole, storm), smoothstep(TowerFrom, TowerWhole, height)) * smoothstep(TowerSunFrom, TowerSunWhole, sunY);
+}
+
+float3 TowerHeld(float3 l)
+{
+    float most = max(max(l.r, max(l.g, l.b)), 1e-4), lit = TowerWhite * pow(most / TowerBrightest, TowerFolds), over = lit / TowerMost;
+    float held = lit / sqrt(sqrt(1.0 + over * over * over * over));
+    return l * (held / most) * lerp(TowerShade, 1.0, saturate(held));
 }
 
 #endif

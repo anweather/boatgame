@@ -1,6 +1,6 @@
 # D32. The world atlas is a chart in a browser (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "let's see what it would take to get a medium fidelity html version of
+**Status:** Accepted (the user, 2026-12-23), proposed 2026-11-23 (the user: "let's see what it would take to get a medium fidelity html version of
 the generated world map")
 
 - **Decision:** `dotnet run --project core/Islands -c Release -- atlas [seed] [folder]` renders every island of a

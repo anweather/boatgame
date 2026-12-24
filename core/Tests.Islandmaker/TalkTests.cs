@@ -53,6 +53,9 @@ public class TalkTests
 
     public static IEnumerable<TalkLine> EveryKind(Person p, TalkTown t, double now)
     {
+        yield return Speech.Shore(p, new ShoreTold { number = 1, at = Vector2.zero, toward = new Vector2(3000f, 4000f), biome = "palms", sign = "a still cloud" }, now, S);
+        yield return Speech.Echo(p, now, S);
+        yield return Speech.Whose(p, "That is Ruma's.", now, S);
         var graph = new StreetGraph(t, S);
         var ask = SomeAsk(t.place);
         yield return Speech.Greeting(p, now, S);
@@ -703,6 +706,7 @@ public class TalkTests
             CollectionAssert.AreEqual(Map(t.GetProperty("by")), v.by, v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("ask")), v.ask, v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("wayFar")), v.wayFar, v.id);
+            Assert.AreEqual((t.GetProperty("shore").GetString(), t.GetProperty("shoreWaits").GetString(), t.GetProperty("shoreEcho").GetString()), (v.shore, v.shoreWaits, v.shoreEcho), v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("never")), v.never, v.id);
             foreach (var w in t.GetProperty("weather").EnumerateObject()) CollectionAssert.AreEqual(List(w.Value), v.weather[w.Name], v.id);
             if (!CityVoices.All.Contains(v)) continue;

@@ -5,10 +5,7 @@ using UnityEngine;
 public class NetMenuHostTest : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-menu-host", go => go.AddComponent<NetMenuHostTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-menu-host", go => go.AddComponent<NetMenuHostTest>());
 
     const float LogEvery = 3f, ShutAfter = 80f;
 

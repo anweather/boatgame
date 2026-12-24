@@ -60,6 +60,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     readonly SeaMemory memory = new();
 
     Mesh mesh;
+    readonly Dictionary<float, Mesh> meshes = new();
+    SeaGridsAhead grids;
     float meshReach = -1f, meshHeight = -1f;
     GameObject surface;
     MeshRenderer surfaceRenderer;
@@ -95,6 +97,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalFloat(PoolCountId, n);
     }
 
+    static class CompiledIn
+    {
+        public static readonly GlobalKeyword AirLooksDrawn = GlobalKeyword.Create(AirLooks.Keyword), FromHigh = GlobalKeyword.Create(SeaFromHigh.Keyword);
+    }
+
+    static readonly int FromHighId = Shader.PropertyToID("_SeaFromHigh");
     readonly int[] farPicked = new int[FarWaves.PickMost];
     readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
@@ -254,6 +262,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
             advancedTo = double.NaN;
         }
         waves.bend = weather.swellHeight > 0.01f && !flat ? bend : null;
+        FindWindShadow(isles.Here ? isles.Seed : seed, view);
     }
     Vector4[] gust => windGusts.waves;
     double gustsAt = double.NaN;
@@ -262,16 +271,18 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     {
         windGusts.Set(seed, now);
         gustsAt = now;
+        BlowWindShadow(now);
     }
 
     public float Gust(Vector3 at)
     {
         double now = GameClock.Now;
         if (now != gustsAt) Gusts(now);
-        return windGusts.At(at, weather.gusts);
+        float open = windGusts.At(at, weather.gusts);
+        return Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open;
     }
 
-    public Vector3 WindAt(Vector3 at) => weather.Wind * Gust(at);
+    public Vector3 WindAt(Vector3 at) => Shadowed ? ShadowedWind(at) : weather.Wind * Gust(at);
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 
@@ -406,6 +417,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalInt(CountId, w.drawn);
         int farCount = FarWaves.Pick(waveA, waveB, w.drawn, Settings.Detail, farPicked);
         FarWaves.Packed(waveA, waveB, farPicked, farCount, farA, farB);
+        var viewer = ViewCamera();
+        float eyeOver = viewer != null ? viewer.transform.position.y - level : 0f;
+        bool fromHigh = SeaFromHigh.Drawn(SeaBlue.Shown, eyeOver);
+        if (fromHigh) farCount = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, GameClock.Now, originX, originZ, farA, farB, farCount);
+        Shader.SetKeyword(CompiledIn.FromHigh, fromHigh);
+        Shader.SetGlobalVector(FromHighId, SeaFromHigh.Packed(SeaBlue.Shown, eyeOver));
         Shader.SetGlobalVectorArray(FarAId, farA);
         Shader.SetGlobalVectorArray(FarBId, farB);
         Shader.SetGlobalVector(FarWavesId, FarWaves.Packed(farCount, true));
@@ -424,6 +441,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);
         Shader.SetGlobalFloat(GustsId, WindGusts.Capped(weather.gusts));
+        PublishWindShadow();
 
         if (detail == null) detail = Detail(seed);
         var toward = SeaDrift.Toward(weather.windToward);
@@ -444,9 +462,27 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalVector(StreakAId, streakA);
         Shader.SetGlobalVector(StreakBId, streakB);
         Shader.SetGlobalFloat(MurkId, SeaDrift.Murk(murk, w.SignificantHeight));
+        LooksDrawn(SeaLooks.Drawn(SeaBlue.Shown, FoamTorn.Switched, SeaGlow.Switched, Sky.MoonSilverStrength));
         Shader.SetGlobalFloat(BlueId, SeaBlue.Shown);
         Shader.SetGlobalVector(BeachId, new Vector4(BeachLook.Shown, 0f, 0f, 0f));
         Shader.SetGlobalVector(GlowId, SeaGlow.Shown(SeaGlow.Switched, SeaGlow.Thickness));
+    }
+
+    [System.NonSerialized] string looksDrawn;
+
+    void LooksDrawn(string asked)
+    {
+        bool air = AirLooks.Drawn(Sky.FogDriftsStrength, UnderwaterClear.Shown);
+        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady, manyStars: ManyStars.Switched);
+        Shader.SetKeyword(CompiledIn.AirLooksDrawn, air);
+        if (looksDrawn == keyword) return;
+        if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);
+        looksDrawn = keyword;
+        foreach (string k in SeaLooks.Every)
+        {
+            if (k == keyword) Shader.EnableKeyword(k);
+            else Shader.DisableKeyword(k);
+        }
     }
 
     static Texture2D Lace(int seed)
@@ -485,7 +521,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         if (cam == null) return;
         var t = cam.transform;
         float height = SeaRings.HeightStep(t.position.y - level, meshHeight), reach = SeaRings.ReachFor(WorldShapes.Now);
-        if (height != meshHeight || reach != meshReach) Rings(reach, height);
+        Rings(reach, height);
         var ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up);
         ahead = ahead.sqrMagnitude > 1e-4f ? ahead.normalized : Vector3.zero;
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
@@ -519,20 +555,30 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     void Rings(float reach, float height)
     {
-        meshReach = reach;
-        meshHeight = height;
-        var (positions, triangles, normals) = SeaRings.Grid(SeaRings.Stops(fineStep, fineHalf, reach, growth, height));
-        var old = mesh;
-        mesh = new Mesh { name = "Sea", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-        mesh.vertices = positions;
-        mesh.normals = normals;
-        mesh.triangles = triangles;
-        mesh.bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f + 2f * WorldShapes.Now.Drop(reach * 1.5f, 0f), reach * 2f));
-        surface.GetComponent<MeshFilter>().sharedMesh = mesh;
-        if (old != null)
+        if (mesh != null && height == meshHeight && reach == meshReach) return;
+        if (reach != meshReach || !meshes.TryGetValue(height, out var next))
         {
+            grids ??= new SeaGridsAhead((far, high) => SeaGridsAhead.Of(fineStep, fineHalf, far, growth, high));
+            if (!grids.Ready(reach, height, mesh == null || !Application.isPlaying, out var grid)) return;
+            if (reach != meshReach) Forget();
+            meshes[height] = next = Meshed(grid, reach);
+        }
+        (mesh, meshReach, meshHeight) = (next, reach, height);
+        surface.GetComponent<MeshFilter>().sharedMesh = mesh;
+    }
+
+    static Mesh Meshed(SeaGridsAhead.Grid grid, float reach) => new()
+    {
+        name = "Sea", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave,
+        vertices = grid.positions, normals = grid.normals, triangles = grid.triangles,
+        bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f + 2f * WorldShapes.Now.Drop(reach * 1.5f, 0f), reach * 2f)),
+    };
+
+    void Forget()
+    {
+        foreach (var old in meshes.Values)
             if (Application.isPlaying) Destroy(old);
             else DestroyImmediate(old);
-        }
+        meshes.Clear();
     }
 }

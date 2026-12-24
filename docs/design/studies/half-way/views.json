@@ -1,0 +1,830 @@
+[
+ {
+  "name": "smoke-12km",
+  "hour": 10,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "smoke from farm chimneys",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "smoke-8km",
+  "hour": 10,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "smoke from farm chimneys",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "smoke-4km",
+  "hour": 10,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "smoke from farm chimneys",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "cloud-12km",
+  "hour": 12,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a still cloud",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "cloud-8km",
+  "hour": 12,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a still cloud",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "cloud-4km",
+  "hour": 12,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a still cloud",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "dust-12km",
+  "hour": 12,
+  "weather": "wind=3.5",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2406,
+  "crossing": {
+   "crossing": "dust on the wind",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "dust-8km",
+  "hour": 12,
+  "weather": "wind=3.5",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2406,
+  "crossing": {
+   "crossing": "dust on the wind",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "dust-4km",
+  "hour": 12,
+  "weather": "wind=3.5",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2406,
+  "crossing": {
+   "crossing": "dust on the wind",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "plume-12km",
+  "hour": 10,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a plume over the horizon",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "plume-8km",
+  "hour": 10,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a plume over the horizon",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "plume-4km",
+  "hour": 10,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a plume over the horizon",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "steam-12km",
+  "hour": 10,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "steam on the horizon",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "steam-8km",
+  "hour": 10,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "steam on the horizon",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "steam-4km",
+  "hour": 10,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "steam on the horizon",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "birds-12km",
+  "hour": 17.6,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "every bird at sea flies here at dusk",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "birds-8km",
+  "hour": 17.6,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "every bird at sea flies here at dusk",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "birds-4km",
+  "hour": 17.6,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "every bird at sea flies here at dusk",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "glow-12km",
+  "hour": 22,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a green glow under the clouds at night",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "glow-8km",
+  "hour": 22,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a green glow under the clouds at night",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "glow-4km",
+  "hour": 22,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a green glow under the clouds at night",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "glints-12km",
+  "hour": 11,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "flashes of sun off the land",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "glints-8km",
+  "hour": 11,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "flashes of sun off the land",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "glints-4km",
+  "hour": 11,
+  "weather": "wind=2",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "flashes of sun off the land",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "spouts-12km",
+  "hour": 10,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "blowholes spouting",
+   "metres": 12000
+  }
+ },
+ {
+  "name": "spouts-8km",
+  "hour": 10,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "blowholes spouting",
+   "metres": 8000
+  }
+ },
+ {
+  "name": "spouts-4km",
+  "hour": 10,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 2,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "blowholes spouting",
+   "metres": 4000
+  }
+ },
+ {
+  "name": "seals-1km-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "seals on a rock",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "seals-200m-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "seals on a rock",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "seals-alongside-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "seals on a rock",
+   "metres": 20,
+   "turn": 40
+  }
+ },
+ {
+  "name": "seals-1km-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "seals on a rock",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "seals-200m-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "seals on a rock",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "seals-alongside-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "seals on a rock",
+   "metres": 20,
+   "turn": 40
+  }
+ },
+ {
+  "name": "mast-1km-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a mast standing out of the water",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "mast-200m-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a mast standing out of the water",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "mast-alongside-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a mast standing out of the water",
+   "metres": 11,
+   "turn": 40
+  }
+ },
+ {
+  "name": "mast-1km-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a mast standing out of the water",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "mast-200m-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a mast standing out of the water",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "mast-alongside-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a mast standing out of the water",
+   "metres": 11,
+   "turn": 40
+  }
+ },
+ {
+  "name": "cask-1km-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a cask with somebody's mark",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "cask-200m-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a cask with somebody's mark",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "cask-alongside-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": -12,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a cask with somebody's mark",
+   "metres": 3.2,
+   "turn": 40
+  }
+ },
+ {
+  "name": "cask-1km-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a cask with somebody's mark",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "cask-200m-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a cask with somebody's mark",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "cask-alongside-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": -12,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "a cask with somebody's mark",
+   "metres": 3.2,
+   "turn": 40
+  }
+ },
+ {
+  "name": "canoe-1km-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "an empty canoe",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "canoe-200m-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "an empty canoe",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "canoe-alongside-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "an empty canoe",
+   "metres": 6,
+   "turn": 40
+  }
+ },
+ {
+  "name": "canoe-1km-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "an empty canoe",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "canoe-200m-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "an empty canoe",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "canoe-alongside-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "an empty canoe",
+   "metres": 6,
+   "turn": 40
+  }
+ },
+ {
+  "name": "gulls-1km-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "gulls over a shoal",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "gulls-200m-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "gulls over a shoal",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "gulls-alongside-noon",
+  "hour": 12,
+  "weather": "wind=3",
+  "yaw": 75,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "gulls over a shoal",
+   "metres": 16,
+   "turn": 40
+  }
+ },
+ {
+  "name": "gulls-1km-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "gulls over a shoal",
+   "metres": 1000,
+   "turn": 40
+  }
+ },
+ {
+  "name": "gulls-200m-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": 0,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "gulls over a shoal",
+   "metres": 200,
+   "turn": 40
+  }
+ },
+ {
+  "name": "gulls-alongside-low",
+  "hour": 17.6,
+  "weather": "wind=3",
+  "yaw": 230,
+  "pitch": -5,
+  "fov": 60,
+  "size": "1280x720",
+  "world": 2400,
+  "crossing": {
+   "crossing": "gulls over a shoal",
+   "metres": 16,
+   "turn": 40
+  }
+ }
+]

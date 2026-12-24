@@ -36,16 +36,6 @@ void main() {
   made = vec4(valid > 0.5 ? mix(before, here, 0.12) : here, 0.0, 1.0);
 }`;
 
-export const Coming = `${Head}
-uniform sampler2D clouds, rays;
-uniform float come;
-layout(location = 0) out vec4 made;
-layout(location = 1) out float shade;
-void main() {
-  made = come > 0.0 ? mix(vec4(0.0, 0.0, 0.0, 1.0), texture(clouds, uv), come) : vec4(0.0, 0.0, 0.0, 1.0);
-  shade = come > 0.0 ? mix(1.0, texture(rays, uv).r, come) : 1.0;
-}`;
-
 export const FarAt = `
 float farAt(sampler2D far, vec2 at) {
   vec2 kept = textureLod(far, at, 0.0).rg;

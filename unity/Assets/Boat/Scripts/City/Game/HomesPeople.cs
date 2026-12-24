@@ -1,18 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of an ordinary island's farmstead, hamlet or small village in the sailing world (HomesAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), read once for every such place. Once a second it is told how far from its landing the nearest boat afloat is; when one of the crew stands by the grown one who came down, what the place knows is said (HomesTalk), once a visit.
+// The people of an ordinary island's farmstead, hamlet or small village in the sailing world (HomesAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), read once for every such place. Once a second it is told how far from its landing the nearest boat afloat is; when one of the crew stands by the grown one who came down, the shore this place knows of and the crew has not walked is told (KnownHere), in this people's own words and with the arm along the way, once a visit and again to a raised hand; asked once more, and where nobody has a shore to tell of, what else the place knows is said (HomesTalk).
 public sealed class HomesPeople : VillagePeople
 {
-    public const float BoatsEvery = 1f, MouthUp = 1.5f, ReadWithin = 9f;
+    public const float BoatsEvery = 1f, MouthUp = 1.5f;
 
     public HomesLaid laid;
     public Vector2 at;
 
+    readonly OneSpeaks speaks = new();
     HomesWalks walks;
-    WordsShown words;
-    TalkShown.Spoken said;
     float nextBoats;
+    bool shoreLast;
 
     public HomesAlive Now { get; private set; }
 
@@ -31,57 +31,54 @@ public sealed class HomesPeople : VillagePeople
     protected override void Before(LiveVillage village, float t)
     {
         Now = (HomesAlive)village;
-        Written(t);
+        speaks.Written(t, talkLetters);
         if (!GameClock.Reached(nextBoats)) return;
         nextBoats = GameClock.Next(BoatsEvery);
         var landing = laid.landing + at;
         float nearest = float.PositiveInfinity;
         foreach (var b in HomesInWorld.Afloat) nearest = Mathf.Min(nearest, Vector2.Distance(b, landing));
         if (Now.Boat(t, nearest)) Debug.Log($"HOMES a boat comes in to {laid.home.name}: {Now.greeters.Count} go down to the landing");
+        if (Now.Teller < 0) return;
+        var told = KnownHere.From?.Invoke(World.Of(Middle));
         foreach (var ear in HomesInWorld.Ears)
         {
+            Shows(told);
             string words = Now.Hears(t, ear);
             if (words == null) continue;
-            var alive = Now;
-            Debug.Log($"HOMES said at {laid.home.name}: {words}");
-            Say(HomesTalk.Line(alive, words, GameClock.World), alive.life.people[alive.Teller], t);
-            break;
-        }
-    }
-
-    Vector3 Mouth(float t) => Now.TellerNow(t).at + Vector3.up * MouthUp;
-
-    void Say(TalkLine line, LivePerson who, float t)
-    {
-        var from = Now;
-        System.Func<Vector3> mouth = () => from.TellerNow(t).at + Vector3.up * MouthUp;
-        HomesTalk.Said?.Invoke(line, who, mouth);
-        if (!CommandLine.Has(VillageTalk.Flag)) return;
-        Hums.Said(TalkHum.Of(line, TalkHum.MouthOf(line.who, who.row)), mouth);
-        var beats = Murmur.Said(line);
-        said = new TalkShown.Spoken { person = Now.Teller, line = line, beats = beats, from = t, seconds = Murmur.Seconds(beats), read = true };
-    }
-
-    void Written(float t)
-    {
-        if (said == null || talkLetters == null || Camera.main == null) return;
-        float shown = TalkShown.StillRead(said, t, false);
-        if (shown <= 0f)
-        {
-            said = null;
-            words?.Dispose();
-            words = null;
+            Say(told, words, t);
             return;
         }
-        words ??= new WordsShown(talkLetters);
-        var eyes = Camera.main.transform;
-        bool near = (Mouth(t) - eyes.position).magnitude < ReadWithin;
-        words.Draw(near ? new[] { (said, shown) } : System.Array.Empty<(TalkShown.Spoken, float)>(), t, _ => Mouth(t), eyes.position, eyes.forward);
+        foreach (var ear in HomesInWorld.Asking)
+        {
+            var next = shoreLast ? null : told;
+            Shows(next);
+            if (!Now.Asked(t, ear)) continue;
+            Say(next, Now.reason.said, t);
+            return;
+        }
+    }
+
+    void Shows(ShoreTold told)
+    {
+        Now.shore = told != null ? Middle + KnownHere.Way(told) : (Vector2?)null;
+        Now.armOff = told != null ? ArmOff(Now.Teller) : 0f;
+    }
+
+    void Say(ShoreTold told, string otherwise, float t)
+    {
+        shoreLast = told != null;
+        string words = told != null ? KnownHere.Words(laid.home.people, told) : otherwise;
+        Debug.Log($"HOMES said at {laid.home.name}: {words}");
+        var from = Now;
+        var who = from.life.people[from.Teller];
+        var line = HomesTalk.Line(from, words, GameClock.World);
+        HomesTalk.Said?.Invoke(line, who, () => from.TellerNow(t).at + Vector3.up * MouthUp);
+        speaks.Says(line, who.row, t, now => from.TellerNow(now).at + Vector3.up * MouthUp);
     }
 
     protected override void OnDestroy()
     {
-        words?.Dispose();
+        speaks.Dispose();
         base.OnDestroy();
     }
 }

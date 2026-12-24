@@ -3,7 +3,7 @@ export function program(gl, { vert, frag }) {
   const p = gl.createProgram();
   for (const [kind, text] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
     const s = gl.createShader(kind);
-    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${text}`);
+    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${gl.airs?.(text) ?? text}`);
     gl.compileShader(s);
     gl.attachShader(p, s);
     p.shaders = [...(p.shaders ?? []), s];

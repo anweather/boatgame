@@ -3,19 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // How a place's parts are laid (#1557): the same drawing told once and laid whole (walls of single stones in uneven lengths, course by course, a ruin's top broken) or plain (the same walls as a few boxes), measured from the place's middle, with the solid boxes a body meets laid beside what is drawn: a wall's columns up to their broken top with its openings left out, a floor's boards, a stair's ramp up the middle of its treads. Nothing here is rolled: every uneven stone comes from the place's seed.
-public readonly struct PlaceOpening
-{
-    public readonly float at, wide, sill, high;
-
-    public PlaceOpening(float at, float wide, float high, float sill = 0f)
-    {
-        this.at = at;
-        this.wide = wide;
-        this.high = high;
-        this.sill = sill;
-    }
-}
-
 public sealed class PlaceMason
 {
     public const float Course = 0.42f, StoneLeast = 0.75f, StoneMost = 1.45f, StubLeast = 0.4f, Below = 0.6f, Uneven = 0.035f, HoldEvery = 1.4f, PlainEvery = 2.8f, RampThick = 0.35f;

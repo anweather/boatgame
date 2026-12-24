@@ -28,12 +28,14 @@ public static class SungLines
         };
     }
 
-    public static float[] Of(SungLine s) => Held(Echoes.In(Echoes.Open, s.how switch
+    public static float[] Of(SungLine s) => NewSounds.Ears ? Truly.Set(Made(s), s.how == SungAs.BreathOnly ? Truly.BreathLufs : Truly.SungLufs) : Held(Made(s));
+
+    static float[] Made(SungLine s) => Echoes.In(Echoes.Open, s.how switch
     {
         SungAs.TheFire => Together(s.line),
         SungAs.BreathOnly => BreathOnly(s.line),
         _ => Alone(s),
-    }));
+    });
 
     public static float PeakOf(float[] made)
     {

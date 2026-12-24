@@ -15,8 +15,9 @@ public class Waterline : MonoBehaviour
     ParticleSystem splash;
     float was = float.NaN, sinceUp = WaterlinePlan.DropsFor;
     uint scatter = 2718281829u;
+    UnderwaterClear.Crossing crossing;
 
-    static readonly int LineId = Shader.PropertyToID("_Waterline"), LookId = Shader.PropertyToID("_WaterlineLook");
+    static readonly int LineId = Shader.PropertyToID("_Waterline"), LookId = Shader.PropertyToID("_WaterlineLook"), UnderLookId = Shader.PropertyToID("_UnderLineLook");
 
     void OnEnable()
     {
@@ -82,6 +83,11 @@ public class Waterline : MonoBehaviour
             was = float.NaN;
             return;
         }
+        if (UnderwaterClear.Shown > 0f)
+        {
+            Clear(cam);
+            return;
+        }
         var eye = cam.transform.position;
         bool dry = Underwater.DryAboard(eye, SeaFaces.Mine);
         float depth = WaterlinePlan.Depth(theSea.HeightAt(eye) - eye.y, dry), here = eye.y + depth;
@@ -97,6 +103,27 @@ public class Waterline : MonoBehaviour
         var slope = dry ? Vector2.zero : WaterlinePlan.Slope(here, theSea.HeightAt(eye + Vector3.right * WaterlinePlan.Step), theSea.HeightAt(eye + Vector3.forward * WaterlinePlan.Step));
         Shader.SetGlobalVector(LineId, new Vector4(here, slope.x, slope.y, under ? 1f : 0f));
         Shader.SetGlobalVector(LookId, new Vector4(WaterlinePlan.Drops(sinceUp), sinceUp, 1f, 0f));
+        Lay(cam);
+    }
+
+    void Clear(Camera cam)
+    {
+        var (water, line) = Underwater.LineFor(cam);
+        int broke = crossing.Step(line.side, water.depth);
+        if (broke != UnderwaterClear.Unbroken) Splash(cam.transform, broke == UnderwaterClear.WentUnder);
+        sinceUp = water.depth > 0f ? WaterlinePlan.DropsFor : broke == UnderwaterClear.CameUp ? 0f : sinceUp + GameClock.StepAtMost(0.05f);
+        if (line.side == UnderwaterClear.Under || line.side == UnderwaterClear.Over && sinceUp >= WaterlinePlan.DropsFor)
+        {
+            Hide();
+            return;
+        }
+        Shader.SetGlobalVector(UnderLookId, new Vector4(WaterlinePlan.Drops(sinceUp), UnderwaterClear.Larger(line.overShare), sinceUp, cam.aspect));
+        Lay(cam);
+    }
+
+    void Lay(Camera cam)
+    {
+        var eye = cam.transform.position;
         float past = cam.nearClipPlane * SheetPast, tall = 2f * past * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * SheetWider;
         sheet.transform.SetPositionAndRotation(eye + cam.transform.forward * past, cam.transform.rotation);
         sheet.transform.localScale = new Vector3(tall * cam.aspect, tall, 1f);

@@ -17,8 +17,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> pegged = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-    Unity.Collections.FixedString128Bytes storyShown;
-    readonly NetworkVariable<Unity.Collections.FixedString128Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    Unity.Collections.FixedString512Bytes storyShown;
+    readonly NetworkVariable<Unity.Collections.FixedString512Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> anchor = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> cone = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector3> rig2 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), rig3 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -89,6 +89,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (here && Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) TakeOver();
         if (here) ease.Stop();
         else if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) GiveUp();
+        if (!here) Boat.OnSand.GivenAway();
         HoldStillWhenRunElsewhere();
         if (here && keepings.Value.written)
         {
@@ -181,7 +182,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null)
         {
             if (asleep) Boat.Body.linearVelocity = Boat.Body.angularVelocity = Vector3.zero;
-            Boat.Body.isKinematic = asleep;
+            Boat.Body.isKinematic = Boat.remote;
         }
         if (!asleep && IsOwner && keepings.Value.written) Boat.Keep(keepings.Value.kept.Without(ForgetOnTakeOver));
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) {(asleep ? "sleeps where she lies: no player within reach" : "wakes: a player came within reach")}");
@@ -425,6 +426,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         var (struck, slammed) = knocks.Heard(k);
         if (struck) Boat.Afloat.HeardStruck(k.struckBy);
         if (slammed) Boat.Afloat.HeardSlam(k.slam);
+        Boat.OnSand.Hear(k);
     }
 
     void HeardAll() => knocks.Begin(keepings.Value.kept, Boat.Afloat.StruckAt, GameClock.Time);

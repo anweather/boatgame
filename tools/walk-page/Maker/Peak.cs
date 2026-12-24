@@ -11,17 +11,7 @@ public static class Peak
     const float Finest = 0.42f;
     static readonly float[] Reach = { float.MaxValue, 150f, 34f, 4.6f };
 
-    static float CellOf(int level) => Finest * (1 << 3 - level);
-
     static float[] P(Vector3 v) => new[] { Mathf.Round(v.x * 1000f) / 1000f, Mathf.Round(v.y * 1000f) / 1000f, Mathf.Round(v.z * 1000f) / 1000f };
-
-    static float Off(Vector3 lo, float size, List<Vector3> walked)
-    {
-        float best = float.MaxValue;
-        var hi = lo + Vector3.one * size;
-        foreach (var p in walked) best = Mathf.Min(best, (Vector3.Max(lo, Vector3.Min(hi, p)) - p).sqrMagnitude);
-        return Mathf.Sqrt(best);
-    }
 
     static List<Vector3> Walked()
     {

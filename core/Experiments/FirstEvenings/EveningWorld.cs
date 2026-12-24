@@ -12,7 +12,7 @@ public sealed class Isle
     public int key;
     public Vector2 centre;
     public float land, peak;
-    public string biome, name, draw = "", theme = "";
+    public string biome, name, draw = "", theme = "", folk = "", legend = "";
     public SettlementKind? people;
 
     public Biome Biome => Array.Find(Biomes.All, b => b.id == biome);
@@ -34,6 +34,8 @@ public sealed class EveningWorld
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static string folder;
 
+    public static float roundTheCityKm, seaKm;
+
     public int seed, city;
     public readonly List<Isle> isles = new();
 
@@ -43,7 +45,7 @@ public sealed class EveningWorld
     {
         if (folder != null) return folder;
         var root = IslandsKeptInTheCore.Root();
-        folder = Path.Combine(root, ".cache", "first-evenings", IslandsKeptInTheCore.FingerprintOf(root));
+        folder = Path.Combine(root, ".cache", seaKm > 0f ? $"second-evenings-{seaKm:0}" : roundTheCityKm > 0f ? "evenings-to-the-ship" : "first-evenings", IslandsKeptInTheCore.FingerprintOf(root));
         Directory.CreateDirectory(folder);
         return folder;
     }
@@ -68,12 +70,27 @@ public sealed class EveningWorld
         w.isles.Add(new Isle { key = ForestKey, centre = forest.centre, land = forest.radius, peak = forest.peak, biome = "pines", name = "the forest island" });
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
         var sites = WorldSites.Make(seed, placed);
-        var near = placed.Where(p => World.Distance(p.centre, World.HomeCentre) < WithinKm * 1000f).OrderBy(p => p.key).ToList();
+        bool Within(PlacedIsland p, Vector2 of, float km) => World.Distance(p.centre, of) < km * 1000f;
+        var cities = placed.Where(p => sites.GrantOf(p) == SiteGrant.City && Within(p, World.HomeCentre, WithinKm)).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).Take(1).ToList();
+        var near = placed.Where(p => Within(p, World.HomeCentre, Math.Max(WithinKm, seaKm)) || cities.Exists(c => Within(p, c.centre, roundTheCityKm))).OrderBy(p => p.key).ToList();
         var made = new Isle[near.Count];
         Parallel.For(0, near.Count, k => made[k] = Made(seed, near[k], sites));
         w.isles.AddRange(made);
-        w.city = made.Where(i => i.people == SettlementKind.City).OrderBy(i => World.Distance(i.centre, World.HomeCentre)).Select(i => i.key).FirstOrDefault(-1);
+        if (seaKm > 0f) Storied(w, placed, sites);
+        w.city = made.Where(i => i.people == SettlementKind.City && World.Distance(i.centre, World.HomeCentre) < WithinKm * 1000f).OrderBy(i => World.Distance(i.centre, World.HomeCentre)).Select(i => i.key).FirstOrDefault(-1);
         return w;
+    }
+
+    static void Storied(EveningWorld w, List<PlacedIsland> placed, WorldSites sites)
+    {
+        var towns = placed.Where(p => sites.GrantOf(p) == SiteGrant.City).ToList();
+        foreach (var p in placed)
+        {
+            var i = w.At(p.key);
+            if (i == null || i.HandMade) continue;
+            i.folk = sites.ThemeOf(towns.OrderBy(t => World.Distance(t.centre, p.centre)).First().key)?.id ?? "";
+            i.legend = p.key == sites.dinosaurKey ? "dinosaurs" : RocIsland.Has(p, sites.GrantOf(p), LegendSettings.Default) ? "the great shadow" : UnicornIsland.Has(p, sites.GrantOf(p), LegendSettings.Default) ? "the glowing tracks" : "";
+        }
     }
 
     static Isle Made(int seed, PlacedIsland p, WorldSites sites)
@@ -107,7 +124,7 @@ public sealed class EveningWorld
     {
         yield return city.ToString(Inv);
         foreach (var i in isles)
-            yield return string.Join("|", i.key.ToString(Inv), i.centre.x.ToString("R", Inv), i.centre.y.ToString("R", Inv), i.land.ToString("R", Inv), i.peak.ToString("R", Inv), i.biome, i.name, i.draw, i.theme, i.people?.ToString() ?? "");
+            yield return string.Join("|", i.key.ToString(Inv), i.centre.x.ToString("R", Inv), i.centre.y.ToString("R", Inv), i.land.ToString("R", Inv), i.peak.ToString("R", Inv), i.biome, i.name, i.draw, i.theme, i.people?.ToString() ?? "", i.folk, i.legend);
     }
 
     static EveningWorld Read(int seed, string[] lines)
@@ -127,6 +144,8 @@ public sealed class EveningWorld
                 draw = f[7],
                 theme = f[8],
                 people = f[9].Length == 0 ? null : Enum.Parse<SettlementKind>(f[9]),
+                folk = f.Length > 10 ? f[10] : "",
+                legend = f.Length > 11 ? f[11] : "",
             });
         }
         return w;

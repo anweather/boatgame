@@ -11,6 +11,8 @@ public sealed class CapCraft
     public const string Dark = CityLooks.Tarred;
     public const float Round = 2f * Mathf.PI;
 
+    public static Vector3 V(float x, float y, float z) => new(x, y, z);
+
     public readonly Grown g;
     public readonly KitRecipe r;
     public readonly KitStorey lit;

@@ -130,7 +130,7 @@ public static class BoneDoors
 
     public static void InAFrame(KitRecipe r, float door, float z, float wide, float high, float jambs)
     {
-        float foot = BoneKit.SillHigh + FootOver;
+        float foot = BoneCityParts.SillHigh + FootOver;
         if (OntoItsPorch(r))
         {
             Hung(r, StuffOf(r), door, z - jambs * 0.5f - BehindJamb - Thick, wide, high, foot, z - jambs * 0.5f, false, -1, Planes);
@@ -150,7 +150,7 @@ public static class BoneDoors
     public static bool OntoItsPorch(KitRecipe r) => r.type == "kelp hut";
 
     public static void InAWall(KitRecipe r, float door, float face, float wide, float high, float roomFront) =>
-        Hung(r, StuffOf(r), door, roomFront - KitRecipe.Body - Thick - BeforeRoom, wide, high, BoneKit.FloorTop + FootOver, face, false);
+        Hung(r, StuffOf(r), door, roomFront - KitRecipe.Body - Thick - BeforeRoom, wide, high, BoneCityParts.FloorTop + FootOver, face, false);
 
     public static void Store(KitRecipe r, float door, float z, float wide, float high)
     {

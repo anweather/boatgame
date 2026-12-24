@@ -1,0 +1,32 @@
+using System;
+using UnityEngine;
+
+// What is known where somebody lives, for whoever speaks there (#1567, Tales): the shore the people round a place tell the crew of (From, by a place in the world), the same by its number, for the machine that is only told the number, and whether two at the fire may be overheard of it on an evening (Overheard, Overhears). Handed in by whoever keeps the crew's book (Boat.Crossing, behind -somebody-knows); with nobody there nobody knows anything, and the people talk as they did.
+public static class KnownHere
+{
+    public const int Neighbour = 128;
+
+    public static Func<Vector2, ShoreTold> From;
+    public static Func<int, ShoreTold> Numbered;
+    public static Func<int> Overheard;
+    public static Action<int> Overhears;
+    public static Func<Vector2, string> Whose;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void Reset()
+    {
+        From = null;
+        Numbered = null;
+        Overheard = null;
+        Overhears = null;
+        Whose = null;
+    }
+
+    public static Vector2 Way(ShoreTold t) => World.Offset(t.at, t.toward);
+
+    public static float Bearing(ShoreTold t) => Mathf.Atan2(Way(t).x, Way(t).y) * Mathf.Rad2Deg;
+
+    public static ShoreSign SignOf(ShoreTold t) => ShoreSigns.Of(t.sign) ?? ShoreSigns.LandOf(t.biome);
+
+    public static string Words(string voice, ShoreTold t) => TaleWords.Say(voice, Bearing(t), SignOf(t), t.waits);
+}

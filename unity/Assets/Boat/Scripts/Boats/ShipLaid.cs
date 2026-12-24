@@ -67,7 +67,7 @@ public sealed class ShipLaid
         return laid;
     }
 
-    void Outside(ShipPiece p)
+    void Outside(ShipMadePiece p)
     {
         Part Made(bool far) => new() { name = p.name, mast = p.mast, turns = p.turns, sail = p.sail, flies = p.flies, wheel = p.name == ShipMade.WheelPiece, heldBy = p.heldBy, far = far };
         Part near = Made(false), light = Made(true);
@@ -85,7 +85,7 @@ public sealed class ShipLaid
         if (light.skins.Count > 0) parts.Add(light);
     }
 
-    void Rooms(ShipPiece p)
+    void Rooms(ShipMadePiece p)
     {
         var rooms = new Part[ShipRooms.Count];
         for (int r = 0; r < rooms.Length; r++)

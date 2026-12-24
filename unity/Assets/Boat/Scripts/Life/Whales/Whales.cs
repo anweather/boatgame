@@ -304,7 +304,7 @@ public class Whales : MonoBehaviour
             var p = s.pose;
             var middle = InScene(p.at[5], s.level, eye);
             var wind = theSea.WindAt(middle);
-            float pixel = WhaleDrops.PixelShare(cam.fieldOfView, cam.pixelHeight);
+            float pixel = WhaleDrops.PixelShare(cam.fieldOfView, PictureDrawn.Rows(cam));
             if (p.sinceBreath < WhaleDrops.SpoutLasts)
             {
                 then.Set(s.group, s.member, VisitOf(s.group.Key), world - p.sinceBreath, StruckAt(s.group.Key));

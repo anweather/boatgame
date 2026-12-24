@@ -167,10 +167,10 @@ public static class TestGrounds
 
 public sealed class RiverValleyGround : ITestGround
 {
-    static TestPalette? colours;
+    static readonly System.Lazy<TestPalette> colours = new(Made, System.Threading.LazyThreadSafetyMode.PublicationOnly);
     public static readonly Color Crag = new(0.3f, 0.3f, 0.28f);
 
-    public static TestPalette Colours => colours ??= Made();
+    public static TestPalette Colours => colours.Value;
 
     static TestPalette Made()
     {

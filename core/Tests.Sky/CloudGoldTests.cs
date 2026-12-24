@@ -7,9 +7,10 @@ public class CloudGoldTests
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
 
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(CloudGold.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(CloudGold.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(CloudGold.Strength(new[] { "Boat.exe", "-not", "cloud-gold" }), Is.EqualTo(0f));
         Assert.That(CloudGold.Strength(new[] { "Boat.exe", "-cloud-gold" }), Is.EqualTo(1f));
         Assert.That(CloudGold.Strength(new[] { "Boat.exe", "-cloud-gold", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(CloudGold.Shown(0f, Up(3f)).x, Is.EqualTo(0f));

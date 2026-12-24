@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 // The small things the bone town's people make, mend, sell and leave lying, each laid into a building kit recipe at its own middle: whale boats of bought plank with bone stems, drying racks, stacked ribs, heaps of vertebrae, rows of baleen, pots, baskets, nets, planks, bales, a midden, a pot of rye, a censer, a rack of harpoons, the fish landing on its piers.
@@ -17,7 +16,7 @@ public static class BoneThings
         BoneParts.Cord(r, new Vector3(0f, 2.05f, 0f), new Vector3(0f, 1.2f, 0f), 0.02f);
         BoneParts.Drum(r, BoneParts.Vertebra, new Vector3(0f, 1f, 0f), 0.44f, 0.22f);
         r.Add(SolidShape.Cone, CityLooks.Ember, new Vector3(0f, 1.27f, 0f), new Vector3(0.18f, 0.14f, 0.18f), Quaternion.identity);
-        for (int i = 0; i < 3; i++) BoneParts.Slab(r, BoneParts.Dyed, new Vector3(0.12f * (i - 1), 1.72f, 0.02f * i), new Vector3(0.1f, 0.5f, 0.02f), Quaternion.Euler(0f, 0f, 6f * (i - 1)));
+        for (int i = 0; i < 3; i++) BoneParts.Slab(r, BoneHumps.Dyed, new Vector3(0.12f * (i - 1), 1.72f, 0.02f * i), new Vector3(0.1f, 0.5f, 0.02f), Quaternion.Euler(0f, 0f, 6f * (i - 1)));
     }
 
     public static void HarpoonRack(KitRecipe r, int seed)
@@ -60,7 +59,7 @@ public static class BoneThings
                     Vector3 a = M(i - 1, k / (float)strakes), b = M(i, k / (float)strakes), c = M(i, (k + 1f) / strakes), d = M(i - 1, (k + 1f) / strakes);
                     Vector3 along = ((b + c) - (a + d)) * 0.5f, up = ((c + d) - (a + b)) * 0.5f, mid = (a + b + c + d) * 0.25f;
                     if (up.magnitude < 0.01f) continue;
-                    r.Add(SolidShape.Box, k == strakes - 1 ? BoneParts.Dyed : k == 0 ? CityLooks.OldPlank : plank, mid + Vector3.Cross(along, up).normalized * side * (0.012f * k), new Vector3(0.035f, up.magnitude + 0.05f, along.magnitude + 0.04f), Quaternion.LookRotation(along.normalized, up.normalized));
+                    r.Add(SolidShape.Box, k == strakes - 1 ? BoneHumps.Dyed : k == 0 ? CityLooks.OldPlank : plank, mid + Vector3.Cross(along, up).normalized * side * (0.012f * k), new Vector3(0.035f, up.magnitude + 0.05f, along.magnitude + 0.04f), Quaternion.LookRotation(along.normalized, up.normalized));
                 }
         for (int i = 1; i < stations; i++)
             foreach (int side in new[] { -1, 1 })
@@ -92,7 +91,7 @@ public static class BoneThings
     {
         int bays = Mathf.Max(1, Mathf.RoundToInt(length / 2.7f));
         var h = new BoneHump(1.05f, high);
-        for (int i = 0; i <= bays; i++) BoneParts.Pair(r, 0f, length * i / bays, h, 0.085f, 0.5f, seed + i, i % 2 == 0 ? BoneParts.Rib : BoneParts.OldRib, BoneParts.OldBone, 0.24f, 5);
+        for (int i = 0; i <= bays; i++) BoneHumps.Pair(r, 0f, length * i / bays, h, 0.085f, 0.5f, seed + i, i % 2 == 0 ? BoneParts.Rib : BoneParts.OldRib, BoneParts.OldBone, 0.24f, 5);
         foreach (float y in fish ? new[] { high * 0.5f, high * 0.78f } : new[] { high * 0.72f, high + 0.02f })
             foreach (float s in y > high ? new[] { 0f } : new[] { -1f, 1f })
             {
@@ -230,7 +229,7 @@ public static class BoneThings
         foreach (float z in new[] { 12.5f, 15.2f, 17.9f })
         {
             var h = new BoneHump(1.6f, 2.7f);
-            BoneParts.Pair(r, 0f, z, h, 0.09f, 0.45f, seed + (int)z, BoneParts.Rib, footHigh: 0f, steps: 5);
+            BoneHumps.Pair(r, 0f, z, h, 0.09f, 0.45f, seed + (int)z, BoneParts.Rib, footHigh: 0f, steps: 5);
         }
         foreach (float y in new[] { 1.75f, 2.25f })
             foreach (float s in new[] { -1f, 1f })

@@ -39,14 +39,14 @@ public sealed class FireFlow
     public void Step()
     {
         float dt = Recipe.StepSeconds;
-        Feed(dt);
+        Feed();
         Burn(dt);
         Push(dt);
         Advect(U, V, U, u2, dt);
         Advect(U, V, V, v2, dt);
         System.Array.Copy(u2, U, U.Length);
         System.Array.Copy(v2, V, V.Length);
-        Project(dt);
+        Project();
         AdvectInPlace(HeatField, dt);
         AdvectInPlace(SootField, dt);
         AdvectInPlace(FuelField, dt);
@@ -105,7 +105,7 @@ public sealed class FireFlow
         return edge * shaped * r.PulseAt(Time);
     }
 
-    void Feed(float dt)
+    void Feed()
     {
         var r = Recipe;
         int rows = Mathf.Max(2, Mathf.RoundToInt(r.BedHeight * N));
@@ -276,7 +276,7 @@ public sealed class FireFlow
         System.Array.Copy(into, f, f.Length);
     }
 
-    void Project(float dt)
+    void Project()
     {
         bool open = !Recipe.Tiles;
         for (int y = 0; y < N; y++)

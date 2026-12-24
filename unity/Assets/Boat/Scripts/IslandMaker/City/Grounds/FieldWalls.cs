@@ -52,8 +52,19 @@ public static class FieldWalls
         bool bank = kind == VillageBound.HedgeBank;
         float top = Top(kind);
         float footHalf = Half(kind, 0f);
-        float Ground(float along) => Foot(height, a + dir * Mathf.Clamp(along, 0f, length), across, footHalf);
+        Func<float, float> ground = along => Foot(height, a + dir * Mathf.Clamp(along, 0f, length), across, footHalf);
         float wallTone = 0.3f * H(salt, 1, 3301);
+        Courses(s, a, kind, salt, length, dir, across, yaw, top, ground, wallTone);
+        if (bank) Bank(s, a, dir, across, length, top, ground, salt);
+        else
+        {
+            Throughs(s, a, kind, salt, length, dir, across, yaw, top, ground);
+            Cope(s, at => a + dir * at, dir, length, yaw, top, ground, salt);
+        }
+    }
+
+    static void Courses(TestGroundScatter s, Vector2 a, VillageBound kind, int salt, float length, Vector2 dir, Vector2 across, float yaw, float top, Func<float, float> ground, float wallTone)
+    {
         foreach (int side in new[] { -1, 1 })
         {
             float y = 0f;
@@ -77,7 +88,7 @@ public static class FieldWalls
                     if (to - from < 0.08f) continue;
                     float at = (from + to) * 0.5f;
                     float high = course * (0.82f + 0.18f * U(id, salt, 3309));
-                    float mid = Ground(at) + y + high * 0.5f + 0.025f * H(id, salt * 2 + side, 3311) - (footCourse ? 0.12f : 0f);
+                    float mid = ground(at) + y + high * 0.5f + 0.025f * H(id, salt * 2 + side, 3311) - (footCourse ? 0.12f : 0f);
                     float half = Half(kind, y + high * 0.5f);
                     float depth = (footCourse ? 0.36f : 0.22f) + 0.1f * U(id, salt, 3313);
                     float proud = (footCourse ? FootProud : 0f) + 0.018f * H(id, salt, 3315);
@@ -88,25 +99,24 @@ public static class FieldWalls
                     {
                         float pin = 0.05f + 0.04f * U(id, salt, 3323);
                         var q = a + dir * Mathf.Min(to, length) + across * (side * (half - 0.06f));
-                        s.stones.Add(Slab(q, mid - Ground(at) + Ground(Mathf.Min(to, length)) + high * 0.3f * H(id, salt, 3325), pin * 1.7f, pin, 0.14f, yaw + 25f * H(id, salt, 3327), 1f - tone, id + 7));
+                        s.stones.Add(Slab(q, mid - ground(at) + ground(Mathf.Min(to, length)) + high * 0.3f * H(id, salt, 3325), pin * 1.7f, pin, 0.14f, yaw + 25f * H(id, salt, 3327), 1f - tone, id + 7));
                     }
                 }
                 y += course * 0.96f;
                 row++;
             }
         }
-        if (bank) Bank(s, a, dir, across, length, yaw, top, Ground, salt);
-        else
+    }
+
+    static void Throughs(TestGroundScatter s, Vector2 a, VillageBound kind, int salt, float length, Vector2 dir, Vector2 across, float yaw, float top, Func<float, float> ground)
+    {
+        float through = 0.4f * U(salt, 2, 3329) * ThroughEvery;
+        for (int n = 0; through < length; n++, through += ThroughEvery * (0.75f + 0.5f * U(n, salt, 3331)))
         {
-            float through = 0.4f * U(salt, 2, 3329) * ThroughEvery;
-            for (int n = 0; through < length; n++, through += ThroughEvery * (0.75f + 0.5f * U(n, salt, 3331)))
-            {
-                float up = top * 0.55f;
-                float half = Half(kind, up);
-                float size = 0.16f + 0.1f * U(n, salt, 3333);
-                s.stones.Add(Slab(a + dir * through + across * (0.02f * H(n, salt, 3335)), Ground(through) + up, size, 0.1f, half * 2f + 0.14f, yaw + 3f * H(n, salt, 3337), U(n, salt, 3339), n));
-            }
-            Cope(s, at => a + dir * at, dir, length, yaw, top, Ground, salt);
+            float up = top * 0.55f;
+            float half = Half(kind, up);
+            float size = 0.16f + 0.1f * U(n, salt, 3333);
+            s.stones.Add(Slab(a + dir * through + across * (0.02f * H(n, salt, 3335)), ground(through) + up, size, 0.1f, half * 2f + 0.14f, yaw + 3f * H(n, salt, 3337), U(n, salt, 3339), n));
         }
     }
 
@@ -166,7 +176,7 @@ public static class FieldWalls
 
     static float CopeTone(int n, int salt) => (CopeColumns[(int)(U(n, salt * 3, 3351) * 3.999f)] + 0.5f) / 8f;
 
-    static void Bank(TestGroundScatter s, Vector2 a, Vector2 dir, Vector2 across, float length, float yaw, float top, Func<float, float> ground, int salt)
+    static void Bank(TestGroundScatter s, Vector2 a, Vector2 dir, Vector2 across, float length, float top, Func<float, float> ground, int salt)
     {
         int n = 0;
         for (float d = 0.15f; d < length; d += 0.3f, n++)

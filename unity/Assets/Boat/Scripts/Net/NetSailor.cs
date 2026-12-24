@@ -22,6 +22,7 @@ public class NetSailor : NetworkBehaviour, IMate
     Transform chartShown;
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> voyage = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> climb = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> sandHands = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<int> sandShut = new(0, NetworkVariableReadPermission.Everyone, Mine);
@@ -33,6 +34,7 @@ public class NetSailor : NetworkBehaviour, IMate
     readonly bool[] sandClosed = new bool[2];
     static readonly System.Collections.Generic.List<SandPatchPlan.Stamp> sandStamps = new();
     readonly NetworkVariable<NetworkBehaviourReference> shoving = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<bool> heaves = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveForce = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveAt = new(default, NetworkVariableReadPermission.Everyone, Mine);
 
@@ -119,6 +121,7 @@ public class NetSailor : NetworkBehaviour, IMate
     public float LookYaw => look.Value.x;
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
     public Rest.Pose Pose => Rest.PoseOf(Mathf.RoundToInt(rest.Value.x));
+    public Vector4 VoyageTold => voyage.Value;
     public int RestCode => Mathf.RoundToInt(rest.Value.x);
     public bool OnEdge => Rest.EdgeOf(Mathf.RoundToInt(rest.Value.x));
     public float High => Rest.High(Pose);
@@ -294,7 +297,11 @@ public class NetSailor : NetworkBehaviour, IMate
         }
         ShowChart();
         Muster();
-        if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null && !pushed.Boat.remote) pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
+        if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null && !pushed.Boat.remote)
+        {
+            if (heaves.Value) pushed.Boat.OnSand.Take(this, new Vector2(shoveForce.Value.x, shoveForce.Value.z));
+            else pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
+        }
     }
 
     public bool ChartUp => chartUp.Value;
@@ -345,16 +352,22 @@ public class NetSailor : NetworkBehaviour, IMate
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
         NetworkBehaviourReference pushing = s.Shoving != null && s.Shoving.TryGetComponent(out NetBoat shoved) && shoved.IsSpawned ? shoved : default;
         if (!pushing.Equals(shoving.Value)) shoving.Value = pushing;
+        if (heaves.Value != s.Heaving) heaves.Value = s.Heaving;
         if (s.Shoving != null)
         {
-            if ((s.ShoveForce - shoveForce.Value).sqrMagnitude > 1f) shoveForce.Value = s.ShoveForce;
+            if ((s.ShoveForce - shoveForce.Value).sqrMagnitude > (s.Heaving ? 0.01f : 1f)) shoveForce.Value = s.ShoveForce;
             var local = s.Shoving.transform.InverseTransformPoint(s.ShoveAt);
             if ((local - shoveAt.Value).sqrMagnitude > 0.01f) shoveAt.Value = local;
         }
         var c = boat != null && s.OnALadder ? new Vector2(s.Climbing + 1, s.ClimbedTo) : Vector2.zero;
         if ((c - climb.Value).sqrMagnitude > 1e-6f) climb.Value = c;
-        var r = new Vector2(Rest.Code(s.Pose, s.OnEdge), s.BodyYaw);
+        var r = new Vector2(SittingTogether.Code(Rest.Code(s.Pose, s.OnEdge)), s.BodyYaw);
         if ((r - rest.Value).sqrMagnitude > 1e-4f) rest.Value = r;
+        if (SittingTogether.On)
+        {
+            var v = SittingTogether.Voyage.Packed();
+            if ((v - voyage.Value).sqrMagnitude > 1e-4f) voyage.Value = v;
+        }
         int h = 0;
         for (int i = 0; i < 2; i++)
         {
@@ -502,6 +515,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 touchHeardKey = touchKey.Value.x;
                 touchSeen = true;
             }
+            bool callsNow = swims && !hangs && under < 0.05f && WaterCalls.ArmUp(WaterCalls.Calling.Contains((int)OwnerClientId), theSea.Here ? theSea.HeightAt(eyes) - theSea.Level : 0f);
             Vector3? Held(int i)
             {
                 if (digging) return sandAt[i];
@@ -530,6 +544,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     robot.OpensPalm(i, OpenPalm.Up(pitch, turnedBody * Vector3.forward), turnedBody);
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
+                if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;

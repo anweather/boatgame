@@ -95,8 +95,6 @@ public class DockBell : MonoBehaviour
         StruckHere(Shared.Me, stamp);
     }
 
-    public void StruckHere() => StruckHere(Shared.Me, GameClock.Now);
-
     public void StruckHere(int player, double stamp)
     {
         var post = GamePost.RaceOn;
@@ -132,6 +130,7 @@ public class DockBell : MonoBehaviour
         if (brought) Rung++;
         else Flat++;
         bool fog = InFog;
+        ScarHeard.Struck(Bell, GameClock.World);
         Sounds.Once(brought ? "Bell: rung" : "Bell: flat", Bell, fog ? FogLevel : BellLevel, 1f, fog ? FogNear : Near, fog ? FogFar : Far);
         Debug.Log(brought ? "BELL rung: a raft comes to the berth" : "BELL flat: the berth is taken");
     }

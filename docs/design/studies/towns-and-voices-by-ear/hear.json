@@ -1,0 +1,94 @@
+[
+ {
+  "id": "evening-at-home",
+  "title": "Evening at home, three minutes",
+  "where one stands": "On a log by the fire, 17:00 to 20:30, in the game's own time.",
+  "files": [
+   "evening-at-home-now.mp3",
+   "evening-at-home-before.mp3",
+   "evening-at-home-new.mp3"
+  ],
+  "what to listen for": "Would you stay? Does anything pull you out of it?"
+ },
+ {
+  "id": "who-is-talking",
+  "title": "A man, an old man, a child, a cliff woman, a bone man",
+  "where one stands": "A step and a half from each; in the new ones then a call over water, laugh, yawn, whisper, hum, cough.",
+  "files": [
+   "who-is-talking-now.mp3",
+   "who-is-talking-hummed.mp3",
+   "who-is-talking-spoken.mp3",
+   "who-is-talking-joined.mp3"
+  ],
+  "what to listen for": "Which is a person? Which one is false? Any word?"
+ },
+ {
+  "id": "one-woman",
+  "title": "One woman, four sentences",
+  "where one stands": "She stands an arm and a half away.",
+  "files": [
+   "one-woman-now.mp3",
+   "one-woman-hummed.mp3",
+   "one-woman-spoken.mp3",
+   "one-woman-joined.mp3"
+  ],
+  "what to listen for": "Could you listen to her for an hour?"
+ },
+ {
+  "id": "round-the-fire",
+  "title": "Twenty people round the fire",
+  "where one stands": "On a log at 18:40, forty seconds: the same evening, the voices made three ways.",
+  "files": [
+   "round-the-fire-now.mp3",
+   "round-the-fire-before.mp3",
+   "round-the-fire-hummed.mp3",
+   "round-the-fire-spoken.mp3",
+   "round-the-fire-joined.mp3"
+  ],
+  "what to listen for": "Near voices: people? Far ones: a crowd, or a machine?"
+ },
+ {
+  "id": "dawn-at-home",
+  "title": "Before the sun at home",
+  "where one stands": "In a lane behind the huts, 4:42.",
+  "files": [
+   "dawn-at-home-now.mp3",
+   "dawn-at-home-before.mp3",
+   "dawn-at-home-new.mp3"
+  ],
+  "what to listen for": "Is the cock near, and the other far off?"
+ },
+ {
+  "id": "cliff-market",
+  "title": "The market on the cliff of the birds, ten in the morning",
+  "where one stands": "In the market.",
+  "files": [
+   "cliff-market-now.mp3",
+   "cliff-market-before.mp3",
+   "cliff-market-new.mp3"
+  ],
+  "what to listen for": "Is it a market? Too many birds, too few people?"
+ },
+ {
+  "id": "two-yards",
+  "title": "The breaking yard of the hulks, then the stilt city's works",
+  "where one stands": "Half past nine; twenty seconds in each.",
+  "files": [
+   "two-yards-now.mp3",
+   "two-yards-before.mp3",
+   "two-yards-new.mp3"
+  ],
+  "what to listen for": "Eyes shut: two places? What is made in each?"
+ },
+ {
+  "id": "chalk-lane",
+  "title": "A lane of homes in the chalk city, half past seven",
+  "where one stands": "Among the houses; the downs begin behind them.",
+  "files": [
+   "chalk-lane-now.mp3",
+   "chalk-lane-before.mp3",
+   "chalk-lane-new.mp3"
+  ],
+  "what to listen for": "Does somebody live here? Are the sheep far enough?"
+ }
+]

@@ -1,4 +1,4 @@
-// The sail's cloth as drawn, in plain sums (R28, from Boat's ShapeSail): a grid of points across and up the sail, bellied full by the wind's push, hanging in folds slack, rippling while it shivers, a square sail held off its mast when aback; between its seams each cloth panel bellies a little on its own (PanelBulge), the canvas's bolts along a square sail and a mat's strips across a fore-and-aft one. Each row hung by a Hang (its height, width and offset before the mast; C181): a square sail before its mast and yard, flat on it aback, a ship's from her topsail yard down tapering and clear of her nest; the brace drawn held short of the shrouds (Braced, YardTurn); and a square sail's foot tucked up at its middle by a line from the yard (Hang.tuck, -sail-tucked), as a crew does to see ahead under it, the clews staying where the sheets hold them.
+// The sail's cloth as drawn, in plain sums (R28, from Boat's ShapeSail): a grid of points across and up the sail, bellied full by the wind's push, hanging in folds slack, rippling while it shivers, a square sail held off its mast when aback; between its seams each cloth panel bellies a little on its own (PanelBulge), the canvas's bolts along a square sail and a mat's strips across a fore-and-aft one. Each row hung by a Hang (its height, width and offset before the mast; C181): a square sail before its mast and yard, flat on it aback, a ship's from her topsail yard down tapering, its foot drawn up in the middle over the eye at her wheel (FootArch); the brace drawn held short of the shrouds (Braced, YardTurn); and a raft's square sail tucked up at the middle of its foot by a line from the yard (Hang.tuck, -sail-tucked), as a crew does to see ahead under it, the clews staying where the sheets hold them.
 using UnityEngine;
 
 public static class SailShape
@@ -21,7 +21,7 @@ public static class SailShape
     public sealed class Hang
     {
         public readonly float[] y = new float[Up + 1], wide = new float[Up + 1], clear = new float[Up + 1];
-        public float luff, back = float.PositiveInfinity, tuck;
+        public float luff, back = float.PositiveInfinity, arch, tuck;
 
         public float Widest
         {
@@ -43,6 +43,7 @@ public static class SailShape
             }
             this.luff = luff;
             this.back = back;
+            arch = 0f;
             return this;
         }
     }
@@ -68,21 +69,21 @@ public static class SailShape
         var (topHigh, top) = m.yards[1];
         float foot = ShipFoot(m), tall = (topHigh - foot) * Mathf.Clamp01(set);
         float mast = m.diameter * 0.5f, onYard = mast + yardRound + ClothGap;
-        bool nest = m == ShipPlan.MainMast;
         for (int j = 0; j <= Up; j++)
         {
             float y = topHigh - tall * (1f - j / (float)Up);
             h.y[j] = y;
             float along = Mathf.Clamp01((y - courseHigh) / (topHigh - courseHigh));
             h.wide[j] = 0.96f * (y <= courseHigh ? course : Mathf.Lerp(course, top, along));
-            h.clear[j] = nest ? Mathf.Max(onYard, NestClear(y)) : onYard;
+            h.clear[j] = onYard;
         }
         h.luff = 0f;
         h.back = ClothGap * 0.5f;
+        h.arch = FootArch(m) * Mathf.Clamp01(set);
         return h;
     }
 
-    public const float OverTheRail = 0.3f, DrawnFoot = 3.2f;
+    public const float OverTheRail = 0.3f, DrawnFoot = 3.6f, OverTheHelmsEye = 0.35f;
 
     public static float ShipFoot(ShipPlan.Mast m)
     {
@@ -92,14 +93,9 @@ public static class SailShape
         return foot;
     }
 
-    public const float NestRim = 0.2f, NestEase = 2.2f, NestBelow = 1.3f;
+    public static float FootArch(ShipPlan.Mast m) => Mathf.Max(0f, ShipPlan.HelmEye.y + OverTheHelmsEye - ShipFoot(m));
 
-    public static float NestClear(float y)
-    {
-        float low = ShipPlan.NestFloor - NestBelow, high = ShipPlan.NestFloor + ShipPlan.Rail + 0.25f;
-        float off = y < low ? low - y : y > high ? y - high : 0f;
-        return (ShipPlan.NestRadius + NestRim + ClothGap) * Mathf.Clamp01(1f - off / NestEase);
-    }
+    public static float Arched(float arch, float out_, float v) => arch * (1f - v) * (1f - v) * (1f - out_ * out_ * out_ * out_);
 
     static readonly Hang even = new();
 
@@ -147,7 +143,7 @@ public static class SailShape
                     x += side * full * PanelBulge * Mathf.Min(panel, 1f) * Mathf.Sin(Mathf.PI * inPanel) * (square ? hold * up : free);
                 }
                 float drawn = 1f - 0.035f * full * Mathf.Abs(along) * (square ? 2f : 1f) - 0.02f * slack * Mathf.Abs(along);
-                float lift = square ? full * 0.05f * tall * (1f - v) * hold : 0f;
+                float lift = square ? full * 0.05f * tall * (1f - v) * hold + Arched(hang.arch, 2f * u - 1f, v) : 0f;
                 float droop = square ? 0f : slack * looseFoot * 0.12f * tall * u * (1f - v) * (1f - v);
                 if (aback)
                 {

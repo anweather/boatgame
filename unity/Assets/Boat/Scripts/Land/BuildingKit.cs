@@ -45,6 +45,7 @@ public class BuildingKit : MonoBehaviour
         {
             straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
             straw.SetFloat(PorousId, 0f);
+            straw.EnableKeyword(StandInFades.Word);
         }
         if (straw == null) return;
         if (!kept.banded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
@@ -76,6 +77,7 @@ public class BuildingKit : MonoBehaviour
                 block.SetBuffer(TreesId, roofBuffers[i]);
                 var shadows = level == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 var rp = new RenderParams(straw) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = roofBounds, matProps = block, renderingLayerMask = 1u | IndoorLight.Roomed };
+                DrawsTold.Tell("thatch", rp, RoofOf(k, level == 0), 0, list.Count);
                 Graphics.RenderMeshPrimitives(rp, RoofOf(k, level == 0), 0, list.Count);
             }
         }

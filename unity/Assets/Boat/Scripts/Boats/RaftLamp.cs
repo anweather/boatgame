@@ -36,33 +36,13 @@ public sealed class RaftLamp : MonoBehaviour
     void Glow()
     {
         if (glow != null || FireLooks.Flame == null) return;
-        if (glowing == null)
-        {
-            glowing = new Material(FireLooks.Flame) { name = "A lamp's glow", hideFlags = HideFlags.DontSave };
-            glowing.SetFloat("_Round", 1f);
-            glowing.SetFloat("_TowardEye", GlowBefore);
-        }
-        var go = new GameObject("Glow");
-        go.transform.SetParent(transform, false);
-        var one = go.AddComponent<ParticleSystem>();
-        one.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (glowing == null) glowing = LampGlow.Paint("A lamp's glow", GlowBefore);
+        var one = LampGlow.Made(transform, "Glow", glowing, 1);
         var main = one.main;
-        main.playOnAwake = false;
-        main.startLifetime = float.PositiveInfinity;
-        main.startSpeed = 0f;
         main.startSize = GlowWide;
         main.startColor = GlowColour;
-        main.simulationSpace = ParticleSystemSimulationSpace.Local;
-        main.maxParticles = 1;
-        var emission = one.emission;
-        emission.enabled = false;
-        var shape = one.shape;
-        shape.enabled = false;
         one.Emit(1);
-        glow = go.GetComponent<ParticleSystemRenderer>();
-        glow.renderMode = ParticleSystemRenderMode.Billboard;
-        glow.sharedMaterial = glowing;
-        glow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        glow = one.GetComponent<ParticleSystemRenderer>();
     }
 
     void LateUpdate()

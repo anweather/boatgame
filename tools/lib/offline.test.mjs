@@ -1,7 +1,7 @@
 // The tests of tools/lib/offline.mjs: files go to the nearest assembly above them, a new assembly is compiled too, and one that names what it does not reference is caught by the call itself.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assembliesOf, callFor, needsOf, scriptingOf, wantedOf } from './offline.mjs';
+import { assembliesOf, callFor, likestOf, needsOf, scriptingOf, wantedOf } from './offline.mjs';
 
 const texts = {
   'Boat/Scripts/Boat.Play.asmdef': '﻿{"name":"Boat.Play","references":["Boat.Land","Unity.InputSystem"]}',
@@ -40,4 +40,12 @@ test('the call keeps what Unity asked for and hands over only the assemblies its
   assert.ok(call.includes('"/t/unity/Assets/Boat/Scripts/Land/Raising/Step.cs"'));
   assert.equal(scriptingOf(unitys), '/U/Resources/Scripting');
   assert.equal(scriptingOf(['-target:library']), null);
+});
+
+test('an assembly Unity has not compiled yet borrows the call of the one most like it: every package it names, and as few more as can be', () => {
+  const known = ['Boat.World', 'Boat.Land', 'Boat.Play', 'Boat.Parts'], fresh = (...references) => ({ name: 'Boat.New', references, editorOnly: false, sources: [] });
+  assert.equal(likestOf(fresh('Boat.World', 'Unity.InputSystem'), all, known), 'Boat.Play');
+  assert.equal(likestOf(fresh('Boat.World'), all, known), 'Boat.World');
+  assert.equal(likestOf({ ...fresh('Boat.Land'), editorOnly: true }, all, known), 'Boat.Parts', "an Editor's one borrows from an Editor's");
+  assert.equal(likestOf(fresh('Boat.World'), all, []), undefined);
 });

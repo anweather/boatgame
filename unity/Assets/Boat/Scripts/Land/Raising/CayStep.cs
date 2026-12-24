@@ -20,6 +20,7 @@ public sealed partial class CayStep : RaisingStep
         var g = island.Of<Made>();
         if (g.wreck == null || island.root == null) return;
         g.part = KitDrawn.Root(island.root.transform, "The cay's things");
+        SeatsLaid.Lay(g, g.seats, g.part.localToWorldMatrix);
         Transform Put(string name, KitMesh mesh, bool far, Transform under = null)
         {
             var root = KitDrawn.Draw(under != null ? under : g.part, name, mesh, false);
@@ -118,5 +119,6 @@ public sealed partial class CayStep : RaisingStep
         if (g.part != null)
             foreach (var f in g.part.GetComponentsInChildren<MeshFilter>(true)) RaisedIsland.Destroy(f.sharedMesh);
         g.part = null;
+        SeatsLaid.Take(g);
     }
 }

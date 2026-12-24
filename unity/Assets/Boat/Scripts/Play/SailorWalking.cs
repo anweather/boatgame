@@ -2,43 +2,27 @@ using UnityEngine;
 
 public partial class Sailor
 {
-    bool WalkStep(float dt, float water, float depth, float nextGround)
+    bool WalkStep(float dt, float water, float depth, float nextGround, Vector3 step)
     {
-        bool onGround = at.y <= nextGround + 0.03f;
-        if (onGround && jumped && depth < 0.5f)
+        if (OwnWalk.Falls(Numbers, own, nextGround, jumped, depth, dt))
         {
-            rise = jumpSpeed;
+            if (DivesOffLand(step)) return false;
             var facing = fly.sqrMagnitude > 0.01f ? fly : Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            if (Ahead(at, facing, null, false, out var to, out var deck) == Beyond.Boat)
-                fly = JumpFor(at, to, deck.Root.Body.GetPointVelocity(to));
-            JumpedFrom = at;
-            JumpTop = at.y;
+            if (Ahead(JumpedFrom, facing, null, false, out var to, out var deck) == Beyond.Boat)
+                fly = JumpFor(JumpedFrom, to, deck.Root.Body.GetPointVelocity(to));
         }
-        if (!onGround || rise > 0f)
-        {
-            rise = SailorSums.Fallen(rise, dt);
-            at.y += rise * dt;
-        }
-        if (at.y <= nextGround)
-        {
-            at.y = nextGround;
-            rise = 0f;
-        }
-        InAir = at.y > nextGround + 0.03f;
-        JumpTop = Mathf.Max(JumpTop, at.y);
         if (InAir) TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s feet {1:0.00} {2:0.00} {3:0.00}, ground {4:0.00}, water {5:0.00}; ", GameClock.Time, at.x, at.y, at.z, nextGround, water));
         if (InAir && rise <= 0f)
         {
             var deck = BoatUnder(at + Vector3.up * 1.2f, 1.3f, out var on);
             if (deck != null && on.y >= at.y)
             {
+                OwnWalk.Lands(Numbers, own, -rise);
                 Board(deck, on);
                 return true;
             }
         }
-        floatAt = water;
-        Under = 0f;
-        Breath = Mathf.Clamp01(Breath + dt / 3f);
+        OwnSwim.Dry(own, water, dt);
         return false;
     }
 

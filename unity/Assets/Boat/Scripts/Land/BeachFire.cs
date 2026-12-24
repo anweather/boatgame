@@ -8,7 +8,7 @@ public static class BeachFire
     public static bool On = CommandLine.Has(Asked);
 
     public const int Pieces = 3, MostPieces = 6;
-    public const float LaidWithin = 1f, RubsFor = 20f, RubsAt = 0.3f, CoolsIn = 5f, PieceBurns = 600f, WeedSmokes = 300f;
+    public const float LaidWithin = 1f, RubsFor = 20f, RubsAt = 0.3f, CoolsIn = 5f, PieceBurns = 600f;
     public const float VillageSeen = 2700f, VillageWide = VillageLights.ClearGlowLeast, Wide = 0.7f;
     public const float SmokeWide = 4f, SmokeThick = 0.38f, WeedTimes = 1.6f, Noticed = 0.1f, SmokePixels = 3f, Pixel = 60f * Mathf.Deg2Rad / 1080f, FogGlowReach = 2.5f;
 

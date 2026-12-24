@@ -8,6 +8,7 @@ static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float2 PlainAir = 0.0;
 static float DampMost = 1.0;
+static bool SheetAlone = false;
 
 bool LandCloudNear(float2 xz)
 {
@@ -28,11 +29,21 @@ float3 PlainPlace(float3 p, out float layer, out float2 lean)
     return float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
 }
 
-float4 PlainField(float layer, float3 q, float4 wander)
+float WobbleRead(float3 q)
+{
+    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5;
+}
+
+float4 FieldRead(float layer, float3 q, float4 wander, float wobbled)
 {
     float twist = layer * GatherWobbleTurns + wander.y * 6.0;
-    float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
+    float2 wobble = wobbled * float2(cos(twist), sin(twist)) * GatherWobble;
     return SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander.zw * 3000.0 + wobble) / FieldsSpan, 0);
+}
+
+float4 PlainField(float layer, float3 q, float4 wander)
+{
+    return FieldRead(layer, q, wander, WobbleRead(q));
 }
 
 float PlainHeap(float4 field, float air, out float top, out float mountain)
@@ -45,14 +56,33 @@ float PlainHeap(float4 field, float air, out float top, out float mountain)
     return heap * smoothstep(0.05, 0.24, heap);
 }
 
+float PlainSide(float inward, float mountain, float local)
+{
+    float side = saturate(inward * 1.3);
+    return lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), saturate(mountain) * FluffTower) * (1.0 - local * local * local);
+}
+
+float PlainBase(float layer, float pushed)
+{
+    return saturate((layer - CottonBaseVaries * pushed) / CottonBaseSoft);
+}
+
 float PlainEnvelope(float layer, float2 qxz, float inward, float top, float mountain, bool light, out float local)
 {
     local = layer / top;
-    float side = saturate(inward * 1.3);
-    side = lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), saturate(mountain) * FluffTower);
     float base = 1.0;
-    [branch] if (layer < CottonBaseVaries + CottonBaseSoft) base = saturate((layer - CottonBaseVaries * (light && !PlainLumpy ? 0.5 : PushAt(qxz).x + 0.5)) / CottonBaseSoft);
-    return side * (1.0 - local * local * local) * base;
+    [branch] if (layer < CottonBaseVaries + CottonBaseSoft) base = PlainBase(layer, light && !PlainLumpy ? 0.5 : PushAt(qxz).x + 0.5);
+    return PlainSide(inward, mountain, local) * base;
+}
+
+float PlainThick(float v, float wispy)
+{
+    return pow(saturate(v * CottonEdge), CottonToe) * (1.0 - saturate(CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin))) * 2.0;
+}
+
+float PlainThickLight(float v)
+{
+    return pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense * 2.0;
 }
 
 float HeapStuff(float envelope, float local, float3 q, float dist)
@@ -75,8 +105,7 @@ float HeapStuff(float envelope, float local, float3 q, float dist)
         }
         v -= Fluff(dq, v, 1.0, dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * whole;
     }
-    float toe = pow(saturate(v * CottonEdge), CottonToe);
-    return toe * (1.0 - saturate(CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin))) * 2.0;
+    return PlainThick(v, wispy);
 }
 
 float HeapStuffLight(float envelope, float local, float3 q)
@@ -89,10 +118,10 @@ float HeapStuffLight(float envelope, float local, float3 q)
         v += (n - 0.5) * CottonLumps * CottonLightLumps * whole;
         v -= Fluff(q + float3(0, _CloudWind.y, 0), v, 1.0, -1.0) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * CottonLightLumps * whole;
     }
-    return pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense * 2.0;
+    return PlainThickLight(v);
 }
 
-float PlainHeaps(float3 p, float dist, out float local, out float storm)
+float PlainHeaps(float3 p, float dist, float sheets, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -103,10 +132,9 @@ float PlainHeaps(float3 p, float dist, out float local, out float storm)
     if (layer < 0.0 || layer > 1.0) return 0.0;
     local = 1.0;
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-    float top, mountain, sheets = 0.0;
+    float top, mountain;
     float4 field = PlainField(layer, q, wander);
     float inward = PlainHeap(field, DampMost, top, mountain);
-    [branch] if (p.y >= SheetFrom && p.y <= SheetTo) sheets = MidLayer(p, q, MarchLod(p, dist, MidLayerTexel));
     [branch] if (sheets <= 0.0 && (inward < 0.02 || layer >= top)) return 0.0;
     PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra * float2(1.0, 1.0 - HeapsSplit());
     storm = PlainAir.y * 0.5;

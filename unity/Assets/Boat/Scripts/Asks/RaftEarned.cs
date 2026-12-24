@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// How a crew comes by the raft that is a home (#1656, #1564), its eight steps by the number the boats give them (RaftStep), when trade is in play: what is bought at home's stall, what is given and by whom, what a crew makes itself, and what nothing in play gives yet. A step bought or handed over is a thing first, carried to the raft and let go on her deck, and hers only then; the lamp, the line of fish and the post are hers the moment they are earned. Each is had once.
+// How a crew comes by the raft that is a home (#1656, #1564), its eight steps by the number the boats give them (RaftStep), when trade is in play: what is bought at home's stall, what is given and by whom, what a crew makes itself, and what nothing in play gives yet. A step bought or handed over is a thing first, carried to the raft and let go on her deck, and hers only then; the lamp, the line of fish and the post are hers the moment they are earned. Each is had once. The rack's and the shelter's names and prices are the village's rules (RaftThings), written there alone.
 public enum RaftWay { Bought, Given, Own, NotYet }
 
 public enum RaftHeld { No, InHand, Aboard }
@@ -9,8 +9,8 @@ public enum RaftHeld { No, InHand, Aboard }
 public sealed class RaftEarned
 {
     public const int Mat = 0, Rack = 1, Shelter = 2, Lamp = 3, FishLine = 4, Paint = 5, Post = 6, Small = 7, Count = 8;
-    public const int RackPrice = 60, ShelterPrice = 90, ShelterFlax = 6, SoldAfterJobs = 2, FishForALine = 3, LandingsForAPost = 3;
-    public const string MatGood = "raft mat", RackGood = "cargo rack", ShelterGood = "shelter";
+    public const int RackPrice = RaftThings.RackPrice, ShelterPrice = RaftThings.ShelterPrice, ShelterFlax = RaftThings.ShelterFlax, SoldAfterJobs = 2, FishForALine = 3, LandingsForAPost = 3;
+    public const string MatGood = "raft mat", RackGood = RaftThings.RackName, ShelterGood = RaftThings.ShelterName;
 
     public static readonly (RaftWay way, string by)[] Ways =
     {

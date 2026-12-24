@@ -1,29 +1,16 @@
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the loom and the woven sail shared by two players (B10; tools/make/net.mjs <folder> 90 local sail), on both copies (-net-test-sail; NetSession adds it). Both begin wrecked; once the joiner is in, the host jumps to the village, hangs twelve bundles on the rack by script, moves the world's clock on six hours and six more, and puts the woven sail the loom made aboard the raft. The joiner then takes it up off the deck and lets it go at the mast. Twice a second each copy logs a NET SAIL line: the rack, the loom, the raft's sail and every rolled sail.
-public class NetSailTest : MonoBehaviour
+public class NetSailTest : NetSteps
 {
+    protected override string Says => "NET SAIL " + Copy + " ";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-sail", go => go.AddComponent<NetSailTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-sail", go => go.AddComponent<NetSailTest>());
 
-    float stepAt, nextLog;
-    int step;
-    string doing = "waiting for the other";
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
+    float nextLog;
 
     static Loose Sail(LooseThings things, LooseState state)
     {
@@ -38,7 +25,7 @@ public class NetSailTest : MonoBehaviour
         var cast = Castaway.Instance;
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
-        if (Net == null || !Net.IsListening || cast == null || s == null || things == null || Loom.Instance == null || !cast.Begun || cast.Waiting) return;
+        if (!InSession || cast == null || s == null || things == null || Loom.Instance == null || !cast.Begun || cast.Waiting) return;
         bool host = Net.IsServer;
         if (GameClock.Time >= nextLog && step > 0)
         {
@@ -46,6 +33,11 @@ public class NetSailTest : MonoBehaviour
             Log(host, things);
         }
         if (GameClock.Time < stepAt) return;
+        Steps(cast, s, things, host);
+    }
+
+    void Steps(Castaway cast, Sailor s, LooseThings things, bool host)
+    {
         var raft = Raft();
         switch (step)
         {
@@ -83,6 +75,16 @@ public class NetSailTest : MonoBehaviour
                 }
                 Next(3f, "the sail put aboard");
                 break;
+            default:
+                FitTheSail(s, things, raft, host);
+                break;
+        }
+    }
+
+    void FitTheSail(Sailor s, LooseThings things, Boat raft, bool host)
+    {
+        switch (step)
+        {
             case 6:
                 if (host) { Next(1f, "watching"); break; }
                 {
@@ -117,21 +119,13 @@ public class NetSailTest : MonoBehaviour
         }
     }
 
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        doing = what;
-        Debug.Log("NET SAIL " + (Net.IsServer ? "host" : "joiner") + " " + what);
-    }
-
     void Log(bool host, LooseThings things)
     {
         var inv = CultureInfo.InvariantCulture;
         var raft = Raft();
         var loom = Loom.Instance;
         var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "NET SAIL clock={0:0.00} {1} doing={2} | rack={3} woven={4} | raft={5} area={6:0.0} | sails", GameClock.Now, host ? "host" : "joiner", doing.Replace(' ', '_'),
+        sb.Append(string.Format(inv, "NET SAIL clock={0:0.00} {1} doing={2} | rack={3} woven={4} | raft={5} area={6:0.0} | sails", GameClock.Now, Named(host), doing.Replace(' ', '_'),
             Loom.Racked(), loom.Woven, raft != null ? raft.Rig.Cloth.ToString() : "-", raft != null ? raft.Sail.area : -1f));
         foreach (var x in things.All)
         {

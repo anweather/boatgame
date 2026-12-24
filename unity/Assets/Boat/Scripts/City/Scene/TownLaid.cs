@@ -114,7 +114,7 @@ public sealed class TownLaid : MonoBehaviour
         ground = new Material(Resources.Load<Material>(GroundLook)) { name = "The town's ground" };
         ground.SetTexture(LookId, look);
         blades = Resources.Load<Material>(BladesLook);
-        straw = TestGroundScattered.Straw();
+        straw = StrawPicture.Made();
         made.Add(look);
         made.Add(ground);
         made.Add(straw);
@@ -298,7 +298,7 @@ public sealed class TownLaid : MonoBehaviour
     void Palette(List<string> looks)
     {
         palette = new Texture2D(TownLot.MostLooks, 1, TextureFormat.RGBA32, false) { name = "The town's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitMesh.ColourOf(looks[i]) : Color.black);
+        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitGrain.ColourOf(looks[i]) : Color.black);
         palette.Apply(false);
         made.Add(palette);
         KitDrawn.Material(CityLooks.Stone);

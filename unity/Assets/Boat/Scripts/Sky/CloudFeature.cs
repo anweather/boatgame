@@ -7,8 +7,9 @@ using UnityEngine.Rendering.Universal;
 // The clouds' own pass (phase 2 of docs/design/reports/Realistic sky and weather.md), on URP's Render Graph: for
 // the game camera, trace the clouds at low resolution with a different start each frame, blend the
 // result into a history kept from frame to frame (reprojected by the camera's turning, and by its moving
-// against each cloud at the distance the trace saw it, F37: flying, near clouds move across the view), and hand it to the skybox (Sky.shader), which looks it
-// up by direction. Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
+// against each cloud at the distance the trace saw it, F37: flying, near clouds move across the view; looked up by direction, so the clouds
+// kept at one picture size are still good at the next, PictureDrawn, and only the half written next is made anew, #1647), and hand it to the skybox (Sky.shader), which looks it
+// up by direction. Traced before anything solid is drawn, since it reads nothing of the picture: between the solid things and the sky it broke their pass in two, and an Apple card then stores and loads every sample of colour and depth (#1647). Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
 // traced at half resolution with a clamped history. For other cameras (the sky's reflection probe, the
 // Scene view) it only says "no clouds from the pass", and the skybox marches them itself, more cheaply.
 //
@@ -29,7 +30,7 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool Still;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
-    const int LinePass = 3, OverPassIndex = 4;
+    const int LinePass = 3, OverPassIndex = 4, RaysPass = 9, TraceTogether = 10, LineTogether = 11;
     public Shader shader;
 
     Material material;
@@ -41,7 +42,7 @@ public class CloudFeature : ScriptableRendererFeature
     {
         if (shader == null) shader = Shader.Find("Hidden/Boat/Cloud Pass");
         if (shader != null && material == null) material = CoreUtils.CreateEngineMaterial(shader);
-        pass ??= new CloudPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
+        pass ??= new CloudPass { renderPassEvent = RenderPassEvent.BeforeRenderingPrePasses };
         none ??= new NoCloudsPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
         over ??= new OverPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
     }
@@ -54,6 +55,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.light = CloudsLight.On;
+            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
             pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
@@ -76,7 +78,7 @@ public class CloudFeature : ScriptableRendererFeature
         material = null;
     }
 
-    static readonly int FromPassId = Shader.PropertyToID("_CloudsFromPass"), CloudsId = Shader.PropertyToID("_CloudsTex"),
+    static readonly int CloudsId = Shader.PropertyToID("_CloudsTex"),
         TracedId = Shader.PropertyToID("_CloudTraced"), HistoryId = Shader.PropertyToID("_CloudHistory"),
         TexelId = Shader.PropertyToID("_CloudTexel"), BlendId = Shader.PropertyToID("_CloudBlend"),
         ValidId = Shader.PropertyToID("_CloudHistoryValid"), FrameId = Shader.PropertyToID("_CloudFrame"),
@@ -84,10 +86,48 @@ public class CloudFeature : ScriptableRendererFeature
         ForwardId = Shader.PropertyToID("_CloudViewForward"), TanId = Shader.PropertyToID("_CloudViewTan"),
         PrevRightId = Shader.PropertyToID("_PrevViewRight"), PrevUpId = Shader.PropertyToID("_PrevViewUp"),
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
-        StepScaleId = Shader.PropertyToID("_CloudStepScale"), StepsMostId = Shader.PropertyToID("_CloudStepsMost"),
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"), StepsMostId = Shader.PropertyToID("_CloudStepsMost"), StepsGrowId = Shader.PropertyToID("_CloudStepsGrow"), StartsEvenId = Shader.PropertyToID("_CloudStartsEven"),
         RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
         HazeLineId = Shader.PropertyToID("_HazeLine"),
         RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved"), FreshSoftId = Shader.PropertyToID("_CloudFreshSoft");
+
+    static class Parts
+    {
+        static readonly GlobalKeyword Rays = GlobalKeyword.Create(SkyParts.Rays), Flash = GlobalKeyword.Create(SkyParts.Flash),
+            Kept = GlobalKeyword.Create(SkyParts.Kept), KeptRays = GlobalKeyword.Create(SkyParts.KeptRays), KeptStars = GlobalKeyword.Create(SkyParts.KeptStars), KeptRaysStars = GlobalKeyword.Create(SkyParts.KeptRaysStars);
+        static readonly Rect OnePixel = new(0f, 0f, 1f, 1f);
+
+        public static void Draw(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own, bool rays, bool flash, bool everyMix)
+        {
+            if (everyMix) Unseen(cmd, material, pass, own);
+            cmd.SetKeyword(Rays, rays);
+            cmd.SetKeyword(Flash, flash);
+            cmd.DrawProcedural(Matrix4x4.identity, material, pass, MeshTopology.Triangles, 3, 1, own);
+        }
+
+        public static void Unseen(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own = null)
+        {
+            cmd.EnableScissorRect(OnePixel);
+            foreach (var mix in SkyParts.Mixes) Draw(cmd, material, pass, own, mix.rays, mix.flash, false);
+            cmd.DisableScissorRect();
+        }
+
+        public static void LowSunRays(RasterCommandBuffer cmd, Material material, bool unseen)
+        {
+            if (unseen) cmd.EnableScissorRect(OnePixel);
+            cmd.DrawProcedural(Matrix4x4.identity, material, RaysPass, MeshTopology.Triangles, 3, 1);
+            if (unseen) cmd.DisableScissorRect();
+        }
+
+        public static void Skybox(IBaseCommandBuffer cmd, bool fromPass, bool rays)
+        {
+            string drawn = SkyParts.Skybox(fromPass, rays, ManyStars.Switched);
+            cmd.SetKeyword(Kept, drawn == SkyParts.Kept);
+            cmd.SetKeyword(KeptRays, drawn == SkyParts.KeptRays);
+            cmd.SetKeyword(KeptStars, drawn == SkyParts.KeptStars);
+            cmd.SetKeyword(KeptRaysStars, drawn == SkyParts.KeptRaysStars);
+        }
+    }
 
     struct View
     {
@@ -107,7 +147,7 @@ public class CloudFeature : ScriptableRendererFeature
         static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
         public float scale, blend, raysBlend;
-        public bool quarter, light;
+        public bool quarter, light, together;
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
@@ -118,19 +158,24 @@ public class CloudFeature : ScriptableRendererFeature
         bool valid;
         View before;
         int width, height;
+        float share = 1f;
+
+        string mixesDrawnFor;
+        int framesDrawn;
 
         class TraceData
         {
+            public bool rays, flash, everyMix, together;
             public Material material;
             public View view, before;
             public float frame;
             public Vector4 sparse, texel;
-            public float stepScale, stepsMost;
+            public CloudsLight.Steps steps;
         }
 
         class ResolveData
         {
-
+            public bool rays, skyboxRays, everyMix;
             public Material material;
             public TextureHandle traced, kept, raysTraced, raysKept;
             public Vector4 texel;
@@ -146,19 +191,24 @@ public class CloudFeature : ScriptableRendererFeature
             var desc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16B16A16_SFloat, GraphicsFormat.None);
             var raysDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16_SFloat, GraphicsFormat.None);
             var seenDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16_SFloat, GraphicsFormat.None);
-            for (int i = 0; i < 2; i++)
-            {
-                RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: CloudsKept[i]);
-                RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[i], raysDesc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: RaysKept[i]);
-            }
-            if (w != width || h != height) valid = false;
+            bool stepped = share != PictureDrawn.Share && !Still;
+            if ((w != width || h != height) && !stepped) valid = false;
+            share = PictureDrawn.Share;
             width = w;
             height = h;
-            HazeLine(renderGraph);
+            if (!valid) Sized(1 - write, desc, raysDesc);
+            bool everyMix = Application.isPlaying && mixesDrawnFor != SkyLooks.Shown;
+            if (everyMix)
+            {
+                mixesDrawnFor = SkyLooks.Shown;
+                framesDrawn = 0;
+            }
+            bool skyboxRays = Application.isPlaying ? SkyParts.SkyboxRays(framesDrawn++, SkyParts.RaysNow) : SkyParts.RaysNow;
+            HazeLine(renderGraph, everyMix);
 
             if (Still && valid)
             {
-                Hold(renderGraph);
+                Hold(renderGraph, skyboxRays);
                 return;
             }
             var view = View.Of(cameraData.camera);
@@ -174,6 +224,7 @@ public class CloudFeature : ScriptableRendererFeature
             raysTracedDesc.height = tracedDesc.height;
             for (int t = 0; t < traces; t++)
             {
+                Sized(write, desc, raysDesc);
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
                 if (light) (turn.x, turn.y) = CloudsLight.Turn(GameClock.Frame + t);
                 var sparse = new Vector4(turn.x, turn.y, step, light ? CloudsLight.UntracedShare : 0f);
@@ -187,12 +238,15 @@ public class CloudFeature : ScriptableRendererFeature
                 using (var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data))
                 {
                     data.material = material;
+                    data.rays = SkyParts.RaysNow;
+                    data.flash = SkyParts.FlashNow;
+                    data.everyMix = everyMix && t == 0;
+                    data.together = together;
                     data.view = view;
                     data.before = before;
                     data.frame = (GameClock.Frame + t) % 1024;
                     data.sparse = sparse;
-                    data.stepScale = light ? CloudsLight.StepScale : 1f;
-                    data.stepsMost = light ? CloudsLight.StepsMost : 0f;
+                    data.steps = CloudsLight.Taken(CloudsLight.StepsAsked, light, together);
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);
@@ -208,17 +262,25 @@ public class CloudFeature : ScriptableRendererFeature
                         ctx.cmd.SetGlobalVector(PrevForwardId, d.before.forward);
                         ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
                         ctx.cmd.SetGlobalFloat(FrameId, d.frame);
-                        ctx.cmd.SetGlobalFloat(StepScaleId, d.stepScale);
-                        ctx.cmd.SetGlobalFloat(StepsMostId, d.stepsMost);
+                        ctx.cmd.SetGlobalFloat(StepScaleId, d.steps.scale);
+                        ctx.cmd.SetGlobalFloat(StepsMostId, d.steps.most);
+                        ctx.cmd.SetGlobalVector(StepsGrowId, new Vector4(d.steps.first, d.steps.grows, 0f, 0f));
+                        ctx.cmd.SetGlobalFloat(StartsEvenId, d.steps.even);
                         ctx.cmd.SetGlobalVector(SparseId, d.sparse);
                         ctx.cmd.SetGlobalVector(TexelId, d.texel);
-                        ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
+                        if (d.everyMix) Parts.LowSunRays(ctx.cmd, d.material, true);
+                        if (d.everyMix && d.together) Parts.Unseen(ctx.cmd, d.material, 0);
+                        Parts.Draw(ctx.cmd, d.material, d.together ? TraceTogether : 0, null, d.rays, d.flash, d.everyMix);
+                        if (d.rays) Parts.LowSunRays(ctx.cmd, d.material, false);
                     });
                 }
 
                 using (var builder = renderGraph.AddRasterRenderPass<ResolveData>("Clouds: resolve", out var data))
                 {
                     data.material = material;
+                    data.rays = SkyParts.RaysNow;
+                    data.skyboxRays = skyboxRays;
+                    data.everyMix = everyMix && t == 0;
                     data.traced = traced;
                     data.kept = kept;
                     data.raysTraced = raysTraced;
@@ -252,8 +314,8 @@ public class CloudFeature : ScriptableRendererFeature
                         own.SetFloat(ValidId, d.valid);
                         own.SetVector(MovedId, d.moved);
                         own.SetFloat(FreshSoftId, CloudFluff.FreshSoft);
-                        ctx.cmd.SetGlobalFloat(FromPassId, 1f);
-                        ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3, 1, own);
+                        Parts.Draw(ctx.cmd, d.material, 1, own, d.rays, false, d.everyMix);
+                        Parts.Skybox(ctx.cmd, true, d.skyboxRays);
                     });
                 }
 
@@ -263,10 +325,17 @@ public class CloudFeature : ScriptableRendererFeature
             }
         }
 
+        void Sized(int which, RenderTextureDescriptor clouds, RenderTextureDescriptor rays)
+        {
+            RenderingUtils.ReAllocateHandleIfNeeded(ref history[which], clouds, FilterMode.Bilinear, TextureWrapMode.Clamp, name: CloudsKept[which]);
+            RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[which], rays, FilterMode.Bilinear, TextureWrapMode.Clamp, name: RaysKept[which]);
+        }
+
         class LineData
         {
             public Material material;
             public Vector4 line;
+            public bool flash, everyMix, together;
         }
 
         class ReadData
@@ -278,13 +347,16 @@ public class CloudFeature : ScriptableRendererFeature
         readonly Vector4[] lineRead = new Vector4[FarHaze.Ways * FarHaze.CloudLooks];
         System.Action<AsyncGPUReadbackRequest> readDone;
 
-        void HazeLine(RenderGraph renderGraph)
+        void HazeLine(RenderGraph renderGraph, bool everyMix)
         {
             RenderingUtils.ReAllocateHandleIfNeeded(ref line, new RenderTextureDescriptor(FarHaze.Ways, FarHaze.CloudLooks, GraphicsFormat.R32G32B32A32_SFloat, GraphicsFormat.None), FilterMode.Point, TextureWrapMode.Repeat, name: "Far haze");
             var drawn = renderGraph.ImportTexture(line);
             using (var builder = renderGraph.AddRasterRenderPass<LineData>("Far haze: the sky over the line", out var data))
             {
                 data.material = material;
+                data.flash = SkyParts.FlashNow;
+                data.everyMix = everyMix;
+                data.together = together;
                 data.line = new Vector4(FarHaze.Ways, FarHaze.OverTheLine, FarHaze.CloudLooks, 0f);
                 builder.SetRenderAttachment(drawn, 0, AccessFlags.Write);
                 builder.AllowGlobalStateModification(true);
@@ -293,8 +365,10 @@ public class CloudFeature : ScriptableRendererFeature
                 {
                     ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
                     ctx.cmd.SetGlobalFloat(StepsMostId, 0f);
+                    ctx.cmd.SetGlobalVector(StepsGrowId, new Vector4(CloudsLight.Full.first, CloudsLight.Full.grows, 0f, 0f));
                     ctx.cmd.SetGlobalVector(HazeLineId, d.line);
-                    ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, LinePass, MeshTopology.Triangles, 3);
+                    if (d.everyMix && d.together) Parts.Unseen(ctx.cmd, d.material, LinePass);
+                    Parts.Draw(ctx.cmd, d.material, d.together ? LineTogether : LinePass, null, false, d.flash, d.everyMix);
                 });
             }
             using (var builder = renderGraph.AddUnsafePass<ReadData>("Far haze: read back", out var data))
@@ -315,13 +389,17 @@ public class CloudFeature : ScriptableRendererFeature
             SkyInScene.Handed.InScene.Far.DrawnSideBySide(lineRead);
         }
 
-        class HeldData { }
+        class HeldData
+        {
+            public bool rays;
+        }
 
-        void Hold(RenderGraph renderGraph)
+        void Hold(RenderGraph renderGraph, bool raysSeen)
         {
             var clouds = renderGraph.ImportTexture(history[1 - write]);
             var rays = renderGraph.ImportTexture(raysHistory[1 - write]);
-            using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out _);
+            using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out var data);
+            data.rays = raysSeen;
             builder.UseTexture(clouds, AccessFlags.Read);
             builder.UseTexture(rays, AccessFlags.Read);
             builder.AllowGlobalStateModification(true);
@@ -330,7 +408,7 @@ public class CloudFeature : ScriptableRendererFeature
             builder.SetGlobalTextureAfterPass(rays, RaysId);
             builder.SetRenderFunc((HeldData d, UnsafeGraphContext ctx) =>
             {
-                ctx.cmd.SetGlobalFloat(FromPassId, 1f);
+                Parts.Skybox(ctx.cmd, true, d.rays);
                 ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
             });
         }
@@ -363,7 +441,7 @@ public class CloudFeature : ScriptableRendererFeature
             builder.AllowPassCulling(false);
             builder.SetRenderFunc((Data d, UnsafeGraphContext ctx) =>
             {
-                ctx.cmd.SetGlobalFloat(FromPassId, 0f);
+                Parts.Skybox(ctx.cmd, false, false);
                 ctx.cmd.SetGlobalFloat(StepScaleId, 0.35f);
                 ctx.cmd.SetGlobalFloat(StepsMostId, 0f);
             });

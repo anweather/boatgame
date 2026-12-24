@@ -166,7 +166,10 @@ public partial class Islands : MonoBehaviour
     public bool SolidAt(Vector2 xz)
     {
         var b = Under(xz);
-        return b != null && b.root != null && b.solid && b.collider != null;
+        if (b == null || b.root == null || !b.solid || b.collider == null) return false;
+        foreach (var s in RaisingStep.ByRaise)
+            if (!s.SolidAt(b, xz - b.plan.centre)) return false;
+        return true;
     }
 
     public bool CannotBeMadeAt(Vector2 xz) => Under(xz)?.making is { IsFaulted: true };
@@ -203,12 +206,21 @@ public partial class Islands : MonoBehaviour
     {
         get
         {
-            if (outlineNear) return false;
-            foreach (var b in built.Values)
-                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b, EyeHigh()) || b.shown && (Unlaid != null && Unlaid(b.plan) || UnlaidIsle != null && UnlaidIsle(b.plan))) return false;
+            if (!Standing) return false;
             foreach (var b in built.Values)
                 foreach (var s in RaisingStep.ByRaise)
                     if (s.Busy(b)) return false;
+            return true;
+        }
+    }
+
+    public bool Standing
+    {
+        get
+        {
+            if (outlineNear) return false;
+            foreach (var b in built.Values)
+                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b, EyeHigh()) || b.shown && (Unlaid != null && Unlaid(b.plan) || UnlaidIsle != null && UnlaidIsle(b.plan))) return false;
             return true;
         }
     }
@@ -227,6 +239,7 @@ public partial class Islands : MonoBehaviour
         Eyes(eyes);
         IslandPlan.Focus = World.Of(eyes[0]);
         IslandPlan.FocusSeed = seed;
+        if (Camera.main != null) IslandPlan.FocusHeight = Camera.main.transform.position.y;
         outlineNear = false;
         for (int e = 0; e < eyes.Count; e++)
         {

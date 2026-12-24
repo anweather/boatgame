@@ -16,7 +16,7 @@ public class AirInPlay : MonoBehaviour
         if (maker == null) return;
         var air = maker.AirHere;
         var water = FarFaces.Water;
-        if (water != null && water.Showing) air = air.Under(water.Level, water.Density);
+        if (water != null && water.Showing) air = air.Under(water.Level, water.Density, water.Fades);
         Written = air;
         AirShown.Write(air, WorldShapes.Now.ForShaders, maker.Skybox);
     }

@@ -56,31 +56,10 @@ public sealed class ShipLampsShown
     void Glow(Group g)
     {
         if (g.glow != null || FireLooks.Flame == null) return;
-        if (glowing == null)
-        {
-            glowing = new Material(FireLooks.Flame) { name = "A ship's lamp's glow", hideFlags = HideFlags.DontSave };
-            glowing.SetFloat("_Round", 1f);
-            glowing.SetFloat("_TowardEye", GlowBefore);
-        }
-        var go = new GameObject("Glows");
-        go.transform.SetParent(root, false);
-        var all = go.AddComponent<ParticleSystem>();
-        all.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = all.main;
-        main.playOnAwake = false;
-        main.startLifetime = float.PositiveInfinity;
-        main.startSpeed = 0f;
-        main.simulationSpace = ParticleSystemSimulationSpace.Local;
-        main.maxParticles = g.lamps.Count;
-        var emission = all.emission;
-        emission.enabled = false;
-        var shape = all.shape;
-        shape.enabled = false;
+        if (glowing == null) glowing = LampGlow.Paint("A ship's lamp's glow", GlowBefore);
+        var all = LampGlow.Made(root, "Glows", glowing, g.lamps.Count);
         foreach (var l in g.lamps) all.Emit(new ParticleSystem.EmitParams { position = l.at, startSize = ShipLampLights.GlowWide(l), startColor = ShipLampLights.Glow(l), startLifetime = float.PositiveInfinity, velocity = Vector3.zero }, 1);
-        g.glow = go.GetComponent<ParticleSystemRenderer>();
-        g.glow.renderMode = ParticleSystemRenderMode.Billboard;
-        g.glow.sharedMaterial = glowing;
-        g.glow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        g.glow = all.GetComponent<ParticleSystemRenderer>();
     }
 
     public void Out()

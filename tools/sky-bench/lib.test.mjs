@@ -1,11 +1,19 @@
 // The sky bench's plain parts and the dumper's code, proved with no GPU, compiler or Unity (#1547).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, countedSkybox, countedTogether, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
+import { variantsOf } from './cost.mjs';
+import { chainOf } from './waits.mjs';
+import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
+import { byAway } from './flicker.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
 
@@ -22,8 +30,16 @@ test('a pass of the cloud pass gets the shader\'s shared HLSLINCLUDE before its 
   const trace = passProgram(text, 0), resolve = passProgram(text, 1);
   assert.equal(trace.fragment, 'Trace');
   assert.equal(resolve.fragment, 'Resolve');
-  for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? 'Traced Trace(' : 'Resolved Resolve('));
+  for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? '#include "TracedClouds.hlsl"' : 'Resolved Resolve('));
   assert.throws(() => passProgram(text, 99), /HLSL programs/);
+});
+
+test('the counters find the march, its look at the cloud and the trace in the shaders as they are, and the half-width try its light', () => {
+  const text = readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'), march = countedMarch(text);
+  assert.match(march, /i\+\+\)\s*\{ BenchSteps\+\+;/);
+  assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
+  assert.match(countedTrace(readFileSync(new URL('TracedClouds.hlsl', shaders), 'utf8')), /float benchClouds = BenchReads - benchBefore;/);
+  assert.notEqual(within(text, 'void CloudLit(', 'float4 CloudsEnded('), text);
 });
 
 test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {
@@ -99,10 +115,11 @@ test('the dumper\'s code names the folder and every global and texture the passe
   assert.match(names, /^texture _CloudShape 3d$/m);
 });
 
-test('all names every look of the sky and the sea, a name is held to them, and the sky is given only its own', () => {
+test('all names every look of the sky and the sea, none no look, a name is held to them, and the sky is given only its own', () => {
   assert.deepEqual(looksOf('all'), { sky: skyLooks.join(','), sea: seaLooks });
   assert.deepEqual(looksOf('sea-blue,cloud-gold'), { sky: 'cloud-gold', sea: ['sea-blue'] });
-  assert.deepEqual(looksOf(''), { sky: '', sea: [] });
+  assert.ok(looksOf('all').sky.split(',').includes('cirrus-combed'), 'one of the game\'s own looks since D66');
+  for (const no of ['', 'none']) assert.deepEqual(looksOf(no), { sky: '', sea: [] });
   assert.throws(() => looksOf('fluff'), /no look fluff/);
 });
 
@@ -137,4 +154,98 @@ test('against a low sun the air takes more of a cloud than of an island as far o
       if (d >= number('FarHeapAirWhole')) assert.ok(cloud(d) >= 1 - seen(d), `${d} m`);
     }
   }
+});
+
+const lib = new URL('./lib.mjs', import.meta.url).href;
+const several = (count, code) => Promise.all(Array.from({ length: count }, () => promisify(execFile)(process.execPath, ['--input-type=module', '-e', code])));
+
+test('several draws that first make the same thing at once each find it whole, and leave nothing half made', async () => {
+  const into = mkdtempSync(join(tmpdir(), 'bench-')), folder = join(into, 'inputs');
+  const code = `import { madeWhole } from ${JSON.stringify(lib)}; import { readFileSync, writeFileSync } from 'node:fs';
+    const f = madeWhole(${JSON.stringify(folder)}, 'done.json', (at) => { for (let i = 0; i < 40; i++) writeFileSync(at + '/' + i, 'x'.repeat(20000)); writeFileSync(at + '/done.json', '{}'); });
+    for (let i = 0; i < 40; i++) if (readFileSync(f + '/' + i).length !== 20000) throw new Error('half made');`;
+  await several(6, code);
+  assert.deepEqual(readdirSync(into), ['inputs']);
+  rmSync(into, { recursive: true });
+});
+
+test('a build that several ask for is made by one at a time, and a lock whose holder has died holds nobody', async () => {
+  const into = mkdtempSync(join(tmpdir(), 'bench-')), lock = join(into, 'lock'), log = join(into, 'log');
+  writeFileSync(lock, '999999999');
+  const code = `import { oneAtATime } from ${JSON.stringify(lib)}; import { appendFileSync } from 'node:fs';
+    oneAtATime(${JSON.stringify(lock)}, () => { appendFileSync(${JSON.stringify(log)}, 'in '); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); appendFileSync(${JSON.stringify(log)}, 'out '); });`;
+  await several(4, code);
+  assert.equal(readFileSync(log, 'utf8'), 'in out '.repeat(4));
+  assert.equal(existsSync(lock), false);
+  assert.throws(() => oneAtATime(lock, () => { throw new Error('the build failed'); }), /the build failed/);
+  assert.equal(oneAtATime(lock, () => oneAtATime(lock, () => 7)), 7);
+  assert.equal(madeWhole(into, 'log', () => assert.fail('it was there')), into);
+  rmSync(into, { recursive: true });
+});
+
+const turningFilm = (flare) => {
+  const width = 64, height = 32, cameraOf = (n) => camera({ yaw: 60 + n * 0.5, pitch: 0, fov: 30, width, height });
+  const frames = Array.from({ length: 5 }, (_, n) => {
+    const cam = cameraOf(n), rgb = Buffer.alloc(width * height * 3);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const side = (((x + 0.5) / width) * 2 - 1) * cam.tanRight, yaw = (Math.atan2(cam.forward[0] + side * cam.right[0], cam.forward[2] + side * cam.right[2]) * 180) / Math.PI;
+        rgb.fill(120 + 50 * Math.sin(yaw / 4) + (n === 2 ? flare : 0), (y * width + x) * 3, (y * width + x) * 3 + 3);
+      }
+    return pngRead(png(width, height, rgb));
+  });
+  return byAway(frames, cameraOf, [0, 0, 1]);
+};
+
+test('a still sky seen turning does not flicker, one frame brighter does, and where it looks is told from the sun', () => {
+  const still = turningFilm(0), flared = turningFilm(20);
+  assert.ok(Math.max(...still.map((b) => b.worst)) < 0.5, JSON.stringify(still));
+  assert.ok(Math.min(...flared.map((b) => b.worst)) > 4, JSON.stringify(flared));
+  assert.deepEqual(still.map((b) => b.away), [40, 50, 60, 70, 80]);
+});
+
+test('the bench draws with the parts of the sky the game would have in, by SkyParts.cs\' own numbers', () => {
+  const parts = skyParts(readFileSync(new URL('../SkyParts.cs', shaders), 'utf8')), at = (degrees, disc = 1, flash = 0) => parts({ _SunDisc: [disc], _SunDirection: [0, Math.sin((degrees * Math.PI) / 180), 0], _FlashColor: [flash, 0, 0, 0] });
+  assert.deepEqual(at(60), { rays: false, flash: false });
+  assert.deepEqual(at(21), { rays: true, flash: false });
+  assert.deepEqual(at(-7, 1, 2), { rays: true, flash: true });
+  assert.deepEqual(at(-9), { rays: false, flash: false });
+  assert.deepEqual(at(5, 0), { rays: false, flash: false });
+  assert.equal(partsName('trace', at(5, 1, 1)), 'trace-rays-flash');
+});
+
+test('the sea is drawn by the keyword the game would set', () => {
+  assert.deepEqual([seaKeyword(0, 0, 0, 0), seaKeyword(0, 1, 0, 0), seaKeyword(1, 0, 0, 1)], ['', 'SEA_TORN', 'SEA_ALL']);
+});
+
+test('a pass is compiled once for each mix of its keyword lines, the shared ones among them', () => {
+  const sets = variantsOf('HLSLINCLUDE\n#pragma multi_compile _ A\nENDHLSL HLSLPROGRAM\n#pragma multi_compile_fragment _ B C\nENDHLSL HLSLPROGRAM\nENDHLSL');
+  assert.deepEqual(sets.map((s) => s.reduce((n, k) => n * k.length, 1)), [6, 2]);
+});
+
+test('the 16-bit trial narrows colours and shares and leaves places and distances wide', () => {
+  assert.equal(halved('float Fluff(float3 fq, float heaped, out float local)'), 'half Fluff(float3 fq, half heaped, out half local)');
+  assert.equal(halved('    float2 lean = _CloudWindDir * layer * 2500.0;'), '    float2 lean = _CloudWindDir * layer * 2500.0;');
+  assert.equal(halved('    float edge = lerp(4.0, dist, 1.0);'), '    half edge = lerp(4.0, dist, 1.0);');
+  assert.equal(halved('static const float3 Tint = float3(0.9, 0.98, 1.12);'), 'static const half3 Tint = half3(0.9, 0.98, 1.12);');
+  assert.equal(halved('static const float Span = 24000.0;'), 'static const float Span = 24000.0;');
+});
+
+test('a number is written at 16 bits as a card keeps it', () => {
+  assert.deepEqual([0, 1, -2, 0.5, 65504, 1e6, 2 ** -24, 0.1].map(toHalf), [0, 0x3c00, 0xc000, 0x3800, 0x7bff, 0x7bff, 1, 0x2e66]);
+});
+
+test('a ray waits once for reads that go out together and once more for each that hangs on another', () => {
+  const read = (to, at) => `${to} = OpImageSampleExplicitLod %v4float %tex ${at} Lod %zero`;
+  assert.equal(chainOf([read('%a', '%p'), read('%b', '%q')]), 1);
+  assert.equal(chainOf([read('%a', '%p'), '%at = OpFAdd %float %a %q', read('%b', '%at')]), 2);
+  assert.equal(chainOf([read('%a', '%p'), 'OpStore %var %a', '%back = OpLoad %float %var', read('%b', '%back')]), 2);
+  const known = new Map([['%i0', '0'], ['%i1', '1']]), one = (n) => `%w${n} = OpAccessChain %ptr %var %i${n}`;
+  assert.equal(chainOf([read('%a', '%p'), one(0), 'OpStore %w0 %a', one(1), '%back = OpLoad %float %w1', read('%b', '%back')], known), 1, 'another place of the same array');
+});
+
+test('the counted march of several places at once, and the counted skybox, still find what they count', () => {
+  const at = (f) => readFileSync(new URL(f, shaders), 'utf8');
+  assert.match(countedTogether(at('CloudsTogether.hlsl')), /BenchSteps \+= 4\.0/);
+  assert.match(countedSkybox(at('Sky.shader')), /BenchReads\)/);
 });

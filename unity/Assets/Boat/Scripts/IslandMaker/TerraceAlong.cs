@@ -111,7 +111,7 @@ public static class TerraceAlong
             float g = ground(p);
             if (g <= 0f) return false;
             if (g > y - Drop) continue;
-            if (Mathf.Abs(ground(p + o * 1f) - g) > StreetBeds.StairSteepest) continue;
+            if (Mathf.Abs(ground(p + o * 1f) - g) > StreetBedLaying.StairSteepest) continue;
             foot = new Vector3(p.x, g, p.y);
             return true;
         }

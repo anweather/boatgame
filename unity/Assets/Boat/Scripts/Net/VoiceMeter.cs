@@ -4,7 +4,7 @@ using UnityEngine;
 public class VoiceMeter : MonoBehaviour
 {
     public bool Speaking, horn;
-    public float reach;
+    public float reach, full;
     public string Who;
 
     float sum, nextTake;

@@ -56,14 +56,14 @@ public static class WallTool
                 for (int k = 0; k < n; k++)
                 {
                     var p = Vector2.Lerp(a, b, (k + 0.5f) / n);
-                    bool counts = CityWalls.NearTheWaterfront(plan, p) && CityWalls.FromWater(shape, p, sea, CityWalls.WaterfrontClear) < CityWalls.WaterfrontClear;
+                    bool counts = CityWallWater.NearTheWaterfront(plan, p) && CityWallWater.FromWater(shape, p, sea, CityWallWater.WaterfrontClear) < CityWallWater.WaterfrontClear;
                     if (!counts && NearWater(shape, p, sea))
                     {
                         if (!shore) counts = true;
                         else
                         {
                             var d = (b - a) / Mathf.Max(len, 1e-3f);
-                            float fall = CityWalls.FromWater(shape, p - d * 0.5f, sea, CityWalls.ShoreClear + 1f) - CityWalls.FromWater(shape, p + d * 0.5f, sea, CityWalls.ShoreClear + 1f);
+                            float fall = CityWallWater.FromWater(shape, p - d * 0.5f, sea, CityWallWater.ShoreClear + 1f) - CityWallWater.FromWater(shape, p + d * 0.5f, sea, CityWallWater.ShoreClear + 1f);
                             counts = Mathf.Abs(fall) < AlongFall;
                         }
                     }
@@ -78,10 +78,10 @@ public static class WallTool
 
     static bool NearWater(IslandShape shape, Vector2 p, float sea)
     {
-        if (CityWalls.Wet(shape, p, sea)) return true;
-        foreach (float r in new[] { 2.5f, 5f, 7.5f, CityWalls.ShoreClear - 0.1f })
+        if (CityWallWater.Wet(shape, p, sea)) return true;
+        foreach (float r in new[] { 2.5f, 5f, 7.5f, CityWallWater.ShoreClear - 0.1f })
             for (int k = 0; k < 32; k++)
-                if (CityWalls.Wet(shape, p + IslandShape.Compass(k * 11.25f) * r, sea)) return true;
+                if (CityWallWater.Wet(shape, p + IslandShape.Compass(k * 11.25f) * r, sea)) return true;
         return false;
     }
 
@@ -116,7 +116,7 @@ public static class WallTool
         foreach (var (at, front, w, d, what) in Rectangles(plan))
         {
             bool outside = plan.wall.outside.Exists(p => p.at == at) || plan.wall.outsideAreas.Exists(a => a.at == at);
-            float edge = outside ? style.Outer : style.Inner, room = outside ? CityWalls.OutsideRoom(style) : style.Inner + style.clear;
+            float edge = outside ? style.Outer : style.Inner, room = outside ? CityWallOutside.OutsideRoom(style) : style.Inner + style.clear;
             float reach = Mathf.Max(w, d) * 0.75f + plan.wall.style.Inner + plan.wall.style.clear + 2f;
             float least = float.MaxValue;
             foreach (var p in pts)
@@ -142,7 +142,7 @@ public static class WallTool
                 var b = new Vector2(pts[k].x, pts[k].z);
                 foreach (var run in plan.wall.runs)
                     foreach (var (p, q) in run.Segments())
-                        if (CityWalls.Cross(a, b, p, q, out var x) && !plan.wall.gates.Any(g => g.streets.Contains(s) && Mathf.Abs(Vector2.Dot(x - g.at, g.along)) <= g.width * 0.5f + 0.5f)) stray++;
+                        if (CityLines.Cross(a, b, p, q, out var x) && !plan.wall.gates.Any(g => g.streets.Contains(s) && Mathf.Abs(Vector2.Dot(x - g.at, g.along)) <= g.width * 0.5f + 0.5f)) stray++;
             }
         }
         return stray;
@@ -193,14 +193,14 @@ public static class WallTool
                 wallMs = Math.Min(wallMs, clock.Elapsed.TotalMilliseconds);
             }
             if (w == null || !w.Stands)
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | | 0 | 0 | 0 | 0 | 0 | | | 0 | | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWallStyles.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | | 0 | 0 | 0 | 0 | 0 | | | 0 | | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
             else
             {
                 var (crossed, near, nearest) = Plots(plan);
                 float sea = CityShore.Line(shape, plan);
                 string towers = string.Join("; ", w.towers.Select(t => $"{t.fromWater:0.0}, {t.carried:0}, {t.stands.ToString().ToLowerInvariant()}{(t.terraces > 0 ? $", down {t.terraces} terraces" : "")}"));
                 string inland = string.Join("; ", w.inland.Select(i => i.why));
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.gates.Count(g => CityWalls.OnTheLandSide(w, g.at))} | {(w.landGate != null ? $"{w.landGate.Length:0}" : "-")} | {w.outside.Count(PlotsTool.Housing)} ({w.outside.Count}, {w.outsideAreas.Count}) | {w.piers.Count} | {w.towers.Count} | {w.turrets.Count}{string.Concat(w.turrets.Select(t => $"; {t.fromWater:0.0}, {t.carried:0}, ({t.at.x:0}, {t.at.y:0})"))} | {w.watchtowers.Count}{(w.watchtowers.Count > 0 ? $" (nearest a strong point's side or end {NearestStrong(w):0} m, apart {Apart(w)})" : "")} | {w.towers.Count(t => t.past) + w.turrets.Count(t => t.past)} | {w.backIn.Count} | {towers} | {(w.towers.Any(t => t.cliffTop) ? string.Join("; ", w.towers.Where(t => t.cliffTop).Select(t => $"{t.overSea:0}, {t.fromEdge:0.0}, {t.fromEnd:0}")) : "-")} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.gates.Count(g => CityWallGates.OnTheLandSide(w, g.at))} | {(w.landGate != null ? $"{w.landGate.Length:0}" : "-")} | {w.outside.Count(PlotsTool.Housing)} ({w.outside.Count}, {w.outsideAreas.Count}) | {w.piers.Count} | {w.towers.Count} | {w.turrets.Count}{string.Concat(w.turrets.Select(t => $"; {t.fromWater:0.0}, {t.carried:0}, ({t.at.x:0}, {t.at.y:0})"))} | {w.watchtowers.Count}{(w.watchtowers.Count > 0 ? $" (nearest a strong point's side or end {NearestStrong(w):0} m, apart {Apart(w)})" : "")} | {w.towers.Count(t => t.past) + w.turrets.Count(t => t.past)} | {w.backIn.Count} | {towers} | {(w.towers.Any(t => t.cliffTop) ? string.Join("; ", w.towers.Where(t => t.cliffTop).Select(t => $"{t.overSea:0}, {t.fromEdge:0.0}, {t.fromEnd:0}")) : "-")} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
             }
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
@@ -232,7 +232,7 @@ public static class WallTool
     {
         Console.WriteLine("| theme | its edge | built |");
         Console.WriteLine("|---|---|---|");
-        foreach (var t in CityThemes.All) Console.WriteLine($"| {t.id} | {CityWalls.Of(t).name} ({CityWalls.Of(t).kind}) | {(t.Rules.wall != null ? "yes" : "no")} |");
+        foreach (var t in CityThemes.All) Console.WriteLine($"| {t.id} | {CityWallStyles.Of(t).name} ({CityWallStyles.Of(t).kind}) | {(t.Rules.wall != null ? "yes" : "no")} |");
         return 0;
     }
 
