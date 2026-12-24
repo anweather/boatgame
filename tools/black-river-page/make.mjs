@@ -40,6 +40,7 @@ function make() {
   for (const f of ['gl.js', 'shaders.js', 'people.js', 'friends.js', 'manners.js', 'words.js', 'rules.js', 'gorgeshaders.js']) copyFileSync(join(root, 'tools/walk-page/page', f), join(out, 'walk', f));
   for (const f of ['cave.js', 'looks.js', 'tubes.js', 'stone.js']) writeFileSync(join(out, 'cave', f), readFileSync(join(root, 'tools/hollow-way-page/page', f), 'utf8').replaceAll("'./walk/", "'../walk/"));
   copyFileSync(join(root, 'tools/walk-sail/kept/raft.json'), join(out, 'raft.json'));
+  writeFileSync(join(out, 'clip-market.json'), JSON.stringify(readFileSync(join(root, 'unity/Assets/Resources/TownSound/market.mp3')).toString('base64')));
   copyFileSync(join(build, 'rules.js'), join(out, 'rules.js'));
   copyFileSync(join(build, 'made/told.json'), join(out, 'told.json'));
   const people = Buffer.concat([0, 1].map((i) => Buffer.from(JSON.parse(readFileSync(join(root, `tools/walk-page/people/${i}.json`), 'utf8')), 'base64')));

@@ -1,10 +1,13 @@
-// What is heard on the black river, all of it made here by sums and none of it recorded: water along the logs by how fast it goes, the mouth that swallows, the race's hiss, the fall's low roar from far off and round corners, drops, rain in a great dark room, wood on stone, the pole, the rope, one's own breath; with the echo's length and how dull it is taken from the size of the place. Nothing sudden, nothing that rings.
+// What is heard on the black river, made here by sums but for two recordings (the rapids' stream, the people of the town at the end; both public domain): water along the logs by how fast it goes, the mouth that swallows, the race's hiss, the fall's low roar from far off and round corners, drops, rain in a great dark room, wood on stone, the pole, the rope, one's own breath; with the echo's length and how dull it is taken from the size of the place. Nothing sudden, nothing that rings.
 const Places = [
   { at: [-60, 4.4, -95], kind: 'gulp', loud: 0.85, near: 5, far: 52 }, { at: [-70, 4, -95], kind: 'surf', loud: 0.22, near: 20, far: 90 }, { at: [161, 0, -44], kind: 'roar', loud: 1.25, near: 9, far: 105 }, { at: [161, -4, -42], kind: 'hiss', loud: 0.55, near: 6, far: 40 },
   { at: [172, 3, -102], kind: 'hiss', loud: 0.3, near: 6, far: 46 }, { at: [190, 2.2, -103], kind: 'rapid', loud: 0.7, near: 7, far: 46 }, { at: [208, 1.4, -96], kind: 'rapid', loud: 0.7, near: 7, far: 40 }, { at: [252, 14, -84], kind: 'rain', loud: 0.55, near: 16, far: 40 },
-  { at: [60, 3.8, -115], kind: 'lap', loud: 0.35, near: 4, far: 24 }, { at: [372, 10, -4], kind: 'town', loud: 0.55, near: 22, far: 84 },
+  { at: [60, 3.8, -115], kind: 'lap', loud: 0.35, near: 4, far: 24 }, { at: [372, 10, -4], kind: 'town', loud: 1.1, near: 22, far: 84 },
 ];
 const Drops = [[6, 3.6, -130, 4.1], [22, 3.6, -121, 5.3], [33, 3.6, -128, 3.7], [84, 3.5, -106, 6.1], [92, 4, -100, 4.3], [108, 3.4, -98, 7.3], [134, 3.3, -92, 5.9], [149, 3.2, -103, 4.7], [262, 0.4, -75, 3.3], [285, 0.3, -69, 4.9], [303, 0.2, -52, 6.7], [257, -5.5, 8, 5.1]];
+
+const Recorded = { rapid: { file: 'clip-stream.json', loop: [0.15, 20], pace: 0.8 }, town: { file: 'clip-market.json', loop: [0.15, 26], pace: 0.94 } };
+const facing = ([x, y, z]) => [x, y, -z];
 
 export class Heard {
   constructor(c) {
@@ -17,10 +20,12 @@ export class Heard {
     this.dull.frequency.value = 18000;
     this.dry = c.createGain();
     this.dry.connect(this.dull).connect(this.all).connect(press).connect(c.destination);
-    const n = c.sampleRate * 6;
+    const n = c.sampleRate * 23;
     this.noise = c.createBuffer(1, n, c.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    this.clips = Object.fromEntries(Object.entries(Recorded).map(([kind, { file }]) => [kind, this.fetched(file)]));
+    this.ready = Promise.all(Object.values(this.clips));
     this.wets = [[0.4, 0.6], [1.6, 0.5], [5.2, 0.5]].map(([long, loud]) => {
       const v = c.createConvolver(), g = c.createGain();
       v.buffer = this.echo(long);
@@ -32,7 +37,7 @@ export class Heard {
       const pan = c.createPanner(), g = this.runs(p.kind), low = c.createBiquadFilter();
       low.frequency.value = 9000;
       Object.assign(pan, { panningModel: 'equalpower', distanceModel: 'linear', refDistance: p.near, maxDistance: p.far, rolloffFactor: 1 });
-      [pan.positionX.value, pan.positionY.value, pan.positionZ.value] = p.at;
+      [pan.positionX.value, pan.positionY.value, pan.positionZ.value] = facing(p.at);
       g.gain.value = 0;
       g.connect(low).connect(pan).connect(this.dry);
       return { ...p, g, low };
@@ -43,6 +48,23 @@ export class Heard {
       g.connect(this.dry);
       return [k, g];
     }));
+  }
+
+  async fetched(file) {
+    const text = await (await fetch(file)).json();
+    return this.c.decodeAudioData(Uint8Array.from(atob(text), (s) => s.charCodeAt(0)).buffer);
+  }
+
+  plays(kind) {
+    const out = this.c.createGain(), { loop: [from, long], pace } = Recorded[kind];
+    this.clips[kind].then((buffer) => {
+      const s = this.c.createBufferSource();
+      Object.assign(s, { buffer, loop: true, loopStart: from, loopEnd: from + long });
+      s.playbackRate.value = pace;
+      s.connect(out);
+      s.start(0, from + Math.random() * long);
+    });
+    return out;
   }
 
   echo(long) {
@@ -59,12 +81,14 @@ export class Heard {
   }
 
   runs(kind) {
+    if (Recorded[kind]) return this.plays(kind);
     const c = this.c, s = c.createBufferSource(), sway = c.createGain(), out = c.createGain();
     const [type, frequency, q, pace, ...sways] = {
       gulp: ['lowpass', 210, 2.4, 0.5, [0.31, 0.5], [0.83, 0.45], [1.9, 0.2]], surf: ['lowpass', 520, 0.3, 0.8, [0.13, 0.5], [0.09, 0.3]], sea: ['lowpass', 480, 0.3, 0.8, [0.11, 0.5]], roar: ['lowpass', 150, 0.8, 0.45, [0.21, 0.1], [0.67, 0.08]], hiss: ['highpass', 1500, 0.3, 1, [0.9, 0.12]],
-      rapid: ['bandpass', 640, 0.4, 0.9, [1.7, 0.2], [2.9, 0.16]], rain: ['highpass', 2300, 0.2, 1, [0.17, 0.2]], lap: ['bandpass', 330, 0.9, 0.7, [0.62, 0.55], [1.13, 0.45]], town: ['bandpass', 310, 1.1, 1, [2.1, 0.3], [3.4, 0.24], [0.23, 0.2]], wind: ['bandpass', 240, 2.2, 1, [0.17, 0.4], [0.31, 0.2]], scrape: ['bandpass', 190, 1.6, 0.6, [5.3, 0.3], [8.1, 0.3]],
-    }[kind], f = c.createBiquadFilter();
+      rain: ['highpass', 2300, 0.2, 1, [0.17, 0.2]], lap: ['bandpass', 330, 0.9, 0.7, [0.62, 0.55], [1.13, 0.45]], wind: ['bandpass', 240, 2.2, 1, [0.17, 0.4], [0.31, 0.2]], scrape: ['bandpass', 190, 1.6, 0.6, [5.3, 0.3], [8.1, 0.3]],
+    }[kind], f = c.createBiquadFilter(), top = c.createBiquadFilter();
     Object.assign(f, { type });
+    top.frequency.value = 6000;
     f.frequency.value = frequency;
     f.Q.value = q;
     s.buffer = this.noise;
@@ -78,7 +102,7 @@ export class Heard {
       o.start();
     }
     sway.gain.value = 0.55;
-    s.connect(f).connect(sway).connect(out);
+    s.connect(f).connect(top).connect(sway).connect(out);
     s.start(0, Math.random() * 5);
     return out;
   }
@@ -97,7 +121,7 @@ export class Heard {
     if (at) {
       to = c.createPanner();
       Object.assign(to, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 1.8, rolloffFactor: 1 });
-      [to.positionX.value, to.positionY.value, to.positionZ.value] = at;
+      [to.positionX.value, to.positionY.value, to.positionZ.value] = facing(at);
       g.connect(to);
     }
     to.connect(this.dry);
@@ -108,9 +132,9 @@ export class Heard {
   step(dt, { eye, way, crew, raft, run, room, roof, rain, lit }) {
     const c = this.c, l = c.listener, now = c.currentTime, soft = (g, v, t = 0.4) => g.gain.setTargetAtTime(v, now, t), speed = Math.hypot(raft.vel.x, raft.vel.y), aboard = crew.where === 0;
     if (l.positionX) {
-      [l.positionX.value, l.positionY.value, l.positionZ.value] = eye;
-      [l.forwardX.value, l.forwardY.value, l.forwardZ.value] = way;
-    } else l.setPosition(...eye);
+      [l.positionX.value, l.positionY.value, l.positionZ.value] = facing(eye);
+      [l.forwardX.value, l.forwardY.value, l.forwardZ.value] = facing(way);
+    } else l.setPosition(...facing(eye));
     const low = aboard && roof < 1.1, shares = low || room < 1.6 ? [1, 0.12, 0] : room < 5 ? [0.35, 1, 0.1] : [0.08, 0.4, 1], day = eye[0] < -62;
     this.wets.forEach((g, i) => soft(g, day ? 0.02 : g.most * shares[i], 0.5));
     this.dull.frequency.setTargetAtTime(crew.body.under ? 320 : low ? 2600 : 18000, now, 0.25);
