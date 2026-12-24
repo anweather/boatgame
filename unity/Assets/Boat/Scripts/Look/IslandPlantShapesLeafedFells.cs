@@ -11,7 +11,7 @@ public static partial class IslandPlantShapes
         float high = shape == 0 ? 13.5f : shape == 1 ? 11.5f : 15f, side = shape == 1 ? -1f : 1f, bend = shape == 2 ? 0.75f : 1.25f;
         var line = new[] { V(0f, -0.8f, 0f), V(0.05f * side, high * 0.13f, 0.03f), V(0.75f * bend * side, high * 0.34f, 0.2f), V(1.05f * bend * side, high * 0.55f, -0.1f), V(0.45f * bend * side, high * 0.76f, -0.35f), V(0.1f * side, high * 0.93f, 0f) };
         l.Trunk(LeafPicture.PineBark, line, new[] { 0.44f, 0.3f, 0.25f, 0.2f, 0.13f, 0.05f }, By(level, 12, 6, 3), By(level, 9, 5, 3), 0f, 0.5f, 0.85f, 0.35f, 4, 0.2f);
-        for (int k = 0; k < By(level, 5, 3, 0); k++) l.Fin(LeafPicture.PineBark, Round(k * 2.39996f + shape), b.U(0.7f, 1.15f), b.U(0.35f, 0.7f), 0.36f, 0.7f);
+        for (int k = 0; k < By(level, 5, 3, 0); k++) l.Fin(LeafPicture.PineBark, Round(k * 2.39996f + shape), b.U(0.55f, 0.85f), b.U(0.35f, 0.7f), 0.36f, 0.7f);
         int pads = By(level, 12, 10, 6);
         for (int k = 0; k < pads; k++)
         {

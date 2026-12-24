@@ -46,7 +46,11 @@ open(sys.argv[2] + '/whole', 'w').close()`, join(root, 'unity/Assets/Resources/F
   return kept;
 }
 
-const cutHere = (program) => ({ ...program, text: said(sampledCut(program.text), [['Aired(lit, p)', 'BenchHazed(lit, p)'], ['SampleSH(n)', '(SampleSH(n) * BenchSkyOpen(p, n))']]) });
+const leafLight = (up) => {
+  const between = (from, to) => Math.min(1, Math.max(0, ((Math.asin(up) * 180) / Math.PI - from) / (to - from))), smooth = (x) => x * x * (3 - 2 * x), dusk = smooth(between(3, -2));
+  return [1, 0.7 * dusk, smooth(between(10, 35)), 0.7 * dusk];
+};
+const cutHere = (program) => ({ ...program, text: '#define LEAF_LIT\n' + said(sampledCut(program.text), [['Aired(lit, p)', 'BenchHazed(lit, p)'], ['SampleSH(n)', '(SampleSH(n) * BenchSkyOpen(p, n))']]) });
 
 export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
@@ -447,7 +451,7 @@ function drawn(o, folder) {
     const behind = [...light.behind.map(linear), 1], water = { _BenchFlip: [1, o.asked?.in ? 1 : 0, o.lamps ? 1 : 0, o.ripple ?? 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeepest: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const rainRead = wetNow ? { _KitRainRoof: 'rainroof', _KitWetGround: 'wetground' } : {};
     const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.cut ? 'cut.vert.spv' : s.ground ? 'ground.vert.spv' : 'kit.vert.spv', s.cut ? 'cut' : s.ground ? 'ground' : 'kit', s.cut ? reflects.cut : s.ground ? reflects.ground : reflects.kit, {
-      globals: { _CutAloneFrom: s.cut?.aloneFrom ?? 0,  ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
+      globals: { _CutAloneFrom: s.cut?.aloneFrom ?? 0, ...(s.cut ? { _LeafLight: leafLight(sun[1]) } : {}), ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
       images: { _CutSheet: `cutsheet${s.cut?.sheet}`, _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
     }));
     if (!kit.scene) lit(`lit${size}`, deep, all, eye, `smooth${size}`);

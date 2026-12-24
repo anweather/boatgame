@@ -145,13 +145,14 @@ public static class Scene
                 var crown = LeafGrowth.Of(stand.levels[0].shape, stand.leaves.lets, stand.leaves.wax, stand.leaves.twoFaced);
                 var shape = stand.levels[l].shape;
                 var v = new List<float>(shape.verts.Count * 18);
-                var unders = shape.Unders();
+                var second = shape.Second();
                 for (int i = 0; i < shape.verts.Count; i++)
                 {
                     Vector3 a = shape.verts[i], b = shape.normals[i];
-                    Color c = shape.colors[i], u = shape.Cut ? new Color(shape.cut[i].x, shape.cut[i].y, 0f) : unders[i];
+                    Color c = shape.colors[i];
+                    var u = second[i];
                     var w = i < shape.sway.Count ? shape.sway[i] : Vector4.zero;
-                    v.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, Mathf.Min(c.a, PlantStand.Glossiest), u.r, u.g, u.b, 0f, w.x, w.y, w.z, w.w });
+                    v.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, Mathf.Min(c.a, PlantStand.Glossiest), u.x, u.y, u.z, 0f, w.x, w.y, w.z, w.w });
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);

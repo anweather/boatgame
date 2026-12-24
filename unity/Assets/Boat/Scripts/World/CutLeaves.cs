@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Leaves with a drawn edge (#1709, -cut-leaves): a few flat pieces, each holding a spray of many leaves cut out of a sheet of pictures (Kit/SprayPaint), eight to a sheet. Here is the switch, which picture lies where on which sheet, which of them stand alone (a single leaf, drawn whole even when seen edge on: the last ones of each sheet), and how a corner says in its two numbers where on the sheet it lies (their fractions), how much of the sky reaches it and how loosely it hangs in the wind (their whole parts, in Steps); Look/Shaders/CutLeaf.shader reads them.
-public enum LeafSpray { Flowers, FlowersGold, Fronds, Broad, BroadGold, BroadCoral, Taro, TaroTorn, Breadfruit, Candlenut, HillLeaf, CloudLeaf, GreatLeaf, FernFronds, Blades, FallenPetals }
+// Leaves with a drawn edge (#1709, -cut-leaves): a few flat pieces, each holding a spray of many leaves cut out of a sheet of pictures (Kit/SprayPaint), eight to a sheet. At the menu's low detail as the game starts every plant is as it was, and not a word of the cut shader is asked for. Here is the switch, which picture lies where on which sheet, which of them stand alone (a single leaf, drawn whole even when seen edge on: the last ones of each sheet), and how a corner says in its two numbers where on the sheet it lies (their fractions), how much of the sky reaches it and how loosely it hangs in the wind (their whole parts, in Steps); Look/Shaders/CutLeaf.shader reads them.
+public enum LeafSpray { Flowers, FlowersGold, Fronds, Broad, BroadGold, BroadCoral, Taro, TaroTorn, Breadfruit, Candlenut, HillLeaf, CloudLeaf, GreatLeaf, FernFronds, Blades, FallenPetals, CaneLeaf, Needles, CrotonLeaf, SilverLeaf, Rosettes, GingerStalks, LongBlades, Moss }
 
 public static class CutLeaves
 {
@@ -21,7 +21,9 @@ public static class CutLeaves
 
     public static bool On { get; set; } = CommandLine.Has(Flag);
 
-    static readonly int[] AloneFrom = { 6, 5 };
+    public static bool Chosen(bool asked, int detail) => asked && detail > 0;
+
+    static readonly int[] AloneFrom = { 6, 5, 5 };
 
     public static int Sheets => AloneFrom.Length;
 

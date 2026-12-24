@@ -19,7 +19,7 @@ public sealed partial class IslandPlantStand
         public readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Lists];
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
         public readonly List<Held> held = new();
-        public bool stale = true;
+        public bool stale = true, uploads;
     }
 
     sealed class Held
@@ -152,20 +152,20 @@ public sealed partial class IslandPlantStand
                 h.distant = distant;
                 h.shades = shades;
             }
-            bool upload = slot.stale;
-            if (upload) Gather(slot, cut);
-            var shapes = cut ? slot.leafed : meshes[slot.slot];
-            Drawn(slot, Whole, shapes[0], slot.to.shadow, upload);
-            Drawn(slot, LowShading, shapes[1], true, upload);
-            Drawn(slot, LowQuiet, shapes[1], false, upload);
-            Drawn(slot, Far, shapes[2], false, upload);
+            slot.uploads = slot.stale;
+            if (slot.stale) Gather(slot, cut);
         }
+        for (int which = 0; which < Lists; which++)
+            foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : meshes[slot.slot])[LevelOf[which]], which == Whole ? slot.to.shadow : which == LowShading, slot.uploads);
     }
+
+    static readonly System.Comparison<Held> NearestFirst = (a, b) => a.square.away.CompareTo(b.square.away);
 
     static void Gather(SlotDrawn slot, bool cut)
     {
         slot.stale = false;
         foreach (var list in slot.drawn) list.Clear();
+        slot.held.Sort(NearestFirst);
         foreach (var h in slot.held)
         {
             if (!h.square.seen || h.shown <= 0f) continue;
@@ -211,10 +211,7 @@ public sealed partial class IslandPlantStand
             return;
         }
         var shape = ShapesOf(slot.slot)[LevelOf[which]];
-        if (shape.CutFrom > 0) Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
-        if (!shape.Cut || CutLeavesDrawn.Stood(shape.cutSheet) is not { } home) return;
-        rp.material = home;
-        Graphics.RenderMeshPrimitives(rp, mesh, 1, list.Count);
+        CutLeavesStood.Draw(rp, mesh, shape, list.Count);
     }
 
     public void Release()

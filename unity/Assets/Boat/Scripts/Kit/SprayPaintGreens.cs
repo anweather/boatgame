@@ -11,13 +11,14 @@ public sealed partial class SprayPaint
         public int shoots, joints;
         public float least, most, half, lobes, cut, freshShare, spread;
         public Color? bloom;
+        public Color[] mixed;
     }
 
     void Greens(LeafSpray spray)
     {
         switch (spray)
         {
-            case LeafSpray.Breadfruit: Shoots(new TwigLook { deep = BreadDeep, lit = BreadLit, fresh = BreadLit * 1.15f, bark = BreadBark, shoots = 4, joints = 3, least = 128f, most = 190f, half = 0.3f, lobes = 4.2f, cut = 0.62f, freshShare = 0.1f, spread = 1.1f }); break;
+            case LeafSpray.Breadfruit: Shoots(new TwigLook { deep = BreadDeep, lit = BreadLit, fresh = BreadLit * 1.15f, bark = BreadBark, shoots = 5, joints = 4, least = 96f, most = 146f, half = 0.3f, lobes = 4.2f, cut = 0.62f, freshShare = 0.1f, spread = 1.1f }); break;
             case LeafSpray.Candlenut: Shoots(new TwigLook { deep = NutDeep, lit = NutLit, fresh = NutLit * 1.1f, bark = NutBark, shoots = 6, joints = 4, least = 62f, most = 100f, half = 0.36f, lobes = 1.6f, cut = 0.45f, freshShare = 0.2f, spread = 1f, bloom = NutBloom }); break;
             case LeafSpray.HillLeaf: Shoots(new TwigLook { deep = HillDeep, lit = HillLit, fresh = HillNew, bark = HillBark, shoots = 6, joints = 5, least = 58f, most = 96f, half = 0.24f, freshShare = 0.12f, spread = 1f }); break;
             case LeafSpray.CloudLeaf: Shoots(new TwigLook { deep = CloudDeep, lit = CloudLit, fresh = CloudMoss, bark = HillBark, shoots = 8, joints = 8, least = 30f, most = 48f, half = 0.32f, freshShare = 0.16f, spread = 1.05f }); break;
@@ -48,7 +49,7 @@ public sealed partial class SprayPaint
             var p = new Vector2(x, y) - foot;
             float along = Vector2.Dot(p, d), t = Mathf.Clamp01(along / length), out_ = Vector2.Dot(p, s) - bend * t * t, far = Mathf.Abs(out_);
             float lean = Mathf.Clamp01(t - 0.5f * far / length), lobe = Mathf.Repeat(lean * (lobes + 0.4f) - (out_ > 0f ? first : 0.1f), 1f), gulf = 1f - cut * Mathf.Pow(Mathf.Abs(2f * lobe - 1f), 5f) * Mathf.Clamp01(4f - 4.4f * t) * Mathf.Clamp01(8f * t - 0.6f);
-            float h = half * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Pow(t, lobes > 3f ? 0.92f : 0.62f))), 0.62f) * gulf;
+            float h = half * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Pow(t, lobes > 3f ? 0.92f : lobes > 1f ? 0.62f : 1.7f))), 0.62f) * gulf;
             float outside = Mathf.Max(Mathf.Min(far - h, 0.6f * (far - h)), Mathf.Max(-along, along - length));
             float rib = Mathf.Clamp01(1.5f - far / Mathf.Max(0.8f, 0.045f * half + 1.2f * (1f - t))), ribs = Mathf.Clamp01(1f - Mathf.Abs(lobe - 0.5f) * 14f) * 0.45f * Mathf.Clamp01(1.2f - far / Mathf.Max(1f, h));
             float tone = lit * (out_ * side > 0f ? 1.13f : 0.85f) * (0.9f + 0.18f * Mathf.Sin(Mathf.PI * lobe)) * Mathf.Lerp(0.74f, 1f, Mathf.Clamp01(-outside / 4f)) * (0.86f + 0.22f * t) * (1f + 0.1f * KitNoise.Noise(x * 0.05f, y * 0.05f, seed));
@@ -88,6 +89,7 @@ public sealed partial class SprayPaint
         float length = Mathf.Max(0.5f * l.least, Held(at, U(l.least, l.most)) * (l.lobes > 3f ? 0.9f : 1f));
         var tone = Color.Lerp(l.deep, l.lit, Mathf.Clamp01(U(0.02f, 0.6f) + 0.2f * layer + 0.18f * t));
         if (layer == 1 && U() < l.freshShare * (0.4f + t)) tone = Color.Lerp(tone, l.fresh, 0.75f);
+        if (l.mixed is { } many) tone = Color.Lerp(many[(int)U(0f, many.Length - 0.01f)], many[(int)U(0f, many.Length - 0.01f)], U(0f, 0.5f));
         Broadleaf(at, way, length, l, tone * (layer == 0 ? U(0.62f, 0.86f) : U(0.9f, 1.12f)), Color.Lerp(l.lit, l.fresh, 0.5f) * 1.1f, 0.14f);
     }
 

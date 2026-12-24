@@ -11,8 +11,8 @@ public static partial class IslandPlantShapes
         var b = l.b;
         float lean = 0.4f + 0.4f * shape;
         Vector3 fork = V(lean * 0.3f, 2.6f, 0.2f), top = V(lean * 0.5f, 5.2f, 0.3f);
-        var line = new[] { V(0f, -0.9f, 0f), V(0f, 0.5f, 0f), V(lean * 0.1f, 1.4f, 0.1f), fork, Vector3.Lerp(fork, top, 0.55f) };
-        l.Trunk(LeafPicture.OakBark, line, new[] { 0.8f, 0.48f, 0.4f, 0.34f, 0.05f }, By(level, 7, 4, 2), By(level, 11, 6, 3), 0f, 0.61f, 0.7f, 0.4f, 5, 0.3f);
+        var line = new[] { V(0f, -0.9f, 0f), V(0f, 0.5f, 0f), V(lean * 0.1f, 1.4f, 0.1f), fork, Vector3.Lerp(fork, top, 0.16f) };
+        l.Trunk(LeafPicture.OakBark, line, new[] { 0.8f, 0.48f, 0.4f, 0.35f, 0.2f }, By(level, 7, 4, 2), By(level, 11, 6, 3), 0f, 0.61f, 0.7f, 0.4f, 5, 0.3f);
         for (int k = 0; k < By(level, 6, 4, 0); k++) l.Fin(LeafPicture.OakBark, Round(k * 1.05f + b.U(-0.3f, 0.3f)), b.U(1.1f, 1.8f), b.U(0.5f, 1f), 0.55f, 0.6f);
         int limbs = shape == 1 ? 6 : 5, clumps = limbs + 3;
         Vector3[] at = new Vector3[clumps], size = new Vector3[clumps];

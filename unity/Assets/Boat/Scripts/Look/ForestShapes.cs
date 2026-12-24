@@ -30,6 +30,14 @@ public static class ForestShapes
 
         public int CutFrom => cutFrom >= 0 ? cutFrom : Cut ? 0 : tris.Count;
 
+        public List<Vector4> Second()
+        {
+            var second = Unders().ConvertAll(c => (Vector4)c);
+            for (int i = 0; i < cut.Count; i++)
+                if (cut[i] != Vector2.zero) second[i] = new Vector4(cut[i].x, cut[i].y, 0f, 0f);
+            return second;
+        }
+
         public void CutLast()
         {
             if (!Cut) return;

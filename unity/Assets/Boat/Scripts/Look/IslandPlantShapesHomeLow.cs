@@ -6,6 +6,7 @@ public static partial class IslandPlantShapes
 {
     static ForestShapes.Shape HillBush(int shape, Level level)
     {
+        if (CutLeaves.On) return CutHillBush(shape, level);
         var b = new PlantBrush(35100 + shape * 37);
         for (int k = 0; k < By(level, 5, 2, 0); k++) b.Stem(V(b.U(-0.1f, 0.1f), -0.05f, -0.35f), V(b.U(-0.45f, 0.45f), 0.55f, b.U(-0.1f, 0.7f)), 0.03f, BentTwig);
         for (int k = 0; k < 4; k++)
@@ -35,6 +36,11 @@ public static partial class IslandPlantShapes
             float a = k * 2.1f + shape;
             var foot = V(Mathf.Sin(a) * 0.1f, 0f, Mathf.Cos(a) * 0.1f);
             var neck = foot + V(Mathf.Sin(a) * 0.16f, b.U(1.25f, 1.6f), 0.28f);
+            if (CutLeaves.On)
+            {
+                Silver(b, foot, neck - foot, (neck - foot).magnitude * 1.12f, By(level, 3, 1, 1));
+                continue;
+            }
             b.Stem(foot, neck, By(level, 7, 12, 20) * 0.001f, SwordTip, 0.8f, 0.8f);
             var silk = Color.Lerp(SwordPlume, SwordPlumeRose, b.U());
             for (int i = 0; i < By(level, 15, 4, 1); i++) b.Kite(neck - V(0f, 0.022f * i, 0.008f * i), V(b.U(-0.5f, 0.5f), b.U(0.3f, 1f), 0.8f), Vector3.up, By(level, 20, 30, 44) * 0.01f, By(level, 15, 50, 110) * 0.001f, silk * 0.9f, silk, 0.9f, 0.4f);
@@ -44,6 +50,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape WoodFern(int shape, Level level)
     {
+        if (CutLeaves.On) return CutWoodFern(shape, level);
         var b = new PlantBrush(35900 + shape * 43);
         int fronds = By(level, 9, 6, 4), parts = By(level, 6, 1, 1);
         for (int f = 0; f < fronds; f++)
@@ -74,6 +81,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Ginger(int shape, Level level)
     {
+        if (CutLeaves.On) return CutGinger(shape, level);
         var b = new PlantBrush(36300 + shape * 47);
         int stalks = By(level, 6, 4, 3);
         for (int s = 0; s < stalks; s++)

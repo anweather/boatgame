@@ -18,6 +18,7 @@ public static class CutLeavesDrawn
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Paints()
     {
+        CutLeaves.On = CutLeaves.Chosen(CutLeaves.On, Settings.DetailAsked(CommandLine.Given).detail);
         if (!CutLeaves.On) return;
         for (int k = 0; k < CutLeaves.Sheets; k++) Painted(k);
     }

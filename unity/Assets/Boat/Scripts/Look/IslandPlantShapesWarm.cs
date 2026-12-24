@@ -44,6 +44,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Hibiscus(int shape, Level level)
     {
+        if (CutLeaves.On) return CutHibiscus(shape, level);
         var b = new PlantBrush(20500 + shape * 41);
         Color bloom = shape == 0 ? HibiscusRed : HibiscusGold;
         for (int k = 0; k < By(level, 5, 3, 0); k++) b.Stem(V(0f, 0f, 0f), V(Mathf.Sin(k * 1.4f) * 0.5f, 1f, Mathf.Cos(k * 1.4f) * 0.5f), 0.03f, HibiscusWood);
@@ -193,14 +194,21 @@ public static partial class IslandPlantShapes
                 }
             }
         }
+        if (CutLeaves.On && level == Level.Far)
+        {
+            FarCrown(b, V(0.2f, high * 0.66f, 0f), V(6.2f, high * 0.36f, 6.2f), new Leafage { spray = LeafSpray.GreatLeaf });
+            return b.Done(0.22f);
+        }
         for (int k = 0; k < 8; k++)
         {
             float a = k * 2.39996f + shape, reach = k == 0 ? 0f : b.U(2.4f, 4.2f), up = high * b.U(0.76f, 0.94f);
             var at = V(Mathf.Sin(a) * reach + 0.2f, k == 0 ? high * 0.97f : up, Mathf.Cos(a) * reach);
             if (reach > 0f && level != Level.Far) b.Stem(V(0.2f, high * 0.62f, 0f), at, By(level, 140, 160, 0) * 0.001f, GiantBark);
             var size = V(1f, 0.52f, 1f) * b.U(2.2f, 3f);
-            b.Lump(at, size * (level == Level.Far ? 1.05f : 0.76f), By(level, 6, 6, 5), By(level, 3, 2, 2), GiantDeep, level == Level.Far ? Color.Lerp(GiantDeep, GiantLit, 0.6f) : GiantDeep, 0.5f, 0.2f, 0.45f);
-            if (level != Level.Far) b.Leaves(at, size, By(level, 74, 24, 0), By(level, 72, 125, 0) * 0.01f, By(level, 34, 72, 0) * 0.01f, GiantDeep, GiantLit, 0.2f);
+            var leaves = new Leafage { flat = 0.6f, sprays = 11, spray = LeafSpray.GreatLeaf, fork = V(0.2f, high * 0.7f, 0f), reach = 6.4f };
+            if (CutHere(leaves, level)) Head(b, at, size.x * 1.05f, leaves, level);
+            else b.Lump(at, size * (level == Level.Far ? 1.05f : 0.76f), By(level, 6, 6, 5), By(level, 3, 2, 2), GiantDeep, level == Level.Far ? Color.Lerp(GiantDeep, GiantLit, 0.6f) : GiantDeep, 0.5f, 0.2f, 0.45f);
+            if (level != Level.Far && !CutLeaves.On) b.Leaves(at, size, By(level, 74, 24, 0), By(level, 72, 125, 0) * 0.01f, By(level, 34, 72, 0) * 0.01f, GiantDeep, GiantLit, 0.2f);
             if (level == Level.Far || k == 0) continue;
             for (int i = 0; i < By(level, 3, 1, 0); i++)
             {
@@ -288,7 +296,8 @@ public static partial class IslandPlantShapes
         var crown = V(lean, high, 0f);
         if (level == Level.Far) b.Stem(V(0f, 0f, 0f), crown, 0.12f, FernTrunk);
         else b.Tube(new[] { V(0f, -0.1f, 0f), V(lean * 0.25f, high * 0.5f, 0f), crown }, new[] { 0.19f, 0.12f, 0.14f }, By(level, 7, 4, 3), FernTrunk * 0.7f, FernTrunk, 0.25f);
-        int fronds = By(level, 11, 9, 7), parts = By(level, 6, 3, 2);
+        if (CutLeaves.On) CutTreeFern(b, crown, level);
+        int fronds = CutLeaves.On ? 0 : By(level, 11, 9, 7), parts = By(level, 6, 3, 2);
         for (int f = 0; f < fronds; f++)
         {
             float a = f * 2.39996f, lng = b.U(1.7f, 2.2f), up = f < fronds / 3 ? 1f : 0.55f;

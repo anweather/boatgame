@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crowns of an ordinary planted island's trees as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
+// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
 public static class PlantedCrowns
 {
     public const float Drawn = 0.4f, High = 0.85f;
@@ -11,10 +11,8 @@ public static class PlantedCrowns
         IslandPlant.RedPine => new Color(0.072f, 0.111f, 0.049f, 1f),
         IslandPlant.Birch => new Color(0.199f, 0.228f, 0.047f, 1f),
         IslandPlant.Oak => new Color(0.129f, 0.171f, 0.042f, 1f),
-        IslandPlant.Hawthorn => new Color(0.122f, 0.172f, 0.051f, 1f),
         IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.095f, 0.152f, 0.039f, 1f),
-        IslandPlant.TreeFern => new Color(0.110f, 0.164f, 0.041f, 1f),
-        IslandPlant.StiltTree or IslandPlant.Nipa => new Color(0.096f, 0.140f, 0.043f, 1f),
+        IslandPlant.StiltTree => new Color(0.096f, 0.140f, 0.043f, 1f),
         IslandPlant.UmbrellaThorn => new Color(0.149f, 0.173f, 0.049f, 1f),
         _ => default,
     };

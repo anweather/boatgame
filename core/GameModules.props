@@ -442,6 +442,7 @@
     <GameModuleFile Include="$(Game)Kit/SmallThings.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaintGreens.cs"                              Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/SprayPaintShore.cs"                               Module="kit" />
     <GameModuleFile Include="$(Game)Kit/StreetPaint.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TidePaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TimberPaint.cs"                                   Module="kit" />
@@ -1119,8 +1120,10 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesBirds.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesBone.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesCaps.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesCrowns.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesCut.cs"                         Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesDowns.cs"                       Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesGarden.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
