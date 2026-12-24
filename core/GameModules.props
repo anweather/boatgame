@@ -1049,6 +1049,8 @@
     <GameModuleFile Include="$(Game)BoatPlan/PlayerBlows.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/SailCloth.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                 Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/ShipPlanDesign.cs"                           Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/ShipPlanShapes.cs"                           Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Stowage.cs"                                  Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/StrainSign.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                    Module="land" />
