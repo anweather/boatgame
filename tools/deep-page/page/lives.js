@@ -23,6 +23,7 @@ export class Lives {
       const p = new Person(folk, name, { family: 3 + ((s.family * 7 + (i % 3) * 5) % 40), off: i * 0.73 }), h = p.b.height;
       p.yaw = p.usual = (s.turn * Math.PI) / 180;
       p.act = p.rests = acts[i % acts.length];
+      if (p.act.startsWith('upside') && s.pose === 'hangs' && !deep.solid.within(s.at)) p.act = p.rests = 'listening';
       p.at = [...s.at];
       if (s.pose === 'sleeps') {
         const way = p.yaw + Math.PI / 2;
@@ -107,13 +108,13 @@ export class Lives {
     for (const b of this.beds) if (b.whose.asleep && b.whose.far < 40) all.bow.push(...b.bow);
     for (const p of near) {
       if (p.far > 34) continue;
-      if (p.act === 'asleep, wrapped in a leaf') {
+      if (p.asleep && p.act === 'asleep, wrapped in a leaf') {
         const [at, up] = [p.place(1, [0, -p.b.joints[1][1] - 0.02, 0]), p.place(1, [0, 1 - p.b.joints[1][1], 0])], axis = up.map((v, i) => v - at[i]), hips = p.place(1), front = p.place(1, [0, 0, 1]).map((v, i) => v - hips[i]), across = Math.hypot(axis[0], axis[2]) || 1, side = [axis[2] / across, 0, -axis[0] / across], fore = [side[1] * axis[2] - side[2] * axis[1], side[2] * axis[0] - side[0] * axis[2], side[0] * axis[1] - side[1] * axis[0]];
         put('wrap', at, p.b.height * 0.73, axis, Math.atan2(-front.reduce((n, v, i) => n + v * side[i], 0), front.reduce((n, v, i) => n + v * fore[i], 0)), [[0.56, 0.64, 0.26], [0.78, 0.66, 0.26], [0.62, 0.5, 0.28]][Math.round(p.off * 7) % 3]);
       } else if (p.pose === 'shakes' && p.act === 'shaking out a cloth') {
         const h = this.hands(p);
         put('cloth', [h.mid[0], h.mid[1] + 0.03, h.mid[2]], Math.max(0.62, h.wide * 2.6), [0, 1, 0], -p.yaw, p.off % 2 > 1 ? [0.88, 0.8, 0.62] : [0.86, 0.48, 0.5]);
-      } else if (p.pose === 'quarrels grower') put('lettuce0', p.place(17, [0, 0.06, 0.04]), 0.34, [0, 1, 0], 1, [0.86, 0.48, 0.5]);
+      } else if (p.pose === 'quarrels grower') put('brain0', p.place(17, [0, 0.05, 0.04]), 0.3, [0.4, 1, 0.2], 1, [0.8, 0.72, 0.56]);
       else if (p.thing && p.full !== false && /load|bell/.test(p.act)) {
         const h = this.hands(p), up = p.thing === 'basket' ? 0 : 0.1;
         put(p.thing, [h.mid[0], h.mid[1] + up, h.mid[2]], { basket: 0.24, jar: 0.15, float: 0.17, bladder: 0.2, sponge0: 0.4, lamp: 1 }[p.thing], [0, 1, 0], h.turn, p.thing === 'lamp' ? [1, 0.5, 0.2] : p.thing === 'basket' ? [0.72, 0.64, 0.44] : p.thing === 'jar' ? [0.84, 0.62, 0.28] : [0.86, 0.48, 0.5]);
@@ -232,10 +233,6 @@ export class Lives {
         if (c[1] + up < -0.2) put(c[0] + (0.05 + 0.5 * s) * wave(up * 1.1 - time * 0.8 + k + own), c[1] + up, c[2] + (0.05 + 0.4 * s) * wave(up * 0.9 - time * 0.6 + k * 2 + own * 2), big * Math.min(1, (1 - s) * 5));
       }
     }
-    for (const p of this.nearOnes ?? []) if (p.act === 'asleep, wrapped in a leaf' && p.far < 16) {
-      const s = ((time + p.off * 3) / 6.5) % 1, m = p.place(22, [0, 0.0, 0.13]);
-      for (let i = 0; i < 3; i++) if (s > i * 0.05) put(m[0] + 0.04 * wave(time * 3 + i), m[1] + 0.05 + (s - i * 0.05) * 3.2, m[2] + 0.04 * wave(time * 2.6 + i * 2), (0.016 + 0.012 * i) * Math.min(1, s * 9) * Math.min(1, (1 - s) * 6));
-    }
     if (diving) {
       const [x, y, z] = diving.at, rush = Math.max(0, 1 - t / 7);
       for (let i = 0; i < 40 + 110 * rush; i++) {
@@ -277,7 +274,7 @@ export class Lives {
       p.goes(p.owed);
       p.owed = 0;
     });
-    return (this.nearOnes = near);
+    return near;
   }
 
   other(p) {

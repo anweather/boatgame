@@ -134,6 +134,7 @@ export class Solid {
       q = next;
     }
     const end = path.at(-1) ?? p, bell = this.bells.reduce((a, b) => (Math.hypot(...b.at.map((v, i) => v - end[i])) < Math.hypot(...a.at.map((v, i) => v - end[i])) ? b : a));
+    while (path.length > 1 && Math.hypot(path.at(-1)[0] - bell.at[0], path.at(-1)[2] - bell.at[2]) < bell.wide + 0.4 && path.at(-1)[1] > bell.at[1] - 1.2 && path.at(-1)[1] < bell.at[1] + 4 && Math.hypot(path.at(-2)[0] - bell.at[0], path.at(-2)[2] - bell.at[2]) < 6 && this.clear(path.at(-2), [bell.at[0], bell.at[1] - 1.5, bell.at[2]], 0.2)) path.pop();
     if (Math.hypot(...bell.at.map((v, i) => v - end[i])) < 6) path.push([bell.at[0], bell.at[1] - 1.5, bell.at[2]], [bell.at[0], bell.at[1] + 0.62, bell.at[2]]);
     else path.push([end[0], -0.35, end[2]]);
     return { path, bell: path.at(-1)[1] < -1 ? bell : null };

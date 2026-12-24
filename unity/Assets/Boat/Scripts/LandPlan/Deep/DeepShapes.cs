@@ -478,7 +478,7 @@ public static class DeepShapes
         s.Sheet(fine ? 30 : 12, fine ? 18 : 7, 0f, (u, v) =>
         {
             float open = 0.8f - 0.2f * Mathf.Cos((u - 0.238f) * 6.6f), a = u * 6.9f, t = v * open;
-            float r = 0.29f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.015f + 0.52f * t)), 0.62f) * (1f + 0.045f * Mathf.Sin(a * 9f) * t) + 0.045f * u * t + 0.05f * Mathf.Max(0f, v - 0.8f) * (1f + Mathf.Sin(a * 4f));
+            float r = 0.325f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.015f + 0.52f * t)), 0.62f) * (1f + 0.045f * Mathf.Sin(a * 9f) * t) + 0.045f * u * t + 0.05f * Mathf.Max(0f, v - 0.8f) * (1f + Mathf.Sin(a * 4f));
             float rib = Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 4.5f)), 14f);
             return (new Vector3(Mathf.Cos(a) * r, t * 1.32f - 0.16f - 0.07f * (1f - t) * (1f - t), Mathf.Sin(a) * r * 0.86f), 0.74f + 0.1f * Mathf.Sin(t * 26f + 5f * Mathf.Abs(Mathf.Sin(a * 4.5f))) + 0.22f * t, 0.4f * rib + (v > 0.96f ? 0.5f : 0f), 0.03f);
         });

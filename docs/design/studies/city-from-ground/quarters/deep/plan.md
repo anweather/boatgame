@@ -50,14 +50,33 @@ What changed most: the strings of lamps, and the light on the grotto's walls.
 - **A house just planted,** in the deep street at x -1: ribs, and the first foot of coral.
 - **The Fall's kelp** goes over the edge now and down the wall, so that the road can be followed with the eye.
 
+## The third time (brief 344): five rounds, two strangers after each
+
+1. The mends the curator made by hand are in the source, and a test looks for others of their kind. Bumps were worked out from two dots side by side, hence stairs: now their slopes lie in a picture of their own and fade as a dot grows. Corals
+   got form, fans became lace on a stalk, in families, broadside to the current. Houses got windows, a step, a hood, a chimney. Two windows and a door at first made a pumpkin's face. Strangers: "a cosy fairytale house"; nets are wire, pots
+   clones, the hall a shipping container, leaves barrels.
+2. Nets knotted, two kinds of pots, the hall bowed, bars of bone, the crowd at the quarrel thinned. Strangers: blue shards in the grotto look like holes in the world. They were: a gap between near rock and far.
+3. The far rock always lies under the near. The leaf one sleeps in ends in a point. Strangers: hug or fight? What are the two eggs in my face?
+4. The quarrel has room; whoever leads one by the wrist carries nothing; the neighbour sits on the step and no longer in the water. A search finds the way out of every room. Strangers: "I may be drowning and being rescued"; "it goes on".
+5. A lump of the eaten wall in the grower's hand, warm lamps at doors, what one sees cut nearer until it cost no more than before. Strangers: homes, "and I would go in"; one still sees a mouth.
+
+![The second round, left, and the third](second-and-third.jpg)
+
+## Added to the plan by it
+
+- **Both ways along the wall:** eighteen houses nobody can enter yet (`away` in `DeepTown.Beyond`), eleven west and seven east; a ledge at -24 m with a road of kelp and lamps; a headland (`DeepRock.Edge`, x -84 to -134) the road goes round.
+  A soft current turns one back before the end of what there is.
+- **Five hung bells of air** (`DeepTown.Hung`): the deep street, the wall under the Fall, two in the grotto, the wall in the west.
+- **Whoever carries, carries something to somebody:** a stall or a house within sight, and says so if met.
+- **The light far below** comes and goes, never twice in one place.
+
 ## Weak
 
-- **The houses look like animals' heads** with an eye, a snout and teeth. Three of four strangers said so, and it is what misleads the first look. It is their shape: a round door above, a window in front, ribs beside.
-  To mend it the nest itself must be drawn anew, and that touches what was to be left as it is.
-- Sleepers do not look asleep unless one is told; from far they are clothes on a line.
-- The quarrel is two people face to face; no face is angry enough.
-- Fans and corals in the grotto look stuck on; close by, coral is stepped like bricks where the light is low.
-- The grotto's floor is dark, and its people are small in it.
-- Nobody has seen the page move, and nobody has heard it. People go to bed only while one looks away, so whoever stares sees nobody tie a bow.
-- How fast it is on a real laptop or phone is not known; see [kinds.md](kinds.md).
+- The wide open side of a nest, with its curtain and rail, is still a mouth to one stranger in two.
+- **Faces do not act.** What people feel is told by skin and body; close by a face is a mask. The quarrel was read as play by four of the last six.
+- Leaves, ribbons and shaken cloths are flat close by; one's own arm, led by the wrist, is a blunt sleeve.
+- The first sight is cluttered: lamps and pennants say town, but a door is seen only from the second look on.
+- Sleepers' bodies go a little through their leaves.
+- Nobody has seen it move or heard it. The breath was tried by sums and by a script and never by a hand; how long it should last only playing can tell.
+- How fast it is on a real card is not measured since the change; see [kinds.md](kinds.md).
 - Bodies are not solid to one another, nor to the swimmer.

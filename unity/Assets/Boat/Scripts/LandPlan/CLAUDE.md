@@ -23,7 +23,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `CrowdsNearIsle`, `IslandWorld.NearIsleGround`, `NearIsle(seed)`, its place in `HandMade` with the valley's; `NearIslePlaceTests`
   (seeds 1 to 20, 1 to 60 long).
 - **The deep** (brief 316, tried on a page; nothing in the game calls it): `Deep/`, the first quarter of the city under the sea: `DeepRock` (the reef's edge as a solid), `DeepCurrents`, `DeepHome`, `DeepHull`,
-  `DeepTown` (the plan), `DeepField` (all of it asked fast), `DeepWalk`, `DeepLight`, `DeepWater`; `docs/design/studies/city-from-ground/quarters/deep/`, `tools/deep-page/`.
+  `DeepTown` (the plan, with what lies beyond it, `away`, and the hung bells of air), `DeepField` (all of it asked fast), `DeepWalk`, `DeepLight`, `DeepWater`; `docs/design/studies/city-from-ground/quarters/deep/`, `tools/deep-page/`.
 - **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
   (the drawn skin, scars flat, over any `IRockBody`), `RockColumns` (#1660: standing, fanned or rayed basalt columns in drums), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.

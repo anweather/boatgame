@@ -29,7 +29,7 @@ function says(text, long = 5) {
 const Told = ['You had none left. I had plenty to spare.', 'Next time, look at your bubbles. They know first.', 'We take turns bringing you. Today it was mine.'];
 
 export function led(folk, helper, own, rescue, eye, time, dt) {
-  const w = rescue.way, right = [w[2], 0, -w[0]].map((v) => v / (Math.hypot(w[0], w[2]) || 1)), wrist = [0, 1, 2].map((i) => eye[i] + w[i] * 0.74 + right[i] * 0.16 - (i === 1 ? 0.24 : 0)), laid = (p, bone, to, from = null) => {
+  const w = rescue.way, right = [w[2], 0, -w[0]].map((v) => v / (Math.hypot(w[0], w[2]) || 1)), wrist = [0, 1, 2].map((i) => eye[i] + w[i] * 0.76 + right[i] * 0.12 - (i === 1 ? 0.33 : 0)), laid = (p, bone, to, from = null) => {
     Object.assign(p, { yaw: Math.atan2(w[0], w[2]), tilt: -Math.asin(Math.max(-1, Math.min(1, w[1]))) * 0.8, at: p.at });
     p.yaw += from ? 0.34 : 0;
     p.goes(dt);
@@ -93,7 +93,7 @@ async function begins() {
   lives.air = (p) => drawn.airAt(p);
   let was = performance.now(), slow = 16, home = null, line = -1, rescue = null, brought = 0, extra = [];
   const frame = (now) => {
-    const dt = Math.min(0.05, (now - was) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - was) / 1000));
     slow += (now - was - slow) * 0.05;
     was = now;
     if (state.stopped) return void requestAnimationFrame(frame);
@@ -122,6 +122,8 @@ async function begins() {
         extra = led(folk, helper, own_, rescue, eye, state.time, dt);
         if (rescue.done) {
           rescue = null;
+          body.dry = deep.solid.bell(eye) ?? null;
+          breath.left = 0.08;
           says(Told[brought++ % Told.length], 8);
         }
       } else if (ride.done) body.step(dt, wish);
@@ -142,7 +144,7 @@ async function begins() {
       if (on >= 0 && on !== line && !at) says(`This current is ${deep.solid.lines[on].name}.`);
       if (on >= 0) line = on;
       heard.step(eye, state.yaw, state.time, body.dry, breath.last);
-      const met = lives.meets(eye, dt), all = met && (met.says ?? own[met.pose] ?? lines[met.name]?.says);
+      const met = rescue ? null : lives.meets(eye, dt), all = met && (met.says ?? own[met.pose] ?? lines[met.name]?.says);
       if (all) {
         const n = said.get(met.pose + met.name) ?? 0, [feeling, text] = all[n % all.length];
         said.set(met.pose + met.name, n + 1);

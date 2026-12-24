@@ -311,7 +311,7 @@ public static class Program
         Parallel.For(0, town.homes.Count, h =>
         {
             var o = town.homes[h];
-            foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.15f : 0.165f), ("homemid", o.hull != null ? 0.21f : 0.28f), ("homefar", o.hull != null ? 0.32f : 0.46f) })
+            foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.162f : 0.165f), ("homemid", o.hull != null ? 0.21f : 0.28f), ("homefar", o.hull != null ? 0.32f : 0.46f) })
             {
                 if (o.away && kind == "home") continue;
                 var size = o.hi - o.lo;

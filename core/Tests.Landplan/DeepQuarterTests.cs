@@ -112,9 +112,10 @@ public class DeepQuarterTests
         foreach (var h in Field.town.homes.Where(h => h.kind is DeepKind.Nest or DeepKind.Heap))
         {
             Assert.That(h.panes.Count, Is.GreaterThanOrEqualTo(2), h.who);
-            Assert.That(h.kitchen, Is.Not.Null, h.who);
-            Assert.That(Field.Off(h.World(h.kitchen.Value) + Vector3.up * 0.3f), Is.GreaterThan(0.1f), $"the chimney of {h.who} is stopped");
         }
+        var stopped = Field.town.homes.Where(h => h.kitchen != null && Field.Off(h.World(h.kitchen.Value) + Vector3.up * 0.3f) < 0.1f).Select(h => $"{h.who} {h.at} {Field.Rock(h.World(h.kitchen.Value) + Vector3.up * 0.3f):0.0}");
+        Assert.That(Field.town.homes.Count(h => h.kitchen != null), Is.GreaterThanOrEqualTo(25));
+        Assert.That(stopped, Is.Empty, "a chimney is stopped");
     }
 
     [Test]

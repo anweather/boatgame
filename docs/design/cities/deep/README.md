@@ -17,12 +17,14 @@ No other city is alive. In the others one asks who built a house. Here one asks 
 |---|---|
 | **a street** | a current. One leans into it and is carried. Its banks are what sways: whoever wants to stop reaches for the kelp. Nothing stands in it, as nobody builds on a road. |
 | **a stair, a lift** | the same. One current goes down the wall, one along the deep street, one up through the grotto's roof. The three make a ring, so one can go round the whole town and never swim a stroke. |
-| **a door** | a round hole as wide as a pair of shoulders and a load. It is where the water is quiet: in a side, a floor, or the roof, which is as good as any. The rim is worn pale by hands. |
+| **a door** | a round hole as wide as a pair of shoulders and a load. It is where the water is quiet: in a side, a floor, or the roof, which is as good as any. The rim is worn pale by hands. Under it a step with the shells swept aside, over it a hood, a lamp beside it. |
+| **a window** | small and round, barred with bone, with a pane of fish's skin that glows when somebody is in. |
+| **smoke** | a string of bubbles from the kitchen's chimney. |
 | **a wall** | only where the current is unkind. Elsewhere a net, or a curtain of kelp, which says "knock" and hides what it should. |
 | **a floor** | a place for things that sink. People use the whole room: grandmother lives by the roof because it is brighter there. |
 | **a shelf, a cupboard** | nets under the roof for what floats, bowls grown in the floor for what sinks. |
 | **a chair** | a loop to put a foot through, or a rib to hook a knee on. One sits *against* the water and not on a seat. A bench means a guest is expected. |
-| **a bed** | a sling of kelp one winds round once, so as not to wake up in another street. Children are tied on with a bow. |
+| **a bed** | a sling of kelp one winds round once, so as not to wake up in another street. Children are tied on with a bow. Out of doors it is a broad leaf one lies in to the ribs, both hands under one's cheek. |
 | **a hearth** | what a family gathers round is its lamp: a living thing in a cage of ribs, fed at dusk. A house whose lamp has died is told so quietly. |
 | **a lock** | a clownfish's anemone at the door. It knows the family. |
 | **a market** | a ring in the sun's shafts on white sand. What sinks lies on the sand, what floats is tied and hangs upward, so half the goods are over one's head. |
@@ -77,7 +79,7 @@ Every third day the same quarrel, whose fish ate whose wall. And one lesson, in 
 3. **The wall, 14 to 30 m.** Homes under overhangs, like swallows' nests, open to the kind side. A **bell of air** under the first overhang: a bench in it, for us.
 4. **The upside-down ship, 30 m.** She came down on her masts. Eleven families; the keel is the ridge.
 5. **The deep street, 45 m.** Lamps in a line, workshops, the second bell. The old live here: it is quiet and never changes.
-6. **The great arch** beyond it, that a ship could sail through, where the town ends.
+6. **The great arch** beyond it, that a ship could sail through. Through it more roofs; and the other way along the wall a road of kelp, lit, that goes round a headland. Far below all of it now and then a light, and nobody says what it is.
 7. **The great grotto.** In at its mouth from the dusk, and there is the market in two moving shafts of sun, 60 m of white sand. Over it hangs the skull of the whale whose ribs are the deep street, with lamps in its jaws.
 
 ## Who (for brief 317 to make)
@@ -92,7 +94,9 @@ a minute at a time, holding their breath, for the pleasure of the company.
 A hollow in the rock under an overhang, filled by hand with air carried down in shells; it never leaks, for air cannot fall. The water's skin is its floor.
 Upper bell 16 m down, lower 43 m; a bench round the wall just over the water, a rail of whalebone, an ember lamp. They are kept for guests, though no guest has come in the
 memory of anyone but one. That is why there is a bench: nobody here knows what it is for. Somebody waits on it all the same, and has something to say to whoever
-has never been under water. From outside such a bell is a round of silver under a rock, with a lip of bone and shells, and bubbles that run up from it.
+has never been under water. Five smaller ones hang where people meet, for whoever needs air: a shell as wide as a table's length, on a cord or a bone, a lamp under it. From any door, room or stretch of current
+the next air is at most some 50 m off, one easy breath. Whoever misses it is taken by the wrist and brought there.
+From outside such a bell is a round of silver under a rock, with a lip of bone and shells, and bubbles that run up from it.
 
 ## Colours and stuff
 

@@ -36,6 +36,7 @@ public sealed class DeepTown
         Hung();
         Beyond();
         foreach (var h in homes) h.Settled();
+        foreach (var h in homes) if (h.kitchen is { } over && DeepRock.Off(h.World(over + Vector3.up * 0.3f)) < 0.3f) NoChimney(h, over);
         Yards();
     }
 
@@ -156,7 +157,7 @@ public sealed class DeepTown
 
     static void Beside(DeepHome h, Vector3 root, Vector3 at)
     {
-        h.lamps.Add(new DeepHome.Lamp { at = at, ember = true, strong = 1.35f });
+        h.lamps.Add(new DeepHome.Lamp { at = at, ember = true, strong = 1.9f });
         var hook = at + Vector3.up * 0.42f;
         h.rods.Add(Rib(root, (root + hook) * 0.5f + Vector3.up * 0.45f, hook, 0.09f, 0.05f));
         h.rods.Add(Cord(hook, at + Vector3.up * 0.16f));
@@ -195,6 +196,14 @@ public sealed class DeepTown
         h.stalks.Add((foot, top, 0.44f, 0.3f));
         h.holes.Add(new DeepHome.Hole { at = top + Vector3.up * 0.2f, way = Vector3.up, wide = 0.17f, rim = true });
         h.kitchen = top + Vector3.up * 0.35f;
+    }
+
+    static void NoChimney(DeepHome h, Vector3 over)
+    {
+        h.stalks.RemoveAll(s => (s.b - over).magnitude < 0.5f);
+        h.holes.RemoveAll(o => (o.at - over).magnitude < 0.5f);
+        h.kitchen = null;
+        h.Settled();
     }
 
     static void Furnished(DeepHome h, int k, float s)
@@ -720,7 +729,7 @@ public sealed class DeepTown
         foreach (var (at, wide, from) in new[]
         {
             (DeepRock.OnWall(13.2f, -40.2f, 4.4f), 1.75f, new Vector3(0f, 3.2f, -0.6f)), (DeepRock.OnWall(66.5f, -29.5f, 4.6f), 1.75f, new Vector3(0.4f, 2.6f, -5.6f)), (new Vector3(-6.5f, -28.6f, -51.5f), 1.9f, new Vector3(-1.5f, 13f, -5f)),
-            (new Vector3(33f, -28.4f, -33.5f), 1.9f, new Vector3(0.6f, 14f, 3f)), (DeepRock.OnWall(-45f, -28.4f, 5.4f), 1.75f, new Vector3(0f, 2.6f, -6f)),
+            (new Vector3(33f, -28.4f, -33.5f), 1.9f, new Vector3(0.6f, 14f, 3f)), (DeepRock.OnWall(-45f, -28.4f, 6.3f), 1.75f, new Vector3(0f, 2.6f, -6.9f)),
         })
         {
             var h = New(DeepKind.Bell, "a bell of air, for whoever needs it", at, 0f);

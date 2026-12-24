@@ -3,7 +3,7 @@ import { eyeMatrix, linked, program, sunMatrix, told, within } from './gl.js';
 import { Drawn } from './reef.js';
 import * as S from './shaders.js';
 
-const Far = 84, Reach = { near: 9, home: 7, mid: 17, thing: 4.5, far: 13 }, Shares = 14, Moved = [0, 0, 0], Moved4 = [0, 0, 0, 0], Forms = { brain: 1, staghorn: 2, table: 3, lettuce: 4, sponge: 5, fan: 6, anemone: 2, jar: 7, shell: 7, basket: 7, star: 2, bladder: 7, float: 7, wrap: 4 };
+const Far = 84, Reach = { near: 8.5, home: 5.6, mid: 15, thing: 4.2, far: 13 }, Shares = 14, Moved = [0, 0, 0], Moved4 = [0, 0, 0, 0], Forms = { brain: 1, staghorn: 2, table: 3, lettuce: 4, sponge: 5, fan: 6, anemone: 2, jar: 7, shell: 7, basket: 7, star: 2, bladder: 7, float: 7, wrap: 4 };
 
 const Below = (t) => {
   const turn = (t + 9) / 47, k = Math.floor(turn), s = turn - k, x = 30 - 34 * Math.abs(Math.sin(k * 2.4)) + 5 * s;

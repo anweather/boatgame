@@ -100,7 +100,7 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
     albedo *= 0.8 + 0.34 * a;
     shine = 0.12;
   } else if (stuff == 4) {
-    bool flat_ = abs(n.y) > 0.7;
+    bool flat_ = uOwn < 0.5 && abs(n.y) > 0.7;
     float row = (flat_ ? p.z : p.y) / 0.27, in_ = fract(row) - 0.5, seam = abs(in_) * 2.0, k = near * (1.0 - smoothstep(0.08, 0.4, fwidth(row))), a = worn(uGrain, p, flat_ ? vec3(0.35, 0.35, 3.0) : vec3(0.35, 3.0, 0.35), w, 0.012 * near, g), lip = clamp((seam - 0.86) / 0.14, 0.0, 1.0);
     float tilt = sign(in_) * lip * (1.0 - lip) * 3.2 * k;
     if (flat_) g.z -= tilt; else g.y -= tilt;

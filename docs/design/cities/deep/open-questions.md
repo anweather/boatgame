@@ -1,6 +1,6 @@
 # The city under the sea: open questions
 
-Five, for the user. Nothing here is decided; none of it is in the game. Those about its people: [open-questions-people.md](open-questions-people.md).
+For the user. Nothing here is decided; none of it is in the game. Those about its people: [open-questions-people.md](open-questions-people.md).
 
 ## Do we come down in a bell?
 
@@ -8,7 +8,8 @@ Recommended: yes, as on the page, let down by friends at the capstan (brief 319)
 
 ## Does one's breath run out down here?
 
-Recommended: yes, one breath between two bells, and never on the first visit. On the page it has no end. The two bells and the diving bell are the only air there is so far; the grotto would need one too.
+Recommended: yes, as on the page now: some two minutes at an easy pace, less in a hurry, more if one lets oneself be carried, and a quarter longer the first time. Sight draws in, the heart grows loud, one's own bubbles come fewer and
+smaller; no number anywhere. When it is gone one of theirs takes one by the wrist and swims one to the nearest air. Nothing is lost by it but the way.
 
 ## How clear is the water?
 
@@ -16,8 +17,8 @@ Recommended: as on the page, two and a half times as clear along a look as the g
 
 ## May the houses look like heads?
 
-Recommended: no. Three of four strangers saw a snout, an eye and teeth before a house, and were a little afraid. Move the round door into the middle of the front and the ribs over it as a porch. It changes the first round's round
-doors, which were to be left as they are, so it was not done.
+Better, not gone. With windows, a step, a hood, a chimney and somebody on the step, the last ten strangers all said houses, and warm ones. Two of the last two still see a mouth in the wide open side with its curtain. Recommended: close
+that side to a door's width in the two houses one sees first.
 
 ## Is a current that carries one a rule of the game, or only of this city?
 
