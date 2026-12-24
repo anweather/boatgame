@@ -57,6 +57,7 @@ public sealed class CrewAsks
         {
             economy.Add(Settlement.Make(worldSeed, city.place, SettlementKind.City, city.goods, city.fish));
             yard = new Shipyard(city.place, null, null, city.offer) { wordFrom = HomeSea.Home };
+            economy.buyers.Add((city.place, HomeSea.Home));
         }
         economy.onTheStall = (s, good) => s == Home ? stall.Spare(good) : s.Stock(good) - Trader.LeavesStock;
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };

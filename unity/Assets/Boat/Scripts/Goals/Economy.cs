@@ -9,6 +9,7 @@ public sealed class Economy
     public readonly SortedDictionary<int, Settlement> settlements = new();
     public readonly List<Trader> traders = new();
     public readonly List<Hoard> lying = new();
+    public readonly List<(int buyer, int seller)> buyers = new();
     public readonly Ledger ledger = new();
     readonly HashSet<int> cutOff = new();
     public bool paysInKind = true, marketCapsPay = true;
@@ -50,6 +51,8 @@ public sealed class Economy
     {
         day++;
         foreach (var s in settlements.Values) Live(s);
+        foreach (var (buyer, seller) in buyers)
+            if (!cutOff.Contains(buyer) && !cutOff.Contains(seller) && At(buyer) is { } from && At(seller) is { } of) Orders(from, of);
         foreach (var t in traders)
         {
             if (cutOff.Contains(t.a) || cutOff.Contains(t.b)) continue;
