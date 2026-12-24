@@ -1,0 +1,255 @@
+// The first half of the played voyage (PlayedVoyage): the waking island and its raft (RaftBuilding), the crossing, then the village's jobs and the ship a piece at a time, all on the crew's one book as play keeps it (CrewBook, CrewAsks, TradeRound, SlipPay): the day's board, the jobs from people's own hands, what is laid on the stalls' mats, the coins on the wright's bench, and she stands on the slip by the yard's own days (SlipDays) and is launched by a raised hand (SlipGrowth, ShipStory).
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public sealed partial class PlayedVoyage
+{
+    public const float Picks = 9f, Lays = 3f, Reads = 25f, CastsOff = 90f, AFish = 360f, Cuts = 45f, Carries = 40f;
+    public const float LogsMinutes = 14f;
+
+    public readonly CrewBook book = new();
+    public ShipStory ship = new();
+    public PlayedSea sea;
+    public Folk folk;
+    public string yardTheme = "";
+    HomeSea near;
+    List<AskPlace> places;
+    int nuts, laid = 1000, nextNut;
+    readonly Dictionary<string, int> hold = new(StringComparer.Ordinal);
+
+    CrewAsks Asks => book.Asks;
+
+    int Held => Asks.hoards.purses.Values.Sum(p => p.coins);
+
+    void Advances() => Asks?.Advance(world);
+
+    public void Wakes()
+    {
+        HomeVillageLaid.Made = true;
+        HomeVillageLaid.Fill();
+        sea = PlayedSea.Of(seed);
+        var yard = sea.Yard();
+        yardTheme = yard.theme;
+        book.Found(seed, yard.city, yard.theme);
+        if (yard.city == null) Fault("no city of this world builds ships");
+        places = AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0);
+        near = HomeSea.Of(places);
+        nuts = Coconuts.Lying(sea.home, seed).Count;
+        folk = new Folk(TalkTowns.Home(sea.home));
+        Begins("the raft");
+        var raft = new RaftBuilding();
+        Hands("looking about", pace.looksAbout);
+        while (!raft.LogsAllIn)
+        {
+            Shared("building the raft", LogsMinutes * 60.0 / (RaftBuilding.Logs - RaftBuilding.AtStart + 1));
+            if (!raft.Lay(LooseKind.Log)) Fault("the raft takes no log");
+        }
+        Shared("building the raft", LogsMinutes * 60.0 / (RaftBuilding.Logs - RaftBuilding.AtStart + 1));
+        if (!raft.Lay(LooseKind.Mast) || !raft.Whole) Fault("the raft is never whole");
+        Begins("the crossing");
+        Sails(new[] { IslandPlan.Wreck(seed).centre, sea.home.DockHead }, AskBoat.Raft, "to the village");
+    }
+
+    public bool Sails(IEnumerable<Vector2> way, AskBoat boat, string to)
+    {
+        Hands("casting off", CastsOff);
+        var points = way.ToList();
+        var s = sea.Sail(points, boat, world, weather);
+        if (!s.arrived) Fault($"{boat} never comes {to}");
+        double real = pace.sits ? s.hurriedMinutes * 60.0 : s.plainMinutes * 60.0;
+        Runs("sailing", real, s.worldSeconds);
+        Say($"{boat} {to}: {Passage.LengthOf(points) / 1000f:0.0} km in {real / 60.0:0} min, wind {s.levelLeast:0.0} to {s.levelMost:0.0}");
+        return s.arrived;
+    }
+
+    static string Player(int who) => Names[who];
+
+    int turn;
+
+    TradeDone Do(TradeAct act, int place, string what, int count = 0, int coins = 0, int trade = 0)
+    {
+        Hands("trading", 2f);
+        return TradeRound.Do(Asks, new TradeDeed(act, place, what, count, coins, trade, 0), Player(turn++ % players), world);
+    }
+
+    public void Earns(int wanted, Func<bool> enough = null)
+    {
+        int idle = 0;
+        for (int day = Asks.day; Held < wanted && (enough == null || !enough());)
+        {
+            int before = Held;
+            bool did = ADay();
+            idle = Held > before ? 0 : idle + (did ? 0 : 1);
+            if (Held >= wanted) break;
+            if (idle > 12)
+            {
+                Fault($"the money runs dry: {Held} in the purses of {wanted} wanted, home's chest {Asks.Home.chest.coins}, the near village's {Asks.economy.At(NearStall.Place)?.chest.coins ?? 0}, and nobody pays");
+                return;
+            }
+            double dawn = (Asks.day + 1) * GameDay.Seconds;
+            SitsUntil(dawn + 1.0, "the next day's board");
+        }
+    }
+
+    bool ADay()
+    {
+        var board = Asks.board.Where(a => a.state == AskState.Offered).ToList();
+        var jobs = Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>(Asks.Hanging().SelectMany(a => a.steps).Select(s => s.what)), p => Asks.hands.Of(p) is { state: not AskState.Offered })) ? Asks.hands.all.ToList() : new List<Ask>();
+        bool did = false;
+        foreach (var ask in board.OrderByDescending(a => a.reward.coins))
+        {
+            var step = ask.steps[^1];
+            if (!Can(step.what, step.need)) continue;
+            Hands("reading the board", Reads);
+            if (!Do(TradeAct.Token, HomeSea.Home, ask.id).done) continue;
+            if (!Brings(step.what, step.need)) continue;
+            Hands("laying it down", Lays * step.need);
+            for (int k = 0; k < step.need; k++) Asks.Give(step.what, world, world, Vector3.zero, 0f);
+            if (ask.state != AskState.Done) Fault($"an ask that is never done: {ask.archetype} {step.need} {step.what}, {ask.state}");
+            var paid = Do(TradeAct.Token, HomeSea.Home, ask.id);
+            if (ask.state == AskState.Done || !paid.done) Fault($"an ask done and never paid: {ask.archetype} {step.need} {step.what}");
+            if (paid.handed != null) Asks.raft.Fit(RaftEarned.Mat);
+            did = true;
+        }
+        foreach (var job in jobs)
+        {
+            var step = job.steps[^1];
+            if (!Can(step.what, step.need)) continue;
+            if (!Do(TradeAct.Hand, HomeSea.Home, job.id).done || !Brings(step.what, step.need)) continue;
+            int person = HandAsks.PersonOf(job);
+            for (int k = 0; k < step.need; k++) Asks.hands.Give(person, step.what, world, world);
+            if (!Do(TradeAct.Hand, HomeSea.Home, job.id).done) Fault($"a job from a hand never paid: {step.need} {step.what}, {job.state}");
+            did = true;
+        }
+        return did | SellsAFew();
+    }
+
+    bool Can(string good, int count) => good switch
+    {
+        AskPlaces.CoconutGood => nuts - nextNut >= count,
+        AskPlaces.FishGood or Errands.TorchGood => true,
+        AskPlaces.FlaxGood or AskPlaces.ResinGood or "timber" => PlaceOf(good) != null,
+        _ => false,
+    };
+
+    AskPlace? PlaceOf(string good)
+    {
+        if (good == "timber") good = AskPlaces.ResinGood;
+        var has = places.Where(p => p.key != HomeSea.Home && p.goods.Contains(good)).OrderBy(p => World.Distance(p.at, sea.home.DockHead)).ToList();
+        return has.Count > 0 ? has[0] : null;
+    }
+
+    bool Brings(string good, int count)
+    {
+        switch (good)
+        {
+            case AskPlaces.CoconutGood:
+                nextNut += count;
+                Shared("gathering", count * (Picks + Carries));
+                return true;
+            case Errands.TorchGood:
+                Shared("gathering", count * Carries * 2f);
+                return true;
+            case AskPlaces.FishGood:
+                Hands("casting off", CastsOff);
+                Shared("fishing", count * AFish);
+                return true;
+            default:
+                if (PlaceOf(good) is not { } place) return false;
+                var way = new[] { sea.home.DockHead, place.at };
+                if (!Sails(way, AskBoat.Raft, $"for {good}")) return false;
+                Shared("cutting and carrying", count * (good == "timber" ? 240f / players * 1.5f : Cuts + Carries));
+                return Sails(way.Reverse(), AskBoat.Raft, $"home with {count} {good}");
+        }
+    }
+
+    bool SellsAFew()
+    {
+        bool did = false;
+        foreach (string good in new[] { "timber", AskPlaces.FishGood })
+        {
+            int count = good == "timber" ? players * 2 : 4;
+            if (Asks.economy.PaysFor(HomeSea.Home, good, count) < 8 || Asks.economy.PaysFor(HomeSea.Home, good, count) > Asks.Unpromised || !Can(good, count) || !Brings(good, count)) continue;
+            for (int k = 0; k < count; k++) Asks.stall.Lay(laid++, good, world);
+            var answer = Asks.stall.Answers(world).Find(a => a.good == good);
+            if (answer.good == null) continue;
+            did |= Do(TradeAct.Sell, HomeSea.Home, good, answer.count, answer.coins, answer.trade).done;
+        }
+        return did;
+    }
+
+    public void EarnsTheShip()
+    {
+        Begins("the village");
+        book.Begun(seed, near);
+        Asks.givesTheRaft = true;
+        Asks.Advance(world);
+        Hands("looking about", pace.looksAbout);
+        int first = Asks.yard.Next.coins + Asks.yard.Next.timber * Asks.yard.price.YardAsks("timber");
+        Earns(first);
+        Begins("the ship, a piece at a time");
+        int city = Asks.yard.city;
+        var way = sea.ToCity(city).wayFromDock;
+        while (Asks.yard.Left > 0 && faults.Count == 0)
+        {
+            int price = Asks.Quote(Player(0)).Total;
+            Earns(price);
+            if (faults.Count > 0) return;
+            if (!Sails(way, AskBoat.Raft, $"to {sea.Name(city)}")) return;
+            PaysForWhatTheyCan(city);
+            if (!Sails(Enumerable.Reverse(way), AskBoat.Raft, "home")) return;
+        }
+        Launches();
+    }
+
+    void PaysForWhatTheyCan(int city)
+    {
+        SitsUntil(SlipGrowth.AtWork(Hour) ? world : Next(SlipFolk.From + 0.3f), "the yard's morning");
+        var bench = new SlipPay(Asks);
+        while (Asks.yard.Left > 0 && Held >= bench.Price)
+        {
+            string piece = Asks.yard.Next.name;
+            int price = bench.Price;
+            var said = SlipPay.Answer.None;
+            for (int who = 0; who < players && bench.Laid < price; who++)
+            {
+                Hands("paying the wright", 4f);
+                said = bench.Lay(Player(who), price - bench.Laid, world);
+            }
+            if (said != SlipPay.Answer.Taken)
+            {
+                Fault($"the wright never takes the coins for {piece}: {said}, standing {Asks.journal.Standing(city)} of {Asks.yard.Next.standing} wanted there");
+                bench.GiveBack();
+                return;
+            }
+            while (bench.Bargained) if (Tick(bench) == SlipPay.Answer.Cut) Say($"{piece} paid for, {price} bronze");
+        }
+        bench.GiveBack();
+    }
+
+    SlipPay.Answer Tick(SlipPay bench)
+    {
+        Runs("paying the wright", 0.5, 0.5);
+        return bench.Step(world);
+    }
+
+    void Launches()
+    {
+        if (faults.Count > 0) return;
+        Begins("the launch");
+        if (!Sails(sea.ToCity(Asks.yard.city).wayFromDock, AskBoat.Raft, "to see her whole")) return;
+        while (!SlipGrowth.MayLaunch(ship, new SlipDays(Asks.yard.paidAt, world).Whole, Hour))
+        {
+            double whole = Asks.yard.ReadyAt;
+            SitsUntil(whole > world ? whole : Next(SlipFolk.From + 0.3f), "her to be whole, by day");
+            if (faults.Count > 0) return;
+        }
+        var rests = sea.ToCity(Asks.yard.city).quayEnd;
+        if (!ship.Launch(world, new Vector3(rests.x, 0f, rests.y), 0f) || !Asks.yard.Launch(Asks.yard.city, world)) Fault("a hand raised by her, whole and by day, and she is not launched");
+        Hands("the launch", SlipLaunch.Lasts);
+        if (!ship.TakeTheWedge()) Fault("the wedge cannot be taken");
+        Say("she is launched");
+    }
+}
