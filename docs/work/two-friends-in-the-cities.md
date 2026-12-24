@@ -69,3 +69,9 @@ In both logs, `Exception`, `would not be heard` and `would not read` must not be
 This branch calls itself 0.0.14 as the release does, but its messages are others. The network now has a number of its own beside the version (`NetNumber.Speaks`, 15): a friend with 0.0.13 or 0.0.14 reads "Your friend plays Boat 0.0.14, network 15; you have 0.0.14." A test keeps a sum of everything the network says and fails until whoever changes a message raises the number. Netcode's own `ProtocolVersion` stays 0 on purpose: raised, it would shut a friend out before any word is said.
 
 `-town-start` must now be the same for both, since it holds the evening and the cloud under the town: a friend without it stood under another sky.
+
+## 6. What was proved, and what was not
+
+- **Proved with no Unity:** all 68 assemblies compile for the Editor, Windows and the Mac. The suites of the world, the games, the save's words and the network pass whole, and so do the classes that touch the cities. Two bells, and two streets under the sea, are run side by side at other frame rates and other moments of joining. In Landplan 576 of 578 pass.
+- **Red before this branch, and still:** `DoorFallTests.TheWallBesideItIsTheRingsRock`, `FallingWaterTests.TheRockIsWetWhereTheWaterFalls`, and 13 lines of the lint; the same on b3d4f0945 untouched.
+- **Only compiled, held by no test:** a flight ended when the host opens a save, the rope begun by a host who is not there, the bell's telling (`DeepBellShared`; its rule is tested), and that the save asks `FairPlace`.
