@@ -2,11 +2,5 @@
 Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
 IslandMaker/City/FindPieces.cs draws with the kit's grown shapes (KitGrown), whose arrays of more than one way the turner does not know
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
-IslandMaker/City/NearVillage/NearIsleTrail.cs draws with the kit's grown shapes (KitGrown), whose arrays of more than one way the turner does not know
-IslandMaker/City/TrailPieces.cs draws with the kit's grown shapes (KitGrown), whose arrays of more than one way the turner does not know
-IslandMaker/City/ViewTrail.cs lays its pieces as kit recipes, on which the turner falls over
-IslandMaker/TrailsToViews.cs reads the command line, which a browser has not
-MadeIslands/LitHomes.cs asks the island maker's whole ground, its sites and its growth (LINQ over them), which has not crossed
-MadeIslands/Outlook.cs asks the island maker's whole ground, its sites and its growth (LINQ over them), which has not crossed
-MadeIslands/TrailFinds.cs asks the island maker's whole ground, its sites and its growth (LINQ over them), which has not crossed
-MadeIslands/ViewTrails.cs asks the island maker's whole ground, its sites and its growth (LINQ over them), which has not crossed
+MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
+MadeIslands/TrailFinds.cs asks the island maker's whole ground and its growth (LINQ over them), which has not crossed

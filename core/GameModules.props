@@ -1328,6 +1328,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                               Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                   Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartTrack.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartWhirl.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/KnownInSight.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/SheetBox.cs"                                    Module="chart" />
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
@@ -1373,6 +1374,7 @@
     <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
     <GameModuleFile Include="$(Game)Far/FarGrown.cs"                                      Module="far" />
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
+    <GameModuleFile Include="$(Game)Far/FarSightRules.cs"                                 Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSights.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSkyline.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/FlatWorld.cs"                                     Module="far" />

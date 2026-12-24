@@ -95,6 +95,10 @@ Frames were not measured.
 - The finds' people are all on the near isle: home's own people do not know a thing one brings.
 - An island whose homes could not be laid for want of room may still show a far lamp: whether they fit is known only when it is raised.
 
+## What to walk first in Unity
+
+The three lines in `docs/work/in-play-list.md`: Maru's hut and back to Maru; a landing's find, then a save and a load; a seat at 22:00 (world 1, island 537591840). Then two players: one takes the sail, the other looks in the hut.
+
 ## Where the code is
 
 `World/Finds.cs` (the table), `Land/FoundThings.cs` and `Land/FindsLying.cs` (as loose things, taken once), `IslandMaker/City/FindPieces.cs` (their shapes), `MadeIslands/TrailFinds.cs` (which lies where), `MadeIslands/LitHomes.cs` (a far

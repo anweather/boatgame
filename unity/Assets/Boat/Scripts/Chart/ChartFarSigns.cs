@@ -31,10 +31,10 @@ internal static class ChartFarSigns
 
     static void Whirl(ChartCanvas cv, float x, float y, int g)
     {
-        for (int k = 0; k < 40; k++)
+        for (int k = 0; k < ChartWhirl.Parts; k++)
         {
-            float a = k * 0.36f, b = a + 0.36f, near = g * (0.25f + 0.055f * k), far = g * (0.25f + 0.055f * (k + 1));
-            cv.Line(x + near * Mathf.Cos(a), y + near * Mathf.Sin(a) * 0.8f, x + far * Mathf.Cos(b), y + far * Mathf.Sin(b) * 0.8f, 1.6f, 0.9f);
+            Vector2 a = ChartWhirl.At(k, g), b = ChartWhirl.At(k + 1, g);
+            cv.Line(x + a.x, y + a.y, x + b.x, y + b.y, 1.6f, 0.9f);
         }
     }
 

@@ -9,13 +9,6 @@ public enum FarSightKind
     Birds,
 }
 
-public enum FarSightsShown
-{
-    None,
-    Smoke,
-    All,
-}
-
 public struct FarSight
 {
     public FarSightKind kind;
@@ -50,20 +43,16 @@ public static class FarSights
     public const int Puffs = 96, FewestKnots = 50, MostKnots = 180;
     public const float SmokeLeast = 60f, SmokeWide = 0.22f, SmokeLives = 3.8f, SmokeClimbs = 45f, SmokeRises = 9f, SmokeThick = 0.5f, WindCarries = 0.8f, FootLit = 0.05f;
     public const float BirdsLowest = 18f, BirdsHigh = 0.9f, BirdsHighest = 160f, BirdsHighLeast = 70f, RingShare = 0.5f, RingLeast = 90f, RingMost = 320f, TurnSeconds = 48f, KnotRadius = 4.5f, KnotThick = 0.75f;
-    public const float TopShare = 0.85f, DawnFrom = 5.5f, DawnTo = 7f, DuskFrom = 18f, DuskTo = 19.5f, LeastWind = 1.5f, BirdsStormHides = 0.45f;
+    public const float TopShare = 0.85f, LeastWind = 1.5f, BirdsStormHides = 0.45f;
     public static readonly Color Ash = new(0.13f, 0.11f, 0.095f), Fire = new(1f, 0.3f, 0.07f), Bird = new(0.05f, 0.05f, 0.055f);
 
-    public static float DayAt(float hour)
-    {
-        hour = Mathf.Repeat(hour, 24f);
-        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DawnFrom, DawnTo, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DuskFrom, DuskTo, hour)));
-    }
+    public static float DayAt(float hour) => FarSightRules.DayAt(hour);
 
     public static float MostOver(IslandSeen plan) => Mathf.Max(plan.Smoke.top - plan.Extent.peak, On && plan.BirdsWheel ? BirdsHighest : 0f, 0f);
 
-    public static bool Idle(FarSight sight, float day) => day <= 0f && (sight.kind == FarSightKind.Birds || sight.kind == FarSightKind.Smoke && !sight.burns);
+    public static bool Idle(FarSight sight, float day) => FarSightRules.Idle(sight.kind == FarSightKind.Smoke, sight.burns, day);
 
-    public static float LeftByStorm(FarSight sight, float storm) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(sight.stormHides * 0.7f, sight.stormHides, storm));
+    public static float LeftByStorm(FarSight sight, float storm) => FarSightRules.LeftByStorm(sight.stormHides, storm);
 
     public static FarSight Smoke(FarSmoke rule, ForestFar.Shape shape, float half, int seed)
     {
