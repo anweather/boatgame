@@ -23,6 +23,8 @@ public static class AllNew
         new("left-safe", "a raft lost off an island washes up on it"),
         new("sit-together", "time runs by when everybody sits, wherever each one is"),
         new("ship-made", "the crew's ship as a home"),
+        new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
+        new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
         new("home-village-made", "the home village as made"),
         new("trodden-ground", "the ground trodden at each well, fire, door and landing"),
         new("home-planted", "home's hill and woods planted as six places"),

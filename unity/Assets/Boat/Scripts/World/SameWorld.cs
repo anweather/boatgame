@@ -35,6 +35,7 @@ public static class SameWorld
         new("evening-door-rock", "the Evening Door"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
+        new("ship-on-the-slip", "the ship growing on the slip"),
         new("new-home", "the new home on the Evening Door"),
         new("everybody-aboard", "the village's voyage in the ship"),
         new("storm-over-home", "the great storm over home"),
@@ -66,6 +67,7 @@ public static class SameWorld
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
         new("somebody-knows", "the shores people tell of, and what lies half way"),
+        new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
     };
 

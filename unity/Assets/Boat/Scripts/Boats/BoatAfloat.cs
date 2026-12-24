@@ -47,6 +47,25 @@ public sealed class BoatAfloat
         stillSince = -1f;
     }
 
+    public System.Func<(Vector3 at, Quaternion turn)?> Carried;
+
+    internal bool Carry()
+    {
+        if (Carried == null) return false;
+        var body = boat.Body;
+        if (Carried() is not { } to)
+        {
+            Carried = null;
+            Settle();
+            return true;
+        }
+        if (boat.Hull != null) boat.Hull.enabled = false;
+        if (!body.isKinematic) body.isKinematic = true;
+        body.MovePosition(to.at);
+        body.MoveRotation(to.turn);
+        return true;
+    }
+
     public void Settle()
     {
         var body = boat.Body;

@@ -29,6 +29,8 @@
   goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
   `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
   `Rising` for the slip. **Hand in the same city for a load:** a text with a yard in it will not read against none or another.
+- **`SlipPay(asks)`** (#1655): paying the wright by hand: `Lay(player, coins, now)` on the bench, `TakeBack` until the knife begins, `Step(now)` says `Cut` when the
+  tally is through and the piece is paid, `Cutting(now)` for the drawing, `GiveBack()` before a save. `City/Game/SlipInPlay` calls it on the keeper's machine.
 - **`CrewBook.Here`**: the crew's one `CrewAsks` in play, whoever keeps it: `Drawn/TradeInPlay` with `-trade`, `City/Game/CrewBookInPlay` when only the ship is made
   (`-ship-made`). **What draws or sells a thing the crew has paid for asks here** and keeps no count of its own; nobody makes a second `CrewAsks`. `Yard` is the
   nearest great city's whose yard builds ships (`City`, found on a worker); `PayAPieceByHand` is the Debug page's: no coin moves.

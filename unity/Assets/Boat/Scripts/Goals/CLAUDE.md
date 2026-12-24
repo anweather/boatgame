@@ -128,6 +128,7 @@ into a settlement's chest; the goods spent are used up.
   `CrewPace.raftKg` 150) and the **raft shelter** with its water cask (90 bronze and 6 flax; hops of 14 km, not `AskPace.raftReachKm`
   8), once each, after `AfterStanding` (2) standing at home. `RaftFit.HoldKg`, `ReachKm`. The boards' own reach and pay stay a bare
   raft's on purpose: a job past 8 km goes on paying a canoe's rate. `PlayedCrew` buys neither. Tests: `RaftThingsTests`.
+- **`SlipDays(paidAt, now)`** (#1655): the same count as `Shipyard.Standing` and `Rising`, from when the pieces were paid alone, so the ship's own story is enough to draw her.
 - **The ship in five pieces** (#1655, `ShipPieces.Five`, `ShipPiece`): her keel, ribs, planks, deck and masts, sails and name. A
   piece's coins, goods and minutes are the `ShipPrice`'s shared by weights (`PieceShare`), so the five always sum to her whole
   price; the standing wanted is 1 to 5. `yard.Next`, `Quote(e, at, journal, kit, count)`, `Pay(e, at, journal, payer, kit, now,
