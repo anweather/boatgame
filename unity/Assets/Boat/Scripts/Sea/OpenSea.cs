@@ -3,7 +3,7 @@ using UnityEngine;
 // The open sea as plain C# (T14): SeaWaves' sum of waves on a level, its breaking crests at the wind's strength when it is given one (B286), sampled one place at a time on the main thread, with no shore and no surf, and the whirlpools' water (B162) and the steady currents' (W18) when it has them, on the world's clock from worldFrom, asked every step or every few with what lies between carried on (every); the core floats hulls on it; the game asks Sea (SeaSampler), which adds the surf.
 public sealed class OpenSea : IWaterSurface, IBreakingWater, ISteadyWater
 {
-    public Vector3 SteadyFlow(Vector3 at) => currents != null ? currents.Flow(at) : Vector3.zero;
+    public Vector3 SteadyFlow(Vector3 at) => CavesHere.Water(at, out _, out var carries) ? carries : currents != null ? currents.Flow(at) : Vector3.zero;
 
     public readonly SeaWaves waves;
     public float level;
@@ -53,6 +53,7 @@ public sealed class OpenSea : IWaterSurface, IBreakingWater, ISteadyWater
 
     public float HeightAt(Vector3 at)
     {
+        if (CavesHere.Water(at, out float inside, out _)) return inside;
         float h = level + waves.Sample(new Vector2(at.x, at.z)).height;
         return whirlpools != null ? h + whirlpools.Dip(at, WorldTime) : h;
     }
@@ -102,11 +103,11 @@ public sealed class OpenSea : IWaterSurface, IBreakingWater, ISteadyWater
     {
         waves.SampleMany(places, n, height, velocity, level);
         currents?.AddFlow(places, n, velocity);
-        if (whirlpools == null) return;
-        for (int i = 0; i < n; i++)
+        for (int i = 0; whirlpools != null && i < n; i++)
         {
             height[i] += whirlpools.Dip(places[i], WorldTime);
             velocity[i] += whirlpools.Flow(places[i], WorldTime);
         }
+        CavesHere.Over(places, n, height, velocity);
     }
 }

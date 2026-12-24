@@ -15,6 +15,8 @@ const shaders = [
   ['the tone curve (every pixel once)', 'Sky/Shaders/ToneCurve.shader', [], [sky], false],
   ["the city in the cave's rock", 'Land/Shaders/BrokenCliff.shader', ['_MAIN_LIGHT_SHADOWS'], ashore, true, ['_ROCK_PAVED']],
   ['the lake (its own pixels alone)', 'Air/Shaders/StillWater.shader', [], ashore, true],
+  ['the rock of the two ways', 'City/Game/Shaders/CaveRock.shader', ['BENCH_NO_LAMP_SHADOW'], ashore, true],
+  ['the water of the two ways', 'City/Game/Shaders/BlackWater.shader', [], ashore, true],
   ['the beam (its own pixels alone)', 'Air/Shaders/DarkBeam.shader', [], ashore, true],
 ];
 
@@ -29,12 +31,12 @@ function program(root, name, file, words, include, mesh) {
   return { same, ...measured(t, out, 'p.frag.spv', 'p.vert.spv', 1, mesh) };
 }
 
-const alone = (file) => /Dark|StillWater/.test(file);
+const alone = (file) => /Dark|StillWater|CaveRock|BlackWater/.test(file);
 
 console.log('| what is drawn | the dark | instructions | texture reads | registers | cycles |\n|---|---|---|---|---|---|');
 for (const [name, file, words, include, mesh, inside = []] of shaders) {
   const line = (what, m) => console.log(`| ${name} | ${what} | ${m.instructions} | ${m.reads} | ${m.registers} | ${m.cycles} |`);
   const off = program(now, `${name} off`, file, words, include, mesh), before = older && !alone(file) && program(older, `${name} before`, file, words, include, mesh);
-  line(before ? `out of doors, ${before.same === off.same ? 'the same to the byte as before' : `NOT as before (${before.instructions} instructions, ${before.cycles} cycles)`}` : alone(file) ? 'while a beam falls' : 'out of doors', off);
+  line(before ? `out of doors, ${before.same === off.same ? 'the same to the byte as before' : `NOT as before (${before.instructions} instructions, ${before.cycles} cycles)`}` : alone(file) ? 'only ever drawn in a dark place' : 'out of doors', off);
   if (!alone(file)) line('in a dark place or beside one', program(now, `${name} on`, file, [...words, ...inside, 'DARK_PLACES', 'BENCH_NO_LAMP_SHADOW'], include, mesh));
 }

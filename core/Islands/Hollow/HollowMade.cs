@@ -43,6 +43,17 @@ public sealed class HollowMade
         took = string.Join(", ", said);
     }
 
+    public HollowMade(HollowShapes things)
+    {
+        rock = new List<HollowRockPiece>();
+        folk = Array.Empty<IReadOnlyList<TownPerson>>();
+        lamps = things.lamps;
+        took = "";
+        Gather(things.to, things.guards);
+        foreach (var c in cells) TownMade.Grained(c.Of(TownPart.Near));
+        cells.Sort((a, b) => a.foot.y != b.foot.y ? a.foot.y.CompareTo(b.foot.y) : a.foot.z != b.foot.z ? a.foot.z.CompareTo(b.foot.z) : a.foot.x.CompareTo(b.foot.x));
+    }
+
     static readonly (string sells, float x, float z, float turn)[] Market = { ("bread", 12.6f, 31.6f, 195f), ("fish", -3.4f, 30.2f, 165f), ("mushroom", 24f, 29.4f, 215f), ("cloth", 17.8f, 29.8f, 230f), ("cress", 10.4f, 14.6f, 350f), ("clay", 2.6f, 31.2f, 160f), ("crystal", 19.4f, 14.8f, 320f) };
 
     static void Sledges(HollowShapes s)

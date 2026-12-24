@@ -23,6 +23,7 @@
     <GameModuleFile Include="$(Game)World/AllNew.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/CanopyLamps.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/CavesHere.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ChafeSaved.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                  Module="world" />
@@ -234,17 +235,35 @@
     <GameModuleFile Include="$(Game)LandPlan/HillPathFound.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPathSearch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillsSeen.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/BlackRiver.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/CaveBeds.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairCrowd.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHands.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHour.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairKeeping.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairNeighbour.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/DarkWalk.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowChair.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowPlan.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSites.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSkin.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSolid.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSun.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowWayIn.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowWays.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ICaveRock.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageBody.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageNet.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageRock.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageShape.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageWalker.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverCrew.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverHands.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverPilot.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverRaft.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverRun.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/WaysHere.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/WornPassage.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeFallShape.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeGardens.cs"                              Module="landplan" />
@@ -2051,14 +2070,21 @@
     <GameModuleFile Include="$(Game)City/Game/FindsKnown.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/CavePatterns.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/ChairBody.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/ChairFolk.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/ChairShapes.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/CityOpened.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowLaying.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowRock.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/LakeSeen.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/WaysKept.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/WaysPlace.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/WaysRock.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/WaysSeen.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/WaysWater.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIslandGround.cs"                        Module="city" />
@@ -2177,6 +2203,14 @@
     <GameModuleFile Include="$(Game)Play/BodyNumbers.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/BodyPose.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/BodyState.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveBody.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveBodyNumbers.cs"                         Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveFelt.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveGrip.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveHands.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveRope.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveSkin.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveTorch.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />

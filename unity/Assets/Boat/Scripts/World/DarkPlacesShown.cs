@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class DarkPlacesShown : MonoBehaviour
 {
-    public const float DustThick = 0.0032f, DustDrifts = 0.5f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, HandShare = 0.5f, PushedBy = 0.8f;
+    public const float DustThick = 0.0032f, DustDrifts = 0.5f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, PushedBy = 0.8f;
     const string DustLook = "Dark beam";
     const int Around = 32;
 
@@ -81,7 +81,7 @@ public class DarkPlacesShown : MonoBehaviour
                 sky = here.sky;
                 if (shown.thrown?.Invoke() is { } falls) sky = Mathf.Max(sky, falls.Fills(within, within.y - SunThrown.EyeOver));
                 lamps = LaidLight.Bright(here.Lamps) / 3f;
-                for (int i = 0; i < hands.Count; i++) lamps += HandShare * HandLamps.Falls(((Vector3)hands.at[i] - at).sqrMagnitude, hands.at[i].w) * (hands.of[i].x + hands.of[i].y + hands.of[i].z) / 3f;
+                for (int i = 0; i < hands.Count; i++) lamps += shown.handShare * HandLamps.Falls(((Vector3)hands.at[i] - at).sqrMagnitude, hands.at[i].w) * (hands.of[i].x + hands.of[i].y + hands.of[i].z) / 3f;
             }
         }
         else
