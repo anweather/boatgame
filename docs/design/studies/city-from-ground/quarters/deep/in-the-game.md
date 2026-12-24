@@ -77,9 +77,9 @@ What a dot asks, by Mesa's compiler for an AMD card (cycles, more or less, never
 
 | What draws | before | now |
 |---|---|---|
-| the veil, 14 steps, at every dot | 9,956 | 7,332 |
-| rock | 5,254 | 5,309 |
-| houses | 2,099 | 2,178 |
+| the veil, 14 steps, at every dot | 9,956 | 7,249 |
+| rock | 5,254 | 5,308 |
+| houses | 2,099 | 2,190 |
 | people | 27,553 | 27,599 |
 
 The kept towns' dearest city was not counted this way. **A look for the builder:** the pool on the grotto's floor at nine, noon and four, and that nothing jumps as the sun goes on.

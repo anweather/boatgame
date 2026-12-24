@@ -77,6 +77,7 @@ Shader "Boat/Deep Veil"
                 float spread = w.y > 0.0 ? 1.0 + 0.7 * w.y : lerp(1.0, 0.42, smoothstep(0.0, 0.9, -w.y));
                 static const float3 lampBack = float3(DeepVeilLampRed, DeepVeilLampGreen, DeepVeilLampBlue);
                 float jitter = 0.3 + 0.4 * InterleavedGradientNoise(input.positionCS.xy, 0), was = 0.0;
+                float drift = length(w.xz - sunWay.xz / sunWay.y * w.y) * (skyward ? DeepShaftsDots * smoothstep(0.45, 0.75, w.y) : 0.0);
                 float3 sum = 0.0;
                 int steps = (int)_DeepSteps;
                 [loop] for (int i = 0; i < steps; i++)
@@ -87,7 +88,7 @@ Shader "Boat/Deep Veil"
                     float4 air = DeepAirAt(p);
                     float open = air.a;
                     float3 left = DeepLeft(_SeaLevel - p.y);
-                    float shafts = lerp(1.0, DeepShafts(p, sunWay), DeepVeilShafts) * DeepReached(p);
+                    float shafts = lerp(1.0, DeepShafts(p, sunWay, step_ * drift), DeepVeilShafts) * DeepReached(p);
                     float under = lerp(DeepVeilUnderRock, 1.0, smoothstep(DeepVeilOpenFrom, DeepVeilOpenWhole, open));
                     float3 back = sky * (SkySent * spread * (DeepVeilSkyLeast + (1.0 - DeepVeilSkyLeast) * open * open))
                         + sun * (DeepVeilSun * spread * open * open + (DeepVeilSun + glow) * under * shafts);
