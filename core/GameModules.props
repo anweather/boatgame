@@ -1339,9 +1339,11 @@
     <GameModuleFile Include="$(Game)Asks/HomeSea.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeStall.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomesStall.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/HungAsk.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/IStall.cs"                                       Module="asks" />
     <GameModuleFile Include="$(Game)Asks/NearStall.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/OpenHand.cs"                                     Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/Parcels.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/PurseThings.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/RaftEarned.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ShipCity.cs"                                     Module="asks" />
@@ -1349,6 +1351,7 @@
     <GameModuleFile Include="$(Game)Asks/TradeDeed.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradePlaces.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradeThings.cs"                                  Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/VillageAsks.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                        Module="save" />
@@ -2008,6 +2011,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Asks/Drawn/HoardPlaces.cs"                            Module="trade" />
+    <GameModuleFile Include="$(Game)Asks/Drawn/ParcelKin.cs"                              Module="trade" />
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />

@@ -5,9 +5,12 @@ Air/GreatShadowNumbers.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
 Asks/CoinsLaid.cs
+Asks/Drawn/ParcelKin.cs
 Asks/Drawn/VillageTrade.cs
 Asks/GullTax.cs
+Asks/HungAsk.cs
 Asks/OpenHand.cs
+Asks/Parcels.cs
 Asks/ShipCity.cs
 Asks/TradePlaces.cs
 BoatPlan/BoatWeight.cs

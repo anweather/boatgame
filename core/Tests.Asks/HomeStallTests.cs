@@ -216,7 +216,7 @@ public class HomeStallTests
         asks.Take(held, Ann, now);
         Lay(asks, "resin", 1, now);
         int one = asks.stall.Answers(now).Single().coins;
-        asks.Home.chest.MoveCoins(asks.hoards.chest, asks.Unpromised - one, "handed out");
+        asks.Home.chest.MoveCoins(asks.hoards.chest, asks.HomesAsks.Unpromised - one, "handed out");
         Assert.AreEqual(1, asks.stall.Answers(now).Count, "just enough");
         asks.Home.chest.MoveCoins(asks.hoards.chest, 1, "handed out");
         Assert.IsEmpty(asks.stall.Answers(now));

@@ -49,7 +49,7 @@ public sealed class HandAsks
     {
         var purse = Purse(person);
         int lacks = pay - purse.coins;
-        return lacks <= 0 || lacks <= asks.Unpromised && asks.Home.chest.MoveCoins(purse, lacks, "their share of the day");
+        return lacks <= 0 || lacks <= asks.HomesAsks.Unpromised && asks.Home.chest.MoveCoins(purse, lacks, "their share of the day");
     }
 
     public bool Lapse(double now)

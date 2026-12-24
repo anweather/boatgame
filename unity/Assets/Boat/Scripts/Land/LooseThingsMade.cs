@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The loose things made: flax bundles, timber, fish, poles, resin, coconuts, the raft's next steps rolled up (HandTo makes a thing straight into a player's hand: what is bought), torches, moulds and rolled sails, each with its shape, weight and line it fades at (LooseThings).
+// The loose things made: flax bundles, timber, fish, poles, resin, coconuts, parcels, the raft's next steps rolled up (HandTo makes a thing straight into a player's hand: what is bought), torches, moulds and rolled sails, each with its shape, weight and line it fades at (LooseThings).
 public partial class LooseThings
 {
     public Loose Add(Transform t, LooseKind kind, float mass, float radius, int id)
@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : kind == LooseKind.Parcel ? MakeParcel(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.GuestsBundle;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Parcel;
 
     static Material Wood()
     {
@@ -194,6 +194,18 @@ public partial class LooseThings
         var x = Add(go.transform, LooseKind.GuestsBundle, GuestsBundle.Mass, GuestsBundle.High * 0.5f, id);
         x.Body.isKinematic = true;
         nextId = Mathf.Max(nextId, FirstBundle);
+        return x;
+    }
+
+    public Loose MakeParcel(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Parcel");
+        go.transform.SetPositionAndRotation(at, turn);
+        go.AddComponent<BoxCollider>().size = new Vector3(CarriedParts.ParcelWide, CarriedParts.ParcelHigh, CarriedParts.ParcelDeep);
+        PartsDrawn.Draw(go.transform, "Parcel", CarriedParts.Parcel(), BuildingKit.Of(KitLook.Mat));
+        var x = Add(go.transform, LooseKind.Parcel, CarriedParts.ParcelMass, CarriedParts.ParcelHigh * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
         return x;
     }
 

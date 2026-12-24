@@ -375,6 +375,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Fish => Haul.FishThick * 0.4f,
         LooseKind.Timber => Haul.TimberRadius,
         LooseKind.Coconut => CarriedParts.NutSize * 0.44f,
+        LooseKind.Parcel => CarriedParts.ParcelHigh * 0.5f,
         LooseKind.RaftMat => CarriedParts.MatThick * 0.5f,
         LooseKind.RackPoles or LooseKind.ShelterRoll => CarriedParts.BundleThick * 0.4f,
         _ => RolledSailThick * 0.5f,
@@ -499,12 +500,20 @@ public partial class LooseThings : MonoBehaviour
             if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.Deck != null ? Heading(holder.Deck) : 0f), 0f));
             else if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
         }
-        if (keeper) Burn();
+        if (keeper) FireAndWater();
         if (s == null) return;
         if (building) PartHands(s, cam, keeper);
         TimberHands(s, cam, keeper);
         FlaxHands(s, cam, keeper);
         for (int h = 0; h < 2; h++) s.Laden[h] = mine[h] != null && mine[h].OneHanded;
+    }
+
+    void FireAndWater()
+    {
+        Burn();
+        if (!theSea.Here) return;
+        foreach (var x in All)
+            if (x != null && x.IsParcel && !x.Wet) x.Wet = x.transform.position.y < theSea.HeightAt(x.transform.position);
     }
 
     void Burn()

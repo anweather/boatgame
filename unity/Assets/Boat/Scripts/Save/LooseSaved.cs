@@ -13,4 +13,5 @@ public class LooseSaved
     public float flame;
     public string boat = "";
     public double gotAt;
+    public bool wet;
 }

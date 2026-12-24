@@ -112,7 +112,7 @@ public sealed class HomeStall : IStall
         foreach (string good in Takes)
         {
             int count = Mat.Lying(good, now).Count, coins = asks.economy.PaysFor(HomeSea.Home, good, count);
-            if (coins > 0 && coins <= asks.Unpromised) answers.Add(new StallOffer(good, count, coins, Traded(good)));
+            if (coins > 0 && coins <= asks.HomesAsks.Unpromised) answers.Add(new StallOffer(good, count, coins, Traded(good)));
         }
         return answers;
     }
