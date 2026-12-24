@@ -451,6 +451,9 @@ Shader "Boat/Land"
                 float pathEarth = PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook) * pathHere.mapped * (1.0 - _PathStonesHere);
                 worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
                 worn *= 1.0 - stone;
+                float slopePath = PathOnASlope(pathHere, upright), ownPath = max(slopePath, PathFaint(pathHere));
+                worn *= PathSlopeSeen(ownPath, distance(p, _WorldSpaceCameraPos));
+                [branch] if (ownPath > 0.01 && worn > 0.0) worn *= PathThinsOut(pathHere, qm);
                 float crackFine = fwidth(qm.x * 3.5);
                 half3 unwalked = color;
                 float3 vergeLined = float3(verge.x, lerp(verge.y, 1.0, _TroddenWet.w * (1.0 - smoothstep(0.25, 0.7, green))), verge.z);
@@ -458,7 +461,9 @@ Shader "Boat/Land"
                 {
                     half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                     trodden = PathEarthColour(qm, pathHere, vergeLined, trodden, _Worn.rgb, crackFine);
-                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
+                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), (1.0 - smoothstep(0.72, 0.9, upright)) * (1.0 - pathHere.mapped));
+                    trodden = lerp(trodden, sqrt(max(trodden * unwalked, 0.0)), PathOwnGround * _MadeLook * pathHere.mapped);
+                    [branch] if (ownPath > 0.01) trodden = PathCutIn(trodden, unwalked, qm, _PathNearRect, pathHere, n.xz, ownPath);
                     color = lerp(color, trodden, worn);
                 }
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0) * (1.0 - stone);

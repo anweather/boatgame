@@ -49,11 +49,12 @@ public sealed class IslandPlan
         if (made != null)
             foreach (var p in made.WornPaths(seed))
             {
-                var moved = new WornPath { wear = p.wear, ground = p.ground, seed = p.seed };
+                var moved = new WornPath { wear = p.wear, ground = p.ground, seed = p.seed, steps = p.steps };
                 for (int i = 0; i < p.line.Count; i++)
                 {
                     moved.line.Add(p.line[i] + centre);
                     moved.halfWide.Add(p.halfWide[i]);
+                    moved.wearAt.Add(p.WearAt(i));
                 }
                 paths.Add(moved);
             }

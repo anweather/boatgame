@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the planting is told of an ordinary island (#202) besides its ground: its kind, its seed, the side the weather comes from, the houses and wells built on it, the lines nothing stands on (its ways and the trail from its landing, each with its half width and more), the rounds kept clear (its landings, its sites, the trail's view), and how high it stands. The island maker's side fills it (IslandPlantsInPlay); none on an island means none of this is planted.
+// What the planting is told of an ordinary island (#202) besides its ground: its kind, its seed, the side the weather comes from, the houses and wells built on it, the lines nothing stands on (its ways and the trail from its landing, each with its half width and more), the rounds kept clear (its landings, its sites, the trail's view), how high it stands, and how steep the ground is at its trail's points, where the trail is narrower. The island maker's side fills it (IslandPlantsInPlay); none on an island means none of this is planted.
 public sealed class PlantedIsland
 {
     public struct Line
@@ -40,7 +40,14 @@ public sealed class PlantedIsland
 
     public float Grain => Seeded.Grain(seed, 3, 17) * 360f;
 
-    public const float TroddenHalf = 0.55f, TroddenWear = 0.8f;
+    public const float TroddenHalf = 0.55f, TroddenWear = 0.8f, PathDrawnWide = PathNear.MostHalfWide;
+    public const float SteepFrom = 0.3f, SteepWhole = 0.75f, SteepNarrows = 0.62f, SteepWear = 0.25f;
+
+    public readonly Dictionary<Vector2, float> steep = new();
+
+    float SteepAt(Vector2 p) => steep.TryGetValue(p, out float slope) ? PlantFields.Step(SteepFrom, SteepWhole, slope) : 0f;
+
+    float HalfAt(Vector2 p) => TroddenHalf * Mathf.Lerp(0.8f, 1.15f, PlantFields.At(seed, 23, p, 9f)) * Mathf.Lerp(1f, SteepNarrows, SteepAt(p));
 
     public IEnumerable<WornPath> Worn(Vector2 centre)
     {
@@ -48,11 +55,12 @@ public sealed class PlantedIsland
         int k = 0;
         foreach (var run in trodden)
         {
-            var worn = new WornPath { wear = TroddenWear, ground = PathGround.Lawn, seed = seed + ++k };
+            var worn = new WornPath { wear = TroddenWear, ground = PathGround.Lawn, seed = seed + ++k, steps = true };
             foreach (var p in run)
             {
                 worn.line.Add(p + centre);
-                worn.halfWide.Add(TroddenHalf * Mathf.Lerp(0.8f, 1.15f, PlantFields.At(seed, 23, p, 9f)));
+                worn.halfWide.Add(HalfAt(p));
+                worn.wearAt.Add(Mathf.Lerp(TroddenWear, SteepWear, SteepAt(p)));
             }
             yield return worn;
         }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An ordinary made island handed its planting (#202, IslandPlantsSwitch): what the planting is told of it (PlantedIsland) from its shape, its sites and its growth's trail, the ground's colours in its kind's patches, and the footpath worn from its landing to its best view, laid as a walker would wear it and left out where one of the island's own ways already runs. A great city's island and a kind with no rules are left as they were.
+// An ordinary made island handed its planting (#202, IslandPlantsSwitch): what the planting is told of it (PlantedIsland) from its shape, its sites and its growth's trail, the ground's colours in its kind's patches, and the footpath worn from its landing to its best view, laid as a walker would wear it, its bends rounded, and left out where one of the island's own ways already runs. A great city's island and a kind with no rules are left as they were.
 public static class IslandPlantsHanded
 {
     public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f;
@@ -24,7 +24,8 @@ public static class IslandPlantsHanded
         {
             planted.view = growth.trail.view;
             planted.rounds.Add(new PlantedIsland.Round { at = growth.trail.view, reach = ViewRound });
-            var walked = Walked(growth.trail.points, seed);
+            var walked = Rounded(Walked(growth.trail.points, seed));
+            foreach (var p in walked) planted.steep[p] = Slope(shape, p);
             foreach (var run in OffTheWays(walked, shape.ways))
             {
                 planted.trodden.Add(run);
@@ -69,6 +70,44 @@ public static class IslandPlantsHanded
             }
         }
         return walked;
+    }
+
+    public const float BendEvery = 0.4f, BendMoves = 1.7f, BendKeeps = 0.04f, SlopeOver = 1.5f;
+    public const int BendRounds = 40;
+
+    public static List<Vector2> Rounded(List<Vector2> line, float moves = BendMoves)
+    {
+        var fine = new List<Vector2> { line[0] };
+        for (int k = 1; k < line.Count; k++)
+        {
+            int parts = Mathf.Max(1, Mathf.CeilToInt((line[k] - line[k - 1]).magnitude / BendEvery));
+            for (int s = 1; s <= parts; s++) fine.Add(Vector2.Lerp(line[k - 1], line[k], s / (float)parts));
+        }
+        var was = fine.ToArray();
+        for (int round = 0; round < BendRounds; round++)
+            for (int k = 1; k < fine.Count - 1; k++)
+            {
+                var off = Vector2.Lerp(fine[k], (fine[k - 1] + fine[k + 1]) * 0.5f, 0.8f) - was[k];
+                fine[k] = was[k] + (off.magnitude > moves ? off.normalized * moves : off);
+            }
+        var kept = new List<Vector2> { fine[0] };
+        int from = 0;
+        for (int k = 2; k < fine.Count; k++)
+        {
+            bool bends = (fine[k] - fine[from]).magnitude > WalkedEvery;
+            for (int j = from + 1; j < k && !bends; j++) bends = ForestTrees.FromLine(fine[j], fine[from], fine[k]) > BendKeeps;
+            if (!bends) continue;
+            kept.Add(fine[k - 1]);
+            from = k - 1;
+        }
+        kept.Add(fine[fine.Count - 1]);
+        return kept;
+    }
+
+    static float Slope(IslandShape shape, Vector2 p)
+    {
+        float x = shape.Height(p + Vector2.right * SlopeOver) - shape.Height(p - Vector2.right * SlopeOver), y = shape.Height(p + Vector2.up * SlopeOver) - shape.Height(p - Vector2.up * SlopeOver);
+        return Mathf.Sqrt(x * x + y * y) / (2f * SlopeOver);
     }
 
     static List<List<Vector2>> OffTheWays(List<Vector2> line, List<Way> ways)
