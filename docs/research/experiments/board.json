@@ -2005,10 +2005,10 @@
   "question": "would a standing line of cloud where two wind bands blow together, and clear sky where they blow apart, show a crew where the wind turns and which band they are in?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "No: a line of cloud where the wind belts meet would lie three times in ten, for an island's breeze is stronger than the belts at almost every place on their edges",
+  "result": "Ten worlds, a year of 48 days, 7,790 looks across the edges: the winds do not blow together in 30% of them, still 21% with no storm or front near. By themselves the belts would be right in 99 of 100. So the sky should not promise it.",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1723-where-winds-meet/docs/research/experiments/1723-where-winds-meet/README.md",
   "tags": [
    "the-slack",
    "belts-and-currents"
@@ -2027,6 +2027,51 @@
   "tags": [
    "wind-and-clouds",
    "storms"
+  ]
+ },
+ {
+  "issue": 1731,
+  "theme": "weather",
+  "question": "would dry sand running ankle-deep over a beach in a strong wind show someone ashore how hard it blows, from where, and a gust coming?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "blown-sand",
+   "seeing-the-wind"
+  ]
+ },
+ {
+  "issue": 1732,
+  "theme": "weather",
+  "question": "would a hot wind out of the desert that grows with every step turn a crew back at the world's southern edge by itself, and show them the way out?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "blown-sand",
+   "walking-climbing"
+  ]
+ },
+ {
+  "issue": 1733,
+  "theme": "weather",
+  "question": "would a wall of dust as high as real ones, beyond the south coast, show from home's own hill, and would a crew take it for something to sail to, or for land, haze or a storm?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "blown-sand",
+   "discovery"
   ]
  }
 ]

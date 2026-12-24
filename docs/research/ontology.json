@@ -661,7 +661,7 @@
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
      "level": 3,
-     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it. On a moonless night the wind's lines are down to a tenth of their brightness, and nothing is heard of where it blows from (#1679). And our stars never twinkle, the sign fishers of the Torres Strait read a coming wind by (#1714).",
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it. On a moonless night the wind's lines are down to a tenth of their brightness, and nothing is heard of where it blows from (#1679). And our stars never twinkle, the sign fishers of the Torres Strait read a coming wind by (#1714). Ashore no sand runs on a beach in any wind, where real sand streams at the ankles and shows each gust (#1731).",
      "evidence": [
       "weather-2026-12-16-ghost-of-tsushima-wind.md",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
@@ -672,7 +672,24 @@
       "sound-2026-12-23-mit-how-ears-place-a-sound.md",
       "#1679",
       "sky-2026-12-23-crashcourse-naked-eye-stars.md",
-      "#1714"
+      "#1714",
+      "weather-2026-12-24-pbs-walls-of-dust.md",
+      "#1731"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "blown-sand",
+     "name": "Blown sand and dust",
+     "what": "What the wind lifts off dry ground: sand running low over a beach, dust off a bare island, and the wall of dust that is to be the world's southern edge (none yet; #86, #87).",
+     "level": 0,
+     "why": "None in the game: our beaches lie still in any wind, though at the village's landing the gusts are strong enough to move dry sand half of the time (#1731). The southern sandstorm is ready to be built, but the wind on that coast blows in off the sea two thirds of the time, so it would carry a walker into a storm that is to turn them back (#1732), and the air there is no drier than anywhere. Nothing shows from afar that the south is there (#1733).",
+     "evidence": [
+      "weather-2026-12-24-pbs-walls-of-dust.md",
+      "#1731",
+      "#1732",
+      "#1733",
+      "docs/research/weather/people-in-the-wind/README.md"
      ],
      "checked": "read"
     },
@@ -700,7 +717,7 @@
      "name": "A storm's warning signs",
      "what": "Cirrus, veils, towers and flashes in order before a storm comes.",
      "level": 3,
-     "why": "Level with what sailors read from the deck: the signs come in the right order from far off.",
+     "why": "Level with what sailors read from the deck: the signs come in the right order from far off. Nothing alive gives a sign at sea: the birds take cover only when a storm stands over their own roost. Counted, it would seldom help: hardly a bird is near enough to a boat then.",
      "evidence": [
       "weather-2026-12-15-squalls-from-the-deck.md",
       "weather-2026-12-16-mckinley-marine-weather-systems.md",
@@ -709,7 +726,8 @@
       "#1341",
       "weather-2026-12-22-pecos-hank-how-lightning-works.md",
       "#1534",
-      "#1535"
+      "#1535",
+      "weather-2026-12-24-pbs-walls-of-dust.md"
      ],
      "checked": "read"
     },
@@ -1460,11 +1478,12 @@
      "name": "Birds",
      "what": "Colonies going out at dawn and home at dusk, working over fish (Colony, Birds).",
      "level": 3,
-     "why": "Ahead as a sign a crew can read; but birds alarmed off the roost circle alone, not as a flock.",
+     "why": "Ahead as a sign a crew can read; but birds alarmed off the roost circle alone, not as a flock; and out over the fish they take no notice of a storm, for they shelter only when it stands over their roost.",
      "evidence": [
       "life-2026-12-16-cavagna-seventh-starling.md",
       "life-2026-12-16-abzu-fish-and-kelp.md",
-      "#1271"
+      "#1271",
+      "weather-2026-12-24-pbs-walls-of-dust.md"
      ],
      "checked": "read"
     },
@@ -1530,11 +1549,13 @@
      "name": "Things that lead on",
      "what": "Finds that point to somewhere else, so curiosity chooses the next crossing.",
      "level": 1,
-     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else; Subnautica starts a story thread from a find, ours starts none.",
+     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else; Subnautica starts a story thread from a find, ours starts none. Nor does the far edge of the world show from anywhere: a wall of dust as high as real ones would stand, faintly, on home's own horizon (#1733).",
      "evidence": [
       "play-2026-12-15-outer-wilds-curiosity.md",
       "#1125",
-      "play-2026-12-21-gdc-design-of-subnautica.md"
+      "play-2026-12-21-gdc-design-of-subnautica.md",
+      "weather-2026-12-24-pbs-walls-of-dust.md",
+      "#1733"
      ],
      "checked": "read"
     },
@@ -2459,11 +2480,13 @@
      "name": "Walking and climbing",
      "what": "Walking on decks and ground, climbing aboard and rigging (Sailor*).",
      "level": 2,
-     "why": "Walks any grade below 1.5 and scrambles ledges, but nothing measures how a made island plays on foot: whether its top is reached, or its cliffs wall anything off, as A Short Hike's island is built to.",
+     "why": "Walks any grade below 1.5 and scrambles ledges, but nothing measures how a made island plays on foot: whether its top is reached, or its cliffs wall anything off, as A Short Hike's island is built to. And no wind slows, leans or knocks down a sailor on foot yet, though the rule for it is worked out (#1650).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Play/CLAUDE.md",
       "land-2026-12-20-short-hike-tiny-open-world.md",
-      "#1475"
+      "#1475",
+      "weather-2026-12-24-pbs-walls-of-dust.md",
+      "#1732"
      ],
      "checked": "read"
     },
