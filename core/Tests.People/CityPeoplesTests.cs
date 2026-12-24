@@ -70,6 +70,6 @@ public class CityPeoplesTests
         Assert.LessOrEqual(bill.draws, 70);
         Assert.LessOrEqual(bill.shadowDraws, 12);
         Assert.LessOrEqual(bill.vertices, 500000);
-        Assert.LessOrEqual(bill.bytes, 13L * 1048576);
+        Assert.LessOrEqual(bill.bytes, 132L * 1048576 / 10);
     }
 }

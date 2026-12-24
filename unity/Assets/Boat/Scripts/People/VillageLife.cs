@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A place's people alive (#149): given each one's stays through a day (LiveStay: a post with the acts that belong to it, or a way walked), what every one of them is doing at any second, the same on every machine with nothing sent, for it is worked out from the seed and the clock alone. Time goes in beats of a few seconds shared by a place; in each beat everybody there is given an act of their own by a matching, so no two do the same thing at once, and in each circle that talks one speaks and the rest look to them. Somebody at work keeps at it and now and then looks up.
+// A place's people alive (#149): given each one's stays through a day (LiveStay: a post with the acts that belong to it, or a way walked), what every one of them is doing at any second, the same on every machine with nothing sent, for it is worked out from the seed and the clock alone. Time goes in beats of a few seconds shared by a place; in each beat everybody there is given an act of their own by a matching, so no two do the same thing at once, and in each circle that talks one speaks and the rest look to them. Somebody at work keeps at it and now and then looks up. From graveFrom on nobody's face smiles at what their hands do.
 public sealed class LivePost
 {
     public Vector3 at;
@@ -65,6 +65,9 @@ public struct LiveNow
     public float turn, seat, actTime, wasTime, wasSeat, share, pace;
     public PersonAct act, was;
     public Vector3? looks;
+    public FaceShape mood;
+    public float feels;
+    public bool wet;
     public LiveStay stay;
     public Quaternion tipped;
     public Vector2 bends;
@@ -84,6 +87,7 @@ public sealed class VillageLife
 
     public readonly int seed;
     public readonly List<LivePerson> people;
+    public float graveFrom = float.PositiveInfinity;
     readonly Dictionary<(string place, int beat), Given> given = new();
     readonly Dictionary<string, List<(LivePerson who, LiveStay stay)>> places = new();
 
@@ -280,6 +284,7 @@ public sealed class VillageLife
     public LiveNow Now(LivePerson p, float t)
     {
         var n = Body(p, t);
+        if (n.seen && t >= graveFrom) (n.act, n.was) = (PersonActs.Gravely(n.act), PersonActs.Gravely(n.was));
         if (!n.seen || n.walks || n.stay.Walks) return n;
         n.looks = Looks(p, n, t);
         return n;
@@ -384,15 +389,7 @@ public sealed class VillageLife
 
     static Vector3 Along(LiveStay s, float metres, out Vector2 way)
     {
-        int lo = 0, hi = s.along.Length - 1;
-        metres = Mathf.Clamp(metres, 0f, s.Metres);
-        while (hi - lo > 1)
-        {
-            int mid = (lo + hi) / 2;
-            if (s.along[mid] <= metres) lo = mid;
-            else hi = mid;
-        }
-        float len = s.along[hi] - s.along[lo], u = len > 1e-5f ? (metres - s.along[lo]) / len : 0f;
+        var (lo, u) = WalkedLine.At(s.along, Mathf.Clamp(metres, 0f, s.Metres));
         Vector2 Heads(int i)
         {
             i = Mathf.Clamp(i, 0, s.path.Length - 2);
@@ -401,7 +398,7 @@ public sealed class VillageLife
         }
         way = u < 0.5f ? Vector2.Lerp(Heads(lo - 1), Heads(lo), 0.5f + u) : Vector2.Lerp(Heads(lo), Heads(lo + 1), u - 0.5f);
         if (way.sqrMagnitude < 1e-6f) way = Heads(lo);
-        return Vector3.Lerp(s.path[lo], s.path[hi], u);
+        return Vector3.Lerp(s.path[lo], s.path[Mathf.Min(lo + 1, s.path.Length - 1)], u);
     }
 
     Vector3? Looks(LivePerson p, LiveNow n, float t)

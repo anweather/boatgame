@@ -49,7 +49,11 @@ public static class DoorStones
         return m;
     }).ToArray();
 
+    static readonly float[] volumes = All.Select(b => b.Volume(out _)).ToArray();
+
     public static Vector3 Middle(int shape) => middles[shape];
+
+    public static float Volume(int shape) => volumes[shape];
 
     public static int Shape(int key) => (int)(Seeded.Unit(1660, 17090, key) * (Count - 0.001f));
 

@@ -20,7 +20,7 @@ public static class Held
         if (from != null)
         {
             var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(from, isle.Rock), isle.kept);
-            var foot = Scene.Face(isle, of).foot;
+            var foot = CliffFaces.Tallest(isle, of).foot;
             foreach (var g in isle.kept.Where(k => Mathf.Abs(k.x - foot.x) < 30f && Mathf.Abs(k.z - foot.z) < 30f).GroupBy(k => (k.whole, k.fades))) Console.WriteLine($"by the foot: {g.Count()} rounds of {g.Key}, {g.Min(k => k.y):0.0} to {g.Max(k => k.y):0.0} m up");
             for (float z = -28f; z <= 28f; z += 4f) Console.WriteLine(string.Join(" ", Enumerable.Range(-7, 15).Select(i => $"{of.Drawn(foot.x + i * 4f, foot.z + z),6:0.0}/{of.Heap(foot.x + i * 4f, foot.z + z),-6:0.0}")));
         }
@@ -82,7 +82,7 @@ public static class Held
         }
         drops.Sort();
         Console.WriteLine($"{isle.name}: {inHole} kept places on broken ground, {off} moved over 0.3 m, the worst {worst:0.00} m; {of.TreesFell} trees of {isle.trees.Count + isle.palms.Count} went down with the rim; outline moved {drops.Average():0.00} m on average, {drops[drops.Count * 95 / 100]:0.0} m at 95%, {drops[^1]:0.0} m at most");
-        var face = Scene.Face(isle, of);
+        var face = CliffFaces.Tallest(isle, of);
         Hanging(of, face.foot);
         Caught(of, face.foot);
     }
@@ -151,7 +151,7 @@ public static class Held
             return seen;
         }, _ => { });
         int stones = 0;
-        foreach (var s in CliffStones.Near(of, x0, z0, x0 + Wide * Cell, z0 + Wide * Cell, false))
+        foreach (var s in CliffStones.Near(of, x0, z0, x0 + Wide * Cell, z0 + Wide * Cell))
         {
             stones++;
             var cuts = CliffStones.Cut[s.shape].cuts;

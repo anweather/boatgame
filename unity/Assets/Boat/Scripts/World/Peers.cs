@@ -5,12 +5,15 @@ public interface IPeers
     bool Hosting { get; }
     int Count { get; }
     void TakeBoatsBack();
+    void LetBoatsGo();
 }
 
 public interface IPlayTogether
 {
     string Status { get; }
     string Voice { get; }
+    string StartsLike { get; }
+    string JoiningTo { get; }
     void Host();
     void HostOnline();
     void Join(string address);
@@ -26,6 +29,7 @@ public static class Peers
         public bool Hosting => false;
         public int Count => 1;
         public void TakeBoatsBack() { }
+        public void LetBoatsGo() { }
     }
 
     static readonly IPeers noOne = new NoOne();

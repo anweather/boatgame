@@ -1,12 +1,12 @@
-// What becomes of a tree on the edge of a broken cliff (#1660): most stand on a ledge of their own and lean out over the drop; one that stood alone on the edge has gone down with its block, now and then, and lies head downhill on the stones below. For whoever draws the trees: where a tree's foot is now and which way it points.
+// What becomes of a tree on the edge of a broken cliff (#1660): most stand on a ledge of their own and lean out over the drop; one that stood alone on the edge has gone down with its block, now and then, and lies head downhill on the stones below. One whose ground broke away under it stands on the ledge that is left, if that is flat enough, or is gone. For whoever draws the trees: where a tree's foot is now and which way it points.
 using UnityEngine;
 
-public enum TreeNow { Stands, Leans, Fell }
+public enum TreeNow { Stands, Leans, Fell, Gone }
 
 public static class CliffTrees
 {
     const int Salt = 16690;
-    public const float Edge = 4f, EdgeDrop = 5f, MostLean = 0.3f;
+    public const float Edge = 4f, EdgeDrop = 5f, MostLean = 0.3f, Ledge = 0.6f, LedgeRough = 0.9f;
 
     public static float DropBeside(BrokenCliffs of, float x, float z, float away, out Vector3 outward)
     {
@@ -45,9 +45,18 @@ public static class CliffTrees
             up = new Vector3(outward.x * 4f, Mathf.Clamp(below - y, -3f, 1f), outward.z * 4f).normalized;
             return TreeNow.Fell;
         }
-        if (drop < EdgeDrop) return TreeNow.Stands;
+        float top = of.Top(foot.x, foot.z, seen);
+        bool lower = Mathf.Abs(top - foot.y) > BrokenCliffs.ChangedBy * 2f && Mathf.Abs(top - of.Drawn(foot.x, foot.z)) > BrokenCliffs.ChangedBy * 2f;
+        if (lower)
+        {
+            for (int k = 0; k < 4; k++)
+                if (Mathf.Abs(of.Top(foot.x + (k == 0 ? Ledge : k == 1 ? -Ledge : 0f), foot.z + (k == 2 ? Ledge : k == 3 ? -Ledge : 0f), seen) - top) > LedgeRough) return TreeNow.Gone;
+            at.y = top;
+        }
+        if (!of.Bears(foot.x, at.y, foot.z, seen)) return TreeNow.Gone;
+        if (drop < EdgeDrop) return lower ? TreeNow.Leans : TreeNow.Stands;
         float lean = MostLean * Seeded.Unit(Salt, Mathf.RoundToInt(foot.x * 4f), Mathf.RoundToInt(foot.z * 4f));
         up = (Vector3.up + outward * lean).normalized;
-        return lean > 0.06f ? TreeNow.Leans : TreeNow.Stands;
+        return lower || lean > 0.06f ? TreeNow.Leans : TreeNow.Stands;
     }
 }

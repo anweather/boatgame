@@ -4,7 +4,7 @@ using UnityEngine;
 // The old song's lines one at a time, as samples (SungLine, behind -song-in-pieces): one person's voice made from the mouth they talk with, seven of a village round their fire with the first of them leading, a line hummed, or a breath drawn and nothing after it. All in one timing (FireSong.Notes) and one key, so anybody may join anybody.
 public static class SungLines
 {
-    public const float Near = 5f, Far = 90f, Loud = 0.3f, Tail = 1.4f, Low = 110f, High = 220f, HumFades = 0.09f;
+    public const float Near = 5f, Far = 90f, Loud = 0.3f, Tail = 1.4f, Low = 110f, High = 220f, HumFades = 0.09f, Peak = 0.8f;
 
     static readonly (int villager, float near, float late)[] round = { (0, 1f, 0f), (1, 0.8f, 0.05f), (2, 0.62f, 0.035f), (3, 0.6f, 0.11f), (6, 0.42f, 0.075f), (5, 0.5f, 0.09f), (9, 0.45f, 0.13f) };
 
@@ -28,12 +28,27 @@ public static class SungLines
         };
     }
 
-    public static float[] Of(SungLine s) => Echoes.In(Echoes.Open, s.how switch
+    public static float[] Of(SungLine s) => Held(Echoes.In(Echoes.Open, s.how switch
     {
         SungAs.TheFire => Together(s.line),
         SungAs.BreathOnly => BreathOnly(s.line),
         _ => Alone(s),
-    });
+    }));
+
+    public static float PeakOf(float[] made)
+    {
+        float most = 0f;
+        foreach (float v in made) most = Mathf.Max(most, Mathf.Abs(v));
+        return most;
+    }
+
+    static float[] Held(float[] made)
+    {
+        float most = PeakOf(made);
+        if (most <= Peak) return made;
+        for (int i = 0; i < made.Length; i++) made[i] *= Peak / most;
+        return made;
+    }
 
     static float[] Alone(SungLine s)
     {

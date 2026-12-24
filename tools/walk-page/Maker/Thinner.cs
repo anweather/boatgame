@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Fewer triangles for the same shape: edges drawn together to a point, the least error first (the sum of squared distances to the planes that met there, Garland and Heckbert's), until the next would move the surface farther than it may. How far is a share of the size of the piece it lies on, held between a least and a most, so a pebble keeps its shape beside a roof; the lines where two looks meet, or an open edge, hold as planes of their own; no face may turn over.
+// Fewer triangles for the same shape: edges drawn together to a point, the least error first (the sum of squared distances to the planes that met there, Garland and Heckbert's), until the next would move the surface farther than it may. How far is a share of the size of the piece it lies on, held between a least and a most, so a pebble keeps its shape beside a roof; the lines where two looks meet, or an open edge, hold as planes of their own; no face may turn over. A sheet seen from both sides (its two faces lying back to back) has its edge kept as an open one's is.
 public sealed class Thinner
 {
     readonly List<Vector3> at;
@@ -16,7 +16,7 @@ public sealed class Thinner
     readonly PriorityQueue<(int a, int b, int stamp, Vector3 to), double> open = new();
     const int Each = 10;
     const double EdgeHeld = 3.0, Tidy = 0.0004;
-    const float MostTurned = 0.35f;
+    const float MostTurned = 0.35f, Folded = -0.96f;
 
     Thinner(Soup s, float share, float least, float most)
     {
@@ -36,6 +36,7 @@ public sealed class Thinner
             round[i] = new List<int>(6);
             reach[i] = Math.Clamp(sizes[piece[i]] * share, Math.Min(least, most), most);
         }
+        var facing = new Vector3[look.Length];
         for (int t = 0; t < look.Length; t++)
         {
             Vector3 a = at[tri[t * 3]], b = at[tri[t * 3 + 1]], c = at[tri[t * 3 + 2]], n = Vector3.Cross(b - a, c - a);
@@ -43,6 +44,7 @@ public sealed class Thinner
             for (int k = 0; k < 3; k++) round[tri[t * 3 + k]].Add(t);
             if (area < 1e-12f) continue;
             n /= area;
+            facing[t] = n;
             for (int k = 0; k < 3; k++) Plane(tri[t * 3 + k], n, a, area * 0.5);
         }
         for (int t = 0; t < look.Length; t++)
@@ -53,6 +55,7 @@ public sealed class Thinner
                 foreach (int o in round[a])
                 {
                     if (o == t || !Holds(o, b)) continue;
+                    if (Vector3.Dot(facing[o], facing[t]) < Folded) continue;
                     beside++;
                     alike &= look[o] == look[t] && kind[o] == kind[t];
                 }

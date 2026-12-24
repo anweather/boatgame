@@ -15,6 +15,8 @@ public sealed class TradeInPlay : MonoBehaviour
 
     readonly SortedDictionary<int, TradeStand> stands = new();
     readonly TradeHands hands = new();
+    readonly Dictionary<int, float> lonely = new();
+    HandsAndPurses purses;
     readonly Dictionary<int, float> stillSince = new();
     readonly HashSet<int> fishKnown = new();
     readonly HashSet<string> spokenTo = new();
@@ -51,7 +53,6 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             var t = Instance;
             if (t == null || t.Asks == null) return;
-            add($"Your purse: {Coins.Say(t.Asks.Purse(OwnRafts.MyKey).coins)}", () => { });
             if (!Shared.Keeper) return;
             add("Fifty bronze from the village's chest", () => t.Lent(50));
             add("The gull, now", () =>
@@ -76,7 +77,9 @@ public sealed class TradeInPlay : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        LooseThings.Others = hands.OffOf;
+        purses = gameObject.AddComponent<HandsAndPurses>();
+        LooseThings.Others = (eye, reach) => Mathf.Min(purses.OffOf(eye, reach), hands.OffOf(eye, reach));
+        VillageHands.Asked = person => Asks?.hands.Of(person);
         LooseThings.SpokenFor = OnAMat;
         LooseThings.CameAshore = WashedUp;
         VillagePeople.Watches = Watches;
@@ -92,6 +95,7 @@ public sealed class TradeInPlay : MonoBehaviour
         Instance = null;
         Shared.AsksTold -= Told;
         Shared.TradeAsked -= Asked;
+        VillageHands.Asked = null;
         LooseThings.Others = null;
         LooseThings.SpokenFor = null;
         LooseThings.CameAshore = null;
@@ -134,11 +138,14 @@ public sealed class TradeInPlay : MonoBehaviour
         if (Shared.Keeper)
         {
             if (second && Asks.Advance(now)) Log("the board is laid", 0);
+            if (second) LayTheHands(now);
+            Palms();
             if (look) LookAtTheMats(now);
+            if (look) LookAtTheHands(now);
             if (second) Crew(now);
         }
         TheGull(now);
-        if (hands.Step(out var deed))
+        if (purses.Step(prices, out var deed) || hands.Step(purses.all, purses.AtHip, out deed))
         {
             if (Shared.Crew) Shared.Send.TradeDeed(deed.Pack());
             else DoHere(deed, Shared.Me, OwnRafts.MyKey);
@@ -160,6 +167,7 @@ public sealed class TradeInPlay : MonoBehaviour
         if (!places.IsCompleted || !HomeVillageLaid.Ready(home) || Village.Instance == null) return false;
         sea = HomeSea.Of(places.Result);
         village = HomeVillageLaid.PlanOf(home);
+        purses.Stands(village);
         TradeFrame board = VillageTrade.Board(village), stall = VillageTrade.Stall(village);
         Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving)));
         return true;
@@ -176,7 +184,8 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Take(CrewAsks asks)
     {
-        Asks = asks;
+        if (Asks != null && Shared.Keeper) purses.Forget();
+        Asks = purses.Asks = asks;
         asks.givesTheRaft = RaftSteps.On;
         if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());
     }
@@ -187,6 +196,8 @@ public sealed class TradeInPlay : MonoBehaviour
         var read = AsksSaved.Parse(saved, Seed, sea, out var asks);
         Take(asks);
         stillSince.Clear();
+        heldNow.Clear();
+        letGoAt.Clear();
         allFishKnown = false;
         Log($"loaded ({read})", 0);
     }
@@ -255,18 +266,104 @@ public sealed class TradeInPlay : MonoBehaviour
         var did = TradeRound.Do(Asks, deed, key, now);
         if (!did.done) return;
         foreach (int id in did.gone) things.Remove(things.Find(id));
-        if (did.bought != null && TradeGoods.KindOf(did.bought) is { } kind) things.HandTo(who, deed.hand, kind, stand.stall.Point(TradePlaces.OfferAt(did.bought, stand.trading).thing));
         if (did.handed != null && stand?.board is { } board && TradeGoods.KindOf(did.handed) is { } gift)
         {
             var lies = board.Point(TradePlaces.HandedAt(stand.giving));
             var turn = Quaternion.Euler(0f, board.turn + 70f, 0f);
             things.LieStill(things.MakeNew(gift, lies, turn), lies, turn);
         }
-        if (did.coins != 0) Sounds.Once("Trade: coins", at, 0.6f, 1f, 1.5f, 25f);
-        else Sounds.Once("Peg: knock", at, 0.35f, 1.3f, 1.5f, 20f);
+        if (deed.act == TradeAct.BuyFromPalm && did.bought != null && TradeGoods.KindOf(did.bought) is { } paid)
+        {
+            var beside = TradePlaces.BoughtAt(stand.trading);
+            things.LieStill(things.MakeNew(paid, stand.stall.Point(beside), stand.stall.Way), stand.stall.Point(beside), stand.stall.Way);
+        }
+        else if (did.bought != null && TradeGoods.KindOf(did.bought) is { } kind) things.HandTo(who, deed.hand, kind, stand.stall.Point(TradePlaces.OfferAt(did.bought, stand.trading).thing));
+        if (did.person >= 0) VillageHands.Tell(did.person, who, did.coins > 0 ? TalkKind.Done : Asks.hands.Find(deed.what)?.state == AskState.Taken ? TalkKind.Taken : TalkKind.Refused);
+        if (deed.act == TradeAct.Gift) VillageHands.Tell(deed.count, who, TalkKind.Thanks);
+        if (did.coins == 0 && deed.act != TradeAct.Lid) Sounds.Once("Peg: knock", at, 0.35f, 1.3f, 1.5f, 20f);
         Log(did.said, did.coins, key);
         Tell();
     }
+
+    const float LidStays = 3f, LidWithin = 2.4f, HandedWithin = 0.8f, HandedFor = 2.5f, PaysWithin = 4f;
+
+    readonly List<TradeHands.On> prices = new();
+    readonly HashSet<int> heldNow = new();
+    readonly Dictionary<int, float> letGoAt = new();
+
+    void LayTheHands(double now)
+    {
+        if (VillageHands.Folk is not { } folk || Asks.hands.day >= Asks.day) return;
+        var board = new HashSet<string>();
+        foreach (var a in Asks.Hanging())
+            foreach (var s in a.steps) board.Add(s.what);
+        if (Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, now, Asks.pace.DaySeconds, board, p => Asks.hands.Of(p) is { state: not AskState.Offered }))) Log($"{Asks.hands.all.Count} jobs from people's hands", 0);
+    }
+
+    void Palms()
+    {
+        var hoards = Asks.hoards;
+        hoards.open.Clear();
+        foreach (var (_, key, _, _, hand) in HandsAndPurses.Everybody())
+            if (hand >= 0 && key != null) hoards.open.Add(key);
+        for (int box = CrewHoards.Chest; box <= CrewHoards.Strongbox; box++)
+        {
+            var at = purses.BoxAt(box);
+            if (at == null) continue;
+            bool near = false;
+            foreach (var (_, _, _, feet, hand) in HandsAndPurses.Everybody())
+            {
+                float off = (feet + Vector3.up * 0.4f - at.position).magnitude;
+                near |= off < LidWithin;
+                if (hand >= 0 && off < LidWithin * 0.6f) hoards.Lid(box, true);
+            }
+            if (near || !lonely.ContainsKey(box)) lonely[box] = GameClock.Time;
+            else if (GameClock.Time - lonely[box] > LidStays) hoards.Lid(box, false);
+        }
+    }
+
+    void LookAtTheHands(double now)
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        SeeWhatIsLetGo(things);
+        foreach (var job in Asks.hands.all)
+        {
+            if (job.state != AskState.Taken) continue;
+            int person = HandAsks.PersonOf(job);
+            var hand = VillageHands.Stands?.Invoke(person);
+            bool mat = purses.MatOf(person, out var on);
+            for (int i = things.All.Count - 1; i >= 0 && job.state == AskState.Taken; i--)
+            {
+                var x = things.All[i];
+                if (x == null || x.State != LooseState.Free || TradeGoods.HandedOf(x.Kind) is not { } good || !Asks.hands.Wants(person, good, now)) continue;
+                var at = x.transform.position;
+                bool handed = hand is { } h && JustLetGo(x) && new Vector2(at.x - h.x, at.z - h.z).magnitude < HandedWithin && at.y < h.y + 0.6f;
+                if (!handed && !(mat && HoardPlaces.OnMat(on, at) && Still(x))) continue;
+                if (!Asks.hands.Give(person, good, x.GotAt, now)) continue;
+                things.Remove(x);
+                Sounds.Once("Peg: knock", at, 0.3f, 0.8f, 1.5f, 20f);
+                Log($"given to villager {person}: {good}", 0);
+                int nearest = -1;
+                float off = PaysWithin;
+                foreach (var (who, _, feet) in Everybody())
+                    if ((feet - (hand ?? at)).magnitude is var far && far < off) (nearest, off) = (who, far);
+                if (nearest >= 0 && hand != null) VillageHands.Tell(person, nearest, TalkKind.Yes);
+            }
+        }
+    }
+
+    void SeeWhatIsLetGo(LooseThings things)
+    {
+        foreach (var x in things.All)
+        {
+            if (x == null) continue;
+            if (x.State == LooseState.Held) heldNow.Add(x.Id);
+            else if (heldNow.Remove(x.Id)) letGoAt[x.Id] = GameClock.Time;
+        }
+    }
+
+    bool JustLetGo(Loose x) => letGoAt.TryGetValue(x.Id, out float at) && GameClock.Time - at < HandedFor;
 
     void LookAtTheMats(double now)
     {
@@ -465,6 +562,7 @@ public sealed class TradeInPlay : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) return;
         hands.all.Clear();
+        prices.Clear();
         foreach (var (place, stand) in stands)
         {
             bool near = (stand.stall.at - cam.transform.position).magnitude < ShownTo;
@@ -488,6 +586,7 @@ public sealed class TradeInPlay : MonoBehaviour
             var buy = TradeDeed.Of(TradeAct.Buy, place, o, 0);
             hands.all.Add(new TradeHands.On(stand.stall.Point(thing), o.good == HomeStall.Sail ? 0.3f : 0.2f, buy));
             hands.all.Add(new TradeHands.On(stand.stall.Point(coins), 0.12f, buy));
+            if (purses.Hand >= 0) prices.Add(new TradeHands.On(stand.stall.Point(coins), 0.2f, TradeDeed.Of(TradeAct.BuyFromPalm, place, o, 0)));
         }
         var things = LooseThings.Instance;
         var answers = new List<(int coins, Vector3 at)>();

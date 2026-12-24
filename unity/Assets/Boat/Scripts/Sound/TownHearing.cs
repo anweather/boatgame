@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine; the walk page's sound.js is their twin, and TownHearingTests holds the two together.
+// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine; the walk page (tools/walk-page) hears by this very file, turned to JavaScript by tools/walk-code.
 public sealed class TownSounds
 {
     public sealed class Clip
@@ -19,8 +19,8 @@ public sealed class TownSounds
         public double[][] at, line, hours;
         public double[][][] paths;
         public double[] bout, pitch, wet;
-        public double near, far, steep = 1.0, level, every, loose, pace, rests = -1.0;
-        public bool wind;
+        public double near, far, steep = 1.0, level, every, loose, pace, rests = -1.0, when = double.NaN;
+        public bool wind, stirred;
         public int Spots => at?.Length ?? paths?.Length ?? 1;
     }
 
@@ -57,8 +57,8 @@ public sealed class TownSounds
                 name = W("name"), clip = W("clip"), place = W("place"), walks = W("walks"),
                 at = LL("at"), line = LL("line"), hours = LL("hours"), paths = s.TryGetValue("paths", out var paths) ? ((List<object>)paths).Select(Rows).ToArray() : null,
                 bout = L("bout"), pitch = L("pitch"), wet = L("wet"),
-                near = N("near", 0.0), far = N("far", 0.0), steep = N("steep", 1.0), level = N("level", 0.0), every = N("every", 0.0), loose = N("loose", 0.0), pace = N("pace", 0.0), rests = N("rests", -1.0),
-                wind = s.ContainsKey("wind"),
+                near = N("near", 0.0), far = N("far", 0.0), steep = N("steep", 1.0), level = N("level", 0.0), every = N("every", 0.0), loose = N("loose", 0.0), pace = N("pace", 0.0), rests = N("rests", -1.0), when = N("when", double.NaN),
+                wind = s.ContainsKey("wind"), stirred = s.ContainsKey("stirred"),
             });
         }
         return t;
@@ -103,7 +103,9 @@ public sealed class TownShape
 
 public struct TownNow
 {
-    public double clock, hour, wet;
+    public double clock, hour, wet, stirred;
+    public double? evening;
+    public int jumps;
 }
 
 public struct TownStroke
@@ -132,7 +134,9 @@ public static class TownHearing
 
     static double Clamp(double v) => Math.Max(0.0, Math.Min(1.0, v));
 
-    public static double Unit(int seed, long a, long b, int salt)
+    public static double Unit(int seed, long a, long b, int salt) => Luck(seed, unchecked((int)a), unchecked((int)b), salt);
+
+    public static double Luck(int seed, int a, int b, int salt)
     {
         unchecked
         {
@@ -245,6 +249,8 @@ public static class TownHearing
         return best;
     }
 
+    public static double OffLine(double[][] line, double[] p) => Far(NearestOn(line, p), p);
+
     public static double WindAt(double clock) => 0.62 + 0.24 * Math.Sin(clock * 0.19 + 1.7 * Math.Sin(clock * 0.037)) + 0.14 * Math.Sin(clock * 0.43 + 2.0);
 
     public static List<TownStroke> Strokes(TownSounds town, int i, int spot, double from, double to, TownNow now)
@@ -254,7 +260,7 @@ public static class TownHearing
         long own = i * Salted + spot;
         var path = s.paths?[spot];
         double on = path != null ? Far(path[0], path[1]) / s.pace : s.bout != null ? s.bout[0] : 0.0, round = on > 0.0 ? on + (s.rests >= 0.0 ? s.rests : s.bout[1]) : 0.0;
-        double share = ShareAt(s.hours, now.hour) * (s.wet != null ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1.0);
+        double share = ShareAt(s.hours, now.hour) * (s.wet != null ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1.0) * (s.stirred ? now.stirred : 1.0);
         int half = town.clips[s.clip].takes.Length >> 1;
         double low = s.pitch != null ? s.pitch[0] : 0.95, high = s.pitch != null ? s.pitch[1] : 1.06;
         for (long k = (long)Math.Floor(from / s.every) - 1; k * s.every <= to; k++)
@@ -323,6 +329,12 @@ public static class TownHearing
             var s = town.sounds[i];
             if (s.walks != null) continue;
             var clip = town.clips[s.clip];
+            if (!double.IsNaN(s.when))
+            {
+                double into = now.evening is { } gone ? gone - s.when : double.NegativeInfinity;
+                if (into > -Ahead && into < clip.takes[0][1]) Add(i, 0, new TownStroke { k = now.jumps, start = now.clock - into, pitch = 1.0, loud = 1.0 }, 1.0);
+                continue;
+            }
             for (int spot = 0; spot < s.Spots; spot++)
             {
                 if (clip.Loops)

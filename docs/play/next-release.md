@@ -51,7 +51,7 @@ You wake wrecked on a small island with nothing but what the sea threw up after 
 - Installed with its own setup, the game now updates itself.
 
 **Known**
-- After you press Play it can take a minute before you can move: the big island is being made.
+- After you press Play it can take a minute before you can move. The picture is dark and says that the islands are being made.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to: hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
 - The village has nobody in it yet, and nobody tells you what to do next. The logs and resin for a canoe are on the forest island.
 - The big ship is still an early look, from the menu's Debug page.
@@ -116,10 +116,9 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Installed with its own setup, the game now updates itself.
 
 **Known**
-- **Everybody who plays together must start the game the same way.** With one of you in the new islands and one in the old, you will not see the same world.
-- Starting takes a minute or more, longer the first time: the islands are being made. The picture may stand still. Leave it.
+- **Everybody who plays together must start the game the same way.** If one of you has not, the game says so and offers to start again like your friend's.
+- Starting takes a minute or more, longer the first time. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to: hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
-- Nobody tells you what to do after the village. The logs and resin for a canoe are on the forest island.
 - The people of the second village do not answer a raised hand yet, and nobody has jobs to give.
 - The raft carries all her things from the first day. Later you will have to earn them.
 - The big ship is reached from the menu's Debug page.

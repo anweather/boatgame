@@ -41,7 +41,7 @@ public static class E1660Program
             string rock = Given("--rock", isle.Rock);
             var set = Given("--coarse", "0") == "0" ? Baking.Set(args[1], rock) : BrokenCliffsTool.CoarseSet(rock, Number("--coarse", "0"), isle.seed);
             var broken = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, set, isle.kept, WorldSites.WeatherFrom(isle.seed));
-            var face = Scene.Face(isle, broken);
+            var face = CliffFaces.Tallest(isle, broken);
             Console.WriteLine($"{isle.name}: {isle.n}^2 at {isle.step} m, hole {broken.holes * isle.step * isle.step:0} m2, {isle.trees.Count + isle.palms.Count} trees; face {face.tall:0} m tall at {face.foot}");
             var eyes = Scene.Eyes(broken, face);
             foreach (char state in Given("--states", "ab"))

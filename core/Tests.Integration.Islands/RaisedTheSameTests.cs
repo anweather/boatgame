@@ -183,9 +183,9 @@ public class RaisedTheSameTests
         readonly byte[] four = new byte[4];
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
-        static readonly (Type of, string field)[] AddedSince = { (typeof(Biome), nameof(Biome.palmsBelow)) };
+        static readonly (Type of, string field)[] AddedSince = { (typeof(Biome), nameof(Biome.palmsBelow)), (typeof(RaisedIsland), nameof(RaisedIsland.raisedSteps)) };
 
-        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or ICollection { Count: 0 });
+        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or 0 or ICollection { Count: 0 });
 
         void Int(int v)
         {

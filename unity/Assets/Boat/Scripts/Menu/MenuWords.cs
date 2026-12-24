@@ -8,6 +8,12 @@ public static class MenuWords
     public const string JoinWithCode = "Join with a code";
     public const string HostSaves = "Your friend's game: the host saves it.";
 
+    public static readonly float[] WordsSizes = { 1f, 1.2f, 1.45f, 1.75f };
+
+    public static string WordsSize(float v) => (int)v switch { 0 => "As they are", 1 => "Larger", 2 => "Large", _ => "Largest" };
+
+    public static string WordsGlow(float v) => (int)v switch { 0 => "Soft", 1 => "Stronger", _ => "Strongest" };
+
     public static string CodeHint(bool byPad) => byPad ? CodeHintPad : CodeHintKeys;
 
     public static string CodeMiddle(string code, int length, char? aimed)
@@ -38,13 +44,15 @@ public static class MenuWords
     public static string Keys(bool byPad) => byPad
         ? "Move  <b>left stick</b>      Look  <b>right stick</b>\n" +
           "Run  <b>press the left stick</b>      Jump  <b>A</b>      Rest  <b>B</b>\n" +
-          "Hands  <b>left and right triggers</b>: hold to take hold, let go to drop\n" +
+          "Hands  <b>left and right triggers</b>: hold one down to take hold with that hand, let go to drop\n" +
+          "Raise an open hand  <b>left or right bumper</b>, held, with your hands empty: a greeting, and somebody near may answer\n" +
           "What you hold decides what the left stick does. To throw, pull the other, empty hand's trigger to wind up, then let go.\n" +
           "Menu  <b>Start</b>      Mute your voice  <b>M</b> on the keyboard\n" +
           NoteKept(" on the keyboard")
         : "Move  <b>WASD</b>      Look  <b>mouse</b>      Run  <b>Shift</b>\n" +
           "Jump  <b>Space</b>      Rest  <b>C</b>\n" +
-          "Hands  <b>left and right mouse</b>: hold to take hold, let go to drop\n" +
+          "Hands  <b>left and right mouse</b>: hold one down to take hold with that hand, let go to drop\n" +
+          "Raise an open hand  <b>middle mouse</b>, held, with your hands empty: a greeting, and somebody near may answer\n" +
           "What you hold decides what WASD does. To throw, close the other, empty hand to wind up, then let go.\n" +
           "Menu  <b>Esc</b>      Mute your voice  <b>M</b>\n" +
           NoteKept("");

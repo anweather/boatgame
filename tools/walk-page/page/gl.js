@@ -33,7 +33,8 @@ export function told(gl, made, values) {
     if (u.unit >= 0) {
       gl.activeTexture(gl.TEXTURE0 + u.unit);
       gl.bindTexture(u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D, v);
-    } else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
+    } else if (u.type === gl.FLOAT && typeof v !== 'number') gl.uniform1fv(u.where, v);
+    else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
     else if (u.type === gl.INT) gl.uniform1i(u.where, v);
     else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.where, v);
     else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.where, v);
@@ -71,13 +72,13 @@ const unit = (v) => {
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-export function looking(way) {
-  const f = unit(way), r = Math.abs(f[1]) > 0.999 ? [1, 0, 0] : unit(cross([0, 1, 0], f));
+export function looking(way, up = [0, 1, 0]) {
+  const f = unit(way), r = Math.abs(f[1]) > 0.999 ? [1, 0, 0] : unit(cross(up, f));
   return { f, r, u: cross(f, r) };
 }
 
-export function eyeMatrix(eye, way, fov, aspect, near, far) {
-  const { f, r, u } = looking(way), t = 1 / Math.tan((fov * Math.PI) / 360), k = (far + near) / (far - near), w = (-2 * far * near) / (far - near);
+export function eyeMatrix(eye, way, fov, aspect, near, far, up) {
+  const { f, r, u } = looking(way, up), t = 1 / Math.tan((fov * Math.PI) / 360), k = (far + near) / (far - near), w = (-2 * far * near) / (far - near);
   const view = new Float32Array([r[0], u[0], f[0], 0, r[1], u[1], f[1], 0, r[2], u[2], f[2], 0, -dot(r, eye), -dot(u, eye), -dot(f, eye), 1]);
   const seen = times(new Float32Array([t / aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, k, 1, 0, 0, w, 0]), view);
   const back = new Float32Array([(r[0] * aspect) / t, (r[1] * aspect) / t, (r[2] * aspect) / t, 0, u[0] / t, u[1] / t, u[2] / t, 0, 0, 0, 0, 0, f[0], f[1], f[2], 1]);

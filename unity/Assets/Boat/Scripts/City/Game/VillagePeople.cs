@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village's people in the sailing world (#149, behind the people's switch and the made village's, whose places they stand at; HomeVillageAlive, VillageLife): made on a worker as the world begins and again as each game day does; each frame everybody's act read from the clock, the nearest few as whole bodies (VillagerShown), the rest and every shadow by the baked crowd (VillageCrowd). Nothing is sent. Weather is the day's sky by the hour as the people read it, for whoever knows it to fill; left empty every day is fair. With -people-make-way they step aside for the players near (PeopleMakeWay).
+// The home village's people in the sailing world (#149, behind the people's switch and the made village's, whose places they stand at; HomeVillageAlive, VillageLife): made on a worker as the world begins and again as each game day does; each frame everybody's act read from the clock, the nearest few as whole bodies (VillagerShown), the rest and every shadow by the baked crowd (VillageCrowd). Nothing is sent. Storm is the great storm at home if it has begun (HomeStormInPlay), and the days it touches are laid through it (HomeStormLife). Weather is the day's sky by the hour as the people read it, for whoever knows it to fill; left empty every day is fair. With -people-make-way they step aside for the players near (PeopleMakeWay).
 public class VillagePeople : MonoBehaviour
 {
     public const float Lets = 1.5f, ThingsTo = 25f, DarkFrom = 18.7f, DarkTo = 5.5f;
@@ -19,6 +19,8 @@ public class VillagePeople : MonoBehaviour
     public static System.Func<int, DaySky> Weather;
     public static System.Func<LiveVillage, int, Vector3?> Watches;
     public static bool Elsewhere;
+
+    public static System.Func<StormOverHome> Storm;
 
     public int shownWhole, shownBaked, shownPlain;
 
@@ -43,6 +45,7 @@ public class VillagePeople : MonoBehaviour
         public PersonActing acting;
         public PeopleRows rows;
         public int day, stamp;
+        public StormOverHome greatStorm;
         public List<LivePost> stools;
         public VillageTalk talk;
         public VillageSings sings;
@@ -95,6 +98,7 @@ public class VillagePeople : MonoBehaviour
     protected virtual void OnDestroy()
     {
         SolidFolk.Stand(this, null);
+        FacesNear.Stand(this, null);
         if (IsHome) Home = default;
         made?.talk?.Dispose();
         drawn?.Dispose();
@@ -119,19 +123,21 @@ public class VillagePeople : MonoBehaviour
 
     static Made stock;
 
-    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting)
+    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting, IEnumerable<PersonAct> acts)
     {
         var all = had;
         foreach (var p in alive.life.people)
         {
             if (all.ContainsKey(p.row.model)) continue;
             if (all == had) all = new Dictionary<string, CrowdBake>(had);
-            all[p.row.model] = new CrowdBake(p.frame, acting);
+            all[p.row.model] = new CrowdBake(p.frame, acting, acts);
         }
         return all;
     }
 
     protected virtual int Stamp => 0;
+
+    protected virtual float Late(LiveVillage village, float t, int days) => t;
 
     protected virtual void Dawns(double world, float hour) { }
 
@@ -140,6 +146,8 @@ public class VillagePeople : MonoBehaviour
     protected virtual float? Voice(int person, float t) => null;
 
     protected virtual void MouthIs(int person, Vector3 at) { }
+
+    protected virtual bool GetsWet => false;
 
     protected virtual bool Away => Elsewhere;
 
@@ -182,20 +190,29 @@ public class VillagePeople : MonoBehaviour
         bool weather = VillageDay.On && Weathers;
         var place = World.Of(own ? made.alive.middle : Middle);
         var names = talks ? PlacesTold.NameOf : null;
+        var great = StormHere;
+        var hours = great != null ? StormHours(day) : null;
+        bool ruined = great != null && hours != null && HomeStormLife.Touches(great.ruin, hours);
+        weather &= !ruined;
+        LiveVillage Through(LiveVillage village)
+        {
+            if (great != null && hours != null && village is HomeVillageAlive home) HomeStormLife.Lay(home, great.morning, hours);
+            return village;
+        }
         Made Make()
         {
             if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
             if (was != null)
             {
-                var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm);
-                return Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { alive = again, far = was.far, near = was.near, bakes = Baked(was.bakes, again, was.acting), acting = was.acting, rows = was.rows, day = day, stamp = stamp }));
+                var again = Through(Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm));
+                return Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, far = was.far, near = was.near, bakes = Baked(own || acts == null ? was.bakes : new(), again, was.acting, acts), acting = was.acting, rows = was.rows, day = day, stamp = stamp }));
             }
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);
-            var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day, stamp = stamp };
+            var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day, stamp = stamp, greatStorm = great };
             foreach (var (name, data) in c) o.far[name] = new PersonShape(name, data);
             foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
-            o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names, storm);
+            o.alive = Through(Living(world, o.rows, PersonFrame.Read(frames), day, sky, names, storm));
             foreach (var p in o.alive.life.people)
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
             return Weathered(world, day, pace, weather, Ways(ways, null, o));
@@ -264,6 +281,7 @@ public class VillagePeople : MonoBehaviour
     }
 
     readonly List<Vector3> solid = new();
+    readonly List<FaceNear> facesNear = new(), solidFaces = new();
     readonly Dictionary<int, float> bumped = new();
     public const float Bumps = 0.72f, SaysAgain = 25f;
     static readonly string[] sorry = { "Oh! That was you. I was faster.", "Sorry! I did not look.", "Ow. You are hard.", "No, you bumped me!" };
@@ -272,6 +290,7 @@ public class VillagePeople : MonoBehaviour
     {
         if (!makesWay) return;
         solid.Clear();
+        solidFaces.Clear();
         var me = Crews.Here;
         if (me != null && !me.Aboard && !me.Swimming)
             for (int i = 0; i < people.Count; i++)
@@ -281,11 +300,27 @@ public class VillagePeople : MonoBehaviour
                 float far = new Vector2(off.x, off.z).magnitude;
                 if (far > SolidFolk.Near || Mathf.Abs(off.y) > 2f) continue;
                 solid.Add(now[i].at);
+                solidFaces.Add(FaceOf(i, people[i]));
                 if (far > Bumps || now[i].pace < 1.2f || !LiveWay.Child(people[i]) || made.talk == null || bumped.TryGetValue(i, out float said) && t - said < SaysAgain) continue;
                 bumped[i] = t;
                 made.talk.Aside(i, sorry[(people[i].index * 7 + (int)(t / SaysAgain)) % sorry.Length], t, me.transform.position);
             }
-        SolidFolk.Stand(this, solid);
+        SolidFolk.Stand(this, solid, solidFaces);
+    }
+
+    FaceNear FaceOf(int i, LivePerson who)
+    {
+        bool whole = bodiesNear.TryGetValue(i, out var body) && wasWhole.Contains(who.index);
+        return new FaceNear { at = whole ? body.Mouth : made.alive.life.Middle(who, now[i]), turn = now[i].turn, size = LiveWay.Child(who) ? 0.86f : 1f, who = who.index };
+    }
+
+    void Faces(Vector3 eye, List<LivePerson> people)
+    {
+        facesNear.Clear();
+        if (made.talk != null || made.sings != null)
+            for (int i = 0; i < people.Count; i++)
+                if (now[i].seen && metres[i] < FacesNear.Within) facesNear.Add(FaceOf(i, people[i]));
+        FacesNear.Stand(this, facesNear);
     }
 
     Vector3? ChildBy(int i)
@@ -293,6 +328,29 @@ public class VillagePeople : MonoBehaviour
         if (made.way == null || made.way.Of(i).sign != WaySign.ChildHand) return null;
         int child = made.way.ChildOf(i);
         return child < 0 ? null : now[child].at + Vector3.up * made.alive.life.people[child].frame.height;
+    }
+
+    StormOverHome StormHere => IsHome ? Storm?.Invoke() : null;
+
+    const float LooksEvery = 20f;
+
+    HomeStormDay StormHours(int day)
+    {
+        List<float> since = new(), clock = new();
+        var settings = TalkSettings.Default;
+        double now = GameClock.World;
+        float hour = (float)(settings.daySeconds / 24.0), last = -1f;
+        var pace = Pace.Settings;
+        for (double at = now - settings.daySeconds * 1.2; at < now + settings.daySeconds * 1.2; at += LooksEvery)
+        {
+            if (Day(at) != day) continue;
+            float t = WalkedTime.Clock(Hour(at)) * hour;
+            if (t <= last) continue;
+            last = t;
+            clock.Add(t);
+            since.Add(RuiningStorm.Since(pace, at));
+        }
+        return clock.Count < 2 ? null : new HomeStormDay(since.ToArray(), clock.ToArray());
     }
 
     int Day(double world) => (int)TalkSettings.Default.Day(world, World.Of(centre));
@@ -308,7 +366,7 @@ public class VillagePeople : MonoBehaviour
         using var cost = Cost.Of("VillagePeople.Update");
         double world = GameClock.World;
         int day = Day(world);
-        if (making == null && (made == null || made.day != day || made.stamp != Stamp)) Begin(day);
+        if (making == null && (made == null || made.day != day || made.stamp != Stamp || made.greatStorm != StormHere)) Begin(day);
         if (making is { IsCompleted: true })
         {
             if (making.Exception != null)
@@ -326,7 +384,7 @@ public class VillagePeople : MonoBehaviour
             making = null;
             OnLaid(made.alive);
             centre = made.alive.middle;
-            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people, GetsWet);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
         }
@@ -334,6 +392,7 @@ public class VillagePeople : MonoBehaviour
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
+        if (day != made.day) t = Late(made.alive, t, day - made.day);
         if (Away)
         {
             foreach (var b in bodiesNear.Values) b.Show(false);
@@ -343,13 +402,13 @@ public class VillagePeople : MonoBehaviour
         }
         Before(made.alive, t);
         bool gone = made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeVillageData.Kept);
+        if (!gone) made.sings?.Step(t);
         if (IsHome)
         {
             Home = gone ? default : (made.alive, t);
             Says = made.talk == null || gone ? null : (who, words) => made.talk.Aside(who, words, t, eye);
         }
         if (!gone) Storms(world, day);
-        if (!gone) made.sings?.Step(t);
         Everybody(eye, t);
         if (!gone && made.talk != null && made.alive.weather != null)
             foreach (var (at, who, words) in made.alive.weather.rain.said)
@@ -385,6 +444,7 @@ public class VillagePeople : MonoBehaviour
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
+        made.talk?.NobodysHands();
         for (int i = 0; i < people.Count; i++)
         {
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
@@ -395,10 +455,11 @@ public class VillagePeople : MonoBehaviour
             {
                 shownWhole++;
                 wasWhole.Add(people[i].index);
-                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed, made.way != null);
+                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed, made.way != null, GetsWet);
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : made.sings != null ? made.sings.Voice(i, t) : Voice(i, t), made.way == null ? default : made.way.Of(i), ChildBy(i));
                 made.talk?.MouthIs(i, body.Mouth);
                 MouthIs(i, body.Mouth);
+                made.talk?.HandIs(i, body);
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
             }
@@ -418,6 +479,7 @@ public class VillagePeople : MonoBehaviour
                 drawn.Plain(i, now[i]);
             }
         }
+        Faces(eye, people);
         foreach (var post in made.stools) drawn.Stool(post);
         Also(drawn);
         drawn.Draw(gameObject.layer);

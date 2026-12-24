@@ -26,7 +26,7 @@ public partial class Sailor
     {
         var things = LooseThings.Instance;
         bool free = SailorDeeds.HandsFreeForSand(Pose, Swimming, Diving, InAir, HangingOn != null, Carrying, Holding[0] != null || Holding[1] != null, Laden[0] || Laden[1], things != null && (things.InHand(0) != null || things.InHand(1) != null));
-        bool can = free && (Digging || pitch >= SandLooksDown && SandAhead(transform.position, Quaternion.Euler(0f, BodyYaw, 0f)));
+        bool can = free && PurseHand < 0 && !PurseReach && (Digging || pitch >= SandLooksDown && SandAhead(transform.position, Quaternion.Euler(0f, BodyYaw, 0f)));
         if (!can)
         {
             if (Digging) Sand.Reset();

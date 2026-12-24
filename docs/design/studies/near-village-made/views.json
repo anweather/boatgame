@@ -1,0 +1,1149 @@
+{
+ "size": "1600x900",
+ "key": "near-village",
+ "lights": {
+  "noon": {
+   "sun": "58,38",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 9000,
+   "shade": 0.5,
+   "sea": "0.22,0.86,0.80,0.03,0.30,0.46,9",
+   "lit": 0.25
+  },
+  "low-sun": {
+   "sun": "15,72",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 6500,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.22,0.86,0.80,0.03,0.30,0.46,9",
+   "lit": 0.5
+  },
+  "dusk": {
+   "sun": "3,107",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "low": "0.76,0.50,0.36",
+   "high": "0.10,0.16,0.35",
+   "haze": 9000,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  },
+  "dawn": {
+   "sun": "9,300",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.72,0.5",
+   "low": "0.98,0.80,0.66",
+   "high": "0.40,0.54,0.74",
+   "haze": 3000,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.22,0.86,0.80,0.03,0.30,0.46,9",
+   "lit": 0.5
+  },
+  "in-noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.85,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 1.3
+  }
+ },
+ "views": [
+  {
+   "name": "1-three-km-noon",
+   "eye": [
+    350,
+    2,
+    3526
+   ],
+   "at": [
+    350,
+    40,
+    350
+   ],
+   "fov": 50,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 3400
+  },
+  {
+   "name": "1-three-km-low-sun",
+   "eye": [
+    350,
+    2,
+    3526
+   ],
+   "at": [
+    350,
+    40,
+    350
+   ],
+   "fov": 50,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 3400
+  },
+  {
+   "name": "1-three-km-dusk",
+   "eye": [
+    350,
+    2,
+    3526
+   ],
+   "at": [
+    350,
+    40,
+    350
+   ],
+   "fov": 50,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 3400
+  },
+  {
+   "name": "1b-three-km-looked-at-noon",
+   "eye": [
+    350,
+    2,
+    3526
+   ],
+   "at": [
+    350,
+    26,
+    350
+   ],
+   "fov": 11,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 3400
+  },
+  {
+   "name": "1b-three-km-looked-at-low-sun",
+   "eye": [
+    350,
+    2,
+    3526
+   ],
+   "at": [
+    350,
+    26,
+    350
+   ],
+   "fov": 11,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 3400
+  },
+  {
+   "name": "1b-three-km-looked-at-dusk",
+   "eye": [
+    350,
+    2,
+    3526
+   ],
+   "at": [
+    350,
+    26,
+    350
+   ],
+   "fov": 11,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 3400
+  },
+  {
+   "name": "2-eight-hundred-noon",
+   "eye": [
+    290,
+    2,
+    1326
+   ],
+   "at": [
+    350,
+    26,
+    350
+   ],
+   "fov": 30,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 1300
+  },
+  {
+   "name": "2-eight-hundred-low-sun",
+   "eye": [
+    290,
+    2,
+    1326
+   ],
+   "at": [
+    350,
+    26,
+    350
+   ],
+   "fov": 30,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 1300
+  },
+  {
+   "name": "2-eight-hundred-dusk",
+   "eye": [
+    290,
+    2,
+    1326
+   ],
+   "at": [
+    350,
+    26,
+    350
+   ],
+   "fov": 30,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 1300
+  },
+  {
+   "name": "3-the-gap-noon",
+   "eye": [
+    351.5,
+    1.7,
+    658
+   ],
+   "at": [
+    350,
+    16,
+    424
+   ],
+   "fov": 62,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 520
+  },
+  {
+   "name": "3-the-gap-low-sun",
+   "eye": [
+    351.5,
+    1.7,
+    658
+   ],
+   "at": [
+    350,
+    16,
+    424
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 520
+  },
+  {
+   "name": "3-the-gap-dusk",
+   "eye": [
+    351.5,
+    1.7,
+    658
+   ],
+   "at": [
+    350,
+    16,
+    424
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 520
+  },
+  {
+   "name": "4-the-beach-noon",
+   "eye": [
+    346.8,
+    1.6,
+    533
+   ],
+   "at": [
+    351.5,
+    4.6,
+    492
+   ],
+   "fov": 68,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "4-the-beach-low-sun",
+   "eye": [
+    346.8,
+    1.6,
+    533
+   ],
+   "at": [
+    351.5,
+    4.6,
+    492
+   ],
+   "fov": 68,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "4-the-beach-dusk",
+   "eye": [
+    346.8,
+    1.6,
+    533
+   ],
+   "at": [
+    351.5,
+    4.6,
+    492
+   ],
+   "fov": 68,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 420
+  },
+  {
+   "name": "5-the-web-noon",
+   "eye": [
+    351.7,
+    1.65,
+    492.9
+   ],
+   "at": [
+    348.4,
+    2.2,
+    480
+   ],
+   "fov": 70,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "5-the-web-low-sun",
+   "eye": [
+    351.7,
+    1.65,
+    492.9
+   ],
+   "at": [
+    348.4,
+    2.2,
+    480
+   ],
+   "fov": 70,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "5-the-web-dusk",
+   "eye": [
+    351.7,
+    1.65,
+    492.9
+   ],
+   "at": [
+    348.4,
+    2.2,
+    480
+   ],
+   "fov": 70,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 420
+  },
+  {
+   "name": "6-the-pans-noon",
+   "eye": [
+    322.4,
+    2.7,
+    506.2
+   ],
+   "at": [
+    311,
+    0.4,
+    478
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "6-the-pans-low-sun",
+   "eye": [
+    322.4,
+    2.7,
+    506.2
+   ],
+   "at": [
+    311,
+    0.4,
+    478
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "6-the-pans-dusk",
+   "eye": [
+    322.4,
+    2.7,
+    506.2
+   ],
+   "at": [
+    311,
+    0.4,
+    478
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 420
+  },
+  {
+   "name": "6-the-pans-dawn",
+   "eye": [
+    322.4,
+    2.7,
+    506.2
+   ],
+   "at": [
+    311,
+    0.4,
+    478
+   ],
+   "fov": 66,
+   "light": "dawn",
+   "hour": "dawn",
+   "reach": 420
+  },
+  {
+   "name": "7-the-rope-walk-noon",
+   "eye": [
+    370.6,
+    1.7,
+    455.8
+   ],
+   "at": [
+    330,
+    2.0,
+    453.6
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "7-the-rope-walk-low-sun",
+   "eye": [
+    370.6,
+    1.7,
+    455.8
+   ],
+   "at": [
+    330,
+    2.0,
+    453.6
+   ],
+   "fov": 58,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "7-the-rope-walk-dusk",
+   "eye": [
+    370.6,
+    1.7,
+    455.8
+   ],
+   "at": [
+    330,
+    2.0,
+    453.6
+   ],
+   "fov": 58,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 420
+  },
+  {
+   "name": "3b-over-the-lagoon-noon",
+   "eye": [
+    353,
+    1.7,
+    582
+   ],
+   "at": [
+    349,
+    9,
+    464
+   ],
+   "fov": 60,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 520
+  },
+  {
+   "name": "3b-over-the-lagoon-low-sun",
+   "eye": [
+    353,
+    1.7,
+    582
+   ],
+   "at": [
+    349,
+    9,
+    464
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 520
+  },
+  {
+   "name": "3b-over-the-lagoon-dusk",
+   "eye": [
+    353,
+    1.7,
+    582
+   ],
+   "at": [
+    349,
+    9,
+    464
+   ],
+   "fov": 60,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 520
+  },
+  {
+   "name": "8-from-the-top-noon",
+   "eye": [
+    351.4,
+    1.65,
+    357.5
+   ],
+   "at": [
+    349,
+    -24,
+    604
+   ],
+   "fov": 46,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 700,
+   "afar": true
+  },
+  {
+   "name": "8-from-the-top-low-sun",
+   "eye": [
+    351.4,
+    1.65,
+    357.5
+   ],
+   "at": [
+    349,
+    -24,
+    604
+   ],
+   "fov": 46,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 700,
+   "afar": true
+  },
+  {
+   "name": "8-from-the-top-dusk",
+   "eye": [
+    351.4,
+    1.65,
+    357.5
+   ],
+   "at": [
+    349,
+    -24,
+    604
+   ],
+   "fov": 46,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 700,
+   "afar": true
+  },
+  {
+   "name": "8b-over-the-village-noon",
+   "eye": [
+    359,
+    2.0,
+    423.5
+   ],
+   "at": [
+    346,
+    -13,
+    504
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 520,
+   "afar": true
+  },
+  {
+   "name": "8b-over-the-village-low-sun",
+   "eye": [
+    359,
+    2.0,
+    423.5
+   ],
+   "at": [
+    346,
+    -13,
+    504
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 520,
+   "afar": true
+  },
+  {
+   "name": "8b-over-the-village-dusk",
+   "eye": [
+    359,
+    2.0,
+    423.5
+   ],
+   "at": [
+    346,
+    -13,
+    504
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 520,
+   "afar": true
+  },
+  {
+   "name": "9-leaving-dusk",
+   "eye": [
+    359,
+    1.7,
+    570
+   ],
+   "at": [
+    348,
+    9,
+    454
+   ],
+   "fov": 58,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 520
+  },
+  {
+   "name": "9-leaving-low-sun",
+   "eye": [
+    359,
+    1.7,
+    570
+   ],
+   "at": [
+    348,
+    9,
+    454
+   ],
+   "fov": 58,
+   "light": "low-sun",
+   "hour": "dusk",
+   "reach": 520
+  },
+  {
+   "name": "10-the-stall-noon",
+   "eye": [
+    350.4,
+    1.65,
+    499.2
+   ],
+   "at": [
+    356.4,
+    1.3,
+    495.8
+   ],
+   "fov": 64,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "10-the-stall-low-sun",
+   "eye": [
+    350.4,
+    1.65,
+    499.2
+   ],
+   "at": [
+    356.4,
+    1.3,
+    495.8
+   ],
+   "fov": 64,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "11-the-hammocks-noon",
+   "eye": [
+    361.75,
+    1.6,
+    503.6
+   ],
+   "at": [
+    361.2,
+    1.15,
+    510
+   ],
+   "fov": 86,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "11-the-hammocks-low-sun",
+   "eye": [
+    361.75,
+    1.6,
+    503.6
+   ],
+   "at": [
+    361.2,
+    1.15,
+    510
+   ],
+   "fov": 86,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "11-the-hammocks-dusk",
+   "eye": [
+    361.75,
+    1.6,
+    503.6
+   ],
+   "at": [
+    361.2,
+    1.15,
+    510
+   ],
+   "fov": 86,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 300
+  },
+  {
+   "name": "12-the-far-flax-noon",
+   "eye": [
+    391,
+    1.65,
+    468
+   ],
+   "at": [
+    406,
+    1.2,
+    486
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "12-the-far-flax-low-sun",
+   "eye": [
+    391,
+    1.65,
+    468
+   ],
+   "at": [
+    406,
+    1.2,
+    486
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "13-the-first-raft-noon",
+   "eye": [
+    214,
+    1.7,
+    381.5
+   ],
+   "at": [
+    219.5,
+    1.9,
+    371.5
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "13-the-first-raft-low-sun",
+   "eye": [
+    214,
+    1.7,
+    381.5
+   ],
+   "at": [
+    219.5,
+    1.9,
+    371.5
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "14-the-winds-shells-noon",
+   "eye": [
+    242,
+    1.7,
+    398
+   ],
+   "at": [
+    226,
+    2.4,
+    416
+   ],
+   "fov": 60,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "14-the-winds-shells-low-sun",
+   "eye": [
+    242,
+    1.7,
+    398
+   ],
+   "at": [
+    226,
+    2.4,
+    416
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "15-the-sweet-clam-noon",
+   "eye": [
+    336.8,
+    1.7,
+    192.5
+   ],
+   "at": [
+    333.4,
+    0.6,
+    202
+   ],
+   "fov": 60,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "16-the-lone-hammock-dusk",
+   "eye": [
+    451.8,
+    1.75,
+    347.6
+   ],
+   "at": [
+    462,
+    1.0,
+    342.4
+   ],
+   "fov": 64,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 420
+  },
+  {
+   "name": "16-the-lone-hammock-low-sun",
+   "eye": [
+    451.8,
+    1.75,
+    347.6
+   ],
+   "at": [
+    462,
+    1.0,
+    342.4
+   ],
+   "fov": 64,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "17-by-the-green-noon",
+   "eye": [
+    339,
+    1.65,
+    460.4
+   ],
+   "at": [
+    330,
+    2.2,
+    469
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "18-the-tern-from-under-noon",
+   "eye": [
+    355,
+    1.6,
+    371
+   ],
+   "at": [
+    350,
+    14,
+    350
+   ],
+   "fov": 64,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "18-the-tern-from-under-low-sun",
+   "eye": [
+    355,
+    1.6,
+    371
+   ],
+   "at": [
+    350,
+    14,
+    350
+   ],
+   "fov": 64,
+   "light": "low-sun",
+   "hour": "noon",
+   "reach": 420
+  },
+  {
+   "name": "i1-salters-noon",
+   "in": "the salters' house",
+   "eye": [
+    1.2,
+    1.5,
+    1.7
+   ],
+   "at": [
+    6.0,
+    1.0,
+    3.7
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "hour": "noon"
+  },
+  {
+   "name": "i1-salters-dusk",
+   "in": "the salters' house",
+   "eye": [
+    1.2,
+    1.5,
+    1.7
+   ],
+   "at": [
+    6.0,
+    1.0,
+    3.7
+   ],
+   "fov": 76,
+   "light": "dusk",
+   "hour": "dusk"
+  },
+  {
+   "name": "i2-flax-growers-noon",
+   "in": "the flax growers' hut",
+   "eye": [
+    4.2,
+    1.5,
+    0.9
+   ],
+   "at": [
+    2.3,
+    1.35,
+    5.2
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "hour": "noon"
+  },
+  {
+   "name": "i2-flax-growers-dusk",
+   "in": "the flax growers' hut",
+   "eye": [
+    4.2,
+    1.5,
+    0.9
+   ],
+   "at": [
+    2.3,
+    1.35,
+    5.2
+   ],
+   "fov": 76,
+   "light": "dusk",
+   "hour": "dusk"
+  },
+  {
+   "name": "i3-rope-maker-noon",
+   "in": "the rope-maker's hut",
+   "eye": [
+    2.1,
+    1.5,
+    1.0
+   ],
+   "at": [
+    4.1,
+    1.1,
+    5.4
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "hour": "noon"
+  },
+  {
+   "name": "i3-rope-maker-dusk",
+   "in": "the rope-maker's hut",
+   "eye": [
+    2.1,
+    1.5,
+    1.0
+   ],
+   "at": [
+    4.1,
+    1.1,
+    5.4
+   ],
+   "fov": 76,
+   "light": "dusk",
+   "hour": "dusk"
+  },
+  {
+   "name": "i4-gleaners-noon",
+   "in": "the reef gleaners' hut",
+   "eye": [
+    3.8,
+    1.5,
+    1.0
+   ],
+   "at": [
+    2.1,
+    1.0,
+    4.9
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "hour": "noon"
+  },
+  {
+   "name": "i4-gleaners-dusk",
+   "in": "the reef gleaners' hut",
+   "eye": [
+    3.8,
+    1.5,
+    1.0
+   ],
+   "at": [
+    2.1,
+    1.0,
+    4.9
+   ],
+   "fov": 76,
+   "light": "dusk",
+   "hour": "dusk"
+  },
+  {
+   "name": "i5-stall-keeper-noon",
+   "in": "the stall-keeper's house",
+   "eye": [
+    0.7,
+    1.5,
+    0.9
+   ],
+   "at": [
+    4.6,
+    1.05,
+    3.9
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "hour": "noon"
+  },
+  {
+   "name": "i5-stall-keeper-dusk",
+   "in": "the stall-keeper's house",
+   "eye": [
+    0.7,
+    1.5,
+    0.9
+   ],
+   "at": [
+    4.6,
+    1.05,
+    3.9
+   ],
+   "fov": 76,
+   "light": "dusk",
+   "hour": "dusk"
+  }
+ ]
+}

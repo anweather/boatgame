@@ -257,10 +257,20 @@ public sealed class WhirlpoolWaters
         return sum;
     }
 
-    public float Heard(Vector2 ear, double world)
+    public float Heard(Vector2 ear, double world) => Heard(ear, world, out _);
+
+    public float Heard(Vector2 ear, double world, out Vector2 from)
     {
-        float most = 0f;
-        for (int i = 0; i < pools.Count; i++) most = Mathf.Max(most, pools[i].Heard(World.Distance(pools[i].centre, ear), world));
+        float most = 0f, nearest = float.MaxValue;
+        from = ear;
+        for (int i = 0; i < pools.Count; i++)
+        {
+            float distance = World.Distance(pools[i].centre, ear), heard = pools[i].Heard(distance, world);
+            if (heard < most || heard <= 0f || heard == most && distance >= nearest) continue;
+            most = heard;
+            nearest = distance;
+            from = pools[i].centre;
+        }
         return most;
     }
 

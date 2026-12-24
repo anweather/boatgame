@@ -115,6 +115,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SongText(string text) => SongTextRpc(text);
     public void NewHomeText(string text) => NewHomeTextRpc(text);
     public void AboardText(string text) => AboardTextRpc(text);
+    public void RuinText(string text) => RuinTextRpc(text);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
@@ -242,6 +243,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void AboardTextRpc(string text) => AboardKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(string text)
@@ -450,8 +454,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     System.Collections.IEnumerator JoiningPlanned()
     {
+        int join = following.Join();
         double hostWorld = HostClockNow() + worldAhead.Value;
         yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }, hourShift.Value), "joining the host");
+        if (!following.StillJoined(join)) yield break;
         GameClock.UseHost(HostClockNow);
         joinPlanned = true;
     }
@@ -526,6 +532,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (Shared.LeapTogether == (System.Action<double, Vector2[], System.Action>)LeapPlannedEverywhere) Shared.LeapTogether = null;
         if (!IsServer)
         {
+            following.Leave();
+            joinPlanned = false;
             double world = GameClock.World;
             GameClock.GiveUpSpeed(TheHost);
             GameClock.GiveUpAhead(TheHost);

@@ -224,7 +224,9 @@ mast, skip point, wash up, lost.
   `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
-- The player is held on the beach until the island's ground is made (it is still being made as the game starts).
+- The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then for the rest near by, 30 s
+  from the start at the most. Meanwhile one line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
+  the work done (`Islands.Work`: the steps made, raised and made solid), never with the clock. A game that opens elsewhere (`StartPlace.Eye`) keeps the 30 s: its ground is not the wreck's.
 - A crew member's machine follows the host's raft (`Castaway.Follow`): a host who loads a save from before the raft
   was built, or with fewer logs laid, takes the crew back to that (`Unbuild`, B16), not only onward; a host's jump
   takes the crew along aboard the raft; one who joins a crew whose raft is long built and gone is put aboard it,

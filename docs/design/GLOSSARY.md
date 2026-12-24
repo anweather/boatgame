@@ -636,6 +636,13 @@ and the sailing word follows once in brackets.
   walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
   and the fishers' long house. The **children's green** is the open ground under the tree.
 
+**The near village as made** (2026-12-23), its **tern**, **red fish**, **web**, **rope walk**, **dip**, **far flax**, **hammock house**, **stakes at the gap**, and the isle's **first raft**, **wind's shells**, **sweet clam** and **lone hammock**
+: The near isle's village drawn as a place on D61's own plan (`IslandMaker/City/NearVillage/`, ground key `near-village`, behind `-near-village-made`;
+  `docs/design/studies/near-village-made/`). The **tern** is the white bird 36 m high on the isle's top, the **red fish** the one on crossed spars over the beach: seen one under the other they
+  show a raft the way through the reef. The **web** is the shade net knotted over the fire. The **rope walk** is the level run under palms where rope is twisted, one end at a wheel. The **dip** is the
+  long lever that lifts the sea into the pans. The **far flax** is the field past the plot. The **hammock house** is where a crew sleeps. The **stakes at the gap** are the two lamp posts on the reef. The
+  **first raft**, the **wind's shells** (conches on a rope), the **sweet clam** (a shell that fresh water drips into) and the **lone hammock** are found by walking round the isle.
+
 **The cone's landing quarter** (2026-12-23), its **stair house**, **bubble hut**, **furnace vault**, **kiln house**, **drying loft**, **spring domes**, **plume tower**, **stair gate**, **Look-up**, **Needle Steps** and **lip**
 : The smoking cone's quarter laid fresh on its own mountain (`IslandMaker/City/Cone/`, ground key `cone-landing`; `docs/design/studies/city-from-ground/quarters/cone/`).
   A **stair house** is a black storey under a pale one, its back the rock, its roof the street of the terrace above. A **bubble hut** is a one-room dome of
@@ -797,6 +804,7 @@ and the sailing word follows once in brackets.
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
   broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site. A **drum** is
   one length of a basalt column, whole or gone; a **shell** is one sheet of granite, peeling parallel to the face.
+  A stone's **hold** is the faces it truly shares with rock that stands; past what its hold can carry it breaks and falls.
 
 **Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
 : A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging
@@ -1184,6 +1192,9 @@ and the sailing word follows once in brackets.
   a recipe (the torch, the bonfire, the meadow's wall, the ship's fire) is fed at its bed, burnt, lifted, swirled and
   cooled by the seed, and baked into a flipbook, a looping sheet of 64 frames (8 by 8) of heat and soot with a second
   sheet of each frame's motion, which a flame's few big particles play (`tools/make/fire-bake.mjs`).
+
+**First hand** (raised)
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe. Once in a save.
 
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
@@ -1776,6 +1787,14 @@ and the sailing word follows once in brackets.
   chest** stands at home and is safe. The **village's chest** is not the crew's: it holds the village's own coins and
   stock, pays its asks and is paid at its **stall**. "Chest" alone is the crew's.
 
+**Open palm**
+: A purse brought out and lying open in its owner's hand (#1563): an empty hand held on the purse at the hip. While it is held a friend's hand closed on it takes a
+  handful; let go over a chest, a price or a villager's hand the coins go there; let go anywhere else it is away.
+
+**Ask from the hand**, **their mat**
+: What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
+  pay from their own purse when it is laid in their hand or on **their mat**, the small one that lies by their door while they wait.
+
 **Handful** (of coins)
 : What an empty hand closed on an open purse, the crew's chest or the strongbox takes (#1561): a gold's worth, or all
   there is when there is less.
@@ -2011,7 +2030,7 @@ and the sailing word follows once in brackets.
   meteor there. Taken off a **charm shelf**, a copy for each hand that takes one. The wave, lightning and iceberg
   charms are held and cast the same way.
 
-**DeckHours** (a charm's), and **dropping** or **throwing** a charm
+**Gather** (a charm's), and **dropping** or **throwing** a charm
 : The wind-up of a charm's cast (X28; the user, 2026-12-06: "Should have using a charm be more obvious"): the other,
   empty hand closed starts it, and over 1.2 s a glow grows in that hand with a light, a swell and a chime at half
   and at full, the pad rumbling at each, the aim ring widening and the hand's icon (the charm's symbol, low on the
@@ -2061,6 +2080,11 @@ and the sailing word follows once in brackets.
   storm** is the great storm that ruins the home village: it comes once, shows its signs long before, and is the only
   storm let into the **home waters**. The **carrying** is taking the village's people, and what they save, to the new
   home in the ship.
+
+**The morning after**, **what lies** and **the lee**
+: Of the **ruining storm** (S10). **The morning after** is home from first light, when its people come down. **What lies** is
+  every torn thing about the village: each came from a house one knew, and lies where the wind or the sea left it. **The
+  lee** is the place behind the hill where all twenty-four sit out the wind.
 
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of
@@ -2478,6 +2502,11 @@ and the sailing word follows once in brackets.
   switch, off; `docs/design/studies/everybody-aboard/README.md`). A raised hand brings a **household**. The **fire's pot** is the
   village's fire, carried, always in somebody's hands and first ashore. The **heap** is how they sleep on deck on a fair night, the
   children on a sail in the middle.
+
+**Handed over** (the village's people), and **bare yards**
+: The one step in which the people who came over in the ship become the new home's (`PeopleCarried.HandsOver`, `NewHomeKept.Land`): when
+  the last of them is on the sand inside the Evening Door. From there `Landfall` has them up to the camp. **Bare yards**: the ship's
+  three yards with no sail on them, for her sails are the camp's roofs until the homes under them are thatched (`VillageRising.YardBare`).
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her

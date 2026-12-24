@@ -44,6 +44,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
   `HomeVillageWalks`. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
   The study, and what a builder with Unity does next: `docs/design/studies/home-village-made/README.md`.
+- **The near village as made to be looked at** (2026-12-23, behind `-near-village-made`, not yet drawn in the game): `City/NearVillage/NearVillageMade.Settlement(plan)` on `NearVillage`'s own plan
+  (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer` (home's works stand on it too), `NearTern`, `NearVillageFolk`.
+  Its ground is `../City/Game/NearIsleGround`. `NearVillageMadeTests`; tool `near-village-map <folder>`; `docs/design/studies/near-village-made/README.md`.
 
 - **The home village before a storm** (#1153): `HomeStorm` its state by the seconds to the first gust, `HomeStormDeeds` the table (a row a deed: who, what, where, when, and who undoes it),
   `HomeStormBoats` the boats' ways to ground over the storm's sea. `HomeVillageMade.Storm` is the state the houses and pieces are made in; `HomeVillageWorks.Moving` the boats and the sail.
@@ -54,6 +57,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `building.At(since)`, `first` as the eye shows it, `racked` (leaning, falls to the second wind), `worseAt`; `palm.second`; people cross to `across` in the
   eye; `late` (`HomeLate`, null on 8 of 60 seeds) is the old one to run for: `run`, `back`, `pace`, `Helped`, `Alone`, `AtFetched(since)`.
   `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
+- **What the storm leaves to be seen** (S10): `HomeVillageAfter.Of(plan, ruin, eye, palms)`: `stood` (each house's recipe less what `HomeBroken` took), `lain`
+  (each torn thing and its house), `Between` (what stands and lies between), `Way` a walk round it; `HomeFallen` how a thing lies, `HomeClear` where it may, `HomeMorning`
+  what each person does. Places `home-village-after`, `home-village-eye`. `HomeVillageAfterTests`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;

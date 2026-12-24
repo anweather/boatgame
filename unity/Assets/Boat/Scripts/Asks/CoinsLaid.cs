@@ -9,6 +9,8 @@ public sealed class CoinsLaid
 
     static readonly float[] Wide = { 0.026f, 0.023f, 0.02f };
 
+    public static float WideOf(CoinMetal metal) => Wide[(int)metal];
+
     public readonly int sum, gold, silver, bronze;
     public readonly List<CoinDisc> discs = new();
 

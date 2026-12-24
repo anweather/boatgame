@@ -1,0 +1,266 @@
+{
+ "seed": 1814,
+ "feet": {
+  "under": [
+   "moss",
+   "sand",
+   "boards"
+  ],
+  "sandUnder": 2.0
+ },
+ "clips": {
+  "leaves": {
+   "kbps": 40
+  },
+  "fronds": {
+   "kbps": 40
+  },
+  "stream": {
+   "kbps": 48
+  },
+  "falls": {
+   "kbps": 40
+  },
+  "dove": {
+   "takes": 4,
+   "kbps": 40
+  },
+  "cricket": {
+   "kbps": 48
+  },
+  "shore": {
+   "kbps": 40
+  },
+  "wind": {
+   "kbps": 40
+  }
+ },
+ "sounds": [
+  {
+   "name": "wind in the leaves",
+   "clip": "leaves",
+   "place": "round",
+   "wind": true,
+   "level": 0.11
+  },
+  {
+   "name": "palms by the village",
+   "clip": "fronds",
+   "at": [
+    [
+     1262,
+     14,
+     884
+    ],
+    [
+     1210,
+     14,
+     935
+    ]
+   ],
+   "near": 7,
+   "far": 60,
+   "wind": true,
+   "level": 0.3
+  },
+  {
+   "name": "the stream at the end of the way",
+   "clip": "stream",
+   "line": [
+    [
+     868,
+     10,
+     747
+    ],
+    [
+     896,
+     8,
+     716
+    ],
+    [
+     910,
+     7,
+     700
+    ],
+    [
+     935,
+     5.3,
+     670
+    ],
+    [
+     920,
+     3.5,
+     614
+    ]
+   ],
+   "near": 3.5,
+   "far": 75,
+   "level": 0.5
+  },
+  {
+   "name": "the fall on the mountain",
+   "clip": "falls",
+   "at": [
+    [
+     520,
+     130,
+     818
+    ]
+   ],
+   "near": 60,
+   "far": 900,
+   "steep": 1.1,
+   "level": 0.45
+  },
+  {
+   "name": "doves in the wood",
+   "clip": "dove",
+   "at": [
+    [
+     1222,
+     18,
+     925
+    ],
+    [
+     1160,
+     20,
+     860
+    ],
+    [
+     1100,
+     22,
+     730
+    ],
+    [
+     985,
+     20,
+     690
+    ],
+    [
+     920,
+     20,
+     690
+    ]
+   ],
+   "every": 9,
+   "loose": 0.9,
+   "near": 9,
+   "far": 110,
+   "level": 0.32,
+   "hours": [
+    [
+     5,
+     0.3
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     18.6,
+     0.8
+    ],
+    [
+     19.6,
+     0
+    ]
+   ],
+   "pitch": [
+    0.94,
+    1.05
+   ]
+  },
+  {
+   "name": "crickets after dusk",
+   "clip": "cricket",
+   "at": [
+    [
+     1240,
+     5,
+     905
+    ],
+    [
+     1200,
+     12,
+     925
+    ],
+    [
+     1165,
+     20,
+     890
+    ],
+    [
+     1150,
+     17,
+     800
+    ],
+    [
+     1060,
+     12,
+     712
+    ],
+    [
+     960,
+     8,
+     695
+    ]
+   ],
+   "near": 7,
+   "far": 70,
+   "level": 0.22,
+   "hours": [
+    [
+     17.4,
+     0
+    ],
+    [
+     18.4,
+     0.8
+    ],
+    [
+     19.5,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "the sea below the bends",
+   "clip": "shore",
+   "line": [
+    [
+     1225,
+     0.3,
+     972
+    ],
+    [
+     1180,
+     0.3,
+     985
+    ],
+    [
+     1130,
+     0.3,
+     978
+    ]
+   ],
+   "near": 8,
+   "far": 110,
+   "level": 0.3
+  },
+  {
+   "name": "wind over the top",
+   "clip": "wind",
+   "at": [
+    [
+     1168,
+     28,
+     911
+    ]
+   ],
+   "near": 8,
+   "far": 70,
+   "wind": true,
+   "level": 0.22
+  }
+ ]
+}

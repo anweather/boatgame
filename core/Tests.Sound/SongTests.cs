@@ -1,5 +1,6 @@
 // The old song and its clips (#1628): the tune's own rules (sixteen bars, its scale, the home note on the last word alone, the one note heard once), the words the notes carry, every voice on its notes and never a machine's even pitch, four rowers who do not start together, and each clip as long as it says, at the top level, never silent or broken, the same every time, and asked for only behind -song.
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
@@ -83,6 +84,26 @@ public class SongTests
     public void EveryClipIsAsLongAsItSaysAndNeverBroken()
     {
         foreach (var r in SongRecipes.All) Whole(r);
+    }
+
+    [Test]
+    public void NoMadeLineOfTheOldSongIsTooLoudForItsClip()
+    {
+        for (int line = 0; line < 4; line++)
+        {
+            var made = new List<(string what, SungLine line)> { ("the fire", new SungLine { line = line, how = SungAs.TheFire }), ("a breath", new SungLine { line = line, how = SungAs.BreathOnly }) };
+            foreach (int seed in new[] { 1631, 1662, 1693, 1724, 1755 })
+                foreach (bool old in new[] { false, true })
+                    foreach (var how in new[] { SungAs.Alone, SungAs.Hummed })
+                        made.Add(($"{how} {seed}{(old ? " old" : "")}", new SungLine { line = line, how = how, mouth = HumMouth.Of(seed, seed % 2 == 0, seed == 1693, old), old = old, child = seed == 1693 }));
+            foreach (var (what, one) in made)
+            {
+                float peak = SungLines.PeakOf(SungLines.Of(one));
+                TestContext.Out?.WriteLine($"line {line}, {what}: {peak:0.00}");
+                Assert.LessOrEqual(peak, SungLines.Peak + 1e-4f, $"line {line}, {what}");
+                Assert.Greater(peak, 0.02f, $"line {line}, {what}, is heard");
+            }
+        }
     }
 
     static void Whole(SoundRecipe r)

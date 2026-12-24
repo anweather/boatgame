@@ -71,4 +71,39 @@ public class WhirlpoolSignsTests
         Assert.That(new Vector2(places[1].x, places[1].y), Is.EqualTo(ahead.centre));
         Assert.That(places[2], Is.EqualTo(Vector4.zero));
     }
+
+    [Test]
+    public void TheRoarComesFromTheWhirlpoolAtEveryHourAndAcrossTheSeam()
+    {
+        foreach (float x in new[] { 500f, World.East - 100f, World.West + 100f })
+            for (int hour = 0; hour < 12; hour++)
+            {
+                float turn = hour * 30f * Mathf.Deg2Rad;
+                var ear = new Vector2(x, -300f);
+                var middle = ear + new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * 400f;
+                var pool = new Whirlpool { centre = World.Wrap(middle), phase = 0.25f };
+                var farther = new Whirlpool { centre = World.Wrap(ear - (middle - ear) * 1.5f), phase = 0.25f };
+                double peak = pool.NextPeak(0.0);
+                var waters = new WhirlpoolWaters(farther, pool);
+                float heard = waters.Heard(ear, peak, out var from);
+                Assert.That(heard, Is.EqualTo(waters.Heard(ear, peak)));
+                Assert.That(heard, Is.EqualTo(pool.Heard(World.Distance(pool.centre, ear), peak)));
+                var at = HeardFrom.Place(new Vector3(ear.x, 2f, ear.y), new Vector3(from.x, 0f, from.y));
+                float bearing = Mathf.Atan2(at.x - ear.x, at.z - ear.y) * Mathf.Rad2Deg;
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(bearing, hour * 30f)), Is.LessThan(0.1f), $"{hour} o'clock from x {x}");
+            }
+    }
+
+    [Test]
+    public void OfTwoAsLoudTheNearerIsHeardFromWhicheverComesFirst()
+    {
+        var near = new Whirlpool { centre = new Vector2(100f, 0f), phase = 0.25f };
+        var far = new Whirlpool { centre = new Vector2(-200f, 0f), phase = 0.25f };
+        double peak = near.NextPeak(0.0);
+        foreach (var waters in new[] { new WhirlpoolWaters(near, far), new WhirlpoolWaters(far, near) })
+        {
+            waters.Heard(Vector2.zero, peak, out var from);
+            Assert.That(from, Is.EqualTo(near.centre));
+        }
+    }
 }

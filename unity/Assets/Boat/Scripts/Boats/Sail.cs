@@ -40,6 +40,10 @@ public class Sail
 
     public void Show(float boom) => Boom = boom;
 
+    public float HeardHaul;
+
+    public float Haul(bool runElsewhere) => runElsewhere ? HeardHaul : Force.magnitude;
+
     public bool Split { get; private set; }
     float wholeArea;
 
