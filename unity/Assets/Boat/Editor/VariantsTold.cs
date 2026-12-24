@@ -12,6 +12,7 @@ public class VariantsTold : IPreprocessShaders
 
     static readonly Dictionary<string, Dictionary<string, int>> passes = new();
     static readonly Dictionary<string, int> forms = new();
+    static readonly SortedSet<string> forMany = new(System.StringComparer.Ordinal);
 
     public int callbackOrder => 10000;
 
@@ -19,6 +20,7 @@ public class VariantsTold : IPreprocessShaders
     {
         passes.Clear();
         forms.Clear();
+        forMany.Clear();
     }
 
     public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> variants)
@@ -29,9 +31,12 @@ public class VariantsTold : IPreprocessShaders
         forms[at] = forms.GetValueOrDefault(at) + variants.Count;
         foreach (var variant in variants)
             foreach (var keyword in variant.shaderKeywordSet.GetShaderKeywords())
+            {
                 by[keyword.name] = by.GetValueOrDefault(keyword.name) + 1;
+                if (keyword.name == "INSTANCING_ON") forMany.Add(shader.name);
+            }
     }
 
-    public static void Write(string path) => File.WriteAllLines(path, forms.Where(f => f.Value >= FewestTold).OrderByDescending(f => f.Value)
-        .Select(f => $"{f.Key}: {f.Value} forms; {string.Join(", ", passes[f.Key].OrderByDescending(k => k.Value).ThenBy(k => k.Key).Select(k => $"{k.Key} {k.Value}"))}"));
+    public static void Write(string path) => File.WriteAllLines(path, new[] { "In one draw for many: " + string.Join(", ", forMany) }.Concat(forms.Where(f => f.Value >= FewestTold).OrderByDescending(f => f.Value)
+        .Select(f => $"{f.Key}: {f.Value} forms; {string.Join(", ", passes[f.Key].OrderByDescending(k => k.Value).ThenBy(k => k.Key).Select(k => $"{k.Key} {k.Value}"))}")));
 }

@@ -10,6 +10,9 @@ import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 import { putIn, said } from './licences.mjs';
 import { bareTheBuild } from '../lib/pdb-paths.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { lacking, shadersForMany } from '../lib/many-in-one-draw.mjs';
 
 const usage = `node tools/make/build.mjs [--single-looks]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all`;
@@ -48,6 +51,11 @@ try {
   if (looks) console.log(looks);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
+  const forms = path.join(root, 'unity', 'Builds', `shader-forms-${here.name.toLowerCase()}.txt`), unseen = existsSync(forms) ? lacking(readFileSync(forms, 'utf8'), shadersForMany(root)) : null;
+  if (unseen?.length) {
+    console.log(`the build cannot draw what ${unseen.join(' and ')} draw${unseen.length === 1 ? 's' : ''} many at once, and it would not be there: tools/lib/many-in-one-draw.mjs`);
+    process.exit(1);
+  }
   writeStamp(here.folder, stamp);
   if (process.platform === 'win32') console.log(`the place they were made at taken out of ${bareTheBuild(here.folder)} of the game's compiled files`);
   console.log(said(putIn(here.folder)));
