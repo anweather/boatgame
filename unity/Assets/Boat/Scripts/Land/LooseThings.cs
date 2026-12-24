@@ -534,7 +534,7 @@ public partial class LooseThings : MonoBehaviour
                 {
                     t.RainNext = GameClock.Now + Torches.RainLooks;
                     var l = sky.WeatherAt(new Vector2(head.x, head.z));
-                    t.Rain = Mathf.Max(l.Rain, l.rainSheet);
+                    t.Rain = Mathf.Max(FallingWaterStep.WetAt(head), Mathf.Max(l.Rain, l.rainSheet));
                 }
                 t.Flame = Torches.Rained(t.Flame, t.Rain, GameClock.Step);
                 if (t.Flame <= 0f) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} died in the rain ({1:0.00}) at {2:0.0} s of the world's clock", x.Id, t.Rain, GameClock.World));

@@ -134,6 +134,7 @@
     <GameModuleFile Include="$(Game)LandPlan/DoorRockSwitch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnRocks.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FallingWater.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FarGround.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                               Module="landplan" />
@@ -753,6 +754,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Embankment.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorArch.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorFall.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorWind.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/EveningDoorIsle.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Fields.cs"                                Module="islandmaker" />
@@ -814,6 +816,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/CapTownIsle.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CliffsAnswered.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CliffsKept.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/DoorFallWater.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/EveningDoorHanded.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/HomeLaneFilled.cs"                        Module="islandmaker" />
@@ -1124,6 +1127,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffsStep.cs"                           Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/FallingWaterStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/FlaxStepMade.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundLookStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundStepMade.cs"                       Module="land" />

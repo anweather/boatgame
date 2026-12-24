@@ -43,7 +43,9 @@ public sealed class DoorBody : IRockBody
 
     static float Coast(Vector3 p) => Mathf.Max(Mathf.Clamp01((Mathf.Abs(p.z - DoorIsland.DoorNorth) - 92f) / 26f), Mathf.Clamp01((p.x + 200f) / 16f));
 
-    float Free(Vector3 p) => Mathf.Clamp01(field.big.Rocky(p.x, p.z) / 9f) * Mathf.Clamp01((field.big.Kept(p.x, p.z) - 1f) / 10f + (p.y < field.big.Height(p.x, p.z) - 14f ? 1f : 0f));
+    float Rocky(Vector3 p) => field.big.Rocky(p.x, p.z) is var r && r < 9f && p.y > DoorFall.Floor ? r + (9f - r) * DoorFallCarved.InWall(p) : r;
+
+    float Free(Vector3 p) => Mathf.Clamp01(Rocky(p) / 9f) * Mathf.Clamp01((field.big.Kept(p.x, p.z) - 1f) / 10f + (p.y < field.big.Height(p.x, p.z) - 14f ? 1f : 0f));
 
     float Crumbles(Vector3 p) => DoorBig.Of(lip, p.x, p.z) is var top && top < 24f ? 0f : Mathf.Clamp01((p.y - top + 17f) / 15f);
 
@@ -204,14 +206,14 @@ public sealed class DoorBody : IRockBody
         }
         float f = Mathf.Lerp(side, ends, c.endOn);
         if (k.set == ColumnSet.Tangle && c.facesUp > 0f) f = Mathf.Lerp(f, here + 0.3f * u * v, c.facesUp);
-        if (k.set == ColumnSet.Coast && field.big.Rocky(p.x, p.z) is var r0 && r0 < 7f) f = Mathf.Lerp(field.Old(p), f, Mathf.Clamp01((r0 - 1f) / 6f));
+        if (k.set == ColumnSet.Coast && Rocky(p) is var r0 && r0 < 7f) f = Mathf.Lerp(field.Old(p), f, Mathf.Clamp01((r0 - 1f) / 6f));
         if (p.y < StubsUnder && k.set == ColumnSet.Coast && middle < StubsReach && middle > -1f) f = Mathf.Min(f, Shelf(c, p, axis, middle, end));
         if (p.y < StubsUnder && k.set == ColumnSet.Leg && middle < StubsReach + 2f)
         {
             if (c.plain) u = RockColumns.Own(RockColumns.At(c.frame, q), 0);
             f = Mathf.Min(f, Stub(c, p, axis, middle, end, bi, bj, u));
         }
-        return f;
+        return Mathf.Max(f, caves.Hollow(p));
     }
 
     public bool Columned(Vector3 p) => RockColumns.FrameAt(p).set != ColumnSet.Tangle;
@@ -275,7 +277,7 @@ public sealed class DoorBody : IRockBody
 
     float Dips(Vector3 p)
     {
-        float r = field.big.Rocky(p.x, p.z);
+        float r = Rocky(p);
         return r > 3f ? 0f : Mathf.Max(0f, -r) * 0.42f - 0.3f * Mathf.Clamp01((3f - r) * 0.5f);
     }
 
@@ -291,7 +293,7 @@ public sealed class DoorBody : IRockBody
         float cloth = Cloth(p);
         if (cloth < -BigLump) return true;
         if (cloth > ProudestLean && p.y > StubsUnder) return false;
-        if (field.big.Rocky(p.x, p.z) < BuriesGround && p.y < field.big.Height(p.x, p.z) - 0.3f && Opened(p) < -2f && caves.Hollow(p) < 0f) return true;
+        if (Rocky(p) < BuriesGround && p.y < field.big.Height(p.x, p.z) - 0.3f && Opened(p) < -2f && caves.Hollow(p) < 0f) return true;
         var c = Thrown(p);
         if (hold != null && hold.drums.Count > 0 && hold.drums.Contains(BlockOf(c, p))) return false;
         if (Lumped(c, p)) return cloth + Dips(p) < SmallLump && There(p, out _, out _) && field.Old(p) + Dips(p) < 1.2f;

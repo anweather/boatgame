@@ -28,6 +28,7 @@ const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|prop
 const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn']];
 
 const sprayKinds = { 'spray-round': [], 'spray-torn': ['-D', '_TORN=1'], 'spray-mist': ['-D', '_MIST=1'] };
+const fallsKinds = { 'falls-strands': [], 'falls-mist': ['-D', '_MIST=1'], 'falls-pool': ['-D', '_POOL=1'] };
 export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
 
 export function compiled(t, keyword) {
@@ -80,6 +81,13 @@ export function compiled(t, keyword) {
     dxc(join(out, 'spray-pass.hlsl'), 'vs', 'BenchVert', `${name}.vert.spv`, defines);
     dxc(join(out, 'spray-pass.hlsl'), 'ps', spray.fragment, `${name}.frag.spv`, defines);
     reflects[name] = reflect(`${name}.vert.spv`);
+  }
+  const landShaders = join(scripts, 'Land/Shaders'), falls = passProgram(readFileSync(join(landShaders, 'FallingWater.shader'), 'utf8'), 0);
+  writeFileSync(join(out, 'falls-pass.hlsl'), `${falls.text}\n${readFileSync(join(here, 'falls.hlsl'), 'utf8')}`);
+  for (const [name, defines] of Object.entries(fallsKinds)) {
+    dxc(join(out, 'falls-pass.hlsl'), 'vs', 'BenchVert', `${name}.vert.spv`, [...defines, '-I', landShaders]);
+    dxc(join(out, 'falls-pass.hlsl'), 'ps', falls.fragment, `${name}.frag.spv`, [...defines, '-I', landShaders]);
+    reflects[name] = reflect(`${name}.frag.spv`);
   }
   const wake = passProgram(readFileSync(join(seaShaders, 'Wake.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'wake-pass.hlsl'), wake.text);
@@ -259,7 +267,15 @@ function landOf(seq, v, sun, eye, forward) {
       seq.step('landcast.vert.spv', 'landcast', reflects.landcast, { globals: { _LandCastClip: seen.clip }, outputs: ['-'], depth: `landcast${name}`, draw });
     }
   };
-  return { globals, draw, cast, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
+  for (const name of Object.keys(land.falls ?? {})) {
+    for (const file of ['vertices', 'triangles']) linkSync(join(v.land, `falls-${name}-${file}.bin`), join(seq.folder, `falls-${name}-${file}.bin`));
+    seq.lines.push(`mesh falls-${name} falls-${name}-vertices.bin falls-${name}-triangles.bin 3,3,4,4`);
+  }
+  const falls = (reflects, g, into, deep) => {
+    const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: land.fallsFacing, unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
+    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe' }, mix: true });
+  };
+  return { globals, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
 }
 
 function stoodByTheLand(v) {
@@ -391,6 +407,7 @@ export function draw(v) {
     });
     for (const [mesh, count, ground] of [['raft', raft, 0], ['bed', bed, 1]])
       if (count) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: ground }, outputs: ['lit'], depth: 'deep', draw: { mesh, count } });
+    land?.falls(reflects, g, 'lit', 'deep');
     const cs = readFileSync(join(seaShaders, '../Spray.cs'), 'utf8'), fade = sprayFades(cs, existsSync(join(seaShaders, '../SprayTorn.cs')) ? readFileSync(join(seaShaders, '../SprayTorn.cs'), 'utf8') : '');
     for (const { name, count } of sea.spray ?? []) {
       const kind = { puffs: 'spray-torn', veils: 'spray-torn', mist: 'spray-mist' }[name] ?? 'spray-round';
