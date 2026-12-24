@@ -57,7 +57,7 @@ public class RockColumnsTests
     }
 
     [Test]
-    public void TheCoastLeansAnotherWayFromBayToBayAndNeverFar()
+    public void TheCoastLeansAnotherWayFromBayToBayAndAlmostNotAtAll()
     {
         var bays = new Dictionary<int, Vector3>();
         for (int k = 0; k < 6000; k++)
@@ -67,11 +67,11 @@ public class RockColumnsTests
             var f = RockColumns.FrameAt(p);
             if (f.set != ColumnSet.Coast) continue;
             bays[f.clump] = f.along;
-            Assert.That(f.along.y, Is.GreaterThan(0.72f));
+            Assert.That(f.along.y, Is.GreaterThan(0.96f));
             Assert.That(Mathf.Abs(Vector3.Dot(f.along, f.across)) + Mathf.Abs(Vector3.Dot(f.along, f.aside)), Is.LessThan(1e-4f));
         }
         Assert.That(bays.Count, Is.GreaterThan(12));
-        Assert.That(bays.Values.Average(a => bays.Values.Average(b => Vector3.Dot(a, b))), Is.LessThan(0.985f));
+        Assert.That(bays.Values.Average(a => bays.Values.Average(b => Vector3.Dot(a, b))), Is.LessThan(0.9985f));
     }
 
     static string Read(string file)

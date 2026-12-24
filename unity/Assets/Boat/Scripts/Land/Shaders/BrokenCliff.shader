@@ -147,7 +147,11 @@ Shader "Boat/Broken Cliff"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
+                colour = DulledFar(colour, p, 0.0);
+                #ifdef _ROCK_COLUMNS
+                colour = ColumnSprayed(colour, FarHaze(p - _WorldSpaceCameraPos), at.y, length(p - _WorldSpaceCameraPos));
+                #endif
+                return half4(Aired(colour, p), 1.0);
             }
             ENDHLSL
         }

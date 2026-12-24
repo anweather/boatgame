@@ -20,6 +20,7 @@ public sealed class IslandShape
     public SiteGround site;
     public Hinterland hinterland;
     public KeptLand kept;
+    public WindClipped clipped;
 
     public IslandShape(IslandRecipe recipe)
     {

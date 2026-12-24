@@ -97,7 +97,11 @@ public static class E1660Program
                 close[k] = near ? bake.Kept(args[1], tiles[k].i, tiles[k].j, step, true) : rough[k];
             });
             Say($"skinned, {rough.Sum(p => (long)p.look.Length)} triangles, {bake.caves.Count} caves");
-            File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), new DoorLight(close, rough, broadly, Say).Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
+            var drafted = new DoorLight(close, rough, broadly, Say);
+            var bare = DoorRock.Of(drafted.Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
+            var blocks = new DoorLaid(DoorStanding.Bed(bare, EveningDoorHanded.Read(Given("--isle", "unity/Assets/StreamingAssets/EveningDoor"), bare))).Lay(DoorBlocks.Of(field, bake.heaps).Where(p => p.at.x < (upTo + 1f) * DoorBake.Tile), Clear(bake));
+            Say($"{blocks.Count} great blocks at the foot");
+            File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), drafted.Packed(field.big, blocks, bake.scars.found.all));
             return 0;
         }
         if (Given("--hold", "1") == "1") bake.Hold(Path.Combine(args[1], "cubes.bin"), tiles, Say);
@@ -178,10 +182,14 @@ public static class E1660Program
 
     const int Stones = 16100, MostRounds = 24;
 
+    static Func<RockPiece, Vector3, bool> Clear(DoorBake bake) => (p, at) => bake.MayLie(p, at) && at.y + 0.6f * p.round > 1f;
+
     static List<RockPiece> Laid(DoorBake bake, List<(int i, int j)> tiles, DoorPiece[] all, DoorRock rock, string folder)
     {
         var bed = new DoorLaid(DoorStanding.Bed(rock, EveningDoorHanded.Read(folder, rock)));
-        var laid = bed.Lay(all.SelectMany(p => p.stones), bake.MayLie);
+        var laid = bed.Lay(DoorBlocks.Of(bake.field, bake.heaps), Clear(bake));
+        Say($"{laid.Count} great blocks at the foot, the largest {laid.Select(p => p.volume).DefaultIfEmpty().Max():0} m3");
+        laid.AddRange(bed.Lay(all.SelectMany(p => p.stones), bake.MayLie));
         laid.AddRange(bed.Lay(bake.scars.Strewn(), bake.MayLie, true));
         int fallen = laid.Count;
         for (int round = 0; round < MostRounds && laid.Count < Stones; round++) laid.AddRange(bed.Lay(bake.Strewn(tiles, round), bake.MayLie).Take(Stones - laid.Count));

@@ -57,8 +57,8 @@ public sealed class DoorLaid
         }
         var rest = new StoneRest(bed);
         int i = Mathf.FloorToInt(p.at.x / Wide), k = Mathf.FloorToInt(p.at.z / Wide);
-        for (int c = 0; c < 9; c++)
-            if (near.TryGetValue((i + c % 3 - 1, k + c / 3 - 1), out var some))
+        for (int c = 0; c < 25; c++)
+            if (near.TryGetValue((i + c % 5 - 2, k + c / 5 - 2), out var some))
                 foreach (var o in some)
                     if (new Vector2(o.at.x - s.at.x, o.at.z - s.at.z).magnitude < o.round + 6f * s.round) rest.near.Add(o);
         return !rest.Rest(s, 0.4f + 0.5f * s.round) || !AsKept(s, rest) ? "found no rest" : s.at.y < Sea ? "sank" : !mayLie(p, s.at) ? "in the way" : Lies;

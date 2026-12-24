@@ -49,6 +49,7 @@ public sealed class LandDrawn
         Grounds();
         if (rock == null) Vault();
         else Rocks();
+        if (rock != null && !with.Contains("still")) Moving(with);
         Waters();
         Grows();
         if (ship) Ship(with);
@@ -140,6 +141,49 @@ public sealed class LandDrawn
             {
                 Vector3 a = s.at + s.turn * corners[faces[t]] * s.size, b = s.at + s.turn * corners[faces[t + 1]] * s.size, c = s.at + s.turn * corners[faces[t + 2]] * s.size, n = Vector3.Cross(b - a, c - a).normalized;
                 Face(Vertex(a, n, look, Rock), Vertex(b, n, look, Rock), Vertex(c, n, look, Rock));
+            }
+        }
+    }
+
+    void Moving(string with)
+    {
+        const float Clock = 1234f;
+        var wind = new Vector3(3.2f, 0f, 2.1f);
+        foreach (var word in with.Split(' '))
+            if (word.StartsWith("wind:")) wind = Array.ConvertAll(word.Substring(5).Split(','), s => float.Parse(s, CultureInfo.InvariantCulture)) is var n ? new Vector3(n[0], 0f, n[1]) : wind;
+        var wings = new Vector3[4];
+        var white = Packed(new Color(0.8f, 0.8f, 0.77f));
+        if ((eye - Vector3.zero).magnitude < CliffBirds.ShownWithin && !with.Contains("nobirds"))
+            foreach (var b in CliffBirds.Of(rock))
+            {
+                CliffBirds.Wings(b, Clock, eye, wings);
+                int first = vertices.Count / 8;
+                foreach (var w in wings) Vertex(w, Vector3.up, white, Plain);
+                Face(first, first + 1, first + 2);
+                Face(first, first + 2, first + 3);
+            }
+        foreach (var t in BlownFalls.Threads)
+        {
+            var outward = new Vector3(t.outward.x, 0f, t.outward.y);
+            int before = -1;
+            foreach (var r in BlownFalls.Fallen(rock, t))
+            {
+                var at = r.at + BlownFalls.Carried(wind, outward, r.age);
+                float left = BlownFalls.Left(wind.magnitude, r.age), wide = BlownFalls.Narrow + BlownFalls.Widens * r.age;
+                var across = Vector3.Cross(Vector3.up, eye - at).normalized * wide;
+                int first = Vertex(at - across, outward, 1.98f - 0.98f * left, Falling);
+                Vertex(at, outward, 1f + 0.7f * (1f - left), Falling);
+                Vertex(at + across, outward, 1.98f - 0.98f * left, Falling);
+                if (before >= 0)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        Face(before + k, first + k, before + k + 1);
+                        Face(before + k + 1, first + k, first + k + 1);
+                    }
+                before = left > 0.02f ? first : -1;
+                if (r.strikes && left > 0.1f)
+                    for (int k = 0; k < (r.age > 2f ? 7 : 3); k++) Puff(at + new Vector3(Shaping.Unit(k, first, 1741) - 0.5f, 0.6f * Shaping.Unit(k, first, 1742), Shaping.Unit(k, first, 1743) - 0.5f) * (1.5f + 1.4f * r.age), 0.8f + 0.7f * r.age, Mist, 0.6f * left);
+                else if (r.age > 1.6f && (first / 3 & 1) == 0) Puff(at + wind * (1.6f * Shaping.Unit(first, 3, 1744)), 1.4f + 1.3f * r.age, Mist, 0.42f * Mathf.Clamp01(wind.magnitude * r.age / BlownFalls.HoldsFor));
             }
         }
     }
@@ -555,6 +599,7 @@ public sealed class LandDrawn
                     for (int a = 0; a < Each; a++) sum += land.heights[(j * Each + b) * SongIsland.Cells + i * Each + a];
                 beds[j * BedCells + i] = sum / (Each * Each);
             }
+        if (rock != null) beds = RockShoals.Laid(beds, BedCells, SongIsland.Cell * Each, SongIsland.HalfSide, rock);
         var (cells, ways) = ShoreField.Make(beds, BedCells, SongIsland.Cell * Each, true);
         Raw(Path.Combine(folder, "bed.f32"), Laid(cells));
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));

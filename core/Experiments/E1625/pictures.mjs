@@ -74,6 +74,11 @@ export const views = {
     sixgrey: { eye: [-960, 6.1, -40], at: [-330, 104, 0], fov: 44, hour: 13, with: 'afloat', weather: 'humidity=0.8,overcast=0.8,mid=0.6' },
     morning: { eye: [203, 1.7, -4], at: [-240, 92, 40], fov: 60, hour: 8, with: 'afloat' },
     halfway: { eye: [-229, 1.7, -239], at: [-300, 170, 80], fov: 70, hour: 11, with: '' },
+    nine: { eye: [-1260, 2.3, -40], at: [-330, 96, 0], fov: 40, hour: 15.6, with: 'afloat' },
+    three00: { eye: [-660, 2.3, -30], at: [-330, 74, 0], fov: 64, hour: 15.6, with: 'afloat' },
+    sixty: { eye: [-436, 2.3, -52], at: [-366, 36, -96], fov: 72, hour: 15.6, with: 'afloat' },
+    floor: { eye: [-312, 2.3, -11], at: [-296, 60, -44], fov: 84, hour: 15.6, with: 'afloat' },
+    village: { eye: [331, 5.2, -24], at: [-300, 62, -8], fov: 62, hour: 17.76, with: 'day:24' },
     causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },
   levels: {

@@ -187,6 +187,7 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
         color = rock.colour * (SampleSH(bent) * open + sun * saturate(dot(bent, toSun)) * saturate(dot(n, toSun) * 6.0) * seen + bounce * lerp(0.4, 1.0, lies) * half3(0.55, 0.47, 0.38) + FireLight(p, bent));
         float glance = pow(1.0 - saturate(dot(bent, v)), 5.0);
         color += rock.wet * ((0.02 + 0.16 * glance) * SampleSH(reflect(-v, n)) + sun * seen * 0.05 * pow(saturate(dot(n, normalize(toSun + v))), 24.0));
+        if (kind < 9.5) color = ColumnSprayed(color, FarHaze(-toEye), p.y, away);
         return float4(AiredToward(color, p), 1.0);
     }
     if (kind > 7.5)

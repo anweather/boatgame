@@ -78,6 +78,8 @@ public sealed class DoorBig
 
     public static float FlowTop(int flow, Vector2 p) => LavaFlows.TopOf(flow, p.x, p.y - RockColumns.North);
 
+    public static float SoftAtTheSea(Vector2 p) => Mathf.Clamp01(1.5f - Mathf.Abs(FlowTop(0, p) - 0.6f) / 4f);
+
     static float LedgeWide(int flow, Vector2 p)
     {
         float own = 0.5f + 0.5f * Shaping.Noise(p.x / 71f + 3.1f * flow, p.y / 71f - 1.7f * flow, 1740), ribs = Shaping.Noise(p.x / 19f, p.y / 19f, 1741) + 0.5f * Shaping.Noise(p.x / 9f, p.y / 9f, 1742 + flow);
