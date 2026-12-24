@@ -63,6 +63,7 @@ public static class Program
             Save("hull-" + name, "hull", $"water along the hull at {through} m/s", new Track(Long).Loop(hull, SeaRecipes.HullLoud(through) * SeaVolume, SeaRecipes.HullPitch(through)));
 
         Save("motor", "motor", "a motor at 0.6 throttle, 3 m/s", new Track(8f).Loop(SeaRecipes.Motor.Looped(), (0.25f + 0.45f * 0.6f) * SeaVolume, 0.55f + 0.6f * 0.6f + 0.02f * 3f));
+        Save("stone-drags", "anchor", "a stone dragging over the bed, heard at the bow", new Track(16f).Loop(DeedRecipes.StoneDrags.Looped(), DeedRecipes.DragLevel, 1.1f));
         Save("mast-creak", "creak", "a mast strained full", new Track(16f).Loop(SeaRecipes.CreakPlayed.Looped(), 0.5f * SeaVolume, 1.1f));
         Save("whirlpool", "whirlpool", "a whirlpool at full hearing", new Track(Long).Loop(SeaRecipes.Whirlpool.Looped(), SeaRecipes.RoarTop * SeaVolume, 1.05f));
 
@@ -130,8 +131,8 @@ public static class Program
         var run = WorldRecipes.SurfRun.Looped();
         foreach (var (name, h0) in new[] { ("calm", 0.5f), ("swell", 2f) })
         {
-            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t, SurfPeriod))), 0.08, Long);
-            var running = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t, SurfPeriod)), 0.08, Long);
+            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t, SurfPeriod, NewSounds.Recorded))), 0.08, Long);
+            var running = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t, SurfPeriod, NewSounds.On)), 0.08, Long);
             Save("surf-" + name, "surf", $"surf breaking on a shore, waves {h0} m, every {SurfPeriod} s, heard from near",
                 NewSounds.Recorded ? new Track(Long).Loop(surf, loud, _ => RecordedParts.Pitch(SurfHeard.Pitch(h0)))
                     : new Track(Long).Loop(surf, loud, _ => SurfHeard.Pitch(h0)).Loop(run, running, t => SurfHeard.Pitch(h0) * SurfHeard.RunPitch(Behind(t, SurfPeriod))));

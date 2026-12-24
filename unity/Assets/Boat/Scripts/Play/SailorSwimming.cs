@@ -2,9 +2,9 @@ using UnityEngine;
 
 public partial class Sailor
 {
-    void SwimStep(Vector2 move, float dt, float water, float depth, Vector3 flow, Vector3 step)
+    void SwimStep(Vector2 move, float dt, float water, float depth, Vector3 flow, Vector3 steady, Vector3 step)
     {
-        OwnSwim.Drifts(Numbers, own, flow, dt);
+        OwnSwim.Drifts(Numbers, own, flow, steady, dt);
         var skull = at + Vector3.up * standHeight;
         int near = Physics.OverlapSphereNonAlloc(skull, OwnSwim.HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < near; i++)

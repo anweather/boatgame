@@ -61,6 +61,7 @@ public interface ILandBoat
     void SetSails(float set);
     void Fit(SailCloth cloth);
     void TakeInAnchors();
+    void LieToHerStone(float line);
     void ShowTie(Bollard post, float length);
     Vector3 Floating(ISeaLevel sea, Vector3 at);
     Quaternion Level(ISeaLevel sea, Vector3 at, Quaternion turned);

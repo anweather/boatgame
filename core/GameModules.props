@@ -1220,6 +1220,7 @@
     <GameModuleFile Include="$(Game)Life/Whales/WhalesSwitch.cs"                          Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                      Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/AnchorSign.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Berth.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Bilge.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                    Module="boats" />
@@ -1243,6 +1244,7 @@
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                        Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                     Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftAshore.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                    Module="boats" />

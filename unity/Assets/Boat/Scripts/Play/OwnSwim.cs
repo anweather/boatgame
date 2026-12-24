@@ -22,7 +22,7 @@ public static class OwnSwim
         return s.swimming == was ? Now.AsBefore : fell ? Now.FellIn : was ? Now.Stands : Now.Swims;
     }
 
-    public static void Drifts(BodyNumbers n, BodyState s, Vector3 flow, float dt) => s.at += SailorDeeds.Drifted(flow, n.waterCarries, dt, s.under);
+    public static void Drifts(BodyNumbers n, BodyState s, Vector3 flow, Vector3 steady, float dt) => s.at += SailorDeeds.Drifted(flow, steady, n.waterCarries, dt, s.under);
 
     public static void PushedOffBy(BodyState s, Vector3 off, float dt)
     {

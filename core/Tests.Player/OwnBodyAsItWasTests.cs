@@ -349,7 +349,7 @@ public class OwnBodyAsItWasTests
                     bool sinking = dice.One(30);
                     s.moving = 0.4f;
                     was.Swim(step, flow, hulls, roof, pitch, forward, water, water - bed, sinking, 0.4f, dt);
-                    OwnSwim.Drifts(n, s, flow, dt);
+                    OwnSwim.Drifts(n, s, flow, Vector3.zero, dt);
                     foreach (var off in hulls) OwnSwim.PushedOffBy(s, off, dt);
                     float eye = OwnSwim.Sinks(n, s, pitch, forward, water, water - bed, sinking, -1f, dt);
                     Same(eye, was.Swimming ? s.floatAt + 0.16f - s.under : eye, "the eye");

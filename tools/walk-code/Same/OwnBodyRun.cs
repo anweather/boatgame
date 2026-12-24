@@ -59,7 +59,7 @@ public static class OwnBodyRun
             if (s.swimming)
             {
                 var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = new Vector3(0.6f, 0f, 0.8f), strokesHard = i % 200 > 100, hauls = 1f, going = 1f, crouches = 1f, depth = water - bed }, dt);
-                OwnSwim.Drifts(n, s, new Vector3(0.2f, 0f, -0.1f), dt);
+                OwnSwim.Drifts(n, s, new Vector3(0.2f, 0f, -0.1f), Vector3.zero, dt);
                 if (i % 37 == 0) OwnSwim.PushedOffBy(s, new Vector3(0.1f, -0.2f, 0.05f), dt);
                 all.Add(OwnSwim.Sinks(n, s, pitch, 1f, water, water - bed, false, -1f, dt));
                 if (i % 300 == 200) OwnSwim.RoofAt(s, 0.2f);

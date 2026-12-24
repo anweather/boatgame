@@ -10,6 +10,7 @@ public class SeaCurrentDriftTests
         var sea = new OpenSea(new SeaWaves()) { currents = new SeaCurrentWaters(currents) };
         var way = currents.At(at).normalized;
         var boat = new CoreBoat(d, sea, new Vector3(at.x, 0f, at.y), bowTheCurrentsWay ? Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg : 0f);
+        boat.step.SetAll(0f);
         boat.LayOnSea();
         int minute = Mathf.RoundToInt(60f / CoreBody.PhysicsStep);
         for (int i = 0; i < minute; i++) boat.Tick();

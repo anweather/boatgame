@@ -16,6 +16,7 @@ BoatPlan/PlayerBlows.cs
 BoatPlan/SailCloth.cs
 BoatPlan/Stowage.cs
 Boats/Anchor.cs
+Boats/AnchorSign.cs
 Boats/Berth.cs
 Boats/Bilge.cs
 Boats/BoatFittings.cs
@@ -382,6 +383,7 @@ Sound/LoopPitch.cs
 Sound/Muffle.cs
 Sound/SongPlayers.cs
 Sound/SungVoice.cs
+Sound/SurfHeard.cs
 Sound/WhaleRecipes.cs
 Sound/WoodRecipes.cs
 Strike/LightningStrike.cs

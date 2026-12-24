@@ -150,7 +150,7 @@ public partial class Sailor
         bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
         nextGround = OwnWalk.Goes(Numbers, own, step, next, ground, nextGround, walled, move, dt);
         if (!Swimming) return WalkStep(dt, water, depth, nextGround, step);
-        SwimStep(move, dt, water, depth, flow, step);
+        SwimStep(move, dt, water, depth, flow, theSea.SteadyFlow(at), step);
         return false;
     }
 

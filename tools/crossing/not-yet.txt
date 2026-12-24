@@ -927,7 +927,6 @@ Sound/SeaRecipes.cs
 Sound/SongRecipes.cs
 Sound/StormHeard.cs
 Sound/SungLines.cs
-Sound/SurfHeard.cs
 Sound/TownHearing.cs
 Sound/WorldRecipes.cs
 Strike/MeteorStrike.cs

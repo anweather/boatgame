@@ -13,6 +13,7 @@ public sealed class CoreBoat
     public readonly Vector3 dryCentre, dryInertia;
     public Vector3 wind;
     public System.Func<Vector3, Vector3> windAt;
+    public System.Func<Vector2, float> bedAt = _ => -1000f;
     public float row, throttle, steer;
     public int bailing, pumping;
     public double time;
@@ -58,7 +59,7 @@ public sealed class CoreBoat
         body.inertiaTensor = dryInertia;
         body.position = at + Vector3.up * d.depth * 0.4f;
         body.rotation = Quaternion.Euler(0f, yaw, 0f);
-        step = new BoatStep(d, d.sailArea, water, crew, body, HeightAt, xz => -1000f, p => windAt != null ? windAt(p) : wind);
+        step = new BoatStep(d, d.sailArea, water, crew, body, HeightAt, xz => bedAt(xz), p => windAt != null ? windAt(p) : wind);
     }
 
     static HullWater WaterOf(BoatDesign d)

@@ -112,7 +112,7 @@ public static class SailorDeeds
 
     public static Vector3 HangHand(Vector3 grip, Quaternion turned, int i) => grip + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f);
 
-    public static Vector3 Drifted(Vector3 flow, float carried, float dt, float under) => new Vector3(flow.x, 0f, flow.z) * (carried * dt * Mathf.Exp(-under / 3f));
+    public static Vector3 Drifted(Vector3 flow, Vector3 steady, float carried, float dt, float under) => Flat(steady) * dt + Flat(flow - steady) * (carried * dt * Mathf.Exp(-under / 3f));
 
     public static Vector3 PushedOff(Vector3 off, float gap, float clear) => off / gap * (clear - gap);
 
