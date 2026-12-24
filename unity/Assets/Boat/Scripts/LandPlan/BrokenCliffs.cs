@@ -1428,14 +1428,15 @@ public sealed class BrokenCliffs
     public RockSide At(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
     {
         var side = Unscarred(x, y, z, ground, heaped, spares, seen, out place);
-        if (side is RockSide.Air or RockSide.Heap) return side;
+        bool pocket = side == RockSide.Air && place.piece != null;
+        if (side == RockSide.Heap || side == RockSide.Air && !pocket) return side;
         if (place.drum.high > 0) (x, y, z) = (place.drum.x, place.drum.y, place.drum.z);
         foreach (var scar in seen.ScarsAt(this, x, z))
         {
             int bite = scar.Bite(x, y, z, out int block);
             if (block == 0) continue;
             (place.scar, place.block) = (scar, block);
-            if (seen.DeepAt(this, x, y, z, out _) >= scar.Rests + bite || spares.Firm(ground, y / (float)Unit)) break;
+            if (seen.DeepAt(this, x, y, z, out _) >= scar.Rests + bite || spares.Firm(ground, y / (float)Unit)) return place.side = pocket ? RockSide.Wall : side;
             place.bite = bite;
             return place.side = RockSide.Air;
         }

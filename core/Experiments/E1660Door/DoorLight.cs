@@ -434,20 +434,7 @@ public sealed class DoorLight
             }
             var lying = stones.ToList();
             w.Write(lying.Count);
-            foreach (var p in lying)
-            {
-                w.Write((short)Mathf.RoundToInt(p.at.x * 32f));
-                w.Write((short)Mathf.RoundToInt(p.at.y * 32f));
-                w.Write((short)Mathf.RoundToInt(p.at.z * 32f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.x * 127f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.y * 127f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.z * 127f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.w * 127f));
-                w.Write((byte)(p.leaf | (p.winter > 36 ? 128 : 0)));
-                float own = 0f;
-                foreach (var c in DoorStones.All[p.leaf].Corners()) own = Mathf.Max(own, (c - DoorStones.Middle(p.leaf)).magnitude);
-                w.Write((ushort)Mathf.RoundToInt(p.round / own * 1024f));
-            }
+            foreach (var p in lying) Stone(w, p);
             for (int k = 0; k < big.now.Length; k++)
             {
                 bool rocky = big.rocky[k] > 2f;
@@ -455,8 +442,50 @@ public sealed class DoorLight
             }
             Scars(w, scars);
         }
+        return Small(all.ToArray());
+    }
+
+    static byte[] Small(byte[] all)
+    {
         using var small = new MemoryStream();
-        using (var z = new DeflateStream(small, CompressionLevel.SmallestSize, true)) z.Write(all.GetBuffer(), 0, (int)all.Length);
+        using (var z = new DeflateStream(small, CompressionLevel.SmallestSize, true)) z.Write(all, 0, all.Length);
         return small.ToArray();
+    }
+
+    const int StoneBytes = 13, ScarBytes = 52;
+
+    public static byte[] WithStones(byte[] packed, DoorRock was, List<RockPiece> fresh)
+    {
+        using var open = new DeflateStream(new MemoryStream(packed), CompressionMode.Decompress);
+        using var all = new MemoryStream();
+        open.CopyTo(all);
+        var whole = all.ToArray();
+        int after = whole.Length - (2 * was.ground.Length + 1 + ScarBytes * was.scars.Count), from = after - StoneBytes * was.stones.Length;
+        if (BitConverter.ToInt32(whole, from - 4) != was.stones.Length) throw new FormatException("the stones are not where they are looked for");
+        using var to = new MemoryStream();
+        using (var w = new BinaryWriter(to))
+        {
+            w.Write(whole, 0, from - 4);
+            w.Write(was.stones.Length + fresh.Count);
+            w.Write(whole, from, after - from);
+            foreach (var p in fresh) Stone(w, p);
+            w.Write(whole, after, whole.Length - after);
+        }
+        return Small(to.ToArray());
+    }
+
+    static void Stone(BinaryWriter w, RockPiece p)
+    {
+        w.Write((short)Mathf.RoundToInt(p.at.x * 32f));
+        w.Write((short)Mathf.RoundToInt(p.at.y * 32f));
+        w.Write((short)Mathf.RoundToInt(p.at.z * 32f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.x * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.y * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.z * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.w * 127f));
+        w.Write((byte)(p.leaf | (p.winter > 36 ? 128 : 0)));
+        float own = 0f;
+        foreach (var c in DoorStones.All[p.leaf].Corners()) own = Mathf.Max(own, (c - DoorStones.Middle(p.leaf)).magnitude);
+        w.Write((ushort)Mathf.RoundToInt(p.round / own * 1024f));
     }
 }

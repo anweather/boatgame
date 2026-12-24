@@ -1022,6 +1022,8 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   the square root of its thickness, in metres. Where a section fails, all beyond it is gone, at every fineness. A way, camp or site over a hollow is propped with rock;
   a tree over one stands on the ledge below or is gone. Loose stones sink till three corners or more touch round their middle.
 - **Look:** `Boat/Broken Cliff` (`BrokenRock.hlsl`, the Door's) in `CliffLook`'s colours; ground left on the tops is the island's own material.
+- **The middle size** (`RockMiddle.hlsl`, #1661): courses, steps, joints and bitten corners from 10 cm to 1 m, height, normal and shade from one set of sums, off where a pixel is 0.45 m wide; edges
+  bitten in shape at the 1 and 0.5 m skins (`BrokenSkin.Bitten`). Pictures and costs `docs/research/experiments/1661-the-middle-size/`; `NoWayIntoTheRockTests` sends rays at it.
 - **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
 - Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests`, `RockHoldTests`, `NoStoneInTheAirTests` (seeds 2 to 20 long) (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
 
