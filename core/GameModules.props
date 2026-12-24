@@ -330,6 +330,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlant.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlanting.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IslandPlantingRoofed.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRests.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                             Module="landplan" />

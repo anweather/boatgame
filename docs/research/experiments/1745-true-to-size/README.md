@@ -1,5 +1,35 @@
 # #1745: birds and trees as large as they are, and trees the wind keeps low (`-true-size`, off)
 
+**Round three, the green: leaf covers 50% of the slope on home's cape. It was 33% before the wind and 15% with single umbrellas. The price: the wind sign is weaker there.**
+
+[Home's cape](12-home-cape-closed.jpg) (left before any wind, right now), [its weather side from 1 km](13-home-weather-side-1-km.jpg), [from 3 km](14-home-3-km.jpg),
+[the high ridge](15-the-ridge.jpg), [the forest island's weather side](16-forest-weather-side.jpg), [and close](17-forest-close.jpg).
+
+| Share of the slope's dots that are leaf | before the wind | single umbrellas | now | triangles before | now |
+|---|---|---|---|---|---|
+| home's cape | 33% | 15% | **50%** | 746,358 | 746,466 |
+| home's weather side, 1 km | 37% | - | 46% | 988,635 | 979,717 |
+| home from the village's side, 1 km | 41% | - | 42% | 979,723 | 973,355 |
+| the high ridge, from the wood | 61% | - | **54%** | 798,765 | 796,995 |
+| the forest island's weather side | 56% | 43% | **54%** | 363,316 | 339,680 |
+
+- **Where it is not as green as before:** the high ridge and, by two points, the forest island. On the ridge the trees stand on rock too steep to close; the forest island's cliff was partly hidden by crowns that hung over it.
+- **Is this island green?** Six of six strangers: yes. All six pictures were tries of the same view; only the last two saw this one.
+- **From where does the wind blow?** The last two: from the left, but both call it a weak guess, for the slant "follows the hillside". Before the roof closed it was six of six, sure. A closed roof on a slope that
+  itself rises to leeward cannot tell the two apart. I tried taller old trees, more of them, and leaning beach trees; none made strangers sure. **This wants the curator's choice**: more single bent trees on the cape
+  (`WindCushion.OldOnes`, 0.86 now: lower is more) cost green.
+- **They also say** the leaves are too large and look like flat cards smeared along the slope. That is the far shape: three sprays a tree, stretched over a broad crown. Finer ones cost triangles.
+
+**The rule** (`WindCushion`): crowns 1.5 times as broad, at least 0.55 as high as wide; what is under the crown is sunk, without its trunk. The roof lies along the slope. A tree more than half hidden is left out and
+gaps in a wood are filled with home's own hill tree, so meadows stay open. One tree in seven inside a wood stands out of it bent, most on a crest, all at a cliff's edge or by the water: on home 3,087 trees are roof and 1,627 stand alone, more than the "few" asked for, to save the sign. Beside paths (5 m), in kept sights and at the seat nothing closes.
+Beach trees lean, and palms turn their own lean to leeward (their fronds stream already). The village's trees are only as bent as the wind there.
+
+**Not done, not known:** the grass carpet is laid by the wind of the moment in its shader, with no number for the wind of the years, so it was left. On other islands trees close but gaps are not filled, and trees other than home's
+hill tree, candlenut and bamboo keep their buried trunks; none was pictured. Who leaves the path on the weather side walks through leaves at eye height. A tree left out is also one trunk fewer. Beach trees' trunks lean, what a sailor bumps into stays upright.
+Nothing was seen in Unity, milliseconds are not measured. The lint ends with the 12 errors of the stack below this branch, none of them from this round.
+
+`node tools/ashore-bench/bench.mjs draw 1 home <folder> --plants [--truly] --fov 42 --eyes "-770:-430:3>-715:-140:28"`; the leaf is what differs from the same picture with `--without plants`, on the dots that differ from `--without plants+ground`, sand left out.
+
 **Round two, the wind: the sign works, the height does not.** Six strangers told nothing:
 
 | | said | true |

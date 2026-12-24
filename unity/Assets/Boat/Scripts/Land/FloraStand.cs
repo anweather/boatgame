@@ -102,9 +102,9 @@ public sealed partial class FloraStand
                 bySquare[key] = patch;
                 patches.Add(patch);
             }
-            float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f;
+            float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f + 2f * p.lean.magnitude * p.size.y;
             patch.bounds.Encapsulate(new Bounds(at + Vector3.up * p.size.y * 0.5f, new Vector3(reach, p.size.y + 1f, reach)));
-            patch.slots[slot].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, p.turn, 0f), p.size));
+            patch.slots[slot].Add(p.Stood(at));
             extent.Encapsulate(patch.bounds);
             Counts[slot]++;
             placed.Add((p.kind, at, p.size));

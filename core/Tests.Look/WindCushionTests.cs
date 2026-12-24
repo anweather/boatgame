@@ -35,7 +35,7 @@ public class WindCushionTests
             TestContext.Out.WriteLine($"{kind}: begins {low:0.00} of {top:0.0} m, reach {reach:0.0}; said {WindCushion.Under(kind):0.00}");
             Assert.AreEqual(low, WindCushion.Under(kind), 0.12f, kind.ToString());
         }
-        foreach (var kind in new[] { ForestTrees.Kind.Timber, ForestTrees.Kind.Resin, ForestTrees.Kind.Pine, ForestTrees.Kind.Aspen })
+        foreach (var kind in new[] { ForestTrees.Kind.Timber, ForestTrees.Kind.Pine, ForestTrees.Kind.Aspen })
         {
             var (low, top, reach) = Leaves(ForestShapes.Of(kind, true));
             TestContext.Out.WriteLine($"{kind}: begins {low:0.00} of {top:0.0} m, reach {reach / top:0.00}; said {WindCushion.Wood(kind)}");

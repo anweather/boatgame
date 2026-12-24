@@ -3270,6 +3270,10 @@ and the sailing word follows once in brackets.
   rises to leeward, its trunk leaning away from the wind; bushes and grass there lie in **cushions**. Behind a crest or in a hollow nothing is changed. So
   the trees of a cape say where the wind comes from, on a still day too.
 
+**Wind cushion**
+: A wood the prevailing wind has closed into one low, thick roof (#1745, `WindCushion`, `-true-size`): crowns that touch, broad for what they lost in height,
+  no trunk to be seen, lying along the slope. A few old trees stand out of it bent, and more on rock, on a crest and on a cape's last metres.
+
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house

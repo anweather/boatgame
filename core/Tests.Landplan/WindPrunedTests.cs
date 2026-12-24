@@ -76,7 +76,7 @@ public class WindPrunedTests
         TestContext.Out.WriteLine($"{pieces.Count} trees, {closed.Count} closed into a roof, {bent.Count} bent alone on the wind");
         Assert.Greater(closed.Count, 1500);
         Assert.Greater(bent.Count, 50, "the sign stays");
-        Assert.Less(bent.Count, closed.Count * 0.4f);
+        Assert.Less(bent.Count, closed.Count * 0.6f, "most of the wood on the wind is roof");
         float reach = 4.9f, nearest = closed.Min(p => plan.planted.FromAWay(p.Local));
         Assert.Greater(nearest, WindCushion.FromAWay, "no crown hangs over a way at a walker's eyes");
         foreach (var p in closed)

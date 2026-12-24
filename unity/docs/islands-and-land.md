@@ -25,6 +25,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   after everything has its place, so no place moves; called by the forest island's, home's, the made islands' and the planted islands' laying, and carried in
   the tree's own matrix (`WindPruned.Placed`), so near, far and the benches show the same tree. The wind is `PrevailingWind`, **not** `WeatherSteering`: that is how
   the storms drift, and points anywhere against the wind that blows. The lying logs are never touched.
+- **A wood in the wind closes into one roof** (#1745, `-true-size`; `WindCushion`, `IslandPlantingRoofed`): where trees are kept low their crowns grow broad and thick and
+  what is under the crown is sunk in the ground (`PlantedPiece.sunk`, `ForestTrees.Tree.sunk`), not moved: `at` and `foot` stay the tree's own place. A sunk tree is drawn by a
+  shape of its own without the trunk (`IsRoof`; home's hill tree, candlenut and bamboo have a cheap far crown too), so nothing hangs out of a cliff or a cave's roof. `WindRoof` is a 2 m grid of
+  what the crowns cover: a tree wholly under others is not laid, a gap in a wood gets a low tree (home only). Nothing closes within 5 m of a way, in a kept sight or on a cliff's edge.
 - `IslandPlan`: one island as numbers, its kind, place and shape from the
   seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
   places on it: `IslandPlan.Home` (the home island's village, below),

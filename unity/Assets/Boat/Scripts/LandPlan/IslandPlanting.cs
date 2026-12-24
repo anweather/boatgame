@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far, and a steeper one only what holds on banks (PlantBanks). Where a crew may sit and sleep is laid before the plants (IslandRests). Many a beach is a wide flat a hand's breadth over the sea (LowBeach), and it is planted from FlatShore in. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water. The home island's (HomePlanted) reads its place's shares, has its hand-laid things put first, and refuses what must stay clear there.
-public sealed class IslandPlanting
+public sealed partial class IslandPlanting
 {
     public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, PlainTree = 6f, CarpetWithin = 0.6f, GreenBank = 1.3f, HeartWithin = 0.75f, LowBeach = 0.22f, FlatShore = 4f;
 
@@ -371,48 +371,6 @@ public sealed class IslandPlanting
         bool stands = !Refused(rule, piece);
         if (blown != null && stands) piece = Closed(rule, at, blown.Of(piece, TallOf(rule, piece)), piece.high);
         return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = stands };
-    }
-
-    void Filled(PlantRule rule)
-    {
-        const int index = 1745;
-        int cells = CellsOf(rule, half);
-        for (int j = 0; j < cells; j++)
-            for (int i = 0; i < cells; i++)
-            {
-                var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
-                if (!roof.Gap(p) || blown.Round(p) < WindCushion.FillFrom) continue;
-                var at = At(p);
-                if (!at.Green || !Suits(rule, at) || !Room(p, rule.room)) continue;
-                var laid = Laid(rule, index, at, i, j, 0, 1f);
-                if (!laid.stands || laid.piece.blown <= 0f) continue;
-                var piece = laid.piece.sunk > 0f ? laid.piece : Lies(rule, at, laid.piece, WindCushion.Under(rule.kind), 1f);
-                if (piece.sunk <= 0f || roof.Covered(p, rule.crown * piece.size) > 1f - WindCushion.FillsAtLeast) continue;
-                piece.stem = 0f;
-                pieces.Add(piece);
-                Take(p, rule.room);
-                shade.Add(ShadeOf(piece, laid.crown));
-                roof.Lay(p, rule.crown * piece.size);
-            }
-    }
-
-    PlantedPiece Closed(PlantRule rule, PlantPlace at, PlantedPiece piece, float high)
-    {
-        float under = WindCushion.Under(piece.kind);
-        if (under <= 0f || piece.blown <= 0f || WindCushion.Alone(WindGrown.Own(piece.Local), piece.blown, at.ashore, WindCushion.OnACrest(Height, at.p, at.height), at.slope)) return piece;
-        float closed = WindCushion.Closed(piece.high / high, piece.blown);
-        if (closed <= 0f) return piece;
-        return Lies(rule, at, piece, under, closed);
-    }
-
-    PlantedPiece Lies(PlantRule rule, PlantPlace at, PlantedPiece piece, float under, float closed)
-    {
-        const float broad = 4f;
-        var rise = new Vector2(Height(at.p + new Vector2(broad, 0f)) - Height(at.p - new Vector2(broad, 0f)), Height(at.p + new Vector2(0f, broad)) - Height(at.p - new Vector2(0f, broad))) / (2f * broad);
-        var made = WindCushion.Of(piece, TallOf(rule, piece), rule.crown, under, rise, blown.wind, closed);
-        float reach = rule.crown * made.size;
-        if (Mathf.Min(at.way, at.round) < reach + WindCushion.FromAWay || planted.home != null && planted.home.Beside(piece.Local, reach, piece.at.y + TallOf(rule, piece) * piece.high)) return piece;
-        return made;
     }
 
     internal void Shaded()

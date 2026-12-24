@@ -6,7 +6,7 @@ public sealed partial class ForestStand
 {
     public const float Whole = TreeLevels.ForestWholeTo, Square = TreeLevels.Square, ShadeNear = 120f, ShadowReach = PalmStand.ShadowReach, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = TreeLevels.LowGrowthTo, ShrubWhole = TreeLevels.ShrubWholeTo;
     static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
-    static readonly ForestTrees.Kind[] roofs = { ForestTrees.Kind.Timber, ForestTrees.Kind.Resin, ForestTrees.Kind.Pine, ForestTrees.Kind.Aspen };
+    static readonly ForestTrees.Kind[] roofs = { ForestTrees.Kind.Timber, ForestTrees.Kind.Pine, ForestTrees.Kind.Aspen };
     static readonly int Slots = Kinds + (TrueSize.On ? 1 + roofs.Length : 0);
 
     public static int SlotOf(ForestTrees.Tree t) => TrueSize.On && t.kind == ForestTrees.Kind.Timber && TrueSize.Dead(t.tip.x, t.tip.z) ? Kinds : t.roofed ? Kinds + 1 + System.Array.IndexOf(roofs, t.kind) : (int)t.kind;

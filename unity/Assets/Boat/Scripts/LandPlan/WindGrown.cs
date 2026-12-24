@@ -58,10 +58,10 @@ public sealed class WindGrown
     ForestTrees.Tree Closed(ForestTrees.Tree t)
     {
         if (t.blown <= 0f || !ForestTrees.Standing(t.kind)) return t;
-        const float broad = 4f;
         var p = t.Local;
-        var rise = new Vector2(height(p + new Vector2(broad, 0f)) - height(p - new Vector2(broad, 0f)), height(p + new Vector2(0f, broad)) - height(p - new Vector2(0f, broad))) / (2f * broad);
-        return WindCushion.Of(t, rise, wind, WindCushion.OnACrest(height, p, t.foot.y));
+        float h = height(p);
+        if (WindCushion.OnAnEdge(height, p, h, WindCushion.EdgeOfAWood)) return t;
+        return WindCushion.Of(t, WindCushion.Rise(height, p, h), wind, WindCushion.OnACrest(height, p, h));
     }
 
     float Behind(Dictionary<long, List<Vector3>> stands, Vector3 foot)
