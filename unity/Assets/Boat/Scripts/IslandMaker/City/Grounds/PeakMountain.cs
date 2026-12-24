@@ -59,7 +59,7 @@ public sealed class PeakMountain : ITestGround
     {
         float x = fromAxis.x + Middle.x, z = fromAxis.y + Middle.y, high = Whole.Height(x, z);
         if (x < -70f - RockOut || x > RockEnds + RockOut || z < 40f - RockOut || z > 330f + RockOut) return high - Sea;
-        for (float y = 260f; y > high; y -= 20f)
+        for (float y = Mathf.Min(260f, PeakRock.CapAt(x, z) + RockOut); y > high; y -= 20f)
             if (PeakRock.Mass(new Vector3(x, y, z), true) > -RockOut) return y - Sea;
         return high - Sea;
     }
@@ -126,7 +126,15 @@ public sealed class PeakMountain : ITestGround
         return (top < 0f ? top * 2f : top) - 14f * (1f - Ridged(x, z, 60f, 144));
     }
 
-    public float Height(float x, float z) => Mathf.Max(Slopes(x, z), Sea + Needles(x, z));
+    public const float RoomUnder = 14f, RoomSteep = 2.2f, RoomBack = 410f;
+
+    static float CrownsRoom(float x, float z)
+    {
+        float past = Mathf.Max(Mathf.Max(20f - x, x - EastFrom), Mathf.Max(0f, z - RoomBack));
+        return z < 80f || past > 700f ? float.MaxValue : PeakRock.CapAt(x, z) - RoomUnder + RoomSteep * past;
+    }
+
+    public float Height(float x, float z) => Mathf.Max(Mathf.Min(Slopes(x, z), CrownsRoom(x, z)), Sea + Needles(x, z));
 
     static float Slopes(float x, float z)
     {

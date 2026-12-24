@@ -33,7 +33,7 @@ public static class PeakRockTool
         }
         var rock = Raised(out _);
         Console.WriteLine(FormattableString.Invariant($"heights and chunks found: {Took():0.0} s"));
-        for (int level = 0; level < CliffKey.Levels; level++)
+        for (int level = 0; level < CliffKey.Levels && !args.Contains("eyes"); level++)
         {
             var keys = rock.Chunks.At(level);
             var made = new (int tris, int bytes, int solid, double ms)[keys.Count];
@@ -45,7 +45,7 @@ public static class PeakRockTool
             });
             Console.WriteLine(FormattableString.Invariant($"{CliffKey.CellOf(level)} m: {keys.Count} chunks, {made.Sum(m => (long)m.tris) / 1000} k triangles (most {made.Max(m => m.tris)}), {made.Sum(m => (long)m.bytes) / 1e6:0.0} MB, solid {made.Sum(m => (long)m.solid) / 1000} k, {Took():0.0} s on {Environment.ProcessorCount} workers, {made.Average(m => m.ms):0} ms a chunk"));
         }
-        Eyes(rock);
+        if (args.Contains("eyes")) Eyes(rock);
         var on = PeakCliffs.Met(TownSpots.Of(PeakHanging.Key).Value);
         Console.WriteLine(FormattableString.Invariant($"walked on, in the town's file: {on.Sum(m => m.tris.Length / 3) / 1000} k triangles in {on.Count} pieces, {Took():0.0} s"));
         return 0;
@@ -59,14 +59,19 @@ public static class PeakRockTool
 
     static void Eyes(PeakCliffs rock)
     {
-        var place = PlaceList.Find(PeakHanging.Key);
-        string file = System.IO.Path.GetTempFileName();
-        TownKeepTool.Make(place, () => 0.0, out _).Write(file);
-        var town = TownKept.Read(file, () => 0.0);
-        System.IO.File.Delete(file);
+        TownKept Kept(string key)
+        {
+            string file = System.IO.Path.GetTempFileName();
+            TownKeepTool.Make(PlaceList.Find(key).InPlay, () => 0.0, out _).Write(file);
+            var kept = TownKept.Read(file, () => 0.0);
+            System.IO.File.Delete(file);
+            return kept;
+        }
+        TownKept town = Kept(PeakHanging.Key), crown = Kept(PeakCrown.Key);
         var made = new System.Collections.Generic.Dictionary<CliffKey, int>();
         int Tris(CliffKey key) => made.TryGetValue(key, out int known) ? known : made[key] = rock.Piece(key, out _).rock.tris.Length / 3;
-        foreach (var (name, eye, at) in Stood)
+        var upThere = CrownInPlay.Eyes.Select((e, i) => ($"crown {i + 1}", PeakWays.CrownAt + e + Vector3.up * 1.6f, PeakWays.CrownAt + new Vector3(300f, 60f, 270f)));
+        foreach (var (name, eye, at) in Stood.Concat(upThere))
         {
             var local = eye - rock.Off;
             var ahead = (at - eye).normalized;
@@ -87,8 +92,9 @@ public static class PeakRockTool
                 tris += Tris(key);
             }
             foreach (var key in rock.Chunks.At(CliffKey.Coarsest)) Down(key);
-            var (town_, townDraws, solid, lamps) = TownKeepTool.Seen(town, eye);
-            Console.WriteLine($"| {name} | {town_ / 1000} k | {townDraws} | {tris / 1000} k | {draws} of {all} | {solid / 1000} k | {lamps} |");
+            var (town_, townDraws, solid, lamps) = TownKeepTool.Seen(town, eye, true);
+            var (crown_, crownDraws, _, _) = TownKeepTool.Seen(crown, eye - PeakWays.CrownAt, true);
+            Console.WriteLine($"| {name} | {town_ / 1000} k | {townDraws} | {crown_ / 1000} k | {crownDraws} | {tris / 1000} k | {draws} of {all} | {solid / 1000} k | {lamps} |");
         }
     }
 }

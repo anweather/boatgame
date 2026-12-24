@@ -16,7 +16,7 @@ public static class TownKeepTool
     {
         var spot = TownSpots.Of(place.key);
         var land = LowWork.Run(() => TownLand.Of(place, spot?.rim ?? 0f, spot?.sea ?? 0f, spot?.Step ?? HomeStep));
-        var made = new TownMade(place, clock, PlaceRocks.Met(spot));
+        var made = new TownMade(place, clock, PlaceRocks.MetAt(place.key));
         var town = new TownKept { key = place.key, land = land.Result, lamps = made.lamps, cells = made.cells, took = made.took, start = new TownStart() };
         walked = new TownWalkedKept(place, town);
         town.hands = TownHandsTried.Of(place, walked);
@@ -27,8 +27,9 @@ public static class TownKeepTool
 
     static string N(FormattableString s) => FormattableString.Invariant(s);
 
-    static int One(MadePlace place, string file)
+    static int One(MadePlace listed, string file)
     {
+        var place = listed.InPlay;
         var clock = Stopwatch.StartNew();
         double Now() => clock.Elapsed.TotalSeconds;
         var town = Make(place, Now, out var walked);
@@ -69,8 +70,10 @@ public static class TownKeepTool
         return N($"| {t.key} | {bytes / 1e6:0.0} | {made:0} | {read:0.00} | {tris / 1e6:0.0} M | {solid / 1000} k | {Span(v => v.tris / 1000.0, "0")} k | {Span(v => v.draws, "0")} | {Span(v => v.solid / 1000.0, "0")} k | {Span(v => v.lamps, "0")} of {t.lamps.lamps.Count} |");
     }
 
-    public static (long tris, int draws, long solid, int lamps) Seen(TownKept t, Vector3 eye)
+    public static (long tris, int draws, long solid, int lamps) Seen(TownKept t, Vector3 eye, bool upright = false)
     {
+        float Over(TownCell c) => upright && c.Of(TownPart.Near).Count > 0 ? c.foot.y + c.Of(TownPart.Near).Average(s => s.vertices.Average(v => v.y)) - eye.y : 0f;
+        var over = t.cells.ToDictionary(c => c, Over);
         (long, int) best = (0, 0);
         for (int k = 0; k < 16; k++)
         {
@@ -82,6 +85,7 @@ public static class TownKeepTool
                 var to = c.foot - eye;
                 float off = new Vector2(to.x, to.z).magnitude;
                 if (off > 30f && Mathf.Abs(Mathf.DeltaAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)) > SeesHalf + Mathf.Atan2(28f, off) * Mathf.Rad2Deg) continue;
+                off = Mathf.Sqrt(off * off + over[c] * over[c]);
                 void Add(TownPart part, int laid = -1)
                 {
                     tris += c.Of(part).Sum(s => s.Triangles);

@@ -14,9 +14,11 @@ public sealed class OverTheEdge
 
     public float Dark => !Falls ? 0f : gone < SetBackAt ? Mathf.Clamp01((gone - DarkFrom) / DarkIn) : Mathf.Clamp01(1f - (gone - LiftsFrom) / LiftsIn);
 
-    public bool Step(float feet, float dt)
+    public bool Step(float feet, float dt) => Step(feet < under, dt);
+
+    public bool Step(bool lost, float dt)
     {
-        if (!Falls && feet >= under) return false;
+        if (!Falls && !lost) return false;
         float was = Falls ? gone : 0f;
         gone = was + dt;
         bool setsBack = was < SetBackAt && gone >= SetBackAt;

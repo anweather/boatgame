@@ -19,6 +19,10 @@ public static class PlaceRocks
 
     delegate IBrokenRock RockRaised(TownSpot spot, float[] heights, int n, float step, float half);
 
+    static readonly Dictionary<string, Func<TownSpot, List<(Vector3[] at, int[] tris)>>> upon = new() { [PeakCrown.Key] = PeakCliffs.MetOnTheCrown };
+
+    public static List<(Vector3[] at, int[] tris)> MetAt(string key) => upon.TryGetValue(key, out var met) ? met(TownSpots.Of(Array.Find(TownSpots.Upon, u => u.key == key).on).Value) : Met(TownSpots.Of(key));
+
     public static List<(Vector3[] at, int[] tris)> Met(TownSpot? spot) => spot is { } s && all.TryGetValue(s.key, out var rock) ? rock.met(s) : null;
 
     public static RockHanded Handed(TownSpot spot, IMadeGround ground) => all.TryGetValue(spot.key, out var rock) ? new RockHanded(ground, (heights, n, step, half) => rock.raised(spot, heights, n, step, half), rock.look) : null;

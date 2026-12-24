@@ -261,6 +261,7 @@ public sealed class TownWalkedKept
         feet.part = 1;
         Count("start", !feet.SetDown(stand, 0.4f, 0.4f));
         feet.Walk();
+        if (place.chair is { } chair && feet.Near(chair.from, 1.2f, 0.4f, 0.4f).Any(Mine) && feet.SetDown(chair.to, 1.2f, 0.4f)) feet.Walk();
         landed = feet.taken > 0;
         if (!landed) faults.Add(("start", "nobody can stand where one begins" + Why(stand), stand));
         var open = Open(out int n, Deep);

@@ -12,7 +12,25 @@ LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and 
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
 MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
 MadeIslands/PlaceRocks.cs hands that rock on
+IslandMaker/City/Grounds/PeakMountain.cs asks PeakRock how high the wall stands
+IslandMaker/City/Grounds/PeakRock.cs takes in the crown's pinnacles (CrownSolid), worked out on every worker at once (LowWork), and a page has one thread; the page skins it by tools/walk-page/Maker/Peak.cs
 IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownFolk.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownInPlay.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownPlan.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownRock.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownSolid.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakCrown.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakDrawn.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakHome.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakKitWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakLife.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorksAtTheEdges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorksAtTheTop.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorksInTheStreets.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)

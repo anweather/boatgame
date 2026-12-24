@@ -27,17 +27,15 @@ public sealed class TownLaid : MonoBehaviour
 
     static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);
 
-    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye)
+    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, bool shines = true)
     {
         eye = transform.InverseTransformPoint(eye);
-        Shader.SetGlobalVector(PlaceId, transform.position);
-        Shader.SetGlobalFloat(TroddenId, 1f);
-        Shader.SetGlobalFloat(WetId, 1f);
         lamps = town.lamps;
-        CanopyLight.Show(lamps.canopies, lamps.lamps, lamps.grid, transform.position, TownLamps.LeastOpen);
-        Looks(town.land);
+        if (shines) Shines();
+        bool grounded = town.ground.Count > 0;
+        if (grounded) Looks(town.land);
         Palette(town.looks);
-        if (ahead.Count == 0) CookAhead(town);
+        CookAhead(town);
         yield return 0;
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))
         {
@@ -59,13 +57,26 @@ public sealed class TownLaid : MonoBehaviour
             folk[h].gameObject.SetActive(h == Hour);
             foreach (int _ in folk[h].Laying(people[h])) yield return 4;
         }
-        grass = new GameObject("Grass").AddComponent<TownGrass>();
-        grass.transform.SetParent(transform, false);
-        grass.On(town.land, blades);
+        if (grounded) Grown(town.land);
         yield return 5;
-        Scattered(town.land);
         while (cooking.Count > 0) yield return 6;
         Done = true;
+    }
+
+    public void Shines()
+    {
+        Shader.SetGlobalVector(PlaceId, transform.position);
+        Shader.SetGlobalFloat(TroddenId, 1f);
+        Shader.SetGlobalFloat(WetId, 1f);
+        CanopyLight.Show(lamps.canopies, lamps.lamps, lamps.grid, transform.position, TownLamps.LeastOpen);
+    }
+
+    void Grown(TownLand land)
+    {
+        grass = new GameObject("Grass").AddComponent<TownGrass>();
+        grass.transform.SetParent(transform, false);
+        grass.On(land, blades);
+        Scattered(land);
     }
 
     public void Walkers(List<Vector3> into, List<Vector3> heading)
@@ -182,9 +193,9 @@ public sealed class TownLaid : MonoBehaviour
 
     public static void CookAhead(TownKept town)
     {
-        foreach (var p in town.ground) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
+        foreach (var p in town.ground.Where(p => !ahead.ContainsKey(p))) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
         foreach (var c in town.cells)
-            if (c.solidTriangles.Length > 0) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
+            if (c.solidTriangles.Length > 0 && !ahead.ContainsKey(c)) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
     }
 
     static (Mesh, Task) Cooking(Mesh mesh)

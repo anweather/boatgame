@@ -49,17 +49,24 @@ public sealed class PeakCliffs : IBrokenRock, IBeddedRock
 
     public static bool Walked(Vector3 p)
     {
-        if (p.y < 2f || p.y > 33f) return false;
+        if (p.y < 2f) return false;
+        if (p.y > 33f) return ByWays(p) || CrownSolid.Walked(p - PeakWays.CrownAt, OutTo, FootFrom, HeadTo);
         foreach (var l in PeakRock.Ledges)
             if (Around(p, l.from, l.to, l.front, l.back, l.level)) return true;
         foreach (var o in new[] { PeakRock.Near, PeakRock.Far })
             if (Around(p, o.at.x - o.round, o.at.x + o.round, o.at.y - o.round, o.at.y + o.round, o.top)) return true;
+        return ByWays(p) || PeakHanging.Housed(p) > -1f;
+    }
+
+    static bool ByWays(Vector3 p)
+    {
         foreach (var w in PeakWays.All)
         {
+            if (p.y > 40f && w.name != PeakWays.Ladder) continue;
             float d = PeakWays.Near(w, p, out float floor);
             if (d < w.half + OutTo && p.y > floor - FootFrom && p.y < floor + HeadTo) return true;
         }
-        return PeakHanging.Housed(p) > -1f;
+        return false;
     }
 
     public CliffPiece Piece(CliffKey key, out CliffSolid met)
@@ -116,9 +123,14 @@ public sealed class PeakCliffs : IBrokenRock, IBeddedRock
         return new CliffSolid { key = key, at = part.corners.Select(c => c.at).ToArray(), tris = tris.ToArray(), lo = lo, hi = hi, stones = new List<CliffStone>() };
     }
 
-    public static List<(Vector3[] at, int[] tris)> Met(TownSpot spot)
+    public static List<(Vector3[] at, int[] tris)> Met(TownSpot spot) => Met(OffOf(spot), Vector3.zero, p => Walked(p) && !OfCrown(p));
+
+    public static List<(Vector3[] at, int[] tris)> MetOnTheCrown(TownSpot spot) => Met(OffOf(spot), PeakWays.CrownAt, p => OfCrown(p) && Walked(p));
+
+    static bool OfCrown(Vector3 p) => p.y > 33f && !ByWays(p);
+
+    static List<(Vector3[] at, int[] tris)> Met(Vector3 off, Vector3 from, System.Func<Vector3, bool> walked)
     {
-        var off = OffOf(spot);
         var keys = PeakChunks.Kept(off, CliffKey.Finest);
         var made = new (Vector3[] at, int[] tris)[keys.Count];
         LowWork.For(0, keys.Count, k =>
@@ -126,8 +138,8 @@ public sealed class PeakCliffs : IBrokenRock, IBeddedRock
             var skin = GorgeSkin.Made(p => PeakRock.Rock(p + off), keys[k].Lo, keys[k].Cell);
             var tris = new List<int>();
             for (int t = 0; t < skin.tris.Count; t += 3)
-                if (Walked((skin.at[skin.tris[t]] + skin.at[skin.tris[t + 1]] + skin.at[skin.tris[t + 2]]) / 3f + off)) tris.AddRange(skin.tris.GetRange(t, 3));
-            made[k] = (skin.at.Select(p => p + off).ToArray(), tris.ToArray());
+                if (walked((skin.at[skin.tris[t]] + skin.at[skin.tris[t + 1]] + skin.at[skin.tris[t + 2]]) / 3f + off)) tris.AddRange(skin.tris.GetRange(t, 3));
+            made[k] = (skin.at.Select(p => p + off - from).ToArray(), tris.ToArray());
         });
         return made.Where(m => m.tris.Length > 0).ToList();
     }
@@ -136,7 +148,7 @@ public sealed class PeakCliffs : IBrokenRock, IBeddedRock
 public sealed class PeakChunks : RockChunks
 {
     static readonly float[] FinerBy = { float.MaxValue, 150f, 40f, 6f };
-    static readonly Vector3 From = new(-70f, -1850f, 40f), To = new(420f, 250f, 215f);
+    static readonly Vector3 From = new(-70f, -1850f, 40f), To = new(420f, 250f, 470f);
 
     public PeakChunks(PeakCliffs of)
     {
@@ -185,6 +197,12 @@ public sealed class PeakChunks : RockChunks
             {
                 int n = Mathf.CeilToInt((w.line[i] - w.line[i - 1]).magnitude / 1.5f);
                 for (int k = 0; k <= n; k++) all.Add(Vector3.Lerp(w.line[i - 1], w.line[i], k / (float)n) + Vector3.up);
+            }
+        foreach (var (_, line, _) in CrownSolid.Ways())
+            for (int i = 1; i < line.Length; i++)
+            {
+                int n = Mathf.CeilToInt((line[i] - line[i - 1]).magnitude / 1.5f);
+                for (int k = 0; k <= n; k++) all.Add(PeakWays.CrownAt + Vector3.Lerp(line[i - 1], line[i], k / (float)n) + Vector3.up);
             }
         return all;
     }

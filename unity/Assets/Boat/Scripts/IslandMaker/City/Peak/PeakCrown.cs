@@ -4,114 +4,6 @@ using System.Linq;
 using UnityEngine;
 
 // The crown of the city above the clouds as a plan by hand (docs/design/studies/city-from-ground/quarters/peak-crown/plan.md): its pinnacles and what each is for, the houses on them, the ways cut in the rock, the rope bridges, the two stairs that go round a stack, the ferry chair, the nets on the ridges, the basin on the summit. Metres east, up from 2,504 m over the sea, and north.
-public enum CrownBridgeKind { Rope, Long }
-
-public sealed class CrownHouse
-{
-    public string name, use, kit, stack;
-    public Vector2 at, front;
-    public float wide, deep, floor, eaves, rise;
-    public int seed, people;
-    public bool hangs;
-
-    public Vector2 Across => new(-front.y, front.x);
-    public Vector2 Door => at + front * (deep * 0.5f);
-}
-
-public readonly struct CrownWay
-{
-    public readonly string name;
-    public readonly Vector3[] line;
-    public readonly float half;
-    public readonly bool door;
-
-    public CrownWay(string name, float half, Vector3[] line, bool door = false)
-    {
-        this.name = name;
-        this.half = half;
-        this.line = line;
-        this.door = door;
-    }
-}
-
-public readonly struct CrownBridge
-{
-    public readonly string name;
-    public readonly Vector3 from, to;
-    public readonly float sag, half;
-
-    public CrownBridge(string name, Vector3 from, Vector3 to, float sag, float half)
-    {
-        this.name = name;
-        this.from = from;
-        this.to = to;
-        this.sag = sag;
-        this.half = half;
-    }
-
-    public float Long => Vector2.Distance(new Vector2(from.x, from.z), new Vector2(to.x, to.z));
-
-    public Vector3 At(float u) => Vector3.Lerp(from, to, u) - Vector3.up * (4f * sag * u * (1f - u));
-}
-
-public readonly struct CrownStair
-{
-    public readonly string name;
-    public readonly Vector2 middle;
-    public readonly float round, wide, from, to, low, high;
-
-    public CrownStair(string name, Vector2 middle, float round, float wide, float from, float to, float low, float high)
-    {
-        this.name = name;
-        this.middle = middle;
-        this.round = round;
-        this.wide = wide;
-        this.from = from;
-        this.to = to;
-        this.low = low;
-        this.high = high;
-    }
-
-    public int Treads => Mathf.CeilToInt((high - low) / 0.21f);
-
-    public Vector3 At(float u, float out_ = 0f)
-    {
-        float a = Mathf.Lerp(from, to, u) * Mathf.Deg2Rad, r = round + out_;
-        return new Vector3(middle.x + Mathf.Sin(a) * r, Mathf.Lerp(low, high, u), middle.y + Mathf.Cos(a) * r);
-    }
-}
-
-public readonly struct CrownNet
-{
-    public readonly Vector3 from, to;
-    public readonly float high;
-
-    public CrownNet(Vector3 from, Vector3 to, float high)
-    {
-        this.from = from;
-        this.to = to;
-        this.high = high;
-    }
-}
-
-public sealed class CrownPlan
-{
-    public readonly List<CrownStack> stacks = new();
-    public readonly List<CrownHouse> houses = new();
-    public readonly List<CrownWay> ways = new();
-    public readonly List<CrownBridge> bridges = new();
-    public readonly List<CrownStair> stairs = new();
-    public readonly List<CrownNet> nets = new();
-    public readonly List<(Vector2 at, float round, float level)> floors = new();
-    public readonly Dictionary<string, List<CrownCut>> cuts = new();
-    public Vector3 chairFrom, chairTo, kiteFrom, kiteTo, basin;
-    public float basinRound;
-    public Vector2 deckAt, deckWay;
-    public float deckLevel, deckWide, deckOut;
-
-    public CrownStack Of(string name) => stacks.First(s => s.name == name);
-}
-
 public static class PeakCrown
 {
     public const string Key = "peak-crown", Sill = "the Sill", Needle = "the Needle", Weavers = "the Looms", Saddle = "the Saddle", Goats = "the Byres", Nets = "the Combs", Shoulder = "the Step", Crown = "the Bowl", Kites = "the Kites", Tooth = "the Far Tooth";
@@ -134,6 +26,28 @@ public static class PeakCrown
     static CrownPlan Made()
     {
         var p = new CrownPlan();
+        Raised(p);
+        Housed(p);
+        Walked(p);
+        CrownStack goats = p.Of(Goats), kites = p.Of(Kites), tooth = p.Of(Tooth);
+        p.chairFrom = Rim(goats, 82f, 66f, 1.5f);
+        p.chairTo = Rim(tooth, 262f, 64f, 1.5f);
+        p.deckWay = kites.Way(116f);
+        p.deckLevel = 53f;
+        p.deckWide = 11f;
+        p.deckOut = 9.5f;
+        p.deckAt = kites.On(116f, -1.2f);
+        p.kiteFrom = V(p.deckAt.x + p.deckWay.x * 7.6f, p.deckAt.y + p.deckWay.y * 7.6f, 54.2f);
+        p.kiteTo = Rim(tooth, 200f, 66f, -1f);
+
+        Doors(p);
+        Cleared(p);
+        Netted(p);
+        return p;
+    }
+
+    static void Raised(CrownPlan p)
+    {
         CrownStack S(string name, float x, float z, float round, int seed, float stretch = 1f, float turn = 0f)
         {
             var s = new CrownStack(name, x, z, round, seed, stretch, turn);
@@ -158,7 +72,11 @@ public static class PeakCrown
 
         p.basin = V(248.2f, 376f, 96f);
         p.basinRound = 20f;
+    }
 
+    static void Housed(CrownPlan p)
+    {
+        CrownStack sill = p.Of(Sill), needle = p.Of(Needle), weavers = p.Of(Weavers), saddle = p.Of(Saddle), goats = p.Of(Goats), nets = p.Of(Nets), crown = p.Of(Crown), kites = p.Of(Kites), tooth = p.Of(Tooth);
         void House(string name, string use, string kit, CrownStack s, Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, int people, bool hangs)
         {
             p.houses.Add(new CrownHouse { name = name, use = use, kit = kit, stack = s.name, at = at, front = front.normalized, wide = wide, deep = deep, floor = floor, eaves = eaves, rise = rise, seed = 400 + p.houses.Count * 37, people = people, hangs = hangs });
@@ -205,7 +123,11 @@ public static class PeakCrown
         Nest("the paste boiler's", "kites", kites, 62f, 53f, 3f);
         Tower("the larder", "larder", tooth, 1.8f, -2.2f, tooth.at + new Vector2(-4f, 2f), 64f, 3.1f, 5.4f, 0);
         Nest("the larder keeper's", "cheese", tooth, 20f, 64f, 3f, 1.15f, 1);
+    }
 
+    static void Walked(CrownPlan p)
+    {
+        CrownStack sill = p.Of(Sill), needle = p.Of(Needle), weavers = p.Of(Weavers), goats = p.Of(Goats), nets = p.Of(Nets), step = p.Of(Shoulder), crown = p.Of(Crown), kites = p.Of(Kites), tooth = p.Of(Tooth);
         void Way(string name, float half, params Vector3[] line) => p.ways.Add(new CrownWay(name, half, line));
         void Bridge(string name, Vector3 a, Vector3 b, float sag, float half = 0.62f) => p.bridges.Add(new CrownBridge(name, a, b, sag, half));
 
@@ -243,21 +165,6 @@ public static class PeakCrown
         Way("the kites", 1.1f, kitesWest, V(380f, 250f, 50f), V(386f, 246f, 51.6f), V(391f, 244.4f, 53f), V(396f, 243f, 53f));
         Way("from the long bridge", 0.8f, kitesSouth, V(379f, 243f, 50f), V(380f, 250f, 50f));
         Way("the tooth", 0.9f, Rim(tooth, 262f, 64f), V(415f, 339f, 64f), V(417.6f, 344f, 64f));
-
-        p.chairFrom = Rim(goats, 82f, 66f, 1.5f);
-        p.chairTo = Rim(tooth, 262f, 64f, 1.5f);
-        p.deckWay = kites.Way(116f);
-        p.deckLevel = 53f;
-        p.deckWide = 11f;
-        p.deckOut = 9.5f;
-        p.deckAt = kites.On(116f, -1.2f);
-        p.kiteFrom = V(p.deckAt.x + p.deckWay.x * 7.6f, p.deckAt.y + p.deckWay.y * 7.6f, 54.2f);
-        p.kiteTo = Rim(tooth, 200f, 66f, -1f);
-
-        Doors(p);
-        Cleared(p);
-        Netted(p);
-        return p;
     }
 
     static void Doors(CrownPlan p)
@@ -265,51 +172,57 @@ public static class PeakCrown
         var hewn = p.ways.ToArray();
         foreach (var h in p.houses)
         {
-            var door = h.Door + h.front * 0.75f;
-            float best = float.MaxValue;
-            Vector3 to = default;
-            foreach (var w in hewn)
-                for (int i = 1; i < w.line.Length; i++)
-                {
-                    Vector2 a = new(w.line[i - 1].x, w.line[i - 1].z), b = new(w.line[i].x, w.line[i].z), ab = b - a;
-                    float t = Mathf.Clamp01(Vector2.Dot(door - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-                    var q = Vector3.Lerp(w.line[i - 1], w.line[i], t);
-                    float d = Vector2.Distance(door, new Vector2(q.x, q.z)) + 1.5f * Mathf.Abs(q.y - h.floor);
-                    if (d < best) (best, to) = (d, q);
-                }
             var clear = h.Door + h.front * 1.7f;
-            p.ways.Add(new CrownWay($"to {h.name}", 0.62f, new[] { to, V(clear.x, clear.y, h.floor), V(h.Door.x, h.Door.y, h.floor) }, true));
+            p.ways.Add(new CrownWay($"to {h.name}", 0.62f, new[] { Nearest(hewn, h.Door + h.front * 0.75f, h.floor), V(clear.x, clear.y, h.floor), V(h.Door.x, h.Door.y, h.floor) }, true));
         }
+    }
+
+    static Vector3 Nearest(CrownWay[] hewn, Vector2 door, float floor)
+    {
+        float best = float.MaxValue;
+        Vector3 to = default;
+        foreach (var w in hewn)
+            for (int i = 1; i < w.line.Length; i++)
+            {
+                Vector2 a = new(w.line[i - 1].x, w.line[i - 1].z), b = new(w.line[i].x, w.line[i].z), ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(door - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                var q = Vector3.Lerp(w.line[i - 1], w.line[i], t);
+                float d = Vector2.Distance(door, new Vector2(q.x, q.z)) + 1.5f * Mathf.Abs(q.y - floor);
+                if (d < best) (best, to) = (d, q);
+            }
+        return to;
+    }
+
+    static void Cleared(CrownPlan p, CrownHouse h)
+    {
+        float round = Mathf.Max(h.wide, h.deep) * 0.5f;
+        var cuts = p.cuts[h.stack];
+        if (h.kit is not (PeakKit.Loft or PeakKit.Byre))
+        {
+            p.floors.Add((h.at, round + 0.15f, h.floor - (h.hangs ? 0.45f : 0.1f)));
+            if (h.hangs) cuts.Add(new CrownCut(h.at, round + 0.1f, h.floor - 0.35f, h.floor + h.eaves + 0.6f));
+            return;
+        }
+        for (int i = -2; i <= 2; i++)
+            for (int j = -1; j <= 1; j++)
+            {
+                var c = h.at + h.Across * (i * h.wide * 0.2f) + h.front * (j * h.deep * 0.24f);
+                float r = h.deep * 0.27f + 0.1f;
+                p.floors.Add((c, r, h.floor - (h.hangs ? 0.5f : 0.12f)));
+                if (h.hangs) cuts.Add(new CrownCut(c, r + 0.1f, h.floor - 0.4f, h.floor + h.eaves));
+            }
     }
 
     static void Cleared(CrownPlan p)
     {
-        foreach (var h in p.houses)
-        {
-            float round = Mathf.Max(h.wide, h.deep) * 0.5f;
-            var cuts = p.cuts[h.stack];
-            if (h.kit is PeakKit.Loft or PeakKit.Byre)
-            {
-                for (int i = -2; i <= 2; i++)
-                    for (int j = -1; j <= 1; j++)
-                    {
-                        var c = h.at + h.Across * (i * h.wide * 0.2f) + h.front * (j * h.deep * 0.24f);
-                        float r = h.deep * 0.27f + 0.1f;
-                        p.floors.Add((c, r, h.floor - (h.hangs ? 0.5f : 0.12f)));
-                        if (h.hangs) cuts.Add(new CrownCut(c, r + 0.1f, h.floor - 0.4f, h.floor + h.eaves));
-                    }
-                continue;
-            }
-            p.floors.Add((h.at, round + 0.15f, h.floor - (h.hangs ? 0.45f : 0.1f)));
-            if (h.hangs) cuts.Add(new CrownCut(h.at, round + 0.1f, h.floor - 0.35f, h.floor + h.eaves + 0.6f));
-        }
+        foreach (var h in p.houses) Cleared(p, h);
         foreach (var s in p.stairs)
         {
             string on = s.middle == p.Of(Needle).at ? Needle : Crown;
             for (float a = 0f; a <= 1.0001f; a += 0.0125f)
             {
                 var c = s.At(a, 0.5f);
-                p.cuts[on].Add(new CrownCut(new Vector2(c.x, c.z), 0.92f, c.y - 0.1f, c.y + 2.25f));
+                p.cuts[on].Add(new CrownCut(new Vector2(c.x, c.z), 1.15f, c.y - 0.1f, c.y + 2.35f));
             }
         }
         for (int i = -2; i <= 2; i++)
@@ -378,7 +291,9 @@ public static class PeakCrown
         return best;
     }
 
-    public static SettlementPlan Settlement()
+    public static SettlementPlan Settlement() => Settlement(true);
+
+    public static SettlementPlan Settlement(bool rock)
     {
         var p = Plan;
         var v = new SettlementPlan(Key);
@@ -389,7 +304,7 @@ public static class PeakCrown
         foreach (var b in p.bridges)
             v.decks.Add((Enumerable.Range(0, 25).Select(k => b.At(k / 24f)).Select(q => new Vector2(q.x, q.z)).ToArray(), b.half, Enumerable.Range(0, 25).Select(k => b.At(k / 24f).y).ToArray()));
         foreach (var s in p.stairs) v.decks.Add((Enumerable.Range(0, 61).Select(k => s.At(k / 60f)).Select(q => new Vector2(q.x, q.z)).ToArray(), s.wide * 0.5f, Enumerable.Range(0, 61).Select(k => s.At(k / 60f).y).ToArray()));
-        foreach (var (recipe, corner) in PeakWorks.All(p)) v.pieces.Add((recipe, corner, 0f));
+        foreach (var (recipe, corner) in PeakWorks.All(p, rock)) v.pieces.Add((recipe, corner, 0f));
         return v;
     }
 }

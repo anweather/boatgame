@@ -187,12 +187,12 @@ IslandMaker/City/Grounds/MountainLine.cs
 IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
 IslandMaker/City/Grounds/PeakFolk.cs
-IslandMaker/City/Grounds/PeakMountain.cs
-IslandMaker/City/Grounds/PeakRock.cs
 IslandMaker/City/Grounds/PeakWays.cs
+IslandMaker/City/Grounds/PlaceChair.cs
 IslandMaker/City/Grounds/PlaceLift.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
+IslandMaker/City/Grounds/PlaceStir.cs
 IslandMaker/City/Grounds/QuarterWear.cs
 IslandMaker/City/Grounds/RookeryCliff.cs
 IslandMaker/City/Grounds/SettlementGround.cs
@@ -612,15 +612,15 @@ Sea/WindLinesFlight.cs
 Sky/AboveTheClouds.cs
 Sky/CirrusGrid.cs
 Sky/CloudLid.cs
-Sky/CloudsBeforeLand.cs
 Sky/CloudPour.cs
+Sky/CloudsBeforeLand.cs
 Sky/EveningStar.cs
 Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
-Sky/NightClouds.cs
 Sky/MountainCloud.cs
+Sky/NightClouds.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs
@@ -632,8 +632,8 @@ Sky/SlowPictures.cs
 Sky/SquallSigns.cs
 Sky/StarTable.cs
 Sky/StartingWind.cs
-Sky/StormOnTheSea.cs
 Sky/StormAloft.cs
+Sky/StormOnTheSea.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/Swells.cs
@@ -701,6 +701,7 @@ World/CanopyLamps.cs
 World/ChafeSaved.cs
 World/ChanceMoment.cs
 World/ClimbLine.cs
+World/ClothWing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
 World/FacesNear.cs
@@ -754,5 +755,6 @@ World/Uneven.cs
 World/VoiceRoom.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
+World/WingAir.cs
 World/WordsKept.cs
 World/World.cs

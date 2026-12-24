@@ -8,6 +8,40 @@ public static class CrownFolk
 {
     static readonly Color Undyed = new(0.8f, 0.75f, 0.64f), Wool = new(0.68f, 0.6f, 0.48f), Grey = new(0.55f, 0.52f, 0.47f), Blue = new(0.13f, 0.19f, 0.4f), Brown = new(0.44f, 0.35f, 0.26f);
 
+    static readonly (string house, float side, float out_, float turn, PlacePose pose, bool old)[] ByDoors =
+    {
+        ("the net loft", 2.4f, 1.6f, 160f, PlacePose.Work, false),
+        ("the net mother's", -1.9f, 1.4f, 40f, PlacePose.Stand, false),
+        ("the drop counter's", 1.8f, 1.6f, 170f, PlacePose.Squat, false),
+        ("the long loom", 2.6f, 1.3f, 30f, PlacePose.Stand, false),
+        ("the cloth mother's", -1.6f, 1.6f, -40f, PlacePose.Stand, true),
+        ("the wool comber's", 1.8f, 1.4f, 20f, PlacePose.Work, false),
+        ("the milking byre", 2f, 1.3f, 200f, PlacePose.Squat, false),
+        ("the cheese maker's", -1.8f, 1.3f, 0f, PlacePose.Stand, false),
+        ("the porter's", 1.8f, 1.7f, 10f, PlacePose.Stand, false),
+        ("the rope walk", 2.2f, 1.6f, 150f, PlacePose.Work, false),
+        ("the toll woman's", 1.4f, 1f, 0f, PlacePose.Stand, true),
+        ("the bowl keeper's", 1.6f, 1.5f, 20f, PlacePose.Stand, false),
+    };
+
+    static readonly (float x, float z, float turn, PlacePose pose, float tall, bool old)[] GreenByDay =
+    {
+        (312.6f, 280.4f, 60f, PlacePose.Run, 1.2f, false),
+        (311.4f, 283.6f, 200f, PlacePose.Run, 1.12f, false),
+        (322f, 280f, 118f, PlacePose.Reach, 1.26f, false),
+        (323.4f, 281.2f, 200f, PlacePose.Stand, 1.1f, false),
+        (325f, 271.5f, 300f, PlacePose.Play, 1.15f, false),
+    };
+
+    static readonly (float x, float z, float turn, PlacePose pose, float tall, bool old)[] GreenAtDusk =
+    {
+        (309.8f, 279.4f, 270f, PlacePose.Stand, 1.2f, false),
+        (310.4f, 277.9f, 270f, PlacePose.Stand, 0f, false),
+        (312f, 281.2f, 262f, PlacePose.Stand, 0f, true),
+        (326.2f, 273.4f, 285f, PlacePose.Stand, 0f, false),
+        (327f, 275f, 270f, PlacePose.Stand, 1.16f, false),
+    };
+
     public static IEnumerable<PlacePerson> At(PlaceHour hour)
     {
         var p = PeakCrown.Plan;
@@ -38,18 +72,7 @@ public static class CrownFolk
         OnDeck(3.4f, 3.4f, 100f, PlacePose.Reach);
         OnDeck(-3.4f, 3.2f, 126f, PlacePose.Stand);
         OnDeck(-2.6f, 1.6f, 90f, PlacePose.Stand, 1.24f);
-        By("the net loft", 2.4f, 1.6f, 160f, PlacePose.Work);
-        By("the net mother's", -1.9f, 1.4f, 40f, PlacePose.Stand);
-        By("the drop counter's", 1.8f, 1.6f, 170f, PlacePose.Squat);
-        By("the long loom", 2.6f, 1.3f, 30f, PlacePose.Stand);
-        By("the cloth mother's", -1.6f, 1.6f, -40f, PlacePose.Stand, 0f, true);
-        By("the wool comber's", 1.8f, 1.4f, 20f, PlacePose.Work);
-        By("the milking byre", 2f, 1.3f, 200f, PlacePose.Squat);
-        By("the cheese maker's", -1.8f, 1.3f, 0f, PlacePose.Stand);
-        By("the porter's", 1.8f, 1.7f, 10f, PlacePose.Stand);
-        By("the rope walk", 2.2f, 1.6f, 150f, PlacePose.Work);
-        By("the toll woman's", 1.4f, 1f, 0f, PlacePose.Stand, 0f, true);
-        By("the bowl keeper's", 1.6f, 1.5f, 20f, PlacePose.Stand);
+        foreach (var d in ByDoors) By(d.house, d.side, d.out_, d.turn, d.pose, 0f, d.old);
         One(268.2f, 382.5f, 280f, PlacePose.Squat);
         One(266.6f, 397.5f, 262f, PlacePose.Stand, 0f, true, 96.31f);
         One(258.7f, 398.4f, 240f, PlacePose.Reach, 0f, false, 96.31f);
@@ -63,22 +86,7 @@ public static class CrownFolk
         One(272f, 380f, 0f, PlacePose.Walk);
         One(381f, 249f, 90f, PlacePose.Walk);
         One(334f, 327f, 90f, PlacePose.Walk);
-        if (!dusk)
-        {
-            One(312.6f, 280.4f, 60f, PlacePose.Run, 1.2f);
-            One(311.4f, 283.6f, 200f, PlacePose.Run, 1.12f);
-            One(322f, 280f, 118f, PlacePose.Reach, 1.26f);
-            One(323.4f, 281.2f, 200f, PlacePose.Stand, 1.1f);
-            One(325f, 271.5f, 300f, PlacePose.Play, 1.15f);
-        }
-        else
-        {
-            One(309.8f, 279.4f, 270f, PlacePose.Stand, 1.2f);
-            One(310.4f, 277.9f, 270f, PlacePose.Stand);
-            One(312f, 281.2f, 262f, PlacePose.Stand, 0f, true);
-            One(326.2f, 273.4f, 285f, PlacePose.Stand);
-            One(327f, 275f, 270f, PlacePose.Stand, 1.16f);
-        }
+        foreach (var c in dusk ? GreenAtDusk : GreenByDay) One(c.x, c.z, c.turn, c.pose, c.tall, c.old);
         return all;
     }
 }

@@ -23,9 +23,11 @@ public sealed class PeakWay
 public static class PeakWays
 {
     public const float HeadRoom = 2.6f;
-    public const string Street = "the plank street", MarketWay = "the market", Homes = "the goats' ledge", Hollow = "the hollow", Hewn = "the dark stair", Lip = "the Lip", Row = "the hung row", Nether = "the nether row", Cleft = "the cleft stair", Long = "the long stair", Spur = "the spur stair";
+    public const string Street = "the plank street", MarketWay = "the market", Homes = "the goats' ledge", Hollow = "the hollow", Hewn = "the dark stair", Lip = "the Lip", Row = "the hung row", Nether = "the nether row", Cleft = "the cleft stair", Long = "the long stair", Spur = "the spur stair", Ladder = "the ladder way";
 
-    public static readonly PeakWay[] All =
+    public static readonly Vector3 CrownAt = new(-125f, 100f, -52f);
+
+    static readonly PeakWay[] Hanging =
     {
         new("the lift's head", PeakFooting.Rock, 1.6f, new(168f, 4f, 92f), new(146.5f, 4f, 92.3f)),
         new(Street, PeakFooting.Planks, 1.35f, new(147.5f, 4.04f, 92.3f), new(141.4f, 4.04f, 92.3f)),
@@ -62,6 +64,38 @@ public static class PeakWays
         new("the kite bridge", PeakFooting.Planks, 0.75f, new(98.6f, 17.05f, 69.4f), new(98.9f, 17.05f, 66.6f)),
         new("the reader's bridge", PeakFooting.Bridge, 0.7f, new(70.6f, 24.04f, 88.4f), new(62.4f, 27.02f, 73.6f)),
     };
+
+    static readonly float[] LadderOut = { 91.1f, 93.2f, 95.9f, 99f, 102.2f, 105.4f, 108.8f, 112.4f };
+
+    public static readonly Vector3 LadderHead = new(125f, 104.04f, 124.4f);
+
+    static List<PeakWay> Ladders()
+    {
+        var all = new List<PeakWay>();
+        const float low = 24.04f, first = 30f, west = 126.4f, east = 142.4f;
+        float top = LadderHead.y;
+        all.Add(new(Ladder, PeakFooting.Planks, 1.1f, new(130.6f, low, 92.6f), new(132f, low, LadderOut[0]), new(133.6f, low, LadderOut[0])));
+        for (int k = 0; k < LadderOut.Length; k++)
+        {
+            bool goesEast = k % 2 == 0;
+            float from = k == 0 ? 133.4f : goesEast ? west : east, to = goesEast ? east : west, over = goesEast ? 1.1f : -1.1f;
+            float y0 = k == 0 ? low : Mathf.Lerp(first, top, (k - 1) / 7f), y1 = Mathf.Lerp(first, top, k / 7f);
+            all.Add(new(Ladder, PeakFooting.Stair, 0.85f, new(from, y0, LadderOut[k]), new(to, y1, LadderOut[k])));
+            if (k < LadderOut.Length - 1) all.Add(new(Ladder, PeakFooting.Planks, 0.95f, new(to - over * 0.2f, y1, LadderOut[k]), new(to + over, y1, LadderOut[k]), new(to + over, y1, LadderOut[k + 1]), new(to - over * 0.2f, y1, LadderOut[k + 1])));
+            else all.Add(new(Ladder, PeakFooting.Planks, 1f, new(to + 0.2f, y1, LadderOut[k]), new(LadderHead.x, y1, LadderOut[k]), LadderHead));
+        }
+        return all;
+    }
+
+    public static readonly PeakWay[] All = Together();
+
+    static PeakWay[] Together()
+    {
+        var ladder = Ladders();
+        var all = new PeakWay[Hanging.Length + ladder.Count];
+        for (int i = 0; i < all.Length; i++) all[i] = i < Hanging.Length ? Hanging[i] : ladder[i - Hanging.Length];
+        return all;
+    }
 
     public static readonly (float x0, float x1, float z0, float z1, float high)[] Decks =
     {

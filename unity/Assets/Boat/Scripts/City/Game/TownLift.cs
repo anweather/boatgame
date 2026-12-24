@@ -22,12 +22,17 @@ public sealed class TownLift : MonoBehaviour
         public static Shapes Of(MadePlace place)
         {
             if (place.lift is not { } lift) return null;
-            var rope = new KitRecipe(place.key, "a rope", default, true, 1f, 1f, 0);
-            rope.near.Add(new KitSolid(SolidShape.Round, PeakParts.Rope, -1, new Vector3(0f, 0.5f, 0f), new Vector3(0.11f, 1f, 0.11f), Quaternion.identity, 0));
-            return new Shapes { lift = lift, basket = Piece(place, lift.basket), barrel = Piece(place, lift.barrel), rope = Laid(rope, 0f) };
+            return new Shapes { lift = lift, basket = Piece(place, lift.basket), barrel = Piece(place, lift.barrel), rope = Rope(place) };
         }
 
-        static KitMesh Piece(MadePlace place, string name)
+        public static KitMesh Rope(MadePlace place)
+        {
+            var rope = new KitRecipe(place.key, "a rope", default, true, 1f, 1f, 0);
+            rope.near.Add(new KitSolid(SolidShape.Round, PeakParts.Rope, -1, new Vector3(0f, 0.5f, 0f), new Vector3(0.11f, 1f, 0.11f), Quaternion.identity, 0));
+            return Laid(rope, 0f);
+        }
+
+        public static KitMesh Piece(MadePlace place, string name)
         {
             var (recipe, _, turn) = place.Plan.pieces.Find(p => p.recipe.type == name);
             return Laid(recipe, turn);
@@ -44,10 +49,10 @@ public sealed class TownLift : MonoBehaviour
     public void Begin(Shapes shapes)
     {
         lift = shapes.lift;
-        basket = Drawn("The basket", shapes.basket);
-        barrel = Drawn("The barrel", shapes.barrel);
-        basketRope = Drawn("The basket's rope", shapes.rope);
-        barrelRope = Drawn("The barrel's rope", shapes.rope);
+        basket = Drawn(transform, "The basket", shapes.basket, made);
+        barrel = Drawn(transform, "The barrel", shapes.barrel, made);
+        basketRope = Drawn(transform, "The basket's rope", shapes.rope, made);
+        barrelRope = Drawn(transform, "The barrel's rope", shapes.rope, made);
         float h = lift.half;
         basket.gameObject.AddComponent<Rigidbody>().isKinematic = true;
         Side(new Vector3(0f, -Thick * 0.5f, 0f), new Vector3(2f * h, Thick, 2f * h));
@@ -63,10 +68,10 @@ public sealed class TownLift : MonoBehaviour
         box.size = size;
     }
 
-    Transform Drawn(string name, KitMesh shape)
+    public static Transform Drawn(Transform under, string name, KitMesh shape, HashSet<Object> made)
     {
         var at = new GameObject(name).transform;
-        at.SetParent(transform, false);
+        at.SetParent(under, false);
         KitDrawn.Skins(at, name, shape.skins, false);
         foreach (var drawn in at.GetComponentsInChildren<MeshFilter>()) made.Add(drawn.sharedMesh);
         return at;
