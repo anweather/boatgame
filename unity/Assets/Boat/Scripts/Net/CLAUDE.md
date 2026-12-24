@@ -111,6 +111,10 @@ GameObjects, one player hosting.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`BoatAfloat.SetUpBody`).
 
+- **The network's own number** (`NetNumber.Speaks`): sent and compared beside the version, since two builds of one version can say different things. A changed RPC,
+  `NetworkVariable` or `NetworkList` fails `NetVersionTests` until the number is raised. Leave Netcode's `ProtocolVersion` alone: it refuses before a word can be said.
+- **When the line breaks one is player 0, which was the host:** whoever keeps things by a player's number calls its `Becomes(was, now)` as `Shared.Me` changes (`WingKeeping`, `RopeKeeping`, `ChairKeeping`).
+
 ## Two players, checked: `tools/make/net.mjs`
 
 `node tools/make/net.mjs <folder> [seconds] [local | online] [mode]` runs two
