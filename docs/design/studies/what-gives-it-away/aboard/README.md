@@ -19,3 +19,14 @@ not counted. The mark on the raft's sail is drawn six times finer in the game.
 
 Draw them again: `node tools/sea-bench/bench.mjs draw --craft docs/design/studies/what-gives-it-away/aboard/views.json#tiller-noon --out a.png`
 (about 15 s; the first in each weather some minutes).
+
+## Left, worst first
+
+1. Thatch: strips still. It wants straw as fine as the home village's (`HomeStrands`), or a cut-out picture.
+2. The nest's rim and the coils: real turns, which cost triangles she has not got (59,997 of 60,000 on the last night).
+3. Lashings within a metre: three-sided, stiff in the bend, and some loops stand off the beam.
+4. Hanging fish and sacks: shape before paint. A fin, an eye socket; folds and a slumped side.
+5. The ship's mast still reads as reeds to some; her balusters, white bulwark and furled sail are untouched.
+6. Foam between the logs is brighter than all round it.
+7. A gale's breaking crest has a straight top. It is the wave's own shape, the same sums in `SeaWaves.cs` and `SeaWaves.hlsl` that the boats ride, not the foam's.
+8. Foam ending at the hull in a line did not show in these pictures; one's own hands and the game's sail cannot be drawn by the bench.
