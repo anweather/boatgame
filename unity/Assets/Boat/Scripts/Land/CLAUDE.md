@@ -350,7 +350,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
 - **More warning, `-first-squall-warns` (on by D66; compiled, not seen in Unity):** the rule is `Sky/SquallSigns`, asked by
   the walking page too (`tools/walk-sail/Rules/FirstSquall.cs`): `Castaway` begins the small gust (`SmallGust`, `SmallGustPlace`, 240 m
   from the dock) and `NetWorld` shares it, `WeatherHere.BreezeNow` shoves and drops the wind, `Sky` dims the sun and lays the small
-  gust in the squall's own band (`_SeaSquall`) with the keyword `SEA_SQUALL_CRESTS` while one shows, `BoatRig` hangs the ribbon,
+  gust in the squall's own band (`_SeaSquall`) with the word `SEA_MET` (`LooksCompiled`) and `_SeaSquallCrests` while one shows, `BoatRig` hangs the ribbon,
   `SeaSound` brings the rush. Every part is less for a weaker squall (`Size`). The storms' own squalls have no such moment told ahead,
   so nothing else asks it yet. `core/Tests.Sky/SquallSignsTests`. Every copy of the game in a crew starts with the same switch.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):

@@ -139,6 +139,12 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   two a site keeps); `WeatherCells.At` reads them into `Local.blow`, `blowSize`, `blowToward`, and `WeatherHere.Felt` turns
   and raises the wind from those. `WeatherCells.Wind` and `Moment.wind` stay the weather's own: turn one with
   `GustFront.Turned`. Its lead is in `Storms.HomeClear`. The storms of `-storm-line` have none.
+- **The sea knows of the storm (#1725, `-storm-on-the-sea`, on by D66):** `StormOnTheSea` (plain) hands the shaders the weather's own
+  blows (`GustFront.Blow`), `StormOnTheSeaShown` writes them and turns `SEA_MET` (`LooksCompiled.Storm`) and `SKY_STORM` on only
+  while a storm is about. `Shaders/StormShade.hlsl`: the storms as every shader reads them, and how much of the sun one hides from
+  a place. `Shaders/StormWayOut.hlsl`: the green light toward the way out, the rain's pale foot, the high veil's ragged edge, the shade of a
+  storm the march does not cast. The sea's half is `../Sea/Shaders/SeaStorm.hlsl`. The storm that ruins the village gets the solid body
+  till it is 19 to 13 km off (`StormsAfar.RuinWhole`), then its own wall and eye. Pictures: `docs/research/looks/sea-under-a-storm/README.md`.
 - **A front's wind (#1608, `FrontWind`) and its squall's warning (#1612, `FrontSqualls`):** both in `WeatherCells.Wind`;
   the first is left out of the home waters (`Storms.Calm`), the second left out of `Unbelted`, so the calms and the fogs
   are planned without it. Detail and numbers: `../../../../docs/weather-and-storms.md`.

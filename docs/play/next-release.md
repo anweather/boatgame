@@ -56,6 +56,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - At dusk one steady light comes before the stars. Then a few brilliant ones, and more and fainter ones as the night deepens; some of them show the way.
 - The sun slows as it nears the sea and takes more than a minute over the last of the day, with an afterglow, and a moonlit night is ink-blue and silver.
 - A storm is one great cloud from the horizon until you are under it. It flashes from inside, and its rain hangs below it like a veil.
+- The sea knows of a storm. The water goes slate grey in its shade, and the wind comes as a dark line with white caps behind it, before the rain does.
 - Climb a hill or the ship's mast in the evening: the swells are light on one side and dark on the other, far out, and the wind's lanes lie on the water. On a night with no moon the sea is properly dark.
 - The sea is a truer blue, foam is torn and not dotted, and broken water glows a little at night.
 - On a beach the bottom comes up turquoise, the light makes nets on the sand, and your footprints stay behind you. Under the water it is clear, and the coral has its real colours.

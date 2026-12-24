@@ -271,8 +271,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Instance = this;
         if (Application.isPlaying) Waking?.Invoke(this);
         AirInPlay.Maker = this;
-        crestsDrawn = UnityEngine.Rendering.GlobalKeyword.Create(SquallSigns.CrestsKeyword);
-        Shader.SetKeyword(crestsDrawn, crestsShown = false);
         if (material == null) return;
         if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);
         if (detail == null) detail = Noise3D("Cloud detail", CloudNoise.DetailSize, CloudNoise.Detail);
@@ -802,10 +800,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Felt?.Invoke(now);
     }
 
-    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay");
+    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay"), SquallCrestsId = Shader.PropertyToID("_SeaSquallCrests");
 
-    UnityEngine.Rendering.GlobalKeyword crestsDrawn;
-    bool crestsShown;
 
     void Gust()
     {
@@ -818,7 +814,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bool small = SquallWarns && SquallSigns.GustSeen(now.world, now.firstBreeze.Told);
         now.squall = small ? SquallSigns.SmallGust(now.world, now.firstBreeze.Told, smallGustPlace, breezeToward) : WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
         bool crests = SquallWarns && now.squall.at.w > 0f;
-        if (crests != crestsShown) Shader.SetKeyword(crestsDrawn, crestsShown = crests);
+        LooksCompiled.Squall(crests);
+        Shader.SetGlobalFloat(SquallCrestsId, crests ? 1f : 0f);
         Shader.SetGlobalVector(SquallId, Scene(now.squall.at));
         Shader.SetGlobalVector(SquallWayId, now.squall.way);
         Framed?.Invoke(now);
@@ -857,14 +854,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
+    readonly StormOnTheSeaShown stormOnTheSea = new();
     readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormOnTheSeaShown.Switched) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
+        stormOnTheSea.Set(systems, at, World.By, stormsAfar, count);
     }
 
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
