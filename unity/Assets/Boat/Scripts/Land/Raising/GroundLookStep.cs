@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public sealed partial class GroundLookStep : RaisingStep
@@ -18,8 +19,9 @@ public sealed partial class GroundLookStep : RaisingStep
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), WaysWornId = Shader.PropertyToID("_WaysWorn"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
-    public override void Raise(RaisedIsland island)
+    public override IEnumerable RaiseInParts(RaisedIsland island)
     {
+        var turn = InParts.Turn();
         var plan = island.plan;
         var g = island.Of<Made>();
         var shading = island.Shading;
@@ -31,8 +33,7 @@ public sealed partial class GroundLookStep : RaisingStep
         if (g.greenAnywhere > 0f) g.taller = PlantRules.GrassTall(plan.planted.biome);
         var layers = island.layers;
         g.layers = RaisedIsland.Map("Ground's layers", layers.width, layers.height, TextureFormat.RGBA32);
-        g.layers.SetPixelData(layers.rgba, 0);
-        g.layers.Apply(false, true);
+        foreach (var _ in InParts.Filled(g.layers, layers.rgba, turn)) yield return null;
         g.layersRect = new Vector4(layers.corner.x, layers.corner.y, layers.Per.x, layers.Per.y);
         island.layers = null;
         shading.SetTexture(LayersId, g.layers);
@@ -43,8 +44,7 @@ public sealed partial class GroundLookStep : RaisingStep
         if (shade != null)
         {
             g.shade = RaisedIsland.Map("Palm shade", shade.width, shade.height, TextureFormat.RG16);
-            g.shade.SetPixelData(shade.rg, 0);
-            g.shade.Apply(false, true);
+            foreach (var _ in InParts.Filled(g.shade, shade.rg, turn)) yield return null;
             g.shadeRect = new Vector4(shade.corner.x, shade.corner.y, shade.Per.x, shade.Per.y);
             shading.SetTexture(PalmShadeId, g.shade);
             shading.SetVector(PalmShadeRectId, g.shadeRect);
@@ -54,16 +54,14 @@ public sealed partial class GroundLookStep : RaisingStep
         if (village != null)
         {
             g.village = RaisedIsland.Map("Village ground", village.width, village.height, TextureFormat.RGBA32);
-            g.village.SetPixelData(village.rgba, 0);
-            g.village.Apply(false, true);
+            foreach (var _ in InParts.Filled(g.village, village.rgba, turn)) yield return null;
             g.villageRect = village.Rect;
             shading.SetTexture(VillageId, g.village);
             shading.SetVector(VillageRectId, g.villageRect);
             if (village.trodden is { } trodden)
             {
                 g.trodden = RaisedIsland.Map("Trodden ground", trodden.wide, trodden.deep, TextureFormat.RGBA32);
-                g.trodden.SetPixelData(trodden.rgba, 0);
-                g.trodden.Apply(false, true);
+                foreach (var _ in InParts.Filled(g.trodden, trodden.rgba, turn)) yield return null;
                 shading.SetTexture(TroddenId, g.trodden);
                 shading.SetVector(TroddenRectId, trodden.Rect);
             }
@@ -72,13 +70,11 @@ public sealed partial class GroundLookStep : RaisingStep
         if (pathNear != null)
         {
             g.path = RaisedIsland.Map("Near the worn paths", pathNear.wide, pathNear.deep, TextureFormat.RGBA32);
-            g.path.SetPixelData(pathNear.cells, 0);
-            g.path.Apply(false, true);
+            foreach (var _ in InParts.Filled(g.path, pathNear.cells, turn)) yield return null;
             g.pathRect = pathNear.Rect;
             g.kinds = RaisedIsland.Map("The paths' earth", PathNear.Kinds, PathEarthLook.Rows, TextureFormat.RGBA32);
             g.kinds.filterMode = FilterMode.Point;
-            g.kinds.SetPixelData(PathEarthLook.Bytes(), 0);
-            g.kinds.Apply(false, true);
+            foreach (var _ in InParts.Filled(g.kinds, PathEarthLook.Bytes(), turn)) yield return null;
             PathShade(shading, g);
         }
         g.villageMap = null;

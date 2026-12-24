@@ -1,12 +1,13 @@
 using System.Globalization;
 using UnityEngine;
 
-// The frame watch (B504, a measurer; -frame-watch): every frame over SlowFrom seconds puts a FRAME SLOW line in the log with its length in seconds, what of ours cost most in it (Cost, the scopes named down to Fog.Plan and Calm.Plan when a plan is made on the main thread), the player loop's phases and the engine's markers in a development build (FramePhases), the world's clock, the collections since the frame before and the islands being made on workers then.
+// The frame watch (B504, a measurer; -frame-watch): every frame over SlowFrom seconds, or over the part of a second typed after the switch (-frame-watch 0.02), puts a FRAME SLOW line in the log with its length in seconds, what of ours cost most in it (Cost, the scopes named down to Fog.Plan and Calm.Plan when a plan is made on the main thread), the player loop's phases and the engine's markers in a development build (FramePhases), the world's clock, the collections since the frame before and the islands being made on workers then.
 public class FrameWatch : MonoBehaviour
 {
     public const string Flag = "-frame-watch";
     public const double SlowFrom = 0.3;
 
+    static double slowFrom = SlowFrom;
     int collections;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -17,7 +18,9 @@ public class FrameWatch : MonoBehaviour
         DontDestroyOnLoad(go);
         go.AddComponent<FrameWatch>();
         FramePhases.Install();
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME WATCH every frame over {0:0.0} s said", SlowFrom));
+        float asked = CommandLine.Strength(CommandLine.Given, Flag, 0f);
+        if (asked > 0f && asked < 1f) slowFrom = asked;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME WATCH every frame over {0:0.0##} s said", slowFrom));
     }
 
     void Update()
@@ -27,8 +30,8 @@ public class FrameWatch : MonoBehaviour
         int gc = now - collections;
         collections = now;
         double seconds = FramePhases.Ms / 1000.0;
-        if (seconds <= SlowFrom) return;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME SLOW {0:0.00} {1}{2} world={3:0.00} gc={4} making={5}",
+        if (seconds <= slowFrom) return;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME SLOW {0:0.00#} {1}{2} world={3:0.00} gc={4} making={5}",
             seconds, FramePhases.Said, FramePhases.Marked, GameClock.World, gc, IslandPlan.Making));
     }
 }
