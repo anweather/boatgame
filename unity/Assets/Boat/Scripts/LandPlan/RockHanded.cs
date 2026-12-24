@@ -61,6 +61,7 @@ public interface ISeaLitRock : IBeddedRock
 
 public interface IAiryRock
 {
+    float Ceiling(Vector3 local);
     BlownFalls.Piece Falls();
     System.Collections.Generic.List<CliffBirds.Bird> Birds();
 }

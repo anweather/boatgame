@@ -1,8 +1,35 @@
 {
-  "at": [-108000, -30000],
+  "at": [
+    -108000,
+    -30000
+  ],
   "lights": {
-    "day": { "hour": 10, "weather": "humidity=0.62,wind=2.2" },
-    "evening": { "hour": 16.9, "weather": "humidity=0.6,wind=2" }
+    "day": {
+      "hour": 10,
+      "weather": "humidity=0.62,wind=2.2"
+    },
+    "evening": {
+      "hour": 17.2,
+      "weather": "humidity=0.32,wind=2"
+    },
+    "rain": {
+      "hour": 11,
+      "weather": "humidity=0.9,overcast=1,storm=0.8,wind=2",
+      "wet": 1
+    }
   },
-  "eyes": ["8", "3", "1", "under", "landing", "up", "half", "wood", "spot", "back", "brim"]
+  "eyes": [
+    "8",
+    "3",
+    "1",
+    "under",
+    "landing",
+    "up",
+    "half",
+    "wood",
+    "spot",
+    "back",
+    "brim",
+    "glow"
+  ]
 }

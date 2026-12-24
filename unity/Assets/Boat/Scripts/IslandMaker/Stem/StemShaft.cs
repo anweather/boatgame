@@ -5,6 +5,13 @@ public sealed partial class StemIsle
 {
     public float ShaftWide(float y, Vector2 way) => ShaftIn + 0.9f * N(way.x * 2f, y / 14f, way.y * 2f, 322) + 0.5f * N(way.x * 5f, y / 5f, way.y * 5f, 323);
 
+    public float Lit(Vector3 p)
+    {
+        if (Shaft(p) < -1.6f) return 1f;
+        float r = new Vector2(p.x, p.z).magnitude, sky = Mathf.Clamp01((p.y - 4f) / mouth), sea = r > ShaftIn + LedgeWide ? Mathf.Exp((r - stem) / 9f) : 0f;
+        return Mathf.Clamp01(0.16f + 0.75f * sky * sky + sea);
+    }
+
     public float LedgeAt(Vector2 q, float y)
     {
         float turn = Mathf.Repeat(handed * (Mathf.Atan2(q.y, q.x) - startAngle) / Turn, 1f), n = Mathf.Clamp(Mathf.Floor((y - ShoreHigh) / pitch - turn), 0f, Mathf.Ceil(turns));

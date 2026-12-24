@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // An island on a stem (brief 420), a kind of the island maker's own, made from a seed: a land in the air, wooded, on one old pillar of rock, with the sea under its brim. Land is the sea's bed and the one bar of shingle; Rock is everything over it, more than nought inside, about in metres: the brim laid bed on bed, each jutting past the one below; a bay where part of it fell, and the blocks that fell; the pillar with its ribs and the notch the tide has eaten; a second pillar that nearly joins. In the pillar is the way up: a crack one brings a raft into, a shaft with a ledge winding round it, out into a hollow in the wood; and near that a hole through the land, straight over one's own raft. Metres from the pillar's middle, x east, y up from the sea, z north. LandPlan/StemCliffs skins it, StemPlaces says where it stands.
+public enum StemKind { Bridge, One, Leaning, Crag }
+
 public sealed partial class StemIsle
 {
-    public const float Deep = 34f, NoRock = -40f, Edge = 12f, EdgeOver = 150f, Beyond = 5000f, LedgeWide = 3.7f, LedgeHigh = 4.6f, ShaftIn = 8.6f, CrackHalf = 4.1f, CrackHigh = 34f, CrackDeep = -4.2f, BridgeUnder = 11.5f, ShoreHigh = 1.3f, BowlWide = 46f, HoleWide = 9f, Bed = 11f, Spread = 46f, Turn = 2f * Mathf.PI;
-    public const int Falls = 3;
+    public const float Deep = 34f, NoRock = -40f, Edge = 12f, EdgeOver = 150f, Beyond = 5000f, SecondSpread = 30f, LedgeWide = 3.7f, LedgeHigh = 4.6f, ShaftIn = 8.6f, CrackHalf = 4.1f, CrackHigh = 34f, CrackDeep = -4.2f, BridgeUnder = 11.5f, ShoreHigh = 1.3f, BowlWide = 46f, HoleWide = 9f, Bed = 11f, Spread = 46f, Turn = 2f * Mathf.PI;
+    public const int Falls = 3, KindKey = 65;
 
     public struct Block
     {
@@ -22,6 +24,7 @@ public sealed partial class StemIsle
     }
 
     public readonly int seed;
+    public readonly StemKind kind;
     public readonly float stem, brim, stretch, low, high, thick, half, reach, peak, crackBearing, biteBearing, biteWide, mouth, pitch, handed, startAngle, turns;
     public readonly Vector2 cap, bite, hole, second, tallest, tiltWay, ribWay;
     readonly float tilt;
@@ -32,21 +35,24 @@ public sealed partial class StemIsle
     public readonly List<Vector3> way = new();
     public readonly List<Vector2> trail = new();
     public readonly float holeTop;
-    readonly float beds, scarpHigh;
+    readonly float beds, scarpHigh, pillar, gap;
 
     float U(int k) => Seeded.Plan(seed, k);
 
     public StemIsle(int seed)
     {
         this.seed = seed;
-        stem = Mathf.Lerp(56f, 78f, U(1));
-        brim = Mathf.Lerp(270f, 400f, U(2));
-        stretch = Mathf.Lerp(1f, 1.42f, U(3));
-        low = Mathf.Lerp(70f, 98f, U(4));
-        thick = Mathf.Lerp(34f, 56f, U(5));
-        high = low + thick + Mathf.Lerp(38f, 95f, U(6));
+        kind = (StemKind)Mathf.Min(3, Mathf.FloorToInt(4f * U(KindKey)));
+        stem = Mathf.Lerp(52f, 86f, U(1));
+        brim = Mathf.Lerp(240f, 400f, U(2));
+        stretch = Mathf.Lerp(1f, 1.75f, U(3) * U(3));
+        low = Mathf.Lerp(62f, 108f, U(4));
+        thick = Mathf.Lerp(32f, 58f, U(5));
+        high = low + thick + (kind == StemKind.Leaning ? 14f : kind == StemKind.Crag ? Mathf.Lerp(120f, 165f, U(6)) : Mathf.Lerp(38f, 82f, U(6)));
         beds = U(7) * 40f;
-        scarpHigh = Mathf.Lerp(12f, 34f, U(22));
+        scarpHigh = kind == StemKind.Leaning ? 0f : kind == StemKind.Crag ? 9f : Mathf.Lerp(12f, 27f, U(22));
+        pillar = kind == StemKind.Bridge ? Mathf.Lerp(3.4f, 4.6f, U(25)) : kind == StemKind.Leaning ? 0f : Mathf.Lerp(0.8f, 1.5f, U(25));
+        gap = kind == StemKind.Bridge ? -14f : 2.6f;
         float turned = U(8) * 360f, side = U(9) < 0.5f ? -1f : 1f;
         long_ = IslandShape.Compass(turned);
         crackBearing = Mathf.Repeat(turned + side * Mathf.Lerp(60f, 110f, U(10)), 360f);
@@ -56,13 +62,22 @@ public sealed partial class StemIsle
         biteWide = Mathf.Lerp(0.3f, 0.52f, U(13)) * brim;
         var biteWay = IslandShape.Compass(biteBearing);
         bite = biteWay * (EdgeAlong(biteWay) + Mathf.Lerp(-0.1f, 0.3f, U(14)) * biteWide);
-        tilt = Mathf.Lerp(0.045f, 0.1f, U(19));
+        tilt = kind == StemKind.Leaning ? Mathf.Lerp(0.15f, 0.2f, U(19)) : Mathf.Lerp(0.03f, 0.085f, U(19));
         tiltWay = IslandShape.Compass(biteBearing + 180f + 90f * (U(20) - 0.5f));
         ribWay = IslandShape.Compass(crackBearing + side * Mathf.Lerp(150f, 210f, U(21)));
         bite = biteWay * Mathf.Max(bite.magnitude, stem + 62f + biteWide);
-        tallest = cap + IslandShape.Compass(biteBearing + 180f + 60f * (U(15) - 0.5f)) * (0.34f * brim);
+        tallest = cap + IslandShape.Compass(biteBearing + 180f + 150f * (U(15) - 0.5f)) * (Mathf.Lerp(0.1f, 0.55f, U(27)) * brim);
         second = IslandShape.Compass(crackBearing - side * Mathf.Lerp(48f, 85f, U(16))) * (stem + Mathf.Lerp(62f, 88f, U(17)));
-        hole = crackWay * (stem + Mathf.Lerp(38f, 48f, U(18)));
+        if (kind == StemKind.Bridge)
+        {
+            var over = IslandShape.Compass(biteBearing + 180f);
+            float off = stem + 60f;
+            while (off < 1.6f * brim && Inside(over * (off + 80f)) > 0f) off += 5f;
+            second = over * off;
+        }
+        float out1 = stem + Mathf.Lerp(38f, 100f, U(18) * U(18));
+        while (out1 > stem + 38f && Inside(crackWay * out1) < 45f) out1 -= 4f;
+        hole = crackWay * out1;
         handed = side;
         reach = Reach();
         half = Mathf.Ceil((reach + EdgeOver) / 8f) * 8f;
@@ -137,8 +152,9 @@ public sealed partial class StemIsle
     public float Top(Vector2 q)
     {
         float inside = Inside(q), t = Mathf.Clamp01(inside / (0.55f * brim)), climbs = 1f - (1f - t) * (1f - t), toward = (q - tallest).magnitude / (0.62f * brim);
-        float scarp = N(q.x / 150f, 7f, q.y / 150f, 343) + 0.35f * N(q.x / 38f, 8f, q.y / 38f, 344) + 1.5f * (1f - toward) - 0.45f, up = Mathf.SmoothStep(0f, 1f, scarp / 0.09f) * Mathf.Clamp01((inside - 14f) / 20f) * Mathf.SmoothStep(0f, 1f, (q.magnitude - hole.magnitude - 24f) / 26f);
-        float top = Tilted(q) + scarpHigh * up + low + thick + 0.16f * (high - low - thick) * climbs + (high - low - thick) * Bump(toward) * climbs * 1.05f;
+        float scarp = N(q.x / 150f, 7f, q.y / 150f, 343) + 0.35f * N(q.x / 38f, 8f, q.y / 38f, 344) + 1.35f * (1f - toward) - 0.4f, up = Mathf.SmoothStep(0f, 1f, scarp / 0.09f) * Mathf.Clamp01((inside - 14f) / 20f) * Mathf.SmoothStep(0f, 1f, (q.magnitude - hole.magnitude - 24f) / 26f);
+        float top = Tilted(q) + scarpHigh * up + low + thick + 0.16f * (high - low - thick) * climbs + (high - low - thick) * Bump(kind == StemKind.Crag ? toward * 2.1f : toward) * climbs * 1.05f;
+        if (kind == StemKind.Crag) top += 26f * Bump(toward * 1.7f) * Mathf.Abs(N(q.x / 60f, 11f, q.y / 60f, 349)) + 11f * Bump(toward * 1.7f) * N(q.x / 19f, 12f, q.y / 19f, 350);
         top += t * (13f * N(q.x / 95f, 0f, q.y / 95f, 306) + 5f * N(q.x / 34f, 1f, q.y / 34f, 307)) - 5f * (1f - Mathf.Clamp01(inside / 22f)) + 1.1f * N(q.x / 9f, 2f, q.y / 9f, 308);
         top -= Valley(q);
         float bowl = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 1.5f, q.magnitude / BowlWide));
@@ -177,6 +193,8 @@ public sealed partial class StemIsle
         return stem + 15f * (ribs - 0.3f) * Mathf.Clamp01(1.25f - y / 90f) + 6f * (flutes - 0.3f) - notch + foot;
     }
 
+    float SecondStem(Vector2 way, float y) => 9f * pillar + 9f * (Mathf.Abs(N(way.x * 2.2f, y / 120f, way.y * 2.2f, 351)) - 0.3f) - 6f * Bump((y - 1.6f) / 3.3f);
+
     float Bedded(Vector2 q, float y, out float edge, out float juts)
     {
         float level = (y + beds + 0.03f * Vector2.Dot(q, long_) + 2.2f * N(q.x / 130f, 0f, q.y / 130f, 312)) / Bed, k = Mathf.Floor(level), up = level - k;
@@ -193,13 +211,14 @@ public sealed partial class StemIsle
     public float Under(Vector2 q)
     {
         float r = q.magnitude, inside = Inside(q);
-        return Roof(q, inside) * (1f - Mathf.Exp(-Mathf.Max(0f, r - stem) / SpreadTo(r > 0.5f ? q / r : Vector2.up)));
+        float beside = kind == StemKind.Bridge ? 1f - Mathf.Exp(-Mathf.Max(0f, (q - second).magnitude - 9f * pillar) / SecondSpread) : 1f;
+        return Roof(q, inside) * beside * (1f - Mathf.Exp(-Mathf.Max(0f, r - stem) / SpreadTo(r > 0.5f ? q / r : Vector2.up)));
     }
 
     float Roof(Vector2 q, float inside)
     {
         float slab = 2.4f * N(q.x / 120f, 0f, q.y / 120f, 317) + 0.5f, whole = Mathf.Floor(slab), broken = whole + Mathf.SmoothStep(0f, 1f, (slab - whole - 0.42f) / 0.16f);
-        return Mathf.Max(low + Tilted(q) + Mathf.Min(10f * broken + 9f * Mathf.Clamp01(1f - inside / 60f), thick - 17f - Valley(q)), 0.5f * low);
+        return Mathf.Max(low + Tilted(q) + Mathf.Min(10f * broken + 9f * Mathf.Clamp01(1f - inside / 60f), thick - 17f - Valley(q)), 0.42f * low);
     }
 
     float SpreadTo(Vector2 way) => Spread * (0.95f + 0.75f * N(way.x * 1.35f, 4f, way.y * 1.35f, 342) + 0.75f * Bump(Mathf.Acos(Mathf.Clamp(Vector2.Dot(way, ribWay), -1f, 1f)) / 0.38f));
@@ -219,6 +238,13 @@ public sealed partial class StemIsle
         float over = level - roof * (1f - Mathf.Exp(-Mathf.Max(0f, r - stem) / spread)) + 0.4f * juts;
         if (!farther && r > stem + 8f && over > -1f && over < 14f) over -= Gone(p) * Mathf.Clamp01((r - stem - 8f) / 20f);
         float under = Mathf.Abs(body) < Mathf.Abs(over) || p.y < 2f || r < stem ? body : over;
+        if (kind == StemKind.Bridge)
+        {
+            var from = q - second;
+            float away = from.magnitude, wide = SecondStem(away > 0.5f ? from / away : Vector2.up, p.y) + 0.75f * juts;
+            float beside = wide + (level >= roof - 0.01f ? Beyond : -SecondSpread * Mathf.Log(1f - Mathf.Max(level, 0f) / roof)) - away, above = level - roof * (1f - Mathf.Exp(-Mathf.Max(0f, away - wide) / SecondSpread)) + 0.4f * juts;
+            under = Mathf.Max(under, Mathf.Abs(beside) < Mathf.Abs(above) || p.y < 2f || away < wide ? beside : above);
+        }
         float rim = p.y > low * 0.3f ? inside + 1.5f * juts + 4f - 0.16f * Mathf.Max(0f, low + thick + Tilted(q) - p.y) : under;
         float top = inside > -30f || p.y > low ? (Top(q) - p.y) * 0.93f : 40f;
         float all = Mathf.Min(Mathf.Min(under, top), Mathf.Min(rim, 1e3f));
@@ -252,11 +278,12 @@ public sealed partial class StemIsle
     {
         var to = new Vector2(p.x, p.z) - second;
         float r = to.magnitude;
-        if (r > 60f) return 30f - r;
+        if (pillar <= 0f || kind == StemKind.Bridge) return NoRock;
+        if (r > 34f + 30f * pillar) return 26f * pillar + 4f - r;
         var way = r > 0.5f ? to / r : Vector2.up;
-        float bend = 3f * N(p.y / 30f, 0f, 1f, 319), waist = low * 0.62f, gap = 2.6f;
-        float round = 6f + 5f * Mathf.Abs(N(way.x * 2f, p.y / 60f, way.y * 2f, 320)) + bend * 0.3f - 3f * Bump((p.y - 1.6f) / 3f) + 0.9f * N(way.x * 3f, Mathf.Floor(p.y / 4f) * 3.1f, way.y * 3f, 321);
-        float stands = round + 11f * Mathf.Pow(Mathf.Clamp01(1f - p.y / waist), 1.6f) - r, hangs = Mathf.Min(round * 0.8f + 26f * Mathf.Pow(Mathf.Clamp01((p.y - waist) / (low - waist)), 1.9f) - r, low + 0.5f * thick - p.y);
+        float bend = 3f * N(p.y / 30f, 0f, 1f, 319), waist = low * 0.62f;
+        float round = pillar * (6f + 5f * Mathf.Abs(N(way.x * 2f, p.y / 60f, way.y * 2f, 320))) + bend * 0.3f - 3f * Bump((p.y - 1.6f) / 3f) + 0.9f * N(way.x * 3f, Mathf.Floor(p.y / 4f) * 3.1f, way.y * 3f, 321);
+        float stands = round + 11f * pillar * Mathf.Pow(Mathf.Clamp01(1f - p.y / waist), 1.6f) - r, hangs = Mathf.Min(round * 0.8f + 26f * pillar * Mathf.Pow(Mathf.Clamp01((p.y - waist) / (low - waist)), 1.9f) - r, low + 0.5f * thick - p.y);
         return Mathf.Max(Cut(stands, waist - gap - p.y + 1.5f * way.x, 5f), Cut(hangs, p.y - waist - gap, 5f));
     }
 
@@ -273,6 +300,16 @@ public sealed partial class StemIsle
             var half_ = new Vector3(big, big * Mathf.Lerp(0.45f, 0.8f, U(280 + k)), big * Mathf.Lerp(0.6f, 1f, U(310 + k)));
             blocks.Add(new Block { at = new Vector3(at.x, Mathf.Max(Land(at) + half_.y * 0.7f, half_.y * Mathf.Lerp(-0.5f, 0.35f, U(340 + k))), at.y), half = half_, right = turn * Vector3.right, up = turn * Vector3.up, ahead = turn * Vector3.forward, reach = half_.magnitude + 4f });
         }
+        var along = (Bar - crackWay * (stem + 8f)).normalized;
+        Stone(Bar + along * 15f + crackWay * 4f, 4.6f, 400);
+        Stone(Bar + along * 6f + crackWay * 7f, 0.95f, 404);
+    }
+
+    void Stone(Vector2 at, float big, int k)
+    {
+        var turn = Quaternion.Euler(18f * (U(k) - 0.5f), 360f * U(k + 1), 14f * (U(k + 2) - 0.5f));
+        var half_ = new Vector3(big, big * 0.8f, big * 0.9f);
+        blocks.Add(new Block { at = new Vector3(at.x, Land(at) + half_.y * 0.7f, at.y), half = half_, right = turn * Vector3.right, up = turn * Vector3.up, ahead = turn * Vector3.forward, reach = half_.magnitude + 4f });
     }
 
     float Fallen(Vector3 p)

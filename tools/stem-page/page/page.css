@@ -1,0 +1,17 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb6c4; color: #f4efe4; font: 16px/1.45 Georgia, serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#first { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(18, 30, 36, 0.55); }
+#first h1 { font-size: clamp(28px, 6vw, 52px); font-weight: normal; margin: 0 0 8px; }
+#first p { max-width: 34em; margin: 6px 0; }
+#first .keys { font-size: 14px; opacity: 0.85; margin-top: 18px; }
+button, select { font: inherit; color: inherit; background: rgba(18, 30, 36, 0.7); border: 1px solid rgba(244, 239, 228, 0.5); border-radius: 6px; padding: 8px 14px; min-height: 40px; }
+select option { color: #111; }
+#go { margin-top: 18px; padding: 12px 30px; font-size: 19px; }
+#go:disabled { opacity: 0.6; }
+#hint { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(90vw, 34em); text-align: center; text-shadow: 0 1px 4px #000; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+#bar { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); display: none; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; font-size: 14px; }
+#bar label { background: rgba(18, 30, 36, 0.7); border-radius: 6px; padding: 8px 12px; }
+#bar input { vertical-align: middle; width: 120px; }
+#bar button, #bar select { padding: 6px 10px; }
+#debug { position: fixed; top: 8px; left: 8px; font: 12px monospace; text-shadow: 0 1px 2px #000; white-space: pre; }
+@media (pointer: fine) { #jump { display: none; } }

@@ -26,6 +26,7 @@ Shader "Boat/Blown Falls"
 
             float _FallsClock;
             float4 _FallsWind;
+            float _FallsWet;
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
@@ -54,14 +55,15 @@ Shader "Boat/Blown Falls"
                 Varyings o;
                 float3 at = TransformObjectToWorld(v.positionOS.xyz), wind = _FallsWind.xyz * (1.0 - v.more.w);
                 float age = v.more.x, blows = length(wind.xz), kind = v.corner.z, left = Left(blows, age, kind < 0.5 ? v.corner.w : 0.0);
+                float runs = kind < 0.5 && v.more.z > 0.0 ? saturate((_FallsWet - frac(v.more.z)) * 5.0) : 1.0;
                 at += Carried(wind, v.normalOS, age);
                 o.corner = float4(v.corner.xy, kind, v.more.y);
                 if (kind < 0.5)
                 {
                     at.xz += v.normalOS.zx * float2(-1.0, 1.0) * (0.09 * age * sin(1.7 * _FallsClock - 0.21 * v.corner.y));
                     float3 across = normalize(cross(float3(0.0, 1.0, 0.0), _WorldSpaceCameraPos - at));
-                    at += across * (v.corner.x * ((Narrow + Widens * age) * (1.0 - 0.78 * v.more.w)));
-                    o.thick = float2(left, age);
+                    at += across * (v.corner.x * ((Narrow + Widens * age) * (1.0 - 0.78 * v.more.w) * (v.more.z >= 1.0 ? 0.55 : 1.0) * step(0.001, runs)));
+                    o.thick = float2(left * runs, age);
                 }
                 else
                 {
@@ -84,15 +86,18 @@ Shader "Boat/Blown Falls"
                 {
                     float across = i.corner.x * (Narrow + Widens * i.thick.y), run = i.corner.y - Runs * _FallsClock;
                     float strands = 0.6 * Noise(float2(3.1 * across, 0.09 * run)) + 0.4 * Noise(float2(7.3 * across + 5.0, 0.31 * run));
+                    float veil = saturate(i.corner.w * 0.05);
+                    strands = lerp(strands, 0.5 * Noise(float2(0.9 * across, 0.05 * run)) + 0.3 * Noise(float2(2.3 * across + 5.0, 0.08 * run)) + 0.2 * Noise(float2(5.1 * across, 0.17 * run)), veil);
                     float parted = lerp(0.12, 0.62, 1.0 - i.thick.x * exp2(-0.12 * i.thick.y));
-                    thick = 0.72 * smoothstep(parted, parted + 0.3, strands) * (1.0 - i.corner.x * i.corner.x) * lerp(1.0, 0.75, saturate(0.3 * i.thick.y)) * saturate(3.0 * i.thick.x);
+                    float torn = smoothstep(parted, parted + lerp(0.3, 0.62, veil), strands);
+                    thick = 0.72 * torn * (1.0 - i.corner.x * i.corner.x) * lerp(1.0, 0.75, saturate(0.3 * i.thick.y)) * saturate(3.0 * i.thick.x);
                 }
                 else
                 {
                     float puff = saturate(1.0 - length(i.corner.xy));
                     thick = i.thick.x * puff * puff * (3.0 - 2.0 * puff) * saturate(0.25 + 1.4 * Noise(1.9 * i.corner.xy + 61.0 * frac(7.31 * i.corner.w)));
                 }
-                half3 lit = half3(0.88, 0.92, 0.94) * (SampleSH(half3(0, 1, 0)) + _MainLightColor.rgb * 0.45);
+                half3 lit = half3(0.88, 0.92, 0.94) * (SampleSH(half3(0, 1, 0)) * (1.0 + 0.6 * saturate(_FallsWet)) + _MainLightColor.rgb * 0.45);
                 return half4(Aired(lit, i.world), saturate(thick));
             }
             ENDHLSL

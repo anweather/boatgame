@@ -149,7 +149,8 @@ half3 Unpacked(float packed)
 }
 
 #include "../../unity/Assets/Boat/Scripts/Land/Shaders/SeaThrown.hlsl"
-#define _LandCornerTime _LandCorner.w
+#define _LandCornerTime abs(_LandCorner.w)
+#define _LandCornerLit step(0.0, _LandCorner.w)
 
 BrokenStone StoneOfTheLand()
 {
@@ -176,8 +177,9 @@ float3 PeakRockLit(float kept, float3 local, float3 p, float3 n, float3 v, float
     float seen = SunSeen(p, flat_), sky = saturate(0.78 + 0.3 * n.y) * lerp(0.52, 1.25, lies);
     float3 lit = sun * (saturate(dot(bent, toSun)) * saturate(dot(n, toSun) * 6.0 + 0.3) * seen) + SampleSH(bent) * sky + sun * (0.14 * saturate(0.3 - n.y * 0.7) * saturate(toSun.y) * lerp(0.4, 1.0, lies));
     float3 glint = sun * (pow(saturate(dot(bent, normalize(toSun + v))), 40.0) * seen * 0.35) + SampleSH(reflect(-v, smooth)) * ((0.03 + 0.2 * pow(1.0 - saturate(dot(smooth, v)), 5.0)) * sky);
-    float thrown = ThrownNets(p, n, toSun, _LandCornerTime, footprint) * ThrownIn(lies);
+    float thrown = ThrownNets(p, n, toSun, _LandCornerTime, footprint) * ThrownIn(lies) * _LandCornerLit;
     [branch] if (thrown > 0.0) lit += sun * float3(0.8, 1.0, 0.92) * (thrown * SunSeen(ThrownFrom(p, toSun), float3(0.0, 1.0, 0.0)));
+    lit += ThrownSky(p, n, _LandCornerTime, footprint, SampleSH(float3(0.0, 1.0, 0.0))) * ThrownIn(lies) * _LandCornerLit;
     return (rock.colour * beds * lit + glint * rock.wet) * (front ? 1.0 : 0.25);
 }
 

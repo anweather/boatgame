@@ -7,9 +7,11 @@ public sealed partial class StemAirStep : RaisingStep
     {
         public Mesh fallsDrawn, birdsDrawn;
         public Material fallsLook, birdsLook;
+        public System.Threading.Tasks.Task<float> asked;
+        public float wet, nextAsk;
     }
 
-    static readonly int BirdsClockId = Shader.PropertyToID("_BirdsClock"), BirdsOutId = Shader.PropertyToID("_BirdsOut"), WindId = Shader.PropertyToID("_FallsWind");
+    static readonly int BirdsClockId = Shader.PropertyToID("_BirdsClock"), BirdsOutId = Shader.PropertyToID("_BirdsOut"), WindId = Shader.PropertyToID("_FallsWind"), WetId = Shader.PropertyToID("_FallsWet");
 
     static Mesh Laid(string name, Vector3[] at, Vector3[] outward, int[] tris, System.Action<Mesh> rest)
     {
@@ -38,6 +40,7 @@ public sealed partial class StemAirStep : RaisingStep
             mesh.SetUVs(0, birds.corner);
             mesh.SetUVs(1, birds.ring);
         });
+        if (g.rock != null) LandOverhead.Give(g.overhead = new OverheadHere(g.rock, island.root.transform.position));
         g.falls = null;
         g.birds = null;
     }
@@ -54,15 +57,35 @@ public sealed partial class StemAirStep : RaisingStep
         var sea = SeaInScene.Handed;
         var sky = SkyInScene.Handed;
         g.fallsLook.SetVector(WindId, sea.Here ? sea.WindAt(place) : Vector3.zero);
+        g.fallsLook.SetFloat(WetId, Wet(g, sky, new Vector2(place.x, place.z)));
         Graphics.DrawMesh(g.fallsDrawn, m, g.fallsLook, 0, eye, 0, null, false, false);
         g.birdsLook.SetFloat(BirdsClockId, (float)(GameClock.World % CliffBirds.Period));
         g.birdsLook.SetFloat(BirdsOutId, sky.Here ? Out(sky.Hour, sky.StormAt(new Vector2(place.x, place.z))) : 1f);
         Graphics.DrawMesh(g.birdsDrawn, m, g.birdsLook, 0, eye, 0, null, false, false);
     }
 
+    static float Wet(Made g, ISky sky, Vector2 place)
+    {
+        if (g.asked is { IsCompleted: true })
+        {
+            g.wet = g.asked.Result;
+            g.asked = null;
+        }
+        if (g.asked != null || !sky.Here || GameClock.RealFrameTime < g.nextAsk) return g.wet;
+        g.nextAsk = GameClock.RealFrameTime + AsksEvery;
+        int seed = sky.Seed;
+        float shift = sky.HourShift, latitude = sky.Latitude;
+        double now = GameClock.World;
+        var pace = Pace.Settings;
+        g.asked = LowWork.Run(() => WetAt(seed, place, now, pace, shift, latitude));
+        return g.wet;
+    }
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
+        if (g.overhead != null) LandOverhead.Take(g.overhead);
+        g.overhead = null;
         RaisedIsland.Destroy(g.fallsDrawn);
         RaisedIsland.Destroy(g.birdsDrawn);
         g.fallsDrawn = g.birdsDrawn = null;

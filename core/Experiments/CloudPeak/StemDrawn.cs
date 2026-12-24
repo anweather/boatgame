@@ -41,7 +41,7 @@ public sealed class StemDrawn
     {
         var made = new StemDrawn(seed, Vector2.zero);
         var isle = made.isle;
-        Console.WriteLine($"{seed}: brim {isle.brim:0} m, stretched {isle.stretch:0.00}, land to {isle.reach:0}, ceiling {isle.low:0}, highest {isle.peak:0}, stem {isle.stem:0}, mouth {isle.mouth:0} after {isle.turns} turns, bay {isle.biteWide:0}, hole's edge {isle.Spot.y:0}, falls from {string.Join(" ", isle.lips.Select(l => l.at.y.ToString("0")))}");
+        Console.WriteLine($"{seed} {isle.kind}: brim {isle.brim:0} m, stretched {isle.stretch:0.00}, land to {isle.reach:0}, ceiling {isle.low:0}, highest {isle.peak:0}, stem {isle.stem:0}, mouth {isle.mouth:0} after {isle.turns} turns, bay {isle.biteWide:0}, hole's edge {isle.Spot.y:0}, falls from {string.Join(" ", isle.lips.Select(l => l.at.y.ToString("0")))}");
         for (int level = 0; level < CliffKey.Levels; level++)
         {
             var keys = made.rock.Chunks.At(level);
@@ -116,7 +116,7 @@ public sealed class StemDrawn
 
     void Trees(Vector3 eye)
     {
-        const float apart = 5.4f;
+        const float apart = 4.6f;
         int m = Mathf.CeilToInt(isle.reach / apart), wide = 2 * m + 1;
         var feet = new Vector3[wide * wide];
         LowWork.For(0, wide, j =>
@@ -136,21 +136,91 @@ public sealed class StemDrawn
                 var foot = feet[j * wide + i];
                 if (foot.y < 0f) continue;
                 float U(int k) => Shaping.Unit(i, j, 1000 + k);
-                float off = (foot - eye).magnitude, rim = Mathf.Clamp01((isle.Inside(new Vector2(foot.x, foot.z)) - 2f) / 40f);
-                if (off < 6f) continue;
+                float off = (foot - eye).magnitude, rim = Mathf.Clamp01((isle.Inside(new Vector2(foot.x, foot.z)) - 2f) / 60f);
+                if (off < 6f && !told) continue;
                 var plant = U(3) < 0.62f ? Plant.Broadleaf : U(3) < 0.8f ? Plant.Dome : U(3) < 0.9f ? Plant.Tiers : Plant.Spreading;
-                float high = Mathf.Lerp(8f, 15f, U(4)) * Mathf.Lerp(0.5f, 1f, rim) * (plant == Plant.Broadleaf ? 1f : 0.72f);
-                Put(Shapes.Of(plant, plant is Plant.Tiers or Plant.Spreading ? (U(6) < 0.6f ? 0 : 1) : 0, off < 45f ? 0 : off < 330f ? 1 : 2), foot - Vector3.up * 0.4f, high, U(7) * 6.283f, (plant == Plant.Broadleaf ? new Color(3.4f, 3.5f, 2.6f) : new Color(1.7f, 1.8f, 1.4f)) * (0.7f + 0.55f * U(5)));
+                float high = Mathf.Lerp(Mathf.Lerp(3f, 8f, U(4)), Mathf.Lerp(7f, 13f, U(4)), rim * rim) * (plant == Plant.Broadleaf ? 1f : 0.75f);
+                if (told)
+                {
+                    stood.Add((plant, plant is Plant.Tiers or Plant.Spreading && U(6) >= 0.6f ? 1 : 0, foot - Vector3.up * 0.4f, high, U(7) * 6.283f, Mathf.Lerp(0.5f, 0.08f, rim), (plant == Plant.Broadleaf ? new Color(3.4f, 3.5f, 2.6f) : new Color(1.7f, 1.8f, 1.4f)) * (0.7f + 0.55f * U(5))));
+                    continue;
+                }
+                Put(Shapes.Of(plant, plant is Plant.Tiers or Plant.Spreading ? (U(6) < 0.6f ? 0 : 1) : 0, off < 45f ? 0 : off < 1500f ? 1 : 2), foot - Vector3.up * 0.4f, high, U(7) * 6.283f, (plant == Plant.Broadleaf ? new Color(3.4f, 3.5f, 2.6f) : new Color(1.7f, 1.8f, 1.4f)) * (0.7f + 0.55f * U(5)), Mathf.Lerp(0.5f, 0.08f, rim));
             }
         Low(eye);
         Hanging(eye);
-        for (int k = 0; k < 420; k++)
+        Rim();
+        for (int k = 0; k < (told ? 700 : 2600); k++)
         {
             float U(int what) => Shaping.Unit(k, 9, 1300 + what);
             var q = isle.Bar + IslandShape.Compass(360f * U(0)) * (24f * Mathf.Sqrt(U(1)));
-            float h = rock.Drawn(q.x, q.y), size = Mathf.Lerp(0.12f, 1.5f, Mathf.Pow(U(2), 4f));
+            float h = rock.Drawn(q.x, q.y), size = Mathf.Lerp(0.1f, 1.3f, Mathf.Pow(U(2), 5f));
             if (h < -0.4f || isle.Rock(new Vector3(q.x, h + 0.5f, q.y)) > 0f) continue;
-            Put(Shapes.Of(Plant.Stone, 0, 0), new Vector3(q.x, h - 0.25f * size, q.y), size, 360f * U(3), new Color(1.15f, 0.95f, 0.7f) * (0.6f + 0.6f * U(4)));
+            Put(Shapes.Of(Plant.Stone, 0, told ? 2 : 0), new Vector3(q.x, h - 0.25f * size, q.y), size, 360f * U(3), new Color(0.62f, 0.5f, 0.36f) * (0.5f + 0.7f * U(4)));
+        }
+    }
+
+    void Tube(Vector3[] line, float round, float ends, Color colour)
+    {
+        const int sides = 7;
+        uint first = (uint)(vertices.Count / 8);
+        for (int k = 0; k < line.Length; k++)
+        {
+            var ahead = (line[Mathf.Min(k + 1, line.Length - 1)] - line[Mathf.Max(k - 1, 0)]).normalized;
+            var side_ = Vector3.Cross(ahead, Mathf.Abs(ahead.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+            var up = Vector3.Cross(side_, ahead);
+            float r = Mathf.Lerp(round, ends, k / (line.Length - 1f));
+            for (int s = 0; s < sides; s++)
+            {
+                float a = 6.2832f * s / sides;
+                var way = side_ * Mathf.Cos(a) + up * Mathf.Sin(a);
+                Vertex(line[k] + way * (r * (0.9f + 0.2f * Shaping.Unit(k, s, 1400))), way, Packed(colour * (0.8f + 0.4f * Shaping.Unit(k, s, 1401))), 2f);
+            }
+        }
+        for (int k = 0; k + 1 < line.Length; k++)
+            for (int s = 0; s < sides; s++)
+            {
+                uint a = first + (uint)(k * sides + s), b = first + (uint)(k * sides + (s + 1) % sides);
+                foreach (uint t in new[] { a, a + sides, b, b, a + sides, b + sides }) triangles.Add(t);
+            }
+    }
+
+    void Rim()
+    {
+        var spot = isle.Spot;
+        var in_ = new Vector3(isle.hole.x - spot.x, 0f, isle.hole.y - spot.z).normalized;
+        var side_ = new Vector3(-in_.z, 0f, in_.x);
+        float Floor(Vector3 p) => isle.FloorAt(new Vector2(p.x, p.z), spot.y + 3f, spot.y - 3f);
+        var trunk = new Vector3[9];
+        for (int k = 0; k < 9; k++)
+        {
+            var p = spot + side_ * (k * 1.2f + 1.5f) + in_ * (1.1f - 0.42f * k);
+            trunk[k] = new Vector3(p.x, spot.y + 0.25f + 0.05f * Mathf.Sin(k), p.z);
+        }
+        Tube(trunk, 0.42f, 0.3f, new Color(0.1f, 0.078f, 0.05f));
+        for (int k = 0; k < 26; k++)
+        {
+            float U(int what) => Shaping.Unit(k, 3, 1410 + what);
+            float long_ = Mathf.Lerp(1.5f, 7f, U(0) * U(0));
+            float along = 11f * (U(1) - 0.5f);
+            var from = spot + side_ * (along + Mathf.Sign(along) * 0.9f) - in_ * 0.5f;
+            from.y = Mathf.Max(Floor(from), spot.y - 0.5f);
+            var over = from + in_ * (1.5f + 0.7f * U(2));
+            var line = new Vector3[14];
+            for (int c = 0; c < 14; c++)
+            {
+                float t = c / 13f, out_ = Mathf.Min(t * 2.6f, 1f), down = Mathf.Max(0f, t - 0.3f) / 0.7f;
+                line[c] = Vector3.Lerp(from, over, Mathf.Sin(out_ * 1.571f)) + side_ * (0.35f * (U(3) - 0.5f) * t + 0.05f * Mathf.Sin(9f * t + k)) - Vector3.up * (0.1f * out_ * out_ + long_ * down * down);
+            }
+            Tube(line, Mathf.Lerp(0.012f, 0.045f, U(4) * U(4)), 0.006f, new Color(0.05f, 0.036f, 0.024f));
+        }
+        for (int k = 0; k < 60; k++)
+        {
+            float U(int what) => Shaping.Unit(k, 5, 1420 + what);
+            var p = spot + side_ * (16f * (U(0) - 0.5f)) - in_ * (0.3f + 3f * U(1));
+            p.y = Floor(p);
+            if (p.y < spot.y - 1.5f || (p - spot).magnitude < 1.3f) continue;
+            Put(Shapes.Of(U(2) < 0.5f ? Plant.Fern : Plant.Tuft, 0, told ? 1 : 0), p - Vector3.up * 0.04f, Mathf.Lerp(0.2f, 0.5f, U(3)), 6.28f * U(4), new Color(1.5f, 1.8f, 1.1f) * (0.6f + 0.6f * U(5)));
         }
     }
 
@@ -178,21 +248,26 @@ public sealed class StemDrawn
                 if (isle.Inside(p) < 2f || OnTrail(p) < 0.8f || U(2) > 0.75f) continue;
                 if (isle.Open(p, 2f))
                 {
-                    if (p.magnitude < StemIsle.ShaftIn + StemIsle.LedgeWide + 1f || (p - isle.hole).magnitude < StemIsle.HoleWide + 1f) continue;
+                    if (p.magnitude < StemIsle.ShaftIn + StemIsle.LedgeWide + 1f || (p - isle.hole).magnitude < StemIsle.HoleWide + 1.2f) continue;
                     at.y = isle.FloorAt(p, isle.Top(p) + 4f);
                     if (at.y < isle.mouth * 0.8f || rock.Out(at, 0.7f).y < 0.7f) continue;
                 }
                 else if (!rock.Seated(ref at)) continue;
                 float off = (at - eye).magnitude;
-                if (off < 1.5f || off > within) continue;
+                if (off < 1.5f || off > within || told && OnTrail(p) > 16f && (p - isle.hole).magnitude > 30f) continue;
                 var plant = U(3) < 0.5f ? Plant.Fern : U(3) < 0.86f ? Plant.Tuft : Plant.Bush;
+                if (told)
+                {
+                    stood.Add((plant, 0, at - Vector3.up * 0.05f, plant == Plant.Tuft ? Mathf.Lerp(0.25f, 0.6f, U(4)) : Mathf.Lerp(0.5f, 1.3f, U(4)), U(7) * 6.283f, 0f, new Color(1.6f, 1.8f, 1.2f) * (0.7f + 0.5f * U(5))));
+                    continue;
+                }
                 Put(Shapes.Of(plant, 0, off < 14f ? 0 : 1), at - Vector3.up * 0.05f, plant == Plant.Tuft ? Mathf.Lerp(0.25f, 0.6f, U(4)) : Mathf.Lerp(0.5f, 1.3f, U(4)), U(7) * 6.283f, new Color(1.6f, 1.8f, 1.2f) * (0.7f + 0.5f * U(5)));
             }
     }
 
     void Hanging(Vector3 eye)
     {
-        for (int k = 0; k < 2600; k++)
+        for (int k = 0; k < 2600; k += told ? 2 : 1)
         {
             float U(int what) => Shaping.Unit(k, isle.seed, 1200 + what);
             bool byHole = k % 9 == 0;
@@ -221,17 +296,17 @@ public sealed class StemDrawn
             var green = new Color(0.075f, 0.12f, 0.035f) * (0.6f + 0.7f * U(4));
             for (int r = 0; r < 4; r++)
             {
-                float across = (r - 1.5f) * 0.55f + 0.4f * Shaping.Unit(k, r, 1230), long_ = high * (0.4f + 0.6f * Shaping.Unit(k, r, 1231)), thick = r == 0 ? 0.05f : 0.16f;
+                float across = (r - 1.5f) * 0.55f + 0.4f * Shaping.Unit(k, r, 1230), long_ = high * (0.4f + 0.6f * Shaping.Unit(k, r, 1231)), thick = r == 0 ? 0.12f : 0.34f;
                 Vector3 a = at + side_ * across, b = a - Vector3.up * long_ + side_ * (0.5f * (Shaping.Unit(k, r, 1232) - 0.5f));
                 Quad(a - side_ * thick, a + side_ * thick, b + side_ * (thick * 0.4f), b - side_ * (thick * 0.4f), new Vector3(way.x, 0.3f, way.y).normalized, Packed(r == 0 ? new Color(0.16f, 0.11f, 0.07f) : green), r == 0 ? 2f : 1f);
             }
-            if (away < 420f) Put(Shapes.Of(U(5) < 0.6f ? Plant.Fern : Plant.Bush, 0, away < 40f ? 0 : 1), at + new Vector3(way.x, -0.2f, way.y) * 0.2f, Mathf.Lerp(0.7f, 1.8f, U(6)), U(7) * 6.283f, new Color(1.6f, 1.9f, 1.2f) * (0.7f + 0.5f * U(8)));
+            if (away < 420f && (!told || k % 3 == 0)) Put(Shapes.Of(U(5) < 0.6f ? Plant.Fern : Plant.Bush, 0, told ? 2 : away < 40f ? 0 : 1), at + new Vector3(way.x, -0.2f, way.y) * 0.2f, Mathf.Lerp(0.7f, 1.8f, U(6)), U(7) * 6.283f, new Color(1.6f, 1.9f, 1.2f) * (0.7f + 0.5f * U(8)));
         }
     }
 
     static Vector2 At(int i, int j, float apart) => new Vector2(i + 0.8f * Shaping.Unit(i, j, 1000), j + 0.8f * Shaping.Unit(i, j, 1001)) * apart;
 
-    void Put(Solid s, Vector3 foot, float high, float turn, Color tint)
+    void Put(Solid s, Vector3 foot, float high, float turn, Color tint, float lean = 0f)
     {
         float c = Mathf.Cos(turn), z = Mathf.Sin(turn);
         uint first = (uint)(vertices.Count / 8);
@@ -239,7 +314,7 @@ public sealed class StemDrawn
         {
             Vector3 v = s.at[k], w = s.normal[k];
             var col = s.colour[k];
-            Vertex(foot + new Vector3(v.x * c + v.z * z, v.y, v.z * c - v.x * z) * high, new Vector3(w.x * c + w.z * z, w.y, w.z * c - w.x * z), Packed(new Color(col.r * tint.r, col.g * tint.g, col.b * tint.b)), s.leaf[k] ? 1f : 2f);
+            Vertex(foot + new Vector3(v.x * c + v.z * z - lean * v.y * v.y * 0.92f, v.y * (1f - 0.35f * lean), v.z * c - v.x * z + lean * v.y * v.y * 0.39f) * high, new Vector3(w.x * c + w.z * z, w.y, w.z * c - w.x * z), Packed(new Color(col.r * tint.r, col.g * tint.g, col.b * tint.b)), s.leaf[k] ? 1f : 2f);
         }
         foreach (int t in s.tris) triangles.Add(first + (uint)t);
     }
@@ -343,6 +418,12 @@ public sealed class StemDrawn
                 Raft(On(crack, isle.stem + 105f, 0f) + On(aside, -isle.handed * 16f, 0f), turn + 20f, true);
                 return (On(crack, isle.stem + 12f, 5.5f) + On(aside, isle.handed * 26f, 0f), On(crack, isle.reach + 60f, 18f) - On(aside, isle.handed * 40f, 0f), 78f);
             }
+            case "glow":
+            {
+                var sun = IslandShape.Compass(252f);
+                Raft(On(sun, isle.stem + 88f, 0f) + On(new Vector2(-sun.y, sun.x), 24f, 0f), 70f, true);
+                return (On(sun, isle.stem + 135f, 3f) + On(new Vector2(-sun.y, sun.x), -30f, 0f), On(sun, isle.stem * 0.5f, 48f), 84f);
+            }
             case "brim":
             {
                 var l = isle.lips[0];
@@ -385,7 +466,7 @@ public sealed class StemDrawn
         return (water.tris.Count, birds.tris.Length);
     }
 
-    public static int Write(string folder, int seed, string which, float x, float z)
+    public static int Write(string folder, int seed, string which, float x, float z, float wet)
     {
         var made = new StemDrawn(seed, new Vector2(x, z));
         var isle = made.isle;
@@ -416,7 +497,112 @@ public sealed class StemDrawn
         var look = CliffLook.Stem;
         var way = eye.to - eye.at;
         float yaw = Mathf.Repeat(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 360f), pitch = Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg;
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"falls\": {{ \"blown\": {blown}, \"birds\": {birds} }}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": {N(isle.peak + 40f)}, \"corner\": [{N(x - isle.half)}, {N(z - isle.half)}], \"side\": {N(made.side)}, \"x\": {N(x + eye.at.x)}, \"z\": {N(z + eye.at.z)}, \"eye\": {N(eye.at.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"fov\": {N(eye.fov)}, \"stone\": {C(look.old)}, \"stoneDark\": {C(look.dark)}, \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {C(look.old)}, \"_LandRockDark\": {C(look.dark)}, \"_LandRockFresh\": {C(look.fresh)}, \"_LandRockSoft\": {C(look.soft)}, \"_LandRockTurf\": {C(look.turf)} }} }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"seaLit\": true, \"wet\": {N(wet)}, \"triangles\": {made.triangles.Count}, \"falls\": {{ \"blown\": {blown}, \"birds\": {birds} }}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": {N(isle.peak + 40f)}, \"corner\": [{N(x - isle.half)}, {N(z - isle.half)}], \"side\": {N(made.side)}, \"x\": {N(x + eye.at.x)}, \"z\": {N(z + eye.at.z)}, \"eye\": {N(eye.at.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"fov\": {N(eye.fov)}, \"stone\": {C(look.old)}, \"stoneDark\": {C(look.dark)}, \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {C(look.old)}, \"_LandRockDark\": {C(look.dark)}, \"_LandRockFresh\": {C(look.fresh)}, \"_LandRockSoft\": {C(look.soft)}, \"_LandRockTurf\": {C(look.turf)} }} }}\n");
+        return 0;
+    }
+
+    sealed class Bytes
+    {
+        readonly MemoryStream to = new();
+        readonly BinaryWriter w;
+        public Bytes() => w = new BinaryWriter(to);
+        public Bytes F(float v) { w.Write(v); return this; }
+        public Bytes S(float v) { w.Write((ushort)Mathf.Clamp(Mathf.RoundToInt(v), 0, 65535)); return this; }
+        public Bytes N(float v) { w.Write((sbyte)Mathf.RoundToInt(Mathf.Clamp(v, -1f, 1f) * 127f)); return this; }
+        public Bytes B(float v) { w.Write((byte)Mathf.Clamp(Mathf.RoundToInt(v), 0, 255)); return this; }
+        public Bytes U(uint v) { w.Write(v); return this; }
+        public int At => (int)to.Position;
+        public void Save(string file) { w.Flush(); File.WriteAllBytes(file, to.ToArray()); }
+    }
+
+    const float ChunkOver = 1.5f;
+    readonly List<(Plant plant, int variant, Vector3 foot, float high, float turn, float lean, Color tint)> stood = new();
+    bool told;
+
+    public static int Page(string folder, int seed)
+    {
+        Directory.CreateDirectory(folder);
+        var made = new StemDrawn(seed, Vector2.zero) { told = true };
+        var isle = made.isle;
+        string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        var rock = new Bytes();
+        var lists = new List<string>();
+        var way = isle.way.Concat(new[] { isle.Spot }).ToList();
+        bool Near(CliffKey key) => way.Exists(p => key.Away(p) < 3.5f);
+        var keys = made.rock.Chunks.At(CliffKey.Coarsest).Concat(made.rock.Chunks.At(CliffKey.Feet)).Concat(made.rock.Chunks.At(CliffKey.Feet).Where(Near).SelectMany(k => made.rock.Chunks.Under(k))).ToArray();
+        var pieces = new CliffPiece[keys.Length];
+        LowWork.For(0, keys.Length, k => pieces[k] = made.rock.Piece(keys[k], out _));
+        for (int k = 0; k < keys.Length; k++)
+        {
+            var part = pieces[k].rock;
+            if (part.corners.Length == 0) continue;
+            var key = keys[k];
+            float size = key.Size * ChunkOver;
+            var lo = key.Middle - Vector3.one * (size * 0.5f);
+            int at = rock.At;
+            for (int c = 0; c < part.corners.Length; c++)
+            {
+                var p = (part.corners[c].at - lo) * (65535f / size);
+                var w = part.Way(c);
+                var look = part.corners[c].look;
+                rock.S(p.x).S(p.y).S(p.z).S(0f).N(w.x).N(w.y).N(w.z).N(0f).B(look.r).B(look.g).B(look.b).B(look.a);
+            }
+            foreach (int t in part.tris) rock.S(t);
+            if (part.tris.Length % 2 == 1) rock.S(0f);
+            lists.Add($"[{key.level},{key.x},{key.y},{key.z},{at},{part.corners.Length},{part.tris.Length},{F(lo.x)},{F(lo.y)},{F(lo.z)},{F(size)},{(key.level == CliffKey.Feet && Near(key) ? 1 : 0)}]");
+        }
+        rock.Save(Path.Combine(folder, "rock.bin"));
+        made.Trees(isle.Spot);
+        var plants = new Bytes();
+        var kinds = made.stood.Select(t => (t.plant, t.variant)).Distinct().ToList();
+        foreach (var t in made.stood.OrderBy(t => kinds.IndexOf((t.plant, t.variant)))) plants.F(t.foot.x).F(t.foot.y).F(t.foot.z).F(t.high).F(t.turn).F(t.lean).F(Packed(t.tint * 0.25f)).F(kinds.IndexOf((t.plant, t.variant)));
+        plants.Save(Path.Combine(folder, "plants.bin"));
+        var shapes = new Bytes();
+        var shapesAt = new List<string>();
+        for (int k = 0; k < kinds.Count; k++)
+            for (int lod = 0; lod < 3; lod++)
+            {
+                var s = Shapes.Of(kinds[k].plant, kinds[k].variant, lod);
+                shapesAt.Add($"[{k},{lod},{shapes.At},{s.at.Length},{s.tris.Length}]");
+                for (int v = 0; v < s.at.Length; v++) shapes.F(s.at[v].x).F(s.at[v].y).F(s.at[v].z).N(s.normal[v].x).N(s.normal[v].y).N(s.normal[v].z).N(s.leaf[v] ? 1f : 0f).B(s.colour[v].r * 255f).B(s.colour[v].g * 255f).B(s.colour[v].b * 255f).B(0f);
+                foreach (int t in s.tris) shapes.U((uint)t);
+            }
+        shapes.Save(Path.Combine(folder, "shapes.bin"));
+        var loose = new Bytes();
+        int corners = made.vertices.Count / 8;
+        for (int k = 0; k < corners; k++)
+        {
+            var v = made.vertices;
+            float c = v[8 * k + 6];
+            loose.F(v[8 * k]).F(v[8 * k + 1]).F(v[8 * k + 2]).N(v[8 * k + 3]).N(v[8 * k + 4]).N(v[8 * k + 5]).N(v[8 * k + 7] == 1f ? 1f : 0f).B(Mathf.Floor(c / 65536f)).B(Mathf.Floor(c / 256f) % 256f).B(c % 256f).B(0f);
+        }
+        foreach (uint t in made.triangles) loose.U(t);
+        loose.Save(Path.Combine(folder, "loose.bin"));
+        var water = StemAir.Water(isle);
+        var falls = new Bytes();
+        for (int k = 0; k < water.at.Count; k++) falls.F(water.at[k].x).F(water.at[k].y).F(water.at[k].z).F(water.outward[k].x).F(water.outward[k].y).F(water.outward[k].z).F(water.corner[k].x).F(water.corner[k].y).F(water.corner[k].z).F(water.corner[k].w).F(water.more[k].x).F(water.more[k].y).F(water.more[k].z).F(water.more[k].w);
+        foreach (int t in water.tris) falls.U((uint)t);
+        falls.Save(Path.Combine(folder, "falls.bin"));
+        var flying = CliffBirds.Laid(StemAir.Flying(isle));
+        var birds = new Bytes();
+        for (int k = 0; k < flying.middle.Length; k++) birds.F(flying.middle[k].x).F(flying.middle[k].y).F(flying.middle[k].z).F(flying.outward[k].x).F(flying.outward[k].y).F(flying.outward[k].z).F(flying.corner[k].x).F(flying.corner[k].y).F(flying.ring[k].x).F(flying.ring[k].y).F(flying.ring[k].z).F(flying.ring[k].w);
+        foreach (int t in flying.tris) birds.U((uint)t);
+        birds.Save(Path.Combine(folder, "birds.bin"));
+        const int sea = 256;
+        var bed = new byte[sea * sea * 2];
+        Parallel.For(0, sea, j =>
+        {
+            for (int i = 0; i < sea; i++)
+            {
+                var q = new Vector2((i + 0.5f) / sea * 2f - 1f, (j + 0.5f) / sea * 2f - 1f) * isle.half;
+                float ceiling = made.rock.Ceiling(new Vector3(q.x, 0f, q.y));
+                bed[2 * (j * sea + i)] = (byte)Mathf.Clamp(Mathf.RoundToInt((isle.Land(q) + 34f) * 6f), 0, 255);
+                bed[2 * (j * sea + i) + 1] = (byte)Mathf.Clamp(Mathf.RoundToInt(ceiling + 1f), 0, 255);
+            }
+        });
+        File.WriteAllBytes(Path.Combine(folder, "bed.bin"), bed);
+        File.WriteAllText(Path.Combine(folder, "isle.json"), $"{{\"seed\":{seed},\"half\":{F(isle.half)},\"reach\":{F(isle.reach)},\"peak\":{F(isle.peak)},\"chunks\":[{string.Join(",", lists)}],\"shapes\":[{string.Join(",", shapesAt)}],\"plants\":{made.stood.Count},\"loose\":[{corners},{made.triangles.Count}],\"falls\":[{water.at.Count},{water.tris.Count}],\"birds\":[{flying.middle.Length},{flying.tris.Length}]}}");
+        Console.WriteLine($"{keys.Length} pieces of rock, {pieces.Sum(p => (long)p.Triangles)} triangles, {rock.At / 1048576f:0.0} MB; {made.stood.Count} plants of {kinds.Count} kinds; loose {made.triangles.Count / 3} triangles");
         return 0;
     }
 

@@ -188,6 +188,7 @@ Shader "Boat/Broken Cliff"
                     float3 from = ThrownFrom(over, light.direction) + float3(0.0, _SeaLevel, 0.0);
                     lit += light.color * half3(0.8, 1.0, 0.92) * (thrown * CloudShadow(from.xz) * MainLightRealtimeShadow(TransformWorldToShadowCoord(from)));
                 }
+                lit += ThrownSky(over, n, _EffectTime, footprint, SampleSH(half3(0.0, 1.0, 0.0))) * ThrownIn(lies);
                 #endif
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);

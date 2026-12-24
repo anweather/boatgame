@@ -1,10 +1,11 @@
 // The light the sea throws up onto rock that hangs over it (brief 420), in the nets the game's sea draws on its own bottom (UnderNets, UnderClear.hlsl, whose sum this is line for
 // line, slowed): asked for a place, it says where on the water its light comes from (ThrownFrom) and how much comes (ThrownNets); whoever asks looks whether the sun is on the
-// water there. Low over the water the net is fine, high over it wide.
+// water there. Low over the water the net is
+// fine, high over it wide. ThrownSky is the sky's own light sent up by the pale shallow under the land, turquoise, there where no sun is on the water too.
 #ifndef BOAT_SEA_THROWN
 #define BOAT_SEA_THROWN
 
-static const float ThrownTo = 95.0, ThrownNear = 2.4, ThrownFar = 8.0, ThrownStrong = 0.8, ThrownSlow = 0.7;
+static const float ThrownTo = 95.0, ThrownNear = 2.4, ThrownFar = 8.0, ThrownStrong = 2.1, ThrownGlow = 0.95, ThrownSlow = 0.7;
 
 float3 ThrownFrom(float3 p, float3 toSun)
 {
@@ -14,7 +15,7 @@ float3 ThrownFrom(float3 p, float3 toSun)
 
 float ThrownIn(float lies)
 {
-    return saturate(2.6 * lies - 0.9);
+    return saturate(3.2 * lies - 0.5);
 }
 
 float ThrownNet(float2 at, float time)
@@ -42,11 +43,19 @@ float ThrownAt(float2 at, float wide, float time, float footprint)
 float ThrownNets(float3 p, float3 n, float3 toSun, float time, float footprint)
 {
     float high = max(p.y, 0.0), low = max(toSun.y, 0.16);
-    float faces = saturate(0.25 + 0.9 * dot(n, normalize(float3(toSun.x, -low, toSun.z))));
+    float faces = saturate(0.3 + 0.8 * dot(n, normalize(float3(toSun.x, -low, toSun.z))) + 0.35 * saturate(-n.y)) * (1.0 + 1.9 * pow(1.0 - saturate(toSun.y), 4.0));
     [branch] if (faces <= 0.0 || high > ThrownTo * 1.6 || toSun.y < 0.01) return 0.0;
     float2 at = ThrownFrom(p, toSun).xz;
     float net = lerp(ThrownAt(at, ThrownNear, time * ThrownSlow, footprint), ThrownAt(at, ThrownFar, time * ThrownSlow * 0.7, footprint), smoothstep(8.0, 45.0, high));
     return ThrownStrong * faces * net * exp(-high / ThrownTo);
+}
+
+float3 ThrownSky(float3 p, float3 n, float time, float footprint, float3 sky)
+{
+    float high = max(p.y, 0.0), under = saturate(0.25 - n.y) * exp(-high / 120.0);
+    [branch] if (under <= 0.0) return 0.0;
+    float net = lerp(ThrownAt(p.xz, ThrownNear, time * ThrownSlow, footprint), ThrownAt(p.xz, ThrownFar, time * ThrownSlow * 0.7, footprint), smoothstep(8.0, 45.0, high));
+    return sky * float3(0.30, 0.86, 0.80) * (ThrownGlow * under * (0.3 + 0.7 * net));
 }
 
 #endif

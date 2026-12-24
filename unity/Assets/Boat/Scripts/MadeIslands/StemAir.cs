@@ -5,7 +5,7 @@ using UnityEngine;
 public static class StemAir
 {
     public const float Leaves = 1.6f, Pulls = 9.81f, Fastest = 19f, RowEvery = 0.12f, Step = 0.02f, ShaftFrom = 0.93f, ShaftSpreads = 2.6f, Heavier = 46f, FliesWide = 34f, Sits = 0.3f;
-    public const int Flock = 420;
+    public const int Flock = 1500, Drips = 520, RainFalls = 5, RainThreads = 6;
 
     static float U(int seed, int k, int what) => Seeded.Unit(seed, 4200 + k, what);
 
@@ -16,7 +16,7 @@ public static class StemAir
         foreach (var lip in isle.lips)
         {
             var aside = new Vector2(-lip.outward.y, lip.outward.x);
-            int threads = Mathf.Max(3, Mathf.RoundToInt(lip.wide / 1.5f));
+            int threads = Mathf.Max(3, Mathf.RoundToInt(lip.wide / 1.1f));
             for (int k = 0; k < threads; k++)
             {
                 float across = ((k + 0.5f) / threads - 0.5f) * lip.wide + 0.9f * (U(isle.seed, key, 1) - 0.5f);
@@ -26,22 +26,40 @@ public static class StemAir
                 Thread(p, new Vector3(from.x, lip.at.y - 1.2f * U(isle.seed, key, 2), from.y), lip.outward, k % 2 == 0, ref key);
             }
         }
+        AfterRain(p, isle, ref key);
         var in_ = IslandShape.Compass(isle.crackBearing + 100f * isle.handed);
         var top = in_ * (StemIsle.ShaftIn - 1.6f);
         Thread(p, new Vector3(top.x, isle.mouth * ShaftFrom, top.y), -in_ * 0.15f, false, ref key, 1f);
         return p;
     }
 
-    static void Thread(BlownFalls.Piece p, Vector3 at, Vector2 outward, bool puffs, ref int key, float still = 0f)
+    static void AfterRain(BlownFalls.Piece p, StemIsle isle, ref int key)
     {
-        float down = 0.6f, age = 0f, along = 0f, since = RowEvery;
+        for (int k = 0; k < Drips + RainFalls * RainThreads; k++)
+        {
+            bool falls = k >= Drips;
+            int fall = (k - Drips) / RainThreads;
+            float bearing = falls ? 360f * (fall + 0.7f * U(isle.seed, 500 + fall, 1)) / RainFalls + 0.35f * ((k - Drips) % RainThreads) : 360f * (k + U(isle.seed, k, 3)) / Drips;
+            var way = IslandShape.Compass(bearing);
+            float off = isle.reach + 10f;
+            while (off > isle.stem && isle.Inside(way * off) < 0f) off -= 1f;
+            if (off < isle.stem + 25f) continue;
+            float high = falls ? isle.Top(way * (off - 2f)) - 2f : isle.Under(way * off) + 3f;
+            while (isle.Rock(new Vector3(way.x * off, high - 1.5f, way.y * off)) > -0.5f && off < isle.reach + 30f) off += 0.7f;
+            Thread(p, new Vector3(way.x * off, high, way.y * off), way * (falls ? 1f : 0.15f), false, ref key, 0f, falls ? 0.18f + 0.09f * fall : BrimWet.Thin + Mathf.Lerp(0.03f, 0.75f, U(isle.seed, k, 4)), falls ? RowEvery * 2f : RowEvery * 4f);
+        }
+    }
+
+    static void Thread(BlownFalls.Piece p, Vector3 at, Vector2 outward, bool puffs, ref int key, float still = 0f, float asks = 0f, float every = RowEvery)
+    {
+        float down = 0.6f, age = 0f, along = 0f, since = every;
         var way = new Vector3(outward.x, 0f, outward.y);
         var was = at;
         bool begun = false;
         while (true)
         {
             bool strikes = at.y <= 0f;
-            if (since >= RowEvery || strikes)
+            if (since >= every || strikes)
             {
                 along += (at - was).magnitude;
                 was = at;
@@ -51,7 +69,7 @@ public static class StemAir
                     p.at.Add(at);
                     p.outward.Add(way);
                     p.corner.Add(new Vector4(side, along + 37f * key, 0f, Heavier));
-                    p.more.Add(new Vector4(still > 0f ? Mathf.Min(age, ShaftSpreads) : age, 0f, 0f, still));
+                    p.more.Add(new Vector4(still > 0f ? Mathf.Min(age, ShaftSpreads) : age, Heavier, asks, still));
                 }
                 if (begun) p.tris.AddRange(new[] { first - 2, first, first - 1, first - 1, first, first + 1 });
                 begun = true;
@@ -65,7 +83,7 @@ public static class StemAir
             since += Step;
         }
         at.y = 0.4f;
-        for (int k = 0; k < (still > 0f ? 0 : puffs ? 7 : 3); k++) Puff(p, at, way, age, 1.6f + 0.7f * age, 0f, key * 131 + k, still);
+        for (int k = 0; k < (still > 0f || asks > 0f ? 0 : puffs ? 7 : 3); k++) Puff(p, at, way, age, 1.6f + 0.7f * age, 0f, key * 131 + k, still);
         key++;
     }
 
@@ -88,7 +106,7 @@ public static class StemAir
         for (int k = 0; k < Flock; k++)
         {
             float V(int what) => U(isle.seed, 900 + k, what);
-            bool swallow = k % 3 != 0;
+            bool swallow = k % 8 != 0;
             float bearing = swallow ? isle.crackBearing + 70f * (V(1) + V(2) - 1f) : isle.biteBearing + 150f * (V(1) + V(2) - 1f);
             var way = IslandShape.Compass(bearing);
             float off = swallow ? Mathf.Lerp(isle.stem + 14f, isle.stem + 95f, V(3)) : Edge(isle, way) + 4f + 16f * V(3);

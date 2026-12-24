@@ -380,6 +380,7 @@ Land/VillageStandInsPlan.cs
 Land/WaterCalls.cs
 LandPlan/BehindHills.cs
 LandPlan/BlownFalls.cs
+LandPlan/BrimWet.cs
 LandPlan/BrokenCliffsSwitch.cs
 LandPlan/CaveField.cs
 LandPlan/CavePlan.cs
@@ -768,6 +769,7 @@ World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
+World/LandOverhead.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs

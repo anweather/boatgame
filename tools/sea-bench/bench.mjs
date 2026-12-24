@@ -314,7 +314,7 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
     Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, land.top ?? 340, cz + land.side * 0.82], ShadowSize),
   };
   const globals = {
-    _LandCorner: [cx, cz, land.side, Number(v.world) % 3600], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
+    _LandCorner: [cx, cz, land.side, (Number(v.world) % 3600) * (land.seaLit ? 1 : -1)], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
     _LandShadowTexels: [maps.Near.texel, maps.Far.texel, 1 / ShadowSize, 0], _SeaBedRect: [cx, cz, 1 / land.side, 1], _SeaBedShown: 1,
   };
   const draw = { mesh: 'land', count: land.triangles };
@@ -331,7 +331,7 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
   const falls = (reflects, g, into, deep) => {
     if (!land.falls) return;
     const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: [land.fallsFacing?.[0], land.fallsFacing?.[1], land.fallsShade ? shadedTo(land.fallsShade, sun) : 1, 0], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
-    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: airKinds[`falls-${name}`] ? { ...given, _FallsWind: [blown[0] * blown[3], 0, blown[1] * blown[3], 0], _FallsClock: Number(v.world), _BirdsClock: Number(v.world) % 3600, _BirdsOut: 1 } : given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe', _CameraDepthTexture: 'solidDeep' }, mix: true });
+    for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: airKinds[`falls-${name}`] ? { ...given, _FallsWind: [blown[0] * blown[3], 0, blown[1] * blown[3], 0], _FallsClock: Number(v.world), _BirdsClock: Number(v.world) % 3600, _BirdsOut: 1, _FallsWet: land.wet ?? 0 } : given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe', _CameraDepthTexture: 'solidDeep' }, mix: true });
   };
   return { globals, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
 }

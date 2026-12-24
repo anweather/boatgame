@@ -44,7 +44,7 @@ Shader "Boat/Cliff Birds"
                     at += (right * (0.5 * v.corner.x) + ahead * (0.42 * v.corner.y) + float3(0.0, abs(v.corner.x) * beats, 0.0)) * (size * step(frac(7.77 * phase), _BirdsOut));
                 }
                 o.world = TransformObjectToWorld(at);
-                o.shade = 0.75 + 0.25 * frac(13.0 * phase);
+                o.shade = (0.75 + 0.25 * frac(13.0 * phase)) * (v.ring.w < 0.0 && v.ring.w > -0.6 ? 0.13 : 1.0);
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 return o;
             }

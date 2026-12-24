@@ -24,13 +24,13 @@ public class StemIsleTests
                 var q = new Vector2(x, z);
                 if (isle.Inside(q) < 20f || isle.Open(q, 6f)) continue;
                 land++;
-                Assert.Greater(isle.Rock(new Vector3(x, isle.Top(q) - 6f, z)), 0f, $"no land under the wood at {q}");
+                Assert.Greater(isle.Rock(new Vector3(x, isle.Top(q) - 5f, z)), 0f, $"no land under the wood at {q}");
                 bool open = isle.Land(q) < -3f;
                 for (float y = 1f; y < 24f && open; y += 2f) open = isle.Rock(new Vector3(x, y, z)) < 0f;
                 if (open) over++;
             }
         Assert.Greater(over, land / 2, "most of its land has no sea a mast goes under");
-        Assert.That(isle.peak, Is.InRange(130f, 330f));
+        Assert.That(isle.peak, Is.InRange(120f, 340f));
         Assert.LessOrEqual(isle.half, IslandRecipe.Square * 0.5f);
     }
 
@@ -91,6 +91,74 @@ public class StemIsleTests
         }
         Assert.Greater(seen, 20, "the raft lies out of sight");
         Assert.Greater(spot.y, 80f);
+    }
+
+    [Test]
+    public void ItIsDryUnderTheBrimAndWetOutsideAndInTheHole([Values(1, 7, 12, 420)] int seed)
+    {
+        var shape = Of(seed);
+        var rock = new StemCliffs(shape, new float[4], 2, shape.half * 2f, shape.half);
+        var land = new OverheadHere(rock, new Vector3(5000f, 0f, -3000f));
+        var place = new Vector3(5000f, 1.7f, -3000f);
+        Vector3 At(Vector2 q) => place + new Vector3(q.x, 0f, q.y);
+        Assert.IsFalse(LandOverhead.Any);
+        LandOverhead.Give(land);
+        try
+        {
+            var fall = Vector3.down * 11f;
+            Assert.IsTrue(LandOverhead.Dry(At(shape.crackWay * (shape.stem + 14f)), fall), "it rains by the crack");
+            Assert.IsFalse(LandOverhead.Dry(At(shape.hole), fall), "no rain comes down the hole");
+            Assert.IsFalse(LandOverhead.Dry(At(shape.crackWay * (shape.reach + 40f)), fall), "it is dry out at sea");
+            Assert.IsFalse(LandOverhead.Dry(At(shape.crackWay * (shape.stem + 14f)) + Vector3.up * 400f, fall), "it is dry over the land");
+            var lip = new Vector2(shape.lips[0].at.x, shape.lips[0].at.z);
+            var within = At(lip - shape.lips[0].outward * 8f);
+            var o = shape.lips[0].outward;
+            Assert.IsTrue(LandOverhead.Dry(within, fall));
+            Assert.IsFalse(LandOverhead.Dry(within, fall - new Vector3(o.x, 0f, o.y) * 9f), "a wind does not blow the rain in under the brim");
+        }
+        finally
+        {
+            LandOverhead.Take(land);
+        }
+        Assert.IsFalse(LandOverhead.Any);
+    }
+
+    [Test]
+    public void AfterRainTheBrimDripsForAnHourAndFallsRunThatAreDryInDryWeather()
+    {
+        var pace = PaceSettings.Default;
+        double hour = pace.dayMinutes * 60.0 / 24.0;
+        var systems = new WeatherCells.Systems();
+        var place = new Vector2(21000f, -14000f);
+        float Rain(double t)
+        {
+            var now = WeatherAhead.At(1, place, t, pace, 0f, Sky.DefaultLatitude, systems).local;
+            return Mathf.Max(now.Rain, now.rainSheet);
+        }
+        double stops = -1.0;
+        for (double t = hour * 3.0; t < hour * 24.0 * 40.0 && stops < 0.0; t += hour / 6.0)
+        {
+            if (Rain(t) < 0.4f) continue;
+            double end = t;
+            while (Rain(end) >= BrimWet.FromRain) end += hour / 60.0;
+            bool stays = true;
+            for (double after = end; after < end + 1.3 * hour && stays; after += hour / 30.0) stays = Rain(after) < BrimWet.FromRain;
+            if (stays) stops = end;
+            else t = end;
+        }
+        Assert.Greater(stops, 0.0, "no shower in forty days");
+        float Wet(double t) => StemAirStep.WetAt(1, place, t, pace, 0f, Sky.DefaultLatitude);
+        float soon = Wet(stops + 0.05 * hour), later = Wet(stops + 0.6 * hour), dry = Wet(stops + 1.2 * hour);
+        TestContext.Out?.WriteLine($"wet {soon:0.00} soon after, {later:0.00} later, {dry:0.00} after an hour and more");
+        Assert.Greater(soon, later);
+        Assert.Greater(later, 0f);
+        Assert.AreEqual(0f, dry);
+        var asks = StemAir.Water(Of(420)).more.Select(m => m.z).ToList();
+        Assert.Greater(asks.Count(a => a > 0f && a < 1f && BrimWet.Runs(soon, a) > 0f), 0, "no fall more runs after rain");
+        Assert.Greater(asks.Count(a => a <= 0f), 0);
+        Assert.AreEqual(0, asks.Count(a => a > 0f && BrimWet.Runs(dry, a % 1f) > 0f), "it drips in dry weather");
+        int drips = asks.Count(a => a >= 1f && BrimWet.Runs(soon, a - 1f) > 0f), fewer = asks.Count(a => a >= 1f && BrimWet.Runs(later, a - 1f) > 0f);
+        Assert.Greater(drips, fewer);
     }
 
     static StemCliffs Rock(StemIslesHanded.Isle isle, out float[] high, out int n, out float step)
@@ -157,7 +225,7 @@ public class StemIsleTests
         }
         Assert.Less(all, 1_000_000);
         Assert.Less(StemFar.Of(isle.Shape).tris.Length / 3, 60000);
-        Assert.Less(StemAir.Water(isle.Shape).tris.Count / 3, 12000);
+        Assert.Less(StemAir.Water(isle.Shape).tris.Count / 3, 40000);
     }
 
     [Test]
