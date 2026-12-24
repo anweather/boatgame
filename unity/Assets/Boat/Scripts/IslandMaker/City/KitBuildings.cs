@@ -21,7 +21,7 @@ public sealed class KitType
     public int floors = 1;
     public CityZone zone;
     public string sign, word, trade, berth;
-    public bool smoky, noisy, water, wades, floating, laid, sized;
+    public bool smoky, noisy, water, wades, floating, laid, sized, varied;
 
     public string Kind => kind.Length > 0 ? kind : name;
 
@@ -29,6 +29,9 @@ public sealed class KitType
 
     public static KitType Piece(string kind, string name, float frontage, float depth, System.Action<KitRecipe> make, string tells, string stands = "", string use = "") =>
         new KitType(name, BuildingRole.Furniture, false, frontage, depth, make, tells) { kind = kind, stands = stands, use = use };
+
+    public static KitType Street(string name, float frontage, float depth, System.Action<KitRecipe> make, string tells, string stands) =>
+        new KitType(name, BuildingRole.Furniture, false, frontage, depth, make, tells) { stands = stands, varied = true };
 
     public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
     {
@@ -65,9 +68,11 @@ public sealed class KitRooms
 public sealed class KitCity : IKit
 {
     public readonly string id, biome, site, title, lettering;
-    public readonly KitType[] types, furniture;
+    public readonly KitType[] types;
+    public KitType[] furniture;
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
     public Dictionary<string, string> streetPieces = new();
+    public Dictionary<string, Vector3> flames = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();
     public string footing = CityLooks.Stone, doorLamp, villagePlay;
     public KitGround ground;
@@ -114,6 +119,16 @@ public sealed class KitCity : IKit
         foreach (var t in types)
             if (t.role == role) return t;
         return null;
+    }
+
+    public KitCity InTheStreet(KitType[] pieces, Dictionary<string, string> named, Dictionary<string, Vector3> flames)
+    {
+        var all = new List<KitType>(furniture);
+        all.AddRange(pieces);
+        furniture = all.ToArray();
+        streetPieces = named;
+        this.flames = flames;
+        return this;
     }
 
     public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name);
@@ -316,14 +331,21 @@ public static class KitBuildings
 
     public static KitRecipe Make(KitCity c, KitType t, int seed, int variant = -1) => Make(c.id, t.name, t.frontage, t.depth, seed, variant);
 
-    public static KitRecipe Furniture(string city, string piece)
+    public static KitRecipe Furniture(string city, string piece, int seed = 0)
     {
         var c = City(city);
         var t = c?.Piece(piece);
         if (t == null) return null;
-        var r = new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, 0);
+        var r = t.varied ? new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, seed, new KitVariant(seed)) : new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, 0);
         t.make(r);
         return r;
+    }
+
+    public static Vector3? FlameOf(KitCity c, string piece)
+    {
+        if (c == null || piece == null || !c.flames.TryGetValue(piece, out var at)) return null;
+        var t = c.Piece(piece);
+        return at - new Vector3(t.frontage * 0.5f, 0f, t.depth * 0.5f);
     }
 
     public static KitType HinterlandKind(string city, string type) => City(city) != BoneKit.City ? null : type == BoneFarmstead.Name ? BoneFarmstead.Kind : type == BoneHamlet.Name ? BoneHamlet.Kind : type == BoneVillage.Name ? BoneVillage.Kind : type == BoneHamlet.DugoutKind.name ? BoneHamlet.DugoutKind : null;

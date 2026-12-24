@@ -955,6 +955,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltTrades.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltWaterTrades.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltWorkBuildings.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StreetParts.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TerraceFlights.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGround.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundBlades.cs"                 Module="islandmaker" />
