@@ -35,11 +35,12 @@ async function main() {
     return i < 0 ? undefined : args.splice(i, 2)[1];
   };
   if (args.includes('--thin')) more.push(...args.splice(args.indexOf('--thin'), 1));
-  if (args.includes('--trodden')) more.push(...args.splice(args.indexOf('--trodden'), 1));
-  const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), [list, folder] = args;
+  for (const word of ['--trodden', '--cut-leaves']) if (args.includes(word)) more.push(...args.splice(args.indexOf(word), 1));
+  const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), flames = taken('flames'), [list, folder] = args;
   if (!list || !folder || args.length > 2) throw new Error(usage);
   const set = JSON.parse(readFileSync(list, 'utf8'));
   if (fine) more.push('--fine', fine);
+  if (flames) more.push('--flames', flames);
   const waiting = shotsOf({ ...set, size: size ?? set.size }, only);
   if (!waiting.length) throw new Error(`no view of ${list} is asked for`);
   mkdirSync(folder, { recursive: true });

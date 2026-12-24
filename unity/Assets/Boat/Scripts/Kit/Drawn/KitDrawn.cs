@@ -40,7 +40,7 @@ public static class KitDrawn
         drawn.sharedMaterial = Material(k.look);
         Layered(drawn, k.look);
         if (FlamePaint.Is(k.look)) Burning(drawn);
-        if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
+        if (solid && !CutLeavesDrawn.Is(k.look)) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
     }
 
@@ -186,12 +186,14 @@ public static class KitDrawn
         return (i + 0.5f) / PaletteSize;
     }
 
+    static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
+
     public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
     {
         int count = 0, indices = 0;
-        var plain = mesh.skins.FindAll(k => KitPaintings.Of(k.look) == null);
+        var plain = mesh.skins.FindAll(k => !Apart(k.look));
         foreach (var k in mesh.skins)
-            if (KitPaintings.Of(k.look) != null) Skin(parent, name, k, false);
+            if (Apart(k.look)) Skin(parent, name, k, false);
         foreach (var k in plain)
         {
             count += k.vertices.Count;
@@ -279,6 +281,7 @@ public static class KitDrawn
     public static Material Material(string look)
     {
         if (look == CityLooks.Missing) return MaterialFaces.Materials.Missing;
+        if (CutLeavesDrawn.Is(look)) return CutLeavesDrawn.Laid;
         if (materials.TryGetValue(look, out var known) && known != null) return known;
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);

@@ -176,7 +176,8 @@ public sealed partial class IslandPlantStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var look = ShapesOf(slot.slot)[0].cut.Count > 0 && CutLeavesDrawn.Stood is { } cut ? cut : material;
+        var rp = new RenderParams(look) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 

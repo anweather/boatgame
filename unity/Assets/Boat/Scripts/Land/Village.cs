@@ -308,6 +308,8 @@ public partial class Village : MonoBehaviour
                 bed.SetFloat(BurningId, lit ? 1f : 0.15f);
             }
             float flicker = Flicker(t, i) * (i == 0 ? Mathf.Lerp(1f, LidGlow, Lid) : 1f);
+            float glows = open ? SoftGlow(flames.transform.position, size * SoftSize * Mathf.Lerp(0.45f, 1f, burns), i + 7, GameClock.Now) : 1f;
+            flicker *= glows;
             if (FireBurns != null)
             {
                 size *= burns;
@@ -320,7 +322,7 @@ public partial class Village : MonoBehaviour
             {
                 if (lit)
                 {
-                    FireLights.Hold(FireLights.VillageFire, light.transform.position, bonfire.reach * Mathf.Sqrt(size), light.color, size * bonfire.bright * Mathf.Lerp(1f, LidGlow, Lid), bonfire.wide);
+                    FireLights.Hold(FireLights.VillageFire, light.transform.position, bonfire.reach * Mathf.Sqrt(size), light.color, size * bonfire.bright * glows * Mathf.Lerp(1f, LidGlow, Lid), bonfire.wide);
                     FireLights.ShadowFrom(FireLights.VillageFire, light);
                 }
                 else FireLights.Drop(FireLights.VillageFire);
@@ -347,7 +349,7 @@ public partial class Village : MonoBehaviour
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = burning;
-            float flicker = Flicker(t, i + 11);
+            float flicker = Flicker(t, i + 11) * (burning && size >= HearthSize ? SoftGlow(flames.transform.position, SoftHearth, i + 31, GameClock.Now) : 1f);
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
         float day = VillageLights.Day(hour);
@@ -358,6 +360,7 @@ public partial class Village : MonoBehaviour
             daylit[i].intensity = DaylightBright * day;
         }
         LightRooms(eye);
+        if (HearthFlames.On) SoftFires(cam, GameClock.Now);
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
         var sky = theSky.InScene;

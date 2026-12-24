@@ -1,0 +1,57 @@
+// The cut leaves' sheet (#1709): every picture on it is a fair share leaf and a fair share air, lies inside the piece it is laid on, keeps the same share at every smaller copy so a far crown neither thins nor fills, and is made of the kit's own colours.
+using NUnit.Framework;
+using UnityEngine;
+
+public class SprayPaintTests
+{
+    static float Share(int mip, LeafSpray spray)
+    {
+        var all = SprayPaint.Sheet[mip];
+        int size = CutLeaves.Tile >> mip, wide = SprayPaint.Wide >> mip, k = (int)spray, n = 0;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+                if (all[(k / CutLeaves.Across * size + y) * wide + k % CutLeaves.Across * size + x].a >= 0.5f) n++;
+        return n / (float)(size * size);
+    }
+
+    [Test]
+    public void EveryPictureIsAsThickFarOffAsNear([Values] LeafSpray spray)
+    {
+        float near = Share(0, spray);
+        Assert.That(near, Is.InRange(0.25f, 0.72f));
+        for (int m = 1; m < 6; m++) Assert.AreEqual(near, Share(m, spray), m < 4 ? 0.02f : 0.06f, $"copy {m}");
+    }
+
+    [Test]
+    public void ASprayLiesInsideThePieceItIsLaidOn([Values(LeafSpray.Flowers, LeafSpray.FlowersGold, LeafSpray.Fronds, LeafSpray.Broad, LeafSpray.BroadGold, LeafSpray.BroadCoral)] LeafSpray spray)
+    {
+        var all = SprayPaint.Sheet[0];
+        int k = (int)spray, leaf = 0, cut = 0;
+        for (int y = 0; y < CutLeaves.Tile; y++)
+            for (int x = 0; x < CutLeaves.Tile; x++)
+            {
+                if (all[(k / CutLeaves.Across * CutLeaves.Tile + y) * SprayPaint.Wide + k % CutLeaves.Across * CutLeaves.Tile + x].a < 0.5f) continue;
+                leaf++;
+                float v = (y + 0.5f) / CutLeaves.Tile, half = v < 0.5f ? Mathf.Lerp(CutLeaves.HalfWide[0], CutLeaves.HalfWide[1], v * 2f) : Mathf.Lerp(CutLeaves.HalfWide[1], CutLeaves.HalfWide[2], v * 2f - 1f);
+                if (Mathf.Abs((x + 0.5f) / CutLeaves.Tile - 0.5f) > half) cut++;
+            }
+        Assert.Less(cut / (float)leaf, 0.06f);
+    }
+
+    [Test]
+    public void AFlowerSprayIsRedAndAFrondIsGreen()
+    {
+        (float r, float g) Of(LeafSpray spray)
+        {
+            var all = SprayPaint.Sheet[3];
+            int size = CutLeaves.Tile >> 3, wide = SprayPaint.Wide >> 3, k = (int)spray;
+            float r = 0f, g = 0f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    if (all[(k / CutLeaves.Across * size + y) * wide + k % CutLeaves.Across * size + x] is { a: >= 0.5f } c) (r, g) = (r + c.r, g + c.g);
+            return (r, g);
+        }
+        Assert.Greater(Of(LeafSpray.Flowers).r, Of(LeafSpray.Flowers).g * 1.8f);
+        Assert.Greater(Of(LeafSpray.Fronds).g, Of(LeafSpray.Fronds).r * 1.5f);
+    }
+}

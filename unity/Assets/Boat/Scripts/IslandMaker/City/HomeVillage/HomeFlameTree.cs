@@ -103,6 +103,11 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
+            if (CutLeaves.On && stripped == null)
+            {
+                HomeSprays.Clump(r, clump, c, storm);
+                continue;
+            }
             int leaves = 285;
             if (stripped is { } blew)
             {

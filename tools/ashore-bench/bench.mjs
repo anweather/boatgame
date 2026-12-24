@@ -1,4 +1,5 @@
 // A made island pictured from eye height without Unity: raised by the game's own raising steps (Laid/), its ground, rocks, grass, plants and trees drawn by the game's own shaders (Land.shader, Grass.shader, ForestTree.shader as they stand) on a software Vulkan driver through the sky bench's host, under the sky and the light the sky bench makes, with the game's tone curve; and sheets of pictures side by side. Usage: tools/ashore-bench/README.md.
+import { sampledCut } from '../lib/cut-leaf.mjs';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -27,6 +28,8 @@ const passes = [
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
   ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_LEGEND']],
   ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, ['GROUND_LEGEND']],
+  ['cut', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'CUT_STOOD']],
+  ['cutshadow', 'Look/Shaders/CutLeaf.shader', 1, ['CUT_STOOD']],
   ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_LEGEND']],
   ['ashore', 'Look/Shaders/Ashore.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['ashoreshadow', 'Look/Shaders/Ashore.shader', 1, []],
@@ -49,7 +52,7 @@ export function compiled(t) {
   for (const [name, file, index, words] of passes) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
-    writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + p.text);
+    writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (name === 'cut' ? sampledCut(p.text) : p.text));
     const include = [name === 'tone' ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', p.fragment, `${name}.frag.spv`, include) };
   }
@@ -83,7 +86,7 @@ function laidIsland(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Laid'), '-c', 'Release', '-o', join(build, 'laid')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : [])].map(String), t.env);
   if (o.beasts) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
@@ -170,8 +173,9 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'nearest', data: new Float32Array(4) });
   texture('white', 1, 1, 'nearest', { data: new Float32Array([1, 1, 1, 1]) });
   texture('_BenchSky', FaceSize * 5, FaceSize, 'linear', { path: sky.file });
+  if (o.cut) seq.texture('_CutSheet', { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, 'sprays.f32') });
   for (const m of scene.maps) texture(m.name, m.width, m.height, m.filter, { path: join(folder, `${m.name}.map`) });
-  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
+  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white', ...(o.cut ? { _CutSheet: '_CutSheet' } : {}) };
   if (!maps._PathNear) maps._PathNear = 'white';
   if (!maps._VillageGround) maps._VillageGround = 'black';
   seq.lines.push('mesh ground ground.bin ground-tris.bin 3,3,4,4,4,4');
@@ -213,14 +217,14 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const beasts = e.beasts.map((b) => ({ draw: { mesh: `beast${b.shape}`, count: b.tris, instances: b.count }, places: `${e.id}-${b.shape}`, own: { _BonesEach: b.rows } }));
     const things = e.drawn.map((d) => ({ s: shapes[d.shape], draw: { mesh: `shape${d.shape}`, count: shapes[d.shape].tris, instances: d.count }, places: `${e.id}-${d.shape}` }));
     if (!e.far) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
-    for (const x of things) if (x.s.shadow) seq.step('treeshadow', reflects, { globals: { ...cast, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, depth: 'shadow', draw: x.draw });
+    for (const x of things) if (x.s.shadow) seq.step(x.s.cut ? 'cutshadow' : 'treeshadow', reflects, { globals: { ...cast, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, depth: 'shadow', draw: x.draw });
     if (e.ashore) seq.step('ashoreshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beastshadow', reflects, { globals: { ...cast, ...Beast, ...b.own }, images, places: b.places, depth: 'shadow', draw: b.draw });
     seq.step('sky', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
     seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (!e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: scene.groundCount } });
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
-    for (const x of things) seq.step('tree', reflects, { globals: { ...eye, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
+    for (const x of things) seq.step(x.s.cut ? 'cut' : 'tree', reflects, { globals: { ...eye, _AlphaToMaskAvailable: (o.fine ?? Fine) > 1 ? 1 : 0, _BenchFine: o.fine ?? Fine, _BenchSamples: (o.fine ?? Fine) > 1 ? 1 : 0, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
     if (e.ashore) seq.step('ashore', reflects, { globals: { ...eye, _Shines: 7 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beast', reflects, { globals: { ...eye, ...Beast, ...b.own }, images, places: b.places, outputs: ['lit'], depth: 'deep', draw: b.draw });
     if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step('grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });

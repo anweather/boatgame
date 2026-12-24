@@ -76,6 +76,7 @@ public partial class Village
         var (light, flames) = Flames("Hearth", at, size);
         light.range = reach;
         hearths.Add((light, flames, size));
+        if (size >= HearthSize) Unseen(flames);
     }
 
     public IReadOnlyList<HutPlan.Hut> Huts => huts;

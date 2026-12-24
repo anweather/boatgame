@@ -1,0 +1,80 @@
+// The cut leaves' corners and the soft flames' sum (#1709): a corner's two numbers give back its place on the sheet, its share of the sky and its looseness; both tries are off unless asked for; and a hearth is the same fire for the same second, its cards born and gone at nothing, its smoke over its flames, its glow about one.
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class CutLeavesTests
+{
+    [Test]
+    public void BothAreOffUnlessAskedForAndNotInAllNew()
+    {
+        Assert.IsFalse(CutLeaves.On);
+        Assert.IsFalse(HearthFlames.On);
+        Assert.IsFalse(AllNew.Parts.Any(p => p.flag == CutLeaves.Flag || p.flag == HearthFlames.Flag || "-" + p.flag == CutLeaves.Flag));
+    }
+
+    [Test]
+    public void ACornerGivesBackWhatItWasTold()
+    {
+        foreach (LeafSpray spray in System.Enum.GetValues(typeof(LeafSpray)))
+            foreach (float u in new[] { 0f, 0.4f, 1f })
+                foreach (float v in new[] { 0f, 0.5f, 1f })
+                {
+                    var c = CutLeaves.Corner(spray, u, v, 0.6f, 1f);
+                    Vector2 whole = new(Mathf.Floor(c.x), Mathf.Floor(c.y)), at = c - whole;
+                    Assert.AreEqual(0.6f, whole.x / CutLeaves.Steps, 0.51f / CutLeaves.Steps);
+                    Assert.AreEqual(1f, whole.y / CutLeaves.Steps, 1e-4f);
+                    Assert.AreEqual((int)spray, Mathf.FloorToInt(at.x * CutLeaves.Across) + CutLeaves.Across * Mathf.FloorToInt(at.y * CutLeaves.Down));
+                }
+    }
+
+    [Test]
+    public void TheSameSecondIsTheSameFireAndNothingAppearsOrGoesAtOnce()
+    {
+        List<HearthFlames.Card> a = new(), b = new();
+        for (int k = 0; k < 400; k++)
+        {
+            double t = 1000.0 + k * 0.05;
+            HearthFlames.At(a, Vector3.zero, 1f, t, 7, Vector2.zero);
+            HearthFlames.At(b, Vector3.zero, 1f, t, 7, Vector2.zero);
+            Assert.AreEqual(a.Count, b.Count);
+            for (int i = 0; i < a.Count; i++) Assert.AreEqual(a[i].foot, b[i].foot);
+            HearthFlames.At(b, Vector3.zero, 1f, t + 0.01, 7, Vector2.zero);
+            for (int i = 0; i < a.Count; i++) Assert.Less(Mathf.Abs(a[i].bright - b[i].bright), 0.2f, a[i].kind.ToString());
+            foreach (var c in a.Where(c => c.bright > 0f && c.age < 0.01f)) Assert.Less(c.bright, 0.25f);
+        }
+    }
+
+    [Test]
+    public void ItsGlowIsTheSumOfItsFlamesAndStaysAboutOne()
+    {
+        var cards = new List<HearthFlames.Card>();
+        float sum = 0f, least = 9f, most = 0f;
+        const int Seconds = 600;
+        for (int k = 0; k < Seconds; k++)
+        {
+            HearthFlames.At(cards, Vector3.zero, 0.42f, k * 0.37, 3, Vector2.zero);
+            float g = HearthFlames.Glow(cards, 0.42f);
+            (sum, least, most) = (sum + g, Mathf.Min(least, g), Mathf.Max(most, g));
+        }
+        TestContext.Out?.WriteLine($"mean {sum / Seconds}, from {least} to {most}");
+        Assert.AreEqual(1f, sum / Seconds, 0.06f);
+        Assert.Greater(least, 0.7f);
+        Assert.Less(most, 1.3f);
+        Assert.Greater(most - least, 0.08f);
+        Assert.Less(HearthFlames.Glow(new List<HearthFlames.Card>(), 1f), 0.8f);
+    }
+
+    [Test]
+    public void SmokeBeginsWhereTheFlamesEnd()
+    {
+        var cards = new List<HearthFlames.Card>();
+        for (int k = 0; k < 200; k++)
+        {
+            HearthFlames.At(cards, Vector3.zero, 1f, k * 0.31, 5, Vector2.zero);
+            float smoke = cards.Where(c => c.kind == HearthFlames.Kind.Smoke).Min(c => c.foot.y), body = cards.Where(c => c.kind == HearthFlames.Kind.Body).Max(c => c.foot.y + 0.5f * c.high);
+            Assert.Greater(smoke, body);
+        }
+    }
+}

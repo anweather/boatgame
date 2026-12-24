@@ -72,8 +72,8 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "sound-2", "sound-3", "song", "sunset-blue", "town-nights",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "evening-light", "fish-flick",
+        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "sound-2", "sound-3", "song", "sunset-blue", "town-nights",
         "trodden-ground", "people-make-way", "towns-in-the-rain", "town-sound", "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };

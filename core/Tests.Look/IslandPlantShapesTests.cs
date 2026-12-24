@@ -54,4 +54,16 @@ public class IslandPlantShapesTests
             Assert.Less(to.low, to.far, kind.ToString());
         }
     }
+
+    [Test]
+    public void ACutTaroIsTheSamePlantWithAPlaceOnTheSheetForEveryCorner([Values(0, 1)] int shape, [Values] IslandPlantShapes.Level level)
+    {
+        var cut = IslandPlantShapes.CutTaro(shape, level);
+        Assert.AreEqual(cut.verts.Count, cut.cut.Count);
+        Assert.AreEqual(cut.verts.Count, cut.sway.Count);
+        Assert.AreEqual(0, IslandPlantShapes.Make(IslandPlant.Taro, shape, level).cut.Count);
+        Assert.LessOrEqual(cut.Tris, level == IslandPlantShapes.Level.Whole ? 80 : 30);
+        float reach = IslandPlantShapes.ReachOf(IslandPlant.Taro);
+        foreach (var v in cut.verts) Assert.Less(v.magnitude, reach);
+    }
 }

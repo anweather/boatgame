@@ -205,7 +205,7 @@ public static partial class IslandPlantShapes
         IslandPlant.Marram => Marram(shape, level),
         IslandPlant.FanTree => FanTree(shape, level),
         IslandPlant.Hibiscus => Hibiscus(shape, level),
-        IslandPlant.Taro => Taro(shape, level),
+        IslandPlant.Taro => CutLeaves.On ? CutTaro(shape, level) : Taro(shape, level),
         IslandPlant.SpiderLily => SpiderLily(shape, level),
         IslandPlant.Husks => Husks(shape, level),
         IslandPlant.Raincup => Raincup(shape, level),

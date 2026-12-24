@@ -23,6 +23,7 @@ public static class ForestShapes
         public readonly List<int> tris = new();
         public readonly List<Vector4> sway = new();
         public readonly List<Color> unders = new();
+        public readonly List<Vector2> cut = new();
 
         public int Tris => tris.Count / 3;
 

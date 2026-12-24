@@ -89,7 +89,7 @@ public sealed partial class PlantStand
         m.SetVertices(s.verts);
         m.SetNormals(s.normals);
         m.SetColors(s.colors.ConvertAll(c => new Color(c.r, c.g, c.b, Mathf.Min(c.a, Glossiest))));
-        m.SetUVs(2, s.Unders().ConvertAll(c => (Vector4)c));
+        m.SetUVs(2, s.cut.Count > 0 ? s.cut.ConvertAll(c => (Vector4)c) : s.Unders().ConvertAll(c => (Vector4)c));
         m.SetUVs(3, s.sway);
         m.SetTriangles(s.tris, 0);
         m.RecalculateBounds();
