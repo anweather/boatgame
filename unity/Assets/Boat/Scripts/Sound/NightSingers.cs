@@ -6,7 +6,7 @@ public sealed class NightSingers
 {
     public const string Clip = "crickets", One = "one cricket";
     public const int Most = 8, Round = 3;
-    public const float Cell = 10f, Lives = 0.75f, Least = 4f, Longest = 20f, RestLeast = 32f, RestMost = 62f, Eases = 0.35f, Follows = 0.12f, Near = 4f, Far = 42f, HushWithin = 5f, HushFor = 9f, Loud = 0.2f, Apart = 90f;
+    public const float Cell = 10f, Lives = 0.75f, Least = 4f, Longest = 20f, RestLeast = 32f, RestMost = 62f, Eases = 0.35f, Follows = 0.12f, Near = 4f, Far = 42f, HushWithin = 5f, HushFor = 9f, Loud = 0.2f, Apart = 90f, SilentUnder = 1e-4f;
     public const float ClipHz = 4996f, LowHz = 3600f, HighHz = 5600f, Rms = 0.1f;
 
     readonly List<LivedBed> found = new();
@@ -33,6 +33,8 @@ public sealed class NightSingers
     public static int Turn(int seed, int cell, double clock) => (int)(System.Math.Floor(clock / Cycle(seed, cell) + U(seed, cell, 0, 2)) % 1000003);
 
     public static float Hz(int seed, int cell, float warmth, int turn = 0) => Mathf.Lerp(LowHz, HighHz, Mathf.Clamp01(Mathf.Lerp(0f, 0.3f, warmth) + 0.62f * Spread(seed, cell) + 0.08f * U(seed, cell, turn, 11)));
+
+    public static bool Gone(string key, Dictionary<string, float> wants, float heard) => key.StartsWith("cricket") && heard < SilentUnder && !(wants.TryGetValue(key, out float loud) && loud > 0f);
 
     public static float Warmth(float hour) => 1f - 0.75f * Mathf.InverseLerp(18f, 29f, hour < 12f ? hour + 24f : hour);
 
