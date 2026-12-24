@@ -46,24 +46,29 @@ public class CrewChart : MonoBehaviour
         {
             if (Shared.Keeper && Instance != null && Instance.Chart != null) Instance.Chart.NameLearned(at, name);
         };
-        PlacesTold.Seen = (at, what) =>
+        PlacesTold.Chart = new ChartHeld
         {
-            if (Shared.Keeper && Instance != null && Instance.Chart != null) Instance.Chart.SeenFrom(at, what);
-        };
-        PlacesTold.NameKnown = at => Instance != null && Instance.Chart != null && Instance.Chart.learned.ContainsKey(Chart.KeyOf(at));
-        PlacesTold.Charted = () =>
-        {
-            var has = new HashSet<long>();
-            if (Instance != null && Instance.Chart != null)
+            seen = (at, what) =>
             {
-                has.UnionWith(Instance.Chart.islands.Keys);
-                has.UnionWith(Instance.Chart.seen.Keys);
-            }
-            return at => has.Contains(Chart.KeyOf(at));
+                if (Shared.Keeper && Instance != null && Instance.Chart != null) Instance.Chart.SeenFrom(at, what);
+            },
+            nameKnown = at => Instance != null && Instance.Chart != null && Instance.Chart.learned.ContainsKey(Chart.KeyOf(at)),
+            charted = AsItIsNow,
         };
         var go = new GameObject("Crew chart");
         go.AddComponent<CrewChart>();
         go.AddComponent<ChartSheet>();
+    }
+
+    static System.Func<Vector2, bool> AsItIsNow()
+    {
+        var has = new HashSet<long>();
+        if (Instance != null && Instance.Chart != null)
+        {
+            has.UnionWith(Instance.Chart.islands.Keys);
+            has.UnionWith(Instance.Chart.seen.Keys);
+        }
+        return at => has.Contains(Chart.KeyOf(at));
     }
 
     int Seed => Islands.Instance != null ? Islands.Instance.seed : 1;

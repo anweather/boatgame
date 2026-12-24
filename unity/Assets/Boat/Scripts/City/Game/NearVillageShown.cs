@@ -85,7 +85,7 @@ public sealed class NearVillageShown : MonoBehaviour
         if (TrailsToViews.On)
         {
             var (lies, turned) = NearIsleTrail.SailLies(made.plan);
-            FindsLying.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
+            FindsLying.Here?.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
         }
         if (bodies == null) return;
         var go = new GameObject("Near village's people");
@@ -302,7 +302,7 @@ public sealed class NearVillageShown : MonoBehaviour
     void OnDestroy()
     {
         SeatsLaid.Take(this);
-        FindsLying.Take(this);
+        FindsLying.Here?.Take(this);
         Village.FireHeldElsewhere = false;
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);

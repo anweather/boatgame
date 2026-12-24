@@ -483,9 +483,11 @@ public partial class LooseThings
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
-    static bool LyingLooked(Transform eye, float reach, out IGathered lying, out Vector3 at)
+    bool LyingLooked(Transform eye, float reach, out IGathered lying, out Vector3 at)
     {
-        lying = CoconutsLying.Looked(eye, reach, out var nut, out at) ? nut : FindsLying.Looked(eye, reach, out var left, out at) ? left : null;
+        lying = null;
+        if (CoconutsLying.Looked(eye, reach, out var nut, out at)) lying = nut;
+        else if (finds != null && finds.Looked(eye, reach, out var left, out at)) lying = left;
         return lying != null;
     }
 

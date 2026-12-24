@@ -1202,10 +1202,10 @@ washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
 The near isle's hill path goes on past the tern to a seat that faces Maru's raft on the far reef (`NearIsleTrail`, pieces of its village like any other). About one ordinary island in three
 (with `-island-plants`) has a seat at the end of its footpath (`ViewTrails`, given as the island is made; `TrailsInWorld` draws it with `SmallPlaceShown`). What a seat gives away is hidden from the landing and the way in, and is
-drawn on the crew's chart by `PlacesTold.Seen` once somebody has kept by it three seconds. The rule, the counts and the pictures: `docs/design/studies/trails-to-views/README.md`.
+drawn on the crew's chart by `PlacesTold.Chart` once somebody has kept by it three seconds. The rule, the counts and the pictures: `docs/design/studies/trails-to-views/README.md`.
 
 - **A hill shows no more far islands than a deck does** on this world's curve; only what the island hides is new from its height. Do not look for goals by height.
-- **A goal must be drawn:** homes are given away by the lamp at their landing, seen to 14 km (`LitHomes`, `HomesFarLamps`: every far lamp in one mesh, one draw, none by day; within 4.4 km `HomesInWorld` has it) and by their smoke (`FarSights.Homes`). The other island's
+- **A goal must be drawn:** homes are given away by the lamp at their landing, seen to 14 km (`LitHomes`, `HomesFarLamps`: every far lamp in one mesh, one draw, none by day; within 4.4 km `HomesInWorld` has it) and by their smoke (`FarSightsShown.Smoke`). The other island's
   own ground and the curve of the world decide from where a lamp is seen: `dotnet run --project core/Islands -c Release -- night <folder> <world>:<island>`.
 - **What one finds there** (`Finds`, the one table; `TrailFinds` deals it): a thing on the raft or in the canoe, one by the landing of every island another could point at, one by each homes' landing, and Maru's sail in the raft's hut
   (`NearIsleTrail.SailLies`). It is a loose thing like any other. Taken once: its number is on the flax's list of pulls (`FoundThings.Stand`, 40000 on; what was given to somebody, 60000 on), which the host shares and every save keeps, and

@@ -10,31 +10,34 @@ public sealed class FindsInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     static void Fill()
     {
-        FindsLying.Draws = (root, find) => KitDrawn.Draw(root, "Found", KitMesh.Of(FindPieces.Of(find)), false).localPosition = Vector3.down * FindPieces.Over;
-        FarSights.Homes = TrailsToViews.On;
+        if (TrailsToViews.On && !FarSights.On) FarSights.Shown = FarSightsShown.Smoke;
         IslandPlan.AsksWhoSmokes |= TrailsToViews.On;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!TrailsToViews.On) return;
         var go = new GameObject("Finds");
         DontDestroyOnLoad(go);
         go.AddComponent<FindsInPlay>();
     }
 
-    void OnEnable() => LooseThings.Found += Took;
+    static void Draws(Transform root, Find find) => KitDrawn.Draw(root, "Found", KitMesh.Of(FindPieces.Of(find)), false).localPosition = Vector3.down * FindPieces.Over;
 
-    void OnDisable() => LooseThings.Found -= Took;
+    void Hand()
+    {
+        if (FindsLying.Here is not { draws: null } finds) return;
+        finds.draws = Draws;
+        finds.took = Took;
+    }
 
     void Took(long island, Find find, Vector3 scene)
     {
         if (Finds.Of(find) is not { sort: FindSort.Know } || Islands.Instance == null) return;
         int seed = Islands.Instance.seed;
         var here = World.Wrap(World.Of(new Vector2(scene.x, scene.z)));
-        var charted = PlacesTold.Charted?.Invoke() ?? (_ => false);
-        var named = PlacesTold.NameKnown;
+        var charted = PlacesTold.Chart?.charted() ?? (_ => false);
+        var named = PlacesTold.Chart?.nameKnown;
         asked.Add(LowWork.Run(() => Told(seed, find, here, charted, named)));
     }
 
@@ -63,6 +66,7 @@ public sealed class FindsInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("FindsInPlay.Update");
+        Hand();
         for (int k = asked.Count - 1; k >= 0; k--)
         {
             if (!asked[k].IsCompleted) continue;
@@ -76,7 +80,7 @@ public sealed class FindsInPlay : MonoBehaviour
     static void Write(FindsKnown.Told told)
     {
         if (told.name) PlacesTold.Named?.Invoke(told.at, PlacesTold.NameOf?.Invoke(told.at));
-        else PlacesTold.Seen?.Invoke(told.at, told.what);
+        else PlacesTold.Chart?.seen(told.at, told.what);
         Debug.Log($"FOUND it tells of {(told.name ? "this island's name" : told.what.ToString())} at {told.at}");
     }
 }

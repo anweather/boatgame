@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The things somebody left, lying where they left them (FoundThings), told of by whoever raises the places (Lay, Take): each drawn while the eye is within ShownTo and nobody has taken it, on every machine by the one shared list of pulls, so a friend sees it gone; one looked at within reach is what an empty hand takes, as a coconut is (LooseThings.Gather). How a found thing looks is handed in (Draws), for its looks are the island maker's. With nothing told of there is no object and nothing asked.
+// The things somebody left, lying where they left them (FoundThings), told of by whoever raises the places (Lay, Take): each drawn while the eye is within ShownTo and nobody has taken it, on every machine by the one shared list of pulls, so a friend sees it gone; one looked at within reach is what an empty hand takes, as a coconut is (LooseThings.Gather). How a found thing looks is handed in (draws), for its looks are the island maker's, and who is told when one is taken (took). It is the loose things' own (LooseThings.finds); with nothing told of nothing is asked.
 public sealed class FindsLying : MonoBehaviour
 {
     public const float ShownTo = 60f, LooksEvery = 0.4f, Aim = 0.35f;
@@ -21,35 +21,23 @@ public sealed class FindsLying : MonoBehaviour
         public int Left => Flax.Left(Island, Stand);
     }
 
-    public static Action<Transform, Find> Draws;
-
-    static FindsLying here;
+    public Action<Transform, Find> draws;
+    public Action<long, Find, Vector3> took;
 
     readonly List<Lying> lying = new();
     float nextLook;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Forget() => Draws = null;
+    public static FindsLying Here => LooseThings.Instance != null ? LooseThings.Instance.finds : null;
 
-    public static IReadOnlyList<Lying> All => here != null ? here.lying : Array.Empty<Lying>();
+    public IReadOnlyList<Lying> All => lying;
 
-    public static void Lay(object of, long island, Find find, int slot, Vector3 at, Quaternion turn)
+    public void Lay(object of, long island, Find find, int slot, Vector3 at, Quaternion turn) => lying.Add(new Lying { of = of, find = find, Island = island, Stand = FoundThings.Stand(find, slot), at = at, turn = turn });
+
+    public void Take(object of)
     {
-        if (here == null) here = new GameObject("Finds lying").AddComponent<FindsLying>();
-        here.lying.Add(new Lying { of = of, find = find, Island = island, Stand = FoundThings.Stand(find, slot), at = at, turn = turn });
-    }
-
-    public static void Take(object of)
-    {
-        if (here == null) return;
-        foreach (var l in here.lying)
+        foreach (var l in lying)
             if (l.of == of && l.drawn != null) Destroy(l.drawn);
-        here.lying.RemoveAll(l => l.of == of);
-    }
-
-    void OnDestroy()
-    {
-        if (here == this) here = null;
+        lying.RemoveAll(l => l.of == of);
     }
 
     void Update()
@@ -69,18 +57,16 @@ public sealed class FindsLying : MonoBehaviour
     void Draw(Lying l)
     {
         l.drawn = new GameObject("Left here: " + l.find);
-        l.drawn.transform.SetParent(transform, false);
-        l.drawn.transform.SetPositionAndRotation(l.at, l.turn);
-        Draws?.Invoke(l.drawn.transform, l.find);
+                l.drawn.transform.SetPositionAndRotation(l.at, l.turn);
+        draws?.Invoke(l.drawn.transform, l.find);
     }
 
-    public static bool Looked(Transform eye, float reach, out Lying found, out Vector3 at)
+    public bool Looked(Transform eye, float reach, out Lying found, out Vector3 at)
     {
         found = null;
         at = Vector3.zero;
-        if (here == null) return false;
         float best = Aim;
-        foreach (var l in here.lying)
+        foreach (var l in lying)
         {
             if (l.drawn == null || !l.drawn.activeSelf || l.Left <= 0) continue;
             var half = l.turn * Vector3.forward * 0.2f;

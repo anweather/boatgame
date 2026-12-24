@@ -293,8 +293,6 @@ public partial class LooseThings
         return x;
     }
 
-    public static System.Action<long, Find, Vector3> Found;
-
     Loose TakeFind(long island, Find find, Vector3 at, int who, int hand)
     {
         var x = MakeNew(FoundThings.KindOf(find), at, Quaternion.identity);
@@ -305,7 +303,7 @@ public partial class LooseThings
         if (x.Solid != null) x.Solid.enabled = false;
         x.Body.isKinematic = true;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FOUND {0}, thing {1}, at {2:0.0} s of the world's clock by player {3}", Finds.Of(find).what, x.Id, GameClock.World, who));
-        Found?.Invoke(island, find, at);
+        if (finds != null) finds.took?.Invoke(island, find, at);
         return x;
     }
 
@@ -318,7 +316,7 @@ public partial class LooseThings
         solid.direction = 2;
         solid.radius = thick * 0.5f;
         solid.height = length;
-        FindsLying.Draws?.Invoke(go.transform, FoundThings.FindOf(kind));
+        if (finds != null) finds.draws?.Invoke(go.transform, FoundThings.FindOf(kind));
         var x = Add(go.transform, kind, mass, thick * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);

@@ -31,7 +31,13 @@ public partial class LooseThings : MonoBehaviour
     public Loose Hauling => hauling;
     public bool Landed(int id) => landed.Contains(id);
 
-    void Awake() => Instance = this;
+    [System.NonSerialized] public FindsLying finds;
+
+    void Awake()
+    {
+        Instance = this;
+        finds = gameObject.AddComponent<FindsLying>();
+    }
 
     void OnDestroy()
     {
