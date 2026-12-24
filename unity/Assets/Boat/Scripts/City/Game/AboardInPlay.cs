@@ -149,7 +149,7 @@ public sealed class AboardInPlay : MonoBehaviour
     {
         seed = world;
         Ground = null;
-        making = Task.Run(() =>
+        making = LowWork.OutOfSight(() =>
         {
             var island = IslandPlan.Home(world);
             var plan = HomeVillageLaid.PlanOf(island);
@@ -267,7 +267,11 @@ public sealed class AboardInPlay : MonoBehaviour
             changed = true;
             Debug.Log("ABOARD " + Told.Text());
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
-            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story) story.BeforeTheLastVoyage(true);
+            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
+            {
+                story.BeforeTheLastVoyage(true);
+                KeepSoon.Ask("the village aboard for the last voyage");
+            }
         }
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;

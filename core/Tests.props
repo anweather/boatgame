@@ -125,6 +125,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundTilesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DrawnGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BehindHillsTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BusyGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ThinGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LandLevelsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/JoinedPiecesTests.cs" Project="landplan" />
@@ -185,6 +186,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/DeckLightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/GustLullTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GridRowsTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/KnownTilesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SkyOpennessTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownExtentTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownHillPathTests.cs" Project="landplan" />
@@ -214,6 +216,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SlipDaysTests.cs" Project="integration.islands" Why="the ship on her slip (boats) by the yard's rules (goals) in a city's yard (islandmaker, city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/GrownForestTests.cs" Project="integration.islands" Why="the grown home's forest reads its zones, streams and kept ground (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomePlacesBuiltTests.cs" Project="integration.islands" Why="the home island's places (landplan) built by the kit and the land's recipes (kit, land, look), the pole star (sky) in the stone's slot and the horizon (far, air) from the cairn" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeIsFarTests.cs" Project="integration.islands" Why="the way from the made starting cay to the grown home (landplan) with the village's ground on it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CayMadeTests.cs" Project="integration.islands" Why="the made starting cay (landplan) with its things by the land's recipes in the kit (land, kit), its palms and plants, and home over the water" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SplitAcrossTheCoresTests.cs" Project="integration.islands" Why="what stands on the grown home (landplan), its shore and garden plants and groves' floor (look) and its strewn places (land), held to today's on the kept ground" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/MadeIslandsTests.cs" Project="landplan" />
@@ -416,6 +419,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/FreakWaveSavedTests.cs" Project="integration.save" Why="a freak wave coming is written by the save and settled after a load by the chance book (save, world)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs" Project="integration.save" Why="an old save lifted onto the grown home island (save, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldRaftTests.cs" Project="integration.save" Why="a save of 0.0.13 loaded where the islands stand now (save, landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/KeptOldSaveTests.cs" Project="integration.save" Why="a save of 0.0.13 kept beside and gone on from (save), its chart and its island as they are read (chart, landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/KeptCostTests.cs" Project="integration.save" Why="what a save of a grown world costs, with its asks (asks), its chart (chart) and its patches (patches)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/AirTests.cs" Project="air" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/AirLooksTests.cs" Project="air" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/SwatchTests.cs" Project="materials" />
@@ -500,6 +505,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaDangersTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaCurrentsTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaRulesTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/OpenSeaCalmedTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WavesFeltTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaterlinePlanTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WakeWavesTests.cs" Project="sea" />
@@ -906,6 +912,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/SaveWordsTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/SaveFieldsTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/SaveCompareTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/KeepsItselfTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/KeptSavesTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/RunMarkTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/SchoolingTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/SharkTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdsMurmurTests.cs" Project="life" />

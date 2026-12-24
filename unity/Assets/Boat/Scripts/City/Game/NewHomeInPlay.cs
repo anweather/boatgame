@@ -69,7 +69,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         NewHomeKept.Lands += Land;
         Shared.SailAsked = TakesBack;
         NewHomeLaid.Now = () => Rising;
-        laying = LowWork.Run(() => Laid.Plan);
+        laying = LowWork.OutOfSight(() => Laid.Plan);
     }
 
     void OnDestroy()
@@ -90,6 +90,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         if (!Shared.Keeper) return;
         Deeds.Land(world, households);
         changed = true;
+        KeepSoon.Ask("the village come to its new home");
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NEW HOME households {0} ashore at {1:0} s of the world's clock", households, world));
     }
 

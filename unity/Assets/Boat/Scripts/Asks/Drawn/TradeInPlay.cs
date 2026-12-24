@@ -166,7 +166,7 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             int seed = Seed;
             home = IslandPlan.Home(seed);
-            places = LowWork.Run(() => AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
+            places = LowWork.OutOfSight(() => AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
             CoconutsLying.Begin(seed);
         }
         if (!places.IsCompleted || !HomeVillageLaid.Ready(home) || Village.Instance == null) return false;

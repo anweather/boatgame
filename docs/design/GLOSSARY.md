@@ -2215,6 +2215,11 @@ and the sailing word follows once in brackets.
   time. Whoever is on their feet is asked once, at the foot of the picture. A **landfall** is land that comes within a
   kilometre: it ends the hurry once, and sitting down again goes on, slower.
 
+**The game keeps itself**, a **kept save** and a **quiet moment** (`-keeps-itself`, #1730)
+: Every five minutes of play or so the game writes a save by itself, a kept save, beside the player's **own save** (the one
+  Save makes and leaving writes) and never over it; the two before it are held. It waits for a quiet moment: nobody falling,
+  down, adrift or under a wave, no squall's hit, no island being raised. The start goes on from the newest of them all.
+
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
   `PassingTime`), the world's time (the day, the weather, the village's work, the living things) eases up over

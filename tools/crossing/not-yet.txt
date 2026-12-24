@@ -970,7 +970,6 @@ LandPlan/RockClearance.cs
 LandPlan/RockFade.cs
 LandPlan/RockFalls.cs
 LandPlan/RockHold.cs
-LandPlan/RockKept.cs
 LandPlan/RockKind.cs
 LandPlan/RockSettling.cs
 LandPlan/RockSkin.cs
@@ -981,7 +980,6 @@ LandPlan/TownSpots.cs
 LandPlan/WallMaking.cs
 LandPlan/WallPiece.cs
 LandPlan/WallSets.cs
-LandPlan/WorkKept.cs
 LandPlan/WornRock.cs
 Legend/DinosaurIsle.cs
 Legend/DinosaurRange.cs

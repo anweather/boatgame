@@ -212,6 +212,7 @@ public sealed class Shipyard
             Uses(kit, line.good, line.own - lying);
         }
         foreach (var _ in q.pieces) paidAt.Add(now);
+        if (q.pieces.Count > 0) KeepSoon.Ask("a piece of the ship paid");
     }
 
     public bool Trusts(int at) => at == city && vouched && owed == 0 && Left > 0;

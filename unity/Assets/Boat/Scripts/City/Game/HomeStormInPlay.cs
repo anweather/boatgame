@@ -153,7 +153,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
             string said = text;
             var guests = SingersShown.Sheltered;
             sheltered = guests.Count;
-            making = Task.Run(() => StormOverHome.Of(world, pace, said, guests));
+            making = LowWork.OutOfSight(() => StormOverHome.Of(world, pace, said, guests));
         }
         if (making is { IsCompleted: true })
         {

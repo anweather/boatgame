@@ -96,10 +96,12 @@ The great storm over home, the ship on the slip, the Evening Door with its fall,
     Walk up to the village's people as they come near: nobody may be missing, plain past 45 m or half made for longer than a blink. The isle's fire (Debug page) as before. Quit: the log's last lines say `LONGEST FRAME`.
 15. **The sea near first (#1647):** the same sea from a deck in a gale, looking south and west: time it beside the build before (the PC and the Mac, four samples).
     Then the same with the sea hidden: only that says how much of the samples' cost the sea is; by the count it cannot be all of the Mac's 35 ms.
-16. A save made by develop's Boat, loaded in this one, then saved: the log has no refusal, the raft and the chart are where they were. The save is version 45 now, so the old Boat refuses the new one and says so.
-17. A new game with no switch: one home island, one `ISLAND RAISED` for it; the first step, the dock and the village's flat stones (the Mac's small batch, below).
-18. A great storm coming in from 30 to 12 km, then the sea from the Evening Door's height in a fresh wind (`-all-looks`; "Sail to the Evening Door" on the Debug page): no hitch as it goes over, no jump between 9 and 20 m up.
-19. Under home's reef (`-all-looks`): light beneath the plates, and no shimmer in the skin as one swims; then the frame's time with no switch again.
+16. **The second start (#1708):** the same build started twice, with nothing typed, on the PC and the Mac: from the click to the first step, both times. The rock and the woods are read from files the second time; without Unity home takes 13 s and then 7 on four cores. Take the files away: the third start is as the first, and the same stones stand.
+17. **A storm as one sails up to it (#1518):** make a storm (Debug page) and sail from 26 km to under it: one body all the way, no jump where the far one becomes the near one (about 14 km), a veil of rain, a torn base with folds. Time a frame at 26, 14, 5 km and under it.
+18. A save made by develop's Boat, loaded in this one, then saved: the log has no refusal, the raft and the chart are where they were. The save is version 45 now, so the old Boat refuses the new one and says so.
+19. A new game with no switch: one home island, one `ISLAND RAISED` for it; the first step, the dock and the village's flat stones (the Mac's small batch, below).
+20. A great storm coming in from 30 to 12 km, then the sea from the Evening Door's height in a fresh wind (`-all-looks`; "Sail to the Evening Door" on the Debug page): no hitch as it goes over, no jump between 9 and 20 m up.
+21. Under home's reef (`-all-looks`): light beneath the plates, and no shimmer in the skin as one swims; then the frame's time with no switch again.
 
 ## The round, in the order a crew would sail it
 
@@ -316,6 +318,15 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 4. Watch for a hitch the day before it strikes, when the village's houses are drawn anew. Read the cost lines before and after.
 5. Save in the signs, in the storm and after, and load each. A friend who joins the morning after sees the same ruin.
 6. Known: the dock's open deck still holds a body on its old planks. The hour of gong and shutters goes over into the way up the hill: watch the moment the first household sets out, when the ruin's drawing takes over from the weather's; nothing may open, jump or blink.
+
+## The game keeps itself (`-keeps-itself`, in `-all-new`, #1730; seen in no running game yet)
+
+1. Play past five minutes with a grown world (the ship laid, many things about), then read the log: `KEPT gathered in ... ms` is what the frame paid. Over 2 ms is a fault: say the number and what was about. About 1 ms in the core, whose loose things and boats cost nothing to ask.
+2. End Boat by force (Task Manager) some minutes after a `KEPT written` and start it again: it goes on from there, the menu says "Boat stopped by itself last time. It goes on from ...", `notes` holds the log of that run, and Load is a page of rows in plain words. Start it once more after quitting by the menu: no such line.
+3. Two players: end the host's game by force, start it, host again, let the friend join: they stand where they were kept some two seconds after they come in, on the raft and ashore both. Put coins on the wright's bench and wait for a keeping: they must not move.
+
+Left as it was: leaving the game still writes over the player's own save, once one was made or loaded in that run. Proved in the core: a played hour ended at every minute (at most five minutes lost, up to eight only
+when no moment was quiet), a save cut off at every step of its writing, a 0.0.13 save beside kept ones. `Save/KeptSaves`, `KeptWriting` and `RunMark` are in `tools/crossing/cannot.txt`: files, a worker's thread and a process.
 
 ## In the branch, but nothing to look at yet
 

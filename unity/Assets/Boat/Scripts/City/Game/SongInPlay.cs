@@ -72,7 +72,7 @@ public sealed class SongInPlay : MonoBehaviour
             int seed = Seed;
             Cities = null;
             Keeping = null;
-            finding = Task.Run(() => SongCities.Of(seed));
+            finding = LowWork.OutOfSight(() => SongCities.Of(seed));
         }
         if (finding is { IsCompleted: true })
         {
@@ -115,8 +115,10 @@ public sealed class SongInPlay : MonoBehaviour
     {
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
+        int chapters = Told.story.Chapters;
         if (Keeping.Step(AtTheQuay(Seen())))
         {
+            if (Told.story.Chapters > chapters) KeepSoon.Ask("a chapter of the old song");
             changed = true;
             Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
         }

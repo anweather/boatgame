@@ -275,6 +275,7 @@ public sealed partial class Chart
         var plan = Under(at, settings.landedWithin);
         if (plan == null) return;
         var island = Island(plan, at);
+        if (island.Best < Charted.Landed) KeepSoon.Ask("a new shore landed on");
         Raise(island, World.Offset(plan.centre, at), settings.landedFacing, Charted.Landed);
         Take(island);
         Sea(at);

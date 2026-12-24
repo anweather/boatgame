@@ -121,6 +121,8 @@ public partial class Sailor
         var body = Quaternion.Euler(0f, heading + yaw, 0f);
         CarryNow(eyes, turn);
         var loose = looseAboard;
+        bool sheet = Holding[0] != null && Holding[0].grip == Grip.Sheet || Holding[1] != null && Holding[1].grip == Grip.Sheet;
+        if (sheet) boat.Rig.SheetThroughTheHand();
         for (int i = 0; i < 2; i++)
         {
             loose[i] = false;
@@ -140,7 +142,7 @@ public partial class Sailor
             }
             else at[i] = AboardSums.EmptyHand(eyes, turn, i);
         }
-        if (Holding[0] != null && Holding[0].grip == Grip.Sheet || Holding[1] != null && Holding[1].grip == Grip.Sheet) boat.Rig.SheetThroughTheHand();
+        if (sheet) boat.Rig.SheetThroughTheHand();
         if (arms != null)
         {
             arms.Pose(eyes, body, at[0], at[1], turn);

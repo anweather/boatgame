@@ -1,4 +1,4 @@
-// The island tool's `start-cost <home|jungle|dinosaurs|ordinary|town|city> [off] [seed] [kept <folder>]`: one island raised as the game raises it, all but Unity's half, with everything new on (or `off`): seconds and one core's seconds, each step's share, the most memory held while it is made and what is held after, and a print of its broken rock, its trees and its grid, the same print meaning the same stones. With `kept`, its rock is read from the folder if it is there and put there if not (RockKept). Run each by itself, with nothing beside it.
+// The island tool's `start-cost <home|jungle|dinosaurs|ordinary|town|city> [off|whole] [seed] [kept <folder>]`: one island raised as the game raises it, all but Unity's half, with everything new on (or `off`; `whole`, with the cliffs left whole): seconds and one core's seconds, each step's share, the most memory held while it is made and what is held after, and a print of its broken rock, its trees and its grid, the same print meaning the same stones. With `kept`, its rock is read from the folder if it is there and put there if not (RockKept). Run each by itself, with nothing beside it.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,7 +14,7 @@ using UnityEngine;
 [PlaceTool("start-cost")]
 public static class StartCostTool
 {
-    static readonly Dictionary<string, int> Isles = new() { ["jungle"] = 537591792, ["town"] = 537329712 };
+    static readonly Dictionary<string, int> Isles = new() { ["jungle"] = 537460720, ["town"] = 537329712 };
 
     static string Walls()
     {
@@ -26,7 +26,7 @@ public static class StartCostTool
         throw new DirectoryNotFoundException(WallSets.FolderName);
     }
 
-    static void Switch(bool on)
+    static void Switch(bool on, bool cliffs)
     {
         IslandWorld.Use(new IslandWorld(new IslandOptions(homePlanted: on)));
         HomeVillageLaid.Made = on;
@@ -38,7 +38,7 @@ public static class StartCostTool
         WildWoods.Settles = on ? DinosaurIsle.Settle : null;
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Walls();
-        BrokenCliffsStep.On = on;
+        BrokenCliffsStep.On = cliffs;
     }
 
     static PlacedIsland Placed(string what, int seed, List<PlacedIsland> all)
@@ -56,7 +56,7 @@ public static class StartCostTool
         bool on = !args.Contains("off");
         int seed = args.Skip(2).Select(a => int.TryParse(a, out int s) ? s : 0).FirstOrDefault(s => s > 0);
         if (seed == 0) seed = 1;
-        Switch(on);
+        Switch(on, on && !args.Contains("whole"));
         WorkKept.CodeFrom(() => WorkKept.CodeOf(new[] { on ? "-on" : "-off" }, WallSets.PrintOf(Walls()), typeof(RaisingStep).Assembly));
         RockKept.Folder = args.SkipWhile(a => a != "kept").Skip(1).FirstOrDefault();
         PlacedIsland there = null;
@@ -98,7 +98,7 @@ public static class StartCostTool
         passed = GC.GetTotalAllocatedBytes(true) - passed;
         long held = GC.GetTotalMemory(true);
         var inv = CultureInfo.InvariantCulture;
-        Console.WriteLine(string.Format(inv, "{0} {1}: {2:0.00} s ({3:0.0} of one core), plan {4:0.00}, most {5:0} MB, kept {6:0} MB, passed through {7:0} MB ", what, (on ? "all new" : "off") + (island.Of<BrokenCliffsStep.Made>().read ? ", its rock kept" : ""), took, cores, planned, most / 1e6, (held - before) / 1e6, passed / 1e6));
+        Console.WriteLine(string.Format(inv, "{0} {1}: {2:0.00} s ({3:0.0} of one core), plan {4:0.00}, most {5:0} MB, kept {6:0} MB, passed through {7:0} MB ", what, (on ? args.Contains("whole") ? "all new but the cliffs" : "all new" : "off") + (island.Of<BrokenCliffsStep.Made>().read ? ", its rock kept" : ""), took, cores, planned, most / 1e6, (held - before) / 1e6, passed / 1e6));
         if (island.Of<BrokenCliffsStep.Made>().later is { } later)
         {
             clock.Restart();
@@ -106,6 +106,7 @@ public static class StartCostTool
             Console.WriteLine(string.Format(inv, "  then the 2 m rock, once it stands: {0:0.00} s, {1:0} MB more", clock.Elapsed.TotalSeconds, (GC.GetTotalMemory(true) - held) / 1e6));
         }
         Console.WriteLine("  " + string.Join(", ", steps.Where(s => s.seconds >= 0.02).Select(s => string.Format(inv, "{0} {1:0.00}", s.step, s.seconds))));
+        WorkKept.Written();
         Console.WriteLine("  print " + Print(island));
         GC.KeepAlive(island);
         return 0;
