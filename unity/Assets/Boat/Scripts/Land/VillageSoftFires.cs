@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 // The village's gathering fire and its hearths drawn from one sum of the moment (#1709, -soft-flames; World/HearthFlames): each frame the cards every burning fire is now, laid in one mesh a layer (smoke, bodies, tongues, sparks) and drawn with the game's own flame and smoke, in place of the particles, whose renderers are then off; and how bright the same cards are, for the fire's light. Far off the sparks and the smoke are left out. Without the switch none of this runs.
 public partial class Village
 {
-    public const float SoftSize = 0.95f, SoftHearth = 0.42f, SoftFineWithin = 60f, SoftWind = 0.12f, SoftHot = 0.8f;
+    public const float SoftSize = 0.95f, SoftHearth = 0.42f, SoftFineWithin = 60f, SoftWind = 0.12f, SoftHot = 0.76f, SoftTear = 0.35f, SoftTongueTear = 0.7f, SoftDay = 0.86f, SoftToward = 0.3f;
 
     sealed class SoftLayer
     {
@@ -17,7 +17,7 @@ public partial class Village
         public Material look;
     }
 
-    static readonly int DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear"), ShimmerId = Shader.PropertyToID("_Shimmer"), FireHotId = Shader.PropertyToID("_FireHot");
+    static readonly int DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear"), ShimmerId = Shader.PropertyToID("_Shimmer"), FireHotId = Shader.PropertyToID("_FireHot"), TowardEyeId = Shader.PropertyToID("_TowardEye");
     static readonly Color SoftSmoke = new(0.55f, 0.53f, 0.5f, 0.42f), SoftSpark = new(1f, 0.62f, 0.24f);
     readonly SoftLayer[] soft = new SoftLayer[4];
     readonly List<HearthFlames.Card> cards = new();
@@ -97,8 +97,9 @@ public partial class Village
     {
         if (kind == HearthFlames.Kind.Smoke) return smoke == null ? null : new Material(smoke) { hideFlags = HideFlags.DontSave, name = "Soft smoke", renderQueue = FlamesQueue - 1 };
         var m = new Material(kind == HearthFlames.Kind.Spark ? glowMaterial : FireOption.For(flameMaterial, kind == HearthFlames.Kind.Body ? "bonfire" : "torch")) { hideFlags = HideFlags.DontSave, name = "Soft " + kind, renderQueue = FlamesQueue + (int)kind };
-        m.SetFloat(DayCoolsId, FireOption.TorchDayCools);
-        m.SetFloat(DayTearId, FireOption.TorchDayTear);
+        m.SetFloat(DayCoolsId, SoftDay);
+        m.SetFloat(TowardEyeId, SoftToward + 0.02f * (int)kind);
+        m.SetFloat(DayTearId, kind == HearthFlames.Kind.Body ? SoftTear : SoftTongueTear);
         if (kind == HearthFlames.Kind.Body) m.SetFloat(FireHotId, SoftHot);
         else m.SetFloat(ShimmerId, 0f);
         return m;

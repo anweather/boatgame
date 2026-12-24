@@ -4,7 +4,7 @@ using UnityEngine;
 // The home village's leaves as sprays with a drawn edge (#1709, -cut-leaves): the flame tree's crown, a bush and a taro plant out of a few bent pieces each (World/CutLeaves.cs says how a corner names its place on the sheet), in place of a card a leaf. A piece is two four-sided faces folded across its middle, so it is never seen edge on all at once, cut close to its picture so little empty air is drawn; its corners are lit by the crown they are part of, not by the piece's own face, and say how much sky reaches them and how loosely they hang.
 public static class HomeSprays
 {
-    public const int PerClump = 26, PerFarClump = 6, PerBush = 15, FarBush = 5;
+    public const int PerClump = 26, PerFarClump = 9, PerBush = 15, FarBush = 5;
 
     static float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(1709, k, salt);
 
@@ -48,14 +48,14 @@ public static class HomeSprays
             {
                 int own = c * 100 + k + (near ? 0 : 50);
                 if (storm.Fallen > 0f && U(own, 8301) < 0.3f) continue;
-                float a = k * 2.39996f + 6.283f * U(c, 8303) + 0.5f * U(own, 8305), up = Mathf.Lerp(-0.55f, 0.95f, (k + 0.5f) / count), round = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.34f + 0.3f * U(own, 8307);
+                float a = k * 2.39996f + 6.283f * U(c, 8303) + 0.5f * U(own, 8305), up = Mathf.Lerp(-0.55f, 0.95f, (k + 0.5f) / count), round = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = near && k % 4 == 0 ? 0.1f : 0.34f + 0.3f * U(own, 8307);
                 var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 var at = clump.at + new Vector3(out_.x * round * clump.size.x * deep, up * clump.size.y * (near ? 0.72f : 0.4f), out_.z * round * clump.size.z * deep);
                 float steep = Mathf.Lerp(0.02f, 1.15f, U(own, 8309)) - (up < 0f ? 0.5f : 0f), length = (near ? 2.15f : 3.7f) * (0.8f + 0.4f * U(own, 8311));
                 var way = out_ + Vector3.up * steep + new Vector3(U(own, 8313) - 0.5f, 0f, U(own, 8315) - 0.5f) * 0.7f;
                 var face = Vector3.up + out_ * 0.45f + new Vector3(U(own, 8317) - 0.5f, 0f, U(own, 8319) - 0.5f) * 1.5f;
-                float kept = storm.Fallen > 0f ? HomeFlameTree.FlowersKept : 0.94f, pick = U(own, 8321);
-                var spray = up < -0.12f || pick > kept ? LeafSpray.Fronds : pick < kept * 0.62f ? LeafSpray.Flowers : LeafSpray.FlowersGold;
+                float kept = storm.Fallen > 0f ? HomeFlameTree.FlowersKept : 0.97f, pick = U(own, 8321);
+                var spray = up < (near ? -0.3f : -2f) || pick > kept ? LeafSpray.Fronds : pick < kept * 0.72f ? LeafSpray.Flowers : LeafSpray.FlowersGold;
                 Piece(g, spray, at - way.normalized * (length * 0.18f), way, face, length, length * 1.02f, near ? 0.09f : 0.05f, 0.5f + 0.5f * U(own, 8323), Lit);
             }
         }

@@ -99,7 +99,7 @@ Shader "Boat/Cut Leaf"
         {
             float3 flat = cross(ddx(at), ddy(at));
             float facing = abs(dot(flat, view)) * rsqrt(max(dot(flat, flat), 1e-20));
-            return CutAlone(uv) ? a : a - 0.5 * (1.0 - smoothstep(0.08, 0.34, facing));
+            return CutAlone(uv) ? a : a - 0.5 * (1.0 - smoothstep(0.16, 0.46, facing));
         }
 
         half CutCover(half a)
@@ -190,7 +190,7 @@ Shader "Boat/Cut Leaf"
                 half through = saturate(0.35 - 0.65 * toSun) * CutThrough + toward * toward * toward * CutToward;
                 half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
                 half3 glows = albedo * albedo / most;
-                half3 sky = SampleSH(n) * lerp(0.26, 1.0, open);
+                half3 sky = SampleSH(n) * lerp(0.42, 1.0, open);
                 half3 lit = albedo * (sun * (face * lerp(0.4, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open));
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);
@@ -216,11 +216,21 @@ Shader "Boat/Cut Leaf"
             float3 _LightDirection;
             float3 _LightPosition;
 
+            static const float CutGaps = 0.5;
+
+            float CutGap(float3 at, float3 toLight)
+            {
+                float2 p = (at.xz - toLight.xz * (at.y / max(toLight.y, 0.2))) * 2.3;
+                float2 q = p + 0.45 * float2(sin(p.y * 1.7), sin(p.x * 1.3 + 0.8));
+                return sin(q.x * 3.1) * sin(q.y * 2.7) + 0.5 * sin(q.x * 0.53 + q.y * 0.7) + 0.35 * sin(q.x * 6.1 + 2.0 * sin(q.y * 4.3)) + CutGaps;
+            }
+
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 nointerpolation float2 band : TEXCOORD1;
+                float4 at : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -236,6 +246,7 @@ Shader "Boat/Cut Leaf"
                 o.positionCS = positionCS;
                 o.uv = c.uv;
                 o.band = c.band;
+                o.at = float4(c.at, CutAlone(c.uv) ? 0.0 : 1.0);
                 return o;
             }
 
@@ -243,6 +254,7 @@ Shader "Boat/Cut Leaf"
             {
                 StandInClip(input.positionCS.xy, input.band);
                 CutHard(input.uv);
+                if (input.at.w > 0.5) clip(CutGap(input.at.xyz, _LightDirection));
                 return 0;
             }
             ENDHLSL

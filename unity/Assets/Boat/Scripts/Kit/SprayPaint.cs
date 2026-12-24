@@ -44,8 +44,8 @@ public sealed class SprayPaint
             var p = tiles[k] = new SprayPaint(9900 + k * 37, spray <= LeafSpray.FlowersGold ? deep * 0.5f : under);
             switch (spray)
             {
-                case LeafSpray.Flowers: p.Fronds(6, leaf, light, dark); p.Flowers(112, flame, deep, gold, 0.1f); break;
-                case LeafSpray.FlowersGold: p.Fronds(6, leaf, light, dark); p.Flowers(74, flame, deep, gold, 0.36f); break;
+                case LeafSpray.Flowers: p.Fronds(6, leaf, light, dark); p.Flowers(168, flame, deep, gold, 0.06f); break;
+                case LeafSpray.FlowersGold: p.Fronds(6, leaf, light, dark); p.Flowers(124, flame, deep, gold, 0.26f); break;
                 case LeafSpray.Fronds: p.Fronds(8, leaf, light, dark); break;
                 case LeafSpray.Broad: p.Twig(leaf, light, dark, null, gold); break;
                 case LeafSpray.BroadGold: p.Twig(leaf, light, dark, gold, flame); break;
@@ -172,7 +172,7 @@ public sealed class SprayPaint
         {
             float v = 0.94f - 0.66f * Mathf.Pow((k + 0.5f) / count, 0.85f), r = U(19f, 27f), half = HalfAt(v) - r / T - 0.02f, x = 0.5f + half * Mathf.Sin(k * 2.39996f + U(-0.4f, 0.4f)) * U(0.55f, 1f);
             float pick = U();
-            var c = pick < golden ? Color.Lerp(gold, flame, 0.3f) : pick < golden + 0.3f ? deep : flame;
+            var c = pick < golden ? Color.Lerp(gold, flame, 0.4f) : pick < golden + 0.46f ? deep : flame;
             Flower(new Vector2(x * T, v * T + U(-10f, 10f)), r, c * U(0.84f, 1.14f), gold, U() < 0.8f);
         }
     }
@@ -285,13 +285,13 @@ public sealed class SprayPaint
             foreach (var (at, r) in holes) outside = Mathf.Max(outside, r * (1f + 0.3f * KitNoise.Noise(x * 0.1f, y * 0.1f, seed + 1)) - (p - at).magnitude);
             var o = p - held;
             float half = Mathf.Abs(o.x), along = held.y - y, mid = Mathf.Clamp01(1.25f - half / Mathf.Lerp(4.5f, 1.5f, Mathf.Clamp01(along / (T * 0.7f))));
-            float sideways = along + half * 0.62f - half * half * 0.0011f, ribs = Mathf.Repeat(sideways / 58f, 1f), wide_ = Mathf.Lerp(0.055f, 0.022f, Mathf.Clamp01(half / 200f));
+            float sideways = along + half * 0.62f - half * half * 0.0011f + (o.x > 0f ? 13f : 0f) + 15f * Mathf.Sin(along * 0.021f + (o.x > 0f ? 1f : 2.4f)) + 9f * KitNoise.Noise(x * 0.013f, y * 0.013f, seed + 5), ribs = Mathf.Repeat(sideways / 58f, 1f), wide_ = Mathf.Lerp(0.055f, 0.022f, Mathf.Clamp01(half / 200f));
             float vein = Mathf.Clamp01(1.3f - Mathf.Min(ribs, 1f - ribs) / wide_), fine = Mathf.Clamp01(1f - Mathf.Abs(Mathf.Repeat((along * 0.8f - half * 1.1f) / 13f, 1f) - 0.5f) * 9f) * 0.12f;
-            float puff = Mathf.Sin(Mathf.PI * ribs), out_ = Mathf.Clamp01(half / (T * 0.41f)), tone = (0.8f + 0.26f * puff) * (o.x > 0f ? 1.06f : 0.9f) * (1f + 0.12f * KitNoise.Noise(x * 0.02f, y * 0.02f, seed + 2) + 0.06f * KitNoise.Noise(x * 0.2f, y * 0.2f, seed + 3));
-            var c = Color.Lerp(deep, lit, Mathf.Clamp01(0.42f + 0.2f * out_ + 0.24f * puff)) * tone;
+            float puff = Mathf.Sin(Mathf.PI * ribs), out_ = Mathf.Clamp01(half / (T * 0.41f)), tone = (0.88f + 0.13f * puff) * (o.x > 0f ? 1.06f : 0.9f) * (1f + 0.12f * KitNoise.Noise(x * 0.02f, y * 0.02f, seed + 2) + 0.06f * KitNoise.Noise(x * 0.2f, y * 0.2f, seed + 3));
+            var c = Color.Lerp(deep, lit, Mathf.Clamp01(0.4f + 0.26f * out_ + 0.1f * puff + 0.22f * KitNoise.Noise(x * 0.011f, y * 0.011f, seed + 6))) * tone;
             float dry = torn ? Mathf.Clamp01(1f + outside / 16f + 0.5f * KitNoise.Noise(x * 0.04f, y * 0.04f, seed + 4)) : Mathf.Clamp01(1f + outside / 5f) * 0.4f;
             c = Color.Lerp(c, new Color(0.42f, 0.27f, 0.07f), dry * 0.75f);
-            return (outside, Color.Lerp(c, rib, Mathf.Max(mid, Mathf.Max(vein * 0.55f, fine))));
+            return (outside, Color.Lerp(c, rib, Mathf.Max(mid, Mathf.Max(vein * 0.42f, fine * 0.7f))));
         });
         for (int y = 0; y < T; y++)
             for (int x = Mathf.FloorToInt(T * 0.95f); x < T; x++) tile[y * T + x] = stalk * (0.9f + 0.1f * Mathf.Sin(x * 1.1f)) is var c ? new Color(c.r, c.g, c.b, 1f) : default;

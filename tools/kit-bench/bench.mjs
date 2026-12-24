@@ -90,6 +90,8 @@ export function compiled(t) {
   for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(join(here, 'skylight.hlsl'), 'ps', entry, `${name}.frag.spv`);
   for (const name of ['flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
+  reflects.cutshadow.ubos = JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).ubos;
+  reflects.cutshadow.types = { ...reflects.cutshadow.types, ...JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).types };
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
 }
@@ -106,7 +108,7 @@ export function meshesBuilt(t) {
 
 const bonfire = { _FireFps: 25.6, _Cover: 0.9, _FireHot: 0.85, _FireCools: 0.6, _Soot: 0.3, _Torn: 0.08, _DayCools: 0.7 };
 const gameFire = [['Body', bonfire], ['Tongue', { ...bonfire, _FireLayer: 1, _FireFps: 34.56 }], ['Smoke', {}], ['Spark', {}]];
-const softFire = [['Body', { ...bonfire, _FireHot: 0.8, _DayCools: 0.55, _DayTear: 1 }], ['Tongue', { ...bonfire, sheet: 'torch', _FireFps: 51.2, _FireHot: 0.88, _FireCools: 0.65, _Soot: 0.1, _DayCools: 0.55, _DayTear: 1 }], ['Smoke', {}], ['Spark', { _Round: 1 }]];
+const softFire = [['Body', { ...bonfire, _FireHot: 0.76, _DayCools: 0.86, _DayTear: 0.35, _TowardEye: 0.3 }], ['Tongue', { ...bonfire, sheet: 'torch', _FireFps: 51.2, _FireHot: 0.88, _FireCools: 0.65, _Soot: 0.1, _DayCools: 0.86, _DayTear: 0.7, _TowardEye: 0.32 }], ['Smoke', {}], ['Spark', { _Round: 1, _TowardEye: 0.34 }]];
 const calm = { _SwayFlap: [0.05, 0.03, 0, 0], _SwayPhase: [1, 2, 0.7, 2.1], _SwayBend: [0, 0, 0, 0] };
 const KeptScenes = 24;
 
@@ -385,7 +387,7 @@ function drawn(o, folder) {
       if (made === frame) return;
       if (made === null) seq.lines.push(`depth ${name} ${across} ${across}`);
       made = frame;
-      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step(s.cut ? 'cutshadow.vert.spv' : 'shadow.vert.spv', s.cut ? 'cutshadow' : 'shadow', s.cut ? reflects.cutshadow : { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { images: { _CutSheet: 'cutsheet' }, globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
+      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step(s.cut ? 'cutshadow.vert.spv' : 'shadow.vert.spv', s.cut ? 'cutshadow' : 'shadow', s.cut ? reflects.cutshadow : { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { images: { _CutSheet: 'cutsheet' }, globals: { ...steady, _LightDirection: sun, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
     };
     return { name, map: seen.map, cast };
   });

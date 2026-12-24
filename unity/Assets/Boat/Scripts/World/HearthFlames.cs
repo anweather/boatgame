@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A hearth's flames as one sum of the moment (#1709, -soft-flames, off): the few cards a fire is at a time t, each of the game's own baked fire (World/FireOption, Flame.shader) turned to the eye about the upright, a broad body rooted in its wood, tongues that rise from round the bed, split and are gone, a few sparks climbing in turns, and smoke that begins where the flames end; and Glow, the light the same cards give now, for the ground and the faces round it. No state and no rolls: the same second is the same fire for everybody. Laid as OfTheGame it is the bonfire the game has had since X40, card for card in size, number and life.
+// A hearth's flames as one sum of the moment (#1709, -soft-flames, off): the few cards a fire is at a time t, each of the game's own baked fire (World/FireOption, Flame.shader) turned to the eye about the upright, a broad body rooted in its wood, tongues that rise from round the bed, split and are gone, the coals' glow at its foot, a few sparks climbing in turns, and smoke that begins where the flames end; and Glow, the light the same cards give now, for the ground and the faces round it. No state and no rolls: the same second is the same fire for everybody. Laid as OfTheGame it is the bonfire the game has had since X40, card for card in size, number and life.
 public static class HearthFlames
 {
     public const string Flag = "-soft-flames";
@@ -26,7 +26,7 @@ public static class HearthFlames
         }
     }
 
-    public const int Bodies = 2, Tongues = 7, Sparks = 11, Puffs = 7;
+    public const int Bodies = 2, Tongues = 7, Sparks = 11, Coals = 3, Puffs = 7;
     public const float SmokeFrom = 1.05f, SmokeRise = 0.62f, SmokeLasts = 5.5f;
 
     public static bool On { get; set; } = CommandLine.Has(Flag);
@@ -63,15 +63,17 @@ public static class HearthFlames
         {
             var (turn, age) = Lived(t, 2.9f, k / (float)Bodies);
             float a = 6.283f * U(seed, k, turn, 3);
-            into.Add(new Card(Kind.Body, bed + Round(a, 0.1f * size) + Vector3.down * (0.33f * size), size * (1.55f + 0.35f * U(seed, k, turn, 4)), size * (1.3f + 0.5f * U(seed, k, turn, 5)), U(seed, k, turn, 6), 0.45f * age, Shown(age, 0.3f, 0.35f)));
+            into.Add(new Card(Kind.Body, bed + Round(a, 0.1f * size) + Vector3.down * (0.4f * size), size * (1.55f + 0.35f * U(seed, k, turn, 4)), size * (1.3f + 0.5f * U(seed, k, turn, 5)), U(seed, k, turn, 6), 0.45f * age, Shown(age, 0.3f, 0.35f)));
         }
         for (int k = 0; k < Tongues; k++)
         {
             var (turn, age) = Lived(t, 1.15f + 0.09f * k, k * 0.618f);
             float a = 6.283f * (k + 0.6f * U(seed, k, turn, 7)) / Tongues, out_ = 0.34f * size * Mathf.Sqrt(U(seed, k, turn, 8)), inner = 1f - out_ / (0.6f * size);
             float high = size * (1.1f + 1.25f * U(seed, k, turn, 9)) * (0.55f + 0.45f * inner);
-            into.Add(new Card(Kind.Tongue, bed + Round(a, out_) + Vector3.up * (0.2f * high * age * age - 0.24f * size), size * (0.85f + 0.4f * U(seed, k, turn, 10)), high, U(seed, k, turn, 11), age, Shown(age, 0.14f, 0.45f), -0.16f * out_ / size + 0.05f * Vector2.Dot(wind, new Vector2(Mathf.Cos(a), Mathf.Sin(a)))));
+            into.Add(new Card(Kind.Tongue, bed + Round(a, out_) + Vector3.up * (0.2f * high * age * age - 0.34f * size), size * (0.6f + 0.3f * U(seed, k, turn, 10)), high, U(seed, k, turn, 11), age, Shown(age, 0.14f, 0.45f), -0.16f * out_ / size + 0.05f * Vector2.Dot(wind, new Vector2(Mathf.Cos(a), Mathf.Sin(a)))));
         }
+        for (int k = 0; k < Coals; k++)
+            into.Add(new Card(Kind.Spark, bed + Round(2.1f * k + seed, 0.17f * size) + Vector3.down * (0.4f * size), size * (0.72f + 0.1f * k), size * 0.42f, 0f, 0.5f, 0.3f + 0.07f * Mathf.Sin((float)(t % 628.0) * (1.3f + 0.7f * k) + k)));
         for (int k = 0; k < Sparks; k++)
         {
             var (turn, age) = Lived(t, 1.3f + 0.13f * k, k * 0.382f);
@@ -107,7 +109,7 @@ public static class HearthFlames
         return sum;
     }
 
-    public const float Steady = 4.1f, Moves = 0.4f;
+    public const float Steady = 3.5f, Moves = 0.4f;
 
     public static float Glow(List<Card> cards, float size) => 1f + Moves * Mathf.Clamp(Burning(cards) / (Steady * size * size) - 1f, -0.6f, 0.6f);
 

@@ -36,7 +36,9 @@ public class HomeSpraysTests
         int was = leaves.Sum(g => g.triangles.Count / 3), now = near.triangles.Count / 3;
         TestContext.Out?.WriteLine($"{was} triangles of leaf before, {now} now, {far.triangles.Count / 3} from afar");
         Assert.Less(now * 10, was);
-        Assert.Less(far.triangles.Count / 3, 2000);
+        int lumps = old.grown.Where(g => g.shown == GrownShown.Plain && g.look is CityLooks.CrownTop or CityLooks.CrownUnder).Sum(g => g.triangles.Count / 3);
+        Assert.Greater(lumps, 0);
+        Assert.Less(far.triangles.Count / 3 * 2, lumps, "from afar, against the old crown's lumps");
         var (lo, hi) = Box(leaves.Select(g => { var up = new GrownSkin(g.look, g.shown, false); up.vertices.AddRange(g.vertices.Where(v => v.y > HomeFlameTree.Under)); return up; }).ToArray());
         foreach (var g in new[] { near, far })
         {

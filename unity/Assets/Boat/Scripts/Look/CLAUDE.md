@@ -65,3 +65,5 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **How a plant lets light through (#1122):** `LeafGrowth`: a new kind gets its line there (`lets`, `wax`; the default is a tree's leaf). Its crown is measured from the vertices the wind moves by themselves (`sway.y`
   over 0), so a shape's wood must keep `sway.y` 0. Tree-sized crowns (`LeafStands`, by the size as it stands, for home's shapes are a metre wide and scaled) let some sun by their own lumps and have gaps in their
   shadow (`LeafGap`), so the sun lies in spots under them and the spots sway with the tree. `core/Tests.Land/LeafGrowthTests`.
+- **Leaves with a drawn edge** (#1709, `-cut-leaves`, off, a try): `World/CutLeaves.cs` (the switch, a corner's two packed numbers), the sheet `Kit/SprayPaint.cs`, the shader `Shaders/CutLeaf.shader`, its materials
+  `Kit/Drawn/CutLeavesDrawn.cs`; a shape with places in `Shape.cut` is drawn with it (`IslandPlantShapes.CutTaro`). `docs/design/studies/cut-leaves-soft-flames/README.md`.

@@ -943,3 +943,4 @@ A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClo
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
 - **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.
+- **Soft flames** (#1709, `-soft-flames`, off, a try): the village's fire and hearths drawn by `VillageSoftFires.cs` from `World/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off.
