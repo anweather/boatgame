@@ -10,7 +10,7 @@ using UnityEngine;
 
 public sealed class RealPeak
 {
-    public const float Side = 2400f, Step = 6f, Rock = 11f, Plain = 2f, Lamps = 12f;
+    public const float Side = 6000f, Step = 8f, Rock = 11f, Plain = 2f, Lamps = 12f;
     const int Cells = 1024, Bed = 512;
 
     readonly PeakMountain mountain = new();
@@ -143,7 +143,7 @@ public sealed class RealPeak
         var look = CliffLook.Peak;
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
         string V(Vector4 v) => $"[{N(v.x)}, {N(v.y)}, {N(v.z)}, {N(v.w)}]";
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 2500, \"corner\": [{N(x - Side * 0.5f)}, {N(z - Side * 0.5f)}], \"side\": {N(Side)}, \"stone\": [0.31, 0.25, 0.17, 0.1], \"stoneDark\": [0.12, 0.105, 0.085, 1], \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {V(look.old)}, \"_LandRockDark\": {V(look.dark)}, \"_LandRockFresh\": {V(look.fresh)}, \"_LandRockSoft\": {V(look.soft)}, \"_LandRockTurf\": {V(look.turf)} }} }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 3100, \"corner\": [{N(x - Side * 0.5f)}, {N(z - Side * 0.5f)}], \"side\": {N(Side)}, \"stone\": [0.2, 0.175, 0.14, 0.1], \"stoneDark\": [0.09, 0.082, 0.07, 1], \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {V(look.old)}, \"_LandRockDark\": {V(look.dark)}, \"_LandRockFresh\": {V(look.fresh)}, \"_LandRockSoft\": {V(look.soft)}, \"_LandRockTurf\": {V(look.turf)} }} }}\n");
     }
 
     void Pictures(string folder)

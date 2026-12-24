@@ -15,6 +15,7 @@ MadeIslands/PlaceRocks.cs hands that rock on
 IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread

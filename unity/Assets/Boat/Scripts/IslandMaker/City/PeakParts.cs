@@ -78,59 +78,91 @@ public static class PeakParts
         if (to > at + 0.03f) yield return (at, to);
     }
 
+    sealed class PeakFace
+    {
+        readonly KitRecipe r;
+        readonly Vector3 a, way, out_;
+        readonly Quaternion turn;
+        public readonly float along;
+
+        public PeakFace(KitRecipe r, Vector3 a, Vector3 b, Vector3 out_)
+        {
+            (this.r, this.a, this.out_) = (r, a, out_);
+            along = (b - a).magnitude;
+            way = (b - a) / along;
+            turn = Quaternion.LookRotation(out_, Vector3.up);
+        }
+
+        public Vector3 At(float s, float y, float proud) => a + way * s + Vector3.up * y + out_ * proud;
+
+        public void Block(string look, float s0, float s1, float y0, float y1, float thick, float proud) => r.near.Add(new KitSolid(SolidShape.Box, look, -1, At((s0 + s1) * 0.5f, (y0 + y1) * 0.5f, proud - thick * 0.5f), new Vector3(s1 - s0, y1 - y0, thick), turn, 0));
+    }
+
     public static void Wall(KitRecipe r, Grown g, PeakWalling of, Vector3 a, Vector3 b, Vector3 out_, float low, Func<float, float> top, IReadOnlyList<PeakHole> holes, int seed)
     {
-        float along = (b - a).magnitude;
-        var way = (b - a) / along;
-        var turn = Quaternion.LookRotation(out_, Vector3.up);
-        Vector3 At(float s, float y, float proud) => a + way * s + Vector3.up * y + out_ * proud;
-        void Block(string look, float s0, float s1, float y0, float y1, float thick, float proud) => r.near.Add(new KitSolid(SolidShape.Box, look, -1, At((s0 + s1) * 0.5f, (y0 + y1) * 0.5f, proud - thick * 0.5f), new Vector3(s1 - s0, y1 - y0, thick), turn, 0));
-        if (of == PeakWalling.Stone)
+        var face = new PeakFace(r, a, b, out_);
+        if (of == PeakWalling.Stone) StoneWall(face, low, top, holes, seed);
+        else if (of == PeakWalling.Boards) BoardWall(face, low, top, holes, seed);
+        else MatWall(face, g, low, top, holes, seed);
+    }
+
+    static void StoneWall(PeakFace face, float low, Func<float, float> top, IReadOnlyList<PeakHole> holes, int seed)
+    {
+        float along = face.along;
+        float y = low;
+        for (int row = 0; y < Mathf.Max(top(0f), top(along)) - 0.04f; row++)
         {
-            float y = low;
-            for (int row = 0; y < Mathf.Max(top(0f), top(along)) - 0.04f; row++)
-            {
-                float next = y + 0.2f + 0.16f * U(seed, row, 9701);
-                foreach (var hole in holes)
-                    foreach (float edge in new[] { hole.low, hole.high })
-                        if (Mathf.Abs(next - edge) < 0.12f) next = edge;
-                foreach (var (from, to) in Cut(0f, along, holes, y, next))
-                    for (float s = from; s < to - 0.02f;)
-                    {
-                        int k = Mathf.RoundToInt(s * 31f) + row * 977;
-                        float end = Mathf.Min(to, s + 0.36f + 0.55f * U(seed, k, 9702));
-                        if (to - end < 0.22f) end = to;
-                        float most = top((s + end) * 0.5f);
-                        if (y < most - 0.03f) Block(U(seed, k, 9703) switch { < 0.42f => Stone, < 0.68f => Rubble, < 0.88f => Bare, _ => Deep }, s + 0.008f, end - 0.008f, y, Mathf.Min(next, most) - 0.012f, 0.36f + 0.07f * U(seed, k, 9704), 0.07f * U(seed, k, 9705));
-                        s = end;
-                    }
-                y = next;
-            }
-            return;
+            float next = y + 0.2f + 0.16f * U(seed, row, 9701);
+            foreach (float edge in holes.SelectMany(hole => new[] { hole.low, hole.high }))
+                if (Mathf.Abs(next - edge) < 0.12f) next = edge;
+            foreach (var (from, to) in Cut(0f, along, holes, y, next))
+                Course(face, from, to, y, next, row, top, seed);
+            y = next;
         }
-        if (of == PeakWalling.Boards)
+    }
+
+    static void Course(PeakFace face, float from, float to, float y, float next, int row, Func<float, float> top, int seed)
+    {
+        for (float s = from; s < to - 0.02f;)
         {
-            var cuts = new List<float> { 0f, along };
-            foreach (var h in holes) cuts.AddRange(new[] { h.from, h.to });
-            cuts = cuts.Where(c => c >= 0f && c <= along).Distinct().OrderBy(c => c).ToList();
-            for (int c = 1; c < cuts.Count; c++)
-            {
-                int n = Mathf.Max(1, Mathf.RoundToInt((cuts[c] - cuts[c - 1]) / 0.25f));
-                for (int i = 0; i < n; i++)
-                {
-                    float s0 = Mathf.Lerp(cuts[c - 1], cuts[c], i / (float)n), s1 = Mathf.Lerp(cuts[c - 1], cuts[c], (i + 1f) / n);
-                    int k = Mathf.RoundToInt(s0 * 40f);
-                    foreach (var (y0, y1) in Left(s0, s1, low - 0.05f * U(seed, k, 9711), top((s0 + s1) * 0.5f), holes)) Block(U(seed, k, 9712) switch { < 0.5f => Board, < 0.82f => Pale, _ => Dark }, s0 + 0.004f, s1 - 0.004f, y0, y1, 0.05f, 0.018f * U(seed, k, 9713));
-                }
-            }
-            return;
+            int k = Mathf.RoundToInt(s * 31f) + row * 977;
+            float end = Mathf.Min(to, s + 0.36f + 0.55f * U(seed, k, 9702));
+            if (to - end < 0.22f) end = to;
+            float most = top((s + end) * 0.5f);
+            if (y < most - 0.03f) face.Block(U(seed, k, 9703) switch { < 0.42f => Stone, < 0.68f => Rubble, < 0.88f => Bare, _ => Deep }, s + 0.008f, end - 0.008f, y, Mathf.Min(next, most) - 0.012f, 0.36f + 0.07f * U(seed, k, 9704), 0.07f * U(seed, k, 9705));
+            s = end;
         }
+    }
+
+    static void BoardWall(PeakFace face, float low, Func<float, float> top, IReadOnlyList<PeakHole> holes, int seed)
+    {
+        float along = face.along;
+        var cuts = new List<float> { 0f, along };
+        foreach (var h in holes) cuts.AddRange(new[] { h.from, h.to });
+        cuts = cuts.Where(c => c >= 0f && c <= along).Distinct().OrderBy(c => c).ToList();
+        for (int c = 1; c < cuts.Count; c++)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt((cuts[c] - cuts[c - 1]) / 0.25f));
+            for (int i = 0; i < n; i++) Upright(face, cuts[c - 1], cuts[c], i, n, low, top, holes, seed);
+        }
+    }
+
+    static void Upright(PeakFace face, float from, float to, int i, int n, float low, Func<float, float> top, IReadOnlyList<PeakHole> holes, int seed)
+    {
+        float s0 = Mathf.Lerp(from, to, i / (float)n), s1 = Mathf.Lerp(from, to, (i + 1f) / n);
+        int k = Mathf.RoundToInt(s0 * 40f);
+        foreach (var (y0, y1) in Left(s0, s1, low - 0.05f * U(seed, k, 9711), top((s0 + s1) * 0.5f), holes)) face.Block(U(seed, k, 9712) switch { < 0.5f => Board, < 0.82f => Pale, _ => Dark }, s0 + 0.004f, s1 - 0.004f, y0, y1, 0.05f, 0.018f * U(seed, k, 9713));
+    }
+
+    static void MatWall(PeakFace face, Grown g, float low, Func<float, float> top, IReadOnlyList<PeakHole> holes, int seed)
+    {
+        float along = face.along;
         int panels = Mathf.Max(1, Mathf.RoundToInt(along / 1.05f));
         for (int i = 0; i <= panels; i++)
         {
             float s = along * i / panels;
             if (holes.Any(h => s > h.from + 0.05f && s < h.to - 0.05f && h.low < 0.3f)) continue;
-            Pole(g, At(s, low, 0.03f), At(s, top(s) + 0.1f, 0.03f), 0.045f);
+            Pole(g, face.At(s, low, 0.03f), face.At(s, top(s) + 0.1f, 0.03f), 0.045f);
         }
         var marks = new List<float> { 0f, along };
         foreach (var h in holes) marks.AddRange(new[] { h.from, h.to });
@@ -144,12 +176,12 @@ public static class PeakParts
             foreach (var (y0, y1) in Left(s0, s1, low, Mathf.Min(top(s0), top(s1)), holes))
             {
                 float half = y0 + (y1 - y0) * (0.42f + 0.1f * U(seed, k, 9721));
-                Block(U(seed, k, 9722) < 0.6f ? Mat : OldMat, s0, s1, y0, half, 0.04f, 0f);
-                Block(U(seed, k, 9723) < 0.72f ? Cloth : Grey, s0, s1, half, y1, 0.04f, 0f);
+                face.Block(U(seed, k, 9722) < 0.6f ? Mat : OldMat, s0, s1, y0, half, 0.04f, 0f);
+                face.Block(U(seed, k, 9723) < 0.72f ? Cloth : Grey, s0, s1, half, y1, 0.04f, 0f);
             }
         }
         foreach (float y in new[] { 0.06f, 1.05f })
-            foreach (var (from, to) in Cut(0f, along, holes, low + y, low + y + 0.05f)) Pole(g, At(from, low + y, 0.06f), At(to, low + y, 0.06f), 0.03f, Cane, 5);
+            foreach (var (from, to) in Cut(0f, along, holes, low + y, low + y + 0.05f)) Pole(g, face.At(from, low + y, 0.06f), face.At(to, low + y, 0.06f), 0.03f, Cane, 5);
     }
 
     public static void Shutter(KitRecipe r, Vector3 hinge, Vector3 way, float wide, float high, string look, int seed)

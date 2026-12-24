@@ -5,7 +5,7 @@ public partial class Sky
 {
     const int MountainRowsAFrame = 4;
     static readonly int MountainAtId = Shader.PropertyToID("_MountainAt"), MountainFormId = Shader.PropertyToID("_MountainForm"), MountainWindId = Shader.PropertyToID("_MountainWind"), MountainBeltId = Shader.PropertyToID("_MountainBelt"),
-        MountainLidId = Shader.PropertyToID("_MountainLid"), MountainGroundAtId = Shader.PropertyToID("_MountainGroundAt"), MountainGroundId = Shader.PropertyToID("_MountainGround");
+        MountainLidId = Shader.PropertyToID("_MountainLid"), MountainGroundAtId = Shader.PropertyToID("_MountainGroundAt"), MountainDayId = Shader.PropertyToID("_MountainDay"), MountainGroundId = Shader.PropertyToID("_MountainGround");
     [System.NonSerialized] MountainCloud mountainLaid;
     [System.NonSerialized] float[] mountainRows;
     [System.NonSerialized] int mountainRow;
@@ -51,6 +51,7 @@ public partial class Sky
                 SetV(MountainBeltId, shown.belt);
                 SetV(MountainLidId, shown.lid);
                 SetV(MountainGroundAtId, shown.groundAt);
+                SetV(MountainDayId, shown.day);
             }
         }
         if (round == RoundAMountain) return;

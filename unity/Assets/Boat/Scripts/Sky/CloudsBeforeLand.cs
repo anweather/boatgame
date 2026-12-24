@@ -43,7 +43,7 @@ public static class CloudsBeforeLand
 
     public struct Shown
     {
-        public Vector4 at, form, wind, belt, lid, groundAt;
+        public Vector4 at, form, wind, belt, lid, groundAt, day;
     }
 
     public static Shown For(MountainCloud m, MountainCloud.Worn w, float cloudBase, Vector2 moved, Vector2 eye, bool groundLaid)
@@ -55,9 +55,10 @@ public static class CloudsBeforeLand
             at = new Vector4(at.x, at.y, w.belt, m.Waters(cloudBase)),
             form = new Vector4(m.summit, m.shore, m.bend, m.HoldsTo),
             wind = new Vector4(w.wind.x, w.wind.y, w.banner, 1f),
-            belt = new Vector4(m.BeltTop(cloudBase), w.rain, 0f, MountainCloud.NearThick),
+            belt = new Vector4(m.BeltTop(cloudBase), w.rain, w.cap, MountainCloud.NearThick),
             lid = new Vector4(CloudLid.Whole, CloudLid.Gone, CloudLid.High, FarBand((at - eye).magnitude)),
             groundAt = new Vector4(at.x - half, at.y - half, 1f / MountainCloud.GroundSpan, groundLaid ? 1f : 0f),
+            day = new Vector4(w.reach, 0f, 0f, 0f),
         };
     }
 }

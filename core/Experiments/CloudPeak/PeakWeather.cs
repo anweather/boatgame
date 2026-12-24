@@ -51,6 +51,33 @@ public static class PeakWeather
         Console.WriteLine($"  with no cloud at all and {asked / days} rides asked a day it rests after {CloudPeakNets.DryHoursTillRest(barrel, asked / (float)days) / 24f:0.0} days; the nets give {CloudPeakNets.Gives(1f, 8f):0} l an hour in thick cloud and wind, {CloudPeakNets.Gives(0.5f, 4f):0} in thin and slack");
     }
 
+    static readonly string[] Wearings = { "a belt", "a closed sea of cloud", "a cap", "a banner", "nothing", "a storm" };
+
+    static int Wears(in WeatherCells.Local l, Vector2 wind)
+    {
+        var w = MountainCloud.Wears(l.humidity, l.storm, l.rainSheet, wind);
+        return l.storm > 0.5f ? 5 : l.overcast > 0.7f ? 1 : w.cap > 0.4f ? 2 : w.banner > 0.4f ? 3 : w.belt > 0.25f ? 0 : 4;
+    }
+
+    public static void Worn(int seeds = 6, int days = 60)
+    {
+        var pace = PaceSettings.Default;
+        var s = new WeatherCells.Systems();
+        double hour = pace.DaySeconds / 24.0;
+        for (int seed = 1; seed <= seeds; seed++)
+        {
+            var (at, _, _) = PeakSights.Of(seed);
+            var counted = new int[Wearings.Length];
+            for (int d = 0; d < days; d++)
+                for (int h = 6; h <= 18; h++)
+                {
+                    var m = WeatherAhead.At(seed, at, WeatherAhead.DayBegins(d + 1, pace) + h * hour, pace, 0f, Sky.DefaultLatitude, s);
+                    counted[Wears(m.local, m.wind)]++;
+                }
+            Console.WriteLine($"world {seed}, {days} days, the hours from 6 to 18: {string.Join(", ", Wearings.Select((w, k) => $"{w} {100f * counted[k] / counted.Sum():0}%"))}");
+        }
+    }
+
     public static void Ahead(int seed, int days = 40)
     {
         var (at, placed, _) = PeakSights.Of(seed);

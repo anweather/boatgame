@@ -87,53 +87,64 @@ public static class PeakHangingKit
         foreach (var x in front.Skip(1)) open.Add((x, new Vector3(x.from, 0f, 0f), Vector3.right, Vector3.back));
         foreach (var x in back) open.Add((x, new Vector3(x.from, 0f, d), Vector3.right, Vector3.forward));
         foreach (var x in side) open.Add((x, new Vector3(0f, 0f, x.from), Vector3.forward, Vector3.left));
-        foreach (var hole in open)
-        {
-            float wide = hole.x.to - hole.x.from;
-            Vector3 low = hole.at + Vector3.up * hole.x.low + hole.out_ * 0.06f, top = hole.at + Vector3.up * hole.x.high + hole.out_ * 0.06f;
-            PeakParts.Beam(r, low - hole.way * 0.08f, low + hole.way * (wide + 0.08f), 0.14f, 0.07f);
-            PeakParts.Beam(r, top - hole.way * 0.08f, top + hole.way * (wide + 0.08f), 0.12f, 0.08f);
-            if (wide > 1.2f)
-            {
-                PeakParts.Shutter(r, low - hole.way * 0.05f, (-hole.way + hole.out_ * 0.35f).normalized, wide * 0.48f, hole.x.high - hole.x.low, PeakParts.Board, h.seed);
-                PeakParts.Shutter(r, low + hole.way * (wide + 0.05f), (hole.way + hole.out_ * 0.5f).normalized, wide * 0.48f, hole.x.high - hole.x.low, PeakParts.Board, h.seed + 1);
-                PeakParts.Beam(r, low + hole.way * wide * 0.5f, top + hole.way * wide * 0.5f, 0.06f, 0.06f);
-            }
-            else PeakParts.Shutter(r, low + hole.way * (wide + 0.04f), (hole.way + hole.out_ * 0.45f).normalized, wide, hole.x.high - hole.x.low, PeakParts.Pale, h.seed + 2);
-            r.glows.Add(new KitSolid(SolidShape.Box, CityLooks.Linen, -1, hole.at + hole.way * wide * 0.5f + Vector3.up * (hole.x.low + hole.x.high) * 0.5f, hole.way == Vector3.right ? new Vector3(wide, hole.x.high - hole.x.low, 0.05f) : new Vector3(0.05f, hole.x.high - hole.x.low, wide), Quaternion.identity, 0));
-        }
+        foreach (var hole in open) Opened(r, h, hole);
         r.Begin(KitPart.ShingleRoof, PeakParts.Slate);
         if (of == PeakWalling.Mat) Rounded(r, g, h);
-        else if (shed)
-        {
-            Vector3 a = new(-0.3f, e - 0.12f, -0.55f), b = new(w + 0.3f, e - 0.12f, -0.55f), c = new(-0.3f, e + rise + 0.06f, d + 0.15f), f = new(w + 0.3f, e + rise + 0.06f, d + 0.15f);
-            PeakParts.Slates(r, a, b, c, f, h.seed);
-            PeakParts.Weights(r, g, a, b, c, f, h.seed);
-            for (int k = 0; k < 5; k++) PeakParts.Beam(r, Vector3.Lerp(a, b, (k + 0.5f) / 5f) - Vector3.up * 0.02f, Vector3.Lerp(c, f, (k + 0.5f) / 5f) - Vector3.up * 0.05f, 0.09f, 0.1f);
-        }
-        else
-        {
-            float mid = d * 0.5f;
-            Vector3 a = new(-0.35f, e - 0.1f, -0.5f), b = new(w + 0.35f, e - 0.1f, -0.5f), c = new(-0.35f, e + rise, mid), f = new(w + 0.35f, e + rise, mid), a2 = new(-0.35f, e - 0.1f, d + 0.5f), b2 = new(w + 0.35f, e - 0.1f, d + 0.5f);
-            PeakParts.Slates(r, a, b, c, f, h.seed, 0.55f);
-            PeakParts.Slates(r, a2, b2, c, f, h.seed + 5, 0.55f);
-            PeakParts.Weights(r, g, a, b, c, f, h.seed);
-            PeakParts.Beam(r, c + new Vector3(-0.2f, 0.07f, 0f), f + new Vector3(0.2f, 0.07f, 0f), 0.2f, 0.12f);
-            foreach (float x in new[] { 0f, w })
-                for (int k = 0; k < 9; k++)
-                {
-                    float z0 = d * k / 9f, z1 = d * (k + 1f) / 9f, high = rise * (1f - Mathf.Abs((z0 + z1) * 0.5f / mid - 1f));
-                    r.Box(k % 3 == 0 ? PeakParts.Pale : PeakParts.Board, new Vector3(x - 0.025f, e - 0.02f, z0 + 0.005f), new Vector3(x + 0.025f, e + high - 0.02f, z1 - 0.005f));
-                }
-        }
-        if (h.chimney)
-        {
-            float x = w - 0.7f, z = d - 0.8f, top = e + rise + 0.9f;
-            for (int k = 0; k < 6; k++) r.Box(k % 2 == 0 ? PeakParts.Stone : PeakParts.Rubble, new Vector3(x - 0.26f + 0.02f * (k % 2), Mathf.Lerp(e, top, k / 6f), z - 0.26f), new Vector3(x + 0.26f, Mathf.Lerp(e, top, (k + 1f) / 6f) - 0.01f, z + 0.26f - 0.02f * (k % 2)));
-            r.glows.Add(new KitSolid(SolidShape.Dome, CityLooks.SmokeHole, -1, new Vector3(x, top + 0.1f, z), Vector3.one * 0.35f, Quaternion.identity, 0));
-        }
+        else if (shed) Shed(r, g, h, rise);
+        else Gabled(r, g, h, rise);
+        if (h.chimney) Chimney(r, h, rise);
         PeakParts.Lamp(r, g, new Vector3(door + DoorWide * 0.5f + 0.42f, 2f, -0.28f));
         PeakParts.Beam(r, new Vector3(door + DoorWide * 0.5f + 0.42f, 2.42f, 0.05f), new Vector3(door + DoorWide * 0.5f + 0.42f, 2.42f, -0.4f), 0.06f, 0.06f);
+    }
+
+    static void Opened(KitRecipe r, SettlementBuilding h, (PeakHole x, Vector3 at, Vector3 way, Vector3 out_) hole)
+    {
+        float wide = hole.x.to - hole.x.from;
+        Vector3 low = hole.at + Vector3.up * hole.x.low + hole.out_ * 0.06f, top = hole.at + Vector3.up * hole.x.high + hole.out_ * 0.06f;
+        PeakParts.Beam(r, low - hole.way * 0.08f, low + hole.way * (wide + 0.08f), 0.14f, 0.07f);
+        PeakParts.Beam(r, top - hole.way * 0.08f, top + hole.way * (wide + 0.08f), 0.12f, 0.08f);
+        if (wide > 1.2f)
+        {
+            PeakParts.Shutter(r, low - hole.way * 0.05f, (-hole.way + hole.out_ * 0.35f).normalized, wide * 0.48f, hole.x.high - hole.x.low, PeakParts.Board, h.seed);
+            PeakParts.Shutter(r, low + hole.way * (wide + 0.05f), (hole.way + hole.out_ * 0.5f).normalized, wide * 0.48f, hole.x.high - hole.x.low, PeakParts.Board, h.seed + 1);
+            PeakParts.Beam(r, low + hole.way * wide * 0.5f, top + hole.way * wide * 0.5f, 0.06f, 0.06f);
+        }
+        else PeakParts.Shutter(r, low + hole.way * (wide + 0.04f), (hole.way + hole.out_ * 0.45f).normalized, wide, hole.x.high - hole.x.low, PeakParts.Pale, h.seed + 2);
+        r.glows.Add(new KitSolid(SolidShape.Box, CityLooks.Linen, -1, hole.at + hole.way * wide * 0.5f + Vector3.up * (hole.x.low + hole.x.high) * 0.5f, hole.way == Vector3.right ? new Vector3(wide, hole.x.high - hole.x.low, 0.05f) : new Vector3(0.05f, hole.x.high - hole.x.low, wide), Quaternion.identity, 0));
+    }
+
+    static void Shed(KitRecipe r, Grown g, SettlementBuilding h, float rise)
+    {
+        float w = h.wide, d = h.deep, e = h.eaves;
+        Vector3 a = new(-0.3f, e - 0.12f, -0.55f), b = new(w + 0.3f, e - 0.12f, -0.55f), c = new(-0.3f, e + rise + 0.06f, d + 0.15f), f = new(w + 0.3f, e + rise + 0.06f, d + 0.15f);
+        PeakParts.Slates(r, a, b, c, f, h.seed);
+        PeakParts.Weights(r, g, a, b, c, f, h.seed);
+        for (int k = 0; k < 5; k++) PeakParts.Beam(r, Vector3.Lerp(a, b, (k + 0.5f) / 5f) - Vector3.up * 0.02f, Vector3.Lerp(c, f, (k + 0.5f) / 5f) - Vector3.up * 0.05f, 0.09f, 0.1f);
+    }
+
+    static void Gabled(KitRecipe r, Grown g, SettlementBuilding h, float rise)
+    {
+        float w = h.wide, d = h.deep, e = h.eaves;
+        float mid = d * 0.5f;
+        Vector3 a = new(-0.35f, e - 0.1f, -0.5f), b = new(w + 0.35f, e - 0.1f, -0.5f), c = new(-0.35f, e + rise, mid), f = new(w + 0.35f, e + rise, mid), a2 = new(-0.35f, e - 0.1f, d + 0.5f), b2 = new(w + 0.35f, e - 0.1f, d + 0.5f);
+        PeakParts.Slates(r, a, b, c, f, h.seed, 0.55f);
+        PeakParts.Slates(r, a2, b2, c, f, h.seed + 5, 0.55f);
+        PeakParts.Weights(r, g, a, b, c, f, h.seed);
+        PeakParts.Beam(r, c + new Vector3(-0.2f, 0.07f, 0f), f + new Vector3(0.2f, 0.07f, 0f), 0.2f, 0.12f);
+        foreach (float x in new[] { 0f, w })
+            for (int k = 0; k < 9; k++)
+            {
+                float z0 = d * k / 9f, z1 = d * (k + 1f) / 9f, high = rise * (1f - Mathf.Abs((z0 + z1) * 0.5f / mid - 1f));
+                r.Box(k % 3 == 0 ? PeakParts.Pale : PeakParts.Board, new Vector3(x - 0.025f, e - 0.02f, z0 + 0.005f), new Vector3(x + 0.025f, e + high - 0.02f, z1 - 0.005f));
+            }
+    }
+
+    static void Chimney(KitRecipe r, SettlementBuilding h, float rise)
+    {
+        float w = h.wide, d = h.deep, e = h.eaves;
+        float x = w - 0.7f, z = d - 0.8f, top = e + rise + 0.9f;
+        for (int k = 0; k < 6; k++) r.Box(k % 2 == 0 ? PeakParts.Stone : PeakParts.Rubble, new Vector3(x - 0.26f + 0.02f * (k % 2), Mathf.Lerp(e, top, k / 6f), z - 0.26f), new Vector3(x + 0.26f, Mathf.Lerp(e, top, (k + 1f) / 6f) - 0.01f, z + 0.26f - 0.02f * (k % 2)));
+        r.glows.Add(new KitSolid(SolidShape.Dome, CityLooks.SmokeHole, -1, new Vector3(x, top + 0.1f, z), Vector3.one * 0.35f, Quaternion.identity, 0));
     }
 
     static void Rounded(KitRecipe r, Grown g, SettlementBuilding h)
