@@ -68,6 +68,7 @@ Shader "Boat/Land"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #define GREAT_SHADOW 1
         #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Look/Shaders/GroundLayers.hlsl"
@@ -305,7 +306,6 @@ Shader "Boat/Land"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -507,7 +507,6 @@ Shader "Boat/Land"
                 }
                 float troddenShine = 0.0, troddenPool = 0.0;
                 float2 troddenSlope = float2(0.0, 0.0);
-                #ifdef GROUND_NEW
                 float troddenPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
                 [branch] if (_TroddenRect.z > 0.0 && _PathStonesHere < 0.5 && stone < 0.5)
                 {
@@ -524,7 +523,6 @@ Shader "Boat/Land"
                         troddenShine = max(walked.pool * 1.4, saturate(walked.gloss - 0.2) * 0.5);
                     }
                 }
-                #endif
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
@@ -553,9 +551,7 @@ Shader "Boat/Land"
                 float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
-                #ifdef GROUND_NEW
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
-                #endif
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 half3 meadow = half3(0.0, 0.0, 0.0);

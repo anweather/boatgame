@@ -45,9 +45,9 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
     reflects[name] = reflect(`${name}.frag.spv`);
   };
   const ground = passProgram(readFileSync(join(land, 'Land.shader'), 'utf8'), 0), prints = passProgram(readFileSync(join(land, 'Footprint.shader'), 'utf8'), 0);
-  made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', 'GROUND_NEW', 'AIR_LOOKS'], land);
-  made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY', 'GROUND_NEW', 'AIR_LOOKS'], land);
-  for (const [name, more] of [['groundRuns', []], ['softRuns', ['_SAND_OVERLAY']]]) made(name, `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', ...more, 'GROUND_NEW', 'AIR_LOOKS', 'SAND_RUNS'], land);
+  made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', 'AIR_LOOKS'], land);
+  made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY', 'AIR_LOOKS'], land);
+  for (const [name, more] of [['groundRuns', []], ['softRuns', ['_SAND_OVERLAY']]]) made(name, `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', ...more, 'AIR_LOOKS', 'SAND_RUNS'], land);
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
   const under = readFileSync(join(here, 'under.hlsl'), 'utf8');
   for (const [name, file, define] of [['ball', join(seaShaders, 'Underwater.shader'), 'BENCH_BALL'], ['line', join(seaShaders, 'Waterline.shader'), 'BENCH_LINE'], ['reef', join(scripts, 'Life/Shaders/Reef.shader'), 'BENCH_REEF']]) {
