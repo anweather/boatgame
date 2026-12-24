@@ -30,7 +30,7 @@ public sealed class CliffPiece
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
     public CliffKey key;
-    public Part rock, ground;
+    public Part rock, ground, core;
     public Vector3 lo, hi;
     public int raw;
 
@@ -211,6 +211,11 @@ public sealed class CliffPiece
     public static Part Core(BrokenCliffs of, CliffKey key)
     {
         var (at, tris, _) = Skin(of, key, out _);
+        return Core(of, at, tris);
+    }
+
+    public static Part Core(BrokenCliffs of, Vector3[] at, int[] tris)
+    {
         var way = new Vector3[at.Length];
         for (int t = 0; t < tris.Length; t += 3)
         {
