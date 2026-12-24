@@ -19,6 +19,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - The wreck you came in lies in the surf with a rag of sail still blowing. There are terns, a crab, a dead fire and a bed of leaves that are not yours. Look for the knot.
 - Pull the raft up the sand with both hands and walk backwards: she stays where you put her. On other beaches than this one, left half in the water she floats off, and lies again further round the shore. Go and look for her sail.
 - The raft's frame has its two outer logs and room for four more. Pick up a log and the empty places are ringed.
+- The first day waits for your raft: the sun hangs a little past noon until you sail, an hour at most, so you reach the village by evening light.
 - The first half hour is fair weather. After that the sky is the world's own.
 
 *The village*
@@ -106,7 +107,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 **Known**
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to, and it is told beforehand: a small gust snatches the red ribbon on the mast, the light goes, black water runs on ahead, and then the wind drops. Hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
 - The game wants a lot of memory, three to five gigabytes. If it stutters or stops, close the browser and other big programs first.
-- If the picture is slow, in a crowded place at night above all, set Detail to low in the menu's settings. On a weaker graphics card the clouds are drawn more simply by themselves; high draws them in full.
+- If the picture is slow, in a crowded place at night above all, set Detail to low in the menu's settings. On a weaker graphics card the clouds are drawn more simply by themselves; high draws them in full, and the softest shade too.
 - A friend's hands can stop a little short of what they hold.
 <!-- /B -->
 
@@ -128,6 +129,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 **Together**
 - **Esc**, then Play together. **Host** gives a join code; a friend opens the same page, chooses **Join with a code**, types it and presses Enter. You both need this version, and both are told if one of you does not have it. Windows may ask the host about the network: allow it.
+- A friend who joins for the first time stands beside you.
 - In a session the save is the host's, and the host's game keeps itself too. If it stops, the host starts again, hosts again, and each of you finds your place as you join.
 - Voices carry as far as a voice does (online only). Your microphone is open from the moment you host or join with a code until you leave; M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 

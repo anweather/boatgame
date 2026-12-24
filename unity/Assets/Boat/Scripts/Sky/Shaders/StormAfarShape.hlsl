@@ -1,4 +1,5 @@
-// The shape of a storm far off (StormAfar.hlsl, whose numbers it uses): the tower, its shoulders and its anvil, worked out once a storm (AfarStormOf), how deep a point is in it (AfarBody) and how its heads stand out of that (AfarSkin). By day the Day numbers have their share in it.
+// The shape of a storm far off (StormAfar.hlsl, whose numbers it uses): the tower, its shoulders and its anvil, worked out once a storm (AfarStormOf),
+// how deep a point is in it (AfarBody) and how its heads stand out of that (AfarSkin). By day the Day numbers have their share in it.
 #ifndef BOAT_STORM_AFAR_SHAPE
 #define BOAT_STORM_AFAR_SHAPE
 
