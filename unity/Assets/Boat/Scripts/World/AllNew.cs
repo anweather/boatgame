@@ -65,6 +65,7 @@ public static class AllNew
         new("storm-on-the-sea", "the sea before and under a storm: slate water, the wind's dark line, the grey-green light under a great one"),
         new("many-stars", "the night's stars as unlike as real ones, and the evening star"),
         new("no-arrow-at-sea", "no arrow on the chart out of sight of the land it knows"),
+        new("keeps-itself", "the game kept every few minutes by itself, and a start after a crash that says so"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 

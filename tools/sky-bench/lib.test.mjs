@@ -37,7 +37,7 @@ test('the counters find the march, its look at the cloud and the trace in the sh
   const text = readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'), march = countedMarch(text);
   assert.match(march, /i\+\+\)\s*\{ BenchSteps\+\+;/);
   assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
-  assert.match(countedTrace(passProgram(readFileSync(new URL('CloudPass.shader', shaders), 'utf8'), 0).text), /float benchClouds = BenchReads - benchBefore;/);
+  assert.match(countedTrace(readFileSync(new URL('CloudTraced.hlsl', shaders), 'utf8')), /float benchClouds = BenchReads - benchBefore;/);
   assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);
 });
 

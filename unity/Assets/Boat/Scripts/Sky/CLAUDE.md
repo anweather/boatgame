@@ -25,6 +25,11 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   quick scripted run (its hash), the golden views and the horizon set's guards; `tools/views/sky.mjs` for the sky alone.
 - **Owners (R32):** an evaluation of the weather owns the `WeatherCells.Systems` it is handed until it is done reading
   it; hand it the pace you hold; its room is fixed and what does not fit is counted (`../../../../docs/weather-and-storms.md`).
+- **The clouds' trace is computed on Metal (#1647):** an Apple card draws in tiles of 32 by 32 dots and gives each to one core, so a drawn picture of 240 by 135 kept most of them waiting (M2 Pro, sunset: 27 ms drawn, 10 computed). `CloudsComputed`
+  with `Resources/Sky/CloudTrace.compute` and `LowSunRays.compute`; every other card draws it (`CloudPass.shader`). Both ask `Shaders/CloudTraced.hlsl`: change a dot there, once. `-clouds-drawn` draws it on Metal too; `Tests/CloudsComputedTests` holds the two
+  side by side. The sun's disc through the clouds is 256 dots (`Shaders/CloudShade.hlsl`, pass Disc) for the same reason: one dot that asks hundreds of things in a row holds the whole picture up.
+- **Timing a pass of the sky:** in the bench's own weather (`sky.held`; `sky.force` has no clouds over the islands, and the march through it takes half as long), with the clock running (held, the reflection is never drawn again), drawn onto two targets in turn (an
+  Apple card shades only the last of several draws onto one). What a player has is `tools/measure/bench.mjs` in a build: a table taken in the Editor by the first two mistakes said the new sky was free, and it was 22 ms.
 - **Gotchas:** tell the time by `GameClock`; the weather is the seed's, never a roll (D2); the sky may not name the sea, only
   `SkyFaces`; `Sky.shader` and `CloudPass.shader` are reimported by path in `tools/views/sky.mjs`.
 - **The wind shadow (experiment #1183, on since D66):** `-wind-shadow` (`WindShadow`, plain, `core/Tests.Sky/WindShadowTests.cs`): the lee of the wind behind a hill, laid on the sea by `Sea/SeaWindShadow.cs`; a number changed here changes in `Sea/Shaders/SeaLee.hlsl` too. `docs/weather-and-storms.md`.

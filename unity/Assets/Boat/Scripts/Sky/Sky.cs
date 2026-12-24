@@ -319,6 +319,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
         CloudShadowsShown.None();
         if (shadows != null) { shadows.Release(); DestroyImmediate(shadows); shadows = null; }
+        if (disc != null) { disc.Release(); DestroyImmediate(disc); disc = null; }
         if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
@@ -947,7 +948,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [Tooltip("The side of the square of shadows round the view (m), and its texels a side.")]
     public float shadowSpan = 9000f;
     public int shadowTexels = 256;
-    RenderTexture shadows;
+    RenderTexture shadows, disc;
     Material shadowMaterial;
     float shadowHere = 1f, shadowWanted = 1f;
     bool readingShadow;
@@ -983,7 +984,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var rect = new Vector4(corner.x - World.By.x, corner.y - World.By.y, 1f / shadowSpan, shadowTexels);
             shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
             shadowMaterial.SetFloat(CloudsLeastId, EveningLight.CloudsLeast(SunDirection(HourHere, Latitude).y));
-            Graphics.Blit(null, shadows, shadowMaterial, 2);
+            if (SkyLooks.Shown != SkyLooks.None) SunsDiscThroughClouds();
+            Graphics.Blit(null, shadows, shadowMaterial, ShadowPass);
             CloudShadowsShown.Picture(shadows, rect);
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
@@ -994,6 +996,23 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         CloudShadowsShown.Here(shadowHere);
+    }
+
+    const int ShadowPass = 2, DiscPass = 10, DiscDots = 32;
+    static readonly int DiscId = Shader.PropertyToID("_CloudDiscTex");
+
+    void SunsDiscThroughClouds()
+    {
+        if (disc == null)
+        {
+            disc = new RenderTexture(DiscDots, DiscDots, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear)
+            {
+                name = "The sun's disc through the clouds", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave,
+            };
+            disc.Create();
+        }
+        Graphics.Blit(null, disc, shadowMaterial, DiscPass);
+        shadowMaterial.SetTexture(DiscId, disc);
     }
 
     System.Action<UnityEngine.Rendering.AsyncGPUReadbackRequest> shadowRead;

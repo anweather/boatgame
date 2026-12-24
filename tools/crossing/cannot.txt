@@ -5,3 +5,6 @@ LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDiction
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
 LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
+Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
+Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
+Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not

@@ -96,4 +96,20 @@ public class PatchesSentTests
             Assert.AreEqual(PatchRules.Default, guest.Rules);
         }
     }
+
+    [Test]
+    public void AStillOfAThingIsWrittenAsItWasWhileItBurnsOn()
+    {
+        var set = new Patches();
+        set.AddGrid("deck", PatchMaterial.Plank, Vector3.zero, Vector3.right * 0.25f, Vector3.forward * 0.25f, 12, 8);
+        set.Finish();
+        for (int i = 0; i < 20; i++) set.Wet(i, Wetness.Soaked);
+        set.Light(60);
+        for (int s = 0; s < 30; s++) set.Step(0.2f);
+        string text = PatchPack.SaveText(set);
+        var still = set.Still();
+        for (int s = 0; s < 200; s++) set.Step(0.2f);
+        Assert.AreEqual(text, PatchPack.SaveText(still));
+        Assert.AreNotEqual(text, PatchPack.SaveText(set));
+    }
 }

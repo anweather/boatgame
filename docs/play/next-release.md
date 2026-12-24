@@ -76,12 +76,13 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *Together, saves and the menu*
 - Many fixes for playing together: joining late, leaving, handing a boat over, rafts lashed together.
-- The game goes on from your last save when you start it, and saves when you leave. **New game** is in the menu. To see the new beginning, choose it.
+- The game keeps itself every few minutes, beside your own save and never over it, so a crash costs minutes and not the evening.
+- It goes on from the newest save when you start it, and saves when you leave. **Load** in the menu says what there is, and **New game** is there too. To see the new beginning, choose it.
 - An old save comes along. If you had saved on the forest island, you, your raft and your things have moved with it. If the island you stood on is gone, you wake by the dock at home. The save from your old version is kept beside the new one.
 - Installed with its own setup, the game now updates itself.
 
 **Known**
-- Starting takes a minute or more, longer the first time. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
+- Starting takes a minute or more, longest the first time: from the second start on, what the game worked out for the islands is read from files. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to, and it is told beforehand: a small gust snatches the red ribbon on the mast, the light goes, black water runs on ahead, and then the wind drops. Hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
 - The people of the second village do not answer a raised hand yet.
 - The big ship and the village sailing in her can also be reached from the menu's Debug page, for a look ahead (the host's, when you play together).
@@ -109,10 +110,10 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 **Together**
 - **Esc**, then Play together. **Host** gives a join code; a friend opens the same page, chooses **Join with a code**, types it and presses Enter. You both need this version, and both are told if one of you does not have it. Windows may ask the host about the network: allow it.
-- In a session the save is the host's.
+- In a session the save is the host's, and the host's game keeps itself too. If it stops, the host starts again, hosts again, and each of you finds your place as you join.
 - Voices carry as far as a voice does (online only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
-**When something looks wrong,** press **F10**. It saves a picture and a line about where you were, in `%USERPROFILE%\AppData\LocalLow\anweather\Boat\notes`. Send us that folder. If the game shuts by itself, send `Player.log` too, from the folder above that one, or `Player-prev.log` if you have started the game once since; and if there is a folder `%TEMP%\anweather\Boat\Crashes`, the newest thing in it.
+**When something looks wrong,** press **F10**. It saves a picture and a line about where you were, in `%USERPROFILE%\AppData\LocalLow\anweather\Boat\notes`. Send us that folder. If Boat ever stops by itself, the next start says so in the menu and puts that run's log in the same folder; nothing is sent unless you send it. If there is a folder `%TEMP%\anweather\Boat\Crashes`, send us the newest thing in it too.
 
 Everything here is a first pass, and much of it has not been played by a person yet. The first crossing takes some four minutes under sail; F7 skips it.
 <!-- /both -->

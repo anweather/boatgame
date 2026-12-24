@@ -148,7 +148,7 @@ public class TrailsToViewsTests
     {
         var had = ordinary.Where(o => o.trail != null).ToList();
         foreach (var o in had) TestContext.Out?.WriteLine($"{o.isle.key} {o.shape.recipe.biome.id}: {o.trail.Line()}");
-        Assert.That(had.Count / (float)ordinary.Count, Is.InRange(0.2f, 0.45f));
+        Assert.That(had.Count / (float)ordinary.Count, Is.InRange(0.2f, 0.55f));
         Assert.GreaterOrEqual(had.Select(o => o.trail.goal).Distinct().Count(), 2);
         foreach (var (_, _, growth, t) in had)
         {

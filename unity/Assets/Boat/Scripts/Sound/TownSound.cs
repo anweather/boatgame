@@ -201,7 +201,7 @@ public sealed class TownSound : MonoBehaviour
                 if (h.stroke && done.ContainsKey(key)) continue;
                 slot = slots.Find(s => s.key == null && s.loud <= 1e-3f) ?? slots.Find(s => s.key == null);
                 if (slot == null) continue;
-                Start(slot, h, key, now.clock);
+                Voiced(slot, h, key, now.clock);
             }
             slot.loud = Loud(h);
             slot.cutoff = (float)TownHearing.Cutoff(h.dull);
@@ -214,7 +214,7 @@ public sealed class TownSound : MonoBehaviour
         foreach (string key in past) done.Remove(key);
     }
 
-    void Start(Slot slot, TownVoice h, string key, double clock)
+    void Voiced(Slot slot, TownVoice h, string key, double clock)
     {
         var source = slot.voice.source;
         var clip = clips[h.clip][h.take];

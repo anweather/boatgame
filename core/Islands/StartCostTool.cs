@@ -14,7 +14,7 @@ using UnityEngine;
 [PlaceTool("start-cost")]
 public static class StartCostTool
 {
-    static readonly Dictionary<string, int> Isles = new() { ["jungle"] = 537591792, ["town"] = 537329712 };
+    static readonly Dictionary<string, int> Isles = new() { ["jungle"] = 537460720, ["town"] = 537329712 };
 
     static string Walls()
     {

@@ -23,18 +23,25 @@ public static class RockKept
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
 
-    static string folder, shipped;
+    sealed class Places
+    {
+        public readonly string own, shipped;
+
+        public Places(string own, string shipped) => (this.own, this.shipped) = (own, shipped);
+    }
+
+    static Places at = new(null, null);
 
     public static string Folder
     {
-        get => System.Threading.Volatile.Read(ref folder);
-        set => System.Threading.Volatile.Write(ref folder, value);
+        get => System.Threading.Volatile.Read(ref at).own;
+        set => System.Threading.Volatile.Write(ref at, new Places(value, Shipped));
     }
 
     public static string Shipped
     {
-        get => System.Threading.Volatile.Read(ref shipped);
-        set => System.Threading.Volatile.Write(ref shipped, value);
+        get => System.Threading.Volatile.Read(ref at).shipped;
+        set => System.Threading.Volatile.Write(ref at, new Places(Folder, value));
     }
 
     public static int Refused;
