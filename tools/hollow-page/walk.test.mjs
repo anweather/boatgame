@@ -12,8 +12,9 @@ else {
   const { Body, Ladder, Solid } = await import(join(out, 'body.js')), { laid, solidOf } = await import(join(out, 'hall.js'));
   const facts = JSON.parse(readFileSync(join(out, 'told.json'), 'utf8')), files = readdirSync(out).filter((f) => /^shapes-\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(7)) - parseInt(b.slice(7)));
   const town = laid(facts, gunzipSync(Buffer.concat(files.map((f) => Buffer.from(JSON.parse(readFileSync(join(out, f), 'utf8')), 'base64'))))), solid = new Solid({ facts: { cell: 24 }, cells: town.cells.filter((c) => c.layer < 3), heightAt: () => -Infinity });
+  const minding = () => Object.assign(new Body(solid, 0), { minds: 1.1 });
   const at = (x, y, z) => {
-    const b = new Body(solid, 0);
+    const b = minding();
     fills(x, z);
     b.set(x, y + 0.3, z);
     return b;
@@ -22,7 +23,7 @@ else {
     const { Spots } = await import(join(out, 'spots.js')), wrong = [];
     for (const [name, [x, y, z]] of Spots)
       for (const dt of [0.004, 0.007, 0.016, 0.05, 0.2]) {
-        const b = new Body(solid, 0);
+        const b = minding();
         solid.near(x, z, 9).forEach((c) => c.solid || solid.binned(c, solidOf(c, facts.looks)));
         b.set(x, y + 0.4, z);
         const from = [...b.at];
@@ -34,6 +35,21 @@ else {
         if (Math.abs(from[1] - y) > 0.6 || from[1] - least > 0.05 || b.swims) wrong.push(`${name}, steps of ${dt * 1000} ms: set down at ${from[1].toFixed(2)}, fell to ${least.toFixed(2)}`);
       }
     assert.deepEqual(wrong, []);
+  });
+  if (!process.env.HOUSES) test('one does not walk off the ledge where one begins, whichever way one goes; a jump still takes one down', () => {
+    const [x, y, z] = facts.ledge, wrong = [], walks = (k, leaps) => {
+      const b = minding(), a = (k / 24) * Math.PI * 2;
+      fills(x - 2.6, z - 3.4);
+      b.set(x - 2.6, y + 0.4, z - 3.4);
+      for (let i = 0; i < 480 && !b.swims; i++) {
+        fills(b.at[0], b.at[2]);
+        b.step(1 / 60, (Math.cos(a) * 1.75) / 60, (Math.sin(a) * 1.75) / 60, leaps && i > 200);
+      }
+      return b;
+    };
+    for (let k = 0; k < 24; k++) if (walks(k).at[1] < y - 3) wrong.push(`${k * 15} degrees`);
+    assert.deepEqual(wrong, []);
+    assert.ok(walks(2, true).swims);
   });
   const goes = (b, to, near = 0.7, most = 900) => {
     let least = Infinity, since = 0;
