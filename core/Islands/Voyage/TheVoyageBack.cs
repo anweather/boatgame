@@ -52,10 +52,10 @@ public sealed partial class TheVoyage
         }
     }
 
-    void SetsOutAgain(int voyage)
+    void SetsOutAgain()
     {
         if (aside != CitiesAside.OnPurpose || NearestTo(at) != homeIsle) return;
-        if (voyage == 1) Hollow();
+        if (hollowCalls > 0 && brought.Count(FarTown.Hollow, Brought.Nut) == 0) Hollow();
         else if (peakCalls > 0 && brought.Of(FarTown.Peak).visits < 2 && brought.Of(FarTown.Hollow).given.ContainsKey(TownGift.SaltCake)) Peak();
         else return;
         Lies(homeIsle, "home");

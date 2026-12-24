@@ -150,7 +150,7 @@ public sealed partial class TheVoyage
         while (!Story.Heard.SaysWhereToSail && guard++ < 8)
         {
             Leaves();
-            SetsOutAgain(guard);
+            SetsOutAgain();
             int from = NearestTo(at) == homeIsle ? SongKeeping.AtHome : PlaceOf(NearestTo(at) ?? homeIsle), next = Keeping.NextFrom(from);
             if (next < 0)
             {

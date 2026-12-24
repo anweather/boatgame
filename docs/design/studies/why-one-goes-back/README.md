@@ -1,10 +1,11 @@
 # Why one goes back to the three cities
 
-Brief 417, 24 December 2026. **You carry something there, it stays, and next time you see it from the sea.** Each city lacks one thing the others or home have. There is no list and no button:
+Brief 417, 24 December 2026. **You carry something there, it stays, and next time you see it from the sea.**
+**But the story itself never brings a crew to the mountain twice** (section 5): whoever goes back does it because they want to. Each city lacks one thing the others or home have. There is no list and no button:
 a place stands empty, and one lays the thing down.
 
 **Not seen in Unity yet.** The rules are tested, every line compiles as Unity compiles it, and the pictures are drawn by the game's own shaders and shapes on the picture benches. The people who
-hold their hands out are in the pictures only (section 5).
+hold their hands out are in the pictures only (section 6).
 
 ## 1. Six things a player's hands do
 
@@ -64,7 +65,31 @@ Whoever stands nearest speaks when you come within 4.5 m: two lines a visit at m
 
 All 25 lines are drafts, in `Goals/CityVisits`. A friend who is there alone is spoken to as well.
 
-## 5. What is missing, plainly
+## 5. What it does to a whole voyage
+
+The program that plays the story, a pair at an ordinary pace, worlds 1 to 4, sixteen voyages, nothing at fault.
+
+| Mean of four worlds | Ends at | Nights | Sails of 20 minutes and more with nothing new | Their minutes |
+|---|---|---|---|---|
+| without the three cities | 24.9 h | 223 | 19 | 482 |
+| each seen once, on its way | 26.0 | 211 | 15 | 387 |
+| **with what this brief adds**, whenever a way passes one | **27.6** | 201 | 12 | **286** |
+| the same, and setting out from home for the cave and the mountain again | 28.2 | 211 | 13 | 323 |
+
+| World | without | once | with | on purpose |
+|---|---|---|---|---|
+| 1 | 24.6 h, 517 min | 25.1, 401 | 27.7, 355 | 28.8, 429 |
+| 2 | 24.9, 515 | 26.8, 445 | 28.2, 252 | 28.2, 262 |
+| 3 | 23.8, 546 | 24.1, 445 | 25.2, 305 | 25.2, 305 (no time left to set out) |
+| 4 | 26.2, 348 | 27.8, 258 | 29.2, 232 | 30.6, 297 |
+
+- **It costs an hour and a half and takes away a hundred dull minutes.** Most of that is the sea's doing: the crew takes all three loads of timber for the new home from the people under the sea instead of one.
+- **How often one comes, in these voyages:** the mountain once, twice only on purpose. The cave twice, on the raft's ways (once in world 1). Under the sea three times.
+- **So nobody hears a fifth visit's line before the story ends,** and nobody is asked for the log or the red cloth. They are for a crew that plays on.
+- **Setting out on purpose** costs 0.6 of an hour more and brings some dull minutes back: the way there is a way one has sailed. What pulls a crew up again is the salt, and it only gets it on a second visit to the cave.
+- One voyage a row, so half an hour more or less says little. What a deed takes in seconds is guessed. **No hour is counted for the kite or the lamp**, for nobody has measured one.
+
+## 6. What is missing, plainly
 
 - **Nobody holds out their hands in the game.** The one by the hooks and the one on the quay are drawn in the pictures from the cities' own bodies; in play the cities' people are laid as they are and this adds none.
   Brief 415 gives them speech and hours: whoever stands at these places then should open both hands when somebody comes with the right thing.
@@ -74,26 +99,32 @@ All 25 lines are drafts, in `Goals/CityVisits`. A friend who is there alone is s
 - **A wreck to be shown:** there are three kinds in the game today: your own ship, the raft's wreck on the small island, and the mast that lies half way on one crossing (`-somebody-knows`). After those the hand gets no answer.
 - **How dear it is** is reckoned, not measured: 144 to 5,000 triangles a thing, laid anew only when something changes; the kite asks the weather every two seconds on a worker.
 
-## 6. For the builder with Unity
+## 7. For the builder with Unity
 
-`-town peak-hanging -town-start`, `-hollow` or `-the-deep -the-deep-start`, as brief 410's page has them. The pause menu's Debug page then has *At my feet: Fish, SaltCake, Coconut, Timber, LidLamp, BlueKite*.
+One city a game, by its own switch: `-city-above-the-clouds`, `-city-in-the-cave`, `-city-under-the-sea` ([walk the three cities](../../../work/walk-the-three-cities.md)). Nothing else turns this on, and without them it costs nothing. The pause menu's Debug page then has *At my feet: Fish, SaltCake, Coconut, Timber, LidLamp, BlueKite*.
 
 1. **On the mountain,** two fish at the hooks west of the lift's head. They must hang, and a reel must lie by the frame. Take it: does the kite stand over your hand and not in your face?
 2. **At home,** lay the reel on the dock. Come back the next day at the same hour: the dock's pennant must point where the kite did.
 3. **In the cave,** a log on the gate's quay at (98, -74) in the cave's own metres. Does the lamp that comes for it open and shut?
 4. **Under the sea,** light a lamp at the village's fire, ride down with it. **It must still burn at the bottom.** Set it down in the middle of the bell. Then lay a flat hand on the wooden rim for a second.
-5. **A second player** must see all of it, and all of it must be there after a save and a load.
+5. **Leave and come back** (or let half a day pass away from there): somebody within 4.5 m must say a line.
+6. **A second player** must see all of it, and all of it must be there after a save and a load.
 
 Most likely wrong: a thing let go in the bell falls through the round of water before it is counted (`BroughtInPlay.Lying`, `stand.Moves`); the kit's looks are too bright under water (`BroughtShown`); the reel lies in the ground (`BroughtPlaces.GivesAt`).
 
-## 7. For you to decide
+## 8. For you to decide
 
 1. **Is two fish too cheap for tomorrow's wind?** *No: carrying two fresh fish up a mountain in an hour and a half is the price. The kite's own study had it given for two sheets saved from the wind; both can stand.*
 2. **May the oil fire burn for ever after two fish?** *Yes: it is how one finds the place again.*
 3. **Is red right for the cave?** *They lack colour and say so. It is the only red thing over the market.*
-4. **Should the mountain's blue cloth be the crew's own sail colour instead?** *No: blue is their word for "come back".*
+4. **Should the story itself send a crew up the mountain a second time?** *Yes, once: let the singer who comes home last ask to see it. Else the blue cloth is seen by few.*
+5. **Should the third thing each city lacks be asked for on the third visit and not the fourth?** *Yes, if the story sends them; no crew comes four times in 28 hours.*
+6. **Should the mountain's blue cloth be the crew's own sail colour instead?** *No: blue is their word for "come back".*
 
 ## Where it is
 
 Rules `Goals/CityWants`, `CityBook`, `CityMarks`, `BroughtRound`, `SeaTook`, `Sky/KiteFlown`; places and shapes `Asks/BroughtPlaces`, `BroughtThings`; in play `City/Game/FarTowns/`. The pictures: `views.json` (kit bench), `hollow-views.json` (dark bench),
-`deep-flame.txt` and `deep-rim.txt` (deep bench, `BENCH_BROUGHT=<file>`).
+`deep-flame.txt` and `deep-rim.txt` (deep bench, `BENCH_BROUGHT=<file>`). The voyages: `three-cities play <world> none|way|back|purpose`, some eight minutes each.
+
+**For the curator:** `Sky/TomorrowsKite.cs` ran in the browser on its own branch and does not here: that branch taught its own turner, `develop` another, and the two were never joined. It is on `tools/crossing/cannot.txt` with that reason.
+The lint still shows the stack's own errors; of them only the count of changeable statics grew here (`world` by four, for the save and the network).
