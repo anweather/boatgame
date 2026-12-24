@@ -426,7 +426,7 @@ stops only this clone's build, by its path, never another clone's.
   it 12 degrees off the host's at its first moments. A change of the wind's strength is not left out (B91's calm).
   Where the host's own pennant turns more than `PennantSwings` (10 degrees) between two of its rows, a second apart, the joiner's is held to
   what lies between the two and not to a straight line through them (a canoe that slides off the beach turns hers 20 degrees in an instant, on
-  both machines at the same spot); the report counts those moments, and more than one in twenty of them is a FAIL (the curator, 2026-12-24).
+  both machines at the same spot); the report counts those moments, and more than one in ten of them is a FAIL (one launch makes some 18 of 412; the curator, 2026-12-24).
 - `iceberg` and `iceberglate` set the wind by hand the moment the host listens, before the joiner joins, with the sky
   told to let go of the sea (`driveSea` off), so the host shares it (B498; before, the host alone had it). `icelate`'s
   joiner counts its 60 s from when its clock follows the host's.

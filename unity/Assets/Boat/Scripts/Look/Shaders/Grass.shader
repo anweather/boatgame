@@ -11,6 +11,7 @@
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground, and where a lawn thins out toward them the mat frays to nothing between the blades before they end (GrassMatFrays), so no smooth dark blot of it lies on the sand and the grass ends in single tufts.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops; farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
+// A shell higher than the tallest blade its tuft can grow, or where none grows, is left before any blade is looked for (#1647).
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
 // With -ground-underfoot (#1709, Underfoot.hlsl, GROUND_UNDERFOOT) it gives way to the litter under a crown, stands wider where it grows and on green slopes too, and lays no mat: the ground under it has its own blades.
 Shader "Boat/Grass"
@@ -286,6 +287,9 @@ Shader "Boat/Grass"
                 FloorSums floorSums = FloorSummed(q, 0.02, 0.0);
                 grow *= smoothstep(0.3, 0.55, floorSums.high + 0.55 * input.lawn) * lerp(1.0, WoodLets, FloorGives(input.wood, floorSums));
                 #endif
+                float reached = min(tuft * (nearPath ? GrassVergeTuftMost : 1.0) - (h - slab), grow);
+                clip(reached);
+                [branch] if (NothingRound(reached)) return half4(0.0, 0.0, 0.0, 1.0);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;

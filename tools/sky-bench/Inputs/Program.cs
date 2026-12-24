@@ -548,6 +548,7 @@ public static class Program
             var overcast = new byte[cells];
             WeatherMapBake.GatherOvercast(bake.drawn, overcast);
             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
+            Texture("_CloudWilds", 2, CloudWilds.Cells, CloudWilds.Cells, 1, 1, 4, "clamp", "nearest", bake.wilds);
         }
         float[] damp = new float[cells], shown = new float[cells * 4];
         WeatherMapBake.Damp(bake.drawn, bake.sheets, !fluff, damp);

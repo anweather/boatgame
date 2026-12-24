@@ -35,6 +35,7 @@ public class VillageStandIns : MonoBehaviour
     {
         foreach (var r in parts)
             if (r != null) r.enabled = true;
+        if (seen != null) Destroy(seen);
         OnDestroy();
         if (transform.Find(Named) is { } old) DestroyImmediate(old.gameObject);
         foreach (var list in new[] { whole, plain, block, apartDrawn, parts, grouped }) list.Clear();
@@ -125,10 +126,13 @@ public class VillageStandIns : MonoBehaviour
         group.animateCrossFading = true;
         LODGroup.crossFadeAnimationDuration = VillageLevels.FadeSeconds;
         FollowTheView();
-        if (Application.isPlaying) shade = VillageShade.Make(gameObject, whole);
+        if (!Application.isPlaying) return;
+        shade = VillageShade.Make(gameObject, whole);
+        seen = VillageInPicture.Make(gameObject, whole);
     }
 
     VillageShade shade;
+    VillageInPicture seen;
 
     static VillageLevels.Shape Local(VillageLevels.Shape world, Matrix4x4 toLocal) => VillageStandInsPlan.Local(world, toLocal);
 

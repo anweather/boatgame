@@ -755,7 +755,7 @@ On a machine that has never chosen, `PictureGrows` comes first: it begins at 67%
 as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
 **Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
-corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu). A weak card at middle detail goes without the first two alone (`ShadeChoice`), and `-shade-light` does so at any detail.
+corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu). Middle detail goes without the first two alone (`ShadeChoice`), and `-shade-light` does so at high.
 Whatever has a plainer form takes it at 0.55 of the distance (`StandIns.To`, `Settings.LowDetail`: plants, trees, small things, boats,
 houses and their shade); two of a village's people are whole bodies for ten, and those past 14 m throw no shade (`CrowdCost`). A build holds no shader without the soft shade (URP strips
 them: every renderer has it), so switching URP's feature off alone would lose the materials; the shaders are handed a white picture.

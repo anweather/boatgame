@@ -170,7 +170,7 @@ export function plainBuilt(t) {
   return dll;
 }
 
-const fieldsRead = ['_CloudFields', '_CloudWander', '_CloudWarp', '_CloudPush', '_StarTable'];
+const fieldsRead = ['_CloudWilds', '_CloudFields', '_CloudWander', '_CloudWarp', '_CloudPush', '_StarTable'];
 const nothing = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear' };
 const blackOf = (image) => (image.type === 'texture3D' ? 'black3d' : image.type === 'texture2DArray' ? 'blackslices' : 'black');
 
@@ -584,7 +584,7 @@ const shadowSpan = 9000, shadowTexels = 256, discDots = 32, shadowEach = 2;
 
 function countersFor(t, spv, reflects) {
   const env = { ...t.env, PATH: `${dirname(t.cross)}:${process.env.PATH}` };
-  const programs = new Set(Object.keys(reflects).filter((name) => /^(sky|trace|rays|resolve|line|shadow|disc)/.test(name) && name !== 'skymarch'));
+  const programs = new Set(Object.keys(reflects).filter((name) => /^(sky|trace|rays|resolve|line|shadow|disc|cap$)/.test(name) && name !== 'skymarch'));
   oneAtATime(`${spv}.counted.lock`, () => {
     for (const name of programs) if (!existsSync(join(spv, `${name}-counted.frag.spv`))) countedShader(run, { ...t, env }, spv, name);
   });

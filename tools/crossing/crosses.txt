@@ -980,6 +980,7 @@ LandPlan/MadeAhead.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
+LandPlan/PictureEnds.cs
 LandPlan/PiecesBySquare.cs
 LandPlan/PlantBanks.cs
 LandPlan/PlantBeaches.cs
@@ -1016,6 +1017,7 @@ LandPlan/ScarFalls.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
+LandPlan/SquaresBoxed.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
@@ -1178,6 +1180,7 @@ Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
+Menu/ShadeChoice.cs
 Meteor/CalvingBlockFaces.cs
 Meteor/CalvingSlab.cs
 Meteor/CharmCasting.cs
@@ -1346,6 +1349,7 @@ Sky/CloudNeeds.cs
 Sky/CloudNoise.cs
 Sky/CloudRim.cs
 Sky/CloudSea.cs
+Sky/CloudWilds.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FlashSeen.cs
@@ -1370,6 +1374,7 @@ Sky/ShadeKept.cs
 Sky/SkyDeep.cs
 Sky/SkyFaces.cs
 Sky/SkyFigures.cs
+Sky/SkyInPicture.cs
 Sky/SkyLooks.cs
 Sky/SkyParts.cs
 Sky/SlowPictures.cs
