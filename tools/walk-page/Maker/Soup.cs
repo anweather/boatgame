@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Triangles that share their corners (two corners in one place that lie apart on a painting stay two), each with what it is made of, whether it is a curved skin (to be shaded smooth) and whether it is seen only from inside a room: what the walk page's maker thins (Thinner) and packs (Packed).
+// Triangles that share their corners (two corners in one place that lie apart on a painting stay two), each with what it is made of, whether it is a curved skin (to be shaded smooth) whether it is seen only from inside a room, and whether it is only there to bend its neighbours' light (a ghost: the next piece's edge, never drawn): what the walk page's maker thins (Thinner) and packs (Packed).
 public sealed class Soup
 {
-    public const byte Curved = 1, Indoors = 2, Painted = 4;
+    public const byte Curved = 1, Indoors = 2, Painted = 4, Ghost = 8;
 
     public readonly List<Vector3> corners = new();
     public readonly List<Vector2> places = new();

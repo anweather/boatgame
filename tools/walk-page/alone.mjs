@@ -9,8 +9,9 @@ if (existsSync(to) && readdirSync(to).length) throw new Error(`${to} is not empt
 if (branch && (!branch.startsWith('pages/') || branch === 'pages/walk')) throw new Error(`${branch}: a page of its own goes on pages/<name>`);
 mkdirSync(join(to, 'people'), { recursive: true });
 const list = JSON.parse(readFileSync(join(made, 'places.json'), 'utf8')), place = list.places.find((p) => p.key === key), { joins, leg, ...own } = place;
+const heard = join(made, `sound-${key}.json`), shares = existsSync(heard) ? JSON.parse(readFileSync(heard, 'utf8')).clipsOf : null;
 for (const f of readdirSync(made)) if (statSync(join(made, f)).isFile() && !/^(talk|sound)-/.test(f) && !/\.jpg$/.test(f)) copyFileSync(join(made, f), join(to, f));
-for (const f of readdirSync(made)) if (f === `talk-${key}.json` || f === 'who.jpg' || f === place.picture || new RegExp(`^sound-${key}(-\\d+)?\\.json$`).test(f)) copyFileSync(join(made, f), join(to, f));
+for (const f of readdirSync(made)) if (f === `talk-${key}.json` || f === 'who.jpg' || f === place.picture || (shares && new RegExp(`^sound-${shares}-\\d+\\.json$`).test(f)) || new RegExp(`^sound-${key}(-\\d+)?\\.json$`).test(f)) copyFileSync(join(made, f), join(to, f));
 const PartMost = 939996, recut = (from, into) => {
   const text = readdirSync(from).filter((f) => f.endsWith('.json')).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => JSON.parse(readFileSync(join(from, f), 'utf8'))).join('');
   mkdirSync(into, { recursive: true });

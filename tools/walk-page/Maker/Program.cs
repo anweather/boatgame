@@ -27,7 +27,8 @@ public static partial class Program
     const float PlainShare = 0.045f, PlainLeast = 0.03f, PlainMost = 0.11f, PlainDrops = 0.7f;
     const float FarShare = 0.03f, FarLeast = 0.08f, FarMost = 0.16f, FarDrops = 1.6f;
     static readonly System.Text.RegularExpressions.Regex Leafy = new(@"^(kit\.leaf|kit\.dryleaf|stilt\.(young)?leaf|cone\.fern|salt\.(date|grey)palm|salt\.dryfrond)");
-    const float CellAcross = 24f, Beyond = 26f;
+    const float CellAcross = 24f, Beyond = 26f, RockThin = 26f, RockPlain = 0.16f, RockFar = 0.7f, RockAcross = 20f;
+    const string WornRock = "worn rock";
 
     static readonly Dictionary<string, int> lookOf = new();
     static readonly List<object> looks = new();
@@ -47,7 +48,7 @@ public static partial class Program
     }
 
     static readonly HashSet<int> glowing = new();
-    static bool shipped, inside, painted, slanted;
+    static bool shipped, inside, painted, slanted, slantedFar;
     static float villageThin = 1f;
 
     public static IEnumerable<PlaceGlow> GlowsOf => PlaceList.All.SelectMany(p => p.glows).Concat(ShipScene.Glows);
@@ -91,9 +92,49 @@ public static partial class Program
         HashSet<int> glows, leaves;
         lock (lookOf) (glows, leaves) = (new HashSet<int>(glowing), lookOf.Where(l => Leafy.IsMatch(l.Key)).Select(l => l.Value).ToHashSet());
         var plain = slanted ? Outside(near, plainDrops) : Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
-        var far = slanted ? plain : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
+        var far = slantedFar ? plain : slanted ? Outside(near, plainDrops * 2.6f) : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
+
+    static Soup[] Rocks(Soup whole)
+    {
+        var near = Near(whole, thin * RockThin);
+        var plain = Thinner.Thinned(near, 1f, RockPlain, RockPlain);
+        var far = Thinner.Thinned(plain, 1f, RockFar, RockFar);
+        return new[] { near, plain, far };
+    }
+
+    static IEnumerable<Part> Broken(Part p)
+    {
+        (int, int, int) Cell(Soup s, int t)
+        {
+            var m = (s.corners[s.triangles[t * 3]] + s.corners[s.triangles[t * 3 + 1]] + s.corners[s.triangles[t * 3 + 2]]) / 3f + p.corner;
+            return (Mathf.FloorToInt(m.x / RockAcross), Mathf.FloorToInt(m.y / 34f), Mathf.FloorToInt(m.z / RockAcross));
+        }
+        var made = new Dictionary<(int, int, int), Soup[]>();
+        for (int l = 0; l < 3; l++)
+        {
+            var s = p.levels[l];
+            var cells = Enumerable.Range(0, s.Triangles).Select(t => Cell(s, t)).ToArray();
+            var touched = new Dictionary<int, HashSet<(int, int, int)>>();
+            for (int k = 0; k < s.triangles.Count; k++)
+            {
+                if (!touched.TryGetValue(s.triangles[k], out var on)) touched[s.triangles[k]] = on = new HashSet<(int, int, int)>();
+                on.Add(cells[k / 3]);
+            }
+            for (int t = 0; t < s.Triangles; t++)
+                foreach (var cell in Enumerable.Range(0, 3).SelectMany(k => touched[s.triangles[t * 3 + k]]).Distinct())
+                {
+                    if (!made.TryGetValue(cell, out var levels)) made[cell] = levels = new[] { new Soup(), new Soup(), new Soup() };
+                    var from = p.corner - Middle(cell);
+                    levels[l].Add(s.corners[s.triangles[t * 3]] + from, s.corners[s.triangles[t * 3 + 1]] + from, s.corners[s.triangles[t * 3 + 2]] + from, s.looks[t], (byte)(s.kinds[t] | (cell == cells[t] ? 0 : Soup.Ghost)));
+                }
+        }
+        foreach (var (cell, levels) in made)
+            if (levels[0].kinds.Any(k => (k & Soup.Ghost) == 0)) yield return new Part { recipe = p.recipe, corner = Middle(cell), turn = Quaternion.identity, name = p.name, levels = levels };
+    }
+
+    static Vector3 Middle((int x, int y, int z) c) => new((c.x + 0.5f) * RockAcross, (c.y + 0.5f) * 34f, (c.z + 0.5f) * RockAcross);
 
     static Soup Outside(Soup near, float drops)
     {
@@ -149,6 +190,7 @@ public static partial class Program
         thinRooms = Said("rooms", 1f);
         plainDrops = Said("drops", PlainDrops);
         slanted = Said("slanted", 0f) > 0f;
+        slantedFar = Said("slanted", 0f) == 1f;
         var clock = Stopwatch.StartNew();
         void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
         string key = args[0], folder = args[1];
@@ -211,8 +253,11 @@ public static partial class Program
             }
             var s = SoupOf(m);
             if (p.fine && p.building) Roomed(s);
-            p.levels = Paint.Has(p.recipe) && p.also == null && painted ? Paint.Levels(p.recipe, p.mirrored, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f) : Levels(s, p.building, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));
+            if (p.recipe.type == WornRock) p.levels = Rocks(s);
+            else if (p.recipe.type.StartsWith("stirs ")) p.levels = new[] { s, s, s };
+            else p.levels = Paint.Has(p.recipe) && p.also == null && painted ? Paint.Levels(p.recipe, p.mirrored, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f) : Levels(s, p.building, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));
         });
+        parts = parts.SelectMany(p => p.recipe?.type == WornRock ? Broken(p) : new[] { p }).ToList();
         if (key == HomeHill)
             foreach (var p in parts)
             {
@@ -345,7 +390,7 @@ public static partial class Program
         {
             paint = Paint.Sheet(folder, lookOf, args.Where(a => a.StartsWith("borrow=")).Select(a => a.Substring(7))), feet = painted, gives = painted ? Paint.Gives(lookOf) : null, key, size = ground.Size, water = ground.Water, looks, shapes, late, far,
             parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
-            land = land.Said, coarse = coarse?.Said, ladders = shipped ? Ladders() : null, dry = shipped ? Dry() : null, lawn = inside ? Lawn() : null, vista, surf = place.surf?.Invoke().Select(l => new { l.wide, line = l.line.SelectMany(q => new[] { R(q.x), R(q.y) }).ToArray() }).ToArray(), flocks, when, peak, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
+            land = land.Said, coarse = coarse?.Said, ladders = shipped ? Ladders() : null, dry = shipped ? Dry() : null, lawn = inside ? Lawn() : null, vista, surf = place.surf?.Invoke().Select(l => new { l.wide, line = l.line.SelectMany(q => new[] { R(q.x), R(q.y) }).ToArray() }).ToArray(), flocks, when, peak, column = place.column is { } k ? A(k.at) : null, aloft = place.aloft, stirs = place.stirs?.Invoke().Select(m => new { part = parts.FindIndex(p => p.name == m.piece), m.kind, from = A(m.from), to = A(m.to), m.much, m.high }).Where(m => m.part >= 0).ToArray(), light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
         };
         File.WriteAllText(Path.Combine(folder, "facts.json"), JsonSerializer.Serialize(facts));
@@ -434,6 +479,15 @@ public static partial class Program
         foreach (var hour in new[] { PlaceHour.Noon, PlaceHour.Dusk })
             said[hour.ToString().ToLowerInvariant()] = (own ?? place.folk(hour)).Select(p => new { at = A(p.at), turn = R(p.turn), pose = p.pose.ToString(), tall = R(p.tall), p.number, p.old, cloth = p.cloth is { } c ? new[] { R(c.r), R(c.g), R(c.b) } : null }).ToArray();
         said["ways"] = place.Ways.Where(w => w.line.Length > 1).Select(w => new { w.name, w.half, line = w.line.SelectMany(v => new[] { R(v.x), R(v.y) }).ToArray() }).ToArray();
+        if (place.aloft)
+        {
+            said["heights"] = place.Heights.Where(w => w.line.Length > 1).Select(w => new { w.name, line = w.line.Select(A).ToArray() }).ToArray();
+            said["climbs"] = place.Plan.buildings.Where(b => b.kit != null).SelectMany(h =>
+            {
+                var (corner, turn) = place.stands(h, 0f);
+                return SettlementKinds.Make(h, CottageDress.Below(h, place.Ground.Height)).climbs.Select(c => new { name = h.household.name, line = c.treads.Select(t => A(corner + turn * t)).ToArray() });
+            }).ToArray();
+        }
         return said;
     }
 

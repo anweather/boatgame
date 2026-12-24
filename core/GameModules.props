@@ -735,6 +735,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceMoment.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlacePeople.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceSolids.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceStir.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/QuarterPieces.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/QuarterWear.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryCliff.cs"             Module="islandmaker" />
@@ -881,6 +882,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/RisingHome.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/SpotFinder.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/VillageRising.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/CrownParts.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/CrownRock.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakCrown.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakDrawn.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/CrownFolk.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakHome.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakKit.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakLife.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingWorks.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakPiecesOnTheLedges.cs"            Module="islandmaker" />

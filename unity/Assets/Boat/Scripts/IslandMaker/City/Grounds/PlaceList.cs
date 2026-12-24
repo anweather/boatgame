@@ -119,6 +119,8 @@ public sealed class MadePlace
     public float lostUnder = float.NegativeInfinity;
     public PlaceLift lift;
     public Vector3[] eyes;
+    public bool aloft;
+    public Func<IEnumerable<PlaceStir>> stirs;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -169,6 +171,7 @@ public static class PlaceList
         BoneLandingGround.Places,
         IslandHomePlaces.Places,
         NearVillageMade.Places,
+        PeakDrawn.Places,
         PeakHangingGround.Places,
     }.SelectMany(p => p).ToArray();
 

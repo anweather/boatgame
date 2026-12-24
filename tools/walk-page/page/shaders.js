@@ -842,6 +842,11 @@ void main() {
 }`,
 };
 
+export const vistaAloft = {
+  vert: vista.vert,
+  frag: vista.frag.replace('colour = toned(', 'float sunk = smoothstep(-450.0, -740.0, at.y + 60.0 * noise(at.xz / 90.0));\n  colour = toned(mix(').replace(', at));\n}', ', at), (skyLight(vec3(0.0, 1.0, 0.0)) * 0.85 + sunLight * 0.3) * 0.9, sunk));\n}'),
+};
+
 export const cast = {
   vert: `
 uniform mat4 seen;

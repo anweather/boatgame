@@ -1,6 +1,6 @@
 # The city above the clouds (`peak`)
 
-Proposed whole, for the owner; nothing of it is in the game's code yet. This page is the city's word for both its quarters: **the hanging side**, where one
+Proposed whole, for the owner; it is made for the walking page and not yet in the game. This page is the city's word for both its quarters: **the hanging side**, where one
 arrives (2,250 m, brief 309), and **the crown**, its pinnacles and its top (2,450 to 2,600 m, brief 310). Who builds the crown adds to this page and writes no second.
 
 ## What it is
@@ -65,6 +65,32 @@ in the grey, sees one's own hands, hears water. Then it is light above, then gol
 
 Above it all, by a ladder way and the ridge of the nets, the way goes on to the crown.
 
+## The crown
+
+Over the hanging side the mountain breaks into eight pinnacles with nothing between them but air and, of an evening, cloud. Here the Tied work the sky: they comb it, drink it,
+fly on it and read it. Each pinnacle is a quarter, and one can say what it does from what one hears on it.
+
+| The rock | Height | Who, and why there |
+|---|---|---|
+| **The Sill** | 2,508 m | where the ladder way comes up: the rope walk, the bridge mender, the toll woman, who asks for news and nothing else |
+| **The Needle** | 2,548 m | one house, the lamp keeper's, and a stair two feet wide wound round it. All ways cross here |
+| **The Looms** | 2,550 to 2,561 m | weavers: the longest wall in the sun, and a drop to hang long cloth down |
+| **The saddle** | 2,561 m | the only flat green, walled for the children, because this is where the wind comes through |
+| **The Byres** | 2,564 to 2,574 m | goats, on the broken side where nobody else can walk |
+| **The Combs** | 2,560 to 2,564 m | net keepers, on the edge the cloud strikes first |
+| **The Kites** | 2,554 m | the kite deck, out over the void where the wind is clean |
+| **The Bowl** | 2,600 m | the top: a round of water forty metres across and brimful, and the watchers' house, which has a roof and no walls |
+| **The Far Tooth** | 2,568 m | the larder, reached by a chair on a line, because of the goats |
+
+**What only the crown does.** At evening the bank swells up the weather side to the saddle and pours over it, slowly, like milk over a step. Work stops for it. The children are
+called in, one stands at the green's wall, and it goes by at one's knees and falls into the gap.
+
+**How the crown is held.** Round houses, because the wind has no corner to take hold of: a *nest* hangs half over the edge from two beams in the rock, as a swallow builds; a *tower*
+stands on dry stone with a boarded head tied down. A bridge is four ropes over two posts, and one can see each knot. It moves under one, and stops when one stops.
+
+**The way through it.** The Sill, the first bridge, the stair round the Needle, a bridge to the Looms, up the street to the green, the Byres, the last bridge, the step, and the water with
+the sky in it. The Combs, the Kites and the Far Tooth lie off that way, each at the end of its own rope.
+
 ## The heights both quarters share
 
 The clouds' top lies at about 1,550 m by day, swells to 1,900 at evening on the weather side, and sinks at night. The hanging side: 2,225 to 2,290 m. The crown: 2,450 to 2,600.
@@ -73,4 +99,4 @@ The evening is on the side of the Lip; the morning comes over the crown.
 ## The files
 
 [Questions for the owner](open-questions.md), with an answer to each. The quarter as built, its plan and its pictures:
-`docs/design/studies/city-from-ground/quarters/peak/`. Region, materials, furniture, people, goods and voice are written when the place stands.
+`docs/design/studies/city-from-ground/quarters/peak/`, and the crown's `docs/design/studies/city-from-ground/quarters/peak-crown/`. Region, materials, furniture, people, goods and voice are written when the place stands.

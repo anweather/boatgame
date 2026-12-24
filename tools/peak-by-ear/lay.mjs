@@ -1,4 +1,4 @@
-// Lays the peak's sounds where a place has them: sounds.json's names, spots.json's points and the made clips' own settings (docs/research/sound/peak.json) joined to one list as the walking page takes it, tools/walk-page/heard/<key>.json (peak, or the spots file's own `key`). Whoever builds the place hands over a spots file of their own; a name it lacks leaves its sounds out, and is said. Usage: node tools/peak-by-ear/lay.mjs [spots file].
+// Lays the peak's sounds where a place has them: sounds.json's names, spots.json's points and the made clips' own settings (docs/research/sound/peak.json) joined to one list as the walking page takes it, tools/walk-page/heard/<key>.json (peak, or the spots file's own `key`). Whoever builds the place hands over a spots file of their own; a name it lacks leaves its sounds out, and is said. A spots file with `clipsOf` (a key whose clips hear.mjs has packed) gets its page file at once and shares those clips. Usage: node tools/peak-by-ear/lay.mjs [spots file].
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,5 +35,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const k of Object.keys(list.clips)) if (!used.has(k)) delete list.clips[k];
   const rows = list.sounds.map((s) => `  ${JSON.stringify(s)}`).join(',\n'), clips = Object.entries(list.clips).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n');
   writeFileSync(join(root, 'tools/walk-page/heard', `${key}.json`), `{\n "seed": ${list.seed},\n "feet": ${JSON.stringify(list.feet)},\n "wind": ${JSON.stringify(list.wind)},\n "clips": {\n${clips}\n },\n "sounds": [\n${rows}\n ]\n}\n`);
+  if (spots.clipsOf) {
+    const page = join(root, 'tools/walk-page/page'), packed = read(join(page, `sound-${spots.clipsOf}.json`)), walks = packed.sounds.filter((s) => s.walks && !list.sounds.some((o) => o.walks === s.walks));
+    const lacking = Object.keys(list.clips).filter((k) => !packed.clips[k]);
+    if (lacking.length) throw new Error(`lay: ${spots.clipsOf} has no ${lacking.join(', ')}`);
+    writeFileSync(join(page, `sound-${key}.json`), JSON.stringify({ ...packed, town: key, clipsOf: spots.clipsOf, sounds: [...list.sounds, ...walks], wind: list.wind }));
+  }
   console.log(`lay: ${key}: ${list.sounds.length} sounds, ${Object.keys(list.clips).length} clips${lacks.length ? `; no place for ${[...new Set(lacks)].join(', ')}` : ''}`);
 }

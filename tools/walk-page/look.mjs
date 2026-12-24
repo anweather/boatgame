@@ -42,6 +42,7 @@ async function main() {
   const place = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.find((p) => p.key === key), views = JSON.parse(readFileSync(join(root, place.views), 'utf8')), kept = join(root, dirname(place.views));
   mkdirSync(folder, { recursive: true });
   const { page, said, close } = await opened(out, key, { size, phone: size[0] < 600 });
+  if (!start) await page.addStyleTag({ content: '#birds{display:none!important}' });
   if (said.length) console.log(`look: ${said.join('\n').slice(0, 3000)}`);
   console.log(`look: ${await page.textContent('#debug')}`);
   if (start) await page.screenshot({ path: join(folder, 'start.png'), timeout: 60000 });
@@ -53,20 +54,29 @@ async function main() {
         const h = Math.max(town.heightAt(p[0], p[2]), town.facts.water);
         return [p[0], h + p[1], p[2]];
       };
-      const eye = up(v.eye), to = up(v.at), way = to.map((c, i) => c - eye[i]), far = Math.hypot(...way);
+      const own = v.in ? town.facts.parts[town.facts.names.findIndex((n) => n.name === v.in)] : null, within = ([x, y, z]) => {
+        const s = 2 * own[5] * own[7], c = 1 - 2 * own[5] * own[5];
+        return [own[1] + x * c + z * s, own[2] + y, own[3] + z * c - x * s];
+      }, laid = own ? within : town.facts.aloft ? (p) => p : up;
+      const eye = laid(v.eye), to = laid(v.at), way = to.map((c, i) => c - eye[i]), far = Math.hypot(...way);
       w.state.held = { eye, way: way.map((c) => c / far), fov: innerHeight > innerWidth ? Math.max(v.fov, 76) : v.fov };
       w.state.t = w.state.want = t;
-      w.state.share = 1;
+      w.state.shared = v.shared ?? null;
+      w.state.share = 0.12;
       const turn = () => new Promise((r) => requestAnimationFrame(r));
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0, still = 0; i < 400 && still < 5; i++) {
         await turn();
-        if (i > 2 && !w.state.left && !w.drawn.opening) break;
+        still = i > 4 && !w.state.left && !w.drawn.opening ? still + 1 : 0;
       }
-      for (let i = 0; i < 6; i++) await turn();
+      for (let i = 0; i < 3; i++) await turn();
+      w.state.share = 1;
+      for (let i = 0; i < 2; i++) await turn();
       return { ...w.drawn.counted, left: w.state.left };
-    }, [v, at[v.light] ?? (v.light === 'morning' ? 0 : 0.5)]);
+    }, [v, v.t ?? at[v.light] ?? (v.light === 'morning' ? 0 : 0.5)]);
     const file = join(folder, `${v.file}.png`), other = ['', 'pictures', '..'].map((f) => join(kept, f, `${v.file}.jpg`)).find((f) => existsSync(f)) ?? '';
+    await page.evaluate(() => (window.walk.state.walking = false));
     await page.screenshot({ path: file, timeout: 60000 });
+    await page.evaluate(() => (window.walk.state.walking = true));
     if (!plain && existsSync(other)) execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\na=Image.open(sys.argv[1]).convert("RGB");b=Image.open(sys.argv[2]).convert("RGB");w=a.width;b=b.resize((w,int(b.height*w/b.width)));c=Image.new("RGB",(w,a.height+b.height+6));c.paste(a,(0,0));c.paste(b,(0,a.height+6));c.save(sys.argv[3],quality=88)', file, other, join(folder, `${v.file}-beside.jpg`)]);
     console.log(`look: ${v.file}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws`);
   }
