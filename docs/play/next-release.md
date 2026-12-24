@@ -65,7 +65,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *Out at sea*
 - Oars always make way, even against the wind, and boats sail faster.
-- Storms are discs of rain with an edge you can see and steer round, and a front comes with warnings. Whirlpools roar before they pull. The masthead glows before lightning strikes it.
+- Storms are discs of rain with an edge you can see and steer round, from tens of kilometres off until its torn base is over your mast, and a front comes with warnings. Whirlpools roar before they pull. The masthead glows before lightning strikes it.
 - The forest island has real cliffs and a waterfall, and now lies to the south-south-east of the dock. To the north-west is a valley island where grass fires run uphill, and far to the north a wall of ice.
 
 *Together, saves and the menu*
@@ -76,7 +76,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Installed with its own setup, the game now updates itself.
 
 **Known**
-- Starting takes a minute or more, longer the first time. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
+- Starting takes a minute or more, longest the first time: from the second start on, what the game worked out for the islands is read from files. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to: hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
 - The people of the second village do not answer a raised hand yet.
 - The big ship and the village sailing in her can also be reached from the menu's Debug page, for a look ahead.

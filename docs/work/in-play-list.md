@@ -73,6 +73,8 @@ The great storm over home, the ship on the slip, the Evening Door with its fall,
     Walk up to the village's people as they come near: nobody may be missing, plain past 45 m or half made for longer than a blink. The isle's fire (Debug page) as before. Quit: the log's last lines say `LONGEST FRAME`.
 15. **The sea near first (#1647):** the same sea from a deck in a gale, looking south and west: time it beside the build before (the PC and the Mac, four samples).
     Then the same with the sea hidden: only that says how much of the samples' cost the sea is; by the count it cannot be all of the Mac's 35 ms.
+16. **The second start (#1708):** the same build started twice, with nothing typed, on the PC and the Mac: from the click to the first step, both times. The rock and the woods are read from files the second time; without Unity home takes 13 s and then 7 on four cores. Take the files away: the third start is as the first, and the same stones stand.
+17. **A storm as one sails up to it (#1518):** make a storm (Debug page) and sail from 26 km to under it: one body all the way, no jump where the far one becomes the near one (about 14 km), a veil of rain, a torn base with folds. Time a frame at 26, 14, 5 km and under it.
 
 ## The round, in the order a crew would sail it
 
