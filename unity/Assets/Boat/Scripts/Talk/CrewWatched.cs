@@ -13,6 +13,8 @@ public static class CrewWatched
     public const int LongAway = 2;
     public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Brought = "brought", Door = "door", Swell = "swell", Ruin = "ruin", Ashore = "ashore", Roof = "roof", Roofs = "roofs", Quiet = "quiet", NoArrow = "noarrow", ResinHome = "resin", FlaxHome = "flax";
     public const string Sent = "parcel-sent", Parcel = "parcel", ParcelWet = "parcel-wet", ParcelLost = "parcel-lost";
+    public const string Lids = "lids";
+    public static readonly string[] BehindASwitch = { Lids };
     public static readonly string[] OfOne = { Sent, Parcel, ParcelWet, ParcelLost };
     public static readonly string[] Deeds = { Catch, Hut, Lamp, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Brought, Door, Swell, Ruin, Ashore, Roof, Roofs, Quiet, NoArrow, ResinHome, FlaxHome, Sent, Parcel, ParcelWet, ParcelLost };
     const string Out = "out", OutSailing = "out-sailing", OutInABoat = "out-in-a-boat", OutInAStorm = "out-in-a-storm";

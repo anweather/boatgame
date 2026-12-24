@@ -679,6 +679,12 @@
     <Compile Include="$(Game)Land/DockDeck.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Moulds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Torches.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LampLid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LampSeen.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/WinkLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/WinkAnswer.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LampForTheLate.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LidLampShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/BeachFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RaisedIslandMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/SkyOpenStepMade.cs" Link="Game/%(Filename)%(Extension)" />

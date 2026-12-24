@@ -23,6 +23,7 @@ public static class HeldStuffs
         LooseKind.Resin => (TouchStuff.Stone, 0.4f),
         LooseKind.Fish => (TouchStuff.Flesh, 1.3f),
         LooseKind.Torch => (TouchStuff.Oak, 0.6f),
+        LooseKind.LidLamp => (TouchStuff.Clay, 1.1f),
         LooseKind.Coconut => (TouchStuff.Oak, 1.5f),
         LooseKind.Hook or LooseKind.Oar => (TouchStuff.Oak, 3f),
         LooseKind.Log or LooseKind.Mast or LooseKind.Timber => (TouchStuff.Oak, 60f),

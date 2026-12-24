@@ -17,6 +17,7 @@ public interface ISharedWorld
     void Resin(long island, int tree, int hand, Vector3 at);
     void Haul(int id, bool take, Vector3 at);
     void Tow(int id, ulong boat);
+    void Wink(long told);
     void Scoop(Vector3 at);
     void Shelve(int mould, int place);
     void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw);
@@ -92,6 +93,7 @@ public sealed class Alone : ISharedWorld
     public void Resin(long island, int tree, int hand, Vector3 at) { }
     public void Haul(int id, bool take, Vector3 at) { }
     public void Tow(int id, ulong boat) { }
+    public void Wink(long told) { }
     public void Scoop(Vector3 at) { }
     public void Shelve(int mould, int place) { }
     public void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw) { }

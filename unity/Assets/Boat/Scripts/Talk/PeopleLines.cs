@@ -1190,6 +1190,7 @@ public static class PeopleLines
                 "once: There were two of us in that canoe. When he tells it, does he say two?",
                 "+strand-answer since once: He said he was right, and I was wrong? Then he is well.",
                 "+strand-answer since once: It was a log. I said log, he said whale, and that was forty years.",
+                "+lids evening night since once: We had a lamp each, with lids. What we said with them is nobody's business.",
                 "+near: You come from the other side. Is there an old man there, talking?",
                 "+back: Still afloat. Then somebody over there can tie.",
                 "+nosail: A mast is a tree that trusted somebody. Which knot was it?",

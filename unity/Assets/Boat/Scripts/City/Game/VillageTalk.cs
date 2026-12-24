@@ -185,6 +185,7 @@ public sealed class VillageTalk
             Stormed(now, round.WhenAt(now).evening);
         }
         else if (StormOverHome.On) talking.SeesTheStormOverHome(Pace.Settings, now);
+        if (LidLamps.On && alive.Number == LiveVillage.NearNumber) Book.DoneFirst(CrewWatched.Lids, round.WhenAt(now).evening);
         if (hearers.Count == 0 && talking.Open.Count == 0) return;
         var centre = World.Of(alive.middle);
         if (GameClock.Reached(nextSign))

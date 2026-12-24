@@ -345,6 +345,10 @@ Land/HeapShared.cs
 Land/HutInside.cs
 Land/HutPlan.cs
 Land/KitRoofs.cs
+Land/LampForTheLate.cs
+Land/LampLid.cs
+Land/LampSeen.cs
+Land/LidLampShape.cs
 Land/LooseGrips.cs
 Land/Moulds.cs
 Land/PalmStandLevels.cs
@@ -369,6 +373,8 @@ Land/VillageLights.cs
 Land/VillagePatchesPlan.cs
 Land/VillageStandInsPlan.cs
 Land/WaterCalls.cs
+Land/WinkAnswer.cs
+Land/WinkLine.cs
 LandPlan/BehindHills.cs
 LandPlan/BrokenCliffsSwitch.cs
 LandPlan/CaveField.cs

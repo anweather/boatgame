@@ -1657,6 +1657,10 @@
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/IslandPlantStandShapes.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/KitRoofs.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/LampForTheLate.cs"                               Module="land" />
+    <GameModuleFile Include="$(Game)Land/LampLid.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/LampSeen.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/LidLampShape.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
@@ -1711,6 +1715,8 @@
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/WaterCalls.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/WinkAnswer.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/WinkLine.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreFliers.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreGround.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeard.cs"                           Module="life" />
