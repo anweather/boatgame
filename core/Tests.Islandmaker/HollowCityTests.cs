@@ -109,7 +109,7 @@ public class HollowCityTests
         int rock = city.Value.rock.Max(p => Math.Max(p.near.at.Length, p.far.at.Length)), town = city.Value.cells.SelectMany(c => c.Near.Concat(c.Rooms)).Max(l => l.lot.shape.vertices.Count);
         TestContext.Out?.WriteLine($"the largest: {rock} corners of rock, {town} of town");
         Assert.Less(Math.Max(rock, town), CornersMost);
-        Assert.Less(city.Value.cells.Max(c => c.town.near.Length), 12, "looks of one sheen are laid together");
+        Assert.Less(city.Value.cells.Max(c => c.town.near.Length), 9 + TownMade.GrainedMost, "looks of one sheen are laid together");
         Assert.LessOrEqual(city.Value.looks.Count, TownLot.MostLooks);
     }
 
