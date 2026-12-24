@@ -38,6 +38,24 @@ public static class VisitorsTool
         return all;
     }
 
+    public const string IntoTheCave = "into-the-cave";
+
+    public static WaysVisitor[] InTheWays(int many, float seconds)
+    {
+        var ways = new HollowWays();
+        var city = WaysTryTool.City();
+        CityOpened.Open(ways, city);
+        var shape = WaysWalked.Shape(ways, WaysKeepTool.Made(ways).rock, city);
+        var begins = shape.Net.passages.SelectMany(p => p.points).Select(p => p.at + Vector3.up * 0.2f).Where(p => shape.Air(p.x, p.y + 0.9f, p.z) > 0.3f).ToArray();
+        var all = new WaysVisitor[many];
+        Parallel.For(0, many, i =>
+        {
+            all[i] = new WaysVisitor(shape, begins, i);
+            all[i].Goes(seconds);
+        });
+        return all;
+    }
+
     public static DeepKept Deep(string file)
     {
         if (!File.Exists(file)) DeepKept.Write(DeepTool.Make(_ => { }), file);
@@ -96,6 +114,14 @@ public static class VisitorsTool
         var clock = System.Diagnostics.Stopwatch.StartNew();
         if (args[1] == "again") return Again(args);
         if (args[1] == "look") return Look(args);
+        if (args[1] == IntoTheCave)
+        {
+            var gone = InTheWays(int.Parse(args[3]), float.Parse(args[4]) * 60f);
+            var told = $"{gone.SelectMany(v => v.been).Distinct().Count()} boxes of 1 m come to\n{Lines(gone.SelectMany(v => v.found))}";
+            File.WriteAllText(Path.Combine(args[2], args[1] + ".txt"), told);
+            Console.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s\n{told}");
+            return 0;
+        }
         if (args[1] == UnderTheSea) return Swims(args, clock);
         var city = VisitorsCity.Of(args[1], args[2]);
         Console.WriteLine($"{city.skin.Many} triangles, {city.spots.Count} spots, {city.ladders.Count} ladders, {clock.Elapsed.TotalSeconds:0.0} s");

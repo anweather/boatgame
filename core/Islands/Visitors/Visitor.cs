@@ -60,7 +60,13 @@ public sealed class Visitor
 
     float Any(float from, float to) => from + (float)dice.NextDouble() * (to - from);
 
-    Vector3 Somewhere() => city.spots[dice.Next(city.spots.Count)] + Vector3.up * 0.03f;
+    Vector3 Somewhere()
+    {
+        var to = city.start;
+        for (int i = 0; i < 40; i++)
+            if (mover.Stands(to = city.spots[dice.Next(city.spots.Count)])) break;
+        return to + Vector3.up * 0.03f;
+    }
 
     void Placed(Vector3 to)
     {

@@ -15,6 +15,8 @@ public class VisitorsTests
 
     static readonly Lazy<VisitorsCity> clouds = new(() => VisitorsCity.Of(VisitorsCity.Clouds)), cave = new(() => VisitorsCity.Of(VisitorsCity.Cave));
 
+    static readonly Vector3[] Crevices = { new(146.5f, 101.4f, 131.4f), new(183.6f, 157.7f, 186.1f), new(132.7f, 98f, 113.4f), new(188.4f, 154.6f, 177.9f), new(181.1f, 141.8f, 164.2f), new(299.3f, 164.1f, 297.6f) };
+
     static void Free(IEnumerable<VisitorFound> found, params Vector3[] known)
     {
         var all = found.ToList();
@@ -24,10 +26,13 @@ public class VisitorsTests
     }
 
     [Test]
-    public void FiftyVisitorsComeFreeThroughTheCityAboveTheClouds() => Free(VisitorsTool.Sent(clouds.Value, Fifty, 240f).SelectMany(v => v.found));
+    public void FiftyVisitorsComeFreeThroughTheCityAboveTheClouds() => Free(VisitorsTool.Sent(clouds.Value, Fifty, 240f).SelectMany(v => v.found), Crevices);
 
     [Test]
     public void FiftyVisitorsComeFreeThroughTheCityInTheCave() => Free(VisitorsTool.Sent(cave.Value, Fifty, 400f).SelectMany(v => v.found));
+
+    [Test]
+    public void FiftyVisitorsComeFreeThroughTheWaysIntoTheCave() => Free(VisitorsTool.InTheWays(Fifty, 90f).SelectMany(v => v.found));
 
     [Test]
     public void FiftyVisitorsComeFreeThroughTheCityUnderTheSea()

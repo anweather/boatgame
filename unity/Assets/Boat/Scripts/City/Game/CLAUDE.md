@@ -263,3 +263,5 @@ cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everythi
   ribbon and drops. The body under it is `Play/SailorWing.cs`.
 - **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Islandmaker/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
   (`BENCH_WING=x,y,z,heading,bank,nose,runs,wet`, scene `peak-whole`). What is to be looked at in Unity: `docs/design/studies/334-a-wing-of-sailcloth/in-the-game/README.md`.
+
+Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.cs`, on the last of `HollowPlan.Ways` they stood on. Crowds of clumsy visitors walk the three cities without Unity (`core/Islands/Visitors/`, `VisitorsTests`; `docs/design/studies/a-thousand-visitors/`): run the test after changing what a body meets there.
