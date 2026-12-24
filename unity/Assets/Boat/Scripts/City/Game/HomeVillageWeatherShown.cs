@@ -113,6 +113,27 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         else if (boats.Count > 0) Ashore();
     }
 
+    bool aside;
+
+    public void StandsAside(bool on)
+    {
+        if (aside == on) return;
+        aside = on;
+        enabled = !on;
+        foreach (var s in stands.Values) Shows(s.drawn, !on);
+        foreach (var b in boats.Values) Shows(b.drawn, !on);
+        foreach (var j in joined) Shows(j, !on && !apart);
+        Shows(lid, false);
+        Shows(ashes, false);
+        Village.Lid = 0f;
+        Village.InFog = false;
+    }
+
+    static void Shows(Transform t, bool on)
+    {
+        if (t != null) t.gameObject.SetActive(on);
+    }
+
     void Joined(bool all)
     {
         apart = !all;

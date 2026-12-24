@@ -118,6 +118,7 @@ public partial class PauseMenu
         SongKept.Loaded = save.song;
         NewHomeKept.Loaded = save.newHome;
         AboardKept.Loaded = save.carried;
+        RuinKept.Loaded = save.ruin;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");

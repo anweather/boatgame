@@ -54,6 +54,7 @@ public partial class PauseMenu
                 song = SongKept.Saved,
                 newHome = NewHomeKept.Saved,
                 carried = AboardKept.Saved,
+                ruin = RuinKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)

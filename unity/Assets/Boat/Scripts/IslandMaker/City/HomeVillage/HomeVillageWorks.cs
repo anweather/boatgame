@@ -10,16 +10,21 @@ public sealed class HomeVillageWorks : VillageLayer
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
     public static bool Traded;
+    readonly IReadOnlyList<HomeShore> shore;
 
     readonly HomeStorm storm;
     int lamps;
     public const int LampsOut = 16;
 
-    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm) : base(plan) => this.storm = storm ?? HomeStorm.Calm;
-
-    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null)
+    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm, IReadOnlyList<HomeShore> shore = null) : base(plan)
     {
-        var w = new HomeVillageWorks(plan, storm);
+        this.storm = storm ?? HomeStorm.Calm;
+        this.shore = shore ?? plan.shore;
+    }
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null, IReadOnlyList<HomeShore> shore = null)
+    {
+        var w = new HomeVillageWorks(plan, storm, shore);
         w.Lay();
         return w.all;
     }
@@ -391,7 +396,7 @@ public sealed class HomeVillageWorks : VillageLayer
     void Shore()
     {
         int racks = 0;
-        foreach (var s in plan.shore)
+        foreach (var s in shore)
         {
             if (storm.Any && s.kind == HomeShoreKind.Canoe) continue;
             var r = New(s.name);

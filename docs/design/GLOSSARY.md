@@ -2077,6 +2077,11 @@ and the sailing word follows once in brackets.
   storm let into the **home waters**. The **carrying** is taking the village's people, and what they save, to the new
   home in the ship.
 
+**The morning after**, **what lies** and **the lee**
+: Of the **ruining storm** (S10). **The morning after** is home from first light, when its people come down. **What lies** is
+  every torn thing about the village: each came from a house one knew, and lies where the wind or the sea left it. **The
+  lee** is the place behind the hill where all twenty-four sit out the wind.
+
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of
   the village's dock in every game (B39). Carried to a raft with a broken
