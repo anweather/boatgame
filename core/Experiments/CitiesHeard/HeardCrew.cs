@@ -10,6 +10,7 @@ public sealed class HeardTold
     public string crew;
     public double ordered = double.NaN, afloat = double.NaN, away;
     public int shores, worth, evenings, homecomings;
+    public float endsKm;
     public string[] thing = new string[3];
     public double[] km = new double[3], first = { double.NaN, double.NaN, double.NaN }, noticed = { double.NaN, double.NaN, double.NaN }, half = { double.NaN, double.NaN, double.NaN }, sailed = { double.NaN, double.NaN, double.NaN }, went = { double.NaN, double.NaN, double.NaN }, inSight = { double.NaN, double.NaN, double.NaN }, arrived = { double.NaN, double.NaN, double.NaN }, home = { double.NaN, double.NaN, double.NaN };
     public int[] times = new int[3], tries = new int[3], leans = new int[3];
@@ -18,14 +19,14 @@ public sealed class HeardTold
 
 public sealed partial class EveningCrew
 {
-    const float Cone = 25f, SteersOff = 5f, HopKm = 20f, GoesBackKm = 30f, GivesUpKm = 90f,  CloudHides = 0.55f, SmokeWind = 1.5f;
-    const int MostLeans = 6;
+    const float Cone = 25f, SteersOff = 5f, HopKm = 20f, GoesBackKm = 30f, GivesUpKm = 90f, StarKm = 140f,  CloudHides = 0.55f, SmokeWind = 1.5f;
+    const int MostLeans = 6, SeenOften = 6;
     const double Stays = 40 * 60.0, Between = 90 * 60.0;
 
     public CityHeard[] signs;
     public HeardSea heardSea;
     public HeardTold ear;
-    public bool shy;
+    public bool shy, deaf, waitsForTheShip, toldWithTheShip;
     readonly int[] lastTime = { -1, -1, -1 };
     readonly double[] triedAt = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
     readonly WeatherCells.Systems own = new();
@@ -62,7 +63,7 @@ public sealed partial class EveningCrew
                 ear.half[c] = played;
                 marks[c] = h;
                 New("half way", $"{h.thing}");
-                HeardSays(c, $"on {sea.Of(at).name}: {CityHeardWords.Say(h, Array.IndexOf(signs[c].onTheWay, h))}");
+                HeardSays(c, $"on {sea.Of(at).name}: {CityHeardWords.Say(h, Array.IndexOf(signs[c].onTheWay, h), true)}");
             }
         }
     }
@@ -86,7 +87,7 @@ public sealed partial class EveningCrew
         {
             ear.first[c] = played;
             New("half way", $"{s.thing}");
-            HeardSays(c, star ? "a low star that does not go round with the others" : CityHeardWords.Say(s, 0));
+            HeardSays(c, star ? "a low star that does not go round with the others" : CityHeardWords.Say(s, 0, false));
         }
         if (ear.times[c] >= NoticesAfter && double.IsNaN(ear.noticed[c])) ear.noticed[c] = played;
     }
@@ -99,7 +100,7 @@ public sealed partial class EveningCrew
         Say(text);
     }
 
-    bool Asks(int c) => double.IsNaN(ear.arrived[c]) && ear.tries[c] < 2 && played - triedAt[c] >= Between;
+    bool Asks(int c) => !deaf && (boat == AskBoat.Ship || !waitsForTheShip && !(toldWithTheShip && signs[c].atHome.thing != HeardAs.LowStar)) && double.IsNaN(ear.arrived[c]) && ear.tries[c] < 2 && played - triedAt[c] >= Between;
 
     int WouldSail()
     {
@@ -127,14 +128,23 @@ public sealed partial class EveningCrew
         return null;
     }
 
-    partial void WantsToGo(ref bool wonders) => wonders = WouldSail() >= 0 || SinceNew >= Patience && Leans(out _) != null;
+    bool StraightAtTheStar => signs != null && !shy && boat == AskBoat.Ship && signs[0].atHome.thing == HeardAs.LowStar && Asks(0) && ear.tries[0] == 0 && !double.IsNaN(ear.noticed[0]) && (temper.name == "wandering" || temper.name == "careful" && ear.times[0] >= SeenOften);
+
+    partial void WantsToGo(ref bool wonders) => wonders = WouldSail() >= 0 || SinceNew >= Patience && StraightAtTheStar || SinceNew >= Patience && Leans(out _) != null;
 
     partial void Follows(ref bool gone)
     {
         int c = WouldSail();
         if (c < 0)
         {
-            if (SinceNew < Patience || Leans(out c) is not { } next) return;
+            if (SinceNew < Patience) return;
+            if (StraightAtTheStar)
+            {
+                gone = true;
+                GoesTo(0);
+                return;
+            }
+            if (Leans(out c) is not { } next) return;
             ear.leans[c]++;
             leant = c + 1;
             if (double.IsNaN(ear.went[c])) ear.went[c] = played;
@@ -143,6 +153,11 @@ public sealed partial class EveningCrew
             return;
         }
         gone = true;
+        GoesTo(c);
+    }
+
+    void GoesTo(int c)
+    {
         ear.tries[c]++;
         if (double.IsNaN(ear.sailed[c])) ear.sailed[c] = played;
         double began = played;
@@ -155,9 +170,10 @@ public sealed partial class EveningCrew
 
     void SailsByTheMark(int c)
     {
-        if (at != marks[c].isle && !Go((int)marks[c].isle)) return;
-        HeardSays(c, "they sail by the mark");
-        SailsOut(marks[c].toward + SteersBy(c), GivesUpKm, c);
+        if (marks[c] != null && at != marks[c].isle && !Go((int)marks[c].isle)) return;
+        HeardSays(c, marks[c] != null ? "they sail by the mark" : "they sail straight at the star");
+        float toward = marks[c]?.toward ?? CitiesHeard.Bearing(World.Offset(World.Wrap(pos), signs[c].at));
+        SailsOut(toward + SteersBy(c), marks[c] != null ? GivesUpKm : StarKm, c);
         if (InSight(c)) Arrives(c);
         else
         {
@@ -237,6 +253,7 @@ if (away > CitiesHeard.SeenKm(signs[c].city, Hour) * 1000f) return false;
     public void Told()
     {
         ear.shores = sea.visited.Count;
+        ear.endsKm = World.Distance(World.Wrap(pos), World.HomeCentre) / 1000f;
         ear.ordered = e.orderedAt;
         ear.afloat = e.shipAt;
     }

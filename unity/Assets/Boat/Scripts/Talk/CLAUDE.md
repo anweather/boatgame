@@ -116,6 +116,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   (eight bearings by the sunrise, the sunset and the noon sun), `Past` (a nearer island within `pastDegrees` 12 of the
   way, the seamark) and `Sail` (days in the slowest boat that can reach it, `AskPace.SlowestThatCan`, a game day being
   20 minutes of play).
+- **`CityHeardWords.Say(sign, turn)`** (`-hear-of-the-cities`): somebody's own wrong opinion of a far city's first sign; it reaches the talk through `KnownHere.Whose`.
 - **`Tales.Next(places, boat, reachKm, hour, settings)`** (`-somebody-knows`; `../Crossing/`, `docs/research/second-evenings/`): the nearest shore the
   crew has not walked, outside the stormy seas, with the sign it shows at that hour. `TaleWords.Say` puts it in a people's own words (`shore`, `shoreWaits`
   and `shoreEcho` in each city's `voice.json`; two sentences at most): the way in hands, a fist at arm's length, from where the sun comes up, stands or goes

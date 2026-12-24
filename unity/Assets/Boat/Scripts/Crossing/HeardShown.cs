@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The first signs of the three far cities in the sailing world (-hear-of-the-cities; HeardPlaced, HeardShapes, HeardStar): the low star from dusk to midnight where the round world, the clouds and the air let it be seen; the fish and the net on home's beach by the dock, one day in four each, from first light to dusk; on each half-way island its mark by the view and the thing in use there near the landing; the ribs that stand on the reef's line in. What people say of them goes through KnownHere (Heard). Everything is worked out by each machine alike from the world's seed and clock, so nothing is sent.
+// The first signs of the three far cities in the sailing world (-hear-of-the-cities; HeardPlaced, HeardShapes, HeardStar): the low star from dusk to midnight where the round world, the clouds and the air let it be seen; the fish and the net on home's beach by the dock, one day in four each, from first light to dusk; on each half-way island its mark by the view and the thing in use there near the landing; the ribs that stand on the reef's line in. What people say of them goes through KnownHere (Whose, after the canoe's own words). Everything is worked out by each machine alike from the world's seed and clock, so nothing is sent.
 public sealed class HeardShown : MonoBehaviour
 {
     public const float LooksEvery = 1f, ShownFrom = 2400f, HomeWithin = 900f, IsleWithin = 700f, BesideTheDock = 7f, CloudHides = 0.55f, Fades = 4f;
@@ -29,11 +29,8 @@ public sealed class HeardShown : MonoBehaviour
         new GameObject("Heard of the cities").AddComponent<HeardShown>();
     }
 
-    void OnEnable() => KnownHere.Heard = Says;
-
     void OnDestroy()
     {
-        if (KnownHere.Heard == Says) KnownHere.Heard = null;
         if (cards != null) Destroy(cards);
         if (material != null) Destroy(material);
     }
@@ -50,10 +47,10 @@ public sealed class HeardShown : MonoBehaviour
         bool home = World.Distance(world, World.HomeCentre) < HomeWithin;
         foreach (var c in placed.cities)
         {
-            if (home && (HangsNow(c) || c.atHome.thing == HeardAs.LowStar && c.atHome.Shows(Hour) && clear > 0.5f)) return CityHeardWords.Say(c.atHome, Day);
+            if (home && (HangsNow(c) || c.atHome.thing == HeardAs.LowStar && c.atHome.Shows(Hour) && clear > 0.5f)) return CityHeardWords.Say(c.atHome, Day, CrewChart.Slowest() == AskBoat.Ship);
             if (home) continue;
             for (int k = 0; k < c.onTheWay.Length; k++)
-                if (World.Distance(world, c.onTheWay[k].at) < IsleWithin) return CityHeardWords.Say(c.onTheWay[k], k + Day);
+                if (World.Distance(world, c.onTheWay[k].at) < IsleWithin) return CityHeardWords.Say(c.onTheWay[k], k + Day, true);
         }
         return null;
     }
@@ -93,6 +90,8 @@ public sealed class HeardShown : MonoBehaviour
             return;
         }
         placed = laying.Result;
+        var before = KnownHere.Whose;
+        KnownHere.Whose = at => before?.Invoke(at) ?? Says(at);
         foreach (var c in placed.cities) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "HEARD {0} at {1:0},{2:0}: {3}; half way {4}; in by {5:0} degrees", c.city, c.at.x, c.at.y, c.atHome.thing, c.onTheWay.Length, c.inSight.toward));
     }
 

@@ -1,4 +1,4 @@
-// How a crew first hears of the three cities nobody has seen, played by the crews of the second evening for ten evenings (30 hours): `worlds <from> <to> <every>` lays each seed's whole sea into the cache; `places <from> <to>` prints where the cities and their signs are; `play <folder> <from> <to> <every> [without|signs|near|shy; near has the cities 45 to 65 km from home, shy a crew half as curious]` plays six crews a world and keeps a file a world; `told <folder> [sets]` sets the kept crews side by side; `story <folder> <set> <seed> <crew> <players>` prints one crew's.
+// How a crew first hears of the three cities nobody has seen, played by the crews of the second evening for ten evenings (30 hours): `worlds <from> <to> <every>` lays each seed's whole sea into the cache; `places <from> <to>` prints where the cities and their signs are; `play <folder> <from> <to> <every> [without|signs|near|shy; near has the cities 45 to 65 km from home, shy a crew half as curious, deaf one that meets the signs and never acts on them, patient and near-patient one that acts on them only with the ship, mended and near-mended the game's own rule: where the water comes from is said only once the ship floats]` plays six crews a world and keeps a file a world; `told <folder> [sets]` sets the kept crews side by side; `story <folder> <set> <seed> <crew> <players>` prints one crew's.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,10 +26,7 @@ public static class Program
         {
             case "worlds":
                 for (int seed = Arg(1, 1); seed <= Arg(2, 20); seed += Arg(3, 1))
-                {
-                    var began = DateTime.UtcNow;
-                    Console.WriteLine($"{seed}: {EveningWorld.Of(seed).isles.Count} islands in {(DateTime.UtcNow - began).TotalSeconds:0} s");
-                }
+                    Console.WriteLine($"{seed}: {EveningWorld.Of(seed).isles.Count} islands");
                 break;
             case "places":
                 for (int seed = Arg(1, 1); seed <= Arg(2, 20); seed++) Places(seed);
@@ -80,6 +77,16 @@ public static class Program
 
     static string FileOf(string folder, string set, int seed) => Path.Combine(folder, $"{set}-{seed}.json");
 
+    static EveningWeather read;
+
+    static EveningWeather WeatherOf(int seed)
+    {
+        if (read != null && read.seed == seed) return read;
+        var pace = PaceSettings.Default;
+        pace[Fog.FogDays] = 0f;
+        return read = new EveningWeather(seed, pace);
+    }
+
     static void Play(string folder, int seed, string set)
     {
         Directory.CreateDirectory(folder);
@@ -87,17 +94,15 @@ public static class Program
         if (File.Exists(file)) return;
         var world = EveningWorld.Of(seed);
         if (world.city < 0) return;
-        var pace = PaceSettings.Default;
-        pace[Fog.FogDays] = 0f;
-        var weather = new EveningWeather(seed, pace);
+        var weather = WeatherOf(seed);
         var sea = SeaOf(world);
-        var signs = SignsOf(sea, set == "near");
+        var signs = SignsOf(sea, set.StartsWith("near"));
         var rules = new WayRules { name = set, game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = WayRules.Tried[23].rules, playsOn = true, tales = true, halfWay = true, gift = true, trust = true };
         var all = new List<HeardTold>();
         foreach (var t in Temper.All)
             foreach (int n in new[] { 2, 1 })
             {
-                var crew = new EveningCrew(world, weather, t, n, rules.rules) { signs = set == "without" ? null : signs, heardSea = sea, shy = set == "shy", ear = new HeardTold { seed = seed, crew = t.name, players = n } };
+                var crew = new EveningCrew(world, weather, t, n, rules.rules) { signs = set == "without" ? null : signs, heardSea = sea, shy = set == "shy", deaf = set == "deaf", waitsForTheShip = set.EndsWith("patient"), toldWithTheShip = set.EndsWith("mended"), ear = new HeardTold { seed = seed, crew = t.name, players = n } };
                 for (int c = 0; c < 3; c++)
                 {
                     crew.ear.thing[c] = $"{signs[c].atHome.thing}";
@@ -119,6 +124,10 @@ public static class Program
         var v = all.Where(x => !double.IsNaN(x)).OrderBy(x => x).ToArray();
         return v.Length == 0 ? "-" : $"{v[v.Length / 2] / by:0.0}";
     }
+
+    const double TooLong = 10 * 3600.0, TwoHours = 7200.0;
+
+    static bool Late(HeardTold was, HeardTold now) => !double.IsNaN(was.afloat) && !(now.afloat <= was.afloat + TwoHours);
 
     static int Has(IEnumerable<double> v) => v.Count(x => !double.IsNaN(x));
 
@@ -143,7 +152,8 @@ public static class Program
             var pairs = all.Select(h => (h, was: plain.FirstOrDefault(p => p.seed == h.seed && p.crew == h.crew && p.players == h.players))).Where(p => p.was != null).ToList();
             int lost = pairs.Count(p => !double.IsNaN(p.was.afloat) && double.IsNaN(p.h.afloat)), later = pairs.Count(p => p.h.afloat > p.was.afloat + 3600.0), sooner = pairs.Count(p => p.h.afloat < p.was.afloat - 3600.0);
 int gone = pairs.Count(p => p.was.homecomings > 0 && p.h.homecomings == 0), off = pairs.Count(p => !double.IsNaN(p.was.afloat) && !(p.h.afloat <= p.was.afloat + 7200.0) || p.was.homecomings > 0 && p.h.homecomings == 0);
-            Console.WriteLine($"the story's road: {lost} crews have no ship who had one without the signs, {later} have her over an hour later, {sooner} over an hour sooner; {gone} never came home again after the ship and did without the signs (homecomings after the ship: {all.Average(h => (double)h.homecomings):0.0}, without {plain.Average(h => (double)h.homecomings):0.0}); off the road in all (no ship or over two hours later, or never home again): {off} of {pairs.Count}");
+            int late = pairs.Count(p => Late(p.was, p.h)), long_ = pairs.Count(p => p.h.away > TooLong), either = pairs.Count(p => Late(p.was, p.h) || p.h.away > TooLong);
+            Console.WriteLine($"the story's road: {lost} crews have no ship who had one without the signs, {later} have her over an hour later, {sooner} over an hour sooner; off the road: {late} with no ship or over two hours late, {long_} over ten hours away looking, {either} of {pairs.Count} in all; at the end {all.Count(h => h.endsKm > 70f)} are over 70 km from home, without the signs {plain.Count(h => h.endsKm > 70f)} of {plain.Count}");
         }
     }
 }

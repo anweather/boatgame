@@ -1,6 +1,8 @@
-// What people say of the first signs of the three cities (Goals' CitiesHeard), at home and on the island half way: each somebody's own opinion, and each of them wrong or only half of it. Nobody names a city, says that there is one, or tells the crew to go; {c} is where the water runs from at the place the net lay, by the sun, which is a fisher's own business and the only way that is ever told. Two short sentences at most, as everybody speaks. Within sight of a city nobody is there to speak.
+// What people say of the first signs of the three cities (Goals' CitiesHeard), at home and on the island half way: each somebody's own opinion, and each of them wrong or only half of it. Nobody names a city, says that there is one, or tells the crew to go; {c} is where the water runs from at the place the net lay, by the sun, which is a fisher's own business and the only way that is ever told; said only once the crew's ship floats, for crews who went after it by raft lost hours of their ship (docs/design/studies/how-one-hears-of-the-cities/). Two short sentences at most, as everybody speaks. Within sight of a city nobody is there to speak.
 public static class CityHeardWords
 {
+    const string Way = "{c}";
+
     static readonly string[] star =
     {
         "That low one is a ship at anchor. A lazy one.",
@@ -69,10 +71,11 @@ public static class CityHeardWords
         _ => none,
     };
 
-    public static string Say(HeardSign sign, int turn)
+    public static string Say(HeardSign sign, int turn, bool shipFloats)
     {
         var said = Of(sign.thing);
         if (said.Length == 0) return null;
-        return said[(turn % said.Length + said.Length) % said.Length].Replace("{c}", From(sign.runsFrom));
+        int lines = shipFloats || !said[said.Length - 1].Contains(Way) ? said.Length : said.Length - 1;
+        return said[(turn % lines + lines) % lines].Replace(Way, From(sign.runsFrom));
     }
 }

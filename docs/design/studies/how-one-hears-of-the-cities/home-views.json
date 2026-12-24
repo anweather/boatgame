@@ -75,39 +75,39 @@
    "name": "2-eyeless-fish",
    "key": "home-village",
    "eye": [
-    1322.2,
-    2.4,
-    872.72
+    1320.6,
+    1.6,
+    870.6
    ],
    "at": [
-    1318.6,
-    2,
-    872
+    1318.4,
+    1.2,
+    870.2
    ],
-   "fov": 50,
+   "fov": 52,
    "light": "low-sun",
    "hour": "noon",
    "reach": 300,
-   "trade": "heard:EyelessFish:1318.4/1.1/872/80"
+   "trade": "heard:EyelessFish:1318.2/1.0/870/85"
   },
   {
    "name": "3-strange-knot",
    "key": "home-village",
    "eye": [
-    1322.2,
-    2.4,
-    872.72
+    1320.6,
+    1.6,
+    870.6
    ],
    "at": [
-    1318.6,
-    2,
-    872
+    1318.4,
+    1.2,
+    870.2
    ],
-   "fov": 60,
+   "fov": 66,
    "light": "noon",
    "hour": "noon",
    "reach": 300,
-   "trade": "heard:StrangeKnot:1318.2/1.1/872/80"
+   "trade": "heard:StrangeKnot:1318.2/1.0/870/85"
   }
  ]
 }

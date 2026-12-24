@@ -27,6 +27,11 @@
 5. **The six** (`HalfWayShown`, `HalfWayShapes`, `SealsAt`, `SeaBirds`): seals, a mast, a cask, a canoe, gulls; the sixth, a whale, is
    the whales' own and only with `-whales` (on with `-all-new`). The cask gives a length of cloth (`LooseKind.Cloth`), a third of a sail. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
 
+6. **The first signs of the three far cities** (`-hear-of-the-cities`, off; `docs/design/studies/how-one-hears-of-the-cities/`): `HeardPlaced` works them out once on a low worker by the rule (`../Goals/CitiesHeard`,
+   `FarPlaces`), `HeardShown` lays them (`HeardShapes`: the fish and the net by home's dock, the marks and what is in use half way, the ribs on the reef; `HeardStar`: the low star, by the shore signs' shader).
+   Nothing is sent or saved: it is a sum of the seed and the clock. No city stands at those places yet; who raises one hands its place to `CitiesHeard.Of` and the signs follow. The words: `../Talk/CityHeardWords`.
+   Tests: `HeardPlacedTests` here, `CitiesHeardTests` (Goals), `CityHeardWordsTests` (Islandmaker). The log: `HEARD ...`.
+
 ## Gotchas
 
 - Both players must start with the same switches, `-whales` too: the keeper's chooses.

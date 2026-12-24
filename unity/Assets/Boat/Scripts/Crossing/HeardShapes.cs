@@ -18,21 +18,25 @@ public static class HeardShapes
 
     static void Fish(Grown g, Vector3 tail, float long_, float deep, string side, string belly, string fin, bool eyes)
     {
-        (float down, float wide, float thick)[] rings = { (0.13f, 0.12f, 0.1f), (0.24f, 0.3f, 0.24f), (0.42f, 0.74f, 0.55f), (0.6f, 1f, 0.72f), (0.76f, 0.94f, 0.72f), (0.89f, 0.66f, 0.56f), (0.97f, 0.34f, 0.32f), (1f, 0.06f, 0.06f) };
-        g.Sheet(14, rings.Length - 1, (i, j) => tail + P(Mathf.Sin(Round * i / 14f) * rings[j].wide * deep * 0.5f, -rings[j].down * long_, Mathf.Cos(Round * i / 14f) * rings[j].thick * deep * 0.3f), (i, _) => i is > 1 and < 5 ? belly : side, true);
-        foreach (bool turned in new[] { false, true })
+        (float down, float wide, float thick)[] rings = { (0.17f, 0.15f, 0.12f), (0.24f, 0.22f, 0.2f), (0.38f, 0.6f, 0.46f), (0.54f, 0.94f, 0.7f), (0.68f, 1f, 0.76f), (0.8f, 0.9f, 0.74f), (0.9f, 0.68f, 0.62f), (0.97f, 0.42f, 0.42f), (1f, 0.12f, 0.12f) };
+        g.Sheet(16, rings.Length - 1, (i, j) => tail + P(Mathf.Sin(Round * i / 16f) * rings[j].wide * deep * 0.5f, -rings[j].down * long_, Mathf.Cos(Round * i / 16f) * rings[j].thick * deep * 0.3f), (i, _) => i is > 1 and < 6 ? belly : side, true);
+        void Fin(System.Func<float, Vector3> root, System.Func<float, Vector3> edge, int rays)
         {
-            float off = turned ? -0.003f : 0.003f;
-            foreach (float s in new[] { -1f, 1f })
-                g.Sheet(1, 2, (i, j) => tail + P(s * (i == 0 ? 0.02f : 0.36f) * deep * (1f - 0.3f * j), -long_ * (0.17f - 0.15f * (i == 0 ? 0f : 1f) * (1f - j * 0.5f)) + j * 0.012f, off), (_, _) => fin, false, turned == s > 0f);
-            g.Sheet(4, 1, (i, j) => tail + P(-deep * (0.42f + (j == 0 ? 0f : 0.24f * Mathf.Sin(Mathf.PI * (i + 0.6f) / 5f))), -long_ * (0.4f + 0.09f * i), off), (_, _) => fin, false, turned);
+            foreach (bool turned in new[] { false, true })
+                g.Sheet(rays, 1, (i, j) => tail + (j == 0 ? root(i / (float)rays) : edge(i / (float)rays)) + P(0f, 0f, turned ? -0.002f : 0.002f), (_, _) => fin, false, turned);
         }
-        if (!eyes) return;
+        Fin(t => P((t - 0.5f) * 0.14f * deep, -0.18f * long_, 0f), t => P((t - 0.5f) * 1.25f * deep, (-0.01f - 0.09f * (1f - Mathf.Abs(2f * t - 1f))) * long_, 0f), 6);
+        Fin(t => P(-deep * (0.24f + 0.24f * Mathf.Sin(Mathf.PI * t)), -long_ * (0.36f + 0.42f * t), 0f), t => P(-deep * (0.32f + 0.52f * Mathf.Sin(Mathf.PI * (0.12f + 0.8f * t))), -long_ * (0.3f + 0.42f * t), 0f), 7);
+        Fin(t => P(deep * (0.2f + 0.14f * t), -long_ * (0.36f + 0.16f * t), 0f), t => P(deep * (0.42f + 0.24f * t), -long_ * (0.31f + 0.13f * t), 0f), 4);
         foreach (float s in new[] { -1f, 1f })
         {
-            var eye = tail + P(-0.06f * deep, -long_ * 0.89f, s * 0.165f * deep);
-            g.Tube(new[] { eye, eye + P(0f, 0f, s * 0.006f) }, _ => 0.045f * deep + 0.004f, 8, (_, _) => CityLooks.LappedWhite);
-            g.Tube(new[] { eye + P(0f, 0f, s * 0.005f), eye + P(0f, 0f, s * 0.011f) }, _ => 0.026f * deep + 0.002f, 8, (_, _) => CityLooks.BlackGlass);
+            Vector3 On(float x, float down, float out_) => tail + P(x * deep, -down * long_, s * out_ * deep);
+            g.Tube(Enumerable.Range(0, 9).Select(k => On(-0.3f + 0.075f * k, 0.765f - 0.035f * Mathf.Sin(Mathf.PI * k / 8f), 0.215f - 0.13f * Mathf.Pow(Mathf.Abs(k - 4f) / 4f, 2.2f))).ToArray(), _ => 0.014f * deep + 0.001f, 5, (_, _) => eyes ? fin : CityLooks.ShipCream);
+            g.Tube(new[] { On(0.02f, 0.955f, 0.13f), On(0.12f, 0.93f, 0.13f), On(0.22f, 0.92f, 0.09f) }, _ => 0.012f * deep + 0.001f, 5, (_, _) => CityLooks.ShipOakDark);
+            if (!eyes) continue;
+            var eye = On(-0.12f, 0.885f, 0.172f);
+            g.Tube(new[] { eye, eye + P(0f, 0f, s * 0.006f) }, _ => 0.06f * deep + 0.004f, 9, (_, _) => CityLooks.LappedWhite);
+            g.Tube(new[] { eye + P(0f, 0f, s * 0.005f), eye + P(0f, 0f, s * 0.011f) }, _ => 0.036f * deep + 0.002f, 9, (_, _) => CityLooks.BlackGlass);
         }
     }
 
@@ -51,7 +55,7 @@ public static class HeardShapes
         const float half = 0.95f, high = 1.72f;
         Poles(g, half, high);
         RigShapes.Line(g, P(-half, high - 0.09f, 0f), P(half, high - 0.09f, 0f), 0.07f, 0.014f, 10, CityLooks.Rope);
-        (float x, float long_, float deep, string side, string belly, string fin)[] others = { (-0.7f, 0.3f, 0.15f, CityLooks.Coral, CityLooks.HidePale, CityLooks.MarkRed), (-0.38f, 0.34f, 0.17f, CityLooks.StoodBlue, CityLooks.HidePale, CityLooks.StoodGreen), (0.46f, 0.32f, 0.16f, CityLooks.Coral, CityLooks.HidePale, CityLooks.MarkRed), (0.74f, 0.27f, 0.14f, CityLooks.StoodBlue, CityLooks.HidePale, CityLooks.StoodGreen) };
+        (float x, float long_, float deep, string side, string belly, string fin)[] others = { (-0.7f, 0.36f, 0.17f, CityLooks.Madder, CityLooks.HidePale, CityLooks.Saffron), (-0.38f, 0.42f, 0.19f, CityLooks.BlueBoard, CityLooks.HidePale, CityLooks.Saffron), (0.46f, 0.4f, 0.18f, CityLooks.Madder, CityLooks.HidePale, CityLooks.Saffron), (0.74f, 0.34f, 0.16f, CityLooks.BlueBoard, CityLooks.HidePale, CityLooks.Saffron) };
         float Hangs(float x) => high - 0.09f - 0.07f * (1f - x * x / (half * half)) - 0.05f;
         void Hung(float x) => RigShapes.Line(g, P(x, Hangs(x) + 0.06f, 0f), P(x, Hangs(x) - 0.05f, 0f), 0f, 0.01f, 2, CityLooks.Rope);
         foreach (var f in others)
@@ -59,7 +63,7 @@ public static class HeardShapes
             Fish(g, P(f.x, Hangs(f.x), 0f), f.long_, f.deep, f.side, f.belly, f.fin, true);
             Hung(f.x);
         }
-        Fish(g, P(0.04f, Hangs(0.04f), 0f), 0.62f, 0.2f, CityLooks.WhiteFeather, CityLooks.LappedWhite, CityLooks.HidePale, false);
+        Fish(g, P(0.04f, Hangs(0.04f), 0f), 0.72f, 0.24f, CityLooks.WhiteFeather, CityLooks.LappedWhite, CityLooks.WhiteFeather, false);
         Hung(0.04f);
         return r;
     }
@@ -113,8 +117,8 @@ public static class HeardShapes
         g.Sheet(around, up, (i, j) =>
         {
             float a = Round * i / around, h = j / (float)up, narrow = Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(h, 3.2f))) * (1f - 0.22f * h), bumps = 1f + 0.16f * Mathf.Sin(a * 2f + 6f * U(1)) + 0.09f * Mathf.Sin(a * 5f + h * 7f + 6f * U(2));
-            return foot + P(Mathf.Sin(a) * wide * 0.5f * narrow * bumps, h * high - 0.15f * (1f - h), Mathf.Cos(a) * deep * 0.5f * narrow * bumps);
-        }, (i, j) => (i * 5 + j * 3) % 7 == 0 ? CityLooks.CliffWorn : look, true);
+            return foot + P(Mathf.Sin(a) * wide * 0.5f * narrow * bumps, h * high - 0.4f * (1f - h), Mathf.Cos(a) * deep * 0.5f * narrow * bumps);
+        }, (_, _) => look, true, true);
     }
 
     static void TwoStones(Grown g, int seed)
@@ -125,12 +129,12 @@ public static class HeardShapes
 
     static void Hand(Grown g, Vector3 at, float size)
     {
-        g.Tube(new[] { at + P(0f, 0f, 0.05f), at }, _ => size * 0.42f, 10, (_, _) => CityLooks.Soot);
+        g.Tube(new[] { at + P(0f, 0f, 0.05f), at }, _ => size * 0.46f, 12, (_, _) => CityLooks.Soot);
         for (int k = 0; k < 5; k++)
         {
             float a = (k == 0 ? -68f : -26f + 17f * (k - 1)) * Mathf.Deg2Rad, long_ = size * (k == 0 ? 0.78f : k is 1 or 4 ? 0.98f : 1.14f);
             var way = P(Mathf.Sin(a), Mathf.Cos(a), 0f);
-            RigShapes.Spar(g, at + way * size * 0.3f, at + way * long_, size * 0.115f, size * 0.09f, CityLooks.Soot, 6);
+            RigShapes.Spar(g, at + way * size * 0.25f, at + way * (long_ * 0.95f), size * 0.15f, size * 0.12f, CityLooks.Soot, 6);
         }
     }
 
@@ -151,15 +155,20 @@ public static class HeardShapes
             RigShapes.Spread(g, 6, 2, (i, j) => P(0.34f + 0.09f * i, 1.08f - 0.03f * i * i * 0.35f - 0.12f * j * (1f - 0.09f * i), 0.03f * Mathf.Sin(i * 1.3f + j)), CityLooks.Indigo, Vector3.back);
             return r;
         }
-        g.Tube(new[] { P(0f, 1.02f, -0.17f), P(0f, 1.02f, -0.215f) }, _ => 0.25f, 14, (_, _) => CityLooks.Limewash);
-        Hand(g, P(0f, 0.97f, -0.232f), 0.17f);
+        foreach (bool turned in new[] { false, true })
+            g.Sheet(26, 3, (i, j) =>
+            {
+                float a = Round * i / 26f, reach = 0.2f * (1f + 0.13f * Mathf.Sin(3f * a + 1f) + 0.09f * Mathf.Sin(7f * a)) * j / 3f;
+                return P(Mathf.Sin(a) * reach, 1.02f + Mathf.Cos(a) * reach * 1.25f, -0.222f + 0.5f * reach * reach);
+            }, (_, _) => CityLooks.Limewash, true, turned);
+        Hand(g, P(0f, 0.95f, -0.226f), 0.155f);
         return r;
     }
 
     static Vector3 Bent(Vector3 foot, Vector3 lean, float high, float over, float t) => foot + Vector3.up * (high * Mathf.Sin(t * 1.35f) / Mathf.Sin(1.35f)) + lean * (over * t * t);
 
     static void Rib(Grown g, Vector3 foot, Vector3 lean, float high, float round, float over) =>
-        g.Tube(Enumerable.Range(0, 15).Select(k => Bent(foot, lean, high, over, k / 14f)).ToArray(), t => round * (1.05f - 0.62f * t * t), 9, (_, j) => j < 5 ? CityLooks.BoneGrey : CityLooks.OldBone);
+        g.Tube(Enumerable.Range(0, 15).Select(k => Bent(foot, lean, high, over, k / 14f)).ToArray(), t => round * (1.05f - 0.62f * t * t), 9, (_, _) => CityLooks.OldBone);
 
     static void Shells(Grown g, Vector3 from, int count, float apart)
     {
@@ -200,8 +209,8 @@ public static class HeardShapes
                 var along = (over[1] - over[0]).normalized;
                 var side = Vector3.Cross(along, Vector3.right).normalized;
                 return on + (Vector3.right * Mathf.Sin(t * 34f) + side * Mathf.Cos(t * 34f)) * 0.053f;
-            }).ToArray(), _ => 0.014f, 5, (_, _) => CityLooks.Indigo);
-            foreach (float up in new[] { 0.3f, 0.38f, 0.46f }) g.Tube(Enumerable.Range(0, 17).Select(k => P(a.x + Mathf.Sin(Round * k / 16f) * 0.47f, up, a.z - 0.15f + Mathf.Cos(Round * k / 16f) * 0.4f)).ToArray(), _ => 0.045f, 8, (_, _) => CityLooks.Linen, null, false);
+            }).ToArray(), _ => 0.021f, 5, (_, _) => CityLooks.Indigo);
+            foreach (float up in new[] { 0.3f, 0.38f, 0.46f }) g.Tube(Enumerable.Range(0, 17).Select(k => P(a.x + Mathf.Sin(Round * k / 16f) * 0.46f, up, a.z - 0.15f + Mathf.Cos(Round * k / 16f) * 0.39f)).ToArray(), _ => 0.045f, 8, (_, _) => CityLooks.Linen, null, false);
         }
         SmallThings.Sack(g, P(0.05f, 0f, 0.2f), 0.6f, 0.5f, 0.6f, CityLooks.SackCloth, CityLooks.Rope, 20f, seed);
         return r;

@@ -216,6 +216,8 @@ CityKinds/Faces/IKit.cs
 CityKinds/Faces/NightLook.cs
 CityKinds/Faces/NightRow.cs
 Crossing/HalfWayShapes.cs
+Crossing/HeardShapes.cs
+Crossing/HeardStar.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
@@ -257,9 +259,11 @@ Goals/AskKinds.cs
 Goals/AskPace.cs
 Goals/AskTerms.cs
 Goals/Barter.cs
+Goals/CitiesHeard.cs
 Goals/Coins.cs
 Goals/CrewSea.cs
 Goals/Economy.cs
+Goals/FarPlaces.cs
 Goals/Goods.cs
 Goals/Hirelings.cs
 Goals/Hoard.cs
@@ -1582,6 +1586,7 @@ Sound/YardRecipes.cs
 Strike/LightningStrike.cs
 Strike/StrikeTargets.cs
 Talk/CityDays.cs
+Talk/CityHeardWords.cs
 Talk/CityVoice.cs
 Talk/CityVoices.cs
 Talk/ClothWords.cs

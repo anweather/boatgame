@@ -50,11 +50,11 @@ public sealed class CityHeard
 
 public static class CitiesHeard
 {
-    public const float FireHigh = 3230f, HoleHigh = 300f, DeckEye = 2.5f, StandingEye = 1.7f;
+    public const float FireHigh = 3230f, DeckEye = 2.5f, StandingEye = 1.7f;
     public const float StarFrom = 19.5f, StarTo = 0f, HangsFrom = 6f, HangsTo = 18.5f;
-    public const float MountainDrawnKm = 60f, SmokeKm = 9f, RibsKm = 5f, RoostKm = 12f, RoostFrom = 16f, RoostTo = 19.2f, GlowKm = 8f, FlatTopKm = 25f, DayFrom = 6f, SquareKm = 1.2f, LineClear = 900f, RibsFromMiddle = 1200f;
-    public const float NearestKm = 3f, FarthestKm = 15f, StepKm = 3f, OpenWater = 500f;
-    public const float FullRun = 0.5f, FarCounts = 0.3f, FacingCounts = 0.35f;
+    public const float MountainDrawnKm = 60f, SmokeKm = 9f, RibsKm = 5f, RoostKm = 12f, RoostFrom = 16f, RoostTo = 19.2f, GlowKm = 8f, FlatTopKm = 25f, DayFrom = 6f, LineClear = 900f, RibsFromMiddle = 1200f;
+    public const float NearestKm = 3f, FarthestKm = 21f, StepKm = 3f, OpenWater = 500f;
+    public const float FullRun = 0.5f, FarCounts = 0.3f, FacingCounts = 0.35f, AsideMost = 45f, CountsFarKm = 15f;
     public const float HalfWayFrom = 0.25f, HalfWayTo = 0.8f, MostAside = 0.4f;
     public const int Ways = 24, EveryDays = 4, Tellers = 6;
     static readonly float[] swings = { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f };
@@ -99,6 +99,7 @@ public static class CitiesHeard
     {
         Vector2 best = sea.home, away = Unwound(sea, city).normalized;
         float most = float.NegativeInfinity;
+        bool sure = false;
         for (int k = 0; k < Ways; k++)
             for (float km = NearestKm; km <= FarthestKm; km += StepKm)
             {
@@ -106,8 +107,10 @@ public static class CitiesHeard
                 var out_ = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
                 var p = World.Wrap(sea.home + out_ * (km * 1000f));
                 if (Open(p, sea) < OpenWater) continue;
-                float worth = Vector2.Dot(sea.current(p), -away) / FullRun + FacingCounts * Vector2.Dot(out_, away) - FarCounts * km / FarthestKm;
-                if (worth > most) (most, best) = (worth, p);
+                var runs = sea.current(p);
+                bool fromTheCity = runs.sqrMagnitude > 1e-4f && Vector2.Angle(-runs, away) <= AsideMost;
+                float worth = Vector2.Dot(runs, -away) / FullRun + FacingCounts * Vector2.Dot(out_, away) - FarCounts * km / CountsFarKm;
+                if (fromTheCity == sure ? worth > most : fromTheCity) (most, best, sure) = (worth, p, fromTheCity);
             }
         return best;
     }

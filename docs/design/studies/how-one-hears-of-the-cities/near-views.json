@@ -71,58 +71,58 @@
    "name": "4-tied-house",
    "key": "near-village",
    "eye": [
-    346.8,
-    1.6,
-    533
+    359,
+    1.7,
+    530.3
    ],
    "at": [
-    351.5,
-    2.2,
-    512
+    359.3,
+    1.5,
+    521
    ],
-   "fov": 60,
-   "light": "low-sun",
+   "fov": 62,
+   "light": "noon",
    "hour": "noon",
    "reach": 300,
-   "trade": "heard:TiedHouse:351/1.1/518/170+heard:markAboveTheClouds:343.5/1/523/255"
+   "trade": "heard:TiedHouse:361.3/0.4/521/180+heard:markAboveTheClouds:355.6/0.4/523.5/250"
   },
   {
    "name": "5-lamp",
    "key": "near-village",
    "eye": [
-    351.7,
-    2.6,
-    492.9
+    359.9,
+    1.75,
+    527.7
    ],
    "at": [
-    350.6,
-    2.6,
-    490
+    359.6,
+    1.5,
+    524.6
    ],
-   "fov": 45,
+   "fov": 52,
    "light": "dusk",
    "hour": "dusk",
    "reach": 300,
-   "trade": "heard:LampWithALid:350.6/1.1/490/180+heard:markInTheCave:348.6/1.1/487.5/110"
+   "trade": "heard:LampWithALid:360.5/0.4/525.9/200+heard:markInTheCave:358.7/0.4/523.4/170"
   },
   {
    "name": "6-silken-net",
    "key": "near-village",
    "eye": [
-    346.8,
-    1.8,
-    533
+    360,
+    1.7,
+    528.6
    ],
    "at": [
-    350,
-    1.9,
-    525
+    360,
+    1.35,
+    523
    ],
-   "fov": 55,
+   "fov": 58,
    "light": "noon",
    "hour": "noon",
    "reach": 300,
-   "trade": "heard:SilkenNet:350/0.9/525/330+heard:markUnderTheSea:346.8/0.9/523.5/70"
+   "trade": "heard:SilkenNet:360.8/0.4/523.4/180+heard:markUnderTheSea:357.6/0.4/523.6/250"
   }
  ]
 }

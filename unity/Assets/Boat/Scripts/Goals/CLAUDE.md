@@ -22,6 +22,8 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   `day` is the game's day (20 minutes of play: `AskPace.dayMinutes`), its asks offered at `day * DaySeconds`.
   **`IAskWorld`** is what an archetype may know: places near, sighted, charted, and each place's goods, fish,
   beasts, wrecks, distances. The game implements it; `core/Islands/MadeSea.cs` does from the island maker.
+- **The far cities' first signs (`-hear-of-the-cities`, `../Crossing/`):** `CitiesHeard.Of(city, where it stands, HeardSea)` gives a city's sign at home, its marks half way, and the best line in; `FarPlaces` the places the three have while each stands
+  alone. Move a city and its signs move: no number of a place is kept in either.
 - **A shore told of (`-somebody-knows`, `../Crossing/`; why: `docs/research/second-evenings/`):** `ShoreSigns` is the table of every sign that can be
   seen, its hours, how far off it shows and its words; `Promised` picks the one to tell. `HalfWay.Meets` and `Where` say which of six small things lies half
   way and where. `KnownShores` is the crew's book of both, one text for the save and the network.

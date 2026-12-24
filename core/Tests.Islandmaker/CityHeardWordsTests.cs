@@ -31,8 +31,14 @@ public class CityHeardWordsTests
     public void WhereTheWaterComesFromIsToldByTheSun()
     {
         var sign = new HeardSign { thing = HeardAs.EyelessFish, runsFrom = 180f };
-        Assert.AreEqual("The water there comes from where the sun stands at noon. Salt like that takes the eyes.", CityHeardWords.Say(sign, 2));
-        Assert.AreEqual(CityHeardWords.Say(sign, 0), CityHeardWords.Say(sign, 3));
-        Assert.IsNull(CityHeardWords.Say(new HeardSign { thing = HeardAs.StillSquare }, 1));
+        Assert.AreEqual("The water there comes from where the sun stands at noon. Salt like that takes the eyes.", CityHeardWords.Say(sign, 2, true));
+        Assert.AreEqual(CityHeardWords.Say(sign, 0, true), CityHeardWords.Say(sign, 3, true));
+        Assert.IsNull(CityHeardWords.Say(new HeardSign { thing = HeardAs.StillSquare }, 1, true));
+    }
+
+    [Test]
+    public void NobodySaysWhereTheWaterComesFromBeforeTheShipFloats([Values(HeardAs.EyelessFish, HeardAs.StrangeKnot)] HeardAs thing)
+    {
+        for (int day = 0; day < 12; day++) StringAssert.DoesNotContain("comes from", CityHeardWords.Say(new HeardSign { thing = thing }, day, false));
     }
 }
