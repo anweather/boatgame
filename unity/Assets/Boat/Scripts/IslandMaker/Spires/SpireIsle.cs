@@ -176,10 +176,11 @@ public sealed class SpireIsle
     {
         var first = middle;
         Raise(SpireStand.Crest, first, peak, peak - Land(first), Mathf.Lerp(LeastRatio, 6.6f, U(20)), 21, true);
-        var second = first + along * (spires[0].round * (U(9) < 0.5f ? -2.05f : 2.05f)) + across * (spires[0].round * 0.3f);
-        Raise(SpireStand.Crest, second, 0f, (peak - Land(second)) * Mathf.Lerp(0.66f, 0.84f, U(10)), Mathf.Lerp(5.6f, 7.4f, U(22)), 23, true);
+        var second = first + along * (spires[0].round * (U(9) < 0.5f ? -3.4f : 3.4f)) + across * (spires[0].round * 0.3f);
+        Raise(SpireStand.Crest, second, 0f, (peak - Land(second)) * Mathf.Lerp(0.42f, 0.62f, U(10)), Mathf.Lerp(5.6f, 7.4f, U(22)), 23, true);
         var tried = new List<(float key, Vector2 at, SpireStand stand, int k)>();
         float gap = reach * 2.1f / Rows;
+        float heavier = U(11) < 0.5f ? -1f : 1f;
         int n = 0;
         for (int row = 0; row < Rows; row++)
             for (float s = -reach; s < reach; s += reach * 0.052f)
@@ -192,7 +193,7 @@ public sealed class SpireIsle
                 var stand = inland < 0f ? SpireStand.Sea : land > 0.42f * massif ? SpireStand.Crest : SpireStand.Wood;
                 float around = 0.25f * (Land(p + across * (0.06f * reach)) + Land(p - across * (0.06f * reach)) + Land(p + along * (0.06f * reach)) + Land(p - along * (0.06f * reach)));
                 float crested = stand == SpireStand.Crest ? Mathf.Clamp((land - around) / (0.05f * massif), -1f, 1f) : 0f;
-                tried.Add((U(k + 2) + 0.35f * crested + 0.3f * Noise(s / (0.3f * reach), row * 3f, 5f, 209), p, stand, k));
+                tried.Add((U(k + 2) + 0.35f * crested + 0.3f * Noise(s / (0.3f * reach), row * 3f, 5f, 209) + 0.55f * heavier * s / reach, p, stand, k));
             }
         tried.Sort((a, b) => b.key.CompareTo(a.key));
         int crest = numbers.crest, wood = numbers.wood, sea = numbers.sea;
@@ -222,7 +223,7 @@ public sealed class SpireIsle
         int salt = 300 + Mathf.FloorToInt(U(k) * 5000f), many = 1 + (int)(float)(Seeded.Plan(seed, salt + 1) * 2.99f);
         float V(int c) => Seeded.Plan(seed, salt + c);
         var blades = new List<SpireBlade>();
-        SpireBlade Of(Vector2 where, float to, float wide, int c) => new(where, lowest, to, wide, joint + 0.3f * (V(c) - 0.5f), (along * (V(c + 1) - 0.5f) + across * (V(c + 2) - 0.5f)) * (1.1f * wide), (V(c + 3) - 0.5f) * 1.5f, salt + 40 + c, fin > 0f ? fin : SpireBlade.FinAlong, fin > 0f ? 1f : SpireBlade.FinAcross);
+        SpireBlade Of(Vector2 where, float to, float wide, int c) => new(where, lowest, to, wide, joint + 0.3f * (V(c) - 0.5f), (along * (V(c + 1) - 0.5f) + across * (V(c + 2) - 0.5f)) * (1.5f * wide), (V(c + 3) - 0.5f) * 2.6f, salt + 40 + c, fin > 0f ? fin : SpireBlade.FinAlong * (1f + 0.7f * V(c + 5)), fin > 0f ? 1f : SpireBlade.FinAcross);
         blades.Add(Of(at, top, round, 2));
         for (int b = 1; b <= many; b++)
         {

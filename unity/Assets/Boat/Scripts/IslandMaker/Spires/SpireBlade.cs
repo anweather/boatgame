@@ -3,9 +3,9 @@ using UnityEngine;
 // One blade of a spire (brief 406): a needle of rock as a solid, for a height map cannot hold one that overhangs. It stands on upright joints, longer along them than across, narrows as Narrows says but never under Tip, or the coarsest skin would lose its end and leave stones in the air, leans a little as it rises and ends in a slanting edge; its faces are broken by its own beds and cracks. Metres from the island's middle, x east, y up from the sea, z north. Inside is above nought, about as many metres as to the nearest face. Plain sums, any thread.
 public readonly struct SpireBlade
 {
-    public const float Buried = 0.12f, ThickAtHalf = 0.53f, FinAlong = 1.28f, FinAcross = 0.8f, Corners = 3f, Widest = 1.6f, Breaks = 0.3f, Tip = 3.1f, Slimmest = 6.3f;
+    public const float Buried = 0.12f, ThickAtHalf = 0.53f, FinAlong = 1.28f, FinAcross = 0.8f, Corners = 3f, Widest = 1.65f, Breaks = 0.3f, Tip = 3.1f, Slimmest = 6.3f;
 
-    static readonly float[] Ups = { -1f, 0f, 0.08f, 0.32f, 0.6f, 0.82f, 0.94f, 1f }, Rounds = { 1.6f, 1f, 0.84f, 0.68f, 0.44f, 0.23f, 0.08f, 0f };
+    static readonly float[] Ups = { -1f, 0f, 0.07f, 0.3f, 0.6f, 0.82f, 0.94f, 1f }, Rounds = { 1.65f, 1.14f, 0.9f, 0.69f, 0.44f, 0.23f, 0.08f, 0f };
 
     public readonly Vector2 at, lean;
     public readonly float foot, top, round, cos, sin, slant, along, across;
