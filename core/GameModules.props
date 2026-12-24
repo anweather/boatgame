@@ -144,6 +144,8 @@
     <GameModuleFile Include="$(Game)LandPlan/HeapStone.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HillPathFound.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HillPathSearch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeGardens.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeGrownSwitch.cs"                          Module="landplan" />
@@ -198,11 +200,14 @@
     <GameModuleFile Include="$(Game)LandPlan/RockColumns.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFade.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFalls.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKind.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockLump.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockNoise.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockSettling.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockWeathering.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />

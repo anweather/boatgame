@@ -10,11 +10,11 @@ public class RockLichenTests
     [Test]
     public void AHilltopRockCarriesMoreThanOneLowInlandAndTheWeatherShoreMoreThanTheLeeShore()
     {
-        float hilltop = IslandRocks.LichenOfPlace(28f, 30f, false, -3f);
-        float inland = IslandRocks.LichenOfPlace(8f, 30f, false, 0f);
-        float weatherShore = IslandRocks.LichenOfPlace(4f, 30f, true, -1f);
-        float leeShore = IslandRocks.LichenOfPlace(4f, 30f, false, 6f);
-        float wash = IslandRocks.LichenOfPlace(0.4f, 30f, true, -1f);
+        float hilltop = RockWeathering.LichenOfPlace(28f, 30f, false, -3f);
+        float inland = RockWeathering.LichenOfPlace(8f, 30f, false, 0f);
+        float weatherShore = RockWeathering.LichenOfPlace(4f, 30f, true, -1f);
+        float leeShore = RockWeathering.LichenOfPlace(4f, 30f, false, 6f);
+        float wash = RockWeathering.LichenOfPlace(0.4f, 30f, true, -1f);
         Assert.That(hilltop, Is.GreaterThan(0.9f));
         Assert.That(weatherShore, Is.GreaterThan(0.9f));
         Assert.That(inland, Is.LessThan(hilltop * 0.4f));
@@ -25,10 +25,10 @@ public class RockLichenTests
     [Test]
     public void TheUpperAndWeatherFacesCarryItAndTheLeeAndUnderFacesLess()
     {
-        float top = IslandRocks.LichenOnFace(1f, Vector3.up, FromEast);
-        float weather = IslandRocks.LichenOnFace(1f, Vector3.right, FromEast);
-        float lee = IslandRocks.LichenOnFace(1f, Vector3.left, FromEast);
-        float under = IslandRocks.LichenOnFace(1f, Vector3.down, FromEast);
+        float top = RockWeathering.LichenOnFace(1f, Vector3.up, FromEast);
+        float weather = RockWeathering.LichenOnFace(1f, Vector3.right, FromEast);
+        float lee = RockWeathering.LichenOnFace(1f, Vector3.left, FromEast);
+        float under = RockWeathering.LichenOnFace(1f, Vector3.down, FromEast);
         Assert.That(top, Is.GreaterThan(0.85f));
         Assert.That(weather, Is.GreaterThan(0.6f));
         Assert.That(lee, Is.EqualTo(0f));
@@ -50,8 +50,8 @@ public class RockLichenTests
         for (int k = 0; k < made.rocks.Count; k++)
         {
             var r = made.rocks[k];
-            if (r.at.y > IslandRocks.LichenHighFull * peak) high.Add(made.lichen[k]);
-            else if (r.at.y > IslandRocks.ShoreAbove && r.at.y < IslandRocks.LichenHighFrom * peak && Vector2.Dot(new Vector2(r.at.x, r.at.z).normalized, from) < -0.3f) low.Add(made.lichen[k]);
+            if (r.at.y > RockWeathering.LichenHighFull * peak) high.Add(made.lichen[k]);
+            else if (r.at.y > RockWeathering.ShoreAbove && r.at.y < RockWeathering.LichenHighFrom * peak && Vector2.Dot(new Vector2(r.at.x, r.at.z).normalized, from) < -0.3f) low.Add(made.lichen[k]);
         }
         TestContext.Out?.WriteLine($"peak {peak:0.0} m, {made.rocks.Count} rocks, {high.Count} high at {Mean(high):0.00}, {low.Count} low on the lee side at {Mean(low):0.00}");
         Assert.That(high.Count, Is.GreaterThan(5));

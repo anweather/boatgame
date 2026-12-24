@@ -45,7 +45,7 @@ public class GrownHillPathTests
             Assert.AreEqual(a.points[0], b.points[0], $"seed {seed}: its foot is today's");
             Assert.Less((b.Top - a.Top).magnitude, 1f, $"seed {seed}: its top within a metre of today's in the plane");
             int same = 0;
-            for (int i = 0; i < a.points.Count && grown.Grown.KeptOutside(Flat(a.points[i])) < HillPath.AgainOff; i++)
+            for (int i = 0; i < a.points.Count && grown.Grown.KeptOutside(Flat(a.points[i])) < HillPathFound.AgainOff; i++)
             {
                 Assert.AreEqual(a.points[i], b.points[i], $"seed {seed}: point {i}, on or by the kept ground, is today's");
                 same++;
