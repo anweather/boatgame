@@ -277,7 +277,7 @@ public sealed class DoorBody : IRockBody
         return r > 3f ? 0f : Mathf.Max(0f, -r) * 0.42f - 0.3f * Mathf.Clamp01((3f - r) * 0.5f);
     }
 
-    float Heap(Vector3 p) => heaps == null ? 99f : (p.y - heaps.Level(p)) * 0.82f + Dips(p);
+    float Heap(Vector3 p) => heaps == null ? 99f : Mathf.Max((p.y - heaps.Level(p)) * 0.82f + Dips(p), p.y > 1f ? caves.Hollow(p) : -9f);
 
     public bool Heaped(Vector3 p) => Heap(p) < 0.05f && !Stone(p);
 
@@ -312,10 +312,9 @@ public sealed class DoorBody : IRockBody
     {
     }
 
-    Vector3 Cut(Vector3 p)
+    Vector3 Cut(in Cast c, Vector3 p)
     {
         const float e = 0.04f;
-        var c = Thrown(p);
         return new Vector3(Broken(c, p + Vector3.right * e) - Broken(c, p - Vector3.right * e), Broken(c, p + Vector3.up * e) - Broken(c, p - Vector3.up * e), Broken(c, p + Vector3.forward * e) - Broken(c, p - Vector3.forward * e)).normalized;
     }
 
@@ -331,9 +330,8 @@ public sealed class DoorBody : IRockBody
         return new Vector3(Heap(p + Vector3.right * e) - Heap(p - Vector3.right * e), Heap(p + Vector3.up * e) - Heap(p - Vector3.up * e), Heap(p + Vector3.forward * e) - Heap(p - Vector3.forward * e)).normalized;
     }
 
-    Vector3 Between(Vector3 rock, Vector3 air, Vector3 at)
+    Vector3 Between(in Cast a, in Cast b, Vector3 rock, Vector3 at)
     {
-        Cast a = Thrown(rock), b = Thrown(air);
         bool one = a.fat && b.fat ? a.bi == b.bi && a.bj == b.bj : a.column.Same(b.column);
         if (!one && a.column.set == b.column.set && a.column.clump == b.column.clump && Broken(a, at) < -0.02f)
         {
@@ -342,7 +340,7 @@ public sealed class DoorBody : IRockBody
             var way = RockColumns.Back(a.frame, q + new Vector3(to.x, 0f, to.y) * 0.2f) - RockColumns.Back(a.frame, q - new Vector3(to.x, 0f, to.y) * 0.2f);
             return way.normalized;
         }
-        return Cut(rock);
+        return Cut(a, rock);
     }
 
     Vector3 Worn(Vector3 p)
@@ -366,10 +364,10 @@ public sealed class DoorBody : IRockBody
         if (hold != null && hold.Gone(air)) return hold.Broken(at);
         if (Trodden(at, out _) && Trodden(rock, out _)) return new Vector3(field.big.Height(at.x - 1f, at.z) - field.big.Height(at.x + 1f, at.z), 2f, field.big.Height(at.x, at.z - 1f) - field.big.Height(at.x, at.z + 1f)).normalized;
         if (!Stone(rock)) return HeapSlope(at);
-        bool a = Lumped(Thrown(rock), rock), b = Lumped(Thrown(air), air);
-        if (a && b) return Parted(rock, air);
-        if (!a && !b && Thrown(air) is var past && past.frame.set == ColumnSet.Tangle && Broken(past, air) < 0f) return Parted(rock, air);
-        return a || b ? Worn(rock) : Between(rock, air, at);
+        Cast from = Thrown(rock), past = Thrown(air);
+        bool a = Lumped(from, rock), b = Lumped(past, air);
+        if (a && b || !a && !b && past.frame.set == ColumnSet.Tangle && Broken(past, air) < 0f) return Parted(rock, air);
+        return a || b ? Worn(rock) : Between(from, past, rock, at);
     }
 
     public bool Near(Vector3 middle, float reach)

@@ -66,7 +66,7 @@ export const views = {
     right: { eye: [-760, 6.1, -480], at: [-330, 80, -170], fov: 50, hour: 14.2, with: 'afloat' },
     foot: { eye: [-438, 3.2, -128], at: [-330, 34, -240], fov: 66, hour: 15.6, with: 'afloat' },
     home: { eye: [203, 1.7, -4], at: [-60, 74, 210], fov: 66, hour: 11.5, with: 'afloat' },
-    edge: { eye: [-287, 1.7, -141], at: [-380, 90, -330], fov: 70, hour: 15, with: '' },
+    edge: { eye: [-316, 1.7, -22], at: [-352, 112, 120], fov: 70, hour: 15, with: '' },
     causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },
   levels: {

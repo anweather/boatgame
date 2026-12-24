@@ -42,18 +42,18 @@ public sealed class DoorCaves
             if (all.Any(c => (c.at - at).magnitude < Apart)) continue;
             float U(int what) => Seeded.Unit(DoorBake.Seed, 17301 + what, key);
             float big = U(0) * U(1);
-            all.Add(new Cave(at, into, 2f + 4f * big + 0.8f * U(2), 6f + 14f * big + 3f * U(3), 5f + (Deepest - 5f) * Mathf.Sqrt(U(4)), 0.5f * (U(5) - 0.5f)));
+            all.Add(new Cave(at, into, 2.6f + 6.4f * big + 0.8f * U(2), 8f + 22f * big + 3f * U(3), 5f + (Deepest - 5f) * Mathf.Sqrt(U(4)), 0.5f * (U(5) - 0.5f)));
         }
     }
 
     public float Hollow(Vector3 p)
     {
-        if (p.y > 26f || p.y < Floor) return -9f;
+        if (p.y > 36f || p.y < Floor) return -9f;
         float most = -9f;
         foreach (var c in all)
         {
             float x = p.x - c.at.x, z = p.z - c.at.y;
-            if (x * x + z * z > 280f) continue;
+            if (x * x + z * z > 460f) continue;
             float v = x * c.into.x + z * c.into.y, u = z * c.into.x - x * c.into.y - c.leans * p.y;
             u += 0.7f * Shaping.Noise(p.y / 4f, v / 5f, 1721);
             float t = Mathf.Clamp01(v / c.deep), wide = c.wide * (1.15f - 0.75f * t), side = Mathf.Abs(u) / wide;
@@ -63,5 +63,22 @@ public sealed class DoorCaves
         return most;
     }
 
-    public bool Within(Vector3 p, float reach) => p.y < 24f + reach && all.Any(c => new Vector2(p.x - c.at.x, p.z - c.at.y).magnitude < 15f + reach);
+    public bool Within(Vector3 p, float reach) => p.y < 35f + reach && all.Any(c => new Vector2(p.x - c.at.x, p.z - c.at.y).magnitude < 21f + reach);
+
+    public void Asked(System.Func<float, float, DoorBody> body, System.Action<string> say)
+    {
+        foreach (var c in all)
+        {
+            var b = body(c.at.x, c.at.y);
+            int open = 0, heaped = 0, asked = 0;
+            for (float v = 0f; v < c.deep * 0.7f; v += 1f)
+                for (float y = 1f; y < 0.4f * c.high; y += 1f, asked++)
+                {
+                    var p = new Vector3(c.at.x + v * c.into.x, y, c.at.y + v * c.into.y);
+                    if (!b.Solid(p)) open++;
+                    else if (b.Heaped(p)) heaped++;
+                }
+            say($"a cave at {c.at}, {2f * c.wide:0.0} m wide, {c.high:0.0} high, {c.deep:0.0} deep: {100 * open / asked} in a hundred open, {100 * heaped / asked} under the heap");
+        }
+    }
 }

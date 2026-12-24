@@ -300,12 +300,12 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     col *= 1.0 + (tangle ? 0.12 : 0.36) * bundles * lerp(1.0, 0.55, shown);
     float flutes = RockNoise(float3(dot(world, c.across) / 7.5, dot(world, c.along) / 70.0, dot(world, c.aside) / 7.5) + 87.0);
     col *= 1.0 + distant * (tangle ? 0.14 : 0.75) * flutes;
-    col *= tangle ? half3(1.05, 1.02, 0.97) : lerp(half3(0.95, 0.96, 0.98), half3(0.7, 0.73, 0.78), distant);
+    col *= tangle ? half3(1.05, 1.02, 0.97) : lerp(half3(0.95, 0.96, 0.98), half3(0.6, 0.635, 0.69), distant);
     float runs = RockNoise(float3(world.x / 5.5 + 0.5 * patch, world.y / 95.0, world.z / 5.5) + 101.0) + 0.55 * RockNoise(float3(world.x / 2.1, world.y / 42.0, world.z / 2.1) + 103.0) * RockSeen(2.1, footprint);
     col = lerp(col, col * half3(0.4, 0.41, 0.43), (tangle ? 0.75 : 0.45) * distant * smoothstep(0.12, 0.75, runs + 0.3 * broad) * upright0);
     float parts = 0.03 + 0.16 * footprint, cracks = tangle ? max(1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(6.0, 15.0, 6.0) + 107.0))), 0.8 * (1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(12.0, 5.0, 12.0) + 109.0))))) * RockSeen(5.0, footprint) * saturate(0.45 + 1.5 * RockNoise(world / 14.0 + 113.0)) : 0.0;
     col *= 1.0 - 0.42 * saturate(footprint / 0.06) * cracks;
-    col *= 1.0 - 0.3 * smoothstep(5.0, 0.0, abs(c.over + 2.5 + 2.0 * patch)) * upright0;
+    col *= 1.0 - lerp(0.3, 0.42, distant) * smoothstep(5.0, 0.0, abs(c.over + 2.5 + 2.0 * patch)) * upright0;
     col *= lerp(0.72, 1.0, smoothstep(2.0, 17.0, above + 5.0 * patch));
     float streak = smoothstep(0.1, 0.65, RockNoise(float3(world.x / 1.1, world.y / 17.0, world.z / 1.1) + 9.0) + 0.45 * bundles) * RockSeen(0.8, footprint);
     float upright = upright0, pale = streak * upright * (tangle ? 0.35 : 0.6) * saturate(0.5 + broad);
@@ -315,7 +315,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float grown = RockNoise(world / 2.3 + 40.0) * 0.5 + 0.4 * RockNoise(world / 6.1 + 11.0) + 0.35 * RockNoise(world / 0.8 + 19.0) * RockSeen(0.8, footprint) + 0.25 * grain + 0.5 * shown * (c.drum - 0.5);
     float spots = smoothstep(0.2, 0.55, grown + (tangle ? 0.02 : -0.24) + 0.5 * (open - 0.5)) * saturate(open * 2.2 - 0.25);
     float breath = saturate(open * 1.9 - 0.45) * saturate(0.62 + 0.5 * broad) * (tangle ? 1.0 : 0.5);
-    float lichen = lerp(spots, 0.42 * breath, distant) * smoothstep(9.0, 30.0, above + 5.0 * broad);
+    float lichen = lerp(spots, 0.34 * breath, distant) * smoothstep(9.0, 30.0, above + 5.0 * broad);
     half3 ochre = lerp(half3(0.26, 0.19, 0.068), half3(0.215, 0.21, 0.125), saturate(0.55 + 0.6 * RockNoise(world / 3.7 + 21.0)));
     ochre = lerp(ochre, half3(0.205, 0.187, 0.115), distant);
     col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.48 * lichen);

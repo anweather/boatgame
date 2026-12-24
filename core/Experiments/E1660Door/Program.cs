@@ -56,6 +56,11 @@ public static class E1660Program
         Say($"{tiles.Count} squares of rock");
         bake.Falls(Path.Combine(args[1], "falls.bin"), tiles, Say);
         float step = Number(args[2]);
+        if (args[0] == "caves")
+        {
+            bake.caves.Asked((x, z) => bake.Body(Mathf.FloorToInt(x / DoorBake.Tile), Mathf.FloorToInt(z / DoorBake.Tile)), Say);
+            return 0;
+        }
         if (args[0] == "draft")
         {
             float upTo = Number(Given("--upto", "6"));
