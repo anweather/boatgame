@@ -930,13 +930,15 @@
      "name": "Haze over distance",
      "what": "The air between the eye and far islands (Air.hlsl, FarHaze).",
      "level": 2,
-     "why": "Ahead in being one colour on each bearing with no banding, but the haze only goes pale where real air turns far hills blue first.",
+     "why": "Ahead in being one colour on each bearing with no banding, but the haze only goes pale where real air turns far hills blue first, and it pales a mountain's head as much as its foot, where real haze (and our own sky's) lies low.",
      "evidence": [
       "sky-2026-12-15-hillaire-scalable-atmospheres.md",
       "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
       "#1107",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
-      "weather-2026-12-19-enshrouded-volumetric-fog.md"
+      "weather-2026-12-19-enshrouded-volumetric-fog.md",
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1746"
      ],
      "checked": "read"
     },
@@ -1108,10 +1110,12 @@
      "name": "Kinds of island",
      "what": "Biomes standing for real island kinds: young cones, raised reefs, atolls (IslandMaker/Biomes).",
      "level": 3,
-     "why": "The kinds a geologist would name are there.",
+     "why": "The kinds a geologist would name are there. But the bigger an island the flatter: none of the broad and the vast is over 240 m, so there is no mountain among them; two kinds of mountain are being made, behind switches.",
      "evidence": [
       "land-2026-12-16-geologyhub-flank-collapse.md",
-      "land-2026-12-16-artifexian-coastal-landforms.md"
+      "land-2026-12-16-artifexian-coastal-landforms.md",
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1747"
      ],
      "checked": "read"
     },
@@ -1150,14 +1154,16 @@
      "name": "Cliffs",
      "what": "Sea cliffs cut by sea, rockfall, rain and frost on beds of rock (forest island, C184; CliffGrain on made islands).",
      "level": 3,
-     "why": "The forest island's cliffs are ahead of Far Cry's; made islands' cliffs have bands that don't match across a headland, and none rings high ground as a gate with a way round, as A Short Hike's do.",
+     "why": "The forest island's cliffs are ahead of Far Cry's; made islands' cliffs have bands that don't match across a headland, and none rings high ground as a gate with a way round, as A Short Hike's do. By their beds and blocks strangers read ours of 34 to 91 m at their true height; the Evening Door's 285 m they read as 100.",
      "evidence": [
       "land-2026-12-15-far-cry-5-procedural-world.md",
       "land-2026-12-16-artifexian-coastal-landforms.md",
       "land-2026-12-15-josh-mountain-generators.md",
       "#1149",
       "land-2026-12-20-short-hike-tiny-open-world.md",
-      "#1476"
+      "#1476",
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1745"
      ],
      "checked": "read"
     },
@@ -1222,6 +1228,20 @@
       "land-2026-12-15-far-cry-5-procedural-world.md",
       "#1148",
       "land-2026-12-20-short-hike-tiny-open-world.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "true-size",
+     "name": "Looking as big as it is",
+     "what": "Whether a cliff, a mountain or an island looks as high and as far off as it is, by what a crew measures it with: trees, birds, boats, layers of rock, the haze.",
+     "level": 1,
+     "why": "Strangers are right up to 90 m, say 100 m of the Evening Door's 285 and 400 to 800 m of the great mountain's 3,230. What they measure by is drawn too large or is not there: far trees with a small tree's crown, birds larger than life, ledges that grow with the mountain, a haze that does not know height. The cloud across it is there, and does not tell them.",
+     "evidence": [
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1745",
+      "#1746",
+      "#1747"
      ],
      "checked": "read"
     }
@@ -1483,11 +1503,13 @@
      "name": "Trees' crowns",
      "what": "How a tree's or a palm's crown is shaped and lit as leaves: the forest's clumps (ForestShapes.Lumpy), the palms' fronds (PalmShape), the grass's light (Grass.shader).",
      "level": 2,
-     "why": "Grass and the forest's clumps are lit as one shape, as the good references do, with no overdraw; but a forest crown is solid lumps with a smooth outline and its own hard shadows inside, and a palm's crown is lit leaflet by leaflet, a speckle from 50 m on.",
+     "why": "Grass and the forest's clumps are lit as one shape, as the good references do, with no overdraw; but a forest crown is solid lumps with a smooth outline and its own hard shadows inside, and a palm's crown is lit leaflet by leaflet, a speckle from 50 m on. From 240 m a forest crown is four heaps, so from the sea a tall tree reads as a small one.",
      "evidence": [
       "life-2026-12-21-kodiakwhale-fluffy-foliage.md",
       "#1499",
-      "#1500"
+      "#1500",
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1745"
      ],
      "checked": "read"
     },
@@ -1535,12 +1557,14 @@
      "name": "Birds",
      "what": "Colonies going out at dawn and home at dusk, working over fish (Colony, Birds).",
      "level": 3,
-     "why": "Ahead as a sign a crew can read; but birds alarmed off the roost circle alone, not as a flock; and out over the fish they take no notice of a storm, for they shelter only when it stands over their roost.",
+     "why": "Ahead as a sign a crew can read; but birds alarmed off the roost circle alone, not as a flock; and out over the fish they take no notice of a storm, for they shelter only when it stands over their roost. Drawn larger than life so that they are seen (1.7 times, the crossing's up to 5.5 at 1.5 km), which makes a cliff behind them look low.",
      "evidence": [
       "life-2026-12-16-cavagna-seventh-starling.md",
       "life-2026-12-16-abzu-fish-and-kelp.md",
       "#1271",
-      "weather-2026-12-24-pbs-walls-of-dust.md"
+      "weather-2026-12-24-pbs-walls-of-dust.md",
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1745"
      ],
      "checked": "read"
     },
@@ -2086,11 +2110,13 @@
      "name": "Knowing an island from afar",
      "what": "Each island's far shape (IslandFar).",
      "level": 1,
-     "why": "Only the forest island and the great cities stand out; the rest look alike from afar.",
+     "why": "Only the forest island and the great cities stand out; the rest look alike from afar, and the biggest are the flattest.",
      "evidence": [
       "world-2026-12-16-gmtk-zelda-landmarks.md",
       "#1274",
-      "land-2026-12-20-short-hike-tiny-open-world.md"
+      "land-2026-12-20-short-hike-tiny-open-world.md",
+      "land-2026-12-24-how-big-a-mountain-looks.md",
+      "#1747"
      ],
      "checked": "read"
     },

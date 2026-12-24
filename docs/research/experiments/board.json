@@ -2152,5 +2152,52 @@
    "crew-roles",
    "two-hands"
   ]
+ },
+ {
+  "issue": 1745,
+  "theme": "land",
+  "question": "would a high place look as high as it is if what one measures it by were true to size (trees with small leaves, gulls no larger than life, a palm isle at its foot), where now strangers say 100 m of a cliff of 285 and 600 of a mountain of 3,230?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "true-size",
+   "tree-crowns",
+   "birds"
+  ]
+ },
+ {
+  "issue": 1746,
+  "theme": "land",
+  "question": "would a mountain stand with its head clear and its foot lost, as Tenerife does from the sea, if the haze over far land lay low as our own sky's does, where now its head is as pale as its foot?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "haze",
+   "true-size"
+  ]
+ },
+ {
+  "issue": 1747,
+  "theme": "land",
+  "question": "how steep must an island be before people call it a mountain, and would two or three of our big ones raised to that be known from 10 km, where now the biggest are the flattest (none over 240 m high on 2 to 4 km of land)?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "island-kinds",
+   "true-size",
+   "island-outlines"
+  ]
  }
 ]
