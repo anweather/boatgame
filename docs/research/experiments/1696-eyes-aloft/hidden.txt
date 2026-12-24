@@ -1,0 +1,35 @@
+The share of the water within 25 m either side of her course that each eye sees, by how far ahead of her stem (m):
+eye, rig:   10   20   40   60   80  100  150
+wheel, sails furled:   22   74   54   54   47   42   59
+bow, sails furled:   73   74   70   79   74   79   91
+nest, sails furled:    9   90   86   81   77   73   74
+wheel, half sail, yards square:   22   74   54   54   47   42   59
+bow, half sail, yards square:   73   74   70   79   74   79   91
+nest, half sail, yards square:    0    0    0    0    0    0    0
+wheel, half sail, yards braced 37:   22   74   54   54   47   42   59
+bow, half sail, yards braced 37:   73   74   70   79   74   79   91
+nest, half sail, yards braced 37:    0    0    0    0    0    0    0
+wheel, full sail, yards square:   22   74   54    0    0    0    0
+bow, full sail, yards square:   73   74   70   79   74   79   91
+nest, full sail, yards square:    0    0    0    0    0    0    0
+wheel, full sail, yards braced 37:   22   74   27   12    0    0    0
+bow, full sail, yards braced 37:   73   74   70   79   74   79   91
+nest, full sail, yards braced 37:    0    0    0    0    0    0    0
+
+The share each eye sees of the water 60 to 100 m from it, by degrees off the bow (port and starboard together, 5 degrees each):
+eye, rig:    0    5   10   15   20   25   30   35   40   45   50   55   60   65   70   75   80   85   90
+wheel, sails furled:    0    0   93   89   80  100  100  100  100  100  100  100  100  100  100  100  100  100  100
+bow, sails furled:  100  100   69   50   93  100  100  100  100  100   88   90  100  100  100  100  100  100  100
+nest, sails furled:  100   72   56  100  100  100  100  100  100  100  100  100  100  100  100  100  100  100  100
+wheel, half sail, yards square:    0    0   93   89   80  100  100  100  100  100  100  100  100  100  100  100  100  100  100
+bow, half sail, yards square:  100  100   69   50   93  100  100  100  100  100   88   90  100  100  100  100  100  100  100
+nest, half sail, yards square:    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0   39  100  100
+wheel, half sail, yards braced 37:    0    0   93   89   80  100  100  100  100  100  100  100  100  100  100  100  100  100  100
+bow, half sail, yards braced 37:  100  100   69   50   93  100  100  100  100  100   88   90  100  100  100  100  100  100  100
+nest, half sail, yards braced 37:    0    0    0    0    0    0    0    0    0    0   50   50   50   50   50   50   50   50   50
+wheel, full sail, yards square:    0    0   38   36   31   60  100  100  100  100  100  100  100  100  100  100  100  100  100
+bow, full sail, yards square:  100  100   69   50   93  100  100  100  100  100   88   90  100  100  100  100  100  100  100
+nest, full sail, yards square:    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0   38  100  100
+wheel, full sail, yards braced 37:    0    0   37   46   44   50   72  100  100  100  100  100  100  100  100  100  100  100  100
+bow, full sail, yards braced 37:  100  100   69   50   93  100  100  100  100  100   88   90  100  100  100  100  100  100  100
+nest, full sail, yards braced 37:    0    0    0    0    0    0    0    0    0    0   50   50   50   50   50   50   50   50   50

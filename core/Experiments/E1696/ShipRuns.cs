@@ -11,7 +11,7 @@ public static class ShipRuns
     public const float Knot = 0.514444f, Longest = 120f, Off = 150f;
     static float Dt => CoreBody.PhysicsStep;
 
-    public enum Doing { Turn, TurnAndFurl, TurnWithOars, TurnWithOarsAndFurl, Stop }
+    public enum Doing { Turn, TurnRowing, TurnAndFurl, TurnWithOars, TurnWithOarsAndFurl, Stop }
 
     public readonly struct Went
     {
@@ -104,7 +104,7 @@ public static class ShipRuns
         for (float t = 0f; t < Longest; t += Dt)
         {
             ship.steer = doing == Doing.Stop ? 0f : 1f;
-            foreach (var r in rowers) (r.OarPort, r.OarStarboard) = doing == Doing.Stop ? (-1f, -1f) : (1f, -1f);
+            foreach (var r in rowers) (r.OarPort, r.OarStarboard) = doing == Doing.Stop ? (-1f, -1f) : doing == Doing.TurnRowing ? (1f, 1f) : (1f, -1f);
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 1 : 0;
             ship.Tick(Dt);
             float now = Yaw(ship);
@@ -126,18 +126,22 @@ public static class ShipRuns
         var ways = new List<(string said, float knots, float wind, SailOrder order, Doing doing, int rowing)>
         {
             ("wheel hard over, sails furled, drifting on", 4f, 1f, SailOrder.Furled, Doing.Turn, 0),
-            ("wheel hard over, one friend turning with the oars", 4f, 1f, SailOrder.Furled, Doing.TurnWithOars, 1),
-            ("one friend backs every oar", 4f, 1f, SailOrder.Furled, Doing.Stop, 1),
+            ("wheel hard over, the oars turning her", 4f, 1f, SailOrder.Furled, Doing.TurnWithOars, 1),
+            ("every oar backed", 4f, 1f, SailOrder.Furled, Doing.Stop, 1),
             ("wheel hard over, half sail", 4f, 1f, SailOrder.Half, Doing.Turn, 0),
+            ("rowed in, wheel hard over, the oars still pulling", 4f, 1f, SailOrder.Furled, Doing.TurnRowing, 1),
+            ("rowed in, wheel hard over, the oars still pulling", 8f, 1f, SailOrder.Furled, Doing.TurnRowing, 1),
+            ("rowed in, wheel hard over and the oars turning her", 8f, 1f, SailOrder.Furled, Doing.TurnWithOars, 1),
+            ("rowed in, every oar backed", 8f, 1f, SailOrder.Furled, Doing.Stop, 1),
             ("wheel hard over, half sail", 8f, 2f, SailOrder.Half, Doing.Turn, 0),
             ("wheel hard over, sails furling", 8f, 2f, SailOrder.Half, Doing.TurnAndFurl, 0),
-            ("wheel hard over, sails furling, one friend turning with the oars", 8f, 2f, SailOrder.Half, Doing.TurnWithOarsAndFurl, 1),
-            ("sails furling, one friend backs every oar", 8f, 2f, SailOrder.Half, Doing.Stop, 1),
+            ("wheel hard over, sails furling, the oars turning her", 8f, 2f, SailOrder.Half, Doing.TurnWithOarsAndFurl, 1),
+            ("sails furling, every oar backed", 8f, 2f, SailOrder.Half, Doing.Stop, 1),
             ("wheel hard over, full sail", 16f, 4f, SailOrder.Full, Doing.Turn, 0),
-            ("wheel hard over, sails furling, one friend turning with the oars", 16f, 4f, SailOrder.Full, Doing.TurnWithOarsAndFurl, 1),
-            ("sails furling, one friend backs every oar", 16f, 4f, SailOrder.Full, Doing.Stop, 1),
+            ("wheel hard over, sails furling, the oars turning her", 16f, 4f, SailOrder.Full, Doing.TurnWithOarsAndFurl, 1),
+            ("sails furling, every oar backed", 16f, 4f, SailOrder.Full, Doing.Stop, 1),
         };
-        var speeds = new (string said, float wind, SailOrder order, int rowing)[] { ("rowed by one, wind 1", 1f, SailOrder.Furled, 1), ("half sail, wind 1", 1f, SailOrder.Half, 0), ("full sail, wind 1", 1f, SailOrder.Full, 0), ("half sail, wind 2", 2f, SailOrder.Half, 0), ("full sail, wind 2", 2f, SailOrder.Full, 0), ("full sail, wind 4", 4f, SailOrder.Full, 0) };
+        var speeds = new (string said, float wind, SailOrder order, int rowing)[] { ("rowed, a calm", 0f, SailOrder.Furled, 1), ("rowed, wind 1", 1f, SailOrder.Furled, 1), ("rowed, wind 2", 2f, SailOrder.Furled, 1), ("half sail, wind 1", 1f, SailOrder.Half, 0), ("full sail, wind 1", 1f, SailOrder.Full, 0), ("half sail, wind 2", 2f, SailOrder.Half, 0), ("full sail, wind 2", 2f, SailOrder.Full, 0), ("full sail, wind 4", 4f, SailOrder.Full, 0) };
         var made = new float[speeds.Length];
         var went = new Went[ways.Count, 4];
         Parallel.For(0, speeds.Length + ways.Count * 4, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>

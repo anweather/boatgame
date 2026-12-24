@@ -99,14 +99,14 @@ public static class ShipSeen
         return seen / (float)all;
     }
 
-    public static void Write(string folder, Vector2 stem, float yaw)
+    public static void Write(string folder, Vector2 stem, float yaw, float set = 0f)
     {
         Directory.CreateDirectory(folder);
         var corners = new List<float>();
         var tris = new List<int>();
         var turn = Quaternion.Euler(0f, yaw, 0f);
         Vector3 World(Vector3 p) => turn * (p - new Vector3(0f, ShipPlan.Waterline, ShipPlan.Bow)) + new Vector3(stem.x, 0f, stem.y);
-        foreach (var b in Hull)
+        foreach (var b in Hull.Concat(Sails(set, 0f)))
         {
             var axes = new[] { b.right, b.up, b.ahead };
             for (int a = 0; a < 3; a++)

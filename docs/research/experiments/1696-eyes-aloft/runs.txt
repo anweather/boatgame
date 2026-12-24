@@ -1,0 +1,25 @@
+What she makes 30 degrees off dead before the wind (knots):
+  rowed, a calm: 9.4
+  rowed, wind 1: 9.6
+  rowed, wind 2: 11.0
+  half sail, wind 1: 4.9
+  full sail, wind 1: 6.0
+  half sail, wind 2: 11.0
+  full sail, wind 2: 13.8
+  full sail, wind 4: 22.9
+Metres her stem goes on toward the reef: till turned 45 degrees | till turned 90 | the farthest it ever gets, middle and worst of 4 | seconds
+  4 knots, wheel hard over, sails furled, drifting on: 51 | NaN | 82, 84 | 120
+  4 knots, wheel hard over, the oars turning her: 18 | 18 | 21, 21 | 33
+  4 knots, every oar backed: NaN | NaN | 14, 15 | 14
+  4 knots, wheel hard over, half sail: 49 | 77 | 78, 84 | 89
+  4 knots, rowed in, wheel hard over, the oars still pulling: 50 | 73 | 74, 74 | 54
+  8 knots, rowed in, wheel hard over, the oars still pulling: 47 | 72 | 72, 73 | 44
+  8 knots, rowed in, wheel hard over and the oars turning her: 29 | 34 | 35, 36 | 29
+  8 knots, rowed in, every oar backed: NaN | NaN | 39, 41 | 23
+  8 knots, wheel hard over, half sail: 47 | 77 | 79, 82 | 43
+  8 knots, wheel hard over, sails furling: 50 | NaN | 93, 96 | 120
+  8 knots, wheel hard over, sails furling, the oars turning her: 33 | 46 | 49, 54 | 51
+  8 knots, sails furling, every oar backed: NaN | NaN | 53, 69 | 28
+  16 knots, wheel hard over, full sail: 47 | 74 | 75, 76 | 14
+  16 knots, wheel hard over, sails furling, the oars turning her: 53 | NaN | 161, 163 | 120
+  16 knots, sails furling, every oar backed: NaN | NaN | 402, 446 | 104

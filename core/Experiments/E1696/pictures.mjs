@@ -1,4 +1,4 @@
-// The pictures of a reef from each eye aboard (#1696): `node core/Experiments/E1696/pictures.mjs <folder> <way,eye,off,light,wind,bed> ... [--at-once 4]` draws each through the sea bench (its machine set up as its README says) into <folder>/<way>-<eye>-<off>-<light>-<wind>-<bed>.png with a .json beside it: way reef|gap; eye wheel|bow|nest|raft; off the metres from her stem to where the water is too thin for her; light noon|ahead|behind|grey (ahead and behind, a low sun); wind light|fresh; bed home|bare (no reef). `all` for the 240 over whole reef; a picture already there is kept. The lights are drawn one after another, so each place's foam is laid once.
+// The pictures of a reef from each eye aboard (#1696): `node core/Experiments/E1696/pictures.mjs <folder> <way,eye,off,light,wind,bed[,sails]> ... [--at-once 4]` draws each through the sea bench (its machine set up as its README says) into <folder>/<way>-<eye>-<off>-<light>-<wind>-<bed>.png with a .json beside it: way reef|gap; eye wheel|bow|nest|raft; off the metres from her stem to where the water is too thin for her; light noon|ahead|behind|grey (ahead and behind, a low sun); wind light|fresh; bed home|bare (no reef); sails how much of them is set, 0 to 1 (0). `all` for the 240 over whole reef; a picture already there is kept. The lights are drawn one after another, so each place's foam is laid once.
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -37,16 +37,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(join(into, 'done'), '');
     return into;
   });
-  const hull = (way, off) => once(`${way}-${off}`, async () => {
-    const into = join(work, `hull-${way}-${off}`), { stem, yaw } = placed(ways, way, 'bow', off);
-    await run('dotnet', [e1696, 'hull', into, ...stem.map(String), String(yaw)]);
+  const hull = (way, off, sails) => once(`${way}-${off}-${sails}`, async () => {
+    const into = join(work, `hull-${way}-${off}${sails === '0' ? '' : `-${sails}`}`), { stem, yaw } = placed(ways, way, 'bow', off);
+    await run('dotnet', [e1696, 'hull', into, ...stem.map(String), String(yaw), sails]);
     return into;
   });
   const env = { ...process.env, LP_NUM_THREADS: '1' };
   const waiting = (args.slice(1).flatMap((a) => (a === 'all' ? all() : [a]))).filter((a) => !existsSync(join(folder, `${a.replaceAll(',', '-')}.json`)));
   const one = async (asked) => {
-    const [way, eye, off, light, wind, bed] = asked.split(','), p = placed(ways, way, eye, Number(off)), began = Date.now();
-    const ship = eye === 'raft' ? [] : ['--hull', await hull(way, Number(off))], [hour, air] = lights[light];
+    const [way, eye, off, light, wind, bed, sails = '0'] = asked.split(','), p = placed(ways, way, eye, Number(off)), began = Date.now();
+    const ship = eye === 'raft' ? [] : ['--hull', await hull(way, Number(off), sails)], [hour, air] = lights[light];
     await run('node', [join(root, 'tools/sea-bench/bench.mjs'), 'draw', '--beach-from', await land(way, eye, Number(off), bed), ...ship, '--x', String(p.eye[0]), '--z', String(p.eye[1]), '--eye', String(p.up), '--yaw', String(p.yaw),
       '--pitch', String(Pitch), '--fov', String(Fov), '--size', Size.join('x'), '--hour', hour, '--weather', `${air},wind=${winds[wind]}`, '--foam-seconds', '12', '--foam-step', '0.2', '--wet-seconds', '0.4', '--out', join(folder, `${asked.replaceAll(',', '-')}.png`)], { env, maxBuffer: 1 << 26 });
     console.log(`${asked} ${((Date.now() - began) / 1000).toFixed(0)} s`);

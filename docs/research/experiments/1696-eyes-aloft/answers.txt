@@ -1,0 +1,105 @@
+n1 01.png reef-wheel-60-noon-fresh-home 470 342 0 ON THE REEF
+n2 01.png reef-wheel-60-grey-fresh-home none
+n3 01.png reef-bow-60-noon-fresh-home 700 355 0 ON THE REEF
+n4 01.png reef-bow-60-grey-fresh-home 365 348 0 ON THE REEF
+n5 01.png reef-nest-60-noon-fresh-home 650 415 0 ON THE REEF
+n6 01.png reef-nest-60-grey-fresh-home 690 412 0 ON THE REEF
+n7 01.png reef-wheel-100-noon-fresh-home 1030 450 0
+n8 01.png reef-bow-100-noon-fresh-home none
+n9 01.png reef-nest-100-noon-fresh-home 480 371 0 ON THE REEF
+n10 01.png reef-wheel-60-noon-fresh-bare 1100 377 0
+n11 01.png reef-bow-60-noon-fresh-bare none
+n12 01.png reef-nest-60-noon-fresh-bare 690 402 0 ON THE REEF
+t1 01.png reef-bow-20-grey-fresh-home 770 520 3 ON THE REEF
+t1 02.png reef-bow-20-behind-fresh-bare none
+t1 03.png reef-bow-100-grey-fresh-home none
+t1 04.png reef-bow-100-ahead-fresh-home none
+t1 05.png reef-wheel-40-noon-fresh-home 860 355 3 ON THE REEF
+t1 06.png reef-bow-60-ahead-fresh-home none
+t1 07.png reef-nest-40-grey-fresh-home 680 465 3 ON THE REEF
+t1 08.png reef-bow-100-noon-fresh-home none
+t1 09.png reef-nest-60-behind-fresh-bare none
+t1 10.png reef-nest-20-ahead-fresh-home 340 560 3 ON THE REEF
+t1 11.png reef-wheel-20-grey-fresh-home 440 385 3 ON THE REEF
+t1 12.png reef-wheel-60-grey-fresh-home none
+t1 13.png reef-bow-100-behind-fresh-bare none
+t1 14.png reef-bow-150-ahead-fresh-home none
+t1 15.png reef-wheel-60-ahead-fresh-home none
+t1 16.png reef-wheel-20-behind-fresh-home 450 385 3 ON THE REEF
+t1 17.png reef-nest-20-grey-fresh-bare 730 475 1 ON THE REEF
+t1 18.png reef-nest-60-ahead-fresh-home none
+t1 19.png reef-wheel-100-behind-fresh-home none
+t1 20.png reef-wheel-40-grey-fresh-home 860 353 2 ON THE REEF
+t2 01.png reef-nest-100-noon-fresh-home 690 374 2 ON THE REEF
+t2 02.png reef-bow-20-noon-fresh-home 740 530 3 ON THE REEF
+t2 03.png reef-wheel-150-grey-fresh-home none
+t2 04.png reef-bow-40-ahead-fresh-home 890 443 2
+t2 05.png reef-bow-100-grey-fresh-bare none
+t2 06.png reef-bow-60-behind-fresh-bare none
+t2 07.png reef-nest-100-noon-fresh-bare none
+t2 08.png reef-bow-60-behind-fresh-home 700 354 3 ON THE REEF
+t2 09.png reef-bow-20-behind-fresh-home 710 485 3 ON THE REEF
+t2 10.png reef-wheel-60-noon-fresh-home 500 348 2 ON THE REEF
+t2 11.png reef-nest-20-grey-fresh-home 690 590 3 ON THE REEF
+t2 12.png reef-wheel-100-noon-fresh-home none
+t2 13.png reef-nest-60-noon-fresh-home 660 430 3 ON THE REEF
+t2 14.png reef-bow-60-grey-fresh-home 720 355 3 ON THE REEF
+t2 15.png reef-wheel-150-behind-fresh-home none
+t2 16.png reef-wheel-60-grey-fresh-bare none
+t2 17.png reef-wheel-20-behind-fresh-bare none
+t2 18.png reef-wheel-40-noon-fresh-bare none
+t2 19.png reef-wheel-60-behind-fresh-bare none
+t2 20.png reef-nest-40-behind-fresh-home 660 470 3 ON THE REEF
+t3 01.png reef-bow-20-noon-fresh-bare 750 410 1 ON THE REEF
+t3 02.png reef-nest-150-noon-fresh-home 680 349 2 ON THE REEF
+t3 03.png reef-bow-40-grey-fresh-home 680 390 3 ON THE REEF
+t3 04.png reef-nest-40-behind-fresh-bare none
+t3 05.png reef-nest-100-ahead-fresh-home none
+t3 06.png reef-nest-20-noon-fresh-home 420 570 3 ON THE REEF
+t3 07.png reef-bow-150-noon-fresh-home none
+t3 08.png reef-wheel-40-behind-fresh-home 880 350 2 ON THE REEF
+t3 09.png reef-wheel-20-ahead-fresh-home 270 370 1 ON THE REEF
+t3 10.png reef-bow-20-ahead-fresh-home 150 460 3 ON THE REEF
+t3 11.png reef-nest-100-grey-fresh-bare none
+t3 12.png reef-bow-40-noon-fresh-home 660 395 3 ON THE REEF
+t3 13.png reef-wheel-60-behind-fresh-home none
+t3 14.png reef-nest-150-grey-fresh-home none
+t3 15.png reef-wheel-150-ahead-fresh-home none
+t3 16.png reef-bow-150-grey-fresh-home none
+t3 17.png reef-bow-60-noon-fresh-home 720 357 3 ON THE REEF
+t3 18.png reef-bow-150-behind-fresh-home none
+t3 19.png reef-nest-100-behind-fresh-home none
+t3 20.png reef-nest-150-behind-fresh-home none
+t4 01.png reef-bow-40-behind-fresh-bare none
+t4 02.png reef-wheel-20-noon-fresh-home 450 385 3 ON THE REEF
+t4 03.png reef-wheel-100-grey-fresh-bare none
+t4 04.png reef-wheel-150-noon-fresh-home none
+t4 05.png reef-wheel-40-ahead-fresh-home 90 345 1 ON THE REEF
+t4 06.png reef-bow-100-behind-fresh-home none
+t4 07.png reef-nest-100-grey-fresh-home 465 370 1 ON THE REEF
+t4 08.png reef-nest-60-behind-fresh-home 690 415 3 ON THE REEF
+t4 09.png reef-nest-20-behind-fresh-home 420 560 3 ON THE REEF
+t4 10.png reef-nest-40-noon-fresh-home 640 480 3 ON THE REEF
+t4 11.png reef-nest-150-ahead-fresh-home none
+t4 12.png reef-nest-60-grey-fresh-bare none
+t4 13.png reef-wheel-20-grey-fresh-bare none
+t4 14.png reef-nest-60-grey-fresh-home 690 415 3 ON THE REEF
+t4 15.png reef-nest-40-ahead-fresh-home 300 450 3 ON THE REEF
+t4 16.png reef-wheel-100-grey-fresh-home none
+t4 17.png reef-nest-40-noon-fresh-bare none
+t4 18.png reef-wheel-100-ahead-fresh-home none
+t4 19.png reef-wheel-40-grey-fresh-bare none
+t4 20.png reef-bow-40-behind-fresh-home 700 382 3 ON THE REEF
+noon wheel 150:no 100:no 60:yes 40:yes 20:yes
+noon bow 150:no 100:no 60:yes 40:yes 20:yes
+noon nest 150:yes 100:yes 60:yes 40:yes 20:yes
+behind wheel 150:no 100:no 60:no 40:yes 20:yes
+behind bow 150:no 100:no 60:yes 40:yes 20:yes
+behind nest 150:no 100:no 60:yes 40:yes 20:yes
+grey wheel 150:no 100:no 60:no 40:yes 20:yes
+grey bow 150:no 100:no 60:yes 40:yes 20:yes
+grey nest 150:no 100:yes 60:yes 40:yes 20:yes
+ahead wheel 150:no 100:no 60:no 40:yes 20:yes
+ahead bow 150:no 100:no 60:no 40:no 20:yes
+ahead nest 150:no 100:no 60:no 40:yes 20:yes
+told, no reef there: pointed at where the reef would be 2 of 20

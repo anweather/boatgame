@@ -1,4 +1,4 @@
-// What the wheel, the bow and the crow's nest see of a reef (#1696), without Unity: `dotnet run -c Release --project core/Experiments/E1696 -- hidden` (what the ship hides of the water ahead of her), `runs` (how much water she needs to turn or stop), `ways` (the ways in used for the pictures), `reefs [seeds]` (the made islands' reefs), `land <folder> <home|bare> [<x> <z>]` (a beach for the sea bench, its coral drawn as from an eye there), `hull <folder> <stem x> <stem z> <yaw>` (the ship for the sea bench), `depths <file> <x> <z> <side> <step>` (the home reef's depths as floats).
+// What the wheel, the bow and the crow's nest see of a reef (#1696), without Unity: `dotnet run -c Release --project core/Experiments/E1696 -- hidden` (what the ship hides of the water ahead of her), `runs` (how much water she needs to turn or stop), `ways` (the ways in used for the pictures), `reefs [seeds]` (the made islands' reefs), `land <folder> <home|bare> [<x> <z>]` (a beach for the sea bench, its coral drawn as from an eye there), `hull <folder> <stem x> <stem z> <yaw> [<sail set, 0 to 1>]` (the ship for the sea bench), `depths <file> <x> <z> <side> <step>` (the home reef's depths as floats).
 using System;
 using System.Globalization;
 using System.IO;
@@ -31,7 +31,7 @@ public static class Program
                 BeachLand.eyeOverReef = args.Length > 4 ? new Vector2(N(args[3]), N(args[4])) : null;
                 return BeachLand.Make(args[1], args[2], 1);
             case "hull":
-                ShipSeen.Write(args[1], new Vector2(N(args[2]), N(args[3])), N(args[4]));
+                ShipSeen.Write(args[1], new Vector2(N(args[2]), N(args[3])), N(args[4]), args.Length > 5 ? N(args[5]) : 0f);
                 return 0;
             case "depths":
                 WaysIn.Depths(args[1], N(args[2]), N(args[3]), N(args[4]), N(args[5]));
