@@ -21,7 +21,7 @@ Shader "Boat/Test ground water"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #define _SHADOWS_SOFT 1
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"

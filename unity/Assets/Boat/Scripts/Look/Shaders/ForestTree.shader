@@ -19,6 +19,7 @@ Shader "Boat/Forest Tree"
 
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+        #define _SHADOWS_SOFT 1
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -117,7 +118,6 @@ Shader "Boat/Forest Tree"
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile_fragment _ GROUND_NEW
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "../../World/Shaders/FireLight.hlsl"
 
             struct Attributes

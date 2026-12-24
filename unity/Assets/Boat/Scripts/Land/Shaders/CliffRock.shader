@@ -14,6 +14,7 @@ Shader "Boat/Cliff Rock"
 
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+        #define _SHADOWS_SOFT 1
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
@@ -330,7 +331,6 @@ Shader "Boat/Cliff Rock"
             #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile_fragment _ GREAT_SHADOW
             #pragma target 4.5
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Attributes
