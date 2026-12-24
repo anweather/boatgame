@@ -1,4 +1,4 @@
-// The sun as it sinks and what it gives the air round it (SkyCommon.hlsl, whose numbers it uses): its flattened disc with its rim and bloom, the green flash, the line where the sea cuts it, and how the sky's own colour is held under white, deepened and tinted by it.
+// The sun as it sinks and the air round it (its numbers are SkyCommon's): the flattened disc, its rim and bloom, the green flash, the sea's cut, the sky's colour held, deepened and tinted.
 #ifndef BOAT_SUN_SINKING
 #define BOAT_SUN_SINKING
 
@@ -41,7 +41,7 @@ float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
     float clear = _GreenFlash.x;
     float3 flat = float3(sun.x, 0.0, sun.z);
     if (clear <= 0.0 || dot(d, flat) <= 0.0) return col;
-    float dip = HorizonDip(EyeOver(_SeaLevel));
+    float dip = SeaDip();
     float above = asin(clamp(d.y, -1.0, 1.0)) + dip;
     if (above < 0.0) return col;
     float topOver = asin(clamp(sun.y, -1.0, 1.0)) + dip + DiscEdge * LowSunRadius;
@@ -69,7 +69,7 @@ float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
 
 float SeaCutsTheSun(float3 d)
 {
-    return smoothstep(0.0, 0.0006, d.y + HorizonDip(EyeOver(_SeaLevel)));
+    return smoothstep(0.0, 0.0006, d.y + SeaDip());
 }
 
 static const float AirShoulderFrom = 0.8;

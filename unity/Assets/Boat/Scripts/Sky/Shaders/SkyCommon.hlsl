@@ -74,21 +74,26 @@ float LightStands(float3 sun)
 #include "Afterglow.hlsl"
 #define Earth WorldShell()
 
+float SeaDip()
+{
+    return HorizonDip(EyeOver(_SeaLevel));
+}
+
 bool UnderTheHorizon(float3 d)
 {
-    return d.y < -HorizonDip(EyeOver(_SeaLevel));
+    return d.y < -SeaDip();
 }
 
 float3 OverTheHorizon(float3 d)
 {
-    float dip = HorizonDip(EyeOver(_SeaLevel));
+    float dip = SeaDip();
     float up = dip > 0.0 ? d.y + dip * saturate(1.0 - d.y / (2.0 * dip)) : d.y;
     return normalize(float3(d.x, max(up, 0.0), d.z));
 }
 
 float3 JustOverTheLine(float way, float rise)
 {
-    return normalize(float3(cos(way), rise - HorizonDip(EyeOver(_SeaLevel)), sin(way)));
+    return normalize(float3(cos(way), rise - SeaDip(), sin(way)));
 }
 static const float LowSunBody = 0.35;
 static const float SunWayFarthest = 60000.0, SunSetsWide = 0.0285;

@@ -1122,6 +1122,7 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantSquares.cs
 LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
@@ -1639,6 +1640,7 @@ World/ChanceBag.cs
 World/ChanceBook.cs
 World/ChanceMoment.cs
 World/ChancesInPlay.cs
+World/CitySwitches.cs
 World/ClimbLine.cs
 World/CommandLine.cs
 World/CutLeaves.cs
@@ -1721,7 +1723,6 @@ World/SunBeam.cs
 World/SungHere.cs
 World/SwumPlace.cs
 World/ThinShade.cs
-World/CitySwitches.cs
 World/Throwing.cs
 World/TownHeard.cs
 World/UnderfootLook.cs
