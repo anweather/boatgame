@@ -367,6 +367,7 @@ public class Icebergs : MonoBehaviour
         float closing = IcebergsPlan.Closing(going, berg.Place - contact.point);
         if (boat.Body != null && closing > Bilge.HullHolds)
             boat.Body.AddForce(IcebergsPlan.Bounce(contact.normal, going, boat.transform.position - contact.point, boat.Body.linearVelocity, closing, Rules.IcebergBounce), ForceMode.VelocityChange);
+        if (!Patched(boat)) boat.Bilge?.Fought(Bilge.HoledBy(closing));
         if (Shared.Keeper) Harmed(boat, berg, closing, contact.point);
         else if (boat.Sharing.Shared is { IsSpawned: true } runner) runner.TellIcebergStruck(contact.point, closing);
     }
@@ -385,14 +386,15 @@ public class Icebergs : MonoBehaviour
         if (nearest != null) Harmed(boat, nearest, closing, at);
     }
 
+    static bool Patched(Boat boat) => boat.TryGetComponent(out PatchesShown shown) && shown.Set != null;
+
     static void Harmed(Boat boat, IcebergBody berg, float closing, Vector3 at)
     {
         float litres = Bilge.HoledBy(closing);
         int broken = 0;
         var shownPatches = boat.GetComponent<PatchesShown>();
-        if (litres > 0f && shownPatches != null && shownPatches.Set != null)
+        if (litres > 0f && Patched(boat))
             broken = BoatPatches.BreakNearest(shownPatches.Set, boat.transform.InverseTransformPoint(at), Iceberg.BrokenPatches(litres, Bilge.HoledBy(BoatFire.HoleIsABlowOf)));
-        if (litres > 0f && boat.Bilge != null && (shownPatches == null || shownPatches.Set == null)) boat.Bilge.Fought(litres);
         berg.Strikes++;
         float beam = boat.design.beam;
         if (Shared.Together) Shared.Send.IcebergKnock(at, closing, beam);

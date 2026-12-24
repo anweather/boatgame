@@ -1185,6 +1185,9 @@ and the sailing word follows once in brackets.
   cooled by the seed, and baked into a flipbook, a looping sheet of 64 frames (8 by 8) of heat and soot with a second
   sheet of each frame's motion, which a flame's few big particles play (`tools/make/fire-bake.mjs`).
 
+**First hand** (raised)
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe. Once in a save.
+
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
   within 120 m of the village's dock with the starting wind still blowing, a

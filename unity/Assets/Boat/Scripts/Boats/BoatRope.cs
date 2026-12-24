@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A raft lashed to the ship on ropes with give (B522, #1449; the user, 2026-12-19: "let her ride"): she keeps her own body and floats on her own water, pulled back to her place alongside (LashPlan.Placed) by LashPlan.RopePull when she drifts past the slack, turned to the ship's heading, free to rise, fall and roll beside her; each machine pulls the end it runs (the raft's on hers, the ship's on the ship's, as the tow does, #1378), and the ropes part past LashPlan.RopePartsAt, a heavy sea's pull. Two ropes are drawn from her bow and stern to the ship's side.
+// A raft lashed to the ship on ropes with give (B522, #1449; the user, 2026-12-19: "let her ride"): she keeps her own body and floats on her own water, pulled back to her place alongside (LashPlan.Placed) by LashPlan.RopePull when she drifts past the slack, turned to the ship's heading, free to rise, fall and roll beside her; each machine pulls the end it runs (the raft's on hers, the ship's on the ship's, as the tow does, #1378), and the ropes part past LashPlan.RopePartsAt, a heavy sea's pull. Two ropes are drawn from her bow and stern to the ship's side. Cast off, she keeps the component with nothing at its other end and its lines hidden, so she can be roped again in the same frame, as a load does (#1574).
 public class BoatRope : MonoBehaviour
 {
     public const float RopeWide = 0.03f;
@@ -34,7 +34,8 @@ public class BoatRope : MonoBehaviour
         if (rope == null || rope.To == null) return;
         Debug.Log($"ROPE the {join.design.name}'s ropes to the {rope.To.design.name} {why}");
         rope.To = null;
-        Destroy(rope);
+        rope.Pull = 0f;
+        rope.Drawn(false);
     }
 
     public static void Show(Boat join, Boat keep, Vector3 place)
@@ -45,9 +46,19 @@ public class BoatRope : MonoBehaviour
 
     void Draw()
     {
-        if (bow != null) return;
-        bow = Line("Rope bow");
-        stern = Line("Rope stern");
+        if (bow == null)
+        {
+            bow = Line("Rope bow");
+            stern = Line("Rope stern");
+        }
+        Drawn(true);
+    }
+
+    void Drawn(bool on)
+    {
+        if (bow == null) return;
+        bow.enabled = on;
+        stern.enabled = on;
     }
 
     LineRenderer Line(string name)

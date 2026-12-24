@@ -51,6 +51,10 @@ public static class NetWords
 
     public static string NoGameAt(string address) => $"No game found at {Shown(address)}. Check the address, and that your friend chose Host on this network.";
 
+    public const string NetcodesOwn = "[Disconnect Event]";
+
+    public static string FromTheHost(string reason) => string.IsNullOrEmpty(reason) || reason.StartsWith(NetcodesOwn) ? null : reason;
+
     public static string Gone(bool wasJoined, string address, string reason)
     {
         if (!string.IsNullOrEmpty(reason)) return reason;
@@ -72,6 +76,9 @@ public static class NetWords
 
     public static string VersionRefusedHere(string theirs, string mine) =>
         $"A friend on Boat {Version(theirs)} could not join: you have {Version(mine)}. Whoever has the older one should start Boat again to update.";
+
+    public static string WorldRefusedHere(string differs) =>
+        $"A friend could not join: their game was started another way than yours. They were told: {differs}";
 
     public static string Version(string v) => string.IsNullOrEmpty(v) ? "an unknown version" : v;
 

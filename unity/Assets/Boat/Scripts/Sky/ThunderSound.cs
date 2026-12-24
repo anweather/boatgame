@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The thunder's sound as plain sums (R04, T179), compiled by Unity and the core alike: a rumble for any strike and a crack on top for a near one (Lightning), made from numbers with their own fixed seeds (D2); behind -sound-2 (E1338) a roll by the strike's distance instead, cracking near and longer and duller far, coming in lumps.
+// The thunder's sound as plain sums (R04, T179), compiled by Unity and the core alike: a rumble for any strike and a crack on top for a near one (Lightning), made from numbers with their own fixed seeds (D2); behind -sound-2 (E1338) a roll by the strike's distance instead, cracking near and longer and duller far, coming in lumps. It comes from the middle of its bolt (From), a near one from a point, a far one from a broad piece of sky (DegreesWide).
 public static class ThunderSound
 {
     public const string Rumble = "Thunder: rumble", Crack = "Thunder: crack";
@@ -24,6 +24,12 @@ public static class ThunderSound
         int take = (int)System.Math.Floor(at * 3.7) & 1;
         return new[] { (Rolls[band * 2 + take], rumble * RollShare) };
     }
+
+    public const float PointUnder = 1000f, WidestFrom = 8000f, Widest = 150f;
+
+    public static float DegreesWide(float distance) => Widest * Mathf.Clamp01((distance - PointUnder) / (WidestFrom - PointUnder));
+
+    public static Vector3 From(Vector3 head, Vector3 foot) => (head + foot) * 0.5f;
 
     public static float[] Samples(string name)
     {
