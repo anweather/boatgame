@@ -3,11 +3,11 @@ const Across = 9, Down = 7, Step = 1 / 90, Heavy = 9.8, Pulls = 3.4;
 export const Corners = (Across - 1) * (Down - 1) * 6, Wide = 1.08, Deep = 1.16;
 
 export class Sheet {
-  constructor(pins, tint) {
-    Object.assign(this, { tint, left: 0, loose: null, points: [], was: [], held: [] });
+  constructor(pins, tint, deep = Deep) {
+    Object.assign(this, { tint, deep, left: 0, loose: null, points: [], was: [], held: [] });
     for (let j = 0; j < Down; j++)
       for (let i = 0; i < Across; i++) {
-        const p = pins(i / (Across - 1)), at = [p[0], p[1] - (j / (Down - 1)) * Deep, p[2]];
+        const p = pins(i / (Across - 1)), at = [p[0], p[1] - (j / (Down - 1)) * deep, p[2]];
         this.points.push(at);
         this.was.push([...at]);
         this.held.push(j === 0);
@@ -66,7 +66,7 @@ export class Sheet {
       for (let j = 0; j < Down; j++)
         for (let i = 0; i < Across; i++) {
           const n = j * Across + i;
-          if (j) ties(n - Across, n, Deep / (Down - 1));
+          if (j) ties(n - Across, n, this.deep / (Down - 1));
           if (i) ties(n - 1, n, Wide / (Across - 1));
         }
   }

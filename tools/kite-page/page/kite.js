@@ -17,7 +17,7 @@ const White = [0.68, 0.66, 0.6], Tawny = [0.42, 0.3, 0.17], Wood = [0.2, 0.165, 
 const Reach = 2.5, Lids = [19.1, 6.3], StormClear = 1.9, Hurries = 2, Sleeps = 16, Tears = 7, Gone = 9;
 const Mirrit = 8, Pip = 9;
 const Says = {
-  greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', took: 'My best one!', again: 'It blew the other way yesterday!', lost: "That's gone to see the islands.", offers: 'Here. You have her.', gives: 'Take her along. Somebody down there has washing.',
+  greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', hangs: 'Blows out, it dries. Blows in, it goes.', dry: 'Dry. And still here.', took: 'My best one!', again: 'It blew the other way yesterday!', lost: "That's gone to see the islands.", offers: 'Here. You have her.', gives: 'Take her along. Somebody down there has washing.',
   waves: { [Mirrit]: ["Never mind the blue one. She's always early.", 'Both off the same bolt, both on the same beam.', 'My mother could not watch her. It made her seasick.'], [Pip]: ['I hang mine where the wind is.', 'There is always another sheet.'] },
 };
 const Linen = {
@@ -44,7 +44,7 @@ void main() {
   vec3 n = normalize(facing + vec3(0.0, 1e-7, 0.0));
   if (dot(n, eye - at) < 0.0) n = -n;
   float sunny = clamp(dot(n, sunWay), 0.0, 1.0), through = clamp(-dot(n, sunWay), 0.0, 1.0), hem = max(smoothstep(0.965, 0.98, max(on.x, 1.0 - on.x)), smoothstep(0.96, 0.975, on.y)), lit_ = sunned(at, n);
-  vec3 own = tint * (0.95 + 0.1 * noise(on * 60.0)) * (1.0 - 0.14 * hem) * (1.0 - 0.38 * wet);
+  vec3 own = tint * (0.95 + 0.1 * noise(on * 60.0)) * (1.0 - 0.14 * hem) * (1.0 - 0.48 * wet);
   vec3 c = own * (skyLight(n) + sunLight * lit_ * (sunny + (0.5 - 0.35 * wet) * through)) + lampsAt(at, n).rgb * lamps * own;
   colour = vec4(toned(hazed(c, at)).rgb, 1.0);
 }`,
@@ -115,7 +115,10 @@ export class Kites {
       }
     }
     woven(withy, Basket, 0.3, 0.43, 0.46);
-    for (let k = 0; k < 4; k++) boxed(linen, [Basket[0] - 0.27, Up + 0.38 + 0.045 * k, Basket[2] - 0.05 + 0.03 * (k % 2)], [Basket[0] + 0.27, Up + 0.38 + 0.045 * k, Basket[2] + 0.03 * (k % 3)], 0.12 - 0.012 * k);
+    for (let k = 0; k < 9; k++) {
+      const turn = k * 2.4, long = 0.3 - 0.018 * k, at = [Basket[0] + 0.05 * Math.sin(k * 5.1), Up + 0.36 + 0.021 * k, Basket[2] + 0.05 * Math.cos(k * 3.7)];
+      for (let n = -3; n < 4; n++) boxed(linen, [at[0] + Math.cos(turn) * long + Math.sin(turn) * n * 0.05, at[1] - 0.004 * n * n, at[2] - Math.sin(turn) * long + Math.cos(turn) * n * 0.05], [at[0] - Math.cos(turn) * long + Math.sin(turn) * n * 0.05, at[1] - 0.004 * n * n - 0.012, at[2] + Math.sin(turn) * long + Math.cos(turn) * n * 0.05], 0.027);
+    }
     const made = (list, sizes = [4]) => {
       const each = sizes.reduce((a, b) => a + b), vao = gl.createVertexArray(), buffer = gl.createBuffer();
       gl.bindVertexArray(vao);
@@ -306,11 +309,13 @@ export class Kites {
       this.say(Mirrit, Says.dries, 'dries', true);
     } else if (w.does === 'takes in') {
       this.mine = this.mine.filter((s) => s !== w.sheet);
-      this.carried();
+      this.carried(w.sheet.dry);
+      if (w.sheet.dry > 0.95) this.say(Mirrit, Says.dry, 'dry', true);
     } else if (w.does === 'puts back') this.carries = null;
     else if (w.does === 'hangs') {
       this.carries = null;
       this.mine.push(this.hung(w.bar, w.slot, this.world, 'mine'));
+      this.hangsAt ??= this.clock + 2.5;
     } else if (w.does === 'takes the string') {
       this.given = 2;
       Object.assign(this.blue, { length: 4.4 });
@@ -320,11 +325,11 @@ export class Kites {
     return true;
   }
 
-  carried() {
-    const sheet = new Sheet((u) => [(u - 0.5) * 0.5, -0.5 + 0.03 * Math.sin(u * Math.PI), 0.5 + 0.06 * Math.sin(u * Math.PI)], White);
+  carried(dry = 0) {
+    const sheet = new Sheet((u) => [(u - 0.5) * 0.5, -0.5 + 0.03 * Math.sin(u * Math.PI), 0.5 + 0.06 * Math.sin(u * Math.PI)], White, 0.42);
     this.carries = {
       sheet,
-      dry: 0,
+      dry,
       sides: () => {
         const { eye, way } = this.eyes(), l = Math.hypot(way[0], way[2]) || 1, f = [way[0] / l, 0, way[2] / l];
         return { base: eye, sideways: [f[2], 0, -f[0]], upward: [0, 1, 0], along: f };
@@ -380,6 +385,7 @@ export class Kites {
     const me = this.page.body().at, far = Math.hypot(me[0] - 98.9, me[2] - 61.2);
     this.stays += dt;
     if (!this.said.has('greets') && far < 7 && this.stays > 3) this.say(Mirrit, Says.greets, 'greets');
+    if (this.hangsAt && this.clock > this.hangsAt && !this.said.has('hangs')) this.say(Mirrit, Says.hangs, 'hangs');
     if (this.given === 0 && this.free >= 2 && !this.praise && this.lids < 0.1) {
       this.given = 1;
       this.say(Mirrit, Says.offers, 'offers');

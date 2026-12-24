@@ -42,6 +42,7 @@ export async function opened(folder, { size = [960, 540], hash = '#peak-hanging'
   await page.goto(site.at + hash);
   await page.waitForFunction(() => window.kites && window.walk.state.walking && window.walk.life && (window.walk.state.share = 0.3) && window.townTalk?.now && window.walk.drawn.heaven?.stands && !window.walk.drawn.town.shapes.some((s) => s.late), null, { timeout: 170000 }).catch((e) => said.push(e.message));
   await page.evaluate(() => {
+    window.walk.drawn.heaven.clouds.forced = 0;
     window.clockwork.takes();
     Object.defineProperty(window.walk.state, 'share', { get: () => 1, set() {} });
     document.getElementById('hint').style.opacity = '';
@@ -50,7 +51,7 @@ export async function opened(folder, { size = [960, 540], hash = '#peak-hanging'
 }
 
 export async function does(page, line) {
-  const [what, a, b, c] = line.trim().split(/\s+/), run = (s, draws = 4) => page.evaluate(([s, d]) => window.clockwork.runs(s, d), [s, draws]), key = (type, code) => page.evaluate(([t, c]) => dispatchEvent(new KeyboardEvent(t, { code: c })), [type, code]);
+  const [what, a, b, c] = line.trim().split(/\s+/), run = (s, draws = 9) => page.evaluate(([s, d]) => window.clockwork.runs(s, d), [s, draws]), key = (type, code) => page.evaluate(([t, c]) => dispatchEvent(new KeyboardEvent(t, { code: c })), [type, code]);
   if (what === 'walk') {
     for (const k of a) await key('keydown', `Key${k.toUpperCase()}`);
     await run(Number(b), 0);
