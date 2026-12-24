@@ -25,7 +25,7 @@ public class CloudsComputedTests
         return asked.GetData<float>().ToArray();
     }
 
-    static CommandBuffer LookingUp()
+    static CommandBuffer LookingUp(CloudsLight.Steps steps)
     {
         var look = new CommandBuffer();
         var turn = Quaternion.Euler(-14f, 30f, 0f);
@@ -36,29 +36,32 @@ public class CloudsComputedTests
         look.SetGlobalVector("_CloudTexel", new Vector4(1f / (Wide * Sparse), 1f / (High * Sparse), Wide * Sparse, High * Sparse));
         look.SetGlobalVector("_CloudSparse", new Vector4(1f, 1f, Sparse, 0f));
         look.SetGlobalFloat("_CloudFrame", 7f);
-        look.SetGlobalFloat("_CloudStepScale", CloudsLight.StepScale);
-        look.SetGlobalFloat("_CloudStepsMost", CloudsLight.StepsMost);
+        look.SetGlobalFloat("_CloudStepScale", steps.scale);
+        look.SetGlobalFloat("_CloudStepsMost", steps.most);
+        look.SetGlobalVector("_CloudStepsGrow", new Vector4(steps.first, steps.grows, 0f, 0f));
+        look.SetGlobalFloat("_CloudStartsEven", steps.even);
         look.SetGlobalVector("_WorldSpaceCameraPos", new Vector3(0f, 4f, 0f));
         return look;
     }
 
     [Test]
-    public void TheComputedTraceIsTheDrawnOne()
+    public void TheComputedTraceIsTheDrawnOne([Values(false, true)] bool together)
     {
         var jobs = CloudsComputed.Load();
         if (jobs == null) Assert.Ignore("this card draws the trace");
         if (!SkyInScene.Handed.Here) Assert.Ignore("no sky in the open scene");
         Assert.That(CloudsComputed.Holds(SkyLooks.Shown), Is.True, $"the open scene's sky is drawn in a form the jobs do not hold: {SkyLooks.Shown}");
+        if (together && SkyLooks.Shown != SkyLooks.All) Assert.Ignore("several places are asked at once only with every look drawn");
         bool later = ShaderUtil.allowAsyncCompilation;
         ShaderUtil.allowAsyncCompilation = false;
         var material = new Material(Shader.Find("Hidden/Boat/Cloud Pass"));
         RenderTexture drawn = Target(RenderTextureFormat.ARGBFloat), drawnSeen = Target(RenderTextureFormat.RGFloat), computed = Target(RenderTextureFormat.ARGBFloat), computedSeen = Target(RenderTextureFormat.RGFloat);
-        using var look = LookingUp();
+        using var look = LookingUp(CloudsLight.Taken(CloudsLight.Few.most, true, together));
         try
         {
             look.SetRenderTarget(new RenderTargetIdentifier[] { drawn, drawnSeen }, drawn.depthBuffer);
-            look.DrawProcedural(Matrix4x4.identity, material, 0, MeshTopology.Triangles, 3);
-            var job = jobs.trace;
+            look.DrawProcedural(Matrix4x4.identity, material, material.FindPass(together ? "Trace together" : "Trace"), MeshTopology.Triangles, 3);
+            var job = together ? jobs.together : jobs.trace;
             look.SetComputeTextureParam(job, 0, "_CloudsComputed", computed);
             look.SetComputeTextureParam(job, 0, "_RaysComputed", computedSeen);
             look.SetComputeTextureParam(job, 0, "_RaysMarched", Texture2D.whiteTexture);

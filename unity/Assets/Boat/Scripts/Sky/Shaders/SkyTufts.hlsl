@@ -61,20 +61,34 @@ float TuftField(float2 at, float up, float amount, out float thick)
     return most + (min(sum, 1.0) - most) * TuftMelt;
 }
 
-float Tufts(float3 p, float3 q, float lod)
+float TuftAmount(float3 q)
 {
-    float up = (p.y - TuftBottom) / TuftThick;
-    if (up < 0.0 || up > 1.0) return 0.0;
-    float amount = saturate((SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(q.x / TuftPatch, 0.91, q.z / TuftPatch), 0).r - TuftPatchFrom) * 4.0);
-    if (amount < 0.01) return 0.0;
+    return saturate((SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(q.x / TuftPatch, 0.91, q.z / TuftPatch), 0).r - TuftPatchFrom) * 4.0);
+}
+
+float TuftWholeAt(float3 q, float up, float amount, out float thick)
+{
     float2 flat = q.xz - _CloudWind.xz - _CloudBy.xz, way = _CirrusGrid.zw;
-    float thick;
-    float v = TuftField(float2(dot(flat, way) + _CirrusGrid.x, dot(flat, float2(-way.y, way.x)) + _CirrusGrid.y), up, amount, thick);
-    if (v <= 0.02) return 0.0;
+    return TuftField(float2(dot(flat, way) + _CirrusGrid.x, dot(flat, float2(-way.y, way.x)) + _CirrusGrid.y), up, amount, thick);
+}
+
+float TuftTornAt(float v, float thick, float3 q, float lod)
+{
     float torn = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1200.0 + 0.19, max(lod - 1.0, 0.0)).r;
     float frayed = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 500.0 + 0.43, max(lod - 0.5, 0.0)).r;
     v = saturate(v * TuftWhole + (torn - 0.3) * TuftTorn + (frayed - 0.5) * TuftFrayed - TuftThin);
     return v * sqrt(v) * thick * TuftPeak;
+}
+
+float Tufts(float3 p, float3 q, float lod)
+{
+    float up = (p.y - TuftBottom) / TuftThick;
+    if (up < 0.0 || up > 1.0) return 0.0;
+    float amount = TuftAmount(q);
+    if (amount < 0.01) return 0.0;
+    float thick, v = TuftWholeAt(q, up, amount, thick);
+    if (v <= 0.02) return 0.0;
+    return TuftTornAt(v, thick, q, lod);
 }
 
 float TuftLit(float y)

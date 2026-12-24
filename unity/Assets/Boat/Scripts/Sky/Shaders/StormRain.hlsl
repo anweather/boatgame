@@ -16,7 +16,7 @@ struct StormRain
     float thick, middle, strand;
 };
 
-float RainMiddle(float2 lands)
+float RainMiddleOfStorms(float2 lands)
 {
     float middle = -1.0;
     [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
@@ -24,20 +24,42 @@ float RainMiddle(float2 lands)
         float out_ = length(lands - _StormAfar[k].xy) / _StormAfar[k].z;
         if (out_ < 1.3) middle = 1.0 - smoothstep(RainMiddleWide, RainSideGone, out_);
     }
-    [branch] if (middle < 0.0) middle = smoothstep(0.05, 0.6, RegionWide(lands).b);
     return middle;
+}
+
+float RainMiddleOnMap(float stormy)
+{
+    return smoothstep(0.05, 0.6, stormy);
+}
+
+float RainMiddle(float2 lands)
+{
+    float middle = RainMiddleOfStorms(lands);
+    [branch] if (middle < 0.0) middle = RainMiddleOnMap(RegionWide(lands).b);
+    return middle;
+}
+
+float RainStrandAt(float3 p, float2 lands)
+{
+    float2 with_ = lands + _CloudWind.xz + _CloudBy.xz;
+    return smoothstep(0.32, 0.68, SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x / RainStrandsWide, p.y / RainStrandsLong, with_.y / RainStrandsWide), 0).r);
+}
+
+StormRain StormRainOf(float3 p, float4 above, float middle, float strand)
+{
+    StormRain r;
+    r.middle = middle;
+    r.strand = strand;
+    float falls = smoothstep(RainMapFrom, RainMapWhole, above.b);
+    float foot = RainFootHigh * saturate(1.15 - r.strand - r.middle * falls);
+    r.thick = RainThick * falls * lerp(RainStrandLeast, 1.0, r.strand) * lerp(RainSideLeast, 1.0, r.middle) * smoothstep(foot - 2.0 * RainFootSoft, foot, p.y);
+    return r;
 }
 
 StormRain StormRainAt(float3 p, float4 above, float2 lands)
 {
-    StormRain r;
-    r.middle = RainMiddle(lands);
-    float falls = smoothstep(RainMapFrom, RainMapWhole, above.b);
-    float2 with_ = lands + _CloudWind.xz + _CloudBy.xz;
-    r.strand = smoothstep(0.32, 0.68, SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x / RainStrandsWide, p.y / RainStrandsLong, with_.y / RainStrandsWide), 0).r);
-    float foot = RainFootHigh * saturate(1.15 - r.strand - r.middle * falls);
-    r.thick = RainThick * falls * lerp(RainStrandLeast, 1.0, r.strand) * lerp(RainSideLeast, 1.0, r.middle) * smoothstep(foot - 2.0 * RainFootSoft, foot, p.y);
-    return r;
+    float middle = RainMiddle(lands);
+    return StormRainOf(p, above, middle, RainStrandAt(p, lands));
 }
 
 float2 RainLandsAt(float3 p)
