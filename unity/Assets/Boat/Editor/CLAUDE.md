@@ -4,7 +4,7 @@ Code in `Assets/Boat/Editor/`, outside its three folders with assemblies of thei
 the scene's builder (`SailingTestBuilder`, **Boat > Build Sailing Test**; `ModuleScenes`, `SceneIds`), the scene parts
 that name the network or the measurers (`NetPart`, `NetBoatsPart`, `HelmPart`, the boat workbench's eye `WorkbenchEyePart`)
 and the module scenes' stand (`StandPart`), the boat workbench's window (`BoatWorkbenchWindow`, **Boat > Boat Workbench**, C179),
-the Windows build (`WindowsBuild`, `SkyBeforeBuild`; `VariantsMet`, which leaves out the shader variants no player meets), the materials kept as saved (`MaterialColorKept`, `SkyMaterialKept`),
+the Windows build (`WindowsBuild`, `SkyBeforeBuild`; `VariantsMet`, which leaves out the shader variants no player meets; `VariantsTold`, which writes down what multiplies the rest, `Builds/shader-forms-<machine>.txt`), the materials kept as saved (`MaterialColorKept`, `SkyMaterialKept`),
 the sound's checks (`SoundCheck`, for `tools/measure/sound/sound.mjs`) and the surf's compute check (`SurfCheck.compute`).
 
 ## As an assembly (R24)
