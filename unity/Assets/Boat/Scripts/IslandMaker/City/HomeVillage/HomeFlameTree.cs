@@ -136,7 +136,13 @@ public static class HomeFlameTree
             return (r, new());
         }
         var petals = new Grown(r) { shown = GrownShown.Whole };
-        for (int k = 0; k < (storm.Fallen > 0f ? Petals * 5 : Petals); k++)
+        int fallen = storm.Fallen > 0f ? Petals * 5 : Petals;
+        if (CutLeaves.On)
+        {
+            HomeSprays.Petals(r, fallen / HomeSprays.PetalsAPatch, Spread + 1.5f, ground);
+            fallen = 0;
+        }
+        for (int k = 0; k < fallen; k++)
         {
             float a = 360f * U(k, 7951), d = 2.2f + (Spread + 1.5f) * Mathf.Sqrt(U(k, 7953));
             var at = HomeParts.Way(a) * d;

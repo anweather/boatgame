@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The crowns of an ordinary planted island's trees as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
+public static class PlantedCrowns
+{
+    public const float Drawn = 0.65f;
+
+    public static Color Leaf(IslandPlant kind) => kind switch
+    {
+        IslandPlant.RedPine => new Color(0.060f, 0.140f, 0.053f, 1f),
+        IslandPlant.Birch => new Color(0.309f, 0.368f, 0.049f, 1f),
+        IslandPlant.Oak => new Color(0.171f, 0.256f, 0.039f, 1f),
+        IslandPlant.Hawthorn => new Color(0.157f, 0.259f, 0.056f, 1f),
+        IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.105f, 0.220f, 0.032f, 1f),
+        IslandPlant.TreeFern => new Color(0.135f, 0.243f, 0.036f, 1f),
+        IslandPlant.StiltTree or IslandPlant.Nipa => new Color(0.106f, 0.197f, 0.040f, 1f),
+        IslandPlant.UmbrellaThorn => new Color(0.210f, 0.261f, 0.053f, 1f),
+        _ => default,
+    };
+
+    public static float Tall(IslandPlant kind, int shape) => kind switch
+    {
+        IslandPlant.RedPine => shape == 0 ? 14.3f : shape == 1 ? 12.2f : 15.8f,
+        IslandPlant.Birch => shape == 0 ? 9.2f : shape == 1 ? 7.8f : 10.2f,
+        IslandPlant.Oak => 8.9f,
+        IslandPlant.Hawthorn => 3.1f,
+        IslandPlant.ButtressTree => shape == 0 ? 18.8f : shape == 1 ? 16.1f : 21.6f,
+        IslandPlant.BrowsedTree => shape == 0 ? 29.7f : shape == 1 ? 27.6f : 31.7f,
+        IslandPlant.TreeFern => shape == 0 ? 3.5f : shape == 1 ? 2.6f : 4.6f,
+        IslandPlant.StiltTree => shape == 2 ? 7f : 5.6f,
+        IslandPlant.Nipa => 3.4f,
+        IslandPlant.UmbrellaThorn => shape < 2 ? 4.9f : 3.8f,
+        _ => 0f,
+    };
+
+    public static List<HomePlanted.FarCrown> Of(IslandPlan plan)
+    {
+        var crowns = new List<HomePlanted.FarCrown>();
+        if (!CutLeaves.On || plan.planted == null || plan.planted.home != null || plan.made == null || IslandLeaves.Of(plan.planted.biome) == null) return crowns;
+        var rules = PlantRules.Of(plan.planted.biome);
+        if (rules == null) return crowns;
+        var crown = new Dictionary<IslandPlant, float>();
+        foreach (var rule in rules)
+            if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
+        var laid = IslandPlanting.Lay(plan.planted, plan.made, BeachPlants.Heights(plan, out int n, out float step), n, step, plan.half, new List<Vector3>(), true);
+        foreach (var p in laid.pieces)
+        {
+            var leaf = Leaf(p.kind);
+            if (leaf.a > 0f && crown.TryGetValue(p.kind, out float wide)) crowns.Add(new HomePlanted.FarCrown { at = p.Local, foot = p.at.y, high = Tall(p.kind, p.shape) * p.high, crown = wide * p.size * Drawn, leaf = leaf });
+        }
+        return crowns;
+    }
+}

@@ -26,6 +26,9 @@ public static partial class IslandPlantShapes
         IslandPlant.Hibiscus => LeafPicture.Hibiscus,
         IslandPlant.UmbrellaThorn => LeafPicture.ThornFlat,
         IslandPlant.Thornbush or IslandPlant.Saltbush or IslandPlant.RustScrub => LeafPicture.Scrub,
+        IslandPlant.SeaFan => LeafPicture.SeaLace,
+        IslandPlant.BrushTree => LeafPicture.Pompom,
+        IslandPlant.RingFlower => LeafPicture.Flower,
         _ => null,
     };
 
@@ -33,12 +36,14 @@ public static partial class IslandPlantShapes
 
     public static (float keeps, float size) StandsFor(IslandPlant k, LeafSheet? sheet) => sheet is not { } on || !Leafs(k, on) ? (1f, 1f) : k switch
     {
-        IslandPlant.Heather => (0.4f, 1.3f),
+        IslandPlant.Heather => (0.55f, 1.3f),
         IslandPlant.Bilberry => (0.5f, 1.25f),
         IslandPlant.BankMoss => (0.6f, 1.2f),
         IslandPlant.Bracken => (0.7f, 1.15f),
         _ => (1f, 1f),
     };
+
+    public static float LeafedTo(Levels to) => to.far >= Tree.far ? Wood.far : to.far;
 
     static ForestShapes.Shape LeafedOf(IslandPlant k, int shape, Level level, LeafSheet sheet) => k switch
     {
@@ -63,6 +68,9 @@ public static partial class IslandPlantShapes
         IslandPlant.Gorse => Tuffet(1700 + shape * 43, level, sheet, LeafPicture.Gorse, 1.05f, 1.15f, 9, 5, 3),
         IslandPlant.Hibiscus => LeafedHibiscus(shape, level, sheet),
         IslandPlant.UmbrellaThorn => LeafedUmbrella(shape, level, sheet),
+        IslandPlant.SeaFan => LacedFan(shape, level, sheet),
+        IslandPlant.BrushTree => LeafedBrushTree(shape, level, sheet),
+        IslandPlant.RingFlower => LeafedRing(shape, level, sheet),
         _ => Tuffet((int)k * 311 + shape * 47, level, sheet, k == IslandPlant.Saltbush ? LeafPicture.ScrubGrey : LeafPicture.Scrub, 0.95f, 0.95f, 8, 5, 3),
     };
 

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The home village's leaves as sprays with a drawn edge (#1709, -cut-leaves): the flame tree's crown, a bush and a taro plant out of a few bent pieces each (World/CutLeaves.cs says how a corner names its place on the sheet), in place of a card a leaf. A piece is two four-sided faces folded across its middle, so it is never seen edge on all at once, cut close to its picture so little empty air is drawn; its corners are lit by the crown they are part of, not by the piece's own face, and say how much sky reaches them and how loosely they hang.
+// The home village's leaves as sprays with a drawn edge (#1709, -cut-leaves): the flame tree's crown and its fallen petals, a bush, a taro plant, a fern, a banana and ti out of a few bent pieces each (World/CutLeaves.cs says how a corner names its place on the sheet), in place of a card a leaf. A piece is two four-sided faces folded across its middle, so it is never seen edge on all at once, cut close to its picture so little empty air is drawn; its corners are lit by the crown they are part of, not by the piece's own face, and say how much sky reaches them and how loosely they hang.
 public static class HomeSprays
 {
     public const int PerClump = 26, PerFarClump = 9, PerBush = 15, FarBush = 5;
@@ -28,6 +28,77 @@ public static class HomeSprays
     }
 
     static GrownSkin Skin(KitRecipe r, GrownShown shown) => new Grown(r) { shown = shown }.Of(CityLooks.CutSpray);
+
+    static void Lay(KitRecipe r, CutPieces p, GrownShown shown)
+    {
+        var g = new Grown(r) { shown = shown }.Of(CityLooks.CutGreen);
+        int first = g.vertices.Count;
+        for (int i = 0; i < p.at.Count; i++)
+        {
+            g.vertices.Add(p.at[i]);
+            g.normals.Add(p.normals[i]);
+            GrownSkin.Lay(g.uvs, first + i, p.cut[i]);
+        }
+        foreach (int t in p.triangles) g.triangles.Add(first + t);
+    }
+
+    static readonly (float from, float to)[] Fronds = { (0.01f, 0.49f), (0.51f, 0.99f) }, Bananas = { (0.015f, 0.305f), (0.335f, 0.625f) }, Tis = { (0.64f, 0.83f), (0.835f, 0.995f) };
+
+    public static void Fern(KitRecipe r, Vector3 foot, float high, int seed)
+    {
+        foreach (bool near in new[] { true, false })
+        {
+            var p = new CutPieces();
+            int fronds = near ? 11 : 6;
+            for (int k = 0; k < fronds; k++)
+            {
+                float a = 137.5f * k + 40f * U(seed * 64 + k, 7733), up = Mathf.Lerp(1.9f, 0.45f, (k + 0.5f) / fronds), length = high * (1.05f + 0.4f * U(seed * 64 + k, 7737));
+                var (from, to) = Fronds[k % 3 == 2 ? 1 : 0];
+                if (U(seed * 64 + k, 7739) < 0.5f) (from, to) = (to, from);
+                p.Strip(LeafSpray.FernFronds, from, to, foot, HomeParts.Way(a) + Vector3.up * up, length, length * 0.46f, 0.5f + 0.2f * U(seed * 64 + k, 7735), near ? 4 : 2, 0.1f, Mathf.Lerp(0.8f, 0.45f, (float)k / fronds), 0.5f);
+            }
+            Lay(r, p, near ? GrownShown.Whole : GrownShown.Plain);
+        }
+    }
+
+    public static void Banana(KitRecipe r, Vector3 top, Vector3 way, float length, float wide, float bend, int own)
+    {
+        var p = new CutPieces();
+        var (from, to) = Bananas[U(own, 7751) < 0.6f ? 1 : 0];
+        if (U(own, 7753) < 0.5f) (from, to) = (to, from);
+        p.Strip(LeafSpray.Blades, from, to, top, way, length, wide, bend, 5, 0.2f, 0.75f + 0.25f * U(own, 7755), 0.7f);
+        Lay(r, p, GrownShown.Always);
+    }
+
+    public static void Ti(KitRecipe r, Vector3 top, float high, int seed)
+    {
+        foreach (bool near in new[] { true, false })
+        {
+            var p = new CutPieces();
+            int leaves = near ? 14 : 6;
+            for (int k = 0; k < leaves; k++)
+            {
+                int own = seed * 64 + k;
+                var (from, to) = Tis[U(own, 7743) < 0.78f ? 0 : 1];
+                p.Strip(LeafSpray.Blades, from, to, top - Vector3.up * (0.12f * high * k / leaves), HomeParts.Way(137.5f * k + 30f * U(own, 7747)) + Vector3.up * Mathf.Lerp(2.4f, 0.15f, (k + 0.5f) / leaves), high * (0.5f + 0.14f * U(own, 7749)), high * (near ? 0.15f : 0.2f), 0.35f + 0.25f * U(own, 7745), near ? 3 : 1, 0.16f, Mathf.Lerp(1f, 0.55f, (float)k / leaves), 0.4f);
+            }
+            Lay(r, p, near ? GrownShown.Whole : GrownShown.Plain);
+        }
+    }
+
+    public const float PetalPatch = 0.62f;
+    public const int PetalsAPatch = 9;
+
+    public static void Petals(KitRecipe r, int count, float reach, Func<Vector2, float> ground)
+    {
+        var p = new CutPieces();
+        for (int k = 0; k < count; k++)
+        {
+            float a = 360f * U(k, 7951), d = 2.2f + reach * Mathf.Sqrt(U(k, 7953));
+            p.Patch(LeafSpray.FallenPetals, k, HomeParts.Way(a) * d, 6.283f * U(k, 7959), PetalPatch * (0.85f + 0.3f * U(k, 7955)), at => ground(new Vector2(at.x, at.z)) + 0.022f);
+        }
+        Lay(r, p, GrownShown.Whole);
+    }
 
     public static void Clump(KitRecipe r, HomeFlameTree.Clump clump, int c, HomeStorm storm)
     {

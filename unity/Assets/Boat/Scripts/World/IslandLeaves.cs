@@ -2,16 +2,16 @@ using System;
 using UnityEngine;
 
 // The other islands' leaves with a drawn edge (#1709, -cut-leaves): which sheet of eight pictures each kind of ordinary island uses, which picture lies in which of a sheet's cells, and how wide each picture is at its foot, its middle and its tip, so the piece it is laid on is cut close round it. The last two cells of a sheet are the ones Look/Shaders/CutLeaf.shader never thins edge on (a trunk's bark, a leaf or a frond that stands alone). A sheet may be laid out anew without touching a plant: the plants name a picture, never a cell.
-public enum LeafSheet { Fells, Jungle, Mangrove, Downs, Warm, Dry }
+public enum LeafSheet { Fells, Jungle, Mangrove, Downs, Warm, Dry, Reef }
 
 public enum LeafPicture
 {
-    PineCloud, PineBough, Heather, Birch, Bilberry, Creeper, PineBark, Bracken, Canopy, CanopyDeep, Climber, TreeFern, Taro, JungleBark, Mangle, MangleDeep, Nipa, MangleBark, Oak, OakDeep, May, Gorse, OakBark, Hibiscus, HibiscusGold, Thorn, ThornFlat, Scrub, ScrubGrey, DryCreeper, DryBark,
+    PineCloud, PineBough, Heather, Birch, Bilberry, Creeper, PineBark, Bracken, Canopy, CanopyDeep, Climber, TreeFern, Taro, JungleBark, Mangle, MangleDeep, Nipa, MangleBark, Oak, OakDeep, May, Gorse, OakBark, Hibiscus, HibiscusGold, Thorn, ThornFlat, Scrub, ScrubGrey, DryCreeper, DryBark, SeaLace, Pompom, Flower,
 }
 
 public static class IslandLeaves
 {
-    public const int Cells = CutLeaves.Across * CutLeaves.Down;
+    public const int Cells = CutLeaves.Each, AloneFrom = 6;
 
     static readonly LeafPicture[][] sheets =
     {
@@ -21,6 +21,7 @@ public static class IslandLeaves
         new[] { LeafPicture.Oak, LeafPicture.OakDeep, LeafPicture.May, LeafPicture.Gorse, LeafPicture.Heather, LeafPicture.Creeper, LeafPicture.OakBark, LeafPicture.Bracken },
         new[] { LeafPicture.Hibiscus, LeafPicture.HibiscusGold, LeafPicture.Canopy, LeafPicture.TreeFern, LeafPicture.Bracken, LeafPicture.Creeper, LeafPicture.Taro, LeafPicture.JungleBark },
         new[] { LeafPicture.Thorn, LeafPicture.ThornFlat, LeafPicture.Scrub, LeafPicture.ScrubGrey, LeafPicture.Bilberry, LeafPicture.DryCreeper, LeafPicture.DryBark, LeafPicture.Bracken },
+        new[] { LeafPicture.SeaLace, LeafPicture.Pompom, LeafPicture.Scrub, LeafPicture.ScrubGrey, LeafPicture.DryCreeper, LeafPicture.Thorn, LeafPicture.Flower, LeafPicture.DryBark },
     };
 
     public static LeafPicture[] On(LeafSheet sheet) => sheets[(int)sheet];
@@ -31,8 +32,9 @@ public static class IslandLeaves
         "jungle" => LeafSheet.Jungle,
         "mangrove" => LeafSheet.Mangrove,
         "downs" or "moor" or "birdmount" => LeafSheet.Downs,
-        "palms" or "cone" or "organ" or "bamboo" => LeafSheet.Warm,
-        "thorn" or "ashgarden" or "rust" or "salt" => LeafSheet.Dry,
+        "palms" or PlantFields.ConeBiome or "organ" or "bamboo" => LeafSheet.Warm,
+        "thorn" or "rust" or PlantFields.SaltBiome => LeafSheet.Dry,
+        "dryreef" or "ashgarden" => LeafSheet.Reef,
         _ => null,
     };
 
@@ -48,7 +50,7 @@ public static class IslandLeaves
         LeafPicture.Heather or LeafPicture.Bilberry or LeafPicture.Gorse or LeafPicture.Creeper or LeafPicture.DryCreeper => bush,
         LeafPicture.Bracken or LeafPicture.TreeFern or LeafPicture.Nipa => frond,
         LeafPicture.Climber => hung,
-        LeafPicture.PineBark or LeafPicture.JungleBark or LeafPicture.MangleBark or LeafPicture.OakBark or LeafPicture.DryBark or LeafPicture.Taro => whole,
+        LeafPicture.PineBark or LeafPicture.JungleBark or LeafPicture.MangleBark or LeafPicture.OakBark or LeafPicture.DryBark or LeafPicture.Flower or LeafPicture.Taro => whole,
         _ => spray,
     };
 

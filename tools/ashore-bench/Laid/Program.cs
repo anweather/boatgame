@@ -41,8 +41,10 @@ public static class Program
         }
         if (args[0] == "counts")
         {
-            foreach (string one in args.Skip(1))
-                foreach (bool plants in new[] { false, true }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), plants);
+            foreach (string one in args.Skip(1).Where(a => a != "--cut-leaves"))
+                foreach (bool cut in args.Contains("--cut-leaves") ? new[] { false, true } : new[] { false }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), true, cut);
+            if (args.Contains("--cut-leaves")) return 0;
+            foreach (string one in args.Skip(1)) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), false);
             return 0;
         }
         if (args[0] == "flora")
@@ -71,7 +73,8 @@ public static class Program
         {
             var own = args[3] is "cay" or "near" or "home" ? null : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
             Stands.Sheet = own;
-            SheetTo(Path.Combine(folder, "sprays.f32"), own is { } sheet ? IslandSprayPaint.Sheet(sheet) : SprayPaint.Sheet);
+            if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
+            for (int k = 0; k < CutLeaves.Sheets; k++) SheetTo(Path.Combine(folder, $"sprays{k}.f32"), SprayPaint.Sheet(k));
         }
         if (args[3] is "cay" or "near") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] == "home") HomeScene.Write(folder, seed, asked, view, args.Contains("--plants"));

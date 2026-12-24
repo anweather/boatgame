@@ -31,6 +31,7 @@
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/CutLeaves.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/CutPieces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/EveningDoorPlace.cs"                            Module="world" />
     <GameModuleFile Include="$(Game)World/EveningLight.cs"                                Module="world" />
@@ -63,6 +64,7 @@
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/LeafSheetsHeld.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/NewHomeKept.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
@@ -210,6 +212,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesThorn.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWarm.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWhite.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantedCrowns.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedIsland.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />
@@ -400,6 +403,7 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/IKit.cs"                              Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightRow.cs"                          Module="citykindfaces" />
+    <GameModuleFile Include="$(Game)Kit/BlockPacked.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/BuiltParts.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CarriedParts.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                     Module="kit" />
@@ -437,6 +441,7 @@
     <GameModuleFile Include="$(Game)Kit/RockPaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SmallThings.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaint.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/SprayPaintGreens.cs"                              Module="kit" />
     <GameModuleFile Include="$(Game)Kit/StreetPaint.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TidePaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/TimberPaint.cs"                                   Module="kit" />

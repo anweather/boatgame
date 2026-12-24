@@ -258,8 +258,26 @@ public sealed partial class PlantBrush
         }
     }
 
+    public readonly CutPieces cut = new();
+
+    public void Lay(LeafSpray of, Color tint, float loose, float along = 1f)
+    {
+        shape.cutSheet = CutLeaves.SheetOf(of);
+        while (shape.cut.Count < shape.verts.Count) shape.cut.Add(default);
+        int first = shape.verts.Count;
+        float beat = U() * 6.28f;
+        for (int i = 0; i < cut.at.Count; i++)
+        {
+            Corner(cut.at[i], cut.normals[i], tint, along, loose, beat);
+            shape.cut.Add(cut.cut[i]);
+        }
+        foreach (int t in cut.triangles) shape.tris.Add(first + t);
+        cut.Clear();
+    }
+
     public ForestShapes.Shape Done(float stiff)
     {
+        shape.CutLast();
         float top = 0.05f;
         foreach (var v in shape.verts) top = Mathf.Max(top, v.y);
         shape.sway.Clear();

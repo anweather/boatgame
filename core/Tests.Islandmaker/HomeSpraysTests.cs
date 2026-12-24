@@ -75,4 +75,31 @@ public class HomeSpraysTests
         Assert.Less(g.vertices.Min(v => (v - top).magnitude), 0.03f);
         Assert.Less(g.vertices.Max(v => (v - top).magnitude), 0.6f);
     }
+
+    [Test]
+    public void AFernABananaAndTiAreAFewBentLeavesOfTheSecondSheet()
+    {
+        KitRecipe New() => new("plain", "green", BuildingRole.Street, true, 1f, 1f, 1);
+        var fern = New();
+        HomeSprays.Fern(fern, Vector3.zero, 0.8f, 3);
+        var ti = New();
+        HomeSprays.Ti(ti, Vector3.up, 1f, 3);
+        foreach (var r in new[] { fern, ti })
+        {
+            foreach (var shown in new[] { GrownShown.Whole, GrownShown.Plain })
+            {
+                var g = r.grown.Single(s => s.look == CityLooks.CutGreen && s.shown == shown);
+                Whole(g);
+                Assert.Less(g.triangles.Count / 3, shown == GrownShown.Whole ? 200 : 60);
+            }
+        }
+        var banana = New();
+        HomeSprays.Banana(banana, Vector3.up * 2f, new Vector3(1f, 1f, 0f), 1.8f, 0.5f, 0.5f, 4);
+        Whole(banana.grown.Single(s => s.look == CityLooks.CutGreen));
+        var petals = New();
+        HomeSprays.Petals(petals, 160, 17f, p => 0.05f * p.x);
+        var fallen = petals.grown.Single(s => s.look == CityLooks.CutGreen);
+        Assert.AreEqual(320, fallen.triangles.Count / 3);
+        foreach (var v in fallen.vertices) Assert.AreEqual(0.05f * v.x + 0.022f, v.y, 1e-4f);
+    }
 }

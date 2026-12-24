@@ -360,7 +360,7 @@ public static class Program
                     Skin(k.look, "sheet", KitMesh.PaintOf(k.look), Color.white, LayersOf(k.look), laid.vertices, laid.normals, laid.triangles, i => laid.uvs[i]);
                     continue;
                 }
-                if (k.look == CityLooks.CutSpray)
+                if (Array.IndexOf(CityLooks.CutSheets, k.look) >= 0)
                 {
                     Skin(k.look, "none", "", Color.white, OnDefault, k.vertices, k.normals, k.triangles, k.UvOf);
                     continue;
@@ -406,11 +406,11 @@ public static class Program
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)
             foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);
-        bool sprays = things.Any(t => t.mesh.skins.Any(k => k.look == CityLooks.CutSpray && k.vertices.Count > 0));
-        if (sprays)
+        var sprays = Enumerable.Range(0, CutLeaves.Sheets).Where(s => things.Any(t => t.mesh.skins.Any(k => k.look == CityLooks.CutSheets[s] && k.vertices.Count > 0))).ToArray();
+        foreach (int s in sprays)
         {
-            using var file = new BinaryWriter(File.Create(Path.Combine(folder, "sprays.f32")));
-            foreach (var mip in SprayPaint.Sheet) file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(mip));
+            using var file = new BinaryWriter(File.Create(Path.Combine(folder, $"sprays{s}.f32")));
+            foreach (var mip in SprayPaint.Sheet(s)) file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(mip));
         }
         var missingLook = Swatches.Missing;
         var facts = new
@@ -422,7 +422,7 @@ public static class Program
             missingGloss = missingLook.gloss,
             paintings,
             things = said,
-            cutSheet = sprays ? new { width = SprayPaint.Wide, height = SprayPaint.High, mips = SprayPaint.Mips } : null,
+            cutSheets = sprays.Select(s => new { sheet = s, look = CityLooks.CutSheets[s], aloneFrom = CutLeaves.AloneOn(s), width = SprayPaint.Wide, height = SprayPaint.High, mips = SprayPaint.Mips }),
             scene = seen,
             stills = PlaceList.All.SelectMany(p => p.still).GroupBy(w => w.look).ToDictionary(g => g.Key, g => new { colour = new[] { g.First().colour.r, g.First().colour.g, g.First().colour.b }, g.First().deep }),
             glows = (glows ?? Array.Empty<PlaceGlow>()).Concat(PlaceList.All.SelectMany(p => p.glows)).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().body, g.First().burns }),

@@ -4,6 +4,7 @@ Shader "Boat/Cut Leaf"
     Properties
     {
         [NoScaleOffset] _CutSheet ("The sheet of sprays", 2D) = "black" {}
+        _CutAloneFrom ("The first of its pictures that stands alone", Float) = 6
     }
     SubShader
     {
@@ -21,6 +22,7 @@ Shader "Boat/Cut Leaf"
 
         TEXTURE2D(_CutSheet);
         SAMPLER(sampler_CutSheet);
+        float _CutAloneFrom;
         static const float CutSteps = 15.0, CutShivers = 0.035, CutHangs = 0.55;
 
         struct CutCorner
@@ -70,7 +72,7 @@ Shader "Boat/Cut Leaf"
             c.at = mul(place, float4(input.positionOS.xyz, 1.0)).xyz;
             c.n = normalize(mul((float3x3)place, input.normalOS));
             c.band = StandInBand(place);
-            c.tint = lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453));
+            c.tint = input.color.rgb * lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453));
             float4 sway = float4(input.sway.x * length(float3(place._m01, place._m11, place._m21)), c.loose, input.sway.z, CutHangs);
             float turn = SwayTreePhase(foot.xz);
             #else
@@ -92,14 +94,14 @@ Shader "Boat/Cut Leaf"
 
         bool CutAlone(float2 uv)
         {
-            return uv.x > 0.5 && uv.y > 0.5;
+            return floor(uv.x * 4.0) + 4.0 * floor(uv.y * 2.0) >= _CutAloneFrom;
         }
 
         half CutEdge(half a, float2 uv, float3 at, float3 view)
         {
             float3 flat = cross(ddx(at), ddy(at));
             float facing = abs(dot(flat, view)) * rsqrt(max(dot(flat, flat), 1e-20));
-            return CutAlone(uv) ? a : a - 0.5 * (1.0 - smoothstep(0.16, 0.46, facing));
+            return CutAlone(uv) ? a : a - 0.5 * (1.0 - smoothstep(0.2, 0.52, facing));
         }
 
         half CutCover(half a)
@@ -127,9 +129,11 @@ Shader "Boat/Cut Leaf"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ LEAF_LIT
             #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../World/Shaders/LeafLight.hlsl"
 
-            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3;
+            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.5;
 
             struct Varyings
             {
@@ -187,11 +191,20 @@ Shader "Boat/Cut Leaf"
                 half3 sun = light.color * (light.shadowAttenuation * CloudShadow(p.xz) * GreatShadow(p));
                 float toSun = dot(n, light.direction), toward = saturate(-dot(view, light.direction));
                 half face = saturate((toSun + CutWrap) / (1.0 + CutWrap));
-                half through = saturate(0.35 - 0.65 * toSun) * CutThrough + toward * toward * toward * CutToward;
+                half through = saturate(0.35 - 0.65 * toSun) * CutThrough;
+                half3 behind = half3(0.0, 0.0, 0.0);
+                float share = lerp(CutLeastSky, 1.0, open);
+                [branch] if (LeafLit())
+                {
+                    share = LeafSkyShare(share);
+                    float3 toEye = LeafToEye(n, view);
+                    if (LeafSeen(view, light.direction)) behind = LeafThrough(albedo, sun, SampleSH(-toEye), toEye, view, light.direction, CutLets, open);
+                }
+                else through += toward * toward * toward * CutToward;
                 half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
                 half3 glows = albedo * albedo / most;
-                half3 sky = SampleSH(n) * lerp(0.42, 1.0, open);
-                half3 lit = albedo * (sun * (face * lerp(0.4, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open));
+                half3 sky = SampleSH(n) * share;
+                half3 lit = albedo * (sun * (face * lerp(0.4, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind;
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);
                 return half4(rgb, cover);

@@ -296,6 +296,7 @@ function drawn(o, folder) {
     const { picture } = laid[skin.paint] ?? laid.Stone;
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
+  const cutOf = (look) => kit.cutSheets?.find((s) => s.look === look);
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
     const gleam = glowOf(kit.glows, skin.look), flame = gleam?.burns, glow = gleam ? gleam.share * (flame ? 1 : o.asked?.in ? Math.max(Math.min(o.lit, 1), o.indoors[3] * 0.9) : Math.min(o.lit, 1)) : 0;
     const lets = kit.scene && through[skin.look], still = kit.scene && glowOf(kit.stills, skin.look);
@@ -303,10 +304,10 @@ function drawn(o, folder) {
     const burning = flame && painted;
     const own = ['straw', 'people', 'sheet'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
-      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && skin.look !== 'kit.cutspray' && material.cull && skin.painting !== 'straw' },
+      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && !cutOf(skin.look) && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
       frame: skin.frame ?? -1,
-      cut: skin.look === 'kit.cutspray',
+      cut: cutOf(skin.look),
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
@@ -321,7 +322,7 @@ function drawn(o, folder) {
     seq.texture('fire-ramp', { ...sheet, width: 256, height: 1, path: join(folder, 'fireramp-given.f32') });
     for (const l of flames) seq.lines.push(`mesh ${l.name} ${l.name}.bin ${l.name}-tris.bin 3,4,4`);
   }
-  if (kit.cutSheet) seq.texture('cutsheet', { dims: 2, ...kit.cutSheet, depth: 1, channels: 4, wrap: 'clamp', filter: 'aniso', path: join(folder, 'sprays.f32') });
+  for (const { sheet, width, height, mips } of kit.cutSheets ?? []) seq.texture(`cutsheet${sheet}`, { dims: 2, width, height, mips, depth: 1, channels: 4, wrap: 'clamp', filter: 'aniso', path: join(folder, `sprays${sheet}.f32`) });
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', ['straw', 'people'].includes(p.name) ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
@@ -387,7 +388,7 @@ function drawn(o, folder) {
       if (made === frame) return;
       if (made === null) seq.lines.push(`depth ${name} ${across} ${across}`);
       made = frame;
-      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step(s.cut ? 'cutshadow.vert.spv' : 'shadow.vert.spv', s.cut ? 'cutshadow' : 'shadow', s.cut ? reflects.cutshadow : { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { images: { _CutSheet: 'cutsheet' }, globals: { ...steady, _LightDirection: sun, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
+      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step(s.cut ? 'cutshadow.vert.spv' : 'shadow.vert.spv', s.cut ? 'cutshadow' : 'shadow', s.cut ? reflects.cutshadow : { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { images: { _CutSheet: `cutsheet${s.cut?.sheet}` }, globals: { ...steady, _CutAloneFrom: s.cut?.aloneFrom ?? 0, _LightDirection: sun, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
     };
     return { name, map: seen.map, cast };
   });
@@ -446,8 +447,8 @@ function drawn(o, folder) {
     const behind = [...light.behind.map(linear), 1], water = { _BenchFlip: [1, o.asked?.in ? 1 : 0, o.lamps ? 1 : 0, o.ripple ?? 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeepest: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const rainRead = wetNow ? { _KitRainRoof: 'rainroof', _KitWetGround: 'wetground' } : {};
     const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.cut ? 'cut.vert.spv' : s.ground ? 'ground.vert.spv' : 'kit.vert.spv', s.cut ? 'cut' : s.ground ? 'ground' : 'kit', s.cut ? reflects.cut : s.ground ? reflects.ground : reflects.kit, {
-      globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
-      images: { _CutSheet: 'cutsheet', _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
+      globals: { _CutAloneFrom: s.cut?.aloneFrom ?? 0,  ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
+      images: { _CutSheet: `cutsheet${s.cut?.sheet}`, _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
     }));
     if (!kit.scene) lit(`lit${size}`, deep, all, eye, `smooth${size}`);
     else {

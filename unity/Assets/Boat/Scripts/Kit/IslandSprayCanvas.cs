@@ -104,6 +104,16 @@ public sealed class IslandSprayCanvas
             }
     }
 
+    public void Paint(int from, int to, Func<float, float, (float outside, Color colour)> shape)
+    {
+        for (int y = 2; y < T - 2; y++)
+            for (int x = Mathf.Max(2, from); x < Mathf.Min(T - 2, to); x++)
+            {
+                var (outside, colour) = shape(x + 0.5f, y + 0.5f);
+                Lay(x, y, outside, colour);
+            }
+    }
+
     public void Bark(float from, float to, Func<float, float, Color> colour)
     {
         for (int y = 0; y < T; y++)

@@ -2,8 +2,8 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The sheet of pictures the cut leaves are cut from (#1709, -cut-leaves), drawn from numbers: scarlet flowers over ferny leaves, the same with more gold, the flame tree's fronds alone, a bush's twig bare and in two kinds of flower, a whole taro leaf and a torn one with a strip of stalk beside it; each leaf with its veins, its two halves lit apart, holes and bites here and there, and its shade on the leaf under it. Its fourth channel is the edge, a half on the outline; each smaller copy of the sheet keeps the same share of every picture inside the outline, so a far crown is as thick as a near one.
-public sealed class SprayPaint
+// The sheets of pictures the cut leaves are cut from (#1709, -cut-leaves), drawn from numbers, each when first asked for (the second sheet's pictures: SprayPaintGreens.cs). The first: scarlet flowers over ferny leaves, the same with more gold, the flame tree's fronds alone, a bush's twig bare and in two kinds of flower, a whole taro leaf and a torn one with a strip of stalk beside it; each leaf with its veins, its two halves lit apart, holes and bites here and there, and its shade on the leaf under it. Its fourth channel is the edge, a half on the outline; each smaller copy of the sheet keeps the same share of every picture inside the outline, so a far crown is as thick as a near one.
+public sealed partial class SprayPaint
 {
     public const int Wide = CutLeaves.Across * CutLeaves.Tile, High = CutLeaves.Down * CutLeaves.Tile, Mips = 8;
     const int T = CutLeaves.Tile;
@@ -13,8 +13,8 @@ public sealed class SprayPaint
     readonly int seed;
     int turn;
 
-    static Color[][] sheet;
-    static readonly object painting = new();
+    static readonly Color[][][] sheets = new Color[CutLeaves.Sheets][][];
+    static readonly object[] painting = Array.ConvertAll(new int[CutLeaves.Sheets], _ => new object());
 
     SprayPaint(int seed, Color ground)
     {
@@ -23,25 +23,27 @@ public sealed class SprayPaint
         Array.Fill(tile, ground);
     }
 
-    public static Color[][] Sheet
+    public static Color[][] Sheet(int which)
     {
-        get
-        {
-            lock (painting) return sheet ??= Smaller(Whole());
-        }
+        lock (painting[which]) return sheets[which] ??= Smaller(Whole(which));
+    }
+
+    public static void LetGo(int which)
+    {
+        lock (painting[which]) sheets[which] = null;
     }
 
     static Color Look(string look) => KitMesh.ColourOf(look).linear;
 
-    static Color[] Whole()
+    static Color[] Whole(int which)
     {
         Color flame = Look(CityLooks.Flame), deep = Look(CityLooks.FlameDeep), gold = Look(CityLooks.FlameGold), coral = Look(CityLooks.Coral), leaf = Look(CityLooks.Leaf), light = Look(CityLooks.LeafLight), dark = Look(CityLooks.LeafDeep);
         var under = dark * 0.45f;
-        var tiles = new SprayPaint[CutLeaves.Across * CutLeaves.Down];
+        var tiles = new SprayPaint[CutLeaves.Each];
         Parallel.For(0, tiles.Length, k =>
         {
-            var spray = (LeafSpray)k;
-            var p = tiles[k] = new SprayPaint(9900 + k * 37, spray <= LeafSpray.FlowersGold ? deep * 0.5f : under);
+            var spray = (LeafSpray)(which * CutLeaves.Each + k);
+            var p = tiles[k] = new SprayPaint(9900 + (int)spray * 37, spray is LeafSpray.Flowers or LeafSpray.FlowersGold or LeafSpray.FallenPetals ? deep * 0.5f : under);
             switch (spray)
             {
                 case LeafSpray.Flowers: p.Fronds(6, leaf, light, dark); p.Flowers(168, flame, deep, gold, 0.06f); break;
@@ -50,7 +52,8 @@ public sealed class SprayPaint
                 case LeafSpray.Broad: p.Twig(leaf, light, dark, null, gold); break;
                 case LeafSpray.BroadGold: p.Twig(leaf, light, dark, gold, flame); break;
                 case LeafSpray.BroadCoral: p.Twig(leaf, light, dark, coral, gold); break;
-                default: p.Taro(spray == LeafSpray.TaroTorn); break;
+                case LeafSpray.Taro: case LeafSpray.TaroTorn: p.Taro(spray == LeafSpray.TaroTorn); break;
+                default: p.Greens(spray); break;
             }
         });
         var all = new Color[Wide * High];
@@ -80,7 +83,7 @@ public sealed class SprayPaint
             }
     }
 
-    static Vector2 Way(float a) => new(Mathf.Cos(a), Mathf.Sin(a));
+    static Vector2 Toward(float a) => new(Mathf.Cos(a), Mathf.Sin(a));
 
     void Stroke(Vector2 a, Vector2 b, float thick, float thin, Color c)
     {
@@ -99,7 +102,7 @@ public sealed class SprayPaint
 
     void Leaf(Vector2 foot, float way, float length, float half, Color colour, Color vein, float hurt)
     {
-        Vector2 d = Way(way), s = new(-d.y, d.x), end = foot + d * length;
+        Vector2 d = Toward(way), s = new(-d.y, d.x), end = foot + d * length;
         float bend = U(-0.16f, 0.16f) * length, lit = U(0.78f, 1.2f), side = U() < 0.5f ? 1f : -1f, holeAt = U(0.3f, 0.75f) * length, holeOut = U(-0.5f, 0.5f) * half, hole = U() < hurt ? U(2.5f, 6f) : 0f, biteAt = U(0.3f, 0.8f), bite = U() < hurt ? U(0.3f, 0.7f) : 0f, wave = U(0f, 6f);
         var reach = Vector2.one * (half + Mathf.Abs(bend));
         Lay(Vector2.Min(foot, end) - reach, Vector2.Max(foot, end) + reach, (x, y) =>
@@ -127,7 +130,7 @@ public sealed class SprayPaint
             for (int j = 0; j < parts; j++)
             {
                 float t = j / (parts - 1f), a = way + bend * t;
-                var next = at + Way(a) * (length / parts);
+                var next = at + Toward(a) * (length / parts);
                 Stroke(at, next, 2.4f - 1.6f * t, 2.2f - 1.6f * t, Color.Lerp(tone, light, 0.35f));
                 float pinna = length * 0.27f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.13f + 0.8f * t)), 0.7f);
                 if (j > 1)
@@ -146,7 +149,7 @@ public sealed class SprayPaint
         for (int k = 0; k < pairs; k++)
         {
             float t = (k + 1f) / pairs, a = way + droop * t, l = 11.5f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.2f + 0.68f * t)), 0.6f);
-            var next = at + Way(a) * Step;
+            var next = at + Toward(a) * Step;
             foreach (float s in new[] { -1f, 1f }) Leaflet(next, a + s * 1.12f, l, 2.9f, colour * (s > 0f ? 1.12f : 0.86f) * U(0.86f, 1.12f));
             at = next;
         }
@@ -155,7 +158,7 @@ public sealed class SprayPaint
 
     void Leaflet(Vector2 foot, float way, float length, float half, Color colour)
     {
-        Vector2 d = Way(way), end = foot + d * length;
+        Vector2 d = Toward(way), end = foot + d * length;
         Lay(Vector2.Min(foot, end) - Vector2.one * half, Vector2.Max(foot, end) + Vector2.one * half, (x, y) =>
         {
             var p = new Vector2(x, y) - foot;
@@ -181,11 +184,11 @@ public sealed class SprayPaint
     {
         float turned = U(0f, 6.28f), flat = U(0.62f, 1f), lean = U(0f, 6.28f), wave = U(0f, 6f);
         int petals = open ? 5 : 3, streaked = (int)U(0f, petals);
-        Vector2 across = Way(lean), up = new(-across.y, across.x);
+        Vector2 across = Toward(lean), up = new(-across.y, across.x);
         for (int k = 0; k < petals; k++)
         {
             float a = turned + k * 2f * Mathf.PI / petals + U(-0.14f, 0.14f), lit = U(0.8f, 1.16f);
-            Vector2 d = Way(a), s = new(-d.y, d.x);
+            Vector2 d = Toward(a), s = new(-d.y, d.x);
             bool pale = k == streaked;
             Lay(at - Vector2.one * r, at + Vector2.one * r, (x, y) =>
             {
@@ -202,7 +205,7 @@ public sealed class SprayPaint
         if (!open) return;
         for (int k = 0; k < 4; k++)
         {
-            var tip = at + Way(turned + 1.3f + 0.35f * k) * (r * U(0.35f, 0.6f));
+            var tip = at + Toward(turned + 1.3f + 0.35f * k) * (r * U(0.35f, 0.6f));
             Stroke(at, tip, 0.7f, 0.6f, petal * 1.1f);
             Stroke(tip, tip + Vector2.right * 0.8f, 1.5f, 1.5f, gold * 0.7f);
         }
@@ -222,7 +225,7 @@ public sealed class SprayPaint
                 for (int j = 0; j < Joints; j++)
                 {
                     float t = (j + 1f) / Joints, a = way + bend * t;
-                    var next = at + Way(a) * (length / Joints);
+                    var next = at + Toward(a) * (length / Joints);
                     Stroke(at, next, 3.6f - 2.4f * t, 3.2f - 2.4f * t, bark);
                     at = next;
                     if (j == 0) continue;

@@ -8,11 +8,13 @@ public sealed partial class IslandPlantStand
 
     public const float ShadowReach = PalmStand.ShadowReach;
     const int Whole = 0, LowShading = 1, LowQuiet = 2, Far = 3, Lists = 4;
+    static readonly int[] LevelOf = { 0, 1, 1, 2 };
 
     sealed class SlotDrawn
     {
         public int slot;
         public IslandPlantShapes.Levels to;
+        public Mesh[] leafed;
         public readonly List<Matrix4x4>[] drawn = new List<Matrix4x4>[Lists];
         public readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Lists];
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
@@ -23,7 +25,7 @@ public sealed partial class IslandPlantStand
     sealed class Held
     {
         public Square32 square;
-        public List<Matrix4x4> places;
+        public List<Matrix4x4> places, leafed;
         public float shown, whole, distant;
         public bool shades;
     }
@@ -36,10 +38,13 @@ public sealed partial class IslandPlantStand
     }
 
     static readonly Dictionary<int, Mesh[]> meshes = new();
+    static readonly Dictionary<(int, LeafSheet), Mesh[]> leafedMeshes = new();
 
     readonly List<SlotDrawn> slots = new();
     readonly List<Square32> squares = new();
     readonly Material material;
+    readonly LeafSheet? sheet;
+    Material leaves;
     readonly Plane[] planes = new Plane[6];
     Bounds extent;
 
@@ -60,18 +65,30 @@ public sealed partial class IslandPlantStand
             yield return null;
             from = GameClock.Ticks;
         }
+        if (laid.sheet is not { } sheet) yield break;
+        foreach (int slot in laid.slots)
+        {
+            if (leafedMeshes.TryGetValue((slot, sheet), out var known) && known[0] != null || LeafedOf(slot, sheet) is not { } shapes) continue;
+            var made = new Mesh[Levels];
+            for (int l = 0; l < Levels; l++) made[l] = PlantStand.Make(shapes[l], KindOf(slot) + " " + slot % MostShapes + " leafed, " + (IslandPlantShapes.Level)l);
+            leafedMeshes[(slot, sheet)] = made;
+            if (GameClock.Ticks - from < most) continue;
+            yield return null;
+            from = GameClock.Ticks;
+        }
     }
 
     public IslandPlantStand(IslandPlan plan, Laid laid, Material material)
     {
         this.material = material;
+        sheet = laid.sheet;
         foreach (var _ in MeshesInParts(laid, double.MaxValue)) { }
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
         extent = new Bounds(c, Vector3.one);
         var bySlot = new Dictionary<int, SlotDrawn>();
         foreach (int k in laid.slots)
         {
-            var slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
+            var slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)), leafed = sheet is { } on && leafedMeshes.TryGetValue((k, on), out var made) ? made : null };
             for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
             bySlot[k] = slot;
             slots.Add(slot);
@@ -94,7 +111,7 @@ public sealed partial class IslandPlantStand
                     places.Add(place);
                 }
                 Count += places.Count;
-                bySlot[pair.Key].held.Add(new Held { square = square, places = places });
+                bySlot[pair.Key].held.Add(new Held { square = square, places = places, leafed = sheet is { } from && bySlot[pair.Key].leafed != null ? Leafed(pair.Key, from, places) : places });
             }
         }
     }
@@ -110,15 +127,24 @@ public sealed partial class IslandPlantStand
             s.wasSeen = s.seen;
             s.seen = s.away <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, s.bounds);
         }
+        if (sheet is { } wanted)
+        {
+            var got = IslandLeavesDrawn.For(wanted, Vector3.Distance(eye, extent.ClosestPoint(eye)));
+            if (got != leaves)
+                foreach (var slot in slots) slot.stale |= slot.leafed != null;
+            leaves = got;
+        }
         float step = GameClock.Step;
         foreach (var slot in slots)
         {
+            bool cut = leaves != null && slot.leafed != null;
+            float far = cut ? IslandPlantShapes.LeafedTo(slot.to) : slot.to.far;
             foreach (var h in slot.held)
             {
                 var s = h.square;
                 if (!s.seen && !s.wasSeen) continue;
                 float at = s.seen && s.wasSeen ? step : -1f;
-                float shown = TreeLevels.Toward(h.shown, s.away < slot.to.far, at), whole = TreeLevels.Toward(h.whole, s.away < slot.to.whole, at), distant = TreeLevels.Toward(h.distant, s.away >= slot.to.low, at);
+                float shown = TreeLevels.Toward(h.shown, s.away < far, at), whole = TreeLevels.Toward(h.whole, s.away < slot.to.whole, at), distant = TreeLevels.Toward(h.distant, s.away >= slot.to.low, at);
                 bool shades = slot.to.shadow && s.away < ShadowReach;
                 if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades) slot.stale = true;
                 h.shown = shown;
@@ -127,8 +153,8 @@ public sealed partial class IslandPlantStand
                 h.shades = shades;
             }
             bool upload = slot.stale;
-            if (upload) Gather(slot);
-            var shapes = meshes[slot.slot];
+            if (upload) Gather(slot, cut);
+            var shapes = cut ? slot.leafed : meshes[slot.slot];
             Drawn(slot, Whole, shapes[0], slot.to.shadow, upload);
             Drawn(slot, LowShading, shapes[1], true, upload);
             Drawn(slot, LowQuiet, shapes[1], false, upload);
@@ -136,16 +162,17 @@ public sealed partial class IslandPlantStand
         }
     }
 
-    static void Gather(SlotDrawn slot)
+    static void Gather(SlotDrawn slot, bool cut)
     {
         slot.stale = false;
         foreach (var list in slot.drawn) list.Clear();
         foreach (var h in slot.held)
         {
             if (!h.square.seen || h.shown <= 0f) continue;
-            ForestStand.Add(slot.drawn[Whole], h.places, TreeLevels.Whole(h.shown, h.whole));
-            ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], h.places, TreeLevels.Plain(h.shown, h.whole, h.distant));
-            ForestStand.Add(slot.drawn[Far], h.places, TreeLevels.Distant(h.shown, h.whole, h.distant));
+            var places = cut ? h.leafed : h.places;
+            ForestStand.Add(slot.drawn[Whole], places, TreeLevels.Whole(h.shown, h.whole));
+            ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Plain(h.shown, h.whole, h.distant));
+            ForestStand.Add(slot.drawn[Far], places, TreeLevels.Distant(h.shown, h.whole, h.distant));
         }
     }
 
@@ -176,9 +203,18 @@ public sealed partial class IslandPlantStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var look = CutLeaves.On && ShapesOf(slot.slot)[0].cut.Count > 0 && CutLeavesDrawn.Stood is { } cut ? cut : material;
-        var rp = new RenderParams(look) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        if (leaves != null && slot.leafed != null)
+        {
+            rp.material = leaves;
+            Graphics.RenderMeshPrimitives(rp, mesh, 1, list.Count);
+            return;
+        }
+        var shape = ShapesOf(slot.slot)[LevelOf[which]];
+        if (shape.CutFrom > 0) Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        if (!shape.Cut || CutLeavesDrawn.Stood(shape.cutSheet) is not { } home) return;
+        rp.material = home;
+        Graphics.RenderMeshPrimitives(rp, mesh, 1, list.Count);
     }
 
     public void Release()

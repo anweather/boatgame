@@ -6,6 +6,7 @@ public sealed class LeafBrush
 {
     public readonly PlantBrush b;
     public readonly LeafSheet sheet;
+    public Color tint = Color.white;
 
     public LeafBrush(int seed, LeafSheet sheet)
     {
@@ -23,7 +24,7 @@ public sealed class LeafBrush
 
     int Corner(LeafPicture picture, Vector3 at, float u, float v, float loose, float beat, Vector3 n, float open)
     {
-        int k = b.Corner(at, n, Color.white, loose, 0.4f, beat);
+        int k = b.Corner(at, n, tint, loose, 0.4f, beat);
         b.shape.cut.Add(IslandLeaves.Corner(sheet, picture, u, v, open, loose));
         return k;
     }
@@ -119,7 +120,6 @@ public sealed class LeafBrush
     public void Trunk(LeafPicture bark, Vector3[] line, float[] thick, int rings, int sides, float from = 0f, float to = 0.61f, float open = 0.75f, float ridged = 0f, int ridges = 0, float shade = 0f)
     {
         int first = b.shape.verts.Count;
-        float turned = b.U();
         var a = Vector3.right;
         for (int k = 0; k <= rings; k++)
         {
@@ -133,7 +133,7 @@ public sealed class LeafBrush
             {
                 float u = s / (float)sides, g = u * 2f * Mathf.PI, bulge = 1f + (ridges > 0 ? ridge * Mathf.Max(0f, Mathf.Cos(g * ridges)) : 0f);
                 var n = (a * Mathf.Cos(g) + c * Mathf.Sin(g)).normalized;
-                Corner(bark, at + n * (r * bulge), Mathf.Lerp(from + 0.008f, to - 0.008f, u), k % 2 == 0 ? turned * 0.2f : 1f - turned * 0.2f, 0f, 0f, (n + Vector3.up * 0.12f).normalized, Mathf.Clamp01(open - shade * t));
+                Corner(bark, at + n * (r * bulge), Mathf.Lerp(from + 0.008f, to - 0.008f, u), rings < 4 ? k % 2 : 0.5f * Mathf.Abs(2f - k % 4), 0f, 0f, (n + Vector3.up * 0.12f).normalized, Mathf.Clamp01(open - shade * t));
             }
         }
         int wide = sides + 1;
@@ -144,6 +144,17 @@ public sealed class LeafBrush
                 b.Tri(p, p + wide, p + 1);
                 b.Tri(p + 1, p + wide, p + wide + 1);
             }
+    }
+
+    public void Flat(LeafPicture picture, Vector3 middle, Vector3 face, float wide, float open, float loose)
+    {
+        face = face.normalized;
+        float turned = b.U() * 6.28f, beat = b.U() * 6.28f;
+        var a = Vector3.Cross(face, new Vector3(Mathf.Sin(turned), 0.01f, Mathf.Cos(turned))).normalized * (wide * 0.5f);
+        var c = Vector3.Cross(a, face);
+        int k = Corner(picture, middle - a - c, 0f, 0f, loose, beat, face, open), l = Corner(picture, middle + a - c, 1f, 0f, loose, beat, face, open), m = Corner(picture, middle - a + c, 0f, 1f, loose, beat, face, open), r = Corner(picture, middle + a + c, 1f, 1f, loose, beat, face, open);
+        b.Tri(k, l, r);
+        b.Tri(k, r, m);
     }
 
     public void Strip(LeafPicture picture, Vector3 foot, Vector3 top, Vector3 side, float from, float to, Vector3 n, float open, float loose)

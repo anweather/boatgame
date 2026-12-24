@@ -186,6 +186,12 @@ public sealed class Eyes
             return Standing(p, on);
         }
         if (name.StartsWith("by", StringComparison.Ordinal) && name.Contains('-')) return By(name.Substring(name.IndexOf('-') + 1), name.StartsWith("by-", StringComparison.Ordinal) ? 6f : float.Parse(name.Substring(2, name.IndexOf('-') - 2), CultureInfo.InvariantCulture));
+        if (name.StartsWith("sea", StringComparison.Ordinal) && name.Length > 3 || name.StartsWith("farsea", StringComparison.Ordinal))
+        {
+            float off = float.Parse(name.Substring(name[0] == 'f' ? 6 : 3), CultureInfo.InvariantCulture);
+            var p = trail.landing + trail.landing.normalized * off;
+            return (new Vector3(p.x, 2.2f, p.y), new Vector3(0f, Mathf.Max(8f, Ground(Vector2.zero) * 0.5f), 0f));
+        }
         switch (name)
         {
             case "landing":

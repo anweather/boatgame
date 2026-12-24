@@ -51,7 +51,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.From(g.planting.pieces);
-        g.laid = IslandPlantStand.Lay(g.planting.pieces);
-        IslandPlantStand.Prepare(g.planting.pieces);
+        var sheet = CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
+        g.laid = IslandPlantStand.Lay(g.planting.pieces, sheet);
+        IslandPlantStand.Prepare(g.planting.pieces, sheet);
     }
 }

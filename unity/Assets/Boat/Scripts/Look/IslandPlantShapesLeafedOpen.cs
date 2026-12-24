@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using static StrangePalette;
 
-// The open islands' trees with a drawn edge (#1709, IslandPlantShapesLeafed): the wide oak on its bent limbs, the hawthorn combed by the wind with may over it, and the flat-topped thorn tree of the dry scrub.
+// The open islands' trees with a drawn edge (#1709, IslandPlantShapesLeafed): the wide oak on its bent limbs, the hawthorn combed by the wind with may over it, and the flat-topped thorn tree of the dry scrub; and of the strange ones, the dry reef's fans of lace and the ash garden's rings of flowers and brush trees.
 public static partial class IslandPlantShapes
 {
     static ForestShapes.Shape LeafedOak(int shape, Level level, LeafSheet sheet)
@@ -70,5 +71,58 @@ public static partial class IslandPlantShapes
             l.Pad(LeafPicture.ThornFlat, LeafPicture.Thorn, at, V(r, r * 0.42f, r), By(level, 3, 2, 2), By(level, 5, 3, 0), level == Level.Whole, a, 0.35f, 0.4f);
         }
         return l.Done(0.3f);
+    }
+
+    static ForestShapes.Shape LacedFan(int shape, Level level, LeafSheet sheet)
+    {
+        var l = new LeafBrush(49500 + shape * 233, sheet);
+        var b = l.b;
+        l.tint = Color.Lerp(shape == 0 ? FanViolet : shape == 1 ? FanOchre : FanRed, shape == 0 ? FanVioletLit : shape == 1 ? FanOchreLit : FanRedLit, 0.5f) * 1.15f;
+        for (int k = 0; k < By(level, 3, 2, 1); k++)
+        {
+            float a = level == Level.Far ? 0f : (k - 1f) * 0.42f, size = 2f * (k == 1 || level == Level.Far ? 1f : 0.78f) * b.U(0.95f, 1.08f);
+            LeafBrush.Lit lit = p => (V(Mathf.Sin(a) + p.x * 0.2f, 0.45f, Mathf.Cos(a)).normalized, 0.55f + 0.2f * Mathf.Clamp01(p.y));
+            l.Card(LeafPicture.SeaLace, V((k - 1f) * 0.12f, -0.1f, (k - 1f) * 0.1f), V((k - 1f) * 0.24f, 1f, 0.05f), V(Mathf.Sin(a), 0f, Mathf.Cos(a)), size, size * 1.3f, lit, 0.07f, 0.12f, level != Level.Far);
+        }
+        return l.Done(0.05f);
+    }
+
+    static ForestShapes.Shape LeafedBrushTree(int shape, Level level, LeafSheet sheet)
+    {
+        var l = new LeafBrush(40300 + shape * 131, sheet);
+        var b = l.b;
+        float high = shape == 0 ? 3.6f : 2.7f;
+        var fork = V(0.18f, high * 0.42f, 0.05f);
+        l.Trunk(LeafPicture.DryBark, new[] { V(0f, -0.2f, 0f), V(-0.1f, high * 0.2f, 0.06f), fork }, new[] { 0.16f, 0.11f, 0.1f }, By(level, 4, 2, 1), By(level, 7, 4, 3), 0.64f, 1f, 0.7f);
+        const int Clumps = 5;
+        Vector3[] at = new Vector3[Clumps], size = new Vector3[Clumps];
+        for (int k = 0; k < Clumps; k++)
+        {
+            float a = k * 2.39996f, r = high * b.U(0.17f, 0.32f);
+            at[k] = fork + V(Mathf.Sin(a) * r, high * b.U(0.26f, 0.46f), Mathf.Cos(a) * r);
+            size[k] = V(0.62f, 0.4f, 0.62f);
+            if (level != Level.Far) l.Bough(LeafPicture.DryBark, fork, at[k], 0.075f, 0.02f, By(level, 5, 3, 0), -0.08f, 0.64f, 1f, 0.5f, By(level, 2, 1, 0));
+        }
+        Crowned(l, at, size, LeafPicture.Pompom, LeafPicture.Pompom, By(level, 9, 5, 2), By(level, 82, 112, 165) * 0.01f, level, 0.3f, 0.3f);
+        return l.Done(0.12f);
+    }
+
+    static ForestShapes.Shape LeafedRing(int shape, Level level, LeafSheet sheet)
+    {
+        var l = new LeafBrush(39100 + shape * 109, sheet);
+        var b = l.b;
+        int heads = By(level, 9, 6, 4);
+        for (int k = 0; k < heads; k++)
+        {
+            float a = k * 2.39996f + shape, r = 0.46f * Mathf.Sqrt((k + 0.4f) / heads), high = b.U(0.2f, 0.4f);
+            Vector3 foot = Round(a) * (r * 0.7f), top = Round(a) * r + V(0f, high, 0f);
+            l.tint = ringColours[shape % 5] * b.U(0.88f, 1.1f);
+            l.Flat(LeafPicture.Flower, top, V(Mathf.Sin(a) * 0.5f, 1f, Mathf.Cos(a) * 0.5f), By(level, 20, 25, 38) * 0.01f * b.U(0.85f, 1.15f), 1f, 0.12f);
+            if (level != Level.Whole) continue;
+            l.tint = RingLeaf * 1.6f;
+            l.Strip(LeafPicture.DryBark, foot, top, Round(b.U() * 6.28f) * 0.006f, 0.68f, 0.72f, Vector3.up, 0.7f, 0.12f);
+            l.Strip(LeafPicture.DryBark, foot, foot + V(b.U(-0.16f, 0.16f), b.U(0.08f, 0.2f), b.U(-0.16f, 0.16f)), Round(b.U() * 6.28f) * 0.018f, 0.68f, 0.72f, Vector3.up, 0.6f, 0.08f);
+        }
+        return l.Done(0.12f);
     }
 }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A hearth's flames as one sum of the moment (#1709, -soft-flames, off): the few cards a fire is at a time t, each of the game's own baked fire (World/FireOption, Flame.shader) turned to the eye about the upright, a broad body rooted in its wood, tongues that rise from round the bed, split and are gone, the coals' glow at its foot, a few sparks climbing in turns, and smoke that begins where the flames end; and Glow, the light the same cards give now, for the ground and the faces round it. No state and no rolls: the same second is the same fire for everybody. Laid as OfTheGame it is the bonfire the game has had since X40, card for card in size, number and life.
+// A hearth's flames as one sum of the moment (#1709, -soft-flames): the few cards a fire is at a time t, each of the game's own baked fire (World/FireOption, Flame.shader) turned to the eye about the upright, a broad body rooted in its wood, tongues that rise from round the bed, split and are gone, the coals' glow at its foot, a few sparks climbing in turns, and smoke that begins where the flames end; and Glow, the light the same cards give now, for the ground and the faces round it. No state and no rolls: the same second is the same fire for everybody. Laid as OfTheGame it is the bonfire the game has had since X40, card for card in size, number and life.
 public static class HearthFlames
 {
     public const string Flag = "-soft-flames";

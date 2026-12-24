@@ -1,5 +1,6 @@
 using UnityEngine;
 using static IslandPlantPalette;
+using static StrangePalette;
 
 // How each picture of the other islands' leaf sheets is made (#1709, IslandSprayPaint): its foot at the middle of the lower edge, its tip up, inside the outline IslandLeaves.HalfAt gives it, the dark and the far laid first and the lit over them.
 public static partial class IslandSprayPaint
@@ -296,6 +297,55 @@ public static partial class IslandSprayPaint
             }
     }
 
+    static void Lace(IslandSprayCanvas p)
+    {
+        void Grow(Vector2 at, float way, float thick, float length, int left)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                var next = at + Way(way) * (length / 3f);
+                way += p.U(-0.16f, 0.16f);
+                if (next.y > T * 0.96f || next.y < T * 0.05f || Mathf.Abs(next.x / T - 0.5f) > IslandLeaves.HalfAt(LeafPicture.SeaLace, next.y / T) - 0.02f) return;
+                float tone = Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(thick / 7f)) * p.U(0.85f, 1.1f);
+                p.Twig(at, next, thick, thick * 0.86f, new Color(tone, tone, tone));
+                at = next;
+                thick *= 0.93f;
+                if (left > 0 && j < 2) Grow(at, way + (p.U() < 0.5f ? 1f : -1f) * p.U(0.5f, 0.95f), Mathf.Max(1.5f, thick * 0.62f), length * p.U(0.6f, 0.85f), left - 2);
+            }
+            if (left <= 0) return;
+            foreach (float s in new[] { -1f, 1f }) Grow(at, way + s * p.U(0.16f, 0.5f), Mathf.Max(1.5f, thick * 0.74f), length * p.U(0.74f, 0.94f), left - 1);
+        }
+        p.Twig(new Vector2(0.5f, 0.01f) * T, new Vector2(0.5f, 0.09f) * T, 11f, 8f, new Color(0.5f, 0.5f, 0.5f));
+        for (int k = 0; k < 7; k++) Grow(new Vector2(0.5f, 0.07f) * T, Up + (k - 3f) * 0.36f, 6.4f - 0.5f * Mathf.Abs(k - 3f), T * 0.23f, 5);
+    }
+
+    static void Pompoms(IslandSprayCanvas p)
+    {
+        for (int k = 0; k < 11; k++)
+        {
+            float v = p.U(0.36f, 0.88f), half = IslandLeaves.HalfAt(LeafPicture.Pompom, v) - 0.1f;
+            var at = new Vector2(0.5f + half * Mathf.Sin(k * 2.39996f), v) * T;
+            for (int i = 0; i < 46; i++)
+            {
+                float a = i * 2.39996f, r = p.U(17f, 31f);
+                p.Twig(at + Way(a) * 3f, at + Way(a) * r, 1.8f, 1.2f, OhiaRed * p.U(0.7f, 1.1f));
+                if (i % 4 == 0) p.Dab(at + Way(a) * r, 2.4f, 2.4f, 0f, HibiscusGold);
+            }
+        }
+    }
+
+    static void Open(IslandSprayCanvas p)
+    {
+        var at = new Vector2(0.5f, 0.5f) * T;
+        p.Flower(at, 0.485f * T, 8, 0.3f, new Color(0.9f, 0.9f, 0.9f), new Color(0.42f, 0.36f, 0.32f));
+        p.Flower(at, 0.4f * T, 8, 0.24f, Color.white, new Color(0.34f, 0.28f, 0.24f));
+        for (int k = 0; k < 90; k++)
+        {
+            float a = k * 2.39996f, r = 54f * Mathf.Sqrt((k + 0.5f) / 90f);
+            p.Dab(at + Way(a) * r, 5f, 5f, 0f, Color.Lerp(new Color(0.16f, 0.1f, 0.05f), new Color(0.95f, 0.72f, 0.2f), r / 54f) * p.U(0.8f, 1.1f));
+        }
+    }
+
     static void Parasol(IslandSprayCanvas p)
     {
         var foot = new Vector2(0.5f, 0.03f) * T;
@@ -335,11 +385,39 @@ public static partial class IslandSprayPaint
         }
     }
 
+    static readonly Vector2[] heart = { new(0f, 0.76f), new(0.035f, 0.83f), new(0.075f, 0.915f), new(0.15f, 0.965f), new(0.24f, 0.955f), new(0.325f, 0.89f), new(0.385f, 0.78f), new(0.41f, 0.65f), new(0.39f, 0.51f), new(0.33f, 0.375f), new(0.24f, 0.245f), new(0.13f, 0.125f), new(0f, 0.02f) };
+
     static void HeartLeaf(IslandSprayCanvas p)
     {
-        var home = SprayPaint.Sheet[0];
-        int k = (int)LeafSpray.Taro;
-        for (int y = 0; y < T; y++)
-            for (int x = 0; x < T; x++) p.tile[y * T + x] = home[(k / CutLeaves.Across * T + y) * SprayPaint.Wide + k % CutLeaves.Across * T + x];
+        const float Middle = CutLeaves.TaroMiddle, Held = CutLeaves.TaroHeld;
+        const int Fine = 4;
+        var rim = new Vector2[(heart.Length - 1) * Fine];
+        for (int i = 0; i < rim.Length; i++)
+        {
+            int k = i / Fine;
+            Vector2 At(int j) => j < 0 ? new Vector2(-heart[1].x, heart[1].y) : j >= heart.Length ? new Vector2(-heart[^2].x, heart[^2].y) : heart[j];
+            float t = i % Fine / (float)Fine;
+            Vector2 a = At(k - 1), b = At(k), c = At(k + 1), d = At(k + 2), q = 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * (t * t) + (3f * b - a - 3f * c + d) * (t * t * t));
+            rim[i] = new Vector2(Mathf.Max(0f, q.x * (1f + 0.02f * Mathf.Sin(i * 0.8f))), q.y);
+        }
+        var tip = heart[^1];
+        p.Paint(0, Mathf.RoundToInt(0.93f * T), (x, y) =>
+        {
+            float u = x / T - Middle, v = y / T, half = Mathf.Abs(u), near = 9f;
+            bool inside = false;
+            for (int i = 0; i < rim.Length; i++)
+            {
+                Vector2 a = rim[i], b = i + 1 < rim.Length ? rim[i + 1] : tip, e = b - a, w = new Vector2(half, v) - a;
+                near = Mathf.Min(near, (w - e * Mathf.Clamp01(Vector2.Dot(w, e) / Mathf.Max(1e-9f, e.sqrMagnitude))).sqrMagnitude);
+                if (a.y > v != b.y > v && half < (b.x - a.x) * (v - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            float outside = Mathf.Sqrt(near) * T * (inside ? -1f : 1f), side = u > 0f ? 1f : -1f, along = Held - v;
+            float ribs = Mathf.Repeat((along + half * 0.62f - half * half * 0.55f + (side > 0f ? 0.026f : 0f) + 0.012f * p.Rough(u * 6f, v * 6f, 3)) / 0.113f, 1f), mid = Mathf.Clamp01(1.25f - half * T / Mathf.Lerp(4.5f, 1.6f, Mathf.Clamp01(along / 0.7f)));
+            float vein = Mathf.Clamp01(1.3f - Mathf.Min(ribs, 1f - ribs) / Mathf.Lerp(0.055f, 0.022f, Mathf.Clamp01(half * 2.5f))), puff = Mathf.Sin(Mathf.PI * ribs), broad = p.Rough(u * 5f, v * 5f, 5);
+            var c = Color.Lerp(TaroDeep, TaroLit, Mathf.Clamp01(0.36f + 0.6f * half + 0.12f * puff + 0.2f * broad)) * ((0.87f + 0.14f * puff) * (side > 0f ? 1.07f : 0.9f) * (1f + 0.06f * p.Rough(u * 90f, v * 90f, 7)));
+            c = Color.Lerp(c, FernRust, Mathf.Clamp01(1f + outside / 6f) * 0.35f);
+            return (outside, Color.Lerp(c, TaroRib, Mathf.Max(mid, vein * 0.42f)));
+        });
+        p.Bark(0.95f, 1f, (x, _) => TaroStalk * (0.9f + 0.1f * Mathf.Sin(x * T * 1.1f)));
     }
 }

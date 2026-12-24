@@ -281,7 +281,7 @@ public static class KitDrawn
     public static Material Material(string look)
     {
         if (look == CityLooks.Missing) return MaterialFaces.Materials.Missing;
-        if (CutLeavesDrawn.Is(look)) return CutLeavesDrawn.Laid;
+        if (CutLeavesDrawn.Is(look)) return CutLeavesDrawn.Laid(look);
         if (materials.TryGetValue(look, out var known) && known != null) return known;
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);
