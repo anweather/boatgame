@@ -557,6 +557,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageWalks.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageWorks.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/VillageLayer.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkCityHomes.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkCityHulls.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkCityPieces.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkCityTrades.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkCraft.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkHall.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkHousehold.cs"                    Module="islandmaker" />
@@ -595,6 +599,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBuildings.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitCityCost.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitFurnitureFade.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitHullLines.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitLikeness.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                         Module="islandmaker" />

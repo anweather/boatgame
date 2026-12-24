@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's ship on her slip in the five states she is paid for (docs/design/adr/0021-the-ship-is-the-boat-the-game-is-played-from.md, #1655): her keel, her ribs, her planks, her deck and masts, her sails and name; 28 m long and 7 m broad on the ship's own lines (HulkKit.Ship, read off the ship's hull), a fore castle and a higher stern castle. Drawn in the slip's frame: z up the slip from her stern, x across it, y up from the ground ways, all of it leaning with the slip's grade. With her stand what holds her up and what is wanted at each state: keel blocks, bilge shores, ribbands, staging with its ladders, and the great sheer legs over her.
+// The crew's ship on her slip in the five states she is paid for (docs/design/adr/0021-the-ship-is-the-boat-the-game-is-played-from.md, #1655): her keel, her ribs, her planks, her deck and masts, her sails and name; 28 m long and 7 m broad on the ship's own lines (HulkCityHulls.Ship, read off the ship's hull), a fore castle and a higher stern castle. Drawn in the slip's frame: z up the slip from her stern, x across it, y up from the ground ways, all of it leaning with the slip's grade. With her stand what holds her up and what is wanted at each state: keel blocks, bilge shores, ribbands, staging with its ladders, and the great sheer legs over her.
 public static class ChalkShip
 {
     public const float Length = 28f, Blocks = 1.1f, Foot = 9.5f, LegsAt = 12.5f, LegsHigh = 29f, Head = 39.5f;
@@ -20,7 +20,7 @@ public static class ChalkShip
         return Mathf.Max(0f, 0.5f * (2f * P(i) + (P(i + 1) - P(i - 1)) * u + (2f * P(i - 1) - 5f * P(i) + 4f * P(i + 1) - P(i + 2)) * u * u + (3f * P(i) - P(i - 1) - 3f * P(i + 1) + P(i + 2)) * u * u * u));
     }
 
-    public static float Half(float s) => Mathf.Max(0.05f, Station(HulkKit.Ship.half, s) * HulkKit.Ship.beam * 0.5f);
+    public static float Half(float s) => Mathf.Max(0.05f, Station(HulkCityHulls.Ship.half, s) * HulkCityHulls.Ship.beam * 0.5f);
 
     static float Sheer(float s)
     {
@@ -28,7 +28,7 @@ public static class ChalkShip
         return Blocks + 0.5f + 4.6f + 0.4f * u * u;
     }
 
-    static float Bottom(float s) => Sheer(s) - Station(HulkKit.Ship.height, s);
+    static float Bottom(float s) => Sheer(s) - Station(HulkCityHulls.Ship.height, s);
 
     static float Castle(float s) => s < 5.6f ? 2.6f : s > 22.4f ? 2.0f : 0f;
 
