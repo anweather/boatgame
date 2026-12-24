@@ -45,6 +45,7 @@ public class StormGradeFeature : ScriptableRendererFeature
             var desc = renderGraph.GetTextureDesc(source);
             desc.name = "Storm graded";
             desc.clearBuffer = false;
+            desc.msaaSamples = MSAASamples.None;
             var graded = renderGraph.CreateTexture(desc);
             renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, graded, material, 0), "Storm grade");
             resources.cameraColor = graded;
