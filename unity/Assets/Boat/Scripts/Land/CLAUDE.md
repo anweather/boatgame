@@ -163,6 +163,8 @@ char and aged ash as grey drifts. A cell smokes about a second after its fire, s
 of the front. The trees and plants (`ForestTree.shader`) take the fires' light. The beach's driftwood and the fallen
 palms were wound inside out, so the plants' shader lit them as their undersides, black on the sand by night; they face
 out now (`PlantShapeFacesTests`), and beach plants under the open sky take its full light (`PlantStand.OpenSkyFoot`).
+The flora was left out of that until #1700: `FloraStand` now sets `_LitAlike` and `_FootLight` (`FloraStand.FootLight`), as a stand that draws
+with `ForestTree.shader` must; without them its trunks are black and its leaves foil.
 The torch cools more by day (`_DayCools`, `FireOption.TorchDayCools`). Views `tools/views/near/x44-fire-views.txt`
 (with the burn from above after 120 s, and the beach's sticks); rounds `unity/Builds/pictures/X44/`.
 

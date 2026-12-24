@@ -38,6 +38,10 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   each eye looks. `--beasts life --plants` on their island (seed 1: 537722720): `--look` places each eye: `beast:<herd>:<member, -1 the
   calf>:<metres>:<degrees>:<look up>`, `pack:<which>:<metres>:<degrees>:<up>`, `print|dung|nest|camp:...`, `dawn:<herd>:<member>:<from m>:<to m>:<eye up>:0:<up>`,
   `rush:<x>:<z>:<Clicking|Silent|Rushing>:<seconds in>`; `--day`, `--hour`, `--film <frames>`, `--rate <a second>`; `--shade <m>` the shadow's reach.
+- `draw <seed> cay <folder>` and `draw <seed> near <folder>` (#1700, `Laid/PlaceScene.cs`): the made starting cay with what lies on it (add `--set _BeachLook=1,0,0,0`), and the near isle
+  with its village. Their eyes: `side:ahead:up>side:ahead:up` in the cay's own metres or the village's; `rock<nth biggest>:<metres>:<bearing>`; `by<Plant>:<which>:<metres>:<bearing>`.
+  The cay's painted looks (`KitPaintings`) are drawn by cutting their faces fine, so its `Strewn` triangles are the bench's, not the game's. The village is in plain colours.
+- `ashorelaid.dll flora <seed> <how many>`: the nearest islands with the flora, their tree heliotropes and stones.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
   and every number the shaders read that nothing set.

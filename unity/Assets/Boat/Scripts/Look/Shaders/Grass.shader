@@ -251,11 +251,13 @@ Shader "Boat/Grass"
                 bool fourCells = (nearPath || input.lawn < 0.5) && dot(view, view) < GrassFourCellsWithin * GrassFourCellsWithin;
                 float clump = smoothstep(0.44, 0.56, GroundNoise(asToday * 0.85 + 11.0) * 0.65 + GroundNoise(asToday * 2.7 + 1.3) * 0.35);
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
+                float sprout = smoothstep(0.46, 0.66, GroundNoise(asToday * 3.3 + 5.0) * 0.6 + GroundNoise(asToday * 7.9 + 2.0) * 0.4);
+                grow = lerp(min(grow * 4.0, 0.8) * sprout, grow, input.lawn);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
                 best.top = 1.0;
-                float covered = min(1.0, length(down) / max(downLength, 1e-5)), thinner = lerp(0.45, 1.0, input.lawn);
+                float covered = min(1.0, length(down) / max(downLength, 1e-5)), thinner = lerp(0.36, 1.0, input.lawn);
                 [loop] for (int k = 0; k < steps && best.inside < 0.0; k++)
                 {
                     float2 on = asToday + down * k;
@@ -271,6 +273,7 @@ Shader "Boat/Grass"
                 half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.42, 1.32, saturate(h / best.top));
                 blade = lerp(blade, blade * half3(1.35, 1.2, 0.8), step(0.72, frac(best.s * 13.7)) * saturate(h / best.top));
                 blade = lerp(blade, blade * half3(1.12, 1.06, 0.82), step(0.8, frac(best.s * 7.3)) * smoothstep(0.6, 0.85, GroundNoise(asToday * 0.45 + 11.3)) * saturate(h / best.top));
+                blade *= lerp(half3(1.75, 1.5, 1.0), half3(1.0, 1.0, 1.0), input.lawn);
                 half3 c = mat ? lerp(input.turf * 0.8, GrassThatch(input.turf, asToday), saturate(matShare * 3.0)) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);

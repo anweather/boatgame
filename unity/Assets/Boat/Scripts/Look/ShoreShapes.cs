@@ -65,7 +65,7 @@ public static class ShoreShapes
         s.Quad(at, mid + side, at + way * longOf, mid - side, normal, col);
     }
 
-    const float BarkFurrow = 0.55f, TwigShare = 0.62f, CrownRound = 0.65f, LeafFootDark = 0.62f, LeafTipLight = 1.12f;
+    const float BarkFurrow = 0.55f, TwigShare = 0.42f, LeafFold = 0.55f, CrownRound = 0.65f, LeafFootDark = 0.62f, LeafTipLight = 1.12f;
 
     static void TwigLeaf(ForestShapes.Shape s, Vector3 at, Vector3 way, Vector3 up, Vector3 outward, float longOf, float wide, Color col)
     {
@@ -75,7 +75,8 @@ public static class ShoreShapes
         for (int k = first; k < s.verts.Count; k++)
         {
             float along = Mathf.Clamp01(Vector3.Dot(s.verts[k] - at, way) / Mathf.Max(longOf, 1e-5f));
-            s.normals[k] = Vector3.Lerp(s.normals[k], outward, CrownRound).normalized;
+            var across = k - first is 1 or 3 ? (s.verts[k] - at - way * Vector3.Dot(s.verts[k] - at, way)).normalized * LeafFold : Vector3.zero;
+            s.normals[k] = (Vector3.Lerp(s.normals[k], outward, CrownRound).normalized + across).normalized;
             float light = Mathf.Lerp(LeafFootDark, LeafTipLight, along), a = s.colors[k].a;
             s.colors[k] = new Color(s.colors[k].r * light, s.colors[k].g * light, s.colors[k].b * light, a);
         }
@@ -92,7 +93,7 @@ public static class ShoreShapes
             float t = i * 2.39996f + seed * 0.7f;
             var spoke = (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * 0.8f + o * (0.35f + 0.3f * Seeded.Short(seed, i));
             var on = at + (o * ((float)i / leaves - 0.5f) + a * (Seeded.Short(seed + 2, i) - 0.5f) + b * (Seeded.Short(seed + 3, i) - 0.5f)) * (longOf * 2f * TwigShare);
-            TwigLeaf(s, on, spoke.normalized, o, o, longOf * (0.8f + 0.4f * Seeded.Short(seed + 1, i)), wide, p.Leaf(light, outer));
+            TwigLeaf(s, on, spoke.normalized, o, o, longOf * (0.6f + 0.75f * Seeded.Short(seed + 1, i)), wide * (0.7f + 0.5f * Seeded.Short(seed + 4, i)), p.Leaf(light, outer));
         }
     }
 

@@ -699,7 +699,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **The beach's own look (`-beach`, off by default).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
   `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed; no texture read of its own.
   Dry sand dimpled and wind-rippled; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
-  left (`BeachMarks`, in place of the wash lines); a line of weed, sticks, shells and husks at `LandLook`'s high water and an older one 0.42 m
+  left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, no mat, #1700) at `LandLook`'s high water and an older one 0.42 m
   above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
   pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
   ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light
@@ -788,7 +788,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   none in the wash below 1.2 m) and a share of the orange kind (`BrightOfPlace`, most by the sea); each face carries it
   by how far it looks up and into the weather (`LichenOnFace`). The amounts ride in the rock mesh's fourth uv
   (`Made.lichens`, kept beside the rocks in `Made.lichen` and `Made.bright` so the rocks' table and hashes stay); the
-  land shader's `Lichened` draws grey-green rosettes and blots and orange clumps over it in the library's lichen colours
+  land shader's `Lichened` (after `StoneWorn`, the stone's own grain, and before `StoneFoot`, the grass up its foot: the fourth uv's z says a loose stone, w its height over the ground, #1700) draws grey-green rosettes and blots and orange clumps over it in the library's lichen colours
   (`FloraKind.Lichen`, set by `GroundLookStep`), the pattern on the plane each face looks along.
   `RockLichenTests` checks the places and faces.
 - `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's

@@ -47,7 +47,7 @@ public static class GrassPlan
     public static float Clear(IslandPlan plan, Vector2 world, float grid = 0f)
     {
         float clear = 1f;
-        if (plan.bare != null && plan.bare(world - plan.centre)) return 0f;
+        if (plan.laid != null ? plan.laid.Grassless(world - plan.centre) : plan.bare != null && plan.bare(world - plan.centre)) return 0f;
         if (plan.made != null)
         {
             var local = world - plan.centre;
