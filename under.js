@@ -13,7 +13,7 @@ export async function brought(context, at = '') {
 export class Under {
   constructor(context, { clips, buffers }) {
     Object.assign(this, { c: context, clips, buffers, next: {}, n: {}, hums: new Map(), dry: undefined, since: 0 });
-    this.all = this.gain(1);
+    this.all = this.gain(0.85);
     this.all.connect(context.destination);
     this.wet = this.gain(1);
     this.skin = this.low(16000);
