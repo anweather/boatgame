@@ -69,8 +69,8 @@ public sealed partial class Writer
             made0 = $"new {TypeName((INamedTypeSymbol)c.Type)}(){((c.Constructor is { IsImplicitlyDeclared: false } said ? said : Reached.Begins((INamedTypeSymbol)c.Type)) is { } own ? $".{MethodName(own)}({string.Join(", ", given)})" : "")}";
         else if (type == "System.Collections.Generic.List<T>" && (given.Length == 0 || c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_Int32)) made0 = "[]";
         else if (type == "System.Collections.Generic.List<T>" && given.Length == 1 && Whose(Plainly(c.Arguments[0].Value).Type) is "List" or "Array") made0 = $"{given[0]}.slice(){(Plain(((INamedTypeSymbol)c.Type).TypeArguments[0]) ? "" : ".map($copy)")}";
-        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
-        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
+        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
+        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
         else if (c.Type.SpecialType == SpecialType.System_Object) made0 = "{}";
         else if (type == "string" && c.Arguments.Length == 1 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$text({given[0]})";
@@ -99,7 +99,7 @@ public sealed partial class Writer
     static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol ? "Array" : t.OriginalDefinition.ToDisplayString() switch
     {
         "System.Collections.Generic.List<T>" or "System.Collections.Generic.IReadOnlyList<T>" or "System.Collections.Generic.IReadOnlyCollection<T>" => "List",
-        "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" => "Dictionary",
+        "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" => "Dictionary",
         "System.Collections.Generic.HashSet<T>" => "HashSet",
         "System.Collections.Generic.KeyValuePair<TKey, TValue>" => "Pair",
         "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" => "Collection",
@@ -201,6 +201,7 @@ public sealed partial class Writer
             ("List", "IndexOf", _) when plain => $"{at}.indexOf({by[0]})",
             ("Dictionary", "ContainsKey", _) or ("HashSet", "Contains", _) => $"{at}.has({by[0]})",
             ("Dictionary", "Add", _) => $"{at}.add({by[0]}, {by[1]})",
+            ("Dictionary", "GetOrAdd", "other other") when m.Parameters[1].Type.Name == "Func" => $"$getOrAdd({at}, {by[0]}, {by[1]})",
             ("HashSet", "Add", _) => $"{at}.joins({by[0]})",
             ("Dictionary" or "HashSet", "Remove", "other" or "int" or "string") => $"{at}.delete({by[0]})",
             ("Dictionary" or "HashSet", "Clear", _) => $"{at}.clear()",

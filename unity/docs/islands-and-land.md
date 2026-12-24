@@ -1010,7 +1010,7 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **Old scars and fresh ones** (#1661): nearly every scar is painted old (`BrokenRock.hlsl`: lichen on what is dry and open, moss where it is damp and turned from the sun,
   soil and green over the heap, bushes by `LedgePlants`); one stretch in thirty has a fresh one, pale and sharp over a bare heap, and stones come down from it
   (`LandPlan/ScarFalls`, `Meteor/ScarsInPlay`). Home's three are the same in every world. Views `tools/views/near/1661-scars-views.txt`; pictures and
-  numbers `docs/research/experiments/1661-old-scars/`.
+  numbers on its branch, `look/1661-old-scars`, till that joins.
 - **The Evening Door** goes through the same step: ring cubes in blocks of eight at the two coarser skins, 0.3 m within 300 m (columns 570), 5 cm
   within 90; feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
   (`Land/DoorFar`, `IslandFar.Own`) has the arch open. Views `tools/views/near/e1660-door-rock-views.txt`. Tests `DoorCliffsTests`, `RockFadeTests`, `DoorRaisedTests`.

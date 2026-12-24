@@ -13,14 +13,14 @@ far 54.4
 games 15.4
 goals 4.1
 ice 46.5
-islandmaker 15.5
+islandmaker 15.0
 kit 8.4
 land 34.7
 landplan 25.8
 legend 36.9
 legendshown 52.8
 life 23.5
-look 24.8
+look 23.0
 materials 45.9
 measure 5.4
 menu 36.7

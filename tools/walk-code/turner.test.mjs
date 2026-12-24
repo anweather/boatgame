@@ -12,7 +12,9 @@ const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s numbers 
 const turns = (out, types, ...more) => JSON.parse(spawnSync('dotnet', [turner(), root, out, ...types, ...more], { encoding: 'utf8' }).stdout);
 test.after(() => rmSync(folder, { recursive: true }));
 
-test('a thousand steps, the corners of C# and the page\'s rules are .NET\'s to the bit', { skip }, () => {
+const x64 = process.arch === 'arm64' ? 'an ARM processor casts a number too large to the nearest whole one, and an x64, the players\' own, to the least: held on the PC and in the cloud' : skip;
+
+test('a thousand steps, the corners of C# and the page\'s rules are .NET\'s to the bit', { skip: x64 }, () => {
   const out = join(folder, 'same.mjs'), net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Rules', 'OwnBodyRun', 'SittingRun'];
   const made = spawnSync('dotnet', ['build', join(here, 'Same'), '-c', 'Release', '-o', join(here, 'build/same'), '-v', 'q', '--nologo'], { encoding: 'utf8' });
   assert.equal(made.status, 0, made.stdout);

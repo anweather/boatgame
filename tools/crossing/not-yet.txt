@@ -48,7 +48,6 @@ Boats/KitShipHull.cs
 Boats/KitShipRails.cs
 Boats/KitShipRig.cs
 Boats/KitShipRooms.cs
-Boats/LineChafe.cs
 Boats/MastLightning.cs
 Boats/MastLightnings.cs
 Boats/PartRoles.cs
@@ -196,7 +195,6 @@ CityKinds/CityKinds.cs
 CityKinds/Faces/CityKind.cs
 Crossing/HalfWayShapes.cs
 Crossing/KnownIsles.cs
-Far/FarSights.cs
 Far/IslandsSeen.cs
 Far/Reach.cs
 Games/BellRace.cs
@@ -248,13 +246,11 @@ Goals/YardOffers.cs
 Goals/YardQuote.cs
 Ice/IceBreaks.cs
 Ice/IceCalving.cs
-Ice/IceDrift.cs
 Ice/IceGather.cs
 Ice/IceSolidNear.cs
 Ice/IceTaken.cs
 IslandMaker/CaveMouth.cs
 IslandMaker/City/BoneCityGreat.cs
-IslandMaker/City/BoneCityParts.cs
 IslandMaker/City/BoneCityShops.cs
 IslandMaker/City/BoneCityWalls.cs
 IslandMaker/City/BoneCityWorks.cs
@@ -342,6 +338,7 @@ IslandMaker/City/FjordShedKit.cs
 IslandMaker/City/FjordTownKit.cs
 IslandMaker/City/FjordTownLife.cs
 IslandMaker/City/FjordTownSteads.cs
+IslandMaker/City/FjordTownThings.cs
 IslandMaker/City/GiantAlive.cs
 IslandMaker/City/GiantBreath.cs
 IslandMaker/City/GiantCityHouses.cs
@@ -607,6 +604,7 @@ IslandMaker/City/Things/YardHousehold.cs
 IslandMaker/City/Things/YardLaying.cs
 IslandMaker/City/Things/YardPlan.cs
 IslandMaker/City/Things/YardSites.cs
+IslandMaker/City/TimberParts.cs
 IslandMaker/City/TrailPieces.cs
 IslandMaker/City/Trodden/HomeVillageTrodden.cs
 IslandMaker/City/Trodden/TroddenPlaces.cs
@@ -727,7 +725,6 @@ IslandMaker/CityWork.cs
 IslandMaker/CityWorkshops.cs
 IslandMaker/CityYard.cs
 IslandMaker/DinosaurIsland.cs
-IslandMaker/DinosaurSwitch.cs
 IslandMaker/EveningDoor/DoorArch.cs
 IslandMaker/EveningDoor/DoorWind.cs
 IslandMaker/EveningDoor/EveningDoorIsle.cs
@@ -749,7 +746,6 @@ IslandMaker/IslandLayout.cs
 IslandMaker/IslandMaker.cs
 IslandMaker/IslandMarks.cs
 IslandMaker/IslandNeck.cs
-IslandMaker/IslandPlantsSwitch.cs
 IslandMaker/IslandRecipe.cs
 IslandMaker/IslandShape.cs
 IslandMaker/IslandShore.cs
@@ -784,7 +780,6 @@ IslandMaker/TerraceAlong.cs
 IslandMaker/TerraceStairFit.cs
 IslandMaker/TownCore.cs
 IslandMaker/TownPlans.cs
-IslandMaker/TrailsToViews.cs
 IslandMaker/Views.cs
 IslandMaker/Way.cs
 IslandMaker/WorldSites.cs
@@ -812,14 +807,12 @@ Kit/KitThin.cs
 Kit/KitTogether.cs
 Kit/KitWetLooks.cs
 Kit/PartsMesh.cs
-Kit/RainyTowns.cs
 Kit/RigShapes.cs
 Kit/RockPaint.cs
 Kit/SmallThings.cs
 Kit/StreetPaint.cs
 Kit/TidePaint.cs
 Kit/TimberPaint.cs
-Land/BeachFire.cs
 Land/BuildingPatches.cs
 Land/CanoeBuild.cs
 Land/CastawayPlaces.cs
@@ -833,6 +826,7 @@ Land/DockPlan.cs
 Land/DoorFar.cs
 Land/Flax.cs
 Land/FloraStandShapes.cs
+Land/FlotsamFloat.cs
 Land/ForestStandShapes.cs
 Land/GamePostPlan.cs
 Land/Haul.cs
@@ -862,16 +856,15 @@ Land/Raising/SkyOpenStepMade.cs
 Land/Raising/TroddenBitsStepMade.cs
 Land/Raising/WaterfallStepMade.cs
 Land/ShrineShape.cs
+Land/StartHold.cs
 Land/Strewn.cs
 Land/Torches.cs
-Land/VillageLevels.cs
 Land/WashUpPlan.cs
 LandPlan/BeachPlants.cs
 LandPlan/BrokenCliffs.cs
 LandPlan/BrokenSkin.cs
 LandPlan/CaveMesh.cs
 LandPlan/CaveWalk.cs
-LandPlan/CayPlan.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffHold.cs
 LandPlan/CliffKey.cs
@@ -913,7 +906,6 @@ LandPlan/HomeCave.cs
 LandPlan/HomeLift.cs
 LandPlan/HomePlaces.cs
 LandPlan/HomePlanted.cs
-LandPlan/HomePlantedSwitch.cs
 LandPlan/HomeWalk.cs
 LandPlan/IBrokenRock.cs
 LandPlan/InlandPlants.cs
@@ -921,6 +913,7 @@ LandPlan/IslandFlow.cs
 LandPlan/IslandPlan.cs
 LandPlan/IslandPlanting.cs
 LandPlan/IslandRocks.cs
+LandPlan/IslandSource.cs
 LandPlan/IslandWorld.cs
 LandPlan/IsleFileGround.cs
 LandPlan/LandLevels.cs
@@ -956,7 +949,6 @@ LandPlan/RockSettling.cs
 LandPlan/RockSkin.cs
 LandPlan/ShadeCells.cs
 LandPlan/SkyOpenness.cs
-LandPlan/StoneRest.cs
 LandPlan/TownSpots.cs
 LandPlan/WallMaking.cs
 LandPlan/WallPiece.cs
@@ -985,7 +977,6 @@ Life/Ashore/AshoreGround.cs
 Life/Ashore/AshoreHeard.cs
 Life/Ashore/AshoreHeld.cs
 Life/Ashore/AshoreLife.cs
-Life/Ashore/AshoreSwitch.cs
 Life/Ashore/AshoreTable.cs
 Life/Ashore/AshoreWalkers.cs
 Life/Colony.cs
@@ -1015,13 +1006,13 @@ Life/Whales/WhaleSaid.cs
 Life/Whales/WhaleShape.cs
 Life/Whales/WhaleVisit.cs
 Life/Whales/WhaleWater.cs
-Life/Whales/WhalesSwitch.cs
 Look/FireRecipe.cs
 Look/FloraSection.cs
 Look/FloraZones.cs
 Look/ForestShapes.cs
 Look/GardenFlora.cs
 Look/GardenShapes.cs
+Look/GrassPlan.cs
 Look/GreatTreeShape.cs
 Look/IslandPlantShapes.cs
 Look/IslandPlantShapesBirds.cs
@@ -1046,7 +1037,6 @@ Look/PlantRecipe.cs
 Look/PlantShapes.cs
 Look/ShoreFlora.cs
 Look/ShoreShapes.cs
-Look/TreeLevels.cs
 Look/ZoneShapes.cs
 MadeIslands/CapTownIsle.cs
 MadeIslands/CliffsAnswered.cs
@@ -1110,7 +1100,6 @@ Patches/PatchState.cs
 Patches/PatchThings.cs
 Patches/PatchWeather.cs
 Patches/Patches.cs
-Paths/Trodden/TroddenLook.cs
 Paths/Trodden/TroddenShapes.cs
 Paths/WornPath.cs
 People/CrowdBake.cs
@@ -1139,7 +1128,6 @@ Play/CrewChartFeed.cs
 Play/FingerSums.cs
 Play/Footing.cs
 Play/FramePhases.cs
-Play/HurryAshore.cs
 Play/HurryDangers.cs
 Play/HurryWatch.cs
 Play/LongestFrame.cs
@@ -1185,7 +1173,6 @@ Sea/WaveBank.cs
 Sea/Whirlpools.cs
 Sky/Afterglow.cs
 Sky/AfternoonStorms.cs
-Sky/BoltShape.cs
 Sky/Calm.cs
 Sky/CirrusCombed.cs
 Sky/CirrusWisps.cs
@@ -1199,7 +1186,6 @@ Sky/CloudsChoice.cs
 Sky/CloudsLight.cs
 Sky/FairStart.cs
 Sky/Fog.cs
-Sky/FogAloft.cs
 Sky/FogDrifts.cs
 Sky/ForestCap.cs
 Sky/GustFront.cs
@@ -1220,7 +1206,6 @@ Sky/Storms.cs
 Sky/StormsAfar.cs
 Sky/StormsAtHome.cs
 Sky/SunsetBlue.cs
-Sky/ThunderSound.cs
 Sky/WeatherAhead.cs
 Sky/WeatherCells.cs
 Sky/WeatherGathered.cs
@@ -1233,9 +1218,6 @@ Sky/WindBelts.cs
 Sky/WindGusts.cs
 Sky/WindShadow.cs
 Sound/AskedRecipes.cs
-Sound/DeedRecipes.cs
-Sound/EarLevels.cs
-Sound/EarPlace.cs
 Sound/Groves.cs
 Sound/HeldSamples.cs
 Sound/HumMade.cs
@@ -1244,7 +1226,6 @@ Sound/LivingClips.cs
 Sound/LivingHeard.cs
 Sound/Maker.cs
 Sound/NightSingers.cs
-Sound/OpenSeaHeard.cs
 Sound/PartsMixer.cs
 Sound/PlaceParts.cs
 Sound/PlacePieces.cs
@@ -1253,10 +1234,7 @@ Sound/RecordedParts.cs
 Sound/RecordedPieces.cs
 Sound/RoomEcho.cs
 Sound/SamplesAhead.cs
-Sound/SeaByEar.cs
-Sound/SeaRecipes.cs
 Sound/SoftCeiling.cs
-Sound/SongRecipes.cs
 Sound/SpokenBits.cs
 Sound/SpokenNonsense.cs
 Sound/StormHeard.cs
@@ -1266,7 +1244,6 @@ Sound/TouchMixer.cs
 Sound/TownHearing.cs
 Sound/Truly.cs
 Sound/VoicesMade.cs
-Sound/WorldRecipes.cs
 Strike/MeteorStrike.cs
 Strike/RogueWave.cs
 Strike/StormRogues.cs
@@ -1312,7 +1289,6 @@ ValleyChem/ValleyChemistry.cs
 ValleyChem/ValleyWind.cs
 World/AllLooks.cs
 World/AllNew.cs
-World/ChanceBag.cs
 World/ChanceBook.cs
 World/ChancesInPlay.cs
 World/CityNames.cs
@@ -1323,7 +1299,6 @@ World/EdgeSmoothing.cs
 World/EveningLight.cs
 World/FireSong.cs
 World/FreakWaves.cs
-World/HeldGlow.cs
 World/IceLump.cs
 World/IceMelt.cs
 World/IceSigns.cs
@@ -1338,7 +1313,6 @@ World/RuinSaved.cs
 World/SameWorld.cs
 World/SaveFolder.cs
 World/SlowSun.cs
-World/SmallLevels.cs
 World/StormShape.cs
 World/TurnsAhead.cs
 World/Warmth.cs
