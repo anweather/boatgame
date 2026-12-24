@@ -858,7 +858,15 @@ float Density(float3 p, float dist, out float local, out float storm)
     {
         [branch] if (PlainHere && dist >= 0.0) heaps = PlainHeaps(p, dist, sheets, local, storm);
         else if (PlainHere) heaps = PlainLight(p, PlainAir);
-        else heaps = HeapsDensity(p, dist, sheets, local, storm);
+        else
+        {
+            bool nothing = false;
+            FieldRead = _CloudFluff >= 1.0 && layer > WildHigh && layer <= 1.0 && sheets <= 0.0;
+            [branch] if (FieldRead) nothing = NothingStands(layer, placed);
+            local = 1.0;
+            [branch] if (!nothing) heaps = HeapsDensity(p, dist, sheets, local, storm);
+            FieldRead = false;
+        }
         heaps = max(heaps - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
     }
     [branch] if (cast > 0.0 && p.y > _CloudBase)
