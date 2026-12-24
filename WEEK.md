@@ -4,7 +4,7 @@ Written by the curator on Thursday 24 December 2026, for the next session. The u
 
 ## 0. Read first
 
-`CLAUDE.md`; this page; `docs/work/handover-three-cities.md` (branch stack/three-cities-in-the-game) and `docs/work/three-cities-seen-on-the-pc.md` (branch pc/three-cities-walk) before anything about the cities; the Mac's own handoff in docs/work (branch batch/mac-2026-12-24-evening) before anything about the evening's round; `docs/play/before-you-press-release.md` before anything about the release. The curator's memory holds the user's standing wishes and every page's address.
+`CLAUDE.md`; this page; `docs/work/handover-three-cities.md` (branch stack/three-cities-in-the-game) and `docs/work/three-cities-seen-on-the-pc.md` (branch pc/three-cities-walk) before anything about the cities; the Mac's own handoff `docs/work/HANDOFF-mac.md` (in develop) before anything about the evening's round; `docs/play/before-you-press-release.md` before anything about the release. The curator's memory holds the user's standing wishes and every page's address.
 
 The game: a co-op sailing game in Unity for the user and their friends; the user decides what it is, this curator keeps the backlog, judges looks at full size and briefs Opus builders on the PC, the Mac and in the cloud.
 
@@ -33,6 +33,8 @@ The round: `batch/mac-2026-12-24-evening` (969ca40c6 or later) = `stack/1224-eve
 3. **Rain under the roof:** the patch (`rain-under-the-roof.patch`): a nudge may not take a sheltering person out from under the roof.
 Two horizon views over their limits (hz-2000-storm, the sea by a storm at 20:00; under-3m, a flat block on the line under water): look at both at full size; the first may be the moon and then gets a limit of its own, the second is a fault to mend. `under-10m` may leave the list of known ones.
 
+Then seven small red tests of the tools, and the timed part of the gate on a build by the older compiler (some 45 minutes on the Mac).
+Owed by the newer compiler in develop: the dock by night takes 60 ms for 48 at full size on the Mac (32 for 31 at two thirds); HANDOFF-mac.md says how to look for it.
 Accepted already: the scripted run's new number (a raft's fins are pushed by the sea asked once); two midnights of the horizon are known to be noisy.
 
 ## 3. Finished and judged yes, for the round after that, in this order
