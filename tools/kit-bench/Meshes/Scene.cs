@@ -65,7 +65,7 @@ public sealed class Scene : IScene
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin, trodden;
-        public string trade;
+        public string trade, beasts;
         public HomeStorm storm = HomeStorm.Calm;
         public HomeVillageAlive lived;
         public float rain = -1f;
@@ -473,7 +473,7 @@ public sealed class Scene : IScene
 
     void Inhabited(Vector3 from, Vector2 eye, float reach, bool rains)
     {
-        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.storm, ask.lived);
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.storm, ask.lived, ask.beasts, In(ask.at));
         if (folk != null && folk.things.Count > 0)
         {
             var brought = new KitMesh();

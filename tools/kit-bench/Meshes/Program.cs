@@ -167,6 +167,7 @@ public static class Program
         ask.thin = set["thin"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
+        ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);

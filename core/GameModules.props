@@ -1102,6 +1102,7 @@
     <GameModuleFile Include="$(Game)Look/AshoreShapesBirds.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/AshoreShapesMarks.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/AshoreShapesSmall.cs"                            Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreShapesYard.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/BeachSands.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                  Module="look" />
@@ -1383,6 +1384,17 @@
     <GameModuleFile Include="$(Game)City/Game/AboardAlive.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AboardCost.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AboardHeard.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/BeastDay.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/BeastMoves.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/Beasts.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/DogKnows.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/FarmBeasts.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/SailsWatched.cs"                    Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageAnimals.cs"                  Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeasts.cs"                   Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsDays.cs"               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsHands.cs"              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/YardGround.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapFolkWay.cs"                              Module="city" />
@@ -1541,6 +1553,7 @@
     <GameModuleFile Include="$(Game)Sound/WhaleRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/YardRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                       Module="net" />
     <GameModuleFile Include="$(Game)Net/HandoverEase.cs"                                  Module="net" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                               Module="net" />

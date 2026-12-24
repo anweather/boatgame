@@ -31,6 +31,8 @@ public sealed class HomesPeople : VillagePeople
 
     protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new HomesAlive(laid, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), walks ??= new HomesWalks(laid));
 
+    protected override Beasts Keeps(LiveVillage village, int day) => new FarmBeasts(laid, at, day, village.secondsAnHour);
+
     protected override void Before(LiveVillage village, float t)
     {
         Now = (HomesAlive)village;

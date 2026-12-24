@@ -216,6 +216,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeWoodpileTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) in its wind belt (sky) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageAliveTests.cs" Project="integration.islands" Why="the home village's days (talk) at its places (islandmaker) on the home island (landplan) lived by the people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MakeWayWalksTests.cs" Project="integration.islands" Why="seeded walks through the people (people) of the caps, the stilts and the home village (islandmaker) as the city's game side brings them alive (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VillageBeastsTests.cs" Project="integration.islands" Why="the home village's animals (city) on its plan (islandmaker) and the home island (landplan) among its people (people, talk), their bodies (look)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FarmBeastsTests.cs" Project="integration.islands" Why="what the nine peoples keep (city) on the farms laid on the ordinary islands (islandmaker, landplan), their bodies (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeFineGroundTests.cs" Project="integration.islands" Why="the starting village (islandmaker) 's pad drawn in the home island's (landplan) fine skin as play draws it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RaisedTheSameTests.cs" Project="integration.islands" Why="the home island (landplan), a made island and a great city (islandmaker) raised whole (land, look), to the last bit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandPlantsTests.cs" Project="integration.islands" Why="a made island (islandmaker, landplan) planted and raised (land) with its plants' shapes and levels (look)" />
@@ -643,6 +645,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/SongTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/StormHeardTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/BeastRecipesTests.cs" Project="sound" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/BeastVoicesTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/PartsMixerTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/NewSoundsTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/FeetOarsTests.cs" Project="sound" />

@@ -232,7 +232,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
-    [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
+    [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock)
+    {
+        if (Shared.AnimalSaid?.Invoke(island, herd, which, deed, take, who, at, clock) != true) AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
+    }
 
     [Rpc(SendTo.NotMe)] public void PackRpc(long island, byte[] told) => PackAtHand.Heard(island, told);
 

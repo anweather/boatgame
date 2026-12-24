@@ -317,6 +317,7 @@ public static class CommandLine
         new("-town-nights", "citykind", "off: all nine great cities' nights in the same three oranges", "#1671"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
+        new("-village-animals", "city", "off: nobody in the home village keeps an animal, and the farms' beasts stand still (it needs -people and -home-village-made, the farms -island-homes; #99)"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-whales", "life", "off: no whale is met on a crossing", "#1502"),

@@ -89,6 +89,8 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
 The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
+**The animals people keep (#99):** `BeastRecipes`: the crow, the hen's talk and squawk, the dog's one bark, claws on planks; asked for by name
+(`BeastSounds`, the city's). Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
 
 ## As a module (R25)
 

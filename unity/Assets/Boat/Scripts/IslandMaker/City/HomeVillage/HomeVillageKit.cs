@@ -99,6 +99,8 @@ public static class HomeVillageKit
 
     public static HomeRim RimOf(HomeHut h) => new(h.wide * 0.5f, h.deep * 0.5f, h.Round ? h.wide * 0.5f : Mathf.Min(Corner, h.deep * 0.5f));
 
+    public static HomeRoof RoofOf(HomeHut h) => RoofOf(h, Style);
+
     public static HomeRoof RoofOf(HomeHut h, HomeStyle style)
     {
         var roof = RoofOver(RimOf(h), WallTop(h), Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), SeedOf(h), style.lined);
