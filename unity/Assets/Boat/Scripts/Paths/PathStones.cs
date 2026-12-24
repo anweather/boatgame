@@ -37,7 +37,40 @@ public sealed class PathStones
                 made.Along(path, groundAt, frame);
                 if (path.steps) made.Steps(path, groundAt, frame);
             }
+        made.Set();
         return made;
+    }
+
+    const int SlabCorners = 7, FacesASlabCorner = 3, FacesAStoneCorner = 4;
+
+    readonly struct Lying
+    {
+        public readonly Vector3 at;
+        public readonly Vector2 way;
+        public readonly float size, turn;
+        public readonly int seed, kind, k;
+        public readonly bool slab;
+
+        public Lying(Vector3 at, Vector2 way, float size, float turn, int kind, int k) => (this.at, this.way, this.size, this.turn, this.kind, this.k, seed, slab) = (at, way, size, turn, kind, k, 0, false);
+
+        public Lying(Vector3 at, Vector2 way, float size, int seed, int k) => (this.at, this.way, this.size, this.seed, this.k, turn, kind, slab) = (at, way, size, seed, k, 0f, 0, true);
+
+        public int Corners => 3 * (slab ? SlabCorners * FacesASlabCorner : RingOf(kind) * FacesAStoneCorner);
+    }
+
+    readonly List<Lying> lying = new();
+
+    static int RingOf(int kind) => 6 + kind;
+
+    void Set()
+    {
+        int corners = 0;
+        foreach (var l in lying) corners += l.Corners;
+        verts.Capacity = normals.Capacity = colors.Capacity = tris.Capacity = corners;
+        foreach (var l in lying)
+            if (l.slab) Slab(l.at, l.way, l.size, l.seed, l.k);
+            else Stone(l.at, l.size, l.turn, l.way, l.kind, l.k);
+        lying.Clear();
     }
 
     void Along(WornPath path, Func<Vector2, float> groundAt, Vector2 frame)
@@ -87,31 +120,29 @@ public sealed class PathStones
                 var local = a + ahead * (next - run) - frame;
                 float climbs = (groundAt(local + ahead * 0.6f) - groundAt(local - ahead * 0.6f)) / 1.2f, slope = Mathf.Abs(climbs);
                 bool here = slope >= StepsFrom && Seeded.Unit(path.seed + Salt, Mathf.FloorToInt(next / StepsRunEvery), 21) < StepsShare;
-                if (here) Slab(local, climbs > 0f ? ahead : -ahead, path.halfWide[i], groundAt(local), path.seed, k);
+                if (here) lying.Add(new Lying(new Vector3(local.x, groundAt(local) + StepThick * 0.45f, local.y), climbs > 0f ? ahead : -ahead, path.halfWide[i], path.seed, k));
                 next += here ? Mathf.Max(StepRise / slope, 0.45f) * Mathf.Lerp(0.85f, 1.3f, Seeded.Unit(path.seed + Salt, k, 22)) : 0.5f;
             }
             run += length;
         }
     }
 
-    void Slab(Vector2 local, Vector2 up, float half, float ground, int seed, int k)
+    void Slab(Vector3 middle, Vector2 up, float half, int seed, int k)
     {
-        const int corners = 7;
         float wide = half * Mathf.Lerp(0.7f, 1.05f, Seeded.Unit(seed + Salt, k, 23)), turned = (Seeded.Unit(seed + Salt, k, 24) - 0.5f) * 0.5f;
         var ahead = new Vector2(up.x * Mathf.Cos(turned) - up.y * Mathf.Sin(turned), up.x * Mathf.Sin(turned) + up.y * Mathf.Cos(turned));
         var side = new Vector2(-ahead.y, ahead.x);
-        var middle = new Vector3(local.x, ground + StepThick * 0.45f, local.y);
-        var top = new Vector3[corners];
-        for (int j = 0; j < corners; j++)
+        var top = new Vector3[SlabCorners];
+        for (int j = 0; j < SlabCorners; j++)
         {
-            float angle = j * Mathf.PI * 2f / corners, out_ = Mathf.Lerp(0.82f, 1.12f, Seeded.Unit(seed + Salt, k, 25 + j));
+            float angle = j * Mathf.PI * 2f / SlabCorners, out_ = Mathf.Lerp(0.82f, 1.12f, Seeded.Unit(seed + Salt, k, 25 + j));
             var at = side * (Mathf.Cos(angle) * wide * out_) + ahead * (Mathf.Sin(angle) * StepDeep * out_);
             top[j] = middle + new Vector3(at.x, 0f, at.y);
         }
-        for (int j = 0; j < corners; j++)
+        for (int j = 0; j < SlabCorners; j++)
         {
             var a = top[j];
-            var b = top[(j + 1) % corners];
+            var b = top[(j + 1) % SlabCorners];
             var under = Vector3.down * (StepThick * 2.2f);
             Face(middle, a, b);
             Face(a, b + under, b);
@@ -162,7 +193,7 @@ public sealed class PathStones
         float size = Mathf.Lerp(Smallest, Largest, Mathf.Pow(u, 1.6f));
         var local = at - frame;
         var tilt = new Vector2(Seeded.Unit(path.seed + Salt, k, 8) - 0.5f, Seeded.Unit(path.seed + Salt, k, 9) - 0.5f) * 24f;
-        Stone(new Vector3(local.x, groundAt(local) - size * Sunk, local.y), size, Seeded.Unit(path.seed + Salt, k, 4) * 360f, tilt, Mathf.FloorToInt(Seeded.Unit(path.seed + Salt, k, 5) * 3f), k);
+        lying.Add(new Lying(new Vector3(local.x, groundAt(local) - size * Sunk, local.y), tilt, size, Seeded.Unit(path.seed + Salt, k, 4) * 360f, Mathf.FloorToInt(Seeded.Unit(path.seed + Salt, k, 5) * 3f), k));
     }
 
     public void Bedded(Vector3 surface, float size, int seed, int k)
@@ -199,7 +230,7 @@ public sealed class PathStones
     void Stone(Vector3 at, float size, float turn, Vector2 tilt, int kind, int k)
     {
         stones.Add(at);
-        int ring = 6 + kind;
+        int ring = RingOf(kind);
         float high = size * (0.5f + 0.15f * kind);
         var rot = Quaternion.Euler(tilt.x, turn, tilt.y);
         var girth = new Vector3[ring];
