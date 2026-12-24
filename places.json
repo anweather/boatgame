@@ -1,0 +1,18 @@
+{
+ "title": "Under the water",
+ "said": "The reef off home's beach, as the game grows it. Walk in, look down, and swim.",
+ "people": 2,
+ "places": [
+  {
+   "key": "the-reef",
+   "name": "The Reef",
+   "line": "Look down and swim to dive. Look up, or hold Space, to rise.",
+   "tale": "Shallow sand, then coral, then the edge, where it goes down into blue.",
+   "parts": 3,
+   "later": 1,
+   "sound": false,
+   "bytes": 2191884,
+   "picture": "the-reef.jpg"
+  }
+ ]
+}
