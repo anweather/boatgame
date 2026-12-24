@@ -1,20 +1,9 @@
 // The wind shadow as the shaders read it (#1183): WindShadow.At's own sums on the numbers it hands over (WindShadow.Pack).
 // _SeaWindLee: how many hills (0: none, and every sum here gives 1), the wind's own share, the two patches' phases.
-// A shader that asks it at every pixel or texel names the keyword SEA_LEE (Sea.cs turns it on with -wind-shadow) and says SEA_LEE_COMPILED before it
-// includes this; without the keyword nothing here is compiled into it. What asks once a vertex (the grass, the trees, the wake) goes by the number alone.
+// Compiled into every sea, for everybody has it (D66); a game without -wind-shadow hands over no hill.
 // SeaLeeWind: the wind's share at a place (x), how deep the shade is (y), how dark a cat's paw lies on it (z).
 #ifndef BOAT_SEA_LEE
 #define BOAT_SEA_LEE
-
-#if defined(SEA_LEE_COMPILED) && !defined(SEA_LEE)
-
-float3 SeaLeeWind(float2 world) { return float3(1.0, 0.0, 0.0); }
-float SeaLeeGusted(float open, float3 lee) { return open; }
-float SeaLeeLowered(float3 lee) { return 1.0; }
-float SeaLeeGust(float open, float2 world) { return open; }
-float SeaLeeWaves(float2 world) { return 1.0; }
-
-#else
 
 float4 _SeaWindLee;
 float4 _SeaWindLeeWay;
@@ -77,7 +66,5 @@ float SeaLeeWaves(float2 world)
 {
     return SeaLeeLowered(SeaLeeWind(world));
 }
-
-#endif
 
 #endif

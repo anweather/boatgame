@@ -51,7 +51,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
 - `--craft <views.json>#<name>` puts the crew's own raft or ship on this sea by the kit's shader (`../kit-bench/craft.mjs`), her eye, hour and weather from the view; the sea is kept out of the ship's hull. Her sails and people are the kit bench's stand-ins.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
-- `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The bench compiles the lee in always and asks it by its number (`SEA_LEE`).
+- `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The lee is in every sea and asked by its number, as in the game.
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems
   move them (`Inputs/SprayLaid.cs`) and drawn by `Spray.shader`; torn when the foam is (`-foam-torn`), `--spray 2` the round specks whatever the foam. No boat's spray, rain or `SprayClouds`.
 - `--puffs smoke|cap|both` lays the village fire's smoke (its particle system said again in `Inputs/PuffsLaid.cs`, its noise a slow sway) and the home island's cloud cap

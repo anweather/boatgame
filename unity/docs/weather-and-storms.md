@@ -291,8 +291,8 @@ higher one, so no other setting moves).
   squall its shadow though a sea breeze blew before it, and the great storm hushes the breezes first (`RuiningStorm.Hushes`), in its eye too.
   A rogue wave's way is the open wind's (`StormRoguesComing`): a hill's lee does not turn a sea raised over tens of kilometres.
 - `Sea.WindAt` and `Sea.Gust` both carry it, so all that asks either has the same answer, and nothing multiplies the one by the other; the shaders by `SeaLee.hlsl`,
-  the same sums, whose numbers `core/Tests.Sky/WindShadowTests.cs` holds to the C#. The sea, its foam and the wet sand have it compiled in
-  only with the switch (`SEA_LEE`); the grass, the trees and the wake ask its number once a vertex.
+  the same sums, whose numbers `core/Tests.Sky/WindShadowTests.cs` holds to the C#. It is in the sea, its foam and the wet sand for everybody (D66)
+  and asked by its number (no hills: every sum gives 1 at once), as the grass, the trees and the wake ask it.
 - The waves the wind raises lie down to 0.35 as high in it (`SeaWaves.windShadow`), the surface, the hulls, the foam
   and the crests that come aboard alike; the far swell has its own lee (`SwellBend`).
 - `core/Experiments/E1183`, `docs/research/experiments/1183-lee-of-a-high-island/`.
