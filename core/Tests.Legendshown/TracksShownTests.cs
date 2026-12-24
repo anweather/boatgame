@@ -70,10 +70,16 @@ public class TracksShownTests
         var (under, bright) = At(p.at);
         Assert.Greater(under, 240);
         Assert.Greater(bright, 100);
-        var side = new Vector2(p.forward.y, -p.forward.x) * (p.left ? -1f : 1f);
-        var (beside, held) = At(p.at + side * 0.22f);
-        Assert.Less(beside, 40, "the blade beside it stands");
-        Assert.That(held, Is.InRange(5, bright - 5), "and holds a little");
+        var first = (p.at - tread.corner) / TreadSquare.Texel;
+        var beside = Enumerable.Range(0, 25)
+            .Select(k => tread.corner + new Vector2(Mathf.Floor(first.x) + k % 5 - 1.5f, Mathf.Floor(first.y) + k / 5 - 1.5f) * TreadSquare.Texel)
+            .Where(q => (q - p.at).magnitude is > 0.15f and < 0.215f).Select(At).ToList();
+        Assert.IsNotEmpty(beside, "a spot of the square a hand's breadth beside it");
+        foreach (var (stands, held) in beside)
+        {
+            Assert.Less(stands, 40, "the blade beside it stands");
+            Assert.That(held, Is.InRange(5, bright - 5), "and holds a little");
+        }
         var again = new TreadSquare();
         again.Middle(p.at);
         again.Lay(track, island, p.made + 3.0);
