@@ -5,91 +5,6 @@ public enum LayerBreak { Columns, Blocks, Plates, Buttresses }
 
 public enum LayerPart { Soft, Stone, Mass, Top }
 
-public sealed class LayerPage
-{
-    public string name, rock, like;
-    public float thick, uneven, dip, dipEast, dipNorth, swell;
-    public float softLeast, softMost, softBack;
-    public LayerBreak breaks;
-    public float wide, standing, relief, stubs;
-    public float upright, ledge, climbs, nose, noseWide, gully, gullyWide, worn, notch;
-    public float softOneIn = 1f, proud, cleft, cleftDeep, geo, geoDeep, runsOn, brow, round, roundFrom;
-    public bool turfToTheRim, smoothScars;
-    public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
-    public Vector3 colour, softColour;
-    public float own;
-
-    public static readonly LayerPage BasaltFlows = new()
-    {
-        name = "basalt flows", rock = "basalt", like = "Skaros on Santorini, the Faroes",
-        thick = 15f, uneven = 0.8f, dip = 0.045f, dipEast = 0.6f, dipNorth = 0.8f, swell = 1.6f,
-        softLeast = 0.9f, softMost = 2.4f, softBack = 1.6f, turfToTheRim = true,
-        breaks = LayerBreak.Columns, wide = 1.6f, standing = 0.55f, relief = 0.75f, stubs = 0f,
-        upright = 0.5f, ledge = 2.6f, climbs = 0.5f, nose = 3f, noseWide = 27f, gully = 3.6f, gullyWide = 0.15f, worn = 1.5f, notch = 0.8f,
-        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.34f, runs = 0.8f, threads = 1f, birds = 0f, plants = 1f,
-        colour = new Vector3(0.125f, 0.114f, 0.102f), softColour = new Vector3(0.165f, 0.07f, 0.043f), own = 0.8f,
-    };
-
-    public static readonly LayerPage ChalkWithFlints = new()
-    {
-        name = "chalk with flint lines", rock = "chalk", like = "Møns Klint, the Seven Sisters",
-        thick = 9f, uneven = 0.6f, dip = 0.02f, dipEast = -0.8f, dipNorth = 0.6f, swell = 1.1f,
-        softLeast = 0f, softMost = 0f, softBack = 0f, turfToTheRim = true, smoothScars = true,
-        breaks = LayerBreak.Plates, wide = 9.5f, standing = 1f, relief = 0.8f, stubs = 0f,
-        upright = 0f, ledge = 0f, climbs = 0f, nose = 5f, noseWide = 21f, gully = 3.4f, gullyWide = 0.1f, worn = 0f, notch = 1.1f,
-        lineEvery = 1.45f, lineWide = 0.09f, lineDark = 0.62f, stripes = 0f, runs = 0.36f, threads = 0f, birds = -0.6f, plants = 0.25f,
-        colour = new Vector3(0.58f, 0.56f, 0.495f), softColour = new Vector3(0.4f, 0.375f, 0.285f), own = 0.9f,
-    };
-
-    public static readonly LayerPage SandstoneLedges = new()
-    {
-        name = "sandstone ledges", rock = "sandstone", like = "the Noup of Noss, Kalbarri",
-        thick = 4.2f, uneven = 0.95f, dip = 0.03f, dipEast = -0.6f, dipNorth = 0.8f, swell = 0.8f,
-        softLeast = 0.6f, softMost = 1.2f, softBack = 1.9f, softOneIn = 3.5f, runsOn = 0.65f, brow = 5.5f, turfToTheRim = true,
-        breaks = LayerBreak.Buttresses, wide = 6.4f, standing = 1f, relief = 3f, stubs = 0f, proud = 0.75f,
-        cleft = 1.2f, cleftDeep = 3.6f, geo = 3.6f, geoDeep = 8.5f,
-        upright = 0.6f, ledge = 0.3f, climbs = 0.05f, nose = 3f, noseWide = 23f, gully = 0f, gullyWide = 0.13f, worn = 0f, notch = 1f,
-        lineEvery = 0f, lineWide = 1f, lineDark = 0f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.5f,
-        colour = new Vector3(0.36f, 0.215f, 0.125f), softColour = new Vector3(0.2f, 0.115f, 0.07f), own = 0.85f,
-    };
-
-    public static readonly LayerPage JointedGranite = new()
-    {
-        name = "jointed granite", rock = "granite", like = "Lundy, Land's End",
-        thick = 8f, uneven = 0.95f, dip = 0.09f, dipEast = 0.7f, dipNorth = -0.7f, swell = 3f,
-        softLeast = 0f, softMost = 0f, softBack = 0f, turfToTheRim = true,
-        breaks = LayerBreak.Buttresses, wide = 5.4f, standing = 1f, relief = 4.2f, stubs = 0f, proud = 0.5f,
-        cleft = 1.3f, cleftDeep = 4f, geo = 4.4f, geoDeep = 9f, brow = 8f, round = 1.5f, roundFrom = 1.5f,
-        upright = 0.3f, ledge = 0.8f, climbs = 0.12f, nose = 4.5f, noseWide = 31f, gully = 0f, gullyWide = 0.13f, worn = 0f, notch = 0.8f,
-        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.05f, runs = 0.6f, threads = 0f, birds = 0f, plants = 0.8f,
-        colour = new Vector3(0.29f, 0.26f, 0.22f), softColour = new Vector3(0.23f, 0.15f, 0.09f), own = 0.8f,
-    };
-
-    public static readonly LayerPage OrganPipes = new()
-    {
-        name = "organ pipes", rock = "dolerite", like = "Cape Raoul, Tasmania",
-        thick = 90f, uneven = 0.5f, dip = 0.02f, dipEast = 0.6f, dipNorth = 0.8f, swell = 1.5f,
-        softLeast = 0f, softMost = 0f, softBack = 0f, turfToTheRim = true,
-        breaks = LayerBreak.Columns, wide = 2.5f, standing = 1f, relief = 2.6f, stubs = 0f,
-        upright = 0.35f, ledge = 0f, climbs = 0f, nose = 5f, noseWide = 24f, gully = 6f, gullyWide = 0.2f, worn = 0f, notch = 0.5f,
-        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0f, runs = 0.7f, threads = 0f, birds = 0.2f, plants = 0.5f,
-        colour = new Vector3(0.2f, 0.165f, 0.13f), softColour = new Vector3(0.24f, 0.13f, 0.065f), own = 0.8f,
-    };
-
-    public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes };
-
-    public static LayerPage Of(string name)
-    {
-        foreach (var p in All)
-            if (p.name == name) return p;
-        return null;
-    }
-
-    public const float WholeSize = 70f, LeastSize = 0.45f, MostSize = 1.2f;
-
-    public float SizeFor(float tall) => breaks == LayerBreak.Columns ? Mathf.Clamp(tall / WholeSize, softMost > 0f ? LeastSize : 1f, softMost > 0f ? MostSize : 1f) : 1f;
-}
-
 public readonly struct LayerHere
 {
     public readonly int layer;
@@ -127,9 +42,9 @@ public struct LayerJoint
 public sealed class StoneLayers
 {
     public const float RowApart = 0.866f, Strays = 0.5f, LineStrays = 0.85f, SwellWide = 90f, East = 0.8f, North = 0.6f, BlockLong = 1.35f, SoftMost = 0.3f, TopShare = 0.16f;
-    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509, SoftSalt = 510, ProudSalt = 511, CleftSalt = 512;
+    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509, SoftSalt = 510, ProudSalt = 511, CleftSalt = 512, StepSalt = 513;
     public const float Flush = 0.45f, BrowBack = 4.5f;
-    public const float GeoShare = 0.17f, CleftShare = 0.38f;
+    public const float GeoShare = 0.17f, CleftShare = 0.38f, TwiceWide = 0.62f, TwiceHigh = 0.3f;
 
     public readonly LayerPage page;
     public readonly int seed;
@@ -148,7 +63,7 @@ public sealed class StoneLayers
 
     public Vector4 Laid => new(thick, page.uneven, dipEast, dipNorth);
     public Vector4 Bedded => new(page.swell, seed, page.softLeast * size, page.softMost * size);
-    public Vector4 Parted => new((int)page.breaks, page.wide, page.standing, page.softOneIn);
+    public Vector4 Parted => new((int)page.breaks, page.wide, page.standing + page.steps, page.softOneIn);
     public Vector4 Lined => new(page.lineEvery, page.lineWide, page.lineDark, page.stripes);
     public Vector4 Watered => new(page.runs, threads, 1f / GullyApart, page.birds);
 
@@ -181,9 +96,21 @@ public sealed class StoneLayers
 
     float Edge(int k) => (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
 
-    public LayerHere At(float x, float y, float z)
+    public LayerHere At(float x, float y, float z) => Lying(Level(x, y, z));
+
+    public LayerHere At(float x, float y, float z, in LayerJoint joint)
     {
-        float level = Level(x, y, z);
+        if (page.steps <= 0f || joint.Cleft) return At(x, y, z);
+        uint own = Hash(joint.i, joint.j, StepSalt);
+        var here = Lying(Level(x, y, z) + page.steps * thick * (Low(own) - 0.5f));
+        int pair = here.layer >> 1, lower = 2 * pair;
+        if (High(Hash((int)(own >> 24), pair, StepSalt)) >= TwiceHigh) return here;
+        float from = Edge(lower), to = Edge(lower + 2), up = here.up + (here.layer == lower ? 0f : Edge(lower + 1) - from), tall = to - from + 1f;
+        return new LayerHere(lower, up, to - from, here.soft, tall, tall);
+    }
+
+    LayerHere Lying(float level)
+    {
         int k = Mathf.FloorToInt(level / thick);
         float from = Edge(k), to = Edge(k + 1);
         if (level < from) (k, from, to) = (k - 1, Edge(k - 1), from);
@@ -231,16 +158,17 @@ public sealed class StoneLayers
 
     int CutBy(int line, float from, float at, float to, float wide, int which, bool broad)
     {
-        float before = CleftHalf(line, which, broad), after = CleftHalf(line + 1, which, broad), stone = (to - from) * wide - before - after;
+        int past = Past(line, which);
+        float before = CleftHalf(line, which, broad), after = CleftHalf(past, which, broad), stone = (to - from) * wide - before - after;
         bool fin = before + after > 0f && stone < ThinnestFin;
         if (before > 0f && (at - from) * wide < before || fin && before >= after) return line;
-        return after > 0f && (to - at) * wide < after || fin ? line + 1 : Uncut;
+        return after > 0f && (to - at) * wide < after || fin ? past : Uncut;
     }
 
     public LayerJoint ButtressAt(float x, float z, bool east, bool north, bool broad)
     {
         float wide = page.wide, deep = page.wide * BlockLong, u = (East * x + North * z) / wide, v = (East * z - North * x) / deep;
-        int i = Between(u, 0, 0, out float u0, out float u1), j = Between(v, 0, 1, out float v0, out float v1);
+        int i = Joined(u, 0, out float u0, out float u1), j = Joined(v, 1, out float v0, out float v1);
         var found = new LayerJoint { made = LayerJoint.Stone, i = i, j = j };
         float a = 0.5f * (u0 + u1), b = 0.5f * (v0 + v1);
         int cutEast = east ? CutBy(i, u0, u, u1, wide, 0, broad) : Uncut, cutNorth = north ? CutBy(j, v0, v, v1, deep, 1, broad) : Uncut;
@@ -260,6 +188,10 @@ public sealed class StoneLayers
         return (Low(h) < GeoShare ? page.geoDeep : page.cleftDeep) * own;
     }
 
+    bool Missing(int line, int which) => page.steps > 0f && (line & 1) != 0 && Low(Hash(line, seed, CleftSalt + which)) >= TwiceWide;
+
+    int Past(int line, int which) => Missing(line + 1, which) ? line + 2 : line + 1;
+
     static float Line(int i, int layer, int which) => i + LineStrays * (Low(Hash(i, layer, BlockSalt + 16 * which)) - 0.5f);
 
     static int Between(float v, int layer, int which, out float from, out float to)
@@ -272,6 +204,14 @@ public sealed class StoneLayers
         return i;
     }
 
+    int Joined(float v, int which, out float from, out float to)
+    {
+        int i = Between(v, 0, which, out from, out to);
+        if (Missing(i, which)) from = Line(--i, 0, which);
+        else if (Missing(i + 1, which)) to = Line(i + 2, 0, which);
+        return i;
+    }
+
     LayerJoint BlockAt(int layer, float x, float z)
     {
         float wide = page.wide, deep = page.wide * BlockLong, u = (East * x + North * z) / wide, v = (East * z - North * x) / deep;
@@ -280,6 +220,39 @@ public sealed class StoneLayers
         found.x = East * a - North * b;
         found.z = East * b + North * a;
         return found;
+    }
+
+    public const float HollowApart = 14f, HollowShare = 0.42f, HollowLeast = 2.4f, HollowMost = 5.2f, HollowAbove = 3f, HollowLopsided = 0.6f, HollowLumpy = 0.3f, HollowDeep = 1.5f, CrystalWide = 1.5f, CrystalLong = 2.3f, CrystalShare = 0.5f;
+    public const int HollowSalt = 514, CrystalSalt = 515;
+
+    public float Hollow(float x, float y, float z, bool broad, out float round)
+    {
+        int i = Mathf.FloorToInt(x / HollowApart), j = Mathf.FloorToInt(y / HollowApart), k = Mathf.FloorToInt(z / HollowApart);
+        uint a = Hash(i, k, HollowSalt + 64 * (j + 8)), b = Hash(i, k, HollowSalt + 64 * (j + 8) + 32);
+        round = HollowLeast + (HollowMost - HollowLeast) * High(a) * High(a);
+        if (Low(a) >= HollowShare) return -99f;
+        float room = HollowApart - 2f * round, up = (j + 0.5f) * HollowApart + room * ((b >> 24) / 256f - 0.5f);
+        if (up - round < HollowAbove) return -99f;
+        float dx = x - (i + 0.5f) * HollowApart - room * (Low(b) - 0.5f), dy = y - up, dz = z - (k + 0.5f) * HollowApart - room * (High(b) - 0.5f);
+        uint c = Hash(i, k, HollowSalt + 64 * (j + 8) + 16);
+        float wide = 1f + HollowLopsided * Low(c), tall = 1f + HollowLopsided * High(c), lump = HollowLumpy * Noise(x / 3.1f + y / 2.3f, z / 3.1f - y / 2.9f, HollowSalt), off = Mathf.Sqrt(dx * dx * wide * wide + dy * dy * tall * tall + dz * dz) * (1f + lump);
+        if (broad || off < 0.01f || off > round) return round - off;
+        return round - off - Crystal(x + dx * (round / off - 1f), y + dy * (round / off - 1f), z + dz * (round / off - 1f), dx / off, dy / off, dz / off) * Mathf.Min(CrystalLong, CrystalShare * round);
+    }
+
+    static float Crystal(float x, float y, float z, float nx, float ny, float nz)
+    {
+        float u = x / CrystalWide, v = y / CrystalWide, w = z / CrystalWide;
+        int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v), k = Mathf.FloorToInt(w);
+        uint own = Hash(i, k, CrystalSalt + 64 * (j + 40));
+        u -= i + 0.5f;
+        v -= j + 0.5f;
+        w -= k + 0.5f;
+        float along = u * nx + v * ny + w * nz;
+        u -= along * nx;
+        v -= along * ny;
+        w -= along * nz;
+        return (0.35f + 0.65f * Low(own)) * Mathf.Clamp01(1.5f * (1f - 1.9f * Mathf.Sqrt(u * u + v * v + w * w)));
     }
 
     public Vector3 JointWay(in LayerJoint a, in LayerJoint b, Vector3 way)
@@ -306,7 +279,7 @@ public sealed class StoneLayers
     float Rounded(in LayerHere here, in LayerJoint joint, float x, float z)
     {
         float wide = page.wide, deep = page.wide * BlockLong, u = (East * x + North * z) / wide, v = (East * z - North * x) / deep;
-        float Off(float at, int line, int which, float apart) => Mathf.Min((at - Line(line, 0, which)) * apart - CleftHalf(line, which, false), (Line(line + 1, 0, which) - at) * apart - CleftHalf(line + 1, which, false));
+        float Off(float at, int line, int which, float apart) => Mathf.Min((at - Line(line, 0, which)) * apart - CleftHalf(line, which, false), (Line(Past(line, which), 0, which) - at) * apart - CleftHalf(Past(line, which), which, false));
         float R(float off)
         {
             float near = Mathf.Clamp01(1f - off / page.roundFrom);

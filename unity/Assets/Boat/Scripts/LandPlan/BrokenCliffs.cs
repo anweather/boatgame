@@ -1603,13 +1603,17 @@ public sealed class BrokenCliffs
     {
         float fx = x / (float)Unit, up = y / (float)Unit, fz = z / (float)Unit;
         place.layered = true;
-        place.here = layers.At(fx, up, fz);
         if (layers.ThroughAll)
         {
-            if (seen.broad) place.here = place.here.Unsoftened;
             place.joint = Buttress(fx, fz, seen);
+            place.here = layers.At(fx, up, fz, place.joint);
+            if (seen.broad) place.here = place.here.Unsoftened;
         }
-        else if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
+        else
+        {
+            place.here = layers.At(fx, up, fz);
+            if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
+        }
         return Front(place, fx, up, fz, ground, spares, seen);
     }
 
@@ -1641,7 +1645,10 @@ public sealed class BrokenCliffs
         float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;
         float sea = (up - NotchAt - (layers.page.turfToTheRim ? NotchWanders * Noise(fx / 13f, fz / 13f, 14) : 0f)) / NotchTall;
         if (sea > -1f && sea < 1f) front -= (seen.broad && layers.page.turfToTheRim ? NotchFromAfar : 1f) * layers.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
-        return front - moves * (layers.StandsBack(here, place.joint, qx, up, qz, 0f) + layers.Brow(fx, fz, ground - up));
+        front -= moves * (layers.StandsBack(here, place.joint, qx, up, qz, 0f) + layers.Brow(fx, fz, ground - up));
+        if (!layers.page.hollows || front < 0f || holds > 0.05f || moves < 0.3f || ground - up < 1.5f) return front;
+        float open = layers.Hollow(fx, up, fz, seen.broad, out float round);
+        return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
     }
 
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)

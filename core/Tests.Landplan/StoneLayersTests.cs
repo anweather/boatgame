@@ -180,6 +180,17 @@ public sealed class StoneLayersTests
     [TestCase("SoftSalt")]
     [TestCase("GeoShare")]
     [TestCase("CleftShare")]
+    [TestCase("StepSalt")]
+    [TestCase("TwiceWide")]
+    [TestCase("TwiceHigh")]
+    [TestCase("HollowApart")]
+    [TestCase("HollowShare")]
+    [TestCase("HollowLeast")]
+    [TestCase("HollowMost")]
+    [TestCase("HollowAbove")]
+    [TestCase("HollowSalt")]
+    [TestCase("HollowLopsided")]
+    [TestCase("HollowLumpy")]
     public void TheShaderCountsByTheSameNumbers(string name)
     {
         float Of(string file, string what) => float.Parse(Named(Read(file), what), CultureInfo.InvariantCulture);
@@ -203,7 +214,7 @@ public sealed class StoneLayersTests
         Assert.That(CliffLayersSwitch.OnIn(new[] { "game", CliffLayersSwitch.Asked }), Is.True);
     }
 
-    const string Cone = "8:536674308", Downs = "1:536674352", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960";
+    const string Cone = "8:536674308", Downs = "1:536674352", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
 
     static readonly Dictionary<string, (BrokenCliffsIsle isle, BrokenCliffs of)> made = new();
 
@@ -224,6 +235,10 @@ public sealed class StoneLayersTests
     [TestCase(Birds)]
     [TestCase(Pines)]
     [TestCase(Pipes)]
+    [TestCase(Geode)]
+    [TestCase("1:539164736")]
+    [TestCase("1:539426832")]
+    [TestCase("5:536281168")]
     public void NothingHangsAndKeptGroundIsWhereItWas(string which)
     {
         var (isle, of) = Isle(which);
@@ -250,6 +265,7 @@ public sealed class StoneLayersTests
     [TestCase(Birds)]
     [TestCase(Pines)]
     [TestCase(Pipes)]
+    [TestCase(Geode)]
     public void TheSameToTheBitInAnyOrder(string which)
     {
         var (isle, of) = Isle(which);
@@ -274,6 +290,7 @@ public sealed class StoneLayersTests
     [TestCase(Birds)]
     [TestCase(Pines)]
     [TestCase(Pipes)]
+    [TestCase(Geode)]
     public void TheFaceIsNotBrokenThroughBetweenFineAndFar(string which)
     {
         var (isle, of) = Isle(which);

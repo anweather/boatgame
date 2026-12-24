@@ -23,6 +23,7 @@ public static class CliffsKept
         "thorn" or "birdmount" or "rust" => LayerPage.SandstoneLedges,
         "pines" => LayerPage.JointedGranite,
         "organ" => LayerPage.OrganPipes,
+        "geode" => LayerPage.GeodeCrust,
         "jungle" or "cone" or "moor" or "bamboo" or "ashgarden" or "glowmoss" or "palms" => LayerPage.BasaltFlows,
         _ => null,
     };

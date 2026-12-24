@@ -247,3 +247,21 @@ The islands were made larger on the other line, so world 9's granite and world 4
 - Beside a worn gorge the cliffs keep their layers and the gorge its own colours: one more form of the cliffs' shader, `_ROCK_GORGE_LAYERS`.
 
 **Not right yet:** two slits of sky show through the Door's wall right of the arch from 3 km, as they did in the high Door's own file. The curator's points on the Door's birds (flocks, no salt) and its haze below middle detail were not part of this and are open.
+
+# Granite near by, the pipes from afar, and geodes
+
+- **[Granite from 60 m](18-granite-steps-60-m.jpg):** each block has level joints of its own height (`LayerPage.steps`), one line in some five is missing so blocks are twice as wide, and three pairs in ten are one block twice as high. No rows of loaves.
+  Steps of 0.7 of a layer's play left 2 m3 hanging on world 1; 0.5 leaves nothing.
+- **[The pipes from 600 m](19-pipes-heads-600-m.jpg)** (old paint above, new below): on the worn brows the joints were drawn in plan, which is the cloth. Column heads step down now, a lit top and a dark drop each: paint alone, for this page alone.
+  The white patch on their skyline is no fault: it is the island's own ground, "bird-white rock".
+- **[Geode](20-geode-60-m.jpg)** (`LayerPage.GeodeCrust`), the sixth rock.
+
+**What a geode is in life:** a hollow in lava, lined from the outside in with green celadonite, agate, clear quartz and last amethyst ([Ametista do Sul](https://geoscienceinfo.com/visit-to-ametista-do-sul-brazil/), in a flow 40 to 50 m thick);
+the largest of Uruguay's Catalán flow are [under 7 m](https://www.scielo.br/j/bjgeo/a/mMQ3WJHyNcyMDV44SMLPBqM/?lang=en). The one a person can stand in is Pulpí's, in limestone and lined with gypsum: [11 m3, crystals up to 2 m](https://en.wikipedia.org/wiki/Pulp%C3%AD_Geode).
+As a search gave it; the pages were not read through. **Not found:** how thick the rind and the agate are.
+
+**What was made of it:** dark crust in great uneven blocks with clefts and geos; hollows 3 to 10 m across, lopsided, in two of five cells of 14 m, open where the face cuts them; crystals to 2.3 m grown inward, 1.5 m wide; round each mouth a green rind and a pale banded
+rim; violet inside, brighter where light falls in. Farther than 130 m the hollows stay and the crystals are paint.
+
+**Not right yet:** the crystals are blunt pyramids, for the finest rock is half a metre coarse; a hollow that only just meets the face is a small ringed eye; light does not pass through a crystal; the violet on the ledges is the island's own ground in the bench's flat paint.
+No strangers were asked, no moving eye was drawn, and the sums a dot were not counted for these three.

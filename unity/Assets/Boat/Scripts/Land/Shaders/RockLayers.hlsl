@@ -2,13 +2,14 @@
 // for number; StoneLayersTests compares the files): which layer a place lies in and how far up it, which column, block or plate it belongs to and how near
 // its joint with the next. Each layer a shade of its own; its soft foot; dark runs of water down from the soft foot of the layer over it, and in a wet
 // rock a thread of water down a gully; the flints' or the bedding's fine dark lines; grass on the steps, lichen, birds' white, a wet band at the sea. The
-// page of numbers comes from the island (LayerPage). Compiled only for a rock in layers (_ROCK_LAYERS).
+// page of numbers comes from the island (LayerPage). Compiled only for a rock in layers (_ROCK_LAYERS); beside a worn
+// gorge (_ROCK_GORGE_LAYERS) without what basalt has not: gorges lie on jungles alone, and those are basalt.
 #ifndef BOAT_ROCK_LAYERS
 #define BOAT_ROCK_LAYERS
 
 static const float LayerRowApart = 0.866, LayerStrays = 0.5, LayerLineStrays = 0.85, LayerSwellWide = 90.0, LayerEast = 0.8, LayerNorth = 0.6, LayerBlockLong = 1.35, LayerSoftMost = 0.3, LayerTopShare = 0.16, LayerGullyApart = 41.0;
-static const int LayerEdgeSalt = 501, LayerSwellSalt = 502, LayerColumnSalt = 503, LayerBlockSalt = 504, LayerReliefSalt = 505, LayerGullySalt = 507, LayerCleftSalt = 512, LayerSoftSalt = 510;
-static const float LayerGeoShare = 0.17, LayerCleftShare = 0.38, LayerFlintStrays = 0.58;
+static const int LayerEdgeSalt = 501, LayerSwellSalt = 502, LayerColumnSalt = 503, LayerBlockSalt = 504, LayerReliefSalt = 505, LayerGullySalt = 507, LayerCleftSalt = 512, LayerSoftSalt = 510, LayerStepSalt = 513;
+static const float LayerGeoShare = 0.17, LayerCleftShare = 0.38, LayerTwiceWide = 0.62, LayerTwiceHigh = 0.3, LayerFlintStrays = 0.58;
 
 struct RockPage
 {
@@ -62,10 +63,34 @@ float LayerEdge(RockPage page, int k)
     return (k + page.laid.y * (LayerLow(LayerHash(k, (int)page.bedded.y, LayerEdgeSalt)) - 0.5)) * page.laid.x;
 }
 
+bool LayerMissing(RockPage page, int cell, int which)
+{
+    #ifdef _ROCK_GORGE_LAYERS
+    return false;
+    #else
+    return page.parted.x > 2.5 && page.parted.z > 1.0 && (cell & 1) != 0 && LayerLow(LayerHash(cell, (int)page.bedded.y, LayerCleftSalt + which)) >= LayerTwiceWide;
+    #endif
+}
+
+int LayerCell(RockPage page, float v, int which)
+{
+    int i = (int)floor(v), salt = LayerBlockSalt + 16 * which;
+    if (v < i + LayerLineStrays * (LayerLow(LayerHash(i, 0, salt)) - 0.5)) i--;
+    else if (v >= i + 1 + LayerLineStrays * (LayerLow(LayerHash(i + 1, 0, salt)) - 0.5)) i++;
+    return LayerMissing(page, i, which) ? i - 1 : i;
+}
+
 LayerHere LayerAt(RockPage page, float3 p)
 {
+    uint block = 0u;
+    #ifdef _ROCK_GORGE_LAYERS
+    const bool steps = false;
+    #else
+    bool steps = page.parted.x > 2.5 && page.parted.z > 1.0;
+    #endif
+    [branch] if (steps) block = LayerHash(LayerCell(page, (LayerEast * p.x + LayerNorth * p.z) / page.parted.y, 0), LayerCell(page, (LayerEast * p.z - LayerNorth * p.x) / (page.parted.y * LayerBlockLong), 1), LayerStepSalt);
     int seed = (int)page.bedded.y;
-    float level = p.y - page.laid.z * p.x - page.laid.w * p.z - page.bedded.x * LayerNoise(p.xz / LayerSwellWide, LayerSwellSalt + 16 * seed);
+    float level = p.y - page.laid.z * p.x - page.laid.w * p.z - page.bedded.x * LayerNoise(p.xz / LayerSwellWide, LayerSwellSalt + 16 * seed) + (steps ? (page.parted.z - 1.0) * page.laid.x * (LayerLow(block) - 0.5) : 0.0);
     int k = (int)floor(level / page.laid.x);
     float from = LayerEdge(page, k), to = LayerEdge(page, k + 1);
     if (level < from)
@@ -79,6 +104,12 @@ LayerHere LayerAt(RockPage page, float3 p)
         k++;
         from = to;
         to = LayerEdge(page, k + 1);
+    }
+    [branch] if (steps && LayerHigh(LayerHash((int)(block >> 24), k >> 1, LayerStepSalt)) < LayerTwiceHigh)
+    {
+        k = (k >> 1) * 2;
+        from = LayerEdge(page, k);
+        to = LayerEdge(page, k + 2);
     }
     LayerHere h;
     h.layer = k;
@@ -151,6 +182,20 @@ float2 LayerLines(float v, int layer, int salt, out int cell)
     return v - from < to - v ? float2(-1.0, v - from) : float2(1.0, to - v);
 }
 
+float2 LayerJoined(RockPage page, float v, int which, out int cell)
+{
+    int salt = LayerBlockSalt + 16 * which;
+    float2 line0 = LayerLines(v, 0, salt, cell);
+    [branch] if (page.parted.z > 1.0)
+    {
+        cell = LayerCell(page, v, which);
+        int past = LayerMissing(page, cell + 1, which) ? cell + 2 : cell + 1;
+        float from = cell + LayerLineStrays * (LayerLow(LayerHash(cell, 0, salt)) - 0.5), to = past + LayerLineStrays * (LayerLow(LayerHash(past, 0, salt)) - 0.5);
+        line0 = v - from < to - v ? float2(-1.0, v - from) : float2(1.0, to - v);
+    }
+    return line0;
+}
+
 LayerJoint LayerBlock(RockPage page, int layer, float2 at, float3 n)
 {
     float wide = page.parted.y, deep = wide * LayerBlockLong;
@@ -176,9 +221,9 @@ LayerJoint LayerButtress(RockPage page, float2 at, float3 n, out float cleft)
 {
     float wide = page.parted.y, deep = wide * LayerBlockLong;
     int i, j, seed = (int)page.bedded.y;
-    float2 u = LayerLines((LayerEast * at.x + LayerNorth * at.y) / wide, 0, LayerBlockSalt, i), v = LayerLines((LayerEast * at.y - LayerNorth * at.x) / deep, 0, LayerBlockSalt + 16, j);
+    float2 u = LayerJoined(page, (LayerEast * at.x + LayerNorth * at.y) / wide, 0, i), v = LayerJoined(page, (LayerEast * at.y - LayerNorth * at.x) / deep, 1, j);
     float2 facing = abs(float2(LayerEast * n.x + LayerNorth * n.z, LayerEast * n.z - LayerNorth * n.x)), away = float2(u.y * wide, v.y * deep), seen = away / sqrt(max(1.0 - facing * facing, 0.02));
-    float2 own = float2(LayerLow(LayerHash(i + (u.x > 0.0 ? 1 : 0), seed, LayerCleftSalt)), LayerLow(LayerHash(j + (v.x > 0.0 ? 1 : 0), seed, LayerCleftSalt + 1)));
+    float2 own = float2(LayerLow(LayerHash(i + (u.x > 0.0 ? LayerMissing(page, i + 1, 0) ? 2 : 1 : 0), seed, LayerCleftSalt)), LayerLow(LayerHash(j + (v.x > 0.0 ? LayerMissing(page, j + 1, 1) ? 2 : 1 : 0), seed, LayerCleftSalt + 1)));
     float2 half0 = 0.6 * step(own, LayerCleftShare);
     bool first = seen.x < seen.y;
     LayerJoint c;
@@ -207,10 +252,32 @@ float LayerFar(float3 p)
     return RockNoise(float3(p.x / 5.5, p.y / 21.0, p.z / 5.5) + 87.0);
 }
 
+static const float LayerHollowApart = 14.0, LayerHollowShare = 0.42, LayerHollowLeast = 2.4, LayerHollowMost = 5.2, LayerHollowAbove = 3.0, LayerHollowLopsided = 0.6, LayerHollowLumpy = 0.3;
+static const int LayerHollowSalt = 514;
+
+float3 LayerHollow(float3 p)
+{
+    int3 i = (int3)floor(p / LayerHollowApart);
+    uint a = LayerHash(i.x, i.z, LayerHollowSalt + 64 * (i.y + 8)), b = LayerHash(i.x, i.z, LayerHollowSalt + 64 * (i.y + 8) + 32);
+    float size = LayerHollowLeast + (LayerHollowMost - LayerHollowLeast) * LayerHigh(a) * LayerHigh(a), room = LayerHollowApart - 2.0 * size;
+    float3 middle = (i + 0.5) * LayerHollowApart + room * (float3(LayerLow(b), (b >> 24) / 256.0, LayerHigh(b)) - 0.5), off = p - middle;
+    uint c = LayerHash(i.x, i.z, LayerHollowSalt + 64 * (i.y + 8) + 16);
+    float there = LayerLow(a) < LayerHollowShare && middle.y - size >= LayerHollowAbove ? 1.0 : 0.0;
+    float away = length(off * float3(1.0 + LayerHollowLopsided * LayerLow(c), 1.0 + LayerHollowLopsided * LayerHigh(c), 1.0)) * (1.0 + LayerHollowLumpy * LayerNoise(float2(p.x / 3.1 + p.y / 2.3, p.z / 3.1 - p.y / 2.9), LayerHollowSalt));
+    return float3(there > 0.5 ? away - size : 99.0, size, off.y / size);
+}
+
 BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
-    bool heap = look.w > 0.75, columned = page.parted.x < 0.5, plates = page.parted.x > 1.5 && page.parted.x < 2.5, buttressed = page.parted.x > 2.5, bedded = buttressed && page.lined.y > 0.5, massive = buttressed && !bedded;
+    bool heap = look.w > 0.75;
+    #ifdef _ROCK_GORGE_LAYERS
+    const bool columned = true, plates = false, buttressed = false, bedded = false, hollowed = false, massive = false;
+    page.parted.x = 0.0;
+    page.lined.x = 0.0;
+    #else
+    bool columned = page.parted.x < 0.5, plates = page.parted.x > 1.5 && page.parted.x < 2.5, buttressed = page.parted.x > 2.5, bedded = buttressed && page.lined.y > 0.5, hollowed = buttressed && page.lined.x <= 0.0 && page.lined.z > 0.5, massive = buttressed && !bedded && !hollowed;
+    #endif
     if (heap && bedded)
     {
         half3 kind = look.y < 0.45 ? half3(1.25, 0.94, 0.8) : look.y < 0.75 ? half3(1.15, 1.0, 0.78) : half3(1.07, 1.0, 0.89);
@@ -272,6 +339,15 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
             shown = saturate(1.3 - footprint / (0.055 * page.parted.y));
         }
     }
+    float heads = 0.0;
+    #ifndef _ROCK_GORGE_LAYERS
+    [branch] if (columned && page.parted.z >= 1.0 && shown > 0.0)
+    {
+        heads = smoothstep(0.04, 0.16, n.y) * smoothstep(0.96, 0.85, n.y) * smoothstep(0.05, 0.09, footprint) * saturate(2.0 - footprint);
+        float drops = dot(cut.off, n.xz / max(length(n.xz), 0.05)) + 0.35 * (cut.own - 0.5);
+        c *= lerp(1.0, lerp(1.3, 0.62, smoothstep(-0.16, 0.16, drops)), heads);
+    }
+    #endif
     c *= 1.0 + shown * (columned ? 0.5 : 0.24) * (cut.own - 0.5);
     float runs = RockNoise(float3(p.x / 2.3, p.y / 46.0, p.z / 2.3)) + 0.6 * RockNoise(float3(p.x / 0.8, p.y / 19.0, p.z / 0.8) + 8.0) * RockSeen(0.8, footprint);
     if (columned)
@@ -315,7 +391,7 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
 
     float3 toward = float3(cut.toward.x, 0.0, cut.toward.y);
     float plain = smoothstep(0.9, 0.5, abs(dot(toward, n))) * shown * bare, width = columned ? 0.03 + 0.04 * cut.own : 0.02 + 0.05 * cut.own, blur = max(0.03, 0.8 * footprint);
-    float joint = plain * (1.0 - smoothstep(width, width + blur, cut.joint)) * saturate(2.0 * (width + 0.5 * blur) / max(footprint, 0.05)) * cut.drawn;
+    float joint = (1.0 - 0.85 * heads) * plain * (1.0 - smoothstep(width, width + blur, cut.joint)) * saturate(2.0 * (width + 0.5 * blur) / max(footprint, 0.05)) * cut.drawn;
     c *= (1.0 - (columned ? 0.6 : 0.5) * joint) * (1.0 - (columned ? 0.3 : 0.0) * plain * (1.0 - smoothstep(0.0, 0.35, cut.joint)));
     RockMiddle middle = (RockMiddle)0;
     [branch] if (!columned || standing < 0.5)
@@ -345,12 +421,26 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     c *= 1.0 - 0.3 * smoothstep(7.0, 3.0, above + 1.6 * patch) * (1.0 - r.wet);
     c = lerp(c, half3(0.6, 0.63, 0.64), 0.7 * thread.x);
     r.wet = max(r.wet, 0.7 * thread.y);
+    #ifndef _ROCK_GORGE_LAYERS
+    [branch] if (hollowed)
+    {
+        float3 hollow = LayerHollow(p);
+        float ring = hollow.x + 0.18 * patch + 0.08 * grain, soft = max(0.05, footprint);
+        float rind = smoothstep(0.75 + soft, 0.5, ring), agate = smoothstep(0.42 + soft, 0.42 - soft, ring), crystal = smoothstep(0.12 + soft, 0.12 - soft, ring);
+        float bands = 0.5 + 0.5 * sin(26.0 * ring) * saturate(0.14 / soft), tip = max(saturate(-ring / (0.35 * hollow.y)), 0.35 * smoothstep(0.04, 0.2, footprint));
+        c = lerp(c, half3(0.062, 0.098, 0.066) * (1.0 + 0.4 * grain), 0.85 * rind);
+        c = lerp(c, lerp(half3(0.33, 0.33, 0.36), half3(0.56, 0.54, 0.52), bands), agate);
+        half3 violet = lerp(half3(0.4, 0.31, 0.54), lerp(half3(0.13, 0.035, 0.27), half3(0.33, 0.13, 0.55), saturate(0.5 + 0.8 * patch + 0.5 * grain)), smoothstep(0.02, 0.25, tip));
+        c = lerp(c, violet * lerp(1.6, 1.0, lies) * (1.0 + 0.3 * tip), crystal);
+        r.wet = max(r.wet, 0.9 * crystal);
+    }
+    #endif
     r.colour = max(c, 0.004);
 
     float e = max(0.05, footprint * 0.7), close = RockSeen(0.09, footprint);
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
     r.bump = rise / e * (0.13 * lerp(1.0, 0.6, close)) + middle.bump;
-    if (columned) r.bump -= float3(cut.off.x, 0.0, cut.off.y) * (0.9 * shown * bare * upright);
+    if (columned) r.bump -= float3(cut.off.x, 0.0, cut.off.y) * (0.9 * shown * bare * upright * (1.0 - heads));
     [branch] if (footprint < 0.027)
         r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 1.1;
     return r;
