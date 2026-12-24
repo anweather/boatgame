@@ -152,15 +152,15 @@ public sealed class CliffHold
 
     public void Tell(RockWorked into)
     {
-        var tiles = fell.InOrder();
-        tiles.RemoveAll(t => t.known == None);
+        var tiles = new List<((int x, int y, int z) at, uint[] fell)>(fell.All);
+        tiles.RemoveAll(t => t.fell == None);
+        tiles.Sort((a, b) => a.at.CompareTo(b.at));
         into.fellAt = new int[tiles.Count * 3];
         into.fell = new uint[tiles.Count * Side * Side];
         for (int k = 0; k < tiles.Count; k++)
         {
-            var (x, y, z, known) = tiles[k];
-            (into.fellAt[3 * k], into.fellAt[3 * k + 1], into.fellAt[3 * k + 2]) = (x, y, z);
-            known.CopyTo(into.fell, k * Side * Side);
+            (into.fellAt[3 * k], into.fellAt[3 * k + 1], into.fellAt[3 * k + 2]) = tiles[k].at;
+            tiles[k].fell.CopyTo(into.fell, k * Side * Side);
         }
     }
 

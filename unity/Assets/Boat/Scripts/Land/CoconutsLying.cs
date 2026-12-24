@@ -22,7 +22,8 @@ public sealed class CoconutsLying : MonoBehaviour
     public static IReadOnlyList<Nut> All => here != null ? here.nuts : System.Array.Empty<Nut>();
 
     readonly List<Nut> nuts = new();
-    Task<(List<Vector3> home, List<Vector3> cay)> finding;
+    Task<List<Vector3>> finding;
+    int onTheCay;
     long island, cay;
     float nextLook;
 
@@ -34,7 +35,9 @@ public sealed class CoconutsLying : MonoBehaviour
         here.island = Flax.Island(plan);
         var wreck = IslandPlan.Wreck(seed);
         here.cay = Flax.Island(wreck);
-        here.finding = LowWork.Run(() => (Coconuts.Lying(plan, seed), Coconuts.OfTheCay(wreck)));
+        foreach (var at in Coconuts.OfTheCay(wreck)) here.nuts.Add(new Nut { at = at, Island = here.cay, Index = Haul.NutFirst - Haul.ResinFirst + here.nuts.Count });
+        here.onTheCay = here.nuts.Count;
+        here.finding = LowWork.OutOfSight(() => Coconuts.Lying(plan, seed));
     }
 
     void OnDestroy()
@@ -47,11 +50,10 @@ public sealed class CoconutsLying : MonoBehaviour
         using var cost = Cost.Of("CoconutsLying.Update");
         if (finding is { IsCompleted: true })
         {
-            var (home, own) = finding.Result;
+            var home = finding.Result;
             for (int k = 0; k < home.Count; k++) nuts.Add(new Nut { at = home[k], Island = island, Index = Haul.NutFirst - Haul.ResinFirst + k });
-            for (int k = 0; k < own.Count; k++) nuts.Add(new Nut { at = own[k], Island = cay, Index = Haul.NutFirst - Haul.ResinFirst + k });
             finding = null;
-            Debug.Log($"NUT {home.Count} coconuts lie within {Coconuts.Reach:0} m of the home village's fire, {own.Count} on the made cay");
+            Debug.Log($"NUT {home.Count} coconuts lie within {Coconuts.Reach:0} m of the home village's fire, {onTheCay} on the made cay");
         }
         if (nuts.Count == 0 || !GameClock.Reached(nextLook) || Camera.main == null) return;
         nextLook = GameClock.Next(LooksEvery);

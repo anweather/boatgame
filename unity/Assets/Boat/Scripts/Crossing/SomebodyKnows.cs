@@ -118,7 +118,7 @@ public sealed class SomebodyKnows : MonoBehaviour
             int seed = Seed;
             var pace = Pace.Settings;
             if (!MadeIslandsInPlay.On) return;
-            laying = LowWork.Run(() => new KnownIsles(seed, pace));
+            laying = LowWork.OutOfSight(() => new KnownIsles(seed, pace));
         }
         if (!laying.IsCompleted) return;
         if (laying.IsFaulted)

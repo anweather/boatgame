@@ -57,7 +57,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         NewHomeKept.Told += Arrived;
         NewHomeKept.Lands += Land;
         NewHomeLaid.Now = () => Rising;
-        laying = LowWork.Run(() => Laid.Plan);
+        laying = LowWork.OutOfSight(() => Laid.Plan);
     }
 
     void OnDestroy()

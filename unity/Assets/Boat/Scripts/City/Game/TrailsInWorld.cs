@@ -63,7 +63,7 @@ public sealed class TrailsInWorld : MonoBehaviour
         {
             if (b.root == null || b.plan.planted == null || isles.ContainsKey(b) || ViewTrails.On(b.plan) is not { } trail) continue;
             var plan = b.plan;
-            isles[b] = new Isle { trail = trail, raised = b, making = LowWork.Run(() => TrailLaid.Place(trail, p => plan.made.Shape(p, out _, out _, out _), SightMost)) };
+            isles[b] = new Isle { trail = trail, raised = b, making = LowWork.OutOfSight(() => TrailLaid.Place(trail, p => plan.made.Shape(p, out _, out _, out _), SightMost)) };
         }
         foreach (var isle in isles.Values)
         {

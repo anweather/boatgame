@@ -148,7 +148,7 @@ public sealed class AboardInPlay : MonoBehaviour
     {
         seed = world;
         Ground = null;
-        making = Task.Run(() =>
+        making = LowWork.OutOfSight(() =>
         {
             var island = IslandPlan.Home(world);
             var plan = HomeVillageLaid.PlanOf(island);

@@ -8,6 +8,7 @@ import { releaseGuards, stampName, versionIn } from '../lib/release-guards.mjs';
 import { licenceRefusals } from '../lib/licences.mjs';
 import { notesFor } from '../lib/release-notes.mjs';
 import * as updates from '../lib/updates.mjs';
+import { filesIn, shippedIn } from './island-files.mjs';
 import { releaseLines, readRows as owedPrototypes } from '../work/prototypes.mjs';
 
 const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [--dry-run [--feed <folder>]] [--build <folder>] [--version <v>]
@@ -55,6 +56,7 @@ if (!rehearsal) {
   if (notesRefused) checked.refusals.push(notesRefused);
   checked.refusals.push(...licenceRefusals(root, build));
   for (const n of checked.notes) console.log(`  note: ${n}`);
+  if (!filesIn(shippedIn(build, 'win32')).length) console.log('  note: the build has no island files, so a player\'s first start works everything out: node tools/make/island-files.mjs after the build');
   if (checked.refusals.length) {
     console.log(`${dryRun ? 'this release would be refused' : 'not released'}: ${checked.refusals.length} thing${checked.refusals.length === 1 ? '' : 's'} to put right first`);
     for (const r of checked.refusals) console.log(`  - ${r}`);
