@@ -42,7 +42,7 @@ node tools/make/town.mjs play peak-hanging <folder>
 | in a storm | The wings are lashed to the rack: no ring on them, nobody takes one. A storm met in the air shakes and turns one; it never kills (4 storms flown, each with and without a hand on it) |
 | with a friend | Two wings, one each. Both reach for one: the host's word, and the other is there for the friend. Each sees the other's wing bank and the hands on its bar |
 | a friend leaves in the air | Their wing hangs on the rack again |
-| saved in the air | Nobody is kept there: one wakes on the Lip, the wing on its rack. A wing left on a beach or drifting is kept where it is (save version 46; another branch that also takes 46 must move one of the two) |
+| saved in the air | Nobody is kept there: one wakes on the Lip, the wing on its rack. A wing left on a beach or drifting is kept where it is (save version 47: 46 is the first day that waits) |
 | the wing afterwards | It lies on the beach, or awash and riding the waves, or in the trees. By the second morning there is a new one on the rack |
 | far from every boat | One swims, tires and washes up, as ever. The wing is lost |
 
