@@ -949,6 +949,18 @@ public sealed class BrokenCliffs
         return steep[2 * k] && steep[2 * k + 1];
     }
 
+    const float WholePast = Far + 2f * Lattice;
+
+    internal float WholeBelow(float x, float z, float wide)
+    {
+        int i0 = Mathf.Clamp(Mathf.FloorToInt((x - WholePast + half) / step), 0, n - 1), i1 = Mathf.Clamp(Mathf.CeilToInt((x + wide + WholePast + half) / step), 0, n - 1);
+        int j0 = Mathf.Clamp(Mathf.FloorToInt((z - WholePast + half) / step), 0, n - 1), j1 = Mathf.Clamp(Mathf.CeilToInt((z + wide + WholePast + half) / step), 0, n - 1);
+        float least = float.MaxValue;
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++) least = Mathf.Min(least, heights[j * n + i]);
+        return least - WholePast;
+    }
+
     static long Key(int x, int y, int z) => ((long)(x + (1 << 20)) << 42) | ((long)(y + (1 << 20)) << 21) | (long)(z + (1 << 20));
 
     static int Down(int v, int by) => v >= 0 ? v / by : -((by - 1 - v) / by);

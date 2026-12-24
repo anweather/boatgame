@@ -12,7 +12,7 @@ using UnityEngine;
 public class StartsQuicklyTests
 {
     const int Jungle = 537460720;
-    const string Rock = "4a12b3a721895e1b";
+    const string Rock = "1efe6114179de7dc";
     const double MegabytesThrough = 381, TimesThePlainSum = 16;
     const int BlocksFathomed = 3693, TilesHeld = 933;
 

@@ -1021,11 +1021,14 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   from its tip inward: weight beyond a section times how far out it lies, against the faces there and how tall they are. A shelf stands out about 1.5 times
   the square root of its thickness, in metres. Where a section fails, all beyond it is gone, at every fineness. A way, camp or site over a hollow is propped with rock;
   a tree over one stands on the ledge below or is gone. Loose stones sink till three corners or more touch round their middle.
+  Mended for all worlds (2026-12-24, `docs/research/experiments/1660-stones-in-the-air-again/`): a tile is asked with the 26 round it, three times, and told which columns
+  stand on the ground (`Footed`); laid stone ends at the last laid place (`LaidBetween`); no skin cuts through a neck thinner than three cubes (`BrokenSkin.Bares`);
+  nothing is planted on a fin of rock narrower than 0.9 m (`BrokenCliffs.Slender`, part of `Changed`).
 - **Look:** `Boat/Broken Cliff` (`BrokenRock.hlsl`, the Door's) in `CliffLook`'s colours; ground left on the tops is the island's own material.
 - **The middle size** (`RockMiddle.hlsl`, #1661): courses, steps, joints and bitten corners from 10 cm to 1 m, height, normal and shade from one set of sums, off where a pixel is 0.45 m wide; edges
   bitten in shape at the 1 and 0.5 m skins (`BrokenSkin.Bitten`). Pictures and costs `docs/research/experiments/1661-the-middle-size/`; `NoWayIntoTheRockTests` sends rays at it.
 - **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
-- Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests`, `RockHoldTests`, `NoStoneInTheAirTests` (seeds 2 to 20 long) (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
+- Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests`, `RockHoldTests`, `NoStoneInTheAirTests` (two small headlands in seconds, seeds 2 to 20 long) (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
 
 ## The forest island's cliffs (C184, the model; drawn in C185)
 

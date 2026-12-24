@@ -45,7 +45,9 @@ public sealed class CliffHold
         after = new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
     }
 
-    public int Tiles => rock.Count;
+    int asked;
+
+    public int Tiles => asked;
 
     public static bool Empty(uint[] tile) => tile == None;
 
@@ -53,11 +55,12 @@ public sealed class CliffHold
 
     public uint[] Rock(int x, int y, int z, BrokenCliffs.Seen seen)
     {
-        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, Asked(x, y, z, seen));
+        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, (y + 1) * Side * cell < of.WholeBelow(x * Side * cell, z * Side * cell, Side * cell) ? Full : Asked(x, y, z, seen));
     }
 
     uint[] Asked(int x, int y, int z, BrokenCliffs.Seen seen)
     {
+        System.Threading.Interlocked.Increment(ref asked);
         var tile = mine ?? new uint[Side * Side];
         mine = null;
         uint any = 0u, all = uint.MaxValue;
@@ -322,7 +325,7 @@ public sealed class CliffHold
                 if (of.At(x * one, (y0 + k) * one, z * one, ground, heap, spares, seen, out _) != RockSide.Air) bits[c] |= 1UL << k;
         }
         asksNear ??= new RockHold(Near, 64, Near);
-        asksNear.Fall(bits, Cell);
+        asksNear.Fall(bits, Cell, TrustedFine);
         return (bits[Near / 2 * Near + Near / 2] >> Below & 1UL) != 0UL;
     }
 }
