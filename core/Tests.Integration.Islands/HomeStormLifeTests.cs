@@ -132,9 +132,9 @@ public class HomeStormLifeTests
     [Test]
     public void TheDayBeforeFourOfThemHaulTheCanoesUpFurtherThanEver()
     {
-        float hauls = -HomeGreatStorm.HauledBefore * 1200f;
+        float hauls = -StormOverHome.HauledBefore * 1200f;
         var (alive, day) = DayOf(hauls - 11.9f * 50f);
-        var up = HomeGreatStorm.HauledUp(plan);
+        var up = StormOverHome.HauledUp(plan);
         foreach (int who in HomeStormLife.Haulers)
             foreach (float into in new[] { 1f, 45f, 89f })
             {

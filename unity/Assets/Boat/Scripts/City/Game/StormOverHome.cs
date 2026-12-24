@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The great storm at home as one machine reads it (S10, behind -storm-over-home), plain: from the seed, the pace's own storm (RuiningStorm) and the world's clock, and nothing else, what stands of the village now, how the fires burn, whether the canoes are hauled up, how hard the wind is on somebody's feet at a place, how high the sea is there, and where whoever it takes wakes up; so two machines, one that joins the morning after and one that loads a save show the same. The ruin is worked out once, on a worker, and its text wins over the sums (RuinKept). Timed sets the signs' length so that it strikes in the afternoon, its height comes in the dark and its eye at midnight, and its people come down at first light.
-public sealed class HomeGreatStorm
+public sealed class StormOverHome
 {
     public const string Flag = "-storm-over-home";
     public static bool On = CommandLine.Has(Flag);
@@ -15,7 +15,7 @@ public sealed class HomeGreatStorm
     public readonly HomeVillageAfter eye, morning;
     readonly float mended, leaves;
 
-    HomeGreatStorm(int seed, HomeVillagePlan plan, HomeVillageRuin ruin, IReadOnlyList<(Vector2 foot, float height)> standing)
+    StormOverHome(int seed, HomeVillagePlan plan, HomeVillageRuin ruin, IReadOnlyList<(Vector2 foot, float height)> standing)
     {
         this.seed = seed;
         this.plan = plan;
@@ -29,13 +29,13 @@ public sealed class HomeGreatStorm
         mended = cook.legs[^1].from + HomeVillage.Length(way.ToArray()) / HomeStormLife.Walks + MendsFor;
     }
 
-    public static HomeGreatStorm Of(int seed, PaceSettings pace, string text = null, IReadOnlyList<(int hut, HomeAge age)> guests = null)
+    public static StormOverHome Of(int seed, PaceSettings pace, string text = null, IReadOnlyList<(int hut, HomeAge age)> guests = null)
     {
         var island = IslandPlan.Home(seed);
         var standing = PalmGroves.Place(island, seed).ConvertAll(p => (island.centre + p.Foot, p.height));
         var plan = HomeVillageLaid.PlanOf(island);
         var storm = new HomeRuinStorm { way = RuiningStorm.Way(seed), wind = RuiningStorm.WindSpeed, shape = RuiningStorm.ShapeOf(pace) };
-        return new HomeGreatStorm(seed, plan, HomeVillageRuin.Of(plan, storm, standing, text, guests), standing);
+        return new StormOverHome(seed, plan, HomeVillageRuin.Of(plan, storm, standing, text, guests), standing);
     }
 
     public static PaceSettings Timed(PaceSettings pace, Vector2 home)

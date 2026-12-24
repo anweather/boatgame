@@ -155,7 +155,7 @@ public sealed class VillageTalk
         if (VillagePeople.Storm?.Invoke() is not { } storm)
         {
             if (!RuiningStorm.Begun(Pace.Settings)) return;
-            if (HomeGreatStorm.On && RuiningStorm.SignAt(RuinSign.Swell, Pace.Settings, now) > 0.5f) Book.DoneFirst(CrewWatched.Swell, evening);
+            if (StormOverHome.On && RuiningStorm.SignAt(RuinSign.Swell, Pace.Settings, now) > 0.5f) Book.DoneFirst(CrewWatched.Swell, evening);
             return;
         }
         float since = RuiningStorm.Since(Pace.Settings, now);

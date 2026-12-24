@@ -22,7 +22,7 @@ public class VillagePeople : MonoBehaviour
     public static System.Func<LiveVillage, int, Vector3?> Watches;
     public static bool Elsewhere;
 
-    public static System.Func<HomeGreatStorm> Storm;
+    public static System.Func<StormOverHome> Storm;
 
     public int shownWhole, shownBaked, shownPlain;
 
@@ -47,7 +47,7 @@ public class VillagePeople : MonoBehaviour
         public PersonActing acting;
         public PeopleRows rows;
         public int day, stamp;
-        public HomeGreatStorm storm;
+        public StormOverHome storm;
         public List<LivePost> stools;
         public VillageTalk talk;
         public VillageSings sings;
@@ -343,7 +343,7 @@ public class VillagePeople : MonoBehaviour
         return child < 0 ? null : now[child].at + Vector3.up * made.alive.life.people[child].frame.height;
     }
 
-    protected virtual HomeGreatStorm StormHere => Storm?.Invoke();
+    protected virtual StormOverHome StormHere => Storm?.Invoke();
 
     const float LooksEvery = 20f;
 

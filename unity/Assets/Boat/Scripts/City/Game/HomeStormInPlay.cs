@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The great storm over home in the sailing world (S10, behind -storm-over-home with the made village; off, nothing here is made). Once the pace's storm is begun (RuiningStorm; the song begins it, or the Debug page's rows, or the switch's own number) the machine that decides times its signs to an afternoon, the ruin is worked out on a worker (HomeGreatStorm) and shown by HomeStormShown; the fire, the hearths, home's birds, the wind on somebody's feet, the sea over the ground and where the storm's takings wake are all read from it by whoever asks. What it left is the village's own line of text, kept in the save and told to the others (RuinKept): the storm itself is the pace's and goes with it. Take the storm away again and home is as it was.
+// The great storm over home in the sailing world (S10, behind -storm-over-home with the made village; off, nothing here is made). Once the pace's storm is begun (RuiningStorm; the song begins it, or the Debug page's rows, or the switch's own number) the machine that decides times its signs to an afternoon, the ruin is worked out on a worker (StormOverHome) and shown by HomeStormShown; the fire, the hearths, home's birds, the wind on somebody's feet, the sea over the ground and where the storm's takings wake are all read from it by whoever asks. What it left is the village's own line of text, kept in the save and told to the others (RuinKept): the storm itself is the pace's and goes with it. Take the storm away again and home is as it was.
 public sealed class HomeStormInPlay : MonoBehaviour
 {
     public const int MorningRow = 418, BeginsRow = 419;
@@ -11,10 +11,10 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     public static HomeStormInPlay Instance { get; private set; }
 
-    public HomeGreatStorm Storm { get; private set; }
+    public StormOverHome Storm { get; private set; }
 
     HomeStormShown shown;
-    Task<HomeGreatStorm> making;
+    Task<StormOverHome> making;
     string text, arrived;
     bool timed;
     float day, nextTell;
@@ -27,7 +27,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!HomeGreatStorm.On || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
+        if (!StormOverHome.On || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
         Instance = new GameObject("The great storm over home").AddComponent<HomeStormInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(BeginsRow, false, add => add("The great storm: its signs begin", () => TheSignsBegin()));
@@ -55,7 +55,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     void Start()
     {
-        int at = System.Array.IndexOf(CommandLine.Given, HomeGreatStorm.Flag);
+        int at = System.Array.IndexOf(CommandLine.Given, StormOverHome.Flag);
         if (at >= 0 && at + 1 < CommandLine.Given.Length && float.TryParse(CommandLine.Given[at + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float minutes) && Shared.Keeper) StrikesIn(minutes);
     }
 
@@ -101,7 +101,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     static PaceSettings TheSignsBegin()
     {
-        var pace = HomeGreatStorm.Timed(RuiningStorm.Begin(RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(Islands.Instance.seed));
+        var pace = StormOverHome.Timed(RuiningStorm.Begin(RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(Islands.Instance.seed));
         Instance?.Again();
         Pace.Use(pace);
         return pace;
@@ -141,7 +141,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
             timed = true;
             if (GameClock.World - RuiningStorm.BegunAt(pace) < JustBegun && pace[RuiningStorm.RuinSignDays] == RuiningStorm.RuinSignDays.byDefault)
             {
-                pace = HomeGreatStorm.Timed(pace, RuiningStorm.Village(seed));
+                pace = StormOverHome.Timed(pace, RuiningStorm.Village(seed));
                 Pace.Use(pace);
             }
         }
@@ -150,7 +150,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
             day = pace[RuiningStorm.RuinDay];
             int world = seed;
             string said = text;
-            making = Task.Run(() => HomeGreatStorm.Of(world, pace, said));
+            making = Task.Run(() => StormOverHome.Of(world, pace, said));
         }
         if (making is { IsCompleted: true })
         {

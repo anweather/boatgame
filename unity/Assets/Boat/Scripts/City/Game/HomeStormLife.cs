@@ -77,11 +77,11 @@ public static class HomeStormLife
 
     static void Hauls(HomeVillageAlive alive, HomeStormDay day)
     {
-        float since = -HomeGreatStorm.HauledBefore * alive.secondsAnHour * 24f;
+        float since = -StormOverHome.HauledBefore * alive.secondsAnHour * 24f;
         if (since < day.From || since + HaulsFor > day.To) return;
         float from = day.ClockAt(since), to = from + HaulsFor;
         var plan = alive.plan;
-        var up = HomeGreatStorm.HauledUp(plan);
+        var up = StormOverHome.HauledUp(plan);
         var moved = new List<int>();
         for (int i = 0; i < up.Count; i++)
             if ((up[i].at - plan.shore[i].at).magnitude > 1f) moved.Add(i);

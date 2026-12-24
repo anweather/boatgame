@@ -23,7 +23,7 @@ public sealed class HomeStormShown : MonoBehaviour
         public Vector3 from;
     }
 
-    HomeGreatStorm storm;
+    StormOverHome storm;
     Village village;
     readonly Dictionary<(int house, int state), Set> houses = new();
     readonly Set[] between = new Set[3];
@@ -41,7 +41,7 @@ public sealed class HomeStormShown : MonoBehaviour
     int lastBetween = -1;
     float nextFell;
 
-    public static HomeStormShown Of(Village village, HomeGreatStorm storm)
+    public static HomeStormShown Of(Village village, StormOverHome storm)
     {
         var go = new GameObject("Home village in the great storm");
         go.transform.SetParent(village.transform, false);
@@ -53,7 +53,7 @@ public sealed class HomeStormShown : MonoBehaviour
         return s;
     }
 
-    static bool Changes(HomeGreatStorm storm, int house) => house < 0 || storm.ruin.buildings[house].left != HomeLeft.Whole;
+    static bool Changes(StormOverHome storm, int house) => house < 0 || storm.ruin.buildings[house].left != HomeLeft.Whole;
 
     static void Add(Set to, KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored = false) => (recipe.type != null && Soft.Contains(recipe.type) || recipe.type != null && recipe.type.StartsWith("torn from ") ? to.soft : to.hard).Add(recipe, corner, turn, mirrored);
 
@@ -74,7 +74,7 @@ public sealed class HomeStormShown : MonoBehaviour
                 if (state == (Changes(storm, b.seed) ? 2 : 0)) far.AddBlock(recipe, corner, way, b.mirrored);
             }
         }
-        var up = HomeGreatStorm.HauledUp(plan);
+        var up = StormOverHome.HauledUp(plan);
         between[0] = new Set();
         foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan, null, up))
         {
@@ -185,7 +185,7 @@ public sealed class HomeStormShown : MonoBehaviour
 
     public void At(float since, float daySeconds)
     {
-        float hauls = -HomeGreatStorm.HauledBefore * daySeconds;
+        float hauls = -StormOverHome.HauledBefore * daySeconds;
         if (!drawn || since < hauls) return;
         if (!instead)
         {
