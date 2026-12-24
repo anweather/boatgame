@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -74,7 +73,7 @@ public static class ChalkHall
         r.sign = "white horse";
 
         r.Box(Sarsen, new Vector3(door.Lo, -0.2f, 0f), new Vector3(door.Hi, -0.004f, inner + 0.02f));
-        ChalkQuarterKit.Floored(r, Sarsen, inner, inner, w - inner, d - inner, 0f, 0.14f, null, false);
+        ChalkFloors.Floored(r, Sarsen, inner, inner, w - inner, d - inner, 0f, 0.14f, null, false);
         Inside(r, w, d, top, h.rise, t, seed, side, over);
         for (int k = 0; k < 4; k++)
         {
@@ -193,7 +192,7 @@ public static class ChalkHall
             foreach (int s in new[] { -1, 1 }) ChalkParts.Slat(r, Dark, new Vector3(mid, 13.5f, z), new Vector3(mid + s * 2.2f, t.Under(mid + s * 2.2f, z) - 0.5f, z), 0.16f, 0.22f, Vector3.forward);
         }
         r.Within = false;
-        ChalkQuarterKit.Floored(r, Oak, x0, 0.6f, x1, GalleryTo, GalleryUp, 0.18f, null, true, true);
+        ChalkFloors.Floored(r, Oak, x0, 0.6f, x1, GalleryTo, GalleryUp, 0.18f, null, true, true);
         r.Within = true;
         r.Box(Dark, new Vector3(x0, GalleryUp - 0.5f, GalleryTo - 0.24f), new Vector3(x1, GalleryUp - 0.18f, GalleryTo));
         foreach (float x in new[] { mid - Nave, mid + Nave }) r.Box(Oak, new Vector3(x - 0.2f, 0f, GalleryTo - 0.36f), new Vector3(x + 0.2f, GalleryUp - 0.4f, GalleryTo + 0.04f));

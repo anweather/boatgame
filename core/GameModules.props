@@ -435,8 +435,16 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityShops.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityWorks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkBank.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkFloor.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkFloors.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkGreens.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkHall.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkHarbour.cs"        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkHomes.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkHorse.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkLaid.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkOutdoors.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkParts.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkQuarter.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkQuarterFolk.cs"    Module="islandmaker" />
@@ -446,6 +454,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkQuarterWorks.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkRooms.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkShip.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkStores.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkStreets.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkThings.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkTown.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkWays.cs"           Module="islandmaker" />

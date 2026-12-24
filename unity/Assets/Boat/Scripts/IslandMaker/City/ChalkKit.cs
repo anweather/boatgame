@@ -1,4 +1,3 @@
-using UnityEngine;
 using static ChalkCityParts;
 
 // The chalk city on the downs (C31; the design's A.1): flint walls laced with chalk, oak and thatch, sarsens at the corners. This file is its catalog: every kind of building, piece of furniture and thing before a house, each with its size, what it is for and what it tells, and the method that makes it, which stands in the ChalkCity file named for it.
