@@ -21,8 +21,9 @@ public sealed class DoorLight
     readonly List<byte> looks = new();
     readonly List<byte[]> opens = new();
 
-    public DoorLight(IReadOnlyList<DoorPiece> pieces, Action<string> say)
+    public DoorLight(IReadOnlyList<DoorPiece> pieces, Action<string> say, Func<Vector3, bool> grounded = null)
     {
+        this.grounded = grounded;
         var first = new (Vector3[] at, int[] tris)[pieces.Count];
         Parallel.For(0, pieces.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
         {
@@ -63,7 +64,7 @@ public sealed class DoorLight
                 faces.Add(c);
             }
         }
-        var held = Footed(points, faces, out int hanging, out int shut);
+        var held = Footed(points, faces, out int hanging, out int shut, grounded);
         say($"{hanging} bodies that hung in the air and {shut} hollows shut in the stone taken out, {(faces.Count - held.Length) / 3} faces");
         (at, tris) = LightSkin.Split(points.ToArray(), held, DoorRock.Cube, DoorRock.Under);
         say($"squares closed up and joined: {pieces.Sum(p => (long)p.look.Length)} faces to {tris.Length / 3}");
@@ -92,7 +93,7 @@ public sealed class DoorLight
         }
     }
 
-    static (Vector3[] at, int[] tris) Rounded((Vector3[] at, int[] tris) s)
+    (Vector3[] at, int[] tris) Rounded((Vector3[] at, int[] tris) s)
     {
         var index = new Dictionary<(int, int, int), int>();
         var some = new List<Vector3>();
@@ -112,10 +113,10 @@ public sealed class DoorLight
             int a = to[s.tris[t]], b = to[s.tris[t + 1]], c = to[s.tris[t + 2]];
             if (a != b && b != c && c != a) own.AddRange(new[] { a, b, c });
         }
-        return (some.ToArray(), Footed(some, own, out _, out _));
+        return (some.ToArray(), Footed(some, own, out _, out _, grounded));
     }
 
-    public static int[] Footed(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, out int hanging, out int shut)
+    public static int[] Footed(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, out int hanging, out int shut, Func<Vector3, bool> grounded = null)
     {
         var up = Enumerable.Range(0, at.Count).ToArray();
         int Top(int k)
@@ -131,7 +132,8 @@ public sealed class DoorLight
             up[Top(a)] = Top(b);
         }
         var stands = new HashSet<int>();
-        foreach (var (a, _) in once) stands.Add(Top(a));
+        foreach (var (a, _) in once)
+            if (grounded == null || grounded(at[a])) stands.Add(Top(a));
         for (int k = 0; k < at.Count; k++)
             if (at[k].y < 2f) stands.Add(Top(k));
         var bodies = new Dictionary<int, double>();
@@ -154,6 +156,7 @@ public sealed class DoorLight
     }
 
     Rays lit;
+    readonly Func<Vector3, bool> grounded;
 
     byte[] Open(Vector3[] some, int[] own, float error)
     {
@@ -225,6 +228,12 @@ public sealed class DoorLight
             seen[t] = (byte)(level < 2 ? most : most & ~28 | ((most >> 2 & 7) + 7) / 4 << 2);
         });
         return seen;
+    }
+
+    public static Quaternion Kept(Quaternion q)
+    {
+        float x = Mathf.RoundToInt(q.x * 127f), y = Mathf.RoundToInt(q.y * 127f), z = Mathf.RoundToInt(q.z * 127f), w = Mathf.RoundToInt(q.w * 127f), l = Mathf.Sqrt(x * x + y * y + z * z + w * w);
+        return new Quaternion(x / l, y / l, z / l, w / l);
     }
 
     static void Whole(BinaryWriter w, uint v)

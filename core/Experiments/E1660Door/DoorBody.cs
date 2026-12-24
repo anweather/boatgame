@@ -13,11 +13,13 @@ public sealed class DoorBody : IRockBody
     readonly bool[] gone;
     readonly int[] went;
     readonly DoorHeaps heaps;
+    readonly DoorHold hold;
     public readonly RockColumns columns;
     readonly ConcurrentDictionary<(int, int, int), bool> drums = new();
 
-    public DoorBody(DoorField field, RockTree tree, WornRock worn, bool[] gone, int[] went, DoorHeaps heaps, ColumnStand? stand)
+    public DoorBody(DoorField field, RockTree tree, WornRock worn, bool[] gone, int[] went, DoorHeaps heaps, ColumnStand? stand, DoorHold hold = null)
     {
+        this.hold = hold;
         this.field = field;
         this.tree = tree;
         this.worn = worn;
@@ -50,6 +52,7 @@ public sealed class DoorBody : IRockBody
 
     bool Whole(Drum d)
     {
+        if (hold != null && hold.drums.Contains((d.i, d.j, d.k))) return false;
         if (drums.TryGetValue((d.i, d.j, d.k), out bool had)) return had;
         return drums[(d.i, d.j, d.k)] = Asked(d);
     }
@@ -75,6 +78,14 @@ public sealed class DoorBody : IRockBody
         return m.y < steps;
     }
 
+    public (ulong path, int i, int j, int k) BlockAt(Vector3 p)
+    {
+        if (Trodden(p, out _) || !Stone(p)) return default;
+        if (Zone(p, out var d)) return (0UL, d.i, d.j, d.k);
+        int leaf = tree.LeafAt(p);
+        return tree.uncut[leaf] ? default : (tree.paths[leaf], 0, 0, 0);
+    }
+
     float Dips(Vector3 p)
     {
         float r = field.big.Rocky(p.x, p.z);
@@ -97,7 +108,9 @@ public sealed class DoorBody : IRockBody
         return p.y > level - 9f;
     }
 
-    public bool Solid(Vector3 p) => Trodden(p, out float level) ? p.y + Dips(p) < level : p.y < Heap0(p) || Stone(p);
+    public bool Solid(Vector3 p) => (hold == null || !hold.Gone(p)) && Whole(p);
+
+    bool Whole(Vector3 p) => Trodden(p, out float level) ? p.y + Dips(p) < level : p.y < Heap0(p) || Stone(p);
 
     float Heap0(Vector3 p) => Heap(p) < 0f ? float.MaxValue : float.MinValue;
 
@@ -115,8 +128,24 @@ public sealed class DoorBody : IRockBody
         return new Vector3(Heap(p + Vector3.right * e) - Heap(p - Vector3.right * e), Heap(p + Vector3.up * e) - Heap(p - Vector3.up * e), Heap(p + Vector3.forward * e) - Heap(p - Vector3.forward * e)).normalized;
     }
 
+    Vector3 Cracked(Vector3 n)
+    {
+        var best = Vector3.zero;
+        float most = 0f;
+        for (int s = 0; s <= tree.kind.strikes.Length; s++)
+        {
+            var way = s < tree.kind.strikes.Length ? tree.Way(s, 0f, 0f) : tree.bedUp;
+            float along = Vector3.Dot(way, n);
+            if (Mathf.Abs(along) <= most) continue;
+            most = Mathf.Abs(along);
+            best = along < 0f ? -way : way;
+        }
+        return best;
+    }
+
     public Vector3 Side(Vector3 rock, Vector3 air, Vector3 at)
     {
+        if (hold != null && hold.Gone(air)) return Cracked(hold.Broken(at));
         if (Trodden(at, out _) && Trodden(rock, out _)) return new Vector3(field.big.Height(at.x - 1f, at.z) - field.big.Height(at.x + 1f, at.z), 2f, field.big.Height(at.x, at.z - 1f) - field.big.Height(at.x, at.z + 1f)).normalized;
         if (!Stone(rock)) return HeapSlope(at);
         bool a = Zone(rock, out var from), b = Zone(air, out var to);
@@ -143,7 +172,7 @@ public sealed class DoorBody : IRockBody
             return (byte)(64 | Mathf.Clamp((int)(columns.Tone(drum) * 8f), 0, 7) << 2 | (n.y > 0.6f && at.y > 8f && broken > 0.45f ? 2 : 0));
         }
         int leaf = tree.LeafAt(into), air = tree.LeafAt(at + n * 0.2f);
-        int fresh = !gone[air] || leaf == air ? 0 : went[air] > 243 ? 3 : went[air] > 229 ? 2 : went[air] > 200 ? 1 : 0;
+        int fresh = hold != null && hold.Gone(at + n * 0.6f) ? 2 : !gone[air] || leaf == air ? 0 : went[air] > 243 ? 3 : went[air] > 229 ? 2 : went[air] > 200 ? 1 : 0;
         bool soft = !tree.uncut[leaf] && tree.Soft(tree.Bed(leaf));
         float tone = tree.uncut[leaf] ? 0.45f : 0.5f * Seeded.Unit(tree.seed, 16692, tree.Bed(leaf)) + 0.5f * Seeded.Unit(tree.seed, 16693, (int)(tree.paths[leaf] & 0xffffff));
         return (byte)((soft ? 32 : 0) | Mathf.Clamp((int)(tone * 8f), 0, 7) << 2 | fresh);
