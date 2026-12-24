@@ -20,7 +20,8 @@ public sealed class CrewAsks
     public readonly SortedDictionary<int, VillageAsks> villages = new();
     public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
     public int day = -1, jobs, gullDay = -1;
-    public bool givesTheRaft;
+    public bool givesTheRaft, eachToAnotherShore;
+    public readonly NextShore shore;
     public readonly RaftEarned raft = new();
 
     public CrewAsks(int worldSeed, IAskWorld sea, AskPace pace = null, ShipCity city = null)
@@ -31,6 +32,7 @@ public sealed class CrewAsks
         economy = new Economy(worldSeed) { reserveMilli = ReserveMilli, paysInKind = false };
         hoards = new CrewHoards(economy);
         hands = new HandAsks(this);
+        shore = new NextShore(this);
         stalls[HomeSea.Home] = stall = new HomeStall(this);
         economy.Add(Settlement.Home(worldSeed, HomeSea.Home, sea.GoodsOf(HomeSea.Home), sea.FishOf(HomeSea.Home)));
         if (city != null)
@@ -96,6 +98,7 @@ public sealed class CrewAsks
                 }
             day = today;
             PutAwaySettled();
+            if (eachToAnotherShore) shore.Turns(day);
         }
         foreach (var v in villages.Values) changed |= v.Turns(day);
         return changed;
@@ -116,6 +119,8 @@ public sealed class CrewAsks
         return journal.asks.Find(a => a.id == id) ?? hands.Find(id);
     }
 
+    public bool PaidToday(string good) => journal.asks.Exists(a => a.state == AskState.Paid && a.giver == HomeSea.Home && a.steps[a.steps.Count - 1].what == good);
+
     public bool OnABoard(Ask ask) => AsksOf(ask.giver) is { } village && village.board.Contains(ask);
 
     public string TakerOf(Ask ask) => takers.TryGetValue(ask.id, out var player) ? player : null;
@@ -124,7 +129,21 @@ public sealed class CrewAsks
     {
         if (ask == null || !OnABoard(ask) || now > ask.until || !journal.Take(ask, now)) return false;
         takers[ask.id] = player ?? "";
+        shore.Took(ask);
         return true;
+    }
+
+    public HashSet<string> NotFromAHand()
+    {
+        var not = new HashSet<string>();
+        foreach (var a in Hanging())
+            foreach (var s in a.steps)
+                if (!eachToAnotherShore || !shore.OverTheWater(s.what)) not.Add(s.what);
+        if (!eachToAnotherShore) return not;
+        foreach (int place in sea.Near(HomeSea.Home, int.MaxValue))
+            foreach (string good in sea.GoodsOf(place))
+                if (shore.OverTheWater(good) && !shore.Asked(good)) not.Add(good);
+        return not;
     }
 
     public bool GiveUp(Ask ask)
@@ -185,7 +204,7 @@ public sealed class CrewAsks
     public int Collect(Ask ask, string player, int at = HomeSea.Home)
     {
         int paid = ask == null || ask.state != AskState.Done ? -1 : economy.Claim(journal, ask, at, Purse(player));
-        if (paid >= 0) jobs++;
+        if (paid >= 0) shore.Paid(jobs++ == 0);
         return paid;
     }
 

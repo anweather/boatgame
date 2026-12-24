@@ -20,9 +20,13 @@ public readonly struct AskSeed
     public readonly AskPace pace;
     public readonly float withinKm;
     readonly System.Func<string, int> stock;
+    readonly System.Func<int, bool> sends;
+    readonly System.Func<int, int> ways;
 
-    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue, System.Func<string, int> stock = null)
+    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue, System.Func<string, int> stock = null, System.Func<int, bool> sends = null, System.Func<int, int> ways = null)
     {
+        this.sends = sends;
+        this.ways = ways;
         this.stock = stock;
         this.most = most;
         this.withinKm = withinKm;
@@ -33,7 +37,11 @@ public readonly struct AskSeed
         this.pace = pace ?? AskPace.Default;
     }
 
-    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count, stock);
+    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count, stock, sends, ways);
+
+    public int Ways(int to) => ways == null ? 1 : ways(to);
+
+    public bool Sends(int to) => sends == null || sends(to);
 
     public int Stock(string good) => stock == null ? 0 : stock(good);
 
@@ -71,7 +79,7 @@ public abstract class Archetype
         var near = w.Near(s.place, s.pace.nearMost);
         var ok = new List<int>();
         foreach (var p in near)
-            if (p != s.place && w.KmBetween(s.place, p) <= s.withinKm && (fits == null || fits(p))) ok.Add(p);
+            if (p != s.place && s.Sends(p) && w.KmBetween(s.place, p) <= s.withinKm && (fits == null || fits(p))) ok.Add(p);
         return ok.Count == 0 ? -1 : s.Pick(ok, k);
     }
 
@@ -111,7 +119,7 @@ public sealed class FetchAsk : Archetype
         string good = s.Pick(System.Array.FindAll(w.GoodsOf(from), s.Lacks), 2);
         int n = s.Count(3 + (int)(s.U(3) * 8f));
         if (n <= s.Stock(good)) return null;
-        var a = New(s, $"Bring me {n} {good}.", ForGoods(good, n) + Trip(s, w, s.place, from));
+        var a = New(s, $"Bring me {n} {good}.", ForGoods(good, n) + Trip(s, w, s.place, from) * s.Ways(from));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
         return a;
     }
@@ -147,7 +155,7 @@ public sealed class CarryAsk : Archetype
     {
         int to = Elsewhere(s, w, 1, p => w.Sighted(p) && w.Peopled(p));
         if (to < 0) return null;
-        var a = New(s, "Take this parcel to them over there.", Trip(s, w, s.place, to) + 10);
+        var a = New(s, "Take this parcel to them over there.", Trip(s, w, s.place, to) * s.Ways(to) + 10);
         a.onDelivery = s.pace.onDelivery;
         a.steps.Add(S(DeedKind.Got, Good, s.place, 1));
         a.steps.Add(S(DeedKind.Gave, Good, to, 1));

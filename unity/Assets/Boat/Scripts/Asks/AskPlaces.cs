@@ -57,7 +57,7 @@ public static class AskPlaces
             if (key == Forest) goods.Add(ResinGood);
             if (key == Near) goods.Add(FlaxGood);
             else if (flaxGrows != null && flaxGrows(plan)) goods.Add(FlaxGood);
-            places.Add(new AskPlace(key, plan.centre, goods.ToArray(), key == Near ? new[] { FishGood } : null, island, key == Near));
+            places.Add(new AskPlace(key, plan.centre, goods.ToArray(), key == Near ? new[] { FishGood } : null, island, key == Near, plan.radius * Mathf.Max(1f, plan.stretch)));
         }
         return places;
     }

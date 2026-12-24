@@ -57,6 +57,10 @@
   `Settle(economy, seed)` puts the village in the crew's economy; `ForSale`, `Buy`, `Answer(good, count)`, `Sell`. In play it is `NearCounter`
   (`CrewAsks.OpenNear`), an `IStall`.
 - **`IStall`**, one way for every stall: `Place`, `Mat` (`StallMat`), `ForSale`, `Buy`, `Answers`, `Sell`. A new place's stall is a class with these.
+- **`NextShore`** (`CrewAsks.shore`, on with `eachToAnotherShore`, which play always sets; why and the numbers: `docs/design/studies/first-evenings-jobs/`): **the day's shore**,
+  the one everything asked over the water lies on. None until the first pay at home, which hangs a job over the water that same moment (`Paid`); then a village never been to, then the shore
+  told of (`Told`, handed in by play from `KnownHere`), then the nearest never been to, then the one longest ago; never the last one. `Been(place)` is any landing, `sent` the days, saved.
+  `Ways`: the first job to a shore with nobody on it pays the way there and back. `NotFromAHand()` is what `Errands` may not ask for. Off (the tests' default), the board is as it was.
 - **`TradeRound.Do(asks, deed, player, now)`**: what a hand closed on (`TradeDeed`: a token, a thing for sale, an answer, fallen coins), done or not at all.
 - **`TradePlaces`, `TradeFrame`, `TradeMat`**: where everything lies, in the board's or the stall's own frame. **`TradeThings`**: the same as kit recipes,
   drawn alike by the game and the picture bench (`--trade`).
@@ -73,6 +77,8 @@
   a palm's coins (`InPalm`: rows of five, so nine are counted) and a chest.
 
 ## Gotchas
+
+- **The talk knows home as place 0, the asks as 1** (`HomeSea.Home`): a job from a hand is counted where its own step says (`HandAsks.Give`). Until 2026-12-24 it was counted at 1, and none could be done in play.
 
 - **A village asks for a parcel, and for what it has none of, with what it can** (`VillageAsks.Covers`): the near village can spare about 50 for a way worth 80. Any other ask it cannot pay whole is not hung.
 - **The near village asks for flax gathered while its stall sells some**, as home does with coconuts: buying it there and laying it on the mat pays a little.

@@ -11,6 +11,7 @@ public sealed partial class PlayedVoyage
     public const int WorthACall = 40, ToSell = 8;
     public const double DryAfter = 5400.0;
 
+    public bool asBefore;
     public readonly CrewBook book = new();
     public ShipStory ship = new();
     public PlayedSea sea;
@@ -43,7 +44,7 @@ public sealed partial class PlayedVoyage
         yardTheme = yard.theme;
         book.Found(seed, yard.city, yard.theme);
         if (yard.city == null) Fault("no city of this world builds ships");
-        places = AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0);
+        places = PlayedSea.PlacesOf(seed);
         near = HomeSea.Of(places);
         nuts = Coconuts.Lying(sea.home, seed).Count;
         folk = new Folk(TalkTowns.Home(sea.home));
@@ -118,13 +119,13 @@ public sealed partial class PlayedVoyage
     bool ADay()
     {
         var board = Asks.board.Where(a => a.state == AskState.Offered).ToList();
-        var jobs = Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>(Asks.Hanging().SelectMany(a => a.steps).Select(s => s.what)), p => Asks.hands.Of(p) is { state: not AskState.Offered })) ? Asks.hands.all.ToList() : new List<Ask>();
-        bool did = false;
+        var jobs = Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, world, GameDay.Seconds, Asks.NotFromAHand(), p => Asks.hands.Of(p) is { state: not AskState.Offered })) ? Asks.hands.all.ToList() : new List<Ask>();
+        bool did = CarriesAParcel(board, jobs);
         Say($"day {Asks.day}: {jobs.Count} asked by hand of {Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>()).Count}: {string.Join(", ", jobs.Select(j => $"{j.steps[0].need} {j.steps[0].what} at {j.steps[0].where}"))}");
         foreach (var ask in board.OrderBy(a => a.archetype == "fetch" ? 1 : 0).ThenByDescending(a => a.reward.coins))
         {
             var step = ask.steps[^1];
-            if (!Can(step.what, step.need)) continue;
+            if (ask.state != AskState.Offered || !Can(step.what, step.need)) continue;
             Hands("reading the board", Reads);
             if (!Do(TradeAct.Token, HomeSea.Home, ask.id).done) continue;
             if (!Brings(step.what, step.need)) continue;
@@ -139,7 +140,7 @@ public sealed partial class PlayedVoyage
         foreach (var job in jobs)
         {
             var step = job.steps[^1];
-            if (!Can(step.what, step.need)) continue;
+            if (job.state != AskState.Offered || !Can(step.what, step.need)) continue;
             if (!Do(TradeAct.Hand, HomeSea.Home, job.id).done || !Brings(step.what, step.need)) continue;
             int person = HandAsks.PersonOf(job);
             for (int k = 0; k < step.need; k++) Asks.hands.Give(person, step.what, world, world);
@@ -147,6 +148,39 @@ public sealed partial class PlayedVoyage
             did = true;
         }
         return did | CallsAtTheNearIsle() | SellsAFew();
+    }
+
+    bool CarriesAParcel(List<Ask> board, List<Ask> jobs)
+    {
+        if (board.Find(Parcels.Is) is not { } parcel || !Do(TradeAct.Token, HomeSea.Home, parcel.id).done) return false;
+        var flaxes = board.Concat(jobs).Where(a => a.state == AskState.Offered && a.steps[^1].what == AskPlaces.FlaxGood).ToList();
+        flaxes.RemoveAll(a => !Do(a.archetype == "hand" ? TradeAct.Hand : TradeAct.Token, HomeSea.Home, a.id).done);
+        var isle = places.Find(p => p.key == NearStall.Place).at;
+        Sails(new[] { sea.home.DockHead, isle }, AskBoat.Raft, $"to the near isle with a parcel{(flaxes.Count > 0 ? " and for flax" : "")}");
+        Asks.OpenNear();
+        Asks.Advance(world);
+        Asks.shore.Been(NearStall.Place);
+        GivesTheParcel(parcel, NearStall.Place);
+        Shared("cutting and carrying", flaxes.Sum(a => a.steps[^1].need) * (Cuts + Carries));
+        if (Asks.AsksOf(NearStall.Place).board.Find(a => Parcels.Is(a) && a.state == AskState.Offered) is { } back) Do(TradeAct.Token, NearStall.Place, back.id);
+        Sails(new[] { isle, sea.home.DockHead }, AskBoat.Raft, "home from the near isle");
+        foreach (var a in flaxes.Where(a => a.state == AskState.Taken))
+        {
+            for (int k = 0; k < a.steps[^1].need; k++)
+                if (a.archetype == "hand") Asks.hands.Give(HandAsks.PersonOf(a), AskPlaces.FlaxGood, world, world);
+                else Asks.Give(AskPlaces.FlaxGood, world, world, Vector3.zero, 0f);
+            if (!Do(a.archetype == "hand" ? TradeAct.Hand : TradeAct.Token, HomeSea.Home, a.id).done) Fault("flax brought and never paid");
+        }
+        if (Asks.HomesAsks.ParcelComing(world) is { } theirs) GivesTheParcel(theirs, HomeSea.Home);
+        return true;
+    }
+
+    void GivesTheParcel(Ask parcel, int at)
+    {
+        Hands("laying it down", Lays);
+        if (parcel.state != AskState.Taken) return;
+        Asks.AsksOf(at).Give(Parcels.Good, world, world, Vector3.zero, 0f);
+        if (!Do(TradeAct.Token, at, parcel.id).done) Fault($"a parcel carried and never paid, {parcel.state}");
     }
 
     bool CallsAtTheNearIsle()
@@ -251,6 +285,7 @@ public sealed partial class PlayedVoyage
         Begins("the village");
         book.Begun(seed, near);
         Asks.givesTheRaft = true;
+        Asks.eachToAnotherShore = !asBefore;
         Asks.Advance(world);
         Hands("looking about", pace.looksAbout);
         int first = Asks.yard.Next.coins + Asks.yard.Next.timber * Asks.yard.price.YardAsks("timber");

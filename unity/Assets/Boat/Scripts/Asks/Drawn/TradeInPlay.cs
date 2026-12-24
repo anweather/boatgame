@@ -241,6 +241,8 @@ public sealed class TradeInPlay : MonoBehaviour
         if (Asks != null && Asks != asks && Shared.Keeper) purses.Forget();
         CrewBook.Here.Asks = purses.Asks = asks;
         asks.givesTheRaft = RaftSteps.On;
+        asks.eachToAnotherShore = true;
+        asks.shore.Told = () => KnownHere.From?.Invoke(World.HomeCentre) is { } told ? sea.PlaceAt(told.toward) : NextShore.None;
         if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());
     }
 
@@ -318,8 +320,10 @@ public sealed class TradeInPlay : MonoBehaviour
         stands.TryGetValue(deed.place, out var stand);
         var at = deed.act == TradeAct.Coins ? Asks.hoards.Pile(deed.count)?.at ?? transform.position : stand == null ? transform.position : deed.act == TradeAct.Token && stand.board is { } b ? b.Point(TradePlaces.Dish) : stand.stall.Point(TradePlaces.OfferAt(deed.what, stand.trading).coins);
         var parcel = deed.act == TradeAct.Token ? ParcelHeldBy(things, who) : null;
+        bool noneYet = Asks.jobs == 0;
         var did = TradeRound.Do(Asks, deed, key, now, parcel != null);
         if (!did.done) return;
+        if (noneYet && Asks.jobs > 0) VillageHands.Home.TellTheShore(who);
         if (did.tookBack) things.Remove(parcel);
         if (did.inHand != null && TradeGoods.KindOf(did.inHand) is { } carried)
         {
@@ -356,10 +360,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void LayTheHands(double now)
     {
         if (VillageHands.Home.Folk is not { } folk || Asks.hands.day >= Asks.day) return;
-        var board = new HashSet<string>();
-        foreach (var a in Asks.Hanging())
-            foreach (var s in a.steps) board.Add(s.what);
-        if (Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, now, Asks.pace.DaySeconds, board, p => Asks.hands.Of(p) is { state: not AskState.Offered }))) Log($"{Asks.hands.all.Count} jobs from people's hands", 0);
+        if (Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, now, Asks.pace.DaySeconds, Asks.NotFromAHand(), p => Asks.hands.Of(p) is { state: not AskState.Offered }))) Log($"{Asks.hands.all.Count} jobs from people's hands", 0);
     }
 
     void Palms()
@@ -526,6 +527,8 @@ public sealed class TradeInPlay : MonoBehaviour
         if (Asks == null) return seen;
         seen.soldAFish |= Asks.stall.trades.ContainsKey(HomeStall.Sold(AskPlaces.FishGood));
         seen.soldAtTheNear |= Asks.stalls.TryGetValue(NearStall.Place, out var near) && near is NearCounter { TookCoconuts: true };
+        seen.broughtResin |= Asks.PaidToday(AskPlaces.ResinGood);
+        seen.broughtFlax |= Asks.PaidToday(AskPlaces.FlaxGood);
         seen.hut |= RaftSteps.On && Asks.raft.Has(RaftEarned.Shelter);
         seen.lamp |= RaftSteps.On && Asks.raft.Has(RaftEarned.Lamp);
         return seen;
@@ -560,6 +563,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Crew(double now)
     {
+        foreach (var (_, _, feet) in Everybody()) Asks.shore.Been(sea.PlaceAt(World.Of(new Vector2(feet.x, feet.z))));
         if (!RaftSteps.On) return;
         var sky = SkyInScene.Handed;
         foreach (var (who, key, feet) in Everybody())

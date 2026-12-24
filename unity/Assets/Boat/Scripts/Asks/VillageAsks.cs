@@ -19,9 +19,11 @@ public readonly struct GivenThing
 
 public sealed class VillageAsks
 {
-    public const int MostEach = 8, MostFish = 4, Least = 12;
+    public const int MostEach = 8, MostFish = 4, FirstFish = 2, Least = 12, NewWayShareMilli = 400;
 
     public static readonly string[] Kinds = { "gather", "catch", FetchAsk.Kind }, WithParcels = { "gather", "catch", FetchAsk.Kind, CarryAsk.Kind };
+
+    const string Later = ":later";
 
     public readonly int place;
     public readonly List<Ask> board = new();
@@ -56,9 +58,35 @@ public sealed class VillageAsks
         given.Clear();
         promised = Promised();
         board.Clear();
-        board.AddRange(AskBoard.For(crew.worldSeed, place, day, crew.sea, AskBoard.Slots, crew.pace, terms));
-        foreach (var a in board) HungAsk.GivingIsAll(a);
+        if (crew.eachToAnotherShore)
+        {
+            terms.sends = shore => shore == HomeSea.Home || place == HomeSea.Home && shore == crew.shore.today;
+            terms.mostOf["catch"] = crew.jobs == 0 ? FirstFish : MostFish;
+            terms.ways = shore => place == HomeSea.Home ? crew.shore.Ways(shore) : 1;
+            terms.stock = good => place == HomeSea.Home && !crew.shore.Asked(good) ? int.MaxValue : 0;
+        }
+        board.AddRange(Laid());
         return true;
+    }
+
+    List<Ask> Laid()
+    {
+        var laid = AskBoard.For(crew.worldSeed, place, day, crew.sea, AskBoard.Slots, crew.pace, terms);
+        foreach (var a in laid) HungAsk.GivingIsAll(a);
+        return laid;
+    }
+
+    public void HangsOneOverTheWater()
+    {
+        promised = Promised();
+        foreach (var a in board)
+            if (a.state == AskState.Offered) promised += a.reward.coins;
+        foreach (var a in Laid())
+        {
+            if (!crew.shore.OverTheWater(a.steps[a.steps.Count - 1].what)) continue;
+            a.id += Later;
+            board.Add(a);
+        }
     }
 
     int Promised()
@@ -73,11 +101,16 @@ public sealed class VillageAsks
     {
         var economy = crew.economy;
         if (Parcels.Is(ask) && crew.journal.asks.Exists(a => a.giver == place && Parcels.Is(a) && HungAsk.Owed(a))) return false;
-        if (economy.SellsItself(ask) || economy.Offer(ask) > 0 && !(MustHave(ask) && ask.reward.coins >= Least)) return false;
+        economy.askShareMilli = NewWay ? NewWayShareMilli : Economy.AskShareMilli;
+        bool tooDear = economy.Offer(ask) > 0;
+        economy.askShareMilli = Economy.AskShareMilli;
+        if (economy.SellsItself(ask) || tooDear && !(MustHave(ask) && ask.reward.coins >= Least)) return false;
         if (promised + ask.reward.coins > economy.Spare(Village)) return false;
         promised += ask.reward.coins;
         return true;
     }
+
+    bool NewWay => crew.eachToAnotherShore && place == HomeSea.Home && crew.shore.today != NextShore.None && crew.shore.Ways(crew.shore.today) > 1;
 
     bool MustHave(Ask ask) => Parcels.Is(ask) || ask.archetype == FetchAsk.Kind && Village.Stock(ask.steps[ask.steps.Count - 1].what) == 0;
 
