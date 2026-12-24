@@ -12,15 +12,17 @@ A table of red sandstone, its layers all dipping five degrees to the east, so th
 | What a crew meets | How it is made |
 |---|---|
 | **From home's side it is one whole island.** | The cut is turned 58 degrees from the way home |
-| **Sailing by, it opens**: daylight through the whole island, a stone hanging in it, and it closes again | High up the cut is wide enough for one straight look, over some SEEN degrees; at the water it never is |
+| **Sailing by, it opens**: daylight through the whole island, a stone hanging in it, and it closes again | High up the cut is wide enough for one straight look, over 6 to 10 degrees; at the water it never is |
 | **In the cut, half way, neither end is to be seen** | It bends once, more at the water than aloft, so the walls lean over on one side and away on the other |
 | **The same bands of rock on both walls** | One sum lays the layers through the whole island (`StoneLayers`, from the layered cliffs) |
-| **A stone as big as a house, wedged STONE m over the water** | It is the one spot: one can stand on it |
+| **A stone as big as a house, wedged some 140 to 180 m over the water** | It is the one spot: one can stand on it |
 | **A beach of three rafts' length half way**, under an overhang | From it a ravine climbs behind the wall, a side cleft leads out onto the stone, and on to the top |
 | **A landing outside** | A wooded valley at the low end, with a beach |
 
 **The way is walked**, not only drawn: the walker the other islands are proved with goes from the beach in the cut to the stone and to the top, on four seeds.
 **Two seeds, two islands:** the outline, the height, two or three valleys, the way the cut runs and bends, the stacks before the shore and the colour (red to honey) are the seed's.
+
+![Another seed: from 3 km, where it opens, and between its walls](another-seed.jpg)
 
 ## The wind, a danger one can read
 
@@ -44,7 +46,13 @@ Look at first: does the far shape give way to the near one without a jump (at so
 
 ## Cost
 
-COSTS
+| | Seed 421 |
+|---|---|
+| The whole rock from far enough off to see all of it, at 4 m | 0.47 million triangles (the great island of spires: 1.0), 7 MB |
+| Kept for near by, at 2 m | 26 MB; only what is within some 380 m is drawn |
+| From past the near view, one shape | 0.10 million triangles; from 2 km to the horizon |
+
+What the graphics card draws in one frame between the walls has not been measured, nor any frame in Unity.
 
 ## Beside the real ones
 
@@ -53,7 +61,7 @@ COSTS
 | Kicker Rock, Galápagos | 114 to 153 m, by the source | [some 19 m](https://www.greengotravel.com/?p=27115); others say more, or far less | the nearest thing to it in the world; a tenth of our island's length |
 | The Corinth Canal | [up to 79 m](https://corinthcanal.com/the-canal/specifications/?lang=en) | 24.6 m | dug, and dead straight: from one end one sees the other |
 | The Trollfjord, Lofoten | peaks of 600 to 1,100 m | [100 m at its mouth](https://en.wikipedia.org/wiki/Trollfjord) | a dead end |
-| **Ours** | up to 380 m | WIDTHS m | bent, and open at both ends |
+| **Ours** | up to 380 m | 15 to 28 m at the narrowest | bent, and open at both ends |
 
 - **Like them:** walls that lean and are never parallel; flat beds one can follow from wall to wall; a black wet band at the tide; skirts of fallen rock outside and none in the cut, where the water takes it.
 - **Unlike them:** the real ones have white bird streaks under every ledge, and far more broken rock at the foot. Ours is four times as high for its width as the canal. Our beds are drawn more evenly than weathered sandstone's.
@@ -70,9 +78,9 @@ Three (AI readers, not people), shown six pictures, told nothing.
 | Where would you go? | Through the split first, to get under the stone; then the beach and the gully, to find a way onto it |
 | What frightens? | "No room to turn", the stone overhead, the edge |
 | Would you leave your course? | For the moment it opens: **yes, at once** ("a gap with something in it is a question"). From home's side: maybe, "you'd never know it was there" |
-| How high? | about 150, 150 and 200 m. **It is 325** |
+| How high? | about 150, 150 and 200 m. **It is 322** |
 
-They called fake: orange slivers on the ledges and green boxes among the stand-in trees (both mended since), rock lines like wood grain, no surf at the cliff's foot, dark square patches where two joints cross.
+They called fake: orange slivers on the ledges and green boxes among the stand-in trees (both mended since, all but a sliver or two), rock lines like wood grain, no surf at the cliff's foot, dark square patches where two joints cross.
 
 ## What is weak
 
