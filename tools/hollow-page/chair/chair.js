@@ -37,6 +37,7 @@ export class Chair {
       const v = Rule.Slit(minutes);
       hall.slit = [v.x, v.y, v.z, v.w];
       hall.open = Rule.Open(minutes);
+      hall.skyShare = minutes < -17 ? 0.3 : 1;
       hall.share = minutes < 0 ? hall.open : 0.05 * hall.open + 0.95 * hall.open * (1 - Rule.Closed(minutes)) ** 1.4;
     };
     Object.assign(life, { hurries: 'the first street', keeps: -1.1, until: 23, stays: (p, minutes) => p.role === 'old' && minutes < -19.6 });
@@ -197,11 +198,16 @@ export class Chair {
     let by = both ? Rule.Aside(at[0], at[2], body.at[0], body.at[2], way[0], way[1], 3.4, this.two ? 1.9 : 1.25) : null;
     if (!by || (!by.x && !by.y)) {
       by = null;
-      for (const [x, z, r] of [[rule.x + Math.sin(rule.yaw) * 0.5, rule.z + Math.cos(rule.yaw) * 0.5, 1.5], [rule.oldX, rule.oldZ, 0.85], [body.at[0], body.at[2], rule.seated ? 1.5 : 1.05], [this.wall[0], this.wall[2], 1.5], ...[-2, 2].map((u) => [this.wall[0] + Math.cos(Rule.SeatFaces) * u, this.wall[2] - Math.sin(Rule.SeatFaces) * u, 1.1]), [(body.at[0] + rule.oldX) / 2, (body.at[2] + rule.oldZ) / 2, Math.hypot(body.at[0] - rule.oldX, body.at[2] - rule.oldZ) < 3.4 ? 0.95 : 0]]) {
+      for (const [x, z, r] of [[rule.x + Math.sin(rule.yaw) * 0.5, rule.z + Math.cos(rule.yaw) * 0.5, 1.5], [rule.oldX, rule.oldZ, 0.85], [body.at[0], body.at[2], rule.seated ? 1.5 : 1.3], [this.wall[0], this.wall[2], 1.5], ...[-2, 2].map((u) => [this.wall[0] + Math.cos(Rule.SeatFaces) * u, this.wall[2] - Math.sin(Rule.SeatFaces) * u, 1.1]), [(body.at[0] + rule.oldX) / 2, (body.at[2] + rule.oldZ) / 2, Math.hypot(body.at[0] - rule.oldX, body.at[2] - rule.oldZ) < 3.4 ? 0.95 : 0]]) {
         const d = Math.hypot(at[0] - x, at[2] - z), w = Math.hypot(out.want[0] - x, out.want[1] - z);
         if (d < r) by = { x: ((at[0] - x) / (d || 1)) * (r + 0.1 - d), y: ((at[2] - z) / (d || 1)) * (r + 0.1 - d) };
         else if (w < r) out.want = [x + ((out.want[0] - x) / (w || 1)) * (r + 0.15), z + ((out.want[1] - z) / (w || 1)) * (r + 0.15)];
       }
+    }
+    if (!by && p.hub) for (const o of this.life.light) {
+      if (o === p || !o.hub) continue;
+      const dx = at[0] - o.f.at[0], dz = at[2] - o.f.at[2], d = Math.hypot(dx, dz);
+      if (d < 0.52) by = { x: ((dx || (p.n % 2) - 0.5) / (d || 1)) * 0.3, y: ((dz || 0.3) / (d || 1)) * 0.3 };
     }
     if (by) Object.assign(out, { want: [at[0] + by.x, at[2] + by.y], now: true, faces: Math.atan2(body.at[0] - at[0], body.at[2] - at[2]) });
     return out;
@@ -301,8 +307,9 @@ export class Chair {
         }
       } else if (mood === Mood.Still) head = [toYou < 0 ? 0.9 : -0.9, -0.25];
       else if (mood === Mood.Rests) {
-        head = [Math.max(-1, Math.min(1, toYou)), 0.12];
-        mouth = 0.12;
+        const thanks = soft((rule.since - 0.6) / 0.9) * soft((3.4 - far) / 0.6);
+        head = [Math.max(-1, Math.min(1, toYou)), 0.12 - 0.3 * thanks * Math.max(0, Math.sin(rule.since * 1.3))];
+        reach = thanks > 0 ? [null, hand(0.03, 0.3 - 0.13 * thanks, 0.6 + 0.36 * thanks)] : null;
       } else if (mood === Mood.Coming) head = [Math.max(-0.9, Math.min(0.9, turn(f.yaw, Math.atan2(this.hall.at[0] - f.at[0], this.hall.at[2] - f.at[2])))), 0.12];
       if (this.two) {
         reach = [hand(-0.24, 0.16, 0.5), hand(0.24, 0.16, 0.5)];

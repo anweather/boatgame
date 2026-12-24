@@ -168,6 +168,12 @@ public class HollowChairTests
         Assert.Greater(c.Light(11.5f), 0.5f);
         Assert.AreEqual(ChairMood.Gone, c.mood);
         Assert.AreEqual(0, c.late);
+        for (int i = 0; i < 300; i++) c.Step(Dt, 14f, 19f, 0f, 12.5f);
+        Assert.AreEqual(ChairOld.Stands, c.old, "and get up by themselves");
+        Assert.That(c.oldX - c.x, Is.InRange(1.8f, 2.4f), "a few steps ahead of the chair");
+        Assert.AreEqual(ChairHand.Chair, c.Takes(14f, 20.5f, 0f));
+        for (int i = 0; i < 60; i++) c.Step(Dt, c.oldX, c.oldZ - 1f, 0f, 12.6f);
+        Assert.IsTrue(c.holds);
     }
 
     [Test]

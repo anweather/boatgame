@@ -100,12 +100,12 @@ if ((this.since < 1.7000000476837158)) { return;
 (this.mood = 1);
 }
 }
-  Rises(y, z) { let $1, $2, $3, $4; { let x = ($1 = $f(this.since / 2.4000000953674316), $2 = Mathf_Clamp01($1), $f($f($2 * $2) * $f(3 - $f(2 * $2))));
+  Rises(y, z, n) { let $1, $2, $3, $4, $5, $6; { let x = ($1 = $f(this.since / 2.4000000953674316), $2 = Mathf_Clamp01($1), $f($f($2 * $2) * $f(3 - $f(2 * $2))));
 (this.oldX = $f(this.x + $f($f($f(Math.sin(this.yaw)) * 0.5) * x)));
 (this.oldZ = $f(this.z + $f($f($f(Math.cos(this.yaw)) * 0.5) * x)));
 (this.oldYaw = this.yaw);
 if ((this.since < 2.4000000953674316)) { return;
-}(this.holds = (($3 = this.oldX, $4 = this.oldZ, $f(Math.sqrt($f($f($f(y - $3) * $f(y - $3)) + $f($f(z - $4) * $f(z - $4)))))) < 2.0999999046325684));
+}(this.holds = (!(((n > 11.199999809265137) && (n < 17.799999237060547)) && (($3 = this.x, $4 = this.z, $f(Math.sqrt($f($f($f($3 - 26) * $f($3 - 26)) + $f($f($4 - 22.100000381469727) * $f($4 - 22.100000381469727)))))) >= 6.400000095367432)) && (($5 = this.oldX, $6 = this.oldZ, $f(Math.sqrt($f($f($f(y - $5) * $f(y - $5)) + $f($f(z - $6) * $f(z - $6)))))) < 2.0999999046325684)));
 this.Does(2);
 }
 }
@@ -143,6 +143,11 @@ if ((!this.counted && (this.basked > 3))) { (this.counted = true);
 return;
 }
 (this.dark = $f(this.dark + b));
+if (((D && !this.first) && (this.dark > 2.5999999046325684))) { (this.moved = false);
+(this.idle = 0);
+this.Does(1);
+return;
+}
 if (this.first) { (this.mood = 0);
 } else { if (D) { (this.mood = ((this.dark < 0.4000000059604645) ? this.mood : 3));
 } else { if (this.wasWarm) { (this.mood = ((this.dark < 1.600000023841858) ? 2 : 3));
@@ -154,20 +159,24 @@ if (((this.mood === 4) && (this.dark > 5))) { (this.mood = 3);
  else { (this.mood = 6);
 }}}}}}
 }
-  Stands(b, y, z, G, n) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12; { let H = ($1 = this.oldX, $2 = this.oldZ, $f(Math.sqrt($f($f($f(y - $1) * $f(y - $1)) + $f($f(z - $2) * $f(z - $2))))));
+  Stands(b, y, z, G, n) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19; { let H = ($1 = this.oldX, $2 = this.oldZ, $f(Math.sqrt($f($f($f(y - $1) * $f(y - $1)) + $f($f(z - $2) * $f(z - $2))))));
 if (((!this.carried && (this.moved || (((n > 12.399999618530273) && (n < 20)) && (($3 = this.x, $4 = this.z, $f(Math.sqrt($f($f($f($3 - 26) * $f($3 - 26)) + $f($f($4 - 22.100000381469727) * $f($4 - 22.100000381469727)))))) < 6.400000095367432)))) && (($5 = this.x, $6 = this.z, $7 = this.oldX, $8 = this.oldZ, $f(Math.sqrt($f($f($f($5 - $7) * $f($5 - $7)) + $f($f($6 - $8) * $f($6 - $8)))))) < 9))) { this.Does(3);
 return;
 }
 if ((this.holds && (H > 2.0999999046325684))) { (this.holds = false);
-} else { if ((!this.holds && (H < 1.399999976158142))) { (this.holds = true);
-}}let I = (!this.carried && (($9 = this.x, $10 = this.z, $f(Math.sqrt($f($f($f(y - $9) * $f(y - $9)) + $f($f(z - $10) * $f(z - $10)))))) > 2.5999999046325684));
+} else { if (((!this.holds && (H < 1.399999976158142)) && (this.carried || !(((n > 11.199999809265137) && (n < 17.799999237060547)) && (($9 = this.x, $10 = this.z, $f(Math.sqrt($f($f($f($9 - 26) * $f($9 - 26)) + $f($f($10 - 22.100000381469727) * $f($10 - 22.100000381469727)))))) >= 6.400000095367432))))) { (this.holds = true);
+}}let I = (!this.carried && (($11 = this.x, $12 = this.z, $f(Math.sqrt($f($f($f(y - $11) * $f(y - $11)) + $f($f(z - $12) * $f(z - $12)))))) > 2.5999999046325684));
 (this.idle = ((this.holds && !I) ? 0 : $f(this.idle + b)));
 if ((this.holds && !I)) { let J = $f($f(y + $f($f(Math.cos(G)) * 0.7200000286102295)) + $f($f(Math.sin(G)) * 0.6200000047683716));
 let K = $f($f(z - $f($f(Math.sin(G)) * 0.7200000286102295)) + $f($f(Math.cos(G)) * 0.6200000047683716));
-if (this.Walks(b, J, K, 0.2199999988079071)) { (this.oldYaw = $f(this.oldYaw + $f(HollowChair_Turn(this.oldYaw, G) * ($11 = $f(b * 4), ((1 < $11) ? 1 : $11)))));
+if (this.Walks(b, J, K, 0.2199999988079071)) { (this.oldYaw = $f(this.oldYaw + $f(HollowChair_Turn(this.oldYaw, G) * ($13 = $f(b * 4), ((1 < $13) ? 1 : $13)))));
 }}
- else { (this.oldYaw = $f(this.oldYaw + $f(HollowChair_Turn(this.oldYaw, $f(Math.atan2($f((I ? this.x : y) - this.oldX), $f((I ? this.z : z) - this.oldZ)))) * ($12 = $f(b * 3), ((1 < $12) ? 1 : $12)))));
-}if ((!this.carried && (this.idle > 14))) { (this.moved = true);
+ else { if (((!this.holds && !this.carried) && (((n > 11.199999809265137) && (n < 17.799999237060547)) && (($14 = this.x, $15 = this.z, $f(Math.sqrt($f($f($f($14 - 26) * $f($14 - 26)) + $f($f($15 - 22.100000381469727) * $f($15 - 22.100000381469727)))))) >= 6.400000095367432)))) { let B = ($16 = this.x, $17 = this.z, $f(Math.sqrt($f($f($f($16 - 26) * $f($16 - 26)) + $f($f($17 - 22.100000381469727) * $f($17 - 22.100000381469727))))));
+(this.idle = 0);
+if (this.Walks(b, $f(this.x + $f($f($f(26 - this.x) / B) * 2.299999952316284)), $f(this.z + $f($f($f(22.100000381469727 - this.z) / B) * 2.299999952316284)), 0.10000000149011612)) { (this.oldYaw = $f(this.oldYaw + $f(HollowChair_Turn(this.oldYaw, $f(Math.atan2($f(y - this.oldX), $f(z - this.oldZ)))) * ($18 = $f(b * 4), ((1 < $18) ? 1 : $18)))));
+}}
+ else { (this.oldYaw = $f(this.oldYaw + $f(HollowChair_Turn(this.oldYaw, $f(Math.atan2($f((I ? this.x : y) - this.oldX), $f((I ? this.z : z) - this.oldZ)))) * ($19 = $f(b * 3), ((1 < $19) ? 1 : $19)))));
+}}if ((!this.carried && (this.idle > 14))) { (this.moved = true);
 }}
 }
   StandsUp() { { (this.seated = false);
@@ -180,7 +189,7 @@ if (this.carried) { (this.x = $f(y + $f($f(Math.sin(G)) * 0.550000011920929)));
 (this.yaw = $f(G + 3.1415927410125732));
 }
 if ((this.old === 0)) { this.Sits(b, n);
-} else { if ((this.old === 1)) { this.Rises(y, z);
+} else { if ((this.old === 1)) { this.Rises(y, z, n);
 } else { if ((this.old === 2)) { this.Stands(b, y, z, G, n);
 } else { if ((this.old === 3)) { this.Goes(b, n);
 } else { if ((this.old === 4)) { this.Lowers();
@@ -414,7 +423,7 @@ function Vector3_op_Subtraction(g, h) { { return new Vector3().$new_Single_Singl
 }
 }
 let HollowSun_Mouth = new Vector3().$new_Single_Single_Single(8, 150, (-101.30000305175781));
-export const HollowChair$ = { Before: 120, Lasts: 190, After: 120, From: (-20), To: 20, EarlyFrom: (-45), LateTo: 45, RiseTakes: 2.4000000953674316, LowerTakes: 1.7000000476837158, OldPace: 1.0499999523162842, CarryPace: 1.0499999523162842, Sleeve: 2.0999999046325684, SideOff: 0.7200000286102295, SideOn: 0.6200000047683716, Again: 1.399999976158142, Comes: 9, Tether: 2.5999999046325684, Tires: 14, ArmLong: 2.5, Cone: 0.7200000286102295, HoldsAhead: 0.550000011920929, SetsAhead: 0.949999988079071, Shuffle: 1.25, Enough: 1.0499999523162842, ShuffleTakes: 1.2000000476837158, HeadHigh: 1.1200000047683716, Warms: 0.8999999761581421, Cools: 0.550000011920929, Laughing: 5, Notices: 1.600000023841858, SeatX: 26, SeatZ: 22.100000381469727, SeatFaces: 3.6649999618530273, SeatNear: 2.0999999046325684, GivesNear: 6.400000095367432, WallBehind: 0.6200000047683716, WallHigh: 4.599999904632568, GivesFrom: 12.399999618530273, WantsFrom: 11.199999809265137, ClosesFrom: 15.600000381469727, ClosesTo: 17.799999237060547, ClimbsFrom: 17.200000762939453, ClimbsTo: 19.950000762939453, SlitHalf: 0.6200000047683716, NearHead: 1.100000023841858, Floor: 3, NoonX: 8, make: (...a) => new HollowChair().$new(...a), Minutes: HollowChair_Minutes, Closed: HollowChair_Closed, Climbed: HollowChair_Climbed, Slit: HollowChair_Slit, Open: HollowChair_Open, Lit: HollowChair_Lit, WillBeLit: HollowChair_WillBeLit, Soft: HollowChair_Soft, Turn: HollowChair_Turn, SunYaw: HollowChair_SunYaw, Aside: HollowChair_Aside, fresh: () => new HollowChair() };
+export const HollowChair$ = { Before: 120, Lasts: 190, After: 120, From: (-20), To: 20, EarlyFrom: (-45), LateTo: 45, RiseTakes: 2.4000000953674316, LowerTakes: 1.7000000476837158, OldPace: 1.0499999523162842, CarryPace: 1.0499999523162842, Sleeve: 2.0999999046325684, SideOff: 0.7200000286102295, SideOn: 0.6200000047683716, Again: 1.399999976158142, Comes: 9, Tether: 2.5999999046325684, Tires: 14, ArmLong: 2.5, Cone: 0.7200000286102295, HoldsAhead: 0.550000011920929, SetsAhead: 0.949999988079071, Shuffle: 1.25, Enough: 1.0499999523162842, ShuffleTakes: 1.2000000476837158, HeadHigh: 1.1200000047683716, Warms: 0.8999999761581421, Cools: 0.550000011920929, Laughing: 5, Notices: 1.600000023841858, SeatX: 26, SeatZ: 22.100000381469727, SeatFaces: 3.6649999618530273, SeatNear: 2.0999999046325684, GivesNear: 6.400000095367432, WallBehind: 0.6200000047683716, WallHigh: 4.599999904632568, GivesFrom: 12.399999618530273, WantsFrom: 11.199999809265137, Impatient: 2.5999999046325684, GoesAhead: 2.299999952316284, ClosesFrom: 15.600000381469727, ClosesTo: 17.799999237060547, ClimbsFrom: 17.200000762939453, ClimbsTo: 19.950000762939453, SlitHalf: 0.6200000047683716, NearHead: 1.100000023841858, Floor: 3, NoonX: 8, make: (...a) => new HollowChair().$new(...a), Minutes: HollowChair_Minutes, Closed: HollowChair_Closed, Climbed: HollowChair_Climbed, Slit: HollowChair_Slit, Open: HollowChair_Open, Lit: HollowChair_Lit, WillBeLit: HollowChair_WillBeLit, Soft: HollowChair_Soft, Turn: HollowChair_Turn, SunYaw: HollowChair_SunYaw, Aside: HollowChair_Aside, fresh: () => new HollowChair() };
 export const ChairForTwo$ = { Pace: 1.350000023841858, Steps: 1.7999999523162842, Pulls: 1.100000023841858, OutOfStep: 1.100000023841858, Calms: 0.550000011920929, Rests: 0.2199999988079071, fresh: () => new ChairForTwo() };
 export const HollowSun$ = { North: 30, Today: (-10), Minutes: 40, MouthHigh: 150, MouthRadius: 6, SunHalfWide: 0.004650000017136335, get Mouth() { return HollowSun_Mouth; }, Toward: HollowSun_Toward, Spot: HollowSun_Spot, Lit: HollowSun_Lit, Open: HollowSun_Open, DayMark: HollowSun_DayMark };
 export const Vector2$ = { kEpsilon: 9.999999747378752E-06, kEpsilonNormalSqrt: 1.0000000036274937E-15, make: (...a) => new Vector2().$new(...a), get zero() { return Vector2_get_zero(); }, fresh: () => new Vector2() };

@@ -328,7 +328,7 @@ export class Hall {
     this.moments[i + 1] = (x - i) * (this.share ?? this.open);
     const up = Math.sin(((hour - 6) / 12) * Math.PI), day = Math.max(0, Math.min(1, up * 1.8 + 0.18)), red = Math.max(0, 1 - Math.abs(up) * 3.2);
     this.day = day;
-    this.skyTint = [0.55 + 0.5 * red, 0.75, 1.05 - 0.4 * red].map((v) => v * (0.005 + day * 1.5));
+    this.skyTint = [0.55 + 0.5 * red, 0.75, 1.05 - 0.4 * red].map((v) => v * (0.005 + day * 1.5) * (this.skyShare ?? 1));
     this.skySeen = [0.34 + 0.5 * red, 0.55, 0.95 - 0.3 * red].map((v) => v * (0.006 + day * 2.4));
     this.coveDay = 0.01 + day * 1.8;
     this.sunTint = [8.4, 7.4, 5.8];
