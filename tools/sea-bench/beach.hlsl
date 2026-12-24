@@ -38,6 +38,7 @@ half4 BenchFrag(Varyings i) : SV_Target
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
+#include "../../unity/Assets/Boat/Scripts/World/Shaders/FireLight.hlsl"
 
 float4x4 _BenchCastClip;
 float4 _BenchCastMoved;
@@ -125,6 +126,7 @@ float4 BenchFrag(GrownSeen i) : SV_Target
     float3 sun = light.color * light.shadowAttenuation * CloudShadow(p.xz);
     float3 color = i.more.y < 1.5 ? own * (SampleSH(normalize(n + float3(0.0, 0.6, 0.0))) + sun * (0.2 + 0.8 * saturate(facing)) + sun * saturate(-facing) * 0.4 * float3(1.2, 1.35, 0.5))
         : own * (SampleSH(n) + sun * saturate(facing));
+    color += own * FireLightOn(p, n, 0.25, 0.0);
     return float4(AiredToward(color, p), 1.0);
 }
 

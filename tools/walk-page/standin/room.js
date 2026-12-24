@@ -1,7 +1,7 @@
-// A stand-in for the live room a Claude artifact is offered (`claude.use('room')`), of the same calls, carried between tabs of one browser by BroadcastChannel: for the tests and for trying the page here with friends (tools/walk-page/standin/serve.mjs). It is never part of the made page. `window.standin` set before it: { rate (messages a second, 30), lost (share that never arrive, 0), late (seconds each may be delayed, 0) }.
+// A stand-in for the live room a Claude artifact is offered (`claude.use('room')`), of the same calls, carried between tabs of one browser by BroadcastChannel: for the tests and for trying the page here with friends (tools/walk-page/standin/serve.mjs). It is never part of the made page. `window.standin` set before it: { rate (messages a second, 30), lost (share that never arrive, 0), late (seconds each may be delayed, 0), least (seconds each is late at least, 0), stopped (true while nothing arrives; may be turned while it runs) }.
 (() => {
-  const set = { rate: 30, lost: 0, late: 0, ...(window.standin ?? {}) }, peer = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => (b % 36).toString(36)).join('');
-  const inTime = (f) => (set.late ? setTimeout(f, Math.random() * set.late * 1000) : f());
+  const set = Object.assign((window.standin ??= {}), { rate: 30, lost: 0, late: 0, least: 0, ...window.standin }), peer = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => (b % 36).toString(36)).join('');
+  const inTime = (f) => (set.late || set.least ? setTimeout(f, (set.least + Math.random() * set.late) * 1000) : f());
   function room(name) {
     const wire = new BroadcastChannel(`standin room ${name}`), all = new Map(), hears = new Set();
     let mine = {}, at = 0, timer = 0, left = false;
@@ -12,7 +12,7 @@
     wire.onmessage = ({ data }) => {
       alive.set(data.peer, Date.now());
       if (data.kind === 'alive') return;
-      if (data.kind === 'state' && Math.random() < set.lost) return;
+      if (data.kind === 'state' && (set.stopped || Math.random() < set.lost)) return;
       inTime(() => {
         if (left) return;
         if (data.kind === 'bye') return void (all.has(data.peer) && (([p]) => (all.delete(data.peer), say({ left: [p] })))([all.get(data.peer)]));

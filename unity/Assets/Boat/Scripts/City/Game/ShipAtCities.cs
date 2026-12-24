@@ -54,7 +54,8 @@ public class ShipAtCities : MonoBehaviour
             return;
         }
         Call(city);
-        if (!SlipLaid.On) Build(city, story);
+        if (SlipLaid.On) return;
+        Build(city, story);
         Special(city, story);
     }
 
@@ -66,8 +67,8 @@ public class ShipAtCities : MonoBehaviour
 
     void Special(CityScene city, ShipStory story)
     {
-        int now = CrewBook.Here.Yard is { } yard ? yard.paidAt.Count : -1, all = now < 0 ? 0 : CrewBook.Here.Yard.pieces.Length;
-        bool whole = paid >= 0 && paid < all && now == all, renamed = named != null && named != story.Name;
+        int now = CrewBook.Here.PiecesPaid;
+        bool whole = paid >= 0 && paid < now && CrewBook.Here.Yard is { Next: null }, renamed = named != null && named != story.Name;
         (paid, named) = (now, story.Name);
         if (!whole && !renamed || slip == null || WordsShown.Letters == null) return;
         var wright = new Person { town = new TalkTown { seed = 0, place = 0, voice = city.theme }, index = 0, name = "The wright" };

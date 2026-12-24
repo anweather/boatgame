@@ -75,6 +75,8 @@ public class Castaway : MonoBehaviour
     public bool GustDue { get; private set; }
     public double GustStrikes { get; private set; } = double.NaN;
     public Vector2 GustPlace { get; private set; }
+    public double SmallGust { get; private set; } = double.NaN;
+    public Vector2 SmallGustPlace { get; private set; }
     public float SignFrom { get; private set; } = -1f;
     public float StruckFrom { get; private set; } = -1f;
     public float MastBrokeFrom { get; private set; } = -1f;
@@ -190,6 +192,7 @@ public class Castaway : MonoBehaviour
     {
         var sky = theSky.InScene;
         if (sky == null || plan == null) return;
+        if (Keeper) FirstDay(sky);
         home ??= IslandPlan.Home(seed);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         float dock = !LandFaces.Gone(raft) ? (new Vector2(raft.transform.position.x, raft.transform.position.z) - home.DockHead).magnitude : -1f;
@@ -213,6 +216,7 @@ public class Castaway : MonoBehaviour
                 Debug.Log(string.Format(inv, "GUST the warning sign at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head: the gust strikes at {2:0.00} s", GameClock.World, dock, GustStrikes));
             }
         }
+        TellsOfTheGust(dock);
         bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
         if (!LandFaces.Gone(raft) && blowing && !gustSaid && GameClock.World >= GustStrikes)
         {
@@ -241,7 +245,25 @@ public class Castaway : MonoBehaviour
         sky.gustStrikes = GustStrikes;
         sky.gustPlace = GustPlace;
         sky.gustStrength = GustStrength;
+        sky.smallGust = SmallGust;
+        sky.smallGustPlace = SmallGustPlace;
         sky.gustLeaves = GustLeaves;
+    }
+
+    public const float UnderWayFrom = 15f;
+
+    bool UnderWay => Done && !LandFaces.Gone(raft) && !raft.Stowed && (raft.transform.position - Site).sqrMagnitude > UnderWayFrom * UnderWayFrom;
+
+    void FirstDay(Sky sky)
+    {
+        if (Sky.FirstDayWaiting && FirstDayWaits.Holds(GameClock.World, sky.HourShift, UnderWay))
+        {
+            sky.DayWaits = FirstDayWaits.Waits(GameClock.World, Pace.Settings.startHour, Pace.Settings.DaySeconds);
+            return;
+        }
+        if (!Sky.FirstDayWaiting || sky.HourShift != 0f && sky.DayWaits == 0f) return;
+        sky.HourShift += FirstDayWaits.Laid(sky.DayWaits);
+        sky.DayWaits = 0f;
     }
 
     string Landed()
@@ -263,10 +285,26 @@ public class Castaway : MonoBehaviour
         GustPlace = place;
     }
 
+    void TellsOfTheGust(float dock)
+    {
+        if (!Sky.SquallWarns || !GustDue || !Breezing || !Done || !double.IsNaN(SmallGust) || LandFaces.Gone(raft) || raft.Stowed || !Keeper || !SquallSigns.GustComes(dock)) return;
+        var going = raft.Body.linearVelocity;
+        SmallGust = GameClock.World + SquallSigns.GustWarns;
+        SmallGustPlace = new Vector2(raft.transform.position.x + going.x * SquallSigns.GustWarns, raft.transform.position.z + going.z * SquallSigns.GustWarns);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GUST a small one first: the raft {0:0.0} m from the dock's head, it passes at {1:0.00} s", dock, SmallGust));
+    }
+
+    public void SmallGustFollow(double passes, Vector2 place)
+    {
+        if (!Begun) return;
+        SmallGust = passes;
+        SmallGustPlace = place;
+    }
+
     public void SkipTheGust()
     {
         GustDue = false;
-        GustStrikes = double.NaN;
+        GustStrikes = SmallGust = double.NaN;
         if (LandFaces.Gone(raft) || raft.remote) return;
         if (raft.MastBroken) raft.StepMast();
         raft.Spare(true);
@@ -581,6 +619,7 @@ public class Castaway : MonoBehaviour
         GustDue = Breezing && !saved.gusted;
         GustStrikes = saved.gustHad ? saved.gustAt : double.NaN;
         GustPlace = saved.gustPlace;
+        SmallGust = double.NaN;
         gustSaid = gustTook = saved.gustHad && GameClock.World >= GustStrikes;
         Storm(saved.storm);
     }

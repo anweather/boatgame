@@ -92,7 +92,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
         if (lamps.Count == 0) return;
         var hung = HomeVillageLamps.Hang(drawn, lamps.ConvertAll(l => (transform.TransformPoint(l.at), l.wide)));
         hung.within = within;
-        hung.lit = () => Lit(hour());
+        hung.litBy = () => Lit(hour());
     }
 
     void Tie(Vector3 lamp)

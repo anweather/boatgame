@@ -303,7 +303,7 @@ public partial class Village
             fireAt[slot] = new Vector4(p.x, p.y, p.z, best != null ? Torches.Size * best.Bright : 0f);
             int held = FireLights.FirstTorch + slot - fires.Count;
             if (held >= FireLights.FirstTorch + FireLights.TorchSlots) continue;
-            if (best != null) FireLights.Hold(held, p, TorchReach, TorchLight, best.Flame * TorchBright);
+            if (best != null && !DarkPlaces.Now.here) FireLights.Hold(held, p, TorchReach, TorchLight, best.Flame * TorchBright);
             else FireLights.Drop(held);
         }
         var away = FireLooks.Far;

@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
 
-// Rock, cut and uncut, as paintings (docs/design/studies/city-from-ground/painted/): stones laid in courses, each its own tone, dark between (Coursed, for any wall); the bird cliffs' white blocks with their dark quoins gone grey and streaked; flags of a street in their own shapes; and the cliff itself in its beds, one drawing for every tone it is laid in (Bedded), so the joints and beds run on from bare rock into white, and the white drifts over the bare and the bare shows through the white on both sides of a line.
+// Rock, cut and uncut, as paintings (docs/design/studies/city-from-ground/painted/): stones laid in courses, each its own tone, dark between (Coursed, for any wall); the bird cliffs' blocks, cut from the cliff and limed thin, with their dark quoins; flags of a street in their own shapes; and bare rock as one sees it with a hand on it (Close): its thin beds in relief, lit from over, cracks that meet, grit, rust and lichen.
 public static class RockPaint
 {
-    public const float Across = 10.24f, BlocksHigh = 2.88f, BedAcross = 20.48f, BedHigh = 10.24f, FlagRun = 0.78f, FlagsWide = 3.8f;
-    public const int Blocks = 8, FlagRows = 12, FlagsAcross = 4, Beds = 7, Joints = 9;
+    public const float Across = 10.24f, BlocksHigh = 2.88f, BedAcross = 20.48f, BedHigh = 5.12f, FlagRun = 0.78f, FlagsWide = 3.8f;
+    public const int Blocks = 8, FlagRows = 12, FlagsAcross = 4;
 
     public static readonly KitLaying Walled = new(Across, BlocksHigh, 32);
 
@@ -41,19 +41,30 @@ public static class RockPaint
 
     static string Bird(string name) => CityLooks.In("birdmount", name);
 
+    public static Color Cliff
+    {
+        get
+        {
+            var c = Of(CityLooks.CliffBare);
+            float grey = 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
+            return new Color(Mathf.Lerp(c.r, grey, 0.6f) * 0.96f, Mathf.Lerp(c.g, grey, 0.6f) * 0.965f, Mathf.Lerp(c.b, grey, 0.6f) * 0.97f, 1f);
+        }
+    }
+
     public static KitPainting WhiteBlocks(string name)
     {
         var tones = new Lazy<Color[]>(() =>
         {
-            Color white = Of(Bird("guano")), streak = Of(CityLooks.CliffStreak), bare = Of(CityLooks.CliffBare);
-            return new[] { white, Times(white, 0.96f), white, streak, white, Times(white, 0.92f), Color.Lerp(white, bare, 0.35f), white };
+            Color white = Of(Bird("guano")), bare = Cliff;
+            Color Limed(float much, float by) => Times(Color.Lerp(bare, white, much), by);
+            return new[] { Limed(0.55f, 1f), Limed(0.4f, 1f), Limed(0.7f, 1f), Limed(0.5f, 0.94f), Limed(0.62f, 1f), Limed(0.3f, 1f), Limed(0.55f, 1.03f), Limed(0.45f, 0.97f) };
         });
         var deep = new Lazy<Color>(() => Times(Of(CityLooks.CliffDeep), 0.7f));
         return new KitPainting(name, 2048, 512, (u, v) =>
         {
             var c = Coursed(u, v, tones.Value, deep.Value, Blocks, 14, BlocksHigh, Across, 9851);
             float run = Weave(u, v, 120, 2, 9852), broad = Weave(u, v, 17, 3, 9853);
-            return Color.Lerp(c, tones.Value[3], 0.5f * Ease(0.62f, 0.86f, 0.7f * run + 0.3f * broad));
+            return Color.Lerp(c, tones.Value[2], 0.6f * Ease(0.62f, 0.86f, 0.7f * run + 0.3f * broad));
         }, laying: Walled);
     }
 
@@ -76,30 +87,63 @@ public static class RockPaint
         });
     }
 
-    public static KitPainting Bedded(string name, string look, float stain)
+    public static KitPainting Close(string name)
     {
-        var tones = new Lazy<Color[]>(() => new[] { Of(look), Of(CityLooks.CliffDeep), Of(CityLooks.CliffStreak), Of(CityLooks.CliffBare), Of(Bird("guano")) });
-        bool white = look == Bird("guano") || look == CityLooks.CliffStreak;
+        const float across = BedAcross, up = BedHigh;
+        static (float edge, float own, float lean) Broken(float u, float v, float cell, float flat, int salt)
+        {
+            int around = Mathf.RoundToInt(across / cell), high = Mathf.RoundToInt(up / (cell * flat));
+            float x = u * around, y = v * high, first = 9f, second = 9f, own = 0f, lean = 0f;
+            int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);
+            for (int j = -1; j <= 1; j++)
+                for (int i = -1; i <= 1; i++)
+                {
+                    int a = Wrapped(ix + i, around), b = Wrapped(iy + j, high);
+                    float dx = ix + i + 0.1f + 0.8f * U(a, b, salt) - x, dy = (iy + j + 0.1f + 0.8f * U(a, b, salt + 1) - y) * flat * 1.6f, d = Mathf.Abs(dx) + Mathf.Abs(dy) + 0.35f * Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d < first) (second, first, own, lean) = (first, d, U(a, b, salt + 2), dx * (U(a, b, salt + 3) - 0.5f) + dy * (0.2f + 0.8f * U(a, b, salt + 4)));
+                    else if (d < second) second = d;
+                }
+            return ((second - first) * cell, own, lean);
+        }
+        static float Raised(float u, float v) => 0.5f * Weave(u, v, 110, 34, 9873) + 0.4f * Weave(u, v, 290, 90, 9874) + 0.3f * Weave(u, v, 700, 200, 9875);
+        const int beds = 9;
+        static float Edge(int k) => k + 0.7f * (U(Wrapped(k, beds), 1, 9901) - 0.5f);
+        static (float high, float low, float top, float left, float right, float own, int bed) Laid(float u, float v)
+        {
+            float y = v * beds + 0.34f * (Weave(u, v, 17, 5, 9902) - 0.5f) + 0.1f * (Weave(u, v, 97, 31, 9903) - 0.5f);
+            int bed = Mathf.FloorToInt(y);
+            if (y < Edge(bed)) bed--;
+            else if (y >= Edge(bed + 1)) bed++;
+            int b = Wrapped(bed, beds), count = 7 + (int)(9f * U(b, 2, 9901));
+            float each = across / count, x = u * count + 0.09f * (Weave(u, v, 70, 40, 9904) - 0.5f) / each * 2f + (U(b, 3, 9901) - 0.5f) * 0.3f * (y - bed);
+            int block = Mathf.FloorToInt(x);
+            float Side(int k) => k + 0.6f * (U(b, Wrapped(k, count), 9905) - 0.5f);
+            if (x < Side(block)) block--;
+            else if (x >= Side(block + 1)) block++;
+            float own = U(b, Wrapped(block, count), 9906);
+            return (Proud(b, own), (y - Edge(bed)) * up / beds, (Edge(bed + 1) - y) * up / beds, (x - Side(block)) * each, (Side(block + 1) - x) * each, own, b);
+        }
+        static float Proud(int b, float own) => 0.7f * U(b, 4, 9901) + 0.3f * own;
         Color At(float u, float v)
         {
-            var t = tones.Value;
-            float broad = Weave(u, v, 7, 5, 9871), patch = Weave(u, v, 37, 19, 9872), fine = Weave(u, v, 280, 150, 9873), grain = Weave(u, v, 60, 240, 9874);
-            float y = v * Beds + 0.9f * (broad - 0.5f) + 0.2f * (patch - 0.5f);
-            int bed = Mathf.FloorToInt(y), own = Wrapped(bed, Beds);
-            float f = y - bed, x = u * Joints + U(own, 1, 9875) * 5f + 0.7f * (Weave(u, v, 29, 23, 9876) - 0.5f) + (U(own, 3, 9875) - 0.5f) * f;
-            int joint = Mathf.FloorToInt(x);
-            float g = x - joint, cut = (0.5f + 0.3f * U(own, Wrapped(joint, Joints), 9877)), beside = Mathf.Min(g, 1f - g) * BedAcross / Joints, second = Mathf.Abs(g - cut) * BedAcross / Joints;
-            float low = f * BedHigh / Beds, top = (1f - f) * BedHigh / Beds, half = Mathf.Abs(f - 0.36f - 0.2f * U(own, 2, 9875)) * BedHigh / Beds;
-            var c = Times(t[0], (0.9f + 0.18f * U(own, Wrapped(joint, Joints), 9878)) * (0.86f + 0.18f * patch + 0.05f * fine + 0.04f * grain));
-            float drift = 0.55f * Weave(u, v, 13, 9, 9882) + 0.3f * Weave(u, v, 31, 27, 9883) + 0.15f * patch, bared = white ? Ease(0.42f, 0.3f, drift) : 0f, whitened = white ? 0f : Ease(0.56f, 0.68f, drift);
-            c = Color.Lerp(c, Times(t[3], 0.95f), 0.7f * bared);
-            c = Color.Lerp(c, t[4], 0.6f * whitened * Mathf.Min(1f, 3f * stain));
-            float run = Weave(u, v, 190, 3, 9879);
-            c = Color.Lerp(c, t[2], stain * Ease(0.6f, 0.85f, 0.75f * run + 0.25f * broad));
-            c = Times(c, 1f + 0.1f * Ease(0.16f, 0.03f, top) - 0.24f * Ease(0.3f, 0.03f, low));
-            float crack = Mathf.Max(Ease(0.05f, 0.015f, low), Mathf.Max(0.6f * Ease(0.03f, 0.008f, beside) * Ease(0.42f, 0.56f, Weave(u, v, 21, 9, 9880)), Mathf.Max(0.5f * Ease(0.022f, 0.008f, second) * Ease(0.4f, 0.6f, patch), 0.45f * Ease(0.03f, 0.01f, half) * Ease(0.45f, 0.62f, broad))));
-            return Color.Lerp(c, Times(t[1], 0.6f), 0.6f * crack);
+            var stone = Cliff;
+            var at = Laid(u, v);
+            var over = Laid(u, Mathf.Repeat(v + (at.top + 0.03f) / up, 1f));
+            float shadow = 0.12f * Mathf.Max(0f, over.high - at.high), broad = Weave(u, v, 6, 3, 9876), patch = Weave(u, v, 52, 15, 9877), grit = Weave(u, v, 1000, 256, 9878);
+            float bx = u + 0.004f * (Weave(u, v, 80, 24, 9870) - 0.5f), by = v + 0.022f * (Weave(u, v, 60, 20, 9871) - 0.5f);
+            var small = Broken(bx, by, 0.36f, 0.6f, 9891);
+            var chip = Broken(bx, by, 0.11f, 0.7f, 9893);
+            float here = Raised(u, v), higher = Raised(u, Mathf.Repeat(v + 0.016f / up, 1f)), beside = Raised(Mathf.Repeat(u + 0.016f / across, 1f), v);
+            float thin = Weave(u, by, 12, 74, 9879), lit = Mathf.Clamp(1f + 0.6f * (here - higher) + 0.3f * (here - beside) - 0.34f * small.lean - 0.2f * chip.lean + 0.12f * (at.own - 0.5f), 0.5f, 1.45f);
+            var c = Times(stone, (0.74f + 0.1f * broad + 0.12f * patch + 0.16f * grit + 0.09f * thin + 0.2f * U(at.bed, 5, 9901) + 0.07f * small.own) * lit);
+            float side = Mathf.Min(at.left, at.right), rough = 0.6f + 0.8f * patch;
+            float parts = Ease(0.3f, 0.65f, Weave(u, v, 14, 9, 9907)), opens = Ease(0.42f, 0.62f, Weave(u, v, 34, 11, 9908));
+            float dark = Mathf.Max((0.2f + 0.6f * parts) * Ease(0.03f + 1.1f * shadow, 0.004f, at.top * rough), Mathf.Max(0.5f * opens * Ease(0.028f * rough, 0.004f, side), 0.3f * parts * Ease(0.05f, 0.005f, at.low)));
+            c = Times(c, (1f - 0.72f * dark) * (1f + 0.18f * parts * Ease(0.07f, 0.045f, at.low) * Ease(0.03f, 0.05f, at.low)));
+            float rust = Ease(0.62f, 0.85f, Weave(u, v, 24, 5, 9885)) * Ease(0.4f, 0.65f, patch), lichen = Ease(0.68f, 0.82f, 0.7f * Weave(u, v, 210, 60, 9886) + 0.3f * grit) * Ease(0.45f, 0.7f, Weave(u, v, 17, 5, 9887));
+            c = Color.Lerp(c, new Color(c.r * 1.02f, c.g * 0.94f, c.b * 0.84f, 1f), 0.4f * rust);
+            return Color.Lerp(c, new Color(stone.r * 1.16f, stone.g * 1.19f, stone.b * 1.1f, 1f), 0.4f * lichen);
         }
-        return new KitPainting(name, 2048, 1024, At, KitPainting.MetredTo, like: look);
+        return new KitPainting(name, 2048, 512, At);
     }
 }

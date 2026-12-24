@@ -129,6 +129,7 @@ public sealed class BoatRig
         sailOwed += GameClock.Step;
         bool shape = SailSeen();
         if (shape) Sails.Shape(0, boat.Sail, Main, sailOwed);
+        sheets.ShowTuck();
         flag.Show(Main.pennant);
         FollowRigs(shape ? sailOwed : -1f);
         if (shape) sailOwed = 0f;
@@ -296,6 +297,7 @@ public sealed class BoatRig
         Main.pennant = new GameObject("Pennant").transform;
         Main.pennant.SetParent(Main.rig, false);
         Main.pennant.localPosition = new Vector3(0f, high, 0f);
+        this.flag.HangRibbon(Main.rig, Design.depth * 0.5f);
         float flag = Mathf.Clamp(Design.sailHeight * 0.18f, 0.2f, 0.8f);
         BoatLook.Part(Main.pennant, "Cloth", boat.sailMaterial, new Vector3(0f, 0f, flag * 0.5f), new Vector3(0.015f, flag * 0.2f, flag));
     }

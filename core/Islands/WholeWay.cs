@@ -25,6 +25,7 @@ public sealed class WholeWay
     public bool keeps;
     public double world, sails = double.PositiveInfinity, stills = double.PositiveInfinity;
     public int landings, singers;
+    public float atSea = AtSea;
     public Func<int, bool> comes = _ => true;
 
     readonly Vector3 pierAt;
@@ -69,6 +70,13 @@ public sealed class WholeWay
         Asks();
     }
 
+    public void ComesDownFrom(Func<int, LiveNow> stood, Func<Vector2, Vector2, IReadOnlyList<Vector2>> way)
+    {
+        told.GoDown(world, singers);
+        ground.down = AshoreWay.Down(HomeVillageLaid.PlanOf(IslandPlan.Home(seed)), stood, way, ground.beach);
+        nextHand = world + Enumerable.Range(0, CarryPlan.Everybody).Max(i => AboardAlive.DownMetres(i, ground) / PeopleCarried.Pace(i)) + 6.0;
+    }
+
     void Asks()
     {
         for (int h = 0; h < CarryPlan.Households.Length; h++)
@@ -92,8 +100,8 @@ public sealed class WholeWay
         var off = new Vector3(centre.x + anchors.x, -ShipPlan.Waterline, centre.y + anchors.y);
         if (into < 0f) return new ShipNow { there = true, at = pierAt, turn = pierTurn };
         var gate = new Vector3(centre.x - 900f, -ShipPlan.Waterline, centre.y + EveningDoorIsle.SeawayNorth);
-        if (into < AtSea) return new ShipNow { there = true, at = Vector3.Lerp(pierAt, gate, into / AtSea), turn = Quaternion.Euler(2f * Mathf.Sin(into), 90f, 5f * Mathf.Sin(into * 0.8f) * Mathf.Clamp01(into / 20f) * Mathf.Clamp01((AtSea - into) / 20f)) };
-        float u = Mathf.Clamp01((into - AtSea) / ThroughTheArch), turned = Mathf.SmoothStep(90f, lies, (u - 0.8f) / 0.2f);
+        if (into < atSea) return new ShipNow { there = true, at = Vector3.Lerp(pierAt, gate, into / atSea), turn = Quaternion.Euler(2f * Mathf.Sin(into), 90f, 5f * Mathf.Sin(into * 0.8f) * Mathf.Clamp01(into / 20f) * Mathf.Clamp01((AtSea - into) / 20f)) };
+        float u = Mathf.Clamp01((into - atSea) / ThroughTheArch), turned = Mathf.SmoothStep(90f, lies, (u - 0.8f) / 0.2f);
         var at = Vector3.Lerp(gate, new Vector3(off.x, off.y, gate.z), u);
         at.z = Mathf.Lerp(gate.z, off.z, Mathf.SmoothStep(0f, 1f, (u - 0.7f) / 0.3f));
         if (u >= 1f && double.IsInfinity(stills)) stills = world;
@@ -118,6 +126,7 @@ public sealed class WholeWay
         var s = new CarrySeen
         {
             world = world, hour = HourNow, day = (int)(world / Day), gangway = atThePier ? gangway : 0, raisedTo = new List<int>(), land = still ? land : default, newHome = true, singers = singers,
+            toTheBeach = i => AboardAlive.DownMetres(i, ground),
             toTheGangway = i => alive.GangwayMetres(i, ground), toTheirPlace = i => alive.DeckMetres(i, gangway, told.now), toTheSide = i => alive.DeckMetres(i, told.land.side, told.now), toTheShore = i => alive.ShoreSeconds(i, told, ship, ground),
         };
         var foot = ship.World(AboardAlive.Outside(land.there ? land.side : 1));
@@ -174,7 +183,7 @@ public sealed class WholeWay
         (told.sailedOn, told.gathered) = ((int)(world / Day) - 1, world - 1000.0);
         told.BeginsAgain();
         hands.Clear();
-        sails = world - AtSea - ThroughTheArch + seconds;
+        sails = world - atSea - ThroughTheArch + seconds;
     }
 
     public void SavedAndLoaded()

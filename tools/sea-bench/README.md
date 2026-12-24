@@ -25,8 +25,13 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `--foam-step` (0.1 s), the waves running. `--foam held` lays it as the golden views do: 90 steps on a sea standing still,
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
 - `--fog <0 to 1>` holds the fog's look (`Sky.FogLook`) whatever the weather: up to 0.15 it hides nothing the clear air does not, 0.2 hides an island past 2 to 3 km, 0.4 past 550 m, 1 past 40 m.
+- `--isles home+forest+wreck+<key>` lays true islands, as their far shapes, where they stand. `--gust <seconds>` (with `--breeze 1`) is the first trip's squall, so long after it strikes (less than nought: before).
+- `BENCH_AS_PLAYED=1` gives the weather a new world has: its fair start, and its fogs as often as in the game. The sky and ashore benches take it too. So they do `BENCH_MOON_START=6.5` (a new game's moon; without it the moon of before, `MoonStart`), `BENCH_CLOUD_GLOW=0`
+  (a covered night as black as it was) and `BENCH_USED_TO_THE_DARK=0` (an eye fresh from the light; without it half a minute in the dark, `NightClouds`).
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
+- `--storm-sea` is `-storm-on-the-sea` (the films take `SEA_BENCH_STORM_SEA=1`). `--weather ruin=30@90` stands the storm that ruins the village so far off on that bearing.
+  A key or a frame of a film may say its own `weather`, so a held storm comes nearer.
 - `--land <folder>` draws an island in the same picture (`land.hlsl`), solid under and over the water: the folder is what
   `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
   and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
@@ -39,6 +44,9 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
+- `--dark-nights 0` is the night as the game has it, `1` with `-dark-nights`: the small picture of the sky with its stars as the game draws them, the evening's light on the shade, and with 1 the share `DarkNights.Kept` keeps.
+  `--torch 0.35,-0.1,0.6` holds a village torch so far right, up and ahead of the eye: its light on the ground by the game's own `FireLight.hlsl`, and the eye's giving way to it (`Sky.FireDims`); its flame is not drawn.
+  `night-views.mjs <folder> [--only deck,beach] [--lights dark,half,full,noon] [--which 0,1,third]` draws `night-views.txt` and prints each picture's mean; `third` is the sheet of #1539's third column, the sky's light alone at 0.09. Three at a time, about 25 s a picture.
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
 - `--craft <views.json>#<name>` puts the crew's own raft or ship on this sea by the kit's shader (`../kit-bench/craft.mjs`), her eye, hour and weather from the view; the sea is kept out of the ship's hull. Her sails and people are the kit bench's stand-ins.

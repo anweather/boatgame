@@ -25,6 +25,7 @@ public sealed class LivingCity : ILivingPlace
     public float Reach { get; }
     public float Hour { get; set; }
     public float RainWithin { get; set; } = float.PositiveInfinity;
+    public bool OwnBeasts => false;
     public IReadOnlyList<LivingThing> Things => things;
     public IReadOnlyList<CrowdFigure> Seen => seen;
     public IReadOnlyList<Person> Workers => crowd.folk.people.FindAll(p => p.work != null);

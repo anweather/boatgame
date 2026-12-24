@@ -1,0 +1,20 @@
+// The light of the first ten minutes: a day is twenty minutes and begins at seven, so the sun stands where the cay's ten pictures have it at each hour. The hours are the walk's own three (noon, a low sun, dusk) laid out anew over the day; no light is made up here.
+export const Begins = 7, HoursAMinute = 1.2;
+const Marks = [[7, 0], [10.4, 0.5], [14.4, 1], [17.6, 1.5], [19.4, 2]], Steps = 0.1;
+
+export const hourOf = (seconds) => Math.min(19.4, Begins + Math.floor(((seconds / 60) * HoursAMinute) / Steps) * Steps);
+
+export function atHour(hour) {
+  const i = Math.max(1, Marks.findIndex(([h]) => h >= hour)), [a, s] = Marks[i - 1], [b, t] = Marks[i];
+  return s + ((hour - a) / (b - a)) * (t - s);
+}
+
+export function dayOf(facts) {
+  const { noon, low, dusk } = facts.hours, warm = (h, by) => h.sunLight.map((v, k) => v * by[k]);
+  facts.hours = {
+    noon: { ...low, sunHigh: 9, sunFrom: 88, sunLight: warm(low, [0.8, 0.66, 0.5]), lit: 0 },
+    low: { ...noon, sunHigh: 44, sunFrom: 132 },
+    dusk: { ...noon, sunHigh: 50, sunFrom: 226 },
+    after: [{ ...low, sunHigh: 10, sunFrom: 258, at: 1.5, lit: 0.6 }, { ...dusk, sunHigh: 2.5, sunFrom: 268, at: 2 }],
+  };
+}

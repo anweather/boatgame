@@ -4,12 +4,14 @@ public sealed class ShipCity
     public readonly int place;
     public readonly string[] goods, fish;
     public readonly YardOffer offer;
+    public readonly UnityEngine.Vector2 at;
 
-    public ShipCity(int place, string[] goods, string[] fish, YardOffer offer = null)
+    public ShipCity(int place, string[] goods, string[] fish, YardOffer offer = null, UnityEngine.Vector2 at = default)
     {
         this.place = place;
         this.goods = goods ?? System.Array.Empty<string>();
         this.fish = fish ?? System.Array.Empty<string>();
+        this.at = at;
         this.offer = offer ?? YardOffers.Builder;
     }
 }

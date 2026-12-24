@@ -1,9 +1,11 @@
-// The sail's cloth as drawn, in plain sums (R28, from Boat's ShapeSail): a grid of points across and up the sail, bellied full by the wind's push, hanging in folds slack, rippling while it shivers, a square sail held off its mast when aback; between its seams each cloth panel bellies a little on its own (PanelBulge), the canvas's bolts along a square sail and a mat's strips across a fore-and-aft one. Each row hung by a Hang (its height, width and offset before the mast; C181): a square sail before its mast and yard, flat on it aback, a ship's from her topsail yard down tapering, its foot drawn up in the middle over the eye at her wheel (FootArch); and the brace drawn held short of the shrouds (Braced, YardTurn).
+// The sail's cloth as drawn, in plain sums (R28, from Boat's ShapeSail): a grid of points across and up the sail, bellied full by the wind's push, hanging in folds slack, rippling while it shivers, a square sail held off its mast when aback; between its seams each cloth panel bellies a little on its own (PanelBulge), the canvas's bolts along a square sail and a mat's strips across a fore-and-aft one. Each row hung by a Hang (its height, width and offset before the mast; C181): a square sail before its mast and yard, flat on it aback, a ship's from her topsail yard down tapering, its foot drawn up in the middle over the eye at her wheel (FootArch); the brace drawn held short of the shrouds (Braced, YardTurn); and a raft's square sail tucked up at the middle of its foot by a line from the yard (Hang.tuck, -sail-tucked), as a crew does to see ahead under it, the clews staying where the sheets hold them.
 using UnityEngine;
 
 public static class SailShape
 {
     public const int Across = 24, Up = 18;
+    public const string TuckedFlag = "-sail-tucked";
+    public const float TuckedUp = 1.7f, TuckPleats = 0.045f;
     public const float PanelBulge = 0.012f, Belly = 0.22f;
 
     public static int Points => (Across + 1) * (Up + 1);
@@ -19,7 +21,7 @@ public static class SailShape
     public sealed class Hang
     {
         public readonly float[] y = new float[Up + 1], wide = new float[Up + 1], clear = new float[Up + 1];
-        public float luff, back = float.PositiveInfinity, arch;
+        public float luff, back = float.PositiveInfinity, arch, tuck;
 
         public float Widest
         {
@@ -149,6 +151,12 @@ public static class SailShape
                     x *= Mathf.Clamp01(off * 2.4f) * (0.6f + 0.4f * off);
                 }
                 if (square && clear != 0f) x = ahead * Mathf.Max(ahead * x, -hang.back);
+                if (square && hang.tuck > 0f)
+                {
+                    float off = 2f * u - 1f, tucked = (1f - off * off) * (1f - v) * Mathf.Sqrt(1f - v);
+                    lift += hang.tuck * tucked;
+                    x += ahead * TuckPleats * hang.tuck * tucked * (1f + Mathf.Sin(u * Across * Mathf.PI * 0.5f));
+                }
                 points[j * (Across + 1) + i] = new Vector3(x + clear, hang.y[j] - droop + lift, -hang.luff - rowWide * along * drawn);
             }
         }

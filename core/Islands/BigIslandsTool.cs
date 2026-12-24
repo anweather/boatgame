@@ -17,6 +17,8 @@ public static class BigIslandsTool
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+    const int GorgeOfWorldOne = 537460770;
+
     static string Walls()
     {
         for (var d = new DirectoryInfo(Environment.GetEnvironmentVariable("BOAT_ROOT") ?? AppContext.BaseDirectory); d != null; d = d.Parent)
@@ -66,7 +68,8 @@ public static class BigIslandsTool
         var home = IslandWorld.Current.Home(seed).centre;
         foreach (var g in all.GroupBy(p => p.recipe.scale).OrderBy(g => g.Key))
             Console.WriteLine(string.Format(Inv, "{0}: {1}, radius {2:0} to {3:0}, middle {4:0}", g.Key, g.Count(), g.Min(p => p.recipe.radius), g.Max(p => p.recipe.radius), g.OrderBy(p => p.recipe.radius).ElementAt(g.Count() / 2).recipe.radius));
-        var places = new List<(string name, Vector2 at)> { ("home", home), ("door", EveningDoorPlace.Centre) };
+        var places = new List<(string name, Vector2 at)> { ("home", home), ("near isle", IslandPlan.NearIsleCentre), ("door", EveningDoorPlace.Centre) };
+        foreach (var p in all.Where(p => seed == 1 && p.key == GorgeOfWorldOne)) places.Add(("gorge", p.centre));
         foreach (var p in all.Where(p => sites.cityKeys.Contains(p.key))) places.Add(("city " + sites.ThemeOf(p.key).id, p.centre));
         foreach (var p in all.Where(p => p.key == sites.dinosaurKey)) places.Add(("dinosaurs", p.centre));
         foreach (var (name, at) in places) Console.WriteLine(string.Format(Inv, "{0} at {1:0} {2:0}, {3:0.0} km from home", name, at.x, at.y, World.Distance(at, home) / 1000f));
@@ -146,10 +149,34 @@ public static class BigIslandsTool
         }
         Console.WriteLine(string.Format(Inv, "  in all {0:0.0} s; grid {1} x {1} at {2:0.00} m; {3} plants, {4} with a stem, {5:0.0} M triangles whole and {6:0.0} M far", whole, island.n, island.step, pieces.Count, pieces.Count(x => x.stem > 0f), near / 1e6, far / 1e6));
         Console.WriteLine("  print " + PrintOf(pieces));
+        if (island.Of<IslandPlantsStep.Made>().planting?.squares is { } squares) Low(squares, plan);
         foreach (var g in pieces.GroupBy(x => x.kind).OrderByDescending(g => g.Count()).Take(held ? 12 : 0)) Console.WriteLine("    " + g.Key + " " + g.Count());
         if (held) Held(island, plan, source);
         GC.KeepAlive(island);
         return 0;
+    }
+
+    static void Low(PlantSquares squares, IslandPlan plan)
+    {
+        var clock = Stopwatch.StartNew();
+        var by = new Dictionary<IslandPlant, int>();
+        int across = squares.Across, all = 0, asked = 0, dearest = 0;
+        double worst = 0, sum = 0;
+        for (int k = 0; k < across * across; k += 7)
+        {
+            clock.Restart();
+            var low = squares.Low(k % across - across / 2, k / across - across / 2);
+            double took = clock.Elapsed.TotalSeconds;
+            if (low.Count == 0) continue;
+            asked++;
+            all += low.Count;
+            sum += took;
+            worst = Math.Max(worst, took);
+            dearest = Math.Max(dearest, low.Count);
+            foreach (var p in low) by[p.kind] = (by.TryGetValue(p.kind, out int n) ? n : 0) + 1;
+        }
+        Console.WriteLine(string.Format(Inv, "  the low plants, every seventh square: {0} squares, {1} plants (the most in one {2}), {3:0.000} s each on one core, {4:0.000} the dearest", asked, all, dearest, sum / Math.Max(1, asked), worst));
+        Console.WriteLine("    " + string.Join(", ", by.OrderByDescending(b => b.Value).Take(8).Select(b => b.Key + " " + b.Value)));
     }
 
     static string PrintOf(List<PlantedPiece> pieces)

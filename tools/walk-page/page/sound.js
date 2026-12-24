@@ -143,11 +143,11 @@ export class Ears {
     }
   }
 
-  walk(feet, over, moved, runs, at = this.context.currentTime) {
+  walk(feet, over, moved, runs, on = null, at = this.context.currentTime) {
     this.walked += moved;
     if (this.walked < (runs ? 1.05 : 0.75)) return null;
     this.walked = 0;
-    const under = underfoot(this.town, this.shape, feet, over), s = this.town.sounds.find((f) => f.walks === under), clip = this.town.clips[s.clip], k = ++this.steps, half = clip.takes.length >> 1;
+    const under = on ?? underfoot(this.town, this.shape, feet, over), s = this.town.sounds.find((f) => f.walks === under), clip = this.town.clips[s.clip], k = ++this.steps, half = clip.takes.length >> 1;
     const h = { key: `step ${k}`, clip: s.clip, at: [feet[0], feet[1], feet[2]], dull: 0, wet: 0.08 + 0.12 * capOver(this.shape, feet), stroke: true, take: (k & 1) * half + Math.floor(unit(this.town.seed, 7, k, 6) * half), start: 0, pitch: 0.94 + 0.12 * unit(this.town.seed, 7, k, 7), loud: s.level * (runs ? 1.2 : 1) * (0.75 + 0.25 * unit(this.town.seed, 7, k, 8)) };
     this.playing.set(h.key, this.voice(h, { clock: 0 }, at));
     return under;
@@ -227,7 +227,7 @@ function listens() {
     const at = [...w.body.at], { yaw, t } = w.state;
     if (last && w.body.stands) {
       const moved = Math.hypot(at[0] - last.at[0], at[2] - last.at[2]), took = (performance.now() - last.when) / 1000;
-      if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4);
+      if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4, town.gorge?.underfoot(at));
     }
     last = { at, when: performance.now() };
     if (context.currentTime < next && next - context.currentTime < 1) return;

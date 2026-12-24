@@ -405,7 +405,7 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
   On a sheet it lies at half size when the sheet would stand over 8192 rows, and what finds no room is a swatch. A skin with no places (`Painted` false) is drawn as it was.
 - **There are:** ships' sides in four tones and their decks (`HullPaint`); street boards, casks, rope, lit panes (`StreetPaint`); boards, leaf roofs, tide
   posts, lime and mud walls, plait (`TidePaint`); lapped and stood boards, logs, slates, dry stone (`TimberPaint`); gills, tuff, scales, weave, laid rope,
-  a tree's crown (`GrownPaint`); blocks, flags, beds of rock (`RockPaint`). Pictured: `docs/design/studies/city-from-ground/painted/`.
+  a tree's crown (`GrownPaint`); blocks, flags, rock close to (`RockPaint`). A painting that needs a place's own plan is handed in by that place (`KitPaintings.Hand`): the bird cliffs' whole face, each metre once (`RookeryFacePaint`, `RookeryWall`; `docs/design/studies/bird-cliffs/`). A recipe may carry its own shape for the sea and far levels (`KitRecipe.afar`), laid as given. Pictured: `docs/design/studies/city-from-ground/painted/`.
 
 ## Underfoot: what feet and hands meet (plain C# in the core)
 

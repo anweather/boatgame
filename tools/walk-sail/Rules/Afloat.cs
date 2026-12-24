@@ -1,0 +1,263 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The raft under way as the page asks for her: the core's own boat (CoreBoat) on the core's own sea in the first trip's wind and gusts, stepped as the game steps her but half as often (she sails the same: asked.mjs), with up to four aboard; and the little that Unity's rigid bodies did and no plain file does: the ground under her logs, the posts she can lie against, the line that holds her until somebody takes the sheet, and the wind that turns once she has lain where it brought her (Lull). Run by .NET (Told) and, turned to JavaScript, by the page.
+public sealed class Afloat
+{
+    public sealed class Sailor : ICrew
+    {
+        public Vector3 Place { get; set; }
+        public bool HasTiller { get; set; }
+        public float Steer { get; set; }
+        public float Throttle => 0f;
+        public float OarPort { get; set; }
+        public float OarStarboard { get; set; }
+        public bool Bailing => false;
+        public float Anchoring => 0f;
+        public float High { get; set; } = BoatWeight.CrewHigh;
+    }
+
+    public const float Step = CoreBody.PhysicsStep * 2f, SheetRate = 30f;
+    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, PostStiff = 22f, PostEase = 6f;
+
+    public readonly CoreBoat boat;
+    public readonly SeaWaves waves = new SeaWaves();
+    public readonly WindGusts gusts = new WindGusts();
+    public readonly List<Vector3> posts = new List<Vector3>();
+    public System.Func<Vector2, float> bedAt;
+    public SeaWeather weather;
+    public const float ShoalFrom = 0.2f, ShoalTo = 3.2f, LeastSea = 0.15f;
+    public bool aground, touching;
+    public float gust = 1f;
+    public const int Asks = 2;
+    public int leg;
+    public double turnsFrom = -1.0;
+    public float share = 1f, lain, shoal = 1f;
+    public bool turned, ownSheet;
+    public float steerHeard, haulHeard;
+    public Vector2 cay, home;
+    Vector2 way;
+    readonly int seed;
+    readonly SeaWeather first;
+    int legLaid;
+
+    public Afloat(int seed, SeaWeather weather, double clock, Vector3 at, float yaw)
+    {
+        this.seed = seed;
+        this.weather = first = weather;
+        waves.Build(seed, weather);
+        waves.Advance(clock);
+        var sea = new OpenSea(waves) { strength = weather.windStrength, every = Asks };
+        boat = new CoreBoat(BoatDesign.Raft, sea, at, yaw) { time = clock };
+        boat.windAt = Wind;
+        boat.LayOnSea();
+        boat.step.Sail.set = 1f;
+        boat.step.Sail.SheetParted = true;
+    }
+
+    sealed class SkyTold : ISkyPlan
+    {
+        public Vector2 steering;
+        public Vector2 Steering(int seed) => steering;
+        public Vector2 ToTheVillage(int seed) => steering;
+        public LaneEnds Lane(int seed) => new LaneEnds(Vector2.zero, Vector2.zero, false);
+    }
+
+    public static Afloat Told(float[] t)
+    {
+        if (!SkyFaces.PlanFilled) SkyFaces.FillPlan(new SkyTold { steering = new Vector2(t[13], t[14]) });
+        return new Afloat((int)t[0], new SeaWeather { windStrength = t[1], gusts = t[2], windToward = new Vector2(t[3], t[4]), swellHeight = t[5], swellLength = t[6], swellToward = new Vector2(t[7], t[8]) }, t[9], new Vector3(t[10], 0f, t[11]), t[12]);
+    }
+
+    public Vector3 Wind(Vector3 at)
+    {
+        gusts.Set(seed, boat.time);
+        gust = gusts.At(at, weather.gusts);
+        return weather.Wind * (gust * share);
+    }
+
+    public Sailor Aboard(Vector3 place)
+    {
+        var s = new Sailor { Place = place };
+        boat.crew.Add(s);
+        return s;
+    }
+
+    public void Ashore(Sailor s) => boat.crew.Remove(s);
+
+    public void Tied(Vector3 post, float slack, bool byTheStern = false)
+    {
+        boat.step.tied = true;
+        boat.step.post = post;
+        boat.step.tieLength = slack;
+        boat.step.painterCleat = new Vector3(0f, 0.05f, boat.design.length * (byTheStern ? -0.48f : 0.42f));
+    }
+
+    public void TiedAt(float x, float z, float slack, bool byTheStern) => Tied(new Vector3(x, 1f, z), slack, byTheStern);
+
+    public void Post(float x, float z, float round) => posts.Add(new Vector3(x, z, round));
+
+    public float Fold => Breakers.FoldAt(weather.windStrength);
+
+    public void Whole()
+    {
+        if (boat.step.MastBroken) boat.step.StepMast(boat.design.sailArea);
+        boat.step.Sail.set = 1f;
+    }
+
+    public void Put(float x, float z, float yaw)
+    {
+        CastOff();
+        boat.body.position = new Vector3(x, 0f, z);
+        boat.body.rotation = Quaternion.Euler(0f, yaw, 0f);
+        boat.sea.AsksAnew();
+        boat.LayOnSea();
+    }
+
+    public void Lies(float cayX, float cayZ, float homeX, float homeZ)
+    {
+        cay = new Vector2(cayX, cayZ);
+        home = new Vector2(homeX, homeZ);
+    }
+
+    public void Told(int[] word, bool whole)
+    {
+        var step = boat.step;
+        int is_ = word[HerWord.Is];
+        step.Rudder.set = word[HerWord.Set] * 0.1f;
+        step.Rudder.angle = word[HerWord.Oar] * 0.1f;
+        steerHeard = word[HerWord.Steer] * 0.01f;
+        haulHeard = ownSheet ? 0f : word[HerWord.Haul] * 0.01f;
+        if (whole || !ownSheet) step.Sail.sheet = word[HerWord.Sheet] * 0.1f;
+        step.Sail.SheetParted = (is_ & HerWord.Sheeted) == 0;
+        bool noMast = (is_ & HerWord.NoMast) != 0;
+        if (noMast && !step.MastBroken) step.BreakMast();
+        else if (whole && !noMast) Whole();
+        if (whole) step.Sail.Show(word[HerWord.Boom] * 0.1f);
+        leg = word[HerWord.Leg];
+        turnsFrom = word[HerWord.Turns] < 0 ? -1.0 : word[HerWord.Turns] * 0.001;
+        if ((is_ & HerWord.Tied) == 0) CastOff();
+        else TiedAt(word[HerWord.Post] * 0.001f, word[HerWord.Post + 1] * 0.001f, word[HerWord.Slack] * 0.001f, (is_ & HerWord.ByTheStern) != 0);
+        if (whole) boat.sea.AsksAnew();
+    }
+
+    public float SeaAt(float x, float z)
+    {
+        var at = new Vector2(x, z);
+        float there = share * (bedAt != null ? Shelter(at) : 1f), here = share * shoal;
+        return waves.Sample(at, 4, there / here).height;
+    }
+
+    public void Begins(int way)
+    {
+        leg = way;
+        turnsFrom = -1.0;
+        Blows(way);
+    }
+
+    void Blows(int way)
+    {
+        legLaid = way;
+        weather = first;
+        if (way == 1) weather.windToward = -first.windToward;
+        waves.Build(seed, weather);
+        waves.Advance(boat.time);
+        boat.sea.AsksAnew();
+        turned = true;
+    }
+
+    public void Lingers(float dt)
+    {
+        if (turnsFrom >= 0.0) return;
+        var to = leg == 0 ? home : cay;
+        var at = boat.body.position;
+        var v = boat.body.velocity;
+        way += (new Vector2(v.x, v.z) - way) * (dt / Lull.Steadies);
+        lain = way.magnitude < Lull.Slow ? lain + dt : 0f;
+        if (!Lull.Begins(lain, boat.crew.Count > 0, new Vector2(at.x - to.x, at.z - to.y).magnitude)) return;
+        turnsFrom = boat.time;
+        lain = 0f;
+    }
+
+    void Weathers()
+    {
+        double since = boat.time - turnsFrom;
+        if (turnsFrom >= 0.0 && since >= Lull.Whole)
+        {
+            leg = 1 - leg;
+            turnsFrom = -1.0;
+        }
+        bool turning = turnsFrom >= 0.0;
+        share = turning ? Lull.Share(since) : 1f;
+        int blows = turning && Lull.Turned(since) ? 1 - leg : leg;
+        if (blows != legLaid) Blows(blows);
+        shoal = bedAt != null ? Shelter(new Vector2(boat.body.position.x, boat.body.position.z)) : 1f;
+        waves.Calm(share * shoal);
+    }
+
+    public void CastOff() => boat.step.tied = false;
+
+    public void Sheeted(float push, float dt)
+    {
+        var sail = boat.step.Sail;
+        sail.sheet = Mathf.Clamp(sail.sheet + push * SheetRate * dt, sail.minBoom, sail.maxBoom);
+    }
+
+    public void SheetTo(float wanted, float dt)
+    {
+        var sail = boat.step.Sail;
+        sail.sheet = Mathf.MoveTowards(sail.sheet, Mathf.Clamp(wanted, sail.minBoom, sail.maxBoom), SheetRate * 2f * dt);
+    }
+
+    public void Tick(float dt = Step)
+    {
+        aground = touching = false;
+        Weathers();
+        if (bedAt != null) Ground(dt);
+        if (posts.Count > 0) Posts();
+        boat.Tick(dt);
+    }
+
+    public float Shelter(Vector2 at) => Mathf.Lerp(LeastSea, 1f, (-bedAt(at) - ShoalFrom) / (ShoalTo - ShoalFrom));
+
+    Vector3 Corner(int i) => new Vector3((i % 3 - 1) * boat.design.beam * 0.48f, LogsLow, (i / 3 - 1) * boat.design.length * 0.5f);
+
+    void Ground(float dt)
+    {
+        var body = boat.body;
+        for (int i = 0; i < 9; i++)
+        {
+            var at = body.TransformPoint(Corner(i));
+            float deep = bedAt(new Vector2(at.x, at.z)) - at.y;
+            if (deep <= 0f) continue;
+            aground = true;
+            float share = body.Mass / 9f;
+            var v = body.GetPointVelocity(at);
+            float up = Mathf.Max(0f, share * (GroundStiff * 9.81f * deep - GroundEase * v.y));
+            var along = new Vector3(v.x, 0f, v.z);
+            float speed = along.magnitude;
+            var rub = speed > 1e-4f ? along * (-Mathf.Min(GroundRub * up, share * speed / dt * 0.5f) / speed) : Vector3.zero;
+            body.AddForceAtPosition(new Vector3(rub.x, up, rub.z), at);
+        }
+    }
+
+    void Posts()
+    {
+        var body = boat.body;
+        float wide = boat.design.beam * 0.5f, length = boat.design.length * 0.5f;
+        foreach (var post in posts)
+        {
+            var from = body.InverseTransformPoint(new Vector3(post.x, body.position.y, post.y));
+            float x = Mathf.Abs(from.x) - wide - post.z, z = Mathf.Abs(from.z) - length - post.z;
+            if (x >= 0f || z >= 0f) continue;
+            touching = true;
+            bool side = x > z;
+            float deep = side ? -x : -z;
+            var away = side ? new Vector3(-Mathf.Sign(from.x), 0f, 0f) : new Vector3(0f, 0f, -Mathf.Sign(from.z));
+            var at = body.TransformPoint(new Vector3(Mathf.Clamp(from.x, -wide, wide), 0f, Mathf.Clamp(from.z, -length, length)));
+            var way = body.TransformDirection(away);
+            float push = body.Mass * Mathf.Max(0f, PostStiff * deep - PostEase * Vector3.Dot(body.GetPointVelocity(at), way));
+            body.AddForceAtPosition(way * push, at);
+        }
+    }
+}

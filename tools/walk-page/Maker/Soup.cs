@@ -3,36 +3,41 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Triangles that share their corners, each with what it is made of, whether it is a curved skin (to be shaded smooth) and whether it is seen only from inside a room: what the walk page's maker thins (Thinner) and packs (Packed).
+// Triangles that share their corners (two corners in one place that lie apart on a painting stay two), each with what it is made of, whether it is a curved skin (to be shaded smooth) and whether it is seen only from inside a room: what the walk page's maker thins (Thinner) and packs (Packed).
 public sealed class Soup
 {
-    public const byte Curved = 1, Indoors = 2;
+    public const byte Curved = 1, Indoors = 2, Painted = 4;
 
     public readonly List<Vector3> corners = new();
+    public readonly List<Vector2> places = new();
     public readonly List<int> triangles = new();
     public readonly List<int> looks = new();
     public readonly List<byte> kinds = new();
-    readonly Dictionary<(int, int, int), int> at = new();
-    const float Weld = 2500f, Aligned = 0.9995f;
+    readonly Dictionary<(int, int, int, int, int), int> at = new();
+    public const float PlaceStep = 1024f;
+    const float Weld = 2500f, Aligned = 0.9995f, Turns = 24f;
 
     public int Triangles => looks.Count;
 
-    int Corner(Vector3 p)
+    int Corner(Vector3 p, Vector2 place)
     {
-        var key = (Mathf.RoundToInt(p.x * Weld), Mathf.RoundToInt(p.y * Weld), Mathf.RoundToInt(p.z * Weld));
+        var key = (Mathf.RoundToInt(p.x * Weld), Mathf.RoundToInt(p.y * Weld), Mathf.RoundToInt(p.z * Weld), Mathf.RoundToInt(place.x * PlaceStep), Mathf.RoundToInt(place.y * PlaceStep));
         if (at.TryGetValue(key, out int i)) return i;
         at[key] = i = corners.Count;
         corners.Add(p);
+        places.Add(place);
         return i;
     }
 
     static bool Whole(Vector3 v) => !float.IsNaN(v.x + v.y + v.z) && !float.IsInfinity(v.x + v.y + v.z);
 
-    public void Add(Vector3 a, Vector3 b, Vector3 c, int look, byte kind)
+    public void Add(Vector3 a, Vector3 b, Vector3 c, int look, byte kind) => Add(a, b, c, look, kind, Vector2.zero, Vector2.zero, Vector2.zero);
+
+    public void Add(Vector3 a, Vector3 b, Vector3 c, int look, byte kind, Vector2 onA, Vector2 onB, Vector2 onC)
     {
         if (!Whole(a) || !Whole(b) || !Whole(c)) return;
-        int i = Corner(a), j = Corner(b), k = Corner(c);
-        if (i == j || j == k || k == i) return;
+        int i = Corner(a, onA), j = Corner(b, onB), k = Corner(c, onC);
+        if (corners[i] == corners[j] || corners[j] == corners[k] || corners[k] == corners[i]) return;
         triangles.Add(i);
         triangles.Add(j);
         triangles.Add(k);
@@ -40,20 +45,27 @@ public sealed class Soup
         kinds.Add(kind);
     }
 
-    public void Add(IReadOnlyList<Vector3> v, IReadOnlyList<Vector3> n, IReadOnlyList<int> t, int look, byte kind)
+    public void Add(IReadOnlyList<Vector3> v, IReadOnlyList<Vector3> n, IReadOnlyList<int> t, int look, byte kind, Func<int, Vector2> place = null)
     {
         for (int i = 0; i + 2 < t.Count; i += 3)
         {
             Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
             var face = Vector3.Cross(b - a, c - a).normalized;
             bool flat = Mathf.Abs(Vector3.Dot(face, n[t[i]])) > Aligned && Mathf.Abs(Vector3.Dot(face, n[t[i + 1]])) > Aligned && Mathf.Abs(Vector3.Dot(face, n[t[i + 2]])) > Aligned;
-            Add(a, b, c, look, (byte)(kind | (flat ? 0 : Curved)));
+            if (place == null)
+            {
+                Add(a, b, c, look, (byte)(kind | (flat ? 0 : Curved)));
+                continue;
+            }
+            Vector2 x = place(t[i]), y = place(t[i + 1]), z = place(t[i + 2]), whole = new(Mathf.Floor((x.x + y.x + z.x) / 3f), Mathf.Floor((x.y + y.y + z.y) / 3f));
+            whole = new Vector2(Mathf.Round(whole.x / Turns) * Turns, Mathf.Round(whole.y / Turns) * Turns);
+            Add(a, b, c, look, (byte)(kind | Painted | (flat ? 0 : Curved)), x - whole, y - whole, z - whole);
         }
     }
 
     public void Add(Soup o)
     {
-        for (int t = 0; t < o.Triangles; t++) Add(o.corners[o.triangles[t * 3]], o.corners[o.triangles[t * 3 + 1]], o.corners[o.triangles[t * 3 + 2]], o.looks[t], o.kinds[t]);
+        for (int t = 0; t < o.Triangles; t++) Add(o.corners[o.triangles[t * 3]], o.corners[o.triangles[t * 3 + 1]], o.corners[o.triangles[t * 3 + 2]], o.looks[t], o.kinds[t], o.places[o.triangles[t * 3]], o.places[o.triangles[t * 3 + 1]], o.places[o.triangles[t * 3 + 2]]);
     }
 
     public Soup Where(Func<int, bool> kept)
@@ -69,6 +81,7 @@ public sealed class Soup
                 if (to[v] == 0)
                 {
                     s.corners.Add(corners[v]);
+                    s.places.Add(places[v]);
                     to[v] = s.corners.Count;
                 }
                 s.triangles.Add(to[v] - 1);
@@ -98,6 +111,7 @@ public sealed class Soup
             var next = new Soup { wants = new List<float>() };
             var middle = new Dictionary<(int, int), int>();
             next.corners.AddRange(s.corners);
+            next.places.AddRange(s.places);
             int Middle(int a, int b)
             {
                 var key = (Math.Min(a, b), Math.Max(a, b));
@@ -105,6 +119,7 @@ public sealed class Soup
                 if (middle.TryGetValue(key, out int m)) return m;
                 middle[key] = m = next.corners.Count;
                 next.corners.Add((s.corners[a] + s.corners[b]) * 0.5f);
+                next.places.Add((s.places[a] + s.places[b]) * 0.5f);
                 return m;
             }
             for (int t = 0; t < s.looks.Count; t++)
@@ -194,6 +209,11 @@ public sealed class Soup
             In(Mathf.RoundToInt(p.x * 500f));
             In(Mathf.RoundToInt(p.y * 500f));
             In(Mathf.RoundToInt(p.z * 500f));
+        }
+        foreach (var p in places)
+        {
+            In(Mathf.RoundToInt(p.x * PlaceStep));
+            In(Mathf.RoundToInt(p.y * PlaceStep));
         }
         foreach (int t in triangles) In(t);
         foreach (int l in looks) In(l);

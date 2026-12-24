@@ -64,6 +64,7 @@ public static class KitGrain
         Are(GrainPaint.Glass, CityLooks.GlassBlue, CityLooks.GlassGreen, CityLooks.GlassAmber, CityLooks.GlassRuby, CityLooks.GlassClear);
         Are(GrainPaint.Fungus, CityLooks.CapSkin, CityLooks.CapCrown, CityLooks.CapRim, CityLooks.CapFoot, CityLooks.CapBrown);
         Are(GrainPaint.Flame, CityLooks.Ember, CityLooks.OilFlame, CityLooks.LampFlame, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh);
+        foreach (var l in HollowLook.All) if (HollowLookPaint.Grain(l) is { } grain) all[HollowLookPaint.Id(l)] = grain;
         return all;
     }
 
@@ -120,11 +121,8 @@ public static class KitGrain
         return outdoors + KitMesh.Afar + look.Substring(outdoors.Length);
     }
 
-    static readonly Dictionary<string, KitStuff> rock = new[] { CityLooks.BedsWhite, CityLooks.BedsStreak, CityLooks.BedsBare, CityLooks.BedsDeep }.ToDictionary(l => l + KitMesh.Afar, l => new KitStuff("beds", GrainWay.Standing, RockPaint.BedAcross, RockPaint.BedHigh, 0, 1, 1, null));
-
     public static KitMesh.Skin AsPlain(KitMesh.Skin k)
     {
-        if (!k.Painted && rock.TryGetValue(k.look, out var beds)) return Laid(k, beds, k.look.Substring(0, k.look.Length - KitMesh.Afar.Length));
         if (k.Painted || StuffOf(k.look) == null) return k;
         var made = new KitMesh.Skin(Plain(k.look), k.part, k.cell);
         made.vertices.AddRange(k.vertices);

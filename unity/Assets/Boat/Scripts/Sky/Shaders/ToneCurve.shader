@@ -11,6 +11,7 @@ Shader "Hidden/Boat/Tone Curve"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ DARK_PLACES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -20,6 +21,9 @@ Shader "Hidden/Boat/Tone Curve"
             float _ToneWhiteSpread;
             float4 _SunsetBlue;
             float _LandOver;
+            #ifdef DARK_PLACES
+            float _EyeOpens;
+            #endif
             static const float LandTill = 2500.0, LandGone = 7000.0, WaterLine = 0.3;
             static const float Richer = 1.4, OverheadEased = 0.7, OverheadFrom = 0.05, OverheadWhole = 0.34;
 
@@ -53,6 +57,9 @@ Shader "Hidden/Boat/Tone Curve"
                     float3 spread = pow(max(c / max(max(c.r, max(c.g, c.b)), 1e-5), 1e-4), deepened * Richer * (1.0 - share));
                     c *= spread * max(pow(max(share, 1e-5), deepened * (1.0 - OverheadEased * Overhead(input.texcoord))), _SunsetBlue.w);
                 }
+                #ifdef DARK_PLACES
+                c *= _EyeOpens;
+                #endif
                 float m = max(c.r, max(c.g, c.b));
                 float k = _ToneKnee;
                 float held = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));

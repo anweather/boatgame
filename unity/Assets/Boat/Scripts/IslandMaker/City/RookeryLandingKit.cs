@@ -214,7 +214,7 @@ public static class RookeryLandingKit
         for (int i = 0; i < n; i++)
             for (int j = 0; j < m; j++)
             {
-                string look = U(seed + i, j, 8934) < 0.7f ? Straw : CityLooks.Thatch;
+                string look = Straw;
                 g.Facet(P(i, j, 0f), P(i + 1, j + 1, 0f), P(i + 1, j, 0f), look);
                 g.Facet(P(i, j, 0f), P(i, j + 1, 0f), P(i + 1, j + 1, 0f), look);
                 g.Facet(P(i, j, 0.18f), P(i + 1, j, 0.18f), P(i + 1, j + 1, 0.18f), CityLooks.OldThatch);

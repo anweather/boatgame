@@ -48,6 +48,8 @@ public sealed partial class GorgeRaisingStep
         g.stream = g.water.stream.ToMesh("Gorge water");
         g.mist = g.water.mist.ToMesh("Gorge spray");
         g.made = g.things.shape.ToMesh("Gorge things");
+        var rock = g.rock;
+        DarkPlaces.Give(g, () => GorgeDark.Laid(rock), p => island.root != null ? p - island.root.transform.position : p);
     }
 
     public override void Collide(RaisedIsland island)
@@ -174,6 +176,7 @@ public sealed partial class GorgeRaisingStep
         var g = island.Of<Made>();
         if (near == island) near = null;
         GorgeHeard.Forget(KeyOf(island));
+        DarkPlaces.Take(g);
         foreach (var mesh in new[] { g.sheet, g.stream, g.mist, g.made }) RaisedIsland.Destroy(mesh);
         g.sheet = g.stream = g.mist = g.made = null;
         g.planks = null;

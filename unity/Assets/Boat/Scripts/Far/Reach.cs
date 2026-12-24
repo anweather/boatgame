@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How far things are drawn (B168, unity/docs/islands-and-land.md "How far things are drawn"): the one place for the world's distances; the horizon is the world's shape's (WorldShapes.Now, B175, the radius dial). Each island is drawn as itself within its hand-over (NearWithin, measured in three dimensions from the eye to the sea at its middle, Away: straight above too, #20) and as its far shape past it, the two crossing over a band past the hand-over (ShownFrom, F40: the island itself shown from the band's far edge under its far shape, which fades out across the band, FarLeft, so the shore, surf and roads come in by degrees and not in a frame); a far shape is drawn while its top stands over the curve of the world from the eye and the air (Air.Seen) has left more than one step of colour of it; past DrawnAt every far shape is drawn nearer and smaller (Air.hlsl's EarthBent); the islands are built and dropped, their ground and palms drawn in full and coarse, at fixed distances, each turned into a share of the screen for the camera's own field of view.
+// How far things are drawn (B168, unity/docs/islands-and-land.md "How far things are drawn"): the one place for the world's distances; the horizon is the world's shape's (WorldShapes.Now, B175, the radius dial). Each island is drawn as itself within its hand-over (NearWithin, never nearer than PastTheShore off its own edge, or one on a vast island's shore would stand on its far shape, measured in three dimensions from the eye to the sea at its middle, Away: straight above too, #20) and as its far shape past it, the two crossing over a band past the hand-over (ShownFrom, F40: the island itself shown from the band's far edge under its far shape, which fades out across the band, FarLeft, so the shore, surf and roads come in by degrees and not in a frame); a far shape is drawn while its top stands over the curve of the world from the eye and the air (Air.Seen) has left more than one step of colour of it; past DrawnAt every far shape is drawn nearer and smaller (Air.hlsl's EarthBent); the islands are built and dropped, their ground and palms drawn in full and coarse, at fixed distances, each turned into a share of the screen for the camera's own field of view.
 public static class Reach
 {
     public const float SeaReach = 6000f, DrawnAt = Air.DrawnAt, BoundsShrunkFrom = 6500f, CameraFar = 525000f;
-    public const float TallNear = 1200f, LowNear = 2000f, HandOverBand = 0.25f, BuildWithin = 3200f, DropBeyond = 4600f;
+    public const float TallNear = 1200f, LowNear = 2000f, PastTheShore = 300f, HandOverBand = 0.25f, BuildWithin = 3200f, DropBeyond = 4600f;
     public const float GroundNear = SmallLevels.RocksNearTo, PalmNear = 140f, NearDrawnTo = 4200f, PalmsSimpleTo = NearDrawnTo * 0.6f;
     public const float Faintest = 1f / 255f, TallSeenTo = 60000f, LowSeenTo = 40000f, PalmsTallest = 16f, LowTallest = 96f, LooksFrom = 25f;
 
-    public static float NearWithin(IslandSeen plan) => plan.Tall ? TallNear : LowNear;
+    public static float NearWithin(IslandSeen plan) => plan.Tall ? TallNear : Mathf.Max(LowNear, plan.half + PastTheShore);
 
     public static float Away(Vector2 centre, Vector2 eye, float eyeHeight) => new Vector3(centre.x - eye.x, eyeHeight, centre.y - eye.y).magnitude;
 

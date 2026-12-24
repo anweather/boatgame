@@ -134,6 +134,20 @@ public class GorgeWornTests
         Assert.Greater(still - rock.TopAt(pool.x, pool.z, still + 0.2f), 2f, "one can swim in the pool");
     }
 
+    [Test]
+    public void TheStreamKeepsToItsBed()
+    {
+        var stream = island.Of<GorgeRaisingStep.Made>().water.stream;
+        for (int k = 0; k < stream.at.Count; k++)
+        {
+            float n = stream.uv[k].x, s = stream.uv[k].y;
+            if (s < GorgeLine.PoolAt + GorgeLine.PoolRound + 2f) continue;
+            var step = rock.line.steps[Mathf.Clamp((int)s, 0, rock.line.Length - 1)];
+            Assert.LessOrEqual(Mathf.Abs(n - step.channel), step.half + GorgeWater.Widest + 0.01f, $"water {n:0.0} m aside at {s:0}");
+            Assert.GreaterOrEqual(stream.more[k].y, -GorgeWater.Bank);
+        }
+    }
+
     static bool Sees(Vector3 eye, Vector3 at)
     {
         float far = (at - eye).magnitude;
@@ -210,5 +224,18 @@ public class GorgeWornTests
         var plain = Raised(false);
         Assert.IsNull(plain.Of<BrokenCliffsStep.Made>().rock);
         Assert.IsNull(plain.Of<GorgeRaisingStep.Made>().rock);
+    }
+
+    [Test]
+    public void TheCaveIsDarkAtItsBackAndOpensToTheDayAtItsMouth()
+    {
+        var box = GorgeDark.Laid(rock);
+        const float Eyes = GorgeLine.CaveFloor + 1.6f;
+        float back = box.At(GorgeDark.Along(rock.line, -8f, Eyes)).sky, mouth = box.At(GorgeDark.Along(rock.line, 1f, Eyes)).sky;
+        TestContext.Out?.WriteLine(string.Join(", ", Enumerable.Range(0, 9).Select(k => $"{-10f + 2f * k} m: {box.At(GorgeDark.Along(rock.line, -10f + 2f * k, Eyes)).sky:0.000}")));
+        Assert.Less(back, 0.12f, "at its back");
+        Assert.Greater(back, 0.0005f);
+        Assert.Greater(mouth, 2f * back, "at its mouth");
+        Assert.Less(box.Count, GorgeDark.Most);
     }
 }

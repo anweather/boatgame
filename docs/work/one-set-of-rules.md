@@ -66,6 +66,7 @@ To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/
 | where words find room and keep it, a cloth too | `City/Game/WordsRoom.cs` | `words.js`, `cloth.js` |
 | one's own step among people, an arm's length | `World/SolidFolk.cs` | `manners.js` |
 | how a walker slows before somebody, how one who stands gives half a step | `World/FolkManners.cs` | `manners.js`, `life.js` |
+| what tells of the first squall; the oars by where one wants to go; the sail tucked up | `Sky/SquallSigns.cs`, `Play/OarsInHand.cs`, `Boats/SailShape.cs` | `sails.js` (`tools/walk-sail/make.mjs --rules`) |
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
 | one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
 | slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |

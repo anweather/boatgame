@@ -82,6 +82,9 @@ half3 KitSunShadowMend(InputData inputData, SurfaceData surfaceData)
 #endif
     if (dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
     half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), GetMainLightShadowFade(inputData.positionWS));
+    #if defined(DARK_PLACES)
+    ours *= darkSunKept;
+    #endif
     half change = ours - sun.shadowAttenuation;
     if (abs(change) < half(0.002)) return half3(0.0, 0.0, 0.0);
     SurfaceData surface = surfaceData;

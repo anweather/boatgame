@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The twelve animals' bodies from numbers (#246), each written into the one mesh in the pose it is in: few faces, a dark back over a pale belly, each told from its outline at 40 m. Fine is the body within a few steps, else a plainer one of the same outline. Metres, z ahead, y up from the ground under it. The four-legged and the crab here, the birds in AshoreShapesBirds, the rest in AshoreShapesSmall.
+// The twelve animals' bodies from numbers (#246), each written into the one mesh in the pose it is in: few faces, a dark back over a pale belly, each told from its outline at 40 m. Fine is the body within a few steps, else a plainer one of the same outline. Metres, z ahead, y up from the ground under it. The four-legged and the crab here, the birds in AshoreShapesBirds, the rest in AshoreShapesSmall, those that live with people in AshoreShapesYard.
 public static partial class AshoreShapes
 {
     public const float FineTo = 22f;
@@ -23,6 +23,14 @@ public static partial class AshoreShapes
         AshoreKind.Crab => 0.16f,
         AshoreKind.Seal => 0.75f,
         AshoreKind.Frog => 0.6f,
+        AshoreKind.Dog => running ? 1.35f : 0.72f,
+        AshoreKind.Cat => running ? 0.9f : 0.4f,
+        AshoreKind.Pig => running ? 0.9f : 0.5f,
+        AshoreKind.Sheep => running ? 1.5f : 0.8f,
+        AshoreKind.Hen or AshoreKind.Cock => 0.22f,
+        AshoreKind.Duck => 0.16f,
+        AshoreKind.Flamingo => 0.7f,
+        AshoreKind.Snail => 0.4f,
         _ => 1f,
     };
 
@@ -52,6 +60,15 @@ public static partial class AshoreShapes
             case AshoreKind.Frog: Frog(b, p, fine); break;
             case AshoreKind.Firefly: Spark(b, p, away); break;
             case AshoreKind.Seal: Seal(b, p, fine); break;
+            case AshoreKind.Dog: Dog(b, p, fine); break;
+            case AshoreKind.Cat: Cat(b, p, fine); break;
+            case AshoreKind.Pig: Pig(b, p, fine); break;
+            case AshoreKind.Sheep: Sheep(b, p, fine); break;
+            case AshoreKind.Hen: Bird(b, p, HenOf(p.tint), fine); break;
+            case AshoreKind.Cock: Bird(b, p, Cock, fine); break;
+            case AshoreKind.Duck: Bird(b, p, Duck, fine); break;
+            case AshoreKind.Flamingo: Bird(b, p, Flamingo, fine); break;
+            case AshoreKind.Snail: Snail(b, p, fine); break;
         }
         b.frame = AshoreBody.Frame.Still;
     }
@@ -64,8 +81,8 @@ public static partial class AshoreShapes
 
     static readonly Beast GoatBody = new()
     {
-        hip = 0.62f, half = 0.33f, chestWide = 0.135f, chestHigh = 0.2f, waistWide = 0.185f, waistHigh = 0.205f, rumpWide = 0.125f, rumpHigh = 0.165f, neck = 0.44f, neckThick = 0.078f,
-        head = 0.27f, headThick = 0.07f, leg = 0.062f, shank = 0.02f, neckUp = 0.95f, walks = 0.95f, runs = 1.9f,
+        hip = 0.62f, half = 0.33f, chestWide = 0.135f, chestHigh = 0.2f, waistWide = 0.185f, waistHigh = 0.205f, rumpWide = 0.125f, rumpHigh = 0.17f, neck = 0.4f, neckThick = 0.083f,
+        head = 0.285f, headThick = 0.077f, leg = 0.072f, shank = 0.027f, neckUp = 0.95f, walks = 0.95f, runs = 1.9f,
     };
 
     static readonly Beast DeerBody = new()
@@ -79,12 +96,16 @@ public static partial class AshoreShapes
     static AshoreBody.Frame FourLegs(AshoreBody b, in AshorePose p, Beast k, Color back, Color belly, Color leg, Color sock, bool fine)
     {
         int sides = fine ? 8 : 5;
-        float run = Mathf.Clamp01(p.go - 1f), walk = Mathf.Clamp01(p.go), turn = p.stride * Mathf.PI * 2f, lie = p.rest;
+        float run = Mathf.Clamp01(p.go - 1f), walk = Mathf.Clamp01(p.go), turn = p.stride * Mathf.PI * 2f, lie = p.rest, rears = k == GoatBody ? Mathf.Clamp01(p.climb) : 0f;
         float rock = run * 0.13f * Mathf.Sin(turn + 0.7f) + 0.1f * Mathf.Clamp01(p.bow) * (1f - walk), bob = walk * (1f - run) * 0.012f * Mathf.Cos(turn * 2f) + run * 0.09f * Mathf.Max(0f, Mathf.Sin(turn - 0.9f));
         float mid = k.hip + k.chestHigh * 0.35f + bob - lie * (k.hip - k.waistHigh * 0.52f);
+        float h = k.half, stood = rears * 1.02f, hinge = mid;
+        rock -= stood;
+        mid += Mathf.Sin(stood) * h * 0.98f;
+        float forward = (Mathf.Cos(stood) - 1f) * h * 0.98f;
         var root = b.frame;
-        b.frame = root.At(V(0f, mid, 0f), 0f, -rock);
-        float h = k.half, breathe = 1f + 0.012f * Mathf.Sin(p.beat);
+        b.frame = root.At(V(0f, mid, forward), 0f, -rock);
+        float breathe = 1f + 0.012f * Mathf.Sin(p.beat);
         b.rings[0] = new AshoreBody.Ring(0f, k.rumpHigh * 0.25f, -h * 1.3f, k.rumpWide * 0.5f, k.rumpHigh * 0.5f, back, belly);
         b.rings[1] = new AshoreBody.Ring(0f, k.rumpHigh * 0.14f, -h * 1.02f, k.rumpWide * 0.97f, k.rumpHigh * 0.98f, back, belly);
         b.rings[2] = new AshoreBody.Ring(0f, 0f, -h * 0.4f, k.waistWide * 0.96f * breathe, k.waistHigh * breathe, back, belly);
@@ -109,11 +130,14 @@ public static partial class AshoreShapes
             put = Mathf.Clamp(put * walk, -k.hip * 0.62f, k.hip * 0.62f);
             float hipZ = fore ? h * 0.8f : -h * 0.98f, wide = (fore ? k.chestWide : k.rumpWide) * 0.66f;
             var hip = V(side * wide, mid + (fore ? -k.chestHigh * 0.3f : -k.rumpHigh * 0.12f) + rock * (fore ? -h : h), hipZ);
+            if (rears > 0f) hip = fore ? Local(root, trunk.Put(V(side * wide, -k.chestHigh * 0.3f, h * 0.8f))) : V(side * wide, hinge - k.rumpHigh * 0.12f, hipZ);
             var stands = V(side * wide * 0.85f, lift * walk, hipZ + put + (fore ? 0.02f : -0.05f * k.hip));
-            var folded = V(side * wide * (fore ? 1.15f : 1.75f), k.shank, hipZ + (fore ? 0.16f : 0.5f) * k.hip);
+            var folded = V(side * wide * (fore ? 0.75f : 1.7f), k.shank, hipZ + (fore ? 0.02f : 0.42f) * k.hip);
             var foot = Vector3.Lerp(stands, folded, lie);
-            float reach = k.hip * 0.56f;
+            if (fore && rears > 0f) foot = Vector3.Lerp(foot, hip + V(0f, -0.4f + 0.05f * side * Mathf.Sin(p.beat * 1.1f), 0.52f + 0.07f * side) * k.hip, rears);
+            float reach = k.hip * (k == GoatBody && !fore ? 0.6f : 0.56f);
             var knee = AshoreBody.Knee(hip, foot, reach, reach, V(side * 0.25f * lie, 0f, fore ? 1f : -1f));
+            if (fore) knee = Vector3.Lerp(knee, V(side * wide * 1.1f, k.shank * 1.5f, hipZ + 0.33f * k.hip), lie);
             knee.y = Mathf.Max(knee.y, k.shank);
             b.frame = root;
             if (!fine)
@@ -125,14 +149,14 @@ public static partial class AshoreShapes
             b.rings[1] = new AshoreBody.Ring(Vector3.Lerp(hip, knee, 0.55f), k.leg * 0.6f, k.leg * (fore ? 0.7f : 0.92f), leg, leg);
             b.rings[2] = new AshoreBody.Ring(knee, k.shank * 1.35f, k.shank * 1.6f, leg, leg);
             b.rings[3] = new AshoreBody.Ring(Vector3.Lerp(knee, foot, 0.85f), k.shank * 0.85f, k.shank * 0.9f, sock, sock);
-            b.rings[4] = new AshoreBody.Ring(foot + V(0f, k.shank * 0.6f, k.shank * 0.4f), k.shank * 1.2f, k.shank * 1.4f, Dark, Dark);
-            b.Tube(5, 5);
+            b.rings[4] = new AshoreBody.Ring(foot + V(0f, k.shank * 0.6f, k.shank * (0.4f - (fore ? 1.4f : 0f) * lie)), k.shank * 1.2f, k.shank * 1.4f, Dark, Dark);
+            b.Tube(5, 5, false, true);
         }
 
         float graze = Mathf.Clamp01(p.bow), alert = Mathf.Clamp01(-p.bow);
         var from = V(0f, k.chestHigh * Mathf.Lerp(0.38f, 0.02f, graze), h * Mathf.Lerp(1.02f, 1.1f, graze));
         float needs = Mathf.Asin(Mathf.Clamp((mid + from.y - k.head * 0.9f) / k.neck, 0.1f, 0.8f));
-        float pitch = Mathf.Lerp(Mathf.Lerp(k.neckUp - 0.25f * run - 0.25f * (1f - run) * walk * 0.6f, k.neckUp + 0.38f, alert), -needs, graze) - rock;
+        float pitch = Mathf.Lerp(Mathf.Lerp(k.neckUp - 0.25f * run - 0.25f * (1f - run) * walk * 0.6f, k.neckUp + 0.38f, alert), -needs, graze) - rock - 1.75f * rears;
         float reaches = k.neck * Mathf.Lerp(0.72f, 1.18f, graze);
         float nod = walk * (1f - run) * 0.05f * Mathf.Sin(turn * 2f + 1f);
         b.frame = trunk;
@@ -141,8 +165,8 @@ public static partial class AshoreShapes
         b.rings[0] = new AshoreBody.Ring(from - way * (k.neckThick * 0.9f) - V(0f, k.neckThick * 0.3f, 0f), k.neckThick * 1.2f, k.neckThick * 1.75f, back, belly);
         b.rings[1] = new AshoreBody.Ring(from + way * (reaches * 0.45f), k.neckThick * 0.78f, k.neckThick * 1.05f, back, belly);
         b.rings[2] = new AshoreBody.Ring(poll, k.neckThick * 0.6f, k.neckThick * 0.72f, back, belly);
-        b.Tube(3, fine ? 7 : 5);
-        float face = Mathf.Lerp(-0.42f + 0.3f * alert - 0.2f * run, -1.25f, graze);
+        b.Tube(3, fine ? 7 : 5, false, false);
+        float face = Mathf.Lerp(-0.42f + 0.3f * alert - 0.2f * run, -1.25f, graze) - 0.6f * rears;
         var skull = trunk.At(poll, p.look, face);
         b.frame = skull;
         return trunk;
@@ -178,13 +202,13 @@ public static partial class AshoreShapes
         var trunk = FourLegs(b, p, GoatBody, back, belly, coat == 3 ? belly : back, coat == 0 ? C(0.3f, 0.26f, 0.2f) : C(0.05f, 0.04f, 0.032f), fine);
         var k = GoatBody;
         Muzzle(b, k, coat == 1 ? C(0.3f, 0.25f, 0.18f) : back, belly, coat == 2 ? C(0.09f, 0.08f, 0.07f) : C(0.2f, 0.16f, 0.12f), fine, 1f);
-        float long_ = Mathf.Lerp(0.3f, 0.46f, Mathf.Repeat(p.tint * 7.3f, 1f));
+        float long_ = Mathf.Lerp(0.22f, 0.38f, Mathf.Repeat(p.tint * 7.3f, 1f));
         for (int s = -1; s <= 1; s += 2)
         {
             for (int r = 0; r < 4; r++)
             {
                 float t = r / 3f, a = t * 1.9f;
-                b.rings[r] = new AshoreBody.Ring(V(s * (0.026f + 0.075f * t * long_ * 2f), 0.055f + Mathf.Sin(a) * long_ * 0.62f, 0.02f - (1f - Mathf.Cos(a)) * long_ * 0.62f), Mathf.Lerp(0.017f, 0.004f, t), Mathf.Lerp(0.026f, 0.005f, t), Horn, Horn * 0.7f);
+                b.rings[r] = new AshoreBody.Ring(V(s * (0.026f + 0.075f * t * long_ * 2f), 0.055f + Mathf.Sin(a) * long_ * 0.62f, 0.02f - (1f - Mathf.Cos(a)) * long_ * 0.62f), Mathf.Lerp(0.023f, 0.006f, t), Mathf.Lerp(0.032f, 0.007f, t), Horn, Horn * 0.7f);
             }
             b.Tube(4, fine ? 4 : 3);
             float flick = 0.25f * Mathf.Max(0f, Mathf.Sin(p.beat * 1.7f + s) - 0.8f) * 5f;

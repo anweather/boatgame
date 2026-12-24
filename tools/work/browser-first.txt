@@ -5,7 +5,7 @@ asks 11.4
 boatplan 23.6
 boats 25.6
 chart 26.3
-city 9.2
+city 9.8
 citykind 0.0
 citykindfaces 83.7
 crossing 40.6
@@ -37,7 +37,7 @@ ship 0.0
 sky 12.2
 sound 61.1
 strike 14.2
-talk 24.7
-trade 32.2
+talk 25.0
+trade 37.5
 valleychem 0.0
 world 46.6

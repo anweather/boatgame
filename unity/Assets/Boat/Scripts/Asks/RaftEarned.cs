@@ -17,7 +17,7 @@ public sealed class RaftEarned
         (RaftWay.Given, "home, for the crew's first job"),
         (RaftWay.Bought, "home's stall"),
         (RaftWay.Bought, "home's stall, and six flax the crew cut"),
-        (RaftWay.Given, "the first people the crew reaches after dark"),
+        (RaftWay.Given, "home, the first time the crew is ashore there after dark, or the first people elsewhere it reaches after dark"),
         (RaftWay.Own, "the crew: three fish landed with the lamp aboard"),
         (RaftWay.NotYet, "two pots of dye from a city that makes it"),
         (RaftWay.Given, "a carver of the place the crew lands at a third time"),
@@ -52,6 +52,8 @@ public sealed class RaftEarned
         bool more = dark && Fit(Lamp);
         return Landings(place) >= LandingsForAPost && Fit(Post) || more;
     }
+
+    public bool AtHome(bool dark) => dark && Fit(Lamp);
 
     public int Landings(int place) => landings.TryGetValue(place, out int n) ? n : 0;
 

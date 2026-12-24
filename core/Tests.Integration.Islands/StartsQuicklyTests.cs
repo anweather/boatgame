@@ -122,7 +122,7 @@ public class StartsQuicklyTests
         Assert.IsFalse(first.Of<BrokenCliffsStep.Made>().read);
         Assert.AreEqual(Rock, PrintOf(first));
         var files = Directory.GetFiles(folder, "*" + RockKept.Extension);
-        Assert.AreEqual(2, files.Length, "the rock and the woods");
+        Assert.AreEqual(2, files.Length, "the rock and the woods; only an island of 400 m or more makes its woods anew");
         TestContext.Out.WriteLine($"{files.Sum(f => new FileInfo(f).Length) / 1e6:0.0} MB kept");
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);

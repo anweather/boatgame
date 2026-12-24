@@ -10,3 +10,12 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
+LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
+LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
+World/DarkPlaces.cs has each dark place's light laid by a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread
+Boats/ShipMadeDark.cs lays the light into the ship as her kit recipes build her (ShipLaid, KitMesh), kept by thread, on which the turner falls over
+City/Game/Hollow/HollowKept.cs the city in the cave's file, read as parts on several workers at once (LowWork) and shared out by LINQ, and a page has one thread and no such file
+City/Scene/LaidKept.cs unpacks laid light with .NET's own DeflateStream, whose bytes a page unpacks by its own means
+City/Scene/TownFile.cs writes and reads a town's file on the disk, which a page has not
+Kit/HollowLookPaint.cs asks the kit's own swatches and grain pictures for each look (KitPalette, GrainPaint), which are the game's paintings and are not on a page
+City/Game/Hollow/HollowDress.cs dresses the people through PersonBody, whose skins are gathered and named by .NET's own formats, for a place of the list held by Lazy
