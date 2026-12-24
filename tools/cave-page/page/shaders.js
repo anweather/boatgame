@@ -48,7 +48,7 @@ vec3 lit(vec3 p, vec3 n, vec3 flat_, vec3 look, float gloss, float open, float w
     float far = length(d), q = far / (f.w * 1.9);
     if (q >= 1.) continue;
     vec3 l = d / far;
-    float falls = pow(1. - q * q * q * q, 2.) / (.55 * far * far + .6 * far + .16), faces = clamp((dot(n, l) + wrap) / (1. + wrap), 0., 1.);
+    float falls = 1.3 * pow(1. - q * q * q * q, 2.) / (.55 * far * far + .6 * far + .55), faces = clamp((dot(n, l) + wrap) / (1. + wrap), 0., 1.);
     faces *= smoothstep(-.12 - wrap, .22, dot(flat_, l));
     if (i == 0 && faces > 0.) faces *= shadow(p, flat_);
     vec3 h = normalize(l + v);
