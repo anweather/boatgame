@@ -1,9 +1,8 @@
 // A test of a raft of one's own with two players (B182; tools/make/net.mjs <folder> 1000 local own), on both copies (-net-test-own; NetSession adds it). Both begin aboard the raft off the village; the host asks for a raft of its own, then the joiner for one (its ask goes to the host). The host sets a fresh wind by hand, hurries the game twice over and sails both rafts on opposite beam reaches (Autopilot) until they are 1 km apart, each player aboard their own, then back until they meet. Twice a second of the shared clock each copy logs a NET OWN line: where it has each own raft and who is aboard what; each saves a picture of the other's raft when they are 70 m apart. Moored (B215, B255; net.mjs ... moored, -net-test-moored): the host stays aboard the raft and the joiner strikes the dock's bell, walks onto the dock, boards the raft it brought to the berth and casts it off, making it theirs; sailed apart and back as before, then the host saves and loads with both aboard.
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
-public class NetOwnRaftTest : MonoBehaviour
+public class NetOwnRaftTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -29,25 +28,22 @@ public class NetOwnRaftTest : MonoBehaviour
     bool pictured;
     float pictureAt = -1f;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     void Update()
     {
         using var cost = Cost.Of("NetOwnRaftTest.Update");
         var s = Sailor.Mine;
         var own = OwnRafts.Instance;
-        if (Net == null || !Net.IsListening || s == null || own == null || own.rafts.Length < 2 || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || own == null || own.rafts.Length < 2 || HostAlone) return;
         bool host = Net.IsServer;
         Boat a = moored ? TheRaft() : own.rafts[0], b = moored ? own.rafts[0] : own.rafts[1];
         if (a == null) return;
         float apart = Vector3.Distance(Flat(a.transform.position), Flat(b.transform.position));
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = a.transform.position;
             var q = b.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN clock={0:0.0} {1} a=({2:0.00},{3:0.00},{4:0.00}) b=({5:0.00},{6:0.00},{7:0.00}) shown={8}{9} apart={10:0.0} on={11} times={12:0.0}",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", p.x, p.y, p.z, q.x, q.y, q.z, a.Stowed ? 0 : 1, b.Stowed ? 0 : 1, apart, s.boat != null ? s.boat.name.Replace(' ', '_') : "none", GameClock.Multiplier));
+                ToHalfSecond, Named(host), p.x, p.y, p.z, q.x, q.y, q.z, a.Stowed ? 0 : 1, b.Stowed ? 0 : 1, apart, s.boat != null ? s.boat.name.Replace(' ', '_') : "none", GameClock.Multiplier));
         }
         if (moored && step == 0)
         {
@@ -98,9 +94,8 @@ public class NetOwnRaftTest : MonoBehaviour
         {
             pictured = true;
             string name = host ? "host-sees-the-joiners-raft" : "joiner-sees-the-hosts-raft";
-            var film = Film();
-            if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, name + ".png"));
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN a picture: {0}, {1:0} m apart{2}", name, apart, film != null ? "" : " (no film folder)"));
+            RunFilm.Take(name + ".png");
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN a picture: {0}, {1:0} m apart{2}", name, apart, RunFilm.NoFolder));
             s.TestLook(null);
         }
         if (!host) return;
@@ -216,12 +211,5 @@ public class NetOwnRaftTest : MonoBehaviour
         if (pilot != null) pilot.enabled = false;
         raft.steer = 0f;
         if (raft.Sail != null) raft.Sail.set = 0f;
-    }
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 }

@@ -1,23 +1,17 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // The first breeze with two players (net.mjs breeze, -net-test-breeze): once both are in, the host makes the raft with both aboard off the wreck island, then 30 s later lays it 40 m off the home dock's head, logging NET BREEZE.
-public class NetBreezeTest : MonoBehaviour
+public class NetBreezeTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-breeze", go => go.AddComponent<NetBreezeTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-breeze", go => go.AddComponent<NetBreezeTest>());
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     bool on = true;
     float testAt;
     int breezeStep;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

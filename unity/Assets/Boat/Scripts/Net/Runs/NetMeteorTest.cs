@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of a meteor cast playing together (D41, D19; tools/make/net.mjs <folder> 150 local meteor; at 120 s the ship's part may not start), on both copies (-net-test-meteor; it adds itself). Both aboard the raft. The joiner casts one into the sea 30 m off the raft's bow (a crew member's cast goes to the keeper, who sends it to everyone), then the host lowers the raft's sail and casts one onto her. Each copy logs each cast it hears and each strike it shows, with its ring's heights at three fixed places and ticks (whole-number sums of where and when it landed and on what), so the two copies' NET METEOR ring lines must be the same; and the raft's height when the sea ring passes her. Then the charm shelf (X22): both stand at the home shelf side by side, each takes a meteor charm off it with the right hand (each its own copy, on its own copy of the game), looks at the other and pictures it, and casts it into the sea with the left hand, gathered and let go once full (X28), 16 m apart, the host first and the joiner after, each looking at the other and picturing her gather once it is full, which each must see (CharmHands.GathersSeen); both copies must show all four strikes the same. Then the ship (X26; the user, 2026-12-01: a meteor on a ship tears holes in her): the host lays her at her pier and both board her; the joiner casts one onto her deck amidships, the host one near her port rail; the keeper tears and heats her patches and they go to the joiner as the patches' changes do, so both copies' NET METEOR step lines (the patches' hash, burning and broken every 40th patch step) must be the same, and all six rings.
-public class NetMeteorTest : MonoBehaviour
+public class NetMeteorTest : NetRun
 {
     const double Begin = 20.0;
     const float StandApart = 0.45f, StandOff = 1.1f;
@@ -12,31 +11,19 @@ public class NetMeteorTest : MonoBehaviour
     long stepLogged = -1;
     Vector3 was;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-meteor")) return;
-        var go = new GameObject("Net meteor test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetMeteorTest>();
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
+        if (CommandLine.Has("-net-test-meteor")) StartAlone<NetMeteorTest>("Net meteor test");
     }
 
     void Update()
     {
         using var cost = Cost.Of("NetMeteorTest.Update");
         var raft = Raft();
-        if (Net == null || !Net.IsListening || raft == null) return;
+        if (!InSession || raft == null) return;
         bool host = Net.IsServer;
-        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0) return;
+        if (HostAlone && step == 0) return;
         Report(raft);
         double t = GameClock.Now - Begin;
         if (t < 0) return;
@@ -138,7 +125,7 @@ public class NetMeteorTest : MonoBehaviour
     {
         if (step < 32 || ps == null || ps.Set == null || ps.Set.Steps == stepLogged || ps.Set.Steps % 40 != 0) return;
         stepLogged = ps.Set.Steps;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET METEOR step={0} {1} hash={2:X16} burning={3} broken={4}", ps.Set.Steps, host ? "host" : "joiner", ps.Set.Hash(), ps.Burning, ps.Set.CountOf(ps.Set.Broken)));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET METEOR step={0} {1} hash={2:X16} burning={3} broken={4}", ps.Set.Steps, Named(host), ps.Set.Hash(), ps.Burning, ps.Set.CountOf(ps.Set.Broken)));
     }
 
     void Charms(bool host, double t)
@@ -146,7 +133,7 @@ public class NetMeteorTest : MonoBehaviour
         var s = Sailor.Mine;
         var shelf = CharmHands.Instance != null ? CharmHands.Instance.Home : null;
         if (s == null || shelf == null) return;
-        string who = host ? "host" : "joiner";
+        string who = Named(host);
         var at = shelf.transform;
         if (step == 4 && t > 27.0)
         {
@@ -258,11 +245,8 @@ public class NetMeteorTest : MonoBehaviour
 
     static void Picture(string name)
     {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        if (i < 0 || i + 1 >= args.Length) return;
-        System.IO.Directory.CreateDirectory(args[i + 1]);
-        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[i + 1], name));
+        RunFilm.MakeFolder();
+        RunFilm.Take(name);
     }
 
     void Report(Boat raft)

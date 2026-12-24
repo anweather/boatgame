@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the Debug page's places with two players (B336; tools/make/net.mjs <folder> 150 local skips), on both copies (-net-test-skips; it adds itself once the scene is loaded). Both begin wrecked (the Debug page opens only then); once the joiner is in, the host takes each of the page's places in turn, 12 s apart, and as it takes the next logs a NET SKIPS line: how far the joiner is from it, and the boat each is aboard, as the host has them; the joiner logs where it is and what it is aboard. Before B336 the forest island and the crossing put the host on the canoe and left the crew aboard the raft wherever it lay.
-public class NetSkipsTest : MonoBehaviour
+public class NetSkipsTest : NetRun
 {
     public const float Apart = 12f;
 
@@ -12,8 +11,6 @@ public class NetSkipsTest : MonoBehaviour
     int step = -1;
     float stepAt;
     double nextLog;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
@@ -40,11 +37,10 @@ public class NetSkipsTest : MonoBehaviour
         using var cost = Cost.Of("NetSkipsTest.Update");
         var s = Sailor.Mine;
         var c = Castaway.Instance;
-        if (Net == null || !Net.IsListening || s == null || c == null) return;
+        if (!InSession || s == null || c == null) return;
         if (!Net.IsServer)
         {
-            if (GameClock.Now < nextLog || GameClock.Time < 8f) return;
-            nextLog = System.Math.Floor(GameClock.Now + 1.0);
+            if (GameClock.Time < 8f || !Due(ref nextLog, Second)) return;
             var p = s.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SKIPS joiner at ({0:0.0},{1:0.0}) aboard {2}", p.x, p.z, s.boat != null ? s.boat.name : "nothing"));
             return;

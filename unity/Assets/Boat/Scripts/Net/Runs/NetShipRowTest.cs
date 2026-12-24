@@ -1,22 +1,19 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the ship rowed from her rowing station by one player, seen by another (B349; tools/make/net.mjs <folder> 120 local shiprow), on both copies (-net-test-ship-row; it adds itself once the scene is loaded). Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her, casts her off, takes the oars at her rowing station and rows ahead for RowAhead seconds, then backs every oar for Backs seconds, then lets go. The joiner flies (as the Debug page's flying does) at Watch in her frame, off her starboard side, looking at her, and films her rowed off the pier (-net-film: clientfilm/rowed/). Twice a second of the shared clock each copy logs a NET SHIPROW line: her speed over the last half second along her heading, her oars' efforts each side, the stroke shown and the first oar's sweep as this copy draws them.
-public class NetShipRowTest : MonoBehaviour
+public class NetShipRowTest : NetSteps
 {
+    protected override string Says => "NET SHIPROW host ";
+
     public static readonly Vector3 Watch = new Vector3(18f, 1f, 6f);
 
     public const float RowAhead = 50f, Backs = 20f, FilmFrom = 1f, FilmFor = 24f, FilmRate = 15f;
 
     double nextLog;
-    float stepAt;
-    int step;
     bool joinerPlaced, filming;
     Vector3 lastAt;
     double lastAtClock = -1.0;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
@@ -29,13 +26,12 @@ public class NetShipRowTest : MonoBehaviour
         using var cost = Cost.Of("NetShipRowTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || berth == null || berth.ship == null || s == null) return;
+        if (HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log(ship, host);
         }
         if (host) Host(s, ship, berth);
@@ -59,7 +55,7 @@ public class NetShipRowTest : MonoBehaviour
         float stroke = ship.Rowing.ShownStroke;
         float sweep = ShipOars.Angle(stroke, o.port, out float lifted);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPROW clock={0:0.0} {1} ship={2} alongside={3} speed={4:0.000} port={5:0.00} starboard={6:0.00} stroke={7:0.000} sweep={8:0.0} lifted={9:0.00}",
-            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", ship.Afloat.Alongside ? 1 : 0, speed, o.port, o.starboard, stroke, sweep, lifted));
+            ToHalfSecond, Named(host), ship.Stowed ? "stowed" : "laid", ship.Afloat.Alongside ? 1 : 0, speed, o.port, o.starboard, stroke, sweep, lifted));
     }
 
     void Host(Sailor s, Boat ship, OwnRafts berth)
@@ -112,7 +108,7 @@ public class NetShipRowTest : MonoBehaviour
                 return;
             }
             filming = true;
-            var path = FilmPath("rowed");
+            var path = RunFilm.PathOf("rowed");
             var meter = FindFirstObjectByType<FrameMeter>();
             if (path != null && meter != null)
             {
@@ -121,19 +117,5 @@ public class NetShipRowTest : MonoBehaviour
                 Debug.Log("NET SHIPROW joiner films her rowed off the pier: " + path);
             }
         }
-    }
-
-    static string FilmPath(string name)
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? System.IO.Path.Combine(args[i + 1], name) : null;
-    }
-
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        Debug.Log("NET SHIPROW host " + what);
     }
 }

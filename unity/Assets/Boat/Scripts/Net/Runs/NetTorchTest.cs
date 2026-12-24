@@ -1,33 +1,21 @@
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of a torch with two players (B83; tools/make/net.mjs <folder> 120 local torch), on both copies (-net-test-torch; NetSession adds it). Once the joiner is in, the host moves the hour on to the night. The joiner takes the lit torch from the dock's post, carries it aboard the raft, lets it go over the side (out in the water), takes a spare from the rack by the fire, holds it to the fire (lit) and stands it in the ground. Then the host saves, puts that torch out and moves it, and loads. Twice a second of the shared clock each copy logs a NET TORCH line: every torch's state, place in a holder, flame and where it is.
-public class NetTorchTest : MonoBehaviour
+public class NetTorchTest : NetSteps
 {
+    protected override string Says => "NET TORCH the joiner ";
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-torch", go => go.AddComponent<NetTorchTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-torch", go => go.AddComponent<NetTorchTest>());
 
     const int DockTorch = Torches.FirstId, Spare = Torches.FirstId + Torches.OnPosts;
 
-    float stepAt;
     double nextLog;
-    int step, hostStep;
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
+    int hostStep;
 
     static Torch Find(int id)
     {
@@ -41,21 +29,16 @@ public class NetTorchTest : MonoBehaviour
         return p;
     }
 
-    static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-
-    static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
-
     void Update()
     {
         using var cost = Cost.Of("NetTorchTest.Update");
         var s = Sailor.Mine;
         var village = Village.Instance;
         var raft = Raft();
-        if (Net == null || !Net.IsListening || s == null || village == null || raft == null || Torch.All.Count < Torches.Places) return;
+        if (!InSession || s == null || village == null || raft == null || Torch.All.Count < Torches.Places) return;
         bool host = Net.IsServer;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log(host);
         }
         if (host)
@@ -111,9 +94,9 @@ public class NetTorchTest : MonoBehaviour
                 {
                     var t = Find(DockTorch);
                     var p = t.transform.position;
-                    var feet = p + Flat(village.DockHead - p).normalized * 0.9f;
+                    var feet = p + RunPlaces.Flat(village.DockHead - p).normalized * 0.9f;
                     feet.y = village.DockHead.y;
-                    s.Strand(feet, Yaw(Flat(p - feet)));
+                    s.Strand(feet, RunPlaces.Yaw(RunPlaces.Flat(p - feet)));
                     s.TestLook(() => Find(DockTorch).transform.position);
                 }
                 Next(1.5f, "at the dock's lit torch");
@@ -147,8 +130,8 @@ public class NetTorchTest : MonoBehaviour
                 {
                     var t = Find(Spare);
                     var p = t.transform.position;
-                    var feet = Ground(p - Flat(p - village.Hearth).normalized * 0.7f, seed);
-                    s.Strand(feet, Yaw(Flat(p - feet)));
+                    var feet = Ground(p - RunPlaces.Flat(p - village.Hearth).normalized * 0.7f, seed);
+                    s.Strand(feet, RunPlaces.Yaw(RunPlaces.Flat(p - feet)));
                     s.TestLook(() => Find(Spare).transform.position);
                 }
                 Next(1.5f, "at the rack of spares");
@@ -159,17 +142,17 @@ public class NetTorchTest : MonoBehaviour
                 break;
             case 7:
                 {
-                    var to = Flat(village.Hearth - s.transform.position).normalized;
-                    s.Strand(Ground(village.Hearth - to, seed), Yaw(to));
+                    var to = RunPlaces.Flat(village.Hearth - s.transform.position).normalized;
+                    s.Strand(Ground(village.Hearth - to, seed), RunPlaces.Yaw(to));
                     s.TestLookAndHold(() => Village.Instance.Hearth);
                 }
                 Next(3f, "holds it to the fire");
                 break;
             case 8:
                 {
-                    var away = Flat(village.DockHead - village.Hearth).normalized;
+                    var away = RunPlaces.Flat(village.DockHead - village.Hearth).normalized;
                     var feet = Ground(village.Hearth + away * 5f, seed);
-                    s.Strand(feet, Yaw(away));
+                    s.Strand(feet, RunPlaces.Yaw(away));
                     var down = feet + away * 1.4f;
                     s.TestLookAndHold(() => down);
                 }
@@ -186,13 +169,6 @@ public class NetTorchTest : MonoBehaviour
         }
     }
 
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        Debug.Log("NET TORCH the joiner " + what);
-    }
-
     void HostNext(float seconds, string what)
     {
         hostStep++;
@@ -204,7 +180,7 @@ public class NetTorchTest : MonoBehaviour
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "NET TORCH clock={0:0.0} {1}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner"));
+        sb.Append(string.Format(inv, "NET TORCH clock={0:0.0} {1}", ToHalfSecond, Named(host)));
         var all = new System.Collections.Generic.List<Torch>(Torch.All);
         all.Sort((a, b) => a.Thing.Id.CompareTo(b.Thing.Id));
         foreach (var t in all)

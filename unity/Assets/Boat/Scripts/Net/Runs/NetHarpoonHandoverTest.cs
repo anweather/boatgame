@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // The ship's harpoon gun handed between machines (B519; tools/make/net.mjs <folder> 200 local harpoonhand), on both copies (-net-test-harpoon-handover): the host lays the ship Out off the village's dock with the raft Ahead of her bow, both players aboard, and fires the gun into the raft. Then it hands her over three times: it goes to the village's dock (the joiner's machine runs her, her line still holding the raft), boards her again (the host's does); goes ashore again and the joiner stows the raft, so when the host boards her the line it held is gone; and the host winds the empty gun WindsFor seconds before going ashore a last time, so the joiner's machine must wind only the rest. NET HARPOONHAND lines say each.
-public class NetHarpoonHandoverTest : MonoBehaviour
+public class NetHarpoonHandoverTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-harpoon-handover", go => go.AddComponent<NetHarpoonHandoverTest>());
@@ -18,15 +17,6 @@ public class NetHarpoonHandoverTest : MonoBehaviour
     int joinerRuns;
     bool joinerBoarded, joinerWinding, joinerLoadedSaid;
     float joinerTookAt, joinerWoundAtTaking;
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b != null && b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
 
     static Boat RaftEvenStowed()
     {
@@ -44,40 +34,6 @@ public class NetHarpoonHandoverTest : MonoBehaviour
             who, when, ship.remote ? "there" : "here", ship.remote ? g.Now : g.Gun.Now, ship.remote ? "-" : Held(g), ship.remote ? 0f : g.Gun.Out, ship.remote ? 0f : g.Gun.Wound));
     }
 
-    static bool OpenWater(out Vector3 at)
-    {
-        var home = Village.Instance.DockHead;
-        var plan = IslandPlan.Home(Village.Instance.seed);
-        var plans = new List<IslandPlan>();
-        float start = Mathf.Atan2(plan.villageWay.y, plan.villageWay.x);
-        for (int i = 0; i < 24; i++)
-        {
-            float a = start + i * Mathf.PI / 12f;
-            at = home + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Out;
-            var xz = new Vector2(at.x, at.z);
-            plans.Clear();
-            IslandPlan.Near(Village.Instance.seed, xz, 2500f, plans);
-            bool deep = true;
-            foreach (var p in plans)
-                if (p.Shape(xz, out _, out _, out _) > DeepUnder) deep = false;
-            if (deep) return true;
-        }
-        at = Vector3.zero;
-        return false;
-    }
-
-    static void Lay(Boat b, Vector3 at, Quaternion turn)
-    {
-        b.Body.isKinematic = false;
-        at = b.Afloat.Floating(SeaInScene.Handed, at);
-        b.Body.linearVelocity = b.Body.angularVelocity = Vector3.zero;
-        b.Sail.set = 0f;
-        b.Body.position = at;
-        b.Body.rotation = turn;
-        b.transform.SetPositionAndRotation(at, turn);
-        if (b.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
-    }
-
     static Vector3 Aboard(Boat ship, float side) => ship.transform.TransformPoint(BoatHarpoon.Swivel + new Vector3(side, 0f, -2.5f));
 
     void Update()
@@ -85,7 +41,7 @@ public class NetHarpoonHandoverTest : MonoBehaviour
         using var cost = Cost.Of("NetHarpoonHandoverTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
+        if (!InSession || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
         var ship = berth.ship;
         if (Net.IsServer) Host(s, ship, berth);
         else Joiner(s, ship);
@@ -102,15 +58,15 @@ public class NetHarpoonHandoverTest : MonoBehaviour
                 berth.LayShip();
                 ship.Afloat.MakeFast(null, 0f);
                 ship.Afloat.Stir();
-                if (!OpenWater(out var at))
+                if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
                 {
                     Debug.Log("NET HARPOONHAND FAIL no open water found to lay the ship in");
                     step = Step.Done;
                     return;
                 }
                 var turn = Quaternion.LookRotation(Vector3.forward);
-                Lay(ship, at, turn);
-                Lay(raft, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
+                RunBoats.LayAwake(ship, at, turn);
+                RunBoats.LayAwake(raft, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
                 s.Board(ship, Aboard(ship, 1.2f));
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HARPOONHAND the host lays the ship at ({0:0}, {1:0}) with the raft {2:0} m ahead of her gun, and boards her", at.x, at.z, Ahead));
                 Next(Step.Firing);

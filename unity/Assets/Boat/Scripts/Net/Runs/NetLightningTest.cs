@@ -1,23 +1,17 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the lightning charm playing together (X24, D19; tools/make/net.mjs <folder> 120 local lightning), on both copies (-net-test-lightning; it adds itself). The host lays the ship at her pier and both board her near her wheel. At 30 s the joiner casts a bolt 12 m off her beam (a crew member's cast goes to the host, which sends it to everyone; the host, the keeper, resolves it at its strike tick and sends what it struck): it takes her main mast's head, dry, which catches. At 70 s the host soaks her fore mast and casts a bolt beside it after the main mast's sail is split, which bursts its head. At 95 s the joiner casts one onto the open water 80 m off her bow. Each copy logs each bolt it drew (NET LIGHTNING bolt: what it struck, where to the decimetre, its tick), the patches' hash and burning at every 40th patch step past the first bolt (NET LIGHTNING step=), and, standing by the struck mast, pictures its head 8 s after each bolt on a mast (lightning-*.png in its film folder); so both copies' bolt lines must be the same, and their step lines too.
-public class NetLightningTest : MonoBehaviour
+public class NetLightningTest : NetRun
 {
     int step, logged, shots;
     long stepLogged = -1;
     float shootAt = -1f;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-lightning")) return;
-        var go = new GameObject("Net lightning test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetLightningTest>();
+        if (CommandLine.Has("-net-test-lightning")) StartAlone<NetLightningTest>("Net lightning test");
     }
 
     void Update()
@@ -25,7 +19,7 @@ public class NetLightningTest : MonoBehaviour
         using var cost = Cost.Of("NetLightningTest.Update");
         var s = Sailor.Mine;
         var berth = OwnRafts.Instance;
-        if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || berth == null || berth.ship == null || HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
         var ps = PatchesShown.Instance;
@@ -117,14 +111,12 @@ public class NetLightningTest : MonoBehaviour
         }
         if (l.Bolts.Count == 0 || ps == null || ps.Set == null || ps.Set.Steps == stepLogged || ps.Set.Steps % 40 != 0) return;
         stepLogged = ps.Set.Steps;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LIGHTNING step={0} {1} hash={2:X16} burning={3} broken={4}", ps.Set.Steps, host ? "host" : "joiner", ps.Set.Hash(), ps.Burning, ps.Set.CountOf(ps.Set.Broken)));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LIGHTNING step={0} {1} hash={2:X16} burning={3} broken={4}", ps.Set.Steps, Named(host), ps.Set.Hash(), ps.Burning, ps.Set.CountOf(ps.Set.Broken)));
     }
 
     static void Shoot(string name)
     {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        if (i >= 0 && i + 1 < args.Length) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[i + 1], name));
+        RunFilm.Take(name);
         Debug.Log("NET LIGHTNING pictured " + name);
     }
 }

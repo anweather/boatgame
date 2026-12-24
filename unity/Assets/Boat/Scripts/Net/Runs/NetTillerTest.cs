@@ -1,19 +1,13 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // The joiner taking the tiller (net.mjs, the plain run, -net-test-tiller): 8 s in, the joiner takes the raft's tiller and puts it hard over.
-public class NetTillerTest : MonoBehaviour
+public class NetTillerTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-tiller", go => go.AddComponent<NetTillerTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-tiller", go => go.AddComponent<NetTillerTest>());
 
     bool on = true;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

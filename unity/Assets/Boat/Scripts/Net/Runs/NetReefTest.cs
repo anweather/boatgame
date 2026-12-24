@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A friend runs the ship onto a reef far from the host, and both see what it did to her (#1575, #1577; tools/make/net.mjs <folder> 240 local reef), on both copies (-net-test-reef): the host casts the ship off Short of a hard reef From to To from the village's dock and stays on the dock, the joiner aboard, so the joiner's machine runs her and drives her on; both write her strikes, broken patches, leak and water once a second; WatersFor later the joiner lays her BacksOff out in deep water, the host comes Near her, so its machine takes her over, and for WatchesFor neither may hear a strike again.
-public class NetReefTest : MonoBehaviour
+public class NetReefTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-reef", go => go.AddComponent<NetReefTest>());
@@ -18,8 +17,6 @@ public class NetReefTest : MonoBehaviour
     int strikes;
     Vector3 way;
 
-    NetworkManager Net => NetworkManager.Singleton;
-    string Who => Net.IsServer ? "host" : "joiner";
 
     public static bool Reef(int seed, Vector2 from, out Vector2 at, out Vector2 way)
     {
@@ -56,7 +53,7 @@ public class NetReefTest : MonoBehaviour
         using var cost = Cost.Of("NetReefTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
+        if (!InSession || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
         var ship = berth.ship;
         if (Net.IsServer) Host(s, ship, berth);
         else Joiner(s, ship);
@@ -67,7 +64,7 @@ public class NetReefTest : MonoBehaviour
             if (seen > 0f)
             {
                 strikes++;
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET REEF {0} knows of strike {1} at {2:0.00} m/s, world={3:0.0}", Who, strikes, ship.Afloat.StruckBy, GameClock.World));
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET REEF {0} knows of strike {1} at {2:0.00} m/s, world={3:0.0}", Copy, strikes, ship.Afloat.StruckBy, GameClock.World));
             }
         }
         if (GameClock.Time < nextRow) return;
@@ -87,7 +84,7 @@ public class NetReefTest : MonoBehaviour
         var from = Village.Instance.DockHead - ship.transform.position;
         from.y = 0f;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET REEF {0} world={1:0.0} step={2} runs={3} strikes={4} broken={5} leak={6:0.00} water={7:0.000} speed={8:0.00} aground={9} off={10:0}",
-            Who, GameClock.World, step, ship.remote ? "there" : "here", strikes, broken, PatchesShown.Instance != null ? PatchesShown.Instance.LeakLitres : 0f, ship.Bilge.Water, v.magnitude, ship.Afloat.Aground ? 1 : 0, from.magnitude));
+            Copy, GameClock.World, step, ship.remote ? "there" : "here", strikes, broken, PatchesShown.Instance != null ? PatchesShown.Instance.LeakLitres : 0f, ship.Bilge.Water, v.magnitude, ship.Afloat.Aground ? 1 : 0, from.magnitude));
     }
 
     void Next(Step to, string said)
@@ -114,7 +111,7 @@ public class NetReefTest : MonoBehaviour
                 ship.Afloat.MakeFast(null, 0f);
                 ship.Afloat.Stir();
                 var out45 = at - inward * Short;
-                NetHandbackTest.Lay(ship, new Vector3(out45.x, 0f, out45.y), Quaternion.LookRotation(new Vector3(inward.x, 0f, inward.y)));
+                RunBoats.LayAwake(ship, new Vector3(out45.x, 0f, out45.y), Quaternion.LookRotation(new Vector3(inward.x, 0f, inward.y)));
                 s.Strand(dock + Vector3.up * 0.2f, 0f);
                 Next(Step.Waiting, string.Format(CultureInfo.InvariantCulture, "the host lays the ship {0:0} m short of the reef at ({1:0}, {2:0}), {3:0} m from the village's dock, and stays on the dock", Short, at.x, at.y, (at - new Vector2(dock.x, dock.z)).magnitude));
                 return;
@@ -166,7 +163,7 @@ public class NetReefTest : MonoBehaviour
                 return;
             case Step.Filling:
                 if (held < WatersFor) return;
-                NetHandbackTest.Lay(ship, ship.transform.position - way * BacksOff, Quaternion.LookRotation(way));
+                RunBoats.LayAwake(ship, ship.transform.position - way * BacksOff, Quaternion.LookRotation(way));
                 Next(Step.Lying, string.Format(CultureInfo.InvariantCulture, "the joiner lays the ship {0:0} m out in deep water", BacksOff));
                 return;
             case Step.Lying:

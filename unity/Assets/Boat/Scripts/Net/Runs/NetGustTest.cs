@@ -1,13 +1,11 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of two copies (B39, -net-test-gust, both begun wrecked): the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it.
-public class NetGustTest : MonoBehaviour
+public class NetGustTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
-    NetworkManager Net => NetworkManager.Singleton;
     int gustStep;
     float gustAt;
 

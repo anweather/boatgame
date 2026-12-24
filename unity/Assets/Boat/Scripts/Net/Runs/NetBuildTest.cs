@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of two players building the raft together (B02; tools/make/net.mjs <folder> 90 local build), on
@@ -11,27 +10,22 @@ using UnityEngine;
 // (Castaway.Lay). Twice a second each copy logs a NET BUILD line of what it sees: every part's state
 // and place, the logs laid, whether it is done, where the raft is, and how far a part the other player
 // holds is from that player's eyes.
-public class NetBuildTest : MonoBehaviour
+public class NetBuildTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-build", go => go.AddComponent<NetBuildTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-build", go => go.AddComponent<NetBuildTest>());
 
     float began = -1f, stepAt, nextLog, phaseFrom;
     int step;
     double raceAt = -1;
     string doing = "waiting for the other";
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     void Update()
     {
         using var cost = Cost.Of("NetBuildTest.Update");
         var cast = Castaway.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || cast == null || s == null || !cast.Begun || cast.Waiting) return;
+        if (!InSession || cast == null || s == null || !cast.Begun || cast.Waiting) return;
         bool host = Net.IsServer;
         if (began < 0f)
         {
@@ -62,7 +56,7 @@ public class NetBuildTest : MonoBehaviour
         stepAt = GameClock.Time + seconds;
         phaseFrom = GameClock.Time;
         doing = what;
-        Debug.Log("NET BUILD " + (Net.IsServer ? "host" : "joiner") + " step " + step + ": " + what);
+        Debug.Log("NET BUILD " + Copy + " step " + step + ": " + what);
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
@@ -160,29 +154,14 @@ public class NetBuildTest : MonoBehaviour
                 Next(1.2f, "lets go after the race (held part " + cast.HeldPart + "), looks at the other");
                 break;
             case 8:
-                var film = Film();
-                if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, "watching-the-other-carry.png"));
-                Next(1f, "a picture of the other carrying" + (film != null ? "" : " (no film folder)"));
+                RunFilm.Take("watching-the-other-carry.png");
+                Next(1f, "a picture of the other carrying" + RunFilm.NoFolder);
                 break;
             case 9:
                 s.TestLook(() => null);
                 doing = "done: watching";
                 break;
         }
-    }
-
-    static NetSailor Other()
-    {
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner) return o;
-        return null;
-    }
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
     void Host(Castaway cast, Sailor s)
@@ -255,7 +234,7 @@ public class NetBuildTest : MonoBehaviour
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "NET BUILD clock={0:0.00} {1} doing={2} | logs={3} mast={4} done={5} held={6} | parts", GameClock.Now, host ? "host" : "joiner", doing.Replace(' ', '_'), cast.LogsPlaced, cast.MastPlaced, cast.Done, cast.HeldPart));
+        sb.Append(string.Format(inv, "NET BUILD clock={0:0.00} {1} doing={2} | logs={3} mast={4} done={5} held={6} | parts", GameClock.Now, Named(host), doing.Replace(' ', '_'), cast.LogsPlaced, cast.MastPlaced, cast.Done, cast.HeldPart));
         for (int i = 0; i < cast.PartCount; i++)
         {
             var p = cast.PartPlace(i);

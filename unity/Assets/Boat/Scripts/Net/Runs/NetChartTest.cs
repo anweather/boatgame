@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the crew's chart with two players (H11; tools/make/net.mjs <folder> 90 local chart), on both copies (-net-test-chart; it adds itself). Each is set before the village's lectern (the host on its left, the joiner on its right), looks at the chart and, once the aim ring is on it, closes a hand to take it up; both hold it. Each copy logs each second its chart's text (a hash and its length), its islands and redraws, whether it holds the chart and whether it sees the other holding it (NET CHART), so the tool can say both had the same chart at the same moments.
-public class NetChartTest : MonoBehaviour
+public class NetChartTest : NetRun
 {
     double nextLog;
     int step, release;
@@ -11,15 +10,10 @@ public class NetChartTest : MonoBehaviour
     float heldAt = -1f, leftAt = -1f;
     public const float LeavesAfter = 3f, LooksAfter = 2f;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-chart")) return;
-        var go = new GameObject("Net chart test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetChartTest>().leaves = CommandLine.Has("-net-test-chart-leave");
+        if (CommandLine.Has("-net-test-chart")) StartAlone<NetChartTest>("Net chart test").leaves = CommandLine.Has("-net-test-chart-leave");
     }
 
     void Update()
@@ -30,15 +24,14 @@ public class NetChartTest : MonoBehaviour
         var sheet = ChartSheet.Instance;
         var lectern = GameObject.Find("Village chart");
         if (leaves && Leave(sheet)) return;
-        if (Net == null || !Net.IsListening || s == null || chart == null || sheet == null || lectern == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || chart == null || sheet == null || lectern == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, Second))
         {
-            nextLog = System.Math.Floor(GameClock.Now + 1.0);
             bool otherHolds = false;
             foreach (var o in Object.FindObjectsByType<NetSailor>(FindObjectsSortMode.None)) if (!o.IsOwner && o.ChartUp) otherHolds = true;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHART clock={0:0} {1} hash={2:X8} length={3} islands={4} redraws={5} held={6} other={7}",
-                System.Math.Round(GameClock.Now), host ? "host" : "joiner", Hash(chart.Text), chart.Text.Length, chart.Chart.islands.Count, chart.Redraws, sheet.Held, otherHolds));
+                ToSecond, Named(host), Hash(chart.Text), chart.Text.Length, chart.Chart.islands.Count, chart.Redraws, sheet.Held, otherHolds));
         }
         if (release > 0 && --release == 0) s.TestClose(false);
         var top = lectern.transform.Find("Chart");
@@ -61,13 +54,13 @@ public class NetChartTest : MonoBehaviour
             s.TestClose(true);
             release = 4;
             step = 2;
-            Debug.Log("NET CHART the " + (host ? "host" : "joiner") + " takes the chart up");
+            Debug.Log("NET CHART the " + Named(host) + " takes the chart up");
         }
     }
 
     bool Leave(ChartSheet sheet)
     {
-        if (Net == null || !Net.IsListening) return joinerLeft;
+        if (!InSession) return joinerLeft;
         if (Net.IsServer)
         {
             if (Net.ConnectedClientsIds.Count >= 2) joinerLeft = false;

@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of a rogue wave cast playing together (X23, D19; tools/make/net.mjs <folder> 90 local rogue), on both copies (-net-test-rogue; it adds itself). Both aboard the raft. The joiner casts a rogue wave 60 m off the raft's bow (a crew member's cast goes to the host, which sends it to everyone, as Shared.Send.Charm), and the host drops a meteor onto its focus 30 s later, so its ring meets the rogue as it comes in. Each copy logs the rogue it raised, its heights at the focus, 100 m past and 50 m beyond at fixed ticks (whole-number sums of the cast), and the sea's added height (every source's sum, the meteor's ring with it) at three places and ticks where the two meet, so the two copies' NET ROGUE lines must be the same; and the raft's rise and fall as it passes.
-public class NetRogueTest : MonoBehaviour
+public class NetRogueTest : NetRun
 {
     const double Begin = 20.0;
 
@@ -13,31 +12,19 @@ public class NetRogueTest : MonoBehaviour
     float lowest = float.MaxValue, highest = float.MinValue;
     Vector3 aim;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-rogue")) return;
-        var go = new GameObject("Net rogue test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetRogueTest>();
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
+        if (CommandLine.Has("-net-test-rogue")) StartAlone<NetRogueTest>("Net rogue test");
     }
 
     void Update()
     {
         using var cost = Cost.Of("NetRogueTest.Update");
         var raft = Raft();
-        if (Net == null || !Net.IsListening || raft == null) return;
+        if (!InSession || raft == null) return;
         bool host = Net.IsServer;
-        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0 && !Late) return;
+        if (HostAlone && step == 0 && !Late) return;
         Report();
         double t = GameClock.Now - Begin;
         if (t < 0) return;

@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of two boats lashed by a guest (B340; tools/make/net.mjs <folder> 230 local lash), on both copies (-net-test-lash; it adds itself). Both aboard the raft off the village. The host lays the first own raft alongside the raft, both stopped, and gives the raft its spare spar; the joiner takes the spar and lets it go looking at the own raft, so the host is asked to lash them. Every 10 s for a minute each copy logs whether they are lashed, the beams and how far the own raft lies from where it was lashed in the raft's frame; then the host swims Away off her, so the joiner's machine runs the craft, and boards her again, so the host's does (B518), each copy logging after each who runs her and whether the own raft rides on the craft's body; then the host saves, has the beams snap, loads, and each logs again. NET LASH lines say each.
-public class NetLashTest : MonoBehaviour
+public class NetLashTest : NetRun
 {
     const double Begin = 24.0, HandedFrom = 72.0, HandedFor = 20.0, Late = 2 * HandedFor + 5.0;
     const float Away = 3000f, DeepUnder = -5f;
@@ -13,22 +12,10 @@ public class NetLashTest : MonoBehaviour
     Vector3 lashedAt;
     bool seen;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-lash")) return;
-        var go = new GameObject("Net lash test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetLashTest>();
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
+        if (CommandLine.Has("-net-test-lash")) StartAlone<NetLashTest>("Net lash test");
     }
 
     static Handle Spare(Boat raft)
@@ -44,9 +31,9 @@ public class NetLashTest : MonoBehaviour
         var s = Sailor.Mine;
         var raft = Raft();
         var own = OwnRafts.Instance != null && OwnRafts.Instance.rafts.Length > 0 ? OwnRafts.Instance.rafts[0] : null;
-        if (Net == null || !Net.IsListening || s == null || raft == null || own == null) return;
+        if (!InSession || s == null || raft == null || own == null) return;
         bool host = Net.IsServer;
-        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0) return;
+        if (HostAlone && step == 0) return;
         double t = GameClock.Now - Begin;
         if (t < 0) return;
         if (step == 0)
@@ -226,7 +213,7 @@ public class NetLashTest : MonoBehaviour
     {
         var off = raft.transform.InverseTransformPoint(own.transform.position);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LASH {0} {1}: lashed {2}, {3} beams, the own raft {4:0.000} m from where it was lashed, {5:0.00} m from the raft's middle, a spare {6}, run {7}, riding {8}, heel {9:0.0} deg",
-            host ? "host" : "joiner", when, own.LashedTo == raft, raft.Lashing.BeamsTo(own), (off - lashedAt).magnitude, off.magnitude, raft.Gear.HasSpare ? "aboard" : "gone",
+            Named(host), when, own.LashedTo == raft, raft.Lashing.BeamsTo(own), (off - lashedAt).magnitude, off.magnitude, raft.Gear.HasSpare ? "aboard" : "gone",
             raft.remote ? "elsewhere" : "here", own.Lashing.OnRootsBody ? 1 : 0, Mathf.DeltaAngle(0f, raft.transform.eulerAngles.z)));
     }
 }

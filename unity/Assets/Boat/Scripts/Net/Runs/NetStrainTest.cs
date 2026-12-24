@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // The mast's strain heard on every machine (B493; tools/make/net.mjs <folder> 120 local strain), on both copies (-net-test-strain): the host lays the raft 400 m off the village's dock on a beam reach under her autopilot with her sail set, the wind set by hand from level 4 to 6 to 8 with no gusts, and each machine logs `NET STRAIN` twice a second: the mast's strain as its copy has it and the creak it plays (StrainSign.MastCreak); net.mjs sets the two side by side.
-public class NetStrainTest : MonoBehaviour
+public class NetStrainTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -11,7 +10,6 @@ public class NetStrainTest : MonoBehaviour
     public const float Every = 0.5f;
     static readonly (float from, float wind)[] Winds = { (0f, 4f), (25f, 6f), (50f, 8f) };
 
-    NetworkManager Net => NetworkManager.Singleton;
     bool laid;
     double laidAt = double.NaN;
     int windAt = -1;
@@ -36,8 +34,7 @@ public class NetStrainTest : MonoBehaviour
         var c = Castaway.Instance;
         var village = Village.Instance;
         if (c == null || village == null || Sailor.Mine == null || Net.ConnectedClientsIds.Count < 2 || !theSea.Here) return;
-        var plan = IslandPlan.Home(village.seed);
-        var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+        var toSea = RunPlaces.Seaward(village.seed);
         if (!laid)
         {
             laid = true;
@@ -73,6 +70,6 @@ public class NetStrainTest : MonoBehaviour
         nextLog = System.Math.Floor(GameClock.World / Every) * Every + Every;
         float strain = raft.Rig.MastStrain;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STRAIN {0} world={1:0.0} strain={2:0.000} creak={3:0.000} broken={4} remote={5}",
-            Net.IsServer ? "host" : "joiner", GameClock.World, strain, StrainSign.MastCreak(strain), raft.Rig.MastBroken ? 1 : 0, raft.remote ? 1 : 0));
+            Copy, GameClock.World, strain, StrainSign.MastCreak(strain), raft.Rig.MastBroken ? 1 : 0, raft.remote ? 1 : 0));
     }
 }

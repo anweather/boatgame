@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // One standing run that catches whatever a handover forgets (B520, #1407; tools/make/net.mjs <folder> 200 local handback), on both copies (-net-test-handback): the host casts the ship off Out from the village's dock heading Course, holes her, lashes the raft alongside, burns a sail, loads twelve flax bundles, lashes her tiller, lights a fire at her waterline and harpoons the first own raft laid ahead. It then hands her over four times: to the joiner (the host goes to the dock), back (it boards her), to the joiner again, and after the joiner quits, to the host as it swims back and wakes her. Every machine logs her fingerprint from her live parts each second (NET HANDBACK rows); reports.handback compares the last before each handover with the new runner's. With -net-test-handback-forget <piece> (peg, leaks, sails, gun) the machine that takes her drops that piece of her record, so the run must fail.
-public class NetHandbackTest : MonoBehaviour
+public class NetHandbackTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-handback", go => go.AddComponent<NetHandbackTest>());
@@ -20,8 +19,6 @@ public class NetHandbackTest : MonoBehaviour
     bool joinerBoarded, joinerLeft;
     int joinerSpells;
     float joinerSpellFrom = -1f;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Start()
     {
@@ -42,47 +39,13 @@ public class NetHandbackTest : MonoBehaviour
         return null;
     }
 
-    static bool OpenWater(out Vector3 at)
-    {
-        var home = Village.Instance.DockHead;
-        var plan = IslandPlan.Home(Village.Instance.seed);
-        var plans = new List<IslandPlan>();
-        float start = Mathf.Atan2(plan.villageWay.y, plan.villageWay.x);
-        for (int i = 0; i < 24; i++)
-        {
-            float a = start + i * Mathf.PI / 12f;
-            at = home + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Out;
-            var xz = new Vector2(at.x, at.z);
-            plans.Clear();
-            IslandPlan.Near(Village.Instance.seed, xz, 2500f, plans);
-            bool deep = true;
-            foreach (var p in plans)
-                if (p.Shape(xz, out _, out _, out _) > DeepUnder) deep = false;
-            if (deep) return true;
-        }
-        at = Vector3.zero;
-        return false;
-    }
-
-    internal static void Lay(Boat b, Vector3 at, Quaternion turn)
-    {
-        b.Body.isKinematic = false;
-        at = b.Afloat.Floating(SeaInScene.Handed, at);
-        b.Body.linearVelocity = b.Body.angularVelocity = Vector3.zero;
-        b.Sail.set = 0f;
-        b.Body.position = at;
-        b.Body.rotation = turn;
-        b.transform.SetPositionAndRotation(at, turn);
-        if (b.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
-    }
-
     static Vector3 Aboard(Boat ship, float side) => ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(side, 0f, 2f));
 
     static string Held(BoatHarpoon g) => g.Gun.Now != HarpoonGun.State.Holding ? "none" : g.Gun.HeldFast ? "fast" : g.Gun.Held != null ? "boat" : "none";
 
     void Row(Boat ship, Boat raft)
     {
-        string who = Net.IsServer ? "host" : "joiner";
+        string who = Copy;
         if (ship.remote)
         {
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDBACK {0} world={1:0.0} runs=there", who, GameClock.World));
@@ -108,7 +71,7 @@ public class NetHandbackTest : MonoBehaviour
         using var cost = Cost.Of("NetHandbackTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
+        if (!InSession || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
         var ship = berth.ship;
         var raft = Raft();
         if (Net.IsServer) Host(s, ship, raft, berth);
@@ -139,14 +102,14 @@ public class NetHandbackTest : MonoBehaviour
                 berth.LayShip();
                 ship.Afloat.MakeFast(null, 0f);
                 ship.Afloat.Stir();
-                if (!OpenWater(out var at))
+                if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
                 {
                     Next(Step.Done, "FAIL no open water found to lay the ship in");
                     return;
                 }
                 var turn = Quaternion.Euler(0f, Course, 0f);
-                Lay(ship, at, turn);
-                Lay(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
+                RunBoats.LayAwake(ship, at, turn);
+                RunBoats.LayAwake(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
                 berth.Lay(own, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
                 s.Board(ship, Aboard(ship, -1f));
                 Next(Step.Harming, string.Format(CultureInfo.InvariantCulture, "the host lays the ship at ({0:0}, {1:0}) heading {2:0}, the raft alongside and the own raft ahead, and boards her", at.x, at.z, Course));

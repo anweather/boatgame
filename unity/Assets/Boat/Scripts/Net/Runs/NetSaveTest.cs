@@ -1,21 +1,15 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Saving and loading with two players (net.mjs save, -net-test-save): once both are in, the host saves, jumps to the open sea 6 s later and loads 10 s after that, logging NET SAVE.
-public class NetSaveTest : MonoBehaviour
+public class NetSaveTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-save", go => go.AddComponent<NetSaveTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-save", go => go.AddComponent<NetSaveTest>());
 
     bool on = true;
     float testAt;
     int saveStep;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

@@ -3,8 +3,10 @@ using Unity.Netcode;
 using UnityEngine;
 
 // A test of the ship driven from her two places by two players (B359, D51; B371: the sail place and the oar place; tools/make/net.mjs <folder> 190 local shipwheel), on both copies (-net-test-ship-wheel; it adds itself once the scene is loaded). Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her, furls her sails and stands aboard. The joiner boards her, takes her wheel (her sail place), holds forward until full sail is wanted (her painter cast off on the host), steers her by A and D to OffWind degrees off the wind for Sails seconds, holds back until she is furled and keeps the wheel. The host meanwhile stands at the navigator's place by her chart table (B369, D52: a role a second player takes) and takes up the chart; once she is furled it puts the chart down, goes to her oar place and sets a hard stroke for RowFor seconds, her crew rowing it, while the joiner steers. Twice a second of the shared clock each copy logs a NET SHIPWHEEL line: where she is, her heading, each mast's sail as set, the sail wanted, whether she is tied and whether her crew hold her course, how far the host stands from the navigator's place and whether it holds the chart, her oars' efforts and her speed, as this copy has them.
-public class NetShipWheelTest : MonoBehaviour
+public class NetShipWheelTest : NetSteps
 {
+    protected override string Says => "NET SHIPWHEEL joiner ";
+
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float OffWind = 100f, Sails = 70f, Furls = 20f, Hold = 2.4f, RowFor = 40f;
@@ -13,10 +15,6 @@ public class NetShipWheelTest : MonoBehaviour
     float until;
 
     double nextLog;
-    float stepAt;
-    int step;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
@@ -29,13 +27,12 @@ public class NetShipWheelTest : MonoBehaviour
         using var cost = Cost.Of("NetShipWheelTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || berth == null || berth.ship == null || s == null) return;
+        if (HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log(ship, host);
         }
         if (host) Host(s, ship, berth);
@@ -69,7 +66,7 @@ public class NetShipWheelTest : MonoBehaviour
         var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
         float port = ship.Oars != null ? ship.Oars.port : 0f, starboard = ship.Oars != null ? ship.Oars.starboard : 0f;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPWHEEL clock={0:0.0} {1} ship={2} x={3:0.00} z={4:0.00} heading={5:0.0} sets={6} order={7} tied={8} held={9} nav={10:0.00} chart={11} oars={12:0.00},{13:0.00} knots={14:0.00}",
-            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", at.x, at.z, PegPlan.Heading(ship.transform.forward), sets, ship.Helm.SailOrdered, ship.Afloat.TiedTo != null ? 1 : 0, ship.Helm.Pegged ? 1 : 0, nav, chart ? 1 : 0, port, starboard, new Vector2(v.x, v.z).magnitude * 1.94384f));
+            ToHalfSecond, Named(host), ship.Stowed ? "stowed" : "laid", at.x, at.z, PegPlan.Heading(ship.transform.forward), sets, ship.Helm.SailOrdered, ship.Afloat.TiedTo != null ? 1 : 0, ship.Helm.Pegged ? 1 : 0, nav, chart ? 1 : 0, port, starboard, new Vector2(v.x, v.z).magnitude * 1.94384f));
     }
 
     void Host(Sailor s, Boat ship, OwnRafts berth)
@@ -196,12 +193,5 @@ public class NetShipWheelTest : MonoBehaviour
         float rate = ship.Body.angularVelocity.y * Mathf.Rad2Deg;
         float wanted = Rudder.Most * Mathf.Clamp(error / 25f - rate / 40f, -1f, 1f);
         s.TestMove(new Vector2(Mathf.Clamp((wanted - ship.Rudder.angle) / 4f, -1f, 1f), 0f));
-    }
-
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        Debug.Log("NET SHIPWHEEL joiner " + what);
     }
 }

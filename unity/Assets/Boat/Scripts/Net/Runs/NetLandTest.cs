@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of things left on land (L17; tools/make/net.mjs <folder> 150 local land), on both copies (-net-test-land; it adds itself). Both aboard off the village. The host lays a woven sail, a lump of resin and the village's new mast on the beach by the dock and notes where they lie; it lays the raft 4 km from the first island flax grows on, the joiner goes ashore by a stand there, pulls a bundle and lets it go, then takes a woven sail the host lays by it and lets that go; each logs where it has both. The host lays the raft back off the village, notes the beach's three again, saves, loads and notes them again. NET LAND lines say each.
-public class NetLandTest : MonoBehaviour
+public class NetLandTest : NetRun
 {
     const double Begin = 24.0;
 
@@ -11,22 +10,10 @@ public class NetLandTest : MonoBehaviour
     Vector3 standAt, standWater;
     IslandPlan isle;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-land")) return;
-        var go = new GameObject("Net land test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetLandTest>();
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
+        if (CommandLine.Has("-net-test-land")) StartAlone<NetLandTest>("Net land test");
     }
 
     static string At(Vector3 p) => string.Format(CultureInfo.InvariantCulture, "{0:0.00},{1:0.00},{2:0.00}", p.x, p.y, p.z);
@@ -37,9 +24,9 @@ public class NetLandTest : MonoBehaviour
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
         var village = Village.Instance;
-        if (Net == null || !Net.IsListening || s == null || things == null || village == null) return;
+        if (!InSession || s == null || things == null || village == null) return;
         bool host = Net.IsServer;
-        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0) return;
+        if (HostAlone && step == 0) return;
         if (isle == null)
         {
             isle = Flax.FirstIsland(village.seed);
@@ -250,7 +237,7 @@ public class NetLandTest : MonoBehaviour
             if ((x.transform.position - standAt).sqrMagnitude > 400f * 400f) continue;
             var p = x.transform.position;
             float ground = isle.Height(new Vector2(p.x, p.z));
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LAND far {0} {1} {2} at {3} ground {4:0.00} kinematic {5}", joiner ? "joiner" : "host", x.Id, x.Kind, At(p), ground, x.Body != null && x.Body.isKinematic));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LAND far {0} {1} {2} at {3} ground {4:0.00} kinematic {5}", Named(!joiner), x.Id, x.Kind, At(p), ground, x.Body != null && x.Body.isKinematic));
         }
     }
 
@@ -282,16 +269,7 @@ public class NetLandTest : MonoBehaviour
 
     static void Lay(Boat raft, Vector3 at)
     {
-        at.y = 0.2f;
-        var turn = raft.transform.rotation;
-        raft.Afloat.MakeFast(null, 0f);
-        raft.Anchor.Stow();
-        raft.Sail.set = 0f;
-        raft.Body.position = at;
-        raft.Body.rotation = turn;
-        raft.transform.SetPositionAndRotation(at, turn);
-        raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.Afloat.LayOnSeaAgain();
-        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
+        at.y = RunPlaces.Afloat;
+        RunBoats.LayRiding(raft, at, raft.transform.rotation);
     }
 }

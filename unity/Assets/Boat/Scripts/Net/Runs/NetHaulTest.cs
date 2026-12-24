@@ -1,45 +1,30 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of hauling timber with two players (B152; tools/make/net.mjs <folder> 300 local haul), on both copies (-net-test-haul; NetSession adds it). Both begin aboard the raft; the host lays it off the forest island's landing. The host takes a timber log's lower end and the joiner its upper end, and the two carry it down the logs' slope into the cove's water and let it go; the host lays the raft by it, ties it astern and sails 500 m on the autopilot with the joiner aboard, then jumps the raft off the village's beach; the joiner swims to the log, casts it off by taking it and drags it ashore at the village alone. Twice a second of the shared clock each copy logs a NET HAUL line: the log's state, its holders and its place, the raft's place and this player's pace.
-public class NetHaulTest : MonoBehaviour
+public class NetHaulTest : NetSteps
 {
+    protected override string Says => "NET HAUL " + Copy + " ";
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-haul", go => go.AddComponent<NetHaulTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-haul", go => go.AddComponent<NetHaulTest>());
 
     const int Log = Haul.FirstTimber;
 
     double nextLog;
-    float stepAt;
-    int step;
     Vector3 towFrom;
     bool pastFoot;
     string doing = "waiting";
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
 
     static Vector3 Flat(Vector3 d)
     {
         d.y = 0f;
         return d.normalized;
     }
-
-    static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
 
     static Vector3 W(IslandPlan plan, Vector2 p) => new(p.x, plan.Height(p), p.y);
 
@@ -58,18 +43,17 @@ public class NetHaulTest : MonoBehaviour
         var raft = Raft();
         var things = LooseThings.Instance;
         var village = Village.Instance;
-        if (Net == null || !Net.IsListening || s == null || raft == null || things == null || village == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || raft == null || things == null || village == null || HostAlone) return;
         bool host = Net.IsServer;
         var x = things.Find(Log);
         if (x == null) return;
         var plan = IslandPlan.Forest(village.seed);
         var t = plan.tall;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, HalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = x.transform.position;
             var r = raft.transform.position;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL clock={0:0.0} {1} log={2},{3},{4} at=({5:0.00},{6:0.00},{7:0.00}) raft=({8:0.0},{9:0.0}) pace={10:0.00} doing={11} me=({12:0.0},{13:0.0},{14:0.0}) swimming={15} sail={16:0.00} broken={17} speed={18:0.00} wind={19:0.0}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", x.State, x.State == LooseState.Held ? x.Who : -1, x.State == LooseState.Held ? x.Slot : -1, p.x, p.y, p.z, r.x, r.z, s.Hauls, doing.Replace(' ', '_'), s.transform.position.x, s.transform.position.y, s.transform.position.z, s.Swimming, raft.Sail.set, raft.Rig.MastBroken, raft.Body.linearVelocity.magnitude, theSea.Weather.windStrength));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL clock={0:0.0} {1} log={2},{3},{4} at=({5:0.00},{6:0.00},{7:0.00}) raft=({8:0.0},{9:0.0}) pace={10:0.00} doing={11} me=({12:0.0},{13:0.0},{14:0.0}) swimming={15} sail={16:0.00} broken={17} speed={18:0.00} wind={19:0.0}", ToHalfSecond, Named(host), x.State, x.State == LooseState.Held ? x.Who : -1, x.State == LooseState.Held ? x.Slot : -1, p.x, p.y, p.z, r.x, r.z, s.Hauls, doing.Replace(' ', '_'), s.transform.position.x, s.transform.position.y, s.transform.position.z, s.Swimming, raft.Sail.set, raft.Rig.MastBroken, raft.Body.linearVelocity.magnitude, theSea.Weather.windStrength));
         }
         if (GameClock.Time < stepAt) return;
         if (host) Host(s, raft, things, x, plan, t, village);
@@ -82,7 +66,7 @@ public class NetHaulTest : MonoBehaviour
         {
             case 0:
                 if (GameClock.Time < 14f) return;
-                Lay(raft, new Vector3(t.landingWater.x, 0f, t.landingWater.y), Flat(W(plan, t.landing) - new Vector3(t.landingWater.x, 0f, t.landingWater.y)));
+                RunBoats.LayLevel(raft, new Vector3(t.landingWater.x, 0f, t.landingWater.y), Flat(W(plan, t.landing) - new Vector3(t.landingWater.x, 0f, t.landingWater.y)));
                 Next(14f, "at the forest island");
                 break;
             case 1:
@@ -92,7 +76,7 @@ public class NetHaulTest : MonoBehaviour
                     var d = Flat(low - high);
                     var at = low + d * 0.6f;
                     at.y = plan.Height(new Vector2(at.x, at.z));
-                    s.Strand(at, Yaw(-d));
+                    s.Strand(at, RunPlaces.Yaw(-d));
                     s.TestLook(() => low);
                 }
                 Next(1.5f, "at the lower end");
@@ -126,7 +110,7 @@ public class NetHaulTest : MonoBehaviour
             case 7:
                 {
                     var d = Flat(x.transform.position - W(plan, t.landing));
-                    Lay(raft, x.transform.position + d * 3.5f, d);
+                    RunBoats.LayLevel(raft, x.transform.position + d * 3.5f, d);
                 }
                 Next(1.5f, "lays the raft by it");
                 break;
@@ -145,7 +129,7 @@ public class NetHaulTest : MonoBehaviour
                 if (x.State != LooseState.Towed) return;
                 {
                     var outTo = Flat(new Vector3(t.landingWater.x - t.landing.x, 0f, t.landingWater.y - t.landing.y));
-                    Lay(raft, new Vector3(t.landingWater.x, 0f, t.landingWater.y) + outTo * 200f, outTo);
+                    RunBoats.LayLevel(raft, new Vector3(t.landingWater.x, 0f, t.landingWater.y) + outTo * 200f, outTo);
                     var sky = theSky.InScene;
                     var sea = theSea.InScene;
                     sky.driveSea = false;
@@ -173,7 +157,7 @@ public class NetHaulTest : MonoBehaviour
                     raft.Sail.set = 0f;
                     theSky.InScene.driveSea = true;
                     Shore(village, out var beach, out var way, out _);
-                    Lay(raft, village.DockHead + (beach - village.Hearth) + way * 25f, -way);
+                    RunBoats.LayLevel(raft, village.DockHead + (beach - village.Hearth) + way * 25f, -way);
                 }
                 Next(3f, "jumps the raft off the village's beach");
                 break;
@@ -195,7 +179,7 @@ public class NetHaulTest : MonoBehaviour
                     var d = Flat(high - low);
                     var at = high + d * 0.6f;
                     at.y = plan.Height(new Vector2(at.x, at.z));
-                    s.Strand(at, Yaw(-d));
+                    s.Strand(at, RunPlaces.Yaw(-d));
                     s.TestLook(() => high);
                 }
                 Next(1.5f, "at the upper end");
@@ -236,7 +220,7 @@ public class NetHaulTest : MonoBehaviour
                     var to = Flat(village.Hearth - near);
                     var at = near - to * 0.5f + Vector3.Cross(Vector3.up, to) * 0.6f;
                     var sea = theSea;
-                    s.Strand(new Vector3(at.x, sea.HeightAt(at) - 0.6f, at.z), Yaw(to));
+                    s.Strand(new Vector3(at.x, sea.HeightAt(at) - 0.6f, at.z), RunPlaces.Yaw(to));
                     s.TestLook(() => x.transform.position);
                 }
                 Next(1f, "swims to the log");
@@ -286,28 +270,5 @@ public class NetHaulTest : MonoBehaviour
         way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
         side = Vector3.Cross(Vector3.up, way);
         beach = village.Hearth + side * 22f;
-    }
-
-    static void Lay(Boat raft, Vector3 at, Vector3 facing)
-    {
-        var sea = SeaInScene.Handed;
-        at = raft.Afloat.Floating(sea, at);
-        var turn = raft.Afloat.Level(sea, at, Quaternion.LookRotation(facing, Vector3.up));
-        raft.Afloat.MakeFast(null, 0f);
-        raft.Anchor.Stow();
-        raft.Body.position = at;
-        raft.Body.rotation = turn;
-        raft.transform.SetPositionAndRotation(at, turn);
-        raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.Afloat.LayOnSeaAgain();
-        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
-    }
-
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        doing = what;
-        Debug.Log("NET HAUL " + (Net.IsServer ? "host" : "joiner") + " " + what);
     }
 }

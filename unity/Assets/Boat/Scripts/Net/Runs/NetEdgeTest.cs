@@ -1,19 +1,13 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A player at a boat's edge (net.mjs edge, -net-test-edge): 12 s in, this player stands at its boat's starboard edge, logging NET EDGE.
-public class NetEdgeTest : MonoBehaviour
+public class NetEdgeTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-edge", go => go.AddComponent<NetEdgeTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-edge", go => go.AddComponent<NetEdgeTest>());
 
     bool on = true;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Lightning on the mast in play on both machines (B511; tools/make/net.mjs <folder> 240 local mastlightning), on both copies (-net-test-mast-lightning): the host moves the shared clock to the far run's great storm of seed 1 (NetFarTest) and lays the ship at her mooring, both board her and the host sets her sails there, out of any storm, for LaysAfter seconds; then, at the start of a spell of the clock (MastLightning.Spell), the host lays her Off metres from the heart of the storm flashing most within StormWithin of NetFarTest.StormPlace, her sails set and their sheets eased so she lies there, the sea's wind set by hand to Wind so the sea is never a great storm's and no freak wave's moment takes the one chance book first. The chance book's own bags (ChanceBook.Bags, the -chance-bag experiment's hook) give lightning Hurried times its odds on both machines, so a strike follows the first glow's first draw; no rule of play is changed. Each machine logs NET MASTGLOW: the glow coming and going and every strike down a mast as they happen, by the shared clock, and every Every seconds the flash near the ship, what glows and how bright; reports.mastLightning sets them side by side.
-public class NetMastLightningTest : MonoBehaviour
+public class NetMastLightningTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -16,7 +15,6 @@ public class NetMastLightningTest : MonoBehaviour
     static readonly System.Func<ChanceKind, ChanceBag> Hurry = kind => kind == ChanceKind.Lightning ? new ChanceBag(Hurried, 0f) : new ChanceBag(1f, 0f);
 
     readonly WeatherCells.Systems systems = new();
-    NetworkManager Net => NetworkManager.Singleton;
     bool moved, boarded, laid;
     double sailsSetAt = double.NaN, nextLog = double.NaN;
     string glowing = "none";
@@ -32,7 +30,7 @@ public class NetMastLightningTest : MonoBehaviour
         using var cost = Cost.Of("NetMastLightningTest.Update");
         var s = Sailor.Mine;
         var berth = OwnRafts.Instance;
-        if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || berth == null || berth.ship == null || HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
         var book = ChancesInPlay.Book;
@@ -53,7 +51,7 @@ public class NetMastLightningTest : MonoBehaviour
             boarded = true;
             s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
             s.TestMove(Vector2.zero);
-            Debug.Log($"NET MASTGLOW {Who(host)} boards the ship");
+            Debug.Log($"NET MASTGLOW {Named(host)} boards the ship");
             return;
         }
         if (!boarded) return;
@@ -158,7 +156,7 @@ public class NetMastLightningTest : MonoBehaviour
         if (now != glowing)
         {
             glowing = now;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, now == "none" ? "NET MASTGLOW {0} glow gone world={1:0.00}" : "NET MASTGLOW {0} glow on {2} world={1:0.00} flash={3:0.000}", Who(host), GameClock.World, now, flash));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, now == "none" ? "NET MASTGLOW {0} glow gone world={1:0.00}" : "NET MASTGLOW {0} glow on {2} world={1:0.00} flash={3:0.000}", Named(host), GameClock.World, now, flash));
         }
         var l = Lightnings.Instance;
         while (l != null && bolts < l.Bolts.Count)
@@ -168,7 +166,7 @@ public class NetMastLightningTest : MonoBehaviour
             Boat struck = null;
             foreach (var each in Every<Boat>.All) if (each != null && each.GetInstanceID() == b.Id) struck = each;
             var sail = struck != null ? struck.SailOf(b.Part) : null;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MASTGLOW {0} strike {1} mast {2} world={3:0.00} split={4}", Who(host), struck != null ? struck.name : "?", b.Part, GameClock.World, sail != null && sail.Split ? 1 : 0));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MASTGLOW {0} strike {1} mast {2} world={3:0.00} split={4}", Named(host), struck != null ? struck.name : "?", b.Part, GameClock.World, sail != null && sail.Split ? 1 : 0));
         }
         if (!double.IsNaN(nextLog) && GameClock.World < nextLog) return;
         nextLog = System.Math.Floor(GameClock.World / Every) * Every + Every;
@@ -190,9 +188,8 @@ public class NetMastLightningTest : MonoBehaviour
         for (int m = 0; m < ship.MastCount; m++) if (ship.SailOf(m).Split) split++;
         var book = ChancesInPlay.Book;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MASTGLOW {0} world={1:0.0} flash={2:0.000} glowing={3} sign={4:0.00} waiting={5} split={6} ship={7:0},{8:0} sea={9:0.0} remote={10}",
-            Who(host), GameClock.World, flash, glowing.Replace(" mast ", ":"), mast != null ? mast.Bright : 0f, book != null && book.IsWaiting ? book.Waiting.Kind.ToString() : "none", split, p.x, p.z,
+            Named(host), GameClock.World, flash, glowing.Replace(" mast ", ":"), mast != null ? mast.Bright : 0f, book != null && book.IsWaiting ? book.Waiting.Kind.ToString() : "none", split, p.x, p.z,
             theSea.Here ? theSea.InScene.weather.SeaStrength : -1f, ship.remote ? 1 : 0));
     }
 
-    static string Who(bool host) => host ? "host" : "joiner";
 }

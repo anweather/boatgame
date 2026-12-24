@@ -1,29 +1,16 @@
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of flax shared by two players (B09; tools/make/net.mjs <folder> 90 local flax), on both copies (-net-test-flax; NetSession adds it). Both begin wrecked; once the joiner is in, the host jumps to the flax (both aboard the raft off the first island it grows on). The joiner then stands ashore by the stand, pulls a bundle, comes aboard with it and lets it go looking at the deck; the host stands still. Twice a second each copy logs a NET FLAX line: the stand's bundles left, and every bundle's state, holder and place on the raft.
-public class NetFlaxTest : MonoBehaviour
+public class NetFlaxTest : NetSteps
 {
+    protected override string Says => "NET FLAX " + Copy + " ";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-flax", go => go.AddComponent<NetFlaxTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-flax", go => go.AddComponent<NetFlaxTest>());
 
-    float stepAt, nextLog;
-    int step;
-    string doing = "waiting for the other";
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
+    float nextLog;
 
     void Update()
     {
@@ -31,7 +18,7 @@ public class NetFlaxTest : MonoBehaviour
         var cast = Castaway.Instance;
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
-        if (Net == null || !Net.IsListening || cast == null || s == null || things == null || !cast.Begun || cast.Waiting) return;
+        if (!InSession || cast == null || s == null || things == null || !cast.Begun || cast.Waiting) return;
         bool host = Net.IsServer;
         if (GameClock.Time >= nextLog && step > 0)
         {
@@ -92,14 +79,6 @@ public class NetFlaxTest : MonoBehaviour
         }
     }
 
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        doing = what;
-        Debug.Log("NET FLAX " + (Net.IsServer ? "host" : "joiner") + " " + what);
-    }
-
     void Log(bool host, LooseThings things)
     {
         var inv = CultureInfo.InvariantCulture;
@@ -110,7 +89,7 @@ public class NetFlaxTest : MonoBehaviour
         if (Flax.Landing(isle, out var stand, out _))
             foreach (var st in FlaxStand.All)
                 if ((st.transform.position - stand).sqrMagnitude < 4f) left = st.Left;
-        sb.Append(string.Format(inv, "NET FLAX clock={0:0.00} {1} doing={2} | left={3} aboard={4} | bundles", GameClock.Now, host ? "host" : "joiner", doing.Replace(' ', '_'), left, raft != null ? things.Count(LooseKind.Flax, LooseState.Aboard, raft) : -1));
+        sb.Append(string.Format(inv, "NET FLAX clock={0:0.00} {1} doing={2} | left={3} aboard={4} | bundles", GameClock.Now, Named(host), doing.Replace(' ', '_'), left, raft != null ? things.Count(LooseKind.Flax, LooseState.Aboard, raft) : -1));
         foreach (var x in things.All)
         {
             if (x == null || !x.OneHanded) continue;

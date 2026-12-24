@@ -1,16 +1,12 @@
 using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A friend's boat far from the host strikes what their own screen shows (B491, B228; tools/make/net.mjs <folder> 260 local aground), on both copies (-net-test-aground): the host stands on the village's dock; the joiner, aboard, has the raft laid 40 m short of a reef 3 to 7 km from home, then 20 m short of a floe of the drifting ice; the machine that runs her pushes her at it, and each copy logs whether she struck and was holed and who ran her. With -net-test-aground-aboard (net.mjs agroundtwo, #1389) both stay aboard, the host's machine runs her and lays her AboardShort from the reef and pushes her at AboardSpeed, fast and near enough that she strikes the reef rather than grinding aground on it, so the friend aboard her copy has a thump to hear. The raft is turned to the way she is pushed as the push begins, so a few degrees of drift while she waits cannot glance her off the reef's edge.
-public class NetAgroundTest : MonoBehaviour
+public class NetAgroundTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-aground", go => go.AddComponent<NetAgroundTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-aground", go => go.AddComponent<NetAgroundTest>());
 
     const float ReefFrom = 20f, IceFrom = 120f, Each = 100f, PushFor = 25f, Speed = 3.5f, AboardSpeed = 6f, ReefShort = 15f, AboardShort = 6f, ShallowAt = 0.1f, IceShort = 20f, IceOff = 600f;
 
@@ -21,15 +17,6 @@ public class NetAgroundTest : MonoBehaviour
     int laid = -1, pushed = -1, told = -1;
     float pushedAt;
     Vector3 aim;
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
 
     static bool Reef(out Vector3 at, out Vector3 way)
     {
@@ -86,7 +73,7 @@ public class NetAgroundTest : MonoBehaviour
         using var cost = Cost.Of("NetAgroundTest.Update");
         var s = Sailor.Mine;
         var raft = Raft();
-        if (Net == null || !Net.IsListening || s == null || raft == null || Village.Instance == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || raft == null || Village.Instance == null || HostAlone) return;
         bool host = Net.IsServer;
         float t = (float)GameClock.World;
         int phase = t < ReefFrom ? -1 : t < ReefFrom + Each ? 0 : t < IceFrom + Each ? 1 : 2;
@@ -103,14 +90,7 @@ public class NetAgroundTest : MonoBehaviour
                 Debug.Log("NET AGROUND no " + what + " found to lay the raft at");
                 return;
             }
-            at = raft.Afloat.Floating(SeaInScene.Handed, at);
-            var turn = Quaternion.LookRotation(way);
-            raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-            raft.Sail.set = 0f;
-            raft.Body.position = at;
-            raft.Body.rotation = turn;
-            raft.transform.SetPositionAndRotation(at, turn);
-            if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
+            at = RunBoats.LayFloating(raft, at, Quaternion.LookRotation(way));
             var home = Village.Instance.DockHead;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET AGROUND the host lays the raft {0:0} m short of {1} at ({2:0}, {3:0}), {4:0} m from the village's dock", phase == 0 ? Short : IceShort, what, at.x, at.z, new Vector2(at.x - home.x, at.z - home.z).magnitude));
         }
@@ -118,7 +98,7 @@ public class NetAgroundTest : MonoBehaviour
         pushed = phase;
         pushedAt = GameClock.Time;
         aim = phase == 0 ? (Reef(out _, out var reefWay) ? reefWay : raft.transform.forward) : FloeNow(raft, out var floe) ? Flat(floe - raft.transform.position) : Vector3.forward;
-        Debug.Log($"NET AGROUND {(host ? "host" : "joiner")} runs the raft and pushes her at {what} at {Pushed} m/s");
+        Debug.Log($"NET AGROUND {Named(host)} runs the raft and pushes her at {what} at {Pushed} m/s");
         StartCoroutineFor(raft, phase);
     }
 
@@ -186,6 +166,6 @@ public class NetAgroundTest : MonoBehaviour
         bool struck = raft.Afloat.StruckAt != struckSeen;
         var p = raft.transform.position;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET AGROUND {0} at {1}: {2}, the hull holed {3:0.00} L/s, {4:0.00} m/s left, at ({5:0}, {6:0}), run {7}, her hold {8:0} L",
-            Net.IsServer ? "host" : "joiner", what, struck ? string.Format(CultureInfo.InvariantCulture, "struck at {0:0.00} m/s", raft.Afloat.StruckBy) : grounded ? "aground" : "NOT struck", raft.Bilge.holed, new Vector2(raft.Body.linearVelocity.x, raft.Body.linearVelocity.z).magnitude, p.x, p.z, raft.remote ? "elsewhere" : "here", raft.Bilge.Hold));
+            Copy, what, struck ? string.Format(CultureInfo.InvariantCulture, "struck at {0:0.00} m/s", raft.Afloat.StruckBy) : grounded ? "aground" : "NOT struck", raft.Bilge.holed, new Vector2(raft.Body.linearVelocity.x, raft.Body.linearVelocity.z).magnitude, p.x, p.z, raft.remote ? "elsewhere" : "here", raft.Bilge.Hold));
     }
 }

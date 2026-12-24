@@ -1,19 +1,13 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A player standing still (-net-test-still, with other runs): this player looks nowhere in particular, its view not moved by the test after.
-public class NetStillTest : MonoBehaviour
+public class NetStillTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-still", go => go.AddComponent<NetStillTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-still", go => go.AddComponent<NetStillTest>());
 
     bool on = true;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

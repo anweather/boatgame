@@ -1,20 +1,14 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A player over the side (net.mjs overboard, -net-test-overboard): 9 s in, the joiner leaps off its boat and hangs on the side for 2.5 s, then lets go.
-public class NetOverboardTest : MonoBehaviour
+public class NetOverboardTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-overboard", go => go.AddComponent<NetOverboardTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-overboard", go => go.AddComponent<NetOverboardTest>());
 
     bool on = true;
     float testAt;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

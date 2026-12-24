@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the iceberg charm playing together (X25, D19; tools/make/net.mjs <folder> 150 local iceberg), on both copies (-net-test-iceberg; it adds itself; with -net-test-iceberg-late, mode iceberglate, the host casts alone and the joiner comes 40 s later, B451). The host lays the ship and takes her out to water over 60 m deep for 250 m round (a berg's keel is 40 m), both board her by her wheel, and the host freshens the wind (its own, the keeper's, which the berg drifts by). At 30 s the joiner casts a berg 145 m off her, of sixteen ways round her the one not refused with the most water round it (so it drifts, not aground) (a crew member's cast goes to the host, which checks it and sends it risen, and sends its wind a leg a minute). Each copy logs the berg it raised (NET ICEBERG berg: its cast tick, lumps, long way and spur side) and, ten seconds after every third of the berg's drift steps (30 s), where its plan has it at that step to the millimetre (NET ICEBERG at tick); both copies' lines must be the same. At 50 s each pictures the berg from her deck (iceberg-host.png, iceberg-joiner.png in its film folder).
-public class NetIcebergTest : MonoBehaviour
+public class NetIcebergTest : NetRun
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
@@ -16,8 +15,6 @@ public class NetIcebergTest : MonoBehaviour
     long nextAt = -1;
     bool shot;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     static readonly bool Late = CommandLine.Has("-net-test-iceberg-late");
     static readonly bool Ram = CommandLine.Has("-net-test-iceberg-ram");
 
@@ -28,10 +25,7 @@ public class NetIcebergTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-iceberg")) return;
-        var go = new GameObject("Net iceberg test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetIcebergTest>();
+        if (CommandLine.Has("-net-test-iceberg")) StartAlone<NetIcebergTest>("Net iceberg test");
     }
 
     void Update()
@@ -49,7 +43,7 @@ public class NetIcebergTest : MonoBehaviour
             w.windToward = new Vector2(0.6f, 0.8f);
             sea.weather = w;
         }
-        if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2 && !Late) return;
+        if (!InSession || s == null || berth == null || berth.ship == null || HostAlone && !Late) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
         Report();
@@ -201,10 +195,8 @@ public class NetIcebergTest : MonoBehaviour
 
     void Shoot()
     {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
         string name = Net != null && Net.IsServer ? "iceberg-host.png" : "iceberg-joiner.png";
-        if (i >= 0 && i + 1 < args.Length) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[i + 1], name));
+        RunFilm.Take(name);
         Debug.Log("NET ICEBERG pictured " + name);
     }
 }

@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A great city's doors pushed before a friend joins (B453; tools/make/net.mjs <folder> 260 local citylate, -city -net-test-city-late): the host pushes five shut home doors open by hand's push alone, the joiner comes later and logs when its doors are made, and the two machines' CITY DOORS hashes must agree from then. With -net-test-city-late-away (#1401; net.mjs <folder> 480 local cityawaylate, in the sailing world) the host then flies AwayOff off the quay's end until its city is let go, its swings kept, and stays away; the joiner joins after, lays the city and logs the doors held by a hand as it has them.
-public class NetCityLateTest : MonoBehaviour
+public class NetCityLateTest : NetRun
 {
     public const int Pushes = 5;
     public const float PushesFrom = 0f, PushEvery = 2f, AwayOff = 10000f, HeldSaidAfter = 12f, HeldSaidEvery = 10f;
@@ -17,21 +16,16 @@ public class NetCityLateTest : MonoBehaviour
     Vector2 awayFrom;
     readonly System.Collections.Generic.List<int> mine = new();
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-city-late")) return;
-        var go = new GameObject("Net city late test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetCityLateTest>();
+        if (CommandLine.Has("-net-test-city-late")) StartAlone<NetCityLateTest>("Net city late test");
     }
 
     void Update()
     {
         using var cost = Cost.Of("NetCityLateTest.Update");
-        if (Net == null || !Net.IsListening) return;
+        if (!InSession) return;
         if (gone && Net.IsServer)
         {
             if (!letGoSaid && CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null && CityIndoorsShown.Instance == null)
