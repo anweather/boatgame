@@ -88,6 +88,8 @@ public partial class Sky
         return wallThickShown[way];
     }
 
+    public static int WallCount => WallWays;
+
     public const float SideSpread = 0.25f, SideFarApart = 0.5f;
 
     public static float SideFaded(float[] thick, float[] far, int k)

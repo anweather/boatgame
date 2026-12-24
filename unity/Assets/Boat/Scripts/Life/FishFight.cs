@@ -66,7 +66,6 @@ public sealed class FishFight
 
     public readonly HookedFish fish;
     public float LineOut { get; private set; }
-    public float Tension { get; private set; }
     public float Fresh { get; private set; } = 1f;
     public float Time { get; private set; }
     public FishDoing Doing { get; private set; }
@@ -135,7 +134,6 @@ public sealed class FishFight
             if (running) tension = Mathf.Max(tension, pull);
             slack = false;
         }
-        Tension = tension;
         if (tension > Breaks) return End = FightEnd.Parted;
         float load = tension / fish.RunPull;
         float drain = running ? RunCost + load : load * RestCost;

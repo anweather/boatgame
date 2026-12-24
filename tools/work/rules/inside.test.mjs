@@ -50,7 +50,7 @@ test('strings, comments and nested types do not confuse the reader', () => {
 });
 
 test('a name said nowhere else is counted, not one Unity calls, one asked for by an attribute or one a tool says', () => {
-  const files = new Map([[B + 'Sea/Sea.cs', 'class Sea { void Update() { } void Lonely() { } public static void Asked() { } [Menu] static void Marked() { } public override string Text() => null; }'], ['tools/a.mjs', 'eval("Sea.Asked()")']]);
+  const files = new Map([[B + 'Sea/Sea.cs', 'class Sea { void Update() { } void Lonely() { } public static void Asked() { } [Menu] static void Marked() { } public override string Text() => null; }'], ['tools/measure/bench.mjs', 'eval("Sea.Asked()")']]);
   assert.deepEqual(names(insideOf(files, map).found, 'unnamed'), ['Sea.Lonely']);
 });
 
@@ -76,7 +76,7 @@ test('what is new is told from what was there', () => {
 });
 
 test('what is said outside the game counts as used: a scene, a tool, a string, and apart from them the tests', () => {
-  const files = new Map([['unity/Assets/a.unity', '  m_Script: {fileID: 1, guid: 0123456789abcdef0123456789abcdef, type: 3}\n  shownFar: 1\n'], ['tools/t.mjs', "run('return Sea.Go + Sea.Hooks')"], ['core/Tests.Sea/T.cs', 'Sea.Still();'], [B + 'Sea/S.cs', 'Send("Struck");']]);
+  const files = new Map([['unity/Assets/a.unity', '  m_Script: {fileID: 1, guid: 0123456789abcdef0123456789abcdef, type: 3}\n  shownFar: 1\n'], ['tools/measure/bench.mjs', "run('return Sea.Go + Sea.Hooks')"], ['core/Tests.Sea/T.cs', 'Sea.Still();'], [B + 'Sea/S.cs', 'Send("Struck");']]);
   const { said, saidByTests, guids } = spokenOf(files);
   assert.ok(['shownFar', 'Go', 'Hooks', 'Struck'].every((n) => said.has(n)));
   assert.ok(saidByTests.has('Still') && !said.has('Still'));

@@ -125,7 +125,7 @@ static class Unused
         }
         else
         {
-            made.WithType = Implements(symbol) || Attributed(symbol) && !symbol.IsStatic || unity && Messages.Contains(symbol.Name) || ByShape.Contains(symbol.Name)
+            made.WithType = Implements(symbol) || symbol is IMethodSymbol { Parameters: { Length: 1 } } heard && heard.Parameters[0].Type.Name == "AnimationEvent" || Attributed(symbol) && !symbol.IsStatic || unity && Messages.Contains(symbol.Name) || ByShape.Contains(symbol.Name)
                 || symbol is IMethodSymbol { MethodKind: MethodKind.StaticConstructor or MethodKind.Destructor or MethodKind.UserDefinedOperator or MethodKind.Conversion } || symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters.Length: 0 }
                 || symbol is IPropertySymbol { IsIndexer: true } || symbol.ContainingType.TypeKind == TypeKind.Enum;
             made.Root = Attributed(symbol) && symbol.IsStatic;

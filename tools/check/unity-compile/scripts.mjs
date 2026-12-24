@@ -88,7 +88,7 @@ export async function compileAll({ plans, targets, version, data, cache, root })
     const analyzers = [...(a.ours ? a.checks : []), ...generators];
     const engine = a.engine ? (target.editor ? 'editor' : 'player') : 'none';
     const mine = a.needs.map((n) => refs.get(n));
-    const key = hashOf(a.name, note.hash, defines.join(), a.standard ? 'standard' : 'framework', engine, String(a.unsafe), version, ...a.plugins.map(stampOf), ...analyzers.map(stampOf), ...a.needs.map((n, i) => `${n} ${mine[i].hash}`));
+    const key = hashOf(...(a.ours ? [root] : []), a.name, note.hash, defines.join(), a.standard ? 'standard' : 'framework', engine, String(a.unsafe), version, ...a.plugins.map(stampOf), ...analyzers.map(stampOf), ...a.needs.map((n, i) => `${n} ${mine[i].hash}`));
     if (!flying.has(key)) flying.set(key, fresh(a, key, { defines, analyzers, engine, mine }));
     return flying.get(key);
   }
