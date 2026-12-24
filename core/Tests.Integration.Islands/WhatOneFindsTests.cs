@@ -183,9 +183,6 @@ public class WhatOneFindsTests
         Assert.AreEqual(0f, FarLampsLaid.Shown(3900f, 300f, 4400f, 500f), "the near drawing has it");
         Assert.AreEqual(0.5f, FarLampsLaid.Shown(4150f, 300f, 4400f, 500f), 1e-4f);
         Assert.AreEqual(0f, FarLampsLaid.Shown(15000f, 300f, 4400f, 500f));
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        for (int k = 0; k < 2000; k++) FarLampsLaid.Lay(isles, Vector2.zero, 4400f, 500f, _ => 22f, Color.white, at, colours);
-        TestContext.Out?.WriteLine($"twenty lamps laid in {clock.Elapsed.TotalMilliseconds / 2000.0 * 1000.0:0.0} microseconds, once a second");
     }
 
     [Test]

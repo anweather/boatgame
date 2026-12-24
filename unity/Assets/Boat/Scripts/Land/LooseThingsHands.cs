@@ -483,6 +483,12 @@ public partial class LooseThings
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
+    static bool LyingLooked(Transform eye, float reach, out IGathered lying, out Vector3 at)
+    {
+        lying = CoconutsLying.Looked(eye, reach, out var nut, out at) ? nut : FindsLying.Looked(eye, reach, out var left, out at) ? left : null;
+        return lying != null;
+    }
+
     Loose Looked(ILandCrew s, Transform eye, out FlaxStand stand, out IGathered tree, out Vector3 at)
     {
         stand = null;
@@ -507,16 +513,7 @@ public partial class LooseThings
             return null;
         }
         if (best != null) return best;
-        if (CoconutsLying.Looked(eye, s.ArmsReach + 1f, out var nut, out at))
-        {
-            tree = nut;
-            return null;
-        }
-        if (FindsLying.Looked(eye, s.ArmsReach + 1f, out var left, out at))
-        {
-            tree = left;
-            return null;
-        }
+        if (LyingLooked(eye, s.ArmsReach + 1f, out tree, out at)) return null;
         float bestAngle = 25f;
         foreach (var r in ResinTree.All)
         {
