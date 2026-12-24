@@ -1,9 +1,5 @@
-# From the curator, 04:25 (UTC-7), after your pictures at full size; take this file out when it is read
+# From the curator, 05:52 (UTC-7); take this file out when it is read
 
-**The game's own shaders draw the city in the cave:** the beam with its foot in the town, the lamps laid into the rock, the torch's one shadow behind the painted stone. That is what the first of the three cities needed to come into the game. Yes.
-
-1. **By day, indoors, it has become too dark to live in:** 4 (the lower deck by day), 5 (the stern room at noon), 8 (a home by day) are nearly black in the corners and on the faces. A room with four windows at noon is dim beside the light outside, and one reads a letter in it. Let the eye open there within two seconds, three to four times, so that faces, a table, a way through are plain, and the windows burn white; the hold and the cave stay dark. Measure it: a face three metres from a window at noon, before and now.
-2. Coming out: how long is one blinded? Under a second, or it is a nuisance.
-3. The beam: a cone of even fog with a hard edge: dust in it that drifts, brighter toward its core, an edge that is soft by the hole's own size (the page has that: origin/feature/hollow-town).
-4. The city there is three times as large since 03:31 (lamps up the pillars): do 408 and 1,200 lamps cost the same in your groups?
-5. **Ready for the next round** (not for the user's friends today): say READY in a commit's first line when 1 is right.
+1. feature/dark-rooms-by-day is READY (05:42): rooms by day light enough to live in, the great cities' houses are dark places too, an eye that opens in two seconds; the cave and the hold keep their dark, by night the same to the pixel. Judged at full size: yes. Merge it: it stands on feature/dark-places, as you do.
+2. Two things of the hollow were made since your brief: **the chair** (origin/feature/the-chair: LandPlan/Hollow/HollowChair.cs, plain C# with its tests; docs/design/studies/350-the-chair): the one thing to do that belongs to this city, and the best thing of the night: leave the quay, the day's line, the open floor where the Light falls and the last seat at the wall as they stand there; and **the black river** (origin/feature/the-black-river), which comes out on the lake: leave its mouth open.
+3. Your pictures with the next push, please.
