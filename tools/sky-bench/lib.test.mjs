@@ -99,10 +99,10 @@ test('the dumper\'s code names the folder and every global and texture the passe
   assert.match(names, /^texture _CloudShape 3d$/m);
 });
 
-test('all names every look of the sky and the sea, a name is held to them, and the sky is given only its own', () => {
+test('all names every look of the sky and the sea, none no look, a name is held to them, and the sky is given only its own', () => {
   assert.deepEqual(looksOf('all'), { sky: skyLooks.join(','), sea: seaLooks });
   assert.deepEqual(looksOf('sea-blue,cloud-gold'), { sky: 'cloud-gold', sea: ['sea-blue'] });
-  assert.deepEqual(looksOf(''), { sky: '', sea: [] });
+  for (const no of ['', 'none']) assert.deepEqual(looksOf(no), { sky: '', sea: [] });
   assert.throws(() => looksOf('fluff'), /no look fluff/);
 });
 

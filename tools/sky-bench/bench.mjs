@@ -391,7 +391,7 @@ export function draw(args) {
   const [width, height] = arg(args, 'size', '1280x720').split('x').map(Number);
   const view = {
     seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
-    x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'), weather: arg(args, 'weather', ''), looks: looksOf(arg(args, 'looks', '')).sky, month: arg(args, 'month', ''),
+    x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'), weather: arg(args, 'weather', ''), looks: looksOf(arg(args, 'looks', 'all')).sky, month: arg(args, 'month', ''),
     yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
   const count = args.includes('--count'), direct = args.includes('--direct'), runName = arg(args, 'run', 'run');
@@ -491,7 +491,7 @@ export function compare(args) {
 
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
-       [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks all|cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
+       [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks all|none|cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
        [--month 0.03] [--define NAME ...] [--count] [--line] [--light] [--flat-haze] [--frames 48] [--direct] [--compiled] [--run <folder's name>] [--mask]   (--compiled takes the shaders as last compiled; --run lets several draw at once; --mask writes how much of the view the clouds hide beside it)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;

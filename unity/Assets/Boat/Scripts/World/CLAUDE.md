@@ -25,7 +25,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   wrapped before it becomes a float); `Shaders/SkyOpen.hlsl` (#1536: how open the ground is to the sky). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
-- **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`, a switch's number by `CommandLine.Strength`, a look's by `AllLooks.Strength`, which `-all-looks` turns on), and the
+- **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`, a switch's number by `CommandLine.Strength`, a look's by `AllLooks.Strength`, on with no switch since D65), and the
   table of every command-line switch with its owner (a module of the map), its default and its experiment's issue. A new
   switch is a row there; the lint's `switch` rule (`tools/work/rules/switches.mjs`) fails a switch read and not listed, a
   listed one nothing reads, and a read of the command line anywhere else. The weather's settings are one row: each kind of
@@ -99,7 +99,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   the waiting thread. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
-- **The light through a leaf (#1122, off by default):** `-leaf-light [s]` (`LeafLight.cs`, plain, `core/Tests.World/LeafLightTests.cs`, which also holds the shader's numbers to these;
+- **The light through a leaf (#1122, on since D65):** `-leaf-light [s]` (`LeafLight.cs`, plain, `core/Tests.World/LeafLightTests.cs`, which also holds the shader's numbers to these;
   `LeafLightShown` writes `_LeafLight` from `Sky`'s true sun). `Shaders/LeafLight.hlsl` is the one file every shader of a leaf includes (`ForestTree`, `Palm` and `PalmStand` by `PalmLeaf.hlsl`,
   `Grass`, `Land` for the meadow past the blades, `Kit` for the flame tree). What it adds is nothing at all looking away from the sun by day. `Shaders/LeafShadow.hlsl` keeps the shadow URP's
   lighting looked up, so a leaf URP lights never reads the shadow map twice: include it before URP's lighting. Why plants were black at dusk: once the sun is down a face turned down gets a tenth of the

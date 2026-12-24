@@ -1,4 +1,4 @@
-// The inside of a fog (-fog-drifts, FogDrifts.cs, off by default): its grey brighter toward the sun or the moon, paler overhead, with thicker and
+// The inside of a fog (-fog-drifts, FogDrifts.cs, on since D65): its grey brighter toward the sun or the moon, paler overhead, with thicker and
 // thinner drifts carried past by the wind, in place of one flat colour. Only the fog's colour changes, never how far one sees. The cloud
 // pass's Line pass lays it into the ring of bearings the sea and the islands fade into, and the skybox carries it up from there (Sky.shader).
 #ifndef BOAT_FOG_DRIFTS

@@ -4,9 +4,10 @@ using NUnit.Framework;
 public class MoonSilverTests
 {
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(MoonSilver.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(MoonSilver.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(MoonSilver.Strength(new[] { "Boat.exe", "-not", "moon-silver" }), Is.EqualTo(0f));
         Assert.That(MoonSilver.Strength(new[] { "Boat.exe", "-moon-silver" }), Is.EqualTo(1f));
         Assert.That(MoonSilver.Strength(new[] { "Boat.exe", "-moon-silver", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(MoonSilver.Shown(0f, 1f, 1f), Is.EqualTo(0f));

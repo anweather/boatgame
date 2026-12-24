@@ -4,9 +4,10 @@ using NUnit.Framework;
 public class SeaBlueTests
 {
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(SeaBlue.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(SeaBlue.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(SeaBlue.Strength(new[] { "Boat.exe", "-not", "sea-blue" }), Is.EqualTo(0f));
         Assert.That(SeaBlue.Strength(new[] { "Boat.exe", "-sea-blue" }), Is.EqualTo(1f));
         Assert.That(SeaBlue.Strength(new[] { "Boat.exe", "-sea-blue", "-sunset-blue" }), Is.EqualTo(1f));
         Assert.That(SeaBlue.Strength(new[] { "Boat.exe", "-sea-blue", "0.5" }), Is.EqualTo(0.5f));

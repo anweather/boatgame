@@ -1,4 +1,4 @@
-// The sea's own light at night (SeaGlow.cs, -sea-glow, off by default): where the water is torn at this moment (a breaking crest, the
+// The sea's own light at night (SeaGlow.cs, -sea-glow, on since D65): where the water is torn at this moment (a breaking crest, the
 // surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second.
 // The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their
 // mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone:

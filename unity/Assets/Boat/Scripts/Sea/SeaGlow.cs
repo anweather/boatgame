@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The sea's own light at night (off by default; -sea-glow <s> turns it on, s its strength from 0 to 1, 1 when no number follows): plankton in the water flash blue where it is torn at this moment and are dark again within about a second (Shaders/SeaGlow.hlsl draws it, from the foam's freshness, the surf's breaker and the wake's bursts). What the shader is given: the strength at this place and moment, the switch times how thick the plankton is there (Thickness, 0 to 1), its share left by the moon's light and none by day; how deeply the same water is stained red-brown by day (Stain, only where the plankton are thick); and how much of what a stir lights is left after a step.
+// The sea's own light at night (on since D65; -sea-glow <s> sets its strength, -not sea-glow leaves it out): plankton in the water flash blue where it is torn at this moment and are dark again within about a second (Shaders/SeaGlow.hlsl draws it, from the foam's freshness, the surf's breaker and the wake's bursts). What the shader is given: the strength at this place and moment, the switch times how thick the plankton is there (Thickness, 0 to 1), its share left by the moon's light and none by day; how deeply the same water is stained red-brown by day (Stain, only where the plankton are thick); and how much of what a stir lights is left after a step.
 public static class SeaGlow
 {
     public const string Flag = "-sea-glow";

@@ -1,34 +1,61 @@
 using System.Linq;
 using NUnit.Framework;
 
-// One switch for every new look of the sky and the sea: each at the strength it was judged at, its own switch's number kept, nothing changed without it.
+// The looks of the sky and the sea are the game's own (D65): each at the strength it was judged at with no switch, its own switch's number kept, one left out by its name and all of them by one word.
 public class AllLooksTests
 {
-    static readonly string[] None = { "Boat.exe" }, All = { "Boat.exe", AllLooks.Flag };
+    static readonly string[] Plain = { "Boat.exe" }, Before = { "Boat.exe", AllNew.Without, "all-looks" };
 
     static float[] Looks(string[] args) => new[]
     {
         CloudFluff.Asked(args), CloudGold.Strength(args), CloudRim.Strength(args), CloudSea.Asked(args), CirrusCombed.Strength(args), SunsetBlue.Strength(args), Afterglow.Strength(args),
-        MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args),
+        MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args), LeafLight.Asked(args),
     };
 
     [Test]
-    public void NoneWithoutItAndEveryOneWholeWithIt()
+    public void EveryLookIsWholeWithNoSwitch()
     {
-        Assert.That(Looks(None), Is.All.EqualTo(0f));
-        Assert.That(ShadeKept.Asked(None), Is.EqualTo(1f));
-        Assert.That(Looks(All), Is.All.EqualTo(1f));
-        Assert.That(ShadeKept.Asked(All), Is.EqualTo(0f));
+        Assert.That(Looks(Plain), Is.All.EqualTo(1f));
+        Assert.That(ShadeKept.Asked(Plain), Is.EqualTo(0f));
+        Assert.That(Looks(new[] { "Boat.exe", AllLooks.Flag }), Is.EqualTo(Looks(Plain)), "the word that once turned them on may still be typed");
+        Assert.That(AllLooks.Said(Plain), Is.Null);
+    }
+
+    [Test]
+    public void OneWordGivesTheSkyAndTheSeaOfBefore()
+    {
+        Assert.That(Looks(Before), Is.All.EqualTo(0f));
+        Assert.That(ShadeKept.Asked(Before), Is.EqualTo(1f));
+        Assert.That(AllLooks.Said(Before), Is.EqualTo("LOOKS the sky and the sea of before (-not all-looks)"));
+        Assert.That(CloudGold.Strength(Before.Append(CloudGold.Flag).ToArray()), Is.EqualTo(1f), "and one look by itself over them");
+    }
+
+    [Test]
+    public void OneLookIsLeftOutByItsNameAndTheLogSaysSo()
+    {
+        var args = new[] { "Boat.exe", AllNew.Without, "cloud-gold", "shade-kept", "beach" };
+        Assert.That(CloudGold.Strength(args), Is.EqualTo(0f));
+        Assert.That(ShadeKept.Asked(args), Is.EqualTo(1f));
+        Assert.That(CloudFluff.Asked(args), Is.EqualTo(1f));
+        Assert.That(AllLooks.Said(args), Is.EqualTo("LOOKS left out: -cloud-gold, -shade-kept"));
     }
 
     [Test]
     public void ALooksOwnNumberIsKept()
     {
-        var args = All.Concat(new[] { CloudFluff.Flag, "0", MoonSilver.Flag, "0.5", ShadeKept.Flag, "0.7" }).ToArray();
+        var args = Plain.Concat(new[] { CloudFluff.Flag, "0", MoonSilver.Flag, "0.5", ShadeKept.Flag, "0.7" }).ToArray();
         Assert.That(CloudFluff.Asked(args), Is.EqualTo(0f));
         Assert.That(MoonSilver.Strength(args), Is.EqualTo(0.5f));
         Assert.That(ShadeKept.Asked(args), Is.EqualTo(0.7f));
         Assert.That(CloudGold.Strength(args), Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void TheListOfLooksIsTheirOwnSwitches()
+    {
+        var own = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, CirrusCombed.Flag, SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, FogDrifts.Flag, ShadeKept.Flag, EveningLight.Flag, LeafLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag };
+        Assert.That(AllLooks.Every, Is.EquivalentTo(own));
+        foreach (string look in AllLooks.Every.Append(AllLooks.Flag)) Assert.That(CommandLine.Switches.Single(s => s.name == look).ToString(), Is.Not.Null, look);
     }
 
     static string[] AllOfIt(params string[] more) => AllNew.Given(new[] { "Boat.exe", AllNew.Flag }.Concat(more).ToArray());
@@ -36,8 +63,8 @@ public class AllLooksTests
     [Test]
     public void AllNewIsEveryPartAndEveryLookAsIfTyped()
     {
-        Assert.That(AllNew.Given(None), Is.SameAs(None));
-        Assert.That(AllNew.Said(None), Is.Null);
+        Assert.That(AllNew.Given(Plain), Is.SameAs(Plain));
+        Assert.That(AllNew.Said(Plain), Is.Null);
         var args = AllOfIt();
         foreach (var p in AllNew.Parts) Assert.That(args.Count(a => a == p.flag), Is.EqualTo(1), p.flag);
         Assert.That(Looks(args), Is.All.EqualTo(1f));
@@ -75,10 +102,9 @@ public class AllLooksTests
     [Test]
     public void EveryLookCanBeLeftOut()
     {
-        var names = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, EveningLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, FogDrifts.Flag, ShadeKept.Flag };
-        var args = AllOfIt(new[] { AllNew.Without }.Concat(names.Select(n => n.Substring(1))).ToArray());
-        Assert.That(Looks(args), Is.EqualTo(Looks(None)));
-        Assert.That(ShadeKept.Asked(args), Is.EqualTo(ShadeKept.Asked(None)));
+        var args = AllOfIt(new[] { AllNew.Without }.Concat(AllLooks.Every.Select(n => n.Substring(1))).ToArray());
+        Assert.That(Looks(args), Is.EqualTo(Looks(Before)));
+        Assert.That(ShadeKept.Asked(args), Is.EqualTo(ShadeKept.Asked(Before)));
     }
 
     [Test]
