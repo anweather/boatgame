@@ -673,6 +673,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingYards.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantOwnThings.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantRooms.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantStreetKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantWorkThings.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BiomeGrounds.cs"             Module="islandmaker" />

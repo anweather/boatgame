@@ -3,7 +3,7 @@ public static class GiantKit
 {
     public const string Id = "giant";
 
-    public static readonly KitCity City = new KitCity(Id, "giant", "giantsback", "the city on the giant's back", "a name knotted in cord on a weed-woven board, the riders' knots",
+    public static readonly KitCity City = GiantStreetKit.Filled(new KitCity(Id, "giant", "giantsback", "the city on the giant's back", "a name knotted in cord on a weed-woven board, the riders' knots",
         new[]
         {
             new KitType("girth house", BuildingRole.House, false, 4f, 7f, GiantCityHouses.House, "a frame of thicket poles on barnacle pads, weed walls, a scale roof curved like a shell, lashed to the girth at four points"),
@@ -41,5 +41,5 @@ public static class GiantKit
                 "by every house's door and along the market's edge", "lash a carried thing to a rail with two hands before the hour, and cast it off after"),
             KitType.Piece("", "turning drum", 1.6f, 0.8f, r => GiantCityPieces.Padded(r, GiantCityPieces.TurningDrum, 1.2f, 0.8f), "a drum of stretched scale-skin hung on cords between two poles on pads, its beater on a cord: beaten when the giant stirs",
                 "on the brow house's front and at both ends of the girth rope", "beat it with a hand when the back begins to turn: the warning that carries across the whole back"),
-        });
+        }));
 }
