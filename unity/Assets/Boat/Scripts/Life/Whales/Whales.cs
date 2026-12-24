@@ -265,13 +265,24 @@ public class Whales : MonoBehaviour
             if (s.away > Within) continue;
             var scene = InScene(s.pose.at[5], 0f, eye);
             var ahead = new Vector3(s.pose.heading.x, 0f, s.pose.heading.y) * 4f;
-            s.level = s.away > DrawnTo ? theSea.Level : Mathf.Lerp(theSea.Level, (Waves(scene) + Waves(scene + ahead) + Waves(scene - ahead)) / 3f, Mathf.Clamp01(1.2f + s.pose.at[5].y / 8f));
+            s.level = s.away > DrawnTo ? theSea.Level : Mathf.Lerp(theSea.Level, Waves(scene, ahead), Mathf.Clamp01(1.2f + s.pose.at[5].y / 8f));
             near.Add(s);
         }
         near.Sort((a, b) => a.away.CompareTo(b.away));
     }
 
-    float Waves(Vector3 scene) => theSea.HeightAt(scene) - water.HeightAt(new Vector2(scene.x, scene.z));
+    readonly Vector3[] wavesAt = new Vector3[3], wavesFlow = new Vector3[3];
+    readonly float[] waves = new float[3];
+
+    float Waves(Vector3 scene, Vector3 ahead)
+    {
+        if (!theSea.Here) return -water.HeightAt(new Vector2(scene.x, scene.z));
+        (wavesAt[0], wavesAt[1], wavesAt[2]) = (scene, scene + ahead, scene - ahead);
+        theSea.SampleMany(wavesAt, 3, waves, wavesFlow);
+        float sum = 0f;
+        for (int k = 0; k < 3; k++) sum += waves[k] - water.HeightAt(new Vector2(wavesAt[k].x, wavesAt[k].z));
+        return sum / 3f;
+    }
 
     static Vector3 InScene(Vector3 world, float level, Vector3 eye)
     {

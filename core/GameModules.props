@@ -1471,6 +1471,7 @@
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                       Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaApart.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaBlue.cs"                                       Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCliffs.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
@@ -1580,6 +1581,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/FacesFighting.cs"                            Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                      Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/FinsAtOnce.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HarpoonGun.cs"                               Module="boatplan" />

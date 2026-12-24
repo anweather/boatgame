@@ -539,6 +539,7 @@
     <Compile Include="$(Game)BoatPlan/CrewKeys.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Oars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Fin.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/FinsAtOnce.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Motor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Anchor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftAshore.cs" Link="Game/%(Filename)%(Extension)" />
@@ -558,6 +559,7 @@
     <Compile Include="$(Game)World/LaneFaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HullWaterParameters.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/OpenSea.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaApart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Whirlpools.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaCurrents.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaCurrentWaters.cs" Link="Game/%(Filename)%(Extension)" />
