@@ -149,7 +149,7 @@ public class SeatStonesTests
         public IReadOnlyList<VillageRoom> Rooms(int seed) => null;
         public IReadOnlyList<SeatStone> Stones(int seed) => stones;
         public bool CoversTheLoom => false;
-        public bool InPlaceOfTheOld => true;
+        public bool InPlaceOfTheOld => false;
         public BonfireLight Bonfire => BonfireLight.TightPool;
     }
 

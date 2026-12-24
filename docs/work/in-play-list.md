@@ -178,7 +178,7 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
 5. Save with two, load with two. The save is version 44 (36 what the villagers have said, 37 the hands a player has learnt, 38 the ship's story, 39 the asks, the coins, what is earned and the ship's pieces paid for, 40 the old song, 41 the new home, 42 who is aboard the ship, 43 the shores told of, 44 what the great storm left of the home village): an older Boat refuses it. Pay for a piece on the host's Debug page first: the other sees it on the slip within some seconds.
 6. At the fire and on a quay: the same words, the same bowed heads, at the same second. Load with the guest's bundle ashore, in a hand, aboard, and in the middle of the song.
 7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
-8. In an online session (voices need it), both with `-deck-voice` typed too: one at the ship's wheel, one in her bow. A call is heard on a
+8. In an online session (voices need it), with `-deck-voice` on (it is in `-all-new`): one at the ship's wheel, one in her bow. A call is heard on a
    still and a fair day and lost in a great storm; from the cabin it is as it was.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
