@@ -187,7 +187,7 @@ public class AllLooksTests
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.All, SkyLooks.All), Is.Null);
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, true)), Is.Null);
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, false)), Does.StartWith("LOOKS drawn by SKY_MIXED").And.Contain("SKY_LOW_SUN").And.Contain("--single-looks"));
-        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.For(SkyLooks.None, true, false)), Does.Contain("steady dusk")));
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.For(SkyLooks.None, true, false)), Does.Contain("steady dusk"));
     }
 
     [Test]
