@@ -95,7 +95,8 @@ Shader "Boat/Falls Mist"
                 float bright = saturate(dot(_MainLightColor.rgb, half3(0.3, 0.5, 0.2)) * 0.8) * smoothstep(-0.02, 0.06, sun.y);
                 half3 bow = Bow(t) * band * bright;
                 #if defined(_HOME_FALL)
-                bow *= 0.45;
+                bow *= 0.2;
+                band *= 0.45;
                 #endif
                 float through = pow(saturate(dot(view, sun)), 5.0) * saturate(sun.y * 4.0 + 0.2);
                 half3 c = lit + _MainLightColor.rgb * through * 0.35 + bow * 1.6;

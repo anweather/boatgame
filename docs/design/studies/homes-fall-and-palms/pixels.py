@@ -43,7 +43,7 @@ for run in sys.argv[1:]:
             said.append(f'{what} {n} triangles, {out[2] / 1e6:.2f} M pixels')
         fall = s.get('fall')
         off = np.hypot(eye[0] - fall['foot'][0], eye[2] - fall['foot'][2]) if fall else 1e9
-        for name in ('wall' if off < 260 else 'wallfar', 'sheet', 'stream', 'pool', 'mist'):
+        for name in ('wall' if off < 260 else 'wallfar', 'bed', 'steps', 'sheet', 'stream', 'pool', 'mist'):
             if not fall or name not in fall: continue
             wide = 13 if name == 'mist' else 16
             v, t = np.fromfile(f'{run}/fall-{name}.bin', np.float32).reshape(-1, wide), np.fromfile(f'{run}/fall-{name}-tris.bin', np.int32).reshape(-1, 3)
@@ -57,5 +57,5 @@ for run in sys.argv[1:]:
                 age = (30 / life + phase) % 1
                 at += np.outer(v[:, 7] * size * (0.45 + 0.9 * age), right) + np.outer(v[:, 8] * size * (0.45 + 0.9 * age), np.cross(look, right)) + np.outer(rise * np.sqrt(age), [0, 1, 0])
             out, n = counted(at[t].reshape(-1, 9), None, e['eye'], e['at'], every, high)
-            said.append(f'{name} {n} triangles, {(out[2] if name.startswith("wall") else out[0]) / 1e6:.2f} M pixels')
+            said.append(f'{name} {n} triangles, {(out[2] if name.startswith(("wall", "bed", "steps")) else out[0]) / 1e6:.2f} M pixels')
         print(f"{os.path.basename(run)} {e['name']}: " + '; '.join(said), flush=True)

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home's waterfall made again (#1709, -home-fall), from the island's plan and its ground as drawn, in the island's own frame and the same for the same plan (D2): the way the water takes from the lip over two ledges into the pool, a thin strand parting from it at each; the sheets it falls in, every corner knowing the moment its water left the lip, how far it has fallen free since the last ledge and how white it broke there; the wall of rock it falls down, bedded and split, the ledges standing out under the water, near and for far off; the boulders that hold its pool on the slope and the water spilling over them; the pool and the streams down to the sea, deeper in their middles; the loose stones the wall dies out in, the gully's banks over the lip and a stone to jump from; the stones one steps over the stream on where the wood's way ends beside it; the ferns on its shelves and past its edge (with -cut-leaves); and the puffs of spray at the foot and on the ledges. Drawn by the gorge's own water (Boat/Gorge Falls, Boat/Gorge Water), Boat/Falls Mist and Boat/Fall Rock.
+// Home's waterfall made again (#1709, -home-fall), from the island's plan and its ground as drawn, in the island's own frame and the same for the same plan (D2): the way the water takes from the lip over two ledges into the pool, a thin strand parting from it at each; the sheets it falls in, every corner knowing the moment its water left the lip, how far it has fallen free since the last ledge and how white it broke there; the wall of rock it falls down, bedded and split, the ledges standing out under the water, near and for far off; the boulders that hold its pool on the slope and the water spilling over them; the pool and the streams down to the sea, deeper in their middles; the loose stones the wall dies out in, the gully's banks over the lip and a stone to jump from; the stream's bed of gravel with its wet banks and stones; the stones one steps over the stream on where the wood's way ends beside it; the ferns on its shelves and past its edge (with -cut-leaves); and the puffs of spray at the foot and on the ledges. Drawn by the gorge's own water (Boat/Gorge Falls, Boat/Gorge Water), Boat/Falls Mist and Boat/Fall Rock.
 public sealed class HomeFallShape
 {
     public sealed class Piece
@@ -25,12 +25,13 @@ public sealed class HomeFallShape
         public float aside, half, salt, ahead, strong;
     }
 
-    public const float Gravity = 9.81f, Fastest = 15f, LeavesAt = 2.4f, Water = FallsShape.GrownWater, PoolRound = 4.4f, PoolAlong = 14.2f, PoolUnder = 3.5f, Rim = 1.5f, StreamHalf = 2.3f, Deepest = 0.55f;
-    public const int Rows = 16, Across = 8, StreamAcross = 6, PoolCells = 18, DamCells = 34, Ferns = 105, Rubble = 120, Beyond = 70, Steps = 6, Flung = 34, Veil = 14, Broken = 14;
+    public const float Gravity = 9.81f, Fastest = 15f, LeavesAt = 2.4f, Water = FallsShape.GrownWater, PoolRound = 4.4f, PoolAlong = 14.2f, PoolUnder = 3.5f, Rim = 1.5f, StreamHalf = 2.3f, Deepest = 0.55f, BedOver = 0.21f, BankWide = 1.75f;
+    public const int Rows = 16, Across = 8, StreamAcross = 6, PoolCells = 30, DamCells = 52, BedAcross = 8, Ferns = 105, Rubble = 120, Beyond = 150, Steps = 6, Flung = 34, Veil = 14, Broken = 14;
     public const float WallHalf = 20f, WallNear = 0.8f, WallFar = 3.2f, WallOver = 2.5f, WallUnder = 2.5f;
 
     public readonly CutPieces green = new();
-    public readonly Piece sheet = new(), stream = new(), mist = new(), wall = new(), wallFar = new(), steps = new();
+    public readonly Piece sheet = new(), stream = new(), mist = new(), wall = new(), wallFar = new(), steps = new(), bed = new();
+    public readonly List<Vector3> along = new();
     public readonly Stop[] stops;
     public readonly Vector3 lip, foot, stepsAt;
     readonly List<Vector3> stepping = new();
@@ -252,11 +253,26 @@ public sealed class HomeFallShape
     float DamAt(float along, float aside)
     {
         float x = along - PoolAlong, y = aside - stops[3].aside, r = Mathf.Sqrt(x * x + y * y), level = stops[3].high;
-        float around = Mathf.Atan2(y, x), front = Mathf.Abs(around);
+        float aside_ = y, around = Mathf.Atan2(y, x), front = Mathf.Abs(around);
         float stone = Noise(around * 3.1f + 20f, r * 0.55f, 24), top = level + 0.15f + 0.75f * stone - 0.95f * Mathf.Clamp01(1f - front / 0.42f);
         if (r < PoolRound) return Mathf.Max(level - 2.1f, top - 1.7f * (PoolRound - r)) + 0.16f * (Noise(along * 1.3f, aside * 1.3f, 27) - 0.5f);
         float past = r - PoolRound - Rim * (0.7f + 0.6f * stone), low = past <= 0f ? top : top - past * (0.85f + 0.5f * Noise(around * 4f, 3f, 25));
-        return low + 0.55f * (Noise(along * 0.9f, aside * 0.9f, 26) - 0.5f) + 0.3f * (Noise(along * 2.3f, aside * 2.3f, 27) - 0.5f);
+        float rough = x > 0f ? Mathf.Clamp01(1f - 1.25f * Mathf.Exp(-aside_ * aside_ * 0.28f)) : 1f, piled = rough * Mathf.Clamp01((r - PoolRound + 0.4f) * 1.2f);
+        return low + 1.05f * piled * (Boulders(along * 0.6f, aside * 0.6f) - 0.2f) + rough * (0.35f * (Noise(along * 0.9f, aside * 0.9f, 26) - 0.5f) + 0.22f * (Noise(along * 2.3f, aside * 2.3f, 27) - 0.5f));
+    }
+
+    float Boulders(float x, float y)
+    {
+        int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y);
+        float near = 9f, next = 9f, own = 0f;
+        for (int a = -1; a <= 1; a++)
+            for (int b = -1; b <= 1; b++)
+            {
+                float u = i + a + 0.15f + 0.7f * Hash(i + a, j + b, 70) - x, v = j + b + 0.15f + 0.7f * Hash(i + a, j + b, 71) - y, d = Mathf.Sqrt(u * u + v * v);
+                if (d < near) (next, near, own) = (near, d, Hash(i + a, j + b, 72));
+                else if (d < next) next = d;
+            }
+        return Mathf.Sqrt(Mathf.Clamp01(1f - near * near * 1.7f)) * (0.35f + 0.65f * own) * Mathf.Clamp01(0.55f + (next - near) * 1.5f);
     }
 
     void Dam()
@@ -280,7 +296,7 @@ public sealed class HomeFallShape
                 wall.at.Add(Place(along, aside, high));
                 wall.normal.Add(n);
                 wall.uv.Add(new Vector2(aside, stops[3].high - 0.8f * along + 0.4f * high));
-                wall.more.Add(new Vector4(Mathf.Max(Mathf.Exp(-off / 1.7f), spill), 0.12f, 0f, 0f));
+                wall.more.Add(new Vector4(Mathf.Max(Mathf.Exp(-off / 2.4f), spill), 0.3f, 0f, 0f));
                 wall.tint.Add(Color.white);
             }
         for (int r = 0; r < DamCells; r++)
@@ -292,21 +308,21 @@ public sealed class HomeFallShape
             }
     }
 
-    static void Rock(Piece into, Vector3 middle, Vector3 size, float turn, int seed, float wet, float mossy)
+    static void Rock(Piece into, Vector3 middle, Vector3 size, float turn, int seed, float wet, float mossy, bool small = false)
     {
-        const int Round = 8, Up = 5;
+        int Round = small ? 7 : 8, Up = small ? 4 : 5;
         int first = into.at.Count;
         var by = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up);
         for (int j = 0; j <= Up; j++)
             for (int i = 0; i <= Round; i++)
             {
-                float a = i % Round * 2f * Mathf.PI / Round, b = Mathf.PI * ((float)j / Up - 0.5f), own = j is 0 or Up ? 0.5f : Seeded.Short(seed, j * 16 + i % Round);
+                float a = i % Round * 2f * Mathf.PI / Round, b = Mathf.PI * ((float)j / Up - 0.5f), own = j == 0 || j == Up ? 0.5f : Seeded.Short(seed, j * 16 + i % Round);
                 var n = new Vector3(Mathf.Cos(b) * Mathf.Cos(a), Mathf.Sin(b), Mathf.Cos(b) * Mathf.Sin(a));
                 var p = Vector3.Scale(new Vector3(Mathf.Sign(n.x) * Mathf.Pow(Mathf.Abs(n.x), 0.8f), Mathf.Sign(n.y) * Mathf.Pow(Mathf.Abs(n.y), 0.75f), Mathf.Sign(n.z) * Mathf.Pow(Mathf.Abs(n.z), 0.8f)), size) * (0.84f + 0.32f * own);
                 into.at.Add(middle + by * p);
                 into.normal.Add((by * new Vector3(n.x / size.x, n.y / size.y, n.z / size.z)).normalized);
                 into.uv.Add(new Vector2(seed % 97 + i * 2f * Mathf.PI / Round * size.x, seed % 53 + b * size.y));
-                into.more.Add(new Vector4(wet, mossy * Mathf.Clamp01(n.y), 0f, 0f));
+                into.more.Add(new Vector4(wet, (small ? 0f : mossy) * Mathf.Clamp01(n.y), 0f, small ? 1f + mossy : 0f));
                 into.tint.Add(Color.white);
             }
         for (int j = 0; j < Up; j++)
@@ -371,7 +387,7 @@ public sealed class HomeFallShape
         if (!CutLeaves.On) return;
         for (int k = 0; k < Beyond; k++)
         {
-            float side = k % 2 == 0 ? 1f : -1f, along = 6f + 17f * Hash(k, 1, 45), aside = side * (5f + 15f * Mathf.Pow(Hash(k, 2, 45), 1.4f));
+            float side = k / 3 % 2 == 0 ? 1f : -1f, along = 6f + 30f * Mathf.Pow(Hash(k / 3, 1, 45), 1.3f) + 2.6f * (Hash(k, 6, 45) - 0.5f), aside = side * (5f + 22f * Mathf.Pow(Hash(k / 3, 2, 45), 1.3f)) + 2.6f * (Hash(k, 7, 45) - 0.5f);
             if (k % 5 == 0) (along, aside) = (-14f + 13f * Hash(k, 1, 45), side * (2.8f + 2.5f * Hash(k, 2, 45)));
             var p = Place(along, aside, 0f);
             p.y = Mathf.Max(ground(Plan(along, aside)), new Vector2(along - PoolAlong, aside - stops[3].aside).magnitude < PoolRound + 4f ? DamAt(along, aside) : -1000f) - 0.05f;
@@ -435,18 +451,19 @@ public sealed class HomeFallShape
 
     void Stream(GrownStream s, int lipOf)
     {
-        const int Cut = 2;
         float along = 0f;
         int last = -1;
         var pool = Plan(PoolAlong, stops[3].aside);
         for (int k = 0; k + 1 < s.at.Count; k++)
-            for (int i = 0; i < Cut; i++)
+        {
+            int cut = lipOf >= 0 && k > lipOf && k < lipOf + 6 ? 6 : 2;
+            for (int i = 0; i < cut; i++)
             {
-                float t = (float)i / Cut;
+                float t = (float)i / cut;
                 var at = Bend(s.at, k, t);
                 var way = (Bend(s.at, k, t + 0.1f) - Bend(s.at, k, t - 0.1f)).normalized;
                 float length = (s.at[k + 1] - s.at[k]).magnitude, level = Mathf.Lerp(s.bed[k], s.bed[k + 1], t) + Water, steep = Mathf.Max(0f, s.bed[k] - s.bed[k + 1]) / Mathf.Max(length, 0.01f);
-                along += length / Cut;
+                along += length / cut;
                 if (lipOf >= 0 && k < lipOf) steep *= 0.3f;
                 bool over = k == lipOf, spills = false;
                 bool poolHere = lipOf >= 0 && k > lipOf && Vector2.Dot(at - pool, down) < PoolRound + 0.2f;
@@ -463,7 +480,7 @@ public sealed class HomeFallShape
                 {
                     var off_ = at - pool;
                     float over_ = DamAt(PoolAlong + Vector2.Dot(off_, down), stops[3].aside + Vector2.Dot(off_, across)) + 0.1f;
-                    if (over_ > level) (level, steep, spills) = (over_, 0.8f, true);
+                    if (over_ > level) (level, steep, spills) = (over_, 0.36f, true);
                 }
                 if (poolHere || level < 0.02f)
                 {
@@ -471,13 +488,16 @@ public sealed class HomeFallShape
                     continue;
                 }
                 var side = new Vector2(-way.y, way.x);
+                bool upper = lipOf >= 0 && k <= lipOf;
                 int first = stream.at.Count, seedAt = Mathf.RoundToInt(at.x * 3f);
                 float drop = Mathf.Clamp01(steep * 1.7f - 0.1f), wide = (spills ? 1.25f : StreamHalf) * (0.82f + 0.36f * Noise(along * 0.13f, 1f, 17)), middle = 0.5f * (Noise(along * 0.21f, 7f, 18) - 0.5f);
+                float left = wide * (0.8f + 0.5f * Noise(along * 0.45f, 21f, 80)), right = wide * (0.8f + 0.5f * Noise(along * 0.45f, 47f, 81));
+                if (!spills && !upper) Bed(at, side, along, level, left, right, last >= 0);
                 for (int c = 0; c <= StreamAcross; c++)
                 {
-                    float e = 2f * c / StreamAcross - 1f, aside = e * wide;
+                    float e = 2f * c / StreamAcross - 1f, aside = e * (e < 0f ? left : right);
                     var xz = at + side * aside;
-                    float bank = ground(xz), y = Mathf.Min(Mathf.Max(level, bank + 0.1f), level + 0.45f), off = e - middle * (1f - e * e), deep = Deepest * (1f - off * off) - 0.02f;
+                    float bank = ground(xz), y = Mathf.Min(Mathf.Max(level, bank + (upper ? 0.1f : BedOver + 0.05f + 0.17f * (1f - e * e))), level + 0.6f), off = e - middle * (1f - e * e), deep = Deepest * (1f - off * off) - 0.02f;
                     if (spills) y = Mathf.Max(bank, DamAt(PoolAlong + Vector2.Dot(xz - pool, down), stops[3].aside + Vector2.Dot(xz - pool, across))) + 0.09f;
                     var p = xz - centre;
                     float stone = 0f;
@@ -494,7 +514,55 @@ public sealed class HomeFallShape
                     }
                 last = first;
             }
+        }
     }
+
+    void Bed(Vector2 at, Vector2 side, float along, float level, float left, float right, bool joined)
+    {
+        int first = bed.at.Count;
+        for (int c = 0; c <= BedAcross; c++)
+        {
+            float e = 2f * c / BedAcross - 1f, half = (e < 0f ? left : right) + BankWide, aside = e * half, from = Mathf.Abs(aside) - (half - BankWide);
+            var xz = at + side * aside;
+            float bank = ground(xz), over = Mathf.Lerp(BedOver, 0.03f, Mathf.Clamp01(from / BankWide));
+            var p = xz - centre;
+            bed.at.Add(new Vector3(p.x, Mathf.Min(Mathf.Max(bank + over, level - Deepest), level + 0.75f), p.y));
+            float tilt = (ground(xz + side * 0.6f) - ground(xz - side * 0.6f)) / 1.2f;
+            bed.normal.Add(new Vector3(-side.x * tilt, 1f, -side.y * tilt).normalized);
+            bed.uv.Add(new Vector2(aside, along));
+            bed.more.Add(new Vector4(Mathf.Clamp01(1.05f - 0.75f * from), Mathf.Clamp01((level - 0.8f) / 2.5f), Mathf.Clamp01(from / BankWide), 0f));
+            bed.tint.Add(Color.white);
+        }
+        int row = first / (BedAcross + 1);
+        if (row % 5 == 0) this.along.Add(new Vector3(at.x - centre.x, level, at.y - centre.y));
+        if (row % 2 == 0)
+            for (int k = 0; k < 2; k++)
+            {
+                float big = Hash(row, k, 82), sign = k == 0 ? -1f : 1f, half = k == 0 ? left : right;
+                if (Hash(row / 6, k, 83) < 0.58f || Hash(row, k, 87) < 0.3f) continue;
+                var xz = at + side * (sign * (half + 1.1f * (Hash(row, k, 84) - 0.4f)));
+                float size = 0.1f + 0.4f * big * big * big;
+                var p = xz - centre;
+                Rock(bed, new Vector3(p.x, Mathf.Min(ground(xz), level + 0.5f) + 0.08f - size * 0.05f, p.y), new Vector3(size * 1.25f, size * 0.7f, size), 6.28f * Hash(row, k, 85), 12000 + row * 7 + k, 0.4f, Mathf.Clamp01((level - 1.5f) / 3f), true);
+            }
+        while (bed.at.Count % (BedAcross + 1) != 0)
+        {
+            bed.at.Add(bed.at[^1]);
+            bed.normal.Add(Vector3.up);
+            bed.uv.Add(default);
+            bed.more.Add(default);
+            bed.tint.Add(Color.white);
+        }
+        if (joined && bedRow >= 0)
+            for (int c = 0; c < BedAcross; c++)
+            {
+                int a = bedRow + c, d = first + c;
+                bed.tris.AddRange(new[] { a, d, a + 1, a + 1, d, d + 1 });
+            }
+        bedRow = first;
+    }
+
+    int bedRow = -1;
 
     static Vector2 Bend(List<Vector2> at, int k, float t)
     {

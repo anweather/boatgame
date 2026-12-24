@@ -40,7 +40,7 @@ public class HomeFallShapeTests
     public void EveryCornerHasAllItsNumbersAndItIsTheSameTwice()
     {
         var again = new HomeFallShape(plan, plan.Height);
-        foreach (var (a, b) in new[] { (fall.sheet, again.sheet), (fall.stream, again.stream), (fall.wall, again.wall), (fall.wallFar, again.wallFar), (fall.mist, again.mist) })
+        foreach (var (a, b) in new[] { (fall.sheet, again.sheet), (fall.stream, again.stream), (fall.wall, again.wall), (fall.wallFar, again.wallFar), (fall.mist, again.mist), (fall.bed, again.bed), (fall.steps, again.steps) })
         {
             CollectionAssert.AreEqual(a.at, b.at);
             foreach (int count in new[] { a.normal.Count, a.uv.Count, a.more.Count, a.tint.Count }) Assert.AreEqual(a.at.Count, count);

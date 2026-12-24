@@ -112,8 +112,8 @@ public static class HomeScene
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}.bin"), v);
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}-tris.bin"), p.tris);
         }
-        foreach (var (name, piece) in new[] { ("sheet", fall.sheet), ("stream", fall.stream), ("mist", fall.mist), ("wall", fall.wall), ("wallfar", fall.wallFar), ("steps", fall.steps) }) Piece(name, piece);
-        Scene.Fall = $"{{\"foot\":[{fall.foot.x:G9},{fall.foot.y:G9},{fall.foot.z:G9}],\"sheet\":{fall.sheet.tris.Count},\"stream\":{fall.stream.tris.Count},\"mist\":{fall.mist.tris.Count},\"wall\":{fall.wall.tris.Count},\"wallfar\":{fall.wallFar.tris.Count},\"steps\":{fall.steps.tris.Count}}}";
+        foreach (var (name, piece) in new[] { ("sheet", fall.sheet), ("stream", fall.stream), ("mist", fall.mist), ("wall", fall.wall), ("wallfar", fall.wallFar), ("steps", fall.steps), ("bed", fall.bed) }) Piece(name, piece);
+        Scene.Fall = $"{{\"foot\":[{fall.foot.x:G9},{fall.foot.y:G9},{fall.foot.z:G9}],\"sheet\":{fall.sheet.tris.Count},\"stream\":{fall.stream.tris.Count},\"mist\":{fall.mist.tris.Count},\"wall\":{fall.wall.tris.Count},\"wallfar\":{fall.wallFar.tris.Count},\"steps\":{fall.steps.tris.Count},\"bed\":{fall.bed.tris.Count}}}";
     }
 
     static void OldFall(string folder, FallsShape fall)

@@ -5,14 +5,14 @@ public sealed partial class WaterfallStep
 {
     public sealed partial class Made
     {
-        internal Mesh wall, wallFar, green, steps;
+        internal Mesh wall, wallFar, green, steps, bed;
     }
 
-    public const float HomeWallTo = 260f, HomeStepsTo = 160f, HomeWaterTo = 1400f, HomeSprayTo = 1800f, HomeThreadTo = 6500f, FlowASecond = 1f / 240f;
+    public const float HomeWallTo = 260f, HomeStepsTo = 160f, HomeBedTo = 170f, HomeWaterTo = 1400f, HomeSprayTo = 1800f, HomeThreadTo = 6500f, FlowASecond = 1f / 240f;
 
     static readonly int FlowId = Shader.PropertyToID("_FallFlow");
 
-    Material homeFalls, homeWater, homeSpray, homeRock;
+    Material homeFalls, homeWater, homeSpray, homeRock, homeBed;
     float flow = -1f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -32,6 +32,7 @@ public sealed partial class WaterfallStep
         g.wall = g.home.wall.ToMesh("Home's fall's rock", 1f);
         g.wallFar = g.home.wallFar.ToMesh("Home's fall's rock, far", 1f);
         g.green = Ferns(g.home.green);
+        g.bed = g.home.bed.ToMesh("Home's stream's bed", 1f);
         g.steps = g.home.steps.ToMesh("Home's stepping stones", 1f);
     }
 
@@ -53,6 +54,8 @@ public sealed partial class WaterfallStep
         {
             (homeFalls, homeWater, homeSpray, homeRock) = (Look("Falls"), Look("Water"), Look("Spray"), Look("Rock"));
             if (homeFalls == null || homeWater == null || homeSpray == null || homeRock == null) return;
+            homeBed = new Material(homeRock) { hideFlags = HideFlags.DontSave };
+            homeBed.EnableKeyword("_BED");
         }
         var root = island.root.transform;
         var foot = root.TransformPoint(g.home.foot);
@@ -67,9 +70,17 @@ public sealed partial class WaterfallStep
         if (g.green != null && away < HomeWallTo && CutLeavesDrawn.Laid(CityLooks.CutGreen) is { } leaves) Graphics.DrawMesh(g.green, m, leaves, 0, eye, 0, null, true, true);
         if (away < HomeSprayTo) Graphics.DrawMesh(g.mist, m, homeSpray, 0, eye, 0, null, false, false);
         if (away > HomeWaterTo) return;
+        if (BesideTheStream(g.home, root.InverseTransformPoint(eye.transform.position))) Graphics.DrawMesh(g.bed, m, homeBed, 0, eye, 0, null, false, true);
         if ((eye.transform.position - root.TransformPoint(g.home.stepsAt)).magnitude < HomeStepsTo) Graphics.DrawMesh(g.steps, m, homeRock, 0, eye, 0, null, false, true);
         homeWater.SetVector(FootId, new Vector4(foot.x, foot.z, 0f, foot.y));
         Graphics.DrawMesh(g.stream, m, homeWater, 0, eye, 0, null, false, true);
+    }
+
+    static bool BesideTheStream(HomeFallShape of, Vector3 eye)
+    {
+        foreach (var at in of.along)
+            if ((at - eye).sqrMagnitude < HomeBedTo * HomeBedTo) return true;
+        return false;
     }
 
     void Flows(Vector3 foot)
