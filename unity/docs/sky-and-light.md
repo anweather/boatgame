@@ -981,11 +981,11 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   headlands of up to 420 m and a ragged 90 m more, 110 to 210 m high with a jagged top, all fixed by the seed and the same
   each time round the world. The ice sheet runs back from its top.
 - **Its signs, as it nears:** the sea greys and cools from 30 km off (`IceWall.Cold`, the sea's shader by `_IceWall`); a
-  mist from 12 km off that closes toward its foot (`IceMist.See`, which the sky takes as the nearer of it and a fog bank's
+  mist from 12 km off that closes toward its foot (`IceWall.See`, which the sky takes as the nearer of it and a fog bank's
   reach, `Sky.SeeHere`): at the foot 450 m when it lies thick and 9 km when thin, coming and going over quarter hours
-  along it (`IceMist.Thick`, from the seed and the world's clock). Drifting ice and calving are W05.
+  along it (`IceWall.Thick`, from the seed and the world's clock). Drifting ice and calving are W05.
 - **Drawn:** a strip 64 km long round the eye's longitude, made again after 4 km along it, while the eye is within 50 km
-  (`IceWall.SeenFrom`), a column every 2.5 m (5 before round seven) within 8 km of its middle and every 20 m beyond (`IceStrip.ColumnX`). Round two
+  (`IceWall.SeenFrom`), a column every 2.5 m (5 before round seven) within 8 km of its middle and every 20 m beyond (`IceWall.ColumnX`). Round two
   (after the Ross Ice Shelf's front and Hubbard Glacier's face): the face is broken into seracs, blocks 7 to 130 m wide
   (`IceWall.PieceAt`) each with its own height, tilt, lean (some overhang), bulk and faceted face, a few peaked; about
   half the joins between them are crevasses 5 to 25 m wide and 20 to 120 m deep that cut the top down too; the top edge
@@ -993,10 +993,10 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   (`IceWall.shader`, by `IceWall.hlsl`): weathered white grained ice, some blocks fresh glassy breaks, some greyer;
   thin dirty layers folded across the old blocks, dirty basal ice by the water, darker fracture columns, meltwater
   streaks; deep blue in the crevasses and the notch (the second texture coordinate: how far set back, and the block's
-  own number); bluer in shade; snow on tops and ledges. **Brash** (`IceFoot.Brash`): about 2,800 lumps, a few bergy bits
+  own number); bluer in shade; snow on tops and ledges. **Brash** (`IceWall.Brash`): about 2,800 lumps, a few bergy bits
   5 to 13 m, on the water up to 300 m off its foot within 8 km of the strip's middle, drawn with the face, no collider.
-  **Mist** (`IceMist.Mist`, `IceMist.shader`): five curtains 40 m to 4 km before the face, as thick and as tall (35 to
-  235 m) as `IceMist.Thick` says along it, retinted every 2 s on the weather's clock (`IceFaces.WeatherClock`), the
+  **Mist** (`IceWall.Mist`, `IceMist.shader`): five curtains 40 m to 4 km before the face, as thick and as tall (35 to
+  235 m) as `IceWall.Thick` says along it, retinted every 2 s on the weather's clock (`IceFaces.WeatherClock`), the
   outer ones only where it lies thick, so it shows from 10 km off as a white bank at the wall's foot; aired as if a third
   as far so it stays white. Sunk by the world's curve and thinned by the air as the far islands are. **Solid:** its
   collider is on while an eye is within 4 km of it (`IceWallDrawn.NearSolid`), 1.5 km of face either side of each, so no boat passes it; the eyes are the camera's and each boat's this machine runs (`IceSolidNear`, #1380: a friend's boat run by the host far from its camera), and the drifting ice is solid within 320 m of each too.
@@ -1015,12 +1015,12 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   - shadowed hollows.
   All three fade with distance (`fwidth`), so the face does not shimmer from far off. A fifth of the big facets are fresh
   breaks, glassy and deep blue. Six dirty grey-brown strata, wavy and broken, run across it. The shade is bluer.
-- **The top:** a snow cornice overhangs the face. In `IceStrip.Strip` it is an undercut row under a lip that juts out
+- **The top:** a snow cornice overhangs the face. In `IceWall.Strip` it is an undercut row under a lip that juts out
   1.8 times the old cornice, then a rounded top (`Rows` 20). The shader paints it snow from `SnowRow`.
-- **The brash** is lumpy (`IceFoot.Brash`: seven sides on four levels, tipped). Each piece is partly sunk, a third to
+- **The brash** is lumpy (`IceWall.Brash`: seven sides on four levels, tipped). Each piece is partly sunk, a third to
   half of its size under the water. About 3.5% are bergy bits 6 to 18 m across. Each rocks and bobs on its own swell in
   the vertex shader (`IceRocked`): the smaller the piece, the more it moves.
-- **The surge** (`IceFoot.Surge`, `Boat/IceSurge`) runs along the foot. Foam laces out from the notch as each swell
+- **The surge** (`IceWall.Surge`, `Boat/IceSurge`) runs along the foot. Foam laces out from the notch as each swell
   comes in and drains back. Spray bursts up the face to about 11 m, each stretch of the face in its own time.
 - **The mirror** (`Boat/IceReflect`) draws the strip's own mesh upside down under the sea's line. It writes the depth of
   the point where the eye's ray meets the water, so a boat before it hides it. It is strongest in a calm and gone by waves
@@ -1076,7 +1076,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
 - **Big shapes:** towers 10 to 40 m across (`IceWall.TowerAt`, 24 m cells with wandering edges) stand out or back up
   to 7 m (`TowerStep`) and rise or fall 14 m (`TowerTop`); two in five step back 5 to 10 m partway up (a tier).
   Crevasses keep their own depth.
-- **Its own shadows:** `IceStrip.Shelter` gives each vertex of the face how far its neighbours stand out within 45 m to
+- **Its own shadows:** `IceWall.Shelter` gives each vertex of the face how far its neighbours stand out within 45 m to
   either side and how far the face above it overhangs, as slopes (`uv2`). The shader (`IceSheltered`) shades the vertex
   when the sun is lower than that slope on that side. So a tower throws its shadow along the face and a tier or the
   cornice on the face below, as the sun moves, with no shadow map. `IceTucked` darkens the sky light in recesses.
@@ -1109,7 +1109,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   shelves the big blocks make (`shelf`).
 - **Light:** the shade lifted and whitened (the sky's light doubled, nearer grey; sunlight wraps a quarter round a
   rough face), so the tones span about 100 to 255 at 1:1.
-- **Sharper shade along the face:** columns every 2.5 m within 8 km (`IceStrip.FineStep`), so the shelter's shade edge
+- **Sharper shade along the face:** columns every 2.5 m within 8 km (`IceWall.FineStep`), so the shelter's shade edge
   falls within a column.
 - **The mirror** skips the bumps and grain (`ICE_MIRROR`).
 - **Pictures:** `tools/views/far/ice-wall-r7-crop-views.txt` (`views/views.mjs --game -views-saved --game 2560x1440`),
@@ -1181,7 +1181,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   step (`IceWallDrawn.Solid`, with the wall's own); `BoatAfloat.Touch` takes ice as hard as a reef: a hull with a hold is
   holed ("Struck the ice"), the raft (awash) stopped. `node tools/measure/boats/ice-strike.mjs [--boat canoe|raft]
   [--pictures <folder>]`: the canoe struck a 15.7 m floe at 4.3 knots, stopped, holed 0.49 L/s. Since W06 a solid's
-  sides stand straight from its waterline outline down to its keel and up to 1 m over the sea (`IceShape.Walled`): the
+  sides stand straight from its waterline outline down to its keel and up to 1 m over the sea (`IceDrift.Walled`): the
   drawn shape's skirt and rounded rim made a ramp the canoe rode up onto, slowing without a strike; she is laid 20 m
   short (40 before, from where she often veered past it): struck at 8.3 to 9 knots, holed 4.8 to 5.8 L/s.
 - **The calving in play** (`Meteor/IceCalvings.cs`, laid by `IceCalvingsPart`): within 6 km of the eye, the cracks heard
@@ -1196,7 +1196,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
     eye (`SV_ClipDistance0`: only what is below the horizon can hide the brash), which was 2.5% of ice-close alone; a
     trickle's ice cloud 160 puffs, not 900.
   - **Shapes:** five kinds now (brash, 0.35 to 1.65 m, packed near the foot, the fifth); each piece's plan is an ellipse
-    bent by seeded harmonics and one to three straight cuts (`IceShape.PlanAt`), its sides lumped per vertex, bergs
+    bent by seeded harmonics and one to three straight cuts (`IceDrift.PlanAt`), its sides lumped per vertex, bergs
     slumped to one side; every profile has a rounded rim, a waterline notch and a lip, and a skirt flaring out under
     the water that the shader draws light turquoise. Far pieces use coarser rings (`CoarseFrom`).
   - **Snow that reads:** the sun's share of a sunlit top's albedo is cut (`IceDrift.shader`) since `IceShoulder` would

@@ -98,6 +98,8 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   unlocked, places)` gives `Chart.Whole(...)` while it is on: every island walked and named, every settlement
   visited, all the sea known, the span joined (the one chart that is joined at its first span, with no redraw). The
   crew's own chart is left as it was.
+- **Where a layer of the drawing is:** `ChartCloth` (the cloth, the sea), `ChartIslands`, `ChartLines` (the boats' ways), `ChartLettering`
+  (settlements, names), `ChartRim` (border, rose, cord, the world's edges), each on a `ChartCanvas`; `ChartDrawing.Draw` lays them in order.
 - **`ChartDrawing.Draw(chart)`**: the chart as a picture (`ChartPicture`: `rgb` rows from the top, north up; Unity's
   texture rows run from the bottom), `look.width` by three quarters of it (1400 x 1050), in ink on bark cloth
   (`ChartLook`): the bare cloth with its fibres where nothing
@@ -111,7 +113,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   with the pole star over north, in the north-east corner; a border of teeth; the knotted cord. About 1 s at 1400 x 1050 for a voyage's chart,
   25 s for the whole chart of the island maker's world.
 
-- **Small islands drawn larger** (H12, `ChartDrawing.Growth(chart, metresAPixel, sheetPixels)`): each island is drawn
+- **Small islands drawn larger** (H12, `ChartIslands.Growth(chart, metresAPixel, sheetPixels)`): each island is drawn
   from its own outline, scaled about its centre by a growth of at least 1 (never smaller than true). **The least size:**
   an island narrower than `leastIslandShare` (1/90) of the sheet's width is grown until it is that wide (15.6 px on the
   1400 px sheet; on a sheet held in both hands, about 60 cm wide, about 7 mm). **The rule for two close together:**
