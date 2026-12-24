@@ -1,4 +1,4 @@
-// The swell meeting the ice wall's foot (W03, IceWall.Surge): foam laced on the water that runs out from the notch as each swell comes in and drains back, and spray thrown up the face as it strikes in soft ragged plumes, each burst along the face in its own time, white lit by the sun and the sky, thinned by the air.
+// The swell meeting the ice wall's foot (W03, IceFoot.Surge): foam laced on the water that runs out from the notch as each swell comes in and drains back, and spray thrown up the face as it strikes in soft ragged plumes, each burst along the face in its own time, white lit by the sun and the sky, thinned by the air.
 Shader "Boat/IceSurge"
 {
     SubShader

@@ -179,7 +179,7 @@ public class ChartTests
         {
             var picture = ChartDrawing.Draw(c);
             float mpp = picture.metresAPixel, least = look.leastIslandShare * picture.width * mpp, gap = look.islandGapShare * picture.width * mpp;
-            var grown = ChartDrawing.Growth(c, mpp, picture.width);
+            var grown = ChartIslands.Growth(c, mpp, picture.width);
             var all = c.islands.Values.ToList();
             int roomy = 0;
             for (int a = 0; a < all.Count; a++)

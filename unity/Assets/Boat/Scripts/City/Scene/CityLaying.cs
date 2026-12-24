@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A great city's laying as jobs (C68, CityJobs), each made nearest the eye first in its phase: first its ground and quay with every tile of buildings as a block and plain; then the tiles' whole skins; then what is walked into and its boxes, the street signs and the street furniture.
+public sealed class CityLaying
+{
+    public const int BlocksAJob = 16;
+
+    readonly CityJobs jobs;
+    readonly CitySums sums;
+    readonly CityPlan plan;
+    readonly Transform root;
+    readonly System.Func<Vector2, float> ground;
+    readonly Material letters;
+    Transform houses, all, solid, signs, street;
+
+    public string Waterfront { get; private set; } = "";
+
+    public CityLaying(CityJobs jobs, CitySums sums, CityPlan plan, Transform root, System.Func<Vector2, float> ground, Material letters)
+    {
+        (this.jobs, this.sums, this.plan) = (jobs, sums, plan);
+        (this.root, this.ground, this.letters) = (root, ground, letters);
+    }
+
+    public void Queue()
+    {
+        Ground();
+        Roots();
+        foreach (var t in sums.houses.tiles)
+        {
+            Tile(t);
+            if (t.walkedInto.Triangles > 0) WalkedInto(t);
+        }
+        Boxes();
+        Signs();
+        Furniture();
+    }
+
+    void Ground()
+    {
+        string theme = plan.theme.id;
+        foreach (var cut in sums.cuts) jobs.Add(0, cut.middle, CityScene.LayGround, () => CityGround.Draw(root, cut, theme));
+        var (qf, qt) = CityPaving.QuayLine(plan);
+        var quayAt = new Vector3((qf.x + qt.x) * 0.5f, 0f, (qf.y + qt.y) * 0.5f);
+        jobs.Add(0, quayAt, CityScene.LayQuay, () => CityGround.Quay(root, plan, CityFaces.SeaLevel, ground));
+        jobs.Add(0, quayAt, CityScene.LayQuay, () => Waterfront = CityGround.Waterfront(root, plan, CityFaces.SeaLevel, ground));
+    }
+
+    void Roots()
+    {
+        jobs.First(CityScene.LayBuildings, () =>
+        {
+            houses = CityHouses.Houses(root);
+            CityHouses.Plain(houses, plan, sums.blocks);
+            all = CityHouses.Child(houses, "Buildings from their recipes");
+            solid = CityHouses.Solids(houses);
+            signs = CityHouses.SignsRoot(root);
+            street = CityHouses.Child(root, "Street furniture");
+        }, "the houses' roots and the plain houses");
+    }
+
+    void Tile(CityHouses.HouseTile t)
+    {
+        Transform tile = null, wholeRoot = null;
+        Renderer[] plain = null, block = null;
+        var whole = new List<Renderer>();
+        var wholeSkins = t.whole.skins.FindAll(s => s.vertices.Count > 0);
+        jobs.Add(0, t.at, CityScene.LayBuildings, () =>
+        {
+            tile = CityHouses.Child(all, "Tile");
+            wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
+            block = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block));
+            CityHouses.Lods(tile, null, null, block);
+        }, "a tile's block shape");
+        jobs.Add(0, t.at, CityScene.LayBuildings, () =>
+        {
+            plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
+            CityHouses.Lods(tile, null, plain, block);
+        }, "a tile's plain shape");
+        for (int s = 0; s < wholeSkins.Count; s++)
+        {
+            var skin = wholeSkins[s];
+            bool last = s == wholeSkins.Count - 1;
+            jobs.Add(1, t.at, CityScene.LayBuildings, () =>
+            {
+                var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false);
+                r.enabled = false;
+                whole.Add(r);
+                if (!last) return;
+                foreach (var n in whole) n.enabled = true;
+                CityHouses.Lods(tile, whole.ToArray(), plain, block);
+            }, "a tile's whole skin of " + skin.vertices.Count + " vertices" + (last ? ", the last, and its levels" : ""));
+        }
+    }
+
+    void WalkedInto(CityHouses.HouseTile t)
+    {
+        jobs.Add(2, t.at, CityScene.LayBuildings, () =>
+        {
+            var open = KitDrawn.Root(all, "Open buildings, solid");
+            foreach (var skin in t.walkedInto.skins)
+            {
+                var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false);
+                if (r == null) continue;
+                r.enabled = false;
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                jobs.Bake(r.gameObject.AddComponent<MeshCollider>(), mesh);
+            }
+        }, "a tile's walked-into buildings, " + t.walkedInto.Triangles + " triangles");
+    }
+
+    void Boxes()
+    {
+        foreach (var (k, boxes) in sums.blocks.held)
+        {
+            int at = k;
+            var held = boxes;
+            jobs.Add(2, sums.blocks.kits[at].corner, CityScene.LayBuildings, () => CityHouses.Shell(solid, sums.blocks, at, held), "a shell's boxes");
+        }
+        for (int b = 0; b < sums.blocks.blocks.Count; b += BlocksAJob)
+        {
+            int from = b;
+            jobs.Add(2, sums.blocks.blocks[from].centre, CityScene.LayBuildings, () =>
+            {
+                for (int n = from; n < Mathf.Min(from + BlocksAJob, sums.blocks.blocks.Count); n++) CityHouses.Block(solid, sums.blocks.blocks[n]);
+            }, BlocksAJob + " blocks' boxes");
+        }
+    }
+
+    void Signs()
+    {
+        var named = new System.Text.StringBuilder();
+        foreach (var s in sums.signs) named.Append(s.name);
+        string signNames = named.ToString();
+        jobs.First(CityScene.LaySigns, () => CityHouses.WarmLetters(signNames));
+        foreach (var s in sums.signs)
+        {
+            var sign = s;
+            jobs.Add(2, new Vector3(sign.at.x, sign.foot, sign.at.y), CityScene.LaySigns, () => CityHouses.Sign(signs, sign, letters));
+        }
+    }
+
+    void Furniture()
+    {
+        foreach (var kv in sums.furniture.tiles)
+        {
+            var mesh = kv.Value;
+            var at = CityFurniture.MiddleOf(kv.Key.tile);
+            int size = kv.Key.size;
+            jobs.Add(2, at, CityScene.LayFurniture, () => sums.furniture.DrawTile(street, mesh, size));
+        }
+    }
+}

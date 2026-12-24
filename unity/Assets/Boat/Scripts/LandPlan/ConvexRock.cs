@@ -131,13 +131,6 @@ public sealed class ConvexRock
         return sum;
     }
 
-    public static float Area(Vector3[] r)
-    {
-        var s = Vector3.zero;
-        for (int i = 1; i + 1 < r.Length; i++) s += Vector3.Cross(r[i] - r[0], r[i + 1] - r[0]);
-        return 0.5f * s.magnitude;
-    }
-
     public void Bounds(out Vector3 lo, out Vector3 hi)
     {
         lo = Vector3.one * float.MaxValue;

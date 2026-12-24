@@ -1,7 +1,7 @@
 # The city's game side (`Boat.City`)
 
 The great cities as the game has them (R21): the cities in the sailing world (`CitiesInWorld`: laid when their island is
-raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms shown (`CityIndoors`, `CityIndoorsShown`), its
+raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms shown (`CityIndoors`, `CityIndoorsShown`; the furniture's shapes made on a worker `CityIndoorShapes`, the rooms `CityRoomsFurnished`, their light `CityRoomsLit`, `CityDoorwaysDark`, `CityDoorLamp`), its
 lit windows (`CityWindowsShown`), its people's face (`CityPeopleFace`), the talk's towns (`TalkTowns`), where the views stand
 in its scene (`CityViews`), the one file where the city's faces are filled (`CityFacesFilled`), and the starting village laid and drawn on the home island (C149:
 `HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;

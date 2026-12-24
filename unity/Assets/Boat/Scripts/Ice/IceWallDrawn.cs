@@ -27,7 +27,7 @@ public class IceWallDrawn : MonoBehaviour
     float[] dentOf;
     int dentLo = int.MaxValue, dentHi = -1;
     readonly List<IceBreaks.Bite> active = new();
-    readonly float[] outward = new float[IceWall.Rows], up = new float[IceWall.Rows], set = new float[IceWall.Rows];
+    readonly float[] outward = new float[IceStrip.Rows], up = new float[IceStrip.Rows], set = new float[IceStrip.Rows];
     float nextBite, nextSolid;
     bool solidAgain = true;
     readonly List<Vector2> eyes = new();
@@ -88,12 +88,12 @@ public class IceWallDrawn : MonoBehaviour
         if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, IceFaces.SeaHeight?.Invoke() ?? 0.6f);
         int seed = FarFaces.Islands.Seed;
         if (making != null && making.IsCompleted) using (Cost.Of("IceWallDrawn.Made")) Made();
-        float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
+        float wanted = IceStrip.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
         if (mist != null && placed != null && GameClock.Reached(nextMist))
         {
             nextMist = GameClock.Time + MistEvery;
-            IceWall.MistThick(seed, middle, IceFaces.WeatherNow, mistColors);
+            IceMist.MistThick(seed, middle, IceFaces.WeatherNow, mistColors);
             mist.SetColors(mistColors);
         }
         double now = GameClock.World;
@@ -144,26 +144,26 @@ public class IceWallDrawn : MonoBehaviour
         int newLo = int.MaxValue, newHi = -1;
         runs.Clear();
         foreach (var (from, to) in visits)
-            for (int c = Mathf.Max(from, 0); c <= Mathf.Min(to, IceWall.Columns - 1); c++)
+            for (int c = Mathf.Max(from, 0); c <= Mathf.Min(to, IceStrip.Columns - 1); c++)
             {
-                float x = IceWall.ColumnX(middle, c);
+                float x = IceStrip.ColumnX(middle, c);
                 float d = IceBreaks.Dent(x, now, active);
                 if (d > 0f) { newLo = Mathf.Min(newLo, c); newHi = Mathf.Max(newHi, c); }
                 if (Mathf.Abs(d - dentOf[c]) < BiteMoved && (d > 0f) == (dentOf[c] > 0f)) continue;
                 dentOf[c] = d;
-                IceWall.Placed(seed, x, d, outward, up, set, placed, c * IceWall.Rows);
+                IceStrip.Placed(seed, x, d, outward, up, set, placed, c * IceStrip.Rows);
                 if (runs.Count > 0 && c <= runs[^1].hi + 1 && c >= runs[^1].lo) runs[^1] = (runs[^1].lo, Mathf.Max(runs[^1].hi, c));
                 else runs.Add((c, c));
             }
         dentLo = newLo;
         dentHi = newHi;
         if (runs.Count == 0) return;
-        int reach = Mathf.CeilToInt(IceWall.ShelterReach / IceWall.FineStep) + 1;
+        int reach = Mathf.CeilToInt(IceStrip.ShelterReach / IceStrip.FineStep) + 1;
         foreach (var (movedLo, movedHi) in runs)
         {
-            IceWall.Normals(placed, IceWall.Columns, movedLo - 1, movedHi + 1, normals);
-            for (int c = Mathf.Max(0, movedLo - reach); c <= Mathf.Min(IceWall.Columns - 1, movedHi + reach); c++)
-                for (int row = 0; row < IceWall.Rows; row++) sheltered[c * IceWall.Rows + row] = IceWall.ShelterAt(placed, IceWall.Columns, c, row);
+            IceStrip.Normals(placed, IceStrip.Columns, movedLo - 1, movedHi + 1, normals);
+            for (int c = Mathf.Max(0, movedLo - reach); c <= Mathf.Min(IceStrip.Columns - 1, movedHi + reach); c++)
+                for (int row = 0; row < IceStrip.Rows; row++) sheltered[c * IceStrip.Rows + row] = IceStrip.ShelterAt(placed, IceStrip.Columns, c, row);
             if (IceSolidNear.Overlaps(solidRuns, movedLo, movedHi)) solidStale = true;
         }
         mesh.SetVertices(placed);
@@ -174,7 +174,7 @@ public class IceWallDrawn : MonoBehaviour
     void SpansOf(List<IceBreaks.Bite> bites)
     {
         spans.Clear();
-        foreach (var b in bites) spans.Add((IceWall.ColumnOf(middle, b.x - 0.5f * b.width) - 1, IceWall.ColumnOf(middle, b.x + 0.5f * b.width) + 1));
+        foreach (var b in bites) spans.Add((IceStrip.ColumnOf(middle, b.x - 0.5f * b.width) - 1, IceStrip.ColumnOf(middle, b.x + 0.5f * b.width) + 1));
     }
 
     void MakeSolid()
@@ -192,7 +192,7 @@ public class IceWallDrawn : MonoBehaviour
         }
         solidPoints.Clear();
         solidTriangles.Clear();
-        int rows = IceWall.Rows;
+        int rows = IceStrip.Rows;
         foreach (var (lo, hi) in solidRuns)
         {
             int first = solidPoints.Count;
@@ -268,7 +268,7 @@ public class IceWallDrawn : MonoBehaviour
         var task = making;
         making = null;
         var make = task.Result;
-        var bounds = new Bounds(new Vector3(make.middle, 0f, IceWall.Line), new Vector3(2f * IceWall.Span, 1400f, 4000f));
+        var bounds = new Bounds(new Vector3(make.middle, 0f, IceWall.Line), new Vector3(2f * IceStrip.Span, 1400f, 4000f));
         Fill(mesh, bounds, make.wallPoints, make.wallUv, make.wallLook, make.wallShelter, make.wallTriangles, make.wallNormals);
         placed = make.placed;
         sheltered = make.sheltered;

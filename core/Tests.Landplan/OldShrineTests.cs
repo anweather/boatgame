@@ -95,7 +95,7 @@ public class OldShrineTests
             for (int j = 0; j < up; j++)
                 for (int i = 0; i < across; i++)
                 {
-                    float r = OldShrine.Relief(p, (i + 0.5f) / across, (j + 0.5f) / up);
+                    float r = ShrinePictures.Relief(p, (i + 0.5f) / across, (j + 0.5f) / up);
                     Assert.That(r, Is.InRange(0f, 1f));
                     carved[p][j * across + i] = r > 0.3f;
                     if (r > 0.3f) n++;

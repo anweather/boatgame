@@ -70,8 +70,7 @@ public static class InlandPlants
 
     public static List<Piece> Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf)
     {
-        var pieces = new List<Piece>();
-        if (options.inlandPlantsHidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
+        if (options.inlandPlantsHidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return new List<Piece>();
         var laid = new Laying(plan, heights, n, step);
         float half = laid.half, peak = Peak(heights);
         float GroundAt(Vector2 l) => laid.Ground(l);
@@ -79,15 +78,12 @@ public static class InlandPlants
         var crowns = new WithinReach<PalmPlan.Standing>();
         if (palms != null)
             foreach (var p in palms) crowns.Add(p.crown, p.crownReach, p);
-        var beachNear = BeachBuckets(laid.FromPlan(beach));
-        var roundNear = RoundBuckets(Shifted(laid, clearOf), palms);
-        var near = new Dictionary<long, List<int>>();
-        List<Vector2> spots = null;
+        var room = new InlandRoom(laid.FromPlan(beach), Shifted(laid, clearOf), palms, BeachPlants.WashUpSpots(plan, GroundAt));
+        var pieces = room.pieces;
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
         var all = laid.CellsBetween(cells, Cell, Lowest, float.MaxValue);
         var found = new Piece[all.Count];
         var stands = new bool[all.Count];
-        spots = BeachPlants.WashUpSpots(plan, GroundAt);
         GridRows.Each(all.Count, k =>
         {
             int cx = all[k].x, cz = all[k].z, index = all[k].index;
@@ -100,17 +96,14 @@ public static class InlandPlants
             var piece = Make(plan, index, kind, local, h);
             if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) return;
             if (!Clear(plan, laid.anchor, piece)) return;
-            if (!ClearOf(piece, beachNear, roundNear)) return;
-            if (!ClearOfSpots(piece, spots)) return;
+            if (!room.For(piece)) return;
             found[k] = piece;
             stands[k] = true;
         });
         for (int k = 0; k < all.Count; k++)
         {
             if (pieces.Count >= most) break;
-            if (!stands[k]) continue;
-            if (!Apart(pieces, near, found[k])) continue;
-            Keep(pieces, near, found[k]);
+            if (stands[k] && room.Apart(found[k])) room.Keep(found[k]);
         }
         if (laid.moved)
             for (int k = 0; k < pieces.Count; k++)
@@ -279,96 +272,6 @@ public static class InlandPlants
         return true;
     }
 
-    const float BucketSize = 4f;
-
-    static long Bucket(int x, int z) => ((long)x << 32) ^ (uint)z;
-
-    static long BucketOf(Vector2 at) => Bucket(Mathf.FloorToInt(at.x / BucketSize), Mathf.FloorToInt(at.y / BucketSize));
-
-    static void Add<T>(Dictionary<long, List<T>> into, Vector2 at, T item)
-    {
-        long key = BucketOf(at);
-        if (!into.TryGetValue(key, out var list)) into[key] = list = new List<T>();
-        list.Add(item);
-    }
-
-    static Dictionary<long, List<Vector2>> BeachBuckets(List<BeachPlants.Piece> beach)
-    {
-        var into = new Dictionary<long, List<Vector2>>();
-        if (beach == null) return into;
-        foreach (var p in beach)
-        {
-            var points = BeachPlants.Footprint(p);
-            if (p.kind == BeachPlants.Kind.Vine)
-                for (float t = 0.25f; t < 1f; t += 0.25f) points.Add(Vector2.Lerp(p.Local, p.Tip, t));
-            foreach (var q in points) Add(into, q, q);
-        }
-        return into;
-    }
-
-    static Dictionary<long, List<Round>> RoundBuckets(List<Round> clearOf, List<PalmPlan.Standing> palms)
-    {
-        var into = new Dictionary<long, List<Round>>();
-        if (clearOf != null)
-            foreach (var r in clearOf) Add(into, r.at, r);
-        if (palms != null)
-            foreach (var p in palms) Add(into, p.foot, new Round { at = p.foot, reach = ClearOfStem });
-        return into;
-    }
-
-    const int Look = 2;
-
-    static bool ClearOf(Piece p, Dictionary<long, List<Vector2>> beach, Dictionary<long, List<Round>> rounds)
-    {
-        int bx = Mathf.FloorToInt(p.at.x / BucketSize), bz = Mathf.FloorToInt(p.at.z / BucketSize);
-        float reach = p.Reach;
-        for (int z = bz - Look; z <= bz + Look; z++)
-            for (int x = bx - Look; x <= bx + Look; x++)
-            {
-                long key = Bucket(x, z);
-                if (beach.TryGetValue(key, out var points))
-                    foreach (var q in points)
-                        if ((q - p.Local).magnitude < reach + ClearOfBeach) return false;
-                if (rounds.TryGetValue(key, out var list))
-                    foreach (var r in list)
-                        if ((r.at - p.Local).magnitude < reach + r.reach + ClearOfRound) return false;
-            }
-        return true;
-    }
-
-    static bool ClearOfSpots(Piece p, List<Vector2> spots)
-    {
-        float clear = p.Reach + BeachPlants.WashUpSpotClear;
-        foreach (var s in spots)
-            if ((s - p.Local).sqrMagnitude < clear * clear) return false;
-        return true;
-    }
-
-    static float Spacing(Kind kind) => kind == Kind.Fern ? 0.75f : kind == Kind.Thicket ? 0.9f : 1f;
-
-    static bool Apart(List<Piece> pieces, Dictionary<long, List<int>> near, Piece p)
-    {
-        int bx = Mathf.FloorToInt(p.at.x / BucketSize), bz = Mathf.FloorToInt(p.at.z / BucketSize);
-        for (int z = bz - Look; z <= bz + Look; z++)
-            for (int x = bx - Look; x <= bx + Look; x++)
-            {
-                if (!near.TryGetValue(Bucket(x, z), out var list)) continue;
-                foreach (int k in list)
-                {
-                    var o = pieces[k];
-                    float apart = (o.Reach + p.Reach) * Mathf.Min(Spacing(o.kind), Spacing(p.kind));
-                    if ((o.Local - p.Local).magnitude < apart) return false;
-                }
-            }
-        return true;
-    }
-
-    static void Keep(List<Piece> pieces, Dictionary<long, List<int>> near, Piece p)
-    {
-        Add(near, p.Local, pieces.Count);
-        pieces.Add(p);
-    }
-
     public sealed class Stand
     {
         public readonly IslandPlan plan;
@@ -379,7 +282,7 @@ public static class InlandPlants
         {
             this.plan = plan;
             this.pieces = pieces;
-            for (int k = 0; k < pieces.Count; k++) Add(near, pieces[k].Local, k);
+            for (int k = 0; k < pieces.Count; k++) PlantBuckets.Add(near, pieces[k].Local, k);
         }
 
         public int Count => pieces.Count;
@@ -387,11 +290,11 @@ public static class InlandPlants
         public float DenseAt(Vector2 local)
         {
             float most = 0f;
-            int bx = Mathf.FloorToInt(local.x / BucketSize), bz = Mathf.FloorToInt(local.y / BucketSize);
+            int bx = Mathf.FloorToInt(local.x / PlantBuckets.Size), bz = Mathf.FloorToInt(local.y / PlantBuckets.Size);
             for (int z = bz - 1; z <= bz + 1; z++)
                 for (int x = bx - 1; x <= bx + 1; x++)
                 {
-                    if (!near.TryGetValue(Bucket(x, z), out var list)) continue;
+                    if (!near.TryGetValue(PlantBuckets.Bucket(x, z), out var list)) continue;
                     foreach (int k in list)
                     {
                         var p = pieces[k];
