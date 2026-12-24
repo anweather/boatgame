@@ -20,7 +20,7 @@ public sealed class IslandPlan
     public IslandKind kind;
     public int seed;
     public Vector2 centre;
-    public Vector2 wind;
+    public Vector2 wind { get; set; }
     public float half;
     public float radius, stretch = 1f, turn, rough = 0.3f;
     public int hills;

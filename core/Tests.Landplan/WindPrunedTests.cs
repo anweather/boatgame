@@ -60,7 +60,7 @@ public class WindPrunedTests
         Assert.AreEqual(2.8f, m.MultiplyPoint3x4(lee).x, 1e-3f);
     }
 
-    [Test]
+    [Test, Category("Long")]
     public void TwentyWorldsKeepTheirPlacesAndTheirMasts()
     {
         var lines = new string[20];

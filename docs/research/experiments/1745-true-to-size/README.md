@@ -1,4 +1,42 @@
-# #1745: birds and trees as large as they are (`-true-size`, off)
+# #1745: birds and trees as large as they are, and trees the wind keeps low (`-true-size`, off)
+
+**Round two, the wind: the sign works, the height does not.** Six strangers told nothing:
+
+| | said | true |
+|---|---|---|
+| From where does the wind usually blow here? ([home's cape](10-home-cape.jpg), right) | from the left: **6 of 6**, by leaning trunks and flat crowns | from the left |
+| How high is the Door, from 1 km? ([was, now](7-door-1-km-wind.jpg)) | 150, 150, 150, 150, 150, 300 m; **middle 150**, 250 was the goal | 285 m |
+
+**Why the height still fails.** The rim's trees are no longer the ruler. Five of the six now measure by the grove at the island's *left foot*, which they take for trees of 6 to 10 m. It is 10 to 13 m
+trees and palms, partly in the lee, that overlap into one clump. Several said that the tiny trees on top speak for 250 to 300 m, and still trusted the foot. The rule was not bent to get
+the number. The next try is something of sure size at the foot (a boat, a hut, a person), not more work on trees.
+
+## The rule
+
+- `WindPruned` (plain C#) gives each place one number, how blown it is: the prevailing wind, the height over the sea, open water to windward, the rim, and what ground or wood stands to windward. From it come height, lean and crown.
+- **On the Door's western top** the middle tree goes from 17.2 m to 5.5 m (they were 17 m, not the 22 the note took them for). Low down 14.5 m stays 14.3. 335 trees of 18 m or more still stand, of 571.
+- **The wind it reads is new, and an old fault came out:** plants were combed by `WeatherSteering`, the way storms drift, which points anywhere against the wind that blows. Measured over eight worlds and three
+  places, the wind belts' own wind is right within 27 degrees at the 19 places with a steady wind. At the other five (four of them the Door) the wind swings, so there the sign is weaker. Belts and trees now read one sum (`WindBands`).
+- **No tree moves, and no kept print of a seed moves.** Without `-true-size` nothing changes at all.
+- **Masts on twenty worlds:** the lying logs, which are what the game takes for timber, are untouched. Straight trees of 20 m within 250 m of the forest island's landing: 102 at the least, 845 at the most.
+- On the forest island each tree covers the next: the seaward edge is low and the wood rises inward. Of about 2,400 mast trees a world, 587 to 1,752 are left; the timber looks thinner from the weather side.
+- A reef gatherer in the near village now says: "A tree on a cape leans away from the wind it knows best. On a still day, ask the tree." It is said without the switch too.
+
+## Round two: not done, and not known
+
+- **The table mountain is not drawn:** it is on `feature/a-mountain-with-a-cave`, not in this branch.
+- **The chalk cliffs from 400 m are not drawn.** The bench draws broken cliffs only where a gorge is. One chalk island was drawn from the sea and the top: it has almost no trees, and nothing can be seen to change.
+- **Beach trees and home's palms** still stand upright beside the leaning ones; two strangers noticed. The drawn grass carpet is not pressed down either, only planted tufts and bushes.
+- Home's woods and ordinary islands' do not cover each other as the forest island's do: 22% of home's trees are blown hard, most on the high western slopes.
+- Belts set to another width by hand (`beltKm`) move the wind and not the trees.
+- Nothing was seen in Unity, and milliseconds are not measured. It compiles as Unity does.
+- The lint still ends with 12 errors, all from the stack this branch stands on; this branch's own (the world's statics) is paid back, 164 where the stack had 165.
+- Two tests of the Door's falls fail (`TheWallBesideItIsTheRingsRock`, `TheRockIsWetWhereTheWaterFalls`), as they did before this work.
+
+Pictures: [3 km](8-door-3-km-wind.jpg), [8 km](9-door-8-km-wind.jpg), [on the Door's rim](11-the-doors-rim.jpg). The home bench's fault "bad line: pass sky" is mended.
+`node tools/ashore-bench/bench.mjs draw 1 home <folder> --plants --truly --fov 42 --eyes "-770:-430:3>-715:-140:28"`
+
+# Round one: birds and crowns
 
 **The answer: it does not make the Evening Door look higher.** Twelve strangers told nothing, six for each picture from 1 km ([old left, new right](1-door-1-km.jpg)): how high?
 
@@ -56,7 +94,7 @@ joining them wants a hand.
 ## Not done, and not known
 
 - **The chalk and sandstone cliffs and the great mountain are not drawn.** Their benches lay no birds and none of the trees changed here, so old and new would be one picture. No stranger saw the mountain.
-- **Home's wood from the sea is not drawn:** the ashore bench stops here at its own sky pass ("bad line: pass sky"), with the switch and without. So the uneven far crowns (`FarWoods`) are tested but seen by nobody.
+- **Home's wood from the sea is not drawn:** the ashore bench stops here at its own sky pass ("bad line: pass sky"), with the switch and without. So the uneven far crowns (`FarWoods`) are tested but seen by nobody. (The bench is mended in round two.)
 - **An ordinary island's far trees** (five cut sprays as large as the crown) are as before: finer ones would cost triangles.
 - **Heights in one wood, and palms on a rim,** are the plan's own, unchanged.
 - In the Door's pictures the birds are the bench's: 84 large ones before, 420 true ones now, circling the front. The game's own were not drawn. The Door's trees are all drawn as the game's timber tree, in both.

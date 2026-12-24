@@ -63,15 +63,19 @@ public sealed class WindGrown
         int x0 = Mathf.FloorToInt(middle.x), z0 = Mathf.FloorToInt(middle.y), reach = Mathf.CeilToInt((WoodLong * 0.5f + WoodHalfWide) / (WoodCell * PlantBuckets.Size));
         for (int z = z0 - reach; z <= z0 + reach; z++)
             for (int x = x0 - reach; x <= x0 + reach; x++)
-            {
-                if (!stands.TryGetValue(PlantBuckets.Bucket(x, z), out var here)) continue;
-                foreach (var o in here)
-                {
-                    float dx = o.x - foot.x, dz = o.z - foot.z, along = dx * from.x + dz * from.y;
-                    if (along < 1f || along > WoodLong || Mathf.Abs(dx * from.y - dz * from.x) > WoodHalfWide) continue;
-                    lid += ATreeCovers * Mathf.Clamp01(1f + (o.y - foot.y) / StandsOver);
-                }
-            }
+                if (stands.TryGetValue(PlantBuckets.Bucket(x, z), out var here)) lid += Covered(here, foot, from);
+        return lid;
+    }
+
+    static float Covered(List<Vector3> stands, Vector3 foot, Vector2 from)
+    {
+        float lid = 0f;
+        foreach (var o in stands)
+        {
+            float dx = o.x - foot.x, dz = o.z - foot.z, along = dx * from.x + dz * from.y;
+            if (along < 1f || along > WoodLong || Mathf.Abs(dx * from.y - dz * from.x) > WoodHalfWide) continue;
+            lid += ATreeCovers * Mathf.Clamp01(1f + (o.y - foot.y) / StandsOver);
+        }
         return lid;
     }
 

@@ -1127,6 +1127,7 @@ LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
+LandPlan/WindGrown.cs
 LandPlan/WindPruned.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
@@ -1680,6 +1681,7 @@ World/OverTheEdge.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
+World/PrevailingWind.cs
 World/RayTree.cs
 World/RuinKept.cs
 World/ScarHeard.cs
@@ -1709,5 +1711,6 @@ World/VoiceRoom.cs
 World/Warmth.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
+World/WindBands.cs
 World/WordsKept.cs
 World/World.cs
