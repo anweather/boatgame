@@ -3,7 +3,7 @@
 The guide is `docs/design/cities/peak/`; the crown is another quarter of the same city (brief 310). `plan.md`: the quarter, its rounds, what is weak. `kinds.md`: its kinds of
 house and what each costs. Pictures stand here, all from the walking page at a person's eyes.
 
-![](whole.jpg) ![](lip-dusk.jpg) ![](lip-night.jpg)
+![](whole.jpg) ![](the-readers-bench.jpg) ![](town-at-night.jpg) ![](lip-dusk.jpg)
 
 - **Code**, all in `unity/Assets/Boat/Scripts/IslandMaker/City/`: the rock as a solid `Grounds/PeakRock.cs`, the ways `Grounds/PeakWays.cs`, the place `Grounds/PeakHangingGround.cs`, the houses' places and
   what runs, hangs and flies `Villages/PeakHanging.cs`, the kinds `PeakHangingKit.cs` from `PeakParts.cs`, what stands between them `PeakHangingWorks.cs`. Place key `peak-hanging`.
@@ -30,4 +30,4 @@ all that stands. Its top lies 665 m under the lift's head, its towers reach over
 
 The guide's four questions (`docs/design/cities/peak/open-questions.md`), and: **the clothes, the voices and the sound** are proposed (briefs 321 and the peak by ear): are they right? **Their letters** are the fjord town's.
 
-**Not merged yet, on purpose (2026-12-24):** `look/clouds-in-the-browser` says READY at af703c09d, but the curator's note after it (6bfe70244) says its shaders may take 9 to 12 minutes to compile in a browser on Windows, and asks for them again. Until that is mended this page keeps its own light cloud. To lay the game's: merge the branch (it clashes in `make.mjs`, `page/main.js` and `core/GameModules.props`), give the place `"heaven": {"weather": "whole", "moon": "full", "lift": 2225}` in `places.json`, and leave out `Clouds` in `page/peak.js`.
+**Not merged yet, on purpose (2026-12-24):** `look/clouds-in-the-browser` says READY at af703c09d, but the curator's note after it (6bfe70244) says its shaders may take 9 to 12 minutes to compile in a browser on Windows, and asks for them again. It took 203 s on the owner's PC. This page keeps its own light cloud until `look/clouds-that-open-at-once` and `look/the-sea-of-cloud-from-above` say READY (the curator). To lay the game's: merge the branch (it clashes in `make.mjs`, `page/main.js` and `core/GameModules.props`), give the place `"heaven": {"weather": "whole", "moon": "full", "lift": 2225}` in `places.json`, and leave out `Clouds` in `page/peak.js`.

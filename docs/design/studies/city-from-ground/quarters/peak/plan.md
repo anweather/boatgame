@@ -36,3 +36,12 @@ Loops, not dead ends: market, cleft stair, goats' ledge, long stair, market; and
 - No town map, flow or table of walks was made (`town.md` of the method asks for them).
 - **The far outline's test** counts the rock behind the town (`PeakHangingGround.Stands`), as every other place's ground is counted. The ridge is then most of the outline, so the test says little of the houses' own shapes from afar: without the rock they were 2 to 5.5 dots off.
 - **What they say of their work** goes by the trade the talk deals them, not by the clothes they were given here: a carrier may speak as a brake hand. **Nobody has listened** to the sound or the murmur; both were made and checked by numbers.
+
+## The curator's second round (2026-12-24)
+
+Done: boards, beams, stone and cloth are painted, each board along its own length; lamps light what stands round them (`lampsCast` in `places.json`); a bench on the weather reader's pinnacle
+(`the-readers-bench.jpg`, `town-after-sunset.jpg`, `town-at-night.jpg`); the cloud's program is compiled beside the page where the browser can, and joins when it is ready.
+
+- **Looking back from the Lip one does not see the town:** the rock with the dark stair stands between. The seat is where the whole town is seen instead.
+- **Not done:** a lamp in somebody's hand on a ladder, birds below one, rags of cloud through the street, the mountain's shadow on the cloud, a bucket that falls, more of the town far along the cliff,
+  end grain, lichen, worn hollows. The steps of the plank street and the Lip get little lamplight; near a lamp the rock is lit in soft blots, for the box of light is 1.2 m coarse.

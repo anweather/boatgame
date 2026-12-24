@@ -88,7 +88,9 @@ the picture's smaller steps go down to an eighth, past that the paint fades into
 | `made.seen` | 1: colours as the game draws them (a plank shows its texture's dark corner); 0: as they are said to be, as this page had them |
 | `made.nearer`, `made.plainer` | how much looser the near and the middle level are laid, times the usual |
 | `made.second` | past how many metres from the start the middle level too comes only after the first step (100) |
-| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls]`; its colour stays |
+| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls][,along]`; its colour stays; `along` lays one painted board on each face, along its longer side |
+| `grains` | looks that get the rock's grain and cracks (a pattern of names) |
+| `lampsCast` | lamps wider than `over` metres light as far as `wide` metres, `cast` times as strong; their halos stay |
 | `softens` | how much of a town's own painting is taken back towards its mean |
 
 The body meets the near level as it is drawn, with the recipes' hand rails, and what gives way (leaves, cloth, nets) left out. The towns' own footing

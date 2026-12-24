@@ -70,7 +70,7 @@ export class Drawn {
     this.town = town;
     this.own = [];
     const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], Wide = f.paint ? 5 : 3, each = Wide * 4, data = new Float32Array(painted.length * each);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), /^(rock|stone)/.test(f.lookNames[i] ?? '') ? 1 : 0], i * each));
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), /^(rock|stone)/.test(f.lookNames[i] ?? '') || (f.grains && new RegExp(`^(${f.grains})$`).test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
     for (const { look, painting, much = 0 } of f.paint?.looks ?? []) {
       const { x, y, wide, deep, mean } = f.paint.paintings[painting], own = painted[look];
       data.set([x / f.paint.wide, y / f.paint.deep, wide / f.paint.wide, deep / f.paint.deep, ...mean.map((m, c) => own[c] / Math.max(m, 1e-4)), much], look * each + 12);

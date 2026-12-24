@@ -186,7 +186,7 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = this.facts.peak && [this.facts.peak.basket, this.facts.peak.barrel].indexOf(i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.facts.coarse ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = movesOf(this.facts.peak, i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.facts.coarse ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
       if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
       if (moves >= 0) cell.moves = moves ? 'barrel' : 'basket';
@@ -295,6 +295,15 @@ function byTheMetre(lays, x, y, z, nx, ny, nz) {
   return [(flat ? x : side ? z : x) / lays.across, (flat ? z : y / slope) / lays.up];
 }
 
+const Boards = 36, OneBoard = 0.46;
+
+function alongIt(lays, at, corners, n) {
+  const p = corners.map((q) => [at[q], at[q + 1], at[q + 2]]), sides = [[0, 1], [1, 2], [2, 0]].map(([i, j]) => p[j].map((v, c) => v - p[i][c])).sort((a, b) => Math.hypot(...b) - Math.hypot(...a)), far = Math.hypot(...sides[1]) || 1, turn = Math.sign(sides[1].find((v) => Math.abs(v) > far * 0.2) ?? 1), way = sides[1].map((v) => (turn * v) / far);
+  const side = [n[1] * way[2] - n[2] * way[1], n[2] * way[0] - n[0] * way[2], n[0] * way[1] - n[1] * way[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], over = p.map((q) => dot(q, side)), from = Math.min(...over), wide = Math.max(...over) - from;
+  const own = Math.sin(Math.round(from * 20) * 12.9898 + Math.round(dot(p[0], n) * 20) * 78.233) * 43758.5453, share = own - Math.floor(own), board = Math.floor(share * Boards);
+  return p.map((q, i) => [wide > OneBoard ? over[i] / lays.across : (board + (over[i] - from) / Math.max(wide, 1e-4)) / Boards, dot(q, way) / lays.up + share * 7]);
+}
+
 function cutOf(shape, level, lays) {
   const groups = shape.levels[level], step = shape.step;
   let corners = 0, count = 0;
@@ -335,7 +344,7 @@ function cutOf(shape, level, lays) {
     const own = !seams || seams[f] ? null : lays.get(look[f]);
     if (!own) continue;
     seams[f] = 1;
-    const spots = [a, b, c].map((q) => byTheMetre(own, at[q], at[q + 1], at[q + 2], x / m, y / m, z / m)), whole = spots[0] && [0, 1].map((q) => Math.round((spots[0][q] + spots[1][q] + spots[2][q]) / 72) * 24);
+    const spots = own.along ? alongIt(own, at, [a, b, c], [x / m, y / m, z / m]) : [a, b, c].map((q) => byTheMetre(own, at[q], at[q + 1], at[q + 2], x / m, y / m, z / m)), whole = spots[0] && [0, 1].map((q) => Math.round((spots[0][q] + spots[1][q] + spots[2][q]) / 72) * 24);
     for (let k = 0; k < 3; k++) for (let q = 0; q < 2; q++) places[(f * 3 + k) * 2 + q] = !spots[k] ? Bare : Math.max(-32768, Math.min(32767, Math.round((spots[k][q] - whole[q]) * PlaceStep)));
   }
   for (let i = 2; i < start.length; i++) start[i] += start[i - 1];
@@ -432,6 +441,8 @@ export function roundedOf(cut) {
   }
   return { ...cut, corners: look.length, at: Float32Array.from(at), facing: Int8Array.from(facing), look: Uint16Array.from(look), shade: Uint8Array.from(shade), place: place && Int16Array.from(place), tri: Uint32Array.from(tri), kinds: Uint8Array.from(kinds), soft: null };
 }
+
+export const movesOf = (peak, i) => (peak ? [peak.basket, peak.barrel].indexOf(i) : -1);
 
 export function placed(p, x, y, z) {
   const [, px, py, pz, a, b, c, w, size = 1] = p;

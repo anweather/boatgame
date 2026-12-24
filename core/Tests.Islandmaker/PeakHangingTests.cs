@@ -129,4 +129,16 @@ public class PeakHangingTests
             Assert.Greater(r.within.Count, 12, $"{b.household.name} is bare");
         }
     }
+
+    [Test]
+    public void TheReadersBenchStandsOnRockAndLooksOverTheTown()
+    {
+        var at = PeakHanging.ReadersBench;
+        foreach (var way in new[] { Vector3.zero, new Vector3(0.4f, 0f, -0.9f), new Vector3(-0.4f, 0f, 0.9f) })
+        {
+            Assert.IsTrue(PeakRock.Meets(at + way + Vector3.up, Vector3.down, 3f, out var on), $"rock under {at + way}");
+            Assert.That(on.y, Is.EqualTo(at.y).Within(0.25f), $"under {at + way}");
+        }
+        Assert.IsFalse(PeakRock.Meets(at + Vector3.up * 1.2f, (new Vector3(95f, 14f, 85f) - at).normalized, 30f, out _), "nothing before the market");
+    }
 }

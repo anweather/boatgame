@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Body } from './page/body.js';
 import { Lasts, Lift, Rise, Top } from './page/peak.js';
+import { movesOf } from './page/town.js';
 import { bodyIn, townOf } from './route.mjs';
 
 const town = await townOf('peak-hanging', process.env.OUT), skip = town ? false : 'the page is not made', peak = town?.facts.peak;
@@ -71,4 +72,9 @@ test('who steps off falls into the cloud, and where one is set again there is a 
   assert.ok(body.at[1] <= -9 && !body.swims);
   body.ready(...[peak.again[0], peak.again[2]]);
   assert.ok(Math.abs(new Body(body.solid, body.water).floor(peak.again[0], peak.again[2], peak.again[1] + 0.3) - peak.again[1]) < 0.15);
+});
+
+test('only the basket and the barrel move, and nothing at all where there is no lift', () => {
+  assert.deepEqual([0, 1, 2].map((i) => movesOf({ basket: 1, barrel: 2 }, i)), [-1, 0, 1]);
+  for (const none of [null, undefined]) assert.equal(movesOf(none, 0) >= 0, false);
 });
