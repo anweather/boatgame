@@ -1,13 +1,13 @@
-// The whole voyage played by the game's own rules (PlayedVoyage), from the raft on the waking island on.
+// The whole voyage played by the game's own rules (PlayedVoyage), from the raft on the waking island to the first morning at the new home, in worlds of their own, by a crew of two and a crew alone, at an ordinary pace and slowly, and saved, loaded and joined in every chapter.
+using System.IO;
+using System.Linq;
 using NUnit.Framework;
 
 public class PlayedVoyageTests
 {
-    [Test]
-    [Category("Long")]
-    public void ACrewHasItsShip([Values(1, 2)] int players)
+    static PlayedVoyage Played(int seed, int players, PlayedPace pace, bool saves = false)
     {
-        var v = new PlayedVoyage(5, players, PlayedPace.Ordinary);
+        var v = new PlayedVoyage(seed, players, pace) { saves = saves };
         v.Wakes();
         v.EarnsTheShip();
         v.SailsForTheSong();
@@ -15,7 +15,29 @@ public class PlayedVoyageTests
         v.TheGreatStorm();
         v.CarriesEverybody();
         foreach (string line in v.log) TestContext.Out.WriteLine(line);
-        foreach (var c in v.chapters) TestContext.Out.WriteLine($"{c.name}: {c.began / 3600.0:0.00} to {c.ended / 3600.0:0.00}; {c.Doing}; waited {c.Waited}");
+        foreach (var c in v.chapters) TestContext.Out.WriteLine($"CHAPTER|{seed}|{players}|{pace.name}|{c.name}|{c.began / 3600.0:0.00}|{c.ended / 3600.0:0.00}|{c.Doing}|{c.Waited}");
+        TestContext.Out.WriteLine($"VOYAGE|{seed}|{players}|{pace.name}|{v.Hours:0.0}|{v.faults.Count} faults");
+        return v;
+    }
+
+    [Test]
+    [Category("Long")]
+    public void FromTheRaftToTheLastPicture([Values(5, 1, 2, 3, 4)] int world, [Values(1, 2)] int players, [Values("ordinary", "slow")] string pace)
+    {
+        var v = Played(world, players, pace == "slow" ? PlayedPace.Slow : PlayedPace.Ordinary);
         Assert.IsEmpty(v.faults, string.Join("\n", v.faults));
+        Assert.IsFalse(double.IsNaN(v.picture), "the last picture");
+    }
+
+    [Test]
+    [Category("Long")]
+    public void SavedLoadedAndJoinedInEveryChapterItIsTheSameVoyage()
+    {
+        PlayedVoyage plain = Played(5, 2, PlayedPace.Ordinary), kept = Played(5, 2, PlayedPace.Ordinary, true);
+        Assert.IsEmpty(kept.faults, string.Join("\n", kept.faults));
+        CollectionAssert.AreEquivalent(kept.chapters.Select(c => c.name), kept.savedIn, "saved in every chapter");
+        Assert.GreaterOrEqual(kept.saved, 2 * kept.chapters.Count, "at its border and inside it");
+        CollectionAssert.AreEqual(plain.chapters.Select(c => c.name), kept.chapters.Select(c => c.name));
+        foreach (var (a, b) in plain.chapters.Zip(kept.chapters)) Assert.AreEqual(a.began, b.began, 30.0, $"{a.name} begins at the same hour of play");
     }
 }

@@ -40,7 +40,6 @@ public sealed partial class PlayedVoyage
     public readonly List<string> log = new(), faults = new();
     public PaceSettings weather = InPlay();
     public double world, played;
-    public Action<PlayedVoyage, string> border;
 
     double waiting;
 
@@ -81,7 +80,7 @@ public sealed partial class PlayedVoyage
         Ends();
         chapters.Add(new PlayedChapter { name = chapter, began = played, worldBegan = world });
         Say("-- " + chapter);
-        border?.Invoke(this, chapter);
+        SavesHere();
     }
 
     void Ends()

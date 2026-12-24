@@ -119,35 +119,37 @@ public sealed partial class PlayedVoyage
 
     bool HearsAt(int place)
     {
-        var story = song.Story;
-        var keeper = story.Heard.KeeperAt(place);
+        var keeper = song.Story.Heard.KeeperAt(place);
         AtTheQuayOf(place);
         for (int evening = 0; evening < 3; evening++)
         {
             SitsUntil(NextHere(QuaySong.From + 0.05f, QuaySong.To - 2f), "the singer on the quay at dusk");
             seen.inEar = true;
             double until = world + 600.0;
-            while (world < until && !story.Heard.Knows(keeper.Value.line) && story.Waits != place) Listens();
+            while (world < until && !song.Story.Heard.Knows(keeper.Value.line) && song.Story.Waits != place) Listens();
             seen.inEar = false;
-            if (story.Heard.Knows(keeper.Value.line) || story.Waits == place) break;
+            if (song.Story.Heard.Knows(keeper.Value.line) || song.Story.Waits == place) break;
         }
         if (!keeper.Value.comesHome)
         {
-            if (!story.Heard.Knows(keeper.Value.line)) Fault($"{sea.Name(place)}'s line is never heard");
+            if (!song.Story.Heard.Knows(keeper.Value.line)) Fault($"{sea.Name(place)}'s line is never heard");
+            SavesHere();
             return faults.Count == 0;
         }
-        if (story.Waits != place)
+        if (song.Story.Waits != place)
         {
             Fault($"the singer of {sea.Name(place)} never asks to come");
             return false;
         }
         seen.bundle = BundleIs.OnTheQuay;
         Hands("talking", 20f);
+        SavesHere();
         seen.bundle = BundleIs.InAHand;
         Hands("carrying a bundle aboard", Carries);
         seen.bundle = BundleIs.Aboard;
         Hands("talking", 20f);
-        if (!story.Heard.Aboard.Values.Contains(place)) Fault($"the bundle of {sea.Name(place)} lies aboard and nobody comes after it");
+        if (!song.Story.Heard.Aboard.Values.Contains(place)) Fault($"the bundle of {sea.Name(place)} lies aboard and nobody comes after it");
+        SavesHere();
         return faults.Count == 0;
     }
 

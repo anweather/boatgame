@@ -56,6 +56,7 @@ public sealed partial class PlayedVoyage
         seen.atTheDoor = true;
         Hands("walking the Evening Door", WalksTheDoor);
         if (!song.Story.SeenTheDoor) Fault("they stand at the Evening Door and it is not known");
+        SavesHere();
         AtSea();
         if (!Sails(Enumerable.Reverse(way), AskBoat.Ship, "home to tell of it")) return;
         if (song.Story.StormGivenAt > 0.0) Fault("the great storm was given before they told home of the Door");
@@ -95,6 +96,7 @@ public sealed partial class PlayedVoyage
         double strikes = RuiningStorm.OverheadAt(weather), past = RuiningStorm.PastAt(weather);
         Say($"the swell begins on day {RuiningStorm.BegunAt(weather) / GameDay.Seconds:0.0}, it strikes at {weather.HourAt(strikes, 0f, stands):0.0}");
         SitsUntil(strikes - HomeStorm.WordAt, "the gong");
+        SavesHere();
         Hands("helping to shut the village", Math.Max(0.0, Math.Min(HelpsShut, strikes - world)) / pace.hands);
         double was = played;
         SitsUntil(past + 1.0, "the storm to go over");
@@ -116,12 +118,15 @@ public sealed partial class PlayedVoyage
         while (double.IsInfinity(w.sails) || w.world < w.sails)
         {
             Crossing(watch, "bringing them aboard", w.world + 3600.0);
+            Once(w.told.Count(CarriedAt.Boarding) > 0 && w.told.Count(CarriedAt.Aboard) > 6);
             if (faults.Count > 0) return;
         }
         if (w.told.Count(CarriedAt.Aboard) != CarryPlan.People) Fault($"{w.told.Count(CarriedAt.Aboard)} of {CarryPlan.People} are aboard");
         Begins("the last voyage");
         AtSea();
         var way = ToTheDoor();
+        Hands("casting off", 10f);
+        SavesHere();
         double left = world;
         if (!Sails(way, AskBoat.Ship, "to the Evening Door with everybody aboard")) return;
         double sailed = world - left;
@@ -129,17 +134,34 @@ public sealed partial class PlayedVoyage
         watch.Forgets();
         Begins("the landing");
         stands = EveningDoorPlace.Centre;
-        while (w.deeds.ashore.Count == 0 && faults.Count == 0) Crossing(watch, "bringing them ashore", w.world + 3600.0);
+        while (w.deeds.ashore.Count == 0 && faults.Count == 0)
+        {
+            Crossing(watch, "bringing them ashore", w.world + 3600.0);
+            Once(w.told.Count(CarriedAt.Landed) > 6);
+        }
         if (faults.Count > 0) return;
         if (w.told.Count(CarriedAt.Home) != CarryPlan.People) Fault("not everybody is ashore");
         Begins("the first evening and the first morning");
         double morning = NextHere(17.5f, 20f) + GameDay.Seconds * 0.55;
-        while (world < morning && faults.Count == 0) Crossing(watch, "with them", morning + 60.0, true);
+        while (world < morning && faults.Count == 0)
+        {
+            Crossing(watch, "with them", morning + 60.0, true);
+            Once(w.Rising.FireLit);
+        }
         if (!w.Rising.FireLit) Fault("the first fire is never lit");
         if (w.Seen.Count() != CarryPlan.People) Fault($"{w.Seen.Count()} of {CarryPlan.People} are there in the morning");
         picture = played;
         Say("the last picture: morning at the new home");
         Ends();
+    }
+
+    string onceIn;
+
+    void Once(bool when)
+    {
+        if (!when || onceIn == Now.name) return;
+        onceIn = Now.name;
+        SavesHere();
     }
 
     void Crossing(CrowdWatch watch, string at, double most, bool sits = false)

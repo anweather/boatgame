@@ -44,16 +44,18 @@ public sealed partial class PlayedVoyage
         nuts = Coconuts.Lying(sea.home, seed).Count;
         folk = new Folk(TalkTowns.Home(sea.home));
         Begins("the raft");
-        var raft = new RaftBuilding();
         Hands("looking about", pace.looksAbout);
         while (!raft.LogsAllIn)
         {
             Shared("building the raft", LogsMinutes * 60.0 / (RaftBuilding.Logs - RaftBuilding.AtStart + 1));
             if (!raft.Lay(LooseKind.Log)) Fault("the raft takes no log");
+            if (raft.LogsPlaced == RaftBuilding.AtStart + 2) SavesHere();
         }
         Shared("building the raft", LogsMinutes * 60.0 / (RaftBuilding.Logs - RaftBuilding.AtStart + 1));
         if (!raft.Lay(LooseKind.Mast) || !raft.Whole) Fault("the raft is never whole");
         Begins("the crossing");
+        Hands("casting off", 10f);
+        SavesHere();
         Sails(new[] { IslandPlan.Wreck(seed).centre, sea.home.DockHead }, AskBoat.Raft, "to the village");
     }
 
@@ -89,6 +91,7 @@ public sealed partial class PlayedVoyage
         {
             int before = Held;
             bool did = ADay();
+            SavesHere();
             idle = Held > before || did ? 0 : idle + 1;
             if (Held >= wanted && Known) break;
             if (idle > 12 || played - began > MostForAPiece)
@@ -274,7 +277,9 @@ public sealed partial class PlayedVoyage
         }
         var rests = sea.ToCity(Asks.yard.city).quayEnd;
         if (!ship.Launch(world, new Vector3(rests.x, 0f, rests.y), 0f) || !Asks.yard.Launch(Asks.yard.city, world)) Fault("a hand raised by her, whole and by day, and she is not launched");
-        Hands("the launch", SlipLaunch.Lasts);
+        Hands("the launch", SlipLaunch.Lasts * 0.5f);
+        SavesHere();
+        Hands("the launch", SlipLaunch.Lasts * 0.5f);
         if (!ship.TakeTheWedge()) Fault("the wedge cannot be taken");
         Say("she is launched");
     }
