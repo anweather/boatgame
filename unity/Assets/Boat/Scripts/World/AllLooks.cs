@@ -29,5 +29,5 @@ public static class AllLooks
     }
 
     public static string DrawnByTheMix(string asked, string drawn) =>
-        asked == drawn ? null : $"LOOKS drawn by {drawn}, the shader of every mix, for {(asked == "" ? "a steady dusk or the beach with no look" : $"{asked}, whose own is left out of this build (node tools/make/build.mjs --single-looks keeps it)")}: the picture asked for, at the mix's cost";
+        asked == drawn ? null : drawn == "" ? $"LOOKS the sky of before, for {asked}: a build for Windows has no shader for a mix without the whole fluffy heaps" : $"LOOKS drawn by {drawn}, the shader of every mix, for {(asked == "" ? "a steady dusk or the beach with no look" : $"{asked}, whose own is left out of this build (node tools/make/build.mjs --single-looks keeps it)")}: the picture asked for, at the mix's cost";
 }
