@@ -1113,7 +1113,6 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 transmit = within ? 0.0 : transmit;
                 break;
             }
-            scale = scaleFresh * (1.0 + TiredSteps * pow(max(looked / looksMost * 2.0 - 1.0, 0.0), 2.0));
         }
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
@@ -1139,12 +1138,17 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                 ds = inFarBand ? farStride : StepAt(t, scale);
                 stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                        if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
                 i++;
             }
             continue;
         }
         looked++;
+        [branch] if (_CloudStepsMost > 0.0)
+        {
+            float tired = max(looked / looksMost * 2.0 - 1.0, 0.0);
+            scale = scaleFresh * (1.0 + TiredSteps * tired * tired);
+        }
         float local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
         float3 castSpot = 0.0, toFlash = 0.0;
         bool farHeap = false, shown = false;
@@ -1400,6 +1404,16 @@ bool RainMayLand(float3 p)
         || SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainReachMip).b + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainReachMip).b > 0.0;
 }
 
+static const int RainAskedEach = 4;
+static const float RainAskedMip = 4.0, RainAskedEdge = 0.06;
+
+bool NoRainRound(float2 xz)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return all(abs(uv - 0.5) < 0.5 - RainAskedEdge) && SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainAskedMip).b <= 0.0
+        && SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainAskedMip).b <= 0.0;
+}
+
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
     float3 sun = normalize(_SunDirection);
@@ -1411,9 +1425,15 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     float t = ds * jitter;
     float transmit = 1.0;
     float3 light = 0.0;
-    bool inRain = false;
-    for (int i = 0; i < steps; i++)
+    bool inRain = false, dry = false;
+    [loop] for (int i = 0; i < steps; i++)
     {
+        [branch] if (i % RainAskedEach == 0) dry = NoRainRound(camera.xz + d.xz * (t + ds * 0.5 * (RainAskedEach - 1)));
+        [branch] if (dry)
+        {
+            t += ds;
+            continue;
+        }
         float3 p = camera + d * t;
         float rain = 0.0, shaft = 0.0, sheetAbove = 0.0, marched = 0.0;
         float4 rainAbove = 0.0;
