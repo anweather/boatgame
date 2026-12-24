@@ -25,7 +25,14 @@ The game: a co-op sailing game in Unity for the user and their friends; the user
 
 `develop` is 24a59c3b5 since 15:03: the friends' version and the sky by the newer compiler for good. At two thirds of the picture's size (what a weak machine draws) all twelve places on the Mac are as quick as 0.0.13 or quicker, for the first time (storm near 37.7 ms for 40.0). At full size the deck, the village and the dock by night are still slower; nobody has looked for why.
 
-The round: `batch/mac-2026-12-24-evening` (d01eac5f8) = `stack/1224-evening` with `stack/1224-after` in it. It compiles, the Editor's 57 classes pass, body and hands, twelve places without a crash. **Red: nine plain tests in five projects** (islands 3, islandmaker 2, landplan 2, air 1, one project gave no answer); a helper was mending the plain ones when the day ended, golden views and horizon ran beside it. The Mac's own handoff in docs/work names every one. First thing to do on the Mac: those tests, then the round goes to `develop`.
+The round: `batch/mac-2026-12-24-evening` (969ca40c6 or later) = `stack/1224-evening` with `stack/1224-after` in it. It compiles, the Editor's 57 classes pass, body and hands, twelve places without a crash; of nine red plain tests **two are left**. What the Mac saw and asks: `docs/research/looks/the-evening/README.md` on that branch.
+
+**The curator's three answers (24 December, 15:52):**
+1. **The 15 moved views: approved.** The high cloud in torn wisps and the nights with a moon on the water are meant and better. Take the golden pictures anew.
+2. **The Evening Door's hanging shelf** (`TheEveningDoorStandsAndItsStonesLie`): not by the patch. `look/1660-every-cliff-in-flows` takes the arch's stubs down to the sea's floor and has baked the rock anew: merge that branch (3e9b5eb81 or later) into the round and the test with it; if it is still red then, the bake drops hanging pieces over 500 m3 as it drops smaller ones.
+3. **Rain under the roof:** the patch (`rain-under-the-roof.patch`): a nudge may not take a sheltering person out from under the roof.
+Two horizon views over their limits (hz-2000-storm, the sea by a storm at 20:00; under-3m, a flat block on the line under water): look at both at full size; the first may be the moon and then gets a limit of its own, the second is a fault to mend. `under-10m` may leave the list of known ones.
+
 Accepted already: the scripted run's new number (a raft's fins are pushed by the sea asked once); two midnights of the horizon are known to be noisy.
 
 ## 3. Finished and judged yes, for the round after that, in this order
