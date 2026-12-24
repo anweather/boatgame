@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A save made at a great city: its city made ahead at the start, and the screen kept dark with the city's name until it is laid (PauseMenu).
+// A save made at a great city: its city made ahead at the start, and the screen kept dark with the city's name until it is laid; a save made ashore on an island this machine has not raised yet: dark with IslandMade until its land stands, and the player held there (HeldAshore) (PauseMenu).
 public partial class PauseMenu
 {
     void MakeTheSavedCityAhead()
@@ -13,6 +13,7 @@ public partial class PauseMenu
     }
 
     public const float CityWaitedFor = 120f, ArrivingLifts = 1.5f, ArrivingQuiet = 0.3f;
+    public const string IslandMade = "Your island is being made";
 
     public static string Arriving { get; private set; }
     public static float ArrivingDark { get; private set; }
@@ -40,6 +41,22 @@ public partial class PauseMenu
         }
         cities.Waited = false;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts; its island raised after {3:0.0} s, the city laid in {4:0.0} s; the screen dark with the name {5}; its island {6}", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts, raised, raised >= 0f ? waited - raised : -1f, Arriving.Length > 0 ? Arriving : "(none found)", cities.IslandSaid(save.islandsSeed, cityKey, began)));
+    }
+
+    int putAshore;
+
+    IEnumerator OnceTheLandStands(Vector3 standing, float yaw)
+    {
+        int put = ++putAshore;
+        bool dark = HeldAshore.NoLandYet(standing);
+        if (dark)
+        {
+            Arriving = IslandMade;
+            ArrivingDark = 1f;
+            Quieten();
+        }
+        yield return HeldAshore.Until(standing, yaw, "SAVE", CrewToCome.OwnLandWaitedFor, () => put == putAshore);
+        if (dark && put == putAshore) yield return Lifting();
     }
 
     static IEnumerator Lifting()

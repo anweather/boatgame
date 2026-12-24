@@ -687,6 +687,9 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     waits only for the island's raising and the city (7.8 s). `SAVE at a city` now also says when the island was asked,
     shaped and made with its parts' seconds (`MadeIslands.TookSaid`), the island maker's worker's jobs meanwhile
     (`JobsSaid`, by world seed) and its ground's making (`RaisedIsland.makingFrom`).
+  - **A save made ashore on an island farther off:** its land is raised 10 to 60 s after the start, so the picture is dark with *Your island is being made* and the
+    player held where they stood until the land is solid there (`PauseMenu.OnceTheLandStands`, `HeldAshore` in Land, `CrewToCome.WaitsForTheLand`, five minutes at most; a
+    friend put beside the host the same, a minute). Before, they fell into the sea, and from a hill they lost the place they had saved at.
   - 25: whether the home island was the grown one (C160, `homeGrown`, true in every save made now;
     every older save was made on the smaller one). A save from before C174 has
     each place it holds of a body in the world (the raft, the player, the crew ashore, the loose things not aboard, the
