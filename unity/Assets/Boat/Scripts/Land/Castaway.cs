@@ -597,7 +597,7 @@ public class Castaway : MonoBehaviour
         Put(b, at, turned);
     }
 
-    public bool CanSkip => Begun && !Waiting && parts != null && !LandFaces.Gone(raft) && !raft.remote && LandCrew.Mine != null;
+    public bool CanSkip => Begun && !Waiting && parts != null && !LandFaces.Gone(raft) && SharedRoles.MaySkipAhead(Keeper, !raft.remote) && LandCrew.Mine != null;
     public int Jumps { get; private set; }
     public bool Storming { get; private set; }
 
