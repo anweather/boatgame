@@ -399,6 +399,52 @@ public class AshoreLifeTests
         Assert.AreEqual(1, late.held.Count);
     }
 
+    [TestCase(0)]
+    [TestCase(3)]
+    [TestCase(9)]
+    [TestCase(41)]
+    public void AFriendWhoseLineFellOftenHoldsAnimalsAsAnybodyDoes(int who)
+    {
+        int seat = AshoreTrack.Seat(who);
+        foreach (var (kind, deed) in new[] { (AshoreKind.Crab, AshoreDeed.Lifted), (AshoreKind.Goat, AshoreDeed.Led), (AshoreKind.Goose, AshoreDeed.Egg) })
+        {
+            var (life, h) = Find<AshoreHerd>(kind);
+            int herd = life.herds.IndexOf(h), k = h is WalkingHerd goats && kind == AshoreKind.Goat ? goats.roped : 0;
+            double start = 24 * Hour * 10 + 10 * Hour;
+            var crew = new AshoreTrack();
+            var hand = life.Pose(herd, k, At(start), crew).at + Vector3.up;
+            for (long t = AshoreTrack.TickOf(start); t <= AshoreTrack.TickOf(start + 2); t++)
+            {
+                crew.Begin(t);
+                crew.Put(t, seat, new Vector2(hand.x, hand.z));
+            }
+            life.hands[seat] = hand;
+            Assert.IsTrue(life.Told(new AshoreTold { herd = herd, which = k, deed = deed, take = true, who = who, clock = start }), $"{kind}");
+            Assert.DoesNotThrow(() => life.Draw(new AshoreBody(), hand + Vector3.back * 4f, Vector3.forward, -1f, At(start + 2), crew), $"{kind} in the hand of player {who}");
+            Assert.IsTrue(life.Told(new AshoreTold { herd = herd, which = k, deed = deed, take = false, who = who, clock = start + 2, at = new Vector2(hand.x, hand.z) }));
+        }
+    }
+
+    [Test]
+    public void TheGoatOfAFriendWhoLeftCanBeLedByWhoIsStillThere()
+    {
+        var (life, goats) = Find<WalkingHerd>(AshoreKind.Goat);
+        int herd = life.herds.IndexOf(goats), k = goats.roped;
+        double start = 24 * Hour * 10 + 10 * Hour;
+        var crew = new AshoreTrack();
+        Walk(life, crew, start - 5, start, _ => goats.nest);
+        life.hands[1] = Vector3.zero;
+        life.Told(new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = true, who = 1, clock = start });
+        life.LetGoOfTheGone(At(start + 8), crew);
+        Assert.IsTrue(life.HeldOf(herd, k).Holds, "a friend who is there keeps hold, their line still or not");
+        life.hands[1] = null;
+        life.LetGoOfTheGone(At(start + 10), crew);
+        Assert.IsTrue(life.HeldOf(herd, k).Holds);
+        life.LetGoOfTheGone(At(start + 12), crew);
+        Assert.IsFalse(life.HeldOf(herd, k).Holds);
+        Assert.IsTrue(life.Told(new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = true, who = 0, clock = start + 13 }));
+    }
+
     [Test]
     public void TheGooseComesAfterHerEggAndForgivesItsReturn()
     {
