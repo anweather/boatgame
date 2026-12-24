@@ -31,15 +31,15 @@ public sealed class SandShelter
 
     public static float Behind(in Stands s) => Mathf.Min(s.high * HeightsBehind, FurthestBehind);
 
-    public void Lay(Vector2 eye, Vector2 toward, IEnumerable<Stands> stands)
+    public void Lay(Vector2 eye, Vector2 toward, List<Stands> stands)
     {
         laid = true;
         middle = eye;
         way = toward.normalized;
         corner = new Vector2(Mathf.Floor(eye.x / Texel) - Texels / 2, Mathf.Floor(eye.y / Texel) - Texels / 2) * Texel;
         System.Array.Clear(map, 0, map.Length);
-        foreach (var s in stands)
-            if (s.high > Lowest && s.round > 0f) Lay(s);
+        for (int k = 0; k < stands.Count; k++)
+            if (stands[k].high > Lowest && stands[k].round > 0f) Lay(stands[k]);
     }
 
     void Lay(in Stands s)

@@ -14,7 +14,7 @@ public sealed partial class RunningSandStep : RaisingStep
     public override void EveryFrame(Islands islands)
     {
         var sea = theSea.InScene;
-        runs = sea != null && RunningSand.Compiled(runs, RunningSand.On, GrassShells.Few, RunningSand.Hardest(sea.weather.WindSpeed, sea.weather.gusts));
+        runs = sea != null && RunningSand.Compiled(runs, GrassShells.Few, sea.weather.WindSpeed, sea.weather.gusts);
         LooksCompiled.Sand(runs);
         if (runs) Shader.SetGlobalVector(CarriedId, RunningSand.Carried(GameClock.Now));
     }

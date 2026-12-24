@@ -4,14 +4,17 @@ using UnityEngine;
 // Dry sand that runs in the wind (#1731, -running-sand, off by default), the half the core holds: what stands on an island low enough and wide enough to keep the wind off its sand (its rocks, its driftwood, the cay's logs, the village's huts), found once off the main thread as the round places SandShelter lays its map from; off, it is not one of the raising steps at all. Handing the numbers and the map to the land's shader is RunningSandStep.cs.
 public sealed partial class RunningSandStep : RaisingStep
 {
+    public const string Flag = "-running-sand";
     public const float HighestFoot = 7f, LogSpacing = 0.5f;
+
+    public static bool On { get; } = CommandLine.Has(Flag);
 
     public sealed partial class Made
     {
         public List<SandShelter.Stands> stands;
     }
 
-    public override bool Taken => RunningSand.On;
+    public override bool Taken => On;
     public override int MakeOrder => 90;
     public override int RaiseOrder => 46;
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Soft sand (B209, GLOSSARY: soft sand): a square of the beach's sand round this machine's player, 32 m at 3 cm, kept on the GPU (SandPatch.compute), that takes the shape of what touches it: everyone's footprints press into it, a scoop's mound heaps up out of the hollows it was dug from, a hull run up the beach ploughs its keel's line, and slopes steeper than sand stands slump. The sea smooths what it stands on. Moving on, the square leaves its sand set in lasting squares behind (10 cm) and finds it there again. Drawn as a fine mesh with the land's own shader where the sand differs from the ground (the ground leaves out where it is dug lower). For looks only, from what each machine already has; not saved. SandPatchPlan holds the numbers.
+// Soft sand (B209, GLOSSARY: soft sand): a square of the beach's sand round this machine's player, 32 m at 3 cm, kept on the GPU (SandPatch.compute), that takes the shape of what touches it: everyone's footprints press into it, a scoop's mound heaps up out of the hollows it was dug from, a hull run up the beach ploughs its keel's line, and slopes steeper than sand stands slump. The sea smooths what it stands on, and blown sand what is shallow (#1731). Moving on, the square leaves its sand set in lasting squares behind (10 cm) and finds it there again. Drawn as a fine mesh with the land's own shader where the sand differs from the ground (the ground leaves out where it is dug lower). For looks only, from what each machine already has; not saved. SandPatchPlan holds the numbers.
 public class SandPatch : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -61,7 +61,7 @@ public class SandPatch : MonoBehaviour
         BedId = Shader.PropertyToID("_Bed"), BedRectId = Shader.PropertyToID("_BedRect"), SeaLevelId = Shader.PropertyToID("_SeaLevel"), WindowId = Shader.PropertyToID("_Window"),
         MovedId = Shader.PropertyToID("_Moved"), TilesAtId = Shader.PropertyToID("_TilesAt"), TileKeptId = Shader.PropertyToID("_TileKept"), TileOutId = Shader.PropertyToID("_TileOut"),
         TileRectId = Shader.PropertyToID("_TileRect"), StampAId = Shader.PropertyToID("_StampA"), StampBId = Shader.PropertyToID("_StampB"), StampCId = Shader.PropertyToID("_StampC"), FromId = Shader.PropertyToID("_From"),
-        TalusId = Shader.PropertyToID("_Talus"), FlowId = Shader.PropertyToID("_Flow"), SmoothId = Shader.PropertyToID("_Smooth"), WetId = Shader.PropertyToID("_WetSand"), WetRectId = Shader.PropertyToID("_WetRect"),
+        TalusId = Shader.PropertyToID("_Talus"), FlowId = Shader.PropertyToID("_Flow"), SmoothId = Shader.PropertyToID("_Smooth"), BlownId = Shader.PropertyToID("_Blown"), WetId = Shader.PropertyToID("_WetSand"), WetRectId = Shader.PropertyToID("_WetRect"),
         TexId = Shader.PropertyToID("_SandPatchTex"), RectId = Shader.PropertyToID("_SandPatchRect"), DrawRectId = Shader.PropertyToID("_SandDrawRect"), OriginId = Shader.PropertyToID("_SandIslandOrigin"),
         SeaBedId = Shader.PropertyToID("_SeaBed"), SeaBedRectId = Shader.PropertyToID("_SeaBedRect"), WetSandTexId = Shader.PropertyToID("_WetSandTex"), WetSandRectId = Shader.PropertyToID("_WetSandRect");
     static readonly int[] TileIds = { Shader.PropertyToID("_Tile00"), Shader.PropertyToID("_Tile10"), Shader.PropertyToID("_Tile01"), Shader.PropertyToID("_Tile11") };
@@ -543,6 +543,8 @@ public class SandPatch : MonoBehaviour
         compute.SetTexture(wash, WetId, wet);
         compute.SetVector(WetRectId, rect);
         compute.SetFloat(SmoothId, Mathf.Exp(-0.25f / SandPatchPlan.SeaSmooths));
+        var sea = theSea.InScene;
+        compute.SetVector(BlownId, new Vector4(RunningSandStep.On && sea != null ? RunningSand.Kept(sea.weather.WindSpeed, 0.25f) : 1f, RunningSand.ShallowMost));
         compute.SetTexture(wash, PatchId, now);
         compute.Dispatch(wash, Groups(SandPatchPlan.Texels), Groups(SandPatchPlan.Texels), 1);
     }

@@ -20,7 +20,7 @@ public static class SandLaid
         float N(int k) => float.Parse(args[k], CultureInfo.InvariantCulture);
         string into = args[2];
         Directory.CreateDirectory(into);
-        var stands = File.ReadLines(Path.Combine(args[1], Kept)).Select(l => l.Split(' ').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray()).Select(v => new SandShelter.Stands(new Vector2(v[0], v[1]), v[2], v[3]));
+        var stands = File.ReadLines(Path.Combine(args[1], Kept)).Select(l => l.Split(' ').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray()).Select(v => new SandShelter.Stands(new Vector2(v[0], v[1]), v[2], v[3])).ToList();
         var eye = new Vector2(N(4), N(5));
         float wind = N(8), gusts = N(9), rate = N(12);
         double from = double.Parse(args[10], CultureInfo.InvariantCulture);

@@ -88,7 +88,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
   };
   const near = map(NearSpan, NearSpan * 0.6), far = map(FarSpan, FarSpan * 0.6);
   const moved = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, centre[0], 0, centre[2], 1], still = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  const lying = Math.max(1.6, 1.4 * Math.hypot(sun[0], sun[2]) / Math.max(sun[1], 0.05)), bias = (seen) => (seen.texel * lying) / (seen.texel * ShadowSide);
+  const lying = Math.max(1.6, 2.8 * Math.hypot(sun[0], sun[2]) / Math.max(sun[1], 0.05)), bias = (seen) => (seen.texel * lying) / (seen.texel * ShadowSide);
   const globals = {
     ...beach.globals, _BenchShadowNearMap: near.map, _BenchShadowFarMap: far.map, _BenchShadowTexels: [bias(near), bias(far), 1 / ShadowSide, 0],
     _WetSandLook: [Dries, ShineLasts, WetLongest, 0],

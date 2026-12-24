@@ -325,8 +325,10 @@ Land/PartInHands.cs
 Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs
+Land/RunningSand.cs
 Land/SandHands.cs
 Land/SandPatchPlan.cs
+Land/SandShelter.cs
 Land/SandcastleAim.cs
 Land/SandcastleBook.cs
 Land/Shocked.cs

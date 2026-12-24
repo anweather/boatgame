@@ -8,7 +8,7 @@ public static class LooksCompiled
 
     static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), GroundNew = GlobalKeyword.Create("GROUND_NEW"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET"), SandRuns = GlobalKeyword.Create("SAND_RUNS");
 
-    static bool trodden, whale, legend, wet, sand;
+    static bool trodden, whale, legend, wet;
 
     public static void Trodden(bool on) => Said(ref trodden, on);
 
@@ -18,7 +18,10 @@ public static class LooksCompiled
 
     public static void Legend(bool on) => Said(ref legend, on);
 
-    public static void Sand(bool runs) => Said(ref sand, runs);
+    public static void Sand(bool runs)
+    {
+        if (Shader.IsKeywordEnabled(SandRuns) != runs) Shader.SetKeyword(SandRuns, runs);
+    }
 
     static void Said(ref bool was, bool on)
     {
@@ -28,6 +31,5 @@ public static class LooksCompiled
         Shader.SetKeyword(GroundNew, trodden || legend);
         Shader.SetKeyword(GreatShadow, legend);
         Shader.SetKeyword(SeaMet, whale || legend);
-        Shader.SetKeyword(SandRuns, sand);
     }
 }
