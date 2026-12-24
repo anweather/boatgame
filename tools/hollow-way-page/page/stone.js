@@ -36,21 +36,30 @@ float layered(vec2 at, int many, int layers, int salt) {
 }`;
 
 const ending = `
+void main() { colour = vec4(high(uv), paint(uv), 0.0, 1.0); }`;
+
+const slopes = `
+uniform sampler2D from;
+uniform float across, steep;
+in vec2 uv;
+out vec4 colour;
+float at(ivec2 p) { return texelFetch(from, p & 1023, 0).r; }
 void main() {
-  float e = 1.0 / 2048.0, here = high(uv);
-  vec2 slope = vec2(high(uv + vec2(e, 0.0)) - high(uv - vec2(e, 0.0)), high(uv + vec2(0.0, e)) - high(uv - vec2(0.0, e))) / (2.0 * e) / Across;
-  colour = vec4(slope * Steep * 0.5 + 0.5, here, paint(uv));
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec2 slope = vec2(at(p + ivec2(1, 0)) - at(p - ivec2(1, 0)), at(p + ivec2(0, 1)) - at(p - ivec2(0, 1))) * 512.0 / across;
+  vec2 here = texelFetch(from, p, 0).rg;
+  colour = vec4(slope * steep * 0.5 + 0.5, here.r, here.g);
 }`;
 
 const patterns = {
   hollows: `${chance}
-const float Across = 12.0, Steep = 0.55;
+const float Across = 12.0;
 float high(vec2 at) {
   vec2 p = at * Across + (vec2(smooth_(at * 6.0, 6, 40), smooth_(at * 6.0, 6, 41)) - 0.5) * 0.7;
   ivec2 cell = ivec2(floor(p));
   float least = 9.0;
-  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
-    ivec2 c = cell + ivec2(i, j);
+  for (int k = 0; k < 25; k++) {
+    ivec2 c = cell + ivec2(k % 5 - 2, k / 5 - 2);
     vec2 luck = lucky(c, 12, 3), size = lucky(c, 12, 9), d = p - (vec2(c) + 0.15 + 0.7 * luck);
     d.x *= d.x < 0.0 ? 1.45 : 0.8;
     least = min(least, dot(d, d) * mix(0.4, 1.9, size.x * size.x) + 0.2 * size.y);
@@ -60,13 +69,12 @@ float high(vec2 at) {
 float paint(vec2 at) { return layered(at, 16, 4, 60); }
 ${ending}`,
   broken: `${chance}
-const float Across = 9.0, Steep = 0.8;
 float faces(vec2 at, int many, int salt) {
   vec2 p = at * float(many) + (vec2(smooth_(at * 27.0, 27, salt + 5), smooth_(at * 27.0, 27, salt + 6)) - 0.5) * 0.22;
   ivec2 cell = ivec2(floor(p));
   float most = -9.0;
-  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
-    ivec2 c = cell + ivec2(i, j);
+  for (int k = 0; k < 25; k++) {
+    ivec2 c = cell + ivec2(k % 5 - 2, k / 5 - 2);
     vec2 luck = lucky(c, many, salt), lean = lucky(c, many, salt + 1) - 0.5, d = p - (vec2(c) + luck);
     most = max(most, 0.62 + lean.x * 0.35 + dot(d, lean) * 0.95 - dot(d, d) * 0.34);
   }
@@ -76,7 +84,6 @@ float high(vec2 at) { return clamp(0.68 * faces(at, 9, 20) + 0.24 * faces(at, 27
 float paint(vec2 at) { return layered(at, 12, 5, 70); }
 ${ending}`,
   grain: `${chance}
-const float Across = 40.0, Steep = 0.5;
 float crack(vec2 at) {
   float d = 1.0;
   for (int k = 0; k < 2; k++) d = min(d, abs(layered(at, 2 + k, 7, 80 + k * 9) - 0.48) + 0.05 * step(0.45, smooth_(at * 5.0, 5, 99 + k)));
@@ -86,9 +93,10 @@ float high(vec2 at) {
   vec2 p = at * 34.0;
   ivec2 cell = ivec2(floor(p));
   float pit = 1.0;
-  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-    vec2 luck = lucky(cell + ivec2(i, j), 34, 13), size = lucky(cell + ivec2(i, j), 34, 14);
-    if (size.x > 0.62) pit = min(pit, smoothstep(0.2, 1.0, length(p - vec2(cell + ivec2(i, j)) - luck) / mix(0.12, 0.42, size.y)));
+  for (int k = 0; k < 9; k++) {
+    ivec2 c = cell + ivec2(k % 3 - 1, k / 3 - 1);
+    vec2 luck = lucky(c, 34, 13), size = lucky(c, 34, 14);
+    if (size.x > 0.62) pit = min(pit, smoothstep(0.2, 1.0, length(p - vec2(c) - luck) / mix(0.12, 0.42, size.y)));
   }
   return clamp(0.28 + 0.55 * layered(at, 48, 4, 5) - 0.2 * (1.0 - pit) - 0.12 * smoothstep(0.012, 0.0, crack(at)), 0.0, 1.0);
 }
@@ -99,26 +107,42 @@ float paint(vec2 at) {
 ${ending}`,
 };
 
-export function patterned(gl, name, size = 1024) {
-  const made = linked(gl, program(gl, { vert, frag: patterns[name] })), t = gl.createTexture(), f = gl.createFramebuffer(), slant = gl.getExtension('EXT_texture_filter_anisotropic');
+const Steps = { hollows: [12, 0.55], broken: [9, 0.8], grain: [40, 0.5] }, Size = 1024;
+
+function sheet(gl, inside, levels) {
+  const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texStorage2D(gl.TEXTURE_2D, Math.log2(size) + 1, gl.RGBA8, size, size);
+  gl.texStorage2D(gl.TEXTURE_2D, levels, inside, Size, Size);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
+  if (levels === 1) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  return t;
+}
+
+function drawnInto(gl, t, frag, values) {
+  const made = linked(gl, program(gl, { vert, frag })), f = gl.createFramebuffer(), empty = gl.createVertexArray();
   gl.bindFramebuffer(gl.FRAMEBUFFER, f);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-  gl.viewport(0, 0, size, size);
+  gl.viewport(0, 0, Size, Size);
   gl.disable(gl.DEPTH_TEST);
   gl.disable(gl.BLEND);
   gl.useProgram(made.p);
-  told(gl, made, {});
-  gl.bindVertexArray(null);
+  told(gl, made, values);
+  gl.bindVertexArray(empty);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindVertexArray(null);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  if (slant) gl.texParameteri(gl.TEXTURE_2D, slant.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   gl.deleteFramebuffer(f);
   gl.deleteProgram(made.p);
+}
+
+export function patterned(gl, name) {
+  const fine = gl.getExtension('EXT_color_buffer_float') ? gl.RGBA32F : gl.RGBA8, slant = gl.getExtension('EXT_texture_filter_anisotropic'), high = sheet(gl, fine, 1), t = sheet(gl, gl.RGBA8, 11), [across, steep] = Steps[name];
+  drawnInto(gl, high, patterns[name], {});
+  drawnInto(gl, t, slopes, { from: high, across, steep });
+  gl.deleteTexture(high);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  if (slant) gl.texParameteri(gl.TEXTURE_2D, slant.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   return t;
 }
 

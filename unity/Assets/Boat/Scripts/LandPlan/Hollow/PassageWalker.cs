@@ -100,14 +100,14 @@ public sealed class PassageWalker
         float want = Mathf.Atan2(-hold.outward.x, -hold.outward.z), off = Mathf.Repeat(want - yaw + Mathf.PI, Mathf.PI * 2f) - Mathf.PI;
         yaw += Mathf.Clamp(off, -2f * dt, 2f * dt);
         pitch += Mathf.Clamp((up > 0 ? 0.8f : -0.85f) - pitch, -1.4f * dt, 1.4f * dt);
-        asks.left = body.holds != null || Mathf.Abs(off) < 0.6f;
+        asks.left = asks.right = body.holds != null || Mathf.Abs(off) < 0.6f;
         asks.yaw = yaw;
         asks.pitch = pitch;
         asks.ahead = up > 0 ? pitch > -0.3f ? 1f : 0f : pitch < -0.5f ? 1f : 0f;
         var to = up > 0 ? hold.over : hold.under;
         if (body.holds == null && Mathf.Abs(body.at.y - to.y) < 0.8f)
         {
-            asks.left = came = false;
+            asks.left = asks.right = came = false;
             sought = 0f;
             next++;
         }

@@ -11,19 +11,57 @@ export async function unpacked(texts) {
   return new Uint8Array(await new Response(new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
-export function chunkOf([x, y, z, n, tris, day, glow], from, o) {
-  const corners = new ArrayBuffer(n * Stride), s = new Uint16Array(corners), b = new Uint8Array(corners), ends = new Uint16Array(tris * 3);
-  const back = (v) => (v & 1 ? -(v + 1) / 2 : v / 2);
-  for (let k = 0; k < 3; k++) {
-    for (let i = 0, was = 0; i < n; i++) s[(i * Stride) / 2 + k] = was = (was + back(from[o + i] | (from[o + n + i] << 8))) & 65535;
-    o += n * 2;
+export const Back = 0.64, Grain = 1 / 640;
+const Sent = 21, folded = (v) => (v & 1 ? -(v + 1) / 2 : v / 2), Sides = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+
+export function chunkOf([x, y, z, n, quads, cells, day, glow], from, o, size) {
+  const m = cells + 4, cell = size / cells, most = n + 12 * m * 4, corners = new ArrayBuffer(most * Stride), s = new Uint16Array(corners), b = new Uint8Array(corners), g = new Int8Array(corners), where = new Int32Array(n), place = chunkOf.place ??= new Int32Array(110 ** 3), wide = Stride / 2, border = new Uint8Array(n);
+  for (let i = 0, was = 0; i < n; i++) {
+    was += from[o + i] | (from[o + n + i] << 8) | (from[o + n * 2 + i] << 16);
+    where[i] = was;
+    place[was] = i;
+    const c = [was % m, Math.floor(was / m) % m, Math.floor(was / m / m)];
+    for (let k = 0; k < 3; k++) {
+      s[i * wide + k] = Math.round(((c[k] - 1 + from[o + n * (3 + k) + i] / 127) * cell + Back) / Grain);
+      if (c[k] < 1 || c[k] >= cells) border[i] = 1;
+    }
   }
-  for (let k = 6; k < Stride; k++) {
-    for (let i = 0, was = 0; i < n; i++) b[i * Stride + k] = was = (was + back(from[o + i])) & 255;
-    o += n;
+  const crossed = from.subarray(o + n * 6, o + n * 7);
+  o += n * 7;
+  for (let k = 6; k < Stride; k++, o += n) for (let i = 0, was = 0; i < n; i++) b[i * Stride + k] = was = (was + folded(from[o + i])) & 255;
+  const ends = [], once = new Map(), off = [1, m, m * m], apart = (p, q) => (s[p * wide] - s[q * wide]) ** 2 + (s[p * wide + 1] - s[q * wide + 1]) ** 2 + (s[p * wide + 2] - s[q * wide + 2]) ** 2;
+  const met = (p, q) => {
+    if (!border[p] || !border[q]) return;
+    const key = Math.min(p, q) * 65536 + Math.max(p, q);
+    if (!once.delete(key)) once.set(key, [p, q]);
+  };
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
+    if (!(crossed[i] & (1 << k))) continue;
+    const at = where[i], u = off[Sides[k][1]], v = off[Sides[k][2]];
+    let p = [i, place[at - u], place[at - u - v], place[at - v]];
+    if (apart(p[0], p[2]) > apart(p[1], p[3])) p = [p[1], p[2], p[3], p[0]];
+    if (crossed[i] & 8) [p[1], p[3]] = [p[3], p[1]];
+    ends.push(p[0], p[2], p[1], p[0], p[3], p[2]);
+    met(p[2], p[1]);
+    met(p[1], p[0]);
+    met(p[0], p[3]);
+    met(p[3], p[2]);
   }
-  for (let i = 0, was = 0; i < ends.length; i++) ends[i] = was = (was + back(from[o + i] | (from[o + ends.length + i] << 8))) & 65535;
-  return { lo: [x, y, z], count: ends.length, day, glow, corners, ends, next: o + ends.length * 2 };
+  const under = new Map(), deep = (cell + 0.16) / Grain;
+  let many = n;
+  const sunk = (i) => {
+    if (under.has(i)) return under.get(i);
+    b.copyWithin(many * Stride, i * Stride, (i + 1) * Stride);
+    for (let k = 0; k < 3; k++) s[many * wide + k] = Math.max(0, s[i * wide + k] - (g[i * Stride + 8 + k] / 127) * deep);
+    under.set(i, many);
+    return many++;
+  };
+  for (const [p, q] of once.values()) {
+    if (many + 2 > most) break;
+    const c = sunk(p), d = sunk(q);
+    ends.push(c, q, p, c, d, q);
+  }
+  return { lo: [x, y, z], count: ends.length, day, glow, corners: corners.slice(0, many * Stride), ends: new Uint16Array(ends), next: o };
 }
 
 function noises() {
@@ -53,7 +91,7 @@ export class Cave {
     this.programs = Object.fromEntries(['rock', 'deep', 'thing', 'water', 'flame', 'outside', 'hall', 'lamps', 'beam'].map((k) => [k, linked(gl, program(gl, looks[k]))]));
     let o = 0;
     this.chunks = said.chunks.map((c) => {
-      const made = chunkOf(c, bytes, o);
+      const made = chunkOf(c, bytes, o, said.size);
       o = made.next;
       return this.laid(made);
     });
@@ -244,7 +282,7 @@ export class Cave {
       const seen = faceMatrix(at, face);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.sides[i]);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      this.use('deep', { seen, grain: this.said.grain, back: this.said.size * 0.05 });
+      this.use('deep', { seen, grain: Grain, back: Back });
       for (const c of this.near(at, 9, seen, false)) {
         told(gl, this.programs.deep, { lo: c.lo });
         gl.bindVertexArray(c.vao);
@@ -258,7 +296,7 @@ export class Cave {
 
   solid(view, all, under, held) {
     const gl = this.gl;
-    this.use('rock', { ...all, seen: view.seen, eye: view.eye, grain: this.said.grain, back: this.said.size * 0.05, under });
+    this.use('rock', { ...all, seen: view.seen, eye: view.eye, grain: Grain, back: Back, under });
     for (const c of this.near(view.at ?? view.eye, all.reach ?? this.reach, view.seen, true)) {
       told(gl, this.programs.rock, { lo: c.lo });
       gl.bindVertexArray(c.vao);
@@ -309,12 +347,12 @@ export class Cave {
     return (this.mirror = { w, h, colour, depth, frame });
   }
 
-  draw({ eye, way, up, fov, wide, high, all, flames, shaft = 0, crowd, held = true }) {
+  draw({ eye, way, up, fov, wide, high, all, flames, shaft = 0, crowd, held = true, behind = false }) {
     const gl = this.gl, aspect = wide / high, view = { ...eyeMatrix(eye, way, fov, aspect, 0.04, 330, up), eye, aspect };
     this.counted = { draws: 0, triangles: 0 };
     const seenIn = { ...all, ...this.stone, noises: this.noises, shadow: this.shadow, shaft: [414, 4, 62, shaft] };
     if (all.shadowed) this.shade(all.shadowAt);
-    const pools = this.water.filter((w) => w.rows && within(view.seen, w.lo, w.hi) && eye[1] > w.level + 0.05 && Math.hypot(Math.max(0, w.lo[0] - eye[0], eye[0] - w.hi[0]), Math.max(0, w.lo[2] - eye[2], eye[2] - w.hi[2])) < 14), pool = this.plain ? null : pools[0];
+    const pools = this.water.filter((w) => w.rows && within(view.seen, w.lo, w.hi) && eye[1] > w.level + 0.05 && Math.hypot(Math.max(0, w.lo[0] - eye[0], eye[0] - w.hi[0]), Math.max(0, w.lo[2] - eye[2], eye[2] - w.hi[2])) < 14), runs = all.below[3] > 0 ? this.water.find((w) => w.ribs && within(view.seen, w.lo, w.hi) && [0, 2].every((k) => eye[k] > w.lo[k] - 1.5 && eye[k] < w.hi[k] + 1.5)) : null, pool = this.plain ? null : pools[0] ?? (runs && { level: (all.torches[1] + all.below[1]) / 2, runs });
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     if (pool) {
@@ -333,7 +371,7 @@ export class Cave {
     }
     gl.viewport(0, 0, wide, high);
     gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.DEPTH_BUFFER_BIT | (behind ? 0 : gl.COLOR_BUFFER_BIT));
     if (eye[0] < 72) {
       gl.depthMask(false);
       this.use('outside', { ...seenIn, back: view.back, eye });
@@ -341,7 +379,7 @@ export class Cave {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.depthMask(true);
     }
-    const city = eye[0] > 284;
+    const city = eye[0] > 284 && !behind;
     if (city) {
       this.city(view, seenIn, 1);
       this.city(view, seenIn, 0);
@@ -353,7 +391,7 @@ export class Cave {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     for (const w of this.water) {
       if (!within(view.seen, w.lo, w.hi) || Math.hypot(Math.max(0, w.lo[0] - eye[0], eye[0] - w.hi[0]), Math.max(0, w.lo[2] - eye[2], eye[2] - w.hi[2])) > 30) continue;
-      this.use('water', { ...seenIn, seen: view.seen, eye, mirror: w === pool ? this.mirror.colour : null, mirrored: w === pool ? 1 : 0, still: w.name === 'still' ? 1 : 0, screen: [wide, high] });
+      this.use('water', { ...seenIn, seen: view.seen, eye, mirror: pool && (w === pool || w === pool.runs) ? this.mirror.colour : null, mirrored: pool && (w === pool || w === pool.runs) ? 1 : 0, still: w.name === 'still' ? 1 : 0, screen: [wide, high] });
       gl.bindVertexArray(w.vao);
       gl.drawArrays(gl.TRIANGLES, 0, w.count);
       this.count(w.count);

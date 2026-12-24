@@ -12,7 +12,7 @@ before(async () => {
   const { opened } = await import('./look.mjs');
   one = await opened({ size: [320, 200], standin: true, people: true });
   two = await one.page.context().newPage();
-  await two.addInitScript('window.keepsPicture = true');
+  await two.addInitScript('window.keepsPicture = window.alone = true');
   await two.addInitScript((await import('node:fs')).readFileSync(join(here, '../walk-page/standin/room.js'), 'utf8'));
   await two.goto(one.page.url());
   await two.waitForFunction(() => window.hollow?.people, null, { timeout: 40000 });
@@ -63,6 +63,46 @@ test('two friends see each other, and a stone one lays lies there for the other'
   await one.page.evaluate(() => window.hollow.state.stones.push([209.8, 1.1, 81.2]));
   await two.waitForFunction(() => [...window.hollow.together.friends.values()].some((f) => f.said?.laid?.length === 1 && f.at && f.figure.reaches), null, { timeout: 15000 });
   assert.match(await two.textContent('#friends'), /one friend/);
+});
+
+test('a stone comes loose in the pit once, and falls to its foot', left, async () => {
+  const fell = await one.page.evaluate(() => {
+    const { falling } = window.hollow;
+    return { gone: [...falling.gone], low: Math.min(...falling.stones.map((s) => s.at[1])), many: falling.stones.length };
+  });
+  assert.deepEqual(fell.gone, ['the pit']);
+  assert.ok(fell.many === 4 && fell.low < 3, JSON.stringify(fell));
+});
+
+test('out of the crack one stands on the town\'s own ledge at any speed, does not fall through it, and can go back into the crack', { skip: made && existsSync(join(here, 'out/town')) ? false : 'the town is not in it' }, async () => {
+  const { opened } = await import('./look.mjs'), all = await opened({ size: [160, 90], town: true });
+  try {
+    for (const dt of [0.004, 0.016, 0.05]) {
+      const went = await all.page.evaluate((step) => {
+        const h = window.hollow, { state, body, v3 } = h, town = h.town.all, drawn = town.hall.draw;
+        Object.assign(body, { at: v3([306, 30.1, 49.2]), vel: v3([0, 0, 0]) });
+        Object.assign(state, { walking: true, yaw: 1.4, pitch: 0 });
+        state.keys.add('KeyW');
+        for (let t = 0; t < 8 && !h.town.inside; t += step) {
+          h.step(step);
+          h.goesOut();
+        }
+        state.keys.clear();
+        const out = h.town.inside;
+        town.hall.draw = () => {};
+        for (let t = 0; t < 6; t += step) town.frame(step);
+        const stood = [...town.body.at];
+        town.goes([-109.6, 30, -59.6], [-0.7, 0, -0.7]);
+        h.frame(step);
+        town.hall.draw = drawn;
+        return { out, stood, back: !h.town.inside, at: h.arr(body.at) };
+      }, dt);
+      assert.ok(went.out && Math.abs(went.stood[1] - 30) < 0.4 && went.back && went.at[0] < 309, `${dt}: ${JSON.stringify(went)}`);
+    }
+    assert.deepEqual(all.said, []);
+  } finally {
+    await all.close();
+  }
 });
 
 test('nothing went wrong on the way', left, () => assert.deepEqual(one.said, []));

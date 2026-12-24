@@ -1,4 +1,4 @@
-// A simple body in a cave, until a better one comes: it stands, stoops, goes on its knees or its belly as the roof asks, turns its shoulders where it is narrow, wades, swims and dives with one breath, and climbs where a hand that is free takes hold. It asks PassageRock where the rock is, never sticks, and goes back the way it came.
+// A simple body in a cave, until a better one comes: it stands, stoops, goes on its knees or its belly as the roof asks, turns its shoulders where it is narrow, wades, swims and dives with one breath, and climbs where a hand takes hold, the torch between its teeth when both do. It asks PassageRock where the rock is, never sticks, and goes back the way it came.
 using UnityEngine;
 
 public struct BodyAsks
@@ -9,12 +9,12 @@ public struct BodyAsks
 
 public sealed class PassageBody
 {
-    public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Walking = 1.55f, SwimPace = 1f, Breath = 32f, ArmLong = 0.95f, FromRock = 0.42f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f;
+    public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Walking = 1.55f, SwimPace = 1f, Breath = 32f, ArmLong = 0.95f, FromRock = 0.42f, FromRope = 0.62f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f;
 
     readonly PassageRock rock;
     public Vector3 at, vel, lastAir, lastStood;
     public float high = Tall, turned, breath = Breath, hurt, climbed, gone, pitch, yaw;
-    public bool grounded, swims, under, torch;
+    public bool grounded, swims, under, torch, teeth;
     public int washed;
     public CaveHold holds;
     float along, fell, over;
@@ -44,6 +44,7 @@ public sealed class PassageBody
         yaw = asks.yaw;
         pitch = asks.pitch;
         hurt = Mathf.Max(0f, hurt - dt / 14f);
+        teeth = holds != null && torch && (asks.right || over > 0f && teeth);
         if (holds != null) Climbs(dt, asks);
         else if (!Takes(asks))
         {
@@ -89,8 +90,8 @@ public sealed class PassageBody
 
     bool Takes(BodyAsks asks)
     {
-        spent &= asks.left || asks.right && !torch;
-        if (spent || !asks.left && !(asks.right && !torch)) return false;
+        spent &= asks.left || asks.right;
+        if (spent || !asks.left && !asks.right) return false;
         float least = float.MaxValue;
         CaveHold best = null;
         var shoulder = new Vector3(at.x, at.y + high * 0.8f, at.z);
@@ -137,13 +138,13 @@ public sealed class PassageBody
             fell = at.y;
             return;
         }
-        if (!asks.left && !(asks.right && !torch))
+        if (!asks.left && !asks.right)
         {
             holds = null;
             fell = at.y;
             return;
         }
-        bool both = asks.left && asks.right && !torch;
+        bool both = asks.left && asks.right;
         float pull = 0.45f + 1.1f * Mathf.Abs(Mathf.Repeat(climbed / 0.45f, 2f) - 1f), rate = (both ? 0.7f : 0.48f) * pull, way = pitch < -0.45f ? -1f : 1f;
         float by = asks.ahead * way * rate * dt;
         climbed += Mathf.Abs(by);
@@ -159,7 +160,7 @@ public sealed class PassageBody
             over = 1f;
         }
         along = Mathf.Clamp01(along);
-        var on = Vector3.Lerp(h.from, h.to, along) + h.outward * FromRock;
+        var on = Vector3.Lerp(h.from, h.to, along) + h.outward * (h.rope ? FromRope : FromRock);
         var want = new Vector3(on.x, on.y - 0.95f, on.z);
         at = Toward(at, want, 2.4f * dt);
         high = Mathf.MoveTowards(high, 1.55f, dt * 1.5f);

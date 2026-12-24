@@ -8,7 +8,7 @@ uniform highp samplerCubeShadow shadow;
 uniform vec3 shadowAt;
 uniform float shadowed;
 const vec3 Fire = vec3(1.0, 0.66, 0.36);
-float falling(float strong, float d2) { return strong * exp(-d2 / 38.0) / (d2 + 0.22); }
+float falling(float strong, float d2) { return strong * exp(-d2 / 38.0) / (d2 + 0.5); }
 float grainOf(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float shade(vec3 p, vec3 n) {
   if (shadowed < 0.5) return 1.0;
@@ -37,7 +37,7 @@ vec3 torchlight(vec3 p, vec3 n, vec3 look, vec3 own, float open, float rough, fl
     float falls = falling(strong, d2), lit = max(dot(n, to), 0.0), s = i == 0 ? shade(p, n) : 1.0;
     vec3 half_ = normalize(to - look);
     float gloss = shine * pow(max(dot(n, half_), 0.0), rough) * (rough + 8.0) / 42.0;
-    sum += Fire * falls * s * (own * lit + gloss * smoothstep(0.0, 0.2, lit) * (0.04 + 0.5 * pow(1.0 - max(dot(-look, n), 0.0), 4.0)));
+    sum += Fire * falls * s * (own * lit + gloss * smoothstep(0.0, 0.2, lit) * (0.04 + 0.5 * pow(clamp(1.0 - dot(-look, n), 0.0, 1.0), 4.0)));
     sum += Fire * vec3(1.0, 0.86, 0.72) * own * strong * 0.022 * open * open * exp(-d2 / 16.0) / (0.6 + d2 * 0.4);
   }
   return sum;
@@ -80,7 +80,7 @@ uniform sampler3D noises;
 uniform sampler2D hollows, broken, grit, beds;
 uniform vec4 soot[10];
 uniform vec4 handsAt, below;
-uniform float under;
+uniform float under, ends;
 in vec3 at, normal;
 in vec4 look, work;
 in vec2 flow;
@@ -130,15 +130,19 @@ float ownShade(vec2 uv, vec2 x, vec2 y, vec3 kinds, vec3 to, vec3 n, vec3 across
   return 1.0 - 0.85 * clamp(hides, 0.0, 1.0);
 }
 void main() {
-  if (under > -90.0 && at.y < under) discard;
+  if (under > -90.0 && at.y < under || at.x > ends) discard;
   vec3 toEye = at - eye, dx = dFdx(at), dy = dFdy(at);
   float far = length(toEye);
-  vec3 way = toEye / far, smooth_ = normalize(normal), flat_ = normalize(cross(dx, dy));
-  if (dot(flat_, way) > 0.0) flat_ = -flat_;
-  vec3 n = normalize(mix(smooth_, flat_, smoothstep(0.86, 0.66, dot(smooth_, flat_)))), face = n;
+  vec3 way = toEye / far, smooth_ = normalize(normal + vec3(0.0, 1e-5, 0.0)), flat_ = cross(dx, dy);
+  flat_ = dot(flat_, flat_) > 1e-20 ? normalize(flat_) : smooth_;
+  if (dot(flat_, smooth_) < 0.0) flat_ = -flat_;
+  float agree = dot(smooth_, flat_);
+  vec3 n = normalize(mix(smooth_, flat_, smoothstep(0.86, 0.66, agree) * smoothstep(0.1, 0.4, agree))), face = n;
   vec4 big = texture(noises, at * 0.045), mid = texture(noises, at * vec3(0.17, 0.23, 0.17)), small = texture(noises, at * 0.62);
+  dx *= 1.25;
+  dy *= 1.25;
   float near = exp(-far * 0.22), white = smoothstep(0.25, 0.75, look.x + (mid.a - 0.5) * 0.7), rag = texture(noises, at * 3.1).a - 0.5, mud = smoothstep(0.42, 0.56, work.z + (small.a - 0.5) * 0.45 + rag * 0.35), worn = clamp(work.w * 1.25 - 0.12 + (small.a - 0.5) * 0.3, 0.0, 1.0);
-  float runs = texture(noises, vec3(at.x * 0.7, at.y * 0.045, at.z * 0.7)).a, seeps = texture(noises, at * vec3(0.075, 0.05, 0.075)).a, steep = 1.0 - smoothstep(0.35, 0.8, abs(normalize(normal).y)), wet = smoothstep(0.445, 0.5, look.y * 0.3 + seeps * 0.62 + (runs - 0.5) * 0.5 * steep + (mid.a - 0.5) * 0.16 + rag * 0.07 + 0.01);
+  float runs = texture(noises, vec3(at.x * 0.7, at.y * 0.045, at.z * 0.7)).a, seeps = texture(noises, at * vec3(0.075, 0.05, 0.075)).a, steep = 1.0 - smoothstep(0.35, 0.8, abs(normalize(normal).y)), seep = look.y * 0.3 + seeps * 0.62 + (runs - 0.5) * 0.5 * steep + (mid.a - 0.5) * 0.16 + 0.045, wet = smoothstep(0.45, 0.5, seep + rag * 0.07), damp = smoothstep(0.24, 0.47, seep);
   vec3 kinds = vec3(work.x, work.y * (1.0 - work.x), 0.0);
   kinds.z = max(1.0 - kinds.x - kinds.y, 0.0);
   kinds *= (1.0 - 0.85 * white) * (1.0 - 0.8 * mud) * (1.0 - 0.75 * worn);
@@ -176,13 +180,13 @@ void main() {
   vec2 knobOff = vec2(uv0.x - (knobCell.x + 0.5 + (knobLuck.x - 0.5) * 0.5) * 0.19, (at.y - mix(bed.x, bed.y, 0.45 + 0.2 * knobLuck.y)) * 1.7) + (vec2(small.r, small.g) - 0.5) * 0.07 + rag * 0.03;
   float knobSize = 0.03 + 0.05 * knobLuck.y, knob = most > 0.7 && tone < 0.3 && knobLuck.x > 0.62 ? side * bare * smoothstep(knobSize, knobSize * 0.84, length(knobOff)) : 0.0;
   if (knob > 0.0) slope = mix(slope, -(across0 * knobOff.x + along0 * knobOff.y) / knobSize * 1.1, knob * 0.8);
-  float gours = sin(at.y * 70.0 + mid.a * 14.0 + small.a * 6.0) * white * side;
+  float gours = sin(at.y * 46.0 + mid.a * 6.0 + small.a * 1.6) * white * side;
   slope *= mix(1.0, mix(0.7, 0.35, side), white) * (1.0 - 0.6 * worn);
   slope.y -= gours * 0.22 * exp(-far * 0.3);
   float rimmed = white * (1.0 - side);
   slope += vec3(small.r - 0.5, 0.0, small.b - 0.5) * 0.7 * rimmed;
   n = normalize(n - (slope - face * dot(slope, face)));
-  vec3 own = vec3(0.185, 0.19, 0.198) * mix(0.72, 1.25, tone) * (0.72 + 0.56 * mid.a) * (0.78 + 0.44 * paint) * (0.62 + 0.76 * fine);
+  vec3 own = vec3(0.155, 0.16, 0.168) * mix(0.72, 1.25, tone) * (0.72 + 0.56 * mid.a) * (0.78 + 0.44 * paint) * (0.62 + 0.76 * fine);
   own = mix(own, vec3(0.42, 0.42, 0.41), smoothstep(0.62, 0.82, vein) * 0.7 * bare);
   own *= 1.0 - 0.18 * thin * side;
   own = mix(own, vec3(0.4, 0.39, 0.37), knob * 0.8);
@@ -192,7 +196,7 @@ void main() {
   own = mix(own, vec3(0.47, 0.455, 0.42) * (0.72 + 0.4 * mid.a), white);
   if (at.x < 24.0) own = mix(own, vec3(0.07, 0.085, 0.05), smoothstep(1.2, 0.2, at.y) * side * 0.8);
   float cavity = clamp(high / max(0.013 * kinds.x + 0.085 * kinds.y + 0.09 * kinds.z, 0.004), 0.0, 1.0);
-  own *= (1.0 - 0.94 * seam) * mix(0.62, 1.1, mix(1.0, cavity, kinds.x + kinds.y + kinds.z)) * mix(1.0, mix(0.17, 0.55, white), wet * (1.0 - 0.5 * worn));
+  own *= (1.0 - 0.94 * seam) * mix(0.62, 1.1, mix(1.0, cavity, kinds.x + kinds.y + kinds.z)) * mix(1.0, mix(mix(0.33, 0.56, smoothstep(0.5, 0.9, face.y)), 0.75, white), wet * (1.0 - 0.5 * worn)) * mix(1.12, 0.66, damp * (1.0 - 0.6 * white));
   for (int k = 0; k < 10; k++) {
     if (soot[k].w <= 0.0) continue;
     vec3 gone = at - soot[k].xyz;
@@ -220,7 +224,7 @@ void main() {
   }
   float faces = 0.75 + 0.5 * dot(n, smooth_);
   c += own * faces * (dayTint * day * 3.0 + glowTint * glow * 3.2) * (0.35 + 0.65 * open);
-  c += gloss * 0.09 * pow(1.0 - max(dot(-way, n), 0.0), 3.0) * (dayTint * day + glowTint * glow) * 2.0;
+  c += gloss * 0.09 * pow(clamp(1.0 - dot(-way, n), 0.0, 1.0), 3.0) * (dayTint * day + glowTint * glow) * 2.0;
   c += own * touch * exp(-far * 1.5) * vec3(0.5, 0.62, 0.8) * open;
   colour = vec4(seenBy(fogged(c, far)), 1.0);
 }` };
@@ -311,15 +315,15 @@ void main() {
   vec3 way = toEye / far;
   float t = clock * (runs > 0.5 ? 0.42 : 0.05);
   vec4 a = texture(noises, vec3(at.x * 0.55 - t, at.z * 0.55, clock * 0.035)), b = texture(noises, vec3(at.x * 1.7 - t * 2.0, at.z * 1.7 + 0.3, clock * 0.07));
-  float rough = runs > 0.5 ? 0.6 : 0.045 * (1.0 - still);
+  float rough = runs > 0.5 ? (mirrored > 0.5 ? 0.24 : 0.6) : 0.045 * (1.0 - still);
   vec3 n = normalize(vec3((a.r - 0.5) * rough + (b.r - 0.5) * rough * 0.8, 1.0, (a.b - 0.5) * rough + (b.b - 0.5) * rough * 0.8));
   bool below = eye.y < at.y;
-  float fresnel = 0.02 + 0.98 * pow(1.0 - abs(dot(way, n)), 5.0);
+  float fresnel = 0.02 + 0.98 * pow(clamp(1.0 - abs(dot(way, n)), 0.0, 1.0), 5.0);
   vec3 c = vec3(0.0);
   if (mirrored > 0.5 && !below) {
     vec2 uv = gl_FragCoord.xy / screen + n.xz * 0.35;
     vec3 m = pow(max(texture(mirror, uv).rgb, 0.0), vec3(2.2));
-    c += m / max(1.0 - m * 0.9, 0.1) / exposure * mix(fresnel, 1.0, 0.1 + 0.32 * still);
+    c += m / max(1.0 - m * 0.9, 0.1) / exposure * mix(fresnel, 1.0, runs > 0.5 ? 0.22 : 0.1 + 0.32 * still);
   } else c += (dayTint * lit.x + glowTint * lit.y) * 0.25 * fresnel;
   for (int i = 0; i < 4; i++) {
     if (torches[i].w <= 0.0) continue;

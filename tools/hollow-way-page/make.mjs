@@ -9,6 +9,7 @@ import { turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), out = join(here, 'out'), build = join(here, 'build'), Branch = 'pages/hollow-way-in', Most = 940000, Part = 900000;
 export const Asked = ['PassageBody:new2,Step,at,vel,high,turned,breath,hurt,climbed,gone,swims,under,torch,grounded,washed,holds,Eye', 'BodyAsks', 'PassageRock:new1,Air,WaterAt,Draught,PlaceAt,Out', 'PassageWalker:new2,To,Through,Asks,Done,yaw,pitch,next', 'HollowWayIn:Make,RightWay'];
+const Town = 'origin/pages/hollow';
 const flag = (n) => process.argv.includes(n), run = (...a) => execFileSync(a[0], a.slice(1), { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] });
 
 export function rules(to) {
@@ -34,10 +35,35 @@ function make() {
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   for (const f of ['gl.js', 'shaders.js', 'people.js', 'friends.js', 'manners.js', 'words.js', 'rules.js']) copyFileSync(join(root, 'tools/walk-page/page', f), join(out, 'walk', f));
   copyFileSync(join(build, 'rules.js'), join(out, 'rules.js'));
-  copyFileSync(join(build, 'made/told.json'), join(out, 'told.json'));
+  writeFileSync(join(out, 'told.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(build, 'made/told.json'), 'utf8')), rooms: JSON.parse(readFileSync(join(here, 'rooms.json'), 'utf8')).places }));
+  for (const f of ['cave.js', 'sounds.js']) copyFileSync(join(root, 'tools/dark-by-ear/page', f), join(out, f === 'cave.js' ? 'hearing.js' : f));
+  writeFileSync(join(out, 'sounds.js'), swapped(readFileSync(join(out, 'sounds.js'), 'utf8'), [["'./cave.js'", "'./hearing.js'"]]));
+  const town = !flag('--alone') && townInto(join(out, 'town'));
   const people = Buffer.concat([0, 1].map((i) => Buffer.from(JSON.parse(readFileSync(join(root, `tools/walk-page/people/${i}.json`), 'utf8')), 'base64')));
-  const sent = { skin: parted('skin', gzipSync(readFileSync(join(build, 'made/skin.bin')), { level: 6 })), people: parted('people', people) };
+  const sent = { skin: parted('skin', gzipSync(readFileSync(join(build, 'made/skin.bin')), { level: 6 })), people: town ? JSON.parse(readFileSync(join(out, 'town/folk.json'), 'utf8')).all : parted('people', people), town };
   writeFileSync(join(out, 'sent.json'), JSON.stringify(sent));
+}
+
+function swapped(text, pairs) {
+  for (const [from, to] of pairs) {
+    if (!text.includes(from)) throw new Error(`the town's page has changed: ${from} is not in it`);
+    text = text.replaceAll(from, to);
+  }
+  return text;
+}
+
+function townInto(folder) {
+  mkdirSync(folder, { recursive: true });
+  const packed = execFileSync('git', ['archive', Town], { cwd: root, maxBuffer: 1e9 });
+  execFileSync('tar', ['-x', '-C', folder], { input: packed });
+  const at = (f) => join(folder, f), change = (f, pairs) => writeFileSync(at(f), swapped(readFileSync(at(f), 'utf8'), pairs));
+  change('main.js', [['document.getElementById(id)', "document.getElementById(id === 'view' ? id : `town-${id}`)"], ['Object.assign(window, { hollow: {', 'Object.assign(window, { town: { frame,'], ["fetch('folk.json')", "fetch('town/folk.json')"]]);
+  change('hall.js', [['fetch(`${name}', 'fetch(`town/${name}'], ["fetch('told.json')", "fetch('town/told.json')"], ['aspect, 0.07, 520', 'aspect, this.near ?? 0.07, 520']]);
+  change('ears.js', [["fetch('clips.json')", "fetch('town/clips.json')"], ['fetch(`clip-', 'fetch(`town/clip-']]);
+  change('people.js', [['fetch(`people/', 'fetch(`town/people/']]);
+  writeFileSync(at('sent.json'), JSON.stringify({ from: execFileSync('git', ['rev-parse', '--short', Town], { cwd: root, encoding: 'utf8' }).trim() }));
+  for (const f of ['index.html', 'page.css']) rmSync(at(f));
+  return true;
 }
 
 function files(folder) {

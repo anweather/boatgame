@@ -3,6 +3,8 @@ import { BodyAsks$, HollowWayIn$, PassageBody$, PassageRock$, PassageWalker$, Ve
 import { Cave, unpacked } from './cave.js';
 import { Shapes, arm, handed, pebble, torch as stick } from './tubes.js';
 import { Heard } from './heard.js';
+import { Falling, runsDown } from './falling.js';
+import { Edge, Sees, Town } from './town.js';
 import { person } from './looks.js';
 import * as theirs from './walk/shaders.js';
 import { linked, program } from './walk/gl.js';
@@ -13,9 +15,10 @@ const Burns = 660, Strong = 5.6, Last = 70, Start = [3.5, 1.4, 0.2, 1.45, 0.02],
 const $ = (id) => document.getElementById(id), canvas = $('view'), debug = location.hash.includes('debug');
 const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.keepsPicture });
 const vec = Vector3$.make_Single_Single_Single, rock = PassageRock$.make(HollowWayIn$.Make()), body = PassageBody$.make(rock, vec(Start[0], Start[1], Start[2]));
-const state = { yaw: Start[3], pitch: Start[4], keys: new Set(), left: false, right: false, pressed: { left: false, right: false }, walking: false, auto: true, torch: 0, lean: [0, 0, 0], clock: 0, exposure: 1.4, touch: 0, carries: false, stones: [], held: null, seconds: 0, frame: 16, scale: 1, bob: 0, tilt: 0, slide: [0, 0], shaft: 0.9, washed: 0, link: null, stick: null };
+const state = { yaw: Start[3], pitch: Start[4], keys: new Set(), left: false, right: false, pressed: { left: false, right: false }, walking: false, auto: true, torch: 0, lean: [0, 0, 0], clock: 0, exposure: 1.4, touch: 0, carries: false, stones: [], held: null, seconds: 0, frame: 16, scale: 1, bob: 0, tilt: 0, slide: [0, 0], shaft: 0.9, washed: 0, trails: 0, yawWas: Start[3], link: null, stick: null };
 const v3 = (a) => vec(a[0], a[1], a[2]), arr = (v) => [v.x, v.y, v.z], add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-let cave, crowd, folk, heard, together, marks;
+let cave, crowd, folk, heard, together, marks, town;
+const falling = new Falling();
 
 function hint(text, long = 6) {
   $('hint').textContent = text;
@@ -38,7 +41,7 @@ function asked() {
   a.jump = k.has('Space') || !!state.leaps;
   a.left = state.left && !state.carries;
   a.right = state.right;
-  if (state.auto && !a.jump && !state.carries) a.left ||= body.holds ? true : facesHold(a);
+  if (state.auto && !a.jump && !state.carries && (body.holds || facesHold(a))) a.left = a.right = true;
   return a;
 }
 
@@ -120,17 +123,17 @@ function friendHeld(a) {
 }
 
 function drawnHands(eye, f, r, u, dt) {
-  const s = new Shapes(), at = (x, y, z) => add(add(add(eye, r, x), u, y), f, z), sway = Math.sin(state.bob) * 0.012, low = clamp((1.25 - body.high) / 0.6, 0, 1);
+  const s = new Shapes(), at = (x, y, z) => add(add(add(eye, r, x), u, y), f, z), sway = Math.sin(state.bob) * 0.03 + state.trails * 0.35 + Math.sin(state.clock * 0.9) * 0.006, low = clamp((1.25 - body.high) / 0.6, 0, 1);
   let foot = null, tip = null;
   if (state.torch > 0 && body.holds) {
-    foot = at(0.24, -0.16, -0.1);
-    tip = stick(s, foot, [0, 1, 2].map((i) => u[i] * 0.95 + r[i] * 0.1 - f[i] * 0.22), clamp(state.torch / Burns, 0, 1));
-    if (airAt(tip) < 0.08) tip = add(eye, f, -0.12);
+    foot = at(-0.21, -0.135 + Math.sin(state.clock * 1.9) * 0.004, 0.21);
+    tip = stick(s, foot, [0, 1, 2].map((i) => r[i] * 0.985 + u[i] * 0.05 + f[i] * 0.02), clamp(state.torch / Burns, 0, 1));
   } else if (state.torch > 0) {
     let wrist = at(0.3 + sway, -0.36 + Math.abs(sway) * 0.7 + low * 0.1, 0.5 + low * 0.05);
     let way = [0, 1, 2].map((i) => u[i] * (0.95 - low * 0.55) + f[i] * (0.24 + low * 0.7) + r[i] * 0.12);
     way = way.map((v) => v / Math.hypot(...way));
     foot = add(wrist, way, -0.12);
+    foot = add(foot, u, Math.cos(state.bob * 2) * 0.014);
     const wants = [0, 0.25, 0.5, 0.8, 1.2].find((k) => airAt(add(foot, [0, 1, 2].map((i) => way[i] * (1 - k * 0.6) + f[i] * k * 0.6 - u[i] * k * 0.12), 0.62)) > 0.07) ?? 1.2;
     state.tilt += (wants - state.tilt) * (1 - Math.exp(-dt * 5));
     way = [0, 1, 2].map((i) => way[i] * (1 - state.tilt * 0.6) + f[i] * state.tilt * 0.6 - u[i] * state.tilt * 0.12);
@@ -145,12 +148,7 @@ function drawnHands(eye, f, r, u, dt) {
     arm(s, at(0.34, -0.7, 0.02), add(add(wrist, r, 0.045), f, -0.085), wayHand, way, 1.05, -1);
   }
   if (body.holds) {
-    const h = body.holds, on = clamp((body.at.y + (state.pitch < -0.3 ? 1.12 : 1.78) - h.from.y) / (h.to.y - h.from.y), 0, 1), step = Math.floor(body.climbed / 0.45), reach = Math.abs(((body.climbed / 0.45) % 1) - 0.5) < 0.25 ? 0.06 : 0, to = [mix(h.from.x, h.to.x, on), mix(h.from.y, h.to.y, on) + reach + (step % 2) * 0.08, mix(h.from.z, h.to.z, on)], out = arr(h.outward);
-    const rungs = h.rope ? [] : cave.said.rungs.map((g) => g[0]).filter((g) => Math.hypot(g[0] - to[0], g[2] - to[2]) < 0.7 && Math.abs(g[1] - to[1]) < 0.4).sort((a, b) => far(a, to) - far(b, to));
-    if (rungs[0]) state.grip = rungs[0];
-    const wrist = add(add(rungs[0] ? state.grip : to, out, h.rope ? 0.05 : 0.1), [0, -0.1, 0]);
-    arm(s, at(-0.34, state.pitch < -0.3 ? 0.05 : -0.62, state.pitch < -0.3 ? -0.3 : -0.1), wrist, [-out[0] * 0.5, 0.85, -out[2] * 0.5], out, 0.9, 1, 0.68);
-    if (!state.torch) arm(s, at(0.3, -0.5, 0), add(wrist, r, 0.24).map((v, i) => v - (i === 1 ? 0.22 : 0)), [-out[0] * 0.5, 0.85, -out[2] * 0.5], out, 0.9, -1);
+    climbs(s, eye, at, r);
   } else if (state.link?.hands) {
     const to = state.link.hands ?? state.link.at;
     arm(s, at(-0.3, -0.55, 0), add(eye, add(to, eye, -1), 0.62), add(to, eye, -1), u, 0.8, 1);
@@ -177,9 +175,24 @@ function drawnHands(eye, f, r, u, dt) {
   return tip;
 }
 
+function climbs(s, eye, at, r) {
+  const h = body.holds, out = arr(h.outward), down = state.pitch < -0.3, reach = body.climbed / 0.36, moves = Math.floor(reach) % 2, share = reach % 1, base = body.at.y + (down ? 0.9 : 1.86);
+  state.grips ??= [null, null];
+  for (const k of [0, 1]) {
+    const m = k ? 1 : -1, high = base + 0.36 * (k === moves ? share : 1 - share) * (down ? -1 : 1), t = clamp((high - h.from.y) / (h.to.y - h.from.y), 0, 1.05), on = [mix(h.from.x, h.to.x, t), high, mix(h.from.z, h.to.z, t)];
+    const near = h.rope ? [] : cave.said.rungs.filter(([p, way], i) => i % 2 === k && Math.hypot(p[0] - on[0], p[2] - on[2]) < 0.8 && Math.abs(p[1] - high) < 0.45).sort((a, b) => Math.abs(a[0][1] - high) - Math.abs(b[0][1] - high)), to = near[0]?.[0] ?? add(add(on, out, h.rope ? 0 : 0.1), r, h.rope ? 0.01 * m : 0.17 * m), was = state.grips[k];
+    const now = !was || far(was, to) > 0.9 ? to : add(was, add(to, was, -1), 0.3);
+    state.grips[k] = now;
+    const lifts = k === moves ? Math.sin(share * Math.PI) * 0.05 : 0, wrist = add(add(now, out, 0.07 + lifts), [0, -0.1, 0]);
+    arm(s, at(0.32 * m, down ? 0.02 : -0.6, down ? -0.3 : -0.12), wrist, [-out[0] * 0.5, 0.85, -out[2] * 0.5], out, 0.95 - lifts * 6, -m, 0.68);
+  }
+}
+
 function friendsNow(dt, flames, torches) {
   const s = new Shapes(), list = together ? together.step(dt) : [];
   for (const [i, p] of state.stones.entries()) pebble(s, p, i, 1);
+  falling.lies(s);
+  runsDown(s, body.at, state.clock);
   const all = [];
   for (const f of list) {
     const said = f.said ?? {}, fig = f.figure, sy = Math.sin(fig.yaw), cy = Math.cos(fig.yaw), at = f.at;
@@ -231,7 +244,9 @@ function lookAt(dt) {
 
 function step(dt) {
   state.clock += dt;
-  const was = body.gone;
+  const was = body.gone, turned = ((state.yaw - state.yawWas + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  state.trails += (clamp(dt > 0 ? turned / dt : 0, -2.5, 2.5) * -0.09 - state.trails) * (1 - Math.exp(-dt * 6));
+  state.yawWas = state.yaw;
   body.torch = state.torch > 0;
   if (state.walking) {
     let a;
@@ -242,6 +257,9 @@ function step(dt) {
     } else a = asked();
     friendHeld(a);
     body.Step(dt, a);
+    if (body.holds && !body.holds.rope) falling.loosens(body);
+    if (!body.holds) state.grips = null;
+    falling.step(dt, airAt, (p) => arr(rock.Out(p[0], p[1], p[2], 0.06)), (p, loud, dull) => heard?.knock(p, loud, dull));
     if (body.washed !== state.washed) {
       state.washed = body.washed;
       $('dark').style.opacity = 1;
@@ -252,6 +270,7 @@ function step(dt) {
 }
 
 function frame(dt) {
+  if (town?.inside) return inTown(dt);
   const look = lookAt(dt), { eye } = look, way = wayOf(look.yaw, look.pitch), r = [Math.cos(look.yaw), 0, -Math.sin(look.yaw)], u = [way[1] * r[2] - way[2] * r[1], way[2] * r[0] - way[0] * r[2], way[0] * r[1] - way[1] * r[0]], up = [0, 1, 0].map((v, i) => v + r[i] * Math.tan(look.roll));
   if (state.walking && !state.film) hands(eye, way);
   const water = rock.WaterAt(eye[0], eye[1], eye[2]), under = water > -900 && eye[1] < water;
@@ -289,8 +308,11 @@ function frame(dt) {
     below: wetFloor,
     soot: new Float32Array([...soot.flatMap((p) => [...p, 1]), ...Array((10 - soot.length) * 4).fill(0)]), handsAt: ownHands ? [...ownHands.at.slice(0, 1), ownHands.at[1] + 1.5, ownHands.at[2], 1] : [0, 0, 0, 0],
   };
+  const fov = innerHeight > innerWidth ? 78 : 66, behind = !!town && eye[0] > Sees;
+  if (behind) town.behind(dt, { eye, yaw: look.yaw, pitch: look.pitch, fov, scale: canvas.width / innerWidth });
+  all.ends = town ? Edge : 999;
   const drawn = cave.draw({
-    eye, way, up, fov: innerHeight > innerWidth ? 78 : 66, wide: canvas.width, high: canvas.height, all, flames, shaft: state.shaft, held: !state.pose || state.pose.torch,
+    eye, way, up, fov, behind, wide: canvas.width, high: canvas.height, all, flames, shaft: state.shaft, held: !state.pose || state.pose.torch,
     crowd: people.length && crowd ? (view, seenIn) => {
       crowd.take(people, eye, view.seen, { folkNear: 40, folkMost: 10, folkWhole: 9, wholeMost: 3 });
       crowd.draw('person', { ...seenIn, seen: view.seen, eye }, () => true, cave.counted);
@@ -298,6 +320,22 @@ function frame(dt) {
   });
   heard?.step(dt, { eye, way, body, room: airAt(eye), water: rock.WaterAt(eye[0], body.at.y + 0.05, eye[2]) - body.at.y, torch: strong, air: Math.hypot(...leanAt(eye)), doing: doing() });
   return drawn;
+}
+
+function inTown(dt) {
+  const back = town.goesOn(dt, canvas.width / innerWidth);
+  if (!back) return null;
+  Object.assign(body, { at: v3(back.at), vel: v3([0, 0, 0]), high: 1.72 });
+  Object.assign(state, { yaw: back.yaw, yawWas: back.yaw, pitch: back.pitch, eyeY: undefined });
+  if (state.torch <= 0) state.torch = Burns / 2;
+  heard?.quiet(false);
+  return null;
+}
+
+function goesOut() {
+  if (!town || town.inside || !state.walking || body.at.x < Edge || state.film && !state.filmsTown) return;
+  town.enter({ at: arr(body.at), yaw: state.yaw, pitch: state.pitch });
+  heard?.quiet(true);
 }
 
 const doing = () => (body.holds ? 'climb' : body.swims ? 'swim' : body.grounded ? 'walk' : 'air');
@@ -328,7 +366,8 @@ function turn(now) {
     else if (state.frame < 14 && state.scale < 1) [state.scale, state.sized] = [Math.min(1, state.scale * 1.15), now];
   }
   sized();
-  step(dt);
+  if (!town?.inside) step(dt);
+  goesOut();
   frame(dt);
   if (now - told > 90 && together?.here) {
     told = now;
@@ -398,7 +437,7 @@ function controls() {
 
 async function open() {
   const get = (name) => fetch(name).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${name} did not come: ${r.status}`))));
-  const list = await get('sent.json'), [toldOf, ...parts] = await Promise.all([get('told.json'), ...Array.from({ length: list.skin }, (_, i) => get(`skin-${i}.json`))]);
+  const list = await get('sent.json'), shared = list.town ? 'town/people/' : 'people-', [toldOf, ...parts] = await Promise.all([get('told.json'), ...Array.from({ length: list.skin }, (_, i) => get(`skin-${i}.json`))]);
   cave = new Cave(gl, toldOf, await unpacked(parts), { shadowWide: matchMedia('(pointer: coarse)').matches ? 256 : 512 });
   marks = toldOf.marks;
   controls();
@@ -411,10 +450,11 @@ async function open() {
     state.walking = true;
     canvas.focus();
     try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { state.auto = true; }
-    try { heard ??= new Heard(new AudioContext()); } catch { heard = null; }
+    try { heard ??= new Heard(new AudioContext(), toldOf.rooms ?? []); } catch { heard = null; }
   };
   window.hollow.ready = true;
-  folk = await Folk.opened(await Promise.all(Array.from({ length: list.people }, (_, i) => get(`people-${i}.json`))));
+  if (list.town && !window.alone) Town.opened().then((t) => (town = t)).catch((e) => console.warn(e.message));
+  folk = await Folk.opened(await Promise.all(Array.from({ length: list.people }, (_, i) => get(`${shared}${i}.json`))));
   crowd = new Crowd(gl, folk, { person: linked(gl, program(gl, person(theirs.person.vert))) });
   state.who = Math.floor(Math.random() * 8);
   together = new Together({ onChange: () => ($('friends').textContent = together.friends.size ? `${together.friends.size === 1 ? 'one friend is' : `${together.friends.size} friends are`} in here` : '') });
@@ -425,7 +465,7 @@ async function open() {
   window.hollow.people = true;
 }
 
-window.hollow = { state, body, rock, step, frame, sized, arr, v3, get cave() { return cave; }, get together() { return together; }, get folk() { return folk; }, walker: () => PassageWalker$.make(rock, body), Burns };
+window.hollow = { state, body, rock, hands: () => { const l = lookAt(0); hands(l.eye, wayOf(l.yaw, l.pitch)); }, step, frame, sized, arr, v3, goesOut, get town() { return town; }, falling, get cave() { return cave; }, get together() { return together; }, get folk() { return folk; }, walker: () => PassageWalker$.make(rock, body), Burns };
 if (!gl) $('go').textContent = 'This browser cannot draw it';
 else open().catch((e) => {
   window.hollow.trouble = String(e.stack ?? e);

@@ -10,15 +10,18 @@ import { served } from '../walk-page/look.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), views = JSON.parse(readFileSync(join(here, 'views.json'), 'utf8'));
 const args = process.argv.slice(2), taken = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d), [what, folder] = args, only = taken('--only')?.split(','), size = taken('--size', what === 'films' ? '960x540' : '1280x720').split('x').map(Number), scale = Number(taken('--scale', 1));
 
-export async function opened({ size: [width, height] = size, scale: s = scale, standin = false, people = false } = {}) {
+export async function opened({ size: [width, height] = size, scale: s = scale, standin = false, people = false, town = false } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out')), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: s })).newPage(), said = [];
   page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
   page.on('pageerror', (e) => said.push(e.message));
   await page.addInitScript('window.keepsPicture = true');
+  if (!town) await page.addInitScript('window.alone = true');
   if (standin) await page.addInitScript(readFileSync(join(here, '../walk-page/standin/room.js'), 'utf8'));
   await page.goto(site.at);
   await page.waitForFunction((p) => window.hollow?.trouble || (window.hollow?.ready && (!p || window.hollow.people)), people, { timeout: 25000 }).catch((e) => { throw new Error(`${said.join('\n')}\n${e.message}`); });
+  await page.evaluate(() => window.hollow.state && (window.hollow.state.stopped = true));
+  if (town) await page.waitForFunction(() => window.hollow.town, null, { timeout: 90000 }).catch((e) => { throw new Error(`the town: ${said.join('\n')}\n${e.message}`); });
   const trouble = await page.evaluate(() => window.hollow.trouble);
   if (trouble) said.push(trouble);
   await page.evaluate(() => {
@@ -30,16 +33,17 @@ export async function opened({ size: [width, height] = size, scale: s = scale, s
 
 async function pictures() {
   mkdirSync(folder, { recursive: true });
-  const all = views.pictures.filter((v) => !only || only.includes(v.name)), lanes = [0, 1, 2].map((k) => all.filter((_, i) => i % 3 === k)).filter((l) => l.length);
+  const all = views.pictures.filter((v) => !only || only.includes(v.name)), far = all.filter((v) => v.eye[0] > 296), rest = all.filter((v) => v.eye[0] <= 296), lanes = [far, ...[0, 1, 2].map((k) => rest.filter((_, i) => i % 3 === k))].filter((l) => l.length);
   await Promise.all(lanes.map(async (lane) => {
-    const { page, said, close } = await opened();
+    const { page, said, close } = await opened({ town: lane.some((v) => v.eye[0] > 296) });
     if (lane.some((v) => v.friend)) await page.waitForFunction(() => window.hollow.people, null, { timeout: 30000 });
     for (const v of lane) {
       const t = await page.evaluate((view) => {
         const { state, body, rock, frame, sized, v3 } = window.hollow, h = window.hollow, from = performance.now();
         sized();
         Object.assign(body, { at: v3([view.eye[0], view.eye[1] - 1.6, view.eye[2]]), high: view.high ?? 1.72, turned: view.turned ?? 0 });
-        Object.assign(state, { pose: { eye: view.eye, yaw: (view.yaw * Math.PI) / 180, pitch: ((view.pitch ?? 0) * Math.PI) / 180, torch: view.torch !== 0 }, torch: view.torch === 0 ? 0 : 500, clock: 3.4 + view.eye[0], shaft: view.shaft ?? 0.9, stones: view.stones ?? [] });
+        body.climbed = view.climbed ?? 0;
+        Object.assign(state, { grips: null, trails: 0, pose: { eye: view.eye, yaw: (view.yaw * Math.PI) / 180, pitch: ((view.pitch ?? 0) * Math.PI) / 180, torch: view.torch !== 0 }, torch: view.torch === 0 ? 0 : 500, clock: 3.4 + view.eye[0], shaft: view.shaft ?? 0.9, stones: view.stones ?? [] });
         h.together?.friends.clear();
         if (view.friend) {
           const [x, y, z, turn, doing, tall] = view.friend, f = h.together.makes(h.folk, 1), said = { at: [x, y, z], yaw: (turn * Math.PI) / 180, pitch: 0, doing, who: 1, waves: 0, torch: 1, tall, laid: [], high: 0.42 };
@@ -47,8 +51,10 @@ async function pictures() {
           h.together.friends.set('friend', f);
         }
         body.holds = view.hold ? rock.net.holds.find((x) => x.name === view.hold) : null;
+        body.teeth = !!view.hold;
         frame(2);
         frame(2);
+        if (view.eye[0] > 296) for (let i = 0; i < 3; i++) frame(2);
         return Math.round(performance.now() - from);
       }, v);
       await page.locator('#view').screenshot({ path: join(folder, `${v.name}.png`), timeout: 60000 });

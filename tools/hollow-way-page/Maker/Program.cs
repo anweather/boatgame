@@ -13,11 +13,11 @@ public static class HollowMade
 {
     const float Finest = Size / 84f, Fine = Size / 48f, Coarse = 0.2f;
     const float Size = 6.4f;
-    const int Stride = 20;
+    const int Stride = 21;
     static readonly PassageRock rock = new(HollowWayIn.Make());
     static PassageNet Net => rock.net;
 
-    sealed record Chunk(Vector3 Lo, byte[] Corners, byte[] Ends, int Count, int Tris, float Day, float Glow);
+    sealed record Chunk(Vector3 Lo, byte[] Corners, int Count, int Quads, int Cells, float Day, float Glow);
 
     static string N(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
     static string V(Vector3 v) => $"[{N(v.x)},{N(v.y)},{N(v.z)}]";
@@ -48,12 +48,11 @@ public static class HollowMade
         using (var skin = File.Create(Path.Combine(args[0], "skin.bin")))
             foreach (var c in all)
             {
-                foreach (int at in new[] { 0, 2, 4 }) Told(skin, c.Corners, at, Stride, true);
-                for (int at = 6; at < Stride; at++) Told(skin, c.Corners, at, Stride, false);
-                Told(skin, c.Ends, 0, 2, true);
+                for (int at = 0; at < 7; at++) skin.Write(Enumerable.Range(0, c.Count).Select(i => c.Corners[i * Stride + at]).ToArray());
+                for (int at = 7; at < Stride; at++) Told(skin, c.Corners, at, Stride);
             }
-        var said = new StringBuilder($"{{\"size\":{N(Size)},\"grain\":{Grain.ToString("R", CultureInfo.InvariantCulture)},\"chunks\":[");
-        said.AppendJoin(",", all.Select(c => $"[{N(c.Lo.x)},{N(c.Lo.y)},{N(c.Lo.z)},{c.Count},{c.Tris},{N(c.Day)},{N(c.Glow)}]"));
+        var said = new StringBuilder($"{{\"size\":{N(Size)},\"chunks\":[");
+        said.AppendJoin(",", all.Select(c => $"[{N(c.Lo.x)},{N(c.Lo.y)},{N(c.Lo.z)},{c.Count},{c.Quads},{c.Cells},{N(c.Day)},{N(c.Glow)}]"));
         said.Append($"],\"beds\":{{\"lowest\":{N(CaveBeds.Lowest)},\"all\":[").AppendJoin(",", Beds()).Append("]}");
         said.Append(",\"straws\":[").AppendJoin(",", Straws().Select(s => $"[{V(s.at)},{N(s.tall)}]"));
         said.Append("],\"soot\":[").AppendJoin(",", Soot().Select(V));
@@ -64,25 +63,22 @@ public static class HollowMade
         said.Append("],\"water\":[").AppendJoin(",", Waters());
         said.Append("]}");
         File.WriteAllText(Path.Combine(args[0], "told.json"), said.ToString());
-        Console.WriteLine($"{all.Count} chunks, {all.Sum(c => c.Count)} corners, {all.Sum(c => c.Tris)} triangles");
+        Console.WriteLine($"{all.Count} chunks, {all.Sum(c => c.Count)} corners, {all.Sum(c => c.Quads) * 2} triangles");
         return 0;
     }
 
-    static void Told(Stream to, byte[] from, int at, int every, bool two)
+    static void Told(Stream to, byte[] from, int at, int every)
     {
         int n = from.Length / every, was = 0;
         var lows = new byte[n];
-        var highs = new byte[n];
         for (int i = 0; i < n; i++)
         {
-            int v = two ? BitConverter.ToUInt16(from, at + i * every) : from[at + i * every], off = two ? (short)(v - was) : (sbyte)(v - was);
+            int v = from[at + i * every], off = (sbyte)(v - was);
             int folded = off >= 0 ? off * 2 : -off * 2 - 1;
             lows[i] = (byte)folded;
-            highs[i] = (byte)(folded >> 8);
             was = v;
         }
         to.Write(lows);
-        if (two) to.Write(highs);
     }
 
     static byte Eighth(float v) => (byte)Mathf.Min(255, Mathf.RoundToInt(Mathf.Clamp01(v) * 32f) * 8);
@@ -94,15 +90,12 @@ public static class HollowMade
                 for (int k = Mathf.FloorToInt(lo.z / Size); k <= Mathf.FloorToInt(hi.z / Size); k++) keys.Add((i, j, k));
     }
 
-    const float Grain = Size / 7680f;
-
     static Chunk Make(Vector3 lo, float cell)
     {
         var skin = CaveSkinned.Made(rock, lo, cell, Mathf.RoundToInt(Size / cell));
-        if (skin.tris.Count == 0) return null;
-        var used = skin.tris.Distinct().OrderBy(i => i).ToList();
-        var now = new Dictionary<int, int>();
-        foreach (int i in used) now[i] = now.Count;
+        if (skin.quads == 0) return null;
+        var used = skin.used.OrderBy(i => i).ToList();
+        int was = 0, m = Mathf.RoundToInt(Size / cell) + 4;
         var corners = new MemoryStream();
         var writes = new BinaryWriter(corners);
         float mostDay = 0f, mostGlow = 0f;
@@ -110,7 +103,14 @@ public static class HollowMade
         {
             var p = skin.at[i];
             var way = rock.Out(p.x, p.y, p.z, 0.09f);
-            for (int c = 0; c < 3; c++) writes.Write((ushort)Mathf.Clamp(Mathf.RoundToInt((p[c] - lo[c] + Size * 0.05f) / Grain), 0, 65535));
+            int gone = skin.cell[i] - was;
+            was = skin.cell[i];
+            writes.Write((byte)gone);
+            writes.Write((byte)(gone >> 8));
+            writes.Write((byte)(gone >> 16));
+            var corner = new Vector3(was % m, was / m % m, was / m / m);
+            for (int c = 0; c < 3; c++) writes.Write((byte)Mathf.RoundToInt(Mathf.Clamp01((p[c] - lo[c]) / cell + 1f - corner[c]) * 127f));
+            writes.Write(skin.crossed[i]);
             var look = CaveLooks.At(rock, p, way);
             for (int c = 0; c < 3; c += 2) writes.Write((sbyte)(Mathf.RoundToInt(look.Flow[c] * 7f) * 18));
             for (int c = 0; c < 3; c++) writes.Write((sbyte)(Mathf.RoundToInt(way[c] * 31f) * 4));
@@ -127,10 +127,8 @@ public static class HollowMade
             writes.Write(Eighth(look.Mud));
             writes.Write(Eighth(look.Worn));
         }
-        var ends = new byte[skin.tris.Count * 2];
-        for (int t = 0; t < skin.tris.Count; t++) BitConverter.TryWriteBytes(ends.AsSpan(t * 2), (ushort)now[skin.tris[t]]);
-        if (used.Count > 65535) throw new Exception($"too many corners in the square at {lo}");
-        return new Chunk(lo, corners.ToArray(), ends, used.Count, skin.tris.Count / 3, mostDay, mostGlow);
+        if (used.Count > 60000) throw new Exception($"too many corners in the square at {lo}");
+        return new Chunk(lo, corners.ToArray(), used.Count, skin.quads, m - 4, mostDay, mostGlow);
     }
 
     static float Open(Vector3 p, Vector3 way)
@@ -217,6 +215,7 @@ public static class HollowMade
     static float Wet(Vector3 p)
     {
         float wet = 0.35f + 0.65f * Mathf.Clamp01(GorgeNoise.At(p.x / 2.6f, p.y / 7f, p.z / 2.6f, 72) * 1.6f);
+        if (p.y > 1f && p.y < 15f && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(252.7f, 55.2f)) < 0.75f || p.y > 8f && p.y < 16f && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(254.4f, 57.4f)) < 0.7f) wet = 1f;
         float water = rock.WaterAt(p.x, p.y + 0.1f, p.z);
         if (water > PassageRock.Dry) wet = Mathf.Max(wet, Mathf.Clamp01(1.3f - (p.y - water) / 0.5f));
         return wet;
@@ -312,7 +311,7 @@ public static class HollowMade
             for (int i = 0; i <= n; i++)
             {
                 var on = Vector3.Lerp(h.from, h.to, i / (float)n) + side * (i % 2 == 0 ? 0.17f : -0.17f) + h.outward * 0.3f;
-                if (Wall(on, -h.outward, 1.2f, out var at)) yield return $"[{V(at)},{V(h.outward)},{N(0.1f + 0.06f * GorgeNoise.Hash(i, 3, 1, 83))}]";
+                yield return $"[{V(Wall(on, -h.outward, 1.2f, out var at) ? at : on - h.outward * 0.3f)},{V(h.outward)},{N(0.1f + 0.06f * GorgeNoise.Hash(i, 3, 1, 83))}]";
             }
         }
     }

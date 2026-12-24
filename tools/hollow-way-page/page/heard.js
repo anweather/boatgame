@@ -1,4 +1,6 @@
 // What is heard on the way in, all of it made here by sums and none of it recorded: one's own breath and steps, cloth on rock, the sea behind, drops each at its own place, the rill, the flame, air in a crack, and at the end a murmur that is not water; with the length of the echo taken from the size of the place. Nothing sudden, nothing that rings.
+import { answers } from './sounds.js';
+
 const Places = [
   { at: [-6, 0, -1], kind: 'sea', loud: 0.5, near: 5, far: 46 }, { at: [118, 9.2, 63], kind: 'rill', loud: 0.12, near: 2, far: 13 }, { at: [137.5, 3, 58], kind: 'rill', loud: 0.3, near: 2, far: 24 },
   { at: [186, 1, 75], kind: 'rill', loud: 0.1, near: 2, far: 14 }, { at: [221, 0.8, 76], kind: 'rill', loud: 0.2, near: 2, far: 17 }, { at: [241, 1, 64], kind: 'rill', loud: 0.18, near: 2, far: 15 }, { at: [254, 0.6, 57], kind: 'rill', loud: 0.3, near: 1.5, far: 15 },
@@ -7,7 +9,7 @@ const Places = [
 const Drops = [[54, 1, 0.6, 3.1], [46, 0, 2, 4.7], [98, 9, 52, 6.3], [146, 2, 62, 5.1], [171, 1, 79, 7.7], [186, 1, 62, 9.1], [196, 1, 90, 11.3], [214, 1, 85, 5.9], [244, 0.1, 150, 3.7], [249, 0.1, 154, 5.3], [181, 10, 158, 8.3], [205, 5, 113, 7.1], [252, 1, 56, 4.3]];
 
 export class Heard {
-  constructor(context) {
+  constructor(context, rooms) {
     const c = context;
     Object.assign(this, { c, walked: 0, next: Drops.map((d, i) => c.currentTime + 1 + i * 0.7), breathAt: 0 });
     this.all = c.createGain();
@@ -16,12 +18,13 @@ export class Heard {
     this.dull.frequency.value = 18000;
     this.dry = c.createGain();
     this.dry.connect(this.dull).connect(this.all).connect(c.destination);
-    this.wets = [[0.35, 0.5], [1.4, 0.42], [4.2, 0.36]].map(([long, loud]) => {
+    this.wets = rooms.map((room) => {
       const v = c.createConvolver(), g = c.createGain();
-      v.buffer = this.echo(long);
+      v.normalize = false;
+      v.buffer = answers(c, room);
       g.gain.value = 0;
-      this.dry.connect(v).connect(g).connect(this.dull);
-      return Object.assign(g, { most: loud });
+      this.dry.connect(g).connect(v).connect(this.dull);
+      return Object.assign(g, { ear: room.ear });
     });
     this.noise = this.brown(6);
     this.places = Places.map((p) => {
@@ -40,19 +43,6 @@ export class Heard {
     this.wind = this.runs('wind');
     this.wind.gain.value = 0;
     this.wind.connect(this.dry);
-  }
-
-  echo(long) {
-    const c = this.c, n = Math.round(c.sampleRate * long), b = c.createBuffer(2, n, c.sampleRate);
-    for (let k = 0; k < 2; k++) {
-      const d = b.getChannelData(k);
-      let low = 0;
-      for (let i = 0, from = Math.round(c.sampleRate * Math.min(0.09, long * 0.03)); i < n; i++) {
-        low += (Math.random() * 2 - 1 - low) * (0.5 * Math.exp((-3 * i) / n) + 0.03);
-        d[i] = i < from ? 0 : low * Math.exp((-6 * i) / n) * 0.35;
-      }
-    }
-    return b;
   }
 
   brown(long) {
@@ -103,14 +93,23 @@ export class Heard {
     s.onended = () => to.disconnect();
   }
 
+  knock(at, loud, dull) {
+    this.puff(0.05 + 0.05 * dull, 1500 / (0.6 + dull), 2.4, 0.9 * loud, at, 'bandpass', 0.001);
+    this.puff(0.03, 2600 / dull, 1.1, 0.35 * loud, at, 'bandpass', 0.001);
+  }
+
+  quiet(is) {
+    this.all.gain.setTargetAtTime(is ? 0 : 0.8, this.c.currentTime, 0.6);
+  }
+
   step(dt, { eye, way, body, room, water, torch, air, doing }) {
     const c = this.c, l = c.listener, now = c.currentTime;
     if (l.positionX) {
       [l.positionX, l.positionY, l.positionZ].forEach((p, i) => (p.value = eye[i]));
       [l.forwardX, l.forwardY, l.forwardZ].forEach((p, i) => (p.value = way[i]));
     } else l.setPosition(...eye);
-    const shares = room < 2.2 ? [1, 0.15, 0] : room < 7 ? [0.4, 1, 0.12] : [0.1, 0.5, 1];
-    this.wets.forEach((g, i) => g.gain.setTargetAtTime(g.most * shares[i], now, 0.5));
+    const near = this.wets.map((g) => 1 / (2 + Math.hypot(...g.ear.map((v, i) => (v - eye[i]) * (i === 1 ? 2 : 1)))) ** 4), all = near.reduce((a, b) => a + b, 1e-9);
+    this.wets.forEach((g, i) => g.gain.setTargetAtTime(near[i] / all > 0.08 ? near[i] / all : 0, now, 0.35));
     this.dull.frequency.setTargetAtTime(body.under ? 320 : 18000, now, 0.08);
     this.fire.gain.setTargetAtTime(torch > 0 ? 0.035 : 0, now, 0.3);
     this.wind.gain.setTargetAtTime(Math.min(0.14, air * 0.07), now, 0.8);

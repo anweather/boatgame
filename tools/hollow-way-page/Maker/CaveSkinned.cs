@@ -1,4 +1,4 @@
-// The skin of the way in, sharp where the rock is sharp: one point in every cell the rock's face passes through, drawn on to the edge where two faces meet, only where a coarser look says a face is near; its open rim is turned into the rock, so that no light shows between a fine square and a coarse one.
+// The skin of the way in, sharp where the rock is sharp: one point in every cell the rock's face passes through, drawn on to the edge where two faces meet, only where a coarser look says a face is near; kept as cells, places in them and which of their edges the face crosses, so that the page can sew it.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,7 +7,10 @@ public sealed class CaveSkinned
     const int Block = 4;
 
     public readonly List<Vector3> at = new();
-    public readonly List<int> tris = new();
+    public readonly List<int> cell = new();
+    public readonly List<byte> crossed = new();
+    public readonly HashSet<int> used = new();
+    public int quads;
 
     static readonly int[] EdgeA = { 0, 2, 4, 6, 0, 1, 4, 5, 0, 1, 2, 3 }, EdgeB = { 1, 3, 5, 7, 2, 3, 6, 7, 4, 5, 6, 7 };
 
@@ -72,6 +75,8 @@ public sealed class CaveSkinned
                     p = new Vector3(Mathf.Clamp(p.x, 0.02f, 0.98f), Mathf.Clamp(p.y, 0.02f, 0.98f), Mathf.Clamp(p.z, 0.02f, 0.98f));
                     place[o] = skin.at.Count;
                     skin.at.Add(lo + (new Vector3(i, j, k) + p) * cell);
+                    skin.cell.Add(o);
+                    skin.crossed.Add(0);
                 }
         for (int k = 1; k <= cells; k++)
             for (int j = 1; j <= cells; j++)
@@ -79,12 +84,23 @@ public sealed class CaveSkinned
                 {
                     int o = (k * m + j) * m + i;
                     float here = solid[o];
-                    skin.Edge(place, here, solid[o + 1], o, m, m * m);
-                    skin.Edge(place, here, solid[o + m], o, m * m, 1);
-                    skin.Edge(place, here, solid[o + m * m], o, 1, m);
+                    int bits = (here > 0f != solid[o + 1] > 0f ? 1 : 0) | (here > 0f != solid[o + m] > 0f ? 2 : 0) | (here > 0f != solid[o + m * m] > 0f ? 4 : 0);
+                    if (bits == 0) continue;
+                    skin.crossed[place[o]] = (byte)(bits | (here > 0f ? 8 : 0));
+                    skin.quads += (bits & 1) + (bits >> 1 & 1) + (bits >> 2);
+                    skin.used.Add(place[o]);
+                    if ((bits & 1) != 0) skin.Uses(place, o, m, m * m);
+                    if ((bits & 2) != 0) skin.Uses(place, o, m * m, 1);
+                    if ((bits & 4) != 0) skin.Uses(place, o, 1, m);
                 }
-        skin.Rim(rock, cell);
         return skin;
+    }
+
+    void Uses(int[] place, int o, int u, int v)
+    {
+        used.Add(place[o - u]);
+        used.Add(place[o - v]);
+        used.Add(place[o - u - v]);
     }
 
     static float Read(float[] solid, int m, float x, float y, float z)
@@ -107,43 +123,5 @@ public sealed class CaveSkinned
         return long_ > 1e-6f ? way / long_ : Vector3.up;
     }
 
-    void Rim(PassageRock rock, float cell)
-    {
-        var once = new Dictionary<(int, int), (int, int)>();
-        for (int t = 0; t < tris.Count; t += 3)
-            for (int e = 0; e < 3; e++)
-            {
-                int a = tris[t + e], b = tris[t + (e + 1) % 3];
-                var key = a < b ? (a, b) : (b, a);
-                if (!once.Remove(key)) once[key] = (a, b);
-            }
-        var under = new Dictionary<int, int>();
-        int Under(int i)
-        {
-            if (under.TryGetValue(i, out int u)) return u;
-            under[i] = u = at.Count;
-            var p = at[i];
-            at.Add(p - rock.Out(p.x, p.y, p.z, 0.09f) * (cell + 0.16f));
-            return u;
-        }
-        foreach (var (a, b) in once.Values)
-        {
-            int c = Under(a), d = Under(b);
-            tris.Add(b); tris.Add(a); tris.Add(c);
-            tris.Add(b); tris.Add(c); tris.Add(d);
-        }
-    }
-
     static Vector3 Corner(int c) => new(c & 1, c >> 1 & 1, c >> 2);
-
-    void Edge(int[] place, float here, float there, int o, int u, int v)
-    {
-        if (here > 0f == there > 0f) return;
-        int a = place[o], b = place[o - u], c = place[o - u - v], d = place[o - v];
-        if (a < 0 || b < 0 || c < 0 || d < 0) return;
-        if ((at[a] - at[c]).sqrMagnitude > (at[b] - at[d]).sqrMagnitude) (a, b, c, d) = (b, c, d, a);
-        if (here > 0f) (b, d) = (d, b);
-        tris.Add(a); tris.Add(c); tris.Add(b);
-        tris.Add(a); tris.Add(d); tris.Add(c);
-    }
 }
