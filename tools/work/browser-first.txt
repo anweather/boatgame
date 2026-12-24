@@ -15,8 +15,8 @@ goals 4.1
 ice 46.5
 islandmaker 15.5
 kit 8.4
-land 34.7
-landplan 25.8
+land 34.4
+landplan 25.6
 legend 36.9
 legendshown 52.8
 life 23.5

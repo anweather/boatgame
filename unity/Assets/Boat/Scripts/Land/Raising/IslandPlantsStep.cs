@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed partial class IslandPlantsStep : RaisingStep
@@ -6,6 +7,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
     public sealed partial class Made
     {
         public IslandPlantStand stand;
+        public IEnumerator arriving;
+        public readonly Dictionary<(int x, int z), object> trunkOwners = new();
     }
 
     public const string Stood = "IslandPlantsStep.Stand", Trunks = "IslandPlantsStep.Trunks";
@@ -25,16 +28,81 @@ public sealed partial class IslandPlantsStep : RaisingStep
         using (Cost.Of(Trunks))
         {
             SolidTrunks.Drop(plan, SolidIslandTrees);
-            foreach (var p in g.planting.pieces)
-            {
-                if (p.stem <= 0f) continue;
-                var foot = island.Centre + p.at;
-                SolidTrunks.Add(plan, SolidIslandTrees, foot, foot + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, p.kind.ToString());
-            }
+            if (g.trunksNear == null) Solid(island, plan, g.planting.pieces);
         }
         g.laid = null;
         g.planting = null;
     }
+
+    static void Solid(RaisedIsland island, object owner, List<PlantedPiece> pieces)
+    {
+        foreach (var p in pieces)
+        {
+            if (p.stem <= 0f) continue;
+            var foot = island.Centre + p.at;
+            SolidTrunks.Add(owner, SolidIslandTrees, foot, foot + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, NameOf(p.kind));
+        }
+    }
+
+    static readonly Dictionary<IslandPlant, string> names = new();
+
+    static string NameOf(IslandPlant kind) => names.TryGetValue(kind, out string name) ? name : names[kind] = kind.ToString();
+
+    readonly List<Vector2> eyes = new();
+
+    public override bool Busy(RaisedIsland island) => island.Of<Made>() is { lowNear: { } low, stand: not null } g && (low.Waiting || g.arriving != null);
+
+    public override void EveryFrame(Islands islands)
+    {
+        using var cost = Cost.Of("IslandPlantsStep.EveryFrame");
+        Islands.Eyes(eyes);
+        bool atOnce = !Application.isPlaying || GameClock.Scripted;
+        foreach (var island in islands.Raised)
+        {
+            var g = island.Of<Made>();
+            if (g.lowNear == null || island.root == null || island.raising != null) continue;
+            var eye = eyes[0] - island.plan.centre;
+            TrunksRound(island, g, eye);
+            if (g.stand == null) continue;
+            g.lowNear.Look(eye, atOnce);
+            while (g.lowNear.Left(out var at, out var gone))
+            {
+                g.stand.Take(gone.laid);
+                g.wood.Beside(at.x, at.z, null);
+            }
+            do
+            {
+                g.arriving ??= Arriving(g).GetEnumerator();
+                if (!g.arriving.MoveNext()) g.arriving = null;
+            }
+            while (atOnce && g.arriving != null);
+        }
+    }
+
+    static void TrunksRound(RaisedIsland island, Made g, Vector2 eye)
+    {
+        g.trunksNear.Look(eye, true);
+        while (g.trunksNear.Left(out var at, out _))
+            if (g.trunkOwners.Remove(at, out var owner)) SolidTrunks.Drop(owner, SolidIslandTrees);
+        while (g.trunksNear.Arrived(out var at, out var trunks))
+            if (trunks != null) Solid(island, g.trunkOwners[at] = new object(), trunks);
+    }
+
+    static IEnumerable Arriving(Made g)
+    {
+        while (g.lowNear.Arrived(out var at, out var made))
+        {
+            if (g.lowNear.Why is { } why) Debug.LogException(why);
+            if (made == null) continue;
+            foreach (var _ in IslandPlantStand.MeshesInParts(made.laid, ArrivingMs)) yield return null;
+            if (!g.lowNear.Holds(at)) continue;
+            g.stand.Put(made.laid);
+            g.wood.Beside(at.x, at.z, made.wood);
+            yield return null;
+        }
+    }
+
+    public const double ArrivingMs = 1.0;
 
     public static WoodVoices WoodNear(Islands islands, Vector2 xz, out RaisedIsland on)
     {
@@ -66,7 +134,12 @@ public sealed partial class IslandPlantsStep : RaisingStep
     {
         SolidTrunks.Drop(island.plan, SolidIslandTrees);
         var g = island.Of<Made>();
+        foreach (var owner in g.trunkOwners.Values) SolidTrunks.Drop(owner, SolidIslandTrees);
+        g.trunkOwners.Clear();
         g.stand?.Release();
         g.stand = null;
+        g.arriving = null;
+        g.lowNear = null;
+        g.trunksNear = null;
     }
 }

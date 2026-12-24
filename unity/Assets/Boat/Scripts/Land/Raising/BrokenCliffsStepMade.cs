@@ -286,6 +286,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
     }
 
+    public static void Seat(RaisedIsland island, List<PlantedPiece> low)
+    {
+        if (island.Of<Made>().rock is { } rock) Seat(low, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
     {
         if (things == null) return;

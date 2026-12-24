@@ -8,3 +8,5 @@ LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, 
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
+LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
+LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>

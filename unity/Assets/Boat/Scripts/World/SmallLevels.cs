@@ -11,6 +11,8 @@ public static class SmallLevels
     public const float LeastShare = 1e-5f, MostShare = 0.99f, Below = 0.999f;
     public static readonly float[] SizeClasses = { 1f, 2f, 4f };
 
+    public static float GroundNearTo(float half) => Mathf.Max(RocksNearTo, half);
+
     public static float LineOf(float size) => Mathf.Clamp(size * PerMetre, LeastLine, MostLine);
 
     public static int ClassOf(float size)

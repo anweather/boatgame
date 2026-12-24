@@ -54,4 +54,12 @@ public class IslandPlantShapesTests
             Assert.Less(to.low, to.far, kind.ToString());
         }
     }
+
+    [Test]
+    public void WhatIsSeenFartherThanTheSquaresIsLaidWithTheIsland()
+    {
+        foreach (string biome in PlantRules.Biomes)
+            foreach (var rule in PlantRules.Of(biome))
+                Assert.IsTrue(PlantSquares.Stands(rule) || IslandPlantShapes.LevelsOf(rule.kind).far <= PlantSquares.Near, $"{biome}: {rule.kind} is seen from {IslandPlantShapes.LevelsOf(rule.kind).far} m");
+    }
 }
