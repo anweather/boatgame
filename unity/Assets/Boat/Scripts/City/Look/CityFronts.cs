@@ -56,7 +56,7 @@ public sealed class CityFronts
         var across = new Vector2(dir.y, -dir.x);
         float half = CityPaving.QuayWide * 0.5f, deck = CityPaving.QuayDeck(on.sea);
         var kerb = on.Kind("quay kerb");
-        int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(from.x * 4f), Mathf.RoundToInt(from.y * 4f)) * 1e6f);
+        int seed = CityPieces.SeedAt(SeedFrom, from);
         if (kerb != null)
             for (int sd = -1; sd <= 1; sd += 2)
                 for (float t = QuayKerbFrom; t + Shortest < len; t += KerbLong + KerbGap)

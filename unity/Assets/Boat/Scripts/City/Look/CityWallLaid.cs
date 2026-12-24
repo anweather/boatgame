@@ -99,9 +99,18 @@ public sealed class CityWallLaid
     {
         var w = plan.wall;
         if (w == null || !w.Stands || w.style.kind != WallKind.Wall || !KitBuildings.Face(on.city).WallOfPieces) return;
+        Gates(w);
+        CoastalTowers(w);
+        Turrets(w);
+        Watchtowers(w);
+        foreach (var run in w.runs) Run(w, run);
+    }
+
+    void Gates(CityWall w)
+    {
         foreach (var g in w.gates)
         {
-            var recipe = BoneWall.Make("great jaw gate", BoneWall.GateFrontage(g.width), Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 31, Mathf.RoundToInt(g.at.x * 4f), Mathf.RoundToInt(g.at.y * 4f)) * 1e6f));
+            var recipe = BoneWall.Make("great jaw gate", BoneWall.GateFrontage(g.width), CityPieces.SeedAt(CityFronts.SeedFrom + 31, g.at));
             var along = g.along.normalized;
             var inward = Inward(w, g.at, new Vector2(along.y, -along.x));
             var through = Through(g.at);
@@ -109,9 +118,13 @@ public sealed class CityWallLaid
             WallPiece(recipe, g.at, inward, ground(g.at) - WallSink, false);
             wallGates++;
         }
+    }
+
+    void CoastalTowers(CityWall w)
+    {
         foreach (var tower in w.towers)
         {
-            var recipe = BoneWall.Make(BoneWall.TowerName, 0f, Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 32, Mathf.RoundToInt(tower.at.x * 4f), Mathf.RoundToInt(tower.at.y * 4f)) * 1e6f));
+            var recipe = BoneWall.Make(BoneWall.TowerName, 0f, CityPieces.SeedAt(CityFronts.SeedFrom + 32, tower.at));
             float foot = ground(tower.at);
             for (int k = 0; k < 16; k++)
             {
@@ -123,72 +136,86 @@ public sealed class CityWallLaid
             towers.Add((tower.at, tower.wide * 0.5f));
             wallTowers++;
         }
+    }
+
+    void Turrets(CityWall w)
+    {
         foreach (var turret in w.turrets)
         {
-            var recipe = BoneWall.Make(BoneWall.TurretName, 0f, Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 34, Mathf.RoundToInt(turret.at.x * 4f), Mathf.RoundToInt(turret.at.y * 4f)) * 1e6f));
+            var recipe = BoneWall.Make(BoneWall.TurretName, 0f, CityPieces.SeedAt(CityFronts.SeedFrom + 34, turret.at));
             var toLand = turret.facing.sqrMagnitude > 1e-6f ? -turret.facing.normalized : Vector2.up;
             WallPiece(recipe, turret.at, toLand, turret.foot - WallSink, false);
             towers.Add((turret.at, turret.wide * 0.5f));
             wallTurrets++;
         }
+    }
+
+    void Watchtowers(CityWall w)
+    {
         foreach (var watch in w.watchtowers)
         {
-            var recipe = BoneWall.Make(BoneWall.WatchtowerName, 0f, Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 35, Mathf.RoundToInt(watch.at.x * 4f), Mathf.RoundToInt(watch.at.y * 4f)) * 1e6f));
+            var recipe = BoneWall.Make(BoneWall.WatchtowerName, 0f, CityPieces.SeedAt(CityFronts.SeedFrom + 35, watch.at));
             var inward = watch.facing.sqrMagnitude > 1e-6f ? -watch.facing.normalized : Vector2.up;
             WallPiece(recipe, watch.at, inward, watch.foot - WallSink, false);
             towers.Add((watch.at, watch.wide * 0.5f));
             wallWatchtowers++;
         }
-        foreach (var run in w.runs)
+    }
+
+    void Run(CityWall w, CityWallRun run)
+    {
+        var line = new List<Vector2>(run.line);
+        if (run.closed && line.Count > 2) line.Add(line[0]);
+        if (line.Count < 2) return;
+        var along = new List<float> { 0f };
+        for (int i = 1; i < line.Count; i++) along.Add(along[i - 1] + (line[i] - line[i - 1]).magnitude);
+        float length = along[along.Count - 1], from = 0f, to = length;
+        foreach (var tower in w.towers)
         {
-            var line = new List<Vector2>(run.line);
-            if (run.closed && line.Count > 2) line.Add(line[0]);
-            if (line.Count < 2) continue;
-            var along = new List<float> { 0f };
-            for (int i = 1; i < line.Count; i++) along.Add(along[i - 1] + (line[i] - line[i - 1]).magnitude);
-            float length = along[along.Count - 1], from = 0f, to = length;
-            foreach (var tower in w.towers)
-            {
-                if (tower.run != run || tower.cliffTop) continue;
-                if (tower.atStart) from = tower.wide * 0.5f;
-                else to = length - tower.wide * 0.5f;
-            }
-            if (!run.closed)
-            {
-                if (from == 0f) from = CityWalls.AtATurret(w, line[0]) ? TurretOf(w, line[0]) : EndPier(w, line[0], line[1] - line[0]);
-                if (to == length) to = length - (CityWalls.AtATurret(w, line[line.Count - 1]) ? TurretOf(w, line[line.Count - 1]) : EndPier(w, line[line.Count - 1], line[line.Count - 2] - line[line.Count - 1]));
-            }
-            int n = Mathf.FloorToInt(length / WallStep);
-            var free = new bool[n];
-            for (int i = 0; i < n; i++)
-            {
-                float t = (i + 0.5f) * WallStep;
-                CityFronts.At(line, along, t, out var m, out _);
-                free[i] = t > from && t < to && !AtAGate(w, m) && !AtAWatchtower(w, m);
-            }
-            for (int a = 0; a < n;)
-            {
-                if (!free[a]) { a++; continue; }
-                int b = a;
-                while (b < n && free[b]) b++;
-                float t0 = Mathf.Max(from, a * WallStep), t1 = Mathf.Min(to, b == n ? length : b * WallStep);
-                int pieces = Mathf.Max(1, Mathf.CeilToInt((t1 - t0) / BoneWall.Stretch - 0.01f));
-                float each = (t1 - t0) / pieces;
-                for (int k = 0; k < pieces; k++)
-                {
-                    CityFronts.At(line, along, t0 + each * k, out var pa, out _);
-                    CityFronts.At(line, along, t0 + each * (k + 1), out var pb, out _);
-                    var chord = pb - pa;
-                    float run2 = chord.magnitude;
-                    if (run2 < WallShortest) continue;
-                    var dir = chord / run2;
-                    var mid = (pa + pb) * 0.5f;
-                    var front = Inward(w, mid, new Vector2(dir.y, -dir.x));
-                    if (Mathf.Abs(ground(pa) - ground(pb)) / run2 > WallSteepest) Stepped(pa, dir, run2, front);
-                    else Stretch(mid, front, run2, true);
-                }
-                a = b;
-            }
+            if (tower.run != run || tower.cliffTop) continue;
+            if (tower.atStart) from = tower.wide * 0.5f;
+            else to = length - tower.wide * 0.5f;
+        }
+        if (!run.closed)
+        {
+            if (from == 0f) from = CityWalls.AtATurret(w, line[0]) ? TurretOf(w, line[0]) : EndPier(w, line[0], line[1] - line[0]);
+            if (to == length) to = length - (CityWalls.AtATurret(w, line[line.Count - 1]) ? TurretOf(w, line[line.Count - 1]) : EndPier(w, line[line.Count - 1], line[line.Count - 2] - line[line.Count - 1]));
+        }
+        int n = Mathf.FloorToInt(length / WallStep);
+        var free = new bool[n];
+        for (int i = 0; i < n; i++)
+        {
+            float t = (i + 0.5f) * WallStep;
+            CityFronts.At(line, along, t, out var m, out _);
+            free[i] = t > from && t < to && !AtAGate(w, m) && !AtAWatchtower(w, m);
+        }
+        for (int a = 0; a < n;)
+        {
+            if (!free[a]) { a++; continue; }
+            int b = a;
+            while (b < n && free[b]) b++;
+            float t0 = Mathf.Max(from, a * WallStep), t1 = Mathf.Min(to, b == n ? length : b * WallStep);
+            Stretches(w, line, along, t0, t1);
+            a = b;
+        }
+    }
+
+    void Stretches(CityWall w, List<Vector2> line, List<float> along, float t0, float t1)
+    {
+        int pieces = Mathf.Max(1, Mathf.CeilToInt((t1 - t0) / BoneWall.Stretch - 0.01f));
+        float each = (t1 - t0) / pieces;
+        for (int k = 0; k < pieces; k++)
+        {
+            CityFronts.At(line, along, t0 + each * k, out var pa, out _);
+            CityFronts.At(line, along, t0 + each * (k + 1), out var pb, out _);
+            var chord = pb - pa;
+            float run2 = chord.magnitude;
+            if (run2 < WallShortest) continue;
+            var dir = chord / run2;
+            var mid = (pa + pb) * 0.5f;
+            var front = Inward(w, mid, new Vector2(dir.y, -dir.x));
+            if (Mathf.Abs(ground(pa) - ground(pb)) / run2 > WallSteepest) Stepped(pa, dir, run2, front);
+            else Stretch(mid, front, run2, true);
         }
     }
 
@@ -210,7 +237,7 @@ public sealed class CityWallLaid
     {
         var dir = toRun.normalized;
         var at = end + dir * (BoneWall.PierWide * 0.5f);
-        var recipe = BoneWall.Make(BoneWall.EndPierName, 0f, Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 33, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f)) * 1e6f));
+        var recipe = BoneWall.Make(BoneWall.EndPierName, 0f, CityPieces.SeedAt(CityFronts.SeedFrom + 33, at));
         var front = Inward(w, at, new Vector2(dir.y, -dir.x));
         float foot = Mathf.Min(ground(at), Mathf.Min(ground(end), ground(end + dir * BoneWall.PierWide)));
         WallPiece(recipe, at, front, foot - WallSink, false);
@@ -223,7 +250,7 @@ public sealed class CityWallLaid
 
     void Stretch(Vector2 mid, Vector2 front, float run, bool follow, float y = float.NaN)
     {
-        int seed = Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 30, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
+        int seed = CityPieces.SeedAt(CityFronts.SeedFrom + 30, mid);
         var recipe = BoneWall.Make("rib wall", run, seed);
         WallPiece(recipe, mid, front, float.IsNaN(y) ? ground(mid) : y, follow);
         wallMetres += run;

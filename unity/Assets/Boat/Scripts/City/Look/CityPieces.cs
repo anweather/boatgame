@@ -64,6 +64,8 @@ public sealed class CityPieces
         return half;
     }
 
+    public static int SeedAt(int salt, Vector2 at) => Mathf.FloorToInt(Seeded.Unit(salt, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f)) * 1e6f);
+
     public KitType Kind(string name)
     {
         foreach (var k in kinds) if (k.name == name) return k;

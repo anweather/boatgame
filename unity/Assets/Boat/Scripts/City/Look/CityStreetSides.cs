@@ -141,23 +141,35 @@ public sealed class CityStreetSides
             var inside = edge - outward * CityFronts.KerbIn;
             water[i] = s.rank == RoadRank.Major && !housed[i] && ground(edge + outward * (Off + 0.8f)) < sea + CityFronts.OnLand && ground(inside) >= sea + CityFronts.OnLand && !on.taken.Near(inside, CityFronts.Taken) && (plan.marketRadius <= 0f || (inside - plan.market).magnitude > plan.marketRadius + MarketOff);
         }
-        for (int a0 = 0; a0 < n;)
+        Kerbs(s, sd, line, along, water);
+        Rows(s, sd, line, along, free, housed, houses);
+    }
+
+    void Kerbs(CityStreet s, int sd, List<Vector2> line, List<float> along, bool[] water)
+    {
+        int n = water.Length;
+        for (int a = 0; a < n;)
         {
-            if (!water[a0]) { a0++; continue; }
-            int b0 = a0;
-            while (b0 < n && water[b0]) b0++;
-            for (float t = a0 * Step + Apart; t + CityFronts.Shortest < b0 * Step; t += CityFronts.KerbLong + CityFronts.KerbGap)
+            if (!water[a]) { a++; continue; }
+            int b = a;
+            while (b < n && water[b]) b++;
+            for (float t = a * Step + Apart; t + CityFronts.Shortest < b * Step; t += CityFronts.KerbLong + CityFronts.KerbGap)
             {
-                float len = Mathf.Min(CityFronts.KerbLong, b0 * Step - t);
+                float len = Mathf.Min(CityFronts.KerbLong, b * Step - t);
                 CityFronts.At(line, along, t, out var ka, out var da);
                 CityFronts.At(line, along, t + len, out var kb, out var db);
                 var pa = ka + new Vector2(-da.y, da.x) * (sd * (s.way.halfWidth - CityFronts.KerbIn));
                 var pb = kb + new Vector2(-db.y, db.x) * (sd * (s.way.halfWidth - CityFronts.KerbIn));
                 var kerb = on.Kind("quay kerb");
-                if (kerb != null) on.Place(kerb, pa, pb, (new Vector2(da.y, -da.x) + new Vector2(db.y, -db.x)) * sd, float.NaN, Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom, Mathf.RoundToInt(pa.x * 4f), Mathf.RoundToInt(pa.y * 4f)) * 1e6f));
+                if (kerb != null) on.Place(kerb, pa, pb, (new Vector2(da.y, -da.x) + new Vector2(db.y, -db.x)) * sd, float.NaN, CityPieces.SeedAt(CityFronts.SeedFrom, pa));
             }
-            a0 = b0;
+            a = b;
         }
+    }
+
+    void Rows(CityStreet s, int sd, List<Vector2> line, List<float> along, bool[] free, bool[] housed, bool houses)
+    {
+        int n = free.Length;
         int a = 0;
         while (a < n)
         {

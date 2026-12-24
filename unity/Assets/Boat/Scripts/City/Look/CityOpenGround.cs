@@ -105,67 +105,97 @@ public sealed class CityOpenGround
             }
             if (KitBuildings.Face(city).Play.Count > 0) Green(a);
         }
-        foreach (var p in plan.open)
+        foreach (var p in plan.open) Plot(p);
+    }
+
+    void Plot(CityPlot p)
+    {
+        string use = p.use ?? Yard;
+        uses.TryGetValue(use, out int n);
+        uses[use] = n + 1;
+        var l = new OpenPlot(p);
+        if (use == Garden) GardenPatch(l);
+        else if (use == MiddenUse) Heaps(l);
+        else if (use == KelpGround) KelpRacks(l);
+        else
         {
-            string use = p.use ?? Yard;
-            uses.TryGetValue(use, out int n);
-            uses[use] = n + 1;
-            var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
-            var side = new Vector2(front.y, -front.x);
-            int seed = Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 21, Mathf.RoundToInt(p.at.x * 4f), Mathf.RoundToInt(p.at.y * 4f)) * 1e6f);
-            float u = Seeded.Unit(seed, 1), hand = u < 0.5f ? 1f : -1f, w = p.width, d = p.depth;
-            var back = p.at - front * (d * 0.5f);
-            Vector2 At(float x, float z) => p.at + side * (x * w * 0.5f) - front * (z * d * 0.5f);
-            if (use == Garden)
+            LineAndChest(l, use);
+            if (use == Yard) YardFence(l);
+        }
+    }
+
+    readonly struct OpenPlot
+    {
+        public readonly Vector2 at, front, side;
+        public readonly int seed;
+        public readonly float unit, hand, wide, deep;
+
+        public OpenPlot(CityPlot p)
+        {
+            at = p.at;
+            front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
+            side = new Vector2(front.y, -front.x);
+            seed = CityPieces.SeedAt(CityFronts.SeedFrom + 21, p.at);
+            unit = Seeded.Unit(seed, 1);
+            hand = unit < 0.5f ? 1f : -1f;
+            (wide, deep) = (p.width, p.depth);
+        }
+
+        public Vector2 At(float x, float z) => at + side * (x * wide * 0.5f) - front * (z * deep * 0.5f);
+    }
+
+    void GardenPatch(OpenPlot l)
+    {
+        for (float z = -l.deep * 0.5f + OpenIn + 0.5f; z <= l.deep * 0.5f - OpenIn; z += RyeRows)
+            for (float x = -l.wide * 0.5f + OpenIn + 0.3f; x <= l.wide * 0.5f - OpenIn; x += RyeApart)
             {
-                for (float z = -d * 0.5f + OpenIn + 0.5f; z <= d * 0.5f - OpenIn; z += RyeRows)
-                    for (float x = -w * 0.5f + OpenIn + 0.3f; x <= w * 0.5f - OpenIn; x += RyeApart)
-                    {
-                        int k = Mathf.RoundToInt(z * 10f) * 31 + Mathf.RoundToInt(x * 10f);
-                        if (Seeded.Unit(seed, 100 + k) < 0.15f) continue;
-                        on.Stand(KitBuildings.Front(city, on.Kind("rye tuft"), 0.6f, seed + k), p.at + side * x - front * z, front, false);
-                        openThings++;
-                    }
+                int k = Mathf.RoundToInt(z * 10f) * 31 + Mathf.RoundToInt(x * 10f);
+                if (Seeded.Unit(l.seed, 100 + k) < 0.15f) continue;
+                on.Stand(KitBuildings.Front(city, on.Kind("rye tuft"), 0.6f, l.seed + k), l.at + l.side * x - l.front * z, l.front, false);
+                openThings++;
             }
-            else if (use == MiddenUse)
-            {
-                int heaps = 2 + (u < 0.4f ? 1 : 0);
-                var kind = on.Kind("midden");
-                for (int i = 0; i < heaps; i++)
-                {
-                    float x = Mathf.Lerp(-0.5f, 0.5f, (i + 0.5f) / heaps) * hand, z = Mathf.Lerp(-0.2f, 0.5f, Seeded.Unit(seed, 10 + i));
-                    var turn = Quaternion.Euler(0f, Seeded.Unit(seed, 20 + i) * 60f - 30f, 0f) * new Vector3(front.x, 0f, front.y);
-                    on.Stand(KitBuildings.Front(city, kind, kind.frontage * Mathf.Lerp(0.8f, 1.3f, Seeded.Unit(seed, 30 + i)), seed + i), At(x, z), new Vector2(turn.x, turn.z).normalized);
-                    openThings++;
-                }
-            }
-            else if (use == KelpGround)
-            {
-                var kind = on.Kind("kelp rack");
-                for (float z = -d * 0.5f + 1.5f; z <= d * 0.5f - 1f; z += kind.depth + 1.4f)
-                {
-                    on.Stand(KitBuildings.Front(city, kind, Mathf.Min(kind.frontage, w - 1f), seed + Mathf.RoundToInt(z * 10f)), p.at - front * z, front);
-                    openThings++;
-                }
-            }
-            else
-            {
-                var line = on.Kind("drying line");
-                on.Stand(KitBuildings.Front(city, line, Mathf.Min(line.frontage, w - 1.2f), seed + 3), back + front * 1.2f, front);
-                on.Stand(KitBuildings.Furniture(city, "baleen chest"), At(0.55f * hand, 0.35f), side * hand);
-                on.Stand(KitBuildings.Furniture(city, use == Hauled ? "harpoon rack" : "vertebra stool"), At(0.5f * hand, -0.1f), side * hand);
-                openThings += 3;
-                if (use == Yard)
-                {
-                    var fence = on.Kind("rib fence");
-                    foreach (float sd in new[] { -1f, 1f })
-                    {
-                        var pa = p.at + side * (sd * (w * 0.5f - 0.3f)) + front * (d * 0.5f - 0.6f);
-                        var pb = p.at + side * (sd * (w * 0.5f - 0.3f)) - front * (d * 0.5f - 0.4f);
-                        if (on.Place(fence, pa, pb, -side * sd, float.NaN, seed + 40 + (int)sd)) openThings++;
-                    }
-                }
-            }
+    }
+
+    void Heaps(OpenPlot l)
+    {
+        int heaps = 2 + (l.unit < 0.4f ? 1 : 0);
+        var kind = on.Kind("midden");
+        for (int i = 0; i < heaps; i++)
+        {
+            float x = Mathf.Lerp(-0.5f, 0.5f, (i + 0.5f) / heaps) * l.hand, z = Mathf.Lerp(-0.2f, 0.5f, Seeded.Unit(l.seed, 10 + i));
+            var turn = Quaternion.Euler(0f, Seeded.Unit(l.seed, 20 + i) * 60f - 30f, 0f) * new Vector3(l.front.x, 0f, l.front.y);
+            on.Stand(KitBuildings.Front(city, kind, kind.frontage * Mathf.Lerp(0.8f, 1.3f, Seeded.Unit(l.seed, 30 + i)), l.seed + i), l.At(x, z), new Vector2(turn.x, turn.z).normalized);
+            openThings++;
+        }
+    }
+
+    void KelpRacks(OpenPlot l)
+    {
+        var kind = on.Kind("kelp rack");
+        for (float z = -l.deep * 0.5f + 1.5f; z <= l.deep * 0.5f - 1f; z += kind.depth + 1.4f)
+        {
+            on.Stand(KitBuildings.Front(city, kind, Mathf.Min(kind.frontage, l.wide - 1f), l.seed + Mathf.RoundToInt(z * 10f)), l.at - l.front * z, l.front);
+            openThings++;
+        }
+    }
+
+    void LineAndChest(OpenPlot l, string use)
+    {
+        var line = on.Kind("drying line");
+        on.Stand(KitBuildings.Front(city, line, Mathf.Min(line.frontage, l.wide - 1.2f), l.seed + 3), l.at - l.front * (l.deep * 0.5f) + l.front * 1.2f, l.front);
+        on.Stand(KitBuildings.Furniture(city, "baleen chest"), l.At(0.55f * l.hand, 0.35f), l.side * l.hand);
+        on.Stand(KitBuildings.Furniture(city, use == Hauled ? "harpoon rack" : "vertebra stool"), l.At(0.5f * l.hand, -0.1f), l.side * l.hand);
+        openThings += 3;
+    }
+
+    void YardFence(OpenPlot l)
+    {
+        var fence = on.Kind("rib fence");
+        foreach (float sd in new[] { -1f, 1f })
+        {
+            var pa = l.at + l.side * (sd * (l.wide * 0.5f - 0.3f)) + l.front * (l.deep * 0.5f - 0.6f);
+            var pb = l.at + l.side * (sd * (l.wide * 0.5f - 0.3f)) - l.front * (l.deep * 0.5f - 0.4f);
+            if (on.Place(fence, pa, pb, -l.side * sd, float.NaN, l.seed + 40 + (int)sd)) openThings++;
         }
     }
 
@@ -177,7 +207,7 @@ public sealed class CityOpenGround
         var front = a.front.normalized;
         var side = new Vector2(front.y, -front.x);
         float hw = a.width * 0.5f - GreenIn, hd = a.depth * 0.5f - GreenIn;
-        int seed = Mathf.FloorToInt(Seeded.Unit(CityFronts.SeedFrom + 61, Mathf.RoundToInt(a.at.x * 4f), Mathf.RoundToInt(a.at.y * 4f)) * 1e6f);
+        int seed = CityPieces.SeedAt(CityFronts.SeedFrom + 61, a.at);
         Vector2 At(float x, float z) => a.at + side * x + front * z;
         var fence = on.Kind("rib fence");
         if (fence != null)
