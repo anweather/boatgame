@@ -1,5 +1,5 @@
 // What a town sounds like to whoever walks in it: which of its sounds can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each (the game's own TownHearing.cs, out of rules.js), then played through the browser's own sound. It begins with the click that chooses a place, reads the walk page's own town and hour (window.walk), and lays one small button to be quiet beside the hour's. A town without a sound file is silent.
-import { airAt, boardsUnder, reachOf } from './wind.js';
+import { airAt, boardsUnder, learns, reachOf } from './wind.js';
 import { TownHearing$, TownNow$, TownShape$, TownShape_Room$, TownSounds$, TownSounds_Clip$, TownSounds_Sound$ } from './rules.js';
 
 export const Every = 0.1, { Luck: unit, ShareAt: shareAt, Cutoff: cutoffOf } = TownHearing$;
@@ -234,7 +234,8 @@ function listens() {
     if (context.currentTime < next && next - context.currentTime < 1) return;
     next = context.currentTime + Every;
     const ear = [at[0], at[1] + 1.6, at[2]], clock = Date.now() / 1000 % 86400, hour = hourOf(t);
-    ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, (town.reach ??= reachOf(w.solid)), hour, clock) : {}), clock, hour, wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
+    if (ears.town.wind) learns((town.reach ??= reachOf(w.solid)), w.solid, w.drawn, at);
+    ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, town.reach, hour, clock) : {}), clock, hour, wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
   };
   round();
   window.townSound = { get ears() { return ears; }, get context() { return context; } };

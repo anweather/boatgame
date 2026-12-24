@@ -45,6 +45,7 @@ the mountain, and the plank street lies in the lee.
 
 1. **The hanging side is laid already:** `tools/walk-page/heard/peak-hanging.json` and its page files, at that quarter's own points
    (`tools/peak-by-ear/spots-hanging.json`). Merge, and the walking page plays it; wind and hollow boards are read from the drawn triangles (`page/wind.js`).
+   Tried on that quarter as of f295e8b66, a share of the open wind in the evening: the hung row 0.08, the plank street 0.11, the market 0.50, the Lip 0.78, the reader's bridge 0.92.
 2. **When things move, or for the crown:** copy a spots file, give each name your points and your own `key`, `rises` (what to add to the list's heights, which count from
    2,200 m) and `from` (the hour, and the bearing the wind comes from), then `node tools/peak-by-ear/lay.mjs <file>`. A name you leave out is silent, and said.
 3. **The clips:** `python3 tools/sound/peak.py fetch <recordings>`, `python3 tools/sound/peak.py make <recordings> <wavs>`, then

@@ -1548,7 +1548,7 @@ let _45=new _r().$new(0.12999999523162842,0.17000000178813934);
 let _46=[1,0.8500000238418579,0.699999988079071];
 export const Murmur$={Salt:5303,Syllables:_1a,Beats:_15,Seconds:_17};
 export const TownHearing$={Most:12,Salted:97,Luck:_23,ShareAt:_28,Along:_1q,Fall:_1y,Cutoff:_1v,CapOver:_1s,OffLine:_25,WindAt:_2b,Strokes:_29,Heard:_22};
-export const WindByShape$={At:_3c};
+export const WindByShape$={Lee:45,At:_3c};
 export const TownShape_Room$={make:(...a)=>new _k().$new(...a),fresh:()=>new _k()};
 export const SittingAsks$={fresh:()=>new _e()};
 export const SitTogether$={make:(...a)=>new _d().$new(...a),fresh:()=>new _d()};

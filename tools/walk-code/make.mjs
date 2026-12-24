@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 export const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), out = join(here, 'out'), kept = join(root, 'tools/walk-page/page/rules.js');
 export const Asked = [
-  'Murmur:Beats,Seconds,Syllables,Salt', 'TownHearing:Heard,Strokes,ShareAt,Fall,Cutoff,Luck,CapOver,OffLine,WindAt,Along,Most,Salted', 'WindByShape:At', 'WindStood:speed,open,squeezed,over', 'TownShape+Room:Holds,new5',
+  'Murmur:Beats,Seconds,Syllables,Salt', 'TownHearing:Heard,Strokes,ShareAt,Fall,Cutoff,Luck,CapOver,OffLine,WindAt,Along,Most,Salted', 'WindByShape:At,Lee', 'WindStood:speed,open,squeezed,over', 'TownShape+Room:Holds,new5',
   'SittingAsks:Answers,Rouses,Step,Asks,Roused', 'SitTogether:new0,Seats,StepAshore,passing', 'PassingTime:Pace,FastestByDefault', 'SitAsked:Answered,WalkWaits,Step,Now,About,Much,Told', 'SitAsked+Mate:id,asks,told', 'SitWords:SitsDown,GotUp,LookedUp,StillUp,WasAsked,Nobody,Code,Asks,Told,Roused',
   'WordsLaid:Several,CapitalAt,Lasts,Darkest,Against,LightOf,Sizes,Contrast,LineHigh,CapitalLeast,CapitalMost', 'WordsLaid+Line:words', 'WordsRoom:PlaceLine,Hang,Sides,block,side,em,Face,FaceMore', 'WordsView:Box,new6', 'WordsBox:In,Over', 'PersonTurns:Soft', 'FaceNear', 'SolidWalk:Stand,Step,Given,FaceKept', 'WalkedLine:At', 'FolkManners:GoesOn,GivesTo,Clears,Gives,Back', 'UnityEngine.Color:r', 'UnityEngine.Vector3:x,new3',
   'RopeBridge:Until,Place,Over,Holds,KeptBetweenTheRopes,Pose,new3', 'BridgeCrew:Begin,Take,End,loads,new0',

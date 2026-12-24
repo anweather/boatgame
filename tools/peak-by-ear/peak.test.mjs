@@ -44,10 +44,8 @@ test('the shape alone says the wind and which boards are hollow', () => {
 });
 
 test('a place drawn in triangles tells the same by its own solid', () => {
-  const laidBoards = { between: (a, b) => [[4.8, 5], [-9e9, -200]].some(([lo, hi]) => (Math.min(a[1], b[1]) < lo && Math.max(a[1], b[1]) > lo) || (Math.min(a[1], b[1]) < hi && Math.max(a[1], b[1]) > hi)) };
-  assert.equal(boardsUnder(laidBoards, [0, 5, 0]), 'hollow');
-  assert.equal(boardsUnder({ between: (a, b) => b[1] < 4.9 && a[1] > 4.9 && a[1] > 4.999 }, [0, 5, 0]), 'tuff');
-  assert.equal(boardsUnder({ between: () => true }, [0, 5, 0]), 'boards');
+  const faces = (...high) => ({ between: (a, b) => high.some((y) => b[1] < y && y < a[1]) }), under = (...high) => boardsUnder(faces(...high), [0, 5, 0]);
+  assert.deepEqual([under(5, 4.8), under(5), under(5, 4.8, 3), under(-200)], ['hollow', 'tuff', 'boards', 'hollow']);
   const wall = reachOf({ between: (a, b) => a[0] > -10 && b[0] <= -10 });
   assert.ok(Math.abs(wall([0, 0, 0], [-1, 0, 0], 45) - 10) < 2 && wall([0, 0, 0], [1, 0, 0], 45) === 45);
 });
