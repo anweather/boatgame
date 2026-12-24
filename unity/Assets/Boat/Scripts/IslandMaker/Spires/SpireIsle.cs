@@ -66,6 +66,10 @@ public sealed class SpireIsle
         way = SpireWay.Of(this, rope);
     }
 
+    public const float RaftOut = 30f;
+
+    public Vector2 RaftLies => landing + IslandShape.Compass(landingBearing) * RaftOut;
+
     public Spire Tallest => spires.OrderByDescending(s => s.top).First();
 
     float Noise(float x, float y, float z, int salt) => PeakRock.Noise(x + noiseAt.x, y, z + noiseAt.y, salt);
@@ -207,16 +211,15 @@ public sealed class SpireIsle
                 tried.Add((U(k + 2) + 0.35f * crested + 0.3f * Noise(s / (0.3f * reach), row * 3f, 5f, 209) + 0.55f * heavier * s / reach, p, stand, k));
             }
         tried.Sort((a, b) => b.key.CompareTo(a.key));
-        int crest = numbers.crest, wood = numbers.wood, sea = numbers.sea;
+        var left = new[] { numbers.crest, numbers.wood, numbers.sea };
         foreach (var t in tried)
         {
-            ref int left = ref t.stand == SpireStand.Crest ? ref crest : ref t.stand == SpireStand.Wood ? ref wood : ref sea;
-            if (left <= 0) continue;
+            if (left[(int)t.stand] <= 0) continue;
             float land = Mathf.Max(Land(t.at), 0f), tall = U(t.k + 3);
             float high = peak * (t.stand == SpireStand.Crest ? Mathf.Lerp(numbers.least, 0.5f, Mathf.Pow(tall, 1.4f)) : t.stand == SpireStand.Wood ? Mathf.Lerp(0.07f, 0.24f, Mathf.Pow(tall, 2f)) : Mathf.Lerp(0.05f, 0.17f, tall));
             high = Mathf.Min(Mathf.Max(high, LeastSpire * (1f + 0.5f * U(t.k + 6))), 0.9f * peak - land);
             if (high < LeastSpire || !Raise(t.stand, t.at, 0f, high, Mathf.Lerp(LeastRatio, numbers.slimmest, U(t.k + 4)), t.k + 5)) continue;
-            left--;
+            left[(int)t.stand]--;
         }
     }
 

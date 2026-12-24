@@ -43,7 +43,7 @@ public class SpireWalkTests
         TestContext.Out?.WriteLine($"{size} {seed}: {way.length:0} m of way, up to {way.line.Max(p => p.y):0} m, the saddle {way.Saddle.y:0} m at {way.saddleAt * SpireWay.Apart:0} m of it, steepest {steep:0.00}, rope {(isle.rope == null ? "none" : $"{isle.rope.Flat.magnitude:0} m, {isle.rope.far.y - isle.Land(new Vector2(isle.rope.far.x, isle.rope.far.z)):0} m over the ground, {(new Vector2(isle.rope.near.x, isle.rope.near.z) - new Vector2(way.Saddle.x, way.Saddle.z)).magnitude:0} m from the saddle")}");
         Assert.LessOrEqual(steep, SpireWay.Steepest + 0.01f);
         var walk = WalkerReach.Of(p => Walked(isle, rock, p), isle.half, new List<Vector2> { isle.landing }, seed);
-        foreach (var (at, what) in new[] { (way.Saddle, "the saddle"), (way.Top, "the end") })
+        foreach (var (at, what) in new[] { (way.line[way.browAt], "the brow over the raft"), (way.Saddle, "the saddle"), (way.Top, "the end") })
             Assert.AreEqual(WalkerReach.Reached, walk.state[walk.CellOf(new Vector2(at.x, at.z))], what);
     }
 

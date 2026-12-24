@@ -252,28 +252,14 @@ public sealed class SpiresDrawn
         if (where > -2.5f)
         {
             var raft = RaftAt();
-            var saddle = new Vector2(isle.way.Saddle.x, isle.way.Saddle.z);
-            var best = (open: -1, eye: Up(saddle));
-            for (int k = 0; k < 400; k++)
-            {
-                var p = saddle + IslandShape.Compass(29f * k) * (0.2f * k);
-                var eye = Up(p);
-                int open = 0;
-                for (int s = 1; s < 60; s++)
-                {
-                    var on = Vector3.Lerp(eye, raft + Vector3.up * 3f, s / 60f);
-                    if (High(on.x, on.z) + Wood(new Vector2(on.x, on.z), High(on.x, on.z)) * (s > 3 ? 14f : 0f) < on.y && isle.Rock(on) < 0f) open++;
-                }
-                if (open > best.open && isle.Rock(eye) < -1f) best = (open, eye);
-            }
-            Console.WriteLine($"looking down on the raft from {best.eye}, {best.open} of 59 open");
-            return (best.eye, raft);
+            var brow = Up(isle.way.browAt < 0 ? new Vector2(isle.way.Top.x, isle.way.Top.z) : isle.way.Brow(isle));
+            return (brow, raft + Vector3.up * 0.12f * (brow - raft).magnitude);
         }
         if (where > -3.5f) return (Up(stone - toward * 4.2f), Up(stone + toward * 30f) + Vector3.down * 4f);
         var end = new Vector2(isle.way.Top.x, isle.way.Top.z);
         if (isle.rope == null) return (Up(end), new Vector3(isle.Tallest.blades[0].heart.x, isle.Tallest.top * 0.5f, isle.Tallest.blades[0].heart.y));
         var beside = new Vector2(isle.rope.Flat.y, -isle.rope.Flat.x).normalized;
-        return (Up(end - isle.rope.Flat.normalized * 2f + beside * 9f), isle.rope.At(0.62f));
+        return (Up(end - isle.rope.Flat.normalized * 2f + beside * 34f), isle.rope.At(0.62f));
     }
 
     public static int Write(string folder, SpireSize size, int seed, float x, float z, Vector3 eye, bool night = false)

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class SpireFinds
 {
     public const string Fire = "an old fire ring", Pointer = "the stone that points", Rope = "the rope between two needles", Nest = "the nest with the spar", Tied = "a stone tied with a rag";
-    public const float SlabLong = 1.5f, SlabWide = 0.85f, SlabHigh = 0.46f, RopeThick = 0.05f, NestWide = 2.1f, SparLong = 9.5f, HandHigh = 1.1f, ClearRound = 9f, GapHalf = 5f, GapWidens = 0.07f, GapLongest = 190f, Crowns = 22f, LampOver = 2.6f, LampClear = 4000f;
+    public const float SlabLong = 1.5f, SlabWide = 0.85f, SlabHigh = 0.46f, RopeThick = 0.05f, NestWide = 2.1f, SparLong = 9.5f, HandHigh = 1.1f, ClearRound = 9f, GapHalf = 5f, GapWidens = 0.1f, GapLongest = 190f, Crowns = 22f, LampOver = 2.6f, LampClear = 4000f;
     static readonly string[] Rags = { CityLooks.FlameDeep, CityLooks.Linen, CityLooks.FlaxBlue };
 
     public static Vector2 StoneAt(SpireIsle isle)
@@ -41,15 +41,24 @@ public static class SpireFinds
         return true;
     }
 
+    static System.Collections.Generic.IEnumerable<(Vector2 at, float reach)> Gap(SpireIsle isle, Vector2 from, Vector2 way, float falls)
+    {
+        float eye = isle.Land(from) + 1.65f;
+        for (float d = 4f; d < GapLongest; d += 5f)
+            if (isle.Land(from + way * d) + Crowns > eye - 1f - falls * d) yield return (from + way * d, GapHalf + GapWidens * d);
+    }
+
     public static System.Collections.Generic.IEnumerable<(Vector2 at, float reach)> Felled(SpireIsle isle, float toward)
     {
         var stone = StoneAt(isle);
         yield return (stone, ClearRound);
         yield return (Flat(isle.way.Top), ClearRound);
-        var way = IslandShape.Compass(toward);
-        float eye = isle.Land(stone) + 1.65f;
-        for (float d = ClearRound; d < GapLongest; d += 5f)
-            if (isle.Land(stone + way * d) + Crowns > eye - 1f) yield return (stone + way * d, GapHalf + GapWidens * d);
+        foreach (var f in Gap(isle, stone, IslandShape.Compass(toward), 0f)) yield return f;
+        if (isle.way.browAt < 0) yield break;
+        var brow = isle.way.Brow(isle);
+        var down = isle.RaftLies - brow;
+        yield return (brow, 4f);
+        foreach (var f in Gap(isle, brow, down.normalized, isle.Land(brow) / down.magnitude)) yield return f;
     }
 
     public static SettlementPlan Of(SpireIsle isle, float toward, Func<Vector2, float> height)

@@ -354,9 +354,6 @@ IslandMaker/NewHome.cs
 IslandMaker/NewHomeSearch.cs
 IslandMaker/ShipAccess.cs
 IslandMaker/SitePlanner.cs
-IslandMaker/Spires/SpireIsle.cs
-IslandMaker/Spires/SpireLand.cs
-IslandMaker/Spires/SpirePlaces.cs
 IslandMaker/Spires/SpireSwitch.cs
 IslandMaker/SquareStairs.cs
 IslandMaker/StairBed.cs

@@ -19,6 +19,23 @@ public class SpireFindsTests
     }
 
     [Test]
+    public void OnTheWayThereIsAPlaceFromWhichOneSeesOnesOwnRaft([Values(SpireSize.Small, SpireSize.Middle)] SpireSize size, [Values(1, 7, 406, 90210)] int seed)
+    {
+        var isle = new SpireIsle(seed, size);
+        Assert.GreaterOrEqual(isle.way.browAt, 0, "no such place");
+        var brow = isle.way.Brow(isle);
+        Vector3 eye = new(brow.x, isle.Land(brow) + 1.65f, brow.y), raft = new(isle.RaftLies.x, 1f, isle.RaftLies.y);
+        for (int k = 1; k < 200; k++)
+        {
+            var p = Vector3.Lerp(eye, raft, k / 200f);
+            Assert.Less(isle.Land(new Vector2(p.x, p.z)), p.y, $"the land hides it, {k / 2}% of the way");
+            Assert.Less(isle.Rock(p), 0f, "a needle hides it");
+        }
+        Assert.Greater(eye.y, 15f);
+        TestContext.Out?.WriteLine($"{size} {seed}: from {eye.y:0} m, {(eye - raft).magnitude:0} m from the raft, {isle.way.browAt * SpireWay.Apart:0} m up the way of {isle.way.length:0}");
+    }
+
+    [Test]
     public void TheNestLiesOnTheFarNeedlesBrokenTop([Values(1, 7, 406, 90210)] int seed)
     {
         var isle = new SpireIsle(seed, SpireSize.Middle);

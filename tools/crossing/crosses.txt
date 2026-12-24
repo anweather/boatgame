@@ -831,7 +831,14 @@ IslandMaker/Sights.cs
 IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
 IslandMaker/Spires/SpireBlade.cs
+IslandMaker/Spires/SpireFinds.cs
+IslandMaker/Spires/SpireIsle.cs
+IslandMaker/Spires/SpireLand.cs
+IslandMaker/Spires/SpirePlaces.cs
+IslandMaker/Spires/SpireRope.cs
+IslandMaker/Spires/SpireSearch.cs
 IslandMaker/Spires/SpireSizes.cs
+IslandMaker/Spires/SpireWay.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
@@ -1518,6 +1525,7 @@ Sky/SunsDisc.cs
 Sky/SunsetBlue.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
+Sky/WindRound.cs
 Sky/WindShadow.cs
 Sky/WorldRadius.cs
 Sound/AskedRecipes.cs
@@ -1541,6 +1549,7 @@ Sound/EchoBack.cs
 Sound/Echoes.cs
 Sound/EndlessRun.cs
 Sound/Farness.cs
+Sound/GapRecipes.cs
 Sound/Groves.cs
 Sound/HandStuffs.cs
 Sound/HeldSamples.cs
