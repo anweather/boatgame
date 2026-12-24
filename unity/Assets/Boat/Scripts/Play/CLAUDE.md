@@ -755,6 +755,12 @@ filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI
 On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
 as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
+**The next step for middle detail, measured and not taken yet (2026-12-24, the build of 0a916079a, RTX 4080 SUPER, 2560x1440, the card's milliseconds a picture at a fair sea):** four
+samples and the full clouds 7.7; the edge filter and the light clouds at the same whole size 3.1; at 67% 2.5; 0.0.13 took 2.9. So on a strong card it is the samples and the full
+clouds that cost, and the picture's size hardly. The edge filter and the light clouds for every card at middle, whole size, and the samples and the full clouds for high, would bring middle
+to what 0.0.13 cost with nothing smaller; what one sees of it is to be judged beside each other at full size first. At frames this short the card's number holds some waiting for the
+processor's draws; compare only runs of the same views, and none beside a page that draws in a browser (it took 15 to 28% of the card for hours).
+
 **Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
 corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu). Middle detail goes without the first two alone (`ShadeChoice`), and `-shade-light` does so at high.
 Whatever has a plainer form takes it at 0.55 of the distance (`StandIns.To`, `Settings.LowDetail`: plants, trees, small things, boats,

@@ -9,6 +9,13 @@ public partial class PauseMenu
 {
     public string Code => joinCode;
 
+    void AskCode()
+    {
+        page = Page.Code;
+        aimed = -1;
+        if (joinCode.Length >= CodeLength) joinCode = "";
+    }
+
     public void CodeAim(int index) => aimed = index < 0 ? -1 : index % CodeLetters.Length;
 
     public void CodeTake()
