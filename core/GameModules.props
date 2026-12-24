@@ -792,8 +792,13 @@
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/EveningDoorIsle.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FieldPlot.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Fields.cs"                                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/FjordCovers.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FjordIsland.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/FjordSea.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/FjordSecondInlet.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/FjordSurvey.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FjordValley.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/FjordValleys.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Flood.cs"                                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Gorge.cs"                                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/HillLake.cs"                              Module="islandmaker" />

@@ -228,7 +228,7 @@ public class FjordIslandTests
         Assert.That(sill, Is.LessThan(25f), "the trough ends at its sill");
         Assert.That(basin, Is.GreaterThan(sill + 15f), "a deeper basin inside it");
         Assert.That(worst, Is.LessThan(3f), "no channel runs on across the shelf");
-        Assert.That(island.LaneLeast(true), Is.GreaterThanOrEqualTo(FjordIsland.ChannelDeep - 0.6f), "the lane keeps its depth");
+        Assert.That(island.LaneLeast(true), Is.GreaterThanOrEqualTo(FjordSea.ChannelDeep - 0.6f), "the lane keeps its depth");
     }
 
     [Test]
@@ -253,7 +253,7 @@ public class FjordIslandTests
         south = island.OwnSite(PointAlong(line, 0f));
         north = island.OwnSite(PointAlong(line, total));
         var angles = island.Skyline(island.SkylineEyeAt, island.site.ToIsland(FjordIsland.SiteMiddle), FjordIsland.SkylineField, 360, out var heights);
-        var peaks = FjordIsland.Peaks(angles, heights, FjordIsland.PeakStands);
+        var peaks = FjordSurvey.Peaks(angles, heights, FjordIsland.PeakStands);
         var tops = peaks.ConvertAll(p => p.height);
         tops.Sort();
         int distinct = tops.Count > 0 ? 1 : 0;
@@ -310,7 +310,7 @@ public class FjordIslandTests
                 if (water) cut++;
             }
             bool reef = false;
-            for (float t = coast + FjordIsland.ReefLeast; t < coast + 600f; t += 4f)
+            for (float t = coast + FjordSea.ReefLeast; t < coast + 600f; t += 4f)
             {
                 var q = middle + way * t;
                 if (island.Reef(q, island.Inland(q)) > 0.9f)
@@ -456,8 +456,8 @@ public class FjordIslandTests
             if (area < 400f) small++;
             if (area > 1500f) large++;
             stretch += along / across;
-            Assert.That(FjordIsland.ToLine(island.mainLane, at), Is.GreaterThan(FjordIsland.SkerryLaneClear), $"the skerry at {at} keeps off the main lane");
-            Assert.That(FjordIsland.ToLine(island.secondLane, at), Is.GreaterThan(FjordIsland.SecondLaneClear), $"the skerry at {at} keeps a boat's way clear up the second inlet");
+            Assert.That(FjordIsland.ToLine(island.mainLane, at), Is.GreaterThan(FjordSea.SkerryLaneClear), $"the skerry at {at} keeps off the main lane");
+            Assert.That(FjordIsland.ToLine(island.secondLane, at), Is.GreaterThan(FjordSea.SecondLaneClear), $"the skerry at {at} keeps a boat's way clear up the second inlet");
         }
         stretch /= Mathf.Max(1, skerries.Count);
         TestContext.Out?.WriteLine($"{skerries.Count} skerries: {near} within 200 m of the coast, {far} 200 to 500 m out; {small} under 400 m2, {large} over 1500 m2; {stretch:0.0} times as long along the grain as across on average");
@@ -574,7 +574,7 @@ public class FjordIslandTests
         Assert.That(fjord, Is.GreaterThanOrEqualTo(FjordIsland.ShipDeep), "a ship's depth up the fjord to the river's mouth");
         Assert.That(river, Is.GreaterThanOrEqualTo(IslandCheck.Draft), "a boat's draft up the river to the slip");
         Assert.That(lands, Is.True, "the landing check at the slip");
-        Assert.That(FjordIsland.ToLine(new[] { FjordIsland.VillageSlipFoot, FjordIsland.VillageSlipHead }, shore), Is.LessThan(3f), "landing on the slip");
+        Assert.That(FjordIsland.ToLine(new[] { FjordIsland.VillageSlipFoot, FjordSurvey.VillageSlipHead }, shore), Is.LessThan(3f), "landing on the slip");
     }
 
     [Test]
@@ -658,7 +658,7 @@ public class FjordIslandTests
                     var p = world.For(seed, i, j);
                     if (p != null) planned.Add((p.centre, p.half));
                 }
-            float clear = FjordIsland.Clearance(placed, sites.lanes, planned, FjordIsland.Centre, FjordIsland.LandReach, out string by);
+            float clear = FjordSurvey.Clearance(placed, sites.lanes, planned, FjordIsland.Centre, FjordIsland.LandReach, out string by);
             TestContext.Out?.WriteLine($"seed {seed}: {clear:0} m clear past the layout's apart and a lane's kilometre, nearest {by}");
             Assert.That(clear, Is.GreaterThan(0f), $"seed {seed}: {by}");
         }
