@@ -2025,6 +2025,11 @@ and the sailing word follows once in brackets.
   ten times as high as it is thick, on the crests, in the wood at the foot and in the sea before the shore. Three sizes; the great one, one a world,
   is the mountain the city above the clouds stands on.
 
+**Island of pools**, **basin**, **rim** and **cleft**
+: A kind of island (brief 419, `PoolIsle`, `-pool-isles`, off): a wooded limestone hill with a **cleft** in it out of which warm water comes, and below it
+  a pale slope the water has built, in hundreds of **basins** (`PoolBasin`), each a half moon with a thin **rim**, no two at one height. A crew goes from
+  the beach to the cleft by wading through the basins and climbing over their rims.
+
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
   560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on

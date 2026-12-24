@@ -1,4 +1,4 @@
-// A rock a place brings with it, handed to whoever raises the isle it stands on (-town, the city above the clouds; the islands of spires, as many as a world has: Beside): made from the isle's heights when that isle is raised, with the colours it is painted in; an isle whose ground is another's is answered with nothing. The rock is drawn, streamed and stood on as a worn gorge is (BrokenCliffsStep), and painted by the gorge's own shader; one that says it lies in beds (IBeddedRock) has them and its joints laid over that, and its town's lamps on it. One that stands higher than a height map can say brings its own shape for the far view (far).
+// A rock a place brings with it, handed to whoever raises the isle it stands on (-town, the city above the clouds; the islands of spires, as many as a world has: Beside; the islands of pools: Pooled): made from the isle's heights when that isle is raised, with the colours it is painted in; an isle whose ground is another's is answered with nothing. The rock is drawn, streamed and stood on as a worn gorge is (BrokenCliffsStep), and painted by the gorge's own shader; one that says it lies in beds (IBeddedRock) has them and its joints laid over that, and its town's lamps on it. One that stands higher than a height map can say brings its own shape for the far view (far).
 using System;
 using System.Threading;
 using UnityEngine;
@@ -16,24 +16,26 @@ public sealed class RockHanded
     sealed class All
     {
         public RockHanded town;
-        public Func<IMadeGround, RockHanded> beside;
+        public Func<IMadeGround, RockHanded> beside, pooled;
     }
 
     static All held = new();
 
     public RockHanded(IMadeGround ground, Raised rock, CliffLook look) => (this.ground, this.rock, this.look) = (ground, rock, look);
 
-    public static void HandIn(RockHanded rock) => held = new All { town = rock, beside = held.beside };
+    public static void HandIn(RockHanded rock) => held = new All { town = rock, beside = held.beside, pooled = held.pooled };
 
-    public static void Beside(Func<IMadeGround, RockHanded> others) => held = new All { town = held.town, beside = others };
+    public static void Beside(Func<IMadeGround, RockHanded> others) => held = new All { town = held.town, beside = others, pooled = held.pooled };
 
-    public static bool Any => Volatile.Read(ref held) is { } all && (all.town != null || all.beside != null);
+    public static void Pooled(Func<IMadeGround, RockHanded> others) => held = new All { town = held.town, beside = held.beside, pooled = others };
+
+    public static bool Any => Volatile.Read(ref held) is { } all && (all.town != null || all.beside != null || all.pooled != null);
 
     public static RockHanded Of(IslandPlan plan)
     {
         if (plan.made == null) return null;
         var all = Volatile.Read(ref held);
-        return all.town != null && plan.made == all.town.ground ? all.town : all.beside?.Invoke(plan.made);
+        return all.town != null && plan.made == all.town.ground ? all.town : all.beside?.Invoke(plan.made) ?? all.pooled?.Invoke(plan.made);
     }
 }
 

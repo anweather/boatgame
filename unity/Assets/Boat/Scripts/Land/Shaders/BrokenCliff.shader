@@ -3,7 +3,8 @@
 // and the fires near it, wet at the sea's edge, under the sea and through the air as the island's ground is. Both sides of a face are drawn: a
 // pinhole at a seam shows the dark inside of the rock. While a chunk changes its fineness (RockFade) the old skin and the new each keep their own share
 // of the screen's dots (_RockBand). The rock under the city above the clouds (_ROCK_PEAK) is the worn gorge's with beds and joints laid over it
-// (PeakRock.hlsl), lit by its town's lamps (CanopyLight.hlsl). A loose stone laid many at a draw is painted by its place in the island (_RockPlace, w 1).
+// (PeakRock.hlsl), lit by its town's lamps (CanopyLight.hlsl). The stone of the islands of pools (_ROCK_POOLS) is PoolRock.hlsl's. A loose stone laid
+// many at a draw is painted by its place in the island (_RockPlace, w 1).
 Shader "Boat/Broken Cliff"
 {
     Properties
@@ -36,6 +37,9 @@ Shader "Boat/Broken Cliff"
         #include "PeakRock.hlsl"
         #endif
         #include "BrokenRock.hlsl"
+        #ifdef _ROCK_POOLS
+        #include "PoolRock.hlsl"
+        #endif
 
         CBUFFER_START(UnityPerMaterial)
         float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockBand, _RockPlace;
@@ -44,6 +48,7 @@ Shader "Boat/Broken Cliff"
         float _SeaLevel, _SeaUnder;
 
         static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14, GorgeLeast = 0.52, GorgeMost = 1.25;
+        static const float PoolLeast = 0.35, PoolMost = 1.2, PoolBounce = 0.3;
 
         float3 WayOf(float4 way)
         {
@@ -85,7 +90,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK
+            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK _ROCK_POOLS
             #include "../../World/Shaders/GroundShade.hlsl"
 
             struct Attributes
@@ -138,13 +143,19 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_PEAK
                 float beds = PeakBeds(input.local, distance(p, _WorldSpaceCameraPos), input.kind.b, n);
                 #endif
+                #ifdef _ROCK_POOLS
+                float inside = front || input.kind.b > 0.7 ? 1.0 : InsideDark;
+                #else
                 float inside = front ? 1.0 : InsideDark;
+                #endif
                 float footprint = max(length(ddx(input.local)), length(ddy(input.local)));
                 float lies = input.open * input.open;
                 float bed = input.kind.b;
                 float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
-                #ifdef _ROCK_COLUMNS
+                #ifdef _ROCK_POOLS
+                BrokenRock rock = PoolRockOf(StoneHere(), input.local, n, input.kind.r, input.kind.g, floor(input.kind.b * 3.99), input.open, footprint);
+                #elif defined(_ROCK_COLUMNS)
                 BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
                 #elif defined(_ROCK_GORGE)
                 BrokenRock rock;
@@ -162,12 +173,17 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_GORGE
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(input.plain > 0.5 ? OpenLeast : GorgeLeast, input.plain > 0.5 ? OpenMost : GorgeMost, lies);
                 open = lerp(open, max(open, 0.85), input.plain > 0.5 ? 0.0 : input.shares.z);
+                #elif defined(_ROCK_POOLS)
+                float open = saturate(LevelSky + UpSky * n.y) * lerp(PoolLeast, PoolMost, input.open);
                 #else
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
                 #endif
                 float facing = (saturate(dot(bent, light.direction)) + LowSunGrazing(bent, light.direction)) * saturate(dot(n, light.direction) * 6.0 + 0.3);
                 float under = saturate(0.3 - n.y * 0.7) * saturate(light.direction.y) * lerp(0.4, 1.0, lies);
                 half3 fromBelow = light.color * (FromBelow * under * CloudShadow(p.xz));
+                #ifdef _ROCK_POOLS
+                fromBelow = light.color * half3(1.0, 0.93, 0.82) * (PoolBounce * saturate(0.65 - n.y * 0.7) * saturate(light.direction.y) * lerp(0.3, 1.0, input.open) * CloudShadow(p.xz));
+                #endif
                 half3 lit = light.color * (facing * sunHere) + SampleSH(bent) * (open * GroundShadeAt(input.positionCS)) + fromBelow;
                 lit += FireLightShadowedOn(p, bent, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
                 #ifdef _ROCK_PEAK

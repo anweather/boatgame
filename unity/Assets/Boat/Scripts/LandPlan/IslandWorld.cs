@@ -274,9 +274,10 @@ public sealed class IslandWorld
     }
 
     static readonly List<IslandPlan> NoSpires = new();
-    ISpiresStood spires;
+    ISpiresStood spires, pools;
 
     public ISpiresStood SpiresFrom => Volatile.Read(ref spires);
+    public ISpiresStood PoolsFrom => Volatile.Read(ref pools);
 
     public void StandSpires(ISpiresStood of)
     {
@@ -284,12 +285,21 @@ public sealed class IslandWorld
         Forget();
     }
 
+    public void StandPools(ISpiresStood of)
+    {
+        Volatile.Write(ref pools, of);
+        Forget();
+    }
+
     public List<IslandPlan> Spires(int worldSeed)
     {
-        if (SpiresFrom is not { } of) return NoSpires;
+        ISpiresStood tall = SpiresFrom, pooled = PoolsFrom;
+        if (tall == null && pooled == null) return NoSpires;
         lock (keptLock)
             if (KeptFor(worldSeed).spires is { } known) return known;
-        var made = of.Stood(worldSeed).ConvertAll(s => IslandPlan.MakeSpireIsle(s, worldSeed));
+        var made = new List<IslandPlan>();
+        foreach (var of in new[] { tall, pooled })
+            if (of != null) made.AddRange(of.Stood(worldSeed).ConvertAll(s => IslandPlan.MakeSpireIsle(s, worldSeed)));
         lock (keptLock) return KeptFor(worldSeed).spires ??= made;
     }
 
