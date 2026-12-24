@@ -45,8 +45,8 @@ public struct ShadeShape
 
 public static class LampShade
 {
-    public const int Lamps = 4, Shapes = 16, Ways = 16;
-    public const float Wide = 0.12f, Crispest = 0.012f, Thins = 5f, Darkest = 0.85f, Nears = 0.15f, AtFoot = 0.03f, FlatHalf = 0.05f, Meets = 0.5f, MeetsWithin = 0.12f, Same = 0.2f;
+    public const int Lamps = 4, Shapes = 8, Most = 3, Ways = 16;
+    public const float Wide = 0.12f, Crispest = 0.012f, Thins = 5f, Darkest = 0.85f, Nears = 0.15f, AtFoot = 0.03f, FlatHalf = 0.05f, Meets = 0.5f, MeetsWithin = 0.12f, Same = 0.2f, Seen = 12f;
 
     public static Vector2 WayIn(Vector3 way)
     {

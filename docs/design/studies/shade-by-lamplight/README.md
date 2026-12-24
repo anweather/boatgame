@@ -81,7 +81,31 @@ Still named: small things (the log stub, the shells on the mat, the orange jar) 
 **The grain when the sky turns:** a program shown the same sky half a degree apart saw no stripe, grain or dirt at full size; measured, the pattern stays in its pixels, one step of
 255 at most and half a step as a rule. A program can't judge a moving picture: the user's own eyes in a dark room can.
 
+## Round 4: the cost, after the curator's second note
+
+- **A pixel takes the two lamps that light it most,** of the four nearest that matter, and at most three shapes from each; a lamp has eight shapes, not sixteen; nothing where its light
+  is faint, on a face turned from it, or past 12 m from the eye. Two lamps for the whole scene were tried and left: the yard's basket lost its shade.
+- **The shade is worked out once a pixel,** before it is lit. Before, the compiler had it in three places.
+- `4-sixteen-shapes-beside-eight`: all lamps and sixteen shapes left, this right (the room, the yard, the fire, the raft). The raft's mat is a little lighter; otherwise I see no difference. No stranger was asked.
+
+| a built thing's pixel, `lamp-shade-cost.mjs` | cycles | more |
+|---|---|---|
+| the shade off, or no lamp near | 23,513 | |
+| one lamp, one shape in the way | 26,411 | 12% |
+| one lamp, two shapes | 26,669 | 13% |
+| two lamps, one shape each (reckoned from the first) | some 29,300 | some 25% |
+
+A place's pixels have 1.4 to 1.9 lamps and 1.1 to 1.3 shapes (`lamp-shade-count.py`): about 0.10 ms over a whole picture of 2560 by 1440 on a card like an RTX 4070, some 0.6 ms on one a
+sixth as fast. With its loops left in, the compiler says 50,632, for it guesses each turns many times. **All of it estimates; round 3's two tables are the way before.**
+
+**Not done: the dark seam in the kit's own meshes.** The kit's corners carry no shade of their own (a place, a facing, a painting's place), so a seam that also shows by day needs either a number
+more a corner, for every built thing, or darker paintings: a task of its own. By lamplight the floor round a foot is darkened already (round 3).
+
+**The lane's white balls are the bench's alone:** its own bloom (`BenchBloom`), and I set the lamps to 12; the game's glow is Unity's.
+
 ## For the builder with Unity
+
+**Where to stand to time it:** the ship's lower deck at night by the table, looking aft; then a room at home by its fire; with and without `-shade-by-lamplight`.
 
 1. `-shade-by-lamplight -aboard`, at night: the raft by her lamp, the ship's lower deck, a room at home, a town's lane. Look for a shade that jumps as one walks, and for a dark rim on a thing's own lit side (a crumpled blanket has one).
 2. `node tools/measure/bench.mjs` with and without, in a lit room and on the lower deck.

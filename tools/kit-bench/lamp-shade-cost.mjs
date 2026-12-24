@@ -13,7 +13,7 @@ function cost(root, name, file, words, mesh = true) {
   const out = join(here, 'build/cost', name.replace(/\W+/g, '-')), scripts = join(root, 'unity/Assets/Boat/Scripts');
   mkdirSync(out, { recursive: true });
   const p = passProgram(readFileSync(join(scripts, file), 'utf8').replaceAll('#include_with_pragmas', '#include'), 0), src = join(out, 'p.hlsl');
-  writeFileSync(src, words.map((w) => `#define ${w} 1\n`).join('') + p.text);
+  writeFileSync(src, words.map((w) => `#define ${w.includes(' ') ? w : `${w} 1`}\n`).join('') + p.text);
   for (const [stage, entry, to] of [['vs', p.vertex, 'p.vert.spv'], ['ps', p.fragment, 'p.frag.spv']])
     run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...[...include, dirname(join(scripts, file))].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
   return { bytes: ['p.vert.spv', 'p.frag.spv'].map((f) => readFileSync(join(out, f)).toString('base64')).join(), ...measured(t, out, 'p.frag.spv', 'p.vert.spv', 1, mesh) };
@@ -30,3 +30,8 @@ said('the tone curve with the grain', cost(now, 'tone', tone, [], false));
 said('a built thing, the shade off', off);
 said('a built thing, the shade on', cost(now, 'kit on', kit, [...lit, 'LAMP_SHADE']));
 said('a built thing, soft patches on the ground', cost(now, 'kit patches', kit, [...lit, 'LAMP_SHADE', 'BENCH_SHADE_ELLIPSES']));
+const on = (lamps, shapes) => cost(now, `kit ${lamps} ${shapes}`, kit, [...lit, 'LAMP_SHADE', `SHADE_PICKED ${lamps}`, `SHADE_MOST ${shapes}`]);
+const none = on(0, 1), one = on(1, 1), two = on(1, 2);
+said('a built thing where no lamp picks a shape', none);
+said('and one lamp with one shape in the way', one);
+said('and one lamp with two', two);

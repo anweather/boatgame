@@ -208,6 +208,9 @@ void KitPassFragment(
 
     InitializeBakedGIData(input, inputData);
 
+    #if defined(LAMP_SHADE)
+    ShadeByLamps(inputData.positionWS, inputData.normalWS);
+    #endif
     half indoorSky;
     half3 indoorLit;
     bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);

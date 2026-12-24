@@ -6,7 +6,7 @@ using UnityEngine;
 public static class LampShades
 {
     public const string Flag = "-shade-by-lamplight";
-    public const float Seen = 40f, Thrown = 4.6f, HeldOn = 0.12f, OwnRound = 0.4f, OwnWithin = 0.55f, OwnUnder = 1.1f, Spread = 0.4f, FireStirs = 0.05f, LampStirs = 0.008f, PeopleFirst = 4f, FadesOver = 0.3f;
+    public const float Seen = LampShade.Seen, Thrown = 4.6f, HeldOn = 0.12f, OwnRound = 0.4f, OwnWithin = 0.55f, OwnUnder = 1.1f, Spread = 0.4f, FireStirs = 0.05f, LampStirs = 0.008f, PeopleFirst = 4f, FadesOver = 0.3f;
 
     public sealed class Standing
     {
@@ -46,6 +46,7 @@ public static class LampShades
         public readonly Vector4[] at = new Vector4[LampShade.Lamps], of = new Vector4[LampShade.Lamps];
         public readonly Vector4[] a = new Vector4[LampShade.Lamps * LampShade.Shapes], b = new Vector4[LampShade.Lamps * LampShade.Shapes], c = new Vector4[LampShade.Lamps * LampShade.Shapes];
         public readonly Vector4[] ways = new Vector4[LampShade.Lamps * LampShade.Ways * LampShade.Ways / 4];
+        public readonly float[] bright = new float[LampShade.Lamps];
         public int lamps, shapes;
     }
 
@@ -232,6 +233,7 @@ public static class LampShades
                 int at = n * LampShade.Shapes + k;
                 (into.a[at], into.b[at], into.c[at]) = (choice.picked[k].a, choice.picked[k].b, choice.picked[k].Box ? choice.picked[k].c : new Vector4(choice.picked[k].Foot, 0f, 0f, 0f));
             }
+            into.bright[n] = lamp.bright;
             Wayed(lamp.at, n, into.ways);
             into.shapes += choice.found;
         }

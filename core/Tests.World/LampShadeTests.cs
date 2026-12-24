@@ -209,8 +209,8 @@ public class LampShadeTests
     {
         string text = Shader("World/Shaders/LampShade.hlsl");
         float Of(string name) => float.Parse(Regex.Match(text, $@"\b{name} = ([\d.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        Assert.That(new[] { Of("ShadeWide"), Of("ShadeCrispest"), Of("ShadeThins"), Of("ShadeDarkest"), Of("ShadeSame"), Of("ShadeNears"), Of("ShadeAtFoot"), Of("ShadeMeets"), Of("ShadeMeetsWithin"), Of("ShadeFlatHalf") }, Is.EqualTo(new[] { LampShade.Wide, LampShade.Crispest, LampShade.Thins, LampShade.Darkest, LampShade.Same, LampShade.Nears, LampShade.AtFoot, LampShade.Meets, LampShade.MeetsWithin, LampShade.FlatHalf }));
-        Assert.That(text, Does.Contain($"#define SHADE_LAMPS {LampShade.Lamps}\n").And.Contain($"#define SHADE_SHAPES {LampShade.Shapes}\n").And.Contain($"#define SHADE_WAYS {LampShade.Ways}\n"));
+        Assert.That(new[] { Of("ShadeWide"), Of("ShadeCrispest"), Of("ShadeThins"), Of("ShadeDarkest"), Of("ShadeSame"), Of("ShadeSeen"), Of("ShadeNears"), Of("ShadeAtFoot"), Of("ShadeMeets"), Of("ShadeMeetsWithin"), Of("ShadeFlatHalf") }, Is.EqualTo(new[] { LampShade.Wide, LampShade.Crispest, LampShade.Thins, LampShade.Darkest, LampShade.Same, LampShade.Seen, LampShade.Nears, LampShade.AtFoot, LampShade.Meets, LampShade.MeetsWithin, LampShade.FlatHalf }));
+        Assert.That(text, Does.Contain($"#define SHADE_LAMPS {LampShade.Lamps}\n").And.Contain($"#define SHADE_SHAPES {LampShade.Shapes}\n").And.Contain($"#define SHADE_MOST {LampShade.Most}\n").And.Contain($"#define SHADE_WAYS {LampShade.Ways}\n"));
     }
 
     [Test]

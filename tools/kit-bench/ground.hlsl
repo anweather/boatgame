@@ -36,6 +36,9 @@ float4 GroundFace(Varyings input) : SV_Target
         i.normalWS = normalize(lerp(i.normalWS, float3(0.0, 1.0, 0.0), here.pool));
         pool = here.pool;
     }
+    #if defined(LAMP_SHADE)
+    ShadeByLamps(i.positionWS, i.normalWS);
+    #endif
     InitializeBakedGIData(input, i);
     float4 lit = UniversalFragmentPBR(i, s);
     if (pool > 0.0)

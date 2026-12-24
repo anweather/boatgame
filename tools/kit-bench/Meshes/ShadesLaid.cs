@@ -56,7 +56,7 @@ public static class ShadesLaid
             int times = frame > 0 ? 50 : 1;
             for (int k = 0; k < times; k++) LampShades.Lay(lamps, new Vector3(eye[0], eye[1], eye[2]), seconds, drawn);
             if (frame > 0) Console.WriteLine($"  laid in {took.Elapsed.TotalMilliseconds / times:0.00} ms");
-            said.Add(new { _ShadeLampAt = A(drawn.at), _ShadeLampOf = A(drawn.of), _ShadeShapeA = A(drawn.a), _ShadeShapeB = A(drawn.b), _ShadeShapeC = A(drawn.c), _ShadeWays = A(drawn.ways) });
+            said.Add(new { _ShadeLampAt = A(drawn.at), _ShadeLampOf = A(drawn.of), _ShadeShapeA = A(drawn.a), _ShadeShapeB = A(drawn.b), _ShadeShapeC = A(drawn.c), _ShadeWays = A(drawn.ways), _ShadeLampBright = drawn.bright });
             frame++;
         }
         File.WriteAllText(Path.Combine(folder, "shades.json"), JsonSerializer.Serialize(said));

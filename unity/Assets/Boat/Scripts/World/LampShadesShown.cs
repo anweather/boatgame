@@ -7,7 +7,7 @@ public sealed class LampShadesShown : MonoBehaviour
 {
     public const float RoomReach = 7f, FromLight = 0.02f;
 
-    static readonly int AtId = Shader.PropertyToID("_ShadeLampAt"), OfId = Shader.PropertyToID("_ShadeLampOf"), AId = Shader.PropertyToID("_ShadeShapeA"), BId = Shader.PropertyToID("_ShadeShapeB"), CId = Shader.PropertyToID("_ShadeShapeC"), WaysId = Shader.PropertyToID("_ShadeWays");
+    static readonly int AtId = Shader.PropertyToID("_ShadeLampAt"), OfId = Shader.PropertyToID("_ShadeLampOf"), AId = Shader.PropertyToID("_ShadeShapeA"), BId = Shader.PropertyToID("_ShadeShapeB"), CId = Shader.PropertyToID("_ShadeShapeC"), BrightId = Shader.PropertyToID("_ShadeLampBright"), WaysId = Shader.PropertyToID("_ShadeWays");
     static readonly List<Light> burning = new();
 
     readonly List<LampShades.Lamp> lamps = new();
@@ -42,6 +42,7 @@ public sealed class LampShadesShown : MonoBehaviour
         Shader.SetGlobalVectorArray(AId, drawn.a);
         Shader.SetGlobalVectorArray(BId, drawn.b);
         Shader.SetGlobalVectorArray(CId, drawn.c);
+        Shader.SetGlobalVector(BrightId, new Vector4(drawn.bright[0], drawn.bright[1], drawn.bright[2], drawn.bright[3]));
         Shader.SetGlobalVectorArray(WaysId, drawn.ways);
     }
 
