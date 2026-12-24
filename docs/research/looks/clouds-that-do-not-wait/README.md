@@ -63,10 +63,18 @@ As it stood, one form took that compiler (d3dcompiler_47, which every build of U
 
 | form | older compiler, before | older compiler, now | newer compiler, before | now |
 |---|---|---|---|---|
-TABLE
+| trace | 1,712 s (three to five others beside it) | 77 | 7.5 | 2.1 |
+| trace, lightning | not timed | 64 | | 2.1 |
+| ring of haze | not timed | 57 | | 2.1 |
+| ring of haze, lightning | not timed | 78 | | 2.4 |
+| compute job | stopped at 869, not done | 63 | | 2.0 |
+| compute job, lightning | not timed | 73 | | 2.1 |
+| all | | 412 (6 minutes 52) | | 13 |
 
-Seconds of one processor on a cloud machine, under Wine. Its pace swings by more than half from one quarter of an hour to the next (the old march's trace with lightning, the same text each time, took 40 to 65 s), so read
-them beside that one: the trace now takes 1.9 times as long as it. With no storm in it at all the trace would take 0.76 of it.
+Seconds of one processor on a cloud machine under Wine, one form at a time. **So a minute is not reached there: five of the six are over it, by up to 18 s.** The machine's pace swings by more than half (the same text, an older trace
+with lightning, took 40 to 65 s in one afternoon; 46 when these were taken), and from one form to the next too, so two forms closer than a quarter are alike. Nobody has timed them on the user's machines. By
+`look-clouds-compile-fast/README.md` the Mac is about as fast as that machine at its best and the PC some two and a half times as fast; by the curator's times of the browser's clouds the PC took half to 0.71 of its seconds. The one-step
+march and the skybox, which the game builds already, take 61 to 96 s in the same tool. With no storm compiled in, the trace takes 0.4 of its time: the next thing to cut, if a minute must hold everywhere.
 
 **What the time went on**, found with the compiler's own symbols and a debugger: it carries every sum that stands still in a loop up to the loop's top, past one `if` or loop at a time, and reads the whole shader again at
 each step. So the seconds are about such sums, times the branches over them, times the shader's length. It was not the arrays alone. What helped, the greatest first:
