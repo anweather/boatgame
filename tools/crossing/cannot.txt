@@ -1,30 +1,16 @@
 # The plain files that cannot run in a browser, each with the reason beside it: <file> <what of it a browser cannot do>. Short on purpose: "cannot" is a decision. What merely has not been taught to the turner yet, or was here before these lists, is in not-yet.txt.
-Asks/NextShore.cs chooses by the closed economy (CrewAsks, Goals/Market), whose sorted dictionaries the turner has not; to be tried again when they cross
-Asks/VillageAsks.cs lays a board by the closed economy (Goals/Economy, Market), whose sorted dictionaries and long sums the turner has not; to be tried again when they cross
-Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
-IslandMaker/City/FindPieces.cs draws with the kit's grown shapes (KitGrown), whose arrays of more than one way the turner does not know
+City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
+Kit/BlockPacked.cs packs a picture for the graphics card a block at a time through Span on workers, and a page packs none
+Kit/PaintingFile.cs reads and writes files, and a page has none of its own
+Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
+Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet
+LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
+LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
-LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
+MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
-LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
-LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
-Kit/BlockPacked.cs packs a picture for the graphics card a block at a time through Span on workers, and a page packs none
-Kit/HomeGrain.cs reads the kit's paintings (KitPaintings, KitGrain), which are painted once by workers and kept in Lazy, and a page has one thread
-Kit/SprayPaint.cs paints the sheets of leaves on workers (Parallel.For) from the kit's looks, and a page has one thread
-Kit/SprayPaintGreens.cs paints a part of those sheets, on the same workers
-Kit/SprayPaintPalms.cs paints a part of those sheets, on the same workers
-Kit/SprayPaintShore.cs paints a part of those sheets, on the same workers
-LandPlan/GroundFar.cs asks the grown home island's ground, which reads its heights through Span<float>
-LandPlan/MadeAhead.cs makes the next few things on the workers while the frame takes one, and a page has one thread
-Land/Raising/GroundPoints.cs cuts the squares of an island that is raised, by the raising steps a page does not have
-Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
-Kit/PaintingFile.cs reads and writes files, and a page has none of its own
-City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
-MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
-MadeIslands/TrailFinds.cs asks the island maker's whole ground and its growth (LINQ over them), which has not crossed
-Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet

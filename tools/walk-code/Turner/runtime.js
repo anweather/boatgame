@@ -23,7 +23,6 @@ const $getOrAdd = (d, k, make) => { if (!d.has(k)) d.add(k, make(k)); return d.g
 const $based = (s, by) => { const digits = by === 16 ? /^(0x)?[0-9a-f]+$/i : by === 10 ? /^[+-]?[0-9]+$/ : by === 8 ? /^[0-7]+$/ : /^[01]+$/; return digits.test(s) ? parseInt(s, by) | 0 : $throw('FormatException'); };
 const $removeAll = (a, gone) => { let k = 0; for (let i = 0; i < a.length; i++) if (!gone(a[i])) a[k++] = a[i]; const n = a.length - k; a.length = k; return n; };
 const $removeAt = (a, i) => { if (!(i >= 0 && i < a.length)) $throw('ArgumentOutOfRangeException'); a.splice(i, 1); };
-const $remove = (a, v) => { const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); return i >= 0; };
 const $addAll = (a, b) => { const n = b.length; for (let i = 0; i < n; i++) a.push(b[i]); };
 
 const $sin = (v) => $f(Math.sin(v));
@@ -34,7 +33,7 @@ const $said = (v) => {
   if (v === 0) return Object.is(v, -0) ? '-0' : '0';
   for (let n = 0; n < 9; n++) {
     const [digits, power] = v.toExponential(n).split('e'), at = Number(power);
-    if ($f(Number(`${digits}e${power}`)) === v) return at >= -5 && at < 15 ? Number(`${digits}e${power}`).toFixed(Math.max(0, n - at)) : `${digits}E${at < 0 ? '-' : '+'}${String(Math.abs(at)).padStart(2, '0')}`;
+    if ($f(Number(`${digits}e${power}`)) === v) return at >= -4 && at < 9 ? Number(`${digits}e${power}`).toFixed(Math.max(0, n - at)) : `${digits}E${at < 0 ? '-' : '+'}${String(Math.abs(at)).padStart(2, '0')}`;
   }
 };
 const $span = (a, from = 0, length = a.length - from) => (from < 0 || length < 0 || from + length > a.length ? $throw('ArgumentOutOfRangeException') : { a, from, length });
@@ -178,11 +177,12 @@ const $ldiv = (a, b, rest) => (b === 0n ? $throw('DivideByZeroException') : b ==
 const $ldivu = (a, b, rest) => (b === 0n ? $throw('DivideByZeroException') : rest ? a % b : a / b);
 const $back = (a, n, reads) => reads(a, a.length - n);
 const $lends = (a, i, field) => (field || (i >= 0 && i < a.length) ? { get v() { return a[i]; }, set v(q) { a[i] = q; } } : $throw('IndexOutOfRangeException'));
-const $trim = (s, all) => {
-  const out = (c) => (all?.length ? all.includes(c) : (c >= 9 && c <= 13) || c === 32 || c === 133 || c === 160 || c === 5760 || (c >= 8192 && c <= 8202) || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288);
+const $blank = (c) => (c >= 9 && c <= 13) || c === 32 || c === 133 || c === 160 || c === 5760 || (c >= 8192 && c <= 8202) || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288;
+const $trim = (s, all, before = true, after = true) => {
+  const out = (c) => (all?.length ? all.includes(c) : $blank(c));
   let from = 0, to = s.length;
-  while (from < to && out(s.charCodeAt(from))) from++;
-  while (to > from && out(s.charCodeAt(to - 1))) to--;
+  while (before && from < to && out(s.charCodeAt(from))) from++;
+  while (after && to > from && out(s.charCodeAt(to - 1))) to--;
   return s.slice(from, to);
 };
 const $find = (a, is, none) => { for (const v of a) if (is(v)) return v; return none(); };
@@ -193,9 +193,21 @@ const $copies = (a, i, b, j, n, shares) => { $within(a, i, n), $within(b, j, n);
 const $sized = (a, n, none, shares) => $made(n, none).map((v, i) => (a && i < a.length ? (shares ? $copy(a[i]) : a[i]) : v));
 const $cut = (a, from, n) => { $within(a, from, n); a.splice(from, n); };
 const $less = (a, b) => (a < b ? -1 : a > b ? 1 : a === b ? 0 : a !== a ? (b !== b ? 0 : -1) : 1);
-const $list = (a) => a.$sorted?.() ?? a;
-const $most = (a, by) => { if (!a.length) $throw('InvalidOperationException'); let most = by(a[0]); for (let i = 1; i < a.length; i++) { const v = by(a[i]); if ($less(v, most) > 0) most = v; } return most; };
-const $order = (from, by, way) => ({ from, by: [[by, way]], $sorted() { return $list(this.from).map((v) => [v, ...this.by.map(([k]) => k(v))]).sort((a, b) => { for (let i = 0; i < this.by.length; i++) { const l = $less(a[i + 1], b[i + 1]); if (l) return l * this.by[i][1]; } return 0; }).map((v) => v[0]); } });
+const $tryAdd = (t, k, v) => !t.has(k) && (t.set(k, v), true);
+const $orElse = (t, k, none) => (t.has(k) ? t.get(k) : none);
+const $dropped = (a, is) => { const n = a.all.length; a.all = a.all.filter((v) => !is(v)); return n - a.all.length; };
+class $Weak {
+  constructor() { this.held = new WeakMap(); }
+  has(k) { return this.held.has(k ?? $throw('ArgumentNullException')); }
+  read(k, box, none) { const has = this.has(k); box.v = has ? this.held.get(k) : none; return has; }
+  makes(k, make) { if (!this.has(k)) this.held.set(k, make(k)); return this.held.get(k); }
+  add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.held.set(k, v); }
+  delete(k) { return this.held.delete(k ?? $throw('ArgumentNullException')); }
+}
+const $ordinal = (a, b) => (a === b || (a == null && b == null) ? 0 : a == null ? -1 : b == null ? 1 : a < b ? -1 : 1);
+const $list = (a) => (Array.isArray(a) ? a : a.$sorted ? a.$sorted() : [...$each(a)]);
+const $most = (a, by, way = 1) => { if (!a.length) $throw('InvalidOperationException'); let most = by(a[0]); for (let i = 1; i < a.length; i++) { const v = by(a[i]); if ($less(v, most) * way > 0) most = v; } return most; };
+const $order = (from, by, way) => ({ *[Symbol.iterator]() { yield* this.$sorted(); }, from, by: [[by, way]], $sorted() { return $list(this.from).map((v) => [v, ...this.by.map(([k]) => k(v))]).sort((a, b) => { for (let i = 0; i < this.by.length; i++) { const l = $less(a[i + 1], b[i + 1]); if (l) return l * this.by[i][1]; } return 0; }).map((v) => v[0]); } });
 const $then = (o, by, way) => ({ ...o, by: [...o.by, [by, way]] });
 const $sorts = (a, less, items = null, from = 0, n = a.length) => {
   $within(a, from, n);
@@ -276,10 +288,10 @@ class $Table {
   read(k, box, none) { const i = this.where.get(k ?? $throw('ArgumentNullException')); box.v = i === undefined ? none : this.kept[i].Value; return i !== undefined; }
   set(k, Value) {
     const was = this.where.get(k ?? $throw('ArgumentNullException'));
-    if (was !== undefined) return void (this.kept[was] = { Key: k, Value });
+    if (was !== undefined) return (this.kept[was] = { Key: k, Value }).Value;
     const i = this.free.length ? this.free.pop() : this.kept.length;
     this.where.set(k, i);
-    this.kept[i] = { Key: k, Value };
+    return (this.kept[i] = { Key: k, Value }).Value;
   }
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.set(k, v); }
   joins(k) { if (this.has(k)) return false; this.set(k, true); return true; }
@@ -292,14 +304,159 @@ class $Table {
     return true;
   }
   clear() { this.where.clear(); this.kept = []; this.free = []; }
-  *[Symbol.iterator]() { for (const e of this.kept) if (e) yield e; }
-  *values() { for (const e of this.kept) if (e) yield e.Value; }
-  *keys() { for (const e of this.kept) if (e) yield e.Key; }
+  *$pairs() { for (const e of this.kept) if (e) yield e; }
+  [Symbol.iterator]() { return this.$pairs(); }
+  values() { return new $Side(this, 'Value'); }
+  keys() { return new $Side(this, 'Key'); }
+}
+
+class $Side {
+  constructor(of, side) { this.of = of; this.side = side; }
+  get size() { return this.of.size; }
+  *[Symbol.iterator]() { for (const e of this.of.$pairs()) yield e[this.side]; }
+}
+
+class $Set extends $Table {
+  [Symbol.iterator]() { return this.keys()[Symbol.iterator](); }
+}
+
+const $ranks = (a, b) => {
+  if (!Array.isArray(a)) return typeof a === 'string' || typeof b === 'string' ? $ordinal(a, b) : $less(a, b);
+  for (let i = 0; i < a.length; i++) { const l = $ranks(a[i], b[i]); if (l) return l; }
+  return 0;
+};
+class $Ranked {
+  constructor() { this.all = []; }
+  get size() { return this.all.length; }
+  $place(v) { let from = 0, to = this.all.length; while (from < to) { const k = (from + to) >> 1; if ($ranks(this.all[k], v) < 0) from = k + 1; else to = k; } return from; }
+  has(v) { const at = this.$place(v); return at < this.all.length && $ranks(this.all[at], v) === 0; }
+  joins(v) { const at = this.$place(v); if (at < this.all.length && $ranks(this.all[at], v) === 0) return false; this.all.splice(at, 0, v); return true; }
+  delete(v) { const at = this.$place(v); if (!(at < this.all.length && $ranks(this.all[at], v) === 0)) return false; this.all.splice(at, 1); return true; }
+  first(none) { return this.all.length ? this.all[0] : none(); }
+  last(none) { return this.all.length ? this.all[this.all.length - 1] : none(); }
+  clear() { this.all = []; }
+  [Symbol.iterator]() { return this.all[Symbol.iterator](); }
 }
 
 class $Sorted extends $Table {
-  $all() { return this.kept.filter((e) => e).sort((a, b) => (a.Key < b.Key ? -1 : a.Key > b.Key ? 1 : 0)); }
-  *[Symbol.iterator]() { yield* this.$all(); }
-  *values() { for (const e of this.$all()) yield e.Value; }
-  *keys() { for (const e of this.$all()) yield e.Key; }
+  *$pairs() { yield* this.kept.filter((e) => e).sort((a, b) => (a.Key < b.Key ? -1 : a.Key > b.Key ? 1 : 0)); }
 }
+
+class $Queue {
+  constructor() { this.all = []; this.at = 0; }
+  get size() { return this.all.length - this.at; }
+  push(v) { this.all.push(v); }
+  next() { return this.size ? this.all[this.at] : $throw('InvalidOperationException'); }
+  take() {
+    const v = this.next();
+    this.all[this.at++] = null;
+    if (this.at > 64 && this.at * 2 > this.all.length) { this.all = this.all.slice(this.at); this.at = 0; }
+    return v;
+  }
+  sees(box, none) { const has = this.size > 0; box.v = has ? this.next() : none; return has; }
+  gives(box, none) { const has = this.size > 0; box.v = has ? this.take() : none; return has; }
+  clear() { this.all = []; this.at = 0; }
+  *[Symbol.iterator]() { for (let i = this.at; i < this.all.length; i++) yield this.all[i]; }
+}
+
+class $Stack {
+  constructor() { this.all = []; }
+  get size() { return this.all.length; }
+  push(v) { this.all.push(v); }
+  next() { return this.size ? this.all[this.all.length - 1] : $throw('InvalidOperationException'); }
+  take() { const v = this.next(); this.all.pop(); return v; }
+  sees(box, none) { const has = this.size > 0; box.v = has ? this.next() : none; return has; }
+  gives(box, none) { const has = this.size > 0; box.v = has ? this.take() : none; return has; }
+  clear() { this.all = []; }
+  *[Symbol.iterator]() { for (let i = this.all.length - 1; i >= 0; i--) yield this.all[i]; }
+}
+
+class $Lazy {
+  constructor(make) { this.make = make; this.done = false; this.wrong = null; }
+  get value() {
+    if (this.done) return this.made;
+    if (this.wrong) throw this.wrong;
+    const make = this.make ?? $throw('InvalidOperationException');
+    this.make = null;
+    try { this.made = make(); this.done = true; } catch (e) { this.wrong = e; throw e; }
+    return this.made;
+  }
+}
+
+class $Builder {
+  constructor(said = '') { this.said = said ?? ''; }
+  adds(s) { this.said += s ?? ''; return this; }
+  clears() { this.said = ''; return this; }
+}
+
+class $Grid {
+  constructor(sizes, all) { this.sizes = sizes; this.all = all; }
+  get length() { return this.all.length; }
+  $twin(copy) { return new $Grid(this.sizes, copy ? this.all.map(copy) : this.all.slice()); }
+}
+const $grid = (sizes, one) => new $Grid(sizes, $made(sizes.reduce((n, v) => n * v, 1), one));
+const $gridPlace = (g, at) => { let i = 0; for (let k = 0; k < at.length; k++) { if (!(at[k] >= 0 && at[k] < g.sizes[k])) $throw('IndexOutOfRangeException'); i = i * g.sizes[k] + at[k]; } return i; };
+const $gridAt = (g, i, j, ...more) => (more.length ? g.all[$gridPlace(g, [i, j, ...more])] : i >= 0 && i < g.sizes[0] && j >= 0 && j < g.sizes[1] ? g.all[i * g.sizes[1] + j] : $throw('IndexOutOfRangeException'));
+const $gridPut = (g, ...at) => { const v = at.pop(); return (g.all[$gridPlace(g, at)] = v); };
+const $gridLends = (g, ...at) => $lends(g.all, $gridPlace(g, at));
+
+const $each = (a) => (typeof a === 'string' ? $chars(a) : a);
+const $seq = (walk) => ({ [Symbol.iterator]: walk });
+const $select = (a, by) => $seq(function* () { let i = 0; for (const v of $each(a)) yield by(v, i++); });
+const $where = (a, is) => $seq(function* () { let i = 0; for (const v of $each(a)) if (is(v, i++)) yield v; });
+const $through = (a, by) => $seq(function* () { let i = 0; for (const v of $each(a)) yield* $each(by(v, i++)); });
+const $chained = (a, b) => $seq(function* () { yield* $each(a); yield* $each(b); });
+const $backward = (a) => $seq(function* () { yield* $list(a).slice().reverse(); });
+const $distinct = (a, set) => $seq(function* () { const had = set(); for (const v of $each(a)) if (had.joins(v)) yield v; });
+const $part = (a, from, n = Infinity) => $seq(function* () { let i = 0; if (n > 0) for (const v of $each(a)) { if (i++ >= from) yield v; if (i >= Math.max(from, 0) + n) return; } });
+const $range = (from, n) => (n < 0 ? $throw('ArgumentOutOfRangeException') : $seq(function* () { for (let i = 0; i < n; i++) yield from + i; }));
+const $repeat = (v, n) => (n < 0 ? $throw('ArgumentOutOfRangeException') : $seq(function* () { for (let i = 0; i < n; i++) yield v; }));
+const $any = (a, is) => { for (const v of $each(a)) if (is(v)) return true; return false; };
+const $first = (a, is, none) => { for (const v of $each(a)) if (is(v)) return v; return none ? none() : $throw('InvalidOperationException'); };
+const $sum = (a, by) => { let all = 0; for (const v of $each(a)) all += by(v); return all; };
+const $whole = (v) => (v === (v | 0) ? v : $throw('OverflowException'));
+const $alikeOne = (a, b) => a === b || (a !== a && b !== b);
+const $alike = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const $joined = (set, a) => { for (const v of $each(a)) set.joins(v); return set; };
+const $tabled = (table, a, key, value) => { for (const v of $each(a)) table.add(key(v), value(v)); return table; };
+const $ids = { of: new WeakMap(), next: 0 };
+const $together = (k) => (Array.isArray(k) ? `(${k.map($together).join()})` : k !== null && typeof k === 'object' ? `#${$ids.of.get(k) ?? ($ids.of.set(k, ++$ids.next), $ids.next)}` : typeof k === 'bigint' ? `${k}n` : JSON.stringify(k ?? null));
+
+const $slice = (a, from, to) => (from < 0 || to < from || to > a.length ? $throw('ArgumentOutOfRangeException') : a.slice(from, to));
+const $larger = (a, b) => (a > b ? a : b);
+const $smaller = (a, b) => (a < b ? a : b);
+const $clamp = (v, least, most) => (least > most ? $throw('ArgumentException') : v < least ? least : v > most ? most : v);
+const $digit = (c) => (c < 128 ? c >= 48 && c <= 57 : /\p{Nd}/u.test(String.fromCharCode(c)));
+const $upperOne = (c) => { if (c >= 0x1f80 && c < 0x1fb0) return c | 8; if (c === 0x1fb3 || c === 0x1fc3 || c === 0x1ff3) return c + 9; const u = String.fromCharCode(c).toUpperCase(); return u.length === 1 && !(c > 127 && u.charCodeAt(0) < 128) ? u.charCodeAt(0) : c; };
+const $called = (names, v) => names.find((n) => n[1] === v)?.[0] ?? String(v);
+const $calls = (names, s) => s.split(',').reduce((all, one) => { one = one.trim(); const at = names.find((n) => n[0] === one); return all | (at ? at[1] : /^[+-]?\d+$/.test(one) ? Number(one) : $throw('ArgumentException')); }, 0);
+const $sign = (v) => (v < 0 || Object.is(v, -0) ? '-' : '');
+const $written = (v, sure, whole, least, most) => {
+  if (!Number.isFinite(v)) return String(v);
+  const [digits, ten] = Math.abs(v).toExponential(sure - 1).split('e'), all = digits.replace('.', ''), keep = Number(ten) + 1 + most;
+  const n = keep < 0 ? 0n : BigInt(all.slice(0, keep).padEnd(keep, '0') || '0') + (all[keep] >= '5' ? 1n : 0n), said = String(n).padStart(most + 1, '0');
+  const rest = said.slice(said.length - most, said.length), after = most ? rest.slice(0, Math.max(least, rest.replace(/0+$/, '').length)) : '';
+  return `${$sign(v)}${said.slice(0, said.length - most).padStart(whole, '0')}${after ? `.${after}` : ''}`;
+};
+const $fixed = (v, most) => {
+  if (!Number.isFinite(v)) return String(v);
+  const all = Math.abs(v).toFixed(100), end = all.length - 100 + most, even = /^50*$/.test(all.slice(end)) && Number(all[end - 1] === '.' ? all[end - 2] : all[end - 1]) % 2 === 0;
+  return $sign(v) + (even ? all.slice(0, most ? end : end - 1) : Math.abs(v).toFixed(most));
+};
+const $reads = (s, kind, thousands) => {
+  if (s == null) return null;
+  s = $trim(s, null);
+  if (kind === 'int') return /^[+-]?\d+$/.test(s) && Number(s) === (Number(s) | 0) ? Number(s) | 0 : null;
+  if (thousands && /^[+-]?\d[\d,]*(\.|[eE]|$)/.test(s)) s = s.replaceAll(',', '');
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) { const said = /^([+-]?)(nan|infinity)$/i.exec(s); if (!said) return null; return said[2].length === 3 ? NaN : said[1] === '-' ? -Infinity : Infinity; }
+  return kind === 'float' ? $f(Number(s)) : Number(s);
+};
+const $removes = (a, v) => { const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); return i >= 0; };
+const $ranged = (a, from, n) => { $within(a, from, n); return a.slice(from, from + n); };
+const $indexFrom = (s, c, from) => (from < 0 || from > s.length ? $throw('ArgumentOutOfRangeException') : s.indexOf(c, from));
+const $mean = (a, by) => { const all = $list(a); return all.length ? $sum(all, by) / all.length : $throw('InvalidOperationException'); };
+const $folds = (a, from, by, own = false) => { const all = $list(a); if (own && !all.length) $throw('InvalidOperationException'); let so = own ? all[0] : from; for (let i = own ? 1 : 0; i < all.length; i++) so = by(so, all[i]); return so; };
+const $after = (a, is) => $seq(function* () { let begun = false; for (const v of $each(a)) if ((begun ||= !is(v))) yield v; });
+const $until = (a, is) => $seq(function* () { for (const v of $each(a)) { if (!is(v)) return; yield v; } });
+const $butLast = (a, n) => $seq(function* () { const all = $list(a); yield* all.slice(0, all.length - Math.max(0, n)); });
+const $zipped = (a, b, by) => $seq(function* () { const other = $each(b)[Symbol.iterator](); for (const v of $each(a)) { const w = other.next(); if (w.done) return; yield by(v, w.value); } });

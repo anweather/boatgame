@@ -600,5 +600,5 @@ public sealed class KitRecipe
         }
     }
 
-    public string Signature => $"{type}|{variant.Index}|{frontage:0.0}x{depth:0.0}";
+    public string Signature => System.FormattableString.Invariant($"{type}|{variant.Index}|{frontage:0.0}x{depth:0.0}");
 }

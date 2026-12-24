@@ -80,7 +80,7 @@ public abstract class Archetype
         var ok = new List<int>();
         foreach (var p in near)
             if (p != s.place && s.Sends(p) && w.KmBetween(s.place, p) <= s.withinKm && (fits == null || fits(p))) ok.Add(p);
-        return ok.Count == 0 ? -1 : s.Pick(ok, k);
+        return ok.Count == 0 ? -1 : ok[s.Pick(ok.Count, k)];
     }
 
     protected static int Trip(AskSeed s, IAskWorld w, int a, int b) => s.pace.Pays(w.KmBetween(a, b));
