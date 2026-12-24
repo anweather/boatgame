@@ -1,16 +1,11 @@
-using System;
 using UnityEngine;
+using static ConePen;
 
 // What stands inside the cone's buildings: in every home the stove dome in the back corner, a jar sunk in its block of lava, a standing table laid for as many as live there, a warm-rock bed for each, a bench in the wall, a mat, the trade's work and its tools on the wall, and one thing that is only theirs; in the shops their wares; in the great glasshouse its benches, pipes, sand, broken glass in heaps by colour and finished floats, so one sees how a float is made; in the forge the anvil and the quench tub; in the pottery the wheels and drying boards; in the lofts their goods; round the hot pool its steps, benches and sponges; and what lies on the roofs.
 public static class ConeRooms
 {
-    const string Lava = ConePen.Lava, Ohia = ConePen.Ohia, Pumice = ConePen.Pumice, Clinker = ConePen.Clinker, Rust = ConePen.Rust, Ash = ConePen.Ash, Fern = ConePen.Fern;
     static readonly string[] Cloths = { CityLooks.Saffron, CityLooks.FlameDeep, CityLooks.Indigo, CityLooks.Madder, CityLooks.Linen };
     static readonly string[] Pots = { Rust, Ash, Clinker, ConePen.Warm };
-
-    static float U(int seed, int k, int salt) => ConePen.U(seed, k, salt);
-
-    static Vector3 V(float x, float y, float z) => new(x, y, z);
 
     static void Box(ConePen p, string look, float x, float y, float z, float wide, float high, float deep, float turn = 0f, float tip = 0f) => p.Solid(SolidShape.Box, look, V(x, y + high * 0.5f, z), V(wide, high, deep), turn, tip);
 

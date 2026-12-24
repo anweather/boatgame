@@ -65,6 +65,8 @@ public sealed class ConePen
 
     public ConePen(KitRecipe r) => this.r = r;
 
+    public static Vector3 V(float x, float y, float z) => new(x, y, z);
+
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 
     public static Vector3 Way(float degrees) => new(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
