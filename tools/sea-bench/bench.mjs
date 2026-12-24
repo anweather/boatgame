@@ -479,7 +479,7 @@ export function draw(v) {
     }
     craft?.draw('lit', 'deep');
     if (shore) {
-      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name };
+      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells };
       shore.cast(reflects);
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
@@ -500,9 +500,9 @@ export function draw(v) {
       for (const [i] of v.lined?.rounds.entries() ?? []) {
         seq.target(`round${i}`, wide, high);
         seq.lines.push(`depth round${i}Deep ${wide} ${high}`);
-        shore?.draw(reflects, g, `round${i}`, `round${i}Deep`, { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
+        shore?.draw(reflects, g, `round${i}`, `round${i}Deep`, { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells });
       }
-      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
+      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells });
     }
     if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count === 'sea' ? [[drawnBy.name, 'counts', 'countsDeep'], ...(v.lined?.rounds.map((_, i) => [drawnBy.name, `round${i}`, `round${i}Deep`]) ?? [])] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
       globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
