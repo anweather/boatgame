@@ -90,16 +90,16 @@ public static partial class Program
         else near = Near(whole, low ? thin * thinSmall : thin);
         HashSet<int> glows, leaves;
         lock (lookOf) (glows, leaves) = (new HashSet<int>(glowing), lookOf.Where(l => Leafy.IsMatch(l.Key)).Select(l => l.Value).ToHashSet());
-        var plain = slanted ? Outside(near) : Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
-        var far = Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
+        var plain = slanted ? Outside(near, plainDrops) : Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
+        var far = slanted ? Outside(near, plainDrops * 3f) : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
 
-    static Soup Outside(Soup near)
+    static Soup Outside(Soup near, float drops)
     {
         var seen = near.Where(t => (near.kinds[t] & Soup.Indoors) == 0);
         var piece = seen.Pieces(out var sizes);
-        return Thinner.Thinned(seen.Where(t => sizes[piece[seen.triangles[t * 3]]] > plainDrops), 0.02f, 0.012f, 0.05f);
+        return Thinner.Thinned(seen.Where(t => sizes[piece[seen.triangles[t * 3]]] > drops), 0.02f * drops / 0.3f, 0.012f, 0.05f);
     }
 
     static Soup Sparser(Soup s, int each, float grown)

@@ -91,6 +91,7 @@ public static class PeakHangingWorks
 
     static void Laid(PeakWay w, Vector3 a, Vector3 b, int seed)
     {
+        if (w.name == PeakWays.Lip) return;
         var side = Side(a, b);
         float far = new Vector2(b.x - a.x, b.z - a.z).magnitude, rise = b.y - a.y;
         var along = Quaternion.LookRotation(new Vector3(b.x - a.x, 0f, b.z - a.z).normalized, Vector3.up);
@@ -100,7 +101,12 @@ public static class PeakHangingWorks
             return;
         }
         bool hewn = w.footing == PeakFooting.Hewn;
-        if (hewn && Mathf.Abs(rise) < 0.05f) return;
+        if (hewn && Mathf.Abs(rise) < 0.05f)
+        {
+            int flags = Mathf.Max(1, Mathf.RoundToInt(far / 0.7f));
+            for (int k = 0; k < flags; k++) r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 9909) < 0.6f ? PeakParts.Stone : PeakParts.Deep, -1, Vector3.Lerp(a, b, (k + 0.5f) / flags) - Vector3.up * 0.25f, new Vector3(2.1f, 0.5f, far / flags + 0.02f), along, 0));
+            return;
+        }
         if (Mathf.Abs(rise) > 0.05f)
         {
             int steps = Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(rise) / 0.2f));
@@ -111,7 +117,7 @@ public static class PeakHangingWorks
                 at.y = high;
                 if (hewn)
                 {
-                    r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 9901) < 0.6f ? PeakParts.Stone : PeakParts.Rubble, -1, at - Vector3.up * 0.3f, new Vector3(1.9f, 0.6f, tread * 1.04f), along, 0));
+                    r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 9901) < 0.6f ? PeakParts.Stone : PeakParts.Deep, -1, at - Vector3.up * 0.3f, new Vector3(1.9f, 0.6f, tread * 1.04f), along, 0));
                     continue;
                 }
                 r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 9902) < 0.55f ? PeakParts.Board : PeakParts.Pale, -1, at - Vector3.up * 0.03f + side * (0.05f * (U(seed, k, 9903) - 0.5f)), new Vector3(w.half * 2f + 0.1f, 0.06f, tread * 0.9f + 0.05f), along, 0));
@@ -131,14 +137,18 @@ public static class PeakHangingWorks
             }
             foreach (float s in new[] { -0.8f, 0f, 0.8f }) PeakParts.Beam(r, a + side * (s * w.half) - Vector3.up * 0.14f, b + side * (s * w.half) - Vector3.up * 0.14f, 0.11f, 0.15f, PeakParts.Dark);
         }
-        if (w.name is PeakWays.Lip or "the kite bridge")
+        if (w.name == "the kite bridge")
         {
-            if (w.name == PeakWays.Lip) return;
             foreach (float s in new[] { -1f, 1f }) PeakParts.Line(g, a + side * (s * w.half) + Vector3.up * 0.95f, b + side * (s * w.half) + Vector3.up * 0.95f, 0.05f, 0.03f);
             return;
         }
         int holds = Mathf.Max(1, Mathf.RoundToInt(far / 2.9f));
-        for (int k = 0; k < holds; k++) Held(Vector3.Lerp(a, b, (k + 0.5f) / holds), side, w.half);
+        for (int k = 0; k < holds; k++)
+        {
+            var at = Vector3.Lerp(a, b, (k + 0.5f) / holds);
+            if (w.name != PeakWays.Long || at.y > 16f || at.x < 83.6f) Held(at, side, w.half);
+            else foreach (float s in new[] { -1f, 1f }) PeakParts.Beam(r, at + side * (s * w.half * 0.86f) - Vector3.up * 0.2f, new Vector3(at.x, 12f, at.z) + side * (s * w.half * 0.86f), 0.16f, 0.16f);
+        }
     }
 
     static Vector3 Sagged(Vector3 a, Vector3 b, float t, float sag) => Vector3.Lerp(a, b, t) - Vector3.up * (4f * sag * t * (1f - t));
@@ -237,7 +247,6 @@ public static class PeakHangingWorks
             g.Tube(new[] { At(-H, y, H), At(-H, y, -H), At(H, y, -H), At(H, y, H) }, _ => 0.045f, 5, (_, _) => y > 0.8f ? PeakParts.Cane : PeakParts.Mat);
         }
         foreach (var (a, b) in new[] { (At(-H, 0.02f, H), At(-H, 0.02f, -H)), (At(-H, 0.02f, -H), At(H, 0.02f, -H)), (At(H, 0.02f, -H), At(H, 0.02f, H)) }) PeakParts.Beam(r, a + Vector3.up * 0.42f, b + Vector3.up * 0.42f, 0.03f, 0.86f, PeakParts.OldMat);
-        PeakParts.Line(g, At(-H, 0.95f, H), At(H, 0.95f, H), 0.12f, 0.025f);
         g.Tube(new[] { At(0f, 3.3f, 0f), At(0f, 3.6f, 0f) }, _ => 0.12f, 7, (_, _) => PeakParts.Rope);
         PeakParts.Line(g, At(0f, 3.5f, 0f), PeakHanging.Axle + new Vector3(-PeakHanging.WheelRound - 0.03f, 0f, 0f), 0f, 0.055f);
         PeakParts.Basket(g, At(-0.66f, 0f, -0.66f), 0.5f, 3, PeakParts.Cloth);
@@ -253,8 +262,18 @@ public static class PeakHangingWorks
 
     static void Trough()
     {
-        PeakParts.Beam(r, new Vector3(161.4f, 4.75f, 94.4f), new Vector3(160.6f, 4.45f, 84.6f), 0.2f, 0.05f, PeakParts.Cane);
-        foreach (float z in new[] { 92.6f, 88f, 85f }) PeakParts.Pole(g, new Vector3(Mathf.Lerp(160.6f, 161.4f, (z - 84.6f) / 9.8f), 4f, z), new Vector3(Mathf.Lerp(160.6f, 161.4f, (z - 84.6f) / 9.8f), 4.55f, z), 0.05f);
+        foreach (float z in new[] { 95.4f, 89.9f })
+        {
+            float t = (98.4f - z) / 15.2f, y = Mathf.Lerp(7.3f, 6.35f, t) - 0.1f, x = Mathf.Lerp(161.4f, 160.7f, t);
+            foreach (float s in new[] { -0.45f, 0.45f }) PeakParts.Pole(g, new Vector3(x + s, 3.9f, z), new Vector3(x - s * 0.1f, y + 0.15f, z), 0.05f);
+        }
+        Tub(new Vector3(150.5f, 4f, 94.7f), 0.5f);
+    }
+
+    static void Tub(Vector3 at, float round)
+    {
+        g.Tube(new[] { 0f, 0.3f, 0.72f }.Select(y => at + Vector3.up * y).ToArray(), t => round * (0.94f + 0.08f * t), 12, (i, _) => i % 3 == 0 ? PeakParts.Pale : PeakParts.Board, null, false);
+        r.near.Add(new KitSolid(SolidShape.Round, CityLooks.SpringWater, -1, at + Vector3.up * 0.6f, new Vector3(round * 1.86f, 0.03f, round * 1.86f), Quaternion.identity, 0));
     }
 
     static void Gutter(PeakRunnel c)
@@ -304,7 +323,7 @@ public static class PeakHangingWorks
         for (int row = 0; row < 44; row++)
         {
             float x = Mathf.Lerp(36.4f, 22.4f, (row + 0.5f) / 44f), half = Mathf.Lerp(3.3f, 1.9f, Mathf.Clamp01((36f - x) / 13f)) + 0.12f * U(row, 1, 9941);
-            foreach (float s in new[] { -1f, 1f }) r.near.Add(new KitSolid(SolidShape.Box, U(row, (int)s + 3, 9942) switch { < 0.5f => PeakParts.Board, < 0.85f => PeakParts.Pale, _ => PeakParts.Dark }, -1, new Vector3(x, Y - 0.035f, Z + s * (1.6f + half) * 0.5f), new Vector3(0.28f, 0.07f, Mathf.Max(0.05f, half - 1.6f)), Quaternion.identity, 0));
+            r.near.Add(new KitSolid(SolidShape.Box, U(row, 3, 9942) switch { < 0.5f => PeakParts.Board, < 0.85f => PeakParts.Pale, _ => PeakParts.Dark }, -1, new Vector3(x, Y - 0.035f - 0.012f * U(row, 5, 9942), Z + 0.1f * (U(row, 4, 9942) - 0.5f)), new Vector3(0.275f, 0.07f, 2f * half), Quaternion.Euler(0f, 0.8f * (U(row, 6, 9942) - 0.5f), 0f), 0));
         }
         foreach (float s in new[] { -1f, 1f })
         {
@@ -328,7 +347,7 @@ public static class PeakHangingWorks
     static void Market(Action<string, Vector3, Action<Vector3>> put)
     {
         const float Y = PeakRock.MarketHigh + 0.05f;
-        var stalls = new (float x, float z, int kind)[] { (86.8f, 82.4f, 0), (92.2f, 83.6f, 1), (101.4f, 82.8f, 2), (104f, 87.4f, 3), (91.6f, 88f, 4), (97.4f, 87.2f, 5) };
+        var stalls = new (float x, float z, int kind)[] { (86.8f, 82.4f, 0), (92.2f, 83.6f, 1), (101.4f, 82.8f, 2), (104f, 87.4f, 3), (91.6f, 88f, 4), (97.4f, 87.2f, 5), (96.6f, 82f, 6), (102.6f, 79.8f, 1), (106.6f, 90f, 0) };
         foreach (var (x, z, kind) in stalls)
             put("a market cloth", new Vector3(x, Y, z), at =>
             {
@@ -355,13 +374,30 @@ public static class PeakHangingWorks
             PeakParts.Awning(g, P(99.6f, 80.4f, 3.7f), P(105f, 80.2f, 3.3f), P(105.4f, 85.2f, 3.2f), P(99.4f, 85.4f, 3.4f), 0.32f, PeakParts.Grey);
             for (int k = 0; k < 7; k++) PeakParts.Hanging(g, P(100f + 0.7f * k, 85.3f, 3.25f), P(100.55f + 0.7f * k, 85.3f, 3.22f), 0.9f + 0.4f * U(k, 1, 9955), k == 2 ? PeakParts.Blue : k % 2 == 0 ? PeakParts.Cloth : PeakParts.Grey, k);
         });
-        put("the well of the market", new Vector3(95f, Y, 90.6f), at =>
+        put("the dyer's cloths", new Vector3(108f, Y, 91.4f), _ =>
         {
-            g.Tube(new[] { 0f, 0.3f, 0.62f }.Select(y => at + Vector3.up * y).ToArray(), t => 0.62f + 0.05f * t, 12, (i, _) => i % 3 == 0 ? PeakParts.Pale : PeakParts.Board, null, false);
-            r.near.Add(new KitSolid(SolidShape.Round, CityLooks.SpringWater, -1, at + Vector3.up * 0.5f, new Vector3(1.16f, 0.03f, 1.16f), Quaternion.identity, 0));
-            g.Leaf(6, 1, (m, j) => (j == 0 ? new Vector3(95f, 13.15f, 94.3f) : at + Vector3.up * 0.95f) + new Vector3(0.085f * Mathf.Cos(Mathf.PI * m / 6f), -0.085f * Mathf.Sin(Mathf.PI * m / 6f), 0f), PeakParts.Cane);
-            PeakParts.Pole(g, at + new Vector3(0f, 0f, 0.75f), at + new Vector3(0f, 0.95f, 0.75f), 0.045f);
-            for (int k = 0; k < 3; k++) PeakParts.Basket(g, at + new Vector3(1f + 0.5f * k, 0f, 0.2f * k), 0.36f, k);
+            foreach (float x in new[] { 104.6f, 108.2f, 111.8f }) PeakParts.Pole(g, new Vector3(x, Y - 0.2f, 91.2f), new Vector3(x, Y + 4.3f, 91.2f), 0.07f, PeakParts.Cane, 7);
+            PeakParts.Pole(g, new Vector3(104.3f, Y + 4.15f, 91.2f), new Vector3(112.1f, Y + 4.2f, 91.2f), 0.05f);
+            for (int k = 0; k < 8; k++) PeakParts.Hanging(g, new Vector3(104.75f + 0.9f * k, Y + 4.1f, 91.2f), new Vector3(105.45f + 0.9f * k, Y + 4.1f, 91.2f), k % 3 == 1 ? 1.5f : 1.9f + 0.2f * U(k, 2, 9956), k % 3 == 1 ? PeakParts.Cloth : k == 6 ? PeakParts.Grey : PeakParts.Blue, k, 0.12f);
+        });
+        put("the rope maker's coils", new Vector3(102.9f, Y, 93.4f), at =>
+        {
+            for (int n = 1; n < 3; n++)
+                for (int m = 0; m < 5; m++) g.Tube(Enumerable.Range(0, 13).Select(q => at + new Vector3(0.85f * (n - 1.5f) + 0.33f * Mathf.Cos(0.5236f * q), 0.06f + 0.1f * m, 1f + 0.33f * Mathf.Sin(0.5236f * q))).ToArray(), _ => 0.052f, 5, (_, _) => n == 2 ? PeakParts.Mat : PeakParts.Rope, null, false);
+        });
+        put("a rack of drying food", new Vector3(89f, Y, 79.6f), at =>
+        {
+            foreach (float s in new[] { -1f, 1f }) PeakParts.Pole(g, at + new Vector3(s * 1.5f, -0.1f, 0f), at + new Vector3(s * 1.5f, 1.8f, 0f), 0.05f);
+            foreach (float y in new[] { 1.1f, 1.7f })
+            {
+                PeakParts.Pole(g, at + new Vector3(-1.6f, y, 0f), at + new Vector3(1.6f, y, 0f), 0.03f);
+                for (int k = 0; k < 13; k++) g.Tube(new[] { at + new Vector3(-1.35f + 0.22f * k, y, 0.02f), at + new Vector3(-1.35f + 0.22f * k, y - 0.2f, 0.03f), at + new Vector3(-1.35f + 0.22f * k, y - 0.36f, 0.02f) }, t => 0.04f * (1.15f - t), 5, (_, _) => k % 4 == 0 ? PeakParts.Dark : k % 2 == 0 ? PeakParts.OldMat : PeakParts.Mat);
+            }
+        });
+        put("the well of the market", new Vector3(98.25f, Y, 93.55f), at =>
+        {
+            Tub(at, 0.5f);
+            for (int k = 0; k < 2; k++) PeakParts.Basket(g, at + new Vector3(-0.85f, 0f, 0.25f - 0.5f * k), 0.36f, k);
         });
     }
 
@@ -406,7 +442,7 @@ public static class PeakHangingWorks
                         r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Stone, -1, At(h, h.wide - 0.75f, 0.16f, -0.4f), new Vector3(1.4f, 0.4f, 0.42f), Quaternion.Euler(0f, h.Turn, 0f), 0));
                         PeakParts.Rock(g, At(h, h.wide - 0.3f, 0.45f, -0.4f), 0.13f, i);
                         break;
-                    case 3: g.Tube(new[] { 0f, 0.25f, 0.55f, 0.7f }.Select(u => At(h, h.wide - 0.5f, y + u, -0.5f)).ToArray(), t => 0.23f + 0.09f * Mathf.Sin(Mathf.PI * t), 10, (_, _) => PeakParts.Bare); break;
+                    case 3: for (int k = 0; k < 2; k++) g.Tube(new[] { 0f, 0.1f, 0.3f, 0.46f, 0.52f }.Select(u => At(h, h.wide - 0.35f - 0.5f * k, y + u * (1f - 0.25f * k), -0.42f)).ToArray(), t => t > 0.9f ? 0.1f : 0.12f + 0.09f * Mathf.Sin(Mathf.PI * t), 11, (_, j) => j > 3 ? PeakParts.Dark : PeakParts.Deep); break;
                     default: for (int k = 0; k < 2; k++) g.Tube(Enumerable.Range(0, 11).Select(q => At(h, h.wide - 0.5f + 0.27f * Mathf.Cos(0.628f * q), y + 0.05f + 0.07f * k, -0.5f + 0.27f * Mathf.Sin(0.628f * q))).ToArray(), _ => 0.035f, 5, (_, _) => PeakParts.Rope, null, false); break;
                 }
             if (!ledge) for (int k = 0; k < 3; k++) PeakParts.Hanging(g, At(h, h.wide * 0.2f + 0.62f * k, h.eaves - 1.2f - 0.02f * k, h.deep + 0.42f), At(h, h.wide * 0.2f + 0.5f + 0.62f * k, h.eaves - 1.2f - 0.02f * k, h.deep + 0.42f), 0.75f + 0.3f * U(i, k, 9971), k == i % 4 ? PeakParts.Blue : k % 2 == 0 ? PeakParts.Cloth : PeakParts.Grey, i + k);
@@ -499,7 +535,7 @@ public static class PeakHangingWorks
             new[] { new Vector3(56.8f, 7f, 90.95f), new Vector3(56.2f, 7f, 92.2f), new Vector3(56.8f, 7f, 93f) }, new[] { new Vector3(44f, 14f, 94.2f), new Vector3(43.7f, 14f, 95.2f), new Vector3(44f, 14f, 96.2f) },
             new[] { new Vector3(141.4f, 4.04f, 90.9f), new Vector3(136.4f, 7.4f, 90.9f) }, new[] { new Vector3(130.6f, 7.4f, 90.9f), new Vector3(123.4f, 12f, 91.1f), new Vector3(118f, 12f, 91.2f), new Vector3(112.8f, 12f, 91.1f) },
             new[] { new Vector3(88.4f, 12f, 87.4f), new Vector3(80.4f, 18f, 87.6f), new Vector3(72.4f, 24f, 87.6f) }, new[] { new Vector3(132.4f, 24f, 92.2f), new Vector3(143.4f, 17f, 93f) }, new[] { new Vector3(170.6f, 17f, 93f), new Vector3(180.4f, 10.6f, 92.7f) }, new[] { new Vector3(180.4f, 10.6f, 90f), new Vector3(170.4f, 4f, 90f) },
-            new[] { new Vector3(84.4f, 12f, 89.4f), new Vector3(77.2f, 7f, 90.6f) }, new[] { new Vector3(90f, 12f, 78.6f), new Vector3(96.4f, 12f, 78.6f) },
+            new[] { new Vector3(83.3f, 12f, 89.3f), new Vector3(76.2f, 7f, 90.6f) }, new[] { new Vector3(90f, 12f, 78.6f), new Vector3(96.4f, 12f, 78.6f) },
         };
         foreach (var line in lines)
             put("a rope at the hip", line[0], _ =>
@@ -511,13 +547,13 @@ public static class PeakHangingWorks
 
     static void Lamps(Action<string, Vector3, Action<Vector3>> put)
     {
-        foreach (var (x, y, z) in new[] { (146.8f, 4f, 95.2f), (136.4f, 7.4f, 94.4f), (124f, 12f, 94.8f), (115.4f, 12f, 95.4f), (84.4f, 12f, 91.4f), (106f, 12f, 91f), (98.8f, 12f, 79f), (80.8f, 14f, 97.6f), (58.2f, 14f, 101f), (74f, 24f, 95.4f), (93.4f, 24f, 90.6f), (106.8f, 24f, 95.2f), (123.4f, 24f, 95.4f), (132.4f, 24f, 95f), (171f, 17f, 95.2f), (180.8f, 10.6f, 94.8f), (77.6f, 7f, 93f), (57f, 7f, 93.2f), (40.6f, 20f, 109f), (116.2f, 18f, 113.2f) })
+        foreach (var (x, y, z) in new[] { (146.8f, 4f, 95.2f), (136.4f, 7.4f, 94.4f), (124f, 12f, 94.8f), (115.4f, 12f, 95.4f), (82.8f, 12f, 94.7f), (106f, 12f, 91f), (98.8f, 12f, 79f), (80.8f, 14f, 97.6f), (58.2f, 14f, 101f), (74f, 24f, 95.4f), (93.4f, 24f, 90.6f), (106.8f, 24f, 95.2f), (123.4f, 24f, 95.4f), (132.4f, 24f, 95f), (171f, 17f, 95.2f), (180.8f, 10.6f, 94.8f), (76.2f, 7f, 93f), (57f, 7f, 93.2f), (40.6f, 20f, 109f), (116.2f, 18f, 113.2f) })
             put("a lamp", new Vector3(x, y, z), at =>
             {
                 PeakParts.Pole(g, at - Vector3.up * 0.3f, at + Vector3.up * 2.6f, 0.055f, PeakParts.Timber);
                 PeakParts.Pole(g, at + Vector3.up * 2.5f, at + new Vector3(0f, 2.55f, -0.5f), 0.03f);
                 PeakParts.Lamp(r, g, at + new Vector3(0f, 2.1f, -0.46f), 1.15f);
             });
-        put("a lamp in the rock", new Vector3(48.2f, 19.6f, 105f), at => PeakParts.Lamp(r, g, new Vector3(47.95f, 19.55f, 105.5f), 0.9f));
+        foreach (var (x, y, z) in new[] { (47.95f, 19.55f, 105.5f), (46.2f, 21.9f, 111.95f), (55.4f, 16.1f, 105.25f) }) put("a lamp in the rock", new Vector3(x, y, z), at => PeakParts.Lamp(r, g, at, 0.9f));
     }
 }

@@ -68,6 +68,7 @@ public static class Peak
         return new
         {
             basket, barrel, basketAt = P(PeakHanging.BasketAt), again = P(PeakHanging.Again), faces = P(PeakHanging.AgainFaces), axle = P(PeakHanging.Axle), wheel = PeakHanging.WheelRound, half = PeakHangingWorks.BasketHalf,
+            ways = PeakWays.All.Select(w => new { w.name, w.half, line = w.line.Select(P).ToArray() }).ToArray(),
             runnels = PeakHanging.Runnels.Select(c => new { c.round, line = c.line.Select(P).ToArray() }).ToArray(),
             nets = PeakHanging.Nets.Select(n => new { a = P(n.a), b = P(n.b), n.drop }).ToArray(),
             kites = PeakHanging.Kites.Select(k => new { from = P(k.from), way = P(k.toward.normalized), k.length, k.size, k.blue }).ToArray(),

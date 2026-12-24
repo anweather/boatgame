@@ -17,7 +17,7 @@
   {"n": 15, "who": "Tolm", "kind": "floor", "at": [101.4, 12.06, 84.5], "t": 180, "acts": ["twisting cord, on the ground"], "old": true},
   {"n": 16, "who": "Ansa", "kind": "stand", "at": [93.3, 12.06, 81.9], "t": 335, "acts": ["talking, standing", "nodding, standing", "shrugging, standing"]},
   {"n": 17, "who": "Garrow", "kind": "stand", "at": [86.4, 12.06, 80.7], "t": 10, "acts": ["hands on the hips, standing", "talking, standing"], "look": "chalk-knapper"},
-  {"n": 18, "who": "Neve", "kind": "squat", "at": [96.1, 12.06, 90], "t": 300, "acts": ["filling a gourd, on the heels"], "look": "chalk-farmer"},
+  {"n": 18, "who": "Neve", "kind": "squat", "at": [97.3, 12.1, 92.9], "t": 60, "acts": ["filling a gourd, on the heels"], "look": "chalk-farmer"},
   {"n": 19, "who": "Hild", "kind": "stand", "at": [78.6, 24, 94.7], "t": 200, "acts": ["sweeping", "standing easy"], "look": "chalk-shepherd"},
   {"n": 20, "who": "Osk", "kind": "squat", "at": [86.2, 24, 92.3], "t": 180, "acts": ["digging, on the heels"], "look": "chalk-farmer"},
   {"n": 21, "who": "Gran Ebba", "kind": "floor", "at": [64.9, 14, 103.9], "t": 160, "acts": ["twisting cord, on the ground", "talking, on the ground"], "old": true},
@@ -27,7 +27,11 @@
   {"n": 25, "who": "Fenn", "kind": "stand", "at": [69, 7.05, 92.3], "t": 190, "acts": ["drinking, standing", "standing easy"]},
   {"n": 26, "who": "Jory", "kind": "stand", "at": [133.2, 7.45, 93.1], "t": 240, "acts": ["sweeping"], "child": true, "tall": 1.4},
   {"n": 27, "who": "Sabel", "kind": "walk", "at": [80, 24, 92.8], "t": 90, "path": [[80, 24, 92.9], [104, 24, 92.9]]},
-  {"n": 28, "who": "The reader", "kind": "stand", "at": [61.6, 27.05, 71.2], "t": 250, "acts": ["shading the eyes, standing", "listening, standing", "pointing the way, standing"], "old": true}
+  {"n": 28, "who": "The reader", "kind": "stand", "at": [61.6, 27.05, 71.2], "t": 250, "acts": ["shading the eyes, standing", "listening, standing", "pointing the way, standing"], "old": true},
+  {"n": 29, "who": "Ilse", "kind": "stand", "at": [104.2, 12.06, 85.9], "t": 350, "look": "chalk-wool-seller", "acts": ["talking, standing", "shrugging, standing", "nodding, standing"]},
+  {"n": 30, "who": "Dorr", "kind": "stand", "at": [98.3, 12.06, 83.2], "t": 235, "acts": ["listening, standing", "hands on the hips, standing"]},
+  {"n": 31, "who": "Mina", "kind": "stand", "at": [106.2, 12.1, 92.6], "t": 160, "look": "chalk-farmer", "acts": ["hanging fish, standing", "standing easy"]},
+  {"n": 32, "who": "Teo", "kind": "stand", "at": [91.2, 12.06, 81.6], "t": 20, "child": true, "acts": ["standing easy", "pointing the way, standing"]}
  ],
  "dusk": [
   {"n": 1, "who": "Orrel", "kind": "stand", "at": [155.9, 4.1, 87.4], "t": 205, "acts": ["beckoning, standing", "nodding, standing", "standing easy", "telling them no, standing"], "look": "chalk-framer"},
@@ -57,6 +61,9 @@
   {"n": 25, "who": "Fenn", "kind": "stand", "at": [69, 7.05, 92.3], "t": 190, "acts": ["drinking, standing", "standing easy"]},
   {"n": 26, "who": "Jory", "kind": "stand", "at": [133.2, 7.45, 93.1], "t": 240, "acts": ["sweeping"], "child": true, "tall": 1.4},
   {"n": 27, "who": "Sabel", "kind": "walk", "at": [80, 24, 92.8], "t": 90, "path": [[80, 24, 92.9], [104, 24, 92.9]]},
-  {"n": 28, "who": "The reader", "kind": "stand", "at": [61.6, 27.05, 71.2], "t": 250, "acts": ["shading the eyes, standing", "listening, standing", "pointing the way, standing"], "old": true}
+  {"n": 28, "who": "The reader", "kind": "stand", "at": [61.6, 27.05, 71.2], "t": 250, "acts": ["shading the eyes, standing", "listening, standing", "pointing the way, standing"], "old": true},
+  {"n": 29, "who": "Ilse", "kind": "stand", "at": [104.2, 12.06, 85.9], "t": 350, "look": "chalk-wool-seller", "acts": ["talking, standing", "shrugging, standing", "nodding, standing"]},
+  {"n": 30, "who": "Dorr", "kind": "stand", "at": [98.3, 12.06, 83.2], "t": 235, "acts": ["listening, standing", "hands on the hips, standing"]},
+  {"n": 31, "who": "Mina", "kind": "stand", "at": [106.2, 12.1, 92.6], "t": 160, "look": "chalk-farmer", "acts": ["hanging fish, standing", "standing easy"]}
  ]
 }

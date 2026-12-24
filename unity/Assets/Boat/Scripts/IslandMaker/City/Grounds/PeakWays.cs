@@ -54,8 +54,8 @@ public static class PeakWays
         new(Spur, PeakFooting.Planks, 1f, new(180.2f, 10.6f, 93.6f), new(181.6f, 10.6f, 93.2f), new(181.6f, 10.6f, 91.4f), new(180.2f, 10.6f, 91f)),
         new(Spur, PeakFooting.Stair, 0.85f, new(180.4f, 10.6f, 91f), new(170.2f, 4.04f, 91f)),
         new(Spur, PeakFooting.Planks, 1.1f, new(170.4f, 4.04f, 91f), new(167f, 4.04f, 91.6f)),
-        new(Nether, PeakFooting.Stair, 0.9f, new(84.4f, 12.04f, 90.4f), new(77.2f, 7f, 91.6f)),
-        new(Nether, PeakFooting.Planks, 0.95f, new(77.4f, 7f, 91.6f), new(56.6f, 7f, 92f)),
+        new(Nether, PeakFooting.Stair, 0.9f, new(83.3f, 12.04f, 90.3f), new(76.2f, 7f, 91.6f)),
+        new(Nether, PeakFooting.Planks, 0.95f, new(76.4f, 7f, 91.6f), new(56.6f, 7f, 92f)),
         new("the west gallery", PeakFooting.Planks, 0.9f, new(59f, 14.03f, 99.4f), new(56.6f, 14.03f, 95.8f), new(44.4f, 14.03f, 95.2f)),
         new("the kite bridge", PeakFooting.Planks, 0.8f, new(97.4f, 12.04f, 79.4f), new(97.4f, 12.04f, 77.4f)),
         new("the kite bridge", PeakFooting.Stair, 0.75f, new(97.4f, 12.04f, 77.4f), new(98.8f, 17.02f, 67f)),
@@ -64,7 +64,7 @@ public static class PeakWays
 
     public static readonly (float x0, float x1, float z0, float z1, float high)[] Decks =
     {
-        (83.4f, 106.2f, 78.4f, 90.9f, 12.04f), (151f, 163.4f, 83.25f, 89.8f, 4.04f), (155.5f, 158.5f, 79.6f, 83.25f, 4.04f), (95.4f, 111.4f, 88.9f, 91.6f, 24.04f), (124f, 130f, 88.9f, 91.6f, 24.04f), (146.6f, 152f, 88.1f, 90.2f, 4.04f),
+        (83.4f, 106.2f, 78.4f, 90.9f, 12.04f), (151f, 163.4f, 83.14f, 89.8f, 4.04f), (155.5f, 158.5f, 79.6f, 83.14f, 4.04f), (95.4f, 111.4f, 88.9f, 91.6f, 24.04f), (124f, 130f, 88.9f, 91.6f, 24.04f), (146.6f, 152f, 88.1f, 90.2f, 4.04f),
     };
 
     public static float Near(PeakWay w, Vector3 p, out float floor)

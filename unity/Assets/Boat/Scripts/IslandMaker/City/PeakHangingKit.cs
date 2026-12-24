@@ -40,6 +40,7 @@ public static class PeakHangingKit
         var g = new Grown(r);
         var walling = h.kit switch { StiltHouse => PeakWalling.Boards, HungHouse => PeakWalling.Mat, _ => PeakWalling.Stone };
         Body(r, g, h, walling);
+        if (Hangs(h) || Stands(h)) r.Box(PeakParts.Pale, new Vector3(DoorAt(h) - 0.75f, -0.07f, -0.62f), new Vector3(DoorAt(h) + 0.75f, 0.01f, 0.03f));
         if (Hangs(h)) Slung(r, g, h);
         else if (Stands(h)) Stilts(r, g, h);
         Within(r, h, walling);
@@ -68,7 +69,7 @@ public static class PeakHangingKit
         float Side(float s) => shed ? e + rise * Mathf.Clamp01(s / d) : e;
         var front = new List<PeakHole> { new(door - DoorWide * 0.5f, door + DoorWide * 0.5f, -0.2f, DoorHigh) };
         if (w > 4.2f) front.Add(new PeakHole(w * 0.62f, w * 0.62f + 0.8f, 1f, 1.8f));
-        var back = shed ? new List<PeakHole>() : new List<PeakHole> { new(w * 0.24f, w * 0.76f, 0.95f, 1.95f) };
+        var back = shed ? new List<PeakHole>() : new List<PeakHole> { new(w * 0.24f, w * 0.76f, 0.72f, 1.9f) };
         var side = shed ? new List<PeakHole>() : new List<PeakHole> { new(d * 0.4f, d * 0.4f + 0.75f, 1.05f, 1.85f) };
         r.Begin(KitPart.Wall, PeakParts.Board);
         PeakParts.Wall(r, g, of, new Vector3(0f, 0f, 0f), new Vector3(w, 0f, 0f), Vector3.back, of == PeakWalling.Stone ? -0.25f : 0f, _ => e, front, h.seed);
@@ -212,7 +213,8 @@ public static class PeakHangingKit
             float face = PeakRock.FaceAt(tip.x, tip.y, tip.z);
             var root = new Vector3(tip.x, tip.y - 0.25f, face + 0.9f);
             PeakParts.Beam(made, root, tip, 0.3f, 0.32f);
-            PeakParts.Strut(made, skin, Vector3.Lerp(root, tip, 0.62f) - Vector3.up * 0.1f, Vector3.forward, 1.35f, 0.18f);
+            foreach (float t in new[] { 0.55f, 0.97f })
+                if (PeakRock.Meets(Vector3.Lerp(root, tip, t) + Vector3.up * 0.5f, new Vector3(0f, 0.8f, 1f).normalized, 14f, out var over)) PeakParts.Line(skin, Vector3.Lerp(root, tip, t), over + Vector3.forward * 0.2f, 0f, 0.05f);
             foreach (float z in new[] { 0.05f, d + 0.25f })
             {
                 var end = World(h, new Vector3(x + (x < 1f ? -0.36f : 0.36f), -0.2f, z));
@@ -232,7 +234,7 @@ public static class PeakHangingKit
     static void Within(KitRecipe r, SettlementBuilding h, PeakWalling of)
     {
         float w = h.wide, d = h.deep, door = DoorAt(h), inner = of == PeakWalling.Stone ? Thick + 0.05f : 0.1f, plane = inner + 0.06f;
-        var form = new RoomForm { x0 = inner, x1 = w - inner, z0 = plane, z1 = d - inner, y = 0f, high = h.eaves };
+        var form = new RoomForm { x0 = inner, x1 = w - inner, z0 = plane, z1 = d - inner, y = 0f, high = h.eaves, stairLeft = true };
         r.Door(door, DoorWide, DoorHigh, -0.05f, 0.02f);
         r.Threshold(new Vector3(door - DoorWide * 0.5f + 0.06f, 0.02f, -0.05f), new Vector3(door + DoorWide * 0.5f - 0.06f, 2f, plane + 0.3f), -0.05f);
         r.Room(new Vector3(inner, 0.02f, plane + 0.3f), new Vector3(w - inner, 2f, d - inner));

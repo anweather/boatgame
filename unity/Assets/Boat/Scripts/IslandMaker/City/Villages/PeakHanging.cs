@@ -83,14 +83,16 @@ public static class PeakHanging
 
     public static readonly PeakRunnel[] Runnels =
     {
-        new(0.085f, new(121.2f, 40f, 104f), new(121f, 29.4f, 98f), new(113.4f, 26.4f, 95.8f)),
-        new(0.085f, new(113.4f, 26.35f, 95.75f), new(100.4f, 25.7f, 95.75f), new(86f, 25.3f, 95.7f), new(73f, 24.95f, 95.7f)),
+        new(0.085f, new(121.2f, 40f, 104f), new(121f, 29.8f, 98f), new(113.4f, 26.75f, 95.5f)),
+        new(0.085f, new(113.4f, 26.7f, 95.45f), new(100.4f, 26.55f, 95.35f), new(86f, 26.4f, 95.35f), new(73f, 26.27f, 95.35f)),
         new(0.085f, new(121.2f, 29.3f, 98f), new(121.4f, 19.6f, 98f), new(121.6f, 13.5f, 95.2f)),
-        new(0.085f, new(121.8f, 13.4f, 94.6f), new(130.6f, 8.7f, 94.3f), new(136.6f, 8.4f, 94.3f), new(141.6f, 5.4f, 94.3f), new(148f, 5.1f, 94.4f), new(161.4f, 4.95f, 94.6f)),
-        new(0.085f, new(113.6f, 13.5f, 94.4f), new(100f, 13.2f, 94.4f), new(85.6f, 13f, 94.4f)),
-        new(0.08f, new(72.6f, 24.9f, 95.6f), new(69.6f, 21.4f, 97.4f), new(66.4f, 15.3f, 103.6f), new(61f, 15.1f, 104.6f)),
-        new(0.08f, new(133.2f, 25f, 95.8f), new(143.4f, 18.3f, 95.4f), new(170f, 17.9f, 95.4f)),
-        new(0.085f, new(122.4f, 26.2f, 95.8f), new(133.2f, 25.05f, 95.8f)),
+        new(0.085f, new(121.8f, 13.4f, 94.6f), new(130.6f, 8.7f, 94.3f), new(136.6f, 8.4f, 94.3f), new(141.6f, 5.4f, 94.3f), new(149.8f, 5.1f, 94.5f)),
+        new(0.085f, new(113.6f, 14.75f, 94.6f), new(100f, 14.5f, 94.35f), new(85.6f, 14.35f, 94.35f)),
+        new(0.07f, new(98.25f, 14.4f, 94.3f), new(98.25f, 12.95f, 93.75f)),
+        new(0.085f, new(82.6f, 17.1f, 105.6f), new(79f, 16.9f, 104.7f), new(66f, 16.55f, 104.7f), new(59.6f, 16.35f, 104.9f)),
+        new(0.085f, new(122.4f, 26.75f, 95.5f), new(133.2f, 26.4f, 95.6f)),
+        new(0.08f, new(133.2f, 26.3f, 95.7f), new(143.4f, 18.3f, 95.6f), new(170f, 17.9f, 95.4f)),
+        new(0.085f, new(161.4f, 7.3f, 98.4f), new(160.7f, 6.35f, 83.2f)),
     };
 
     public static readonly (Vector3 a, Vector3 b, float drop)[] Nets =

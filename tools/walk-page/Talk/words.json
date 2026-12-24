@@ -3611,5 +3611,625 @@
   },
   "way": "Go {legs}. That's {place}.",
   "side": "Look {side}."
+ },
+ "peak-hanging": {
+  "voice": "fjord",
+  "speaks": {
+   "id": "fjord",
+   "plan": "fjord",
+   "name": "the city above the clouds",
+   "sides": "hand",
+   "left": "left",
+   "right": "right",
+   "token": "a knot",
+   "nod": "a slow nod",
+   "murmur": {
+    "syllable": 0.21,
+    "spread": 0.07,
+    "wordGap": 0.09,
+    "sentenceGap": 0.8,
+    "before": 0.25,
+    "pitch": -3,
+    "fall": 2,
+    "question": 3,
+    "loud": 0.5,
+    "second": 0.85,
+    "lead": 0,
+    "leadGap": 0,
+    "afterNumber": 0,
+    "stress": "first"
+   },
+   "leg": "{toward} {street} to {mark}",
+   "legEnd": "{toward} {street}",
+   "then": ", then ",
+   "askAgain": "Ask again there. Hold on to something while you do.",
+   "greetings": [
+    "Hold on to something. Good.",
+    "You came up, then.",
+    "Stand a moment. Then walk."
+   ],
+   "leaveTakings": [
+    "Go tied.",
+    "Mind the third board.",
+    "Look down before you lean."
+   ],
+   "yes": [
+    "Do."
+   ],
+   "no": [
+    "Leave it."
+   ],
+   "thanks": [
+    "Then hold the rope."
+   ],
+   "oaths": [],
+   "sayings": [],
+   "neverSaid": [
+    "that somebody is dead; they say he was let go"
+   ],
+   "jobs": {
+    "Fisher": "net mender",
+    "Grower": "bean grower",
+    "Weaver": "weaver",
+    "Boatwright": "rope maker",
+    "Gatherer": "carrier",
+    "Cook": "innkeeper",
+    "Elder": "weather reader",
+    "Child": "child"
+   },
+   "places": {
+    "market": "the market",
+    "quay": "the lift",
+    "great": "the Lip",
+    "inn": "the inn",
+    "yard": "the rope maker",
+    "well": "the barrel",
+    "gate": "the dark stair"
+   },
+   "toward": {
+    "up": "up",
+    "down": "down",
+    "along": "along"
+   },
+   "whereILive": [],
+   "arrive": [
+    "Look {side}."
+   ],
+   "here": [
+    "Stop. You're there."
+   ],
+   "wayFar": [],
+   "unknown": [],
+   "ask": [],
+   "taken": [],
+   "refused": [],
+   "done": [],
+   "never": [
+    "beautiful",
+    "dead"
+   ],
+   "weather": {},
+   "heard": {},
+   "cares": [
+    "that everything is tied"
+   ],
+   "trades": {
+    "Fisher": [
+     "net mender@market"
+    ],
+    "Grower": [
+     "bean grower@market"
+    ],
+    "Weaver": [
+     "weaver@market"
+    ],
+    "Boatwright": [
+     "rope maker@yard"
+    ],
+    "Gatherer": [
+     "carrier@quay"
+    ],
+    "Cook": [
+     "innkeeper@inn"
+    ],
+    "Elder": [
+     "weather reader@great"
+    ],
+    "Child": [
+     "child"
+    ]
+   },
+   "reasons": {},
+   "work": {
+    "net mender": [
+     "Put your finger in the hole. That was yesterday's cloud."
+    ],
+    "bean grower": [
+     "I carried that soil up. Say hello to it."
+    ],
+    "weaver": [
+     "Pull. If it lets go, it was not cloth."
+    ],
+    "rope maker": [
+     "Three strands. Two would do. That is why three."
+    ],
+    "carrier": [
+     "Seventy up, thirty down. The thirty is worse."
+    ],
+    "innkeeper": [
+     "The soup is cloud, and beans. Mostly cloud."
+    ],
+    "weather reader": [
+     "Rain on somebody's washing, down there. Tomorrow, two islands on."
+    ]
+   }
+  },
+  "spots": {
+   "market": [
+    95,
+    85
+   ],
+   "quay": [
+    156,
+    87
+   ],
+   "great": [
+    29,
+    111
+   ],
+   "well": [
+    98.25,
+    92.8
+   ],
+   "inn": [
+    87.8,
+    93.6
+   ],
+   "yard": [
+    101,
+    94
+   ],
+   "gate": [
+    58,
+    103
+   ]
+  },
+  "streets": [
+   {
+    "name": "the lift's head",
+    "half": 1.6,
+    "points": [
+     [
+      168.0,
+      92.0
+     ],
+     [
+      146.5,
+      92.3
+     ]
+    ]
+   },
+   {
+    "name": "the plank street",
+    "half": 1.35,
+    "points": [
+     [
+      147.5,
+      92.3
+     ],
+     [
+      141.4,
+      92.3
+     ],
+     [
+      136.4,
+      92.3
+     ],
+     [
+      130.6,
+      92.3
+     ],
+     [
+      123.4,
+      92.5
+     ],
+     [
+      112.4,
+      92.8
+     ]
+    ]
+   },
+   {
+    "name": "the market",
+    "half": 1.6,
+    "points": [
+     [
+      113.0,
+      92.6
+     ],
+     [
+      84.0,
+      92.6
+     ]
+    ]
+   },
+   {
+    "name": "the hollow",
+    "half": 1.1,
+    "points": [
+     [
+      84.6,
+      91.8
+     ],
+     [
+      80.6,
+      94.6
+     ],
+     [
+      77.0,
+      98.4
+     ],
+     [
+      66.0,
+      101.6
+     ],
+     [
+      58.6,
+      104.5
+     ]
+    ]
+   },
+   {
+    "name": "the Lip",
+    "half": 1.6,
+    "points": [
+     [
+      35.6,
+      111.2
+     ],
+     [
+      22.6,
+      111.2
+     ]
+    ]
+   },
+   {
+    "name": "the cleft stair",
+    "half": 0.9,
+    "points": [
+     [
+      118.3,
+      93.4
+     ],
+     [
+      116.4,
+      97.0
+     ],
+     [
+      116.4,
+      101.4
+     ],
+     [
+      116.4,
+      111.0
+     ],
+     [
+      116.8,
+      112.4
+     ],
+     [
+      119.4,
+      112.4
+     ],
+     [
+      119.8,
+      110.8
+     ],
+     [
+      119.8,
+      101.4
+     ],
+     [
+      119.8,
+      95.0
+     ]
+    ]
+   },
+   {
+    "name": "the goats' ledge",
+    "half": 1.6,
+    "points": [
+     [
+      72.5,
+      93.2
+     ],
+     [
+      114.0,
+      93.4
+     ],
+     [
+      113.2,
+      93.4
+     ],
+     [
+      122.8,
+      93.4
+     ],
+     [
+      122.0,
+      93.4
+     ],
+     [
+      132.4,
+      93.2
+     ]
+    ]
+   },
+   {
+    "name": "the long stair",
+    "half": 0.9,
+    "points": [
+     [
+      88.6,
+      88.4
+     ],
+     [
+      72.4,
+      88.6
+     ],
+     [
+      70.4,
+      89.0
+     ],
+     [
+      71.6,
+      92.0
+     ],
+     [
+      73.4,
+      93.2
+     ]
+    ]
+   },
+   {
+    "name": "the hung row",
+    "half": 0.9,
+    "points": [
+     [
+      132.0,
+      93.2
+     ],
+     [
+      143.4,
+      94.0
+     ],
+     [
+      170.6,
+      94.0
+     ]
+    ]
+   },
+   {
+    "name": "the spur stair",
+    "half": 0.85,
+    "points": [
+     [
+      170.4,
+      94.0
+     ],
+     [
+      180.4,
+      93.6
+     ],
+     [
+      181.6,
+      93.2
+     ],
+     [
+      181.6,
+      91.4
+     ],
+     [
+      180.2,
+      91.0
+     ],
+     [
+      170.2,
+      91.0
+     ],
+     [
+      167.0,
+      91.6
+     ]
+    ]
+   },
+   {
+    "name": "the nether row",
+    "half": 0.9,
+    "points": [
+     [
+      84.4,
+      90.4
+     ],
+     [
+      77.2,
+      91.6
+     ],
+     [
+      56.6,
+      92.0
+     ]
+    ]
+   },
+   {
+    "name": "the west gallery",
+    "half": 0.9,
+    "points": [
+     [
+      59.0,
+      99.4
+     ],
+     [
+      56.6,
+      95.8
+     ],
+     [
+      44.4,
+      95.2
+     ]
+    ]
+   },
+   {
+    "name": "the kite bridge",
+    "half": 0.8,
+    "points": [
+     [
+      97.4,
+      79.4
+     ],
+     [
+      97.4,
+      77.4
+     ],
+     [
+      98.8,
+      67.0
+     ]
+    ]
+   },
+   {
+    "name": "the reader's bridge",
+    "half": 0.7,
+    "points": [
+     [
+      70.6,
+      88.4
+     ],
+     [
+      62.4,
+      73.6
+     ]
+    ]
+   }
+  ],
+  "out": [
+   "In the air.",
+   "Down there."
+  ],
+  "greet": [
+   "You are not tied. Never mind, nor is the goat.",
+   "New feet. The boards will learn them.",
+   "Don't look up. Everybody looks up.",
+   "So you came in the basket. Your knees say so.",
+   "Slowly. It has all been here a while."
+  ],
+  "greetNoon": [
+   "You can see tomorrow from here. It is wet."
+  ],
+  "greetDusk": [
+   "Go to the Lip, now. I will finish here.",
+   "It is lit from below tonight."
+  ],
+  "leave": [
+   "Go tied.",
+   "Mind the board that speaks."
+  ],
+  "leaveNoon": [
+   "Drink first. It was a cloud this morning."
+  ],
+  "leaveDusk": [
+   "Count your children, then go in."
+  ],
+  "weather": {
+   "noon": [
+    "Somebody's rain, down there. Not ours.",
+    "That tall one will reach the third island by night.",
+    "Dry nets. The cloud keeps low today."
+   ],
+   "dusk": [
+    "It swells. The nets will run tonight.",
+    "Look, it is lit inside. They will hear it down there before we do."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Standing. It is most of the work.",
+    "Listening to the ropes. That one is lying.",
+    "I had a hat. It is weather now."
+   ],
+   "walk": [
+    "Never run. It wakes the boards.",
+    "Down is harder. Ask my knees."
+   ],
+   "carry": [
+    "Mind. This is somebody's soil.",
+    "The band goes on the brow. The brow gets used to it."
+   ],
+   "old": [
+    "I was let go twice. They held on.",
+    "My mother tied that knot. We don't touch it."
+   ],
+   "sit": [
+    "I sit here. The cloud does the walking."
+   ],
+   "floor": [
+    "It is warm here, over the inn's smoke."
+   ]
+  },
+  "child": [
+   "I'm on a line. It's blue.",
+   "I dropped a stone. I'm still listening.",
+   "The goat is not on a line. It isn't fair.",
+   "Is it true that down there it stops?"
+  ],
+  "asleep": [
+   "Mm... pull...",
+   "...three strands...",
+   "Mmh. Who's tied?"
+  ],
+  "near": {
+   "the inn": [
+    "The inn. Beans, and what the basket brought."
+   ],
+   "the cloth seller": [
+    "The cloth seller. The blue is not for sale. The blue is for finding you."
+   ],
+   "the rope maker": [
+    "The rope maker. Every house here is his fault."
+   ],
+   "the root dyer": [
+    "The dyer. You will know him by the hands."
+   ],
+   "the lift keeper's house": [
+    "The lift keeper. She has never been down."
+   ],
+   "the kite maker's house": [
+    "The kite maker. If it flies, it is hers."
+   ],
+   "the weather reader's house": [
+    "The weather reader. He says rain, and somebody down there has it."
+   ],
+   "the grandmother's house": [
+    "Her door is blue. You may knock at any hour."
+   ],
+   "the goat woman's house": [
+    "The goat woman. The roof is the pasture."
+   ],
+   "the storm watcher's house": [
+    "The storm watcher. Sleeps by day, and badly."
+   ],
+   "the first hung house": [
+    "The first one we hung. It has not come down."
+   ]
+  },
+  "say": [
+   "We are the Tied. You will see why, if you lean.",
+   "Water is nobody's. A dry gutter is everybody's.",
+   "When a rope is old we give it a day off, and then a fire.",
+   "From here the thunder comes up. It takes some getting used to."
+  ],
+  "bird": {},
+  "way": "Go {legs}. That's {place}.",
+  "side": "Look {side}."
  }
 }

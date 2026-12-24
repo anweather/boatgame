@@ -30,11 +30,11 @@ layout(location=1) in vec3 facing;
 layout(location=2) in vec4 look;`;
 
 const Beds = `float laidIn(vec3 p, float across, float each, float wide, float salt, float seen, inout vec3 n, float far) {
-  float q = (p.y + 0.09 * p.x + 0.8 * each * (noise(vec2(across / (each * 5.0) + salt, p.y / (each * 7.0))) - 0.5)) / each, bed = floor(q), f = q - bed, own = hash(vec2(bed, salt));
-  float c = across / (wide * (0.6 + 0.9 * own)) + own * 9.0, block = floor(c), g = c - block, tone = hash(vec2(block + bed * 17.0, salt + 3.0)), ragged = 0.5 + 0.5 * noise(vec2(across / (each * 0.4), p.y / (each * 0.35) + salt));
-  float under = smoothstep(0.16 * ragged, 0.0, f) * smoothstep(0.2, 0.55, ragged + 0.35 * own), beside = smoothstep(0.035 * ragged, 0.0, min(g, 1.0 - g)) * step(0.45, tone);
-  n = normalize(n + vec3(0.0, seen * (0.85 * smoothstep(0.78, 1.0, f) - 0.7 * smoothstep(0.24, 0.0, f)), 0.0) + vec3(-n.z, 0.0, n.x) * (tone - 0.5) * 0.42 * seen);
-  return mix(1.0, (0.8 + 0.36 * tone) * (1.0 - 0.55 * under) * (1.0 - 0.45 * beside), seen);
+  float bent = 1.3 * each * (noise(vec2(across / (each * 6.0) + salt, p.y / (each * 5.0))) - 0.5) + 0.25 * each * noise(vec2(across / (each * 0.9), salt)), q = (p.y + 0.09 * p.x + bent) / each, whole = floor(q), cut = 0.3 + 0.4 * hash(vec2(whole, salt + 1.0)), part_ = step(cut, q - whole), bed = whole * 2.0 + part_, f = part_ > 0.5 ? (q - whole - cut) / (1.0 - cut) : (q - whole) / cut, own = hash(vec2(bed, salt));
+  float runs = smoothstep(0.32, 0.62, noise(vec2(across / (each * 3.4) + bed * 7.7, bed + salt)) * 0.75 + 0.3 * own), c = across / (wide * (0.5 + 1.3 * own)) + own * 9.0 + 0.16 * noise(vec2(p.y / (each * 0.3), bed)), block = floor(c), g = c - block, tone = hash(vec2(block + bed * 17.0, salt + 3.0)), ragged = noise(vec2(across / (each * 0.3), p.y / (each * 0.3) + salt));
+  float under = smoothstep(0.2 * ragged, 0.0, f) * runs, beside = smoothstep(0.05 * ragged, 0.0, min(g, 1.0 - g)) * smoothstep(0.55, 0.8, tone) * smoothstep(0.35, 0.6, ragged);
+  n = normalize(n + vec3(0.0, seen * runs * (0.8 * smoothstep(0.75, 1.0, f) - 0.6 * smoothstep(0.26, 0.0, f)), 0.0) + vec3(-n.z, 0.0, n.x) * (tone - 0.5) * 0.36 * seen);
+  return mix(1.0, (0.86 + 0.26 * mix(own, tone, 0.4)) * (1.0 - 0.42 * under) * (1.0 - 0.3 * beside), seen);
 }
 float bedded(vec3 p, inout vec3 n, float kind) {
   vec3 w = normalize(n);
@@ -86,7 +86,7 @@ in vec2 damp_;
 flat in float kind_;
 flat in vec3 look_;
 out vec4 colour;
-${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;') : paint.rock}
+${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;').replace(/mix\(0\.115, 0\.055, soaked\)/, 'mix(0.115, 0.055, soaked) * (1.0 - 0.8 * smoothstep(0.55, 0.9, n.y))') : paint.rock}
 ${high ? Beds : ''}vec3 turfed(vec3 own) {
   vec3 n = normalize(normal_);
   float far = length(at_ - eye), fine = noise(at_.xz / 0.09), mid = noise(at_.xz / 0.35), wide = noise(at_.xz / 3.0);
