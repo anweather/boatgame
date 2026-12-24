@@ -39,7 +39,7 @@ public static class CayShore
             if (k % 4 == 0 && across < 0.24f) c.Staghorn(look, c.On(s, a, 0.02f), 0.2f + across, turn);
             else
             {
-                c.Lump(look, c.On(s, a, across * 0.16f), new Vector3(across * 1.25f, across * 0.72f, across), turn, across > 0.2f ? 6 : 5, across > 0.3f ? 4 : across > 0.2f ? 3 : 2);
+                c.Lump(across > 0.3f && h >= 0.35f ? CityLooks.DeadCoral : look, c.On(s, a, across * 0.16f), new Vector3(across * 1.25f, across * 0.72f, across), turn, across > 0.2f ? 6 : 5, across > 0.3f ? 4 : across > 0.2f ? 3 : 2);
                 if (across > 0.45f) c.Solid("a coral stone", c.On(s, a, across * 0.16f), new Vector3(across, across * 0.7f, across), Quaternion.Euler(0f, turn, 0f));
             }
         }
@@ -79,19 +79,21 @@ public static class CayShore
         var c = new CayLaid(cay, high, seed * 31 + 5);
         var g = c.g;
         const string Old = CityLooks.OldPlank, Tar = CityLooks.HullOldTar, Grey = CityLooks.HullBleached;
-        void Plank(float s, float a, float turn, float length, string look, float lift = 0.03f, float tip = 0f)
+        int planksLaid = 0;
+        float[] Torn(int teeth, float least, float most)
         {
+            var torn = new float[teeth];
+            for (int k = 0; k < teeth; k++) torn[k] = c.Vary(least, most);
+            return torn;
+        }
+        void Plank(float s, float a, float turn, float length, string look, float lift = -0.004f, float tip = 0f)
+        {
+            int own = planksLaid++;
             var at = c.On(s, a, lift);
-            var q = c.Lies(at, turn) * Quaternion.Euler(tip, 0f, c.Vary(-9f, 9f));
-            RigShapes.Slab(g, look, at, new Vector3(0.27f, 0.045f, length), q);
-            for (int k = 0; k < 3; k++)
-            {
-                Vector3 foot = at + q * new Vector3(-0.09f + 0.09f * k, 0f, length * 0.5f), half = q * new Vector3(0.042f, 0f, 0f), thick = q * new Vector3(0f, 0.02f, 0f), end = foot + q * new Vector3(0f, 0f, c.Vary(0.08f, 0.36f));
-                g.Facet(foot - half + thick, end, foot + half + thick, look);
-                g.Facet(foot + half - thick, end, foot - half - thick, look);
-                g.Facet(foot + half + thick, end, foot + half - thick, look);
-                g.Facet(foot - half - thick, end, foot - half + thick, look);
-            }
+            float roll = Vector3.Dot(c.Way(turn + 90f), c.WindFrom) > 0f ? -1f : 1f;
+            var q = c.Lies(at, turn) * Quaternion.Euler(tip != 0f ? tip : c.Vary(1.2f, 2.6f) * (own % 2 == 0 ? 1f : -1f), roll > 0f ? 0f : 180f, 0f) * Quaternion.Euler(0f, 0f, c.Vary(4f, 8f));
+            int strip = look == Grey ? own % WreckPaint.Silver : look == Old ? own % 3 == 0 ? WreckPaint.Silver : own % WreckPaint.Silver : WreckPaint.Silver + own % (WreckPaint.Strips - WreckPaint.Silver);
+            WreckPaint.Plank(g, at, q, 0.27f, 0.045f, length, strip, 0.37f * own, Torn(5, 0.015f, 0.2f));
         }
         (float s, float a, float turn, float length, string look)[] planks =
         {
@@ -102,18 +104,9 @@ public static class CayShore
         Plank(35.2f, 11f, 200f, 2.6f, Tar, 0.55f, -26f);
         var (stuck, tip) = CrabsPlank(c);
         var up = Quaternion.LookRotation((tip - stuck).normalized, Vector3.up);
-        RigShapes.Slab(g, Old, (stuck + tip) * 0.5f, new Vector3(0.24f, 0.045f, (tip - stuck).magnitude), up);
-        for (int k = 0; k < 4; k++)
-        {
-            float x = -0.09f + 0.06f * k;
-            Vector3 l = tip + up * new Vector3(x - 0.03f, 0f, 0f), r = tip + up * new Vector3(x + 0.03f, 0f, 0f), high_ = up * new Vector3(0f, 0.022f, 0f), end = tip + up * new Vector3(x, 0f, 0.09f + 0.11f * (k * 3 % 4) / 3f);
-            g.Facet(l + high_, end, r + high_, Old);
-            g.Facet(r - high_, end, l - high_, Old);
-            g.Facet(r + high_, end, r - high_, Old);
-            g.Facet(l - high_, end, l + high_, Old);
-        }
-        c.Lump(CityLooks.Coral, tip + (stuck - tip) * 0.16f - Vector3.up * 0.24f, new Vector3(0.36f, 0.44f, 0.34f), 10f, 8, 5);
-        c.Lump(CityLooks.OldCoral, stuck + (tip - stuck) * 0.1f - Vector3.up * 0.13f, new Vector3(0.3f, 0.22f, 0.3f), 70f, 7, 4);
+        WreckPaint.Plank(g, (stuck + tip) * 0.5f, up, 0.24f, 0.045f, (tip - stuck).magnitude, 2, 0.6f, Torn(4, 0.05f, 0.22f));
+        c.Lump(CityLooks.DeadCoral, tip + (stuck - tip) * 0.16f - Vector3.up * 0.27f, new Vector3(0.44f, 0.56f, 0.4f), 10f, 8, 5);
+        c.Lump(CityLooks.DeadCoral, stuck + (tip - stuck) * 0.1f - Vector3.up * 0.16f, new Vector3(0.38f, 0.3f, 0.36f), 70f, 7, 4);
         void Cask(float s, float a, float turn, bool lying, string look)
         {
             var at = c.On(s, a, -0.1f);
@@ -156,10 +149,12 @@ public static class CayShore
             c.Slab(CityLooks.HideDark, at, 0.1f, 0.27f, 0.022f, q, 9);
             g.Tube(new[] { at + q * new Vector3(-0.045f, 0.01f, 0.03f), at + q * new Vector3(0f, 0.06f, 0.06f), at + q * new Vector3(0.045f, 0.01f, 0.03f) }, _ => 0.009f, 4, (_, _) => CityLooks.Rope);
         }
-        var oar = c.On(-5f, 25.2f, 0.06f);
-        var oq = c.Lies(oar, 96f);
-        RigShapes.Spar(g, oar - oq * Vector3.forward * 1.3f, oar + oq * Vector3.forward * 0.9f, 0.055f, 0.05f, Grey, 6);
-        RigShapes.Slab(g, Grey, oar + oq * Vector3.forward * 1.3f, new Vector3(0.17f, 0.025f, 0.85f), oq);
+        var brokenOar = c.On(-5f, 25.2f, 0.1f);
+        var oq = c.Lies(brokenOar, 96f) * Quaternion.Euler(13f, 0f, 6f);
+        var snapped = brokenOar + oq * Vector3.forward * 0.1f;
+        RigShapes.Spar(g, snapped, brokenOar + oq * Vector3.forward * 0.9f, 0.055f, 0.05f, Grey, 6);
+        for (int k = -1; k <= 1; k += 2) RigShapes.Spar(g, snapped, snapped + oq * new Vector3(k * 0.02f, 0.012f * k, -0.13f - 0.05f * k), 0.026f, 0.004f, Grey, 4);
+        WreckPaint.Plank(g, brokenOar + oq * Vector3.forward * 1.3f, oq, 0.17f, 0.025f, 0.85f, 1, 1.1f, System.Array.Empty<float>());
         const int folds = 12;
         var cloth = c.On(10.4f, 23.4f, 0.02f);
         foreach (bool under in new[] { false, true })

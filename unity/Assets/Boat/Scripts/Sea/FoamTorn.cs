@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The foam torn from the waves (off by default; -foam-torn <s> turns it on, s its strength, 1 when no number follows): the square of foam round the view (SeaFoam) is laid by a step of its own (SeaFoam.compute StepTorn) from every wave of the sea and not only those the mesh is fine enough to draw, so many small crests break beside the few large and the same share of the sea is foam near the eye and far from it; it keeps, beside the foam lying there and how fresh it is, the bubbles stirred under it and what breaks this moment, and spreads the foam along the wind alone. The sea's shader draws it by FoamTorn.hlsl. BreaksUnder is where a crest breaks (the surface's Jacobian) by the wind's strength, 0 to 6, set so that the share of the square in foam is what the plain foam's is at each (docs/sea-and-waves.md).
+// The foam torn from the waves (on since D65; -foam-torn <s> sets its strength, -not foam-torn leaves it out): the square of foam round the view (SeaFoam) is laid by a step of its own (SeaFoam.compute StepTorn) from every wave of the sea and not only those the mesh is fine enough to draw, so many small crests break beside the few large and the same share of the sea is foam near the eye and far from it; it keeps, beside the foam lying there and how fresh it is, the bubbles stirred under it and what breaks this moment, and spreads the foam along the wind alone. The sea's shader draws it by FoamTorn.hlsl. BreaksUnder is where a crest breaks (the surface's Jacobian) by the wind's strength, 0 to 6, set so that the share of the square in foam is what the plain foam's is at each (docs/sea-and-waves.md).
 public static class FoamTorn
 {
     public const string Flag = "-foam-torn";
@@ -8,6 +8,8 @@ public static class FoamTorn
     public static readonly float[] BreaksUnder = { -0.1f, 0.03f, 0.135f, 0.1f, 0.195f, 0.095f, 0.175f };
 
     public const float LastsFor = 3f, FreshFor = 1.5f, NowFor = 0.22f, StainFor = 2.6f, AlongSpread = 0.8f, StainSpread = 1.6f, MostSpread = 0.2f, LongShare = 0.35f, ShortShare = 2.6f, NearMore = 0.07f, NearFull = 70f, NearGone = 190f, FarShare = 0.6f, ShortFrom = 30f, ShortWhole = 11f;
+
+    public static readonly float Switched = Strength(CommandLine.Given);
 
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 

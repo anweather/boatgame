@@ -37,6 +37,11 @@ public static class Program
                 foreach (bool plants in new[] { false, true }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), plants);
             return 0;
         }
+        if (args[0] == "flora")
+        {
+            FloraFound(int.Parse(args[1]), int.Parse(args[2]));
+            return 0;
+        }
         if (args[0] == "legends")
         {
             Film.Found(args.Skip(1).Select(int.Parse));
@@ -53,7 +58,8 @@ public static class Program
             Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), film.Asked, view, true, film);
             return 0;
         }
-        if (args[3] == "home") HomeScene.Write(folder, seed, asked, view, args.Contains("--plants"));
+        if (args[3] is "cay" or "near") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
+        else if (args[3] == "home") HomeScene.Write(folder, seed, asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));
         return 0;
     }
@@ -68,6 +74,29 @@ public static class Program
     {
         int i = Array.IndexOf(args, "--" + name);
         return i < 0 ? given : float.Parse(args[i + 1], Inv);
+    }
+
+    static void FloraFound(int seed, int most)
+    {
+        IslandPlantsSwitch.On = true;
+        var source = MadeIslands.Use();
+        int with = 0, trees = 0, looked = 0;
+        foreach (var p in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).OrderBy(p => (p.centre - World.HomeCentre).magnitude).Take(most))
+        {
+            source.Only = p.key;
+            var into = new List<IslandPlan>();
+            source.In(seed, p.i, p.j, into);
+            if (into.Count == 0) continue;
+            var island = new RaisedIsland(into[0], seed);
+            foreach (var step in RaisingStep.ByMake.Where(s => s.MakeOrder <= new PlantsStep().MakeOrder)) step.Make(island);
+            var flora = island.Of<PlantsStep.Made>().flora;
+            looked++;
+            int all = flora?.Count ?? 0, heliotropes = flora?.Count(f => f.kind == FloraKind.TreeHeliotrope) ?? 0;
+            if (all > 0) with++;
+            if (heliotropes > 0) trees++;
+            Console.WriteLine($"{p.key}\t{p.recipe.biome.id}\t{all} pieces of the flora, {heliotropes} tree heliotropes, {island.Of<RocksStep.Made>().rocks.rocks.Count} stones");
+        }
+        Console.WriteLine($"seed {seed}, the {looked} nearest: {with} with the flora, {trees} with a tree heliotrope");
     }
 
     static int Find(IEnumerable<int> seeds)

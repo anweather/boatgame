@@ -70,6 +70,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma target 4.5
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -77,6 +78,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_local_fragment _ _ROCK_COLUMNS
             #include "../../World/Shaders/GroundShade.hlsl"
 
             struct Attributes
@@ -121,7 +123,11 @@ Shader "Boat/Broken Cliff"
                 float bed = input.kind.b;
                 float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
+                #ifdef _ROCK_COLUMNS
+                BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
+                #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                #endif
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;

@@ -131,7 +131,7 @@ Shader "Boat/Peak Cap"
                 l *= lerp(lerp(FluffBaseTint, FluffBaseLowTint, low), 1.0, smoothstep(0.0, FluffGradeTop, local));
                 l *= 1.0 + GatherTopLift * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y);
                 float against = saturate(_CloudRim.x) * gold * smoothstep(0.3, 0.8, mu) * smoothstep(FarHeapSunGone, FarHeapSunSets, sun.y) * GlowLeaves();
-                [branch] if (against > 0.0) l = lerp(l, FarHeapLight(float3(0.0, y, 0.0), sun, mu, exp(-CapLitThrough * od)) * shaded.a, against);
+                [branch] if (against > 0.0) l = lerp(l, FarHeapLight(SunAt(y, sun), mu, exp(-CapLitThrough * od)) * shaded.a, against);
                 return l;
             }
 

@@ -46,8 +46,9 @@ Shader "Boat/Grass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ GROUND_NEW GROUND_LEGEND
+            #pragma multi_compile _ GROUND_NEW
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -122,6 +123,10 @@ Shader "Boat/Grass"
                 GrassWindHere wind = GrassWindAt(q, ground.xz);
                 float h = _GrassShell;
                 float grown = (0.75 + 0.25 * layer.lush) * (1.0 - 0.33 * layer.dry) * lerp(0.3, 1.0, smoothstep(0.15, 0.85, cover)) * saturate(0.62 + 0.55 * clump);
+                PathHere trodBy = PathAt(q, _PathNearRect);
+                float walked = trodBy.mapped * smoothstep(2.6, 0.2, trodBy.from - trodBy.halfWide);
+                float drift = GroundNoise(asToday * 0.31 + 2.9) * 0.6 + GroundNoise(asToday * 0.77 + 8.1) * 0.4;
+                grown *= lerp(lerp(0.55, 1.45, smoothstep(0.25, 0.75, drift)), 2.3, input.color.b) * lerp(1.0, 0.6, walked);
                 float tall = _GrassSway.y * grown * _GrassLook.x;
                 float sway = sin(_GrassSway.x + dot(ground.xz, wind.way) * 0.9 + rough * 6.0) * (0.15 + 0.35 * saturate(wind.speed / 8.0));
                 float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h * lerp(2.2, 1.0, smoothstep(0.2, 0.9, cover));
@@ -157,34 +162,35 @@ Shader "Boat/Grass"
                 float inside, s, top;
             };
 
-            void GrassTipAt(float2 cell, float2 reach, float2 id, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, inout GrassTip best)
+            void GrassTipAt(float2 cell, float2 reach, float2 id, float2 across, float scale, float salt, float h, float slab, float2 heights,
+                float thinner, float grown, float tufted, bool nearPath, inout GrassTip best)
             {
                 float s = GroundHash(id + 71.3);
                 float r = GroundHash(id);
                 if (s > grown || h - slab > (0.3 + 0.7 * r) * tufted * GrassVergeTuftMost) return;
                 float2 jitter = float2(GroundHash(id + 13.1), GroundHash(id + 29.7)) - 0.5;
-                float grow = grown, tuft = tufted, thin = 1.0;
+                float grow = grown, tuft = tufted, thin = thinner;
                 if (nearPath)
                 {
                     float2x2 fromCell = float2x2(across.x, -across.y, across.y, across.x) / scale;
-                    float2 root = mul(fromCell, id - 2.0 * salt + 0.5 + jitter * 0.3);
+                    float2 root = mul(fromCell, id - 2.0 * salt + 0.5 + jitter * 0.55);
                     float2 rootHere = root + _GrownLook.zw;
                     float3 verge = PathVergeAt(rootHere, PathAt(rootHere, _PathNearRect));
                     grow *= verge.z;
                     tuft *= GrassVergeTuft(verge);
-                    thin = lerp(0.6, 1.0, saturate(verge.x / 0.8));
+                    thin *= lerp(0.6, 1.0, saturate(verge.x / 0.8));
                 }
                 float top = (0.3 + 0.7 * r) * tuft;
                 if (s > grow || h - slab > top) return;
-                float f = min(h, top) / top;
-                float2 lean = float2(GroundHash(id + 43.9), GroundHash(id + 57.3)) - 0.5;
+                float from = clamp(heights.x, 0.0, top) / top, falls = min(heights.y / top, from);
+                float2 lean = 0.6 * (float2(GroundHash(id + 43.9), GroundHash(id + 57.3)) - 0.5);
                 float turn = GroundHash(id + 5.7) * 6.2832;
                 float c = cos(turn), sn = sin(turn);
-                float2 a = cell - (id - salt) - 0.5 - jitter * 0.3 - lean * 0.6 * f;
+                float2 a = cell - (id - salt) - 0.5 - jitter * 0.55 - lean * from, b = reach + lean * falls;
                 a = float2(a.x * c + a.y * sn, (a.y * c - a.x * sn) * 4.5);
-                float2 b = float2(reach.x * c + reach.y * sn, (reach.y * c - reach.x * sn) * 4.5);
+                b = float2(b.x * c + b.y * sn, (b.y * c - b.x * sn) * 4.5);
                 float along = saturate(-dot(a, b) / max(dot(b, b), 1e-6));
-                float inside = (0.55 * (1.0 - f) + 0.04) * thin - length(a + b * along);
+                float inside = (0.55 * (1.0 - from + falls * along) + 0.04) * thin - length(a + b * along);
                 if (inside > best.inside)
                 {
                     best.inside = inside;
@@ -195,7 +201,8 @@ Shader "Boat/Grass"
 
             static const float GrassFourCellsWithin = 8.0;
 
-            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, bool fourCells, inout GrassTip best)
+            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float2 heights,
+                float thinner, float grown, float tufted, bool nearPath, bool fourCells, inout GrassTip best)
             {
                 float2x2 toCell = float2x2(across.x, across.y, -across.y, across.x) * scale;
                 float2 cell = mul(toCell, q) + salt;
@@ -203,13 +210,15 @@ Shader "Boat/Grass"
                 float2 middle = cell + 0.5 * reach;
                 [branch] if (!fourCells)
                 {
-                    GrassTipAt(cell, reach, floor(middle) + salt, across, scale, salt, h, slab, grown, tufted, nearPath, best);
+                    GrassTipAt(cell, reach, floor(middle) + salt, across, scale, salt, h, slab, heights, thinner, grown, tufted, nearPath, best);
                     return;
                 }
                 float2 corner = floor(middle - 0.5) + salt;
                 [unroll] for (int k = 0; k < 4; k++)
-                    GrassTipAt(cell, reach, corner + float2(k & 1, k >> 1), across, scale, salt, h, slab, grown, tufted, true, best);
+                    GrassTipAt(cell, reach, corner + float2(k & 1, k >> 1), across, scale, salt, h, slab, heights, thinner, grown, tufted, nearPath, best);
             }
+
+            static const float GrassMarched = 0.3;
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -225,7 +234,7 @@ Shader "Boat/Grass"
                 float charred = smoothstep(0.08, 0.35, cellsHere.r + (ragged - 0.5) * 0.3);
                 float h = input.grow.y;
                 float2 trodden = TreadAt(input.positionWS.xz);
-                #ifdef GROUND_LEGEND
+                #ifdef GROUND_NEW
                 clip(1.02 - trodden.x * (0.8 + 0.4 * GroundNoise(asToday * 45.0)) - h);
                 #endif
                 float3 view = input.positionWS - _WorldSpaceCameraPos;
@@ -233,33 +242,42 @@ Shader "Boat/Grass"
                 float into = -dot(view, normalize(input.normalWS));
                 float2 down = into > 1e-4 ? view.xz * (drop / into) : float2(0.0, 0.0);
                 float downLength = length(down);
-                down *= min(1.0, 0.09 / max(downLength, 1e-5));
+                float marched = min(1.0, GrassMarched / max(downLength, 1e-5));
+                int steps = input.lawn < 0.5 ? clamp((int)ceil(downLength * marched / 0.09), 1, 4) : 1;
+                down *= min(marched, steps * 0.09 / max(downLength, 1e-5)) / steps;
                 float slab = _GrassSlab;
                 float tussock = GrassTussock(asToday);
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(asToday * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
                 bool nearPath = pathHere.mapped > 0.5 && pathHere.from < 1.3 * pathHere.halfWide + 1.9;
-                bool fourCells = nearPath && dot(view, view) < GrassFourCellsWithin * GrassFourCellsWithin;
+                bool fourCells = (nearPath || input.lawn < 0.5) && dot(view, view) < GrassFourCellsWithin * GrassFourCellsWithin;
                 float clump = smoothstep(0.44, 0.56, GroundNoise(asToday * 0.85 + 11.0) * 0.65 + GroundNoise(asToday * 2.7 + 1.3) * 0.35);
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
+                float sprout = smoothstep(0.46, 0.66, GroundNoise(asToday * 3.3 + 5.0) * 0.6 + GroundNoise(asToday * 7.9 + 2.0) * 0.4);
+                grow = lerp(min(grow * 4.0, 0.8) * sprout, grow, input.lawn);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
                 best.top = 1.0;
-                GrassTipIn(asToday, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, nearPath, fourCells, best);
-                GrassTipIn(asToday, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, nearPath, fourCells, best);
-                GrassTipIn(asToday, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, nearPath, fourCells, best);
+                float covered = min(1.0, length(down) / max(downLength, 1e-5)), thinner = lerp(0.36, 1.0, input.lawn);
+                [loop] for (int k = 0; k < steps && best.inside < 0.0; k++)
+                {
+                    float2 on = asToday + down * k;
+                    GrassTipIn(on, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, float2(h - slab * covered * k, slab * covered), thinner, grow, tuft, nearPath, fourCells, best);
+                    GrassTipIn(on, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, float2(h - slab * covered * k, slab * covered), thinner, grow, tuft, nearPath, fourCells, best);
+                    GrassTipIn(on, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, float2(h - slab * covered * k, slab * covered), thinner, grow, tuft, nearPath, fourCells, best);
+                }
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
-                float rootShare = saturate(grow * verge.z * 3.0) * (1.0 - input.lawn) * clump - 0.05;
-                clip(mat ? max(min(matShare, 1.0 - PathEarth(verge)) - 0.02, rootShare) : best.inside);
+                clip(mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.55, 1.18, saturate(h / best.top));
+                half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.42, 1.32, saturate(h / best.top));
+                blade = lerp(blade, blade * half3(1.35, 1.2, 0.8), step(0.72, frac(best.s * 13.7)) * saturate(h / best.top));
                 blade = lerp(blade, blade * half3(1.12, 1.06, 0.82), step(0.8, frac(best.s * 7.3)) * smoothstep(0.6, 0.85, GroundNoise(asToday * 0.45 + 11.3)) * saturate(h / best.top));
-                half3 rootColour = lerp(half3(0.19, 0.17, 0.08), input.turf * 0.6, 0.25) * (0.85 + 0.3 * GroundNoise(asToday * 1.9 + 4.4));
-                half3 c = mat ? (rootShare > matShare - 0.02 ? rootColour : lerp(input.turf * 0.8, GrassThatch(input.turf, asToday), saturate(matShare * 3.0))) : blade;
+                blade *= lerp(half3(1.75, 1.5, 1.0), half3(1.0, 1.0, 1.0), input.lawn);
+                half3 c = mat ? lerp(input.turf * 0.8, GrassThatch(input.turf, asToday), saturate(matShare * 3.0)) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);
                 c = lerp(c, half3(0.018, 0.014, 0.01), charred);

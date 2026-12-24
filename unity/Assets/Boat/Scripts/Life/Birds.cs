@@ -92,7 +92,7 @@ public class Birds : MonoBehaviour
         using (Cost.Of(Drawing)) Draw();
     }
 
-    static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? SkyInScene.Handed.WeatherAt(xz).storm : 0f;
+    static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? Mathf.Max(SkyInScene.Handed.WeatherAt(xz).storm, StormsAtHome.BirdsIn(SkyInScene.Handed.Seed, World.Of(xz), GameClock.World, Pace.Settings)) : 0f;
 
     void Draw()
     {

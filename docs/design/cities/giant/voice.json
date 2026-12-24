@@ -100,6 +100,9 @@
       "{place}? Isn't it {bearing}{past}, {time}?",
       "Would {place} be {bearing}{past}? {time}, if the sleeper lies still?"
     ],
+    "shore": "Would you go {w}? Wouldn't you see {S}?",
+    "shoreWaits": "In the light, would you go {w}? Wouldn't you see {S}?",
+    "shoreEcho": "Has anybody asked it if it minds?",
     "unknown": [
       "Does anyone on the back know? Ask at the brow house?"
     ],

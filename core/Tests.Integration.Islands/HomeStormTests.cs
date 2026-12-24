@@ -1,4 +1,4 @@
-// The great storm over home as one machine reads it (S10, StormOverHome): two machines, one that joins the morning after and one that loads a save see the same village to the last thing lying in it; a save's own text wins; its signs are timed so that it strikes in the afternoon, its eye stands at midnight and its people come down at first light; the canoes are drawn up above the sea's reach the day before; the fire is small, then out, then mended; the wind throws somebody down in the open village and lets them sit in the lee where the people are; whoever it takes wakes on dry ground under the hill; and never begun, nothing is asked and nothing is so.
+// The great storm over home as one machine reads it (S10, StormOverHome): two machines, one that joins the morning after and one that loads a save see the same village to the last thing lying in it; a save's own text wins; its signs are timed so that it strikes in the afternoon, its eye stands at midnight and its people come down at first light; the fire is small, then out, then mended; the wind throws somebody down in the open village and lets them sit in the lee where the people are; whoever it takes wakes on dry ground under the hill; and never begun, nothing is asked and nothing is so.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -49,22 +49,6 @@ public class HomeStormTests
             Assert.That(down, Is.InRange(3.8f, 5.8f));
             Assert.That(p[RuiningStorm.RuinSignDays], Is.InRange(StormOverHome.LeastSigns, 3.6f));
         }
-    }
-
-    [Test]
-    public void TheCanoesAreDrawnUpHigherThanEverTheDayBefore()
-    {
-        var up = StormOverHome.HauledUp(storm.plan);
-        int moved = 0;
-        for (int k = 0; k < up.Count; k++)
-        {
-            Assert.GreaterOrEqual(storm.plan.Ground(up[k].at), storm.plan.Ground(storm.plan.shore[k].at) - 0.05f, up[k].name);
-            if ((up[k].at - storm.plan.shore[k].at).magnitude > 1f) moved++;
-            foreach (var h in storm.plan.huts.Where(h => h.form != HomeForm.Shed)) Assert.Greater(h.Outside(up[k].at), 0.8f, up[k].name);
-        }
-        Assert.GreaterOrEqual(moved, 2);
-        Assert.IsFalse(StormOverHome.Hauled(pace, RuiningStorm.BegunAt(pace) + 1.0));
-        Assert.IsTrue(StormOverHome.Hauled(pace, RuiningStorm.OverheadAt(pace) - 60.0));
     }
 
     [Test]
@@ -133,7 +117,6 @@ public class HomeStormTests
     [Test]
     public void NeverBegunNothingIsAskedAndNothingIsSo()
     {
-        Assert.IsFalse(StormOverHome.Hauled(PaceSettings.Default, 1e6));
         Assert.AreEqual(1f, RuiningStorm.BirdsHome(PaceSettings.Default, 1e6));
         Assert.IsNull(RuinKept.Blows);
         Assert.AreEqual("", RuinKept.Saved);

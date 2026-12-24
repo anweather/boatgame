@@ -141,7 +141,7 @@ public static class MeteorLooks
         hum.spatialBlend = 1f;
         hum.minDistance = 30f;
         hum.maxDistance = 600f;
-        hum.volume = 0.35f;
+        hum.volume = 0.35f * NewSounds.Unlifted;
         hum.Play();
         return holder;
     }
@@ -182,7 +182,7 @@ public static class MeteorLooks
         hum.spatialBlend = 1f;
         hum.minDistance = 4f;
         hum.maxDistance = 120f;
-        hum.volume = volume;
+        hum.volume = volume * NewSounds.Unlifted;
         hum.Play();
         return hum;
     }

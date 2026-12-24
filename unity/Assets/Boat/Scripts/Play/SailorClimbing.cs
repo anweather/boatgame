@@ -4,7 +4,7 @@ using UnityEngine;
 public partial class Sailor
 {
     public int Climbing { get; private set; } = -1;
-    public float ClimbedTo { get; private set; }
+    public float ClimbedTo { get => own.climbedTo; private set => own.climbedTo = value; }
     public bool OnALadder => Climbing >= 0;
 
     bool TakeARung(bool[] hand)
@@ -30,27 +30,11 @@ public partial class Sailor
     void ClimbFrame(Vector2 move, bool[] hand)
     {
         int i = Climbing;
-        bool both = hand[0] && hand[1], either = hand[0] || hand[1];
-        if (!either)
+        switch (OwnRungs.Step(Numbers, own, ShipClimb.Top(i), ShipClimb.ToTheNest(i), hand[0], hand[1], move.y, GameClock.Step))
         {
-            LetGoTheLadder(false);
-            return;
-        }
-        if (both)
-        {
-            float was = ClimbedTo;
-            ClimbedTo = SailorDeeds.LadderClimbed(ClimbedTo, move.y, ShipClimb.Speed, GameClock.Step, ShipClimb.Top(i));
-            moving = SailorDeeds.Moving(moving, SailorDeeds.Moved(was, ClimbedTo) ? 1f : 0f, GameClock.Step);
-            if (move.y > 0.3f && ShipClimb.AtTheTop(i, ClimbedTo) && ShipClimb.ToTheNest(i))
-            {
-                OffTheLadder(ShipClimb.StepOffAtHead(i), "into the crow's nest");
-                return;
-            }
-            if (move.y < -0.3f && ShipClimb.AtTheFoot(ClimbedTo))
-            {
-                OffTheLadder(ShipClimb.StepOffAtFoot(i), "onto the main deck");
-                return;
-            }
+            case OwnRungs.Come.LetGo: LetGoTheLadder(false); return;
+            case OwnRungs.Come.IntoTheNest: OffTheLadder(ShipClimb.StepOffAtHead(i), "into the crow's nest"); return;
+            case OwnRungs.Come.OntoTheDeck: OffTheLadder(ShipClimb.StepOffAtFoot(i), "onto the main deck"); return;
         }
         feet = ShipClimb.FeetAt(i, ClimbedTo);
         var facing = ShipClimb.Facing(i);

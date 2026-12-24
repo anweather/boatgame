@@ -29,6 +29,7 @@ public sealed class RaptorPack
     readonly Dictionary<long, DayRounds[]> days = new();
     readonly List<int> lairSpots;
     public readonly Vector2 lair;
+    public Vector2? fire;
 
     public RaptorPack(DinosaurRange range, LongNecks herds, System.Func<Vector2, float> onAWay = null)
     {
@@ -40,7 +41,7 @@ public sealed class RaptorPack
         lairSpots = range.Spots(range.narrow, lair, Count, 4f, 3.5f, 41);
     }
 
-    public bool Camp(Vector2 at) => !range.OffTheLandings(at, s.campRound);
+    public bool Camp(Vector2 at) => !range.OffTheLandings(at, s.campRound) || fire.HasValue && (at - fire.Value).sqrMagnitude < s.campRound * s.campRound;
 
     float U(int a, int k) => Seeded.Unit(range.Mix(200 + a), range.key, k);
 

@@ -25,6 +25,9 @@ public sealed class VillageTalk
     readonly Dictionary<int, TalkSent> open = new();
     readonly Dictionary<int, Vector3> mouths = new();
     Task<TalkSign> reading;
+    readonly HandFirst first = CommandLine.Has(HandFirst.Flag) ? new HandFirst() : null;
+    readonly List<Vector2> places = new();
+    readonly List<bool> free = new();
     float next, nextSign, nextTell, seconds;
 
     public VillageTalk(HomeVillageAlive alive, PersonActing acting, Material letters, int seed)
@@ -78,6 +81,7 @@ public sealed class VillageTalk
             next = GameClock.Next(StepsEvery);
             Decide(now, t, looks);
         }
+        if (first != null && !first.Met) First(t);
         while (arrived.Count > 0) Hear(arrived.Dequeue(), now, t);
         bool toMe = false;
         for (int i = 0; i < stands.Length && !toMe; i++) toMe = shown.Talks(i) && shown.TalksTo(i) == Shared.Me;
@@ -87,16 +91,41 @@ public sealed class VillageTalk
             int who = v.person;
             Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
         }
-        words.Draw(shown.Words(Shared.Me, t), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
+        words.Draw(shown.Words(Shared.Me, t, who => mouths.TryGetValue(who, out var says) && (says - eyes).magnitude < OverhearsAt), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
     }
+
+    public const float OverhearsAt = 9f;
 
     public LiveNow Now(int person, float t, Vector3 eyes)
     {
         int to = shown.SpeaksTo(person, t);
-        var n = shown.Now(person, t, to >= 0 ? EyesOf(to, eyes) : null, GameClock.Step);
+        var n = shown.Now(person, t, to >= KnownHere.Neighbour ? mouths.TryGetValue(to - KnownHere.Neighbour, out var beside) ? beside : (Vector3?)null : to >= 0 ? EyesOf(to, eyes) : null, GameClock.Step);
+        if (first != null && first.Holds == person && to < 0 && n.seen) shown.HoldsAHandUp(ref n, eyes);
         if (n.seen) mouths[person] = MouthOf(n, person);
         else mouths.Remove(person);
         return n;
+    }
+
+    void First(float t)
+    {
+        var me = Crews.Here;
+        if (me == null) return;
+        places.Clear();
+        free.Clear();
+        bool raised = me.HandRaised || me.HandHeldOut;
+        int by = -1;
+        for (int i = 0; i < alive.life.people.Count && by < 0; i++)
+            if (shown.SpeaksTo(i, t) == Shared.Me) by = i;
+        if (first.Spoken(by, raised)) return;
+        foreach (var p in alive.life.people)
+        {
+            var n = alive.life.Now(p, t);
+            places.Add(new Vector2(n.at.x, n.at.z));
+            free.Add(n.seen && !n.walks && n.act.posture == Posture.Stand && !shown.Talks(places.Count - 1) && !TalkShown.KeepsAt(n.act));
+        }
+        var feet = me.transform.position;
+        int answered = first.Step(places, free, new Vector2(feet.x, feet.z), raised);
+        if (first.Met && Shared.Keeper) SpeaksUp(answered, Shared.Me);
     }
 
     public const float AsideWithin = 14f;
@@ -161,7 +190,7 @@ public sealed class VillageTalk
             var p = alive.Folk.people[i];
             var parts = alive.Folk.Day(p, alive.day).parts;
             int part = parts.FindIndex(x => hour >= x.from && hour < x.to);
-            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), reason = part >= 0 ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
+            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
         }
         while (VillageHands.Told.Count > 0)
         {

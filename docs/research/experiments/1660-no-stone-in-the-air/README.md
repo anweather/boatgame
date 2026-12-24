@@ -44,6 +44,6 @@ wide round its tallest face, on seeds 1 to 20: home and four made islands each, 
 ```sh
 dotnet test core/Tests.Landplan -c Release --filter "FullyQualifiedName~NoStoneInTheAirTests"      # all twenty seeds, about 25 minutes
 dotnet build core/Experiments/E1660Stands -c Release                                               # e1660stands door | stand | eyes | see
-node core/Experiments/E1660Door/run.mjs make <a folder for its steps> sheaf 1 <out> unity/Assets/StreamingAssets/EveningDoor   # the Door's file, about 8 minutes
+node core/Experiments/E1660Door/run.mjs make <a folder for its steps> 1 <out> unity/Assets/StreamingAssets/EveningDoor   # the Door's file, about 8 minutes
 node core/Experiments/E1660Door/run.mjs from <folder of rock.bin> <pictures> <name:eye,look,lens>
 ```

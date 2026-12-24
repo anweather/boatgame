@@ -1,5 +1,6 @@
 global _Afterglow vec4 1
 global _Air vec4 1
+global _AirAloft vec4 1
 global _AmbientBottom vec3 1
 global _AmbientTop vec3 1
 global _CirrusCombed float 1
@@ -12,6 +13,7 @@ global _CloudCoverage float 1
 global _CloudDensity float 1
 global _CloudFluff float 1
 global _CloudFrame float 1
+global _CloudFreshSoft float 1
 global _CloudGold vec4 1
 global _CloudHistoryValid float 1
 global _CloudLand4 vec4 4
@@ -35,6 +37,7 @@ global _CloudViewUp vec3 1
 global _CloudWind vec4 1
 global _CloudWindDir vec2 1
 global _CloudsFromPass float 1
+global _DuskSteady float 1
 global _FarHaze vec4 256
 global _FlashColor vec4 1
 global _FlashPlace vec4 1

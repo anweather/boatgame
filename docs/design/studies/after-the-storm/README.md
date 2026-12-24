@@ -13,7 +13,7 @@ before it strikes; under 0, after).
 
 | When | What one sees |
 |---|---|
-| The days before | A long swell with no wind, high cloud, home's birds gone; the fire kept small. The day before, Moralik, Sukir, Neth and Famer haul the canoes further up than ever. |
+| The days before | A long swell with no wind, high cloud, home's birds gone; the fire kept small. The day before, from half past three in the morning, the hour every storm has: the gong, the sail over the flame tree, the boats hauled and turned over, the shutters; by the middle of the afternoon all is barred, they sit before their doors, and household by household they go up the hill (one evening, not two: the user's brief of 2026-12-23). |
 | That evening | Everybody goes home for what they can carry and up into the lee of the hill. All twenty-four can be counted there. |
 | The storm (22 minutes) | It is in the dark, its eye at midnight. Houses go one by one, each at its own second. Whoever stays below is leaned on, thrown down, and at the third fall, or knee deep in the sea, wakes under the hill. |
 | First light | They come down. Each stands a moment before the house; the cook goes straight to the fire. |

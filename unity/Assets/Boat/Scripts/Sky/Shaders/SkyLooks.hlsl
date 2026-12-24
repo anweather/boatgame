@@ -10,10 +10,10 @@
 #define LOOK_FLUFF
 #define LOOK_LOW_SUN
 #define LOOK_SEA
-#define LOOK_COMBED
 #define LOOK_GLOW
 #define LOOK_SILVER
 #define LOOK_FOG
+#define LOOK_COMBED
 #elif defined(SKY_HEAPS)
 #define LOOK_FLUFF
 #define LOOK_LOW_SUN
@@ -27,6 +27,10 @@
 #define LOOK_COMBED
 #elif defined(SKY_GLOW)
 #define LOOK_GLOW
+#endif
+
+#if (defined(SKY_ALL) || defined(SKY_MIXED)) && !defined(AIR_LOOKS)
+#define AIR_LOOKS
 #endif
 
 #ifdef LOOK_FLUFF

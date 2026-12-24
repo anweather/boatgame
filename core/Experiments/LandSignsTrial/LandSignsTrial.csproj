@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>landsigns</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

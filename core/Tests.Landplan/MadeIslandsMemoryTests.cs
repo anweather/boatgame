@@ -33,7 +33,7 @@ public class MadeIslandsMemoryTests
     }
 
     [Test]
-    public void ASailPastTheGorgeIslandHoldsAsMuchAtItsEndAsAtItsStart()
+    public void ASailPastTheGorgeIslandAndBackHoldsAsMuchAtItsEndAsAtItsStart()
     {
         var source = MadeIslands.Use(true);
         var near = new List<IslandPlan>();
@@ -52,10 +52,19 @@ public class MadeIslandsMemoryTests
             System.Threading.Thread.Sleep(200);
         }
         Idle(source, At(-from), near);
+        string heldThere = source.Holding();
+        for (float along = -from; along <= from; along += 250f)
+        {
+            IslandPlan.Focus = At(along);
+            IslandPlan.Near(1, At(along), 40000f, near);
+            System.Threading.Thread.Sleep(100);
+        }
+        Idle(source, At(from), near);
         double end = Settled();
         string held1 = source.Holding();
         TestContext.Out?.WriteLine($"start {start:0.0} MB: {held0}");
-        TestContext.Out?.WriteLine($"end {end:0.0} MB: {held1}");
+        TestContext.Out?.WriteLine($"past it: {heldThere}");
+        TestContext.Out?.WriteLine($"back again {end:0.0} MB: {held1}");
         Assert.That(source.Failed, Is.Null);
         Assert.That(end, Is.LessThan(start * 1.1 + 2.0));
     }

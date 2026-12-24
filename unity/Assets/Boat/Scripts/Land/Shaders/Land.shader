@@ -84,6 +84,7 @@ Shader "Boat/Land"
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
         TEXTURE2D(_SeaSmall1);
+        #include "../../Sea/Shaders/UnderClear.hlsl"
         TEXTURE2D(_WetSandTex);
         TEXTURE2D(_PalmShade);
         TEXTURE2D(_VillageGround);
@@ -224,6 +225,36 @@ Shader "Boat/Land"
             return lerp(smoothstep(size, size - 0.05, d), amount * 0.25, sharp);
         }
 
+        float StoneNoise(float3 p, float3 w)
+        {
+            return Noise(p.zy + 3.0) * w.x + Noise(p.xz + 11.0) * w.y + Noise(p.xy + 23.0) * w.z;
+        }
+
+        half3 StoneWorn(half3 rock, float3 p, inout float3 n)
+        {
+            float3 w = n * n * n * n;
+            w /= w.x + w.y + w.z;
+            float broad = StoneNoise(p * 0.9, w), middle = StoneNoise(p * 3.7, w), near = saturate(1.6 - 60.0 * length(fwidth(p)));
+            float fine = lerp(0.5, StoneNoise(p * 24.0, w), near), crack = abs(StoneNoise(p * 1.9 + 7.0, w) - 0.5);
+            rock *= (0.62 + 0.5 * broad + 0.3 * middle) * (0.8 + 0.4 * fine);
+            rock = lerp(rock, rock * half3(1.16, 0.98, 0.76), smoothstep(0.45, 0.75, broad * 0.6 + middle * 0.4));
+            rock *= 1.0 - 0.4 * smoothstep(0.03, 0.008, crack) * smoothstep(0.4, 0.6, middle);
+            float high = 0.16 * StoneNoise(p * 2.3, w) + 0.05 * StoneNoise(p * 7.0, w) * near;
+            float3 across = ddx(p), up = ddy(p), r1 = cross(up, n), r2 = cross(n, across);
+            float area = dot(across, r1);
+            n = normalize(abs(area) * n - sign(area) * (ddx(high) * r1 + ddy(high) * r2));
+            return rock;
+        }
+
+        half3 StoneFoot(half3 rock, float3 p, float3 n, float above, half3 ground, float grassy)
+        {
+            float around = dot(p.xz, normalize(float2(-n.z, n.x) + 1e-4));
+            float tuft = Noise(float2(around * 2.3, 4.0)), blade = abs(frac(around * 19.0 + 0.6 * Noise(p.xz * 5.0) + above * (Hash(floor(around * 19.0)) - 0.5) * 3.0) - 0.5) * 2.0;
+            float tall = lerp(0.04 + 0.08 * tuft, (0.1 + 0.42 * tuft) * (1.0 - 0.75 * blade), grassy);
+            half3 shaded = rock * lerp(0.55, 1.0, smoothstep(0.0, 0.45, above));
+            return lerp(shaded, ground * lerp(0.6, 1.25, saturate(above * 3.0)), smoothstep(0.0, 0.025, tall - above));
+        }
+
         half3 Lichened(half3 rock, float3 p, float3 n, float2 crust)
         {
             float3 w = abs(n);
@@ -271,8 +302,9 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ GROUND_NEW GROUND_LEGEND
+            #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -305,7 +337,7 @@ Shader "Boat/Land"
                 float4 made : TEXCOORD5;
                 float4 over : TEXCOORD6;
                 float2 local : TEXCOORD3;
-                float2 lichen : TEXCOORD7;
+                float4 lichen : TEXCOORD7;
             };
 
             Varyings Vert(Attributes input)
@@ -324,7 +356,7 @@ Shader "Boat/Land"
                 o.color = input.color;
                 o.made = input.made * _MadeLook;
                 o.over = input.over * _MadeLook;
-                o.lichen = input.lichen.xy;
+                o.lichen = input.lichen;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
             }
@@ -340,7 +372,8 @@ Shader "Boat/Land"
                 float3 n = normalize(input.normalWS);
                 float3 faceN = normalize(cross(ddy(input.fromEye), ddx(input.fromEye)));
                 faceN *= sign(dot(faceN, n) + 1e-4);
-                n = normalize(lerp(n, faceN, 1.0 - smoothstep(0.35, 0.6, abs(faceN.y))));
+                float stone = input.lichen.z;
+                n = normalize(lerp(n, faceN, (1.0 - smoothstep(0.35, 0.6, abs(faceN.y))) * (1.0 - stone)));
                 SandCut(p);
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(p.xz);
@@ -405,10 +438,12 @@ Shader "Boat/Land"
                 color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 float water = (1.0 - input.color.a) * _MadeLook;
                 half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
-                madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
+                madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
-                [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, faceN, input.lichen);
+                [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
+                [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
+                [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6, p.y)), smoothstep(1.7, 2.6, p.y));
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 PathHere pathHere = PathAt(qm, _PathNearRect);
                 float3 verge = PathVergeAt(qm, pathHere);
@@ -459,7 +494,7 @@ Shader "Boat/Land"
                 }
                 float troddenShine = 0.0, troddenPool = 0.0;
                 float2 troddenSlope = float2(0.0, 0.0);
-                #if defined(GROUND_NEW) || defined(GROUND_LEGEND)
+                #ifdef GROUND_NEW
                 float troddenPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
                 [branch] if (_TroddenRect.z > 0.0 && _PathStonesHere < 0.5)
                 {
@@ -505,7 +540,7 @@ Shader "Boat/Land"
                 float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
-                #if defined(GROUND_NEW) || defined(GROUND_LEGEND)
+                #ifdef GROUND_NEW
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
                 #endif
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -521,7 +556,13 @@ Shader "Boat/Land"
                     meadow = LeafThrough(color, meadowSun, SampleSH(-toEye), toEye, toEye, light.direction, meadowLets, 1.0);
                 }
                 float deep = _SeaLevel - p.y;
-                if (_SeaUnder > 0.5 && deep > 0.0)
+                bool under = _SeaUnder > 0.5, clearWater = false;
+                [branch] if (under)
+                {
+                    under = UnderHere(p);
+                    clearWater = under && _UnderClear.x > 0.0;
+                }
+                if (under && !clearWater && deep > 0.0)
                 {
                     float squeeze = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0).a + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, p.xz / 7.3).a;
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
@@ -529,19 +570,19 @@ Shader "Boat/Land"
                 }
                 float beachStill = 0.0;
                 float2 beachStep = fwidth(q);
-                [branch] if (_BeachLook.x > 0.0 && sandy + coral > 0.0 && p.y - _SeaLevel < 6.0 && _SeaUnder < 0.5)
+                [branch] if ((_BeachLook.x > 0.0 || clearWater) && sandy + coral > 0.0 && p.y - _SeaLevel < 6.0 && (clearWater || !under))
                 {
                     half3 bareSand = lerp(_Sand.rgb, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
                     float beachPixel = max(beachStep.x, beachStep.y), above = p.y - _SeaLevel;
                     float3 toSun = light.direction;
                     BeachGround beach = BeachAt(bareSand, q, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
-                    float beachShare = saturate(sandy + coral) * saturate(_BeachLook.x);
+                    float beachShare = saturate(sandy + coral) * (clearWater ? 1.0 : saturate(_BeachLook.x));
                     color = lerp(color, SandGrain(beach.color, q) * (1.0 - palmShade.r), beachShare);
                     float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
                     n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
                     shine = lerp(shine, max(beach.film, beach.still), beachShare);
                     beachStill = beachShare;
-                    [branch] if (above < 0.0) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
+                    [branch] if (above < 0.0 && !clearWater) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
                 }
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n)
                     * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
@@ -551,10 +592,13 @@ Shader "Boat/Land"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 sheen = max(sheen, troddenShine);
-                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
+                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view,
+                    n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
                 [branch] if (beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere)), beachStill);
-                if (_SeaUnder > 0.5)
+                if (under)
                 {
+                    [branch] if (clearWater) return half4(UnderSeen(UnderLitThing(lerp(color, dot(color, half3(0.3, 0.59, 0.11)) * half3(1.12, 1.08, 1.0), 0.55 * sandy), p, n,
+                        light.shadowAttenuation, max(beachStep.x, beachStep.y)), p), 1.0);
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }

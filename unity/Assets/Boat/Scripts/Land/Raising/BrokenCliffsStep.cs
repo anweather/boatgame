@@ -38,6 +38,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
+    const string ColumnsKeyword = "_ROCK_COLUMNS";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -128,7 +129,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (shown.turf != null) shown.turf.enabled = on;
     }
 
-    static Material LookOf(Material from, CliffLook look)
+    static Material LookOf(Material from, CliffLook look, bool columns)
     {
         var made = new Material(from) { hideFlags = HideFlags.DontSave };
         made.SetVector(OldId, look.old);
@@ -136,6 +137,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         made.SetVector(FreshId, look.fresh);
         made.SetVector(SoftId, look.soft);
         made.SetVector(TurfId, look.turf);
+        if (columns) made.EnableKeyword(ColumnsKeyword);
         return made;
     }
 
@@ -147,7 +149,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (g.stream == null || g.kept == null) yield break;
         g.root = new GameObject("Broken cliffs") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.root.transform.SetParent(island.root.transform, false);
-        g.rockLook = LookOf(island.owner.brokenCliff, g.look);
+        g.rockLook = LookOf(island.owner.brokenCliff, g.look, g.rock is DoorCliffs);
         g.bandBlock = new MaterialPropertyBlock();
         double from = GameClock.WorkerSeconds;
         for (int k = 0; k < g.kept.Length; k++)
@@ -187,7 +189,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.stones[k] = MeshOf("Fallen stone", new CliffPacked(stones.Drawn(k)), -Vector3.one, Vector3.one);
             g.stonesSeen[k] = new List<Matrix4x4>();
         }
-        g.stoneLook = LookOf(island.owner.brokenCliff, g.look);
+        g.stoneLook = LookOf(island.owner.brokenCliff, g.look, g.rock is DoorCliffs);
         var place = island.root.transform.position;
         g.stoneLook.SetVector(PlaceId, new Vector4(place.x, place.y, place.z, 1f));
     }

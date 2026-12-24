@@ -274,6 +274,12 @@ public partial class LooseThings : MonoBehaviour
         PlaceStill(x, at, turn);
     }
 
+    public void LaidByTheSea(Loose x, Vector3 at, float yaw)
+    {
+        var turn = Quaternion.Euler(0f, yaw, 0f);
+        LieStill(x, at + Vector3.up * (Lies(x) + 0.03f), x.Kind == LooseKind.Log ? turn * Quaternion.Euler(90f, 0f, 0f) : turn);
+    }
+
     public void LetGoOfAll()
     {
         mine[0] = mine[1] = null;

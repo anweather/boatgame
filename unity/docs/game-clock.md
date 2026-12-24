@@ -32,7 +32,7 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - The weather runs on its own time made from `World` (`Pace.Weather`,
   `weather-and-storms.md`).
 
-## The slow sun (`SlowSun`, `-slow-sun`, off by default)
+## The slow sun (`SlowSun`, `-slow-sun`, on since D66)
 
 - `World` always runs evenly. What may linger is the **sky's hour**: within 7.5 degrees of the horizon, over and under, the sun
   goes at a third of its pace, eased in and out over 25 s, and noon and night go 1.27 times as quick, so a day is 20 minutes

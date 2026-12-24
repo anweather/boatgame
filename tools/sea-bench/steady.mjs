@@ -1,12 +1,12 @@
 // How steady a dusk or a dawn is (#1518): one sky as the seed gives it, held still, drawn from a raft's deck at hour after hour, and how far each band of the picture, five of the sky and five of the sea and the raft, moves between two of them. The hours asked are halved until no band moves more than the limit between two neighbours, so a jump cannot hide between them (the stars stand still, for a star that walks from one part to the next is no jump); two neighbours half a second apart that still differ by more are a jump. `node steady.mjs <folder> <sky> dusk|dawn [--limit 6] [--from h --to h [--every h] | --hours h,h] [--looks all] [--size 128x144] [--pictures]`: sky is a name of skies.json (seed, world, x, z), the limit in steps of CIE Lab for a band's mean colour in half a second of the even sun, which is 0.01 hours (the slow sun takes three times as long over it). With no looks it holds the evening the slow sun alone gives, since its mends come with it or with a look; --looks '' is every switch off, develop's own evening, which jumps. Prints the worst; the folder's report.json has every part at every hour.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { options } from './bench.mjs';
 import { FaceSide } from './lib.mjs';
 import { drawn, seasMade, skiesBehind } from './moments.mjs';
-import { inputs as skyInputs, tools } from '../sky-bench/bench.mjs';
+import { plainBuilt, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, png } from '../sky-bench/lib.mjs';
 import { HalfSecond, apart, bands, between, parts, steps } from './steadiness.mjs';
 
@@ -58,8 +58,7 @@ export function steady(folder, name, when, args) {
   }
 
   function skiesMade(jobs, weather) {
-    const list = join(folder, 'many-sky.txt'), dll = join(here, '../sky-bench/build/skyinputs/skyinputs.dll');
-    if (!existsSync(dll)) skyInputs(t, { seed: v.seed, world: '0', hour: '12', x: v.x, z: v.z, eye: '1.7', weather, looks: v.looks, month: v.month });
+    const list = join(folder, 'many-sky.txt'), dll = plainBuilt(t);
     for (const j of jobs) rmSync(j.into, { recursive: true, force: true });
     writeFileSync(list, jobs.map((j) => [j.into, v.seed, j.world, j.hour, v.x, v.z, v.eye, weather, v.looks, sky.month ?? v.month].join('\t')).join('\n') + '\n');
     execFileSync(t.dotnet, [dll, 'many', list], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });

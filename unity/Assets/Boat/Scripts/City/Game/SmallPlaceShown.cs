@@ -84,6 +84,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
         Hang(place.doors, DoorsWithin);
         Hang(place.rooms, RoomsWithin);
         foreach (var lamp in place.landing) Tie(lamp.at);
+        SeatsLaid.Lay(this, place.rests, transform.localToWorldMatrix);
     }
 
     void Hang(List<SmallPlace.Lamp> lamps, float within)
@@ -270,6 +271,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
 
     void OnDestroy()
     {
+        SeatsLaid.Take(this);
         LetFireGo();
         foreach (var c in upper) HighFloors.Drop(c);
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))

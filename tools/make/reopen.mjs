@@ -2,11 +2,11 @@
 // Closes, opens or restarts this clone's Unity Editor without the hang on "Recovering Scene Backups" (T26): quits it by its own pid (never by name), sets a stale scene backup aside, starts the project's Editor version detached on the same log, and waits until it answers.
 import { execFileSync } from 'node:child_process';
 import { unityDir } from '../lib/machine.mjs';
-import { answers, ready } from '../lib/editor.mjs';
-import { alive, asideDir, commandLineOf, editorPid, launch, logFileOf, setAside, staleBackup } from '../lib/reopen.mjs';
+import { answers, ready, stopPlay, tryEvaluate } from '../lib/editor.mjs';
+import { alive, asideDir, commandLineOf, editorPid, launch, leftPlay, logFileOf, setAside, staleBackup } from '../lib/reopen.mjs';
 
 const usage = `node tools/make/reopen.mjs close|open|restart [--log <file>] [--seconds <n>] [--with <game flag>]...
-    close    quits this clone's Editor (unity close, then SIGTERM, then SIGKILL, each waited on by its pid)
+    close    leaves Play mode, then quits this clone's Editor (unity close, then SIGTERM, then SIGKILL, each waited on by its pid)
     open     sets a stale Temp/__Backupscenes aside (in ${asideDir()}), starts Unity (the project's version)
              detached, and waits up to --seconds (default 900) until it answers
     restart  close, then open, on the log file the closed Editor had (or --log)
@@ -36,6 +36,8 @@ async function close() {
   if (!pid) { console.log('no Editor open on this clone'); return { pid: null, commandLine: '' }; }
   const commandLine = commandLineOf(pid);
   console.log(`closing the Editor, pid ${pid}`);
+  const playing = async () => ({ 0: false, 1: true })[await tryEvaluate('return UnityEditor.EditorApplication.isPlaying ? 1 : 0;', { timeoutSeconds: 20 })];
+  if (!(await leftPlay({ playing, stop: () => stopPlay().catch(() => { }), rest: () => wait(1000) }))) console.log('it would not leave Play mode');
   try { execFileSync('unity', ['close', unityDir, '--timeout', '120'], { cwd: unityDir, stdio: 'ignore', shell: process.platform === 'win32', timeout: 150000 }); } catch { }
   if (!(await gone(pid, 120))) {
     console.log(`pid ${pid} still up after unity close: SIGTERM`);

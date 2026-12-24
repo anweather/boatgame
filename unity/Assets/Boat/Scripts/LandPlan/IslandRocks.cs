@@ -125,9 +125,11 @@ public static class IslandRocks
         made.verts = verts.ToArray();
         made.tris = tris.ToArray();
         made.normals = FlatNormals(made.verts);
+        var faces = made.normals;
         made.colors = Colours(made.rocks, made.verts.Length);
         made.looks = plan.made != null ? Looks(plan.made, made.rocks, made.verts.Length) : null;
-        made.lichens = Lichens(made, weatherFrom.normalized);
+        made.lichens = Lichens(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
+        made.normals = WornNormals(made, faces);
         int far = 0;
         foreach (var r in made.rocks)
             if (r.size.x >= FarFrom) far += r.count;
@@ -688,14 +690,38 @@ public static class IslandRocks
         return t * t * (3f - 2f * t);
     }
 
-    static Vector4[] Lichens(Made made, Vector2 from)
+    public const float WornRound = 0.8f;
+
+    static Vector3[] WornNormals(Made made, Vector3[] faces)
+    {
+        var worn = new Vector3[faces.Length];
+        var corners = new Dictionary<Vector3, Vector3>();
+        foreach (var r in made.rocks)
+        {
+            if (r.kind == Kind.Column)
+            {
+                System.Array.Copy(faces, r.first, worn, r.first, r.count);
+                continue;
+            }
+            corners.Clear();
+            for (int k = r.first; k < r.first + r.count; k++)
+            {
+                corners.TryGetValue(made.verts[k], out var sum);
+                corners[made.verts[k]] = sum + faces[k];
+            }
+            for (int k = r.first; k < r.first + r.count; k++) worn[k] = Vector3.Lerp(faces[k], corners[made.verts[k]].normalized, WornRound).normalized;
+        }
+        return worn;
+    }
+
+    static Vector4[] Lichens(Made made, Vector2 from, System.Func<Vector2, float> ground)
     {
         var lichens = new Vector4[made.normals.Length];
         for (int i = 0; i < made.rocks.Count; i++)
         {
             var r = made.rocks[i];
             for (int k = 0; k < r.count; k++)
-                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], 0f, 0f);
+                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], r.kind == Kind.Column ? 0f : 1f, made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
         }
         return lichens;
     }

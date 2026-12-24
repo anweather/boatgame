@@ -45,6 +45,11 @@ public class FreeOfThePlanTests
         public float ReefAt(IslandSeen island) => 0f;
         public bool Outline(IslandSeen island) => false;
         public int Detail(IslandSeen island) => 0;
+        public int FarPoints(IslandSeen island) => 0;
+        public int FarDetail(IslandSeen island) => 0;
+        public FarSmoke Smoke(IslandSeen island) => default;
+        public bool BirdsWheel(IslandSeen island) => false;
+        public IslandSeen AsSeenFromAfar(IslandSeen island) => island;
         public bool Made(IslandSeen island) => false;
         public bool Tall(IslandSeen island) => false;
         public float TallHighest(IslandSeen island) => 0f;
@@ -80,6 +85,7 @@ public class FreeOfThePlanTests
     sealed class NoLane : ISkyPlan
     {
         public Vector2 Steering(int seed) => new(1f, 0f);
+        public Vector2 ToTheVillage(int seed) => new(0f, -1f);
         public LaneEnds Lane(int seed) => new(Vector2.zero, Vector2.zero, false);
     }
 

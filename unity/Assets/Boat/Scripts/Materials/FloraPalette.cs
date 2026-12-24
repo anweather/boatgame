@@ -149,7 +149,7 @@ public static class FloraPalette
         var thicket = K(FloraKind.Thicket, "#84A444", "#456E2C", "#1C3E28", "#7E9070", "#A06A3A", "#9A7E3C", "#4E3E2E", T(8f, 0.12f));
         Add(thicket);
 
-        var naupaka = K(FloraKind.Naupaka, "#C4DC6A", "#8CB848", "#44783A", "#B4C890", "#D2E48A", "#C8B060", "#8A7A5E", T(6f, 0.1f));
+        var naupaka = K(FloraKind.Naupaka, "#93AE52", "#658C3C", "#345A2E", "#8CA267", "#A6BC64", "#C8B060", "#8A7A5E", T(6f, 0.1f));
         naupaka.flowers = H("#F4F0E8", "#E2D4EC");
         naupaka.fruit = H("#F2F2EA");
         Add(naupaka);
@@ -159,7 +159,7 @@ public static class FloraPalette
         glory.fruit = H("#7A6040");
         Add(glory);
 
-        var helio = K(FloraKind.TreeHeliotrope, "#D2D8C2", "#A8B4A0", "#6E7E72", "#E0E2D6", "#C8D2B0", "#B4A47A", "#8A8478", T(4f, 0.06f));
+        var helio = K(FloraKind.TreeHeliotrope, "#93A375", "#6D8055", "#40533A", "#80916A", "#9FB072", "#B4A47A", "#82786A", T(4f, 0.06f));
         helio.flowers = H("#F2F0E6");
         helio.fruit = H("#9AA884");
         Add(helio);

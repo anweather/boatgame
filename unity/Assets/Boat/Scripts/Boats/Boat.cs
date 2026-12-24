@@ -241,6 +241,7 @@ public class Boat : MonoBehaviour, ILandBoat
             Oars?.Keep(dt);
             return;
         }
+        if (Afloat.Carry()) return;
         Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
         if (Afloat.Resting)
@@ -296,8 +297,14 @@ public class Boat : MonoBehaviour, ILandBoat
         Afloat.RestWhenStill();
     }
 
-    void OnCollisionEnter(Collision hit) => Afloat.Touch(hit);
-    void OnCollisionStay(Collision hit) => Afloat.Touch(hit);
+    void OnCollisionEnter(Collision hit) => Touched(hit);
+    void OnCollisionStay(Collision hit) => Touched(hit);
+
+    void Touched(Collision hit)
+    {
+        HullTouched.Say(this, hit);
+        Afloat.Touch(hit);
+    }
 
     void Update()
     {
@@ -355,6 +362,7 @@ public class Boat : MonoBehaviour, ILandBoat
     }
     void ILandBoat.StepMast() => Rig.StepMast();
     void ILandBoat.Fit(SailCloth cloth) => Rig.Fit(cloth);
+    void ILandBoat.LieToHerStone(float line) => Gear.LieToHerStone(line);
     void ILandBoat.TakeInAnchors() => Gear.TakeInAnchors();
     void ILandBoat.ShowTie(Bollard post, float length) => Afloat.ShowTie(post, length);
     Vector3 ILandBoat.Floating(ISeaLevel sea, Vector3 at) => Afloat.Floating(sea, at);

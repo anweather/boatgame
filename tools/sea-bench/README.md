@@ -24,27 +24,31 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `--foam played` (the default) lays the foam through the `--foam-seconds` (20) before the moment, a step each
   `--foam-step` (0.1 s), the waves running. `--foam held` lays it as the golden views do: 90 steps on a sea standing still,
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
+- `--fog <0 to 1>` holds the fog's look (`Sky.FogLook`) whatever the weather: up to 0.15 it hides nothing the clear air does not, 0.2 hides an island past 2 to 3 km, 0.4 past 550 m, 1 past 40 m.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
 - `--land <folder>` draws an island in the same picture (`land.hlsl`), solid under and over the water: the folder is what
   `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
   and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
   fine each way and halves the picture.
-- `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow`; the sea mirrors the sky so drawn.
+- `--looks` is `all` of itself, every look of the sky and the sea as the game draws them (D65); `none` draws them as they were before (`-not all-looks`), or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow,under-clear` (the last only with `--depth`); the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
+- With `sea-blue` and an eye over 9 m the sea is drawn by its `SEA_FROM_HIGH` variant, as in the game. `python3 corduroy.py a.png b.png` says how striped each picture's water is: the share of its pattern in one wave, and in one way (0.11 is no way at all).
 - `whale.mjs <views.json> <folder> [--only a,b] [--fine 1] [--part 0/4]` draws the whales (#1502) by the game's own shaders, stills and films' frames, many moments in one run (one process alone first after a shader changes: two compiling at once spoil each other); `Inputs/WhaleLaid.cs` says the `whale-` words. `whale-film.py` joins a film's frames with the game's sounds. No foam of the waves is laid.
+- `crossing.mjs <views.json> <folder> [--only a,b] [--fine 1] [--part 0/4]` draws a shore's sign over its far island (`Crossing/Shaders/ShoreSign.shader` as it stands) or one of the six things half way, from a raft's deck; `Inputs/CrossingLaid.cs` says the `crossing-` words. The islands are the plan's far outlines, the shapes stand in their looks' plain colours and the birds are plain wings.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
+- `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The bench compiles the lee in always and asks it by its number (`SEA_LEE`).
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems
   move them (`Inputs/SprayLaid.cs`) and drawn by `Spray.shader`; torn when the foam is (`-foam-torn`), `--spray 2` the round specks whatever the foam. No boat's spray, rain or `SprayClouds`.
 - `--puffs smoke|cap|both` lays the village fire's smoke (its particle system said again in `Inputs/PuffsLaid.cs`, its noise a slow sway) and the home island's cloud cap
   (`ForestCap`'s own heaps) over the picture by `Smoke.shader` and `FarCap.shader` as they stand; no island stands under them and nothing solid hides them. `SEA_BENCH_PUFFS` names
   another checkout's `Scripts`, for a before and after. `--ambient 3.4` makes the sky's light on things as strong at a moonless midnight as the game's was measured (0.056, #1632).
-- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with `--looks all`, as `-all-looks` sets it, else 1. The films and `steady.mjs` do not know it yet.
+- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with every look, as the game has it, else 1. The films (`looks: "all"` in the plan, or `shadeKept`) and `steady.mjs --looks all` take it the same way.
 - `--glow 1 --thick 1` is `-sea-glow` and how thick the plankton are; `--torn 1` is `-foam-torn`.
 - `--beach home|coral|black` draws a beach of the game's own islands (the home island's, the wreck's cay, the forest island's cove) as the game makes them in the core:
   the ground, rocks and soft sand by `Land.shader` as it stands, the prints by `Footprint.shader`, 90 s of waves through `WetSand.compute`, palms,
@@ -53,7 +57,11 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   sea out; `--fine 2` draws twice as fine and halves. `beach-views.mjs <folder>` draws `beach-views.txt`'s views before and after in each light;
   `--beach cay` is the made starting cay (`-cay-made`; `Inputs/CayLand.cs`): `--along` and `--inland` are then its own side and ahead, `--stage woken|building|afloat|halfway|gone`
   how far the raft is; `cay-views.mjs <folder> [--dusk] [--sheet a.jpg]` draws its storyboard, `cay-views.txt`, 30 s to a minute a picture.
-  `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. Not drawn: the shell grass, the reef's coral meshes, the forest's trees.
+  `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. The reef's coral is `ReefGrowing`'s, drawn by `Reef.shader`. Not drawn: the shell grass, the forest's trees.
+- **Under water:** `--depth <metres>` puts the eye that far under the surface where it stands (below nothing: over it; 0 is the line itself), with the water, the line's sheet, the reef's own meshes (near
+  `--inland -14` and `-84` on `--beach home`; its lip is at `-90`) and the hull. `--clear 1` is `-under-clear`, `--teal 1` `-under-teal`, `--since-up <s>` how long ago the eye came up, `--sky-still <world>` holds the sky at one moment while `--world` runs.
+  `under-views.mjs <folder> [--only up-2,raft] [--which before,after]` draws `under-views.txt`'s views on one sheet; `under-film.mjs <folder>` films three seconds of going under and coming up. A view of a few seconds once its sky is kept.
+  Not drawn: the bubbles, the specks adrift, the splash's thrown drops, fish.
 - Pixel shaders are compiled with `-fvk-use-dx-position-w`: Vulkan gives them 1/w where Direct3D gives w, and the sea took a metre of shallow
   water for several before (the open sea, with nothing behind it, looked the same).
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
@@ -96,4 +104,4 @@ Dusk runs from noon to 20:30 and dawn from 3:30 to noon, so together they hold t
 A run is 2 to 5 minutes, three or four at once on 4 cores with `LP_NUM_THREADS=1`. The game also eases the shade at the eye over 0.4 s, which is not in it. `skyinputs.dll evenings <seeds> <x> <z>`
 lists the skies a seed gives at its first dusks and dawns, to choose others. `film.mjs` draws a film from a plan (`docs/research/a-sunset-one-can-watch/plans.mjs`); both draw through `moments.mjs`.
 
-The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs tools/sea-bench/under.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

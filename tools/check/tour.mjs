@@ -3,7 +3,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, root, runGame } from '../lib/machine.mjs';
+import { here, root, runGame, oldGame, playing } from '../lib/machine.mjs';
 import { buildSource, difference, needsBuild, runEnding, runFaults, tourFile } from '../lib/tour.mjs';
 import { take as takeLock } from '../lib/lock.mjs';
 import { onExit } from '../lib/steps.mjs';
@@ -70,8 +70,8 @@ async function once(file, log) {
   rmSync(run, { force: true });
   rmSync(begun, { force: true });
   rmSync(file + '.new', { force: true });
-  const started = from ? 0 : await runGame(['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')], { timeoutSeconds: 300 });
-  const ran = await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: TourSeconds });
+  const started = from ? 0 : await runGame(playing(oldGame, ['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')]), { timeoutSeconds: 300 });
+  const ran = await runGame(playing(oldGame, ['-tour', run, ...gameArgs, ...small, '-logFile', log]), { timeoutSeconds: TourSeconds });
   const start = from ? '' : read(begun) || `0 the start aboard: no line (the game did not write one, its exit code ${started})\n`;
   const said = read(run);
   writeFileSync(file + '.new', tourFile(commit(), start + said + runEnding(said, ran, TourSeconds)));

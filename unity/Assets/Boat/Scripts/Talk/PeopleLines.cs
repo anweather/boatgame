@@ -80,6 +80,7 @@ public static class PeopleLines
                 "+lamp: I saw your lamp from up there, and I waved. You did not look up.",
                 "+back: I saw you first, before {11}! Tell him that.",
                 "+nosail: No sail, and here you are. I came down without a branch once.",
+                "+nosail: That squall off the dock takes everybody's first mast. It took mine.",
                 "+ship: {15} will want a mast. He may ask, and the tree may say no.",
                 "+door since: How tall are the trees there? Nobody will tell me, so is it bad?",
                 "+door since once: I will take one seedling, in the hat.",

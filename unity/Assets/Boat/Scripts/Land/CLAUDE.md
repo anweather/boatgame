@@ -163,6 +163,8 @@ char and aged ash as grey drifts. A cell smokes about a second after its fire, s
 of the front. The trees and plants (`ForestTree.shader`) take the fires' light. The beach's driftwood and the fallen
 palms were wound inside out, so the plants' shader lit them as their undersides, black on the sand by night; they face
 out now (`PlantShapeFacesTests`), and beach plants under the open sky take its full light (`PlantStand.OpenSkyFoot`).
+The flora was left out of that until #1700: `FloraStand` now sets `_LitAlike` and `_FootLight` (`FloraStand.FootLight`), as a stand that draws
+with `ForestTree.shader` must; without them its trunks are black and its leaves foil.
 The torch cools more by day (`_DayCools`, `FireOption.TorchDayCools`). Views `tools/views/near/x44-fire-views.txt`
 (with the burn from above after 120 s, and the beach's sticks); rounds `unity/Builds/pictures/X44/`.
 
@@ -256,7 +258,7 @@ the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if
 island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
 (Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
 forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
-The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
+The raft may cross (D34, amended 2026-12-23): nothing holds her back since the canoe was shelved and a world begins fair.
 `node tools/measure/boats/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
 the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
@@ -300,8 +302,8 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 - Blows from the moment you are wrecked, 1.6 straight for the village's dock
   (`IslandPlan.BreezeStrength`, the starting island's `villageWay`), whatever
-  the weather, until you have landed. 1.6 is what the world's own wind is there in its first six minutes (seed 1:
-  1.4 to 1.7), so the first crossing takes the same six minutes whenever it is made.
+  the weather, until you have landed. The world's own wind blows the same way as hard for its
+  first half hour (`Sky/FairStart`), so the first crossing takes the same six minutes whenever it is made.
 - Landed (B39): the raft tied to a dock post, or one of the crew on the home
   island's ground or the dock (`Castaway.Landed`; `BREEZE let go ... : <how>`
   in the log).
@@ -381,6 +383,15 @@ then the wind comes back as it would. `GLASS` lines in the log.
   raft with both aboard and then lay it off the dock's head, and print how far
   apart the two have the wind while the starting wind blows and after it is
   let go (each report line has the wind and the starting wind).
+
+### A mate in the water calls (#1693)
+
+`WaterCalls` (plain, `core/Tests.Land/WaterCallsTests`): in open water, from 20 m off a boat that is neither tied nor at
+anchor and has somebody aboard, a swimmer calls every 4 s, slower as they tire: "Here! Come round!" while she runs off,
+"Row! Row!" while she lies with nobody at the oars, "Here! On your left!" (her crew's left) while she is rowed, "Easy!
+Easy!" to a ship coming on too fast; an arm goes up on the crests (`NetSailor`). Each machine works it out itself,
+nothing is sent (`City/Game/WaterCallsShown`: the murmur, carrying 150 m by `HumLine.carries`, the words over it within
+60 m). No switch.
 
 ### Washing up (B11)
 
@@ -684,7 +695,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
   `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then, with its outrigger's float lashed to
   port, B200; the wrecked start leaves both alone)
-  laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
+  laid afloat 4 m out past the yard's water, facing the sea, her sail down and lying to her stone on 5 m of line (#1698: she had stayed there only because the wind did not find an empty boat with her sail up), the crew's to sail. The village works while you
   sail (D6): nothing needs anyone there.
 - Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
   `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).

@@ -707,7 +707,7 @@ test('the world run passes only when the friend with other switches was turned a
   const alone = 't=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 (me) at (0.00,0.90,0.00) on Log raft';
   const together = `${alone} | player 1 at (0.50,0.90,0.00) on Log raft`;
   const host = 'NET STATUS A friend could not join: their game was started another way than yours. They were told: You would not see the same world';
-  const client = 'NET STATUS You would not see the same world: your friend\'s game has the people and the other islands\' own woods, and yours has not. To join, choose "Start again like your friend\'s" below, or start Boat yourself with -people -island-plants.';
+  const client = 'NET STATUS You would not see the same world: your friend\'s game has the people and the other islands\' own woods, and yours has not. To join, choose "Start again like your friend\'s" below, or start Boat yourself with -nothing-new -people -island-plants.';
   const fails = (logs, texts) => reports.failing(reports.world(logs, texts).at(-1));
   assert.equal(fails({ host, client }, { host: alone, client: '' }), false);
   assert.equal(fails({ host, client }, { host: together, client: together }), true);

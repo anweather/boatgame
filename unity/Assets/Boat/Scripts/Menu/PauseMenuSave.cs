@@ -56,6 +56,7 @@ public partial class PauseMenu
                 newHome = NewHomeKept.Saved,
                 carried = AboardKept.Saved,
                 ruin = RuinKept.Saved,
+                shores = ShoresKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)

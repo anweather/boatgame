@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -104,7 +105,7 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
-        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Slices);
+        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Channels);
         AirTables();
         keptIn = folder;
         keptTextures = textures.Count;
@@ -151,6 +152,8 @@ public static class Program
         TheSameEveryTime();
 
         var pace = PaceSettings.Default;
+        pace[FairStart.Minutes] = 0f;
+        pace[Fog.FogDays] = 1f;
         double now = pace.Weather(world);
         var toward = WeatherCells.Steering(seed) * 8f;
         var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));
@@ -183,7 +186,6 @@ public static class Program
         Global("_WorldShape", shape.x, shape.y, shape.z, shape.w);
         Global("_CloudTop", Sky.DefaultCloudTop);
         Global("_CloudStepScale", StepScale);
-        Global("_CloudsFromPass", 0f);
         Global("_WorldSpaceCameraPos", at.x, eye, at.y);
         Global("_SkyTableEye", eye);
         Global("_SkyTableSize", 192f, 108f);
@@ -191,7 +193,7 @@ public static class Program
         PeakCap(seed, at, here, toward);
 
         var seen = here.Seen;
-        Global("_CirrusCover", weather.Everywhere != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
+        Global("_CirrusCover", weather.Everywhere != null && Look("cirrus-combed") <= 0f ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
         Global("_CloudFluff", Look("cloud-fluff"));
         Global("_CloudSea", Look("cloud-sea"));
         Global("_CirrusCombed", Look("cirrus-combed"));
@@ -202,7 +204,11 @@ public static class Program
         Four("_Afterglow", Afterglow.Shown(Look("afterglow"), trueSun.y, 1f));
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
-        Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
+        var storms = new Vector4[StormsAfar.Most];
+        int stormsFar = Look("cloud-fluff") > 0f && weather.Everywhere == null ? StormsAfar.Find(systems, at, Vector2.zero, storms) : 0;
+        Global("_StormAfar", storms.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
+        Four("_StormAfarWay", StormsAfar.Way(WeatherCells.Steering(seed), Sky.DefaultCloudBase, Sky.DefaultCloudTop, stormsFar));
+        Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), seen.overcast, 0f);
         LandClouds(at, hour, here.storm, pace, weather.Everywhere != null);
         Global("_SunDirection", sun.x, sun.y, sun.z);
         OnTheLand(sun, trueSun.y, sunLight, seen);
@@ -416,7 +422,7 @@ public static class Program
         Texture("_CloudFoot", 2, n, n, 1, 1, 2, "repeat", "linear", px);
     }
 
-    static void Wisps(string name, byte[] bytes, int wide, int high, int slices)
+    static void Wisps(string name, byte[] bytes, int wide, int high, int channels)
     {
         var level = new float[bytes.Length];
         for (int i = 0; i < bytes.Length; i++) level[i] = bytes[i] / 255f;
@@ -425,19 +431,19 @@ public static class Program
         while (w > 1 || h > 1)
         {
             int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
-            var next = new float[nw * nh * slices];
-            for (int s = 0; s < slices; s++)
+            var next = new float[nw * nh * channels];
+            for (int c = 0; c < channels; c++)
                 for (int y = 0; y < nh; y++)
                     for (int x = 0; x < nw; x++)
                     {
-                        int from = s * w * h, x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
-                        next[(s * nh + y) * nw + x] = (level[from + y0 * w + x0] + level[from + y0 * w + x1] + level[from + y1 * w + x0] + level[from + y1 * w + x1]) / 4f;
+                        int x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
+                        next[(y * nw + x) * channels + c] = (level[(y0 * w + x0) * channels + c] + level[(y0 * w + x1) * channels + c] + level[(y1 * w + x0) * channels + c] + level[(y1 * w + x1) * channels + c]) / 4f;
                     }
             all.AddRange(next);
             (level, w, h) = (next, nw, nh);
             mips++;
         }
-        Texture(name, 4, wide, high, slices, mips, 1, "clamp", "aniso", all.ToArray());
+        Texture(name, 2, wide, high, 1, mips, channels, "repeat", "aniso", all.ToArray());
     }
 
     static void AirTables()
@@ -474,7 +480,7 @@ public static class Program
         bake.Begin(seed, x0, z0, texel, drift, systems);
         bake.Rows(0, n, everywhere, HeldWeather.InPatches);
         bake.Gathered();
-        Packed("_CloudRegion", bake.weather, n);
+        Packed("_CloudRegion", bake.drawn, n);
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
@@ -485,11 +491,11 @@ public static class Program
         if (fluff)
         {
             var overcast = new byte[cells];
-            WeatherMapBake.GatherOvercast(bake.weather, overcast);
+            WeatherMapBake.GatherOvercast(bake.drawn, overcast);
             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
         }
         float[] damp = new float[cells], shown = new float[cells * 4];
-        WeatherMapBake.Damp(bake.weather, bake.sheets, !fluff, damp);
+        WeatherMapBake.Damp(bake.drawn, bake.sheets, !fluff, damp);
         Global("_CloudRoof", WeatherMapBake.Shown(into, plain, damp, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, shown));
         Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 4, "clamp", "nearest", shown);
         if (needs != null) Texture("_CloudNeeds", 2, needs.cells, needs.cells, 1, 1, 4, "repeat", "nearest", needs.needs);

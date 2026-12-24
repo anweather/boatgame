@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { here, root } from '../lib/machine.mjs';
+import { here, root, oldGame, playing } from '../lib/machine.mjs';
 
 const usage = 'node tools/make/town.mjs file <place> | play <place> <folder> [-- <more of the game\'s own flags>]';
 const args = process.argv.slice(2);
@@ -18,7 +18,7 @@ console.log(r.stdout);
 if (r.status !== 0) { console.log(r.stderr.slice(-2000)); process.exit(1); }
 if (what === 'file') process.exit(0);
 
-const flags = ['-aboard', '-town', place, '-town-start', '-new-game', '-start-hour', '16.5', '-day-minutes', '96', ...more];
+const flags = playing(oldGame, ['-aboard', '-town', place, '-town-start', '-new-game', '-start-hour', '16.5', '-day-minutes', '96', ...more], []);
 const start = `@echo off
 cd /d "%~dp0"
 start "" "%~dp0Boat.exe" ${flags.join(' ')} -save-folder "%~dp0save" -logFile "%~dp0save\\walk.log"

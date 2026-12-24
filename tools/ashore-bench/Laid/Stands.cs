@@ -28,7 +28,7 @@ public static class Stands
         foreach (var byKind in (g.flora ?? new List<FloraPiece>()).GroupBy(p => (p.kind, p.shape)))
         {
             var k = byKind.Key.kind;
-            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k) };
+            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, alike = true, foot = FloraStand.FootLight(k), leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k) };
             foreach (var p in byKind) stand.places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
             all.Add(stand);
         }

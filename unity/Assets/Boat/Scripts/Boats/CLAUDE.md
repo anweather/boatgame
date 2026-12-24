@@ -110,6 +110,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   boat; dragged into water deeper than its line it hangs. The line runs out freely but comes in only as slack is there
   to take (the crew hauls the boat up to its anchor; hauling never lifts her pull), and the stone breaks out once the
   line is up and down (within 0.6 m of the depth). Lengths in metres, the pull and `Holds` in newtons.
+- **A stone that drags says so (#1697):** `AnchorSign` (plain, `core/Tests.Boats/AnchorDragsTests`; `boat.Gear.StoneSays`, stepped
+  each frame on every machine) reads nothing but where the stone lies, so a friend's copy needs nothing sent: `Scrape` (how hard it
+  slides on the bed just now) is heard at the bow as the stone's grumble and the post's groan (`DeedRecipes.StoneDrags`, to 60 m)
+  and seen as a shiver of the line; `Adrift` (over 1 m gone lately) stops a hurry (`Hurry.Why.Adrift`) and passing time
+  (`PassingTime.Why.Adrift`), so whoever sleeps wakes to it. A stone that lies still gives none of it.
+- **Left ashore (#1694):** run up on the sand an empty raft has only her bow aground, and on a beach steeper than 1 in 6 the wash
+  takes about half of them, most within minutes; with her stone let go at her bow first (a hand on the line, half a second) none
+  in 240 went (`docs/research/experiments/1694-is-she-still-there/README.md`). **`-left-safe` (off):** `RaftAshore` (plain,
+  `RaftAshoreTests`): the crew's raft afloat, empty, held by nothing and 500 m from everyone for a minute with the whole crew
+  ashore is found high on the sand of the island they are on, on the side she went (`OwnRafts.LostRaft`, the host's).
 - `Bilge` (m3): water comes in over each stretch of gunwale under the sea as over a sharp-crested weir
   (Q = Cd (2/3) sqrt(2g) b h^1.5, Cd 0.62) and through the seams, and goes out a bucket at a time on a steady stroke
   (D2), never a puddle; capsized, it pours out. For 3 s after a boat is put in the water (or put back) nothing counts as
@@ -117,7 +127,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   so it climbs the low side as a weight hung from the gunwale would swing: a little water makes a boat tippier), at its
   own sloshing rate, against gravity less the boat's acceleration. `holed` is litres a second, added by `Boat.Strike`.
 - The rudder (or a steering oar) turns a boat only with water flowing past it: a boat needs way on to steer, and at a
-  standstill you row. A sail nobody holds the sheet of (`Sail.Spilled`) stays set but luffs and drives nothing; a
+  standstill you row. A sail nobody holds the sheet of (`Sail.Spilled`) stays set but luffs and drives nothing; with nobody aboard it flaps down the wind with a tenth of its area (`Sail.Flaps`) and the wind finds her hull whole, so a boat left with her sail up goes sooner than with it down (#1698); a
   lowered square sail's yard stays across the boat, never fore and aft. `Sail`'s angles are degrees, + to starboard
   (`sheet` from the centreline, `AngleOfAttack` 0 luffing), `set` 1 full to 0 furled, `ApparentWind` local m/s, `Force`
   world newtons; `Motor.throttle` and `Oars` -1 astern to 1 ahead, the rudder's angle + turning the bow to starboard. A crew's `ICrew.Place` is where its weight
@@ -577,7 +587,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   up the hatch, aft to the wheel, forward to the fore deck and into the cabin; `ShipMeshTests`. The game's own pictures
   of her: `tools/views/near/ship-views.txt` (the place `ship:<x>,<y>,<z>`, in her frame, lays her at her mooring and holds her
   resting).
-- **The rope ladders climbed (B264, D7):** each ladder's foot is on her rail and its head is made fast at its mast just under the lower yard (`ShipPlan.MastHead`, `LadderOnMast` 0.04 m off the mast), or for the main mast under the crow's nest's rim (`NestHead`, `LadderUnderTop` 0.12 m under its floor); before, the fore and mizzen ladders ended 0.85 m off their masts. `ShipClimb` (plain, in the core) is the climb in her frame: the ladder's line, the climber on its outboard face (`FeetOut`, `EyesOut`, so never in the mast or the main course), each hand on its own rung going hand over hand (the left on the even rungs, the right on the odd, `RungOf`, `HandAt`), which ladder an empty hand closing takes from where one stands and looks (`Taken`, within `Reach` 2 m and `LooksWithin` 40 degrees), and where one steps off: into the crow's nest at the main mast's ladders' head (`StepOffAtHead`), onto the main deck at a foot (`StepOffAtFoot`, the plan's stand). `Sailor` climbs by it (`Play/SailorClimbing.cs`): with both hands closed the move ahead climbs (`ShipClimb.Speed`, 0.7 m/s) and back climbs down; one hand holds; both let go and you drop onto the deck under you. `ShipClimbTests` (the gaps, the body's room, the hands' reach, taking it from the deck and the nest, the eye in the nest and how far it sees); `node tools/measure/boats/climb.mjs [--film <folder>]` climbs the main mast's port ladder under way in a 1 m swell and reads the wrists against their rungs. **B312:** every mast's ladders lie aft of it (the mizzen's `shrouds` -1.3 m since C181, -0.9 at first; before, +0.9 put them forward of it, through its set course, the climber 0.36 m into it), so the climber and the ladder are clear of each mast's course hung forward of its yard (`ShipClimbTests.TheClimberIsNeverInAMastOrItsCourse`: the mizzen's climber 0.57 m aft of its course, the ladder 0.67); aft of the mizzen the stairs to the wheel deck run along her sides, so they stand 1.85 m out from her middle (`ShipPlan.WheelStairOut`, 2.35 before; the fore deck's stairs' place) clear of the ladder's rungs, and the mizzen ladder's stand is `StandOffTheStair` (0.5 m) forward of the stairs' foot; another player's body is posed on a ladder from its shared ladder and height (`NetSailor`'s `climb`, its hands on the rungs by `ShipClimb.HandWithin`; `make/net.mjs <folder> 400 local ship` has the joiner take a ladder and the host read its wrists against their rungs); and taking a ladder, stepping off it into the nest or onto the deck, and stepping onto and off the gangway ease the view over `Sailor.EaseFor` (0.3 s, `Play/SailorEase.cs`) instead of snapping it.
+- **The rope ladders climbed (B264, D7):** each ladder's foot is on her rail and its head is made fast at its mast just under the lower yard (`ShipPlan.MastHead`, `LadderOnMast` 0.04 m off the mast), or for the main mast under the crow's nest's rim (`NestHead`, `LadderUnderTop` 0.12 m under its floor); before, the fore and mizzen ladders ended 0.85 m off their masts. `ShipClimb` (plain, in the core) is the climb in her frame: the ladder's line, the climber on its outboard face (`FeetOut`, `EyesOut`, so never in the mast or the main course), each hand on its own rung going hand over hand (the left on the even rungs, the right on the odd, `RungOf`, `HandAt`), which ladder an empty hand closing takes from where one stands and looks (`Taken`, within `Reach` 2 m and `LooksWithin` 40 degrees), and where one steps off: into the crow's nest at the main mast's ladders' head (`StepOffAtHead`), onto the main deck at a foot (`StepOffAtFoot`, the plan's stand). `Sailor` climbs by it (`Play/SailorClimbing.cs`): with both hands closed the move ahead climbs (`OwnRungs`, `BodyNumbers.ropeLadderPace`, 0.7 m/s) and back climbs down; one hand holds; both let go and you drop onto the deck under you. `ShipClimbTests` (the gaps, the body's room, the hands' reach, taking it from the deck and the nest, the eye in the nest and how far it sees); `node tools/measure/boats/climb.mjs [--film <folder>]` climbs the main mast's port ladder under way in a 1 m swell and reads the wrists against their rungs. **B312:** every mast's ladders lie aft of it (the mizzen's `shrouds` -1.3 m since C181, -0.9 at first; before, +0.9 put them forward of it, through its set course, the climber 0.36 m into it), so the climber and the ladder are clear of each mast's course hung forward of its yard (`ShipClimbTests.TheClimberIsNeverInAMastOrItsCourse`: the mizzen's climber 0.57 m aft of its course, the ladder 0.67); aft of the mizzen the stairs to the wheel deck run along her sides, so they stand 1.85 m out from her middle (`ShipPlan.WheelStairOut`, 2.35 before; the fore deck's stairs' place) clear of the ladder's rungs, and the mizzen ladder's stand is `StandOffTheStair` (0.5 m) forward of the stairs' foot; another player's body is posed on a ladder from its shared ladder and height (`NetSailor`'s `climb`, its hands on the rungs by `ShipClimb.HandWithin`; `make/net.mjs <folder> 400 local ship` has the joiner take a ladder and the host read its wrists against their rungs); and taking a ladder, stepping off it into the nest or onto the deck, and stepping onto and off the gangway ease the view over `Sailor.EaseFor` (0.3 s, `Play/SailorEase.cs`) instead of snapping it.
 - **No sea inside the ship (B301):** `ShipLook` hands the sea her hull's shape (`ShipMesh.HullHalves`: her half-width
   by length and height, a 128 by 64 table, 3 cm inside her planking) and where she lies each frame
   (`Sea/SeaKeptOut`, the sea's own globals); `Sea.shader` discards its surface, foam and wake inside her
@@ -1071,8 +1081,8 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 
 **In play** (compiled against Unity's own assemblies, not yet seen in Unity; `core/Tests.Boats/ShipInPlayTests.cs`):
 
-- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last night, the pieces paid
-  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
+- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last
+  night. What is paid for of her is not here: `CrewBook` (`Asks/`) counts it. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
   (`NetBoat`'s `story`, through `BoatSharing`); any change draws her again. The Debug page has rows for the next keepsake,
   the last night and new; `-ship-made lived-in` or `-ship-made last-night` starts her there, for the tools.
 - **Laid and drawn:** `ShipLaid` (a worker) parts her pieces by what they move with and her insides by room; `ShipMadeShown` makes the meshes 8
@@ -1085,8 +1095,25 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 - **Ground tackle on the fore deck** (`ShipGround`): the hand, the coil, the cone, the painter and the stone at the port cathead. Only the look and
   the handles moved: `Anchor.cleat`, `SeaAnchor.stem` and `PainterCleat`, where they pull at her, are as they were.
 - **Lamps:** `ShipLampLights` picks the six nearest that can be seen, `ShipLampsShown` lights them and hangs a glow on every one.
-- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces on the yard's slip.
+- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces (`CrewBook.Here.PiecesPaid`) on the yard's slip.
 - **As the game draws her, without Unity:** a bench scene's key with the word `played` (`ship-played-port-way`).
+
+## The ship on the slip (`-ship-on-the-slip`, off; it needs `-ship-made`)
+
+The whole yard, her five stages by days' work, and her launch (#1655); the study with its pictures and film: `docs/design/studies/ship-on-the-slip/`.
+Without the switch the older slip (`ShipMadeSlip`) stands as before. All plain, in `core/Tests.Boats/SlipTests.cs`; Unity's half is `City/Game/SlipInPlay`.
+
+- **`ShipDress.onSlip`** makes `ShipMade.Pieces` hand to `SlipShip`: her own parts (`ShipMadeHull` and the rest), `done` eighths of the way
+  to the next stage, `more` planks beyond that, `only` one plank by itself, `greyed`, `unlaid` (the yard with nothing of her). What is on her when: `SlipGrowth`.
+- **`SlipLie`** is a city's slope; `World` puts a place of hers over the sea. In her own frame the ground is flat at `SlipYard.G` (-6.7, lower
+  than `ShipMadeSlip.Ground`, so that one can walk under her). Everything of the yard lies within 8 m of her middle line and `headEnds` of her bow.
+- **`SlipLaid`** merges it all, a mesh a look: at most 51,953 triangles in 50 draws outside, 23,608 within. `SlipWalk` is every floor and wall as boxes.
+- **`SlipLaunch(lie)`** is the launch as poses by seconds since the call: no odds, worked out in about 0.1 s. `Ring` is the wave it opens.
+- **`SlipSeen.Look`** is why she never grows while somebody looks: only a plank (or a frame) each `WatchedEvery`; all the rest waits `UnseenFor` unseen.
+- **`ShipStory`** keeps the launch, where she rests and the wedge, at its line's end once she is launched; what is paid, and when, is the crew's book's (`CrewBook`, `Goals/SlipDays`).
+- **`BoatAfloat.Carried`** holds a boat to a way of its own (the launch) in place of the sea; given nothing back it lets her go. A save meanwhile keeps where she will rest.
+- **Gotchas:** her keel is deepest amidships, so blocks as high as her ends would stand in her way: they are split down once the cradle has her (`BlockTop`).
+  The staging abaft `StruckForTheLaunch` is gone by the launch, for her middle is broader than her stern.
 
 ## The ship sized to the player (B360)
 
@@ -1127,6 +1154,10 @@ it never steers onto a shore. Only the machine that runs the boat steers (B228);
 lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]`: the
 raft in the open sea in a fresh wind, the peg taken, the player walking the deck while the heading is read every 2 s,
 then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock head (it lets go).
+With `-a-ship-that-stops` (#1693, off) hands turning her from the oars take the course from her crew
+(`PegPlan.SteeredFromTheOars`, `BoatHelm.HoldPeg`); without it a wheel let go is held against them, and one person who
+leaves it to row back for a mate rows against their own rudder. The rescue sailed whole: `core/World/MateRescue.cs`,
+`MateRescueTests`; what she does and how two do it: `docs/research/experiments/1693-a-ship-that-stops/`.
 
 ## The rudder seen (B36)
 

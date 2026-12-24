@@ -28,6 +28,7 @@ public sealed class TownSound : MonoBehaviour
     TownSounds town;
     TownShape shape;
     float next, wet;
+    bool lived;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -44,7 +45,12 @@ public sealed class TownSound : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) return;
         var here = TownHeard.Here;
-        if (here != of) Take(here);
+        bool livedNow = NewSounds.Ears && here != null && TownOrLiving.At(here.corner, Within);
+        if (here != of || livedNow != lived)
+        {
+            lived = livedNow;
+            Take(here);
+        }
         if (town == null) return;
         var ear = cam.transform.position - of.corner;
         Ease();
@@ -91,13 +97,43 @@ public sealed class TownSound : MonoBehaviour
             return;
         }
         var read = TownSounds.Read(text);
+        if (lived) read.sounds.RemoveAll(s => TownOrLiving.BringsItself(s.clip));
+        if (NewSounds.Ears)
+        {
+            Reads(here, read);
+            return;
+        }
         foreach (var s in read.sounds)
             if (s.walks == null && !clips.ContainsKey(s.clip) && !Cut(s.clip, read.clips[s.clip])) return;
+        Laid(here, read);
+    }
+
+    void Reads(TownHeard here, TownSounds read)
+    {
+        var due = new HashSet<string>();
+        foreach (var s in read.sounds) if (s.walks == null) due.Add(s.clip);
+        bool wasLived = lived;
+        foreach (string name in new List<string>(due))
+        {
+            var clip = read.clips[name];
+            BankReader.Ask(Folder + System.IO.Path.GetFileNameWithoutExtension(clip.file), bank =>
+            {
+                if (bank == null || of != here || lived != wasLived) return;
+                if (!clips.ContainsKey(name)) clips[name] = Cut(name, clip, bank.Unpacked(), bank.rate);
+                due.Remove(name);
+                if (due.Count == 0) Laid(here, read);
+            }, true);
+        }
+    }
+
+    void Laid(TownHeard here, TownSounds read)
+    {
         (town, shape) = (read, ShapeOf(here));
         for (int i = 0; i < TownHearing.Most; i++)
         {
             var v = Voices.Loop(Group, null, transform, false, 1f, Lasts);
             v.fall = _ => 1f;
+            v.workedOut = true;
             v.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Constant(0f, 1f, 1f));
             slots.Add(new Slot { voice = v, dulls = v.source.gameObject.AddComponent<AudioLowPassFilter>() });
         }
@@ -114,7 +150,13 @@ public sealed class TownSound : MonoBehaviour
         }
         var data = new float[whole.samples];
         whole.GetData(data, 0);
-        int rate = whole.frequency;
+        clips[name] = Cut(name, clip, data, whole.frequency);
+        Resources.UnloadAsset(whole);
+        return true;
+    }
+
+    static AudioClip[] Cut(string name, TownSounds.Clip clip, float[] data, int rate)
+    {
         AudioClip Part(double from, double lasts)
         {
             int a = Mathf.Clamp((int)(from * rate), 0, data.Length - 1), n = Mathf.Clamp(Mathf.RoundToInt((float)lasts * rate), 1, data.Length - a);
@@ -124,9 +166,7 @@ public sealed class TownSound : MonoBehaviour
             made.SetData(part, 0);
             return made;
         }
-        clips[name] = clip.Loops ? new[] { Part(clip.loopFrom, clip.loopLong) } : System.Array.ConvertAll(clip.takes, t => Part(t[0], t[1]));
-        Resources.UnloadAsset(whole);
-        return true;
+        return clip.Loops ? new[] { Part(clip.loopFrom, clip.loopLong) } : System.Array.ConvertAll(clip.takes, t => Part(t[0], t[1]));
     }
 
     static double[] D(Vector3 v) => new double[] { v.x, v.y, v.z };
@@ -163,7 +203,7 @@ public sealed class TownSound : MonoBehaviour
                 if (slot == null) continue;
                 Start(slot, h, key, now.clock);
             }
-            slot.loud = (float)h.loud;
+            slot.loud = Loud(h);
             slot.cutoff = (float)TownHearing.Cutoff(h.dull);
             slot.wet = (float)h.wet;
             slot.at = of.corner + new Vector3((float)h.at[0], (float)h.at[1], (float)h.at[2]);
@@ -179,6 +219,7 @@ public sealed class TownSound : MonoBehaviour
         var source = slot.voice.source;
         var clip = clips[h.clip][h.take];
         slot.key = key;
+        slot.loud = Loud(h);
         slot.stroke = h.stroke;
         source.Stop();
         source.clip = clip;
@@ -196,10 +237,12 @@ public sealed class TownSound : MonoBehaviour
         }
         done[key] = h.start + clip.length * 1.4;
         double late = clock - h.start;
-        source.volume = late > 0.05 ? 0f : (float)h.loud;
+        source.volume = late > 0.05 ? 0f : slot.loud;
         source.timeSamples = Mathf.Clamp((int)(late * h.pitch * clip.frequency), 0, clip.samples - 1);
         source.PlayDelayed((float)System.Math.Max(0.0, -late));
     }
+
+    static float Loud(TownVoice h) => (float)h.loud * Truly.Share(Group);
 
     static void Let(Slot s)
     {

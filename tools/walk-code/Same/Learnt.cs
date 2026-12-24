@@ -257,6 +257,222 @@ public static class Learnt
         }
     }
 
+    abstract class Beast
+    {
+        public readonly float weight;
+        protected float ran = 1f;
+        public string named = "beast";
+
+        protected Beast(float weight)
+        {
+            this.weight = weight * 1.1f;
+            ran += Pace(0.5f);
+        }
+
+        protected Beast() : this(2f) => ran += 0.25f;
+
+        public abstract int Legs { get; }
+        public virtual float Loud => weight * 0.3f;
+        public abstract float Pace(float dt);
+        public virtual void Turns(ref Spot s) => s.x += 1f;
+        public virtual float Pace(float dt, int times) => Pace(dt) * times;
+        public float Went(float dt) => ran = ran * 0.9f + Pace(dt) + Legs;
+        protected virtual Spot Home(Spot s) => new() { x = s.x + 0.3f, n = 1 };
+        public Spot Homes(Spot s) => Home(s);
+        public virtual float Kept { get; set; } = 3f;
+    }
+
+    class Goat : Beast
+    {
+        float hops = 2f;
+
+        public override int Legs => 4;
+        public override float Pace(float dt) => dt * hops++;
+        public override float Loud => base.Loud + 0.1f;
+        public override void Turns(ref Spot s)
+        {
+            base.Turns(ref s);
+            s.Steps();
+        }
+    }
+
+    sealed class Kid : Goat
+    {
+        readonly int age;
+
+        public Kid(int age)
+        {
+            this.age = age;
+            ran *= 2f;
+            named = "kid";
+        }
+
+        public override float Pace(float dt) => base.Pace(dt) * 0.7f + age;
+        public override float Pace(float dt, int times) => base.Pace(dt, times + 1);
+        protected override Spot Home(Spot s)
+        {
+            s.x *= 0.1f;
+            return base.Home(s);
+        }
+    }
+
+    sealed class Crab : Beast
+    {
+        public Crab() : base(0.3f) => named += "s";
+
+        public override int Legs { get; } = 10;
+        public override float Pace(float dt) => -dt;
+    }
+
+    static void InOtherWords(List<float> all)
+    {
+        foreach (var b in new Beast[] { new Goat(), new Kid(3), new Crab() })
+        {
+            var s = new Spot { x = 0.7f };
+            all.Add(b.weight);
+            all.Add(b.Loud * b.Legs);
+            for (int i = 0; i < 3; i++) all.Add(b.Went(0.1f * i));
+            all.Add(b.Pace(0.3f, 2));
+            b.Turns(ref s);
+            all.Add(b.Homes(s).x + s.x * 10f + s.n * 100f);
+            b.Kept *= 1.1f;
+            all.Add(b.Kept + b.named.Length);
+            Func<float, float> pace = b.Pace;
+            all.Add(pace(0.2f));
+        }
+    }
+
+    interface IKeeps<T>
+    {
+        T Last(int back);
+    }
+
+    sealed class Shelf<T> : IKeeps<T>
+    {
+        readonly List<T> things = new();
+        public T held;
+        public T[] row = new T[2];
+
+        public Shelf(T first) => Put(first);
+
+        public void Put(T thing)
+        {
+            things.Add(thing);
+            row[things.Count % 2] = thing;
+            held = thing;
+        }
+
+        public T Last(int back) => back >= things.Count ? default : things[things.Count - 1 - back];
+        public TOut Told<TOut>(Func<T, TOut> says) => says(held);
+    }
+
+    sealed class Pair<TA, TB>
+    {
+        public TA a;
+        public TB b;
+        public List<TA> all;
+    }
+
+    static T Any<T>(int k, params T[] of) => of[k % of.Length];
+
+    static T Within<T>(List<int> log, Func<T> makes)
+    {
+        log.Add(1);
+        try { return makes(); }
+        finally { log.Add(2); }
+    }
+
+    static T Bigger<T>(T a, T b, Func<T, float> by) => by(a) > by(b) ? a : b;
+
+    struct Dab
+    {
+        public float x;
+        public int n;
+
+        public void Steps() => (x, n) = (x + 0.1f, n + 1);
+    }
+
+    static void Given(List<float> all)
+    {
+        var spot = new Dab { x = 1.1f, n = 2 };
+        var shelf = new Shelf<Dab>(spot);
+        spot.x = 5f;
+        shelf.Put(spot);
+        spot.Steps();
+        var last = shelf.Last(0);
+        last.x += 3f;
+        shelf.row[0].Steps();
+        shelf.held.x *= 2f;
+        IKeeps<Dab> kept = shelf;
+        all.Add(last.x + kept.Last(0).x * 10f + kept.Last(1).x * 100f + kept.Last(9).x);
+        all.Add(shelf.row[0].x + shelf.row[1].x * 10f + shelf.held.x * 100f + shelf.Told(s => s.n * 3));
+        var rows = new[] { 4, 5 };
+        Bigger(rows, new[] { 1 }, r => r.Length)[0] = 9;
+        all.Add(rows[0]);
+        var pair = new Pair<Dab, float> { a = spot, b = 0.3f };
+        spot.Steps();
+        var other = Any(3, pair.a, spot);
+        other.Steps();
+        all.Add(pair.a.x + spot.x * 10f + other.x * 100f + pair.b);
+        all.Add(Any(4, 0.1f, 0.2f, 0.7f) + Any(1, "one", "three").Length + Any(5, (1, 2f), (3, 4f)).Item2);
+        var log = new List<int>();
+        var made = Within(log, () => new Vector2(log.Count, 3f));
+        all.Add(made.x + log.Count * 10f + Within(log, () => log.Count) * 100f);
+        var big = Bigger(spot, other, s => s.x);
+        big.x = 0f;
+        all.Add(other.x + big.n + Bigger(2, 7, v => -v));
+    }
+
+    static void Shared(List<float> all)
+    {
+        var one = new Dab { x = 1f };
+        var row = new Dab[2];
+        row[0] = one;
+        row[0].Steps();
+        var made = new[] { one, one };
+        made[1].Steps();
+        var pair = (one, 3);
+        pair.one.x = 7f;
+        row[1] = row[0];
+        row[1].Steps();
+        all.Add(one.x + row[0].x * 10f + made[0].x * 100f + pair.one.x * 1000f + row[1].n * 10000f);
+    }
+
+    static readonly object door = new();
+
+    static void AtOnce(List<float> all)
+    {
+        var sums = new float[40];
+        LowWork.For(3, 33, i => sums[i] = i * 0.1f);
+        LowWork.For(5, 5, i => sums[i] = 99f);
+        foreach (float v in sums) all.Add(v);
+        var work = LowWork.Run(() => sums[9] * 3f);
+        var spot = LowWork.Run(() => new Spot { x = work.Result, n = 1 });
+        spot.Wait();
+        var seen = spot.Result;
+        seen.Steps();
+        all.Add(spot.Result.x + seen.x * 10f);
+        int done = 0;
+        LowWork.Run(() => { lock (door) done += 4; }).Wait();
+        all.Add(done + (work.IsCompleted ? 1f : 0f));
+    }
+
+    static float Counted(params int[] many) => many.Length;
+
+    static void Empty(List<float> all)
+    {
+        var none = Array.Empty<Spot>();
+        var asked = none.Length > 0 ? none : Array.Empty<Spot>();
+        all.Add(asked.Length + Counted() * 10f + Counted(Array.Empty<int>()) * 100f);
+        foreach (var s in asked) all.Add(s.x);
+        Array.Resize(ref asked, 2);
+        asked[1].Steps();
+        all.Add(asked.Length + asked[1].x + none.Length * 100f + Array.Empty<Spot>().Length * 1000f);
+        float[] maybe = null;
+        foreach (float v in maybe ?? Array.Empty<float>()) all.Add(v);
+        all.Add(new List<int>(Array.Empty<int>()).Count);
+    }
+
     public static List<float> All()
     {
         var all = new List<float>();
@@ -265,6 +481,11 @@ public static class Learnt
         Tables(all);
         Sorted(all);
         Lent(all);
+        Empty(all);
+        InOtherWords(all);
+        Given(all);
+        Shared(all);
+        AtOnce(all);
         all.Add(Named(high: 5f));
         all.Add(Named(high: 5f, wide: begun));
         for (int k = 0; k < Enum.GetValues(typeof(Kind)).Length; k++) all.Add(Of(null, (Kind)k, k + 1.5f));

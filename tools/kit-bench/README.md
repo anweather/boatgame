@@ -137,6 +137,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |
 | the village landing at its new home, and the first night | `they-land/film.mjs` |
+| the crew's ship on the slip and her launch | `ship-on-the-slip/views.json` (keys `slip-<keel, ribs, planks, deck, whole>-<eighths done>`, `slip-launch` with `--time`: `Meshes/SlipScene.cs`) and its `film.mjs` |
 | the crew's raft | `raft-made/views.json`, for `raft.mjs`: its own form, a view its steps, sea, light and who is aboard |
 | every place, a picture each | `city-from-ground/all-places.json` |
 

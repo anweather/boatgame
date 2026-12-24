@@ -1,0 +1,162 @@
+{
+  "oar-now": {
+    "Wind": -32,
+    "Sea": -30.5,
+    "Hull": -36.8
+  },
+  "anchor-now": {
+    "Wind": -36.3,
+    "Sea": -33.1,
+    "Surf": -28.5
+  },
+  "beach-now": {
+    "Wind": -35.4,
+    "Sea": -44.9,
+    "Surf": -26.7,
+    "Wood": -62.4,
+    "Birds": -57.2
+  },
+  "fire-now": {
+    "Wind": -35.7,
+    "Sea": -44.9,
+    "Surf": -26.7,
+    "Fire": -36.9
+  },
+  "wood-now": {
+    "Wind": -32.7,
+    "Sea": -43.2,
+    "Wood": -41.6
+  },
+  "market-now": {
+    "Wind": -35.4,
+    "Sea": -45,
+    "Town": -37.3
+  },
+  "lane-now": {
+    "Wind": -36,
+    "Sea": -45.2,
+    "Town": -52.5
+  },
+  "roof-now": {
+    "Wind": -49.8,
+    "Sea": -43.8,
+    "Rain": -57.5,
+    "Surf": -26.6,
+    "Fire": -46.7
+  },
+  "gale-now": {
+    "Wind": -26.9,
+    "Sea": -27.3,
+    "Rain": -31.2,
+    "Hull": -32.3,
+    "Creak": -51.7
+  },
+  "storm-now": {
+    "Wind": -23.8,
+    "Sea": -25.8,
+    "Rain": -23.2,
+    "Hull": -30.7,
+    "Creak": -48.9,
+    "Thunder": -40.4
+  },
+  "below-now": {
+    "Wind": -33.4,
+    "Sea": -31.5,
+    "Hull": -40.3
+  },
+  "arch-now": {
+    "Wind": -34.7,
+    "Sea": -32.4,
+    "Surf": -26.7
+  },
+  "oar-ears": {
+    "Wind": -37.7,
+    "Sea": -33.4,
+    "Hull": -37.5
+  },
+  "anchor-ears": {
+    "Wind": -45.5,
+    "Sea": -35.9,
+    "Surf": -33
+  },
+  "beach-ears": {
+    "Wind": -43.2,
+    "Sea": -47.7,
+    "Surf": -31.2,
+    "Wood": -62.4,
+    "Birds": -59.4
+  },
+  "fire-ears": {
+    "Wind": -44,
+    "Sea": -47.7,
+    "Surf": -31.2,
+    "Fire": -41.3
+  },
+  "wood-ears": {
+    "Wind": -38.8,
+    "Sea": -45.7,
+    "Wood": -41.6
+  },
+  "market-ears": {
+    "Wind": -43.2,
+    "Sea": -47.8,
+    "Town": -37.3
+  },
+  "lane-ears": {
+    "Wind": -44.7,
+    "Sea": -47.9,
+    "Town": -52.5
+  },
+  "roof-ears": {
+    "Wind": -53.1,
+    "Sea": -46.7,
+    "Rain": -48.1,
+    "Surf": -31.2,
+    "Fire": -51.1
+  },
+  "gale-ears": {
+    "Wind": -31.9,
+    "Sea": -29.9,
+    "Rain": -30.8,
+    "Hull": -32.4,
+    "Creak": -45.1
+  },
+  "storm-ears": {
+    "Wind": -28.8,
+    "Sea": -28.6,
+    "Rain": -25.4,
+    "Hull": -30.7,
+    "Creak": -41.9,
+    "Thunder": -47.7
+  },
+  "below-ears": {
+    "Wind": -39.6,
+    "Sea": -34.4,
+    "Hull": -40.8
+  },
+  "arch-ears": {
+    "Wind": -41.9,
+    "Sea": -35.2,
+    "Surf": -31.2
+  },
+  "oar-second": {
+    "Wind": -32.8,
+    "Sea": -30.9,
+    "Hull": -37.5
+  },
+  "beach-second": {
+    "Wind": -38.4,
+    "Sea": -45.3,
+    "Surf": -25.5,
+    "Wood": -62.4,
+    "Birds": -59.4
+  },
+  "storm-second": {
+    "Wind": -23.7,
+    "Sea": -25.9,
+    "Rain": -25.8,
+    "Hull": -30.7,
+    "Creak": -41.9,
+    "Thunder": -47.7
+  }
+}

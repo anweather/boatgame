@@ -43,6 +43,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
   `SailorSand.cs` (below). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
+- **One's own body is plain rules** (`docs/work/one-set-of-rules.md`): each way it goes is a file with no Unity in it, `OwnWalk`, `TownStride`,
+  `OwnRungs` (and `World/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
+  `at`, `rise`, `yaw` and the rest are doors on to it) by the numbers of `BodyNumbers`; `-one-body` (off) plays `BodyFelt`'s in their place. A part of
+  the Sailor reads the ground, the walls, the water and moves the transform; a new sum goes in the rule, a new number at nothing in `BodyNumbers`.
+  `OwnBodyAsItWasTests` holds each to the sums it came from, to the bit.
 - **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
   hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
   mouse and gamepad give it (`DeviceIntent`, an `IIntentSource`, with the settings and invert-Y); a test's or the
@@ -337,6 +342,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
   (`core/Tests.Player/HurryAshoreTests`).
 
+- **Sitting together (#1667, `-sit-together`, off, on `-all-new`'s list):** everybody sits, wherever each is, and time runs. The rules
+  are plain and run on the walking page too: `SittingAsks` (who only sits and looks: 5 s with the look still, or lying back; looking
+  about in the first 3 s takes it back and doubles the wait), `SitTogether` (which clock runs, how fast, the landfall), `SitAsked` (the
+  one line at the foot, once a sitting, a minute apart, waiting while the hands are full in a blow), `SitWords` (the words, and the
+  bits beside `Rest.Code` in `NetSailor`'s `rest`: asks, was asked, roused). In play: `SittingTogether` (one's own machine: asks, draws the
+  line, takes C as the answer), `CrewSeated` (the host: counts everybody, looks after each boat under way by a `HurryBoat`, a storm
+  where each one sits), `Hurrying` sets the pace it gives. `HurryBoat` is what `Hurrying` looked at round its one boat, moved out.
+  `World/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
+  `docs/research/experiments/1667-sit-together/README.md`.
+
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
   `../Land/CLAUDE.md`, "Hands in the sand". A scripted run moves the right hand with `TestAim` (the look's degrees).
@@ -352,7 +367,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
-- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the grown people of
+- **The people in the robot's place (#149, `-people`, on since D66):** a player is one of the grown people of
   `Assets/Boat/People/people.txt`, picked by the world's seed and the player's number (`PlayerFigures`, `PeoplePicked`;
   `-people Ice-cutter` makes the first player that one), on the same Humanoid bones and motions. `RobotKit.people` are the sixteen
   models; a person is the nearest model with its face moved and its 32 by 32 picture painted in their own colours (`RobotKit.ColoursOf`;

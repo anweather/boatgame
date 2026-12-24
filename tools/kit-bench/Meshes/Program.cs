@@ -118,9 +118,24 @@ public static class Program
         return 0;
     }
 
+    static int Slipped(string folder, string key, Vector3 eye, Vector3 at, float? time)
+    {
+        var slip = new SlipScene(key, eye, at, time);
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        Directory.CreateDirectory(folder);
+        Write(folder, slip.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), slip, new
+        {
+            eye = A(slip.Eye), at = A(slip.At), water = 0f, lo = A(slip.Lo), hi = A(slip.Hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(),
+            lamps = LampsOf(slip.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
+        }, ShipScene.Glows);
+        Console.WriteLine(slip.Said);
+        return 0;
+    }
+
     static int Scened(string folder, string key, string[] said)
     {
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
+        if (SlipScene.Has(key)) return Slipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["time"].FirstOrDefault() is { } since ? Number(since) : null);
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)

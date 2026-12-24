@@ -261,8 +261,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandWorld`, not raised: the steps into play are in that folder's README.
 - **The Evening Door (#1625, D64; GLOSSARY: Evening Door; the core only, raised by nothing yet).** Its place and what is
   kept clear are `World/EveningDoorPlace` (42,000 m due east; `Kept`, the circles in `IslandWorld.HandMade`; `Quiet`, read by
-  `WorldSites` for cities, great sites and lanes, and by `WorldSites.NobodyLivesOn`, which `MadeIslands` asks), all of it only in
-  a world with `IslandOptions.eveningDoor`, which `EveningDoorHanded.HandIn` sets: until it is handed in no other island moves. Its files
+  `WorldSites` for cities, great sites and lanes, and by `WorldSites.NobodyLivesOn`, which `MadeIslands` asks), in every world,
+  the Door handed in or not. Its files
   are `StreamingAssets/EveningDoor/` (`island.json`, `island.bin`: 640 cells of 2 m; `arch.json`, `arch.bin`), written by
   `core/Experiments/E1625`'s `e1625 isle door <folder>`: change the shape there and write them again.
   `EveningDoorHanded.Read(folder)` gives the `EveningDoorIsle` (`IslandMaker/EveningDoor/`): its `shape` (an `IslandShape` whose
@@ -275,10 +275,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   **The new home on it** (#1631, `-new-home`, off): `City/Game/CLAUDE.md`, "The new home rising"; its trees keep off what stands or will by `KeptLand.clear`, its
   trodden ground is coloured as the island is raised (`NewHomeLaid.Worn`), so ways worn since show when one comes back.
   **Its broken rock** (#1660, `-evening-door-rock`, off; `MadeIslands/EveningDoorInPlay` hands the island and rock in as the game loads): `DoorRock` (`LandPlan/`) reads `rock.bin`, made by
-  `core/Experiments/E1660Door` in about 8.5 minutes and kept in git (`StreamingAssets/EveningDoor/`): 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
+  `core/Experiments/E1660Door` in about 35 minutes and kept in git (`StreamingAssets/EveningDoor/`): 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
   feet's skin, the stones, and the ground's heights where the rock changes them (`Ground(p, out height, out rocky)`; where all four
   corners are rocky the ground is not drawn). `LevelAt(cube, eye)` says which fineness, `Shell(skin)` gives the mesh with its `curtain`
-  (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`.
+  (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`,
+  all its stone but the heaps by `RockColumns.hlsl` (keyword `_ROCK_COLUMNS`, set on the Door's material alone).
   It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
 - **The near isle (#1571, D61; GLOSSARY: near isle; raised in play behind `-near-isle`, off).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
@@ -696,10 +697,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   dark sand, a few white and a few dark grains, gone by about 6 m away (`SandGrain`). Pictures:
   `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
-- **The beach's own look (`-beach`, off by default).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
+- **The beach's own look (`-beach`, on since D66).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
   `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed; no texture read of its own.
   Dry sand dimpled and wind-rippled; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
-  left (`BeachMarks`, in place of the wash lines); a line of weed, sticks, shells and husks at `LandLook`'s high water and an older one 0.42 m
+  left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, no mat, #1700) at `LandLook`'s high water and an older one 0.42 m
   above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
   pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
   ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light
@@ -788,7 +789,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   none in the wash below 1.2 m) and a share of the orange kind (`BrightOfPlace`, most by the sea); each face carries it
   by how far it looks up and into the weather (`LichenOnFace`). The amounts ride in the rock mesh's fourth uv
   (`Made.lichens`, kept beside the rocks in `Made.lichen` and `Made.bright` so the rocks' table and hashes stay); the
-  land shader's `Lichened` draws grey-green rosettes and blots and orange clumps over it in the library's lichen colours
+  land shader's `Lichened` (after `StoneWorn`, the stone's own grain, and before `StoneFoot`, the grass up its foot: the fourth uv's z says a loose stone, w its height over the ground, #1700) draws grey-green rosettes and blots and orange clumps over it in the library's lichen colours
   (`FloraKind.Lichen`, set by `GroundLookStep`), the pattern on the plane each face looks along.
   `RockLichenTests` checks the places and faces.
 - `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's
@@ -1176,7 +1177,7 @@ drawn on the crew's chart by `PlacesTold.Seen` once somebody has kept by it thre
 - **A goal must be drawn:** homes' smoke and lamps are drawn within 4.4 km, so no trail points at farther ones (`ViewTrails.HomesFarthest`).
 - **The bench draws near detail by a piece's corner:** give each piece its own (`NearIsleTrail.Piece`), or it is drawn as from afar.
 
-## Ordinary islands planted (#202, `-island-plants`, off by default)
+## Ordinary islands planted (#202, `-island-plants`, on since D66)
 
 All twenty-two kinds of the island maker's islands get plants, ground, a footpath and a sound of their own in place of home's
 shore plants on painted ground: ten ordinary ones (green downs, thorn scrub, bird mountain, pine fells, palm isle, cloud jungle,
@@ -1242,7 +1243,7 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
 - **Still painted ground:** faces steeper than 2.3, the clearing kept round a landing, the ground kept for a settlement that is not yet built, and the cities'
   islands.
 
-## The starting cay made (`-cay-made`, off by default)
+## The starting cay made (`-cay-made`, on since D66)
 
 - `CayPlan` (`LandPlan/`) is its shape, palms and places in the cay's own frame, `side` and `ahead`, ahead being the way the
   starting wind blows, to the smoke. `IslandPlan.MakeWreck(seed, home, made)` gives the plan its `cay`; `IslandOptions.cayMade`
@@ -1256,7 +1257,7 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
   the player lying down (`ILandCrew.WakeLying`): any step gets up, as from any rest.
 - Tests: `core/Tests.Integration.Islands/CayMadeTests.cs`. Pictures: `tools/sea-bench/cay-views.mjs`; the study: `docs/design/studies/the-cay/`.
 
-## Home planted (#202, `-home-planted`, off by default)
+## Home planted (#202, `-home-planted`, on since D66)
 
 The grown home's forest, inland plants and most of the palms on its hills are replaced by six places planted by the ordinary islands'
 code (`IslandPlanting`, `IslandPlantStand`). Every copy of the game in a crew must start alike: the trunks are solid.

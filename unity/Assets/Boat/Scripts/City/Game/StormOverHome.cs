@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great storm at home as one machine reads it (S10, behind -storm-over-home), plain: from the seed, the pace's own storm (RuiningStorm) and the world's clock, and nothing else, what stands of the village now, how the fires burn, whether the canoes are hauled up, how hard the wind is on somebody's feet at a place, how high the sea is there, and where whoever it takes wakes up; so two machines, one that joins the morning after and one that loads a save show the same. The ruin is worked out once, on a worker, and its text wins over the sums (RuinKept). Timed sets the signs' length so that it strikes in the afternoon, its height comes in the dark and its eye at midnight, and its people come down at first light.
+// The great storm at home as one machine reads it (S10, behind -storm-over-home), plain: from the seed, the pace's own storm (RuiningStorm) and the world's clock, and nothing else, what stands of the village now, how the fires burn, how hard the wind is on somebody's feet at a place, how high the sea is there, and where whoever it takes wakes up; so two machines, one that joins the morning after and one that loads a save show the same. The ruin is worked out once, on a worker, and its text wins over the sums (RuinKept). Timed sets the signs' length so that it strikes in the afternoon, its height comes in the dark and its eye at midnight, and its people come down at first light.
 public sealed class StormOverHome
 {
     public const string Flag = "-storm-over-home";
     public static bool On = CommandLine.Has(Flag);
 
-    public const float StrikesAt = 14.3f, LeastSigns = 1.5f, HauledBefore = 1.1f, SmallFrom = 1.9f, SmallFire = 0.4f, MendsFor = 25f, GrowsFor = 240f, MendedFire = 0.3f, OutBefore = 20f, UnderTheHillShare = 0.12f;
+    public const float StrikesAt = 14.3f, LeastSigns = 1.5f, SmallFrom = 1.9f, SmallFire = 0.4f, MendsFor = 25f, GrowsFor = 240f, MendedFire = 0.3f, OutBefore = 20f, UnderTheHillShare = 0.12f;
 
     public readonly int seed;
     public readonly HomeVillagePlan plan;
@@ -54,7 +54,7 @@ public sealed class StormOverHome
 
     public float LeavesFrom => leaves;
 
-    public static bool Hauled(PaceSettings pace, double world) => RuiningStorm.Begun(pace) && RuiningStorm.Since(pace, world) > -HauledBefore * (float)pace.DaySeconds;
+    public float ShutFrom => leaves - HomeStormComes.SetsOutAfter;
 
     public bool Shows(float since) => since > leaves - 1f;
 
@@ -126,26 +126,5 @@ public sealed class StormOverHome
             var toward = ruin.refuge - at;
             return (at, Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg);
         }
-    }
-
-    public static List<HomeShore> HauledUp(HomeVillagePlan plan)
-    {
-        var up = new List<HomeShore>();
-        foreach (var s in plan.shore)
-        {
-            var c = new HomeShore { kind = s.kind, name = s.name, hut = s.hut, at = s.at, turn = s.turn, lng = s.lng, wide = s.wide, ground = s.ground, upturned = s.upturned };
-            up.Add(c);
-            if (s.kind != HomeShoreKind.Canoe || s.hut == HomeVillageData.Boatwright) continue;
-            for (float d = 0f; d < 14f; d += 0.25f)
-            {
-                var at = s.at - plan.site.toSea * d;
-                bool clear = plan.huts.TrueForAll(h => h.Outside(at) > s.lng * 0.5f + 0.5f) && up.TrueForAll(o => o == c || (o.at - at).magnitude > 2.4f) && plan.ways.TrueForAll(w => w.Distance(at) > w.wide * 0.5f + 0.9f);
-                if (!clear) continue;
-                c.at = at;
-                if (plan.Ground(at) > HomeVillageRuin.SeaReach + 1.1f) break;
-            }
-            c.ground = plan.Ground(c.at);
-        }
-        return up;
     }
 }

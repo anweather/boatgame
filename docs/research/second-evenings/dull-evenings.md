@@ -1,0 +1,230 @@
+# Three dull evenings, as they went
+
+Crews of the way to the ship as they played before this study (`evenings-to-the-ship`, all five mends), each one of the hundred that
+the study read. Nothing is left out but the boards' full lists, which are said shortly where a job was taken.
+
+## The same again: world 22, a greedy crew of two, evening 6
+
+Nobody lands on a shore they have not walked, with some in reach. The purse holds 11 gold and does not move: every job pays in wool and cider. This is 92 of the hundred.
+
+- **0:01** The raft came in at Mol after 7 minutes (0.4 hours by the sun's clock).
+- **0:02** Paid for a parcel to here: no coins and goods worth 7 silver, 2 bronze. The purse holds 11 gold, 7 silver, 8 bronze.
+- **0:05** Took it on: a parcel to the village, for no coins and 18 wool.
+- **0:05** Took it on: a parcel to Raru, for no coins and 16 wool.
+- **0:05** Took it on: drawing half the shore of the village, for no coins and 28 wool.
+- **0:05** Took it on: gathering 8 cider off their own shore, for no coins and 12 wool.
+- **0:06** The parcel is stowed.
+- **0:14** Gathered 8 cider.
+- **0:15** Paid for gathering 8 cider off their own shore: no coins and goods worth 4 silver, 8 bronze. The purse holds 11 gold, 7 silver, 8 bronze.
+- **0:23** The raft came in at the village after 6 minutes (0.4 hours by the sun's clock).
+- **0:28** Sailed along the shore of the village and drew half of it.
+- **0:28** Paid for a parcel to here: no coins and goods worth 7 silver, 2 bronze. The purse holds 11 gold, 7 silver, 8 bronze.
+- **0:31** Sold goods you were paid in for 2 bronze.
+- **0:31** Took it on: 4 fresh parrotfish for a feast, for no coins and 2 salted fish.
+- **0:31** Took it on: gathering 6 flax off their own shore, for no coins and 2 salted fish.
+- **0:32** Fished off the shore until there were 4 parrotfish.
+- **0:38** Gathered 6 flax.
+- **0:40** Paid for 4 fresh parrotfish for a feast: no coins and goods worth 1 silver, 8 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **0:40** Paid for gathering 6 flax off their own shore: no coins and goods worth 1 silver, 8 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **0:53** The raft came in at Raru after 11 minutes (0.8 hours by the sun's clock).
+- **0:54** Paid for a parcel to here: no coins and goods worth 6 silver, 4 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **0:57** Took it on: 4 fresh bass for a feast, for no coins and 8 wool.
+- **0:57** Took it on: a parcel to Mol, for no coins and 16 wool.
+- **0:57** Took it on: gathering 6 cider off their own shore, for no coins and 9 wool.
+- **1:00** Fished off the shore until there were 4 bass.
+- **1:01** The parcel is stowed.
+- **1:07** Gathered 6 cider.
+- **1:09** Paid for 4 fresh bass for a feast: no coins and goods worth 3 silver, 2 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **1:09** Paid for gathering 6 cider off their own shore: no coins and goods worth 3 silver, 6 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **1:16** The raft came in at Mol after 5 minutes (0.3 hours by the sun's clock).
+- **1:18** Paid for drawing half the shore of the village: no coins and goods worth 1 gold, 1 silver, 2 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **1:18** Paid for a parcel to here: no coins and goods worth 5 silver, 6 bronze. The purse holds 11 gold, 7 silver, 6 bronze.
+- **1:21** Took it on: a passenger to Raru, for no coins and 26 cider.
+- **1:21** Took it on: a parcel to the village, for no coins and 18 cider.
+- **1:21** Took it on: gathering 7 grain off their own shore, for no coins and 11 cider.
+- **1:21** Took it on: gathering 4 wool off their own shore, for no coins and 6 cider.
+- **1:22** The passenger steps aboard.
+- **1:23** The parcel is stowed.
+- **1:30** Gathered 7 grain.
+- **1:34** Gathered 4 wool.
+- **1:36** Paid for gathering 7 grain off their own shore: no coins and goods worth 4 silver, 4 bronze. The purse holds 11 gold, 6 silver, 8 bronze.
+- **1:36** Paid for gathering 4 wool off their own shore: no coins and goods worth 2 silver, 4 bronze. The purse holds 11 gold, 6 silver, 8 bronze.
+- **1:45** The raft came in at Raru after 6 minutes (0.4 hours by the sun's clock).
+- **1:46** Paid for a passenger to here: no coins and goods worth 1 gold, 4 bronze. The purse holds 11 gold, 6 silver, 8 bronze.
+- **1:49** Took it on: gathering 5 flax off their own shore, for no coins and 2 cider and 2 mackerel and 1 wool.
+- **1:49** Took it on: a parcel to Mol, for no coins and 2 cider and 2 mackerel and 1 wool.
+- **1:49** Took it on: a race to Mol and back, for no coins and 2 cider and 2 mackerel and 1 wool.
+- **1:54** Gathered 5 flax.
+- **1:55** The parcel is stowed.
+- **1:56** Paid for gathering 5 flax off their own shore: no coins and goods worth 2 silver. The purse holds 11 gold, 6 silver, 8 bronze.
+- **2:04** The raft came in at Mol after 6 minutes (0.3 hours by the sun's clock).
+- **2:05** Paid for a parcel to here: no coins and goods worth 1 silver, 6 bronze. The purse holds 11 gold, 6 silver, 8 bronze.
+- **2:08** Sold goods you were paid in for 8 bronze.
+- **2:08** Took it on: a parcel to the village, for no coins and 18 cider.
+- **2:08** Took it on: a parcel to Raru, for no coins and 16 cider.
+- **2:09** The parcel is stowed.
+- **2:18** The raft came in at Raru after 7 minutes (0.4 hours by the sun's clock).
+- **2:19** Paid for a race to Mol and back: no coins and goods worth 1 silver, 2 bronze. The purse holds 11 gold, 7 silver, 2 bronze.
+- **2:19** Paid for a parcel to here: no coins and goods worth 6 silver, 4 bronze. The purse holds 11 gold, 7 silver, 2 bronze.
+- **2:22** Took it on: 5 fresh bass for a feast, for no coins and 1 wool and 1 grain.
+- **2:22** Took it on: 5 fresh mackerel for a feast, for no coins and 1 wool and 1 grain.
+- **2:23** Fished off the shore until there were 5 bass.
+- **2:25** Fished off the shore until there were 5 mackerel.
+- **2:27** Paid for 5 fresh bass for a feast: no coins and goods worth 8 bronze. The purse holds 11 gold, 7 silver, 2 bronze.
+- **2:27** Paid for 5 fresh mackerel for a feast: no coins and goods worth 8 bronze. The purse holds 11 gold, 7 silver, 2 bronze.
+- **2:40** The raft came in at the village after 11 minutes (0.8 hours by the sun's clock).
+- **2:41** Paid for a parcel to here: no coins and goods worth 7 silver, 2 bronze. The purse holds 11 gold, 7 silver, 2 bronze.
+- **2:41** Paid for a parcel to here: no coins and goods worth 7 silver, 2 bronze. The purse holds 11 gold, 7 silver, 2 bronze.
+- **2:44** Took it on: 7 fresh reef snapper for a feast, for no coins and 7 salted fish.
+- **2:44** Took it on: a parcel to Mol, for no coins and 8 salted fish.
+- **2:44** Took it on: bringing 9 wool, for no coins and 13 salted fish.
+- **2:44** Took it on: bringing 7 cider, for no coins and 12 salted fish.
+- **2:46** Fished off the shore until there were 7 reef snapper.
+- **2:47** The parcel is stowed.
+- **2:48** Paid for 7 fresh reef snapper for a feast: no coins and goods worth 6 silver, 3 bronze. The purse holds 11 gold, 7 silver.
+- **2:58** The raft came in at Mol after 7 minutes (0.5 hours by the sun's clock).
+- **2:59** Bought 9 wool for 9 bronze.
+- **2:59** Bought 7 cider for 7 bronze.
+- **2:59** Paid for a parcel to here: no coins and goods worth 7 silver, 2 bronze. The purse holds 11 gold, 5 silver, 4 bronze.
+
+## Waiting: world 10, a wandering crew of two, evening 5
+
+The crew has stopped at one village and never leaves it: fish, cheese, sit by the fire till the next board, six evenings running.
+
+- **0:02** Sold goods you were paid in for 9 bronze.
+- **0:02** Took it on: 2 fresh bass for a feast, for no coins and 4 wool.
+- **0:02** Took it on: gathering 8 cheese off their own shore, for no coins and 12 wool.
+- **0:03** Fished off the shore until there were 2 bass.
+- **0:11** Gathered 8 cheese.
+- **0:13** Paid for 2 fresh bass for a feast: no coins and goods worth 1 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:13** Paid for gathering 8 cheese off their own shore: no coins and goods worth 4 silver, 8 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:14** Nothing worth doing. Sat by the fire until the next day's board.
+- **0:17** Took it on: 7 fresh mackerel for a feast, for no coins and 14 cider.
+- **0:17** Took it on: 3 fresh bass for a feast, for no coins and 6 cider.
+- **0:19** Fished off the shore until there were 7 mackerel.
+- **0:20** Fished off the shore until there were 3 bass.
+- **0:22** Paid for 7 fresh mackerel for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 7 silver, 4 bronze.
+- **0:22** Paid for 3 fresh bass for a feast: no coins and goods worth 2 silver, 4 bronze. The purse holds 3 gold, 7 silver, 4 bronze.
+- **0:25** Nothing worth doing. Sat by the fire until the next day's board.
+- **0:28** Sold goods you were paid in for 1 silver.
+- **0:28** Took it on: 6 fresh mackerel for a feast, for no coins and 12 cider.
+- **0:28** Took it on: gathering 6 cheese off their own shore, for no coins and 9 cider.
+- **0:30** Fished off the shore until there were 6 mackerel.
+- **0:36** Gathered 6 cheese.
+- **0:38** Paid for 6 fresh mackerel for a feast: no coins and goods worth 4 silver, 8 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:38** Paid for gathering 6 cheese off their own shore: no coins and goods worth 3 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:40** Nothing worth doing. Sat by the fire until the next day's board.
+- **0:43** Took it on: 7 fresh mackerel for a feast, for no coins and 14 wool.
+- **0:43** Took it on: 2 fresh bass for a feast, for no coins and 4 wool.
+- **0:45** Fished off the shore until there were 7 mackerel.
+- **0:46** Fished off the shore until there were 2 bass.
+- **0:48** Paid for 7 fresh mackerel for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:48** Paid for 2 fresh bass for a feast: no coins and goods worth 1 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:51** Nothing worth doing. Sat by the fire until the next day's board.
+- **0:54** Took it on: 7 fresh bass for a feast, for no coins and 14 wool.
+- **0:54** Took it on: 6 fresh mackerel for a feast, for no coins and 12 wool.
+- **0:56** Fished off the shore until there were 7 bass.
+- **0:57** Fished off the shore until there were 6 mackerel.
+- **0:59** Paid for 7 fresh bass for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **0:59** Paid for 6 fresh mackerel for a feast: no coins and goods worth 4 silver, 8 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:02** Nothing worth doing. Sat by the fire until the next day's board.
+- **1:05** Took it on: 6 fresh bass for a feast, for no coins and 12 cider.
+- **1:05** Took it on: gathering 3 wool off their own shore, for no coins and 5 cider.
+- **1:07** Fished off the shore until there were 6 bass.
+- **1:10** Gathered 3 wool.
+- **1:12** Paid for 6 fresh bass for a feast: no coins and goods worth 4 silver, 8 bronze. The purse holds 3 gold, 7 silver, 2 bronze.
+- **1:12** Paid for gathering 3 wool off their own shore: no coins and goods worth 2 silver. The purse holds 3 gold, 7 silver, 2 bronze.
+- **1:15** Nothing worth doing. Sat by the fire until the next day's board.
+- **1:18** Sold goods you were paid in for 1 silver, 2 bronze.
+- **1:18** Took it on: 3 fresh mackerel for a feast, for no coins and 6 cider.
+- **1:18** Took it on: gathering 6 grain off their own shore, for no coins and 9 cider.
+- **1:18** Fished off the shore until there were 3 mackerel.
+- **1:24** Gathered 6 grain.
+- **1:26** Paid for 3 fresh mackerel for a feast: no coins and goods worth 2 silver, 4 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:26** Paid for gathering 6 grain off their own shore: no coins and goods worth 3 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:29** Nothing worth doing. Sat by the fire until the next day's board.
+- **1:32** Took it on: 7 fresh mackerel for a feast, for no coins and 14 cider.
+- **1:32** Took it on: 6 fresh bass for a feast, for no coins and 12 cider.
+- **1:34** Fished off the shore until there were 7 mackerel.
+- **1:35** Fished off the shore until there were 6 bass.
+- **1:37** Paid for 7 fresh mackerel for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:37** Paid for 6 fresh bass for a feast: no coins and goods worth 3 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:40** Nothing worth doing. Sat by the fire until the next day's board.
+- **1:43** Took it on: 7 fresh mackerel for a feast, for no coins and 14 wool.
+- **1:43** Took it on: 5 fresh bass for a feast, for no coins and 10 wool.
+- **1:45** Fished off the shore until there were 7 mackerel.
+- **1:47** Fished off the shore until there were 5 bass.
+- **1:49** Paid for 7 fresh mackerel for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:49** Paid for 5 fresh bass for a feast: no coins and goods worth 4 silver. The purse holds 3 gold, 8 silver, 4 bronze.
+- **1:52** Nothing worth doing. Sat by the fire until the next day's board.
+- **1:55** Took it on: 7 fresh mackerel for a feast, for no coins and 7 grain and 2 mackerel.
+- **1:55** Took it on: 4 fresh bass for a feast, for no coins and 7 grain and 1 mackerel.
+- **1:57** Fished off the shore until there were 7 mackerel.
+- **1:58** Fished off the shore until there were 4 bass.
+- **2:00** Paid for 7 fresh mackerel for a feast: no coins and goods worth 3 silver, 6 bronze. The purse holds 3 gold, 7 silver, 8 bronze.
+- **2:00** Paid for 4 fresh bass for a feast: no coins and goods worth 3 silver, 2 bronze. The purse holds 3 gold, 7 silver, 8 bronze.
+- **2:03** Nothing worth doing. Sat by the fire until the next day's board.
+- **2:06** Sold goods you were paid in for 6 bronze.
+- **2:06** Took it on: 7 fresh bass for a feast, for no coins and 14 cider.
+- **2:06** Took it on: 2 fresh mackerel for a feast, for no coins and 4 cider.
+- **2:08** Fished off the shore until there were 7 bass.
+- **2:08** Fished off the shore until there were 2 mackerel.
+- **2:10** Paid for 7 fresh bass for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **2:10** Paid for 2 fresh mackerel for a feast: no coins and goods worth 1 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **2:14** Nothing worth doing. Sat by the fire until the next day's board.
+- **2:17** Took it on: 7 fresh bass for a feast, for no coins and 14 cider.
+- **2:17** Took it on: 6 fresh mackerel for a feast, for no coins and 12 cider.
+- **2:19** Fished off the shore until there were 7 bass.
+- **2:20** Fished off the shore until there were 6 mackerel.
+- **2:22** Paid for 7 fresh bass for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **2:22** Paid for 6 fresh mackerel for a feast: no coins and goods worth 4 silver, 8 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **2:25** Nothing worth doing. Sat by the fire until the next day's board.
+- **2:28** Took it on: 7 fresh bass for a feast, for no coins and 14 cider.
+- **2:28** Took it on: gathering 7 cheese off their own shore, for no coins and 11 cider.
+- **2:30** Fished off the shore until there were 7 bass.
+- **2:37** Gathered 7 cheese.
+- **2:39** Paid for 7 fresh bass for a feast: no coins and goods worth 5 silver, 6 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **2:39** Paid for gathering 7 cheese off their own shore: no coins and goods worth 4 silver, 4 bronze. The purse holds 3 gold, 8 silver, 4 bronze.
+- **2:41** Nothing worth doing. Sat by the fire until the next day's board.
+- **2:44** Took it on: 5 fresh bass for a feast, for no coins and 10 cider.
+- **2:44** Took it on: gathering 6 grain off their own shore, for no coins and 9 cider.
+- **2:45** Fished off the shore until there were 5 bass.
+- **2:51** Gathered 6 grain.
+- **2:53** Paid for 5 fresh bass for a feast: no coins and goods worth 4 silver. The purse holds 3 gold, 7 silver, 8 bronze.
+- **2:53** Paid for gathering 6 grain off their own shore: no coins and goods worth 3 silver, 6 bronze. The purse holds 3 gold, 7 silver, 8 bronze.
+- **2:55** Nothing worth doing. Sat by the fire until the next day's board.
+- **2:58** Sold goods you were paid in for 6 bronze.
+- **2:58** Took it on: 6 fresh mackerel for a feast, for no coins and 12 cider.
+- **2:58** Took it on: 4 fresh bass for a feast, for no coins and 8 cider.
+
+## Too long at sea for what was there: world 2, a wandering crew of two, evening 2
+
+The raft leaves for the city after an hour, is caught by storm signs three times, and lands once in two hours of water.
+
+- **0:04** The raft came in at the village after 8 minutes (0.5 hours by the sun's clock).
+- **0:05** Paid for bringing 10 resin: 4 bronze and goods worth 1 gold, 1 silver, 8 bronze. The purse holds 1 gold, 9 silver.
+- **0:08** Sold goods you were paid in for 2 bronze.
+- **0:08** Took it on: 3 fresh reef snapper for a feast, for 2 bronze.
+- **0:09** Fished off the shore until there were 3 reef snapper.
+- **0:10** Paid for 3 fresh reef snapper for a feast: 2 bronze. The purse holds 1 gold, 9 silver.
+- **0:10** Nothing in hand; the two of you sailed for an island 9.2 km south-east to see what is there.
+- **0:25** The raft came in at a new shore after 13 minutes (0.9 hours by the sun's clock).
+- **0:25** First time ashore at Mak: palm isle, a hermit's hut.
+- **0:36** Took it on: 4 fresh reef snapper for a feast, for 1 bronze and 1 pearl.
+- **0:36** Took it on: gathering 3 coconut off their own shore, for 1 bronze and 1 pearl.
+- **0:37** Fished off the shore until there were 4 reef snapper.
+- **0:40** Gathered 3 coconut.
+- **0:42** Paid for 4 fresh reef snapper for a feast: 1 bronze and goods worth 4 silver. The purse holds 1 gold, 8 silver, 9 bronze.
+- **0:42** Paid for gathering 3 coconut off their own shore: 1 bronze and goods worth 4 silver. The purse holds 1 gold, 9 silver.
+- **0:42** With 1 gold, 9 silver put by, the two of you find little left to earn here and turn to the city, where the ship is built.
+- **0:54** The raft came in at the village after 10 minutes (0.6 hours by the sun's clock).
+- **0:57** Sold goods you were paid in for 1 silver, 3 bronze.
+- **0:57** Bought the ship's sailcloth from the village before leaving, 9 in all, for 3 silver, 6 bronze.
+- **1:34** High cloud thickens and the light goes grey: a storm is on its way.
+- **2:03** High cloud thickens and the light goes grey: a storm is on its way.
+- **2:03** The two of you ran for an island 1.5 km south-east.
+- **2:15** First time ashore at Sus: organ pipes, a fallen statue; nobody lives here.
+- **2:26** High cloud thickens and the light goes grey: a storm is on its way.
+- **2:42** Rain comes down over the boat, no worse than wet.
+- **2:52** The raft came in at a new shore after 27 minutes (1.2 hours by the sun's clock).
+- **2:52** First time ashore at Wolo: green downs, a city with a port.

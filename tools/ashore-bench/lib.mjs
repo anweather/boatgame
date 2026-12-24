@@ -1,5 +1,6 @@
 // The ashore bench's plain parts: its options read from the command line, the sky's light as the nine numbers a colour the game gathers from its sky (SkyAmbient.cs, SkyAmbient.compute), and the box round the eye the shadows are drawn in.
 import { resolve } from 'node:path';
+import { skyLooks } from '../sky-bench/lib.mjs';
 
 const Below = 0.15, Scale = [0.282, 0.3256, 0.3256, 0.3256, 0.273, 0.273, 0.0788, 0.273, 0.1365];
 const basis = ([x, y, z]) => [0.282095, 0.488603 * y, 0.488603 * z, 0.488603 * x, 1.092548 * x * y, 1.092548 * y * z, 0.315392 * (3 * z * z - 1), 1.092548 * x * z, 0.546274 * (x * x - y * y)];
@@ -30,6 +31,11 @@ export function shadowBox(eye, forward, reach) {
   return [middle.map((v) => v - half), middle.map((v) => v + half)];
 }
 
+const landLooks = ['shade-kept', 'evening-light'];
+
+export const skyAndLand = (text) => (text === 'all' ? [...skyLooks, ...landLooks].join(',') : text === 'none' ? '' : text);
+const Places = ['home', 'cay', 'near'];
+
 export function options(args) {
   const rest = [...args], sets = {};
   const flag = (name) => {
@@ -45,14 +51,14 @@ export function options(args) {
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     eyes: value('eyes', 'landing,in100,wood,top,far').split(','), size: value('size', '960x540').split('x').map(Number), fov: Number(value('fov', 60)), hour: value('hour', '10'), weather: value('weather', 'humidity=0.45'),
-    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), looks: value('looks', ''), leaf: Number(value('leaf', 0)), plants: flag('plants'), animals: value('animals'), beasts: value('beasts'), day: Number(value('day', 4)), rate: Number(value('rate', 10)), look: value('look'), shade: Number(value('shade', 50)), film: value('film'), crew: value('crew'), beside: flag('beside'), laid: value('laid'), month: value('month'), keep: flag('keep'), sets,
+    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), looks: skyAndLand(value('looks', 'all')), leaf: Number(value('leaf', 1)), plants: flag('plants'), animals: value('animals'), beasts: value('beasts'), day: Number(value('day', 4)), rate: Number(value('rate', 10)), look: value('look'), shade: Number(value('shade', 50)), film: value('film'), crew: value('crew'), beside: flag('beside'), laid: value('laid'), month: value('month'), keep: flag('keep'), sets,
   };
   if (o.size.length !== 2 || o.size.some((v) => !(v > 0))) throw new Error('--size is <width>x<height>');
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
-  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || rest[1] === 'home')) throw new Error('draw needs a seed, an island\'s key and a folder');
-  [o.seed, o.key, o.out] = [Number(rest[0]), rest[1] === 'home' ? 'home' : Number(rest[1]), resolve(rest[2])];
+  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || Places.includes(rest[1]))) throw new Error('draw needs a seed, an island\'s key and a folder');
+  [o.seed, o.key, o.out] = [Number(rest[0]), Places.includes(rest[1]) ? rest[1] : Number(rest[1]), resolve(rest[2])];
   return o;
 }
 

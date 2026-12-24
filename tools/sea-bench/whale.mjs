@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Steps, behindOf, compiled, inputsBuilt, material_, options, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
+import { Steps, behindOf, compiled, material_, options, seaDll, seaKeywordOf, seaPlainBuilt, seaProgram, smallWaves, spvOf, vec4Picture } from './bench.mjs';
 import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, shrunk } from './lib.mjs';
 import { bearing, inputs as skyInputs, lookOf, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
@@ -20,7 +20,7 @@ function seen(view, fine) {
 export function drawMoments(view, times, folder, fine, tag) {
   const t = tools(), v = seen(view, fine), run = join(folder, `run-${tag}`);
   mkdirSync(run, { recursive: true });
-  inputsBuilt(t);
+  seaPlainBuilt(t);
   const skyFolder = skyInputs(t, { ...v, weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
   const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), spv = spvOf(sky.keyword), reflects = compiled(t, sky.keyword);
   v.yaw = bearing(v.yaw, sky.globals);
@@ -66,7 +66,8 @@ export function drawMoments(view, times, folder, fine, tag) {
       for (const w of whales) seq.step('whale.vert.spv', 'whale', reflects.whaleSeen, { globals: { ...g, ...w.globals }, outputs: [into], depth: deep, draw: { mesh: 'whale', count: sea.globals._Benchwhale[0] }, images: lit });
       if (raft) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: 0 }, outputs: [into], depth: deep, draw: { mesh: `raft${n}`, count: raft } });
     }
-    seq.step('sea.vert.spv', 'sea', reflects.sea, {
+    const drawn = seaProgram(t, spv, seaKeywordOf(g), false, false, true);
+    seq.step(drawn.vert, drawn.name, drawn.reflect, {
       globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
       images: { ...lit, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `solid${n}`, _CameraDepthTexture: `solidDeep${n}` },
     });

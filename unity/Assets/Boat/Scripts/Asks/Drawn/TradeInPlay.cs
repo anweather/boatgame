@@ -11,7 +11,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     public static TradeInPlay Instance { get; private set; }
 
-    public CrewAsks Asks { get; private set; }
+    public CrewAsks Asks => CrewBook.Here.Asks;
 
     readonly SortedDictionary<int, TradeStand> stands = new();
     readonly TradeHands hands = new();
@@ -55,6 +55,9 @@ public sealed class TradeInPlay : MonoBehaviour
             if (t == null || t.Asks == null) return;
             if (!Shared.Keeper) return;
             add("Fifty bronze from the village's chest", () => t.Lent(50));
+            if (RaftSteps.On)
+                foreach (int step in new[] { RaftEarned.Rack, RaftEarned.Shelter })
+                    if (!t.Asks.raft.Has(step)) add($"The raft has the {(step == RaftEarned.Rack ? RaftEarned.RackGood : RaftEarned.ShelterGood)}", () => t.FitByHand(step));
             add("The gull, now", () =>
             {
                 t.Asks.gullDay = -1;
@@ -102,6 +105,7 @@ public sealed class TradeInPlay : MonoBehaviour
         VillagePeople.Watches = null;
         VillageTalk.Also = null;
         AsksKept.Text = null;
+        CrewBook.Here.Asks = null;
     }
 
     public void Stand(TradeStand stand)
@@ -122,10 +126,10 @@ public sealed class TradeInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TradeInPlay.Update");
-        if (Islands.Instance == null || !Ready()) return;
+        if (Islands.Instance == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
         if (AsksKept.Loaded != null) Load(AsksKept.Loaded);
         if (told != null) Follow();
-        if (Asks == null && Shared.Keeper) Take(new CrewAsks(Seed, sea));
+        if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));
         if (Asks == null) return;
         double now = GameClock.World;
         bool look = GameClock.Reached(nextLook), second = GameClock.Reached(nextSecond);
@@ -184,8 +188,8 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Take(CrewAsks asks)
     {
-        if (Asks != null && Shared.Keeper) purses.Forget();
-        Asks = purses.Asks = asks;
+        if (Asks != null && Asks != asks && Shared.Keeper) purses.Forget();
+        CrewBook.Here.Asks = purses.Asks = asks;
         asks.givesTheRaft = RaftSteps.On;
         if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());
     }
@@ -193,7 +197,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void Load(string saved)
     {
         AsksKept.Loaded = null;
-        var read = AsksSaved.Parse(saved, Seed, sea, out var asks);
+        var read = CrewBook.Here.Read(saved, Seed, sea, out var asks);
         Take(asks);
         stillSince.Clear();
         heldNow.Clear();
@@ -206,7 +210,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Follow()
     {
-        if (!Shared.Keeper && AsksSaved.Parse(told, Seed, sea, out var asks) == AsksSaved.Read.Read) Take(asks);
+        if (!Shared.Keeper && CrewBook.Here.Read(told, Seed, sea, out var asks) == AsksSaved.Read.Read) Take(asks);
         told = null;
     }
 
@@ -476,6 +480,11 @@ public sealed class TradeInPlay : MonoBehaviour
             if (Asks.raft.Fit(RaftEarned.StepOf(good))) Earned(good);
         }
         allFishKnown = true;
+    }
+
+    void FitByHand(int step)
+    {
+        if (Asks.raft.Fit(step)) Earned(step == RaftEarned.Rack ? RaftEarned.RackGood : RaftEarned.ShelterGood);
     }
 
     void Earned(string what)
