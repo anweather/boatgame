@@ -516,7 +516,9 @@
    "cc0.txt"
   ],
   "assets": [
-   "unity/Assets/Boat/People/"
+   "unity/Assets/Boat/People/",
+   "unity/Assets/Resources/HollowFolk/",
+   "unity/Assets/Resources/PeakFolk/"
   ]
  },
  {

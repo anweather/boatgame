@@ -128,13 +128,25 @@ Back in the bell, hold the jump and you are heaved up.
 - **What one hears:** five spots a city, with shut eyes: [the cities heard](../design/studies/414-the-cities-heard/README.md).
 - **What one brings:** the menu's Debug has *At my feet: Fish, SaltCake, Coconut, Timber, LidLamp, BlueKite*. Two fish at the hooks west of the lift's head must hang there, and a reel lie by the frame. The five things to try: [why one goes back](../design/studies/why-one-goes-back/README.md), its part 6.
 
+## 5. New islands, each off without its switch
+
+| Switch | What stands there | Begin there |
+|---|---|---|
+| `-sleeping-hill` (on with the city in the cave: `-not sleeping-hill` leaves that city alone in the sea) | three table mountains, the greatest over the city in the cave; its cloth two to three hours before a hard wind | `-sleeping-hill beach` |
+| `-spire-isles` | islands of needles in three sizes; the great one is the mountain the city above the clouds stands on | `-spire-start great`, `middle` or `small` |
+| `-stem-isles` | a wood in the air on one pillar, two a world; one sails in under it | `-stem-start` |
+
+**One kind a game for now.** Each kind keeps clear of the ordinary islands and the cities by its own rule. No rule yet keeps two of the new kinds out of each other's sight.
+Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [spires](../design/studies/an-island-of-spires/README.md), [on a stem](../design/studies/an-island-on-a-stem/README.md).
+
+**Haze that lies low** is on for everybody (`-not low-haze` for the old one). It adds a third to the shader forms of a build; `build.mjs --no-low-haze` leaves them out.
+
 ## Not in this branch, by name
 
 | What | Why |
 |---|---|
-| The mountain with a cave, the island of spires | Both are being made anew since the curator's last notes |
 | `feature/whoever-is-there-decides` | Ready, but it is about friends and not the cities, and clashes in twelve files |
-| Why one goes back: what the curator asked for after its READY (the lamp seen from the open sea, a cloth that moves) | Not made yet |
+| The island cut in two, the lamps on the way up's stair, how one hears of the cities, the island of pools, birds and trees true to size | They come with the next READY |
 
 ---
 
