@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The storms the sky draws as shapes far off (with -cloud-fluff; Shaders/StormAfar.hlsl): of the storms the weather has laid round the eye, the few that look largest from 15 to 76 km, each its place, how wide its cloud stands and how whole it is, and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
+// The storms the sky draws as shapes far off (with -cloud-fluff; Shaders/StormAfar.hlsl): of the storms the weather has laid round the eye, the few that look largest from 15 to 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
 public static class StormsAfar
 {
     public const int Most = 3;
@@ -19,8 +19,17 @@ public static class StormsAfar
                 Consider(systems.sites[i].other, eye, shift, into, large, ref found);
             }
         for (int k = found; k < Most; k++) into[k] = Vector4.zero;
+        NearestFirst(eye - shift, into, found);
         return found;
     }
+
+    static void NearestFirst(Vector2 eye, Vector4[] storms, int count)
+    {
+        for (int k = 1; k < count; k++)
+            for (int j = k; j > 0 && Away(storms[j], eye) < Away(storms[j - 1], eye); j--) (storms[j], storms[j - 1]) = (storms[j - 1], storms[j]);
+    }
+
+    static float Away(Vector4 storm, Vector2 eye) => (new Vector2(storm.x, storm.y) - eye).sqrMagnitude;
 
     static void Consider(Storms.Disc disc, Vector2 eye, Vector2 shift, Vector4[] into, System.Span<float> large, ref int found)
     {
