@@ -46,7 +46,7 @@ public sealed class TownMade
     public readonly TownLamps lamps;
     public readonly string took;
 
-    public TownMade(MadePlace place, Func<double> clock)
+    public TownMade(MadePlace place, Func<double> clock, IEnumerable<(Vector3[] at, int[] tris)> rock = null)
     {
         double began = clock();
         var said = new List<string>();
@@ -104,6 +104,7 @@ public sealed class TownMade
                 Take(cell, (int)TownPart.Bare, Strawed(bare, cell));
             }
         }
+        foreach (var s in Rocky(rock)) Take(s.cell, TownCell.Parts, s);
         var gathered = skins.OrderBy(p => p.Key.part).ThenBy(p => p.Key.look, StringComparer.Ordinal).ToArray();
         var whole = new KitMesh.Skin[gathered.Length];
         LowWork.For(0, gathered.Length, i =>
@@ -145,6 +146,24 @@ public sealed class TownMade
             sum += 0.5f * Vector3.Cross(k.vertices[k.triangles[t + 1]] - a, k.vertices[k.triangles[t + 2]] - a).magnitude;
         }
         return sum;
+    }
+
+    static IEnumerable<KitMesh.Skin> Rocky(IEnumerable<(Vector3[] at, int[] tris)> rock)
+    {
+        var by = new Dictionary<Vector2Int, KitMesh.Skin>();
+        foreach (var (at, tris) in rock ?? Array.Empty<(Vector3[], int[])>())
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                var cell = KitMesh.CellAt((at[tris[t]] + at[tris[t + 1]] + at[tris[t + 2]]) / 3f, QuarterPieces.Cell);
+                if (!by.TryGetValue(cell, out var s)) by[cell] = s = new KitMesh.Skin("rock", null, cell);
+                for (int c = 0; c < 3; c++)
+                {
+                    s.triangles.Add(s.vertices.Count);
+                    s.vertices.Add(at[tris[t + c]]);
+                    s.normals.Add(Vector3.up);
+                }
+            }
+        return by.Values;
     }
 
     static Vector2Int Coarser(Vector2Int fine) => KitMesh.CellAt(new Vector3((fine.x + 0.5f) * QuarterPieces.FineCell, 0f, (fine.y + 0.5f) * QuarterPieces.FineCell), QuarterPieces.Cell);

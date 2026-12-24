@@ -114,6 +114,9 @@ public sealed class MadePlace
     public Action<PlacePerson, PersonSkins, float> body;
     public Vector2? quay;
     public bool wholeUnderfoot;
+    public Func<ITestGround> isle;
+    public (Vector3 stand, Vector3 faces)? begins;
+    public float lostUnder = float.NegativeInfinity;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;

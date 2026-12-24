@@ -22,7 +22,7 @@ public sealed class PeakWay
 
 public static class PeakWays
 {
-    public const float RowHigh = 17f, NetherHigh = 7f, HeadRoom = 2.6f;
+    public const float HeadRoom = 2.6f;
     public const string Street = "the plank street", MarketWay = "the market", Homes = "the goats' ledge", Hollow = "the hollow", Hewn = "the dark stair", Lip = "the Lip", Row = "the hung row", Nether = "the nether row", Cleft = "the cleft stair", Long = "the long stair", Spur = "the spur stair";
 
     public static readonly PeakWay[] All =

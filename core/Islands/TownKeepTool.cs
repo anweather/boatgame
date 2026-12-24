@@ -16,7 +16,7 @@ public static class TownKeepTool
     {
         var spot = TownSpots.Of(place.key);
         var land = LowWork.Run(() => TownLand.Of(place, spot?.rim ?? 0f, spot?.sea ?? 0f, spot?.Step ?? HomeStep));
-        var made = new TownMade(place, clock);
+        var made = new TownMade(place, clock, PlaceRocks.Met(spot));
         var town = new TownKept { key = place.key, land = land.Result, lamps = made.lamps, cells = made.cells, took = made.took, start = new TownStart() };
         walked = new TownWalkedKept(place, town);
         town.hands = TownHandsTried.Of(place, walked);

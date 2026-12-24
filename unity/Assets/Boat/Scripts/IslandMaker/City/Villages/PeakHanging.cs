@@ -68,12 +68,20 @@ public static class PeakHanging
         new(Hung, "the storm watcher's house", 47f, 91.9f, North, 4.6f, 4.3f, 14.08f, 2.25f), new(Hung, "the old brothers' house", 53f, 92.2f, North, 4.6f, 4.3f, 14.08f, 2.25f),
     };
 
-    static readonly (Vector3 lo, Vector3 hi)[] housed = Homes.Where(h => h.kit == Hung || h.kit == Out).Select(h =>
+    static readonly List<(Vector3 lo, Vector3 hi)> housed = Rooms();
+
+    static List<(Vector3 lo, Vector3 hi)> Rooms()
     {
-        bool turned = Mathf.Abs(h.front.x) > 0.5f;
-        var half = new Vector3((turned ? h.deep : h.wide) * 0.5f + 0.45f, 0f, (turned ? h.wide : h.deep) * 0.5f + 0.45f);
-        return (new Vector3(h.x, h.floor - 0.5f, h.z) - half, new Vector3(h.x, h.floor + h.eaves + 1.7f, h.z) + half);
-    }).ToArray();
+        var all = new List<(Vector3 lo, Vector3 hi)>();
+        foreach (var h in Homes)
+        {
+            if (h.kit != Hung && h.kit != Out) continue;
+            bool turned = Mathf.Abs(h.front.x) > 0.5f;
+            var half = new Vector3((turned ? h.deep : h.wide) * 0.5f + 0.45f, 0f, (turned ? h.wide : h.deep) * 0.5f + 0.45f);
+            all.Add((new Vector3(h.x, h.floor - 0.5f, h.z) - half, new Vector3(h.x, h.floor + h.eaves + 1.7f, h.z) + half));
+        }
+        return all;
+    }
 
     public static float Housed(Vector3 p)
     {

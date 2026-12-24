@@ -84,7 +84,7 @@ public static class PeakRock
         return Mathf.Lerp(Of(bed), Of(bed + 1), Smooth((v - bed - (1f - soft)) / soft));
     }
 
-    static float Keyed(float x)
+    public static float Face(float x)
     {
         if (x <= Line[0].x) return Line[0].z;
         for (int i = 1; i < Line.Length; i++)
@@ -136,7 +136,7 @@ public static class PeakRock
     public static float Mass(Vector3 p, bool plain = false)
     {
         float lean = Leans(p.y), calm = plain ? 1f : 1f - 0.72f * Calm(p);
-        float south = p.z - Keyed(p.x) - lean, west = p.x - WestAt - 0.9f * lean - 0.02f * (p.z - 100f);
+        float south = p.z - Face(p.x) - lean, west = p.x - WestAt - 0.9f * lean - 0.02f * (p.z - 100f);
         if (Mathf.Abs(south) < 16f || Mathf.Abs(p.y - 14f) > 60f) south += Broken(p.x, p.y, p.z, plain) * calm;
         if (Mathf.Abs(west) < 16f || Mathf.Abs(p.y - 14f) > 60f) west += Broken(p.z + 400f, p.y, p.x, plain) * (p.y > LipHigh - 1f && p.y < LipHigh + 5f && p.z > 104f && p.z < 118f ? 0.3f : 1f);
         float mass = Rounded(south, west, 5f), back = 330f - 0.6f * Mathf.Max(0f, p.y) - 0.45f * Mathf.Max(0f, p.x - 190f) - p.z;
@@ -306,14 +306,14 @@ public static class PeakRock
         float wet = Mathf.Max(Mathf.Max(0.55f * runs, 0.5f * cleft), 0.8f * cloud), tone = 0.5f + 0.5f * Noise(p.x / 7f, p.y / 2.2f, p.z / 7f, 122), open = Open(p, way);
         float d = OnStair(p, out float floor, out float half);
         bool hewn = d < half + 0.6f && Mathf.Abs(p.y - floor - 1f) < 2.2f && p.x > 41f && p.x < 57f;
-        if (hewn) return new Color32(30, (byte)(255f * tone), Wall, (byte)(255f * open * 0.8f));
+        if (hewn) return new Color32(30, (byte)(int)(255f * tone), Wall, (byte)(int)(255f * open * 0.8f));
         bool top = way.y > 0.72f;
         float soil = 0f;
         if (top && p.y > HomesHigh - 1f && p.y < HomesHigh + 1f && p.x > 107f && p.x < 114.5f) soil = 0.95f;
         else if (top && p.y > 40f) soil = 0.55f + 0.4f * Noise(p.x / 3f, p.z / 3f, 0f, 123);
         else if (top && p.y < -20f && p.y > -300f) soil = 0.5f + 0.4f * Noise(p.x / 6f, p.z / 6f, 0f, 124);
-        if (soil > 0.3f) return new Color32((byte)(255f * wet), (byte)(255f * soil), Soil, (byte)(255f * open));
+        if (soil > 0.3f) return new Color32((byte)(int)(255f * wet), (byte)(int)(255f * soil), Soil, (byte)(int)(255f * open));
         if (way.y > 0.8f) wet = Mathf.Max(wet * 0.4f, 0.1f);
-        return new Color32((byte)(255f * wet), (byte)(255f * tone), Wall, (byte)(255f * open));
+        return new Color32((byte)(int)(255f * wet), (byte)(int)(255f * tone), Wall, (byte)(int)(255f * open));
     }
 }

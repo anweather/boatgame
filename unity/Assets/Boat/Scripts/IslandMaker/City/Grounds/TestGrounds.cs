@@ -17,6 +17,7 @@ public interface ITestGround
     float FoldBand => BiomeGrounds.FoldBand;
     TestGroundScatter Scatter();
     bool Granite => false;
+    bool WholeIsle => false;
     float Ragged => 0f;
     bool Rippled => false;
     bool Littered => false;

@@ -139,10 +139,12 @@
     <Compile Include="$(Game)LandPlan/CaySwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomePlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/TownSpots.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/RockHanded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeHanded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeRock.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Gorge/RockPart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeSkin.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeSolid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeStones.cs" Link="Game/%(Filename)%(Extension)" />
@@ -446,6 +448,7 @@
     <Compile Include="$(Game)Play/OwnWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/OverTheEdge.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SeatsLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnRungs.cs" Link="Game/%(Filename)%(Extension)" />
@@ -948,6 +951,8 @@
     <Compile Include="$(Game)MadeIslands/ValleyIslePlaces.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CapTownIsle.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/TownIsle.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/PeakCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/PlaceRocks.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/HomeLaneFilled.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/NearVillage/*.cs" Link="Game/IslandMaker/City/NearVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIslePalms.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

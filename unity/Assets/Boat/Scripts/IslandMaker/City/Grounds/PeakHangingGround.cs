@@ -5,7 +5,7 @@ using UnityEngine;
 // The hanging side of the city above the clouds as a place in the list: there is no ground under it, so its test ground is an even floor far below that nobody sees or reaches, and what one walks on is PeakRock's stone and the works.
 public sealed class PeakHangingGround : ITestGround
 {
-    public const float Nothing = -60f, Highest = 70f;
+    public const float Nothing = -60f, Highest = 70f, LostUnder = -9f;
     readonly Dictionary<(int, int), float> stands = new();
 
     public static readonly MadePlace[] Places =
@@ -13,6 +13,7 @@ public sealed class PeakHangingGround : ITestGround
         new(PeakHanging.Key, PeakHanging.Settlement, () => new PeakHangingGround(), new PlaceKit(PeakHangingKit.Kinds, PeakHangingKit.Make, PeakHangingKit.Said, PeakHangingKit.Features))
         {
             ways = () => PeakWays.All.Select(w => (w.name, w.line.Select(p => new Vector2(p.x, p.z)).ToArray(), w.half)), heights = () => PeakWays.All.Select(w => (w.name, w.line, w.half)),
+            folk = PeakFolk.At, people = () => PeakFolk.Count, dress = PersonDress.Coat, isle = () => new PeakMountain(), begins = (PeakHanging.Again, PeakHanging.AgainFaces), lostUnder = LostUnder,
             glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 1.7f), new(CityLooks.Ember, 0.1f, burns: true) },
         },
     };

@@ -89,7 +89,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public override void Begin(Islands islands)
     {
         GorgeSwitch.On = GorgeSwitch.OnIn(CommandLine.Given);
-        if (!On && !GorgeSwitch.On && !DoorRockSwitch.On(CommandLine.Given)) return;
+        if (!On && !GorgeSwitch.On && !RockHanded.Any && !DoorRockSwitch.On(CommandLine.Given)) return;
         FrameShare.Now.Join("BrokenCliffsStep.Work");
         if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave, enableInstancing = true };
     }
@@ -195,7 +195,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
+    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : rock is IWornRock || JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
 
     static Material LookOf(Material from, CliffLook look, string painted)
     {

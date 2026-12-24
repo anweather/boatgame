@@ -12,7 +12,7 @@ public sealed class TownInWorld : MonoBehaviour
 {
     public const string Flag = "-town", StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
     public const int Rows = 151;
-    public const float LaysMs = 5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
+    public const float LaysMs = 3.5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
 
     public static TownInWorld Instance { get; private set; }
 
@@ -34,6 +34,7 @@ public sealed class TownInWorld : MonoBehaviour
         public TownFolkMade[] folk;
         public Vector3 corner;
         public TownIsle isle;
+        public float lostUnder;
     }
 
     static Task<Opened> opening;
@@ -46,6 +47,7 @@ public sealed class TownInWorld : MonoBehaviour
     TownIsle isle;
     TownLaid laid;
     IEnumerator<int> laying;
+    OverTheEdge edge;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -80,6 +82,7 @@ public sealed class TownInWorld : MonoBehaviour
             Sky.Waking = HoldTheEvening;
         }
         IslandWorld.Current.StandTown(spot, opening.Result.isle);
+        RockHanded.HandIn(PlaceRocks.Handed(spot, opening.Result.isle));
         if (StartsHere) TownLaid.CookAhead(opening.Result.town);
         MenuRows.Place(Rows, true, add =>
         {
@@ -91,7 +94,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), lostUnder = place.lostUnder };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
@@ -130,6 +133,7 @@ public sealed class TownInWorld : MonoBehaviour
         (start, land, isle) = (o.town.start, o.town.land, o.isle);
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
+        edge = new OverTheEdge(o.lostUnder);
         TownWalk.Here = InTown;
         TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
     }
@@ -145,7 +149,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? Instance.land.LandBetween(ear - Instance.Corner, from - Instance.Corner, Sounds.ShelterStep) : 0f;
 
-    const float Under = 1.2f, OnIt = 0.3f, Dry = 0.6f, LooksEvery = 0.25f;
+    const float Grey = 0.62f, Under = 1.2f, OnIt = 0.3f, Dry = 0.6f, LooksEvery = 0.25f;
     Vector3 lastStood;
     float nextFooting;
 
@@ -165,6 +169,15 @@ public sealed class TownInWorld : MonoBehaviour
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN put back on the ground from under it at {0:0.0} {1:0.0} {2:0.0}", at.x, at.y, at.z));
     }
 
+    void Edge()
+    {
+        var s = LandCrew.Mine;
+        if (s == null || Arriving || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
+        if (!edge.Step(s.transform.position.y - Corner.y, GameClock.FrameTookSeconds)) return;
+        s.Strand(Corner + start.stand, start.yaw);
+        Debug.Log("TOWN set back where one begins from over the edge");
+    }
+
     static bool InTown(Vector3 at)
     {
         if (Instance == null || Instance.laid == null) return false;
@@ -182,9 +195,15 @@ public sealed class TownInWorld : MonoBehaviour
     void OnGUI()
     {
         using var cost = Cost.Of("TownInWorld.OnGUI");
-        if (dark <= 0f || Event.current.type != EventType.Repaint) return;
-        GUI.color = new Color(0f, 0f, 0f, dark);
+        float shut = Mathf.Max(dark, edge.Dark);
+        if (shut <= 0f || Event.current.type != EventType.Repaint) return;
+        GUI.color = edge.Falls ? new Color(Grey, Grey, Grey * 1.04f, shut) : new Color(0f, 0f, 0f, dark);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        if (edge.Falls)
+        {
+            GUI.color = Color.white;
+            return;
+        }
         named ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
         named.fontSize = Mathf.Max(24, Screen.height / 14);
         named.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
@@ -267,6 +286,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         using var cost = Cost.Of("TownInWorld.Update");
         if (dark > 0f || Arriving) Veil();
+        Edge();
         var eye = Camera.main;
         if (eye == null) return;
         var at = eye.transform.position;

@@ -186,6 +186,10 @@ IslandMaker/City/Grounds/HandWords.cs
 IslandMaker/City/Grounds/MountainLine.cs
 IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
+IslandMaker/City/Grounds/PeakFolk.cs
+IslandMaker/City/Grounds/PeakMountain.cs
+IslandMaker/City/Grounds/PeakRock.cs
+IslandMaker/City/Grounds/PeakWays.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
 IslandMaker/City/Grounds/QuarterWear.cs
@@ -377,6 +381,7 @@ LandPlan/Gorge/GorgeSkin.cs
 LandPlan/Gorge/GorgeThings.cs
 LandPlan/Gorge/GorgeWading.cs
 LandPlan/Gorge/GorgeWater.cs
+LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GridRows.cs
 LandPlan/GroundLayers.cs
@@ -663,6 +668,7 @@ Sound/TownOrLiving.cs
 Sound/WalkersHeard.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
+Sound/WindByShape.cs
 Sound/WoodRecipes.cs
 Sound/YardRecipes.cs
 Strike/LightningStrike.cs
@@ -712,6 +718,7 @@ World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/OverTheEdge.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
