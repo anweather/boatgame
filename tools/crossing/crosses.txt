@@ -75,6 +75,9 @@ City/Game/Animals/SailsWatched.cs
 City/Game/ClothOnTheBoard.cs
 City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
+City/Game/Hollow/HollowLaying.cs
+City/Game/Hollow/HollowRock.cs
+City/Game/Hollow/LakeSeen.cs
 City/Game/HomePosts.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
@@ -90,6 +93,7 @@ City/Game/YardTold.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityMarketPlace.cs
 City/Scene/CapTownHours.cs
+City/Scene/TownCorner.cs
 City/Scene/TownHours.cs
 CityKinds/Faces/BuildingRole.cs
 CityKinds/Faces/CityZone.cs
@@ -632,6 +636,11 @@ Sound/BeastRecipes.cs
 Sound/BeastTakes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
+Sound/CaveAir.cs
+Sound/CaveAnswer.cs
+Sound/CaveEcho.cs
+Sound/CaveRecipes.cs
+Sound/CaveWays.cs
 Sound/CliffRecipes.cs
 Sound/EarPath.cs
 Sound/EarWants.cs

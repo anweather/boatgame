@@ -39,7 +39,7 @@ public static class HollowDress
     {
         var top = Vector3.down * 1e6f;
         foreach (var (look, skin) in body.all)
-            if (look.Contains("hair"))
+            if (look is "person hair" or "person grey hair")
                 foreach (var v in skin.vertices)
                     if (v.y > top.y) top = v;
         return top.y < -1e5f ? null : top + Vector3.down * Collar;

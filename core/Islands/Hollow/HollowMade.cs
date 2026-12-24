@@ -6,7 +6,7 @@ using UnityEngine;
 // The city in the hollow made whole as plain shapes, ready to be kept in a file (HollowKept): its town (HollowTown, the web page's own maker) gathered into the kept towns' cells (TownCell) by look, its small things apart (TownPart.Rooms) for they are drawn close by only, what glows apart, its far shapes plain with a small bright stone for every lamp; cloth given its other side, every face turned out; what a body meets, cloth, leaves, ropes, small things, water and what glows left out, and unseen guards in along bridges and rails of rope; its rock (HollowRockMade); its lamps in their groups, its ladders, its people (HollowFolk).
 public sealed class HollowMade
 {
-    public const float Cell = 32f, Floors = 24f, SparkLeast = 0.16f;
+    public const float Cell = 32f, Floors = 24f, SparkLeast = 0.2f;
 
     public readonly List<TownCell> cells = new();
     public readonly List<HollowRockPiece> rock;
@@ -27,6 +27,7 @@ public sealed class HollowMade
         HollowShapes near = new(), far = new() { far = true };
         HollowTown.Lay(near);
         HollowTown.Lay(far);
+        foreach (var to in new[] { near, far }) Sledges(to);
         Took("town");
         rock = HollowRockMade.Of(solid, fine);
         Took("rock");
@@ -40,6 +41,22 @@ public sealed class HollowMade
         cells.Sort((a, b) => a.foot.y != b.foot.y ? a.foot.y.CompareTo(b.foot.y) : a.foot.z != b.foot.z ? a.foot.z.CompareTo(b.foot.z) : a.foot.x.CompareTo(b.foot.x));
         Took("cells");
         took = string.Join(", ", said);
+    }
+
+    static readonly (string sells, float x, float z, float turn)[] Market = { ("bread", 12.6f, 31.6f, 195f), ("fish", -2.4f, 20.4f, 80f), ("mushroom", 22.4f, 23.6f, 285f), ("cloth", 17.8f, 29.8f, 230f), ("cress", 10.4f, 14.6f, 350f), ("clay", 2.6f, 31.2f, 160f), ("crystal", 19.4f, 14.8f, 320f) };
+
+    static void Sledges(HollowShapes s)
+    {
+        for (int i = 0; i < Market.Length; i++)
+        {
+            var (sells, x, z, turn) = Market[i];
+            s.salt = 9100 + i;
+            s.In(HollowFrame.Turned(new Vector3(x, HollowPlan.MarketHigh, z), turn), () =>
+            {
+                HollowThings.Sledge(s, sells);
+                s.Stand("sells", 0f, 0f, -0.9f, 0f);
+            });
+        }
     }
 
     public HollowKept Kept() => new() { rock = rock, ladders = ladders, folk = folk, cells = cells.ConvertAll(c => new HollowCell { town = c }) };

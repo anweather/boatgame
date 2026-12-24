@@ -6,10 +6,10 @@ using UnityEngine;
 // The light laid into the hollow once, when it is kept (HollowKept, `hollow-keep`): every lamp of its town with the shadows of rock and house, the day that falls through the one hole and in at the water gate, and what the sun's spot throws back at four moments of its forty minutes, twice off whatever they meet (World/LaidLight), on every corner of the rock and the town as they are drawn, near and far, and in the box of cells for what moves; and from where the lake is seen.
 public static class HollowLit
 {
-    public const int Rays = 40, BoxMost = 120000;
+    public const int Rays = 40, BoxMost = 210000;
     public const float BoxCell = 3f, Reach = 260f;
 
-    public static readonly Vector3 BoxLow = new(-131.5f, -1f, -118f), BoxHigh = new(178f, 59f, 146f);
+    public static readonly Vector3 BoxLow = new(-152f, -1f, -124f), BoxHigh = new(178f, 59f, 152f);
     sealed class Lot
     {
         public Vector3 foot;
