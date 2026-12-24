@@ -60,6 +60,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - There are things people only tell of. A shadow too wide for any bird. Tracks that glow on a night with no moon. One island where the ground shakes a little before you see why. Bring a torch.
 - Each great city has its own lights at night, seen from the sea.
 - Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through, a waterfall you can walk behind, and a bay where a village could begin again.
+- The Door's cliffs are a dozen flows of black lava, one on the other, with red earth between them, grass on every step and threads of water coming down.
 
 *The sea and the sky*
 - Clouds you will want to stop for: gold in a low sun, heaped high at noon, fog that drifts. The day before bad weather the high sky fills with fine combed cloud.

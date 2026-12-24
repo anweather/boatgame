@@ -431,6 +431,7 @@ LandPlan/IslandRests.cs
 LandPlan/JoinedPieces.cs
 LandPlan/LaidLand.cs
 LandPlan/LandLook.cs
+LandPlan/LavaFlows.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
 LandPlan/PiecesBySquare.cs
