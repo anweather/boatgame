@@ -8,12 +8,12 @@ public static class PeakWorks
 {
     public const string Stirs = "stirs ";
 
-    static float U(int seed, int k, int salt) => PeakParts.U(seed, k, salt);
+    static float U(int seed, int k, int salt) => CrownParts.U(seed, k, salt);
 
     static (KitRecipe r, Grown g) New(string type, int seed = 1)
     {
         var r = new KitRecipe("plain", type, BuildingRole.Street, true, 1f, 1f, seed);
-        r.Begin(KitPart.Beam, PeakParts.Timber);
+        r.Begin(KitPart.Beam, CrownParts.Timber);
         return (r, new Grown(r));
     }
 
@@ -61,21 +61,21 @@ public static class PeakWorks
             Vector3 a = At(u, -1.05f, -0.02f), c = At(u, 1.05f, -0.02f);
             var along = (b.At(Mathf.Min(1f, u + 0.004f)) - b.At(Mathf.Max(0f, u - 0.004f))).normalized;
             var q = Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, 5f * (t - 0.5f), 3f * (U(700 + i, k, 9612) - 0.5f));
-            r.Add(SolidShape.Box, t < 0.2f ? PeakParts.OldBoard : t > 0.95f ? PeakParts.Pale : PeakParts.Board, (a + c) * 0.5f, new Vector3((c - a).magnitude + 0.12f * t, 0.045f, 0.225f), q);
+            r.Add(SolidShape.Box, t < 0.2f ? CrownParts.OldBoard : t > 0.95f ? CrownParts.Pale : CrownParts.Board, (a + c) * 0.5f, new Vector3((c - a).magnitude + 0.12f * t, 0.045f, 0.225f), q);
         }
         int parts = Mathf.Max(8, Mathf.RoundToInt(long_ / 2f));
         foreach (float s in new[] { -1f, 1f })
         {
-            g.Tube(Enumerable.Range(0, parts + 1).Select(k => At(k / (float)parts, s * 0.9f, -0.07f)).ToArray(), _ => 0.045f, 6, (_, _) => PeakParts.Rope, null, false);
+            g.Tube(Enumerable.Range(0, parts + 1).Select(k => At(k / (float)parts, s * 0.9f, -0.07f)).ToArray(), _ => 0.045f, 6, (_, _) => CrownParts.Rope, null, false);
             Vector3 Hand(float u) => At(u, s * 1.22f, 1.04f - 0.12f * Mathf.Sin(Mathf.PI * u));
-            g.Tube(Enumerable.Range(0, parts + 1).Select(k => Hand(k / (float)parts)).ToArray(), _ => 0.034f, 6, (_, _) => PeakParts.Rope, null, false);
+            g.Tube(Enumerable.Range(0, parts + 1).Select(k => Hand(k / (float)parts)).ToArray(), _ => 0.034f, 6, (_, _) => CrownParts.Rope, null, false);
             int ties = Mathf.RoundToInt(long_ / 1.15f);
             for (int k = 0; k < ties; k++)
             {
                 float u0 = (k + 0.5f) / ties, u1 = Mathf.Min(1f, (k + 1f) / ties);
-                PeakParts.Line(g, Hand(u0), At(u0, s, -0.05f), 0f, 0.012f, 1);
-                PeakParts.Line(g, At(u0, s, -0.05f), Hand(u1), 0f, 0.01f, 1);
-                if (k % 7 == 3) PeakParts.Hung(g, Hand(u0) + way * 0.02f, Hand(u0) + way * 0.2f, 0.34f, U(i, k, 9613) < 0.4f ? PeakParts.Blue : PeakParts.Cloth, k);
+                CrownParts.Line(g, Hand(u0), At(u0, s, -0.05f), 0f, 0.012f, 1);
+                CrownParts.Line(g, At(u0, s, -0.05f), Hand(u1), 0f, 0.01f, 1);
+                if (k % 7 == 3) CrownParts.Hung(g, Hand(u0) + way * 0.02f, Hand(u0) + way * 0.2f, 0.34f, U(i, k, 9613) < 0.4f ? CrownParts.Brown : CrownParts.Cloth, k);
             }
             r.Rail(At(0f, s * 1.1f, 0f), At(1f, s * 1.1f, 0f));
         }
@@ -93,17 +93,17 @@ public static class PeakWorks
                 bool wall = ground is < -3f or > 3f;
                 if (wall) tie = foot + out_ * 3.4f + Vector3.up * 2.9f;
                 else tie.y = Mathf.Clamp(ground, -0.6f, 1.2f);
-                PeakParts.Pole(h, foot - Vector3.up * 1.1f, head, 0.13f, PeakParts.Timber, 9);
-                PeakParts.Lashed(h, foot + Vector3.up * 1.05f, 0.16f);
-                PeakParts.Lashed(h, foot + Vector3.up * 0.02f, 0.165f);
-                PeakParts.Line(h, head - Vector3.up * 0.3f, tie + Vector3.up * 0.2f, 0.02f, 0.036f, 3);
+                CrownParts.Pole(h, foot - Vector3.up * 1.1f, head, 0.13f, CrownParts.Timber, 9);
+                CrownParts.Lashed(h, foot + Vector3.up * 1.05f, 0.16f);
+                CrownParts.Lashed(h, foot + Vector3.up * 0.02f, 0.165f);
+                CrownParts.Line(h, head - Vector3.up * 0.3f, tie + Vector3.up * 0.2f, 0.02f, 0.036f, 3);
                 if (wall) continue;
-                PeakParts.Boulder(h, tie + Vector3.up * 0.12f, 0.36f, 40 + i, PeakParts.Stone);
-                PeakParts.Pole(h, tie - Vector3.up * 0.3f + side * s * 0.1f, tie + Vector3.up * 0.55f - out_ * 0.1f, 0.06f);
+                CrownParts.Boulder(h, tie + Vector3.up * 0.12f, 0.36f, 40 + i, CrownParts.Stone);
+                CrownParts.Pole(h, tie - Vector3.up * 0.3f + side * s * 0.1f, tie + Vector3.up * 0.55f - out_ * 0.1f, 0.06f);
             }
-            for (int k = 0; k < 4; k++) PeakParts.Block(a, k % 2 == 0 ? PeakParts.OldBoard : PeakParts.Board, out_ * (0.05f + 0.27f * k) - Vector3.up * 0.03f, new Vector3(b.half * 2.3f, 0.07f, 0.25f), Quaternion.LookRotation(out_, Vector3.up));
-            PeakParts.Pole(h, side * (b.half * 1.6f) - out_ * 0.1f - Vector3.up * 0.25f, side * (-b.half * 1.6f) - out_ * 0.1f - Vector3.up * 0.25f, 0.15f);
-            if (i % 2 == 0 == end) PeakParts.Lamp(a, h, side * (b.half * 1.22f + 0.1f) + out_ * 0.12f + Vector3.up * 1.75f, 0.26f, 0f);
+            for (int k = 0; k < 4; k++) CrownParts.Block(a, k % 2 == 0 ? CrownParts.OldBoard : CrownParts.Board, out_ * (0.05f + 0.27f * k) - Vector3.up * 0.03f, new Vector3(b.half * 2.3f, 0.07f, 0.25f), Quaternion.LookRotation(out_, Vector3.up));
+            CrownParts.Pole(h, side * (b.half * 1.6f) - out_ * 0.1f - Vector3.up * 0.25f, side * (-b.half * 1.6f) - out_ * 0.1f - Vector3.up * 0.25f, 0.15f);
+            if (i % 2 == 0 == end) CrownParts.Lamp(a, h, side * (b.half * 1.22f + 0.1f) + out_ * 0.12f + Vector3.up * 1.75f, 0.26f, 0f);
             all.Add((a, at));
         }
     }
@@ -117,8 +117,8 @@ public static class PeakWorks
             var foot = s.At(0f);
             float a = s.from * Mathf.Deg2Rad;
             Vector3 way = new(Mathf.Sin(a), 0f, Mathf.Cos(a)), side = new(way.z, 0f, -way.x);
-            for (int k = 0; k < 13; k++) PeakParts.Block(r, k % 4 == 1 ? PeakParts.OldBoard : PeakParts.Board, way * (-0.9f + 0.27f * k) + side * 0.1f - Vector3.up * 0.04f, new Vector3(2.5f, 0.07f, 0.24f), Quaternion.LookRotation(way, Vector3.up));
-            foreach (float e in new[] { -1f, 1f }) PeakParts.Pole(g, side * (e * 1.05f) + way * 2.2f - Vector3.up * 0.15f, side * (e * 0.8f) - way * 1.2f - Vector3.up * 3.2f, 0.12f);
+            for (int k = 0; k < 13; k++) CrownParts.Block(r, k % 4 == 1 ? CrownParts.OldBoard : CrownParts.Board, way * (-0.9f + 0.27f * k) + side * 0.1f - Vector3.up * 0.04f, new Vector3(2.5f, 0.07f, 0.24f), Quaternion.LookRotation(way, Vector3.up));
+            foreach (float e in new[] { -1f, 1f }) CrownParts.Pole(g, side * (e * 1.05f) + way * 2.2f - Vector3.up * 0.15f, side * (e * 0.8f) - way * 1.2f - Vector3.up * 3.2f, 0.12f);
             all.Add((r, foot));
         }
         for (int from = 0; from < treads; from += each)
@@ -132,18 +132,18 @@ public static class PeakWorks
                 c.y = Mathf.Lerp(s.low, s.high, (k + 1f) / treads);
                 float reach = s.wide * 0.5f + 0.1f * t, inner = s.wide * 0.5f + (s.wide < 1f ? 2.4f : 1.5f);
                 var way = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad));
-                r.Add(SolidShape.Box, t < 0.3f ? PeakParts.Stone : t < 0.45f ? PeakParts.Deep : PeakParts.Pale, c - o + way * ((reach - inner) * 0.5f) - Vector3.up * 0.085f, new Vector3(arc + 0.09f, 0.17f, reach + inner), Quaternion.Euler(1.5f * (t - 0.5f), a + 3f * (t - 0.5f), 0f));
+                r.Add(SolidShape.Box, t < 0.3f ? CrownParts.Stone : t < 0.45f ? CrownParts.Deep : CrownParts.Pale, c - o + way * ((reach - inner) * 0.5f) - Vector3.up * 0.085f, new Vector3(arc + 0.09f, 0.17f, reach + inner), Quaternion.Euler(1.5f * (t - 0.5f), a + 3f * (t - 0.5f), 0f));
                 if (k % 5 == 2)
                 {
                     var hand = c + way * (-s.wide * 0.5f - 0.02f) + Vector3.up * 0.98f - o;
-                    PeakParts.Pole(g, hand - way * 0.5f, hand + way * 0.05f, 0.022f, PeakParts.Copper, 5);
+                    CrownParts.Pole(g, hand - way * 0.5f, hand + way * 0.05f, 0.022f, CrownParts.Timber, 5);
                     if (k + 5 < treads)
                     {
                         var n = s.At((k + 5.5f) / treads, -s.wide * 0.5f + 0.02f);
-                        PeakParts.Line(g, hand, n - o + Vector3.up * (0.98f + (s.high - s.low) * 0.5f / treads), 0.07f, 0.024f, 4);
+                        CrownParts.Line(g, hand, n - o + Vector3.up * (0.98f + (s.high - s.low) * 0.5f / treads), 0.07f, 0.024f, 4);
                     }
                 }
-                if (s.wide > 1f && k % 9 == 4) PeakParts.Lamp(r, g, c + way * (-s.wide * 0.5f + 0.06f) + Vector3.up * 2f - o, 0.24f, 0.18f);
+                if (s.wide > 1f && k % 9 == 4) CrownParts.Lamp(r, g, c + way * (-s.wide * 0.5f + 0.06f) + Vector3.up * 2f - o, 0.24f, 0.18f);
             }
             all.Add((r, o));
         }
@@ -159,19 +159,19 @@ public static class PeakWorks
             bool last = i == p.nets.Count - 1 || (p.nets[i + 1].from - n.to).sqrMagnitude > 0.1f;
             foreach (var at in last ? new[] { Vector3.zero, d } : new[] { Vector3.zero })
             {
-                PeakParts.Pole(g, at - Vector3.up * 0.6f, at + up + Vector3.up * 0.25f, 0.075f, PeakParts.Cane, 7);
+                CrownParts.Pole(g, at - Vector3.up * 0.6f, at + up + Vector3.up * 0.25f, 0.075f, CrownParts.Cane, 7);
                 foreach (float s in new[] { -1f, 1f })
                 {
                     var foot = at + side * (s * 1.5f);
                     foot.y = Mathf.Max(at.y - 2.5f, PeakCrown.TopAt(p, new Vector2(o.x + foot.x, o.z + foot.z)) - o.y);
-                    PeakParts.Line(g, at + up * 0.94f, foot, 0f, 0.014f, 1);
+                    CrownParts.Line(g, at + up * 0.94f, foot, 0f, 0.014f, 1);
                 }
-                PeakParts.Lashed(g, at + up * 0.97f, 0.1f);
+                CrownParts.Lashed(g, at + up * 0.97f, 0.1f);
             }
-            PeakParts.Line(g, up, d + up, 0.1f, 0.018f, 6);
+            CrownParts.Line(g, up, d + up, 0.1f, 0.018f, 6);
             var low = Vector3.up * 0.5f;
-            PeakParts.Gutter(g, low + side * 0.05f, d + Vector3.up * 0.42f + side * 0.05f, 0.09f);
-            if (i % 3 == 1) PeakParts.Jar(g, d * 0.5f + side * 0.25f + Vector3.up * (PeakCrown.TopAt(p, new Vector2(o.x + d.x * 0.5f + side.x * 0.25f, o.z + d.z * 0.5f + side.z * 0.25f)) - o.y - 0.03f), 0.6f, 800 + i);
+            CrownParts.Gutter(g, low + side * 0.05f, d + Vector3.up * 0.42f + side * 0.05f, 0.09f);
+            if (i % 3 == 1) CrownParts.Jar(g, d * 0.5f + side * 0.25f + Vector3.up * (PeakCrown.TopAt(p, new Vector2(o.x + d.x * 0.5f + side.x * 0.25f, o.z + d.z * 0.5f + side.z * 0.25f)) - o.y - 0.03f), 0.6f, 800 + i);
             all.Add((r, o));
             string name = $"{Stirs}net {i}";
             var (c, k) = New(name, 830 + i);
@@ -187,10 +187,10 @@ public static class PeakWorks
                         float u1 = u + lean / (float)across;
                         if (u1 < -0.001f || u1 > 1.001f) continue;
                         Vector3 q0 = P(u, b / (float)rows), q1 = P(u1, (b + 1f) / rows), w = (d.normalized) * thin;
-                        k.Facet(q0 - w, q1 - w, q1 + w, PeakParts.Net);
-                        k.Facet(q0 - w, q1 + w, q0 + w, PeakParts.Net);
-                        k.Facet(q0 - w, q1 + w, q1 - w, PeakParts.Net);
-                        k.Facet(q0 - w, q0 + w, q1 + w, PeakParts.Net);
+                        k.Facet(q0 - w, q1 - w, q1 + w, CrownParts.Net);
+                        k.Facet(q0 - w, q1 + w, q0 + w, CrownParts.Net);
+                        k.Facet(q0 - w, q1 + w, q1 - w, CrownParts.Net);
+                        k.Facet(q0 - w, q0 + w, q1 + w, CrownParts.Net);
                     }
                 }
             c.soft = true;
@@ -207,19 +207,19 @@ public static class PeakWorks
         for (int k = 0; k < n; k++)
         {
             float a = 360f * (k + 0.5f) / n, t = U(870, k, 9631);
-            PeakParts.Block(r, t < 0.3f ? PeakParts.Stone : PeakParts.Pale, PeakParts.Round(Vector3.zero, a, p.basinRound + 0.42f, -0.17f), new Vector3(2f * Mathf.PI * (p.basinRound + 0.8f) / n - 0.015f, 0.42f, 0.95f + 0.12f * t), Quaternion.Euler(0f, a, 0f));
+            CrownParts.Block(r, t < 0.3f ? CrownParts.Stone : CrownParts.Pale, CrownParts.Round(Vector3.zero, a, p.basinRound + 0.42f, -0.17f), new Vector3(2f * Mathf.PI * (p.basinRound + 0.8f) / n - 0.015f, 0.42f, 0.95f + 0.12f * t), Quaternion.Euler(0f, a, 0f));
         }
         var (w, h) = New("the bowl's water", 871);
-        h.Sheet(96, 1, (i, j) => PeakParts.Round(Vector3.zero, 3.75f * i, (p.basinRound - 0.02f) * (1f - j), 0f), (_, _) => PeakParts.Water, true, true);
+        h.Sheet(96, 1, (i, j) => CrownParts.Round(Vector3.zero, 3.75f * i, (p.basinRound - 0.02f) * (1f - j), 0f), (_, _) => CrownParts.Water, true, true);
         foreach (float a in new[] { 42f, 96f, 140f })
         {
             var q = Quaternion.Euler(0f, a, 0f);
-            PeakParts.Block(r, PeakParts.Board, PeakParts.Round(Vector3.zero, a, p.basinRound - 0.6f, 0.1f), new Vector3(1.3f, 0.07f, 2.6f), q);
-            foreach (float s in new[] { -0.5f, 0.5f }) PeakParts.Pole(g, PeakParts.Round(Vector3.zero, a, p.basinRound - 1.7f, 0.08f) + q * new Vector3(s, 0f, 0f), PeakParts.Round(Vector3.zero, a, p.basinRound - 1.7f, -1.2f) + q * new Vector3(s, 0f, 0f), 0.06f);
-            for (int k = 0; k < 2; k++) PeakParts.Jar(g, PeakParts.Round(Vector3.zero, a + 2.4f, p.basinRound + 0.2f + 0.45f * k, 0.03f), 0.5f - 0.1f * k, 870 + k + (int)a);
+            CrownParts.Block(r, CrownParts.Board, CrownParts.Round(Vector3.zero, a, p.basinRound - 0.6f, 0.1f), new Vector3(1.3f, 0.07f, 2.6f), q);
+            foreach (float s in new[] { -0.5f, 0.5f }) CrownParts.Pole(g, CrownParts.Round(Vector3.zero, a, p.basinRound - 1.7f, 0.08f) + q * new Vector3(s, 0f, 0f), CrownParts.Round(Vector3.zero, a, p.basinRound - 1.7f, -1.2f) + q * new Vector3(s, 0f, 0f), 0.06f);
+            for (int k = 0; k < 2; k++) CrownParts.Jar(g, CrownParts.Round(Vector3.zero, a + 2.4f, p.basinRound + 0.2f + 0.45f * k, 0.03f), 0.5f - 0.1f * k, 870 + k + (int)a);
         }
-        var spout = PeakParts.Round(Vector3.zero, 122f, p.basinRound - 0.1f, -0.02f);
-        PeakParts.Gutter(g, spout, PeakParts.Round(Vector3.zero, 122f, p.basinRound + 4.4f, -0.12f), 0.13f);
+        var spout = CrownParts.Round(Vector3.zero, 122f, p.basinRound - 0.1f, -0.02f);
+        CrownParts.Gutter(g, spout, CrownParts.Round(Vector3.zero, 122f, p.basinRound + 4.4f, -0.12f), 0.13f);
         all.Add((r, o));
         w.soft = true;
         all.Add((w, o));
@@ -231,31 +231,31 @@ public static class PeakWorks
         var o = new Vector3(at.x, PeakCrown.TopAt(p, at), at.y);
         var (r, g) = New("the signal mast", 880);
         const float high = 15f;
-        PeakParts.Pole(g, Vector3.down * 0.6f, Vector3.up * high, 0.2f, PeakParts.Timber, 10);
-        for (int k = 0; k < 8; k++) PeakParts.Boulder(g, PeakParts.Round(Vector3.zero, 45f * k, 0.55f, 0.1f), 0.32f, 880 + k);
+        CrownParts.Pole(g, Vector3.down * 0.6f, Vector3.up * high, 0.2f, CrownParts.Timber, 10);
+        for (int k = 0; k < 8; k++) CrownParts.Boulder(g, CrownParts.Round(Vector3.zero, 45f * k, 0.55f, 0.1f), 0.32f, 880 + k);
         foreach (float a in new[] { 40f, 130f, 175f, 290f })
         {
-            var foot = PeakParts.Round(Vector3.zero, a, a > 200f ? 4f : 5.5f, 0f);
+            var foot = CrownParts.Round(Vector3.zero, a, a > 200f ? 4f : 5.5f, 0f);
             foot.y = Mathf.Max(-4f, PeakCrown.TopAt(p, new Vector2(o.x + foot.x, o.z + foot.z)) - o.y);
-            PeakParts.Line(g, Vector3.up * high * 0.9f, foot, 0.1f, 0.022f, 4);
+            CrownParts.Line(g, Vector3.up * high * 0.9f, foot, 0.1f, 0.022f, 4);
         }
         float[] ups = { 13.6f, 10.2f, 6.9f };
         for (int k = 0; k < ups.Length; k++)
         {
             var q = Quaternion.Euler(0f, 72f, 0f);
             float half = 1.5f + 0.35f * k;
-            PeakParts.Pole(g, Vector3.up * ups[k] - q * Vector3.right * half, Vector3.up * ups[k] + q * Vector3.right * half, 0.055f);
-            PeakParts.Lashed(g, Vector3.up * ups[k], 0.24f);
+            CrownParts.Pole(g, Vector3.up * ups[k] - q * Vector3.right * half, Vector3.up * ups[k] + q * Vector3.right * half, 0.055f);
+            CrownParts.Lashed(g, Vector3.up * ups[k], 0.24f);
             string name = $"{Stirs}signal {k}";
             var (c, h) = New(name, 881 + k);
             Vector3 a = Vector3.up * (ups[k] - 0.06f) - q * Vector3.right * (half - 0.1f) + q * Vector3.forward * 0.12f, b = Vector3.up * (ups[k] - 0.06f) + q * Vector3.right * (half - 0.1f) + q * Vector3.forward * 0.12f;
-            PeakParts.Hung(h, a, b, 2.5f, k == 1 ? PeakParts.Blue : PeakParts.Cloth, k, 0.05f, PeakParts.Rope);
+            CrownParts.Hung(h, a, b, 2.5f, k == 1 ? CrownParts.Blue : CrownParts.Cloth, k, 0.05f, CrownParts.Rope);
             c.soft = true;
             all.Add((c, o));
             Moves(name, "cloth", o + a, o + b, 0.55f, 2.5f);
         }
-        PeakParts.Line(g, Vector3.up * 13.6f + Vector3.right * 0.24f, new Vector3(0.5f, 1.1f, 0.2f), 0f, 0.016f, 2);
-        PeakParts.Line(g, Vector3.up * 10.2f + Vector3.right * 0.26f, new Vector3(0.4f, 1f, 0.35f), 0f, 0.016f, 2);
+        CrownParts.Line(g, Vector3.up * 13.6f + Vector3.right * 0.24f, new Vector3(0.5f, 1.1f, 0.2f), 0f, 0.016f, 2);
+        CrownParts.Line(g, Vector3.up * 10.2f + Vector3.right * 0.26f, new Vector3(0.4f, 1f, 0.35f), 0f, 0.016f, 2);
         all.Add((r, o));
     }
 
@@ -269,25 +269,25 @@ public static class PeakWorks
         for (int k = 0; k < planks; k++)
         {
             float x = (-0.5f + (k + 0.5f) / planks) * W, t = U(900, k, 9641), end = D + 0.35f * (t - 0.5f);
-            PeakParts.Block(r, t < 0.24f ? PeakParts.OldBoard : t > 0.96f ? PeakParts.Pale : PeakParts.Board, side * x + out_ * (end * 0.5f - 0.6f) - Vector3.up * 0.03f, new Vector3(0.24f, 0.06f, end + 1.2f), q);
+            CrownParts.Block(r, t < 0.24f ? CrownParts.OldBoard : t > 0.96f ? CrownParts.Pale : CrownParts.Board, side * x + out_ * (end * 0.5f - 0.6f) - Vector3.up * 0.03f, new Vector3(0.24f, 0.06f, end + 1.2f), q);
         }
-        foreach (float z in new[] { 0.4f, D * 0.4f, D * 0.72f, D - 0.5f }) PeakParts.Pole(g, side * (-W * 0.53f) + out_ * z - Vector3.up * 0.2f, side * (W * 0.53f) + out_ * z - Vector3.up * 0.2f, 0.14f);
+        foreach (float z in new[] { 0.4f, D * 0.4f, D * 0.72f, D - 0.5f }) CrownParts.Pole(g, side * (-W * 0.53f) + out_ * z - Vector3.up * 0.2f, side * (W * 0.53f) + out_ * z - Vector3.up * 0.2f, 0.14f);
         for (int k = 0; k < 5; k++)
         {
             float x = (-0.5f + k / 4f) * W * 0.94f;
             var root = side * (x * 0.62f);
-            PeakParts.Pole(g, side * x + out_ * (D - 0.6f) - Vector3.up * 0.3f, root - out_ * 1.6f - Vector3.up * (9.5f + 1.3f * (k % 2)), 0.17f, PeakParts.Timber, 9);
-            PeakParts.Pole(g, side * x + out_ * (D * 0.5f) - Vector3.up * 0.3f, root - out_ * 1.2f - Vector3.up * 5.6f, 0.13f);
-            PeakParts.Pole(g, side * x - out_ * 1.8f - Vector3.up * 0.38f, side * x + out_ * D - Vector3.up * 0.36f, 0.12f);
-            PeakParts.Lashed(g, side * x + out_ * (D - 0.62f) - Vector3.up * 0.35f, 0.24f, out_);
+            CrownParts.Pole(g, side * x + out_ * (D - 0.6f) - Vector3.up * 0.3f, root - out_ * 1.6f - Vector3.up * (9.5f + 1.3f * (k % 2)), 0.17f, CrownParts.Timber, 9);
+            CrownParts.Pole(g, side * x + out_ * (D * 0.5f) - Vector3.up * 0.3f, root - out_ * 1.2f - Vector3.up * 5.6f, 0.13f);
+            CrownParts.Pole(g, side * x - out_ * 1.8f - Vector3.up * 0.38f, side * x + out_ * D - Vector3.up * 0.36f, 0.12f);
+            CrownParts.Lashed(g, side * x + out_ * (D - 0.62f) - Vector3.up * 0.35f, 0.24f, out_);
         }
         foreach (float s in new[] { -1f, 1f })
         {
             for (int k = 0; k < 5; k++)
             {
                 var post = side * (s * W * 0.5f) + out_ * (0.3f + 1.9f * k);
-                PeakParts.Pole(g, post - Vector3.up * 0.3f, post + Vector3.up * 1.05f, 0.05f);
-                if (k > 0) foreach (float y in new[] { 0.55f, 1f }) PeakParts.Line(g, post + Vector3.up * y, post + Vector3.up * y - out_ * 1.9f, 0.05f, 0.022f, 3);
+                CrownParts.Pole(g, post - Vector3.up * 0.3f, post + Vector3.up * 1.05f, 0.05f);
+                if (k > 0) foreach (float y in new[] { 0.55f, 1f }) CrownParts.Line(g, post + Vector3.up * y, post + Vector3.up * y - out_ * 1.9f, 0.05f, 0.022f, 3);
             }
             r.Rail(side * (s * W * 0.5f), side * (s * W * 0.5f) + out_ * 7.9f);
         }
@@ -295,21 +295,21 @@ public static class PeakWorks
         {
             foreach (float s in new[] { -1f, 1f })
             {
-                PeakParts.Pole(g, at + side * (s * big) - out_ * big * 0.8f, at + side * (s * big) + Vector3.up * big * 1.5f, 0.055f);
-                PeakParts.Pole(g, at + side * (s * big) + out_ * big * 0.8f, at + side * (s * big) + Vector3.up * big * 1.5f, 0.055f);
-                PeakParts.Pole(g, at + side * (s * (big + 0.12f)) + Vector3.up * big * 1.4f, at + side * (s * (big + 0.12f)) + Vector3.up * big * 1.4f + out_ * big * 0.6f, 0.035f);
+                CrownParts.Pole(g, at + side * (s * big) - out_ * big * 0.8f, at + side * (s * big) + Vector3.up * big * 1.5f, 0.055f);
+                CrownParts.Pole(g, at + side * (s * big) + out_ * big * 0.8f, at + side * (s * big) + Vector3.up * big * 1.5f, 0.055f);
+                CrownParts.Pole(g, at + side * (s * (big + 0.12f)) + Vector3.up * big * 1.4f, at + side * (s * (big + 0.12f)) + Vector3.up * big * 1.4f + out_ * big * 0.6f, 0.035f);
             }
-            g.Tube(new[] { at + side * (-big * 0.92f) + Vector3.up * big * 1.4f, at + side * (big * 0.92f) + Vector3.up * big * 1.4f }, _ => big * 0.42f, 12, (_, _) => PeakParts.Rope);
-            foreach (float s in new[] { -0.94f, 0.94f }) g.Tube(new[] { at + side * (s * big - 0.03f) + Vector3.up * big * 1.4f, at + side * (s * big + 0.03f) + Vector3.up * big * 1.4f }, _ => big * 0.66f, 14, (i, _) => i % 4 == 0 ? PeakParts.OldBoard : PeakParts.Board);
+            g.Tube(new[] { at + side * (-big * 0.92f) + Vector3.up * big * 1.4f, at + side * (big * 0.92f) + Vector3.up * big * 1.4f }, _ => big * 0.42f, 12, (_, _) => CrownParts.Rope);
+            foreach (float s in new[] { -0.94f, 0.94f }) g.Tube(new[] { at + side * (s * big - 0.03f) + Vector3.up * big * 1.4f, at + side * (s * big + 0.03f) + Vector3.up * big * 1.4f }, _ => big * 0.66f, 14, (i, _) => i % 4 == 0 ? CrownParts.OldBoard : CrownParts.Board);
         }
         Reel(out_ * 6.6f, 0.62f);
         Reel(out_ * 4.4f + side * 3.4f, 0.42f);
         Reel(out_ * 4.2f - side * 3.5f, 0.42f);
         PeakHome.Kite(g, out_ * 2f - side * 3.9f + Vector3.up * 0.8f, q * Quaternion.Euler(-14f, 80f, 0f), 1.7f, 5);
-        PeakParts.Basket(g, out_ * 1.4f + side * 4.4f, 0.32f, 0.4f, 2, PeakParts.Cloth);
-        PeakParts.Basket(g, out_ * 2.2f + side * 4.5f, 0.26f, 0.34f, 3, PeakParts.Blue);
-        PeakParts.Lamp(r, g, side * (W * 0.5f) + out_ * 0.3f + Vector3.up * 1.4f, 0.26f, 0f);
-        PeakParts.Lamp(r, g, side * (-W * 0.5f) + out_ * 0.3f + Vector3.up * 1.4f, 0.26f, 0f);
+        CrownParts.Basket(g, out_ * 1.4f + side * 4.4f, 0.32f, 0.4f, 2, CrownParts.Cloth);
+        CrownParts.Basket(g, out_ * 2.2f + side * 4.5f, 0.26f, 0.34f, 3, CrownParts.Brown);
+        CrownParts.Lamp(r, g, side * (W * 0.5f) + out_ * 0.3f + Vector3.up * 1.4f, 0.26f, 0f);
+        CrownParts.Lamp(r, g, side * (-W * 0.5f) + out_ * 0.3f + Vector3.up * 1.4f, 0.26f, 0f);
         all.Add((r, o));
 
         void Flown(string name, Vector3 from, Vector3 way, float line, float size, int seed, string cloth, float much)
@@ -331,7 +331,7 @@ public static class PeakWorks
                 var (l, m) = New(piece, seed);
                 Vector3 On(float u) => Vector3.Lerp(from, to, u) - Vector3.up * (line * 0.05f * 4f * u * (1f - u));
                 var f = On(s / (float)parts);
-                m.Tube(Enumerable.Range(0, 9).Select(j => On((s + j / 8f) / parts) - f).ToArray(), _ => size > 4f ? 0.022f : 0.011f, 4, (_, _) => PeakParts.Rope, null, false);
+                m.Tube(Enumerable.Range(0, 9).Select(j => On((s + j / 8f) / parts) - f).ToArray(), _ => size > 4f ? 0.022f : 0.011f, 4, (_, _) => CrownParts.Rope, null, false);
                 l.soft = true;
                 all.Add((l, f));
                 Moves(piece, "kite", from, to, much, line);
@@ -339,10 +339,10 @@ public static class PeakWorks
         }
         var wind = new Vector3(0.93f, 0f, -0.36f);
         Flown("the great kite", o + out_ * 6.6f + Vector3.up * 0.9f, wind + Vector3.up * 0.72f, 62f, 9f, 931, null, 3.4f);
-        Flown("the blue kite", o + out_ * 4.4f + side * 3.4f + Vector3.up * 0.7f, wind + Vector3.up * 1.05f + side * 0.35f, 46f, 2.6f, 933, PeakParts.Blue, 3f);
-        Flown("the white kite", o + out_ * 4.2f - side * 3.5f + Vector3.up * 0.7f, wind + Vector3.up * 0.85f - side * 0.4f, 54f, 2.4f, 934, PeakParts.Cloth, 3.2f);
+        Flown("the blue kite", o + out_ * 4.4f + side * 3.4f + Vector3.up * 0.7f, wind + Vector3.up * 1.05f + side * 0.35f, 46f, 2.6f, 933, CrownParts.Blue, 3f);
+        Flown("the white kite", o + out_ * 4.2f - side * 3.5f + Vector3.up * 0.7f, wind + Vector3.up * 0.85f - side * 0.4f, 54f, 2.4f, 934, CrownParts.Cloth, 3.2f);
         var saddle = p.Of(PeakCrown.Saddle).at;
-        Flown("the children's kite", new Vector3(saddle.x + 4f, 58.2f, saddle.y + 3f), wind + Vector3.up * 0.9f, 17f, 1.1f, 936, PeakParts.Cloth, 1.4f);
+        Flown("the children's kite", new Vector3(saddle.x + 4f, 58.2f, saddle.y + 3f), wind + Vector3.up * 0.9f, 17f, 1.1f, 936, CrownParts.Cloth, 1.4f);
 
         Vector3 a0 = p.kiteFrom, a1 = p.kiteTo;
         for (int s = 0; s < 3; s++)
@@ -351,11 +351,11 @@ public static class PeakWorks
             var (l, m) = New(piece, 940 + s);
             Vector3 On(float u) => Vector3.Lerp(a0, a1, u) - Vector3.up * (3.2f * 4f * u * (1f - u));
             var f = On(s / 3f);
-            m.Tube(Enumerable.Range(0, 9).Select(j => On((s + j / 8f) / 3f) - f).ToArray(), _ => 0.02f, 4, (_, _) => PeakParts.Rope, null, false);
+            m.Tube(Enumerable.Range(0, 9).Select(j => On((s + j / 8f) / 3f) - f).ToArray(), _ => 0.02f, 4, (_, _) => CrownParts.Rope, null, false);
             for (int k = 0; k < 6; k++)
             {
                 var at = On((s + (k + 0.5f) / 6f) / 3f) - f;
-                PeakParts.Hung(m, at, at + (a1 - a0).normalized * 0.5f, 0.9f, k % 3 == 0 ? PeakParts.Blue : PeakParts.Cloth, k + s, 0.1f);
+                CrownParts.Hung(m, at, at + (a1 - a0).normalized * 0.5f, 0.9f, k % 3 == 0 ? CrownParts.Blue : CrownParts.Cloth, k + s, 0.1f);
             }
             l.soft = true;
             all.Add((l, f));
@@ -371,16 +371,16 @@ public static class PeakWorks
             {
                 float u = i / 18f * 2f - 1f, v = j / 10f, half = 0.52f - 0.12f * v * v, scoop = 0.1f * u * u + 0.02f * Mathf.Sin(u * 9f) * v;
                 return P(u * half, 0.36f - 0.72f * v + 0.07f * (1f - u * u) * (v < 0.5f ? 1f : -1f) * Mathf.Abs(v - 0.5f) * 2f, -scoop);
-            }, (i, j) => i is > 7 and < 10 ? PeakParts.Blue : j is 0 or 9 ? PeakParts.Wool : (i / 3 + j / 3) % 4 == 0 ? PeakParts.Wool : PeakParts.Cloth, false, under);
-        foreach (float x in new[] { -0.4f, -0.2f, 0f, 0.2f, 0.4f }) PeakParts.Pole(g, P(x, 0.39f, -0.6f * x * x - 0.005f), P(x * 0.94f, -0.39f, -0.6f * x * x - 0.005f), 0.0045f * size, PeakParts.Cane, 5);
+            }, (i, j) => i is > 7 and < 10 ? CrownParts.Blue : j is 0 or 9 ? CrownParts.Wool : (i / 3 + j / 3) % 4 == 0 ? CrownParts.Wool : CrownParts.Cloth, false, under);
+        foreach (float x in new[] { -0.4f, -0.2f, 0f, 0.2f, 0.4f }) CrownParts.Pole(g, P(x, 0.39f, -0.6f * x * x - 0.005f), P(x * 0.94f, -0.39f, -0.6f * x * x - 0.005f), 0.0045f * size, CrownParts.Cane, 5);
         foreach (float y in new[] { 0.3f, 0f, -0.32f })
         {
-            PeakParts.Pole(g, P(-0.5f, y, -0.1f), P(0f, y, -0.004f), 0.005f * size, PeakParts.Cane, 5);
-            PeakParts.Pole(g, P(0f, y, -0.004f), P(0.5f, y, -0.1f), 0.005f * size, PeakParts.Cane, 5);
+            CrownParts.Pole(g, P(-0.5f, y, -0.1f), P(0f, y, -0.004f), 0.005f * size, CrownParts.Cane, 5);
+            CrownParts.Pole(g, P(0f, y, -0.004f), P(0.5f, y, -0.1f), 0.005f * size, CrownParts.Cane, 5);
         }
         foreach (float x in new[] { -0.36f, 0f, 0.36f })
-            foreach (float y in new[] { 0.28f, -0.2f }) PeakParts.Line(g, P(x, y), P(0f, -0.04f, -0.42f), 0f, 0.0018f * size, 1);
-        foreach (float x in new[] { -0.3f, 0.3f }) PeakParts.Hung(g, P(x - 0.03f, -0.37f), P(x + 0.03f, -0.37f), size * 0.55f, PeakParts.Blue, 4, 0.2f);
+            foreach (float y in new[] { 0.28f, -0.2f }) CrownParts.Line(g, P(x, y), P(0f, -0.04f, -0.42f), 0f, 0.0018f * size, 1);
+        foreach (float x in new[] { -0.3f, 0.3f }) CrownParts.Hung(g, P(x - 0.03f, -0.37f), P(x + 0.03f, -0.37f), size * 0.55f, CrownParts.Blue, 4, 0.2f);
     }
 
     static void Chair(List<(KitRecipe, Vector3)> all, CrownPlan p)
@@ -389,35 +389,35 @@ public static class PeakWorks
         {
             var (r, g) = New("the ferry chair's gallows", 950);
             Vector3 at = end ? p.chairTo : p.chairFrom, other = end ? p.chairFrom : p.chairTo, out_ = new Vector3(other.x - at.x, 0f, other.z - at.z).normalized, side = new(out_.z, 0f, -out_.x);
-            for (int k = 0; k < 11; k++) PeakParts.Block(r, k % 4 == 1 ? PeakParts.OldBoard : PeakParts.Board, side * (-1.5f + 0.3f * k) - out_ * 0.8f - Vector3.up * 0.04f, new Vector3(0.27f, 0.07f, 3.4f), Quaternion.LookRotation(out_, Vector3.up));
+            for (int k = 0; k < 11; k++) CrownParts.Block(r, k % 4 == 1 ? CrownParts.OldBoard : CrownParts.Board, side * (-1.5f + 0.3f * k) - out_ * 0.8f - Vector3.up * 0.04f, new Vector3(0.27f, 0.07f, 3.4f), Quaternion.LookRotation(out_, Vector3.up));
             foreach (float s in new[] { -1f, 1f })
             {
-                PeakParts.Pole(g, side * (s * 1.75f) - out_ * 0.4f - Vector3.up * 0.5f, side * (s * 0.5f) + out_ * 0.2f + Vector3.up * 3.9f, 0.15f, PeakParts.Timber, 9);
-                PeakParts.Pole(g, side * (s * 1.7f) - out_ * 3.2f - Vector3.up * 0.3f, side * (s * 0.45f) + out_ * 0.1f + Vector3.up * 3.7f, 0.11f);
-                PeakParts.Pole(g, side * (s * 1.3f) + out_ * 0.8f - Vector3.up * 0.1f, side * (s * 0.9f) - out_ * 0.4f - Vector3.up * 3.4f, 0.12f);
+                CrownParts.Pole(g, side * (s * 1.75f) - out_ * 0.4f - Vector3.up * 0.5f, side * (s * 0.5f) + out_ * 0.2f + Vector3.up * 3.9f, 0.15f, CrownParts.Timber, 9);
+                CrownParts.Pole(g, side * (s * 1.7f) - out_ * 3.2f - Vector3.up * 0.3f, side * (s * 0.45f) + out_ * 0.1f + Vector3.up * 3.7f, 0.11f);
+                CrownParts.Pole(g, side * (s * 1.3f) + out_ * 0.8f - Vector3.up * 0.1f, side * (s * 0.9f) - out_ * 0.4f - Vector3.up * 3.4f, 0.12f);
             }
-            PeakParts.Pole(g, -side * 1.1f + out_ * 0.18f + Vector3.up * 3.75f, side * 1.1f + out_ * 0.18f + Vector3.up * 3.75f, 0.13f);
-            g.Tube(new[] { -side * 0.09f + out_ * 0.2f + Vector3.up * 3.5f, side * 0.09f + out_ * 0.2f + Vector3.up * 3.5f }, _ => 0.26f, 12, (i, _) => i % 3 == 0 ? PeakParts.Timber : PeakParts.Board);
-            PeakParts.Boulder(g, -out_ * 2.6f + side * 2.3f - Vector3.up * 0.2f, 0.7f, 951);
-            PeakParts.Line(g, out_ * 0.1f + side * 0.6f + Vector3.up * 3.7f, -out_ * 2.6f + side * 2.3f + Vector3.up * 0.3f, 0f, 0.035f, 2);
-            PeakParts.Lamp(r, g, side * 1.05f + out_ * 0.18f + Vector3.up * 3.3f, 0.28f, 0.25f);
+            CrownParts.Pole(g, -side * 1.1f + out_ * 0.18f + Vector3.up * 3.75f, side * 1.1f + out_ * 0.18f + Vector3.up * 3.75f, 0.13f);
+            g.Tube(new[] { -side * 0.09f + out_ * 0.2f + Vector3.up * 3.5f, side * 0.09f + out_ * 0.2f + Vector3.up * 3.5f }, _ => 0.26f, 12, (i, _) => i % 3 == 0 ? CrownParts.Timber : CrownParts.Board);
+            CrownParts.Boulder(g, -out_ * 2.6f + side * 2.3f - Vector3.up * 0.2f, 0.7f, 951);
+            CrownParts.Line(g, out_ * 0.1f + side * 0.6f + Vector3.up * 3.7f, -out_ * 2.6f + side * 2.3f + Vector3.up * 0.3f, 0f, 0.035f, 2);
+            CrownParts.Lamp(r, g, side * 1.05f + out_ * 0.18f + Vector3.up * 3.3f, 0.28f, 0.25f);
             all.Add((r, at));
         }
         string name = Stirs + "the ferry chair";
         var (c, h) = New(name, 960);
         const float wide = 1.3f, deep = 1.05f;
-        for (int k = 0; k < 5; k++) c.Box(k == 2 ? PeakParts.OldBoard : PeakParts.Board, new Vector3(-wide * 0.5f + wide * k / 5f, -0.05f, -deep * 0.5f), new Vector3(-wide * 0.5f + wide * (k + 1f) / 5f - 0.02f, 0f, deep * 0.5f));
-        c.Box(PeakParts.Board, new Vector3(-wide * 0.5f, 0.4f, deep * 0.12f), new Vector3(wide * 0.5f, 0.46f, deep * 0.5f));
+        for (int k = 0; k < 5; k++) c.Box(k == 2 ? CrownParts.OldBoard : CrownParts.Board, new Vector3(-wide * 0.5f + wide * k / 5f, -0.05f, -deep * 0.5f), new Vector3(-wide * 0.5f + wide * (k + 1f) / 5f - 0.02f, 0f, deep * 0.5f));
+        c.Box(CrownParts.Board, new Vector3(-wide * 0.5f, 0.4f, deep * 0.12f), new Vector3(wide * 0.5f, 0.46f, deep * 0.5f));
         foreach (float x in new[] { -1f, 1f })
             foreach (float z in new[] { -1f, 1f })
             {
-                PeakParts.Pole(h, new Vector3(x * wide * 0.5f, -0.05f, z * deep * 0.5f), new Vector3(x * wide * 0.5f, 0.95f, z * deep * 0.5f), 0.035f);
-                PeakParts.Line(h, new Vector3(x * wide * 0.5f, 0.95f, z * deep * 0.5f), new Vector3(0f, 3.05f, 0f), 0f, 0.022f, 1);
-                if (z > 0f) for (int k = 0; k < 3; k++) PeakParts.Pole(h, new Vector3(x * wide * 0.5f, 0.35f + 0.28f * k, -deep * 0.5f), new Vector3(x * wide * 0.5f, 0.35f + 0.28f * k, deep * 0.5f), 0.024f, PeakParts.Cane);
+                CrownParts.Pole(h, new Vector3(x * wide * 0.5f, -0.05f, z * deep * 0.5f), new Vector3(x * wide * 0.5f, 0.95f, z * deep * 0.5f), 0.035f);
+                CrownParts.Line(h, new Vector3(x * wide * 0.5f, 0.95f, z * deep * 0.5f), new Vector3(0f, 3.05f, 0f), 0f, 0.022f, 1);
+                if (z > 0f) for (int k = 0; k < 3; k++) CrownParts.Pole(h, new Vector3(x * wide * 0.5f, 0.35f + 0.28f * k, -deep * 0.5f), new Vector3(x * wide * 0.5f, 0.35f + 0.28f * k, deep * 0.5f), 0.024f, CrownParts.Cane);
             }
-        for (int k = 0; k < 3; k++) PeakParts.Pole(h, new Vector3(-wide * 0.5f, 0.35f + 0.28f * k, deep * 0.5f), new Vector3(wide * 0.5f, 0.35f + 0.28f * k, deep * 0.5f), 0.024f, PeakParts.Cane);
-        h.Tube(new[] { new Vector3(-0.05f, 3.2f, 0f), new Vector3(0.05f, 3.2f, 0f) }, _ => 0.2f, 12, (_, _) => PeakParts.OldBoard);
-        PeakParts.Hung(h, new Vector3(-wide * 0.45f, 0.5f, deep * 0.5f - 0.03f), new Vector3(wide * 0.45f, 0.5f, deep * 0.5f - 0.03f), 0.42f, PeakParts.Blue, 3);
+        for (int k = 0; k < 3; k++) CrownParts.Pole(h, new Vector3(-wide * 0.5f, 0.35f + 0.28f * k, deep * 0.5f), new Vector3(wide * 0.5f, 0.35f + 0.28f * k, deep * 0.5f), 0.024f, CrownParts.Cane);
+        h.Tube(new[] { new Vector3(-0.05f, 3.2f, 0f), new Vector3(0.05f, 3.2f, 0f) }, _ => 0.2f, 12, (_, _) => CrownParts.OldBoard);
+        CrownParts.Hung(h, new Vector3(-wide * 0.45f, 0.5f, deep * 0.5f - 0.03f), new Vector3(wide * 0.45f, 0.5f, deep * 0.5f - 0.03f), 0.42f, CrownParts.Blue, 3);
         c.soft = true;
         all.Add((c, p.chairFrom));
         Moves(name, "chair", p.chairFrom, p.chairTo, 1f, 4.5f);
@@ -438,7 +438,7 @@ public static class PeakWorks
             for (int row = 0; row < 5; row++)
             {
                 float t = U(980 + row, (int)(a * 5f), 9651);
-                PeakParts.Block(r, t < 0.25f ? PeakParts.Deep : t < 0.7f ? PeakParts.Stone : PeakParts.Pale, at + Vector3.up * (High(at) + 0.1f + 0.235f * row), new Vector3(0.88f + 0.12f * t, 0.23f, 0.56f - 0.05f * row), Quaternion.Euler(0f, a + 5f * (t - 0.5f) + (row % 2) * 1.2f, 0f));
+                CrownParts.Block(r, t < 0.25f ? CrownParts.Deep : t < 0.7f ? CrownParts.Stone : CrownParts.Pale, at + Vector3.up * (High(at) + 0.1f + 0.235f * row), new Vector3(0.88f + 0.12f * t, 0.23f, 0.56f - 0.05f * row), Quaternion.Euler(0f, a + 5f * (t - 0.5f) + (row % 2) * 1.2f, 0f));
             }
         }
         void Frame(Vector3 at, float yaw)
@@ -446,34 +446,34 @@ public static class PeakWorks
             var q = Quaternion.Euler(0f, yaw, 0f);
             at.y = High(at);
             foreach (float x in new[] { -1.5f, 1.5f })
-                foreach (float z in new[] { -0.8f, 0.8f }) PeakParts.Pole(g, at + q * new Vector3(x, -0.3f, z), at + q * new Vector3(x * 0.92f, 2.5f, 0f), 0.07f);
-            PeakParts.Pole(g, at + q * new Vector3(-1.7f, 2.46f, 0f), at + q * new Vector3(1.7f, 2.46f, 0f), 0.075f);
+                foreach (float z in new[] { -0.8f, 0.8f }) CrownParts.Pole(g, at + q * new Vector3(x, -0.3f, z), at + q * new Vector3(x * 0.92f, 2.5f, 0f), 0.07f);
+            CrownParts.Pole(g, at + q * new Vector3(-1.7f, 2.46f, 0f), at + q * new Vector3(1.7f, 2.46f, 0f), 0.075f);
             foreach (float x in new[] { -0.62f, 0.62f })
             {
                 float swing = x < 0f ? 0.32f : -0.12f;
-                foreach (float e in new[] { -0.2f, 0.2f }) PeakParts.Line(g, at + q * new Vector3(x + e, 2.44f, 0f), at + q * new Vector3(x + e, 0.5f + 0.05f * Mathf.Abs(swing), swing), 0f, 0.014f, 1);
-                PeakParts.Block(r, PeakParts.Board, at + q * new Vector3(x, 0.48f + 0.05f * Mathf.Abs(swing), swing), new Vector3(0.5f, 0.045f, 0.2f), q);
+                foreach (float e in new[] { -0.2f, 0.2f }) CrownParts.Line(g, at + q * new Vector3(x + e, 2.44f, 0f), at + q * new Vector3(x + e, 0.5f + 0.05f * Mathf.Abs(swing), swing), 0f, 0.014f, 1);
+                CrownParts.Block(r, CrownParts.Board, at + q * new Vector3(x, 0.48f + 0.05f * Mathf.Abs(swing), swing), new Vector3(0.5f, 0.045f, 0.2f), q);
             }
         }
         Frame(new Vector3(-7f, 0f, 4.5f), 100f);
         var saw = new Vector3(5.2f, 0f, -6.4f);
         saw.y = High(saw);
-        PeakParts.Boulder(g, saw + Vector3.up * 0.15f, 0.36f, 7);
-        PeakParts.Between(r, PeakParts.Board, saw + new Vector3(-1.5f, 0.28f, -0.5f), saw + new Vector3(1.5f, 0.66f, 0.5f), 0.28f, 0.06f);
+        CrownParts.Boulder(g, saw + Vector3.up * 0.15f, 0.36f, 7);
+        CrownParts.Between(r, CrownParts.Board, saw + new Vector3(-1.5f, 0.28f, -0.5f), saw + new Vector3(1.5f, 0.66f, 0.5f), 0.28f, 0.06f);
         for (int k = 0; k < 9; k++)
         {
             var at = new Vector3(-6.4f + 0.75f * k, 0f, -4f + 1.6f * Mathf.Sin(k * 0.8f));
             if (Mathf.Abs(at.x) < 1.6f) continue;
-            g.Tube(new[] { at + Vector3.up * (High(at) - 0.2f), at + Vector3.up * (High(at) + 0.16f + 0.16f * (k % 3)) }, _ => 0.19f, 9, (_, j) => j == 2 ? PeakParts.Pale : PeakParts.Timber);
+            g.Tube(new[] { at + Vector3.up * (High(at) - 0.2f), at + Vector3.up * (High(at) + 0.16f + 0.16f * (k % 3)) }, _ => 0.19f, 9, (_, j) => j == 2 ? CrownParts.Pale : CrownParts.Timber);
         }
         var trough = new Vector3(5.4f, 0f, 13f);
         trough.y = High(trough);
-        PeakParts.Block(r, PeakParts.Pale, trough + Vector3.up * 0.26f, new Vector3(2.1f, 0.62f, 0.8f), Quaternion.Euler(0f, 20f, 0f));
-        PeakParts.Block(r, PeakParts.Water, trough + Vector3.up * 0.56f, new Vector3(1.8f, 0.05f, 0.52f), Quaternion.Euler(0f, 20f, 0f));
-        PeakParts.Pole(g, trough + new Vector3(0.2f, -0.2f, 1f), trough + new Vector3(0.2f, 1.7f, 1f), 0.08f);
-        PeakParts.Gutter(g, trough + new Vector3(0.6f, 1.5f, 2.6f), trough + new Vector3(0.1f, 1.02f, 0.2f), 0.08f);
-        PeakParts.Jar(g, trough + new Vector3(-1.5f, 0f, 0.2f), 0.6f, 981);
-        PeakParts.Jar(g, trough + new Vector3(-1.4f, 0f, -0.3f), 0.46f, 982);
+        CrownParts.Block(r, CrownParts.Pale, trough + Vector3.up * 0.26f, new Vector3(2.1f, 0.62f, 0.8f), Quaternion.Euler(0f, 20f, 0f));
+        CrownParts.Block(r, CrownParts.Water, trough + Vector3.up * 0.56f, new Vector3(1.8f, 0.05f, 0.52f), Quaternion.Euler(0f, 20f, 0f));
+        CrownParts.Pole(g, trough + new Vector3(0.2f, -0.2f, 1f), trough + new Vector3(0.2f, 1.7f, 1f), 0.08f);
+        CrownParts.Gutter(g, trough + new Vector3(0.6f, 1.5f, 2.6f), trough + new Vector3(0.1f, 1.02f, 0.2f), 0.08f);
+        CrownParts.Jar(g, trough + new Vector3(-1.5f, 0f, 0.2f), 0.6f, 981);
+        CrownParts.Jar(g, trough + new Vector3(-1.4f, 0f, -0.3f), 0.46f, 982);
         foreach (var (x, z, yaw, seed, eats) in new[] { (-9f, -2.4f, 70f, 11, true), (-8.2f, -4.6f, 210f, 12, false), (8.6f, 1.6f, 130f, 13, true) })
         {
             var at = new Vector3(x, 0f, z);
@@ -484,8 +484,8 @@ public static class PeakWorks
             var way = s.Way(a);
             var at = new Vector3(way.x, 0f, way.y) * (s.round - 3.4f);
             at.y = High(at);
-            PeakParts.Block(r, PeakParts.Pale, at + Vector3.up * 0.4f, new Vector3(1.7f, 0.12f, 0.46f), Quaternion.Euler(0f, a, 0f));
-            foreach (float x in new[] { -0.55f, 0.55f }) PeakParts.Block(r, PeakParts.Stone, at + Quaternion.Euler(0f, a, 0f) * new Vector3(x, 0.12f, 0f), new Vector3(0.3f, 0.5f, 0.4f), Quaternion.Euler(0f, a, 0f));
+            CrownParts.Block(r, CrownParts.Pale, at + Vector3.up * 0.4f, new Vector3(1.7f, 0.12f, 0.46f), Quaternion.Euler(0f, a, 0f));
+            foreach (float x in new[] { -0.55f, 0.55f }) CrownParts.Block(r, CrownParts.Stone, at + Quaternion.Euler(0f, a, 0f) * new Vector3(x, 0.12f, 0f), new Vector3(0.3f, 0.5f, 0.4f), Quaternion.Euler(0f, a, 0f));
         }
         all.Add((r, o));
     }
@@ -514,7 +514,7 @@ public static class PeakWorks
                     {
                         float u0 = k / (float)n, u1 = (k + 1f) / n, y = a.y + rise * (rise > 0f ? u1 : u0), t = U(seed, k + i * 40, 9661);
                         var c = Vector3.Lerp(a, b, (u0 + u1) * 0.5f);
-                        r.Add(SolidShape.Box, t < 0.2f ? PeakParts.Stone : PeakParts.Pale, new Vector3(c.x, y - 0.2f + 0.02f, c.z) - o, new Vector3(w.half * 2f + 0.24f * t, 0.4f, l / n + 0.07f), q * Quaternion.Euler(0f, 4f * (t - 0.5f), 0f));
+                        r.Add(SolidShape.Box, t < 0.2f ? CrownParts.Stone : CrownParts.Pale, new Vector3(c.x, y - 0.2f + 0.02f, c.z) - o, new Vector3(w.half * 2f + 0.24f * t, 0.4f, l / n + 0.07f), q * Quaternion.Euler(0f, 4f * (t - 0.5f), 0f));
                     }
                 }
                 else
@@ -527,7 +527,7 @@ public static class PeakWorks
                             float t = U(seed + c * 7, k + i * 40, 9662);
                             if (t < (w.door ? 0.3f : 0.16f)) continue;
                             var at = Vector3.Lerp(a, b, (k + 0.5f) / n) + side * ((c + 0.5f) / across - 0.5f) * (w.half * 2f) + side * 0.1f * (t - 0.5f);
-                            r.Add(SolidShape.Box, t < 0.35f ? PeakParts.Stone : t > 0.93f ? PeakParts.Deep : PeakParts.Pale, new Vector3(at.x, at.y - 0.075f + 0.025f * t, at.z) - o, new Vector3(w.half * 2f / across * (0.7f + 0.24f * t), 0.13f, l / n * (0.74f + 0.2f * t)), q * Quaternion.Euler(0f, 16f * (t - 0.5f), 0f));
+                            r.Add(SolidShape.Box, t < 0.35f ? CrownParts.Stone : t > 0.93f ? CrownParts.Deep : CrownParts.Pale, new Vector3(at.x, at.y - 0.075f + 0.025f * t, at.z) - o, new Vector3(w.half * 2f / across * (0.7f + 0.24f * t), 0.13f, l / n * (0.74f + 0.2f * t)), q * Quaternion.Euler(0f, 16f * (t - 0.5f), 0f));
                         }
                 }
                 for (; !w.door && run < l; run += 11.5f)
@@ -539,10 +539,10 @@ public static class PeakWorks
                     if (Mathf.Abs(top - at.y) > 1.3f || lamps.Any(x => Vector2.Distance(x, flatAt) < 8f) || Close(p, flatAt)) continue;
                     lamps.Add(flatAt);
                     var foot = new Vector3(at.x, top, at.z) - o;
-                    PeakParts.Pole(g, foot - Vector3.up * 0.4f, foot + Vector3.up * 2.55f, 0.07f);
-                    PeakParts.Pole(g, foot + Vector3.up * 2.4f, foot + Vector3.up * 2.62f - q * Vector3.right * (s * 0.55f), 0.035f);
-                    PeakParts.Boulder(g, foot + new Vector3(0.12f, 0.06f, 0.1f), 0.26f, seed);
-                    PeakParts.Lamp(r, g, foot + Vector3.up * 2.2f - q * Vector3.right * (s * 0.5f), 0.29f, 0.24f);
+                    CrownParts.Pole(g, foot - Vector3.up * 0.4f, foot + Vector3.up * 2.55f, 0.07f);
+                    CrownParts.Pole(g, foot + Vector3.up * 2.4f, foot + Vector3.up * 2.62f - q * Vector3.right * (s * 0.55f), 0.035f);
+                    CrownParts.Boulder(g, foot + new Vector3(0.12f, 0.06f, 0.1f), 0.26f, seed);
+                    CrownParts.Lamp(r, g, foot + Vector3.up * 2.2f - q * Vector3.right * (s * 0.5f), 0.29f, 0.24f);
                 }
                 run = Mathf.Max(0f, run - l);
                 all.Add((r, o));
@@ -572,9 +572,9 @@ public static class PeakWorks
                 var o = new Vector3(at.x, top, at.z);
                 var (r, g) = New("a gutter on its posts", 1090);
                 var head = Vector3.up * (Mathf.Max(top, at.y) + 2.35f - top);
-                PeakParts.Pole(g, Vector3.down * 0.4f, head + Vector3.up * 0.05f, 0.055f, PeakParts.Cane);
-                foreach (float s in new[] { -1f, 1f }) PeakParts.Pole(g, head - Vector3.up * 0.2f, head + side * (s * 0.16f) + Vector3.up * 0.12f, 0.025f, PeakParts.Cane, 5);
-                if (was != default && Vector3.Distance(was, o + head) < 9f) PeakParts.Gutter(g, was - o, head, 0.07f);
+                CrownParts.Pole(g, Vector3.down * 0.4f, head + Vector3.up * 0.05f, 0.055f, CrownParts.Cane);
+                foreach (float s in new[] { -1f, 1f }) CrownParts.Pole(g, head - Vector3.up * 0.2f, head + side * (s * 0.16f) + Vector3.up * 0.12f, 0.025f, CrownParts.Cane, 5);
+                if (was != default && Vector3.Distance(was, o + head) < 9f) CrownParts.Gutter(g, was - o, head, 0.07f);
                 was = o + head;
                 all.Add((r, o));
             }
@@ -597,26 +597,26 @@ public static class PeakWorks
         var (r, g) = New("the way from below", 1100);
         var o = new Vector3(s.On(176f, -0.6f).x, 4f, s.On(176f, -0.6f).y);
         Vector3 out_ = new(s.Way(176f).x, 0f, s.Way(176f).y), side = new(out_.z, 0f, -out_.x);
-        for (int k = 0; k < 12; k++) PeakParts.Block(r, k % 3 == 1 ? PeakParts.OldBoard : PeakParts.Board, side * (-1.65f + 0.3f * k) + out_ * 0.9f - Vector3.up * 0.04f, new Vector3(0.27f, 0.07f, 3.6f), Quaternion.LookRotation(out_, Vector3.up));
+        for (int k = 0; k < 12; k++) CrownParts.Block(r, k % 3 == 1 ? CrownParts.OldBoard : CrownParts.Board, side * (-1.65f + 0.3f * k) + out_ * 0.9f - Vector3.up * 0.04f, new Vector3(0.27f, 0.07f, 3.6f), Quaternion.LookRotation(out_, Vector3.up));
         foreach (float e in new[] { -1f, 1f })
         {
-            PeakParts.Pole(g, side * (e * 1.9f) + out_ * 0.2f - Vector3.up * 0.6f, side * (e * 0.6f) + out_ * 2.2f + Vector3.up * 4.4f, 0.16f, PeakParts.Timber, 9);
-            PeakParts.Pole(g, side * (e * 1.9f) - out_ * 2.2f - Vector3.up * 0.4f, side * (e * 0.55f) + out_ * 2.1f + Vector3.up * 4.2f, 0.12f);
-            PeakParts.Pole(g, side * (e * 1.5f) + out_ * 2.3f - Vector3.up * 0.1f, side * (e * 1f) - out_ * 0.6f - Vector3.up * 4f, 0.13f);
+            CrownParts.Pole(g, side * (e * 1.9f) + out_ * 0.2f - Vector3.up * 0.6f, side * (e * 0.6f) + out_ * 2.2f + Vector3.up * 4.4f, 0.16f, CrownParts.Timber, 9);
+            CrownParts.Pole(g, side * (e * 1.9f) - out_ * 2.2f - Vector3.up * 0.4f, side * (e * 0.55f) + out_ * 2.1f + Vector3.up * 4.2f, 0.12f);
+            CrownParts.Pole(g, side * (e * 1.5f) + out_ * 2.3f - Vector3.up * 0.1f, side * (e * 1f) - out_ * 0.6f - Vector3.up * 4f, 0.13f);
         }
-        PeakParts.Pole(g, -side * 1f + out_ * 2.15f + Vector3.up * 4.3f, side * 1f + out_ * 2.15f + Vector3.up * 4.3f, 0.14f);
-        g.Tube(new[] { -side * 0.1f + out_ * 2.2f + Vector3.up * 4f, side * 0.1f + out_ * 2.2f + Vector3.up * 4f }, _ => 0.36f, 14, (i, _) => i % 3 == 0 ? PeakParts.Timber : PeakParts.Board);
-        PeakParts.Line(g, out_ * 2.55f + Vector3.up * 4f, out_ * 2.55f - Vector3.up * 55f, 0f, 0.035f, 2);
-        PeakParts.Line(g, out_ * 1.85f + Vector3.up * 4f, new Vector3(0f, 1f, 0f) - out_ * 2.2f, 0f, 0.035f, 2);
-        g.Tube(new[] { -side * 0.8f - out_ * 2.2f + Vector3.up * 1f, side * 0.8f - out_ * 2.2f + Vector3.up * 1f }, _ => 0.34f, 12, (_, _) => PeakParts.Rope);
+        CrownParts.Pole(g, -side * 1f + out_ * 2.15f + Vector3.up * 4.3f, side * 1f + out_ * 2.15f + Vector3.up * 4.3f, 0.14f);
+        g.Tube(new[] { -side * 0.1f + out_ * 2.2f + Vector3.up * 4f, side * 0.1f + out_ * 2.2f + Vector3.up * 4f }, _ => 0.36f, 14, (i, _) => i % 3 == 0 ? CrownParts.Timber : CrownParts.Board);
+        CrownParts.Line(g, out_ * 2.55f + Vector3.up * 4f, out_ * 2.55f - Vector3.up * 55f, 0f, 0.035f, 2);
+        CrownParts.Line(g, out_ * 1.85f + Vector3.up * 4f, new Vector3(0f, 1f, 0f) - out_ * 2.2f, 0f, 0.035f, 2);
+        g.Tube(new[] { -side * 0.8f - out_ * 2.2f + Vector3.up * 1f, side * 0.8f - out_ * 2.2f + Vector3.up * 1f }, _ => 0.34f, 12, (_, _) => CrownParts.Rope);
         foreach (float e in new[] { -1f, 1f })
         {
-            PeakParts.Pole(g, side * (e * 0.95f) - out_ * 2.2f - Vector3.up * 0.3f, side * (e * 0.95f) - out_ * 2.2f + Vector3.up * 1.35f, 0.1f);
-            for (int k = 0; k < 4; k++) PeakParts.Pole(g, side * (e * 1.1f) - out_ * 2.2f + Vector3.up * 1f, side * (e * 1.1f) - out_ * 2.2f + Vector3.up * 1f + Quaternion.AngleAxis(90f * k + 20f, side) * Vector3.up * 0.8f, 0.03f);
+            CrownParts.Pole(g, side * (e * 0.95f) - out_ * 2.2f - Vector3.up * 0.3f, side * (e * 0.95f) - out_ * 2.2f + Vector3.up * 1.35f, 0.1f);
+            for (int k = 0; k < 4; k++) CrownParts.Pole(g, side * (e * 1.1f) - out_ * 2.2f + Vector3.up * 1f, side * (e * 1.1f) - out_ * 2.2f + Vector3.up * 1f + Quaternion.AngleAxis(90f * k + 20f, side) * Vector3.up * 0.8f, 0.03f);
         }
-        for (int k = 0; k < 5; k++) PeakParts.Basket(g, side * (2.5f + 0.7f * (k % 2)) - out_ * (0.8f + 0.62f * k), 0.32f, 0.5f, k, k % 2 == 0 ? PeakParts.Wool : PeakParts.Horn);
-        for (int k = 0; k < 4; k++) PeakParts.Jar(g, -side * (2.6f + 0.3f * k) - out_ * (1f + 0.4f * k), 0.75f, 1100 + k);
-        PeakParts.Lamp(r, g, side * 1f + out_ * 2.15f + Vector3.up * 3.8f, 0.3f, 0.3f);
+        for (int k = 0; k < 5; k++) CrownParts.Basket(g, side * (2.5f + 0.7f * (k % 2)) - out_ * (0.8f + 0.62f * k), 0.32f, 0.5f, k, k % 2 == 0 ? CrownParts.Wool : CrownParts.Horn);
+        for (int k = 0; k < 4; k++) CrownParts.Jar(g, -side * (2.6f + 0.3f * k) - out_ * (1f + 0.4f * k), 0.75f, 1100 + k);
+        CrownParts.Lamp(r, g, side * 1f + out_ * 2.15f + Vector3.up * 3.8f, 0.3f, 0.3f);
         all.Add((r, o));
     }
 
@@ -654,23 +654,23 @@ public static class PeakWorks
                 draw(q);
             }
             float e = U(n, 1, 9671) < 0.5f ? -1f : 1f;
-            Put(e * 1.5f, 0.45f, 0.28f, q => PeakParts.Jar(g, q, 0.85f, n));
-            Put(e * 2f, 0.3f, 0.24f, q => PeakParts.Jar(g, q, 0.6f, n + 1));
-            Put(e * 1.95f, 0.85f, 0.2f, q => PeakParts.Jar(g, q, 0.42f, n + 2, PeakParts.Blue));
+            Put(e * 1.5f, 0.45f, 0.28f, q => CrownParts.Jar(g, q, 0.85f, n));
+            Put(e * 2f, 0.3f, 0.24f, q => CrownParts.Jar(g, q, 0.6f, n + 1));
+            Put(e * 1.95f, 0.85f, 0.2f, q => CrownParts.Jar(g, q, 0.42f, n + 2, CrownParts.Brown));
             Put(-e * 1.6f, 0.4f, 0.3f, q =>
             {
-                PeakParts.Block(r, PeakParts.Board, q + Vector3.up * 0.42f, new Vector3(1.1f, 0.07f, 0.34f), Quaternion.LookRotation(front, Vector3.up));
-                foreach (float x in new[] { -0.42f, 0.42f }) PeakParts.Block(r, PeakParts.Stone, q + side * x + Vector3.up * 0.18f, new Vector3(0.2f, 0.42f, 0.3f), Quaternion.LookRotation(front, Vector3.up));
+                CrownParts.Block(r, CrownParts.Board, q + Vector3.up * 0.42f, new Vector3(1.1f, 0.07f, 0.34f), Quaternion.LookRotation(front, Vector3.up));
+                foreach (float x in new[] { -0.42f, 0.42f }) CrownParts.Block(r, CrownParts.Stone, q + side * x + Vector3.up * 0.18f, new Vector3(0.2f, 0.42f, 0.3f), Quaternion.LookRotation(front, Vector3.up));
             });
             Put(-e * 2.6f, 1f, 0.35f, q =>
             {
-                if (n % 3 == 0) for (int k = 0; k < 12; k++) PeakParts.Pole(g, q + side * (0.14f * (k % 4)) + Vector3.up * (0.08f + 0.15f * (k / 4)) - front * 0.4f, q + side * (0.14f * (k % 4)) + Vector3.up * (0.08f + 0.15f * (k / 4)) + front * 0.4f, 0.07f, k % 3 == 0 ? PeakParts.Timber : CityLooks.TreeBark, 6);
-                else PeakParts.Basket(g, q, 0.3f, 0.42f, n, n % 3 == 1 ? PeakParts.Wool : PeakParts.Horn);
+                if (n % 3 == 0) for (int k = 0; k < 12; k++) CrownParts.Pole(g, q + side * (0.14f * (k % 4)) + Vector3.up * (0.08f + 0.15f * (k / 4)) - front * 0.4f, q + side * (0.14f * (k % 4)) + Vector3.up * (0.08f + 0.15f * (k / 4)) + front * 0.4f, 0.07f, k % 3 == 0 ? CrownParts.Timber : CityLooks.TreeBark, 6);
+                else CrownParts.Basket(g, q, 0.3f, 0.42f, n, n % 3 == 1 ? CrownParts.Wool : CrownParts.Horn);
             });
             for (int k = 0; k < 5; k++)
             {
                 float x = 5f * (U(n, k, 9672) - 0.5f), z = 0.6f + 2.6f * U(n, k, 9673);
-                Put(x, z, 0.3f, q => PeakParts.Boulder(g, q, 0.12f + 0.2f * U(n, k, 9674), n + k));
+                Put(x, z, 0.3f, q => CrownParts.Boulder(g, q, 0.12f + 0.2f * U(n, k, 9674), n + k));
             }
             all.Add((r, o));
             if (h.kit == PeakKit.Nest && n % 2 == 0)
@@ -690,14 +690,14 @@ public static class PeakWorks
                 var (c, g) = New(name, 1300 + k);
                 float x = (-0.5f + (k + 0.5f) / many) * h.wide, drop = long_ * (0.72f + 0.5f * U(k, 3, 9681));
                 Vector3 at = o + side * x - front * (h.deep * 0.5f + 0.62f) - Vector3.up * 0.3f, half = side * (h.wide / many * 0.38f);
-                PeakParts.Hung(g, -half, half, drop, h == dyer ? k % 3 == 2 ? CityLooks.Woad : PeakParts.Blue : k % 4 == 1 ? PeakParts.Blue : PeakParts.Cloth, k, 0.06f, PeakParts.Cane);
+                CrownParts.Hung(g, -half, half, drop, h == dyer ? k % 3 == 2 ? CrownParts.Cloth : CrownParts.Blue : k % 4 == 1 ? CrownParts.Brown : CrownParts.Cloth, k, 0.06f, CrownParts.Cane);
                 c.soft = true;
                 all.Add((c, at));
                 Moves(name, "cloth", at - half, at + half, 0.9f, drop);
             }
             var (r, b) = New("a drying beam", 1320);
-            PeakParts.Pole(b, side * (-h.wide * 0.54f), side * (h.wide * 0.54f), 0.06f, PeakParts.Cane);
-            for (int k = 0; k < 4; k++) PeakParts.Pole(b, side * ((-0.45f + 0.3f * k) * h.wide), side * ((-0.45f + 0.3f * k) * h.wide) + front * 0.7f + Vector3.up * 0.1f, 0.05f);
+            CrownParts.Pole(b, side * (-h.wide * 0.54f), side * (h.wide * 0.54f), 0.06f, CrownParts.Cane);
+            for (int k = 0; k < 4; k++) CrownParts.Pole(b, side * ((-0.45f + 0.3f * k) * h.wide), side * ((-0.45f + 0.3f * k) * h.wide) + front * 0.7f + Vector3.up * 0.1f, 0.05f);
             all.Add((r, o - front * (h.deep * 0.5f + 0.62f) - Vector3.up * 0.26f));
         }
     }
@@ -743,13 +743,13 @@ public static class PeakWorks
                         for (int row = 0; row < rows; row++)
                         {
                             float t = U(1500 + row, k, 9802);
-                            r.Add(SolidShape.Box, t < 0.2f ? PeakParts.Deep : t < 0.65f ? PeakParts.Stone : PeakParts.Pale, foot + Vector3.up * (0.08f + 0.19f * row), new Vector3(0.78f + 0.16f * t, 0.2f, 0.48f - 0.05f * row), Quaternion.Euler(4f * (t - 0.5f), a + 9f * (t - 0.5f) + (row % 2) * 1.5f, 0f));
+                            r.Add(SolidShape.Box, t < 0.2f ? CrownParts.Deep : t < 0.65f ? CrownParts.Stone : CrownParts.Pale, foot + Vector3.up * (0.08f + 0.19f * row), new Vector3(0.78f + 0.16f * t, 0.2f, 0.48f - 0.05f * row), Quaternion.Euler(4f * (t - 0.5f), a + 9f * (t - 0.5f) + (row % 2) * 1.5f, 0f));
                         }
                         any = true;
                     }
                     else if (U(s.seed, k, 9803) < 0.3f)
                     {
-                        PeakParts.Boulder(g, foot + Vector3.up * 0.04f, 0.18f + 0.34f * U(s.seed, k, 9804), k);
+                        CrownParts.Boulder(g, foot + Vector3.up * 0.04f, 0.18f + 0.34f * U(s.seed, k, 9804), k);
                         any = true;
                     }
                 }
@@ -768,7 +768,7 @@ public static class PeakWorks
                 for (int c = 0; c < 4; c++)
                 {
                     Vector2 off = new(1.3f * (U(k, c, 9813) - 0.5f), 1.3f * (U(k, c, 9814) - 0.5f));
-                    PeakParts.Boulder(g, new Vector3(off.x, PeakCrown.TopOf(p, s, at + off) - y + 0.02f, off.y), c == 0 ? 0.1f + 0.24f * U(k, c, 9815) : 0.05f + 0.09f * U(k, c, 9816), k + c);
+                    CrownParts.Boulder(g, new Vector3(off.x, PeakCrown.TopOf(p, s, at + off) - y + 0.02f, off.y), c == 0 ? 0.1f + 0.24f * U(k, c, 9815) : 0.05f + 0.09f * U(k, c, 9816), k + c);
                 }
                 r.soft = true;
                 all.Add((r, new Vector3(at.x, y, at.y)));
@@ -795,12 +795,12 @@ public static class PeakWorks
                 for (float x = -wide * 0.5f; x < wide * 0.5f; x += 0.5f)
                 {
                     var v = q * new Vector3(x + 0.25f, 0f, s * deep * 0.5f);
-                    PeakParts.Boulder(g, v + Vector3.up * (High(v) + 0.12f), 0.27f, (int)(x * 9f) + 40 + n);
+                    CrownParts.Boulder(g, v + Vector3.up * (High(v) + 0.12f), 0.27f, (int)(x * 9f) + 40 + n);
                 }
                 for (float z = -deep * 0.5f; z < deep * 0.5f; z += 0.5f)
                 {
                     var v = q * new Vector3(s * wide * 0.5f, 0f, z + 0.25f);
-                    PeakParts.Boulder(g, v + Vector3.up * (High(v) + 0.12f), 0.27f, (int)(z * 9f) + 80 + n);
+                    CrownParts.Boulder(g, v + Vector3.up * (High(v) + 0.12f), 0.27f, (int)(z * 9f) + 80 + n);
                 }
             }
             g.Sheet(6, 5, (i, j) =>
@@ -904,11 +904,11 @@ public static class PeakWorks
     static void Pennon(List<(KitRecipe, Vector3)> all, string name, Vector3 a, Vector3 b, int seed)
     {
         var (r, g) = New("a washing pole", seed);
-        PeakParts.Pole(g, Vector3.zero, b - a, 0.03f, PeakParts.Cane, 5);
-        PeakParts.Line(g, (b - a) * 0.96f, Vector3.up * 0.8f, 0f, 0.012f, 1);
+        CrownParts.Pole(g, Vector3.zero, b - a, 0.03f, CrownParts.Cane, 5);
+        CrownParts.Line(g, (b - a) * 0.96f, Vector3.up * 0.8f, 0f, 0.012f, 1);
         all.Add((r, a));
         var (c, h) = New(name, seed);
-        for (int k = 0; k < 3; k++) PeakParts.Hung(h, (b - a) * (0.3f + 0.23f * k), (b - a) * (0.48f + 0.23f * k), 0.7f + 0.35f * U(seed, k, 9691), k == seed % 3 ? PeakParts.Blue : k == 1 ? PeakParts.Cloth : PeakParts.Wool, seed + k);
+        for (int k = 0; k < 3; k++) CrownParts.Hung(h, (b - a) * (0.3f + 0.23f * k), (b - a) * (0.48f + 0.23f * k), 0.7f + 0.35f * U(seed, k, 9691), k == seed % 3 ? CrownParts.Brown : k == 1 ? CrownParts.Cloth : CrownParts.Wool, seed + k);
         c.soft = true;
         all.Add((c, a));
         Moves(name, "cloth", a, b, 0.3f, 1f);

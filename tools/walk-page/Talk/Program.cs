@@ -395,6 +395,7 @@ public static class Program
                 foreach (var p in hours[hour]) read.WriteLine($"{hour} {p.n} {p.kind}{(p.old ? " old" : "")}{(p.bird ? " BIRD" : "")} [{p.who.trade}] {string.Join(" | ", p.says.Select(s => lines[s.line]))} || {lines[p.leave]}");
             }
             File.WriteAllText(Path.Combine(folder, $"said-{key}.txt"), read.ToString());
+            var came = List(words, "came").Select(Line).ToArray();
             int faults = Faults(read);
             var m = voice.murmur;
             object Said(One p) => new object[] { p.n, Math.Round(Murmur.PitchOf(p.who), 1), p.leave, p.sleeps, p.says.Select(s => s.heading == -1000 ? (object)s.line : new[] { s.line, s.heading }).ToArray() };
@@ -413,6 +414,7 @@ public static class Program
                 ["murmur"] = new { m.syllable, m.spread, m.wordGap, m.sentenceGap, m.before, m.pitch, m.fall, m.question, m.loud, m.second, m.lead, m.leadGap, m.afterNumber, m.stress },
                 ["lines"] = lines, ["noon"] = hours["noon"].Select(Said).ToArray(), ["dusk"] = hours["dusk"].Select(Said).ToArray(), ["tried"] = tried,
             };
+            if (came.Length > 0) made["came"] = came;
             if (hours.ContainsKey("night")) made["night"] = hours["night"].Select(Said).ToArray();
             string text = JsonSerializer.Serialize(made, Plain);
             File.WriteAllText(Path.Combine(folder, $"talk-{key}.json"), text);

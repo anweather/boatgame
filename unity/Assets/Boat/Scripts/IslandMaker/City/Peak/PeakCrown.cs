@@ -114,7 +114,7 @@ public sealed class CrownPlan
 
 public static class PeakCrown
 {
-    public const string Key = "peak-crown", Sill = "the Sill", Needle = "the Needle", Weavers = "the Looms", Saddle = "the Saddle", Goats = "the Bells", Nets = "the Combs", Shoulder = "the Step", Crown = "the Bowl", Kites = "the Kites", Tooth = "the Far Tooth";
+    public const string Key = "peak-crown", Sill = "the Sill", Needle = "the Needle", Weavers = "the Looms", Saddle = "the Saddle", Goats = "the Byres", Nets = "the Combs", Shoulder = "the Step", Crown = "the Bowl", Kites = "the Kites", Tooth = "the Far Tooth";
     public const float SeaLevel = -2504f;
 
     static readonly Lazy<CrownPlan> plan = new(Made);
@@ -187,7 +187,7 @@ public static class PeakCrown
         Byre("the kids' byre", "goats", goats, 12.4f, 6.4f, goats.at + new Vector2(8f, 0f), 66f, 5.4f, 4.4f);
         Tower("the cheese maker's", "cheese", goats, 3.4f, 7.6f, goats.at + new Vector2(6f, 0f), 66.6f, 3.1f);
         Nest("the goat woman's", "goats", goats, 124f, 66f, 3.2f);
-        Nest("the bell maker's", "bells", goats, 345f, 70f, 3.1f);
+        Nest("the horn carver's", "horns", goats, 345f, 70f, 3.1f);
         Nest("the herd boys'", "goats", goats, 262f, 64f, 2.9f);
         Loft("the net loft", "nets", nets, 96f, 56f, 8f, 5.2f, -0.9f);
         Nest("the net mother's", "nets", nets, 158f, 56f, 3.2f);

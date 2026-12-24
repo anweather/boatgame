@@ -75,3 +75,5 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #list .past { width: auto; margin: 2px 0 0; padding: 12px 4px; font-size: 16px; color: #e9b66a; text-decoration: underline; text-underline-offset: 4px; }
 #fall { position: fixed; inset: 0; background: #cfd2d8; opacity: 0; transition: opacity 0.7s, background 0.9s; pointer-events: none; }
 #fall.on { opacity: 1; background: #16151d; }
+
+#dark{position:fixed;inset:0;background:#15181d;opacity:0;pointer-events:none}

@@ -4,8 +4,8 @@ from outfit import *
 
 SIDE = dict(l=1, r=-1)
 SHOULDERED = ('rake', 'rib', 'plank', 'paddle', 'adze', 'axe')
-PLANTED = ('stick', 'crook', 'pole', 'flag', 'cap lantern', 'ladle')
-HUNG = ('bucket', 'bone lamp', 'pearl lamp', 'bailer', 'tongs', 'brazier')
+PLANTED = ('stick', 'crook', 'pole', 'flag', 'cap lantern', 'ladle', 'wind staff')
+HUNG = ('bucket', 'lidded lamp', 'bone lamp', 'pearl lamp', 'bailer', 'tongs', 'brazier')
 
 
 def grip(f, kind):
@@ -65,6 +65,12 @@ def held_piece(f, kind, g):
         if kind == 'flag':
             V = np.array([e, e + np.array([-.02, .20, .02]) * k, e + np.array([.03, .44, -.04]) * k, e + np.array([.0, .46, -.30]) * k, e + np.array([-.03, .22, -.26]) * k, e + np.array([0, 0, -.30]) * k])
             out.append(Piece(V, np.array([(0, 1, 4), (0, 4, 5), (1, 2, 3), (1, 3, 4)]), np.array([t('yellow') * v for v in (1, .92, 1.06, .97)])))
+        if kind == 'wind staff':
+            S = e + np.array([[0, 0, -.02], [.03, .10, .02], [.05, .22, .00], [.08, .34, -.06], [.09, .44, -.15]]) * k
+            up = np.array([0, 0, .035]) * k
+            V = np.concatenate([S + up, S - up])
+            out.append(Piece(V, np.array([q for i in range(4) for q in ((i, i + 1, 6 + i), (i, 6 + i, 5 + i))]), np.repeat([t('blue') * v for v in (1.1, .92, 1.1, .92)], 2, 0)))
+            out += [line([e + np.array([np.cos(a) * .05, np.sin(a) * .05, -.10]) * k for a in np.linspace(0, 2 * np.pi, 7, endpoint=False)], .008 * k, t('rope'), 3, True)]
         if kind == 'cap lantern':
             h = e + np.array([.02, -.20, .03]) * k
             out += [line([e, e + np.array([0, -.08, .07]) * k, h], .010 * k, wood, 5), stick(h, h - [0, 0, .07 * k], .004 * k, wood * .6, 4)]
@@ -75,6 +81,10 @@ def held_piece(f, kind, g):
     elif kind == 'bucket':
         m = c - np.array([0, 0, .30]) * k
         out = [line([c + np.array([0, np.sin(a) * .13, -.22 + .21 * np.cos(a)]) * k for a in np.linspace(-1.4, 1.4, 7)], .007 * k, (.25, .24, .23), 4), lathe([(-.13 * k, .095 * k), (.10 * k, .130 * k), (.11 * k, .115 * k)], 9, [t('brown') * 1.1, (.10, .09, .085)], at=m), lathe([(-.03 * k, .118 * k), (.0, .122 * k)], 9, [(.30, .29, .28)], at=m)]
+    elif kind == 'lidded lamp':
+        m = c - np.array([0, 0, .24]) * k
+        out = [line([c + np.array([0, np.sin(a) * .07, -.09 + .085 * np.cos(a)]) * k for a in np.linspace(-1.9, 1.9, 7)], .006 * k, t('tin') * .8, 4), *lidded(m, k, t('tin'), False, 1.9)]
+        glow.append(m)
     elif kind in ('bone lamp', 'pearl lamp', 'brazier'):
         m = c - np.array([0, 0, .23]) * k
         cup = {'bone lamp': t('bone'), 'pearl lamp': t('pearl'), 'brazier': np.array([.20, .18, .18])}[kind]
@@ -291,6 +301,10 @@ def laid(f, what='stand', seed=0, smile=.25, wind=0., load=True, stool=True, loo
     items = s.dress(g, look, 'hat' in f['parts'])
     low = min(X[:, 2].min() for a, q, X, N in items if a in ('skin', 'feet', 'soles')) if what not in ('climb', 'floor') else 0
     items = [(a, q, X - [0, 0, low], N) for a, q, X, N in items]
+    for a, q, X, N in items:
+        if a == 'lamp':
+            on = np.abs(q.C - FLAME).max(1) < 1e-6
+            glow = [*glow, X[q.F[on]].reshape(-1, 3).mean(0) + [0, 0, low]]
     for q in props:
         righted(q)
         items.append(('held', q, q.V - [0, 0, low], np.repeat(group_normals(q.V, q.F, np.arange(len(q.F)))[:, None], 3, 1)))

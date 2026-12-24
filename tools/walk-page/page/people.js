@@ -3,7 +3,7 @@ import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 import { Inside } from './manners.js';
 
-const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128;
+const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128, Burning = 9;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const LeansBy = 0.13;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -115,8 +115,8 @@ export class Folk {
     const b = this.builds[build], own = b.wears, [skin, hair, upper, lower, iris, dye, crew] = wears, out = new Uint8Array(b.painted.length * 4);
     const by = { 1: [own[0], skin], 2: [own[1], hair], 3: [own[2] ?? own[6], upper ?? dye ?? crew], 4: [own[3] ?? own[6], lower ?? dye ?? crew], 5: [own[4], iris], 6: [own[6], dye ?? crew], 8: [own[6], dye ?? crew] };
     b.painted.forEach(([r, g, bl, part], i) => {
-      const c = [r, g, bl], turned = by[part];
-      for (let k = 0; k < 3; k++) out[i * 4 + k] = turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
+      const c = [r, g, bl], turned = by[part], even = wears.even && part > 2 && turned?.[0] && turned[1] ? Math.min(1.3, (r + g + bl) / Math.max(1, turned[0][0] + turned[0][1] + turned[0][2])) : 0;
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = even ? Math.min(255, turned[1][k] * even) : turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
       out[i * 4 + 3] = part;
     });
     return out;
@@ -305,7 +305,10 @@ export function faceOf(l, b, grain) {
 export class Crowd {
   constructor(gl, folk, programs) {
     Object.assign(this, { gl, folk, bones: new Float32Array(Most * folk.bones * 12), rows: new Map(), count: 0, said: new Float32Array(Most * 8) });
-    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)) };
+    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)), burns: () => linked(gl, program(gl, shaders.personBurning)) };
+    const burns = folk.builds.some((b) => b.painted.some((p) => p[3] === Burning));
+    if (burns && this.programs.burns) this.programs.burning ??= this.programs.burns();
+    this.person = burns && this.programs.burning ? 'burning' : 'person';
     this.picture = this.sheet(folk.bones * 3, Most, gl.RGBA32F, gl.FLOAT);
     this.wide = Math.max(...folk.builds.map((b) => b.painted.length));
     this.colours = this.sheet(this.wide, Most, gl.RGBA8, gl.UNSIGNED_BYTE);
@@ -429,7 +432,7 @@ export class Crowd {
   }
 
   draw(kind, all, chosen, told_, level) {
-    const gl = this.gl, s = this.programs[kind], by = new Map();
+    const gl = this.gl, s = this.programs[kind === 'person' ? this.person : kind], by = new Map();
     for (const o of this.shown ?? []) {
       if (!chosen(o)) continue;
       const key = o.f.build * 3 + (level ?? o.level);

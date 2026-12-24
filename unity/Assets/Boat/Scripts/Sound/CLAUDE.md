@@ -89,6 +89,10 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
 The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
 
+**A place that knows its wind:** `WindByShape` (plain) says from the shape round one how hard it blows there; `TownNow.air`, `over` and `from` carry it, and a town's
+sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. Only the
+walking page hands a wind over so far: `../../../../../docs/design/cities/peak/sound.md`; `core/Tests.Sound/WindByShapeTests`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

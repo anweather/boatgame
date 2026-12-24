@@ -4,9 +4,9 @@ using System.Linq;
 using UnityEngine;
 
 // The few shapes everything on the crown of the peak is made of (docs/design/studies/city-from-ground/quarters/peak-crown/kinds.md): poles, ropes and lashings, silvered boards, a round wall with its holes, a shingled cone, cloth on a line, a jar, a basket, a lamp of horn, a split-bamboo gutter; and its looks: grey-gold stone, silvered wood, undyed cloth, one deep blue.
-public static class PeakParts
+public static class CrownParts
 {
-    public const string Board = CityLooks.GreyLog, OldBoard = CityLooks.OldPlank, Timber = CityLooks.OldLog, Rock = CityLooks.CliffBare, Stone = CityLooks.Rubble, Pale = CityLooks.AshStone, Deep = CityLooks.Dulled, Plaster = CityLooks.Cob, Cloth = CityLooks.Linen, Wool = CityLooks.PaleHide, Blue = CityLooks.Indigo, Rope = CityLooks.OldRope, Cane = CityLooks.Bleached, OldCane = CityLooks.Plait, Horn = CityLooks.OilPane, Flame = CityLooks.LampFlame, Clay = CityLooks.CapFoot, Soot = CityLooks.Soot, Net = CityLooks.OldSail, Water = CityLooks.FreshWater, Turf = CityLooks.CliffTurf, Copper = CityLooks.Copper;
+    public const string Board = CityLooks.GreyLog, OldBoard = CityLooks.OldPlank, Timber = CityLooks.OldLog, Rock = CityLooks.CliffBare, Stone = CityLooks.Rubble, Pale = CityLooks.AshStone, Deep = CityLooks.Dulled, Plaster = CityLooks.Cob, Cloth = CityLooks.Linen, Wool = CityLooks.PaleHide, Blue = CityLooks.Indigo, Rope = CityLooks.OldRope, Cane = CityLooks.Bleached, OldCane = CityLooks.Plait, Horn = CityLooks.OilPane, Flame = CityLooks.LampFlame, Clay = CityLooks.CapFoot, Soot = CityLooks.Soot, Net = CityLooks.OldSail, Water = CityLooks.FreshWater, Turf = CityLooks.CliffTurf, Brown = CityLooks.Hide;
 
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * TestGround.Hash(seed * 31 + k, k * 17 + salt, salt);
 

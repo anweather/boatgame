@@ -121,6 +121,22 @@ public static class CrownRock
         return rim + lip + waist + flare + (broad - joint - bed) * Mathf.Lerp(0.25f, 1f, grown);
     }
 
+    public static float Stands(CrownPlan p, Vector2 at)
+    {
+        float high = PeakCrown.TopAt(p, at);
+        foreach (var s in p.stacks)
+        {
+            var off = at - s.at;
+            float far = off.magnitude;
+            if (far > s.round * s.stretch * 3f) continue;
+            var way = far > 1e-3f ? off / far : Vector2.up;
+            float edge = PeakCrown.TopAt(p, s.at + way * (s.Rim(way) - 0.05f));
+            for (float level = edge; level > Mathf.Max(high, Foot); level -= 1f)
+                if (SideAt(s, way, edge - level, level) >= far) high = level;
+        }
+        return Mathf.Max(high, Foot);
+    }
+
     static float Joint(float u, float apart, int seed)
     {
         float cell = Mathf.Floor(u / apart), near = float.MaxValue;

@@ -13,7 +13,7 @@ public class TownKeptTests
     static readonly Dictionary<string, float> Doors = new() { ["tundra-village"] = 0.7f, ["mountain-village"] = 0.7f, ["coastal-village"] = 0.7f, ["hulk-landing"] = 0.6f };
     static readonly string[] Quick = { "stilt-quarter", "rookery-landing", "mountain-village" };
 
-    static IEnumerable<string> Places(bool quick) => PlaceList.All.Where(p => !p.aloft).Select(p => p.key).Where(k => k != HomeVillageMade.Key && k != HomeVillageAfter.Key && k != HomeVillageAfter.EyeKey && k != StiltQuarter.LowKey && k != HulkLanding.Crest && k != HulkLanding.Trough && Quick.Contains(k) == quick);
+    static IEnumerable<string> Places(bool quick) => PlaceList.All.Where(p => !p.aloft && p.key != PeakHanging.Key).Select(p => p.key).Where(k => k != HomeVillageMade.Key && k != HomeVillageAfter.Key && k != HomeVillageAfter.EyeKey && k != StiltQuarter.LowKey && k != HulkLanding.Crest && k != HulkLanding.Trough && Quick.Contains(k) == quick);
 
     static IEnumerable<string> QuickPlaces() => Places(true);
 

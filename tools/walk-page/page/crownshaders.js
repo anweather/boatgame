@@ -1,5 +1,5 @@
 // What the graphics card is told of a place over the clouds (crown.js): the sea of cloud far below as a surface found by stepping down a ray, the bank that climbs a side of the mountain of an evening, the cloud that pours over the saddle as a body of mist stepped through, the bowl of water that mirrors, and what hangs in the wind moved corner by corner.
-import { room, shared, town } from './shaders.js';
+import { ground, room, shared, town } from './shaders.js';
 
 const kept = `
 uniform highp sampler2D puffs;
@@ -303,6 +303,14 @@ vec3 rocked(vec3 p, inout vec3 n, float far) {
   float split = side.x * noise(vec2(p.z * 0.9 + 1.7 * mid, p.y * 0.05)) + side.y * noise(vec2(p.x * 0.9 + 1.7 * mid, p.y * 0.05)), open_ = steep * smoothstep(0.055, 0.0, abs(split - 0.5)) * smoothstep(0.3, 0.55, broad + 0.3 * small_), ledge = steep * smoothstep(0.07, 0.0, abs(bed - 0.46)) * smoothstep(0.35, 0.6, mid);
   c *= 1.0 - 0.6 * max(open_ * smoothstep(0.35, 0.6, noise(p.xz * 0.11 + p.y * 0.07)), 0.4 * ledge);
   n = normalize(n + vec3(0.0, 0.35 * steep * (bed - 0.5), 0.0) * smoothstep(400.0, 60.0, far));
+  float lies = smoothstep(0.55, 0.85, n.y);
+  if (lies > 0.0 && far < 90.0) {
+    vec2 q = mat2(0.86, 0.5, -0.5, 0.86) * p.xz + 1.1 * vec2(mid, broad);
+    float along = noise(vec2(q.x * 0.24, q.y * 1.35)), over = noise(vec2(q.x * 1.05 + 7.0, q.y * 0.21)), slab = noise(floor(vec2(q.x * 0.24, q.y * 1.35) * 2.0) + 3.0), near_ = smoothstep(90.0, 25.0, far);
+    float crack = max(smoothstep(0.045, 0.0, abs(along - 0.5)), 0.75 * smoothstep(0.035, 0.0, abs(over - 0.5)));
+    c *= 1.0 + lies * near_ * (0.22 * (slab - 0.5) - 0.55 * crack);
+    c = mix(c, vec3(0.3, 0.31, 0.26), lies * near_ * 0.5 * smoothstep(0.66, 0.74, noise(p.xz * 1.9 + 21.0)));
+  }
   float pebble = (1.0 - steep) * smoothstep(0.62, 0.7, noise(p.xz * 3.1)) * smoothstep(60.0, 20.0, far);
   c = mix(c, c * (0.6 + 0.9 * noise(p.xz * 0.9 + 3.0)), pebble);
   float roughFar = grained(p * 0.21, n, far * 0.21, 60.0), roughNear = grained(p, n, far, 42.9);
@@ -311,6 +319,8 @@ vec3 rocked(vec3 p, inout vec3 n, float far) {
 `;
 const rockIn = (frag) => frag.replace('void main() {', `${rock}void main() {`).replace('if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 46.0);', 'if (nightly.a > 1.5) skin.rgb = rocked(at, n, distance(at, eye));\n  else if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 42.0);');
 export const stone = { vert: town.vert, frag: rockIn(town.frag) };
+const [head, rest] = ground.frag.split('  float bare = ');
+export const topped = { vert: ground.vert, frag: `${head.replace('void main() {', `${rock}void main() {`)}  own.rgb = rocked(at, n, far);${rest.slice(rest.indexOf('own.rgb = pow(') + 47)}` };
 export const inside = { vert: room.vert, frag: room.frag.replace('bounces > 0.0 ? 0.5 : 0.0', '0.6') };
 
 export const hangs = {

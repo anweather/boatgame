@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -12,7 +13,7 @@ public sealed class PeakDrawn : ITestGround
         {
             people = () => PeakCrown.Plan.houses.Sum(h => h.people),
             folk = PeakFolk.At,
-            glows = new PlaceGlow[] { new(PeakParts.Horn, 0.5f), new(PeakParts.Flame, 1.1f, burns: true) },
+            glows = new PlaceGlow[] { new(CrownParts.Horn, 0.5f), new(CrownParts.Flame, 1.1f, burns: true) },
             heights = () => Walked(),
             stirs = () =>
             {
@@ -38,6 +39,8 @@ public sealed class PeakDrawn : ITestGround
         foreach (var s in p.stairs) yield return (s.name, Enumerable.Range(0, 97).Select(k => s.At(k / 96f)).ToArray(), s.wide * 0.5f);
     }
 
+    static readonly ConcurrentDictionary<(int, int), float> stands = new();
+
     const float Nowhere = -64f, Span = 600f, Grain = 0.5f;
 
     static readonly Lazy<float[]> grid = new(() =>
@@ -55,6 +58,7 @@ public sealed class PeakDrawn : ITestGround
     public string Key => PeakCrown.Key;
     public float Size => Span;
     public float Water => -60f;
+    public float Stands(float x, float z) => stands.GetOrAdd((Mathf.RoundToInt(x * 0.5f), Mathf.RoundToInt(z * 0.5f)), at => CrownRock.Stands(PeakCrown.Plan, new Vector2(at.Item1 * 2f, at.Item2 * 2f)));
     public float WaterAt(float x, float z) => float.NegativeInfinity;
     public float Folded(float v) => v;
     public float Height(float x, float z)

@@ -8,29 +8,7 @@ using UnityEngine;
 // The worn gorge of an island (LandPlan/Gorge) told for the walk page (page/gorge.js): its rock and the island's broken cliffs a chunk at a time at the finenesses a walker meets, the turf on its rims, its water, falls and spray, what people made there, how high its water stands and where the ground leaves off. Every place in the told island's metres. A chunk's corners go as steps from its own corner, each number as how far it lies from the one before, the halves apart, so that gzip finds what repeats.
 public static class GorgeTold
 {
-    const float NearWay = 11f, NearPool = 12f, Plain = 120f, Steps = 64f;
-
-    sealed class Packed
-    {
-        public readonly List<object> chunks = new();
-        public readonly MemoryStream heads = new();
-        public readonly MemoryStream[] at = Six(), way = Three(), look = Four();
-        public int corners, faces;
-
-        static MemoryStream[] Many(int n) => Enumerable.Range(0, n).Select(_ => new MemoryStream()).ToArray();
-        static MemoryStream[] Six() => Many(6);
-        static MemoryStream[] Three() => Many(3);
-        static MemoryStream[] Four() => Many(5);
-
-        public byte[] Joined() => at.Concat(way).Concat(look).Append(heads).SelectMany(m => m.ToArray()).ToArray();
-    }
-
-    struct Corner
-    {
-        public Vector3 at;
-        public Vector3 way;
-        public byte r, g, b, a, kind;
-    }
+    const float NearWay = 11f, NearPool = 12f, Plain = 120f;
 
     public static float Turfed(GorgeRock rock, Vector2 p)
     {
@@ -51,53 +29,6 @@ public static class GorgeTold
     static float[] P(Vector3 v) => new[] { R(v.x), R(v.y), R(v.z) };
 
     static float[] P(Vector4 v) => new[] { v.x, v.y, v.z };
-
-    static void Add(Packed into, CliffKey key, List<Corner> corners, List<int> tris, Vector3 shift)
-    {
-        float unit = key.Cell / Steps;
-        var from = key.Lo - Vector3.one * (key.Cell * 40f);
-        var place = Enumerable.Repeat(-1, corners.Count).ToArray();
-        int told = 0;
-        var was = new int[3];
-        var last = new int[8];
-        Vector3 lo = Vector3.one * 1e9f, hi = Vector3.one * -1e9f;
-        void Signed(Stream low, Stream high, int d)
-        {
-            uint z = (uint)((d << 1) ^ (d >> 31));
-            low.WriteByte((byte)z);
-            high?.WriteByte((byte)(z >> 8));
-        }
-        foreach (int t in tris)
-        {
-            int back = place[t] < 0 ? 0 : told - place[t];
-            for (uint v = (uint)back; ; v >>= 7)
-            {
-                into.heads.WriteByte((byte)(v & 127 | (v > 127 ? 128u : 0u)));
-                if (v <= 127) break;
-            }
-            if (back > 0) continue;
-            place[t] = told++;
-            var c = corners[t];
-            lo = Vector3.Min(lo, c.at);
-            hi = Vector3.Max(hi, c.at);
-            for (int k = 0; k < 3; k++)
-            {
-                int v = Mathf.Clamp(Mathf.RoundToInt((c.at[k] - from[k]) / unit), 0, 65535);
-                Signed(into.at[k], into.at[k + 3], v - was[k]);
-                was[k] = v;
-            }
-            var own = new[] { Mathf.RoundToInt(c.way.x * 63f), Mathf.RoundToInt(c.way.y * 63f), Mathf.RoundToInt(c.way.z * 63f), c.r >> 2, c.g >> 2, c.b >> 2, c.a >> 2, c.kind };
-            for (int k = 0; k < 8; k++)
-            {
-                Signed(k < 3 ? into.way[k] : into.look[k - 3], null, own[k] - last[k]);
-                last[k] = own[k];
-            }
-        }
-        if (told == 0) return;
-        into.chunks.Add(new { key.level, at = new[] { key.x, key.y, key.z }, from = P(from + shift), unit, corners = told, tris = tris.Count / 3, lo = P(lo + shift), hi = P(hi + shift) });
-        into.corners += told;
-        into.faces += tris.Count / 3;
-    }
 
     public static void Write(string folder, RaisedIsland island, Vector3 shift, float size, Func<Vector2, (Color colour, float grass)> ground)
     {
@@ -126,13 +57,13 @@ public static class GorgeTold
             foreach (var p in walked) best = Mathf.Min(best, key.Away(p));
             return best;
         }
-        var packs = Enumerable.Range(0, 4).Select(_ => new Packed()).ToArray();
+        var packs = Enumerable.Range(0, 4).Select(_ => new RockPacked()).ToArray();
         for (int level = 0; level < 4; level++)
         {
             var keys = whole.Chunks.At(level).Where(k => level == 0 || level == 1 && Off(k.Coarser) < 330f || level > 1 && ( (level == 2 ? Off(k.Coarser) < Plain && rock.ByHole(k.Coarser.Lo, k.Coarser.Lo + Vector3.one * k.Coarser.Size) : Off(k.Coarser) < NearWay))).ToArray();
-            var done = new (List<Corner> corners, List<int> tris)[keys.Length];
+            var done = new (List<RockCorner> corners, List<int> tris)[keys.Length];
             LowWork.For(0, keys.Length, i => done[i] = Of(island, whole, keys[i], ground));
-            for (int i = 0; i < keys.Length; i++) Add(packs[level], keys[i], done[i].corners, done[i].tris, shift);
+            for (int i = 0; i < keys.Length; i++) packs[level].Add(keys[i].Lo, keys[i].Cell, keys[i].level, new[] { keys[i].x, keys[i].y, keys[i].z }, done[i].corners, done[i].tris, shift);
             File.WriteAllBytes(Path.Combine(folder, $"gorge-rock-{level}.bin"), packs[level].Joined());
             Console.WriteLine($"gorge: level {level}: {packs[level].chunks.Count} of {whole.Chunks.At(level).Count} chunks, {packs[level].corners} corners, {packs[level].faces} faces");
         }
@@ -184,14 +115,14 @@ public static class GorgeTold
         Console.WriteLine($"gorge: {line.Length} m from lip to sea, bridge {bridge.length:0.0} m, {things.shape.tris.Count / 3} faces of things, {water.stream.tris.Count / 3} of stream, {water.mist.tris.Count / 6} puffs");
     }
 
-    static (List<Corner>, List<int>) Of(RaisedIsland island, IBrokenRock whole, CliffKey key, Func<Vector2, (Color colour, float grass)> ground)
+    static (List<RockCorner>, List<int>) Of(RaisedIsland island, IBrokenRock whole, CliffKey key, Func<Vector2, (Color colour, float grass)> ground)
     {
         BrokenCliffsStep.Work(island.plan, whole, key, out var piece);
-        var corners = new List<Corner>();
+        var corners = new List<RockCorner>();
         foreach (var c in piece.rock.corners)
         {
             var way = new Vector3(c.way.r - 127.5f, c.way.g - 127.5f, c.way.b - 127.5f).normalized;
-            corners.Add(new Corner { at = c.at, way = way, r = c.look.r, g = c.look.g, b = c.look.b, a = c.look.a, kind = (byte)(c.way.a < 128 ? 1 : 0) });
+            corners.Add(new RockCorner { at = c.at, way = way, r = c.look.r, g = c.look.g, b = c.look.b, a = c.look.a, kind = (byte)(c.way.a < 128 ? 1 : 0) });
         }
         var tris = new List<int>(piece.rock.tris);
         int first = corners.Count;
@@ -199,7 +130,7 @@ public static class GorgeTold
         {
             var way = new Vector3(c.way.r - 127.5f, c.way.g - 127.5f, c.way.b - 127.5f).normalized;
             var own = ground(new Vector2(c.at.x, c.at.z)).colour;
-            corners.Add(new Corner { at = c.at, way = way, r = B(own.r), g = B(own.g), b = B(own.b), a = c.look.a, kind = 2 });
+            corners.Add(new RockCorner { at = c.at, way = way, r = B(own.r), g = B(own.g), b = B(own.b), a = c.look.a, kind = 2 });
         }
         tris.AddRange(piece.ground.tris.Select(t => first + t));
         return (corners, tris);

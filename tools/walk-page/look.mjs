@@ -1,4 +1,4 @@
-// Looks at the made page (make.mjs) through a real browser: serves the folder, opens a place in headless Chromium with a software WebGL2, and takes the place's own views (its study's views.json) in their lights, each beside the kept picture of the same view when there is one. Usage: node tools/walk-page/look.mjs <key> <folder> [--only landing-low,market-dusk] [--size 1280x720] [--out made page's folder] [--plain (ours alone)] [--list a list of places of its own] [--start (where one begins, as the page itself shows it)].
+// Looks at the made page (make.mjs) through a real browser: serves the folder, opens a place in headless Chromium with a software WebGL2, and takes the place's own views (its study's views.json) in their lights, each beside the kept picture of the same view when there is one. Usage: node tools/walk-page/look.mjs <key> <folder> [--only landing-low,market-dusk] [--size 1280x720] [--out made page's folder] [--plain (ours alone)] [--start (where one begins, as the page itself shows it)].
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -38,8 +38,8 @@ export async function opened(folder, key, { size = [1280, 720], phone = false, s
 
 async function main() {
   const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`) && args.splice(args.indexOf(`--${n}`), 1).length > 0, taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined);
-  const plain = flag('plain'), start = flag('start'), list = taken('list') ?? 'places.json', only = taken('only')?.split(','), size = (taken('size') ?? '1280x720').split('x').map(Number), out = resolve(taken('out') ?? join(here, 'out')), [key, folder] = args;
-  const place = JSON.parse(readFileSync(resolve(here, list), 'utf8')).places.find((p) => p.key === key), views = JSON.parse(readFileSync(join(root, place.views), 'utf8')), kept = join(root, dirname(place.views));
+  const plain = flag('plain'), start = flag('start'), only = taken('only')?.split(','), size = (taken('size') ?? '1280x720').split('x').map(Number), out = resolve(taken('out') ?? join(here, 'out')), [key, folder] = args;
+  const place = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.find((p) => p.key === key), views = JSON.parse(readFileSync(join(root, place.views), 'utf8')), kept = join(root, dirname(place.views));
   mkdirSync(folder, { recursive: true });
   const { page, said, close } = await opened(out, key, { size, phone: size[0] < 600 });
   if (said.length) console.log(`look: ${said.join('\n').slice(0, 3000)}`);

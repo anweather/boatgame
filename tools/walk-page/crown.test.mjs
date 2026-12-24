@@ -1,4 +1,4 @@
-// The crown of the peak walked by the page's own body on what is drawn: over every bridge, up both stairs, along every street, in at every door and up every tower's stair, over in the ferry chair and down in a fall that ends well. Left out where that page is not made (make.mjs --list places-peak-crown.json).
+// The crown of the peak walked by the page's own body on what is drawn: over every bridge, up both stairs, along every street, in at every door and up every tower's stair, over in the ferry chair and down in a fall that ends well. Left out where that page is not made (make.mjs).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
