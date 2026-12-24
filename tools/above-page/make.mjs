@@ -96,8 +96,9 @@ if (taken('publish')) {
   const work = mkdtempSync(join(tmpdir(), 'above-page-')), own = (a) => execFileSync('git', ['--git-dir', join(root, '.git'), '--work-tree', out, ...a], { cwd: out, encoding: 'utf8', maxBuffer: 1e9, env: { ...process.env, GIT_INDEX_FILE: join(work, 'index') } }).trim();
   own(['add', '-A', '-f', '.']);
   writeFileSync(join(work, 'message'), `${taken('publish')}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n`);
-  const commit = own(['commit-tree', own(['write-tree']), '-F', join(work, 'message')]);
+  git(['fetch', '-q', 'origin', `+refs/heads/${Branch}:refs/remotes/origin/${Branch}`]);
+  const commit = own(['commit-tree', own(['write-tree']), '-p', `origin/${Branch}`, '-F', join(work, 'message')]);
   console.log(`above-page: ${commit}`);
-  if (!args.includes('--dry')) console.log(own(['push', '--force', 'origin', `${commit}:refs/heads/${Branch}`]));
+  if (!args.includes('--dry')) console.log(own(['push', 'origin', `${commit}:refs/heads/${Branch}`]));
   rmSync(work, { recursive: true });
 }
