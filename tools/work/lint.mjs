@@ -30,6 +30,9 @@ import { modeFor, branchOf, split as splitFindings, readKnown, knownText as stru
 import { readList as readSwitchList } from './rules/switches.mjs';
 import { coreFiles, ProjectFile as coreProjectFile } from './core-share.mjs';
 import { measure as coreShares, readKept as readCoreShares, shareFindings as coreShareFindings, KeptFile as coreShareFile } from './core-share.mjs';
+import { CannotFile, CrossesFile, NotYetFile, crossingFindings } from './rules/crossing.mjs';
+import { Fails as decidingFails, decidingFindings, saidOf as decidingSaid, splitComponents, watched as mayDecide } from './rules/deciding.mjs';
+import { KeptFile as browserKeptFile, fallen as browserFallen, readKept as readBrowserKept, rowsOf as browserRows } from './browser-first.mjs';
 
 export { blanked };
 
@@ -91,6 +94,13 @@ Rules:
   core share   each module's share of C# lines (outside tests and Editor folders) that the plain-C# core compiles
                (core/World/World.csproj), measured by tools/work/core-share.mjs, falls below its number in
                tools/work/core-share.txt (R47): an error; the numbers may only rise (--write there keeps a rise)
+  crossing     every plain file (core/World compiles it) is on one list of tools/crossing/ (tools/work/rules/crossing.mjs): a new one on
+               crosses.txt (it runs in the browser: node tools/crossing/crossing.mjs --add <file>) or on cannot.txt with its reason
+  browser      each module's share of its plain lines that run in the browser (tools/work/browser-first.mjs) falls below its number in
+               tools/work/browser-first.txt: an error; the numbers may only rise
+  deciding     what a change adds to a component (tools/work/rules/deciding.mjs): over two numbers a designer would turn, a MoveTowards
+               or SmoothDamp of its own, over nine choices by a number in what runs every frame: it belongs in a plain rule, seen on
+               the page (node tools/make/new-rule.mjs); a warning until Fails there is true
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -280,6 +290,10 @@ function readOr(path, fallback = '') {
   try { return staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8'); } catch { return fallback; }
 }
 
+function textAt(from, path) {
+  try { return execFileSync('git', ['-C', root, 'show', `${from}:${path}`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+}
+
 function linesAt(from, path) {
   try { return lineCount(git('show', `${from}:${path}`)); } catch { return null; }
 }
@@ -370,6 +384,18 @@ function main() {
   errors.push(...shareFound.errors);
   for (const n of shareFound.notes) console.log('note: ' + n);
   console.log(`the modules' shares in the plain-C# core (tools/work/core-share.mjs, R47): ${shareRows.length} modules, ${shareFound.errors.length} below their kept number in ${coreShareFile}`);
+  const plainFiles = coreFiles(readOr(coreProjectFile), [...texts.keys()].filter((p) => p.startsWith(scripts) && p.endsWith('.cs')));
+  const crossing = crossingFindings(plainFiles, { crosses: readOr(CrossesFile), cannot: readOr(CannotFile), notYet: readOr(NotYetFile) });
+  errors.push(...crossing.errors);
+  console.log(`the plain files that run in the browser (tools/crossing/crossing.mjs): ${crossing.crosses}; ${crossing.cannot} cannot, ${crossing.notYet} do not yet; ${crossing.errors.length} error(s)`);
+  const browser = browserFallen(browserRows(new Map([...texts].filter(([p]) => p.startsWith(scripts) && p.endsWith('.cs'))), plainFiles, readOr(CrossesFile), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')), readBrowserKept(readOr(browserKeptFile)));
+  errors.push(...browser.errors);
+  for (const n of browser.notes) console.log('note: ' + n);
+  console.log(`the modules' plain lines that run in the browser (tools/work/browser-first.mjs): ${browser.errors.length} module(s) below their kept number in ${browserKeptFile}`);
+  const deciding = decidingFindings([...changed].filter(([p]) => mayDecide(p) && texts.has(p)).map(([path, added]) => ({ path, added, text: texts.get(path), before: () => (added === 'all' ? '' : textAt(from, path)) })), splitComponents([...texts].filter(([p]) => mayDecide(p)).map(([, t]) => t)));
+  if (decidingFails) errors.push(...deciding.map(decidingSaid));
+  else for (const f of deciding) console.log('warning: ' + decidingSaid(f));
+  console.log(`what this change decides in a component (tools/work/rules/deciding.mjs): ${deciding.length}, ${decidingFails ? 'errors' : 'warnings for now'}`);
   const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))));
   errors.push(...sealed.errors);
   console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);

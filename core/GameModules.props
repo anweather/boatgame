@@ -58,6 +58,7 @@
     <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/LadderPace.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
@@ -75,6 +76,7 @@
     <GameModuleFile Include="$(Game)World/SameWorld.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SeatStone.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/SeatsLaid.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
@@ -575,6 +577,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGroundScatter.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ValleyEarthwork.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/VillageSeats.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WaysThroughWalls.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeBroken.cs"           Module="islandmaker" />
@@ -1178,6 +1181,7 @@
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/CayCamp.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/CayLaid.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/CaySeats.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayShore.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayTerns.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayWreck.cs"                                     Module="land" />
@@ -1474,7 +1478,10 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunWheel.cs"           Module="player" />
     <GameModuleFile Include="$(Game)Play/AboardSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ArmsAndLegs.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyFelt.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyNumbers.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/BodyPose.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyState.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />
@@ -1494,6 +1501,15 @@
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnDeck.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnDive.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnFall.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnHang.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnRest.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnRungs.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnSwim.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnWalk.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/PlayerFigures.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                   Module="player" />
@@ -1504,12 +1520,17 @@
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitAsked.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitTogether.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitWords.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/SittingAsks.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/StormArrivalLog.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/StormOnFoot.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/ThirdPerson.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/TownStride.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/TrailedLinePlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Asks/Drawn/HoardPlaces.cs"                            Module="trade" />
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />

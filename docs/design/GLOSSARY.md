@@ -2168,6 +2168,12 @@ and the sailing word follows once in brackets.
 : The giant bird's shadow coming in from the sea, over an island's top and out again (K43). The hush is its sign: the
   island's birds fall silent, then lie flat where they are until it has gone.
 
+**Sitting together** (`-sit-together`, #1667)
+: Everybody in the crew sits, wherever each one is, and time runs by for all of them. Sitting still (or lying back) is **asking**
+  for it; one who looks about has not asked. With a boat of theirs under way it is hurrying a passage, with none it is passing
+  time. Whoever is on their feet is asked once, at the foot of the picture. A **landfall** is land that comes within a
+  kilometre: it ends the hurry once, and sitting down again goes on, slower.
+
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
   `PassingTime`), the world's time (the day, the weather, the village's work, the living things) eases up over
@@ -3237,3 +3243,6 @@ and the sailing word follows once in brackets.
   lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
   the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
   and old sail.
+- **One's own body, its felt numbers** (`-one-body`, off by default): how the player's own body walks, jumps, climbs, swims, dives, rests and hangs
+  on, by one rule in the game and on the walking page (`Play/OwnWalk` and its kin). `BodyNumbers` are the game's as they are, `BodyFelt` those felt out
+  by walking with them. A **late jump** is one asked for a moment past the edge, an **early** one a moment before landing.

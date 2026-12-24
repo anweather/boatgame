@@ -22,6 +22,7 @@ public class NetSailor : NetworkBehaviour, IMate
     Transform chartShown;
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> voyage = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> climb = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> sandHands = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<int> sandShut = new(0, NetworkVariableReadPermission.Everyone, Mine);
@@ -119,6 +120,7 @@ public class NetSailor : NetworkBehaviour, IMate
     public float LookYaw => look.Value.x;
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
     public Rest.Pose Pose => Rest.PoseOf(Mathf.RoundToInt(rest.Value.x));
+    public Vector4 VoyageTold => voyage.Value;
     public int RestCode => Mathf.RoundToInt(rest.Value.x);
     public bool OnEdge => Rest.EdgeOf(Mathf.RoundToInt(rest.Value.x));
     public float High => Rest.High(Pose);
@@ -353,8 +355,13 @@ public class NetSailor : NetworkBehaviour, IMate
         }
         var c = boat != null && s.OnALadder ? new Vector2(s.Climbing + 1, s.ClimbedTo) : Vector2.zero;
         if ((c - climb.Value).sqrMagnitude > 1e-6f) climb.Value = c;
-        var r = new Vector2(Rest.Code(s.Pose, s.OnEdge), s.BodyYaw);
+        var r = new Vector2(SittingTogether.Code(Rest.Code(s.Pose, s.OnEdge)), s.BodyYaw);
         if ((r - rest.Value).sqrMagnitude > 1e-4f) rest.Value = r;
+        if (SittingTogether.On)
+        {
+            var v = SittingTogether.Voyage.Packed();
+            if ((v - voyage.Value).sqrMagnitude > 1e-4f) voyage.Value = v;
+        }
         int h = 0;
         for (int i = 0; i < 2; i++)
         {

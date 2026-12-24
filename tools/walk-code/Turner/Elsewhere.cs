@@ -52,7 +52,9 @@ public sealed partial class Writer
         var after = new List<string>();
         if (m.MethodKind == MethodKind.DelegateInvoke) return After($"{Expression(i.Instance)}({Given(i, m, after)})", after, m.ReturnType);
         if (m.MethodKind == MethodKind.LocalFunction) return After($"{Local(m.Name)}({Given(i, m, after)})", after, m.ReturnType);
+        if (Reached.Queue(m)) return m.Name == "For" ? $"$turns({Given(i, m, after)})" : m.Name == "Run" ? $"$ran({Given(i, m, after)})" : Say(i, m.ToDisplayString());
         if (!Reached.Ours(m)) return Known(i, m);
+        if (i.Instance?.Type is ITypeParameterSymbol && !Plain(i.Instance.Type)) return Say(i, "a value of a generic asked by what it promises");
         string given = Given(i, m, after);
         if (m.IsStatic) return After($"{MethodName(m)}({given})", after, m.ReturnType);
         bool up = m.MethodKind == MethodKind.Constructor && !Same(m.ContainingType, i.Instance?.Type) || i.Instance?.Syntax is Microsoft.CodeAnalysis.CSharp.Syntax.BaseExpressionSyntax;
@@ -64,12 +66,13 @@ public sealed partial class Writer
         string type = c.Type.OriginalDefinition.ToDisplayString(), made0;
         var given = c.Arguments.Select(a => Ordinal(a.Value) ? "null" : Value(a.Value, null)).ToArray();
         if (Reached.Ours(c.Type))
-            made0 = $"new {TypeName((INamedTypeSymbol)c.Type)}(){(c.Constructor is { IsImplicitlyDeclared: false } own ? $".{MethodName(own)}({string.Join(", ", given)})" : "")}";
+            made0 = $"new {TypeName((INamedTypeSymbol)c.Type)}(){((c.Constructor is { IsImplicitlyDeclared: false } said ? said : Reached.Begins((INamedTypeSymbol)c.Type)) is { } own ? $".{MethodName(own)}({string.Join(", ", given)})" : "")}";
         else if (type == "System.Collections.Generic.List<T>" && (given.Length == 0 || c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_Int32)) made0 = "[]";
         else if (type == "System.Collections.Generic.List<T>" && given.Length == 1 && Whose(Plainly(c.Arguments[0].Value).Type) is "List" or "Array") made0 = $"{given[0]}.slice(){(Plain(((INamedTypeSymbol)c.Type).TypeArguments[0]) ? "" : ".map($copy)")}";
         else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
         else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
+        else if (c.Type.SpecialType == SpecialType.System_Object) made0 = "{}";
         else if (type == "string" && c.Arguments.Length == 1 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$text({given[0]})";
         else return Say(c, $"new {c.Constructor?.ToDisplayString() ?? type}");
         if (c.Initializer == null) return made0;
@@ -91,7 +94,7 @@ public sealed partial class Writer
         return Plainly(o) is IPropertyReferenceOperation p && p.Property.ToDisplayString() == "System.StringComparer.Ordinal";
     }
 
-    static bool KeyFine(INamedTypeSymbol t) => t.TypeArguments[0] is var k && (Plain(k) && !NotHeld(k) && Kind(k) is not (SpecialType.System_Single or SpecialType.System_Double) && !(k.IsReferenceType && k.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride) && k.SpecialType != SpecialType.System_String));
+    static bool KeyFine(INamedTypeSymbol t) => Generics.All(t.TypeArguments[0], k => Plain(k) && !NotHeld(k) && Kind(k) is not (SpecialType.System_Single or SpecialType.System_Double) && !(k.IsReferenceType && k.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride) && k.SpecialType != SpecialType.System_String));
 
     static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol ? "Array" : t.OriginalDefinition.ToDisplayString() switch
     {
@@ -105,9 +108,10 @@ public sealed partial class Writer
 
     string Property(IPropertyReferenceOperation p)
     {
+        if (Reached.Queue(p.Property)) return Say(p, p.Property.ToDisplayString());
         if (!Reached.Ours(p.Property)) return ReadElsewhere(p);
         if (p.Property.IsIndexer) return $"{Expression(p.Instance)}.{MethodName(p.Property.GetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))})";
-        if (!p.Property.IsStatic) return $"{Expression(p.Instance)}.{p.Property.Name}";
+        if (!p.Property.IsStatic) return $"{(p.Instance.Syntax is Microsoft.CodeAnalysis.CSharp.Syntax.BaseExpressionSyntax && !Reached.Auto(p.Property) ? "super" : Expression(p.Instance))}.{p.Property.Name}";
         return Reached.Auto(p.Property) ? StaticField(p.Property) : $"{MethodName(p.Property.GetMethod)}()";
     }
 
@@ -127,6 +131,9 @@ public sealed partial class Writer
             ("Dictionary", "Values") => $"{at}.values()",
             ("Dictionary", "Keys") => $"{at}.keys()",
             ("Pair", "Key" or "Value") => $"{at}.{p.Property.Name}",
+            ("System.Threading.Tasks.Task<TResult>", "Result") => $"$result({at})",
+            ("System.Threading.Tasks.Task<TResult>" or "System.Threading.Tasks.Task", "IsCompleted") => $"$val({at}).done",
+            ("System.Threading.Tasks.Task<TResult>" or "System.Threading.Tasks.Task", "IsFaulted") => $"$val({at}).wrong",
             _ => Say(p, p.Property.ToDisplayString()),
         };
     }
@@ -155,6 +162,8 @@ public sealed partial class Writer
             if (call == null) return Say(i, m.ToDisplayString());
             return m.ContainingType.Name == "MathF" ? $"$f({call})" : call;
         }
+        if (whose == "System.Threading.Tasks.Task" && name == "Run" && i.Arguments.Length == 1 && !(m.TypeArguments.Length == 0 && m.Parameters[0].Type.Name == "Func") && !m.TypeArguments.Any(t => t.Name == "Task")) return $"$ran({Value(i.Arguments[0].Value, null)})";
+        if (whose == "System.Threading.Tasks.Task" && name == "Wait" && i.Arguments.Length == 0) return $"$result({Expression(i.Instance)})";
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
@@ -213,12 +222,14 @@ public sealed partial class Writer
 
     string OfMany(IInvocationOperation i, IMethodSymbol m, bool array)
     {
+        if (m.Name == "Empty") return "[]";
+        if (i.Arguments.Length == 0) return Say(i, m.ToDisplayString());
         var given = i.Arguments.Select(a => a.Value).ToArray();
         var of = Of(given[0]);
         if (of == null && m.Name != "Resize") return Say(i, m.ToDisplayString());
         string Said(int k) => Value(given[k], null);
         string None() => $"() => {Default(of, i.Syntax)}";
-        bool shares = of != null && !Plain(of), exact = of != null && Plain(of) && Kind(of) is not (SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal);
+        bool shares = of != null && !Plain(of), exact = of != null && Plain(of) && Generics.All(of, t => Kind(t) is not (SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal));
         if (array)
             switch (m.Name, given.Length)
             {

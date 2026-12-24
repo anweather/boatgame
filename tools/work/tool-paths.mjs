@@ -1,4 +1,4 @@
-// The tools' paths named in the repository's live files (T76): every `tools/...` named in the code, the CLAUDE.md files, the docs and the skills is a file or folder that is there. The history (the studies, the playtests, the reports; the backlog's files before T72) keeps the paths of its day and is not read. Named and not there on purpose: the 5e game's own (elsewhere), and the tools gone that old comments and the lint hook's fallback for an old checkout still name (gone).
+// The tools' paths named in the repository's live files (T76): every `tools/...` named in the code, the CLAUDE.md files, the docs and the skills is a file or folder that is there. The history (the studies, the playtests, the reports; the backlog's files before T72) keeps the paths of its day and is not read. Named and not there on purpose: the 5e game's own, and the files the browser-first skill gives any new game (elsewhere), and the tools gone that old comments and the lint hook's fallback for an old checkout still name (gone).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { folder as valleyIsle } from '../make/valley-isle.mjs';
 const vendored = (f) => (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
 
 export const made = ['tools/atlas/out', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs', 'tools/sky-bench/build', 'tools/sea-bench/build', 'tools/ashore-bench/build', 'tools/walk-page/out'];
-export const elsewhere = ['tools/workers/', 'tools/probe.sh'];
+export const elsewhere = ['tools/workers/', 'tools/probe.sh', 'tools/new-thing.mjs', 'tools/score.mjs', 'tools/check.mjs'];
 export const gone = ['tools/tour.sh', 'tools/cost.sh', 'tools/sky.sh', 'tools/lint.mjs'];
 const history = /^(docs\/backlog\/[A-Z]+[0-9]+-[^/]*\.md$|docs\/backlog\/LOG\.md|docs\/backlog\/tasks\.json|docs\/BACKLOG\.md|docs\/design\/studies\/|docs\/play\/|docs\/design\/reports\/|docs\/design\/research_notes\/|docs\/work\/kickoff\.md|docs\/backlog\/pictures\/|docs\/backlog\/issues\.json)/;
 const readable = /\.(mjs|js|cs|md|txt|py|sh|json|html|compute|hlsl|shader|ps1|csproj|runsettings)$|(^|\/)\.gitignore$/i;

@@ -20,7 +20,7 @@ public static class SurfHeard
 
     public const float Steady = 0.47f;
 
-    public static float Heard(float crash) => NewSounds.Recorded ? Steady : Loud(crash);
+    public static float Heard(float crash, bool recorded) => recorded ? Steady : Loud(crash);
 
     public const float RunRise = 0.06f, RunFade = 0.25f, RunGone = 0.62f, DrawAt = 0.74f, DrawWide = 0.08f, DrawShare = 0.6f, DrawPitch = 0.7f, RunLevel = 0.45f;
 
@@ -40,7 +40,7 @@ public static class SurfHeard
         return DrawShare * Mathf.Exp(-d * d);
     }
 
-    public static float RunLoud(float behind) => NewSounds.On ? RunLevel * (Run(behind) + Draw(behind)) : 0f;
+    public static float RunLoud(float behind, bool on) => on ? RunLevel * (Run(behind) + Draw(behind)) : 0f;
 
     public static float RunPitch(float behind)
     {

@@ -224,6 +224,7 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 - The great storm's hour (`-song-in-pieces`): once a crew has the lines that say where to sail and has stood at the Evening Door, or has the whole song and has been home with it, the storm is given to the
   weather that night. No round of two hours gets there. With `-storm-over-home` the village is then broken as above, and with `-everybody-aboard` the voyage begins of itself once it is past: the Debug page's rows show each by itself.
 - The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
+- (`-sit-together` is to be looked at: `docs/research/experiments/1667-sit-together/README.md` has the two players' round.)
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
 - Those two switches are not in `-all-new`, so its line in the log does not claim them.
 

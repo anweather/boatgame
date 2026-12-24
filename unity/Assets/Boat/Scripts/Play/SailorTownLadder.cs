@@ -14,7 +14,7 @@ public partial class Sailor
     bool UpALadder(Vector2 move, Vector3 step, float dt)
     {
         if (TownWalk.Ladders == null && !OnATownLadder) return false;
-        ladder ??= new LadderWalk();
+        ladder ??= new LadderWalk { pace = OneBody.Ladders(Felt) };
         if (!ladder.Climbing)
         {
             if (InAir || !ladder.Takes(TownWalk.LaddersNear(at), at, step, HandsFull, dt)) return false;
@@ -42,7 +42,16 @@ public partial class Sailor
     {
         townPlaces.Clear();
         if (TownWalk.Rests == null || !TownWalk.At(near)) return townPlaces;
-        foreach (var r in TownWalk.Rests(near)) townPlaces.Add(new RestingPlaces.Place(r.lying ? RestingPlaces.Kind.Bed : RestingPlaces.Kind.Bench, r.at, r.facing, r.lying ? Rest.Pose.Lying : Rest.Pose.Sitting, r.takes));
+        foreach (var r in TownWalk.Rests(near)) townPlaces.Add(SeatOf(r.at, r.facing, r.lying, r.takes));
+        return townPlaces;
+    }
+
+    static RestingPlaces.Place SeatOf(Vector3 at, float facing, bool lying, int takes) => new(lying ? RestingPlaces.Kind.Bed : RestingPlaces.Kind.Bench, at, facing, lying ? Rest.Pose.Lying : Rest.Pose.Sitting, takes);
+
+    IReadOnlyList<RestingPlaces.Place> LaidPlaces(Vector3 near)
+    {
+        townPlaces.Clear();
+        foreach (var r in SeatsLaid.Near(near)) townPlaces.Add(SeatOf(r.at, r.facing, r.lying, r.takes));
         return townPlaces;
     }
 }

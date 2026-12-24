@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>tried</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436;MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/World/World.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+    <Compile Include="../../walk-code/Turner/*.cs" Exclude="../../walk-code/Turner/Program.cs" Link="Turner/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../walk-code/Turner/runtime.js" LogicalName="runtime.js" />
+  </ItemGroup>
+</Project>

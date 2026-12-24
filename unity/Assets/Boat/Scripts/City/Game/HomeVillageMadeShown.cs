@@ -20,6 +20,7 @@ public static class HomeVillageMadeShown
         var made = HomeVillageMade.Settlement(plan);
         KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), waits = KitMesh.Made(), waitsAndStops = KitMesh.Made(), far = new(), farTree = new() { plain = true };
         var lamps = new List<(Vector3, float)>();
+        var rests = new List<LaidSeat>();
         void Lit(KitRecipe recipe, Vector3 corner, Quaternion way)
         {
             foreach (var g in recipe.glows)
@@ -37,6 +38,7 @@ public static class HomeVillageMadeShown
             Of("house " + b.seed, b.kit == HomeVillageKit.Sails, homes)?.Add(recipe, corner, way, b.mirrored);
             if (b.seed < 0 || !plan.huts[b.seed].Round) far.AddBlock(recipe, corner, way, b.mirrored);
             Lit(recipe, corner, way);
+            VillageSeats.Add(rests, recipe, corner, way, b.mirrored);
         }
         foreach (var (recipe, corner, turn) in made.pieces)
         {
@@ -48,10 +50,12 @@ public static class HomeVillageMadeShown
             if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
             else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
             Lit(recipe, corner, way);
+            VillageSeats.Add(rests, recipe, corner, way, false);
         }
         var gong = HomeVillageWorks.TheGong(plan);
         between.Add(gong.recipe, gong.corner, Quaternion.Euler(0f, gong.turn, 0f));
         HomeVillageLamps.Hang(root, lamps);
+        SeatsLaid.Lay(typeof(HomeVillageMadeShown), rests, root.localToWorldMatrix);
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);
         KitDrawn.Draw(root, "The tree, the gate, the sail walk and the sail house", stops, true);
