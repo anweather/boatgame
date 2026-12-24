@@ -20,6 +20,16 @@ bridge crosses the strip of sky. ![](3-the-pool.jpg) Past the bend, 112 m off, t
 - Pictures: `node tools/ashore-bench/bench.mjs draw 1 537460770 out/ --plants --gorge --cliffs --eyes "g40:3.2:1.65>8:0:12"`: metres from the lip, metres to the way's side, up; `b` on the bridge, `w` on the ledge.
 - The bridge alone in a browser: `node tools/walk-code/bridge.mjs bridge.html` (the game's own rule).
 
+## On the walking page, and what was mended by it
+
+The place `the-gorge` of the walking page (`tools/walk-page/README.md`): the same rock, water and bridge, painted by these very shaders turned into the browser's
+language (`hlsl.mjs`). [The study's pictures beside the page's](on-the-page.jpg); [before and after](mended.jpg) in the game's own shaders, at 7:20, 10:00 and 18:00: the beach, the stream, the pool.
+Mended in the game: the stream is clear water with torn foam that goes down with it and breaks white round stones (`GorgeWater.shader`, `GorgeWater.Broken`), and keeps to its bed; rock, moss, gravel and
+soil blend and are torn by noise, no longer cut along triangles (`shares` in `BrokenCliff.shader`); near by the granite shows crystals and straight split planes, not a noise's winding lines
+(`GorgeSplits`, `GorgeCrystals`); grass thins out beside bare ground (`GrassPlan`); boulders lie only where something holds them; the slab is hewn stone, the small boats stand on a shelf; the falls take
+the sun only where it reaches them. Still weak: `FallsMist.shader`, shared with the forest island, takes the sun in the shade too (the page does not); the stream near the sea goes flat at sunset;
+rock farther off than some 10 m is soft; the pines, birches and heather are the island's, not the gorge's.
+
 ## The others
 
 Add the biome to `GorgesAnswered.LookedAt` once somebody has looked at it. Tried on six more of seed 1: all are made. Glowmoss 538378304 and bamboo 534314976, 537853936 walk with no

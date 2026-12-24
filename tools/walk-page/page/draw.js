@@ -5,6 +5,7 @@ import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
 import { nighted, tints, turns } from './nights.js';
 import { Fall, Surf, Vista } from './afar.js';
 import { Flora } from './flora.js';
+import { Gorge } from './gorge.js';
 import { Heat } from './heat.js';
 import { Motes } from './motes.js';
 import { Snails } from './snails.js';
@@ -105,6 +106,8 @@ export class Drawn {
     this.surf = f.surf ? new Surf(gl, town) : null;
     this.ropes ??= new Ropes(gl);
     this.flora = town.flora ? new Flora(gl, town, this.can) : null;
+    this.gorge = town.gorge ? new Gorge(gl, town, this.small) : null;
+    this.holed(town, kept);
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
     this.motes = f.motes ? new Motes(gl, f.motes) : null;
@@ -124,6 +127,14 @@ export class Drawn {
     this.pickedAt = null;
     this.seaFrom = null;
     this.crowd?.forget();
+  }
+
+  holed({ gorge }, kept) {
+    const { gl, programs } = this;
+    if (!gorge) return;
+    const { wide, step, x, z } = gorge.said.hole;
+    programs.holed ??= linked(gl, program(gl, shaders.holedGround));
+    this.holes = { holes: kept(texture(gl, { wide, deep: wide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: gorge.hole.map((v) => v * 255), filter: gl.NEAREST })), holeAt: [x, z, step] };
   }
 
   async paintedFrom(folder) {
@@ -151,6 +162,8 @@ export class Drawn {
     for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes, this.whale, this.terns]) this.drop(m);
     this.flora?.gone();
     this.flora = null;
+    this.gorge?.gone();
+    this.gorge = null;
     this.drop(this.lamps);
     this.drop(this.smokes);
     this.drop(this.shines);
@@ -467,6 +480,8 @@ export class Drawn {
       r.made = null;
     });
     this.pickedAt = this.nearWas = null;
+    if (this.gorge) this.sunWas = null;
+    this.gorge?.forgets();
   }
 
   eased() {
@@ -551,6 +566,7 @@ export class Drawn {
         this.counted.triangles += own.triangles;
         this.counted.draws += own.draws;
       }
+      this.gorge?.casts(map.seen, middle, map === near, this.counted);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
     const was = { ...this.counted };
@@ -663,6 +679,7 @@ export class Drawn {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
     this.stood(all, cam.seen, eye, h, 0);
+    this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
@@ -701,6 +718,7 @@ export class Drawn {
     this.surf?.draw(all, this.counted);
     this.fall?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
+    this.gorge?.runs(all, cam, this.counted);
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
@@ -795,8 +813,9 @@ export class Drawn {
   }
 
   grounded(all, seen, eye, rough) {
-    const gl = this.gl, s = this.programs.ground, fine = this.grids[0];
+    const gl = this.gl, s = this.gorge ? this.programs.holed : this.programs.ground, fine = this.grids[0];
     gl.useProgram(s.p);
+    if (this.gorge) told(gl, s, this.holes);
     let was = -1;
     for (const p of this.patches) {
       if (!within(seen, p.lo, p.hi)) continue;
@@ -833,7 +852,7 @@ export class Drawn {
     const i0 = Math.floor((eye[0] - reach) / Tile), i1 = Math.floor((eye[0] + reach) / Tile), j0 = Math.floor((eye[2] - reach) / Tile), j1 = Math.floor((eye[2] + reach) / Tile);
     for (let i = i0; i <= i1; i++)
       for (let j = j0; j <= j1; j++) {
-        const x = i * Tile, z = j * Tile, y = this.town.heightAt(x + Tile / 2, z + Tile / 2), lo = [x, y - 3, z], hi = [x + Tile, y + 3, z + Tile];
+        const x = i * Tile, z = j * Tile, y = this.town.landAt(x + Tile / 2, z + Tile / 2), lo = [x, y - 3, z], hi = [x + Tile, y + 3, z + Tile];
         if (x < g.grid[0] || z < g.grid[1] || x + Tile > g.x1 || z + Tile > g.z1 || y < this.town.facts.water - 1 || !within(seen, lo, hi)) continue;
         const far = away({ lo, hi }, eye);
         if (far > reach) continue;

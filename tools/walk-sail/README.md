@@ -27,7 +27,7 @@ crossing do), `,was` plays them as the game is without the mends, `,watched` sho
 Before the squall: 240 m from the dock a small gust passes over her and is seen running on ahead, and in the last eight seconds
 the light goes, the sail hangs and the ribbon on the mast lifts back (the game's `Sky/SquallSigns`, watched by `Rules/FirstSquall.cs`). On a phone one rows with one
 thumb that says where to, as one walks, and the other looks (`Play/OarsInHand`); what was tried: `docs/research/experiments/1692-sail-on-the-page/second-morning/README.md`. Whoever has had the raft whole once gets a line under the palm, and everybody one under the first place in the list,
-that begins beside the whole raft with no morning. `publish.mjs "<what>" --sail --on-top` lays the page on what is there, without force. A piece of a
+that begins beside the whole raft with no morning. `publish.mjs "<what>" --sail --on-top --over <commit>` lays the page on what is there, without force. A piece of a
 place's data is at most 960,000 bytes, and its text a multiple of four long, as each piece is unpacked by itself (`cuts` in `make.mjs`).
 
 | | |

@@ -123,6 +123,14 @@ export async function packet(folder, place) {
     facts.flora = { ...JSON.parse(readFileSync(join(told, 'flora.json'), 'utf8')), glows: place.glows, through: place.through };
     isled(facts, place, JSON.parse(readFileSync(join(told, 'isle.json'), 'utf8')), parts);
   }
+  const worn = place.told && existsSync(join(here, place.told, 'gorge.json')) ? join(here, place.told) : null, laterOn = [];
+  if (worn) {
+    const { line, way, cairns, length, ...said } = JSON.parse(readFileSync(join(worn, 'gorge.json'), 'utf8'));
+    facts.gorge = said;
+    for (const n of ['rock-0', 'rock-1', 'rock-2', 'stream', 'sheet', 'mist', 'things', 'hole', 'level']) parts.push({ name: `gorge-${n}`, bytes: readFileSync(join(worn, `gorge-${n}.bin`)) });
+    laterOn.push({ name: 'gorge-rock-3', bytes: readFileSync(join(worn, 'gorge-rock-3.bin')) });
+    facts.canopies.push(...(place.echoes ?? []));
+  }
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {
     const from = at;
@@ -134,7 +142,7 @@ export async function packet(folder, place) {
     size.writeUInt32LE(head.length);
     return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
   };
-  const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) }))), whole = new Town(packed());
+  const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) })).concat(laterOn)), whole = new Town(packed());
   whole.more(later);
   const own = join(here, 'cast', `${place.key}.json`), who = place.who ? JSON.parse(readFileSync(join(here, 'cast/who.json'), 'utf8'))[place.who] : null, dressed = { ...looksOfFolk(place.folk), who }, folk = JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), { noonSaid, duskSaid, ...life } = place.nobody ? { noonSaid: 'nobody', duskSaid: 'nobody' } : existsSync(own) ? castOf(whole, folk, JSON.parse(readFileSync(own, 'utf8')), dressed) : lifeOf(whole, folk, looksOfFolk(place.folk), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);

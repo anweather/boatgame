@@ -11,13 +11,18 @@ export class Solid {
     this.town = town;
     this.across = town.facts.cell;
     this.by = new Map();
-    this.wide = [...town.cells.filter((c) => !c.hour), ...(town.flora?.cells ?? [])];
+    this.gathers();
     this.seen = new Uint32Array(0);
     this.stamp = 0;
   }
 
+  gathers() {
+    this.wide = [...this.town.cells.filter((c) => !c.hour), ...(this.town.flora?.cells ?? []), ...(this.town.gorge?.cells ?? [])];
+  }
+
   put(cell, laid) {
     if (cell.solid) return;
+    if (cell.rock) return this.binned(cell, this.town.gorge.triangles(cell));
     if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
     const at = [];
     for (const l of laid) {

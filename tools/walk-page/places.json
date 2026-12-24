@@ -96,6 +96,29 @@
    "who": "near"
   },
   {
+   "key": "the-gorge",
+   "open": true,
+   "nobody": true,
+   "told": "build/the-gorge-told",
+   "hour": 0,
+   "name": "The Gorge",
+   "tale": "Three white stones on a beach, then three more. Follow them up the stream, round the bend, and behind the water.",
+   "line": "Nobody lives here. Somebody built a bridge, for two at most.",
+   "leg": "Off to one side of the way, where a white thread hangs over the pines",
+   "views": "docs/design/studies/near-village-made/views.json",
+   "lights": {
+    "noon": {"of": "noon", "sun": "56.8,114", "sun-colour": "1,0.912,0.77", "sun-strength": 1.163, "sky": "0.805,0.852,0.961", "side": "0.74,0.835,0.917", "ground": "0.59,0.679,0.681", "high": "0.2,0.34,0.56", "low": "0.84,0.91,0.93", "clouds": "0.46,0.62,1,3"},
+    "low": {"of": "low-sun", "sun": "17,262", "sun-colour": "1,0.855,0.645", "sun-strength": 1.04, "sky": "0.704,0.735,0.807", "side": "0.8,0.82,0.82", "ground": "0.68,0.7,0.62", "high": "0.2,0.32,0.52", "low": "0.94,0.88,0.76", "clouds": "0.4,0.6,3,1"},
+    "dusk": {"of": "dusk", "sun": "3,272", "sky": "0.6,0.5,0.56", "side": "0.62,0.47,0.44", "ground": "0.46,0.29,0.2", "lit": 0, "clouds": "0.36,0.6,0,0"}
+   },
+   "eye": [718.5, 7.6, 351],
+   "look": [712, 12, 372],
+   "echoes": [[624.5, 28.6, 629.1, 8]],
+   "isle": ["1", "537460770", "gorge", "box=596,330,770,664"],
+   "made": {"thin": 0.8, "small": 1, "first": 90},
+   "picture": "pool"
+  },
+  {
    "key": "chalk-quarter",
    "folk": "chalk",
    "balls": true,

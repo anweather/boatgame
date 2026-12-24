@@ -392,6 +392,11 @@ void main() {
 }`,
 };
 
+export const holedGround = {
+  vert: ground.vert,
+  frag: ground.frag.replace('void main() {', 'uniform highp sampler2D holes;\nuniform vec3 holeAt;\nvoid main() {\n  if (texelFetch(holes, ivec2(floor((at.xz - holeAt.xy) / holeAt.z)), 0).r > 0.5) discard;'),
+};
+
 export const grass = {
   vert: `${heights}${heaved}
 uniform mat4 seen;
