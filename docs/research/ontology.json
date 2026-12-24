@@ -177,9 +177,11 @@
      "name": "Under the water",
      "what": "The water's colour, the sun's shafts and the dulled sound when diving (Underwater.shader).",
      "level": 2,
-     "why": "Colour and sun shafts are there; no light patterns on the bed and far shapes vanish in the fog, where ABZU keeps them readable.",
+     "why": "Colour and sun shafts are there; the round window overhead with the mirror about it, and the waterline across the eye, are level with INSIDE's; the new beaches' shallows have the sun's nets of light on the bed. But far shapes vanish in the fog, where ABZU keeps them readable.",
      "evidence": [
-      "life-2026-12-16-abzu-fish-and-kelp.md"
+      "life-2026-12-16-abzu-fish-and-kelp.md",
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "unity/docs/islands-and-land.md"
      ],
      "checked": "read"
     },
@@ -402,7 +404,9 @@
       "sky-2026-12-17-minutephysics-moon-mistakes.md",
       "#1347",
       "life-2026-12-22-scripps-living-light.md",
-      "#1651"
+      "#1651",
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "#1740"
      ],
      "checked": "read"
     },
@@ -838,15 +842,28 @@
      "checked": "read"
     },
     {
+     "id": "smooth-shades",
+     "name": "Smooth dark",
+     "what": "Whether a slow change of light (a night sky, a fog, the deep, the glow round a torch) is drawn as one smooth change or in steps one can see: the grain at the picture's last step, and how finely the frame keeps its numbers (ToneCurve.shader, GlowShown, PC_RPAsset).",
+     "level": 1,
+     "why": "A strip of clear night sky has a dozen or so shades a colour and nothing smooths them, though Unity has a switch for it and all our browser pages do it. In the game's own nights clouds and stars hide most of the steps; an empty sky, a fog and the deep have not been looked at for this. By day blue skips about one shade in three, which hardly shows.",
+     "evidence": [
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "#1740"
+     ],
+     "checked": "read"
+    },
+    {
      "id": "glow",
      "name": "The glow round bright lights",
      "what": "The soft light spilled round what is past white: the sun, a fire, lightning (GlowLook, GlowShown: URP bloom).",
      "level": 2,
-     "why": "The modern blur chain and only past white, but drawn after the tone curve, so the sun, a fire and a torch glow about alike; no eye's glare round a far light at night.",
+     "why": "The modern blur chain and only past white, but drawn after the tone curve, so the sun, a fire and a torch glow about alike; no eye's glare round a far light at night. INSIDE draws two, a wide misty one and a tight one for lamps, after one for both failed.",
      "evidence": [
       "light-2026-12-20-angethegreat-what-is-bloom.md",
       "#1465",
-      "#1466"
+      "#1466",
+      "light-2026-12-24-playdead-rendering-inside.md"
      ],
      "checked": "read"
     },
@@ -871,13 +888,15 @@
      "name": "Contact shade",
      "what": "The soft dark where things meet: the screen's shade on ground and grass (GroundShade).",
      "level": 2,
-     "why": "The ground now takes the screen's shade (taken from the test); the method is the older \"close enough\" one, and nothing shades at a larger scale than a metre (the foot of a cliff, a narrow street).",
+     "why": "The ground now takes the screen's shade (taken from the test); the method is the older \"close enough\" one, and nothing shades at a larger scale than a metre (the foot of a cliff, a narrow street). By lamplight nothing throws a shade of its own (#1739).",
      "evidence": [
       "light-2026-12-15-zenteon-ssao-history.md",
       "#1145",
       "#1146",
       "light-2026-12-22-division-global-illumination.md",
-      "#1536"
+      "#1536",
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "#1739"
      ],
      "checked": "read"
     },
@@ -937,15 +956,30 @@
      "checked": "read"
     },
     {
+     "id": "lamplight",
+     "name": "Lamplight",
+     "what": "The light of lamps and torches on boats, in villages and in cities, and what it leaves dark: its pool, the shade things throw in it, how it shows through fog (RaftLamp, ShipLampsShown, HomeVillageLamps, CityLamps).",
+     "level": 1,
+     "why": "Warm pools at the right hours, but no lamp casts a shadow, only big fires do, so by lamplight people, chests and stools seem to float, as two of our own makers wrote. And a boat's lamp goes out in a fog as a dark shape does, where the village's fire shines through.",
+     "evidence": [
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "#1739",
+      "docs/design/studies/city-from-ground/quarters/cap/inside/README.md"
+     ],
+     "checked": "read"
+    },
+    {
      "id": "indoor-light",
      "name": "Light indoors",
      "what": "Rooms darker by their walls and material (KitMesh.Sheltered).",
      "level": 2,
-     "why": "Done by hand rather than by the sky a room can't see; enough for our few rooms.",
+     "why": "Done by hand rather than by the sky a room can't see; enough for our few rooms. But a room's lamps and small hearths cast no shadows, so what stands in it seems to float (#1739).",
      "evidence": [
       "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
       "light-2026-12-15-zenteon-ssao-history.md",
-      "light-2026-12-22-division-global-illumination.md"
+      "light-2026-12-22-division-global-illumination.md",
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "#1739"
      ],
      "checked": "read"
     }
@@ -962,12 +996,13 @@
      "name": "Flames",
      "what": "The baked fire in cream, orange and red (Land/Shaders/Flame.shader, X37 to X41).",
      "level": 3,
-     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors, with the sharpening and vorticity confinement a smoke-simulation tutorial leaves for later), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s.",
+     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors, with the sharpening and vorticity confinement a smoke-simulation tutorial leaves for later), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s. INSIDE hid the same repeat by taking its flame shapes partly in order and partly by chance.",
      "evidence": [
       "docs/design/studies/fire-rendering.md",
       "fire-2026-12-19-shader-sauce-stylized-vfx.md",
       "#1433",
-      "fire-2026-12-20-lague-simulating-smoke.md"
+      "fire-2026-12-20-lague-simulating-smoke.md",
+      "light-2026-12-24-playdead-rendering-inside.md"
      ],
      "checked": "read"
     },
