@@ -99,7 +99,11 @@ BrokenRock GorgeRockOf(BrokenStone stone, float3 p, float3 at, float3 n, float w
     half3 ground = lerp(stone.turfDeep, stone.turfPale, saturate(0.5 + 0.5 * patch + 0.4 * blades)) * (0.92 + 0.35 * grain + 0.3 * blades);
     c = lerp(c, ground, earth);
     moss *= 1.0 - earth;
+    #ifdef _ROCK_PEAK
+    float splits = 0.0;
+    #else
     float splits = cairn ? 0.0 : GorgeSplits(p, n, footprint) * (1.0 - gravel) * (1.0 - earth) * (1.0 - 0.75 * moss) * (1.0 - 0.7 * cave);
+    #endif
     c *= (1.0 - 0.7 * splits) * lerp(0.7, 1.04, lies);
     float sea = 1.0 - smoothstep(0.6, 1.5, at.y + 0.4 * patch);
     c = lerp(c, half3(0.016, 0.018, 0.012), 0.7 * sea * lerp(1.0, 0.5, gravel));

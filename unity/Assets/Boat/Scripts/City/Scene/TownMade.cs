@@ -187,7 +187,7 @@ public sealed class TownMade
         var rest = new SettlementPlan(plan.key);
         int n = 0;
         foreach (var b in plan.buildings) (b.kit != null ? shares[n++ % Shares] : rest).buildings.Add(b);
-        foreach (var p in plan.pieces) shares[n++ % Shares].pieces.Add(p);
+        foreach (var p in plan.pieces.Where(p => place.lift == null || !place.lift.Moves(p.recipe.type))) shares[n++ % Shares].pieces.Add(p);
         rest.bounds.AddRange(plan.bounds);
         rest.gates.AddRange(plan.gates);
         rest.boats.AddRange(plan.boats);

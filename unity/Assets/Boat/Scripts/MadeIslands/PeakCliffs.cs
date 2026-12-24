@@ -3,10 +3,9 @@ using System.Linq;
 using UnityEngine;
 
 // The rock of the city above the clouds (IslandMaker/City/Grounds/PeakRock) as an isle raises, streams and draws it, as GorgeRock is for the worn gorge: PeakRock's solid skinned by the gorge's own skin (GorgeSkin) in the cliffs' four finenesses, coarse for the whole mountain, fine by the ways one walks; what lies under the isle's own ground is left out. Where people walk (Walked) the town's own cells hold what a foot meets (Met, kept in the town's file), made from the finest skin, the one that is drawn there; elsewhere the chunks are solid themselves. The isle's grid keeps all its squares: the mountain (PeakMountain) lies inside the rock wherever the rock is seen.
-public sealed class PeakCliffs : IBrokenRock, IWornRock
+public sealed class PeakCliffs : IBrokenRock, IBeddedRock
 {
     public const float Sunk = 2.5f, OutTo = 4.2f, HeadTo = 3.4f, FootFrom = 1.6f;
-    public static readonly Color Faces = new(0.5f, 0.47f, 0.43f), Tops = new(0.4f, 0.42f, 0.26f);
 
     static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
 

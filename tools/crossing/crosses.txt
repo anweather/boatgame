@@ -190,6 +190,7 @@ IslandMaker/City/Grounds/PeakFolk.cs
 IslandMaker/City/Grounds/PeakMountain.cs
 IslandMaker/City/Grounds/PeakRock.cs
 IslandMaker/City/Grounds/PeakWays.cs
+IslandMaker/City/Grounds/PlaceLift.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
 IslandMaker/City/Grounds/QuarterWear.cs

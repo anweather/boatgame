@@ -50,8 +50,8 @@ public static class PeakHangingWorks
                 }
             foreach (var d in PeakWays.Decks) Put("a deck", new Vector3((d.x0 + d.x1) * 0.5f, d.high, (d.z0 + d.z1) * 0.5f), _ => Deck(d.x0, d.x1, d.z0, d.z1, d.high));
             Put("the lift's wheel", PeakHanging.Axle, _ => Wheel());
-            Put("the basket", PeakHanging.BasketAt, Basket);
-            Put("the barrel", PeakHanging.BarrelAt, Barrel);
+            Put(BasketPiece, PeakHanging.BasketAt, Basket);
+            Put(BarrelPiece, PeakHanging.BarrelAt, Barrel);
             Put("the barrel's trough", new Vector3(161.4f, 4.95f, 90f), _ => Trough());
             foreach (var c in PeakHanging.Runnels) Put("a gutter", c.line[0], _ => Gutter(c));
             foreach (var (a, b, drop) in PeakHanging.Nets) Put("net poles", a, _ => Poles(a, b, drop));
@@ -229,6 +229,7 @@ public static class PeakHangingWorks
     }
 
     public const float BasketHalf = 1.02f;
+    public const string BasketPiece = "the basket", BarrelPiece = "the barrel";
 
     static void Basket(Vector3 at)
     {

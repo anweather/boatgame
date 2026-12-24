@@ -7,7 +7,7 @@ public static class PlaceRocks
 {
     static readonly Dictionary<string, (Func<TownSpot, List<(Vector3[] at, int[] tris)>> met, RockRaised raised, CliffLook look)> all = new()
     {
-        [PeakHanging.Key] = (PeakCliffs.Met, (spot, heights, n, step, half) => new PeakCliffs(spot, heights, n, step, half), new CliffLook(PeakCliffs.Faces, PeakCliffs.Tops)),
+        [PeakHanging.Key] = (PeakCliffs.Met, (spot, heights, n, step, half) => new PeakCliffs(spot, heights, n, step, half), CliffLook.Peak),
     };
 
     delegate IBrokenRock RockRaised(TownSpot spot, float[] heights, int n, float step, float half);

@@ -117,6 +117,7 @@ public sealed class MadePlace
     public Func<ITestGround> isle;
     public (Vector3 stand, Vector3 faces)? begins;
     public float lostUnder = float.NegativeInfinity;
+    public PlaceLift lift;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;

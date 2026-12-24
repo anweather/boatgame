@@ -420,6 +420,15 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
 
+    public void Carried(Vector3 by)
+    {
+        if (boat != null) return;
+        at += by;
+        JumpedFrom += by;
+        JumpTop += by.y;
+        transform.position = at;
+    }
+
     public void Leave(Vector3 way) => Leave(way, 0.9f);
 
     void Leave(Vector3 way, float outBy)

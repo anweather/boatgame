@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class GorgeRock : IBrokenRock, IWornRock
+public sealed class GorgeRock : IBrokenRock
 {
     public const float FlatEnough = 0.45f, Rough = 0.5f, ChangedBy = 0.15f, TurfFrom = 0.62f, Overlaps = 0.7f, Tucked = 0.035f, OldBed = 1.2f, EdgeSoil = 1.1f;
     public const byte Wall = 0, Soil = 64, Gravel = 128, Cave = 255;

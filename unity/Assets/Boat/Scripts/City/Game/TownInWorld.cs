@@ -34,7 +34,8 @@ public sealed class TownInWorld : MonoBehaviour
         public TownFolkMade[] folk;
         public Vector3 corner;
         public TownIsle isle;
-        public float lostUnder;
+        public MadePlace place;
+        public TownLift.Shapes lift;
     }
 
     static Task<Opened> opening;
@@ -48,6 +49,7 @@ public sealed class TownInWorld : MonoBehaviour
     TownLaid laid;
     IEnumerator<int> laying;
     OverTheEdge edge;
+    TownLift lift;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -94,7 +96,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), lostUnder = place.lostUnder };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
@@ -133,7 +135,13 @@ public sealed class TownInWorld : MonoBehaviour
         (start, land, isle) = (o.town.start, o.town.land, o.isle);
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
-        edge = new OverTheEdge(o.lostUnder);
+        edge = new OverTheEdge(o.place.lostUnder);
+        if (o.lift != null)
+        {
+            lift = new GameObject("The lift").AddComponent<TownLift>();
+            lift.transform.SetParent(transform, false);
+            lift.Begin(o.lift);
+        }
         TownWalk.Here = InTown;
         TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
     }
@@ -172,7 +180,7 @@ public sealed class TownInWorld : MonoBehaviour
     void Edge()
     {
         var s = LandCrew.Mine;
-        if (s == null || Arriving || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
+        if (s == null || Arriving || lift != null && lift.Rides || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
         if (!edge.Step(s.transform.position.y - Corner.y, GameClock.FrameTookSeconds)) return;
         s.Strand(Corner + start.stand, start.yaw);
         Debug.Log("TOWN set back where one begins from over the edge");
@@ -221,6 +229,7 @@ public sealed class TownInWorld : MonoBehaviour
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
+        if (lift != null) lift.Take(LandCrew.Mine);
         Moor();
         if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
     }
