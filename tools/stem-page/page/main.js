@@ -112,25 +112,35 @@ const sent = await fetch('sent.json').then((r) => r.json());
 const told = await fetch('isle.json').then((r) => r.json());
 const isle = new StemIsle().$new(told.seed);
 const compiled = Object.fromEntries(Object.entries(programs).map(([name, text]) => [name, program(text)]));
-const data = Object.fromEntries(await Promise.all(Object.entries(sent).map(async ([name, parts]) => [name, await fetched(name, parts)])));
+const First = ['first', 'falls', 'bed'], data = {};
+const bring = async (names) => { for (const [name, bytes] of await Promise.all(names.map(async (n) => [n, await fetched(n, sent[n])]))) data[name] = bytes; };
+await bring(First);
 const use = Object.fromEntries(Object.entries(compiled).map(([name, made]) => [name, linked(made)]));
 
-const chunks = told.chunks.map(([level, x, y, z, at, corners, tris, lx, ly, lz, size, finer]) => ({
+const chunks = told.chunks.map(([level, x, y, z, at, corners, tris, lx, ly, lz, size, finer]) => ({ from: level === 0 ? 'first' : 'finer', at: level === 0 ? at : at - told.finer, corners,
   level, key: `${level},${x},${y},${z}`, over: `${level - 1},${x >> 1},${y >> 1},${z >> 1}`, box: [lx, ly, lz, size], mid: [lx + size / 2, ly + size / 2, lz + size / 2], round: size * 0.6, tris, finer,
-  vao: mesh(() => {
-    buffer(gl.ARRAY_BUFFER, new Uint8Array(data.rock, at, corners * 16));
+  vao: null,
+}));
+const laid = (c) => {
+  c.vao = mesh(() => {
+    buffer(gl.ARRAY_BUFFER, new Uint8Array(data[c.from], c.at, c.corners * 16));
     attribute(0, 3, gl.UNSIGNED_SHORT, true, 16, 0);
     attribute(1, 3, gl.BYTE, true, 16, 8);
     attribute(2, 4, gl.UNSIGNED_BYTE, true, 16, 12);
-    buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(data.rock, at + corners * 16, tris));
-  }),
-}));
+    buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(data[c.from], c.at + c.corners * 16, c.tris));
+  });
+};
 const byKey = new Map(chunks.map((c) => [c.key, c]));
 for (const c of chunks) c.under = [];
 for (const c of chunks) byKey.get(c.over)?.under.push(c);
 const roots = chunks.filter((c) => c.level === 0);
+roots.forEach(laid);
 
-const plants = new Float32Array(data.plants), many = plants.length / 8, shapeOf = new Map();
+let plants = new Float32Array(0), many = 0, shades = [], loose = null, birds = null;
+const shapeOf = new Map();
+function grown() {
+  plants = new Float32Array(data.plants);
+  many = plants.length / 8;
 for (const [kind, lod, at, corners, tris] of told.shapes) {
   const each = gl.createBuffer();
   shapeOf.set(`${kind},${lod}`, {
@@ -145,7 +155,7 @@ for (const [kind, lod, at, corners, tris] of told.shapes) {
     }),
   });
 }
-const shades = told.shapes.filter(([, lod]) => lod === 2).map(([kind, , at, corners, tris]) => {
+shades = told.shapes.filter(([, lod]) => lod === 2).map(([kind, , at, corners, tris]) => {
   const feet = [];
   for (let k = 0; k < many; k++) if (plants[k * 8 + 7] === kind && plants[k * 8 + 3] > 1.6) feet.push(plants[k * 8], plants[k * 8 + 1], plants[k * 8 + 2], plants[k * 8 + 3]);
   return [kind, mesh(() => {
@@ -156,9 +166,10 @@ const shades = told.shapes.filter(([, lod]) => lod === 2).map(([kind, , at, corn
     attribute(3, 4, gl.FLOAT, false, 16, 0, 1);
   }), tris, feet.length / 4];
 }).filter(([, , , count]) => count);
-const loose = { count: told.loose[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.loose, 0, told.loose[0] * 20)); looseLaid(); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.loose, told.loose[0] * 20, told.loose[1])); }) };
+}
+const loosed = () => (loose = { count: told.loose[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.loose, 0, told.loose[0] * 20)); looseLaid(); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.loose, told.loose[0] * 20, told.loose[1])); }) });
 const falls = { count: told.falls[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.falls, 0, told.falls[0] * 56)); [3, 3, 4, 4].reduce((at, n, k) => (attribute(k, n, gl.FLOAT, false, 56, at), at + n * 4), 0); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.falls, told.falls[0] * 56, told.falls[1])); }) };
-const birds = { count: told.birds[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.birds, 0, told.birds[0] * 48)); [3, 3, 2, 4].reduce((at, n, k) => (attribute(k, n, gl.FLOAT, false, 48, at), at + n * 4), 0); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.birds, told.birds[0] * 48, told.birds[1])); }) };
+const flown = () => (birds = { count: told.birds[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.birds, 0, told.birds[0] * 48)); [3, 3, 2, 4].reduce((at, n, k) => (attribute(k, n, gl.FLOAT, false, 48, at), at + n * 4), 0); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.birds, told.birds[0] * 48, told.birds[1])); }) });
 
 const Rings = phone ? 90 : 150, Spokes = phone ? 96 : 180;
 const seaAt = new Float32Array((Rings + 1) * Spokes * 2), seaTris = [];
@@ -196,7 +207,8 @@ gl.drawBuffers([gl.NONE]);
 gl.readBuffer(gl.NONE);
 gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-const world = { hour: Number(hash.get('hour') ?? 10), rain: 0, rains: hash.has('rain'), wet: 0, time: Number(hash.get('time') ?? 100), sun: [0, 1, 0], shadedFor: -9 };
+const free = hash.has('debug') || hash.has('see');
+const world = { hour: Number(hash.get('hour') ?? (free ? 10 : 18.02)), rain: 0, rains: hash.has('rain') || !free, cloud: 0, sheltered: 0, whole: false, wet: 0, time: Number(hash.get('time') ?? 100), sun: [0, 1, 0], shadedFor: -9 };
 const crack = isle.crackWay, aside = V2(-crack.y, crack.x);
 const raft = { x: 0, z: 0, yaw: 0, fast: 0, sail: 1 };
 const me = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fall: 0, aboard: true, grounded: true, swims: false, seen: 0 };
@@ -204,12 +216,12 @@ const keys = new Set(), stick = { x: 0, y: 0 };
 
 function light() {
   const share = clamp((world.hour - 6) / 12.6, 0, 1), up = Math.sin(Math.PI * share) * 1.08 - 0.015, az = mix(1.45, 4.85, share), flat = Math.cos(Math.max(up, 0));
-  const sun = [Math.sin(az) * flat, Math.sin(up), Math.cos(az) * flat], low = Math.exp(-Math.max(sun[1], 0) * 3.4), dull = 1 - 0.93 * world.rain, day = clamp(sun[1] * 6 + 0.25, 0, 1);
+  const sun = [Math.sin(az) * flat, Math.sin(up), Math.cos(az) * flat], low = Math.exp(-Math.max(sun[1], 0) * 3.4), dull = 1 - 0.95 * world.cloud, day = clamp(sun[1] * 6 + 0.25, 0, 1);
   world.sun = sun;
   world.sunColour = [3.1, mix(2.85, 1.3, low), mix(2.55, 0.36, low)].map((c) => c * dull * day * mix(1, 0.42, low));
-  world.skyUp = [mix(0.52, 0.42, low), mix(0.72, 0.46, low), mix(1.02, 0.62, low)].map((c, k) => mix(c, [0.36, 0.4, 0.46][k], world.rain) * mix(0.5, 1, day));
+  world.skyUp = [mix(0.52, 0.42, low), mix(0.72, 0.46, low), mix(1.02, 0.62, low)].map((c, k) => mix(c, [0.36, 0.4, 0.46][k], world.cloud) * mix(0.5, 1, day));
   world.skyLow = world.skyUp.map((c, k) => c * [0.42, 0.46, 0.46][k]);
-  world.fog = [mix(0.62, 0.95, low), mix(0.75, 0.68, low), mix(0.88, 0.5, low)].map((c, k) => mix(c, [0.34, 0.38, 0.42][k], world.rain) * mix(0.45, 1, day));
+  world.fog = [mix(0.62, 0.95, low), mix(0.75, 0.68, low), mix(0.88, 0.5, low)].map((c, k) => mix(c, [0.34, 0.38, 0.42][k], world.cloud) * mix(0.45, 1, day));
 }
 
 function shadeInto_() {
@@ -232,14 +244,13 @@ function shaded() {
   gl.useProgram(p.made);
   gl.uniformMatrix4fv(p.at.uShadowInto, false, world.into);
   gl.uniform1f(p.at.uTree, 0);
-  for (const c of phone ? roots : chunks.filter((c) => c.level === 1)) {
+  for (const c of phone || !world.whole ? roots : chunks.filter((c) => c.level === 1)) {
     gl.uniform4fv(p.at.uBox, c.box);
     gl.bindVertexArray(c.vao);
     gl.drawElements(gl.TRIANGLES, c.tris, gl.UNSIGNED_SHORT, 0);
   }
   gl.uniform4f(p.at.uBox, 0, 0, 0, 1);
-  gl.bindVertexArray(loose.vao);
-  gl.drawElements(gl.TRIANGLES, loose.count, gl.UNSIGNED_INT, 0);
+  if (loose) { gl.bindVertexArray(loose.vao); gl.drawElements(gl.TRIANGLES, loose.count, gl.UNSIGNED_INT, 0); }
   gl.uniform1f(p.at.uTree, 1);
   for (const [kind, vao, tris, count] of shades) { gl.bindVertexArray(vao); gl.drawElementsInstanced(gl.TRIANGLES, tris, gl.UNSIGNED_INT, 0, count); }
   gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -273,7 +284,8 @@ const floorAt = (x, z, from) => Math.max(isle.FloorAt(V2(x, z), from, from - 4),
 
 function sails(dt, go, turn) {
   const hurry = keys.has('shift') ? 2.6 : 1;
-  raft.fast += ((go > 0 ? go : go * 0.4) * Sails * hurry - raft.fast) * (1 - Math.exp(-dt * (go ? 0.55 : 0.3)));
+  const blown = free || !begun || me.x === 0 || world.sheltered ? 0 : 1.6;
+  raft.fast += ((go > 0 ? go : go * 0.4) * Sails * hurry + (go < 0 ? 0 : blown) - raft.fast) * (1 - Math.exp(-dt * (go ? 0.55 : 0.3)));
   raft.yaw += turn * dt * 0.55 * clamp(0.35 + Math.abs(raft.fast) / 4, 0, 1);
   const s = Math.sin(raft.yaw), c = Math.cos(raft.yaw), nx = raft.x + s * raft.fast * dt, nz = raft.z + c * raft.fast * dt;
   let px = 0, pz = 0, hit = false;
@@ -354,29 +366,22 @@ function stepped() {
         least = far;
         best = [x, y, z];
       }
-    if (!best) return hint('No footing within a step. Bring the raft up to the shingle, or right into the crack.');
+    if (!best) return;
     [me.x, me.y, me.z] = best;
     [me.aboard, me.fall] = [false, 0];
     raft.fast = 0;
   } else if (Math.hypot(me.x - raft.x, me.z - raft.z) < 11.5 && me.y < 3) me.aboard = true;
-  else hint('The raft is not here.');
-}
-
-let hintGone = 0;
-function hint(text) {
-  el('hint').textContent = text;
-  el('hint').style.opacity = 1;
-  hintGone = performance.now() + 5500;
 }
 
 function put(where) {
   const way = isle.way, on = (k, up = 0) => { const p = way[Math.round(k)]; me.x = p.x; me.z = p.z; me.y = floorAt(p.x, p.z, p.y + 1 + up); }, look = (x, y, z) => { me.yaw = Math.atan2(x - me.x, z - me.z); me.pitch = Math.atan2(y - me.y - Tall, Math.hypot(x - me.x, z - me.z)); };
   const moor = (off, by = 0) => { raft.x = crack.x * off + aside.x * by; raft.z = crack.y * off + aside.y * by; raft.yaw = Math.atan2(-crack.x, -crack.y); raft.fast = 0; };
   [me.fall, me.swims] = [0, false];
-  me.aboard = where === 'sea' || where === 'brim';
-  if (where === 'sea') moor(isle.reach + 230, 40);
+  me.aboard = where === 'sea' || where === 'brim' || where === 'squall';
+  if (where === 'squall') { let off = isle.reach + 20; while (isle.Inside(V2(crack.x * off, crack.y * off)) < 0) off -= 4; moor(off + 120, 14); }
+  else if (where === 'sea') moor(isle.reach + 230, 40);
   else moor(where === 'brim' ? isle.stem + 105 : Math.hypot(isle.Moored.x, isle.Moored.z));
-  if (me.aboard) { me.yaw = raft.yaw; me.pitch = where === 'sea' ? 0.06 : 0.2; }
+  if (me.aboard) { me.yaw = raft.yaw; me.pitch = where === 'brim' ? 0.2 : where === 'sea' ? 0.06 : 0.08; }
   else if (where === 'foot') { on(2); look(-me.x * 0.2, 60, -me.z * 0.2); }
   else if (where === 'half') { on(3 + (way.length - 3) * 0.47); look(-me.x * 1.4, me.y + 17, -me.z * 1.4); }
   else if (where === 'wood') { const p = isle.trail[2], q = isle.trail[5]; [me.x, me.z] = [p.x, p.y]; me.y = floorAt(p.x, p.y, isle.mouth + 6); look(q.x, me.y + 3, q.y); }
@@ -407,7 +412,7 @@ function given(p, view) {
   const a = p.at, three = (name, v) => a[name] && gl.uniform3fv(a[name], v), one = (name, v) => a[name] && gl.uniform1f(a[name], v);
   gl.uniformMatrix4fv(a.uView, false, view.whole);
   three('uEye', view.eye); three('uSun', world.sun); three('uSunColour', world.sunColour); three('uSkyUp', world.skyUp); three('uSkyLow', world.skyLow); three('uFog', world.fog);
-  one('uTime', world.time); one('uHalf', told.half); one('uRain', world.rain); one('uWet', world.wet);
+  one('uTime', world.time); one('uHalf', told.half); one('uRain', world.rain); one('uWet', world.wet); one('uCloud', world.cloud);
   if (a.uShadowInto) gl.uniformMatrix4fv(a.uShadowInto, false, world.into);
   if (a.uShadow) gl.uniform1i(a.uShadow, 1);
   if (a.uBed) gl.uniform1i(a.uBed, 0);
@@ -435,7 +440,7 @@ function frame(eye, yaw, pitch) {
   const rock = given(use.rock, view), Near = phone ? 50 : 210, Close = phone ? 14 : 30;
   const lay = (c) => {
     const away = Math.max(0, Math.hypot(c.mid[0] - eye[0], c.mid[1] - eye[1], c.mid[2] - eye[2]) - c.round);
-    if (c.under.length && (c.level === 0 ? away < Near : c.finer && away < Close)) { c.under.forEach(lay); return; }
+    if (c.whole && (c.level === 0 ? away < Near : c.finer && away < Close)) { c.under.forEach(lay); return; }
     if (!seen(c.mid, c.round)) return;
     gl.uniform4fv(rock.uBox, c.box);
     gl.bindVertexArray(c.vao);
@@ -446,12 +451,11 @@ function frame(eye, yaw, pitch) {
   for (const shape of shapeOf.values()) if (shape.count) { gl.bindVertexArray(shape.vao); drawn(shape.tris, gl.UNSIGNED_INT, shape.count); }
   const own = given(use.loose, view), rocks = 0.12 * Math.sin(world.time * 0.9), s = Math.sin(raft.yaw), c = Math.cos(raft.yaw);
   gl.uniformMatrix4fv(own.uPlace, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-  gl.bindVertexArray(loose.vao);
-  drawn(loose.count);
+  if (loose) { gl.bindVertexArray(loose.vao); drawn(loose.count); }
   gl.uniformMatrix4fv(own.uPlace, false, [c, 0.02 * rocks, -s, 0, 0, 1, 0, 0, s, 0.12 * rocks, c, 0, raft.x, rocks, raft.z, 1]);
   for (const part of [raftDrawn, raft.sail > 0.5 ? sailDrawn : furled]) { gl.bindVertexArray(part.vao); drawn(part.count); }
   given(use.birds, view);
-  if (world.hour > 6 && world.hour < 18.9) { gl.bindVertexArray(birds.vao); drawn(birds.count); }
+  if (birds && world.hour > 6 && world.hour < 18.9) { gl.bindVertexArray(birds.vao); drawn(birds.count); }
   given(use.sea, view);
   gl.bindVertexArray(sea.vao);
   drawn(sea.count);
@@ -486,6 +490,20 @@ function sized() {
 world.sharp = 1;
 
 let last = 0, slow = 16, looked = 0, begun = false;
+function passes(dt) {
+  if (free) {
+    world.rain = clamp(world.rain + (world.rains ? 1 : -1) * dt / 5, 0, 1);
+    world.cloud = world.rain;
+  } else if (begun) {
+    if (world.sheltered || roofed(me.x, me.y, me.z)) world.sheltered += dt;
+    const t = world.sheltered, ease = (from, over) => { const u = clamp((t - from) / over, 0, 1); return u * u * (3 - 2 * u); };
+    world.cloud = 1 - ease(5, 14);
+    world.rain = 1 - 0.45 * ease(8, 14) - 0.55 * ease(55, 35);
+    world.hour = Math.min(world.hour + dt * 0.0004, 18.3);
+  }
+  world.wet = Math.max(world.rain, world.wet - dt / 240);
+}
+
 function turn(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
@@ -497,8 +515,7 @@ function turn(now) {
   }
   sized();
   if (!hash.has('still')) world.time += dt;
-  world.rain = clamp(world.rain + (world.rains ? 1 : -1) * dt / 5, 0, 1);
-  world.wet = Math.max(world.rain, world.wet - dt / 120);
+  passes(dt);
   light();
   const go = clamp((keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) + stick.y, -1, 1), side = clamp((keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0) + stick.x, -1, 1);
   if (me.aboard) {
@@ -507,23 +524,12 @@ function turn(now) {
     me.yaw += raft.yaw - was;
     raft.sail = Math.hypot(raft.x, raft.z) > isle.stem + 45 ? 1 : 0;
     const s = Math.sin(raft.yaw), c = Math.cos(raft.yaw);
-    [me.x, me.y, me.z] = [raft.x + 0.7 * c + 2.9 * s, 0.6 + 0.12 * Math.sin(world.time * 0.9), raft.z - 0.7 * s + 2.9 * c];
+    [me.x, me.y, me.z] = [raft.x + 0.7 * c + 0.35 * s, 0.6 + 0.12 * Math.sin(world.time * 0.9), raft.z - 0.7 * s + 0.35 * c];
   } else walks(dt, go, side);
   frame([me.x, me.y + (me.swims ? 1.4 : Tall), me.z], me.yaw, me.pitch);
   hears();
-  tells();
-  if (hintGone && now > hintGone) { el('hint').style.opacity = 0; hintGone = 0; }
   if (hash.has('debug')) el('debug').textContent = `${(1000 / slow).toFixed(0)} a second, sharp ${world.sharp.toFixed(2)}\n${Math.round(spent.tris / 1000)} thousand triangles, ${spent.draws} draws\n${me.x.toFixed(1)} ${me.y.toFixed(1)} ${me.z.toFixed(1)}`;
   requestAnimationFrame(turn);
-}
-
-const once = new Set();
-function tells() {
-  const say = (key, text) => { if (once.has(key) || !begun) return; once.add(key); hint(text); }, far = Math.hypot(me.x, me.z);
-  if (me.aboard && far < isle.reach * 0.75) say('brim', 'There is a dark crack in the stem, wide enough for a raft. Look up for the round of daylight.');
-  if (me.aboard && far < 15) say('step', 'E, or the button, steps off onto the shingle in here.');
-  if (!me.aboard && far < 14 && me.y < 6) say('ledge', 'A ledge begins at the back and winds up round the shaft.');
-  if (!me.aboard && me.y > isle.mouth - 1 && far > 15) say('wood', 'A trodden line goes on through the wood.');
 }
 
 const moved = (dx, dy, k) => { me.yaw += dx * k; me.pitch = clamp(me.pitch - dy * k, -1.45, 1.45); };
@@ -534,16 +540,16 @@ addEventListener('keydown', (e) => {
   document.activeElement?.blur?.();
   keys.add(k);
   if (k === 'e') stepped();
-  if (k === 'r') rains();
+  if (free && k === 'r') rains();
   if (k === ' ') leaps();
-  if (['1', '2', '3', '4', '5', '6'].includes(k)) put(['sea', 'brim', 'foot', 'half', 'wood', 'hole'][k - 1]);
+  if (free && ['1', '2', '3', '4', '5', '6'].includes(k)) put(['sea', 'brim', 'foot', 'half', 'wood', 'hole'][k - 1]);
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 const leaps = () => { if (!me.aboard && me.grounded && !me.swims) [me.fall, me.grounded, me.y] = [3.6, false, me.y + 0.05]; };
 const rains = () => { world.rains = !world.rains; el('rain').textContent = world.rains ? 'No rain' : 'Rain'; };
 el('rain').onclick = rains;
-el('step').onclick = stepped;
+for (const b of document.querySelectorAll('.step')) b.onclick = stepped;
 el('jump').onclick = leaps;
 el('to').onchange = (e) => { if (e.target.value) put(e.target.value); e.target.value = ''; e.target.blur(); };
 el('hour').oninput = (e) => { world.hour = Number(e.target.value); };
@@ -565,13 +571,14 @@ for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => {
 
 function begin() {
   el('first').style.display = 'none';
-  el('bar').style.display = 'flex';
+  el('bar').style.display = free ? 'flex' : 'none';
+  el('hands').style.display = phone ? 'flex' : 'none';
   begun = true;
   if (!ears && !hash.has('see')) begunToHear();
 }
-if (world.rains) world.rain = world.wet = 1;
+if (world.rains) world.rain = world.wet = world.cloud = 1;
 el('hour').value = world.hour;
-put(hash.get('at') ?? 'sea');
+put(hash.get('at') ?? (free ? 'sea' : 'squall'));
 if (hash.has('see')) begin();
 el('go').disabled = false;
 el('go').textContent = 'Set sail';
@@ -580,3 +587,20 @@ window.stem = { isle, me, raft, world, put, walks, sails, stepped, keys, spent, 
 document.documentElement.dataset.ready = '1';
 last = performance.now();
 requestAnimationFrame(turn);
+(async () => {
+  await bring(['plants', 'shapes', 'loose', 'birds']);
+  grown();
+  loosed();
+  flown();
+  plantedAt = null;
+  await bring(['finer']);
+  const left = chunks.filter((c) => c.level > 0), turnOver = () => new Promise((r) => requestAnimationFrame(r));
+  while (left.length) {
+    left.splice(0, hash.has('see') ? 999 : 6).forEach(laid);
+    await turnOver();
+  }
+  for (const c of chunks) c.whole = c.under.length > 0;
+  world.whole = true;
+  world.shadedFor = -9;
+  document.documentElement.dataset.whole = '1';
+})();

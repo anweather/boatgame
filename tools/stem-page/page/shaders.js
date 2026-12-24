@@ -4,7 +4,7 @@ precision highp float;
 precision highp sampler2DShadow;
 uniform mat4 uView;
 uniform vec3 uEye, uSun, uSunColour, uSkyUp, uSkyLow, uFog;
-uniform float uTime, uHalf, uRain, uWet;
+uniform float uTime, uHalf, uRain, uWet, uCloud;
 `;
 const Light = `
 uniform sampler2DShadow uShadow;
@@ -53,7 +53,7 @@ vec3 Thrown(vec3 p, vec3 n, float lies, float pixel) {
   vec3 from = vec3(p.x + uSun.x / low * high, 0.4, p.z + uSun.z / low * high);
   float faces = clamp(0.3 + 0.8 * dot(n, normalize(vec3(uSun.x, -low, uSun.z))) + 0.35 * clamp(-n.y, 0.0, 1.0), 0.0, 1.0) * (1.0 + 1.9 * pow(1.0 - clamp(uSun.y, 0.0, 1.0), 4.0));
   float sunny = SunSeen(from, vec3(0.0, 1.0, 0.0)) * step(0.0, uSun.y);
-  vec3 lit = uSunColour * vec3(0.8, 1.0, 0.92) * (2.1 * faces * NetAt(from.xz, high, pixel) * exp(-high / 95.0) * into * sunny);
+  vec3 lit = uSunColour * mix(vec3(0.95, 0.95, 0.8), vec3(0.4, 1.05, 1.3), smoothstep(0.2, 0.6, uSun.y)) * (2.1 * faces * NetAt(from.xz, high, pixel) * exp(-high / 95.0) * into * sunny);
   return lit + uSkyUp * vec3(0.30, 0.86, 0.80) * (0.95 * down * (0.3 + 0.7 * NetAt(p.xz, high, pixel)));
 }
 `;
@@ -154,6 +154,18 @@ void main() {
   gl_Position = uView * vec4(vAt, 1.0);
 }`, `${Common}${Light}${Seen}
 in vec3 vAt; in vec3 vSlope;
+float Ringed(vec2 p) {
+  float sum = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float turned = 0.6 + 1.1 * float(k); mat2 way = mat2(cos(turned), -sin(turned), sin(turned), cos(turned));
+    vec2 at = way * p * (1.7 + 0.8 * float(k)), cell = floor(at);
+    float own = Hash(cell + 17.0 * float(k)), turn = uTime * (1.1 + own) + own * 7.0, life = fract(turn), round = floor(turn);
+    vec2 mid = 0.5 + 0.5 * (vec2(Hash(cell + round), Hash(cell.yx + round + 3.0)) - 0.5);
+    float struck = step(0.62, Hash(cell * 1.7 + round + 5.0)), wide = 0.08 + 0.17 * Hash(cell + round + 9.0);
+    sum += struck * smoothstep(0.045, 0.0, abs(distance(fract(at), mid) - wide * life)) * (1.0 - life);
+  }
+  return sum;
+}
 vec3 Sky(vec3 d) { float up = clamp(d.y, 0.0, 1.0); return mix(uFog, uSkyUp * vec3(0.42, 0.62, 1.0), pow(up, 0.45)); }
 void main() {
   vec3 p = vAt, toEye = uEye - p; float away = length(toEye); vec3 v = toEye / away;
@@ -182,13 +194,13 @@ void main() {
   float nets = deep < 14.0 ? mix(1.0, Net(p.xz * 1.1 + ripple * 3.0, uTime * 0.7), clamp(1.4 - pixel * 3.0, 0.0, 1.0) * sun * 0.6) : 1.0;
   vec3 body = mix(vec3(0.008, 0.05, 0.085), vec3(0.42, 0.37, 0.27) * nets, clear) * light + vec3(0.0, 0.05, 0.05) * light * exp(-deep / 9.0);
   vec3 c = mix(body, seen, fresnel);
-  c += uSunColour * sun * pow(max(dot(n, normalize(uSun + v)), 0.0), 420.0) * 5.0 * step(0.0, uSun.y);
+  c += uSunColour * sun * pow(max(dot(n, normalize(uSun + v)), 0.0), 420.0) * 5.0 * step(0.0, uSun.y) * (1.0 - uCloud);
   float edge = inside * (1.0 - smoothstep(0.15, 1.1, deep + 0.35 * sin(uTime * 0.8 + p.x * 0.2)));
   float foot = inside * step(0.5, roof) * (1.0 - smoothstep(1.0, 9.0, roof));
   float lace = smoothstep(0.45, 0.7, Noise(p.xz * 1.6 + uTime * 0.15) * 0.6 + Noise(p.xz * 4.0 - uTime * 0.2) * 0.4);
   c = mix(c, (uSkyUp * 0.8 + uSunColour * 0.7 * sun) * 0.8, clamp(edge + 0.55 * foot, 0.0, 1.0) * lace);
-  float drops = uRain * smoothstep(40.0, 5.0, away) * (roof > 3.0 ? 0.0 : 1.0) * smoothstep(0.93, 0.99, Hash(floor(p.xz * 5.0) + floor(uTime * 9.0)));
-  c += uSkyUp * 0.5 * drops;
+  float drops = uRain * smoothstep(22.0, 3.0, away) * (roof > 3.0 ? 0.0 : 1.0) * Ringed(p.xz);
+  c += uSkyUp * 0.38 * drops;
   oColour = vec4(Tone(Aired(c, p)), 1.0);
 }`],
   sky: [`${Common}
@@ -200,10 +212,10 @@ void main() {
   vec3 d = normalize(vWay); float up = clamp(d.y, 0.0, 1.0);
   vec3 c = mix(uFog, uSkyUp * vec3(0.42, 0.62, 1.0), pow(up, 0.45));
   float toSun = max(dot(d, uSun), 0.0);
-  c += uSunColour * (0.12 * pow(toSun, 14.0) + 0.25 * pow(toSun, 120.0) + 30.0 * smoothstep(0.99990, 0.99996, toSun)) * step(-0.02, uSun.y) * (1.0 - uRain);
+  c += uSunColour * (0.12 * pow(toSun, 14.0) + 0.25 * pow(toSun, 120.0) + 30.0 * smoothstep(0.99990, 0.99996, toSun)) * step(-0.02, uSun.y) * (1.0 - uCloud);
   vec2 at = d.xz / (up + 0.11) * 1.5 + uTime * 0.0035;
-  float much = Cloud(at), thick = smoothstep(mix(0.54, 0.18, uRain), mix(0.8, 0.6, uRain), much) * smoothstep(0.015, 0.14, up), lit = clamp(0.6 + 2.4 * (much - Cloud(at + uSun.xz * 0.12)), 0.0, 1.2);
-  vec3 cloud = mix(uSkyUp * 0.62, uSkyUp * 0.55 + uSunColour * 0.55, lit) * mix(1.0, 0.55, uRain);
+  float much = Cloud(at), thick = smoothstep(mix(mix(0.54, 0.4, uRain), 0.18, uCloud), mix(0.8, 0.6, uCloud), much) * smoothstep(0.015, 0.14, up), lit = clamp(0.6 + 2.4 * (much - Cloud(at + uSun.xz * 0.12)), 0.0, 1.2);
+  vec3 cloud = mix(uSkyUp * 0.62, uSkyUp * 0.55 + uSunColour * 0.55, lit) * mix(1.0, 0.55, uCloud);
   c = mix(c, cloud, thick * 0.92);
   oColour = vec4(Tone(c), 1.0);
 }`],
@@ -220,7 +232,7 @@ void main() {
   if (kind < 0.5) {
     vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), uEye - at));
     at += across * (aCorner.x * (0.6 + 0.42 * age) * (1.0 - 0.78 * still) * (aMore.z >= 1.0 ? 0.4 : 1.0) * step(0.001, runs));
-    vThick = vec2(left * runs * (1.0 - 0.55 * still), age);
+    vThick = vec2(left * runs * (1.0 - 0.25 * still), age);
   } else {
     float turn = uTime / aMore.z + aMore.y, life = fract(turn);
     at += vec3(wind.x, 0.0, wind.z) * (life * aMore.z * 0.75) * (kind > 1.5 ? 1.0 : 0.5) + vec3(0.0, (kind > 1.5 ? -2.2 : 1.6) * life * aMore.z * 0.5, 0.0);
@@ -242,7 +254,7 @@ void main() {
     float puff = clamp(1.0 - length(vCorner.xy), 0.0, 1.0);
     thick = vThick.x * puff * puff * (3.0 - 2.0 * puff) * clamp(0.25 + 1.4 * Noise(1.9 * vCorner.xy + 61.0 * fract(7.31 * vCorner.w)), 0.0, 1.0);
   }
-  vec3 lit = vec3(0.88, 0.92, 0.94) * (uSkyUp + uSunColour * 0.4 * SunSeen(vAt, vec3(0.0)));
+  vec3 lit = vec3(0.88, 0.92, 0.94) * (uSkyUp * 0.72 + uSunColour * 0.75 * SunSeen(vAt, vec3(0.0)));
   oColour = vec4(Tone(Aired(lit, vAt)), clamp(thick, 0.0, 1.0));
 }`],
   birds: [`${Common}
@@ -271,8 +283,8 @@ void main() {
   float dry = here < 200.0 && there < 200.0 && here > p.y + 1.0 && there > p.y + 1.0 ? 1.0 : 0.0;
   vec3 across = normalize(cross(uFall, uEye - p)) * 0.007;
   p += uFall * (0.05 * aAt.y) + across * aAt.x;
-  vThin = (1.0 - dry) * smoothstep(0.6, 2.5, distance(p, uEye)) * step(iAt.w, uRain) * step(0.0, p.y);
+  vThin = (1.0 - dry) * smoothstep(2.5, 5.0, distance(p, uEye)) * step(iAt.w, uRain) * step(0.0, p.y);
   gl_Position = vThin > 0.0 ? uView * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`, `${Common}${Seen}
-in float vThin; void main() { oColour = vec4(pow(uSkyUp * 0.9, vec3(0.45)), 0.42 * vThin); }`],
+in float vThin; void main() { oColour = vec4(pow(uSkyUp * 0.9 + uSunColour * 0.22, vec3(0.45)), 0.42 * vThin); }`],
 };

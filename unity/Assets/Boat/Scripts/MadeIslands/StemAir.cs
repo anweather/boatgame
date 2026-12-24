@@ -4,7 +4,7 @@ using UnityEngine;
 // What moves about an island on a stem (brief 420), in the Evening Door's own falls and birds (BlownFalls, CliffBirds: their corners, sums and shaders): thin sheets of water that leave the brim, come apart, blow with the wind and end as rain on the sea, with a pale ring of spray where they strike; one thread down the shaft; swallows and white birds about the brim, the hole and the ceiling, none larger than life.
 public static class StemAir
 {
-    public const float Leaves = 1.6f, Pulls = 9.81f, Fastest = 19f, RowEvery = 0.12f, Step = 0.02f, ShaftFrom = 0.93f, ShaftSpreads = 2.6f, Heavier = 46f, FliesWide = 34f, Sits = 0.3f;
+    public const float Leaves = 1.6f, Pulls = 9.81f, Fastest = 19f, RowEvery = 0.12f, Step = 0.02f, ShaftFrom = 0.93f, ShaftSpreads = 9f, Heavier = 46f, FliesWide = 34f, Sits = 0.3f;
     public const int Flock = 1500, Drips = 520, RainFalls = 5, RainThreads = 6;
 
     static float U(int seed, int k, int what) => Seeded.Unit(seed, 4200 + k, what);
@@ -29,7 +29,8 @@ public static class StemAir
         AfterRain(p, isle, ref key);
         var in_ = IslandShape.Compass(isle.crackBearing + 100f * isle.handed);
         var top = in_ * (StemIsle.ShaftIn - 1.6f);
-        Thread(p, new Vector3(top.x, isle.mouth * ShaftFrom, top.y), -in_ * 0.15f, false, ref key, 1f);
+        var beside = new Vector2(-in_.y, in_.x);
+        for (int k = -1; k <= 1; k++) Thread(p, new Vector3(top.x + 0.55f * k * beside.x, isle.mouth * ShaftFrom - 1.3f * Mathf.Abs(k), top.y + 0.55f * k * beside.y), -in_ * 0.1f + beside * (0.12f * k), false, ref key, 1f);
         return p;
     }
 

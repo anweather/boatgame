@@ -25,9 +25,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(`${view}: ${m.text().slice(0, 400)}`));
     page.on('pageerror', (e) => console.log(`${view}: ${String(e).slice(0, 600)}`));
     await page.goto(`http://127.0.0.1:${server.address().port}/#see&still&at=${at}&${lights[light]}${args.includes('--phone') ? '&phone' : ''}`);
-    await page.waitForFunction(() => document.documentElement.dataset.ready && window.stem.spent.draws > 0, null, { timeout: 100000 });
-    await page.waitForTimeout(400);
-    await page.evaluate(() => { document.getElementById('bar').style.display = document.getElementById('hint').style.display = 'none'; });
+    await page.waitForFunction(() => document.documentElement.dataset.whole && window.stem.spent.draws > 0, null, { timeout: 100000 });
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { document.getElementById('bar').style.display = document.getElementById('hands').style.display = 'none'; });
     await page.screenshot({ path: join(to, `${view}.png`), timeout: 100000 });
     console.log(`${view}: ${JSON.stringify(await page.evaluate(() => ({ thousands: Math.round(window.stem.spent.tris / 1000), draws: window.stem.spent.draws })))}`);
     await page.close();

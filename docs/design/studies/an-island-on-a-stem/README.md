@@ -32,7 +32,8 @@ Behind `-stem-isles`, **off. Nothing here has been seen in Unity.** The shape, t
 ## A page to sail in and climb it
 
 `node tools/stem-page/make.mjs` makes it in half a minute into `tools/stem-page/out/` (16 MB); it stands made on `pages/island-on-a-stem`. No Unity and no build: the game's own pieces of rock, falls and birds, and the game's own `StemIsle` in the browser's language for whatever a raft or a body bumps into. The light, sea and sky are the page's own.
-W A S D sails and walks, E steps off and on, R lets it rain, the slider turns the hour; "Go to" or 1 to 6 put one at sea, under the brim, at the shaft's foot, half way, in the wood, at the hole.
+It opens on the raft, a squall behind one and ten minutes to sunset. In under the brim the rain stops; a few breaths later the sun comes under the cloud and the ceiling lights up. Then the crack, the shaft, the wood, the hole in its floor with one's own raft below. It is drawn after the first 2.5 MB; the rest comes while one sails.
+W A S D sails and walks, E steps off and on, space jumps, shift hurries; two thumbs and two buttons on a phone. Only with `#debug` behind the address: the places, the hour and the rain. `node tools/stem-page/story.mjs <folder>` pictures the opening in six steps.
 
 Tried by its own keys (`node --test tools/stem-page/body.test.mjs`): 46 s from under the brim into the shaft, 187 s on foot to the hole, nowhere stuck. All nine shaders are taken by Windows' own compiler (Direct3D 11, `tools/walk-page/windows.mjs` of `feature/walk-page-third`). At most 1.4 million triangles on a computer and 0.6 on a phone; **how fast that runs on a real one is not known**, it was only drawn with no graphics card. It draws itself coarser when a frame is slow.
 
@@ -73,7 +74,7 @@ AI readers, not people, and not those of the first round; ten pictures.
 | The shaft and the hole | all three: one shaft, from below and from above, and the crack leads in. (They are two holes, a stone's throw apart) |
 | What stays with them | the glowing ceiling (two), the raft down the hole (one) |
 
-**Called wrong by all three:** the falls by day are "smoke", then "a ladder of feathers"; the fall in the shaft is "a cable"; the leaves round the hole are loose triangles and its ground "giraffe skin"; the rain's threads are too straight; the gold at the landing has hard edges; trees read as bushes.
+**Called wrong by all three:** the falls by day are "smoke", then "a ladder of feathers"; the fall in the shaft is "a cable" (three veils since, not shown to anybody again); the leaves round the hole are loose triangles and its ground "giraffe skin"; the rain's threads are too straight; the gold at the landing has hard edges; trees read as bushes.
 
 ## What three strangers said, first round
 

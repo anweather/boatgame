@@ -50,6 +50,11 @@ float ThrownNets(float3 p, float3 n, float3 toSun, float time, float footprint)
     return ThrownStrong * faces * net * exp(-high / ThrownTo);
 }
 
+float3 ThrownTint(float3 toSun)
+{
+    return lerp(float3(0.95, 0.95, 0.8), float3(0.4, 1.05, 1.3), smoothstep(0.2, 0.6, toSun.y));
+}
+
 float3 ThrownSky(float3 p, float3 n, float time, float footprint, float3 sky)
 {
     float high = max(p.y, 0.0), under = saturate(0.25 - n.y) * exp(-high / 120.0);

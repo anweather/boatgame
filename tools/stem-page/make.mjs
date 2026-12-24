@@ -23,9 +23,13 @@ if (!args.includes('--page')) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'raw'), { recursive: true });
   console.log(execFileSync(dotnet(), [tool, 'stem-page', join(out, 'raw'), seed], { encoding: 'utf8' }).trim());
-  const sent = {};
+  const sent = {}, rock = readFileSync(join(out, 'raw/rock.bin')), told = JSON.parse(readFileSync(join(out, 'raw/isle.json'), 'utf8')), finer = Math.min(...told.chunks.filter((c) => c[0] > 0).map((c) => c[4]));
+  rmSync(join(out, 'raw/rock.bin'));
+  writeFileSync(join(out, 'raw/first.bin'), rock.subarray(0, finer));
+  writeFileSync(join(out, 'raw/finer.bin'), rock.subarray(finer));
+  writeFileSync(join(out, 'raw/isle.json'), JSON.stringify({ ...told, finer }));
   for (const file of readdirSync(join(out, 'raw')).filter((f) => f.endsWith('.bin'))) {
-    const name = resolve(file).split('/').pop().slice(0, -4), text = gzipSync(readFileSync(join(out, 'raw', file)), { level: 9 }).toString('base64');
+    const name = file.slice(0, -4), text = gzipSync(readFileSync(join(out, 'raw', file)), { level: 9 }).toString('base64');
     sent[name] = Math.ceil(text.length / Most);
     for (let k = 0; k < sent[name]; k++) writeFileSync(join(out, `${name}-${k}.json`), JSON.stringify(text.slice(k * Most, (k + 1) * Most)));
   }

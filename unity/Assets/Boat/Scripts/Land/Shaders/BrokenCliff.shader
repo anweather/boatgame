@@ -186,7 +186,7 @@ Shader "Boat/Broken Cliff"
                 [branch] if (thrown > 0.0)
                 {
                     float3 from = ThrownFrom(over, light.direction) + float3(0.0, _SeaLevel, 0.0);
-                    lit += light.color * half3(0.8, 1.0, 0.92) * (thrown * CloudShadow(from.xz) * MainLightRealtimeShadow(TransformWorldToShadowCoord(from)));
+                    lit += light.color * ThrownTint(light.direction) * (thrown * CloudShadow(from.xz) * MainLightRealtimeShadow(TransformWorldToShadowCoord(from)));
                 }
                 lit += ThrownSky(over, n, _EffectTime, footprint, SampleSH(half3(0.0, 1.0, 0.0))) * ThrownIn(lies);
                 #endif
