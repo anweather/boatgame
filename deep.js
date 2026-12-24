@@ -57,6 +57,7 @@ export class Solid {
     this.lines = f.lines.map((l) => ({ ...l, at: deep.floats(`line-${l.name}`) }));
     this.current = f.current;
     this.bells = f.bells;
+    this.diving = null;
   }
 
   static between(d, n, x, y, z) {
@@ -77,7 +78,14 @@ export class Solid {
       if (l.some((v, i) => v < 0 || v >= h.n[i] - 1)) continue;
       d = Math.min(d, Solid.between(h.d, h.n, ...l) / 100);
     }
-    return d;
+    return this.diving ? Math.min(d, Solid.shell(p, this.diving.at)) : d;
+  }
+
+  static shell(p, at) {
+    const y = p[1] - at[1], r = Math.hypot(p[0] - at[0], p[2] - at[2]);
+    if (r > 6 || y < -5 || y > 8) return 3;
+    if (y < 0) return Math.hypot(y, r - 1.36) - 0.06;
+    return Math.max(Math.abs(Math.max((r - 1.36 + 0.17 * Math.min(y, 2)) * 0.98, y - 2.45)) - 0.06, -y);
   }
 
   out(p) {
@@ -108,6 +116,8 @@ export class Solid {
   }
 
   bell(p) {
+    const d = this.diving?.skin;
+    if (d && p[1] > d.at[1] - 0.02 && p[1] < d.at[1] + 2.5 && Math.hypot(p[0] - d.at[0], p[2] - d.at[2]) < 1.32) return d;
     return this.bells.find((b) => p[1] > b.at[1] - 0.02 && p[1] < b.at[1] + 3.4 && Math.hypot(p[0] - b.at[0], p[2] - b.at[2]) < b.wide + 0.3);
   }
 

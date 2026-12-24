@@ -28,7 +28,7 @@ export class Swimmer {
       }
     }
     this.dry = this.solid.bell(this.at) ?? null;
-    const top = this.dry ? this.dry.at[1] + 0.62 : -0.35;
+    const top = this.dry ? this.dry.at[1] + (this.dry.sits ?? 0.62) : -0.35;
     if (this.at[1] > top) {
       this.at[1] += (top - this.at[1]) * Math.min(1, dt * 5);
       if (this.going[1] > 0) this.going[1] *= 0.6;

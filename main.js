@@ -1,7 +1,9 @@
-// The city under the sea's page: fetches the quarter, lets one swim in it by keys and mouse or by two thumbs, says who lives where one goes in, and turns the hour. window.deep holds it all for the tools that take its pictures.
+// The city under the sea's page: fetches the quarter, lets one down to it in a bell, lets one swim in it by keys and mouse or by two thumbs, says who lives where one goes in, and lets the day go by. window.deep holds it all for the tools that take its pictures.
 import { fetched } from './deep.js';
 import { Drawing } from './draw.js';
+import { burns, named, passes } from './hours.js';
 import { Lives } from './lives.js';
+import { Ride } from './ride.js';
 import { Heard } from './sound.js';
 import { Folk } from './reef.js';
 import { Swimmer } from './swim.js';
@@ -12,7 +14,7 @@ class Hums extends Voice {
 }
 
 const by = (id) => document.getElementById(id), phone = matchMedia('(pointer: coarse)').matches, debug = location.hash.includes('debug');
-const state = { yaw: 2.2, pitch: -0.42, keys: new Set(), pushed: { ahead: 0, side: 0, up: 0 }, held: null, time: 0, frames: 0 };
+const state = { yaw: 2.25, pitch: -0.98, h: -0.1, keys: new Set(), pushed: { ahead: 0, side: 0, up: 0 }, held: null, time: 0, frames: 0 };
 
 function says(text, long = 5) {
   if (by('said').textContent === text && by('said').classList.contains('on')) return;
@@ -56,12 +58,14 @@ const wished = () => {
 };
 
 async function begins() {
-  const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
-  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), body = new Swimmer(deep.solid, [30, -4.2, deep.facts.edge[134] + 14]), heard = new Heard(deep);
+  const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines, own] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json()), fetch('says.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
+  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), ride = new Ride(deep, location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), heard = new Heard(deep);
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (heard.begins(), voice.begun()));
-  drawn.hour(0);
-  Object.assign(window, { deep: { deep, drawn, lives, body, state } });
-  by('hour').addEventListener('input', (e) => drawn.hour(Number(e.target.value)));
+  drawn.hour(state.h);
+  drawn.timed = debug;
+  by('hour').value = state.h;
+  Object.assign(window, { deep: { deep, drawn, lives, body, state, ride, burns } });
+  by('hour').addEventListener('input', (e) => drawn.hour((state.h = Number(e.target.value))));
   listens(canvas);
   let was = performance.now(), slow = 16, home = null, line = -1;
   const frame = (now) => {
@@ -70,10 +74,24 @@ async function begins() {
     was = now;
     if (state.stopped) return void requestAnimationFrame(frame);
     state.time += dt;
+    if (!state.held) state.h = passes(state.h, dt);
+    drawn.hour(state.h, true);
+    if (state.frames % 40 === 0) {
+      by('hour').value = state.h;
+      by('named').textContent = named(state.h);
+    }
+    const sat = !ride.done;
+    ride.goes(dt);
+    if (sat && ride.done) says('The rope has stopped. Dive, and come out under the rim.', 9);
     let eye = body.at, way;
     if (state.held) ({ eye, way } = state.held);
     else {
-      body.step(dt, wished());
+      if (ride.done) body.step(dt, wished());
+      else {
+        ride.seat.forEach((v, i) => (body.at[i] = v));
+        body.run = { off: 9, line: 0 };
+        body.dry = deep.solid.diving.skin;
+      }
       const c = Math.cos(state.pitch);
       way = [Math.sin(state.yaw) * c, Math.sin(state.pitch), Math.cos(state.yaw) * c];
       const at = deep.solid.within(eye);
@@ -83,19 +101,22 @@ async function begins() {
       if (on >= 0 && on !== line && !at) says(`This current is ${deep.solid.lines[on].name}.`);
       if (on >= 0) line = on;
       heard.step(eye, state.yaw, state.time, body.dry);
-      const met = lives.meets(eye, dt), all = met && lines[met.name]?.says;
+      const met = lives.meets(eye, dt), all = met && (own[met.pose] ?? lines[met.name]?.says);
       if (all) {
-        const n = said.get(met.name) ?? 0, [feeling, text] = all[n % all.length];
-        said.set(met.name, n + 1);
+        const n = said.get(met.pose + met.name) ?? 0, [feeling, text] = all[n % all.length];
+        said.set(met.pose + met.name, n + 1);
         met.mood.feels(feeling);
         says(text, 7);
         voice.hums(met.name === 'grower' ? 'stout' : met.b.voice || 'man', feeling, 0.8).catch(() => {});
       }
     }
-    drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: lives.people(state.time, dt, eye, phone ? 18 : 60), fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held) });
+    drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: lives.people(state.time, dt, eye, phone ? 18 : drawn.eased ? 32 : 46, state.h, way), feed: burns(state.h), tied: lives.ties(state.h, eye), foam: (data, eye) => lives.foam(data, eye, state.time, deep.solid.diving, ride.t), fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held), clear: ride.milky });
     state.frames++;
-    if (!state.held && !phone && slow > 30 && drawn.share > 0.7 && state.frames % 90 === 0) drawn.share *= 0.85;
-    if (debug) by('debug').textContent = `${slow.toFixed(1)} ms  ${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles  ${drawn.counted.draws} draws  ${eye.map((v) => v.toFixed(1)).join(' ')}`;
+    if (!state.held && slow > 31 && now > (state.eases ??= now + 5000)) {
+      drawn.eases();
+      state.eases = now + 3000;
+    }
+    if (debug) by('debug').textContent = `${slow.toFixed(1)} ms a picture  ${drawn.card ? `${drawn.card.toFixed(1)} ms of it the card  ` : ''}eased ${drawn.eased}  ${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles  ${drawn.counted.draws} draws  shade ${Math.round((drawn.counted.shade ?? 0) / 1000)}k  ${eye.map((v) => v.toFixed(1)).join(' ')}`;
     if (state.frames === 1) by('wait').classList.add('off');
     requestAnimationFrame(frame);
   };
