@@ -219,6 +219,9 @@ Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -al
 The lashed ships were made light with painted hulls, seen whole only so: `-all-new -town hulk-landing -town-start`: closed planked sides, no slits between boards, the
 figureheads' hall; about twice the draws, 270 at the worst place.
 
+The fjord town's houses are lived in (#1709; the town stands on its test ground): walk into a fisher's, the smith's and a widow's at noon and at 20:00, climb a loft's ladder: eight kinds of household, a lamp in a window of every home,
+and no frame over the town's budget with the rooms made. The pictures to hold it against: `docs/design/studies/what-gives-it-away/towns/fjord-rooms/`.
+
 Six more towns are painted now, not built, for everybody and behind no switch: the stilts, the fjord town, the caps, the giant, the cliffs and the home village as made. Their planks, courses, scales and thatch are
 pictures on closed shapes, all of a town's on one sheet (`KitSheet`; `KitDrawn.Sheeted` has never run in Unity: the first thing to look at). Look from 2 m, 25 m and the sea: no gap to see through, no plain sheet, no colour that
 jumps as a wall comes nearer; at home the thatch, the gate and the flame tree's crown from the sea, and in the houses what lies on the floors (drawn only near). `docs/design/studies/city-from-ground/painted/` has before beside after.

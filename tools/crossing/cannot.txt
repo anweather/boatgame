@@ -10,3 +10,6 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
+LandPlan/MadeAhead.cs makes the next few things on the workers while the frame takes one, and a page has one thread
+Land/Raising/GroundPoints.cs cuts the squares of an island that is raised, by the raising steps a page does not have
+Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have

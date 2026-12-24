@@ -239,6 +239,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseParts.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseStones.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/MadeAhead.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/NearSquares.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/OldWorld.cs"                                 Module="landplan" />
@@ -264,6 +265,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWhite.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedIsland.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RareGrid.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockChunks.cs"                               Module="landplan" />
@@ -1660,9 +1662,11 @@
     <GameModuleFile Include="$(Game)Land/Raising/FlaxStepMade.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GorgeStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundLookStepMade.cs"                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/GroundPoints.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundStepMade.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/IslandPlantsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/LandShownStepMade.cs"                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/MadeWhole.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/OldShrineStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PalmsStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PathStonesStepMade.cs"                   Module="land" />

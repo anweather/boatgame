@@ -75,6 +75,7 @@ public class StartsQuicklyTests
 
     static string PrintOf(RaisedIsland island)
     {
+        MadeWhole.Fill(island);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         void Bits<T>(T[] all) where T : struct
         {

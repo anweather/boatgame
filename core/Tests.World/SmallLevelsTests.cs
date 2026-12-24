@@ -93,4 +93,18 @@ public class SmallLevelsTests
                     Assert.That(back, Is.EqualTo(metres).Within(metres * 1e-4f));
                 }
     }
+
+    [Test]
+    public void AVastIslandsGroundIsWholeToItsOwnEdgeInAnyView()
+    {
+        Assert.AreEqual(SmallLevels.RocksNearTo, SmallLevels.GroundNearTo(700f), 0f, "a smaller island as it was");
+        Assert.AreEqual(SmallLevels.GroundGroupSize, SmallLevels.GroundGroupSizeOf(700f), 0f);
+        foreach (float half in new[] { 1700f, 2300f, 2900f })
+        {
+            Assert.GreaterOrEqual(SmallLevels.GroundNearTo(half), half);
+            foreach (float view in new[] { 4f, 60f, 90f })
+                foreach (float bias in new[] { 1f, 2f })
+                    Assert.AreEqual(SmallLevels.Share(SmallLevels.GroundGroupSize, SmallLevels.RocksNearTo, view, bias), SmallLevels.Share(SmallLevels.GroundGroupSizeOf(half), SmallLevels.GroundNearTo(half), view, bias), 1e-6f, $"{half} m, {view} degrees, bias {bias}");
+        }
+    }
 }

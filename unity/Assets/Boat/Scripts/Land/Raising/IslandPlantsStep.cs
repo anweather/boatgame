@@ -32,6 +32,10 @@ public sealed partial class IslandPlantsStep : RaisingStep
         }
         g.laid = null;
         g.planting = null;
+        if (g.low == null) yield break;
+        g.low.Raised();
+        island.standing.Clear();
+        island.standing.TrimExcess();
     }
 
     static void Solid(RaisedIsland island, object owner, List<PlantedPiece> pieces)

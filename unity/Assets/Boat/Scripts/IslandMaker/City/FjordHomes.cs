@@ -6,6 +6,7 @@ using UnityEngine;
 // The rooms of the fjord town's homes, laid for who lives there (FjordHousehold) with what they own (FjordThings) by the rule the hulk landing's rooms are laid by (HulkRoom: each thing against a wall where it is wanted, or as near as leaves everything still reached). A long house has a hall behind its door with the ladder and the oars in it and a room to each side; a house with its gable to the street a room in front and one behind; a small one a single room. Over them is a storey of beds, or a loft under the roof come to by a ladder through its hatch, or in the lowest cottages the roof itself, open. The walls are lined with painted boards to the sill and plain ones over it, the windows are true holes with a sill, and in one of them stands the lamp that is seen from the street. Drawn only within but for that lamp.
 public sealed class FjordHomes
 {
+    public const string ShelfLadder = "the ladder to the sleeping shelf", MillHouse = "MillHouse";
     public const float Lined = 0.035f, Wall = 0.07f, Way = 1.26f, WayHigh = 1.98f, HallWide = 2.6f, EntryIn = 0.5f, Slab = 0.16f, LoftLeast = 2.45f, ShelfDeep = 1.92f, ShelfUp = 2.1f;
     const float In = TimberParts.Thick + Lined + 0.015f;
 
@@ -73,7 +74,7 @@ public sealed class FjordHomes
         home.Rooms(two);
     }
 
-    public static float DoorHigh(SettlementBuilding h, float high, float rise) => Furnishes(h) && h.eaves < 4f && rise < LoftLeast ? Mathf.Min(high, 1.94f) : high;
+    public static float DoorHigh(SettlementBuilding h, float high, float rise) => Furnishes(h) && h.eaves < 4f && rise < LoftLeast && h.household.use != MillHouse ? Mathf.Min(high, 1.94f) : high;
 
     float Swing => -TimberParts.FirstHinge(r.seed);
 
@@ -464,7 +465,7 @@ public sealed class FjordHomes
             p.room.roof = q => s * ((gable ? q.y : q.x) - edge) > -0.05f ? Mathf.Min(under, before(q)) : before(q);
             p.room.Keep(P(edge - s * 0.2f, foot), P(s, 0f), 0.24f, 0.27f);
             p.room.Leave(P(edge - s * 0.75f, foot), P(s, 0f), 0.3f, 0.3f);
-            p.room.Use("the ladder to the sleeping shelf", P(edge - s * 0.74f, foot));
+            p.room.Use(ShelfLadder, P(edge - s * 0.74f, foot));
             Shelve(p, s, edge, wall, deck, mid, foot, reach, side);
             beds += side;
             shelved = true;
@@ -504,7 +505,7 @@ public sealed class FjordHomes
             treads.Add(at);
         }
         treads.Add(At(edge + s * 0.3f, deck, foot));
-        r.climbs.Add(new KitClimb("the ladder to the sleeping shelf", treads, true));
+        r.climbs.Add(new KitClimb(ShelfLadder, treads, true));
     }
 
     IEnumerable<HulkThing> Works(bool tight) => (who.living switch

@@ -400,6 +400,7 @@ LandPlan/PlantBanks.cs
 LandPlan/PlantBeaches.cs
 LandPlan/PlantBuckets.cs
 LandPlan/PlantRule.cs
+LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
 LandPlan/RockColumns.cs
