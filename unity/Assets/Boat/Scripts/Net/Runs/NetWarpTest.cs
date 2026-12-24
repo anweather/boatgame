@@ -7,7 +7,6 @@ public class NetWarpTest : NetRun
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-warp", go => go.AddComponent<NetWarpTest>());
 
-    bool on = true;
     float testAt;
     int warpStep;
 
@@ -15,7 +14,7 @@ public class NetWarpTest : NetRun
     {
         using var cost = Cost.Of("NetWarpTest.Update");
         if (Net == null) return;
-        if (on && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             if (warpStep == 0) { warpStep = 1; testAt = GameClock.Time; }
             else if (warpStep == 1 && GameClock.Time - testAt > 8f)

@@ -168,6 +168,11 @@ public class NetMeteorTest : NetRun
             step = 23;
             return;
         }
+        CastInTurn(host, t, s, at, who);
+    }
+
+    void CastInTurn(bool host, double t, Sailor s, Transform at, string who)
+    {
         if (step == 23 && t > 34.0)
         {
             if (host) Aim(s, at, host);

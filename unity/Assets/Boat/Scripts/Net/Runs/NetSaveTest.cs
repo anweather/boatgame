@@ -7,7 +7,6 @@ public class NetSaveTest : NetRun
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-save", go => go.AddComponent<NetSaveTest>());
 
-    bool on = true;
     float testAt;
     int saveStep;
 
@@ -15,7 +14,7 @@ public class NetSaveTest : NetRun
     {
         using var cost = Cost.Of("NetSaveTest.Update");
         if (Net == null) return;
-        if (on && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             var menu = FindFirstObjectByType<PauseMenu>();
             if (saveStep == 0) { saveStep = 1; testAt = GameClock.Time; }

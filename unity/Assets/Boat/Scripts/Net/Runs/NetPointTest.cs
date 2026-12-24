@@ -99,6 +99,11 @@ public class NetPointTest : NetRun
             }
             else s.TestFree(null);
         }
+        Measure(s, host, t, phase, target);
+    }
+
+    void Measure(Sailor s, bool host, float t, int phase, Vector3 target)
+    {
         int moment = phase * 3 + (int)((t - phase * Each - MeasureAfter) / 3f);
         if (phase < 0 || phase > 1 || t - phase * Each < MeasureAfter || moment >= phase * 3 + 3 || measured >= moment) return;
         var robot = host ? Other()?.Robot : s.Robot;

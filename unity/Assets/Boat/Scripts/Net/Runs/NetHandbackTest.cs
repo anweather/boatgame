@@ -98,36 +98,10 @@ public class NetHandbackTest : NetRun
         switch (step)
         {
             case Step.Laying:
-                if (t < LaysAt || Net.ConnectedClientsIds.Count < 2 || raft == null || own == null) return;
-                berth.LayShip();
-                ship.Afloat.MakeFast(null, 0f);
-                ship.Afloat.Stir();
-                if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
-                {
-                    Next(Step.Done, "FAIL no open water found to lay the ship in");
-                    return;
-                }
-                var turn = Quaternion.Euler(0f, Course, 0f);
-                RunBoats.LayAwake(ship, at, turn);
-                RunBoats.LayAwake(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
-                berth.Lay(own, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
-                s.Board(ship, Aboard(ship, -1f));
-                Next(Step.Harming, string.Format(CultureInfo.InvariantCulture, "the host lays the ship at ({0:0}, {1:0}) heading {2:0}, the raft alongside and the own raft ahead, and boards her", at.x, at.z, Course));
+                LayThem(t, s, ship, raft, own, berth);
                 return;
             case Step.Harming:
-                if (held < 2f) return;
-                bool lashed = BoatLashing.Restore(ship, raft, LashPlan.MostBeams);
-                ship.Bilge.holed = Holed;
-                var sails = ship.Step?.Sails;
-                if (sails != null && sails.Length > 0) sails[0].Burn(SailBurnt);
-                ship.Helm.Peg(true);
-                var things = LooseThings.Instance;
-                if (things != null)
-                    for (int k = 0; k < Bundles; k++)
-                        things.MakeThing(LooseKind.Flax, 5000 + k, ship.transform.TransformPoint(new Vector3((k % 3 - 1) * 0.8f, 4f, -3f + (k / 3) * 0.8f)), ship.transform.rotation);
-                var ps = PatchesShown.Instance;
-                if (ps != null) ps.Deed(PatchesShown.DeedLight, ps.WaterlineAt(0f) + Vector3.up * 0.3f, 0.6f);
-                Next(Step.Firing, string.Format(CultureInfo.InvariantCulture, "the host lashes the raft alongside ({0}), holes her ({1:0.0}), burns her first sail ({2:0.0}), lashes her tiller at {3:0}, loads {4} flax bundles and lights a fire at her waterline", lashed ? "lashed" : "NOT lashed", Holed, SailBurnt, ship.Helm.PegHeading, Bundles));
+                Harm(ship, raft, held);
                 return;
             case Step.Firing:
                 if (held < 4f || own == null || own.remote || !own.TryGetComponent(out Collider hull)) return;
@@ -171,6 +145,42 @@ public class NetHandbackTest : NetRun
                 Next(Step.Done, "done");
                 return;
         }
+    }
+
+    void Harm(Boat ship, Boat raft, float held)
+    {
+        if (held < 2f) return;
+        bool lashed = BoatLashing.Restore(ship, raft, LashPlan.MostBeams);
+        ship.Bilge.holed = Holed;
+        var sails = ship.Step?.Sails;
+        if (sails != null && sails.Length > 0) sails[0].Burn(SailBurnt);
+        ship.Helm.Peg(true);
+        var things = LooseThings.Instance;
+        if (things != null)
+            for (int k = 0; k < Bundles; k++)
+                things.MakeThing(LooseKind.Flax, 5000 + k, ship.transform.TransformPoint(new Vector3((k % 3 - 1) * 0.8f, 4f, -3f + (k / 3) * 0.8f)), ship.transform.rotation);
+        var ps = PatchesShown.Instance;
+        if (ps != null) ps.Deed(PatchesShown.DeedLight, ps.WaterlineAt(0f) + Vector3.up * 0.3f, 0.6f);
+        Next(Step.Firing, string.Format(CultureInfo.InvariantCulture, "the host lashes the raft alongside ({0}), holes her ({1:0.0}), burns her first sail ({2:0.0}), lashes her tiller at {3:0}, loads {4} flax bundles and lights a fire at her waterline", lashed ? "lashed" : "NOT lashed", Holed, SailBurnt, ship.Helm.PegHeading, Bundles));
+    }
+
+    void LayThem(float t, Sailor s, Boat ship, Boat raft, Boat own, OwnRafts berth)
+    {
+        if (t < LaysAt || Net.ConnectedClientsIds.Count < 2 || raft == null || own == null) return;
+        berth.LayShip();
+        ship.Afloat.MakeFast(null, 0f);
+        ship.Afloat.Stir();
+        if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
+        {
+            Next(Step.Done, "FAIL no open water found to lay the ship in");
+            return;
+        }
+        var turn = Quaternion.Euler(0f, Course, 0f);
+        RunBoats.LayAwake(ship, at, turn);
+        RunBoats.LayAwake(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
+        berth.Lay(own, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
+        s.Board(ship, Aboard(ship, -1f));
+        Next(Step.Harming, string.Format(CultureInfo.InvariantCulture, "the host lays the ship at ({0:0}, {1:0}) heading {2:0}, the raft alongside and the own raft ahead, and boards her", at.x, at.z, Course));
     }
 
     static void Ashore(Sailor s)

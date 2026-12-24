@@ -36,6 +36,11 @@ public class NetLashTest : NetRun
         if (HostAlone && step == 0) return;
         double t = GameClock.Now - Begin;
         if (t < 0) return;
+        LashThem(t, host, s, raft, own);
+    }
+
+    void LashThem(double t, bool host, Sailor s, Boat raft, Boat own)
+    {
         if (step == 0)
         {
             if (host)
@@ -83,26 +88,36 @@ public class NetLashTest : NetRun
         if (step == 4 && host && t > 7.8) Alongside(raft, own);
         if (step == 4 && t > 8.5)
         {
-            if (!host)
-            {
-                var eye = Camera.main.transform;
-                var hits = Physics.RaycastAll(eye.position, eye.forward, 8f);
-                System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
-                var seen = new StringBuilder();
-                foreach (var hit in hits) seen.Append(' ').Append(hit.collider.name).Append('@').Append(hit.distance.ToString("0.0", CultureInfo.InvariantCulture)).Append(hit.collider.GetComponentInParent<Boat>() == own ? "(own)" : hit.collider.GetComponentInParent<Boat>() == raft ? "(raft)" : "");
-                var held = s.Holding[0];
-                var to = own.transform.position - eye.position;
-                int solid = 0, all = 0;
-                foreach (var c in own.GetComponentsInChildren<Collider>(true)) { all++; if (c.enabled && c.gameObject.activeInHierarchy) solid++; }
-                bool straight = Physics.Raycast(eye.position, to.normalized, out var direct, 8f);
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LASH the joiner's eye at {0}, looking {1:0} degrees off the own raft, its colliders {2} of {3} on, stowed {4}, a ray straight at it meets {5}", eye.position, Vector3.Angle(eye.forward, to), solid, all, own.Stowed, straight ? direct.collider.name + "@" + direct.distance.ToString("0.0", CultureInfo.InvariantCulture) : "nothing"));
-                Debug.Log("NET LASH the joiner's look meets" + seen + "; the spar's boat " + (held != null && held.GetComponentInParent<Boat>() != null ? held.GetComponentInParent<Boat>().name : "none") + ", aboard " + (s.boat != null ? s.boat.name : "nothing"));
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LASH the joiner lets go of the spar looking at the own raft, {0:0.0} m off, holding {1}", (own.transform.position - eye.position).magnitude, s.Holding[0] != null ? s.Holding[0].grip.ToString() : "nothing"));
-                s.TestHands(false, false);
-            }
-            step = 5;
+            LetGoOfTheSpar(host, s, raft, own);
             return;
         }
+        WatchTheLashing(t, host, s, raft, own);
+    }
+
+    void LetGoOfTheSpar(bool host, Sailor s, Boat raft, Boat own)
+    {
+        if (!host)
+        {
+            var eye = Camera.main.transform;
+            var hits = Physics.RaycastAll(eye.position, eye.forward, 8f);
+            System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+            var seen = new StringBuilder();
+            foreach (var hit in hits) seen.Append(' ').Append(hit.collider.name).Append('@').Append(hit.distance.ToString("0.0", CultureInfo.InvariantCulture)).Append(hit.collider.GetComponentInParent<Boat>() == own ? "(own)" : hit.collider.GetComponentInParent<Boat>() == raft ? "(raft)" : "");
+            var held = s.Holding[0];
+            var to = own.transform.position - eye.position;
+            int solid = 0, all = 0;
+            foreach (var c in own.GetComponentsInChildren<Collider>(true)) { all++; if (c.enabled && c.gameObject.activeInHierarchy) solid++; }
+            bool straight = Physics.Raycast(eye.position, to.normalized, out var direct, 8f);
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LASH the joiner's eye at {0}, looking {1:0} degrees off the own raft, its colliders {2} of {3} on, stowed {4}, a ray straight at it meets {5}", eye.position, Vector3.Angle(eye.forward, to), solid, all, own.Stowed, straight ? direct.collider.name + "@" + direct.distance.ToString("0.0", CultureInfo.InvariantCulture) : "nothing"));
+            Debug.Log("NET LASH the joiner's look meets" + seen + "; the spar's boat " + (held != null && held.GetComponentInParent<Boat>() != null ? held.GetComponentInParent<Boat>().name : "none") + ", aboard " + (s.boat != null ? s.boat.name : "nothing"));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LASH the joiner lets go of the spar looking at the own raft, {0:0.0} m off, holding {1}", (own.transform.position - eye.position).magnitude, s.Holding[0] != null ? s.Holding[0].grip.ToString() : "nothing"));
+            s.TestHands(false, false);
+        }
+        step = 5;
+    }
+
+    void WatchTheLashing(double t, bool host, Sailor s, Boat raft, Boat own)
+    {
         if (step == 5 && t > 11.0)
         {
             if (!seen && own.LashedTo == raft)
@@ -141,6 +156,11 @@ public class NetLashTest : NetRun
             step = 6;
             return;
         }
+        SnapSaveAndLoad(t, host, raft, own);
+    }
+
+    void SnapSaveAndLoad(double t, bool host, Boat raft, Boat own)
+    {
         if (step == 6 && host)
         {
             var menu = FindFirstObjectByType<PauseMenu>();

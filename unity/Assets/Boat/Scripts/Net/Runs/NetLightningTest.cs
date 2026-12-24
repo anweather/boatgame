@@ -29,6 +29,11 @@ public class NetLightningTest : NetRun
             Shoot((shots == 1 ? "lightning-main-" : "lightning-fore-") + (host ? "host.png" : "joiner.png"));
             shootAt = -1f;
         }
+        Steps(s, berth, ship, ps, host);
+    }
+
+    void Steps(Sailor s, OwnRafts berth, Boat ship, PatchesShown ps, bool host)
+    {
         if (step == 0 && host && GameClock.Time > 12f)
         {
             berth.LayShip();

@@ -34,6 +34,11 @@ public class NetFireTest : NetRun
             stepLogged = ps.Set.Steps;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FIRE step={0} {1} hash={2:X16} burning={3}", ps.Set.Steps, Named(host), ps.Set.Hash(), ps.Burning));
         }
+        Steps(s, berth, ship, ps, host);
+    }
+
+    void Steps(Sailor s, OwnRafts berth, Boat ship, PatchesShown ps, bool host)
+    {
         if (step == 0 && host && GameClock.Time > 12f)
         {
             berth.LayShip();

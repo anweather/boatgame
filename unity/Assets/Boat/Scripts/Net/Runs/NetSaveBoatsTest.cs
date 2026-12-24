@@ -35,17 +35,7 @@ public class NetSaveBoatsTest : NetSteps
         var canoe = Canoe();
         if (!Net.IsServer)
         {
-            if (canoe != null && !canoe.Stowed && s.boat != canoe && !boarded && GameClock.Time > 20f && (canoe.transform.position - Village.Instance.DockHead).magnitude > CanoeOut * 0.8f)
-            {
-                boarded = true;
-                s.Board(canoe);
-                Debug.Log("NET BOATS joiner boards the canoe");
-            }
-            if (GameClock.Time >= stepAt && step < 99)
-            {
-                stepAt = GameClock.Time + 2f;
-                Debug.Log("NET BOATS joiner " + (s.boat == canoe && canoe != null ? "aboard the canoe" : s.boat != null ? "aboard the " + s.boat.name : "aboard nothing") + At(canoe));
-            }
+            Joiner(s, canoe);
             return;
         }
         var cast = Castaway.Instance;
@@ -56,22 +46,7 @@ public class NetSaveBoatsTest : NetSteps
         switch (step)
         {
             case 0:
-                canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() as Boat : null;
-                if (canoe == null) { Next(2f, "found no canoe"); return; }
-                var way = RunPlaces.Seaward(Village.Instance.seed);
-                var at = Village.Instance.DockHead + way * CanoeOut;
-                at = canoe.Afloat.Floating(theSea, new Vector3(at.x, theSea.Level, at.z));
-                cast.Place(canoe.Root, at, Quaternion.LookRotation(way, Vector3.up));
-                s.Board(canoe);
-                OwnRafts.Instance.LayShip();
-                if (own != null)
-                {
-                    OwnRafts.Instance.Lay(own, Village.Instance.DockHead + Vector3.Cross(Vector3.up, way) * 25f + way * 10f, Quaternion.LookRotation(way, Vector3.up));
-                    own.Rig.Fit(SailCloth.Woven);
-                    own.Sharing.ShowMast(true);
-                    own.Anchor.Restore(own.transform.position + way * 4f + Vector3.down * 3f, 6f, true);
-                }
-                Next(6f, "lays the canoe 500 m out and boards her, lays the ship and the own raft with the woven sail, her mast broken and her anchor down");
+                LayThem(s, cast, own);
                 break;
             case 1:
                 Aboard(canoe, 0);
@@ -99,6 +74,41 @@ public class NetSaveBoatsTest : NetSteps
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET BOATS the canoe {0:0.00} m from where she was saved", canoe != null ? Flat(canoe.Root.transform.position - savedAt) : -1f));
                 Next(1f, "done");
                 break;
+        }
+    }
+
+    void LayThem(Sailor s, Castaway cast, Boat own)
+    {
+        var canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() as Boat : null;
+        if (canoe == null) { Next(2f, "found no canoe"); return; }
+        var way = RunPlaces.Seaward(Village.Instance.seed);
+        var at = Village.Instance.DockHead + way * CanoeOut;
+        at = canoe.Afloat.Floating(theSea, new Vector3(at.x, theSea.Level, at.z));
+        cast.Place(canoe.Root, at, Quaternion.LookRotation(way, Vector3.up));
+        s.Board(canoe);
+        OwnRafts.Instance.LayShip();
+        if (own != null)
+        {
+            OwnRafts.Instance.Lay(own, Village.Instance.DockHead + Vector3.Cross(Vector3.up, way) * 25f + way * 10f, Quaternion.LookRotation(way, Vector3.up));
+            own.Rig.Fit(SailCloth.Woven);
+            own.Sharing.ShowMast(true);
+            own.Anchor.Restore(own.transform.position + way * 4f + Vector3.down * 3f, 6f, true);
+        }
+        Next(6f, "lays the canoe 500 m out and boards her, lays the ship and the own raft with the woven sail, her mast broken and her anchor down");
+    }
+
+    void Joiner(Sailor s, Boat canoe)
+    {
+        if (canoe != null && !canoe.Stowed && s.boat != canoe && !boarded && GameClock.Time > 20f && (canoe.transform.position - Village.Instance.DockHead).magnitude > CanoeOut * 0.8f)
+        {
+            boarded = true;
+            s.Board(canoe);
+            Debug.Log("NET BOATS joiner boards the canoe");
+        }
+        if (GameClock.Time >= stepAt && step < 99)
+        {
+            stepAt = GameClock.Time + 2f;
+            Debug.Log("NET BOATS joiner " + (s.boat == canoe && canoe != null ? "aboard the canoe" : s.boat != null ? "aboard the " + s.boat.name : "aboard nothing") + At(canoe));
         }
     }
 

@@ -94,6 +94,11 @@ public class NetLandTest : NetRun
             step = 3;
             return;
         }
+        BackSaveAndLoad(t, raft, things, village);
+    }
+
+    void BackSaveAndLoad(double t, Boat raft, LooseThings things, Village village)
+    {
         if (step == 3 && t > 50.0)
         {
             foreach (var other in Crews.Shared)
@@ -191,6 +196,11 @@ public class NetLandTest : NetRun
             step = 5;
             return;
         }
+        TakeAndLeaveTheSail(t, s, things);
+    }
+
+    void TakeAndLeaveTheSail(double t, Sailor s, LooseThings things)
+    {
         if (step == 5 && t > 53.0)
         {
             Loose sail = null;

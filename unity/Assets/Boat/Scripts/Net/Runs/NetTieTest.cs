@@ -7,7 +7,6 @@ public class NetTieTest : NetRun
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-tie", go => go.AddComponent<NetTieTest>());
 
-    bool on = true;
     float testAt;
     int tieStep;
 
@@ -15,7 +14,7 @@ public class NetTieTest : NetRun
     {
         using var cost = Cost.Of("NetTieTest.Update");
         if (Net == null) return;
-        if (on && Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
+        if (Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
         {
             Boat raft = null;
             foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b;

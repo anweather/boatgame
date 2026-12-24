@@ -47,16 +47,7 @@ public class NetFarLeaveTest : NetRun
         var raft = Raft();
         if (!laid)
         {
-            if (raft == null || Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
-            laid = true;
-            s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
-            if (!RunPlaces.OpenWater(Out, DeepUnder, 2000f, out var at, out var way))
-            {
-                Debug.Log("NET FARLEAVE no open water found to lay the raft in");
-                return;
-            }
-            at = RunBoats.LayFloating(raft, at, Quaternion.LookRotation(way));
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FARLEAVE the host lays the raft at ({0:0}, {1:0}), {2:0} m from the village's dock, and stands on the dock", at.x, at.z, FromDock(at)));
+            LayTheRaft(s, raft);
             return;
         }
         if (!joinerLeft)
@@ -77,16 +68,7 @@ public class NetFarLeaveTest : NetRun
         }
         if (!looked && GameClock.Time - leftAt >= LooksAfter)
         {
-            looked = true;
-            bool there = Spawned(raft);
-            var p = there ? raft.transform.position : Vector3.zero;
-            float moved = there ? new Vector2(p.x - lastSeen.x, p.z - lastSeen.z).magnitude : -1f;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FARLEAVE AFTER boats before={0} after={1} raft={2} moved={3:0.0} m ranBy={4} runBy={5} at ({6:0}, {7:0})",
-                boatsBefore, SpawnedBoats(), there ? "there" : "gone", moved, runBy, there ? raft.GetComponent<NetBoat>().OwnerClientId.ToString(CultureInfo.InvariantCulture) : "none", p.x, p.z));
-            var menu = FindFirstObjectByType<PauseMenu>();
-            if (menu != null) menu.SaveNow();
-            else Debug.Log("NET FARLEAVE no menu to save by");
-            savedAt = GameClock.Time;
+            LookAndSave(raft);
             return;
         }
         if (looked && !read && GameClock.Time - savedAt >= ReadsAfter)
@@ -101,6 +83,34 @@ public class NetFarLeaveTest : NetRun
             float moved = save.raftThere ? new Vector2(save.raftAt.x - lastSeen.x, save.raftAt.z - lastSeen.z).magnitude : -1f;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FARLEAVE SAVE read=yes raftThere={0} moved={1:0.0} m at ({2:0}, {3:0})", save.raftThere ? 1 : 0, moved, save.raftAt.x, save.raftAt.z));
         }
+    }
+
+    void LookAndSave(Boat raft)
+    {
+        looked = true;
+        bool there = Spawned(raft);
+        var p = there ? raft.transform.position : Vector3.zero;
+        float moved = there ? new Vector2(p.x - lastSeen.x, p.z - lastSeen.z).magnitude : -1f;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FARLEAVE AFTER boats before={0} after={1} raft={2} moved={3:0.0} m ranBy={4} runBy={5} at ({6:0}, {7:0})",
+            boatsBefore, SpawnedBoats(), there ? "there" : "gone", moved, runBy, there ? raft.GetComponent<NetBoat>().OwnerClientId.ToString(CultureInfo.InvariantCulture) : "none", p.x, p.z));
+        var menu = FindFirstObjectByType<PauseMenu>();
+        if (menu != null) menu.SaveNow();
+        else Debug.Log("NET FARLEAVE no menu to save by");
+        savedAt = GameClock.Time;
+    }
+
+    void LayTheRaft(Sailor s, Boat raft)
+    {
+        if (raft == null || Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
+        laid = true;
+        s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+        if (!RunPlaces.OpenWater(Out, DeepUnder, 2000f, out var at, out var way))
+        {
+            Debug.Log("NET FARLEAVE no open water found to lay the raft in");
+            return;
+        }
+        at = RunBoats.LayFloating(raft, at, Quaternion.LookRotation(way));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FARLEAVE the host lays the raft at ({0:0}, {1:0}), {2:0} m from the village's dock, and stands on the dock", at.x, at.z, FromDock(at)));
     }
 
     void Joiner()

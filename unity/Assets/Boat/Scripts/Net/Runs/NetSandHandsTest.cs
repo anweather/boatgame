@@ -32,27 +32,15 @@ public class NetSandHandsTest : NetSteps
         }
         if (host)
         {
-            foreach (var o in NetSailor.All)
-                if (o != null && !o.IsOwner && step == 0 && GameClock.Time > From + 3f && o.Digging)
-                {
-                    var away = o.Feet + Quaternion.Euler(0f, 60f, 0f) * (s.transform.position - o.Feet).normalized * 3f;
-                    away.y = RunPlaces.Ground(away);
-                    var look = o.Feet;
-                    s.Strand(away, Mathf.Atan2(look.x - away.x, look.z - away.z) * Mathf.Rad2Deg);
-                    s.TestLook(() => look);
-                    step = 1;
-                    watchedAt = GameClock.Time;
-                    Debug.Log("NET SAND the host stands 3 m off the joiner, watching");
-                }
-            if (step == 1 && pictures < 3 && GameClock.Time >= watchedAt + 4f + pictures * 4f)
-            {
-                pictures++;
-                RunFilm.Take("host-sees-the-joiner-dig-" + pictures + ".png");
-                Debug.Log("NET SAND a picture " + pictures + RunFilm.NoFolder);
-            }
+            WatchTheJoiner(s);
             return;
         }
         if (!Net.IsConnectedClient || GameClock.Time < stepAt) return;
+        Dig(s);
+    }
+
+    void Dig(Sailor s)
+    {
         int cycle = (step - 3) / 6, part = (step - 3) % 6;
         switch (step)
         {
@@ -95,6 +83,28 @@ public class NetSandHandsTest : NetSteps
                     case 5: s.TestMove(Vector2.zero); Next(0.5f, "rests"); break;
                 }
                 break;
+        }
+    }
+
+    void WatchTheJoiner(Sailor s)
+    {
+        foreach (var o in NetSailor.All)
+            if (o != null && !o.IsOwner && step == 0 && GameClock.Time > From + 3f && o.Digging)
+            {
+                var away = o.Feet + Quaternion.Euler(0f, 60f, 0f) * (s.transform.position - o.Feet).normalized * 3f;
+                away.y = RunPlaces.Ground(away);
+                var look = o.Feet;
+                s.Strand(away, Mathf.Atan2(look.x - away.x, look.z - away.z) * Mathf.Rad2Deg);
+                s.TestLook(() => look);
+                step = 1;
+                watchedAt = GameClock.Time;
+                Debug.Log("NET SAND the host stands 3 m off the joiner, watching");
+            }
+        if (step == 1 && pictures < 3 && GameClock.Time >= watchedAt + 4f + pictures * 4f)
+        {
+            pictures++;
+            RunFilm.Take("host-sees-the-joiner-dig-" + pictures + ".png");
+            Debug.Log("NET SAND a picture " + pictures + RunFilm.NoFolder);
         }
     }
 

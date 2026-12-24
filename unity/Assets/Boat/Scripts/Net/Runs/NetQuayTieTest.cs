@@ -63,18 +63,7 @@ public class NetQuayTieTest : NetRun
         }
         if (!posted)
         {
-            posted = true;
-            if (host)
-            {
-                var far = Post(First, raft.transform.position + new Vector3(Far, 0f, 0f));
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET QUAYTIE the host lays post {0} of another city at ({1:0}, {2:0}), {3:0} m off", First, far.Top.x, far.Top.z, Far));
-            }
-            else
-            {
-                var a = mineFirst = Post(First, BesideTheBow(raft, -1f));
-                var b = mineSecond = Post(Second, BesideTheBow(raft, 1f));
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET QUAYTIE the joiner's city: post {0} at ({1:0.00}, {2:0.00}) and post {3} at ({4:0.00}, {5:0.00}), by her bow", First, a.Top.x, a.Top.z, Second, b.Top.x, b.Top.z));
-            }
+            PlacePosts(raft, host);
         }
         if (host)
         {
@@ -93,6 +82,22 @@ public class NetQuayTieTest : NetRun
             raft.Afloat.MakeFast(null, 0f);
             raft.Afloat.MakeFast(mineSecond, 4f);
             Debug.Log($"NET QUAYTIE the joiner casts off and makes her fast to post {Second}, which the host has nowhere");
+        }
+    }
+
+    void PlacePosts(Boat raft, bool host)
+    {
+        posted = true;
+        if (host)
+        {
+            var far = Post(First, raft.transform.position + new Vector3(Far, 0f, 0f));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET QUAYTIE the host lays post {0} of another city at ({1:0}, {2:0}), {3:0} m off", First, far.Top.x, far.Top.z, Far));
+        }
+        else
+        {
+            var a = mineFirst = Post(First, BesideTheBow(raft, -1f));
+            var b = mineSecond = Post(Second, BesideTheBow(raft, 1f));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET QUAYTIE the joiner's city: post {0} at ({1:0.00}, {2:0.00}) and post {3} at ({4:0.00}, {5:0.00}), by her bow", First, a.Top.x, a.Top.z, Second, b.Top.x, b.Top.z));
         }
     }
 }

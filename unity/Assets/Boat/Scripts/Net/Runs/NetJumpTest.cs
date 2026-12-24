@@ -32,6 +32,11 @@ public class NetJumpTest : NetSteps
             Lay(raft, face, way, side);
             return;
         }
+        JumpBothWays(s, raft, face, way);
+    }
+
+    void JumpBothWays(Sailor s, Boat raft, Vector3 face, Vector3 way)
+    {
         if (GameClock.Time < stepAt || !Net.IsConnectedClient) return;
         switch (step)
         {

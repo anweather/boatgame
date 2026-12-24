@@ -47,27 +47,7 @@ public class NetOwnRaftTest : NetRun
         }
         if (moored && step == 0)
         {
-            if (host && b.Afloat.TiedTo == null && b.Crew.Count > 0) step = 1;
-            if (host || GameClock.Time < 18f) return;
-            var village = Village.Instance;
-            if (village == null || DockBell.Instance == null) return;
-            if (b.Stowed || b.Afloat.TiedTo == null)
-            {
-                if (!struck)
-                {
-                    struck = true;
-                    DockBell.Instance.Strike();
-                    Debug.Log("NET OWN the joiner strikes the dock's bell");
-                }
-                return;
-            }
-            var plan = IslandPlan.Home(village.seed);
-            var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
-            s.Strand(new Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) + way * (plan.dockLength * 0.7f), Quaternion.LookRotation(way).eulerAngles.y);
-            s.Board(b);
-            b.Afloat.MakeFast(null, 0f);
-            Debug.Log("NET OWN the joiner walks onto the dock, boards " + b.name + ", brought by the bell, and casts it off");
-            step = 1;
+            TakeTheMooredRaft(host, s, b);
             return;
         }
         if (step == 0 && host && GameClock.Time > 12f)
@@ -99,6 +79,11 @@ public class NetOwnRaftTest : NetRun
             s.TestLook(null);
         }
         if (!host) return;
+        SailApartAndBack(s, own, a, b, apart);
+    }
+
+    void SailApartAndBack(Sailor s, OwnRafts own, Boat a, Boat b, float apart)
+    {
         if (step == 1 && GameClock.Time > 28f && !a.Stowed && !b.Stowed && own.Book.OwnerOf(own.IndexOf(b)) != null && (moored || own.Book.OwnerOf(0) != null))
         {
             if (theSky.Here) theSky.InScene.driveSea = false;
@@ -151,6 +136,11 @@ public class NetOwnRaftTest : NetRun
                 savedAt = GameClock.Time + 5f;
             }
         }
+        SaveAndLoadMoored(s, a, b);
+    }
+
+    void SaveAndLoadMoored(Sailor s, Boat a, Boat b)
+    {
         if (moored && step == 4 && GameClock.Time > savedAt)
         {
             FindFirstObjectByType<PauseMenu>().SaveNow();
@@ -178,6 +168,31 @@ public class NetOwnRaftTest : NetRun
                 j != null && j.OnBoat != null ? j.OnBoat.name : "none", j != null && j.OnBoat != null ? (j.Place - joinerStood).magnitude : -1f));
             step = 7;
         }
+    }
+
+    void TakeTheMooredRaft(bool host, Sailor s, Boat b)
+    {
+        if (host && b.Afloat.TiedTo == null && b.Crew.Count > 0) step = 1;
+        if (host || GameClock.Time < 18f) return;
+        var village = Village.Instance;
+        if (village == null || DockBell.Instance == null) return;
+        if (b.Stowed || b.Afloat.TiedTo == null)
+        {
+            if (!struck)
+            {
+                struck = true;
+                DockBell.Instance.Strike();
+                Debug.Log("NET OWN the joiner strikes the dock's bell");
+            }
+            return;
+        }
+        var plan = IslandPlan.Home(village.seed);
+        var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+        s.Strand(new Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) + way * (plan.dockLength * 0.7f), Quaternion.LookRotation(way).eulerAngles.y);
+        s.Board(b);
+        b.Afloat.MakeFast(null, 0f);
+        Debug.Log("NET OWN the joiner walks onto the dock, boards " + b.name + ", brought by the bell, and casts it off");
+        step = 1;
     }
 
     static string Who(Boat a, Boat b) => $"{a.name} has {a.Crew.Count} aboard, {b.name} {b.Crew.Count}, its owner {OwnRafts.Instance.Book.OwnerOf(OwnRafts.Instance.IndexOf(b)) ?? "none"}";

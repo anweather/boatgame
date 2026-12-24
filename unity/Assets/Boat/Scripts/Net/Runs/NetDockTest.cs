@@ -43,6 +43,11 @@ public class NetDockTest : NetRun
             pictured = true;
             Picture(who, s);
         }
+        Steps(s, own, host, me, who);
+    }
+
+    void Steps(Sailor s, OwnRafts own, bool host, ulong me, string who)
+    {
         if (!host && me == 1 && step == 0 && GameClock.Time > FirstStrike)
         {
             step = 1;
@@ -77,25 +82,7 @@ public class NetDockTest : NetRun
         if (host && step == 0 && GameClock.Time > Tows)
         {
             step = 1;
-            int i = TakenFromTheBerth(own);
-            if (i < 0) { Debug.Log("NET DOCK the host: no raft taken from the berth to tow"); return; }
-            var village = Village.Instance;
-            var way = RunPlaces.Seaward(village.seed);
-            var raft = own.rafts[i];
-            own.Lay(raft, village.DockHead + way * 30f, Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up));
-            if (theSky.Here) theSky.InScene.driveSea = false;
-            var sea = theSea.InScene;
-            var w = sea.weather;
-            w.windStrength = 3f;
-            w.windToward = new Vector2(way.x, way.z);
-            w.gusts = 0f;
-            sea.weather = w;
-            var pilot = raft.GetComponent<Autopilot>();
-            if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
-            pilot.offWind = 90f;
-            pilot.enabled = true;
-            if (raft.Sail != null) raft.Sail.set = 1f;
-            Debug.Log("NET DOCK the host tows " + raft.name + " 30 m off the dock's head and sails it on a beam reach, owner " + (own.Book.OwnerOf(i) ?? "none") + ", " + raft.Crew.Count + " aboard");
+            if (!TowOne(own)) return;
         }
         if (host && step == 1 && GameClock.Time > Counted)
         {
@@ -109,6 +96,30 @@ public class NetDockTest : NetRun
             var bell = DockBell.Instance;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET DOCK {0} heard the bell rung {1} times and flat {2}", who, bell != null ? bell.Rung : -1, bell != null ? bell.Flat : -1));
         }
+    }
+
+    bool TowOne(OwnRafts own)
+    {
+        int i = TakenFromTheBerth(own);
+        if (i < 0) { Debug.Log("NET DOCK the host: no raft taken from the berth to tow"); return false; }
+        var village = Village.Instance;
+        var way = RunPlaces.Seaward(village.seed);
+        var raft = own.rafts[i];
+        own.Lay(raft, village.DockHead + way * 30f, Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up));
+        if (theSky.Here) theSky.InScene.driveSea = false;
+        var sea = theSea.InScene;
+        var w = sea.weather;
+        w.windStrength = 3f;
+        w.windToward = new Vector2(way.x, way.z);
+        w.gusts = 0f;
+        sea.weather = w;
+        var pilot = raft.GetComponent<Autopilot>();
+        if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
+        pilot.offWind = 90f;
+        pilot.enabled = true;
+        if (raft.Sail != null) raft.Sail.set = 1f;
+        Debug.Log("NET DOCK the host tows " + raft.name + " 30 m off the dock's head and sails it on a beam reach, owner " + (own.Book.OwnerOf(i) ?? "none") + ", " + raft.Crew.Count + " aboard");
+        return true;
     }
 
     static void AtTheBell(Sailor s)

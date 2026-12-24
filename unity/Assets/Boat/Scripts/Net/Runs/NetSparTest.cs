@@ -65,6 +65,11 @@ public class NetSparTest : NetRun
             step = 3;
             return;
         }
+        StepTheSpar(t, host, s, raft, things);
+    }
+
+    void StepTheSpar(double t, bool host, Sailor s, Boat raft, LooseThings things)
+    {
         if (step == 3 && t > 7.0)
         {
             if (!host)
@@ -144,6 +149,11 @@ public class NetSparTest : NetRun
             phase = 3;
             return;
         }
+        LetGoAndCount(into, r, host, s, things);
+    }
+
+    void LetGoAndCount(double into, int r, bool host, Sailor s, LooseThings things)
+    {
         if (phase == 3 && into > 2.6)
         {
             if (!host)

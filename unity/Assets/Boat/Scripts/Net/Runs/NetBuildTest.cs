@@ -200,6 +200,16 @@ public class NetBuildTest : NetRun
                 s.TestClose(false);
                 Next(2f, "let go at the frame");
                 break;
+            default:
+                RaceAndLayTheRest(cast, s);
+                break;
+        }
+    }
+
+    void RaceAndLayTheRest(Castaway cast, Sailor s)
+    {
+        switch (step)
+        {
             case 8:
                 doing = "waiting for the race";
                 step = 9;

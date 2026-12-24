@@ -26,6 +26,11 @@ public class NetFlaxTest : NetSteps
             Log(host, things);
         }
         if (GameClock.Time < stepAt) return;
+        Steps(cast, s, things, host);
+    }
+
+    void Steps(Castaway cast, Sailor s, LooseThings things, bool host)
+    {
         var isle = Flax.FirstIsland(Village.Instance != null ? Village.Instance.seed : 1);
         Flax.Landing(isle, out var stand, out var water);
         var raft = Raft();

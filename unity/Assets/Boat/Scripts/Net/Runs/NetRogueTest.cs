@@ -10,7 +10,6 @@ public class NetRogueTest : NetRun
 
     int step, logged, heard;
     float lowest = float.MaxValue, highest = float.MinValue;
-    Vector3 aim;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()

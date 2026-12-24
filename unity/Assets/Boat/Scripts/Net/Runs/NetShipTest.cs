@@ -59,6 +59,11 @@ public class NetShipTest : NetSteps
             Joiner(s, ship);
             return;
         }
+        Host(s, ship, berth);
+    }
+
+    void Host(Sailor s, Boat ship, OwnRafts berth)
+    {
         SeeTheLadder(s);
         if (GameClock.Time < stepAt || GameClock.Time < 14f) return;
         switch (step)
@@ -204,6 +209,11 @@ public class NetShipTest : NetSteps
             }
             return;
         }
+        JoinerSails(s, ship);
+    }
+
+    void JoinerSails(Sailor s, Boat ship)
+    {
         if (walks < Walks) return;
         if (!ship.Stowed && s.boat != ship && GameClock.Time >= stepAt)
         {

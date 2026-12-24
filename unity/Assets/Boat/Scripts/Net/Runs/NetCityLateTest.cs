@@ -28,37 +28,21 @@ public class NetCityLateTest : NetRun
         if (!InSession) return;
         if (gone && Net.IsServer)
         {
-            if (!letGoSaid && CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null && CityIndoorsShown.Instance == null)
-            {
-                letGoSaid = true;
-                var kept = new System.Text.StringBuilder();
-                foreach (int d in mine)
-                    if (Shared.DoorsKept.Holds(awayFrom, d, out bool open)) kept.Append(' ').Append(d).Append(open ? ":open" : ":shut");
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host away, its city let go at {0:0.0} s of the world, {1} swings kept, players {2}; of its pushes kept:{3}", GameClock.World, Shared.DoorsKept.Count, Net.ConnectedClientsIds.Count, kept));
-            }
+            SayWhenTheCityIsLetGo();
             return;
         }
         var doors = CityIndoorsShown.Instance;
         if (doors == null || !doors.Ready) return;
         if (!Net.IsServer)
         {
-            if (!madeSaid)
-            {
-                madeSaid = true;
-                madeAt = GameClock.Time;
-                heldSaidAt = madeAt + HeldSaidAfter;
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the joiner's doors made at {0:0.0} s of the world", GameClock.World));
-            }
-            if (Away && GameClock.Time >= heldSaidAt)
-            {
-                heldSaidAt = GameClock.Time + HeldSaidEvery;
-                var held = new System.Text.StringBuilder();
-                foreach (var d in doors.Indoors.doorways)
-                    if (d.door != null && doors.Indoors.Held(d.index)) held.Append(' ').Append(d.index).Append(doors.Indoors.Open(d.index, doors.UnderNow(d.index)) ? ":open" : ":shut");
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the joiner's held doors at {0:0.0} s of the world:{1}", GameClock.World, held));
-            }
+            SayWhatTheJoinerHolds(doors);
             return;
         }
+        PushAlone(doors);
+    }
+
+    void PushAlone(CityIndoorsShown doors)
+    {
         if (Away && pushed >= Pushes && !gone)
         {
             var city = CitiesInWorld.Instance != null ? CitiesInWorld.Instance.Laid : null;
@@ -92,6 +76,37 @@ public class NetCityLateTest : NetRun
             mine.Add(d.index);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host pushed doorway {0} at {1:0.0} s of the world, alone: {2}", d.index, GameClock.World, swung && doors.Indoors.Open(d.index, doors.UnderNow(d.index)) ? "open" : "NOT open"));
             return;
+        }
+    }
+
+    void SayWhatTheJoinerHolds(CityIndoorsShown doors)
+    {
+        if (!madeSaid)
+        {
+            madeSaid = true;
+            madeAt = GameClock.Time;
+            heldSaidAt = madeAt + HeldSaidAfter;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the joiner's doors made at {0:0.0} s of the world", GameClock.World));
+        }
+        if (Away && GameClock.Time >= heldSaidAt)
+        {
+            heldSaidAt = GameClock.Time + HeldSaidEvery;
+            var held = new System.Text.StringBuilder();
+            foreach (var d in doors.Indoors.doorways)
+                if (d.door != null && doors.Indoors.Held(d.index)) held.Append(' ').Append(d.index).Append(doors.Indoors.Open(d.index, doors.UnderNow(d.index)) ? ":open" : ":shut");
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the joiner's held doors at {0:0.0} s of the world:{1}", GameClock.World, held));
+        }
+    }
+
+    void SayWhenTheCityIsLetGo()
+    {
+        if (!letGoSaid && CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null && CityIndoorsShown.Instance == null)
+        {
+            letGoSaid = true;
+            var kept = new System.Text.StringBuilder();
+            foreach (int d in mine)
+                if (Shared.DoorsKept.Holds(awayFrom, d, out bool open)) kept.Append(' ').Append(d).Append(open ? ":open" : ":shut");
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host away, its city let go at {0:0.0} s of the world, {1} swings kept, players {2}; of its pushes kept:{3}", GameClock.World, Shared.DoorsKept.Count, Net.ConnectedClientsIds.Count, kept));
         }
     }
 }

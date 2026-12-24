@@ -37,6 +37,11 @@ public class NetSleepTest : NetRun
             if (closing == 0) s.TestClose(false);
             return;
         }
+        Steps(s, sky, host);
+    }
+
+    void Steps(Sailor s, ISky sky, bool host)
+    {
         if (step == 0 && host && GameClock.Time > 12f)
         {
             sky.ShiftHour(Mathf.Repeat(20f - sky.Hour, 24f));

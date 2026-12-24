@@ -54,33 +54,10 @@ public class NetHarpoonHandoverTest : NetRun
         switch (step)
         {
             case Step.Laying:
-                if (t < LaysAt || Net.ConnectedClientsIds.Count < 2 || raft == null) return;
-                berth.LayShip();
-                ship.Afloat.MakeFast(null, 0f);
-                ship.Afloat.Stir();
-                if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
-                {
-                    Debug.Log("NET HARPOONHAND FAIL no open water found to lay the ship in");
-                    step = Step.Done;
-                    return;
-                }
-                var turn = Quaternion.LookRotation(Vector3.forward);
-                RunBoats.LayAwake(ship, at, turn);
-                RunBoats.LayAwake(raft, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
-                s.Board(ship, Aboard(ship, 1.2f));
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HARPOONHAND the host lays the ship at ({0:0}, {1:0}) with the raft {2:0} m ahead of her gun, and boards her", at.x, at.z, Ahead));
-                Next(Step.Firing);
+                LayBoth(t, s, ship, raft, berth);
                 return;
             case Step.Firing:
-                if (t - since < FiresAfter || raft == null || raft.remote || !raft.TryGetComponent(out Collider hull)) return;
-                var gun = ship.transform.TransformPoint(BoatHarpoon.Swivel);
-                var aimAt = hull.bounds.center;
-                float flies = (aimAt - gun).magnitude / HarpoonGun.Speed;
-                aimAt.y += 0.5f * Throwing.Gravity * flies * flies;
-                ship.Harpoon.Aim(aimAt - gun);
-                ship.Harpoon.Trigger();
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HARPOONHAND the host fires at the raft, aim {0:0} deg {1:0} up", ship.Harpoon.Yaw, ship.Harpoon.Pitch));
-                Next(Step.Holding);
+                FireAtTheRaft(t, ship, raft);
                 return;
             case Step.Holding:
                 if (t - since < 3f) return;
@@ -107,6 +84,16 @@ public class NetHarpoonHandoverTest : NetRun
                 Ashore(s);
                 Next(Step.AwayC);
                 return;
+            default:
+                TakeWindAndLeave(t, s, ship);
+                break;
+        }
+    }
+
+    void TakeWindAndLeave(float t, Sailor s, Boat ship)
+    {
+        switch (step)
+        {
             case Step.AwayC:
                 var stowed = RaftEvenStowed();
                 if (t - since < SettlesFor || stowed == null || !stowed.Stowed) return;
@@ -133,6 +120,39 @@ public class NetHarpoonHandoverTest : NetRun
                 Next(Step.Done);
                 return;
         }
+    }
+
+    void FireAtTheRaft(float t, Boat ship, Boat raft)
+    {
+        if (t - since < FiresAfter || raft == null || raft.remote || !raft.TryGetComponent(out Collider hull)) return;
+        var gun = ship.transform.TransformPoint(BoatHarpoon.Swivel);
+        var aimAt = hull.bounds.center;
+        float flies = (aimAt - gun).magnitude / HarpoonGun.Speed;
+        aimAt.y += 0.5f * Throwing.Gravity * flies * flies;
+        ship.Harpoon.Aim(aimAt - gun);
+        ship.Harpoon.Trigger();
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HARPOONHAND the host fires at the raft, aim {0:0} deg {1:0} up", ship.Harpoon.Yaw, ship.Harpoon.Pitch));
+        Next(Step.Holding);
+    }
+
+    void LayBoth(float t, Sailor s, Boat ship, Boat raft, OwnRafts berth)
+    {
+        if (t < LaysAt || Net.ConnectedClientsIds.Count < 2 || raft == null) return;
+        berth.LayShip();
+        ship.Afloat.MakeFast(null, 0f);
+        ship.Afloat.Stir();
+        if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
+        {
+            Debug.Log("NET HARPOONHAND FAIL no open water found to lay the ship in");
+            step = Step.Done;
+            return;
+        }
+        var turn = Quaternion.LookRotation(Vector3.forward);
+        RunBoats.LayAwake(ship, at, turn);
+        RunBoats.LayAwake(raft, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
+        s.Board(ship, Aboard(ship, 1.2f));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HARPOONHAND the host lays the ship at ({0:0}, {1:0}) with the raft {2:0} m ahead of her gun, and boards her", at.x, at.z, Ahead));
+        Next(Step.Firing);
     }
 
     void Next(Step to)

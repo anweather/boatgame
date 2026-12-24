@@ -9,7 +9,6 @@ public class NetBreezeTest : NetRun
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    bool on = true;
     float testAt;
     int breezeStep;
 
@@ -17,7 +16,7 @@ public class NetBreezeTest : NetRun
     {
         using var cost = Cost.Of("NetBreezeTest.Update");
         if (Net == null) return;
-        if (on && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             var c = Castaway.Instance;
             if (breezeStep == 0) { breezeStep = 1; testAt = GameClock.Time; }

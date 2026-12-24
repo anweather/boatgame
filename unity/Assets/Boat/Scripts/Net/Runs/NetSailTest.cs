@@ -33,6 +33,11 @@ public class NetSailTest : NetSteps
             Log(host, things);
         }
         if (GameClock.Time < stepAt) return;
+        Steps(cast, s, things, host);
+    }
+
+    void Steps(Castaway cast, Sailor s, LooseThings things, bool host)
+    {
         var raft = Raft();
         switch (step)
         {
@@ -70,6 +75,16 @@ public class NetSailTest : NetSteps
                 }
                 Next(3f, "the sail put aboard");
                 break;
+            default:
+                FitTheSail(s, things, raft, host);
+                break;
+        }
+    }
+
+    void FitTheSail(Sailor s, LooseThings things, Boat raft, bool host)
+    {
+        switch (step)
+        {
             case 6:
                 if (host) { Next(1f, "watching"); break; }
                 {

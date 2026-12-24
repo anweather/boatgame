@@ -39,15 +39,7 @@ public class NetTowOwnTest : NetSteps
         }
         if (!host)
         {
-            if (!sailing && !raft.remote && log.State == LooseState.Towed && tow != null)
-            {
-                sailing = true;
-                raft.Sail.set = 1f;
-                var pilot = raft.gameObject.AddComponent<Autopilot>();
-                pilot.offWind = 120f;
-                Debug.Log("NET TOWOWN joiner runs the raft with the log astern, and sails her");
-            }
-            if (sailing) raft.Sail.set = 1f;
+            Joiner(raft, log, tow);
             return;
         }
         if (GameClock.Time < stepAt) return;
@@ -80,5 +72,18 @@ public class NetTowOwnTest : NetSteps
                 Next(1f, "flies off, leaving the raft to the joiner");
                 break;
         }
+    }
+
+    void Joiner(Boat raft, Loose log, Tow tow)
+    {
+        if (!sailing && !raft.remote && log.State == LooseState.Towed && tow != null)
+        {
+            sailing = true;
+            raft.Sail.set = 1f;
+            var pilot = raft.gameObject.AddComponent<Autopilot>();
+            pilot.offWind = 120f;
+            Debug.Log("NET TOWOWN joiner runs the raft with the log astern, and sails her");
+        }
+        if (sailing) raft.Sail.set = 1f;
     }
 }

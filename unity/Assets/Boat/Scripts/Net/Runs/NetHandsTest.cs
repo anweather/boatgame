@@ -165,27 +165,14 @@ public class NetHandsTest : NetRun
         }
         if (host)
         {
-            var o = Other();
-            if (o == null) return;
-            s.TestLook(() => o.Eyes - Vector3.up * 0.5f);
-            string held = Holding(o.HandleIn(0), o.HandleIn(1));
-            SeeBucket(raft, o.HandleIn(0), o.HandleIn(1));
-            LogDips("host");
-            if (held != seenHeld)
-            {
-                seenHeld = held;
-                seenSince = GameClock.Time;
-            }
-            if (held == "nothing") return;
-            if (!pictured.Contains(held) && GameClock.Time - seenSince > 4f)
-            {
-                pictured.Add(held);
-                string name = "host-sees-the-joiner-hold-" + held.Replace('+', '-');
-                RunFilm.Take(name + ".png");
-                Debug.Log("NET HANDS a picture: " + name + RunFilm.NoFolder);
-            }
+            WatchTheJoiner(s, raft);
             return;
         }
+        WorkTheHold(s, raft, hold);
+    }
+
+    void WorkTheHold(Sailor s, Boat raft, int hold)
+    {
         SeeBucket(raft, s.Holding[0], s.Holding[1]);
         LogDips("joiner");
         if (hold == working && !(Bails(hold) && s.Holding[0] == null && s.Holding[1] == null)) return;
@@ -213,6 +200,29 @@ public class NetHandsTest : NetRun
         else for (int i = 0; i < Holds[hold].Length; i++) s.TestGrab(i, Holds[hold][i]);
         s.TestMove(new Vector2(0f, Holds[hold][0] == Grip.Sheet ? -1f : 1f));
         Debug.Log("NET HANDS the joiner takes and works " + Name(hold));
+    }
+
+    void WatchTheJoiner(Sailor s, Boat raft)
+    {
+        var o = Other();
+        if (o == null) return;
+        s.TestLook(() => o.Eyes - Vector3.up * 0.5f);
+        string held = Holding(o.HandleIn(0), o.HandleIn(1));
+        SeeBucket(raft, o.HandleIn(0), o.HandleIn(1));
+        LogDips("host");
+        if (held != seenHeld)
+        {
+            seenHeld = held;
+            seenSince = GameClock.Time;
+        }
+        if (held == "nothing") return;
+        if (!pictured.Contains(held) && GameClock.Time - seenSince > 4f)
+        {
+            pictured.Add(held);
+            string name = "host-sees-the-joiner-hold-" + held.Replace('+', '-');
+            RunFilm.Take(name + ".png");
+            Debug.Log("NET HANDS a picture: " + name + RunFilm.NoFolder);
+        }
     }
 
     internal static void Lay(Boat raft)

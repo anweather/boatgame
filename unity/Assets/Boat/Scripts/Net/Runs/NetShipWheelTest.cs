@@ -153,6 +153,16 @@ public class NetShipWheelTest : NetSteps
                 Steer(s, ship);
                 if (GameClock.Time >= stepAt) Next(0f, "has sailed her");
                 return;
+            default:
+                BackAndRowed(s, ship);
+                break;
+        }
+    }
+
+    void BackAndRowed(Sailor s, Boat ship)
+    {
+        switch (step)
+        {
             case 9:
                 s.TestMove(new Vector2(0f, -1f));
                 Next(Hold, "holds back");

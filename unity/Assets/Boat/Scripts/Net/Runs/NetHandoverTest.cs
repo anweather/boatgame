@@ -40,16 +40,7 @@ public class NetHandoverTest : NetRun
         switch (stage)
         {
             case Stage.Laying:
-                if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
-                stage = Stage.Waiting;
-                s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
-                if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
-                {
-                    Debug.Log("NET HANDOVER FAIL no open water found to lay the raft in");
-                    return;
-                }
-                at = RunBoats.LayFloating(raft, at, Quaternion.Euler(0f, Course, 0f));
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER the host lays the raft at ({0:0}, {1:0}) heading {2:0}, and stands on the village's dock", at.x, at.z, Course));
+                LayTheRaft(s, raft);
                 return;
             case Stage.Waiting:
                 if (!raft.Helm.Pegged || !raft.remote)
@@ -98,6 +89,20 @@ public class NetHandoverTest : NetRun
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER the host swims back to {0:0} m off the raft, asleep at ({1:0}, {2:0})", Near, q.x, q.z));
                 return;
         }
+    }
+
+    void LayTheRaft(Sailor s, Boat raft)
+    {
+        if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
+        stage = Stage.Waiting;
+        s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+        if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
+        {
+            Debug.Log("NET HANDOVER FAIL no open water found to lay the raft in");
+            return;
+        }
+        at = RunBoats.LayFloating(raft, at, Quaternion.Euler(0f, Course, 0f));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER the host lays the raft at ({0:0}, {1:0}) heading {2:0}, and stands on the village's dock", at.x, at.z, Course));
     }
 
     void Joiner(Boat raft)

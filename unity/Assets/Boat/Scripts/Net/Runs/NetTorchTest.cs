@@ -126,6 +126,16 @@ public class NetTorchTest : NetSteps
                 s.TestHands(false, false);
                 Next(3f, "lets it go over the side");
                 break;
+            default:
+                LightASpare(s, village, seed);
+                break;
+        }
+    }
+
+    void LightASpare(Sailor s, Village village, int seed)
+    {
+        switch (step)
+        {
             case 5:
                 {
                     var t = Find(Spare);

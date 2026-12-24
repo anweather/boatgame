@@ -18,7 +18,6 @@ public class NetHaulTest : NetSteps
     double nextLog;
     Vector3 towFrom;
     bool pastFoot;
-    string doing = "waiting";
 
     static Vector3 Flat(Vector3 d)
     {
@@ -35,6 +34,8 @@ public class NetHaulTest : NetSteps
         low = a.y < b.y ? a : b;
         high = a.y < b.y ? b : a;
     }
+
+    void Awake() => doing = "waiting";
 
     void Update()
     {
@@ -107,6 +108,16 @@ public class NetHaulTest : NetSteps
                 if (x.State != LooseState.Free) return;
                 Next(4f, "it floats");
                 break;
+            default:
+                TowItHome(s, raft, things, x, plan, t, village);
+                break;
+        }
+    }
+
+    void TowItHome(Sailor s, Boat raft, LooseThings things, Loose x, IslandPlan plan, TallLand t, Village village)
+    {
+        switch (step)
+        {
             case 7:
                 {
                     var d = Flat(x.transform.position - W(plan, t.landing));
@@ -124,27 +135,7 @@ public class NetHaulTest : NetSteps
                 Next(1f, "ties it astern");
                 break;
             case 10:
-                s.TestClose(false);
-                s.TestLook(() => null);
-                if (x.State != LooseState.Towed) return;
-                {
-                    var outTo = Flat(new Vector3(t.landingWater.x - t.landing.x, 0f, t.landingWater.y - t.landing.y));
-                    RunBoats.LayLevel(raft, new Vector3(t.landingWater.x, 0f, t.landingWater.y) + outTo * 200f, outTo);
-                    var sky = theSky.InScene;
-                    var sea = theSea.InScene;
-                    sky.driveSea = false;
-                    var w = sea.weather;
-                    w.windStrength = 2.5f;
-                    var off = Flat(raft.transform.position - W(plan, t.landing));
-                    w.windToward = new Vector2(off.x, off.z);
-                    sea.weather = w;
-                    raft.Sail.set = 1f;
-                    var pilot = raft.gameObject.AddComponent<Autopilot>();
-                    pilot.offWind = 160f;
-                    GameClock.SetMultiplier(4f);
-                    towFrom = raft.transform.position;
-                }
-                Next(4f, "sails with it in tow");
+                SailWithItInTow(s, raft, x, plan, t);
                 break;
             case 11:
                 {
@@ -166,6 +157,31 @@ public class NetHaulTest : NetSteps
                 Next(1f, "done: landed at the village");
                 break;
         }
+    }
+
+    void SailWithItInTow(Sailor s, Boat raft, Loose x, IslandPlan plan, TallLand t)
+    {
+        s.TestClose(false);
+        s.TestLook(() => null);
+        if (x.State != LooseState.Towed) return;
+        {
+            var outTo = Flat(new Vector3(t.landingWater.x - t.landing.x, 0f, t.landingWater.y - t.landing.y));
+            RunBoats.LayLevel(raft, new Vector3(t.landingWater.x, 0f, t.landingWater.y) + outTo * 200f, outTo);
+            var sky = theSky.InScene;
+            var sea = theSea.InScene;
+            sky.driveSea = false;
+            var w = sea.weather;
+            w.windStrength = 2.5f;
+            var off = Flat(raft.transform.position - W(plan, t.landing));
+            w.windToward = new Vector2(off.x, off.z);
+            sea.weather = w;
+            raft.Sail.set = 1f;
+            var pilot = raft.gameObject.AddComponent<Autopilot>();
+            pilot.offWind = 160f;
+            GameClock.SetMultiplier(4f);
+            towFrom = raft.transform.position;
+        }
+        Next(4f, "sails with it in tow");
     }
 
     void Joiner(Sailor s, Boat raft, Loose x, IslandPlan plan, TallLand t, Village village)
@@ -206,6 +222,16 @@ public class NetHaulTest : NetSteps
                 if (x.State != LooseState.Towed) return;
                 Next(2f, "it is towed");
                 break;
+            default:
+                DragItAshore(s, raft, x, village);
+                break;
+        }
+    }
+
+    void DragItAshore(Sailor s, Boat raft, Loose x, Village village)
+    {
+        switch (step)
+        {
             case 6:
                 s.Board(raft, raft.transform.TransformPoint(new Vector3(0f, 0f, 0.6f)));
                 Next(2f, "aboard");

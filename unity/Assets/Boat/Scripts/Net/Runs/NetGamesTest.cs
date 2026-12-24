@@ -38,6 +38,11 @@ public class NetGamesTest : NetRun
             Say(string.Format(CultureInfo.InvariantCulture, "taps for {0:0.00} s of the clock (a strike is under {1:0.00})", GameClock.Now - tappedAt, GamePost.StrikeWithin));
         }
         if (raced && host && GameClock.Time > nextShot && shots < 400) Shot("race-" + shots.ToString("000", CultureInfo.InvariantCulture));
+        Steps(s, host);
+    }
+
+    void Steps(Sailor s, bool host)
+    {
         var post = GamePost.Of(0);
         var stake = GamePost.Of(1);
         double now = GameClock.Now;

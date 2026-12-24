@@ -42,6 +42,11 @@ public class NetRestTest : NetRun
             if (Other() is NetSailor o) s.TestLook(() => o.Eyes - Vector3.up * 0.4f);
             return;
         }
+        Steps(s, raft, host, side);
+    }
+
+    void Steps(Sailor s, Boat raft, bool host, float side)
+    {
         string who = host ? "the host" : "the joiner";
         switch (step)
         {
