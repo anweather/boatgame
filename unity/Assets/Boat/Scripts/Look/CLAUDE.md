@@ -65,5 +65,10 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **How a plant lets light through (#1122):** `LeafGrowth`: a new kind gets its line there (`lets`, `wax`; the default is a tree's leaf). Its crown is measured from the vertices the wind moves by themselves (`sway.y`
   over 0), so a shape's wood must keep `sway.y` 0. Tree-sized crowns (`LeafStands`, by the size as it stands, for home's shapes are a metre wide and scaled) let some sun by their own lumps and have gaps in their
   shadow (`LeafGap`), so the sun lies in spots under them and the spots sway with the tree. `core/Tests.Land/LeafGrowthTests`.
-- **Leaves with a drawn edge** (#1709, `-cut-leaves`, off, a try): `World/CutLeaves.cs` (the switch, a corner's two packed numbers), the sheet `Kit/SprayPaint.cs`, the shader `Shaders/CutLeaf.shader`, its materials
-  `Kit/Drawn/CutLeavesDrawn.cs`; a shape with places in `Shape.cut` is drawn with it (`IslandPlantShapes.CutTaro`). `docs/design/studies/cut-leaves-soft-flames/README.md`.
+- **Leaves with a drawn edge** (#1709, `-cut-leaves`, on in `-all-new`; low detail keeps the plants as they were): `World/CutLeaves.cs` (the switch, the pictures' names, eight to a sheet, which stand alone, a corner's two
+  packed numbers), `World/CutPieces.cs` (the faces: `Spray`, `Strip`, `Hanging`, `Patch`), the sheets `Kit/SprayPaint*.cs`, the shader `Shaders/CutLeaf.shader`, its materials `Kit/Drawn/CutLeavesDrawn.cs`. A plant:
+  `b.cut.Spray(...)` then `b.Lay(picture, tint, looseness)`; stems and trunks are stroked as ever, `Done` puts the leaves' faces last (`Shape.CutFrom`) and `Land/CutLeavesStood` draws the two parts with their two
+  materials. All of one shape's leaves come from **one** sheet. Home's are in `IslandPlantShapesCrowns.cs` (`Head`, `FarCrown`, ferns) and `IslandPlantShapesGarden.cs` (bushes, canes, the flora's kinds).
+- **Another sheet of leaves:** eight more names at the end of `LeafSpray`, its number in `CutLeaves.AloneFrom` (the first of its pictures that stands alone), its painter as a `partial` of `SprayPaint` in a file of its own, named in
+  `Whole`'s switch, and a look in `CityLooks.CutSheets` in the same order (the kit's). A twig is one `TwigLook`. `CutLeavesDrawn.Paints` paints every sheet as the game starts: a sheet only some islands use should be left out there and
+  asked for (`Painted`) before its island is raised. `SprayPaintTests` holds each picture's share of leaf; `core/Tests.Land/CutPlantsTests` a plant's size and triangles.

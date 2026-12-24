@@ -122,6 +122,7 @@ public static class HomeSprays
                 float a = k * 2.39996f + 6.283f * U(c, 8303) + 0.5f * U(own, 8305), up = Mathf.Lerp(-0.55f, 0.95f, (k + 0.5f) / count), round = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = near && k % 4 == 0 ? 0.1f : 0.34f + 0.3f * U(own, 8307);
                 var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 var at = clump.at + new Vector3(out_.x * round * clump.size.x * deep, up * clump.size.y * (near ? 0.72f : 0.4f), out_.z * round * clump.size.z * deep);
+                if (k % 5 == 1) at = clump.at + Vector3.down * 0.25f - out_ * 0.1f;
                 float steep = Mathf.Lerp(0.02f, 1.15f, U(own, 8309)) - (up < 0f ? 0.5f : 0f), length = (near ? 2.15f : 3.7f) * (0.8f + 0.4f * U(own, 8311));
                 var way = out_ + Vector3.up * steep + new Vector3(U(own, 8313) - 0.5f, 0f, U(own, 8315) - 0.5f) * 0.7f;
                 var face = Vector3.up + out_ * 0.45f + new Vector3(U(own, 8317) - 0.5f, 0f, U(own, 8319) - 0.5f) * 1.5f;

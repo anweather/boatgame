@@ -58,12 +58,6 @@ Shader "Boat/Cut Leaf"
             return 0.5 + 0.25 * sin(p.x * 1.9 + 1.3 * sin(p.z * 1.1)) + 0.25 * sin(p.z * 2.3 + p.y * 1.7);
         }
 
-        float3 CutBough(float3 at, float turn, float2 way)
-        {
-            float moves = 0.6 * sin(_SwayPhase.y + turn + dot(at, float3(0.33, 0.21, 0.27))) + 0.4 * sin(_SwayPhase.x + dot(at, float3(-0.41, 0.13, 0.52)));
-            return float3(way.x * 0.6, 0.8, way.y * 0.6) * (moves * CutBoughs * (_SwayFlap.x + _SwayFlap.y));
-        }
-
         CutCorner CutPlaced(Attributes input, uint id)
         {
             CutCorner c;
@@ -89,7 +83,7 @@ Shader "Boat/Cut Leaf"
             float4 sway = float4(0.0, c.loose, dot(c.at, float3(1.1, 0.7, 0.9)), CutHangs);
             float turn = 0.0, high = 0.5;
             #endif
-            c.at += CutBough(c.at, turn, way) * high;
+            c.at += SwayBough(c.at, turn, way) * (CutBoughs * high);
             c.at = SwayMoved(c.at, sway, float4(0.0, 0.0, 0.0, 0.0), float3(way.x, 0.0, way.y), float3(0.0, 1.0, 0.0), GrassGust(c.at.xz), turn);
             return c;
         }
@@ -140,7 +134,7 @@ Shader "Boat/Cut Leaf"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/LeafLight.hlsl"
 
-            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.36, CutLeastSun = 0.2, CutLitThrough = 0.5;
+            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.62, CutLeastSun = 0.2, CutLitThrough = 0.5, CutSkyThrough = 0.6;
 
             struct Varyings
             {
@@ -212,7 +206,7 @@ Shader "Boat/Cut Leaf"
                 half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
                 half3 glows = albedo * albedo / most;
                 half3 sky = SampleSH(n) * share;
-                half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind;
+                half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open);
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);
                 return half4(rgb, cover);
