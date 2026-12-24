@@ -85,7 +85,7 @@ public sealed class NearVillageShown : MonoBehaviour
         if (TrailsToViews.On)
         {
             var (lies, turned) = NearIsleTrail.SailLies(made.plan);
-            FindsLying.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.Trail, transform.position + lies, turned);
+            FindsLying.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
         }
         if (bodies == null) return;
         var go = new GameObject("Near village's people");

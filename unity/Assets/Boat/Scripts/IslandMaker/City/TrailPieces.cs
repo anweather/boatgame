@@ -5,7 +5,7 @@ using UnityEngine;
 public static class TrailPieces
 {
     public const string Start = "the start of a trail", Days = "a trunk with days cut in it", Stumps = "stumps", Beside = "what grows beside the trail", View = "the seat with a view", Wreck = "the raft on the reef", Stop = "something worth a stop", Beached = "the canoe on the shore";
-    public const float SeatHigh = 0.44f, SeatHalf = 1.05f, RaftLong = 15f, MastHigh = 12f, CanoeLong = 8.5f, RaftDeck = 0.72f, CanoeThwart = 0.525f, CanoeUp = 0.12f;
+    public const float SeatHigh = 0.44f, SeatHalf = 1.05f, RaftLong = 15f, MastHigh = 12f, CanoeLong = 8.5f, RaftDeck = 0.72f, CanoeThwart = 0.375f, CanoeUp = 0.12f;
 
     public static Quaternion RaftLies(float turn, float heel) => Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(-5f, 0f, heel);
 
@@ -200,10 +200,13 @@ public static class TrailPieces
         }
     }
 
+    public static void Bowl(Grown g, Vector3 at, float wide) =>
+        HomeParts.Lathe(g, at, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.93f, 0.55f), new Vector2(0.66f, 0.2f), new Vector2(0f, 0.12f) }, wide, 18, CityLooks.GourdSkin);
+
     static void WhoseSheWas(KitRecipe r, Grown g, Func<float, float, float, Vector3> P, Quaternion by, int seed)
     {
         var bowl = P(1.05f, 0.72f, -1.75f);
-        HomeParts.Lathe(g, bowl, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.93f, 0.55f), new Vector2(0.66f, 0.2f), new Vector2(0f, 0.12f) }, 0.15f, 18, CityLooks.GourdSkin);
+        Bowl(g, bowl, 0.15f);
         HomeParts.Bar(r, CityLooks.OldBone, bowl + by * new Vector3(-0.05f, 0.05f, 0.02f), bowl + by * new Vector3(0.2f, 0.13f, 0.06f), 0.02f);
         for (int turn = 0; turn < 4; turn++)
         {
@@ -215,7 +218,12 @@ public static class TrailPieces
             }
             g.Tube(hank, _ => 0.024f, 6, (_, _) => CityLooks.OldRope, null, false);
         }
-        var over = new[] { P(-1.4f, 0.79f, -0.3f), P(-1.1f, 0.75f, 0.35f), P(-1.55f, 0.75f, 0.95f), P(-1.2f, 0.75f, 1.6f), P(-1.65f, 0.76f, 2.3f), P(-1.45f, 0.76f, 2.9f) };
+        var over = new Vector3[37];
+        for (int k = 0; k <= 36; k++)
+        {
+            float t = k / 36f;
+            over[k] = P(-1.42f + 0.2f * Mathf.Sin(9.5f * t) + 0.07f * Mathf.Sin(23f * t + 1f), 0.79f - 0.045f * Mathf.Min(1f, 5f * t), -0.3f + 3.2f * t);
+        }
         g.Tube(over, _ => 0.024f, 6, (_, _) => CityLooks.OldRope);
         for (int k = 0; k < 7; k++) g.Tube(new[] { over[^1], over[^1] + by * new Vector3(0.1f * (U(seed, k, 9160) - 0.5f), 0.02f * U(seed, k, 9162), 0.1f), over[^1] + by * new Vector3(0.34f * (U(seed, k, 9160) - 0.5f), 0.005f, 0.2f + 0.1f * U(seed, k, 9164)) }, t => 0.008f - 0.005f * t, 4, (_, _) => CityLooks.Rope);
     }

@@ -16,6 +16,7 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
+    <BoatModule Include="save" />
     <BoatModule Include="legend;legendshown" />
     <BoatModule Include="trade" />
     <BoatModule Include="people" />

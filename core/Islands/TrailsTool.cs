@@ -151,7 +151,7 @@ public static class TrailsTool
         r.tells = t.points.Count > 1 && goals.Exists(g => g.tall >= ViewTrails.IsleTall && g.wide >= ViewTrails.IsleWide);
         r.smudge = t.points.Count > 1 && goals.Count > 0;
         r.what = string.Join(",", goals.Select(g => g.by.id));
-        r.line = $"{seed}:{p.key} {shape.recipe.biome.id} {shape.recipe.form} peak {shape.recipe.peak:0} km {World.Distance(p.centre, World.HomeCentre) / 1000f:0.0} trail {t.length:0} m up {t.eye.y:0.0}; path {r.path} beach {r.fromBeach} sight {r.sight}; {goals.Count} smudges; COULD{r.could} asks {r.asks}: {given?.Line() ?? "none"}";
+        r.line = $"{seed}:{p.key} {shape.recipe.biome.id} {shape.recipe.form} peak {shape.recipe.peak:0} km {World.Distance(p.centre, World.HomeCentre) / 1000f:0.0} trail {t.length:0} m up {t.eye.y:0.0}; path {r.path} beach {r.fromBeach} sight {r.sight}; {goals.Count} smudges; COULD{r.could} asks {r.asks}: {given?.Line() ?? "none"}; holds {r.find}, by its landing {r.shore}{(r.homes ? ", lived on" : "")}";
         return r;
     }
 }

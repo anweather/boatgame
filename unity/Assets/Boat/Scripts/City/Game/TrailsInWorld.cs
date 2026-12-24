@@ -79,10 +79,10 @@ public sealed class TrailsInWorld : MonoBehaviour
             if (left != null) isle.makingLeft = LowWork.Run(() => TrailLaid.Place(left, Height, SightMost));
             long key = FoundThings.IslandKey(World.Of(plan.centre));
             var middle = new Vector3(plan.centre.x, 0f, plan.centre.y);
-            if (trail != null && trail.find != Find.None && TrailLaid.Lies(trail, Height) is { } lies) FindsLying.Lay(isle, key, trail.find, TrailFinds.Trail, middle + lies.at, lies.turn);
+            if (trail != null && trail.find != Find.None && TrailLaid.Lies(trail, Height) is { } lies) FindsLying.Lay(isle, key, trail.find, TrailFinds.ByTrail, middle + lies.at, lies.turn);
             if (left == null) continue;
             var (at, turn) = TrailLaid.Lies(left, Height);
-            FindsLying.Lay(isle, key, left.find, TrailFinds.Shore, middle + at, turn);
+            FindsLying.Lay(isle, key, left.find, TrailFinds.ByShore, middle + at, turn);
         }
         foreach (var isle in isles.Values)
         {

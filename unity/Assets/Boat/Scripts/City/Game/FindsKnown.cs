@@ -23,18 +23,27 @@ public static class FindsKnown
 
     public static Told Of(Find find, Vector2 island, IReadOnlyList<Vector2> shores, System.Func<Vector2, bool> lived, IReadOnlyList<Vector2> whirls, System.Func<Vector2, bool> charted, System.Func<Vector2, bool> named)
     {
-        if (Finds.Of(find) is not { sort: FindSort.Know }) return default;
+        var row = Finds.Of(find);
+        if (row == null || row.sort != FindSort.Know) return default;
         if (find == Find.NameBoard && !named(island)) return new Told(island, SeenFar.Isle, true);
-        if (find == Find.WarningStick && Nearest(island, whirls, 0f, WhirlsTo, charted) is { } whirl) return new Told(whirl, SeenFar.Whirl);
+        if (find == Find.WarningStick)
+        {
+            var whirl = Nearest(island, whirls, 0f, WhirlsTo, charted);
+            if (whirl.HasValue) return new Told(whirl.Value, SeenFar.Whirl);
+        }
         if (find == Find.KnottedWay)
         {
-            var near = new List<Vector2>(shores);
-            near.RemoveAll(p => World.Distance(island, p) is var away && (away < ShoresFrom || away >= HomesTo) || charted(p));
-            near.Sort((a, b) => World.Distance(island, a).CompareTo(World.Distance(island, b)));
-            foreach (var p in near)
-                if (lived(p)) return new Told(p, SeenFar.Smoke);
+            float past = ShoresFrom;
+            for (int k = 0; k < shores.Count; k++)
+            {
+                var next = Nearest(island, shores, past, HomesTo, charted);
+                if (!next.HasValue) break;
+                if (lived(next.Value)) return new Told(next.Value, SeenFar.Smoke);
+                past = World.Distance(island, next.Value) + 0.01f;
+            }
         }
-        return Nearest(island, shores, ShoresFrom, ShoresTo, charted) is { } shore ? new Told(shore, SeenFar.Isle) : default;
+        var shore = Nearest(island, shores, ShoresFrom, ShoresTo, charted);
+        return shore.HasValue ? new Told(shore.Value, SeenFar.Isle) : default;
     }
 
     static Vector2? Nearest(Vector2 from, IReadOnlyList<Vector2> places, float past, float within, System.Func<Vector2, bool> charted)

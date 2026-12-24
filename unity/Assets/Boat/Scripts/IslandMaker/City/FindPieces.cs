@@ -49,7 +49,7 @@ public static class FindPieces
             case Find.CountCord: Cord(g); break;
             case Find.KnottedWay:
                 foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.Drift, P(s * 0.1f, 0f, -0.25f), P(-s * 0.03f, 0.006f * s, 0.25f), 0.016f);
-                foreach (float z in new[] { 0.115f, -0.08f }) g.Tube(Turned(z, 0.03f + 0.14f * Mathf.Abs(0.15f - z)), _ => 0.006f, 4, (_, _) => CityLooks.OldRope, null, false);
+                foreach (float z in new[] { 0.115f, -0.08f }) g.Tube(Turned(z, 0.026f + 0.13f * Mathf.Abs(0.15f - z), 0.012f), _ => 0.006f, 4, (_, _) => CityLooks.OldRope, null, false);
                 HomeParts.Bar(r, CityLooks.OldRope, P(-0.07f, 0.01f, -0.16f), P(0.09f, 0.01f, -0.12f), 0.008f);
                 r.Add(SolidShape.Dome, CityLooks.Coral, P(0.02f, 0.012f, -0.14f), new Vector3(0.05f, 0.026f, 0.045f), turn);
                 r.Add(SolidShape.Dome, CityLooks.OldRed, P(-0.01f, 0.012f, 0.2f), new Vector3(0.04f, 0.022f, 0.036f), turn);
@@ -73,10 +73,10 @@ public static class FindPieces
         }
     }
 
-    static Vector3[] Turned(float z, float round)
+    static Vector3[] Turned(float z, float round, float high = 0f)
     {
         var line = new Vector3[13];
-        for (int k = 0; k <= 12; k++) line[k] = new Vector3(round * Mathf.Cos(Mathf.PI * k / 6f), round * Mathf.Sin(Mathf.PI * k / 6f), z);
+        for (int k = 0; k <= 12; k++) line[k] = new Vector3(round * Mathf.Cos(Mathf.PI * k / 6f), (high > 0f ? high : round) * Mathf.Sin(Mathf.PI * k / 6f), z);
         return line;
     }
 
@@ -93,7 +93,7 @@ public static class FindPieces
 
     static void Sail(Grown g)
     {
-        const int along = 26, round = 22;
+        const int along = 26, round = 18;
         g.Sheet(round, along, (i, j) =>
         {
             float a = 2f * Mathf.PI * i / round, z = -0.8f + 1.6f * j / along, tied = 0f;
@@ -135,7 +135,7 @@ public static class FindPieces
     static void Bark(Grown g)
     {
         Vector3 At(float u, float v, float up) => new(0.15f * u, 0.028f * u * u + 0.006f * Mathf.Sin(5f * v) + up, 0.2f * v + 0.012f * Mathf.Sin(4f * u + 2f));
-        g.Leaf(10, 12, (i, j) => At(i / 5f - 1f, j / 6f - 1f, 0f), CityLooks.HomeStraw, CityLooks.TreeBark);
+        g.Leaf(10, 12, (i, j) => At(i / 5f - 1f, j / 6f - 1f, 0f), CityLooks.Drift, CityLooks.TreeBark);
         var shore = new Vector3[25];
         for (int k = 0; k < 25; k++)
         {
@@ -144,8 +144,7 @@ public static class FindPieces
         }
         g.Tube(shore, _ => 0.0045f, 4, (_, _) => CityLooks.DarkWood, null, false);
         for (int k = 0; k < 6; k++) g.Tube(new[] { At(-0.6f + 0.08f * k, -0.85f + 0.13f * k, 0.004f), At(-0.56f + 0.08f * k, -0.79f + 0.13f * k, 0.004f) }, _ => 0.004f, 4, (_, _) => CityLooks.DarkWood);
-        g.Tube(new[] { At(0.05f, 0.2f, 0.005f), At(0.3f, 0.42f, 0.005f) }, _ => 0.005f, 4, (_, _) => CityLooks.OldRed);
-        g.Tube(new[] { At(0.3f, 0.2f, 0.005f), At(0.05f, 0.42f, 0.005f) }, _ => 0.005f, 4, (_, _) => CityLooks.OldRed);
+        for (int k = 0; k < 3; k++) g.Tube(new[] { At(0.02f + 0.13f * k, 0.36f, 0.005f), At(0.05f + 0.13f * k, 0.5f, 0.005f) }, _ => 0.004f, 4, (_, _) => CityLooks.DarkWood);
     }
 
     static Vector3 Lies(float t, float wide) => new(wide * Mathf.Sin(2f * Mathf.PI * t), 0.004f * Mathf.Sin(9f * t), 0.2f * Mathf.Cos(2f * Mathf.PI * t * 0.9f));
@@ -207,10 +206,11 @@ public static class FindPieces
         if (byHomes)
         {
             StiltParts.Slat(r, CityLooks.WornPlank, middle + along * -0.72f + Vector3.up * (PlankTop - 0.03f), middle + along * 0.72f + Vector3.up * (PlankTop - 0.03f), 0.42f, 0.06f, Vector3.up);
-            r.Add(SolidShape.Dome, CityLooks.GourdSkin, middle + along * 0.56f + side * 0.07f + Vector3.up * (PlankTop + 0.06f), new Vector3(0.17f, 0.12f, 0.17f), Quaternion.Euler(180f, 0f, 0f));
+            TrailPieces.Bowl(new Grown(r), middle + along * 0.56f + side * 0.07f + Vector3.up * PlankTop, 0.095f);
             return;
         }
         HomeParts.Stone(r, middle + Vector3.up * (StoneTop - 0.06f), new Vector3(0.36f, 0.075f, 0.66f), turn, seed % 1000 + 9, CityLooks.Damp);
+        StiltParts.Slat(r, CityLooks.Damp, middle + along * -0.52f + Vector3.up * (StoneTop - 0.07f), middle + along * 0.52f + Vector3.up * (StoneTop - 0.07f), 0.4f, 0.05f, Vector3.up);
         Vector3 foot = G(0.62f, 0.5f, -0.35f), head = G(0.7f, 0.56f, 1.7f);
         HomeParts.Bar(r, CityLooks.HullBleached, foot, head, 0.06f);
         TrailPieces.Cloth(new Grown(r), Vector3.Lerp(foot, head, 0.95f), side + along * 0.4f, 0.6f, 0.22f, rag, seed % 1000);
@@ -239,7 +239,7 @@ public static class FindPieces
         var by = TrailPieces.RaftLies(turn, heel);
         float up = TrailPieces.RaftDeck + Thick(find) * 0.5f;
         return find == Find.BoatHook ? (at + by * new Vector3(-1.95f, up, 0.6f), by * Quaternion.Euler(0f, 4f, 0f))
-            : find == Find.MarusSail ? (at + by * new Vector3(0.05f, up, -2.72f), by * Quaternion.Euler(0f, 84f, 0f))
+            : find == Find.MarusSail ? (at + by * new Vector3(0.05f, up, -2.5f), by * Quaternion.Euler(0f, 84f, 0f))
             : (at + by * new Vector3(0.1f, up, -2.7f), by * Quaternion.Euler(0f, 70f, 0f));
     }
 

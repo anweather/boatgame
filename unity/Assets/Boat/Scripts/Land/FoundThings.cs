@@ -52,6 +52,8 @@ public static class FoundThings
 
     public static bool Kept(int stand) => stand >= FirstPlace;
 
+    public static bool StillGone(int stand, double since, double day) => Kept(stand) || since < day;
+
     public static Find FindAt(int stand) => (Find)((stand - FirstPlace) / Slots);
 
     public static bool Known(int stand) => IsFind(stand) && Finds.Of(FindAt(stand)) != null;

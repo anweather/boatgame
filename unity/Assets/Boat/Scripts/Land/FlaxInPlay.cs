@@ -6,9 +6,15 @@ public static partial class Flax
 {
     public static readonly List<FlaxPull> Pulls = new();
 
-    public static int Left(long island, int stand) => LeftBy(Pulls, island, stand, GameClock.World, Pace.DaySeconds);
+    public static int Left(long island, int stand)
+    {
+        int left = Haul.Lumps(stand, Bundles);
+        foreach (var p in Pulls)
+            if (p.island == island && p.stand == stand && FoundThings.StillGone(stand, GameClock.World - p.at, Pace.DaySeconds)) left--;
+        return Mathf.Max(left, 0);
+    }
 
-    public static void Prune() => Pulls.RemoveAll(p => !Counts(p, GameClock.World, Pace.DaySeconds));
+    public static void Prune() => Pulls.RemoveAll(p => !FoundThings.StillGone(p.stand, GameClock.World - p.at, Pace.DaySeconds));
 
     public static void Count(long island, int stand) => Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
 
