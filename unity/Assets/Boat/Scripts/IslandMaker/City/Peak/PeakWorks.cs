@@ -133,6 +133,7 @@ public static class PeakWorks
                 float reach = s.wide * 0.5f + 0.1f * t, inner = s.wide * 0.5f + (s.wide < 1f ? 2.4f : 1.5f);
                 var way = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad));
                 r.Add(SolidShape.Box, t < 0.3f ? CrownParts.Stone : t < 0.45f ? CrownParts.Deep : CrownParts.Pale, c - o + way * ((reach - inner) * 0.5f) - Vector3.up * 0.085f, new Vector3(arc + 0.09f, 0.17f, reach + inner), Quaternion.Euler(1.5f * (t - 0.5f), a + 3f * (t - 0.5f), 0f));
+                if (k % 3 == 1) CrownParts.Pole(g, c - o + way * (reach - 0.12f) - Vector3.up * 0.16f, c - o - way * (s.wide * 0.5f + 0.5f) - Vector3.up * (0.75f + s.wide * 0.5f), 0.06f, CrownParts.Timber, 6);
                 if (k % 5 == 2)
                 {
                     var hand = c + way * (-s.wide * 0.5f - 0.02f) + Vector3.up * 0.98f - o;
@@ -718,6 +719,8 @@ public static class PeakWorks
 
     static float OffHouses(CrownPlan p, Vector2 at) => p.houses.Min(h => Vector2.Distance(h.at, at) - Mathf.Max(h.wide, h.deep) * 0.5f);
 
+    static bool Steep(CrownPlan p, CrownStack s, Vector2 at) => Mathf.Abs(PeakCrown.TopOf(p, s, at + new Vector2(0.3f, 0f)) - PeakCrown.TopOf(p, s, at - new Vector2(0.3f, 0f))) + Mathf.Abs(PeakCrown.TopOf(p, s, at + new Vector2(0f, 0.3f)) - PeakCrown.TopOf(p, s, at - new Vector2(0f, 0.3f))) > 0.36f;
+
     static void Edges(List<(KitRecipe, Vector3)> all, CrownPlan p)
     {
         foreach (var s in p.stacks)
@@ -733,7 +736,11 @@ public static class PeakWorks
                 {
                     int k = Mathf.RoundToInt(a * 7f);
                     var at = s.On(a, -0.95f);
-                    float top = PeakCrown.TopAt(p, at), wall = TestGround.Noise(a / 34f, s.seed, 9801);
+                    var along = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), -Mathf.Sin(a * Mathf.Deg2Rad)) * 0.42f;
+                    var out_ = s.Way(a) * 0.25f;
+                    float one = PeakCrown.TopAt(p, at + along + out_), two = PeakCrown.TopAt(p, at - along + out_), high = Mathf.Max(PeakCrown.TopAt(p, at - along - out_), PeakCrown.TopAt(p, at + along - out_)), top = Mathf.Min(PeakCrown.TopAt(p, at), Mathf.Min(one, two));
+                    if (high - top > 0.55f) continue;
+                    float wall = TestGround.Noise(a / 34f, s.seed, 9801);
                     if (top < -50f || OffWays(p, at) < 0.75f || OffHouses(p, at) < 0.7f || p.nets.Any(n => Vector2.Distance(at, new Vector2(n.from.x, n.from.z)) < 3.4f)) continue;
                     if (Vector2.Distance(at, new Vector2(p.basin.x, p.basin.z)) < p.basinRound + 1.4f || Vector2.Distance(at, p.deckAt) < 7f || s.name == PeakCrown.Saddle) continue;
                     var foot = new Vector3(at.x, top, at.y) - o;
@@ -763,11 +770,12 @@ public static class PeakWorks
                 if (OffWays(p, at) < 0.35f || OffHouses(p, at) < 0.4f) continue;
                 if (s.name == PeakCrown.Crown && Vector2.Distance(at, new Vector2(p.basin.x, p.basin.z)) < p.basinRound + 1.2f) continue;
                 float y = PeakCrown.TopOf(p, s, at);
-                if (PeakCrown.TopAt(p, at) > y + 0.01f) continue;
+                if (PeakCrown.TopAt(p, at) > y + 0.01f || Steep(p, s, at)) continue;
                 var (r, g) = New("a scatter of stones", seed + k);
                 for (int c = 0; c < 4; c++)
                 {
                     Vector2 off = new(1.3f * (U(k, c, 9813) - 0.5f), 1.3f * (U(k, c, 9814) - 0.5f));
+                    if (Steep(p, s, at + off)) continue;
                     CrownParts.Boulder(g, new Vector3(off.x, PeakCrown.TopOf(p, s, at + off) - y + 0.02f, off.y), c == 0 ? 0.1f + 0.24f * U(k, c, 9815) : 0.05f + 0.09f * U(k, c, 9816), k + c);
                 }
                 r.soft = true;

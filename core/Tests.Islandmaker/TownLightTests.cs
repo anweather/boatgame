@@ -53,7 +53,7 @@ public class TownLightTests
 
     const int Fine = 3;
 
-    static float[] Outline(IEnumerable<KitMesh.Skin> skins, Vector3 eye, Vector3 way, float wide, float high)
+    static float[] Outline(IEnumerable<KitMesh.Skin> skins, Vector3 eye, Vector3 way, float wide, float high, int least)
     {
         float dot = KitThinning.Pixel(1f);
         int across = Mathf.CeilToInt(wide / dot), up = Mathf.CeilToInt(high / dot);
@@ -77,15 +77,17 @@ public class TownLightTests
                         if (a >= 0f && b >= 0f && c >= 0f || a <= 0f && b <= 0f && c <= 0f) drawn[x, y] = true;
                     }
             }
+        bool Seen(int x, int y)
+        {
+            int n = 0;
+            for (int i = 0; i < Fine * Fine; i++)
+                if (drawn[x * Fine + i % Fine, y * Fine + i / Fine]) n++;
+            return 2 * n > Fine * Fine;
+        }
         var top = new float[across];
         for (int x = 0; x < across; x++)
-            for (int y = up - 1; y >= 0 && top[x] == 0f; y--)
-            {
-                int n = 0;
-                for (int i = 0; i < Fine * Fine; i++)
-                    if (drawn[x * Fine + i % Fine, y * Fine + i / Fine]) n++;
-                if (2 * n > Fine * Fine) top[x] = y + 1;
-            }
+            for (int y = up - 1; y >= least - 1 && top[x] == 0f; y--)
+                if (Enumerable.Range(0, least).All(down => Seen(x, y - down))) top[x] = y + 1;
         return top;
     }
 
@@ -105,6 +107,8 @@ public class TownLightTests
         }).ToArray();
     }
 
+    bool RopesAreNoOutline => PlaceList.All.Any(p => p.key == key && p.aloft);
+
     [Test]
     public void ItsFarBlockHasTheTownsOutline()
     {
@@ -117,7 +121,7 @@ public class TownLightTests
             var eye = new Vector3(middle.x, 2.5f, middle.z) - way * away;
             float high = town.hi.y / TownLight.SeaTo;
             float half = (town.hi - town.lo).magnitude * 0.5f;
-            float[] Over(IEnumerable<KitMesh.Skin> skins) => OverGround(Outline(skins, eye, way, wide, high), TestGrounds.Of(key), eye, way, wide, away - half, away + half);
+            float[] Over(IEnumerable<KitMesh.Skin> skins) => OverGround(Outline(skins, eye, way, wide, high, RopesAreNoOutline ? 2 : 1), TestGrounds.Of(key), eye, way, wide, away - half, away + half);
             var whole = Over(near);
             var block = Over(town.block);
             float off = whole.Zip(block, (a, b) => Mathf.Abs(a - b)).Average();
