@@ -4,3 +4,4 @@ IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is draw
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
+LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files

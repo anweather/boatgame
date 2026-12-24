@@ -52,8 +52,10 @@ public partial class Islands : MonoBehaviour
         Instance = this;
         sourcesSeen = IslandPlan.Sources;
         foreach (var s in RaisingStep.ByRaise) s.Begin(this);
-        Look(true);
+        Look(!HeldInTheDark);
     }
+
+    static bool HeldInTheDark => Application.isPlaying && LowWork.InTheDark && FindFirstObjectByType<Castaway>() != null;
 
     void OnDisable()
     {
@@ -393,6 +395,7 @@ public partial class Islands : MonoBehaviour
         b.root.transform.position = new Vector3(plan.centre.x, 0f, plan.centre.y);
         var steps = RaiseSteps(b);
         b.raising = steps;
+        b.comesUnseen = !atOnce && FarShapes.Has(new IslandSeen(plan));
         if (!atOnce) return;
         while (steps.MoveNext()) { }
         RaisingDone(b, true);
@@ -430,10 +433,20 @@ public partial class Islands : MonoBehaviour
                 more = FrameShare.Now.More(GameClock.WorkerSeconds);
             }
             while (more && b.raising != null);
+            if (b.comesUnseen) Unseen(b);
             if (b.raising == null) RaisingDone(b, false);
             FrameShare.Now.End(GameClock.WorkerSeconds);
             if (!more) return;
         }
+    }
+
+    static readonly List<Renderer> coming = new();
+
+    static void Unseen(RaisedIsland b)
+    {
+        b.root.GetComponentsInChildren(coming);
+        foreach (var part in coming) part.forceRenderingOff = true;
+        coming.Clear();
     }
 
     RaisedIsland NextToRaise()
@@ -455,6 +468,8 @@ public partial class Islands : MonoBehaviour
     {
         b.raising = null;
         b.parts = b.root.GetComponentsInChildren<Renderer>();
+        if (b.comesUnseen) b.shown = false;
+        b.comesUnseen = false;
         b.later = Later(b);
         if (atOnce)
         {

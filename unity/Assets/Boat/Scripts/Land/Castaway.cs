@@ -56,6 +56,7 @@ public class Castaway : MonoBehaviour
 
     public static Castaway Instance { get; private set; }
     public static bool Wanted { get; private set; }
+    public static bool StartsWrecked => !Application.isEditor && !CommandLine.Has("-aboard") && !CommandLine.Has("-bench");
 
     public bool Begun { get; private set; }
     public bool Waiting { get; private set; }
@@ -146,7 +147,7 @@ public class Castaway : MonoBehaviour
         things = GetComponent<LooseThings>();
         if (things == null) things = gameObject.AddComponent<LooseThings>();
         var args = CommandLine.Given;
-        Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
+        Wanted = StartsWrecked;
         int spares = System.Array.IndexOf(args, "-gust-spares-lowered");
         GustSparesLowered = spares < 0 || spares + 1 >= args.Length || args[spares + 1] != "0";
         Flax.Hidden = System.Array.IndexOf(args, "-no-flax") >= 0;
@@ -326,7 +327,7 @@ public class Castaway : MonoBehaviour
         LowWork.InTheDark = false;
     }
 
-    public const float OutOfSightWaits = 20f;
+    public const float OutOfSightWaits = 60f;
 
     bool Held(bool opensElsewhere)
     {

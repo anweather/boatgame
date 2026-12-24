@@ -1,4 +1,4 @@
-// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then once what one sees from there stands, or once a far shape stands in for it and a dozen seconds have gone, or a while after with neither; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
+// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then once what one sees from there stands, or once a far shape stands in for it, or a while after with neither; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
 using NUnit.Framework;
 
 public class StartHoldTests
@@ -27,10 +27,10 @@ public class StartHoldTests
     }
 
     [Test]
-    public void AFarShapeWillDoForAnIslandNotRaisedYetAfterADozenSeconds()
+    public void AFarShapeWillDoForAnIslandNotRaisedYet()
     {
-        Assert.AreEqual(StartHold.SeenFor, LetGoAfter(new StartHold(), 2f, 40f, standsInAt: 3f));
-        Assert.AreEqual(8f, LetGoAfter(new StartHold(), 2f, 8f, standsInAt: 3f), "the island itself is let in as soon as it stands");
+        Assert.AreEqual(3f, LetGoAfter(new StartHold(), 2f, 40f, standsInAt: 3f));
+        Assert.AreEqual(8f, LetGoAfter(new StartHold(), 2f, 8f, standsInAt: 9f), "the island itself is let in as soon as it stands");
         Assert.AreEqual(18f, LetGoAfter(new StartHold(), 2f, 40f, standsInAt: 18f), "with nothing drawn there one would see it come out of an empty sea");
         Assert.AreEqual(25f, LetGoAfter(new StartHold(), 25f, 40f, standsInAt: 3f), "and never before the ground");
     }

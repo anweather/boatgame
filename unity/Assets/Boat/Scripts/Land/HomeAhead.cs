@@ -21,7 +21,7 @@ public static class HomeAhead
             LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
             return;
         }
-        LowWork.InTheDark = !Application.isEditor;
+        LowWork.InTheDark = Castaway.StartsWrecked;
         cay.Begin(Islands.FirstSeed);
         Begin(Islands.FirstSeed);
     }

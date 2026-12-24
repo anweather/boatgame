@@ -24,7 +24,7 @@ public class FarShapes : MonoBehaviour
         public FarSight smoke, birds;
         public int drawnAt = -1;
         public float grown = 1f, changesFor;
-        public bool mayBeSeen;
+        public bool mayBeSeen, bare;
         public MaterialPropertyBlock left;
     }
 
@@ -446,15 +446,16 @@ public class FarShapes : MonoBehaviour
             if (far.TryGetValue(key, out var had))
             {
                 if (p.FarDetail < had.plan.FarDetail && had.making == null && had.next == null) had.plan = p;
-                else if (p.FarDetail > had.plan.FarDetail && had.making == null && had.next == null)
+                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && p.WoodsKnown) && had.making == null && had.next == null)
                 {
                     had.nextPlan = p;
+                    had.bare = false;
                     had.next = had.mayBeSeen ? Changing(had.plan, p, seed, cam) : Packed(p, seed);
                     busy++;
                 }
                 continue;
             }
-            far[key] = new Far { plan = p, making = Packed(p, seed) };
+            far[key] = new Far { plan = p, bare = LowWork.InTheDark && !p.WoodsKnown, making = Packed(p, seed) };
             busy++;
         }
         if (Application.isPlaying) return;
