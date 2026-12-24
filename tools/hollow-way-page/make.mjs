@@ -34,6 +34,7 @@ function make() {
   mkdirSync(join(out, 'walk'), { recursive: true });
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   for (const f of ['gl.js', 'shaders.js', 'people.js', 'friends.js', 'manners.js', 'words.js', 'rules.js']) copyFileSync(join(root, 'tools/walk-page/page', f), join(out, 'walk', f));
+  writeFileSync(join(out, 'clip-market.json'), JSON.stringify(readFileSync(join(root, 'unity/Assets/Resources/TownSound/market.mp3')).toString('base64')));
   copyFileSync(join(build, 'rules.js'), join(out, 'rules.js'));
   writeFileSync(join(out, 'told.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(build, 'made/told.json'), 'utf8')), rooms: JSON.parse(readFileSync(join(here, 'rooms.json'), 'utf8')).places }));
   for (const f of ['cave.js', 'sounds.js']) copyFileSync(join(root, 'tools/dark-by-ear/page', f), join(out, f === 'cave.js' ? 'hearing.js' : f));
