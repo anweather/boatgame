@@ -22,12 +22,14 @@ for (const v of views) {
   }
   const said = await page.evaluate(async ([place_, o_]) => {
     const w = window.walk, s = w.state;
-    w.placed(place_);
+    if (place_ === 'voyage') w.setsSail();
+    else w.placed(place_);
     if (o_.wind) w.blow(o_.wind);
     if (o_.t) s.t = s.want = Number(o_.t);
     if (o_.yaw) s.yaw += (Number(o_.yaw) * Math.PI) / 180;
     if (o_.pitch) s.pitch = (Number(o_.pitch) * Math.PI) / 180;
     if (o_.sail) w.sails(Number(o_.sail));
+    if (w.journey()) w.jump();
     if (o_.shout) {
       w.shouts();
       s.now += Number(o_.shout);

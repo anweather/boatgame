@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { isleOf, raftFits, sailed, walked, windOf } from './page/sums.js';
+import { voyageOf } from './page/voyage.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 for (const name of ['red', 'honey']) {
@@ -38,6 +39,30 @@ for (const name of ['red', 'honey']) {
     assert.ok(through.v > L, `she ends at ${through.v}`);
     assert.ok(against.v < -L, `she ends at ${against.v}`);
     assert.ok(still.v > L, `she ends at ${still.v}`);
+  });
+
+  test(`${name}: the voyage begins where the island is whole, shows its daylight, and ends in the evening on the far side`, { skip }, () => {
+    const way = voyageOf(isle), dt = 0.1;
+    let raft = { x: way.begins[0], z: way.begins[1], yaw: Math.atan2(...way.sets), vx: 0, vz: 0, sail: true }, at = way.begun(), t = 0, opensAt = 0, shutsAt = 0;
+    assert.ok(raftFits(isle, raft));
+    assert.ok(!way.opened(raft.x, raft.z), 'one sees through it from the start');
+    for (; t < 1500 && at.stage !== 'out'; t += dt) {
+      at = way.goes(at, raft.x, raft.z, t);
+      const [, v] = isle.inCut(raft.x, raft.z), ahead = v + way.enters * 26, aim = at.stage === 'along' ? way.turnsIn.map((x, k) => x + 90 * way.sets[k]) : v * way.enters < -isle.longHalf - 30 ? way.mouth : isle.at(isle.mid(ahead), ahead), off = Math.atan2(aim[0] - raft.x, aim[1] - raft.z) - raft.yaw;
+      raft = sailed(isle, wind, raft, { row: 0, turn: Math.max(-1, Math.min(1, 3 * Math.atan2(Math.sin(off), Math.cos(off)))) }, way.wind(at, t), t, dt);
+      if (!opensAt && way.opened(raft.x, raft.z)) opensAt = t;
+      if (at.stage === 'in' && !shutsAt) shutsAt = t;
+    }
+    console.log(`${name}: daylight after ${opensAt.toFixed(0)} s, she turns in at ${shutsAt.toFixed(0)} s, through at ${t.toFixed(0)} s`);
+    assert.equal(at.stage, 'out', `she is at ${isle.inCut(raft.x, raft.z).map(Math.round)}`);
+    assert.ok(shutsAt - opensAt > 18, `daylight for ${shutsAt - opensAt} s`);
+    assert.ok(opensAt > 40 && opensAt < 220, `daylight after ${opensAt} s`);
+    assert.ok(way.hour(at) > 0.8);
+    for (let v = -isle.longHalf; v < isle.longHalf; v += 40)
+      for (let s = 0; s < 80; s += 0.5) {
+        const g = way.gust(s, v);
+        if (g.felt > 0.5) assert.ok(Math.abs(g.v - v) < 40, 'a gust felt where none is seen');
+      }
   });
 
   test(`${name}: a body walks from the beach to the stone and to the top`, { skip }, () => {

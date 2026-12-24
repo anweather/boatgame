@@ -4,12 +4,13 @@ import { Bird, Cast, Ground, Rock, Sea, Sky, Thing, Tree } from './paints.js';
 import { cairn, pennant, raft as raftShape, tree } from './shapes.js';
 import { Heard } from './sound.js';
 import { Body, isleOf, raftFits, sailed, walked, windOf } from './sums.js';
+import { Voyage, voyageOf } from './voyage.js';
 
 const $ = (id) => document.getElementById(id), canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }), phone = matchMedia('(hover: none)').matches;
 const Names = { red: 'The red island', honey: 'The honey island' }, Shade = phone ? 2048 : 4096, NearTrees = phone ? 90 : 170, FarTrees = phone ? 1500 : 4500, Strong = 2.5;
 const Places = { by: ['Sail by, and watch it open', 'From a mile off, on the one course where daylight shows through'], mouth: ['At its mouth, the wind behind you', 'Straight in, under sail'], beach: ['The beach half way', 'On foot. A ravine climbs behind it'], stone: ['The wedged stone', 'On foot, high over the water'], landing: ['The landing outside', 'By raft, before the wooded valley'] };
 const state = { walking: false, share: 1, t: 0.4, want: 0.4, yaw: 0, pitch: 0, mode: 'raft', open: [0, 0], fast: false, now: 1000, shout: [0, 0, 0, 0], isle: null }, hands = { keys: new Set(), stick: null, look: null, jump: false };
-let isle, wind, body, raft, drawn = null, heard = null, frame = 0, shadedAt = null, ways = null, notice = '', noticeTill = 0;
+let journey = null, voyage = null, through = false, isle, wind, body, raft, drawn = null, heard = null, frame = 0, shadedAt = null, ways = null, notice = '', noticeTill = 0;
 
 const made = {}, attributes = ['pos', 'way', 'look', 'stands', 'own', 'sits'];
 function programs() {
@@ -240,8 +241,8 @@ function draw() {
   const day = daylight(), eye = eyeNow(), way = [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)], fov = innerWidth < innerHeight ? 78 : 64, m = eyeMatrix(eye, way, fov, w / h, state.mode === 'foot' ? 0.2 : 0.35, 26000);
   shadeAgain(day.sun);
   treesSorted(eye);
-  const { along, across, dip, tint } = isle.facts, fall = wind.fallNow(state.open, state.now), share = wind.share(state.open);
-  const same = { ...day, eye, now: state.now, tint, shade: shadedAt.m, shaded: shadeMap, shadeTexel: 1 / Shade, dip, heights: drawn.heights, worn: drawn.worn, line: drawn.line, laid: drawn.laid, lined: [isle.facts.line.from, isle.facts.line.step, isle.facts.line.n, isle.longHalf], ways: [...across, ...along], blows: state.open, fall: [fall.v, fall.gust, fall.dark * (1 - share)], shout: state.shout };
+  const { along, across, dip, tint } = isle.facts, fall = wind.fallNow(state.open, state.now), gusts = journey || state.blows === 'along' ? voyage.gust(state.now, 0) : null, share = wind.share(state.open);
+  const same = { ...day, eye, now: state.now, tint, shade: shadedAt.m, shaded: shadeMap, shadeTexel: 1 / Shade, dip, heights: drawn.heights, worn: drawn.worn, line: drawn.line, laid: drawn.laid, lined: [isle.facts.line.from, isle.facts.line.step, isle.facts.line.n, isle.longHalf], ways: [...across, ...along], blows: state.open, fall: gusts ? [gusts.v, 0, gusts.dark * share] : [fall.v, fall.gust, fall.dark * (1 - share)], shout: state.shout };
   const pass = (seen, back, clip) => {
     const use = (name, more) => {
       const p = ready(name);
@@ -325,6 +326,7 @@ const blowing = {
   light: ['Hardly any', () => isle.facts.along.map((x) => x * 0.35)],
 };
 function blow(which) {
+  journey = null;
   state.blows = which;
   state.open = blowing[which][1]();
   for (const b of $('winds').children) b.setAttribute('aria-pressed', b.dataset.wind === which);
@@ -370,7 +372,50 @@ function shouts() {
   heard?.shout();
 }
 
+function setsSail() {
+  journey = voyage.begun();
+  state.enters = voyage.enters;
+  state.mode = 'raft';
+  state.fast = false;
+  state.blows = '';
+  state.t = state.want = Voyage.Morning;
+  state.open = voyage.wind(journey, state.now);
+  moor(...voyage.begins, Math.atan2(...voyage.sets), true);
+  const to = Math.atan2(-raft.x, -raft.z), off = Math.atan2(Math.sin(to - raft.yaw), Math.cos(to - raft.yaw));
+  state.yaw = raft.yaw + off * 0.55;
+  state.pitch = 0.05;
+  told_ = '';
+}
+let told_ = '';
+const lines = {
+  along: () => `Sail along it. It looks whole from here.${phone ? '' : ' A and D steer, Shift hurries.'}`,
+  daylight: () => 'There. Daylight, right through it.',
+  in: () => `Turn in. The wind is coming round behind you.`,
+  between: () => 'The dark patches on the water are gusts. You see them before you feel them.',
+  beach: () => `A beach. ${phone ? 'Go ashore' : 'E steps ashore'}, if you like: the ravine behind it leads up.`,
+  stone: () => `Look up. ${phone ? 'Shout' : 'Q shouts'}, and hear it come back.${phone ? '' : ' F lowers the sail.'}`,
+  out: () => 'You are through. Look back. Every place is open to you now, under Wind and hour.',
+};
+function journeys() {
+  if (!journey) return;
+  if (state.mode === 'raft') journey = voyage.goes(journey, raft.x, raft.z, state.now);
+  state.open = voyage.wind(journey, state.now);
+  state.want = voyage.hour(journey);
+  $('hour').value = hourOf();
+  const v = isle.inCut(raft.x, raft.z)[1] * voyage.enters, near = (at) => Math.abs(v - at * voyage.enters) < 45;
+  const say = journey.stage === 'along' && voyage.opened(raft.x, raft.z) ? 'daylight' : journey.stage === 'between' ? (near(isle.facts.beachAt) ? 'beach' : near(isle.facts.stoneAt) || v > isle.facts.stoneAt * voyage.enters - 90 && v < isle.facts.stoneAt * voyage.enters ? 'stone' : v < -0.35 * isle.longHalf ? 'between' : told_) : journey.stage;
+  if (say !== told_ && lines[say] && !(say === 'along' && told_ === 'daylight')) says(lines[(told_ = say)](), say === 'out' ? 14 : 9);
+  if (journey.stage === 'out' && !through) {
+    through = true;
+    try {
+      localStorage.setItem('cut-through', '1');
+    } catch {}
+    offered();
+  }
+}
+
 function placed(which) {
+  journey = null;
   const f = isle.facts, L = isle.longHalf, toward = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   state.enters = Math.sign(f.stoneAt - f.beachAt);
   state.mode = 'raft';
@@ -422,21 +467,33 @@ function hears() {
   return { x: Math.max(-1, Math.min(1, x + (s?.x ?? 0))), z: Math.max(-1, Math.min(1, z + (s?.z ?? 0))), runs: k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(s?.x ?? 0, s?.z ?? 0) > 0.93 };
 }
 
+const gusty = () => (journey || state.blows === 'along' ? { ...wind, at: (x, z, w, now) => {
+  const [u, v] = isle.inCut(x, z), more = 1 + Voyage.GustMore * voyage.gust(now, v).felt * wind.inside(u, v, w) * wind.share(w);
+  return wind.at(x, z, w, now).map((k) => k * more);
+} } : wind);
+function looksAhead(dt) {
+  if (!journey || state.mode !== 'raft' || performance.now() - (state.looked ?? 0) < 5000) return;
+  const to = Math.atan2(-raft.x, -raft.z) - raft.yaw, want = journey.stage === 'along' ? Math.max(-0.95, Math.min(0.95, Math.atan2(Math.sin(to), Math.cos(to)) * 0.78)) : 0, off = Math.atan2(Math.sin(state.yaw - raft.yaw), Math.cos(state.yaw - raft.yaw));
+  state.yaw += Math.atan2(Math.sin(want - off), Math.cos(want - off)) * (1 - Math.exp(-0.5 * dt));
+  state.pitch += ((journey.stage === 'between' ? 0.17 : 0.06) - state.pitch) * (1 - Math.exp(-0.35 * dt));
+}
 function moves(dt) {
   const h = hears(), fast = state.mode === 'raft' && (state.fast || h.runs && !hands.stick) ? 4 : 1;
   state.t += Math.max(-dt * 0.4, Math.min(dt * 0.4, state.want - state.t));
   for (let n = 0; n < fast; n++) {
     state.now += dt;
-    const was = raft.yaw;
-    raft = sailed(isle, wind, raft, state.mode === 'raft' ? { row: h.z > 0 ? h.z : h.z * 0.6, turn: h.x } : { row: 0, turn: 0 }, state.mode === 'raft' ? state.open : [0, 0], state.now, dt);
+    journeys();
+    const was = raft.yaw, felt = gusty();
+    raft = sailed(isle, felt, raft, state.mode === 'raft' ? { row: h.z > 0 ? h.z : h.z * 0.6, turn: h.x } : { row: 0, turn: 0 }, state.mode === 'raft' ? state.open : [0, 0], state.now, dt);
     if (state.mode === 'raft') state.yaw += raft.yaw - was;
   }
+  looksAhead(dt * fast);
   if (state.mode === 'foot') {
     body = walked(isle, { ...body, yaw: state.yaw }, { ...h, jumps: hands.jump }, dt);
     hands.jump = false;
   }
   const at = state.mode === 'raft' ? raft : body, [u, v] = isle.inCut(at.x, at.z), inside = Math.abs(v) < isle.longHalf && Math.abs(u - isle.mid(v)) < 60 ? 1 : 0;
-  heard?.tells({ strong: Math.hypot(...wind.at(at.x, at.z, state.open, state.now)), speed: state.mode === 'raft' ? Math.hypot(raft.vx, raft.vz) : 0.3, inside, middle: Math.sqrt(Math.max(0, 1 - Math.abs(v) / isle.longHalf)), rows: state.mode === 'raft' && Math.abs(h.z) > 0.2 }, dt);
+  heard?.tells({ strong: Math.hypot(...gusty().at(at.x, at.z, state.open, state.now)), speed: state.mode === 'raft' ? Math.hypot(raft.vx, raft.vz) : 0.3, inside, middle: Math.sqrt(Math.max(0, 1 - Math.abs(v) / isle.longHalf)), rows: state.mode === 'raft' && Math.abs(h.z) > 0.2 }, dt);
 }
 
 function telling() {
@@ -482,19 +539,22 @@ async function goes(name, place) {
       const i = await fetched(name, (s) => ($('bar').style.width = `${100 * s}%`));
       isle = i;
       wind = windOf(i);
+      voyage = voyageOf(i);
       shadedAt = null;
       drawn = laid(i);
       state.isle = name;
     } catch (e) {
       $('says').textContent = `The island did not come through (${e.message}). Choose a place to try again.`;
       state.busy = false;
+      $('bar').style.width = '0';
       for (const b of $('ways').querySelectorAll('button')) b.disabled = false;
       return;
     }
   }
   canvas.classList.add('drawn');
   $('bar').style.width = '0';
-  placed(place);
+  if (place === 'voyage') setsSail();
+  else placed(place);
   for (const b of $('ways').querySelectorAll('button')) b.disabled = false;
   state.busy = false;
   state.walking = true;
@@ -502,7 +562,7 @@ async function goes(name, place) {
   $('first').hidden = true;
   $('more').hidden = false;
   $('hands').hidden = false;
-  says({ by: 'Keep her on this course and watch the cliff.', mouth: 'Steer with A and D. The dark patches on the water are the wind.', beach: 'Look up. The way there begins behind the beach.', stone: 'Look down.', landing: 'Row in. The valley leads up to the top.' }[place], 7);
+  if (place !== 'voyage') says({ by: 'Keep her on this course and watch the cliff.', mouth: 'Steer with A and D. The dark patches on the water are the wind.', beach: 'Look up. The way there begins behind the beach.', stone: 'Look down.', landing: 'Row in. The valley leads up to the top.' }[place], 7);
 }
 const eyes = () => {
   const f = isle.facts, a = isle.at(isle.mid(0), 0);
@@ -515,29 +575,42 @@ function opens() {
   for (const id of ['more', 'hands', 'tells']) $(id).hidden = true;
 }
 
-function begins() {
+function choice(what, how, name, place) {
+  const b = document.createElement('button'), s = document.createElement('small');
+  b.textContent = what;
+  s.textContent = how;
+  b.append(s);
+  b.addEventListener('click', () => {
+    try {
+      heard ??= new Heard();
+      heard.c.resume();
+    } catch {
+      heard = null;
+    }
+    goes(name, place);
+  });
+  $('ways').append(b);
+}
+function offered() {
+  $('ways').replaceChildren();
+  $('winds').hidden = $('hours').hidden = !through;
+  $('again').textContent = through ? 'Other places' : 'Begin again';
+  if (!through) return choice('Set sail', 'Along the island, and in where it opens', 'red', 'voyage');
   for (const [name, title] of Object.entries(Names)) {
     const h = document.createElement('h2');
     h.textContent = title;
     $('ways').append(h);
-    for (const [place, [what, how]] of Object.entries(Places)) {
-      if (name !== 'red' && !['by', 'mouth', 'stone'].includes(place)) continue;
-      const b = document.createElement('button'), s = document.createElement('small');
-      b.textContent = what;
-      s.textContent = how;
-      b.append(s);
-      b.addEventListener('click', () => {
-        try {
-          heard ??= new Heard();
-          heard.c.resume();
-        } catch {
-          heard = null;
-        }
-        goes(name, place);
-      });
-      $('ways').append(b);
-    }
+    choice('The whole voyage', 'Along it, in where it opens, and out into the evening', name, 'voyage');
+    for (const [place, [what, how]] of Object.entries(Places)) if (name === 'red' || ['mouth', 'stone'].includes(place)) choice(what, how, name, place);
   }
+}
+
+function begins() {
+  try {
+    through = Boolean(localStorage.getItem('cut-through'));
+  } catch {}
+  if (location.hash.includes('debug')) through = true;
+  offered();
   for (const [which, [title]] of Object.entries(blowing)) {
     const b = document.createElement('button');
     b.textContent = title;
@@ -545,7 +618,7 @@ function begins() {
     b.addEventListener('click', () => blow(which));
     $('winds').append(b);
   }
-  $('hour').addEventListener('input', () => (state.want = ($('hour').value - 6) / 12.4));
+  $('hour').addEventListener('input', () => ((journey = null), (state.want = ($('hour').value - 6) / 12.4)));
   $('again').addEventListener('click', opens);
   $('sail').addEventListener('click', () => (raft.sail = !raft.sail));
   $('step').addEventListener('click', steps);
@@ -565,6 +638,7 @@ function begins() {
   addEventListener('keyup', (e) => hands.keys.delete(e.code));
   addEventListener('blur', () => hands.keys.clear());
   const looks = (dx, dy, k) => {
+    state.looked = performance.now();
     state.yaw += dx * k;
     state.pitch = Math.max(-1.5, Math.min(1.5, state.pitch - dy * k));
   };
@@ -599,13 +673,27 @@ function begins() {
 }
 
 window.walk = {
+  journey: () => journey, jump: () => (state.t = state.want),
   state, folk: true, drawn: { town: { facts: { eyes: [] }, shapes: [] } }, sums: () => ({ isle, wind, raft, body }), draw, placed, blow, steps, shouts,
   body: { set: (x, y, z) => ((state.mode = 'foot'), (body = { x, z, y: isle.stood(x, z), up: 0, down: true, yaw: state.yaw, swims: false })) },
+  setsSail,
   sails: (seconds) => {
     for (let t = 0; t < seconds; t += 0.05) {
+      looksAhead(0.05);
+      if (journey) {
+        journeys();
+        const aim = journey.stage === 'along' ? voyage.turnsIn.map((x, k) => x + 90 * voyage.sets[k]) : voyage.inward[0] * (raft.x - voyage.mouth[0]) + voyage.inward[1] * (raft.z - voyage.mouth[1]) < -30 ? voyage.mouth : null;
+        if (aim) {
+          const off_ = Math.atan2(aim[0] - raft.x, aim[1] - raft.z) - raft.yaw, was_ = raft.yaw;
+          state.now += 0.05;
+          raft = sailed(isle, wind, raft, { row: 0, turn: Math.max(-1, Math.min(1, 3 * Math.atan2(Math.sin(off_), Math.cos(off_)))) }, state.open, state.now, 0.05);
+          state.yaw += raft.yaw - was_;
+          continue;
+        }
+      }
       const [, v] = isle.inCut(raft.x, raft.z), ahead = v + state.enters * 26, [x, z] = isle.at(isle.mid(ahead), ahead), off = Math.atan2(x - raft.x, z - raft.z) - raft.yaw, was = raft.yaw;
       state.now += 0.05;
-      raft = sailed(isle, wind, raft, { row: 0, turn: Math.abs(v) < isle.longHalf + 200 && state.blows ? Math.max(-1, Math.min(1, 3 * Math.atan2(Math.sin(off), Math.cos(off)))) : 0 }, state.open, state.now, 0.05);
+      raft = sailed(isle, wind, raft, { row: 0, turn: journey || Math.abs(v) < isle.longHalf + 200 && state.blows ? Math.max(-1, Math.min(1, 3 * Math.atan2(Math.sin(off), Math.cos(off)))) : 0 }, state.open, state.now, 0.05);
       state.yaw += raft.yaw - was;
     }
   },
@@ -617,5 +705,5 @@ else {
   programs();
   requestAnimationFrame(turn);
   const [, key, place] = /^#(\w+?)(?:-(\w+))?(?:#|$)/.exec(location.hash) ?? [];
-  if (Names[key]) goes(key, Places[place] ? place : 'mouth');
+  if (Names[key]) goes(key, Places[place] ? place : 'voyage');
 }

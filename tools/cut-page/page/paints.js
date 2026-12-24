@@ -139,8 +139,8 @@ vec3 rockLit() {
   vec3 lit = sunLight * max(dot(b, sun), 0.0) * bright + skyLight(b) * mix(0.16, 1.0, open) + thrown;
   if (at.y < 46.0 && far < 700.0) {
     float wet_ = 0.5 * sunSeen(vec3(at.x + 4.0 * m.x, 0.4, at.z + 4.0 * m.z), vec3(0.0, 1.0, 0.0)) + 0.5 * sunSeen(vec3(at.x + 13.0 * m.x, 0.4, at.z + 13.0 * m.z), vec3(0.0, 1.0, 0.0));
-    float a = noise3(vec3(at.x + at.z, at.y * 0.7 - now * 0.6, at.z - at.x) * 0.42 + now * 0.11), r = 1.0 - smoothstep(0.0, 0.13, abs(a - 0.5));
-    lit += sunLight * vec3(1.0, 0.82, 0.62) * max(sun.y, 0.05) * wet_ * exp(-at.y / 15.0) * (0.1 + 0.42 * r) * (1.0 - bright);
+    float a = noise3(vec3(at.x + at.z, at.y * 0.8 - now * 0.5, at.z - at.x) * 0.62 + now * 0.13), r = (1.0 - smoothstep(0.0, 0.16, abs(a - 0.5))) * (1.0 - smoothstep(60.0, 260.0, far));
+    lit += sunLight * vec3(1.0, 0.82, 0.62) * max(sun.y, 0.05) * wet_ * exp(-at.y / 11.0) * (0.12 + 0.26 * r) * (1.0 - bright);
   }
   float shine = tide * pow(max(dot(b, normalize(sun + normalize(eye - at))), 0.0), 30.0) * bright;
   return c * lit + sunLight * 0.035 * shine;
