@@ -278,14 +278,15 @@ public class Spray : MonoBehaviour, ISprayDrawn
         laid = true;
         laidNow = GameClock.Now;
         laidEye = eye;
-        foreach (var ps in Systems) ps.Clear(true);
+        uint scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        foreach (var ps in Systems) SprayClouds.FromTheStart(ps, scatter);
         bowOwed = 0f;
         flecks.Forget();
         under.Clear();
         awash.Clear();
         landed.Clear();
         Tune();
-        flecks.scatter = new SprayScatter(SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye)));
+        flecks.scatter = new SprayScatter(scatter);
         for (int i = 0; i < SprayClouds.StillSteps; i++)
         {
             Step(sea, eye, SprayClouds.StillStep);
