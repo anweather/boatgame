@@ -1,0 +1,10 @@
+[
+ {"name": "star", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 22, "weather": "humidity=0.25,wind=0.4", "yaw": 257, "pitch": -2, "fov": 50, "crossing": {"crossing": "heard:star", "metres": 12000, "km": 104}},
+ {"name": "kite-far", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 9.5, "weather": "humidity=0.3,wind=2.4", "yaw": 70, "pitch": 2, "fov": 50, "crossing": {"crossing": "heard:kite", "metres": 900, "turn": 95}},
+ {"name": "kite-near", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 9.5, "weather": "humidity=0.3,wind=2.4", "yaw": 70, "pitch": 14, "fov": 62, "crossing": {"crossing": "heard:kite", "metres": 16, "turn": 88}},
+ {"name": "raft-dusk", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 18.2, "weather": "humidity=0.3,wind=1.6", "yaw": 250, "pitch": -1, "fov": 50, "crossing": {"crossing": "heard:raft", "metres": 14, "turn": 322}},
+ {"name": "raft-day", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 11, "weather": "humidity=0.3,wind=1.8", "yaw": 70, "pitch": -3, "fov": 50, "crossing": {"crossing": "heard:raft", "metres": 13, "turn": 40}},
+ {"name": "fish-dusk", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 18.2, "weather": "humidity=0.3,wind=1.1", "yaw": 250, "pitch": -5, "fov": 55, "crossing": {"crossing": "heard:fish", "metres": 26, "turn": 300}},
+ {"name": "fish-day", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 11, "weather": "humidity=0.3,wind=1.4", "yaw": 70, "pitch": -9, "fov": 55, "crossing": {"crossing": "heard:fish", "metres": 22, "turn": 110}},
+ {"name": "fallen", "eye": 2.5, "size": "1280x720", "world": 2400, "hour": 8.6, "weather": "humidity=0.3,wind=1.6", "yaw": 250, "pitch": -1, "fov": 55, "crossing": {"crossing": "heard:fallen", "metres": 26, "turn": 300}}
+]

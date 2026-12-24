@@ -1,5 +1,6 @@
 // The signs a shore gives a crew at sea, drawn far off (ShoreSignCards, ShoreSignsShown): a farm's smoke, straight and bent over at the top; a cone's dark plume; steam going up white
-// and gone; dust drawn out down the wind; a cloud that stands over one summit; a light under the clouds; the sun winking off glass; a shore breathing spray. One mesh of cards that
+// and gone; dust drawn out down the wind; a cloud that stands over one summit; a light under the clouds; the sun winking off glass; a shore breathing spray;
+// and the path a low light lays on still water. One mesh of cards that
 // never changes: each card knows four numbers of its own and its order, and works out where it is from the island's foot, the wind and the world's clock, so every machine draws the
 // same. Lit by the sun and the sky, bent over the world's edge as the far islands are and thinned by the same air, so a sign is lost in haze when its island is.
 Shader "Boat/Shore Sign"
@@ -30,7 +31,7 @@ Shader "Boat/Shore Sign"
             float4 _SignColour;
             float4 _SignClock;
 
-            static const float Smoke = 1.0, Cloud = 2.0, Dust = 3.0, Plume = 5.0, Steam = 6.0, Glow = 7.0, Glints = 8.0, Spouts = 9.0;
+            static const float Smoke = 1.0, Cloud = 2.0, Dust = 3.0, Plume = 5.0, Steam = 6.0, Glow = 7.0, Glints = 8.0, Spouts = 9.0, Path = 10.0;
             static const float Turn = 6.2831853;
 
             struct Attributes
@@ -124,6 +125,16 @@ Shader "Boat/Shore Sign"
                     tall = wide * 1.5;
                     at = foot + float3(sin(from), 0, cos(from)) * half_ * 0.96 + float3(0, max(up, 0.0), 0) + wind * (t * 0.6) + float3(sin(turn), 0, cos(turn)) * wide * 0.3;
                     alpha = (t > 0.0 && t < goes ? 1.0 : 0.0) * saturate(t * 4.0) * pow(saturate(1.0 - t / goes), 0.8) * 0.75;
+                }
+                else if (Is(Path))
+                {
+                    float gone = half_ * pow(high / half_, order), beat = sin(seconds * lerp(1.1, 2.6, own.z) + own.w * 50.0 + order * 400.0);
+                    float3 ahead = float3(_SignWind.x, 0.0, _SignWind.z), across = float3(ahead.z, 0, -ahead.x);
+                    wide = gone * _SignKind.w * lerp(0.8, 2.4, own.y);
+                    tall = wide * 0.22;
+                    at = foot + ahead * gone + across * ((own.x + own.w - 1.0) * gone * _SignKind.w * 3.2) + float3(0, 0.12 + tall * 0.5, 0);
+                    alpha = saturate(beat * 0.8 + 0.35) * lerp(0.45, 1.0, order);
+                    soft = 1.0;
                 }
                 float away = length(at - _WorldSpaceCameraPos), least = away * _SignKind.z * (soft > 1.5 ? 5.0 : 1.6);
                 float grown = max(wide, least) / wide;

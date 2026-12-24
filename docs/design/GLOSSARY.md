@@ -1801,6 +1801,12 @@ and the sailing word follows once in brackets.
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
 
+**First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)
+: A first sign is the odd thing in home's waters that comes from a city nobody at home has seen: the **low star** (the fire on the mountain above the clouds, over the sea's edge until midnight),
+  a fish with no eyes, a net mended with a knot nobody ties. The mark stands on the islands half way: a seat before a stone with a hole in it, and whoever looks through it looks at the city. On the way out a thing **goes by itself** to the city: a kite, a raft with nobody on it, a line of fish
+  (`CitiesHeard`).
+  Not a shore's **sign** (`ShoreSigns`), which somebody promises, nor an island's **mark** on its skyline (`IslandMark`): nobody tells a crew what these are.
+
 **Village's gift** and **on their word** (`-trade` with `-somebody-knows`; `docs/design/studies/1655-the-village-gives/`)
 : The gift is a cloth with small coins in it, five from everybody, hung on home's ask board of an evening when a crew has gone long without paying
   for a piece of the ship; once in a game, twice at most (`VillageGift`). A crew the village has given to is vouched for: when it cannot pay, the

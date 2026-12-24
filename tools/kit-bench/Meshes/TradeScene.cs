@@ -13,7 +13,8 @@ public static class TradeScene
         var said = words.Split('+');
         foreach (string word in said.Where(PurseScene.Is))
             foreach (var laid in PurseScene.Of(word)) yield return laid;
-        if (said.All(PurseScene.Is)) yield break;
+        foreach (string word in said.Where(HeardScene.Is)) yield return HeardScene.Of(word);
+        if (said.All(w => PurseScene.Is(w) || HeardScene.Is(w))) yield break;
         var plan = HomeVillageMade.Plan;
         var asks = new CrewAsks(1, new HomeSea(AskPlaces.Of(1, p => Flax.Stands(p).Count > 0))) { givesTheRaft = true, jobs = 2 };
         for (int day = 0; day <= 3; day++) asks.Advance((day + 0.05) * asks.pace.DaySeconds);

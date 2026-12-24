@@ -1,7 +1,7 @@
 {
     "name": "Boat.Crossing",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.Boats", "Boat.BoatPlan", "Boat.Talk", "Boat.Goals", "Boat.Chart", "Boat.Player", "Boat.Life", "Boat.Kit", "Boat.KitDrawn", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.Boats", "Boat.BoatPlan", "Boat.Talk", "Boat.Goals", "Boat.Chart", "Boat.Player", "Boat.Life", "Boat.Kit", "Boat.KitDrawn", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

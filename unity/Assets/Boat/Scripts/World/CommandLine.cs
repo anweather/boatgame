@@ -353,6 +353,7 @@ public static class CommandLine
         new("-talk", "city", "on (D66); -not talk: the home village's people say nothing (it needs -people too; #1567)"),
         new("-three-cities", "city", "off: no world has the peak, the hollow or the deep (the word after it, near or far: how far from home the peak stands; near when none)"),
         new("-somebody-knows", "crossing", "on (D66); -not somebody-knows: nobody tells of a shore not walked and nothing lies half way (it needs -made-islands; the words need -talk, the homes of the islands -island-homes)"),
+        new("-hear-of-the-cities", "crossing", "off: nobody at home has a sign of the three far cities; on, each has a first sign in home's waters, one on the islands half way and one within sight, worked out from where it stands (it needs -made-islands and -somebody-knows; the words need -talk)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
         new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),

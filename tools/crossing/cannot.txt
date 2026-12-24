@@ -4,6 +4,7 @@ Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights
 IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/Grounds/PeakMountain.cs asks PeakRock how high the wall stands
 IslandMaker/City/Grounds/PeakRock.cs takes in the crown's pinnacles (CrownSolid), worked out on every worker at once (LowWork), and a page has one thread; the page skins it by tools/walk-page/Maker/Peak.cs
+Crossing/HeardPlaced.cs lays the whole world's islands and asks who lives on them on a worker's thread (LowWork, KnownIsles), and a page has one thread; its rules, Goals/CitiesHeard.cs and Goals/FarPlaces.cs, cross
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 Kit/BlockPacked.cs packs a picture for the graphics card a block at a time through Span on workers, and a page packs none
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
