@@ -387,6 +387,8 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.RackPoles or LooseKind.ShelterRoll => CarriedParts.BundleThick * 0.4f,
         LooseKind.Cloth => CarriedParts.ClothThick * 0.5f,
         LooseKind.Lamp => FirstLamp.High * 0.4f,
+        LooseKind.BlueKite => CarriedParts.ReelThick * 0.5f,
+        LooseKind.SaltCake => CarriedParts.SaltHigh * 0.5f,
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => FoundThings.Size(x.Kind).thick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };
@@ -553,7 +555,7 @@ public partial class LooseThings : MonoBehaviour
                 continue;
             }
             var head = t.Head;
-            if (t.Flame > 0f && sea.Here && Torches.Drowned(head.y, sea.HeightAt(head)))
+            if (t.Flame > 0f && sea.Here && !SwumPlace.DryAt(head) && Torches.Drowned(head.y, sea.HeightAt(head)))
             {
                 t.Flame = 0f;
                 Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} out in the water at {1:0.0} s of the world's clock ({2})", x.Id, GameClock.World, x.State));

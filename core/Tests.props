@@ -209,6 +209,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormsAfarTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormOnTheSeaTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/TomorrowsKiteTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/KiteFlownTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogDriftsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CirrusCombedTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CirrusGridTests.cs" Project="sky" />
@@ -335,6 +336,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/WayBodyTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BarterTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/AskKindsTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/CityBookTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BoardWithinReachTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BoardAndStallTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsRulesTests.cs" Project="goals" />
@@ -906,6 +908,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/BoatPaceTests.cs" Project="chart" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/NearStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/TwoBoardsTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/BroughtTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/NextShoreTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HomesStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/TradeRoundTests.cs" Project="asks" />

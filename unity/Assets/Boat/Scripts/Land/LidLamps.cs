@@ -1,13 +1,13 @@
 using UnityEngine;
 
-// The lidded lamps' keeper (brief 331, -a-lamp-with-a-lid, off: no lamp is made and nothing here runs): where the two of the village stand till somebody takes one, which hand is on a lid (the empty one, closed on nothing else, while the other holds the lamp), what the water and a fire do to the flame, the nearest open one's light on the ground and on the eye's sight of the dark, and the winks other machines tell of.
+// The lidded lamps' keeper (brief 331, -a-lamp-with-a-lid, off: no lamp stands on the dock; with a far town, whose people give one, the keeper runs all the same): where the two of the village stand till somebody takes one, which hand is on a lid (the empty one, closed on nothing else, while the other holds the lamp), what the water and a fire do to the flame, the nearest open one's light on the ground and on the eye's sight of the dark, and the winks other machines tell of.
 public sealed class LidLamps : MonoBehaviour
 {
     public const string Flag = "-a-lamp-with-a-lid";
     public const int FirstId = 70, Places = 2;
     public const float HeldUp = -0.34f, FlameWithin = 0.8f;
 
-    public static readonly bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag), Kept = On || FarTownsKept.Asked;
     public static readonly Vector3 Carried = new(0.28f, HeldUp, 0.42f);
 
     static readonly Vector3?[] places = new Vector3?[Places];
@@ -20,7 +20,7 @@ public sealed class LidLamps : MonoBehaviour
 
     public static void Wake(System.Func<Material> farLook)
     {
-        if (!On) return;
+        if (!Kept) return;
         var go = new GameObject("Lidded lamps");
         DontDestroyOnLoad(go);
         go.AddComponent<LidLamps>();
@@ -52,7 +52,7 @@ public sealed class LidLamps : MonoBehaviour
 
     public static void Hands(LooseThings things, ILandCrew s, Transform eye)
     {
-        if (!On) return;
+        if (!Kept) return;
         for (int h = 0; h < 2; h++)
         {
             var held = things.InHand(h);
@@ -98,7 +98,7 @@ public sealed class LidLamps : MonoBehaviour
             foreach (var torch in Torch.All) fire |= torch.Flame >= Torches.LightsFrom && Torches.Near(at, torch.Head, FlameWithin);
             foreach (var other in LidLamp.All) fire |= other != lamp && other.Shows && lamp.LidUp && Torches.Near(at, other.FlameAt, FlameWithin);
         }
-        lamp.Flame = LampLid.Burns(lamp.Flame, at.y, sea.Here ? sea.HeightAt(at) : float.NegativeInfinity, fire);
+        lamp.Flame = LampLid.Burns(lamp.Flame, at.y, sea.Here && !SwumPlace.DryAt(at) ? sea.HeightAt(at) : float.NegativeInfinity, fire);
     }
 
     public static bool Sees(bool was, Vector3 from, Vector3 flame, Sky sky) => LampSeen.Sees(was, LampSeen.Reaches(LampSeen.Candles, (flame - from).magnitude, sky.AirHere), LampSeen.Needs(0f, 0f, false));

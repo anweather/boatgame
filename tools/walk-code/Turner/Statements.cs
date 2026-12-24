@@ -13,6 +13,8 @@ public sealed partial class Writer
         return names.Length == 0 ? "" : $"let {string.Join(", ", names)}; ";
     }
 
+    static bool Counts(IOperation held) => held.DescendantsAndSelf().OfType<IInvocationOperation>().Any(i => Reached.Uncounted(i.TargetMethod));
+
     static bool Mine(IOperation o)
     {
         for (o = o.Parent; o != null; o = o.Parent) if (o is IAnonymousFunctionOperation or ILocalFunctionOperation) return false;
@@ -49,6 +51,8 @@ public sealed partial class Writer
             case IForEachLoopOperation e: return Each(e);
             case IBranchOperation { BranchKind: BranchKind.Break or BranchKind.Continue } b: return b.BranchKind == BranchKind.Break ? "break;\n" : "continue;\n";
             case IEmptyOperation: return "";
+            case IUsingOperation u when Counts(u.Resources): return Block(u.Body);
+            case IUsingDeclarationOperation u when Counts(u.DeclarationGroup): return "";
             case ILockOperation l: return $"{Expression(l.LockedValue)};\n{Block(l.Body)}";
             case ITryOperation { Catches.Length: 0, Finally: { } last } t: return $"try {Block(t.Body)} finally {Block(last)}";
             case ISwitchOperation s: return Switch(s);

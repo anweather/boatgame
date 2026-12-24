@@ -1,15 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
-// The crew's one book of the three far towns (D67): how often it came to each and when it was last there, what it laid down and on which day, which gifts it was handed, what it did there, which words were already said to it, and the wreck a hand under the sea last pointed to. The machine that keeps the world writes it, a friend's reads the same text, and the save keeps it. Days are days of the world. No chance in it: the same deeds on the same days are the same book.
+// The crew's one book of the three far towns (D67): how often it came to each and when it was last there, what it laid down and on which day, which gifts it was handed, what it did there, which words were already said to it, and the wreck a hand under the sea last pointed to. The machine that keeps the world writes it, a friend's reads the same text, and the save keeps it (CityBookText). Days are days of the world. No chance in it: the same deeds on the same days are the same book.
 public sealed class CityBook
 {
-    public enum ReadAs { Read, Empty, Newer, WillNotRead }
-
-    public const string Head = "towns";
-    public const int Version = 1, Towns = 3;
+    public const int Towns = 3;
     public const double AwayDays = 0.5;
 
     public sealed class Laid
@@ -112,87 +107,10 @@ public sealed class CityBook
 
     static string Plain(string word) => string.IsNullOrEmpty(word) ? "-" : word.Replace(' ', '_').Replace('\n', '_');
 
-    static string N(double n) => n.ToString("0.###", CultureInfo.InvariantCulture);
-
-    public string Text()
-    {
-        var sb = new StringBuilder(Head).Append(' ').Append(Version).Append('\n');
-        for (int k = 0; k < Towns; k++)
-        {
-            var t = towns[k];
-            if (t.visits == 0) continue;
-            sb.Append("came ").Append(k).Append(' ').Append(t.visits).Append(' ').Append(N(t.first)).Append(' ').Append(N(t.last)).Append('\n');
-            foreach (var l in t.laid) sb.Append("laid ").Append(k).Append(' ').Append((int)l.Key).Append(' ').Append(l.Value.count).Append(' ').Append(l.Value.onRack).Append(' ').Append(N(l.Value.first)).Append(' ').Append(N(l.Value.last)).Append(' ').Append(l.Value.by).Append('\n');
-            foreach (var g in t.given) sb.Append("gave ").Append(k).Append(' ').Append((int)g.Key).Append(' ').Append(g.Value).Append('\n');
-            foreach (string d in t.deeds) sb.Append("did ").Append(k).Append(' ').Append(d).Append('\n');
-            foreach (string s in t.said) sb.Append("said ").Append(k).Append(' ').Append(s).Append('\n');
-        }
-        if (shown != null) sb.Append("shown ").Append(shown.key.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(N(shown.x)).Append(' ').Append(N(shown.z)).Append(' ').Append(shown.own ? 1 : 0).Append(' ').Append(N(shown.day)).Append(' ').Append(shown.reached ? 1 : 0).Append('\n');
-        return sb.ToString();
-    }
-
-    void Clear()
+    public void Clear()
     {
         for (int k = 0; k < Towns; k++) towns[k] = new Town();
         shown = null;
         Changes++;
-    }
-
-    static int I(string s) => int.Parse(s, CultureInfo.InvariantCulture);
-
-    static double D(string s)
-    {
-        double d = double.Parse(s, CultureInfo.InvariantCulture);
-        return double.IsNaN(d) || double.IsInfinity(d) ? throw new FormatException(s) : d;
-    }
-
-    static T Known<T>(string s) where T : struct, Enum
-    {
-        int n = I(s);
-        return Enum.IsDefined(typeof(T), n) ? (T)Enum.ToObject(typeof(T), n) : throw new FormatException(s);
-    }
-
-    public ReadAs Take(string text)
-    {
-        Clear();
-        if (string.IsNullOrEmpty(text)) return ReadAs.Empty;
-        try
-        {
-            var lines = text.Split('\n');
-            var head = lines[0].Split(' ');
-            if (head.Length != 2 || head[0] != Head) return ReadAs.WillNotRead;
-            if (I(head[1]) > Version) return ReadAs.Newer;
-            for (int k = 1; k < lines.Length; k++)
-                if (lines[k].Length > 0) Line(lines[k].Split(' '));
-        }
-        catch (Exception)
-        {
-            Clear();
-            return ReadAs.WillNotRead;
-        }
-        return ReadAs.Read;
-    }
-
-    void Line(string[] w)
-    {
-        if (w[0] == "shown")
-        {
-            shown = new ShownWreck { key = long.Parse(w[1], CultureInfo.InvariantCulture), x = (float)D(w[2]), z = (float)D(w[3]), own = w[4] == "1", day = D(w[5]), reached = w[6] == "1" };
-            return;
-        }
-        var t = towns[I(w[1])];
-        switch (w[0])
-        {
-            case "came":
-                t.visits = I(w[2]);
-                t.first = D(w[3]);
-                t.last = D(w[4]);
-                break;
-            case "laid": t.laid[Known<Brought>(w[2])] = new Laid { count = I(w[3]), onRack = I(w[4]), first = D(w[5]), last = D(w[6]), by = w[7] }; break;
-            case "gave": t.given[Known<TownGift>(w[2])] = I(w[3]); break;
-            case "did": t.deeds.Add(w[2]); break;
-            case "said": t.said.Add(w[2]); break;
-            default: throw new FormatException(w[0]);
-        }
     }
 }

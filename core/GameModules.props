@@ -455,6 +455,11 @@
     <GameModuleFile Include="$(Game)Goals/AskPace.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskTerms.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Barter.cs"                                      Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/BroughtRound.cs"                                Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityBook.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityBookText.cs"                                Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityMarks.cs"                                   Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityWants.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Coins.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CrewSea.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                        Module="goals" />
@@ -473,6 +478,7 @@
     <GameModuleFile Include="$(Game)Goals/QuaySong.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RaftThings.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SeaTook.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
@@ -1509,6 +1515,8 @@
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/BroughtPlaces.cs"                                Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/BroughtThings.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CoinsLaid.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                     Module="asks" />
@@ -1602,6 +1610,7 @@
     <GameModuleFile Include="$(Game)Sky/FrontWind.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/KiteFlown.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />

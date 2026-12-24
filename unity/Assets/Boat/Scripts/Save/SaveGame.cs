@@ -108,6 +108,7 @@ public class SaveGame
     public string carried = "";
     public string ruin = "";
     public string shores = "";
+    public string farTowns = "";
     public int raftSand;
 
     [System.Serializable]
@@ -280,6 +281,7 @@ public class SaveGame
         carried ??= "";
         ruin ??= "";
         shores ??= "";
+        farTowns ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -288,7 +290,7 @@ public class SaveGame
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores)\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns)\":\\s*\"\"", "");
 
     public static string WithNoRuin(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"ruin\":\\s*\"\"", "");
 

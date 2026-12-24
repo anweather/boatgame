@@ -18,10 +18,13 @@ public struct Swum
 public interface ISwumPlace
 {
     bool Holds(Vector3 eye);
+    bool Dry(Vector3 at);
     Swum Goes(Vector3 eye, SwumWish wish, float dt);
 }
 
 public static class SwumPlace
 {
     public static ISwumPlace Now;
+
+    public static bool DryAt(Vector3 at) => Now != null && Now.Holds(at) && Now.Dry(at);
 }
