@@ -16,6 +16,7 @@ public sealed class BenchRun
     readonly FrameMeter meter;
     readonly BenchFiles files;
     readonly BenchSail sail;
+    readonly BenchCast casts;
     readonly BenchProfile profile = new();
     readonly RenderCounts counts = new();
     readonly FrameTally tally;
@@ -29,6 +30,7 @@ public sealed class BenchRun
         this.meter = meter;
         files = new BenchFiles(file);
         sail = new BenchSail(meter, files);
+        casts = new BenchCast(file);
         tally = new FrameTally(counts);
         files[Counts].AppendLine(RenderCounts.Heading).AppendLine(RenderCounts.Columns);
         files[GarbageMade].AppendLine("view,bytes_a_frame_thread,bytes_a_frame_profiler,heap_growth_a_frame,collections,collections_a_minute,frames");
@@ -77,7 +79,7 @@ public sealed class BenchRun
         var valley = v.valley ? ValleyChemShown.Instance : null;
         if (v.valleyWake && valley != null) valley.Held = false;
         int valleySteps = valley != null ? valley.Steps : 0;
-        yield return v.arrive != null ? sail.Arrive(v) : v.cast != null ? BenchCast.Run(v, files.Table) : (object)GameClock.WaitReal(seconds);
+        yield return v.arrive != null ? sail.Arrive(v) : v.cast != null ? casts.Run(v) : (object)GameClock.WaitReal(seconds);
         var t = tally.Stop();
         if (valley != null && t.seconds > 0) Debug.Log(string.Format(Inv, "BENCH {0}: the valley stepped {1} times in {2:0.0} s ({3:0.00} a second); the main thread p95 {4:0.00} ms, worst {5:0.00} ms", v.name, valley.Steps - valleySteps, t.seconds, (valley.Steps - valleySteps) / t.seconds, t.mainP95, t.mainWorst));
         files.Add(Counts, counts.Said(v.name));
