@@ -16,7 +16,7 @@ The raft's float at 80 physics steps a second is then 6 ms a frame at 60 frames 
 | What | Where | Before | After | How sure |
 |---|---|---|---|---|
 | **The wall of fog looked for, a bank within 4.5 km and not in it** (30% of the moments tried at home's dock, over half at sea) | `Sky/Fog.cs`, `Sky/SkyFog.cs` `FogWall` | 19 ms a frame, 830 KB of garbage (Mono, the most a frame can ask; .NET 10.2) | 1.1 ms, none (.NET 0.3) | the same fog to the bit over 1,840 looks; the frame's time in play not seen |
-| **The raft on the sand: how high she floats** | `BoatPlan/HullWater.cs`, `Boats/BoatOnSand.cs` | 4.4 ms a physics step (Mono) | 0 | tested. **The Mac's own mend was not on the branch this is cut from: keep one of the two** |
+| **The raft on the sand: how high she floats** | `BoatPlan/HullWater.cs`, `Boats/BoatOnSand.cs` | 4.4 ms a physics step (Mono) | 0 | tested; the Mac's own mend (`43255f1de`) came to the batch branch meanwhile, see below |
 | The sea's memory: ten weathers at once, each second, waited for on the main thread | `Sky/WeatherCells.cs` `NowAt`, `Sky/WeatherHere.cs` | 4.8 ms each (Mono), over the workers | 0.4 | weather and wind the same at 100 places in the test |
 | Lightning near a mast, once a second a boat | `Meteor/MastLightningInPlay.cs` | 1.9 ms a boat (.NET) | 0.4 | the same at 400 places |
 | Ten villagers near, their bodies | `People/PersonPose.cs` | 0.9 to 1.4 ms a frame (Mono) | 0.65 to 0.7 | every body in every act the same to the bit |
@@ -34,9 +34,14 @@ Two of the small ones change something, both past seeing: the gull is not made p
 ## What the friends' version should have first
 
 1. `603e76c32` the wall of fog. The largest, in the old game too.
-2. `16ffe3bd6` and `88f224883` the raft on the sand (or the Mac's own mend and `88f224883`).
+2. `88f224883` the ground under the raft (the batch branch has the raft's float by the Mac's `43255f1de`; `16ffe3bd6` is the same mend again).
 3. `7f6f12ba2` the sea's memory and the masts' lightning: a hitch each second.
 4. `10ba8ddda` the villagers' bodies. 5. `260f8cfed`, `eacbbd799`, `e954b383f`. The rest can wait a day.
+
+## Merging it into batch/pc-2026-12-24
+
+Tried against `72b514e99`: one conflict, in `Boats/BoatOnSand.cs`. Keep this branch's side, and in `Sand` give the Mac's `rules.Floats(boat.Hull.Water, boat.Body.mass)`
+in place of `boat.Hull.Water.Loaded ? ... : 0f`. So merged it compiled as Unity compiles it, and the raft's, the hull's and the sail's tests passed. `HullWater.AfloatWithinAKilogram` is then asked by nobody but its test and the bench.
 
 ## Not mended, dearest first (Mono unless said)
 
