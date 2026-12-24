@@ -247,6 +247,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PathMarks.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PictureEnds.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBanks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBeaches.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBuckets.cs"                             Module="landplan" />
@@ -283,12 +284,11 @@
     <GameModuleFile Include="$(Game)LandPlan/RockWeathering.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ScarFalls.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShadeCells.cs"                               Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/PictureEnds.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShrinePictures.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
@@ -1411,10 +1411,10 @@
     <GameModuleFile Include="$(Game)Sky/CloudFluff.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNeeds.cs"                                    Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/CloudWilds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudWilds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
@@ -1446,9 +1446,9 @@
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SkyInPicture.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyParts.cs"                                      Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/SkyInPicture.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SlowPictures.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarTable.cs"                                     Module="sky" />
