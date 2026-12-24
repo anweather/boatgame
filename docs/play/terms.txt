@@ -12,6 +12,6 @@ By playing Boat you agree to these thirteen lines.
  8. Playing alone, the game sends nothing to anybody. If you installed it with the setup, its launcher asks GitHub for a newer version as it starts, unless you told it to stay on one; GitHub then sees your internet address, as any website does.
  9. Host, and joining with a code, go through Unity over the internet. Unity signs you in by a number made for that start of the game, with no name or mail address, and sees your internet address.
 10. From then until you leave, your microphone is open and your voice goes to everybody in that game through Unity's Vivox. With the menu closed, M mutes you, and M again lets you speak. We record nothing. Choosing Host, or joining with a code, says yes to this; Host on this network does without Unity, and has no voices.
-11. What Unity does with what it gets: https://unity.com/legal/privacy-policy. Your friends' games get a number that stands for you, not a name, so that a host's saved game can find your place again.
+11. Your friends' games get a number that stands for you, not a name, so that a host's saved game can find your place again. What Unity does with what it gets: https://unity.com/legal/privacy-policy
 12. If you are under 13, show a parent these lines, and play online only if they say yes.
 13. If you do not agree, do not play, and delete the game. That ends it.
