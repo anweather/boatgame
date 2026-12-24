@@ -28,6 +28,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SeededTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SolidFolkTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FolkMannersTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HeardFromTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowWorkTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FrameShareTests.cs" Project="world" />
@@ -90,6 +91,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BrokenCliffsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffStreamTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockFadeTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockHoldTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/NoStoneInTheAirTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DoorCliffsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffPieceTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffFeetTests.cs" Project="landplan" />
@@ -195,15 +198,21 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearIsleMadeTests.cs" Project="integration.islands" Why="the near village (islandmaker) as the city's game side makes it (city) on the near isle (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageLaidTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageTalksTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ErrandsTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) asking (talk) what the crew's asks keep (asks)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HoardPlacesTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan), where the crew's own chest stands (trade)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VillageTradeTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FireSungTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) singing (goals) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeGuestsTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) with the old song's singers (goals, talk) in it as bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CarryPlanTests.cs" Project="integration.islands" Why="where the home village's people (islandmaker, people) sit in the ship (boatplan, boats), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipWithEverybodyTests.cs" Project="integration.islands" Why="the ship (boatplan, boats) sailed in the core with the home village's people aboard (city), and the Evening Door's ground they land on (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WholeWayTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) and landed at their new home on the Evening Door (landplan), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CarryingTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) as bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SingersAliveTests.cs" Project="integration.islands" Why="the old song's singers (goals, talk) as bodies (people) on a quay and in the home village (islandmaker), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageMadeTests.cs" Project="integration.islands" Why="the home village as made (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SeatStonesTests.cs" Project="integration.islands" Why="the home village's stones to sit on (islandmaker) on the grown home island (landplan) as the city's game side lays it (city), sat on (player)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageAfterTests.cs" Project="integration.islands" Why="the home village after the great storm (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeStormLifeTests.cs" Project="integration.islands" Why="the home village's people (people, talk) through the great storm (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeStormTests.cs" Project="integration.islands" Why="the home village in play through the great storm (islandmaker, sky, player) on the grown home island (landplan) as the city's game side hands it over (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandHomesTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the made islands of whole worlds, whose hand-made islands the islands' plan (landplan) gives through the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomesLandTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the ground the game draws of them, and worked into it (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomesAliveTests.cs" Project="integration.islands" Why="the ordinary islands' people (islandmaker) living their day (people, talk) as the city's game side joins them (city)" />
@@ -213,6 +222,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeWoodpileTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) in its wind belt (sky) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageAliveTests.cs" Project="integration.islands" Why="the home village's days (talk) at its places (islandmaker) on the home island (landplan) lived by the people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MakeWayWalksTests.cs" Project="integration.islands" Why="seeded walks through the people (people) of the caps, the stilts and the home village (islandmaker) as the city's game side brings them alive (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WalkedUpToTests.cs" Project="integration.islands" Why="the player (world) among the people (people) of the caps, the stilts and the home village (islandmaker), and their words in the picture (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WordsInAirTests.cs" Project="integration.islands" Why="the words in the air and the cloths (city) said in the voices of the people (talk)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeFineGroundTests.cs" Project="integration.islands" Why="the starting village (islandmaker) 's pad drawn in the home island's (landplan) fine skin as play draws it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RaisedTheSameTests.cs" Project="integration.islands" Why="the home island (landplan), a made island and a great city (islandmaker) raised whole (land, look), to the last bit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandPlantsTests.cs" Project="integration.islands" Why="a made island (islandmaker, landplan) planted and raised (land) with its plants' shapes and levels (look)" />
@@ -595,6 +606,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipMadeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipInPlayTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StoresAboardTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StrongboxAboardTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BoatLevelsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipOarsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipPartsTests.cs" Project="boats" />
@@ -715,6 +727,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/NearStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HomesStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/TradeRoundTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HandAsksTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/PassedByHandTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HomeBoardTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/CrewAsksTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/AsksSavedTests.cs" Project="asks" />

@@ -141,9 +141,9 @@ public partial class Sailor
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = SailorSums.AfootSpeed(Swimming, Hauls, swimSpeed, Running && Carrying == 0, swimsHard, WashUp.Slowest, Weary, landSpeed, RunsBy, Going, Rest.Pace(Pose), wadeSpeed, depth);
-        if (!InAir) fly = heading * speed + Staggered(dt);
+        if (!InAir) fly = heading * speed + Staggered(dt) + Blown;
         var step = fly * dt;
-        if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step);
+        if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
         if (town && UpALadder(move, step, dt)) return;
         if (town && !Swimming)
         {
@@ -312,7 +312,7 @@ public partial class Sailor
 
     Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
-        : Swimming ? null : HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
+        : Swimming ? null : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
 
     sealed class OnItsFeet : WayOfBeing
     {

@@ -85,7 +85,7 @@ public static class BrokenCliffsTool
             int part = cell < 1f ? Math.Max(1, chunks.Count / 250) : 1;
             chunks = chunks.Where((_, k) => k % part == 0).ToList();
             clock.Restart();
-            long triangles = 0, asked = 0;
+            long triangles = 0;
             double slowest = 0.0;
             foreach (var c in chunks)
             {
@@ -93,10 +93,9 @@ public static class BrokenCliffsTool
                 var skin = BrokenSkin.Made(broken, cell, c.x, c.y, c.z);
                 slowest = Math.Max(slowest, clock.Elapsed.TotalMilliseconds - from);
                 triangles += skin.faces.Count;
-                asked += skin.asked;
             }
             double took = clock.Elapsed.TotalSeconds * part;
-            Console.WriteLine($"  {cell} m: {chunks.Count * part} chunks, {took:0.00} s on one thread, slowest {slowest:0} ms, {triangles * part} triangles, {asked * part / 1e6:0.0} M places asked; a kilometre 60 m tall: {took * 60000 / wall:0.00} s, {triangles * part * 60000 / wall:0} triangles; held {(GC.GetTotalMemory(true) - before) / 1e6:0} MB");
+            Console.WriteLine($"  {cell} m: {chunks.Count * part} chunks, {took:0.00} s on one thread, slowest {slowest:0} ms, {triangles * part} triangles; a kilometre 60 m tall: {took * 60000 / wall:0.00} s, {triangles * part * 60000 / wall:0} triangles; held {(GC.GetTotalMemory(true) - before) / 1e6:0} MB");
         }
         var open = new CliffOpen(broken);
         for (int level = 0; level < CliffKey.Levels; level++)

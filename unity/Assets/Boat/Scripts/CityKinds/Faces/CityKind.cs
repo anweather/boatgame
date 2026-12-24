@@ -14,9 +14,9 @@ public sealed class CityKind
 {
     public static readonly CityKindPart[] Parts = (CityKindPart[])System.Enum.GetValues(typeof(CityKindPart));
 
-    public readonly string id, name, home, plan, kit, ground, hinterland, people, night, voice, keepsake;
+    public readonly string id, name, home, plan, kit, ground, hinterland, people, night, voice, keepsake, cloth;
 
-    public CityKind(string id, string name, string home, string plan, string kit, string ground, string hinterland, string people, string night, string voice, string keepsake)
+    public CityKind(string id, string name, string home, string plan, string kit, string ground, string hinterland, string people, string night, string voice, string keepsake, string cloth)
     {
         this.id = id;
         this.name = name;
@@ -29,6 +29,7 @@ public sealed class CityKind
         this.night = night;
         this.voice = voice;
         this.keepsake = keepsake;
+        this.cloth = cloth;
     }
 
     public string Of(CityKindPart part) => part switch

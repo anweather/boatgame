@@ -436,3 +436,10 @@ cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRest
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
 and giant's cities); `dotnet test core --filter "FullyQualifiedName~CrowdTests" --settings core/Tests/long.runsettings`
 (the crowd, about four minutes with the two cities); `dotnet run --project core/Islands -c Release -- crowd` (K33's study); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).
+## What they ask from their own hands (#1567)
+
+`Errands.Of(folk, day, ...)`: two or three asks a day, each from a line of the asker's own tagged `?good` or `?good*2` (`SpokenLine.lacks`), never of a good the
+board asks for. They pay with their line tagged `paid` (`Speech.Paid`). Both tags are written in `docs/design/cities/home/says/` and read by `tools/work/voices.mjs`;
+no such line is said in a common talk. `TalkRound.asked` hands each `Talker` its ask; `Tells(person, to, kind)` says what a hand's deed came to. A token or a pay
+held out keeps the talk open `offerSeconds` after the raised hand is lowered, or nobody could reach for it.
+

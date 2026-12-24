@@ -35,7 +35,7 @@ public struct ShipNow
 
 public sealed class AboardAlive : LiveVillage
 {
-    public const float Clear = 0.58f, StepsAside = 2.4f, MostAside = 0.75f, SeenComing = 0.55f, ActsFrom = 9f, ActsMore = 6f, Changes = 0.6f, HipHigh = 0.17f, Afloat = 0.74f, InWater = 0.62f, AlongTheLine = 0.8f, PortInboard = 2.55f, LadderOut = 0.42f, Points = 11f, LooksAfter = 1.6f, BowlFrom = 11.9f, BowlHolds = 7f, BowlPasses = 1.6f, BackUp = 0.98f, BackBehind = 0.33f, Mounts = 1.6f, SleepFrom = 21.5f, StaysAwake = 0.2f;
+    public const float Clear = 0.58f, StepsAside = 2.4f, MostAside = 0.75f, SeenComing = 0.55f, ActsFrom = 9f, ActsMore = 6f, Changes = 0.6f, HipHigh = 0.17f, Afloat = 0.74f, InWater = 0.62f, AlongTheLine = 0.8f, PortInboard = 2.55f, LadderOut = 0.42f, Points = 11f, LooksAfter = 1.6f, BowlFrom = 11.9f, BowlHolds = 7f, BowlPasses = 1.6f, BackUp = 0.98f, BackBehind = 0.33f, Mounts = 1.6f, TurnsRound = 1.2f, StaysWet = 600f, SleepFrom = 21.5f, StaysAwake = 0.2f;
 
     static readonly string[] waits = { "arms round the knees", "leaning back" }, waitsOld = { "hands in the lap", "chin in hand", "hands on the knees" }, ashore = { "listening", "shading the eyes", "hands on the hips", "listening" }, onSand = { "arms round the knees", "leaning back" };
 
@@ -53,9 +53,10 @@ public sealed class AboardAlive : LiveVillage
     public readonly int seed;
     public readonly DeckWays ways;
     public DeckSway sway = new();
-    readonly Vector3[] aside = new Vector3[CarryPlan.People];
+    public System.Func<int, bool> taken = _ => true;
+    readonly Vector3[] aside = new Vector3[CarryPlan.Everybody];
     readonly Dictionary<int, Vector3> stood = new();
-    readonly float[] height = new float[CarryPlan.People];
+    readonly float[] height = new float[CarryPlan.Everybody];
 
     public AboardAlive(PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, IReadOnlyList<string> names, int seed, float secondsAnHour = 50f)
     {
@@ -70,14 +71,15 @@ public sealed class AboardAlive : LiveVillage
             height[i] = people[i].frame.height;
         }
         life = new VillageLife(seed, people);
+        for (int k = 0; k < CarryPlan.Singers; k++) Sings(k, people[HomeCast.Kas].frame);
         var sitters = new List<Vector3>();
-        foreach (var s in CarryPlan.Day) sitters.Add(s.at);
+        for (int i = 0; i < CarryPlan.Everybody; i++) sitters.Add(CarryPlan.SeatOf(i, DeckHours.Day).at);
         ways = new DeckWays(sitters);
     }
 
     public void Prepare()
     {
-        for (int i = 0; i < CarryPlan.People; i++)
+        for (int i = 0; i < CarryPlan.Everybody; i++)
         {
             foreach (int side in new[] { -1, 1 }) ToTheirPlace(i, side, DeckHours.Day);
             foreach (var (from, to) in new[] { (DeckHours.Day, DeckHours.Night), (DeckHours.Night, DeckHours.Day), (DeckHours.Day, DeckHours.Below), (DeckHours.Below, DeckHours.Day), (DeckHours.Night, DeckHours.Below), (DeckHours.Below, DeckHours.Night) }) Between(i, from, to);
@@ -102,20 +104,29 @@ public sealed class AboardAlive : LiveVillage
 
     public float GangwayMetres(int who, CarryGround g) => DeckWays.Length(Joined(g.beach[who], g.toTheGangway));
 
+    public PersonFrame[] singers = new PersonFrame[CarryPlan.Singers];
+
+    public void Sings(int k, PersonFrame frame) => (singers[k], height[CarryPlan.People + k]) = (frame, frame.height);
+
+    float Share(int who) => CarryPlan.Guest(who) ? singers[who - CarryPlan.People].share : life.people[who].frame.share;
+
     float U(int a, int b, int c) => Seeded.Unit(seed, a, b, 16310 + c);
 
     LiveNow Walk(int who, Vector3 at, Vector3 heading, float metres, string act, float pace)
     {
         var a = PersonActs.Of(act);
-        return new LiveNow { seen = true, walks = true, share = 1f, pace = pace, act = a, actTime = metres / (VillageLife.StrideMetres * life.people[who].frame.share) * a.seconds, at = at, turn = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg, seat = PersonActing.SeatHigh };
+        return new LiveNow { seen = true, walks = true, share = 1f, pace = pace, act = a, actTime = metres / (VillageLife.StrideMetres * a.stride * Share(who)) * a.seconds, at = at, turn = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg, seat = PersonActing.SeatHigh };
     }
 
-    LiveNow Rests(int who, Vector3 at, float turn, Posture posture, float seat, IReadOnlyList<string> acts, double world)
+    LiveNow Rests(int who, Vector3 at, float turn, Posture posture, float seat, IReadOnlyList<string> acts, double world) => Rests(seed, who, at, turn, posture, seat, acts, world);
+
+    public static LiveNow Rests(int seed, int who, Vector3 at, float turn, Posture posture, float seat, IReadOnlyList<string> acts, double world)
     {
-        float beat = ActsFrom + ActsMore * U(who, 0, 1);
-        double k = System.Math.Floor(world / beat + U(who, 0, 2));
-        float into = (float)(world - (k - U(who, 0, 2)) * beat);
-        PersonAct Of(double b) => VillageLife.ActFor(acts[Mathf.Min(acts.Count - 1, (int)(U(who, (int)(b % 100000), 3) * acts.Count))], posture);
+        float Own(int b, int c) => Seeded.Unit(seed, who, b, 16310 + c);
+        float beat = ActsFrom + ActsMore * Own(0, 1);
+        double k = System.Math.Floor(world / beat + Own(0, 2));
+        float into = (float)(world - (k - Own(0, 2)) * beat);
+        PersonAct Of(double b) => VillageLife.ActFor(acts[Mathf.Min(acts.Count - 1, (int)(Own((int)(b % 100000), 3) * acts.Count))], posture);
         var now = Of(k);
         var n = new LiveNow { seen = true, share = 1f, act = now, actTime = now.once ? into : (float)(world % 3600.0) + 7f * who, at = at, turn = turn, seat = posture == Posture.Seat || posture == Posture.Own ? seat : PersonActing.SeatHigh };
         var was = Of(k - 1);
@@ -123,7 +134,7 @@ public sealed class AboardAlive : LiveVillage
         return n;
     }
 
-    static LiveNow Upright(LiveNow n, float since, float takes)
+    public static LiveNow Upright(LiveNow n, float since, float takes)
     {
         if (since >= takes) return n;
         (n.was, n.wasTime, n.wasSeat, n.share) = (PersonActs.Of("listening, standing"), 0f, n.seat, Mathf.Clamp01(since / takes));
@@ -210,10 +221,10 @@ public sealed class AboardAlive : LiveVillage
     {
         onDeck = false;
         int lead = PeopleCarried.Leads(who);
-        if (lead >= 0 && c.people[lead].where == CarriedAt.Boarding && c.people[lead].at == c.people[who].at && world < c.people[who].gate) return WalksBeside(who, lead, c, ship, g, world);
+        if (lead >= 0 && c.people[lead].where == CarriedAt.Boarding && c.people[lead].at == c.Of(who).at && world < c.Of(who).gate) return WalksBeside(who, lead, c, ship, g, world);
         var way = Joined(g.beach[who], g.toTheGangway);
         float metres = DeckWays.Length(way), pace = PeopleCarried.Pace(who);
-        double gate = c.people[who].gate, leaves = gate - metres / pace;
+        double gate = c.Of(who).gate, leaves = gate - metres / pace;
         bool fetches = who == CarryPlan.ForgetsSomething;
         float share = PeopleCarried.FetchShare * metres;
         if (fetches) leaves -= 2f * share / PeopleCarried.RunsBack + PeopleCarried.FetchTakes;
@@ -227,7 +238,7 @@ public sealed class AboardAlive : LiveVillage
                 float out_ = share / pace, back = share / PeopleCarried.RunsBack, since = (float)(world - leaves);
                 float ahead = since * pace, home = share - (since - out_) * PeopleCarried.RunsBack;
                 if (since < out_) return Wide(Walked(who, way, ahead, "walking", pace), (ahead - share + 2f) / 2f, 1f);
-                if (since < out_ + back) return Wide(Walked(who, way, home, "running away", PeopleCarried.RunsBack, true), home / 1.5f, -1f);
+                if (since < out_ + back) return Wide(Walked(who, way, home, "running away", PeopleCarried.RunsBack, true), home / 4f, -1f);
                 if (since < out_ + back + PeopleCarried.FetchTakes)
                 {
                     var at = Rests(who, way[0], g.beachTurn[who], Posture.Squat, 0f, new[] { "hands on the knees" }, world);
@@ -235,7 +246,7 @@ public sealed class AboardAlive : LiveVillage
                 }
                 since -= out_ + back + PeopleCarried.FetchTakes;
                 float gains = since * PeopleCarried.RunsBack, goes = share + (since - back) * pace;
-                if (since < back) return Wide(Walked(who, way, gains, "a toy held close, going", PeopleCarried.RunsBack), gains / 1.5f, 1f);
+                if (since < back) return Wide(Walked(who, way, gains, "a toy held close, going", PeopleCarried.RunsBack), gains / 4f, 1f);
                 return Wide(Walked(who, way, goes, going, pace), (metres - goes - 1f) / 2.5f, 1f);
             }
             return Walked(who, way, gone, going, pace);
@@ -259,7 +270,7 @@ public sealed class AboardAlive : LiveVillage
 
     const float Gang = 0.15f;
 
-    static LiveNow Eased(LiveNow from, PersonAct to, float u)
+    public static LiveNow Eased(LiveNow from, PersonAct to, float u)
     {
         (from.was, from.wasTime, from.wasSeat, from.share) = (from.act, from.actTime, from.seat, Mathf.Clamp01(u));
         (from.act, from.actTime) = (to, 0f);
@@ -269,7 +280,7 @@ public sealed class AboardAlive : LiveVillage
     LiveNow Walked(int who, Vector3[] way, float metres, string act, float pace, bool back = false)
     {
         var at = DeckWays.Along(way, metres, out _);
-        var heads = DeckWays.Heads(way, metres, pace > 2f ? 1f : 0.28f);
+        var heads = DeckWays.Heads(way, metres, pace > 2f ? 2.6f : 0.28f);
         return Walk(who, at, back ? -heads : heads, metres, act, pace);
     }
 
@@ -310,9 +321,9 @@ public sealed class AboardAlive : LiveVillage
         if (order == null || ordered != (c.was, c.now))
         {
             var by = new List<int>();
-            for (int i = 0; i < CarryPlan.People; i++) by.Add(i);
+            for (int i = 0; i < CarryPlan.Everybody; i++) by.Add(i);
             by.Sort((a, b) => DeckWays.Length(Between(a, c.was, c.now)) is var la && DeckWays.Length(Between(b, c.was, c.now)) is var lb && la != lb ? la.CompareTo(lb) : a.CompareTo(b));
-            order = new int[CarryPlan.People];
+            order = new int[CarryPlan.Everybody];
             for (int k = 0; k < by.Count; k++) order[by[k]] = k;
             ordered = (c.was, c.now);
         }
@@ -335,7 +346,7 @@ public sealed class AboardAlive : LiveVillage
             return Comes(who, Between(who, c.was, c.now), (since - PeopleCarried.Settles) * PeopleCarried.Moves, c.fire == who ? "carrying the fire, going" : "walking", c, world);
         }
         var n = Sits(who, c, c.now, world);
-        if (c.now == DeckHours.Below && (hour >= SleepFrom || hour < PeopleCarried.DayFrom) && c.fire != who && world > c.fireAt + PeopleCarried.Passing && U(who, 9, 9) > StaysAwake) n = Instead(n, CarryPlan.Below[who].posture == Posture.Seat ? "nodding off" : "asleep on the knees", CarryPlan.Below[who].posture, Changes);
+        if (c.now == DeckHours.Below && (hour >= SleepFrom || hour < PeopleCarried.DayFrom) && c.fire != who && world > c.fireAt + PeopleCarried.Passing && U(who, 9, 9) > StaysAwake) n = Instead(n, CarryPlan.SeatOf(who, DeckHours.Below).posture == Posture.Seat ? "nodding off" : "asleep on the knees", CarryPlan.SeatOf(who, DeckHours.Below).posture, Changes);
         if (c.now != DeckHours.Day || c.lively || world < c.fireAt + PeopleCarried.Passing) return n;
         n = Bowl(who, n, c, hour);
         return Sight(who, n, c, ship, world);
@@ -388,11 +399,18 @@ public sealed class AboardAlive : LiveVillage
         return n;
     }
 
+    public static Vector2 Bow(ShipNow ship)
+    {
+        var bow = ship.World(ShoreLine.AtTheBow);
+        return new Vector2(bow.x, bow.z);
+    }
+
     public Vector3[] ToTheShore(int who, PeopleCarried c, ShipNow ship, CarryGround g)
     {
         var foot = ship.World(Outside(c.land.side));
         var shore = World.InScene(c.land.shore);
-        return new[] { new Vector3(foot.x, 0f, foot.z), new Vector3(shore.x, 0f, shore.y), new Vector3(g.landed[who].x, 0f, g.landed[who].z) };
+        var line = ShoreLine.Joins(Bow(ship), shore, new Vector2(foot.x, foot.z));
+        return new[] { new Vector3(foot.x, 0f, foot.z), new Vector3(line.x, 0f, line.y), new Vector3(shore.x, 0f, shore.y), new Vector3(g.landed[who].x, 0f, g.landed[who].z) };
     }
 
     public static Vector3 Outside(int side) => new(side * (ShipParts.Half(ShipPlan.GangwayPort) + LadderOut), ShipPlan.MainDeck, ShipPlan.GangwayPort);
@@ -406,7 +424,7 @@ public sealed class AboardAlive : LiveVillage
         if (who == borne && c.people[CarryPlan.GivesTheArm].where == CarriedAt.Landing) return Borne(c, ship, g, world, out onDeck);
         var way = ToTheirPlace(who, c.land.side, c.now);
         float metres = DeckWays.Length(way), out_ = metres / PeopleCarried.Moves;
-        double gate = c.people[who].gate;
+        double gate = c.Of(who).gate;
         float to = (float)(gate - world);
         string going = who == CarryPlan.GivesTheArm ? "bearing somebody, going" : Going(who, c);
         if (to > out_ + PeopleCarried.Settles) return Sits(who, c, c.now, world);
@@ -422,13 +440,17 @@ public sealed class AboardAlive : LiveVillage
             var at = s < 0.15f ? Vector3.Lerp(ship.World(Port(c.land.side)), top, s / 0.15f) : Vector3.Lerp(top, wet, (s - 0.15f) / 0.85f);
             onDeck = false;
             var n = Walk(who, at, ship.turn * new Vector3(-c.land.side, 0f, 0f), down * 0.7f, "down the side, going", 0.6f);
+            n.turn = Mathf.LerpAngle(n.turn + 180f, n.turn, PersonTurns.Soft(down / TurnsRound));
             return n;
         }
         onDeck = false;
         var shore = ToTheShore(who, c, ship, g);
         float length = DeckWays.Length(shore), gone = (down - PeopleCarried.DownTheSide) * InWater;
         if (gone >= length) return StaysAshore(who, c, g, world, gate + PeopleCarried.DownTheSide + length / InWater);
-        return InTheShallows(who, c, g, shore, gone);
+        var wades = InTheShallows(who, c, g, shore, gone);
+        var in_ = ship.turn * new Vector3(-c.land.side, 0f, 0f);
+        wades.turn = Mathf.LerpAngle(Mathf.Atan2(in_.x, in_.z) * Mathf.Rad2Deg, wades.turn, PersonTurns.Soft(gone / InWater / TurnsRound));
+        return wades;
     }
 
     float Feet(int who, Vector2 at, CarryGround g) => Mathf.Max(g.height(at), g.sea - Afloat * height[who]);
@@ -463,14 +485,25 @@ public sealed class AboardAlive : LiveVillage
         return Eased(sat, n.act, since / Mounts);
     }
 
-    LiveNow StaysAshore(int who, PeopleCarried c, CarryGround g, double world, double since)
+    LiveNow StaysAshore(int who, PeopleCarried c, CarryGround g, double world, double since) => StaysAshore(seed, who, c.fire == who, g.landed, g.landedTurn, world, since, who == CarryPlan.OldOne ? OnHisBack(c, g) : default);
+
+    Vector3 OnHisBack(PeopleCarried c, CarryGround g)
     {
-        float t = (float)(world - since), sitsAt = who == CarryPlan.SitsDownFirst ? 0.4f : 22f + 70f * U(who, 3, 6);
-        var at = who == CarryPlan.OldOne && t < Mounts ? Vector3.Lerp(g.landed[CarryPlan.GivesTheArm], g.landed[who], PersonTurns.Soft(t / Mounts)) : g.landed[who];
+        var shore = World.InScene(c.land.shore);
+        var ahead = g.landed[CarryPlan.GivesTheArm] - new Vector3(shore.x, 0f, shore.y);
+        ahead.y = 0f;
+        return ahead.normalized * -BackBehind + Vector3.up * (BackUp * life.people[CarryPlan.GivesTheArm].frame.share);
+    }
+
+    public static LiveNow StaysAshore(int seed, int who, bool fire, Vector3[] landed, float[] landedTurn, double world, double since, Vector3 back = default)
+    {
+        LiveNow Rests(int who, Vector3 at, float turn, Posture posture, float seat, IReadOnlyList<string> acts, double world) => AboardAlive.Rests(seed, who, at, turn, posture, seat, acts, world);
+        float t = (float)(world - since), sitsAt = who == CarryPlan.SitsDownFirst ? 0.4f : 22f + 70f * Seeded.Unit(seed, who, 3, 16316);
+        var at = who == CarryPlan.OldOne && t < Mounts ? Vector3.Lerp(landed[CarryPlan.GivesTheArm] + back, landed[who], PersonTurns.Soft(t / Mounts)) : landed[who];
         bool old = CarryPlan.AgeOf(who) == AgeBand.Old;
-        if (c.fire == who) return Rests(who, at, g.landedTurn[who], Posture.Stand, 0f, new[] { "holding the fire" }, world);
-        if (t < sitsAt) return Rests(who, at, g.landedTurn[who], Posture.Stand, 0f, ashore, world);
-        return Upright(Rests(who, at, g.landedTurn[who], old ? Posture.Floor : Posture.KneesUp, 0f, old ? waitsOld : onSand, world), t - sitsAt, 1.8f);
+        if (fire) return Rests(who, at, landedTurn[who], Posture.Stand, 0f, new[] { "holding the fire" }, world);
+        if (t < sitsAt) return Rests(who, at, landedTurn[who], Posture.Stand, 0f, ashore, world);
+        return Upright(Rests(who, at, landedTurn[who], old ? Posture.Floor : Posture.KneesUp, 0f, old ? waitsOld : onSand, world), t - sitsAt, 1.8f);
     }
 
     public bool SailSpread(PeopleCarried c, ShipNow ship, double world, out Vector3 at, out Quaternion turn)
@@ -485,17 +518,17 @@ public sealed class AboardAlive : LiveVillage
         (at, turn) = (default, Quaternion.identity);
         if (thing is PersonThing.None or PersonThing.FirePot) return false;
         var n = Local(who, c, ship, g, world, 12f, 0, 0, out _);
-        if (!n.seen || n.act.thing == thing || n.act.posture == Posture.Go && c.people[who].where is CarriedAt.Boarding or CarriedAt.Landing && !(who == CarryPlan.ForgetsSomething && world < c.people[who].gate)) return false;
+        if (!n.seen || n.act.thing == thing || n.act.posture == Posture.Go && c.Of(who).where is CarriedAt.Boarding or CarriedAt.Landing && !(who == CarryPlan.ForgetsSomething && world < c.Of(who).gate)) return false;
         float high = thing switch { PersonThing.NetRoll => 0.12f, PersonThing.CookPot => 0.34f, PersonThing.Gourd => 0.09f, PersonThing.Comb or PersonThing.Toy => 0.03f, _ => 0.14f };
-        var deck = c.people[who].where;
-        if (deck == CarriedAt.Aboard || deck == CarriedAt.Landing || deck == CarriedAt.Boarding && world > c.people[who].gate)
+        var deck = c.Of(who).where;
+        if (deck == CarriedAt.Aboard || deck == CarriedAt.Landing || deck == CarriedAt.Boarding && world > c.Of(who).gate)
         {
             if (!ship.there || !CarryPlan.LiesStowed(who, out var lies)) return false;
             at = ship.World(lies);
             turn = ship.turn * Quaternion.Euler(0f, 40f * who, 0f);
             return true;
         }
-        var (by, facing) = deck == CarriedAt.Landed ? (g.landed[who], g.landedTurn[who]) : (g.beach[who], g.beachTurn[who]);
+        var (by, facing) = deck is CarriedAt.Landed or CarriedAt.Home ? (g.landed[who], g.landedTurn[who]) : (g.beach[who], g.beachTurn[who]);
         turn = Quaternion.Euler(0f, facing + 35f, 0f);
         at = by + Quaternion.Euler(0f, facing, 0f) * new Vector3(0.52f, 0f, 0.1f);
         at.y = g.height(new Vector2(at.x, at.z)) + high;
@@ -515,7 +548,7 @@ public sealed class AboardAlive : LiveVillage
         for (int i = 0; i < aside.Length; i++)
         {
             var wants = Vector3.zero;
-            if (c.people[i].where is CarriedAt.Aboard or CarriedAt.Boarding or CarriedAt.Landing)
+            if (c.Comes(i) && c.Of(i).where is CarriedAt.Aboard or CarriedAt.Boarding or CarriedAt.Landing)
                 for (int k = 0; k < ahead.Length; k++)
                 {
                     var off = where[i] - crew[k];
@@ -555,25 +588,38 @@ public sealed class AboardAlive : LiveVillage
     public LiveNow Local(int who, PeopleCarried c, ShipNow ship, CarryGround g, double world, float hour, int line, int evening, out bool onDeck)
     {
         onDeck = false;
-        switch (c.people[who].where)
+        if (!c.Comes(who)) return default;
+        switch (c.Of(who).where)
         {
-            case CarriedAt.Ashore: return g.beach == null ? default : WaitsAshore(who, g, world);
+            case CarriedAt.Ashore: return g.beach == null || who >= g.beach.Length ? default : WaitsAshore(who, g, world);
             case CarriedAt.Boarding: return g.beach == null || g.toTheGangway == null ? default : Boards(who, c, ship, g, world, out onDeck);
             case CarriedAt.Aboard:
                 onDeck = true;
                 return Lives(who, c, ship, world, hour, line, evening);
+            case CarriedAt.Home when taken(who): return default;
             case CarriedAt.Landing: return g.landed == null ? default : GoesAshore(who, c, ship, g, world, out onDeck);
-            default: return g.landed == null ? default : StaysAshore(who, c, g, world, c.people[who].at);
+            default: return g.landed == null ? default : StaysAshore(who, c, g, world, c.Of(who).at);
         }
     }
+
+    static CrossingPart PartOf(int who, PeopleCarried c, double world, float hour) => c.Of(who).where switch
+    {
+        CarriedAt.Ashore => CrossingPart.OldBeach,
+        CarriedAt.Boarding => world < c.Of(who).gate - 6.0 ? CrossingPart.OldBeach : CrossingPart.Plank,
+        CarriedAt.Aboard => c.lively || c.now == DeckHours.Below ? CrossingPart.Rough : hour >= CrossingSong.From - 1f || hour < PeopleCarried.DayFrom ? CrossingPart.Dusk : CrossingPart.Aboard,
+        CarriedAt.Landing when world < c.Of(who).gate + PeopleCarried.DownTheSide + 4.0 => CrossingPart.Plank,
+        _ => CrossingPart.Ashore,
+    };
 
     public LiveNow Now(int who, PeopleCarried c, ShipNow ship, CarryGround g, double world, float hour, int line = 0, int evening = 0)
     {
         var n = Local(who, c, ship, g, world, hour, line, evening, out bool onDeck);
         if (!n.seen || onDeck && !ship.there) return default;
+        CrossingFaces.Lay(ref n, who, PartOf(who, c, world, hour));
+        n.wet = who != CarryPlan.OldOne && (c.Of(who).where is CarriedAt.Landed or CarriedAt.Home ? world < c.Of(who).at + StaysWet : c.Of(who).where == CarriedAt.Landing && world > c.Of(who).gate + PeopleCarried.DownTheSide);
         bool lies = n.act.posture == Posture.Curled;
         var lying = lies ? Quaternion.LookRotation(Quaternion.Euler(0f, n.turn - 90f, 0f) * Vector3.forward, Quaternion.Euler(0f, n.turn, 0f) * Vector3.forward) : Quaternion.identity;
-        if (lies) n.at += Vector3.up * (HipHigh * life.people[who].frame.share);
+        if (lies) n.at += Vector3.up * (HipHigh * Share(who));
         if (!onDeck) return n;
         n.at = ship.World(n.at + aside[who]);
         float own = U(who, 0, 8);
@@ -584,7 +630,7 @@ public sealed class AboardAlive : LiveVillage
         return n;
     }
 
-    public bool AtSong(int who, PeopleCarried c, double world) => c.InTheShip(who) && c.InTheShip(CarryPlan.Sings) && !c.lively && c.now == DeckHours.Day && !Moving(who, c, world);
+    public bool AtSong(int who, PeopleCarried c, double world) => c.Comes(who) && c.Of(who).where == CarriedAt.Aboard && c.InTheShip(CarryPlan.Sings) && !c.lively && c.now == DeckHours.Day && !Moving(who, c, world);
 
-    public float? Voice(int who, PeopleCarried c, double world, float hour, int line, int evening) => AtSong(who, c, world) && c.sailedOn >= 0 ? CrossingSong.Mouth(who, hour, secondsAnHour, line, evening) : null;
+    public float? Voice(int who, PeopleCarried c, double world, float hour, int line, int evening) => AtSong(who, c, world) && c.sailedOn >= 0 ? CrossingSong.Mouth(who, hour, secondsAnHour, line, evening, c.singers) : null;
 }

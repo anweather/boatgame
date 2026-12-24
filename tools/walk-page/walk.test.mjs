@@ -1,5 +1,6 @@
-// The page's body walks the town in the caps as it was sent, with no browser: from the quay's end up the inn's outside stair to the beds, and over the bridges to the lookout; it never leaves the world, comes out of the water, and is stopped by a wall. Needs the made page (tools/walk-page/make.mjs); without it these are left out.
+// The page's body walks the town in the caps as it was sent, with no browser: from the quay's end up the inn's outside stair to the beds, and over the bridges to the lookout; it never leaves the world, comes out of the water, and is stopped by a wall. Of every other place, the street from where one begins to its middle. Needs the made page (tools/walk-page/make.mjs); without it these are left out.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { bodyIn, townOf, walked, way } from './route.mjs';
 
@@ -27,7 +28,7 @@ test('from the quay up the inn\'s outside stair to the beds', { skip }, () => {
 });
 
 test('from the quay up the market cap\'s stair and over the bridges to the lookout', { skip }, () => {
-  const { path } = goes(bodyIn(town), [295.2, 5.8, 169.3], [268, 7.3, 197], [261.8, 16.3, 196.5], [283.5, 14.5, 159.7], [323.5, 13.4, 148.3]);
+  const { path } = goes(bodyIn(town), [295.2, 5.8, 169.3], [268, 7.3, 197], [261.8, 17.4, 196.5], [283.5, 14.5, 159.7], [323.5, 13.4, 148.3]);
   const bridge = path.filter((p) => p[1] > town.heightAt(p[0], p[2]) + 6);
   assert.ok(bridge.length > 40, `${bridge.length} steps high over the ground`);
 });
@@ -56,3 +57,32 @@ test('wherever it is pushed for five minutes it stays in the world', { skip }, (
     assert.ok(body.at.every(Number.isFinite) && body.at[1] > -3 && body.at[1] > town.heightAt(body.at[0], body.at[2]) - 0.05, `it is at ${body.at} at step ${i}`);
   }
 });
+
+for (const place of JSON.parse(readFileSync(new URL('places.json', import.meta.url), 'utf8')).places.filter((p) => p.walks)) {
+  const other = await townOf(place.key);
+  test(`${place.name}: from where one begins along its street`, { skip: other ? false : 'the page is not made' }, () => {
+    const body = bodyIn(other);
+    let from = [...body.home];
+    assert.ok(from[1] > other.facts.water, 'one begins on something');
+    for (const [x, z] of place.walks) {
+      const found = way(body, from, [x, Math.max(other.heightAt(x, z), other.facts.water) + 0.5, z], { within: 1.5, up: 2.4, greed: 1.7, most: 60000 });
+      assert.ok(found.path, `no way to ${x},${z}: came to ${found.near}`);
+      from = found.path.at(-1);
+    }
+  });
+}
+
+for (const place of JSON.parse(readFileSync(new URL('places.json', import.meta.url), 'utf8')).places) {
+  const other = await townOf(place.key);
+  test(`${place.name}: five carved birds, each on something and apart from the rest`, { skip: other ? false : 'the page is not made' }, () => {
+    const birds = other.facts.birds, body = bodyIn(other);
+    assert.equal(birds.length, 5);
+    birds.forEach((b, i) => {
+      body.at = [b[0], b[1], b[2]];
+      body.ready();
+      const under = body.floor(b[0], b[2], b[1] + 0.05);
+      assert.ok(b[1] - under < 0.08, `bird ${i} hangs ${(b[1] - under).toFixed(2)} m over what is under it`);
+      assert.ok(birds.every((o, k) => k === i || Math.hypot(...[0, 1, 2].map((c) => o[c] - b[c])) > 12), `bird ${i} is beside another`);
+    });
+  });
+}

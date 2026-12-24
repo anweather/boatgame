@@ -66,6 +66,14 @@ public static class SolidTrunks
         laid.Remove((owner, part));
     }
 
+    public static int Fell(string kind, System.Predicate<Vector2> falls)
+    {
+        int down = 0;
+        foreach (var list in cells.Values) down += list.RemoveAll(r => r.kind == kind && falls(World.Of(r.at)));
+        Count -= down;
+        return down;
+    }
+
     public static void Clear()
     {
         cells.Clear();

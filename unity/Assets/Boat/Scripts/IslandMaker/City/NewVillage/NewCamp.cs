@@ -19,6 +19,13 @@ public sealed class CampSail
     public readonly List<int> huts = new();
     public readonly List<CampSleeper> sleepers = new();
 
+    public CampSail Raised(float share)
+    {
+        var so = new CampSail { at = at, turn = turn, wide = wide, deep = deep, high = Mathf.Lerp(low * 0.5f, high, share), low = Mathf.Lerp(low * 0.5f, low, share) };
+        so.huts.AddRange(huts);
+        return so;
+    }
+
     public Vector2 Front => HomeVillageSite.Compass(turn);
 
     public Vector2 Across => new(Front.y, -Front.x);

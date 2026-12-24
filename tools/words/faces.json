@@ -1,0 +1,13 @@
+{
+ "home": {"font": "Andika", "file": "andika/Andika-Bold.ttf", "why": "Plain and short, and the first voice anybody hears: a face drawn for people who are learning to read."},
+ "bone": {"font": "Averia Serif Libre", "file": "averiaseriflibre/AveriaSerifLibre-Bold.ttf", "why": "Low, slow and whole, from a city of worn bone: every corner is rubbed soft."},
+ "cap": {"font": "Merienda", "file": "merienda/Merienda[wght].ttf", "weight": 800, "why": "They never say a thing straight: a leaning hand that swells and turns, as a stem does."},
+ "chalk": {"font": "Vollkorn", "file": "vollkorn/Vollkorn[wght].ttf", "weight": 750, "why": "Slow, whole sentences in the order the work is done: a broad, steady book face."},
+ "cone": {"font": "Sansita", "file": "sansita/Sansita-Bold.ttf", "why": "Short, formal pronouncements called down a terrace: strokes that flare like a cut stone's."},
+ "fjord": {"font": "Skranji", "file": "skranji/Skranji-Bold.ttf", "why": "Kind orders from people who carve their gables: letters cut with a knife."},
+ "giant": {"font": "Alegreya Italic", "file": "alegreya/Alegreya-Italic[wght].ttf", "weight": 750, "why": "Hushed, and nearly all of it asked: a light slanted face."},
+ "hulks": {"font": "Zilla Slab", "file": "zillaslab/ZillaSlab-Bold.ttf", "why": "Loud and in one long run, plank lashed to plank: square feet that hook into each other."},
+ "rookery": {"font": "Barlow Semi Condensed", "file": "barlowsemicondensed/BarlowSemiCondensed-ExtraBold.ttf", "why": "One word, shouted over the birds: tall, narrow and heavy."},
+ "salt": {"font": "Josefin Sans", "file": "josefinsans/JosefinSans[wght].ttf", "weight": 700, "why": "They count and measure all things: circles and straight lines of one width, level as a dike."},
+ "stilt": {"font": "Laila", "file": "laila/Laila-Bold.ttf", "why": "Everything said in pairs: a face whose thick and thin strokes answer each other."}
+}

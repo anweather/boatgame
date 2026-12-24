@@ -164,7 +164,9 @@ public sealed class CliffPieceTests
             return -1;
         }
         var seen = new BrokenCliffs.Seen();
-        bool Deep(Vector3 p) => of.At(p, seen, out _) != RockSide.Air;
+        var broad = new BrokenCliffs.Seen(true);
+        bool Left(Vector3 p, float cell) => !of.Hold(cell).Gone(Mathf.RoundToInt(p.x / cell), Mathf.RoundToInt(p.y / cell), Mathf.RoundToInt(p.z / cell), cell < 2f ? seen : broad);
+        bool Deep(Vector3 p) => of.At(p, seen, out _) != RockSide.Air && Left(p, 0.5f) && Left(p, 1f) && Left(p, 2f) && Left(p, 4f);
         int rays = 0, open_ = 0, bare = 0;
         string first = null;
         foreach (var p in pieces)

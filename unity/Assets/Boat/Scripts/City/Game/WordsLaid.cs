@@ -1,99 +1,123 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A line's words laid out as lettering in the air by a speaker's head (#1567), as plain sums: lines no wider than the listener's look takes in at that distance, a sentence beginning its own, each word coming with its own beat of the murmur, small and rising to its place; beside the head on the side nearer the middle of the look, so it stays in sight; turned to the listener; so high in metres and no more, as any thing is; a dark rim behind each pale letter, so it reads against a bright sky and a dark wood alike. The font is handed in as how far each letter goes.
+// A line's words laid out as lettering in the air (D50, #1567), as plain sums in the letters' own size: rows no wider than there is room for, a sentence beginning its own where it can, each word coming with its own beat of the murmur; how large a capital is at a distance, in shares of the picture's height; how long a line stays; and how dark the glow behind the letters must be against what is really there. Where a line stands is WordsRoom's. The font is handed in as how far each letter goes, or a line with its words already measured.
 public static class WordsLaid
 {
-    public const float Em = 0.104f, LineHigh = 1.16f, Rises = 0.022f, RisesMost = 0.1f, Fades = 0.35f, Comes = 0.22f, ComesFrom = 0.035f;
-    public const float Aside = 0.24f, Above = 0.02f, Nearer = 0.12f, WideShare = 0.5f, WideLeast = 0.95f, WideMost = 1.9f, Rim = 0.065f;
-    public static readonly Color Pale = new(0.97f, 0.94f, 0.86f), Dark = new(0.06f, 0.05f, 0.04f);
+    public const float CapitalLeast = 0.026f, CapitalMost = 0.05f, Capital = 0.06f, Edge = 0.04f, LineHigh = 1.24f, Space = 1.1f;
+    public const float Fades = 0.35f, Comes = 0.16f, AWord = 0.33333334f, AndASecond = 1f, Larger = 0.09f, Said = 0.955f;
+    public static readonly float[] Sizes = { 1f, 1.2f, 1.45f, 1.75f }, Contrast = { 10.5f, 13f, 17f };
 
     public struct Letter
     {
         public char c;
-        public float x, y;
-        public int word;
+        public float x;
+        public int row, word, part;
+    }
+
+    public struct Part
+    {
+        public int row, word;
+        public float from, to;
     }
 
     public sealed class Block
     {
         public readonly List<Letter> letters = new();
-        public float wide, high;
+        public readonly List<Part> parts = new();
+        public readonly List<float> rows = new();
+        public float wide, uneven;
         public int lines;
+        public float High => lines * LineHigh;
     }
 
-    public static float WideAt(float metres) => Mathf.Clamp(metres * WideShare, WideLeast, WideMost);
+    public sealed class Line
+    {
+        public string[] words;
+        public float[] wide;
+        public float space;
+        public System.Func<char, float> advance;
 
-    public static Block Of(string words, float wide, System.Func<char, float> advance, bool toTheLeft = false)
+        public static Line Of(string said, System.Func<char, float> advance)
+        {
+            var l = new Line { words = said.Split(' ', System.StringSplitOptions.RemoveEmptyEntries), space = advance(' ') * Space, advance = advance };
+            l.wide = new float[l.words.Length];
+            for (int i = 0; i < l.words.Length; i++)
+                foreach (char c in l.words[i]) l.wide[i] += advance(c);
+            return l;
+        }
+    }
+
+    static bool Ends(string word) => word[^1] is '.' or '?' or '!';
+
+    public static Block Of(string words, float wide, System.Func<char, float> advance) => Broken(Line.Of(words, advance), wide);
+
+    public static Block Broken(Line line, float wide)
     {
         var block = new Block();
-        var lines = new List<(string text, int from)>();
-        string line = "";
-        int from = 0, at = 0;
-        float Long(string s)
+        var all = line.words;
+        var longs = line.wide;
+        float space = line.space, left = -space;
+        foreach (float l in longs) left += l + space;
+        float x = 0f;
+        int row = -1, word = 0, ends = 0, broken = 0, inRow = 0;
+        for (int i = 0; i < all.Length; i++)
         {
-            float w = 0f;
-            foreach (char c in s) w += advance(c) * Em;
-            return w;
-        }
-        foreach (var word in words.Split(' '))
-        {
-            if (word.Length == 0) continue;
-            string longer = line.Length == 0 ? word : line + " " + word;
-            if (line.Length > 0 && (Long(longer) > wide || line[line.Length - 1] is '.' or '?' or '!'))
+            bool after = i > 0 && Ends(all[i - 1]);
+            if (after) ends++;
+            if (row < 0 || x + space + longs[i] > wide || after && x > wide * 0.45f && left > wide * 0.3f)
             {
-                lines.Add((line, from));
-                line = word;
-                from = at;
+                if (row >= 0 && after) broken++;
+                row++;
+                block.rows.Add(0f);
+                x = -space;
+                inRow = 0;
             }
-            else line = longer;
-            if (Murmur.Syllables(word) > 0) at++;
-        }
-        if (line.Length > 0) lines.Add((line, from));
-        Even(lines, wide, Long);
-        foreach (var (text, _) in lines) block.wide = Mathf.Max(block.wide, Long(text));
-        block.lines = lines.Count;
-        block.high = lines.Count * LineHigh * Em;
-        for (int k = 0; k < lines.Count; k++)
-        {
-            float x = toTheLeft ? -Long(lines[k].text) : 0f, y = (lines.Count - 1 - k) * LineHigh * Em;
-            int word = lines[k].from;
-            foreach (var part in lines[k].text.Split(' '))
-            {
-                foreach (char c in part)
+            x += space;
+            int spoken = Murmur.Syllables(all[i]) > 0 ? word : Mathf.Max(0, word - 1);
+            block.parts.Add(new Part { row = row, word = spoken, from = x, to = x + longs[i] });
+            if (line.advance == null) x += longs[i];
+            else
+                foreach (char c in all[i])
                 {
-                    block.letters.Add(new Letter { c = c, x = x, y = y, word = word });
-                    x += advance(c) * Em;
+                    block.letters.Add(new Letter { c = c, x = x, row = row, word = spoken, part = i });
+                    x += line.advance(c);
                 }
-                x += advance(' ') * Em;
-                if (Murmur.Syllables(part) > 0) word++;
-            }
+            block.rows[row] = x;
+            left -= longs[i] + space;
+            inRow++;
+            if (Murmur.Syllables(all[i]) > 0) word++;
         }
+        block.lines = block.rows.Count;
+        foreach (float r in block.rows) block.wide = Mathf.Max(block.wide, r);
+        if (block.lines > 1) block.uneven = Mathf.Max(0f, 0.55f - block.rows[^1] / block.wide) + (inRow < 2 ? 0.3f : 0f) + (ends > 0 && broken == 0 ? 0.25f : 0f);
         return block;
     }
 
-    static void Even(List<(string text, int from)> lines, float wide, System.Func<string, float> along)
+    static readonly float[] widths = { 5f, 6.5f, 8f, 9.5f, 11f, 13f, 15f, 17.5f, 20f };
+
+    public static List<Block> Several(string words, float most, System.Func<char, float> advance) => Several(Line.Of(words, advance), most);
+
+    public static List<Block> Several(Line line, float most)
     {
-        for (int k = lines.Count - 1; k > 0; k--)
+        var all = new List<Block>();
+        float longest = 0f, whole = Broken(line, 1e6f).wide;
+        foreach (float l in line.wide) longest = Mathf.Max(longest, l);
+        void Add(float wide)
         {
-            var (above, first) = lines[k - 1];
-            var (below, _) = lines[k];
-            while (above.LastIndexOf(' ') is > 0 and var cut && above[above.Length - 1] is not ('.' or '?' or '!'))
-            {
-                string moved = above.Substring(cut + 1) + " " + below, left = above.Substring(0, cut);
-                if (along(moved) > along(left) || along(moved) > wide) break;
-                above = left;
-                below = moved;
-            }
-            int words = 0;
-            foreach (var w in above.Split(' '))
-                if (Murmur.Syllables(w) > 0) words++;
-            lines[k - 1] = (above, first);
-            lines[k] = (below, first + words);
+            var b = Broken(line, wide);
+            if (b.wide <= Mathf.Max(most, longest) + 1e-4f && !all.Exists(o => o.lines == b.lines && Mathf.Abs(o.wide - b.wide) < 1e-3f)) all.Add(b);
         }
+        foreach (float aim in widths)
+        {
+            float held = Mathf.Max(longest, Mathf.Min(aim, most));
+            Add(held + 1e-3f);
+            Add(Mathf.Max(longest, Mathf.Min(held, whole / Mathf.Ceil(whole / held) * 1.12f)) + 1e-3f);
+        }
+        return all;
     }
 
-    public static float Come(IReadOnlyList<MurmurBeat> beats, int word, float since)
+    static float Begins(IReadOnlyList<MurmurBeat> beats, int word)
     {
         float last = 0f;
         foreach (var b in beats)
@@ -102,18 +126,35 @@ public static class WordsLaid
             last = b.at;
             if (b.word >= word) break;
         }
-        return PersonTurns.Soft((since - last + 0.06f) / Comes);
+        return last;
     }
 
-    public static bool LeftOf(Vector3 head, Vector3 eyes, Vector3 looks) => Vector3.Dot(head - eyes, new Vector3(looks.z, 0f, -looks.x)) > 0f;
+    public static float Come(IReadOnlyList<MurmurBeat> beats, int word, float since) => PersonTurns.Soft((since - Begins(beats, word) + 0.06f) / Comes);
 
-    public static (Vector3 at, Quaternion turn) Stand(Vector3 head, Vector3 eyes, bool left, float since)
+    public static float BeingSaid(IReadOnlyList<MurmurBeat> beats, int word, float since)
     {
-        var to = eyes - head;
-        var flat = new Vector3(to.x, 0f, to.z).normalized;
-        var right = new Vector3(-flat.z, 0f, flat.x);
-        var at = head + right * (left ? -Aside : Aside) + flat * Nearer + Vector3.up * (Above + Mathf.Min(RisesMost, since * Rises));
-        var away = at - eyes;
-        return (at, Quaternion.LookRotation(away.sqrMagnitude > 1e-6f ? away.normalized : -flat, Vector3.up));
+        float from = Begins(beats, word), to = Begins(beats, word + 1);
+        if (to <= from) to = beats.Count > 0 ? beats[^1].at + beats[^1].seconds : from;
+        return Come(beats, word, since) * (1f - PersonTurns.Soft((since - Mathf.Max(to, from + 0.22f)) / 0.2f));
+    }
+
+    public static float Lasts(string words, float seconds) => seconds + words.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length * AWord + AndASecond;
+
+    public static float CapitalAt(float metres, float tall, int size)
+    {
+        float k = Sizes[Mathf.Clamp(size, 0, Sizes.Length - 1)];
+        return Mathf.Clamp(Capital * k / (2f * Mathf.Max(metres, 0.1f) * tall), Mathf.Min(CapitalLeast * k, CapitalMost), CapitalMost);
+    }
+
+    public static float LightOf(Color c) => 0.2126f * c.linear.r + 0.7152f * c.linear.g + 0.0722f * c.linear.b;
+
+    public static float Against(float a, float b) => (Mathf.Max(a, b) + 0.05f) / (Mathf.Min(a, b) + 0.05f);
+
+    public static float Darkest(float letter, int glow) => Mathf.Max(0.004f, (letter + 0.05f) / Contrast[Mathf.Clamp(glow, 0, Contrast.Length - 1)] - 0.05f);
+
+    public static float Needs(float behind, float letter, int glow)
+    {
+        float most = Darkest(letter, glow);
+        return behind <= most ? 0f : 1f - most / behind;
     }
 }

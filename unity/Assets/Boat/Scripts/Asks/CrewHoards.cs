@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's own coins (#1561, D25): a purse a player, the crew's chest at home, the strongbox of the ship the crew has, and the piles lying where they fell. A hand moves a handful (a gold's worth, or all there is when there is less) into a purse and pours a purse out whole; washing up drops half a purse in at most three piles at the places handed in, and a ship lost leaves her strongbox's coins where she sank. Every move is whole or not at all and written in the economy's ledger, and a pile is among what the economy counts as lying until a hand takes it. The village's own chest, which pays the asks, is not one of these: no hand here reaches into it.
+// The crew's own coins (#1561, D25): a purse a player, the crew's chest at home, the strongbox of the ship the crew has, and the piles lying where they fell. A hand moves a handful (a gold's worth, or all there is when there is less) into a purse and pours a purse out whole; washing up drops half a purse in at most three piles at the places handed in, and a ship lost leaves her strongbox's coins where she sank. Every move is whole or not at all and written in the economy's ledger, and a pile is among what the economy counts as lying until a hand takes it. A box (the chest, the strongbox) gives and takes only while its lid is up, and a friend's purse only while it lies open in their palm, which play says (open). The village's own chest, which pays the asks, is not one of these: no hand here reaches into it.
 public sealed class LyingCoins
 {
     public readonly int number;
@@ -21,11 +21,14 @@ public sealed class LyingCoins
 
 public sealed class CrewHoards
 {
-    public const int AHandful = global::Coins.Gold, MostPiles = 3;
+    public const int AHandful = global::Coins.Gold, MostPiles = 3, Chest = 1, Strongbox = 2;
 
     public readonly SortedDictionary<string, Hoard> purses = new(StringComparer.Ordinal);
     public readonly Hoard chest = new(HoardKind.Chest), strongbox = new(HoardKind.Strongbox);
     public readonly List<LyingCoins> piles = new();
+
+    public readonly HashSet<string> open = new(StringComparer.Ordinal);
+    public int lids;
 
     readonly Economy economy;
     int laid;
@@ -54,6 +57,23 @@ public sealed class CrewHoards
         kept[^1] = strongbox;
         return kept;
     }
+
+    public Hoard Box(int box) => box == Chest ? chest : box == Strongbox ? strongbox : null;
+
+    public bool IsUp(int box) => (lids & 1 << box) != 0;
+
+    public bool Lid(int box, bool up)
+    {
+        if (Box(box) == null || IsUp(box) == up) return false;
+        lids ^= 1 << box;
+        return true;
+    }
+
+    public int FromBox(int box, string player) => IsUp(box) ? Handful(Box(box), Purse(player)) : 0;
+
+    public int IntoBox(int box, string player) => IsUp(box) ? Pour(Purse(player), Box(box)) : 0;
+
+    public int FromPalm(string friend, string player) => friend != player && friend != null && open.Contains(friend) && purses.ContainsKey(friend) ? Handful(Purse(friend), Purse(player)) : 0;
 
     bool Ours(Hoard hoard) => hoard != null && (hoard == chest || hoard == strongbox || purses.ContainsValue(hoard));
 

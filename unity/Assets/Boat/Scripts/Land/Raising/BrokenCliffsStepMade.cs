@@ -101,11 +101,12 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             var t = trees[k];
             var now = CliffTrees.Now(cliffs, t.foot, seen, out var at, out var up);
             if (now == TreeNow.Stands) continue;
-            float tall = (t.tip - t.foot).magnitude;
+            float tall = now == TreeNow.Gone ? 0f : (t.tip - t.foot).magnitude;
             t.foot = now == TreeNow.Fell ? new Vector3(at.x, Mathf.Max(at.y, FellNoLowerThan), at.z) : at;
             t.tip = t.foot + up * tall;
             trees[k] = t;
         }
+        trees.RemoveAll(t => t.tip == t.foot);
     }
 
     public const float FellNoLowerThan = 0.2f;
@@ -143,7 +144,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         Seat(plants.beach, rock, p => p.at, (p, at) => { p.at = at; return p; });
         Seat(plants.inland, rock, p => p.at, (p, at) => { p.at = at; return p; });
         Seat(plants.flora, rock, p => p.at, (p, at) => { p.at = at; return p; });
-        if (rock is DoorCliffs) island.Of<PalmsStep.Made>().palms?.RemoveAll(p => rock.Changed(p.at.x, p.at.z));
+        island.Of<PalmsStep.Made>().palms?.RemoveAll(p => rock.Changed(p.at.x, p.at.z));
         plants.fallen?.RemoveAll(f =>
         {
             for (int k = -2; k <= 2; k++)

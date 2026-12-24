@@ -114,6 +114,14 @@ public static class Speech
         return line;
     }
 
+    public static TalkLine Paid(Person p, double now, TalkSettings s)
+    {
+        var lines = OwnWords.Of(p);
+        int own = System.Array.FindIndex(lines, l => l.paid);
+        if (own < 0) return Thanks(p, now, s);
+        return new TalkLine { kind = TalkKind.Done, who = p, moment = s.Moment(now), about = own, words = OwnWords.Words(p, lines[own]) };
+    }
+
     public static TalkLine Nod(Person p, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Nod, who = p, moment = s.Moment(now), gesture = p.CityVoice.nod };
 
     public static TalkLine LeaveTaking(Person p, double now, TalkSettings s) => Make(p, TalkKind.LeaveTaking, s.Moment(now), With(OwnWords.Byes(p), p, p.CityVoice.leaveTakings), null);

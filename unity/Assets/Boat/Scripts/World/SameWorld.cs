@@ -35,6 +35,14 @@ public static class SameWorld
         new("evening-door-rock", "the Evening Door"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
+        new("new-home", "the new home on the Evening Door"),
+        new("everybody-aboard", "the village's voyage in the ship"),
+        new("storm-over-home", "the great storm over home"),
+        new("village-weather", "the villages in all weathers"),
+        new("song-in-pieces", "the old song's keepers", true),
+        new("whales", "the whale half way"),
+        new("legends", "the giant bird and the glowing tracks"),
+        new("dinosaurs", "the island of dinosaurs"),
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
         new("cap-town", "the town in the caps"),
@@ -55,22 +63,13 @@ public static class SameWorld
         new("beach-fire", "fires on the beach"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("deck-voice", "voices carrying along a deck"),
-        new("everybody-aboard", "the village's people carried in the ship"),
-        new("new-home", "the new home on the Evening Door"),
-        new("new-home-day", "the new home so many days old", true),
-        new("new-home-bare", "the new home with no timber brought"),
-        new("song-in-pieces", "the old song kept by people", true),
-        new("whales", "the whales"),
-        new("legends", "the giant bird and the glowing tracks"),
-        new("dinosaurs", "the island of dinosaurs"),
-        new("village-weather", "what the villages do in rain and storm"),
         new("people-make-way", "people who step aside"),
     };
 
     public static readonly string[] TheHosts =
     {
         "made-islands", "slow-sun", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
-        "gust-spares-lowered", "torch-rain-out", "storm-village", "storm-deed",
+        "gust-spares-lowered", "torch-rain-out", "storm-village", "storm-deed", "new-home-bare", "new-home-day",
     };
 
     public static readonly string[] Picture =

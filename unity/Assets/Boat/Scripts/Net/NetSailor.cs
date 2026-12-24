@@ -151,6 +151,22 @@ public class NetSailor : NetworkBehaviour, IMate
     public bool HandRaised => FreeHands.FromBits(hands.Value).Has(FreePose.Above);
     public bool HandHeldOut => FreeHands.FromBits(hands.Value).Has(FreePose.Ahead);
 
+    public int PurseHand => FreeHands.PurseIn(hands.Value);
+
+    public Vector3 Palm(int hand, out Vector3 facing)
+    {
+        if (robot != null) return robot.PalmAt(hand, out facing);
+        facing = Vector3.up;
+        return Eyes;
+    }
+
+    public bool Hips(out Vector3 at, out Quaternion facing)
+    {
+        at = robot != null ? robot.HipsAt : Eyes;
+        facing = robot != null ? Quaternion.Euler(0f, robot.transform.eulerAngles.y, 0f) : Quaternion.identity;
+        return robot != null && !InWater;
+    }
+
     public Transform Deck => On != null ? On.transform : null;
 
     public RobotBody Robot => robot;
@@ -352,7 +368,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (s.Anchoring < -0.3f) h |= 0x100000;
         if (s.Carrying == 1) h |= 0x200000;
         if (s.Carrying == 2) h |= 0x400000;
-        h |= FreeHands.Bits(s.FreeArms);
+        h |= FreeHands.Bits(s.FreeArms) | FreeHands.PurseBits(s.PurseHand);
         if (lasting.Value == 0) lasting.Value = Settings.PlayerNumber;
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
@@ -509,6 +525,11 @@ public class NetSailor : NetworkBehaviour, IMate
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
+                if (PurseHand == i)
+                {
+                    robot.OpensPalm(i, OpenPalm.Up(pitch, turnedBody * Vector3.forward), turnedBody);
+                    return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
+                }
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;

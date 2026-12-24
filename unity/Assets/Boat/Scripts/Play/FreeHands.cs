@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The arms held up with nothing in the hands and nothing aimed at (B252, the user): each arm by its own side's buttons (B319, the user: the left trigger and bumper the left arm, the right ones the right arm), out in front from the trigger, above the head from the bumper, out to the side from both. Plain C#, built in the core.
+// The arms held up with nothing in the hands and nothing aimed at (B252, the user): each arm by its own side's buttons (B319, the user: the left trigger and bumper the left arm, the right ones the right arm), out in front from the trigger, above the head from the bumper, out to the side from both. A hand that holds its purse open (#1563) is no arm held up. Plain C#, built in the core.
 public enum FreePose
 {
     None,
@@ -31,13 +31,19 @@ public readonly struct ArmPoses
 public static class FreeHands
 {
     public const float Reach = 0.62f;
-    public const int AheadBit = 0x800000, AboveBit = 0x1000000, LeftAheadBit = 0x2000000, LeftAboveBit = 0x4000000;
+    public const int AheadBit = 0x800000, AboveBit = 0x1000000, LeftAheadBit = 0x2000000, LeftAboveBit = 0x4000000, LeftPurseBit = 0x8000000, PurseBit = 0x10000000;
 
     public static FreePose From(bool front, bool up) => front && up ? FreePose.Aside : front ? FreePose.Ahead : up ? FreePose.Above : FreePose.None;
 
     public static ArmPoses From(bool leftFront, bool leftUp, bool rightFront, bool rightUp) => new(From(leftFront, leftUp), From(rightFront, rightUp));
 
     public static ArmPoses Open(ArmPoses poses, bool handsEmpty, bool aimedAtSomething) => handsEmpty && !aimedAtSomething ? poses : default;
+
+    public static ArmPoses Without(ArmPoses poses, int hand) => hand == 0 ? new(FreePose.None, poses.right) : hand == 1 ? new(poses.left, FreePose.None) : poses;
+
+    public static int PurseBits(int hand) => hand == 0 ? LeftPurseBit : hand == 1 ? PurseBit : 0;
+
+    public static int PurseIn(int bits) => (bits & LeftPurseBit) != 0 ? 0 : (bits & PurseBit) != 0 ? 1 : -1;
 
     static int Bits(FreePose pose, int ahead, int above) => pose == FreePose.Ahead ? ahead : pose == FreePose.Above ? above : pose == FreePose.Aside ? ahead | above : 0;
 

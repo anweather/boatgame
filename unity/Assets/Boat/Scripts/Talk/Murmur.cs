@@ -99,17 +99,18 @@ public static class Murmur
 
     public static List<MurmurBeat> Of(TalkLine line)
     {
-        var beats = new List<MurmurBeat>();
-        if (line?.who == null || string.IsNullOrEmpty(line.words)) return beats;
+        if (line?.who == null || string.IsNullOrEmpty(line.words)) return new List<MurmurBeat>();
         var p = line.who;
         var m = p.CityVoice?.murmur ?? CityMurmur.Plain;
-        float voice = m.pitch + PitchOf(p), t = m.before;
+        return Beats(line.words, m, m.pitch + PitchOf(p), n => Seeded.Unit(p.town.seed, p.town.place * 131 + p.index, Salt + (int)(line.moment % 100003), n));
+    }
+
+    public static List<MurmurBeat> Beats(string words, CityMurmur m, float voice, System.Func<int, float> luck)
+    {
+        var beats = new List<MurmurBeat>();
+        float t = m.before;
         int n = 0;
-        float Length()
-        {
-            float u = Seeded.Unit(p.town.seed, p.town.place * 131 + p.index, Salt + (int)(line.moment % 100003), n++);
-            return m.syllable * (1f + m.spread * (2f * u - 1f));
-        }
+        float Length() => m.syllable * (1f + m.spread * (2f * luck(n++) - 1f));
         for (int k = 0; k < (int)m.lead; k++)
         {
             float len = Length();
@@ -117,19 +118,19 @@ public static class Murmur
             t += len;
         }
         if (m.lead > 0f) t += m.leadGap;
-        var sentences = Sentences(line.words);
+        var sentences = Sentences(words);
         int wordAt = 0;
         for (int si = 0; si < sentences.Count; si++)
         {
-            var (words, asked) = sentences[si];
+            var (said, asked) = sentences[si];
             int total = 0;
-            foreach (var w in words) total += Syllables(w);
+            foreach (var w in said) total += Syllables(w);
             int at = 0;
-            for (int wi = 0; wi < words.Count; wi++)
+            for (int wi = 0; wi < said.Count; wi++)
             {
-                int syl = Syllables(words[wi]);
-                var sounds = Sounds(words[wi]);
-                bool small = syl == 1 && IsSmall(words[wi]);
+                int syl = Syllables(said[wi]);
+                var sounds = Sounds(said[wi]);
+                bool small = syl == 1 && IsSmall(said[wi]);
                 for (int k = 0; k < syl; k++, at++)
                 {
                     float len = Length();
@@ -143,10 +144,10 @@ public static class Murmur
                     t += len;
                 }
                 wordAt++;
-                if (wi < words.Count - 1)
+                if (wi < said.Count - 1)
                 {
                     t += m.wordGap;
-                    if (TalkWords.IsNumberWord(words[wi])) t += m.afterNumber;
+                    if (TalkWords.IsNumberWord(said[wi])) t += m.afterNumber;
                 }
             }
             if (si < sentences.Count - 1) t += m.sentenceGap;
