@@ -23,10 +23,10 @@ export function countedMarch(skyCommon) {
   return swapped(march, /\[branch\] if \(!above\) met = Density\(at, /, 'if (onRay) BenchLooks++; $&', "the march's look at the cloud");
 }
 
-export function countedTrace(pass) {
-  const none = swapped(pass, /o\.clouds = float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'o.clouds = -1.0;', 'the untraced ray');
+export function countedTrace(cloudTraced) {
+  const none = swapped(cloudTraced, /return float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'return -1.0;', 'the untraced ray');
   const clouds = swapped(none, /float4 clouds = Clouds\([^;]+;/, 'float benchBefore = BenchReads; $& float benchClouds = BenchReads - benchBefore;', 'the call of the march');
-  return swapped(clouds, /return o;(?=\s*\}\s*$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
+  return swapped(clouds, /return clouds;/, 'return float4(BenchSteps, BenchLooks, benchClouds, BenchReads);', "the trace's end");
 }
 
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun'];
