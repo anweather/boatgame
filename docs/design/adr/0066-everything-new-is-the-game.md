@@ -21,6 +21,8 @@
   | a forked lightning bolt; how open the ground is to the sky; teal water below | `-bolt-forked`, `-sky-openness`, `-under-teal` | not judged; the clear water (`-under-clear`) took the last one's place |
   | the fish's tail by its push | `-fish-flick` | not judged |
   | the second village made again | `-near-village-made` | another way to lay the one that is on |
+  | one body for walking, in the water and aboard, moved by one rule | `-one-body` | a new making of how one moves (#1667's branch): it must feel the same in the hand before it may take over |
+  | a ship lying to her stone when her crew is overboard | `-a-ship-that-stops` | #1693, for the user to say |
   | a town, a start in it, the start by the Evening Door | `-town`, `-town-start`, `-door-start` | they say where one begins, for a look at a place |
 - **Why:** the user's friends should get what was made for them, and nobody can be asked to type a switch.
 - **What follows:**

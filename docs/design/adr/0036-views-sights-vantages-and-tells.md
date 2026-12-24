@@ -1,6 +1,6 @@
 # D36. Views: sights, the places to see them from, the ways to reach them, and their tells (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: more scenic views, themed by biome and strange on strange islands; not all
+**Status:** Accepted (the user, 2026-12-23), proposed 2026-11-23 (the user: more scenic views, themed by biome and strange on strange islands; not all
 on trails; discovery in the jungle, sights often seen first from far off; views that show you something else.)
 
 - **Decision:**
@@ -28,3 +28,6 @@ on trails; discovery in the jungle, sights often seen first from far off; views 
   across the sea.
 - **To build:** V1 views from the ground as it is (K11, done), V2 sights that shape the ground, V3 tells and timed sights as
   data, V4 drawn in the game (after I01).
+- **Built (2026-12-24, #202, #232, `-trails-to-views`):** the near isle's hill path and one ordinary island in three end at a seat, and what is
+  seen from it, a raft on a reef, a canoe on a shore, an island behind, is hidden till then and drawn on the chart after:
+  `docs/design/studies/trails-to-views/README.md`.

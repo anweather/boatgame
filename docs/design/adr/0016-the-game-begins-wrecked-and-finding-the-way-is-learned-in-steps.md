@@ -104,3 +104,9 @@ steps 3 and 4, a mark you make and a compass you find, are not). Amended by D50 
 
 - The starting island made as a place, behind `-cay-made`: `docs/design/studies/the-cay/README.md`. The crossing, its bearing, the wind and
   the launch are as they were.
+
+## No arrow out of sight of known land (the user, 2026-12-23, #1670)
+
+- The crew's chart shows where the boat is only while land it knows is in sight. Out of sight of it there is no arrow: the last sure place
+  stays, small and pale, with the hour and the heading, and the way sailed since is drawn when known land is seen again. The sun, the stars,
+  the swell, birds and clouds are how one steers between (`-no-arrow-at-sea`; `docs/design/studies/no-arrow-at-sea/README.md`).

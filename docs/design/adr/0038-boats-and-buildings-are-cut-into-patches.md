@@ -40,3 +40,6 @@ issue #79). As built: X11 (the rules in the core), X12 (the raft, the dugout, th
 - **Reopen if:** fire on a big ship is too fast or too slow to fight with buckets (tune the materials' numbers first);
   the step costs too much on the ship (about 20,000 patches); two players' patches disagree once it is shared; or the
   patches are wanted on ropes, trees or grass.
+- **On a raft what is dry burns and the logs do not (the user, 2026-12-23, #1592).** The sail, the ropes, the mat, flax, poles and a rolled
+  sail catch, each by its own material; the logs and the mast only blacken, so a fire never sinks a raft. She carries a jar to throw water
+  with. A raft cannot yet light the ship or a building (`RaftFires`).

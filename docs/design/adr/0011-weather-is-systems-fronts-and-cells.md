@@ -241,6 +241,10 @@
   afternoons some heaps over the sea now grow and rain two to five minutes on a patch one sees coming and can sail round
   (`Showers`; `showers` 0 takes them away). Fixed by the seed, their sign the tall heap, no gale or lightning in them.
   `docs/research/a-sunset-one-can-watch/README.md`.
+- **Amended (the user, 2026-12-23, #1706): ordinary storms come over home now and then.** This ends B55's word that none does. Every few
+  evenings one of the fronts the weather already sends brings one: signs from twenty minutes before, six to eight minutes over the village
+  between 17:30 and 21:30, never two evenings running, no house lost. It costs what was left lying low on the beach. The great storm that
+  ruins the village stays apart from its first sign (`StormsAtHome`, `docs/weather-and-storms.md` in `unity/`).
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.
