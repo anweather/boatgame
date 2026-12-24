@@ -2,7 +2,7 @@
 import { linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
 
-const Pale = new Float32Array(48).fill(1).map((_, i) => [0.85, 0.74, 0.5][i % 3]), Up = 4, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, Up, 0, 1]);
+const Up = 4, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, Up, 0, 1]);
 const under = {
   vert: `
 uniform mat4 seen;
@@ -25,6 +25,30 @@ void main() {
 }`,
 };
 
+const pale = {
+  vert: `
+uniform mat4 seen, body;
+uniform vec3 eye;
+uniform float sized;
+layout(location=0) in vec4 corner;
+layout(location=1) in vec3 facing;
+out float rim;
+void main() {
+  vec3 at = (body * vec4(corner.xyz / sized, 1.0)).xyz;
+  rim = 1.0 - abs(dot(normalize(mat3(body) * facing), normalize(eye - at)));
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `
+uniform float thick, grain;
+in float rim;
+out vec4 colour;
+void main() {
+  float hatch = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0 * grain) / (9.0 * grain);
+  if (hatch > thick && rim < 0.72) discard;
+  colour = vec4(vec3(1.0, 0.95, 0.8) * (0.82 + 0.18 * rim), 1.0);
+}`,
+};
+
 export function matrix([x, y, z, a, b, c, d], up = 0) {
   const col = [[1 - 2 * (b * b + c * c), 2 * (a * b + c * d), 2 * (a * c - b * d)], [2 * (a * b - c * d), 1 - 2 * (a * a + c * c), 2 * (b * c + a * d)], [2 * (a * c + b * d), 2 * (b * c - a * d), 1 - 2 * (a * a + b * b)]];
   return new Float32Array([...col[0], 0, ...col[1], 0, ...col[2], 0, x - col[1][0] * up, y - col[1][1] * up, z - col[1][2] * up, 1]);
@@ -41,17 +65,18 @@ export class BeachSeen {
     gl.bindVertexArray(null);
   }
 
-  ghost(put, at, bare) {
-    const { gl, told: t } = this, [sx, sz] = t.site, deep = 0.55 + 0.2 * Math.sin(this.now * 3.2);
-    if (this.logs < 6) told(gl, this.raft.solid, { looks_: Pale });
-    gl.enable(gl.BLEND);
-    gl.blendColor(0, 0, 0, deep);
-    gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-    gl.depthMask(this.logs >= 6);
-    if (this.logs < 6) for (let i = this.logs; i < 6; i++) put(this.log, at(i), bare);
-    else put(this.mast, matrix([sx, this.level + 2.1, sz + t.mastForward, -Math.SQRT1_2, 0, 0, Math.SQRT1_2]), bare);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
+  ghost(all, at, counted) {
+    const { gl, told: t } = this, [sx, sz] = t.site, s = (this.pale ??= linked(gl, program(gl, pale))), put = (part, body) => {
+      told(gl, s, { body });
+      gl.bindVertexArray(part.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, part.count);
+      counted.draws++;
+      counted.triangles += part.count / 3;
+    };
+    gl.useProgram(s.p);
+    told(gl, s, { ...all, sized: t.scale, thick: 0.34 + 0.14 * Math.sin(this.now * 3.2), grain: Math.max(1, gl.drawingBufferWidth / innerWidth) });
+    for (let i = this.logs; i < 6; i++) put(this.log, at(i));
+    if (this.logs >= 6) put(this.mast, matrix([sx, this.level + 2.1, sz + t.mastForward, -Math.SQRT1_2, 0, 0, Math.SQRT1_2]));
   }
 
   draw(all, counted) {
@@ -90,7 +115,7 @@ export class BeachSeen {
       put(this.lashed, at(i), bare);
     }
     put(this.beams, at(-1), bare);
-    if (this.ghosts) this.ghost(put, at, bare);
+    if (this.ghosts) this.ghost(all, at, counted);
     gl.bindVertexArray(null);
   }
 }

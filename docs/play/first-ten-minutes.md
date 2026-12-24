@@ -3,6 +3,9 @@
 Two friends who have never seen the game open it with everything new on (list B). Worked out from the code, the tests and the studies' pictures (`docs/design/studies/the-cay/`,
 `docs/design/studies/149-villages-alive/`); nobody has watched two strangers do it, and this has not been run in Unity. Read it as a guess to check with two real people.
 
+**Since then** these minutes can be played on a page, by a link, and six strangers that are agents have played them:
+`docs/research/experiments/1692-sail-on-the-page/the-morning/README.md` says where they stood still and what mended it. No person has yet.
+
 | Minute | What they see | What they are told | Stuck? |
 |---|---|---|---|
 | before | The installer, Windows' warning | the message's six lines | the warning, without the message |
