@@ -6,7 +6,7 @@
 #define BOAT_FOAM_NET_INCLUDED
 
 static const float NetWide = 3.7, NetFine = 0.83, NetCloseFrom = 0.018, NetCloseGone = 0.05, NetSlides = 0.16, NetFineFrom = 0.004, NetFineGone = 0.012, NetSmallFrom = 0.012, NetSmallGone = 0.035;
-static const float NetEdge = 0.07, NetSteep = 1.2, NetFilm = 0.16, NetRimFrom = 0.02, NetRimWhole = 0.2, NetCreamFrom = 0.8, NetEases = 1.4;
+static const float NetEdge = 0.07, NetSteep = 1.2, NetFilm = 0.16, NetRimFrom = 0.02, NetRimWhole = 0.2, NetCreamFrom = 0.8, NetEases = 1.4, NetUnevenMost = 1.7, NetNone = 0.002;
 
 struct FoamNet
 {

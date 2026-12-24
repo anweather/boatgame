@@ -2,7 +2,7 @@
 #ifndef BOAT_BEACH_BED
 #define BOAT_BEACH_BED
 
-static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5;
+static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5, GrassFrom = 0.575;
 
 float BeachNets(float2 q, float deep, float2 toSun, float time, float close)
 {
@@ -41,8 +41,9 @@ void BeachUnder(inout BeachGround g, float2 q, float deep, float2 fall, float re
     float grown = smoothstep(0.6, 1.4, deep) * smoothstep(8.0, 5.0, deep);
     [branch] if (grown > 0.0)
     {
-        float patch_ = 0.62 * Noise(q * 0.11 + 27.0) + 0.27 * Noise(q * 0.43 + 4.0) + 0.11 * Noise(q * 1.9);
-        float grass = smoothstep(0.575, 0.63, patch_ + 0.05 * (Noise(q * 9.0) - 0.5)) * grown;
+        float patch_ = 0.62 * Noise(q * 0.11 + 27.0), grass = 0.0;
+        [branch] if (patch_ > GrassFrom - 0.27 - 0.11 - 0.025) patch_ += 0.27 * Noise(q * 0.43 + 4.0);
+        [branch] if (patch_ > GrassFrom - 0.11 - 0.025) grass = smoothstep(GrassFrom, 0.63, patch_ + 0.11 * Noise(q * 1.9) + 0.05 * (Noise(q * 9.0) - 0.5)) * grown;
         [branch] if (grass > 0.0)
         {
             float blades = Noise(float2(dot(q, float2(0.8, 0.6)) * 26.0, dot(q, float2(-0.6, 0.8)) * 7.0 + 0.5 * sin(time * EffectTurns(0.7) + q.x)));
@@ -55,12 +56,17 @@ void BeachUnder(inout BeachGround g, float2 q, float deep, float2 fall, float re
         float broken = 0.5 * Noise(q * 0.31 + 2.0) + 0.3 * Noise(q * 1.05 + 14.0) + 0.2 * Noise(q * 3.4);
         rock = smoothstep(0.0, 0.1, broken - 1.0 + 0.72 * reef + 0.02);
     }
-    float2 at = q / 5.3, cell = floor(at), off = frac(at) - 0.5 - (float2(Hash(cell + 81.0), Hash(cell + 83.0)) - 0.5) * 0.45;
-    float stands = step(0.62, Hash(cell + 85.0)) * smoothstep(0.7, 1.3, deep) * smoothstep(8.0, 6.0, deep), round = lerp(0.07, 0.2, Hash(cell + 87.0));
-    float lumpy = 0.75 + 0.5 * Noise(q * 2.1 + cell), away = length(off) / (round * lumpy);
-    float2 cast = off + toSun * round * 0.75;
-    g.color *= 1.0 - 0.55 * stands * smoothstep(1.15, 0.6, length(cast) / (round * lumpy));
-    float head = stands * smoothstep(1.04, 0.94, away), coral = max(head, rock);
+    float2 at = q / 5.3, cell = floor(at), off = 0.0;
+    float stands = step(0.62, Hash(cell + 85.0)) * smoothstep(0.7, 1.3, deep) * smoothstep(8.0, 6.0, deep), round = 1.0, head = 0.0;
+    [branch] if (stands > 0.0)
+    {
+        off = frac(at) - 0.5 - (float2(Hash(cell + 81.0), Hash(cell + 83.0)) - 0.5) * 0.45;
+        round = lerp(0.07, 0.2, Hash(cell + 87.0));
+        float lumpy = 0.75 + 0.5 * Noise(q * 2.1 + cell);
+        g.color *= 1.0 - 0.55 * stands * smoothstep(1.15, 0.6, length(off + toSun * round * 0.75) / (round * lumpy));
+        head = stands * smoothstep(1.04, 0.94, length(off) / (round * lumpy));
+    }
+    float coral = max(head, rock);
     [branch] if (coral > 0.0)
     {
         float3 knob = BeachRise(q * 6.3), fine = BeachRise(q * 19.0);

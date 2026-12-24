@@ -217,7 +217,7 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
 {
     BeachGround g;
     float2 fall = -n.xz / max(n.y, 0.3), toSun = -light.xz / max(light.y, 0.25);
-    float steep = length(fall), line_ = 0.75 + 0.25 * Noise(q * 0.06);
+    float steep = length(fall);
     float black = 1.0 - smoothstep(0.09, 0.2, dot(sand, half3(0.3, 0.59, 0.11)));
     float broad = Noise(q * 0.13 + 3.0), middle = Noise(q * 0.9 + 7.0), close = Noise(q * 7.0 + 1.0);
     g.color = sand * (0.8 + 0.16 * broad + 0.12 * middle + 0.12 * close);
@@ -232,6 +232,7 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
         g.film = 0.0;
         return g;
     }
+    float line_ = 0.75 + 0.25 * Noise(q * 0.06);
     float dry = smoothstep(-0.05, 0.1, above - line_ + BeachScallops(q, 71.0) * 0.55) * (1.0 - wet), firm = 1.0 - dry;
     [branch] if (dry > 0.0)
     {

@@ -367,7 +367,7 @@ Shader "Boat/Land"
                 return o;
             }
 
-            static const float MeadowLets = 0.5;
+            static const float MeadowLets = 0.5, BedTo = 0.15, BedUpright = 0.65;
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -387,8 +387,6 @@ Shader "Boat/Land"
                 #endif
                 float2 qm = input.local;
                 float2 q = qm - _GrownLook.zw;
-                float rough = GroundRough(q);
-                float patchy = Noise(q * 0.06);
 
                 float softSand = 0.0;
                 #if defined(_SAND_OVERLAY)
@@ -404,7 +402,13 @@ Shader "Boat/Land"
                     clearWater = under && _UnderClear.x > 0.0;
                 }
 
-                float upright = min(n.y, abs(faceN.y));
+                float upright = min(n.y, abs(faceN.y)), rough = 0.5, patchy = 0.5;
+                bool bedOnly = _BeachLook.x >= 1.0 && p.y < BedTo && upright > BedUpright;
+                [branch] if (!bedOnly)
+                {
+                    rough = GroundRough(q);
+                    patchy = Noise(q * 0.06);
+                }
                 float steeper = _GrownLook.x * smoothstep(6.0, 12.0, p.y);
                 float green = GroundGreen(p.y, upright + steeper, rough, patchy);
                 float bare = GroundBare(input.color.g, upright + steeper, rough, p.y);
@@ -427,6 +431,12 @@ Shader "Boat/Land"
                 bool onlySand = green + bare + highUp + water <= 0.0 && stone <= 0.5 && input.lichen.x <= 0.004 && !walkedOn;
                 bool beachHere = (_BeachLook.x > 0.0 || clearWater) && overSea < 6.0 && (clearWater || !under);
                 bool allBeach = beachHere && onlySand && (clearWater || _BeachLook.x >= 1.0);
+
+                [branch] if (bedOnly && !allBeach)
+                {
+                    rough = GroundRough(q);
+                    patchy = Noise(q * 0.06);
+                }
 
                 float kept = 0.0;
                 float since = -1.0;

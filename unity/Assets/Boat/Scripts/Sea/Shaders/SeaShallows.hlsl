@@ -39,7 +39,7 @@ half3 ShallowSeen(half3 open, half3 bed, float along, float under, float water, 
     return lerp(color, milky, 1.0 - exp(-along * 0.9 * stirred));
 }
 
-static const float LaceStrays = 0.36, LaceWidest = 1.25;
+static const float LaceStrays = 0.36, LaceWidest = 1.25, WashSheetSeen = 0.35;
 
 float LaceHoles(float2 at, float open, float soft, float salt)
 {
@@ -57,10 +57,22 @@ float LaceHoles(float2 at, float open, float soft, float salt)
     return most;
 }
 
+float LaceGrain(float2 at)
+{
+    return 0.84 + 0.1 * WashNoise(at * 9.0, 12.0) + 0.07 * WashNoise(at * 31.0, 14.0);
+}
+
+bool WashLaced(float2 dx, float2 dy, float cover)
+{
+    return FoamNetClose(dx, dy) < 1.0 || saturate(cover * 0.8 + 0.5) * smoothstep(0.0, 0.3, cover) * NetUnevenMost >= NetRimFrom;
+}
+
 float WashLace(float2 at, float2 dx, float2 dy, float2 leans, float cover, out float thick)
 {
     float pixel = max(length(dx), length(dy)), stretch = WashNoise(at * 0.55 + 3.0, 6.0);
-    float dense = saturate(cover * 0.8 + 0.34 * stretch + 0.2 * WashNoise(at * 2.6, 8.0) - 0.04), gone = 1.0 - dense, afar = 0.0, fine = 0.0;
+    float dense = saturate(cover * 0.8 + 0.34 * stretch + 0.2 * WashNoise(at * 2.6, 8.0) - 0.04), gone = 1.0 - dense, afar = 0.0, fine = 0.0, lies = dense * smoothstep(0.0, 0.3, cover);
+    thick = 1.0;
+    [branch] if (FoamNetClose(dx, dy) >= 1.0 && lies * NetUnevenMost < NetRimFrom) return 0.0;
     FoamNet net = FoamNetRead(at, dx, dy, leans);
     [branch] if (net.close < 1.0)
     {
@@ -72,8 +84,8 @@ float WashLace(float2 at, float2 dx, float2 dy, float2 leans, float cover, out f
         [branch] if (big < 1.0 && seen > 0.0) fine = LaceHoles(pulled * 21.0 + 7.0, 0.35 + 0.35 * gone, 0.2 + pixel * 21.0, 23.0) * seen;
         afar = (1.0 - big) * (1.0 - 0.94 * middle) * (1.0 - 0.6 * fine * gone * gone) * smoothstep(0.03, 0.22, dense);
     }
-    thick = (1.0 - 0.13 * fine * (1.0 - net.close)) * (0.84 + 0.1 * WashNoise(at * 9.0, 12.0) + 0.07 * WashNoise(at * 31.0, 14.0));
-    return FoamBefore(net, afar, dense * smoothstep(0.0, 0.3, cover));
+    thick = 1.0 - 0.13 * fine * (1.0 - net.close);
+    return FoamBefore(net, afar, lies);
 }
 
 #endif

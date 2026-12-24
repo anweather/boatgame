@@ -703,7 +703,7 @@ Shader "Boat/Sea"
                 float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
                 float sheetDeep = along * saturate(v.y);
                 float fringe = 0.5;
-                [branch] if (shoreNear > 0.0) fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
+                [branch] if (shoreNear > 0.0 && sheetDeep < WashSheetSeen) fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
                 float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
                 float wetShown = lerp(1.0, smoothstep(edgeAt, edgeAt + 0.012, sheetDeep), shoreNear);
                 float rising = WashRising(washWobble);
@@ -784,7 +784,6 @@ Shader "Boat/Sea"
                     float inside = saturate(min(edge.x, edge.y) * 12.0) * step(0.5, _SeaFoamRect.w);
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
                     [branch] if (_SeaRingCount > 0.5) laidThere = max(laidThere, fold * float4(0.6, 0.8, 0.8, 1.0));
-                    net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     TornWind blows = TornBlows(local, input.surf.y / max(_SeaHs * 0.5, 0.1));
                     float low = 1.0 - smoothstep(0.06, 0.25, v.y), closer = lerp(1.0, 0.15, blows.caps),
                         afar = max(1.0 - inside, lerp(TornCapsInside, 1.0, blows.caps) * smoothstep(closer * lerp(TornCapsFrom, TornLowFrom, low), closer * lerp(TornCapsWhole, TornLowWhole, low),
@@ -799,6 +798,8 @@ Shader "Boat/Sea"
                         float seenAfar = TornCapsAfar(still, stillDx, stillDy, caps, low) * specks * (1.0 - smoothstep(TornAfarFrom, TornAfarGone, deepest));
                         laidThere = max(laidThere, seenAfar * float4(0.3, 0.5, 0.6, 1.0));
                     }
+                    float foamy = max(max(surf, wakeFoam), max(max(laidThere.x, laidThere.y), max(laidThere.z, laidThere.w)));
+                    [branch] if (max(foamy, blows.gale) > NetNone) net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
                         + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                     tornLight = FoamLitLow(tornLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y);
@@ -816,7 +817,9 @@ Shader "Boat/Sea"
                     float2 carried = still - SeaShoreCarried(p.xz, washWobble);
                     float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
                     trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
-                    float lacy = WashLace(carried, stillDx, stillDy, n.xz, saturate(trailing), laceThick);
+                    float lacy = 0.0;
+                    [branch] if (WashLaced(stillDx, stillDy, saturate(trailing))) lacy = WashLace(carried, stillDx, stillDy, n.xz, saturate(trailing), laceThick);
+                    [branch] if (max(lacy, max(washEdge, max(max(foam, shoreLace), wakeFoam))) > NetNone || whalesHere || _SeaPoolCount > 0.5) laceThick *= LaceGrain(carried);
                     shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(LaceWhole, 1.0, input.surf.z / LaceReach));
                 }
                 foam = max(foam, shoreLace);
