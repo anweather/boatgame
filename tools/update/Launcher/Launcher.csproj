@@ -21,5 +21,6 @@
   <ItemGroup>
     <PackageReference Include="Velopack" Version="1.2.161" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Save/UpdateLine.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Save/HeldFile.cs" />
   </ItemGroup>
 </Project>

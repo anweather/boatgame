@@ -598,6 +598,7 @@ Play/ViewClear.cs
 Play/Voyage.cs
 Save/CrewToCome.cs
 Save/FlaxPull.cs
+Save/HeldFile.cs
 Save/ISaveFormat.cs
 Save/ISaveStore.cs
 Save/KeepingTime.cs

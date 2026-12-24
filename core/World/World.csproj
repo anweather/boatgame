@@ -911,6 +911,7 @@
     <Compile Include="$(Game)Save/ISaveStore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/ISaveFormat.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/FileSaveStore.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/HeldFile.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/MemorySaveStore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />

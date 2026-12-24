@@ -1365,6 +1365,7 @@
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                        Module="save" />
+    <GameModuleFile Include="$(Game)Save/HeldFile.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveFormat.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveStore.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/KeepingTime.cs"                                  Module="save" />

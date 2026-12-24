@@ -95,6 +95,44 @@ public class KeptSavesTests
     }
 
     [Test]
+    public void AFileHeldForAMomentIsAskedForAgain()
+    {
+        int asked = 0;
+        Assert.AreEqual("text", FileSaveStore.Patiently(() => ++asked < HeldFile.Tries ? throw new UnauthorizedAccessException("held") : "text"));
+        Assert.AreEqual(HeldFile.Tries, asked);
+        asked = 0;
+        Assert.Throws<IOException>(() => FileSaveStore.Patiently<bool>(() => { asked++; throw new UnauthorizedAccessException("refused"); }));
+        Assert.AreEqual(HeldFile.Tries, asked);
+        asked = 0;
+        Assert.Throws<DirectoryNotFoundException>(() => FileSaveStore.Patiently<bool>(() => { asked++; throw new DirectoryNotFoundException(); }));
+        Assert.AreEqual(1, asked, "what is not there is not waited for");
+    }
+
+    sealed class Held : ISaveStore
+    {
+        public readonly MemorySaveStore of = new();
+        public string held;
+
+        public bool Has(string name) => of.Has(name);
+        public string Text(string name) => name == held ? throw new IOException("held") : of.Text(name);
+        public void Put(string name, string text) => of.Put(name, text);
+        public void Copy(string from, string to) => of.Copy(from, to);
+        public void Move(string from, string to) => of.Move(from, to);
+        public void Remove(string name) => of.Remove(name);
+    }
+
+    [Test]
+    public void ASaveThatStaysHeldIsPassedOverAndTheStartGoesOn()
+    {
+        var store = new Held { held = Own };
+        store.Put(Own, Of(5, 9));
+        StringAssert.StartsWith(SaveGame.WillNotRead, KeptSaves.Refused(store, Own, Json, "0.0.14"));
+        KeptSaves.Keep(store, Of(10, 3));
+        Assert.AreEqual(3.0, Read(store, out _));
+        Assert.IsNull(KeptSaves.Refused(store, Own, Json, "0.0.14"));
+    }
+
+    [Test]
     public void WithNothingKeptTheStartIsAsItWas()
     {
         var store = new MemorySaveStore();

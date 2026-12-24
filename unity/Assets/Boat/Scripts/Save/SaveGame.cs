@@ -348,7 +348,9 @@ public class SaveGame
     public static string Refused(ISaveStore store, string name, ISaveFormat format, string running)
     {
         if (!store.Has(name)) return null;
-        string text = store.Text(name);
+        string text = null;
+        try { text = store.Text(name); }
+        catch (System.IO.IOException) { }
         if (Parse(text, format, out string problem) != null) return null;
         string kept = AsideOf(name, problem);
         if (problem != Newer) return WillNotRead + ", so this is a new game. If you save, the old one is kept beside it as " + kept + ".";
