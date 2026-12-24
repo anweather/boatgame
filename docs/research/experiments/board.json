@@ -2080,10 +2080,10 @@
   "question": "by lamplight, would people, chests and tables stand on the deck if each threw a soft shade away from the lamp (a ball for a limb, a box for a chest), where now no lamp on the raft, the ship or in a town casts a shadow and things seem to float?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes: things stand on something by lamplight, and strangers find a yard twice as firm; a jar's own dark seam on the floor is still missing",
+  "result": "Each lamp's light is dimmed by a few plain shapes, with no shadow map: how firmly things stand, of 10: the yard 3 to 6, the galley 5 to 7, a room 4 to 5. Two lamps a dot and eight shapes cost about a quarter more by the compiler's count. Off until a frame is timed.",
+  "path": "https://github.com/anweather/boatgame/blob/look/1739-shade-by-lamplight/docs/design/studies/shade-by-lamplight/README.md",
   "tags": [
    "lamplight",
    "ambient-occlusion",
@@ -2096,13 +2096,61 @@
   "question": "would a grain too fine to see, put in as the picture is written, smooth the dark where it is empty (a clear night sky, the glow round a torch, a fog, the deep, a cave), where now a night sky is drawn in a dozen or so shades with nothing to hide the steps?",
   "where": "unity",
   "batch": "",
+  "status": "answered",
+  "verdict": "Yes: a clear night sky no longer has flat patches, and nobody sees the grain",
+  "result": "Laid in the last pass, still from frame to frame: patches of one flat shade fall from 46 in the hundred to none, and a patch's brightness lies three times nearer the true sky.",
+  "path": "https://github.com/anweather/boatgame/blob/look/1739-shade-by-lamplight/docs/design/studies/shade-by-lamplight/README.md",
+  "tags": [
+   "smooth-shades",
+   "night"
+  ]
+ },
+ {
+  "issue": 1742,
+  "theme": "fire",
+  "question": "would a fire that takes its time (a glow under somebody's breath, a flame as long as a finger, the logs after a minute, faces coming out of the dark) make the first fire on the new shore felt, where now it is out in one picture and whole in the next?",
+  "where": "outside",
+  "batch": "",
   "status": "queued",
   "verdict": "",
   "result": "",
   "path": "",
   "tags": [
-   "smooth-shades",
-   "night"
+   "fire-by-hand",
+   "flames",
+   "fire-light"
+  ]
+ },
+ {
+  "issue": 1743,
+  "theme": "fire",
+  "question": "would somebody told nothing light a fire with two sticks if it told how it goes by its own smoke (a thread, a heap that smokes on by itself, a glow that answers a breath), where now 20 seconds of any rubbing is a whole fire?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "fire-by-hand",
+   "making-by-hand",
+   "finding-each-other"
+  ]
+ },
+ {
+  "issue": 1744,
+  "theme": "fire",
+  "question": "if the crew took turns holding the pot with the village's fire on the crossing (it dulls unless breathed on) and woke the first fire with it, would they mind whether it arrives, where now the villagers do it all and the crew looks on?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "fire-by-hand",
+   "crew-roles",
+   "two-hands"
   ]
  }
 ]

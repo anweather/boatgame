@@ -996,13 +996,15 @@
      "name": "Flames",
      "what": "The baked fire in cream, orange and red (Land/Shaders/Flame.shader, X37 to X41).",
      "level": 3,
-     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors, with the sharpening and vorticity confinement a smoke-simulation tutorial leaves for later), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s. INSIDE hid the same repeat by taking its flame shapes partly in order and partly by chance.",
+     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors, with the sharpening and vorticity confinement a smoke-simulation tutorial leaves for later), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s. INSIDE hid the same repeat by taking its flame shapes partly in order and partly by chance. And a hearth's flame comes whole in one picture, where a real one starts as long as a finger (#1742).",
      "evidence": [
       "docs/design/studies/fire-rendering.md",
       "fire-2026-12-19-shader-sauce-stylized-vfx.md",
       "#1433",
       "fire-2026-12-20-lague-simulating-smoke.md",
-      "light-2026-12-24-playdead-rendering-inside.md"
+      "light-2026-12-24-playdead-rendering-inside.md",
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1742"
      ],
      "checked": "read"
     },
@@ -1011,13 +1013,15 @@
      "name": "Smoke",
      "what": "Plumes from fires and burning ships (Smoke.shader).",
      "level": 2,
-     "why": "Smoke rises, cools and leans with the wind as a fixed curve, takes the sky's light but not the sun's shadow and casts none; behind a grid simulation in that its rise ignores the air (no flat sheet under a dawn lid, no low smoke before rain) and it drifts on one wind straight through huts, hills and sails.",
+     "why": "Smoke rises, cools and leans with the wind as a fixed curve, takes the sky's light but not the sun's shadow and casts none; behind a grid simulation in that its rise ignores the air (no flat sheet under a dawn lid, no low smoke before rain) and it drifts on one wind straight through huts, hills and sails. The beach fire's rule has no smoke until there is a flame, where a real one smokes most just before it (#1743).",
      "evidence": [
       "fire-2026-12-15-infamous-second-son-vfx.md",
       "#1115",
       "fire-2026-12-20-lague-simulating-smoke.md",
       "#1470",
-      "#1471"
+      "#1471",
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1743"
      ],
      "checked": "read"
     },
@@ -1037,10 +1041,12 @@
      "name": "Firelight",
      "what": "Flickering lights from fires, casting shadows at night (World/FireLights, X42).",
      "level": 3,
-     "why": "Level: a few large soft flickering lights, as the talk recommends, with shadows since X42.",
+     "why": "Level: a few large soft flickering lights, as the talk recommends, with shadows since X42. But a hearth's light comes on whole in one picture, as a lamp's does, where a young fire's grows with it for a minute (#1742).",
      "evidence": [
       "fire-2026-12-15-infamous-second-son-vfx.md",
-      "light-2026-12-16-faucher-night-exterior.md"
+      "light-2026-12-16-faucher-night-exterior.md",
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1742"
      ],
      "checked": "read"
     },
@@ -1070,6 +1076,22 @@
      "evidence": [
       "fire-2026-12-22-tech-art-aid-burning-wood.md",
       "#1540"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fire-by-hand",
+     "name": "Making and keeping fire",
+     "what": "How a fire is lit, fed, kept in and carried by hands: two sticks rubbed on a beach (Land/BeachFire, rules only), a torch lit at a fire (Land/Torches), the village's fire taken over the sea in a pot (CarryPlan), and who wakes the evening's fire.",
+     "level": 1,
+     "why": "A torch is lit at a fire and carried, and the story's villagers bring theirs over the sea in a pot, from hand to hand, which no film read does. But a crew can make no fire: the beach fire is a rule nothing reads yet, twenty seconds of any rubbing and then a whole fire, where a real one tells how it goes by its smoke, wants a breath, and is a deed for two. No player ever holds the village's fire. And a fire that is lit (home's of an evening, a torch, the story's first on the new shore) is out in one picture and whole in the next.",
+     "evidence": [
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1742",
+      "#1743",
+      "#1744",
+      "#1662",
+      "unity/Assets/Boat/Scripts/Land/BeachFire.cs"
      ],
      "checked": "read"
     }
@@ -1625,10 +1647,12 @@
      "name": "Making by hand",
      "what": "Everything made by the hands with no menu: the raft, a new mast, the woven sail (D7).",
      "level": 4,
-     "why": "Ahead of the crafting systems reviewed: no menu, no pause, and what is made changes how you play.",
+     "why": "Ahead of the crafting systems reviewed: no menu, no pause, and what is made changes how you play. One thing a castaway's hands would want first is missing: a fire (#1743).",
      "evidence": [
       "play-2026-12-16-architect-of-games-crafting-systems.md",
-      "play-2026-12-21-gdc-design-of-subnautica.md"
+      "play-2026-12-21-gdc-design-of-subnautica.md",
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1743"
      ],
      "checked": "read"
     },
@@ -1661,7 +1685,7 @@
      "name": "Working as a crew",
      "what": "Two places drive every boat; one alone can, two do better (D52).",
      "level": 2,
-     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone. Behind a yacht's crew too: nobody can jump ashore with a line while a mate holds her bow in, and nobody has looked at whether a mate up the mast sees more than the helm.",
+     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone. Behind a yacht's crew too: nobody can jump ashore with a line while a mate holds her bow in, and nobody has looked at whether a mate up the mast sees more than the helm. Nor does the crew take a turn at the village's fire, which crosses the sea in the villagers' hands alone (#1744).",
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
       "docs/design/adr/0052-crew-have-roles-not-stations.md",
@@ -1670,7 +1694,9 @@
       "#1664",
       "boats-2026-12-23-novak-leaving-the-boat-safe.md",
       "#1695",
-      "#1696"
+      "#1696",
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1744"
      ],
      "checked": "read"
     },
@@ -1706,10 +1732,12 @@
      "name": "Finding each other again",
      "what": "Friends parted ashore, at sea or by washing up on a beach, and what shows each where the other is.",
      "level": 1,
-     "why": "A mate on foot is drawn to 600 m and heard to 26 m, the horn stays with the boat, and the chart marks neither friend nor boat; a swimmer who is lost wakes about 3 km from where they went under, and the sail to them cannot be hurried. In Big Walk half of what a hand can hold is for finding each other.",
+     "why": "A mate on foot is drawn to 600 m and heard to 26 m, the horn stays with the boat, and the chart marks neither friend nor boat; a swimmer who is lost wakes about 3 km from where they went under, and the sail to them cannot be hurried. In Big Walk half of what a hand can hold is for finding each other. A fire rubbed alight on the beach to be found by is a rule nothing reads yet; real ones smoke most before they burn, so they are seen while they are being made (#1743).",
      "evidence": [
       "play-2026-12-23-big-walk-needing-each-other.md",
-      "#1662"
+      "#1662",
+      "fire-2026-12-24-fire-by-hand.md",
+      "#1743"
      ],
      "checked": "read"
     },
