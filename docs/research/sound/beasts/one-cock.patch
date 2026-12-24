@@ -1,0 +1,83 @@
+diff --git a/core/Tests.Sound/LivingHeardTests.cs b/core/Tests.Sound/LivingHeardTests.cs
+index c031c0e8..98d41672 100644
+--- a/core/Tests.Sound/LivingHeardTests.cs
++++ b/core/Tests.Sound/LivingHeardTests.cs
+@@ -16,6 +16,7 @@ public class LivingHeardTests
+         public float Reach => 30f;
+         public float Hour { get; set; } = 9f;
+         public float RainWithin { get; set; } = float.PositiveInfinity;
++        public bool OwnBeasts { get; set; }
+         public readonly List<LivingThing> things = new();
+         public readonly List<LivingSoul> souls = new();
+         public IReadOnlyList<LivingThing> Things => things;
+@@ -105,6 +106,9 @@ public class LivingHeardTests
+         var far = crows.Where(s => s.who == LivingHeard.Beasts + 6).ToArray();
+         Assert.Greater(far.Length, 2);
+         foreach (var answer in far) Assert.IsTrue(crows.Any(c => c.who == LivingHeard.Beasts && answer.when - c.when is > 2.0 and < 4.0), "an answer comes after a call");
++        yard.OwnBeasts = true;
++        CollectionAssert.IsEmpty(Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip is "cock" or "hens" or "dog"), "where the animals themselves are heard, no other cock");
++        yard.OwnBeasts = false;
+         yard.Hour = 13f;
+         Assert.IsEmpty(Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip == "cock"));
+     }
+diff --git a/unity/Assets/Boat/Scripts/City/Game/LivingCity.cs b/unity/Assets/Boat/Scripts/City/Game/LivingCity.cs
+index 6d07a4ad..2dc07d9c 100644
+--- a/unity/Assets/Boat/Scripts/City/Game/LivingCity.cs
++++ b/unity/Assets/Boat/Scripts/City/Game/LivingCity.cs
+@@ -25,6 +25,7 @@ public sealed class LivingCity : ILivingPlace
+     public float Reach { get; }
+     public float Hour { get; set; }
+     public float RainWithin { get; set; } = float.PositiveInfinity;
++    public bool OwnBeasts => false;
+     public IReadOnlyList<LivingThing> Things => things;
+     public IReadOnlyList<CrowdFigure> Seen => seen;
+     public IReadOnlyList<Person> Workers => crowd.folk.people.FindAll(p => p.work != null);
+diff --git a/unity/Assets/Boat/Scripts/City/Game/LivingVillage.cs b/unity/Assets/Boat/Scripts/City/Game/LivingVillage.cs
+index d86338bb..18af70e4 100644
+--- a/unity/Assets/Boat/Scripts/City/Game/LivingVillage.cs
++++ b/unity/Assets/Boat/Scripts/City/Game/LivingVillage.cs
+@@ -20,6 +20,7 @@ public sealed class LivingVillage : ILivingPlace
+     public float Reach { get; }
+     public float Hour => village.HourAt(Seconds);
+     public float RainWithin => rainWithin?.Invoke(Hour) ?? float.PositiveInfinity;
++    public bool OwnBeasts => VillageAnimals.On && village is HomeVillageAlive;
+     public IReadOnlyList<LivingThing> Things => things;
+     public IReadOnlyList<LiveNow> Now => now;
+ 
+diff --git a/unity/Assets/Boat/Scripts/Sound/LivingHeard.cs b/unity/Assets/Boat/Scripts/Sound/LivingHeard.cs
+index bf4e8781..11a32bea 100644
+--- a/unity/Assets/Boat/Scripts/Sound/LivingHeard.cs
++++ b/unity/Assets/Boat/Scripts/Sound/LivingHeard.cs
+@@ -201,12 +201,15 @@ public sealed class LivingHeard
+             return place.Middle + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * metres;
+         }
+         void One(LivingRow r, int k, Vector3 at) => Strokes(place, r, Beasts + k, at, ear, hour, false, default, from, to, into);
+-        One(cocks, 0, Off(0, place.Reach * 0.7f));
+         One(geckos, 2, Off(2, place.Reach * 0.4f));
+-        One(hens, 3, Off(3, place.Reach * 0.55f));
+-        One(dogs, 4, Off(4, place.Reach * 0.9f));
+-        Answers(cocks, 0, 6, Off(6, place.Reach * 1.9f), 2.3);
+-        Answers(dogs, 4, 7, Off(4, place.Reach * 0.9f + 230f), 2.9);
++        if (!place.OwnBeasts)
++        {
++            One(cocks, 0, Off(0, place.Reach * 0.7f));
++            One(hens, 3, Off(3, place.Reach * 0.55f));
++            One(dogs, 4, Off(4, place.Reach * 0.9f));
++            Answers(cocks, 0, 6, Off(6, place.Reach * 1.9f), 2.3);
++            Answers(dogs, 4, 7, Off(4, place.Reach * 0.9f + 230f), 2.9);
++        }
+         for (int i = first; i < into.Count; i++)
+         {
+             var one = into[i];
+diff --git a/unity/Assets/Boat/Scripts/World/Living.cs b/unity/Assets/Boat/Scripts/World/Living.cs
+index 38aedbc4..e15cdaf6 100644
+--- a/unity/Assets/Boat/Scripts/World/Living.cs
++++ b/unity/Assets/Boat/Scripts/World/Living.cs
+@@ -35,6 +35,7 @@ public interface ILivingPlace
+     float Reach { get; }
+     float Hour { get; }
+     float RainWithin { get; }
++    bool OwnBeasts { get; }
+     IReadOnlyList<LivingThing> Things { get; }
+     void Near(Vector3 ear, float metres, List<LivingSoul> into);
+     IReadOnlyList<HumLine> Murmurs(int count);
