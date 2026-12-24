@@ -116,27 +116,28 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `SongInPlay.Update` | the village's fire while they sing; a quay at dusk | 0.5 ms |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
 
-The start is where it costs most. Worked out without Unity on a busy four-core cloud machine, on the worker threads, develop's beside it:
+The start is where it costs most. Worked out without Unity on a four-core cloud machine with nothing beside it, on the worker threads, and the same with every switch off:
 
-| What | Seconds, all new | Seconds, develop | Megabytes held, all new and develop |
+| What | Seconds, all new | Seconds, all off | Megabytes held, all new and all off |
 |---|---|---|---|
-| Home made | 31 (56 of one core) | 7 (11) | 308, 216 |
-| The jungle island made | 4.8 (8) | 0.9 (1) | 113, 69 |
-| The island of dinosaurs made, when near, and every beast's shape once | 14.3 (26) | not there | 290 |
+| Home made | 19 (56 of one core) | 5 (12) | 321, 216 |
+| The jungle island made | 3.8 (13) | 0.9 (2) | 118, 69 |
+| The island of dinosaurs made, when near, and every beast's shape once | 9.8 (32) | not there | 305 |
 | The Evening Door read, at the start | 0.3 | none | 33 |
-| The Evening Door made, when near | 0.8 | none | 60 |
-| The ship laid out and her sails painted | 1.3 | none | 26 |
+| The Evening Door made, when near | 0.7 | none | 60 |
+| The ship laid out and her sails painted | 1.2 | none | 26 |
 | The raft dressed | 0.7 | none | 1 |
 
-Home's 24 seconds more are the broken rock alone: some 15 in working out the ground with its hole, 8 in the first chunks. The made village, home's planted hill and the trodden ground add
+Home's 14 seconds more are the broken rock alone, two thirds of them in working out the ground with its hole, the rest in the first chunks. The made village, home's planted hill and the trodden ground add
 nothing to be seen beside it. The dinosaurs' island is the dearest to raise by far: sail in on it and say whether it stands before one is near. If the
 game waits for home at the start, that is the first number to bring down, or to keep in a file as the Door's rock is.
 
 The rock, the ship, her slip, the near isle's village, the islands' homes, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
 frames. One piece of work can still be longer than that by itself. If islands come in too slowly, `FrameShare.BudgetMs` is the number.
 
-What is off costs nothing: the light through leaves, the whale and the trodden ground are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing switched on the
-sea's, trees' and grass's shaders are develop's to the instruction and the land's has 83 of 22,800 more. If develop's frame and this one's differ with nothing on, look elsewhere first.
+What is off costs nothing: the light through leaves, the whale, the trodden ground and the wet walls are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing
+switched on, counted in instructions beside develop of 2026-12-23, 16:36: the sea 19,889 and the broken rock 7,752 are the same, the land 22,730 for 25,473, the grass 13,585 for 13,788, the trees
+2,323 for 2,528. The three are less because develop still compiles the trodden ground in for everybody. If develop's frame and this one's differ with nothing on, look elsewhere first.
 
 ## Two players
 
@@ -163,7 +164,8 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 3. "The morning after": walk from the spring to the dock. Nothing in the air, nothing through anything; walk in and out of what stands. Raise a hand to Sugon.
 4. Watch for a hitch the day before it strikes, when the village's houses are drawn anew. Read the cost lines before and after.
 5. Save in the signs, in the storm and after, and load each. A friend who joins the morning after sees the same ruin.
-6. Known: the dock's open deck still holds a body on its old planks.
+6. Known: the dock's open deck still holds a body on its old planks. Before THIS storm nobody beats the gong, weights a roof or bars a door, as they do before every other (`-storm-in 720`): two makers drew that
+   evening each in their own way, and the newer one stands. Whether the two become one evening is for the user to say.
 
 ## In the branch, but nothing to look at yet
 
@@ -171,7 +173,16 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
   60 numbers, not 48: two machines need the same build.
 - The puddles' mirror (`Hidden/Boat/Wet Mirror`) has a shader and no renderer feature yet: puddles shine and do not show the houses.
 - The great storm's hour (`-song-in-pieces`): once a crew has the lines that say where to sail and has stood at the Evening Door, or has the whole song and has been home with it, the storm is given to the
-  weather that night. No round of two hours gets there. The village's ruin and the last voyage are rules only: after that storm the village stands as it was.
+  weather that night. No round of two hours gets there. With `-storm-over-home` the village is then broken as above, and with `-everybody-aboard` the voyage begins of itself once it is past: the Debug page's rows show each by itself.
 - The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
-- The two switches above and `-deck-voice` are not in `-all-new`, so its line in the log does not claim them.
+- Those two switches are not in `-all-new`, so its line in the log does not claim them.
+
+## Left out, and why
+
+- **Somebody always knows a shore, the ship on the slip, the sea and the sky's last look** (`feature/second-evenings-in-play`, the ship on the slip, `look/1518-sea-and-sky-last`): they stand on
+  `stack/1223-story-on-play`, which the PC checks first. They join once that is in develop.
+- **The tools for browser first** (`feature/browser-first-held`, `feature/browser-first-kit`): they join without a clash, but hold each module to the share of its plain code that runs in a browser, and this
+  stack's new files lower it in eighteen modules (the asks' trade from 100 to 32 in a hundred, the city from 9.4 to 7.1). Their rule leaves writing a number down to the curator.
+- **The stilt people's places on the ordinary islands** (four in five worlds): their floors stand up to five metres up with no deck a body can stand on. Their maker's to mend.
+- **The sounds by ear** (`-ears`, several branches): nobody has asked for them here yet.
