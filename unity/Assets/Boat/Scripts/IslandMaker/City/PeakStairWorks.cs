@@ -34,6 +34,7 @@ public static class PeakStairWorks
             var r = New(name);
             draw(r, new Grown(r) { at = -at }, at);
             for (int i = 0; i < r.near.Count; i++) r.near[i] = r.near[i].Moved(Quaternion.identity, -at, -1);
+            for (int i = 0; i < r.glows.Count; i++) r.glows[i] = r.glows[i].Moved(Quaternion.identity, -at, -1);
             all.Add((r, at, 0f));
         }
         void Again(string name, Vector3 at, float turn, Action<KitRecipe, Grown> draw)

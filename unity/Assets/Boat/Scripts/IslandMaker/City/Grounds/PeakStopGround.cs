@@ -11,7 +11,7 @@ public sealed class PeakStopGround : ITestGround
     static MadePlace Made(PeakStop s) => new(s.key, s.Settlement, () => new PeakStopGround(s), PeakHangingGround.Places[0].kit)
     {
         folk = s.Folk, people = () => s.People, dress = PersonDress.Coat, begins = s.begins, meets = s.run < 0 ? _ => true : look => look is not (WayUpLooks.Needle or WayUpLooks.Fern or WayUpLooks.FernPale or WayUpLooks.Beard), quay = s.quay, eyes = s.eyes, standsOn = PeakHanging.Key, further = s.run < 0 ? (PeakStops.StairKey, () => HandStairs()) : null, sheer = s.run >= 0,
-        glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 1.7f), new(CityLooks.Ember, 0.1f, burns: true) },
+        glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 3.2f), new(CityLooks.Ember, 0.1f, burns: true) },
     };
 
     static readonly System.Lazy<int> handed = new(() =>

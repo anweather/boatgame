@@ -381,7 +381,7 @@ public sealed class TownInWorld : MonoBehaviour
         float hour = theSky.Here ? theSky.Hour : 12f;
         var burns = TownHours.At(hour);
         laid.At((int)TownHours.FolkAt(hour));
-        CanopyLight.Burn(burns.lamps, burns.small, Daylight() * burns.windows, burns.bounce);
+        CanopyLight.Burn(wayUp == null ? burns.lamps : wayUp.Burns(burns.lamps), burns.small, Daylight() * burns.windows, burns.bounce);
         if (wayUp == null || !wayUp.Elsewhere) laid.Lit(at, burns.fire, burns.lamp);
     }
 

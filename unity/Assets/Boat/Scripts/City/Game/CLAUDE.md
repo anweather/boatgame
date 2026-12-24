@@ -198,6 +198,7 @@ whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or 
   machine's basket: `Shared.Rides`, asked by `NetSailor`.
 - **The mountain is cut for them:** `PeakSeats.Made` is the ground with the shelves and the stair in it, `PeakMountain.Height` the isle's, sunk under every place that has a finer one.
 - **Out of the cloud is one moment** (`WayUpAir`: `Opens`, `Light`, `Wind`, `Ghost`): sun, far sight and the wind's sound at `OutAt`, together; it drives `Sky.overTheClouds` and `Sounds.Stillness`, and `Peak/CloudGhostShown` draws one's shadow on the cloud (`CloudGhost`).
+- **The lamps burn by the grey** (`WayUpAir.Lamps`, asked by `TownInWorld.Light` through `WayUpInPlay.Burns`), and `Peak/LampsInTheGrey` hangs a soft round about each.
 - **`Peak/WayUpHeard`**: the brake hand and the answer, the harbour's bell from below, the goat.
 - **The rock beside the stair** (`PeakStairRock`) stands before the ground: after a change to `PeakStair.Cut`, `PeakStairMetTests` says whether the ground has swallowed it.
 - **Prove a change:** `BasketRideTests`, `PeakPitchesTests`, `PeakStopsTests`, `PeakStairMetTests`, `WayUpAirTests`. The page: `docs/design/studies/411-the-way-up-in-the-game/README.md`.

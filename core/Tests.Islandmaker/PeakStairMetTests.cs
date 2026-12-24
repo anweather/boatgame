@@ -41,6 +41,21 @@ public class PeakStairMetTests
         Assert.AreEqual(100, PeakStairMet.LampsEvery / PeakStairWorks.Riser, 0.5f);
     }
 
+    [Test]
+    public void EveryLampShinesWhereItHangs()
+    {
+        foreach (var stop in PeakStops.Everywhere)
+        {
+            var pieces = stop.Settlement().pieces.Where(p => p.recipe.type.StartsWith("a lamp")).ToArray();
+            foreach (var (recipe, _, _) in pieces)
+            {
+                Assert.IsNotEmpty(recipe.glows, stop.key);
+                foreach (var g in recipe.glows) Assert.Less(recipe.near.Where(n => n.look == CityLooks.OiledLamp).Min(n => (n.at - g.at).magnitude), 0.1f, $"{recipe.type} in {stop.key} shines at {g.at}");
+            }
+        }
+        Assert.GreaterOrEqual(Squares.Sum(s => s.Settlement().pieces.Count(p => p.recipe.type.StartsWith("a lamp"))), 70);
+    }
+
     [TestCase("the goat that will not move")]
     [TestCase("the step that has gone")]
     [TestCase("the brow over the first dry steps")]

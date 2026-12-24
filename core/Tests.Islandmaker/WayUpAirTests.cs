@@ -96,4 +96,27 @@ public class WayUpAirTests
         Assert.Greater(toward.z, 0f, "away from the sun");
         Assert.AreEqual(CloudGhost.LowestLook, Mathf.Asin(toward.y) * Mathf.Rad2Deg, 0.01f, "where somebody who stands in a basket sees it");
     }
+
+    [Test]
+    public void TheLampsBurnByTheGreyAndAreOutInTheSun()
+    {
+        Assert.AreEqual(1f, WayUpAir.Lamps(2f, Base), 0.01f, "in the rain at the harbour");
+        Assert.AreEqual(TownHours.At(19f).lamps, WayUpAir.Lamps(1390f, Base), 0.01f, "as at night in the thick of it");
+        Assert.AreEqual(0f, WayUpAir.Lamps(Out + 30f, Base), 0.01f);
+        float harbour = WayUpAir.Soft(WayUpAir.Sees(2f, Base, 0f)), landing = WayUpAir.Soft(WayUpAir.Sees(1390f, Base, 0f));
+        Assert.That(harbour, Is.InRange(0.1f, 0.4f));
+        Assert.Greater(landing, 0.8f);
+        Assert.AreEqual(0f, WayUpAir.Soft(WayUpAir.Clear));
+    }
+
+    [Test]
+    public void EveryLampOutdoorsHasItsRoundAndNoWindow()
+    {
+        var lamps = new System.Collections.Generic.List<CanopyLamp> { new CanopyLamp(new Vector3(1f, 2f, 3f), 5f, new Vector3(2f, 1f, 0.5f)), new CanopyLamp(Vector3.zero, 5f, Vector3.one, 4, CanopyLampKind.Small), new CanopyLamp(Vector3.zero, 5f, Vector3.one, 4, CanopyLampKind.Window), new CanopyLamp(new Vector3(4f, 0f, 0f), 5f, Vector3.one) };
+        var (vertices, corners, colours, triangles) = LampRounds.Of(lamps);
+        Assert.AreEqual((8, 8, 8, 12), (vertices.Length, corners.Length, colours.Length, triangles.Length));
+        Assert.AreEqual(new Vector3(1f, 2f, 3f), vertices[3]);
+        Assert.AreEqual((1f, 0.5f), (colours[0].r, colours[0].g));
+        Assert.AreEqual(7, System.Linq.Enumerable.Max(triangles));
+    }
 }

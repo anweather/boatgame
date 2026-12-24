@@ -36,6 +36,7 @@ For two: the same folder on both machines, one hosts, the other joins (both need
 |---|---|---|
 | 1 | Stand on the quay | Rain, lamps, ten houses, eleven people. Is there a gap where the harbour's fine ground meets the mountain's coarse one? On the stair, white slits in the ground? Two of the bench's pictures have one (the step that has gone, the net). I followed the line of sight through the one by the net on the ground itself, and it is closed there from 3.5 m on; so I take the slits for the bench's way of drawing sheer ground. If you see one in the game, I was wrong |
 | 2 | Walk east to the basket, step in from the landward side, look at the lever on your right, close a hand | A bar shuts behind you. Water runs into the barrel far above, two or three seconds |
+| 2b | On the stair in the grey, look from one lamp up to the next | A soft spot in the grey, no edge; at the lamp a warm yard of wet rock |
 | 3 | Open the hand | It runs up, 7 m a second. No shake in your view; you can walk about in it |
 | 4 | Close both hands half way | It stops and hangs. Open: it goes on |
 | 5 | Watch the other rope | The barrel comes down past you, 5 m off |
@@ -78,6 +79,10 @@ So about eight minutes from quay to town, if one never stops.
 
 **Beside one is rock now**, for more than half of the way: the mountain's beds, wet and dark, moss on the ledges, a rope on iron pins, small falls that run over the steps. Every hundred steps a lamp, in a niche of stones or on a post.
 
+![](a-lamp-in-the-rock.jpg)
+
+**The lamps burn by the grey, not by the hour:** in the thick of it as at night, in the sun not at all. They lit nothing before for two reasons, both mine and both put right: by day a town's lamps burn at a quarter, and on the stair the light hung somewhere other than its lamp. Round each lamp the game also draws a soft light in the mist, so that the next one is a spot and not a pane; **the bench does not draw that one, so nobody has seen it.** If it is too much: `_Much` and `_Wide` in `LampInTheGrey.shader`.
+
 Five things to come upon:
 
 | Height | |
@@ -118,4 +123,4 @@ With the switch off nothing of this is read, made or asked in a frame. **One thi
 ## Where it is
 
 Rules: `IslandMaker/CloudPeak/` (`CloudPeakLift`, `BasketRide`, `PeakPitches`, `WayUpAir`). Ground: `City/Grounds/PeakSeats`, `PeakStair`, `PeakStairMet`, `PeakStopGround`. What stands there: `City/PeakStopWorks`, `PeakLandingWorks`, `PeakStairWorks`, `PeakStairRock`, and the way up's own harbour (`WayUpHarbour`, taken from `feature/one-mountain`).
-In play: `City/Game/Peak/WayUpInPlay`, `BasketsInPlay`, `WayUpHeard`, `CloudGhostShown`. Tests: `BasketRideTests` (two machines), `PeakPitchesTests`, `PeakStopsTests`, `PeakStairMetTests`, `WayUpAirTests`. The film: `tools/peak-bench/ride.mjs`, then `film.mjs`. Sixteen eyes: `views.json`, `node tools/kit-bench/scenes.mjs`.
+In play: `City/Game/Peak/WayUpInPlay`, `BasketsInPlay`, `WayUpHeard`, `CloudGhostShown`, `LampsInTheGrey`. Tests: `BasketRideTests` (two machines), `PeakPitchesTests`, `PeakStopsTests`, `PeakStairMetTests`, `WayUpAirTests`. The film: `tools/peak-bench/ride.mjs`, then `film.mjs`. Sixteen eyes: `views.json`, `node tools/kit-bench/scenes.mjs`.
