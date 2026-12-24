@@ -42,7 +42,7 @@ public sealed partial class TheVoyage
         laden = true;
     }
 
-    bool PeakLiesOnTheWay => aside == CitiesAside.OnTheWay && boat == AskBoat.Ship && peakCalls == 0 && ThreeSites.Turn(at, places.peak.at, homeIsle.centre) < ThreeNumbers.PeakByTheWay;
+    bool PeakLiesOnTheWay => aside == CitiesAside.OnTheWay && boat == AskBoat.Ship && peakCalls == 0 && ThreeSites.Turn(at, places.peak.at, homeIsle.centre) < Mathf.Max(ThreeNumbers.PeakByTheWay, places.peak.way + 0.05f);
 
     void TheHollowByTheWay()
     {

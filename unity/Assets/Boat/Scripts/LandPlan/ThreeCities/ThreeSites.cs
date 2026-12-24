@@ -1,4 +1,4 @@
-// Where the three cities nobody has seen stand in a world (D67, proposed; -three-cities near or far, off): one of each in every world, worked out from the seed's own islands and moving none of them. The peak takes the place of one big ordinary island by the way home from a far city, as far from home as the setting says, or stands in empty sea when no such island will do; the hollow has an island of its own beside the way between home and the city that builds ships; the deep a drowned bank with no land near, under the way to the Evening Door and outside its quiet water. A rule that cannot be held whole is loosened one step at a time, in the order of ThreeEased, and the site says which step it took. A pure sum of what it is handed (ThreeWorld), in the browser's subset.
+// Where the three cities nobody has seen stand in a world (D67, proposed; -three-cities near or far, off): one of each in every world, worked out from the seed's own islands and moving none of them. The peak takes the place of one big ordinary island by the way home from a far city the song sends every crew to, as far from home as the setting says, or stands in empty sea when no such island will do; the hollow has an island of its own beside the way between home and the city that builds ships; the deep a drowned bank with no land near, under the way to the Evening Door and outside its quiet water. A rule that cannot be held whole is loosened one step at a time, in the order of ThreeEased, and the site says which step it took. A pure sum of what it is handed (ThreeWorld), in the browser's subset.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,6 +7,7 @@ public enum ThreeEased
     None,
     EmptySea,
     LongerWay,
+    AnotherCity,
     AnyDistance,
     WiderAside,
     TighterWater,
@@ -59,13 +60,13 @@ public sealed class ThreeSites
 
     public static Vector2 Toward(float bearing) => new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
 
-    int BestCity(Vector2 at, out float turn)
+    int BestCity(Vector2 at, bool anyCity, out float turn)
     {
         int nearest = NearestCity(), best = -1;
         turn = float.PositiveInfinity;
         for (int c = 0; c < world.cities.Count; c++)
         {
-            if (c == nearest) continue;
+            if (c == nearest || !anyCity && !world.called.Contains(c)) continue;
             float t = Turn(world.cities[c], at, Home);
             if (t >= turn) continue;
             turn = t;
@@ -107,7 +108,8 @@ public sealed class ThreeSites
     {
         float home = ThreeNumbers.PeakNearFrom, edge = World.Half + World.NorthSouth;
         return OnAnIsle(ThreeNumbers.PeakByTheWay) ?? InEmptySea(ThreeNumbers.PeakByTheWay, From, To, ThreeEased.EmptySea)
-            ?? InEmptySea(ThreeNumbers.PeakLongerWay, From, To, ThreeEased.LongerWay) ?? InEmptySea(ThreeNumbers.PeakLongerWay, home, edge, ThreeEased.AnyDistance)
+            ?? InEmptySea(ThreeNumbers.PeakLongerWay, From, To, ThreeEased.LongerWay) ?? InEmptySea(ThreeNumbers.PeakLongerWay, From, To, ThreeEased.AnotherCity)
+            ?? InEmptySea(ThreeNumbers.PeakLongerWay, home, edge, ThreeEased.AnyDistance)
             ?? new ThreeSite { eased = ThreeEased.Nowhere };
     }
 
@@ -118,7 +120,7 @@ public sealed class ThreeSites
         foreach (var i in world.isles)
         {
             if (!i.big || !i.ordinary) continue;
-            int by = BestCity(i.at, out float turn);
+            int by = BestCity(i.at, false, out float turn);
             float worth = PeakWorth(i.at, turn);
             if (by < 0 || turn >= mostTurn || worth >= least || !PeakMayStand(i.at, i.key, From, To)) continue;
             least = worth;
@@ -135,7 +137,7 @@ public sealed class ThreeSites
             for (float x = World.West; x < World.East; x += ThreeNumbers.PeakStep)
             {
                 var at = new Vector2(x, z);
-                int by = BestCity(at, out float turn);
+                int by = BestCity(at, eased >= ThreeEased.AnotherCity, out float turn);
                 float worth = PeakWorth(at, turn);
                 if (by < 0 || turn >= mostTurn || worth >= least || !PeakMayStand(at, -1, from, to)) continue;
                 least = worth;

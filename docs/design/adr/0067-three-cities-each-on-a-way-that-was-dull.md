@@ -2,6 +2,7 @@
 
 **Status:** Proposed (the curator's brief 323; the user has asked for the three cities, 2026-12-24, and has not yet said where they stand).
 Nothing of it is in the game. The study, its chart and its tables: `../studies/three-cities-in-the-voyage.md`.
+The rule for their places is built and off (`-three-cities near` or `far`): `../studies/three-cities-have-a-place/README.md`.
 
 - **Decision:**
   - **One of each in every world,** beside the five great cities and never one of them: no line of the song, no singer, no ship's yard.

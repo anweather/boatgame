@@ -3348,6 +3348,7 @@ and the sailing word follows once in brackets.
 : Three cities in every world beside the five great cities, and none of the song's: above the clouds, inside a mountain, under the sea.
   Each has a **first proof**: the one small thing a hand can hold that turns what somebody said into a place. A **drowned bank** is a reef whose top never
   comes near the air; the deep stands on one.
+  Where the peak stands has two settings: **near**, some 53 km from home, and **far**, some 112 km (`studies/three-cities-have-a-place/`).
 - **Tomorrow's kite:** the small kite the peak gives. Held in a hand it stands in the wind that will blow there one day later.
 - **Water gate:** the hollow's easy way in, a channel with a bend that shows only from inside.
 - **Given back:** what the sea has taken from this crew, tied to the anchor's line in the morning with a bow. Nobody is seen doing it.

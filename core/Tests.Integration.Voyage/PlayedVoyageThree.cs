@@ -62,7 +62,7 @@ public sealed partial class PlayedVoyage
 
     bool HomeByThePeak(List<Vector2> way, int city)
     {
-        bool passes = Unseen("the peak") && ThreeSites.Turn(sea.cities.Find(c => c.place == city).centre, three.peak.at, World.HomeCentre) < ThreeNumbers.PeakByTheWay;
+        bool passes = Unseen("the peak") && ThreeSites.Turn(sea.cities.Find(c => c.place == city).centre, three.peak.at, World.HomeCentre) < Mathf.Max(ThreeNumbers.PeakByTheWay, three.peak.way + 0.05f);
         return passes ? SailsBy(way, AskBoat.Ship, "home with a guest", "the peak", three.peak, ThePeak) : Sails(way, AskBoat.Ship, "home with a guest");
     }
 

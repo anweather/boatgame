@@ -124,6 +124,7 @@ Brief 319 is still making the bell as a toy. Its rules are written and tested, i
 
 ## Where it is
 
+- Since then the rule is the game's own, off, with a near and a far setting: [the three cities have a place](three-cities-have-a-place/README.md). The voyage is played by it now; the tables above are by this page's first rule.
 - The proposal: [D67](../adr/0067-three-cities-each-on-a-way-that-was-dull.md). The words: the glossary's last entry.
 - The rule for the places: `core/Islands/Voyage/ThreePlaces.cs`. The visits: `TheVoyageAside.cs`. Held by `core/Tests.Integration.Islands/ThreePlacesTests.cs`.
 - The chart and the numbers: `dotnet run --project core/Islands -c Release -- three-cities where chart.svg 6`; one voyage: `three-cities play <world> way`, `chapter` or `none`; the dawns: `three-cities dawns <world>`.

@@ -11,6 +11,8 @@ public static class ThreeRun
         var w = new ThreeWorld { seed = seed, yard = new Vector2(4000f, 18000f), buildsShips = true };
         w.cities.Add(w.yard);
         for (int c = 1; c < 5; c++) w.cities.Add(new Vector2(World.West + (c + Seeded.Unit(seed, c, 1)) * 48000f, (Seeded.Unit(seed, c, 2) - 0.5f) * 80000f));
+        w.called.Add(1 + seed);
+        w.called.Add(2);
         w.kept.Add(new Vector3(0f, 300f, 1600f));
         for (int i = 0; i < 120; i++)
             w.isles.Add(new ThreeIsle { key = i, at = new Vector2(World.West + Seeded.Unit(seed, i, 3) * World.Around, World.South + Seeded.Unit(seed, i, 4) * World.NorthSouth), reach = 200f + 2000f * Seeded.Unit(seed, i, 5), big = i % 3 == 0, ordinary = i % 7 != 0 });

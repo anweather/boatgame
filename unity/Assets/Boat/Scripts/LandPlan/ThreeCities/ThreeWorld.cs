@@ -1,4 +1,4 @@
-// What a world hands the rule that finds the three cities a place (ThreeSites): its islands as circles, its great cities, the one that builds ships, what is kept clear for the places made by hand, the trade ships' lanes as points along them, and whether a place lies in the stormy seas. Whoever knows the islands' maker fills it; the rule changes none of it.
+// What a world hands the rule that finds the three cities a place (ThreeSites): its islands as circles, its great cities, which of them the old song sends every crew to, the one that builds ships, what is kept clear for the places made by hand, the trade ships' lanes as points along them, and whether a place lies in the stormy seas. Whoever knows the islands' maker fills it; the rule changes none of it.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +15,7 @@ public sealed class ThreeWorld
     public int seed;
     public List<ThreeIsle> isles = new List<ThreeIsle>();
     public List<Vector2> cities = new List<Vector2>();
+    public List<int> called = new List<int>();
     public Vector2 yard;
     public bool buildsShips;
     public List<Vector3> kept = new List<Vector3>();

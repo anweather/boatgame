@@ -25,7 +25,7 @@ public class ThreeCitiesTests
             Assert.That(World.Distance(home, t.peak.at), Is.InRange(t.From, t.To), where);
             Assert.Greater(EveningDoorPlace.Off(t.peak.at), Reach.TallSeenTo, where + ": never drawn from the Door");
             Assert.AreEqual(!far, ThreeCities.Curve.Degrees(ThreeNumbers.PeakTop, World.Distance(home, t.peak.at), 1.7f) > 0f, where + ": over the sea's edge from home's beach");
-            Assert.LessOrEqual(t.peak.way, t.peak.eased == ThreeEased.LongerWay ? ThreeNumbers.PeakLongerWay : ThreeNumbers.PeakByTheWay, where);
+            Assert.LessOrEqual(t.peak.way, t.peak.eased is ThreeEased.LongerWay or ThreeEased.AnotherCity ? ThreeNumbers.PeakLongerWay : ThreeNumbers.PeakByTheWay, where);
             Assert.GreaterOrEqual(world.Shore(t.peak.at, t.peak.insteadOf), ThreeNumbers.PeakReach + ThreeNumbers.Apart, where);
             Assert.GreaterOrEqual(world.Lane(t.peak.at), ThreeNumbers.PeakReach + ThreeNumbers.OffALane, where);
             if (t.peak.insteadOf >= 0)
@@ -34,6 +34,7 @@ public class ThreeCitiesTests
                 Assert.IsTrue(ThreeCities.Ordinary(gives, sites), where);
                 Assert.IsFalse(sites.cityKeys.Contains(gives.key) || gives.key == sites.dinosaurKey || gives.key == sites.giantKey, where);
             }
+            Assert.AreNotEqual(t.peak.eased == ThreeEased.AnotherCity, world.called.Contains(t.peak.by), where + ": by a city the song sends every crew to");
             Assert.Less(t.hollow.way, 1.25f, where + ": beside the way to the shipbuilders");
             Assert.GreaterOrEqual(world.Shore(t.hollow.at, -1), ThreeNumbers.HollowReach + ThreeNumbers.HollowClear, where);
             Assert.Greater(EveningDoorPlace.Off(t.deep.at) - t.deep.reach, EveningDoorPlace.Quiet, where);

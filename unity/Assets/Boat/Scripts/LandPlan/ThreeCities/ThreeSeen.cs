@@ -1,4 +1,4 @@
-// What a crew can see of the three cities before it has been there, as plain answers to "is it seen from here now?" (D67, proposed): the peak's foot, its top floating over the sea's edge, or by night a star too low that does not move; the thread of smoke over the hollow's hill; the lamps under a raft over the bank of the deep. The world is a ball, so the sea's edge hides what is far: how far off that edge is and how much is lost behind it is handed in by whoever knows the world's shape (ThreeCurve), and so are the air, the clouds and the wind (ThreeSky). No chance in it: the same place at the same moment always answers the same. In the browser's subset.
+// What a crew can see of the three cities before it has been there, as plain answers to "is it seen from here now?" (D67, proposed): the peak's foot, its top floating over the sea's edge, or by night a star too low that does not move; the thread of smoke over the hollow's hill; the lamps under a raft over the bank of the deep. The world is a ball, so the sea's edge hides what is far: how far off that edge is and how much is lost behind it is handed in by whoever knows the world's shape (ThreeCurve), and so are the air, the clouds and the wind (ThreeSky). What the game does not draw is not seen: the peak no farther than PeakDrawnTo. No chance in it: the same place at the same moment always answers the same. In the browser's subset.
 using UnityEngine;
 
 public enum PeakAs
@@ -41,6 +41,7 @@ public static class ThreeSeen
     public static PeakAs Peak(ThreeSite peak, Vector2 eye, float height, ThreeCurve curve, ThreeSky sky)
     {
         float away = World.Distance(eye, peak.at), hidden = curve.Hidden(away, height), left = AirLeaves(away, sky.air);
+        if (away > ThreeNumbers.PeakDrawnTo) return PeakAs.Nothing;
         bool clear = sky.cloudsHere < ThreeNumbers.FewClouds && (away < ThreeNumbers.NearUnderCloud || sky.cloudsHalfWay < ThreeNumbers.FewClouds) && sky.storm < ThreeNumbers.FewClouds;
         if (Dark(sky)) return clear && left >= ThreeNumbers.StarNoticed && ThreeNumbers.PeakTown > hidden ? PeakAs.Star : PeakAs.Nothing;
         if (sky.sunHigh < ThreeNumbers.SunIsUp) return PeakAs.Nothing;

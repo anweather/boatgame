@@ -1,4 +1,4 @@
-// The charts of where the three cities stand (ThreeSitesTool): a world a file, the near setting over the far one, each with every island, the great cities, the ways a crew sails anyway, the three places, and round each how far off it is seen: the peak's top over the sea's edge from a deck, in the clearest air at dawn and at noon; the smoke; the lamps.
+// The charts of where the three cities stand (ThreeSitesTool): a world a file, the near setting over the far one, each with every island, the great cities, the ways a crew sails anyway, the three places, and round each how far off it is seen: the peak as far as the game draws a tall island, and as far as the clearest air at dawn would show it; the smoke; the lamps.
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -15,7 +15,7 @@ public static class ThreeSitesChart
         Directory.CreateDirectory(folder);
         System.Threading.Tasks.Parallel.For(1, worlds + 1, seed =>
         {
-            var s = new StringBuilder(string.Format(CultureInfo.InvariantCulture, "<svg xmlns='http://www.w3.org/2000/svg' width='{0}' height='{1}' viewBox='0 0 {0} {1}' font-family='Georgia, serif' font-size='17'><rect width='100%' height='100%' fill='#f3ecdc'/>", Wide, 2f * High));
+            var s = new StringBuilder(string.Format(CultureInfo.InvariantCulture, "<svg xmlns='http://www.w3.org/2000/svg' width='{0}' height='{1}' viewBox='0 0 {0} {1}' font-family='Georgia, serif' font-size='21'><rect width='100%' height='100%' fill='#f3ecdc'/>", Wide, 2f * High));
             Panel(s, ThreeCities.Of(seed, false), 0f);
             Panel(s, ThreeCities.Of(seed, true), High);
             File.WriteAllText(Path.Combine(folder, $"world-{seed}.svg"), s.Append("</svg>").ToString());
@@ -48,8 +48,8 @@ public static class ThreeSitesChart
         }
         s.Append($"<svg x='0' y='{N(top)}' width='{N(Wide)}' height='{N(High)}' viewBox='0 {N(top)} {N(Wide)} {N(High)}'><rect x='8' y='{N(top + 8f)}' width='{N(Wide - 16f)}' height='{N(High - 16f)}' fill='#e6eeee' stroke='#8a8069'/>");
         Ring(EveningDoorPlace.Centre, EveningDoorPlace.Quiet, Door, "2 5", "#f6edcd");
-        Ring(t.peak.at, SeenAcross(ThreeNumbers.Noticed, Deck), Peak, "none", "#2c4a9a18");
-        Ring(t.peak.at, SeenAcross(ThreeNumbers.Noticed / ThreeNumbers.HighSunLeaves, Deck), Peak, "6 5");
+        Ring(t.peak.at, ThreeNumbers.PeakDrawnTo, Peak, "none", "#2c4a9a18");
+        Ring(t.peak.at, SeenAcross(ThreeNumbers.Noticed, Deck), Peak, "6 5");
         Ring(t.hollow.at, ThreeNumbers.SmokeSeenTo, Hollow, "none", "#a4471f1c");
         Ring(t.deep.at, ThreeNumbers.LampsRoam, Deep, "none", "#0c7f7930");
         foreach (var i in t.world.isles)
@@ -61,15 +61,15 @@ public static class ThreeSitesChart
         Line(t.hollow.at, home, Hollow, "2 6");
         Line(t.world.cities[t.peak.by], t.peak.at, Peak, "2 6");
         Line(t.peak.at, home, Peak, "2 6");
-        foreach (var c in t.world.cities) Mark(c, 6f, Ink, c == t.world.yard ? "the ship's city" : "", 10f, 22f);
-        Mark(home, 8f, Ink, "home", -12f, 26f, "end");
-        Mark(EveningDoorPlace.Centre, 7f, Door, "the Evening Door", 0f, 26f, "middle");
-        Mark(t.hollow.at, 8f, Hollow, "the hollow", 12f, -8f);
-        Mark(t.deep.at, 8f, Deep, "the deep", 0f, -14f, "middle");
+        foreach (var c in t.world.cities) Mark(c, 6f, Ink, c == t.world.yard ? "the ship's city" : "", -12f, -4f, "end");
+        Mark(home, 8f, Ink, "home", -10f, 28f, "end");
+        Mark(EveningDoorPlace.Centre, 7f, Door, "the Evening Door", 0f, -16f, "middle");
+        Mark(t.hollow.at, 8f, Hollow, "the hollow", 13f, -4f);
+        Mark(t.deep.at, 8f, Deep, "the deep", 0f, 38f, "middle");
         Mark(t.peak.at, 11f, Peak, "the peak", 0f, -18f, "middle");
         float away = World.Distance(home, t.peak.at);
-        s.Append($"<text x='28' y='{N(top + 40f)}' font-size='25' fill='{Ink}'>World {t.world.seed}, the peak {(t.far ? "far" : "near")}: {N(away / 1000f)} km from home{(t.far ? ", never seen from there" : $", {N(ThreeCities.Curve.Degrees(ThreeNumbers.PeakTop, away, 1.7f))} degrees over the sea's edge")}</text>");
+        s.Append($"<text x='28' y='{N(top + 40f)}' font-size='28' fill='{Ink}'>World {t.world.seed}, the peak {(t.far ? "far" : "near")}: {N(away / 1000f)} km from home{(t.far ? ", never seen from there" : $", {N(ThreeCities.Curve.Degrees(ThreeNumbers.PeakTop, away, 1.7f))} degrees over the sea's edge")}</text>");
         float bar = 20000f * scale, foot = top + High - 26f;
-        s.Append($"<line x1='28' y1='{N(foot)}' x2='{N(28f + bar)}' y2='{N(foot)}' stroke='{Ink}' stroke-width='2.5'/><text x='{N(36f + bar)}' y='{N(foot + 6f)}'>20 km</text><text x='{N(150f + bar)}' y='{N(foot + 6f)}' font-size='15'>Filled rings: how far off each is seen when the air is clearest, the peak at dawn; dashed: the peak at noon. Lines: ways the crew sails anyway; dotted: by the city.</text></svg>");
+        s.Append($"<line x1='28' y1='{N(foot)}' x2='{N(28f + bar)}' y2='{N(foot)}' stroke='{Ink}' stroke-width='2.5'/><text x='{N(36f + bar)}' y='{N(foot + 6f)}'>20 km</text><text x='{N(150f + bar)}' y='{N(foot + 6f)}' font-size='18'>Filled rings: how far off each is seen in clear air; dashed: the peak at dawn, were it drawn beyond 60 km. Lines: ways sailed anyway; dotted: by the city.</text></svg>");
     }
 }

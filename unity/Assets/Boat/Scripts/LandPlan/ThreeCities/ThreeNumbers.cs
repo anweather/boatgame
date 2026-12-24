@@ -1,7 +1,7 @@
 // The numbers of where the three cities stand (D67, proposed; the peak, the hollow, the deep) and of what is seen and heard of them before anybody has been there: metres, unless a name says otherwise. Two settings for the peak alone, by one word: near, some 53 km from home, so that its top floats over home's beach on a clear dawn; far, some 112 km, so that no beach at home ever has it. Plain numbers, in the browser's subset (docs/work/one-set-of-rules.md).
 public static class ThreeNumbers
 {
-    public const float PeakTop = 2600f, PeakTown = 2250f, PeakFoot = 1200f, PeakReach = 2850f;
+    public const float PeakTop = 2600f, PeakTown = 2250f, PeakFoot = 1200f, PeakReach = 2850f, PeakDrawnTo = 60000f;
     public const float PeakNearAbout = 53000f, PeakNearFrom = 30000f, PeakNearTo = 60000f;
     public const float PeakFarAbout = 112000f, PeakFarFrom = 105000f, PeakFarTo = 120000f;
     public const float PeakByTheWay = 1.35f, PeakLongerWay = 1.8f, PeakOffTheDoor = 60000f, PeakOffACity = 12000f, PeakOffTheIce = 24000f, PeakOffTheSand = 15000f;

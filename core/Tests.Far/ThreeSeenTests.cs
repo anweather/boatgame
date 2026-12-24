@@ -34,6 +34,13 @@ public class ThreeSeenTests
     }
 
     [Test]
+    public void WhatIsNotDrawnIsNotSeen()
+    {
+        Assert.AreEqual(Reach.TallSeenTo, ThreeNumbers.PeakDrawnTo, "as far as the game draws a tall island");
+        Assert.AreEqual(PeakAs.Nothing, ThreeSeen.Peak(At(61000f), Vector2.zero, Beach, Ball, new ThreeSky { hour = 6.3f, sunHigh = 3f }));
+    }
+
+    [Test]
     public void TheSmokeStandsOnAStillDayOnly()
     {
         Assert.IsTrue(ThreeSeen.Smoke(At(4000f), Vector2.zero, Beach, Ball, new ThreeSky()));

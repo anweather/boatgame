@@ -11,6 +11,7 @@ public class ThreeSitesTests
         var w = new ThreeWorld { seed = 1, yard = new Vector2(0f, 20000f), buildsShips = true };
         w.cities.Add(w.yard);
         w.cities.Add(new Vector2(-75000f, 0f));
+        w.called.Add(1);
         w.kept.Add(new Vector3(0f, 300f, 1600f));
         foreach (var k in EveningDoorPlace.Kept) w.kept.Add(k);
         return w;
@@ -57,10 +58,28 @@ public class ThreeSitesTests
     }
 
     [Test]
+    public void ByACityTheSongSendsEverybodyToAndByAnotherOnlyWhenThatCannotBe()
+    {
+        var w = Small();
+        w.cities.Add(new Vector2(-60000f, -45000f));
+        w.isles.Add(Isle(7, -52000f, 2000f, 2000f));
+        w.isles.Add(Isle(8, -40000f, -29000f, 2000f));
+        Assert.AreEqual(1, new ThreeSites(w, false).peak.by);
+        w.called[0] = 2;
+        Assert.AreEqual(2, new ThreeSites(w, false).peak.by);
+        w.cities[2] = new Vector2(100000f, 0f);
+        w.stormy = at => Mathf.Abs(at.y) > 9000f;
+        var t = new ThreeSites(w, false);
+        Assert.AreEqual(ThreeEased.AnotherCity, t.peak.eased);
+        Assert.AreEqual(1, t.peak.by);
+    }
+
+    [Test]
     public void OneWordMovesThePeakAndNothingElse()
     {
         var w = Small();
         w.cities.Add(new Vector2(-110000f, 10000f));
+        w.called.Add(2);
         ThreeSites near = new(w, false), far = new(w, true);
         Assert.That(World.Distance(near.peak.at, World.HomeCentre), Is.InRange(ThreeNumbers.PeakNearFrom, ThreeNumbers.PeakNearTo));
         Assert.That(World.Distance(far.peak.at, World.HomeCentre), Is.InRange(ThreeNumbers.PeakFarFrom, ThreeNumbers.PeakFarTo));

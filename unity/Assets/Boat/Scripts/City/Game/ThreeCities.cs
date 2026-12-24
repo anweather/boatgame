@@ -42,7 +42,11 @@ public static class ThreeCities
     {
         var world = new ThreeWorld { seed = worldSeed, kept = handMade };
         foreach (var p in placed) world.isles.Add(new ThreeIsle { key = p.key, at = p.centre, reach = p.recipe.LandReach, big = p.recipe.scale >= IslandScale.Huge, ordinary = Ordinary(p, sites) });
-        foreach (var c in SongCities.Of(sites))
+        var cities = SongCities.Of(sites);
+        List<int> toldAtHome = Called(cities, true), toldOnTheQuay = Called(cities, false);
+        foreach (int c in toldOnTheQuay)
+            if (toldAtHome.Contains(c)) world.called.Add(c);
+        foreach (var c in cities)
         {
             world.cities.Add(c.centre);
             if (world.cities.Count == 1 || !world.buildsShips && BuildsShips(c.kind)) world.yard = c.centre;
@@ -54,6 +58,20 @@ public static class ThreeCities
         var stormy = Storms.SeasMiddle(worldSeed, pace);
         world.stormy = at => Storms.Seas(at, stormy, pace) > 0f;
         return world;
+    }
+
+    static List<int> Called(List<SongCity> cities, bool toldAtHome)
+    {
+        var heard = new SongHeard(SongPieces.Of(cities.ConvertAll(c => (c.place, c.FromHome))));
+        var called = new List<int>();
+        for (int place = cities[0].place; place >= 0 && !heard.SaysWhereToSail;)
+        {
+            called.Add(cities.FindIndex(c => c.place == place));
+            heard.Heard(place);
+            heard.CameHome();
+            place = heard.Next(toldAtHome ? SongKeeping.AtHome : place, (a, b) => SongCities.Between(cities, a, b));
+        }
+        return called;
     }
 
     public static bool Ordinary(PlacedIsland p, WorldSites sites) => sites.GrantOf(p) == SiteGrant.None && p.key != sites.giantKey && p.sea != Seascape.Archipelago && !WorldSites.Quiet(p);
