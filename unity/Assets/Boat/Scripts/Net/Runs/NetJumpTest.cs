@@ -1,29 +1,16 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of jumping between the dock and the raft with two players (B79; tools/make/net.mjs <folder> 70 local jump), on both copies (-net-test-jump; NetSession adds it). Both begin aboard the raft; once the joiner is in, the host lays the raft alongside the dock's head and ties it, and stands still. The joiner jumps from the raft's edge onto the dock, then from the dock's edge back onto the raft, and logs where it came down each time. Twice a second of the shared clock each copy logs a NET JUMP line: where it has the joiner (on the raft, ashore, in the water) and its feet in the world.
-public class NetJumpTest : MonoBehaviour
+public class NetJumpTest : NetSteps
 {
+    protected override string Says => "NET JUMP the joiner ";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-jump", go => go.AddComponent<NetJumpTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-jump", go => go.AddComponent<NetJumpTest>());
 
-    float stepAt;
     double nextLog;
-    int step;
     Vector3 laidAt;
-
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
 
     void Update()
     {
@@ -31,15 +18,13 @@ public class NetJumpTest : MonoBehaviour
         var s = Sailor.Mine;
         var village = Village.Instance;
         var raft = Raft();
-        if (Net == null || !Net.IsListening || s == null || village == null || raft == null) return;
+        if (!InSession || s == null || village == null || raft == null) return;
         bool host = Net.IsServer;
-        var home = IslandPlan.Home(village.seed);
-        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        var way = RunPlaces.Seaward(village.seed);
         var side = new Vector3(way.z, 0f, -way.x);
         var face = village.DockHead + way * 1.3f;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log(host);
         }
         if (host)
@@ -47,6 +32,11 @@ public class NetJumpTest : MonoBehaviour
             Lay(raft, face, way, side);
             return;
         }
+        JumpBothWays(s, raft, face, way);
+    }
+
+    void JumpBothWays(Sailor s, Boat raft, Vector3 face, Vector3 way)
+    {
         if (GameClock.Time < stepAt || !Net.IsConnectedClient) return;
         switch (step)
         {
@@ -115,13 +105,6 @@ public class NetJumpTest : MonoBehaviour
         if (step++ == 0) Debug.Log("NET JUMP the host lays the raft alongside the dock's head and ties it (again while the joiner is aboard and it has moved 1.5 m)");
     }
 
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        Debug.Log("NET JUMP the joiner " + what);
-    }
-
     static void Landed(Sailor s, Boat raft)
     {
         var p = s.transform.position;
@@ -147,6 +130,6 @@ public class NetJumpTest : MonoBehaviour
             on = joiner.OnBoat != null ? "raft" : joiner.InWater ? "water" : "ashore";
             feet = joiner.Feet;
         }
-        Debug.Log(string.Format(inv, "NET JUMP clock={0:0.0} {1} has the joiner {2} at {3:0.00},{4:0.00},{5:0.00}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", on, feet.x, feet.y, feet.z));
+        Debug.Log(string.Format(inv, "NET JUMP clock={0:0.0} {1} has the joiner {2} at {3:0.00},{4:0.00},{5:0.00}", ToHalfSecond, Named(host), on, feet.x, feet.y, feet.z));
     }
 }

@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of what a second player does to a boat and to things held (B334; tools/make/net.mjs <folder> 120 local spar), on both copies (-net-test-spar; it adds itself). Both aboard the raft off the village. The host breaks the raft's mast and gives it its spare spar; the joiner takes the spar and lets it go looking at the mast's step, and each logs 5 s later whether its mast stands. Then ten times the host lays a bundle of flax on the deck and both reach for it in the same moment of the shared clock; the joiner lets go 0.6 s later, and 2 s on the host logs who holds it. NET SPAR lines say each.
-public class NetSparTest : MonoBehaviour
+public class NetSparTest : NetRun
 {
     const double Begin = 24.0, Round = 6.0;
     const int Rounds = 10;
@@ -11,22 +10,10 @@ public class NetSparTest : MonoBehaviour
     int step, round = -1, kept;
     Loose bundle;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-spar")) return;
-        var go = new GameObject("Net spar test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetSparTest>();
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
+        if (CommandLine.Has("-net-test-spar")) StartAlone<NetSparTest>("Net spar test");
     }
 
     static Handle Spare(Boat raft)
@@ -42,9 +29,9 @@ public class NetSparTest : MonoBehaviour
         var s = Sailor.Mine;
         var raft = Raft();
         var things = LooseThings.Instance;
-        if (Net == null || !Net.IsListening || s == null || raft == null || things == null) return;
+        if (!InSession || s == null || raft == null || things == null) return;
         bool host = Net.IsServer;
-        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0) return;
+        if (HostAlone && step == 0) return;
         double t = GameClock.Now - Begin;
         if (t < 0) return;
         if (step == 0)
@@ -78,6 +65,11 @@ public class NetSparTest : MonoBehaviour
             step = 3;
             return;
         }
+        StepTheSpar(t, host, s, raft, things);
+    }
+
+    void StepTheSpar(double t, bool host, Sailor s, Boat raft, LooseThings things)
+    {
         if (step == 3 && t > 7.0)
         {
             if (!host)
@@ -103,7 +95,7 @@ public class NetSparTest : MonoBehaviour
         }
         if (step == 5 && t > 13.5)
         {
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SPAR {0} 5 s after the step: the mast {1}, a spare {2}", host ? "host" : "joiner", raft.Rig.MastBroken ? "broken" : "stands", raft.Gear.HasSpare ? "aboard" : "gone"));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SPAR {0} 5 s after the step: the mast {1}, a spare {2}", Named(host), raft.Rig.MastBroken ? "broken" : "stands", raft.Gear.HasSpare ? "aboard" : "gone"));
             s.TestLook(() => null);
             step = 6;
             return;
@@ -157,6 +149,11 @@ public class NetSparTest : MonoBehaviour
             phase = 3;
             return;
         }
+        LetGoAndCount(into, r, host, s, things);
+    }
+
+    void LetGoAndCount(double into, int r, bool host, Sailor s, LooseThings things)
+    {
         if (phase == 3 && into > 2.6)
         {
             if (!host)

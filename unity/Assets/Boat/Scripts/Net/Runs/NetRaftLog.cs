@@ -5,15 +5,13 @@ using Unity.Netcode;
 using UnityEngine;
 
 // The raft's place at every network tick on this copy, for setting two copies side by side by the shared clock (B386; -net-raft-log <file>, off unless asked; tools/make/net.mjs --raft-log).
-public class NetRaftLog : MonoBehaviour
+public class NetRaftLog : NetRun
 {
     readonly StringBuilder lines = new();
     string file;
     float flushAt;
     int fixedSteps;
     NetworkTickSystem ticking;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
@@ -25,13 +23,6 @@ public class NetRaftLog : MonoBehaviour
         DontDestroyOnLoad(go);
         go.AddComponent<NetRaftLog>().file = args[at + 1];
         File.WriteAllText(args[at + 1], "");
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
     }
 
     void FixedUpdate()
@@ -63,7 +54,7 @@ public class NetRaftLog : MonoBehaviour
         var p = raft.transform.position;
         var body = raft.Body;
         lines.Append(string.Format(CultureInfo.InvariantCulture, "RAFT real={0:0.000} frame={1} took={2:0.000} fixed={3} clock={4:0.000} server={5} local={6} {7} at ({8:0.000},{9:0.000},{10:0.000}) heading={11:0.00} speed={12:0.000} kinematic={13} resting={14} heardago={15:0.000}\n",
-            GameClock.RealSeconds, GameClock.Frame, GameClock.FrameTookSeconds, fixedSteps, GameClock.Now, Net.ServerTime.Tick, Net.LocalTime.Tick, Net.IsServer ? "host" : "joiner",
+            GameClock.RealSeconds, GameClock.Frame, GameClock.FrameTookSeconds, fixedSteps, GameClock.Now, Net.ServerTime.Tick, Net.LocalTime.Tick, Copy,
             p.x, p.y, p.z, raft.transform.eulerAngles.y, body != null ? body.linearVelocity.magnitude : -1f, body != null && body.isKinematic, raft.Afloat.Resting, NetWorld.Instance != null ? NetWorld.Instance.HostHeardAgo : -1.0));
     }
 
