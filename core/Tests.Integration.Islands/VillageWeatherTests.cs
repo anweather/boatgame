@@ -38,6 +38,7 @@ public class VillageWeatherTests
     {
         HomeVillageLaid.Made = wasMade;
         IslandWorld.Use(before);
+        HomeVillageMade.Hand(() => HomeIslandGround.Made.Plan, HomeIslandGround.Made);
     }
 
     static LiveVillage Village(string which, HomeStormDue due = null)
