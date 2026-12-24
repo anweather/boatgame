@@ -59,17 +59,9 @@ public static class CityCornersInside
         {
             walked += (l[i] - l[i - way]).magnitude;
             if (walked > OutsideMost) return -1;
-            if (CrossesTheWall(wall, l[i - way], l[i])) return i;
+            if (CityWallLoops.CrossesARun(wall, l[i - way], l[i])) return i;
         }
         return -1;
-    }
-
-    static bool CrossesTheWall(CityWall wall, Vector2 a, Vector2 b)
-    {
-        foreach (var run in wall.runs)
-            foreach (var (p, q) in run.Segments())
-                if (Crossing(a, b, p, q, out _)) return true;
-        return false;
     }
 
     public static void InsideTheWall(CityWork w)
@@ -195,29 +187,15 @@ public static class CityCornersInside
         for (int k = 1; k < lo.Count && walked <= MeetReach; k++)
         {
             for (int j = 1; j < whole.Count; j++)
-                if (Crossing(lo[k - 1], lo[k], whole[j - 1], whole[j], out meet)) { keepFrom = k - 1; return true; }
+                if (CityLines.Cross(lo[k - 1], lo[k], whole[j - 1], whole[j], out meet)) { keepFrom = k - 1; return true; }
             walked += (lo[k] - lo[k - 1]).magnitude;
         }
         var way = lo.Count > 1 ? (lo[0] - lo[1]).normalized : Vector2.zero;
         for (int j = 1; j < whole.Count; j++)
-            if (Crossing(lo[0], lo[0] + way * MeetReach, whole[j - 1], whole[j], out meet)) { keepFrom = 0; return true; }
+            if (CityLines.Cross(lo[0], lo[0] + way * MeetReach, whole[j - 1], whole[j], out meet)) { keepFrom = 0; return true; }
         meet = default;
         keepFrom = 0;
         return false;
-    }
-
-    static bool Crossing(Vector2 a, Vector2 b, Vector2 p, Vector2 q, out Vector2 at)
-    {
-        var r = b - a;
-        var s = q - p;
-        float d = r.x * s.y - r.y * s.x;
-        at = default;
-        if (Mathf.Abs(d) < 1e-6f) return false;
-        var ap = p - a;
-        float t = (ap.x * s.y - ap.y * s.x) / d, u = (ap.x * r.y - ap.y * r.x) / d;
-        if (t < 0f || t > 1f || u < 0f || u > 1f) return false;
-        at = a + r * t;
-        return true;
     }
 
     static float Off(List<Vector2> l, Vector2 p) => Off(l, p, out _);
@@ -285,7 +263,7 @@ public static class CityCornersInside
             if (walked + len >= reach)
             {
                 at = l[i] + (l[i + way] - l[i]) * ((reach - walked) / Mathf.Max(len, 1e-4f));
-                before = way < 0 ? i + way : i + way;
+                before = i + way;
                 return true;
             }
             walked += len;
@@ -296,7 +274,7 @@ public static class CityCornersInside
     static bool Clear(CityPlan plan, Corner c, Vector2 a, Vector2 b, float half, List<Vector2> cut)
     {
         var wall = plan.wall;
-        if (CrossesTheWall(wall, a, b)) return false;
+        if (CityWallLoops.CrossesARun(wall, a, b)) return false;
         float len = (b - a).magnitude;
         for (float t = 0f; t <= len; t += 1f)
         {
