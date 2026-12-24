@@ -1,4 +1,4 @@
-// The afterglow (-afterglow, Afterglow.cs, off by default): the clouds' light and the sky's colour from the sun on the sea's line to 5
+// The afterglow (-afterglow, Afterglow.cs, on since D65): the clouds' light and the sky's colour from the sun on the sea's line to 5
 // degrees under it. The sunlight comes nearly level through the most air of all, so it is red; it reaches a cloud from beside or below,
 // so the undersides near the sun's place burn crimson to coral and the bodies stay dark plum; the earth's shadow climbs, so low cloud
 // goes dark first, high cloud last. _Afterglow: x its share (0 with the sun over 1 degree up), y how many degrees the sun is under, z the

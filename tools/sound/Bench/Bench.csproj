@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>soundbench</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Root>$(MSBuildThisFileDirectory)../../../</Root>
+    <InTree>$(Root)unity/Assets/Boat/Scripts/Sound/</InTree>
+    <Brought>$(Root)unity/Builds/sound/bench/town/</Brought>
+    <TownRules Condition="Exists('$(Brought)TownHearing.cs')">$(Brought)</TownRules>
+    <DefineConstants Condition="'$(TownRules)' != '' Or Exists('$(InTree)TownHearing.cs')">$(DefineConstants);TOWN</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Root)core/World/World.csproj" />
+    <Compile Include="$(Root)core/SoundRender/Track.cs" Link="Track.cs" />
+    <Compile Include="$(TownRules)*.cs" Condition="'$(TownRules)' != '' And !Exists('$(InTree)TownHearing.cs')" Link="Town/%(Filename).cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,708 @@
+{
+ "sets": {
+  "lapping": 8,
+  "surf": 11,
+  "rain": 11,
+  "roof-rain": 7,
+  "stream": 11,
+  "falls": 11,
+  "wind": 11,
+  "leaves": 10,
+  "fire": 11,
+  "market": 8,
+  "night": 8,
+  "boards": 8,
+  "thunder": 7,
+  "tap": 8
+ },
+ "spaces": {
+  "clap": {
+   "nearest_own_set": "102/130",
+   "share": 0.78,
+   "bad_apart": {
+    "twin": 0.85,
+    "bubbled": 0.79,
+    "looped": 0.69
+   },
+   "radius": {
+    "lapping": 0.447,
+    "surf": 0.208,
+    "rain": 0.372,
+    "roof-rain": 0.287,
+    "stream": 0.176,
+    "falls": 0.171,
+    "wind": 0.406,
+    "leaves": 0.492,
+    "fire": 0.301,
+    "market": 0.413,
+    "night": 0.401,
+    "boards": 0.328,
+    "thunder": 0.124,
+    "tap": 0.404
+   },
+   "middle": {
+    "lapping": 0.208,
+    "surf": 0.115,
+    "rain": 0.197,
+    "roof-rain": 0.214,
+    "stream": 0.096,
+    "falls": 0.103,
+    "wind": 0.298,
+    "leaves": 0.355,
+    "fire": 0.175,
+    "market": 0.15,
+    "night": 0.275,
+    "boards": 0.166,
+    "thunder": 0.08,
+    "tap": 0.142
+   },
+   "taken_for": {
+    "lapping 55041": "wind",
+    "lapping 254130": "market",
+    "lapping 171473": "surf",
+    "lapping 376796": "surf",
+    "rain 398738": "roof-rain",
+    "rain 398739": "wind",
+    "roof-rain 415236": "rain",
+    "roof-rain 397409": "rain",
+    "roof-rain 240079": "rain",
+    "stream 415151": "falls",
+    "stream 320480": "falls",
+    "stream 361309": "falls",
+    "falls 395105": "stream",
+    "falls 66323": "stream",
+    "falls 324179": "stream",
+    "wind 208849": "leaves",
+    "wind 422859": "surf",
+    "wind 26189": "thunder",
+    "leaves 353953": "falls",
+    "leaves 79253": "surf",
+    "leaves 192766": "surf",
+    "leaves 411846": "rain",
+    "leaves 405140": "rain",
+    "leaves 424740": "surf",
+    "leaves 188501": "market",
+    "market 360702": "surf",
+    "night 371880": "wind",
+    "tap 215997": "falls"
+   }
+  },
+  "cnn": {
+   "nearest_own_set": "96/130",
+   "share": 0.74,
+   "bad_apart": {
+    "twin": 0.71,
+    "bubbled": 0.81,
+    "looped": 0.55
+   },
+   "radius": {
+    "lapping": 0.418,
+    "surf": 0.123,
+    "rain": 0.192,
+    "roof-rain": 0.245,
+    "stream": 0.094,
+    "falls": 0.088,
+    "wind": 0.335,
+    "leaves": 0.272,
+    "fire": 0.235,
+    "market": 0.285,
+    "night": 0.264,
+    "boards": 0.246,
+    "thunder": 0.087,
+    "tap": 0.276
+   },
+   "middle": {
+    "lapping": 0.11,
+    "surf": 0.053,
+    "rain": 0.101,
+    "roof-rain": 0.179,
+    "stream": 0.045,
+    "falls": 0.029,
+    "wind": 0.215,
+    "leaves": 0.162,
+    "fire": 0.14,
+    "market": 0.092,
+    "night": 0.16,
+    "boards": 0.138,
+    "thunder": 0.063,
+    "tap": 0.122
+   },
+   "taken_for": {
+    "lapping 55041": "leaves",
+    "lapping 254130": "market",
+    "lapping 171473": "surf",
+    "lapping 376796": "surf",
+    "surf 347432": "lapping",
+    "rain 398738": "fire",
+    "roof-rain 415236": "rain",
+    "roof-rain 333509": "rain",
+    "roof-rain 397409": "stream",
+    "roof-rain 390270": "rain",
+    "roof-rain 416961": "rain",
+    "roof-rain 141440": "rain",
+    "roof-rain 240079": "rain",
+    "stream 411844": "falls",
+    "stream 320480": "falls",
+    "falls 66323": "stream",
+    "falls 324179": "stream",
+    "wind 351503": "night",
+    "wind 208849": "leaves",
+    "wind 344887": "surf",
+    "wind 422859": "surf",
+    "wind 45642": "leaves",
+    "wind 26189": "thunder",
+    "wind 423964": "rain",
+    "leaves 390849": "fire",
+    "leaves 353953": "surf",
+    "leaves 79253": "rain",
+    "leaves 411846": "rain",
+    "leaves 405140": "rain",
+    "leaves 188501": "market",
+    "fire 394754": "roof-rain",
+    "market 360702": "surf",
+    "night 429181": "leaves",
+    "tap 215997": "falls"
+   }
+  },
+  "ast": {
+   "nearest_own_set": "97/130",
+   "share": 0.75,
+   "bad_apart": {
+    "twin": 0.8,
+    "bubbled": 0.78,
+    "looped": 0.69
+   },
+   "radius": {
+    "lapping": 0.633,
+    "surf": 0.237,
+    "rain": 0.291,
+    "roof-rain": 0.336,
+    "stream": 0.18,
+    "falls": 0.193,
+    "wind": 0.56,
+    "leaves": 0.436,
+    "fire": 0.341,
+    "market": 0.565,
+    "night": 0.459,
+    "boards": 0.428,
+    "thunder": 0.338,
+    "tap": 0.483
+   },
+   "middle": {
+    "lapping": 0.21,
+    "surf": 0.107,
+    "rain": 0.183,
+    "roof-rain": 0.286,
+    "stream": 0.116,
+    "falls": 0.104,
+    "wind": 0.456,
+    "leaves": 0.386,
+    "fire": 0.255,
+    "market": 0.3,
+    "night": 0.311,
+    "boards": 0.261,
+    "thunder": 0.149,
+    "tap": 0.187
+   },
+   "taken_for": {
+    "lapping 55041": "wind",
+    "lapping 254130": "market",
+    "lapping 171473": "surf",
+    "lapping 376796": "surf",
+    "surf 77468": "lapping",
+    "surf 347432": "lapping",
+    "rain 262005": "roof-rain",
+    "roof-rain 415236": "rain",
+    "roof-rain 397409": "falls",
+    "roof-rain 416961": "rain",
+    "roof-rain 240079": "rain",
+    "stream 411844": "falls",
+    "stream 320480": "falls",
+    "stream 361309": "falls",
+    "falls 395105": "stream",
+    "falls 66323": "stream",
+    "falls 324179": "stream",
+    "wind 351503": "night",
+    "wind 208849": "leaves",
+    "wind 422859": "surf",
+    "wind 29530": "market",
+    "wind 45642": "rain",
+    "wind 182899": "leaves",
+    "wind 423964": "rain",
+    "leaves 353953": "thunder",
+    "leaves 79253": "falls",
+    "leaves 411846": "rain",
+    "leaves 405140": "rain",
+    "leaves 188501": "market",
+    "market 421168": "roof-rain",
+    "night 371880": "leaves",
+    "tap 421519": "rain",
+    "tap 215997": "leaves"
+   }
+  }
+ },
+ "tags": {
+  "cnn_tags": {
+   "right_in_first_three": {
+    "lapping": 0.62,
+    "surf": 0.91,
+    "rain": 0.91,
+    "roof-rain": 1.0,
+    "stream": 1.0,
+    "falls": 0.91,
+    "wind": 0.09,
+    "leaves": 0.3,
+    "fire": 0.36,
+    "market": 0.88,
+    "night": 0.75,
+    "boards": 0.5,
+    "thunder": 1.0,
+    "tap": 0.88
+   },
+   "all": 0.72
+  },
+  "ast_tags": {
+   "right_in_first_three": {
+    "lapping": 0.88,
+    "surf": 1.0,
+    "rain": 1.0,
+    "roof-rain": 1.0,
+    "stream": 1.0,
+    "falls": 0.82,
+    "wind": 0.09,
+    "leaves": 0.5,
+    "fire": 0.82,
+    "market": 1.0,
+    "night": 0.88,
+    "boards": 0.38,
+    "thunder": 0.86,
+    "tap": 0.88
+   },
+   "all": 0.79
+  }
+ },
+ "alive": {
+  "sets": {
+   "lapping": {
+    "real": 0.69,
+    "least_real": 0.55,
+    "twin": 0.06,
+    "bubbled": 0.15,
+    "looped": 0.32,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 1.0,
+     "looped": 0.91
+    }
+   },
+   "surf": {
+    "real": 0.92,
+    "least_real": 0.36,
+    "twin": 0.17,
+    "bubbled": 0.14,
+    "looped": 0.56,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 1.0,
+     "looped": 0.93
+    }
+   },
+   "rain": {
+    "real": 0.91,
+    "least_real": 0.41,
+    "twin": 0.08,
+    "bubbled": 0.24,
+    "looped": 0.67,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 0.98,
+     "looped": 0.8
+    }
+   },
+   "roof-rain": {
+    "real": 0.93,
+    "least_real": 0.68,
+    "twin": 0.08,
+    "bubbled": 0.21,
+    "looped": 0.69,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 1.0,
+     "looped": 0.93
+    }
+   },
+   "stream": {
+    "real": 0.57,
+    "least_real": 0.37,
+    "twin": 0.16,
+    "bubbled": 0.43,
+    "looped": 0.26,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 0.8,
+     "looped": 0.91
+    }
+   },
+   "falls": {
+    "real": 0.27,
+    "least_real": 0.03,
+    "twin": 0.11,
+    "bubbled": 0.26,
+    "looped": 0.12,
+    "apart": {
+     "twin": 0.75,
+     "bubbled": 0.59,
+     "looped": 0.68
+    }
+   },
+   "wind": {
+    "real": 0.75,
+    "least_real": 0.35,
+    "twin": 0.08,
+    "bubbled": 0.04,
+    "looped": 0.29,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 1.0,
+     "looped": 0.91
+    }
+   },
+   "leaves": {
+    "real": 0.89,
+    "least_real": 0.24,
+    "twin": 0.04,
+    "bubbled": 0.03,
+    "looped": 0.28,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 1.0,
+     "looped": 0.88
+    }
+   },
+   "fire": {
+    "real": 0.83,
+    "least_real": 0.27,
+    "twin": 0.19,
+    "bubbled": 0.06,
+    "looped": 0.65,
+    "apart": {
+     "twin": 0.95,
+     "bubbled": 1.0,
+     "looped": 0.73
+    }
+   },
+   "night": {
+    "real": 0.45,
+    "least_real": 0.23,
+    "twin": 0.09,
+    "bubbled": 0.03,
+    "looped": 0.27,
+    "apart": {
+     "twin": 1.0,
+     "bubbled": 1.0,
+     "looped": 0.84
+    }
+   }
+  },
+  "apart": {
+   "twin": 0.97,
+   "bubbled": 0.94,
+   "looped": 0.85
+  },
+  "real_called_alive": 0.76,
+  "bad_called_dead": 0.85,
+  "a_fault_never_met": {
+   "twin": 0.92,
+   "bubbled": 0.85,
+   "looped": 0.68
+  },
+  "made_kinds": "twin: the same spectrum, no life; bubbled: rising chirps laid on; looped: 4 s going round"
+ },
+ "real_called_wrong_in_words": {
+  "lapping": 0.0,
+  "surf": 0.09,
+  "rain": 0.09,
+  "roof-rain": 0.0,
+  "stream": 0.09,
+  "falls": 0.55,
+  "wind": 0.64,
+  "leaves": 0.1,
+  "fire": 0.0,
+  "market": 0.25,
+  "night": 0.12,
+  "boards": 0.0,
+  "thunder": 0.14
+ },
+ "places": {
+  "first": 0.67,
+  "in_the_first_three": 0.89,
+  "of": 63,
+  "places": 12
+ },
+ "generations": {
+  "sea-calm": {
+   "bubbly": {
+    "reach": 0.5,
+    "nearest": "surf",
+    "alive": 0.64
+   },
+   "gen-1": {
+    "reach": 0.75,
+    "nearest": "wind",
+    "alive": 0.54
+   },
+   "gen-2": {
+    "reach": 0.72,
+    "nearest": "wind",
+    "alive": 0.61
+   },
+   "gen-3": {
+    "reach": 0.5,
+    "nearest": "lapping",
+    "alive": 0.85
+   }
+  },
+  "sea-breeze": {
+   "bubbly": {
+    "reach": 0.5,
+    "nearest": "surf",
+    "alive": 0.67
+   },
+   "gen-1": {
+    "reach": 0.73,
+    "nearest": "wind",
+    "alive": 0.56
+   },
+   "gen-2": {
+    "reach": 0.73,
+    "nearest": "wind",
+    "alive": 0.7
+   },
+   "gen-3": {
+    "reach": 0.5,
+    "nearest": "lapping",
+    "alive": 0.87
+   }
+  },
+  "sea-gale": {
+   "bubbly": {
+    "reach": 0.53,
+    "nearest": "lapping",
+    "alive": 0.58
+   },
+   "gen-1": {
+    "reach": 0.72,
+    "nearest": "wind",
+    "alive": 0.5
+   },
+   "gen-2": {
+    "reach": 0.68,
+    "nearest": "wind",
+    "alive": 0.73
+   },
+   "gen-3": {
+    "reach": 0.47,
+    "nearest": "lapping",
+    "alive": 0.91
+   }
+  },
+  "surf-calm": {
+   "bubbly": {
+    "reach": 1.35,
+    "nearest": "wind",
+    "alive": 0.2
+   },
+   "gen-1": {
+    "reach": 1.67,
+    "nearest": "leaves",
+    "alive": 0.56
+   },
+   "gen-2": {
+    "reach": 0.61,
+    "nearest": "lapping",
+    "alive": 0.82
+   },
+   "gen-3": {
+    "reach": 0.44,
+    "nearest": "surf",
+    "alive": 0.94
+   }
+  },
+  "surf-swell": {
+   "bubbly": {
+    "reach": 1.36,
+    "nearest": "lapping",
+    "alive": 0.24
+   },
+   "gen-1": {
+    "reach": 1.66,
+    "nearest": "leaves",
+    "alive": 0.62
+   },
+   "gen-2": {
+    "reach": 0.6,
+    "nearest": "lapping",
+    "alive": 0.83
+   },
+   "gen-3": {
+    "reach": 0.46,
+    "nearest": "surf",
+    "alive": 0.93
+   }
+  },
+  "rain-light": {
+   "bubbly": {
+    "reach": 1.11,
+    "nearest": "roof-rain",
+    "alive": 0.7
+   },
+   "gen-1": {
+    "reach": 1.07,
+    "nearest": "falls",
+    "alive": 0.33
+   },
+   "gen-2": {
+    "reach": 1.04,
+    "nearest": "roof-rain",
+    "alive": 0.85
+   },
+   "gen-3": {
+    "reach": 0.45,
+    "nearest": "rain",
+    "alive": 0.79
+   }
+  },
+  "rain-heavy": {
+   "bubbly": {
+    "reach": 1.11,
+    "nearest": "roof-rain",
+    "alive": 0.7
+   },
+   "gen-1": {
+    "reach": 1.07,
+    "nearest": "falls",
+    "alive": 0.33
+   },
+   "gen-2": {
+    "reach": 1.04,
+    "nearest": "lapping",
+    "alive": 0.32
+   },
+   "gen-3": {
+    "reach": 0.34,
+    "nearest": "rain",
+    "alive": 0.9
+   }
+  },
+  "stream": {
+   "bubbly": {
+    "reach": 1.7,
+    "nearest": "lapping",
+    "alive": 0.03
+   },
+   "gen-1": {
+    "reach": 2.96,
+    "nearest": "leaves",
+    "alive": 0.32
+   },
+   "gen-2": {
+    "reach": 1.83,
+    "nearest": "falls",
+    "alive": 0.11
+   },
+   "gen-3": {
+    "reach": 0.48,
+    "nearest": "stream",
+    "alive": 0.46
+   }
+  },
+  "falls": {
+   "bubbly": {
+    "reach": 1.1,
+    "nearest": "leaves",
+    "alive": 0.02
+   },
+   "gen-1": {
+    "reach": 0.83,
+    "nearest": "falls",
+    "alive": 0.02
+   },
+   "gen-2": {
+    "reach": 0.62,
+    "nearest": "falls",
+    "alive": 0.13
+   },
+   "gen-3": {
+    "reach": 0.5,
+    "nearest": "falls",
+    "alive": 0.2
+   }
+  },
+  "wind-breeze": {
+   "bubbly": {
+    "reach": 0.58,
+    "nearest": "wind",
+    "alive": 0.47
+   },
+   "gen-1": {
+    "reach": 0.89,
+    "nearest": "falls",
+    "alive": 0.22
+   },
+   "gen-2": {
+    "reach": 0.63,
+    "nearest": "wind",
+    "alive": 0.48
+   },
+   "gen-3": {
+    "reach": 0.7,
+    "nearest": "lapping",
+    "alive": 0.9
+   }
+  },
+  "wind-gale": {
+   "bubbly": {
+    "reach": 0.65,
+    "nearest": "wind",
+    "alive": 0.45
+   },
+   "gen-1": {
+    "reach": 0.97,
+    "nearest": "falls",
+    "alive": 0.35
+   },
+   "gen-2": {
+    "reach": 0.68,
+    "nearest": "lapping",
+    "alive": 0.48
+   },
+   "gen-3": {
+    "reach": 0.73,
+    "nearest": "lapping",
+    "alive": 0.87
+   }
+  },
+  "fire": {
+   "bubbly": {
+    "reach": 1.25,
+    "nearest": "wind",
+    "alive": 0.17
+   },
+   "gen-1": {
+    "reach": 1.3,
+    "nearest": "wind",
+    "alive": 0.32
+   },
+   "gen-2": {
+    "reach": 1.25,
+    "nearest": "wind",
+    "alive": 0.17
+   },
+   "gen-3": {
+    "reach": 0.91,
+    "nearest": "fire",
+    "alive": 0.87
+   }
+  }
+ }
+}

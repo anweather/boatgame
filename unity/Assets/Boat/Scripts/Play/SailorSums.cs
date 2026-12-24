@@ -31,9 +31,9 @@ public static class SailorSums
 
     public static Vector3 Shoulder(Vector3 eyes, Quaternion body, int i) => eyes + body * new Vector3(i == 0 ? -0.2f : 0.2f, -0.24f, -0.04f);
 
-    public static Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy, float jumpSpeed)
+    public static Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy, float jumpSpeed, float g = Gravity)
     {
-        float lift = to.y - from.y, g = Gravity;
+        float lift = to.y - from.y;
         float under = jumpSpeed * jumpSpeed - 2f * g * lift;
         float time = under > 0f ? (jumpSpeed + Mathf.Sqrt(under)) / g : jumpSpeed / g;
         var flat = to - from;
@@ -50,7 +50,9 @@ public static class SailorSums
 
     public static Vector3 DiveSpeed(Vector3 push, Vector3 outward, float diveOut, float diveUp) => new Vector3(push.x, 0f, push.z) + outward.normalized * diveOut + Vector3.up * diveUp;
 
-    public static float Fallen(float rise, float dt) => Mathf.Max(rise - Gravity * dt, FallsAtMost);
+    public static float Fallen(float rise, float dt) => FallenBy(rise, dt, Gravity, -FallsAtMost);
+
+    public static float FallenBy(float rise, float dt, float by, float most) => Mathf.Max(rise - by * dt, -most);
 
     public static float SettledWater(bool fresh, float settled, float water, float dt, float settles) => fresh ? water : Mathf.Lerp(settled, water, 1f - Mathf.Exp(-dt / settles));
 
@@ -68,7 +70,7 @@ public static class SailorSums
 
     public static float Moving(float moving, Vector2 move, float dt) => Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
 
-    public static float Sway(bool swimming, bool dived, float stroke) => swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
+    public static float Afloat(bool dived, float stroke) => 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f);
 
     public static float Roll(bool flying, float flyBank, bool swimming, float stroke) => flying ? flyBank : swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f;
 
@@ -80,12 +82,12 @@ public static class SailorSums
         return Mathf.Max(floatAt, water - headAbove + 0.05f);
     }
 
-    public static float SwimDown(float pitch, float forward, float swimSpeed, float under, float breath, bool sinking)
+    public static float SwimDown(float pitch, float forward, float swimSpeed, float under, float breath, bool sinking, float floatsUp = 0.3f, float against = 0.3f)
     {
         float down = Mathf.Sin(pitch * Mathf.Deg2Rad) * forward * swimSpeed;
         if (under <= 0f && pitch < 25f) down = 0f;
         if (breath <= 0f) down = -1.6f;
-        else if (under > 0f) down -= 0.3f;
+        else if (under > 0f) down -= down > 0f ? against : floatsUp;
         if (sinking) down = 1.2f;
         return down;
     }
@@ -120,6 +122,13 @@ public static class SailorSums
     }
 
     public static Vector3 SwimKnees(Quaternion lie, bool dived) => lie * new Vector3(0f, dived ? -1f : -0.3f, dived ? 0.2f : 1f);
+
+    public static (Vector3 at, Vector3 outward) RimBy(Vector3 local, float halfWide, float halfLong)
+    {
+        float x = Mathf.Clamp(local.x, -halfWide, halfWide), z = Mathf.Clamp(local.z, -halfLong, halfLong);
+        bool end = Mathf.Abs(local.z) - halfLong > Mathf.Abs(local.x) - halfWide;
+        return end ? (new Vector3(x, 0f, Mathf.Sign(local.z) * halfLong), new Vector3(0f, 0f, Mathf.Sign(local.z))) : (new Vector3(Mathf.Sign(local.x) * halfWide, 0f, z), new Vector3(Mathf.Sign(local.x), 0f, 0f));
+    }
 
     public static Vector3 HandAhead(Vector3 head, Quaternion facing, int i) => head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
 
@@ -158,7 +167,7 @@ public static class SailorSums
 
     public static float AlongAboard(float z, float length) => Mathf.Clamp(z, -length * 0.42f, length * 0.42f);
 
-    public static Vector3 Slid(Vector3 feet, Vector3 slope, float steep, float slipAt, float dt) => feet + slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * dt);
+    public static Vector3 Slid(Vector3 feet, Vector3 slope, float steep, float slipAt, float by, float most, float dt) => feet + slope / steep * (Mathf.Min((steep - slipAt) * by, most) * dt);
 
     public static bool SlidOff(Vector3 feet, float half, float length, float steep, float slipAt, bool awash, float tippedOffFrom)
     {

@@ -1,14 +1,12 @@
 using System;
 using UnityEngine;
+using static StiltThings;
 
 // The heart of the stilt city's tide temple (docs/design/cities/stilt/architecture.md, "The tide temple"; the study, docs/design/studies/city-from-ground/quarters/stilt/inside/): a round well in the middle of its deck where the water moves under the floor, the flood post standing in it out of the mud with every great flood's mark cut, shelled and named on it (the oldest lowest, the worst over one's head), a kerb worn by hands with candles on it, a stair of black planks that winds once round the well from the deck to the mark keepers' lookout, strings of shell hung in the well's light, blinds let down between the outer posts but on the four quarters, the first canoe slung under the roof, seats and mats in rings that all face the well, and the keepers' corner. In the temple's own frame, degrees round it from its front.
 public static class StiltHeart
 {
-    const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat, Grey = StiltParts.GreyPole;
     public const float Well = 1.5f, StairIn = 1.95f, StairOut = 3.05f, StairFrom = 60f, StairRound = 330f, Bay = 30f, WindowsOut = 9.6f, Ledge = 3.16f, Edge = 3.62f, Head = 2f;
     public const int Treads = 44;
-
-    static float U(int seed, int k, int salt) => StiltParts.U(seed, k, salt);
 
     public static float StairAt(float y, float up) => StairFrom + StairRound * y / up;
 
@@ -23,10 +21,10 @@ public static class StiltHeart
         Stair(r, on, up, seed);
         Lookout(r, on, up, seed);
         r.Within = true;
-        Hung(r, on, c, up, reach, eaves, seed);
+        Hung(r, on, up, reach, eaves, seed);
         r.Within = false;
         r.Inside = true;
-        Rings(r, on, c, seed);
+        Rings(r, on, seed);
         r.Inside = false;
         float half = reach + 0.2f;
         var lit = new KitStorey { lo = new Vector3(c.x - half, 0f, c.z - half), hi = new Vector3(c.x + half, up, c.z + half), faces = true, doors = { on(0f, WindowsOut - 1f, 1.4f) }, fire = c + Vector3.up * 1.25f, fireMost = 1f };
@@ -152,7 +150,7 @@ public static class StiltHeart
         foreach (float y in new[] { 0.5f, 0.98f }) StiltParts.Bar(r, Grey, on(back, Well + 0.1f, up + y), on(back, Ledge + 0.04f, up + y), 0.06f);
     }
 
-    static void Hung(KitRecipe r, Func<float, float, float, Vector3> on, Vector3 c, float up, float reach, float eaves, int seed)
+    static void Hung(KitRecipe r, Func<float, float, float, Vector3> on, float up, float reach, float eaves, int seed)
     {
         for (int k = 0; k < 18; k++)
         {
@@ -190,7 +188,7 @@ public static class StiltHeart
         }
     }
 
-    static void Rings(KitRecipe r, Func<float, float, float, Vector3> on, Vector3 c, int seed)
+    static void Rings(KitRecipe r, Func<float, float, float, Vector3> on, int seed)
     {
         foreach (var (out_, step, stools) in new[] { (5.35f, 10f, false), (6.7f, 12f, true) })
             for (float a = 26f; a < 335f; a += step)

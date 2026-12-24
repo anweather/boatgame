@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-// Where and when a unicorn's tracks glow (K45; the user, 2026-12-22): on a lantern moss island strange enough with a tarn or a stream, one night in every three, the one fixed by the seed and the island, from an hour after dark (D2). Its way is found over the island's own ground: out of the trees, down to the water, along its edge, up over the highest ground it can reach and into the trees beyond, passing the island's draw (D28) when that is no great way round. The unicorn is nowhere: only its prints are.
+// Where and when a unicorn's tracks glow (K45; the user, 2026-12-22): on a lantern moss island strange enough with a tarn or a stream, one night in every three, the one fixed by the seed and the island, from an hour after dark (D2). Its way is found over the island's own ground: out of the trees, down to the water, along its edge, up over the highest ground it can reach that has trees beyond, and into them, passing the island's draw (D28) when that is no great way round. The unicorn is nowhere: only its prints are.
 public sealed class UnicornIsland
 {
     public const int Salt = 1635;
-    public const float Cell = 3f, Steepest = 0.65f, TreesFrom = 45f, TreesTo = 170f, DrawClear = 1.5f, OnItsOwnWay = 7f, MostAgain = 0.12f;
+    public const float Cell = 3f, Steepest = 0.65f, TreesFrom = 45f, TreesTo = 170f, DrawClear = 1.5f, OnItsOwnWay = 7f, BareAround = 20f, MostAgain = 0.12f;
     static readonly float[] ClimbWithin = { 260f, 160f, 90f };
     const int Near = 8, CornerPasses = 3;
 
@@ -66,7 +67,7 @@ public sealed class UnicornIsland
         }
     }
 
-    public double BeginsAt(long night) => (night + (DarkHour + settings.hoursAfterDark) / 24.0 - pace.DaysAt(0.0, hourShift, centre)) * pace.DaySeconds;
+    public double BeginsAt(long night) => pace.WorldOf(night + (DarkHour + settings.hoursAfterDark) / 24.0, hourShift, centre);
 
     public float Shown(double world) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, settings.darkSun, SunUp(world)));
 
@@ -132,14 +133,9 @@ public sealed class UnicornIsland
         int from = trees.Count > 0 ? Within(trees, drinks, TreesFrom, TreesTo, night, k + 2) : -1;
         if (along < 0 || from < 0) return null;
         var leaves = ground.At(along);
-        int high = Within(trees, leaves, 40f, climbWithin, night, k + 3, ground.HeightOf);
-        foreach (var c in HighNear(leaves, climbWithin))
-            if (high < 0 || ground.HeightOf(c) > ground.HeightOf(high)) high = c;
+        var (high, to) = OverIntoTheTrees(leaves, climbWithin, night, k);
         if (high < 0) return null;
         var over = ground.At(high);
-        var on = (over - leaves).normalized;
-        int to = Within(trees, over, 40f, 140f, night, k + 4, c => Vector2.Dot((ground.At(c) - over).normalized, on));
-        if (to < 0) return null;
         var down = ground.Route(ground.At(from), drinks);
         var beside = ground.Route(drinks, leaves, float.MaxValue, true);
         var up = ground.Route(leaves, over);
@@ -167,6 +163,25 @@ public sealed class UnicornIsland
         if (trail.length < settings.shortestTrack || trail.length > settings.longestTrack) return null;
         if (Again(trail) > MostAgain) return null;
         return new HoofTrack { trail = trail, drinksAt = Length(down), leavesWaterAt = Length(down) + besideLong, climbsTo = ground.HeightOf(high), passesTheDraw = draws || PassesTheDraw(trail) };
+    }
+
+    (int high, int to) OverIntoTheTrees(Vector2 leaves, float climbWithin, long night, int k)
+    {
+        var tried = new List<int>();
+        int wooded = Within(trees, leaves, 40f, climbWithin, night, k + 3, ground.HeightOf);
+        if (wooded >= 0) tried.Add(wooded);
+        tried.AddRange(HighNear(leaves, climbWithin));
+        var bare = new List<Vector2>();
+        foreach (int high in tried.OrderByDescending(ground.HeightOf))
+        {
+            var over = ground.At(high);
+            if (bare.Exists(b => (b - over).sqrMagnitude < BareAround * BareAround)) continue;
+            var on = (over - leaves).normalized;
+            int to = Within(trees, over, 40f, 140f, night, k + 4, c => Vector2.Dot((ground.At(c) - over).normalized, on));
+            if (to >= 0) return (high, to);
+            bare.Add(over);
+        }
+        return (-1, -1);
     }
 
     static float Again(Trail trail)

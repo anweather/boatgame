@@ -6,14 +6,15 @@ public static class IslandPlantsHanded
 {
     public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f;
 
-    public static void Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
+    public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
         string biome = shape.recipe.biome.id;
-        if (!IslandPlantsSwitch.On || sites?.city != null || PlantRules.Of(biome) == null) return;
+        if (!IslandPlantsSwitch.On || sites?.city != null || PlantRules.Of(biome) == null) return null;
         int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground);
-        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, peak = ground.Peak };
+        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, peak = ground.Peak, thinned = shape.recipe.radius >= BusyGround.ThinnedFrom };
+        if (DinosaurSwitch.On && sites != null && sites.grant == SiteGrant.Wild && WildWoods.Settles is { } settles) planted.wild = (solids, gone) => settles(worldSeed, plan.centre, shape, solids, gone);
         foreach (var w in shape.ways)
             for (int k = 1; k < w.points.Count; k++) planted.Add(new Vector2(w.points[k - 1].x, w.points[k - 1].z), new Vector2(w.points[k].x, w.points[k].z), w.halfWidth);
         foreach (var landing in growth.Landings()) planted.rounds.Add(new PlantedIsland.Round { at = landing, reach = LandingRound });
@@ -33,6 +34,7 @@ public static class IslandPlantsHanded
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
+        return growth;
     }
 
     public static List<Vector2> Walked(List<Vector3> points, int seed)

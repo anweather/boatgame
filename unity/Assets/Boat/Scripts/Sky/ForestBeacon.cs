@@ -12,18 +12,17 @@ public class ForestBeacon : MonoBehaviour
     public int capHeaps = 10;
     public float capOver = 20f, capAside = 0.3f;
     public Vector3 capFirst = new(150f, 55f, 170f), capLast = new(260f, 70f, 300f);
-    [Tooltip("The cap as soft cloud: how wide it stands each way and how tall over its base (m).")]
-    public float softWide = 330f, softTall = 160f;
     [Tooltip("How near the grown home island's cap is still drawn (m): its top stands in cloud seen from the village.")]
     public float homeCapNear = 120f;
 
     public const string RainShader = "Boat/Far Rain", CapShader = "Boat/Far Cap";
     public const string SoftShader = "Boat/Peak Cap";
-    public const float CanopyOver = 30f, FlowsAt = 4.5f;
+    public const float CanopyOver = 30f;
+    public const int GroundRowsAFrame = 2;
 
     public static ForestBeacon Instance { get; private set; }
 
-    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap"), SoftId = Shader.PropertyToID("_PeakCap"), SoftAtId = Shader.PropertyToID("_PeakCapAt"), SoftWayId = Shader.PropertyToID("_PeakCapWay"), SoftReachId = Shader.PropertyToID("_PeakCapReach");
+    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap"), SoftId = Shader.PropertyToID("_PeakCap"), SoftAtId = Shader.PropertyToID("_PeakCapAt"), SoftWayId = Shader.PropertyToID("_PeakCapWay"), SoftReachId = Shader.PropertyToID("_PeakCapReach"), GroundId = Shader.PropertyToID("_PeakCapGround"), GroundAtId = Shader.PropertyToID("_PeakCapGroundAt");
 
     int madeFor = int.MinValue;
     [System.NonSerialized] Mesh curtain, heap, homeHeap, box;
@@ -31,7 +30,49 @@ public class ForestBeacon : MonoBehaviour
     [System.NonSerialized] MaterialPropertyBlock rainBlock;
     [System.NonSerialized] MaterialPropertyBlock[] heapBlocks, homeBlocks;
     [System.NonSerialized] MaterialPropertyBlock homeRainBlock, softBlock, homeSoftBlock;
-    float highest;
+    readonly Ground under = new(), homeUnder = new();
+    float highest, night;
+
+    sealed class Ground
+    {
+        Texture2D heights;
+        float[] rows;
+        IslandSeen of;
+        int laid;
+
+        public bool Whole => laid >= ForestCap.GroundTexels;
+        public Texture Heights => heights;
+
+        public void Lay(IslandSeen isle, Vector2 top)
+        {
+            if (of != isle)
+            {
+                of = isle;
+                laid = 0;
+            }
+            if (Whole) return;
+            int n = ForestCap.GroundTexels;
+            rows ??= new float[n * n];
+            for (int till = Mathf.Min(laid + GroundRowsAFrame, n); laid < till; laid++)
+                for (int x = 0; x < n; x++) rows[laid * n + x] = isle.Height(ForestCap.GroundAt(top, x, laid));
+            if (!Whole) return;
+            if (heights == null) heights = new Texture2D(n, n, TextureFormat.RFloat, false, true) { name = "The ground under a peak's cap", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+            heights.SetPixelData(rows, 0);
+            heights.Apply(false);
+        }
+
+        public void Drop()
+        {
+            if (heights != null)
+            {
+                if (Application.isPlaying) Destroy(heights);
+                else DestroyImmediate(heights);
+            }
+            heights = null;
+            of = default;
+            laid = 0;
+        }
+    }
 
     void OnEnable()
     {
@@ -59,6 +100,8 @@ public class ForestBeacon : MonoBehaviour
         Free(ref heap);
         Free(ref homeHeap);
         Free(ref box);
+        under.Drop();
+        homeUnder.Drop();
         foreach (var m in new[] { rain, cap, soft })
             if (m != null)
             {
@@ -89,36 +132,35 @@ public class ForestBeacon : MonoBehaviour
         highest = FarShapes.Top(plan, out float top) ? top : plan.TallHighest + CanopyOver;
         var sky = theSky.InScene;
         if (sky == null) return;
+        night = sky.Night;
         float drift = (float)(GameClock.Now % 4000.0);
         Rain(cam, sky.Cap, drift, highest + capOver, ref rainBlock);
-        if (CloudFluff.Strength > 0f) Soft(cam, sky.Cap, drift, highest + capOver, ref softBlock, 1f, 0f);
+        if (CloudFluff.Strength > 0f) Soft(cam, sky.Cap, drift, highest + capOver, ref softBlock, 1f, 0f, under, IslandsSeen.Forest(madeFor));
         else Heaps(cam, sky.Cap, drift, highest + capOver, ref heapBlocks, madeFor, 0f);
         var home = IslandsSeen.Home(madeFor);
         if (!home.Grown || sky.HomeCap.amount <= 0.01f) return;
         float homeBase = ForestCap.HomeBase(home);
         Rain(cam, sky.HomeCap, drift, homeBase, ref homeRainBlock);
-        if (CloudFluff.Strength > 0f) Soft(cam, sky.HomeCap, drift, homeBase, ref homeSoftBlock, 2f, homeCapNear);
+        if (CloudFluff.Strength > 0f) Soft(cam, sky.HomeCap, drift, homeBase, ref homeSoftBlock, 2f, homeCapNear, homeUnder, home);
         else Heaps(cam, sky.HomeCap, drift, homeBase, ref homeBlocks, madeFor + 7919, homeCapNear);
     }
 
-    void Soft(Camera cam, ForestCap.Cap c, float drift, float capBase, ref MaterialPropertyBlock block, float which, float near)
+    void Soft(Camera cam, ForestCap.Cap c, float drift, float capBase, ref MaterialPropertyBlock block, float which, float near, Ground ground, IslandSeen isle)
     {
         if (soft == null || c.amount <= 0.01f) return;
         box ??= Box();
         block ??= new MaterialPropertyBlock();
-        float grown = Mathf.Lerp(0.55f, 1f, c.amount), wide = softWide * grown, tall = softTall * grown, run = Mathf.Max(c.length * 0.85f, wide * 2f);
-        var over = World.InScene(c.over);
-        var at = new Vector3(over.x, capBase, over.y);
-        var way = new Vector3(c.downwind.x, 0f, c.downwind.y);
-        var reach = new Vector4(wide * 2.1f, tall * 0.25f, wide, tall * 1.5f);
-        block.SetVector(SoftId, new Vector4(c.amount, drift * FlowsAt, near, which));
-        block.SetVector(SoftAtId, new Vector4(at.x, at.y, at.z, run));
-        block.SetVector(SoftWayId, new Vector4(way.x, way.z, wide, tall));
-        block.SetVector(SoftReachId, reach);
-        var size = new Vector3(reach.x * 2f, reach.y + reach.w, reach.z + run);
-        var middle = at + way * ((run - reach.z) * 0.5f) + Vector3.up * ((reach.w - reach.y) * 0.5f);
+        ground.Lay(isle, isle.Grown ? isle.GrownHighestAt : isle.Tall ? isle.TallTop : isle.centre);
+        var laid = new ForestCap.Soft(c, World.InScene(c.over), capBase, drift, near, which);
+        block.SetVector(SoftId, laid.cap);
+        block.SetVector(SoftAtId, laid.at);
+        block.SetVector(SoftWayId, laid.way);
+        block.SetVector(SoftReachId, laid.reach);
+        block.SetVector(GroundAtId, new Vector4(laid.at.x, laid.at.z, ground.Whole ? ForestCap.GroundHalf : 0f, 0f));
+        if (ground.Whole) block.SetTexture(GroundId, ground.Heights);
+        Vector3 size = laid.Size, middle = laid.Middle;
         var rp = new RenderParams(soft) { worldBounds = FarShapes.Bounds(cam.transform.position, middle - Vector3.up * size.y, size.magnitude, size.y * 2f), matProps = block, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
-        Graphics.RenderMesh(rp, box, 0, Matrix4x4.TRS(middle, Quaternion.LookRotation(way), size));
+        Graphics.RenderMesh(rp, box, 0, Matrix4x4.TRS(middle, Quaternion.LookRotation(new Vector3(laid.way.x, 0f, laid.way.y)), size));
     }
 
     static Mesh Box()
@@ -139,7 +181,7 @@ public class ForestBeacon : MonoBehaviour
         var at = new Vector3(middle.x, 0f, middle.y);
         var turn = Quaternion.LookRotation(new Vector3(upwind.x, 0f, upwind.y));
         block ??= new MaterialPropertyBlock();
-        block.SetVector(FarRainId, new Vector4(c.rain * rainThick, drift, 0f, 0f));
+        block.SetVector(FarRainId, new Vector4(c.rain * rainThick, drift, night, 0f));
         var rp = new RenderParams(rain) { worldBounds = FarShapes.Bounds(cam.transform.position, at, rainRound * 1.5f, top), matProps = block, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
         Graphics.RenderMesh(rp, curtain, 0, Matrix4x4.TRS(at - new Vector3(upwind.x, 0f, upwind.y) * rainRound, turn, new Vector3(rainRound, top, rainRound)));
     }
@@ -166,7 +208,7 @@ public class ForestBeacon : MonoBehaviour
             var aside = new Vector3(-way.z, 0f, way.x) * ((Seeded.Unit(salt, i) - 0.5f) * 2f * capAside * size.x);
             var over = World.InScene(c.over);
             var at = new Vector3(over.x, capBase + size.y * (0.1f + 0.3f * Seeded.Unit(salt, i + 50)) - 30f * k, over.y) + way * along + aside;
-            blocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, near, 0f));
+            blocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, near, night));
             var rp = new RenderParams(cap) { worldBounds = FarShapes.Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = blocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, drawn, 0, Matrix4x4.TRS(at, turn, size));
         }

@@ -18,7 +18,7 @@ public sealed class GrassStep : RaisingStep
     public override void Raise(RaisedIsland island)
     {
         var look = island.Of<GroundLookStep.Made>();
-        island.Of<Made>().grass = new GrassShells(island.plan, island.heights, island.colorBytes, island.n, island.step, block => GroundLookStep.Shade(block, look), island.fine, island.Of<BrokenCliffsStep.Made>().bare);
+        island.Of<Made>().grass = new GrassShells(island.plan, island.heights, island.colorBytes, island.n, island.step, block => GroundLookStep.Shade(block, look), island.fine, island.Of<BrokenCliffsStep.Made>().bare, island.Of<RocksStep.Made>().sheltered);
     }
 
     public override void EveryFrame(Islands islands)
@@ -26,7 +26,8 @@ public sealed class GrassStep : RaisingStep
         double now = GameClock.Now;
         var (b0, b1, b2, b3) = GrassPlan.Bands(now);
         Shader.SetGlobalVector(GrassBandsId, new Vector4(b0, b1, b2, b3));
-        Shader.SetGlobalVector(GrassSwayId, new Vector4(GrassPlan.Flutter(now), GrassPlan.Tall, GrassPlan.FadeFrom, GrassPlan.Reach));
+        var seen = GrassPlan.Seen(GrassShells.Few);
+        Shader.SetGlobalVector(GrassSwayId, new Vector4(GrassPlan.Flutter(now), GrassPlan.Tall, seen.fadeFrom, seen.reach));
         var sway = SwayPlan.At(now, theSea.Here ? theSea.Weather.WindSpeed : 0f);
         Shader.SetGlobalVector(SwayBendId, sway.Bend);
         Shader.SetGlobalVector(SwayFlapId, sway.Flap);

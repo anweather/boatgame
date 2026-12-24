@@ -2,7 +2,7 @@
 // A storm arriving at the village, judged in a build (B71): the build started as a player starts it with -storm-village (unity/Assets/Boat/Scripts/Play/StormArrival.cs): the raft tied at the dock, the village's first storm of a new world brought --lead seconds on (as measure/weather/pace.mjs village does in the Editor), and every frame timed until --after seconds past it; prints when each sign came, the slowest frame from the first sign to the end and each frame over 16.6 ms with the dearest of our parts in it. Build first (node tools/make/build.mjs). Takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { here, runGame } from '../../lib/machine.mjs';
+import { here, runGame, oldGame, playing } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = `node tools/measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1] [--deed]
@@ -20,7 +20,7 @@ let ok = true;
 for (let r = 1; r <= rounds; r++) {
   const out = path.join(folder, `storm-${r}.txt`), log = path.join(folder, `storm-${r}.log`);
   rmSync(out, { force: true });
-  await runGame(['-screen-width', '2560', '-screen-height', '1440', '-screen-fullscreen', '0', '-logFile', log, '-storm-village', out, String(lead), String(after), ...(deed ? ['-storm-deed'] : [])], { timeoutSeconds: lead + after + 900 });
+  await runGame(playing(oldGame, ['-screen-width', '2560', '-screen-height', '1440', '-screen-fullscreen', '0', '-logFile', log, '-storm-village', out, String(lead), String(after), ...(deed ? ['-storm-deed'] : [])]), { timeoutSeconds: lead + after + 900 });
   if (!existsSync(out)) { console.log(`round ${r}: no result (see ${log})`); ok = false; continue; }
   const text = readFileSync(out, 'utf8');
   console.log(`round ${r}:`);

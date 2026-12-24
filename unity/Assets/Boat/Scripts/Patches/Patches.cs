@@ -46,8 +46,7 @@ public sealed class Patches
     readonly List<int> skinOf = new(), colOf = new(), rowOf = new();
     readonly List<Vector3> placeOf = new();
     readonly List<float> sizeOf = new();
-    readonly List<(int from, int to)> pending = new();
-    readonly HashSet<long> linked = new();
+    readonly PatchLinks links = new();
 
     int[] linkStart = new int[1], linkTo = new int[0], linkWeight = new int[0];
     int[] heat = new int[0], inflow = new int[0], burnStep = new int[0], dryMs = new int[0], catchShare = new int[0], sk = new int[0];
@@ -159,53 +158,17 @@ public sealed class Patches
 
     int WeightBetween(int a, int b) => WeightOf(placeOf[a], placeOf[b], (sizeOf[a] + sizeOf[b]) * 0.5f, rules[PatchRule.Up], rules[PatchRule.Down]);
 
-    public bool Link(int a, int b)
-    {
-        if (a < 0 || b < 0 || a == b) return false;
-        long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
-        if (!linked.Add(key)) return false;
-        pending.Add((a, b));
-        pending.Add((b, a));
-        return true;
-    }
+    public bool Link(int a, int b) => links.Add(a, b);
 
-    public int LinkWithin(int fromFirst, int fromEnd, int toFirst, int toEnd, float reach)
-    {
-        var cells = new Dictionary<(int, int, int), List<int>>();
-        (int, int, int) Cell(Vector3 p) => (Mathf.FloorToInt(p.x / reach), Mathf.FloorToInt(p.y / reach), Mathf.FloorToInt(p.z / reach));
-        for (int j = toFirst; j < toEnd; j++)
-        {
-            var k = Cell(placeOf[j]);
-            if (!cells.TryGetValue(k, out var list)) cells[k] = list = new List<int>();
-            list.Add(j);
-        }
-        int made = 0;
-        float reach2 = reach * reach;
-        for (int i = fromFirst; i < fromEnd; i++)
-        {
-            var (cx, cy, cz) = Cell(placeOf[i]);
-            for (int x = cx - 1; x <= cx + 1; x++)
-                for (int y = cy - 1; y <= cy + 1; y++)
-                    for (int z = cz - 1; z <= cz + 1; z++)
-                        if (cells.TryGetValue((x, y, z), out var list))
-                            foreach (int j in list)
-                                if ((placeOf[j] - placeOf[i]).sqrMagnitude <= reach2 && Link(i, j)) made++;
-        }
-        return made;
-    }
+    public int LinkWithin(int fromFirst, int fromEnd, int toFirst, int toEnd, float reach) => links.Within(placeOf, fromFirst, fromEnd, toFirst, toEnd, reach);
 
     public int LinkSkins(Skin a, Skin b, float reach) => LinkWithin(a.first, a.End, b.first, b.End, reach);
 
     public void Finish()
     {
         int n = Count;
-        linkStart = new int[n + 1];
-        foreach (var l in pending) linkStart[l.from + 1]++;
-        for (int i = 0; i < n; i++) linkStart[i + 1] += linkStart[i];
-        linkTo = new int[pending.Count];
-        linkWeight = new int[pending.Count];
-        var fill = new int[n];
-        foreach (var l in pending) linkTo[linkStart[l.from] + fill[l.from]++] = l.to;
+        (linkStart, linkTo) = links.Laid(n);
+        linkWeight = new int[linkTo.Length];
         heat = new int[n];
         inflow = new int[n];
         burnStep = new int[n];
@@ -497,6 +460,21 @@ public sealed class Patches
 
     public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i], broken[i]);
 
+    public Patches Still()
+    {
+        var still = (Patches)MemberwiseClone();
+        still.heat = (int[])heat.Clone();
+        still.burnStep = (int[])burnStep.Clone();
+        still.dryMs = (int[])dryMs.Clone();
+        still.wet = (byte[])wet.Clone();
+        still.pitch = (byte[])pitch.Clone();
+        still.burning = (bool[])burning.Clone();
+        still.burnt = (bool[])burnt.Clone();
+        still.scorched = (bool[])scorched.Clone();
+        still.broken = (bool[])broken.Clone();
+        return still;
+    }
+
     public void Put(int i, in PatchState s)
     {
         heat[i] = s.heat;
@@ -563,119 +541,43 @@ public sealed class Patches
 
     public ulong ShapeHash()
     {
-        ulong h = 14695981039346656037UL;
-        void Mix(int v)
-        {
-            for (int b = 0; b < 4; b++)
-            {
-                h ^= (byte)(v >> (8 * b));
-                h *= 1099511628211UL;
-            }
-        }
+        var h = PatchHash.Begun;
         foreach (var s in skins)
         {
-            foreach (char ch in s.name) Mix(ch);
-            Mix(s.first);
-            Mix(s.Count);
-            Mix(s.cols);
-            Mix(s.rows);
-            Mix(materials.IndexOf(s.material));
+            foreach (char ch in s.name) h.Mix(ch);
+            h.Mix(s.first);
+            h.Mix(s.Count);
+            h.Mix(s.cols);
+            h.Mix(s.rows);
+            h.Mix(materials.IndexOf(s.material));
         }
         for (int i = 0; i < Count; i++)
         {
             var p = placeOf[i];
-            Mix(Mathf.RoundToInt(p.x * 1000f));
-            Mix(Mathf.RoundToInt(p.y * 1000f));
-            Mix(Mathf.RoundToInt(p.z * 1000f));
-            Mix(colOf[i]);
-            Mix(rowOf[i]);
+            h.Mix(Mathf.RoundToInt(p.x * 1000f));
+            h.Mix(Mathf.RoundToInt(p.y * 1000f));
+            h.Mix(Mathf.RoundToInt(p.z * 1000f));
+            h.Mix(colOf[i]);
+            h.Mix(rowOf[i]);
             for (int k = linkStart[i]; k < linkStart[i + 1]; k++)
             {
-                Mix(linkTo[k]);
-                Mix(linkWeight[k]);
+                h.Mix(linkTo[k]);
+                h.Mix(linkWeight[k]);
             }
         }
-        return h;
+        return h.Sum;
     }
 
     public ulong Hash()
     {
-        ulong h = 14695981039346656037UL;
-        void Mix(int v)
-        {
-            for (int b = 0; b < 4; b++)
-            {
-                h ^= (byte)(v >> (8 * b));
-                h *= 1099511628211UL;
-            }
-        }
+        var h = PatchHash.Begun;
         for (int i = 0; i < Count; i++)
         {
-            Mix(heat[i]);
-            Mix(wet[i] | (burning[i] ? 4 : 0) | (burnt[i] ? 8 : 0) | (scorched[i] ? 16 : 0) | (pitch[i] << 5) | (broken[i] ? 1 << 13 : 0));
-            Mix(burnStep[i]);
-            Mix(dryMs[i]);
+            h.Mix(heat[i]);
+            h.Mix(wet[i] | (burning[i] ? 4 : 0) | (burnt[i] ? 8 : 0) | (scorched[i] ? 16 : 0) | (pitch[i] << 5) | (broken[i] ? 1 << 13 : 0));
+            h.Mix(burnStep[i]);
+            h.Mix(dryMs[i]);
         }
-        return h;
+        return h.Sum;
     }
-}
-
-public enum Wetness : byte { Dry, Damp, Soaked }
-
-public readonly struct PatchState : System.IEquatable<PatchState>
-{
-    public readonly int heat, burnStep, dryMs;
-    public readonly Wetness wet;
-    public readonly bool burning, burnt, scorched, broken;
-    public readonly byte pitch;
-
-    public PatchState(int heat, Wetness wet, bool burning, bool burnt, bool scorched, byte pitch, int burnStep, int dryMs, bool broken = false)
-    {
-        this.broken = broken;
-        this.heat = heat;
-        this.wet = wet;
-        this.burning = burning;
-        this.burnt = burnt;
-        this.scorched = scorched;
-        this.pitch = pitch;
-        this.burnStep = burnStep;
-        this.dryMs = dryMs;
-    }
-
-    public PatchState DriedBy(int ms) => new(heat, wet, burning, burnt, scorched, pitch, burnStep, dryMs + ms, broken);
-
-    public bool Untouched => heat == 0 && wet == Wetness.Dry && !burning && !burnt && !scorched && !broken && pitch == 0 && burnStep == 0 && dryMs == 0;
-
-    public bool Equals(PatchState o) => heat == o.heat && wet == o.wet && burning == o.burning && burnt == o.burnt && scorched == o.scorched && broken == o.broken && pitch == o.pitch && burnStep == o.burnStep && dryMs == o.dryMs;
-
-    public override bool Equals(object o) => o is PatchState s && Equals(s);
-
-    public override int GetHashCode() => System.HashCode.Combine(heat, wet, burning, burnt, scorched, broken, pitch, System.HashCode.Combine(burnStep, dryMs));
-}
-
-[System.Serializable]
-public struct PatchDials : System.IEquatable<PatchDials>
-{
-    public float catches, spreads, dries;
-
-    public PatchDials(float catches, float spreads, float dries)
-    {
-        this.catches = catches;
-        this.spreads = spreads;
-        this.dries = dries;
-    }
-
-    public static readonly PatchDials One = new(1f, 1f, 1f);
-
-    public static PatchDials Flammable(float times) => new(times, times, 1f);
-
-    public PatchDials Times(PatchDials o) => new(catches * o.catches, spreads * o.spreads, dries * o.dries);
-
-    public bool Equals(PatchDials o) => catches == o.catches && spreads == o.spreads && dries == o.dries;
-
-    public override bool Equals(object o) => o is PatchDials d && Equals(d);
-
-    public override int GetHashCode() => System.HashCode.Combine(catches, spreads, dries);
-
-    public override string ToString() => $"catches x{catches:0.##}, spreads x{spreads:0.##}, dries x{dries:0.##}";
 }

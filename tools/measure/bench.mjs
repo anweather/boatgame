@@ -2,7 +2,7 @@
 // Runs the build's benchmark (FrameMeter's views, BenchViews: each in its own weather, the same every run) and prints the table of frame times and the weather each view drew. Build first (node tools/make/build.mjs). A window opens for about five minutes a round.
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { here, root, runGame } from '../lib/machine.mjs';
+import { here, root, runGame, oldGame, playing } from '../lib/machine.mjs';
 import { columns } from '../lib/frames.mjs';
 import { take } from '../lib/lock.mjs';
 import { waitForEditors } from '../lib/beside.mjs';
@@ -41,7 +41,7 @@ for (const [i, file] of outs.entries()) {
   rmSync(file, { force: true });
   rmSync(drew, { force: true });
   if (outs.length > 1) console.log(`\nround ${i + 1} of ${outs.length}: ${file}`);
-  const code = await runGame(['-screen-width', w, '-screen-height', h, ...(more.includes('-screen-fullscreen') ? [] : ['-screen-fullscreen', '0']), '-bench', file, '-logFile', log, ...more]);
+  const code = await runGame(playing(oldGame, ['-screen-width', w, '-screen-height', h, ...(more.includes('-screen-fullscreen') ? [] : ['-screen-fullscreen', '0']), '-bench', file, '-logFile', log, ...more]));
   if (!existsSync(file)) { console.log(`no table: the game wrote nothing to ${file} (see ${log})`); process.exit(1); }
   if (code !== 0) { console.log(`the game ended with ${code} (see ${log})`); ended = code; }
   for (const l of columns(readFileSync(file, 'utf8'))) console.log(l);

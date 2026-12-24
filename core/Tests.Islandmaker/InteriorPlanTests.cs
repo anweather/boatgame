@@ -49,23 +49,23 @@ public class InteriorPlanTests
         foreach (var lay in All)
         {
             var framed = lay.things.Select(t => InteriorPlan.InFrame(lay, t)).ToList();
-            var seen = InteriorPlan.Walked(lay, framed, out int nu, out int nv, out _, out _);
+            var seen = InteriorFit.Walked(lay, framed, out int nu, out int nv, out _, out _);
             string who = lay.cottage.name;
-            var keep = new InteriorThing { at = new Vector2((lay.door.from + lay.door.to) * 0.5f, InteriorPlan.KeepIn * 0.5f), size = new Vector2(lay.door.to - lay.door.from + 0.2f, InteriorPlan.KeepIn) };
+            var keep = new InteriorThing { at = new Vector2((lay.door.from + lay.door.to) * 0.5f, InteriorFit.KeepIn * 0.5f), size = new Vector2(lay.door.to - lay.door.from + 0.2f, InteriorFit.KeepIn) };
             foreach (var t in framed)
             {
                 if (t.lift > 0f || t.on) continue;
                 Assert.IsFalse(t.Overlaps(keep), $"{who}: {t.kind} stands in the door's keep");
                 if (t.kind is ThingKind.Hearth or ThingKind.BoxBed or ThingKind.Table or ThingKind.Chest)
                 {
-                    Assert.IsTrue(InteriorPlan.Reached(seen, nu, nv, t.use), $"{who}: the {t.kind} at {t.at} is not reached from the door");
+                    Assert.IsTrue(InteriorFit.Reached(seen, nu, nv, t.use), $"{who}: the {t.kind} at {t.at} is not reached from the door");
                     checkedPlaces++;
                 }
             }
             if (lay.twoRooms)
             {
-                var other = new Vector2(lay.partitionTo + 0.5f, lay.gap.x + InteriorPlan.GapWide * 0.5f);
-                Assert.IsTrue(InteriorPlan.Reached(seen, nu, nv, other), $"{who}: the second room is not reached");
+                var other = new Vector2(lay.partitionTo + 0.5f, lay.gap.x + InteriorFit.GapWide * 0.5f);
+                Assert.IsTrue(InteriorFit.Reached(seen, nu, nv, other), $"{who}: the second room is not reached");
             }
         }
         Assert.Greater(checkedPlaces, 500);
@@ -78,7 +78,7 @@ public class InteriorPlanTests
         {
             var framed = lay.things.Select(t => (lay: InteriorPlan.InFrame(lay, t), t)).ToList();
             foreach (var (f, t) in framed)
-                Assert.IsTrue(InteriorPlan.Inside(Room(lay, t.room), f), $"{lay.cottage.name}: {t} leaves room {t.room}");
+                Assert.IsTrue(InteriorFit.Inside(Room(lay, t.room), f), $"{lay.cottage.name}: {t} leaves room {t.room}");
             for (int i = 0; i < framed.Count; i++)
                 for (int j = i + 1; j < framed.Count; j++)
                 {
@@ -86,7 +86,7 @@ public class InteriorPlanTests
                     var b = framed[j];
                     if (a.t.on || b.t.on) continue;
                     if (a.t.lift + a.t.high <= b.t.lift || b.t.lift + b.t.high <= a.t.lift) continue;
-                    if (a.t.why == InteriorPlan.Tucked && b.t.kind == ThingKind.Table || b.t.why == InteriorPlan.Tucked && a.t.kind == ThingKind.Table) continue;
+                    if (a.t.why == InteriorFit.Tucked && b.t.kind == ThingKind.Table || b.t.why == InteriorFit.Tucked && a.t.kind == ThingKind.Table) continue;
                     Assert.IsFalse(a.lay.Overlaps(b.lay), $"{lay.cottage.name}: {a.t} and {b.t} overlap");
                 }
         }
@@ -142,7 +142,7 @@ public class InteriorPlanTests
             var wanted = Gear(hh.trade);
             var gear = lay.things.Where(t => wanted.Contains(t.kind) && t.why == "by the door").ToList();
             Assert.IsNotEmpty(gear, $"{who}: the trade's things");
-            foreach (var t in gear) Assert.LessOrEqual(Vector2.Distance(InteriorPlan.InFrame(lay, t).at, door), InteriorPlan.DoorReach + 0.01f, $"{who}: {t} by the door");
+            foreach (var t in gear) Assert.LessOrEqual(Vector2.Distance(InteriorPlan.InFrame(lay, t).at, door), InteriorLivedIn.DoorReach + 0.01f, $"{who}: {t} by the door");
         }
         TestContext.Out?.WriteLine($"{alone} alone, {withChildren} with children, {toys} of them with toys about");
         Assert.Greater(alone, 5);
@@ -203,8 +203,8 @@ public class InteriorPlanTests
         foreach (var lay in All)
             foreach (var t in lay.things)
             {
-                if (t.kind == ThingKind.Stool && t.tipped == 0f || t.kind == ThingKind.Bench) Assert.AreEqual(InteriorPlan.Seat, t.high, 1e-4f);
-                if (t.kind == ThingKind.Table) Assert.AreEqual(InteriorPlan.TableHigh, t.high, 1e-4f);
+                if (t.kind == ThingKind.Stool && t.tipped == 0f || t.kind == ThingKind.Bench) Assert.AreEqual(InteriorFit.Seat, t.high, 1e-4f);
+                if (t.kind == ThingKind.Table) Assert.AreEqual(InteriorFurniture.TableHigh, t.high, 1e-4f);
                 Assert.Less(t.lift + t.high * Mathf.Cos(t.tipped * Mathf.Deg2Rad), 2.4f, $"{t} under the eaves");
             }
     }

@@ -55,6 +55,8 @@ test('B38: only a build line said since this build began counts, and only Succee
   assert.equal(tour.buildWorked(tour.buildSaid([...before, mark, 'Mac build: Succeeded, 901 MB, 290 s, 0 errors'], mark, 'Mac')), true);
   assert.equal(tour.buildWorked(tour.buildSaid(['Mac build: Succeeded, 901 MB, 290 s, 0 errors'], mark, 'Mac')), true);
   assert.equal(tour.buildSaid([mark, 'Windows build: Succeeded, 1 MB, 1 s, 0 errors'], mark, 'Mac'), null);
+  assert.equal(tour.buildLooks(['Mac looks: old', mark, 'Mac looks: all or none; 812 shader variants asked for\n  at WindowsBuild'], mark, 'Mac'), 'Mac looks: all or none; 812 shader variants asked for');
+  assert.equal(tour.buildLooks(['Mac looks: old', mark], mark, 'Mac'), null);
 });
 
 test('B38: a run whose build failed leaves no stamp, so the next run builds again', () => {
@@ -212,6 +214,7 @@ test('a run\'s own faults: cut short or stopped, the first gust not breaking the
   assert.deepEqual(tour.runFaults(start + broke), []);
   assert.match(tour.runFaults(start.replace('| upright', '| tipped over') + broke).join(), /did NOT stay upright/);
   assert.match(tour.runFaults(broke).join(), /wrote no line/);
+  assert.match(tour.runFaults(start.replace(': 30 s | raft went 140 m', ': 0 s | raft went 0 m') + broke).join(), /nothing measured: 0 the start aboard/);
   assert.match(tour.runFaults(start + broke.replace(', the mast broke 92.8 m', ', the mast held')).join(), /did NOT break the mast/);
   assert.match(tour.runFaults(start + `${tour.cutShort} 452 s\n`).join(), /cut short/);
 });

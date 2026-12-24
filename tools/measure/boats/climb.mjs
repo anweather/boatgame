@@ -76,7 +76,7 @@ try {
     console.log(`${took.startsWith('took a rung') ? 'ok  ' : 'NOT '} by the ladder, looked at it and closed both hands: ${took}`);
     legs.push(took === 'took a rung');
     if (took !== 'took a rung') break;
-    const up = await climb('up into the crow\'s nest', 1, (r) => r.on === 'off' && Math.abs(r.y - (-0.6 + 11)) < 0.1, 40);
+    const up = await climb('up into the crow\'s nest', 1, (r) => r.on === 'off' && Math.abs(r.y - (-0.6 + 18.3)) < 0.1, 40);
     nestEye = up.eye;
     await ev('s.TestHands(false, false); s.TestLook(() => sh.transform.TransformPoint(new UnityEngine.Vector3(0f, ShipPlan.NestFloor - 3f, 80f))); return 1;');
     await editor.seconds(3);

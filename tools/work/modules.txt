@@ -43,6 +43,9 @@
 #   legend   the three creatures of legend that are met (K43 to K45, D37): the giant bird's shadow, the one island's dinosaurs and the
 #            unicorn's tracks, as plain sums of the seed, the clock and the weather over the island maker's ground: where each is, when,
 #            and the sign it gives
+#   dinosaurs the island of dinosaurs in play (K44, #1634): what the legends' sums say drawn on the raised island, their sounds
+#            asked for, and the pack's hunt run by the machine that masters the place
+#   legendshown the creatures of legend in play (#1633, #1635): the shadow, the hush, the marks and the trodden grass shown from the legend's sums on the islands as raised
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
 #            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
@@ -61,6 +64,8 @@
 #   life     the birds, the fish and the reef
 #   boats    the raft, the canoe and every boat's hull, sail, grips, oars and step
 #   ship     the ship (B247): today inside the boats' files (BoatDesign.Ship, Boat's masts); its own files from B260
+#   crossing what a crew meets on the way to a shore somebody told it of (-somebody-knows): the crew's book of shores told, each shore's sign drawn
+#            far off, the six things half way, the seat at a view; above the talk, the chart and the boats, reached by none
 #   player   the sailor: moving, hands, feet, the view, the helm, the hurry, the robot's body
 #   sound    every sound: the sea's, the deeds', the voices
 #   net      the network: the session, the networked world, sailor and boat, the voice chat
@@ -84,7 +89,9 @@ module talk     uses world goals
 module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
-module legend   uses world landplan sky islandmaker
+module legend   uses world landplan sky air islandmaker
+module dinosaurs uses world landplan sky air islandmaker legend land
+module legendshown uses world landplan sky air islandmaker legend land life look
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module asks     uses world landplan goals chart kit materials
@@ -102,13 +109,14 @@ module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea ice look land patches boatplan materials kit
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
-module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals people boatplan citykindfaces citykind materials kit
+module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches
+module player   uses world people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
-module player   uses world people landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
+module crossing uses world landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
 module editor   uses *
 module tests    uses *
 
@@ -148,8 +156,10 @@ assembly Boat.Legend      Scripts/Legend/       legend
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
+assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.Life        Scripts/Life/         life
-assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.LegendDrawn +Boat.LegendShown +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +Boat.Crossing
 assembly Boat.Boats       Scripts/Boats/        boats ship +Boat.KitDrawn
 assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
@@ -158,6 +168,7 @@ assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFa
 assembly Boat.Trade      Scripts/Asks/Drawn/   trade +Boat.KitDrawn
 assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Player      Scripts/Play/         player planfaces +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Crossing    Scripts/Crossing/     crossing +Boat.KitDrawn +Boat.MadeIslands
 assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
 assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Net         Scripts/Net/          net +Unity.Netcode.Runtime +Unity.Networking.Transport +Unity.Services.Core +Unity.Services.Authentication +Unity.Services.Multiplayer +Unity.Services.Vivox +Unity.Collections +Unity.InputSystem
@@ -193,10 +204,14 @@ place Scripts/Sea/Editor/   Boat.Parts
 place Scripts/Sky/Editor/   Boat.Parts
 place Scripts/Land/Editor/  Boat.Parts
 place Scripts/Life/Editor/  Boat.Parts
+place Scripts/Legend/Drawn/Editor/ Boat.Parts
+place Scripts/Legend/Editor/ Boat.Parts
+place Scripts/Legend/Shown/ Boat.LegendShown
 place Scripts/Boats/Editor/ Boat.Parts
 place Scripts/City/Editor/  Boat.Parts
 place Scripts/Play/Editor/  Boat.Parts
 place Scripts/Sound/Editor/ Boat.Parts
+place Scripts/Crossing/Editor/ Boat.Parts
 place Scripts/Meteor/Editor/ Boat.Parts
 place Scripts/Materials/Editor/ Boat.Parts
 place Editor/TestKit/       Boat.TestKit
@@ -253,6 +268,9 @@ Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/Kit/                       kit
 Scripts/Legend/                    legend
+Scripts/Legend/Drawn/              dinosaurs
+Scripts/Legend/Drawn/Editor/       editor
+Scripts/Legend/Shown/              legendshown
 Scripts/Paths/                     paths
 Scripts/LandPlan/                  landplan
 Scripts/ValleyChem/                valleychem
@@ -291,6 +309,7 @@ Scripts/Measure/                   measure
 Scripts/Menu/                      menu
 Scripts/Save/                      save
 Scripts/Sound/                     sound
+Scripts/Crossing/                  crossing
 Scripts/Air/                       air
 Scripts/Far/                       far
 Scripts/Sky/                       sky

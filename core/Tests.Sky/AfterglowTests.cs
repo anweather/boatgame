@@ -7,9 +7,10 @@ public class AfterglowTests
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
 
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(Afterglow.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(Afterglow.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(Afterglow.Strength(new[] { "Boat.exe", "-not", "afterglow" }), Is.EqualTo(0f));
         Assert.That(Afterglow.Strength(new[] { "Boat.exe", "-afterglow" }), Is.EqualTo(1f));
         Assert.That(Afterglow.Strength(new[] { "Boat.exe", "-afterglow", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(Afterglow.Share(0f, Up(-1f)), Is.EqualTo(0f));

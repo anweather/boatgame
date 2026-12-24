@@ -6,6 +6,9 @@ import { harmonicsOf, options, shadowBox } from './lib.mjs';
 test('the options are read, and a wrong one is refused', () => {
   const o = options(['1', '42', 'out', '--eyes', 'landing,in40', '--plants', '--size', '640x360', '--set', '_Wet=1']);
   assert.deepEqual([o.seed, o.key, o.eyes, o.plants, o.size, o.sets], [1, 42, ['landing', 'in40'], true, [640, 360], { _Wet: [1] }]);
+  assert.equal(o.leaf, 1);
+  assert.match(o.looks, /^cloud-fluff,.*,shade-kept,evening-light$/, 'the looks are the game\'s own, so a picture with no word has them');
+  assert.equal(options(['1', '42', 'out', '--looks', 'none']).looks, '');
   assert.throws(() => options(['1', '42']), /a seed/);
   assert.throws(() => options(['1', '42', 'out', '--trees']), /no option --trees/);
   assert.throws(() => options(['1', '42', 'out', '--size', 'wide']), /--size/);

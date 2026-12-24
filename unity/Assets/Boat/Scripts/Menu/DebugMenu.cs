@@ -23,9 +23,9 @@ public static class DebugMenu
     static void Add(string label, System.Action take = null, System.Action<int> side = null, bool shuts = false) =>
         rows.Add(new Row { label = label, take = take, side = side, shuts = shuts });
 
-    static string Shown(bool on) => on ? "shown" : "hidden";
+    static void Add(PaceRow row, PaceSettings p) => Add(row.OnPage(p), null, row.Step);
 
-    public static (string name, float hour)[] Hours => SwitchPlan.Hours;
+    static string Shown(bool on) => on ? "shown" : "hidden";
 
     public const int ViewRows = 400;
 
@@ -68,7 +68,7 @@ public static class DebugMenu
         return rows;
     }
 
-    public static string MadeIslandsRow => "Generated islands: " + (Settings.MadeIslandsKept ? "on" : "off") + " from the next start (now " + (IslandPlan.Source != null ? "on" : "off") + ")";
+    public static string MadeIslandsRow => CommandLine.Has(SameWorld.MadeIslands) ? "Generated islands: on (" + AllNew.Without + " " + SameWorld.MadeIslands.Substring(1) + " starts without them)" : "Generated islands: " + (Settings.MadeIslandsKept ? "on" : "off") + " from the next start (now " + (IslandPlan.Source != null ? "on" : "off") + ")";
 
     public static void MadeIslandsToggled() => Settings.MadeIslandsKept = !Settings.MadeIslandsKept;
 
@@ -82,15 +82,8 @@ public static class DebugMenu
     {
         var cast = Castaway.Instance;
         if (cast == null || !cast.CanSkip) return;
-        if (!cast.Done) Add("Jump to the raft built", cast.SkipToRaft, shuts: true);
-        Add("Jump to the village", cast.SkipToVillage, shuts: true);
-        Add("Jump to a storm", cast.SkipToStorm, shuts: true);
-        Add("Jump to the open sea", cast.SkipToOpenSea, shuts: true);
-        Add("Jump to the flax", cast.SkipToFlax, shuts: true);
-        Add("Jump to a glass sea, " + Castaway.GlassNames[cast.GlassNext], cast.SkipToGlass, shuts: true);
-        Add("Jump to the forest island", cast.SkipToForest, shuts: true);
-        if (Castaway.ValleyHere(cast.seed)) Add("Jump to the valley isle", cast.SkipToValley, shuts: true);
-        Add("Jump to the crossing", cast.SkipToCrossing, shuts: true);
+        foreach (var skip in SkipRow.All)
+            if (skip.here(cast)) Add(skip.OnPage(cast), () => skip.go(cast), shuts: true);
     }
 
     static void TimeNormal()
@@ -134,9 +127,6 @@ public static class DebugMenu
         });
     }
 
-    static void Pair(string label, System.Func<PaceSettings, PaceSettings> down, System.Func<PaceSettings, PaceSettings> up) =>
-        Add(label, null, way => Pace.Change(way > 0 ? up(Pace.Settings) : down(Pace.Settings)));
-
     static void PaceRows(System.IFormatProvider inv)
     {
         var p = Pace.Settings;
@@ -145,17 +135,9 @@ public static class DebugMenu
             Add(string.Format(inv, "Pace: the host's, a day {0:0.##} min", p.dayMinutes));
             return;
         }
-        Pair(string.Format(inv, "A day {0:0.##} min", p.dayMinutes), q => { q.dayMinutes = HelmHud.Along(HelmHud.DayMinutes, q.dayMinutes, -1); return q; }, q => { q.dayMinutes = HelmHud.Along(HelmHud.DayMinutes, q.dayMinutes, 1); return q; });
-        Pair(string.Format(inv, "The day begins {0:0.#} h", p.startHour), q => { q.startHour -= 1f; return q; }, q => { q.startHour += 1f; return q; });
-        Pair(string.Format(inv, "Weather x{0:0.##}", p.weatherPace), q => { q.weatherPace = HelmHud.Along(HelmHud.WeatherPaces, q.weatherPace, -1); return q; }, q => { q.weatherPace = HelmHud.Along(HelmHud.WeatherPaces, q.weatherPace, 1); return q; });
-        Pair(string.Format(inv, "Weather from {0:0.#} min", p.weatherStart / 60.0), q => { q.weatherStart -= 600.0; return q; }, q => { q.weatherStart += 600.0; return q; });
+        foreach (var row in PaceRow.Own) Add(row, p);
         foreach (var kind in WeatherKinds.All)
-            foreach (var s in kind.Settings)
-            {
-                if (s.shown == null) continue;
-                var setting = s;
-                Pair(string.Format(inv, s.shown, p[s]), q => { q[setting] = setting.Down(q[setting]); return q; }, q => { q[setting] = setting.Up(q[setting]); return q; });
-            }
+            foreach (var row in PaceRow.Of(kind)) Add(row, p);
         var cam = Camera.main;
         if (cam != null && theSky.Here)
             Add("A storm in 10 min", () => WorldDeeds.Do(WorldDeeds.Deed.Storm, 0f, Here(cam)));

@@ -79,15 +79,8 @@ public sealed class StiltRoom
 
     static (Vector3 lo, Vector3 hi) BoundsOf(KitRecipe piece)
     {
-        var lo = new Vector3(0f, float.MaxValue, 0f);
-        var hi = new Vector3(piece.frontage, float.MinValue, piece.depth);
-        foreach (var s in piece.near)
-        {
-            s.Bounds(out var a, out var b);
-            lo.y = Mathf.Min(lo.y, a.y);
-            hi.y = Mathf.Max(hi.y, b.y);
-        }
-        return (lo, hi);
+        if (!piece.Extent(out var lo, out var hi)) (lo.y, hi.y) = (0f, 0f);
+        return (new Vector3(0f, lo.y, 0f), new Vector3(piece.frontage, hi.y, piece.depth));
     }
 
     bool Fits(Vector3 lo, Vector3 hi, int wall, float gap)

@@ -4,9 +4,10 @@ using NUnit.Framework;
 public class SeaGlowTests
 {
     [Test]
-    public void OffUnlessAskedAndNeverOverWhole()
+    public void OnWithNoSwitchLeftOutByItsNameAndNeverOverWhole()
     {
-        Assert.That(SeaGlow.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(SeaGlow.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(SeaGlow.Strength(new[] { "Boat.exe", "-not", "sea-glow" }), Is.EqualTo(0f));
         Assert.That(SeaGlow.Strength(new[] { "Boat.exe", "-sea-glow" }), Is.EqualTo(1f));
         Assert.That(SeaGlow.Strength(new[] { "Boat.exe", "-sea-glow", "-foam-torn" }), Is.EqualTo(1f));
         Assert.That(SeaGlow.Strength(new[] { "Boat.exe", "-sea-glow", "0.3" }), Is.EqualTo(0.3f));

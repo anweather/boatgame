@@ -39,9 +39,9 @@ public static class MainStreetTool
             if (w == null || !w.Stands) { Console.WriteLine($"  no wall: {w?.none}"); continue; }
             Console.WriteLine($"  gates {w.gates.Count}:");
             foreach (var g in w.gates) Console.WriteLine($"    at {g.at.x - plan.market.x:0},{g.at.y - plan.market.y:0}, {g.width:0.#} m: {string.Join(", ", g.streets.Select(s => $"{s.name ?? "(unnamed)"} ({s.rank}{(s.main ? ", main" : "")})"))}");
-            var off = CityWalls.GatesOffTheMainRoads(plan);
-            var ungated = CityWalls.MainRoadsUngated(plan);
-            Console.WriteLine($"  gates on no major road: {off.Count}; major roads' crossings of the wall with no gate: {ungated.Count}{string.Concat(ungated.Select(u => $"; {u.street.name} at {u.at.x - plan.market.x:0},{u.at.y - plan.market.y:0}"))}; roads out of one gate and back in by another: {CityWalls.RoadsOutAndBackIn(plan)}; wall {plan.wall.Length:0} m, homes outside {plan.wall.outside.Count(p => CityPlans.Home(p))}");
+            var off = CityWallGates.GatesOffTheMainRoads(plan);
+            var ungated = CityWallGates.MainRoadsUngated(plan);
+            Console.WriteLine($"  gates on no major road: {off.Count}; major roads' crossings of the wall with no gate: {ungated.Count}{string.Concat(ungated.Select(u => $"; {u.street.name} at {u.at.x - plan.market.x:0},{u.at.y - plan.market.y:0}"))}; roads out of one gate and back in by another: {CityWallLoops.RoadsOutAndBackIn(plan)}; wall {plan.wall.Length:0} m, homes outside {plan.wall.outside.Count(p => CityPlans.Home(p))}");
         }
         return 0;
     }

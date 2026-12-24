@@ -84,14 +84,14 @@ public class IceSolidNearTests
         const float half = 1500f, middle = 2000f;
         var runs = new List<(int lo, int hi)>();
         IceSolidNear.WallRuns(middle, new[] { middle }, half, runs);
-        int friend = IceWall.ColumnOf(middle, middle + 1800f);
+        int friend = IceStrip.ColumnOf(middle, middle + 1800f);
         Assert.That(runs.Count, Is.EqualTo(1));
         Assert.That(friend, Is.GreaterThan(runs[0].hi), "the camera's span alone leaves her outside it (the fault)");
         IceSolidNear.WallRuns(middle, new[] { middle, middle + 1800f }, half, runs);
         Assert.That(runs.Count, Is.EqualTo(1), "two spans that overlap are one run");
         Assert.That(friend, Is.InRange(runs[0].lo, runs[0].hi));
-        Assert.That(runs[0].lo, Is.EqualTo(IceWall.ColumnOf(middle, middle - half)));
-        Assert.That(runs[0].hi, Is.EqualTo(IceWall.ColumnOf(middle, middle + 1800f + half)));
+        Assert.That(runs[0].lo, Is.EqualTo(IceStrip.ColumnOf(middle, middle - half)));
+        Assert.That(runs[0].hi, Is.EqualTo(IceStrip.ColumnOf(middle, middle + 1800f + half)));
     }
 
     [Test]
@@ -102,11 +102,11 @@ public class IceSolidNearTests
         IceSolidNear.WallRuns(middle, new[] { 6000f, -5000f }, half, runs);
         Assert.That(runs.Count, Is.EqualTo(2));
         Assert.That(runs[0].hi, Is.LessThan(runs[1].lo), "sorted along the strip");
-        Assert.That(IceWall.ColumnOf(middle, -5000f), Is.InRange(runs[0].lo, runs[0].hi));
-        Assert.That(IceWall.ColumnOf(middle, 6000f), Is.InRange(runs[1].lo, runs[1].hi));
+        Assert.That(IceStrip.ColumnOf(middle, -5000f), Is.InRange(runs[0].lo, runs[0].hi));
+        Assert.That(IceStrip.ColumnOf(middle, 6000f), Is.InRange(runs[1].lo, runs[1].hi));
         Assert.That(IceSolidNear.Overlaps(runs, runs[0].hi + 1, runs[1].lo - 1), Is.False);
         Assert.That(IceSolidNear.Overlaps(runs, runs[1].lo, runs[1].lo), Is.True);
-        IceSolidNear.WallRuns(middle, new[] { IceWall.Span }, half, runs);
+        IceSolidNear.WallRuns(middle, new[] { IceStrip.Span }, half, runs);
         Assert.That(runs, Is.Empty);
     }
 

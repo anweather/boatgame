@@ -22,6 +22,7 @@ public abstract partial class RaisingStep
         Collide(island);
         yield break;
     }
+    public virtual bool SolidAt(RaisedIsland island, Vector2 local) => true;
     public virtual void Looked(Islands islands, Vector2 eye) { }
     public virtual void EveryFrame(Islands islands) { }
     public virtual void Draw(RaisedIsland island, Camera eye) { }

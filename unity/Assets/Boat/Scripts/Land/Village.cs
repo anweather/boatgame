@@ -30,10 +30,24 @@ public partial class Village : MonoBehaviour
     public static Village Instance { get; private set; }
 
     public static bool FireHeldElsewhere;
+    public static System.Func<bool, float> FireBurns;
+    public static System.Func<Vector3, bool> HearthBurns;
     public static System.Func<Transform, int, System.Func<Material, VillageLevels.Shape>, Transform> HomesDrawn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ForgetHomesDrawn() => HomesDrawn = null;
+    static void ForgetHomesDrawn()
+    {
+        HomesDrawn = null;
+        FireBurns = null;
+        HearthBurns = null;
+    }
+
+    public static float Lid;
+    public static bool InFog;
+    public const float OilyPuffs = 1.7f, LidPuffs = 0.55f, LidGlow = 0.12f, LidHush = 0.3f;
+    static readonly Color OilySmoke = new(0.36f, 0.33f, 0.3f, 1f), UsualSmoke = new(0.8f, 0.79f, 0.77f, 1f);
+    bool smokesOily;
+    float puffsShown = SmokePuffs;
 
     public Vector3 Fire { get; private set; }
     public Vector3 DockHead { get; private set; }
@@ -184,7 +198,7 @@ public partial class Village : MonoBehaviour
         };
         if (CanoeBuild.Yard(plan, out var yard, out _, out _)) laidByTheDock.Add((Flat(yard), Haul.TimberLength * 0.5f));
         var paths = plan.WornPaths();
-        Smokehouse = SmokehousePlan.Find(huts, dockEnd, facing, p => plan.Height(p), laidByTheDock, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), laidByTheDock, null, 0f, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), houses);
+        if (VillageHomes.Laid is not { InPlaceOfTheOld: true }) Smokehouse = SmokehousePlan.Find(huts, dockEnd, facing, p => plan.Height(p), laidByTheDock, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), laidByTheDock, null, 0f, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), houses);
         if (Smokehouse is { } smokehouse) BuildSmokehouse(smokehouse);
         VillagePatches.Make(transform, huts, transform.Find("Dock"), dockWidth, plan.dockLength, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f, Smokehouse);
         if (!Merged) Unmerged();
@@ -241,6 +255,18 @@ public partial class Village : MonoBehaviour
         return s;
     }
 
+    public void Without(IReadOnlyList<Transform> gone, Transform instead)
+    {
+        foreach (var t in gone)
+            if (t != null) t.gameObject.SetActive(false);
+        MergedAgain(instead);
+    }
+
+    public void MergedAgain(Transform instead)
+    {
+        if (GetComponent<VillageStandIns>() is { } merged) merged.Again(new[] { glow, instead }, new[] { storm, calm }, Fire);
+    }
+
     static bool Merged => !VillageLevels.Off && BuildingKit.Instance != null;
 
     void Unmerged()
@@ -259,16 +285,20 @@ public partial class Village : MonoBehaviour
         if (fires.Count == 0) return;
         foreach (var (ps, at) in allSmokes) Carry(ps, at);
         float hour = theSky.Here ? theSky.Hour : 12f;
-        bool lit = VillageLights.Lit(hour);
+        bool lit = VillageLights.Lit(hour) || InFog;
+        float burns = FireBurns?.Invoke(lit) ?? 1f;
+        if (FireBurns != null) lit = burns > 0.02f;
+        Smoking();
         Lit = lit;
         float t = (float)(GameClock.Now % 1000.0);
         var cam = Camera.main;
         for (int i = 0; i < fires.Count; i++)
         {
             var (light, flames, size) = fires[i];
-            if (lit != flames.isEmitting)
+            bool open = lit && (i > 0 || Lid < 0.5f);
+            if (open != flames.isEmitting)
             {
-                if (lit) flames.Play();
+                if (open) flames.Play();
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = lit;
@@ -277,7 +307,12 @@ public partial class Village : MonoBehaviour
                 wood0.SetFloat(BurningId, lit ? 1f : 0f);
                 bed.SetFloat(BurningId, lit ? 1f : 0.15f);
             }
-            float flicker = Flicker(t, i);
+            float flicker = Flicker(t, i) * (i == 0 ? Mathf.Lerp(1f, LidGlow, Lid) : 1f);
+            if (FireBurns != null)
+            {
+                size *= burns;
+                flames.transform.localScale = Vector3.one * Mathf.Lerp(0.45f, 1f, burns);
+            }
             light.intensity = size * bonfire.bright * flicker;
             var p = flames.transform.position;
             if (i < fireAt.Length) fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
@@ -285,31 +320,33 @@ public partial class Village : MonoBehaviour
             {
                 if (lit)
                 {
-                    FireLights.Hold(FireLights.VillageFire, light.transform.position, bonfire.reach * Mathf.Sqrt(size), light.color, size * bonfire.bright, bonfire.wide);
+                    FireLights.Hold(FireLights.VillageFire, light.transform.position, bonfire.reach * Mathf.Sqrt(size), light.color, size * bonfire.bright * Mathf.Lerp(1f, LidGlow, Lid), bonfire.wide);
                     FireLights.ShadowFrom(FireLights.VillageFire, light);
                 }
                 else FireLights.Drop(FireLights.VillageFire);
             }
         }
-        if (licks != null && lit != licks.isEmitting)
+        bool licking = lit && Lid < 0.5f;
+        if (licks != null && licking != licks.isEmitting)
         {
-            if (lit) licks.Play();
+            if (licking) licks.Play();
             else licks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        if (sparks != null && lit != sparks.isEmitting)
+        if (sparks != null && licking != sparks.isEmitting)
         {
-            if (lit) sparks.Play();
+            if (licking) sparks.Play();
             else sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
         for (int i = 0; i < hearths.Count; i++)
         {
             var (light, flames, size) = hearths[i];
-            if (lit != flames.isEmitting)
+            bool burning = (VillageLights.Lit(hour) || InFog) && (HearthBurns == null || HearthBurns(flames.transform.position));
+            if (burning != flames.isEmitting)
             {
-                if (lit) flames.Play();
+                if (burning) flames.Play();
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
-            light.enabled = lit;
+            light.enabled = burning;
             float flicker = Flicker(t, i + 11);
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
@@ -349,6 +386,23 @@ public partial class Village : MonoBehaviour
         }
         if (cam != null && sky != null) TorchGlows(cam.transform, sky);
         Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
+    }
+
+    void Smoking()
+    {
+        if (smokes == null) return;
+        float puffs = SmokePuffs * (Lid > 0.5f ? LidPuffs : InFog ? OilyPuffs : 1f);
+        bool oily = InFog && Lid <= 0.5f;
+        if (puffs != puffsShown)
+        {
+            puffsShown = puffs;
+            var emission = smokes.emission;
+            emission.rateOverTime = puffs;
+        }
+        if (oily == smokesOily) return;
+        smokesOily = oily;
+        var main = smokes.main;
+        main.startColor = oily ? OilySmoke : UsualSmoke;
     }
 
     Transform Round(string name, Material m, Vector3 at, float thickness, float length, Quaternion turn, bool solid)

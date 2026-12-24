@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// How long a new game holds its player while the islands are made, and what it says meanwhile, as plain rules (Castaway steps it, HelmHud draws it): held until the ground under the player is there and never let go before; once it is, until everything near stands too, but for no more than RestFor. While it holds, one line says so in plain words, another after LongFrom, and another when the ground cannot be made at all; beside it the share of the work done, which moves with the work alone and never goes back.
+// How long a new game holds its player while the islands are made, and what it says meanwhile, as plain rules (Castaway steps it, HelmHud draws it): held until the ground under the player is there and never let go before; once it is, until what one sees from there stands too, or its far shape stands in for it, and after RestFor nothing more is waited for. While it holds, one line says so in plain words, another after LongFrom, and another when the ground cannot be made at all; beside it the share of the work done, which moves with the work alone and never goes back.
 public sealed class StartHold
 {
     public const float Least = 0.6f, RestFor = 30f, LongFrom = 120f;
@@ -14,18 +14,24 @@ public sealed class StartHold
     public float Share { get; private set; }
     bool failed;
 
-    public bool Step(float seconds, bool ground, bool allReady, bool cannotBeMade)
+    public bool Step(float seconds, bool ground, bool seen, bool standsIn, bool cannotBeMade)
     {
         if (!Holds) return false;
         Seconds += Mathf.Max(seconds, 0f);
         failed = cannotBeMade && !ground;
-        Holds = !(ground && Seconds >= Least && (allReady || Seconds >= RestFor));
+        Holds = !(ground && Seconds >= Least && (seen || standsIn || Seconds >= RestFor));
         return Holds;
     }
 
     public void Worked(int done, int all)
     {
         if (all > 0) Share = Mathf.Max(Share, Mathf.Clamp01(done / (float)all));
+    }
+
+    public static string FromTheClick(double engine, double scene, double ground, double letGo)
+    {
+        string S(double seconds) => seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        return $"START one can move {S(engine + letGo)} s after the click: the engine {S(engine)}, the scene {S(scene)}, the cay solid {S(ground - scene)} later, let go {S(letGo - ground)} after that";
     }
 
     public string Line => !Holds ? null : failed ? Failed : Seconds > LongFrom ? Long : Making;

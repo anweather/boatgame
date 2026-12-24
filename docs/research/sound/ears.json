@@ -1,0 +1,425 @@
+{
+ "heading": "The real recordings the listener knows each sound by: freesound clips released CC0, as published in the FSD50K set (Zenodo 4060432, by way of huggingface.co/datasets/Fhrozen/FSD50k)",
+ "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips",
+ "folder": "../sound-refs/ears",
+ "least_seconds": 5,
+ "sets": {
+  "lapping": {
+   "title": "Water lapping at a boat, a pier or a quiet shore",
+   "clips": [
+    55041,
+    254130,
+    350755,
+    364694,
+    171473,
+    376796,
+    390287,
+    364701
+   ]
+  },
+  "surf": {
+   "title": "Surf breaking on a shore",
+   "clips": [
+    425074,
+    425072,
+    392647,
+    392663,
+    372020,
+    82270,
+    77468,
+    222638,
+    376799,
+    391974,
+    347432
+   ]
+  },
+  "rain": {
+   "title": "Rain in the open",
+   "clips": [
+    398738,
+    398739,
+    387225,
+    395937,
+    137022,
+    101676,
+    328995,
+    333441,
+    244055,
+    262005,
+    50057,
+    395415
+   ]
+  },
+  "roof-rain": {
+   "title": "Rain on a roof or a cloth over one's head",
+   "clips": [
+    415236,
+    333509,
+    397409,
+    390270,
+    416961,
+    141440,
+    240079
+   ]
+  },
+  "stream": {
+   "title": "A stream",
+   "clips": [
+    410989,
+    411843,
+    411844,
+    412748,
+    420482,
+    395417,
+    394304,
+    420556,
+    415151,
+    388733,
+    320480,
+    361309
+   ]
+  },
+  "falls": {
+   "title": "A waterfall",
+   "clips": [
+    395105,
+    406065,
+    348826,
+    250943,
+    45522,
+    348825,
+    240333,
+    348818,
+    323397,
+    66323,
+    383732,
+    324179
+   ]
+  },
+  "wind": {
+   "title": "Wind",
+   "clips": [
+    351503,
+    208849,
+    337692,
+    344887,
+    422859,
+    29530,
+    45642,
+    26189,
+    113173,
+    182899,
+    423964
+   ]
+  },
+  "leaves": {
+   "title": "Wind in leaves, reeds or grass",
+   "clips": [
+    390849,
+    353953,
+    79253,
+    192766,
+    411846,
+    405140,
+    336652,
+    424740,
+    188501,
+    380941
+   ]
+  },
+  "fire": {
+   "title": "A wood fire",
+   "clips": [
+    394754,
+    400409,
+    400407,
+    410404,
+    203173,
+    216829,
+    264312,
+    370938,
+    191579,
+    325179,
+    86342
+   ]
+  },
+  "market": {
+   "title": "Many people talking",
+   "clips": [
+    399070,
+    421168,
+    360702,
+    340928,
+    23640,
+    424866,
+    363712,
+    406160
+   ]
+  },
+  "night": {
+   "title": "Insects and frogs at night",
+   "clips": [
+    395207,
+    395222,
+    363112,
+    371880,
+    253646,
+    268955,
+    370864,
+    429181
+   ]
+  },
+  "boards": {
+   "title": "Steps on wood",
+   "clips": [
+    405112,
+    388504,
+    388509,
+    119914,
+    275252,
+    168258,
+    204468,
+    119132
+   ]
+  },
+  "thunder": {
+   "title": "Thunder",
+   "clips": [
+    394071,
+    394070,
+    240791,
+    243778,
+    259316,
+    237519,
+    242013,
+    427551
+   ]
+  },
+  "tap": {
+   "title": "A tap running into a sink (what our water must not be taken for)",
+   "clips": [
+    433886,
+    427298,
+    372546,
+    418017,
+    419988,
+    421519,
+    215997,
+    406066
+   ]
+  }
+ },
+ "words": {
+  "place": [
+   "water lapping against a wooden raft",
+   "the open sea heard from a small sailing boat",
+   "waves breaking on a sandy beach",
+   "rain falling on open water",
+   "rain on a thatched roof",
+   "heavy rain",
+   "a stream running over stones",
+   "a waterfall",
+   "wind blowing",
+   "a storm at sea",
+   "wind in palm leaves",
+   "a campfire crackling",
+   "a crowd in a market",
+   "crickets at night",
+   "footsteps on wooden boards",
+   "footsteps on sand",
+   "wading through water",
+   "rowing a boat",
+   "thunder",
+   "a wooden boat creaking",
+   "a sail flapping in the wind",
+   "an oar striking the water",
+   "a wooden knock",
+   "people asleep, breathing"
+  ],
+  "wrong": [
+   "white noise",
+   "static hiss",
+   "a tap running into a sink",
+   "a toilet flushing",
+   "a computer game",
+   "a synthesizer",
+   "electronic beeps",
+   "bubbles in a fish tank",
+   "frying food",
+   "a motorway in the distance",
+   "a jet engine",
+   "an air conditioner",
+   "a vacuum cleaner",
+   "radio interference",
+   "a helicopter",
+   "a machine humming"
+  ],
+  "real": [
+   "a field recording made outdoors"
+  ],
+  "made": [
+   "a computer generated sound effect"
+  ]
+ },
+ "tags": {
+  "lapping": [
+   "Boat, Water vehicle",
+   "Ocean",
+   "Waves, surf",
+   "Water",
+   "Splash, splatter",
+   "Rowboat, canoe, kayak",
+   "Sailboat, sailing ship",
+   "Ship",
+   "Stream",
+   "Lake"
+  ],
+  "surf": [
+   "Ocean",
+   "Waves, surf",
+   "Water"
+  ],
+  "rain": [
+   "Rain",
+   "Rain on surface",
+   "Raindrop",
+   "Water"
+  ],
+  "roof-rain": [
+   "Rain",
+   "Rain on surface",
+   "Raindrop",
+   "Water"
+  ],
+  "stream": [
+   "Stream",
+   "Water",
+   "Trickle, dribble",
+   "Waterfall",
+   "Gurgling",
+   "Splash, splatter"
+  ],
+  "falls": [
+   "Waterfall",
+   "Stream",
+   "Water"
+  ],
+  "wind": [
+   "Wind",
+   "Wind noise (microphone)",
+   "Howl"
+  ],
+  "leaves": [
+   "Rustling leaves",
+   "Wind",
+   "Wind noise (microphone)",
+   "Outside, rural or natural"
+  ],
+  "fire": [
+   "Fire",
+   "Crackle"
+  ],
+  "market": [
+   "Crowd",
+   "Chatter",
+   "Hubbub, speech noise, speech babble",
+   "Speech",
+   "Conversation",
+   "Children playing",
+   "Inside, public space"
+  ],
+  "night": [
+   "Cricket",
+   "Insect",
+   "Frog",
+   "Croak",
+   "Mosquito",
+   "Outside, rural or natural"
+  ],
+  "boards": [
+   "Walk, footsteps",
+   "Wood",
+   "Run",
+   "Creak"
+  ],
+  "thunder": [
+   "Thunder",
+   "Thunderstorm"
+  ],
+  "tap": [
+   "Water tap, faucet",
+   "Sink (filling or washing)",
+   "Bathtub (filling or washing)",
+   "Water",
+   "Fill (with liquid)"
+  ]
+ },
+ "ours": {
+  "sea": [
+   "lapping",
+   "surf"
+  ],
+  "hull": [
+   "lapping"
+  ],
+  "surf": [
+   "surf"
+  ],
+  "rain": [
+   "rain",
+   "roof-rain"
+  ],
+  "stream": [
+   "stream"
+  ],
+  "falls": [
+   "falls"
+  ],
+  "wind": [
+   "wind"
+  ],
+  "wood": [
+   "leaves"
+  ],
+  "fire": [
+   "fire"
+  ],
+  "steps-boards": [
+   "boards"
+  ],
+  "thunder": [
+   "thunder"
+  ]
+ },
+ "places": {
+  "oar": "sailing a small wooden boat on the open sea in a breeze",
+  "anchor": "a boat at anchor on a calm sea at night, water lapping at the hull",
+  "beach": "gentle waves on a sandy beach at dawn with sea birds",
+  "fire": "sitting by a crackling campfire near the sea in the evening",
+  "wood": "wind gusting through the leaves of a forest",
+  "market": "a busy open air market with many people talking",
+  "lane": "a quiet village lane at night with crickets",
+  "roof": "inside a small hut while rain falls on the roof",
+  "gale": "on the deck of a sailing ship in a strong gale",
+  "storm": "a violent storm at sea with thunder and heavy rain",
+  "below": "inside the hull of an old wooden ship at night, timbers creaking",
+  "arch": "waves echoing inside a large sea cave"
+ },
+ "leads": {
+  "fire": "Fire",
+  "roof": "Rain",
+  "wood": "Wood",
+  "market": "Town",
+  "lane": "Town",
+  "beach": "Surf"
+ },
+ "place_of_set": {
+  "fire": "fire",
+  "leaves": "wood",
+  "market": "market",
+  "night": "lane",
+  "roof-rain": "roof",
+  "surf": "beach",
+  "lapping": "anchor"
+ }
+}

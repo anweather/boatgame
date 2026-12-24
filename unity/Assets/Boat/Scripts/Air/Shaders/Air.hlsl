@@ -1,9 +1,14 @@
-// The air between the eye and what it sees (B167, Air.cs, written by AirInPlay into _Air and the scene's fog colour): one model for every shader. Clear air thins a shape over tens of kilometres (less in damp air), the weather's thicker haze (rain, a fog bank) hides it as a gaussian, and under the water the water's own haze does; a shape is drawn toward the air's colour by what is left of it. The world is bent by the one radius the pace's dial gives (B175, _WorldShape from WorldShapes.Now: 1/R, the clouds' shell, 1 once written; the earth's until then), and past Reach.DrawnAt (_Air.z) a shape is drawn nearer and smaller. Looking steeply down, the haze is the air's mean colour, not the ring's (#1503).
+// The air between the eye and what it sees (B167, Air.cs, written by AirInPlay into _Air and the scene's fog colour): one model for every shader. Clear air thins a shape over tens of kilometres (less in damp air), the weather's thicker haze (rain, a fog bank) hides it as a gaussian, and under the water the water's own haze does; a shape is drawn toward the air's colour by what is left of it. The world is bent by the one radius the pace's dial gives (B175, _WorldShape from WorldShapes.Now: 1/R, the clouds' shell, 1 once written; the earth's until then), and past Reach.DrawnAt (_Air.z) a shape is drawn nearer and smaller. Looking steeply down, the haze is the air's mean colour, not the ring's (#1503). In a fog (-fog-drifts) the sky over the line is hidden by the same air as the land (_AirAloft, FogAloft.cs: x how much of it lies over an eye looking level, yzw the colour of the sky over it beside the line's), and what the land fades into is that sky, so what is hidden is not seen.
 #ifndef BOAT_AIR
 #define BOAT_AIR
 
 float4 _Air;
 float4 _WorldShape;
+#if defined(AIR_LOOKS)
+float4 _AirAloft;
+#else
+static const float4 _AirAloft = 0.0;
+#endif
 
 static const int FarHazeWays = 256;
 float4 _FarHaze[FarHazeWays];
@@ -43,18 +48,50 @@ half3 FarHaze(float3 direction)
     return (half3)max(c, 0.0);
 }
 
-static const float RingSteepFrom = 0.015, RingSteepTo = 0.08;
+float FarHazeWide(float3 direction)
+{
+    float way = frac(atan2(direction.z, direction.x) * 0.15915494) * FarHazeWays;
+    int below = (int)floor(way) % FarHazeWays;
+    return lerp(_FarHaze[below].a, _FarHaze[(below + 1) % FarHazeWays].a, way - floor(way));
+}
+
+static const float RingSteepFrom = 0.015, RingSteepTo = 0.08, RingSteepFromInFog = 0.35, RingSteepToInFog = 0.95, RingWholeInFog = 0.5;
 
 half3 HazeToward(float3 toward)
 {
     float down = -toward.y / max(length(toward), 1e-4);
-    return lerp(FarHaze(toward), unity_FogColor.rgb, (half)smoothstep(RingSteepFrom, RingSteepTo, down));
+    float inFog = saturate(_AirAloft.x / RingWholeInFog);
+    return lerp(FarHaze(toward), unity_FogColor.rgb, (half)smoothstep(lerp(RingSteepFrom, RingSteepFromInFog, inFog), lerp(RingSteepTo, RingSteepToInFog, inFog), down));
+}
+
+static const float AloftLowest = 0.004, AloftColoured = 0.15, AloftLeast = 0.02;
+
+half SkyThroughFog(float up)
+{
+    float thick = _AirAloft.x / max(up, AloftLowest);
+    return (half)max(exp(-thick * thick), AloftLeast);
+}
+
+half3 HazeBehind(float3 toward)
+{
+    half3 haze = HazeToward(toward);
+    [branch] if (_AirAloft.x > 0.0 && toward.y > 0.0)
+    {
+        float up = toward.y / max(length(toward), 1e-4);
+        haze *= lerp((half3)1.0, lerp((half3)1.0, (half3)_AirAloft.yzw, (half)saturate(up / AloftColoured)), SkyThroughFog(up));
+    }
+    return haze;
+}
+
+half3 SkyLightBy(half3 byDay, half byNight, float3 trueWS, float night)
+{
+    return lerp(byDay, HazeToward(trueWS - _WorldSpaceCameraPos) * byNight, (half)saturate(night));
 }
 
 half3 AiredToward(half3 color, float3 trueWS)
 {
     float3 toward = trueWS - _WorldSpaceCameraPos;
-    return lerp(HazeToward(toward), color, AirSeen(length(toward)));
+    return lerp(HazeBehind(toward), color, AirSeen(length(toward)));
 }
 
 half3 Aired(half3 color, float3 positionWS)

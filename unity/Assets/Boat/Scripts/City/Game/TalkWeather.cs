@@ -16,7 +16,7 @@ public static partial class TalkTowns
         return TalkSign.Fair;
     }
 
-    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour, PaceSettings? asked = null)
+    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour, PaceSettings? asked = null, WeatherCells.Systems systems = null)
     {
         var pace = asked ?? PaceSettings.Default;
         return WeatherHereNow.Of(new WeatherHereNow.Asked
@@ -29,6 +29,7 @@ public static partial class TalkTowns
             latitude = Sky.DefaultLatitude,
             drift = 1f,
             pace = pace,
+            systems = systems,
             skyLight = new WeatherHereNow.SkyLight { horizon = new Vector3(0.6f, 0.7f, 0.8f), adapt = 1f },
             sunThroughCloud = 1f,
             firstBreeze = new WeatherHere.FirstBreeze { until = double.NegativeInfinity, gustStrikes = double.NaN },

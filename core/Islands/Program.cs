@@ -61,7 +61,6 @@ public static class Program
         if (what == "near-isle") return NearIsleTool.Run(args);
         if (what == "near-isle-place") return NearIslePlaceTool.Run(args);
         if (what == "fjord-island") return FjordIslandTool.Run(args);
-        if (what == "cliff-relief") return CliffReliefTool.Run(args);
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
@@ -85,6 +84,7 @@ public static class Program
         if (what == "new-village") return NewVillageTool.Run(args);
         if (what == "home-ruin") return HomeRuinTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
+        if (what == "sizes") return SizesTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "home-places") return HomePlacesTool.Run(args);
         if (what == "legend") return LegendTool.Run(args);

@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of passing the night with two players (L16; tools/make/net.mjs <folder> 120 local sleep), on both copies (-net-test-sleep; it adds itself). The host moves the hour to 20:00; each player is set in the village before a hut's bed and takes it by looking at it and closing a hand (the joiner its hut's first bed, the host the next hut's). The joiner lies first while the host stands by its bed; the host lies 20 s later; once the world has run StandAfter (150 s, three of the night's hours) past where it began to pass, the host stands. Each copy logs its world clock, hour and the host's passing every half second (NET SLEEP), so the tool can say the time ran as usual with one standing, ran on with both lying, and stopped within a second at the same hour on both.
-public class NetSleepTest : MonoBehaviour
+public class NetSleepTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -13,15 +12,10 @@ public class NetSleepTest : MonoBehaviour
     double passingFrom = double.NaN;
     const double StandAfter = 150.0;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-sleep")) return;
-        var go = new GameObject("Net sleep test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetSleepTest>();
+        if (CommandLine.Has("-net-test-sleep")) StartAlone<NetSleepTest>("Net sleep test");
     }
 
     void Update()
@@ -29,14 +23,13 @@ public class NetSleepTest : MonoBehaviour
         using var cost = Cost.Of("NetSleepTest.Update");
         var s = Sailor.Mine;
         var sky = theSky;
-        if (Net == null || !Net.IsListening || s == null || !sky.Here || Village.Instance == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || !sky.Here || Village.Instance == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var h = Hurrying.Instance;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SLEEP clock={0:0.0} world={1:0.0} hour={2:0.000} pose={3} passing={4} pace={5:0.00} stopped={6}",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, GameClock.World, sky.Hour, s.Pose, h != null && h.passing.Passing, h != null ? h.passing.Pace : 0f, h != null ? h.passing.Stopped.ToString() : "-"));
+                ToHalfSecond, GameClock.World, sky.Hour, s.Pose, h != null && h.passing.Passing, h != null ? h.passing.Pace : 0f, h != null ? h.passing.Stopped.ToString() : "-"));
         }
         if (closing > 0)
         {
@@ -44,6 +37,11 @@ public class NetSleepTest : MonoBehaviour
             if (closing == 0) s.TestClose(false);
             return;
         }
+        Steps(s, sky, host);
+    }
+
+    void Steps(Sailor s, ISky sky, bool host)
+    {
         if (step == 0 && host && GameClock.Time > 12f)
         {
             sky.ShiftHour(Mathf.Repeat(20f - sky.Hour, 24f));
@@ -75,7 +73,7 @@ public class NetSleepTest : MonoBehaviour
         }
         if (step == 3 && GameClock.Time > at)
         {
-            Debug.Log("NET SLEEP the " + (host ? "host" : "joiner") + " lies down: " + s.Pose + (s.RestingAt >= 0 ? " in a bed" : " not in a bed"));
+            Debug.Log("NET SLEEP the " + Named(host) + " lies down: " + s.Pose + (s.RestingAt >= 0 ? " in a bed" : " not in a bed"));
             step = 4;
             at = GameClock.Time;
             return;

@@ -1,0 +1,14 @@
+{
+    "name": "Boat.LegendDrawn",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Sky", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.Legend", "Boat.Land", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

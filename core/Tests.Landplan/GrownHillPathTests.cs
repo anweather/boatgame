@@ -14,7 +14,7 @@ public class GrownHillPathTests
     {
         lock (made)
         {
-            if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeHome(seed), IslandPlan.MakeGrownHome(seed));
+            if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeKeptHome(seed), IslandPlan.MakeHome(seed));
             return pair;
         }
     }
@@ -22,15 +22,10 @@ public class GrownHillPathTests
     static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 
     [Test]
-    public void WithTheSwitchOffThePathIsTodays()
+    public void TheKeptGroundIsGradedByTheSmallIslandsOwnPath()
     {
-        var home = new IslandWorld().Home(Seed);
-        var today = IslandPlan.MakeHome(Seed);
-        Assert.IsNull(home.Grown);
-        Assert.AreEqual(today.path.points.Count, home.path.points.Count);
-        for (int i = 0; i < today.path.points.Count; i++) Assert.AreEqual(today.path.points[i], home.path.points[i]);
-        var grown = Pair(Seed).grown;
-        Assert.AreEqual(today.path.points.Count, grown.Grown.old.path.points.Count, "the kept ground is graded by today's path");
+        var (today, grown) = Pair(Seed);
+        Assert.AreEqual(today.path.points, grown.Grown.old.path.points);
     }
 
     [Test]
@@ -45,7 +40,7 @@ public class GrownHillPathTests
             Assert.AreEqual(a.points[0], b.points[0], $"seed {seed}: its foot is today's");
             Assert.Less((b.Top - a.Top).magnitude, 1f, $"seed {seed}: its top within a metre of today's in the plane");
             int same = 0;
-            for (int i = 0; i < a.points.Count && grown.Grown.KeptOutside(Flat(a.points[i])) < HillPath.AgainOff; i++)
+            for (int i = 0; i < a.points.Count && grown.Grown.KeptOutside(Flat(a.points[i])) < HillPathFound.AgainOff; i++)
             {
                 Assert.AreEqual(a.points[i], b.points[i], $"seed {seed}: point {i}, on or by the kept ground, is today's");
                 same++;

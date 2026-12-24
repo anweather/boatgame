@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The pack finding a sailor (K44, D24), run by the machine that masters the place (D19) and stepped by its clock: within hearing they click, answering one another, while they close round; then not a sound for twenty seconds at least; then all three come. One knocks the sailor down and empties their hands, and the pack is gone until its next hunt: it kills nobody. A held torch keeps it off at any moment, it does not come into deep water, and a sailor who goes far enough off while it clicks has lost it. It takes no chance: the same sailor walking the same way meets the same rush.
+// The pack finding a sailor (K44, D24), run by the machine that masters the place (D19) and stepped by its clock: within hearing they click, answering one another, while they close round, each keeping its distance and going round the sailor, never past them; then not a sound for twenty seconds at least; then all three come. One knocks the sailor down and empties their hands, and the pack is gone until its next hunt: it kills nobody. A held torch keeps it off at any moment, it does not come into deep water, and a sailor who goes far enough off while it clicks has lost it. It takes no chance: the same sailor walking the same way meets the same rush.
 public enum PackDoing
 {
     Hunting,
@@ -28,7 +28,7 @@ public struct Knock
 
 public sealed class PackRush
 {
-    public const float Creep = 3f, LooksAgain = 0.5f, ClickEvery = 1.3f;
+    public const float Creep = 3f, LooksAgain = 0.5f, ClickEvery = 1.3f, RoundBy = 0.6f;
 
     readonly RaptorPack pack;
     readonly LegendGround ground;
@@ -55,13 +55,25 @@ public sealed class PackRush
         s = settings;
     }
 
+    public void From(in PackTold told)
+    {
+        Become(told.doing);
+        Since = told.since;
+        for (int k = 0; k < at.Length; k++)
+        {
+            at[k] = told.At(k);
+            heading[k] = new Vector2(Mathf.Sin(told.Turn(k)), Mathf.Cos(told.Turn(k)));
+            ways[k] = null;
+        }
+    }
+
     public Knock? Step(double world, float dt, float storm, SailorNear sailor, out int clicked)
     {
         clicked = -1;
         Since += dt;
         sinceLooked += dt;
         bool hunting = pack.Hunting(world, storm, out long hunt) && hunt != done;
-        bool barred = sailor.torch || sailor.aboard || sailor.depth > s.deepWater || !hunting;
+        bool barred = sailor.torch || sailor.aboard || sailor.depth > s.deepWater || !hunting || pack.Camp(sailor.at);
         switch (Doing)
         {
             case PackDoing.Hunting:
@@ -134,15 +146,20 @@ public sealed class PackRush
 
     void Close(Vector2 sailor, float dt)
     {
-        float from = Mathf.Atan2(at[0].y - sailor.y, at[0].x - sailor.x);
+        float from = Bearing(sailor, at[0]);
         Toward(k =>
         {
-            float a = from + k * Mathf.PI * 2f / at.Length;
+            float own = Bearing(sailor, at[k]), left = Mathf.DeltaAngle(own * Mathf.Rad2Deg, (from + k * Mathf.PI * 2f / at.Length) * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+            float a = own + Mathf.Clamp(left, -RoundBy, RoundBy);
             return sailor + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * s.stalkRing;
-        }, Creep, dt, 2f);
+        }, Creep, dt, 2f, holdsOff: sailor);
     }
 
-    void Toward(System.Func<int, Vector2> to, float speed, float dt, float near, bool allTheWay = false)
+    static float Bearing(Vector2 from, Vector2 to) => Mathf.Atan2(to.y - from.y, to.x - from.x);
+
+    float HoldsOff => s.packRush * s.turnSeconds + s.knockReach;
+
+    void Toward(System.Func<int, Vector2> to, float speed, float dt, float near, bool allTheWay = false, Vector2? holdsOff = null)
     {
         bool look = sinceLooked >= LooksAgain;
         if (look) sinceLooked = 0f;
@@ -162,9 +179,17 @@ public sealed class PackRush
                 else ways[k] = null;
             }
             if (ways[k] == null || (goal - at[k]).magnitude <= near) continue;
-            gone[k] = Mathf.Min(gone[k] + speed * dt, ways[k].length);
+            float next = Mathf.Min(gone[k] + speed * dt, ways[k].length);
+            if (holdsOff.HasValue && Nears(ways[k].At(next), at[k], holdsOff.Value)) continue;
+            gone[k] = next;
             heading[k] = ways[k].Heading(gone[k], 0.6f);
             at[k] = ways[k].At(gone[k]);
         }
+    }
+
+    bool Nears(Vector2 next, Vector2 now, Vector2 sailor)
+    {
+        float then = (next - sailor).magnitude;
+        return then < HoldsOff && then < (now - sailor).magnitude;
     }
 }

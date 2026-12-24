@@ -1,0 +1,25 @@
+// The clouds' trace as a compute job (CloudsComputed.cs says where, #1647). An Apple card draws in tiles of 32 by 32 dots and gives each tile to one core; the traced picture has some forty, so
+// the few cores with cloud to march through kept the others waiting (M2 Pro at sunset: 27 ms drawn, 10 computed). Here a core gets 32 dots at a time, wherever they lie. The dots are
+// CloudTraced.hlsl's, as drawn.
+#pragma only_renderers metal
+#pragma kernel Trace
+#pragma multi_compile SKY_ALL SKY_MIXED
+#pragma multi_compile _ SKY_FLASH
+
+#include "Assets/Boat/Scripts/Sky/Shaders/SkyCommon.hlsl"
+#include "Assets/Boat/Scripts/Sky/Shaders/CloudTraced.hlsl"
+
+Texture2D<float> _RaysMarched;
+float _RaysAsked;
+RWTexture2D<float4> _CloudsComputed;
+RWTexture2D<float2> _RaysComputed;
+
+[numthreads(8, 4, 1)]
+void Trace(uint3 id : SV_DispatchThreadID)
+{
+    if (any((float2)id.xy >= TracedSize())) return;
+    float seen;
+    float4 clouds = CloudsTraced(id.xy, seen);
+    _CloudsComputed[id.xy] = clouds;
+    _RaysComputed[id.xy] = float2(_RaysAsked > 0.5 ? _RaysMarched[id.xy] : 1.0, seen);
+}

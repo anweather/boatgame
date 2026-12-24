@@ -35,7 +35,7 @@ public static partial class TalkTowns
     public static TalkTown Home(IslandPlan island, int place = 0, string name = "home")
     {
         var plan = HomeVillageLaid.PlanOf(island);
-        return Home(plan, SmokehouseOf(island, plan), place, name);
+        return Home(plan, HomeVillageLaid.Made ? null : SmokehouseOf(island, plan), place, name);
     }
 
     public static TalkTown Home(HomeVillagePlan plan, HutPlan.Hut? smokehouse, int place = 0, string name = "home")

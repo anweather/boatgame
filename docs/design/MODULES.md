@@ -65,6 +65,13 @@ their faces, which one file of the game fills (`Play/SeaFacesFilled.cs`, as the 
 own, `Boats/LandFacesFilled.cs` (R20).
 Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Editor`: the Editor's own code is `Boat.Editor` and its tests `Boat.Tests`, the last two rows.
 
+**The loose things and the start stay in the land** (#155, 2026-12-23). They were to be modules of their own because their files
+held 46 of the land's forbidden reaches into the boats. Those are gone: since the land became an assembly it reaches the boats only
+through its face (`LandFaces`), and `tools/work/modules-known.txt` holds no land>boats line. What is left is the other way round:
+the loose things and the start use nineteen and ten of the land's own classes (its islands, flax, torches, village, washing up), and fourteen of the
+land's files use them, so a cut would need new faces both ways through one system, for some 3,200 lines, and no builder would touch
+less for it.
+
 | Assembly | Folder | What it holds | References | Cut by |
 |---|---|---|---|---|
 | `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the hull's water and the home lane's city as faces (`WaterFaces`, `LaneFaces`), sounds by name, chance moments, city names, the menu's rows | none | T111, R17 (12 files in) |

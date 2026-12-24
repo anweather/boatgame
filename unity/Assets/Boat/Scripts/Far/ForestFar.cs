@@ -15,6 +15,10 @@ public static class ForestFar
         public Color[] colors;
         public int[] tris;
         public float highest;
+        public Vector4[] was;
+        public Vector3[] wasNormals;
+        public float changesFor;
+        public FarSight smoke, birds;
 
         public Shape Packed()
         {
@@ -32,12 +36,21 @@ public static class ForestFar
                 }
                 t[k] = at[v];
             }
-            var s = new Shape { n = n, step = step, highest = highest, tris = t, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
+            var s = new Shape { n = n, step = step, highest = highest, smoke = smoke, birds = birds, tris = t, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
             for (int k = 0; k < kept.Count; k++)
             {
                 s.verts[k] = verts[kept[k]];
                 s.normals[k] = normals[kept[k]];
                 s.colors[k] = colors[kept[k]];
+            }
+            if (was == null) return s;
+            s.changesFor = changesFor;
+            s.was = new Vector4[kept.Count];
+            s.wasNormals = new Vector3[kept.Count];
+            for (int k = 0; k < kept.Count; k++)
+            {
+                s.was[k] = was[kept[k]];
+                s.wasNormals[k] = wasNormals[kept[k]];
             }
             return s;
         }
@@ -73,7 +86,8 @@ public static class ForestFar
         var ashore = new float[n * n];
         var top = new float[n * n];
         Color[] leaves = null;
-        for (int j = 0; j < n; j++)
+        LowWork.For(0, n, j =>
+        {
             for (int i = 0; i < n; i++)
             {
                 var xz = plan.centre + new Vector2(-half + i * step, -half + j * step);
@@ -81,6 +95,7 @@ public static class ForestFar
                 ground[k] = plan.Shape(xz, out _, out rock[k], out ashore[k]);
                 top[k] = float.MinValue;
             }
+        });
         foreach (var t in tops)
         {
             float crown = t.crown;

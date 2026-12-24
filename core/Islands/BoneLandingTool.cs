@@ -109,10 +109,10 @@ public static class BoneLandingTool
         }
         foreach (var (r, corner, _) in plan.pieces.Where(p => p.recipe.type is "the rib wall" or "the tail gate" or "the hill gate" or "watchtower" or "coastal tower")) Dot(key, new Vector2(corner.x, corner.z), r.type == "the rib wall" ? 4 : r.type.EndsWith("gate") ? 12 : 9, r.type.EndsWith("gate") ? new Color(0.95f, 0.75f, 0.2f) : new Color(0.25f, 0.22f, 0.2f));
         foreach (var l in BoneTownSums.Lamps(plan)) Dot(key, new Vector2(l.x, l.z), 2, new Color(1f, 0.95f, 0.1f));
-        foreach (var w in BoneTownWorks.Water) Dot(key, w, 7, new Color(0.1f, 0.4f, 0.95f));
+        foreach (var w in BoneTownPlaces.Water) Dot(key, w, 7, new Color(0.1f, 0.4f, 0.95f));
         foreach (var w in new[] { BoneTownSums.FishLanding, BoneTownSums.Boiling, BoneTownSums.Store, BoneTownSums.Beach }) Dot(key, w, 6, new Color(0.05f, 0.05f, 0.05f));
-        Dot(key, new Vector2(BoneTownWorks.SeaGateX - BoneTownWorks.SeaGateHalf, BoneTownWorks.SeaGateZ), 7, Color.white);
-        Dot(key, new Vector2(BoneTownWorks.SeaGateX + BoneTownWorks.SeaGateHalf, BoneTownWorks.SeaGateZ), 7, Color.white);
+        Dot(key, new Vector2(BoneTownQuay.SeaGateX - BoneTownQuay.SeaGateHalf, BoneTownQuay.SeaGateZ), 7, Color.white);
+        Dot(key, new Vector2(BoneTownQuay.SeaGateX + BoneTownQuay.SeaGateHalf, BoneTownQuay.SeaGateZ), 7, Color.white);
         key.Save(Path.Combine(folder, "key-map.png"));
         foreach (BoneHour hour in Enum.GetValues(typeof(BoneHour)))
         {

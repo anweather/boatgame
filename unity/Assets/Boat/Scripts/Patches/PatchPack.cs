@@ -55,7 +55,7 @@ public static class PatchPack
 
     static byte[] Pack(Patches set, PatchState[] since, bool whole, bool rules, bool dials)
     {
-        var w = new Writer();
+        var w = new PatchPackWriter();
         w.Byte(Version);
         w.Byte((byte)((whole ? WholeSet : 0) | (rules ? WithRules : 0) | (dials ? WithDials : 0)));
         w.Var((ulong)set.Count);
@@ -85,25 +85,7 @@ public static class PatchPack
                 bool dryOnly = !whole && now.Equals(since[i].DriedBy(now.dryMs - since[i].dryMs));
                 changed.Add((i, dryOnly, whole ? 0 : now.dryMs - since[i].dryMs));
             }
-            var runs = new List<Run>();
-            int end = s.first;
-            for (int k = 0; k < changed.Count;)
-            {
-                var (at, dryOnly, by) = changed[k];
-                int j = k;
-                while (dryOnly && j + 1 < changed.Count && changed[j + 1].dryOnly && changed[j + 1].by == by && changed[j + 1].at == changed[j].at + 1) j++;
-                if (dryOnly && j - k + 1 >= DriedTogether)
-                {
-                    runs.Add(new Run(at - end, at, changed[j].at + 1, true, by));
-                    end = changed[j].at + 1;
-                    k = j + 1;
-                    continue;
-                }
-                if (runs.Count > 0 && !runs[^1].dried && at - end <= MergeGap) runs[^1] = new Run(runs[^1].gap, runs[^1].from, at + 1, false, 0);
-                else runs.Add(new Run(at - end, at, at + 1, false, 0));
-                end = at + 1;
-                k++;
-            }
+            var runs = RunsOf(changed, s.first);
             if (runs.Count > 0) skins.Add((s.index, runs));
         }
         w.Var((ulong)skins.Count);
@@ -115,7 +97,7 @@ public static class PatchPack
             {
                 w.Var((ulong)run.gap);
                 w.Var(((ulong)(run.to - run.from) << 1) | (run.dried ? 1UL : 0UL));
-                if (run.dried) w.Var(Zig(run.by));
+                if (run.dried) w.Signed(run.by);
                 else
                     for (int i = run.from; i < run.to; i++) State(w, set.StateOf(i), whole ? default : since[i]);
             }
@@ -123,24 +105,48 @@ public static class PatchPack
         return w.ToArray();
     }
 
-    static void State(Writer w, in PatchState s, in PatchState was)
+    static List<Run> RunsOf(List<(int at, bool dryOnly, int by)> changed, int first)
+    {
+        var runs = new List<Run>();
+        int end = first;
+        for (int k = 0; k < changed.Count;)
+        {
+            var (at, dryOnly, by) = changed[k];
+            int j = k;
+            while (dryOnly && j + 1 < changed.Count && changed[j + 1].dryOnly && changed[j + 1].by == by && changed[j + 1].at == changed[j].at + 1) j++;
+            if (dryOnly && j - k + 1 >= DriedTogether)
+            {
+                runs.Add(new Run(at - end, at, changed[j].at + 1, true, by));
+                end = changed[j].at + 1;
+                k = j + 1;
+                continue;
+            }
+            if (runs.Count > 0 && !runs[^1].dried && at - end <= MergeGap) runs[^1] = new Run(runs[^1].gap, runs[^1].from, at + 1, false, 0);
+            else runs.Add(new Run(at - end, at, at + 1, false, 0));
+            end = at + 1;
+            k++;
+        }
+        return runs;
+    }
+
+    static void State(PatchPackWriter w, in PatchState s, in PatchState was)
     {
         int heat = s.heat - was.heat, burnStep = s.burnStep - was.burnStep, dryMs = s.dryMs - was.dryMs;
         bool more = dryMs != 0 || s.pitch != was.pitch || s.broken != was.broken;
         w.Byte((byte)((int)s.wet | (s.burning ? 4 : 0) | (s.burnt ? 8 : 0) | (s.scorched ? 16 : 0) | (heat != 0 ? 32 : 0) | (burnStep != 0 ? 64 : 0) | (more ? 128 : 0)));
         if (more) w.Byte((byte)((dryMs != 0 ? 1 : 0) | (s.pitch != was.pitch ? 2 : 0) | (s.broken ? 4 : 0)));
-        if (heat != 0) w.Var(Zig(heat));
-        if (burnStep != 0) w.Var(Zig(burnStep));
-        if (dryMs != 0) w.Var(Zig(dryMs));
+        if (heat != 0) w.Signed(heat);
+        if (burnStep != 0) w.Signed(burnStep);
+        if (dryMs != 0) w.Signed(dryMs);
         if (s.pitch != was.pitch) w.Byte(s.pitch);
     }
 
-    static PatchState State(Reader r, in PatchState was)
+    static PatchState State(PatchPackReader r, in PatchState was)
     {
         byte a = r.Byte(), b = (a & 128) != 0 ? r.Byte() : (byte)0;
-        int heat = was.heat + ((a & 32) != 0 ? Unzig(r.Var()) : 0);
-        int burnStep = was.burnStep + ((a & 64) != 0 ? Unzig(r.Var()) : 0);
-        int dryMs = was.dryMs + ((b & 1) != 0 ? Unzig(r.Var()) : 0);
+        int heat = was.heat + ((a & 32) != 0 ? r.Signed() : 0);
+        int burnStep = was.burnStep + ((a & 64) != 0 ? r.Signed() : 0);
+        int dryMs = was.dryMs + ((b & 1) != 0 ? r.Signed() : 0);
         byte pitch = (b & 2) != 0 ? r.Byte() : was.pitch;
         if ((a & 3) > (int)Wetness.Soaked) throw new System.FormatException("a patch's wetness is past soaked");
         bool broken = (a & 128) != 0 ? (b & 4) != 0 : was.broken;
@@ -149,7 +155,7 @@ public static class PatchPack
 
     public static Taken Take(Patches set, byte[] bytes)
     {
-        var r = new Reader(bytes);
+        var r = new PatchPackReader(bytes);
         if (r.Byte() != Version) throw new System.FormatException($"the patches were packed by another version than {Version}");
         byte parts = r.Byte();
         if ((int)r.Var() != set.Count) throw new System.FormatException("the patches were packed for a thing cut otherwise");
@@ -181,7 +187,7 @@ public static class PatchPack
                 if ((head & 1) != 0)
                 {
                     if (taken.whole) throw new System.FormatException("a whole set has no runs dried together");
-                    int by = Unzig(r.Var());
+                    int by = r.Signed();
                     for (int q = 0; q < len; q++, at++) puts.Add((at, set.StateOf(at).DriedBy(by)));
                 }
                 else
@@ -205,7 +211,7 @@ public static class PatchPack
     {
         if (string.IsNullOrEmpty(text)) return text;
         var b = Bytes64(text);
-        var r = new Reader(b);
+        var r = new PatchPackReader(b);
         r.Byte();
         r.Byte();
         r.Var();
@@ -281,31 +287,19 @@ public static class PatchPack
 
     public static ulong CutOf(Patches set)
     {
-        ulong h = 14695981039346656037UL;
-        void Mix(int v)
-        {
-            for (int b = 0; b < 4; b++)
-            {
-                h ^= (byte)(v >> (8 * b));
-                h *= 1099511628211UL;
-            }
-        }
-        Mix(set.Count);
+        var h = PatchHash.Begun;
+        h.Mix(set.Count);
         foreach (var s in set.Skins)
         {
-            foreach (char ch in s.name) Mix(ch);
-            foreach (char ch in s.material.name) Mix(ch);
-            Mix(s.first);
-            Mix(s.Count);
-            Mix(s.cols);
-            Mix(s.rows);
+            foreach (char ch in s.name) h.Mix(ch);
+            foreach (char ch in s.material.name) h.Mix(ch);
+            h.Mix(s.first);
+            h.Mix(s.Count);
+            h.Mix(s.cols);
+            h.Mix(s.rows);
         }
-        return h;
+        return h.Sum;
     }
-
-    static ulong Zig(int v) => (ulong)(uint)((v << 1) ^ (v >> 31));
-
-    static int Unzig(ulong v) => (int)((uint)v >> 1) ^ -(int)((uint)v & 1);
 
     static string Text64(byte[] b) => System.Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
@@ -314,117 +308,5 @@ public static class PatchPack
         var s = t.Replace('-', '+').Replace('_', '/');
         try { return System.Convert.FromBase64String(s.PadRight(s.Length + (4 - s.Length % 4) % 4, '=')); }
         catch (System.FormatException) { throw new System.FormatException("the saved patches are not their text"); }
-    }
-
-    sealed class Writer
-    {
-        byte[] b = new byte[256];
-        int n;
-
-        void Room(int k)
-        {
-            if (n + k > b.Length) System.Array.Resize(ref b, System.Math.Max(b.Length * 2, n + k));
-        }
-
-        public void Byte(byte v)
-        {
-            Room(1);
-            b[n++] = v;
-        }
-
-        public void Var(ulong v)
-        {
-            Room(10);
-            while (v >= 0x80)
-            {
-                b[n++] = (byte)(v | 0x80);
-                v >>= 7;
-            }
-            b[n++] = (byte)v;
-        }
-
-        public void Long(long v)
-        {
-            for (int k = 0; k < 8; k++) Byte((byte)(v >> (8 * k)));
-        }
-
-        public void Double(double v) => Long(System.BitConverter.DoubleToInt64Bits(v));
-
-        public void Float(float v)
-        {
-            int bits = System.BitConverter.SingleToInt32Bits(v);
-            for (int k = 0; k < 4; k++) Byte((byte)(bits >> (8 * k)));
-        }
-
-        public void Text(string s)
-        {
-            var bytes = Encoding.UTF8.GetBytes(s);
-            Var((ulong)bytes.Length);
-            Room(bytes.Length);
-            System.Array.Copy(bytes, 0, b, n, bytes.Length);
-            n += bytes.Length;
-        }
-
-        public byte[] ToArray()
-        {
-            var r = new byte[n];
-            System.Array.Copy(b, r, n);
-            return r;
-        }
-    }
-
-    sealed class Reader
-    {
-        readonly byte[] b;
-        int n;
-
-        public Reader(byte[] b) => this.b = b ?? throw new System.FormatException("no patches");
-
-        public bool AtEnd => n == b.Length;
-
-        public int At => n;
-
-        public byte Byte()
-        {
-            if (n >= b.Length) throw new System.FormatException("the patches end too soon");
-            return b[n++];
-        }
-
-        public ulong Var()
-        {
-            ulong v = 0;
-            for (int shift = 0; shift < 64; shift += 7)
-            {
-                byte x = Byte();
-                v |= (ulong)(x & 0x7F) << shift;
-                if (x < 0x80) return v;
-            }
-            throw new System.FormatException("a number too long");
-        }
-
-        public long Long()
-        {
-            long v = 0;
-            for (int k = 0; k < 8; k++) v |= (long)Byte() << (8 * k);
-            return v;
-        }
-
-        public double Double() => System.BitConverter.Int64BitsToDouble(Long());
-
-        public float Float()
-        {
-            int bits = 0;
-            for (int k = 0; k < 4; k++) bits |= Byte() << (8 * k);
-            return System.BitConverter.Int32BitsToSingle(bits);
-        }
-
-        public string Text()
-        {
-            int len = (int)Var();
-            if (len < 0 || n + len > b.Length) throw new System.FormatException("the patches end too soon");
-            var s = Encoding.UTF8.GetString(b, n, len);
-            n += len;
-            return s;
-        }
     }
 }

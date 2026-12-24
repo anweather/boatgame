@@ -125,6 +125,7 @@ public static class ShipMadeHull
 
     static string Tone(ShipDress d, int k, int piece)
     {
+        if (d.onSlip) return SlipGrowth.Tone(d, k, piece);
         float u = ShipWright.U(k * 97 + piece, 5);
         if (k <= WaterStrake) return Tar;
         if (k == PortStrake || k == PortStrake + 1) return d.Worn && u < 0.16f ? Pale : Cream;
@@ -159,7 +160,7 @@ public static class ShipMadeHull
         Channels(w);
     }
 
-    static void Keel(ShipWright w, ShipDress d)
+    internal static void Keel(ShipWright w, ShipDress d)
     {
         string look = d.stage < ShipStage.DeckAndMasts ? Pale : Tar;
         float half = ShipPlan.Length * 0.5f * ShipPlan.KeelLength;
@@ -234,7 +235,13 @@ public static class ShipMadeHull
         return s[k].y < h.y + h.high * 0.5f - 0.005f && s[k + 1].y > h.y - h.high * 0.5f + 0.005f;
     }
 
-    static void Planks(ShipWright w, ShipDress d)
+    public static int PieceAt(int k, float z)
+    {
+        float joint = 5f + 1.4f * ShipWright.U(k, 1), shift = joint * ShipWright.U(k, 2);
+        return Mathf.FloorToInt((z + 20f + shift) / joint);
+    }
+
+    internal static void Planks(ShipWright w, ShipDress d)
     {
         foreach (float side in new[] { -1f, 1f })
             for (int k = 0; k < Strakes; k++)
@@ -242,16 +249,16 @@ public static class ShipMadeHull
                 float step = k < 5 ? 2.8f : 1.15f;
                 var at = Stations(ShipPlan.Stern, EndZ, step, h => Meets(k, h));
                 foreach (float z in new[] { 12.9f, 13.3f }) at.Add(z);
+                if (d.onSlip && side < 0f && !d.Built(ShipStage.DeckAndMasts)) at.AddRange(SlipGrowth.WayInEdges);
                 at.Sort();
-                float joint = 5f + 1.4f * ShipWright.U(k, 1), shift = joint * ShipWright.U(k, 2);
                 for (int i = 1; i <= at.Count; i++)
                 {
                     bool last = i == at.Count;
                     float z0 = at[i - 1], z1 = last ? EndZ + 0.4f : at[i], mid = (z0 + z1) * 0.5f;
                     if (!last && z1 - z0 < 0.003f) continue;
-                    if (!Laid(d, k, mid)) continue;
-                    int piece = Mathf.FloorToInt((mid + 20f + shift) / joint) + (side > 0f ? 50 : 0), key = k * 131 + piece * 7;
-                    string look = d.stage < ShipStage.DeckAndMasts ? ShipWright.U(key, 4) < 0.4f ? Pale : Oak : Tone(d, k, piece);
+                    int piece = PieceAt(k, mid) + (side > 0f ? 50 : 0), key = k * 131 + piece * 7;
+                    if (d.onSlip ? !SlipGrowth.Planked(d, k, side, piece, mid) : !Laid(d, k, mid)) continue;
+                    string look = !d.onSlip && d.stage < ShipStage.DeckAndMasts ? ShipWright.U(key, 4) < 0.4f ? Pale : Oak : Tone(d, k, piece);
                     float g0 = k / (float)Strakes, g1 = (k + 1) / (float)Strakes;
                     Vector3 P(bool far, float f, float proud)
                     {
@@ -279,8 +286,8 @@ public static class ShipMadeHull
                         Vector3 na = Out(z0, Mathf.Lerp(g0, g1, f0), side), nb = Out(Mathf.Min(EndZ, z1), Mathf.Lerp(g0, g1, f0), side), nc = Out(Mathf.Min(EndZ, z1), Mathf.Lerp(g0, g1, f1), side), ne = Out(z0, Mathf.Lerp(g0, g1, f1), side);
                         var tilt = Vector3.up * 0.06f;
                         w.Quad(look, a, b, c, e, ShipWright.Uv(look, key, z0, f0), ShipWright.Uv(look, key, z1, f0), ShipWright.Uv(look, key, z1, f1), ShipWright.Uv(look, key, z0, f1), (na + nc) * 0.5f, (na + tilt).normalized, (nb + tilt).normalized, (nc + tilt).normalized, (ne + tilt).normalized);
-                        if (f0 <= 0f && k > WaterStrake) w.Quad(look, a, b, P(true, f0, -0.07f), P(false, f0, -0.07f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
-                        if (d.stage < ShipStage.DeckAndMasts && k > 6) w.Quad(look, P(false, f0, -0.06f), P(true, f0, -0.06f), P(true, f1, -0.06f), P(false, f1, -0.06f), ShipWright.Uv(look, key, z0, f0), ShipWright.Uv(look, key, z1, f0), ShipWright.Uv(look, key, z1, f1), ShipWright.Uv(look, key, z0, f1), -na);
+                        if (f0 <= 0f && (k > WaterStrake || d.onSlip)) w.Quad(look, a, b, P(true, f0, -0.07f), P(false, f0, -0.07f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
+                        if ((d.onSlip ? d.InsideSeen : d.stage < ShipStage.DeckAndMasts) && k > (d.onSlip ? 0 : 6)) w.Quad(look, P(false, f0, -0.06f), P(true, f0, -0.06f), P(true, f1, -0.06f), P(false, f1, -0.06f), ShipWright.Uv(look, key, z0, f0), ShipWright.Uv(look, key, z1, f0), ShipWright.Uv(look, key, z1, f1), ShipWright.Uv(look, key, z0, f1), -na);
                     }
                     if (cut1 > cut0)
                     {
@@ -290,10 +297,10 @@ public static class ShipMadeHull
                     else Part(0f, 1f);
                 }
             }
-        if (d.stage < ShipStage.DeckAndMasts) SternBoards(w, d, d.stage == ShipStage.Planks ? -0.6f : 9f);
+        if (!d.onSlip && d.stage < ShipStage.DeckAndMasts) SternBoards(w, d, d.stage == ShipStage.Planks ? -0.6f : 9f);
     }
 
-    static void SternBoards(ShipWright w, ShipDress d, float to)
+    internal static void SternBoards(ShipWright w, ShipDress d, float to)
     {
         float z = ShipPlan.Stern - 0.05f, bottom = HullPlan.BottomAt(ShipPlan.Lines, ShipPlan.Stern), top = Mathf.Min(to, ShipParts.CastleTop(ShipPlan.Stern));
         int rows = Mathf.CeilToInt((top - bottom) / 0.3f);
@@ -322,7 +329,7 @@ public static class ShipMadeHull
         }
     }
 
-    static void Castles(ShipWright w, ShipDress d)
+    internal static void Castles(ShipWright w, ShipDress d)
     {
         foreach (float side in new[] { -1f, 1f })
             foreach (var (from, to) in new[] { (ShipPlan.Stern, ShipPlan.Break), (ShipPlan.Forecastle, EndZ) })
@@ -382,7 +389,7 @@ public static class ShipMadeHull
         w.Bent(look, path, _ => wide, _ => high, Vector3.up);
     }
 
-    static void Wales(ShipWright w, ShipDress d)
+    internal static void Wales(ShipWright w, ShipDress d)
     {
         foreach (float side in new[] { -1f, 1f })
         {
@@ -397,7 +404,7 @@ public static class ShipMadeHull
         }
     }
 
-    static void PortsAndLids(ShipWright w, ShipDress d)
+    internal static void PortsAndLids(ShipWright w, ShipDress d)
     {
         foreach (float side in new[] { -1f, 1f })
             foreach (var h in Holes)
@@ -428,7 +435,7 @@ Vector3 below = Vector3.Cross(along, way).normalized * -Mathf.Sign(Vector3.Cross
             }
     }
 
-    static void Channels(ShipWright w)
+    internal static void Channels(ShipWright w)
     {
         foreach (var l in ShipPlan.Ladders)
         {
@@ -439,7 +446,7 @@ Vector3 below = Vector3.Cross(along, way).normalized * -Mathf.Sign(Vector3.Cross
         }
     }
 
-    static void Rudder(ShipWright w)
+    internal static void Rudder(ShipWright w)
     {
         float z = ShipPlan.Stern - 0.36f, bottom = HullPlan.BottomAt(ShipPlan.Lines, ShipPlan.Stern) - 0.3f;
         for (int k = 0; k < 3; k++)
@@ -450,7 +457,7 @@ Vector3 below = Vector3.Cross(along, way).normalized * -Mathf.Sign(Vector3.Cross
         foreach (float y in new[] { -2.6f, -1.6f }) w.Box(CityLooks.Soot, new Vector3(0f, y, z - 0.12f), new Vector3(0.2f, 0.09f, 0.7f));
     }
 
-    static void Stern(ShipWright w, ShipDress d)
+    internal static void Stern(ShipWright w, ShipDress d)
     {
         SternBoards(w, d, 9f);
         float z = ShipPlan.Stern - 0.05f, top = ShipParts.CastleTop(ShipPlan.Stern), half = ShipParts.Half(ShipPlan.Stern);
@@ -541,19 +548,23 @@ Vector3 below = Vector3.Cross(along, way).normalized * -Mathf.Sign(Vector3.Cross
                 }
     }
 
-    static void Greylag(ShipWright w, ShipDress d)
+    internal static void Greylag(ShipWright w, ShipDress d) => Greylag(w, d, Vector3.zero, true);
+
+    internal static void Greylag(ShipWright w, ShipDress d, Vector3 by, bool wings, bool neck = true)
     {
+        if (wings) foreach (float side in new[] { -1f, 1f }) Wing(w, side);
+        if (!neck) return;
+        Vector3 At(float x, float y, float z) => new Vector3(x, y, z) + by;
         var g = w.g;
-        var path = new[] { new Vector3(0f, -0.35f, 13.35f), new Vector3(0f, 0.3f, 13.75f), new Vector3(0f, 0.92f, 14.3f), new Vector3(0f, 1.42f, 15.0f), new Vector3(0f, 1.78f, 15.75f), new Vector3(0f, 2.02f, 16.5f), new Vector3(0f, 2.12f, 17.0f), new Vector3(0f, 2.1f, 17.3f) };
+        var path = new[] { At(0f, -0.35f, 13.35f), At(0f, 0.3f, 13.75f), At(0f, 0.92f, 14.3f), At(0f, 1.42f, 15.0f), At(0f, 1.78f, 15.75f), At(0f, 2.02f, 16.5f), At(0f, 2.12f, 17.0f), At(0f, 2.1f, 17.3f) };
         float[] fat = { 0.3f, 0.62f, 0.5f, 0.34f, 0.24f, 0.2f, 0.235f, 0.15f };
         w.Spar(Grey, Smooth(path, 21), t => Curve(fat, t), 12, true, (i, j) => j > 17 ? GreyDark : j < 8 ? CityLooks.HullBleached : j % 3 == 0 ? GreyDark : Grey);
-        var bill = new[] { new Vector3(0f, 2.1f, 17.2f), new Vector3(0f, 2.06f, 17.45f), new Vector3(0f, 1.98f, 17.72f) };
+        var bill = new[] { At(0f, 2.1f, 17.2f), At(0f, 2.06f, 17.45f), At(0f, 1.98f, 17.72f) };
         w.Spar(Orange, bill, t => Mathf.Lerp(0.135f, 0.045f, t), 8);
         foreach (float side in new[] { -1f, 1f })
         {
-            g.Tube(new[] { new Vector3(side * 0.17f, 2.19f, 17.03f), new Vector3(side * 0.225f, 2.2f, 17.04f) }, _ => 0.05f, 8, (_, _) => CityLooks.BillOrange);
-            g.Tube(new[] { new Vector3(side * 0.2f, 2.19f, 17.03f), new Vector3(side * 0.237f, 2.2f, 17.04f) }, _ => 0.028f, 7, (_, _) => CityLooks.BlackGlass);
-            Wing(w, side);
+            g.Tube(new[] { At(side * 0.17f, 2.19f, 17.03f), At(side * 0.225f, 2.2f, 17.04f) }, _ => 0.05f, 8, (_, _) => CityLooks.BillOrange);
+            g.Tube(new[] { At(side * 0.2f, 2.19f, 17.03f), At(side * 0.237f, 2.2f, 17.04f) }, _ => 0.028f, 7, (_, _) => CityLooks.BlackGlass);
         }
     }
 

@@ -4,12 +4,13 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up.
 public static class AsksSaved
 {
-    public const int Version = 3;
+    public const int Version = 4;
     public const string Head = "asks";
     const string Nothing = "-";
+    const int InTheJournal = 0, OnTheBoard = 1, FromAHand = 2;
 
     public enum Read
     {
@@ -65,6 +66,9 @@ public static class AsksSaved
         Held(sb, asks.hoards.chest);
         Line(sb, "strongbox").And(asks.hoards.strongbox.coins).Append('\n');
         Held(sb, asks.hoards.strongbox);
+        if (toAFriend && asks.hoards.lids != 0) Line(sb, "lids").And(asks.hoards.lids).Append('\n');
+        if (asks.hands.day >= 0) Line(sb, "hands").And(asks.hands.day).Append('\n');
+        foreach (var p in asks.hands.purses) Line(sb, "folk").And(p.Key).And(p.Value.coins).Append('\n');
         Line(sb, "stall").And(asks.stall.sails).Append('\n');
         Line(sb, "jobs").And(asks.jobs).And(asks.gullDay).And(asks.raft.fish).Append('\n');
         foreach (var (place, trades) in TradesOf(asks))
@@ -76,6 +80,12 @@ public static class AsksSaved
         if (toAFriend)
             foreach (var s in asks.stalls)
                 foreach (var laid in s.Value.Mat.Things) Line(sb, "laid").And(s.Key).And(laid.Key).And(Word(laid.Value.good)).And(D(laid.Value.gotAt)).Append('\n');
+        if (asks.yard != null)
+        {
+            Line(sb, "yard").And(asks.yard.city).And(asks.yard.launched).Append('\n');
+            Held(sb, asks.yard.slip);
+            foreach (double at in asks.yard.paidAt) Line(sb, "piece").And(D(at)).Append('\n');
+        }
         foreach (var h in asks.economy.lying)
         {
             Line(sb, "lying").And((int)h.kind).And(h.coins);
@@ -85,9 +95,10 @@ public static class AsksSaved
             Held(sb, h);
         }
         foreach (var s in asks.journal.standings) Line(sb, "standing").And(s.Key).And(s.Value).Append('\n');
-        foreach (var a in asks.board) Asked(sb, asks, a, true);
+        foreach (var a in asks.board) Asked(sb, asks, a, OnTheBoard);
         foreach (var a in asks.journal.asks)
-            if (!asks.board.Contains(a)) Asked(sb, asks, a, false);
+            if (!asks.board.Contains(a)) Asked(sb, asks, a, InTheJournal);
+        foreach (var a in asks.hands.all) Asked(sb, asks, a, FromAHand);
     }
 
     static IEnumerable<(int place, SortedDictionary<string, int> trades)> TradesOf(CrewAsks asks)
@@ -101,18 +112,18 @@ public static class AsksSaved
         foreach (var g in hoard.goods) Line(sb, "has").And(g.Value).And(Word(g.Key)).Append('\n');
     }
 
-    static void Asked(StringBuilder sb, CrewAsks asks, Ask a, bool today)
+    static void Asked(StringBuilder sb, CrewAsks asks, Ask a, int kept)
     {
-        Line(sb, "ask").And(today ? 1 : 0).And(Word(a.id)).And(Word(a.archetype)).And(a.giver).And((int)a.state).And(D(a.offered)).And(D(a.until))
+        Line(sb, "ask").And(kept).And(Word(a.id)).And(Word(a.archetype)).And(a.giver).And((int)a.state).And(D(a.offered)).And(D(a.until))
             .And(a.inOrder ? 1 : 0).And(a.onDelivery ? 1 : 0).And(a.reward.coins).And(a.reward.standing).And(a.standingGot).And(a.standingThere)
             .And(Word(asks.TakerOf(a))).And(Word(a.by)).And(Word(a.reward.unlock)).And(Word(a.words)).And(D(a.lasts)).Append('\n');
         foreach (var s in a.steps) Line(sb, "step").And((int)s.kind).And(Word(s.what)).And(s.where).And(s.need).And(s.done).Append('\n');
         foreach (var g in a.reward.goods) Line(sb, "pays").And(g.Value).And(Word(g.Key)).Append('\n');
     }
 
-    public static Read Parse(string text, int worldSeed, IAskWorld sea, out CrewAsks asks, AskPace pace = null)
+    public static Read Parse(string text, int worldSeed, IAskWorld sea, out CrewAsks asks, AskPace pace = null, ShipCity city = null)
     {
-        asks = new CrewAsks(worldSeed, sea, pace);
+        asks = new CrewAsks(worldSeed, sea, pace, city);
         if (string.IsNullOrEmpty(text)) return Read.Empty;
         try
         {
@@ -142,8 +153,25 @@ public static class AsksSaved
                     case "purse":
                         open = Opened(asks.Purse(Unword(w[1])), I(w[2]));
                         break;
+                    case "lids":
+                        asks.hoards.lids = I(w[1]);
+                        break;
+                    case "hands":
+                        asks.hands.day = I(w[1]);
+                        break;
+                    case "folk":
+                        asks.hands.Purse(I(w[1])).coins = I(w[2]);
+                        break;
                     case "stall":
                         asks.stall.sails = I(w[1]);
+                        break;
+                    case "yard":
+                        if (asks.yard == null || asks.yard.city != I(w[1])) throw new FormatException(lines[n]);
+                        asks.yard.launched = I(w[2]);
+                        open = asks.yard.slip;
+                        break;
+                    case "piece":
+                        asks.yard.paidAt.Add(D(w[1]));
                         break;
                     case "jobs":
                         asks.jobs = I(w[1]);
@@ -185,8 +213,10 @@ public static class AsksSaved
                         break;
                     case "ask":
                         ask = AskOf(w);
-                        if (w[1] == "1") asks.board.Add(ask);
-                        if (ask.state != AskState.Offered) asks.journal.asks.Add(ask);
+                        int kept = I(w[1]);
+                        if (kept == FromAHand) asks.hands.all.Add(ask);
+                        if (kept == OnTheBoard) asks.board.Add(ask);
+                        if (kept != FromAHand && ask.state != AskState.Offered) asks.journal.asks.Add(ask);
                         if (w[14] != Nothing) asks.takers[ask.id] = Unword(w[14]);
                         break;
                     case "step":
@@ -200,7 +230,7 @@ public static class AsksSaved
         }
         catch (Exception)
         {
-            asks = new CrewAsks(worldSeed, sea, pace);
+            asks = new CrewAsks(worldSeed, sea, pace, city);
             return Read.WillNotRead;
         }
         return Read.Read;

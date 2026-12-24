@@ -7,7 +7,7 @@ public class TrailedLines : MonoBehaviour
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float Trails = TrailedLinePlan.Trails, Reach = TrailedLinePlan.Reach, CoilAside = TrailedLinePlan.CoilAside, CoilIn = TrailedLinePlan.CoilIn, FloatSize = TrailedLinePlan.FloatSize, BobHz = TrailedLinePlan.BobHz, BobDeep = TrailedLinePlan.BobDeep, LooksEvery = TrailedLinePlan.LooksEvery, LineWide = TrailedLinePlan.LineWide, ToldAgainEvery = TrailedLinePlan.ToldAgainEvery;
+    public const float Trails = TrailedLinePlan.Trails, Reach = TrailedLinePlan.Reach, FloatSize = TrailedLinePlan.FloatSize, LooksEvery = TrailedLinePlan.LooksEvery, LineWide = TrailedLinePlan.LineWide, ToldAgainEvery = TrailedLinePlan.ToldAgainEvery;
 
     public sealed class Line
     {

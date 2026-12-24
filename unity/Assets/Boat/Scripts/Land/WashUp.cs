@@ -95,15 +95,15 @@ public class WashUp : MonoBehaviour
         if (IsLost(Adrift)) StartCoroutine(Wash(s));
     }
 
-    public bool Lose()
+    public bool Lose((Vector3 at, float facing)? to = null)
     {
         var s = LandCrew.Mine;
         if (s == null || Washing) return false;
-        StartCoroutine(Wash(s));
+        StartCoroutine(Wash(s, to));
         return true;
     }
 
-    IEnumerator Wash(ILandCrew s)
+    IEnumerator Wash(ILandCrew s, (Vector3 at, float facing)? to = null)
     {
         Washing = true;
         LostAt = s.transform.position;
@@ -123,6 +123,7 @@ public class WashUp : MonoBehaviour
         Dark = 1f;
         finding.Wait();
         var shores = finding.Result;
+        if (to is { } chosen) shores = new List<WashUpPlan.Shore> { new() { at = chosen.at, facing = chosen.facing, plan = shores.Count > 0 ? shores[0].plan : null, away = Vector3.Distance(chosen.at, LostAt) } };
         s.Sinking = false;
         s.Weary = 0f;
         s.Rested();
@@ -147,7 +148,7 @@ public class WashUp : MonoBehaviour
         CameFrom = came.away;
         CameToTime = GameClock.Time;
         Ashore(CameTo);
-        HourMoved = MovesTheHour();
+        HourMoved = to == null && MovesTheHour();
         if (HourMoved && theSky.Here) theSky.ShiftHour(HoursOn);
         Times++;
         Debug.Log(string.Format(inv, "WASHUP came to at ({0:0.0}, {1:0.0}, {2:0.00}) facing {3:0} degrees, {4:0} m from where lost{5}; the hour {6}",

@@ -46,7 +46,7 @@ public static class ConeLanding
 {
     public const string Key = "cone-landing";
     public const float FlightRun = 8.9f, MoleHalf = 3.4f, MoleEnd = 342f, MoleHigh = 1.5f, Edge = 62f;
-    public const int FlightSteps = 32, LongSteps = 82;
+    public const int FlightSteps = 32;
 
     public static readonly ConeFlight[] Flights =
     {
@@ -246,8 +246,6 @@ public static class ConeWalks
 
     const float Step = 1.5f, Joins = 1.7f;
     static readonly Lazy<Net> net = new(Made);
-
-    public static int Nodes => net.Value.at.Count;
 
     public static Vector2 Node(int i) => net.Value.at[i];
 

@@ -219,7 +219,7 @@ public static class ThingPieces
         return y;
     }
 
-    public const float LineHigh = 1.75f, LinePost = 0.08f, LineSag = 0.12f, PegEvery = 0.34f;
+    public const float LineHigh = 1.75f, LinePost = 0.08f, LineSag = 0.12f;
 
     static readonly string[] Washing = { CityLooks.Linen, CityLooks.Cloth, CityLooks.Linen, CityLooks.Madder, CityLooks.Woad, CityLooks.Cloth };
 

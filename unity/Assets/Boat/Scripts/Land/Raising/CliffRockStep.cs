@@ -248,14 +248,6 @@ public sealed partial class CliffRockStep : RaisingStep
         RaisedIsland.Destroy(c.mesh);
     }
 
-    public static int FineShown(RaisedIsland island)
-    {
-        int n = 0;
-        foreach (var c in island.Of<Made>().fine.Values)
-            if (c.part != null && c.part.enabled) n++;
-        return n;
-    }
-
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();

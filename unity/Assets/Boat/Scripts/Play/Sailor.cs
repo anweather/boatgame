@@ -41,10 +41,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public Boat boat;
     public Camera view;
     public Material handMaterial, sleeveMaterial;
-    [Tooltip("Eyes above the floor (m): kneeling or sitting in a small boat.")]
-    public float eyeHeight = 1.0f;
+    public float eyeHeight { get => Numbers.eyesHighAboard; set => Numbers.eyesHighAboard = value; }
     public float EyesAboard => boat != null && ShipWalk.Walks(boat.design) ? standHeight : eyeHeight;
-    public float walkSpeed = 1.5f;
+    public float walkSpeed { get => Numbers.deckPace; set => Numbers.deckPace = value; }
     [Tooltip("How far a hand reaches (m).")]
     public float reach = 2.0f;
     public float mouseLook = 0.12f, padLook = 140f;
@@ -94,48 +93,36 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     [Tooltip("How much the view opens for each m/s over a walk (degrees).")]
     public float widenBy = 0.9f;
 
-    [Header("Off the boat")]
-    [Tooltip("Eyes above the feet standing on land (m).")]
-    public float standHeight = 1.6f;
-    [Tooltip("Walking on land, wading waist deep, and swimming (m/s).")]
-    public float landSpeed = 3.2f, wadeSpeed = 1.2f, swimSpeed = 1.2f;
-    [Tooltip("Running: how many times as fast on the ground and on a deck, and swimming hard; and how fast a jump leaves the ground (m/s: 4.4 is a metre high).")]
-    public float runs = 1.75f, swimsHard = 1.35f, jumpSpeed = 4.4f;
-    [Tooltip("Running with a loose thing in hand (a log, the mast, flax): how much of running empty-handed.")]
-    [Range(0.5f, 1f)] public float carriedRuns = 0.8f;
+    BodyNumbers numbers;
+    readonly BodyState own = new();
+    public BodyNumbers Numbers => numbers ??= OneBody.Numbers(Felt);
+    static bool Felt => CommandLine.Has(OneBody.Flag);
+    public float standHeight { get => Numbers.eyesHigh; set => Numbers.eyesHigh = value; }
+    public float landSpeed => Numbers.walkPace;
+    public float swimSpeed => Numbers.swimPace;
+    public float swimDepth => Numbers.swimsFromDeep;
+    public float swimMargin { get => Numbers.swimMargin; set => Numbers.swimMargin = value; }
+    public float waterSettles { get => Numbers.waterSettlesIn; set => Numbers.waterSettlesIn = value; }
+    public float headAbove => Numbers.headAboveWater;
 
     public bool Running { get; private set; }
-    public bool InAir { get; private set; }
-    public Rest.Pose Pose { get; private set; }
-    public bool OnEdge { get; private set; }
-    public float BodyYaw { get; private set; }
+    public bool InAir { get => own.inAir; private set => own.inAir = value; }
+    public Rest.Pose Pose { get => own.pose; private set => own.pose = value; }
+    public bool OnEdge { get => own.onEdge; private set => own.onEdge = value; }
+    public float BodyYaw { get => own.bodyYaw; private set => own.bodyYaw = value; }
     public float High => Rest.High(Pose);
     public float Body => Pose == Rest.Pose.Lying || OnEdge ? BodyYaw : yaw;
     public float Lowered => lowered;
     public void TestRest() => scripted.rest = true;
-    float lowered, backBy, restLowered, lean;
+    float lowered => own.lowered;
+    float restLowered => own.restLowered;
+    float lean;
     bool restPressed;
     bool runOn, jumped;
-    float rise;
-    Vector3 fly;
-    [Tooltip("Deeper than this you swim (m).")]
-    public float swimDepth = 1.25f;
-    [Tooltip("Between wading and swimming: how far past swimDepth the water must go, over or under, to change one for the other (m); and over how long a time the water's height is taken, so one passing wave does not change it (s).")]
-    public float swimMargin = 0.2f, waterSettles = 2.5f;
-    [Tooltip("Swimming, how far the eyes are above the water (m).")]
-    public float headAbove = 0.16f;
-    [Tooltip("How steady the swimmer's view is: 0 rides every wave as a cork does, 1 follows the sea's slow heave only.")]
-    [Range(0f, 1f)] public float swimCalm = 0.5f;
-    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes).")]
-    [Range(0f, 1f)] public float carried = 0.6f;
-
-    [Tooltip("How long a breath lasts under water (s).")]
-    public float breathFor = 30f;
-    [Tooltip("How deep a dive can go (m).")]
-    public float deepest = 25f;
-
-    public float Under { get; private set; }
-    public float Breath { get; private set; } = 1f;
+    ref float rise => ref own.rise;
+    ref Vector3 fly => ref own.fly;
+    public float Under { get => own.under; private set => own.under = value; }
+    public float Breath { get => own.breath; private set => own.breath = value; }
     public float Weary { get; set; }
     public bool Sinking { get; set; }
     public Shocked Shock { get; } = new();
@@ -152,7 +139,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         }
     }
 
-    float moving;
+    ref float moving => ref own.moving;
 
     public Vector3 Feet => feet;
     public Vector3 Place => feet;
@@ -170,27 +157,19 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool Aboard => boat != null;
 
     [Header("Getting aboard, and off")]
-    [Tooltip("Seconds to haul yourself aboard alone from the water: a raft (awash), and a boat with sides; each wind strength adds a quarter.")]
-    public float climbRaft = 2.5f, climbHull = 5f;
     [Tooltip("Seconds a crew mate must pull to have a swimmer aboard.")]
     public float pullFor = 0.7f;
-    [Tooltip("A dive off a boat: how fast out and how fast up it starts (m/s).")]
-    public float diveOut = 3.6f, diveUp = 3.1f;
-    [Tooltip("A jump off a boat's edge toward a dock, the shore or another boat: how fast out it goes (m/s), and how far ahead such a place is looked for (m).")]
-    public float jumpOut = 2.6f, jumpReach = 3.5f;
-    [Tooltip("A jump or a fall against a ledge (a dock, a rock): how far below its top the feet may be and still scramble up onto it (m).")]
-    public float scramble = 0.45f;
+    [Tooltip("A jump off a boat's edge toward a dock, the shore or another boat: how far ahead such a place is looked for (m).")]
+    public float jumpReach = 3.5f;
 
     public Boat HangingOn { get; private set; }
     public Vector3 HangAt { get; private set; }
-    public float Climb { get; private set; }
-    public bool Diving { get; private set; }
-    public Vector3 DiveWay => diveSpeed.sqrMagnitude > 1e-4f ? diveSpeed.normalized : Vector3.down;
+    public float Climb { get => own.haul; private set => own.haul = value; }
+    public bool Diving { get => own.diving; private set => own.diving = value; }
+    public Vector3 DiveWay => own.diveSpeed.sqrMagnitude > 1e-4f ? own.diveSpeed.normalized : Vector3.down;
     public IMate CouldHelp { get; private set; }
     public IMate Pulling { get; private set; }
 
-    Vector3 diveSpeed;
-    bool diveWet;
     float pulled;
     public float PullShare => SailorDeeds.PullShare(pulled, pullFor);
 
@@ -203,23 +182,26 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         Board(b, where);
         Debug.Log("NET PULLED aboard the " + b.design.name);
     }
-    public bool Swimming { get; private set; }
+    public bool Swimming { get => own.swimming; private set => own.swimming = value; }
     public float SettledDepth { get; private set; }
     public int SwimChanges { get; private set; }
     public Vector3 SwitchedWhere { get; private set; }
-    float settledWater, settledAt = -100f;
+    float settledAt = -100f;
     public Boat CouldBoard { get; private set; }
 
-    Vector3 at;
-    float floatAt;
-    float stroke;
+    ref Vector3 at => ref own.at;
+    ref float floatAt => ref own.floatAt;
+    ref float stroke => ref own.stroke;
     readonly bool[] held = new bool[2];
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
-    float dip, dipSpeed, joltedAt, struckSeen, steadyEyes;
+    ref float dip => ref own.dip;
+    ref float dipSpeed => ref own.dipSpeed;
+    float joltedAt, struckSeen, steadyEyes;
     static float restFov => Settings.Fov;
-    Vector3 feet;
-    float yaw, pitch;
+    ref Vector3 feet => ref own.feet;
+    ref float yaw => ref own.yaw;
+    ref float pitch => ref own.pitch;
     Arms arms;
     RobotBody robot;
     public RobotBody Robot => robot;
@@ -273,6 +255,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void Board(Boat b)
     {
         for (int i = 0; i < 2; i++) LetGo(i);
+        LetGoOfRaft();
         if (boat != null) boat.Crew.Remove(this);
         Flying = false;
         Climbing = -1;
@@ -325,6 +308,25 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     readonly bool[] closedNow = new bool[2];
     readonly bool[] handNow = new bool[2];
     public Vector3? LooseAt { get; set; }
+
+    public int PurseHand { get; set; } = -1;
+    public bool PurseReach { get; set; }
+
+    bool AtPurse(int hand) => PurseReach || PurseHand == hand;
+
+    public bool Hips(out Vector3 at, out Quaternion facing)
+    {
+        at = robot != null ? robot.HipsAt : transform.position;
+        facing = robot != null ? Quaternion.Euler(0f, robot.transform.eulerAngles.y, 0f) : Quaternion.identity;
+        return robot != null;
+    }
+
+    Vector3? PurseHeld(int hand, Vector3 eyes, Quaternion body)
+    {
+        if (PurseHand != hand || robot == null) return null;
+        robot.OpensPalm(hand, OpenPalm.Up(pitch, body * Vector3.forward), body);
+        return OpenPalm.Wrist(hand, eyes, body, pitch);
+    }
 
     public ArmPoses FreeArms { get; private set; }
     public bool HandRaised => FreeArms.Has(FreePose.Above);
@@ -397,7 +399,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
     public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
-    public float RunsBy => Running ? runs * (CarriesLoose ? carriedRuns : 1f) : 1f;
+    public float RunsBy => OwnWalk.RunsBy(Numbers, Running, CarriesLoose);
 
     public void Strand(Vector3 where, float facing)
     {
@@ -482,6 +484,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         }
         intent = MenuGate.Gate(intent, MenuRows.Open);
         Shock.Step(GameClock.Step);
+        OutInTheStorm(GameClock.Step);
         intent = KnockedGate(intent);
         BoostPulled = intent.boost;
         BrakePulled = intent.brake;
@@ -491,7 +494,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         hand[0] = intent.left;
         hand[1] = intent.right;
         FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
+        FreeArms = FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
+        rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);
         Moving = move;
         if (intent.flyToggled)
         {
@@ -501,11 +506,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (intent.runToggled) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
         Running = (runOn || intent.runHeld) && move.magnitude > 0.2f;
-        if (jump && Pose != Rest.Pose.Up)
-        {
-            if (Rest.Seated(Pose)) jump = false;
-            StandUp();
-        }
+        jump = OwnRest.Rises(Numbers, own, jump);
         jumped = jump;
         restPressed = rest;
         if (boat == null && !Flying && DigAtSand(move, look, hand))
@@ -514,10 +515,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             look = Vector2.zero;
             hand[0] = hand[1] = false;
         }
-        yaw += look.x;
-        if (Pose == Rest.Pose.Lying || OnEdge) yaw = Rest.Facing(yaw, BodyYaw);
-        else BodyYaw = yaw;
-        pitch = SailorDeeds.Pitched(pitch, look.y, Pose == Rest.Pose.Lying);
+        OwnRest.Looks(own, look);
 
         bool took = hand[0] && !held[0] || hand[1] && !held[1];
         closedNow[0] = hand[0] && !held[0];
@@ -553,8 +551,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         feet = local;
         OnDeck();
     }
-    public Vector3 JumpedFrom { get; private set; }
-    public float JumpTop { get; private set; }
+    public Vector3 JumpedFrom { get => own.jumpedFrom; private set => own.jumpedFrom = value; }
+    public float JumpTop { get => own.jumpTop; private set => own.jumpTop = value; }
 
     public void TestLeap(bool dive)
     {
@@ -617,7 +615,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public System.Text.StringBuilder TestTrail;
 
-    const float HullClear = 0.42f;
     static readonly Collider[] overlaps = new Collider[16];
 
     static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
@@ -649,11 +646,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void PlaceEyesAndBody()
     {
-        float up = boat != null ? EyesAboard : standHeight, settles = SailorDeeds.Settles(GameClock.StepAtMost(0.05f));
-        restLowered = up - Rest.Eyes(Pose, boat != null, up);
-        lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
-        backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
-        var headBack = SailorDeeds.HeadBack(BodyYaw, backBy);
+        bool aboard = boat != null;
+        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard || Heaving ? lean : 0f, GameClock.StepAtMost(0.05f));
+        var headBack = SailorDeeds.HeadBack(BodyYaw, own.backBy);
         foreach (var way in Ways)
             if (way.Places(this, headBack)) return;
     }

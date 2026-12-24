@@ -268,8 +268,8 @@ public static partial class CapLandingKit
             windows.Add((hatch, 1f, 0.5f));
         }
         CapGrowth.Wall(g, w, holes);
-        CapGrowth.Stones(r, w, -down, 0f, 0.12f, h.seed);
-        CapGrowth.Stones(r, w, 0f, 0.3f, 0.1f, h.seed + 5, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 19f || (annex && Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0f)) < 28f), 0.17f);
+        CapGrowth.Stones(r, w, -down, 0f, 0.24f, h.seed);
+        CapGrowth.Stones(r, w, 0f, 0.3f, 0.22f, h.seed + 5, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 19f || (annex && Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0f)) < 28f), 0.29f);
         var home = CapHomes.Plan(who, w, w.at.x, Plane(w), 1f, Hinge(h.seed), tall ? Upper : 0f, h.chimney, annex, windows, h.seed, false, h.lean, tall ? Upper - 0.08f : h.eaves + 0.45f);
         var room = home.floors[0];
         CapHomes.Decked(g, room, null, Lilac, Lilac + KitMesh.Worn, 0f);
@@ -628,6 +628,7 @@ public static partial class CapLandingKit
                 g.Tube(new[] { p - Vector3.up * 0.1f, p + Vector3.up * 1.02f }, _ => 0.035f, 6, (_, _) => Shelf);
                 if (k == 0) continue;
                 var q = Rail(Mathf.Lerp(hole.from, hole.to, (k - 1) / (float)held));
+                g.Rail(q, p);
                 foreach (float y in new[] { 0.5f, 0.95f }) CapGrowth.Rope(g, q + Vector3.up * y, p + Vector3.up * y, 0.03f, 0.025f, 3);
             }
         }
@@ -646,6 +647,7 @@ public static partial class CapLandingKit
             g.Tube(new[] { p - Vector3.up * 0.1f, p + Vector3.up * 1.02f }, _ => 0.05f, 6, (_, _) => Shelf);
             var (q, shut) = posts[(k + 1) % n];
             if (shut) continue;
+            g.Rail(p, q);
             foreach (float y in new[] { 0.5f, 0.95f }) CapGrowth.Rope(g, p + Vector3.up * y, q + Vector3.up * y, 0.05f, 0.035f, 4);
             if (k % 6 == 0) Lamp(r, g, p + Vector3.up * 1.35f, 0.3f, 0.17f);
             if (k % 6 == 0) g.Tube(new[] { p + Vector3.up, p + Vector3.up * 1.42f }, _ => 0.035f, 5, (_, _) => Shelf);

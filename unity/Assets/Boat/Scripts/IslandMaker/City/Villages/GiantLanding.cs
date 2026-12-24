@@ -317,7 +317,7 @@ public static class GiantLanding
             bool hut = h.kit == GiantLandingKit.FlankHut;
             Build(p, h.kit, on + out_ * (w.half + h.back + h.deep * 0.5f), -out_, h.wide, h.deep, hut ? 2.15f : 1.5f, hut ? 0.5f : 2f + 0.25f * (h.form & 1), h.form, h.name, "home", true, h.trade, h.standing);
         }
-        Build(p, GiantLandingKit.GirthHouse, V(295f, 267.6f), V(0.06f, -1f), 5.4f, 6.9f, 1.5f, 2.25f, 1, "the big family's house", "home", true, CottageTrade.Fisher, Standing.Middle);
+        Build(p, GiantLandingKit.GirthHouse, V(295f, 267.6f), V(0.06f, -1f), 5.4f, 6.9f, 1.5f, 2.95f, 1, "the big family's house", "home", true, CottageTrade.Fisher, Standing.Middle);
         Build(p, GiantLandingKit.Store, V(303.6f, 146.8f), V(-1f, -0.12f), 9f, 15f, 1.1f, 4.2f, 0, "the pontoon store", "store", false, default, Standing.Middle);
         Build(p, GiantLandingKit.Inn, V(271.8f, 157.4f), V(1f, -0.12f), 7f, 10f, 1.9f, 2.6f, 0, "the inn", "inn", true, CottageTrade.Alewife, Standing.High);
         Build(p, GiantLandingKit.WellHouse, p.Market, V(1f, 0f), 10f, 10f, 3f, 1.3f, 0, "the blowhole well-house", "well", false, default, Standing.High);

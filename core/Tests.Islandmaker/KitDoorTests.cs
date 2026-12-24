@@ -116,7 +116,7 @@ public class KitDoorTests
     [Test]
     public void TheMeshDrawsTheLeavesOpenNearButNotFar()
     {
-        var r = KitBlueprints.Make(BoneKit.City.id, "rib house", 5f, 9f, 13, BoneKit.LowEndOn);
+        var r = KitBlueprints.Make(BoneKit.City.id, "rib house", 5f, 9f, 13, BoneCityHouses.LowEndOn);
         int leaf = r.Leaves.Sum(l => l.Open.Count());
         Assert.That(r.Leaves.Sum(l => l.As(KitLeaf.Drawn.Barred).Count()), Is.GreaterThan(leaf));
         Assert.That(leaf, Is.GreaterThan(0));

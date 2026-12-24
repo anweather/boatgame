@@ -3,10 +3,29 @@ using UnityEngine;
 // The sounds asked for by name as plain sums (R12, T179), compiled by Unity and the core alike: each one-shot's recipe and the voice group it plays in (the bell, the switches, the peg, the hurry, the charm, the doors, the boat hook, the ice, the chart, a board game); AskedSounds makes their clips, and the thunder's (ThunderSound) beside them.
 public static class AskedRecipes
 {
-    public static readonly (string group, SoundRecipe recipe)[] All =
+    static float Coins(ref Maker m, int count, float apart)
+    {
+        float sum = 0f;
+        for (int k = 0; k < count; k++)
+        {
+            float t = m.t - apart * k * (1f + 0.22f * Mathf.Sin(k * 2.3f));
+            if (t < 0f || t > 0.3f) continue;
+            float pitch = 3500f + 900f * Mathf.Sin(k * 1.9f + 0.6f);
+            sum += (0.34f - 0.12f * k / count) * (Noise.Knock(t, pitch, 0.05f) + 0.5f * Noise.Knock(t, pitch * 1.62f, 0.028f));
+        }
+        return sum;
+    }
+
+    static readonly (string group, SoundRecipe recipe)[] plain =
     {
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Game", new SoundRecipe("Fire: hiss", 1.7f, 509u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.35f;
+            float spits = Mathf.Max(0f, Mathf.Sin(m.t * 29f) * Mathf.Sin(m.t * 17f + 0.7f) * Mathf.Sin(m.t * 11f + 2f));
+            return Mathf.Clamp01(m.t / 0.05f) * Noise.Decay(m.t, 0.5f) * (m.White() - m.a) * (0.45f + 1.3f * spits);
+        })),
         ("Chart", new SoundRecipe("Chart: inked", 0.9f, 449u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.08f;
@@ -19,6 +38,31 @@ public static class AskedRecipes
             Noise.Knock(m.t, 140f, 0.09f) + 0.5f * Noise.Knock(m.t, 300f, 0.05f) + 0.35f * m.White() * Noise.Decay(m.t, 0.004f))),
         ("Trade", new SoundRecipe("Trade: coins", 0.55f, 503u, (ref Maker m) =>
             0.5f * Noise.Knock(m.t, 3150f, 0.05f) + 0.35f * Noise.Knock(m.t, 4730f, 0.035f) + 0.4f * Noise.Knock(m.t - 0.07f, 2870f, 0.06f) + 0.25f * Noise.Knock(m.t - 0.07f, 5210f, 0.03f) + 0.3f * Noise.Knock(m.t - 0.16f, 3390f, 0.05f) + 0.12f * m.White() * Noise.Decay(m.t, 0.002f))),
+        ("Trade", new SoundRecipe("Coins: one", 0.4f, 521u, (ref Maker m) =>
+            0.55f * Noise.Knock(m.t, 4180f, 0.07f) + 0.3f * Noise.Knock(m.t, 6930f, 0.04f) + 0.22f * Noise.Knock(m.t - 0.06f, 4240f, 0.05f) + 0.1f * m.White() * Noise.Decay(m.t, 0.0012f))),
+        ("Trade", new SoundRecipe("Coins: five", 0.6f, 523u, (ref Maker m) => Coins(ref m, 5, 0.055f))),
+        ("Trade", new SoundRecipe("Coins: poured", 1.1f, 541u, (ref Maker m) => Coins(ref m, 16, 0.045f))),
+        ("Trade", new SoundRecipe("Purse: at a run", 0.24f, 547u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.22f;
+            return 0.5f * m.a * Noise.Decay(m.t, 0.025f) + 0.16f * Noise.Knock(m.t - 0.012f, 2650f, 0.022f) + 0.12f * Noise.Knock(m.t - 0.041f, 3120f, 0.018f) + 0.08f * Noise.Knock(m.t - 0.066f, 2880f, 0.016f);
+        })),
+        ("Trade", new SoundRecipe("Purse: out", 0.35f, 557u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.12f;
+            return 0.55f * m.a * Mathf.Sin(Mathf.PI * Mathf.Clamp01(m.t / 0.3f)) + 0.14f * Noise.Knock(m.t - 0.16f, 3010f, 0.025f) + 0.1f * Noise.Knock(m.t - 0.21f, 3560f, 0.02f);
+        })),
+        ("Trade", new SoundRecipe("Chest: lid up", 0.8f, 563u, (ref Maker m) =>
+        {
+            float t = Mathf.Clamp01(m.t / 0.5f);
+            m.a += (m.White() - m.a) * 0.3f;
+            m.b += (92f + 60f * t) / Noise.Rate;
+            float creak = (Mathf.Repeat(m.b, 1f) < 0.16f ? 1f : 0f) * (0.4f + 0.6f * m.a) * Mathf.Sin(Mathf.PI * t);
+            m.c += (creak - m.c) * 0.35f;
+            return 0.5f * m.c + 0.6f * Noise.Knock(m.t - 0.54f, 240f, 0.05f) + 0.3f * Noise.Knock(m.t - 0.54f, 610f, 0.03f);
+        })),
+        ("Trade", new SoundRecipe("Chest: lid down", 0.45f, 569u, (ref Maker m) =>
+            0.8f * Noise.Knock(m.t, 150f, 0.07f) + 0.5f * Noise.Knock(m.t, 390f, 0.045f) + 0.25f * Noise.Knock(m.t - 0.035f, 260f, 0.05f) + 0.2f * m.White() * Noise.Decay(m.t, 0.004f))),
         ("Trade", new SoundRecipe("Trade: gull", 1.3f, 509u, (ref Maker m) =>
         {
             float cry = 0f;
@@ -69,6 +113,21 @@ public static class AskedRecipes
             float rise = Mathf.Clamp01(m.t / 0.4f), fall = m.t < 1.5f ? 1f : Noise.Decay(m.t - 1.5f, 2.2f);
             return rise * fall * (3.2f * m.a + 0.35f * (m.b - m.a)) + 0.8f * Noise.Knock(m.t - 1.2f, 48f, 1.2f);
         })),
+        ("Legend", LegendRecipes.Hush), ("Legend", LegendRecipes.Rush), ("Legend", LegendRecipes.FirstBird), ("Legend", LegendRecipes.Drip), ("Legend", LegendRecipes.Breath),
+        ("Logs", new SoundRecipe("Raft: over the sand", 0.7f, 521u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.5f;
+            m.b += (m.a - m.b) * 0.06f;
+            float swell = Mathf.Clamp01(m.t / 0.08f) * Mathf.Clamp01((0.6f - m.t) / 0.3f);
+            return swell * (0.7f * (m.a - m.b) * (0.8f + 0.2f * Mathf.Sin(m.t * 71f)) + 1.2f * m.b);
+        })),
+        ("Logs", new SoundRecipe("Raft: logs knock", 0.7f, 523u, (ref Maker m) =>
+            Noise.Knock(m.t, 205f, 0.09f) + 0.7f * Noise.Knock(m.t, 325f, 0.06f) + 0.6f * Noise.Knock(m.t - 0.16f, 240f, 0.07f) + 0.3f * Noise.Knock(m.t - 0.16f, 560f, 0.03f) + 0.2f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Logs", new SoundRecipe("Raft: set down", 0.8f, 527u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.12f;
+            return Noise.Knock(m.t, 62f, 0.14f) + 0.45f * Noise.Knock(m.t - 0.03f, 210f, 0.06f) + 1.2f * m.a * Noise.Decay(m.t, 0.1f);
+        })),
         ("Peg", new SoundRecipe("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ("Pole", new SoundRecipe("Pole: strike", 0.35f, 487u, (ref Maker m) =>
@@ -109,6 +168,8 @@ public static class AskedRecipes
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
 
+    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(System.Linq.Enumerable.Concat(plain, BeastRecipes.All), HereRecipes.All));
+
     public static readonly SoundRecipe[][] KnockTakes =
     {
         Knocked("Door: planks", 0.4f, 457u, new[] { 180f, 330f, 610f, 1050f, 1700f, 2600f }, new[] { 0.05f, 0.035f, 0.02f, 0.012f, 0.008f, 0.004f }, new[] { 1f, 0.9f, 0.8f, 0.6f, 0.4f, 0.25f }, 0.0004f, 0.3f, 0f, 1f),
@@ -136,7 +197,16 @@ public static class AskedRecipes
 
     public static readonly (string group, SoundRecipe recipe)[] All2 = Replaced(Replaced(All, Knocks2), new[] { Gong2 });
 
-    public static (string group, SoundRecipe recipe)[] Played => NewSounds.On ? All2 : All;
+    public static (string group, SoundRecipe recipe)[] Played => NewSounds.Song ? WithSong(NewSounds.On ? All2 : All) : NewSounds.On ? All2 : All;
+
+    static (string group, SoundRecipe recipe)[] WithSong((string group, SoundRecipe recipe)[] all)
+    {
+        var song = SongRecipes.All;
+        var made = new (string group, SoundRecipe recipe)[all.Length + song.Length];
+        all.CopyTo(made, 0);
+        for (int i = 0; i < song.Length; i++) made[all.Length + i] = (SongRecipes.Group, song[i]);
+        return made;
+    }
 
     static SoundRecipe[] Knocked(string name, float seconds, uint seed, float[] hz, float[] decays, float[] gains, float hard, float grit, params float[] hits) =>
         SoundRecipe.Takes(name, seed, Knocks, (ref Maker m) =>
@@ -175,7 +245,7 @@ public static class AskedRecipes
         if (NewSounds.On)
             foreach (var takes in KnockTakes)
                 if (takes[0].name == name) return takes;
-        return null;
+        return HereRecipes.TakesOf(name);
     }
 
     public static int TakeOf(string name, int count)

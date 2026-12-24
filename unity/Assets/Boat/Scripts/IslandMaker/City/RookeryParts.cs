@@ -87,57 +87,60 @@ public static class RookeryParts
 
     public static void Wall(KitRecipe r, Grown g, FrontForm f, float low, Func<float, float, string> look = null)
     {
+        Skin(g, f, low, 0f, GrownShown.Always, CityLooks.WhiteBlocks, false);
         r.Begin(KitPart.Wall, White);
         int row = 0;
         for (float y = low; y < f.high - 0.05f; row++)
         {
-            float next = Mathf.Min(f.high, y + 0.3f + 0.13f * U(f.seed, row, 8811));
+            float next = Mathf.Min(f.high, y + 0.32f + 0.1f * U(f.seed, row, 8811)), mid = (y + next) * 0.5f;
             if (f.high - next < 0.2f) next = f.high;
-            foreach (var h in f.holes)
-                foreach (float e in new[] { h.low, h.low + h.high })
-                    if (next > e - 0.17f && y < e - 0.12f && next < e + 0.17f) next = e;
-            float mid = (y + next) * 0.5f;
-            int n = 0;
-            for (float x = f.from; x < f.to - 0.02f; n++)
-            {
-                float to = Next(f, x, mid, n == 0 && row % 2 == 0 ? 0.36f : 0.42f + 0.5f * U(f.seed * 3 + row, n, 8812));
-                float left = (f.At(x, mid) - f.At(f.to, mid)).magnitude;
-                if (row % 2 == 0 && left > 0.42f && (f.At(to, mid) - f.At(f.to, mid)).magnitude < 0.5f) to = Back(f, mid, 0.36f, x);
-                if (f.to - to < 0.03f || left < 0.42f) to = f.to;
-                foreach (var h in f.holes)
-                    foreach (float e in new[] { h.at - h.wide * 0.5f, h.at + h.wide * 0.5f })
-                        if (mid > h.low && mid < h.low + h.high && x < e - 0.04f && to > e - 0.16f) to = e;
-                if (Cut(f, x, to, mid, out float a, out float b))
-                {
-                    var p = f.At(a, mid);
-                    var q = f.At(b, mid);
-                    var way = q - p;
-                    float quoin = Mathf.Min((f.At(a, mid) - f.At(f.from, mid)).magnitude, (f.At(b, mid) - f.At(f.to, mid)).magnitude), roll = U(f.seed * 5 + row, n, 8813);
-                    string l = look?.Invoke((a + b) * 0.5f, mid) ?? (quoin < 0.05f && row % 2 == 0 || mid < 0.16f ? Black : roll < 0.16f ? Streak : roll > 0.965f ? Bare : White);
-                    var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x).normalized, Vector3.up);
-                    float outBy = 0.05f * (U(f.seed * 7 + row, n, 8814) - 0.4f);
-                    r.Add(SolidShape.Box, l, (p + q) * 0.5f + turn * new Vector3(0f, 0f, f.thick * 0.5f - outBy), new Vector3(way.magnitude - 0.018f, next - y - 0.016f, f.thick), turn * Quaternion.Euler(0f, 0f, 1.6f * (U(f.seed * 9 + row, n, 8815) - 0.5f)));
-                }
-                x = to;
-            }
             foreach (float e in new[] { f.from, f.to })
             {
-                float s = e == f.from ? 1f : -1f, z = f.Z(e, mid);
-                int m = 0;
-                for (float d = 0f; d < f.returns - 0.05f; m++)
-                {
-                    float deep = Mathf.Min(f.returns - d, 0.5f + 0.5f * U(f.seed + row, m + (s > 0f ? 30 : 60), 8816));
-                    r.Box(m == 0 && row % 2 == 1 ? Black : U(f.seed + row, m, 8817) < 0.2f ? Streak : White, new Vector3(Mathf.Min(e, e + s * f.thick), y + 0.008f, z + d + (m == 0 ? 0f : 0.008f)), new Vector3(Mathf.Max(e, e + s * f.thick), next - 0.008f, z + d + deep - 0.008f));
-                    d += deep;
-                }
+                float s = e == f.from ? 1f : -1f, z = f.Z(e, mid), long_ = row % 2 == 0 ? 0.42f : 0.26f, proud = 0.03f;
+                r.Box(row % 2 == 0 ? Black : U(f.seed, row, 8817) < 0.3f ? Streak : White, new Vector3(Mathf.Min(e - s * proud, e + s * long_), y + 0.008f, z - proud), new Vector3(Mathf.Max(e - s * proud, e + s * long_), next - 0.008f, z + (row % 2 == 0 ? 0.3f : 0.5f)));
             }
             y = next;
         }
-        Skin(g, f, low, 0.045f, GrownShown.Whole, Bare, false);
-        Skin(g, f, low, 0f, GrownShown.Plain, White, false);
+        foreach (float e in new[] { f.from, f.to })
+        {
+            float s = e == f.from ? 1f : -1f, z = f.Z(e, (low + f.high) * 0.5f);
+            r.Box(CityLooks.WhiteBlocks, new Vector3(Mathf.Min(e, e + s * f.thick), low, z + 0.05f), new Vector3(Mathf.Max(e, e + s * f.thick), f.high, z + f.returns));
+        }
+        foreach (var h in f.holes)
+        {
+            float y0 = Mathf.Max(low, h.low), y1 = Mathf.Min(f.high, h.low + h.high);
+            foreach (float e in new[] { -0.5f, 0.5f })
+            {
+                float x = h.at + e * h.wide;
+                RigShapes.Flat(g.Of(White), f.At(x, y0), f.At(x, y1), f.At(x, y1, f.thick), f.At(x, y0, f.thick), new Vector3(-e, 0f, 0f));
+            }
+            RigShapes.Flat(g.Of(White), f.At(h.at - h.wide * 0.5f, y1), f.At(h.at + h.wide * 0.5f, y1), f.At(h.at + h.wide * 0.5f, y1, f.thick), f.At(h.at - h.wide * 0.5f, y1, f.thick), Vector3.down);
+            RigShapes.Flat(g.Of(Black), f.At(h.at - h.wide * 0.5f, y0), f.At(h.at + h.wide * 0.5f, y0), f.At(h.at + h.wide * 0.5f, y0, f.thick), f.At(h.at - h.wide * 0.5f, y0, f.thick), Vector3.up);
+        }
+        if (look != null) Marked(r, f, low, look);
         g.within = true;
         Skin(g, f, 0f, f.thick + 0.13f, GrownShown.Always, CityLooks.Lining, true);
         g.within = false;
+    }
+
+    static void Marked(KitRecipe r, FrontForm f, float low, Func<float, float, string> look)
+    {
+        const float high = 0.36f, long_ = 0.44f;
+        for (int row = 0; low + (row + 1) * high < f.high; row++)
+        {
+            float mid = low + (row + 0.5f) * high;
+            for (float x = f.from + (row % 2 == 0 ? 0f : 0.5f * long_); x < f.to - 0.1f;)
+            {
+                float to = Next(f, x, mid, long_);
+                if (look((x + to) * 0.5f, mid) is { } own && Cut(f, x, to, mid, out float a, out float b))
+                {
+                    Vector3 p = f.At(a, mid), way = f.At(b, mid) - p;
+                    var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x).normalized, Vector3.up);
+                    r.Add(SolidShape.Box, own, p + way * 0.5f + turn * new Vector3(0f, 0f, 0.03f), new Vector3(way.magnitude - 0.02f, high - 0.02f, 0.1f), turn);
+                }
+                x = to;
+            }
+        }
     }
 
     static void Merged(List<float> at)
@@ -163,6 +166,7 @@ public static class RookeryParts
         Merged(ys);
         var was = g.shown;
         g.shown = shown;
+        float own = 9f * U(f.seed, 7, 8818);
         for (int i = 1; i < xs.Count; i++)
             for (int j = 1; j < ys.Count; j++)
             {
@@ -172,8 +176,16 @@ public static class RookeryParts
                 if (open) continue;
                 Vector3 a = f.At(xs[i - 1], ys[j - 1], -inBy), b = f.At(xs[i], ys[j - 1], -inBy), c = f.At(xs[i], ys[j], -inBy), d = f.At(xs[i - 1], ys[j], -inBy);
                 if (turned) (b, d) = (d, b);
-                g.Facet(a, c, b, look);
-                g.Facet(a, d, c, look);
+                if (KitPaintings.Of(look) == null)
+                {
+                    g.Facet(a, c, b, look);
+                    g.Facet(a, d, c, look);
+                    continue;
+                }
+                var n = (g.turn * Vector3.Cross(b - a, d - a)).normalized;
+                if (n.z > 0f) n = -n;
+                Vector2 Place(int i_, int j_) => new((xs[i_] + own) / RockPaint.Across, ys[j_] / RockPaint.BlocksHigh);
+                g.Of(look).Painted(new[,] { { g.at + g.turn * a, g.at + g.turn * d }, { g.at + g.turn * b, g.at + g.turn * c } }, new[,] { { n, n }, { n, n } }, new[,] { { Place(i - 1, j - 1), Place(i - 1, j) }, { Place(i, j - 1), Place(i, j) } });
             }
         g.shown = was;
     }
@@ -388,6 +400,7 @@ public static class RookeryParts
         {
             Pole(g, along[k] - Vector3.up * 0.35f, along[k] + Vector3.up * (1.08f + 0.14f * U(seed, k, 8871)), 0.055f, seed + k);
             if (k == 0) continue;
+            g.Rail(along[k - 1], along[k]);
             Pole(g, along[k - 1] + Vector3.up * (1f + 0.05f * U(seed, k, 8872)), along[k] + Vector3.up * (0.98f + 0.06f * U(seed, k, 8873)), 0.045f, seed + k + 50);
             var was = g.shown;
             g.shown = GrownShown.Whole;

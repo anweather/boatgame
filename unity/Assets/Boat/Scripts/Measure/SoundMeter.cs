@@ -38,6 +38,7 @@ public class SoundMeter : MonoBehaviour
     float peak, windowFor;
     int count;
     float[] mix = new float[2048];
+    readonly SoftCeiling ceiling = new(Noise.Rate, 1);
     readonly Dictionary<string, float[]> groupMix = new();
     readonly Dictionary<string, Dulling> groupDull = new();
     readonly List<string> groupNames = new();
@@ -243,8 +244,10 @@ public class SoundMeter : MonoBehaviour
                 mix[i] += into[i];
                 e += into[i] * (double)into[i];
             }
+            if (NewSounds.Ears) e *= SoftCeiling.Lift * (double)SoftCeiling.Lift;
             groupSum[name] = (groupSum.TryGetValue(name, out var had) ? had : 0.0) + e;
         }
+        if (NewSounds.Ears) ceiling.Run(mix, n);
         for (int i = 0; i < n; i++)
         {
             float v = mix[i];

@@ -35,7 +35,7 @@ public static class CityMajors
     public static List<Vector2> Meetings(CityStreet a, List<Vector2> aLine, CityStreet b, List<Vector2> bLine)
     {
         var meet = new List<Vector2>();
-        float both = a.way.halfWidth + b.way.halfWidth + CityLayouts.JoinWithin, least = Mathf.Sin(MeetAngle * Mathf.Deg2Rad);
+        float both = a.way.halfWidth + b.way.halfWidth + CityRoads.JoinWithin, least = Mathf.Sin(MeetAngle * Mathf.Deg2Rad);
         for (int i = 1; i < aLine.Count; i++)
         {
             var p = aLine[i - 1];
@@ -109,79 +109,84 @@ public static class CityMajors
 
     public static int Apart(CityWork w)
     {
-        var plan = w.plan;
-        int cut = 0;
-        for (int guard = 0; guard < MostCuts; guard++)
+        for (int cut = 0; cut < MostCuts; cut++)
         {
-            var roads = Of(plan);
+            var roads = Of(w.plan);
             var lines = roads.ConvertAll(Middle);
-            int at = -1;
             var drop = new HashSet<Vector2>();
-            for (int later = 1; later >= 0 && at < 0; later--)
-                for (int i = 0; i < roads.Count && at < 0; i++)
-                {
-                    if (roads[i].island) continue;
-                    for (int j = 0; j < roads.Count; j++)
-                        if (j != i && (j < i) == (later == 1))
-                            foreach (var p in Within(plan, roads[i], lines[i], roads[j], lines[j])) drop.Add(p);
-                    if (drop.Count > 0) at = i;
-                }
-            for (int i = 0; i < roads.Count && at < 0; i++)
-            {
-                if (!roads[i].island) continue;
-                for (int j = 0; j < roads.Count && at < 0; j++)
-                {
-                    if (j == i || roads[j].island) continue;
-                    var inside = Within(plan, roads[i], lines[i], roads[j], lines[j]);
-                    float within = roads[i].way.halfWidth + roads[j].way.halfWidth;
-                    foreach (var q in lines[j])
-                        foreach (var p in inside)
-                            if ((q - p).sqrMagnitude < within * within)
-                            {
-                                drop.Add(q);
-                                break;
-                            }
-                    if (drop.Count > 0) at = j;
-                }
-            }
-            if (at < 0) break;
-            var a = roads[at];
-            var line = lines[at];
-            bool Covered(List<Vector2> run)
-            {
-                foreach (var p in run)
-                {
-                    bool inside = false;
-                    for (int j = 0; j < roads.Count && !inside; j++)
-                        inside = j != at && roads[j].way.Nearest(p, out _) < a.way.halfWidth + roads[j].way.halfWidth;
-                    if (!inside) return false;
-                }
-                return true;
-            }
-            var runs = new List<List<Vector2>>();
-            var run = new List<Vector2>();
-            foreach (var p in line)
-            {
-                if (!drop.Contains(p))
-                {
-                    run.Add(p);
-                    continue;
-                }
-                if (run.Count > 0) runs.Add(run);
-                run = new List<Vector2>();
-            }
-            if (run.Count > 0) runs.Add(run);
-            runs.RemoveAll(r => Length(r) < CityPlans.LeastStreet || Covered(r));
-            runs.Sort((x, y) => Length(y).CompareTo(Length(x)));
-            w.Take(a);
-            for (int k = 0; k < runs.Count; k++)
-            {
-                var laid = w.Lay(runs[k], a.kind, a.rank, k == 0 ? a.name : null);
-                if (laid != null && w.joining.Contains(a)) w.joining.Add(laid);
-            }
-            cut++;
+            int at = Crowding(w.plan, roads, lines, drop);
+            if (at < 0) at = CrowdingAnIslands(w.plan, roads, lines, drop);
+            if (at < 0) return cut;
+            LaidWithout(w, roads, at, lines[at], drop);
         }
-        return cut;
+        return MostCuts;
+    }
+
+    static int Crowding(CityPlan plan, List<CityStreet> roads, List<List<Vector2>> lines, HashSet<Vector2> drop)
+    {
+        foreach (bool earlier in new[] { true, false })
+            for (int i = 0; i < roads.Count; i++)
+            {
+                if (roads[i].island) continue;
+                for (int j = 0; j < roads.Count; j++)
+                    if (j != i && j < i == earlier) drop.UnionWith(Within(plan, roads[i], lines[i], roads[j], lines[j]));
+                if (drop.Count > 0) return i;
+            }
+        return -1;
+    }
+
+    static int CrowdingAnIslands(CityPlan plan, List<CityStreet> roads, List<List<Vector2>> lines, HashSet<Vector2> drop)
+    {
+        for (int i = 0; i < roads.Count; i++)
+        {
+            if (!roads[i].island) continue;
+            for (int j = 0; j < roads.Count; j++)
+            {
+                if (j == i || roads[j].island) continue;
+                var inside = new List<Vector2>(Within(plan, roads[i], lines[i], roads[j], lines[j]));
+                float within = roads[i].way.halfWidth + roads[j].way.halfWidth;
+                drop.UnionWith(lines[j].FindAll(q => inside.Exists(p => (q - p).sqrMagnitude < within * within)));
+                if (drop.Count > 0) return j;
+            }
+        }
+        return -1;
+    }
+
+    static void LaidWithout(CityWork w, List<CityStreet> roads, int at, List<Vector2> line, HashSet<Vector2> drop)
+    {
+        var a = roads[at];
+        bool Covered(Vector2 p)
+        {
+            for (int j = 0; j < roads.Count; j++)
+                if (j != at && roads[j].way.Nearest(p, out _) < a.way.halfWidth + roads[j].way.halfWidth) return true;
+            return false;
+        }
+        var runs = Runs(line, drop);
+        runs.RemoveAll(r => Length(r) < CityPlans.LeastStreet || r.TrueForAll(Covered));
+        runs.Sort((x, y) => Length(y).CompareTo(Length(x)));
+        w.Take(a);
+        for (int k = 0; k < runs.Count; k++)
+        {
+            var laid = w.Lay(runs[k], a.kind, a.rank, k == 0 ? a.name : null);
+            if (laid != null && w.joining.Contains(a)) w.joining.Add(laid);
+        }
+    }
+
+    static List<List<Vector2>> Runs(List<Vector2> line, HashSet<Vector2> drop)
+    {
+        var runs = new List<List<Vector2>>();
+        List<Vector2> run = null;
+        foreach (var p in line)
+        {
+            if (drop.Contains(p))
+            {
+                run = null;
+                continue;
+            }
+            if (run == null) runs.Add(run = new List<Vector2>());
+            run.Add(p);
+        }
+        return runs;
     }
 
     static float Length(List<Vector2> line)

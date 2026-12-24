@@ -1,6 +1,6 @@
 # The stilt city: its plan
 
-Describes: `CityLayouts.Stilts` and the rules every plan keeps in `CityLayouts.cs` (`RingEvery` 34 m, `SpokeDegrees` 28,
+Describes: `CityPatterns.Stilts` and the rules every plan keeps in `CityLayouts.cs` (`RingEvery` 34 m, `SpokeDegrees` 28,
 `HalfOf`, `GradeOf`), `CityPlan.cs` (`wet`, `WetLowest` 0.45 m), `stilt.majors`, `stilt.zoning`, `stilt.leastFront`
 and the kit recipes in `CityThemes.cs`, `TownPlans.cs`, the `city 5 stilt` and `towns 5 stilt` tools' counts and the
 picture in `docs/design/studies/cities-C30/city-seed5-stilt.txt`, as task C32 filled the plans out. All nine cities side
@@ -57,7 +57,7 @@ least lane of the nine cities in the table.
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Kes's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a

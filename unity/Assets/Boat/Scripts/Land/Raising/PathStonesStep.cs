@@ -7,7 +7,6 @@ public sealed partial class PathStonesStep : RaisingStep
 {
     public sealed partial class Made
     {
-        public readonly List<Mesh> meshes = new();
         public readonly List<MeshRenderer> drawn = new();
     }
 
@@ -24,29 +23,35 @@ public sealed partial class PathStonesStep : RaisingStep
 
     static readonly int StonesHereId = Shader.PropertyToID("_PathStonesHere");
 
+    public const int SquaresAFrame = 12;
+
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
         if (g.pieces == null) yield break;
-        bool first = true;
+        var shown = island.Of<LandShownStep.Made>();
         foreach (var piece in g.pieces)
         {
-            if (!first) yield return null;
-            first = false;
-            var mesh = RaisedIsland.MakeMesh("Path stones", piece.verts, piece.normals, piece.colors, piece.tris);
-            g.meshes.Add(mesh);
-            var drawn = RaisedIsland.Part(island.root.transform, "Path stones", mesh, island.owner.material);
+            if (g.drawn.Count > 0 && g.drawn.Count % SquaresAFrame == 0) yield return null;
+            var meshes = new Mesh[piece.levels.Count];
+            for (int l = 0; l < meshes.Length; l++)
+            {
+                var level = piece.levels[l];
+                if (level.tris.Length == 0) continue;
+                meshes[l] = RaisedIsland.MakeMesh("Path stones", level.verts, level.normals, level.colors, level.tris);
+                meshes[l].RecalculateBounds();
+            }
+            var drawn = RaisedIsland.Part(island.root.transform, "Path stones", meshes[0], island.owner.material);
             g.drawn.Add(drawn);
             island.near.Add(drawn);
+            shown.Add(piece.square, drawn, meshes);
+            piece.square.levels.Clear();
         }
         g.pieces = null;
     }
 
     public override void Drop(RaisedIsland island)
     {
-        var g = island.Of<Made>();
-        foreach (var mesh in g.meshes) RaisedIsland.Destroy(mesh);
-        g.meshes.Clear();
-        g.drawn.Clear();
+        island.Of<Made>().drawn.Clear();
     }
 }

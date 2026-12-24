@@ -178,7 +178,7 @@ public class EveningDoorSeenTests
             float pixels = 1080f / 60f;
             Say($"{km:0} km: the island {isleHigh:0.00} degrees high ({isleHigh * pixels:0} rows of a 1080 screen), its opening {open:0.00} ({open * pixels:0}); left of its colour in clear air {Mathf.Exp(-km * 1000f / Air.ClearReach):0.00}, in damp {Mathf.Exp(-km * 1000f / Air.DampReach):0.00}");
         }
-        float homeReach = new IslandWorld(new IslandOptions(homeGrown: true)).Home(1).half;
+        float homeReach = new IslandWorld().Home(1).half;
         Assert.That(EveningDoorPlace.Away - homeReach - EveningDoorPlace.Half, Is.GreaterThan(Reach.LowSeenTo), "no eye anywhere on home, however high, is drawn it");
         Assert.That(EveningDoorPlace.Away - homeReach - 300f, Is.GreaterThan(Reach.OverHorizon(shape, 4.7f, top)), "and from the beach it is under the sea's edge");
     }

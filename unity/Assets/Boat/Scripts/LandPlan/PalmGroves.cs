@@ -100,6 +100,11 @@ public static class PalmGroves
     {
         if (plan.laid?.Palms(worldSeed) is { } planted) return new List<Palm>(planted);
         if (plan.cay != null) return OnTheCay(plan, worldSeed);
+        return plan.Grown == null || !plan.Finished || plan.Original != plan ? Stood(plan, worldSeed) : new List<Palm>(HomesPalms.Of(plan, worldSeed));
+    }
+
+    internal static List<Palm> Stood(IslandPlan plan, int worldSeed)
+    {
         var at = new List<Vector2>();
         var palms = Lay(plan, worldSeed, at);
         if (plan.Grown == null) return palms;
@@ -137,13 +142,14 @@ public static class PalmGroves
     {
         var palms = new List<Palm>();
         var near = new Dictionary<long, List<int>>();
-        var groves = Groves(plan);
         var landings = new Vector2?[Bearings];
         var looked = new bool[Bearings];
         GridRows.Each(Bearings, b => landings[b] = Landing(plan, b));
         for (int b = 0; b < Bearings; b++) looked[b] = true;
+        int most = MostOf(plan);
+        var groves = Groves(plan);
         var tried = new Tried[groves.Count][];
-        GridRows.Each(groves.Count, g =>
+        void Try(int g)
         {
             var grove = groves[g];
             var these = tried[g] = new Tried[grove.want * Tries];
@@ -169,11 +175,11 @@ public static class PalmGroves
                 }
                 these[t] = tr;
             }
-        });
-        int most = MostOf(plan);
+        }
         var stood = new List<Tried>();
         for (int g = 0; g < groves.Count && palms.Count < most; g++)
         {
+            if (g % TriedAtOnce == 0) GridRows.Each(Mathf.Min(TriedAtOnce, groves.Count - g), k => Try(g + k));
             var grove = groves[g];
             int made = 0;
             for (int t = 0; t < grove.want * Tries && made < grove.want && palms.Count < most; t++)
@@ -200,6 +206,8 @@ public static class PalmGroves
         });
         return new List<Palm>(whole);
     }
+
+    const int TriedAtOnce = 64;
 
     public static bool ByALanding(IslandPlan plan, Vector2 foot, Vector2?[] landings, bool[] looked)
     {

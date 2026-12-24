@@ -90,7 +90,7 @@ public static class CityLandmarks
         void Try(CityPlot p, CityPlot over)
         {
             var cell = new Vector2Int(Mathf.RoundToInt(p.Building.x / SpotApart), Mathf.RoundToInt(p.Building.y / SpotApart));
-            if (taken.Contains(cell) || !Grounded(w, p) || over == null && !w.Fits(p) || !CityLayouts.StandsClear(w, p) || type.noisy && plan.plots.Exists(q => q.standing == global::Standing.High && (q.at - p.at).magnitude < CityLayouts.QuietApart)) return;
+            if (taken.Contains(cell) || !Grounded(w, p) || over == null && !w.Fits(p) || !CityPlotRules.StandsClear(w, p) || type.noisy && plan.plots.Exists(q => q.standing == global::Standing.High && (q.at - p.at).magnitude < CityStandings.QuietApart)) return;
             Floored(w, p);
             taken.Add(cell);
             p.quarter = CityPlans.QuarterAt(plan, p.at)?.name;
@@ -104,7 +104,7 @@ public static class CityLandmarks
             float width = type.width + CityPlans.PlotGap, depth = type.depth + CityPlans.PlotGap;
             for (float t = SpotEvery * 0.5f; t < s.Length; t += SpotEvery)
             {
-                var at = CityLayouts.Along(s.way, t, out var dir);
+                var at = CityLines.Along(s.way, t, out var dir);
                 foreach (int side in new[] { -1, 1 })
                 {
                     var n = new Vector2(-dir.y, dir.x) * side;

@@ -146,7 +146,7 @@ public static class VeilSeen
         var bake = new WeatherMapBake();
         bake.Begin(m.seed, m.at.x - Half, m.at.y - Half, WeatherCells.MapSize / WeatherMapBake.Texels, new Vector2((float)(toward.x * now), (float)(toward.y * now)), systems);
         bake.Bake();
-        Packed(prefix + "_CloudRegion.f32", bake.weather);
+        Packed(prefix + "_CloudRegion.f32", bake.drawn);
         Packed(prefix + "_CloudRegion2.f32", bake.sheets);
     }
 

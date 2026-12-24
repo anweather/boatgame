@@ -118,6 +118,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 
 ## Sent and saved (X17)
 
+- Its files: `PatchPack` (what is sent and saved), over `PatchPackWriter` and `PatchPackReader` (the bytes each way).
 - **`PatchState`**: one patch's whole state (heat, wetness, burning, burnt, scorched, pitch, its burning and drying
   clocks): `set.StateOf(i)`, `set.Put(i, s)`, then `set.Settle(steps, seconds)` once (it rebuilds the burning list,
   whose order the sums do not depend on). Put with every patch's state gives the same `Hash`.
@@ -154,7 +155,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 - **Unity's half (as planned):** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
   every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
-  is false). The save keeps every thing on `PatchThings` (the ship as `the ship`, each village building as `the village's <name>`), a `SaveGame.PatchesSaved` each by `PatchThings.Kept`, and a load gives each its own by name (`PatchThings.Load`: `UseDials`, then `PatchPack.Load`, then the thing's own redraw); a thing the save has nothing of loads as new (X30; before it nothing wrote them).
+  is false). The save keeps every thing on `PatchThings` (the ship as `the ship`, each village building as `the village's <name>`), a `SaveGame.PatchesSaved` each from its `Patches.Still()` (its state copied on the frame, packed to text after, on a worker when the game keeps itself; `Menu/PauseMenuSave`), and a load gives each its own by name (`PatchThings.Load`: `UseDials`, then `PatchPack.Load`, then the thing's own redraw); a thing the save has nothing of loads as new (X30; before it nothing wrote them).
 
 ## The fire's pace: about ten minutes for the ship (X20)
 
@@ -164,7 +165,7 @@ minutes", like the storm; two with buckets beat a small one; smoke warns first. 
 three quarters of her patches above the sea caught at 11.1 min (8 to 12 held), none before 7.6 (4 held); damp wood
 1.3 to 1.6 times slower; rain never lets half of her burn; where the start is wood, smoke a minute or more before a
 square metre burns. Fought (a bucket every 8 s a sailor): one beats a fire of 2 m2, two of 6 m2; one may start 38 s to
-1.6 min after the first flame, two 53 s to 2.1 min. The raft is lost in 2 to 4 min and the village canoe in 4 to 5 by
+1.6 min after the first flame, two 53 s to 2.1 min. A raft of dry timber (`BoatPatches.Raft`, never in play: a raft's logs are wet, `RaftFire`) is lost in 2 to 4 min and the village canoe in 4 to 5 by
 the same numbers. The tables before and after: `docs/design/studies/fire-X20/README.md`.
 
 - **How the numbers do it:** a warm patch keeps its heat four times as long (`coolShift` 7: about 32 s to lose most of

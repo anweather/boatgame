@@ -35,7 +35,8 @@ public abstract class RockChunks
             if (!under.TryGetValue(over, out var some)) under[over] = some = new List<CliffKey>(8);
             some.Add(key);
         }
-        foreach (var (over, some) in under) finer[over] = some.ToArray();
+        lock (finer)
+            foreach (var (over, some) in under) finer[over] = some.ToArray();
     }
 
     public IReadOnlyList<CliffKey> At(int level) => listed[level];
@@ -74,12 +75,13 @@ public sealed class CliffChunks : RockChunks
     public CliffChunks(BrokenCliffs of)
     {
         columns = of.Columned;
-        for (int level = 0; level < CliffKey.Levels; level++)
+        LowWork.For(0, CliffKey.Levels, level =>
         {
             var keys = new List<CliffKey>();
             foreach (var (x, y, z) in BrokenSkin.Chunks(of, CliffKey.CellOf(level))) keys.Add(new CliffKey(level, x, y, z));
             List(level, keys);
-        }
+        });
+        of.ForgetLowest();
     }
 
     public override int KeptTo => CliffKey.Feet;

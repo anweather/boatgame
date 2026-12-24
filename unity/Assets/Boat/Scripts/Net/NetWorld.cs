@@ -112,15 +112,25 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void PostState(int post, string state) => PostStateRpc(post, state);
     public void BellTolls(int tolls) => BellTollsRpc(tolls);
     public void ChartText(string text) => ChartTextRpc(text);
+    public void SongText(string text) => SongTextRpc(text);
+    public void NewHomeText(string text) => NewHomeTextRpc(text);
+    public void AboardText(string text) => AboardTextRpc(text);
+    public void RuinText(string text) => RuinTextRpc(text);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
     public void ThingPatches(string thing, byte[] message) => ThingPatchesRpc(thing, message);
     public void ThingPatchesAsk(string thing) => ThingPatchesAskRpc(thing);
+    public void ThingDeed(string thing, int deed, Vector3 local) => ThingDeedRpc(thing, deed, local);
     public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChanceRpc(kind, place, began, settles, quietUntil, bitesHarmless);
     public void LineState(string boat, bool trailed, bool baited, bool hooked) => LineStateRpc(boat, trailed, baited, hooked);
     public void HaulLine(string boat) => HaulLineRpc(boat);
     public void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalHandRpc(island, herd, which, deed, take, who, at, clock);
+    public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => WhaleTurnedRpc(group, begins, wayAndSide, draught, seen, at, going);
+    public void WhaleStruck(long group, double at) => WhaleStruckRpc(group, at);
+    public void Pack(long island, byte[] told) => PackRpc(island, told);
+    public void ShoresText(string text) => ShoresTextRpc(text);
+    public void ShoreDeed(int thing, string boat, Vector3 at) => ShoreDeedRpc(thing, boat, at);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -141,8 +151,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         else CharmAskRpc(kind, from, aim, tick, landedOn, boat);
     }
 
-    [Rpc(SendTo.Server)]
-    public void CharmAskRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => CharmRpc(kind, from, aim, tick, landedOn, boat);
+    [Rpc(SendTo.Server)] public void CharmAskRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => CharmRpc(kind, from, aim, tick, landedOn, boat);
 
     [Rpc(SendTo.Everyone)]
     public void CharmRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => Meteors.Heard((CharmKind)kind, from, aim, tick, landedOn, boat);
@@ -200,27 +209,55 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.Server)]
     public void ThingPatchesAskRpc(string thing) => PatchThings.Of(thing)?.asked?.Invoke();
 
+    [Rpc(SendTo.Server)]
+    public void ThingDeedRpc(string thing, int deed, Vector3 local) => PatchThings.Of(thing)?.deed?.Invoke(deed, local);
+
     [Rpc(SendTo.NotServer)]
     public void ChanceRpc(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChancesInPlay.Heard(new ChanceShared { waiting = new ChanceMoment { kind = kind, place = place, began = began, settles = settles }, quietUntil = quietUntil, bitesHarmless = bitesHarmless }, GameClock.World, Shared.Keeper);
 
     [Rpc(SendTo.NotServer)]
     public void LineStateRpc(string boat, bool trailed, bool baited, bool hooked) => TrailedLines.Shown(boat, trailed, baited, hooked);
 
+    [Rpc(SendTo.NotServer)]
+    public void WhaleTurnedRpc(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => Shared.WhaleTurnedTold?.Invoke(group, begins, wayAndSide, draught, (seen, at, going));
+
+    [Rpc(SendTo.NotServer)]
+    public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
+
+    [Rpc(SendTo.NotServer)]
+    public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void ShoreDeedRpc(int thing, string boat, Vector3 at) => Shared.ShoreDone?.Invoke(thing, boat, at);
+
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
     [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
 
+    [Rpc(SendTo.NotMe)] public void PackRpc(long island, byte[] told) => PackAtHand.Heard(island, told);
+
     [Rpc(SendTo.NotServer)]
     public void LineChafedRpc(string boat, int mast, float chafe, bool parted, int knots) => ChafedSheets.Shown(new ChafeSaved { boat = boat, mast = mast, chafe = chafe, parted = parted, knots = knots });
 
-    [Rpc(SendTo.Server)]
-    public void KnotLineRpc(string boat, int mast) => ChafedSheets.KnottedHere(boat, mast);
+    [Rpc(SendTo.Server)] public void KnotLineRpc(string boat, int mast) => ChafedSheets.KnottedHere(boat, mast);
 
     [Rpc(SendTo.Server)]
     public void PatchDeedRpc(int deed, Vector3 local, float reach)
     {
         if (PatchesShown.Instance != null) PatchesShown.Instance.DeedHere(deed, local, reach);
     }
+
+    [Rpc(SendTo.NotServer)]
+    public void SongTextRpc(string text) => SongKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void NewHomeTextRpc(string text) => NewHomeKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void AboardTextRpc(string text) => AboardKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(string text)

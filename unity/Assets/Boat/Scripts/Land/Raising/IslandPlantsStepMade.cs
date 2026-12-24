@@ -11,6 +11,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         public WoodVoices wood;
         public List<PlantedPiece> tall;
         public List<Vector3> solid;
+        public IWildWood wild;
     }
 
     public const float RockRoom = 0.42f;
@@ -35,8 +36,13 @@ public sealed partial class IslandPlantsStep : RaisingStep
             foreach (var r in rocks.rocks) solid.Add(new Vector3(r.at.x, r.at.z, Mathf.Max(r.size.x, r.size.z) * RockRoom));
         var palms = island.Of<PalmsStep.Made>().palms;
         foreach (var p in palms) solid.Add(new Vector3(p.at.x, p.at.z, HomePlanted.PalmRoom));
-        g.planting = IslandPlanting.Lay(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, solid);
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        g.wild = plan.planted.wild?.Invoke(solid, rock != null ? p => rock.Changed(p.x, p.y) : null);
+        g.wild?.Clear(plan.planted);
+        g.planting = IslandPlanting.Kept(plan, island.heights, island.n, island.step, solid);
         BrokenCliffsStep.Seat(island, g.planting);
+        if (JoinedRock.GorgeIn(rock) is { } gorge) GorgeGrowth.Grow(gorge, g.planting.pieces);
+        g.wild?.Grown(g.planting.pieces, g.planting.Height);
         foreach (var p in g.planting.pieces)
             if (p.stem > 0f) island.standing.Add(p.Local);
         g.tall = g.planting.pieces.FindAll(p => p.stem > 0f);

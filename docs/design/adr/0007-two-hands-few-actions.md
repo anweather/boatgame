@@ -59,3 +59,6 @@
   key sitting you on the place in front, keeps working beside it. While every player rests the world's time runs
   faster (4 times sitting, up to 30 in bed), back at once when one gets up or something needs them (a storm's
   signs, a hail, dawn or dusk, a boat adrift) (`docs/design/GLOSSARY.md`, "Resting place", "Passing time").
+- **Amended (2026-12-24, #1667): sitting down lets time pass, together** (the user, 2026-12-23). Whoever sits down, on a boat or ashore,
+  lets the time go; a friend sees it and can sit down too, and it runs on when all do. It stops for what the crew must act on
+  (`-sit-together`; `docs/design/GLOSSARY.md`, "Sitting together").

@@ -4,7 +4,7 @@ using UnityEngine;
 // The sailor's knocks, flight, sand and drawn view as plain sums (out of SailorKnocked, SailorFlying, SailorSand, SailorView and SailorClimbing, R47): a blow's stagger forgotten after a while and its KNOCK and BLOW lines, the hands free to help a mate up, how long the move key is held in flight, how fast the body turns and the move eases in, where the flight lays the body, the hands free to dig and where they rest on the sand, the own body's shadow while hidden, and when the boats near the third-person view are looked for again; the Sailor's parts read the world and call these.
 public static class SailorDeeds
 {
-    public const float Eases = 0.25f, FlyLooksEvery = 0.25f, FlyHeldOver = 0.2f, BoatsFoundEvery = 2f, BoatsWithin = 30f, SandLevelWithin = 0.4f, SandAtLeast = 0.5f;
+    public const float Eases = 0.25f, FlyLooksEvery = 0.25f, FlyHeldOver = 0.2f, BoatsFoundEvery = 2f, BoatsWithin = 30f, SandLevelWithin = 0.4f, SandAtLeast = 0.5f, HaulsFrom = 0.3f;
 
     public static string Blow(float blow, float pushed, bool knocks, bool hurts, int by, int struck) =>
         string.Format(CultureInfo.InvariantCulture, "BLOW taken from a player: {0:0} J, pushed {1:0.00} m/s, {2} (struck by player {3}, this is player {4})", blow, pushed,
@@ -49,7 +49,7 @@ public static class SailorDeeds
 
     public static float ClimbNeeds(bool awash, float climbRaft, float climbHull, float wind) => (awash ? climbRaft : climbHull) * (1f + 0.25f * wind);
 
-    public static bool Hauling(bool[] held, Vector2 move) => held[0] && held[1] && move.y > 0.3f;
+    public static bool Hauling(bool[] held, Vector2 move) => held[0] && held[1] && move.y > HaulsFrom;
 
     public static float Climbed(float climb, bool hauling, float dt, float need) => hauling ? climb + dt / need : Mathf.Max(0f, climb - dt * 0.6f);
 
@@ -82,8 +82,6 @@ public static class SailorDeeds
 
     public static float PullShare(float pulled, float pullFor) => Mathf.Clamp01(pulled / Mathf.Max(pullFor, 0.01f));
 
-    public static float Settles(float dt) => 1f - Mathf.Exp(-dt / 0.3f);
-
     public static Vector3 HeadBack(float bodyYaw, float backBy) => Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.back * backBy;
 
     public static Vector3 LandedAt(Vector3 p, float ground, Vector3 way) => new Vector3(p.x, ground, p.z) + way * 0.5f;
@@ -114,7 +112,7 @@ public static class SailorDeeds
 
     public static Vector3 HangHand(Vector3 grip, Quaternion turned, int i) => grip + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f);
 
-    public static Vector3 Drifted(Vector3 flow, float carried, float dt, float under) => new Vector3(flow.x, 0f, flow.z) * (carried * dt * Mathf.Exp(-under / 3f));
+    public static Vector3 Drifted(Vector3 flow, Vector3 steady, float carried, float dt, float under) => Flat(steady) * dt + Flat(flow - steady) * (carried * dt * Mathf.Exp(-under / 3f));
 
     public static Vector3 PushedOff(Vector3 off, float gap, float clear) => off / gap * (clear - gap);
 

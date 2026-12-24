@@ -1,15 +1,11 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of resting with two players (B120; tools/make/net.mjs <folder> 90 local rest), on both copies (-net-test-rest; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner goes to the raft's starboard side, facing out, and sits on its edge, lies back, sits up and stands by walking in; then the host does the same on the port side. Each watches the other and saves a picture of the other sitting and lying (in its film folder). Twice a second of the shared clock each copy logs a NET REST line: the pose, the edge and the eyes' height over the feet of the joiner and of the host, as it has them.
-public class NetRestTest : MonoBehaviour
+public class NetRestTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-rest", go => go.AddComponent<NetRestTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-rest", go => go.AddComponent<NetRestTest>());
 
     float stepAt;
     double nextLog;
@@ -20,32 +16,15 @@ public class NetRestTest : MonoBehaviour
     float seenSince = -1f;
     readonly System.Collections.Generic.HashSet<string> taken = new();
 
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
-
-    static NetSailor Other()
-    {
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner) return o;
-        return null;
-    }
-
     void Update()
     {
         using var cost = Cost.Of("NetRestTest.Update");
         var s = Sailor.Mine;
         var raft = Raft();
-        if (Net == null || !Net.IsListening || s == null || raft == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log(host, s);
         }
         Watch(host);
@@ -63,6 +42,11 @@ public class NetRestTest : MonoBehaviour
             if (Other() is NetSailor o) s.TestLook(() => o.Eyes - Vector3.up * 0.4f);
             return;
         }
+        Steps(s, raft, host, side);
+    }
+
+    void Steps(Sailor s, Boat raft, bool host, float side)
+    {
         string who = host ? "the host" : "the joiner";
         switch (step)
         {
@@ -101,19 +85,7 @@ public class NetRestTest : MonoBehaviour
 
     static void Lay(Boat raft)
     {
-        var home = IslandPlan.Home(Village.Instance.seed);
-        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
-        var at = Village.Instance.DockHead + way * 70f;
-        at.y = 0.2f;
-        var turn = Quaternion.LookRotation(new Vector3(way.z, 0f, -way.x), Vector3.up);
-        raft.Afloat.MakeFast(null, 0f);
-        raft.Anchor.Stow();
-        raft.Sail.set = 0f;
-        raft.Body.position = at;
-        raft.Body.rotation = turn;
-        raft.transform.SetPositionAndRotation(at, turn);
-        raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
+        RunBoats.LayOffDock(raft);
         Debug.Log("NET REST the host lays the raft upright 70 m off the village's dock and comes aboard");
     }
 
@@ -131,9 +103,8 @@ public class NetRestTest : MonoBehaviour
         string name = (host ? "host-sees-the-joiner-" : "joiner-sees-the-host-") + seen.ToString().ToLowerInvariant() + (seenEdge ? "-on-the-edge" : "");
         if (!Rest.Seated(seen) || seenSince < 0f || GameClock.Time - seenSince < 2.5f || taken.Contains(name)) return;
         taken.Add(name);
-        var film = Film();
-        if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, name + ".png"));
-        Debug.Log("NET REST a picture: " + name + (film != null ? "" : " (no film folder)"));
+        RunFilm.Take(name + ".png");
+        Debug.Log("NET REST a picture: " + name + RunFilm.NoFolder);
     }
 
     void Next(float seconds, string who, string what)
@@ -154,13 +125,6 @@ public class NetRestTest : MonoBehaviour
         var o = Other();
         if (o == null) return;
         string mine = Of(s.Pose, s.OnEdge, EyesOver(s)), theirs = Of(o.Pose, o.OnEdge, o.Eyes.y - o.Seen.y);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET REST clock={0:0.0} {1} has the joiner {2} and the host {3}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", host ? theirs : mine, host ? mine : theirs));
-    }
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET REST clock={0:0.0} {1} has the joiner {2} and the host {3}", ToHalfSecond, Named(host), host ? theirs : mine, host ? mine : theirs));
     }
 }

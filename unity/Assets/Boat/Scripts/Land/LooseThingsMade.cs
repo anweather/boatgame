@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.ShelterRoll;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.GuestsBundle;
 
     static Material Wood()
     {
@@ -182,6 +182,18 @@ public partial class LooseThings
         }
         var x = Add(go.transform, kind, pole.mass, Poles.Thick * 0.5f, id);
         nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public Loose MakeGuestsBundle(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Guest's bundle");
+        go.transform.SetPositionAndRotation(at, turn);
+        go.AddComponent<BoxCollider>().size = new Vector3(GuestsBundle.Wide, GuestsBundle.High, GuestsBundle.Deep);
+        PartsDrawn.Draw(go.transform, "Bundle", CarriedParts.GuestsBundle(GuestsBundle.Wide, GuestsBundle.High, GuestsBundle.Deep), BuildingKit.Of(KitLook.Cloth));
+        var x = Add(go.transform, LooseKind.GuestsBundle, GuestsBundle.Mass, GuestsBundle.High * 0.5f, id);
+        x.Body.isKinematic = true;
+        nextId = Mathf.Max(nextId, FirstBundle);
         return x;
     }
 
@@ -395,12 +407,18 @@ public partial class LooseThings
             return;
         }
         var was = boat.Cloth;
+        bool burnt = boat.SailBurnt;
         boat.Fit(x.Cloth);
         Remove(x);
+        if (burnt)
+        {
+            Debug.Log($"SAIL a new one bent on the {boat.design.name} in place of the burnt one");
+            return;
+        }
         var old = MakeSail(Loose.RolledSail(was), nextId++, boat.transform.position, boat.transform.rotation);
         PutAboard(old, boat, Inside(boat.design, new Vector3(HullShape.HalfWidth(boat.design, 0f) * 0.45f, boat.Floor + RolledSailThick * 0.45f, boat.design.mastForward - 0.9f)), Quaternion.identity);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL the {0} fitted to the {1} ({2:0.0} m2) at {3:0.0} s of the world's clock; the {4} rolled on its deck, thing {5}", boat.Cloth == SailCloth.Woven ? "woven sail" : "old sail", boat.design.name, boat.SailArea, GameClock.World, was == SailCloth.Woven ? "woven sail" : "old sail", old.Id));
     }
 
-    public static bool Fits(ILandBoat boat, SailCloth cloth) => !LandFaces.Gone(boat) && !boat.Stowed && !boat.MastBroken && boat.design.sailArea > 0f && boat.design.squareSail && boat.Cloth != cloth;
+    public static bool Fits(ILandBoat boat, SailCloth cloth) => !LandFaces.Gone(boat) && !boat.Stowed && !boat.MastBroken && boat.design.sailArea > 0f && boat.design.squareSail && (boat.Cloth != cloth || boat.SailBurnt);
 }

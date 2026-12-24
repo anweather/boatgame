@@ -17,7 +17,7 @@ public sealed partial class RaisedIsland
     public MaterialPropertyBlock Shading => shading ??= new();
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
-    public bool shown = true;
+    public bool shown = true, comesUnseen;
     public IEnumerator later, raising, colliding;
 
     public int WorkDone => madeSteps.Count + raisedSteps + collided;

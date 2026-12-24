@@ -8,6 +8,12 @@ public static class MenuWords
     public const string JoinWithCode = "Join with a code";
     public const string HostSaves = "Your friend's game: the host saves it.";
 
+    public static readonly float[] WordsSizes = { 1f, 1.2f, 1.45f, 1.75f };
+
+    public static string WordsSize(float v) => (int)v switch { 0 => "As they are", 1 => "Larger", 2 => "Large", _ => "Largest" };
+
+    public static string WordsGlow(float v) => (int)v switch { 0 => "Soft", 1 => "Stronger", _ => "Strongest" };
+
     public static string CodeHint(bool byPad) => byPad ? CodeHintPad : CodeHintKeys;
 
     public static string CodeMiddle(string code, int length, char? aimed)
@@ -62,6 +68,14 @@ public static class MenuWords
         int d = (int)System.Math.Round(v);
         return d <= 0 ? "low" : d == 1 ? "middle" : "high";
     }
+
+    public static string PictureSize(int size) => size <= 0 ? "by itself" : size + "%";
+
+    public static string Edges(int smoothing, bool byFilter) => smoothing == EdgeSmoothing.Off ? "off" : smoothing == EdgeSmoothing.On ? "on" : byFilter ? "by itself: lighter" : "by itself: full";
+
+    public static string EdgesAbout(int smoothing, bool byFilter) => smoothing == EdgeSmoothing.ByItself && byFilter
+        ? "The game chose a lighter smoothing by itself, because the full one is slow on this computer's graphics card. Set it to on to have the full one."
+        : "";
 
     public static string Degrees(float v) => $"{System.Math.Round(v, System.MidpointRounding.AwayFromZero):0}°";
 }

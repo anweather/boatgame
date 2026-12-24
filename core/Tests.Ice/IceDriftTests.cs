@@ -74,8 +74,8 @@ public class IceDriftTests
             seen.Add(p.kind);
             var points = new List<Vector3>();
             var tris = new List<int>();
-            IceDrift.Shape(1, p, points, tris);
-            Assert.That(points.Count, Is.EqualTo(IceDrift.VerticesOf(p)));
+            IceShape.Shape(1, p, points, tris);
+            Assert.That(points.Count, Is.EqualTo(IceShape.VerticesOf(p)));
             float top = float.MinValue, wide = 0f;
             foreach (var q in points)
             {
@@ -205,10 +205,10 @@ public class IceDriftTests
             if (p.kind != IceDrift.Kind.Floe || p.size < 6f) continue;
             var points = new List<Vector3>();
             var triangles = new List<int>();
-            IceDrift.Shape(1, p, points, triangles);
+            IceShape.Shape(1, p, points, triangles);
             float waterline = 0f, under = 0f;
             foreach (var q in points) if (q.y >= -0.15f) waterline = Mathf.Max(waterline, Mathf.Sqrt(q.x * q.x + q.z * q.z));
-            IceDrift.Walled(points);
+            IceShape.Walled(points);
             foreach (var q in points) if (q.y < -0.15f) under = Mathf.Max(under, Mathf.Sqrt(q.x * q.x + q.z * q.z));
             Assert.That(under, Is.LessThanOrEqualTo(waterline + 1e-3f));
             Assert.That(under, Is.GreaterThan(0.85f * waterline));
@@ -217,7 +217,7 @@ public class IceDriftTests
                 if (q.y > 0.05f) continue;
                 float angle = Mathf.Atan2(q.z, q.x), r = Mathf.Sqrt(q.x * q.x + q.z * q.z), above = 0f;
                 foreach (var w in points)
-                    if (w.y >= -0.15f && Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, Mathf.Atan2(w.z, w.x) * Mathf.Rad2Deg)) < 360f / IceDrift.WallBins * 0.5f)
+                    if (w.y >= -0.15f && Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, Mathf.Atan2(w.z, w.x) * Mathf.Rad2Deg)) < 360f / IceShape.WallBins * 0.5f)
                         above = Mathf.Max(above, Mathf.Sqrt(w.x * w.x + w.z * w.z));
                 Assert.That(r, Is.GreaterThanOrEqualTo(above - 1e-3f));
             }

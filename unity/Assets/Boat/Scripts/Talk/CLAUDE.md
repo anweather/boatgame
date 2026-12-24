@@ -27,6 +27,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `neighbours` (`TalkNeighbour`: another island's name, where it lies in metres east and north, whether people live
   there). The game (or a tool) fills it; the talk knows nothing else of the world. `City/Game/TalkTowns.cs` (built in the core too) makes one
   from a great city's `CityPlan` and reads the weather here and now as a sign (`TalkTowns.Sign`).
+- **`WayCalls`**: what somebody with a load calls to a player in the way, by the town's voice (#149, `PeopleMakeWay`); nothing says it aloud yet.
 - **`CityVoice`** and **`CityVoices.All`**: each city's voice, the same words as its `voice.json` in the city compendium
   (`docs/design/cities/<id>/`), its `talk` block the grammar's frames, its `murmur` block the rhythm's numbers (K32). **Never edit `CityVoices.cs`**: change the compendium
   and run `node tools/work/voices.mjs` (`--check` fails when they differ). A village speaks in the voice of the city its
@@ -115,6 +116,11 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   (eight bearings by the sunrise, the sunset and the noon sun), `Past` (a nearer island within `pastDegrees` 12 of the
   way, the seamark) and `Sail` (days in the slowest boat that can reach it, `AskPace.SlowestThatCan`, a game day being
   20 minutes of play).
+- **`Tales.Next(places, boat, reachKm, hour, settings)`** (`-somebody-knows`; `../Crossing/`, `docs/research/second-evenings/`): the nearest shore the
+  crew has not walked, outside the stormy seas, with the sign it shows at that hour. `TaleWords.Say` puts it in a people's own words (`shore`, `shoreWaits`
+  and `shoreEcho` in each city's `voice.json`; two sentences at most): the way in hands, a fist at arm's length, from where the sun comes up, stands or goes
+  down. `KnownHere` is the face that hands it to whoever speaks: a raised hand (`TalkKind.Shore`), and two at the fire, once an evening, when a player is
+  near enough to overhear (`TalkRound.ByTheFire`; the one spoken to is `KnownHere.Neighbour` + their number). Never the Evening Door's.
 - **`SpokenAsk`**: an ask said aloud: what is wanted from its steps (how many, of what, where), by when (`byKey`: the
   latest of today's noon or dusk, the next market, whole days, that is not past the ask's `until`; `soon` when none is;
   `none` with no deadline), and what it pays (`TalkWords.Reward`).
@@ -435,3 +441,10 @@ cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRest
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
 and giant's cities); `dotnet test core --filter "FullyQualifiedName~CrowdTests" --settings core/Tests/long.runsettings`
 (the crowd, about four minutes with the two cities); `dotnet run --project core/Islands -c Release -- crowd` (K33's study); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).
+## What they ask from their own hands (#1567)
+
+`Errands.Of(folk, day, ...)`: two or three asks a day, each from a line of the asker's own tagged `?good` or `?good*2` (`SpokenLine.lacks`), never of a good the
+board asks for. They pay with their line tagged `paid` (`Speech.Paid`). Both tags are written in `docs/design/cities/home/says/` and read by `tools/work/voices.mjs`;
+no such line is said in a common talk. `TalkRound.asked` hands each `Talker` its ask; `Tells(person, to, kind)` says what a hand's deed came to. A token or a pay
+held out keeps the talk open `offerSeconds` after the raised hand is lowered, or nobody could reach for it.
+

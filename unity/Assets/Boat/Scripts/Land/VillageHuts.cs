@@ -10,11 +10,10 @@ public partial class Village
     readonly List<(Light light, ParticleSystem flames, float size)> hearths = new();
     readonly List<Light> daylit = new();
     public const float HearthBright = 3.2f, LampBright = 1.4f, HearthSize = 0.28f, LampSize = 0.12f, HearthUp = VillageLights.HearthUp, LampUp = 0.3f;
-    public const float DaylightBright = 2.4f, DaylightUp = 1.6f, DaylightReach = 1.15f, DaylightFrom = VillageLights.DaylightFrom, DaylightTo = VillageLights.DaylightTo, DaylightRises = VillageLights.DaylightRises;
+    public const float DaylightBright = 2.4f, DaylightUp = 1.6f, DaylightReach = 1.15f;
     public static readonly Color DaylightColour = new(1f, 0.93f, 0.8f);
 
     public IReadOnlyList<VillageRoom> Rooms => rooms;
-    public int HomeHearths => hearths.Count;
 
     public bool Indoors(Vector3 p)
     {
@@ -38,7 +37,7 @@ public partial class Village
         }
     }
 
-    public const float HearthEmbers = VillageLights.HearthEmbers, DoorIn = VillageLights.DoorIn, DoorEye = VillageLights.DoorEye, HutWallIn = VillageLights.HutWallIn, RoomsLitWithin = 150f;
+    public const float DoorEye = VillageLights.DoorEye, RoomsLitWithin = 150f;
     readonly Vector4[] roomAt = new Vector4[IndoorLight.Rooms], roomSize = new Vector4[IndoorLight.Rooms], roomDoor = new Vector4[IndoorLight.Rooms], roomDoorTwo = new Vector4[IndoorLight.Rooms], roomFire = new Vector4[IndoorLight.Rooms], roomLamp = new Vector4[IndoorLight.Rooms];
     int roomsLit;
     bool roomsShown;

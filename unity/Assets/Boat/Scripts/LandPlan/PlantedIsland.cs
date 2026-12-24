@@ -16,6 +16,12 @@ public sealed class PlantedIsland
         public float reach;
     }
 
+    public struct Street
+    {
+        public List<Vector2> line;
+        public float half, wear;
+    }
+
     public const float LineCell = 16f, Beside = 12f;
 
     public string biome = "";
@@ -25,9 +31,12 @@ public sealed class PlantedIsland
     public Vector2? view, landing;
     public readonly List<Round> built = new();
     public HomePlanted home;
+    public bool thinned;
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();
+    public readonly List<Street> streets = new();
+    public System.Func<List<Vector3>, System.Func<Vector2, bool>, IWildWood> wild;
     readonly Dictionary<long, List<int>> near = new();
 
     public float Grain => Seeded.Grain(seed, 3, 17) * 360f;
@@ -45,6 +54,16 @@ public sealed class PlantedIsland
             {
                 worn.line.Add(p + centre);
                 worn.halfWide.Add(TroddenHalf * Mathf.Lerp(0.8f, 1.15f, PlantFields.At(seed, 23, p, 9f)));
+            }
+            yield return worn;
+        }
+        foreach (var street in streets)
+        {
+            var worn = new WornPath { wear = street.wear, ground = PathGround.Lawn, seed = seed + ++k };
+            foreach (var p in street.line)
+            {
+                worn.line.Add(p + centre);
+                worn.halfWide.Add(street.half * Mathf.Lerp(0.7f, 1.25f, PlantFields.At(seed, 24, p, 11f)));
             }
             yield return worn;
         }

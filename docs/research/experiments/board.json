@@ -1156,10 +1156,10 @@
   "question": "would a jury rig (a broken mast's stump or an oar stepped, the sail cut down to a third and no closer than about 70 degrees to the wind) give a crew with no spare spar a slow way home, where now the sail is gone until a spare is stepped and then whole at once?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take it on the raft only, narrowly",
+  "result": "Downwind and across the wind the raft's jury rig beats rowing (3 km in 13 minutes against 15, 25 against 32); it never gets home upwind, a gust at wind level 3 breaks it, and the canoe and the ship are never a tenth quicker than their oars.",
+  "path": "docs/research/experiments/1286-jury-rig/README.md",
   "tags": [
    "masts-and-damage"
   ]
@@ -1507,10 +1507,10 @@
   "question": "would the outrigger's two booms each taking their share of the float's twist (bow lifted on a crest, stern in a trough) make a quartering sea the heading that strains them most, where now a twist loads neither boom?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "The booms each taking their share of the float's twist do not make a quartering sea the worst heading (0.64 of their strength, straight into the swell 0.67), and a crossing that is safe today snaps the aft boom (0.61 to 1.03).",
+  "path": "docs/research/experiments/1330-boom-twist/README.md",
   "tags": [
    "stability"
   ]

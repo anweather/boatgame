@@ -21,7 +21,7 @@ public class RoostCircleTests
     {
         var plans = new List<IslandPlan>();
         IslandPlan.Near(seed, World.HomeCentre, 8000f, plans);
-        plans.Add(IslandPlan.MakeGrownHome(seed));
+        plans.Add(IslandPlan.MakeHome(seed));
         var all = new List<Colony>();
         foreach (var plan in plans) Colony.Of(plan, all);
         all.RemoveAll(c => c.hunter == null);

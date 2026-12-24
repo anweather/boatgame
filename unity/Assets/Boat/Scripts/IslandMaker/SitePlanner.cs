@@ -64,8 +64,8 @@ public sealed class IslandSites
 
 public static class SiteRules
 {
-    public const int MostGreat = 1, MostMinors = 10, LeastPoints = 3, LeastBarrenMinors = 3, MostBarrenMinors = 5;
-    public const float TinyLand = 25000f, SmallLand = 80000f, MediumLand = 250000f, Gap = 12f;
+    public const int MostGreat = 1, MostMinors = 22, LeastPoints = 3, LeastBarrenMinors = 3, MostBarrenMinors = 5;
+    public const float TinyLand = 25000f, SmallLand = 80000f, MediumLand = 250000f, LargeLand = 3000000f, BroadLand = 6500000f, Gap = 12f;
 
     public static IslandProfile ProfileOf(IslandRecipe recipe)
     {
@@ -74,9 +74,9 @@ public static class SiteRules
         return roll < DestinationShare(size) ? IslandProfile.Destination : roll > 1f - BarrenShare(size) ? IslandProfile.Barren : IslandProfile.Outpost;
     }
 
-    public static SiteSize SizeOf(float land) => land < TinyLand ? SiteSize.Tiny : land < SmallLand ? SiteSize.Small : land < MediumLand ? SiteSize.Medium : SiteSize.Large;
+    public static SiteSize SizeOf(float land) => land < TinyLand ? SiteSize.Tiny : land < SmallLand ? SiteSize.Small : land < MediumLand ? SiteSize.Medium : land < LargeLand ? SiteSize.Large : land < BroadLand ? SiteSize.Broad : SiteSize.Vast;
 
-    public static int MostMajors(SiteSize size) => size == SiteSize.Tiny ? 1 : size == SiteSize.Large ? 3 : 2;
+    public static int MostMajors(SiteSize size) => size == SiteSize.Tiny ? 1 : size == SiteSize.Large ? 3 : size == SiteSize.Broad ? 5 : size == SiteSize.Vast ? 8 : 2;
 
     public static Vector2Int Minors(IslandProfile profile, SiteSize size)
     {
@@ -86,11 +86,13 @@ public static class SiteRules
             case SiteSize.Tiny: return new Vector2Int(5, 6);
             case SiteSize.Small: return new Vector2Int(5, 7);
             case SiteSize.Medium: return new Vector2Int(6, 9);
-            default: return new Vector2Int(8, MostMinors);
+            case SiteSize.Large: return new Vector2Int(8, 10);
+            case SiteSize.Broad: return new Vector2Int(12, 15);
+            default: return new Vector2Int(17, MostMinors);
         }
     }
 
-    public static float DestinationShare(SiteSize size) => size == SiteSize.Large ? 0.75f : size == SiteSize.Medium ? 0.4f : size == SiteSize.Small ? 0.15f : 0f;
+    public static float DestinationShare(SiteSize size) => size >= SiteSize.Broad ? 1f : size == SiteSize.Large ? 0.75f : size == SiteSize.Medium ? 0.4f : size == SiteSize.Small ? 0.15f : 0f;
 
     public static float BarrenShare(SiteSize size) => size == SiteSize.Tiny ? 0.45f : size == SiteSize.Small ? 0.25f : size == SiteSize.Medium ? 0.1f : 0f;
 
@@ -118,7 +120,7 @@ public static class SiteRules
 
 public static class SitePlanner
 {
-    public const int Cells = 121;
+    public const int Cells = 121, BigCells = 181;
     public const float Tightest = 0.45f, WorkReach = 1.6f;
     static readonly float[] Loosening = { 1f, 0.7f, Tightest };
 
@@ -151,7 +153,7 @@ public static class SitePlanner
         if (plan.profile != IslandProfile.Barren)
         {
             int most = SiteRules.MostMajors(plan.size);
-            int majors = plan.profile == IslandProfile.Destination ? (int)(P(2) * (most + 1)) : 1 + (int)(P(2) * most);
+            int majors = plan.size >= SiteSize.Broad ? most / 2 + (int)(P(2) * (most - most / 2 + 1)) : plan.profile == IslandProfile.Destination ? (int)(P(2) * (most + 1)) : 1 + (int)(P(2) * most);
             majors = Mathf.Clamp(majors, plan.profile == IslandProfile.Destination ? 0 : 1, most);
             if (Place(shape, g, plan, SiteTier.Major, majors, 20) == 0 && plan.profile == IslandProfile.Outpost) plan.profile = IslandProfile.Barren;
         }
@@ -240,7 +242,7 @@ public static class SitePlanner
                 {
                     if (placed >= count) break;
                     if (pass == 0 && plan.sites.Exists(s => s.type == type)) continue;
-                    if (pass == 1 && plan.sites.FindAll(s => s.type == type).Count >= 2) continue;
+                    if (pass == 1 && plan.sites.FindAll(s => s.type == type).Count >= (plan.size >= SiteSize.Broad ? 4 : 2)) continue;
                     var site = Put(shape, g, plan, type, loose, saltIndex + placed + pass * 50);
                     if (site == null) continue;
                     plan.sites.Add(site);
@@ -389,7 +391,7 @@ public static class SitePlanner
 
     static Reading Read(IslandShape shape)
     {
-        var d = new IslandDraft(shape, Cells);
+        var d = new IslandDraft(shape, IslandRecipe.Big(shape.recipe.scale) ? BigCells : Cells);
         int n = d.cells;
         var g = new Reading { draft = d, shoreDistance = new float[n * n], slope = new float[n * n], highest = d.Highest, landings = new List<Vector2>() };
         foreach (var l in IslandCheck.Landings(shape)) g.landings.Add(l.shore);

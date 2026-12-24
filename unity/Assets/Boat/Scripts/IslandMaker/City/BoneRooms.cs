@@ -118,15 +118,13 @@ public static class BoneRooms
 
     public static int LayoutCount(string type) => LayoutsOf(type)?.Length ?? 0;
 
-    public static string LayoutName(string type, int k) => LayoutsOf(type) is { } l ? l[((k % l.Length) + l.Length) % l.Length].name : "";
-
     public static readonly Dictionary<string, string> CraftPieces = new()
     {
-        ["net"] = BoneFurniture.NetFrame,
+        ["net"] = BoneFurnitureParts.NetFrame,
         ["basket"] = BoneFurniture.BasketHeap,
-        ["band loom"] = BoneFurniture.BandLoom,
+        ["band loom"] = BoneFurnitureParts.BandLoom,
         ["treenails"] = BoneFurniture.TreenailBlock,
-        ["cord"] = BoneFurniture.CordTwister,
+        ["cord"] = BoneFurnitureParts.CordTwister,
         ["quern"] = BoneFurniture.Quern,
         ["carving"] = BoneFurniture.CarvingBlock,
     };
@@ -205,11 +203,11 @@ public static class BoneRooms
         int stools = h.WellOff == 0 ? 0 : Mathf.Min(h.people, h.WellOff == 2 ? 3 : 2);
         for (int k = 0; k < stools; k++) Want(StoolRole, BoneFurniture.Stool);
         int chests = h.WellOff + (h.people >= 3 && h.WellOff >= 1 ? 1 : 0);
-        for (int k = 0; k < chests; k++) Want(ChestRole, BoneFurniture.Chest);
-        Want(HangRole, BoneFurniture.Hanging);
-        if (h.people >= 3) Want(HangRole, BoneFurniture.Hanging);
-        if (h.WellOff == 2 || (h.WellOff == 1 && h.people >= 3)) Want(ShelfRole, BoneFurniture.Shelf);
-        for (int k = 0; k < h.WellOff; k++) Want(LampRole, BoneFurniture.Lamp);
+        for (int k = 0; k < chests; k++) Want(ChestRole, BoneFurnitureParts.Chest);
+        Want(HangRole, BoneFurnitureParts.Hanging);
+        if (h.people >= 3) Want(HangRole, BoneFurnitureParts.Hanging);
+        if (h.WellOff == 2 || (h.WellOff == 1 && h.people >= 3)) Want(ShelfRole, BoneFurnitureParts.Shelf);
+        for (int k = 0; k < h.WellOff; k++) Want(LampRole, BoneFurnitureParts.Lamp);
         return w;
     }
 
@@ -232,53 +230,53 @@ public static class BoneRooms
         switch (type)
         {
             case "workshop":
-                Want(RackRole, BoneFurniture.ToolRack, true);
-                Want(BenchRole, BoneFurniture.WorkBlock, true);
-                if (h.WellOff >= 1) Want(LampRole, BoneFurniture.Lamp);
+                Want(RackRole, BoneFurnitureParts.ToolRack, true);
+                Want(BenchRole, BoneFurnitureParts.WorkBlock, true);
+                if (h.WellOff >= 1) Want(LampRole, BoneFurnitureParts.Lamp);
                 Want(StoolRole, BoneFurniture.Stool);
                 break;
             case "bone carver":
-                Want(BenchRole, BoneFurniture.CarverBench, true);
+                Want(BenchRole, BoneFurnitureParts.CarverBench, true);
                 Want(StoolRole, BoneFurniture.Stool);
                 Many(StockRole, BoneFurniture.BoneHeap, 1, 2);
-                Want(ShelfRole, BoneFurniture.Shelf);
-                Want(LampRole, BoneFurniture.Lamp);
+                Want(ShelfRole, BoneFurnitureParts.Shelf);
+                Want(LampRole, BoneFurnitureParts.Lamp);
                 break;
             case "oil seller":
                 Many(JarRole, BoneFurniture.OilJars, 2, 4, true);
-                Want(ShelfRole, BoneFurniture.Shelf);
-                Want(LampRole, BoneFurniture.Lamp);
-                Want(ChestRole, BoneFurniture.Chest);
+                Want(ShelfRole, BoneFurnitureParts.Shelf);
+                Want(LampRole, BoneFurnitureParts.Lamp);
+                Want(ChestRole, BoneFurnitureParts.Chest);
                 Want(StoolRole, BoneFurniture.Stool);
                 break;
             case "baleen maker":
-                Want(BenchRole, BoneFurniture.CombBench, true);
+                Want(BenchRole, BoneFurnitureParts.CombBench, true);
                 Want(StoolRole, BoneFurniture.Stool);
-                Many(RackRole, BoneFurniture.PlateRack, 1, 2);
-                Want(StockRole, BoneFurniture.PlateStack);
-                Want(ChestRole, BoneFurniture.Chest);
-                Want(LampRole, BoneFurniture.Lamp);
+                Many(RackRole, BoneFurnitureParts.PlateRack, 1, 2);
+                Want(StockRole, BoneFurnitureParts.PlateStack);
+                Want(ChestRole, BoneFurnitureParts.Chest);
+                Want(LampRole, BoneFurnitureParts.Lamp);
                 break;
             case "baleen screen-house":
                 Many(BenchRole, BoneFurniture.SplittingHorse, 1, 2, true);
-                Many(StockRole, BoneFurniture.PlateStack, 2, 3);
-                Many(RackRole, BoneFurniture.PlateRack, 1, 2);
-                Want(ChestRole, BoneFurniture.Chest);
-                Want(LampRole, BoneFurniture.Lamp);
+                Many(StockRole, BoneFurnitureParts.PlateStack, 2, 3);
+                Many(RackRole, BoneFurnitureParts.PlateRack, 1, 2);
+                Want(ChestRole, BoneFurnitureParts.Chest);
+                Want(LampRole, BoneFurnitureParts.Lamp);
                 break;
             case "inn":
                 int tables = CountOf(h, 90, 2, 3);
                 for (int k = 0; k < tables; k++)
                 {
                     Want(TableRole, BoneFurniture.LongTable, k == 0);
-                    Want(SeatRole, BoneFurniture.InnBench);
-                    Want(SeatRole, BoneFurniture.InnBench);
+                    Want(SeatRole, BoneFurnitureParts.InnBench);
+                    Want(SeatRole, BoneFurnitureParts.InnBench);
                 }
-                Many(CaskRole, BoneFurniture.Cask, 2, 4);
+                Many(CaskRole, BoneFurnitureParts.Cask, 2, 4);
                 Many(SleepRole, BoneFurniture.Bed, 1, 3);
-                Want(LampRole, BoneFurniture.Lamp);
-                Want(LampRole, BoneFurniture.Lamp);
-                Want(ChestRole, BoneFurniture.Chest);
+                Want(LampRole, BoneFurnitureParts.Lamp);
+                Want(LampRole, BoneFurnitureParts.Lamp);
+                Want(ChestRole, BoneFurnitureParts.Chest);
                 break;
         }
         return w;

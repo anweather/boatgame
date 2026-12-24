@@ -13,7 +13,6 @@ public class Loom : MonoBehaviour
 
     public double Since { get; private set; }
     public int Woven { get; private set; }
-    public int SailsMade { get; private set; }
 
     public static double SecondsABundle => Pace.DaySeconds / 24.0 * HoursABundle;
 
@@ -202,7 +201,6 @@ public class Loom : MonoBehaviour
 
     void SailDone()
     {
-        SailsMade++;
         var village = Village.Instance;
         var things = LooseThings.Instance;
         if (village == null || things == null) return;

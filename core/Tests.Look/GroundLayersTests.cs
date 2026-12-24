@@ -199,7 +199,7 @@ public class GroundLayersTests
     {
         Assert.AreEqual(0, Differ(Ridge(), N, Step, Half, East, 1), "the ridge");
         Assert.AreEqual(0, Differ(Peak(40f), N, Step, Half, East, 1), "a 40 m peak");
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
         Assert.AreEqual(0, Differ(heights, n, step, plan.half, GroundLayers.WeatherFrom(1), plan.seed), "the home island");
         Assert.Greater(Differ(Peak(300f), N, Step, Half, East, 1), N * N / 10, "a 300 m island's ground does differ");

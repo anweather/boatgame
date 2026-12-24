@@ -52,12 +52,6 @@ public static class RookeryShelf
 
     static int Count => (int)Span * Fine + 1;
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
     static bool Inside(List<Vector2> loop, float x, float z)
     {
         bool inside = false;
@@ -69,11 +63,11 @@ public static class RookeryShelf
         return inside;
     }
 
-    public static float Beach(float x) => Smooth((x - 186f) / 14f) * Smooth((262f - x) / 22f);
+    public static float Beach(float x) => EasedShare.Smooth((x - 186f) / 14f) * EasedShare.Smooth((262f - x) / 22f);
 
     static float ShelfHigh(float x, float z, float inland)
     {
-        float hard = 1.75f * Smooth((inland + 0.4f + 1.1f * TestGround.Noise(x / 4.5f, z / 4.5f, 8631)) / 2.2f) + 0.034f * Mathf.Min(inland, 40f), soft = 0.115f * Mathf.Min(inland, 14f) + 0.045f * Mathf.Clamp(inland - 14f, 0f, 30f);
+        float hard = 1.75f * EasedShare.Smooth((inland + 0.4f + 1.1f * TestGround.Noise(x / 4.5f, z / 4.5f, 8631)) / 2.2f) + 0.034f * Mathf.Min(inland, 40f), soft = 0.115f * Mathf.Min(inland, 14f) + 0.045f * Mathf.Clamp(inland - 14f, 0f, 30f);
         return Mathf.Lerp(hard, soft, Beach(x)) + 0.07f * TestGround.Noise(x / 5f, z / 5f, 8632);
     }
 
@@ -82,6 +76,13 @@ public static class RookeryShelf
         int n = Count;
         var h = new float[n * n];
         for (int i = 0; i < h.Length; i++) h[i] = float.NaN;
+        FillFromTheCliff(n, h);
+        RaiseTheShelf(n, h);
+        return Shied(h, n);
+    }
+
+    static void FillFromTheCliff(int n, float[] h)
+    {
         var rows = new List<List<(Vector2 at, float y)>>();
         for (float s = 0f; s <= RookeryCliff.Length; s += 0.5f)
         {
@@ -116,6 +117,10 @@ public static class RookeryShelf
                 Fill(rows[r - 1][k - 1], rows[r][k - 1], rows[r][k]);
                 Fill(rows[r - 1][k - 1], rows[r][k], rows[r - 1][k]);
             }
+    }
+
+    static void RaiseTheShelf(int n, float[] h)
+    {
         var land = new List<Vector2>();
         for (float s = 0f; s <= RookeryCliff.Length; s += 2f) land.Add(RookeryCliff.Foot(s) + RookeryCliff.Into(s) * 4f);
         var bay = new List<Vector2>(shelf);
@@ -150,7 +155,6 @@ public static class RookeryShelf
                 h[j * n + i] = Mathf.Max(y, -10f);
             }
         });
-        return Shied(h, n);
     }
 
     static float[] Shied(float[] h, int n)

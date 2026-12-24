@@ -33,28 +33,28 @@ public sealed class IceWallMake
     {
         var bites = active;
         double at = now;
-        IceWall.Strip(seed, middle, wallPoints, wallUv, wallLook, wallTriangles, x => IceBreaks.Dent(x, at, bites));
-        IceWall.Shelter(wallPoints, wallShelter);
+        IceStrip.Strip(seed, middle, wallPoints, wallUv, wallLook, wallTriangles, x => IceBreaks.Dent(x, at, bites));
+        IceStrip.Shelter(wallPoints, wallShelter);
         placed = wallPoints.ToArray();
         sheltered = wallShelter.ToArray();
         wallNormals = new Vector3[placed.Length];
-        IceWall.Normals(placed, IceWall.Columns, 0, IceWall.Columns - 1, wallNormals);
-        dentOf = new float[IceWall.Columns];
+        IceStrip.Normals(placed, IceStrip.Columns, 0, IceStrip.Columns - 1, wallNormals);
+        dentOf = new float[IceStrip.Columns];
         dentLo = int.MaxValue;
         dentHi = -1;
         for (int c = 0; c < dentOf.Length; c++)
         {
-            dentOf[c] = active.Count > 0 ? IceBreaks.Dent(IceWall.ColumnX(middle, c), now, active) : 0f;
+            dentOf[c] = active.Count > 0 ? IceBreaks.Dent(IceStrip.ColumnX(middle, c), now, active) : 0f;
             if (dentOf[c] > 0f) { dentLo = Mathf.Min(dentLo, c); dentHi = c; }
         }
-        IceWall.Brash(seed, middle, brashPoints, brashUv, brashLook, brashTriangles);
+        IceFoot.Brash(seed, middle, brashPoints, brashUv, brashLook, brashTriangles);
         for (int i = 0; i < brashPoints.Count; i++) brashShelter.Add(Vector3.zero);
         brashNormals = Normals(brashPoints, brashTriangles);
-        if (surge) IceWall.Surge(seed, middle, surgePoints, surgeUv, surgeTriangles);
+        if (surge) IceFoot.Surge(seed, middle, surgePoints, surgeUv, surgeTriangles);
         if (mist)
         {
-            IceWall.Mist(seed, middle, mistPoints, mistUv, mistTriangles);
-            IceWall.MistThick(seed, middle, weather, mistColors);
+            IceMist.Mist(seed, middle, mistPoints, mistUv, mistTriangles);
+            IceMist.MistThick(seed, middle, weather, mistColors);
         }
         return this;
     }

@@ -19,7 +19,7 @@ public class GardenFloraTests
         lock (built)
         {
             if (built.TryGetValue(seed, out var b)) return b;
-            var plan = IslandPlan.MakeHome(seed);
+            var plan = IslandPlan.MakeKeptHome(seed);
             var heights = BeachPlants.Heights(plan, out int n, out float step);
             var layers = GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed);
             var palms = PalmGroves.Place(plan, seed);
@@ -53,7 +53,7 @@ public class GardenFloraTests
     [Test]
     public void TheSamePlanGivesTheSameGarden()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
         var layers = GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(1), plan.seed);
         var palms = PalmGroves.Place(plan, 1);

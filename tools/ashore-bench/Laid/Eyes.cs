@@ -46,7 +46,7 @@ public sealed class Eyes
             if (!about.TryGetValue(key, out var list)) about[key] = list = new List<Vector2>();
             list.Add(q);
         }
-        foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+        foreach (var cut in island.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
             for (int k = 0; k < cut.tris.Length; k += 3)
             {
                 Vector3 a = cut.verts[cut.tris[k]], b = cut.verts[cut.tris[k + 1]], c = cut.verts[cut.tris[k + 2]];
@@ -93,6 +93,17 @@ public sealed class Eyes
     }
 
     public float Steep(Vector2 p) => new Vector2(Ground(p + new Vector2(2f, 0f)) - Ground(p - new Vector2(2f, 0f)), Ground(p + new Vector2(0f, 2f)) - Ground(p - new Vector2(0f, 2f))).magnitude / 4f;
+
+    public Vector2 Freed(Vector2 p)
+    {
+        for (float r = 0f; r < 20f; r += 0.8f)
+            for (int k = 0; k < (r > 0f ? 16 : 1); k++)
+            {
+                var q = p + new Vector2(Mathf.Cos(k * Mathf.PI / 8f), Mathf.Sin(k * Mathf.PI / 8f)) * r;
+                if (Free(q, 1f)) return q;
+            }
+        return p;
+    }
 
     Vector2 Clear(Vector2 p, Vector2 way)
     {
@@ -191,6 +202,7 @@ public sealed class Eyes
                 return Standing(p, trail.landing);
             }
             case "wood": return Wood();
+            case "stage": return Stage();
             case "top": return Standing(trail.view, trail.landing);
             case "crown": return Crown();
             case "far":
@@ -243,6 +255,29 @@ public sealed class Eyes
                     return (new Vector3(eye.x, Ground(eye) + Up, eye.y), new Vector3(at.x, Ground(at) + 1.4f, at.y));
                 }
         return Of("top");
+    }
+
+    (Vector3, Vector3) Stage()
+    {
+        var best = Vector2.zero;
+        float least = float.MaxValue;
+        for (float x = -plan.half + 60f; x < plan.half - 60f; x += 16f)
+            for (float y = -plan.half + 60f; y < plan.half - 60f; y += 16f)
+            {
+                var p = new Vector2(x, y);
+                float h = Ground(p), worst = h < 5f ? 100f : 0f;
+                for (int k = 0; k < 16 && worst < least; k++)
+                {
+                    var way = new Vector2(Mathf.Cos(k * 0.3927f), Mathf.Sin(k * 0.3927f));
+                    worst = Mathf.Max(worst, Mathf.Max(Mathf.Abs(Ground(p + way * 20f) - h), Mathf.Abs(Ground(p + way * 40f) - h) * 0.6f));
+                    if (way.y < -0.3f) worst = Mathf.Max(worst, 0.12f * (Ground(p + way * 110f) - h));
+                }
+                if (worst >= least) continue;
+                least = worst;
+                best = p;
+            }
+        var from = best + new Vector2(0.4f, -0.92f) * 18f;
+        return (new Vector3(from.x, Ground(from) + Up, from.y), new Vector3(best.x, Ground(best) + 2f, best.y));
     }
 
     (Vector3, Vector3) By(string kind, float off)

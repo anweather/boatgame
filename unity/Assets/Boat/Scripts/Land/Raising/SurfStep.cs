@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
@@ -8,7 +9,7 @@ public sealed class SurfStep : RaisingStep
     public sealed class Made
     {
         public Unity.Mathematics.float4[] shore, shoreWays;
-        public Texture2D map, ways;
+        public Texture2D map, mapToCome, ways;
         public Vector4 mapRect;
         public SurfBed bed;
     }
@@ -54,24 +55,27 @@ public sealed class SurfStep : RaisingStep
         (g.shore, g.shoreWays) = ShoreField.Make(island.heights, island.n, island.step, island.plan.reefAt > 0f || island.plan.laid is { Reefed: true });
     }
 
-    public override void Raise(RaisedIsland island)
+    public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
         var plan = island.plan;
         int n = island.n;
-        g.map = RaisedIsland.Map("Sea bed", n, n, TextureFormat.RGBAFloat);
-        g.map.SetPixelData(g.shore, 0);
-        g.map.Apply(false, true);
+        var turn = InParts.Turn();
+        g.mapToCome = RaisedIsland.Map("Sea bed", n, n, TextureFormat.RGBAFloat);
+        foreach (var _ in InParts.Filled(g.mapToCome, g.shore, turn)) yield return null;
         g.ways = RaisedIsland.Map("Sea shore's way", n, n, TextureFormat.RGBAFloat);
-        g.ways.SetPixelData(g.shoreWays, 0);
-        g.ways.Apply(false, true);
+        foreach (var _ in InParts.Filled(g.ways, g.shoreWays, turn)) yield return null;
+        g.bed.cells = new NativeArray<Unity.Mathematics.float4>(g.shore.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+        foreach (var _ in InParts.Copied(g.bed.cells, g.shore, turn)) yield return null;
+        g.bed.ways = new NativeArray<Unity.Mathematics.float4>(g.shoreWays.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+        foreach (var _ in InParts.Copied(g.bed.ways, g.shoreWays, turn)) yield return null;
         float side = n * island.step;
         g.mapRect = new Vector4(plan.centre.x - side * 0.5f, plan.centre.y - side * 0.5f, 1f / side, 1f);
-        g.bed = new SurfBed
-        {
-            cells = new NativeArray<Unity.Mathematics.float4>(g.shore, Allocator.Persistent), ways = new NativeArray<Unity.Mathematics.float4>(g.shoreWays, Allocator.Persistent), n = n, step = island.step,
-            corner = new Unity.Mathematics.float2(g.mapRect.x, g.mapRect.y), present = true,
-        };
+        g.bed.n = n;
+        g.bed.step = island.step;
+        g.bed.corner = new Unity.Mathematics.float2(g.mapRect.x, g.mapRect.y);
+        g.bed.present = true;
+        g.map = g.mapToCome;
         g.shore = g.shoreWays = null;
     }
 
@@ -92,7 +96,7 @@ public sealed class SurfStep : RaisingStep
             SurfDrawn.Shown(0f);
         }
         var g = island.Of<Made>();
-        RaisedIsland.Destroy(g.map);
+        RaisedIsland.Destroy(g.mapToCome);
         RaisedIsland.Destroy(g.ways);
         if (g.bed.cells.IsCreated) g.bed.cells.Dispose();
         if (g.bed.ways.IsCreated) g.bed.ways.Dispose();
@@ -124,7 +128,7 @@ public sealed class SurfStep : RaisingStep
             drawn.shown.Gone();
         }
         var wanted = drawn.island != null && (nearest == null || !SurfShown.Takes(Away(drawn.island, at), nearestAt)) ? drawn.island : nearest;
-        float share = drawn.island != null ? SurfShown.ByDistance(new IslandSeen(drawn.island.plan), (drawn.island.plan.centre - at).magnitude) : 0f;
+        float share = drawn.island != null ? SurfShown.ByDistance(new IslandSeen(drawn.island.plan), Reach.Away(drawn.island.plan.centre, at, Islands.EyeHigh())) : 0f;
         if (drawn.shown.Step(wanted == drawn.island, share, seconds) && wanted != drawn.island) drawn.island = wanted;
         if (drawn.island == null)
         {

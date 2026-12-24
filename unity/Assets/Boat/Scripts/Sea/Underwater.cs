@@ -29,7 +29,12 @@ public class Underwater : MonoBehaviour, IEyeInWater
     float breathIn, was;
     uint scatter = 3141592653u;
 
-    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun"), GlowId = Shader.PropertyToID("_UnderGlow"), TealId = Shader.PropertyToID("_UnderTeal");
+    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun"), GlowId = Shader.PropertyToID("_UnderGlow"), TealId = Shader.PropertyToID("_UnderTeal"),
+        ClearId = Shader.PropertyToID("_UnderClear"), BedId = Shader.PropertyToID("_UnderBed"), LineId = Shader.PropertyToID("_UnderLine"), LineBendId = Shader.PropertyToID("_UnderLineBend"), SurgeId = Shader.PropertyToID("_UnderSurge");
+
+    readonly Vector4[] ways = new Vector4[SeaWaves.MaxDrawn], phases = new Vector4[SeaWaves.MaxDrawn], seams = new Vector4[SeaWaves.MaxDrawn], surge = new Vector4[UnderSurge.Kept];
+    readonly Vector3[] upward = { Vector3.up };
+    readonly Color[] skyLight = new Color[1];
 
     public static Underwater Instance { get; private set; }
 
@@ -37,7 +42,9 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
     public Color Level { get; private set; }
 
-    public float Density => 1.2f / Mathf.Max(seeFor, 1f);
+    public float Density => UnderwaterClear.Shown > 0f ? UnderwaterClear.Thickens : 1.2f / Mathf.Max(seeFor, 1f);
+
+    public float Fades => UnderwaterClear.Shown > 0f ? UnderwaterClear.Fades : 0f;
 
     void OnEnable()
     {
@@ -117,6 +124,11 @@ public class Underwater : MonoBehaviour, IEyeInWater
         using var cost = Cost.Of("Underwater.LateUpdate");
         var sailor = SeaFaces.Mine;
         var cam = Camera.main;
+        if (UnderwaterClear.Shown > 0f)
+        {
+            Clear(cam);
+            return;
+        }
         float under = cam == null || SeaFaces.DrawsFromBehind(cam) ? 0f : UnderFor(cam.transform.position, sailor);
         if (under <= 0.05f || cam == null)
         {
@@ -145,6 +157,11 @@ public class Underwater : MonoBehaviour, IEyeInWater
         Shader.SetGlobalVector(SunId, new Vector4(sun.x, sun.y, sun.z, shafts));
         Shader.SetGlobalFloat(GlowId, (0.35f + 0.65f * through) * Mathf.Exp(-under / (lightFalls * GlowFalls)));
 
+        Adrift(eye, under, dim, dt);
+    }
+
+    void Adrift(Transform eye, float under, float dim, float dt)
+    {
         if (bubbles == null) return;
         if (was <= 0.05f)
             for (int i = 0; i < 46; i++)
@@ -170,6 +187,86 @@ public class Underwater : MonoBehaviour, IEyeInWater
         for (int i = 0; i < Mathf.Min(short_, 12); i++)
             Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
                 new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), Mathf.Lerp(0.22f, UnderTeal.SpeckAlpha, teal) * dim + 0.05f);
+    }
+
+    public static (UnderwaterClear.Water water, UnderwaterClear.Line line) LineFor(Camera cam)
+    {
+        var sea = SeaInScene.Handed;
+        var eye = cam.transform.position;
+        float over = sea.HeightAt(eye);
+        if (UnderwaterClear.FarFromTheLine(over - eye.y)) return UnderwaterClear.Still(over, eye.y);
+        var water = UnderwaterClear.Round(off =>
+        {
+            var at = eye + new Vector3(off.x, 0f, off.y);
+            return sea.HeightAt(at) - (sea.InScene != null ? sea.InScene.UndrawnHeight(at) * OpenShare(sea.InScene, at) : 0f);
+        }, eye.y);
+        var turned = cam.transform;
+        return (water, UnderwaterClear.Seen(water, turned.forward, turned.right, turned.up, Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), cam.aspect));
+    }
+
+    static float OpenShare(Sea sea, Vector3 at)
+    {
+        var islands = SeaFaces.Islands;
+        var bed = islands.Here ? islands.BedAt(new Vector2(at.x, at.z)) : default;
+        var surf = sea.Waves.SurfNow(sea.level);
+        return bed.present && surf.on ? Surf.OpenSeaHere(bed, new Unity.Mathematics.float2(at.x, at.z), surf.level, Surf.Height0(surf.hs, sea.Rough(at)), surf.toward) : 1f;
+    }
+
+    void Clear(Camera cam)
+    {
+        var sea = SeaInScene.Handed;
+        if (cam == null || !sea.Here || SeaFaces.DrawsFromBehind(cam))
+        {
+            Above();
+            was = 0f;
+            return;
+        }
+        var (water, line) = LineFor(cam);
+        if (line.side == UnderwaterClear.Over)
+        {
+            Above();
+            was = 0f;
+            return;
+        }
+        var eye = cam.transform.position;
+        float under = Mathf.Max(water.depth, 0f);
+        var islands = SeaFaces.Islands;
+        var bed = UnderwaterClear.Bed(off =>
+        {
+            var at = new Vector2(eye.x + off.x, eye.z + off.y);
+            return islands.Here ? sea.Level - islands.BedAt(at).At(new Unity.Mathematics.float2(at.x, at.y)).x : UnderwaterClear.OpenBed;
+        });
+        var sun = theSky.Here && theSky.InScene.sun != null ? -theSky.InScene.sun.transform.forward : Vector3.up;
+        float through = UnderwaterClear.SunThrough(theSky.Here ? theSky.SunThroughHere : 1f, sun.y);
+        Shader.SetGlobalVector(ClearId, new Vector4(UnderwaterClear.Shown, under, through, 0f));
+        Shader.SetGlobalVector(BedId, new Vector4(bed.x, bed.y, bed.z, 0f));
+        Shader.SetGlobalVector(LineId, new Vector4(water.here, water.slope.x, water.slope.y, UnderwaterClear.Lens));
+        Shader.SetGlobalVector(LineBendId, new Vector4(water.bend.x, water.bend.y, water.bend.z, UnderwaterClear.BendWider));
+        Surged(sea, eye, bed.x);
+        Shader.SetGlobalFloat(UnderId, line.side == UnderwaterClear.Under ? 1f : 2f);
+        if (line.side == UnderwaterClear.Cut)
+        {
+            Dry(cam);
+            was = under;
+            return;
+        }
+        RenderSettings.ambientProbe.Evaluate(upward, skyLight);
+        Level = UnderwaterClear.Level(skyLight[0], theSky.Here && theSky.InScene.sun != null ? theSky.InScene.sun.color.linear * theSky.InScene.sun.intensity : Color.black, sun.y, through, under, bed.x).gamma;
+        Showing = true;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Level;
+        ball.SetActive(true);
+        ball.transform.position = eye;
+        Adrift(cam.transform, under, Mathf.Exp(-under / (lightFalls * GlowFalls)), GameClock.StepAtMost(0.05f));
+    }
+
+    void Surged(ISea sea, Vector3 eye, float bed)
+    {
+        var drawn = sea.InScene;
+        if (drawn == null) return;
+        SeaPublished.Waves(drawn.Waves, ways, phases, seams);
+        UnderSurge.Pick(ways, phases, drawn.Waves.drawn, new Vector2((float)(eye.x - drawn.Origin.x), (float)(eye.z - drawn.Origin.z)), bed, surge);
+        Shader.SetGlobalVectorArray(SurgeId, surge);
     }
 
     void Streaked(float teal)
@@ -203,11 +300,15 @@ public class Underwater : MonoBehaviour, IEyeInWater
     void Above()
     {
         Shader.SetGlobalFloat(UnderId, 0f);
+        Dry(Camera.main);
+    }
+
+    void Dry(Camera cam)
+    {
         if (ball != null && ball.activeSelf) ball.SetActive(false);
         if (Showing)
         {
             Showing = false;
-            var cam = Camera.main;
             if (cam != null) cam.clearFlags = CameraClearFlags.Skybox;
             if (bubbles != null) bubbles.Clear();
             if (drift != null) drift.Clear();

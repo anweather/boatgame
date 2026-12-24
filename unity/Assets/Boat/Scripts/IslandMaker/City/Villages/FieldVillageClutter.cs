@@ -10,10 +10,17 @@ public static partial class FieldVillage
 
     static void LayPaths(Plan plan)
     {
+        FarmTracks(plan);
+        FieldTracks(plan);
+        GreensPath(plan);
+        DoorPaths(plan);
+    }
+
+    static void FarmTracks(Plan plan)
+    {
         foreach (var p in plan.plots)
         {
             if (p.holder != Holder.Farm) continue;
-            var house = plan.buildings.Find(b => b.plot == p && b.use == Use.Farmhouse);
             var yard = plan.yards.Find(y => y.plot == p && y.kind == YardKind.Farmyard);
             var middle = (yard.corners[0] + yard.corners[2]) * 0.5f;
             float u = cartGates[p.name];
@@ -29,6 +36,10 @@ public static partial class FieldVillage
         }
         foreach (var p in plan.plots)
             if (p.holder == Holder.Croft) p.gates.Add(new Gate(p.Place((p.s1 - p.s0) * 0.5f, 0f), CartGate));
+    }
+
+    static void FieldTracks(Plan plan)
+    {
         foreach (var p in plan.plots)
         {
             if (p.holder != Holder.Farm) continue;
@@ -54,6 +65,10 @@ public static partial class FieldVillage
             p.gates.Add(new Gate(best, CartGate));
             plan.lanes.Add(new Lane { name = $"{p.name} field track", kind = LaneKind.Path, width = 2.4f, line = new[] { to, best } });
         }
+    }
+
+    static void GreensPath(Plan plan)
+    {
         var worn = new Vector2[9];
         var from = plan.ground.Marks.PointOf(PathFrom);
         var ab = plan.ground.Marks.PointOf(PathTo) - from;
@@ -63,6 +78,10 @@ public static partial class FieldVillage
             worn[i] = from + ab * t + new Vector2(-ab.y, ab.x).normalized * 2.2f * Mathf.Sin(t * Mathf.PI * 1.7f);
         }
         plan.lanes.Add(new Lane { name = "the green's path", kind = LaneKind.Path, width = PathWidth, line = worn });
+    }
+
+    static void DoorPaths(Plan plan)
+    {
         int k = 0;
         foreach (var b in plan.buildings)
         {
@@ -163,6 +182,13 @@ public static partial class FieldVillage
 
     static void LayClutter(Plan plan)
     {
+        AboutTheHouses(plan);
+        AboutTheGreen(plan);
+        AboutTheYards(plan);
+    }
+
+    static void AboutTheHouses(Plan plan)
+    {
         for (int i = 0; i < plan.buildings.Count; i++)
         {
             var b = plan.buildings[i];
@@ -190,17 +216,24 @@ public static partial class FieldVillage
                 }
             }
         }
+    }
+
+    static void AboutTheGreen(Plan plan)
+    {
         var smithy = plan.plots.Find(p => p.holder == Holder.Smithy);
         plan.clutter.Add(new Clutter(Thing.Pump, smithy.Place(1.2f, 1.2f), 0f));
         plan.clutter.Add(new Clutter(Thing.Trough, smithy.Place(2.8f, 1.1f), smithy.lane.Frame(smithy.s0, out var along) == Vector2.zero ? 0f : Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg));
         var oak = plan.ground.Marks.PointOf(Green) + plan.ground.Marks.PointOf(GreenOak);
-        var pond = plan.works.Find(w => w.kind == WorkKind.Pond);
         var wade = plan.works.Find(w => w.kind == WorkKind.Wade);
         var side = new Vector2(-(wade.shape[1] - wade.shape[0]).y, (wade.shape[1] - wade.shape[0]).x).normalized;
         plan.clutter.Add(new Clutter(Thing.Bench, oak + new Vector2(-2.6f, -2.2f), 130f));
         plan.clutter.Add(new Clutter(Thing.Pump, wade.shape[1] + side * 4.5f, 0f));
         plan.clutter.Add(new Clutter(Thing.Trough, wade.shape[1] + side * 3f, Mathf.Atan2(side.y, side.x) * Mathf.Rad2Deg));
         plan.clutter.Add(new Clutter(Thing.Bucket, wade.shape[1] + side * 4f + (wade.shape[1] - wade.shape[0]).normalized * 0.8f, 0f));
+    }
+
+    static void AboutTheYards(Plan plan)
+    {
         foreach (var y in plan.yards)
         {
             var mid = (y.corners[0] + y.corners[2]) * 0.5f;

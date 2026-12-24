@@ -98,6 +98,9 @@
       "{place} lies {bearing}{past}. {time}.",
       "Go {bearing}{past}. {place}, {time}."
     ],
+    "shore": "You will steer {w}. You will see {S}.",
+    "shoreWaits": "At first light you will steer {w}. You will see {S}.",
+    "shoreEcho": "Somebody will go.",
     "unknown": [
       "That is off the reading. Ask the keepers."
     ],

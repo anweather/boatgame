@@ -32,7 +32,8 @@ public sealed class BoatAfloat
         shovesDone.Clear();
     }
 
-    public bool Resting { get; private set; }
+    public bool Settled { get; private set; }
+    public bool Resting => Settled || boat.OnSand.Still;
     public const float RestAfter = 15f, RestStill = 0.3f;
     Vector3 restAt;
     float restYaw, restAfloat, stillSince = -1f;
@@ -43,8 +44,27 @@ public sealed class BoatAfloat
 
     internal void Unrested()
     {
-        Resting = false;
+        Settled = false;
         stillSince = -1f;
+    }
+
+    public System.Func<(Vector3 at, Quaternion turn)?> Carried;
+
+    internal bool Carry()
+    {
+        if (Carried == null) return false;
+        var body = boat.Body;
+        if (Carried() is not { } to)
+        {
+            Carried = null;
+            Settle();
+            return true;
+        }
+        if (boat.Hull != null) boat.Hull.enabled = false;
+        if (!body.isKinematic) body.isKinematic = true;
+        body.MovePosition(to.at);
+        body.MoveRotation(to.turn);
+        return true;
     }
 
     public void Settle()
@@ -52,7 +72,7 @@ public sealed class BoatAfloat
         var body = boat.Body;
         if (boat.Stowed || boat.remote || boat.LashedTo != null || body == null) return;
         Weigh();
-        Resting = true;
+        Settled = true;
         restAt = boat.transform.position;
         restYaw = boat.transform.eulerAngles.y;
         restAfloat = boat.Hull != null && boat.Hull.Water.Loaded ? boat.Hull.Water.Afloat(body.mass) : 0f;
@@ -72,8 +92,8 @@ public sealed class BoatAfloat
     public void Stir()
     {
         stillSince = -1f;
-        if (!Resting) return;
-        Resting = false;
+        if (!Settled) return;
+        Settled = false;
         wakeAsked = false;
         if (boat.Hull != null) boat.Hull.enabled = true;
         var body = boat.Body;
@@ -248,6 +268,7 @@ public sealed class BoatAfloat
             weight.Hull(a.HullMass, Local(b, a.dryCentre), b.Bilge.Mass, Local(b, b.Bilge.Centre), a.dryInertia, b.design.mass);
             foreach (var c in b.Crew) weight.Load(BoatWeight.CrewMass, Local(b, BoatWeight.CrewAt(BoatWeight.OnDeck(b.design, c.Place), c.High)));
             foreach (var load in b.Cargo) weight.Load(load.Mass, Local(b, load.transform.localPosition));
+            foreach (var (mass, at) in b.Passengers) weight.Load(mass, Local(b, at));
         }
         foreach (var beam in boat.Lashing.Beams) weight.Beam(Beam.Mass, beam.look.localPosition);
         weight.Sum();
@@ -268,7 +289,11 @@ public sealed class BoatAfloat
         Jumped();
     }
 
-    public void Jumped() => boat.Lashing.Jumped();
+    public void Jumped()
+    {
+        boat.OnSand.Forget();
+        boat.Lashing.Jumped();
+    }
 
     public Vector3 Floating(ISeaLevel sea, Vector3 at)
     {

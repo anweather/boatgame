@@ -3,16 +3,16 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// What hands can do in each town (TownHands), gathered from its recipes and tried by the walker's body: every ladder is climbed and left at both ends but those named here, every leaf opens wide but the three the ships' own growth stops, the counts do not shrink, and a leaf or a loaf lifted out of the drawn town leaves with its own shape and nothing else.
+// What hands can do in each town (TownHands), gathered from its recipes and tried by the walker's body: every ladder is climbed and left at both ends, every leaf opens wide, the counts do not shrink, and a leaf or a loaf lifted out of the drawn town leaves with its own shape and nothing else.
 public class TownHandsTests
 {
     static readonly Dictionary<string, (int ladders, int doors, int seats, int sounds, int goods)> Least = new()
     {
         ["stilt-quarter"] = (41, 44, 210, 34, 1000), ["rookery-landing"] = (0, 45, 36, 1, 600), ["mountain-village"] = (0, 0, 20, 0, 2),
-        ["cap-landing"] = (0, 57, 200, 4, 900), ["cone-landing"] = (0, 0, 150, 10, 340), ["giant-landing"] = (4, 40, 175, 40, 450), ["hulk-landing"] = (33, 42, 230, 7, 210), ["chalk-quarter"] = (1, 46, 300, 7, 580), ["fjord-town"] = (0, 126, 10, 0, 900),
+        ["cap-landing"] = (0, 57, 200, 4, 900), ["cone-landing"] = (0, 0, 150, 10, 340), ["giant-landing"] = (5, 40, 175, 40, 450), ["hulk-landing"] = (33, 42, 230, 7, 210), ["chalk-quarter"] = (1, 46, 300, 7, 580), ["fjord-town"] = (0, 126, 10, 0, 900),
     };
 
-    static readonly Dictionary<string, int> NotClimbed = new() { ["giant-landing"] = 1 }, NotOpened = new();
+    static readonly Dictionary<string, int> NotClimbed = new(), NotOpened = new();
 
     static IEnumerable<string> Quick => new[] { "stilt-quarter", "rookery-landing", "mountain-village" };
 

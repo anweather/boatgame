@@ -276,6 +276,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         var answer = struck.Strike(i, GameClock.Now, Danger);
         float far = struck.HeardTo(i, answer);
         string sound = answer == TownAnswer.OnlyKnocks || s.what is HandWords.Drum or HandWords.Rattle or HandWords.ShellString ? "Peg: knock" : s.what == HandWords.Gong ? "Gong" : "Bell: rung";
+        if (sound != "Peg: knock") ScarHeard.Struck(transform.position + s.at, GameClock.World);
         Sounds.Once(sound, transform.position + s.at, 0.8f, s.what == HandWords.ShellBell ? 1.7f : s.what == HandWords.Drum ? 0.5f : 1f, 3f, far);
         Debug.Log($"TOWN HANDS struck {s.what} of {s.who}: {answer}, {struck.LookUp(i, answer, bodies).Count()} on their feet look up");
     }

@@ -156,6 +156,7 @@ public sealed class BoatHarpoon
         var d = to - from;
         float far = d.magnitude;
         if (far < 1e-5f) return false;
+        if (GreatBacks.Strikes(from, to)) return false;
         int n = Physics.RaycastNonAlloc(from, d / far, hits, far, ~0, QueryTriggerInteraction.Ignore);
         float nearest = float.MaxValue;
         Rigidbody struck = null;

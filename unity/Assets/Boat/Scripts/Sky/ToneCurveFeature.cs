@@ -48,6 +48,7 @@ public class ToneCurveFeature : ScriptableRendererFeature
             var desc = renderGraph.GetTextureDesc(source);
             desc.name = "Tone curved";
             desc.clearBuffer = false;
+            desc.msaaSamples = MSAASamples.None;
             var curved = renderGraph.CreateTexture(desc);
             using (var curve = renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, curved, material, 0), "Tone curve", returnBuilder: true))
                 if (resources.cameraDepthTexture.IsValid()) curve.UseTexture(resources.cameraDepthTexture);

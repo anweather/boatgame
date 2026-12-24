@@ -44,6 +44,11 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public float reefAt => Plan.ReefAt(this);
     public bool outline => Plan.Outline(this);
     public int Detail => Plan.Detail(this);
+    public int FarPoints => Plan.FarPoints(this);
+    public int FarDetail => Plan.FarDetail(this);
+    public FarSmoke Smoke => Plan.Smoke(this);
+    public bool BirdsWheel => Plan.BirdsWheel(this);
+    public IslandSeen AsSeenFromAfar => Plan.AsSeenFromAfar(this);
     public bool Made => Plan.Made(this);
     public bool Tall => Plan.Tall(this);
     public float TallHighest => Plan.TallHighest(this);
@@ -52,6 +57,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public bool Grown => Plan.Grown(this);
     public Vector2 GrownHighestAt => Plan.GrownHighestAt(this);
     public float GrownHighest => Plan.GrownHighest(this);
+    public bool WoodsKnown => Plan.WoodsKnown(this);
     public float CapBase => Plan.CapBase(this);
     public Vector2 DockHead => Plan.DockHead(this);
     public Vector2 Anchor => Plan.Anchor(this);
@@ -136,6 +142,11 @@ public interface IIslandsSeen
     float ReefAt(IslandSeen island);
     bool Outline(IslandSeen island);
     int Detail(IslandSeen island);
+    int FarPoints(IslandSeen island);
+    int FarDetail(IslandSeen island);
+    FarSmoke Smoke(IslandSeen island);
+    bool BirdsWheel(IslandSeen island);
+    IslandSeen AsSeenFromAfar(IslandSeen island);
     bool Made(IslandSeen island);
     bool Tall(IslandSeen island);
     float TallHighest(IslandSeen island);
@@ -144,6 +155,7 @@ public interface IIslandsSeen
     bool Grown(IslandSeen island);
     Vector2 GrownHighestAt(IslandSeen island);
     float GrownHighest(IslandSeen island);
+    bool WoodsKnown(IslandSeen island);
     float CapBase(IslandSeen island);
     Vector2 DockHead(IslandSeen island);
     Vector2 Anchor(IslandSeen island);

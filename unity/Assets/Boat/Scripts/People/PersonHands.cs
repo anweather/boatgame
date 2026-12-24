@@ -20,6 +20,14 @@ public static class PersonHands
         HandJob.Jar => (-0.04f, 0f),
         HandJob.Rub => (0.16f, 0.1f),
         HandJob.Weft => (0.06f, 0.12f),
+        HandJob.Pot => (0.06f, 0.22f),
+        HandJob.BowlUp => (0.02f, 0.05f),
+        HandJob.Steady => (0.1f, -0.04f),
+        HandJob.Rail => (0.3f, -0.12f),
+        HandJob.RailHard => (0.2f, -0.05f),
+        HandJob.Asleep => (0.3f, 0.75f),
+        HandJob.Nods => (0.16f, 0.62f),
+        HandJob.Bears => (0.36f, -0.24f),
         _ => (0f, 0f),
     };
 
@@ -49,7 +57,7 @@ public static class PersonHands
         p.Solve();
     }
 
-    static void OnKnee(PersonPose p, int side, float along = 0.78f)
+    public static void OnKnee(PersonPose p, int side, float along = 0.78f)
     {
         Vector3 hip = p.at[PersonBones.Thigh(side)], knee = p.at[PersonBones.Shin(side)], way = (knee - hip).normalized;
         var up = Vector3.ProjectOnPlane(Vector3.up, way).normalized;
@@ -67,6 +75,14 @@ public static class PersonHands
         Vector3 hips = (p.at[PersonBones.Thigh(0)] + p.at[PersonBones.Thigh(1)]) * 0.5f, knees = (p.at[PersonBones.Shin(0)] + p.at[PersonBones.Shin(1)]) * 0.5f;
         var at = Vector3.Lerp(hips, knees, 0.52f);
         return new Vector3(at.x, Mathf.Max(at.y, hips.y) + 0.085f * p.frame.share, at.z);
+    }
+
+    static void Bent(PersonPose p, float forward)
+    {
+        p.Turn(PersonBones.Spine, PersonTurns.About(Vector3.right, forward * 0.5f));
+        p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.right, forward * 0.5f));
+        p.Turn(PersonBones.Neck, PersonTurns.About(Vector3.right, -forward * 0.6f));
+        p.Solve();
     }
 
     static float Bump(float t, float period, float from, float to, float ease)
@@ -115,6 +131,12 @@ public static class PersonHands
                 if (stands) Put(p, 0, p.at[PersonBones.Thigh(0)] + V(-0.075f, 0.13f, 0.045f), new Vector3(0.55f, -0.35f, 0.6f), new Vector3(1f, 0f, -0.35f), 0.3f, -1f, new Vector3(-1f, 0f, -0.5f));
                 else OnKnee(p, 0);
                 Put(p, 1, at + V(0f, 0.01f * Mathf.Sin(turn), 0f), new Vector3(-0.55f, 0f, 0.8f), new Vector3(-0.8f, 0f, -0.55f), 0.5f, 0.044f * k);
+                break;
+            }
+            case HandJob.Offer:
+            {
+                Rest(0);
+                Put(p, 1, (stands ? chest + V(0.1f, -0.13f, 0.34f) : lap + V(0.12f, 0.2f, 0.3f)) + V(0f, 0.006f * Mathf.Sin(turn), 0f), new Vector3(-0.2f, -0.3f, 1f), new Vector3(0f, 1f, 0.36f), 0.14f);
                 break;
             }
             case HandJob.Eat:
@@ -169,6 +191,9 @@ public static class PersonHands
                 Put(p, 0, lap + V(-0.02f, 0.1f, 0.16f), new Vector3(1f, 0f, 0.1f), Vector3.back, 0.3f, -1f, new Vector3(-1f, -0.4f, 0f));
                 Put(p, 1, lap + V(0.03f, 0.16f, 0.15f), new Vector3(-1f, 0f, 0.1f), Vector3.back, 0.3f, -1f, new Vector3(1f, -0.4f, 0f));
                 break;
+            case HandJob.Lamp:
+                Put(p, 1, p.EyesAt + V(0.2f, 0.07f, 0.3f), new Vector3(-0.25f, 0.55f, 0.8f), new Vector3(-0.75f, 0f, -0.35f), 1.1f, 0.012f * k, new Vector3(0.8f, -0.7f, 0f));
+                break;
             case HandJob.Jar:
             {
                 var crown = p.MarkAt(BodyMark.Crown, 1);
@@ -181,10 +206,40 @@ public static class PersonHands
                 break;
             case HandJob.Push:
             {
+                if (a.posture == Posture.Go)
+                {
+                    Bent(p, 0.5f);
+                    chest = p.MarkAt(BodyMark.Chest, 1);
+                }
                 float u = 0.5f + 0.5f * Mathf.Sin(turn);
                 for (int s = 0; s < 2; s++) Put(p, s, chest + V(Side(s) * 0.13f, -0.04f, 0.2f + 0.22f * u), new Vector3(0f, 0.9f, 0.25f), Vector3.forward, 0.12f);
                 break;
             }
+            case HandJob.Strike:
+            {
+                float u = Mathf.Repeat(t, a.seconds) / a.seconds, drawn = u < 0.6f ? PersonTurns.Soft(u / 0.6f) : u < 0.72f ? 1f - PersonTurns.Soft((u - 0.6f) / 0.12f) : 0f;
+                p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.up, 0.75f * drawn - 0.2f));
+                p.Turn(PersonBones.Head, PersonTurns.About(Vector3.up, 0.2f - 0.6f * drawn));
+                p.Solve();
+                Put(p, 0, belly + V(-0.16f, 0.02f, 0.14f), new Vector3(0.6f, 0f, 0.8f), new Vector3(0.3f, 0f, -1f), 0.4f);
+                Put(p, 1, Vector3.Lerp(chest + V(0.08f, 0.04f, 0.4f), chest + V(0.42f, 0.3f, -0.08f), drawn), Vector3.Lerp(new Vector3(-0.9f, 0.1f, 0.3f), new Vector3(-0.3f, 0.6f, 0.7f), drawn), new Vector3(-0.3f, -0.9f, 0.2f), 1f, 0.015f * k);
+                break;
+            }
+            case HandJob.Tow:
+                Bent(p, 0.42f);
+                chest = p.MarkAt(BodyMark.Chest, 1);
+                for (int s = 0; s < 2; s++) Put(p, s, chest + V(Side(s) * 0.06f, 0.06f + 0.05f * s, 0.13f), new Vector3(-Side(s) * 0.6f, 0.5f, 0.3f), new Vector3(0f, -0.3f, -1f), 1f, 0.016f * k);
+                break;
+            case HandJob.Climb:
+                for (int s = 0; s < 2; s++) Put(p, s, chest + V(Side(s) * 0.14f, 0.2f + 0.2f * Mathf.Sin(turn + s * Mathf.PI), 0.3f), new Vector3(-Side(s) * 0.2f, 0.7f, 0.6f), new Vector3(0f, -0.2f, 1f), 1f, 0.02f * k);
+                break;
+            case HandJob.Pay:
+                for (int s = 0; s < 2; s++) Put(p, s, chest + V(Side(s) * 0.05f, -0.05f + 0.22f * Mathf.Sin(turn + s * Mathf.PI), 0.3f), new Vector3(-Side(s) * 0.7f, 0.2f, 0.6f), new Vector3(-Side(s) * 0.4f, -0.8f, 0f), 1f, 0.01f * k);
+                break;
+            case HandJob.Lantern:
+                Put(p, 0, p.at[PersonBones.Thigh(0)] + V(-0.09f, 0.02f, 0.03f), new Vector3(0f, -1f, 0.15f), new Vector3(1f, 0f, -0.1f), 0.25f);
+                Put(p, 1, chest + V(0.24f, 0.16f + 0.01f * Mathf.Sin(turn), 0.32f), new Vector3(-0.2f, 0.3f, 0.9f), new Vector3(-0.6f, -0.7f, 0f), 1f, 0.012f * k);
+                break;
             case HandJob.Hang:
             case HandJob.Mat:
             {
@@ -225,6 +280,9 @@ public static class PersonHands
                 Put(p, 1, new Vector3((0.02f + 0.1f * Mathf.Sin(turn)) * k, (0.12f + 0.015f * Mathf.Sin(turn * 3f)) * k, reach * k), new Vector3(-0.5f, -0.4f, 0.7f), new Vector3(-0.4f, -0.9f, 0f), 0.6f);
                 break;
             }
+            default:
+                HandsAboard.Lay(p, a, t);
+                break;
         }
         p.Solve();
     }

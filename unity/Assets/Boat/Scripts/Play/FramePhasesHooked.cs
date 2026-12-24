@@ -53,11 +53,15 @@ public static partial class FramePhases
         }
     }
 
-    public static void Install()
+    public static void Install(bool forTheLongestAlone = false)
     {
+        if (!forTheLongestAlone && !measured)
+        {
+            measured = true;
+            WatchMarkers();
+        }
         if (installed) return;
         installed = true;
-        WatchMarkers();
         var loop = PlayerLoop.GetCurrentPlayerLoop();
         Hook(ref loop, typeof(Initialization), StartOfFrame);
         Hook(ref loop, typeof(EarlyUpdate), () => Mark(1));

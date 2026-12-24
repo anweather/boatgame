@@ -31,20 +31,34 @@ public readonly struct CityExtent
 
     public static HashSet<Vector2Int> Cells(IslandShape shape, CityPlan plan)
     {
-        var cover = new HashSet<Vector2Int>();
-        void Mark(Vector2 p, float pad)
+        var cells = new HashSet<Vector2Int>();
+        var cover = Taken(plan);
+        if (cover.Count == 0) return cells;
+        var lo = new Vector2Int(int.MaxValue, int.MaxValue);
+        var hi = new Vector2Int(int.MinValue, int.MinValue);
+        foreach (var c in cover)
         {
-            int r = Mathf.CeilToInt(pad / Step);
-            var c = Cell(p);
-            for (int dj = -r; dj <= r; dj++)
-                for (int di = -r; di <= r; di++)
-                    if ((di * di + dj * dj) * Step * Step <= pad * pad) cover.Add(new Vector2Int(c.x + di, c.y + dj));
+            lo = new Vector2Int(Mathf.Min(lo.x, c.x - 1), Mathf.Min(lo.y, c.y - 1));
+            hi = new Vector2Int(Mathf.Max(hi.x, c.x + 1), Mathf.Max(hi.y, c.y + 1));
         }
+        var outside = Outside(cover, lo, hi);
+        for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
+            {
+                var c = new Vector2Int(x, y);
+                if (!outside.Contains(c) && (plan.theme.afloat || shape.Height(Centre(c)) > 0f)) cells.Add(c);
+            }
+        return cells;
+    }
+
+    static HashSet<Vector2Int> Taken(CityPlan plan)
+    {
+        var cover = new HashSet<Vector2Int>();
         foreach (var p in plan.plots)
-            foreach (var q in p.Points(Step)) Mark(q, Pad);
+            foreach (var q in p.Points(Step)) Mark(cover, q, Pad);
         foreach (var p in plan.open)
-            foreach (var q in p.Points(Step)) Mark(q, Pad);
-        foreach (var a in plan.areas) Mark(a.at, Mathf.Max(a.radius, Mathf.Max(a.width, a.depth) * 0.5f) + Pad);
+            foreach (var q in p.Points(Step)) Mark(cover, q, Pad);
+        foreach (var a in plan.areas) Mark(cover, a.at, Mathf.Max(a.radius, Mathf.Max(a.width, a.depth) * 0.5f) + Pad);
         foreach (var s in plan.streets)
         {
             if (s.island || s.way == null) continue;
@@ -54,46 +68,37 @@ public readonly struct CityExtent
                 var a = new Vector2(pts[k].x, pts[k].z);
                 var b = new Vector2(pts[k + 1].x, pts[k + 1].z);
                 int m = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / Step));
-                for (int t = 0; t <= m; t++) Mark(Vector2.Lerp(a, b, t / (float)m), Pad);
+                for (int t = 0; t <= m; t++) Mark(cover, Vector2.Lerp(a, b, t / (float)m), Pad);
             }
         }
-        if (cover.Count == 0) return cover;
-        int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
-        foreach (var c in cover)
-        {
-            x0 = Mathf.Min(x0, c.x);
-            y0 = Mathf.Min(y0, c.y);
-            x1 = Mathf.Max(x1, c.x);
-            y1 = Mathf.Max(y1, c.y);
-        }
-        x0--;
-        y0--;
-        x1++;
-        y1++;
-        var outside = new HashSet<Vector2Int>();
+        return cover;
+    }
+
+    static void Mark(HashSet<Vector2Int> cover, Vector2 p, float pad)
+    {
+        int r = Mathf.CeilToInt(pad / Step);
+        var c = Cell(p);
+        for (int dj = -r; dj <= r; dj++)
+            for (int di = -r; di <= r; di++)
+                if ((di * di + dj * dj) * Step * Step <= pad * pad) cover.Add(new Vector2Int(c.x + di, c.y + dj));
+    }
+
+    static HashSet<Vector2Int> Outside(HashSet<Vector2Int> cover, Vector2Int lo, Vector2Int hi)
+    {
+        var outside = new HashSet<Vector2Int> { lo };
         var open = new Stack<Vector2Int>();
-        open.Push(new Vector2Int(x0, y0));
-        outside.Add(new Vector2Int(x0, y0));
+        open.Push(lo);
         while (open.Count > 0)
         {
             var c = open.Pop();
             foreach (var d in Steps)
             {
                 var e = c + d;
-                if (e.x < x0 || e.x > x1 || e.y < y0 || e.y > y1 || cover.Contains(e) || outside.Contains(e)) continue;
-                outside.Add(e);
+                if (e.x < lo.x || e.x > hi.x || e.y < lo.y || e.y > hi.y || cover.Contains(e) || !outside.Add(e)) continue;
                 open.Push(e);
             }
         }
-        var cells = new HashSet<Vector2Int>();
-        for (int y = y0; y <= y1; y++)
-            for (int x = x0; x <= x1; x++)
-            {
-                var c = new Vector2Int(x, y);
-                if (outside.Contains(c)) continue;
-                if (plan.theme.afloat || shape.Height(Centre(c)) > 0f) cells.Add(c);
-            }
-        return cells;
+        return outside;
     }
 
     public static Vector2Int Cell(Vector2 p) => new Vector2Int(Mathf.RoundToInt(p.x / Step), Mathf.RoundToInt(p.y / Step));

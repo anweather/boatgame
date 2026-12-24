@@ -1,0 +1,366 @@
+{
+ "bone-landing": {
+  "greet": [
+   "You waved, so. I saw it.",
+   "Stand in the lee. So.",
+   "A new face. The bones will know it by dusk."
+  ],
+  "sayNoon": [
+   "I stand here a while each day. So.",
+   "Scrape, then rest. Then scrape.",
+   "It was begun by my mother. It will be done.",
+   "A jaw makes a good bench. It has done its talking.",
+   "Warm bone, from the sun. Put your back to it.",
+   "Oil. Walk behind me, not before."
+  ],
+  "sayDusk": [
+   "The wind goes down with the sun. Then you hear them.",
+   "The lamp-master counts his lamps at night. His wife's he counts last."
+  ],
+  "say": [
+   "The bell woman has not rung it in nine years. She polishes it every day.",
+   "That one sings to the eels. They come up to complain.",
+   "The story-keeper knows forty. She tells the same three.",
+   "The drum maker made one so quiet that nobody has heard it. He is proud.",
+   "The widow feeds everybody's cat. There are no cats.",
+   "He says good morning to the sea. He waits for the answer.",
+   "The comb cutter cuts by feel. Her own hair is a nest.",
+   "Put your ear to the big rib. Then do not tell me.",
+   "The gull argues. The bone waits."
+  ],
+  "old": [
+   "I have counted them home for sixty winters.",
+   "The young ones talk fast. The wind taught them.",
+   "I carried the lamp when that rib went up."
+  ],
+  "child": [
+   "No. I'm a whale.",
+   "No. Whales don't answer.",
+   "No. You're too loud.",
+   "No. We're listening."
+  ]
+ },
+ "cap-landing": {
+  "greet": [
+   "I thought you were a post, and then you waved.",
+   "Dry feet? They won't stay so.",
+   "You've come in under the caps, then."
+  ],
+  "sayNoon": [
+   "You're about in the bright. Brave, in a way.",
+   "Too bright for the snails. They'll be cross by evening."
+  ],
+  "sayDusk": [
+   "The glow's coming on, one cap after another.",
+   "Listen, the caps creak when the warm goes out of them."
+  ],
+  "say": [
+   "The pilot can't swim. It isn't talked about.",
+   "The harbour keeper waves at every boat. Even the tied ones.",
+   "The snail herd set out for market yesterday. He should be there soon.",
+   "The weaver wove a door curtain. Now she can't find the door.",
+   "The sieve maker threw out a sieve for having holes. We still laugh.",
+   "That grandmother has nineteen of them. She calls them all Pim.",
+   "The brothers haven't spoken since the eel. It was a very good eel.",
+   "The young couple argue about the lamp. Then it goes out, and they don't.",
+   "The crab woman lost a ring in a pot once. She's been cheerful to crabs since.",
+   "The gatherer knows a place. That's all anybody gets out of her.",
+   "If you smell almonds, go round. If you smell soup, go in.",
+   "Every bridge has two ends, and both are someone's."
+  ],
+  "old": [
+   "I knew that cap when it would sit on my thumb.",
+   "I counted forty rings once. Then I sat down.",
+   "They've moved the far cap again. Or it moved itself."
+  ],
+  "child": [
+   "No, and I'm a snail.",
+   "No. You're standing on the lava.",
+   "No, I'm hiding! Go round.",
+   "No. Snails don't talk to people."
+  ]
+ },
+ "chalk-quarter": {
+  "greet": [
+   "Morning. Or it was, when I started.",
+   "You'll be off a boat, by the walk of you.",
+   "How do. Mind the kerb."
+  ],
+  "sayNoon": [
+   "Just stood. It's underrated.",
+   "I'm giving my opinion of that roof.",
+   "Flint in the path again. It grows, I swear.",
+   "Up the street. It's always up the street.",
+   "Down to look at the ship, then back to say what's wrong with it.",
+   "Fair. You could shear in it.",
+   "I'm walking off a pie."
+  ],
+  "sayDusk": [
+   "Well. There's a chair at home with my name on it.",
+   "One pot, I said. This is it, more or less."
+  ],
+  "say": [
+   "The herb woman's tea will cure you of asking for tea.",
+   "The apprentices built a boat in the loft. It's still in the loft.",
+   "The carter talks to his horse, and she's the one with the sense.",
+   "The wool grader grades people too. I'm a second, he tells me.",
+   "The shearer cut my hair once. I was warm till I wasn't.",
+   "The steam-box man's the only one here with no creases.",
+   "The old captain's house has a wheel in the parlour. He's kept it on course.",
+   "The cooper's barrels don't leak. The cooper does, about everybody's business.",
+   "It'll hold till supper.",
+   "The horse is white because someone scrubs it."
+  ],
+  "old": [
+   "I scrubbed that horse as a lad. It was smaller.",
+   "I framed the third ship from the left. She leaks sound.",
+   "It was a longer street when I was courting."
+  ],
+  "child": [
+   "No, I shan't wash. I'm chalk all through.",
+   "No. It was like that before.",
+   "No. I'm a ship, and I'm not launched."
+  ]
+ },
+ "cone-landing": {
+  "greet": [
+   "You were read at dawn. You are on time.",
+   "You will want water. It is a steep place.",
+   "The mountain sees you. It will not mind."
+  ],
+  "sayNoon": [
+   "You will rest at the third flight. Everyone will say they did not.",
+   "Down for water, up with it. My legs will be famous.",
+   "I will sweep, and the ash will fall. We understand each other.",
+   "It will be hot. The steps will be hotter."
+  ],
+  "sayDusk": [
+   "Look up when it is dark. The mountain keeps a light on.",
+   "The old couple race to the top each spring. She will win."
+  ],
+  "say": [
+   "The dyer will offer you yellow. He has a great deal of yellow.",
+   "The knife seller has two thumbs left, and will be careful of them.",
+   "The healer will say climb less. She lives on the sixth street.",
+   "The callers will be heard at sea. They whisper at home, to rest.",
+   "The goats lead. The goat leader will deny it.",
+   "The net-maker's daughter will marry a potter. He is not told yet.",
+   "The soup will be too hot. It will be worth it.",
+   "It floats. It is stone, and it floats.",
+   "Seen coming is half met."
+  ],
+  "old": [
+   "I have climbed to the fire ten thousand times. It will be once more.",
+   "They will ask about the great lean, and I will say I told them. I had not."
+  ],
+  "child": [
+   "No. It will be my turn again.",
+   "No, I'm reading the smoke. It says no.",
+   "No, it isn't hot. Ow, no.",
+   "No. The goat did it."
+  ]
+ },
+ "giant-landing": {
+  "greet": [
+   "Have you walked on anybody before?",
+   "Is that hand for me?",
+   "Do you feel it breathe, under your feet?"
+  ],
+  "sayNoon": [
+   "Am I walking, or is it?",
+   "Would you believe I only came out for cord?",
+   "Do you go up when it breathes in? Isn't it easier?",
+   "Is there a better chair than one that breathes?"
+  ],
+  "sayDusk": [
+   "Isn't it quiet, now the lamps are out along the girth?",
+   "Can you hear how slow it goes, now the wind's down?"
+  ],
+  "say": [
+   "Hasn't the diver seen its foot? Doesn't he go quiet if you ask?",
+   "What does a pilot do, when it goes where it likes?",
+   "Isn't the fishmonger's cat the only one here who shouts?",
+   "Are they his goats, or is he their man?",
+   "Hasn't the knot maker tied himself in twice this year?",
+   "Has the ferry boy ever once come back with both oars?",
+   "Would you play shells with the pearl picker? Would you do it twice?",
+   "Is a knot ever finished?",
+   "Would you wake it to ask its name?"
+  ],
+  "old": [
+   "Has it ever turned over? Would I be telling you?",
+   "Do you know it hummed, once? Did anybody believe me?"
+  ],
+  "child": [
+   "No. Would you?",
+   "No, it isn't ticklish. We tried.",
+   "No, I can't stand still. It moves!",
+   "No, I'm not shouting. No."
+  ]
+ },
+ "hulk-landing": {
+  "greet": [
+   "Hands up like that, and you're either drowning or friendly, and which?",
+   "You're new on the planks, and it shows, and welcome.",
+   "A wave for a wave, and that's us square."
+  ],
+  "sayNoon": [
+   "We're swapping lies, and I'm ahead.",
+   "I'm leaning on it, and that's what's holding it up.",
+   "I came for a bucket, and stayed for the row next door.",
+   "It's a jar, and I'm not saying of what, and you're not asking.",
+   "Sun on the tar, and it's soft, and so are your boots by now."
+  ],
+  "sayDusk": [
+   "Lanterns are up, and so are you, and what'll you have?"
+  ],
+  "say": [
+   "The figure carver carves his wife on every bow, and she's asked for a cut.",
+   "The lasher tied his boy to the mast for safety, and the boy's thirty.",
+   "The old captain still gives the order to sail, and we say aye, and nobody moves.",
+   "The widow's got half a hull and three suitors, and she's holding out for the other half.",
+   "The salvage seller sold me my own hat, and it was a fair price.",
+   "The bell ringer's deaf on one side, and that's the side to owe him money.",
+   "The cook's stew has been going since spring, and it's older than the baby, and it's good.",
+   "No plank is wasted, only waiting.",
+   "Watch the gap."
+  ],
+  "old": [
+   "I've tied every knot you're standing on, and two of them well.",
+   "I came in on that wreck, and I was younger, and so was she."
+  ],
+  "child": [
+   "No! I'm the captain.",
+   "No, and I'll swap you for it.",
+   "No. I never fell in, I jumped.",
+   "No, and you can't make me, and no."
+  ]
+ },
+ "rookery-landing": {
+  "greet": [
+   "Hand up. Good.",
+   "New boots.",
+   "You. Hat.",
+   "Louder!"
+  ],
+  "sayNoon": [
+   "Counting. Lost it.",
+   "White hat. Not paint.",
+   "Dry rock. Climb.",
+   "Big cod. Laughed at me.",
+   "Down in my nose. Still.",
+   "Eggs! Mind.",
+   "Four left, one for her. Her's the gull.",
+   "Guano. Stand there, further.",
+   "Turf up, turf slid. Turf up.",
+   "Lift sticks. Kick it, there.",
+   "Egg soup, egg bread. Egg."
+  ],
+  "sayDusk": [
+   "Birds in. Can hear myself.",
+   "Quiet. Hate it.",
+   "One puffin short. Waiting up."
+  ],
+  "say": [
+   "Harbour watcher asleep. Usually.",
+   "Blind net mender. Best knots.",
+   "Four brothers. All called Hak.",
+   "Seven sisters. One mirror.",
+   "Ferryman. Hates water.",
+   "Egg counter. Dreams in dozens.",
+   "Test the rail.",
+   "Shout once.",
+   "One egg in five."
+  ],
+  "old": [
+   "Forty years. Both legs.",
+   "Climbed it all. Don't now.",
+   "Wife's deaf, lovely woman. SHE'S DEAF."
+  ],
+  "child": [
+   "No! Mine.",
+   "No. Gull.",
+   "No. My egg.",
+   "No. You climb it."
+  ]
+ },
+ "salt-quarter": {
+  "greet": [
+   "One wave. Counted.",
+   "Two feet, both dry. Good.",
+   "You're white to the knee. That's one day here."
+  ],
+  "sayNoon": [
+   "I'm checking his count. He's checking mine.",
+   "One sack. It was two, then I learned.",
+   "This is the ninth. The tenth is worse.",
+   "Six dates to the bronze. Not seven.",
+   "Put it on the beam. The beam doesn't smile."
+  ],
+  "sayDusk": [
+   "The wind stopped at sundown. It does that to the minute."
+  ],
+  "say": [
+   "The salt carver made a swan. It rained one hour.",
+   "The midwife has caught two hundred and twelve of us. She calls us by number.",
+   "The rope twister has one joke. It's long.",
+   "The flock reader counts flamingos. They stand on one leg to spoil it.",
+   "The chief weigher put his thumb on the beam once. Once.",
+   "The crystal master grew one as big as a dog. He gave it a name.",
+   "The singers know one song of sixty verses. It's one pan long.",
+   "The date seller eats one in ten. Look at him, it's more.",
+   "The inn salts the beer. You drink two.",
+   "The beam doesn't know your name.",
+   "Count it twice and carry it once."
+  ],
+  "old": [
+   "Sixty years of salt. I'll keep.",
+   "I raked that hill. All of it, twice."
+  ],
+  "child": [
+   "No, that's one no. No.",
+   "No, I didn't lick it. Once.",
+   "No! Eight, nine, ten, coming!",
+   "No. You have to hop."
+  ]
+ },
+ "stilt-quarter": {
+  "greet": [
+   "Hand up, hand back.",
+   "You found the ladder, the ladder found you.",
+   "Come up. The step that creaks is the good one."
+  ],
+  "sayNoon": [
+   "Watching the water, watching the watchers.",
+   "Dropped a spoon, watching for the spoon.",
+   "Quick on the boards, slow on the ladder.",
+   "Crab here, crab there, crab on your boot.",
+   "That plank is new. We're all being nice to it.",
+   "Hot boards, cool mud. Pick one, pick quick."
+  ],
+  "sayDusk": [
+   "Lamps up, lamps under."
+  ],
+  "say": [
+   "The canoe builder's first one sank. The second one's his roof.",
+   "The crab seller has nine toes. The crab had one.",
+   "The net maker caught a husband, then let him go to grow.",
+   "The mark keeper cuts the tide on the post, then argues with the post.",
+   "The widow has two chairs, and sweeps under both.",
+   "The youngest sister has the pan. The eldest is on her way.",
+   "The lamp keeper lights them all, then trips in the dark.",
+   "Mud gives, mud takes.",
+   "Stay on the boards."
+  ],
+  "old": [
+   "Old knees, old boards. You say the rest.",
+   "I was a ladder-child, now I'm the ladder."
+  ],
+  "child": [
+   "No. My ladder.",
+   "No, I didn't push him. He jumped.",
+   "No, what crab? No.",
+   "No. I'm a heron."
+  ]
+ }
+}

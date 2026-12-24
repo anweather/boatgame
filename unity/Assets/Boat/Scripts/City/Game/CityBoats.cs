@@ -16,16 +16,6 @@ public static class CityBoats
         }
     }
 
-    public static Boat Canoe
-    {
-        get
-        {
-            foreach (var b in Every<Boat>.All)
-                if (b != null && b.design.name == BoatDesign.Canoe.name && !b.ownRaft) return b;
-            return null;
-        }
-    }
-
     public static Boat Ship => OwnRafts.Instance != null ? OwnRafts.Instance.ship : null;
 
     public static int LeftOut { get; private set; }

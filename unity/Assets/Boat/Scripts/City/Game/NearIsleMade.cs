@@ -9,6 +9,7 @@ public sealed class NearIsleMade
     public static readonly Vector2[] Posts = { new(-2.9f, 41.2f), new(2.9f, 41.2f) };
 
     public readonly HomeVillagePlan plan;
+    public readonly List<LaidSeat> rests;
     public readonly SettlementPlan settlement;
     public readonly TownLight town;
     public readonly List<(Vector3 at, float wide)> lamps = new();
@@ -33,6 +34,7 @@ public sealed class NearIsleMade
             }
         fire = new Vector3(plan.site.middle.x, plan.Ground(plan.site.middle), plan.site.middle.y);
         Lamps();
+        rests = VillageSeats.Of(settlement, (x, z) => plan.Ground(new Vector2(x, z)));
         town = new TownLight(settlement, (x, z) => plan.Ground(new Vector2(x, z)), NearVillageMade.SightMost);
         foreach (var k in town.block)
         {

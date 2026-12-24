@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, the wind turned by the game's own gusts (WindGusts) at a still ear, and a list of what each file is (ours.tsv). Usage: soundrender murmurs <folder> (people talking, Murmurs.cs), or soundrender [folder] [-sound-2] [-sound-3 banks], the second for the new recipes behind that switch (E1335), the third for the sounds made from real recordings (T181), their banks as WAVs in the folder named.
+// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, the wind turned by the game's own gusts (WindGusts) at a still ear, and a list of what each file is (ours.tsv). Usage: soundrender places <folder> <banks> <place banks> [only=name] (the places heard with shut eyes, PlacesByEar.cs), voyage (twenty minutes heard as one, Voyage.cs), sea-by-ear <folder> <banks> <banks of -sound-3> (the places on the water, SeaScenes.cs), murmurs <folder> (people talking, Murmurs.cs), fire-sings <folder> (three evenings at the fire, FireEvenings.cs), or soundrender [folder] [-sound-2] [-sound-3 banks] [-song [only=name]], the second for the new recipes behind that switch (E1335), the third for the sounds made from real recordings (T181), their banks as WAVs in the folder named, the last for the old song's and the great storm's pieces alone (#1628, SongToHear).
 public static class Program
 {
     const float SeaVolume = 0.7f, Long = 64f, FairGusts = 0.15f, StormGusts = 0.95f;
@@ -17,12 +17,20 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 1 && args[0] == "murmurs") return Murmurs.Render(args[1]);
+        if (args.Length > 3 && args[0] == "living") return LivingScenes.Render(args[1], args[2], args[3..]);
+        if (args.Length > 2 && args[0] == "hands-and-feet") return HandsAndFeet.Render(args[1], args[2], Array.IndexOf(args, "bare") >= 0);
+        if (args.Length > 1 && args[0] == "heard") return WhatOneHears.Render(args[1], Array.IndexOf(args, "levels") >= 0, Array.IndexOf(args, NewSounds.Flag) >= 0);
+        if (args.Length > 1 && args[0] == "fire-sings") return FireEvenings.Render(args[1]);
+        if (args.Length > 2 && args[0] == "voyage") return Voyage.Render(args);
+        if (args.Length > 3 && args[0] == "places") return PlacesByEar.Render(args);
+        if (args.Length > 3 && args[0] == "sea-by-ear") return SeaScenes.Render(args[1], args[2], args[3], Array.Find(args, a => a.StartsWith("only="))?.Substring(5));
         folder = args.Length > 0 && !args[0].StartsWith("-") ? args[0] : "unity/Builds/sound/T179/ours";
         NewSounds.On = Array.IndexOf(args, NewSounds.Flag) >= 0;
         int recorded = Array.IndexOf(args, NewSounds.RecordedFlag);
         NewSounds.Recorded = recorded >= 0 && recorded + 1 < args.Length;
         banks = NewSounds.Recorded ? args[recorded + 1] : null;
         Directory.CreateDirectory(folder);
+        if (Array.IndexOf(args, NewSounds.SongFlag) >= 0) return SongToHear.Write(folder, Array.Find(args, a => a.StartsWith("only=")));
         Sea();
         World();
         Deeds();
@@ -61,6 +69,7 @@ public static class Program
             Save("hull-" + name, "hull", $"water along the hull at {through} m/s", new Track(Long).Loop(hull, SeaRecipes.HullLoud(through) * SeaVolume, SeaRecipes.HullPitch(through)));
 
         Save("motor", "motor", "a motor at 0.6 throttle, 3 m/s", new Track(8f).Loop(SeaRecipes.Motor.Looped(), (0.25f + 0.45f * 0.6f) * SeaVolume, 0.55f + 0.6f * 0.6f + 0.02f * 3f));
+        Save("stone-drags", "anchor", "a stone dragging over the bed, heard at the bow", new Track(16f).Loop(DeedRecipes.StoneDrags.Looped(), DeedRecipes.DragLevel, 1.1f));
         Save("mast-creak", "creak", "a mast strained full", new Track(16f).Loop(SeaRecipes.CreakPlayed.Looped(), 0.5f * SeaVolume, 1.1f));
         Save("whirlpool", "whirlpool", "a whirlpool at full hearing", new Track(Long).Loop(SeaRecipes.Whirlpool.Looped(), SeaRecipes.RoarTop * SeaVolume, 1.05f));
 
@@ -128,8 +137,8 @@ public static class Program
         var run = WorldRecipes.SurfRun.Looped();
         foreach (var (name, h0) in new[] { ("calm", 0.5f), ("swell", 2f) })
         {
-            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t, SurfPeriod))), 0.08, Long);
-            var running = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t, SurfPeriod)), 0.08, Long);
+            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t, SurfPeriod)), NewSounds.Recorded), 0.08, Long);
+            var running = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t, SurfPeriod), NewSounds.On), 0.08, Long);
             Save("surf-" + name, "surf", $"surf breaking on a shore, waves {h0} m, every {SurfPeriod} s, heard from near",
                 NewSounds.Recorded ? new Track(Long).Loop(surf, loud, _ => RecordedParts.Pitch(SurfHeard.Pitch(h0)))
                     : new Track(Long).Loop(surf, loud, _ => SurfHeard.Pitch(h0)).Loop(run, running, t => SurfHeard.Pitch(h0) * SurfHeard.RunPitch(Behind(t, SurfPeriod))));
@@ -223,8 +232,17 @@ public static class Program
         Save(file, "steps", setting + $" at {WalkSpeed} m/s", track);
     }
 
+    static void Whale()
+    {
+        foreach (var recipe in WhaleRecipes.All) Save(Slug(recipe.name), "whale", $"'{recipe.name}' played once", new Track(recipe.seconds + 0.4f).Once(recipe.Once(), 0.2, 1f));
+        var blow = WhaleRecipes.Blow.Once();
+        foreach (float metres in new[] { 8f, 50f, 500f, 2000f })
+            Save($"whale-blow-{metres:0}m", "whale", $"the breath seen at 0.2 s and heard {metres:0} m off, as late and as loud as the game plays it", new Track(10f).Once(blow, 0.2 + WhaleHeard.Late(metres), WhaleHeard.BlowLoud * WhaleHeard.Fall(metres, WhaleHeard.BlowNear, WhaleHeard.BlowFar)));
+    }
+
     static void Asked()
     {
+        Whale();
         foreach (var (group, recipe) in AskedRecipes.Played)
         {
             var clip = recipe.Once();

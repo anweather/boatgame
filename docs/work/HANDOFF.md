@@ -5,8 +5,8 @@
 - **Who builds:** the PC and the Mac each run an Opus builder in Unity (started by the curator); cloud builders do work
   that needs no Editor and never merge. GitHub Actions' checks are off since 2026-12-13 (the user): the local checks before each merge
   are the gate.
-- **In the game since 2026-12-10:** the bigger grown home island is the island a new game starts on (C174; `-home-today`
-  keeps the old one) with the rebuilt starting village (C149), its hill path made by the path kit (C172) and the grass laid
+- **In the game since 2026-12-10:** the bigger grown home island is the island a new game starts on (C174; the only one
+  since #1023) with the rebuilt starting village (C149), its hill path made by the path kit (C172) and the grass laid
   over a root mat (F63); the cool blue shade (C149); the beach grass (F65), cheaper grass at Detail low (F64), lichen on the
   rocks (F62); the forest island's cliffs and their waterfall (C184 to C187); whirlpools drawn and heard (B162), a storm's
   own light (B159), a great storm's rain curtains (B408); the boats rebuilt from kit parts, sails in panels, the ship's oak
@@ -16,6 +16,14 @@
   boat (X16) and burns the village's huts, shared and saved (X18, X30); the ice wall in the north, drifting ice, its
   calving and a meteor's bite (W03, W05 to W07, W27); the world's warmth and the sun by place, night sweeping round the
   world (W09, W21, D57), breezes, fog, afternoon storms and the great winds by heat away from home (W23, W25, W26).
+- **Everything new is the game (D66, the user, 2026-12-23):** a player's build has every new part with nothing typed. `-not <part>` leaves one out,
+  `-nothing-new` gives the game of before. The Editor, the tests and the benches still have the game of before unless `-all-new` is typed, and a tool
+  that starts the build says which game it wants (`playing`, `tools/lib/machine.mjs`).
+- **The new sky and sea, since 2026-12-23 (D65):** taller, softer clouds, gold and rimmed in a low sun and a sea of them from
+  above, an afterglow, a silver moonlit night, fog with light in it, deeper shade and evening light on the land, light through
+  leaves, a bluer sea with torn foam and a light of its own at night are on for everybody; `-not all-looks` gives the old ones.
+  A weak graphics card draws the clouds light by itself (`CloudsChoice`, `CloudsWatched`). The combed high clouds were drawn
+  anew and are on with the rest (#1491, #1518).
 - **The look, since 2026-12-15:** our own hue-keeping tone curve the only one (R39 took out `-tonemap`'s others), the
   glow the only post-processing (B420); the baked fire the game's fire in its cream, orange and red (X37, X38, X41), the
   night round a fire darker with shadow-casting fire lights (X42; `-no-fire-shadows`), the field fire as a front (X43,

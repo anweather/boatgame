@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { caught, failedTests, parseFaults, planted, report } from './faults.mjs';
+import { caught, failedTests, fitsIn, parseFaults, planted, report } from './faults.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..', '..');
@@ -53,4 +55,26 @@ test('every listed fault can be planted in the code as it is', () => {
     assert.ok(existsSync(file), f.file);
     assert.doesNotThrow(() => planted(readFileSync(file, 'utf8'), f), f.name);
   }
+});
+
+test('a fault is planted only when the longest run so far still fits in the time given', () => {
+  assert.ok(fitsIn(40, 30, 10));
+  assert.ok(!fitsIn(40, 31, 10));
+  assert.ok(fitsIn(Infinity, 1000, 1000));
+});
+
+test('out of time it stops itself, says how far it got, and leaves every file as it was', { skip: process.platform === 'win32' }, () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'faults-in-time-'));
+  try {
+    const dotnet = path.join(dir, 'dotnet');
+    writeFileSync(dotnet, '#!/bin/sh\nsleep 0.6\n');
+    chmodSync(dotnet, 0o755);
+    const list = path.join(root, 'tools', 'check', 'faults.txt'), faults = parseFaults(readFileSync(list, 'utf8'));
+    const texts = () => faults.map((f) => readFileSync(path.join(root, f.file), 'utf8'));
+    const before = texts();
+    const r = spawnSync(process.execPath, [path.join(root, 'tools', 'check', 'faults.mjs'), '--minutes', '0.015'], { encoding: 'utf8', timeout: 300000, env: { ...process.env, DOTNET: dotnet } });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stdout, /^not planted for want of time: .* \[0 of \d+\]\n\(stopped after 0\.015 min\)$/m);
+    assert.deepEqual(texts(), before);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -10,14 +10,16 @@ public static class PatchThings
         public readonly System.Action<byte[]> take;
         public readonly System.Action asked;
         public readonly System.Action loaded;
+        public readonly System.Action<int, UnityEngine.Vector3> deed;
 
-        public Thing(string name, Patches set, System.Action<byte[]> take, System.Action asked, System.Action loaded)
+        public Thing(string name, Patches set, System.Action<byte[]> take, System.Action asked, System.Action loaded, System.Action<int, UnityEngine.Vector3> deed)
         {
             this.name = name;
             this.set = set;
             this.take = take;
             this.asked = asked;
             this.loaded = loaded;
+            this.deed = deed;
         }
     }
 
@@ -38,10 +40,10 @@ public static class PatchThings
 
     public static IReadOnlyList<Thing> All => things;
 
-    public static Thing Keep(string name, Patches set, System.Action<byte[]> take = null, System.Action asked = null, System.Action loaded = null)
+    public static Thing Keep(string name, Patches set, System.Action<byte[]> take = null, System.Action asked = null, System.Action loaded = null, System.Action<int, UnityEngine.Vector3> deed = null)
     {
         Forget(name);
-        var t = new Thing(name, set, take, asked, loaded);
+        var t = new Thing(name, set, take, asked, loaded, deed);
         things.Add(t);
         return t;
     }

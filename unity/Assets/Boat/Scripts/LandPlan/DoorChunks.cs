@@ -59,8 +59,6 @@ public sealed class DoorChunks : RockChunks
 
     static CliffKey Coarsest(CliffKey key) => new(0, key.x, key.y, key.z);
 
-    public CliffKey Block(int cube) => block[cube];
-
     public static int Fineness(CliffKey key) => DoorRock.Levels - 1 - key.level;
 
     public override int KeptTo => 0;

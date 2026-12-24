@@ -39,10 +39,12 @@ GameObjects, one player hosting.
   feet, in the water, the deck they stand on). So the land and the boats name no type of this folder.
 - **Every boat** (`Every<Boat>.All`, `../World/Every.cs`): each boat joins in `OnEnable` and leaves in `OnDisable`;
   ordered by instance id, and a change makes a new list, so a list held is a snapshot and a loop over it never
-  breaks. It replaces the scene searches for boats (`FindObjectsByType<Boat>`) everywhere but `NetSession` (kept
+  breaks. It replaces the scene searches for boats (`FindObjectsByType<Boat>`) everywhere but `NetReport` (kept
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
+- `NetReport`: the line a second each machine writes of what it sees (`-net-report`), a method a part of it, which
+  `tools/lib/reports.mjs` reads: change the two together.
 - **A slow joiner is waited for** (B505, `JoinWait.cs`, plain, `core/Tests.Net/JoinWaitTests.cs`): `NetSession.Prepare`
   sets the approval's wait (`ClientConnectionBufferTimeout`, 90 s; the scene's 10 s dropped a joiner growing the home
   island near a great city for 27 s, "ClosedByRemote") and the transport's silence (`DisconnectTimeoutMS`, 60 s; 30 s left 3 to spare).
@@ -56,7 +58,7 @@ GameObjects, one player hosting.
 - **One world for two friends** (`NetVersion`, `../World/SameWorld.cs`): a joiner sends its version and, when it has any, the switches that make its world;
   the host refuses another version first, then another world, with one sentence saying what differs, how to start the same, and (after a mark the menu cuts off)
   the switches themselves. The Play together page then has "Start again like your friend's" (`IPlayTogether.StartsLike`, `PauseMenu.StartLike`): the game saves, starts again with the
-  host's world and its own picture, and joins by the same code. **Why a running game cannot take the host's:** the home island is begun before the scene is there
+  host's world and its own picture (`-nothing-new` and the host's parts by name, D66), and joins by the same code. **Why a running game cannot take the host's:** the home island is begun before the scene is there
   and the switches are read once, as each class wakes. Only the names in `SameWorld.Same` are ever taken from a host. The refusal must stay under Netcode's 1,296 bytes, two a letter
   (`SameWorld.MostSaid`). The host's made islands and pace need no refusal: they are followed. A reason Netcode writes itself (`[Disconnect Event]...`) is never shown.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
@@ -100,7 +102,8 @@ GameObjects, one player hosting.
   shape, `Voices.Curve`); every voice is made `LoudDb` (12 dB) louder as it
   arrives (`VoiceMeter`, on the tap), so at arm's length it is over a great
   storm and by 8 m under it. The horn (`HornNear` 12 m, `HornFar` 260 m,
-  its curve as before) carries it several times as far. The settings for
+  its curve as before) carries it several times as far. With `-deck-voice` (#1668, off) a voice between two in the open
+  on one boat fades out at 40 m (`DeckVoice.Between`, from the two `NetSailor`s' boat and place). The settings for
   the curve are those numbers, `Steep` and `LoudDb`; `tools/measure/sound/sound.mjs voice`
   prints what they give (`../Sound/CLAUDE.md`).
 - `VoiceMeter` (its own file): on each voice's tap: who, speaking, the
@@ -421,6 +424,9 @@ stops only this clone's build, by its path, never another clone's.
   It also leaves out each machine's moments within `PennantWindSettles` (5 s) of its wind turning more than 5 degrees
   (B498): a pennant swings round to a new wind over about 4 s, so a joiner joining into the host's wind set by hand read
   it 12 degrees off the host's at its first moments. A change of the wind's strength is not left out (B91's calm).
+  Where the host's own pennant turns more than `PennantSwings` (10 degrees) between two of its rows, a second apart, the joiner's is held to
+  what lies between the two and not to a straight line through them (a canoe that slides off the beach turns hers 20 degrees in an instant, on
+  both machines at the same spot); the report counts those moments, and more than one in twenty of them is a FAIL (the curator, 2026-12-24).
 - `iceberg` and `iceberglate` set the wind by hand the moment the host listens, before the joiner joins, with the sky
   told to let go of the sea (`driveSea` off), so the host shares it (B498; before, the host alone had it). `icelate`'s
   joiner counts its 60 s from when its clock follows the host's.

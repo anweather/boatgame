@@ -257,7 +257,7 @@ public partial class LooseThings : MonoBehaviour
         return false;
     }
 
-    void PlaceStill(Loose x, Vector3 at, Quaternion turn)
+    public void PlaceStill(Loose x, Vector3 at, Quaternion turn)
     {
         x.State = LooseState.Free;
         x.Moved = false;
@@ -272,6 +272,12 @@ public partial class LooseThings : MonoBehaviour
         if (x == null || x.State != LooseState.Free) return;
         x.Body.interpolation = RigidbodyInterpolation.None;
         PlaceStill(x, at, turn);
+    }
+
+    public void LaidByTheSea(Loose x, Vector3 at, float yaw)
+    {
+        var turn = Quaternion.Euler(0f, yaw, 0f);
+        LieStill(x, at + Vector3.up * (Lies(x) + 0.03f), x.Kind == LooseKind.Log ? turn * Quaternion.Euler(90f, 0f, 0f) : turn);
     }
 
     public void LetGoOfAll()
@@ -534,7 +540,7 @@ public partial class LooseThings : MonoBehaviour
                 {
                     t.RainNext = GameClock.Now + Torches.RainLooks;
                     var l = sky.WeatherAt(new Vector2(head.x, head.z));
-                    t.Rain = Mathf.Max(l.Rain, l.rainSheet);
+                    t.Rain = Mathf.Max(FallingWaterStep.WetAt(head), Mathf.Max(l.Rain, l.rainSheet));
                 }
                 t.Flame = Torches.Rained(t.Flame, t.Rain, GameClock.Step);
                 if (t.Flame <= 0f) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} died in the rain ({1:0.00}) at {2:0.0} s of the world's clock", x.Id, t.Rain, GameClock.World));

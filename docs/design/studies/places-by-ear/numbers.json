@@ -1,0 +1,804 @@
+{
+ "wood-in-a-gust": {
+  "now": {
+   "among the palms": {
+    "db": -25.7,
+    "high_pct": 50.2,
+    "middle_hz": 2429,
+    "left_over_right_db": -0.4,
+    "alike": 1.0,
+    "step_db": 2.6
+   },
+   "walking to the wood": {
+    "db": -25.2,
+    "high_pct": 50.6,
+    "middle_hz": 2427,
+    "left_over_right_db": -0.2,
+    "alike": 1.0,
+    "step_db": 2.6
+   },
+   "in the wood": {
+    "db": -25.5,
+    "high_pct": 51.3,
+    "middle_hz": 2465,
+    "left_over_right_db": -3.0,
+    "alike": 0.96,
+    "step_db": 2.8
+   }
+  },
+  "before": {
+   "among the palms": {
+    "db": -30.5,
+    "high_pct": 2.8,
+    "middle_hz": 397,
+    "left_over_right_db": -0.4,
+    "alike": 1.0,
+    "step_db": 4.6
+   },
+   "walking to the wood": {
+    "db": -29.8,
+    "high_pct": 2.8,
+    "middle_hz": 404,
+    "left_over_right_db": -0.2,
+    "alike": 1.0,
+    "step_db": 5.5
+   },
+   "in the wood": {
+    "db": -30.5,
+    "high_pct": 2.2,
+    "middle_hz": 363,
+    "left_over_right_db": -2.3,
+    "alike": 0.96,
+    "step_db": 4.9
+   }
+  },
+  "new": {
+   "among the palms": {
+    "db": -30.6,
+    "high_pct": 16.1,
+    "middle_hz": 903,
+    "left_over_right_db": 0.8,
+    "alike": 0.39,
+    "step_db": 3.7
+   },
+   "walking to the wood": {
+    "db": -29.7,
+    "high_pct": 19.0,
+    "middle_hz": 1077,
+    "left_over_right_db": 0.7,
+    "alike": 0.29,
+    "step_db": 4.1
+   },
+   "in the wood": {
+    "db": -28.7,
+    "high_pct": 21.8,
+    "middle_hz": 1333,
+    "left_over_right_db": -3.4,
+    "alike": 0.08,
+    "step_db": 1.8
+   }
+  }
+ },
+ "quay-lane-hall": {
+  "now": {
+   "on the quay": {
+    "db": -25.2,
+    "high_pct": 46.6,
+    "middle_hz": 2370,
+    "left_over_right_db": -0.6,
+    "alike": 1.0,
+    "step_db": 2.5
+   },
+   "in the lane": {
+    "db": -24.5,
+    "high_pct": 47.2,
+    "middle_hz": 2380,
+    "left_over_right_db": -0.3,
+    "alike": 1.0,
+    "step_db": 3.3
+   },
+   "in the hall": {
+    "db": -26.1,
+    "high_pct": 38.2,
+    "middle_hz": 1989,
+    "left_over_right_db": -8.1,
+    "alike": 0.45,
+    "step_db": 3.2
+   }
+  },
+  "before": {
+   "on the quay": {
+    "db": -30.1,
+    "high_pct": 3.3,
+    "middle_hz": 419,
+    "left_over_right_db": -0.6,
+    "alike": 1.0,
+    "step_db": 4.7
+   },
+   "in the lane": {
+    "db": -30.0,
+    "high_pct": 3.1,
+    "middle_hz": 419,
+    "left_over_right_db": -0.3,
+    "alike": 1.0,
+    "step_db": 4.4
+   },
+   "in the hall": {
+    "db": -29.8,
+    "high_pct": 1.8,
+    "middle_hz": 321,
+    "left_over_right_db": -7.1,
+    "alike": 0.48,
+    "step_db": 6.1
+   }
+  },
+  "new": {
+   "on the quay": {
+    "db": -29.9,
+    "high_pct": 1.8,
+    "middle_hz": 342,
+    "left_over_right_db": -0.1,
+    "alike": 0.63,
+    "step_db": 4.7
+   },
+   "in the lane": {
+    "db": -33.6,
+    "high_pct": 0.8,
+    "middle_hz": 393,
+    "left_over_right_db": -0.1,
+    "alike": 0.42,
+    "step_db": 7.8
+   },
+   "in the hall": {
+    "db": -44.8,
+    "high_pct": 0.2,
+    "middle_hz": 255,
+    "left_over_right_db": 0.2,
+    "alike": 0.88,
+    "step_db": 15.5
+   }
+  }
+ },
+ "rain-on-the-roof": {
+  "now": {
+   "inside, rain": {
+    "db": -26.0,
+    "high_pct": 62.4,
+    "middle_hz": 2808,
+    "left_over_right_db": -0.5,
+    "alike": 1.0,
+    "step_db": 3.3
+   },
+   "outside, rain on a hat": {
+    "db": -24.4,
+    "high_pct": 60.3,
+    "middle_hz": 3140,
+    "left_over_right_db": -0.1,
+    "alike": 1.0,
+    "step_db": 1.5
+   },
+   "under the palms": {
+    "db": -23.1,
+    "high_pct": 61.5,
+    "middle_hz": 3103,
+    "left_over_right_db": -1.0,
+    "alike": 0.99,
+    "step_db": 1.6
+   },
+   "after, under the palms": {
+    "db": -25.3,
+    "high_pct": 53.1,
+    "middle_hz": 2619,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 2.3
+   },
+   "inside again, after": {
+    "db": -25.7,
+    "high_pct": 63.3,
+    "middle_hz": 2765,
+    "left_over_right_db": 0.3,
+    "alike": 1.0,
+    "step_db": 3.1
+   }
+  },
+  "before": {
+   "inside, rain": {
+    "db": -31.1,
+    "high_pct": 3.1,
+    "middle_hz": 447,
+    "left_over_right_db": -0.5,
+    "alike": 1.0,
+    "step_db": 3.9
+   },
+   "outside, rain on a hat": {
+    "db": -25.7,
+    "high_pct": 20.8,
+    "middle_hz": 1448,
+    "left_over_right_db": -0.1,
+    "alike": 1.0,
+    "step_db": 2.0
+   },
+   "under the palms": {
+    "db": -25.4,
+    "high_pct": 18.9,
+    "middle_hz": 1346,
+    "left_over_right_db": -0.3,
+    "alike": 1.0,
+    "step_db": 2.1
+   },
+   "after, under the palms": {
+    "db": -30.1,
+    "high_pct": 1.7,
+    "middle_hz": 373,
+    "left_over_right_db": 0.1,
+    "alike": 1.0,
+    "step_db": 2.5
+   },
+   "inside again, after": {
+    "db": -32.2,
+    "high_pct": 2.6,
+    "middle_hz": 451,
+    "left_over_right_db": 0.3,
+    "alike": 1.0,
+    "step_db": 4.4
+   }
+  },
+  "new": {
+   "inside, rain": {
+    "db": -35.6,
+    "high_pct": 8.7,
+    "middle_hz": 934,
+    "left_over_right_db": -0.1,
+    "alike": 0.56,
+    "step_db": 2.8
+   },
+   "outside, rain on a hat": {
+    "db": -27.7,
+    "high_pct": 18.7,
+    "middle_hz": 1306,
+    "left_over_right_db": -0.0,
+    "alike": 0.39,
+    "step_db": 2.6
+   },
+   "under the palms": {
+    "db": -26.4,
+    "high_pct": 28.9,
+    "middle_hz": 1659,
+    "left_over_right_db": -0.1,
+    "alike": 0.34,
+    "step_db": 1.7
+   },
+   "after, under the palms": {
+    "db": -34.3,
+    "high_pct": 13.3,
+    "middle_hz": 784,
+    "left_over_right_db": 0.0,
+    "alike": 0.46,
+    "step_db": 3.0
+   },
+   "inside again, after": {
+    "db": -39.6,
+    "high_pct": 22.7,
+    "middle_hz": 1344,
+    "left_over_right_db": 0.4,
+    "alike": 0.49,
+    "step_db": 3.6
+   }
+  }
+ },
+ "under-the-arch": {
+  "now": {
+   "on the beach": {
+    "db": -24.8,
+    "high_pct": 51.7,
+    "middle_hz": 2521,
+    "left_over_right_db": -0.1,
+    "alike": 1.0,
+    "step_db": 5.6
+   },
+   "just under it": {
+    "db": -25.6,
+    "high_pct": 52.3,
+    "middle_hz": 2502,
+    "left_over_right_db": -5.9,
+    "alike": 0.93,
+    "step_db": 2.3
+   },
+   "standing under it": {
+    "db": -25.4,
+    "high_pct": 45.8,
+    "middle_hz": 2286,
+    "left_over_right_db": -6.9,
+    "alike": 0.76,
+    "step_db": 3.9
+   }
+  },
+  "before": {
+   "on the beach": {
+    "db": -31.9,
+    "high_pct": 3.4,
+    "middle_hz": 461,
+    "left_over_right_db": -0.1,
+    "alike": 1.0,
+    "step_db": 4.9
+   },
+   "just under it": {
+    "db": -30.9,
+    "high_pct": 3.0,
+    "middle_hz": 410,
+    "left_over_right_db": -6.1,
+    "alike": 0.89,
+    "step_db": 5.2
+   },
+   "standing under it": {
+    "db": -29.4,
+    "high_pct": 1.9,
+    "middle_hz": 406,
+    "left_over_right_db": -7.0,
+    "alike": 0.8,
+    "step_db": 4.3
+   }
+  },
+  "new": {
+   "on the beach": {
+    "db": -30.2,
+    "high_pct": 2.5,
+    "middle_hz": 362,
+    "left_over_right_db": 0.5,
+    "alike": 0.43,
+    "step_db": 4.1
+   },
+   "just under it": {
+    "db": -32.7,
+    "high_pct": 2.0,
+    "middle_hz": 337,
+    "left_over_right_db": -1.1,
+    "alike": 0.5,
+    "step_db": 5.2
+   },
+   "standing under it": {
+    "db": -32.7,
+    "high_pct": 1.1,
+    "middle_hz": 387,
+    "left_over_right_db": -0.4,
+    "alike": 0.52,
+    "step_db": 5.1
+   }
+  }
+ },
+ "over-the-hill": {
+  "now": {
+   "the beach": {
+    "db": -25.1,
+    "high_pct": 48.6,
+    "middle_hz": 2483,
+    "left_over_right_db": -0.9,
+    "alike": 1.0,
+    "step_db": 2.2
+   },
+   "half way up": {
+    "db": -27.2,
+    "high_pct": 36.1,
+    "middle_hz": 2025,
+    "left_over_right_db": -0.4,
+    "alike": 1.0,
+    "step_db": 1.7
+   },
+   "the top": {
+    "db": -25.3,
+    "high_pct": 43.4,
+    "middle_hz": 2267,
+    "left_over_right_db": -6.6,
+    "alike": 0.8,
+    "step_db": 2.5
+   },
+   "behind the hill": {
+    "db": -25.6,
+    "high_pct": 50.3,
+    "middle_hz": 2520,
+    "left_over_right_db": 0.6,
+    "alike": 1.0,
+    "step_db": 2.7
+   }
+  },
+  "before": {
+   "the beach": {
+    "db": -30.6,
+    "high_pct": 4.1,
+    "middle_hz": 472,
+    "left_over_right_db": -0.9,
+    "alike": 1.0,
+    "step_db": 4.0
+   },
+   "half way up": {
+    "db": -29.2,
+    "high_pct": 2.0,
+    "middle_hz": 333,
+    "left_over_right_db": -0.7,
+    "alike": 1.0,
+    "step_db": 5.9
+   },
+   "the top": {
+    "db": -29.6,
+    "high_pct": 3.2,
+    "middle_hz": 438,
+    "left_over_right_db": -7.8,
+    "alike": 0.81,
+    "step_db": 6.1
+   },
+   "behind the hill": {
+    "db": -30.9,
+    "high_pct": 2.3,
+    "middle_hz": 379,
+    "left_over_right_db": 0.6,
+    "alike": 1.0,
+    "step_db": 5.2
+   }
+  },
+  "new": {
+   "the beach": {
+    "db": -29.7,
+    "high_pct": 2.3,
+    "middle_hz": 310,
+    "left_over_right_db": -0.9,
+    "alike": 0.49,
+    "step_db": 4.3
+   },
+   "half way up": {
+    "db": -34.1,
+    "high_pct": 1.7,
+    "middle_hz": 294,
+    "left_over_right_db": -0.3,
+    "alike": 0.59,
+    "step_db": 6.4
+   },
+   "the top": {
+    "db": -32.1,
+    "high_pct": 2.3,
+    "middle_hz": 385,
+    "left_over_right_db": -0.1,
+    "alike": 0.42,
+    "step_db": 6.5
+   },
+   "behind the hill": {
+    "db": -36.1,
+    "high_pct": 1.1,
+    "middle_hz": 319,
+    "left_over_right_db": 0.2,
+    "alike": 0.67,
+    "step_db": 4.2
+   }
+  }
+ },
+ "a-knock-in-fog": {
+  "now": {
+   "cliff at 300 m": {
+    "db": -27.5,
+    "high_pct": 1.0,
+    "middle_hz": 399,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 4.7
+   },
+   "cliff at 100 m": {
+    "db": -27.4,
+    "high_pct": 0.9,
+    "middle_hz": 393,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 5.8
+   },
+   "a beach at 100 m": {
+    "db": -27.1,
+    "high_pct": 1.0,
+    "middle_hz": 424,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 6.7
+   }
+  },
+  "before": {
+   "cliff at 300 m": {
+    "db": -29.0,
+    "high_pct": 0.6,
+    "middle_hz": 508,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 6.8
+   },
+   "cliff at 100 m": {
+    "db": -28.1,
+    "high_pct": 0.5,
+    "middle_hz": 492,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 8.8
+   },
+   "a beach at 100 m": {
+    "db": -27.7,
+    "high_pct": 0.9,
+    "middle_hz": 515,
+    "left_over_right_db": 0.0,
+    "alike": 1.0,
+    "step_db": 8.5
+   }
+  },
+  "new": {
+   "cliff at 300 m": {
+    "db": -29.5,
+    "high_pct": 0.2,
+    "middle_hz": 483,
+    "left_over_right_db": 0.0,
+    "alike": 0.95,
+    "step_db": 6.8
+   },
+   "cliff at 100 m": {
+    "db": -28.8,
+    "high_pct": 0.2,
+    "middle_hz": 488,
+    "left_over_right_db": -0.0,
+    "alike": 0.82,
+    "step_db": 8.4
+   },
+   "a beach at 100 m": {
+    "db": -28.4,
+    "high_pct": 0.4,
+    "middle_hz": 496,
+    "left_over_right_db": 0.0,
+    "alike": 0.86,
+    "step_db": 8.5
+   }
+  }
+ },
+ "a-bell-near-and-far": {
+  "now": {
+   "20 m": {
+    "db": -25.8,
+    "high_pct": 0.8,
+    "middle_hz": 429,
+    "left_over_right_db": -3.3,
+    "alike": 0.97,
+    "step_db": 5.9
+   },
+   "100 m": {
+    "db": -29.8,
+    "high_pct": 2.2,
+    "middle_hz": 342,
+    "left_over_right_db": -1.2,
+    "alike": 0.97,
+    "step_db": 4.6
+   },
+   "400 m": {
+    "db": -31.4,
+    "high_pct": 3.5,
+    "middle_hz": 301,
+    "left_over_right_db": -0.1,
+    "alike": 1.0,
+    "step_db": 3.9
+   }
+  },
+  "before": {
+   "20 m": {
+    "db": -26.5,
+    "high_pct": 0.7,
+    "middle_hz": 511,
+    "left_over_right_db": -3.7,
+    "alike": 0.98,
+    "step_db": 4.4
+   },
+   "100 m": {
+    "db": -31.8,
+    "high_pct": 1.5,
+    "middle_hz": 498,
+    "left_over_right_db": -1.9,
+    "alike": 0.96,
+    "step_db": 5.3
+   },
+   "400 m": {
+    "db": -32.1,
+    "high_pct": 2.0,
+    "middle_hz": 487,
+    "left_over_right_db": -0.1,
+    "alike": 1.0,
+    "step_db": 6.0
+   }
+  },
+  "new": {
+   "20 m": {
+    "db": -26.6,
+    "high_pct": 0.4,
+    "middle_hz": 448,
+    "left_over_right_db": -2.7,
+    "alike": 0.43,
+    "step_db": 5.7
+   },
+   "100 m": {
+    "db": -33.3,
+    "high_pct": 1.1,
+    "middle_hz": 460,
+    "left_over_right_db": -1.4,
+    "alike": 0.36,
+    "step_db": 4.9
+   },
+   "400 m": {
+    "db": -34.1,
+    "high_pct": 1.9,
+    "middle_hz": 508,
+    "left_over_right_db": -0.1,
+    "alike": 0.23,
+    "step_db": 7.4
+   }
+  }
+ },
+ "turning-on-the-beach": {
+  "now": {
+   "facing inland": {
+    "db": -25.2,
+    "high_pct": 54.4,
+    "middle_hz": 2602,
+    "left_over_right_db": 1.9,
+    "alike": 1.0,
+    "step_db": 2.8
+   },
+   "sea on the right": {
+    "db": -22.8,
+    "high_pct": 55.1,
+    "middle_hz": 2564,
+    "left_over_right_db": -11.3,
+    "alike": 0.75,
+    "step_db": 2.5
+   },
+   "facing the sea": {
+    "db": -29.2,
+    "high_pct": 45.2,
+    "middle_hz": 2076,
+    "left_over_right_db": -1.6,
+    "alike": 0.99,
+    "step_db": 3.0
+   },
+   "sea on the left": {
+    "db": -27.2,
+    "high_pct": 49.5,
+    "middle_hz": 2293,
+    "left_over_right_db": 9.0,
+    "alike": 0.69,
+    "step_db": 2.1
+   },
+   "walking along": {
+    "db": -26.0,
+    "high_pct": 50.0,
+    "middle_hz": 2422,
+    "left_over_right_db": -10.0,
+    "alike": 0.6,
+    "step_db": 2.9
+   }
+  },
+  "before": {
+   "facing inland": {
+    "db": -31.2,
+    "high_pct": 3.3,
+    "middle_hz": 449,
+    "left_over_right_db": 1.9,
+    "alike": 1.0,
+    "step_db": 3.3
+   },
+   "sea on the right": {
+    "db": -31.0,
+    "high_pct": 3.1,
+    "middle_hz": 421,
+    "left_over_right_db": -8.9,
+    "alike": 0.72,
+    "step_db": 3.4
+   },
+   "facing the sea": {
+    "db": -32.4,
+    "high_pct": 1.7,
+    "middle_hz": 323,
+    "left_over_right_db": -2.1,
+    "alike": 0.99,
+    "step_db": 5.0
+   },
+   "sea on the left": {
+    "db": -31.0,
+    "high_pct": 3.4,
+    "middle_hz": 407,
+    "left_over_right_db": 11.5,
+    "alike": 0.69,
+    "step_db": 2.5
+   },
+   "walking along": {
+    "db": -30.3,
+    "high_pct": 2.7,
+    "middle_hz": 391,
+    "left_over_right_db": -8.9,
+    "alike": 0.61,
+    "step_db": 5.8
+   }
+  },
+  "new": {
+   "facing inland": {
+    "db": -29.6,
+    "high_pct": 2.0,
+    "middle_hz": 355,
+    "left_over_right_db": -0.4,
+    "alike": 0.52,
+    "step_db": 4.2
+   },
+   "sea on the right": {
+    "db": -29.8,
+    "high_pct": 2.5,
+    "middle_hz": 337,
+    "left_over_right_db": -2.9,
+    "alike": 0.46,
+    "step_db": 3.7
+   },
+   "facing the sea": {
+    "db": -31.3,
+    "high_pct": 2.1,
+    "middle_hz": 286,
+    "left_over_right_db": 0.8,
+    "alike": 0.58,
+    "step_db": 3.6
+   },
+   "sea on the left": {
+    "db": -29.8,
+    "high_pct": 2.6,
+    "middle_hz": 390,
+    "left_over_right_db": 3.6,
+    "alike": 0.36,
+    "step_db": 3.6
+   },
+   "walking along": {
+    "db": -29.7,
+    "high_pct": 2.4,
+    "middle_hz": 334,
+    "left_over_right_db": -2.8,
+    "alike": 0.46,
+    "step_db": 5.1
+   }
+  },
+  "new-speakers": {
+   "facing inland": {
+    "db": -28.6,
+    "high_pct": 2.0,
+    "middle_hz": 411,
+    "left_over_right_db": -1.1,
+    "alike": 0.57,
+    "step_db": 3.8
+   },
+   "sea on the right": {
+    "db": -27.7,
+    "high_pct": 3.1,
+    "middle_hz": 432,
+    "left_over_right_db": -7.4,
+    "alike": 0.58,
+    "step_db": 3.2
+   },
+   "facing the sea": {
+    "db": -30.2,
+    "high_pct": 2.4,
+    "middle_hz": 392,
+    "left_over_right_db": 1.7,
+    "alike": 0.63,
+    "step_db": 3.1
+   },
+   "sea on the left": {
+    "db": -27.4,
+    "high_pct": 3.2,
+    "middle_hz": 490,
+    "left_over_right_db": 8.6,
+    "alike": 0.57,
+    "step_db": 3.1
+   },
+   "walking along": {
+    "db": -27.7,
+    "high_pct": 2.8,
+    "middle_hz": 435,
+    "left_over_right_db": -7.0,
+    "alike": 0.61,
+    "step_db": 4.0
+   }
+  }
+ }
+}

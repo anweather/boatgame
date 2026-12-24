@@ -96,14 +96,14 @@ public static class SaltFolk
         yield return O(247.6f, l, 304.6f, 200f, Pose.Carry, "a full basket");
         yield return O(232.4f, l, 305f, 30f, Pose.Point, "counts baskets");
         yield return O(222f, l, 308f, 40f, Pose.Bend, "fills a basket");
-        foreach (var (name, foot, head) in SaltQuarterWorks.HillLadders)
+        foreach (var (name, foot, head) in SaltHill.HillLadders)
         {
             float t = 0.35f + 0.3f * SaltParts.U(n, 9, 8701);
             var at = Vector3.Lerp(foot, head, t);
             var way = head - foot;
             yield return O(at.x, at.y, at.z, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, Pose.Climb, name);
         }
-        foreach (var (x, y, z, turn, pose) in SaltQuarterWorks.HillHands) yield return O(x, y, z, turn, pose, "digs salt on the hill");
+        foreach (var (x, y, z, turn, pose) in SaltHill.HillHands) yield return O(x, y, z, turn, pose, "digs salt on the hill");
         foreach (var (x, z, turn) in new[] { (258f, 281f, 40f), (272f, 288f, -30f), (284f, 274f, 120f), (292f, 290f, 200f) }) yield return O(x, -0.1f, z, turn, Pose.Rake, "rakes the cones", Hour.Late);
         foreach (var (x, z, turn) in new[] { (190f, 190f, 40f), (196f, 230f, 100f), (163f, 224f, -20f), (206f, 291f, 80f) }) yield return O(x, -0.1f, z, turn, Pose.Rake, "rakes a pan", Hour.Late);
         yield return O(186f, low, 205.7f, -90f, Pose.Walk, "out to the pans", Hour.Late);
@@ -163,7 +163,7 @@ public static class SaltFolk
             float pick = SaltParts.U(b.seed, 1, 8703);
             if (b.kit == SaltQuarterKit.House && pick < 0.75f)
             {
-                var plan = new SaltQuarterKit.CourtPlan(b);
+                var plan = new SaltCourtHouses.CourtPlan(b);
                 var at = plan.Pool + new Vector3(-1.35f, 0f, 0.55f);
                 var world = CottageDress.World(b, new Vector3(b.mirrored ? b.wide - at.x : at.x, 0f, at.z));
                 yield return O(world.x, world.y, world.z, b.Turn + 90f + 40f * pick, pick < 0.35f ? Pose.Sit : Pose.Stand, "in the court");

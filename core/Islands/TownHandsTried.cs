@@ -103,7 +103,7 @@ public static class TownHandsTried
         var walk = new LadderWalk();
         var near = new[] { line };
         var feet = from;
-        float walks = LadderWalk.Speed * 1.5f * Dt;
+        float walks = new LadderPace().up * 1.5f * Dt;
         for (int i = 0; i < 200 && !walk.Climbing; i++)
         {
             var goal = to == LadderWalk.Left.AtHead ? line.FeetAt(line.LevelWith(feet)) : line.head;

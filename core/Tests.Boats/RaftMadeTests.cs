@@ -220,4 +220,49 @@ public class RaftMadeTests
         for (int after = 0; after <= 8; after++)
             foreach (var (look, k) in RaftMade.Build(RaftDressed.After(after)).skins) Assert.IsTrue(k.vertices.Concat(k.normals).All(v => float.IsFinite(v.x + v.y + v.z)), $"after {after} steps, her {look}");
     }
+
+    static Vector3 Wind(float strong) => new(strong * 0.6f, 0f, strong * 0.8f);
+
+    [Test]
+    public void TheRoofsHemIsStillInACalmHeldAtItsRootsAndNeverFlungFar()
+    {
+        var hem = RaftMade.Build(Whole).skins[CityLooks.RoofHem];
+        var moved = new Vector3[hem.vertices.Count];
+        RaftHem.Swayed(hem.vertices, hem.uvs, Vector3.zero, 3f, moved);
+        Assert.That(moved, Is.EqualTo(hem.vertices));
+        RaftHem.Swayed(hem.vertices, hem.uvs, Wind(30f), 3f, moved);
+        float most = 0f;
+        for (int i = 0; i < moved.Length; i++)
+        {
+            float off = (moved[i] - hem.vertices[i]).magnitude;
+            most = Mathf.Max(most, off);
+            if (hem.uvs[i].y <= 0f) Assert.That(off, Is.Zero, "a root moved");
+        }
+        Assert.That(most, Is.InRange(0.01f, 0.06f));
+    }
+
+    [Test]
+    public void ASackIsGatheredAtItsNeckAndClosesOnItself()
+    {
+        for (int key = 0; key < 12; key++)
+        {
+            float Round(int row) => Enumerable.Range(0, 24).Average(i => new Vector2(SoftShapes.Sack(i * Mathf.PI / 12f, row, 0.3f, 0.15f, Vector2.zero, key).x, SoftShapes.Sack(i * Mathf.PI / 12f, row, 0.3f, 0.15f, Vector2.zero, key).z).magnitude);
+            Assert.That(Round(6), Is.LessThan(0.3f * Round(2)));
+            Assert.That(Round(SoftShapes.SackRows), Is.GreaterThan(Round(6)));
+            for (int row = 0; row <= SoftShapes.SackRows; row++) Assert.That((SoftShapes.Sack(0f, row, 0.3f, 0.15f, Vector2.zero, key) - SoftShapes.Sack(2f * Mathf.PI, row, 0.3f, 0.15f, Vector2.zero, key)).magnitude, Is.LessThan(1e-4f));
+        }
+    }
+
+    [Test]
+    public void ACoilLiesOnTheDeckInTurnsWithItsEndLeftOut()
+    {
+        for (int key = 0; key < 20; key++)
+        {
+            var line = SoftShapes.Coil(0.3f, 4, 0.05f, 10, key);
+            Assert.That(line.Min(p => p.y), Is.GreaterThanOrEqualTo(0.0249f));
+            Assert.That(line.Max(p => p.y), Is.LessThan(0.25f));
+            Assert.That(line[^1].y, Is.EqualTo(0.025f).Within(1e-4f), "its end is in the air");
+            Assert.That(new Vector2(line[^1].x, line[^1].z).magnitude, Is.GreaterThan(0.36f), "its end is hidden in the turns");
+        }
+    }
 }

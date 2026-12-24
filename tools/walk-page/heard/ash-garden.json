@@ -1,0 +1,19 @@
+{
+ "seed": 1811,
+ "feet": {"under": ["sand", "moss", "boards"], "sandUnder": 2.2},
+ "clips": {
+  "shore": {"kbps": 48},
+  "steam": {"kbps": 48},
+  "pool": {"kbps": 48},
+  "grass": {"kbps": 40},
+  "wind": {"kbps": 40}
+ },
+ "sounds": [
+  {"name": "the sea on the ash", "clip": "shore", "line": [[806, 0.2, 640], [812, 0.2, 664], [806, 0.2, 690], [796, 0.2, 712], [786, 0.2, 740]], "near": 4, "far": 90, "level": 0.34},
+  {"name": "the long red's vents", "clip": "steam", "line": [[612, 33, 604], [620, 33, 618], [612, 33, 634], [618, 32, 650], [630, 31, 660]], "near": 5, "far": 95, "steep": 1.1, "level": 0.5},
+  {"name": "the vents by the way", "clip": "steam", "at": [[659, 30.5, 621], [666, 30, 613]], "near": 3, "far": 46, "level": 0.42, "pitch": [1.1, 1.2]},
+  {"name": "warm water running over", "clip": "pool", "at": [[567.3, 49, 563.6]], "near": 3, "far": 40, "level": 0.5},
+  {"name": "wind in the flowers", "clip": "grass", "place": "round", "wind": true, "level": 0.1},
+  {"name": "wind on the hill", "clip": "wind", "at": [[570, 60, 570]], "near": 20, "far": 220, "wind": true, "level": 0.12}
+ ]
+}

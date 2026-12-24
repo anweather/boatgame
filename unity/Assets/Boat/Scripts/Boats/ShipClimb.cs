@@ -3,7 +3,7 @@ using UnityEngine;
 // Climbing the ship's rope ladders (B264, D7: a rung is a thing a hand holds), the plan without the engine, in the hull's frame: each ladder's line from its foot on the rail to its head at the mast or under the crow's nest, the climber's feet, eyes and hands at a place along it (on its outboard face, so never in the mast or the sail), the rung each hand holds as it goes hand over hand, which ladder a hand can take from where one stands and looks, and where one steps off at the top (into the crow's nest) and the foot (onto the main deck). Sailor climbs by it; ShipClimbTests (core) prove it.
 public static class ShipClimb
 {
-    public const float Speed = 0.7f, EyesUp = 1.3f, EyesOut = 0.15f, FeetOut = 0.2f, HandsUp = 1.45f, HandApart = 0.2f, Reach = 2f, LooksWithin = 40f, IntoTheNest = 0.5f, NestEdge = 0.9f;
+    public const float EyesUp = 1.3f, EyesOut = 0.15f, FeetOut = 0.2f, HandsUp = 1.45f, HandApart = 0.2f, Reach = 2f, LooksWithin = 40f, IntoTheNest = 0.5f, NestEdge = 0.9f;
 
     public static int Count => ShipPlan.Ladders.Length;
 

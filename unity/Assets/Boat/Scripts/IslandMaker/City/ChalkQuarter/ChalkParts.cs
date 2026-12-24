@@ -282,7 +282,7 @@ public static class ChalkParts
             float down = Mathf.Abs(j * 2f / rows - 1f), pick = 0.7f * U(seed, i * 7 + (j * 2 < rows ? 1 : 0), 8411) + 0.3f * U(seed, i * 31 + j * 5, 8412) + (age - 0.35f) * 0.55f;
             bool course = (j * 2 < rows ? j : rows - 1 - j) % 4 == 3;
             if (course) pick += 0.22f;
-            return pick < 0.5f ? Straw : pick < 0.86f + 0.1f * down ? CityLooks.HomeStraw : OldStraw;
+            return pick < 0.5f ? Straw : CityLooks.HomeStraw;
         }
 
         public void Lay(KitRecipe r, int seed, bool inside = true, float every = 0.62f)
@@ -496,6 +496,7 @@ public static class ChalkParts
 
     public static void Rail(KitRecipe r, Vector3 a, Vector3 b, float high = 0.95f, string look = Oak, float every = 0.9f, bool balusters = true)
     {
+        r.Rail(a, b, high);
         r.Begin(KitPart.Screen, look);
         float l = (b - a).magnitude;
         int n = Mathf.Max(1, Mathf.RoundToInt(l / every));

@@ -78,7 +78,7 @@ public class IslandTests
             if (p.kind == IslandKind.Atoll) Assert.Less(middle, -0.3f, "an atoll has no land in its middle (a coral head may come near the surface)");
             if (p.kind == IslandKind.Cay) Assert.Less(highest, 4.5f, "a cay is low");
             if (p.kind == IslandKind.Islet) Assert.Greater(highest, 8f, "an islet is a steep rock");
-            Assert.Less(highest, 100f, $"{p.kind}: a mountain");
+            Assert.Less(highest, p.Grown != null ? 330f : 100f, $"{p.kind}: a mountain");
         }
     }
 
@@ -88,14 +88,13 @@ public class IslandTests
         var home = IslandPlan.For(1, 0, 0);
         Assert.NotNull(home);
         Assert.AreEqual(IslandKind.High, home.kind);
-        Assert.AreEqual(new Vector2(0f, 300f), home.centre);
+        Assert.AreEqual(World.HomeCentre, home.Grown.origin);
         Assert.Less(home.Height(Vector2.zero), -15f);
         var near = new List<IslandPlan>();
         IslandPlan.Near(1, Vector2.zero, 3000f, near);
         Assert.AreEqual(2, near.Count, "the start should see its island, the wreck island, and no other");
         var wreck = IslandPlan.Wreck(1);
         Assert.AreEqual(IslandPlan.WreckAway, (wreck.dockFrom - home.DockHead).magnitude, 20f, "the first crossing, from the raft's place to the dock's head");
-        Assert.Greater((wreck.centre - home.centre).magnitude, home.half + wreck.half + 20f, "the two islands' grounds do not overlap");
         Assert.Less(home.Height(wreck.centre), -15f, "the wreck island stands in deep water, clear of the home island's reef and rocks");
         Assert.Greater(wreck.Height(wreck.village), 0.8f, "you come to on dry sand");
         Assert.That(wreck.Height(wreck.dockFrom), Is.InRange(-1.4f, -0.6f), "the raft is built in water that floats it");

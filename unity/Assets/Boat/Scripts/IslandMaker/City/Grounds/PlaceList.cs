@@ -154,6 +154,7 @@ public static class PlaceList
         StiltGround.Places,
         CapLandingDrawn.Places,
         HomeVillageMade.Places,
+        HomeVillageAfter.Places,
         HulkLandingGround.Places,
         GiantLandingGround.Places,
         RookeryLandingDrawn.Places,
@@ -168,6 +169,8 @@ public static class PlaceList
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);
 
     public static IEnumerable<string> Keys => All.Where(p => p.ready()).Select(p => p.key);
+
+    public static void Hand(MadePlace place) => byKey[place.key] = place;
 
     public static MadePlace Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
 

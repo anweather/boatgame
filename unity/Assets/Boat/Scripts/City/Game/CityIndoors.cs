@@ -92,87 +92,96 @@ public sealed class CityIndoors
         this.kits = kits;
         var leafed = new HashSet<string>();
         var stores = new HashSet<string>();
-        for (int k = 0; k < kits.Count; k++)
-        {
-            var r = kits[k].recipe;
-            if (r.role == BuildingRole.Furniture || r.Doorways == 0) continue;
-            var byDoorway = new SortedDictionary<int, Doorway>();
-            foreach (var l in r.Leaves)
-            {
-                if (!byDoorway.TryGetValue(l.doorway, out var d)) byDoorway[l.doorway] = d = new Doorway { kit = k, of = l.doorway, face = l.face, outward = l.swing < 0 };
-                d.leaves.Add(l);
-                d.store |= l.store;
-            }
-            foreach (var d in byDoorway.Values)
-            {
-                float lo = float.MaxValue, hi = float.MinValue;
-                foreach (var l in d.leaves)
-                {
-                    lo = Mathf.Min(lo, Mathf.Min(l.hinge.x, l.hinge.x + l.side * l.wide));
-                    hi = Mathf.Max(hi, Mathf.Max(l.hinge.x, l.hinge.x + l.side * l.wide));
-                }
-                d.middle = (lo + hi) * 0.5f;
-                d.at = kits[k].Placed(d.middle, d.face);
-                d.index = doorways.Count;
-                doorways.Add(d);
-                if (r.type != null) leafed.Add(r.type);
-                if (d.store && r.type != null) stores.Add(r.type);
-            }
-        }
+        for (int k = 0; k < kits.Count; k++) Gathered(k, leafed, stores);
         if (folk != null)
         {
             rules = new CityDoors(folk, leafed.Contains, stores.Contains);
-            var homes = new Dictionary<(int, int), CityDoor>();
-            var spots = new Dictionary<(int, int), CityDoor>();
-            foreach (var d in rules.doors)
-            {
-                if (d.keeping == DoorKeeping.Home) foreach (var h in d.homes) homes[Key(h.at)] = d;
-                else if (d.spot != null) spots[Key(d.spot.at)] = d;
-            }
-            foreach (var d in doorways)
-            {
-                var p = kits[d.kit].plot;
-                if (p == null) continue;
-                if (homes.TryGetValue(Key(p.at), out var home)) d.door = home;
-                else if (spots.TryGetValue(Key(p.Building), out var spot)) d.door = spot;
-                if (d.door != null) matched++;
-            }
+            Matched();
         }
         if (!furnish) return;
-        for (int k = 0; k < kits.Count; k++)
+        for (int k = 0; k < kits.Count; k++) Furnished(k, folk);
+    }
+
+    void Gathered(int k, HashSet<string> leafed, HashSet<string> stores)
+    {
+        var r = kits[k].recipe;
+        if (r.role == BuildingRole.Furniture || r.Doorways == 0) return;
+        var byDoorway = new SortedDictionary<int, Doorway>();
+        foreach (var l in r.Leaves)
         {
-            var kit = kits[k];
-            var r = kit.recipe;
-            var furnisher = KitBuildings.Own(r.city, c => c.rooms);
-            if (r.type == null || !r.Walled || furnisher == null || !furnisher.furnished(r.type)) continue;
-            var h = furnisher.home(r.type) && kit.plot != null && folk != null
-                ? HouseholdOf(kit.plot, r, folk.people, kit.plot.households != null && kit.plot.households.Length > 1 ? 1 : 0)
-                : new KitHousehold { standing = kit.plot != null ? kit.plot.standing : Standing.Middle, seed = KitHousehold.SeedOf(r.seed, 0) };
-            var f = furnisher.furnish(r, h);
-            var room = new Room { kit = k, furnished = f };
-            foreach (var p in f.placed)
-            {
-                furnishedPieces++;
-                if (!Solid.Contains(p.piece) || p.recipe == null) continue;
-                float top = 0f;
-                foreach (var s in p.recipe.near)
-                {
-                    s.Bounds(out _, out var b);
-                    top = Mathf.Max(top, b.y);
-                }
-                if (top < SolidLeast) continue;
-                room.solid.Add((new Vector3(p.lo.x, p.at.y + SolidUnder, p.lo.y), new Vector3(p.hi.x, p.at.y + top, p.hi.y), p.piece));
-                solidPieces++;
-            }
-            rooms.Add(room);
-            foreach (var q in r.rooms)
-                if (q.walled && !Clear(k, StandIn(k, q)))
-                {
-                    solidPieces -= room.solid.Count;
-                    room.solid.Clear();
-                    break;
-                }
+            if (!byDoorway.TryGetValue(l.doorway, out var d)) byDoorway[l.doorway] = d = new Doorway { kit = k, of = l.doorway, face = l.face, outward = l.swing < 0 };
+            d.leaves.Add(l);
+            d.store |= l.store;
         }
+        foreach (var d in byDoorway.Values)
+        {
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var l in d.leaves)
+            {
+                lo = Mathf.Min(lo, Mathf.Min(l.hinge.x, l.hinge.x + l.side * l.wide));
+                hi = Mathf.Max(hi, Mathf.Max(l.hinge.x, l.hinge.x + l.side * l.wide));
+            }
+            d.middle = (lo + hi) * 0.5f;
+            d.at = kits[k].Placed(d.middle, d.face);
+            d.index = doorways.Count;
+            doorways.Add(d);
+            if (r.type != null) leafed.Add(r.type);
+            if (d.store && r.type != null) stores.Add(r.type);
+        }
+    }
+
+    void Matched()
+    {
+        var homes = new Dictionary<(int, int), CityDoor>();
+        var spots = new Dictionary<(int, int), CityDoor>();
+        foreach (var d in rules.doors)
+        {
+            if (d.keeping == DoorKeeping.Home) foreach (var h in d.homes) homes[Key(h.at)] = d;
+            else if (d.spot != null) spots[Key(d.spot.at)] = d;
+        }
+        foreach (var d in doorways)
+        {
+            var p = kits[d.kit].plot;
+            if (p == null) continue;
+            if (homes.TryGetValue(Key(p.at), out var home)) d.door = home;
+            else if (spots.TryGetValue(Key(p.Building), out var spot)) d.door = spot;
+            if (d.door != null) matched++;
+        }
+    }
+
+    void Furnished(int k, Folk folk)
+    {
+        var kit = kits[k];
+        var r = kit.recipe;
+        var furnisher = KitBuildings.Own(r.city, c => c.rooms);
+        if (r.type == null || !r.Walled || furnisher == null || !furnisher.furnished(r.type)) return;
+        var h = furnisher.home(r.type) && kit.plot != null && folk != null
+            ? HouseholdOf(kit.plot, r, folk.people, kit.plot.households != null && kit.plot.households.Length > 1 ? 1 : 0)
+            : new KitHousehold { standing = kit.plot != null ? kit.plot.standing : Standing.Middle, seed = KitHousehold.SeedOf(r.seed, 0) };
+        var f = furnisher.furnish(r, h);
+        var room = new Room { kit = k, furnished = f };
+        foreach (var p in f.placed)
+        {
+            furnishedPieces++;
+            if (!Solid.Contains(p.piece) || p.recipe == null) continue;
+            float top = 0f;
+            foreach (var s in p.recipe.near)
+            {
+                s.Bounds(out _, out var b);
+                top = Mathf.Max(top, b.y);
+            }
+            if (top < SolidLeast) continue;
+            room.solid.Add((new Vector3(p.lo.x, p.at.y + SolidUnder, p.lo.y), new Vector3(p.hi.x, p.at.y + top, p.hi.y), p.piece));
+            solidPieces++;
+        }
+        rooms.Add(room);
+        foreach (var q in r.rooms)
+            if (q.walled && !Clear(k, StandIn(k, q)))
+            {
+                solidPieces -= room.solid.Count;
+                room.solid.Clear();
+                break;
+            }
     }
 
     public static bool InsideOf(KitRecipe r, Vector3 local)

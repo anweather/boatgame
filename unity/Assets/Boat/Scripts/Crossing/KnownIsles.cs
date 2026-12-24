@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The islands of one world as somebody may tell of them, made once on a low worker: each by its key on the chart, where it is and how wide, what kind it is with its signs, and whether it lies in the stormy seas; the island maker's own and those made by hand, but never the Evening Door. Who lives there is asked only of an island that matters (Lived) and kept. Next is the shore told from another at an hour, and Way what lies half way to it.
+public sealed class KnownIsles
+{
+    public const float Clear = 150f;
+
+    public sealed class Isle
+    {
+        public long key;
+        public Vector2 centre;
+        public float half;
+        public string biome;
+        public string[] signs = System.Array.Empty<string>();
+        public bool stormy, byHand;
+        public bool? lived;
+        public PlacedIsland placed;
+    }
+
+    public readonly int seed;
+    public readonly List<Isle> isles = new();
+    readonly Dictionary<long, Isle> byKey = new();
+    readonly WorldSites sites;
+
+    public KnownIsles(int seed, PaceSettings pace)
+    {
+        this.seed = seed;
+        var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
+        sites = WorldSites.Make(seed, placed);
+        var seas = Storms.SeasMiddle(seed, pace);
+        void Add(Isle i)
+        {
+            i.key = Chart.KeyOf(i.centre);
+            i.stormy = Storms.Seas(i.centre, seas, pace) > 0f;
+            isles.Add(i);
+            byKey[i.key] = i;
+        }
+        void ByHand(IslandPlan plan, string biome, bool lived, params string[] signs)
+        {
+            if (plan != null) Add(new Isle { centre = plan.centre, half = plan.half, biome = biome, signs = signs, lived = lived, byHand = true });
+        }
+        ByHand(IslandPlan.Home(seed), "palms", true);
+        ByHand(IslandPlan.Wreck(seed), "palms", false);
+        ByHand(IslandPlan.Forest(seed), "pines", false, "cloud on the tops");
+        ByHand(IslandPlan.NearIsle(seed), "palms", true, "noddies at dusk");
+        foreach (var p in placed) Add(new Isle { centre = p.centre, half = p.recipe.LandReach, biome = p.recipe.biome.id, signs = p.recipe.biome.signs, placed = p });
+    }
+
+    public Isle Of(long key) => byKey.TryGetValue(key, out var i) ? i : null;
+
+    public static float FromShore(Isle i, Vector2 at) => World.Distance(i.centre, at) - i.half;
+
+    public Isle Nearest(Vector2 at, float within)
+    {
+        Isle best = null;
+        float least = within;
+        foreach (var i in isles)
+            if (FromShore(i, at) is var far && far < least) (least, best) = (far, i);
+        return best;
+    }
+
+    public bool Lived(Isle i)
+    {
+        lock (i)
+        {
+            if (i.lived is { } known) return known;
+            bool lived = sites.GrantOf(i.placed) == SiteGrant.City;
+            if (!lived && HomesLand.On && !WorldSites.Quiet(i.placed))
+            {
+                var (shape, on) = IslandHomes.Settled(seed, i.placed, sites);
+                foreach (var _ in IslandHomes.On(seed, i.placed, sites, shape, on)) lived = true;
+            }
+            i.lived = lived;
+            return lived;
+        }
+    }
+
+    public ShoreTold Next(Isle from, HashSet<long> walked, AskBoat boat, float reachKm, float hour, TalkSettings s)
+    {
+        var places = new List<TalePlace>();
+        foreach (var i in isles)
+        {
+            if (i == from || i.byHand && !i.lived.Value) continue;
+            float km = Mathf.Max(0f, World.Distance(from.centre, i.centre) - i.half) / 1000f;
+            if (km <= reachKm) places.Add(new TalePlace { place = i.key, biome = i.biome, signs = i.signs, metresAway = World.Offset(from.centre, i.centre), kmByBoat = km, walked = walked.Contains(i.key), stormy = i.stormy });
+        }
+        var nearest = Tales.Nearest(places, reachKm);
+        if (nearest == null) return null;
+        nearest.lived = Lived(Of(nearest.place));
+        var tale = Tales.Next(new[] { nearest }, boat, reachKm, hour, s);
+        return new ShoreTold { from = from.key, to = nearest.place, at = from.centre, toward = Of(nearest.place).centre, biome = nearest.biome, sign = tale.sign.sign, lived = nearest.lived, waits = tale.waits };
+    }
+
+    public (string thing, Vector2 at, float turn) Way(ShoreTold t, HashSet<string> given, bool whales)
+    {
+        Vector2 a = t.at, b = t.at + World.Offset(t.at, t.toward);
+        Vector2? crosses = null;
+        if (whales)
+        {
+            var roads = new WhaleRoads(seed, GameDay.Seconds);
+            if (HalfWay.CrossesARoad(roads.Nearest, a, b, out var where)) crosses = where;
+        }
+        string thing = HalfWay.Meets(seed, t.from, t.to, (b - a).magnitude / 1000f, crosses.HasValue, given);
+        if (thing == null) return default;
+        if (thing == HalfWay.Whale) return (thing, World.Wrap(crosses.Value), 0f);
+        return HalfWay.Where(seed, t.from, t.to, a, b, OpenWater, out var at) ? (thing, World.Wrap(at), HalfWay.Heading(seed, t.from, t.to)) : default;
+    }
+
+    float OpenWater(Vector2 at)
+    {
+        float open = float.PositiveInfinity;
+        foreach (var i in isles) open = Mathf.Min(open, FromShore(i, at));
+        return open - Clear;
+    }
+}

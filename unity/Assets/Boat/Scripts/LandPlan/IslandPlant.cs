@@ -52,6 +52,7 @@ public enum IslandPlant
     Husks,
     Raincup,
     ButtressTree,
+    BrowsedTree,
     TreeFern,
     Orchid,
     CloudHarp,
@@ -159,6 +160,7 @@ public enum IslandPlant
     WindWall,
     Seat,
     TeaBush,
+    WallFern,
 }
 
 public struct PlantedPiece

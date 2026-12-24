@@ -2,14 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// What stands of the new village at a moment (S09, D2, D6: the village works while you sail): a plain sum of the clock and the deeds, never a roll and nothing ticked. The deeds (RisingDeeds) are who came ashore when, the timber the crew brought when, what was saved and which works had been paid for; they are all that is kept, as one line of text, so what is half built goes on from any moment. The work is done one thing at a time by the hands that are there: first the board and the stall, then a home for each household that has landed, those with old folk and children first, then the loom's shelter and the canoe shed, then what was left behind made anew, and last the works the crew had paid for. Each thing takes its timber (from the pile the crew brought, or cut by the same hands, which is slower) and then its raising, through its ground, its posts, its frame and its roof. A household sleeps under its sail until its home is whole. Every number is a setting (RisingSettings), for the paper play (#1624) to change.
+// What stands of the new village at a moment (S09, D2, D6: the village works while you sail): a plain sum of the clock and the deeds, never a roll and nothing ticked. The deeds (RisingDeeds) are who came ashore when, the timber the crew brought when, what was saved and which works had been paid for; they are all that is kept, as one line of text, so what is half built goes on from any moment. The work is done one thing at a time by the hands that are there: first the board and the stall, then a home for each household that has landed, those with old folk and children first, then the loom's shelter and the canoe shed, then what was left behind made anew, and last the works the crew had paid for. Each thing takes its timber (from the pile the crew brought, or cut by the same hands, which is slower) and then its raising, through its ground, its posts, its frame and its roof. A household sleeps under its sail until its home is whole. The first sail is cloth they had with them; the others are fetched off the ship by hands, the old one on her deck and then her three yards', and her yards stay bare until the homes under them are roofed (YardBare). Every number is a setting (RisingSettings), for the paper play (#1624) to change.
 public enum RisingKind { Commons, Home, LoomShelter, CanoeShed, Remade, Work }
 
 public enum RisingStage { NotBegun, Timber, Ground, Posts, Frame, Roof, Whole }
 
 public sealed class RisingSettings
 {
-    public float daySeconds = 1200f, fireHours = 0.5f, sailHours = 0.75f, campDays = 1f;
+    public float daySeconds = 1200f, fireHours = 1.6f, sailHours = 0.75f, campDays = 1f;
+    public float shipSailHours = 5f, shipSailsApart = 0.25f, broughtHours = 3.4f, stackHours = 2.6f, bentAgainHours = 1f;
     public float grownHands = 1f, oldHands = 0.5f, buildShare = 0.5f, cutDays = 2f;
     public int commonsTimber = 2, roundTimber = 2, longTimber = 3, loomTimber = 1, shedTimber = 2;
     public float commonsDays = 2f, roundDays = 4f, longDays = 5f, loomDays = 1.5f, shedDays = 3f, remadeDays = 2f, workDaysATimber = 1.5f;
@@ -121,6 +122,7 @@ public sealed class VillageRising
     public readonly double now;
     public readonly List<RisingThing> things = new();
     public readonly List<(List<int> huts, double upAt)> sails = new();
+    public readonly List<int> fromHer = new();
     public int pile;
 
     readonly IReadOnlyList<HomeHutPlace> huts;
@@ -145,16 +147,21 @@ public sealed class VillageRising
 
     static int People(HomeHutPlace h) => h.grown + h.old + h.children;
 
+    public static List<int> Order(IReadOnlyList<HomeHutPlace> huts)
+    {
+        var homes = new List<int>();
+        for (int i = 0; i < huts.Count; i++)
+            if (People(huts[i]) > 0) homes.Add(i);
+        homes.Sort((a, b) => huts[a].old != huts[b].old ? huts[b].old.CompareTo(huts[a].old) : huts[a].children != huts[b].children ? huts[b].children.CompareTo(huts[a].children) : a.CompareTo(b));
+        return homes;
+    }
+
     void Wanted()
     {
         var s = settings;
         void Add(RisingKind kind, int which, string name, int timber, float days) => things.Add(new RisingThing { kind = kind, which = which, name = name, timber = timber, raiseDays = days });
         Add(RisingKind.Commons, -1, "the board and the stall", s.commonsTimber, s.commonsDays);
-        var homes = new List<int>();
-        for (int i = 0; i < huts.Count; i++)
-            if (People(huts[i]) > 0) homes.Add(i);
-        homes.Sort((a, b) => huts[a].old != huts[b].old ? huts[b].old.CompareTo(huts[a].old) : huts[a].children != huts[b].children ? huts[b].children.CompareTo(huts[a].children) : a.CompareTo(b));
-        foreach (int i in homes)
+        foreach (int i in Order(huts))
         {
             bool round = huts[i].form == HomeForm.Round;
             Add(RisingKind.Home, i, huts[i].name, round ? s.roundTimber : s.longTimber, round ? s.roundDays : s.longDays);
@@ -179,10 +186,43 @@ public sealed class VillageRising
             groups.Add((g, from));
         }
         groups.Sort((a, b) => a.from != b.from ? a.from.CompareTo(b.from) : a.huts[0].CompareTo(b.huts[0]));
+        int hers = 0;
         foreach (var (g, from) in groups)
         {
-            last = Math.Max(last, from) + settings.sailHours * Hour;
+            bool first = from <= deeds.FirstLanding, off = first && sails.Count > 0;
+            last = off ? deeds.FirstLanding + (settings.shipSailHours + settings.shipSailsApart * hers) * Hour : Math.Max(last, from) + settings.sailHours * Hour;
+            fromHer.Add(off ? hers++ : -1);
             sails.Add((g, last));
+        }
+    }
+
+    public double TakenAt(int hers) => deeds.FirstLanding + (settings.shipSailHours + settings.shipSailsApart * hers - settings.broughtHours) * Hour;
+
+    public double ChestAt => deeds.FirstLanding + (settings.shipSailHours + settings.shipSailsApart * ShipSails) * Hour;
+
+    public double StacksAt => deeds.FirstLanding + settings.stackHours * Hour;
+
+    public bool Stacked(SavedThing thing) => now >= (thing == SavedThing.Chest ? ChestAt : StacksAt);
+
+    public const int ShipSails = 4, Yards = 3;
+
+    public bool YardBare(int mast)
+    {
+        int k = fromHer.IndexOf(ShipSails - Yards + mast);
+        if (k < 0 || now < TakenAt(ShipSails - Yards + mast)) return false;
+        double roofed = 0.0;
+        foreach (int i in sails[k].huts)
+            if (!double.IsInfinity(deeds.LandedAt(i))) roofed = Math.Max(roofed, Thing(RisingKind.Home, i).done);
+        return now < roofed + settings.bentAgainHours * Hour;
+    }
+
+    public int BareYards
+    {
+        get
+        {
+            int bare = 0;
+            for (int m = 0; m < Yards; m++) bare |= YardBare(m) ? 1 << m : 0;
+            return bare;
         }
     }
 
@@ -287,6 +327,16 @@ public sealed class VillageRising
     public bool Landed(int hut) => People(huts[hut]) > 0 && deeds.LandedAt(hut) <= now;
 
     public bool Housed(int hut) => Landed(hut) && Home(hut) == RisingStage.Whole;
+
+    public const int SailSteps = 5;
+    public const double RaisesFor = 12.0;
+
+    public int SailStep(int sail)
+    {
+        if (SailUp(sail)) return SailSteps;
+        double left = sails[sail].upAt - now;
+        return left <= 0.0 || left > RaisesFor ? 0 : 1 + (int)((RaisesFor - left) / RaisesFor * (SailSteps - 1.001));
+    }
 
     public bool SailUp(int sail)
     {

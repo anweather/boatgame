@@ -13,6 +13,7 @@ public static class GrassPlan
     public const float Tall = 0.45f, FadeFrom = 12f, Reach = 24f, MovedBy = 6f, BandLength = 9f, Period = 256f;
     public const float Slab = 1f / Shells;
     public const int FewShells = 4;
+    public const float FewFadeFrom = 8f, FewReach = 16f;
     public const float FlutterEvery = 1.9f, Lowest = 0.9f, VillageOut = 1.25f, VillageFade = 0.18f, DockAlong = 60f, DockWide = 5f;
     public const float PathFade = 1.2f, TopOut = 1.6f, HighestEye = 120f;
     public static readonly float[] BandSpeeds = { 1.5f, 3f, 6f, 12f };
@@ -42,12 +43,14 @@ public static class GrassPlan
         return (float)((p - System.Math.Floor(p)) * 2.0 * System.Math.PI);
     }
 
-    public const float GridReach = 1.45f;
+    public const float GridReach = 1.45f, GreenFrom = 0.25f, GreenSure = 0.03f;
+
+    public static bool GreenEnough(Vector2 asToday, float y) => LandLook.GreenAt(asToday, y, 1f) > GreenFrom - GreenSure;
 
     public static float Clear(IslandPlan plan, Vector2 world, float grid = 0f)
     {
         float clear = 1f;
-        if (plan.bare != null && plan.bare(world - plan.centre)) return 0f;
+        if (plan.laid != null ? plan.laid.Grassless(world - plan.centre) : plan.bare != null && plan.bare(world - plan.centre)) return 0f;
         if (plan.made != null)
         {
             var local = world - plan.centre;
@@ -83,10 +86,10 @@ public static class GrassPlan
 
     public static Vector3 GroundPoint(float[] heights, int n, float step, float half, int k) => new(-half + k % n * step, heights[k], -half + k / n * step);
 
-    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach)
+    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach, byte[] sheltered = null, System.Func<int, int, bool> bare = null)
     {
         var b = new Builder();
-        b.Build(plan, heights, colors, n, step, eye, reach);
+        b.Build(plan, heights, colors, n, step, eye, reach, null, bare, sheltered);
         return new Patch { centre = eye, verts = b.verts.ToArray(), normals = b.normals.ToArray(), colors = b.colors.ToArray(), looks = b.looks.ToArray(), tris = b.tris.ToArray() };
     }
 
@@ -102,17 +105,22 @@ public static class GrassPlan
         IslandPlan plan;
         float[] heights;
         Color32[] colorsAt;
+        byte[] sheltered;
+        readonly Dictionary<int, bool> green = new();
+        Vector2 today;
         int n;
         float step, half;
 
-        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null)
+        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null, byte[] sheltered = null)
         {
             this.plan = plan;
             this.heights = heights;
             this.colorsAt = colorsAt;
+            this.sheltered = sheltered;
             this.n = n;
             this.step = step;
             half = plan.half;
+            today = plan.Grown == null ? Vector2.zero : plan.AnchorShift;
             centre = eye;
             verts.Clear();
             normals.Clear();
@@ -121,6 +129,7 @@ public static class GrassPlan
             tris.Clear();
             index.Clear();
             clear.Clear();
+            green.Clear();
             var local = eye - plan.centre;
             int i0 = Mathf.Max(0, Mathf.FloorToInt((local.x - reach + half) / step));
             int i1 = Mathf.Min(n - 2, Mathf.CeilToInt((local.x + reach + half) / step));
@@ -135,9 +144,8 @@ public static class GrassPlan
                     if (fine != null && fine.Holds(i, j) || bare != null && bare(i, j)) continue;
                     int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
                     if (ClearAt(a) <= 0f && ClearAt(b) <= 0f && ClearAt(c) <= 0f && ClearAt(d) <= 0f) continue;
-                    int ta = Take(a), tb = Take(b), tc = Take(c), td = Take(d);
-                    tris.Add(ta); tris.Add(tc); tris.Add(tb);
-                    tris.Add(tb); tris.Add(tc); tris.Add(td);
+                    Grows(a, c, b);
+                    Grows(b, c, d);
                 }
             if (fine != null) Fine(fine, local, reach + step);
         }
@@ -160,11 +168,30 @@ public static class GrassPlan
                 verts.Add(v);
                 normals.Add(fine.normals[k]);
                 var c = fine.colors[k];
-                colors.Add(new Color(c.r, c.g, c.b, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
+                colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
                 var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
                 looks.Add(new Vector4(m.r, m.g, m.b, m.a));
             }
             foreach (int t in fine.tris) tris.Add(from + t);
+        }
+
+        void Grows(int a, int b, int c)
+        {
+            if (!GreenAt(a) && !GreenAt(b) && !GreenAt(c)) return;
+            tris.Add(Take(a));
+            tris.Add(Take(b));
+            tris.Add(Take(c));
+        }
+
+        bool GreenAt(int k)
+        {
+            if (plan.made != null) return true;
+            if (!green.TryGetValue(k, out bool grows))
+            {
+                var p = GroundPoint(heights, n, step, half, k);
+                green[k] = grows = GreenEnough(new Vector2(p.x, p.z) - today, p.y);
+            }
+            return grows;
         }
 
         float ClearAt(int k)
@@ -193,14 +220,37 @@ public static class GrassPlan
             verts.Add(GroundPoint(heights, n, step, half, k));
             normals.Add(GroundNormal(heights, n, step, k % n, k / n));
             Color c = colorsAt[k];
-            colors.Add(new Color(c.r, c.g, c.b, ClearAt(k)));
+            colors.Add(new Color(c.r, c.g, sheltered != null ? sheltered[k] / 255f : 0f, ClearAt(k)));
             looks.Add(LookAt(k));
             index[k] = at;
             return at;
         }
     }
 
+    public const float ShelterFrom = 0.3f, ShelterTo = 2.6f;
+
+    public static byte[] Sheltered(IReadOnlyList<IslandRocks.Rock> rocks, int n, float step, float half)
+    {
+        var near = new byte[n * n];
+        foreach (var r in rocks)
+        {
+            float round = 0.5f * Mathf.Max(r.size.x, r.size.z), reach = round + ShelterTo;
+            int i0 = Mathf.Max(0, Mathf.CeilToInt((r.at.x - reach + half) / step)), i1 = Mathf.Min(n - 1, Mathf.FloorToInt((r.at.x + reach + half) / step));
+            int j0 = Mathf.Max(0, Mathf.CeilToInt((r.at.z - reach + half) / step)), j1 = Mathf.Min(n - 1, Mathf.FloorToInt((r.at.z + reach + half) / step));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float off = new Vector2(-half + i * step - r.at.x, -half + j * step - r.at.z).magnitude - round;
+                    byte b = (byte)(255f * Mathf.Clamp01((ShelterTo - off) / (ShelterTo - ShelterFrom)) * Mathf.Clamp01(r.size.y / 1.2f));
+                    near[j * n + i] = System.Math.Max(near[j * n + i], b);
+                }
+        }
+        return near;
+    }
+
     public static bool FewAt(int detail) => detail == 0;
+
+    public static (float fadeFrom, float reach) Seen(bool few) => few ? (FewFadeFrom, FewReach) : (FadeFrom, Reach);
 
     public static bool Moved(Patch patch, Vector2 eye) => patch == null || (patch.centre - eye).sqrMagnitude > MovedBy * MovedBy;
 

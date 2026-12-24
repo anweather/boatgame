@@ -8,10 +8,11 @@ public enum RockSide { Air, Ground, Heap, Wall }
 public readonly struct KeptRound
 {
     public readonly float x, y, z, whole, fades;
-    public readonly bool stays;
+    public readonly bool stays, propped;
 
-    public KeptRound(Vector3 at, float whole, float fades, bool stays = false)
+    public KeptRound(Vector3 at, float whole, float fades, bool stays = false, bool propped = false)
     {
+        this.propped = propped;
         this.stays = stays;
         x = Snapped(at.x);
         y = Snapped(at.y);
@@ -28,12 +29,13 @@ public readonly struct KeptRound
 public struct KeptHere
 {
     public const float SameHeight = 1.4f;
+    public const float Plate = 1.3f, PropTo = 26f;
     public const int Most = 4;
 
     public struct One
     {
         public float x, smooth, y, fades, depth;
-        public bool tree;
+        public bool tree, propped;
     }
 
     One a, b, c, d;
@@ -66,13 +68,21 @@ public struct KeptHere
 
     public bool Any => count > 0;
 
+    public bool Propped(float ground, float y)
+    {
+        if (y > ground || ground - y > PropTo) return false;
+        for (int k = 0; k < count; k++)
+            if (!this[k].tree && (this[k].propped || ground - y <= Plate) && this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
+        return false;
+    }
+
     public float Holds(float y) => Holds(y, out _);
 
     public bool Firm(float ground, float y)
     {
-        if (ground - y > 1.3f) return false;
+        if (ground - y > PropTo) return false;
         for (int k = 0; k < count; k++)
-            if (this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
+            if ((this[k].propped || ground - y <= Plate) && this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
         return false;
     }
 
@@ -111,12 +121,13 @@ public sealed class BrokenCliffs
     readonly float[] crest;
     readonly float[] reach;
     readonly Dictionary<long, List<KeptRound>> kept = new();
+    readonly Dictionary<long, List<Sparing>> sparing = new();
     readonly float back, folds;
+    public readonly FreshScars scars;
     readonly WallCut cut;
     readonly bool[] steep;
     readonly WallPiece[] pieces;
-    readonly Dictionary<long, short[]> blocks = new();
-    readonly Dictionary<long, Cell> cells = new();
+    internal readonly KnownTiles<CliffStone> stones = new();
     readonly Vector2 weather;
     readonly int leanX, leanZ;
 
@@ -145,7 +156,7 @@ public sealed class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, RockWorked from = null)
     {
         this.n = n;
         this.step = step;
@@ -164,17 +175,20 @@ public sealed class BrokenCliffs
         steep = new bool[q * q * 2];
         reach = new float[q * q];
         FindSteep();
+        RoomForBlocks();
         if (keeps != null)
         {
             LetLoneTreesFall(keeps);
             foreach (var r in keeps)
-                if (!(r.fades < 1f && !r.stays && Fell(r.x, r.z))) Keep(new KeptRound(new Vector3(r.x, Drawn(r.x, r.z), r.z), r.whole, r.fades, r.stays));
+                if (!Left(r)) Keep(On(r));
         }
         heap = new float[n * n];
         fallen = new CliffFoot(this);
         under = new float[n * n];
+        scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
         var near = Feet();
         crest = Crests(near);
+        foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
         for (int j = 0; j < q; j++)
             for (int i = 0; i < q; i++)
@@ -183,8 +197,125 @@ public sealed class BrokenCliffs
                 hole[j * q + i] = Mathf.Min(Mathf.Min(near[k], near[k + 1]), Mathf.Min(near[k + n], near[k + n + 1])) < 1f || Heaped(k) || Heaped(k + 1) || Heaped(k + n) || Heaped(k + n + 1) || fallen.Over(i * step - half, j * step - half, step);
                 if (hole[j * q + i]) holes++;
             }
-        if (holes > 0) FillPits();
+        if (holes == 0) return;
+        if (from != null)
+        {
+            TakeBlocks(from);
+            if (keeps != null) Again(keeps, from.bare, from.hollow);
+            for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
+            Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
+            return;
+        }
+        FathomAll();
+        if (keeps != null) SeeToKept(keeps);
+        var bare = (float[])heap.Clone();
+        FillPits();
+        TellFilled(bare);
+        Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
     }
+
+    bool[] bareTrees, hollowWays;
+    int[] filled;
+    float[] fills;
+
+    public RockWorked Worked()
+    {
+        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills };
+        Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
+        TellBlocks(all);
+        return all;
+    }
+
+    const int BlockLong = (Block + 1) * (Block + 1) * (Block + 1) * 2;
+
+    public int Fathomed => Array.FindAll(blocks, b => b != null).Length;
+
+    void TellBlocks(RockWorked into)
+    {
+        var at = new List<int>();
+        for (int k = 0; k < blocks.Length; k++)
+            if (blocks[k] is { Length: BlockLong }) at.Add(k);
+        into.blockAt = at.ToArray();
+        into.blocks = new short[at.Count * BlockLong];
+        for (int k = 0; k < at.Count; k++) blocks[at[k]].CopyTo(into.blocks, k * BlockLong);
+    }
+
+    void TakeBlocks(RockWorked from)
+    {
+        for (int k = 0; k < from.blockAt.Length; k++)
+        {
+            var one = new short[BlockLong];
+            Array.Copy(from.blocks, k * BlockLong, one, 0, BlockLong);
+            blocks[from.blockAt[k]] = one;
+        }
+    }
+
+    float[] lowest;
+
+    internal float[] LowestBeside
+    {
+        get
+        {
+            lock (holds) return lowest ??= BrokenSkin.LowestBeside(this);
+        }
+    }
+
+    internal void ForgetLowest()
+    {
+        lock (holds) lowest = null;
+    }
+
+    void TellFilled(float[] before)
+    {
+        var at = new List<int>();
+        for (int k = 0; k < heap.Length; k++)
+            if (heap[k] != before[k]) at.Add(k);
+        filled = at.ToArray();
+        fills = Array.ConvertAll(filled, k => heap[k]);
+    }
+
+    const float TreePlate = 9f, WayPlate = 24f, PlateOver = 0.5f;
+
+    void SeeToKept(List<KeptRound> keeps)
+    {
+        var bare = Bare(keeps, true);
+        Again(keeps, bare, null);
+        var hollow = Bare(keeps, false);
+        Again(keeps, bare, hollow);
+        (bareTrees, hollowWays) = (bare, hollow);
+    }
+
+    bool[] Bare(List<KeptRound> keeps, bool trees)
+    {
+        const int Some = 256;
+        float plate = trees ? TreePlate : WayPlate;
+        var bare = new bool[keeps.Count];
+        LowWork.For(0, (keeps.Count + Some - 1) / Some, part =>
+        {
+            var seen = new Seen();
+            for (int k = part * Some; k < Mathf.Min(keeps.Count, (part + 1) * Some); k++)
+            {
+                var r = keeps[k];
+                if (r.fades < 1f != trees || !InHole(r.x, r.z)) continue;
+                float ground = Drawn(r.x, r.z), air = 0f;
+                for (float down = 0.6f; down < plate + PlateOver && air < PlateOver; down += 0.25f) air = At(new Vector3(r.x, ground - down, r.z), seen, out _) == RockSide.Air ? air + 0.25f : 0f;
+                bare[k] = air >= PlateOver;
+            }
+        });
+        return bare;
+    }
+
+    void Again(List<KeptRound> keeps, bool[] gone, bool[] propped)
+    {
+        kept.Clear();
+        sparing.Clear();
+        for (int k = 0; k < keeps.Count; k++)
+            if (!gone[k] && !Left(keeps[k])) Keep(On(keeps[k], propped != null && propped[k]));
+    }
+
+    bool Left(in KeptRound r) => r.fades < 1f && !r.stays && Fell(r.x, r.z);
+
+    KeptRound On(in KeptRound r, bool propped = false) => new(new Vector3(r.x, Drawn(r.x, r.z), r.z), r.whole, r.fades, r.stays, propped);
 
     void FillPits()
     {
@@ -198,7 +329,8 @@ public sealed class BrokenCliffs
         }
         LowWork.For(0, n, j =>
         {
-            for (int k = j * n; k < (j + 1) * n; k++) tops[k] = Mathf.Max(0f, Inner(k) ? TopAt(k % n * step - half, j * step - half) : heights[k]);
+            var seen = new Seen();
+            for (int k = j * n; k < (j + 1) * n; k++) tops[k] = Mathf.Max(0f, Inner(k) ? Top(k % n * step - half, j * step - half, seen, float.MaxValue, false) : heights[k]);
         });
         for (int k = 0; k < tops.Length; k++)
         {
@@ -264,6 +396,14 @@ public sealed class BrokenCliffs
             foreach (int o in next) heap[o] = to[o];
             from = next;
         }
+    }
+
+    readonly CliffHold[] holds = new CliffHold[CliffKey.Levels];
+
+    public CliffHold Hold(float cell)
+    {
+        int level = cell >= 4f ? CliffKey.Coarsest : cell >= 2f ? CliffKey.Feet : cell >= 1f ? CliffKey.Near : CliffKey.Finest;
+        lock (holds) return holds[level] ??= new CliffHold(this, cell, level == CliffKey.Feet ? null : Hold(CliffKey.CellOf(level == CliffKey.Finest ? CliffKey.Near : CliffKey.Feet)));
     }
 
     public bool Any => holes > 0;
@@ -400,21 +540,38 @@ public sealed class BrokenCliffs
 
     static float Reached(in KeptRound r) => r.whole + (r.fades < 1f ? TreeFades : r.fades) + 1.5f * HeldSpread * HeldDown + LedgeWide;
 
+    readonly struct Sparing
+    {
+        public readonly float x, y, z, whole, fades, reach, depth;
+        public readonly bool tree, propped;
+
+        public Sparing(in KeptRound r)
+        {
+            (x, y, z, whole, propped) = (r.x, r.y, r.z, r.whole, r.propped);
+            tree = r.fades < 1f;
+            fades = tree ? TreeFades : r.fades;
+            float wide = Reached(r), own = tree ? Seeded.Unit(Salt, Mathf.RoundToInt(r.x * 4f), Mathf.RoundToInt(r.z * 4f)) : 0f;
+            reach = wide * wide;
+            depth = tree ? 1.5f + 4f * own : WayStands;
+        }
+    }
+
     void Keep(KeptRound r)
     {
         long home = Key(Mathf.FloorToInt(r.x / KeptWide), 1, Mathf.FloorToInt(r.z / KeptWide));
         if (!kept.TryGetValue(home, out var beside)) kept[home] = beside = new List<KeptRound>();
         beside.Add(r);
+        var sparingIt = new Sparing(r);
         for (int j = Mathf.FloorToInt((r.z - Reached(r)) / KeptWide); j <= Mathf.FloorToInt((r.z + Reached(r)) / KeptWide); j++)
             for (int i = Mathf.FloorToInt((r.x - Reached(r)) / KeptWide); i <= Mathf.FloorToInt((r.x + Reached(r)) / KeptWide); i++)
             {
                 long key = Key(i, 0, j);
-                if (!kept.TryGetValue(key, out var some)) kept[key] = some = new List<KeptRound>();
-                some.Add(r);
+                if (!sparing.TryGetValue(key, out var some)) sparing[key] = some = new List<Sparing>();
+                some.Add(sparingIt);
             }
     }
 
-    List<KeptRound> KeptBy(long key) => kept.TryGetValue(key, out var some) ? some : null;
+    List<Sparing> KeptBy(long key) => sparing.TryGetValue(key, out var some) ? some : null;
 
     public KeptHere Spare(float x, float z) => Spare(x, z, KeptBy(Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide))));
 
@@ -422,22 +579,22 @@ public sealed class BrokenCliffs
     {
         long key = Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide));
         if (key != seen.keptKey) (seen.keptKey, seen.keptHere) = (key, KeptBy(key));
-        return Spare(x, z, seen.keptHere);
+        return Spare(x, z, (List<Sparing>)seen.keptHere);
     }
 
-    KeptHere Spare(float x, float z, List<KeptRound> some)
+    KeptHere Spare(float x, float z, List<Sparing> some)
     {
         var here = new KeptHere();
         if (some == null) return here;
         Ledge(x, z, out float lx, out float lz);
         foreach (var r in some)
         {
-            float dx = x - r.x, dz = z - r.z, d = dx * dx + dz * dz, wide = Reached(r), ex = lx - r.x, ez = lz - r.z, e = ex * ex + ez * ez;
-            if (d >= wide * wide && e >= wide * wide) continue;
-            float fades = r.fades < 1f ? TreeFades : r.fades, own = Seeded.Unit(Salt, Mathf.RoundToInt(r.x * 4f), Mathf.RoundToInt(r.z * 4f));
+            float dx = x - r.x, dz = z - r.z, d = dx * dx + dz * dz, ex = lx - r.x, ez = lz - r.z, e = ex * ex + ez * ez;
+            if (d >= r.reach && e >= r.reach) continue;
+            float off = Mathf.Sqrt(d) - r.whole;
             here.Take(new KeptHere.One
             {
-                x = Mathf.Min((Mathf.Sqrt(d) - r.whole) / 0.4f, Mathf.Floor((Mathf.Sqrt(e) - r.whole) / fades * 3f) / 3f), smooth = (Mathf.Sqrt(d) - r.whole) / fades, y = r.y, fades = fades, depth = r.fades < 1f ? 1.5f + 4f * own : WayStands, tree = r.fades < 1f,
+                x = Mathf.Min(off / 0.4f, Mathf.Floor((Mathf.Sqrt(e) - r.whole) / r.fades * 3f) / 3f), smooth = off / r.fades, y = r.y, fades = r.fades, depth = r.depth, tree = r.tree, propped = r.propped,
             });
         }
         return here;
@@ -487,8 +644,85 @@ public sealed class BrokenCliffs
         for (int k = 0; k < near.Length; k++) brinks[k] = brink[k] && before[k] ? 1f : 0f;
         for (int k = 0; k < near.Length; k++)
             if (Foot(k, out float rises) && Drop(k) < LevelDrop && (heights[k] < 6f || Drop(k, 22f) < 1.6f * LevelDrop)) Fan(k, Mathf.Min(rises, Above(k)));
+        foreach (var s in scars.all) Spill(s);
         fallen.Lay();
         return near;
+    }
+
+    void Spill(FreshScar s)
+    {
+        var side = new Vector3(-s.outward.z, 0f, s.outward.x);
+        for (int k = -1; k <= 1; k++)
+        {
+            var at = s.foot + side * (0.36f * s.wide * k) + s.outward * (k == 0 ? 2f : 0.5f);
+            fallen.Pour(at.x, at.z, Mathf.Max(Drawn(at.x, at.z), Under), s.HeapTall * (k == 0 ? 1f : 0.7f));
+        }
+    }
+
+    const float ScarStep = 2f, SteepRun = 0.5f, KeptFromScar = 13f, WaysUnder = 26f;
+
+    List<FreshScars.Place> ScarPlaces()
+    {
+        var sums = new SortedDictionary<(int j, int i), (float x, float z, float gx, float gz, int count)>();
+        int q = n - 1;
+        for (int k = 0; k < q * q; k++)
+        {
+            if (!steep[2 * k] && !steep[2 * k + 1]) continue;
+            int a = k / q * n + k % q;
+            float x = (k % q + 0.5f) * step - half, z = (k / q + 0.5f) * step - half;
+            var key = (Mathf.FloorToInt(z / FreshScars.Stretch), Mathf.FloorToInt(x / FreshScars.Stretch));
+            sums.TryGetValue(key, out var had);
+            sums[key] = (had.x + x, had.z + z, had.gx - (heights[a + 1] - heights[a] + heights[a + n + 1] - heights[a + n]), had.gz - (heights[a + n] - heights[a] + heights[a + n + 1] - heights[a + 1]), had.count + 1);
+        }
+        var all = new List<FreshScars.Place>();
+        foreach (var ((j, i), sum) in sums)
+        {
+            float l = Mathf.Sqrt(sum.gx * sum.gx + sum.gz * sum.gz);
+            if (sum.count * step * step < 40f || l < 1e-3f) continue;
+            var o = new Vector3(sum.gx / l, 0f, sum.gz / l);
+            var foot = new Vector3(sum.x / sum.count, 0f, sum.z / sum.count);
+            var top = foot;
+            float High(Vector3 p) => Drawn(p.x, p.z);
+            for (int k = 0; k < 30 && High(foot) > 0f && High(foot + o * ScarStep) < High(foot) - 1.3f; k++) foot += o * ScarStep;
+            for (int k = 0; k < 40 && High(top - o * ScarStep) > High(top) + 1.3f; k++) top -= o * ScarStep;
+            foot.y = Mathf.Max(0f, High(foot));
+            float tall = High(top) - foot.y;
+            if (tall < Least) continue;
+            var face = OnTheFace(foot, o, foot.y + 0.4f * tall);
+            float cracked = 1f - Calm(Mathf.FloorToInt(face.x * Unit), Mathf.FloorToInt(face.y * Unit), Mathf.FloorToInt(face.z * Unit)) / CalmMost;
+            float undercut = Mathf.Clamp01(1.25f - 0.25f * Mathf.Max(0f, High(foot + o * 4f)));
+            all.Add(new FreshScars.Place(j * 4096 + i, foot, o, tall, cracked, undercut, foot.y < 9f && High(foot + o * 14f) < foot.y + 1.5f && Vector3.Dot(foot - OnTheFace(foot, o, foot.y + 0.7f * tall), o) < SteepRun * 0.7f * tall && ClearOfWays(foot, face, o)));
+        }
+        return all;
+    }
+
+    Vector3 OnTheFace(FreshScars.Place p, float up) => OnTheFace(p.foot, p.outward, p.foot.y + up);
+
+    Vector3 OnTheFace(Vector3 foot, Vector3 outward, float y)
+    {
+        var at = foot;
+        for (int k = 0; k < 160 && Drawn(at.x, at.z) < y; k++) at -= outward * 0.5f;
+        return new Vector3(at.x, y, at.z);
+    }
+
+    bool ClearOfWays(Vector3 foot, Vector3 face, Vector3 outward)
+    {
+        for (int k = 0; k < 3; k++)
+        {
+            var at = k == 0 ? face : k == 1 ? foot : foot + outward * (0.6f * WaysUnder);
+            float room = k == 0 ? KeptFromScar : WaysUnder;
+            for (int j = Mathf.FloorToInt((at.z - room - KeptWide) / KeptWide); j <= Mathf.FloorToInt((at.z + room + KeptWide) / KeptWide); j++)
+                for (int i = Mathf.FloorToInt((at.x - room - KeptWide) / KeptWide); i <= Mathf.FloorToInt((at.x + room + KeptWide) / KeptWide); i++)
+                {
+                    if (!kept.TryGetValue(Key(i, 1, j), out var some)) continue;
+                    foreach (var r in some)
+                    {
+                        float dx = r.x - at.x, dz = r.z - at.z, off = room + r.whole;
+                        if (r.fades >= 1f && dx * dx + dz * dz < off * off) return false;
+                    }
+                }
+        }
+        return true;
     }
 
     float[] Crests(float[] near)
@@ -678,7 +912,7 @@ public sealed class BrokenCliffs
 
     float Heaped(float x, float z) => Mathf.Max(fallen.At(x, z), Mathf.Max(Read(heap, x, z), Read(under, x, z)));
 
-    public bool Grown(float x, float z) => Noise(x / 31f, z / 31f, 8) + 0.35f * Noise(x / 7f, z / 7f, 10) > 0.05f;
+    public bool Grown(float x, float z) => !scars.Heaped(x, z) && Noise(x / 31f, z / 31f, 8) + 0.35f * Noise(x / 7f, z / 7f, 10) > 0.05f;
 
     public Vector3 HeapSlope(float x, float z, Vector3 way, out HeapStone a, out bool old)
     {
@@ -707,26 +941,118 @@ public sealed class BrokenCliffs
 
     static int Down(int v, int by) => v >= 0 ? v / by : -((by - 1 - v) / by);
 
+    const float BlockWide = Block * Lattice, Reaches = Lattice + Far;
+    const int Gates = 64, CellsOver = 3;
+
+    short[][] blocks;
+    Cell[][] cells;
+    int blockX, blockY, blockZ, blocksX, blocksY, blocksZ, cellX, cellsX;
+    readonly object[] gates = Array.ConvertAll(new object[Gates], _ => new object());
+
+    void RoomForBlocks()
+    {
+        float lo = float.MaxValue, hi = float.MinValue;
+        int q = n - 1;
+        for (int k = 0; k < q * q; k++)
+            if (steep[2 * k] || steep[2 * k + 1]) Range(k % q, k / q, ref lo, ref hi);
+        if (lo > hi) lo = hi = 0f;
+        blockX = blockZ = Mathf.FloorToInt((-half - Reaches) / BlockWide) - 1;
+        blocksX = blocksZ = Mathf.FloorToInt((half + Reaches) / BlockWide) + 2 - blockX;
+        blockY = Mathf.FloorToInt((lo - Reaches) / BlockWide) - 1;
+        blocksY = Mathf.FloorToInt((hi + Reaches) / BlockWide) + 2 - blockY;
+        blocks = new short[blocksX * blocksY * blocksZ][];
+        cellX = Mathf.FloorToInt(-half / CellWide) - CellsOver;
+        cellsX = Mathf.FloorToInt(half / CellWide) + CellsOver + 1 - cellX;
+        cells = new Cell[cellsX * cellsX][];
+    }
+
+    T[] Kept<T>(T[][] all, int at, Func<T[]> make)
+    {
+        var one = System.Threading.Volatile.Read(ref all[at]);
+        if (one != null) return one;
+        lock (gates[at & (Gates - 1)])
+        {
+            if (all[at] == null) System.Threading.Volatile.Write(ref all[at], make());
+            return all[at];
+        }
+    }
+
     short[] BlockAt(int bx, int by, int bz)
     {
-        long key = Key(bx, by, bz);
-        lock (blocks)
-            if (blocks.TryGetValue(key, out var known)) return known;
-        var made = MakeBlock(bx, by, bz);
-        lock (blocks) blocks[key] = made;
-        return made;
+        int x = bx - blockX, y = by - blockY, z = bz - blockZ;
+        if (x < 0 || y < 0 || z < 0 || x >= blocksX || y >= blocksY || z >= blocksZ) return Nothing;
+        int at = (z * blocksX + x) * blocksY + y;
+        return System.Threading.Volatile.Read(ref blocks[at]) ?? NewBlock(at, bx, by, bz);
+    }
+
+    short[] NewBlock(int at, int bx, int by, int bz) => Kept(blocks, at, () => MakeBlock(bx, by, bz));
+
+    void FathomAll()
+    {
+        var all = BrokenSkin.Chunks(this, BlockWide / BrokenSkin.Cells);
+        LowWork.For(0, all.Count, k => BlockAt(all[k].x, all[k].y, all[k].z));
     }
 
     static readonly short[] Nothing = new short[0];
 
+    const int Points = Block + 3, Brick = 3;
+
+    sealed class Bench
+    {
+        public Face[] faces = new Face[512];
+        public Room[] rooms = new Room[512], near = new Room[512];
+        public readonly int[] v = new int[Points * Points * Points * 2];
+        public int count;
+
+        public void Add(in Face f)
+        {
+            if (count == faces.Length)
+            {
+                Array.Resize(ref faces, 2 * count);
+                Array.Resize(ref rooms, 2 * count);
+                near = new Room[2 * count];
+            }
+            rooms[count] = new Room(f, count);
+            faces[count++] = f;
+        }
+    }
+
+    readonly struct Room
+    {
+        readonly float x, y, z, wide, high, deep;
+        public readonly int face;
+
+        public Room(in Face f, int face)
+        {
+            (x, y, z) = ((f.lo.x + f.hi.x) * 0.5f, (f.lo.y + f.hi.y) * 0.5f, (f.lo.z + f.hi.z) * 0.5f);
+            (wide, high, deep) = ((f.hi.x - f.lo.x) * 0.5f, (f.hi.y - f.lo.y) * 0.5f, (f.hi.z - f.lo.z) * 0.5f);
+            this.face = face;
+        }
+
+        public bool Within(float px, float py, float pz, float ax, float ay, float az, float square)
+        {
+            float ex = px - x, ey = py - y, ez = pz - z;
+            ex = (ex < 0f ? -ex : ex) - wide - ax;
+            ey = (ey < 0f ? -ey : ey) - high - ay;
+            ez = (ez < 0f ? -ez : ez) - deep - az;
+            float sum = ex > 0f ? ex * ex : 0f;
+            if (ey > 0f) sum += ey * ey;
+            if (ez > 0f) sum += ez * ez;
+            return sum <= square;
+        }
+    }
+
+    [ThreadStatic] static Bench bench;
+
     short[] MakeBlock(int bx, int by, int bz)
     {
-        const int S = Block + 1, L = S + 2;
+        const int S = Block + 1, L = Points;
         int q = n - 1;
-        float wide = Block * Lattice, x0 = bx * wide, y0 = by * wide, z0 = bz * wide;
+        float wide = BlockWide, x0 = bx * wide, y0 = by * wide, z0 = bz * wide;
         int i0 = Mathf.Max(0, Mathf.FloorToInt((x0 - Lattice - Far + half) / step)), i1 = Mathf.Min(q - 1, Mathf.FloorToInt((x0 + wide + Lattice + Far + half) / step));
         int j0 = Mathf.Max(0, Mathf.FloorToInt((z0 - Lattice - Far + half) / step)), j1 = Mathf.Min(q - 1, Mathf.FloorToInt((z0 + wide + Lattice + Far + half) / step));
-        var some = new List<Face>();
+        var on = bench ??= new Bench();
+        on.count = 0;
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
                 for (int t = 0; t < 2; t++)
@@ -734,35 +1060,15 @@ public sealed class BrokenCliffs
                     int k = j * q + i;
                     if (!steep[2 * k + t]) continue;
                     Corners(k, t == 1, out var a, out var b, out var c);
-                    var f = new Face(a, b, c, reach[k]);
+                    var f = new Face(a, b, c);
                     if (f.lo.y > y0 + wide + Lattice + Far || f.hi.y < y0 - Lattice - Far) continue;
-                    some.Add(f);
+                    on.Add(f);
                 }
-        if (some.Count == 0) return Nothing;
-        var faces = some.ToArray();
-        var v = new int[L * L * L * 2];
-        for (int z = 0; z < L; z++)
-            for (int x = 0; x < L; x++)
-                for (int y = 0; y < L; y++)
-                {
-                    double px = x0 + (x - 1) * Lattice, py = y0 + (y - 1) * Lattice, pz = z0 + (z - 1) * Lattice, best = Far * Far, dot = 1.0;
-                    bool any = false;
-                    foreach (var f in faces)
-                    {
-                        double ex = Math.Max(0.0, Math.Max(f.lo.x - px, px - f.hi.x)), ey = Math.Max(0.0, Math.Max(f.lo.y - py, py - f.hi.y)), ez = Math.Max(0.0, Math.Max(f.lo.z - pz, pz - f.hi.z));
-                        if (ex * ex + ey * ey + ez * ez > best + 1e-6) continue;
-                        double d = f.From(px, py, pz, out double side);
-                        if (d > best + 1e-6 || (d > best - 1e-6 && any && Math.Abs(side) <= Math.Abs(dot))) continue;
-                        best = Math.Min(d, best);
-                        dot = side;
-                        any = true;
-                    }
-                    double far = any ? Math.Sqrt(best) : Far;
-                    int o = ((z * L + y) * L + x) * 2;
-                    double own = Own((float)px, (float)py, (float)pz) * Math.Max(0.0, 1.0 - far / 14.0);
-                    v[o] = (int)Math.Floor(((any && dot > 0.0 ? -far : far) + own) * Fine + 0.5);
-                    v[o + 1] = (int)Math.Floor(Calm((int)(px * Unit), (int)(py * Unit), (int)(pz * Unit)) * Fine + 0.5f);
-                }
+        if (on.count == 0) return Nothing;
+        for (int z = 0; z < L; z += Brick)
+            for (int x = 0; x < L; x += Brick)
+                for (int y = 0; y < L; y += Brick) FathomBrick(on, x0, y0, z0, x, y, z);
+        var v = on.v;
         var soft = new short[S * S * S * 2];
         for (int z = 0; z < S; z++)
             for (int y = 0; y < S; y++)
@@ -780,18 +1086,67 @@ public sealed class BrokenCliffs
         return soft;
     }
 
+    void FathomBrick(Bench on, float x0, float y0, float z0, int fx, int fy, int fz)
+    {
+        const int L = Points;
+        int tx = Math.Min(fx + Brick, L), ty = Math.Min(fy + Brick, L), tz = Math.Min(fz + Brick, L);
+        double lx = x0 + (fx - 1) * Lattice, ly = y0 + (fy - 1) * Lattice, lz = z0 + (fz - 1) * Lattice, hx = x0 + (tx - 2) * Lattice, hy = y0 + (ty - 2) * Lattice, hz = z0 + (tz - 2) * Lattice;
+        double mx = (lx + hx) * 0.5, my = (ly + hy) * 0.5, mz = (lz + hz) * 0.5, round = Math.Sqrt((hx - mx) * (hx - mx) + (hy - my) * (hy - my) + (hz - mz) * (hz - mz)), least = (Far + round) * (Far + round);
+        var faces = on.faces;
+        var rooms = on.rooms;
+        float cx = (float)mx, cy = (float)my, cz = (float)mz, wx = (float)(hx - mx), wy = (float)(hy - my), wz = (float)(hz - mz), square = Square(least);
+        for (int k = 0; k < on.count; k++)
+        {
+            if (!rooms[k].Within(cx, cy, cz, 0f, 0f, 0f, square)) continue;
+            double d = faces[k].From(mx, my, mz, out _);
+            if (d < least) square = Square(least = d);
+        }
+        double reaches = Math.Min(Far, Math.Sqrt(least) + round);
+        square = Square(reaches * reaches);
+        var near = on.near;
+        int some = 0;
+        for (int k = 0; k < on.count; k++)
+            if (rooms[k].Within(cx, cy, cz, wx, wy, wz, square)) near[some++] = rooms[k];
+        int nearest = -1;
+        for (int z = fz; z < tz; z++)
+            for (int x = fx; x < tx; x++)
+                for (int y = fy; y < ty; y++)
+                {
+                    double px = x0 + (x - 1) * Lattice, py = y0 + (y - 1) * Lattice, pz = z0 + (z - 1) * Lattice, best = Far * Far, dot = 1.0;
+                    int o = (z * L + y) * L + x;
+                    square = Square(nearest < 0 ? Far * Far : Math.Min(Far * Far, faces[nearest].From(px, py, pz, out _)));
+                    bool any = false;
+                    for (int k = 0; k < some; k++)
+                    {
+                        if (!near[k].Within((float)px, (float)py, (float)pz, 0f, 0f, 0f, square)) continue;
+                        double d = faces[near[k].face].From(px, py, pz, out double side);
+                        if (d > best + 1e-6 || (d > best - 1e-6 && any && Math.Abs(side) <= Math.Abs(dot))) continue;
+                        best = Math.Min(d, best);
+                        dot = side;
+                        any = true;
+                        nearest = near[k].face;
+                        square = Math.Min(square, Square(best));
+                    }
+                    double far = any ? Math.Sqrt(best) : Far, own = far < OwnTo ? Own((float)px, (float)py, (float)pz) * (1.0 - far / OwnTo) : 0.0;
+                    on.v[2 * o] = (int)Math.Floor(((any && dot > 0.0 ? -far : far) + own) * Fine + 0.5);
+                    on.v[2 * o + 1] = (int)Math.Floor(Calm((int)(px * Unit), (int)(py * Unit), (int)(pz * Unit)) * Fine + 0.5f);
+                }
+    }
+
+    const double OwnTo = 14.0;
+
+    static float Square(double square) => (float)(square + 0.1);
+
     readonly struct Face
     {
         public readonly Vector3 a, b, c, lo, hi;
-        public readonly float reach;
         readonly double nx, ny, nz;
 
-        public Face(Vector3 a, Vector3 b, Vector3 c, float reach)
+        public Face(Vector3 a, Vector3 b, Vector3 c)
         {
             this.a = a;
             this.b = b;
             this.c = c;
-            this.reach = reach;
             lo = Vector3.Min(a, Vector3.Min(b, c));
             hi = Vector3.Max(a, Vector3.Max(b, c));
             double ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
@@ -831,15 +1186,34 @@ public sealed class BrokenCliffs
         }
     }
 
+    internal struct Column
+    {
+        public BrokenCliffs of;
+        public float x, z, ground, bare, heap;
+        public bool spared, heaped;
+        public KeptHere spares;
+    }
+
     public sealed class Seen
     {
+        internal Column column;
         long key = long.MinValue;
         short[] block;
         long cellKey = long.MinValue;
         readonly Cell[] nine = new Cell[9];
         public readonly bool broad;
         internal long keptKey = long.MinValue;
-        internal List<KeptRound> keptHere;
+        (int, int) scarBin = (int.MinValue, 0);
+        FreshScar[] scarsHere;
+
+        internal FreshScar[] ScarsAt(BrokenCliffs of, int x, int z)
+        {
+            var bin = FreshScars.BinOf(x, z);
+            if (bin != scarBin) (scarBin, scarsHere) = (bin, of.scars.In(bin));
+            return scarsHere;
+        }
+
+        internal object keptHere;
         int lastX = int.MinValue, lastZ, lastEdge, lastOther, lastCell, crestX = int.MinValue, crestZ;
         float crest;
 
@@ -851,6 +1225,10 @@ public sealed class BrokenCliffs
         }
 
         readonly Drum[] combs = new Drum[256];
+
+        Seen broadly;
+
+        internal Seen Broadly => broad ? this : broadly ??= new Seen(true);
 
         public Seen(bool broad = false)
         {
@@ -883,33 +1261,47 @@ public sealed class BrokenCliffs
             return drum;
         }
 
+        int deepX = int.MinValue, deepZ, deepY;
+        readonly long[] deeps = new long[Block + 1], calms = new long[Block + 1];
+        bool bare;
+
         public int DeepAt(BrokenCliffs of, int x, int y, int z, out int calm)
         {
+            const int Every = (int)Lattice * Unit, Wide = Block * Every;
+            int by = Down(y, Wide);
+            if (x != deepX || z != deepZ || by != deepY) Fathom(of, x, by, z);
+            calm = 0;
+            if (bare) return (int)Far * Unit;
+            int v = y - by * Wide, j = v / Every;
+            v -= j * Every;
+            const long Whole = (long)Every * Every * (Every / (Unit / Fine));
+            calm = (int)((calms[j] * (Every - v) + calms[j + 1] * v) / Whole);
+            return (int)((deeps[j] * (Every - v) + deeps[j + 1] * v) / Whole);
+        }
+
+        void Fathom(BrokenCliffs of, int x, int by, int z)
+        {
             const int Every = (int)Lattice * Unit, Wide = Block * Every, S = Block + 1;
-            int bx = Down(x, Wide), by = Down(y, Wide), bz = Down(z, Wide);
+            (deepX, deepY, deepZ) = (x, by, z);
+            int bx = Down(x, Wide), bz = Down(z, Wide);
             long k = Key(bx, by, bz);
             if (k != key)
             {
                 block = of.BlockAt(bx, by, bz);
                 key = k;
             }
-            calm = 0;
-            if (block.Length == 0) return (int)Far * Unit;
-            int u = x - bx * Wide, v = y - by * Wide, w = z - bz * Wide, i = u / Every, j = v / Every, l = w / Every;
+            bare = block.Length == 0;
+            if (bare) return;
+            int u = x - bx * Wide, w = z - bz * Wide, i = u / Every, l = w / Every;
             u -= i * Every;
-            v -= j * Every;
             w -= l * Every;
-            int o = ((l * S + j) * S + i) * 2;
             var b = block;
-            long Mix(int e)
+            for (int j = 0; j < S; j++)
             {
-                long c00 = b[o + e] * (Every - u) + b[o + 2 + e] * u, c10 = b[o + 2 * S + e] * (Every - u) + b[o + 2 * S + 2 + e] * u;
-                int p = o + 2 * S * S;
-                long c01 = b[p + e] * (Every - u) + b[p + 2 + e] * u, c11 = b[p + 2 * S + e] * (Every - u) + b[p + 2 * S + 2 + e] * u;
-                return ((c00 * (Every - v) + c10 * v) / Every * (Every - w) + (c01 * (Every - v) + c11 * v) / Every * w) / ((long)Every * Every / (Unit / Fine));
+                int o = ((l * S + j) * S + i) * 2, p = o + 2 * S * S;
+                deeps[j] = (b[o] * (long)(Every - u) + b[o + 2] * (long)u) * (Every - w) + (b[p] * (long)(Every - u) + b[p + 2] * (long)u) * w;
+                calms[j] = (b[o + 1] * (long)(Every - u) + b[o + 3] * (long)u) * (Every - w) + (b[p + 1] * (long)(Every - u) + b[p + 3] * (long)u) * w;
             }
-            calm = (int)Mix(1);
-            return (int)Mix(0);
         }
 
         internal ref Cell CellAt(BrokenCliffs of, int x, int z, out int edge, out int other)
@@ -955,9 +1347,16 @@ public sealed class BrokenCliffs
 
     Cell CellOf(int i, int j)
     {
-        long key = Key(i, 0, j);
-        lock (cells)
-            if (cells.TryGetValue(key, out var known)) return known;
+        int x = i - cellX, z = j - cellX;
+        if (x < 0 || z < 0 || x >= cellsX || z >= cellsX) return MakeCell(i, j);
+        int at = z * cellsX + x;
+        return (System.Threading.Volatile.Read(ref cells[at]) ?? NewCell(at, i, j))[0];
+    }
+
+    Cell[] NewCell(int at, int i, int j) => Kept(cells, at, () => new[] { MakeCell(i, j) });
+
+    Cell MakeCell(int i, int j)
+    {
         float U(int k) => Seeded.Unit(seed, i, j, Salt + k);
         float x = (i + 0.5f + 0.6f * (U(1) - 0.5f)) * CellWide, z = (j + 0.5f + 0.6f * (U(2) - 0.5f)) * CellWide;
         double sx = 0.0, sz = 0.0;
@@ -980,13 +1379,11 @@ public sealed class BrokenCliffs
         if (l < 1e-6) (sx, sz, l) = (1.0, 0.0, 1.0);
         float large = Mathf.Max(0.4f, scale) * (scale < 1f ? 1f : 1f + 0.9f * Mathf.Clamp01((top - Mathf.Max(low, Under) - 45f) / 90f)) * (0.85f + 0.4f * U(7));
         int pick = ((i * 5 + j * 7 + (int)(U(3) * 2f) * 6) % 12 + 12) % 12;
-        var cell = new Cell
+        return new Cell
         {
             x = Mathf.FloorToInt(x * Unit), z = Mathf.FloorToInt(z * Unit), ox = (int)Math.Floor(sx / l * 1024.0 + 0.5), oz = (int)Math.Floor(sz / l * 1024.0 + 0.5),
             pick = pick, scale = Mathf.Max(410, Mathf.FloorToInt(scale * 1024f)), wide = Mathf.FloorToInt((0.72f + 0.62f * U(4)) * large * 1024f), large = Mathf.FloorToInt(large * 1024f), lift = Mathf.FloorToInt(U(5) * WallPiece.Tall) * Unit, mirror = U(6) < 0.5f ? -1 : 1, shift = Mathf.FloorToInt((U(8) - 0.5f) * WallPiece.Wide) * Unit, shear = Mathf.FloorToInt((U(9) + U(10) - 1f) * 190f),
         };
-        lock (cells) cells[key] = cell;
-        return cell;
     }
 
     public struct Place
@@ -995,20 +1392,33 @@ public sealed class BrokenCliffs
         public WallPiece piece;
         public int leaf, s, y, deep, calm, ox, oz, turn, part, shear, wide, scale, large;
         public long cell;
-        public int cx, cz;
+        public int cx, cz, bite, block;
+        public FreshScar scar;
         public Drum drum;
     }
 
     public RockSide At(Vector3 p, Seen seen, out Place place)
     {
-        float ground = Ground(p.x, p.z);
-        if (p.y >= ground + 14f)
+        ref var on = ref seen.column;
+        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = Ground(p.x, p.z) };
+        if (p.y >= on.ground + 14f)
         {
             place = default;
             return RockSide.Air;
         }
-        var spares = Spare(p.x, p.z, seen);
-        return At(p, ground, p.y > Heaped(p.x, p.z) + 1.6f ? NoHeap : Heap(p.x, p.z), spares, seen, out place);
+        if (!on.spared)
+        {
+            on.spares = Spare(p.x, p.z, seen);
+            on.bare = Heaped(p.x, p.z) + 1.6f;
+            on.spared = true;
+        }
+        bool clear = p.y > on.bare;
+        if (!clear && !on.heaped)
+        {
+            on.heap = Heap(p.x, p.z);
+            on.heaped = true;
+        }
+        return At(p, on.ground, clear ? NoHeap : on.heap, on.spares, seen, out place);
     }
 
     public RockSide At(Vector3 p, float ground, float heaped, in KeptHere spares, Seen seen, out Place place) => At(Mathf.FloorToInt(p.x * Unit + 0.5f), Mathf.FloorToInt(p.y * Unit + 0.5f), Mathf.FloorToInt(p.z * Unit + 0.5f), ground, heaped, spares, seen, out place);
@@ -1016,6 +1426,46 @@ public sealed class BrokenCliffs
     public float Ground(float x, float z) => InHole(x, z) ? Drawn(x, z) : Drawn(x, z) - Sunk;
 
     public RockSide At(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
+    {
+        var side = Unscarred(x, y, z, ground, heaped, spares, seen, out place);
+        if (side is RockSide.Air or RockSide.Heap) return side;
+        if (place.drum.high > 0) (x, y, z) = (place.drum.x, place.drum.y, place.drum.z);
+        foreach (var scar in seen.ScarsAt(this, x, z))
+        {
+            int bite = scar.Bite(x, y, z, out int block);
+            if (block == 0) continue;
+            (place.scar, place.block) = (scar, block);
+            if (seen.DeepAt(this, x, y, z, out _) >= scar.Rests + bite || spares.Firm(ground, y / (float)Unit)) break;
+            place.bite = bite;
+            return place.side = RockSide.Air;
+        }
+        return side;
+    }
+
+    const int Asked = 5;
+
+    int RestsAt(FreshScar scar)
+    {
+        var side = new Vector3(-scar.outward.z, 0f, scar.outward.x);
+        var seen = new Seen();
+        var found = new List<int>();
+        for (int k = 0; k < Asked * Asked; k++)
+        {
+            var from = scar.middle + side * ((k % Asked - 2) * 0.16f * scar.wide) + Vector3.up * ((k / Asked - 2) * 0.16f * scar.tall);
+            for (float into = -6f; into < 20f; into += 0.5f)
+            {
+                var p = from - scar.outward * into;
+                int x = Mathf.FloorToInt(p.x * Unit), y = Mathf.FloorToInt(p.y * Unit), z = Mathf.FloorToInt(p.z * Unit);
+                if (Unscarred(x, y, z, Drawn(p.x, p.z), NoHeap, default, seen, out _) == RockSide.Air) continue;
+                found.Add(seen.DeepAt(this, x, y, z, out _));
+                break;
+            }
+        }
+        found.Sort();
+        return found.Count == 0 ? 0 : found[found.Count / 2];
+    }
+
+    RockSide Unscarred(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
     {
         place = default;
         float up = y / (float)Unit;
@@ -1027,7 +1477,7 @@ public sealed class BrokenCliffs
             (x, y, z) = (place.drum.x, place.drum.y, place.drum.z);
         }
         int deep = seen.DeepAt(this, x, y, z, out int calm);
-        if (deep >= (int)((CutsTo + Gully + back + 2f) * Unit)) return place.side = RockSide.Ground;
+        if (deep >= (int)((CutsTo + Gully + 0.5f) * Unit)) return place.side = RockSide.Ground;
         if (spares.Firm(ground, up)) return place.side = RockSide.Ground;
         float holds = spares.Holds(up, out float steadies);
         float tops = seen.CrestAt(this, x, z), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), sea = (y / (float)Unit - NotchAt) / NotchTall;
@@ -1116,22 +1566,60 @@ public sealed class BrokenCliffs
         return (int)(f + (l.tone & 3) * (drawn + l.back * Unit / 60) / 3);
     }
 
-    public float Top(float x, float z, Seen seen, float from = float.MaxValue)
+    public float Top(float x, float z, Seen seen, float from = float.MaxValue) => Top(x, z, seen, from, true);
+
+    float Top(float x, float z, Seen seen, float from, bool held)
     {
         float ground = Ground(x, z), heaped = Heap(x, z), y = Mathf.Min(from, Mathf.Max(ground, heaped)), least = y - 60f;
         if (!InHole(x, z)) return Mathf.Min(from, Drawn(x, z));
         var spares = Spare(x, z);
         bool Rock(float at) => At(new Vector3(x, at, z), ground, heaped, spares, seen, out _) != RockSide.Air;
-        if (Rock(y - 0.02f)) return y;
-        while (y > least && !Rock(y)) y -= 0.25f;
-        float air = y + 0.25f;
-        for (int k = 0; k < 6; k++)
+        while (true)
         {
-            float half = (y + air) * 0.5f;
-            if (Rock(half)) y = half;
-            else air = half;
+            if (!Rock(y - 0.02f))
+            {
+                while (y > least && !Rock(y)) y -= 0.25f;
+                float air = y + 0.25f;
+                for (int k = 0; k < 6; k++)
+                {
+                    float half = (y + air) * 0.5f;
+                    if (Rock(half)) y = half;
+                    else air = half;
+                }
+            }
+            if (!held) return y;
+            float under = y - 0.5f;
+            while (under > y - Undercut && Rock(under)) under -= 0.75f;
+            if (under <= y - Undercut || y <= least || Holding(x, y, z, seen)) return y;
+            y = under;
         }
-        return y;
+    }
+
+    const float Undercut = 12f;
+
+    bool Holding(float x, float y, float z, Seen seen) => Spare(x, z, seen).Propped(Drawn(x, z), y - 0.1f) || Holding(Hold(CliffKey.CellOf(CliffKey.Feet)), x, y, z, seen.Broadly);
+
+    static bool Holding(CliffHold hold, float x, float y, float z, Seen seen)
+    {
+        int gx = Mathf.RoundToInt(x / hold.cell), gz = Mathf.RoundToInt(z / hold.cell);
+        for (float down = 0.25f; down < 1.3f; down += 0.5f)
+            if (hold.Gone(gx, Mathf.RoundToInt((y - down) / hold.cell), gz, seen)) return false;
+        return true;
+    }
+
+    public bool BearsAt(float x, float y, float z)
+    {
+        if (here.of != this) here = (this, new Seen());
+        return Bears(x, y, z, here.seen);
+    }
+
+    const float BearsWithin = 9f;
+
+    public bool Bears(float x, float y, float z, Seen seen)
+    {
+        float under = y - 0.5f;
+        while (under > y - BearsWithin && At(new Vector3(x, under, z), seen, out _) != RockSide.Air) under -= 0.5f;
+        return under <= y - BearsWithin || CliffHold.Stands(this, new Vector3(x, y - 0.3f, z), seen);
     }
 
     [ThreadStatic] static (BrokenCliffs of, Seen seen) here;

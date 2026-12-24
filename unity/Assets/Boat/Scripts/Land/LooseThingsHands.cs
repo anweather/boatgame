@@ -4,16 +4,15 @@ using UnityEngine;
 // The loose things in the hands: carried in front of the holder, looked at, taken, and let go where they go (a deck, a mast, the rack, a shelf, a torch's place) (LooseThings).
 public partial class LooseThings
 {
-    public static readonly Vector3 PartCarried = new(0f, -0.5f, 0.12f), TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
+    public static readonly Vector3 PartCarried = PartInHands.Carried, TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
 
-    static void Carry(Loose x, Vector3 eyes, Quaternion look)
+    static void Carry(Loose x, Vector3 eyes, Quaternion look, bool own = false)
     {
         var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
-        var flat = upright * Vector3.forward;
         if (x.Part)
         {
-            var at = eyes + upright * PartCarried;
-            var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
+            var at = own && Castaway.HandShown ? PartInHands.InSightAt(eyes, look) : PartInHands.At(eyes, look.eulerAngles.y);
+            var across = PartInHands.Across(look.eulerAngles.y);
             x.transform.SetPositionAndRotation(at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across);
             return;
         }
@@ -45,7 +44,7 @@ public partial class LooseThings
         {
             var x = mine[h];
             if (x == null || x.IsTimber || x.State != LooseState.Held || (h == 1 && mine[0] == x)) continue;
-            Carry(x, eyes, look);
+            Carry(x, eyes, look, true);
         }
     }
 
@@ -126,7 +125,7 @@ public partial class LooseThings
         }
         if (afoot && cam != null && part == null && mine[0] == null && mine[1] == null)
         {
-            int n = Physics.SphereCastNonAlloc(cam.transform.position, 0.3f, cam.transform.forward, hits, s.ArmsReach + 1.2f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.SphereCastNonAlloc(cam.transform.position, PartInHands.TakenWithin, cam.transform.forward, hits, s.ArmsReach + PartInHands.TakenPastReach, ~0, QueryTriggerInteraction.Ignore);
             float nearest = float.MaxValue;
             Loose looked = null;
             for (int h = 0; h < n; h++)
@@ -338,7 +337,7 @@ public partial class LooseThings
         return Mathf.Abs(local.z) < b.design.length * 0.42f && Mathf.Abs(local.x) < half;
     }
 
-    static Vector3 Inside(BoatDesign d, Vector3 local)
+    public static Vector3 Inside(BoatDesign d, Vector3 local)
     {
         local.z = Mathf.Clamp(local.z, -d.length * 0.4f, d.length * 0.4f);
         float half = HullShape.HalfWidth(d, local.z) * (d.awash ? 0.85f : 0.55f);
@@ -543,18 +542,6 @@ public partial class LooseThings
         return null;
     }
 
-    public static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off)
-    {
-        var axis = b - a;
-        float length = axis.magnitude;
-        axis = length > 1e-4f ? axis / length : Vector3.forward;
-        var w = eye.position - a;
-        float d = Vector3.Dot(axis, eye.forward), e = Vector3.Dot(axis, w), f = Vector3.Dot(eye.forward, w);
-        float under = 1f - d * d;
-        float u = under > 1e-4f ? Mathf.Clamp((e - d * f) / under, 0f, length) : 0f;
-        point = a + axis * u;
-        float t = Vector3.Dot(point - eye.position, eye.forward);
-        off = (eye.position + eye.forward * Mathf.Max(t, 0f) - point).magnitude;
-        return t > 0f && t < reach;
-    }
+    public static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off) =>
+        PartInHands.Toward(eye.position, eye.forward, a, b, reach, out point, out off);
 }

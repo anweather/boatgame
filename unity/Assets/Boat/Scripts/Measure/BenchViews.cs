@@ -2,128 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The frame-rate check's views (FrameMeter's bench, tools/measure/bench.mjs): each a place, a clock, an hour and the weather it is drawn in, set directly and not from the seed's storms, the home waters or the pace (T06).
-public struct ViewWeather
-{
-    public float wind;
-    public WeatherCells.Local sky;
-    public float stormKm, stormBearing, stormSize;
-    public Vector2 windToward;
-    public float swellHeight, swellLength;
-    public Vector2 swellToward;
-    public float glass;
-    public float fog;
-
-    public const float NoStorm = -1f;
-
-    public static readonly Vector2 FairWindToward = new(0.8f, 0.6f), FairSwellToward = new(1f, -0.2f);
-
-    public static ViewWeather Fair(float wind, float cloud) => new()
-    {
-        wind = wind,
-        sky = new WeatherCells.Local { humidity = cloud },
-        stormKm = NoStorm,
-        windToward = FairWindToward,
-        swellHeight = 0.6f,
-        swellLength = 90f,
-        swellToward = FairSwellToward,
-    };
-
-    public static ViewWeather Under(float wind, WeatherCells.Local sky)
-    {
-        var w = Fair(wind, sky.humidity);
-        w.sky = sky;
-        return w;
-    }
-
-    public static ViewWeather StormOverhead => new()
-    {
-        wind = 5.4f,
-        sky = Castaway.StormSky,
-        stormKm = 0f,
-        stormSize = 1f,
-        windToward = new Vector2(-0.6f, -0.8f),
-        swellHeight = 6f,
-        swellLength = 260f,
-        swellToward = new Vector2(-0.6f, -0.8f),
-    };
-
-    public readonly ViewWeather WithStorm(float km, float bearing, float size)
-    {
-        var w = this;
-        w.stormKm = km;
-        w.stormBearing = bearing;
-        w.stormSize = size;
-        return w;
-    }
-
-    public readonly ViewWeather Glassy()
-    {
-        var w = this;
-        w.wind = 0f;
-        w.glass = 1f;
-        return w;
-    }
-
-    public readonly ViewWeather WithSwell(float height, float length)
-    {
-        var w = this;
-        w.swellHeight = height;
-        w.swellLength = length;
-        return w;
-    }
-
-    public readonly ViewWeather InFog()
-    {
-        var w = this;
-        w.fog = 1f;
-        return w;
-    }
-
-    public readonly bool Overhead => stormKm == 0f;
-
-    public readonly bool InSight => stormKm > 0f;
-
-    public readonly Vector2 StormFrom(Vector2 eye)
-    {
-        float b = stormBearing * Mathf.Deg2Rad;
-        return eye + new Vector2(Mathf.Sin(b), Mathf.Cos(b)) * (stormKm * 1000f);
-    }
-
-    public readonly void Hold(int seed, Vector2 eye, WeatherCells.Systems into)
-    {
-        WeatherCells.Hold(seed, eye, Overhead ? default : sky, into);
-        if (InSight) Storms.Hold(seed, StormFrom(eye), stormSize, into);
-    }
-
-    public readonly SeaWeather Sea => new()
-    {
-        windStrength = wind,
-        gusts = Mathf.Clamp01(0.15f + 0.55f * sky.storm + 0.25f * sky.rainSheet),
-        windToward = windToward,
-        swellHeight = swellHeight,
-        swellLength = swellLength,
-        swellToward = swellToward,
-    };
-}
-
-public struct BenchView
-{
-    public string name;
-    public double clock;
-    public float hour;
-    public Vector3 at;
-    public float yaw, pitch;
-    public bool aboard, torch, castles, ship, sail, past, ownSky, underWay;
-    public int fire, holes;
-    public bool valley, valleyWake;
-    public float valleyFire;
-    public float city;
-    public bool beside, onForest, named;
-    public string place, arrive, cast;
-    public ViewWeather weather;
-}
-
+// The frame-rate check's views (BenchRun, tools/measure/bench.mjs): the kept table, those asked for on the command line (an arrival, a sail, a great city, the isles), and the numbers the views of a kind share. Each is set directly and not from the seed's storms, the home waters or the pace (T06).
 public static class BenchViews
 {
     const float FairCloud = 0.4f;
@@ -192,6 +71,7 @@ public static class BenchViews
         new() { name = "cast-berg",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "iceberg", weather = Fair },
         new() { name = "ice-wall",      clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55200f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
         new() { name = "ice-close",     clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55880f), yaw = 0f, pitch = 24f, named = true, weather = Fair },
+        new() { name = "home-noon",     clock = 2400, hour = 12f,   at = new Vector3(851f, 3f, 435f), yaw = 261f, pitch = 2f, named = true, weather = Fair },
         new() { name = "beach-walk",    clock = 2400, hour = 12f,   at = new Vector3(155.8f, 3f, 290.3f), yaw = 358f, pitch = -10f, named = true, weather = Fair },
         new() { name = "beach-down",    clock = 2400, hour = 12f,   at = new Vector3(156.6f, 2.6f, 300.2f), yaw = 60f, pitch = -45f, named = true, weather = Fair },
         new() { name = "gathering-dusk", clock = 2400, hour = 18.3f, at = new Vector3(110f, 5.3f, 318.5f), yaw = 237f, pitch = -4f, named = true, weather = Fair },
@@ -200,14 +80,17 @@ public static class BenchViews
         new() { name = "cliff-raft",    clock = 2400, hour = 12f,   at = new Vector3(-978f, 3f, -635f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
         new() { name = "door-bay",      clock = 2400, hour = 15.6f, at = new Vector3(41310f, 6f, 240f), yaw = 79f, pitch = 13f, named = true, weather = Fair },
         new() { name = "door-arch",     clock = 2400, hour = 15.6f, at = new Vector3(41655f, 6f, 290f), yaw = 90f, pitch = 30f, named = true, weather = Fair },
+        new() { name = "dock-noon",     clock = 2400, hour = 12f,   place = "village-day", named = true, weather = Fair },
+        new() { name = "midnight-sea",  clock = 2400, hour = 0f,    at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 14f, named = true, weather = Fair },
+        new() { name = "gorge-pool",    clock = 2400, hour = 12f,   at = new Vector3(22579.3f, 23.4f, 9697f), yaw = 327f, pitch = 22f, named = true, weather = Fair },
+        new() { name = "great-storm",   clock = 660,  hour = 15.5f, at = new Vector3(-8000f, 4f, 12000f), yaw = 315f, pitch = 16f, named = true, weather = ViewWeather.Under(3f, HighVeil).WithStorm(12f, 315f, 1f) },
+        new() { name = "nest-sunset",   clock = 2400, hour = 18.1f, at = new Vector3(0f, 19.3f, 0f), yaw = 265f, pitch = -2f, named = true, weather = Fair },
         new() { name = "under-way",     clock = 2400, hour = 15.5f, aboard = true, underWay = true, ownSky = true, weather = Fair },
     };
 
     public const float HoleAlong = 1.5f, BesideBy = 5f;
     public const float ValleyFireOff = 40f, ValleyEyeOver = 3f;
     public const float ArriveFrom = 5200f, ArriveTo = 1400f, ArriveSpeed = 60f;
-
-    public static float ArriveSeconds => (ArriveFrom - ArriveTo) / ArriveSpeed;
 
     public const float SailFrom = 15000f, SailTo = 500f, SailEvery = 250f, SailSpeed = 120f, SailClearly = 1.5f, SailPixel = 1f;
 
@@ -221,6 +104,8 @@ public static class BenchViews
         return new Vector3(at.x, level + 3f, at.y);
     }
 
+    public static Quaternion Toward(IslandPlan p, Vector3 at) => Quaternion.LookRotation(new Vector3(p.centre.x - at.x, 0f, p.centre.y - at.z)) * Quaternion.Euler(-2f, 0f, 0f);
+
     public static float To(BenchView v) => v.sail ? SailTo : ArriveTo;
 
     public static IslandPlan Arriving(string arrive, int seed) => arrive switch
@@ -233,52 +118,34 @@ public static class BenchViews
 
     public static float OffShore(BenchView v, IslandPlan p) => v.arrive.StartsWith("at:") ? p.half : 0f;
 
-    public static List<BenchView> AskedArrivals(string[] args) => Asked(args, "-bench-arrive", false);
+    public static string Drawn(Sky sky, Sea sea, Vector3 eye) => WeatherDrawn.Said(sky, sea, eye);
 
-    public static List<BenchView> AskedSails(string[] args) => Asked(args, "-bench-sail", true);
+    public static List<BenchView> AskedArrivals() => Asked("-bench-arrive", false);
+
+    public static List<BenchView> AskedSails() => Asked("-bench-sail", true);
 
     public const string IslesFlag = "-bench-isles";
-    public const float IsleOff = 1000f, IsleBeachIn = 12f, IsleInland = 400f;
     public static readonly string[] IslePlaces = { "valley-off", "valley-beach", "valley-inland", "forest-off", "forest-beach", "forest-inland" };
 
-    public static List<BenchView> AskedIsles(string[] args)
+    public static List<BenchView> AskedIsles()
     {
         var asked = new List<BenchView>();
-        if (System.Array.IndexOf(args, IslesFlag) < 0) return asked;
+        if (!CommandLine.Has(IslesFlag)) return asked;
         foreach (var place in IslePlaces) asked.Add(new BenchView { name = place, clock = 2400, hour = 15.5f, place = place, weather = Fair });
         return asked;
-    }
-
-    public static bool IsleLanding(string isle, int seed, out IslandPlan plan, out Vector2 shore, out Vector2 inward)
-    {
-        if (isle == "valley")
-        {
-            plan = IslandPlan.Valley(seed);
-            shore = inward = default;
-            if (plan == null) return false;
-            shore = IslandPlan.ValleyShore(plan);
-            inward = -IslandPlan.Compass(IslandPlan.ValleyLanding);
-            return true;
-        }
-        plan = IslandPlan.Forest(seed);
-        shore = plan.tall.landing;
-        inward = (plan.tall.landing - plan.tall.landingWater).normalized;
-        return true;
     }
 
     public const string CityFlag = "-bench-city", CityHoursFlag = "-bench-city-hours";
     public const float CityEyeOver = 3f, CityLooksUp = 1f, CitySettleMost = 120f, CityShownWithin = 2500f;
 
-    public static List<BenchView> AskedCities(string[] args)
+    public static List<BenchView> AskedCities()
     {
         var asked = new List<BenchView>();
-        int k = System.Array.IndexOf(args, CityFlag);
-        if (k < 0 || k + 1 >= args.Length) return asked;
-        int h = System.Array.IndexOf(args, CityHoursFlag);
-        var hours = h >= 0 && h + 1 < args.Length ? args[h + 1].Split(',') : new[] { "15.5" };
+        if (!(SwitchValue.After(CityFlag) is { } offs)) return asked;
+        var hours = (SwitchValue.After(CityHoursFlag) ?? "15.5").Split(',');
         var inv = CultureInfo.InvariantCulture;
         foreach (var hour in hours)
-            foreach (var km in args[k + 1].Split(','))
+            foreach (var km in offs.Split(','))
                 asked.Add(new BenchView { name = $"city-{km}km-h{hour}", clock = 2400, hour = float.Parse(hour, inv), city = float.Parse(km, inv) * 1000f, weather = Fair });
         return asked;
     }
@@ -302,13 +169,12 @@ public static class BenchViews
         return new Vector3(at.x, level + CityEyeOver, at.y);
     }
 
-    static List<BenchView> Asked(string[] args, string flag, bool sail)
+    static List<BenchView> Asked(string flag, bool sail)
     {
         var asked = new List<BenchView>();
-        bool past = sail && System.Array.IndexOf(args, "-bench-sail-past") >= 0;
-        int k = System.Array.IndexOf(args, flag);
-        if (k < 0 || k + 1 >= args.Length) return asked;
-        foreach (var one in args[k + 1].Split(';', System.StringSplitOptions.RemoveEmptyEntries))
+        bool past = sail && CommandLine.Has("-bench-sail-past");
+        if (!(SwitchValue.After(flag) is { } all)) return asked;
+        foreach (var one in all.Split(';', System.StringSplitOptions.RemoveEmptyEntries))
         {
             int a = one.IndexOf('@');
             if (a <= 0) continue;
@@ -320,7 +186,7 @@ public static class BenchViews
     static Vector2 At(string xz)
     {
         var parts = xz.Split(',');
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var inv = CultureInfo.InvariantCulture;
         return new Vector2(float.Parse(parts[0], inv), float.Parse(parts[1], inv));
     }
 
@@ -334,144 +200,9 @@ public static class BenchViews
         return best;
     }
 
-    public const float RidgeFlankShare = 0.55f;
-
     public static Vector3 ArriveAt(IslandPlan p, float from, float level)
     {
         var at = p.centre + ArriveWay * from;
         return new Vector3(at.x, level + 3f, at.y);
-    }
-
-    public static Vector2 ForestMiddle(int seed) => IslandPlan.Forest(seed).centre;
-
-    public static float ForestGround(Vector2 xz, int seed) => IslandPlan.Forest(seed).Height(xz);
-
-    public static float ForestReach => IslandPlan.ForestHalf;
-
-    public static Vector2 Over(BenchView v, int seed) => new Vector2(v.at.x, v.at.z) + (v.onForest ? IslandPlan.ForestCentreFrom(IslandPlan.Home(seed)) : Vector2.zero);
-
-    public static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)
-    {
-        var home = IslandPlan.Home(seed);
-        var wreck = IslandPlan.Wreck(seed);
-        float Yaw(Vector2 d) => Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
-        Vector3 On(IslandPlan p, Vector2 xz, float above) => new(xz.x, Mathf.Max(0f, p.Height(xz)) + above, xz.y);
-        pitch = 2f;
-        switch (place)
-        {
-            case "falls-pool":
-            case "falls-sea":
-                {
-                    var forest = IslandPlan.Forest(seed);
-                    var t = forest.tall;
-                    var down = -t.FallsWay;
-                    var from = t.Pool + down * (place == "falls-pool" ? 10f : 400f);
-                    at = place == "falls-pool" ? On(forest, from, 1.7f) : new Vector3(from.x, 3f, from.y);
-                    var lip = t.Pool - down * TallLand.PoolBack;
-                    yaw = Yaw(lip - from); pitch = place == "falls-pool" ? 12f : 3f; break;
-                }
-            case "shrine":
-                {
-                    var forest = IslandPlan.Forest(seed);
-                    var t = forest.tall;
-                    var from = t.shrineLedge + t.shrineOutward * 3f;
-                    at = On(forest, from, 1.7f);
-                    yaw = Yaw(-t.shrineOutward); pitch = -6f; break;
-                }
-            case "ridge-flank":
-            case "ridge-top":
-                {
-                    var top = home.Grown != null ? home.Grown.HighestAt : home.centre;
-                    var from = place == "ridge-top" ? top + (home.village - top).normalized * 6f : Vector2.Lerp(home.village, top, RidgeFlankShare);
-                    at = On(home, from, 1.7f);
-                    yaw = place == "ridge-top" ? Yaw(home.village - top) : Yaw(top - from); pitch = place == "ridge-top" ? -8f : 6f; break;
-                }
-            case "wreck-beach":
-                at = On(wreck, wreck.village, 1.6f); yaw = Yaw(wreck.villageWay); break;
-            case "village-night":
-                {
-                    var from = home.village - home.villageWay * 9f;
-                    at = On(home, from, 1.6f); yaw = Yaw(home.villageWay); pitch = 4f; break;
-                }
-            case "village-day":
-                {
-                    var from = home.DockHead + home.villageWay * 10f;
-                    at = new Vector3(from.x, 2.5f, from.y); yaw = Yaw(-home.villageWay) + 30f; pitch = 6f; break;
-                }
-            case "dock-night":
-                {
-                    var from = home.DockHead + home.villageWay * 10f;
-                    at = new Vector3(from.x, 2.5f, from.y); yaw = Yaw(-home.villageWay); pitch = 2f; break;
-                }
-            case "reef-under":
-                {
-                    var p = home.UnderTheReef(out var dir);
-                    at = new Vector3(p.x, -2f, p.y); yaw = Yaw(new Vector2(-dir.y, dir.x)); pitch = -12f; break;
-                }
-            case "the-storm":
-                at = Castaway.StormAt + Vector3.up * 3f; yaw = 321f; pitch = 4f; break;
-            case "surf":
-                {
-                    var side = new Vector2(wreck.villageWay.y, -wreck.villageWay.x);
-                    var from = wreck.dockFrom - side * 6f;
-                    at = new Vector3(from.x, 1.2f, from.y); yaw = Yaw(side); pitch = -4f; break;
-                }
-            case "flax":
-                {
-                    var isle = Flax.FirstIsland(seed);
-                    if (!Flax.Landing(isle, out var stand, out var water)) goto default;
-                    var to = new Vector2(stand.x - water.x, stand.z - water.z).normalized;
-                    at = On(isle, new Vector2(stand.x, stand.z) - to * 3.5f, 1.6f); yaw = Yaw(to); pitch = -8f; break;
-                }
-            case "valley-off":
-            case "valley-beach":
-            case "valley-inland":
-            case "forest-off":
-            case "forest-beach":
-            case "forest-inland":
-                {
-                    int dash = place.IndexOf('-');
-                    if (!IsleLanding(place.Substring(0, dash), seed, out var isle, out var shore, out var inward)) goto default;
-                    string where = place.Substring(dash + 1);
-                    var from = where == "off" ? shore - inward * IsleOff : shore + inward * (where == "beach" ? IsleBeachIn : IsleInland);
-                    at = On(isle, from, where == "off" ? 3f : 1.6f); yaw = Yaw(inward); pitch = where == "off" ? 3f : 2f; break;
-                }
-            default:
-                at = Vector3.zero; yaw = pitch = 0f; break;
-        }
-    }
-
-    public static string Drawn(Sky sky, Sea sea, Vector3 eye)
-    {
-        var inv = CultureInfo.InvariantCulture;
-        string wind = sea != null ? string.Format(inv, "wind {0:0.00} gusts {1:0.00} swell {2:0.0} m", sea.weather.windStrength, sea.weather.gusts, sea.weather.swellHeight) : "no sea";
-        if (sky == null) return wind + "; no sky";
-        var h = sky.Here;
-        string here = string.Format(inv, "cloud {0:0.00} deck {1:0.00} tops {2:0.00} veils {3:0.00}/{4:0.00} stratus {5:0.00} cirrus {6:0.00} rain {7:0.00} storm overhead {8:0.00}",
-            h.humidity, h.overcast, h.tops, h.high, h.mid, h.stratus, h.cirrus, Mathf.Max(h.Rain, h.rainSheet), h.storm);
-        string fog = sky.FogLook > 0f ? string.Format(inv, "; fog {0:0.00}, seen {1:0} m", sky.FogLook, sky.FogSeen) : "";
-        return $"{wind}; {here}; {NearestStorm(sky, new Vector2(eye.x, eye.z))}{fog}";
-    }
-
-    static string NearestStorm(Sky sky, Vector2 at)
-    {
-        var s = sky.Systems;
-        float best = float.MaxValue, built = 0f, size = 0f;
-        Vector2 way = Vector2.zero;
-        for (int i = 0; i < s.cellCount; i++)
-        {
-            var c = s.cells[i];
-            if (!c.fate || c.intensity < 0.3f || (c.at - at).magnitude >= best) continue;
-            best = (c.at - at).magnitude; way = c.at - at; built = c.intensity; size = 0.75f;
-        }
-        for (int i = 0; i < Storms.Count(s); i++)
-        {
-            var site = s.sites[i];
-            if (site.towers < 0.3f || (site.at - at).magnitude >= best) continue;
-            best = (site.at - at).magnitude; way = site.at - at; built = site.towers; size = site.size;
-        }
-        if (best > 60000f) return "no storm within 60 km";
-        float bearing = Mathf.Repeat(Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 360f);
-        return string.Format(CultureInfo.InvariantCulture, "nearest storm {0:0.0} km at {1:0} deg, built {2:0.00}, size {3:0.00}", best / 1000f, bearing, built, size);
     }
 }

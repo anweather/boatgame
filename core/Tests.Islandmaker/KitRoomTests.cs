@@ -171,7 +171,7 @@ public class KitRoomTests
     [Test]
     public void ARoomsFloorIsDrawnNearButNotInTheFarShape()
     {
-        var r = KitBlueprints.Make(BoneKit.City.id, "rib house", 5f, 9f, 13, BoneKit.LowEndOn);
+        var r = KitBlueprints.Make(BoneKit.City.id, "rib house", 5f, 9f, 13, BoneCityHouses.LowEndOn);
         Assert.That(r.within.Count, Is.GreaterThan(0));
         var near = new KitMesh();
         near.Add(r, Vector3.zero, Quaternion.identity);

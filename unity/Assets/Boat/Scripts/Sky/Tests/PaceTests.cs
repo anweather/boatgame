@@ -51,6 +51,7 @@ public class PaceTests
         var one = PaceSettings.Default;
         one[Storms.QuietDays] = 100f;
         one[Storms.HomeShare] = 1f;
+        one[FairStart.Minutes] = 0f;
         var two = one;
         two.weatherPace = 2f;
         double atOne = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, one, 4 * 3600.0, 2.0);

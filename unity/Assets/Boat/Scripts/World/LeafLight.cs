@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The light that comes through a leaf (#1122, off by default; -leaf-light <s> turns it on, s its strength, 1 when no number follows): the plain sums of Shaders/LeafLight.hlsl, which the palms, the forest's trees, the islands' plants, the flame tree and the grass all include, and what the sky writes for them. A leaf between the eye and the sun lets the sun through, yellower than its face and most as one looks straight toward the sun (Toward), less the deeper it hangs in its crown (Crown); looking away from the sun nothing is added. As the sun sinks the sky behind a leaf comes through it too (Dusk), so it is not black against the west once the sun is down.
+// The light that comes through a leaf (#1122, on since D65; -leaf-light <s> sets its strength, -not leaf-light leaves it out): the plain sums of Shaders/LeafLight.hlsl, which the palms, the forest's trees, the islands' plants, the flame tree and the grass all include, and what the sky writes for them. A leaf between the eye and the sun lets the sun through, yellower than its face and most as one looks straight toward the sun (Toward), less the deeper it hangs in its crown (Crown); looking away from the sun nothing is added. As the sun sinks the sky behind a leaf comes through it too (Dusk), so it is not black against the west once the sun is down.
 public static class LeafLight
 {
     public const string Flag = "-leaf-light";

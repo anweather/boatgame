@@ -223,4 +223,18 @@ public class ChartTracksTests
         Assert.AreEqual(3, chart.TrackOf("Raft", false).Points);
         Assert.AreEqual(3, chart.TrackOf("Village canoe", false).Points);
     }
+
+    [Test]
+    public void WhatIsSeenFromASeatIsMarkedOnceAndSaved()
+    {
+        var chart = new Chart(1);
+        var at = World.HomeCentre + new Vector2(5000f, 400f);
+        Assert.IsTrue(chart.SeenFrom(at, SeenFar.Mast));
+        Assert.IsFalse(chart.SeenFrom(at, SeenFar.Mast));
+        Assert.AreEqual(ChartSaved.Read.Read, ChartSaved.Parse(ChartSaved.Write(chart), 1, null, out var again));
+        Assert.AreEqual(1, again.seen.Count);
+        Assert.AreEqual(Mathf.RoundToInt(at.x), again.seen.Values.First().x);
+        Assert.AreEqual(ChartSaved.Write(chart), ChartSaved.Write(again));
+        Assert.IsTrue(again.Known(out var box) && box.xMax >= at.x - 1f);
+    }
 }

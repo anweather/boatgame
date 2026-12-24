@@ -77,7 +77,6 @@ public sealed class StrikeRules
     public double IcebergThrowsDownOver { get; private set; }
     public double IcebergMost { get; private set; }
     public double TearRadius { get; private set; }
-    public IReadOnlyDictionary<string, double> TearShares => tearShares;
 
     public const string TearMaterials = "tear.materials.";
 
@@ -215,7 +214,7 @@ public static class StrikeJson
         Space(text, ref at);
         Object(text, ref at, "", output);
         Space(text, ref at);
-        if (at != text.Length) throw Fault(text, at, "text after the end");
+        if (at != text.Length) throw Fault(at, "text after the end");
         return output;
     }
 
@@ -242,7 +241,7 @@ public static class StrikeJson
             char next = Peek(text, at);
             at++;
             if (next == '}') return;
-            if (next != ',') throw Fault(text, at - 1, "a ',' or '}'");
+            if (next != ',') throw Fault(at - 1, "a ',' or '}'");
         }
     }
 
@@ -252,10 +251,10 @@ public static class StrikeJson
         int start = at;
         while (at < text.Length && text[at] != '"')
         {
-            if (text[at] == '\\') throw Fault(text, at, "a plain key");
+            if (text[at] == '\\') throw Fault(at, "a plain key");
             at++;
         }
-        if (at >= text.Length) throw Fault(text, at, "the key's closing '\"'");
+        if (at >= text.Length) throw Fault(at, "the key's closing '\"'");
         string key = text.Substring(start, at - start);
         at++;
         return key;
@@ -266,7 +265,7 @@ public static class StrikeJson
         int start = at;
         while (at < text.Length && "+-0123456789.eE".IndexOf(text[at]) >= 0) at++;
         if (start == at || !double.TryParse(text.Substring(start, at - start), NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
-            throw Fault(text, start, "a number or an object");
+            throw Fault(start, "a number or an object");
         return v;
     }
 
@@ -274,7 +273,7 @@ public static class StrikeJson
 
     static void Expect(string text, ref int at, char c)
     {
-        if (Peek(text, at) != c) throw Fault(text, at, $"'{c}'");
+        if (Peek(text, at) != c) throw Fault(at, $"'{c}'");
         at++;
     }
 
@@ -283,6 +282,6 @@ public static class StrikeJson
         while (at < text.Length && char.IsWhiteSpace(text[at])) at++;
     }
 
-    static FormatException Fault(string text, int at, string wanted) =>
+    static FormatException Fault(int at, string wanted) =>
         new FormatException($"{StrikeRules.FileName}: {wanted} at character {at}");
 }

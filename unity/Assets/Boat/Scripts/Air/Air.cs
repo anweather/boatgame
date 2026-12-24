@@ -9,8 +9,9 @@ public struct Air
     public Color colour;
     public FarHaze far;
     public bool under;
+    public Vector4 aloft;
     public Color underColour;
-    public float underDensity;
+    public float underDensity, underFades;
 
     public static float Thickening(float dark, float rainSheet) => Mathf.Lerp(1f, Thickest, Mathf.Max(dark, rainSheet * RainThickens));
 
@@ -75,7 +76,7 @@ public struct Air
 
     public float Extra => Beyond(Felt, clear);
 
-    public float Linear => under ? 0f : 1f / reach;
+    public float Linear => under ? underFades : 1f / reach;
 
     public float Gaussian => under ? underDensity : Extra;
 
@@ -100,6 +101,8 @@ public struct Air
         return a;
     }
 
+    public static float LevelOf(Vector3 light) => 0.2126f * light.x + 0.7152f * light.y + 0.0722f * light.z;
+
     public Air Hazed(Color mean, FarHaze ring)
     {
         var a = this;
@@ -108,12 +111,22 @@ public struct Air
         return a;
     }
 
-    public Air Under(Color water, float density)
+    public Air Lying(Vector4 aloft)
+    {
+        var a = this;
+        a.aloft = aloft;
+        return a;
+    }
+
+    public Vector4 Aloft => under ? Vector4.zero : aloft;
+
+    public Air Under(Color water, float density, float fades = 0f)
     {
         var a = this;
         a.under = true;
         a.underColour = water;
         a.underDensity = density;
+        a.underFades = fades;
         return a;
     }
 }

@@ -92,11 +92,16 @@ public class ViewTaker : MonoBehaviour
         var meter = FindFirstObjectByType<FrameMeter>();
         if (meter != null) meter.show = false;
         int detailWas = detailAsSet = Settings.Detail;
+        bool givenWas = Settings.DetailGiven;
+        Settings.DetailGiven = true;
+        int pictureWas = Settings.PictureSize;
+        Settings.PictureSize = PictureSizes.ByItself;
         float fovWas = Settings.Fov;
         float kmWas = Pace.Settings[global::WorldRadius.Km];
         Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
         float began = GameClock.Time;
         HoldWhatFloats();
+        NobodyIsLost(true);
         foreach (var v in views)
         {
             float from = GameClock.Time;
@@ -104,6 +109,8 @@ public class ViewTaker : MonoBehaviour
             Say(string.Format(Inv, "  {0:0.0} s", GameClock.Time - from));
         }
         Settings.Detail = detailWas;
+        Settings.DetailGiven = givenWas;
+        Settings.PictureSize = pictureWas;
         Settings.Fov = fovWas;
         SettingsApplied.Apply(false);
         WorldRadius(kmWas);
@@ -119,10 +126,16 @@ public class ViewTaker : MonoBehaviour
             if (!boat.Stowed && boat.Body != null) afloat.Add(ViewHeld.Hold(boat, boat.transform.position, boat.transform.eulerAngles.y, false));
     }
 
+    static void NobodyIsLost(bool pictures)
+    {
+        if (WashUp.Instance != null) WashUp.Instance.enabled = !pictures;
+    }
+
     IEnumerator Done()
     {
         foreach (var held in afloat)
             if (held != null) held.LetGo();
+        NobodyIsLost(false);
         var sky = theSky.InScene;
         if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
         GameClock.Hold(false);

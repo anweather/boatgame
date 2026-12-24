@@ -43,7 +43,7 @@ public class CrossingRunsTests
     static int Same(List<Vector2> a, List<Vector2> b)
     {
         var want = ByEveryPair(a, b);
-        Assert.AreEqual(want, CityStreetSurface.Crossings(a, b).Select(c => c.at).ToList());
+        Assert.AreEqual(want, CityStreetCrossings.Crossings(a, b).Select(c => c.at).ToList());
         return want.Count;
     }
 
@@ -74,7 +74,7 @@ public class CrossingRunsTests
             var line = Winding(seed, 40, 0.4f, 3f);
             var box = new LineBox(line);
             var p = new Vector2(Seeded.Unit(seed, 4) - 0.5f, Seeded.Unit(seed, 5) - 0.5f) * 500f;
-            if (box.Beyond(p, 13f)) Assert.Greater(CityStreetSurface.Nearest(line, p, out _, out _), 13f);
+            if (box.Beyond(p, 13f)) Assert.Greater(CityStreetCrossings.Nearest(line, p, out _, out _), 13f);
         }
     }
 }

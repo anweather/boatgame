@@ -1,12 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The worn paths' stones made off the main thread (C172), the half the core holds: the stones laid on the path's earth or the fine ground, cut into pieces of at most so many corners each; raising and shading them is PathStonesStep.cs.
+// The worn paths' stones made off the main thread (C172), the half the core holds: the stones laid on the path's earth or the fine ground, cut into squares, the smaller stones left out from a way off and all of them where the widest is a dot or two (LandLevels); raising and shading them is PathStonesStep.cs.
 public sealed partial class PathStonesStep : RaisingStep
 {
-    public const int MostCornersAFrame = 120000;
+    public const float Square = 48f;
+    public static readonly float[] From = { 75f, 160f }, Least = { 0.13f, float.MaxValue };
 
     public sealed class Piece
+    {
+        public LandLevels square;
+        public List<Level> levels = new();
+    }
+
+    public sealed class Level
     {
         public Vector3[] verts, normals;
         public Color[] colors;
@@ -33,53 +40,18 @@ public sealed partial class PathStonesStep : RaisingStep
             fine.Bank(stones);
         }
         var g = island.Of<Made>();
-        g.pieces = stones == null || stones.verts.Count == 0 ? null : Cut(stones, MostCornersAFrame);
+        g.pieces = stones == null || stones.verts.Count == 0 ? null : Cut(stones);
     }
 
-    public static List<Piece> Cut(PathStones stones, int most)
+    public static List<Piece> Cut(PathStones stones)
     {
         var pieces = new List<Piece>();
-        if (stones.verts.Count <= most)
+        foreach (var square in LandLevels.BySize(stones.verts, stones.tris, Square, From, Least))
         {
-            pieces.Add(new Piece { verts = stones.verts.ToArray(), normals = stones.normals.ToArray(), colors = stones.colors.ToArray(), tris = stones.tris.ToArray() });
-            return pieces;
+            var piece = new Piece { square = square };
+            foreach (var level in square.levels) piece.levels.Add(new Level { verts = CornerPiece.Taken(stones.verts, level.corners), normals = CornerPiece.Taken(stones.normals, level.corners), colors = CornerPiece.Taken(stones.colors, level.corners), tris = level.tris });
+            pieces.Add(piece);
         }
-        int count = stones.verts.Count;
-        var at = new int[count];
-        var stamp = new int[count];
-        int round = 1;
-        var verts = new List<Vector3>();
-        var normals = new List<Vector3>();
-        var colors = new List<Color>();
-        var tris = new List<int>();
-        void Close()
-        {
-            if (tris.Count == 0) return;
-            pieces.Add(new Piece { verts = verts.ToArray(), normals = normals.ToArray(), colors = colors.ToArray(), tris = tris.ToArray() });
-            verts.Clear();
-            normals.Clear();
-            colors.Clear();
-            tris.Clear();
-            round++;
-        }
-        for (int i = 0; i + 2 < stones.tris.Count; i += 3)
-        {
-            if (verts.Count + 3 > most) Close();
-            for (int k = 0; k < 3; k++)
-            {
-                int from = stones.tris[i + k];
-                if (stamp[from] != round)
-                {
-                    stamp[from] = round;
-                    at[from] = verts.Count;
-                    verts.Add(stones.verts[from]);
-                    normals.Add(stones.normals[from]);
-                    colors.Add(stones.colors[from]);
-                }
-                tris.Add(at[from]);
-            }
-        }
-        Close();
         return pieces;
     }
 }

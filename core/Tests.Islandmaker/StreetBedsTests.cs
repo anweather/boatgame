@@ -126,11 +126,11 @@ public class StreetBedsCityTests
         CityPlanTests.OnlyInPlay(city.seed, city.which);
         var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
         var plan = sites.city;
-        var unlevel = plan.streets.Where(s => StreetBeds.Beds(plan, s) && !s.level).ToList();
+        var unlevel = plan.streets.Where(s => StreetBedLaying.Beds(plan, s) && !s.level).ToList();
         Assert.IsEmpty(unlevel, string.Join("; ", unlevel.Select(s => s.name)));
         var level = Measured(shape, plan);
         Assert.AreEqual(0f, level.Worst().by, 1e-3f, "the most side-to-side tilt, degrees");
-        var above = level.above.Where(a => !(StreetBeds.Held(plan, a.street) && (Steepest(a.street) > CliffOnTheWaterfront || a.by <= OnTheFill))).ToList();
+        var above = level.above.Where(a => !(StreetBedLaying.Held(plan, a.street) && (Steepest(a.street) > CliffOnTheWaterfront || a.by <= OnTheFill))).ToList();
         Assert.AreEqual(AboveSinceTheSmoothing.GetValueOrDefault(city, ""), string.Join("; ", above.GroupBy(a => a.street).Select(g => $"{g.Key.name} {g.Count()} points, {g.Max(a => a.by):0.00} m")), "none before B380 smoothed the ground round the island's middle");
     }
 
@@ -142,15 +142,15 @@ public class StreetBedsCityTests
         var plan = sites.city;
         var onCliffs = plan.plots.Where(p => !p.type.floating && p.Points(CityPlans.Cell * 2f, true).Any(q => shape.GroundAt(q) == IslandGround.Cliff)).ToList();
         Assert.IsEmpty(onCliffs.Select(p => $"{p.type.name} at {p.at}"), "plots on a cliff");
-        foreach (var s in plan.streets.Where(s => StreetBeds.Beds(plan, s) && !s.island))
+        foreach (var s in plan.streets.Where(s => StreetBedLaying.Beds(plan, s) && !s.island))
         {
             var pts = s.way.points;
             float rest = 0f;
-            for (int k = pts.Count - 1; k >= 1 && rest <= StreetBeds.PastTheFoot; k--)
+            for (int k = pts.Count - 1; k >= 1 && rest <= StreetBedLaying.PastTheFoot; k--)
             {
                 float run = new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
                 bool waterfront = plan.waterfront.Any(e => e.street == s);
-                Assert.IsFalse(waterfront && Mathf.Abs(pts[k].y - pts[k - 1].y) > StreetBeds.StairSteepest * Mathf.Max(run, 1e-3f) && Mathf.Abs(pts[k].y - pts[k - 1].y) > 3f, $"{s.name} falls {pts[k - 1].y:0.0} to {pts[k].y:0.0} m in {run:0.0} m by its end");
+                Assert.IsFalse(waterfront && Mathf.Abs(pts[k].y - pts[k - 1].y) > StreetBedLaying.StairSteepest * Mathf.Max(run, 1e-3f) && Mathf.Abs(pts[k].y - pts[k - 1].y) > 3f, $"{s.name} falls {pts[k - 1].y:0.0} to {pts[k].y:0.0} m in {run:0.0} m by its end");
                 rest += run;
             }
         }
@@ -166,11 +166,11 @@ public class StreetBedsCityTests
         var plan = sites.city;
         var laid = plan.streets.Select(s => s.way.points.ToList()).ToList();
         var befores = shape.beds.All.ToDictionary(b => b.street, b => b.before.ToList());
-        StreetBeds.Undo(shape, plan);
+        StreetBedLaying.Undo(shape, plan);
         Assert.AreEqual(0, shape.beds.Count);
         Assert.IsFalse(plan.streets.Any(s => s.level));
         foreach (var s in plan.streets.Where(befores.ContainsKey)) CollectionAssert.AreEqual(befores[s], s.way.points, s.name);
-        StreetBeds.Lay(shape, plan);
+        StreetBedLaying.Lay(shape, plan);
         for (int k = 0; k < plan.streets.Count; k++) CollectionAssert.AreEqual(laid[k], plan.streets[k].way.points, plan.streets[k].name);
     }
 }

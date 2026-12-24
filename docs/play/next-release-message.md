@@ -1,12 +1,13 @@
 # To friends: how to get the next version
 
-Six lines to paste (change the number if the release has another):
+Seven lines to paste (change the number if the release has another). There is nothing to type or switch on: everything new is simply the game.
 
 > There is a new Boat, the first since November: https://github.com/anweather/boatgame/releases/tag/v0.0.14-alpha
 > Your old copy will not find it by itself, so this once, download `Boat-stable-Setup.exe` from the bottom of that page and run it.
 > Windows will say "Windows protected your PC", because it does not know us: press **More info**, then **Run anyway**.
 > From now on start Boat from the Start menu. It looks for a new version each time and updates itself; you can delete the old folder.
 > Your saved game comes along by itself, and the old save is kept. To begin again, press Esc and choose **New game**.
+> Everything new is on by itself. To see the beginning as it is now, choose **New game** even if you have a save.
 > To play together you both need this version: Esc, Play together, **Host online**, and read the code to the others.
 
 ## What is behind it, for the user

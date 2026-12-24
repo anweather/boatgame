@@ -219,10 +219,10 @@ public class SaltQuarterTests
             foreach (var q in r.rooms) Come("a room", new Vector3((q.lo.x + q.hi.x) * 0.5f, q.lo.y, (q.lo.z + q.hi.z) * 0.5f), Mathf.Max(0.5f, Mathf.Min(q.hi.x - q.lo.x, q.hi.z - q.lo.z) * 0.5f));
             foreach (var q in r.rests)
             {
-                float floor = new[] { 0f, SaltRooms.Loft, SaltQuarterKit.Roof, SaltQuarterKit.GateRoom }.Where(f => f <= q.at.y + 0.02f).Max();
+                float floor = new[] { 0f, SaltRooms.Loft, SaltQuarterKit.Roof, SaltGates.GateRoom }.Where(f => f <= q.at.y + 0.02f).Max();
                 Come(q.lying ? "a bed" : "a seat", new Vector3(q.at.x, floor, q.at.z), q.lying ? 1.3f : 1f);
             }
-            if (b.kit is SaltQuarterKit.House or SaltQuarterKit.Shop) Come("its roof", new Vector3(new SaltQuarterKit.CourtPlan(b).stairX + 0.5f, SaltQuarterKit.Roof, new SaltQuarterKit.CourtPlan(b).back + 0.6f), 0.5f);
+            if (b.kit is SaltQuarterKit.House or SaltQuarterKit.Shop) Come("its roof", new Vector3(new SaltCourtHouses.CourtPlan(b).stairX + 0.5f, SaltQuarterKit.Roof, new SaltCourtHouses.CourtPlan(b).back + 0.6f), 0.5f);
         }
         None(found);
     }
@@ -246,9 +246,9 @@ public class SaltQuarterTests
         Come(store, "the second terrace", c + new Vector3(2.9f, SaltStore.Two, -SaltStore.HalfTwo + 2.4f));
         Come(store, "the third terrace", c + new Vector3(0.4f, SaltStore.Three, -SaltStore.HalfThree + 2.4f));
         foreach (var (x, z) in new[] { (0f, -3.5f), (3.5f, 0f), (0f, 3.5f) }) Come(store, $"the look-out at {x:0.0}, {z:0.0}", c + new Vector3(x, SaltStore.LookOut, z));
-        Come("the sea gate", "the room over the gate", new Vector3(8.5f, SaltQuarterKit.GateRoom, 4f));
+        Come("the sea gate", "the room over the gate", new Vector3(8.5f, SaltGates.GateRoom, 4f));
         Come("the salt barn", "its upper floor", new Vector3(5.7f, 3.4f, 4f), 1f);
-        Come("the sweet cistern", "the water's edge", new Vector3(5.6f, -0.6f, 5.6f - SaltQuarterKit.CisternPool - 0.2f), 0.4f);
+        Come("the sweet cistern", "the water's edge", new Vector3(5.6f, -0.6f, 5.6f - SaltGates.CisternPool - 0.2f), 0.4f);
         None(found);
     }
 

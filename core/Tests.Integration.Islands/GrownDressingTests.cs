@@ -5,7 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-[Category("Long")]
+[NonParallelizable, Category("Long")]
 public class GrownDressingTests
 {
     static readonly int[] Seeds = { 1, 13 };
@@ -28,13 +28,20 @@ public class GrownDressingTests
     }
 
     static readonly Dictionary<(int, bool), Dressed> made = new();
+    IslandWorld before;
+
+    [OneTimeSetUp]
+    public void InAWorldOfItsOwn() => before = IslandWorld.Use(new IslandWorld());
+
+    [OneTimeTearDown]
+    public void AsItWas() => IslandWorld.Use(before);
 
     static Dressed Dress(int seed, bool grown)
     {
         lock (made)
         {
             if (made.TryGetValue((seed, grown), out var d)) return d;
-            var plan = grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed);
+            var plan = grown ? IslandPlan.MakeHome(seed) : IslandPlan.MakeKeptHome(seed);
             d = new Dressed { plan = plan };
             d.heights = BeachPlants.Heights(plan, out d.n, out d.step);
             var layers = GroundLayers.Make(d.heights, d.n, d.step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
@@ -270,11 +277,11 @@ public class GrownDressingTests
     [Test]
     public void TodaysHomeIsLaidFromItsOwnMiddle()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         Assert.AreEqual(plan.centre, plan.Anchor);
         Assert.AreEqual(plan.half, plan.AnchorHalf);
         Assert.AreEqual(0, plan.RaysBeyond);
-        var grown = IslandPlan.MakeGrownHome(1);
+        var grown = IslandPlan.MakeHome(1);
         Assert.AreEqual(plan.centre, grown.Anchor);
         Assert.AreEqual(plan.half, grown.AnchorHalf);
     }

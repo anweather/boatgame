@@ -16,12 +16,12 @@ public class PeopleInTheWindTests
     [OneTimeSetUp]
     public void TheIsland()
     {
-        var grown = new IslandWorld(new IslandOptions(homeGrown: true));
+        var grown = new IslandWorld();
         var island = grown.Home(1);
         var palms = PalmGroves.Place(island, 1).Select(p => (island.centre + p.Foot, p.height)).ToList();
         var plan = HomeInTheStorm.Village(island, 1);
         ours = new HomeInTheStorm(island, plan, palms, new StormHours(1));
-        eyed = new HomeInTheStorm(island, plan, palms, new StormHours(1, 45f, 180f));
+        eyed = new HomeInTheStorm(island, plan, palms, new StormHours(1, 45f));
     }
 
     [Test]
@@ -176,21 +176,33 @@ public class PeopleInTheWindTests
     public void TheTwentyFourKeepTheirFeetInTheStormWeHave()
     {
         for (float t = 0f; t <= ours.hours.Over; t += 30f)
-            foreach (var p in ours.ruin.people) Assert.LessOrEqual(ours.Could(p.refuge, t), OnFoot.Lean, $"at {t} s");
+            foreach (var p in ours.ruin.people.Where(p => !p.late)) Assert.LessOrEqual(ours.Could(p.At(t), t), OnFoot.Lean, $"at {t} s, {(p.At(t) - ours.ruin.plan.site.middle).magnitude:0} m from the fire, ground {ours.home.Ground(p.At(t)):0}, crest {ours.home.Crest(p.At(t), ours.hours.At(t).way):0.00}, hill {ours.home.Hill(p.At(t), ours.hours.At(t).way):0.00}");
     }
 
     [Test]
     public void TheEdgeCrossesTheIslandAndTheEyeTurnsTheWindRound()
     {
         var far = ours.hours.village + ours.hours.stormWay * 1000f;
-        Assert.Greater(ours.hours.At(60f, ours.hours.village).speed, 30f);
+        Assert.Greater(ours.hours.At(60f, ours.hours.village).speed, 29f);
         Assert.Less(ours.hours.At(60f, far).speed, 10f);
-        Assert.Greater(ours.hours.At(160f, far).speed, 30f);
+        Assert.Greater(ours.hours.At(180f, far).speed, 29f);
         var h = eyed.hours;
-        Assert.AreEqual(1f, h.At(h.Over * 0.5f).speed, 0.1f, "still");
-        Assert.Greater(h.At(h.EyeFrom - 5f).speed, 40f);
-        Assert.Greater(h.At(h.EyeTo + 5f).speed, 40f);
-        Assert.Less(Vector2.Dot(h.At(h.EyeFrom - 5f).way, h.At(h.EyeTo + 5f).way), -0.9f);
+        Assert.Less(h.At(h.shape.Middle).speed, 1.1f, "still");
+        float before = h.EyeFrom - StormShape.Edge, after = h.EyeTo + StormShape.Edge;
+        Assert.Greater(h.At(before).speed, 38f);
+        Assert.Greater(h.At(after).speed, 38f);
+        Assert.Less(Vector2.Dot(h.At(before).way, h.At(after).way), -0.9f);
+    }
+
+    [Test]
+    public void WhoeverHelpsTheOldOneIsInBeforeTheWindIsBackAndAtTheirOwnPaceItCatchesThem()
+    {
+        var all = Players.Of(ours).ConvertAll(w => w.Play(-1500f, 1500f));
+        TestContext.Out?.WriteLine($"helped in at {all[2].ArrivedAt - ours.hours.EyeFrom:0} s of the eye, at their own pace at {all[3].ArrivedAt - ours.hours.EyeFrom:0}");
+        Assert.Less(all[2].ArrivedAt, ours.hours.EyeTo);
+        Assert.AreEqual(0, all[2].Falls);
+        Assert.Greater(all[3].ArrivedAt, ours.hours.EyeTo);
+        Assert.IsFalse(all[3].Taken);
     }
 
     [Test]

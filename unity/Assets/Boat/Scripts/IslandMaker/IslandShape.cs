@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. With the recipe's beachesInBays (I40) the beaches lie in the bays its shore already has and the cliffs on its points (IslandShore). Any thread, no scene.
+// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. A big island's inside is its valleys' (D63, IslandValleys), its shore cut by bays and coves of a bay's own size, its beaches kept to the shore and its cliffs low. With the recipe's beachesInBays (I40) the beaches lie in the bays its shore already has and the cliffs on its points (IslandShore). Any thread, no scene.
 public sealed class IslandShape
 {
     public const float BeachRise = 0.055f, BeachTop = 0.35f, LandFloor = 0.25f, GapWidth = 28f, LakeBelow = 0.6f, BeachDeep = 34f, CliffDeep = 60f, ShoreShelf = 70f, OpenSlope = 0.15f;
@@ -16,10 +16,12 @@ public sealed class IslandShape
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
+    IslandValleys valleys;
     public CityKeep keep;
     public SiteGround site;
     public Hinterland hinterland;
     public KeptLand kept;
+    public IslandMark mark;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -136,16 +138,40 @@ public sealed class IslandShape
             case Landform.Crescent:
                 size = R * 0.38f;
                 return Mathf.Min(Ring(q, R, 0f), (q - bayAt).magnitude - bayRadius);
+            case Landform.Valleys:
+                return Ring(q, R, 0f) - Bays(q) * Edge(0f, R * 0.7f, q.magnitude);
             default:
                 return Ring(q, R, 0f);
         }
     }
 
+    public const float BayDeep = 560f, BayDeepOfRadius = 0.32f, BayAcross = 560f, CoveDeep = 90f, CoveAcross = 190f, ValleyGrain = 3f, BeachesReach = 90f, LowCliff = 13f, LowCliffTimes = 3f, LowCliffDeep = 240f;
+
+    float Bays(Vector2 q)
+    {
+        float r = q.magnitude, R = recipe.radius;
+        var d = r > 1e-3f ? q / r : Vector2.up;
+        return recipe.bays * Mathf.Min(BayDeep, R * BayDeepOfRadius) * Edge(0.4f, 1f, 0.5f + 0.5f * Noise(d * (R / BayAcross) + new Vector2(31f, 7f))) + CoveDeep * (0.5f + 0.5f * Noise(d * (R / CoveAcross) + new Vector2(19f, 71f)));
+    }
+
+    public IslandValleys Valleys
+    {
+        get
+        {
+            if (recipe.form != Landform.Valleys) return null;
+            lock (works) return valleys ??= new IslandValleys(recipe, p => Inland(p, out _));
+        }
+    }
+
+    public IslandShape GrownShape => grown;
+
+    public Vector2 GrownAt => grownAt;
+
     public float BeachAt(Vector2 p) => BeachAt(p, GrownWins(p));
 
     public float BeachAt(Vector2 p, bool grownWins) => grownWins ? grown.BeachAt(p - grownAt) : OwnBeachAt(p);
 
-    float OwnBeachAt(Vector2 p) => NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
+    float OwnBeachAt(Vector2 p) => recipe.form == Landform.Valleys ? BeachOnBearing(Bearing(p)) * (1f - Edge(BeachesReach, BeachesReach * 2f, Inland(p, out _))) : NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
 
     public float BeachOnBearing(float bearing)
     {
@@ -257,6 +283,9 @@ public sealed class IslandShape
                 float knolls = 0.5f + 0.5f * Noise(q / (recipe.radius * 0.12f) + new Vector2(3f, 88f));
                 h = peak * Edge(0f, 0.22f, u) * (0.25f + 0.55f * swell * swell + 0.2f * knolls);
                 break;
+            case Landform.Valleys:
+                h = (valleys ?? Valleys).Height(p);
+                return LandFloor + h + ValleyGrain * Fbm(p / 45f) * Edge(2f, 25f, h);
             case Landform.Twins:
                 h = peak * Edge(0f, 1f, u) * (q.x < 0f ? 1f : 0.7f);
                 break;
@@ -321,6 +350,12 @@ public sealed class IslandShape
 
     float OwnHeight(Vector2 p, out float inland, out bool lake)
     {
+        float h = WorkedHeight(p, out inland, out lake);
+        return mark == null || lake ? h : mark.Apply(p, h);
+    }
+
+    float WorkedHeight(Vector2 p, out float inland, out bool lake)
+    {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
         float own = h;
@@ -339,11 +374,24 @@ public sealed class IslandShape
         return h;
     }
 
+    public bool IsLand(Vector2 p) => Inland(p, out _) > 0f || (grown != null && grown.Inland(p - grownAt, out _) > 0f && Kept(p) < 0.03f);
+
     public float Natural(Vector2 p) => Natural(p, out _, out _);
+
+    public float WithoutRivers(Vector2 p)
+    {
+        float h = Natural(p, out _, out bool lake), own = h;
+        foreach (var w in works) h = w.Apply(p, h);
+        if (lake && own > 0f && h <= own) return own;
+        h = banks.Apply(p, h);
+        foreach (var w in ways) h = w.Apply(p, h);
+        return beds.Apply(p, h);
+    }
 
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
         float own = OwnNatural(p, out inland, out lake);
+        float dry = own;
         if (water != null)
         {
             own = water.Raised(p, own);
@@ -356,6 +404,7 @@ public sealed class IslandShape
         }
         if (grown == null) return own;
         float h = GrownNatural(p, out float grownInland, out bool grownLake);
+        asked = new Asked { shape = this, keep = keep, at = p, wins = h > dry };
         if (h <= own) return own;
         inland = grownInland;
         lake = grownLake;
@@ -370,7 +419,24 @@ public sealed class IslandShape
 
     public const float KeepDrop = 400f, KeepFade = 40f, CutFade = 60f, CutBend = 80f, CutBendEvery = 160f;
 
-    public bool GrownWins(Vector2 p) => grown != null && GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _);
+    public const float SeaFlatFrom = 260f, SeaFlatDeep = 30f;
+
+    struct Asked
+    {
+        public IslandShape shape;
+        public CityKeep keep;
+        public Vector2 at;
+        public bool wins;
+    }
+
+    [System.ThreadStatic] static Asked asked;
+
+    public bool GrownWins(Vector2 p)
+    {
+        if (grown == null) return false;
+        if (asked.shape != this || asked.keep != keep || asked.at.x != p.x || asked.at.y != p.y) asked = new Asked { shape = this, keep = keep, at = p, wins = GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _) };
+        return asked.wins;
+    }
 
     public float Kept(Vector2 p)
     {
@@ -403,11 +469,13 @@ public sealed class IslandShape
     {
         inland = Inland(p, out float size);
         lake = false;
+        if (-inland >= SeaFlatFrom && recipe.deep <= SeaFlatDeep && recipe.reefOut + recipe.reefWidth < SeaFlatFrom) return -recipe.deep;
         if (inland > 0f)
         {
-            float cliffDeep = Mathf.Min(CliffDeep, size * 0.35f);
+            bool low = recipe.form == Landform.Valleys;
+            float cliffDeep = low ? LowCliffDeep : Mathf.Min(CliffDeep, size * 0.35f);
             float beachShare = 1f - Edge(BeachDeep, BeachDeep * 2.5f, inland), cliffShare = 1f - Edge(cliffDeep * 0.5f, cliffDeep, inland);
-            float h = Raised(p, inland, size);
+            float raised = Raised(p, inland, size), h = raised;
             float beach = beachShare > 0f || cliffShare > 0f ? OwnBeachAt(p) : 0f;
             if (beachShare > 0f)
             {
@@ -416,7 +484,7 @@ public sealed class IslandShape
             }
             if (cliffShare > 0f)
             {
-                float cliffH = Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f) * Edge(0f, 5f, inland);
+                float cliffH = (low ? Mathf.Min(LowCliff, raised * LowCliffTimes) : Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f)) * Edge(0f, 5f, inland);
                 h = Mathf.Lerp(h, Mathf.Max(h, cliffH), OwnCliffAt(p, beach) * cliffShare);
             }
             if (h < LandFloor)

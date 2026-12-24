@@ -1,0 +1,10 @@
+{
+ "wood-in-a-gust": {"among the palms": [2, 20], "walking to the wood": [20, 42], "in the wood": [45, 60]},
+ "quay-lane-hall": {"on the quay": [1, 12], "in the lane": [20, 31], "in the hall": [44, 56]},
+ "rain-on-the-roof": {"inside, rain": [2, 16], "outside, rain on a hat": [23, 30], "under the palms": [36, 40], "after, under the palms": [46, 48], "inside again, after": [54, 60]},
+ "under-the-arch": {"on the beach": [0, 4], "just under it": [20, 28], "standing under it": [29, 48]},
+ "over-the-hill": {"the beach": [0, 8], "half way up": [15, 19], "the top": [27, 36], "behind the hill": [51, 60]},
+ "a-knock-in-fog": {"cliff at 300 m": [1, 15], "cliff at 100 m": [17, 31], "a beach at 100 m": [33, 45]},
+ "a-bell-near-and-far": {"20 m": [2, 12], "100 m": [13, 23], "400 m": [24, 35]},
+ "turning-on-the-beach": {"facing inland": [0, 6], "sea on the right": [11, 13], "facing the sea": [17, 19], "sea on the left": [23, 25], "walking along": [32, 60]}
+}

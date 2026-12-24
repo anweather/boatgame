@@ -68,7 +68,7 @@ public sealed class BrokenCliffsTests
         Assert.That(all, Is.EqualTo(KeptDigest), "made otherwise than on the machine the digest was taken on");
     }
 
-    const long KeptDigest = 5021217983271652649;
+    const long KeptDigest = 2916031976707860802;
 
     [Test]
     public void ChunksJoinWithNoGap()
@@ -189,12 +189,12 @@ public sealed class BrokenCliffsTests
     }
 
     [Test]
-    public void ALoneTreeOnTheRimStandsOrHasGoneDownWithItsBlock()
+    public void ATreeOnTheRimStandsOnRockOrHasGoneDown()
     {
         var kept = AlongTheRim(Cliffs(), CliffsKept.TreeRound, CliffsKept.TreeFades);
         var of = Cliffs(kept: kept);
         var seen = new BrokenCliffs.Seen();
-        int fell = 0;
+        int fell = 0, stood = 0;
         foreach (var r in kept)
         {
             var foot = new Vector3(r.x, of.Drawn(r.x, r.z), r.z);
@@ -207,10 +207,13 @@ public sealed class BrokenCliffsTests
                 Assert.That(up.y, Is.LessThan(0.5f), "it lies down");
                 continue;
             }
-            Assert.That(at, Is.EqualTo(foot));
+            if (now == TreeNow.Gone) continue;
+            stood++;
+            Assert.That((at.x, at.z), Is.EqualTo((foot.x, foot.z)));
+            Assert.That(at.y, Is.EqualTo(of.Top(r.x, r.z, seen)).Within(0.3f), "on its rim, or on the ledge left when its ground broke");
             Assert.That(up.y, Is.GreaterThan(0.95f));
-            Assert.That(of.Top(r.x, r.z, seen), Is.EqualTo(foot.y).Within(0.3f));
         }
+        Assert.That(stood, Is.Positive);
         Assert.That(fell, Is.EqualTo(of.TreesFell).And.InRange(1, 20));
     }
 
@@ -275,7 +278,7 @@ public sealed class BrokenCliffsTests
     public void BigStonesTouchOrLeaveRoomForABody()
     {
         var of = Cliffs();
-        var stones = CliffStones.Near(of, -Half, -Half, Half, Half, false);
+        var stones = CliffStones.Near(of, -Half, -Half, Half, Half);
         Assert.That(stones.Count, Is.GreaterThan(20));
         for (int a = 0; a < stones.Count; a++)
             for (int b = 0; b < a; b++)

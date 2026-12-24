@@ -264,6 +264,9 @@ out of copyright.
 - Pick one main source for the tone (Odyssey, or Polynesian), or our own
   myths in that style, so it doesn't feel like a theme park.
 
+- **Robbing a trade ship (#1703, the user, 2026-12-23: not now):** only with consequences worth playing: who hears of it, which quay turns you
+  away, what is owed and how it is made good.
+
 ## Shipping
 
 From day one: the 5e game's Velopack updater (installed copies update

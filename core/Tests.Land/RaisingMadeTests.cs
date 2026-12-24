@@ -1,4 +1,4 @@
-// An island's making off the main thread in the core (R47): the raising steps' made halves run in order on a plan and give its grid, palms, rocks and plants, the same every run; and the plain rules beside them (which cliff level a chunk shows, which side of the palms' lines a square lies, the plants' kinds and slots, the path stones cut into pieces, the flax's stands, the torches and moulds).
+// An island's making off the main thread in the core (R47): the raising steps' made halves run in order on a plan and give its grid, palms, rocks and plants, the same every run; and the plain rules beside them (which cliff level a chunk shows, which side of the palms' lines a square lies, the plants' kinds and slots, the path stones cut into squares, the flax's stands, the torches and moulds).
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -91,7 +91,7 @@ public class RaisingMadeTests
     }
 
     [Test]
-    public void PathStonesAreCutIntoPiecesOfAtMostSoManyCorners()
+    public void PathStonesAreCutIntoSquaresAndGoFromAWayOff()
     {
         var stones = new PathStones();
         for (int i = 0; i < 40; i++)
@@ -105,13 +105,12 @@ public class RaisingMadeTests
             }
             stones.tris.AddRange(new[] { b, b + 1, b + 2 });
         }
-        var whole = PathStonesStep.Cut(stones, 1000);
-        Assert.That(whole.Count, Is.EqualTo(1));
-        var pieces = PathStonesStep.Cut(stones, 9);
-        Assert.That(pieces.Count, Is.EqualTo(14));
-        Assert.That(pieces.All(p => p.verts.Length <= 9));
-        Assert.That(pieces.Sum(p => p.tris.Length), Is.EqualTo(stones.tris.Count));
-        Assert.That(pieces[1].verts[0], Is.EqualTo(stones.verts[9]));
+        var pieces = PathStonesStep.Cut(stones);
+        Assert.That(pieces.Count, Is.EqualTo(1));
+        Assert.That(pieces[0].levels.Count, Is.EqualTo(PathStonesStep.From.Length + 1));
+        Assert.That(pieces.Sum(p => p.levels[0].tris.Length), Is.EqualTo(stones.tris.Count));
+        Assert.That(pieces[0].levels[0].verts, Is.EquivalentTo(stones.verts));
+        Assert.That(pieces.All(p => p.levels[^1].tris.Length == 0), "none is drawn where the widest is a dot or two");
     }
 
     [Test]

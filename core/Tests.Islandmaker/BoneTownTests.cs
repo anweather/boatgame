@@ -25,7 +25,7 @@ public class BoneTownTests
             int main = Mathf.Max(BoneTownSums.Busiest(hour, BoneLandingWays.Spine), BoneTownSums.Busiest(hour, BoneLandingWays.Stair));
             foreach (var w in BoneLandingWays.All.Where(w => w.kind is BoneWayKind.Lane or BoneWayKind.Path)) Assert.LessOrEqual(BoneTownSums.Busiest(hour, w.name), main, $"{w.name} is busier than the main way at {hour}");
         }
-        foreach (var (_, name) in BoneTownWorks.WallGates)
+        foreach (var (_, name) in BoneTownGround.WallGates)
         {
             var gate = plan.pieces.Single(p => p.recipe.type == name);
             Assert.IsTrue(BoneLandingWays.All.Any(w => w.Off(new Vector2(gate.corner.x, gate.corner.z), out _, out _) < 1f), $"no way goes out by {name}");

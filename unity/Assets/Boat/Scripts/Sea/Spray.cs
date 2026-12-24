@@ -211,11 +211,13 @@ public class Spray : MonoBehaviour, ISprayDrawn
             SprayFlecks.Mist => mist,
             _ => spray,
         };
-        ps.Emit(new ParticleSystem.EmitParams
+        var speck = new ParticleSystem.EmitParams
         {
             position = at, velocity = velocity, startLifetime = life, startSize = size,
             startColor = new Color(1f, 1f, 1f, alpha),
-        }, 1);
+        };
+        if (laid) speck.randomSeed = SprayScatter.StillScatter(life, at);
+        ps.Emit(speck, 1);
     }
 
     void Thrown(Vector3 at, Vector3 velocity, float life, float size, float alpha) => flecks.Thrown(this, at, velocity, life, size, alpha);
@@ -254,6 +256,7 @@ public class Spray : MonoBehaviour, ISprayDrawn
         if (laid)
         {
             laid = false;
+            flecks.LaidFrom(0u);
             foreach (var ps in Systems) ps.Play();
         }
         float dt = GameClock.StepAtMost(0.05f);
@@ -278,14 +281,16 @@ public class Spray : MonoBehaviour, ISprayDrawn
         laid = true;
         laidNow = GameClock.Now;
         laidEye = eye;
-        foreach (var ps in Systems) ps.Clear(true);
+        uint scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        foreach (var ps in Systems) SprayClouds.FromTheStart(ps, scatter);
         bowOwed = 0f;
         flecks.Forget();
         under.Clear();
         awash.Clear();
         landed.Clear();
         Tune();
-        flecks.scatter = new SprayScatter(SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye)));
+        flecks.scatter = new SprayScatter(scatter);
+        flecks.LaidFrom(scatter);
         for (int i = 0; i < SprayClouds.StillSteps; i++)
         {
             Step(sea, eye, SprayClouds.StillStep);

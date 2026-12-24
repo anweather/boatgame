@@ -49,6 +49,7 @@ public class Boat : MonoBehaviour, ILandBoat
     BoatLook look;
     BoatGear gear;
     BoatHarpoon harpoon;
+    BoatOnSand onSand;
 
     public BoatAfloat Afloat => afloat ??= new BoatAfloat(this);
     public BoatLashing Lashing => lashing ??= new BoatLashing(this);
@@ -59,6 +60,7 @@ public class Boat : MonoBehaviour, ILandBoat
     public BoatLook Look => look ??= new BoatLook(this);
     public BoatGear Gear => gear ??= new BoatGear(this);
     public BoatHarpoon Harpoon => harpoon ??= new BoatHarpoon(this);
+    public BoatOnSand OnSand => onSand ??= new BoatOnSand(this);
 
     public BoatStep Step { get; private set; }
     public Sail Sail => Step?.Sail;
@@ -85,6 +87,7 @@ public class Boat : MonoBehaviour, ILandBoat
         {
             var k = BoatKeepings.Of(Step, Helm.PegHeading, Helm.PegByWheel, Body != null ? Body.linearVelocity : Vector3.zero, Body != null ? Body.angularVelocity : Vector3.zero);
             if (Harpoon.Fitted) Harpoon.Into(ref k);
+            if (OnSand.Able) OnSand.Into(ref k);
             return k;
         }
     }
@@ -94,6 +97,8 @@ public class Boat : MonoBehaviour, ILandBoat
         kept.Into(Step);
         Helm.KeepPeg(kept.pegHeading, kept.pegByWheel);
         if (Harpoon.Fitted) Harpoon.Keep(kept);
+        OnSand.Hear(kept);
+        OnSand.Lay(kept.sand, transform.position, transform.rotation);
         if (Body == null || Body.isKinematic) return;
         Body.linearVelocity = kept.going;
         Body.angularVelocity = kept.spin;
@@ -105,6 +110,7 @@ public class Boat : MonoBehaviour, ILandBoat
 
     public readonly List<ICrew> Crew = new();
     public readonly List<Loose> Cargo = new();
+    public readonly List<(float mass, Vector3 at)> Passengers = new();
     public readonly List<Handle> Handles = new();
 
     public float Floor => CrewSums.Floor(design);
@@ -140,6 +146,7 @@ public class Boat : MonoBehaviour, ILandBoat
     {
         if (stow == stowed) return;
         Afloat.Unrested();
+        OnSand.Forget();
         stowed = stow;
         if (stow)
         {
@@ -240,9 +247,12 @@ public class Boat : MonoBehaviour, ILandBoat
             Oars?.Keep(dt);
             return;
         }
+        if (Afloat.Carry()) return;
         Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
-        if (Afloat.Resting)
+        if (islands == null) islands = FindFirstObjectByType<Islands>();
+        if (LashedTo == null && OnSand.Step(sea, dt)) return;
+        if (Afloat.Settled)
         {
             if (!Afloat.Roused)
             {
@@ -295,13 +305,20 @@ public class Boat : MonoBehaviour, ILandBoat
         Afloat.RestWhenStill();
     }
 
-    void OnCollisionEnter(Collision hit) => Afloat.Touch(hit);
-    void OnCollisionStay(Collision hit) => Afloat.Touch(hit);
+    void OnCollisionEnter(Collision hit) => Touched(hit);
+    void OnCollisionStay(Collision hit) => Touched(hit);
+
+    void Touched(Collision hit)
+    {
+        HullTouched.Say(this, hit);
+        Afloat.Touch(hit);
+    }
 
     void Update()
     {
         using var cost = Cost.Of("Boat.Update");
         if (Stowed) return;
+        OnSand.Sound();
         Rowing.KeepPace();
         Gear.ShowTiller();
         Rowing.ShowOars();
@@ -313,7 +330,7 @@ public class Boat : MonoBehaviour, ILandBoat
         using var cost = Cost.Of("Boat.LateUpdate");
         if (Stowed) return;
         Harpoon.Show();
-        if (Afloat.Resting && !remote && Afloat.restShown++ > 5)
+        if (Afloat.Settled && !remote && Afloat.restShown++ > 5)
         {
             Gear.ShowPainter();
             if (Bilge != null && Bilge.Floored)
@@ -353,7 +370,13 @@ public class Boat : MonoBehaviour, ILandBoat
         else Rig.BreakMast();
     }
     void ILandBoat.StepMast() => Rig.StepMast();
-    void ILandBoat.Fit(SailCloth cloth) => Rig.Fit(cloth);
+    void ILandBoat.LieToHerStone(float line) => Gear.LieToHerStone(line);
+    bool ILandBoat.SailBurnt => Sail != null && Sail.Burnt > 0f;
+    void ILandBoat.Fit(SailCloth cloth)
+    {
+        Rig.Fit(cloth);
+        RaftFires.NewSail(this);
+    }
     void ILandBoat.TakeInAnchors() => Gear.TakeInAnchors();
     void ILandBoat.ShowTie(Bollard post, float length) => Afloat.ShowTie(post, length);
     Vector3 ILandBoat.Floating(ISeaLevel sea, Vector3 at) => Afloat.Floating(sea, at);

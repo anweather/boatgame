@@ -41,16 +41,7 @@ public sealed class ChartDeeds
 
     public void Landed(Vector2 where)
     {
-        ChartedIsland on = null;
-        float nearest = chart.settings.landedWithin;
-        foreach (var island in chart.islands.Values)
-        {
-            float off = World.Distance(island.Centre, where) - island.width * 0.5f;
-            if (off > nearest) continue;
-            nearest = off;
-            on = island;
-        }
-        if (on != null) landings.Add(on.key);
+        if (chart.LandedOn(where, out long key)) landings.Add(key);
     }
 
     public IReadOnlyList<Deed> Look(double now)

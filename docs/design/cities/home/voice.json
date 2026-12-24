@@ -28,6 +28,7 @@
   ],
   "tics": ["goes on working while they talk", "points with the chin when both hands are full"],
   "landmarks": ["the fire", "the dock", "the canoes", "the shrine on the hill"],
+  "mind": ["Mind.", "Hot. Mind.", "Coming by."],
   "neverSaid": ["that someone at sea is late"],
   "talk": {
     "token": "a shell on a cord",
@@ -64,6 +65,9 @@
     "askAgain": "Ask again at {mark}.",
     "here": ["Here. You are at it."],
     "wayFar": ["{place} is {bearing}{past}. {time}."],
+    "shore": "{W}. You will see {S}.",
+    "shoreWaits": "When it is light, {w}. You will see {S}.",
+    "shoreEcho": "Somebody should go and look.",
     "unknown": ["I have not been there."],
     "weather": {
       "fair": ["A good day."],

@@ -4,7 +4,7 @@ using UnityEngine;
 // The walk up home's hill as whoever plants it needs it (#202), found from the island's own path and never written down as places: where the path bends and how far along, the seat at the top (a stone worn smooth, looking down on the village), the way on from the top to the old wood by the stream, and the lines nothing may grow into: from the top down to the village, the dock, the reef's gap, the cay one was wrecked on and the next island, and at each bend the one new thing it shows. All in metres from the island's middle.
 public sealed class HomeWalk
 {
-    public const float TurnOver = 7f, TurnLeast = 55f, BendsApart = 12f, SeatOff = 6.6f, SeatClear = 3f, SeatEye = 1.2f, Eye = 1.6f, WoodShort = 7f, WayStep = 6f, WaySteepest = 0.42f, WayWander = 1.4f;
+    public const float TurnOver = 7f, TurnLeast = 55f, BendsApart = 12f, SeatOff = 6.6f, SeatClear = 3f, Eye = 1.6f, WoodShort = 7f, WayStep = 6f, WaySteepest = 0.42f, WayWander = 1.4f;
 
     public struct Bend
     {

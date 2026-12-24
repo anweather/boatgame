@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>same</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RollForward>Major</RollForward>
+    <Optimize>true</Optimize>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+    <Tree Condition="'$(Tree)' == ''">../../../</Tree>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Tree)/core/World/World.csproj" />
+  </ItemGroup>
+</Project>

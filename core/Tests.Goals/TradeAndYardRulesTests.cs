@@ -229,14 +229,14 @@ public class TradeAndYardRulesTests
         kit.Add("woven sail", 3);
         var journal = WellKnown();
         var yard = new Shipyard(Here);
-        Assert.AreEqual(600, yard.CostOf(e, Here, journal, kit));
-        Assert.AreEqual(-1, yard.Order(e, Here, journal, Purse(599), kit, 0.0));
+        Assert.AreEqual(800, yard.CostOf(e, Here, journal, kit));
+        Assert.AreEqual(-1, yard.Order(e, Here, journal, Purse(799), kit, 0.0));
         Assert.AreEqual(10, kit.Has("timber"), "a refused order takes nothing");
-        var crew = Purse(600);
+        var crew = Purse(800);
         int chest = city.chest.coins;
-        Assert.AreEqual(600, yard.Order(e, Here, journal, crew, kit, 0.0));
+        Assert.AreEqual(800, yard.Order(e, Here, journal, crew, kit, 0.0));
         Assert.AreEqual(0, crew.coins);
-        Assert.AreEqual(chest + 600, city.chest.coins);
+        Assert.AreEqual(chest + 800, city.chest.coins);
         Assert.AreEqual(0, kit.Has("woven sail"));
     }
 
@@ -244,7 +244,7 @@ public class TradeAndYardRulesTests
     public void TheYardNamesEveryThingStillMissing()
     {
         var lacks = new Shipyard(Here).Lacks(Here, WellKnown(), Purse(0), Purse(0));
-        Assert.AreEqual("6 gold, 10 timber, 6 resin, 3 woven sails", lacks);
+        Assert.AreEqual("8 gold, 10 timber, 6 resin, 3 woven sails", lacks);
     }
 
     [Test]

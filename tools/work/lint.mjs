@@ -28,8 +28,12 @@ import { structureFindings, readSettings as readStructure, Unlisted as structure
 import { readTests as readTestRows, testsProps } from '../lib/testprojects.mjs';
 import { modeFor, branchOf, split as splitFindings, readKnown, knownText as structureKnownText, readOwed, owedFindings } from '../lib/prototype.mjs';
 import { readList as readSwitchList } from './rules/switches.mjs';
+import { insideOf, countsOf, insideFindings, isInside, newIn, readKnown as readInside, KnownFile as insideKnownFile, held as insideHeld, said as insideSaid } from './rules/inside.mjs';
 import { coreFiles, ProjectFile as coreProjectFile } from './core-share.mjs';
 import { measure as coreShares, readKept as readCoreShares, shareFindings as coreShareFindings, KeptFile as coreShareFile } from './core-share.mjs';
+import { CannotFile, CrossesFile, NotYetFile, crossingFindings } from './rules/crossing.mjs';
+import { Fails as decidingFails, decidingFindings, saidOf as decidingSaid, splitComponents, watched as mayDecide } from './rules/deciding.mjs';
+import { KeptFile as browserKeptFile, fallen as browserFallen, readKept as readBrowserKept, rowsOf as browserRows } from './browser-first.mjs';
 
 export { blanked };
 
@@ -91,6 +95,13 @@ Rules:
   core share   each module's share of C# lines (outside tests and Editor folders) that the plain-C# core compiles
                (core/World/World.csproj), measured by tools/work/core-share.mjs, falls below its number in
                tools/work/core-share.txt (R47): an error; the numbers may only rise (--write there keeps a rise)
+  crossing     every plain file (core/World compiles it) is on one list of tools/crossing/ (tools/work/rules/crossing.mjs): a new one on
+               crosses.txt (it runs in the browser: node tools/crossing/crossing.mjs --add <file>) or on cannot.txt with its reason
+  browser      each module's share of its plain lines that run in the browser (tools/work/browser-first.mjs) falls below its number in
+               tools/work/browser-first.txt: an error; the numbers may only rise
+  deciding     what a change adds to a component (tools/work/rules/deciding.mjs): over two numbers a designer would turn, a MoveTowards
+               or SmoothDamp of its own, over nine choices by a number in what runs every frame: it belongs in a plain rule, seen on
+               the page (node tools/make/new-rule.mjs); a warning until Fails there is true
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -110,6 +121,10 @@ Rules:
                issue, the date it began): a switch registered with an experiment's issue has a line (or is listed in
                tools/work/prototypes-known.txt as no prototype); a listed one is in the switch table, with that issue,
                off by default; an error in both modes
+  inside       (#1699, tools/work/rules/inside.mjs) a module's files over 400 lines, methods over 60 lines or four levels deep,
+               statics that can change, or names said nowhere else, more than its line in tools/work/inside-known.txt holds: an
+               error; a new one in a changed file is a warning; a line a module says its numbers. node tools/work/inside.mjs
+               [module] prints the worst first, with what the compiler finds nobody uses
   valley isle  the valley isle's file (unity/Assets/StreamingAssets/ValleyIsle, I20) is the bytes its record names, as the
                5e game's tool made them (tools/make/valley-isle.mjs check)`;
 
@@ -153,7 +168,7 @@ export function unsafePrints(path, text) {
   return found;
 }
 export const unityBases = ['MonoBehaviour', 'NetworkBehaviour', 'ScriptableObject', 'StateMachineBehaviour', 'EditorWindow'];
-const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
+const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|GlobalKeyword\.Create|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
 
 export function unityClasses(texts, bases = unityBases) {
   const derived = new Set(bases);
@@ -280,6 +295,10 @@ function readOr(path, fallback = '') {
   try { return staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8'); } catch { return fallback; }
 }
 
+function textAt(from, path) {
+  try { return execFileSync('git', ['-C', root, 'show', `${from}:${path}`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+}
+
 function linesAt(from, path) {
   try { return lineCount(git('show', `${from}:${path}`)); } catch { return null; }
 }
@@ -326,6 +345,22 @@ function structure(from, texts, changed, errors, everyPath) {
   }
 }
 
+function inside(from, texts, changed, everyPath, map, errors) {
+  const others = everyPath.filter((p) => !texts.has(p) && /^(tools|core|world|unity\/Assets|packages)\/.*\.(cs|mjs|unity|prefab|asset|mat|json|inputactions|csproj)$/.test(p));
+  const all = new Map([...texts, ...others.map((p) => [p, readOr(p)])]);
+  const { found, lines } = insideOf(all, map);
+  const counts = countsOf(found, map.order.filter((m) => lines.has(m))), known = readInside(readOr(insideKnownFile));
+  const { errors: over, fewer } = insideFindings(counts, known);
+  errors.push(...over);
+  const mine = [...changed.keys()].filter((p) => isInside(p) && texts.has(p));
+  const old = new Map([...all].filter(([p]) => !mine.includes(p)));
+  for (const p of mine) try { old.set(p, git('show', `${from}:${p}`)); } catch { }
+  if (mine.length) for (const f of newIn(found.filter((f) => mine.includes(f.path)), insideOf(old, map, new Set(mine)).found)) console.log(`warning: ${f.path}:${f.line}: inside: ${f.name ? f.name + ': ' : ''}${f.what}, new on this branch`);
+  for (const [m, c] of counts) console.log(`inside ${m}: ${insideHeld.map((k) => `${c[k]} ${insideSaid[k]}`).join(', ')}`);
+  for (const f of fewer) console.log(`note: the inside of a module got better, node tools/work/inside.mjs --write keeps it: ${f}`);
+  console.log(`the inside of the modules (tools/work/rules/inside.mjs, #1699): ${counts.size} modules, ${over.length} number(s) over ${insideKnownFile}`);
+}
+
 function main() {
   console.log(mode.mode === 'prototype'
     ? `lint: prototype mode (${mode.why}): the structure rules count as warnings; the walls stay errors (docs/work/prototype-mode.md)`
@@ -370,6 +405,18 @@ function main() {
   errors.push(...shareFound.errors);
   for (const n of shareFound.notes) console.log('note: ' + n);
   console.log(`the modules' shares in the plain-C# core (tools/work/core-share.mjs, R47): ${shareRows.length} modules, ${shareFound.errors.length} below their kept number in ${coreShareFile}`);
+  const plainFiles = coreFiles(readOr(coreProjectFile), [...texts.keys()].filter((p) => p.startsWith(scripts) && p.endsWith('.cs')));
+  const crossing = crossingFindings(plainFiles, { crosses: readOr(CrossesFile), cannot: readOr(CannotFile), notYet: readOr(NotYetFile) });
+  errors.push(...crossing.errors);
+  console.log(`the plain files that run in the browser (tools/crossing/crossing.mjs): ${crossing.crosses}; ${crossing.cannot} cannot, ${crossing.notYet} do not yet; ${crossing.errors.length} error(s)`);
+  const browser = browserFallen(browserRows(new Map([...texts].filter(([p]) => p.startsWith(scripts) && p.endsWith('.cs'))), plainFiles, readOr(CrossesFile), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')), readBrowserKept(readOr(browserKeptFile)));
+  errors.push(...browser.errors);
+  for (const n of browser.notes) console.log('note: ' + n);
+  console.log(`the modules' plain lines that run in the browser (tools/work/browser-first.mjs): ${browser.errors.length} module(s) below their kept number in ${browserKeptFile}`);
+  const deciding = decidingFindings([...changed].filter(([p]) => mayDecide(p) && texts.has(p)).map(([path, added]) => ({ path, added, text: texts.get(path), before: () => (added === 'all' ? '' : textAt(from, path)) })), splitComponents([...texts].filter(([p]) => mayDecide(p)).map(([, t]) => t)));
+  if (decidingFails) errors.push(...deciding.map(decidingSaid));
+  else for (const f of deciding) console.log('warning: ' + decidingSaid(f));
+  console.log(`what this change decides in a component (tools/work/rules/deciding.mjs): ${deciding.length}, ${decidingFails ? 'errors' : 'warnings for now'}`);
   const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))));
   errors.push(...sealed.errors);
   console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);
@@ -410,6 +457,7 @@ function main() {
   errors.push(...switches.errors);
   console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
   structure(from, texts, changed, errors, everyPath);
+  inside(from, texts, changed, everyPath, readMap(readOr('tools/work/modules.txt')), errors);
   const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);

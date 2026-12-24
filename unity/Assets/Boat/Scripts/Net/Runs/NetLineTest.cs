@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A fishing line out before a friend joins (B442; tools/make/net.mjs <folder> 110 local linelate, -net-test-line): the host throws the raft's line out alone, the joiner comes 40 s later, logs when its machine first shows the line out, then pulls the coil, which must haul it in on both.
-public class NetLineTest : MonoBehaviour
+public class NetLineTest : NetRun
 {
     public const float ThrowsAt = 14f, PullsAfterSeen = 3f, PullsAnywayAfter = 15f, ShowsWithin = 6f, HooksAt = 22f;
 
@@ -14,15 +13,10 @@ public class NetLineTest : MonoBehaviour
     float joinedAt = -1f, seenAt = -1f;
     double nextLog;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-line")) return;
-        var go = new GameObject("Net line test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetLineTest>();
+        if (CommandLine.Has("-net-test-line")) StartAlone<NetLineTest>("Net line test");
     }
 
     void Update()
@@ -30,7 +24,7 @@ public class NetLineTest : MonoBehaviour
         using var cost = Cost.Of("NetLineTest.Update");
         var s = Sailor.Mine;
         var lines = TrailedLines.Here;
-        if (Net == null || !Net.IsListening || s == null || s.boat == null || lines == null) return;
+        if (!InSession || s == null || s.boat == null || lines == null) return;
         bool host = Net.IsServer;
         var line = lines.LineOf(s.boat);
         if (line == null) return;
@@ -62,8 +56,7 @@ public class NetLineTest : MonoBehaviour
                 lines.Pull(line.key);
             }
         }
-        if (GameClock.Now < nextLog) return;
-        nextLog = System.Math.Floor(GameClock.Now + 1.0);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LINE {0} t={1:0.0} {2} trailed={3} baited={4} hooked={6} players={5}", host ? "host" : "joiner", t, line.key, line.trailed, line.baited, host ? Net.ConnectedClientsIds.Count : 0, line.HookedShown));
+        if (!Due(ref nextLog, EachSecond)) return;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LINE {0} t={1:0.0} {2} trailed={3} baited={4} hooked={6} players={5}", Named(host), t, line.key, line.trailed, line.baited, host ? Net.ConnectedClientsIds.Count : 0, line.HookedShown));
     }
 }

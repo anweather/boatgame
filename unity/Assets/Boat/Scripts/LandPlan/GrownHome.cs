@@ -76,6 +76,29 @@ public readonly struct KeptPiece
     public float Outside(Vector2 xz) => GrownHome.ToSegment(xz, from, to) - round;
 }
 
+public readonly struct KeptLine
+{
+    readonly float x, y, alongX, alongY, square, round;
+    public readonly bool water;
+
+    public KeptLine(in KeptPiece piece)
+    {
+        var along = piece.to - piece.from;
+        (x, y, alongX, alongY, round, water) = (piece.from.x, piece.from.y, along.x, along.y, piece.round, piece.water);
+        square = Mathf.Max(1e-4f, along.sqrMagnitude);
+    }
+
+    public float Outside(Vector2 p)
+    {
+        float dx = p.x - x, dy = p.y - y, share = (dx * alongX + dy * alongY) / square;
+        if (share < 0f) share = 0f;
+        else if (share > 1f) share = 1f;
+        dx = p.x - (x + alongX * share);
+        dy = p.y - (y + alongY * share);
+        return (float)System.Math.Sqrt(dx * dx + dy * dy) - round;
+    }
+}
+
 public sealed class GrownHome
 {
     public const float Blend = 60f, Step = 3f, LaneKept = 80f, LaneHalf = 40f, ForestLane = 1500f, TurnStep = 2f;
@@ -113,6 +136,7 @@ public sealed class GrownHome
     public readonly float[] buttresses = new float[3];
     public GrownStream falls;
     public int fallsLip;
+    KeptLine[] keptLines;
     readonly float[] oldReef = new float[OldReefBearings];
     readonly float[] breaks;
     readonly float crestTop;
@@ -192,7 +216,7 @@ public sealed class GrownHome
         }
     }
 
-    static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeHome(Shaped)));
+    static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeKeptHome(Shaped)));
 
     public static GrownHome OnTheShapedSeed => ShapedHome.Value;
 
@@ -319,6 +343,7 @@ public sealed class GrownHome
             if (landShare < 0f) landShare = Mathf.Max(1f, LandArea(this.Height, centre, half) / Mathf.Max(1f, LandArea(old.Height, old.centre, old.half)));
             return landShare;
         }
+        set => landShare = value;
     }
 
     public static float LandArea(System.Func<Vector2, float> height, Vector2 middle, float reach)
@@ -427,11 +452,14 @@ public sealed class GrownHome
     float KeptOutside(Vector2 xz, out float waterClear)
     {
         float least = float.MaxValue, leastWater = float.MaxValue;
-        for (int i = 0; i < kept.Count; i++)
+        var all = keptLines;
+        if (all == null || all.Length != kept.Count) keptLines = all = kept.ConvertAll(k => new KeptLine(k)).ToArray();
+        for (int i = 0; i < all.Length; i++)
         {
-            float outside = kept[i].Outside(xz);
-            least = Mathf.Min(least, outside);
-            if (kept[i].water) leastWater = Mathf.Min(leastWater, outside);
+            ref readonly var one = ref all[i];
+            float outside = one.Outside(xz);
+            if (outside < least) least = outside;
+            if (one.water && outside < leastWater) leastWater = outside;
         }
         waterClear = leastWater - Blend - ShoreClear;
         return least;
@@ -780,12 +808,14 @@ public sealed class GrownHome
     static float Valley(GrownStream stream, Vector2 xz, out float floorBed)
     {
         var runs = stream.AxisRuns;
-        System.Span<float> away = stackalloc float[runs.Count];
+        System.Span<float> away = stackalloc float[runs.Count], offs = stackalloc float[stream.axis.Count], shares = stackalloc float[stream.axis.Count];
+        System.Span<bool> known = stackalloc bool[runs.Count];
         float least = float.MaxValue;
         for (int run = runs.Away(xz, away), looked = 0; looked < runs.Count; looked++, run = (run + 1) % runs.Count)
         {
             if (away[run] > least) continue;
-            for (int i = runs.From(run), to = runs.To(run); i < to; i++) least = Mathf.Min(least, ToSegment(xz, stream.axis[i - 1], stream.axis[i]));
+            known[run] = true;
+            for (int i = runs.From(run), to = runs.To(run); i < to; i++) least = Mathf.Min(least, offs[i] = Mathf.Sqrt(runs.SquareFrom(i, xz, out shares[i])));
         }
         float weights = 0f, bed = 0f, floor = 0f, sides = 0f;
         for (int run = 0; run < runs.Count; run++)
@@ -793,10 +823,8 @@ public sealed class GrownHome
             if (away[run] > least + ValleySoft * 6f) continue;
             for (int i = runs.From(run), to = runs.To(run); i < to; i++)
             {
-                var a = stream.axis[i - 1];
-                var ab = stream.axis[i] - a;
-                float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-                float d = (xz - (a + ab * k)).magnitude;
+                if (!known[run]) offs[i] = Mathf.Sqrt(runs.SquareFrom(i, xz, out shares[i]));
+                float d = offs[i], k = shares[i];
                 if (d > least + ValleySoft * 6f) continue;
                 float w = Mathf.Exp(-(d - least) / ValleySoft);
                 weights += w;
@@ -828,16 +856,14 @@ public sealed class GrownHome
         System.Span<float> away = stackalloc float[runs.Count];
         int nearest = runs.Away(xz, away), at = 0;
         float within = float.MaxValue, along = 0f;
-        for (int i = runs.From(nearest), to = runs.To(nearest); i < to; i++) within = Mathf.Min(within, ToSegment(xz, stream.at[i - 1], stream.at[i]));
+        for (int i = runs.From(nearest), to = runs.To(nearest); i < to; i++) within = Mathf.Min(within, runs.SquareFrom(i, xz, out _));
+        within = Mathf.Sqrt(within);
         for (int run = 0; run < runs.Count; run++)
         {
             if (away[run] > within) continue;
             for (int i = runs.From(run), to = runs.To(run); i < to; i++)
             {
-                var a = stream.at[i - 1];
-                var ab = stream.at[i] - a;
-                float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-                float d = (xz - (a + ab * k)).sqrMagnitude;
+                float d = runs.SquareFrom(i, xz, out float k);
                 if (d >= best) continue;
                 best = d;
                 at = i;
