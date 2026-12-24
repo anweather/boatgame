@@ -58,9 +58,14 @@ Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 e
 ## Whose clothes
 
 `people/` holds the ten builds everybody shares, with what they can be seen doing; `people/<city>/` a city's own seven or eight outfits (#149's
-wardrobes), under 1.1 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
+wardrobes), under 1.15 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
 that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy`), about 40 s a city, and are not kept. `page/nights.js` gives each
 town's lamps their colour after dusk.
+
+**The peak's and the hollow's people** (`docs/design/studies/321-two-peoples/`) need one word: `"folk": "peak"` or `"folk": "hollow"` in the place's entry, then
+`make.mjs --only <key>` and `talk.mjs`. A place with no entry of its own in `Talk/words.json` speaks as the people it wears; `came` there is what the first grown person waved at in the
+first four minutes says to somebody who has just come. A colour of exactly 255, 214, 120 on an outfit is a flame and burns by itself (`personBurning`, a program of its own, made only
+where somebody wears one).
 
 The ships, the giant, the cliffs and the fjord town once came from `chore/walked-three`; they are made from this branch now, as every other town is.
 `walked-three.patch` is what that needed before, kept until the curator says otherwise.
@@ -84,7 +89,9 @@ the picture's smaller steps go down to an eighth, past that the paint fades into
 | `made.seen` | 1: colours as the game draws them (a plank shows its texture's dark corner); 0: as they are said to be, as this page had them |
 | `made.nearer`, `made.plainer` | how much looser the near and the middle level are laid, times the usual |
 | `made.second` | past how many metres from the start the middle level too comes only after the first step (100) |
-| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls]`; its colour stays |
+| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls][,along]`; its colour stays; `along` lays one painted board on each face, along its longer side |
+| `grains` | looks that get the rock's grain and cracks (a pattern of names) |
+| `lampsCast` | lamps wider than `over` metres light as far as `wide` metres, `cast` times as strong; their halos stay |
 | `softens` | how much of a town's own painting is taken back towards its mean |
 
 The body meets the near level as it is drawn, with the recipes' hand rails, and what gives way (leaves, cloth, nets) left out. The towns' own footing

@@ -1,0 +1,51 @@
+hello: Come in, come in. Softly, the roof is listening.
+hello: Let me lift the lid a little. There, that's your face.
+hello: No need to wave so big. I heard you on the stair.
+day: The Light's on the quay. It'll be at the market before the bread is.
+day: Your sun goes on all day, I'm told. What do you do with it?
+day fisher: They're blind, the fish. I wear my good coat out there for nobody.
+day grower: Mushrooms like a hum. I never said so.
+day weaver: Quilted up and down, so a drip knows where to go.
+day boatwright: This was a mast once. Now it's four chairs, a cradle, and a bit left over.
+day gatherer: Tap, and listen. This one says leave me, so I leave it.
+day cook: It's yesterday's soup, and some of it's the day before's. That's the good part.
+noon: Here it comes. Hold this end, and don't talk to me till the sheet's dry.
+noon: Those two don't speak, and there they sit in one patch of sun. It'll be over by the wall.
+noon: That chair's always first. He carries it out before breakfast, to be fair to the others.
+evening: There, it's gone up the wall. Lids up, everybody.
+evening: I count the lamps in the lake as well. It makes us a bigger town.
+night: Lids down. If you must laugh, use your sleeve.
+night: That lamp's winking at us. No, it's only him nodding off beside it.
+rain: It's raining up there. It'll reach us in three days, a drop at a time.
+rain: Some came straight down the hole. We all went and stood in it.
+wind: The flames are leaning. Somebody's left the world open.
+storm: That hum is the hole, with a storm blowing across it. It only knows the one tune.
+storm: Is it bad up there? We only ever see it on people's faces.
+fog: The Light came down like milk today. Nobody got warm, and everybody stayed.
+calm: So still you can hear the lake think. It thinks about fish.
+after: A branch came down the hole with its leaves on. The little ones have named every leaf.
+any: The smith's the only one who's let make a noise. At home she whispers to the cat.
+any: There are four hundred of us and one secret. Everybody's keeping it.
+any: They had a quarrel by lamp, clear across the lake. We all read it.
+any: He sneezed at a wedding. It came back three times, so they took it for a yes.
+any: Somebody left a lamp burning in an empty room. We don't say who, and we say it often.
+any: I went to see the sea once. It never stops talking, and nobody tells it.
+any: She has a green ribbon, and won't say how she got it. It's all we talk about.
+often: Burn what you need.
+often: Low and near.
+often: The flame knows the way. Walk behind it.
+old: I've sat in the Light eleven thousand times. I could do with one more.
+old: I was born with the lids down. They say I was very polite about it.
+child: No. I'm whispering, are you deaf?
+child: No. That's my knot, I went in there by myself, nearly.
+child: No, you're standing in my Light.
+child: No, no, no. That was me being the roof.
+child night: No, my lid's down. You can't see me.
++dark: Sit. Don't tell it yet, hold this, it's only soup.
++dark: You're shaking. The wet goes first, and the rest goes when you hear somebody laugh.
++dark: You came by the crawl, then. Give me your hands, there, both still yours.
++dark: Look at the lamp, not back at the hole. Nothing ever followed anybody in.
++dark: Are you all here? Count again, I'll wait.
++dark: I'm going to put this round you and say nothing. I'm good at it.
++gate: You found the gate. We were all dying to tell you, and all waiting to see.
++shout: That was you, in the Shout? Thank you, we all felt better for it.

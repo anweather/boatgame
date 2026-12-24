@@ -24,6 +24,8 @@ const fish = { stand: ['hanging fish, standing', 'hauling'], sit: ['twisting cor
 const Trades = {
   'hulks-lasher': rope, 'hulks-breaker': { ...rope, stand: ['hammering', 'scraping a hull'] }, 'hulks-tar-boiler': { ...rope, stand: ['stirring a pot', 'scraping a hull'] }, 'hulks-fire-watch': looks, 'hulks-pumper': { ...rope, stand: ['hauling'] }, 'hulks-net-seller': fish, 'hulks-elder': { ...rope, stand: ['sweeping', 'standing easy'] },
   'rookery-climber': { ...rope, stand: ['hauling', 'shading the eyes, standing'] }, 'rookery-egg-taker': basket, 'rookery-lift-keeper': { ...rope, stand: ['hauling'] }, 'rookery-down-sorter': basket, 'rookery-guano-digger': { ...basket, stand: ['sweeping', 'digging, on the heels'] }, 'rookery-skua-watcher': { ...looks, stand: ['shading the eyes, standing', 'hailing, standing', 'cheering, standing'] }, 'rookery-elder': looks,
+  'peak-cloud-watcher': looks, 'peak-carrier': { stand: ['standing easy', 'hauling', 'drinking, standing'] }, 'peak-net-keeper': fish, 'peak-brake-hand': { ...rope, stand: ['hauling'] }, 'peak-kite-maker': { ...rope, stand: ['shading the eyes, standing', 'hauling'] }, 'peak-goat-keeper': { ...looks, stand: ['hailing, standing', 'shading the eyes, standing', 'standing easy'] }, 'peak-elder': { ...rope, stand: ['shading the eyes, standing', 'nodding, standing'] },
+  'hollow-keeper-of-the-Light': { stand: ['pointing the way, standing', 'beckoning, standing', 'listening, standing'] }, 'hollow-cress-grower': basket, 'hollow-mushroom-grower': { ...basket, stand: ['digging, on the heels', 'listening, standing'] }, 'hollow-lake-hand': { ...rope, stand: ['listening, standing', 'hauling'] }, 'hollow-crystal-cutter': { ...rope, stand: ['hammering', 'listening, standing'] }, 'hollow-smith': { ...rope, stand: ['hammering', 'warming the hands, standing'] },
   'home-fisher': fish, 'home-reef-fisher': fish, 'home-weaver': { ...basket, stand: ['weaving at the loom, standing'] }, 'home-boatwright': { ...rope, stand: ['hammering', 'scraping a hull'] }, 'home-grower': basket, 'home-elder': basket,
 };
 const Speech = { stand: ['talking, standing', 'talking, standing', 'shrugging, standing', 'telling them no, standing', 'pointing the way, standing'], sit: ['talking, on a seat', 'talking, on a seat', 'shrugging, on a seat', 'telling them no, on a seat'], floor: ['talking, on the ground'] };
@@ -42,13 +44,15 @@ function walked(d) {
 }
 
 export class Villager {
-  constructor(folk, p, i, who = null, cloths = null) {
+  constructor(folk, p, i, who = null, cloths = null, trims = null) {
     const build = who ? folk.builds.findIndex((b) => b.name === who.b) : -1, look = build < 0 ? folk.looks[p.l] : { build, wears: who.w, child: folk.builds[build].child, old: !!who.old, own: true }, wears = [...look.wears], b = folk.builds[look.build];
     if (build >= 0) wears[5] = wears[6] = who.w[5];
     else if (look.own) {
       const kin = folk.looks.filter((l) => l.child === look.child && l.old === look.old), like = kin[Math.floor(unit(p.n, 33) * kin.length)];
       for (const c of [0, 1, 4]) wears[c] = like.wears[c];
       for (const c of [2, 3]) wears[c] = (cloths && wears[c] ? cloths[Math.floor(unit(p.n, 40 + c) * cloths.length)] : wears[c])?.map((v) => Math.min(255, v * (0.86 + 0.26 * unit(p.n, 30 + c))));
+      wears.even = !!trims;
+      if (trims) for (const c of [5, 6]) wears[c] = trims[Math.floor(unit(p.n, 42 + c) * trims.length)];
     } else {
       wears[5] = wears[6] = p.d ?? Dyes[Math.floor(unit(p.n, 3) * Dyes.length)];
       if (p.d && wears[2]) wears[2] = p.d;
@@ -139,7 +143,7 @@ export class Life {
     this.hums = town.facts.hums ?? null;
     this.by = {};
     for (const hour of ['noon', 'dusk']) {
-      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i, town.facts.who?.[p.n], town.facts.cloths)), circles = new Map();
+      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i, town.facts.who?.[p.n], town.facts.cloths, town.facts.trims)), circles = new Map();
       for (const v of all) {
         if (v.way) continue;
         if (!circles.has(v.circle)) circles.set(v.circle, []);
