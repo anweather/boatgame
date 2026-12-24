@@ -15,6 +15,7 @@ public sealed class BroughtInPlay : MonoBehaviour
 
     public readonly CityBook book = new();
     readonly BroughtRound round = new();
+    readonly ShipFull full = new();
     readonly List<ThingLying> lying = new();
     readonly List<LostThere> lost = new();
     readonly List<Vector3> crew = new();
@@ -39,6 +40,8 @@ public sealed class BroughtInPlay : MonoBehaviour
     }
 
     static double Day => GameDay.Of(GameClock.World);
+
+    static float Seas => SeaInScene.Handed.InScene is { } sea ? sea.Waves.SignificantHeight : 0f;
 
     static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
 
@@ -106,6 +109,9 @@ public sealed class BroughtInPlay : MonoBehaviour
         points.Step(GameClock.FrameTookSeconds);
         lamps.Step(Bell(), book, GameClock.Time);
         foreach (var k in known) k.Written();
+        for (int i = 0; i < stands.Length; i++)
+            if (stands[i].Laid) shown[i].Moves(book, Day, cam.transform.position, Seed, GameClock.FrameTookSeconds);
+        ShipLost(GameClock.FrameTookSeconds);
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
         Crew();
@@ -116,7 +122,7 @@ public sealed class BroughtInPlay : MonoBehaviour
             if (Shared.Keeper) Looks(stands[i]);
             if (Crews.Here != null && stands[i].Holds(Crews.Here.transform.position)) known[i].Look(book, Day, theSky.Here ? theSky.Hour : 12f, Crews.Here.transform.position);
             shown[i].Show(transform, book, Day, crew.Count);
-            shown[i].Flames(book, Day, theSky.Here ? theSky.Hour : 12f, SeaInScene.Handed.Here ? SeaInScene.Handed.Weather.windStrength : 0f, LidLampsFar.Others);
+            shown[i].Flames(book, Day, theSky.Here ? theSky.Hour : 12f, SeaInScene.Handed.Here ? SeaInScene.Handed.Weather.windStrength : 0f, Seas, LidLampsFar.Others);
         }
         OverTheWreck();
         if (Shared.Keeper) Tell();
@@ -189,13 +195,33 @@ public sealed class BroughtInPlay : MonoBehaviour
         Log($"{gift} laid ready in the {stand.town}");
     }
 
+    void ShipLost(float dt)
+    {
+        if (!Shared.Keeper || !DeepInWorld.Asked || CityBoats.Ship is not { Bilge: { } bilge } ship) return;
+        if (!full.Loses(bilge.Swamped, bilge.Fill, dt) || CrewBook.Here.Asks?.hoards.ShipLost(ship.transform.position) is not { } box) return;
+        SeaTook.WentDown(book, box.number, Day);
+        Log("the ship lies full of water and her strongbox has gone down");
+    }
+
+    public void Wanting(FarTown town, List<(Vector3 at, int player)> into)
+    {
+        into.Clear();
+        if (LooseThings.Instance == null || System.Array.Find(stands, s => s.town == town) is not { Laid: true } stand) return;
+        foreach (var x in LooseThings.Instance.All)
+        {
+            if (x == null || x.State != LooseState.Held || BroughtOf(x) is not { } thing || !CityWants.GoodEnough(thing, x.GotAt, GameClock.World, Burns(x), x.Wet) || !book.RoomFor(town, thing, Day)) continue;
+            var place = BroughtPlaces.Of(town, thing);
+            if (BroughtPlaces.Welcomes(place, stand.Own(x.transform.position))) into.Add((place.at, x.Who));
+        }
+    }
+
     void Own()
     {
         lost.Clear();
         var hoards = CrewBook.Here.Asks?.hoards;
         if (hoards != null)
             foreach (var pile in hoards.piles)
-                if (pile.Sunk) lost.Add(new LostThere { key = -pile.number, x = pile.at.x, z = pile.at.z, own = true, day = 0.0 });
+                if (pile.Sunk) lost.Add(new LostThere { key = -pile.number, x = pile.at.x, z = pile.at.z, own = true, day = SeaTook.DayOf(book, pile.number) });
     }
 
     void Lost()
@@ -274,7 +300,7 @@ public sealed class BroughtInPlay : MonoBehaviour
                 if (SeaTook.Comes(book, feet.x, feet.z)) Log("the crew comes to what was shown");
         float hour = theSky.Here ? theSky.Hour : 12f, sea = SeaInScene.Handed.Here ? SeaInScene.Handed.Weather.windStrength : 0f;
         if (Camera.main is { } cam && SeaTook.LampOver(book, cam.transform.position.x, cam.transform.position.z, hour >= 20f || hour < 5f, sea))
-            LidLampsFar.Others.Add(new FarFlame { at = new Vector3(to.x, level + 0.1f, to.z), candles = FarFlame.UnderTheSea, from = 0f, to = SeaTook.LampSeenTo });
+            LidLampsFar.Others.Add(new FarFlame { at = new Vector3(to.x, level + FarFlame.LitWater(Seas), to.z), candles = FarFlame.UnderTheSea, from = 0f, to = SeaTook.LampSeenTo });
     }
 
     void Tell()

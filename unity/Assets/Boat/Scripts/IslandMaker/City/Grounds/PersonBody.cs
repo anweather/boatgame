@@ -355,6 +355,11 @@ public sealed class PersonBody
                 b.lean = 5f;
                 b.headPitch = 6f;
                 break;
+            case PlacePose.BothOut:
+                Hands(new(-0.17f, 1.05f, 0.48f), new(0.17f, 1.05f, 0.48f));
+                b.lean = 6f;
+                b.headPitch = 8f;
+                break;
             case PlacePose.Sleep:
                 b.hips = p.at;
                 b.asleep = true;

@@ -3,7 +3,7 @@ using System;
 // What has changed in each of the three far towns by what a crew brought (D67), as plain sizes for whoever draws it: the fish on the peak's rack and the fire of their oil on its edge, the blue cloth the salt set, the bench of one trunk; the lamp at the hollow's water gate, the landing stage and the boat that grow out of timber, the palm that grows by the lamps and the flax in the box; the lamp that burns under the sea. All of it comes from the book and the day, so one who joins later sees the same.
 public struct CityMarks
 {
-    public int fish, stagePlanks, palms, flax, flames;
+    public int fish, stagePlanks, palms, flax, flames, tears;
     public bool oilFire, blueCloth, bench, gateLamp, boat, colour;
     public float palmHigh, flaxHigh;
 
@@ -19,6 +19,19 @@ public struct CityMarks
         return FlaxMost * t * t * (3f - 2f * t);
     }
 
+    public const int GalesCounted = 3;
+    const string Gale = "gale";
+
+    static int Gales(CityBook book)
+    {
+        int many = 0;
+        foreach (string deed in book.Of(FarTown.Peak).deeds)
+            if (deed.StartsWith(Gale, StringComparison.Ordinal)) many++;
+        return Math.Min(many, GalesCounted);
+    }
+
+    public static bool Torn(CityBook book, double day) => book.Enough(FarTown.Peak, Brought.Salt) && Gales(book) < GalesCounted && book.Did(FarTown.Peak, Gale + ((int)Math.Floor(day)).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
     public static CityMarks Of(CityBook book, FarTown town, double day)
     {
         var m = new CityMarks();
@@ -27,6 +40,7 @@ public struct CityMarks
             m.fish = book.OnRack(town, Brought.Fish, day);
             m.oilFire = book.Enough(town, Brought.Fish);
             m.blueCloth = book.Enough(town, Brought.Salt);
+            m.tears = m.blueCloth ? Gales(book) : 0;
             m.bench = book.Enough(town, Brought.Timber);
         }
         if (town == FarTown.Hollow)

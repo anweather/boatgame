@@ -611,6 +611,7 @@
     <Compile Include="$(Game)Sky/StormAloft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/TomorrowsKite.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/KiteFlown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/ClothHung.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogAloft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogDrifts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusCombed.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1166,6 +1167,7 @@
     <Compile Include="$(Game)City/Game/Towns/TownDay.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Towns/TownTold.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Towns/TownTalking.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/FarTowns/HandsOpened.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowTold.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />

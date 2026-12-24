@@ -15,6 +15,14 @@ public static class BroughtThings
 
     public static Vector3 Hook(int k) => new(-RackWide * 0.5f + 0.2f + (RackWide - 0.4f) * k / (Hooks - 1f), RackHigh - 0.13f, 0f);
 
+    public static Vector3 Tail(int k) => Hook(k) + new Vector3(0f, -0.03f, 0.035f);
+
+    public static Quaternion Hangs(int k) => Quaternion.Euler(0f, 90f + 22f * Mathf.Sin(k * 2.3f), 0f);
+
+    public static float Swings(float since) => 34f * Mathf.Exp(-1.9f * since) * Mathf.Cos(7.5f * since);
+
+    public static float Flips(float since) => since is > 0.9f and < 1.35f ? 26f * Mathf.Sin((since - 0.9f) / 0.45f * 4f * Mathf.PI) : 0f;
+
     public static void Rack(KitRecipe r)
     {
         foreach (float x in new[] { -RackWide * 0.5f, RackWide * 0.5f })
@@ -138,6 +146,41 @@ public static class BroughtThings
     }
 
     public const float BoxHigh = 0.42f;
+
+    public const float FishLong = 0.46f;
+
+    public static void Fish(KitRecipe r, Vector3 tail, Quaternion turn, int which)
+    {
+        const int Round = 14, Along = 12;
+        string back = which % 3 == 1 ? CityLooks.Woad : which % 3 == 2 ? CityLooks.Tidepool : CityLooks.Slate, side = CityLooks.ScalePearl, belly = CityLooks.EggShell;
+        float long_ = FishLong * (1f + 0.12f * Mathf.Sin(which * 2.4f));
+        float Half(float t) => 0.056f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.03f + 0.94f * Mathf.Pow(t, 0.8f)))), 1.1f) + 0.009f;
+        Vector3 P(float t, float a) => tail + turn * new Vector3(Mathf.Sin(a) * Half(t) * 0.52f, -(0.07f + t * (long_ - 0.07f)), Mathf.Cos(a) * Half(t));
+        new Grown(r).Sheet(Round, Along, (i, j) => P((float)j / Along, 2f * Mathf.PI * i / Round), (i, j) => (i % Round) switch { <= 1 or >= 12 => back, 2 or 11 => CityLooks.FishSkin, 6 or 7 => belly, _ => side }, true);
+        var g = new Grown(r) { shown = GrownShown.Always };
+        Vector3 Fin(float x, float y, float z) => tail + turn * new Vector3(x, y, z);
+        foreach (float s in new[] { -1f, 1f }) g.Leaf(1, 2, (i, j) => Fin(0f, -0.075f + 0.085f * j * 0.5f, s * (0.028f * j + i * (0.011f + 0.011f * j))), back, back);
+        g.Leaf(4, 1, (i, j) => Fin(0f, -0.2f - 0.03f * i, Half(0.36f + 0.09f * i) * 0.93f + j * 0.032f * (1f - 0.2f * i)), back, back);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            g.Leaf(1, 1, (i, j) => Fin(s * (0.03f + 0.022f * j), -long_ * 0.7f + 0.05f * j, 0.012f - 0.03f * i), side, side);
+            var eye = P(0.9f, Mathf.PI * 0.5f * s + 0.35f * s);
+            r.Add(SolidShape.Smooth, CityLooks.WhiteFeather, eye, Vector3.one * 0.02f, Quaternion.identity);
+            r.Add(SolidShape.Smooth, CityLooks.BlackGlass, eye + turn * new Vector3(0.005f * s, 0f, 0f), Vector3.one * 0.014f, Quaternion.identity);
+        }
+    }
+
+    public static void Nut(KitRecipe r, Vector3 at, Quaternion turn, float size)
+    {
+        const int Round = 12, Along = 9;
+        Vector3 P(int i, int j)
+        {
+            float a = 2f * Mathf.PI * i / Round, t = (float)j / Along, up = Mathf.PI * t, ribs = 1f + 0.07f * Mathf.Cos(3f * a);
+            return at + turn * new Vector3(Mathf.Sin(up) * Mathf.Cos(a) * 0.37f * ribs, Mathf.Cos(up) * 0.5f, Mathf.Sin(up) * Mathf.Sin(a) * 0.37f * ribs) * size;
+        }
+        new Grown(r).Sheet(Round, Along, P, (_, j) => j == 0 ? CityLooks.OldPlait : CityLooks.DarkWood, true, true);
+        for (int k = 0; k < 3; k++) r.Add(SolidShape.Smooth, CityLooks.DarkWood, at + turn * (Quaternion.Euler(0f, 120f * k, 0f) * new Vector3(0f, 0.475f, 0.07f)) * size, Vector3.one * (0.055f * size), Quaternion.identity);
+    }
 
     public static Vector3 PalmFoot(int k) => new(-0.52f + 0.52f * k, BoxHigh - 0.03f, 0.1f * Mathf.Sin(k * 2f));
 

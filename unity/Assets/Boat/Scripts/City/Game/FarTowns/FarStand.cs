@@ -11,6 +11,7 @@ public abstract class FarStand
     public abstract Vector3 Foot { get; }
     public virtual Quaternion Turn => Quaternion.identity;
     public virtual bool Moves => false;
+    public virtual bool UnderAHill => false;
     public abstract bool Holds(Vector3 feet);
     protected virtual System.Collections.Generic.IReadOnlyList<TownPerson> Folk(float hour) => System.Array.Empty<TownPerson>();
 

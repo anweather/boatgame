@@ -112,7 +112,7 @@ public sealed class TownInWorld : MonoBehaviour
         var corner = spot.CornerAt(town.land.sea);
         return new Opened
         {
-            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, told?.handOut)).ToArray(), corner = corner, isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
+            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
             told = told, talk = TownTalking.PeopleOf(told, corner, town.folk),
         };
     }

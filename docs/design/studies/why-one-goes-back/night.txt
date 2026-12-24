@@ -1,0 +1,12 @@
+one(){ BENCH_NIGHT_EYE=1 node tools/sea-bench/bench.mjs draw --foam held --out <folder>/$1.png --size 800x900 --hour 0 --month 0.5 --dark-nights 1 --many-stars --yaw 0 --eye $5 --pitch $2 --fov 45 --weather "$3" --lights "$4" > <folder>/$1.log 2>&1; }
+C="humidity=0.2,overcast=0,mid=0,wind=3"; H="humidity=0.7,overcast=0.2,mid=0.2,wind=3"
+L(){ echo "[{\"bearing\":0,\"metres\":$1,\"high\":$2,\"kind\":\"lamp\",\"candles\":$3,\"seen\":$4}]"; }
+one oil-clear 8 "$C" "$(L 12000 2241 60 179000)" 1.7 &
+one oil-hazy 8 "$H" "$(L 12000 2241 60 79000)" 1.7 &
+wait
+one gate-clear 0 "$C" "$(L 2000 2.8 4 179000)" 1.7 &
+one gate-hazy 0 "$H" "$(L 2000 2.8 4 79000)" 1.7 &
+wait
+one flame-clear 0 "${C/wind=3/wind=2}" "$(L 1500 1.02 1.5 179000)" 1.7 &
+one flame-hazy 0 "${H/wind=3/wind=2}" "$(L 1500 1.02 1.5 79000)" 1.7 &
+wait

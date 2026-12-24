@@ -40,7 +40,7 @@ public class CityVisitsTests
     public void TheFirstVisitNamesOneLackTheSecondKnowsOneAndTheFifthSaysSo()
     {
         var b = new CityBook();
-        Assert.AreEqual(new[] { "hooks" }, Stay(b, FarTown.Peak, 2.0));
+        Assert.IsEmpty(Stay(b, FarTown.Peak, 2.0), "the first time nobody says a word, somebody opens both hands");
         b.Lay(FarTown.Peak, Brought.Fish, 2.0, "ann");
         b.Lay(FarTown.Peak, Brought.Fish, 2.0, "ben");
         b.Gave(FarTown.Peak, TownGift.Kite);
@@ -75,6 +75,7 @@ public class CityVisitsTests
     public void AFriendSpokenToAloneTellsTheKeeper()
     {
         CityBook keeper = new(), friend = new();
+        keeper.There(FarTown.Hollow, 3.0);
         keeper.There(FarTown.Hollow, 5.0);
         CityBookText.Into(friend, CityBookText.Of(keeper));
         var line = CityVisits.Says(friend, FarTown.Hollow, 5.0);

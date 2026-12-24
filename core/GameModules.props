@@ -496,6 +496,7 @@
     <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/SeaTook.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/ShipFull.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShoreSigns.cs"                                  Module="goals" />
@@ -1532,7 +1533,6 @@
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                    Module="asks" />
-    <GameModuleFile Include="$(Game)Asks/BroughtGoods.cs"                                 Module="asks" />
     <GameModuleFile Include="$(Game)Asks/BroughtPlaces.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/BroughtThings.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                   Module="asks" />
@@ -1607,6 +1607,7 @@
     <GameModuleFile Include="$(Game)Sky/CirrusCombed.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/ClothHung.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudFluff.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudLid.cs"                                      Module="sky" />
@@ -2158,6 +2159,7 @@
     <GameModuleFile Include="$(Game)City/Game/Deep/ThirdFolk.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/ThirdShapes.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FarLampsLaid.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/FarTowns/HandsOpened.cs"                    Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FindsKnown.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />

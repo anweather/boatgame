@@ -70,7 +70,7 @@ public sealed class TownFolkMade
 
     public static bool Upright(PlacePerson p) => !p.Young && p.pose is PlacePose.Stand or PlacePose.Wave or PlacePose.Give or PlacePose.Reach or PlacePose.Work;
 
-    static PlacePerson HandOut(PlacePerson p) => new(Vector3.zero, 0f, PlacePose.HandOut, p.number, p.tall, p.cloth, p.old, p.dress);
+    static PlacePerson HandOut(PlacePerson p) => new(Vector3.zero, 0f, p.pose == PlacePose.BothOut ? PlacePose.BothOut : PlacePose.HandOut, p.number, p.tall, p.cloth, p.old, p.dress);
 
     public Shape Own(int k)
     {

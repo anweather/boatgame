@@ -36,7 +36,7 @@ public static class CityVisits
         P("kite", 1, (b, _) => Given(b, FarTown.Peak, TownGift.Kite), "Let her stand by your own door. Look up, sleep, look again."),
         P("salt", 2, (b, _) => Lacks(b, FarTown.Peak, Brought.Salt), "Blue runs, in our wet. Salt would hold it. There's none up here."),
         P("timber", 4, (b, _) => Lacks(b, FarTown.Peak, Brought.Timber), "On the Lip one stands. Nothing long enough to sit on ever came up."),
-        P("hooks", 1, (b, _) => Lacks(b, FarTown.Peak, Brought.Fish), "Eight hooks. I dust them. Breathe first."),
+        P("hooks", 2, (b, _) => Lacks(b, FarTown.Peak, Brought.Fish), "Eight hooks. I dust them. Breathe first."),
 
         H("five", 5, (_, _) => true, "Five knots on my cord for you. Sit, that chair's been yours since the third."),
         H("chair", 2, (b, _) => b.Of(FarTown.Hollow).deeds.Contains("chair"), "You carried him out into the Light. He says you walk like a boat."),
@@ -50,7 +50,7 @@ public static class CityVisits
         H("cake", 2, (b, _) => Given(b, FarTown.Hollow, TownGift.SaltCake), "Salt. We sweep it up. They'd give their blue for it, up on the roof."),
         H("box", 2, (b, _) => Lacks(b, FarTown.Hollow, Brought.Nut), "We keep a box of earth by the lamp. In case it's true, what they say about green."),
         H("white", 4, (b, _) => Lacks(b, FarTown.Hollow, Brought.Cloth), "We have white, and nearly white. Is it true you own a red?"),
-        H("board", 1, (b, _) => Lacks(b, FarTown.Hollow, Brought.Timber), "That table was a ship, and it's all the ship we have. Sit. It's only soup."),
+        H("board", 2, (b, _) => Lacks(b, FarTown.Hollow, Brought.Timber), "That table was a ship, and it's all the ship we have. Sit. It's only soup."),
     };
 
     public static VisitLine Next(CityBook book, FarTown town, double day)

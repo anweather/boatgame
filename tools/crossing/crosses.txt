@@ -164,6 +164,7 @@ City/Game/Deep/DeepSwum.cs
 City/Game/Deep/DeepTurned.cs
 City/Game/Deep/ThirdShapes.cs
 City/Game/FarLampsLaid.cs
+City/Game/FarTowns/HandsOpened.cs
 City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
 City/Game/Hollow/CavePatterns.cs
@@ -284,6 +285,7 @@ Goals/RaftThings.cs
 Goals/RuinBegins.cs
 Goals/SeaTook.cs
 Goals/Settlement.cs
+Goals/ShipFull.cs
 Goals/ShipPieces.cs
 Goals/SlipDays.cs
 Goals/SongKeeping.cs
@@ -1476,6 +1478,7 @@ Sky/BoltShape.cs
 Sky/CirrusCombed.cs
 Sky/CirrusGrid.cs
 Sky/CirrusWisps.cs
+Sky/ClothHung.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
 Sky/CloudLid.cs

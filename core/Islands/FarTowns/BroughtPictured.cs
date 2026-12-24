@@ -75,11 +75,11 @@ public static class BroughtPictured
         {
             case "rack":
                 BroughtThings.Rack(r);
-                BroughtGoods.Fish(r, (int)M(0, 0f));
+                for (int k = 0; k < (int)M(0, 0f); k++) BroughtThings.Fish(r, BroughtThings.Tail(k), BroughtThings.Hangs(k), k);
                 break;
             case "dish": BroughtThings.Dish(r, (int)M(0, 0f)); break;
             case "oil": BroughtThings.OilFire(r); break;
-            case "cloth": BroughtThings.HungCloth(r, M(0, BroughtThings.ClothLong), M(1, BroughtThings.ClothWide), CityLooks.Indigo, CityLooks.Indigo); break;
+            case "cloth": Blown(r, M(0, 0f), M(1, 0f), M(2, 0f), (int)M(3, 0f)); break;
             case "colour": BroughtThings.HungCloth(r, M(0, 2f), M(1, 3f), CityLooks.Madder, CityLooks.Madder); break;
             case "bench": BroughtThings.Bench(r, (int)M(0, 2f)); break;
             case "post": BroughtThings.GatePost(r); break;
@@ -87,7 +87,7 @@ public static class BroughtPictured
             case "skiff": BroughtThings.Skiff(r); break;
             case "box":
                 BroughtThings.Box(r, (int)M(0, 0f), M(1, 0f), (int)M(2, 0f), M(3, 0f));
-                BroughtGoods.Nuts(r, (int)M(0, 0f));
+                for (int k = 0; k < (int)M(0, 0f); k++) BroughtThings.Nut(r, BroughtThings.PalmFoot(k) + Vector3.up * 0.05f, Quaternion.Euler(70f, 40f * k, 0f), TradeThings.NutSize);
                 break;
             case "glass": BroughtThings.Glass(r, M(0, 1f) > 0f); break;
             case "timber": Trunk(r); break;
@@ -103,6 +103,14 @@ public static class BroughtPictured
         var mesh = KitMesh.Made();
         mesh.Add(r, at, turn);
         d.things.AddRange(mesh.skins);
+    }
+
+    static void Blown(KitRecipe r, float speed, float toward, float seconds, int tears)
+    {
+        BroughtThings.Cord(r, BroughtThings.ClothWide + 0.3f);
+        var at = new Vector3[ClothHung.Rows * ClothHung.Columns];
+        ClothHung.Lay(at, BroughtThings.ClothWide, BroughtThings.ClothLong, new Vector2(Mathf.Sin(toward * Mathf.Deg2Rad), Mathf.Cos(toward * Mathf.Deg2Rad)) * speed, 0.35f, seconds, tears);
+        new Grown(r) { shown = GrownShown.Always }.Leaf(ClothHung.Across, ClothHung.Down, (i, j) => at[j * ClothHung.Columns + i], CityLooks.Indigo, CityLooks.Indigo);
     }
 
     static void Trunk(KitRecipe r) => TradeThings.Lay(r, WreckParts.Log(Haul.TimberRadius * 2f, Haul.TimberLength), Vector3.up * Haul.TimberRadius, Quaternion.Euler(0f, 90f, 0f), CityLooks.Log);
@@ -127,13 +135,15 @@ public static class BroughtPictured
         }
     }
 
+    static int hung;
+
     static KitRecipe Thing(string what)
     {
         var made = TradeThings.New(what);
         switch (what)
         {
-            case "fish": TradeThings.Lay(made, CarriedParts.Fish(TradeThings.FishLong, TradeThings.FishThick), Vector3.down * 0.17f, Quaternion.Euler(90f, 0f, 0f)); break;
-            case "nut": TradeThings.Lay(made, CarriedParts.Coconut(TradeThings.NutSize), Vector3.zero, Quaternion.Euler(20f, 30f, 0f)); break;
+            case "fish": BroughtThings.Fish(made, Vector3.up * 0.05f, Quaternion.Euler(0f, 74f, 0f), hung++); break;
+            case "nut": BroughtThings.Nut(made, Vector3.zero, Quaternion.Euler(38f, 20f, 58f), TradeThings.NutSize); break;
             case "salt": BroughtThings.SaltCake(made, Vector3.down * 0.045f, Quaternion.identity); break;
             case "reel": TradeThings.Lay(made, CarriedParts.KiteReel(), Vector3.zero, Quaternion.identity); break;
             case "lamp": Lamp(made); break;

@@ -74,6 +74,37 @@ public class CitiesSpeakTests
     }
 
     [Test]
+    public void WhoComesWithAThingThatIsWantedSeesBothHandsOpenAndHearsNothing()
+    {
+        var w = new Walk(12f);
+        var rack = BroughtPlaces.Of(FarTown.Peak, Brought.Fish).at;
+        w.talk.wanting.Add((rack, 3));
+        w.For(4f);
+        var opened = w.sent.Single();
+        Assert.AreEqual((TalkSent.HandOut, TownTalking.BothHands, 3), (opened.kind, opened.about, opened.to));
+        Assert.Less((w.people[opened.person].at - Corner - rack).magnitude, TownTalking.KeepersWithin);
+        w.For(40f);
+        Assert.AreEqual(1, w.sent.Count, "held open for as long as it is carried there");
+        w.talk.wanting.Clear();
+        w.For(2f);
+        Assert.AreEqual(TalkSent.HandBack, w.sent.Last().kind);
+        Assert.AreEqual(2, w.sent.Count);
+        Assert.IsFalse(w.sent.Any(s => s.IsLine));
+    }
+
+    [Test]
+    public void ThoseWhoWaitByThePlacesHaveBothHandsMadeAndTheKeepersOne()
+    {
+        foreach (var (town, told, kept) in new[] { (FarTown.Peak, Told, Kept) })
+        {
+            var made = HandsOpened.In(town, told);
+            var all = kept.SelectMany(k => k).Select(p => p.who).ToList();
+            Assert.IsNotEmpty(all.Where(p => made(p).pose == PlacePose.BothOut));
+            foreach (var p in all.Where(p => told.edges.Any(e => e.who.Contains(told.ids(p, false))))) Assert.AreNotEqual(PlacePose.BothOut, made(p).pose);
+        }
+    }
+
+    [Test]
     public void ThoseWhoSpeakAreThoseWhoStandThere()
     {
         Assert.AreEqual(PeakFolk.Count, Told.people.Length);
