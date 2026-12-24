@@ -13,7 +13,7 @@ public class StartsQuicklyTests
 {
     const int Jungle = 537460720;
     const string Rock = "a969f9e407625220";
-    const double MegabytesThrough = 627, TimesThePlainSum = 23.6;
+    const double MegabytesThrough = 520, TimesThePlainSum = 15.5;
     const int BlocksFathomed = 3693, TilesHeld = 933;
 
     IslandWorld before;
