@@ -54,15 +54,16 @@ export function formsOf(rows, stage, { pipeline, named, materials, casting = fal
 
 export function counted(file, text, { place, world, materials, macros }) {
   const passes = [];
-  for (const program of programsOf(text)) {
+  for (const program of file.endsWith('.compute') ? [{ pass: 'compute', blocks: [{ text, line: 1 }], line: 1 }] : programsOf(text)) {
     const lightMode = lightModeOf(blanked(text).split('\n').slice(0, program.line).join('\n'));
     if (passesLeftOut.has(lightMode)) continue;
     const pragmas = program.blocks.flatMap((b) => pragmasOf(b.text, b.line, file, place, new Map(macros.map((m) => [m, '1'])), new Set([file]))), rows = rowsOf(pragmas);
-    const how = { ...world, materials, casting: lightMode === 'ShadowCaster' };
-    for (const stage of ['vertex', 'fragment'].filter((s) => pragmas.some((p) => p.words[0] === s))) {
+    const how = { ...world, materials, casting: lightMode === 'ShadowCaster' }, tell = (stage) => {
       const forms = formsOf(rows, stage, how), words = new Set(forms.flatMap((f) => f.split(' ')).filter(Boolean));
-      passes.push({ pass: program.pass, stage, blocks: program.blocks, forms, by: [...words].map((w) => ({ word: w, on: forms.filter((f) => f.split(' ').includes(w)).length })).filter((w) => w.on < forms.length).map((w) => ({ ...w, left: formsOf(rows, stage, { ...how, without: w.word }).length })) });
-    }
+      return { pass: program.pass, stage, blocks: program.blocks, forms, by: [...words].map((w) => ({ word: w, on: forms.filter((f) => f.split(' ').includes(w)).length })).filter((w) => w.on < forms.length).map((w) => ({ ...w, left: formsOf(rows, stage, { ...how, without: w.word }).length })) };
+    };
+    for (const { words: [, kernel] } of pragmas.filter((p) => p.words[0] === 'kernel')) passes.push({ ...tell('compute'), pass: kernel });
+    for (const stage of ['vertex', 'fragment'].filter((s) => pragmas.some((p) => p.words[0] === s))) passes.push(tell(stage));
   }
   return passes;
 }
@@ -86,10 +87,10 @@ async function main(args) {
   const files = [...walk(path.join(unity, 'Assets')).map((f) => `Assets/${f}`), 'ProjectSettings/QualitySettings.asset'], read = (f) => readFileSync(f, 'utf8'), ours = (f) => read(path.join(unity, f));
   const place = placer(unity, new Map(packages.map((p) => [p.name, p.folder])), path.dirname(unity)), world = worldOf(unity, files), materials = materialsOf(files, ours);
   const macros = machines[args.includes('--mac') ? 1 : 0].macros, rows = [];
-  for (const f of files.filter((f) => f.endsWith('.shader') && (!only || only.some((o) => f.includes(o))))) {
+  for (const f of files.filter((f) => /\.(shader|compute)$/.test(f) && !/\/(Tests|Editor)\//.test(f) && (!only || only.some((o) => f.includes(o))))) {
     const at = path.join(unity, f), meta = existsSync(`${at}.meta`) ? /^guid: (\w+)/m.exec(read(`${at}.meta`))?.[1] : null;
     const passes = counted(at, read(at), { place, world, materials: materials.get(meta) ?? [], macros }).map((p) => ({ ...p, reaches: reaches(p.blocks, at, place, include, read) }));
-    rows.push({ name: path.basename(f, '.shader'), passes, all: passes.reduce((n, p) => n + p.forms.length, 0), again: passes.filter((p) => p.reaches).reduce((n, p) => n + p.forms.length, 0) });
+    rows.push({ name: path.basename(f).replace('.shader', ''), passes, all: passes.reduce((n, p) => n + p.forms.length, 0), again: passes.filter((p) => p.reaches).reduce((n, p) => n + p.forms.length, 0) });
   }
   rows.sort((a, b) => b.all - a.all || a.name.localeCompare(b.name));
   console.log(`| shader | forms | again when ${include} changes | dearest pass |\n|---|---|---|---|`);

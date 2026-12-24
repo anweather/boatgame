@@ -38,4 +38,6 @@ test('a pass no player draws is not counted, and an include is found through oth
   const read = (f) => ({ 'b.hlsl': '#include "c/Air.hlsl"' })[f] ?? '', place = (n) => n;
   assert.ok(reaches(passes[0].blocks, 'a.shader', place, 'Air.hlsl', read));
   assert.ok(!reaches(passes[0].blocks, 'a.shader', place, 'Sea.hlsl', read));
+  const kernels = counted('a.compute', '#pragma kernel One\n#pragma kernel Two\n#pragma multi_compile _ KIT_WET', { place: () => null, world, materials: [], macros: [] });
+  assert.deepEqual(kernels.map((p) => [p.pass, p.forms.length]), [['One', 2], ['Two', 2]]);
 });
