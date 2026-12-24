@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 // The ship put to sea a cable off the landing of the island of pools nearest home (brief 419), her sails set: the Debug page's row "Sail to the nearest island of pools", there only with -pool-isles; -pool-start opens the game so, in a fair afternoon held, at the hour -start-hour names, the screen dark until she lies in her place.
 public sealed class SailToThePools : MonoBehaviour
 {
-    public const int Rows = 162;
+    public const int Rows = 168;
     public const float Off = 420f, WaitsFor = 180f, BoardsWithin = 10f, LooksFor = 6f, Lifts = 1.5f, Quiet = 0.3f, Aside = 25f, HourWithin = 0.05f;
     const int SkyLooksIn = 5;
 

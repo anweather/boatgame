@@ -14,7 +14,7 @@ Shader "Boat/Pool Water"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma target 4.5
-            #pragma multi_compile_fragment _ AIR_LOOKS
+            #define AIR_LOOKS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"

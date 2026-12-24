@@ -137,9 +137,10 @@ Back in the bell, hold the jump and you are heaved up.
 | `-spire-isles` | islands of needles in three sizes; the great one is the mountain the city above the clouds stands on | `-spire-start great`, `middle` or `small` |
 | `-stem-isles` | a wood in the air on one pillar, two a world; one sails in under it | `-stem-start` |
 | `-cut-isles` | a red table split from top to sea by a bent street of water, two a world; the wind runs along it | by sail, 28 to 58 km from home |
+| `-pool-isles` | a white slope of hundreds of warm basins under a cleft, three a world | `-pool-start` |
 
 **Several kinds in one game** (two or more of the switches): one rule places them all (`MadeIslands/KindsApart`): no two within 60 km of each other, none within sight of home, at least one of each, held over fifty worlds. There are then fewer of each than with its switch alone, for the world is 240 km by 120. The rule does not know of a city's own isle: with a city's switch and two kinds beside it, look once where they stand (the log names each).
-Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [spires](../design/studies/an-island-of-spires/README.md), [on a stem](../design/studies/an-island-on-a-stem/README.md), [cut in two](../design/studies/an-island-cut-in-two/README.md).
+Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [spires](../design/studies/an-island-of-spires/README.md), [on a stem](../design/studies/an-island-on-a-stem/README.md), [cut in two](../design/studies/an-island-cut-in-two/README.md), [pools](../design/studies/an-island-of-pools/README.md).
 
 **Haze that lies low** is on for everybody (`-not low-haze` for the old one). It adds a third to the shader forms of a build; `build.mjs --no-low-haze` leaves them out.
 
@@ -148,7 +149,7 @@ Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [sp
 | What | Why |
 |---|---|
 | `feature/whoever-is-there-decides` | Ready, but it is about friends and not the cities, and clashes in twelve files |
-| The island of pools, birds and trees true to size, every cliff in flows | Not ready yet, or their curator asked for another round |
+| Birds and trees true to size, every cliff in flows | Not READY when this closed |
 
 ---
 
