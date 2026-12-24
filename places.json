@@ -1,0 +1,46 @@
+{
+ "title": "Three rumours",
+ "said": "Three places nobody has shown you. Go alone, or send the link to a friend and go together.",
+ "people": 2,
+ "places": [
+  {
+   "key": "first-dawn",
+   "name": "The first dawn",
+   "line": "Home, a little after five.",
+   "tale": "You slept by the fire. Somebody is up already, and up a tree.",
+   "parts": 2,
+   "later": 2,
+   "sound": true,
+   "bytes": 2890954,
+   "folk": "home",
+   "folks": 1,
+   "picture": "first-dawn.jpg"
+  },
+  {
+   "key": "still-noon",
+   "name": "A still noon on the way home",
+   "line": "Two days out from the yard. No wind since morning.",
+   "tale": "The wright said it, counting your coins: There's a hill that smokes, on your way. Nobody lives there.",
+   "parts": 1,
+   "later": 0,
+   "sound": true,
+   "bytes": 1790,
+   "folk": "home",
+   "folks": 1,
+   "picture": "still-noon.jpg"
+  },
+  {
+   "key": "deep-night",
+   "name": "A night over deep water",
+   "line": "No bottom at forty fathoms. The anchor hangs.",
+   "tale": "The bucket went overboard yesterday. Tonight the singer cannot sleep either.",
+   "parts": 1,
+   "later": 0,
+   "sound": true,
+   "bytes": 2630,
+   "folk": "home",
+   "folks": 1,
+   "picture": "deep-night.jpg"
+  }
+ ]
+}
