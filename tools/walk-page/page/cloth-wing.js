@@ -48,7 +48,7 @@ void main() {
   own *= weave * mix(1.0, 0.72, wet);
   bool under = dot(n, upward) < 0.0;
   float through = clamp(-dot(n, sunWay), 0.0, 1.0), straight = clamp(dot(n, sunWay), 0.0, 1.0);
-  vec3 c = own * (skyLight(n) * (under ? 0.62 : 1.0) + (under ? skyLight(-n) * 0.34 : vec3(0.0)) + sunLight * (straight + 0.62 * through * mix(1.0, 0.6, wet)));
+  vec3 c = own * (skyLight(n) * (under ? 0.62 : 1.0) + (under ? skyLight(-n) * mix(0.34, 0.62, wet) : vec3(0.0)) + sunLight * (straight + 0.62 * through * mix(1.0, 0.6, wet)));
   c *= mix(1.0, under ? 0.52 : 0.8, seam);
   if (wet > 0.02 && own_ > 0.5) {
     float s1, s2, far = length(at - eye);
@@ -82,10 +82,36 @@ void main() {
   vec3 n = normalize(normal), ray = normalize(at - eye);
   vec3 c = own.rgb * (skyLight(n) + sunLight * clamp(dot(n, sunWay) * 0.85 + 0.15, 0.0, 1.0));
   if (own.a > 0.5) {
-    float rim = pow(1.0 - abs(dot(n, ray)), 2.0);
+    float rim = 1.0 - min(abs(dot(n, ray)), 1.0);
+    rim *= rim;
     c = airOf(normalize(vec3(-ray.x, 0.6, -ray.z))) * (0.35 + 0.9 * rim) + sunLight * pow(max(dot(reflect(ray, n), sunWay), 0.0), 30.0) + 0.5 * airOf(vec3(0.0, 1.0, 0.0)) * smoothstep(0.75, 0.95, dot(n, normalize(vec3(0.2, 1.0, 0.0) - ray)));
   }
   colour = toned(hazed(c, at));
+}`,
+};
+
+const rags = {
+  vert: `uniform mat4 back;
+out vec3 way;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;
+  way = back[0].xyz * p.x + back[1].xyz * p.y + back[3].xyz;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`,
+  frag: `${shared.air}
+uniform float deep, bright;
+in vec3 way;
+out vec4 colour;
+float shell(vec3 ray, float r, float grain) {
+  vec3 p = (eye * 0.92 + ray * r) / grain;
+  return noise(p.xz + p.y * vec2(0.71, -0.43)) * 0.6 + noise(p.xz * 2.3 - p.y * vec2(0.9, 1.3)) * 0.4;
+}
+void main() {
+  vec3 ray = normalize(way);
+  float a = shell(ray, 9.0, 5.5), b = shell(ray, 24.0, 15.0), c = shell(ray, 60.0, 41.0), thick = 0.22 * a + 0.38 * b + 0.4 * c;
+  float up = 0.5 + 0.5 * ray.y, light = mix(0.66, 1.06, smoothstep(0.12, 0.95, up)) + 0.3 * (thick - 0.5);
+  vec3 white = mix(vec3(0.5, 0.54, 0.59), vec3(0.93, 0.93, 0.92), bright) * light + vec3(0.36, 0.24, 0.1) * bright * bright * pow(max(dot(ray, sunWay), 0.0), 3.0);
+  colour = vec4(toned(white).rgb, clamp(deep * (0.55 + 1.0 * thick), 0.0, 1.0));
 }`,
 };
 
@@ -100,7 +126,7 @@ function sheetLaid() {
 
 export class Cloth {
   constructor(gl) {
-    Object.assign(this, { gl, s: linked(gl, program(gl, sheet)), t: linked(gl, program(gl, sticks)), data: new Float32Array(90000 * 10) });
+    Object.assign(this, { gl, s: linked(gl, program(gl, sheet)), t: linked(gl, program(gl, sticks)), w: linked(gl, program(gl, rags)), empty: gl.createVertexArray(), data: new Float32Array(90000 * 10) });
     const cloth = sheetLaid();
     this.n = cloth.length / 7;
     this.sheet = this.buffered(cloth, [3, 4], gl.STATIC_DRAW);
@@ -212,6 +238,20 @@ export class Cloth {
     }
   }
 
+  rags(all, deep, bright, counted) {
+    const { gl } = this;
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(this.w.p);
+    told(gl, this.w, { ...all, deep, bright });
+    gl.bindVertexArray(this.empty);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+    counted.draws++;
+  }
+
   draw(all, list, counted, { oar = null } = {}) {
     if (!list.length && !oar) return;
     const { gl } = this;
@@ -245,6 +285,6 @@ export class Cloth {
 
   gone() {
     for (const o of [this.sheet, this.sticks]) this.gl.deleteBuffer(o.buffer);
-    for (const s of [this.s, this.t]) this.gl.deleteProgram(s.p);
+    for (const s of [this.s, this.t, this.w]) this.gl.deleteProgram(s.p);
   }
 }

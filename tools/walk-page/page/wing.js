@@ -99,6 +99,7 @@ export class Wing {
       this.bar += clamp(to - this.bar, -rate * dt, rate * dt);
     }
     this.lean += (x - this.lean) * ease(dt, 4.5);
+    if (this.flownBy && this.w.stage === Stage.Aloft) [this.bar, this.lean] = this.flownBy(this.w, dt);
     this.point = clamp(this.point + (has('KeyF') || this.state.points > 0 ? dt : -dt) * 4, 0, 1);
     this.state.points = Math.max(0, (this.state.points ?? 0) - dt);
     this.hands = this.point > 0.5 ? 1 : 2;
@@ -298,7 +299,7 @@ export class Wing {
       this.mates = { folk, friend: one(4), flies: one(1) };
     }
     const { friend, flies } = this.mates, out = [], me = this.swum ? this.swum.at : [this.w.at.x, this.w.at.z], { at } = this.raft, near = Math.hypot(at[0] - me[0], at[1] - me[1]), high = this.w.at.y - Sea;
-    friend.does(near < 9 ? 'hauling' : 'hailing, standing');
+    friend.does(this.swum?.aboard === 1 ? 'hands on the hips, standing' : near < 9 ? 'hauling' : 'hailing, standing');
     friend.time += dt;
     friend.share = Math.min(1, friend.share + dt / 0.3);
     friend.at = this.raftAt([0.9, 0.3, 0.5]);
@@ -330,6 +331,11 @@ export class Wing {
     return out;
   }
 
+  reach(s) {
+    const from = this.raftAt([0.9, 1.35, 0.5]), dx = from[0] - s.at[0], dz = from[2] - s.at[1], far = Math.hypot(dx, dz) || 1, short = Math.min(0.9, far * 0.4);
+    return [s.at[0] + (dx / far) * short + (dz / far) * 0.45, Sea + 0.1 + this.heave(...s.at), s.at[1] + (dz / far) * short - (dx / far) * 0.45];
+  }
+
   tells() {
     const { w } = this, round = (v) => Math.round(v * 1000) / 1000;
     return w.stage === Stage.Down ? {} : { wing: [round(w.bank), round(noseOf(w)), round(w.heading % (Math.PI * 2))] };
@@ -345,7 +351,8 @@ export class Wing {
     if (this.second && this.second.stage !== Stage.Down) list.push({ ...this.frame(this.second), bar: 0, flutter: this.second.Flutters, wet: this.wet * 0.5, runs: this.runs, ribbon: this.second.RibbonTo, fast: this.second.fast });
     list.push(...friends);
     const beside = s && !s.aboard && this.mates && Math.hypot(this.raft.at[0] - s.at[0], this.raft.at[1] - s.at[1]) < 9;
-    const oar = beside || (s && s.aboard && s.aboard < 1) ? { from: this.raftAt([0.9, 1.35, 0.5]), to: [s.at[0], Sea + 0.12, s.at[1]] } : null;
+    const oar = beside || (s && s.aboard && s.aboard < 1) ? { from: this.raftAt([0.9, 1.35, 0.5]), to: this.reach(s) } : null;
+    if ((this.within ?? 0) > 0.02 && !s) this.cloth.rags(all, this.within, w.at.y > Base ? Math.min(1, (w.at.y - Base) / 260) : 0, counted);
     this.cloth.draw(all, list, counted, { oar });
   }
 

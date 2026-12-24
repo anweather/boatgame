@@ -159,7 +159,10 @@ void main() {
     float off = acos(clamp(dot(ray, -sunWay), -1.0, 1.0)) * 57.2958;
     if (off < 9.0) {
       vec3 rings = vec3(0.0);
-      for (int k = 0; k < 3; k++) rings += vec3(exp(-pow((off - 2.9 - 2.5 * float(k)) / 0.42, 2.0)), exp(-pow((off - 2.5 - 2.3 * float(k)) / 0.42, 2.0)), exp(-pow((off - 2.1 - 2.1 * float(k)) / 0.42, 2.0))) / (1.0 + 1.6 * float(k));
+      for (int k = 0; k < 3; k++) {
+        vec3 r = (off - vec3(2.9, 2.5, 2.1) - vec3(2.5, 2.3, 2.1) * float(k)) / 0.42;
+        rings += exp(-r * r) / (1.0 + 1.6 * float(k));
+      }
       sum += rings * 0.3 * glory * sunLight.g + glory * 0.14 * exp(-off * off * 0.5);
     }
   }

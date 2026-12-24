@@ -32,19 +32,20 @@ if (args.includes('--isles') || !existsSync(join(told, 'isles.json'))) {
   execFileSync('dotnet', ['build', join(walk, 'Wing'), '-c', 'Release', '-v', 'q', '--nologo', '-o', bin], { stdio: 'inherit' });
   execFileSync('dotnet', [join(bin, 'wingtold.dll'), told], { stdio: 'inherit' });
 }
-const ownTalk = (f) => !/^(sound|talk|letters)-/.test(f) || f.startsWith(`sound-${Key}`) || f.startsWith(`talk-${Key}`) || f === 'letters-chalk.json';
+const ownTalk = (f) => !/^(sound|talk|letters)-/.test(f) || f.startsWith(`sound-${Key}`) || f.startsWith(`talk-${Key}`) || f === 'letters-peak.json' || f === 'letters-chalk.json';
 if (!args.includes('--page')) {
   rmSync(out, { recursive: true, force: true });
   copied(join(from, Key), join(out, Key));
   copied(join(from, 'people'), join(out, 'people'));
+  for (const f of readdirSync(join(out, 'people'))) if (!f.endsWith('.json') && f !== JSON.parse(readFileSync(join(from, 'places.json'), 'utf8')).places.find((p) => p.key === Key).folk) rmSync(join(out, 'people', f), { recursive: true });
   copyFileSync(join(from, 'who.jpg'), join(out, 'who.jpg'));
 }
-const parts = recut(join(out, Key), /^\d+\.json$/), later = recut(join(out, Key), /^later-\d+\.json$/), people = recut(join(out, 'people'), /^\d+\.json$/), folks = recut(join(out, 'people/chalk'), /^\d+\.json$/);
+const list = JSON.parse(readFileSync(join(from, 'places.json'), 'utf8')), place = list.places.find((p) => p.key === Key);
+const parts = recut(join(out, Key), /^\d+\.json$/), later = recut(join(out, Key), /^later-\d+\.json$/), people = recut(join(out, 'people'), /^\d+\.json$/), folks = recut(join(out, 'people', place.folk), /^\d+\.json$/);
 copied(join(walk, 'page'), out, ownTalk);
 mkdirSync(join(out, 'isles'), { recursive: true });
 copyFileSync(join(told, 'isles.json'), join(out, 'isles/isles.json'));
 for (const f of readdirSync(told).filter((n) => n.endsWith('.bin'))) writeFileSync(join(out, 'isles', f.replace('.bin', '.json')), JSON.stringify(gzipSync(readFileSync(join(told, f)), { level: 9 }).toString('base64')));
-const list = JSON.parse(readFileSync(join(from, 'places.json'), 'utf8')), place = list.places.find((p) => p.key === Key);
 writeFileSync(join(out, 'places.json'), JSON.stringify({ ...list, people, title: Title, said: Said, places: [{ ...place, parts, later, folks, name: 'The Lip', leg: undefined, tale: 'Ten steps, and then nothing under you.', line: 'Five in the afternoon. The wind comes up the wall.', wing: 'isles', picture: existsSync(join(here, 'picture.jpg')) ? 'picture.jpg' : null }] }, null, 1));
 if (existsSync(join(here, 'picture.jpg'))) copyFileSync(join(here, 'picture.jpg'), join(out, 'picture.jpg'));
 writeFileSync(join(out, 'index.html'), readFileSync(join(walk, 'page/index.html'), 'utf8').replace(/<title>.*<\/title>/, `<title>${Title}</title>`).replace(/<meta name="claude:search"[^>]*>/, `<meta name="claude:search" content="${Said}">`).replace(/<h1 id="title">.*?<\/h1>/, `<h1 id="title">${Title}</h1>`));
