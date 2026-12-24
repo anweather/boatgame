@@ -178,6 +178,8 @@ public class SaveGame
 
     public bool TimberSaved => version >= 11;
 
+    public bool PolesSaved => version >= 35;
+
     public bool BoatsSaved => version >= 19;
 
     public bool ChartKept => version >= 23;

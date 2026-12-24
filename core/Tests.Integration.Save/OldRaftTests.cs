@@ -68,6 +68,8 @@ public class OldRaftTests
         Assert.AreEqual(1, save.raftCloth, "under the sail they wove");
         Assert.AreEqual(1, save.loomWoven);
         Assert.AreEqual(2, save.canoeLogs, "the logs brought to the canoe yard still count");
+        Assert.IsFalse(save.PolesSaved, "it knew of no boat hook and no oar, so the village's stay on its dock");
+        Assert.IsTrue(new SaveGame().PolesSaved);
     }
 
     [Test]
