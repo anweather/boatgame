@@ -127,7 +127,7 @@ public sealed class BrokenCliffs
     readonly WallCut cut;
     readonly bool[] steep;
     readonly WallPiece[] pieces;
-    internal readonly Dictionary<(int, int), CliffStone> stones = new();
+    internal readonly KnownTiles<CliffStone> stones = new();
     readonly Vector2 weather;
     readonly int leanX, leanZ;
 
@@ -911,8 +911,10 @@ public sealed class BrokenCliffs
         int x = bx - blockX, y = by - blockY, z = bz - blockZ;
         if (x < 0 || y < 0 || z < 0 || x >= blocksX || y >= blocksY || z >= blocksZ) return Nothing;
         int at = (z * blocksX + x) * blocksY + y;
-        return System.Threading.Volatile.Read(ref blocks[at]) ?? Kept(blocks, at, () => MakeBlock(bx, by, bz));
+        return System.Threading.Volatile.Read(ref blocks[at]) ?? NewBlock(at, bx, by, bz);
     }
+
+    short[] NewBlock(int at, int bx, int by, int bz) => Kept(blocks, at, () => MakeBlock(bx, by, bz));
 
     void FathomAll()
     {
@@ -1277,8 +1279,10 @@ public sealed class BrokenCliffs
         int x = i - cellX, z = j - cellX;
         if (x < 0 || z < 0 || x >= cellsX || z >= cellsX) return MakeCell(i, j);
         int at = z * cellsX + x;
-        return (System.Threading.Volatile.Read(ref cells[at]) ?? Kept(cells, at, () => new[] { MakeCell(i, j) }))[0];
+        return (System.Threading.Volatile.Read(ref cells[at]) ?? NewCell(at, i, j))[0];
     }
+
+    Cell[] NewCell(int at, int i, int j) => Kept(cells, at, () => new[] { MakeCell(i, j) });
 
     Cell MakeCell(int i, int j)
     {

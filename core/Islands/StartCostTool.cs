@@ -81,7 +81,7 @@ public static class StartCostTool
         var core = Process.GetCurrentProcess().TotalProcessorTime;
         var clock = Stopwatch.StartNew();
         IslandPlan plan;
-        if (there == null) plan = IslandPlan.MakeHome(seed);
+        if (there == null) plan = IslandPlan.MakeHome(seed, planted: on);
         else
         {
             var found = new List<IslandPlan>();
