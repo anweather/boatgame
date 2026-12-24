@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed class DoorHeaps
 {
-    const float Steep = 0.68f, Stays = 0.055f, Tallest = 17f;
+    const float Steep = 0.68f, Stays = 0.055f, Tallest = 17f, UnderSea = -6f;
     readonly float[] level = new float[DoorBig.Side * DoorBig.Side];
 
     public DoorHeaps(DoorBig big, IEnumerable<(Vector3 at, float volume)> falls)
@@ -44,14 +44,14 @@ public sealed class DoorHeaps
             for (int i = 0; i < DoorBig.Side; i++)
             {
                 var p = DoorBig.At(i, j);
-                float most = -99f;
+                float most = -99f, now = big.now[j * DoorBig.Side + i];
                 foreach (var c in cones)
                 {
                     float d = Mathf.Sqrt((p.x - c.x) * (p.x - c.x) + (p.y - c.z) * (p.y - c.z));
-                    if (d < c.w / Steep * 2.4f) most = Mathf.Max(most, c.y - Steep * d);
+                    float reach = c.w / Steep * 2.4f;
+                    if (d < reach) most = Mathf.Max(most, Mathf.Min(c.y - Steep * d, Mathf.Max(now, UnderSea) + (c.w + 1f) * (1f - d / reach)));
                 }
                 if (most > -90f) most += Mathf.Min(1.1f, 0.12f * most + 0.5f) * Shaping.Rough(p, 8f, 3, 1695);
-                float now = big.now[j * DoorBig.Side + i];
 float fan = DoorBig.FanAt(p);
                 level[j * DoorBig.Side + i] = fan > -40f && Mathf.Abs(now - fan) < 0.5f ? Mathf.Max(most, now + 0.35f) : most;
             }

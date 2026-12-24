@@ -137,12 +137,14 @@ public sealed class PersonBody
 
     public Vector3 Crown => hips + Quaternion.Euler(lean, yaw, 0f) * Vector3.up * ((Trunk + 0.015f) * size) + Vector3.up * ((0.15f + 0.1f * young) * size);
 
+    static string ClothLook(Color dye) => System.FormattableString.Invariant($"person cloth {dye.r:0.00} {dye.g:0.00} {dye.b:0.00}");
+
     public PersonSkins Build(PersonSkins into = null)
     {
         var s = into ?? new PersonSkins();
         int brown = Pick(number, 1, 4), dye = Pick(number, 2, Cloths.Length), low = Pick(number, 3, Cloths.Length);
         Color skin = Browns[brown], dyed = cloth ?? Cloths[dye], wrapped = wrap ?? (cloth.HasValue ? cloth.Value : Cloths[low]), hair = old ? Grey : Dark;
-        string flesh = $"person skin {brown}", top = $"person cloth {dyed.r:0.00} {dyed.g:0.00} {dyed.b:0.00}", under = $"person cloth {wrapped.r:0.00} {wrapped.g:0.00} {wrapped.b:0.00}", hairs = old ? "person grey hair" : "person hair";
+        string flesh = $"person skin {brown}", top = ClothLook(dyed), under = ClothLook(wrapped), hairs = old ? "person grey hair" : "person hair";
         if (asleep) return Sleeper(s, flesh, skin, hairs, hair, dyed);
         var trunk = Quaternion.Euler(lean, yaw, 0f);
         Vector3 neck = hips + trunk * Vector3.up * ((Trunk + 0.015f) * size), fore = trunk * Vector3.forward, up = trunk * Vector3.up, right = trunk * Vector3.right;
@@ -222,10 +224,9 @@ public sealed class PersonBody
         var by = Quaternion.Euler(0f, yaw, 0f);
         float over = Pick(number, 8, 2) == 0 ? 1f : -1f, big = size * young;
         Vector3 W(float x, float y, float z) => hips + by * new Vector3(x * over, y, z) * size;
-        string Wool(Color c) => $"person cloth {c.r:0.00} {c.g:0.00} {c.b:0.00}";
         var line = new[] { W(0f, 0.03f, -0.4f), W(0f, 0.04f, -0.28f), W(-0.01f, 0.03f, -0.08f), W(-0.03f, 0.04f, 0.1f), W(0.03f, 0.03f, 0.32f), W(0.03f, 0f, 0.52f), W(0f, 0f, 0.7f), W(0f, 0.01f, 0.8f) };
         var round = new[] { 0.15f, 0.2f, 0.18f, 0.21f, 0.18f, 0.14f, 0.12f, 0.12f };
-        s.Tube(Wool(dyed), dyed, line, i => round[i] * size, 14);
+        s.Tube(ClothLook(dyed), dyed, line, i => round[i] * size, 14);
         s.Tube("person linen", Linen, new[] { W(0f, 0.035f, -0.42f), W(0f, 0.045f, -0.34f), W(0f, 0.045f, -0.29f) }, i => (0.165f + 0.022f * i) * size, 14);
         var middle = W(0f, 0.1f, -0.62f);
         var head = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(0f, 50f * over, 0f);

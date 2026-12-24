@@ -53,6 +53,7 @@ public sealed partial class Writer
         IInvocationOperation i => i.TargetMethod.ContainingType.ToDisplayString() is "System.Math" or "System.MathF" || heart.ContainsKey(i.TargetMethod.ToDisplayString()) || Small(i.TargetMethod),
         IPropertyReferenceOperation p => !Reached.Ours(p.Property) || Reached.Auto(p.Property) || Small(p.Property.GetMethod),
         IObjectCreationOperation c => Flat(c.Type) != null,
+        IConversionOperation { IsImplicit: false, IsTryCast: false, OperatorMethod: null, Type: { IsReferenceType: true } } => false,
         IAssignmentOperation or IIncrementOrDecrementOperation or IAnonymousFunctionOperation or IArrayCreationOperation or IThrowOperation or IIsPatternOperation or IDeclarationExpressionOperation => false,
         _ => true,
     });
@@ -239,7 +240,7 @@ public sealed partial class Writer
     bool Loose(IMethodSymbol m)
     {
         if (m == null || !Reached.Ours(m) || m.IsStatic && m.MethodKind == MethodKind.Constructor || m.MethodKind is MethodKind.Constructor or MethodKind.LocalFunction or MethodKind.AnonymousFunction or MethodKind.DelegateInvoke or MethodKind.PropertySet || m.IsGenericMethod || m.IsPartialDefinition || m.ReturnsByRefReadonly || m.ReturnsByRef) return false;
-        if (heart.ContainsKey(m.ToDisplayString()) || quick.ContainsKey(m.ToDisplayString().Split('(')[0]) || reached.ChangesItself(m)) return false;
+        if (heart.ContainsKey(m.ToDisplayString()) || quick.ContainsKey(m.ToDisplayString().Split('(')[0]) || reached.ChangesItself(m) || reached.bodies.TryGetValue(m, out var body) && Yields(body)) return false;
         if (m.AssociatedSymbol is IPropertySymbol p && (p.IsIndexer || Kept(p))) return false;
         return Flat(m.ReturnType) != null || m.Parameters.Any(Falls);
     }
@@ -394,9 +395,10 @@ public sealed partial class Writer
             var first = new List<string>();
             return PutInPlace(put.Target, Parts(put.Value, first), first, Alone(o));
         }
-        if (o is ICompoundAssignmentOperation { OperatorMethod: { } by } more && Places(more.Target) && Small(by) && !inside.Contains(by) && Twice(more.Target))
+        if (o is ICompoundAssignmentOperation { OperatorMethod: { } by } more && Places(more.Target) && Small(by) && !inside.Contains(by))
         {
             var first = new List<string>();
+            if (!Twice(more.Target, first)) return "null";
             return PutInPlace(more.Target, Written(by, null, new[] { more.Target, more.Value }, first).parts, first, Alone(o));
         }
         if (o is ISimpleAssignmentOperation { IsRef: false, Target: IParameterReferenceOperation p2 } to2 && spread.TryGetValue(p2.Parameter, out var own2))

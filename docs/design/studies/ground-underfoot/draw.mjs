@@ -27,7 +27,7 @@ const jobs = places.filter((p) => !only.length || only.includes(p.name)).flatMap
 const draw = ({ name, seed, key, eye, side }, t) => new Promise((done) => {
   const laid = join(out, 'laid', `${name}-${side}`);
   mkdirSync(join(out, side), { recursive: true });
-  const words = ['tools/ashore-bench/bench.mjs', 'draw', seed, key, join(out, side), '--name', `${name}-${t}`, '--laid', laid, '--plants', '--cut-leaves', '--trodden', '--size', size, '--eyes', looks(eye).join(','), '--set', '_BeachLook=1,0,0,0', ...times[t], ...(side === 'now' ? ['--underfoot'] : [])];
+  const words = ['tools/ashore-bench/bench.mjs', 'draw', seed, key, join(out, side), '--name', `${name}-${t}`, '--laid', laid, '--plants', '--trodden', '--size', size, '--eyes', looks(eye).join(','), '--set', '_BeachLook=1,0,0,0', ...times[t], ...(side === 'now' ? ['--underfoot'] : [])];
   const run = spawn('node', words.map(String), { stdio: ['ignore', 'ignore', 'inherit'] });
   run.on('close', (code) => { console.log(`${name} ${t} ${side}: ${code ? 'failed' : 'drawn'}`); done(); });
 });

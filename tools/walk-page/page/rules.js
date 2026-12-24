@@ -22,19 +22,20 @@ const $lf=(v)=>$f(Number(v>-9007199254740992n&&v<9007199254740992n?v:((v>>11n)|(
 const $ldiv=(a,b,rest)=>(b===0n?$throw('DivideByZeroException'):b===-1n&&a===-9223372036854775808n?$throw('OverflowException'):rest?a % b:a / b);
 const $back=(a,n,reads)=>reads(a,a.length - n);
 const $lends=(a,i,field)=>(field||(i>=0&&i<a.length)?{get v(){return a[i];},set v(q){a[i]=q;}}:$throw('IndexOutOfRangeException'));
-const $trim=(s,all)=>{
-const out=(c)=>(all?.length?all.includes(c):(c>=9&&c<=13)||c===32||c===133||c===160||c===5760||(c>=8192&&c<=8202)||c===8232||c===8233||c===8239||c===8287||c===12288);
+const $blank=(c)=>(c>=9&&c<=13)||c===32||c===133||c===160||c===5760||(c>=8192&&c<=8202)||c===8232||c===8233||c===8239||c===8287||c===12288;
+const $trim=(s,all,before=true,after=true)=>{
+const out=(c)=>(all?.length?all.includes(c):$blank(c));
 let from=0,to=s.length;
-while(from<to&&out(s.charCodeAt(from)))from++;
-while(to>from&&out(s.charCodeAt(to - 1)))to--;
+while(before&&from<to&&out(s.charCodeAt(from)))from++;
+while(after&&to>from&&out(s.charCodeAt(to - 1)))to--;
 return s.slice(from,to);
 };
 const $within=(a,from,n)=>(from<0||n<0||from + n>a.length?$throw('ArgumentException'):null);
 const $sized=(a,n,none,shares)=>$made(n,none).map((v,i)=>(a&&i<a.length?(shares?$copy(a[i]):a[i]):v));
 const $less=(a,b)=>(a<b?-1:a>b?1:a===b?0:a !==a?(b !==b?0:-1):1);
-const $list=(a)=>a.$sorted?.()??a;
-const $most=(a,by)=>{if(!a.length)$throw('InvalidOperationException');let most=by(a[0]);for(let i=1;i<a.length;i++){const v=by(a[i]);if($less(v,most)>0)most=v;}return most;};
-const $order=(from,by,way)=>({from,by:[[by,way]],$sorted(){return $list(this.from).map((v)=>[v,...this.by.map(([k])=>k(v))]).sort((a,b)=>{for(let i=0;i<this.by.length;i++){const l=$less(a[i + 1],b[i + 1]);if(l)return l*this.by[i][1];}return 0;}).map((v)=>v[0]);}});
+const $list=(a)=>(Array.isArray(a)?a:a.$sorted?a.$sorted():[...$each(a)]);
+const $most=(a,by,way=1)=>{if(!a.length)$throw('InvalidOperationException');let most=by(a[0]);for(let i=1;i<a.length;i++){const v=by(a[i]);if($less(v,most)*way>0)most=v;}return most;};
+const $order=(from,by,way)=>({*[Symbol.iterator](){yield*this.$sorted();},from,by:[[by,way]],$sorted(){return $list(this.from).map((v)=>[v,...this.by.map(([k])=>k(v))]).sort((a,b)=>{for(let i=0;i<this.by.length;i++){const l=$less(a[i + 1],b[i + 1]);if(l)return l*this.by[i][1];}return 0;}).map((v)=>v[0]);}});
 const $then=(o,by,way)=>({...o,by:[...o.by,[by,way]]});
 const $sorts=(a,less,items=null,from=0,n=a.length)=>{
 $within(a,from,n);
@@ -109,10 +110,10 @@ get(k){const i=this.where.get(k??$throw('ArgumentNullException'));return i===und
 read(k,box,none){const i=this.where.get(k??$throw('ArgumentNullException'));box.v=i===undefined?none:this.kept[i].Value;return i !==undefined;}
 set(k,Value){
 const was=this.where.get(k??$throw('ArgumentNullException'));
-if(was !==undefined)return void(this.kept[was]={Key:k,Value});
+if(was !==undefined)return(this.kept[was]={Key:k,Value}).Value;
 const i=this.free.length?this.free.pop():this.kept.length;
 this.where.set(k,i);
-this.kept[i]={Key:k,Value};
+return(this.kept[i]={Key:k,Value}).Value;
 }
 add(k,v){if(this.has(k))$throw('ArgumentException');this.set(k,v);}
 joins(k){if(this.has(k))return false;this.set(k,true);return true;}
@@ -125,10 +126,23 @@ this.free.push(i);
 return true;
 }
 clear(){this.where.clear();this.kept=[];this.free=[];}
-*[Symbol.iterator](){for(const e of this.kept)if(e)yield e;}
-*values(){for(const e of this.kept)if(e)yield e.Value;}
-*keys(){for(const e of this.kept)if(e)yield e.Key;}
+*$pairs(){for(const e of this.kept)if(e)yield e;}
+[Symbol.iterator](){return this.$pairs();}
+values(){return new $Side(this,'Value');}
+keys(){return new $Side(this,'Key');}
 }
+class $Side{
+constructor(of,side){this.of=of;this.side=side;}
+get size(){return this.of.size;}
+*[Symbol.iterator](){for(const e of this.of.$pairs())yield e[this.side];}
+}
+class $Set extends $Table{
+[Symbol.iterator](){return this.keys()[Symbol.iterator]();}
+}
+const $each=(a)=>(typeof a==='string'?$chars(a):a);
+const $seq=(walk)=>({[Symbol.iterator]:walk});
+const $part=(a,from,n=Infinity)=>$seq(function*(){let i=0;if(n>0)for(const v of $each(a)){if(i++>=from)yield v;if(i>=Math.max(from,0)+ n)return;}});
+const $any=(a,is)=>{for(const v of $each(a))if(is(v))return true;return false;};
 class _0{
 constructor(){this.diveKeepsLook=1;this.diveOut=3.5999999046325684;this.diveUp=3.0999999046325684;this.divesLookingDown=15;this.floatsUpBy=0.699999988079071;this.haulsOntoHullIn=5;this.haulsOntoRaftIn=2.5;this.haulsOutAfter=0.25;this.headAboveWater=0.1599999964237213;this.headBobs=0.02500000037252903;this.headBobsRound=1;this.hoistsUp=1.149999976158142;this.jumpEarlyBy=0.15000000596046448;this.jumpHangs=0.7799999713897705;this.jumpHigh=0.949999988079071;this.jumpLateBy=0.15000000596046448;this.keepsToGround=0.20000000298023224;this.ladderDownTimesAsFast=1.25;this.ladderPullsAtEachRung=0.3499999940395355;this.ladderUp=1.100000023841858;this.ladderUpLaden=0.6000000238418579;this.landingDips=0.4000000059604645;this.liesBackIn=0.20000000298023224;this.posesIn=0.30000001192092896;this.ropeLadderPace=0.800000011920929;this.runTimesAsFast=2.0999999046325684;this.slidesByStepsAt=0.9800000190734863;this.startsIn=0.30000001192092896;this.steersInAir=4;this.stepLong=0.550000011920929;this.stepLongerByPace=0.25;this.stepUp=0.46000000834465027;this.stepsEaseIn=0.11999999731779099;this.stopsIn=0.20000000298023224;this.swimHardTimesAsFast=1.350000023841858;this.swimPace=1.2000000476837158;this.turnsRoundIn=0.30000001192092896;this.walkPace=2.5999999046325684;this.waterEasesIn=0.18000000715255737;this.waterStops=2.5999999046325684;}
 }
@@ -1806,9 +1820,9 @@ return;
 }
 };
 ($10=_4h(fi,fj),(fs=$10[0]),(ew=$10[1]));
-let fx=$list(fi.rooms).some((v)=>((be)=>{{return be.Holds(fj);
+let fx=$any(fi.rooms,((be)=>{{return be.Holds(fj);
 }
-})(v));
+}));
 let aN=[];
 {let aD=0;
 for(;(aD<fr.sounds.length);(aD=(aD + 1|0))){let an=$at(fr.sounds,aD);
@@ -1831,11 +1845,11 @@ for(let au of _4x(fr,aD,fv,(u.clock - fC),(u.clock + 0.25),u)){{if(((au.start +(
 }
 }
 }
-return $list($list($then($order(aN,((bD)=>{{return bD.loud;
+return $list($part($then($order(aN,((bD)=>{{return bD.loud;
 }
 }),-1),((bD)=>{{return bD.Key;
 }
-}),1)).slice(0,Math.max(0,12))).slice().map($copy);
+}),1),0,12)).slice().map($copy);
 }
 }
 function _4s(aq,ao,ap,ct){{{let bM=(((((((Math.imul((aq>>>0),374761393)>>>0)^(Math.imul((ao>>>0),668265263)>>>0))>>>0)^(Math.imul((ap>>>0),1274126177)>>>0))>>>0)^(Math.imul((ct>>>0),1103515245)>>>0))>>>0);
@@ -2223,7 +2237,7 @@ function _6n(ao,aX,ap,cd){let $1,$2,$3,$4,$5;{return(($f(ao - aX)>=$f($f(ap + cd
 }
 let _6o=[0,0.6000000238418579,(-0.6000000238418579),1.149999976158142,(-1.149999976158142),1.600000023841858,(-1.600000023841858)];
 let _6p=new _b();
-let $1;let Murmur_smallWords=($1=new $Table(),$1.joins("a"),$1.joins("an"),$1.joins("the"),$1.joins("of"),$1.joins("by"),$1.joins("in"),$1.joins("on"),$1.joins("to"),$1.joins("is"),$1.joins("it"),$1.joins("at"),$1.joins("as"),$1.joins("and"),$1.joins("or"),$1.joins("if"),$1.joins("for"),$1.joins("you"),$1.joins("we"),$1.joins("he"),$1.joins("she"),$1.joins("they"),$1.joins("that"),$1.joins("than"),$1.joins("then"),$1.joins("be"),$1.joins("are"),$1.joins("was"),$1.joins("with"),$1.joins("from"),$1.joins("your"),$1.joins("our"),$1.joins("its"),$1.joins("do"),$1.joins("so"),$1);
+let $1;let Murmur_smallWords=($1=new $Set(),$1.joins("a"),$1.joins("an"),$1.joins("the"),$1.joins("of"),$1.joins("by"),$1.joins("in"),$1.joins("on"),$1.joins("to"),$1.joins("is"),$1.joins("it"),$1.joins("at"),$1.joins("as"),$1.joins("and"),$1.joins("or"),$1.joins("if"),$1.joins("for"),$1.joins("you"),$1.joins("we"),$1.joins("he"),$1.joins("she"),$1.joins("they"),$1.joins("that"),$1.joins("than"),$1.joins("then"),$1.joins("be"),$1.joins("are"),$1.joins("was"),$1.joins("with"),$1.joins("from"),$1.joins("your"),$1.joins("our"),$1.joins("its"),$1.joins("do"),$1.joins("so"),$1);
 let _6q=[5.199999809265137,8.399999618530273,11.800000190734863,2.3499999046325684,4.300000190734863,3.700000047683716];
 let _6r=[0.09000000357627869,0.10000000149011612,0.11999999731779099,0.054999999701976776,0.07999999821186066,0.10999999940395355];
 let _6s=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];

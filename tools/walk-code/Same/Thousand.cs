@@ -122,6 +122,7 @@ public static class Thousand
         all.AddRange(Said());
         all.AddRange(Corners.All());
         all.AddRange(Learnt.All());
+        all.AddRange(Taught.All());
         all.AddRange(Rules.All());
         return all;
     }

@@ -91,11 +91,17 @@ float PathFaint(PathHere here)
     return here.mapped * smoothstep(PathFaintFrom, PathFaintWhole, here.wear);
 }
 
+float PathGrownOver(PathHere here, float2 q)
+{
+    float tufts = PathNoise(q * 0.95 + 19.0) * 0.5 + PathNoise(q * 3.1 + 43.0) * 0.35 + PathNoise(q * 8.7 + 5.0) * 0.15;
+    return PathFaint(here) * smoothstep(0.5, 0.6, tufts + 0.12 * saturate(here.from / here.halfWide));
+}
+
 float PathThinsOut(PathHere here, float2 q)
 {
     float bare = PathNoise(q * 1.7 + 31.0) * 0.5 + PathNoise(q * 6.3 + 7.0) * 0.3 + PathNoise(q * 17.0 + 3.0) * 0.2;
     float out_ = smoothstep(0.3, 1.0, here.from / here.halfWide);
-    return lerp(1.0, smoothstep(0.0, 0.35, bare + 0.25 - 0.75 * out_), PathFaint(here));
+    return lerp(1.0, smoothstep(0.0, 0.35, bare + 0.25 - 0.75 * out_), PathFaint(here)) * (1.0 - PathGrownOver(here, q));
 }
 
 float PathSlopeSeen(float slope, float far)

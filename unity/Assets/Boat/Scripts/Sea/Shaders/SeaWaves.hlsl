@@ -280,6 +280,8 @@ float WashRising(float wobble)
     return lerp(risingA, risingB, _SeaSurf.z);
 }
 
+static const float SheetFalls = 0.25;
+
 float SurfSheet(float4 bed, float2 world, float h0)
 {
     float incoming = clamp(bed.z / 1.69, 0.0, h0);
@@ -288,7 +290,7 @@ float SurfSheet(float4 bed, float2 world, float h0)
     float rush = lerp(SurfRush(_SeaSurfPhase.x, wobble), SurfRush(_SeaSurfPhase.y, wobble), _SeaSurf.z);
     float ashore = saturate((bed.x - _SeaLevel + 0.15) / 0.3);
     float reach = lerp(1.0, WashReach(world, wobble), ashore);
-    return runUp * rush * reach - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
+    return runUp * rush * reach - SheetFalls * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
 }
 
 void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal, out float jacobian)

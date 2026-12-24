@@ -266,6 +266,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         Seat(plants.inland, rock, p => p.at, (p, at) => { p.at = at; return p; });
         Seat(plants.flora, rock, p => p.at, (p, at) => { p.at = at; return p; });
         if (rock is IslandCliffs broken) (plants.inland ??= new List<InlandPlants.Piece>()).AddRange(LedgePlants.On(broken.cliffs));
+        if (rock is DoorCliffs door) (plants.inland ??= new List<InlandPlants.Piece>()).AddRange(LedgePlants.On(door.rock));
         island.Of<PalmsStep.Made>().palms?.RemoveAll(p => rock.Changed(p.at.x, p.at.z));
         plants.fallen?.RemoveAll(f =>
         {

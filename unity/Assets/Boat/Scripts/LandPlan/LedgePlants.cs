@@ -1,4 +1,4 @@
-// The small bushes and ferns that have found a hold on the old steps of an island's broken cliffs (#1661): where the wall was steep before it broke and a step a pace wide has been left, more of them where it is damp and out of the sun, none on a fresh scar or its heap, for nothing has had time to grow there. Laid by the island's seed, so every machine has the same.
+// The small bushes and ferns that have found a hold on the old steps of an island's broken cliffs (#1661): where the wall was steep before it broke and a step a pace wide has been left, more of them where it is damp and out of the sun, none on a fresh scar or its heap, for nothing has had time to grow there. Laid by the island's seed, so every machine has the same. And those on the Evening Door's flows (#1660): on the grass of each step, thickest where water seeps from the soil above it and on the steps too high for spray and too low for the wind.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,6 +22,29 @@ public static class LedgePlants
         var all = new List<InlandPlants.Piece>();
         foreach (var row in rows)
             if (row != null) all.AddRange(row);
+        return Thinned(all);
+    }
+
+    const float LowStep = 12f, HighStep = 260f, RoomFor = 7f, DoorShare = 0.5f;
+
+    public static List<InlandPlants.Piece> On(DoorRock door)
+    {
+        var all = new List<InlandPlants.Piece>();
+        foreach (var (at, room) in door.Ledges())
+        {
+            int i = Mathf.RoundToInt(at.x * 8f), j = Mathf.RoundToInt(at.z * 8f);
+            float U(int what) => Seeded.Unit(Mathf.RoundToInt(at.y * 8f), i, j, Salt + 20 + what);
+            float wet = 0.5f + 0.5f * BrokenCliffs.Noise(at.x / 17f + at.y / 29f, at.z / 17f, 53), sheltered = Mathf.Clamp01((at.y - LowStep) / 20f) * Mathf.Clamp01((HighStep - at.y) / 90f);
+            if (U(0) > DoorShare * (0.3f + 1.2f * wet) * sheltered * Mathf.Min(1f, room / RoomFor)) continue;
+            bool fern = U(1) < 0.3f + 0.5f * wet;
+            float size = (fern ? 0.5f : 0.65f) + 0.9f * U(2) * U(3);
+            all.Add(new InlandPlants.Piece { kind = fern ? InlandPlants.Kind.Fern : InlandPlants.Kind.Bush, at = at - Vector3.up * Sunk, size = new Vector3(size * 1.3f, size, size * 1.3f), turn = 360f * U(4), dense = 1f, shape = (int)(U(5) * 3.99f) });
+        }
+        return Thinned(all);
+    }
+
+    static List<InlandPlants.Piece> Thinned(List<InlandPlants.Piece> all)
+    {
         if (all.Count <= Most) return all;
         var some = new List<InlandPlants.Piece>(Most);
         for (int k = 0; k < Most; k++) some.Add(all[(int)((long)k * all.Count / Most)]);

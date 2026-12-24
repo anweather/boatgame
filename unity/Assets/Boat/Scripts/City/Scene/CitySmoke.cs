@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// The try-works smoke of a great city (C53: the guide's "black smoke leaning off the tail end where the try-works boil"), what the city shows from the sea: from each such chimney's sooted top (ChimneyTop), in the village fire's smoke shader, leaning downwind; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises, as a black column read as a mass over the street.
+// The try-works smoke of a great city (C53: the guide's "black smoke leaning off the tail end where the try-works boil"), what the city shows from the sea: from each such chimney's sooted top (ChimneyTop), in the village fire's smoke shader, leaning downwind; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises, as a black column read as a mass over the street. Its puffs drift apart across the wind (SmokeFan), so that from downwind, looking along it, it is a wide thin veil and not a round disc, and from the side it is as it was.
 public static class CitySmoke
 {
     const string SmokesFrom = "try-works";
-    const float SmokeLife = 50f, SmokeRise = 3.2f, SmokeWide = 34f, SmokeRate = 5f, SmokeLean = 3.6f;
+    const float SmokeLife = 50f, SmokeRise = 3.2f, SmokeWide = 34f, SmokeRate = 5f, SmokeLean = 3.6f, SmokeFan = 2.8f;
     const int SmokeMost = 360;
     static readonly Color SmokeBrown = new(0.3f, 0.26f, 0.21f), SmokeGrey = new(0.46f, 0.44f, 0.41f), SmokePale = new(0.62f, 0.61f, 0.59f);
 
@@ -79,16 +79,18 @@ public static class CitySmoke
         fade.color = g;
         var carried = ps.velocityOverLifetime;
         carried.enabled = true;
-        carried.space = ParticleSystemSimulationSpace.World;
-        var lee = -wind.normalized * SmokeLean;
+        carried.space = ParticleSystemSimulationSpace.Local;
+        if (wind.sqrMagnitude > 1e-6f) go.transform.localRotation = Quaternion.LookRotation(new Vector3(-wind.x, 0f, -wind.y), Vector3.up);
         var rise = new AnimationCurve(new Keyframe(0f, 0.25f), new Keyframe(0.25f, 0.85f), new Keyframe(1f, 1f));
-        carried.x = new ParticleSystem.MinMaxCurve(lee.x, rise);
-        carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
-        carried.z = new ParticleSystem.MinMaxCurve(lee.y, rise);
+        carried.x = new ParticleSystem.MinMaxCurve(SmokeFan, Fanned(-1f), Fanned(1f));
+        carried.y = new ParticleSystem.MinMaxCurve(0f, rise, rise);
+        carried.z = new ParticleSystem.MinMaxCurve(wind.sqrMagnitude > 1e-6f ? SmokeLean : 0f, rise, rise);
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = new Material(smoke) { hideFlags = HideFlags.DontSave };
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         r.sortMode = ParticleSystemSortMode.Distance;
         ps.Play();
     }
+
+    static AnimationCurve Fanned(float side) => new(new Keyframe(0f, 0f), new Keyframe(0.25f, 0.45f * side), new Keyframe(1f, side));
 }

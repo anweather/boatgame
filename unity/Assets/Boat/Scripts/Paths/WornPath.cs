@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A worn path as the path kit takes it (C172): its middle line in the world's frame, its half width at each point of
-// the line, how worn it is (0 a faint trail to 1 a footpath worn to bare earth; at each point where wearAt says it), the ground it crosses, its seed and whether flat stones are laid across it as steps where it climbs; or
+// the line, how worn it is (0 a faint trail to 1 a footpath worn to bare earth; at each point where wearAt says it), the ground it crosses, its seed, whether flat stones are laid across it as steps where it climbs and whether stones lie in it at all; or
 // a trodden area (a doorstep, a fire's ground, a yard): one point and its reach. Nothing here names an island.
 public sealed class WornPath
 {
@@ -11,7 +11,7 @@ public sealed class WornPath
     public float wear = 1f;
     public PathGround ground = PathGround.Lawn;
     public int seed;
-    public bool steps;
+    public bool steps, stony = true;
 
     public float WearAt(int point) => point < wearAt.Count ? wearAt[point] : wear;
 

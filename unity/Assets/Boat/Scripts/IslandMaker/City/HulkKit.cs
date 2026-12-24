@@ -3,7 +3,7 @@ public static class HulkKit
 {
     public const string Id = "hulks";
 
-    public static readonly KitCity City = new KitCity(Id, "any", "shipgraveyard", "the city of lashed hulks", "letters painted white on a tarred board; the flagship's name carved across her stern",
+    public static readonly KitCity City = HulkStreetKit.Filled(new KitCity(Id, "any", "shipgraveyard", "the city of lashed hulks", "letters painted white on a tarred board; the flagship's name carved across her stern",
         new[]
         {
             new KitType("middling hull", BuildingRole.House, false, 8f, 26f, HulkCityHomes.MiddlingHull, "a longship's hull patched and lashed on two piles, a deckhouse of worn planks along her waist under a tarred roof, a plank from the street to her stern") { floors = 2, berth = "longship" },
@@ -47,7 +47,7 @@ public static class HulkKit
                 "by every hulk's main hatch and amidships on the flagship", "take a handle with both hands while someone takes the other and rock it; a hulk lying low with water at her scuppers is the sign she needs it"),
             KitType.Piece("", "fender bitts", 1.6f, 0.6f, HulkCityPieces.FenderBitts, "two bitts at a hull's edge with a great rope fender hung between them on two lines, where two hulks grind together",
                 "at both ends of every boardwalk and along the flagship's sides", "haul a line with both hands to raise or lower the fender to where the hulls touch, and make it fast on its bitt"),
-        });
+        }));
 
     public static readonly KitHullLines Ship = HulkCityHulls.Ship;
 }

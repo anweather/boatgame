@@ -15,7 +15,7 @@ test.after(() => rmSync(folder, { recursive: true }));
 const x64 = process.arch === 'arm64' ? 'an ARM processor casts a number too large to the nearest whole one, and an x64, the players\' own, to the least: held on the PC and in the cloud' : skip;
 
 test('a thousand steps, the corners of C# and the page\'s rules are .NET\'s to the bit', { skip: x64 }, () => {
-  const net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Rules', 'OwnBodyRun', 'SittingRun'];
+  const net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Taught', 'Rules', 'OwnBodyRun', 'SittingRun'];
   const made = spawnSync('dotnet', ['build', join(here, 'Same'), '-c', 'Release', '-o', join(here, 'build/same'), '-v', 'q', '--nologo'], { encoding: 'utf8' });
   assert.equal(made.status, 0, made.stdout);
   assert.equal(spawnSync('dotnet', [join(here, 'build/same/same.dll'), net]).status, 0);
@@ -33,7 +33,7 @@ test('a thousand steps, the corners of C# and the page\'s rules are .NET\'s to t
 
 test('what it does not know it refuses, by its line, and writes nothing', { skip }, () => {
   const odd = join(folder, 'Odd.cs'), out = join(folder, 'odd.js');
-  writeFileSync(odd, 'public static class Odd\n{\n    public static decimal Far(decimal a) => a * 3m;\n    public static string Kind(object o) => o is string s ? s : typeof(Odd).Name;\n    public static int Many(int[,] a) => a[0, 1];\n    public static T Empty<T>() => default;\n    public static float Both() => Empty<float>() + (Empty<string>() == null ? 1f : 0f);\n    public static int Threads() => LowWork.Threads.Count;\n}\n');
+  writeFileSync(odd, 'public static class Odd\n{\n    public static decimal Far(decimal a) => a * 3m;\n    public static string Kind(object o) => o is string s ? s : typeof(Odd).Name;\n    public static int Many(int[] a) => checked(a[0] * 2);\n    public static T Empty<T>() => default;\n    public static float Both() => Empty<float>() + (Empty<string>() == null ? 1f : 0f);\n    public static int Threads() => LowWork.Threads.Count;\n}\n');
   const told = turns(out, ['Odd'], '--with', odd);
   assert.equal(told.fine, false);
   for (const line of [3, 4, 5, 6, 8]) assert.ok(told.refused.some((r) => r.startsWith(`Odd.cs:${line} `)), told.refused.join('\n'));

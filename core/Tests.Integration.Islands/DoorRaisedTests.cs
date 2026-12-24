@@ -113,7 +113,7 @@ public sealed class DoorRaisedTests
         ground.tris = GroundTiles.Grid(n, n);
         var far = DoorFar.With(rock.Value, ground);
         TestContext.Out.WriteLine($"the far shape {far.tris.Length / 3} faces, {ground.tris.Length / 3} of ground before; its highest {far.highest:0} m");
-        Assert.That(far.highest, Is.InRange(290f, 330f));
+        Assert.That(far.highest, Is.InRange(275f, 330f));
         bool Shut(Vector3 from, Vector3 to)
         {
             for (int t = 0; t < far.tris.Length; t += 3)

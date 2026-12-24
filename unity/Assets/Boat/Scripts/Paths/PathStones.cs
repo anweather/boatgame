@@ -30,7 +30,8 @@ public sealed class PathStones
     static PathStones Laid(PathStones made, IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame)
     {
         foreach (var path in paths)
-            if (path.Area) made.OnArea(path, groundAt, frame);
+            if (!path.stony) continue;
+            else if (path.Area) made.OnArea(path, groundAt, frame);
             else
             {
                 made.Along(path, groundAt, frame);
