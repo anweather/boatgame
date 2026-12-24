@@ -88,7 +88,8 @@ out vec4 colour;
 ${uniforms(paint.rock)}
 void main() {
   shadedBy = normalize(normal_);
-  colour = toned(Frag(Varyings(gl_FragCoord, world_, normal_, wall_, more_.x, more_.y)).rgb);
+  vec4 c = Frag(Varyings(gl_FragCoord, world_, normal_, wall_, more_.x, more_.y));
+  colour = toned(c.rgb);
 }`,
 });
 

@@ -72,11 +72,26 @@ hill in two later runs, so these are rough.
 **Windows**: Microsoft's compiler, run here, reads the slowest shader (the Door's rock) in 3.0 s, about 2.1 on the user's PC; a plain one stands
 in until it is ready. The next took 1.8 s here with other work running, 0.4 alone.
 
+## What only a real card showed
+
+On the owner's PC (RTX 4080, Edge, Direct3D 11) twenty of the twenty-one places ran at 7.6 to 8 ms a frame; **the fall above home drew nothing** and
+took the browser's graphics down. The rule for the page: **what a function that may `discard` gives stands in a variable of its own before it is handed on.**
+`toned(Frag(...).rgb)`, where `Frag` may leave a pixel out and `toned` writes over what it is given, makes Microsoft's compiler lose the value ("invalid
+access of unbound variable"). The mend is one line in `page/homefall.js`; the stream, the sheet and the spray were already written so.
+
+- **The game does not have it:** `FallRock` under `_BED` compiles by Unity's older compiler, the same one, in every keyword set (3.8 s at most here).
+  The game leaves the pixel out by `clip`, and hands nothing to `toned`.
+- **Every shader of every place**, as a computer and as a phone makes it, was linked and drawn with once by Direct3D 11's way and that compiler, with no
+  Windows (`tools/walk-page/windows.mjs`; Wine): about 62 programs, all draw. On the page as it was, the gravel alone fails, with the PC's own words.
+  It says that a shader compiles and draws, not how fast, nor that its picture is right: an NVIDIA driver was not asked.
+- **The slowest are the gorge's two rock shaders**, some 33 to 37 s each here under Wine with four at once; the next is the Evening Door's, 12 s. That may be why
+  the gorge took 10 to 11 s to open on the PC; not looked into, as asked.
+
 ## What was left as it was, and what to know
 
 - The Ash Garden, the Mushroom Wood and the whales' beach are the ones online: their islands have grown in the game, and the ways and eyes set by
   hand no longer fit. The first dawn is not in: what it shows is one of the three cities.
-- Nothing was seen on a real graphics card, and frames a second on a laptop were not measured.
+- Frames a second on a laptop were not measured.
 - The counts in `tools/work` and `tools/crossing` that the lint holds the code to were written as they are after the merges, not worked down.
 - Home and the towns each had a `KitGrain`; home's is `HomeGrain` now. `KitTogether` was not changed, so in Unity plain looks of home's that
   are drawn together may miss their grain: worth a look there.

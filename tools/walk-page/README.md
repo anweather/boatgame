@@ -125,6 +125,15 @@ What the game draws by a shader of its own the page draws by the same one, turne
 (`gorge.test.mjs` fails when one is older than the game's): leaves with a drawn edge, home's fall, its pool and its bed, the ground near the
 eye, the broken rock of the gorge and of the ring round the Evening Door. A picture on SwiftShader does not show what Windows does:
 no `pow`, `sqrt` or `normalize` may be handed what can be under nought (`page/gl.js` guards each by itself), and no loop stands in a loop.
+**What a function that may `discard` gives is kept in a variable first, never handed straight on to `toned`** (`vec4 c = Frag(...); colour = toned(c.rgb);`):
+Microsoft's compiler loses the value ("invalid access of unbound variable") and the browser's graphics die at the first draw, which home's gravel did.
+`windows.mjs` finds such a shader with no Windows: it opens every place, and draws once with each shader by Direct3D 11 and that compiler, under Wine.
+
+```sh
+apt-get install -y wine64 gcc-mingw-w64-x86-64-win32 xvfb libgl1-mesa-dri libglx-mesa0
+node tools/walk-page/windows.mjs                                 # every place of out/ (--out another folder); a shader that drew once is not asked again
+PAGE=<folder> node --test tools/walk-page/windows.test.mjs       # the same as a test: "not run" where Wine or the compiler is not to be had
+```
 
 ```sh
 dotnet build tools/walk-page/Hill -c Release -p:Isles=<this repository> -o <bin>
