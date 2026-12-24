@@ -209,11 +209,13 @@ public sealed class TradeInPlay : MonoBehaviour
         }
     }
 
-    static Loose ParcelHeldBy(LooseThings things, int who)
+    static Loose ParcelBy(LooseThings things, Vector3 at)
     {
+        Loose nearest = null;
+        float within = TalksFrom;
         foreach (var x in things.All)
-            if (x != null && x.IsParcel && x.State == LooseState.Held && x.Who == who) return x;
-        return null;
+            if (x != null && x.IsParcel && (x.transform.position - at).magnitude is var far && far < within) (nearest, within) = (x, far);
+        return nearest;
     }
 
     void ParcelGoes(Ask ask, string deed, Vector3 at)
@@ -319,7 +321,7 @@ public sealed class TradeInPlay : MonoBehaviour
         var things = LooseThings.Instance;
         stands.TryGetValue(deed.place, out var stand);
         var at = deed.act == TradeAct.Coins ? Asks.hoards.Pile(deed.count)?.at ?? transform.position : stand == null ? transform.position : deed.act == TradeAct.Token && stand.board is { } b ? b.Point(TradePlaces.Dish) : stand.stall.Point(TradePlaces.OfferAt(deed.what, stand.trading).coins);
-        var parcel = deed.act == TradeAct.Token ? ParcelHeldBy(things, who) : null;
+        var parcel = deed.act == TradeAct.Token ? ParcelBy(things, at) : null;
         bool noneYet = Asks.jobs == 0;
         var did = TradeRound.Do(Asks, deed, key, now, parcel != null);
         if (!did.done) return;

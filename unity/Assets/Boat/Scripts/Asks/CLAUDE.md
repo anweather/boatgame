@@ -24,7 +24,7 @@
 - **`VillageAsks`** (#1728), one for each village with a board (`CrewAsks.AsksOf(place)`, `villages`; home's is `HomesAsks`, whose `board`, `Hanging`, `Give` and `Unpromised` `CrewAsks` passes on): `Turns(day)` lays the day's
   board within what that village's chest can spare, `Hanging()` its pegs, `Wants`, `Give` and `given` its mat, `Unpromised` what is left for its stall, `ParcelComing`, `ParcelSent`. **A third village is one more of these**, a `Settlement` and an `IStall`; `HungAsk` says what one ask is to a board.
 - **`Parcels`** (#1728): a `carry` ask between two peopled places. The hand that closes on its token holds the parcel (`TradeDone.inHand`); laid on the other village's mat it is given and its token hangs there to be paid, from the
-  sender's chest; laid back on its own mat, or closed on with the parcel in the other hand, it hangs free again; closed on with no parcel it was lost (`OwnUp`): over, no pay, no standing lost. One from a village at a time. Who it is between: `Drawn/ParcelKin`.
+  sender's chest; laid back on its own mat, or closed on with the parcel within 6 m, in anybody's hand, it hangs free again; closed on with no parcel it was lost (`OwnUp`): over, no pay, no standing lost. One from a village at a time. Who it is between: `Drawn/ParcelKin`.
 - **`CrewAsks`**, one a crew, on the host: `Advance(world)` (true when anything changed), `board` and `Hanging()`,
   `Take(ask, player, now)`, `GiveUp(ask)`, `Tell(deed)` (how many of the thing it took: the rest just lies there),
   `Collect(ask, player)` (the coins paid, -1 if it pays nothing), `Purse(player)`, `TakerOf`, `Find(id)`, `Tokens(now)`, `Coins`
