@@ -93,93 +93,93 @@ public static class HouseForms
 
     public static int FrontAlong(CityWork w, CityStreet s, int side, BuildingType type, float depth, int most, float from, float to = float.MaxValue)
     {
-        var forms = type.forms;
-        int laid = Laid(forms);
-        var pts = s.way.points;
-        float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap, length = Mathf.Min(s.way.Length, to), narrowest = float.MaxValue;
-        foreach (var f in forms) narrowest = Mathf.Min(narrowest, f.width);
+        float length = Mathf.Min(s.way.Length, to), narrowest = float.MaxValue;
+        foreach (var f in type.forms) narrowest = Mathf.Min(narrowest, f.width);
         if (!w.formed.TryGetValue(s, out var mine)) w.formed[s] = mine = new List<CityPlot>();
-        Vector2 At(float t, out Vector2 dir)
-        {
-            float walked = 0f;
-            dir = Vector2.up;
-            for (int k = 1; k < pts.Count; k++)
-            {
-                var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
-                var b = new Vector2(pts[k].x, pts[k].z);
-                float len = (b - a).magnitude;
-                if (len < 1e-3f) continue;
-                dir = (b - a) / len;
-                if (walked + len >= t) return a + dir * (t - walked);
-                walked += len;
-            }
-            return new Vector2(pts[pts.Count - 1].x, pts[pts.Count - 1].z);
-        }
         int placed = 0;
         float edge = from;
         for (int guard = 0; guard < 4096 && placed < most && edge + narrowest <= length; guard++)
         {
             mine.RemoveAll(p => !w.Placed(p));
-            var counts = new int[forms.Length];
-            foreach (var p in mine) counts[p.form]++;
-            var start = At(edge, out _);
-            int key = Key(start);
-            CityPlot put = null;
-            float deepestRefused = 0f;
-            var picks = Picks(forms, w.seed, key);
-            for (int k = 0; k < laid && put == null; k++)
-            {
-                int pick = picks[k], form = pick / Hands;
-                bool mirrored = pick % Hands == 1;
-                var f = forms[form];
-                if (edge + f.width > length || counts[form] + 1 > MostOfOne(mine.Count + 1)) continue;
-                var c = At(edge + f.width * 0.5f, out var dir);
-                var normal = new Vector2(-dir.y, dir.x) * side;
-                bool mixRefused = false;
-                foreach (float d in new[] { depth, Mathf.Min(depth, Mathf.Max(f.depth + CityPlans.PlotGap, depth * 0.6f)) })
-                {
-                    if (d < f.depth) continue;
-                    var plot = new CityPlot { type = type, at = c + normal * (half + d * 0.5f), front = -normal, width = f.width, depth = d, form = form, mirrored = mirrored };
-                    if (LikeOneBeside(w.plan.plots, plot))
-                    {
-                        mixRefused = true;
-                        continue;
-                    }
-                    put = w.Put(type, plot.at, plot.front, plot.width, plot.depth);
-                    if (put == null) continue;
-                    put.form = form;
-                    put.mirrored = mirrored;
-                    put.street = s;
-                    put.side = side;
-                    put.fallback = f.depth < deepestRefused;
-                    break;
-                }
-                if (put == null && !mixRefused) deepestRefused = Mathf.Max(deepestRefused, f.depth);
-            }
+            var put = FrontAt(w, s, side, type, depth, edge, length, mine);
             if (put == null)
             {
                 edge += narrowest * 0.5f;
                 continue;
             }
+            edge += put.width + CityPlans.PlotGap;
             if (put.fallback)
             {
                 CityOpen.Keep(w, put);
-                edge += put.width + CityPlans.PlotGap;
                 continue;
             }
             mine.Add(put);
             placed++;
-            edge += put.width + CityPlans.PlotGap;
         }
         return placed;
+    }
+
+    static CityPlot FrontAt(CityWork w, CityStreet s, int side, BuildingType type, float depth, float edge, float length, List<CityPlot> mine)
+    {
+        var forms = type.forms;
+        int laid = Laid(forms);
+        float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap, deepestRefused = 0f;
+        var picks = Picks(forms, w.seed, Key(At(s.way.points, edge, out _)));
+        for (int k = 0; k < laid; k++)
+        {
+            int form = picks[k] / Hands;
+            bool mirrored = picks[k] % Hands == 1;
+            var f = forms[form];
+            if (edge + f.width > length || mine.FindAll(p => p.form == form).Count + 1 > MostOfOne(mine.Count + 1)) continue;
+            var c = At(s.way.points, edge + f.width * 0.5f, out var dir);
+            var normal = new Vector2(-dir.y, dir.x) * side;
+            bool mixRefused = false;
+            foreach (float d in new[] { depth, Mathf.Min(depth, Mathf.Max(f.depth + CityPlans.PlotGap, depth * 0.6f)) })
+            {
+                if (d < f.depth) continue;
+                var plot = new CityPlot { type = type, at = c + normal * (half + d * 0.5f), front = -normal, width = f.width, depth = d, form = form, mirrored = mirrored };
+                if (LikeOneBeside(w.plan.plots, plot))
+                {
+                    mixRefused = true;
+                    continue;
+                }
+                var put = w.Put(type, plot.at, plot.front, plot.width, plot.depth);
+                if (put == null) continue;
+                put.form = form;
+                put.mirrored = mirrored;
+                put.street = s;
+                put.side = side;
+                put.fallback = f.depth < deepestRefused;
+                return put;
+            }
+            if (!mixRefused) deepestRefused = Mathf.Max(deepestRefused, f.depth);
+        }
+        return null;
+    }
+
+    static Vector2 At(List<Vector3> pts, float t, out Vector2 dir)
+    {
+        float walked = 0f;
+        dir = Vector2.up;
+        for (int k = 1; k < pts.Count; k++)
+        {
+            var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
+            var b = new Vector2(pts[k].x, pts[k].z);
+            float len = (b - a).magnitude;
+            if (len < 1e-3f) continue;
+            dir = (b - a) / len;
+            if (walked + len >= t) return a + dir * (t - walked);
+            walked += len;
+        }
+        return new Vector2(pts[pts.Count - 1].x, pts[pts.Count - 1].z);
     }
 
     public static List<CityPlot> Elsewhere(CityWork w, CityStreet near, BuildingType house, int want)
     {
         var laid = new List<CityPlot>();
-        var at = CityLayouts.Mid(near);
+        var at = CityLines.Mid(near);
         var order = w.plan.streets.FindAll(s => s != near && s.kind != CityStreetKind.Bridge && w.serves(s));
-        order.Sort((a, b) => (CityLayouts.Mid(a) - at).sqrMagnitude.CompareTo((CityLayouts.Mid(b) - at).sqrMagnitude));
+        order.Sort((a, b) => (CityLines.Mid(a) - at).sqrMagnitude.CompareTo((CityLines.Mid(b) - at).sqrMagnitude));
         for (int k = 0; k < Mathf.Min(order.Count, ElsewhereStreets) && laid.Count < want; k++)
             foreach (int side in new[] { 1, -1 })
             {

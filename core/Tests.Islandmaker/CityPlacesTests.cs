@@ -1,4 +1,4 @@
-// Where a city's main roads meet (C97, the user: "how do main roads join together and why"; and, seeing its pictures, "fix the cause"): on Rik, Mawas and the other bone cities every meeting of three or more major-road arms is the market or a named place with its use, each place as wide as its roads ask (twice the widest half, and out to where two arms under 60 degrees part, to its most), the market's mouth a place where two of its arms part past its edge, and no house or open plot in a place; no two arms of a meeting off the market part under ForkLeast (the works spurs, the road joins, the road to the great building and the road out run to a place or meet a road near square, so no slanted fork is made) and no place is over CityPlaces.MostRadius round; a bone city with two wells or more makes the one nearest its sacred ground a shrine.
+// Where a city's main roads meet (C97, the user: "how do main roads join together and why"; and, seeing its pictures, "fix the cause"): on Rik, Mawas and the other bone cities every meeting of three or more major-road arms is the market or a named place with its use, each place as wide as its roads ask (twice the widest half, and out to where two arms under 60 degrees part, to its most), the market's mouth a place where two of its arms part past its edge, and no house or open plot in a place; no two arms of a meeting off the market part under ForkLeast (the works spurs, the road joins, the road to the great building and the road out run to a place or meet a road near square, so no slanted fork is made) and no place is over CityMeetings.MostRadius round; a bone city with two wells or more makes the one nearest its sacred ground a shrine.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -20,7 +20,7 @@ public class CityPlacesTests
     public void EveryMeetingOfMainRoadsIsTheMarketOrANamedPlaceWithItsUse([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
-        var meetings = CityPlaces.Find(plan);
+        var meetings = CityMeetings.Find(plan);
         TestContext.Out?.WriteLine($"seed {city.seed}: {meetings.Count} meetings, {string.Join(", ", meetings.Select(m => $"{m.degrees:0}"))} degrees");
         foreach (var m in meetings)
         {
@@ -35,7 +35,7 @@ public class CityPlacesTests
     public void EveryPlaceIsAsWideAsItsRoadsAsk([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
-        foreach (var m in CityPlaces.Find(plan))
+        foreach (var m in CityMeetings.Find(plan))
         {
             if (m.atMarket)
             {
@@ -44,7 +44,7 @@ public class CityPlacesTests
                     var a = m.arms[k];
                     var b = m.arms[(k + 1) % m.arms.Count];
                     float gap = Mathf.Repeat(b.bearing - a.bearing, 360f);
-                    if (gap >= CityPlaces.SquareLeast) continue;
+                    if (gap >= CityMeetings.SquareLeast) continue;
                     float parted = (a.street.way.halfWidth + b.street.way.halfWidth) / (2f * Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad));
                     if (parted <= plan.marketRadius) continue;
                     float mid = a.bearing + gap * 0.5f;
@@ -53,8 +53,8 @@ public class CityPlacesTests
                 }
                 continue;
             }
-            Assert.GreaterOrEqual(m.place.radius + 0.01f, Mathf.Min(CityPlaces.RadiusFor(m), 2f * m.NarrowestHalves), $"seed {city.seed}: {m.place.name}");
-            if (m.place.radius + 0.01f < CityPlaces.RadiusFor(m)) TestContext.Out?.WriteLine($"seed {city.seed}: {m.place.name} {m.place.radius:0.0} m of {CityPlaces.RadiusFor(m):0.0} asked, shrunk for a building");
+            Assert.GreaterOrEqual(m.place.radius + 0.01f, Mathf.Min(CityMeetings.RadiusFor(m), 2f * m.NarrowestHalves), $"seed {city.seed}: {m.place.name}");
+            if (m.place.radius + 0.01f < CityMeetings.RadiusFor(m)) TestContext.Out?.WriteLine($"seed {city.seed}: {m.place.name} {m.place.radius:0.0} m of {CityMeetings.RadiusFor(m):0.0} asked, shrunk for a building");
         }
     }
 
@@ -71,10 +71,10 @@ public class CityPlacesTests
     public void NoMeetingOffTheMarketIsASharpForkAndNoPlaceIsOverItsMost([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
-        foreach (var m in CityPlaces.Find(plan))
+        foreach (var m in CityMeetings.Find(plan))
             if (!m.atMarket) Assert.GreaterOrEqual(m.degrees, ForkLeast, $"seed {city.seed}: the meeting at {m.at - plan.market} ({string.Join(", ", m.arms.Select(a => a.street.name))}) forks at {m.degrees:0} degrees");
         foreach (var place in plan.areas.Where(CityPlaces.IsPlace))
-            Assert.LessOrEqual(place.radius, CityPlaces.MostRadius + 0.01f, $"seed {city.seed}: {place.name}");
+            Assert.LessOrEqual(place.radius, CityMeetings.MostRadius + 0.01f, $"seed {city.seed}: {place.name}");
     }
 
     [Test]

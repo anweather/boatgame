@@ -1,6 +1,6 @@
 # The chalk city: its plan
 
-Describes: `CityLayouts.Chalk` (the `StreetAndPlots` layout) and the rules every plan keeps in `CityLayouts.cs`
+Describes: `CityPatterns.Chalk` (the `StreetAndPlots` layout) and the rules every plan keeps in `CityLayouts.cs`
 (`MajorHalf`, `PlotFront`, `PlotDeep`, `CrossEvery`, the zoning numbers, and C32's filling out: `Infill`,
 `SideStreets`, `Ensure`, the works spurs), `CityPlan.cs`, the chalk theme in `CityThemes.cs` (its building types, each
 with its kit recipe, and `chalk.leastFront`), the `city 1 3` tool's run for Rik, the `towns 1 chalk` tool, and the
@@ -163,7 +163,7 @@ spur (a major road from the major roads to a works lying off them) joins them.
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Rik's streets are one network; before C35 it was 5 pieces of streets that no street joined to the rest (25 homes on them). The plan joins any piece left apart to the rest by a
@@ -225,7 +225,7 @@ city's a bank and ditch with its name over each major road's gate (below).
 
 ## Its bank and ditch (C52)
 
-The bank (`CityWalls.Chalk`, proposed in `architecture.md`) runs round the city's built ground on its land side only,
+The bank (`CityWallStyles.Chalk`, proposed in `architecture.md`) runs round the city's built ground on its land side only,
 from shore to shore: 4 m clear of every plot, 10 m or more off the water, never along the quay, the yard or a beach,
 moved out to a ridge's crest or a cliff within 20 m. A gate where a road leaves. At Rik (seed 1): 2,346 m in one run
 from the south-west shore round to the east, 4 gates (its major road's 12.3 m, and three island paths), 0 m within

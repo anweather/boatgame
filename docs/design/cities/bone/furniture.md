@@ -2,7 +2,7 @@
 
 Describes: the furniture recipes in `City/BoneKit.cs` (the second list in `BoneKit.City`: each piece's kind, size, the
 kit's line, where one sits or lies (`KitRest`), and for its own pieces where they stand and what hands do there), as
-task C33 redesigned them; the likeness audit (`furniture` tool); the street furniture `CityLayouts.Furnish` lays
+task C33 redesigned them; the likeness audit (`furniture` tool); the street furniture `CityFurnishing.Furnish` lays
 (`plan.furniture`, counted for seed 13 by `city 13 bone`), and the signs (`CitySign`, and the kit's lettering line).
 Why each piece has its shape is proposed for the owner.
 

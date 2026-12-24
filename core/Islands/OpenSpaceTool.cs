@@ -34,8 +34,8 @@ public static class OpenSpaceTool
     {
         var net = new CityNetwork(plan);
         var few = net.DoorRatios();
-        var many = net.DoorRatios(CityNetwork.Pairs * 10);
-        return $"{CityNetwork.Middle(few):0.00}, {CityNetwork.Share(few, 1.5f):P0} within 1.5; {CityNetwork.Middle(many):0.00}, {CityNetwork.Share(many, 1.5f):P0}";
+        var many = net.DoorRatios(CityWalks.Pairs * 10);
+        return $"{CityWalks.Middle(few):0.00}, {CityWalks.Share(few, 1.5f):P0} within 1.5; {CityWalks.Middle(many):0.00}, {CityWalks.Share(many, 1.5f):P0}";
     }
 
     public static int Things()

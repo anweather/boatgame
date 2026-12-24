@@ -1,4 +1,4 @@
-// Where in the world a hand-shaped island could stand, the same place in every world (#1625): on the side of home its first sight asks for (the dawn behind the Door, the dawn on the Sail, the Sisters open to the south), a voyage away, over the horizon from home, and clear of every island and sea lane of the seeds tried, by the fjord island's own clearing (FjordIsland.Clearance).
+// Where in the world a hand-shaped island could stand, the same place in every world (#1625): on the side of home its first sight asks for (the dawn behind the Door, the dawn on the Sail, the Sisters open to the south), a voyage away, over the horizon from home, and clear of every island and sea lane of the seeds tried, by the fjord island's own clearing (FjordSurvey.Clearance).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -43,7 +43,7 @@ public static class Placed
                 int crowded = 0;
                 foreach (var (placed, lanes, planned) in all)
                 {
-                    float c = FjordIsland.Clearance(placed, lanes, planned, at, Reach, out _);
+                    float c = FjordSurvey.Clearance(placed, lanes, planned, at, Reach, out _);
                     clear = Mathf.Min(clear, c);
                     if (c < 0f) crowded++;
                 }

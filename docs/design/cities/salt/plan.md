@@ -1,6 +1,6 @@
 # The white grid: its plan
 
-Describes: `CityLayouts.Grid` and the plot placing for `CityLayout.DikesAndPans` in `CityLayouts.cs` (`GridEvery` 30 m,
+Describes: `CityPatterns.Grid` and the plot placing for `CityLayout.DikesAndPans` in `CityLayouts.cs` (`GridEvery` 30 m,
 `MajorHalf` 6, `MinorHalf` 4, `LaneHalf` 2, `InnFromQuay` 160 m, `MarketFromQuay` 100 m, `MostGridLines` 40),
 `CityPlan.cs` (`CityPlans.Across` 600 m), `salt.plan` and the theme's building types with their kit recipes in
 `CityThemes.cs`, C32's filling out (`GridHouses`, `Ensure`, the works spurs), the `city 9 grid` tool and its picture
@@ -52,7 +52,7 @@ On ground so flat, the grades never bind: every dike is level or nearly.
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Nineduk's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a

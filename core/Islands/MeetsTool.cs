@@ -1,4 +1,4 @@
-// The island tool's `meets [seed:which ...] [--png <folder> <tag>] [--at x,y ...] [--across m] [--whole]` (C97): lays each city and prints where its main roads meet (CityPlaces.Find): each meeting's place from the market, its arms and their bearings, the narrowest angle between two arms, whether a place holds it (the market or a named place, and its use), and the road left on the ground within AreaReach of it (a street's ribbon or a small square of the streets' own surface, not on the market or a place); then every place and its size, the wall's gates, the houses and poor houses, the spurs (and those laid to a road's nearest point), what is absent and the furniture in the places; with --png a picture 100 m across (or --across) round each meeting (or each --at, from the market), or with --whole the city 100 m past its radius round the market at a metre a pixel, the streets by rank, the small squares cyan, the market and the places orange, the furniture white.
+// The island tool's `meets [seed:which ...] [--png <folder> <tag>] [--at x,y ...] [--across m] [--whole]` (C97): lays each city and prints where its main roads meet (CityMeetings.Find): each meeting's place from the market, its arms and their bearings, the narrowest angle between two arms, whether a place holds it (the market or a named place, and its use), and the road left on the ground within AreaReach of it (a street's ribbon or a small square of the streets' own surface, not on the market or a place); then every place and its size, the wall's gates, the houses and poor houses, the spurs (and those laid to a road's nearest point), what is absent and the furniture in the places; with --png a picture 100 m across (or --across) round each meeting (or each --at, from the market), or with --whole the city 100 m past its radius round the market at a metre a pixel, the streets by rank, the small squares cyan, the market and the places orange, the furniture white.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -32,8 +32,8 @@ public static class MeetsTool
             var (_, shape, sites, _) = CityTool.Settled(seed, which);
             var plan = sites.city;
             if (plan == null) { Console.WriteLine($"seed {seed} has no {which} city"); continue; }
-            var meetings = CityPlaces.Find(plan);
-            Console.WriteLine($"## {plan.name} ({plan.theme.id}, seed {seed}; places from its market at {plan.market.x:0}, {plan.market.y:0}): {CityPlaces.Majors(plan).Count} major roads, {CityPlaces.Majors(plan).Sum(s => s.Length):0} m, {plan.plots.Count} plots, {plan.plots.Count(PlotsTool.Housing)} homes");
+            var meetings = CityMeetings.Find(plan);
+            Console.WriteLine($"## {plan.name} ({plan.theme.id}, seed {seed}; places from its market at {plan.market.x:0}, {plan.market.y:0}): {CityMeetings.Majors(plan).Count} major roads, {CityMeetings.Majors(plan).Sum(s => s.Length):0} m, {plan.plots.Count} plots, {plan.plots.Count(PlotsTool.Housing)} homes");
             if (plan.places != null) { Console.WriteLine($"laid: {plan.places}"); foreach (var l in plan.places.lines) Console.WriteLine($"  place: {l}"); }
             int n = 0, placed = 0, sharp = 0;
             float sharpArea = 0f, allArea = 0f;
@@ -44,11 +44,11 @@ public static class MeetsTool
                 if (isPlace) placed++;
                 float area = WedgeArea(plan, m);
                 allArea += area;
-                if (m.degrees < CityPlaces.SquareLeast) { sharp++; sharpArea += area; }
+                if (m.degrees < CityMeetings.SquareLeast) { sharp++; sharpArea += area; }
                 string what = m.atMarket ? "the market" : m.place != null ? $"{m.place.name} ({m.place.use}, {m.place.radius:0.0} m)" : "no place";
-                Console.WriteLine($"  {n}. at {m.at.x - plan.market.x:0},{m.at.y - plan.market.y:0}: {m.arms.Count} arms ({string.Join(", ", m.arms.Select(a => $"{a.street.name ?? a.street.kind.ToString()} {Mathf.Repeat(a.bearing, 360f):0}"))}), narrowest {m.degrees:0} degrees, {what}; road in its wedges under {CityPlaces.SquareLeast:0} degrees not on a place {area:0} m2");
+                Console.WriteLine($"  {n}. at {m.at.x - plan.market.x:0},{m.at.y - plan.market.y:0}: {m.arms.Count} arms ({string.Join(", ", m.arms.Select(a => $"{a.street.name ?? a.street.kind.ToString()} {Mathf.Repeat(a.bearing, 360f):0}"))}), narrowest {m.degrees:0} degrees, {what}; road in its wedges under {CityMeetings.SquareLeast:0} degrees not on a place {area:0} m2");
             }
-            Console.WriteLine($"meetings {n}, a place {placed}, under {CityPlaces.SquareLeast:0} degrees {sharp}; road in their wedges under {CityPlaces.SquareLeast:0} degrees (between two arms, out to where their edges part) not on a place or the market: {sharpArea:0} m2");
+            Console.WriteLine($"meetings {n}, a place {placed}, under {CityMeetings.SquareLeast:0} degrees {sharp}; road in their wedges under {CityMeetings.SquareLeast:0} degrees (between two arms, out to where their edges part) not on a place or the market: {sharpArea:0} m2");
             Console.WriteLine($"angles: {string.Join(" ", meetings.Select(m => $"{m.degrees:0}"))}");
             var places = plan.areas.Where(CityPlaces.IsPlace).ToList();
             if (plan.wall != null) Console.WriteLine($"gates {plan.wall.gates.Count}: {string.Join("; ", plan.wall.gates.Select(g => $"at {g.at.x - plan.market.x:0},{g.at.y - plan.market.y:0} {string.Join("/", g.streets.Select(s => $"{s.name ?? s.kind.ToString()} {s.rank}"))}"))}");
@@ -85,7 +85,7 @@ public static class MeetsTool
 
     static List<CityStreet> Near(CityPlan plan, Vector2 at, float reach) => plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && s.way.points.Count > 1 && s.way.Nearest(at, out _) <= reach + s.way.halfWidth);
 
-    public static float WedgeArea(CityPlan plan, CityPlaces.Meeting m)
+    public static float WedgeArea(CityPlan plan, CityMeetings.Meeting m)
     {
         float area = 0f;
         for (int k = 0; k < m.arms.Count; k++)
@@ -93,7 +93,7 @@ public static class MeetsTool
             var a = m.arms[k];
             var b = m.arms[(k + 1) % m.arms.Count];
             float gap = Mathf.Repeat(b.bearing - a.bearing, 360f);
-            if (gap >= CityPlaces.SquareLeast) continue;
+            if (gap >= CityMeetings.SquareLeast) continue;
             float reach = (a.street.way.halfWidth + b.street.way.halfWidth) / (2f * Mathf.Max(0.05f, Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad)));
             var near = Near(plan, m.at, reach);
             for (float y = -reach; y <= reach; y += Sample)

@@ -1,7 +1,7 @@
 # The stilt city: its voice
 
 Describes: nothing in the code yet; all of it is proposed for the owner, for dialogue later. Its roots are in the code's
-city: the lamps doubled in still channels (the theme's `silhouette`), the rings and spokes (`CityLayouts.Stilts`), the
+city: the lamps doubled in still channels (the theme's `silhouette`), the rings and spokes (`CityPatterns.Stilts`), the
 heron (`mark`), the saltwater crocodile and its sign (`Natures.cs`). The same as data: [voice.json](voice.json).
 
 ## The rhythm

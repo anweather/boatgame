@@ -302,69 +302,75 @@ public static class CityYard
     public static int DoorQuays(IslandShape shape, CityPlan plan)
     {
         if (CityShore.Floats(plan)) return 0;
-        bool boards = CityShore.Boards(plan);
-        float top = CityPlans.Freeboard;
         int laid = 0;
         foreach (var p in plan.plots.ToArray())
         {
             if (!OverWater(shape, plan, p)) continue;
             var door = Head(p);
-            CityStreet street = null;
-            var to = door + p.front * (DoorStep * 2f);
-            float most = float.MaxValue;
-            foreach (var s in plan.streets)
-            {
-                if (s.kind == CityStreetKind.Bridge) continue;
-                for (int k = 1; k < s.way.points.Count; k++)
-                {
-                    var a = new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z);
-                    var b = new Vector2(s.way.points[k].x, s.way.points[k].z);
-                    var ab = b - a;
-                    float t = Mathf.Clamp01(Vector2.Dot(door - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
-                    var q = a + ab * t;
-                    float d = (q - door).magnitude - s.way.halfWidth;
-                    if (d < most)
-                    {
-                        most = d;
-                        street = s;
-                        to = q;
-                    }
-                }
-            }
+            var street = NearestStreet(plan, door, out var to);
             if (street == null) continue;
             if ((to - door).magnitude < DoorStep * 2f) to = door + p.front * (DoorStep * 2f);
-            float half = Mathf.Min(p.BuildingWidth * 0.5f, DoorHalf), length = (to - door).magnitude;
-            var dir = (to - door) / length;
-            var side = new Vector2(dir.y, -dir.x);
-            var e = new CityEdge { street = street, door = true, from = 0f, to = length, top = top, half = half };
-            int deep = 0, n = Mathf.Max(1, Mathf.CeilToInt(length / CityPlans.Cell));
-            float lastMooring = float.NegativeInfinity;
-            for (int i = 0; i <= n; i++)
-            {
-                float along = length * i / n;
-                var at = door + dir * along;
-                e.line.Add(at);
-                e.alongs.Add(along);
-                e.heights.Add(top);
-                float hl = shape.Height(at - side * (half + 1.5f)), hr = shape.Height(at + side * (half + 1.5f));
-                var sea = hl < hr ? -side : side;
-                if (Mathf.Min(hl, hr) < 0f) e.edge.Add(at + sea * half);
-                if (Mathf.Min(hl, hr) > -CityPlans.BerthDepth) continue;
-                deep++;
-                if (along - lastMooring < CityShore.MooringEvery) continue;
-                e.moorings.Add(at + sea * (half + 1f));
-                lastMooring = along;
-            }
-            e.kind = boards ? CityEdgeKind.Boardwalk : deep > 0 && deep * 2 >= n + 1 ? CityEdgeKind.Quay : CityEdgeKind.Embankment;
-            if (e.kind != CityEdgeKind.Quay) e.moorings.Clear();
+            var e = DoorQuay(shape, plan, street, door, to, Mathf.Min(p.BuildingWidth * 0.5f, DoorHalf));
             plan.waterfront.Add(e);
             laid++;
-            if (boards) continue;
-            var fill = new Embankment { half = half + CityShore.FillPad, face = e.kind == CityEdgeKind.Quay ? Embankment.WalledFace : Embankment.BankedFace };
-            foreach (var q in e.line) fill.path.Add(new Vector3(q.x, top, q.y));
+            if (e.kind == CityEdgeKind.Boardwalk) continue;
+            var fill = new Embankment { half = e.half + CityShore.FillPad, face = e.kind == CityEdgeKind.Quay ? Embankment.WalledFace : Embankment.BankedFace };
+            foreach (var q in e.line) fill.path.Add(new Vector3(q.x, e.top, q.y));
             shape.banks.Add(fill);
         }
         return laid;
+    }
+
+    static CityStreet NearestStreet(CityPlan plan, Vector2 door, out Vector2 to)
+    {
+        CityStreet street = null;
+        to = door;
+        float most = float.MaxValue;
+        foreach (var s in plan.streets)
+        {
+            if (s.kind == CityStreetKind.Bridge) continue;
+            for (int k = 1; k < s.way.points.Count; k++)
+            {
+                var a = new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z);
+                var ab = new Vector2(s.way.points[k].x, s.way.points[k].z) - a;
+                var q = a + ab * Mathf.Clamp01(Vector2.Dot(door - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+                float d = (q - door).magnitude - s.way.halfWidth;
+                if (d >= most) continue;
+                most = d;
+                street = s;
+                to = q;
+            }
+        }
+        return street;
+    }
+
+    static CityEdge DoorQuay(IslandShape shape, CityPlan plan, CityStreet street, Vector2 door, Vector2 to, float half)
+    {
+        float length = (to - door).magnitude;
+        var dir = (to - door) / length;
+        var side = new Vector2(dir.y, -dir.x);
+        var e = new CityEdge { street = street, door = true, from = 0f, to = length, top = CityPlans.Freeboard, half = half };
+        int deep = 0, n = Mathf.Max(1, Mathf.CeilToInt(length / CityPlans.Cell));
+        float lastMooring = float.NegativeInfinity;
+        for (int i = 0; i <= n; i++)
+        {
+            float along = length * i / n;
+            var at = door + dir * along;
+            e.line.Add(at);
+            e.alongs.Add(along);
+            e.heights.Add(e.top);
+            float hl = shape.Height(at - side * (half + 1.5f)), hr = shape.Height(at + side * (half + 1.5f));
+            var sea = hl < hr ? -side : side;
+            if (Mathf.Min(hl, hr) < 0f) e.edge.Add(at + sea * half);
+            if (Mathf.Min(hl, hr) > -CityPlans.BerthDepth) continue;
+            deep++;
+            if (along - lastMooring < CityShore.MooringEvery) continue;
+            e.moorings.Add(at + sea * (half + 1f));
+            lastMooring = along;
+        }
+        e.kind = CityShore.Boards(plan) ? CityEdgeKind.Boardwalk : deep > 0 && deep * 2 >= n + 1 ? CityEdgeKind.Quay : CityEdgeKind.Embankment;
+        if (e.kind != CityEdgeKind.Quay) e.moorings.Clear();
+        return e;
     }
 
     public static List<CityPlot> DoorsOverWater(IslandShape shape, CityPlan plan)

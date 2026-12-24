@@ -10,7 +10,7 @@ public static class WorkTool
     {
         var net = new CityNetwork(plan);
         var doors = plan.plots.Where(p => p.type.zone == CityZone.Dwelling).ToList();
-        int n = doors.Count, sources = (int)Math.Ceiling(Math.Sqrt(CityNetwork.Pairs));
+        int n = doors.Count, sources = (int)Math.Ceiling(Math.Sqrt(CityWalks.Pairs));
         var all = net.DoorRatios();
         for (int i = 0; i < sources; i++)
         {
@@ -56,7 +56,7 @@ public static class WorkTool
                     Console.WriteLine($"  workshop {x.width:0.0} x {x.depth:0.0} at {x.at}: nearest workshop {plan.plots.Where(y => y.type.workshop && y != x).Select(y => (y.at - x.at).magnitude).DefaultIfEmpty(999f).Min():0.0} m, nearest plot {plan.plots.Where(y => y != x).Select(y => (y.at - x.at).magnitude).Min():0.0} m ({plan.plots.Where(y => y != x).OrderBy(y => (y.at - x.at).magnitude).First().type.name})");
             var ratios = new CityNetwork(plan).DoorRatios();
             if (Environment.GetEnvironmentVariable("CITY_DOORS") == "1") Sources(plan);
-            Console.WriteLine($"| {plan.name} (seed {seeds[k]}) | {plan.theme.id} | {corners} | {places} | {landings} | {shops} | {door} of {grown} ({100f * door / Math.Max(1, grown):0}%) | {sum / Math.Max(1, f.people.Count):0.00} ({most:0.00}) | {CityNetwork.Middle(ratios):0.000} |");
+            Console.WriteLine($"| {plan.name} (seed {seeds[k]}) | {plan.theme.id} | {corners} | {places} | {landings} | {shops} | {door} of {grown} ({100f * door / Math.Max(1, grown):0}%) | {sum / Math.Max(1, f.people.Count):0.00} ({most:0.00}) | {CityWalks.Middle(ratios):0.000} |");
         }
     }
 }

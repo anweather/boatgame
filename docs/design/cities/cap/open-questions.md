@@ -9,7 +9,7 @@ not have are here as proposals, not in the other files as if they existed. Read 
 Recommended: yes, as a few rings a world that are fixed by the seed and the world's clock: each ring has a day it rises
 (seeded), and at dawn of that day it stands where it did not the dusk before; the ring keepers (and the town's talk at the
 quay) know the day before, so it is foretold, never a surprise. Nothing in the code grows caps over time today: the plan's
-caps (`CityLayouts.Caps`, up to 60 on a 52 m grid) are fixed by the seed, and "rings of caps that were not there yesterday"
+caps (`CityPatterns.Caps`, up to 60 on a 52 m grid) are fixed by the seed, and "rings of caps that were not there yesterday"
 is the walking cap's tell in `Natures.cs` and the theme's `onlyHere`. Fixed and foretold keeps the rule of almost no chance
 (D2, D23).
 
