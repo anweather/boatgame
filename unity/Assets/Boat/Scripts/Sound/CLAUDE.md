@@ -122,6 +122,10 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
 The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
+**The animals people keep (#99):** free recordings, a file a take (`Resources/BeastSound`, public domain or CC0, credits beside them; 0.3 MB), listed in `BeastTakes`, read ahead in the
+background by `BeastClips` and played by `AskedSounds` when asked for by name (`BeastSounds`, the city's); until a take is read, `YardRecipes`' sums for the crow, the
+hens and the bark. The dog's claws, tail, scratching, sigh and sleep and the pig's sleep are always `YardRecipes`. Cut by `python3 tools/sound/beasts.py fetch|make <folder>` from
+`docs/research/sound/beasts/beasts.json`. Before taking from a new place read its robots.txt and terms; one that refuses programs (freesound) is left alone: `docs/research/sound/beasts/README.md`. Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
 
 **The whole mix, `-ears` (#1436; off by default, with `-all-new` on; the user's ear decides):** one switch over all of it: it
 turns `-sound-2` and `-sound-3` on (`NewSounds`) and then

@@ -244,7 +244,7 @@
 - **Amended (the user, 2026-12-23, #1706): ordinary storms come over home now and then.** This ends B55's word that none does. Every few
   evenings one of the fronts the weather already sends brings one: signs from twenty minutes before, six to eight minutes over the village
   between 17:30 and 21:30, never two evenings running, no house lost. It costs what was left lying low on the beach. The great storm that
-  ruins the village stays apart from its first sign (`StormsAtHome`, `docs/weather-and-storms.md` in `unity/`).
+  ruins the village stays apart from its first sign (`StormsAtHome`, `unity/docs/weather-and-storms.md`).
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

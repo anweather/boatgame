@@ -51,7 +51,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   sum was given) over `RockKept` (reading and writing them, 200 MB at most): the broken rock, the grown home's ground, palms and shares
   (`HomePlanted`), an island's planting (`IslandPlanting.Kept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
   written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
-  that is not code: add it to its print. Numbers and proof: `dotnet run --project core/Islands -c Release -- start-cost home kept <folder>`,
+  that is not code: add it to its print. **With a build:** the first start of a new version makes them all, so ship them: start the build itself once with
+  the switches its players get, wait half a minute after the islands stand, and put what is then in `IslandCache/rock` into the build's own
+  `StreamingAssets/IslandCache` (`RockKept.Shipped`); each platform's build its own, for the code's print differs. **Mono is what the game runs on:** time with it too
+  (`dotnet publish core/Islands -c Release -r linux-x64 --self-contained -p:UseMonoRuntime=true -o core/Islands/bin/mono`), it is two to four times slower. Numbers and proof: `dotnet run --project core/Islands -c Release -- start-cost home kept <folder>`,
   `core/Tests.Integration.Islands/StartsQuicklyTests` (every stone where it was; memory, blocks and time within a tenth).
 - **No stone in the air** (#1660): `RockHold` (which cubes of a box are held: rock all the way down, or the heart of the mass; what juts out is
   followed from its tip and breaks where the section can no longer carry it), `CliffHold` (that asked of an island a tile at a time, one a fineness,
@@ -206,6 +209,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   on to the stream), `HomeGardens` (the taro, the tall breadfruit), `HomePlanted` (how much of each of the six places a spot is, what
   nothing is laid on, which palms stay, the far crowns), `PlantRulesHome`; worked out from the plan alone (`Ready`), so any thread or
   order gives the same. Tests `core/Tests.Landplan/HomeWalkTests`, `core/Tests.Integration.Islands/HomePlantedTests`.
+- **A big island held round the eye** (#1727; 400 m in radius or more, `PlantedIsland.bySquares`): `PlantSquares` (its plants a square by itself),
+  `NearSquares` (which squares are held, from where the eye is: made on workers, nearest first, given back past a farther line),
+  `PiecesBySquare` (its trunks by square), `MadeAhead` (the ground's squares made just before the frame takes them), `RareGrid` (a grid
+  nearly all one number, the broken cliffs'). Nothing per point or per plant may be kept for the whole of such an island without
+  counting it: 2 million points, 1.3 million plants. No lock where every point or plant asks (Unity's Mono: `MadeGround`'s was three
+  quarters of the plants' time). Measure under Mono: `core/Islands big-islands cost <key|broad|vastest> [seed] [held]`.
+  Tests `PlantSquaresTests`, `NearSquaresTests`, `MadeAheadTests`, `core/Tests.Integration.Islands/BigIslandTests`.
 - **An ordinary island planted** (#202): `PlantRules` (a list of `PlantRule` a kind, trees first), `IslandPlanting` (lays them),
   `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
   `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;

@@ -333,7 +333,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `HomesAliveTests`, `HomesStallTests`; counts `islands homes-counted`; pictures `tools/views/near/island-homes-views.txt`.
 - **A village in all weathers (`-village-weather`, off; compiled, not yet seen).** Home, the near isle and the ordinary islands' homes by the same lines:
   nobody walks through anybody, a shower is lived hour by hour, somebody watches in fog. Home alone has the hour before a storm, its sounds and its
-  taken-in mats drawn; the near isle has the lid on its fire; both and the ordinary homes have wet ground. `City/Game/CLAUDE.md` says what is where.
+  taken-in mats drawn; the near isle has the lid on its fire, its hung flax in and its white pans under covers (`NearVillageShown.InTheRain`; the covers are on every night too); both and the ordinary homes have wet ground. `City/Game/CLAUDE.md` says what is where.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
@@ -504,10 +504,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
   (plain C#, in the core): the earth's radius, the sea's least reach (`SeaReach`, 6 km; its mesh goes on past the horizon, `SeaRings.ReachFor`), where far shapes are
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
-  its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's,
+  its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's, or `PastTheShore` 300 m off its own edge where that is farther, as on a vast island,
   measured in three dimensions from the eye, `Away`, so straight above an island hands over too, #20),
   building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
-  (`GroundNear` 1.6 km, `SmallLevels.RocksNearTo`, the metres the game draws it at with the LoD bias taken out, F51; and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
+  (`GroundNear` 1.6 km, or the island's own edge, `SmallLevels.GroundNearTo`, `SmallLevels.RocksNearTo`, the metres the game draws it at with the LoD bias taken out, F51; and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
   2.52 km, the coarse ground to `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
   sets them again when the view widens or narrows by a degree, so a wider view no longer brings the coarse ground
   nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. The near and far ground and
@@ -1012,7 +1012,7 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   (`LandPlan/ScarFalls`, `Meteor/ScarsInPlay`). Home's three are the same in every world. Views `tools/views/near/1661-scars-views.txt`; pictures and
   numbers `docs/research/experiments/1661-old-scars/`.
 - **The Evening Door** goes through the same step: ring cubes in blocks of eight at the two coarser skins, 0.3 m within 300 m (columns 570), 5 cm
-  within 90; feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
+  within 90 (away from the arch 68); feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
   (`Land/DoorFar`, `IslandFar.Own`) has the arch open. Views `tools/views/near/e1660-door-rock-views.txt`. Tests `DoorCliffsTests`, `RockFadeTests`, `DoorRaisedTests`.
 - **Seams:** a curtain slants past each chunk's edge into the stone, and behind the finer skins lies the core, so a pinhole shows dark rock.
 - **Feet:** `Islands.HeightAt` and `GroundBelow` read the broken top; when a new solid takes over under the player, `CliffFeet.Freed` lifts them out of
@@ -1022,6 +1022,8 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   the square root of its thickness, in metres. Where a section fails, all beyond it is gone, at every fineness. A way, camp or site over a hollow is propped with rock;
   a tree over one stands on the ledge below or is gone. Loose stones sink till three corners or more touch round their middle.
 - **Look:** `Boat/Broken Cliff` (`BrokenRock.hlsl`, the Door's) in `CliffLook`'s colours; ground left on the tops is the island's own material.
+- **The middle size** (`RockMiddle.hlsl`, #1661): courses, steps, joints and bitten corners from 10 cm to 1 m, height, normal and shade from one set of sums, off where a pixel is 0.45 m wide; edges
+  bitten in shape at the 1 and 0.5 m skins (`BrokenSkin.Bitten`). Pictures and costs `docs/research/experiments/1661-the-middle-size/`; `NoWayIntoTheRockTests` sends rays at it.
 - **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
 - Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests`, `RockHoldTests`, `NoStoneInTheAirTests` (seeds 2 to 20 long) (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
 
@@ -1222,6 +1224,13 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
   Tries run across the cores, each in its own slot, and are taken in order, so every machine has the same island. A new kind is a
   list there, its shapes in `Look/IslandPlantShapes*.cs`, its ground in `IslandMaker/IslandGroundCovers`, which reads the same fields, so
   the bracken stands on bracken's ground.
+- **A big island** (400 m in radius or more, `PlantSquares.From`, #1727) is planted a square of 128 m at a time, each by itself: of two
+  places tried that want the same room the one whose rule comes first has it, then the one whose turn from the seed is lower,
+  asked back from neighbour to neighbour only as far as they touch. So a square is the same to the bit whatever was made before
+  it and on every machine. What has a trunk or a crown, or is seen from over 520 m, is laid whole as the island is made: shade,
+  solid trunks, animals, bats' trees and trails ask that and nothing else. The low plants come within 560 m of the eye and go past
+  760. A new rule that is seen from farther than 520 m and has neither trunk nor crown goes in `PlantSquares.SeenFar` (a test
+  holds it). A smaller island is planted whole, in the rules' order, as before.
 - **Where nothing stands:** ways, landings, sites, rocks, water (but mangroves), rock steeper than 1.3 (`GreenBank`). A bank
   between 0.9 and 1.3 is drawn green, and takes the kinds whose rule says `steepest` that far.
 - **The strange kinds** (`PlantRulesWhite`, `Heat`, `Alive`, `Shade`): each strange thing obeys a rule by where or how it is laid
@@ -1271,6 +1280,8 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
 - **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off); on the island of dinosaurs, `../Assets/Boat/Scripts/Legend/CLAUDE.md` (`-dinosaurs`, off).
+- **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off).
+- **What the farms keep:** `../Assets/Boat/Scripts/City/Game/CLAUDE.md`, "The village's animals" (`-village-animals`, off).
 - **Still painted ground:** faces steeper than 2.3, the clearing kept round a landing, the ground kept for a settlement that is not yet built, and the cities'
   islands.
 

@@ -134,9 +134,11 @@ public sealed class DinosaurIsle : IWildWood
         pack = new RaptorPack(range, herds, OnAWay);
         nest = pack.lair;
         pack.fire = camp = CampAt();
-        pieces.RemoveAll(p => (p.Local - nest).magnitude < NestClear || camp.HasValue && (p.Local - camp.Value).magnitude < CampClear);
-        trunks.RemoveAll(t => (new Vector2(t.x, t.y) - nest).magnitude < NestClear || camp.HasValue && (new Vector2(t.x, t.y) - camp.Value).magnitude < CampClear);
+        pieces.RemoveAll(p => Bare(p.Local));
+        trunks.RemoveAll(t => Bare(new Vector2(t.x, t.y)));
     }
+
+    public bool Bare(Vector2 at) => (at - nest).magnitude < NestClear || camp.HasValue && (at - camp.Value).magnitude < CampClear;
 
     void Wooded(List<PlantedPiece> pieces, Vector2 stand, List<(Vector2 from, Vector2 tree)> before)
     {

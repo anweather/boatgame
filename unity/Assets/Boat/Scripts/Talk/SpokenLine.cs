@@ -103,10 +103,10 @@ public struct SpokenWhen
         hour >= Evening ? SpokenPart.Evening :
         hour >= NoonFrom && hour < NoonTo ? SpokenPart.Noon : SpokenPart.Work;
 
-    public static SpokenWhen At(double day, float hour, TalkSign sign, SpokenBook book)
+    public static SpokenWhen At(double day, float hour, TalkSign sign, SpokenBook book, string cast = null)
     {
         int evening = (int)System.Math.Floor(day) - (hour < Dawn ? 1 : 0);
         bool calm = sign == TalkSign.Fair || sign == TalkSign.Calm || sign == TalkSign.Fog;
-        return new SpokenWhen { part = PartAt(hour), sign = sign, evening = evening, after = calm && book != null && book.Since(SpokenBook.StormHere, evening) <= 1 };
+        return new SpokenWhen { part = PartAt(hour), sign = sign, evening = evening, after = calm && book != null && book.Since(CrewWatched.At(cast, SpokenBook.StormHere), evening) <= 1 };
     }
 }

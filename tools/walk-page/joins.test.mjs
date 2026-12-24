@@ -20,6 +20,20 @@ test('one arrives on the ground, clear of the way back', { skip: made ? false : 
   }
 });
 
+test('whoever wades in under the home village\'s dock until the planks hold their head can turn back out to sea', { skip: made ? false : 'the page is not made' }, async () => {
+  const town = await townOf('home-village'), wedged = [1331.8839643462397, -0.6229260546609151, 873.6642416906449], far = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
+    const body = bodyIn(town), way = (k * Math.PI) / 4;
+    body.at = [...wedged];
+    for (let i = 0; i < 80; i++) {
+      body.ready();
+      body.step(0.05, Math.sin(way) * 0.07, Math.cos(way) * 0.07, false);
+      assert.ok(body.at[1] > 0.9 || body.held(...body.at).deep < 0.03, `their head went into the planks, walking ${k * 45} degrees`);
+    }
+    return Math.hypot(body.at[0] - wedged[0], body.at[2] - wedged[2]);
+  });
+  assert.ok(far.filter((m) => m > 1.5).length >= 3, `they got ${far.map((m) => m.toFixed(1)).join(', ')} m off`);
+});
+
 test('one walks from the village on to the hill and back, at the same hour', { skip: made ? false : 'the page is not made' }, async () => {
   const [up] = joined.filter((j) => j.from.key === 'home-village'), { page, said, close } = await opened(out, up.from.key, { size: [640, 360] });
   try {

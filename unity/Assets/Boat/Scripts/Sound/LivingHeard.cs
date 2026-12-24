@@ -23,8 +23,8 @@ public struct LivedBed
 public sealed class LivingHeard
 {
     public const float Reach = 90f, Quietest = 0.004f, TalkNear = 1.55f, TalkClear = 5.5f, TalkFar = 75f, TalkLoud = 0.65f, WorkLoud = 0.09f, WorkFar = 160f, HushHours = 0.4f, Hushed = 0.12f, Walls = 0.42f, BedMost = 0.75f, OwnLoud = 1.9f, EbbSeconds = 9f;
-    public const int Hands = 4, Bodies = 70000, Beasts = 90000, Ground = 40000, TakesAtMost = 97;
-    public const string Talk = "Living: talk", Work = "Living: work", Beast = "Living: beasts", TalkBed = "bed-talk", WorkBed = "bed-work", Crickets = NightSingers.Clip, DawnBirds = "dawnbirds";
+    public const int Hands = 4, Bodies = 70000, FirstBeast = 90000, Ground = 40000, TakesAtMost = 97;
+    public const string Talk = "Living: talk", Work = "Living: work", BeastGroup = "Living: beasts", TalkBed = "bed-talk", WorkBed = "bed-work", Crickets = NightSingers.Clip, DawnBirds = "dawnbirds";
 
     readonly List<LivingSoul> souls = new();
     readonly NightSingers singers = new();
@@ -200,17 +200,20 @@ public sealed class LivingHeard
             float a = Mathf.PI * 2f * U(place.Seed, k, 0, 20);
             return place.Middle + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * metres;
         }
-        void One(LivingRow r, int k, Vector3 at) => Strokes(place, r, Beasts + k, at, ear, hour, false, default, from, to, into);
-        One(cocks, 0, Off(0, place.Reach * 0.7f));
+        void One(LivingRow r, int k, Vector3 at) => Strokes(place, r, FirstBeast + k, at, ear, hour, false, default, from, to, into);
         One(geckos, 2, Off(2, place.Reach * 0.4f));
-        One(hens, 3, Off(3, place.Reach * 0.55f));
-        One(dogs, 4, Off(4, place.Reach * 0.9f));
-        Answers(cocks, 0, 6, Off(6, place.Reach * 1.9f), 2.3);
-        Answers(dogs, 4, 7, Off(4, place.Reach * 0.9f + 230f), 2.9);
+        if (!place.OwnBeasts)
+        {
+            One(cocks, 0, Off(0, place.Reach * 0.7f));
+            One(hens, 3, Off(3, place.Reach * 0.55f));
+            One(dogs, 4, Off(4, place.Reach * 0.9f));
+            Answers(cocks, 0, 6, Off(6, place.Reach * 1.9f), 2.3);
+            Answers(dogs, 4, 7, Off(4, place.Reach * 0.9f + 230f), 2.9);
+        }
         for (int i = first; i < into.Count; i++)
         {
             var one = into[i];
-            one.group = Beast;
+            one.group = BeastGroup;
             one.loud *= Hush(place.RainWithin);
             into[i] = one;
         }
@@ -218,14 +221,14 @@ public sealed class LivingHeard
         void Answers(LivingRow r, int asks, int k, Vector3 at, double after)
         {
             int was = into.Count;
-            Strokes(place, new LivingRow { clip = r.clip, every = r.every, loose = r.loose, loud = r.loud, near = r.near, far = 9000f, spread = r.spread, hours = r.hours }, Beasts + asks, at, ear, hour, false, default, from - after, to - after, into);
+            Strokes(place, new LivingRow { clip = r.clip, every = r.every, loose = r.loose, loud = r.loud, near = r.near, far = 9000f, spread = r.spread, hours = r.hours }, FirstBeast + asks, at, ear, hour, false, default, from - after, to - after, into);
             for (int i = was; i < into.Count; i++)
             {
                 var one = into[i];
                 one.when += after + 1.4 * U(place.Seed, k, (int)(one.when % 100003), 21);
                 one.at = at;
                 one.far = r.far;
-                one.who = Beasts + k;
+                one.who = FirstBeast + k;
                 one.take += 1;
                 one.pitch *= 0.88f;
                 into[i] = one;

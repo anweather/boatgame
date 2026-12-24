@@ -27,6 +27,7 @@ public sealed class CliffPiece
 
     public const byte Rock = 0, Column = 64, Soft = 128, Fallen = 255;
     public const float Crease = 0.8f;
+    const float OnAnEdge = 0.2f, NookLies = 0.82f, LipLies = 0.65f;
     const int Aged = 9;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
@@ -122,6 +123,16 @@ public sealed class CliffPiece
         {
             var mine = round[v];
             if (mine == null) continue;
+            var middle = Vector3.zero;
+            var toward = Vector3.zero;
+            foreach (int c in mine)
+            {
+                middle += ways[c / 3].normalized;
+                toward += at[tris[c - c % 3 + (c + 1) % 3]] + at[tris[c - c % 3 + (c + 2) % 3]] - at[v] * 2f;
+            }
+            middle = middle.normalized;
+            bool lip = Vector3.Dot(toward.normalized, middle) < -OnAnEdge, nook = Vector3.Dot(toward.normalized, middle) > OnAnEdge;
+            float midOpen = -1f;
             for (int i = 0; i < mine.Count; i++)
             {
                 int c = mine[i];
@@ -146,13 +157,21 @@ public sealed class CliffPiece
                     mine[j] = -1;
                 }
                 way = way.sqrMagnitude > 0f ? way.normalized : Vector3.up;
-                into.corners.Add(new Corner { at = at[v], way = Packed(way), look = new Color32(fresh, tone, kind, (byte)(255f * open.At(at[v], way, eye))) });
+                into.corners.Add(new Corner { at = at[v], way = Packed(way), look = new Color32(fresh, tone, kind, (byte)(255f * Lies(at[v], way, middle, lip, nook, ref midOpen))) });
             }
         }
         for (int f = 0; f < faces.Length; f++)
         {
             var into = parts[turfs[f] ? 1 : 0];
             for (int c = 0; c < 3; c++) into.tris.Add(place[3 * f + c]);
+        }
+        float Lies(Vector3 p, Vector3 way, Vector3 middle, bool lip, bool nook, ref float midOpen)
+        {
+            float lies = open.At(p, way, eye);
+            if (nook) return NookLies * lies;
+            if (!lip || Vector3.Dot(way, middle) > Crease) return lies;
+            if (midOpen < 0f) midOpen = open.At(p, middle, eye);
+            return Mathf.Max(lies, Mathf.Lerp(lies, midOpen, LipLies));
         }
         foreach (var stone in StonesDrawn(of, key, at, tris)) parts[0].Lay(stone, open, eye);
         foreach (var part in parts) part.curtain = part.tris.Count;

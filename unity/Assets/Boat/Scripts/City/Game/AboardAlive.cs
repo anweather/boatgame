@@ -6,6 +6,7 @@ public sealed class CarryGround
 {
     public Vector3[] beach, landed;
     public float[] beachTurn, landedTurn;
+    public Vector3[][] down;
     public Vector3[] toTheGangway;
     public Vector3 gangwayHead;
     public int gangwaySide = -1;
@@ -178,8 +179,21 @@ public sealed class AboardAlive : LiveVillage
         return deep ? "along a line, going" : "wading, going";
     }
 
-    LiveNow WaitsAshore(int who, CarryGround g, double world)
+    public static float DownMetres(int who, CarryGround g) => g.down != null && g.down[who] is { Length: > 1 } way ? DeckWays.Length(way) : 0f;
+
+    LiveNow ComesDown(int who, PeopleCarried c, CarryGround g, double world)
     {
+        var way = g.down[who];
+        float pace = PeopleCarried.Pace(who), gone = Mathf.Max(0f, (float)(world - c.Of(who).at) * pace);
+        var at = DeckWays.Along(way, gone, out _);
+        at.y = g.height(new Vector2(at.x, at.z)) is > -50f and var ground ? ground : at.y;
+        return Walk(who, at, DeckWays.Heads(way, gone, 0.7f), gone, Going(who, c), pace);
+    }
+
+    LiveNow WaitsAshore(int who, PeopleCarried c, CarryGround g, double world)
+    {
+        float left = (float)(c.Of(who).at - world) + DownMetres(who, g) / PeopleCarried.Pace(who);
+        if (c.Of(who).where == CarriedAt.Ashore && left > 0f) return ComesDown(who, c, g, world);
         bool sits = CarryPlan.AgeOf(who) != AgeBand.Old;
         if (who == CarryPlan.BringsTheFire) return Rests(who, g.beach[who], g.beachTurn[who], Posture.KneesUp, 0f, new[] { "holding the fire" }, world);
         return Rests(who, g.beach[who], g.beachTurn[who], sits ? Posture.KneesUp : Posture.Floor, 0f, sits ? waits : waitsOld, world);
@@ -187,7 +201,7 @@ public sealed class AboardAlive : LiveVillage
 
     LiveNow GetsUp(int who, PeopleCarried c, CarryGround g, double world, float to)
     {
-        var sitting = WaitsAshore(who, g, world);
+        var sitting = WaitsAshore(who, c, g, world);
         if (to > PeopleCarried.GetsUp + PeopleCarried.PicksUp) return sitting;
         var bent = VillageLife.ActFor(who == c.fire ? "holding the fire" : "hands on the knees", who == c.fire ? Posture.Stand : Posture.Squat);
         if (to > PeopleCarried.GetsUp) return Eased(sitting, bent, (PeopleCarried.GetsUp + PeopleCarried.PicksUp - to) / PeopleCarried.PicksUp);
@@ -591,7 +605,7 @@ public sealed class AboardAlive : LiveVillage
         if (!c.Comes(who)) return default;
         switch (c.Of(who).where)
         {
-            case CarriedAt.Ashore: return g.beach == null || who >= g.beach.Length ? default : WaitsAshore(who, g, world);
+            case CarriedAt.Ashore: return g.beach == null || who >= g.beach.Length ? default : WaitsAshore(who, c, g, world);
             case CarriedAt.Boarding: return g.beach == null || g.toTheGangway == null ? default : Boards(who, c, ship, g, world, out onDeck);
             case CarriedAt.Aboard:
                 onDeck = true;

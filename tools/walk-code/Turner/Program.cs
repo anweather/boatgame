@@ -6,19 +6,21 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-// Turns the game's plain C# into one JavaScript module for the page. Usage: turner <repository> <out.js> <type[:member,member]>... [--with <file.cs>]... [--stay] [--small (names of one or two letters)]. It reads the very files under unity/Assets/Boat/Scripts and core/UnityMath, writes only what the asked types reach, and refuses, by file and line, whatever it does not know. With --stay it keeps everything read, says which numbers may be turned (Numbers.cs), and turns again for each line it is told: {"read": [files changed on disk], "tries": [{"file", "at", "was", "now"}]}, the numbers tried in place of those in the files, which it never writes.
+// Turns the game's plain C# into one JavaScript module for the page. Usage: turner <repository> <out.js> <type[:member,member]>... [--with <file.cs>]... [--stay] [--small (names of one or two letters)] [--apart (small structs of numbers taken apart: longer, and several times as fast)]. It reads the very files under unity/Assets/Boat/Scripts and core/UnityMath, writes only what the asked types reach, and refuses, by file and line, whatever it does not know. With --stay it keeps everything read, says which numbers may be turned (Numbers.cs), and turns again for each line it is told: {"read": [files changed on disk], "tries": [{"file", "at", "was", "now"}]}, the numbers tried in place of those in the files, which it never writes.
 var stay = args.Contains("--stay");
 var with = args.Select((a, i) => a == "--with" ? Path.GetFullPath(args[i + 1]) : null).Where(f => f != null).ToArray();
 var rest = args.Where((a, i) => !a.StartsWith("--") && (i == 0 || args[i - 1] != "--with")).ToArray();
 string root = Path.GetFullPath(rest[0]), to = Path.GetFullPath(rest[1]);
 var asked = rest.Skip(2).ToArray();
 Writer.Shortly = args.Contains("--small");
+Writer.TakesApart = args.Contains("--apart");
 var clock = Stopwatch.StartNew();
 string scripts = Path.Combine(root, "unity/Assets/Boat/Scripts/"), math = Path.Combine(root, "core/UnityMath/");
 var files = args.Contains("--everything")
     ? Directory.GetFiles(scripts, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("/Editor/")).Concat(Directory.GetFiles(math, "*.cs")).ToArray()
     : Regex.Matches(File.ReadAllText(Path.Combine(root, "core/GameModules.props")), "Include=\"\\$\\((Game|MSBuildThisFileDirectory)\\)([^\"]+)\"")
-        .Select(m => Path.Combine(m.Groups[1].Value == "Game" ? scripts : Path.Combine(root, "core/"), m.Groups[2].Value)).Where(File.Exists).Distinct().ToArray();
+        .Select(m => Path.Combine(m.Groups[1].Value == "Game" ? scripts : Path.Combine(root, "core/"), m.Groups[2].Value)).Where(File.Exists).Distinct().Where(f => !OnlyNet(f)).ToArray();
+bool OnlyNet(string f) => f.StartsWith(Path.Combine(root, "core/World/")) && File.ReadAllText(f).Contains("using System.Numerics;");
 var reads = new CSharpParseOptions(LanguageVersion.CSharp9, DocumentationMode.None);
 SyntaxTree Tree(string f) => CSharpSyntaxTree.ParseText(SourceText.From(File.ReadAllText(f), Encoding.UTF8), reads, f);
 var trees = files.Concat(with).ToArray().AsParallel().AsOrdered().Select(Tree).ToArray();

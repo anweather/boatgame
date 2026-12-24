@@ -1,4 +1,4 @@
-// The moon of a new game (MoonStart): a young moon that sets late over the first evening and fuller ones over the next, no night dark from end to end before the seventh, one number a save keeps and an older save has not, so its moon is the one it had.
+// The moon of a new game (MoonStart): a moon near full over the first evening, so the first crossing by night is moonlit, a later one each night after, no night dark from end to end before the fifth, one number a save keeps and an older save has not, so its moon is the one it had.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -41,21 +41,21 @@ public sealed class MoonStartTests
     }
 
     [Test]
-    public void TheFirstEveningHasAYoungMoonAndTheNextOnesMore()
+    public void TheFirstEveningIsMoonlitFromEndToEndAndTheNextNightsLess()
     {
         var nights = Nights(Normal(), 8);
-        Assert.That(nights[0].litAtDusk, Is.InRange(0.15f, 0.4f), "a young moon");
-        Assert.That(nights[0].setsAt, Is.GreaterThan(20.5f), "that sets late");
-        for (int n = 1; n < 4; n++) Assert.That(nights[n].moonlit, Is.GreaterThanOrEqualTo(nights[n - 1].moonlit), $"night {n + 1}");
-        Assert.That(nights[3].moonlit, Is.GreaterThan(0.9f), "the fourth is moonlit from end to end");
+        Assert.That(nights[0].litAtDusk, Is.GreaterThan(0.85f), "a moon near full, up at dusk");
+        Assert.That(nights[0].moonlit, Is.GreaterThan(0.9f), "the first crossing by night lies in moonlight");
+        for (int n = 1; n < 4; n++) Assert.That(nights[n].moonlit, Is.LessThanOrEqualTo(nights[n - 1].moonlit), $"night {n + 1}");
     }
 
     [Test]
-    public void NoNightIsDarkFromEndToEndBeforeTheSeventh()
+    public void NoNightIsDarkFromEndToEndBeforeTheFifth()
     {
         var nights = Nights(Normal(), 8);
-        for (int n = 0; n < 6; n++) Assert.That(nights[n].moonlit, Is.GreaterThan(0.2f), $"night {n + 1}");
-        Assert.That(nights[6].moonlit, Is.LessThan(0.2f), "and the seventh is");
+        for (int n = 0; n < 4; n++) Assert.That(nights[n].moonlit, Is.GreaterThan(0.3f), $"night {n + 1}");
+        for (int n = 4; n < 6; n++) Assert.That(nights[n].moonlit, Is.LessThan(0.2f), $"night {n + 1}, with no moon");
+        Assert.That(nights[6].moonlit, Is.GreaterThan(0.3f), "and the seventh has a young moon again");
     }
 
     [Test]

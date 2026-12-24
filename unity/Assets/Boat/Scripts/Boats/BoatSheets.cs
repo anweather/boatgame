@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A boat's sheets and halyards (out of BoatRig): their handles laid on her deck, and each sheet drawn from its cleat to its sail's corner, through the hand that holds it, or on the ship over the blocks on her side, gone while the sail is furled.
+// A boat's sheets and halyards (out of BoatRig): their handles laid on her deck, and each sheet drawn from its cleat to its sail's corner, through the hand that holds it, or on the ship over the blocks on her side, gone while the sail is furled; and the line that tucks a raft's sail up at the middle of its foot.
 public sealed class BoatSheets
 {
     readonly Boat boat;
@@ -17,7 +17,7 @@ public sealed class BoatSheets
     Transform Here => boat.transform;
 
     Handle held;
-    LineRenderer line, second;
+    LineRenderer line, second, tuck;
     readonly List<LineRenderer> others = new();
 
     public const float RopeBends = 0.01f;
@@ -50,6 +50,13 @@ public sealed class BoatSheets
             var other = new GameObject("Other sheet");
             other.transform.SetParent(look, false);
             second = Rope(other);
+        }
+        tuck = null;
+        if (rig.Sails.TucksItsFoot)
+        {
+            var up = new GameObject("Tuck line");
+            up.transform.SetParent(look, false);
+            tuck = Rope(up);
         }
         Halyard(look, 0, new Vector3(0.12f, floor + 0.7f, Design.mastForward));
         others.Clear();
@@ -107,6 +114,16 @@ public sealed class BoatSheets
             else Through(line, held, main.boom.TransformPoint(rig.Sails.BoomEnd));
         }
         for (int i = 0; i < rig.Others.Count && i < others.Count; i++) ShowOther(others[i], rig.Others[i]);
+    }
+
+    public void ShowTuck()
+    {
+        var main = rig.Main;
+        if (tuck == null || main.points == null) return;
+        bool set = !rig.MastBroken && boat.Sail.set > 0.5f;
+        if (tuck.enabled != set) tuck.enabled = set;
+        tuck.SetPosition(0, main.FootsMiddle);
+        tuck.SetPosition(1, main.yard.position);
     }
 
     void ShowOther(LineRenderer line, MastDrawn o)

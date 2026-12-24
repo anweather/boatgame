@@ -32,7 +32,8 @@ const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'Smal
 
 const sprayKinds = { 'spray-round': ['-D', 'AIR_LOOKS=1'], 'spray-torn': ['-D', 'AIR_LOOKS=1', '-D', '_TORN=1'], 'spray-mist': ['-D', 'AIR_LOOKS=1', '-D', '_MIST=1'] };
 const fallsKinds = { 'falls-strands': [], 'falls-mist': ['-D', '_MIST=1'], 'falls-pool': ['-D', '_POOL=1'] };
-export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
+export const stormSea = process.argv.includes('--storm-sea') || process.env.SEA_BENCH_STORM_SEA === '1';
+export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}${stormSea ? '-storm-sea' : ''}`);
 
 export const compiled = (t, keyword) => oneAtATime(`${spvOf(keyword)}.lock`, () => compiledAlone(t, keyword));
 
@@ -44,7 +45,7 @@ function compiledAlone(t, keyword) {
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: keyword ? [keyword] : [], more: [['shadow', 'CloudPass.shader', 2], ['grade', 'StormGrade.shader', 0]] });
+  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? [keyword] : []), ...(stormSea ? ['SKY_STORM'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['grade', 'StormGrade.shader', 0]] });
   writeFileSync(skyStamp, JSON.stringify(reflects));
   const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more);
   const reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
@@ -118,7 +119,7 @@ const manyStars = process.argv.includes('--many-stars');
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? (manyStars ? (g._SeaLamp?.[3] > 0 ? 'SEA_ALL_STARS_LAMP' : 'SEA_ALL_STARS') : null) ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, Math.max(g._BeachLook?.[0] ?? 0, g._UnderClear?.[0] ?? 0, g._AirAloft?.[0] ?? 0), g._DuskSteady?.[0] ?? 0);
 
-export function seaProgram(t, out, keyword, shore = false, high = false, met = false, hull = false) {
+export function seaProgram(t, out, keyword, shore = false, high = false, met = stormSea, hull = false) {
   const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
@@ -494,7 +495,7 @@ export function draw(v) {
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
-    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, false, v.craft?.boat === 'ship');
+    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
     if (!v.dry) seq.step(drawnBy.vert, drawnBy.name, drawnBy.reflect, {
       globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
@@ -600,7 +601,7 @@ export function options(args) {
   }
   const asked = looksOf(v.looks);
   v.shadeKept = Number(value('shade-kept') ?? shadeKeptBy(v.looks));
-  v.looks = asked.sky;
+  v.looks = asked.sky + (stormSea ? ',storm-on-the-sea' : '');
   if (asked.sea.includes('sea-blue')) sets._SeaBlue ??= [1];
   if (asked.sea.includes('foam-torn')) more.torn ??= '1';
   if (asked.sea.includes('under-clear') && v.under) more.clear ??= '1';
@@ -610,6 +611,10 @@ export function options(args) {
   const land = value('land');
   if (land) v.land = resolve(land);
   v.out = resolve(value('out') ?? join(build, 'sea.png'));
+  if (stormSea) {
+    more['storm-sea'] = '1';
+    if (rest.includes('--storm-sea')) rest.splice(rest.indexOf('--storm-sea'), 1);
+  }
   if (rest[0] === '--many-stars') rest.shift();
   if (rest.length) throw new Error(`no option ${rest[0]}`);
   return v;

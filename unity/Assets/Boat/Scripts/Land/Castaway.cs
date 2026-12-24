@@ -56,6 +56,7 @@ public class Castaway : MonoBehaviour
 
     public static Castaway Instance { get; private set; }
     public static bool Wanted { get; private set; }
+    public static bool StartsWrecked => !Application.isEditor && !CommandLine.Has("-aboard") && !CommandLine.Has("-bench");
 
     public bool Begun { get; private set; }
     public bool Waiting { get; private set; }
@@ -74,6 +75,8 @@ public class Castaway : MonoBehaviour
     public bool GustDue { get; private set; }
     public double GustStrikes { get; private set; } = double.NaN;
     public Vector2 GustPlace { get; private set; }
+    public double SmallGust { get; private set; } = double.NaN;
+    public Vector2 SmallGustPlace { get; private set; }
     public float SignFrom { get; private set; } = -1f;
     public float StruckFrom { get; private set; } = -1f;
     public float MastBrokeFrom { get; private set; } = -1f;
@@ -146,7 +149,7 @@ public class Castaway : MonoBehaviour
         things = GetComponent<LooseThings>();
         if (things == null) things = gameObject.AddComponent<LooseThings>();
         var args = CommandLine.Given;
-        Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
+        Wanted = StartsWrecked;
         int spares = System.Array.IndexOf(args, "-gust-spares-lowered");
         GustSparesLowered = spares < 0 || spares + 1 >= args.Length || args[spares + 1] != "0";
         Flax.Hidden = System.Array.IndexOf(args, "-no-flax") >= 0;
@@ -157,7 +160,9 @@ public class Castaway : MonoBehaviour
 
     void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+        Instance = null;
+        FrameShare.Now.InTheDark = LowWork.InTheDark = false;
     }
 
     void Start()
@@ -170,6 +175,7 @@ public class Castaway : MonoBehaviour
         Storm(false);
         if (Begun) return;
         Begun = Waiting = true;
+        begunFrom = GameClock.RealSeconds;
         raftBuilt.Set(AtStart, false);
         plan = IslandPlan.Wreck(seed);
         var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
@@ -210,6 +216,7 @@ public class Castaway : MonoBehaviour
                 Debug.Log(string.Format(inv, "GUST the warning sign at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head: the gust strikes at {2:0.00} s", GameClock.World, dock, GustStrikes));
             }
         }
+        TellsOfTheGust(dock);
         bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
         if (!LandFaces.Gone(raft) && blowing && !gustSaid && GameClock.World >= GustStrikes)
         {
@@ -238,6 +245,8 @@ public class Castaway : MonoBehaviour
         sky.gustStrikes = GustStrikes;
         sky.gustPlace = GustPlace;
         sky.gustStrength = GustStrength;
+        sky.smallGust = SmallGust;
+        sky.smallGustPlace = SmallGustPlace;
         sky.gustLeaves = GustLeaves;
     }
 
@@ -276,10 +285,26 @@ public class Castaway : MonoBehaviour
         GustPlace = place;
     }
 
+    void TellsOfTheGust(float dock)
+    {
+        if (!Sky.SquallWarns || !GustDue || !Breezing || !Done || !double.IsNaN(SmallGust) || LandFaces.Gone(raft) || raft.Stowed || !Keeper || !SquallSigns.GustComes(dock)) return;
+        var going = raft.Body.linearVelocity;
+        SmallGust = GameClock.World + SquallSigns.GustWarns;
+        SmallGustPlace = new Vector2(raft.transform.position.x + going.x * SquallSigns.GustWarns, raft.transform.position.z + going.z * SquallSigns.GustWarns);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GUST a small one first: the raft {0:0.0} m from the dock's head, it passes at {1:0.00} s", dock, SmallGust));
+    }
+
+    public void SmallGustFollow(double passes, Vector2 place)
+    {
+        if (!Begun) return;
+        SmallGust = passes;
+        SmallGustPlace = place;
+    }
+
     public void SkipTheGust()
     {
         GustDue = false;
-        GustStrikes = double.NaN;
+        GustStrikes = SmallGust = double.NaN;
         if (LandFaces.Gone(raft) || raft.remote) return;
         if (raft.MastBroken) raft.StepMast();
         raft.Spare(true);
@@ -324,6 +349,7 @@ public class Castaway : MonoBehaviour
         }
         float facing = siteTurn.eulerAngles.y;
         bool opensElsewhere = StartPlace.Eye != null;
+        FrameShare.Now.InTheDark = !opensElsewhere;
         while (LandCrew.Mine == null) yield return null;
         do
         {
@@ -334,6 +360,20 @@ public class Castaway : MonoBehaviour
         Wakes(facing);
         BuildParts();
         Waiting = false;
+        FrameShare.Now.InTheDark = false;
+        var under = new Vector2(Camp.x, Camp.z);
+        for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _); waited += GameClock.FrameTookSeconds) yield return null;
+        LowWork.InTheDark = false;
+    }
+
+    public const float OutOfSightWaits = 60f;
+
+    float begunFrom = float.NaN, solidFrom = float.NaN;
+
+    static double BeforeTheEngine()
+    {
+        try { return System.Math.Max(0.0, (GameClock.WallNow - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalSeconds - GameClock.RealSeconds); }
+        catch (System.Exception) { return 0.0; }
     }
 
     bool Held(bool opensElsewhere)
@@ -346,8 +386,11 @@ public class Castaway : MonoBehaviour
             Hold.Worked(done, all);
         }
         bool ground = islands != null && islands.SolidAt(under) && Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f);
-        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Standing, islands != null && islands.CannotBeMadeAt(under));
-        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Standing ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
+        bool standsIn = false, seen = ground && islands.SeenFrom(under, out standsIn);
+        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, opensElsewhere ? ground && islands.Standing : seen, standsIn && !opensElsewhere, islands != null && islands.CannotBeMadeAt(under));
+        if (ground && float.IsNaN(solidFrom)) solidFrom = GameClock.RealSeconds;
+        if (!holds && ground) Debug.Log(StartHold.FromTheClick(BeforeTheEngine(), begunFrom, solidFrom, GameClock.RealSeconds));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, seen ? "" : opensElsewhere ? ", the game opening elsewhere" : ", home coming up behind its far shape"));
         return holds;
     }
 
@@ -576,6 +619,7 @@ public class Castaway : MonoBehaviour
         GustDue = Breezing && !saved.gusted;
         GustStrikes = saved.gustHad ? saved.gustAt : double.NaN;
         GustPlace = saved.gustPlace;
+        SmallGust = double.NaN;
         gustSaid = gustTook = saved.gustHad && GameClock.World >= GustStrikes;
         Storm(saved.storm);
     }

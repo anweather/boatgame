@@ -8,6 +8,7 @@ Asks/CrewAsks.cs
 Asks/CrewBook.cs
 Asks/CrewHoards.cs
 Asks/Drawn/HoardPlaces.cs
+Asks/GiftCloth.cs
 Asks/HandAsks.cs
 Asks/HomeSea.cs
 Asks/HomeStall.cs
@@ -110,13 +111,23 @@ Chart/ChartTrack.cs
 Chart/KnownInSight.cs
 City/Game/AboardAlive.cs
 City/Game/AboardCost.cs
+City/Game/Animals/BeastDay.cs
+City/Game/Animals/Beasts.cs
+City/Game/Animals/FarmBeasts.cs
+City/Game/Animals/VillageAnimals.cs
+City/Game/Animals/VillageBeasts.cs
+City/Game/Animals/VillageBeastsDays.cs
+City/Game/Animals/VillageBeastsHands.cs
+City/Game/Animals/YardGround.cs
 City/Game/AshoreWay.cs
+City/Game/BoardStands.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CapTownAlive.cs
 City/Game/CapWayGround.cs
 City/Game/CarryPlan.cs
 City/Game/CityIndoors.cs
+City/Game/CrewToldAtHome.cs
 City/Game/CrossingSong.cs
 City/Game/DeckSway.cs
 City/Game/DeckWays.cs
@@ -148,6 +159,7 @@ City/Game/NearIsleGround.cs
 City/Game/NearIsleMade.cs
 City/Game/NearVillageAlive.cs
 City/Game/NewHomeAlive.cs
+City/Game/NewHomeApart.cs
 City/Game/PeopleCarried.cs
 City/Game/SingersAlive.cs
 City/Game/SlipWords.cs
@@ -159,6 +171,8 @@ City/Game/StormTakes.cs
 City/Game/TalkShown.cs
 City/Game/TalkTowns.cs
 City/Game/TalkTownsHome.cs
+City/Game/TalkTownsNear.cs
+City/Game/TalkTownsNewHome.cs
 City/Game/TalkWeather.cs
 City/Game/TownDoorsHeld.cs
 City/Game/TownGoodsTaken.cs
@@ -168,6 +182,7 @@ City/Game/VillageDay.cs
 City/Game/VillageFog.cs
 City/Game/VillageRain.cs
 City/Game/VillageSky.cs
+City/Game/VillageTalking.cs
 City/Game/VillageWet.cs
 City/Game/WordsCloth.cs
 City/Look/CityBlocks.cs
@@ -245,6 +260,7 @@ Goals/SongStory.cs
 Goals/SongTold.cs
 Goals/Stall.cs
 Goals/Trader.cs
+Goals/VillageGift.cs
 Goals/VillageWorks.cs
 Goals/YardOffers.cs
 Goals/YardQuote.cs
@@ -339,8 +355,12 @@ IslandMaker/City/Cone/ConeWorkrooms.cs
 IslandMaker/City/ConeKit.cs
 IslandMaker/City/FjordBarnKit.cs
 IslandMaker/City/FjordByreKit.cs
+IslandMaker/City/FjordFolk.cs
+IslandMaker/City/FjordHomes.cs
+IslandMaker/City/FjordHousehold.cs
 IslandMaker/City/FjordMillKit.cs
 IslandMaker/City/FjordShedKit.cs
+IslandMaker/City/FjordThings.cs
 IslandMaker/City/FjordTownKit.cs
 IslandMaker/City/FjordTownLife.cs
 IslandMaker/City/FjordTownSteads.cs
@@ -505,8 +525,12 @@ IslandMaker/City/NearVillage/NearVillageKit.cs
 IslandMaker/City/NearVillage/NearVillageMade.cs
 IslandMaker/City/NearVillage/NearVillageWorks.cs
 IslandMaker/City/NewVillage/NewCamp.cs
+IslandMaker/City/NewVillage/NewHomeEvening.cs
+IslandMaker/City/NewVillage/NewHomeFeet.cs
+IslandMaker/City/NewVillage/NewHomeLife.cs
 IslandMaker/City/NewVillage/NewHomeMade.cs
 IslandMaker/City/NewVillage/NewHomeStands.cs
+IslandMaker/City/NewVillage/NewLifeThings.cs
 IslandMaker/City/NewVillage/NewVillage.cs
 IslandMaker/City/NewVillage/RisingHome.cs
 IslandMaker/City/NewVillage/SpotFinder.cs
@@ -536,6 +560,7 @@ IslandMaker/City/Quarters/BoneTownSums.cs
 IslandMaker/City/Quarters/BoneTownWorks.cs
 IslandMaker/City/Quarters/BoneTownYards.cs
 IslandMaker/City/RookeryFace.cs
+IslandMaker/City/RookeryFacePaint.cs
 IslandMaker/City/RookeryHutKit.cs
 IslandMaker/City/RookeryKit.cs
 IslandMaker/City/RookeryLandingKit.cs
@@ -543,6 +568,7 @@ IslandMaker/City/RookeryLandingWorks.cs
 IslandMaker/City/RookeryLiftKit.cs
 IslandMaker/City/RookeryParts.cs
 IslandMaker/City/RookeryRooms.cs
+IslandMaker/City/RookeryWalls.cs
 IslandMaker/City/SaltCityBuildings.cs
 IslandMaker/City/SaltCityPieces.cs
 IslandMaker/City/SaltCityShops.cs
@@ -953,7 +979,6 @@ LandPlan/RockClearance.cs
 LandPlan/RockFade.cs
 LandPlan/RockFalls.cs
 LandPlan/RockHold.cs
-LandPlan/RockKept.cs
 LandPlan/RockKind.cs
 LandPlan/RockSettling.cs
 LandPlan/RockSkin.cs
@@ -964,7 +989,6 @@ LandPlan/TownSpots.cs
 LandPlan/WallMaking.cs
 LandPlan/WallPiece.cs
 LandPlan/WallSets.cs
-LandPlan/WorkKept.cs
 LandPlan/WornRock.cs
 Legend/DinosaurIsle.cs
 Legend/DinosaurRange.cs

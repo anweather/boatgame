@@ -52,6 +52,10 @@ public sealed class BoatSails
 
     public float Posed { get; set; } = float.NaN;
 
+    static readonly bool Tucks = CommandLine.Has(SailShape.TuckedFlag);
+
+    public bool TucksItsFoot => Tucks && Design.squareSail && Design.awash && !Design.carved;
+
     public float Luff => Design.squareSail ? 0f : MastWidth * 0.5f + SailShape.ClothGap;
     public float MastWidth => 0.08f * Mathf.Max(1f, Design.beam * 0.4f);
     public int Masts => Mathf.Max(1, Design.masts);

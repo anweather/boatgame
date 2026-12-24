@@ -4,11 +4,11 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// The page's shapes as few bytes: corners on a lattice as fine as the shape needs, each said as how far it lies from where the triangles before it would put it; triangles ordered so that each shares an edge with one before, their corners said as how far back they were first named. The two halves of every number lie apart, so that gzip finds what repeats. town.js reads it back.
+// The page's shapes as few bytes: corners (with their place on a painting, where they have one) on a lattice as fine as the shape needs, each said as how far it lies from where the triangles before it would put it; triangles ordered so that each shares an edge with one before, their corners said as how far back they were first named. The two halves of every number lie apart, so that gzip finds what repeats. town.js reads it back.
 public sealed class Packed
 {
     readonly MemoryStream heads = new(), names = new();
-    readonly MemoryStream[] low = { new(), new(), new() }, high = { new(), new(), new() };
+    readonly MemoryStream[] low = { new(), new(), new(), new(), new() }, high = { new(), new(), new(), new(), new() };
     public int corners, triangles;
 
     static void Count(Stream s, uint v)
@@ -46,7 +46,7 @@ public sealed class Packed
             Count(heads, g.Key.Item2);
             Count(heads, (uint)of.Count);
             Count(heads, (uint)(order.Count / 3));
-            Laid(order, of.Select(v => s.corners[v]).ToList(), step);
+            Laid(order, of.Select(v => s.corners[v]).ToList(), step, (g.Key.Item2 & Soup.Painted) != 0 ? of.Select(v => s.places[v]).ToList() : null);
         }
     }
 
@@ -103,10 +103,12 @@ public sealed class Packed
         return p == a && q == b || p == b && q == a;
     }
 
-    void Laid(List<int> order, List<Vector3> at, float step)
+    void Laid(List<int> order, List<Vector3> at, float step, List<Vector2> places)
     {
         int told = 0;
-        var p = new int[at.Count, 3];
+        int many = places == null ? 3 : 5;
+        var p = new int[at.Count, 5];
+        for (int i = 0; places != null && i < at.Count; i++) (p[i, 3], p[i, 4]) = (Mathf.RoundToInt(places[i].x * Soup.PlaceStep), Mathf.RoundToInt(places[i].y * Soup.PlaceStep));
         for (int i = 0; i < at.Count; i++)
             for (int c = 0; c < 3; c++) p[i, c] = Mathf.RoundToInt(at[i][c] / step);
         for (int t = 0; t < order.Count; t += 3)
@@ -118,7 +120,7 @@ public sealed class Packed
                 if (v < told) continue;
                 told++;
                 int opposite = k == 2 && t >= 3 ? Opposite(order, t) : -1;
-                for (int c = 0; c < 3; c++)
+                for (int c = 0; c < many; c++)
                 {
                     int guess = opposite >= 0 ? p[order[t], c] + p[order[t + 1], c] - p[opposite, c] : k > 0 ? p[order[t + k - 1], c] : v > 0 ? p[v - 1, c] : 0;
                     uint off = Folded(p[v, c] - guess);
@@ -147,7 +149,7 @@ public sealed class Packed
     {
         yield return ("heads", heads.ToArray());
         yield return ("names", names.ToArray());
-        for (int c = 0; c < 3; c++)
+        for (int c = 0; c < 5; c++)
         {
             yield return ($"low{c}", low[c].ToArray());
             yield return ($"high{c}", high[c].ToArray());

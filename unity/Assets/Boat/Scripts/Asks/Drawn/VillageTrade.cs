@@ -21,6 +21,14 @@ public static class VillageTrade
         return plan.Ground(new Vector2(p.x, p.z)) + isle.y - frame.at.y;
     });
 
+    public static TradeFrame NewHomes(HomeVillagePlan plan, HomePieceKind kind, Vector3 isle)
+    {
+        var p = plan.Piece(kind);
+        return new TradeFrame(new Vector3(p.at.x + isle.x, plan.Ground(p.at) + isle.y, p.at.y + isle.z), p.turn);
+    }
+
+    public static TradeMat LaidOn(HomeVillagePlan plan, TradeFrame frame, TradeMat mat, Vector3 isle) => Laid(plan, frame, mat, isle);
+
     public static TradeFrame NearStall(HomeVillagePlan near, Vector3 isle)
     {
         var foot = near.Piece(HomePieceKind.Stall).at;

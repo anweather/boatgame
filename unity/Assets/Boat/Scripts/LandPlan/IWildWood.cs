@@ -5,5 +5,6 @@ using UnityEngine;
 public interface IWildWood
 {
     void Clear(PlantedIsland planted);
+    bool Bare(Vector2 at);
     void Grown(List<PlantedPiece> pieces, System.Func<Vector2, float> height);
 }

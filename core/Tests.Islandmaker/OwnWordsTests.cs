@@ -6,12 +6,12 @@ using UnityEngine;
 
 public class OwnWordsTests
 {
-    const int Longest = 90, FewestOfHome = 25, MostOfHome = 40, FewestHere = 3, Month = 30;
+    const int Longest = 90, FewestOfHome = 25, MostOfHome = 45, FewestHere = 3, Month = 30;
     static readonly TalkSettings S = TalkSettings.InPlay;
     static readonly string[] OurWorld = { "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "january", "christmas", "okay", "ok", "minute hand", "kilometre", "kilometres", "engine", "electric", "phone", "photo", "plastic", "computer", "television", "car", "train", "plane", "movie", "coffee", "god", "hell", "english", "sir", "madam", "guys", "awesome", "robot", "battery", "police", "doctor", "school", "internet" };
     static readonly string[] TheScreens = { "press", "click", "button", "key", "keys", "mouse", "menu", "screen", "quest", "mission", "level", "points", "score", "inventory", "health", "player", "players", "game", "save", "load", "tutorial", "objective", "xp", "spawn", "controller", "map marker" };
     static readonly string[] HomeNever = { "late", "drowned", "luck" };
-    static readonly string[] Carried = { "blue-mat", "blue-answer", "teeth", "teeth-answer", "red-strand", "strand-answer", "brother-song", "brother-answer", "crabs", "crabs-answer" };
+    static readonly string[] Carried = { "blue-mat", "blue-answer", "teeth", "teeth-answer", "red-strand", "strand-answer", "brother-song", "brother-answer", "crabs", "crabs-answer", "sail-word" };
     static readonly SpokenPart[] Parts = (SpokenPart[])System.Enum.GetValues(typeof(SpokenPart));
     static readonly TalkSign[] Signs = (TalkSign[])System.Enum.GetValues(typeof(TalkSign));
 
@@ -160,7 +160,7 @@ public class OwnWordsTests
                 var now = When(l.parts.Count > 0 ? l.parts.First() : SpokenPart.Work, l.signs.Count > 0 ? l.signs.First() : TalkSign.Fair, 10, l.after);
                 var book = new SpokenBook();
                 Assert.IsFalse(OwnWords.May(l, p, now, book), $"{p.name}: {l.words}");
-                foreach (var d in l.done) book.Done(d, 9);
+                foreach (var d in l.done) book.Done(CrewWatched.At(p.town.cast, d), 9);
                 Assert.IsTrue(OwnWords.May(l, p, now, book), $"{p.name}: {l.words}");
                 now.evening = 9 + OwnWords.FreshEvenings + 1;
                 Assert.AreEqual(l.since, OwnWords.May(l, p, now, book), $"{p.name}, days on: {l.words}");
@@ -279,6 +279,11 @@ public class OwnWordsTests
         CollectionAssert.AreEquivalent(new[] { CrewWatched.NoSail }, After(0, Seen(false), Seen(true, sail: false)).Deeds);
         CollectionAssert.AreEquivalent(new[] { CrewWatched.Swam }, After(0, Seen(false), Seen(false, boat: false, sail: false), Seen(true, boat: false, sail: false)).Deeds);
         CollectionAssert.AreEquivalent(new[] { CrewWatched.Rode, CrewWatched.Guest }, After(0, Seen(false), Seen(false, storm: true), Seen(true, guest: true)).Deeds);
+        var there = new SpokenBook();
+        CrewWatched.Step(there, Seen(false, sail: false), 0, PeopleLines.Near);
+        CrewWatched.Step(there, new CrewSeen { anyHome = true, hasABoat = true, noMast = true, landedNear = true }, 2, PeopleLines.Near);
+        Assert.IsFalse(there.Has(CrewWatched.Back) || there.Has(CrewWatched.NoSail), "home knows nothing of who came to the other village");
+        Assert.IsTrue(there.Has(CrewWatched.Near) && there.Has(CrewWatched.At(PeopleLines.Near, CrewWatched.Back)) && there.Has(CrewWatched.At(PeopleLines.Near, CrewWatched.NoSail)));
         CollectionAssert.AreEquivalent(new string[0], After(1, Seen(false, sail: false), Seen(true, sail: false)).Deeds, "she had no sail when they left");
         var first = new SpokenBook();
         CrewWatched.Step(first, new CrewSeen { anyHome = true, hut = true }, 4);

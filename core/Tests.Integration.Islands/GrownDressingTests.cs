@@ -5,7 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-[Category("Long")]
+[NonParallelizable, Category("Long")]
 public class GrownDressingTests
 {
     static readonly int[] Seeds = { 1, 13 };
@@ -28,6 +28,13 @@ public class GrownDressingTests
     }
 
     static readonly Dictionary<(int, bool), Dressed> made = new();
+    IslandWorld before;
+
+    [OneTimeSetUp]
+    public void InAWorldOfItsOwn() => before = IslandWorld.Use(new IslandWorld());
+
+    [OneTimeTearDown]
+    public void AsItWas() => IslandWorld.Use(before);
 
     static Dressed Dress(int seed, bool grown)
     {

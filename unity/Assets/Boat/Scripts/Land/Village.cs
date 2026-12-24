@@ -326,15 +326,15 @@ public partial class Village : MonoBehaviour
                 else FireLights.Drop(FireLights.VillageFire);
             }
         }
-        bool licking = lit && Lid < 0.5f;
-        if (licks != null && licking != licks.isEmitting)
+        bool flares = lit && Lid < 0.5f;
+        if (licks != null && flares != licks.isEmitting)
         {
-            if (licking) licks.Play();
+            if (flares) licks.Play();
             else licks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        if (sparks != null && licking != sparks.isEmitting)
+        if (sparks != null && flares != sparks.isEmitting)
         {
-            if (licking) sparks.Play();
+            if (flares) sparks.Play();
             else sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
         for (int i = 0; i < hearths.Count; i++)

@@ -38,6 +38,7 @@ public static class SameWorld
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
         new("worn-gorges", "the gorges and their rope bridges"),
+        new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
         new("everybody-aboard", "the village's voyage in the ship"),
         new("storm-over-home", "the great storm over home"),
@@ -74,6 +75,7 @@ public static class SameWorld
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
         new("pulled-up", "a raft that lies up on the sand"),
+        new("first-squall-warns", "the first squall's signs"),
         new("first-day-waits", "the first day that waits for the raft"),
     };
 
@@ -86,15 +88,15 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "dark-nights", "evening-light", "far-sights", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sail-tucked", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "sunset-blue", "town-nights",
+        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sail-tucked", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "keeps-itself", "city-heap", "city-weigh",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };

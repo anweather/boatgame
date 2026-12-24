@@ -95,7 +95,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static void Ahead(RaisedIsland island)
     {
         var plan = island.plan;
-        if (On && Folder != null) LowWork.Run(() =>
+        if (plan.planted?.home != null) LowWork.Run(() =>
         {
             plan.planted?.home?.Ready();
             plan.WornPaths();
@@ -116,9 +116,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var plan = island.plan;
         var print = WorkKept.Print("broken rock", plan);
         print.Add(island.worldSeed);
-        print.Add(island.heights);
-        print.Add(island.looks);
-        print.Add(island.overs);
+        print.Add(island.n);
         g.print = print.Said();
         RockWorked worked = null;
         CliffsAsked asked = null;
@@ -286,6 +284,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         planting.pieces.RemoveAll(p => p.stem > 0f && rock.Changed(p.at.x, p.at.z));
         planting.shade.RemoveAll(s => rock.Changed(s.foot.x, s.foot.y));
         Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
+    public static void Seat(RaisedIsland island, List<PlantedPiece> low)
+    {
+        if (island.Of<Made>().rock is { } rock) Seat(low, rock, p => p.at, (p, at) => { p.at = at; return p; });
     }
 
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)

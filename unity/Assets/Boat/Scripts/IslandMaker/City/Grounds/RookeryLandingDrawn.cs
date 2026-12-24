@@ -11,6 +11,8 @@ public static class RookeryLandingDrawn
         new(RookeryLanding.Key, RookeryLanding.Settlement, Drawn, new PlaceKit(RookeryLandingKit.Kinds, RookeryLandingKit.Make, RookeryLandingKit.Said, RookeryLandingKit.Features)) { heights = () => RookeryLanding.Plan.ways.Select(w => (w.name, w.line, w.halves.Min())), glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OilPane, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
     };
 
+    static readonly bool painted = RookeryFacePaint.Hand();
+
     public static ITestGround Drawn() => new WorkedGround(RookeryLanding.Key, new RookeryLandingGround(Trodden), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(RookeryLanding.Key), h, RookeryLanding.Key), null, null, null, _ => Floors(), null, null);
 
     static readonly Lazy<WornLines> trod = new(() => new WornLines(RookeryLanding.Plan.ways.Where(w => w.kind is RookWay.Street or RookWay.Path or RookWay.Lane or RookWay.Door && w.line[0].y < 5f).Select(w => (w.line.Select(RookeryLanding.Flat).ToArray(), w.Widest * 0.9f))));

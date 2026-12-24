@@ -100,6 +100,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
   if (count) {
     mkdirSync(counting, { recursive: true });
     writeFileSync(join(counting, 'SkyCommon.hlsl'), countedMarch(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
+    writeFileSync(join(counting, 'CloudTraced.hlsl'), countedTrace(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
   }
   const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
@@ -109,7 +110,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
-    writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : drawnWide(name === 'cap' ? capInPixels(p.text) : p.text));
+    writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name === 'cap' ? capInPixels(p.text) : p.text));
     const own = parts.flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name === 'cap') writeFileSync(src, capOnScreen(p.text));

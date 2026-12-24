@@ -34,6 +34,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public const float BreezeFades = WeatherHere.BreezeFades;
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
+    public double smallGust = double.NaN;
+    public Vector2 smallGustPlace;
+    public static readonly bool SquallWarns = CommandLine.Has(SquallSigns.Flag);
     public float gustStrength, gustLeaves = 1f;
     public const float GustWarns = StartingWind.Warns, GustHolds = StartingWind.Holds, GustRises = StartingWind.Rises, GustRuns = WeatherHereNow.GustRuns, GustWide = WeatherHereNow.GustWide;
 
@@ -320,6 +323,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
         CloudShadowsShown.None();
         if (shadows != null) { shadows.Release(); DestroyImmediate(shadows); shadows = null; }
+        if (disc != null) { disc.Release(); DestroyImmediate(disc); disc = null; }
         if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
@@ -480,7 +484,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public WeatherHere.FirstBreeze FirstBreezeNow => new WeatherHere.FirstBreeze
     {
-        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves,
+        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves, warns = SquallWarns, smallGust = smallGust,
     };
 
     void FillTable()
@@ -819,7 +823,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Felt?.Invoke(now);
     }
 
-    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay");
+    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay"), SquallCrestsId = Shader.PropertyToID("_SeaSquallCrests");
+
 
     void Gust()
     {
@@ -829,7 +834,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         now.firstBreeze = FirstBreezeNow;
         now.gustComing = GustComing;
         now.gustWarning = GustWarning;
-        now.squall = WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        bool small = SquallWarns && SquallSigns.GustSeen(now.world, now.firstBreeze.Told);
+        now.squall = small ? SquallSigns.SmallGust(now.world, now.firstBreeze.Told, smallGustPlace, breezeToward) : WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        bool crests = SquallWarns && now.squall.at.w > 0f;
+        LooksCompiled.Squall(crests);
+        Shader.SetGlobalFloat(SquallCrestsId, crests ? 1f : 0f);
         Shader.SetGlobalVector(SquallId, Scene(now.squall.at));
         Shader.SetGlobalVector(SquallWayId, now.squall.way);
         Framed?.Invoke(now);
@@ -868,14 +877,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
+    readonly StormOnTheSeaShown stormOnTheSea = new();
     readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormOnTheSeaShown.Switched) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
+        stormOnTheSea.Set(systems, at, World.By, stormsAfar, count);
     }
 
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
@@ -959,7 +970,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [Tooltip("The side of the square of shadows round the view (m), and its texels a side.")]
     public float shadowSpan = 9000f;
     public int shadowTexels = 256;
-    RenderTexture shadows;
+    RenderTexture shadows, disc;
     Material shadowMaterial;
     float shadowHere = 1f, shadowWanted = 1f;
     bool readingShadow;
@@ -995,7 +1006,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var rect = new Vector4(corner.x - World.By.x, corner.y - World.By.y, 1f / shadowSpan, shadowTexels);
             shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
             shadowMaterial.SetFloat(CloudsLeastId, EveningLight.CloudsLeast(SunDirection(HourHere, Latitude).y));
-            Graphics.Blit(null, shadows, shadowMaterial, 2);
+            if (SkyLooks.Shown != SkyLooks.None) SunsDiscThroughClouds();
+            Graphics.Blit(null, shadows, shadowMaterial, ShadowPass);
             CloudShadowsShown.Picture(shadows, rect);
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
@@ -1006,6 +1018,23 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         CloudShadowsShown.Here(shadowHere);
+    }
+
+    const int ShadowPass = 2, DiscPass = 10, DiscDots = 32;
+    static readonly int DiscId = Shader.PropertyToID("_CloudDiscTex");
+
+    void SunsDiscThroughClouds()
+    {
+        if (disc == null)
+        {
+            disc = new RenderTexture(DiscDots, DiscDots, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear)
+            {
+                name = "The sun's disc through the clouds", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave,
+            };
+            disc.Create();
+        }
+        Graphics.Blit(null, disc, shadowMaterial, DiscPass);
+        shadowMaterial.SetTexture(DiscId, disc);
     }
 
     System.Action<UnityEngine.Rendering.AsyncGPUReadbackRequest> shadowRead;

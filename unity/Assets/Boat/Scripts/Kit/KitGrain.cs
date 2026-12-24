@@ -50,7 +50,7 @@ public static class KitGrain
         {
             foreach (string l in looks) all[l] = stuff;
         }
-        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
+        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
         Are(GrainPaint.Lava, CityLooks.LavaSheen, CityLooks.LavaRust);
@@ -102,11 +102,8 @@ public static class KitGrain
         return outdoors + KitMesh.Afar + look.Substring(outdoors.Length);
     }
 
-    static readonly Dictionary<string, KitStuff> rock = new[] { CityLooks.BedsWhite, CityLooks.BedsStreak, CityLooks.BedsBare, CityLooks.BedsDeep }.ToDictionary(l => l + KitMesh.Afar, l => new KitStuff("beds", GrainWay.Standing, RockPaint.BedAcross, RockPaint.BedHigh, 0, 1, 1, null));
-
     public static KitMesh.Skin AsPlain(KitMesh.Skin k)
     {
-        if (!k.Painted && rock.TryGetValue(k.look, out var beds)) return Laid(k, beds, k.look.Substring(0, k.look.Length - KitMesh.Afar.Length));
         if (k.Painted || StuffOf(k.look) == null) return k;
         var made = new KitMesh.Skin(Plain(k.look), k.part, k.cell);
         made.vertices.AddRange(k.vertices);

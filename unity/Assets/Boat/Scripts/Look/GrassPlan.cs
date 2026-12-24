@@ -111,6 +111,7 @@ public static class GrassPlan
         Vector2 today;
         int n;
         float step, half;
+        System.Func<int, int, bool> bare;
 
         public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null, byte[] sheltered = null)
         {
@@ -120,6 +121,7 @@ public static class GrassPlan
             this.sheltered = sheltered;
             this.n = n;
             this.step = step;
+            this.bare = bare;
             half = plan.half;
             today = plan.Grown == null ? Vector2.zero : plan.AnchorShift;
             centre = eye;
@@ -200,10 +202,21 @@ public static class GrassPlan
             if (!clear.TryGetValue(k, out float c))
             {
                 var p = GroundPoint(heights, n, step, half, k);
-                c = p.y < (plan.made != null ? LowestMade : Lowest) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
+                c = p.y < (plan.made != null ? LowestMade : Lowest) || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
                 clear[k] = c;
             }
             return c;
+        }
+
+        bool ByBare(int k)
+        {
+            if (bare == null) return false;
+            for (int c = 0; c < 4; c++)
+            {
+                int i = k % n - (c & 1), j = k / n - (c >> 1);
+                if (i >= 0 && j >= 0 && i < n - 1 && j < n - 1 && bare(i, j)) return true;
+            }
+            return false;
         }
 
         Vector4 LookAt(int k)

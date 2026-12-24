@@ -85,6 +85,34 @@ public class GrassPlanTests
     }
 
     [Test]
+    public void BesideBareGroundTheGrassThinsOutAndEndsInNoRuledLine()
+    {
+        var plan = IslandPlan.Home(1);
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        var colors = new Color32[n * n];
+        System.Array.Fill(heights, 5f);
+        System.Array.Fill(colors, new Color32(0, 0, 0, 255));
+        var eye = plan.village + new Vector2(30f, 25f);
+        int cut = Mathf.FloorToInt((eye.x - plan.centre.x + plan.half) / step);
+        var patch = GrassPlan.Near(plan, heights, colors, n, step, eye, GrassPlan.Reach, bare: (i, _) => i >= cut);
+        float edge = cut * step - plan.half;
+        int beside = 0, grassed = 0;
+        for (int k = 0; k < patch.verts.Length; k++)
+        {
+            Assert.LessOrEqual(patch.verts[k].x, edge + 1e-3f);
+            if (patch.verts[k].x > edge - 1e-3f)
+            {
+                beside++;
+                Assert.AreEqual(0f, patch.colors[k].a);
+            }
+            else if (patch.colors[k].a > 0f) grassed++;
+        }
+        Assert.Greater(beside, 0);
+        Assert.Greater(grassed, 0);
+    }
+
+    [Test]
     public void ThePatchKeepsNearTheView()
     {
         var plan = IslandPlan.Home(1);

@@ -13,6 +13,8 @@ public sealed class CountryCone : CountryHand
     const string Lava = ConePen.Lava, Rust = ConePen.Rust, Ohia = ConePen.Ohia;
 
     public override string People => "cone";
+    public override string Keeps => "Goat";
+    public override bool KeepsDark => true;
     public override string Country => "the people of the smoking cone";
     public override (string name, string shown)[] Goods { get; } = new[] { ("blown bottles", "0"), ("fired pots", "1"), ("sand-baked bread", "2"), ("smoked tuna", "3"), ("black glass blades", "4"), ("net floats of blue glass", "5") };
     static readonly string[] makers = { "bottle blower", "potter", "sand baker", "tuna smoker", "knapper", "float blower" };

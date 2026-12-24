@@ -12,6 +12,7 @@ public sealed class CountryChalk : HomesHand
     const string White = ChalkParts.White, Flint = ChalkParts.Flint, Sarsen = ChalkParts.Sarsen, Oak = ChalkParts.Oak, Dark = ChalkParts.DarkOak, Grey = ChalkParts.GreyOak, Ash = ChalkParts.Ash, Straw = ChalkParts.Straw, OldStraw = ChalkParts.OldStraw, Wool = ChalkParts.Wool, Iron = ChalkParts.Iron, Linen = ChalkParts.Linen, Rope = ChalkParts.Rope;
 
     public override string People => "chalk";
+    public override string Keeps => "Sheep";
     public override string Country => "the chalk people";
     public override (string name, string shown)[] Goods { get; } = new[] { ("cheese", "loaves"), ("spun wool", "cloth"), ("cider", "casks"), ("sheepskins", "cloth"), ("tallow candles", "lamps"), ("flint knives", "teeth") };
     public override string[] Finds { get; } = new[] { "a flint with a hole through it, hung where the wind takes it", "a small white horse cut in the turf behind the last house", "a sheep's bell with another island's mark" };

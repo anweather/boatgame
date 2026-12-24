@@ -71,6 +71,7 @@ public static class SeaInputs
         var systems = new WeatherCells.Systems();
         held.Now(seed, weatherNow, pace, at2, systems);
         var here = held.Everywhere ?? WeatherCells.At(seed, at2, drifted, systems);
+        if (Number("storm-sea", 0f) > 0f) StormsOnTheSea(systems, at2);
         var breezeOver = LandAndSeaBreeze.At(seed, at2, hour, pace, here.overcast);
         var ownWind = WeatherCells.Wind(seed, at2, systems, out float still, out float calm);
         var wind = LandAndSeaBreeze.Blow(ownWind, here.storm, breezeOver, still);
@@ -721,6 +722,17 @@ public static class SeaInputs
             return new Unity.Collections.NativeArray<Unity.Mathematics.float4>(cells);
         }
         return new SurfBed { cells = Read("_SeaBed"), ways = Read("_SeaShoreWay"), n = n, corner = new Unity.Mathematics.float2(rect[0].GetSingle(), rect[1].GetSingle()), step = side / n, present = true };
+    }
+
+    static void StormsOnTheSea(WeatherCells.Systems systems, Vector2 eye)
+    {
+        Vector4[] at = new Vector4[StormOnTheSea.Most], way = new Vector4[StormOnTheSea.Most], force = new Vector4[StormOnTheSea.Most];
+        int blows = StormOnTheSea.Blows(systems, eye, Vector2.zero, at, way, force);
+        Global("_SeaBlow", at);
+        Global("_SeaBlowWay", way);
+        Global("_SeaBlowForce", force);
+        Global("_SeaBlowNumbers", StormOnTheSea.Numbers);
+        Global("_SeaStorm", 1f, blows, 0f, 0f);
     }
 
     static void LightAndAir(JsonElement sky, bool forced, WeatherCells.Local here, float hour, Vector2 at, int seed, double weatherNow, PaceSettings pace, HeldWeather held, WeatherHere.FirstBreeze first)

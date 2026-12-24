@@ -46,10 +46,17 @@ public sealed class LandLevels
         return level;
     }
 
-    public static CornerPiece Own(int[] tris, int points)
+    static int[] NoPlaces(int points)
     {
         var place = new int[points];
         Array.Fill(place, -1);
+        return place;
+    }
+
+    public static CornerPiece Own(int[] tris, int points) => Own(tris, NoPlaces(points));
+
+    static CornerPiece Own(int[] tris, int[] place)
+    {
         var corners = new List<int>();
         var own = new int[tris.Length];
         for (int k = 0; k < tris.Length; k++)
@@ -62,7 +69,24 @@ public sealed class LandLevels
             }
             own[k] = place[v];
         }
+        foreach (int v in corners) place[v] = -1;
         return new CornerPiece { corners = corners.ToArray(), tris = own };
+    }
+
+    public static LandLevels Whole(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, float[] from, float[] least) => Of(LooseParts.Of(at, tris), at, NoPlaces(at.Count), from, least);
+
+    static LandLevels Of(List<LooseParts.Part> parts, IReadOnlyList<Vector3> at, int[] place, float[] from, float[] least)
+    {
+        var one = new LandLevels(from);
+        for (int l = 0; l <= from.Length; l++)
+        {
+            var own = new List<int>();
+            foreach (var part in parts)
+                if (l == 0 || part.Size >= least[l - 1]) own.AddRange(part.tris);
+            one.levels.Add(Own(own.ToArray(), place));
+        }
+        one.Bound(at);
+        return one;
     }
 
     public static List<LandLevels> BySize(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, float square, float[] from, float[] least)
@@ -82,18 +106,10 @@ public sealed class LandLevels
             some.Add(part);
         }
         var laid = new List<LandLevels>();
+        var place = NoPlaces(at.Count);
         foreach (var key in order)
         {
-            var one = new LandLevels(from);
-            for (int l = 0; l <= from.Length; l++)
-            {
-                var own = new List<int>();
-                foreach (var part in squares[key])
-                    if (l == 0 || part.Size >= least[l - 1]) own.AddRange(part.tris);
-                one.levels.Add(Own(own.ToArray(), at.Count));
-            }
-            one.Bound(at);
-            laid.Add(one);
+            laid.Add(Of(squares[key], at, place, from, least));
         }
         return laid;
     }

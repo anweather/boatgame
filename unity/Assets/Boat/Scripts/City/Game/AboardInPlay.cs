@@ -128,7 +128,8 @@ public sealed class AboardInPlay : MonoBehaviour
             AboardShown.Begin();
         }
         if (Shared.Keeper && Ground != null && Alive != null) Decide();
-        VillagePeople.Elsewhere = Told.begun;
+        GoesDown();
+        VillagePeople.Elsewhere = Shows;
         Weigh();
         Rope();
     }
@@ -148,7 +149,7 @@ public sealed class AboardInPlay : MonoBehaviour
     {
         seed = world;
         Ground = null;
-        making = Task.Run(() =>
+        making = LowWork.OutOfSight(() =>
         {
             var island = IslandPlan.Home(world);
             var plan = HomeVillageLaid.PlanOf(island);
@@ -191,6 +192,39 @@ public sealed class AboardInPlay : MonoBehaviour
         return nearest;
     }
 
+    static bool Alongside => Gangway.Instance != null && Gangway.Instance.Down && Gangway.Instance.Ship == Ship && Ship != null;
+
+    public bool Shows => Told.begun && !double.IsNaN(downFor) && walking == null;
+
+    double downFor = double.NaN;
+    Task<Vector3[][]> walking;
+
+    void GoesDown()
+    {
+        if (Ground == null || !Told.begun)
+        {
+            downFor = double.NaN;
+            return;
+        }
+        if (walking is { IsCompleted: true })
+        {
+            if (walking.IsFaulted) Debug.LogException(walking.Exception);
+            else Ground.down = walking.Result;
+            walking = null;
+        }
+        double at = Told.WentDownAt;
+        if (walking != null || downFor == at) return;
+        downFor = at;
+        Ground.down = null;
+        if (GameClock.World - at > AshoreWay.WalksDownFor || VillagePeople.Home is not { alive: HomeVillageAlive home }) return;
+        float t = home.SecondsAt(HourAboard(at));
+        var stood = new LiveNow[CarryPlan.Everybody];
+        for (int i = 0; i < stood.Length; i++) stood[i] = CarryPlan.Guest(i) ? SingersShown.StoodHere(i) : home.life.Now(home.life.people[i], t);
+        var after = VillagePeople.Storm?.Invoke()?.morning;
+        var (plan, beach) = (village, Ground.beach);
+        walking = Task.Run(() => AshoreWay.Down(plan, i => stood[i], after != null ? after.Way : (a, b) => home.crowd.folk.routes.Walk(a, b, true), beach));
+    }
+
     void Decide()
     {
         if (!GameClock.Reached(nextLook)) return;
@@ -199,8 +233,8 @@ public sealed class AboardInPlay : MonoBehaviour
         if (!Told.begun)
         {
             if (RuiningStorm.StageAt(Pace.Settings, world) != RuinStage.Past) return;
-            Told.AllOf(CarriedAt.Ashore, world);
-            Told.BeginsAgain();
+            if (StormOverHome.On && (HomeStormInPlay.Instance?.Storm is not { } storm || !storm.GoesDown(RuiningStorm.Since(Pace.Settings, world), HourAboard(world), Alongside))) return;
+            Told.GoDown(world, SingersShown.AtHomeNow);
             changed = true;
         }
         var ship = Ship;
@@ -225,6 +259,7 @@ public sealed class AboardInPlay : MonoBehaviour
             gangway = Gangway.Instance != null && Gangway.Instance.Down && Gangway.Instance.Ship == ship && ship != null && Ground.toTheGangway != null ? Ground.gangwaySide : 0,
             singers = SingersShown.AtHomeNow, newHome = NewHomeKept.Lands != null, foot = ship != null ? Ladder(ship) : default, bow = ship != null ? World.Of(AboardAlive.Bow(Lies())) : default,
             lively = ship != null && felt.Lively, heavy = ship != null && felt.Heavy, sighted = ship != null ? Sighted(ship) : null, land = Landing(ship),
+            toTheBeach = i => AboardAlive.DownMetres(i, Ground),
             toTheGangway = i => Alive.GangwayMetres(i, Ground), toTheirPlace = i => Alive.DeckMetres(i, Ground.gangwaySide, Told.now), toTheSide = i => Alive.DeckMetres(i, Told.land.side, Told.now), toTheShore = i => Alive.ShoreSeconds(i, Told, Lies(), Ground),
         };
         if (Told.Step(s))
@@ -232,7 +267,11 @@ public sealed class AboardInPlay : MonoBehaviour
             changed = true;
             Debug.Log("ABOARD " + Told.Text());
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
-            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story) story.BeforeTheLastVoyage(true);
+            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
+            {
+                story.BeforeTheLastVoyage(true);
+                KeepSoon.Ask("the village aboard for the last voyage");
+            }
         }
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;

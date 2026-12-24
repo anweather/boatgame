@@ -55,7 +55,9 @@ public sealed class FineGround
 
     public bool Any => cells.Count > 0;
 
-    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth)
+    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth) => Of(areas, heights, k => coarse[k], n, step, half, centre, truth);
+
+    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth)
     {
         var g = new FineGround(n, step, half);
         if (areas == null || areas.Count == 0) return g;
@@ -76,7 +78,7 @@ public sealed class FineGround
         return g;
     }
 
-    void Make(float[] heights, Color[] coarse, Vector2 centre, Truth truth)
+    void Make(float[] heights, System.Func<int, Color> coarse, Vector2 centre, Truth truth)
     {
         side = (n - 1) * k + 1;
         s = step / k;
@@ -100,7 +102,7 @@ public sealed class FineGround
                         float u = a / (float)k, vv = b / (float)k;
                         var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
                         float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
-                        var cc = Color.Lerp(Color.Lerp(coarse[j * n + i], coarse[j * n + i + 1], u), Color.Lerp(coarse[(j + 1) * n + i], coarse[(j + 1) * n + i + 1], u), vv);
+                        var cc = Color.Lerp(Color.Lerp(coarse(j * n + i), coarse(j * n + i + 1), u), Color.Lerp(coarse((j + 1) * n + i), coarse((j + 1) * n + i + 1), u), vv);
                         var nn = Vector3.Lerp(Vector3.Lerp(Node(heights, i, j), Node(heights, i + 1, j), u), Vector3.Lerp(Node(heights, i, j + 1), Node(heights, i + 1, j + 1), u), vv);
                         float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));
                         float h = drawn;

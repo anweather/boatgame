@@ -18,6 +18,8 @@ public sealed class IslandPlanting
     readonly float[] sheltered, hollow, wet, shades, weather;
     readonly List<Vector3> kept = new();
     readonly Dictionary<long, List<Vector3>> taken = new();
+    public PlantSquares squares { get; private set; }
+    internal float Roomiest { get; private set; }
 
     IslandPlanting(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half)
     {
@@ -39,9 +41,9 @@ public sealed class IslandPlanting
     public static IslandPlanting Kept(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
     {
         var planted = plan.planted;
-        if (!WorkKept.On) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
+        if (!WorkKept.On || planted.bySquares) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
         planted.home?.Ready();
-        string print = PrintOf(plan, heights, n, step, solid);
+        string print = PrintOf(plan, n, solid);
         IslandPlanting kept = null;
         if (WorkKept.Read(print, r =>
             {
@@ -65,26 +67,16 @@ public sealed class IslandPlanting
         return made;
     }
 
-    static string PrintOf(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
+    static string PrintOf(IslandPlan plan, int n, List<Vector3> solid)
     {
         var planted = plan.planted;
         var print = WorkKept.Print("planted " + planted.biome, plan);
         print.Add(planted.seed);
-        print.Add(planted.peak);
-        print.Add(n);
-        print.Add(step);
-        print.Add(heights);
-        print.Add(solid.ToArray());
-        print.Add(planted.lines.ToArray());
-        print.Add(planted.rounds.ToArray());
-        print.Add(planted.built.ToArray());
-        print.Add(new[] { planted.weatherFrom, planted.view ?? Vector2.zero, planted.landing ?? Vector2.zero });
-        foreach (var run in planted.trodden) print.Add(run.ToArray());
-        foreach (var street in planted.streets)
-        {
-            print.Add(street.line.ToArray());
-            print.Add(street.half);
-        }
+        print.Near(planted.peak);
+        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
+        print.Near(planted.view ?? Vector2.zero);
+        print.Near(planted.landing ?? Vector2.zero);
+        foreach (var round in planted.rounds) print.Near(round.at);
         return print.Said();
     }
 
@@ -96,24 +88,13 @@ public sealed class IslandPlanting
         planted.home?.Ready();
         g.Look();
         foreach (var s in solid) g.Take(new Vector2(s.x, s.y), s.z);
-        if (planted.home != null)
-            foreach (var p in planted.home.ByHand(g.Height))
-            {
-                g.pieces.Add(p);
-                if (p.stem <= 0f) continue;
-                g.Take(p.Local, p.stem + 1f);
-                g.shade.Add(new PalmPlan.Standing { foot = p.Local, crown = p.Local, footReach = p.stem * 1.6f, crownReach = p.kind == IslandPlant.UncutTree ? 13f : 6f });
-            }
-        foreach (var mark in PathMarks.Lay(planted, g.At))
+        g.HandLaid();
+        if (planted.bySquares)
         {
-            g.pieces.Add(mark);
-            if (mark.stem > 0f) g.Take(mark.Local, mark.stem + 0.3f);
-        }
-        foreach (var rest in planted.home != null ? new() : IslandRests.Lay(planted, g.At, g.Room, half))
-        {
-            g.pieces.Add(rest.piece);
-            g.Take(rest.piece.Local, rest.room);
-            g.kept.Add(new Vector3(rest.piece.at.x, rest.piece.at.z, rest.room));
+            foreach (var rule in rules) g.Roomiest = Mathf.Max(g.Roomiest, rule.room * rule.size.y);
+            g.squares = new PlantSquares(g, rules, half);
+            g.squares.Standing(g.pieces, g.shade);
+            return g;
         }
         bool shaded = false;
         for (int r = 0; r < rules.Length; r++)
@@ -127,12 +108,37 @@ public sealed class IslandPlanting
             g.Rule(rules[r], r);
         }
         planted.home?.Crowned(g.pieces);
+        g.taken.Clear();
+        g.taken.TrimExcess();
         return g;
+    }
+
+    void HandLaid()
+    {
+        if (planted.home != null)
+            foreach (var p in planted.home.ByHand(Height))
+            {
+                pieces.Add(p);
+                if (p.stem <= 0f) continue;
+                Take(p.Local, p.stem + 1f);
+                shade.Add(new PalmPlan.Standing { foot = p.Local, crown = p.Local, footReach = p.stem * 1.6f, crownReach = p.kind == IslandPlant.UncutTree ? 13f : 6f });
+            }
+        foreach (var mark in PathMarks.Lay(planted, At))
+        {
+            pieces.Add(mark);
+            if (mark.stem > 0f) Take(mark.Local, mark.stem + 0.3f);
+        }
+        foreach (var rest in planted.home != null ? new() : IslandRests.Lay(planted, At, Room, half))
+        {
+            pieces.Add(rest.piece);
+            Take(rest.piece.Local, rest.room);
+            kept.Add(new Vector3(rest.piece.at.x, rest.piece.at.z, rest.room));
+        }
     }
 
     public float Height(Vector2 p) => BeachPlants.GroundAt(heights, n, step, half, p);
 
-    float R(int rule, int salt, int i, int j) => Seeded.Grain(unchecked(planted.seed * 7 + rule * 104729 + salt * 1299709), i, j);
+    internal float R(int rule, int salt, int i, int j) => Seeded.Grain(unchecked(planted.seed * 7 + rule * 104729 + salt * 1299709), i, j);
 
     void Look()
     {
@@ -238,7 +244,7 @@ public sealed class IslandPlanting
             }
     }
 
-    bool Room(Vector2 p, float room)
+    internal bool Room(Vector2 p, float room)
     {
         long key = ((long)Mathf.FloorToInt(p.x / RoomCell) << 32) ^ (uint)Mathf.FloorToInt(p.y / RoomCell);
         if (!taken.TryGetValue(key, out var list)) return true;
@@ -250,46 +256,64 @@ public sealed class IslandPlanting
         return true;
     }
 
-    struct Tried
+    internal struct Tried
     {
         public PlantedPiece piece;
         public float room, crown;
         public bool stands;
     }
 
+    internal static int CellsOf(PlantRule rule, float half) => Mathf.CeilToInt(half * 2f / rule.every);
+
+    internal static PalmPlan.Standing ShadeOf(PlantedPiece piece, float crown) => new() { foot = piece.Local, crown = piece.Local, footReach = Mathf.Max(piece.stem * 3f, 0.6f), crownReach = crown };
+
     void Rule(PlantRule rule, int index)
     {
-        int cells = Mathf.CeilToInt(half * 2f / rule.every), each = 1 + rule.group;
-        var tried = new Tried[cells * cells * each];
+        int cells = CellsOf(rule, half);
+        var rows = new List<Tried>[cells];
         GridRows.Each(cells, j =>
         {
-            for (int i = 0; i < cells; i++)
-            {
-                var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
-                if (R(index, 3, i, j) >= rule.share || Height(p) < Mathf.Min(rule.lowest, LowBeach)) continue;
-                if (rule.nearPeople && planted.home.WalkedNear(p) < HomePlanted.WalkedMost) continue;
-                var at = At(p);
-                if (!Suits(rule, at)) continue;
-                float fits = Mathf.Clamp01(rule.where(at)) * rule.share;
-                if (R(index, 3, i, j) >= fits) continue;
-                int slot = (j * cells + i) * each;
-                tried[slot] = Laid(rule, index, at, i, j, 0, 1f);
-                for (int k = 1; k < each; k++)
-                {
-                    float a = (R(index, 4 + k * 5, i, j) + k) * 2.39996f, r = rule.groupReach * Mathf.Sqrt((k - 0.5f + R(index, 5 + k * 5, i, j)) / rule.group);
-                    var q = At(p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
-                    if (!Suits(rule, q) || rule.where(q) <= 0.02f) continue;
-                    tried[slot + k] = Laid(rule, index, q, i, j, k, Mathf.Lerp(1f, 0.6f, r / rule.groupReach));
-                }
-            }
+            var row = new List<Tried>();
+            for (int i = 0; i < cells; i++) Try(rule, index, i, j, row);
+            if (row.Count > 0) rows[j] = row;
         });
-        foreach (var t in tried)
+        for (int j = 0; j < cells; j++)
         {
-            if (!t.stands || !Room(t.piece.Local, t.room)) continue;
-            Take(t.piece.Local, t.room);
-            pieces.Add(t.piece);
-            if (t.crown > 0f) shade.Add(new PalmPlan.Standing { foot = t.piece.Local, crown = t.piece.Local, footReach = Mathf.Max(t.piece.stem * 3f, 0.6f), crownReach = t.crown });
+            if (rows[j] == null) continue;
+            foreach (var t in rows[j])
+            {
+                if (!Room(t.piece.Local, t.room)) continue;
+                Take(t.piece.Local, t.room);
+                pieces.Add(t.piece);
+                if (t.crown > 0f) shade.Add(ShadeOf(t.piece, t.crown));
+            }
+            rows[j] = null;
         }
+    }
+
+    internal void Try(PlantRule rule, int index, int i, int j, List<Tried> into)
+    {
+        float roll = R(index, 3, i, j);
+        if (roll >= rule.share) return;
+        var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
+        if (Height(p) < Mathf.Min(rule.lowest, LowBeach)) return;
+        if (rule.nearPeople && planted.home.WalkedNear(p) < HomePlanted.WalkedMost) return;
+        var at = At(p);
+        if (!Suits(rule, at)) return;
+        if (roll >= Mathf.Clamp01(rule.where(at)) * rule.share) return;
+        Keep(Laid(rule, index, at, i, j, 0, 1f), into);
+        for (int k = 1; k <= rule.group; k++)
+        {
+            float a = (R(index, 4 + k * 5, i, j) + k) * 2.39996f, r = rule.groupReach * Mathf.Sqrt((k - 0.5f + R(index, 5 + k * 5, i, j)) / rule.group);
+            var q = At(p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+            if (!Suits(rule, q) || rule.where(q) <= 0.02f) continue;
+            Keep(Laid(rule, index, q, i, j, k, Mathf.Lerp(1f, 0.6f, r / rule.groupReach)), into);
+        }
+    }
+
+    static void Keep(Tried t, List<Tried> into)
+    {
+        if (t.stands) into.Add(t);
     }
 
     bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
@@ -338,7 +362,7 @@ public sealed class IslandPlanting
         return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = !Refused(rule, piece) };
     }
 
-    void Shaded()
+    internal void Shaded()
     {
         foreach (var s in shade)
         {

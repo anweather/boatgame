@@ -1253,6 +1253,10 @@ and the sailing word follows once in brackets.
   4 s and breaks the mast if its sail is up. After it the starting wind
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
+  Behind `-first-squall-warns` (`Sky/SquallSigns.cs`) more tells of it: a **small gust** passes first, 240 m from the
+  dock, black water with white crests that shoves the sail and is seen running on ahead; before the squall itself the
+  light goes, the wind drops so that the sail hangs, and it is heard coming over the water. The **ribbon** on the
+  raft's mast, at the height of a seated eye, says that it is wind: it streams, falls limp and lifts back toward one.
 
 **Field ground** (a biome test ground), its **headland**, **tramlines**, **ridge and furrow** and **sunken lane**
 : The worked farmland's test ground (C143's biome test grounds, `FieldGround`, `FieldGroundScatter`): old enclosed
@@ -1400,6 +1404,10 @@ and the sailing word follows once in brackets.
   distance the fog gives, all in a flat grey; the sun a pale disc; the
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
+
+**White pan**, the **covers**, the **dip**, the **red strand**
+: The near village's own words (`docs/design/cities/near/voice.md`): a pan that is **white** is ready to be raked; its plaited **covers** go on every night and before rain; the dip is the pole that
+  lifts the sea into the pans; the red strand is the one red thread in every rope made there.
 
 **Near isle**, the **near village** and its **salt pans**, **flax plot** and **stall**
 : The **near isle** is a small palm isle 7.4 km from home at 335 degrees, the same in every world (D61, #1571;
@@ -1738,6 +1746,11 @@ and the sailing word follows once in brackets.
 : A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun, in hands, and the sign it gives (`Tales`).
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
+
+**Village's gift** and **on their word** (`-trade` with `-somebody-knows`; `docs/design/studies/1655-the-village-gives/`)
+: The gift is a cloth with small coins in it, five from everybody, hung on home's ask board of an evening when a crew has gone long without paying
+  for a piece of the ship; once in a game, twice at most (`VillageGift`). A crew the village has given to is vouched for: when it cannot pay, the
+  wright begins the next piece **on their word** and says what she wants for it, one piece at a time (`Shipyard.BeginOnTheirWord`).
 
 **Gorge**, **falls**, **rope bridge** and **rim walk**
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
@@ -2139,7 +2152,7 @@ and the sailing word follows once in brackets.
 
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
-  small moon of its own that goes round it in 2.6 days (D15). A new game begins with a **young moon** over its first evening (`MoonStart`), and
+  small moon of its own that goes round it in 2.6 days (D15). A new game begins with a moon near full over its first evening (`MoonStart`), and
   each save keeps its own.
 
 **Covered night**
@@ -2223,6 +2236,11 @@ and the sailing word follows once in brackets.
   for it; one who looks about has not asked. With a boat of theirs under way it is hurrying a passage, with none it is passing
   time. Whoever is on their feet is asked once, at the foot of the picture. A **landfall** is land that comes within a
   kilometre: it ends the hurry once, and sitting down again goes on, slower.
+
+**The game keeps itself**, a **kept save** and a **quiet moment** (`-keeps-itself`, #1730)
+: Every five minutes of play or so the game writes a save by itself, a kept save, beside the player's **own save** (the one
+  Save makes and leaving writes) and never over it; the two before it are held. It waits for a quiet moment: nobody falling,
+  down, adrift or under a wave, no squall's hit, no island being raised. The start goes on from the newest of them all.
 
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
@@ -3293,6 +3311,10 @@ and the sailing word follows once in brackets.
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
 - **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
+- **Village animals:** the ones people keep (#99, `-village-animals`, off by default): at home the old yellow dog, hens and a cock, two
+  goats on ropes, the growers' pig and nobody's cat; on the farms of the nine peoples one kind each.
+- **Errand:** what calls one of them from its day a while (a fish laid down, a hand letting it go) and brings it back to it.
+- **The dog's visits:** how often somebody of the crew has come near the old dog after being right away; from the fourth he gets up for them.
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
   **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream

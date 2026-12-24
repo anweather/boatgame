@@ -43,6 +43,7 @@ public sealed class PassingTime
         if (Pace > 1f && to >= mark)
         {
             to = mark;
+            if (inBed >= players) KeepSoon.Ask("a night slept");
             Stopped = Why.Light;
             Held = true;
             Pace = 1f;

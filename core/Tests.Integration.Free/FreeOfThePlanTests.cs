@@ -58,6 +58,7 @@ public class FreeOfThePlanTests
         public bool Grown(IslandSeen island) => false;
         public Vector2 GrownHighestAt(IslandSeen island) => mound.centre;
         public float GrownHighest(IslandSeen island) => mound.peak;
+        public bool WoodsKnown(IslandSeen island) => true;
         public float CapBase(IslandSeen island) => 0f;
         public Vector2 DockHead(IslandSeen island) => mound.centre + new Vector2(mound.radius, 0f);
         public Vector2 Anchor(IslandSeen island) => DockHead(island);

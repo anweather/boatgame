@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public sealed partial class IslandPlantStand
@@ -17,7 +18,7 @@ public sealed partial class IslandPlantStand
         public readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Lists];
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
         public readonly bool[] fades = new bool[Lists];
-        public readonly List<Held> held = new();
+        public readonly List<(Block block, List<Held> held)> stands = new();
         public bool stale = true;
     }
 
@@ -32,21 +33,31 @@ public sealed partial class IslandPlantStand
     sealed class Square32
     {
         public Bounds bounds;
-        public bool seen, wasSeen;
+        public bool seen, wasSeen, hides;
+        public int hidesAt = -1;
         public float away;
     }
+
+    sealed class Block
+    {
+        public Laid of;
+        public Bounds bounds;
+        public readonly List<Square32> squares = new();
+        public bool near, wasNear;
+    }
+
+    public const float BlockWide = 256f;
 
     static readonly Dictionary<int, Mesh[]> meshes = new();
 
     readonly List<SlotDrawn> slots = new();
-    readonly List<Square32> squares = new();
+    readonly List<Block> blocks = new();
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
-    readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
 
-    public int Count { get; }
+    public int Count { get; private set; }
 
     public static System.Collections.IEnumerable MeshesInParts(Laid laid, double msAFrame)
     {
@@ -65,74 +76,104 @@ public sealed partial class IslandPlantStand
         }
     }
 
+    readonly Dictionary<int, SlotDrawn> bySlot = new();
+
     public IslandPlantStand(IslandPlan plan, Laid laid, Material material)
     {
         this.material = material;
         foreach (var _ in MeshesInParts(laid, double.MaxValue)) { }
-        var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        extent = new Bounds(c, Vector3.one);
-        var bySlot = new Dictionary<int, SlotDrawn>();
-        foreach (int k in laid.slots)
-        {
-            var slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
-            for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
-            bySlot[k] = slot;
-            slots.Add(slot);
-        }
+        extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
+        Put(laid);
+    }
+
+    SlotDrawn SlotOf(int k)
+    {
+        if (bySlot.TryGetValue(k, out var slot)) return slot;
+        slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
+        for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
+        bySlot[k] = slot;
+        slots.Add(slot);
+        return slot;
+    }
+
+    public void Put(Laid laid)
+    {
+        var made = new Dictionary<(int x, int z), Block>();
         foreach (var patch in laid.patches)
         {
             var bounds = new Bounds();
-            bounds.SetMinMax(patch.low + c, patch.high + c);
-            var square = new Square32 { bounds = bounds };
-            squares.Add(square);
+            bounds.SetMinMax(patch.low, patch.high);
+            var cell = (Mathf.FloorToInt(bounds.center.x / BlockWide), Mathf.FloorToInt(bounds.center.z / BlockWide));
+            if (!made.TryGetValue(cell, out var block))
+            {
+                made[cell] = block = new Block { of = laid, bounds = bounds };
+                blocks.Add(block);
+            }
+            block.bounds.Encapsulate(bounds);
             extent.Encapsulate(bounds);
+            var square = new Square32 { bounds = bounds };
+            block.squares.Add(square);
             foreach (var pair in patch.kinds)
             {
-                var places = new List<Matrix4x4>(pair.Value.Count);
-                foreach (var m in pair.Value)
-                {
-                    var place = m;
-                    place.m03 += c.x;
-                    place.m23 += c.z;
-                    places.Add(place);
-                }
-                Count += places.Count;
-                bySlot[pair.Key].held.Add(new Held { square = square, places = places });
+                Count += pair.Value.Count;
+                HeldIn(SlotOf(pair.Key), block).Add(new Held { square = square, places = pair.Value });
             }
         }
     }
 
-    public void Draw(Camera cam)
+    static List<Held> HeldIn(SlotDrawn slot, Block block)
     {
-        if (material == null || cam == null || squares.Count == 0) return;
-        GeometryUtility.CalculateFrustumPlanes(cam, planes);
-        var eye = cam.transform.position;
-        hidden.Look(hills, squares.Count, i => (squares[i].bounds.min, squares[i].bounds.max));
-        for (int i = 0; i < squares.Count; i++)
+        for (int k = slot.stands.Count - 1; k >= 0; k--)
+            if (slot.stands[k].block == block) return slot.stands[k].held;
+        var held = new List<Held>();
+        slot.stands.Add((block, held));
+        return held;
+    }
+
+    public void Take(Laid laid)
+    {
+        blocks.RemoveAll(b => b.of == laid);
+        foreach (int k in laid.slots)
         {
-            var s = squares[i];
+            var slot = SlotOf(k);
+            foreach (var (block, held) in slot.stands)
+                if (block.of == laid) Count -= held.ConvertAll(h => h.places.Count).Sum();
+            if (slot.stands.RemoveAll(b => b.block.of == laid) > 0) slot.stale = true;
+        }
+    }
+
+    void Look(Block block, Vector3 eye)
+    {
+        block.wasNear = block.near;
+        block.near = Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
+        if (!block.near && !block.wasNear) return;
+        foreach (var s in block.squares)
+        {
             s.away = Vector3.Distance(eye, s.bounds.ClosestPoint(eye));
             s.wasSeen = s.seen;
-            s.seen = s.away <= ShadowReach || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, s.bounds);
+            s.seen = block.near && (s.away <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, s.bounds) && !Hidden(s));
         }
+    }
+
+    bool Hidden(Square32 s)
+    {
+        if (hills == null) return false;
+        if (s.hidesAt != hills.Version) (s.hidesAt, s.hides) = (hills.Version, hills.Hides(s.bounds.min, s.bounds.max));
+        return s.hides;
+    }
+
+    public void Draw(Camera cam)
+    {
+        if (material == null || cam == null || blocks.Count == 0) return;
+        GeometryUtility.CalculateFrustumPlanes(cam, planes);
+        var eye = cam.transform.position;
+        foreach (var block in blocks) Look(block, eye);
         float step = GameClock.Step;
         foreach (var slot in slots)
         {
-            foreach (var h in slot.held)
-            {
-                var s = h.square;
-                if (!s.seen && !s.wasSeen) continue;
-                float at = s.seen && s.wasSeen ? step : -1f;
-                float shown = TreeLevels.Toward(h.shown, s.away < slot.to.far, at), whole = TreeLevels.Toward(h.whole, s.away < slot.to.whole, at), distant = TreeLevels.Toward(h.distant, s.away >= slot.to.low, at);
-                bool shades = slot.to.shadow && s.away < ShadowReach;
-                if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades) slot.stale = true;
-                h.shown = shown;
-                h.whole = whole;
-                h.distant = distant;
-                h.shades = shades;
-            }
-            bool upload = slot.stale, near = false;
-            foreach (var h in slot.held) near |= h.shades && h.square.seen;
+            foreach (var (block, held) in slot.stands)
+                if (block.near || block.wasNear) Level(slot, held, step);
+            bool upload = slot.stale, near = Shades(slot);
             if (upload) Gather(slot);
             var shapes = meshes[slot.slot];
             Drawn(slot, Whole, shapes[0], near, upload);
@@ -142,11 +183,41 @@ public sealed partial class IslandPlantStand
         }
     }
 
+    static bool Shades(SlotDrawn slot)
+    {
+        foreach (var (block, held) in slot.stands)
+            if (block.near && held.Exists(h => h.shades && h.square.seen)) return true;
+        return false;
+    }
+
+    static void Level(SlotDrawn slot, List<Held> held, float step)
+    {
+        foreach (var h in held)
+        {
+            var s = h.square;
+            if (!s.seen && !s.wasSeen) continue;
+            float at = s.seen && s.wasSeen ? step : -1f;
+            float shown = TreeLevels.Toward(h.shown, s.away < slot.to.far, at), whole = TreeLevels.Toward(h.whole, s.away < slot.to.whole, at), distant = TreeLevels.Toward(h.distant, s.away >= slot.to.low, at);
+            bool shades = slot.to.shadow && s.away < ShadowReach;
+            if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades) slot.stale = true;
+            h.shown = shown;
+            h.whole = whole;
+            h.distant = distant;
+            h.shades = shades;
+        }
+    }
+
     static void Gather(SlotDrawn slot)
     {
         slot.stale = false;
         foreach (var list in slot.drawn) list.Clear();
-        foreach (var h in slot.held)
+        foreach (var (block, held) in slot.stands)
+            if (block.near) Gather(slot, held);
+    }
+
+    static void Gather(SlotDrawn slot, List<Held> held)
+    {
+        foreach (var h in held)
         {
             if (!h.square.seen || h.shown <= 0f) continue;
             ForestStand.Add(slot.drawn[Whole], h.places, TreeLevels.Whole(h.shown, h.whole));

@@ -75,12 +75,30 @@ public sealed class SongStory
         if (lines <= 1) return;
         for (int line = 0; line < SongPieces.Lines; line++)
         {
-            if (!lines.ToString(CultureInfo.InvariantCulture).Contains((char)('1' + line)) || keepers.Find(k => k.line == line) is var k && k.line != line) continue;
+            if (lines.ToString(CultureInfo.InvariantCulture).Contains((char)('1' + line))) LearnsAtHome(line);
+        }
+    }
+
+    public int NextUnknown()
+    {
+        for (int line = 0; line < SongPieces.Lines; line++)
+            if (!Heard.Knows(line)) return line;
+        return SongPieces.Lines;
+    }
+
+    public void LearnsAtHome(int line)
+    {
+        foreach (var k in keepers)
+        {
+            if (k.line != line) continue;
             Heard.Heard(k.place);
             Heard.CameHome();
             if (k.comesHome) homeOn[k.place] = 0;
+            return;
         }
     }
+
+    public int Chapters => Heard.Known + homeOn.Count + (SeenTheDoor ? 1 : 0) + (StormGivenAt > 0.0 ? 1 : 0);
 
     public void LandsAtTheDoor() => SeenTheDoor = true;
 

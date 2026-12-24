@@ -35,6 +35,7 @@ public class DrawsTests
         BrokenCliffsStep.On = false;
         BrokenCliffsStep.Folder = null;
         IslandWorld.Use(before);
+        HomeVillageMade.Hand(() => HomeIslandGround.Made.Plan, HomeIslandGround.Made);
         asWere();
     }
 

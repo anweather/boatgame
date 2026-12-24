@@ -280,7 +280,7 @@ float BenchSkyOpen(float3 at, float3 n)
 
 bool BenchIndoors()
 {
-    return ((uint)_BenchLayer & 1792u) != 0u;
+    return ((uint)_BenchLayer & 9984u) != 0u;
 }
 
 float BenchRoomOf(float3 at)

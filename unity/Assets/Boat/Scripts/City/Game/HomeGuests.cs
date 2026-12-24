@@ -174,6 +174,8 @@ public static class HomeGuests
             if (places[k].post == places[k - 1].post) places.RemoveAt(k);
     }
 
+    public static LivePost ByTheFire(HomeVillagePlan plan, GuestPlace g) => Post(plan, g.fire, g.fireTurn, Posture.Floor, "fire", "guests", 0f, "hands in the lap", "hands on the knees");
+
     public static void Stays(HomeVillageAlive home, GuestPlace g, LivePerson one, DaySky sky, float cameAt = float.NegativeInfinity, Vector2? cameFrom = null)
     {
         var plan = home.plan;

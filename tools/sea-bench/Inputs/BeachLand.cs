@@ -95,6 +95,7 @@ public static class BeachLand
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake)
             if (step is GroundStep or PalmsStep or RocksStep or PlantsStep) step.Make(island);
+        MadeWhole.Fill(island);
         int n = island.n;
         float grid = island.step;
         float High(Vector2 local) => BeachPlants.GroundAt(island.heights, n, grid, plan.half, local);

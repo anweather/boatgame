@@ -220,17 +220,23 @@ export class Together {
     this.onChange();
   }
 
-  async enter(key, town, folk) {
-    this.wants = [key, town, folk];
+  async enter(key, town, folk, name = key) {
+    this.wants = [key, town, folk, name];
+    if (this.here && this.name === name) {
+      Object.assign(this, { within: bounds(town), folk });
+      this.room?.presence({ town: key })?.catch?.(() => {});
+      return this.onChange();
+    }
     const turn = ++this.turn;
     this.out();
     if (!this.room) return;
     this.room.presence({ town: key })?.catch?.(() => {});
     for (let i = 0; i < 4 && turn === this.turn; i++) {
       try {
-        const here = await this.room.join(key);
+        const here = await this.room.join(name);
         if (turn !== this.turn) return void here.leave();
         this.here = here;
+        this.name = name;
         this.within = bounds(town);
         this.folk = folk;
         const gone = () => {
@@ -284,11 +290,12 @@ export class Together {
         this.me = String(p.peer);
         continue;
       }
-      const state = believed(p.presence, this.within);
-      if (!state || (seen.size >= MostFriends && !this.friends.has(p.peer))) continue;
+      const state = this.reads ? this.reads(p.presence) : this.elsewhere(p.presence) ? null : believed(p.presence, this.within);
+      if (state) this.told?.(p.peer, state, now, this.friends.get(p.peer)?.last !== p.presence);
+      if (!state || state.hidden || (seen.size >= MostFriends && !this.friends.has(p.peer))) continue;
       seen.add(p.peer);
       let f = this.friends.get(p.peer);
-      if (!f || f.who !== state.who) this.friends.set(p.peer, (f = new Friend(this.folk, state.who)));
+      if (!f || f.who !== state.who) this.friends.set(p.peer, (f = this.makes ? this.makes(this.folk, state.who) : new Friend(this.folk, state.who)));
       if (f.last === p.presence) continue;
       f.last = p.presence;
       f.heard(state, now);
@@ -296,12 +303,18 @@ export class Together {
       this.eveningSaid?.(state.evening);
       this.foundSaid?.(state.found);
     }
+    this.stay?.(new Set(peers.map((p) => p.peer)));
     const were = this.friends.size;
     for (const k of this.friends.keys()) if (!seen.has(k)) this.friends.delete(k);
     if (were !== this.friends.size || were !== this.count) {
       this.count = this.friends.size;
       this.onChange();
     }
+  }
+
+  elsewhere(p) {
+    if (p?.raft && p.her) this.sees?.();
+    return !!p?.place && p.place !== this.wants?.[0];
   }
 
   tell(state) {

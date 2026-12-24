@@ -137,9 +137,9 @@ public sealed class HomePlanted
     {
         if (!WorkKept.On) return null;
         var print = WorkKept.Print("home's shares", plan);
-        print.Add(planted.lines.ToArray());
-        print.Add(new[] { walk.top, walk.village, groveAt, oldTree ?? Vector2.zero, planted.weatherFrom });
-        print.Add(walk.bends.ToArray());
+        print.Add(planted.lines.Count);
+        print.Add(walk.bends.Count);
+        foreach (var at in new[] { walk.top, walk.village, groveAt, oldTree ?? Vector2.zero }) print.Near(at);
         return print.Said();
     }
 
@@ -281,7 +281,7 @@ public sealed class HomePlanted
         _ => new Color(0.075f, 0.15f, 0.04f, 1f),
     };
 
-    List<FarCrown> crowns;
+    volatile List<FarCrown> crowns;
 
     public void Crowned(List<PlantedPiece> pieces)
     {
@@ -291,6 +291,8 @@ public sealed class HomePlanted
                 if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = p.Local, foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
         crowns = made;
     }
+
+    public static bool WoodsKnown(IslandPlan plan) => plan.planted?.home is not { crowns: null };
 
     public static List<FarCrown> FarCrowns(IslandPlan plan)
     {

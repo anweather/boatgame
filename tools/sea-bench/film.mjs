@@ -15,8 +15,8 @@ if (looks.sea.includes('foam-torn')) plan.more.torn ??= '1';
 if (looks.sea.includes('sea-glow')) plan.more.glow ??= '1';
 plan.looks = looks.sky;
 const mine = (list) => list.map((v, i) => ({ ...v, i })).filter((v) => v.i % Number(parts) === Number(part));
-const skyWeather = plan.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',');
-const skyOf = (k) => skyInputs(t, { seed: plan.seed, world: k.world.toFixed(2), hour: k.hour.toFixed(4), x: plan.x, z: plan.z, eye: '1.7', weather: skyWeather, looks: plan.looks, month: plan.month ?? '' });
+const skyWeather = (k) => (k.weather ?? plan.weather).split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',');
+const skyOf = (k) => skyInputs(t, { seed: plan.seed, world: k.world.toFixed(2), hour: k.hour.toFixed(4), x: plan.x, z: plan.z, eye: '1.7', weather: skyWeather(k), looks: plan.looks, month: plan.month ?? '' });
 
 const seaMany = (jobs, tag) => seasMade(t, plan, jobs, join(folder, `many-${tag}.txt`));
 

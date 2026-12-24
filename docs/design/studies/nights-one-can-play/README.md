@@ -2,7 +2,7 @@
 
 **Not solved yet: a clear night with the moon down is still too dark on deck.** Two strangers saw the twelve pictures after; both called 10 (the first crossing) and 32 (the night wind home) too dark to play in.
 Picture 10 was moonlit before: the young moon the brief asks for has set by then. Beginning the moon two days later (6.5) lights that crossing, and brings the first dark night to minute 45 and not 59:
-[first-crossing-by-moon.jpg](first-crossing-by-moon.jpg). Built is 4.5, as the brief asks; it is one number, `MoonStart.NewGame` (its test says what a young moon is).
+[first-crossing-by-moon.jpg](first-crossing-by-moon.jpg). **Taken: 6.5** (the curator, 2026-12-24); it was built at 4.5, and the tables and pictures below are of 4.5. It is one number, `MoonStart.NewGame`.
 
 ## How much is night
 

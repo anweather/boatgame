@@ -98,6 +98,7 @@ half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float
         float far = MurkDepth * _StormMurk / max(d.y, LowestRise);
         seen = lerp(haze, seen, exp(-far * far));
     }
+    seen += StormWayOut(d);
     seen = Silvered(GreyDayOnTheLine(seen, d, sun));
     [branch] if (_CloudGlow.g > 0.0) seen = CloudGlows(seen, 1.0 - clouds.a * (1.0 - a.deck * a.shut));
     return (half3)seen;

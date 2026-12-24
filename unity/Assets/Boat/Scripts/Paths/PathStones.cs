@@ -15,7 +15,20 @@ public sealed class PathStones
     public static PathStones Of(IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame)
     {
         if (paths == null || paths.Count == 0) return null;
-        var made = new PathStones();
+        return Laid(new PathStones(), paths, groundAt, frame);
+    }
+
+    public static PathStones In(IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame, Vector2 low, float wide) => Laid(new PathStones { low = low, high = low + new Vector2(wide, wide), whole = false }, paths, groundAt, frame);
+
+    Vector2 low, high;
+    bool whole = true;
+
+    bool Holds(Vector2 local) => whole || local.x >= low.x && local.x < high.x && local.y >= low.y && local.y < high.y;
+
+    bool Nears(Vector2 a, Vector2 b, float past) => whole || Mathf.Max(a.x, b.x) + past >= low.x && Mathf.Min(a.x, b.x) - past < high.x && Mathf.Max(a.y, b.y) + past >= low.y && Mathf.Min(a.y, b.y) - past < high.y;
+
+    static PathStones Laid(PathStones made, IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame)
+    {
         foreach (var path in paths)
             if (path.Area) made.OnArea(path, groundAt, frame);
             else
@@ -39,11 +52,14 @@ public sealed class PathStones
             float length = (b - a).magnitude;
             var ahead = length > 1e-4f ? (b - a) / length : Vector2.zero;
             var side = new Vector2(-ahead.y, ahead.x);
+            bool nears = Nears(a - frame, b - frame, wide * 1.2f);
             for (float t = 0f; t < length; t += Apart, k++)
             {
+                if (!nears) continue;
                 float across = (Seeded.Unit(path.seed + Salt, k, 1) * 2f - 1f) * wide * 1.15f;
                 float sides = Mathf.Abs(across) / wide;
                 var at = a + ahead * t + side * across;
+                if (!Holds(at - frame)) continue;
                 float often = Mathf.Lerp(0.2f, 0.75f, sides) * share, grouped = 0.45f + 1.3f * Group(path.seed, run + t), roll = Seeded.Unit(path.seed + Salt, k, 2);
                 if (roll > often * (grouped + 1.01f) || roll > often * (grouped + Steep(at - frame, ahead, side, groundAt))) continue;
                 if (path.From(at, out float there) > there * 1.2f) continue;
@@ -123,6 +139,7 @@ public sealed class PathStones
     {
         float share = PathEarthLook.Of(path.ground).stones * Mathf.Lerp(0.6f, 1.2f, path.wear);
         float reach = path.halfWide[0];
+        if (!Nears(path.line[0] - frame, path.line[0] - frame, reach + Apart)) return;
         int k = 0;
         for (float y = -reach; y <= reach; y += Apart)
             for (float x = -reach; x <= reach; x += Apart, k++)
@@ -130,6 +147,7 @@ public sealed class PathStones
                 var offset = new Vector2(x, y) + new Vector2(Seeded.Unit(path.seed + Salt, k, 1) - 0.5f, Seeded.Unit(path.seed + Salt, k, 6) - 0.5f) * Apart;
                 float sides = offset.magnitude / reach;
                 var at = path.line[0] + offset;
+                if (!Holds(at - frame)) continue;
                 float round = Mathf.Atan2(offset.y, offset.x) * reach;
                 float often = Mathf.Lerp(0.06f, 0.5f, sides) * share, grouped = 0.45f + 1.3f * Group(path.seed, round), roll = Seeded.Unit(path.seed + Salt, k, 2);
                 if (sides > 1.1f || roll > often * (grouped + 1.01f) || roll > often * (grouped + Steep(at - frame, Vector2.right, Vector2.up, groundAt))) continue;

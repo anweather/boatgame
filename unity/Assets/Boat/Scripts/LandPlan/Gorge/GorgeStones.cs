@@ -13,7 +13,7 @@ public struct GorgeStone
 
 public sealed class GorgeStones
 {
-    public const float Finest = 0.18f, Near = 0.35f, Feet = 0.9f, Coarse = 2.2f;
+    public const float Finest = 0.18f, Near = 0.35f, Feet = 0.9f, Coarse = 2.2f, Rounded = 0.6f, Small = 0.3f, Flat = 0.55f;
 
     public readonly List<GorgeStone> all = new();
     readonly GorgeSolid of;
@@ -70,8 +70,19 @@ public sealed class GorgeStones
         }
         float from = of.line.Water(s) + 3.2f, y = from;
         while (y > from - 9f && of.Rock(new Vector3(p.x, y, p.z)) <= 0f) y -= 0.06f;
-        if (y > from - 0.1f) return;
+        if (y > from - 0.1f || !cairn && size > Small && !Lies(new Vector3(p.x, y, p.z), size)) return;
         all.Add(new GorgeStone { at = new Vector3(p.x, y + size * (cairn ? 0.35f : 0.12f) + over, p.z), size = new Vector3(size * (1f + 0.35f * flat), size * (0.62f + 0.2f * flat), size), turn = turn * 6.2831853f, salt = salt, cairn = cairn });
+    }
+
+    bool Lies(Vector3 at, float size)
+    {
+        if (of.Out(at, 0.3f).y < Flat) return false;
+        for (int k = 0; k < 4; k++)
+        {
+            var side = new Vector3(k == 0 ? 1f : k == 1 ? -1f : 0f, 0f, k == 2 ? 1f : k == 3 ? -1f : 0f) * (size * 0.75f);
+            if (of.Rock(at + side + Vector3.up * (size * 0.8f)) > 0f || of.Rock(at + side - Vector3.up * (size * 0.5f)) < 0f) return false;
+        }
+        return true;
     }
 
     public void Into(CliffKey key, List<CliffPiece.Corner> corners, List<int> tris, List<Vector3> stands, List<int> standing)
@@ -83,7 +94,7 @@ public sealed class GorgeStones
             if (stone.size.x < (stone.cairn ? 0f : LeastAt(key.level)) || stone.cairn && key.level < CliffKey.Near) continue;
             int first = corners.Count, met = stands?.Count ?? 0;
             float c = Mathf.Cos(stone.turn), s = Mathf.Sin(stone.turn), open = of.Open(stone.at + Vector3.up * stone.size.y, Vector3.up);
-            var fine = key.level == CliffKey.Finest || stone.size.x > 1.2f ? Fine : Plain;
+            var fine = key.level == CliffKey.Finest && stone.size.x > Rounded ? Finer : key.level == CliffKey.Finest || stone.size.x > (key.level == CliffKey.Near ? Rounded : 1.2f) ? Fine : Plain;
             float water = 0f;
             if (of.Where(stone.at.x, stone.at.z, out float along, out _)) water = of.line.Water(along);
             for (int k = 0; k < fine.at.Length; k++)
@@ -105,7 +116,7 @@ public sealed class GorgeStones
         }
     }
 
-    static readonly (Vector3[] at, int[] tris) Plain = Ball(1), Fine = Ball(2);
+    static readonly (Vector3[] at, int[] tris) Plain = Ball(1), Fine = Ball(2), Finer = Ball(3);
 
     static (Vector3[], int[]) Ball(int parted)
     {

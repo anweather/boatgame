@@ -215,21 +215,24 @@ public static class TimberParts
         foreach (var (a, b) in Clear(-past, f.length + past, y, y + high, cut is { } hole ? new[] { hole } : System.Array.Empty<TimberHole>())) f.Box(r, look, a, b, y, y + high, -proud, 0.03f);
     }
 
-    public static void Window(KitRecipe r, TimberFace f, TimberHole h, string trim, int across = 2, int up = 3)
+    public static void Window(KitRecipe r, TimberFace f, TimberHole h, string trim, int across = 2, int up = 3, bool open = false)
     {
         r.Fine();
-        WindowFine(r, f, h, trim, across, up);
+        WindowFine(r, f, h, trim, across, up, open);
         r.FineTo();
         f.PlainBox(r, trim, h.x - Casing, h.Right + Casing, h.y - Casing * 0.7f, h.Top + Casing, -0.03f, 0.02f);
         f.PlainBox(r, CityLooks.Opening, h.x + 0.02f, h.Right - 0.02f, h.y + 0.02f, h.Top - 0.02f, -0.05f, 0f);
     }
 
-    static void WindowFine(KitRecipe r, TimberFace f, TimberHole h, string trim, int across, int up)
+    static void WindowFine(KitRecipe r, TimberFace f, TimberHole h, string trim, int across, int up, bool open)
     {
         r.Begin(KitPart.Screen, trim);
-        f.Box(r, CityLooks.Opening, h.x, h.Right, h.y, h.Top, GlassIn, GlassIn + 0.03f);
-        Vector3 a = f.At(h.x, h.y, GlassIn - KitParts.WindowProud), b = f.At(h.Right, h.Top, GlassIn + 0.03f);
-        r.Window(Vector3.Min(a, b), Vector3.Max(a, b));
+        if (!open)
+        {
+            f.Box(r, CityLooks.Opening, h.x, h.Right, h.y, h.Top, GlassIn, GlassIn + 0.03f);
+            Vector3 a = f.At(h.x, h.y, GlassIn - KitParts.WindowProud), b = f.At(h.Right, h.Top, GlassIn + 0.03f);
+            r.Window(Vector3.Min(a, b), Vector3.Max(a, b));
+        }
         for (int i = 1; i < across; i++)
         {
             float x = h.x + h.wide * i / across, half = i * 2 == across ? Glazing : Glazing * 0.5f;
@@ -335,15 +338,15 @@ public static class TimberParts
         f.Box(r, CityLooks.DryStone, x0, x1, y0, y1, -proud * 0.4f, thick);
     }
 
-    public static void Logs(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed)
+    public static void Logs(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed, IReadOnlyList<TimberHole>[] around = null)
     {
         r.Fine();
-        LogsFine(r, x0, z0, x1, z1, foot, top, look, front, seed);
+        LogsFine(r, x0, z0, x1, z1, foot, top, look, front, seed, around);
         r.FineTo();
         foreach (var f in TimberFace.Round(x0, z0, x1, z1)) f.PlainBox(r, look, -0.05f, f.length + 0.05f, foot, top, -0.06f, Thick);
     }
 
-    static void LogsFine(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed)
+    static void LogsFine(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed, IReadOnlyList<TimberHole>[] around)
     {
         r.Begin(KitPart.Wall, look);
         var faces = TimberFace.Round(x0, z0, x1, z1);
@@ -355,7 +358,7 @@ public static class TimberParts
         {
             var f = faces[side];
             var at = new List<float> { side % 2 == 0 ? -proud : 0f, f.length + (side % 2 == 0 ? proud : 0f) };
-            var holes = side == 0 ? front : System.Array.Empty<TimberHole>();
+            var holes = around != null ? around[side] : side == 0 ? front : System.Array.Empty<TimberHole>();
             foreach (var h in holes) at.AddRange(new[] { h.x, h.Right });
             at.Sort();
             for (int i = 1; i < at.Count; i++)

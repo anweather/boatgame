@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
 - **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: the Evening Door's rock painted; only the sea bench reads it yet), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `IslandsAfterPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: broken rock painted, the islands' and the Evening Door's), `RockMiddle.hlsl` (#1661: its joints and steps from 10 cm to 1 m), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `IslandsAfterPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Files by job (R45):** `Village` is one class in four files: `Village.cs` (its fields, `Start`, the levels, `Update`), `VillageDock.cs`
   (the dock and what stands by it), `VillageHuts.cs` (the huts, the smokehouse, their rooms and light) and `VillageFires.cs` (the fire,
   sparks, smoke, the torches' glow); `LooseThings` in five: `LooseThings.cs` (keeping: each thing's state, resting, `Tick`, `Burn`),
@@ -224,8 +224,10 @@ mast, skip point, wash up, lost.
   `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
-- The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then for the rest near by, 30 s
-  from the start at the most. Meanwhile one line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
+- The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then until what is seen from there is
+  raised (`Islands.SeenFrom`) or its far shape stands in for it, which for home is bare land made in a second or two, its woods put on once home stands; after 30 s nothing more is waited for (#1708). Home comes up unseen behind it (`RaisedIsland.comesUnseen`) and takes its place whole; nobody can be there before (`core/Tests.Integration.Islands/HomeIsFarTests`). Meanwhile the cay is made and raised before home (`CayAhead`,
+  `LowWork.First`), a frame does 60 ms of raising and not 2 (`FrameShare.InTheDark`), and what lies out of sight (the ordinary islands' plans and homes, the near isle's village, who knows which shore) waits
+  until home stands (`LowWork.OutOfSight`, `LowWork.InTheDark`): put new work for a far place there. One line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
   the work done (`Islands.Work`: the steps made, raised and made solid), never with the clock. A game that opens elsewhere (`StartPlace.Eye`) keeps the 30 s: its ground is not the wreck's.
 - A crew member's machine follows the host's raft (`Castaway.Follow`): a host who loads a save from before the raft
   was built, or with fewer logs laid, takes the crew back to that (`Unbuild`, B16), not only onward; a host's jump
@@ -345,6 +347,12 @@ then the wind comes back as it would. `GLASS` lines in the log.
   judged once a gust in its first `GustThrowsWithin`, 0.5 s; a `GUST threw` line); holding anything on the boat
   keeps you aboard. The dark band is the warning that gives time to take hold: it starts some 110 m upwind, is
   full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/measure/land/gust.mjs [--pictures <folder>]`.
+- **More warning, `-first-squall-warns` (on by D66; compiled, not seen in Unity):** the rule is `Sky/SquallSigns`, asked by
+  the walking page too (`tools/walk-sail/Rules/FirstSquall.cs`): `Castaway` begins the small gust (`SmallGust`, `SmallGustPlace`, 240 m
+  from the dock) and `NetWorld` shares it, `WeatherHere.BreezeNow` shoves and drops the wind, `Sky` dims the sun and lays the small
+  gust in the squall's own band (`_SeaSquall`) with the word `SEA_MET` (`LooksCompiled`) and `_SeaSquallCrests` while one shows, `BoatRig` hangs the ribbon,
+  `SeaSound` brings the rush. Every part is less for a weaker squall (`Size`). The storms' own squalls have no such moment told ahead,
+  so nothing else asks it yet. `core/Tests.Sky/SquallSignsTests`. Every copy of the game in a crew starts with the same switch.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
   off, the gust breaks the mast even with the sail down.
 - The raft starts with no spare spar (`BoatGear.Spare`, `HasSpare`). The
@@ -941,6 +949,10 @@ of the class's own name, does the Unity work:
   `GroundStep.PackForTheMesh` in Unity), `CliffRockStepMade` (which level a chunk shows, `JointRows`),
   `RocksStepMade`, `PathStonesStepMade`, `WaterfallStepMade`, `OldShrineStepMade`, `FlaxStepMade`, `PalmsStepMade`,
   `GroundLookStepMade`, `PlantsStepMade`; `CliffsStep` whole.
+- **A big island** (`GroundStep.Big`, #1727) keeps no corners: `GroundPoints` works out each square and solid tile again from its heights as it is
+  raised; its low plants (`IslandPlantsStep.lowNear`), solid trunks (`trunksNear`) and paths' stones (`PathStonesStep.near`) are held only round
+  the eye. A tool or a test that wants all of it calls `MadeWhole.Fill`, `IslandPlantsStep.Whole` or `WholeLaid`. `Laid`'s places are the
+  world's when the game lays them, the island's own from `WholeLaid`.
 - The stands: `PlantStandShapes` (the plants' kinds and shapes), `FloraStandShapes` (the flora's kinds, slots and
   shapes), `ForestStandShapes` (the trees' shade and shapes), `PalmStandLevels` (the palms' lines and sides).
 - `Flax.cs` (where flax grows; what is left by the clock, the pulls and the mesh are `FlaxInPlay.cs`), `Torches.cs`,

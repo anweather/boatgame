@@ -77,6 +77,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public PlantedIsland planted { get; set; }
+    internal HomesPalms palmsStood;
     public ILaidLand laid;
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
