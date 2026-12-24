@@ -78,6 +78,7 @@ City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/HomeCast.cs
 City/Game/HomePosts.cs
+City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/ShoreLine.cs
@@ -446,6 +447,7 @@ Legend/RaptorActs.cs
 Legend/RaptorBody.cs
 Legend/RaptorPose.cs
 Legend/RocCookie.cs
+Legend/RocCookieAhead.cs
 Legend/RocPassing.cs
 Legend/RocSigns.cs
 Legend/Shown/Plain/GroundMarks.cs

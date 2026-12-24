@@ -1303,6 +1303,7 @@
     <GameModuleFile Include="$(Game)Legend/RaptorPack.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RaptorPose.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocCookie.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocCookieAhead.cs"                             Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocIsland.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocPassing.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocSigns.cs"                                   Module="legend" />
@@ -1887,6 +1888,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomesAlive.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesTalk.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/InTurns.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Landfall.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LiveVillage.cs"                             Module="city" />

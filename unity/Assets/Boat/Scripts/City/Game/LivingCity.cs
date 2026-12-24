@@ -10,6 +10,7 @@ public sealed class LivingCity : ILivingPlace
     readonly CityCrowd crowd;
     readonly List<CrowdFigure> seen = new();
     readonly List<LivingThing> things = new();
+    readonly List<bool> chats = new();
     readonly List<(Person who, Vector2 at, bool home)> within = new();
     readonly Dictionary<int, HumMouth> mouths = new();
     readonly System.Func<Vector2, float> ground;
@@ -67,11 +68,15 @@ public sealed class LivingCity : ILivingPlace
 
     readonly Dictionary<int, (Vector2 at, float high)> stood = new();
 
-    Vector3 Over(Person who, Vector2 at, float by)
+    public const float WalksOn = 0.4f;
+
+    Vector3 Over(Person who, Vector2 at, float by, bool walks)
     {
-        if (!stood.TryGetValue(who.index, out var last) || last.at != at) stood[who.index] = last = (at, ground(at));
+        if (!stood.TryGetValue(who.index, out var last) || last.at != at && !(walks && (last.at - at).sqrMagnitude < WalksOn * WalksOn)) stood[who.index] = last = (at, ground(at));
         return new Vector3(at.x, last.high + by, at.y);
     }
+
+    static bool Walks(CrowdPose p) => p is CrowdPose.Walking or CrowdPose.Carrying;
 
     static bool Talks(CrowdPose p) => p is CrowdPose.Standing or CrowdPose.Sitting or CrowdPose.Buying or CrowdPose.Keeping;
 
@@ -80,10 +85,12 @@ public sealed class LivingCity : ILivingPlace
         into.Clear();
         var eye = new Vector2(ear.x, ear.z);
         crowd.Seen(day, Hour, eye, metres, seen, null, null, Most);
+        chats.Clear();
+        for (int i = 0; i < seen.Count; i++) chats.Add(Chats(i));
         for (int i = 0; i < seen.Count; i++)
         {
             var f = seen[i];
-            bool talks = Chats(i);
+            bool talks = chats[i];
             into.Add(Soul(f.who, f.at, talks, f.pose switch
             {
                 CrowdPose.AtWork => f.who.trade, CrowdPose.Crafting => f.thing ?? f.who.trade, CrowdPose.Playing => "playing", CrowdPose.Sitting when f.thing != null => f.thing, CrowdPose.Walking or CrowdPose.Carrying => "walking", _ => "standing",
@@ -95,8 +102,8 @@ public sealed class LivingCity : ILivingPlace
 
     LivingSoul Soul(Person p, Vector2 at, bool talks, string does, CrowdPose pose, bool indoors) => new()
     {
-        id = p.index, at = Over(p, at, 1f), does = does, age = p.age == AgeBand.Child ? LivingAge.Child : p.age == AgeBand.Old ? LivingAge.Old : LivingAge.Grown, woman = MouthOf(p).hz > 150f,
-        talks = talks, voice = talks ? indoors ? AtHomeSpeaks : SpeakShare : 0f, walks = pose is CrowdPose.Walking or CrowdPose.Carrying, crafts = pose is CrowdPose.AtWork or CrowdPose.Crafting, indoors = indoors, sells = !indoors && (pose == CrowdPose.Keeping || pose == CrowdPose.AtWork && Sells(p.trade)),
+        id = p.index, at = Over(p, at, 1f, Walks(pose)), does = does, age = p.age == AgeBand.Child ? LivingAge.Child : p.age == AgeBand.Old ? LivingAge.Old : LivingAge.Grown, woman = MouthOf(p).hz > 150f,
+        talks = talks, voice = talks ? indoors ? AtHomeSpeaks : SpeakShare : 0f, walks = Walks(pose), crafts = pose is CrowdPose.AtWork or CrowdPose.Crafting, indoors = indoors, sells = !indoors && (pose == CrowdPose.Keeping || pose == CrowdPose.AtWork && Sells(p.trade)),
     };
 
     static bool Sells(string trade) => trade != null && (trade.Contains("seller") || trade.Contains("stall") || trade is "trader" or "swapper" or "innkeeper");
@@ -160,12 +167,12 @@ public sealed class LivingCity : ILivingPlace
         for (int i = 0; i < seen.Count; i++)
         {
             var f = seen[i];
-            if (!Chats(i)) continue;
+            if (!chats[i]) continue;
             double shifted = clock / Turn + f.who.U(LivingTalk.Salt);
             long beat = (long)System.Math.Floor(shifted);
             into.Add(new LivingTalk.Speaker
             {
-                id = f.who.index, at = Over(f.who, f.at, f.pose == CrowdPose.Sitting ? 1.1f : 1.5f), person = f.who, mouth = MouthOf(f.who), beat = beat, into = (float)(shifted - beat) * Turn,
+                id = f.who.index, at = Over(f.who, f.at, f.pose == CrowdPose.Sitting ? 1.1f : 1.5f, Walks(f.pose)), person = f.who, mouth = MouthOf(f.who), beat = beat, into = (float)(shifted - beat) * Turn,
                 speaks = Seeded.Unit(Seed, f.who.index, (int)(beat % 1000003), LivingTalk.Salt + 2) < SpeakShare,
             });
         }
