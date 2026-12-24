@@ -10,6 +10,7 @@ using UnityEngine;
 public static class Landings
 {
     const float Dt = 2f * CoreBody.PhysicsStep;
+    const float Stands = 1.4f, LosesHold = 3f;
     public const string Heading = "landing,seed,kind,side,slope,when,tide,way,people,hs,surf,aground,up_s,up_m,tugs,lies_high,knock1_s,knocks,taken_s,there_s,walk_m,seen_after_m,end,end_away,deep_at_end,bare30";
 
     sealed class One
@@ -18,11 +19,13 @@ public static class Landings
         public int people;
         public SandRaft she;
         public Vector2 left;
+        public bool letGo;
+        public float lostHold;
         public float upAt = -1f, upBy, knock1 = -1f, taken = -1f, there = -1f, walk;
         public RaftRound went;
     }
 
-    public static void Run(string folder, int landings, float minutes, bool bare)
+    public static void Run(string folder, int landings, float minutes, bool bare, bool heavedOnly)
     {
         Directory.CreateDirectory(folder);
         var jobs = (from s in Trials.Spots(40).Where((_, i) => i % Mathf.Max(1, 40 / landings) == 0) from w in Trials.Whens from tide in new[] { false, true } select (s, w, tide)).ToList();
@@ -30,7 +33,7 @@ public static class Landings
         int done = 0;
         Parallel.For(0, jobs.Count, k =>
         {
-            lines[k] = Of(jobs[k].s, jobs[k].w, jobs[k].tide, minutes, bare);
+            lines[k] = Of(jobs[k].s, jobs[k].w, jobs[k].tide, minutes, bare, heavedOnly);
             if (Interlocked.Increment(ref done) % 40 == 0) Console.WriteLine($"{done} of {jobs.Count}, {Trials.Spent():0} s of the processors' time");
         });
         var all = lines.SelectMany(l => l).ToList();
@@ -38,7 +41,7 @@ public static class Landings
         Sums.Say(Path.Combine(folder, "landings.csv"));
     }
 
-    static string[] Of(Trials.Spot spot, string when, bool tide, float minutes, bool bare)
+    static string[] Of(Trials.Spot spot, string when, bool tide, float minutes, bool bare, bool heavedOnly)
     {
         var beach = spot.beach;
         var isle = beach.isle;
@@ -54,6 +57,7 @@ public static class Landings
         var all = new List<One>();
         foreach (var (way, people) in new[] { ("heaved", 1), ("heaved", 2), ("left", 0) })
         {
+            if (heavedOnly && people == 0) continue;
             var r = new LeftRaft(isle, sea, skies) { out_ = beach.out_ };
             r.Lie(edge + beach.out_ * 14f, -beach.out_);
             r.Boarded(2f);
@@ -86,6 +90,9 @@ public static class Landings
                 if (o.people > 0 && o.upAt >= 0f) continue;
                 if (o.there >= 0f) continue;
                 waits = true;
+                o.lostHold = sea.level - isle.Height(she.raft.At) < Stands ? 0f : o.lostHold + Dt;
+                o.letGo |= o.lostHold > LosesHold;
+                she.people = o.letGo ? 0 : o.people;
                 she.Tick(t, Dt);
                 if (o.people > 0 && rules.Now == PulledUp.Lies.Up)
                 {

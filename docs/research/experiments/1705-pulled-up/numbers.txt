@@ -1,0 +1,51 @@
+Left, 240 landings (run <folder> 40 30, its heaved rows made again below)
+left by 0: 240; ends half in 138, found 100, going round 1, taken 1
+  lies_high: 239, least -0, a quarter 0.4, half 0.6, nine in ten 1.1, most 1.6
+  knock1_s: 88, least 0.1, a quarter 3.2, half 8.6, nine in ten 408.3, most 1706.3
+  knocks: 240, least 0, a quarter 0, half 0, nine in ten 9, most 18
+  taken_s: 83, least 60.1, a quarter 66.1, half 82.4, nine in ten 541.5, most 1782
+  there_s: 100, least 256.5, a quarter 296.8, half 329, nine in ten 633.4, most 1315
+  walk_m: 240, least 0, a quarter 0, half 0, nine in ten 150.2, most 189.6
+  seen_after_m: 101, least 0, a quarter 0, half 0, nine in ten 71.5, most 159.6
+  end_away: 240, least 0, a quarter 0, half 0.1, nine in ten 123.9, most 160.5
+  look: 16,2,High,lee,0.19,blow,0,left,0,1.84,0.66,1,-1,0,0,-2.92,1706.28,13,1766.34,-1,0,0,going round,15.9,2.92,-1
+  look: 23,2,Cay,open,0.06,any,1,left,0,1.73,0.19,0,-1,0,0,-0,408.26,18,1781.95,-1,0,-1,taken,1.62,0,-1
+from the first knock till the sea has her: least 60 s, half 60, most 1374
+
+Heaved, 240 landings by one and by two (run <folder> 40 30 heaved)
+heaved by 1: 240; ends up 234, found 6
+  up_s: 240, least 0.8, a quarter 4.9, half 6.9, nine in ten 21.4, most 351.4
+  up_m: 240, least 0.4, a quarter 1.9, half 2.9, nine in ten 8.9, most 151.6
+  tugs: 240, least 0, a quarter 5, half 7, nine in ten 18, most 27
+  lies_high: 240, least 0.3, a quarter 0.8, half 0.8, nine in ten 1, most 1.8
+  knock1_s: 1, least 36.8, a quarter 36.8, half 36.8, nine in ten 36.8, most 36.8
+  knocks: 240, least 0, a quarter 0, half 0, nine in ten 0, most 8
+  taken_s: 1, least 96.8, a quarter 96.8, half 96.8, nine in ten 96.8, most 96.8
+  there_s: 6, least 259.5, a quarter 264.2, half 277.5, nine in ten 316.3, most 351.4
+  walk_m: 240, least 0, a quarter 0, half 0, nine in ten 0, most 180.8
+  seen_after_m: 6, least 0, a quarter 0, half 0, nine in ten 79.2, most 175
+  end_away: 240, least 0.4, a quarter 1.9, half 2.9, nine in ten 8.9, most 151.6
+  look: 9,1,High,open,0.18,blow,0,heaved,1,1.9,1.9,0,303.64,139.54,0,0.85,-1,0,-1,303.64,180.76,175,found,139.54,-0.85,-1
+  look: 17,2,High,open,0.14,any,1,heaved,1,1.86,1.86,0,264.22,148.77,0,0.97,-1,0,-1,264.22,149.56,0,found,148.77,-0.97,-1
+  look: 17,2,High,open,0.14,night,1,heaved,1,2.82,2.82,0,351.4,151.56,0,0.57,36.77,8,96.78,351.4,149,0,found,151.56,-0.57,-1
+  look: 27,2,Cay,open,0.07,night,1,heaved,1,2.03,0.41,0,259.52,40.1,0,1.22,-1,0,-1,259.52,72.67,0,found,40.1,-1.22,-1
+  look: 29,3,High,open,0.18,any,1,heaved,1,1.71,1.47,0,316.26,85.84,0,1.01,-1,0,-1,316.26,149.51,79.24,found,85.84,-1.01,-1
+  look: 29,3,High,open,0.18,blow,0,heaved,1,1.83,1.83,1,277.47,117,0,0.84,-1,0,-1,277.47,149.9,35.41,found,117,-0.84,-1
+heaved by 2: 240; ends up 237, found 3
+  up_s: 240, least 0.8, a quarter 2.8, half 3.8, nine in ten 11.1, most 323.1
+  up_m: 240, least 0.8, a quarter 2.3, half 3.2, nine in ten 9.2, most 148.8
+  tugs: 240, least 0, a quarter 3, half 4, nine in ten 9, most 13
+  lies_high: 240, least 0.4, a quarter 0.8, half 0.9, nine in ten 1, most 1.9
+  knock1_s: 1, least 31.2, a quarter 31.2, half 31.2, nine in ten 31.2, most 31.2
+  knocks: 240, least 0, a quarter 0, half 0, nine in ten 0, most 10
+  taken_s: 1, least 91.2, a quarter 91.2, half 91.2, nine in ten 91.2, most 91.2
+  there_s: 3, least 258.1, a quarter 258.1, half 263.8, nine in ten 263.8, most 323.1
+  walk_m: 240, least 0, a quarter 0, half 0, nine in ten 0, most 149.9
+  seen_after_m: 3, least 0, a quarter 0, half 0, nine in ten 0, most 37.5
+  end_away: 240, least 0.8, a quarter 2.3, half 3.2, nine in ten 9.2, most 148.8
+  look: 17,2,High,open,0.14,any,1,heaved,2,1.86,1.86,0,263.75,148.77,0,0.97,-1,0,-1,263.75,149.56,0,found,148.77,-0.97,-1
+  look: 27,2,Cay,open,0.07,night,1,heaved,2,2.03,0.41,0,258.1,40.1,0,1.22,-1,0,-1,258.1,72.65,0,found,40.1,-1.22,-1
+  look: 29,3,High,open,0.18,any,1,heaved,2,1.71,1.47,0,323.08,119.01,0,0.96,31.17,10,91.18,323.08,149.94,37.5,found,119.01,-0.96,-1
+
+8 of the beaches with a copy held by the sand alone (run <folder> 8 30 bare): bare30 is how far it lay off after half an hour
+  bare30: 48, least 0, a quarter 0, half 0, nine in ten 400, most 400.1
