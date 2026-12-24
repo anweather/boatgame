@@ -18,11 +18,11 @@ node tools/make/three-cities.mjs             # into unity/Builds/three-cities; e
 
 | Double-click | Ready after | Its files | Its switch |
 |---|---|---|---|
-| **Stand in the city above the clouds** | 20 s | `peak-hanging.town` 3.5 MB | `-city-above-the-clouds` |
+| **Stand in the city above the clouds** | 1 min | `peak-hanging.town` 3.7 MB, `peak-crown.town` 10.8 MB | `-city-above-the-clouds` |
 | **Swim in the city under the sea** | 3 min more | `the-deep.town` 22.3 MB, `the-deep.folk` 12.5 MB | `-city-under-the-sea` |
 | **Walk in the city in the cave** | 9 to 17 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` 33.9 MB | `-city-in-the-cave` |
 
-| **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's file and eleven more, 35 MB together | `-city-above-the-clouds -the-way-up` |
+| **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's two files and eleven more, 46 MB together | `-city-above-the-clouds -the-way-up` |
 
 - **Everything is off by itself.** A switch turns on all of its city's own: the rope with the first, both ways in and the chair with the cave, the third note with the sea; with each what its people say, what one hears there, and what a crew can bring them (`World/CitySwitches.cs`). `-not the-chair` leaves one part out. One city a game.
 - **No build carries a city's file by itself**, not even the small one: they are made into that folder and never beside the build, so no release takes them.
@@ -123,6 +123,8 @@ Back in the bell, hold the jump and you are heaved up.
 
 - **The way up.** You stand on a quay in the rain at the mountain's foot, at eleven. Three baskets go up, one after another, or 3.2 km of stair. It takes the lift's place, so it has a start file of its own.
   Where to stand and what is likely wrong: [the way up](../design/studies/411-the-way-up-in-the-game/README.md).
+- **The crown,** the upper town, by the ladder way from the goats' ledge, or at once: `node tools/make/three-cities.mjs --only clouds -- -town-stand peak-crown`. Ten eyes and what is likely wrong: [the crown](../design/studies/city-from-ground/quarters/peak-crown/in-the-game/README.md).
+- **The wing of sailcloth:** two hang on a rack in the city above the clouds; both hands take one, and one leaps. What to look at: [the wing](../design/studies/334-a-wing-of-sailcloth/in-the-game/README.md).
 - **What one hears:** five spots a city, with shut eyes: [the cities heard](../design/studies/414-the-cities-heard/README.md).
 - **What one brings:** the menu's Debug has *At my feet: Fish, SaltCake, Coconut, Timber, LidLamp, BlueKite*. Two fish at the hooks west of the lift's head must hang there, and a reel lie by the frame. The five things to try: [why one goes back](../design/studies/why-one-goes-back/README.md), its part 6.
 
@@ -130,7 +132,6 @@ Back in the bell, hold the jump and you are heaved up.
 
 | What | Why |
 |---|---|
-| The crown of the city above the clouds, and the wing of sailcloth (`feature/the-crown-and-the-wing-in-the-game`) | Fourteen files clash with the way up, the mountain itself among them; the wing is not ready |
 | The mountain with a cave, the island of spires | Both are being made anew since the curator's last notes |
 | `feature/whoever-is-there-decides` | Ready, but it is about friends and not the cities, and clashes in twelve files |
 | Why one goes back: what the curator asked for after its READY (the lamp seen from the open sea, a cloth that moves) | Not made yet |
