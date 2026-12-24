@@ -1,12 +1,12 @@
-// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then, or a while after when the rest still comes; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
+// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then once what one sees from there stands, or once a far shape stands in for it and a dozen seconds have gone, or a while after with neither; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
 using NUnit.Framework;
 
 public class StartHoldTests
 {
-    static float LetGoAfter(StartHold hold, float groundAt, float readyAt, float most = 2000f, float step = 0.5f)
+    static float LetGoAfter(StartHold hold, float groundAt, float readyAt, float most = 2000f, float step = 0.5f, float standsInAt = float.PositiveInfinity)
     {
         for (float t = step; t < most; t += step)
-            if (!hold.Step(step, t >= groundAt, t >= readyAt, false)) return t;
+            if (!hold.Step(step, t >= groundAt, t >= readyAt, t >= standsInAt, false)) return t;
         return float.PositiveInfinity;
     }
 
@@ -26,20 +26,29 @@ public class StartHoldTests
         Assert.AreEqual(1f, LetGoAfter(new StartHold(), 0f, 0f), "and no picture of it for one frame alone");
     }
 
+    [Test]
+    public void AFarShapeWillDoForAnIslandNotRaisedYetAfterADozenSeconds()
+    {
+        Assert.AreEqual(StartHold.SeenFor, LetGoAfter(new StartHold(), 2f, 40f, standsInAt: 3f));
+        Assert.AreEqual(8f, LetGoAfter(new StartHold(), 2f, 8f, standsInAt: 3f), "the island itself is let in as soon as it stands");
+        Assert.AreEqual(18f, LetGoAfter(new StartHold(), 2f, 40f, standsInAt: 18f), "with nothing drawn there one would see it come out of an empty sea");
+        Assert.AreEqual(25f, LetGoAfter(new StartHold(), 25f, 40f, standsInAt: 3f), "and never before the ground");
+    }
+
     [Test, Category("Smoke")]
     public void ItSaysSoOnlyWhileItIsTrueAndHonestlyPastTwoMinutes()
     {
         var hold = new StartHold();
         Assert.AreEqual("The islands are being made.", hold.Line);
-        hold.Step(119f, false, false, false);
+        hold.Step(119f, false, false, false, false);
         Assert.AreEqual(StartHold.Making, hold.Line);
-        hold.Step(2f, false, false, false);
+        hold.Step(2f, false, false, false, false);
         StringAssert.Contains("more than two minutes", hold.Line);
-        hold.Step(1f, false, false, true);
+        hold.Step(1f, false, false, false, true);
         Assert.AreEqual(StartHold.Failed, hold.Line);
-        hold.Step(1f, true, true, false);
+        hold.Step(1f, true, true, false, false);
         Assert.IsNull(hold.Line);
-        Assert.IsFalse(hold.Step(1f, false, false, false), "once let go it never holds again");
+        Assert.IsFalse(hold.Step(1f, false, false, false, false), "once let go it never holds again");
     }
 
     [Test]
@@ -47,7 +56,7 @@ public class StartHoldTests
     {
         var hold = new StartHold();
         hold.Worked(3, 12);
-        for (int i = 0; i < 100; i++) hold.Step(1f, false, false, false);
+        for (int i = 0; i < 100; i++) hold.Step(1f, false, false, false, false);
         Assert.AreEqual(0.25f, hold.Share);
         hold.Worked(5, 24);
         Assert.AreEqual(0.25f, hold.Share, "an island more to make does not take it back");

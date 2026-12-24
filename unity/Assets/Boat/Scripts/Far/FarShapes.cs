@@ -467,7 +467,7 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed) => LowWork.Run(() => IslandFar.For(plan, seed).Packed());
+    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed) => LowWork.First(() => IslandFar.For(plan, seed).Packed());
 
     static Task<ForestFar.Shape> Changing(IslandSeen old, IslandSeen to, int seed, Camera cam)
     {

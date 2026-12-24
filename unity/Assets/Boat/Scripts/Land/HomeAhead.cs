@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home island begun ahead (C158): before the scene loads, its plan and its making start on a worker for the seed every game opens on (Islands.FirstSeed), so they run while Unity loads the scene; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks).
+// The home island begun ahead (C158): before the scene loads, its plan and its making start on a worker for the seed every game opens on (Islands.FirstSeed), so they run while Unity loads the scene; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks). The island the player wakes on is begun before it (CayAhead), and what lies out of sight waits until the player is let go (LowWork.InTheDark).
 public static class HomeAhead
 {
     static readonly object gate = new();
@@ -10,13 +10,26 @@ public static class HomeAhead
     static RaisedIsland ahead;
     static int seed;
     static IslandOptions madeWith;
+    static readonly CayAhead cay = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void BeforeTheScene()
     {
         IslandsAsked.Begin();
-        if (StartPlace.Away) LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
-        else Begin(Islands.FirstSeed);
+        if (StartPlace.Away)
+        {
+            LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
+            return;
+        }
+        LowWork.InTheDark = !Application.isEditor;
+        cay.Begin(Islands.FirstSeed);
+        Begin(Islands.FirstSeed);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void NobodyIsHeld()
+    {
+        if (Castaway.Instance == null || !Castaway.Wanted) LowWork.InTheDark = false;
     }
 
     public static Task Begin(int worldSeed)
@@ -40,6 +53,7 @@ public static class HomeAhead
     {
         lock (gate)
         {
+            if (cay.Take(plan, worldSeed) is { } first) return first;
             if (making == null) return null;
             if (worldSeed != seed || !madeWith.Equals(IslandWorld.Current.Options))
             {
@@ -72,6 +86,7 @@ public static class HomeAhead
         {
             making = null;
             ahead = null;
+            cay.Drop();
         }
     }
 }

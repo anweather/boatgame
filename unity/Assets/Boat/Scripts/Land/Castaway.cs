@@ -157,7 +157,9 @@ public class Castaway : MonoBehaviour
 
     void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+        Instance = null;
+        FrameShare.Now.InTheDark = LowWork.InTheDark = false;
     }
 
     void Start()
@@ -307,6 +309,7 @@ public class Castaway : MonoBehaviour
         }
         float facing = siteTurn.eulerAngles.y;
         bool opensElsewhere = StartPlace.Eye != null;
+        FrameShare.Now.InTheDark = !opensElsewhere;
         while (LandCrew.Mine == null) yield return null;
         do
         {
@@ -317,7 +320,13 @@ public class Castaway : MonoBehaviour
         Wakes(facing);
         BuildParts();
         Waiting = false;
+        FrameShare.Now.InTheDark = false;
+        var under = new Vector2(Camp.x, Camp.z);
+        for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _); waited += GameClock.FrameTookSeconds) yield return null;
+        LowWork.InTheDark = false;
     }
+
+    public const float OutOfSightWaits = 20f;
 
     bool Held(bool opensElsewhere)
     {
@@ -329,8 +338,9 @@ public class Castaway : MonoBehaviour
             Hold.Worked(done, all);
         }
         bool ground = islands != null && islands.SolidAt(under) && Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f);
-        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Standing, islands != null && islands.CannotBeMadeAt(under));
-        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Standing ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
+        bool standsIn = false, seen = ground && islands.SeenFrom(under, out standsIn);
+        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, opensElsewhere ? ground && islands.Standing : seen, standsIn && !opensElsewhere, islands != null && islands.CannotBeMadeAt(under));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made, {1:0.0} s from the game's start{2}", Hold.Seconds, GameClock.WorkerSeconds, seen ? "" : opensElsewhere ? ", the game opening elsewhere" : ", what is seen from there not all standing yet"));
         return holds;
     }
 
