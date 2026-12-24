@@ -181,7 +181,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null)
         {
             if (asleep) Boat.Body.linearVelocity = Boat.Body.angularVelocity = Vector3.zero;
-            Boat.Body.isKinematic = asleep;
+            Boat.Body.isKinematic = Boat.remote;
         }
         if (!asleep && IsOwner && keepings.Value.written) Boat.Keep(keepings.Value.kept.Without(ForgetOnTakeOver));
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) {(asleep ? "sleeps where she lies: no player within reach" : "wakes: a player came within reach")}");
