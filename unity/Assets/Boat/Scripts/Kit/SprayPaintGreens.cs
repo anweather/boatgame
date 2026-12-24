@@ -86,11 +86,25 @@ public sealed partial class SprayPaint
 
     void One(Vector2 at, float way, float t, int layer, in TwigLook l)
     {
-        float length = Mathf.Max(0.5f * l.least, Held(at, U(l.least, l.most)) * (l.lobes > 3f ? 0.9f : 1f));
+        float length = U(l.least, l.most);
+        for (int k = 0; k < 9 && !Fits(at, way, length, length * l.half); k++)
+        {
+            length *= 0.88f;
+            way = Mathf.Lerp(way, at.x > T * 0.5f ? 2.2f : 0.94f, 0.16f);
+        }
+        if (!Fits(at, way, length, length * l.half)) return;
         var tone = Color.Lerp(l.deep, l.lit, Mathf.Clamp01(U(0.02f, 0.6f) + 0.2f * layer + 0.18f * t));
         if (layer == 1 && U() < l.freshShare * (0.4f + t)) tone = Color.Lerp(tone, l.fresh, 0.75f);
         if (l.mixed is { } many) tone = Color.Lerp(many[(int)U(0f, many.Length - 0.01f)], many[(int)U(0f, many.Length - 0.01f)], U(0f, 0.5f));
         Broadleaf(at, way, length, l, tone * (layer == 0 ? U(0.62f, 0.86f) : U(0.9f, 1.12f)), Color.Lerp(l.lit, l.fresh, 0.5f) * 1.1f, 0.14f);
+    }
+
+    static bool Fits(Vector2 at, float way, float length, float half)
+    {
+        Vector2 d = Toward(way), s = new(-d.y, d.x);
+        foreach (var p in new[] { at + d * length, at + d * (length * 0.55f) + s * half, at + d * (length * 0.55f) - s * half })
+            if (p.y < 5f || p.y > T - 8f || Mathf.Abs(p.x - T * 0.5f) > T * HalfAt(p.y / T) - 5f) return false;
+        return true;
     }
 
     void Frond(float middle, Color deep, Color lit, float bent)

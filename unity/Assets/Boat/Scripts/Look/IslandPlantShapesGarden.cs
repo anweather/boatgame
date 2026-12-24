@@ -6,7 +6,7 @@ public static partial class IslandPlantShapes
 {
     static Color Toned(PlantBrush b, Color tint)
     {
-        float shade = b.U(0.84f, 1.12f);
+        float shade = b.U(0.72f, 1.14f);
         return new Color(tint.r * shade, tint.g * shade, tint.b * shade);
     }
 

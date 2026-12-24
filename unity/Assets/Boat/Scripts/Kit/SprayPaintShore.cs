@@ -9,7 +9,7 @@ public sealed partial class SprayPaint
     {
         switch (spray)
         {
-            case LeafSpray.CaneLeaf: Shoots(new TwigLook { deep = CaneLeafDeep * 0.75f, lit = CaneLeafLit * 0.9f, fresh = CaneLeafLit, bark = CaneDeep, shoots = 7, joints = 6, least = 84f, most = 138f, half = 0.085f, freshShare = 0.1f, spread = 1.05f }); break;
+            case LeafSpray.CaneLeaf: Shoots(new TwigLook { deep = CaneLeafDeep * 0.45f, lit = CaneLeafLit * 0.85f, fresh = CaneLeafLit, bark = CaneDeep, shoots = 6, joints = 5, least = 90f, most = 150f, half = 0.095f, freshShare = 0.1f, spread = 1.05f }); break;
             case LeafSpray.Needles: Needles(); break;
             case LeafSpray.CrotonLeaf:
                 Color gold = Look(CityLooks.FlameGold), red = Look(CityLooks.FlameDeep), green = Look(CityLooks.Leaf);
