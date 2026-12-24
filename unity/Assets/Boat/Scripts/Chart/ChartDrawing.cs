@@ -13,7 +13,7 @@ public sealed class ChartPicture
 
 public static class ChartDrawing
 {
-    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false)
+    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false, ChartMark mark = null)
     {
         var s = chart.settings;
         var look = s.look;
@@ -35,7 +35,8 @@ public static class ChartDrawing
         var grown = ChartIslands.Growth(chart, mpp, w);
         ChartIslands.Islands(chart, cv, mpp, PX, PY, drawnBoxes, grown);
         ChartRim.Edges(chart, cv, PY);
-        ChartLines.Tracks(chart, cv, mpp, PX, PY, drawnBoxes, arrowOf != null ? chart.TrackOf(arrowOf, afoot) : null);
+        ChartLines.Tracks(chart, cv, mpp, PX, PY, drawnBoxes, arrowOf != null ? chart.TrackOf(arrowOf, afoot) : null, mark);
+        if (mark != null && mark.found != 0L) ChartLostMarks.KnownAgain(chart, cv, mpp, PX, PY, grown, mark.found);
         ChartLettering.Places(chart, cv, PX, PY, drawnBoxes);
         ChartFarSigns.Draw(chart, cv, PX, PY);
         ChartLettering.Names(chart, cv, mpp, PX, PY, grown);

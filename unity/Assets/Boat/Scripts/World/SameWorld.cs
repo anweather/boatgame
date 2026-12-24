@@ -45,6 +45,7 @@ public static class SameWorld
         new("song-in-pieces", "the old song's keepers", true),
         new("whales", "the whale half way"),
         new("legends", "the giant bird and the glowing tracks"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
         new("dinosaurs", "the island of dinosaurs"),
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),

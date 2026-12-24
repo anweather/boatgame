@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). Another player holding it is seen holding it (NetSailor's chart flag).
+// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). Another player holding it is seen holding it (NetSailor's chart flag). With -no-arrow-at-sea it is drawn as its holder's company knows it (ChartCrewSaved.Seen), and when they know where they are again it is inked over as at a redraw, the brush heard where the sheet lies or is held.
 public class ChartSheet : MonoBehaviour
 {
     public const float DrawsEvery = 3f, ArrowsEvery = 1f, ScriptedShownAfter = 10f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
@@ -20,6 +20,8 @@ public class ChartSheet : MonoBehaviour
     int drawnChange = -1, redrawsHeard;
     float nextDraw, nextArrow, shownAt;
     (string of, bool afoot) arrow, drawnArrow;
+    string holder, drawnHolder;
+    long found, drawnFound;
     float blend = 1f;
     Transform village, ship, held;
     Boat shipBoat;
@@ -64,13 +66,14 @@ public class ChartSheet : MonoBehaviour
         {
             nextArrow = GameClock.Next(ArrowsEvery);
             arrow = chart.ArrowOf();
+            if (KnownInSight.On) holder = chart.HolderOf();
         }
-        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard))
+        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow || holder != drawnHolder) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard))
         {
             nextDraw = GameClock.Next(DrawsEvery);
             drawnChange = chart.Changes;
             var way = drawnArrow = arrow;
-            string text = chart.Text;
+            string text = chart.Text, by = drawnHolder = holder;
             int seed = chart.Chart.worldSeed;
             var settings = chart.Chart.settings;
             bool whole = settings.wholeChartUnlocked;
@@ -79,7 +82,10 @@ public class ChartSheet : MonoBehaviour
                 Chart copy;
                 if (whole) copy = Chart.Whole(seed, settings);
                 else ChartSaved.Parse(text, seed, settings, out copy);
-                return copy != null ? ChartDrawing.Draw(copy, way.of, way.afoot) : null;
+                if (copy == null) return null;
+                var mark = by != null && !whole ? ChartCrewSaved.Seen(text, copy, by) : null;
+                found = mark?.found ?? 0L;
+                return ChartDrawing.Draw(copy, way.of, way.afoot, mark);
             };
             task = Task.Run(draw);
             shownAt = GameClock.Time + ScriptedShownAfter;
@@ -90,7 +96,9 @@ public class ChartSheet : MonoBehaviour
             var picture = task.IsCompletedSuccessfully ? task.Result : null;
             if (task.IsFaulted) Debug.LogWarning("CHART drawing failed: " + task.Exception?.GetBaseException().Message);
             task = null;
-            if (picture != null) Show(picture, chart.Redraws != redrawsHeard);
+            bool knownAgain = found != 0L && found != drawnFound;
+            if (picture != null) Show(picture, chart.Redraws != redrawsHeard || knownAgain, knownAgain);
+            drawnFound = found;
             redrawsHeard = chart.Redraws;
         }
         if (blend < 1f)
@@ -104,7 +112,7 @@ public class ChartSheet : MonoBehaviour
 
     byte[] flipped;
 
-    void Show(ChartPicture p, bool redrawn)
+    void Show(ChartPicture p, bool redrawn, bool knownAgain)
     {
         (older, newer) = (newer, older);
         if (newer.width != p.width || newer.height != p.height) newer.Reinitialize(p.width, p.height);
@@ -118,7 +126,7 @@ public class ChartSheet : MonoBehaviour
         Drawings++;
         if (redrawn)
         {
-            var at = held != null && Held ? held.position : Camera.main != null ? Camera.main.transform.position : transform.position;
+            var at = held != null && Held ? held.position : knownAgain && ship != null ? ship.position : Camera.main != null ? Camera.main.transform.position : transform.position;
             Sounds.Once("Chart: inked", at, 0.5f, 1f, 1f, 12f);
         }
     }

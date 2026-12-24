@@ -4,9 +4,10 @@ using UnityEngine;
 // Each boat's way on the chart in red, told apart by the boat (#1665): the raft's in dots, a canoe's in short strokes, the ship's in long ones, a second of a kind's in twos, her own small picture beside the end of it, clear of the islands; a person's who is aboard none in footprints; and an arrowhead at the end of the one line that is the chart holder's, the way they go (B369).
 internal static class ChartLines
 {
-    public static void Tracks(Chart chart, ChartCanvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<SheetBox> islands, ChartTrack arrow)
+    public static void Tracks(Chart chart, ChartCanvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<SheetBox> islands, ChartTrack arrow, ChartMark mark)
     {
         var taken = new List<SheetBox>(islands);
+        if (mark != null && !mark.sure) ChartLostMarks.LastSure(cv, PX(mark.at.x), PY(mark.at.y), mark, taken);
         foreach (var track in chart.tracks)
         {
             if (track.legs.Count == 0) continue;
@@ -14,14 +15,16 @@ internal static class ChartLines
             foreach (var leg in track.legs) Leg(cv, leg, track, number, mpp, PX, PY);
             float x = PX(track.End.x), y = PY(track.End.y);
             var way = track.Way(out var from, out var to) ? new Vector2((World.Near(to.x, from.x) - from.x) / mpp, PY(to.y) - PY(from.y)).normalized : Vector2.zero;
-            if (!track.afoot) HerPicture(cv, Beside(cv, x, y, way, taken), track.kind, number);
-            if (track == arrow && way != Vector2.zero) WayGoing(cv, x, y, way);
+            bool hers = mark != null && !mark.sure && track.of == mark.line && track.afoot == mark.afoot, elsewhere = mark != null && mark.elsewhere.Contains(track.of);
+            if (hers) continue;
+            if (!track.afoot) HerPicture(cv, Beside(cv, x, y, way, taken), track.kind, number, 1f, elsewhere ? ChartLostMarks.PaleInk : ChartLostMarks.FullInk);
+            if (track == arrow && !elsewhere && way != Vector2.zero) WayGoing(cv, x, y, way);
         }
     }
 
     static readonly float[] SidesTried = { 90f, -90f, 135f, -135f, 45f, -45f, 180f, 0f };
 
-    static Vector2 Beside(ChartCanvas cv, float x, float y, Vector2 way, List<SheetBox> taken)
+    internal static Vector2 Beside(ChartCanvas cv, float x, float y, Vector2 way, List<SheetBox> taken)
     {
         float s = cv.look.boatMark, going = way == Vector2.zero ? 0f : Mathf.Atan2(way.y, way.x);
         int half = Mathf.CeilToInt(s * 1.2f), edge = cv.look.border + half;
@@ -84,10 +87,10 @@ internal static class ChartLines
         return strokes / number * group + strokes % number * every + (dabs > 1 ? count % dabs * stroke / (dabs - 1) : 0f);
     }
 
-    static void HerPicture(ChartCanvas cv, Vector2 at, AskBoat kind, int number)
+    internal static void HerPicture(ChartCanvas cv, Vector2 at, AskBoat kind, int number, float size = 1f, float ink = ChartLostMarks.FullInk)
     {
-        float x = at.x, y = at.y, s = cv.look.boatMark;
-        void Line(float ax, float ay, float bx, float by) => cv.Line(x + ax * s, y + ay * s, x + bx * s, y + by * s, 1.5f, 0.95f, true);
+        float x = at.x, y = at.y, s = cv.look.boatMark * size;
+        void Line(float ax, float ay, float bx, float by) => cv.Line(x + ax * s, y + ay * s, x + bx * s, y + by * s, 1.5f, ink, true);
         if (kind == AskBoat.Raft)
         {
             Line(-0.8f, 0.4f, 0.8f, 0.4f);

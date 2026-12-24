@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Play/Shaders/ChartSheet.shader`, the player's).
 - **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`, `BoatPaceTests`, `ChartTracksTests`, the Editor's too until #1548); none in Unity. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`, `BoatPaceTests`, `ChartTracksTests`, `NoArrowAtSeaTests`, the Editor's too until #1548); none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests.Chart/ChartTests.cs`,
@@ -155,6 +155,22 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   each in the Editor. Two players (`make/net.mjs <folder> 80 local chart`, `Net/Runs/NetChartTest`): both took it up by hand,
   the same chart's text at 58 of 65 moments (the rest within a send), each seeing the other hold it at all 54 moments
   both held it. `node tools/measure/play/chart.mjs <folder>` films it.
+
+## No arrow out of sight of known land (#1670, `-no-arrow-at-sea`, off, in `-all-new`)
+
+The study, the table of signs and the sums: `docs/design/studies/no-arrow-at-sea/`. Off, `CrewChart` makes none of this.
+
+- **`KnownInSight`**: is an island on the chart in sight and standing out, by eye height, the air and fog, the light (a
+  share of the day's sight by night, more under a moon) and, by night, the lights of a settlement one has been in. The
+  switch's number is what counts as known: 1 any charted island, 2 only one charted aloft or better.
+- **`ChartCrew`**: the crew as companies (aboard one boat, or within `TogetherWithin`), stepped once a second by the host
+  in place of `Look`, `Sailed` and the rest. Sure: all goes on the chart. `SureFor` seconds with no known land: the last
+  sure place stays and everything goes into `held`, a chart of its own. Sure again: `held` joins the chart at once
+  (`Chart.Join`), `found` names the island for `FoundShownFor` seconds. Parted friends each keep `own` until they meet;
+  who leaves the game leaves theirs on the chart. A strange island is no answer until somebody stands on it.
+- **`ChartCrewSaved`**: its lines follow the chart's own in the same text (saved and sent), and there are none while all are
+  together and sure. The version is not raised: an older reader passes the lines by.
+- **`ChartLostMarks`**: the pale mark, the hour as a sun's arc, the loop. `ChartCrewSaved.Seen` is the chart as one holder has it.
 
 ## Every number is a setting
 

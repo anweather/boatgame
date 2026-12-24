@@ -1294,17 +1294,22 @@
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                       Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartCanvas.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartCloth.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartCrew.cs"                                   Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartCrewSaved.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartFarSigns.cs"                               Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartIslands.cs"                                Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartJoined.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLettering.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLines.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartLostMarks.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartNames.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartRim.cs"                                    Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                               Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                   Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartTrack.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/KnownInSight.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/SheetBox.cs"                                    Module="chart" />
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                     Module="asks" />
