@@ -1,9 +1,9 @@
-// The drawing of the city under the sea's page: what is near enough at which fineness, one shade map laid once an hour, the scene lit into a picture of light, the water marched over it at a share of the size, and both shown as an eye gets used to them.
+// The drawing of the city under the sea's page: what no rock hides and is near enough, at which fineness; a shade map laid anew in small shares as the sun goes on; the scene lit into a picture of light, the water marched over it at a share of the size, and both shown as an eye gets used to them.
 import { eyeMatrix, linked, program, sunMatrix, told, within } from './gl.js';
 import { Drawn } from './reef.js';
 import * as S from './shaders.js';
 
-const Far = 72, Reach = { near: 15, home: 13, thing: 8 };
+const Far = 84, Reach = { near: 9, home: 7, mid: 17, thing: 4.5, far: 13 }, Shares = 14, Moved = [0, 0, 0], Moved4 = [0, 0, 0, 0];
 
 function rolled(seed) {
   let s = seed;
@@ -89,7 +89,7 @@ export class Drawing {
     this.exposed = 0;
     this.turn = 0;
     this.counted = {};
-    const names = { solid: S.solid, grown: S.grown, fish: S.fish, shadeSolid: S.shade.solid, shadeGrown: S.shade.grown, face: S.face, specks: S.specks, veil: S.veil, shown: S.shown, halo: S.halo }, made = {};
+    const names = { solid: S.solid, grown: S.grown, fish: S.fish, shadeSolid: S.shade.solid, shadeGrown: S.shade.grown, face: S.face, specks: S.specks, veil: S.veil, shown: S.shown, halo: S.halo, bubble: S.bubble }, made = {};
     for (const k in names) made[k] = program(gl, names[k]);
     this.with = {};
     for (const k in made) try { this.with[k] = linked(gl, made[k]); } catch (e) { throw new Error(`${k}: ${e.message}`); }
@@ -100,13 +100,22 @@ export class Drawing {
     this.people = new Drawn(gl, folk, S.seenAs);
     this.laysAir();
     this.lamps();
-    const n = (this.shadeWide = phone ? 2048 : 4096), t = (this.shade = gl.createTexture());
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, n, n);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    this.shadeInto = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeInto);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
+    this.shadeWide = phone ? 2048 : 3072;
+    this.shades = [0, 1].map(() => {
+      const t = gl.createTexture(), into = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, this.shadeWide, this.shadeWide);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
+      return { t, into };
+    });
+    this.samples = phone ? 0 : 4;
+    this.eased = 0;
+    const s = deep.facts.sight;
+    this.sight = { ...s, wide: Math.ceil((s.n[0] * s.n[1] * s.n[2]) / 8), bits: deep.part('sight'), lo: deep.facts.solid.lo };
+    this.clock = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    this.asked = [];
     this.flat = this.buffer(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]));
     this.empty = gl.createVertexArray();
   }
@@ -137,7 +146,7 @@ export class Drawing {
   shapes() {
     const gl = this.gl;
     this.kinds = this.deep.facts.shapes.map((s) => {
-      const all = this.deep.floats(`things-${s.name}`), levels = ['near', 'far'].map((level) => {
+      const all = this.deep.floats(`things-${s.name}`), levels = ['near', 'far', 'speck'].map((level) => {
         const vao = gl.createVertexArray();
         gl.bindVertexArray(vao);
         this.buffer(this.deep.part(`shape-${s.name}-${level}-v`));
@@ -154,7 +163,7 @@ export class Drawing {
         }
         return { vao, laid, faces: s[level].faces, picked: new Float32Array(many * 14), many: 0 };
       });
-      return { name: s.name, all, levels, kind: s.name === 'kelp' ? 1 : s.name === 'lamp' ? 2 : 0 };
+      return { name: s.name, all, levels, cells: s.cells, kind: s.name === 'kelp' ? 1 : s.name === 'lamp' ? 2 : 0 };
     });
     gl.bindVertexArray(null);
     this.kindOf = Object.fromEntries(this.kinds.map((k) => [k.name, k]));
@@ -189,6 +198,15 @@ export class Drawing {
       gl.vertexAttribPointer(1 + i, 3, gl.FLOAT, false, 24, i * 12);
       gl.vertexAttribDivisor(1 + i, 1);
     }
+    this.foam = { vao: gl.createVertexArray(), data: new Float32Array(260 * 4) };
+    gl.bindVertexArray(this.foam.vao);
+    this.buffer(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]));
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.foam.laid = this.buffer(this.foam.data.byteLength, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, 0);
+    gl.vertexAttribDivisor(1, 1);
     const n = 2600;
     this.speck = { vao: gl.createVertexArray(), data: new Float32Array(n * 2 * 4), many: n };
     gl.bindVertexArray(this.speck.vao);
@@ -201,8 +219,10 @@ export class Drawing {
   }
 
   sized() {
-    const gl = this.gl, w = Math.max(2, Math.round(this.canvas.clientWidth * this.share)), h = Math.max(2, Math.round(this.canvas.clientHeight * this.share)), part = this.phone ? 3 : 2;
-    if (this.wide === w && this.high === h) return;
+    const gl = this.gl, w = Math.max(2, Math.round(this.canvas.clientWidth * this.share)), h = Math.max(2, Math.round(this.canvas.clientHeight * this.share)), part = this.phone || this.eased > 1 ? 3 : 2;
+    if (this.wide === w && this.high === h && this.sampled === this.samples && this.parted === part) return;
+    this.sampled = this.samples;
+    this.parted = part;
     this.canvas.width = this.wide = w;
     this.canvas.height = this.high = h;
     const made = (inside, format, type, W, H, filter) => {
@@ -225,13 +245,16 @@ export class Drawing {
     this.seenInto = into([gl.COLOR_ATTACHMENT0, this.seen], [gl.DEPTH_ATTACHMENT, this.depth]);
     this.glowInto = into([gl.COLOR_ATTACHMENT0, this.seen]);
     this.veilInto = into([gl.COLOR_ATTACHMENT0, this.veil]);
-    const most = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) ?? [], samples = this.phone ? 0 : Math.min(4, Math.max(0, ...most));
+    const most = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) ?? [], samples = Math.min(this.samples, Math.max(0, ...most));
+    for (const b of this.held ?? []) gl.deleteRenderbuffer(b);
+    this.held = [];
     this.manyInto = null;
     if (samples > 1) {
       this.manyInto = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.manyInto);
       for (const [at, inside] of [[gl.COLOR_ATTACHMENT0, gl.RGBA16F], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) {
         const b = gl.createRenderbuffer();
+        this.held.push(b);
         gl.bindRenderbuffer(gl.RENDERBUFFER, b);
         gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, inside, w, h);
         gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b);
@@ -245,63 +268,112 @@ export class Drawing {
     return this.with[name];
   }
 
-  hour(h) {
-    const high = 47 - 37 * Math.min(1, h * 1.35), a = (high * Math.PI) / 180, from = 0.62, air = [Math.cos(a) * Math.sin(from), Math.sin(a), Math.cos(a) * Math.cos(from)], bent = [air[0] / 1.333, 0, air[2] / 1.333];
+  eases() {
+    this.eased++;
+    if (this.samples > 2) this.samples = 2;
+    else if (this.eased === 2) this.samples = 2;
+    else if (this.samples) this.samples = 0;
+    else if (this.share > 0.6) this.share = Math.max(0.6, this.share * 0.85);
+  }
+
+  sunAt(h) {
+    const off = Math.abs(h), high = 47 - 37 * Math.min(1, off * 1.35), a = (high * Math.PI) / 180, from = 0.62 + 0.55 * h, air = [Math.cos(a) * Math.sin(from), Math.sin(a), Math.cos(a) * Math.cos(from)], bent = [air[0] / 1.333, 0, air[2] / 1.333];
     bent[1] = Math.sqrt(1 - bent[0] ** 2 - bent[2] ** 2);
-    const day = Math.max(0, 1 - h) ** 1.4 * 0.985 + 0.015, warm = Math.min(1, h * 1.4) * (h < 0.86 ? 1 : (1 - h) / 0.14);
-    const sun = [1, 0.95 - 0.3 * warm, 0.86 - 0.52 * warm].map((v) => v * 3.6 * day * (h > 0.86 ? Math.max(0, (1 - h) / 0.14) : 1)), sky = [0.5, 0.78, 1].map((v) => v * 1.05 * day);
-    this.light = { air, sun: bent, day, uSunLight: sun, uSkyLight: sky, high: [0.16, 0.42, 0.95].map((v) => v * 1.6 * day), low: [0.75, 0.88, 1].map((v) => v * 1.5 * day) };
-    const f = this.deep.facts.solid, middle = [8, -32, -4];
-    this.sunSees = sunMatrix(bent, middle, 126, 110);
+    const day = Math.max(0, 1 - off) ** 1.4 * 0.985 + 0.015, warm = Math.min(1, off * 1.4) * (off < 0.86 ? 1 : (1 - off) / 0.14) * (h < 0 ? 0.7 : 1);
+    const sun = [1, 0.95 - 0.3 * warm, 0.86 - 0.52 * warm].map((v) => v * 3.6 * day * (off > 0.86 ? Math.max(0, (1 - off) / 0.14) : 1)), sky = [0.5, 0.78, 1].map((v) => v * 1.05 * day);
+    return { h, air, sun: bent, day, uSunLight: sun, uSkyLight: sky, high: [0.16, 0.42, 0.95].map((v) => v * 1.6 * day), low: [0.75, 0.88, 1].map((v) => v * 1.5 * day), sees: sunMatrix(bent, [8, -32, -4], 126, 110) };
+  }
+
+  hour(h, softly = false) {
     this.at = h;
-    this.stale = true;
+    if (softly && this.light) {
+      if (!this.laying && Math.abs(this.light.h - h) > 0.0035) this.laying = { light: this.sunAt(h), jobs: this.shadeJobs(), done: 0 };
+      return;
+    }
+    this.laying = { light: this.sunAt(h), jobs: this.shadeJobs(), done: 0, whole: true };
+  }
+
+  shadeJobs() {
+    if (this.jobs) return this.jobs;
+    const jobs = [];
+    for (const m of this.meshes) if (['rockfar', 'homefar', 'cloth', 'rods'].includes(m.kind)) jobs.push({ m, cost: m.faces / 3 });
+    for (const k of this.kinds) {
+      if (!k.all.length || /lamp|cage|weed|bow|fish/.test(k.name)) continue;
+      const picked = [];
+      for (let i = 0; i < k.all.length; i += 14) if (k.kind === 1 || (k.all[i + 3] > 0.5 && k.all[i + 1] > -34)) picked.push(...k.all.subarray(i, i + 14));
+      const l = k.levels[k.kind === 1 ? 1 : 2], room = l.picked.length;
+      for (let i = 0; i < picked.length; i += room) jobs.push({ k, l, some: new Float32Array(picked.slice(i, i + room)), cost: ((l.faces / 3) * Math.min(room, picked.length - i)) / 14 });
+    }
+    return (this.jobs = jobs);
   }
 
   laysShade() {
-    const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeInto);
+    const gl = this.gl, y = this.laying, to = this.shades[1], whole = y.jobs.reduce((n, j) => n + j.cost, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to.into);
     gl.viewport(0, 0, this.shadeWide, this.shadeWide);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
+    if (!y.done) gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(2, 3);
     gl.disable(gl.CULL_FACE);
-    const s = this.use('shadeSolid', { uSees: this.sunSees, uTime: 0 });
-    for (const m of this.meshes) if (m.kind !== 'rockfar' && m.kind !== 'homefar') this.piece(s, m);
-    this.use('shadeGrown', { uSees: this.sunSees, uTime: 0 });
-    for (const k of this.kinds) {
-      if (!k.all.length || /lamp|cage|weed/.test(k.name)) continue;
-      const l = k.levels[1], many = k.all.length / 14;
-      gl.uniform1i(this.with.shadeGrown.at.uKind.where, k.kind);
-      gl.bindVertexArray(l.vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, l.laid);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, k.all);
-      gl.drawElementsInstanced(gl.TRIANGLES, l.faces, gl.UNSIGNED_SHORT, 0, many);
+    let on = null, spent = 0;
+    while (y.done < y.jobs.length && (y.whole || spent < whole / Shares)) {
+      const j = y.jobs[y.done++], name = j.m ? 'shadeSolid' : 'shadeGrown';
+      if (on !== name) this.use((on = name), { uSees: y.light.sees, uTime: 0, uMoved: Moved });
+      if (j.m) this.piece(this.with.shadeSolid, j.m, true);
+      else {
+        gl.uniform1i(this.with.shadeGrown.at.uKind.where, j.k.kind);
+        gl.bindVertexArray(j.l.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, j.l.laid);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, j.some);
+        gl.drawElementsInstanced(gl.TRIANGLES, j.l.faces, gl.UNSIGNED_SHORT, 0, j.some.length / 14);
+      }
+      spent += j.cost;
     }
+    this.counted.shade = spent;
     gl.disable(gl.POLYGON_OFFSET_FILL);
-    this.stale = false;
+    if (y.done < y.jobs.length) return;
+    this.shades.reverse();
+    this.light = y.light;
+    this.laying = null;
   }
 
-  piece(s, m) {
+  sees(box) {
+    return (this.row[box >> 3] >> (box & 7)) & 1;
+  }
+
+  looksFrom(eye) {
+    const { n, box, lo, wide, bits } = this.sight, q = eye.map((v, i) => Math.max(0, Math.min(n[i] - 1, Math.floor((v - lo[i]) / box)))), at = (q[2] * n[1] + q[1]) * n[0] + q[0];
+    if (at !== this.boxed) {
+      this.boxed = at;
+      this.row = bits.subarray(at * wide, (at + 1) * wide);
+      if (!this.row.some((v) => v)) this.row = new Uint8Array(wide).fill(255);
+    }
+  }
+
+  piece(s, m, unseen = false) {
     const gl = this.gl;
     gl.uniform3fv(s.at.uLo.where, m.lo);
     gl.uniform3fv(s.at.uSize.where, m.size);
     gl.bindVertexArray(m.vao);
     gl.drawElements(gl.TRIANGLES, m.faces, m.type, 0);
+    if (unseen) return;
     this.counted.draws++;
     this.counted.triangles += m.faces / 3;
     this.counted[m.kind] = (this.counted[m.kind] ?? 0) + m.faces / 3;
   }
 
-  frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, souls = [], fish = {}, drift = null, held = false }) {
+  frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, souls = [], fish = {}, drift = null, held = false, feed = [999, 1, 0], tied = null, foam = null, clear = 1 }) {
     const gl = this.gl;
     this.sized();
     this.counted = { draws: 0, triangles: 0 };
-    const e = eyeMatrix(eye, way, fov, this.wide / this.high, 0.06, 140), l = this.light, f = this.deep.facts, bell = this.deep.solid.bell(eye), a = this.airAt(eye);
-    this.common = { uSees: e.seen, uEye: eye, uTime: time, uFalls: f.water.falls, uTakes: f.water.takes, uClear: f.water.clearer, uSun: l.sun, uSunAir: l.air, uSunLight: l.uSunLight, uSkyLight: l.uSkyLight, uSunSees: this.sunSees, uNets: this.nets, uGrain: this.grain, uShade: this.shade, uAir: this.air, uAirLo: f.air.lo, uAirSize: f.air.n.map((n) => n * f.air.cell), uLamps: 1.15, uDay: l.day, uBack: e.back, uNearFar: [0.06, 140], uAirPocket: bell ? [...bell.at, 1] : [0, 0, 0, 0], uSkyHigh: l.high, uSkyLow: l.low };
-    if (this.stale) this.laysShade();
+    if (this.laying) this.laysShade();
+    this.looksFrom(eye);
+    this.times(true);
+    const e = eyeMatrix(eye, way, fov, this.wide / this.high, 0.06, 140), l = this.light, f = this.deep.facts, diving = this.deep.solid.diving, bell = this.deep.solid.bell(eye), a = bell?.diving ? { sky: 0.42, lamp: [0.5, 0.29, 0.12] } : this.airAt(eye);
+    this.common = { uSees: e.seen, uEye: eye, uTime: time, uFeed: feed, uOwn: 0, uMoved: Moved, uVeiled: 1.5, uStirred: 0, uClear: f.water.clearer * clear, _UnderClear: [1, Math.max(0, -eye[1]), 1, 0], _UnderBed: [60, 0, 0, 0], _UnderLine: Moved4, _UnderLineBend: Moved4, uSun: l.sun, uSunAir: l.air, uSunLight: l.uSunLight, uSkyLight: l.uSkyLight, uSunSees: l.sees, uNets: this.nets, uGrain: this.grain, uShade: this.shades[0].t, uAir: this.air, uAirLo: f.air.lo, uAirSize: f.air.n.map((n) => n * f.air.cell), uLamps: 1.15, uDay: l.day, uBack: e.back, uNearFar: [0.06, 140], uAirPocket: bell ? [...bell.at, 1] : [0, 0, 0, 0], uSkyHigh: l.high, uSkyLow: l.low };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.manyInto ?? this.seenInto);
     gl.viewport(0, 0, this.wide, this.high);
     gl.clearColor(0, 0, 0, 1);
@@ -313,42 +385,66 @@ export class Drawing {
     const off = (m) => Math.hypot(...eye.map((v, i) => Math.max(m.lo[i] - v, 0, v - m.hi[i])));
     const s = this.use('solid');
     const picks = this.meshes.map((m) => [m, off(m)]).filter(([m, d]) => {
-      if (d > Far || !within(e.seen, m.lo, m.hi)) return false;
-      if (m.kind === 'rock') return d < Reach.near * (this.phone ? 0.5 : 1);
-      if (m.kind === 'rockfar') return true;
-      if (m.kind === 'home') return d < Reach.home * (this.phone ? 0.5 : 1);
-      if (m.kind === 'homefar') return d >= Reach.home * (this.phone ? 0.5 : 1);
-      return d < 48;
+      if (m.kind === 'divingbell' || m.kind === 'ship' || d > Far || !within(e.seen, m.lo, m.hi) || !m.boxes.some((b) => this.sees(b))) return false;
+      const by = this.phone ? 0.5 : 1;
+      if (m.kind === 'rock') return d < Reach.near * by;
+      if (m.kind === 'rockfar') return d >= Reach.near * by;
+      if (m.kind === 'home') return d < Reach.home * by;
+      if (m.kind === 'homemid') return d >= Reach.home * by && d < Reach.mid * by;
+      if (m.kind === 'homefar') return d >= Reach.mid * by;
+      return d < (m.kind === 'rods' ? 72 : 52);
     }).sort((x, y) => x[1] - y[1]);
     for (const [m] of picks) if (m.kind !== 'cloth') this.piece(s, m);
     for (const [m] of picks) if (m.kind === 'cloth') this.piece(s, m);
+    if (diving) {
+      const far = Math.hypot(...eye.map((v, i) => v - diving.at[i])), own = (kind, at) => {
+        const m = this.meshes.find((m) => m.kind === kind);
+        told(gl, s, { uMoved: at, uOwn: 1 });
+        this.piece(s, m);
+      };
+      if (far < 60) own('divingbell', diving.at);
+      if (eye[1] > -34) own('ship', diving.ship);
+      told(gl, s, { uMoved: Moved, uOwn: 0 });
+    }
     const g = this.use('grown'), thing = Reach.thing * (this.phone ? 0.6 : 1), sees = this.phone ? 0.6 : 1;
     for (const k of this.kinds) {
       if (!k.all.length || k.name === 'parrotfish' || k.name === 'smallfish') continue;
-      const big = k.kind === 1 ? 4 : k.kind === 2 ? 3 : 1, [near, far] = k.levels;
-      near.many = far.many = 0;
-      for (let i = 0; i < k.all.length; i += 14) {
-        const x = k.all[i] - eye[0], y = k.all[i + 1] - eye[1], z = k.all[i + 2] - eye[2], size = k.all[i + 3], r = k.kind === 1 ? size : size * 1.1 + 0.2, d = Math.hypot(x, k.kind === 1 ? Math.max(0, Math.abs(y + size / 2) - size / 2) : y, z);
-        if (d > Math.min(Far * 0.8, 12 + size * 28 * big) * sees || (big === 1 && (i / 14) % 2 && d > 20 * sees) || x * e.f[0] + (k.kind === 1 ? y + size / 2 : y) * e.f[1] + z * e.f[2] < -r) continue;
-        const to = d < thing * (0.6 + 0.4 * size) * (k.kind === 1 ? 0.6 : 1) ? near : far;
-        to.picked.set(k.all.subarray(i, i + 14), to.many++ * 14);
+      const big = k.kind === 1 ? 4 : k.kind === 2 ? 3 : 1, [near, far, speck] = k.levels, n = this.sight.n, box = this.sight.box, lo = this.sight.lo;
+      near.many = far.many = speck.many = 0;
+      for (let c = 0; c < k.cells.length; c += 2) {
+        const at = k.cells[c], end = (k.cells[c + 3] ?? k.all.length / 14) * 14;
+        if (!this.sees(at)) continue;
+        const low = [lo[0] + (at % n[0]) * box - 1.5, lo[1] + (Math.floor(at / n[0]) % n[1]) * box - 1.5, lo[2] + Math.floor(at / n[0] / n[1]) * box - 1.5], high = low.map((v, i) => v + box + 3 + (i === 1 && k.kind === 1 ? 7 : 0));
+        if (Math.hypot(...eye.map((v, i) => Math.max(low[i] - v, 0, v - high[i]))) > Math.min(Far * 0.7, 12 + 2.4 * 28 * big) * sees || !within(e.seen, low, high)) continue;
+        for (let i = k.cells[c + 1] * 14; i < end; i += 14) {
+          const x = k.all[i] - eye[0], y = k.all[i + 1] - eye[1], z = k.all[i + 2] - eye[2], size = k.all[i + 3], r = k.kind === 1 ? size : size * 1.1 + 0.2, d = Math.hypot(x, k.kind === 1 ? Math.max(0, Math.abs(y + size / 2) - size / 2) : y, z), one = (i / 14) % 4;
+          if (d > Math.min(Far * 0.7, 9 + size * 26 * big) * sees || (big === 1 && size < 1.3 && ((one % 2 && d > 19 * sees) || (one === 2 && d > 32 * sees))) || x * e.f[0] + (k.kind === 1 ? y + size / 2 : y) * e.f[1] + z * e.f[2] < -r) continue;
+          const by = thing * (0.6 + 0.4 * size) * (k.kind === 1 ? 0.6 : 1), to = d < by ? near : d < by * 2.6 || k.kind ? far : speck;
+          to.picked.set(k.all.subarray(i, i + 14), to.many++ * 14);
+        }
       }
-      this.laid(g, k, [near, far]);
+      this.laid(g, k, k.levels);
+    }
+    if (tied?.length) {
+      const k = this.kindOf.bow, l = k.levels[0];
+      l.many = Math.min(tied.length / 14, l.picked.length / 14);
+      l.picked.set(tied.subarray(0, l.many * 14));
+      this.laid(g, k, [l]);
     }
     this.use('fish');
     for (const name in fish) {
       const k = this.kindOf[name], [near, far] = k.levels;
       near.many = far.many = 0;
       for (let i = 0; i < fish[name].length; i += 14) {
-        const d = Math.hypot(fish[name][i] - eye[0], fish[name][i + 1] - eye[1], fish[name][i + 2] - eye[2]);
-        if (d > 50) continue;
-        const to = d < 7 ? near : far;
+        const at = [fish[name][i], fish[name][i + 1], fish[name][i + 2]], d = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]);
+        if (d > 50 || !this.sees(this.boxOf(at))) continue;
+        const to = d < 4 ? near : far;
         to.picked.set(fish[name].subarray(i, i + 14), to.many++ * 14);
       }
       this.laid(this.with.fish, k, [near, far]);
     }
     this.people.draw(souls, { ...this.common, seen: e.seen, eye, dusk: 0.35 + 0.65 * (1 - Math.exp(Math.min(0, eye[1]) / 25)) }, this.counted);
-    const w = this.use('face', { uBell: 0, uDisc: [eye[0], 0, eye[2], 140] });
+    const w = this.use('face', { uBell: 0, uDisc: [eye[0], 0, eye[2], 140], uLamp: Moved });
     gl.bindVertexArray(this.empty);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.flat);
     gl.enableVertexAttribArray(0);
@@ -356,13 +452,15 @@ export class Drawing {
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    for (const b of f.bells) {
+    for (const b of diving ? [...f.bells, diving.skin] : f.bells) {
       if (Math.hypot(...b.at.map((v, i) => v - eye[i])) > 40) continue;
-      const lamp = this.airAt([b.at[0], b.at[1] + 1.2, b.at[2]]).lamp;
-      told(gl, w, { uBell: 1, uDisc: [...b.at, b.wide + 0.25], uLamp: lamp.map((v) => v * 1.5) });
+      const lamp = b.diving ? [0.5, 0.29, 0.12] : this.airAt([b.at[0], b.at[1] + 1.2, b.at[2]]).lamp;
+      told(gl, w, { uBell: 1, uDisc: [...b.at, b.diving ? b.wide : b.wide + 0.25], uLamp: lamp.map((v) => v * 1.5), uStirred: b.stirred ?? 0 });
+      gl.depthMask(eye[1] < b.at[1]);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     gl.disable(gl.BLEND);
+    gl.depthMask(true);
     if (this.manyInto) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.manyInto);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.seenInto);
@@ -375,7 +473,7 @@ export class Drawing {
     gl.disableVertexAttribArray(0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.veilInto);
     gl.viewport(0, 0, ...this.veilWide);
-    this.use('veil', { uDepth: this.depth, uSteps: held ? 48 : this.phone ? 12 : 22, uTurn: held ? 0 : this.turn++ % 8 });
+    this.use('veil', { uDepth: this.depth, uSteps: held ? 48 : this.phone || this.eased > 1 ? 12 : 20, uTurn: held ? 0 : this.turn++ % 8 });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.manyInto ?? this.seenInto);
     gl.viewport(0, 0, this.wide, this.high);
@@ -387,6 +485,14 @@ export class Drawing {
     this.use('halo', { uRight: e.r, uUp: e.u });
     gl.bindVertexArray(this.halos);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, f.lamps.length);
+    if (foam) {
+      const n = foam(this.foam.data, eye);
+      this.use('bubble', { uRight: e.r, uUp: e.u });
+      gl.bindVertexArray(this.foam.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.foam.laid);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.foam.data);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, n);
+    }
     if (drift && !bell) {
       drift(this.speck.data, this.speck.many, eye, time);
       this.use('specks');
@@ -398,13 +504,38 @@ export class Drawing {
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     gl.disable(gl.DEPTH_TEST);
-    const left = f.water.falls.map((k) => Math.exp(Math.min(0, eye[1]) / k)), here = left.map((v, i) => v * (l.uSkyLight[i] * (0.12 + a.sky) + l.uSunLight[i] * 0.16) + a.lamp[i] * (bell ? 0.1 : 0.7)), bright = here[0] * 0.2 + here[1] * 0.6 + here[2] * 0.35, want = 0.62 / (bright + 0.006) ** 0.72 * (bell ? 1.25 : 1);
+    const left = f.water.falls.map((k) => Math.exp(Math.min(0, eye[1] + Math.min(0, way[1]) * 24) * k)), here = left.map((v, i) => v * (l.uSkyLight[i] * (0.12 + a.sky) + l.uSunLight[i] * 0.16) + a.lamp[i] * (bell ? 0.1 : 0.7)), bright = here[0] * 0.2 + here[1] * 0.6 + here[2] * 0.35, want = 0.62 / (bright + 0.006) ** 0.72 * (bell ? 1.25 : 1);
     this.exposed = held || !this.exposed ? want : this.exposed + (want - this.exposed) * (1 - Math.exp(-dt * 0.9));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.wide, this.high);
     this.use('shown', { uSeen: this.seen, uVeil: this.veil, uDepth: this.depth, uExposed: this.exposed, uBreath: breath, uHere: here, uAdapt: 0.66, uVeilDot: [1 / this.veilWide[0], 1 / this.veilWide[1]] });
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.times(false);
+  }
+
+  boxOf(p) {
+    const { n, box, lo } = this.sight, q = p.map((v, i) => Math.max(0, Math.min(n[i] - 1, Math.floor((v - lo[i]) / box))));
+    return (q[2] * n[1] + q[1]) * n[0] + q[0];
+  }
+
+  times(begins) {
+    const { gl, clock } = this;
+    if (!clock || !this.timed) return;
+    if (!begins) {
+      if (this.now) gl.endQuery(clock.TIME_ELAPSED_EXT);
+      return;
+    }
+    while (this.asked.length && gl.getQueryParameter(this.asked[0], gl.QUERY_RESULT_AVAILABLE)) {
+      const q = this.asked.shift();
+      if (!gl.getParameter(clock.GPU_DISJOINT_EXT)) this.card = (this.card ?? 0) * 0.9 + gl.getQueryParameter(q, gl.QUERY_RESULT) * 1e-7;
+      gl.deleteQuery(q);
+    }
+    this.now = this.asked.length < 4;
+    if (!this.now) return;
+    const q = gl.createQuery();
+    this.asked.push(q);
+    gl.beginQuery(clock.TIME_ELAPSED_EXT, q);
   }
 
   laid(s, k, levels) {

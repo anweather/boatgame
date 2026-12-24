@@ -6,7 +6,7 @@ public struct DeepThing
 {
     public string shape;
     public Vector3 at, up;
-    public float turn, size;
+    public float turn, size, gives;
     public Color colour;
 }
 
@@ -62,6 +62,12 @@ public sealed class DeepGrowth
         }
         float much = depth < 11f ? 0.55f : depth < 24f ? 0.42f : depth < 38f ? 0.26f : 0.16f;
         if (grotto) much *= 0.12f;
+        if (grotto && u < 0.3f && n.y > -0.5f && p.y > DeepRock.GrottoFloor + 1f && Sunned(p, n))
+        {
+            float w = U(p, 32412);
+            if (u < 0.16f) Lay(p, (n + Vector3.up * 0.45f).normalized, w < 0.72f ? w < 0.36f ? "fan0" : "fan1" : w < 0.86f ? "sponge0" : "table1", 0.9f + 1.5f * U(p, 32413), Bright[(int)(U(p, 32414) * 2.99f)], 0.5f);
+            return;
+        }
         if (u > much * Mathf.Clamp01(0.55f + heap * 1.5f)) return;
         float v = U(p, 32404), size = 0.45f + 1.3f * U(p, 32405) * U(p, 32406);
         int variant = v * 97f % 1f < 0.5f ? 0 : 1;
@@ -76,6 +82,10 @@ public sealed class DeepGrowth
         if (shape == "weed") bright = v > 0.9f ? DeepTown.Gold : DeepTown.Olive;
         Lay(p, shape is "fan" or "sponge" or "lettuce" ? (n + Vector3.up * 0.35f).normalized : (n + Vector3.up * 1.4f).normalized, shape + variant, size, bright, size);
     }
+
+    static readonly Vector3 Noon = new Vector3(0.297f, 0.859f, 0.416f);
+
+    bool Sunned(Vector3 p, Vector3 n) => field.Clear(p + n * 0.5f, Noon, 30f) > 0f || field.Clear(p + n * 0.5f, new Vector3(0.05f, 1f, 0.05f), 30f) > 0f;
 
     void Lay(Vector3 p, Vector3 up, string shape, float size, Color c, float room)
     {
@@ -93,6 +103,23 @@ public sealed class DeepGrowth
         float v = U(local, 32421);
         string shape = v < 0.3f ? "weed0" : v < 0.5f ? "staghorn1" : v < 0.68f ? "lettuce0" : v < 0.82f ? "sponge1" : v < 0.92f ? "brain0" : "fan1";
         things.Add(new DeepThing { shape = shape, at = h.World(local), up = h.Turned((n + Vector3.up * 0.5f).normalized), turn = v * 999f, size = 0.22f + 0.38f * U(local, 32422), colour = shape == "weed0" ? DeepTown.Olive : Color.Lerp(h.second, Bright[(int)(U(local, 32423) * 7.9f)], 0.5f) });
+    }
+
+    public void Road()
+    {
+        var fall = town.currents.lines[0].at;
+        for (int i = 44; i + 2 < fall.Length; i++)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float u = Seeded.Unit(32440, i, s + 2), v = Seeded.Unit(32441, i, s + 2);
+                if (u > 0.8f || fall[i].y > -8f) continue;
+                var way = (fall[i + 1] - fall[i - 1]).normalized;
+                var p = fall[i] + new Vector3(s * (2.6f + 2.4f * v), 0f, 0f);
+                float gone = 0f;
+                while (gone < 14f && field.Rock(p) > 0f) { p.z -= 0.25f; gone += 0.25f; }
+                if (gone is < 1f or >= 14f || field.Homes(p + Vector3.forward, out _) < 0.6f) continue;
+                kelp.Add((p, Mathf.Min(gone * 0.75f + 1.6f, 7f), (way * 0.8f + Vector3.forward * 0.9f) * 1.15f, u * 700f));
+            }
     }
 
     float Ground(Vector3 p, float most)

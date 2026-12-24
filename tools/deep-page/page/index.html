@@ -23,9 +23,9 @@ h1{font-size:clamp(30px,6vw,54px);font-weight:400;margin:0;line-height:1.1}
 <body>
 <canvas id="view"></canvas>
 <p id="said"></p>
-<label id="day"><span>Noon</span><input id="hour" type="range" min="0" max="1" step="0.01" value="0" aria-label="The hour, from noon to night"><span>Night</span></label>
+<label id="day"><span id="named">Noon</span><input id="hour" type="range" min="-1" max="1" step="0.01" value="0" aria-label="The hour, from midnight over noon to midnight"></label>
 <pre id="debug"></pre>
-<div id="wait"><h1>The City Under the Sea</h1><p id="line">Swim where you look. Lean into the kelp that leans.</p><div id="share"><i></i></div></div>
+<div id="wait"><h1>The City Under the Sea</h1><p id="line">They let you down slowly. Look at the water by your feet.</p><div id="share"><i></i></div></div>
 <script type="module" src="main.js"></script>
 </body>
 </html>

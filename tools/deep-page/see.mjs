@@ -8,7 +8,7 @@ import { served } from '../walk-page/look.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n, or) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : or);
 const only = taken('only')?.split(','), hour = Number(taken('hour', 0)), many = Number(taken('workers', 3)), time = Number(taken('time', 12)), told = JSON.parse(readFileSync(join(here, '../../docs/design/studies/city-from-ground/quarters/deep/views.json'), 'utf8')), size = taken('size', told.size).split('x').map(Number), folder = args[0];
 mkdirSync(folder, { recursive: true });
-const views = [...told.views, ...(told.closer ?? [])].filter((v) => only || told.views.includes(v)).filter((v) => !only || only.some((o) => v.name === o || v.name.startsWith(`${o}-`))), { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out'));
+const views = [...told.views, ...(told.second ?? []), ...(told.closer ?? [])].filter((v) => only || !told.closer.includes(v)).filter((v) => !only || only.some((o) => v.name === o || v.name.startsWith(`${o}-`))), { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out'));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 async function works() {
@@ -21,7 +21,7 @@ async function works() {
   while (views.length) {
     const v = views.shift(), begun = Date.now();
     const facts = await page.evaluate(([v, hour, time]) => {
-      const { deep, drawn, lives } = window.deep, f = deep.facts;
+      const { deep, drawn, lives, ride, burns } = window.deep, f = deep.facts;
       const put = (p) => {
         if (Array.isArray(p)) return p;
         if (p.wall) return [p.wall[0], p.wall[1], p.wall[2] + f.edge[Math.round(p.wall[0] - f.solid.lo[0])]];
@@ -29,14 +29,22 @@ async function works() {
           const o = f.souls.filter((s) => s.pose === p.soul)[p.nth ?? 0], b = (o.turn * Math.PI) / 180, [x, y, z] = p.at;
           return [o.at[0] + x * Math.cos(b) + z * Math.sin(b), o.at[1] + y, o.at[2] + z * Math.cos(b) - x * Math.sin(b)];
         }
+        if (p.bed !== undefined) {
+          const o = lives.beds[p.bed], [x, y, z] = p.at;
+          return [o.stem[0] + x * Math.cos(o.yaw) + z * Math.sin(o.yaw), o.stem[1] + y, o.stem[2] + z * Math.cos(o.yaw) - x * Math.sin(o.yaw)];
+        }
+        if (p.ride) return deep.solid.diving.at.map((c, i) => c + p.ride[i]);
         if (p.bell !== undefined) return f.bells[p.bell].at.map((c, i) => c + p.at[i]);
         const h = f.homes[p.home], a = (h.yaw * Math.PI) / 180, [x, y, z] = p.at;
         return [h.at[0] + x * Math.cos(a) + z * Math.sin(a), h.at[1] + y, h.at[2] + z * Math.cos(a) - x * Math.sin(a)];
       };
+      const h = v.hour ?? hour, t = v.time ?? time;
+      ride.t = v.ride ?? 60;
+      ride.goes(0);
       const eye = put(v.eye), to = put(v.at), way = to.map((c, i) => c - eye[i]), m = Math.hypot(...way);
-      if (drawn.at !== (v.hour ?? hour)) drawn.hour(v.hour ?? hour);
+      if (drawn.at !== h) drawn.hour(h);
       drawn.share = 1;
-      drawn.frame({ eye, way: way.map((c) => c / m), fov: v.fov ?? 74, time: v.time ?? time, souls: (lives.people(v.time ?? time, 3, eye), lives.people(v.time ?? time, 0, eye)), fish: lives.fish(v.time ?? time), drift: (...a) => lives.drift(...a), held: true });
+      drawn.frame({ eye, way: way.map((c) => c / m), fov: v.fov ?? 74, time: t, souls: (lives.people(t, 3, eye, 60, h, way.map((c) => c / m), true), lives.people(t, 0, eye, 60, h, way.map((c) => c / m), true)), fish: lives.fish(t), feed: burns(h), tied: lives.ties(h, eye), foam: (data, eye) => lives.foam(data, eye, t, deep.solid.diving, ride.t), drift: (...a) => lives.drift(...a), held: true, clear: ride.milky });
       return { ...drawn.counted, off: deep.solid.off(eye), exposed: drawn.exposed, picture: drawn.canvas.toDataURL('image/png') };
     }, [v, hour, time]);
     const { writeFileSync } = await import('node:fs');

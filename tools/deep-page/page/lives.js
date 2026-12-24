@@ -1,18 +1,23 @@
-// What moves by itself in the city under the sea: parrotfish in their pens, who go nose down to bite and up again; shoals; people carried along the three currents; everybody else at their work; and the specks that show how the water runs.
+// What moves by itself in the city under the sea: parrotfish in their pens, who go nose down to bite and up again; shoals; people carried along the three currents; everybody else at their work; what the hour changes: the herd driven out in the morning, children through their hoops by day, somebody feeding the street's lamps at dusk, people tied to a kelp with a bow at night; and the specks and bubbles.
 import { Person } from './reef.js';
 import { Mood } from './skin.js';
+import { LampEvery, LampFrom, burns, feeds, pastured } from './hours.js';
 
 const wave = (a) => Math.sin(a);
 
-const Doing = { hangs: ['hanging still', 'listening', 'hanging still', 'upside down, not noticing', 'speaking'], trades: ['speaking', 'listening'], greets: ['greeting', 'glad, all of it'], carries: ['carrying a load'], sits: ['sitting in a current'], sleeps: ['sleeping, tied to a kelp'], 'floats old': ['hanging still'], 'guest sits': ['arms round the knees, knees up'], 'guest tells': ['arms round the knees, knees up'] };
+const Doing = { hangs: ['hanging still', 'listening', 'hanging still', 'upside down, not noticing', 'speaking'], trades: ['speaking', 'listening'], greets: ['greeting', 'glad, all of it'], carries: ['carrying a load'], sits: ['sitting in a current'], sleeps: ['sleeping, tied to a kelp'], 'floats old': ['hanging still'], 'guest sits': ['arms round the knees, knees up'], 'guest tells': ['arms round the knees, knees up'], 'quarrels grower': ['angry, made large'], 'quarrels herder': ['angry, made large'], watches: ['listening'], laughs: ['laughing at it'], teaches: ['speaking'], learns: ['listening', 'hanging still'], 'learns badly': ['upside down, not noticing'], fills: ['holding out a bell'], minds: ['listening', 'speaking'], swings: ['sitting in a current'], grows: ['holding out a bell', 'speaking'], awaits: ['sitting in a current'] };
+const Named = { 'quarrels grower': 'grower', 'quarrels herder': 'herder', watches: 'gossip-long', laughs: 'child', teaches: 'elder', fills: 'keeper', awaits: 'keeper', grows: 'grower' }, Felt = { 'quarrels grower': 'angry', 'quarrels herder': 'angry', laughs: 'joke', 'learns badly': 'joke', awaits: 'glad' };
+const Round = [[11.5, -17, -29.5], [13, -10, -27.6], [14.6, -6.2, -27.6], [18.4, -7.3, -30.6], [22.6, -6.3, -33.2], [27, -7.2, -35.4], [31, -7, -36.4], [32.6, -9.6, -36.6], [32.2, -15, -37.2], [30.5, -20.5, -36.5], [24.5, -23, -31.5], [17, -21.5, -29]];
 const Grown = ['gossip-round', 'herder', 'keeper', 'grower', 'gossip-long', 'father', 'deepling'], Once = { 0: 'herder', 1: 'keeper', 2: 'father', 3: 'gossip-round', 4: 'gossip-long', 5: 'elder', 6: 'child', 7: 'deepling', 8: 'grower', 9: 'small' };
+
+const Errands = [[20, -13, 9.5], [30, -14.5, 11], [40, -17, 10.5], [50, -19.5, 9.5], [56, -20, 10], [54, -30, 13], [44, -33, 13.5], [33, -30, 13], [23, -24, 10.5], [10, -27, 11], [-4, -30, 11], [-10, -20, 10], [2, -14.5, 9]];
 
 export class Lives {
   constructor(deep, folk) {
     const f = deep.facts;
     this.deep = deep;
     this.souls = f.souls.map((s, i) => {
-      const seat = s.pose === 'sits' || s.pose.startsWith('guest'), name = s.pose.startsWith('guest') ? 'ours' : s.pose === 'floats old' ? 'elder' : s.size < 0.7 ? (i % 3 ? 'child' : 'small') : s.pose === 'carries' && s.at[1] > -12 ? 'herder' : Grown[(i * 5 + s.family) % (s.at[1] < -38 ? 7 : 6)], acts = Doing[s.pose];
+      const seat = s.pose === 'sits' || s.pose === 'awaits' || s.pose === 'swings' || s.pose.startsWith('guest'), name = Named[s.pose] ? Named[s.pose] : s.pose.startsWith('guest') ? 'ours' : s.pose === 'floats old' ? 'elder' : s.size < 0.7 ? (i % 3 ? 'child' : 'small') : s.pose === 'carries' && s.at[1] > -12 ? 'herder' : Grown[(i * 5 + s.family) % (s.at[1] < -38 ? 7 : 6)], acts = Doing[s.pose];
       const p = new Person(folk, name, { family: 3 + ((s.family * 7 + (i % 3) * 5) % 40), off: i * 0.73 }), h = p.b.height;
       p.yaw = p.usual = (s.turn * Math.PI) / 180;
       p.act = p.rests = acts[i % acts.length];
@@ -25,20 +30,140 @@ export class Lives {
       } else p.at[1] -= seat ? (name === 'ours' ? 0.06 : 0.12) : h * 0.53;
       if (name === 'ours') p.level = 0;
       else if (i % 5 === 0 && s.pose !== 'sleeps') p.mood = new Mood(i % 10 ? 'glad' : 'joke');
+      if (Felt[s.pose]) p.mood = new Mood(Felt[s.pose]);
       p.feltBefore = p.mood.feeling;
+      p.pose = s.pose;
+      p.day = { at: [...p.at], yaw: p.yaw, act: p.act };
+      p.out = !seat && s.pose !== 'sleeps' && !deep.solid.within(s.at) && (i % 7 || s.size < 0.7) && s.pose !== 'teaches' && s.pose !== 'fills';
+      if (s.pose === 'swings') p.out = true;
       return p;
     });
+    for (const p of Errands) if (p.length === 3 && !p.laid) p[2] += f.edge[Math.round(p[0] - f.solid.lo[0])], (p.laid = true);
     this.carried = Array.from({ length: 30 }, (_, i) => {
       const p = new Person(folk, i % 6 === 4 ? 'child' : Grown[(i * 3) % 7], { family: 3 + ((i * 11) % 40), off: i * 1.3 });
       return Object.assign(p, { act: 'swimming', rests: 'swimming', line: i % 5 < 3 ? 0 : i % 5 - 2, from: (i * 0.3819 + 0.11) % 1, side: wave(i * 2.3) * 0.9, up: wave(i * 3.1) * 0.6 });
     });
+    this.playing = Array.from({ length: 7 }, (_, i) => Object.assign(new Person(folk, i % 3 === 2 ? 'small' : 'child', { family: 3 + ((i * 13) % 40), off: i * 1.9 }), { act: i % 2 ? 'darting' : 'swimming', rests: 'swimming', from: i / 7 + 0.05 * wave(i * 5), mood: new Mood('glad') }));
+    this.feeder = Object.assign(new Person(folk, 'deepling', { off: 2 }), { act: 'swimming', rests: 'swimming' });
+    this.driver = Object.assign(new Person(folk, 'herder', { off: 5 }), { act: 'swimming', rests: 'swimming', holds: false });
+    this.walking = Array.from({ length: 13 }, (_, i) => Object.assign(new Person(folk, Grown[(i * 4 + 1) % 6], { family: 3 + ((i * 17) % 40), off: i * 2.1 }), { act: i % 3 ? 'swimming' : 'turning', rests: 'swimming', from: i / 13 + 0.03 * wave(i * 3), aside: 0.8 * wave(i * 5) }));
+    this.beds = this.made();
+    this.h = 0;
+    this.bells = [f.bells[0], f.bells[1]];
     const n = f.pens.reduce((s, p) => s + Math.round(p.wide * 3.4), 0);
     this.parrots = new Float32Array(n * 14);
     this.small = new Float32Array(330 * 14);
     this.specks = Array.from({ length: 2600 }, (_, i) => ({ a: Math.abs(wave(i * 12.9898) * 43758.5453) % 1, b: Math.abs(wave(i * 78.233) * 43758.5453) % 1, c: Math.abs(wave(i * 37.719) * 43758.5453) % 1 }));
   }
 
-  people(time, dt, eye, most = 60) {
+  made() {
+    const k = this.deep.floats('things-kelp'), beds = [];
+    for (let i = 0; i < k.length; i += 14) {
+      const size = k[i + 3], t = (size > 3.2 ? 1.9 : 1.45) / size;
+      if (size < 2.6) continue;
+      const by = size * 0.62 * t * t, stem = [k[i] + k[i + 4] * by, k[i + 1] + t * size - size * 0.2 * t * t * Math.hypot(k[i + 4], k[i + 5], k[i + 6]) + k[i + 5] * by, k[i + 2] + k[i + 6] * by];
+      if (beds.some((b) => Math.hypot(...b.stem.map((v, c) => v - stem[c])) < 1.5) || this.deep.solid.off(stem) < 0.7) continue;
+      beds.push({ stem, yaw: Math.atan2(k[i + 4], k[i + 6]) + 0.6 * wave(i), colour: [[0.86, 0.42, 0.5], [0.9, 0.72, 0.3], [0.35, 0.6, 0.62], [0.88, 0.8, 0.62]][(i / 14) % 4] });
+    }
+    for (const p of this.souls.filter((p) => p.out)) {
+      let best = null, off = 60;
+      for (const b of beds) {
+        const d = b.whose ? 1e9 : Math.hypot(...b.stem.map((v, c) => v - p.day.at[c]));
+        if (d < off) [best, off] = [b, d];
+      }
+      if (!best) continue;
+      best.whose = p;
+      const f = [Math.sin(best.yaw), Math.cos(best.yaw)], h = p.b.height;
+      p.bed = { at: [best.stem[0] + f[0] * 0.17, best.stem[1] - h * 0.56, best.stem[2] + f[1] * 0.17], yaw: best.yaw, act: 'sleeping, tied to a kelp' };
+      best.bow = [best.stem[0] + f[0] * 0.46, best.stem[1] - 0.06, best.stem[2] + f[1] * 0.46, 0.3, 0, 1, 0, best.yaw, ...best.colour, 0.6, 20 + 40 * 256, 40];
+    }
+    return beds.filter((b) => b.whose);
+  }
+
+  ties(h, eye) {
+    const all = [];
+    for (const b of this.beds) if (b.whose.asleep && b.whose.far < 40) all.push(...b.bow);
+    return Float32Array.from(all);
+  }
+
+  sleeps(p, h, eye, way, held) {
+    const night = h > 0.8 || h < -0.86;
+    if (p.asleep === night || !p.bed) return;
+    const to = [p.at[0] - eye[0], p.at[1] + 1 - eye[1], p.at[2] - eye[2]], far = Math.hypot(...to), seen = far < 28 && (!way || (to[0] * way[0] + to[1] * way[1] + to[2] * way[2]) / far > 0.35);
+    if (seen && !held) return;
+    p.asleep = night;
+    const place = night ? p.bed : p.day;
+    p.at = [...place.at];
+    p.yaw = p.usual = place.yaw;
+    p.act = p.rests = place.act;
+    p.mood = new Mood(night ? 'calm' : p.feltBefore);
+  }
+
+  along(p, at, way, act) {
+    const high = p.b.height * 0.55, m = Math.hypot(...way) || 1, w = way.map((v) => v / m);
+    p.yaw = Math.atan2(w[0], w[2]);
+    p.tilt = act ? 0 : -Math.asin(w[1]) * 0.9;
+    const out = Math.sin(p.tilt) * high;
+    p.at = [at[0] - Math.sin(p.yaw) * out, at[1] - Math.cos(p.tilt) * high, at[2] - Math.cos(p.yaw) * out];
+    p.flow = w.map((v) => v * -0.4);
+  }
+
+  ring(share, by = Round) {
+    const n = by.length, s = (((share % 1) + 1) % 1) * n, i = Math.floor(s), t = s - i, [a, b, c, d] = [-1, 0, 1, 2].map((k) => by[(i + k + n) % n]);
+    const at = b.map((v, k) => 0.5 * (2 * v + (c[k] - a[k]) * t + (2 * a[k] - 5 * v + 4 * c[k] - d[k]) * t * t + (3 * v - a[k] - 3 * c[k] + d[k]) * t ** 3)), way = b.map((v, k) => 0.5 * (c[k] - a[k] + 2 * (2 * a[k] - 5 * v + 4 * c[k] - d[k]) * t + 3 * (3 * v - a[k] - 3 * c[k] + d[k]) * t * t));
+    return { at, way };
+  }
+
+  busy(time, h) {
+    const all = [], edge = this.deep.facts.edge, at = (x) => edge[Math.max(0, Math.min(224, Math.round(x + 104)))];
+    if (h > -0.72 && h < 0.62) for (const p of this.playing) {
+      const { at, way } = this.ring(p.from + time / 38);
+      this.along(p, at, way);
+      all.push(p);
+    }
+    if (Math.abs(h) < 0.8) for (const p of this.walking) {
+      const { at, way } = this.ring(p.from + time / 150, Errands);
+      this.along(p, [at[0], at[1] + p.aside, at[2]], way);
+      all.push(p);
+    }
+    const f = feeds(h);
+    if (f) {
+      const p = this.feeder, x = f.x, lamp = LampFrom - LampEvery * Math.round((LampFrom - x) / LampEvery), rests = f.rests;
+      this.along(p, [x + 0.9, -41.5 + 0.25 * wave(time * 0.7), at(x) + 7.4], [-1, 0, 0], true);
+      p.yaw = rests ? Math.atan2(lamp - x - 0.9, 2.6) : -Math.PI / 2;
+      p.does(rests ? 'holding out a bell' : 'swimming');
+      all.push(p);
+    }
+    const flock = pastured(h);
+    if (flock.moves) {
+      const p = this.driver;
+      this.along(p, flock.at.map((v, i) => v + flock.way[i] * -2.6 + (i === 1 ? 0.9 : 0)), flock.way);
+      all.push(p);
+    }
+    for (const p of all) p.playing = true;
+    return all;
+  }
+
+  foam(data, eye, time, diving, t) {
+    let n = 0;
+    const put = (x, y, z, r) => n < data.length / 4 && data.set([x, y, z, r], n++ * 4), u = (i, s) => Math.abs(wave(i * 12.9898 + s * 78.233) * 43758.5453) % 1;
+    if (diving) {
+      const [x, y, z] = diving.at, rush = Math.max(0, 1 - t / 7);
+      for (let i = 0; i < 40 + 110 * rush; i++) {
+        const life = i < 40 ? 7 : 2.4, s = (time / life + u(i, 1)) % 1, a = u(i, 2) * 6.283, up = s * Math.min(9, 1.2 - y) , r = 1.46 + 0.3 * s + 0.12 * wave(time * 3 + i);
+        if (y + up < -0.1) put(x + Math.cos(a) * r, y + up, z + Math.sin(a) * r, (0.012 + 0.045 * u(i, 3) ** 3) * (1 + s));
+      }
+    }
+    for (const b of this.bells) for (let i = 0; i < 46; i++) {
+      const s = (time / 9 + u(i, b.wide)) % 1, a = (u(i, 5) - 0.5) * 1.5, off = b.wide + 0.32 + 3.2 * Math.min(1, s * 2.4), rises = s < 0.3 ? s * 1.4 : 0.42 + (s - 0.3) * 12;
+      put(b.at[0] + Math.sin(a) * off + 0.08 * wave(time * 2.6 + i), b.at[1] - 0.04 + rises, b.at[2] + Math.cos(a) * off + 0.08 * wave(time * 2.1 + i * 3), (0.014 + 0.05 * u(i, 3) ** 3) * (1 + 0.6 * s));
+    }
+    return n;
+  }
+
+  people(time, dt, eye, most = 60, h = 0, way = null, held = false) {
+    this.h = h;
+    for (const p of this.souls) this.sleeps(p, h, eye, way, held);
     for (const p of this.carried) {
       const l = this.deep.solid.lines[p.line], { at, way } = this.on(p.line, p.from + (time * 1.9) / l.long_, [p.side, p.up]);
       p.yaw = Math.atan2(way[0], way[2]);
@@ -48,26 +173,33 @@ export class Lives {
       p.flow = way.map((v) => v * -0.4);
     }
     const near = [];
-    for (const p of [...this.souls, ...this.carried]) if ((p.far = Math.hypot(p.at[0] - eye[0], p.at[1] + 1 - eye[1], p.at[2] - eye[2])) < 44) near.push(p);
+    for (const p of [...this.souls, ...(Math.abs(h) > 0.8 ? this.carried.slice(0, 7) : this.carried), ...this.busy(time, h)]) if ((p.far = Math.hypot(p.at[0] - eye[0], p.at[1] + 1 - eye[1], p.at[2] - eye[2])) < 44) near.push(p);
     near.sort((a, b) => a.far - b.far).splice(most);
-    for (const p of near) {
+    this.turn = (this.turn ?? 0) + 1;
+    near.forEach((p, i) => {
+      if (p.name !== 'ours') p.level = p.far < 2.7 ? 0 : p.far < 8.5 ? 1 : 2;
+      p.owed = (p.owed ?? 0) + dt;
+      const to = p.far > 4 && way ? ((p.at[0] - eye[0]) * way[0] + (p.at[1] + 1 - eye[1]) * way[1] + (p.at[2] - eye[2]) * way[2]) / p.far : 1;
+      if (!held && (to < 0.2 || (p.far > 9 && (i + this.turn) % 3 && p.gone))) return;
+      p.gone = true;
       p.look = p.far < 5 && !p.act.startsWith('sleeping') ? eye : null;
-      p.goes(dt);
-    }
+      p.goes(p.owed);
+      p.owed = 0;
+    });
     return near;
   }
 
   meets(eye, dt) {
     let p = null;
-    for (const s of this.souls) if (s.far < 2.4 && !s.b.ours && !s.act.startsWith('sleeping') && (!p || s.far < p.far)) p = s;
+    for (const s of this.souls) if (s.far < 2.4 && !s.asleep && !s.b.ours && !s.act.startsWith('sleeping') && (!p || s.far < p.far)) p = s;
     if (p !== this.met) {
       if (this.met) {
         this.met.does(this.met.rests);
         this.met.mood.feels(this.met.feltBefore);
       }
       this.met = p;
-      if (p && !p.act.startsWith('sitting')) p.does('greeting', { eases: 0.6 });
-      p?.mood.feels('glad');
+      if (p && !p.act.startsWith('sitting') && p.feltBefore !== 'angry') p.does('greeting', { eases: 0.6 });
+      if (p && p.feltBefore !== 'angry') p.mood.feels('glad');
       return p;
     }
     if (p && !p.tilt) p.yaw += (((Math.atan2(eye[0] - p.at[0], eye[2] - p.at[2]) - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-dt * 1.6)) * (p.act.startsWith('sitting') ? 0 : 1);
@@ -82,10 +214,15 @@ export class Lives {
   fish(time) {
     const f = this.deep.facts, put = (to, o, at, size, pitch, yaw, colour, sky, beat) => to.set([...at, size, pitch, sky, 0, yaw, ...colour, beat, 0, 0], o * 14);
     let o = 0;
+    const flock = pastured(this.h);
     for (const p of f.pens)
       for (let i = 0; i < Math.round(p.wide * 3.4); i++) {
         const seed = i * 2.399 + p.at[0], r = p.wide * 0.86 * Math.sqrt(((i * 0.618) % 1) * 0.9 + 0.06), pace = 0.1 + 0.05 * wave(seed), a = seed + time * pace, bite = Math.max(0, wave(time * 0.35 + seed * 5)) ** 3, y = p.at[1] + 0.35 + (1.2 + 0.7 * wave(seed * 3 + time * 0.2)) * (1 - bite), at = [p.at[0] + Math.cos(a) * r, y, p.at[2] + Math.sin(a) * r];
-        put(this.parrots, o++, at, 0.62 + 0.34 * ((i * 0.37) % 1), 0.7 * bite, -a + (pace > 0 ? 0 : Math.PI), i % 3 === 0 ? [0.78, 0.4, 0.5] : i % 3 === 1 ? [0.2, 0.66, 0.62] : [0.3, 0.5, 0.78], 0.95, seed % 1);
+        if (p === f.pens[0] && flock.out > 0) {
+          const u = this.specks[i], own = 0.9 + 0.25 * wave(i), q = [(u.a - 0.5) * 7, (u.b - 0.35) * 1.9, (u.c - 0.5) * 7], from = [...at];
+          for (let c = 0; c < 3; c++) at[c] = from[c] * (1 - flock.out) + (flock.at[c] + q[c] * own + 0.3 * wave(time * 0.6 + i + c)) * flock.out;
+        }
+        put(this.parrots, o++, at, 0.62 + 0.34 * ((i * 0.37) % 1), 0.7 * bite, p === f.pens[0] && flock.moves ? Math.atan2(flock.way[0], flock.way[2]) + 0.3 * wave(i) : -a + (pace > 0 ? 0 : Math.PI), i % 3 === 0 ? [0.78, 0.4, 0.5] : i % 3 === 1 ? [0.2, 0.66, 0.62] : [0.3, 0.5, 0.78], 0.95, seed % 1);
       }
     [[8, -13, 12, 16], [52, -19, 17, 11], [-28, -27, 14, 13]].forEach(([x, y, z, wide], s) => {
       const t = time * 0.11 + s * 2, c = [x + Math.cos(t) * wide, y + 2.5 * wave(t * 1.7), z + this.deep.facts.edge[Math.max(0, Math.round(x + 104))] * 0.5 + wave(t * 1.3) * 4], v = [-Math.sin(t) * wide, 4.2 * Math.cos(t * 1.7), Math.cos(t * 1.3) * 5], yaw = Math.atan2(v[0], v[2]);

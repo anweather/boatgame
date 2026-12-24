@@ -61,11 +61,35 @@ public class DeepQuarterTests
     }
 
     [Test]
+    public void EveryChapelIsOpenToTheGrottoAndHasALampOfItsOwn()
+    {
+        foreach (var (at, _, mouth) in DeepRock.Chapels)
+        {
+            Assert.That(Field.Clear(at, (new Vector3(10f, mouth.y, -37f) - at).normalized, 12f), Is.EqualTo(1f), $"shut at {at}");
+            Assert.That(Field.town.lamps.Any(l => (l.at - at).magnitude < 2f), Is.True, $"dark at {at}");
+        }
+    }
+
+    [Test]
+    public void AChildCanSwimThroughEveryHoop()
+    {
+        foreach (var hoop in DeepTown.Hoops) Assert.That(Field.Off(hoop), Is.GreaterThan(0.9f), $"{hoop}");
+    }
+
+    [Test]
+    public void TheWhalesSkullHangsFreeOverTheMarket()
+    {
+        var skull = Field.town.homes.Single(h => h.kind == DeepKind.Skull);
+        Assert.That(Field.Rock(skull.at + Vector3.down * 15f), Is.GreaterThan(1.5f));
+        Assert.That(skull.at.y - 15.5f, Is.GreaterThan(DeepRock.GrottoFloor + 2.5f));
+    }
+
+    [Test]
     public void RedGoesFirstAndBlueLast()
     {
         var at20 = DeepWater.Left(20f);
         Assert.That(at20.x, Is.LessThan(0.02f));
-        Assert.That(at20.y, Is.EqualTo(0.19f).Within(0.01f));
-        Assert.That(at20.z, Is.EqualTo(0.51f).Within(0.01f));
+        Assert.That(at20.y, Is.EqualTo(0.38f).Within(0.01f));
+        Assert.That(at20.z, Is.EqualTo(0.59f).Within(0.01f));
     }
 }

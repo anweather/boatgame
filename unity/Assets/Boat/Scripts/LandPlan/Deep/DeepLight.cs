@@ -40,7 +40,22 @@ public sealed class DeepLight
             if (Vector3.Dot(way, n) < -0.2f) continue;
             sum += share * faces * field.Clear(from, way, 26f);
         }
-        return Mathf.Clamp01(sum / whole);
+        return Mathf.Clamp01(sum / whole + Thrown(p, n));
+    }
+
+    static readonly Vector3[] Pools = { new(5f, DeepRock.GrottoFloor + 1f, -37f), new(24f, DeepRock.GrottoFloor + 1f, -45f) };
+
+    float Thrown(Vector3 p, Vector3 n)
+    {
+        if (p.z > DeepRock.Edge(p.x) - 6f || p.y < DeepRock.GrottoFloor - 1f || p.y > -11f) return 0f;
+        float sum = 0f;
+        foreach (var pool in Pools)
+        {
+            var to = pool - p;
+            float m = to.magnitude, edge = Mathf.Max(0f, 1f - m / 46f), faces = 0.3f + 0.7f * Mathf.Max(0f, Vector3.Dot(to / Mathf.Max(m, 0.01f), n));
+            if (edge > 0f && field.Clear(p + n * 0.3f, to / m, m - 1f, 0.2f) > 0f) sum += 0.34f * edge * faces;
+        }
+        return sum;
     }
 
     public Vector3 Lamps(Vector3 p, Vector3 n, bool round = false)

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using static DeepSums;
 
-public enum DeepKind { Nest, Heap, Shelves, RibHall, Pipes, Wreck, Stall }
+public enum DeepKind { Nest, Heap, Shelves, RibHall, Pipes, Wreck, Stall, Skull }
 
-public enum DeepStuff { Rock, Sand, Coral, Bone, Oak, Silk, Kelp, Net, Skin, Glow, Shell, Ember }
+public enum DeepStuff { Rock, Sand, Coral, Bone, Oak, Silk, Kelp, Net, Cord, Glow, Shell, Ember, Stave, Iron }
 
 public sealed class DeepHome
 {
@@ -15,6 +15,7 @@ public sealed class DeepHome
         public float thick, tip;
         public DeepStuff stuff;
         public Color colour;
+        public float gives;
     }
 
     public struct Cloth
@@ -38,7 +39,7 @@ public sealed class DeepHome
         public string shape;
         public float size;
         public Color colour;
-        public float turn;
+        public float turn, gives;
     }
 
     public struct Hole
@@ -174,6 +175,12 @@ public sealed class DeepHome
         foreach (var (a, b, ra, rb) in pipes) inner = Mathf.Min(inner, Rod(p, a, b, ra - thick, rb - thick));
         if (vault is { } v) inner = Egg(new Vector3(0f, p.y, p.z), Vector3.zero, new Vector3(1f, v.high - 0.05f, v.deep - 0.05f));
         float n = Mottle(p, 1.5f, seed + 11), m = Mottle(p, 0.45f, seed + 12);
+        if (kind == DeepKind.Skull)
+        {
+            c = Color.Lerp(new Color(0.82f, 0.78f, 0.67f), new Color(0.5f, 0.5f, 0.36f), Eased(0.15f, 0.5f, n + 0.3f * m)) * (0.94f + 0.12f * m);
+            c.a = 1f;
+            return DeepStuff.Bone;
+        }
         if (inner < 0.1f)
         {
             c = Color.Lerp(new Color(0.86f, 0.79f, 0.66f), colour, 0.16f + 0.12f * n);

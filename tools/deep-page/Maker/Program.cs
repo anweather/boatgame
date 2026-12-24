@@ -49,8 +49,11 @@ public static class Program
             });
         }
 
-        public object Write(string name)
+        public object Write(string name, Sight sight)
         {
+            var boxes = new HashSet<int>();
+            if (sight != null) foreach (var p in at) boxes.Add(sight.Of(p));
+            foreach (int b in boxes) sight.held[b] = true;
             lo = Vector3.one * 1e6f;
             hi = -lo;
             foreach (var p in at) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
@@ -86,7 +89,7 @@ public static class Program
                 if (wide) BitConverter.TryWriteBytes(f.AsSpan(i * 4), (uint)faces[i]);
                 else BitConverter.TryWriteBytes(f.AsSpan(i * 2), (ushort)faces[i]);
             Put(name + "-f", f);
-            return new { name, kind, home, lo = new[] { lo.x, lo.y, lo.z }, size = size.x, hi = V(top), corners = at.Count, faces = faces.Count, wide };
+            return new { name, kind, home, lo = new[] { lo.x, lo.y, lo.z }, size = size.x, hi = V(top), corners = at.Count, faces = faces.Count, wide, boxes = boxes.OrderBy(b => b) };
         }
     }
 
@@ -115,13 +118,13 @@ public static class Program
         return c * (0.86f + 0.2f * b);
     }
 
-    static void Rods(Mesh m, IEnumerable<DeepHome.Rod_> rods, Func<Vector3, Vector3> to)
+    static void Rods(Mesh m, IEnumerable<DeepHome.Rod_> rods, Func<Vector3, Vector3> to, int round = 10)
     {
         foreach (var r in rods)
         {
             var s = new DeepShape();
-            var line = r.at.Select(to).ToArray();
-            s.Tube(line, t => Mathf.Lerp(r.thick, r.tip, t) * (r.stuff == DeepStuff.Bone && r.thick > 0.08f ? (0.9f + 0.22f * Mathf.Abs(t - 0.5f)) * (1f + 0.16f * GorgeNoise.Along(t * 11f + line[0].x * 3f, 32511)) : 1f), r.thick < 0.03f ? 3 : r.thick < 0.08f ? 6 : 10, 1f, 0f, _ => 0f);
+            var line = r.at.Where((_, i) => round > 4 || i % 2 == 0 || i == r.at.Length - 1).Select(to).ToArray();
+            s.Tube(line, t => Mathf.Lerp(r.thick, r.tip, t) * (r.stuff == DeepStuff.Bone && r.thick > 0.08f ? (0.9f + 0.22f * Mathf.Abs(t - 0.5f)) * (1f + 0.16f * GorgeNoise.Along(t * 11f + line[0].x * 3f, 32511)) : 1f), r.thick < 0.03f ? 3 : r.thick < 0.08f ? Mathf.Min(round, 6) : r.thick > 0.4f ? round + 2 : round, 1f, 0f, t => r.gives * t);
             int first = m.at.Count;
             for (int i = 0; i < s.at.Count; i++)
             {
@@ -131,10 +134,52 @@ public static class Program
                 var c = r.colour * (0.84f + 0.18f * n);
                 float crust = r.stuff == DeepStuff.Bone && r.thick > 0.08f ? DeepSums.Eased(0.12f, 0.42f, DeepSums.Mottle(s.at[i], 0.9f, 32512) + 0.4f * n) : 0f;
                 m.colour.Add(Color.Lerp(c, DeepSums.Mottle(s.at[i], 2.3f, 32513) > 0f ? new Color(0.6f, 0.42f, 0.44f) : new Color(0.5f, 0.5f, 0.3f), crust * 0.8f));
-                m.stuff.Add(((byte)r.stuff, 0));
+                m.stuff.Add(((byte)r.stuff, Small(s.tint[i].b)));
             }
             m.faces.AddRange(s.faces.Select(f => f + first));
         }
+    }
+
+    static Mesh BellMesh()
+    {
+        var m = new Mesh { kind = "divingbell", light = null };
+        var light = new List<Color>();
+        foreach (var part in DivingBell.Parts())
+        {
+            int first = m.at.Count;
+            for (int i = 0; i < part.shape.at.Count; i++)
+            {
+                Vector3 p = part.shape.at[i], n = part.shape.out_[i];
+                m.at.Add(p);
+                m.out_.Add(n);
+                var c = part.colour;
+                c.a = part.inside ? 0f : 1f;
+                m.colour.Add(c);
+                m.stuff.Add(((byte)part.stuff, 0));
+                light.Add(DivingBell.LightOn(p, n, part.inside));
+            }
+            m.faces.AddRange(part.shape.faces.Select(f => f + first));
+        }
+        m.light = light.ToArray();
+        return m;
+    }
+
+    static Mesh ShipMesh()
+    {
+        var m = new Mesh { kind = "ship" };
+        var skin = DeepSkin.Of(DivingBell.Hull, new Vector3(-9.6f, -2.6f, -3f), new Vector3Int32(80, 14, 26), 0.24f);
+        for (int i = 0; i < skin.at.Count; i++)
+        {
+            var p = skin.at[i];
+            m.at.Add(p);
+            m.out_.Add(skin.out_[i]);
+            float weed = DeepSums.Eased(0f, 0.5f, DeepSums.Mottle(p, 0.9f, 33001));
+            m.colour.Add(Color.Lerp(new Color(0.4f, 0.27f, 0.17f), new Color(0.3f, 0.36f, 0.2f), weed * 0.7f));
+            m.stuff.Add(((byte)DeepStuff.Oak, 0));
+        }
+        m.faces.AddRange(skin.faces);
+        m.light = skin.out_.Select(n => new Color(0.42f + 0.2f * n.y, 0f, 0f, 0f)).ToArray();
+        return m;
     }
 
     static void Cloths(Mesh m, IEnumerable<DeepHome.Cloth> cloths, Func<Vector3, Vector3> to, Func<Vector3, Vector3> turned)
@@ -179,6 +224,7 @@ public static class Program
         foreach (var w in wrong.Take(40)) Console.WriteLine("  " + w);
         if (args.Length > 1 && args[1] == "walk") return wrong.Count;
         var light = new DeepLight(field);
+        var sight = new Sight(field);
         var growth = new DeepGrowth(field);
         var meshes = new List<object>();
         var made = new ConcurrentBag<(string name, Mesh mesh)>();
@@ -221,10 +267,10 @@ public static class Program
         Parallel.For(0, town.homes.Count, h =>
         {
             var o = town.homes[h];
-            foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.15f : 0.16f), ("homefar", 0.42f) })
+            foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.15f : 0.165f), ("homemid", o.hull != null ? 0.2f : 0.27f), ("homefar", o.hull != null ? 0.32f : 0.46f) })
             {
                 var size = o.hi - o.lo;
-                var skin = DeepSkin.Of(kind == "home" ? o.Off : p => o.Off(p) - 0.05f, o.lo, new Vector3Int32(Mathf.CeilToInt(size.x / step), Mathf.CeilToInt(size.y / step), Mathf.CeilToInt(size.z / step)), step);
+                var skin = DeepSkin.Of(kind == "home" ? o.Off : kind == "homemid" ? p => o.Off(p) - 0.085f : p => o.Off(p) - 0.13f, o.lo, new Vector3Int32(Mathf.CeilToInt(size.x / step), Mathf.CeilToInt(size.y / step), Mathf.CeilToInt(size.z / step)), step);
                 var m = new Mesh { kind = kind, home = h };
                 for (int i = 0; i < skin.at.Count; i++)
                 {
@@ -242,7 +288,7 @@ public static class Program
                     m.faces.Add(skin.faces[i + 2]);
                 }
                 if (kind == "home" && o.kind != DeepKind.Stall) lock (growth) for (int i = 0; i < skin.at.Count; i++) growth.OnHome(o, skin.at[i], skin.out_[i]);
-                Rods(m, kind == "home" ? o.rods : o.rods.Where(r => r.thick > 0.08f), o.World);
+                Rods(m, kind != "homefar" ? o.rods : o.rods.Where(r => r.thick > 0.08f), o.World, kind == "home" ? 10 : kind == "homemid" ? 7 : 4);
                 homeMeshes.Add(($"{kind}-{h:00}", m));
             }
             var cloth = new Mesh { kind = "cloth", home = h };
@@ -265,14 +311,17 @@ public static class Program
         foreach (var (name, m) in made.Concat(homeMeshes).OrderBy(x => x.name))
         {
             m.Lit(light);
-            meshes.Add(m.Write(name));
+            meshes.Add(m.Write(name, sight));
         }
+        meshes.Add(BellMesh().Write("divingbell", null));
+        meshes.Add(ShipMesh().Write("ship", null));
         Say($"lit by {light.lamps.Count} lamps");
 
         growth.Banks();
+        growth.Road();
         growth.Gardens();
         var things = growth.things;
-        void Lay(DeepHome.Good g, Func<Vector3, Vector3> to, float yaw) => things.Add(new DeepThing { shape = g.shape, at = to(g.at), up = Vector3.up, turn = g.turn + yaw, size = g.size, colour = g.colour });
+        void Lay(DeepHome.Good g, Func<Vector3, Vector3> to, float yaw) => things.Add(new DeepThing { shape = g.shape, at = to(g.at), up = Vector3.up, turn = g.turn + yaw, size = g.size, colour = g.colour, gives = g.gives });
         foreach (var g in town.goods) Lay(g, p => p, 0f);
         foreach (var h in town.homes) foreach (var g in h.goods) Lay(g, h.World, h.yaw);
         foreach (var (at, lit) in light.lamps)
@@ -281,12 +330,13 @@ public static class Program
             things.Add(new DeepThing { shape = "lamp", at = at, up = Vector3.up, size = 1f, colour = c, turn = at.x * 50f });
             things.Add(new DeepThing { shape = "cage", at = at, up = Vector3.up, size = 1f, colour = DeepTown.Pale, turn = at.x * 50f });
         }
+        growth.kelp.Sort((a, b) => sight.Of(a.at).CompareTo(sight.Of(b.at)));
         var shapes = new List<object>();
         var all = DeepShapes.All();
-        foreach (var (name, near, far) in all)
+        foreach (var (name, near, far, speck) in all)
         {
             var parts = new List<object>();
-            foreach (var (level, s) in new[] { ("near", near), ("far", far) })
+            foreach (var (level, s) in new[] { ("near", near), ("far", far), ("speck", speck) })
             {
                 var v = new float[s.at.Count * 9];
                 for (int i = 0; i < s.at.Count; i++)
@@ -298,13 +348,20 @@ public static class Program
                 Put($"shape-{name}-{level}-f", Raw(s.faces.Select(f => (ushort)f).ToArray()));
                 parts.Add(new { corners = s.at.Count, faces = s.faces.Count });
             }
-            var mine = things.Where(t => t.shape == name).ToArray();
+            var mine = things.Where(t => t.shape == name).OrderBy(t => sight.Of(t.at)).ToArray();
             var many = name == "kelp" ? growth.kelp.Count : mine.Length;
+            var where = (name == "kelp" ? growth.kelp.Select(k => k.at) : mine.Select(t => t.at)).Select(sight.Of).ToArray();
+            var cells = new List<int>();
+            for (int i = 0; i < where.Length; i++)
+            {
+                sight.held[where[i]] = true;
+                if (i == 0 || where[i] != where[i - 1]) cells.AddRange(new[] { where[i], i });
+            }
             var data = new float[many * 14];
             Parallel.For(0, many, i =>
             {
                 var t = name == "kelp" ? new DeepThing { at = growth.kelp[i].at, up = Vector3.up, size = growth.kelp[i].high, turn = growth.kelp[i].turn, colour = i % 4 == 0 ? DeepTown.Gold : DeepTown.Olive } : mine[i];
-                var lean = name == "kelp" ? growth.kelp[i].lean : t.up;
+                var lean = name == "kelp" ? growth.kelp[i].lean : t.up.normalized * (1f + t.gives);
                 var over = t.at + t.up * Mathf.Min(0.45f, t.size * 0.5f + 0.1f) + (name == "kelp" ? Vector3.up : Vector3.zero);
                 var lamp = name is "lamp" or "cage" ? Vector3.one * 0.6f : light.Lamps(over, t.up, true);
                 float sky = light.Sky(over, t.up);
@@ -314,12 +371,15 @@ public static class Program
                 o.CopyTo(data, i * 14);
             });
             Put($"things-{name}", Raw(data));
-            shapes.Add(new { name, near = parts[0], far = parts[1], many });
+            shapes.Add(new { name, near = parts[0], far = parts[1], speck = parts[2], many, cells });
         }
         Say($"growth: {things.Count:n0} things, {growth.kelp.Count:n0} kelp");
 
         var souls = DeepLives.All(field);
         Say($"people: {souls.Count}");
+
+        Put("sight", sight.Told(out int from, out float share));
+        Say($"sight: from {from} boxes, {share:0%} of what there is");
 
         const float Big = 2.5f;
         int bx = Mathf.CeilToInt((DeepRock.Hi.x - DeepRock.Lo.x) / Big), by = Mathf.CeilToInt((0f - DeepRock.Lo.y) / Big), bz = Mathf.CeilToInt((DeepRock.Hi.z - DeepRock.Lo.z) / Big);
@@ -367,6 +427,8 @@ public static class Program
             lines = town.currents.lines.Select(l => new { l.name, l.long_, many = l.at.Length }),
             solid = new { lo = V(DeepRock.Lo), n = new[] { field.nx, field.ny, field.nz }, cell = DeepField.Cell, fine = DeepField.Fine },
             air = new { lo = V(DeepRock.Lo), n = new[] { bx, by, bz }, cell = Big },
+            sight = new { n = new[] { sight.nx, sight.ny, sight.nz }, box = Sight.Box },
+            hoops = DeepTown.Hoops.Select(V),
             water = new { falls = V(DeepWater.FallsDown), takes = V(DeepWater.TakesAlong), clearer = DeepWater.Clearer },
             current = new { pace = DeepCurrents.Pace, wide = DeepCurrents.Wide },
             edge = Enumerable.Range(0, 225).Select(i => MathF.Round(DeepRock.Edge(DeepRock.Lo.x + i), 2)),

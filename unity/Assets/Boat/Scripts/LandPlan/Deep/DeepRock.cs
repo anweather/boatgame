@@ -24,6 +24,19 @@ public static class DeepRock
 
     public static readonly Vector3 HoleA = new(12f, -10f, -27f), HoleB = new(33f, -10f, -36f);
 
+    public static readonly (Vector3 at, Vector3 wide, Vector3 mouth)[] Chapels =
+    {
+        (new(-24f, -29f, -57.5f), new(5.2f, 4.2f, 5.2f), new(-14f, -29.4f, -50f)), (new(22f, -26.4f, -68f), new(4.6f, 4.2f, 4.4f), new(20f, -26.8f, -59f)),
+        (new(45f, -28.8f, -61f), new(5.4f, 4.4f, 5f), new(35f, -29.2f, -52f)), (new(56f, -28.6f, -40f), new(5.4f, 4.2f, 5.4f), new(45f, -29f, -39f)), (new(47f, -28.6f, -15.5f), new(4.6f, 4f, 4.2f), new(38f, -29f, -23f)),
+    };
+
+    public static readonly Vector2[] RibFeet = { new(-27f, -31f), new(-22f, -51f), new(-3f, -63f), new(13f, -66f), new(31f, -63f), new(45f, -52f), new(51f, -33f), new(43f, -21f), new(-17f, -20f) };
+
+    static readonly (Vector2 a, Vector2 b, float top, float low)[] Curtains =
+    {
+        (new(-24f, -44f), new(-15f, -52f), -14f, -24.5f), (new(-6f, -60f), new(3f, -63f), -14f, -26f), (new(38f, -58f), new(44f, -48f), -14f, -25f), (new(46f, -30f), new(40f, -22f), -15f, -24f), (new(-22f, -27f), new(-14f, -20f), -15f, -25f),
+    };
+
     public static float Edge(float x) => 5.5f * GorgeNoise.Along(x / 37f + 3.3f, 31601) + 2.2f * GorgeNoise.Along(x / 12f, 31602);
 
     public static Vector3 OnWall(float x, float y, float out_) => new(x, y, Edge(x) + out_);
@@ -51,6 +64,7 @@ public static class DeepRock
         s = Mathf.Max(s, Cleared(x, z, 70f, -31f, 6f, 6f));
         s = Mathf.Max(s, Cleared(x, z, -40f, -27f, 6f, 6f));
         s = Mathf.Max(s, Cleared(x, z, 22f, -46f, 6f, 6f));
+        s = Mathf.Max(s, Cleared(x, z, 23.5f, -31.5f, 9f, 7f));
         return s;
     }
 
@@ -92,7 +106,65 @@ public static class DeepRock
         }
         float hole = Mathf.Min(Rod(p, HoleA + Vector3.up * 8f, HoleA + new Vector3(-2f, -8f, -3f), 8.4f, 7.6f), Rod(p, HoleB + Vector3.up * 8f, HoleB + new Vector3(-2f, -8f, -3f), 6.4f, 5.8f));
         room = Join(room, hole + 0.6f * GorgeNoise.At(p.x / 3f, p.y / 3f, p.z / 3f, 31645), 2f);
+        if (room > -7f && p.y > floor - 1f)
+        {
+            room = Terraced(room, p, floor);
+            foreach (var f in RibFeet) room = Without(room, StoneRib(p, f), 1.1f);
+            foreach (var c in Curtains) room = Without(room, Curtain(p, c), 0.7f);
+            room = Without(room, Drips(p), 0.8f);
+        }
+        foreach (var (at, wide, way) in Chapels)
+        {
+            if (Mathf.Abs(p.x - at.x) > 18f || Mathf.Abs(p.z - at.z) > 18f) continue;
+            room = Join(room, Egg(p, at, wide), 0.9f);
+            room = Join(room, Rod(p, at, way, 2.5f, 2.1f), 0.9f);
+        }
         return Both(room, floor - p.y, 0.7f);
+    }
+
+    static float Terraced(float room, Vector3 p, float floor)
+    {
+        float up = p.y / 4.6f + 0.35f * GorgeNoise.At(p.x / 13f, 4f, p.z / 13f, 31670), step_ = up - Mathf.Floor(up), sill = Eased(0f, 0.72f, step_) * Eased(1f, 0.9f, step_);
+        float much = Eased(floor + 2.5f, floor + 5f, p.y) * Eased(-15f, -19f, p.y) * Eased(-0.5f, 0.2f, GorgeNoise.At(p.x / 9f, p.y / 8f, p.z / 9f, 31671));
+        return room + 1.9f * much * sill;
+    }
+
+    static float StoneRib(Vector3 p, Vector2 foot)
+    {
+        Vector3 a = new(foot.x, -35f, foot.y), b = Vector3.Lerp(a, new Vector3(10f, 0f, -37f), 0.05f), c = Vector3.Lerp(a, new Vector3(10f, 0f, -37f), 0.24f), d = Vector3.Lerp(a, new Vector3(10f, 0f, -37f), 0.62f);
+        b.y = -24.5f; c.y = -16.4f; d.y = -11.8f;
+        if (Mathf.Abs(p.x - c.x) > 22f || Mathf.Abs(p.z - c.z) > 22f) return 9f;
+        float rib = Join(Join(Rod(p, a, b, 2.1f, 1.25f), Rod(p, b, c, 1.25f, 1.15f), 0.6f), Rod(p, c, d, 1.15f, 0.7f), 0.6f);
+        return rib - 0.55f * GorgeNoise.At(p.x / 2.4f, p.y / 2.9f, p.z / 2.4f, 31672);
+    }
+
+    static float Curtain(Vector3 p, (Vector2 a, Vector2 b, float top, float low) c)
+    {
+        var ab = c.b - c.a;
+        float long_ = ab.magnitude, x = (p.x - c.a.x) * ab.x / long_ + (p.z - c.a.y) * ab.y / long_, off = (p.x - c.a.x) * ab.y / long_ - (p.z - c.a.y) * ab.x / long_;
+        if (x < -4f || x > long_ + 4f || Mathf.Abs(off) > 5f) return 9f;
+        float share = x / long_, fold = 0.95f * GorgeNoise.Along(x / 1.5f + c.a.x, 31673), hang = c.low + 7.5f * Mathf.Abs(share - 0.42f) + 1.3f * GorgeNoise.Along(x / 0.9f, 31674);
+        float sheet = Mathf.Abs(off + fold) * 0.62f - 0.42f - 0.05f * Mathf.Max(0f, p.y + 20f);
+        return Both(Both(sheet, hang - p.y, 0.4f), Mathf.Max(-x, x - long_), 0.4f);
+    }
+
+    static float Drips(Vector3 p)
+    {
+        const float wide = 5.2f;
+        float d = 9f;
+        int i = Mathf.FloorToInt(p.x / wide), k = Mathf.FloorToInt(p.z / wide);
+        for (int a = -1; a <= 1; a++)
+            for (int b = -1; b <= 1; b++)
+            {
+                float u = GorgeNoise.Hash(i + a, 1, k + b, 31675), v = GorgeNoise.Hash(i + a, 2, k + b, 31675), w = GorgeNoise.Hash(i + a, 3, k + b, 31675);
+                if (w < 0.42f) continue;
+                float x = (i + a + 0.15f + 0.7f * u) * wide, z = (k + b + 0.15f + 0.7f * v) * wide;
+                float ax = (x - 12f) / 13f, az = (z + 36f) / 12f, far = ax * ax + az * az;
+                if (far < 1f) continue;
+                float long_ = 2.5f + 8f * (w - 0.42f) * (w - 0.42f) * 3f + Mathf.Min(3f, far);
+                d = Mathf.Min(d, Rod(p, new Vector3(x, -11f, z), new Vector3(x, -13.6f - long_, z), 1.5f, 0.3f));
+            }
+        return d;
     }
 
     static float DarkWay(Vector3 p)

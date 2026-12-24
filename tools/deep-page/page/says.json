@@ -1,0 +1,13 @@
+{
+ "awaits": [["glad", "You came. This bench has been waiting for you longer than I have."], ["calm", "Breathe out slowly, it is only water. It holds you, if you let it."], ["joke", "The stool is for you. We never found out which end goes up."]],
+ "quarrels grower": [["angry", "Your fish have eaten my wall. The whole north side of a bedroom!"], ["angry", "Thirty years I grew that wall. Thirty!"]],
+ "quarrels herder": [["angry", "Then grow it somewhere they do not eat. They were here first."], ["angry", "It is good sand now. Half this market floor is your aunt's kitchen."]],
+ "watches": [["joke", "Every third day, the same quarrel. I bring something to chew."]],
+ "teaches": [["calm", "This is red. Look long, it does not go home with you."], ["calm", "Out there it is black. The star has not changed, the light has."]],
+ "learns": [["glad", "I saw it! It was like warm."], ["calm", "Is it still red when nobody looks?"]],
+ "learns badly": [["joke", "I am listening. I listen better this way up."]],
+ "minds": [["calm", "Up through one hole and down the other, until dark. I only count them."], ["joke", "Seven went up. Eight came down, once."]],
+ "fills": [["calm", "Your air. We carry it down in these, and it always wants to leave."]],
+ "grows": [["glad", "This will be a kitchen. Come back when you are old."], ["calm", "Whale first, coral after. You wait, and that is the whole craft."]],
+ "swings": [["glad", "Push!"]]
+}
