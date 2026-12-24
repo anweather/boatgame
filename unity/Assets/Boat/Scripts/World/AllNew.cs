@@ -38,6 +38,7 @@ public static class AllNew
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
+        new("worn-gorges", "the gorges worn, with their pools, cave, way and rope bridge"),
         new("new-home", "the new home rising inside the Evening Door"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),

@@ -37,7 +37,7 @@ Shader "Boat/Broken Cliff"
 
         float _SeaLevel, _SeaUnder;
 
-        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14;
+        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14, GorgeLeast = 0.52, GorgeMost = 1.25;
 
         float3 WayOf(float4 way)
         {
@@ -78,7 +78,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local_fragment _ _ROCK_COLUMNS
+            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE
             #include "../../World/Shaders/GroundShade.hlsl"
 
             struct Attributes
@@ -97,6 +97,10 @@ Shader "Boat/Broken Cliff"
                 float3 local : TEXCOORD2;
                 nointerpolation half3 kind : TEXCOORD3;
                 half open : TEXCOORD4;
+                #ifdef _ROCK_GORGE
+                nointerpolation half plain : TEXCOORD6;
+                half2 damp : TEXCOORD5;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -109,6 +113,10 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
+                #ifdef _ROCK_GORGE
+                o.damp = input.look.rg;
+                o.plain = input.way.w < 0.5 ? 1.0 : 0.0;
+                #endif
                 return o;
             }
 
@@ -125,13 +133,22 @@ Shader "Boat/Broken Cliff"
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
                 #ifdef _ROCK_COLUMNS
                 BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
+                #elif defined(_ROCK_GORGE)
+                BrokenRock rock;
+                [branch] if (input.plain > 0.5) rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                else rock = GorgeRockOf(StoneHere(), input.local, at, n, input.damp.r, input.damp.g, input.kind.b, lies, footprint);
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;
+                #ifdef _ROCK_GORGE
+                float open = saturate(LevelSky + UpSky * n.y) * lerp(input.plain > 0.5 ? OpenLeast : GorgeLeast, input.plain > 0.5 ? OpenMost : GorgeMost, lies);
+                if (input.kind.b > 0.9 && input.plain < 0.5) open = max(open, 0.85);
+                #else
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
+                #endif
                 float facing = (saturate(dot(bent, light.direction)) + LowSunGrazing(bent, light.direction)) * saturate(dot(n, light.direction) * 6.0 + 0.3);
                 float under = saturate(0.3 - n.y * 0.7) * saturate(light.direction.y) * lerp(0.4, 1.0, lies);
                 half3 fromBelow = light.color * (FromBelow * under * CloudShadow(p.xz));

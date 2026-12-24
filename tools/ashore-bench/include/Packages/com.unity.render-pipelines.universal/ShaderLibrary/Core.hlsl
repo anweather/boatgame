@@ -16,6 +16,8 @@
 #define LOAD_TEXTURE2D(tex, at) tex.Load(int3(at, 0))
 #define CBUFFER_START(name)
 #define CBUFFER_END
+#define UNITY_VERTEX_INPUT_INSTANCE_ID
+#define UNITY_SETUP_INSTANCE_ID(input)
 
 SAMPLER(sampler_LinearClamp);
 SAMPLER(sampler_PointClamp);
@@ -25,6 +27,8 @@ float4 _Time;
 float4 _ScreenParams;
 float4 unity_FogColor;
 float4x4 unity_MatrixVP;
+float4x4 unity_MatrixV;
+#define UNITY_MATRIX_V unity_MatrixV
 
 float3 TransformObjectToWorld(float3 p) { return p; }
 float3 TransformObjectToWorldNormal(float3 n) { return n; }

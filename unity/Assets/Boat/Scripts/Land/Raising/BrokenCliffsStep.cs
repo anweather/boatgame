@@ -40,7 +40,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", GorgeKeyword = "_ROCK_GORGE";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -62,7 +62,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public override void Begin(Islands islands)
     {
-        if (!On && !DoorRockSwitch.On(CommandLine.Given)) return;
+        GorgeSwitch.On = GorgeSwitch.OnIn(CommandLine.Given);
+        if (!On && !GorgeSwitch.On && !DoorRockSwitch.On(CommandLine.Given)) return;
         FrameShare.Now.Join("BrokenCliffsStep.Work");
         if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave, enableInstancing = true };
     }
@@ -131,7 +132,9 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (shown.turf != null) shown.turf.enabled = on;
     }
 
-    static Material LookOf(Material from, CliffLook look, bool columns)
+    static string Painted(IBrokenRock rock) => rock is DoorCliffs ? ColumnsKeyword : JoinedRock.GorgeIn(rock) != null ? GorgeKeyword : null;
+
+    static Material LookOf(Material from, CliffLook look, string painted)
     {
         var made = new Material(from) { hideFlags = HideFlags.DontSave };
         made.SetVector(OldId, look.old);
@@ -139,7 +142,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         made.SetVector(FreshId, look.fresh);
         made.SetVector(SoftId, look.soft);
         made.SetVector(TurfId, look.turf);
-        if (columns) made.EnableKeyword(ColumnsKeyword);
+        if (painted != null) made.EnableKeyword(painted);
         return made;
     }
 
@@ -151,7 +154,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (g.stream == null || g.kept == null) yield break;
         g.root = new GameObject("Broken cliffs") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.root.transform.SetParent(island.root.transform, false);
-        g.rockLook = LookOf(island.owner.brokenCliff, g.look, g.rock is DoorCliffs);
+        g.rockLook = LookOf(island.owner.brokenCliff, g.look, Painted(g.rock));
         g.bandBlock = new MaterialPropertyBlock();
         double from = GameClock.WorkerSeconds;
         for (int k = 0; k < g.kept.Length; k++)
@@ -192,7 +195,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.stones[k] = MeshOf("Fallen stone", new CliffPacked(stones.Drawn(k)), -Vector3.one, Vector3.one);
             g.stonesSeen[k] = new List<Matrix4x4>();
         }
-        g.stoneLook = LookOf(island.owner.brokenCliff, g.look, g.rock is DoorCliffs);
+        g.stoneLook = LookOf(island.owner.brokenCliff, g.look, Painted(g.rock));
         var place = island.root.transform.position;
         g.stoneLook.SetVector(PlaceId, new Vector4(place.x, place.y, place.z, 1f));
     }

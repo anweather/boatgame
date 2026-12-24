@@ -28,6 +28,8 @@ public readonly struct CliffKey : IEquatable<CliffKey>
 
     public CliffKey Coarser => new(level - 1, x >> 1, y >> 1, z >> 1);
 
+    public CliffKey Finer(int k) => new(level + 1, 2 * x + (k & 1), 2 * y + (k >> 1 & 1), 2 * z + (k >> 2));
+
     public float Away(Vector3 eye)
     {
         Vector3 lo = Lo, hi = lo + Vector3.one * Size;

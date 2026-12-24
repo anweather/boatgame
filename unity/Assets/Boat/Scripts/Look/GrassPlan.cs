@@ -83,10 +83,10 @@ public static class GrassPlan
 
     public static Vector3 GroundPoint(float[] heights, int n, float step, float half, int k) => new(-half + k % n * step, heights[k], -half + k / n * step);
 
-    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach, byte[] sheltered = null)
+    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach, byte[] sheltered = null, System.Func<int, int, bool> bare = null)
     {
         var b = new Builder();
-        b.Build(plan, heights, colors, n, step, eye, reach, sheltered: sheltered);
+        b.Build(plan, heights, colors, n, step, eye, reach, null, bare, sheltered);
         return new Patch { centre = eye, verts = b.verts.ToArray(), normals = b.normals.ToArray(), colors = b.colors.ToArray(), looks = b.looks.ToArray(), tris = b.tris.ToArray() };
     }
 

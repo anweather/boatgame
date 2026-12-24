@@ -37,6 +37,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
+        new("worn-gorges", "the gorges and their rope bridges"),
         new("new-home", "the new home on the Evening Door"),
         new("everybody-aboard", "the village's voyage in the ship"),
         new("storm-over-home", "the great storm over home"),

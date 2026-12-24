@@ -153,6 +153,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
 #ifdef _ROCK_COLUMNS
 #include "RockColumns.hlsl"
 #endif
+#ifdef _ROCK_GORGE
+#include "GorgeRock.hlsl"
+#endif
 
 BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footprint)
 {

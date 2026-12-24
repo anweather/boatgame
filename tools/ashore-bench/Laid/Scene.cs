@@ -36,8 +36,14 @@ public static class Scene
         var sites = source.SitesOf(seed, placed.key);
         var ground = (MadeGround)plan.made;
         var island = new RaisedIsland(plan, seed);
-        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        foreach (var step in RaisingStep.ByMake)
+        {
+            double from = clock.Elapsed.TotalSeconds;
+            step.Make(island);
+            if (GorgeSwitch.On && clock.Elapsed.TotalSeconds - from > 0.3) Console.WriteLine($"{step.GetType().Name} {clock.Elapsed.TotalSeconds - from:0.0} s");
+        }
         double made = clock.Elapsed.TotalSeconds;
+        if (GorgeSwitch.On) Console.WriteLine($"island made {made:0.0} s");
         var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
@@ -158,12 +164,13 @@ public static class Scene
             }
 
         var seen = new List<string>();
+        var gorge = GorgeLaid.Of(folder, island);
         var animals = view.animals != null ? new Animals(plan, island, seed, view, of.own) : null;
         var beasts = view.beasts != null ? new Beasts(view, of.own, folder, island) : null;
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : of.eyes(name);
+            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge != null && name[0] == 'g' ? gorge.Eye(name) : of.eyes(name);
             string id = "eye" + seen.Count;
             beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
             string look = Nth(view.look, seen.Count / view.film);
@@ -211,7 +218,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {
@@ -224,13 +231,18 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, plan, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(plan.Grown != null && HomeScene.FromFar(plan, eye) ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(plan.Grown != null && HomeScene.FromFar(plan, eye) ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         if (film != null)
         {
             Field("said", $"\"{film.Said}\"");
             Field("marksCount", film.MarksCount.ToString());
             if (File.Exists(Path.Combine(folder, "_GreatShadowTex.map"))) maps.Add($"{{\"name\":\"_GreatShadowTex\",\"width\":{RocSquare.Wide},\"height\":{RocSquare.Deep},\"filter\":\"linear\"}}");
+        }
+        if (gorge != null)
+        {
+            Field("gorge", gorge.Counts());
+            Field("gorgeLook", gorge.Globals());
         }
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));
