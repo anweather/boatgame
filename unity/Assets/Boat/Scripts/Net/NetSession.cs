@@ -180,6 +180,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         try
         {
             Status = NetWords.AskingForCode;
+            await LeavesWhatIsOver();
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers }.WithRelayNetwork());
@@ -201,6 +202,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         {
             joiningTo = code.Trim().ToUpperInvariant();
             Status = NetWords.Joining(joiningTo);
+            await LeavesWhatIsOver();
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
@@ -213,6 +215,26 @@ public class NetSession : MonoBehaviour, IPlayTogether
             if (await TurnedAway()) return;
             SayFailed(NetWords.JoinFailed(code, FailedWhy(e), MaxPlayers), e);
         }
+    }
+
+    async Task LeavesWhatIsOver()
+    {
+        var over = session;
+        var voice = NetVoice.Instance;
+        if (!JoinWait.LeavesTheOldFirst(Together, over != null, voice != null && voice.Channel != null)) return;
+        session = null;
+        if (voice != null) await Task.WhenAny(voice.Leave(), Task.Delay(JoinWait.LeavingMs));
+        if (over == null) return;
+        try
+        {
+            var leaving = over.LeaveAsync();
+            if (await Task.WhenAny(leaving, Task.Delay(JoinWait.LeavingMs)) == leaving) await leaving;
+        }
+        catch (Exception e)
+        {
+            Debug.Log("NET the session that was over could not be left: " + Short(e));
+        }
+        Debug.Log("NET the session that was over is left, and its voices");
     }
 
     async Task<bool> TurnedAway()

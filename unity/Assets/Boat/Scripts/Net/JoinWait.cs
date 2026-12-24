@@ -7,5 +7,9 @@ public static class JoinWait
 
     public const int SilenceMs = 60000;
 
+    public const int LeavingMs = 8000;
+
+    public static bool LeavesTheOldFirst(bool together, bool sessionKept, bool voiceKept) => !together && (sessionKept || voiceKept);
+
     public static bool Holds(float startSeconds) => ApprovalSeconds > startSeconds && SilenceMs / 1000f > startSeconds;
 }
