@@ -136,8 +136,16 @@ export class Company {
   dressed(reach) {
     for (const o of this.together.friends.values()) o.figure.reaches = null;
     const { chair } = this, holder = this.together.friends.get(this.owner);
+    const stands = (f, end) => {
+      if (!chair.two) return;
+      const s = Math.sin(chair.two.yaw), c = Math.cos(chair.two.yaw), on = end > 0 ? -0.86 : 0.72, x = chair.rule.x + s * on, z = chair.rule.z + c * on;
+      f.figure.at = [x, chair.floor(x, z, f.figure.at[1] + 0.9) ?? f.figure.at[1], z];
+      f.figure.yaw = chair.two.yaw + (end > 0 ? 0 : Math.PI);
+    };
+    if (holder) stands(holder, 1);
     if (holder) holder.figure.reaches = reach(1);
     const other = this.mine ? this.together.friends.get(chair.two?.peer) : this.together.friends.get(this.last.get(this.owner)?.other);
+    if (other) stands(other, -1);
     if (other) other.figure.reaches = reach(-1);
   }
 }

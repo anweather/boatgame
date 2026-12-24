@@ -22,6 +22,7 @@ node tools/hollow-page/make.mjs --chair          # the town of out/ with the cha
 node --test tools/hollow-page/chair.test.mjs     # its rule is the game's; it is carried from the quay to the wall on what is drawn
 node tools/hollow-page/play.mjs serve 7001 --log moves.txt     # held open, to be played a move at a time ...
 node tools/hollow-page/play.mjs 7001 1.png "walk 2" "hand"     # ... like this; each picture shows what is then on the screen
+node tools/hollow-page/two.mjs [folder]          # two pages of one browser carry it together over a bad line
 node tools/hollow-page/film.mjs moves.txt film.mp4             # the same game again, filmed
 node tools/hollow-page/publish.mjs --chair "what changed"
 ```

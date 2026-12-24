@@ -167,6 +167,7 @@ export class Chair {
 
   carries(dt, wish, other) {
     const { two, rule, body, state } = this, theirs = this.company.theirs() ?? other ?? this.follows(dt, wish);
+    if (two.peer) two.rule.AllowsForTheLine(dt);
     const falls = two.rule.Step(dt, wish[0], wish[1], theirs[0], theirs[1]);
     body.step(dt, two.rule.goX * dt, two.rule.goZ * dt, false);
     two.yaw += Math.max(-dt, Math.min(dt, turn(two.yaw, state.yaw)));
@@ -279,6 +280,7 @@ export class Chair {
       people.push(this.child);
     }
     this.says(minutes, dt);
+    this.hushes(minutes);
     const shut = Rule.Closed(minutes) * Rule.Open(minutes), s = Math.sin(Rule.SeatFaces), c = Math.cos(Rule.SeatFaces);
     this.glow = shut > 0.01 ? [this.wall[0] + s * 0.7, this.wall[1] + Math.max(0.6, Math.min(4.6, Rule.Climbed(minutes) * 0.5 + 2.4)), this.wall[2] + c * 0.7, 9 * shut * Math.min(1, (Rule.WallHigh + 0.4 - Rule.Climbed(minutes)) / 3)] : null;
     const h = this.old.head, y = this.old.yaw, lamps = h && Rule.Open(minutes) < 0.5 ? [[h[0] - Math.cos(y) * 0.24, h[1] - 0.2, h[2] + Math.sin(y) * 0.24, 0.5]] : [];
@@ -426,6 +428,11 @@ export class Chair {
     }
     this.gait(f, dt);
     return f;
+  }
+
+  hushes(minutes) {
+    const { ears } = this.state, still = Math.max(soft((minutes + 21) / 0.8) * (1 - soft((minutes + 18.6) / 1.2)), soft((minutes - 17.6) / 1.2) * (1 - soft((minutes - 20.6) / 1.5)));
+    ears?.all.gain.setTargetAtTime(0.9 * (1 - 0.78 * still), ears.context.currentTime, 0.25);
   }
 
   says(minutes, dt) {

@@ -370,7 +370,7 @@ public sealed class HollowChair
 
 public sealed class ChairForTwo
 {
-    public const float Pace = 1.35f, Steps = 1.8f, Pulls = 1.1f, OutOfStep = 1.1f, Calms = 0.55f, Rests = 0.22f;
+    public const float Pace = 1.35f, Steps = 1.8f, Pulls = 1.1f, OutOfStep = 1.1f, Calms = 0.55f, Rests = 0.22f, Late = 0.4f, Mends = 7f;
 
     public float sway, mine, theirs, goX, goZ;
     float still, stillToo;
@@ -380,6 +380,12 @@ public sealed class ChairForTwo
         float d = mine - theirs;
         d -= Mathf.Floor(d);
         return Mathf.Min(d, 1f - d) * 2f;
+    }
+
+    public void AllowsForTheLine(float dt)
+    {
+        float gap = mine - theirs;
+        if (mine > 0f && theirs > 0f && Mathf.Abs(gap) < Late * Steps) theirs += gap * Mathf.Min(1f, dt * Mends);
     }
 
     public bool Step(float dt, float ax, float az, float bx, float bz)

@@ -273,6 +273,17 @@ public class HollowChairTests
         for (int i = 0; i < 8; i++) again.Step(Dt, 0f, 1f, 0f, 0f);
         for (int i = 0; i < 12; i++) again.Step(Dt, 0f, 0f, 0f, 0f);
         for (int i = 0; i < 300; i++) Assert.IsFalse(again.Step(Dt, 0f, 1f, 0f, 1f), "stood still a moment and set off together");
+        foreach (int late in new[] { 8, 24 })
+        {
+            var far = new ChairForTwo();
+            down = false;
+            for (int i = 0; i < 200; i++)
+            {
+                far.AllowsForTheLine(Dt);
+                down |= far.Step(Dt, 0f, 1f, 0f, i < late ? 0f : 1f);
+            }
+            Assert.AreEqual(late == 24, down, $"{late * Dt} s late over a line");
+        }
         var pulled = new ChairForTwo();
         down = false;
         for (int i = 0; i < 60; i++) down |= pulled.Step(Dt, 1f, 0f, -1f, 0f);

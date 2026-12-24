@@ -26,8 +26,8 @@ A little before noon an old one sits by the quay, in the dark, facing the wrong 
 - **A crowd makes way for a chair** and for nothing else.
 - **At the end** they get up by themselves and go a few steps ahead. At the last seat they do not sit. They point at the chair, and at you: "Go on. I have had eleven thousand." It is the only thing said.
 - **From the seat** all faces are turned to one place. The Light grows narrow, goes up the stone and is gone; the lids go up on the lamps. Then there is a hand on your shoulder, and one can walk them home.
-- **With a friend** the old one stays seated and rides (1.35 m/s): two carry the chair and must set off together; out of step it rocks, and is set down before anybody falls. On the page the friend is played by the arrow keys on the same keyboard, or, while nobody touches them, by the page.
-  There is no room for two computers on it.
+- **With a friend** the old one stays seated and rides (1.35 m/s): two carry the chair and must set off together; out of step it rocks, and is set down before anybody falls. On the page whoever opens it at the same time is there too (the room
+  the walking pages have), and each takes a side; alone, a friend can be asked from the list, who follows, or goes by the arrow keys.
 
 No luck is in it. Whoever does the same gets the same.
 
@@ -55,10 +55,12 @@ What was mended after round 5 has been played by its maker alone: [the whole of 
 - **No clear end.** The lids go up, people go to work, the old one takes the arm. Everybody in rounds 2 to 5 asked whether it was over.
 - People stand in one another at times, children above all; the old one's collar is jagged from near and hides a part of the way.
 - The chair fills the middle of the view. It is meant to (one sees less), and two of them named it a nuisance.
-- **Two at one keyboard** was tried by its maker alone, with the page as the friend; no two people have carried it.
-- **How it runs on a real card is not known.** It was drawn here without one. Nobody has listened to it.
+- **Two on two computers** was tried only as two pages of one browser with a stand-in for the room, a seventh of the words lost (`tools/hollow-page/two.mjs`); no two people have carried it, and the real room has not been tried.
+- **How it runs on a real card is not known.** It was drawn here without one. Nobody has listened to it: the hall is meant to fall still for some four seconds as the Light comes, and again as it goes up the wall.
 
 ## What a builder with Unity does
+
+The whole page for that: [for-unity.md](for-unity.md). In short:
 
 1. `HollowChair` and `ChairForTwo` as they are: `Step` with where one stands and looks and the hall's minutes, `Would` for the ring, `Takes` for a hand. The ground is the caller's.
 2. The spot's narrowing at the end is `HollowChair.Slit` (`paints.js`, `slitted`): a band in the plane of the hole; its end climbs the stone.
