@@ -808,6 +808,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkRoomWalls.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkShapes.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkSkin.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkStreetKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkWorkThings.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkWorkbench.cs"                    Module="islandmaker" />
