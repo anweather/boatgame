@@ -71,6 +71,7 @@ public static class SameWorld
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
         new("somebody-knows", "the shores people tell of, and what lies half way"),
+        new("three-cities", "where the three cities nobody has seen stand", true),
         new("hand-first", "somebody who raises a hand first"),
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),

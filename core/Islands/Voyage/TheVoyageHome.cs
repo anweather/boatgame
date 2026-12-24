@@ -327,7 +327,9 @@ public sealed partial class TheVoyage
         {
             bool atSea = way.world > way.sails && double.IsInfinity(way.stills);
             double times = atSea && way.world < way.sails + way.atSea - 120.0 ? 1.0 + (Hurry.OpenSea - 1.0) * Seated : 1.0;
+            double was = now;
             CrossingStep(times, atSea ? "sailing with the village aboard" : double.IsInfinity(way.stills) ? "putting up a hand to each household" : "bringing them ashore");
+            if (atSea) NightsAtSea(was, now);
             Seen(watch, way.Now, Name, i => way.AtHome(i));
             if (atSea && double.IsNaN(sailed))
             {

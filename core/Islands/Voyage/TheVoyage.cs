@@ -41,7 +41,7 @@ public sealed partial class TheVoyage
 
     public string Crew => $"{(players == 1 ? "a crew alone" : "a crew of two")}, {(slow ? "slow" : "ordinary")}";
 
-    public TheVoyage(int seed, int players, bool slow, PeopleFiles files, CitiesAside aside = CitiesAside.None)
+    public TheVoyage(int seed, int players, bool slow, PeopleFiles files, CitiesAside aside = CitiesAside.None, bool far = false)
     {
         (this.seed, this.players, this.slow, this.files, this.aside) = (seed, players, slow, files, aside);
         pace = InPlay();
@@ -57,7 +57,7 @@ public sealed partial class TheVoyage
             (city, cityIsle) = (new ShipCity(c.place, isle.placed.recipe.biome.goods, isle.placed.recipe.biome.fish, offer, isle.centre), isle);
             break;
         }
-        if (aside != CitiesAside.None) places = new ThreePlaces(seed, sea.isles, cities.Find(c => c.place == city.place));
+        if (aside != CitiesAside.None) places = ThreeCities.Of(seed, far);
         Begin(null);
     }
 
@@ -138,6 +138,7 @@ public sealed partial class TheVoyage
         var way = World.Offset(at, to);
         float metres = Mathf.Max(0f, way.magnitude - landAt), gone = 0f;
         var from = at;
+        double castsOff = now;
         var near = sea.Along(at, way);
         bool stormed = false, sure = true;
         double knewAt = now;
@@ -181,6 +182,7 @@ public sealed partial class TheVoyage
             passes?.Invoke(gone / metres);
         }
         if (astray > 0f) Pass(astray / sea.Speed(boat, at, way.normalized, now).metres, "looking for the island after a way with no arrow");
+        NightsAtSea(castsOff, now);
     }
 
     const float InAGale = 0.5f;

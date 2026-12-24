@@ -5,7 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
-    <Compile Include="../Islands/KitRaster.cs;../Islands/Png.cs;../Islands/TownWalk.cs;../Islands/TownWalked.cs;../Islands/TownWalkMaker.cs;../Islands/PlaceFeet.cs;../Islands/WholeWay.cs;../Islands/Voyage/VoyageSea.cs;../Islands/Voyage/VoyageBook.cs;../Islands/Voyage/TheVoyage.cs;../Islands/Voyage/TheVoyageHome.cs;../Islands/Voyage/TheVoyageKept.cs;../Islands/Voyage/TheVoyageAside.cs;../Islands/Voyage/ThreePlaces.cs;../Islands/Voyage/VoyageTool.cs" Link="Tools/%(Filename)%(Extension)" />
+    <Compile Include="../Islands/KitRaster.cs;../Islands/Png.cs;../Islands/TownWalk.cs;../Islands/TownWalked.cs;../Islands/TownWalkMaker.cs;../Islands/PlaceFeet.cs;../Islands/WholeWay.cs;../Islands/Voyage/VoyageSea.cs;../Islands/Voyage/VoyageBook.cs;../Islands/Voyage/TheVoyage.cs;../Islands/Voyage/TheVoyageHome.cs;../Islands/Voyage/TheVoyageKept.cs;../Islands/Voyage/TheVoyageAside.cs;../Islands/Voyage/ThreePlaces.cs;../Islands/Voyage/ThreeVisits.cs;../Islands/Voyage/VoyageTool.cs" Link="Tools/%(Filename)%(Extension)" />
     <Compile Include="../Experiments/PeopleInTheWind/SailorInWind.cs;../Experiments/PeopleInTheWind/StormHours.cs;../Experiments/PeopleInTheWind/WindOverHome.cs;../Experiments/PeopleInTheWind/HomeInTheStorm.cs;../Experiments/PeopleInTheWind/Walker.cs;../Experiments/PeopleInTheWind/Players.cs" Link="Study/%(Filename)%(Extension)" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;life;boats;player;city;talk;goals" />
     <BoatModule Include="materials" />

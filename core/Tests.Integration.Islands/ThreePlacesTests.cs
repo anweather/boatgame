@@ -44,7 +44,7 @@ public class ThreePlacesTests
         Assert.That(World.Distance(home, t.peak.centre), Is.InRange(ThreePlaces.PeakFrom, Reach.TallSeenTo));
         Assert.Greater(EveningDoorPlace.Off(t.peak.centre), Reach.TallSeenTo, "never drawn from the Door");
         Assert.Greater(t.TopSeenFrom(home, 1.7f), 1f, "over the sea's edge from home's beach");
-        Assert.Less(ThreePlaces.Turn(t.peakBy.centre, t.peak.centre, home), TheVoyage.PeakByTheWay, "by the way home from a far city");
+        Assert.Less(ThreePlaces.Turn(t.peakBy.centre, t.peak.centre, home), ThreeNumbers.PeakByTheWay, "by the way home from a far city");
         Assert.AreEqual(0, t.givesWay, "no island is moved for it");
         Assert.Less(ThreePlaces.Turn(t.yard.centre, t.hollow, home), 1.2f, "beside the way to the shipbuilders");
         Assert.That(t.isles.isles.Min(i => KnownIsles.FromShore(i, t.hollow)), Is.GreaterThanOrEqualTo(ThreePlaces.HollowReach + ThreePlaces.HollowClear));

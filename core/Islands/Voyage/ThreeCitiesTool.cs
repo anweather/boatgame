@@ -14,7 +14,7 @@ public static class ThreeCitiesTool
         var files = VoyageTool.Files();
         if (args[1] == "play")
         {
-            var v = new TheVoyage(int.Parse(args[2]), args.Contains("alone") ? 1 : 2, args.Contains("slow"), files, args[3] == "way" ? CitiesAside.OnTheWay : args[3] == "chapter" ? CitiesAside.OneAfterTheOther : CitiesAside.None);
+            var v = new TheVoyage(int.Parse(args[2]), args.Contains("alone") ? 1 : 2, args.Contains("slow"), files, args[3] == "way" ? CitiesAside.OnTheWay : args[3] == "chapter" ? CitiesAside.OneAfterTheOther : CitiesAside.None, args.Contains("far"));
             v.Play();
             VoyageTool.Print(v);
             Console.WriteLine(v.Tally());
