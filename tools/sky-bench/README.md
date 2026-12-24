@@ -93,6 +93,12 @@ sunset, dusk, overcast, from above and in a storm; every look off at noon, sunse
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
 
+## From above, hour by hour (`above.mjs`)
+
+`node tools/sky-bench/above.mjs take <folder> --set hours|floors|mountain|sea|all [--only a,b] [--size 1600x900] [--count]` draws the sea of cloud from 2,250 m at every hour (`hours`), looking three ways and
+over broken floors (`floors`), and against a stand-in mountain with cloud pouring over its saddle (`mountain`; `SKY_BENCH_SADDLE=x,y,z,lee x,lee z,half,runs,falls` places one). `sheet` lays a folder on one picture.
+`sea` is six views from the sea: `same <before> <after>` says whether a change for the eye above has touched them. `_BenchSea` 1 stands a plain sea in the floor's holes.
+
 ## Does it flicker as one turns (`flicker.mjs`, #1518)
 
 `node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the

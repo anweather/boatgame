@@ -82,7 +82,7 @@ struct Ended
     float2 rays : SV_Target1;
 };
 
-static const float CloudsUnderTheHorizon = 0.02;
+static const float CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004;
 
 float4 EndedOnRay(float2 uv, float3 d, float3 sun, float4 air)
 {
@@ -118,10 +118,10 @@ Ended Ends(Varyings i)
     if (below && !SeaOfCloudSeen()) return o;
     float3 sun = normalize(_SunDirection);
     float4 air = SAMPLE_TEXTURE2D_LOD(_CloudAirs, sampler_CloudAirs, i.uv, 0), clouds = EndedOnRay(i.uv, d, sun, air);
-    if (!below)
+    if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = Rain(d, jitter, air.rgb);
-        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+        clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air.rgb, air.a);
     }
     o.clouds = clouds;

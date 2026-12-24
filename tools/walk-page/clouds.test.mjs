@@ -76,6 +76,8 @@ test('the page\'s last pass lays the rain and the far storms as the game\'s does
   const game = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/TracedClouds.hlsl', import.meta.url), 'utf8'), page = readFileSync(new URL('cloudpasses.shader', import.meta.url), 'utf8'), bare = (t) => t.replace(/\[branch\]\s*/g, '').replace(/\s+/g, ' ');
   const laid = bare(game.slice(game.search(/\[branch\] if \(!below/), game.indexOf('o.clouds = clouds;'))).replace('RAINED(d, jitter, air)', 'Rain(d, jitter, air.rgb)').replace('air, over.deck)', 'air.rgb, air.a)');
   assert.ok(laid.length > 100 && bare(page).includes(laid), `cloudpasses.shader's Ends must say: ${laid}`);
+  const least = /CloudsLeftLeast = [\d.]+/.exec(game)?.[0];
+  assert.ok(least && page.includes(least), `cloudpasses.shader's Ends must say: ${least}`);
 });
 
 test('shortening keeps every number and name apart', () => {
