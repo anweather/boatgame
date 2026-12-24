@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { here, normalGame, startGame } from '../lib/machine.mjs';
+import { here, normalGame, playing, startGame } from '../lib/machine.mjs';
 
 const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings]
   --build <folder>  the built game's folder (default this machine's build)
@@ -131,10 +131,10 @@ async function main(args) {
   const build = path.resolve(flag('--build') ?? here.folder);
   const exe = path.join(build, path.relative(here.folder, here.game)), shipped = shippedIn(build);
   const cache = path.resolve(flag('--cache') ?? cacheOf(build)), sizeOf = (all) => (all.reduce((sum, f) => sum + f.size, 0) / 1048576).toFixed(1);
-  const painted = await shipPaintings({ start: () => startGame([normalGame, '-paint-files'], { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
+  const painted = await shipPaintings({ start: () => startGame(playing(normalGame, ['-paint-files']), { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
   console.log(`${painted.files.length} paintings, ${sizeOf(painted.files)} MB, in ${paintingsIn(shipped)}, in ${Math.round(painted.tookMs / 1000)} s`);
   if (args.includes('--paintings')) return;
-  const { files, tookMs } = await shipIslandFiles({ start: () => startGame([normalGame], { game: exe }), cache, shipped });
+  const { files, tookMs } = await shipIslandFiles({ start: () => startGame(playing(normalGame, []), { game: exe }), cache, shipped });
   if (process.platform === 'darwin') execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(build, 'Boat.app')], { stdio: 'inherit' });
   console.log(`${files.length} files, ${sizeOf(files)} MB, in ${shipped}; written ${Math.round(tookMs / 1000)} s after the click, and none again on the last start`);
 }
