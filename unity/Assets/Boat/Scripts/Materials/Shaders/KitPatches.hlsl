@@ -6,6 +6,7 @@
 #include "../../World/Shaders/CanopyLight.hlsl"
 #include "../../World/Shaders/EffectClock.hlsl"
 #include "KitSunShadow.hlsl"
+#include "KitLit.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
 #include "../../World/Shaders/LeafLight.hlsl"
 
@@ -113,7 +114,7 @@ void KitTornHole(float3 positionWS, float3 normalWS, float3 cell, inout SurfaceD
 
 void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surface, inout KitHole opening)
 {
-    if (_PatchOn < 0.5) return;
+    [branch] if (_PatchOn < 0.5) return;
     float3 uvw = mul(_PatchWorldToBox, float4(positionWS, 1.0)).xyz;
     if (any(uvw < 0.0) || any(uvw > 1.0)) return;
     half there = SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_point_clamp, uvw, 0).a;
@@ -220,7 +221,7 @@ void KitPassFragment(
     if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
 
-    half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    half4 color = KitLit(inputData, surfaceData, LeafLit() && KitLeafLets > 0.0);
     color.rgb += KitSunShadowMend(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
     [branch] if (LeafLit() && KitLeafLets > 0.0 && LeafSeen(inputData.viewDirectionWS, _MainLightPosition.xyz))
