@@ -46,7 +46,7 @@ Agents, not people. Told nothing; the twelve [pictures](pictures/) in order.
 ## Proved, and not
 
 - **Nothing was seen in Unity.** To look at first: taking the lamp and hanging it; its light in the hand; a friend's lamp from afar; a hitch the first time it is lit; what the torch's longer reach costs.
-- All 68 assemblies compile, and the tests of what was touched pass; the lint ends "no errors". The shaders touched compiled before the last merge of `stack/1224-after` (b16b6d7f0) and not again after it. The whole core was not run.
+- All 68 assemblies compile, and the tests of what was touched pass; the lint ends "no errors". The ground's, the sea's and the sky's shaders compile for Windows and the Mac. `stack/1224-after` is merged in up to b16b6d7f0. The whole core was not run.
 - **Picture 21 was moved** from the black beach into the wood, by a resin tree with a torch, so it is not the same view as the last strangers'. In 8 and 9 the people and the raft are the bench's plain ones.
 - `-a-lamp-with-a-lid` is a second lamp for a hand; the two were not tried together. **Its numbers begin at 70, which are the timber logs' too** (`LidLamps.FirstId`, `Haul.FirstTimber`): not mended here.
 
