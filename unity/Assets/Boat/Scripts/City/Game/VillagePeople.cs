@@ -226,7 +226,7 @@ public class VillagePeople : MonoBehaviour
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
             return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, null, o)));
         }
-        making = Shares ? LowWork.Run(Make) : Task.Run(Make);
+        making = Shares ? LowWork.OutOfSight(Make) : Task.Run(Make);
     }
 
     static Made Packed(bool undrawn, bool wet, Made o)

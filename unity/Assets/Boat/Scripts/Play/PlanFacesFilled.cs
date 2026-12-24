@@ -89,6 +89,7 @@ public static class PlanFacesFilled
         public bool Grown(IslandSeen island) => Of(island).Grown != null;
         public Vector2 GrownHighestAt(IslandSeen island) => Of(island).Grown.HighestAt;
         public float GrownHighest(IslandSeen island) => Of(island).Grown.Highest;
+        public bool WoodsKnown(IslandSeen island) => HomePlanted.WoodsKnown(Of(island));
         public float CapBase(IslandSeen island) => GrownHome.CapBase;
         public Vector2 DockHead(IslandSeen island) => Of(island).DockHead;
         public Vector2 Anchor(IslandSeen island) => Of(island).Anchor;
@@ -117,6 +118,7 @@ public static class PlanFacesFilled
 
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed)
         {
+            if (LowWork.InTheDark && !WoodsKnown(island)) return new List<IslandSeen.Palm>();
             var palms = PalmGroves.Place(Of(island), worldSeed);
             HomePlanted.Thinned(Of(island), palms);
             var seen = new List<IslandSeen.Palm>(palms.Count);

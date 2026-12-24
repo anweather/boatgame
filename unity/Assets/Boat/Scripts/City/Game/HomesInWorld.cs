@@ -167,7 +167,7 @@ public sealed class HomesInWorld : MonoBehaviour
     {
         var land = isle.land;
         isle.makingFrom = GameClock.WorkerSeconds;
-        isle.making = LowWork.Run(() =>
+        isle.making = LowWork.OutOfSight(() =>
         {
             var all = new List<SmallPlace>();
             foreach (var laid in land.places) all.Add(new SmallPlace(laid.home.name, laid.Plan(), land.HeightHere, IslandHomePlaces.SightMost(laid.home.kind)));

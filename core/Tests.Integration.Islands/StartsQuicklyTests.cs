@@ -36,7 +36,7 @@ public class StartsQuicklyTests
     public void AsItWas()
     {
         WorkKept.CodeFrom(null);
-        RockKept.Folder = null;
+        RockKept.Folder = RockKept.Shipped = null;
         BrokenCliffsStep.On = false;
         BrokenCliffsStep.Folder = null;
         CliffsHanded.AnsweredBy(null);
@@ -127,6 +127,11 @@ public class StartsQuicklyTests
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);
         Assert.AreEqual(Rock, PrintOf(second), "read from its files");
+        RockKept.Folder = folder + "-new";
+        RockKept.Shipped = folder;
+        Assert.IsTrue(Raised(plan).Of<BrokenCliffsStep.Made>().read, "read from the files that came with the game");
+        Assert.IsFalse(Directory.Exists(RockKept.Folder));
+        (RockKept.Folder, RockKept.Shipped) = (folder, null);
         foreach (string file in files) File.WriteAllBytes(file, File.ReadAllBytes(file).Take(5000).ToArray());
         var third = Raised(plan);
         Assert.IsFalse(third.Of<BrokenCliffsStep.Made>().read);
