@@ -19,6 +19,27 @@ Boat.exe -all-new -aboard -start-hour 9
   `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
 
+## The story, chapter by chapter: begin here
+
+A program played it all by its rules (`docs/design/studies/the-whole-voyage.md`); nobody has seen it played. `Boat.exe -all-new` without `-aboard`, then the
+Debug page, top to bottom: one row a chapter, some twenty minutes in all. Note for each: does it begin, does it look like what is said, does the next one follow.
+
+| Chapter | The Debug page's row (or the start) | Its switch | Look at first |
+|---|---|---|---|
+| 1 The morning on the beach | a new game, no row | `-cay-made` | you wake on your back; the raft can be built and sails |
+| 2 The village and its asks | "Go to the village" | `-home-village-made`, `-trade`, `-people`, `-talk` | the tokens on the board; after two jobs somebody says where ships are built (`They build ships at ...`) |
+| 3 A shore somebody knows | "Go to the village" first (a shore is told as you come near), then "Sail to what lies half way: ..." | `-somebody-knows` | the thing ahead of the bow, 600 m off, on the sea and not in it or over it |
+| 4 The ship on the slip | sail in to the city in the log's line `BOOK the ship's yard`, then "Pay for her keel at ...'s yard" five times | `-ship-made` | each piece on the slip; by hand once: lay coins at the bench, and once more with too few after the village gave |
+| 5 The song in pieces | "The old song: line ... of 4 comes home", once a line | `-song-in-pieces` | the singer lives in the village at once; the fire that evening sings what is known and stops |
+| 6 The Evening Door | "Sail to the Evening Door" | `-evening-door-rock` | the arch open ahead; nobody lives there |
+| 7 The great storm | "The great storm: strikes in 5 minutes", then "The great storm: the morning after" | `-storm-over-home` | each household goes up from where it stands and in file, nobody leaps; the singers go too; no token hangs on a board from then on |
+| 8 Everybody aboard | "The village on the beach, the ship at her pier", then "Everybody aboard the ship" | `-everybody-aboard` | after the storm by itself they WALK down from the hill to the beach; nobody in two places |
+| 9 They land | "Everybody aboard, off the new home" | `-everybody-aboard` | the fire first, the old one on a back; her yards are bare after her sails go ashore |
+| 10 The new home | "The new home, day 0" to "day 40" | `-new-home` | the palm-leaf roofs under her sails; Moralik and Kas carry a sail to the water's edge, a hand takes it, and only then has her yard one again (a halyard refuses before); the board hangs here and takes a job |
+
+Known to be missing: the sail is not carried out to the ship by anybody you can see, a hand on it at the water's edge puts it on her yard. In world 2 the way up home's hill
+has a step of 3.7 m: look whether they climb it or jump.
+
 ## First, what the last joins changed
 
 Nobody has seen these in Unity; the rest of the round comes after them.
@@ -29,7 +50,7 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
 5. A keel paid for on the Debug page at the city the log names, with `-trade` on; the friend sees it; save, load.
 6. The white grid's hamlet (world 8) and the cliff's farmstead (world 4): new places since the islands grew.
-7. A save made by develop's Boat, loaded in this one, then saved: the log has no refusal, the raft and the chart are where they were. The save is version 39 now, so the old Boat refuses the new one and says so. Not a save from develop at 7b213f84b or later: that is a 39 too, with other numbers for the same fields.
+7. A save made by develop's Boat, loaded in this one, then saved: the log has no refusal, the raft and the chart are where they were. The save is version 44 now, so the old Boat refuses the new one and says so.
 8. A new game with no switch: one home island, one `ISLAND RAISED` for it; the first step, the dock and the village's flat stones (the Mac's small batch, below).
 9. A great storm coming in from 30 to 12 km, then the sea from the Evening Door's height in a fresh wind (`-all-looks`; "Sail to the Evening Door" on the Debug page): no hitch as it goes over, no jump between 9 and 20 m up.
 10. Under home's reef (`-all-looks`): light beneath the plates, and no shimmer in the skin as one swims; then the frame's time with no switch again.

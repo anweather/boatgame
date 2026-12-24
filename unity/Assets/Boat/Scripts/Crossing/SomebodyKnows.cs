@@ -6,6 +6,8 @@ using UnityEngine;
 public sealed class SomebodyKnows : MonoBehaviour
 {
     public const float LooksEvery = 1f, SendsEvery = 10f, Lands = 700f, Meets = 130f, WhaleMeets = 1500f, HomeWithin = 90f, RaftReach = 25f, ShipReach = 60f, SeesFrom = 12000f;
+    public const int HalfWayRows = 155;
+    public const float ShortOf = 600f;
     public const string RumasCanoe = "That is Ruma's. See the knot.";
 
     public static SomebodyKnows Instance { get; private set; }
@@ -38,6 +40,27 @@ public sealed class SomebodyKnows : MonoBehaviour
         go.AddComponent<HalfWayShown>();
         go.AddComponent<SeatsAtViews>();
         Debug.Log("SHORES somebody always knows one, and something lies half way");
+        MenuRows.Place(HalfWayRows, true, add =>
+        {
+            if (Instance == null || Castaway.Instance == null || !Castaway.Instance.CanSkip || Instance.NextThing() is not { } thing) return;
+            add($"Sail to what lies half way: {HalfWay.Things[thing.thing]}", () => Instance.SailTo(thing));
+        });
+    }
+
+    ThingMet NextThing()
+    {
+        if (Isles == null) return null;
+        foreach (var m in book.Things)
+            if (m.stage == ThingMet.Lies) return m;
+        return null;
+    }
+
+    void SailTo(ThingMet thing)
+    {
+        var from = Isles.Of(thing.from)?.centre ?? World.HomeCentre;
+        var way = World.Offset(from, thing.at).normalized;
+        var start = World.InScene(World.Wrap(thing.at - way * ShortOf));
+        Castaway.Instance.SkipTo(new Vector3(start.x, 0.2f, start.y), Quaternion.LookRotation(new Vector3(way.x, 0f, way.y), Vector3.up), true);
     }
 
     void Awake()

@@ -15,9 +15,14 @@ the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `Sma
 `HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
-The great storm over home (S10, behind `-storm-over-home`): `HomeStorm` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
+The great storm over home (S10, behind `-storm-over-home`): `StormOverHome` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
 people from hauling the canoes to the evening after, `HomeStormInPlay` the one that joins them to the game (the hooks in `RuinKept`, the Debug rows, the text sent), `HomeStormShown` the
-houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Integration.Islands/`); `docs/design/studies/after-the-storm/README.md`.
+houses in three states. The singers who live at home sit out the storm with the others (`HomeStormLife.Guest`), each household goes up from where it stands and in file (`Behind`), and no game is begun that evening (`NoGame`). `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Integration.Islands/`); `docs/design/studies/after-the-storm/README.md`.
+
+**What the whole voyage needed** (`core/Islands/Voyage/`, the story played from its first morning to its last lamp; `docs/design/studies/the-whole-voyage.md`;
+`dotnet run --project core/Islands -c Release -- voyage <world> <players> [slow]`, `TheWholeVoyageTests`): `YardTold`, who at home says where ships are built (after two jobs, until her keel is
+paid); `BoardStands`, where home's board is: at the village, nowhere while it lies in ruin and its people are away (`CrewAsks.still`), at the new home once that stands; the village walks
+down from the hill to the beach (`PeopleCarried.GoDown`, `AshoreWay.Down`) and is never put there; and the ship's sails go back aboard from the new home (`RisingDeeds.TakeBack`, `NewHomeInPlay.HandOnASail`): until then her yards are bare.
 
 - **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,
   `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`, `People`; no package (its `.asmdef`, held to
@@ -96,6 +101,7 @@ houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Inte
 
 ## The old song kept by people (behind `-song-in-pieces`, in `-all-new`)
 
+The Debug page: "The old song: line N of 4 comes home", the next line not known yet, its singer living at home at once.
 `docs/design/studies/song-kept-by-people.md` says what it is and shows it. `SongInPlay` finds the five cities on a worker, looks at the
 crew, lets `SongKeeping` (Goals) decide on the deciding machine and tells the rest. `VillageSings` and `FireSung` are the home
 village's people at the fire; `SingersShown` and `SingersAlive` the singers on a quay, by the gangway, aboard and at home;

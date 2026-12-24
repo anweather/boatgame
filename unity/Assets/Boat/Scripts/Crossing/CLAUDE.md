@@ -33,3 +33,4 @@
 - Everything is in the world's metres in the book and in the scene's on the screen (`World.InScene`, `World.Near`).
 - The wreck has no bank under it: the sea's bed there is as deep as anywhere, and past the hull there is only blue.
 - A canoe in tow does not slow its boat: it follows on a line each machine works out for itself.
+- The Debug page: "Sail to what lies half way: ..." puts the raft 600 m short of the next thing not met yet; the row is there once a shore has been told (home tells one as a crew comes near).
