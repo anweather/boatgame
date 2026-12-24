@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Body } from './page/body.js';
-import { Lasts, Lift, Rise, Top, turnsTo } from './page/peak.js';
+import { GreyKept, Lasts, Lift, Rise, Top, turnsTo } from './page/peak.js';
 import { movesOf } from './page/town.js';
 import { bodyIn, townOf } from './route.mjs';
 
@@ -83,4 +83,10 @@ test('one looks out on the way up, and is turned to the keeper only in the last 
   assert.equal(turnsTo(Lasts), 0);
   assert.equal(turnsTo(8), 0);
   assert.equal(turnsTo(1), 1);
+});
+
+test('under the great clouds the grey is half as long, and still grey where it begins', { skip }, () => {
+  const body = bodyIn(town), lift = new Lift(peak);
+  lift.step(0.05, body, [0, 0], true);
+  assert.ok(lift.left <= Lasts - GreyKept && peak.basketAt[1] - lift.down < -156 - 80);
 });
