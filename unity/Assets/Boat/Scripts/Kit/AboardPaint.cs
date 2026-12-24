@@ -43,7 +43,7 @@ public static class AboardPaint
         return new KitPainting(name, 512, 128, At, KitPainting.MetredTo);
     }
 
-    public static KitPainting Wood(string name, string body, string dark, string pale, float bleached, string like = null, float share = 1f)
+    public static KitPainting Wood(string name, string body, string dark, string pale, float bleached, float cracked, string like = null, float share = 1f)
     {
         var tones = new Lazy<Color[]>(() => new[] { Of(body), Of(dark), Of(pale) });
         Color Side(float u, float up)
@@ -52,15 +52,15 @@ public static class AboardPaint
             float swirl = 0.012f * (Weave(u, up, 6, 9, 9870) - 0.5f), x = u + swirl;
             float fine = Weave(x, up, 260, 26, 9871), grain = Weave(x, up, 96, 9, 9872), broad = Weave(x, up, 17, 5, 9873), patch = Weave(x, up, 5, 8, 9874);
             var c = Color.Lerp(t[0], t[2], bleached * Ease(0.35f, 0.8f, 0.6f * patch + 0.4f * broad));
-            c = Color.Lerp(c, t[1], 0.5f * Ease(0.6f, 0.9f, broad));
-            c = Times(c, 0.66f + 0.3f * grain + 0.34f * fine + 0.12f * broad);
+            c = Color.Lerp(c, t[1], 0.32f * Ease(0.6f, 0.95f, broad));
+            c = Times(c, 0.74f + 0.2f * grain + 0.28f * fine + 0.12f * broad);
             const int columns = 30, rows = 5;
             float across = Mathf.Repeat(x, 1f) * columns;
             int column = Mathf.Min((int)across, columns - 1);
             for (int row = 0; row < rows; row++)
             {
                 int key = column * rows + row;
-                if (U(key, 1, 9875) > 0.42f) continue;
+                if (U(key, 1, 9875) > cracked) continue;
                 float middle = (row + 0.2f + 0.6f * U(key, 2, 9875)) / rows, half = (0.25f + 0.75f * U(key, 3, 9875)) * 0.5f / rows, down = Mathf.Abs(up - middle) / half;
                 if (down >= 1f) continue;
                 float line = 0.5f + 0.24f * (U(key, 4, 9875) - 0.5f) + 0.2f * (Weave(u, up, 12, 40, 9876) - 0.5f), wide = 0.13f * Mathf.Sqrt(1f - down);

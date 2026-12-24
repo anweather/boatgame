@@ -29,9 +29,9 @@ public sealed class ShipWright
 
     public static Vector2 Uv(string look, int key, float along, float across)
     {
+        if (look is CityLooks.DeckWood or CityLooks.DeckWoodTrod) return AboardPaint.OnWood(0f, 0f, along - 5f * Mathf.Floor(along / 5f), 5f, 0) + new Vector2(U(key, 71) + 0.19f * across, 0f);
         int strips = StripsOf(look);
         if (strips > 0) return new Vector2(along / LengthOf(look) + U(key, 71), (PartsMesh.StripOf(key, strips) + 0.5f + (across - 0.5f) * KitPalette.StripFill) / strips);
-        if (look is CityLooks.DeckWood or CityLooks.DeckWoodTrod) return AboardPaint.OnWood(0f, 0f, along - 5f * Mathf.Floor(along / 5f), 5f, 0) + new Vector2(U(key, 71) + 0.19f * across, 0f);
         return Grained(look) ? new Vector2(along * 0.7f + U(key, 71), across * 0.35f + U(key, 72)) : Vector2.one * 0.5f;
     }
 
@@ -158,7 +158,7 @@ public sealed class ShipWright
     {
         var gone = new float[path.Count];
         for (int i = 1; i < path.Count; i++) gone[i] = gone[i - 1] + (path[i] - path[i - 1]).magnitude;
-        g.painted = (i, j) => round > 0.08f ? AboardPaint.OnLine(6f * Mathf.PI * i / sides, gone[Mathf.Min(j, gone.Length - 1)], round * 0.7f) : AboardPaint.OnLine(2f * Mathf.PI * i / sides, gone[Mathf.Min(j, gone.Length - 1)], round * 2f);
+        g.painted = (i, j) => round > 0.05f ? AboardPaint.OnLine(10f * Mathf.PI * i / sides, gone[Mathf.Min(j, gone.Length - 1)], round * 0.4f) : AboardPaint.OnLine(2f * Mathf.PI * i / sides, gone[Mathf.Min(j, gone.Length - 1)], round * 2f);
         g.Tube(path, _ => round, sides, (_, _) => CityLooks.LaidLine, null, capped);
         g.painted = null;
     }
@@ -239,7 +239,7 @@ public sealed class ShipWright
     public void Coil(Vector3 at, float round, int turns, float thick = 0.07f)
     {
         float high = thick * (0.8f * turns + 0.2f), inner = round - thick * 1.1f;
-        const int parts = 11;
+        const int parts = 10;
         g.painted = (i, j) => AboardPaint.OnLine(Mathf.PI * (j <= turns * 2 ? j : 2 * j), round * 2f * Mathf.PI * i / parts, thick);
         g.Sheet(parts, turns * 2 + 2, (i, j) =>
         {
@@ -248,6 +248,9 @@ public sealed class ShipWright
             return at + new Vector3(Mathf.Cos(a) * q, y, Mathf.Sin(a) * q);
         }, (_, _) => CityLooks.LaidLine, true);
         g.painted = null;
+        float loose = 6.28f * U(Mathf.RoundToInt(at.z * 31f), 59);
+        Vector3 Out(float a, float q, float y) => at + new Vector3(Mathf.Cos(a) * q, y, Mathf.Sin(a) * q);
+        Hawser(new[] { Out(loose, round, high), Out(loose + 0.5f, round + thick * 1.2f, thick * 0.5f), Out(loose + 0.75f, round * 1.75f, thick * 0.5f) }, thick * 0.5f, 4, false);
     }
 
     public void Cask(Vector3 foot, float high, float round, bool lying, float turn, string look, string filled = null)

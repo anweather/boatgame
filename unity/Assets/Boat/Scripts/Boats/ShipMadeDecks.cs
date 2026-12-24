@@ -59,10 +59,12 @@ public static class ShipMadeDecks
         if (grating is { } open) holes.Add(open);
         const float pitch = ShipParts.BoardPitch;
         int lanes = 18;
+        float narrowest = float.MaxValue;
+        for (float z = from; z <= to; z += 0.25f) narrowest = Mathf.Min(narrowest, f.HalfAt(z) - 0.02f);
         for (int lane = -lanes; lane < lanes; lane++)
         {
             float x0 = lane * pitch + 0.006f, x1 = (lane + 1) * pitch - 0.006f, inner = Mathf.Min(Mathf.Abs(x0), Mathf.Abs(x1));
-            float joint = f.deck == ShipPlan.Deck.Main ? 1.5f : 1.2f, plank = 3f * joint, butt = plank * ShipWright.U(lane + 40, 51), start = Mathf.Floor((from - butt) / joint) * joint + butt;
+            float third = f.deck == ShipPlan.Deck.Main ? 1.5f : 1.2f, plank = 3f * third, joint = Mathf.Max(Mathf.Abs(x0), Mathf.Abs(x1)) < narrowest ? plank : third, butt = plank * ShipWright.U(lane + 40, 51), start = Mathf.Floor((from - butt) / joint) * joint + butt;
             for (float a = start; a < to; a += joint)
             {
                 float z0 = Mathf.Max(a, from), z1 = Mathf.Min(a + joint, to);

@@ -88,7 +88,24 @@ public sealed class KitPainting
         }
     }
 
+    Color[] ready;
+
+    public void Ahead()
+    {
+        lock (at) ready ??= Painted();
+    }
+
     public Color[] Pixels()
+    {
+        lock (at)
+        {
+            var pixels = ready ?? Painted();
+            ready = null;
+            return pixels;
+        }
+    }
+
+    Color[] Painted()
     {
         var pixels = new Color[width * height];
         System.Threading.Tasks.Parallel.For(0, height, y =>
@@ -181,9 +198,9 @@ public static class KitPaintings
         { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
         { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
         { CityLooks.LaidLine, AboardPaint.Line("laid-line") },
-        { CityLooks.RaftLog, AboardPaint.Wood("raft-log", CityLooks.Log, CityLooks.OldLog, CityLooks.GreyLog, 0.5f) },
-        { CityLooks.RaftLogWet, AboardPaint.Wood("raft-log-wet", CityLooks.OldLog, CityLooks.WetLog, CityLooks.Log, 0.3f, CityLooks.WetLog) },
-        { CityLooks.RaftPole, AboardPaint.Wood("raft-pole", CityLooks.Pole, CityLooks.OldLog, CityLooks.GreyLog, 0.45f, CityLooks.Pole, 0.92f) },
+        { CityLooks.RaftLog, AboardPaint.Wood("raft-log", CityLooks.Log, CityLooks.OldLog, CityLooks.GreyLog, 0.5f, 0.4f) },
+        { CityLooks.RaftLogWet, AboardPaint.Wood("raft-log-wet", CityLooks.OldLog, CityLooks.WetLog, CityLooks.Log, 0.3f, 0.4f, CityLooks.WetLog) },
+        { CityLooks.RaftPole, AboardPaint.Wood("raft-pole", CityLooks.Pole, CityLooks.OldLog, CityLooks.GreyLog, 0.45f, 0.14f, CityLooks.Pole, 0.92f) },
         { CityLooks.RoofLeaf, AboardPaint.Leaves("roof-leaf") },
         { CityLooks.SplitFish, AboardPaint.Fish("split-fish") },
         { CityLooks.RaftMat, AboardPaint.Mat("raft-mat", 0f) },
@@ -191,8 +208,8 @@ public static class KitPaintings
         { CityLooks.ThrownClay, AboardPaint.Thrown("thrown-clay") },
         { CityLooks.SackCloth, AboardPaint.Sack("sack-cloth") },
         { CityLooks.WaterCask, AboardPaint.Cask("water-cask") },
-        { CityLooks.DeckWood, AboardPaint.Wood("deck-wood", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.55f, CityLooks.ShipBoard) },
-        { CityLooks.DeckWoodTrod, AboardPaint.Wood("deck-wood-trod", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.35f, CityLooks.ShipTrodden, 0.72f) },
+        { CityLooks.DeckWood, AboardPaint.Wood("deck-wood", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.55f, 0.22f, CityLooks.ShipBoard) },
+        { CityLooks.DeckWoodTrod, AboardPaint.Wood("deck-wood-trod", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.35f, 0.16f, CityLooks.ShipTrodden, 0.72f) },
         { CityLooks.QuayStone, RockPaint.DarkBlocks("quay-stone") },
         { CityLooks.WreckPlank, WreckPaint.Planks("wreck-planks") },
         { CityLooks.DeadCoral, WreckPaint.Coral("dead-coral") },
@@ -225,6 +242,23 @@ public static class KitPaintings
     }
 
     public static IEnumerable<string> Looks => byLook.Keys;
+
+    static readonly HashSet<string> aboard = new() { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
+
+    public static bool OnlyAboard(string look) => aboard.Contains(look);
+
+    static readonly HashSet<string> painted = new();
+
+    public static void Ahead(IEnumerable<string> looks)
+    {
+        foreach (string look in looks)
+        {
+            if (!OnlyAboard(look) || Of(look) is not { } painting) continue;
+            lock (painted)
+                if (!painted.Add(look)) continue;
+            painting.Ahead();
+        }
+    }
 
     public static int Draws(IEnumerable<KitMesh.Skin> skins, bool near)
     {
