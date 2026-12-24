@@ -10,7 +10,7 @@ import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 
 const usage = `node tools/make/build.mjs [--single-looks]     (here: ${here.menu}, into ${here.folder})
-    --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws a look left out by the shader of them all, with that look at nought`;
+    --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 const single = process.argv.includes('--single-looks');
 onExit('build.mjs', 'build');
@@ -30,7 +30,7 @@ try {
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
-  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none or all' };
+  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none, all or mixed' };
   clearStamp(here.folder);
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);

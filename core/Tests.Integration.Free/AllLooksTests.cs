@@ -144,7 +144,8 @@ public class AllLooksTests
         Assert.That(SkyLooks.NeedSingleLooks, Does.Not.Contain(sky), said);
         Assert.That(SeaLooks.NeedSingleLooks, Does.Not.Contain(sea), said);
         bool any = args.Contains("-cirrus-combed") || WithShaders.Take(7).Any(look => AllLooks.Strength(args, look) > 0f);
-        if (any) Assert.That(sky, Is.EqualTo(SkyLooks.All), said);
+        if (any) Assert.That(sky, Is.AnyOf(SkyLooks.All, SkyLooks.Mixed), said);
+        if (AllLooks.Strength(args, CloudFluff.Flag) < 1f || args.Contains("-cirrus-combed")) Assert.That(sky, Is.Not.EqualTo(SkyLooks.All), said);
         if (new[] { SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, MoonSilver.Flag }.Any(look => AllLooks.Strength(args, look) > 0f)) Assert.That(sea, Is.EqualTo(SeaLooks.All), said);
     }
 
@@ -176,7 +177,7 @@ public class AllLooksTests
         }
         Assert.That(DrawnInABuild(Before), Is.EqualTo((SkyLooks.None, SeaLooks.None)));
         Assert.That(DrawnInABuild(Plain), Is.EqualTo((SkyLooks.All, SeaLooks.All)));
-        Assert.That(DrawnInABuild(Before.Append("-slow-sun").ToArray()), Is.EqualTo((SkyLooks.All, SeaLooks.All)));
+        Assert.That(DrawnInABuild(Before.Append("-slow-sun").ToArray()), Is.EqualTo((SkyLooks.Mixed, SeaLooks.All)));
     }
 
     [Test]
@@ -185,9 +186,8 @@ public class AllLooksTests
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.None), Is.Null);
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.All, SkyLooks.All), Is.Null);
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, true)), Is.Null);
-        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, false)), Does.StartWith("LOOKS drawn by SKY_ALL").And.Contain("SKY_LOW_SUN").And.Contain("--single-looks"));
-        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.For(SkyLooks.None, true, false)), Does.Contain("steady dusk").And.Not.Contain("-cirrus-combed"));
-        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.Mixed, SkyLooks.For(SkyLooks.Mixed, true, false), true), Does.Contain("-cirrus-combed is not drawn"));
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, false)), Does.StartWith("LOOKS drawn by SKY_MIXED").And.Contain("SKY_LOW_SUN").And.Contain("--single-looks"));
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.For(SkyLooks.None, true, false)), Does.Contain("steady dusk")));
     }
 
     [Test]
