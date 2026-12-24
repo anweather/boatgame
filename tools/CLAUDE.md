@@ -422,6 +422,7 @@ shows what changed.
   the `from` and `times` runs too); and so does line 9 saying "the mast held" (the first trip's gust did not break it, B398).
 - `check/tour.mjs quick times <x>`: the whole game x times as fast a frame
   (`Builds/tour-times.txt`).
+- **A tool that starts the build says which game it wants (D66):** `startGame(playing(oldGame, [...]))` for the game of before (`-nothing-new`: whatever compares), `playing(normalGame, ...)` for everybody's (`-all-new`); `lib/machine.mjs` refuses a start without a word. `--game -all-new` or `BOAT_GAME_ARGS=-all-new` turns the word round for any of them.
 - `BOAT_GAME_ARGS` adds its words to every copy of the build a tool starts (`lib/machine.mjs` `startGame`): `BOAT_GAME_ARGS=-home-village-made node tools/check/guards.mjs arrive` runs a build guard on the village as made, for a before and after.
 - `TOUR_ARGS` passes more to the game. `TILT` lines in `Builds/tour.log` say
   when and how each new worst tilt came.

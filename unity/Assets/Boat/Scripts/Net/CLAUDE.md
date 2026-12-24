@@ -56,7 +56,7 @@ GameObjects, one player hosting.
 - **One world for two friends** (`NetVersion`, `../World/SameWorld.cs`): a joiner sends its version and, when it has any, the switches that make its world;
   the host refuses another version first, then another world, with one sentence saying what differs, how to start the same, and (after a mark the menu cuts off)
   the switches themselves. The Play together page then has "Start again like your friend's" (`IPlayTogether.StartsLike`, `PauseMenu.StartLike`): the game saves, starts again with the
-  host's world and its own picture, and joins by the same code. **Why a running game cannot take the host's:** the home island is begun before the scene is there
+  host's world and its own picture (`-nothing-new` and the host's parts by name, D66), and joins by the same code. **Why a running game cannot take the host's:** the home island is begun before the scene is there
   and the switches are read once, as each class wakes. Only the names in `SameWorld.Same` are ever taken from a host. The refusal must stay under Netcode's 1,296 bytes, two a letter
   (`SameWorld.MostSaid`). The host's made islands and pace need no refusal: they are followed. A reason Netcode writes itself (`[Disconnect Event]...`) is never shown.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;

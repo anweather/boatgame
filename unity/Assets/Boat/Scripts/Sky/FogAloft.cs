@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// How high a fog lies, for the sky over the line (-fog-drifts, off by default): the same air that hides an island hides the low sky behind it, as if it lay Deep metres thick over the sea, so the sky pales most at the line and by less the higher one looks, in a thin fog until some 20 degrees up, in a thick one overhead; and the colour of the sky a little over the line beside the line's own, which is what a hidden island takes (Air.hlsl's HazeBehind). Handed to every shader as _AirAloft.
+// How high a fog lies, for the sky over the line (-fog-drifts): the same air that hides an island hides the low sky behind it, as if it lay Deep metres thick over the sea, so the sky pales most at the line and by less the higher one looks, in a thin fog until some 20 degrees up, in a thick one overhead; and the colour of the sky a little over the line beside the line's own, which is what a hidden island takes (Air.hlsl's HazeBehind). Handed to every shader as _AirAloft.
 public static class FogAloft
 {
     public const float Deep = 167f, Most = 0.8f, Up = 0.15f, Least = 0.02f;

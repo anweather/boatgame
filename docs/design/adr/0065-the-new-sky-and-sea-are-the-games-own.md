@@ -1,7 +1,7 @@
 # D65. The new sky and sea are the game's own, with light clouds on weaker machines (2026-12-23)
 
 **Status:** Accepted (the user, 2026-12-23, asked "Should the new sky and sea be on for everyone from the next version, with
-the lighter clouds on weaker machines?": "Yea do that").
+the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 turned on the same evening: the combed high clouds drawn anew, the beach, the slow sun and every other new part.
 
 - **Decision:**
   - **Fifteen looks of the sky and the sea are drawn with no switch,** each at the strength it was judged at on its sheet

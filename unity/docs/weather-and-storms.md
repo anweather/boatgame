@@ -259,7 +259,7 @@ higher one, so no other setting moves).
   up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
   save` checks the breezes' settings and the breeze at the dock through a save.
 
-## The wind shadow (`WindShadow`, #1183, off by default: `-wind-shadow`)
+## The wind shadow (`WindShadow`, #1183, on since D66: `-wind-shadow`)
 
 - What a hill does to the wind, as plain sums of the islands' plan, the wind's way and the clock: nothing is kept. Every
   island with a hill over 8 m casts one (whole from 20 m); atolls and cays none. Distances are in heights from its top.

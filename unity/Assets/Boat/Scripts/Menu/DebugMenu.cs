@@ -68,7 +68,7 @@ public static class DebugMenu
         return rows;
     }
 
-    public static string MadeIslandsRow => "Generated islands: " + (Settings.MadeIslandsKept ? "on" : "off") + " from the next start (now " + (IslandPlan.Source != null ? "on" : "off") + ")";
+    public static string MadeIslandsRow => CommandLine.Has(SameWorld.MadeIslands) ? "Generated islands: on (" + AllNew.Without + " " + SameWorld.MadeIslands.Substring(1) + " starts without them)" : "Generated islands: " + (Settings.MadeIslandsKept ? "on" : "off") + " from the next start (now " + (IslandPlan.Source != null ? "on" : "off") + ")";
 
     public static void MadeIslandsToggled() => Settings.MadeIslandsKept = !Settings.MadeIslandsKept;
 

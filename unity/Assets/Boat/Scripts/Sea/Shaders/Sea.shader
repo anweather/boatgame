@@ -538,6 +538,7 @@ Shader "Boat/Sea"
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
                 [branch] if (blue > 0.0)
                 {
+                    BlueShut = BlueShutUnder(SampleSH(half3(0, 1, 0)), light.direction.y);
                     float stirred = saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6);
                     half3 water = BlueWater(blueLight, light.direction.y, into, stirred, max(_StormMurk, over.y * 1.5), sunward);
                     color = lerp(color, lerp(BlueOverSand, 1.0, blueOpen / blue) * water, max(blueOpen, blue * BlueShoalKept));

@@ -1,4 +1,4 @@
-// The looks of the sky and the sea, the game's own since D65 (the user, 2026-12-23): each is drawn at the strength it was judged at with no switch asked for. -not all-looks gives the sky and the sea of before, for the tools and for a machine that chokes; -not and a look's name leaves that one out, and a look given its own switch and number has that strength (-cloud-fluff 0.5). A player's build holds the shaders for none of the looks, for all of them and for any other mix (SkyLooks and SeaLooks NeedSingleLooks say what it leaves out); the shader of one look alone, cheaper, is only in the Editor and in a build made for it (node tools/make/build.mjs --single-looks, BOAT_SINGLE_LOOKS), and DrawnByTheMix says for the log when that is missed. -clouds-light is no look: it is how a weaker machine draws them, and changes no shader. -cirrus-combed is not one of these: it is off until it is made again.
+// The looks of the sky and the sea, the game's own since D65 (the user, 2026-12-23): each is drawn at the strength it was judged at with no switch asked for. -not all-looks gives the sky and the sea of before, for the tools and for a machine that chokes; -not and a look's name leaves that one out, and a look given its own switch and number has that strength (-cloud-fluff 0.5). A player's build holds the shaders for none of the looks, for all of them and for any other mix (SkyLooks and SeaLooks NeedSingleLooks say what it leaves out); the shader of one look alone, cheaper, is only in the Editor and in a build made for it (node tools/make/build.mjs --single-looks, BOAT_SINGLE_LOOKS), and DrawnByTheMix says for the log when that is missed. -clouds-light is no look: it is how a weaker machine draws them, and changes no shader.
 public static class AllLooks
 {
     public const string Flag = "-all-looks";
@@ -11,7 +11,7 @@ public static class AllLooks
 
     public static readonly string[] Every =
     {
-        "-cloud-fluff", "-cloud-gold", "-cloud-rim", "-cloud-sea", "-sunset-blue", "-afterglow", "-moon-silver", "-fog-drifts", "-shade-kept", "-evening-light", "-leaf-light", "-sea-blue", "-foam-torn", "-sea-glow", "-under-clear",
+        "-cloud-fluff", "-cloud-gold", "-cloud-rim", "-cloud-sea", "-sunset-blue", "-afterglow", "-moon-silver", "-fog-drifts", "-shade-kept", "-evening-light", "-leaf-light", "-sea-blue", "-foam-torn", "-sea-glow", "-under-clear", "-cirrus-combed",
     };
 
     public static float Strength(string[] args, string look, float off = 0f, float judged = 1f, float most = float.MaxValue)

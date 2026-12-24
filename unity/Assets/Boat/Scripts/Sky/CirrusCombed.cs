@@ -1,9 +1,9 @@
-// The cirrus combed by the wind aloft (experiment #1491, off by default and not among the looks the game has on, D65: seen in play its wisps are shuttlecocks, and they are being made again; -cirrus-combed turns it on): mares' tails of very different sizes in loose groups with open sky between, all swept the same way, more of them as the cover thickens ahead of a front, and a held sky's cirrus (a view's cirrus=) shown as held. Their shapes (CirrusWisps) are drawn off the main thread the first time the switch is on, which takes under a second; until then the old sheet shows. SkyCommon.hlsl CombedCirrus lays them across the sky.
+// The cirrus combed by the wind aloft (#1491, drawn anew in #1518, one of the game's own looks since D66; -not cirrus-combed leaves it out): fine curved threads of ice in loose bands high over the weather, none on a fair day, more of them through the day before a front till they are a veil, and a held sky's cirrus (a view's cirrus=) shown as held. Their threads (CirrusWisps) are drawn off the main thread as the game starts (CirrusWispsShown); until then the old sheet shows. CombedCirrus.hlsl lays them across the sky.
 public static class CirrusCombed
 {
     public const string Flag = "-cirrus-combed";
 
     public static bool On = Strength(CommandLine.Given) > 0f;
 
-    public static float Strength(string[] args) => CommandLine.Strength(args, Flag, 0f, most: 1f);
+    public static float Strength(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 }

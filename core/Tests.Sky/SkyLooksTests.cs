@@ -60,7 +60,7 @@ public class SkyLooksTests
     {
         Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Heaps));
         Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, false, 1f, 1f, 1f), Is.EqualTo(SkyLooks.All), "what the game draws by itself");
-        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.Mixed), "the combed cirrus is off for everybody, so All has not a line of it");
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.All), "the combed cirrus among them (D66)");
         Assert.That(SkyLooks.Drawn(1f, 0f, 0f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.All));
     }
 
