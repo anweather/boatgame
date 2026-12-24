@@ -219,6 +219,7 @@ public static class CommandLine
         new("-no-ambient", "measure", "off"),
         new("-no-boat-standins", "boats", "off"),
         new("-no-cities", "city", "off"),
+        new("-no-cliff-birds", "land", "off"),
         new("-no-cliffs", "land", "off"),
         new("-no-falls", "land", "off"),
         new("-no-fire-shadows", "sky", "off"),

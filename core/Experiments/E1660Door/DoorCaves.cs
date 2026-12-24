@@ -35,13 +35,13 @@ public sealed class DoorCaves
                 var way = new Vector2(n.x, n.z).normalized;
                 if (Mathf.Abs(n.y) > 0.45f || field.big.Height(p.x + 9f * way.x, p.z + 9f * way.y) > -0.8f || field.Old(p - new Vector3(way.x, 0f, way.y) * 20f) > -13f) continue;
                 int key = (j + 200) * 500 + i;
-                may.Add((Seeded.Unit(DoorBake.Seed, 17300, key), new Vector2(p.x, p.z) - way * f, -way, key));
+                may.Add((Seeded.Unit(DoorBake.Seed, 17300, key) - DoorBig.SoftAtTheSea(new Vector2(p.x, p.z)), new Vector2(p.x, p.z) - way * f, -way, key));
             }
         foreach (var (_, at, into, key) in may.OrderBy(m => m.turn).ThenBy(m => m.key))
         {
             if (all.Any(c => (c.at - at).magnitude < Apart)) continue;
             float U(int what) => Seeded.Unit(DoorBake.Seed, 17301 + what, key);
-            float big = U(0) * U(1);
+            float soft = DoorBig.SoftAtTheSea(at), big = Mathf.Max(U(0) * U(1), soft * (0.25f + 0.4f * U(1)));
             all.Add(new Cave(at, into, 2.6f + 6.4f * big + 0.8f * U(2), 8f + 22f * big + 3f * U(3), 5f + (Deepest - 5f) * Mathf.Sqrt(U(4)), 0.5f * (U(5) - 0.5f)));
         }
     }

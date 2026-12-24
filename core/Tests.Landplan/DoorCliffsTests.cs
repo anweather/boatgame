@@ -86,7 +86,10 @@ public sealed class DoorCliffsTests
                 left++;
                 float x = (i + 0.5f) * step - Half, z = (j + 0.5f) * step - Half;
                 for (int c = 0; c < 4; c++)
-                    if (!door.Rocky(x + (c % 2 - 0.5f) * 0.53f * step, z + (c / 2 - 0.5f) * 0.47f * step)) bare++;
+                {
+                    float u = x + (c % 2 - 0.5f) * 0.53f * step, v = z + (c / 2 - 0.5f) * 0.47f * step;
+                    if (door.FlapLeftOut(i, j) ? !door.RockAt(u, v) : !door.Rocky(u, v)) bare++;
+                }
             }
         TestContext.Out.WriteLine($"{left} squares of {step} m left out, {bare} places of {4 * left} in them with no rock's top");
         Assert.That(left, Is.GreaterThan(3000));
@@ -104,7 +107,7 @@ public sealed class DoorCliffsTests
                 int k = j * n + i;
                 if (door.AmongRock(k)) among++;
                 else plain++;
-                if (!door.Hole(i, j)) continue;
+                if (!door.Hole(i, j) || door.FlapLeftOut(i, j)) continue;
                 foreach (int o in new[] { k, k + 1, k + n, k + n + 1 }) if (!door.AmongRock(o)) bare++;
             }
         TestContext.Out.WriteLine($"{among} corners of the ground lie among the rock, {plain} do not");

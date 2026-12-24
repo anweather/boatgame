@@ -176,7 +176,7 @@ public sealed class DoorBody : IRockBody
         Vector2 off = c.plain ? Vector2.zero : new Vector2(q.x - c.at.x, q.z - c.at.y);
         float wide = RockColumns.WideOf(k.set), r = off.magnitude / (0.5f * wide), u = c.plain ? 0.5f : RockColumns.Own(k, 0), v = c.plain ? 0.5f : RockColumns.Own(k, 1), w = c.plain ? 0.5f : RockColumns.Own(k, 2);
         if (c.fat) (u, v, w, r) = (Of(c.bi, c.bj, 10), 0.5f * Of(c.bi, c.bj, 11), Of(c.bi, c.bj, 12), 0.5f);
-        float slant = Mathf.Lerp(0.09f, 0.55f, v * v), way = 6.2832f * w, end = slant * (off.x * Mathf.Cos(way) + off.y * Mathf.Sin(way)) + 0.05f * (u < 0.35f ? -1f : 1f) * r * r;
+        float slant = Mathf.Lerp(0.05f, 0.26f, v * v), way = 6.2832f * w, end = slant * (off.x * Mathf.Cos(way) + off.y * Mathf.Sin(way)) + 0.05f * (u < 0.35f ? -1f : 1f) * r * r;
         var axis = c.plain ? p : RockColumns.Back(c.frame, new Vector3(c.at.x, q.y, c.at.y));
         float middle = Cloth(axis), here = c.plain ? middle : Cloth(p);
         var bundle = Bundle(c.at, k.set == ColumnSet.Coast ? 4.4f : k.set == ColumnSet.Tangle ? 3.1f : 5.6f);
@@ -186,7 +186,7 @@ public sealed class DoorBody : IRockBody
         if (k.set == ColumnSet.Coast)
         {
             float free = Free(p);
-            if (drops < 0.44f) side += free * Hanging(bi, bj, p, end, u, v, (c.fat ? 0.45f : 1f) * (0.5f + 3.1f * Of(bi, bj, 1) * Of(bi, bj, 8)));
+            if (drops < 0.34f) side += free * Hanging(bi, bj, p, end, u, v, (c.fat ? 0.45f : 1f) * (0.5f + 3.1f * Of(bi, bj, 1) * Of(bi, bj, 8)));
             side += 0.35f * free * (drops - 0.5f);
         }
         else if (k.set == ColumnSet.Leg)
@@ -222,10 +222,12 @@ public sealed class DoorBody : IRockBody
 
     public bool Columned(Vector3 p) => RockColumns.FrameAt(p).set != ColumnSet.Tangle;
 
+    const float Missing = 0.09f, MissingDeep = 0.75f;
+
     float Lengths(in Cast c, float along, float v, float w, Vector3 axis)
     {
         float tall = c.column.set == ColumnSet.Tangle ? 2.4f + 3f * v : 3.5f + 5f * v, t = along / tall + 9f * w, piece = Mathf.Floor(t), own = RockColumns.Low(RockColumns.Hash(c.fat ? c.bi : c.column.i, c.fat ? c.bj : c.column.j, c.column.Salt + 0x100000 * 9 + (int)piece));
-        return Cloth(RockColumns.Back(c.frame, new Vector3(c.at.x, (piece + 0.5f - 9f * w) * tall, c.at.y))) + 0.12f * own;
+        return Cloth(RockColumns.Back(c.frame, new Vector3(c.at.x, (piece + 0.5f - 9f * w) * tall, c.at.y))) + (c.column.set != ColumnSet.Tangle && own < Missing ? MissingDeep : 0.12f * own);
     }
 
     float Stub(in Cast c, Vector3 p, Vector3 axis, float out0, float end, int bi, int bj, float u)
