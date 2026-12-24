@@ -23,6 +23,7 @@ Shader "Boat/Broken Cliff"
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -73,7 +74,6 @@ Shader "Boat/Broken Cliff"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
-            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma target 4.5
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS

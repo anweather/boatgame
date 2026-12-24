@@ -99,7 +99,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     static class CompiledIn
     {
-        public static readonly GlobalKeyword AirLooksDrawn = GlobalKeyword.Create(AirLooks.Keyword), FromHigh = GlobalKeyword.Create(SeaFromHigh.Keyword);
+        public static readonly GlobalKeyword FromHigh = GlobalKeyword.Create(SeaFromHigh.Keyword);
     }
 
     static readonly int FromHighId = Shader.PropertyToID("_SeaFromHigh");
@@ -474,7 +474,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     {
         bool air = AirLooks.Drawn(Sky.FogDriftsStrength, UnderwaterClear.Shown);
         string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady, manyStars: ManyStars.Switched);
-        Shader.SetKeyword(CompiledIn.AirLooksDrawn, air);
         if (looksDrawn == keyword) return;
         if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);
         looksDrawn = keyword;

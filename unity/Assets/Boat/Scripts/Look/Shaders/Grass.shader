@@ -47,7 +47,7 @@ Shader "Boat/Grass"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
+            #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 

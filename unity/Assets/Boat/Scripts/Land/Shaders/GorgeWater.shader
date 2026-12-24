@@ -16,7 +16,7 @@ Shader "Boat/Gorge Water"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
+            #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"

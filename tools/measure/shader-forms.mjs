@@ -22,7 +22,6 @@ const lightModeOf = (text) => [...text.matchAll(/"LightMode"\s*=\s*"([^"]+)"/g)]
 
 export function met(on, declared, casting) {
   if ([...on].some((w) => singleLooks.has(w))) return false;
-  if (declared.has('AIR_LOOKS') && !on.has('AIR_LOOKS')) return false;
   return !on.has('_SAND_OVERLAY') || ((!declared.has('_SAND_PATCH') || on.has('_SAND_PATCH')) && !on.has('LOD_FADE_CROSSFADE') && !casting);
 }
 

@@ -16,6 +16,7 @@ Shader "Boat/Far Island"
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -59,7 +60,6 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Attributes

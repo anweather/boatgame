@@ -64,6 +64,7 @@ Shader "Boat/Land"
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
@@ -305,7 +306,6 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP

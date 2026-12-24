@@ -12,6 +12,7 @@ Shader "Boat/Gorge Things"
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -46,7 +47,6 @@ Shader "Boat/Gorge Things"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; float3 world : TEXCOORD2; };
 

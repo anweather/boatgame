@@ -100,7 +100,7 @@ Shader "Boat/Kit"
 
             #pragma vertex KitForwardVertex
             #pragma fragment KitPassFragment
-            #pragma multi_compile_fragment _ AIR_LOOKS
+            #define AIR_LOOKS
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _PARALLAXMAP

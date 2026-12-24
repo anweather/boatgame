@@ -18,6 +18,7 @@ Shader "Boat/Beast"
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../../Air/Shaders/CloudShadow.hlsl"
@@ -44,8 +45,6 @@ Shader "Boat/Beast"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ AIR_LOOKS
-            #pragma multi_compile_fragment _ AIR_LOOKS
             #include "../../../World/Shaders/FireLight.hlsl"
             #include "BeastHide.hlsl"
 
