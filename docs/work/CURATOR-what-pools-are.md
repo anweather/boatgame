@@ -1,0 +1,7 @@
+# From the curator, 13:16 (UTC-7): this noon's research read about your pools; take this file out when it is read
+
+From a review of hot-spring terraces (2010), in origin/chore/T162-video-research docs/research/videos/notes/hydrology-2026-12-24-what-rain-does-to-a-stream.md, "Found on the way":
+1. **Sizes:** the largest pools at Mammoth are tens of square metres; yours go to 40 m across. Half as wide means four times as many. Keep three or four great ones (the highest, the one half way: they are the pictures), and let the rest be small and many.
+2. **Rims are dead level, and water crosses each in a few narrow places that wander,** not as a film all along, as I had written. So: a dry pale rim with two or three wet, shining, ochre lines down the front below each; those are what shines from the sea.
+3. **What one does there** (#1750), better than anything I had: at such a spring in England people hang things under the drip, and in some months they are stone. **A crew hangs something there** (a glove, a shell, a scrap of its old sail, a coconut) from the peg by the highest front, and when it comes back it has a skin of white stone; after some ten of the game's days it is stone, with the thing still to be known in it, and one can take it home. Others have hung things there before: a sandal, a small boat, a doll, stone long ago. A rule and a test, and one picture of the row.
+Point 3 is worth more than any polish. READY by **13:45** is soon enough; then the page.
