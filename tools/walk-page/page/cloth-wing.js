@@ -129,6 +129,8 @@ function sheetLaid() {
   return new Float32Array(at);
 }
 
+export const clothSources = [sheet, sticks, rags];
+
 export class Cloth {
   constructor(gl) {
     Object.assign(this, { gl, s: linked(gl, program(gl, sheet)), t: linked(gl, program(gl, sticks)), w: linked(gl, program(gl, rags)), empty: gl.createVertexArray(), data: new Float32Array(90000 * 10) });

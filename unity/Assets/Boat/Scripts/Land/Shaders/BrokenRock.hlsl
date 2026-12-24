@@ -22,10 +22,12 @@ float RockHash(float3 p)
 
 float RockNoise(float3 p)
 {
-    float3 i = floor(p), f = frac(p);
+    float3 i = floor(p), f = p - i;
     f = f * f * (3.0 - 2.0 * f);
-    float4 low = float4(RockHash(i), RockHash(i + float3(1, 0, 0)), RockHash(i + float3(0, 1, 0)), RockHash(i + float3(1, 1, 0)));
-    float4 high = float4(RockHash(i + float3(0, 0, 1)), RockHash(i + float3(1, 0, 1)), RockHash(i + float3(0, 1, 1)), RockHash(i + float3(1, 1, 1)));
+    float3 here = frac(i * float3(0.1031, 0.1030, 0.0973)), next = frac((i + 1.0) * float3(0.1031, 0.1030, 0.0973));
+    float4 east = float4(here.x, next.x, here.x, next.x), north = float4(here.y, here.y, next.y, next.y), both = east + north, level = 2.0 * east * north + 33.33 * both;
+    float4 under = level + here.z * (here.z + 33.33), over = level + next.z * (next.z + 33.33);
+    float4 low = frac((both + 2.0 * under) * (here.z + under)), high = frac((both + 2.0 * over) * (next.z + over));
     float4 at = lerp(low, high, f.z);
     float2 y = lerp(at.xz, at.yw, f.x);
     return lerp(y.x, y.y, f.y) * 2.0 - 1.0;
@@ -36,14 +38,21 @@ float RockSeen(float across, float footprint)
     return saturate(across / max(footprint, 1e-4) * 0.6 - 0.6);
 }
 
+float RockNoiseSeen(float3 p, float across, float footprint)
+{
+    float seen = RockSeen(across, footprint), much = 0.0;
+    [branch] if (seen > 0.0) much = RockNoise(p) * seen;
+    return much;
+}
+
 float RockGrain(float3 p, float footprint)
 {
-    return 0.5 * RockNoise(p / 0.9) * RockSeen(0.9, footprint) + 0.3 * RockNoise(p / 0.31 + 7.0) * RockSeen(0.31, footprint) + 0.2 * RockNoise(p / 0.09 + 3.0) * RockSeen(0.09, footprint);
+    return 0.5 * RockNoiseSeen(p / 0.9, 0.9, footprint) + 0.3 * RockNoiseSeen(p / 0.31 + 7.0, 0.31, footprint) + 0.2 * RockNoiseSeen(p / 0.09 + 3.0, 0.09, footprint);
 }
 
 float RockFine(float3 p, float footprint)
 {
-    return 0.55 * RockNoise(p / 0.027 + 11.0) * RockSeen(0.027, footprint) + 0.45 * RockNoise(p / 0.009 + 5.0) * RockSeen(0.009, footprint);
+    return 0.55 * RockNoiseSeen(p / 0.027 + 11.0, 0.027, footprint) + 0.45 * RockNoiseSeen(p / 0.009 + 5.0, 0.009, footprint);
 }
 
 float2 RockStones(float2 q)
@@ -69,19 +78,23 @@ float2 RockStones(float2 q)
 
 float RockJoints(float3 p, float footprint)
 {
+    float seen = RockSeen(3.5, footprint);
+    if (seen <= 0.0) return 0.0;
     float3 leant = p + 2.2 * float3(RockNoise(p / 13.0), RockNoise(p / 17.0 + 5.0), RockNoise(p / 13.0 + 9.0));
     float wide = 0.02 + footprint * 0.09;
     float upright = 1.0 - saturate(abs(RockNoise(leant / float3(6.5, 21.0, 6.5) + 3.0)) / wide);
     float level = 1.0 - saturate(abs(RockNoise(leant / float3(26.0, 4.6, 26.0) + 13.0)) / wide);
-    return max(upright, level) * RockSeen(3.5, footprint) * saturate(0.55 + 1.3 * RockNoise(p / 15.0 + 31.0));
+    return max(upright, level) * seen * saturate(0.55 + 1.3 * RockNoise(p / 15.0 + 31.0));
 }
 
 float RockCracks(float3 p, float footprint)
 {
+    float seen = RockSeen(0.6, footprint);
+    if (seen <= 0.0) return 0.0;
     float3 leant = p + 0.5 * float3(RockNoise(p / 2.9), RockNoise(p / 2.3 + 5.0), RockNoise(p / 2.9 + 9.0));
     float wide = 0.035 + footprint * 0.5;
     float a = abs(RockNoise(leant / float3(1.7, 3.4, 1.7))), b = abs(RockNoise(leant / float3(3.1, 0.9, 3.1) + 21.0));
-    return max(1.0 - saturate(a / wide), 0.7 * (1.0 - saturate(b / wide))) * RockSeen(0.6, footprint) * saturate(0.4 + 1.6 * RockNoise(p / 5.0 + 3.0));
+    return max(1.0 - saturate(a / wide), 0.7 * (1.0 - saturate(b / wide))) * seen * saturate(0.4 + 1.6 * RockNoise(p / 5.0 + 3.0));
 }
 
 struct BrokenStone
@@ -110,7 +123,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
         c = lerp(c, half3(0.085, 0.066, 0.043) * (1.0 + 0.5 * grain + 0.3 * patch), (1.0 - fresh) * 0.62 * saturate(0.75 + 0.5 * broad - 0.45 * big.x * seenBig) * smoothstep(3.0, 7.0, p.y));
     }
 
-    float runs = RockNoise(float3(p.x / 2.3, p.y / 46.0, p.z / 2.3)) + 0.6 * RockNoise(float3(p.x / 0.8, p.y / 19.0, p.z / 0.8) + 8.0) * RockSeen(0.8, footprint);
+    float runs = RockNoise(float3(p.x / 2.3, p.y / 46.0, p.z / 2.3)) + 0.6 * RockNoiseSeen(float3(p.x / 0.8, p.y / 19.0, p.z / 0.8) + 8.0, 0.8, footprint);
     float dirty = saturate(0.3 + 1.05 * runs + 0.5 * broad) * saturate(1.15 - abs(n.y)) * (heap ? 0.0 : 1.0);
     c = lerp(c, dark, 0.8 * dirty * (1.0 - fresh));
     half3 clean = pale * (heap ? 0.74 + 0.15 * tone + 0.1 * patch : 0.9 + 0.3 * tone + 0.12 * patch);
@@ -127,7 +140,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float damp = saturate(0.55 * shaded + 0.5 * (1.0 - lies) + 0.35 * smoothstep(30.0, 6.0, above));
     float dry = saturate(1.1 * lies * (0.55 + 0.5 * n.y) + 0.35 * (1.0 - shaded));
     float lichen = (0.45 + dry)
-        * smoothstep(0.22, 0.74, RockNoise(p / 0.37 + 40.0) * 0.28 + 0.24 * RockNoise(p / 0.13 + 47.0) * RockSeen(0.13, footprint) + 0.7 * RockNoise(p / 4.3 + 11.0) + 0.5 * grain)
+        * smoothstep(0.22, 0.74, RockNoise(p / 0.37 + 40.0) * 0.28 + 0.24 * RockNoiseSeen(p / 0.13 + 47.0, 0.13, footprint) + 0.7 * RockNoise(p / 4.3 + 11.0) + 0.5 * grain)
         * (1.0 - fresh) * smoothstep(5.0, 11.0, above);
     c = lerp(c, half3(0.34, 0.33, 0.25) * (0.9 + 0.3 * grain), 0.42 * lerp(0.4 * saturate(0.55 + 0.6 * broad), lichen, RockSeen(0.7, footprint)) * (heap ? 0.5 : 1.0) * (1.0 - fresh));
     float moss = saturate((0.6 + 0.9 * damp) * saturate((n.y - 0.02) * 1.6 + 0.75 * broad + 0.4 * patch + 0.4 * grain - 0.2)) * (1.0 - fresh) * smoothstep(5.0, 14.0, above);
@@ -136,7 +149,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     c = lerp(c, turf, grass);
 
     float colony = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 - 0.95) * smoothstep(14.0, 24.0, above) * smoothstep(190.0, 120.0, above) * (heap ? 0.0 : 1.0);
-    float drips = smoothstep(0.15, 0.6, RockNoise(float3(p.x / 1.5, p.y / 13.0, p.z / 1.5) + 30.0) + 0.5 * RockNoise(float3(p.x / 0.4, p.y / 7.0, p.z / 0.4)) * RockSeen(0.4, footprint));
+    float drips = smoothstep(0.15, 0.6, RockNoise(float3(p.x / 1.5, p.y / 13.0, p.z / 1.5) + 30.0) + 0.5 * RockNoiseSeen(float3(p.x / 0.4, p.y / 7.0, p.z / 0.4), 0.4, footprint));
     float perched = smoothstep(0.55, 0.8, n.y) * saturate(0.4 + patch);
     c = lerp(c, half3(0.62, 0.6, 0.53), 0.6 * colony * lerp(1.0, 0.45, lies) * max(drips * saturate(up * 1.4), perched) * (1.0 - 0.6 * grass));
 

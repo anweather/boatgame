@@ -19,8 +19,23 @@ const PartMost = 939996, recut = (from, into) => {
   for (let at = 0; at < text.length; at += PartMost) writeFileSync(join(into, `${n++}.json`), JSON.stringify(text.slice(at, at + PartMost)));
   return n;
 };
+function skies(from, into) {
+  const Whole = 690000;
+  cpSync(from, into, { recursive: true, filter: (f) => !f.endsWith('.gz') });
+  let light = readFileSync(join(from, 'light.json'), 'utf8');
+  for (const f of readdirSync(from).filter((n) => n.endsWith('.gz'))) {
+    const bytes = readFileSync(join(from, f)), names = [];
+    for (let at = 0; at < bytes.length; at += Whole) {
+      names.push(`${f.slice(0, -3)}${at ? `-more-${names.length}` : ''}.json`);
+      writeFileSync(join(into, names.at(-1)), JSON.stringify(bytes.subarray(at, at + Whole).toString('base64')));
+    }
+    light = light.replaceAll(`"${f}"`, names.map((n) => `"${n}"`).join(','));
+  }
+  writeFileSync(join(into, 'light.json'), light);
+}
 const people = recut(join(made, 'people'), join(to, 'people'));
 if (place.folk) own.folks = recut(join(made, 'people', place.folk), join(to, 'people', place.folk));
+if (JSON.parse(readFileSync(join(root, 'tools/walk-page/places.json'), 'utf8')).places.find((p) => p.key === key).heaven) skies(join(made, 'clouds'), join(to, 'clouds'));
 cpSync(join(made, key), join(to, key), { recursive: true });
 writeFileSync(join(to, 'places.json'), JSON.stringify({ title: place.name, said: place.tale, people, places: [own] }, null, 1));
 const page = readFileSync(join(to, 'index.html'), 'utf8').replaceAll(/From the Cay to the Evening Door/g, place.name).replace(/(name="claude:search" content=")[^"]*"/, `$1${place.name}: ${place.tale} ${place.line}"`);

@@ -42,7 +42,7 @@ vec3 banded(vec3 c, vec3 at, float most) {
   if (over > 0.0) {
     over /= bandFalls;
     share = max(share, over * smoothstep(band.y + 6.0, band.y - 44.0, at.y + 34.0 * (noise(at.xz / 37.0) + noise(at.zy / 14.0) - 1.0)) * smoothstep(24.0, 110.0, away));
-    if (cloudScreen.z > 0.5) cloud = mix(cloud, texture(cloudSeen, gl_FragCoord.xy / cloudScreen.xy).rgb, over);
+    if (cloudScreen.z > 0.0) cloud = mix(cloud, texture(cloudSeen, gl_FragCoord.xy / cloudScreen.xy).rgb, over * cloudScreen.z);
   }
   return mix(c, cloud, share);
 }
@@ -206,7 +206,7 @@ export class WayUp extends Peak {
     } else this.discs = true;
     this.inCloud = 1 - out;
     if (this.heaven) {
-      Object.assign(this.heaven, { rests: y < top - 16, bare: true, rim: 0.92, paler: 0, lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4, moonlit: t >= 1.4 });
+      Object.assign(this.heaven, { rests: y < top - 16, unseen: y < top - 9, bare: true, rim: 0.92, lift: (this.trueTop ?? TrueTop) - top, morning: t < 0 });
       if (this.heaven.clouds.mountain) this.heaven.clouds.mountain.top = 610 + this.heaven.lift;
     }
     return h;
@@ -215,6 +215,10 @@ export class WayUp extends Peak {
   given(all) {
     const lit = [0, 1, 2].map((c) => 0.9 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
     Object.assign(all, this.air, { turf: keyed(Turfs, this.y), inCloud: 1 - this.out, cloudTop: -4000, cloudLit: lit, ...this.seen_(all), disc: this.discs ? all.disc : 0 });
+  }
+
+  get fades() {
+    return true;
   }
 
   hides(lo, hi, eye) {
@@ -229,7 +233,7 @@ export class WayUp extends Peak {
 
   seen_(all) {
     const made = this.heaven?.shows && this.heaven.clouds.targets?.toned;
-    return made ? { cloudSeen: made.pictures[0], cloudScreen: [this.gl.canvas.width, this.gl.canvas.height, 1] } : { cloudSeen: all.looks, cloudScreen: [1, 1, 0] };
+    return made ? { cloudSeen: made.pictures[0], cloudScreen: [this.gl.canvas.width, this.gl.canvas.height, this.heaven.much] } : { cloudSeen: all.looks, cloudScreen: [1, 1, 0] };
   }
 
   get dayIs() {
@@ -263,7 +267,7 @@ export class WayUp extends Peak {
   }
 
   draw(all, screen, counted, over = 0) {
-    if (this.out <= 0.001 || this.heaven?.shows) return;
+    if (this.out <= 0.001 || (this.heaven?.shows && this.heaven.much >= 1)) return;
     const world = all.eye[1] + over - this.top, high = [all.eye[0], DrawnTop - 40 + world * 3.2 + 150 * soft(4, 44, world), all.eye[2]];
     this.clouds.draw({ ...all, eye: high, inCloud: 1 - this.out, ...this.air, bandLit: [1, 1, 1, 34], band: [0, -9e5, 0, 85] }, screen, counted, this);
   }

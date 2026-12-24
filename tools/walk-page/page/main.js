@@ -216,7 +216,7 @@ async function rises(here, wanted) {
   if (Spots[wanted]?.[0] === here.key) goes(wanted);
   await mine.gathers(here.place.mountain, (piece) => {
     if (mountain === mine && wanted && Spots[wanted][0] === piece.key) goes(wanted);
-  }).catch((e) => console.error(e));
+  }, !!wanted).catch((e) => console.error(e));
 }
 
 function goes(name) {
@@ -279,7 +279,7 @@ async function flies() {
   state.flies = false;
   if (!place || mountain !== mine || key !== 'peak-hanging') return;
   Object.assign(state, { takes: 0, touch });
-  const { heaven } = mine, cone = heaven?.clouds.mountain, was = heaven && { rests: heaven.rests, bare: heaven.bare };
+  const { heaven } = mine, cone = heaven?.clouds.mountain, was = heaven && { rests: heaven.rests, bare: heaven.bare, above: heaven.above };
   wing = new Wing({ state, drawn, body, hints, place: { ...place, heaven, over: mine.at(), home: (end) => {
     wing.gone();
     wing = null;

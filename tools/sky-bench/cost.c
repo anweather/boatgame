@@ -1,4 +1,4 @@
-// What a compiled shader asks of a graphics card, with no card here (#1647): Mesa's own compiler for AMD's cards (RADV, told by RADV_FORCE_FAMILY which card to stand for) builds the pipeline and says its instructions, registers and spills. Usage: cost <vert.spv> <frag.spv> <how many pictures it writes> <has a mesh 0|1> [<binding>:u|i|s ...]
+// What a compiled shader asks of a graphics card, with no card here (#1647): Mesa's own compiler for AMD's cards (RADV, told by RADV_FORCE_FAMILY which card to stand for) builds the pipeline and says its instructions, registers and spills. Usage: cost <vert.spv> <frag.spv> <how many pictures it writes> <has a mesh 0|1> [<binding>:u|i|s|c ...]
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,7 +52,7 @@ int main(int argc, char **argv)
         char kind;
         unsigned at;
         if (sscanf(argv[5 + k], "%u:%c", &at, &kind) != 2) return 2;
-        VkDescriptorType type = kind == 'u' ? VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER : kind == 'i' ? VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLER;
+        VkDescriptorType type = kind == 'u' ? VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER : kind == 'c' ? VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER : kind == 'i' ? VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLER;
         b[k] = (VkDescriptorSetLayoutBinding){ at, type, 1, VK_SHADER_STAGE_ALL_GRAPHICS, NULL };
     }
     VkDescriptorSetLayoutCreateInfo sl = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .bindingCount = bindings, .pBindings = b };

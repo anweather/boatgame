@@ -23,11 +23,10 @@ uniform vec2 skyTurn;
 uniform float clock, disc, stars, dotted;
 vec3 skyLight(vec3 n) { return max(skyMean + skyRise * n.y + skyBend * (1.5 * n.y * n.y - 0.5), 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-vec2 wrapped(vec2 i) { return i - 1021.0 * floor(i / 1021.0); }
+uniform highp sampler2D flatGrains;
 float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(wrapped(i)), hash(wrapped(i + vec2(1, 0))), f.x), mix(hash(wrapped(i + vec2(0, 1))), hash(wrapped(i + 1.0)), f.x), f.y);
+  vec2 f = fract(p);
+  return textureLod(flatGrains, (floor(p) + f * f * (3.0 - 2.0 * f) + 0.5) / 1021.0, 0.0).r;
 }
 float fbm(vec2 p) {
   float sum = 0.0, share = 0.5;
@@ -263,6 +262,8 @@ void main() {
   colour = toned(hazed(c, at));
 }`,
 };
+
+export const hides = { vert: town.vert, frag: 'void main() {}' };
 
 export const room = {
   vert: town.vert,

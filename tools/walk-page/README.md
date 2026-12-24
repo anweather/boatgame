@@ -203,6 +203,18 @@ node tools/walk-page/talk.mjs --only the-way-up               # its people's wor
 node --test tools/walk-page/wayup.test.mjs
 node tools/walk-page/way-page.mjs publish "what changed"      # its own page, pages/the-way-up
 ```
+## The game's clouds over a place
+
+1. In `places.json`: `"heaven": {"weather": "whole", "moon": "full", "lift": 2225, "nights": true, "mountain": {"at": [x, z], "top": 320, "slope": 1.15}}`.
+2. `weather`: `whole`, `broken`, `storm` (14 km off on the clouds' east) or `storm-west`; another place for a storm is a line in `Weathers` (`clouds.mjs`), then `node tools/walk-page/clouds.mjs light` (about a minute).
+3. `lift`: how high the place's zero lies over the sea, in metres. The cloud lies from 1,500 to about 2,270; over 300 the place's own sea is not drawn.
+4. The clouds turn until their sun stands where the place's does. `nights`: past a low sun the evening goes by `Evening` in `page/heaven.js` instead, through sunset to the moon.
+5. `mountain`: its shadow on the cloud, with the ring of light round one's own head. `top` is in the place's own metres.
+6. A place with a cloud of its own (`page/peak.js`) keeps it until `heaven.stands`, and greys the eye itself inside the cloud; `behind(much)` and `veils({ much })` lay the great ones by a share.
+7. In the address: `&own` keeps the place's own sky, `&clouds=broken,2225` asks for others.
+8. After a change to a sky shader: `clouds.mjs shaders`, `clouds.test.mjs`, then `fxc.mjs` for Windows' seconds.
+9. A page of its own (`alone.mjs`) takes `clouds/` along, its `.gz` cut into `.json`.
+10. Until they are ready, and where they cannot run, the painted sky stays.
 
 ## A new place's page
 
@@ -230,6 +242,8 @@ node tools/walk-page/way-page.mjs publish "what changed"      # its own page, pa
 | `make.mjs` | runs the maker, adds the lights and looks, gzips, writes base64 `.json` files of under 1 MB |
 | `page/town.js` | reads a town back; lays a square of it into corners as one comes near |
 | `page/draw.js`, `shaders.js`, `light.js`, `gl.js` | the drawing, WebGL2 by hand; the lamps' light is laid once into a box of air |
+| `page/grains.js` | the noise laid once, read by the ground, the houses and the rock in place of being reckoned |
+| `cost.mjs`, `times.mjs` | what a pixel asks of a card, by Mesa's compiler; where a frame's time goes, part by part, day beside night |
 | `page/body.js` | the body that walks, against the triangles that are drawn |
 
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for

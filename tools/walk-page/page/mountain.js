@@ -1,7 +1,13 @@
 // One mountain out of the pieces its makers build apart: the way up from the harbour, the hanging side, and the crown, each a town of its own with its own measures, laid into one world by where its zero stands. One of them is walked in; the others are drawn into the same picture by their own drawers, near where they are near and as far shapes where they are not. One sky for all: the cloud that lies round the mountain (wayup.js) and the game's great clouds (heaven.js) are asked in the world's metres whichever piece one is in. Here too is how one gets from one piece to the next: the hoist from the shoulder to the hanging side, and the ladder way to the crown.
 import { Drawn } from './draw.js';
 import { Body, Solid } from './body.js';
-import { times } from './gl.js';
+import { ahead, times } from './gl.js';
+import { rockSources } from './gorge.js';
+import { crownSources } from './crown.js';
+import { peakSources } from './peak.js';
+import { belowSources } from './below.js';
+import { clothSources } from './cloth-wing.js';
+import { personBurning } from './shaders.js';
 import { fetched } from './town.js';
 import { cloudOn } from './wayup.js';
 
@@ -70,10 +76,12 @@ export class Ways {
   stranded(dt, body) {
     const on = this.off(body.at);
     if (on && on.out < 0.5 && body.stands) Object.assign(this, { last: on.at, under: 0 });
-    this.under = this.last && body.stands && body.at[1] < this.last[1] - 1.3 && !(on && on.out < 1.2) ? this.under + dt : 0;
+    this.under = this.last && body.stands && body.at[1] < this.last[1] - Trapped && !(on && on.out < 1.2) ? this.under + dt : 0;
     return this.under > 0.9 ? this.last : null;
   }
 }
+
+const Stood = 350, Patient = 9000, Trapped = 1;
 
 export class Mountain {
   constructor(first, { canvas, small, list }) {
@@ -98,9 +106,24 @@ export class Mountain {
     return Zero[piece.key];
   }
 
-  async gathers(keys, onto = () => {}) {
+  async stills(hurries) {
+    const began = performance.now();
+    let was = null, since = began;
+    while (!hurries && performance.now() - began < Patient) {
+      const now = performance.now(), at = this.here.body.at.join();
+      if (at !== was) [was, since] = [at, now];
+      if (now - since > Stood) return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  }
+
+  async gathers(keys, onto = () => {}, hurries = false) {
+    const { gl } = this.pieces[0].drawn;
+    await ahead(gl, [...crownSources, ...peakSources, ...rockSources(this.small), ...rockSources(this.small), personBurning]);
     for (const key of keys) {
-      const place = this.list.find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, this.small ? 36 : 0, place.later), drawn = new Drawn(this.canvas, this.small, this.pieces[0].drawn);
+      const place = this.list.find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, this.small ? 36 : 0, place.later);
+      await this.stills(hurries);
+      const drawn = new Drawn(this.canvas, this.small, this.pieces[0].drawn);
       await new Promise((r) => setTimeout(r, 0));
       drawn.mountain = this;
       drawn.take(town, key);
@@ -108,14 +131,16 @@ export class Mountain {
       this.pieces.push(piece);
       if (town.facts.peak) Object.assign(this, { hoist: new Hoist(town.facts.peak), ways: new Ways(town.facts.peak.ways) });
       drawn.paintedFrom(key).catch((e) => console.error(e));
-      town.follows?.().then((bytes) => {
+      town.follows?.().then(async (bytes) => {
         if (!bytes) return;
+        await this.stills(hurries);
         drawn.comes(bytes);
         solid.gathers();
       });
       onto(piece);
     }
     this.whole = 1;
+    await ahead(gl, [...belowSources, ...clothSources, ...clothSources]);
   }
 
   of(key) {

@@ -7,7 +7,7 @@ const Lift = 1500 - Base, Near = 0.075, Every = 4;
 export class Great {
   constructor(gl, shared = null, over = [0, 0, 0]) {
     Object.assign(this, { gl, over, within: 0, met: 0, n: 0, heaven: shared });
-    if (shared) return void Object.assign(shared, { lift: Lift, rests: false, bare: false, morning: false });
+    if (shared) return void Object.assign(shared, { lift: Lift, rests: false, bare: false, above: false, morning: false });
     try {
       this.heaven = new Heaven(gl, { weather: 'whole', moon: 'full', lift: Lift });
     } catch (e) {

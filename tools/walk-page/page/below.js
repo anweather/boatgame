@@ -303,6 +303,8 @@ void main() {
 }`,
 };
 
+export const belowSources = [heavens, land, thing, smoke];
+
 export class Below {
   constructor(gl, { isles, bay, bytes }, small) {
     Object.assign(this, { gl, small, isles: [], bay, s: linked(gl, program(gl, heavens)), land: linked(gl, program(gl, land)), thing: linked(gl, program(gl, thing)), puffs: linked(gl, program(gl, smoke)), empty: gl.createVertexArray(), kept: [] });

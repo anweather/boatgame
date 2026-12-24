@@ -1,4 +1,4 @@
-// What stands round the game's clouds on a page: the corners' halves for its shaders, the clouds' distance kept from frame to frame, a plain sea seen from high up, the clouds laid by distance over a place's picture, a mountain's shadow on them with the ring of light round one's own head, and the picture written to the screen.
+// What stands round the game's clouds on a page: the corners' halves for its shaders, the clouds' distance kept from frame to frame, their blinding edges held and softened, a plain sea seen from high up, the clouds laid by distance over a place's picture, a mountain's shadow on them with the ring of light round one's own head, and the picture written to the screen.
 export const Plain = `#version 300 es
 precision highp float;
 out vec2 in_var_TEXCOORD0;
@@ -41,8 +41,23 @@ uniform sampler2D clouds, rays;
 uniform float come;
 layout(location = 0) out vec4 made;
 layout(location = 1) out float shade;
+const float Blinds = 1.4;
+vec4 held(vec2 at) {
+  vec4 c = textureLod(clouds, at, 0.0);
+  return vec4(c.rgb * min(1.0, Blinds * (1.0 - c.a) / max(max(c.r, max(c.g, c.b)), 1e-4)), c.a);
+}
+vec4 softened() {
+  vec4 own = held(uv), all = own * 2.0;
+  vec2 texel = 1.0 / vec2(textureSize(clouds, 0));
+  for (int k = 0; k < 12; k++) {
+    float turn = float(k) * 2.4, away = 0.9 + 0.32 * float(k);
+    all += held(uv + texel * away * vec2(cos(turn), sin(turn)));
+  }
+  all /= 14.0;
+  return mix(own, all, smoothstep(0.45, 0.9, max(all.r, max(all.g, all.b)) * 1.3));
+}
 void main() {
-  made = come > 0.0 ? mix(vec4(0.0, 0.0, 0.0, 1.0), texture(clouds, uv), come) : vec4(0.0, 0.0, 0.0, 1.0);
+  made = come > 0.0 ? mix(vec4(0.0, 0.0, 0.0, 1.0), softened(), come) : vec4(0.0, 0.0, 0.0, 1.0);
   shade = come > 0.0 ? mix(1.0, texture(rays, uv).r, come) : 1.0;
 }`;
 
@@ -117,7 +132,8 @@ void main() {
   vec4 c = texture(clouds, uv);
   float thick = 1.0 - c.a, t = farAt(far, uv), line = met(d, eye.y);
   float dip = sqrt(4.0 * Falls * max(eye.y, 0.0)), under = step(-0.004, -d.y - dip);
-  if (line > 0.0) seen = seaSeen(d, line, seen, 0.75);
+  float clear_ = 1.0 - smoothstep(1450.0, 1550.0, eye.y) * (1.0 - smoothstep(1950.0, 2100.0, eye.y));
+  if (line > 0.0 && clear_ > 0.0 && c.a > 0.002) seen = mix(seen, seaSeen(d, line, seen, 0.75), clear_);
   if (thick > 0.0 && t < 60000.0) {
     vec3 p = d * t;
     p.y += eye.y + Falls * dot(p.xz, p.xz);
@@ -139,6 +155,7 @@ void main() {
   c.rgb += glow;
   seen = under > 0.5 ? c.rgb + seen * c.a : seen + glow;
   if (rim > 0.0) seen = mix(seen, texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, rim * smoothstep(-0.028, 0.004, d.y + dip) * smoothstep(0.075, 0.035, d.y + dip));
+  seen = mix(seen, c.rgb / max(thick, 0.02), (1.0 - clear_) * smoothstep(0.02, 0.2, thick));
   made = vec4(seen, 1.0);
 }`;
 
@@ -165,30 +182,60 @@ void main() {
 
 export const Slices = 10;
 
+export const Tile = 4;
+
+export const Near = `${Head}
+uniform sampler2D clouds, far;
+out vec4 made;
+ivec4 round_(sampler2D of, vec2 tiles) {
+  vec2 wide = vec2(textureSize(of, 0)), at = floor(gl_FragCoord.xy);
+  return ivec4(ivec2(floor(at / tiles * wide - 0.5)), ivec2(ceil((at + 1.0) / tiles * wide - 0.5)));
+}
+void main() {
+  vec2 tiles = floor(gl_FragCoord.xy / in_var_TEXCOORD0 + 0.5);
+  ivec4 a = round_(clouds, tiles), b = round_(far, tiles);
+  float thick = 0.0, near = 64000.0;
+  ivec2 most = textureSize(clouds, 0) - 1, last = textureSize(far, 0) - 1;
+  for (int y = a.y; y <= a.w; y++) for (int x = a.x; x <= a.z; x++) thick = max(thick, 1.0 - texelFetch(clouds, clamp(ivec2(x, y), ivec2(0), most), 0).a);
+  for (int y = b.y; y <= b.w; y++) for (int x = b.x; x <= b.z; x++) {
+    vec2 kept = texelFetch(far, clamp(ivec2(x, y), ivec2(0), last), 0).rg;
+    if (kept.g > 0.0) near = min(near, kept.r / kept.g * 1000.0);
+  }
+  made = vec4(thick >= 0.004 ? 1.0 : 0.0, near / 1000.0, 0.0, 1.0);
+}`;
+
+const Reach = `const float Grows = 1.5, First = 0.075;
+float reach(float k) {
+  return First * (pow(Grows, k) - 1.0) / (Grows - 1.0);
+}`;
+
 export const Veiling = `#version 300 es
 precision highp float;
+uniform highp sampler2D near;
+uniform float stands;
 out vec2 in_var_TEXCOORD0;
 flat out int slice;
+${Reach}
 void main() {
-  vec2 c = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  ivec2 tiles = textureSize(near, 0);
+  int one = gl_VertexID / 6, corner = gl_VertexID % 6, each = tiles.x * tiles.y, tile = one % each;
+  ivec2 at = ivec2(tile % tiles.x, tile / tiles.x), side = ivec2(corner == 1 || corner == 2 || corner == 4 ? 1 : 0, corner == 2 || corner == 4 || corner == 5 ? 1 : 0);
+  slice = ${Slices - 1} - one / each;
+  vec2 has = texelFetch(near, at, 0).rg, c = vec2(at + side) / vec2(tiles);
   in_var_TEXCOORD0 = c;
-  slice = ${Slices - 1} - gl_InstanceID;
-  gl_Position = vec4(c * 2.0 - 1.0, 0.0, 1.0);
+  bool close = has.g < 2.5;
+  gl_Position = has.r > 0.5 && (slice == 0 || close) && has.g * 980.0 * (close ? min(0.9, reach(float(slice))) : 0.9) < stands ? vec4(c * 2.0 - 1.0, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
 export const Veil = `${Head}${FarAt}
 uniform sampler2D toned, clouds, far;
 uniform vec3 forward, right, over, eye;
 uniform vec2 tans;
+uniform float much;
 uniform mat4 seen;
 flat in int slice;
 out vec4 made;
-const float Grows = 1.5, First = 0.075;
-
-float reach(float k) {
-  return First * (pow(Grows, k) - 1.0) / (Grows - 1.0);
-}
-
+${Reach}
 void main() {
   float thick = 1.0 - texture(clouds, uv).a, t = farAt(far, uv), near = smoothstep(2500.0, 300.0, t);
   if (thick < 0.004 || t > 60000.0 || (near <= 0.0 && slice > 0)) discard;
@@ -200,5 +247,5 @@ void main() {
   gl_FragDepth = clamp(0.5 + 0.5 * at.z / at.w, 0.0, 1.0);
   if (gl_FragDepth >= 0.9999999) discard;
   vec3 c = clamp(texture(toned, uv).rgb, 0.0, 1.0);
-  made = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), share);
+  made = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), share * much);
 }`;

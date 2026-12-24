@@ -26,7 +26,7 @@ async function looked([name, piece, eye, at, hour, down, clouds]) {
 async function seen(mine) {
   const { page, said, close } = await opened(out, 'the-way-up', { size, light, great: clouds });
   await page.waitForFunction(() => window.walk?.mountain?.whole, null, { timeout: 90000 }).catch((e) => said.push(e.message));
-  if (clouds) await page.waitForFunction(() => window.walk.mountain.heaven?.ready && (window.walk.mountain.heaven.clouds.come = 1), null, { timeout: 90000 }).catch((e) => said.push(e.message));
+  if (clouds) await page.waitForFunction(() => window.walk.mountain.heaven?.ready && (window.walk.mountain.heaven.much = window.walk.mountain.heaven.clouds.come = 1), null, { timeout: 90000 }).catch((e) => said.push(e.message));
   await page.addStyleTag({ content: '#bar,#hint,#debug,#birds,#house{display:none!important}' });
   for (const v of mine) {
     const [name, piece, eye, at, hour = '0.4', down] = v.split(':');

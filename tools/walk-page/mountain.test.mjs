@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Body, Solid } from './page/body.js';
-import { Hoist, Lifts, seaBy, Zero } from './page/mountain.js';
+import { Hoist, Lifts, seaBy, Ways, Zero } from './page/mountain.js';
 import { opened, unzipped } from './page/town.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Keys = ['the-way-up', 'peak-hanging', 'peak-crown'], skip = !Keys.every((k) => existsSync(join(here, 'out', k, '0.json')));
@@ -82,4 +82,16 @@ test('the sea closes over the eyes at the harbour alone, never in the basket und
   assert.equal(seaBy({ peak: { said: {} } }), false);
   assert.equal(seaBy({ peak: null, crown: {} }), false);
   assert.equal(seaBy({ peak: null, crown: null }), true);
+});
+
+test('whoever steps into the crack where the bridge to the bench begins is hauled out', { skip }, () => {
+  const { body } = hanging, ways = new Ways(hanging.town.facts.peak.ways);
+  Object.assign(body, { at: [63.1, 27.1, 73.8], up: 0, stands: true, swims: false });
+  lays(hanging, body.at);
+  body.step(0.05, 0, 0, false);
+  ways.stranded(0.05, body);
+  Object.assign(body, { at: [62.37, 25.76, 73.47], stands: true });
+  let hauled = null;
+  for (let s = 0; s < 2 && !hauled; s += 0.05) hauled = ways.stranded(0.05, body);
+  assert.ok(hauled && hauled[1] > 26.5, `${hauled}`);
 });

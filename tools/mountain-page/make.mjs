@@ -38,7 +38,7 @@ copyFileSync(join(from, 'who.jpg'), join(out, 'who.jpg'));
 const people = recut(join(out, 'people'), /^\d+\.json$/), folks = recut(join(out, 'people', folk), /^\d+\.json$/), made = Keys.map((k) => ({ ...list.places.find((p) => p.key === k), parts: recut(join(out, k), /^\d+\.json$/), later: recut(join(out, k), /^later-\d+\.json$/), folks, leg: undefined }));
 copied(join(walk, 'page'), out, kept);
 rmSync(join(out, 'clouds'), { recursive: true, force: true });
-copied(join(walk, 'page/clouds'), join(out, 'clouds'), (f) => !/storm|broken/.test(f));
+copied(join(walk, 'page/clouds'), join(out, 'clouds'), (f) => !/broken|whole|ends-fair|^storm-(0|full|none)/.test(f));
 const lights = join(out, 'clouds/light.json'), Whole = 690000;
 let said = readFileSync(lights, 'utf8');
 for (const f of readdirSync(join(out, 'clouds')).filter((n) => n.endsWith('.gz'))) {
@@ -51,7 +51,7 @@ for (const f of readdirSync(join(out, 'clouds')).filter((n) => n.endsWith('.gz')
   rmSync(join(out, 'clouds', f));
 }
 writeFileSync(lights, said);
-if (/\.gz"/.test(said.replace(/"(storm|broken)[^"]*"/g, ''))) throw new Error('light.json names its files another way now: teach make.mjs');
+if (/\.gz"/.test(said.replace(/"(broken|whole|storm-(0|full|none))[^"]*"/g, ''))) throw new Error('light.json names its files another way now: teach make.mjs');
 const told = join(walk, 'build/wing-told'), bin = join(walk, 'build/wingbin');
 if (!existsSync(join(told, 'isles.json'))) {
   execFileSync('dotnet', ['build', join(walk, 'Wing'), '-c', 'Release', '-v', 'q', '--nologo', '-o', bin], { stdio: 'inherit' });

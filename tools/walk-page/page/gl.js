@@ -1,9 +1,24 @@
 // The few things every WebGL2 page needs: programs with their uniforms by name, buffers, textures, and the matrices of an eye and of a sun.
-export function program(gl, { vert, frag }) {
+const written = (gl, { vert, frag }) => [vert, frag].map((text) => gl.airs?.(text) ?? text);
+
+export async function ahead(gl, sources) {
+  const more = gl.getExtension('KHR_parallel_shader_compile'), soon = (gl.soon ??= new Map());
+  if (!more) return;
+  const begun = sources.map((source) => {
+    const p = program(gl, source), key = written(gl, source).join();
+    soon.set(key, [...(soon.get(key) ?? []), p]);
+    return p;
+  });
+  for (const p of begun) while (!gl.isContextLost() && gl.isProgram(p) && !gl.getProgramParameter(p, more.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 60));
+}
+
+export function program(gl, source) {
+  const texts = written(gl, source), soon = gl.soon?.get(texts.join())?.pop();
+  if (soon) return soon;
   const p = gl.createProgram();
-  for (const [kind, text] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
+  for (const [kind, text] of [[gl.VERTEX_SHADER, texts[0]], [gl.FRAGMENT_SHADER, texts[1]]]) {
     const s = gl.createShader(kind);
-    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${gl.airs?.(text) ?? text}`);
+    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${text}`);
     gl.compileShader(s);
     gl.attachShader(p, s);
     p.shaders = [...(p.shaders ?? []), s];
@@ -103,6 +118,8 @@ export function sunMatrix(way, middle, half, deep) {
   const { f, r, u } = looking(way.map((v) => -v)), x = dot(r, middle), y = dot(u, middle), z = dot(f, middle);
   return new Float32Array([r[0] / half, u[0] / half, f[0] / deep, 0, r[1] / half, u[1] / half, f[1] / deep, 0, r[2] / half, u[2] / half, f[2] / deep, 0, -x / half, -y / half, -z / deep, 1]);
 }
+
+export const farthest = (eye, lo, hi) => Math.hypot(...eye.map((v, c) => Math.max(Math.abs(lo[c] - v), Math.abs(hi[c] - v))));
 
 export function within(seen, lo, hi) {
   for (let p = 0; p < 6; p++) {

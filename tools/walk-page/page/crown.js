@@ -83,6 +83,8 @@ export function mists(n) {
   return out;
 }
 
+export const crownSources = Object.values(own);
+
 export class Crown {
   constructor(gl, town, small) {
     Object.assign(this, { gl, town, small, f: town.facts });

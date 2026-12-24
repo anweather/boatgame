@@ -1,13 +1,16 @@
-// The city above the clouds on the page (the place `peak-hanging`): the sea of cloud under it, marched at half the picture's size and laid where nothing nearer stands, with other peaks' tips in it and a storm lit from inside at night; the grey when the eye itself is in the cloud; the water in the split-bamboo gutters, the nets that comb the cloud, the kites on their lines; and the lift: a basket that rises while a barrel of cloud water sinks. The clouds here are the page's own until the game's come (brief 311, look/clouds-in-the-browser): Clouds is the one class to change for them, asked only high(x, z), take(all) and draw(all, screen, counted). The rock is page/gorge.js's.
+// The city above the clouds on the page (the place `peak-hanging`): the sea of cloud under it, marched at half the picture's size and laid where nothing nearer stands, with other peaks' tips in it and a storm lit from inside at night; the grey when the eye itself is in the cloud; the water in the split-bamboo gutters, the nets that comb the cloud, the kites on their lines; and the lift: a basket that rises while a barrel of cloud water sinks. The clouds here are the page's own (Clouds) only until the game's stand (heaven.js, Peak.great), or for good with #own in the address. The rock is page/gorge.js's.
 import { linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
 import { Base } from './below.js';
 
 const Wide = 512, Smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), mix = (a, b, t) => a + (b - a) * t;
 export const Top = -665, Falls = 9;
+const GreatTop = -156;
 const Rests = 4, Spans = [15500, 4700, 1240, 330], Highs = [230, 330, 92, 13], Storm = [-3300, -1700, 1350, 330], Drift = [3.1, 1.2];
 
 const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+let billowed = null;
 
 function billows() {
   const data = new Uint8Array(Wide * Wide * 4), own = (cells, seed) => {
@@ -189,7 +192,7 @@ void main() {
 }`,
 };
 
-const strip = {
+export const strip = {
   vert: `uniform mat4 seen;
 layout(location=0) in vec3 place;
 layout(location=1) in vec4 told_;
@@ -218,7 +221,7 @@ void main() {
 }`,
 };
 
-const net = {
+export const net = {
   vert: `uniform mat4 seen;
 uniform float clock;
 layout(location=0) in vec3 place;
@@ -333,7 +336,7 @@ function buffered(gl, data, sizes, use = gl.STATIC_DRAW) {
 
 export class Clouds {
   constructor(gl, small) {
-    Object.assign(this, { gl, small, drift: Drift, data: billows(), soon: program(gl, marched), told: gl.getExtension('KHR_parallel_shader_compile'), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
+    Object.assign(this, { gl, small, drift: Drift, data: (billowed ??= billows()), soon: program(gl, marched), told: gl.getExtension('KHR_parallel_shader_compile'), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
     const t = (this.picture = gl.createTexture());
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Wide, Wide, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.data);
@@ -434,6 +437,8 @@ export class Clouds {
 
 const Blue = [0.035, 0.085, 0.3], Pale = [0.62, 0.58, 0.49];
 
+export const peakSources = [marched, laid, strip, net, kite, string];
+
 export class Peak {
   constructor(gl, town, small) {
     const said = town.facts.peak, faces = [[0, 0.72, 0], [-0.5, 0.18, -0.1], [0, 0.18, 0.05], [0.5, 0.18, -0.1], [0, -0.62, 0.02]], tri = [[0, 1, 2], [0, 2, 3], [1, 4, 2], [2, 4, 3]];
@@ -444,10 +449,10 @@ export class Peak {
     const [x, y, z] = eye;
     this.swells = 0.62 + 0.5 * Smooth(t * 1.4) - 0.25 * Smooth((t - 1.2) / 0.6);
     this.night = Smooth((t - 1) / 0.7);
-    const great = this.heaven?.shows, top = great ? this.heaven.top(y) : this.clouds.high(x, z, clock, this.swells), floor = this.below ? Smooth((y - (Base - 46 + 22 * Math.sin(x / 31 + z / 47))) / 78) : 1, deep = Math.max(great ? this.heaven.within : Smooth((top + 26 - y) / 62), great ? Smooth((Base + 190 - y) / 90) : 0) * floor, light = 0.52 + 0.48 * Smooth((y - (top - 78)) / 72);
+    const flown = this.heaven?.shows, top = flown ? this.heaven.top(y) : this.great ? GreatTop : this.clouds.high(x, z, clock, this.swells), floor = this.below ? Smooth((y - (Base - 46 + 22 * Math.sin(x / 31 + z / 47))) / 78) : 1, deep = Math.max(flown ? this.heaven.within : Smooth((top + 26 - y) / 62), flown ? Smooth((Base + 190 - y) / 90) : 0) * floor, light = 0.52 + 0.48 * Smooth((y - (top - 78)) / 72);
     this.inCloud = deep;
     this.top = top;
-    this.under = !!this.below && y < (great ? Base + 60 : Math.min(Base + 60, top));
+    this.under = !!this.below && y < (flown ? Base + 60 : Math.min(Base + 60, top));
     if (this.under) this.below.light(h);
     if (deep <= 0) return h;
     if (this.below) return this.whites(h, deep, Smooth((y - Base) / Math.max(120, top - Base)), x, y, z, clock);
@@ -483,7 +488,12 @@ export class Peak {
 
   given(all) {
     const lit = [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3), this.grey?.[c] ?? 0, this.inCloud));
-    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.heaven?.shows ? -5000 : this.below ? this.clouds.high(40, 90, all.clock, this.swells) : this.top, melts: this.below && !this.heaven?.shows ? 1 : 0, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
+    const clearOf = this.heaven?.shows ? -5000 : this.great ? (this.inCloud > 0 ? GreatTop - 500 * (1 - this.inCloud) : -5000) : this.below ? this.clouds.high(40, 90, all.clock, this.swells) : this.top;
+    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: clearOf, melts: this.below && !this.heaven?.shows ? 1 : 0, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
+  }
+
+  stands(eye) {
+    return Math.max(0, ...this.said.kites.map((k) => Math.hypot(...k.from.map((v, i) => v - eye[i])) + k.length + 20 * k.size));
   }
 
   shifts(from, kind) {
@@ -495,7 +505,7 @@ export class Peak {
       this.heaven.behind(all);
       return void counted.draws++;
     }
-    this.clouds.draw(all, screen, counted, this);
+    if (!this.great) this.clouds.draw(all, screen, counted, this);
   }
 
   runs(all, eye, counted) {
