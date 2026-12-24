@@ -448,6 +448,7 @@
     <Compile Include="$(Game)Boats/ShipMadeDecks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeHull.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeRig.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipMadeNest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeRooms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeOnDeck.cs" Link="Game/%(Filename)%(Extension)" />

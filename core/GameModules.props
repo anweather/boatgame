@@ -1220,6 +1220,7 @@
     <GameModuleFile Include="$(Game)Boats/ShipMadeDecks.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeHull.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeKeepsakes.cs"                           Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeNest.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeOnDeck.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeRig.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeRooms.cs"                               Module="boats" />
