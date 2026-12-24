@@ -18,6 +18,13 @@ public sealed class TownUpon : MonoBehaviour
         public Vector3 off;
         public TownChair.Shapes chair;
         public string file;
+
+        public Opened Light()
+        {
+            town.WithoutItsShapes();
+            folk = System.Array.Empty<TownFolkMade>();
+            return this;
+        }
     }
 
     static readonly List<Task<Opened>> opening = new();
@@ -61,7 +68,7 @@ public sealed class TownUpon : MonoBehaviour
         foreach (var (under, key, off) in TownSpots.Upon.Where(u => u.on == on))
         {
             string file = Path.Combine(folder, key + TownInWorld.Kind);
-            if (File.Exists(file)) opening.Add(LowWork.Run(() => Open(file, key, off)));
+            if (File.Exists(file)) opening.Add(LowWork.Run(() => ahead ? Open(file, key, off) : Open(file, key, off).Light()));
             else Debug.LogWarning($"TOWN no file {file}: {under} stands without {key}; write it with the core's town-keep {key}");
         }
         if (ahead) foreach (var o in opening) TownLaid.CookAhead(o.Result.town);
@@ -93,6 +100,7 @@ public sealed class TownUpon : MonoBehaviour
             var u = go.AddComponent<TownUpon>();
             u.of = o.Result;
             u.edge = new OverTheEdge(o.Result.place.lostUnder);
+            if (!TownInWorld.StartsHere) u.ReadsAgain();
             all.Add(u);
             if (o.Result.chair == null) continue;
             var chair = new GameObject("The chair's way").AddComponent<TownChair>();
@@ -115,10 +123,15 @@ public sealed class TownUpon : MonoBehaviour
         Destroy(laid.gameObject);
         if (hands != null) Destroy(hands);
         (laid, laying, hands) = (null, null, null);
+        of.Light();
+        ReadsAgain();
+    }
+
+    void ReadsAgain()
+    {
         var (file, key, off) = (of.file, of.town.key, of.off);
         reads = () => LowWork.Run(() => Open(file, key, off));
     }
-
 
     public static bool Holds(Vector3 at)
     {

@@ -18,7 +18,7 @@ public sealed class TownLaid : MonoBehaviour
     TownGrass grass;
     Material ground, blades;
     Texture2D straw;
-    TownKept of;
+    readonly List<object> asked = new();
     static readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
 
     public bool Done { get; private set; }
@@ -35,7 +35,8 @@ public sealed class TownLaid : MonoBehaviour
         bool grounded = town.ground.Count > 0;
         if (grounded) Looks(town.land);
         shapes.Palette(town.looks, KitGrain.ColourOf);
-        of = town;
+        asked.AddRange(town.ground);
+        asked.AddRange(town.cells);
         yield return 0;
         foreach (int _ in Cooks(town)) yield return 0;
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))
@@ -327,11 +328,7 @@ public sealed class TownLaid : MonoBehaviour
     void OnDestroy()
     {
         foreach (var (_, _, cooked) in cooking) cooked.Wait();
-        if (of != null)
-        {
-            foreach (var p in of.ground) Uncooked(p);
-            foreach (var c in of.cells) Uncooked(c);
-        }
+        foreach (var what in asked) Uncooked(what);
         CanopyLight.None();
         IndoorLight.None();
         Shader.SetGlobalVector(PlaceId, Vector4.zero);

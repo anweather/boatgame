@@ -39,6 +39,13 @@ public sealed class TownInWorld : MonoBehaviour
         public Folk talk;
         public WayUpInPlay.Opened wayUp;
         public KitMesh[] wings;
+
+        public Opened Light()
+        {
+            town.WithoutItsShapes();
+            folk = System.Array.Empty<TownFolkMade>();
+            return this;
+        }
     }
 
     static Task<Opened> opening, again;
@@ -57,7 +64,7 @@ public sealed class TownInWorld : MonoBehaviour
     RopeInPlay rope;
     float[] ropeKept;
     TownHandsInWorld hands;
-    bool stale;
+    bool stale = !StartsHere;
     TownLaid laid;
     IEnumerator<int> laying;
     OverTheEdge edge;
@@ -98,7 +105,7 @@ public sealed class TownInWorld : MonoBehaviour
         var seat = SailToTheSpires.SeatOn(spot);
         if (seat != null) spot = seat.Seats(spot);
         var up = WayUpInPlay.Open(k => Path.Combine(Path.GetDirectoryName(file), k + Kind));
-        opening = LowWork.Run(() => Open(file, spot, up, seat));
+        opening = LowWork.Run(() => StartsHere ? Open(file, spot, up, seat) : Open(file, spot, up, seat).Light());
         (again, reads) = (null, () => LowWork.Run(() => Open(file, spot, up, seat)));
         TownUpon.HandIn(key, Path.GetDirectoryName(file), StartsHere);
         overTheCloud = spot.OverTheCloud;
@@ -192,6 +199,7 @@ public sealed class TownInWorld : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        useGUILayout = false;
         var o = opening.Result;
         transform.position = o.corner;
         (start, land, isle) = (WayUpInPlay.Begins(RopeInPlay.Begins(o.town.start), o.wayUp), o.town.land, o.isle);
@@ -400,6 +408,7 @@ public sealed class TownInWorld : MonoBehaviour
     void LetGo()
     {
         Destroy(laid.gameObject);
+        opening.Result.Light();
         if (rope != null)
         {
             ropeKept = rope.Keeping.Told();
