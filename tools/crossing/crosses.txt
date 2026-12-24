@@ -1040,6 +1040,7 @@ LandPlan/Hollow/ChairHands.cs
 LandPlan/Hollow/ChairNeighbour.cs
 LandPlan/Hollow/DarkWalk.cs
 LandPlan/Hollow/HollowChair.cs
+LandPlan/Hollow/HollowEarshot.cs
 LandPlan/Hollow/HollowPlan.cs
 LandPlan/Hollow/HollowSites.cs
 LandPlan/Hollow/HollowSkin.cs
@@ -1058,6 +1059,7 @@ LandPlan/Hollow/RiverHands.cs
 LandPlan/Hollow/RiverPilot.cs
 LandPlan/Hollow/RiverRaft.cs
 LandPlan/Hollow/RiverRun.cs
+LandPlan/Hollow/WaysHeard.cs
 LandPlan/Hollow/WaysHere.cs
 LandPlan/Hollow/WornPassage.cs
 LandPlan/HomeCave.cs

@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 
-// The new cities' sounds as the game holds and asks for them (Resources/TownSound, TownBank, TownHearing): every list reads, its clips are there; a clip is asked for once, cut as its list says, given back a block at a time and let go when nobody has heard it for a while; the basket's drum is heard only while it rides and its brake as it stands; in a cloud what is far falls silent and what is near does not; a sound of the light goes where the light lies.
+// The new cities' sounds as the game holds and asks for them (Resources/TownSound, TownBank, TownHearing): every list reads, its clips are there; a clip is asked for once, cut as its list says, given back a block at a time and let go when nobody has heard it for a while; the basket's drum is heard only while it rides and its brake as it stands; in a cloud what is far falls silent and what is near does not; a sound of the light goes where the light lies; and under the great roof of the city in the cave a blow comes back late from the far walls.
 public class CitiesHeardTests
 {
     static readonly string Kept = Path.Combine(Root(), "unity", "Assets", "Resources", "TownSound");
@@ -18,7 +18,7 @@ public class CitiesHeardTests
 
     static TownSounds Of(string place) => TownSounds.Read(File.ReadAllText(Path.Combine(Kept, place + ".json")));
 
-    static readonly TownSounds Peak = Of("peak-hanging");
+    static readonly TownSounds Peak = Of("peak-hanging"), Hollow = Of("hollow");
 
     static double Loud(TownSounds town, string name, double[] ear, TownNow now) => TownHearing.Heard(town, new TownShape(), ear, now).Where(v => town.sounds[v.sound].name == name).Select(v => v.loud).DefaultIfEmpty(0.0).Max();
 
@@ -27,8 +27,11 @@ public class CitiesHeardTests
     {
         Assert.IsNotNull(Peak.windByDay);
         Assert.IsNotNull(Peak.windFrom);
-        foreach (var s in Peak.sounds) Assert.IsTrue(Peak.clips.ContainsKey(s.clip), s.name);
-        foreach (var c in Peak.clips.Values) FileAssert.Exists(Path.Combine(Kept, c.file));
+        foreach (var town in new[] { Peak, Hollow })
+        {
+            foreach (var s in town.sounds) Assert.IsTrue(town.clips.ContainsKey(s.clip), s.name);
+            foreach (var c in town.clips.Values) FileAssert.Exists(Path.Combine(Kept, c.file));
+        }
     }
 
     [Test]
@@ -101,6 +104,37 @@ public class CitiesHeardTests
     }
 
     [Test]
+    public void InTheCaveASoundComesByItsWaysAndNotStraight()
+    {
+        double[] ear = { 0, 0, 0 };
+        const string Smith = "the smith";
+        TownNow Now(Func<double[], double[]> comes) => new() { clock = 700.0, hour = 11.0, comes = comes };
+        double Most(Func<double[], double[]> comes) => Enumerable.Range(0, 60).Max(i => TownHearing.Heard(Hollow, new TownShape(), ear, new TownNow { clock = 700.0 + i * 0.5, hour = 11.0, comes = comes }).Where(v => Hollow.sounds[v.sound].name == Smith).Select(v => v.loud).DefaultIfEmpty(0.0).Max());
+        Assert.IsEmpty(TownHearing.Heard(Hollow, new TownShape(), ear, Now(_ => null)).Where(v => Hollow.sounds[v.sound].place != "round"), "nothing is heard through the rock");
+        double near = Most(_ => new[] { 16.0, 0.0, 1.0, 5.0, 0.0, 0.0 }), far = Most(_ => new[] { 120.0, 0.3, 0.6, 5.0, 0.0, 0.0 });
+        Assert.Greater(near, 0.4);
+        Assert.That(far, Is.InRange(0.004, near * 0.2));
+        foreach (var v in TownHearing.Heard(Hollow, new TownShape(), ear, Now(_ => new[] { 16.0, 0.3, 1.0, 5.0, 0.0, 0.0 })).Where(v => Hollow.sounds[v.sound].place != "round"))
+        {
+            CollectionAssert.AreEqual(new[] { 5.0, 0.0, 0.0 }, v.at);
+            Assert.AreEqual(0.3, v.dull);
+        }
+    }
+
+    [Test]
+    public void OnesBreathGoesInAndThenOutAndOnlyWhereTheRockIsClose()
+    {
+        int Of(string name) => Hollow.sounds.FindIndex(s => s.name == name);
+        var now = new TownNow { hour = 11.0, close = 1.0 };
+        var into = TownHearing.Strokes(Hollow, Of("one's own breath, in"), 0, 1000.0, 1100.0, now);
+        var gone = TownHearing.Strokes(Hollow, Of("one's own breath, out"), 0, 1000.0, 1106.0, now);
+        Assert.Greater(into.Count, 20);
+        foreach (var i in into) Assert.That(gone.Where(g => g.start > i.start).Min(g => g.start) - i.start, Is.InRange(1.2, 2.2));
+        now.close = 0.0;
+        Assert.IsEmpty(TownHearing.Strokes(Hollow, Of("one's own breath, in"), 0, 1000.0, 1100.0, now));
+    }
+
+    [Test]
     public void ASoundOfTheLightGoesWhereItLies()
     {
         var town = new TownSounds { town = "a", seed = 1 };
@@ -112,5 +146,36 @@ public class CitiesHeardTests
         var heard = TownHearing.Heard(town, new TownShape(), ear, new TownNow { clock = 1.0, hour = 12.0, lit = 1.0, light = new double[] { 3, 0, 4 } });
         Assert.AreEqual(1.0, heard.Single().loud, 1e-9);
         CollectionAssert.AreEqual(new double[] { 3, 0, 4 }, heard.Single().at);
+    }
+}
+
+public class UnderTheGreatRoofTests
+{
+    static readonly HollowSolid hall = new();
+
+    static EchoBack.Face Look(UnityEngine.Vector3 from, UnityEngine.Vector2 way)
+    {
+        for (float gone = 1.5f; gone < 330f; gone += 1.5f)
+        {
+            var p = from + new UnityEngine.Vector3(way.x, 0f, way.y) * gone;
+            if (hall.Rock(p) <= 0f) continue;
+            float high = 0f;
+            while (high < 40f && hall.Rock(p + UnityEngine.Vector3.up * high + new UnityEngine.Vector3(way.x, 0f, way.y) * 2f) > 0f) high += 4f;
+            return EchoBack.Wall(Stuff.Stone, gone, high, p);
+        }
+        return default;
+    }
+
+    [Test]
+    public void EachBlowComesBackLate()
+    {
+        foreach (var (what, from) in new[] { ("the smith", new UnityEngine.Vector3(30f, 11f, -46f)), ("the quay", new UnityEngine.Vector3(-66f, 3f, 33f)) })
+        {
+            var back = EchoBack.Of(from, new UnityEngine.Vector3(8f, 4.6f, 24f), Look);
+            TestContext.Out.WriteLine($"{what}: {string.Join(", ", back.Select(b => $"{b.late:0.00} s at {EchoBack.Loud(b, 1f):0.000}"))}");
+            Assert.IsNotEmpty(back, what);
+            Assert.Greater(back[^1].late, 0.4f, what);
+            Assert.Greater(back.Max(b => EchoBack.Loud(b, 1f)), 0.1f, what);
+        }
     }
 }

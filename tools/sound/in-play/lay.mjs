@@ -1,4 +1,4 @@
-// What a place sounds like in the game itself, laid from what its web page has: `node tools/sound/in-play/lay.mjs <place>` reads tools/sound/in-play/<place>.json (which of the page's clips and sounds come along, what the game changes in them because it knows its own clouds, lift, rock and light, and what is new), takes the page's own clips out of its files as they are, makes the few that are sums (made.mjs), and writes unity/Assets/Resources/TownSound/<place>.json with its clips beside it, each with the settings Unity reads it by. The same in, the same out.
+// What a place sounds like in the game itself, laid from what its web page has: `node tools/sound/in-play/lay.mjs <place>` reads tools/sound/in-play/<place>.json (which of the page's clips and sounds come along, and clips kept on another page's branch, what the game changes in them because it knows its own clouds, lift, rock and light, and what is new), takes the page's own clips out of its files as they are, makes the few that are sums (made.mjs), and writes unity/Assets/Resources/TownSound/<place>.json with its clips beside it, each with the settings Unity reads it by. The same in, the same out.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -43,6 +43,21 @@ function pageClips(page) {
   return whole;
 }
 
+const shown = (at) => JSON.parse(execFileSync('git', ['show', at], { cwd: root, maxBuffer: 1 << 28 }).toString()), kepts = new Map();
+
+function keptOf(branch) {
+  if (!kepts.has(branch)) {
+    const { parts, clips } = shown(`origin/${branch}:clips.json`), whole = {};
+    for (let i = 0; i < (parts ?? 2); i++) Object.assign(whole, shown(`origin/${branch}:clips-${i}.json`));
+    kepts.set(branch, { list: clips ?? shown(`origin/${branch}:clips.json`), whole });
+  }
+  return kepts.get(branch);
+}
+
+const Diagonal = Math.SQRT1_2, inTheHall = ([x, y, z]) => [-108 + (x - 309.5 - (z - 50)) * Diagonal, y, -58 + (x - 309.5 + z - 50) * Diagonal].map((v) => +v.toFixed(2));
+
+const placed = ({ ways, ...s }) => (ways ? { ...s, ...(s.at ? { at: s.at.map(inTheHall) } : {}), ...(s.line ? { line: s.line.map(inTheHall) } : {}) } : s);
+
 function lay(place) {
   const plan = read(join(here, `${place}.json`)), work = mkdtempSync(join(tmpdir(), 'in-play-')), clips = {}, list = [], cap = read(join(sounds, 'cap-landing.json')).clips;
   const page = plan.page ? { at: plan.page, town: read(join(root, `${plan.page}.json`)) } : null, whole = page ? pageClips(page) : {};
@@ -56,7 +71,12 @@ function lay(place) {
   };
   const pageFile = {};
   for (const [name, c] of Object.entries(plan.clips)) {
-    if (c.cap) clips[name] = cap[c.cap].takes ? { file: cap[c.cap].file, takes: trimmed(cap[c.cap].file, cap[c.cap].takes) } : cap[c.cap];
+    if (c.kept) {
+      const from = keptOf(c.kept), asked = from.list[c.clip ?? name], raw = join(work, `${name}.mp3`);
+      writeFileSync(raw, Buffer.from(from.whole[c.clip ?? name], 'base64'));
+      const file = encoded(name, raw, c.rate ? ['-ar', String(c.rate)] : []);
+      clips[name] = { file, ...(asked.takes ? { takes: trimmed(file, asked.takes) } : { loop: asked.loop }) };
+    } else if (c.cap) clips[name] = cap[c.cap].takes ? { file: cap[c.cap].file, takes: trimmed(cap[c.cap].file, cap[c.cap].takes) } : cap[c.cap];
     else if (c.made) {
       const { samples, takes, loop } = made[c.made]();
       const raw = join(work, `${name}.wav`);
@@ -78,8 +98,8 @@ function lay(place) {
     for (const k of Object.keys(changed)) if (changed[k] === null) delete changed[k];
     list.push(changed);
   }
-  for (const name of [...plan.leaves, ...Object.keys(plan.changes)]) if (!page.town.sounds.some((s) => s.name === name)) throw new Error(`the page has no sound called "${name}"`);
-  list.push(...plan.sounds);
+  for (const name of [...(plan.leaves ?? []), ...Object.keys(plan.changes ?? {})]) if (!page.town.sounds.some((s) => s.name === name)) throw new Error(`the page has no sound called "${name}"`);
+  list.push(...plan.sounds.map(placed));
   for (const s of list) if (!clips[s.clip]) throw new Error(`"${s.name}" asks for a clip ${s.clip} that the plan does not bring`);
   for (const name of Object.keys(clips)) if (!list.some((s) => s.clip === name)) throw new Error(`nothing plays the clip ${name}`);
   const wind = plan.wind ?? page?.town.wind, to = join(sounds, `${place}.json`);

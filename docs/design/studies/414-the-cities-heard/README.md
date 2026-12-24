@@ -27,6 +27,27 @@ What was left out: the harbour's water, wood, birds and rain (nobody can stand t
 **A cloud through the town:** when one lies round you, nothing over 38 m off is heard and what is near stays as it was. In the game's sky the belt lies at 1,500 to 1,840 m and the town at 2,225, so it is
 heard in the basket, and in the town only when a great storm goes through it. The page can send a cloud through the street; the game's sky does not draw one there yet. Once it does, `Sky.GreyAt` is the one place to say so.
 
+## The city in the cave, and the two ways to it
+
+Start: `-city-in-the-cave -new-game` (on foot in the sea cave); the Debug page has "Go to the city in the cave" and "Go to the black river on the raft".
+
+| Where (the hall's own metres) | Hour | One must hear | What is wrong if not |
+|---|---|---|---|
+| The breathing crack, on foot, before the ledge | 11 | nearly nothing: one's own breath in and out, a draught that hums low, a drop. Under it, from in front, the town, long before one sees it, a little more with every bend | the town at one's side, through the rock, or from the first step: `WaysHeard` |
+| The ledge, -105, 30, -57 | 11 | the breath is gone; the whole town far below, a drop that rings nothing, the smith to the right, each blow back from the far wall after about half a second | no answer: the rock's colliders (`EarsHeard.Face`) |
+| The market, 16, 3, 28 | 12 | when the Light comes the crowd and the children go where it lies, and with it as it moves; the smith and the mallet rest. When it has gone they begin again | the crowd stays where it was |
+| The quay, -64, 1.6, 34 | 0:30 | the lake at its stones, now and then a drop far out; of the town a breath | voices by night |
+| The raft, from the fork down the quiet arm | any | a low roar to the left, over the fall, that one leaves; then the race in front, from a good forty metres off, well before the raft is taken | one is in it before one hears it |
+
+**How a sound comes to one:** never through the rock. The passages are points, and which see each other is asked of the rock once, on a worker, as the game starts; until that is done (about half a second here) the
+city is silent. Then each sound comes by its shortest open way, from the last corner before one, duller by its bends. One telling takes 3 ms on a worker, when one has gone 0.7 m; the game's own thread reads a table.
+
+**The great roof** answers through the game's own echo off rock (`EchoBack`), which now takes the smith, the mallet and the children too. It looks level, to the walls; a blow straight up is not asked.
+Worn from the same rock without Unity: the smith's blow comes back to the market after 0.40 to 0.50 s, the mallet's after 0.28 and 0.46.
+
+From the dark by ear's recordings (public domain or CC0): breath, lapping, the stream, the sea, the town's murmur. From numbers: a drop into deep water, the smith's blow (as on the page), the draught, the river's mouth, race and fall.
+**Not there:** the page's cloth on rock and torch, for the game has those of its own; a sound that is quick where one squeezes through.
+
 ## The levels, by the rule and not by ear
 
 RMS of both ears in dB, 30 s a spot (the basket 80 s). Not in it: the game's own echo of the room and the head's shade.
@@ -38,6 +59,11 @@ RMS of both ears in dB, 30 s a spot (the basket 80 s). Not in it: the game's own
 | market | -25.8 | -22.2 | -28.3 | -10.5 | 21 MB |
 | the Lip | -25.7 | -21.2 | -31.7 | -10.9 | 13 MB |
 | goats' ledge | -29.0 | -22.9 | -33.6 | -6.6 | 18 MB |
+| the crack | -38.2 | -34.5 | -42.7 | -22.6 | 8 MB |
+| the cave's ledge | -36.1 | -35.1 | -37.3 | -20.1 | 6 MB |
+| the market in the Light | -22.3 | -20.6 | -24.2 | -5.1 | 7 MB |
+| the quay at night | -36.8 | -34.4 | -38.8 | -20.6 | 7 MB |
+| the river, fork to race | -28.7 | -22.8 | -35.7 | -11.9 | 6 MB |
 
 The share of wind at each spot is the one measured on the page's quarter; in the game it is worked out there, by 25 rays when one has moved half a metre.
 
@@ -49,4 +75,4 @@ The share of wind at each spot is the one measured on the page's quarter; in the
 
 ## What to watch
 
-`TownSound.Hear`, `TownSound.Blows` and `BankReader.Update` in the frame costs, while walking from the street to the Lip.
+`TownSound.Hear`, `TownSound.Blows`, `HollowInWorld.Update` and `BankReader.Update` in the frame costs, while walking from the street to the Lip.

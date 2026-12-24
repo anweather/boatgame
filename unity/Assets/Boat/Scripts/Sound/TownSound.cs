@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class TownSound : MonoBehaviour
 {
     public const string Folder = "TownSound/", Group = "Town", Calls = "Shout";
-    public const float Often = 0.1f, EasesIn = 0.12f, Within = 420f, DriesIn = 420f, Echoes = 1.1f, Lasts = 4096f, StandsAgain = 0.5f, TurnsAgain = 0.03f, KnownFor = 2f, Streams = 1f, LetsGoEvery = 5f;
+    public const float Often = 0.1f, EasesIn = 0.12f, Within = 420f, DriesIn = 420f, Echoes = 1.1f, Lasts = 4096f, StandsAgain = 0.5f, TurnsAgain = 0.03f, KnownFor = 2f, Streams = 1f, AnswersOver = 6f, LetsGoEvery = 5f;
 
     sealed class Slot
     {
@@ -179,6 +179,14 @@ public sealed class TownSound : MonoBehaviour
         (now.air, now.over, now.from) = (open * stood.speed * TownHearing.WindAt(now.clock), stood.over, from);
     }
 
+    void Draws(Vector3 at, ref TownNow now)
+    {
+        if (of.draught == null) return;
+        var air = of.draught(of.corner + at);
+        now.air = air.magnitude;
+        if (now.air > 1e-3) now.from = D(-air.normalized);
+    }
+
     void Hear(Vector3 at)
     {
         using var cost = Cost.Of("TownSound.Hear");
@@ -189,7 +197,11 @@ public sealed class TownSound : MonoBehaviour
         if (of.light?.Invoke() is { } light) now.light = D(light);
         if (of.gone?.Invoke() is { } gone) now.evening = gone;
         if (of.stirred != null) now.stirred = of.stirred();
+        if (of.close != null) now.close = of.close(of.corner + at);
+        of.listens?.Invoke(at);
+        now.comes = of.comes;
         Blows(ear, ref now);
+        Draws(at, ref now);
         var heard = TownHearing.Heard(town, shape, ear, now);
         kept.Clear();
         foreach (var h in heard) kept.Add(h.Key);
@@ -263,7 +275,7 @@ public sealed class TownSound : MonoBehaviour
         source.timeSamples = Mathf.Clamp((int)(late * h.pitch * clip.frequency), 0, clip.samples - 1);
         source.PlayDelayed((float)System.Math.Max(0.0, -late));
         var s = town.sounds[h.sound];
-        if (late <= 0.05 && s.answered && isShort) EarsHeard.Called(Calls, clip, source.transform.position, (float)s.level * Truly.Share(Group), (float)h.pitch, (float)System.Math.Max(0.0, -late));
+        if (late <= 0.05 && s.answered && isShort) EarsHeard.Called(Calls, clip, source.transform.position, Mathf.Min((float)s.level, AnswersOver * (float)h.loud) * Truly.Share(Group), (float)h.pitch, (float)System.Math.Max(0.0, -late));
     }
 
     static float Loud(TownVoice h) => (float)h.loud * Truly.Share(Group);

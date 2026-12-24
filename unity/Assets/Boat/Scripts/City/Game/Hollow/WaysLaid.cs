@@ -71,7 +71,7 @@ public sealed class WaysLaid : MonoBehaviour
             solid.SetTriangles(tris, 0);
             own.Add(solid);
             var id = solid.GetEntityId();
-            cooking.Add((solid, At("Solid", p.foot), Task.Run(() => Physics.BakeMesh(id, false))));
+            cooking.Add((solid, At("Solid stone", p.foot), Task.Run(() => Physics.BakeMesh(id, false))));
             yield return 1;
             near[i] = Rock(p, p.near, p.nearCorners, rock);
             yield return 2;

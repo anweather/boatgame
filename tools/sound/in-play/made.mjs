@@ -1,4 +1,4 @@
-// The few clips of the places in the game that are sums and no recording, each from its own seed: a pair of choughs (a short falling rasp of a call, never a clean tone). Each gives its samples at 44,100 Hz and its takes, or its loop.
+// The few clips of the places in the game that are sums and no recording, each from its own seed: a pair of choughs (a short falling rasp of a call, never a clean tone), the smith's blow as the cave's page has it, the draught that hums in a crack (noise through a narrow place, no tone), the throat that drinks the river, its race and its fall. Each gives its samples at 44,100 Hz and its takes, or its loop.
 const Rate = 44100;
 
 const luck = (seed) => () => {
@@ -53,4 +53,41 @@ function chough() {
   });
 }
 
-export const made = { chough };
+function smith() {
+  return takesOf(6, 0.24, (k, n) => {
+    const r = luck(4240 + k), y = new Float64Array(n), low = 380 + 60 * r(), high = 640 + 70 * r();
+    for (let i = 0; i < n; i++) {
+      const u = i / Rate;
+      y[i] = (r() * 2 - 1) * Math.exp(-u * (80 + 30 * r())) * 0.7 + (Math.sin(u * 2 * Math.PI * low) * 0.4 + Math.sin(u * 2 * Math.PI * high) * 0.25) * Math.exp(-u * 48);
+    }
+    return y;
+  });
+}
+
+const Lead = 0.15;
+
+function looped(seconds, seed, make, peak) {
+  const n = Math.round(seconds * Rate), over = Math.round(1.5 * Rate), lead = Math.round(Lead * Rate), raw = make(n + over, luck(seed)), whole = new Float64Array(n);
+  for (let i = 0; i < n; i++) whole[i] = i < over ? raw[i] * Math.sin((0.5 * Math.PI * i) / over) + raw[n + i] * Math.cos((0.5 * Math.PI * i) / over) : raw[i];
+  const samples = Array.from({ length: n + lead * 2 }, (_, i) => whole[(i - lead + n) % n]);
+  return { samples: level(samples, peak), loop: [Lead, seconds] };
+}
+
+const slow = (r, every) => {
+  let a = r() * 2 - 1, b = r() * 2 - 1, at = 0;
+  return () => {
+    if (++at >= every * Rate) (at = 0), (a = b), (b = r() * 2 - 1);
+    const u = at / (every * Rate);
+    return a + (b - a) * u * u * (3 - 2 * u);
+  };
+};
+
+const water = (low, high, sways, seed, seconds, peak) => () => looped(seconds, seed, (n, r) => {
+  const y = new Float64Array(n), through = band(low, high), moves = sways.map(([every, much]) => [slow(r, every), much]);
+  for (let i = 0; i < n; i++) y[i] = through(r() * 2 - 1) * Math.max(0.12, 1 + moves.reduce((s, [m, much]) => s + m() * much, 0));
+  return y;
+}, peak);
+
+const draught = water(150, 330, [[2.7, 0.55], [1.3, 0.3]], 4141, 21, 0.6), gulp = water(45, 230, [[1.6, 0.7], [0.55, 0.45]], 4142, 19, 0.7), roar = water(28, 170, [[2.3, 0.2], [0.7, 0.12]], 4143, 23, 0.7), race = water(420, 5200, [[1.9, 0.2], [0.31, 0.22]], 4144, 20, 0.6);
+
+export const made = { chough, smith, draught, gulp, roar, race };

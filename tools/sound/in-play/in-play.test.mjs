@@ -78,7 +78,7 @@ for (const [place, all] of Object.entries(spots)) {
   }
 
   test(`${place}: turned about, the ears change over`, () => {
-    const [name, s] = Object.entries(all).find(([, s]) => typeof s.ear !== 'function' && Math.abs(hears(list, s, 8).ears[0] - hears(list, s, 8).ears[1]) > 0.5) ?? [];
+    const [name, s] = Object.entries(all).find(([, s]) => !s.stirred && Math.abs(hears(list, s, 8).ears[0] - hears(list, s, 8).ears[1]) > 0.5) ?? [];
     assert.ok(name, 'no spot has a side');
     const one = hears(list, s, 8).ears, other = hears(list, { ...s, faces: (s.faces ?? 0) + 180 }, 8).ears;
     assert.ok(Math.abs(one[0] - other[1]) < 0.6 && Math.abs(one[1] - other[0]) < 0.6, `${one} ${other}`);

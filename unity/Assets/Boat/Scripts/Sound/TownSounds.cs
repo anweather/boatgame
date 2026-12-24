@@ -18,8 +18,8 @@ public sealed class TownSounds
         public string name, clip, place, walks;
         public double[][] at, line, hours, high;
         public double[][][] paths;
-        public double[] bout, pitch, wet, air, grey, lit;
-        public double scattered, near, far, steep = 1.0, level, every, loose, pace, rests = -1.0, when = double.NaN;
+        public double[] bout, pitch, wet, air, grey, lit, close;
+        public double scattered, near, far, steep = 1.0, level, every, loose, after, pace, rests = -1.0, when = double.NaN;
         public bool wind, stirred, over, answered;
         public int Spots => at?.Length ?? paths?.Length ?? 1;
     }
@@ -58,8 +58,8 @@ public sealed class TownSounds
             {
                 name = W("name"), clip = W("clip"), place = W("place"), walks = W("walks"),
                 at = LL("at"), line = LL("line"), hours = LL("hours"), high = LL("high"), paths = s.TryGetValue("paths", out var paths) ? ((List<object>)paths).Select(Rows).ToArray() : null,
-                bout = L("bout"), pitch = L("pitch"), wet = L("wet"), air = L("air"), grey = L("grey"), lit = L("lit"),
-                scattered = N("scattered", 0.0), near = N("near", 0.0), far = N("far", 0.0), steep = N("steep", 1.0), level = N("level", 0.0), every = N("every", 0.0), loose = N("loose", 0.0), pace = N("pace", 0.0), rests = N("rests", -1.0), when = N("when", double.NaN),
+                bout = L("bout"), pitch = L("pitch"), wet = L("wet"), air = L("air"), grey = L("grey"), lit = L("lit"), close = L("close"),
+                scattered = N("scattered", 0.0), near = N("near", 0.0), far = N("far", 0.0), steep = N("steep", 1.0), level = N("level", 0.0), every = N("every", 0.0), loose = N("loose", 0.0), after = N("after", 0.0), pace = N("pace", 0.0), rests = N("rests", -1.0), when = N("when", double.NaN),
                 wind = s.ContainsKey("wind"), stirred = s.ContainsKey("stirred"), over = s.ContainsKey("over"), answered = s.ContainsKey("answered"),
             });
         }

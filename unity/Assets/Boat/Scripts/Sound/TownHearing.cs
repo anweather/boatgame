@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine. A place that knows its wind (WindByShape) hands over how hard it blows where one stands, from where, and how much is nothing underfoot: a sound with `air` comes with that wind, one with `over` with the drop, one with `high` by how high one stands; strokes `scattered` round one fall about so far off. While a cloud goes through the town (`grey`) what is near is heard and nothing far, the wind is wrapped, and a sound with a `grey` of its own comes with it or goes; one with `lit` comes with the light of the day where a place has its hour of it, and one whose place is the light goes where that light lies. The walk page (tools/walk-page) hears by this very file, turned to JavaScript by tools/walk-code.
+// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine. A place that knows its wind (WindByShape) hands over how hard it blows where one stands, from where, and how much is nothing underfoot: a sound with `air` comes with that wind, one with `over` with the drop, one with `high` by how high one stands; strokes `scattered` round one fall about so far off. While a cloud goes through the town (`grey`) what is near is heard and nothing far, the wind is wrapped, and a sound with a `grey` of its own comes with it or goes; one with `lit` comes with the light of the day where a place has its hour of it, and one whose place is the light goes where that light lies; one with `close` comes as the rock stands close round one. A place shut in the rock hands over how each sound comes to the ears by its ways (`comes`: how many metres, how dull, how much of it is left, and from where at last). The walk page (tools/walk-page) hears by this very file, turned to JavaScript by tools/walk-code.
 public sealed class TownShape
 {
     public readonly struct Room
@@ -43,7 +43,8 @@ public struct TownNow
 {
     public double clock, hour, wet, stirred;
     public double? evening, air;
-    public double over, grey, lit;
+    public double over, grey, lit, close;
+    public Func<double[], double[]> comes;
     public double[] from, light;
     public int jumps;
 }
@@ -122,7 +123,7 @@ public static class TownHearing
 
     static double Between(double[] ends, double at) => ends == null ? 1.0 : ends[0] + (ends[1] - ends[0]) * Clamp(at);
 
-    static double Comes(TownSounds.Sound s, TownNow now) => Between(s.wet, now.wet) * Between(s.grey, now.grey) * Between(s.lit, now.lit);
+    static double Comes(TownSounds.Sound s, TownNow now) => Between(s.wet, now.wet) * Between(s.grey, now.grey) * Between(s.lit, now.lit) * Between(s.close, now.close);
 
     static double Blown(TownSounds.Sound s, TownNow now)
     {
@@ -237,7 +238,7 @@ public static class TownHearing
         double low = s.pitch != null ? s.pitch[0] : 0.95, high = s.pitch != null ? s.pitch[1] : 1.06;
         for (long k = (long)Math.Floor(from / s.every) - 1; k * s.every <= to; k++)
         {
-            double start = (k + s.loose * Unit(town.seed, own, k, 1)) * s.every;
+            double start = (k + s.loose * Unit(town.seed, own, k, 1)) * s.every + s.after;
             if (start < from || start > to) continue;
             double along = 0.0, chance = Unit(town.seed, own, k, 2);
             if (round > 0.0)
@@ -298,9 +299,17 @@ public static class TownHearing
             bool round = s.place == "round", open = round || s.place == "canopy";
             var at = round ? Round(town, s, i * Salted + spot, struck, ear, now) : PlaceOf(town, s, spot, struck ?? default, ear, cap, shape, now.light);
             if (at == null) return;
-            double off = Far(at, ear), loud = s.level * share * (struck?.loud ?? 1.0) * (open ? round ? 1.0 : under : Fall(s.near, s.far, off, s.steep) * InTheGrey(now.grey, off)) * (s.wind ? WindAt(now.clock) : 1.0) * Blown(s, now);
+            bool byWays = !open && now.comes != null;
+            var come = byWays ? now.comes(at) : null;
+            if (byWays && come == null) return;
+            double off = byWays ? come[0] : Far(at, ear), loud = s.level * share * (struck?.loud ?? 1.0) * (open ? round ? 1.0 : under : Fall(s.near, s.far, off, s.steep) * InTheGrey(now.grey, off)) * (s.wind ? WindAt(now.clock) : 1.0) * Blown(s, now);
+            if (byWays)
+            {
+                loud *= come[2];
+                at = new[] { come[3], come[4], come[5] };
+            }
             if (loud < Quietest) return;
-            double dull = open ? indoors ? 0.75 : 0.0 : Dulled(shape, ear, at);
+            double dull = byWays ? come[1] : open ? indoors ? 0.75 : 0.0 : Dulled(shape, ear, at);
             bool together = !indoors && cap >= 0 && !open && Flat(at[0] - shape.canopies[cap][0], at[2] - shape.canopies[cap][2]) < shape.canopies[cap][3];
             loud *= Gain(dull) * (together ? 1.0 + 0.25 * under : 1.0);
             if (loud < Quietest) return;

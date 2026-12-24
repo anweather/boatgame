@@ -45,10 +45,14 @@ const bearing = (list, hour) => {
   return [Math.sin(b), 0, Math.cos(b)];
 };
 
+const straight = (ear, at) => [Math.hypot(...at.map((v, i) => v - ear[i])), 0.05, 1, ...at];
+
 export function nowOf(list, spot, clock, t) {
-  const { hour = 12, wet = 0, grey = 0, lit = 0, light = null, stirred = 0, gone = null, wind = null, over = 0 } = spot, at = (v) => (typeof v === 'function' ? v(t) : v);
+  const { hour = 12, wet = 0, grey = 0, lit = 0, light = null, stirred = 0, gone = null, wind = null, over = 0, close = 0, comes = null } = spot, at = (v) => (typeof v === 'function' ? v(t) : v);
   return Object.assign(TownNow$.fresh(), {
-    clock, hour, wet, grey: at(grey), lit: at(lit), light: at(light), stirred: at(stirred), evening: at(gone), over: at(over),
+    clock, hour, wet, grey: at(grey), lit: at(lit), light: at(light), stirred: at(stirred), evening: at(gone), over: at(over), close: at(close),
+    ...(comes ? { comes: ([x, y, z]) => at(comes)[`${x} ${y} ${z}`] ?? (light ? straight(typeof spot.ear === 'function' ? spot.ear(t) : spot.ear, [x, y, z]) : null) } : {}),
+    ...(!list.wind && wind !== null ? { air: at(wind) } : {}),
     ...(list.wind && wind !== null ? { air: TownHearing$.ShareAt(list.wind.day, hour) * at(wind) * TownHearing$.WindAt(clock), from: bearing(list, hour) } : {}),
   });
 }
