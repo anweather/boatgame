@@ -55,6 +55,30 @@ public static class ForestCap
         return c;
     }
 
+    public const float SoftWide = 360f, SoftTall = 190f, SoftLeast = 0.62f, SoftFalls = 1.15f, SoftBox = 1.7f, SoftRuns = 0.6f, FlowsAt = 4.5f, GroundHalf = 800f;
+    public const int GroundTexels = 64;
+
+    public readonly struct Soft
+    {
+        public readonly Vector4 cap, at, way, reach;
+
+        public Soft(Cap c, Vector2 over, float foot, float drift, float near, float which)
+        {
+            float grown = Mathf.Lerp(SoftLeast, 1f, c.amount), wide = SoftWide * grown, tall = SoftTall * grown;
+            cap = new Vector4(c.amount, drift * FlowsAt, near, which);
+            at = new Vector4(over.x, foot, over.y, Mathf.Max(c.length * SoftRuns, wide * 1.9f));
+            way = new Vector4(c.downwind.x, c.downwind.y, wide, tall);
+            reach = new Vector4(wide * SoftBox, tall * SoftFalls, wide, tall * 1.5f);
+        }
+
+        public Vector3 Size => new(reach.x * 2f, reach.y + reach.w, reach.z + at.w);
+
+        public Vector3 Middle => new Vector3(at.x, at.y + (reach.w - reach.y) * 0.5f, at.z) + new Vector3(way.x, 0f, way.y) * ((at.w - reach.z) * 0.5f);
+    }
+
+    public static Vector2 GroundAt(Vector2 middle, int x, int z) =>
+        middle + new Vector2((x + 0.5f) / GroundTexels * 2f - 1f, (z + 0.5f) / GroundTexels * 2f - 1f) * GroundHalf;
+
     public static float HomeBase(IslandSeen home) => home.CapBase + (home.GrownHighest - home.CapBase) * 0.5f;
 
     public static Cap At(int seed, double world, PaceSettings pace, WeatherCells.Systems s)

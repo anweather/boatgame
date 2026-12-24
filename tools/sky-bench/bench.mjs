@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, linkSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow, madeWhole, oneAtATime } from './lib.mjs';
+import { capInPixels, capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow, madeWhole, oneAtATime } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -105,7 +105,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
-    writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : drawnWide(p.text));
+    writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : drawnWide(name === 'cap' ? capInPixels(p.text) : p.text));
     const own = parts.flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name === 'cap') writeFileSync(src, capOnScreen(p.text));
@@ -400,9 +400,10 @@ export function cloudsLaidOver(seq, reflects, { g, clouds }, cam, width, height,
 export function capLaidOver(seq, reflects, g, cam, width, height, under) {
   if (!(g({})._CloudFluff?.[0] > 0) || !g({})._PeakCap || !reflects.cap) return under;
   seq.target('cap', width, height);
-  seq.pass('cap', reflects.cap, { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap'], images: {} });
+  seq.target('capBegins', width, height);
+  seq.pass('cap', reflects.cap, { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap', 'capBegins'], images: {} });
   seq.target('capped', width, height);
-  seq.pass('capover', reflects.capover, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['capped'], images: { _BenchSky: under, _BenchCap: 'cap' } });
+  seq.pass('capover', reflects.capover, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['capped'], images: { _BenchSky: under, _BenchCap: 'cap', _BenchCapBegins: 'capBegins' } });
   return 'capped';
 }
 

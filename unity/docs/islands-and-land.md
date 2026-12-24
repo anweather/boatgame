@@ -468,7 +468,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `SkyForestCap.cs`), `amount` = how damp (`DampFrom` 0.4 to `DampFull` 0.8 of humidity) x how much the wind lifts the
   air over the ridge (`StillLift` 0.35 in no wind to 1 at `LiftWind` 7 m/s) x none under a storm's own cloud
   (`StormFrom` 0.3 to `StormGone` 0.6); it streams downwind `StreamShortest` (500 m) + `StreamPerWind` (160 m) a m/s of
-  wind; `rain` from `RainFrom` (0.7) to `RainFull` (0.95) of the amount. Drawn by `ForestBeacon` as `capHeaps` (10)
+  wind; `rain` from `RainFrom` (0.7) to `RainFull` (0.95) of the amount. Drawn by `ForestBeacon` as one thin cloud
+  marched in its own box (`PeakCap.shader`, `ForestCap.Soft`; `Sky/CLAUDE.md`), or with the sky's looks off as `capHeaps` (10)
   lumpy heaps (`Scripts/Far/Shaders/FarCap.shader`: soft, ragged at the rims, white lit on the sunward side, grey beneath) lying on
   the summit and streaming off downwind along the cap's length, thinner downstream; not in the sky's cloud layer, whose
   base stands at 1.5 km. The rain hangs on the weather side (`Scripts/Far/Shaders/FarRain.shader`): a streaked grey curtain round

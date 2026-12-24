@@ -190,7 +190,7 @@ public static class Program
         Global("_SkyTableEye", eye);
         Global("_SkyTableSize", 192f, 108f);
 
-        PeakCap(seed, at, here, toward);
+        PeakCap(seed, at, here, toward, drift, systems, weather.Everywhere != null);
 
         var seen = here.Seen;
         Global("_CirrusCover", weather.Everywhere != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
@@ -264,20 +264,40 @@ public static class Program
 
     static float[] Star(NightStars.Star s) => new[] { s.place.x, s.place.y, s.place.z, s.peak };
 
-    const float SoftWide = 330f, SoftTall = 160f, ForestBeaconOver = 50f, CapSeenWithin = 9000f;
+    const float CapSeenWithin = 20000f, HomeNear = 120f, ForestBeaconOver = 50f, ForestWithin = 3000f;
+    const int LandTexels = 512;
 
-    static void PeakCap(int seed, Vector2 at, WeatherCells.Local here, Vector2 wind)
+    static void PeakCap(int seed, Vector2 at, WeatherCells.Local here, Vector2 wind, Vector2 drift, WeatherCells.Systems systems, bool held)
     {
         var tall = IslandsSeen.Forest(seed);
-        if (!tall.Tall || (tall.centre - at).magnitude > CapSeenWithin) return;
-        var c = ForestCap.Of(tall, here, wind);
-        float over = tall.TallHighest + ForestBeaconOver;
-        float grown = Mathf.Lerp(0.55f, 1f, c.amount), wide = SoftWide * grown, high = SoftTall * grown, run = Mathf.Max(c.length * 0.85f, wide * 2f);
-        Global("_PeakCap", c.amount, 0f, 0f, 1f);
-        Global("_PeakCapAt", c.over.x, over, c.over.y, run);
-        Global("_PeakCapWay", c.downwind.x, c.downwind.y, wide, high);
-        Global("_PeakCapReach", wide * 2.1f, high * 0.25f, wide, high * 1.5f);
-        Console.WriteLine($"skyinputs: the forest peak's cap over {c.over.x:0},{over:0},{c.over.y:0}, amount {c.amount:0.00}, {run:0} m downwind {c.downwind.x:0.00},{c.downwind.y:0.00}");
+        var home = IslandsSeen.Home(seed);
+        bool atHome = home.Grown && (!tall.Tall || (tall.centre - at).magnitude > ForestWithin);
+        var isle = atHome ? home : tall;
+        if (!atHome && !tall.Tall || (isle.centre - at).magnitude > CapSeenWithin) return;
+        var top = atHome ? home.GrownHighestAt : tall.TallTop;
+        var over = held ? here : WeatherCells.At(seed, top, drift, systems);
+        var blows = held ? wind : WeatherCells.Wind(seed, top, systems);
+        var c = atHome ? ForestCap.OfHome(home, over, blows) : ForestCap.Of(tall, over, blows);
+        float foot = atHome ? ForestCap.HomeBase(home) : tall.TallHighest + ForestBeaconOver;
+        var laid = new ForestCap.Soft(c, c.over, foot, 0f, atHome ? HomeNear : 0f, atHome ? 2f : 1f);
+        Four("_PeakCap", laid.cap);
+        Four("_PeakCapAt", laid.at);
+        Four("_PeakCapWay", laid.way);
+        Four("_PeakCapReach", laid.reach);
+        LandUnder(atHome ? IslandPlan.Home(seed) : IslandPlan.Forest(seed));
+        Console.WriteLine($"skyinputs: the {(atHome ? "home" : "forest")} peak's cap over {c.over.x:0},{foot:0},{c.over.y:0}, the peak {(atHome ? home.GrownHighest : tall.TallHighest):0} m, amount {c.amount:0.00}, {laid.at.w:0} m downwind {c.downwind.x:0.00},{c.downwind.y:0.00}");
+    }
+
+    static void LandUnder(IslandPlan plan)
+    {
+        float half = plan.half, step = 2f * half / (LandTexels - 1);
+        var up = new float[LandTexels * LandTexels * 4];
+        System.Threading.Tasks.Parallel.For(0, LandTexels, z =>
+        {
+            for (int x = 0; x < LandTexels; x++) up[(z * LandTexels + x) * 4] = plan.Height(plan.centre + new Vector2(x * step - half, z * step - half));
+        });
+        Texture("_PeakCapGround", 2, LandTexels, LandTexels, 1, 1, 4, "clamp", "linear", up);
+        Global("_PeakCapGroundAt", plan.centre.x, plan.centre.y, half, 0f);
     }
 
     const float LandCloudTops = 0.75f, LandCloudReach = 1400f, LandCloudsMargin = 1000f;
