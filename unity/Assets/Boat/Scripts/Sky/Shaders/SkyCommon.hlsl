@@ -1152,7 +1152,7 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
         float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
         float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
         FloorForm form = FloorSeen(q, p.y - _CloudBase, t, r.from);
-        l = lerp(l, FloorLight(form, sun) + flash, floorHere);
+        l = lerp(l, FloorLight(form, sun) + flash * FloorFlash(form), floorHere);
         shaded = lerp(shaded, FloorShaded(form), floorHere);
         highIn = lerp(highIn, saturate(form.high + form.puff * 0.5), floorHere);
         silverIn = lerp(silverIn, form.high, floorHere);
@@ -1168,7 +1168,7 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     [branch] if (Silver > 0.0)
     {
         float3 moonlight = sunAtIt * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
-        l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
+        l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight) * (SeaOfCloudSeen() ? 1.0 + SilverAloft * exp(-shaded) : 1.0), Silver);
     }
     [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
     [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, LightStands(sun)) * (1.0 - cast));

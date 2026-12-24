@@ -22,9 +22,9 @@ static const float GlowStripRise = 1.6, GlowStormDark = 0.5, GlowClears = 0.75, 
 static const float GlowMeltsTo = 58000.0;
 static const float GlowShadowSoft = 1.8, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
 
-static const float GlowWestRise = 0.12, GlowEastRise = 0.2, GlowLineRise = 0.05, GlowHollowOpen = 0.4, GlowCrestFrom = 0.35, GlowCrestTo = 0.85;
+static const float GlowWestRise = 0.12, GlowEastRise = 0.2, GlowLineRise = 0.05, GlowHollowOpen = 0.55, GlowCrestFrom = 0.35, GlowCrestTo = 0.85;
 static const float GlowTopShare = 2.2, GlowWestShare = 1.6, GlowEyeOpens = 1.7, GlowEastShare = 0.35, GlowWhite = 0.75;
-static const float3 GlowLast = float3(0.80, 0.27, 0.19), GlowDeepBlue = float3(0.55, 0.9, 2.9), GlowShadowAloft = float3(0.072, 0.078, 0.150);
+static const float3 GlowLast = float3(1.0, 0.36, 0.27), GlowDeepBlue = float3(0.5, 0.95, 3.3), GlowShadowAloft = float3(0.072, 0.078, 0.150), GlowNightBlue = float3(0.014, 0.022, 0.050);
 static const float GlowAloftFrom = 1500.0, GlowAloftWhole = 2200.0;
 
 float GlowLeaves()
@@ -148,7 +148,7 @@ float3 GlowFromAbove(GlowRound g, float3 d, float3 sun, float3 p, float dist, fl
     float open = lerp(GlowHollowOpen, 1.0, high), crest = smoothstep(GlowCrestFrom, GlowCrestTo, high);
     float3 sky = lerp(GlowDeepBlue * dot(g.top, float3(0.2126, 0.7152, 0.0722)), g.top, high) * (open * GlowTopShare) + g.west * (lit * open * GlowWestShare) + g.east * ((1.0 - lit) * open * GlowEastShare);
     float last = lit * crest * GlowReaches(p.y, dist, GlowToward(d, sun)) * (1.0 - GlowStormDark * storm);
-    return sky * (GlowWhite * lerp(1.0, GlowEyeOpens, smoothstep(2.5, 5.0, _Afterglow.y))) + GlowLast * (last * _Afterglow.z);
+    return GlowNightBlue * (open * open * smoothstep(3.0, 6.5, _Afterglow.y)) + sky * (GlowWhite * lerp(1.0, GlowEyeOpens, smoothstep(2.5, 5.0, _Afterglow.y))) + GlowLast * (last * _Afterglow.z);
 }
 
 #endif

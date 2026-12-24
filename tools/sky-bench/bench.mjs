@@ -91,6 +91,7 @@ const programs = [
   ['line-together', 'CloudPass.shader', 11],
   ['line-together-flash', 'CloudPass.shader', 11, ['SKY_FLASH']],
   ['cap', 'PeakCap.shader', 0],
+  ['cap-pour', 'PeakCap.shader', 0, ['SKY_POUR']],
 ];
 
 let partsRule;
@@ -126,10 +127,10 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`), corners = join(into, `${name}-corners.hlsl`);
-    writeFileSync(src, count && name.startsWith('trace') && !p.text.includes('TracedClouds.hlsl') ? countedTrace(p.text) : count && name === 'skymarch' ? countedSkybox(p.text) : drawnWide(name === 'cap' ? capInPixels(p.text) : p.text));
+    writeFileSync(src, count && name.startsWith('trace') && !p.text.includes('TracedClouds.hlsl') ? countedTrace(p.text) : count && name === 'skymarch' ? countedSkybox(p.text) : drawnWide(name.startsWith('cap') ? capInPixels(p.text) : p.text));
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), parts.flatMap((d) => ['-D', `${d}=1`]));
     if (file !== 'Sky.shader' && name !== 'table') {
-      writeFileSync(corners, name === 'cap' ? capOnScreen(p.text) : p.text);
+      writeFileSync(corners, name.startsWith('cap') ? capOnScreen(p.text) : p.text);
       dxc(corners, 'vs', p.vertex, join(into, `${name}.vert.spv`));
     }
     reflected.push(name);
@@ -174,7 +175,7 @@ export function hostBuilt(t) {
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
 export function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}${process.env.SKY_BENCH_SADDLE ? `-saddle${process.env.SKY_BENCH_SADDLE.replace(/[^a-z0-9.]+/gi, '_')}` : ''}`;
   return madeWhole(join(made, key), 'inputs.json', (into) =>
     run(t.dotnet, [plainBuilt(t), into, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? '', view.month ?? ''], t.env));
 }
@@ -449,7 +450,8 @@ export function capLaidOver(seq, reflects, g, cam, width, height, under) {
   if (!(g({})._CloudFluff?.[0] > 0) || !g({})._PeakCap || !reflects.cap) return under;
   seq.target('cap', width, height);
   seq.target('capBegins', width, height);
-  seq.pass('cap', reflects.cap, { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap', 'capBegins'], images: {} });
+  const cap = g({})._BenchPour?.[0] > 0 && reflects['cap-pour'] ? 'cap-pour' : 'cap';
+  seq.pass(cap, reflects[cap], { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap', 'capBegins'], images: {} });
   seq.target('capped', width, height);
   seq.pass('capover', reflects.capover, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['capped'], images: { _BenchSky: under, _BenchCap: 'cap', _BenchCapBegins: 'capBegins' } });
   return 'capped';

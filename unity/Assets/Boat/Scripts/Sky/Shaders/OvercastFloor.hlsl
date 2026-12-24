@@ -17,6 +17,9 @@ static const float3 FloorSunWhite = float3(1.02, 0.94, 0.80), FloorSkyBlue = flo
 static const float3 FloorSunWarm = float3(1.06, 0.9, 0.72);
 static const float FloorReliefTurns = 0.9, FloorSeepsRound = 0.25, FloorSunLeast = 0.35, FloorShadowLit = 0.4, FloorHollowSees = 0.28, FloorPuffOpens = 0.9, FloorBounced = 0.75, FloorBlueDeep = 0.7;
 
+static const float3 FloorNightTint = float3(0.55, 0.95, 1.9);
+static const float FloorNightFrom = -0.06, FloorNightWhole = -0.125, FloorFlashThin = 1.0, FloorFlashDeep = 0.8;
+
 static float FloorSunk = 0.0;
 
 float FloorShare()
@@ -97,6 +100,29 @@ float3 FloorSteps(float3 a, float3 b, float3 c, float at)
     return at < 0.5 ? lerp(a, b, at * 2.0) : lerp(b, c, at * 2.0 - 1.0);
 }
 
+static const float FloorMetSteps = 3.0, FloorMetFarthest = 60000.0;
+
+float FloorAway(float3 d, float height)
+{
+    float over = _WorldSpaceCameraPos.y - height, bend = WorldDrop(length(d.xz));
+    if (over <= 0.0) return 0.0;
+    float inside = d.y * d.y - 4.0 * bend * over;
+    return d.y >= 0.0 || inside < 0.0 ? FloorMetFarthest : min(2.0 * over / (sqrt(inside) - d.y), FloorMetFarthest);
+}
+
+float FloorMet(float3 d)
+{
+    float height = _CloudBase + FloorLowest + FloorTall * 0.6, away = FloorAway(d, height);
+    [loop] for (int k = 0; k < (int)FloorMetSteps; k++)
+    {
+        float up = height - _CloudBase;
+        float2 at = _WorldSpaceCameraPos.xz + d.xz * away + _CloudWind.xz + _CloudBy.xz - _CloudWindDir * (up / (_CloudTop - _CloudBase) * 2500.0);
+        height = lerp(height, _CloudBase + FloorNear(FloorBent(float3(at.x, height - _CloudWind.y * 0.3, at.y)), away), 0.7);
+        away = FloorAway(d, height);
+    }
+    return away;
+}
+
 struct FloorForm
 {
     float facing, puff, relief, high, open, lightUp;
@@ -129,6 +155,11 @@ FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
     return form;
 }
 
+float FloorFlash(FloorForm form)
+{
+    return saturate(FloorFlashThin - FloorFlashDeep * smoothstep(0.1, 0.9, form.high + form.puff * 0.8)) * (1.0 + form.relief);
+}
+
 float FloorGilt(FloorForm form)
 {
     return saturate(smoothstep(-0.12, 0.62, form.facing + form.relief * 0.7) * lerp(0.35, 1.0, form.open) + form.puff * 0.55 - 0.03);
@@ -152,6 +183,7 @@ float3 FloorLight(FloorForm form, float3 sun)
     float3 shade = lerp(float3(0.045, 0.04, 0.065), float3(0.1, 0.085, 0.125), saturate(high + puff * 0.8));
     float3 ember = lerp(float3(1.06, 0.93, 0.83), 1.0, smoothstep(0.02, 0.11, sun.y));
     float3 low = FloorSteps(shade, float3(0.27, 0.18, 0.13) * ember, float3(0.8, 0.53, 0.27) * ember, gilt) * (1.0 + 0.7 * puff + 0.6 * relief);
+    low *= lerp(FloorNightTint, 1.0, smoothstep(FloorNightWhole, FloorNightFrom, sun.y));
     float skyLight = dot(_AmbientTop, Luminance709);
     return lerp(low * saturate(skyLight / FloorLowSky), day * saturate(skyLight / FloorNoonSky), noon);
 }

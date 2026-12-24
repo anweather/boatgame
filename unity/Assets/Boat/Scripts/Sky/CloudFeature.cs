@@ -67,6 +67,7 @@ public class CloudFeature : ScriptableRendererFeature
             {
                 over.material = material;
                 over.clouds = pass;
+                over.coast = theSky.InScene is { mountainStands: true };
                 renderer.EnqueuePass(over);
             }
         }
@@ -454,13 +455,16 @@ public class CloudFeature : ScriptableRendererFeature
     {
         public Material material;
         public CloudPass clouds;
+        public bool coast;
         static readonly int OverId = Shader.PropertyToID("_CloudsOver");
+        static readonly GlobalKeyword Coast = GlobalKeyword.Create(SkyParts.Coast);
         static readonly MaterialPropertyBlock Inputs = new();
 
         class Data
         {
             public Material material;
             public TextureHandle clouds;
+            public bool coast;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -471,6 +475,8 @@ public class CloudFeature : ScriptableRendererFeature
             using var builder = renderGraph.AddRasterRenderPass<Data>("Clouds: over the sea", out var data);
             data.material = material;
             data.clouds = renderGraph.ImportTexture(latest);
+            data.coast = coast;
+            builder.AllowGlobalStateModification(true);
             builder.UseTexture(data.clouds, AccessFlags.Read);
             builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
             builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
@@ -480,6 +486,7 @@ public class CloudFeature : ScriptableRendererFeature
                 var own = Inputs;
                 own.Clear();
                 own.SetTexture(OverId, (Texture)(RTHandle)d.clouds);
+                ctx.cmd.SetKeyword(Coast, d.coast);
                 ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, OverPassIndex, MeshTopology.Triangles, 3, 1, own);
             });
         }
