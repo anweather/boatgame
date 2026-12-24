@@ -9,6 +9,59 @@ public class ChartTests
     const int Seed = 1;
     const string Golden = "E9B2E87C862350F2";
 
+    [Test]
+    public void TheChangeNumberGoesUpWheneverTheTextWouldBeAnother()
+    {
+        var chart = new Chart(Seed);
+        var home = IslandPlan.Home(Seed);
+        var beside = new Chart(Seed);
+        beside.Look(home.centre + new Vector2(9000f, 4000f), 30f, 60000f);
+        beside.Sailed(home.centre + new Vector2(9000f, 4000f), "Other");
+        string text = ChartSaved.Write(chart);
+        int number = chart.Version, still = 0;
+        for (int k = 0; k < 900; k++)
+        {
+            var at = home.DockHead + new Vector2(k / 3 * 17f, 260f * Mathf.Sin(k / 3 * 0.02f)) * (k < 600 ? 1f : 4f);
+            switch (k % 12)
+            {
+                case 0: chart.Look(at, k % 5 == 0 ? 30f : 3f, 60000f); break;
+                case 3: chart.Sailed(at, k % 24 == 3 ? "Raft" : ChartTrack.Unnamed, k % 7 == 0 ? AskBoat.Canoe : AskBoat.Raft); break;
+                case 4: chart.Afoot(at, "one"); break;
+                case 5: chart.Landed(k > 300 ? home.DockHead : at); break;
+                case 6: chart.Walked(k > 500 ? home.village : at, k > 700 ? home.peak : 2f); break;
+                case 7: if (k > 200) chart.Visited(new ChartPlace { key = 1 + k / 300, x = (int)home.village.x, y = (int)home.village.y }); break;
+                case 8: if (k > 100) chart.NameLearned(home.centre, k > 400 ? "Aa" : "Bb"); break;
+                case 9: if (k % 60 == 9) chart.SeenFrom(at, default); break;
+                case 10: chart.Fleet(k % 200 > 100 ? AskBoat.Canoe : AskBoat.Raft); break;
+                case 11: if (k == 599) chart.Join(beside); else if (k == 611) chart.GiveUnnamed("Raft", AskBoat.Raft); else chart.Advance(1f); break;
+            }
+            string now = ChartSaved.Write(chart);
+            if (chart.Version == number)
+            {
+                still++;
+                Assert.AreEqual(text, now, "step " + k);
+            }
+            (text, number) = (now, chart.Version);
+        }
+        Assert.Greater(still, 200, "and stands still while nothing changes");
+    }
+
+    [Test]
+    public void AChartDrawnWhereAnotherWasIsTheSamePictureAndAsksForNoRoom()
+    {
+        var room = new ChartRoom();
+        var small = Voyage(null, 0);
+        var wide = Voyage();
+        ChartDrawing.Draw(wide, room: room);
+        Assert.AreEqual(ChartDrawing.Draw(small).rgb, ChartDrawing.Draw(small, room: room).rgb);
+        Assert.AreEqual(ChartDrawing.Draw(wide).rgb, ChartDrawing.Draw(wide, room: room).rgb);
+        long before = System.GC.GetTotalAllocatedBytes(true);
+        ChartDrawing.Draw(wide, room: room);
+        long asked = System.GC.GetTotalAllocatedBytes(true) - before;
+        TestContext.Out?.WriteLine($"{asked / 1024} KB asked for");
+        Assert.Less(asked, 6L << 20);
+    }
+
     [SetUp]
     public void Squares() => MadeIslands.Stop();
 

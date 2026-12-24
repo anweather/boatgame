@@ -12,7 +12,7 @@ public sealed class CityRoomsFurnished
         public Vector3 at;
         public Vector4 box, size, door, doorTwo, fire, lamp;
         public bool hasFire, hasLamp;
-        public readonly List<(GameObject drawn, Vector3 middle, Vector3 top)> pieces = new();
+        public readonly List<(GameObject drawn, Vector3 middle, Vector3 top, long triangles)> pieces = new();
         public bool any;
     }
 
@@ -38,7 +38,9 @@ public sealed class CityRoomsFurnished
             var drawn = KitDrawn.Draw(holder, "Piece", pm.mesh, false);
             foreach (var r in drawn.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             drawn.gameObject.SetActive(false);
-            shownRoom.pieces.Add((drawn.gameObject, pm.middle, pm.top));
+            long triangles = 0;
+            foreach (var mf in drawn.GetComponentsInChildren<MeshFilter>(true)) triangles += (long)mf.sharedMesh.GetIndexCount(0) / 3;
+            shownRoom.pieces.Add((drawn.gameObject, pm.middle, pm.top, triangles));
         }
         if (room.solid.Count > 0)
         {
@@ -114,11 +116,12 @@ public sealed class CityRoomsFurnished
         }
     }
 
+    readonly List<KitRoom> open = new();
+
     public (int rooms, int pieces, long triangles) Seen(Vector3 eye, bool show)
     {
         int roomsNow = 0, piecesNow = 0;
         long trianglesNow = 0;
-        var open = new List<KitRoom>();
         foreach (var r in rooms)
         {
             bool near = (r.at - eye).sqrMagnitude < RoomReach * RoomReach;
@@ -131,7 +134,7 @@ public sealed class CityRoomsFurnished
                 foreach (var t in k.recipe.thresholds)
                     if (openAt(r.kit, t)) open.Add(t);
             bool any = false;
-            foreach (var (drawn, middle, top) in r.pieces)
+            foreach (var (drawn, middle, top, triangles) in r.pieces)
             {
                 bool seen = inside;
                 for (int i = 0; !seen && i < open.Count; i++) seen = CityIndoors.SeenThrough(open[i], eyeL, middle) || CityIndoors.SeenThrough(open[i], eyeL, top);
@@ -139,7 +142,7 @@ public sealed class CityRoomsFurnished
                 if (!seen) continue;
                 any = true;
                 piecesNow++;
-                foreach (var mf in drawn.GetComponentsInChildren<MeshFilter>(true)) trianglesNow += (long)mf.sharedMesh.GetIndexCount(0) / 3;
+                trianglesNow += triangles;
             }
             if (show) r.any = any;
             if (any) roomsNow++;

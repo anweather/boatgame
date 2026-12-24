@@ -35,13 +35,12 @@ public sealed partial class LandShownStep : RaisingStep
 
         public void Look(Vector3 eye, Vector3 centre)
         {
-            bool again = hidden.Look(hills, squares.Count);
+            for (int k = hidden.Known(hills, squares.Count); k < squares.Count; k++) hidden.Add(squares[k].of.lo + centre, squares[k].of.hi + centre);
+            bool again = hidden.Changed();
             var light = MainLight;
             if (!again && !shade.Turned(light) && (eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
             looked = eye;
             shade = new ShadeThrown(eye - centre, light);
-            if (again)
-                for (int k = 0; k < squares.Count; k++) hidden[k] = hills != null && hills.Hides(squares[k].of.lo + centre, squares[k].of.hi + centre);
             for (int k = 0; k < squares.Count; k++) Show(squares[k], eye - centre, hidden[k]);
             foreach (var j in joins) j.Hand();
         }

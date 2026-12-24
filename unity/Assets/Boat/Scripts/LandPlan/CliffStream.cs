@@ -1,4 +1,4 @@
-// Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island and kept; 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back; a change of what is drawn is handed to RockFade when it is told the time), so what a frame costs is counted here, not hoped for.
+// Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island and kept; 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back; a change of what is drawn is handed to RockFade when it is told the time), so what a frame costs is counted here, not hoped for. A look that found nothing to do keeps how far the nearest chunk was from one of its lines, and none is looked at again until the eye has gone that far or something was done.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -33,6 +33,9 @@ public sealed class CliffStream
     readonly HashSet<CliffKey> parted = new();
     readonly List<CliffKey> gone = new();
     int making;
+    bool changed = true, quiet;
+    float room;
+    Vector3 lookedFrom;
 
     public readonly RockChunks chunks;
     public readonly RockFade fade;
@@ -57,6 +60,7 @@ public sealed class CliffStream
 
     public void Standing(CliffKey key)
     {
+        changed = true;
         bool feet = chunks.Solids && key.level == CliffKey.Feet;
         all[key] = new Chunk { made = true, drawn = true, hard = feet, shown = key.level == CliffKey.Coarsest, stood = feet };
     }
@@ -73,7 +77,15 @@ public sealed class CliffStream
 
     public bool Busy { get; private set; }
 
-    static bool Within(float away, float within, float till, bool already) => away < (already ? till : within);
+    const float Surely = 0.01f;
+
+    bool Under(float away, float line)
+    {
+        room = Mathf.Min(room, Mathf.Abs(away - line));
+        return away < line;
+    }
+
+    bool Within(float away, float within, float till, bool already) => Under(away, already ? till : within);
 
     bool Splits(CliffKey key, float away, bool split)
     {
@@ -86,20 +98,29 @@ public sealed class CliffStream
         jobs.Clear();
         toMake.Clear();
         Looked = 0;
+        if (quiet && !changed && (eye - lookedFrom).magnitude + Surely < room) return;
+        changed = false;
+        lookedFrom = eye;
+        room = float.MaxValue;
         foreach (var c in all.Values) c.wanted = false;
         foreach (var key in Coarsest)
         {
             Drawn(key, eye);
-            if (!chunks.Solids || chunks.Away(key, eye) >= SolidTill) continue;
+            if (!chunks.Solids || !Under(chunks.Away(key, eye), SolidTill)) continue;
             foreach (var under in chunks.Under(key)) Solid(under, eye);
         }
         foreach (var key in parted)
-            if (chunks.Away(chunks.Over(key), eye) >= SolidTill) Solid(key, eye);
+            if (!Under(chunks.Away(chunks.Over(key), eye), SolidTill)) Solid(key, eye);
         gone.Clear();
         foreach (var (key, c) in all)
             if (!Kept(key.level) && !c.wanted && !c.shown && !c.stood && c.made && c.laid == c.baked && !fade.Holds(key)) gone.Add(key);
-        foreach (var key in gone) jobs.Add(new CliffJob(CliffWork.LetGo, key));
+        foreach (var key in gone)
+        {
+            Of(key).away = chunks.Away(key, eye);
+            jobs.Add(new CliffJob(CliffWork.LetGo, key));
+        }
         toMake.Sort((a, b) => a.away.CompareTo(b.away));
+        quiet = jobs.Count == 0 && toMake.Count == 0 && making == 0 && fade.Count == 0;
     }
 
     public int Looked { get; private set; }
@@ -193,6 +214,7 @@ public sealed class CliffStream
     public void Made(CliffKey key, bool empty)
     {
         making--;
+        changed = true;
         var c = Of(key);
         c.made = true;
         c.drawn = c.hard = empty;
@@ -200,6 +222,7 @@ public sealed class CliffStream
 
     public void Baked(CliffKey key)
     {
+        changed = true;
         if (Of(key) is { } c) c.baked = true;
     }
 
@@ -227,6 +250,7 @@ public sealed class CliffStream
     {
         on.Clear();
         off.Clear();
+        changed = true;
         var c = Of(job.key);
         switch (job.work)
         {

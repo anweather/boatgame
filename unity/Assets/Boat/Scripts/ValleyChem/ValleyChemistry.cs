@@ -128,7 +128,31 @@ public sealed class ValleyChemistry
 
     void Touch(int x, int y)
     {
+        StirredAt = world.Tick;
         if (x >= 0 && y >= 0 && x < cells.W && y < cells.H) touched.Add((Chunks.ChunkOf(x), Chunks.ChunkOf(y)));
+    }
+
+    public int StirredAt { get; private set; }
+
+    public bool Settled
+    {
+        get
+        {
+            if (Busy) return false;
+            foreach (var (cx, cy) in world.ActiveChunks)
+                if (!world.IsSettled(cx, cy)) return false;
+            return true;
+        }
+    }
+
+    public void OnlyTheGrassesHour()
+    {
+        Hourly.Clear();
+        if (Awake == 0) return;
+        Water.At(HomeHour, WeatherAgo);
+        cells.HourWetness = Water.Wetness;
+        Hourly.NextInTurn();
+        while (Hourly.Waiting > 0) Hourly.MakeOne();
     }
 
     public int Light(int x, int y)

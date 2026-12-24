@@ -208,13 +208,30 @@ public sealed class CityIndoors
     {
         int best = -1;
         float near = float.MaxValue;
-        foreach (var d in doorways)
-            if (d.kit == kit && Mathf.Abs(d.middle - x) < near)
+        if (!DoorwaysByKit().TryGetValue(kit, out var its)) return best;
+        foreach (var d in its)
+            if (Mathf.Abs(d.middle - x) < near)
             {
                 near = Mathf.Abs(d.middle - x);
                 best = d.index;
             }
         return best;
+    }
+
+    Dictionary<int, List<Doorway>> byKit;
+    int byKitOf;
+
+    Dictionary<int, List<Doorway>> DoorwaysByKit()
+    {
+        if (byKit != null && byKitOf == doorways.Count) return byKit;
+        var made = new Dictionary<int, List<Doorway>>();
+        foreach (var d in doorways)
+        {
+            if (!made.TryGetValue(d.kit, out var its)) made[d.kit] = its = new List<Doorway>();
+            its.Add(d);
+        }
+        byKitOf = doorways.Count;
+        return byKit = made;
     }
 
     public bool Clear(int kit, Vector3 at, float by = StandClear)

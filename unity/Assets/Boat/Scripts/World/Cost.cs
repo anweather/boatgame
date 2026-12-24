@@ -68,6 +68,9 @@ public static class Cost
     static readonly List<(string name, double ms)> spentSince = new();
     static int mainThread = System.Environment.CurrentManagedThreadId;
 
+    public static bool OnTheMainThread => System.Environment.CurrentManagedThreadId == mainThread;
+
+
     public static IReadOnlyList<string> Names => names;
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
