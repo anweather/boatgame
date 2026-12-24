@@ -222,6 +222,9 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   the missing look, magenta checked with black (`KitBuildings.Missing`, the material library's `Missing`; `KitDrawn`
   gives its faces the checker's UVs), never another kit's piece; a city with no people's looks draws its people as
   magenta figures (`CityPeople`, `KitBuildings.People`). So what still needs a material is seen at a glance.
+  **In a player's build none of it shows** (`Undrawn`, the one place that decides): the piece is left out with its
+  collision, the people wear the nearest looks there are (chalk's wool), and a street's stair is cut in the city's
+  footing stone; `-undrawn` brings the marks back, the Editor and the core's tests always have them.
 - **The guide's own street things the plan does not place, by a rule** (`Guided`): the jaw gate over the main street
   where it comes into the market, the ambergris censer beside it ("at the market's mouth"), a harpoon rack beside the
   quay's landward end ("on the beach where the boats come in").

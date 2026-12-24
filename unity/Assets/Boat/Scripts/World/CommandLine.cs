@@ -340,6 +340,7 @@ public static class CommandLine
         new("-town-try", "measure", "unset: no scripted player"),
         new("-under-clear", "sea", "on (D65); -not under-clear: the water under the surface and its line as before (a number after it: any over 0 turns it on)"),
         new("-village-weather", "city", "on (D66); -not village-weather: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too"),
+        new("-undrawn", "islandmaker", "off in a player's build: a piece a city's kit does not have is left out; on in the Editor and in the core's tests: the magenta-and-black mark stands for it"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-towns-in-the-rain", "kit", "on (D66); -not towns-in-the-rain: rain leaves the towns dry, as before (#1110)"),
         new("-update-line", "save", "unset: no update line"),

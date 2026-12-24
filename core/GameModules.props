@@ -1003,6 +1003,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/TrailPieces.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/HomeVillageTrodden.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/TroddenPlaces.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Undrawn.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ViewTrail.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapCompany.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapCrowd.cs"                Module="islandmaker" />

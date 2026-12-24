@@ -246,6 +246,7 @@ IslandMaker/City/Things/ThingToys.cs
 IslandMaker/City/Things/ThingYard.cs
 IslandMaker/City/Things/ViewRoom.cs
 IslandMaker/City/Things/YardSizes.cs
+IslandMaker/City/Undrawn.cs
 IslandMaker/City/Villages/CapFolk.cs
 IslandMaker/City/Villages/CoastalVillageParts.cs
 IslandMaker/City/Villages/FjordTownOutskirts.cs
