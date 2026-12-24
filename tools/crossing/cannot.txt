@@ -1,5 +1,4 @@
 # The plain files that cannot run in a browser, each with the reason beside it: <file> <what of it a browser cannot do>. Short on purpose: "cannot" is a decision. What merely has not been taught to the turner yet, or was here before these lists, is in not-yet.txt.
-Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own

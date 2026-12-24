@@ -135,12 +135,14 @@ public sealed class PersonBody
 
     public Vector3 Crown => hips + Quaternion.Euler(lean, yaw, 0f) * Vector3.up * ((Trunk + 0.015f) * size) + Vector3.up * ((0.15f + 0.1f * young) * size);
 
+    static string ClothLook(Color dye) => System.FormattableString.Invariant($"person cloth {dye.r:0.00} {dye.g:0.00} {dye.b:0.00}");
+
     public PersonSkins Build(PersonSkins into = null)
     {
         var s = into ?? new PersonSkins();
         int brown = Pick(number, 1, 4), dye = Pick(number, 2, Cloths.Length), low = Pick(number, 3, Cloths.Length);
         Color skin = Browns[brown], dyed = cloth ?? Cloths[dye], wrapped = wrap ?? (cloth.HasValue ? cloth.Value : Cloths[low]), hair = old ? Grey : Dark;
-        string flesh = $"person skin {brown}", top = $"person cloth {dyed.r:0.00} {dyed.g:0.00} {dyed.b:0.00}", under = $"person cloth {wrapped.r:0.00} {wrapped.g:0.00} {wrapped.b:0.00}", hairs = old ? "person grey hair" : "person hair";
+        string flesh = $"person skin {brown}", top = ClothLook(dyed), under = ClothLook(wrapped), hairs = old ? "person grey hair" : "person hair";
         var trunk = Quaternion.Euler(lean, yaw, 0f);
         Vector3 neck = hips + trunk * Vector3.up * ((Trunk + 0.015f) * size), fore = trunk * Vector3.forward, up = trunk * Vector3.up, right = trunk * Vector3.right;
         if (!own)

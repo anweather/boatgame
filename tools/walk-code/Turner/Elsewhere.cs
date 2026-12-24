@@ -6,11 +6,17 @@ public sealed partial class Writer
 {
     static readonly HashSet<string> sums = new("Sqrt Sin Cos Tan Asin Acos Atan Atan2 Exp Log10 Pow Abs Floor Min Max Sign".Split(' '));
 
-    string Given(IInvocationOperation i, IMethodSymbol m, List<string> after)
+    string Given(IOperation i, IReadOnlyList<IArgumentOperation> arguments, List<string> after)
     {
         var all = new List<string>();
-        var given = i.Arguments.OrderBy(a => a.Parameter.Ordinal).ToArray();
-        if (!given.SequenceEqual(i.Arguments) && !given.All(a => Simple(a.Value)) && given.Count(a => !Still(a.Value)) > 1) return Say(i, "arguments out of their order, with something worked out among them");
+        var given = arguments.OrderBy(a => a.Parameter.Ordinal).ToArray();
+        if (!given.SequenceEqual(arguments) && !given.All(a => Simple(a.Value)) && given.Count(a => !Still(a.Value)) > 1)
+        {
+            if (given.Any(a => a.Parameter.RefKind != RefKind.None)) return Say(i, "arguments out of their order, with something worked out among them");
+            var named = arguments.ToDictionary(a => a, _ => Temp());
+            string first = string.Join(", ", arguments.Select(a => $"{named[a]} = {Argument(a, after)}"));
+            return string.Join(", ", given.Select((a, k) => k == 0 ? $"({first}, {named[a]})" : named[a]));
+        }
         foreach (var a in given)
         {
             all.Add(Argument(a, after));
@@ -18,7 +24,7 @@ public sealed partial class Writer
         return string.Join(", ", all);
     }
 
-    static bool Still(IOperation o) => o.ConstantValue.HasValue || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Still(v.Operand) || o is IArrayCreationOperation y && y.DimensionSizes.All(Still) && (y.Initializer?.ElementValues.All(Still) ?? true);
+    static bool Still(IOperation o) => o.ConstantValue.HasValue || o is IDelegateCreationOperation { Target: IAnonymousFunctionOperation } || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Still(v.Operand) || o is IArrayCreationOperation y && y.DimensionSizes.All(Still) && (y.Initializer?.ElementValues.All(Still) ?? true);
 
     string Argument(IArgumentOperation a, List<string> after)
     {
@@ -50,12 +56,12 @@ public sealed partial class Writer
     {
         var m = i.TargetMethod;
         var after = new List<string>();
-        if (m.MethodKind == MethodKind.DelegateInvoke) return After($"{Expression(i.Instance)}({Given(i, m, after)})", after, m.ReturnType);
-        if (m.MethodKind == MethodKind.LocalFunction) return After($"{Local(m.Name)}({Given(i, m, after)})", after, m.ReturnType);
-        if (Reached.Queue(m)) return m.Name == "For" ? $"$turns({Given(i, m, after)})" : m.Name == "Run" ? $"$ran({Given(i, m, after)})" : Say(i, m.ToDisplayString());
+        if (m.MethodKind == MethodKind.DelegateInvoke) return After($"{Expression(i.Instance)}({Given(i, i.Arguments, after)})", after, m.ReturnType);
+        if (m.MethodKind == MethodKind.LocalFunction) return After($"{Local(m.Name)}({Given(i, i.Arguments, after)})", after, m.ReturnType);
+        if (Reached.Queue(m)) return m.Name == "For" ? $"$turns({Given(i, i.Arguments, after)})" : m.Name == "Run" ? $"$ran({Given(i, i.Arguments, after)})" : Say(i, m.ToDisplayString());
         if (!Reached.Ours(m)) return Known(i, m);
         if (i.Instance?.Type is ITypeParameterSymbol && !Plain(i.Instance.Type)) return Say(i, "a value of a generic asked by what it promises");
-        string given = Given(i, m, after);
+        string given = Given(i, i.Arguments, after);
         if (m.IsStatic) return After($"{MethodName(m)}({given})", after, m.ReturnType);
         bool up = m.MethodKind == MethodKind.Constructor && !Same(m.ContainingType, i.Instance?.Type) || i.Instance?.Syntax is Microsoft.CodeAnalysis.CSharp.Syntax.BaseExpressionSyntax;
         return After($"{(up ? "super" : Receiver(i.Instance, m))}.{MethodName(m)}({given})", after, m.ReturnType);
@@ -64,14 +70,20 @@ public sealed partial class Writer
     string Created(IObjectCreationOperation c)
     {
         string type = c.Type.OriginalDefinition.ToDisplayString(), made0;
-        var given = c.Arguments.Select(a => Ordinal(a.Value) ? "null" : Value(a.Value, null)).ToArray();
+        var given = Reached.Ours(c.Type) ? System.Array.Empty<string>() : c.Arguments.Select(a => Ordinal(a.Value) ? "null" : Value(a.Value, null)).ToArray();
         if (Reached.Ours(c.Type))
-            made0 = $"new {TypeName((INamedTypeSymbol)c.Type)}(){((c.Constructor is { IsImplicitlyDeclared: false } said ? said : Reached.Begins((INamedTypeSymbol)c.Type)) is { } own ? $".{MethodName(own)}({string.Join(", ", given)})" : "")}";
+        {
+            var after = new List<string>();
+            made0 = After($"new {TypeName((INamedTypeSymbol)c.Type)}(){((c.Constructor is { IsImplicitlyDeclared: false } said ? said : Reached.Begins((INamedTypeSymbol)c.Type)) is { } own ? $".{MethodName(own)}({Given(c, c.Arguments, after)})" : "")}", after, c.Type);
+        }
         else if (type == "System.Collections.Generic.List<T>" && (given.Length == 0 || c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_Int32)) made0 = "[]";
-        else if (type == "System.Collections.Generic.List<T>" && given.Length == 1 && Whose(Plainly(c.Arguments[0].Value).Type) is "List" or "Array") made0 = $"{given[0]}.slice(){(Plain(((INamedTypeSymbol)c.Type).TypeArguments[0]) ? "" : ".map($copy)")}";
-        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
-        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
+        else if (type == "System.Collections.Generic.List<T>" && given.Length == 1 && Of(c.Arguments[0].Value) is { } each0) made0 = Shared(Whose(Plainly(c.Arguments[0].Value).Type) is "List" or "Array" ? $"{given[0]}.slice()" : $"$list({given[0]}).slice()", each0);
+        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && Table(c, type) is { } table) made0 = table;
+        else if (type is "System.Collections.Generic.Queue<T>" or "System.Collections.Generic.Stack<T>" && (given.Length == 0 || c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_Int32)) made0 = $"new ${c.Type.Name}()";
+        else if (type == "System.Text.StringBuilder" && (given.Length == 0 || given.Length == 1 && c.Arguments[0].Parameter.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = $"new $Builder({(given.Length == 1 && c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_String ? given[0] : "")})";
+        else if (type == "System.Lazy<T>" && c.Arguments.Length > 0 && c.Arguments[0].Parameter.Type.Name == "Func") made0 = $"new $Lazy({given[0]})";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
+        else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is var key && (Small(Kind(key)) || Long(Kind(key)))) made0 = "new $Sorted()";
         else if (c.Type.SpecialType == SpecialType.System_Object) made0 = "{}";
         else if (type == "string" && c.Arguments.Length == 1 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$text({given[0]})";
         else return Say(c, $"new {c.Constructor?.ToDisplayString() ?? type}");
@@ -94,15 +106,19 @@ public sealed partial class Writer
         return Plainly(o) is IPropertyReferenceOperation p && p.Property.ToDisplayString() == "System.StringComparer.Ordinal";
     }
 
-    static bool KeyFine(INamedTypeSymbol t) => Generics.All(t.TypeArguments[0], k => Plain(k) && !NotHeld(k) && Kind(k) is not (SpecialType.System_Single or SpecialType.System_Double) && !(k.IsReferenceType && k.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride) && k.SpecialType != SpecialType.System_String));
+    static bool KeyFine(ITypeSymbol of) => Generics.All(of, k => Plain(k) && !NotHeld(k) && Kind(k) is not (SpecialType.System_Single or SpecialType.System_Double) && !(k.IsReferenceType && k.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride) && k.SpecialType != SpecialType.System_String));
 
-    static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol ? "Array" : t.OriginalDefinition.ToDisplayString() switch
+    static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol || Spans(t) != null ? "Array" : t.OriginalDefinition.ToDisplayString() switch
     {
-        "System.Collections.Generic.List<T>" or "System.Collections.Generic.IReadOnlyList<T>" or "System.Collections.Generic.IReadOnlyCollection<T>" => "List",
+        "System.Collections.Generic.List<T>" or "System.Collections.Generic.IList<T>" or "System.Collections.Generic.IReadOnlyList<T>" or "System.Collections.Generic.IReadOnlyCollection<T>" => "List",
         "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" => "Dictionary",
         "System.Collections.Generic.HashSet<T>" => "HashSet",
         "System.Collections.Generic.KeyValuePair<TKey, TValue>" => "Pair",
-        "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" => "Collection",
+        "System.Collections.Generic.Queue<T>" => "Queue",
+        "System.Collections.Generic.Stack<T>" => "Stack",
+        "System.Text.StringBuilder" => "Builder",
+        "System.Lazy<T>" => "Lazy",
+        "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.KeyCollection" => "Collection",
         var s => s,
     };
 
@@ -117,6 +133,7 @@ public sealed partial class Writer
 
     string ReadElsewhere(IPropertyReferenceOperation p)
     {
+        if (Everywhere(p)) return "null";
         if (p.Instance == null) return Say(p, p.Property.ToDisplayString());
         if (p.Property.Name == "Length" && p.Instance is IInvocationOperation { TargetMethod: { Name: "GetValues", ContainingType.SpecialType: SpecialType.System_Enum } } all && all.Arguments[0].Value is ITypeOfOperation named) return named.TypeOperand.GetMembers().OfType<IFieldSymbol>().Count(f => f.IsConst).ToString();
         string at = Expression(p.Instance), by = p.Arguments.Length == 1 ? Expression(p.Arguments[0].Value) : null;
@@ -124,10 +141,13 @@ public sealed partial class Writer
         return (Whose(p.Instance.Type), p.Property.Name) switch
         {
             ("List", "Count") or ("Array", "Length") or ("string", "Length") => $"{at}.length",
-            ("List", "this[]") => $"$at({at}, {by})",
+            ("List" or "Array", "this[]") => $"$at({at}, {by})",
             ("string", "this[]") => $"$code({at}, {by})",
             ("Dictionary", "this[]") => $"{at}.get({by})",
-            ("Dictionary" or "HashSet", "Count") => $"{at}.size",
+            ("Dictionary" or "HashSet" or "Queue" or "Stack" or "Collection", "Count") => $"{at}.size",
+            ("Lazy", "Value") => $"{at}.value",
+            ("Lazy", "IsValueCreated") => $"{at}.done",
+            ("Builder", "Length") => $"{at}.said.length",
             ("Dictionary", "Values") => $"{at}.values()",
             ("Dictionary", "Keys") => $"{at}.keys()",
             ("Pair", "Key" or "Value") => $"{at}.{p.Property.Name}",
@@ -144,7 +164,7 @@ public sealed partial class Writer
         string at = Expression(p.Instance), by = Expression(p.Arguments[0].Value);
         return Whose(p.Instance.Type) switch
         {
-            "List" => $"$put({at}, {by}, {value})",
+            "List" or "Array" => $"$put({at}, {by}, {value})",
             "Dictionary" => $"{at}.set({by}, {value})",
             _ => Say(p, p.Property.ToDisplayString()),
         };
@@ -157,17 +177,41 @@ public sealed partial class Writer
         {
             var given = i.Arguments.Select(a => Expression(a.Value)).ToArray();
             var k = Kind(m.ReturnType);
-            if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32)) return Say(i, m.ToDisplayString());
+            if (name == "Clamp" && Long(k)) return $"$clamp({string.Join(", ", given)})";
+            if (name is "Max" or "Min" && Long(k)) return $"${(name == "Max" ? "larger" : "smaller")}({given[0]}, {given[1]})";
+            if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32) && !(name is "Max" or "Min" && (Small(k) || k == SpecialType.System_UInt32))) return Say(i, m.ToDisplayString());
+            if (name == "Clamp") return $"$clamp({string.Join(", ", given)})";
+            if (name is "Max" or "Min" or "Clamp" && i.Arguments.Any(a => Long(Kind(a.Value.Type)))) return Say(i, m.ToDisplayString());
             string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
             if (call == null) return Say(i, m.ToDisplayString());
             return m.ContainingType.Name == "MathF" ? $"$f({call})" : call;
         }
         if (whose == "System.Threading.Tasks.Task" && name == "Run" && i.Arguments.Length == 1 && !(m.TypeArguments.Length == 0 && m.Parameters[0].Type.Name == "Func") && !m.TypeArguments.Any(t => t.Name == "Task")) return $"$ran({Value(i.Arguments[0].Value, null)})";
         if (whose == "System.Threading.Tasks.Task" && name == "Wait" && i.Arguments.Length == 0) return $"$result({Expression(i.Instance)})";
+        if (whose == "System.Threading.Tasks.Parallel" && name == "For" && i.Arguments.Length == 3 && m.Parameters[0].Type.SpecialType == SpecialType.System_Int32 && m.Parameters[2].Type is INamedTypeSymbol { Name: "Action", TypeArguments.Length: 1 }) return $"$turns({string.Join(", ", i.Arguments.OrderBy(a => a.Parameter.Ordinal).Select(a => Value(a.Value, null)))})";
+        if (whose == "System.Enum") return OfEnum(i, m);
+        if (whose == "System.FormattableString" && name == "Invariant" && Plainly(i.Arguments[0].Value) is IInterpolatedStringOperation words) return Interpolated(words, true);
+        if (whose == "System.Array" && i.Instance is { Type: IArrayTypeSymbol row })
+        {
+            if (name == "Clone") return row.Rank > 1 ? $"{Expression(i.Instance)}.$twin({(Plain(row.ElementType) ? "" : "$copy")})" : Shared($"{Expression(i.Instance)}.slice()", row.ElementType);
+            if (name == "CopyTo" && row.Rank == 1 && i.Arguments[1].Value.Type.SpecialType == SpecialType.System_Int32) { string t = Temp(); return $"$copies({t} = {Expression(i.Instance)}, 0, {Expression(i.Arguments[0].Value)}, {Expression(i.Arguments[1].Value)}, {t}.length, {(Plain(row.ElementType) ? "false" : "true")})"; }
+            if (name == "GetLength") return row.Rank > 1 ? $"$at({Expression(i.Instance)}.sizes, {Expression(i.Arguments[0].Value)})" : $"{Expression(i.Instance)}.length";
+            return Say(i, m.ToDisplayString());
+        }
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
+        if (whose == "char" && i.Arguments.Length == 1 && name is "IsDigit" or "ToUpperInvariant" or "ToLowerInvariant") return name == "IsDigit" ? $"$digit({Expression(i.Arguments[0].Value)})" : $"${(name == "ToUpperInvariant" ? "upperOne" : "lowerOne")}({Expression(i.Arguments[0].Value)})";
+        if (whose == "string" && name == "Join" && i.Arguments.Length == 2 && m.Parameters[0].Type.SpecialType == SpecialType.System_String && Of(i.Arguments[1].Value)?.SpecialType == SpecialType.System_String) return $"$list({Expression(i.Arguments[1].Value)}).map((s) => s ?? '').join({Expression(i.Arguments[0].Value)} ?? '')";
+        if (name == "ToString" && i.Instance?.Type is { IsValueType: true } && i.Arguments.Length > 0 && Everywhere(i.Arguments[^1].Value) && (i.Arguments.Length == 1 || i.Arguments.Length == 2 && i.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string }))
+            return Written(i.Instance, i.Arguments.Length == 1 ? null : (string)i.Arguments[0].Value.ConstantValue.Value, i);
         if (whose == "System.Environment" && name == "GetCommandLineArgs") return "['boat']";
+        if (whose == "object" && name == "MemberwiseClone") return $"{Expression(i.Instance)}.$twin()";
+        if (whose == "System.Threading.Volatile" && name is "Read" or "Write") return name == "Read" ? Value(i.Arguments[0].Value, null) : Twice(i.Arguments[0].Value) ? Assign(i.Arguments[0].Value, Value(i.Arguments[1].Value, null)) : "null";
+        if (whose == "char" && i.Arguments.Length == 1 && name == "IsWhiteSpace") return $"$blank({Expression(i.Arguments[0].Value)})";
+        if (whose == "string" && name == "IsNullOrWhiteSpace") return $"!$trim({Expression(i.Arguments[0].Value)} ?? '', null)";
+        if (whose is "float" or "double" && name is "IsPositiveInfinity" or "IsNegativeInfinity") return $"({Expression(i.Arguments[0].Value)} === {(name[2] == 'P' ? "" : "-")}Infinity)";
+        if (whose is "float" or "double" or "int" && name is "Parse" or "TryParse") return Read(i, m, whose);
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
         if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
@@ -178,6 +222,12 @@ public sealed partial class Writer
             string key = Expression(i.Arguments[0].Value), box = Argument(i.Arguments[1], after);
             return After($"{at}.read({key}, {box}, {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[1], i.Syntax)})", after, m.ReturnType);
         }
+        if (whose is "Queue" or "Stack" && name is "TryDequeue" or "TryPop" or "TryPeek")
+        {
+            var after = new List<string>();
+            string box = Argument(i.Arguments[0], after);
+            return After($"{at}.{(name == "TryPeek" ? "sees" : "gives")}({box}, {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], i.Syntax)})", after, m.ReturnType);
+        }
         var by = i.Arguments.Select(a => Value(a.Value, null)).ToArray();
         string kinds = string.Join(" ", m.Parameters.Select(p => p.Type.SpecialType switch { SpecialType.System_Char => "char", SpecialType.System_String => "string", SpecialType.System_Int32 => "int", _ => "other" }));
         bool plain = i.Instance.Type is INamedTypeSymbol { TypeArguments.Length: > 0 } g && Plain(g.TypeArguments[0]);
@@ -185,6 +235,36 @@ public sealed partial class Writer
         {
             ("List", "Add", _) => $"{at}.push({by[0]})",
             ("List", "AddRange", _) when Whose(i.Arguments[0].Value is IConversionOperation c ? c.Operand.Type : i.Arguments[0].Value.Type) is "List" or "Array" => $"$addAll({at}, {by[0]})",
+            ("List", "AddRange", _) => $"$addAll({at}, $list({by[0]}))",
+            ("List", "Sort", "") when i.Instance.Type is INamedTypeSymbol sorted && Numbered(sorted.TypeArguments[0]) => $"$sorts({at}, $less)",
+            ("List", "Remove", _) when plain && Generics.All(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], KeyFine) => $"$removes({at}, {by[0]})",
+            ("List", "GetRange", _) => $"$ranged({at}, {by[0]}, {by[1]}){(plain ? "" : ".map($copy)")}",
+            ("string", "TrimEnd" or "TrimStart", "char" or "other" or "") => $"$trim({at}, {(by.Length == 0 ? "null" : kinds == "char" ? $"[{by[0]}]" : by[0])}, {(name == "TrimEnd" ? "false, true" : "true, false")})",
+            ("string", "IndexOf", "char int") => $"$indexFrom({at}, $char({by[0]}), {by[1]})",
+            ("Builder", "Append", "string int int") => $"{at}.adds($sub({by[0]}, {by[1]}, {by[2]}))",
+            ("List", "Reverse", "") => $"{at}.reverse()",
+            ("List", "FindAll", _) => $"{at}.filter((v) => {by[0]}(v))",
+            ("List", "ConvertAll", _) => $"{at}.map((v) => {by[0]}(v))",
+            ("List", "FindIndex", "other") => $"{at}.findIndex((v) => {by[0]}(v))",
+            ("List", "TrueForAll", _) => $"{at}.every((v) => {by[0]}(v))",
+            ("List", "ForEach", _) => $"{at}.forEach((v) => {by[0]}(v))",
+            ("Queue", "Enqueue", _) or ("Stack", "Push", _) => $"{at}.push({by[0]})",
+            ("Queue", "Dequeue", "") or ("Stack", "Pop", "") => $"{at}.take()",
+            ("Queue" or "Stack", "Peek", "") => $"{at}.next()",
+            ("Queue" or "Stack", "Clear", "") => $"{at}.clear()",
+            ("Builder", "Append", "string") => $"{at}.adds({by[0]})",
+            ("Builder", "Append", "char") => $"{at}.adds($char({by[0]}))",
+            ("Builder", "Append", "int") => $"{at}.adds(String({by[0]}))",
+            ("Builder", "Clear", "") => $"{at}.clears()",
+            ("Builder", "ToString", "") => $"{at}.said",
+            ("int" or "float" or "double" or "long", "Equals", "int" or "other") when Same(m.Parameters[0].Type, i.Instance.Type) => $"$alikeOne({at}, {by[0]})",
+            ("int" or "long", "CompareTo", "int" or "other") when Same(m.Parameters[0].Type, i.Instance.Type) => $"$less({at}, {by[0]})",
+            ("string", "Contains", "string") => $"{at}.includes({by[0]})",
+            ("string", "Replace", "string string") => $"{at}.replaceAll({by[0]}, () => {by[1]} ?? '')",
+            ("string", "Replace", "char char") => $"{at}.replaceAll($char({by[0]}), $char({by[1]}))",
+            ("string", "ToUpperInvariant", _) => $"$text($chars({at}).map($upperOne))",
+            ("string", "EndsWith" or "StartsWith", "string other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 4 } => $"{at}.{(name[0] == 'E' ? "endsWith" : "startsWith")}({by[0]})",
+            ("string", "IndexOf" or "LastIndexOf", "string other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 4 } && name[0] == 'I' => $"{at}.indexOf({by[0]})",
             ("List", "Find", _) => $"$find({at}, {by[0]}, () => {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], i.Syntax)})",
             ("List", "Sort", "other") when m.Parameters[0].Type.Name == "Comparison" => $"$sorts({at}, {by[0]})",
             ("List", "RemoveRange", _) => $"$cut({at}, {by[0]}, {by[1]})",
@@ -218,49 +298,18 @@ public sealed partial class Writer
         };
     }
 
-    ITypeSymbol Of(IOperation list)
+    string Read(IInvocationOperation i, IMethodSymbol m, string whose)
     {
-        while (list is IConversionOperation { IsImplicit: true } c) list = c.Operand;
-        return list.Type is IArrayTypeSymbol { Rank: 1 } a ? a.ElementType : list.Type is INamedTypeSymbol { TypeArguments.Length: 1 } n ? n.TypeArguments[0] : null;
+        var given = i.Arguments.OrderBy(a => a.Parameter.Ordinal).ToArray();
+        bool tries = m.Name == "TryParse";
+        var land = given.FirstOrDefault(a => a.Parameter.Type.Name == "IFormatProvider");
+        var style = given.FirstOrDefault(a => a.Parameter.Type.Name == "NumberStyles");
+        int asks = style == null ? whose == "int" ? 7 : 231 : style.Value.ConstantValue is { HasValue: true, Value: int s } ? s : -1;
+        if (given[0].Parameter.Type.SpecialType != SpecialType.System_String || land == null || !Everywhere(land.Value) || asks is not (7 or 167 or 231) || whose == "int" != (asks == 7)) return Say(i, m.ToDisplayString());
+        string read = $"$reads({Expression(given[0].Value)}, '{whose}', {(asks == 231 ? "true" : "false")})";
+        if (!tries) return $"({read} ?? $throw('FormatException'))";
+        var after = new List<string>();
+        string box = Argument(given[^1], after), t = Temp();
+        return After($"({box}, {t} = {read}, {box[1..box.IndexOf(' ')]}.v = {t} ?? 0, {t} != null)", after, m.ReturnType);
     }
-
-    string OfMany(IInvocationOperation i, IMethodSymbol m, bool array)
-    {
-        if (m.Name == "Empty") return "[]";
-        if (i.Arguments.Length == 0) return Say(i, m.ToDisplayString());
-        var given = i.Arguments.Select(a => a.Value).ToArray();
-        var of = Of(given[0]);
-        if (of == null && m.Name != "Resize") return Say(i, m.ToDisplayString());
-        string Said(int k) => Value(given[k], null);
-        string None() => $"() => {Default(of, i.Syntax)}";
-        bool shares = of != null && !Plain(of), exact = of != null && Plain(of) && Generics.All(of, t => Kind(t) is not (SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal));
-        if (array)
-            switch (m.Name, given.Length)
-            {
-                case ("FindAll", 2): return $"{Said(0)}.filter((v) => {Said(1)}(v))";
-                case ("ConvertAll", 2): return $"{Said(0)}.map((v) => {Said(1)}(v))";
-                case ("IndexOf", 2) when exact: return $"{Said(0)}.indexOf({Said(1)})";
-                case ("Clear", 1): return $"$clear({Said(0)}, {None()})";
-                case ("Clear", 3): return $"$clear({Said(0)}, {None()}, {Said(1)}, {Said(2)})";
-                case ("Fill", 2): return $"$clear({Said(0)}, () => {Said(1)})";
-                case ("Copy", 3) when Same(of, Of(given[1])): return $"$copies({Said(0)}, 0, {Said(1)}, 0, {Said(2)}, {(shares ? "true" : "false")})";
-                case ("Copy", 5) when Same(of, Of(given[2])): return $"$copies({string.Join(", ", given.Select((_, k) => Said(k)))}, {(shares ? "true" : "false")})";
-                case ("Resize", 2):
-                    of = ((IArrayTypeSymbol)given[0].Type).ElementType;
-                    return Twice(given[0]) ? Assign(given[0], $"$sized({Expression(given[0])}, {Said(1)}, {None()}, {(Plain(of) ? "false" : "true")})") : "null";
-                case ("Sort", 4) when Kind(of) is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Int32 && m.Parameters[1].Type is IArrayTypeSymbol: return $"$sorts({Said(0)}, $less, {Said(1)}, {Said(2)}, {Said(3)})";
-            }
-        else
-            switch (m.Name, given.Length)
-            {
-                case ("Any", 2): return $"$list({Said(0)}).some((v) => {Said(1)}(v))";
-                case ("Max", 2) when m.ReturnType.SpecialType is SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32: return $"$most($list({Said(0)}), {Said(1)})";
-                case ("OrderBy" or "OrderByDescending" or "ThenBy" or "ThenByDescending", 2 or 3) when Orders(m.TypeArguments[1], given): return $"${(m.Name[0] == 'O' ? "order" : "then")}({Said(0)}, {Said(1)}, {(m.Name.EndsWith("Descending") ? -1 : 1)})";
-                case ("Take", 2) when given[1].Type.SpecialType == SpecialType.System_Int32: return $"$list({Said(0)}).slice(0, Math.max(0, {Said(1)}))";
-                case ("ToList" or "ToArray", 1): return $"$list({Said(0)}).slice(){(shares ? ".map($copy)" : "")}";
-            }
-        return Say(i, m.ToDisplayString());
-    }
-
-    static bool Orders(ITypeSymbol by, IOperation[] given) => by.SpecialType == SpecialType.System_String ? given.Length == 3 && Ordinal(given[2]) : given.Length == 2 && (by.SpecialType is SpecialType.System_Double or SpecialType.System_Single || Small(by.SpecialType));
 }

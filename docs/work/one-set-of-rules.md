@@ -42,19 +42,23 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 
 | Refused | Write |
 |---|---|
-| a record; .NET's own methods in other words (`ToString`, `Equals`); a name used again by a class built on another | a plain class; another name |
+| a record; a name used again by a class built on another; a kept property in place of another's | a plain class; another name; a method |
 | a generic whose empty value is told (`default`, a field, a new row) and that is given both numbers and things; a generic's own static for two kinds | one generic a kind |
-| `object`, `is SomeType`, `as`, `typeof`, reflection | the type itself, or an enum that says which |
-| `decimal`, a `checked` sum, sums of numbers that may be missing (`int? + 1`) | `float`, `int`, `long`; `is { } v` first |
-| Linq, but for `Any`, `Max`, `OrderBy`, `ThenBy`, `Take`, `ToList` on lists | a `foreach` |
-| a number written to a format (`{v:0.0}`), `float` as words | words are the caller's |
-| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `catch` | a plain array; nothing |
+| `object` asked what it is, a generic type asked for (`is List<int>`), `typeof` but for an enum's names, reflection | the type itself, or an enum that says which; `is`, `as` and a cast to one of the game's own classes or interfaces are known |
+| `decimal`, a `checked` sum | `float`, `int`, `long` |
+| the rarer of Linq (`GroupBy`, `Join`, `DefaultIfEmpty`), `SortedSet` | a `foreach`; most of the rest is known, and is worked out only as it is walked, as in C# |
+| a number written to a format the reader's own way (`{v:0.0}`: a comma in some lands), `float` as words with no format | `FormattableString.Invariant($"{v:0.0}")` or `v.ToString("0.0", CultureInfo.InvariantCulture)`: the same words in every land |
+| a `Span` of things with parts, or a slice of one, `async`, `catch` | a plain array; nothing |
 | a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
 
-Threads are not refused: `LowWork.For`, `LowWork.Run` and `Task.Run` do the work at once, a `lock` is walked through.
+Threads are not refused: `LowWork.For`, `LowWork.Run`, `Parallel.For` and `Task.Run` do the work at once, a `lock` is walked through.
 
-To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Learnt.cs`.
+To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Taught.cs`.
+
+**A file that ran there and no longer does** is an error of a branch's own lint, with the line that stops it
+(`tools/crossing/still.mjs`): some 5 s when a plain file changed, three quarters of a minute when something is refused that was not
+before. It asks no numbers; `node --test tools/crossing/*.test.mjs` does. Not in the commit hook, nor where there is no .NET 8.
 
 ## Which rules run there now
 

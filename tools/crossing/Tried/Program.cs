@@ -1,14 +1,11 @@
-using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-// Turns every plain file of the game (those core/World compiles) into JavaScript, each alone, and says which cannot and where; for each that can, thinks up what to hand its public functions, asks .NET, and writes the same questions in JavaScript with .NET's answers beside them, for tools/crossing/crossing.mjs to hold together. Usage: tried <repository> <folder> [file ...], a file as Life/Schooling.cs; with none, every one.
+// Turns every plain file of the game (those core/World compiles) into JavaScript, all together (Still.cs), and says which cannot and where; for each that can, thinks up what to hand its public functions, asks .NET, and writes the same questions in one JavaScript file with .NET's answers beside them, for tools/crossing/crossing.mjs to hold together. Usage: tried <repository> <folder> [file ...], a file as Life/Schooling.cs; with none, every one.
 string root = Path.GetFullPath(args[0]), to = Path.GetFullPath(args[1]);
 var wanted = args.Skip(2).ToHashSet();
 var clock = Stopwatch.StartNew();
@@ -18,48 +15,22 @@ var files = Regex.Matches(File.ReadAllText(Path.Combine(core, "GameModules.props
 var reads = new CSharpParseOptions(LanguageVersion.CSharp9, DocumentationMode.None);
 var trees = files.AsParallel().AsOrdered().Select(f => CSharpSyntaxTree.ParseText(Microsoft.CodeAnalysis.Text.SourceText.From(File.ReadAllText(f), Encoding.UTF8), reads, f)).ToArray();
 var place = Path.GetDirectoryName(typeof(object).Assembly.Location);
-var known = new[] { "System.Private.CoreLib", "System.Runtime", "System.Collections", "System.Linq", "System.Threading", "System.Threading.Thread", "System.Collections.Concurrent", "System.Runtime.InteropServices", "System.Memory", "System.Console", "System.Diagnostics.StackTrace", "System.Text.RegularExpressions" }
+var known = new[] { "System.Private.CoreLib", "System.Runtime", "System.Collections", "System.Linq", "System.Threading", "System.Threading.Thread", "System.Threading.Tasks.Parallel", "System.Collections.Concurrent", "System.Runtime.InteropServices", "System.Memory", "System.Console", "System.Diagnostics.StackTrace", "System.Text.RegularExpressions" }
     .Select(n => Path.Combine(place, n + ".dll")).Where(File.Exists).Select(f => MetadataReference.CreateFromFile(f)).ToArray();
 var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, concurrentBuild: true);
 var all = CSharpCompilation.Create("game", trees, known, options);
 
-const BindingFlags Inner = BindingFlags.NonPublic | BindingFlags.Instance;
-var sharedModels = typeof(Reached).GetField("models", Inner) ?? throw new Exception("Reached (tools/walk-code/Turner) has no field models any more");
-var leftToRead = typeof(Reached).GetField("left", Inner) ?? throw new Exception("Reached (tools/walk-code/Turner) has no field left any more");
-var readOne = typeof(Reached).GetMethod("One", Inner) ?? throw new Exception("Reached (tools/walk-code/Turner) has no method One any more");
-
-(string text, string[] refused) Turned(CSharpCompilation from, IEnumerable<(string type, string[] only)> asked, bool toTheEnd = true)
-{
-    try
-    {
-        var refused = new Refused();
-        var reached = new Reached(from, refused);
-        sharedModels.SetValue(reached, Models.Of(from));
-        var types = asked.Select(a => (type: from.GetTypeByMetadataName(a.type), a.only)).ToArray();
-        foreach (var (type, only) in types) reached.Ask(type, only);
-        var left = (Queue<ISymbol>)leftToRead.GetValue(reached);
-        var one = readOne.CreateDelegate<Action<ISymbol>>(reached);
-        while (!toTheEnd && left.Count > 0 && refused.all.Count == 0) one(left.Dequeue());
-        if (refused.all.Count > 0 && !toTheEnd) return (null, refused.all.Select(r => $"{r.at} {r.what}").ToArray());
-        reached.Run();
-        string text = new Writer(reached, refused).Whole(types.Select(t => t.type).ToArray(), asked.Select(a => a.only.Length > 0 ? $"{a.type}:{string.Join(",", a.only)}" : a.type).ToArray());
-        return (text, refused.all.Select(r => $"{r.at} {r.what}").ToArray());
-    }
-    catch (Exception e) { return (null, new[] { "the turner fell over: " + e.Message.Split('\n')[0] }); }
-}
-
+const int Few = 12;
 var asked = trees.Where(t => t.FilePath.StartsWith(scripts)).Select(t => (tree: t, name: t.FilePath[scripts.Length..].Replace('\\', '/')))
-    .Where(t => wanted.Count == 0 || wanted.Contains(t.name)).ToArray();
-var found = new ConcurrentDictionary<string, Found>();
-Parallel.ForEach(Partitioner.Create(asked, true), one =>
-{
-    var model = all.GetSemanticModel(one.tree);
-    var types = one.tree.GetRoot().DescendantNodes(n => n is not TypeDeclarationSyntax).OfType<TypeDeclarationSyntax>()
-        .Select(d => (INamedTypeSymbol)model.GetDeclaredSymbol(d)).Where(t => t.TypeKind is TypeKind.Class or TypeKind.Struct).ToArray();
-    var it = new Found { types = types.Select(t => t.MetadataName).Distinct().ToArray() };
-    if (it.types.Length > 0) it.refused = Turned(all, it.types.Select(t => (t, Array.Empty<string>())), wanted.Count > 0).refused;
-    found[one.name] = it;
-});
+    .Where(t => wanted.Count == 0 || wanted.Contains(t.name)).Select(t => (t.name, types: Still.TypesOf(all, t.tree))).ToArray();
+var found = asked.ToDictionary(a => a.name, a => new Found { types = a.types.Select(t => t.MetadataName).ToArray() });
+if (asked.Length <= Few)
+    asked.AsParallel().ForAll(a =>
+    {
+        try { if (a.types.Length > 0) found[a.name].refused = new Still(all, a.types.Select(t => (t, Array.Empty<string>()))).refused.all.Select(r => $"{r.at} {r.what}").ToArray(); }
+        catch (Exception e) { found[a.name].refused = new[] { "the turner fell over: " + e.Message.Split('\n')[0] }; }
+    });
+else foreach (var (name, wrong) in Still.Fallen(all, asked, types => Still.Alone(all, types))) found[name].refused = new[] { wrong };
 Console.Error.WriteLine($"{found.Count} files read and turned in {clock.Elapsed.TotalSeconds:F1} s");
 
 Directory.CreateDirectory(to);
@@ -73,44 +44,32 @@ foreach (var (name, it) in found.OrderBy(f => f.Key, StringComparer.Ordinal))
     if (trial.asked.Count > 0) trials[name] = trial;
 }
 Console.Error.WriteLine($"{trials.Count} of them asked in .NET by {clock.Elapsed.TotalSeconds:F1} s");
-var with = all.AddSyntaxTrees(trials.Values.Select(t => CSharpSyntaxTree.ParseText(t.Source(), reads, t.name + ".cs", Encoding.UTF8)));
-Parallel.ForEach(trials, pair =>
+if (trials.Count > 0)
 {
-    var (name, trial) = pair;
-    var names = trial.asked.Select(a => a.name).ToArray();
-    var (text, refused) = Turned(with, new[] { (trial.name, names) });
-    if (refused.Length > 0)
+    var with = all.AddSyntaxTrees(trials.Values.Select(t => CSharpSyntaxTree.ParseText(t.Source(), reads, t.name + ".cs", Encoding.UTF8)));
+    var left = trials.ToDictionary(t => t.Key, t => t.Value.asked.Select(a => a.name).ToHashSet());
+    ISymbol Question(string file, string q) => with.GetTypeByMetadataName(trials[file].name).GetMembers(q)[0];
+    Still Asked() => new(with, left.Where(l => l.Value.Count > 0).Select(l => (with.GetTypeByMetadataName(trials[l.Key].name), l.Value.ToArray())));
+    var turned = Asked();
+    if (turned.refused.all.Count > 0)
     {
-        names = names.Where(n => { var one = Turned(with, new[] { (trial.name, new[] { n }) }); if (one.refused.Length > 0) found[name].left.Add(one.refused[0]); return one.refused.Length == 0; }).ToArray();
-        if (names.Length == 0) return;
-        (text, refused) = Turned(with, new[] { (trial.name, names) });
-        if (refused.Length > 0) return;
+        foreach (var (file, names) in left)
+            foreach (string n in names.ToArray())
+                if (turned.Refused(turned.AllAskedBy(new[] { Question(file, n) })) is var by && (by.sure != null || by.perhaps) && names.Remove(n)) found[file].left.Add($"{trials[file].asked.First(a => a.name == n).of}: {by.sure ?? "a generic given more here than in the game"}");
+        turned = Asked();
+        if (turned.refused.all.Count > 0) throw new Exception("the questions are not turned: " + string.Join("; ", turned.refused.all.Take(5)));
     }
-    string at = trial.name.ToLowerInvariant();
-    File.WriteAllText(Path.Combine(to, at + ".mjs"), text);
-    var net = trial.asked.Where(a => names.Contains(a.name)).ToArray();
-    File.WriteAllText(Path.Combine(to, at + ".json"), JsonSerializer.Serialize(net.Select(a => new { a.name, a.of, bits = a.answers.Select(BitConverter.SingleToInt32Bits) })));
-    found[name].trial = at;
-});
-File.WriteAllText(Path.Combine(to, "found.json"), JsonSerializer.Serialize(found.OrderBy(f => f.Key, StringComparer.Ordinal).ToDictionary(f => f.Key, f => new { f.Value.refused, f.Value.trial, f.Value.left, types = f.Value.types.Length })));
+    File.WriteAllText(Path.Combine(to, "questions.mjs"), turned.text);
+    foreach (var (file, names) in left)
+        if (names.Count > 0 && turned.LeansOnTheMachine(turned.AllAskedBy(names.Select(n => Question(file, n)))) is var library) found[file].asked = trials[file].asked.Where(a => names.Contains(a.name)).Select(a => (object)new { trial = trials[file].name, a.name, a.of, library, bits = a.answers.Select(BitConverter.SingleToInt32Bits) }).ToArray();
+}
+File.WriteAllText(Path.Combine(to, "found.json"), JsonSerializer.Serialize(found.OrderBy(f => f.Key, StringComparer.Ordinal).ToDictionary(f => f.Key, f => new { f.Value.refused, f.Value.asked, f.Value.left, types = f.Value.types.Length })));
 Console.Error.WriteLine($"done in {clock.Elapsed.TotalSeconds:F1} s");
 Environment.Exit(0);
 
 sealed class Found
 {
     public string[] types, refused = Array.Empty<string>();
-    public string trial;
-    public readonly ConcurrentBag<string> left = new();
-}
-
-static class Models
-{
-    [ThreadStatic] static CSharpCompilation of;
-    [ThreadStatic] static Dictionary<SyntaxTree, SemanticModel> kept;
-
-    public static Dictionary<SyntaxTree, SemanticModel> Of(CSharpCompilation from)
-    {
-        if (of != from) (of, kept) = (from, new Dictionary<SyntaxTree, SemanticModel>());
-        return kept;
-    }
+    public object[] asked = Array.Empty<object>();
+    public readonly List<string> left = new();
 }
