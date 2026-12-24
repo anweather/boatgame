@@ -9,7 +9,7 @@ public sealed class FallPlace
     public Vector2 way, pool, lands;
     public float wide = 3f, flow = 1.5f, level, poolReach = 16f;
     public uint seed = 1707;
-    public Vector2[] stream = Array.Empty<Vector2>();
+    public Vector2[] line = Array.Empty<Vector2>(), stream = Array.Empty<Vector2>();
     public Func<Vector2, float> toPool;
     public float streamWide = 4f;
 
@@ -58,13 +58,17 @@ public struct FallStruck
 
 public sealed class FallingWater
 {
-    public const float Gravity = 9.81f, Tick = 0.04f, Longest = 16f, Skin = 0.12f, Leaves = 0.45f, Sent = 2.6f, Rubs = 0.075f;
+    public const float Gravity = 9.81f, Tick = 0.04f, Longest = 32f, Skin = 0.12f, Leaves = 0.45f, Sent = 2.6f, Rubs = 0.075f;
 
     public delegate float Rock(float x, float z, float from);
 
     public readonly List<List<FallStep>> strands = new();
     public readonly List<FallStruck> struck = new();
     public readonly FallPiece falling = new(), mist = new(), pool = new();
+    public const int ShadeWays = 48, ShadeSlopes = 14;
+    public const float ShadeReach = 700f, ShadeStep = 7f, Steepest = 1.6f, Unlit = 1000f;
+
+    public readonly float[] shade = new float[ShadeWays * ShadeSlopes];
     public Vector3 lands;
     public float seconds, highest;
 
@@ -82,6 +86,7 @@ public sealed class FallingWater
         f.Mist();
         f.Pool();
         f.Stream();
+        f.Shade();
         return f;
     }
 
@@ -126,9 +131,28 @@ public sealed class FallingWater
 
     float Under(float x, float z, float from) => Mathf.Max(top(x, z, from), place.level - 3f);
 
+    void Run(Vector3 p, out Vector3 way, out float off)
+    {
+        var at = new Vector2(p.x, p.z);
+        Vector2 from = new(place.lip.x, place.lip.z), runs = place.way;
+        float least = float.MaxValue;
+        for (int k = 1; k < place.line.Length; k++)
+        {
+            var a = place.line[k - 1];
+            var d = place.line[k] - a;
+            float t = Mathf.Clamp01(Vector2.Dot(at - a, d) / Mathf.Max(d.sqrMagnitude, 1e-6f)), far = (at - a - d * t).sqrMagnitude;
+            if (far > least) continue;
+            least = far;
+            from = a;
+            runs = d.normalized;
+        }
+        way = new Vector3(runs.x, 0f, runs.y);
+        off = Vector2.Dot(at - from, new Vector2(-runs.y, runs.x));
+    }
+
     List<FallStep> Follow(float side)
     {
-        var way = new Vector3(place.way.x, 0f, place.way.y);
+        Run(place.lip, out var way, out _);
         var across = new Vector3(-way.z, 0f, way.x);
         var p = place.lip + across * (side * place.wide * 0.5f);
         p.y = Mathf.Max(p.y, Under(p.x, p.z, p.y + 2f) + Skin);
@@ -141,10 +165,12 @@ public sealed class FallingWater
             bool held = p.y < ground + Leaves && free < 0.5f;
             if (held)
             {
+                Run(p, out way, out float off);
+                across = new Vector3(-way.z, 0f, way.x);
                 var n = Slope(p);
                 var pull = Vector3.down * Gravity;
                 pull -= n * Mathf.Min(0f, Vector3.Dot(pull, n));
-                float off = Vector3.Dot(p - place.lip, across), slides = Vector3.Dot(v, across);
+                float slides = Vector3.Dot(v, across);
                 v += (pull - v * (Rubs * own * v.magnitude) + across * ((side * place.wide * 0.65f - off) * 3f - slides * 3f) + way * (v.magnitude < 2f ? 6f : 0.3f)) * Tick;
             }
             else v += Vector3.down * (Gravity * Tick) + across * (strays * 0.35f * Tick);
@@ -225,18 +251,18 @@ public sealed class FallingWater
     {
         float drop = Mathf.Max(place.lip.y - place.level, 1f), big = Mathf.Clamp(Mathf.Sqrt(place.flow * drop) / 11f, 0.15f, 1.6f);
         float round = 1.2f + 2.6f * big;
-        int boil = Mathf.RoundToInt(14f + 12f * big), drift = Mathf.RoundToInt(12f + 22f * big);
+        int boil = Mathf.RoundToInt(9f + 7f * big), drift = Mathf.RoundToInt(8f + 11f * big);
         for (int k = 0; k < boil; k++)
         {
             float r = round * Mathf.Sqrt(Next()), a = Next() * Mathf.PI * 2f;
-            Puff(lands + new Vector3(Mathf.Cos(a) * r, 0.2f, Mathf.Sin(a) * r), 0.9f + 1.5f * big * (0.5f + Next()), 1.3f + 1.2f * Next(), 1.5f + 3f * big * Next(), 0.5f + 0.25f * Next(), 1.9f * big);
+            Puff(lands + new Vector3(Mathf.Cos(a) * r, 0.2f, Mathf.Sin(a) * r), 0.9f + 1.5f * big * (0.5f + Next()), 1.3f + 1.2f * Next(), 1.5f + 3f * big * Next(), 0.62f + 0.25f * Next(), 1.9f * big);
         }
         for (int k = 0; k < drift; k++)
         {
             float r = round * 1.5f * Mathf.Sqrt(Next()), a = Next() * Mathf.PI * 2f;
-            Puff(lands + new Vector3(Mathf.Cos(a) * r, 0.8f + 2f * Next(), Mathf.Sin(a) * r), 2.4f + 4.4f * big * (0.5f + 0.5f * Next()), 6f + 5f * Next(), 4f + 13f * big * Next(), 0.2f + 0.14f * Next(), 6f * big);
+            Puff(lands + new Vector3(Mathf.Cos(a) * r, 0.8f + 2f * Next(), Mathf.Sin(a) * r), 2.4f + 4.4f * big * (0.5f + 0.5f * Next()), 6f + 5f * Next(), 4f + 13f * big * Next(), 0.3f + 0.2f * Next(), 6f * big);
         }
-        int each = Mathf.Max(1, struck.Count / 14);
+        int each = Mathf.Max(1, struck.Count / 9);
         for (int k = 0; k < struck.Count; k += each)
             Puff(struck[k].at + Vector3.up * 0.3f, 0.5f + 0.09f * struck[k].hard, 1f + Next(), 0.8f, 0.3f, 0.9f);
     }
@@ -303,6 +329,33 @@ public sealed class FallingWater
                 }
             last = first;
         }
+    }
+
+    static float SlopeAt(float k) => Steepest * (k / (ShadeSlopes - 1)) * (k / (ShadeSlopes - 1));
+
+    void Shade()
+    {
+        for (int w = 0; w < ShadeWays; w++)
+        {
+            float a = w * Mathf.PI * 2f / ShadeWays, x = Mathf.Sin(a), z = Mathf.Cos(a);
+            for (int s = 0; s < ShadeSlopes; s++) shade[w * ShadeSlopes + s] = place.level - 10f;
+            for (float d = ShadeStep; d < ShadeReach; d += ShadeStep)
+            {
+                float high = top(lands.x + x * d, lands.z + z * d, 9999f);
+                for (int s = 0; s < ShadeSlopes; s++) shade[w * ShadeSlopes + s] = Mathf.Max(shade[w * ShadeSlopes + s], high - d * SlopeAt(s));
+            }
+        }
+    }
+
+    public static float ShadedTo(float[] shade, Vector3 sun)
+    {
+        float flat = Mathf.Sqrt(sun.x * sun.x + sun.z * sun.z), slope = sun.y / Mathf.Max(flat, 1e-3f);
+        if (slope <= 0f) return Unlit;
+        float w = Mathf.Repeat(Mathf.Atan2(sun.x, sun.z) / (Mathf.PI * 2f), 1f) * ShadeWays, s = Mathf.Min(Mathf.Sqrt(slope / Steepest), 1f) * (ShadeSlopes - 1);
+        int w0 = (int)w % ShadeWays, w1 = (w0 + 1) % ShadeWays, s0 = Mathf.Min((int)s, ShadeSlopes - 2);
+        float u = w - (int)w, v = s - s0;
+        float a = Mathf.Lerp(shade[w0 * ShadeSlopes + s0], shade[w0 * ShadeSlopes + s0 + 1], v), b = Mathf.Lerp(shade[w1 * ShadeSlopes + s0], shade[w1 * ShadeSlopes + s0 + 1], v);
+        return Mathf.Lerp(a, b, u);
     }
 
     public float WetAt(Vector3 p, Vector2 wind)

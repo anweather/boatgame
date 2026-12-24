@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -602,7 +603,7 @@ public sealed class LandDrawn
             Piece(folder, "strands", falling.falling);
             Piece(folder, "mist", falling.mist);
         }
-        string falls = falling == null ? "" : $" \"falls\": {{ \"pool\": {falling.pool.tris.Count}, \"strands\": {falling.falling.tris.Count}, \"mist\": {falling.mist.tris.Count} }}, \"fallsFacing\": [{N(DoorFall.Out.x)}, {N(DoorFall.Out.y)}, 0, 0],";
+        string falls = falling == null ? "" : $" \"falls\": {{ \"pool\": {falling.pool.tris.Count}, \"strands\": {falling.falling.tris.Count}, \"mist\": {falling.mist.tris.Count} }}, \"fallsFacing\": [{N(DoorFall.Out.x)}, {N(DoorFall.Out.y)}, 0, 0], \"fallsShade\": [{string.Join(", ", falling.shade.Select(N))}],";
         string C(Color c) => $"[{N(c.r)}, {N(c.g)}, {N(c.b)}, 1]";
         File.WriteAllText(Path.Combine(folder, "land.json"), $"{{{falls} \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(land.Stone.r)}, {N(land.Stone.g)}, {N(land.Stone.b)}, {N(land.Clinging)}], \"stoneDark\": {C(land.StoneDark)}, \"fire\": [{N(Centre.x + fire.x)}, {N(fire.y + 0.7f)}, {N(Centre.y + fire.z)}, {(lived != null ? 1 : 0)}] }}\n");
     }

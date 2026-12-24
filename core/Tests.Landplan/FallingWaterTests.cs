@@ -73,6 +73,17 @@ public class FallingWaterTests
         Assert.That(water.WetAt(water.lands + new Vector3(20f, 1.5f, 0f), new Vector2(9f, 0f)), Is.GreaterThan(water.WetAt(water.lands + new Vector3(-20f, 1.5f, 0f), new Vector2(9f, 0f))), "the wind carries the mist");
     }
 
+    [Test]
+    public void AWallBeforeTheSunShadesItsFootAndALowerSunShadesMore()
+    {
+        var water = FallingWater.Of(Place(), (x, z, from) => z > 100f && z < 130f ? 60f : Wall(x, z, from));
+        float Shaded(float high, float z = 1f) => FallingWater.ShadedTo(water.shade, new Vector3(0f, high, z).normalized);
+        Assert.That(Shaded(0.4f), Is.InRange(15f, 30f), "60 m high and 90 m off");
+        Assert.That(Shaded(0.15f), Is.GreaterThan(Shaded(0.4f)));
+        Assert.That(Shaded(1.5f), Is.LessThan(10f));
+        Assert.That(Shaded(-0.1f), Is.GreaterThan(500f), "no sun");
+    }
+
     static readonly string Shaders = System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../unity/Assets/Boat/Scripts/Land/Shaders");
 
     [Test]

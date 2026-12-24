@@ -27,7 +27,7 @@ float FallsLet(float since)
 void FallingLit(float3 world, out half3 lit, out half3 through)
 {
     float3 sun = _MainLightPosition.xyz, toEye = normalize(_WorldSpaceCameraPos - world);
-    half seen = smoothstep(-0.12, 0.2, dot(sun.xz, _FallsFacing.xy) + 0.35 * sun.y);
+    half seen = smoothstep(-0.12, 0.2, dot(sun.xz, _FallsFacing.xy) + 0.35 * sun.y) * smoothstep(-4.0, 6.0, world.y - _FallsFacing.z);
     half3 toward = SampleSH(normalize(half3(toEye.x, 0.35, toEye.z))), over = SampleSH(half3(0, 1, 0));
     half facing = 0.5 + 0.5 * dot(sun, toEye), behind = pow(saturate(-dot(sun, toEye)), 5.0);
     lit = 0.5 * toward + 0.42 * over + _MainLightColor.rgb * seen * (0.16 + 0.3 * facing);
@@ -62,7 +62,7 @@ half4 FallingBolts(float4 along, float4 own, half3 lit, half3 through)
     float seen = saturate(1.3 - max(late * 7.0, broad * 1.5)), fine = saturate(1.3 - max(late * 29.0, broad * 4.5)), finest = saturate(1.3 - max(late * 180.0, broad * 15.0));
     float lumps = lerp(0.5, FallsNoise(float2(m * 1.7, let * 5.5)), seen), rags = lerp(0.5, FallsNoise(float2(m * 5.2 + 9.0, let * 23.0)), fine), drops = 0.5;
     [branch] if (finest > 0.01) drops = lerp(0.5, FallsNoise(float2(m * 17.0 + 3.0, let * 150.0)), finest);
-    float bolts = lerp(0.36, FallsBolts(x, let, own.x, 2.4) + 0.8 * FallsBolts(x, let, own.x + 0.31, 5.7), seen);
+    float bolts = lerp(0.36, 1.5 * FallsBolts(x, let, own.x, 3.7), seen);
     float ragged = (lumps - 0.5) * 0.9 + (rags - 0.5) * 0.7 + (drops - 0.5) * 0.9;
     float torn = smoothstep(0.12, 0.72, bolts * 1.15 + 0.12 + ragged), slides = smoothstep(0.25, 0.8, 0.42 + 0.5 * bolts + 1.2 * ragged);
     float body = lerp(slides, torn, saturate(free * 2.2)), edge = smoothstep(0.0, 0.75, 1.0 - abs(x) + (0.55 * (lumps - 0.5) + 0.2 * (rags - 0.5)) * saturate(abs(x) * 1.6));
@@ -80,6 +80,8 @@ float3 FallingPuffed(float3 home, float3 run, inout float4 along, inout float4 o
     own.y *= sin(age * 3.14159) * saturate(age * 5.0);
     own.w = own.x + floor(turn) * 0.137;
     own.z = size;
+    own.y *= smoothstep(0.7, 1.9, distance(centre, _WorldSpaceCameraPos) / size);
+    if (own.y < 0.012) size = 0.0;
     return centre + (right * along.x + up * along.y) * size;
 }
 
@@ -96,7 +98,7 @@ half4 FallingMist(float2 at, float4 own, half3 lit, half3 through, float3 view, 
     float2 q = at * (0.7 + 0.28 * own.z) + frac(own.w * 7.31) * 61.0;
     float clump = FallsNoise(q) * 0.62 + FallsNoise(q * 2.7 + 5.0) * 0.38;
     float puff = round * round * saturate(0.15 + 1.35 * clump);
-    float away = degrees(acos(clamp(dot(view, -_MainLightPosition.xyz), -1.0, 1.0)));
+    float away = 40.0 + (0.76604 + dot(view, _MainLightPosition.xyz)) * 86.8;
     float band = smoothstep(39.6, 40.6, away) * (1.0 - smoothstep(42.0, 43.0, away));
     half3 bow = FallsBow(saturate((away - 40.0) / 2.5)) * (band * smoothstep(-0.02, 0.06, _MainLightPosition.y)) * _MainLightColor.rgb;
     return half4(0.95 * lit + 0.7 * through + 0.3 * bow, saturate(own.y * puff * (1.0 + 1.2 * band) * smoothstep(0.6, 5.0, far)));

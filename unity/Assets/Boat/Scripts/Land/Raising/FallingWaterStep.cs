@@ -91,7 +91,8 @@ public sealed partial class FallingWaterStep : RaisingStep
         block ??= new MaterialPropertyBlock();
         var wind = SeaInScene.Handed.WindAt(m.MultiplyPoint3x4(g.water.lands));
         block.SetVector(WindId, new Vector4(wind.x, wind.z, 0f, (float)(GameClock.Now % 3600.0)));
-        block.SetVector(FacingId, g.facing);
+        var sun = RenderSettings.sun;
+        block.SetVector(FacingId, new Vector4(g.facing.x, g.facing.y, m.m13 + FallingWater.ShadedTo(g.water.shade, sun != null ? -sun.transform.forward : Vector3.up), 0f));
         Graphics.DrawMesh(g.pool, m, pool, 0, eye, 0, block, false, false);
         Graphics.DrawMesh(g.falling, m, falling, 0, eye, 0, block, false, false);
         if (away < MistWithin) Graphics.DrawMesh(g.mist, m, mist, 0, eye, 0, block, false, false);

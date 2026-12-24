@@ -272,10 +272,20 @@ function landOf(seq, v, sun, eye, forward) {
     seq.lines.push(`mesh falls-${name} falls-${name}-vertices.bin falls-${name}-triangles.bin 3,3,4,4`);
   }
   const falls = (reflects, g, into, deep) => {
-    const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: land.fallsFacing, unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
+    if (!land.falls) return;
+    const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: [land.fallsFacing?.[0], land.fallsFacing?.[1], shadedTo(land.fallsShade, sun), 0], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
     for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe' }, mix: true });
   };
   return { globals, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
+}
+
+export function shadedTo(shade, [x, y, z], ways = 48, slopes = 14, steepest = 1.6) {
+  const slope = y / Math.max(Math.hypot(x, z), 1e-3);
+  if (slope <= 0) return 1000;
+  const w = ((Math.atan2(x, z) / (2 * Math.PI) + 1) % 1) * ways, s = Math.min(Math.sqrt(slope / steepest), 1) * (slopes - 1);
+  const w0 = Math.floor(w) % ways, w1 = (w0 + 1) % ways, s0 = Math.min(Math.floor(s), slopes - 2), u = w - Math.floor(w), v = s - s0;
+  const at = (k) => shade[k * slopes + s0] * (1 - v) + shade[k * slopes + s0 + 1] * v;
+  return at(w0) * (1 - u) + at(w1) * u;
 }
 
 function stoodByTheLand(v) {
