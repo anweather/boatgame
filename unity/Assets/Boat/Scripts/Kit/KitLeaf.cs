@@ -180,7 +180,7 @@ public sealed class KitLeaf
         {
             if (s.hi.x < lo.x || s.lo.x > hi.x || s.hi.y < lo.y || s.lo.y > hi.y || s.hi.z < lo.z || s.lo.z > hi.z) continue;
             foreach (var p in points)
-                if (s.Holds(p)) return $"{s.solid.look} at {p.x:0.00}, {p.y:0.00}, {p.z:0.00}";
+                if (s.Holds(p)) return System.FormattableString.Invariant($"{s.solid.look} at {p.x:0.00}, {p.y:0.00}, {p.z:0.00}");
         }
         return null;
     }

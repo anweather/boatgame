@@ -24,6 +24,8 @@ public static class RaftMadeShown
             if (d.Has(RaftStep.SmallThings))
                 foreach (var g in RaftSteps.Gifts) d.gifts.Add(g.gift);
             d.mark = SunOverAWave;
+            d.lampApart = DarkNights.Switched;
+            d.poleWaits = FirstLamp.On;
             return d;
         }
     }
@@ -34,6 +36,8 @@ public static class RaftMadeShown
     public static bool Dresses(BoatDesign design) => RaftSteps.On && design.awash && !design.carved && design.rowers > 0;
 
     public static bool HasMat(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.MatAndBox) != 0;
+
+    public static bool WaitsForALamp(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.Lamp) == 0;
 
     public static bool IsDressed(Boat boat) => Dresses(boat.design);
 
@@ -157,9 +161,27 @@ public static class RaftMadeShown
     static List<(string id, Mesh mesh)> Laid(RaftDressed dressed)
     {
         if (laidSteps == stepsShown && laid.Count > 0 && laid[0].mesh != null) return laid;
-        laid = new List<(string id, Mesh mesh)>();
         laidSteps = stepsShown;
-        var skins = ahead != null && stepsShown == aheadSteps ? ahead.Result : Dressing(dressed);
+        return laid = Meshes(ahead != null && stepsShown == aheadSteps ? ahead.Result : Dressing(dressed));
+    }
+
+    public static void HangLamp(Transform under, Vector3 off)
+    {
+        foreach (var (id, mesh) in Meshes(RaftMadeLamp.Hung(Dressed)))
+        {
+            var go = new GameObject(id);
+            go.transform.SetParent(under, false);
+            go.transform.localPosition = off;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var drawn = go.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Painted(id);
+            drawn.shadowCastingMode = ShadowCastingMode.Off;
+        }
+    }
+
+    static List<(string id, Mesh mesh)> Meshes(RaftSkins skins)
+    {
+        var made = new List<(string id, Mesh mesh)>();
         foreach (var (id, piece) in skins.skins)
         {
             if (piece.triangles.Count == 0) continue;
@@ -169,9 +191,9 @@ public static class RaftMadeShown
             mesh.SetUVs(0, piece.uvs);
             mesh.SetTriangles(piece.triangles, 0);
             mesh.RecalculateBounds();
-            laid.Add((id, mesh));
+            made.Add((id, mesh));
         }
-        return laid;
+        return made;
     }
 
     public static void Redraw(Boat boat, int steps)

@@ -1,4 +1,4 @@
-// The process that compiles the shaders for unity-compile (shaders.mjs): it holds Microsoft's compiler open as Unity ships it, takes a variant a line, expands its includes from the project and the packages, compiles each different text once, and answers a line of JSON with its errors and the seconds it took. Asked for the older compiler (d3dcompiler_47.dll, a part of Windows and what Unity itself uses there), it gives that the same expanded text.
+// The process that compiles the shaders for unity-compile (shaders.mjs): it holds Microsoft's compiler open as Unity ships it, takes a variant a line, expands its includes from the project and the packages, compiles each different text once, and answers a line of JSON with its errors and the seconds it took. Asked for the older compiler (d3dcompiler_47.dll, a part of Windows and what Unity itself uses there), it gives that the same expanded text; on Linux through Wine (older.mjs, Older.c), a process a text.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -49,6 +49,8 @@ static unsafe class Shaders
     const uint AsUnityAsks = 0x9000;
     static delegate* unmanaged<void*, nuint, byte*, void*, void*, byte*, byte*, uint, uint, void**, void**, int> olderCompile;
     static double longest;
+    static string olderFile;
+    static string[] byWine = Array.Empty<string>();
     static readonly Regex WithPragmas = new(@"^([ \t]*#[ \t]*)include_with_pragmas\b", RegexOptions.Multiline | RegexOptions.Compiled);
     static readonly Regex Joined = new(@"\b(\w+)##Array\b", RegexOptions.Compiled);
     static Dictionary<string, string> packages;
@@ -173,6 +175,30 @@ static unsafe class Shaders
 
     static string[] ErrorsIn(string said, bool fine) => said.Split('\n').Where(l => l.Contains("error:") && !l.Contains("error: validation errors")).DefaultIfEmpty(fine ? null : "error: " + said.Trim()).Where(l => l != null).Distinct().ToArray();
 
+    static (bool fine, string said) RunOlderByWine(string text, string entry, string profile)
+    {
+        string file = Path.Combine(kept, "asked-" + Guid.NewGuid().ToString("N") + ".hlsl");
+        File.WriteAllText(file, text);
+        try
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("/usr/bin/env") { RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (string word in new[] { "-i", "HOME=" + byWine[2], "PATH=/usr/bin:/bin", "WINEPREFIX=" + byWine[2], "WINEDEBUG=-all", "WINEDLLOVERRIDES=mscoree,mshtml=;d3dcompiler_47=n", byWine[0], byWine[1], olderFile, file, entry, profile }) start.ArgumentList.Add(word);
+            using var asked = System.Diagnostics.Process.Start(start);
+            asked.ErrorDataReceived += (_, _) => { };
+            asked.BeginErrorReadLine();
+            var said = asked.StandardOutput.ReadToEndAsync();
+            if (!asked.WaitForExit((int)(longest * 1000.0)))
+            {
+                asked.Kill(true);
+                return (true, null);
+            }
+            string words = said.Result.Trim('\0', '\n', '\r', ' ');
+            if (asked.ExitCode != 0 && !words.Contains("error")) throw new InvalidOperationException($"the older compiler ended with {asked.ExitCode}: {words}");
+            return (asked.ExitCode == 0, asked.ExitCode == 0 ? "" : words);
+        }
+        finally { File.Delete(file); }
+    }
+
     static (bool fine, string said) RunOlder(string text, string entry, string profile)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(text), name = Encoding.UTF8.GetBytes("expanded.hlsl\0"), main = Encoding.UTF8.GetBytes(entry + "\0"), target = Encoding.UTF8.GetBytes(profile + "\0");
@@ -190,6 +216,11 @@ static unsafe class Shaders
 
     static (bool ended, bool fine, string said) RunOlderWithin(string text, string entry, string profile)
     {
+        if (byWine.Length > 0)
+        {
+            var (fine, said) = RunOlderByWine(text, entry, profile);
+            return (said != null, fine, said ?? "");
+        }
         (bool fine, string said) got = default;
         var thread = new Thread(() => { got = RunOlder(text, entry, profile); }, 256 << 20) { IsBackground = true };
         thread.Start();
@@ -232,7 +263,8 @@ static unsafe class Shaders
         project = args[2];
         kept = args[3];
         made = args[4];
-        if (args.Length > 5 && args[5] != "")
+        if (args.Length > 9) (olderFile, byWine) = (args[5], args[7..10]);
+        else if (args.Length > 5 && args[5] != "")
             olderCompile = (delegate* unmanaged<void*, nuint, byte*, void*, void*, byte*, byte*, uint, uint, void**, void**, int>)NativeLibrary.GetExport(NativeLibrary.Load(args[5]), "D3DCompile");
         longest = args.Length > 6 ? double.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture) : 600.0;
         Directory.CreateDirectory(kept);

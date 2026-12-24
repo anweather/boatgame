@@ -48,9 +48,8 @@ float FluffRead(float3 at, float stepLong, float size, float shown, bool detail)
     return lerp(0.5, n, shown);
 }
 
-float Fluff(float3 fq, float v, float heaped, float dist)
+float Billowed(float3 fq, float v, float heaped, float dist)
 {
-    if (heaped <= 0.0) return 0.0;
     float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
     float mass = FluffRead(fq + 580.0, stepLong, FluffMass, FluffShown(stepLong, FluffMass), false);
     float big = FluffRead(fq + 568.0, stepLong, FluffBig, FluffShown(stepLong, FluffBig), false);
@@ -65,6 +64,13 @@ float Fluff(float3 fq, float v, float heaped, float dist)
     float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
     float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
     return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
+}
+
+float Fluff(float3 fq, float v, float heaped, float dist)
+{
+    float billowed = 0.0;
+    [branch] if (heaped > 0.0 && v * FluffInside < 1.0) billowed = Billowed(fq, v, heaped, dist);
+    return billowed;
 }
 
 float NoiseBroad(float2 xz, float slice, float texels, float lod)

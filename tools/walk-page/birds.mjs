@@ -12,7 +12,7 @@ function hidden(key, town) {
   let seed = 4711;
   const U = () => (seed = (seed * 16807) % 2147483647) / 2147483647, r = (v) => Math.round(v * 1000) / 1000;
   const ready = (x, z) => {
-    for (const c of solid.near(x, z, 2)) if (!c.solid) solid.put(c, [town.lay(c, 0), town.lay(c, 0, true)]);
+    for (const c of solid.near(x, z, 2)) if (!c.solid) solid.put(c, town.trodden(c));
   };
   const keyOf = (x, y, z) => `${Math.round(x / Pace)},${Math.round(z / Pace)},${Math.round(y / 1.2)}`, reached = [], been = new Set([keyOf(...begins)]), open = [{ at: begins, far: 0 }];
   for (let i = 0; i < open.length && i < Most; i++) {

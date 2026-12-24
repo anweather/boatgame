@@ -27,17 +27,18 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
-- `--count land` (or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.
+- `draw <seed> forest <folder>`: the forest island, its eyes as `x:z:up>x:z:up`. `ashorelaid.dll forest-trees <seed> "<x:z:up>><x:z:up>" [hour]`: the triangles of its trees handed over for the picture and for each of the sun's squares of shadow, as before #1647's mend and now.
+- `--count land` (with `--underfoot`, `landfoot`; or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
-- `--count kit` (#1647, 397) counts the houses' own shader with URP's own lighting, the fire's, the hearths' and the six nearest lamps' lights, the rooms and the ground's stain (`kit-real.mjs`; Unity's files as
-  `tools/check/unity-compile.mjs` fetches them, so run that once). `--alone` draws that pass instead, as raw floats, to lay two versions beside each other; `--shadeless` with no shadow of the sun. A thatch or a cloth is drawn as any wall is: judge no look by it.
-- `--turn` with `--count` counts every dot a pass draws and throws away too, as a card does that runs a cut dot to its end, over what stood there before; so eight layers of grass are eight. `--fire-shade 0|1|2` with `--count kit` throws the bonfire's shadows from the village's shapes, whole or lighter;
-  `where ... --shade-least <n>` counts them so, and says what the fire's six faces are handed.
-- The bench's own two night views are the eyes `village-night` and `dock-night` of `home`, and places of `where`, whose "in turn" is what a card pays that draws the houses as they are handed over and cannot leave out what a later wall hides.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
+- Home's fall made again (#1709) and the cut leaves are on, as in the game; `--no-home-fall`, `--no-cut-leaves` without; `--flow 0.6` how full it runs. Its eyes: `fall`, `fallnear`, `fallpool`, `swim`, `rainbow`, `fallmid`, `streamwood`, `streamshore`, `mouth`, `steps`; the plants': `palms`, `palms300`, `palms1000`, `palmunder`, `lilies`, `orchids`, `glory`, `tuft`, `weed`.
+- From the sea (#1709, `Laid/FarScene.cs`): the eyes `off<metres>[:<bearing>]` stand so far from any island's middle; after any eye `~near` draws the island itself however far, `~far` its far shape by `FarIsland.shader` however near, `~none` neither. With `--laid`, `--refar` works out only the far shape anew. `alike.py <folder>/<name> off1500 off2000` puts a number on how alike they are.
+- `sea<metres>` stands so far off the landing; `farsea<metres>` draws the far shape alone from there. `--cut-leaves` cuts the plants from their sheets (an island's own is sheet 9); `counts --cut-leaves <seed>:<key> ...` says a planted island's triangles
+  without and with it, and `sheet <Fells|Jungle|...> <file>` paints one sheet.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--gorge`: with `-worn-gorges`, and the eyes `g<along>:<aside>:<up>>...` (docs/design/studies/worn-gorge); `--cliffs`: with `-broken-cliffs`, drawn only where a gorge is.
+- `--underfoot`: with `-ground-underfoot`; `--trodden`: with `-trodden-ground`'s map (its loose bits are not drawn). Any eye with `~feet`, `~3` or `~15` after it looks down at the ground so many metres ahead. After rain: `--set _TroddenWet=1,0.7,0,1`.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a
@@ -53,6 +54,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   with its village. Their eyes: `side:ahead:up>side:ahead:up` in the cay's own metres or the village's; `rock<nth biggest>:<metres>:<bearing>`; `by<Plant>:<which>:<metres>:<bearing>`.
   The cay's painted looks (`KitPaintings`) are drawn by cutting their faces fine, so its `Strewn` triangles are the bench's, not the game's. The village is in plain colours.
 - `ashorelaid.dll flora <seed> <how many>`: the nearest islands with the flora, their tree heliotropes and stones.
+- `ashorelaid.dll grounded <from world> <to world> [--made 2]`: every palm, plant, log, hut, bench, fire and boat on home, the cay, the near isle and the nearest made islands
+  against the ground under it: a table of what floats, hangs at an end or is sunk by over 15 cm, by kind, and the worst place. Half a minute a world.
+- `--world <seconds> --spot x,z --weather ''`: the sky the seed gives at that second and place. `draw <seed> forest <folder>`: the high forest island, its eyes `x:z:up>x:z:up`; its cave is not drawn; its falls, pool and stream are, by `FallsWater.shader`, without their mist.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
   and every number the shaders read that nothing set.

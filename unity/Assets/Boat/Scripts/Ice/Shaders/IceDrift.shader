@@ -14,6 +14,9 @@ Shader "Boat/IceDrift"
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
+        #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+        #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -62,9 +65,6 @@ Shader "Boat/IceDrift"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
             struct Attributes
             {

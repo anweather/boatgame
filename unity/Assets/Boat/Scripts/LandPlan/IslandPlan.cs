@@ -49,11 +49,12 @@ public sealed class IslandPlan
         if (made != null)
             foreach (var p in made.WornPaths(seed))
             {
-                var moved = new WornPath { wear = p.wear, ground = p.ground, seed = p.seed };
+                var moved = new WornPath { wear = p.wear, ground = p.ground, seed = p.seed, steps = p.steps, stony = p.stony };
                 for (int i = 0; i < p.line.Count; i++)
                 {
                     moved.line.Add(p.line[i] + centre);
                     moved.halfWide.Add(p.halfWide[i]);
+                    moved.wearAt.Add(p.WearAt(i));
                 }
                 paths.Add(moved);
             }
@@ -85,6 +86,8 @@ public sealed class IslandPlan
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorksDrawnFine;
     public static System.Func<IslandPlan, float> VillageReachOf;
     public static System.Func<IslandPlan, Vector2, bool> VillageStandsOn;
+
+    public static System.Func<IslandPlan, System.Collections.Generic.List<VillageRoof>> VillageRoofsOf;
 
     public float VillageReach => Mathf.Max(villageRound, VillageReachOf?.Invoke(this) ?? 0f);
     [System.ThreadStatic] static bool drawingFine;
@@ -1251,4 +1254,11 @@ public readonly struct IslandExtent
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
         return new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
     }
+}
+
+public struct VillageRoof
+{
+    public Vector2 at;
+    public float turn, wide, deep, foot, eaves, top;
+    public Color colour;
 }

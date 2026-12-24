@@ -34,6 +34,7 @@ public static class RaftMade
         if (d.Has(RaftStep.CargoRack)) RaftMadeStores.Rack(all, d);
         if (d.Has(RaftStep.Shelter)) RaftMadeShelter.Lay(all, d);
         if (d.Has(RaftStep.Lamp)) RaftMadeLamp.Lamp(all, d);
+        else if (d.poleWaits) RaftMadeLamp.Pole(all);
         if (d.Has(RaftStep.FishLine)) RaftMadeLamp.FishLine(all, d);
         if (d.Has(RaftStep.CarvedPost)) RaftMadeGifts.CarvedPost(all, d);
         RaftMadeGifts.Gifts(all, d);
@@ -112,7 +113,8 @@ public static class RaftMade
         float yard = RaftKeeps.Wide * 0.54f, high = RaftKeeps.SailFoot + RaftKeeps.Tall, ahead = (d.boom < 0f ? -1f : 1f) * (RaftKeeps.MastWidth * 0.5f + RaftKeeps.YardRound * 0.5f);
         s.Rod(CityLooks.Pole, mast + turn * new Vector3(ahead, high, -yard), mast + turn * new Vector3(ahead, high, yard), RaftKeeps.YardRound, 7);
         s.Lashed(CityLooks.Rope, mast + turn * new Vector3(ahead * 0.5f, high, 0f), Vector3.up, 0.12f, 3, 0.02f);
-        var sail = RaftKeeps.Sail(d.boom, d.fill);
+        var sail = RaftKeeps.Sail(d.boom, d.fill, false, d.tuck);
+        if (d.tuck > 0f) s.Rod(CityLooks.Rope, sail[SailShape.Across / 2], mast + turn * new Vector3(ahead, high, 0f), 0.02f, 5);
         const int across = SailShape.Across, up = SailShape.Up;
         Vector3 At(int i, int j) => sail[j * (across + 1) + i];
         s.Sheet(CityLooks.SailLook, (u, v) => At(Mathf.RoundToInt(u * across), Mathf.RoundToInt(v * up)), across, up, RaftKeeps.Wide, RaftKeeps.Tall);
@@ -149,6 +151,8 @@ public static class RaftMade
         s.Turn(CityLooks.Rope, new Vector3(0.35f, 0.1f, 1.65f), Vector3.forward, Vector3.up, 0.35f, 0.29f, 0.03f, 10, 3);
         for (int k = 0; k < 3; k++) s.Turn(CityLooks.Rope, new Vector3(-0.4f, 0.02f + 0.018f * k, 1.63f), Vector3.right, Vector3.forward, 0.2f - 0.02f * k, 0.2f - 0.02f * k, 0.026f, 10, 3);
     }
+
+    public static Vector3 LampHook => new(RaftSteps.LampX - 0.2f, RaftSteps.LampPole - 0.055f, RaftSteps.LampZ);
 
     public static Vector3 LampAt => new(RaftSteps.LampX - 0.2f, RaftSteps.LampHangs, RaftSteps.LampZ);
 }

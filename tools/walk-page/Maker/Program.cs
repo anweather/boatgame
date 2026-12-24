@@ -37,7 +37,7 @@ public static partial class Program
         lock (lookOf)
         {
             if (lookOf.TryGetValue(name, out int i)) return i;
-            var c = own ?? KitMesh.ColourOf(name);
+            var c = own ?? (painted ? Paint.Coloured(name) : KitMesh.ColourOf(name));
             var glow = GlowsOf.Where(g => name.StartsWith(g.look)).OrderByDescending(g => g.look.Length).FirstOrDefault();
             lookOf[name] = i = looks.Count;
             if (glow.share > 0f) glowing.Add(i);
@@ -47,7 +47,7 @@ public static partial class Program
     }
 
     static readonly HashSet<int> glowing = new();
-    static bool shipped, inside;
+    static bool shipped, inside, painted;
     static float villageThin = 1f;
 
     public static IEnumerable<PlaceGlow> GlowsOf => PlaceList.All.SelectMany(p => p.glows).Concat(ShipScene.Glows);
@@ -128,6 +128,10 @@ public static partial class Program
         }
         float Said(string name, float usual) => args.Where(a => a.StartsWith(name + "=")).Select(a => float.Parse(a.Substring(name.Length + 1), CultureInfo.InvariantCulture)).DefaultIfEmpty(usual).First();
         thin = Said("thin", 1f);
+        painted = Said("paint", 0f) > 0f;
+        Paint.seen = Said("seen", 1f);
+        Paint.nearer = Said("nearer", 1f);
+        Paint.plainer = Said("plainer", 1f);
         stoneLeast = Said("stones", stoneLeast);
         laidLeast = Said("laid", 0f);
         stonesTo = Said("stonesto", 0f);
@@ -199,12 +203,12 @@ public static partial class Program
             }
             var s = SoupOf(m);
             if (p.fine && p.building) Roomed(s);
-            p.levels = Levels(s, p.building, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));
+            p.levels = Paint.Has(p.recipe) && p.also == null && painted ? Paint.Levels(p.recipe, p.mirrored, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f) : Levels(s, p.building, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));
         });
         if (key == HomeHill)
             foreach (var p in parts)
             {
-                if (p.name == "flame tree") p.levels = new[] { p.levels[1], Sparser(p.levels[1], 6, 2.3f), Sparser(p.levels[1], 13, 3.3f) };
+                if (!painted && p.name == "flame tree") p.levels = new[] { p.levels[1], Sparser(p.levels[1], 6, 2.3f), Sparser(p.levels[1], 13, 3.3f) };
                 p.levels[0] = p.levels[1];
             }
         var flocks = parts.Where(p => !p.building && p.name == "birds on the air").Select(p => new[] { R(p.corner.x), R(p.corner.y + p.levels[0].corners.Average(c => c.y)), R(p.corner.z), 16f, 14f }).ToArray();
@@ -251,7 +255,10 @@ public static partial class Program
         var start = new Vector2(Said("startx", 0f), Said("startz", 0f));
         float first = Said("first", 38f);
         var early = new HashSet<Soup[]>(parts.Where(p => first <= 0f || new Vector2(p.corner.x - start.x, p.corner.z - start.y).magnitude - Across(p) < first).Select(p => p.levels));
+        float second = painted ? Said("second", 100f) : float.MaxValue;
+        var middling = new HashSet<Soup[]>(parts.Where(p => new Vector2(p.corner.x - start.x, p.corner.z - start.y).magnitude - Across(p) < second).Select(p => p.levels));
         var late = new List<int>();
+        var far = new List<int>();
         var shapes = new List<object>();
         var known = new Dictionary<ulong, int>();
         var prints = new Dictionary<Soup[], ulong>();
@@ -269,7 +276,17 @@ public static partial class Program
                 packed.Add(new Soup(), step);
             }
             else packed.Add(p.levels[0], step);
-            foreach (var l in p.levels.Skip(1)) packed.Add(l, step);
+            bool away = waits && !middling.Contains(p.levels) && p.levels[2].Triangles > 0;
+            if (away)
+            {
+                far.Add(p.shape);
+                later.Add(p.levels[1], step);
+                packed.Add(new Soup(), step);
+            }
+            else packed.Add(p.levels[1], step);
+            packed.Add(p.levels[2], step);
+            if (painted) (waits ? later : packed).Add(p.levels.Length > 3 ? p.levels[3] : new Soup(), step);
+            if (painted && waits) packed.Add(new Soup(), step);
             shapes.Add(step);
         }
         foreach (var (name, bytes) in packed.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
@@ -280,6 +297,20 @@ public static partial class Program
                 int near = g.Sum(p => p.levels[0].Triangles), curved = g.Sum(p => p.levels[0].kinds.Count(k => (k & Soup.Curved) != 0)), within = g.Sum(p => p.levels[0].kinds.Count(k => (k & Soup.Indoors) != 0));
                 Console.WriteLine($"maker: {g.Key}, {g.Count()}: {near:N0} near ({curved:N0} curved, {within:N0} indoors, {g.Sum(p => p.levels[0].corners.Count):N0} corners, {g.Sum(p => { p.levels[0].Pieces(out var z); return z.Length; }):N0} pieces), {g.Sum(p => p.levels[1].Triangles):N0} plain");
             }
+        if (args.Contains("said"))
+        {
+            var covers = new Dictionary<int, float>();
+            foreach (var p in parts)
+                for (int t = 0; t < p.levels[0].Triangles; t++)
+                {
+                    var s = p.levels[0];
+                    if ((s.kinds[t] & Soup.Indoors) != 0) continue;
+                    Vector3 a = s.corners[s.triangles[t * 3]], b = s.corners[s.triangles[t * 3 + 1]], c = s.corners[s.triangles[t * 3 + 2]];
+                    covers[s.looks[t]] = covers.GetValueOrDefault(s.looks[t]) + Vector3.Cross(b - a, c - a).magnitude * 0.5f * p.size * p.size;
+                }
+            var names = lookOf.ToDictionary(l => l.Value, l => l.Key);
+            Console.WriteLine("maker: covers, square metres: " + string.Join(", ", covers.OrderByDescending(c => c.Value).Take(40).Select(c => $"{names[c.Key]} {c.Value:0}")));
+        }
         for (int l = 0; l < 3; l++) Console.WriteLine($"maker: level {l}: {parts.Sum(p => p.levels[l].Triangles):N0} triangles laid, {parts.GroupBy(p => p.shape).Sum(g => g.First().levels[l].Triangles):N0} sent");
         Took("packed");
 
@@ -290,17 +321,17 @@ public static partial class Program
         object vista = null;
         if (place.afar != null || seen != null)
         {
-            var far = seen ?? Vista.Of(place.afar());
+            var horizon = seen ?? Vista.Of(place.afar());
             if (coarse != null) foreach (var (name, bytes) in coarse.Parts()) File.WriteAllBytes(Path.Combine(folder, "coarse-" + name + ".bin"), bytes);
-            foreach (var (name, bytes) in far.Parts()) File.WriteAllBytes(Path.Combine(folder, name + (coarse != null ? ".later" : ".bin")), bytes);
-            vista = far.Said;
-            Took($"{far.Triangles} triangles on the horizon");
+            foreach (var (name, bytes) in horizon.Parts()) File.WriteAllBytes(Path.Combine(folder, name + (coarse != null ? ".later" : ".bin")), bytes);
+            vista = horizon.Said;
+            Took($"{horizon.Triangles} triangles on the horizon");
         }
 
         var light = new Light(place, plan, (shipped ? shipLit.Take(1) : Enumerable.Empty<(KitRecipe, Vector3, Quaternion, bool)>()).Concat(parts.Where(p => p.building && !p.fine).Select(p => (p.recipe, p.corner, p.turn, p.mirrored))), shipLit.Skip(1));
         var facts = new
         {
-            key, size = ground.Size, water = ground.Water, looks, shapes, late,
+            paint = Paint.Sheet(folder, lookOf, args.Where(a => a.StartsWith("borrow=")).Select(a => a.Substring(7))), feet = painted, gives = painted ? Paint.Gives(lookOf) : null, key, size = ground.Size, water = ground.Water, looks, shapes, late, far,
             parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
             land = land.Said, coarse = coarse?.Said, ladders = shipped ? Ladders() : null, dry = shipped ? Dry() : null, lawn = inside ? Lawn() : null, vista, surf = place.surf?.Invoke().Select(l => new { l.wide, line = l.line.SelectMany(q => new[] { R(q.x), R(q.y) }).ToArray() }).ToArray(), flocks, when, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),

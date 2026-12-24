@@ -7,8 +7,6 @@ using UnityEngine;
 
 public static class HomeScene
 {
-    public static bool FromFar(IslandPlan plan, Vector3 eye) => new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
-
     public static GroundPalette Palette(IslandPlan plan) => IslandPlantsStep.Home(plan) ? GroundPalette.HomePlanted : GroundPalette.For(plan.kind);
 
     static void Began(int seed, bool plants, bool made, out IslandPlan plan)
@@ -20,24 +18,41 @@ public static class HomeScene
         plan = IslandPlan.Home(seed);
     }
 
+    public static IslandPlan PlanOf(int seed, bool plants)
+    {
+        Began(seed, plants, true, out var plan);
+        return plan;
+    }
+
     public static List<Stand> Raised(int seed, bool plants, out IslandPlan plan, out RaisedIsland island) => Raised(seed, plants, true, out plan, out island);
 
     public static List<Stand> Raised(int seed, bool plants, bool village, out IslandPlan plan, out RaisedIsland island)
     {
         Began(seed, plants, village, out plan);
+        return Raised(plan, seed, plants, out island);
+    }
+
+    static List<Stand> Raised(IslandPlan plan, int seed, bool plants, out RaisedIsland island)
+    {
         island = new RaisedIsland(plan, seed);
         List<ForestTrees.Tree> trees = null;
         foreach (var step in RaisingStep.ByMake)
         {
             if (step.MakeOrder >= 40 && trees == null && !plants)
             {
-                trees = GrownForest.Place(plan, island.heights, island.n, island.step);
+                trees = plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : ForestTrees.Place(plan);
                 foreach (var t in trees) if (!ForestTrees.Low(t.kind)) island.standing.Add(new Vector2(t.foot.x, t.foot.z));
             }
             step.Make(island);
         }
         var stands = Stands.Today(island);
-        foreach (var kind in (trees ?? new List<ForestTrees.Tree>()).GroupBy(t => t.kind))
+        Trees(stands, trees ?? new List<ForestTrees.Tree>());
+        return stands;
+    }
+
+    static void Trees(List<Stand> stands, List<ForestTrees.Tree> trees)
+    {
+        foreach (var kind in trees.GroupBy(t => t.kind))
         {
             bool low = ForestTrees.Low(kind.Key);
             var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest };
@@ -48,70 +63,25 @@ public static class HomeScene
             }
             stands.Add(stand);
         }
-        return stands;
     }
 
-    public static void Write(string folder, int seed, string[] asked, View view, bool plants)
+    public static void Write(string folder, int seed, string place, string[] asked, View view, bool plants)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var stands = Raised(seed, plants, out var plan, out var island);
+        IslandPlan plan = place == "forest" ? IslandPlan.Forest(seed) : null;
+        var stands = place == "forest" ? Raised(plan, seed, false, out var island) : Raised(seed, plants, out plan, out island);
         double made = clock.Elapsed.TotalSeconds;
-        Village(stands, plan);
-        Water(stands, plan, island);
-        if (asked.Any(a => a.StartsWith("sea6000", StringComparison.Ordinal))) Far(stands, plan, seed);
-        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "home" }, asked, view, clock, made);
-        Lights(folder, plan);
-    }
-
-    static KitMesh shade;
-
-    static void Shade(string folder, Vector3 c, Vector3 fire, float reach)
-    {
-        var cells = new ShadeCells(shade.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices.Select(v => v - c).ToArray(), k.triangles.ToArray(), k.look.EndsWith(KitMesh.Indoors))).ToList()).cells.Where(q => q.Away(fire) < reach).ToList();
-        for (int l = 0; l <= ShadeCells.From.Length; l++)
+        if (place == "home")
         {
-            var at = new List<float>();
-            var tris = new List<int>();
-            foreach (var shape in cells.Select(q => q.shapes[l]))
+            Village(stands, plan);
+            if (island.Of<WaterfallStep.Made>().home is { } fall)
             {
-                int first = at.Count / 3;
-                foreach (var v in shape.at) at.AddRange(new[] { v.x, v.y, v.z });
-                foreach (int t in shape.tris.Concat(shape.sheets)) tris.Add(first + t);
+                FallWritten(folder, fall);
+                FallGreen(stands, fall.green);
             }
-            Bytes.Write(System.IO.Path.Combine(folder, $"fireshade{l}.bin"), at);
-            Bytes.Write(System.IO.Path.Combine(folder, $"fireshade{l}-tris.bin"), tris);
+            else OldFall(folder, island.Of<WaterfallStep.Made>().shape);
         }
-    }
-
-    static void Lights(string folder, IslandPlan plan)
-    {
-        var laid = HomeVillageLaid.PlanOf(plan);
-        var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        string N(params float[] v) => "[" + string.Join(",", v.Select(x => x.ToString("R", CultureInfo.InvariantCulture))) + "]";
-        string Light(string kind, Vector3 at, float reach, Color colour, float bright) => $"{{\"kind\":\"{kind}\",\"at\":{N(at.x, at.y, at.z)},\"reach\":{N(reach).Trim('[', ']')},\"colour\":{N(colour.r * bright, colour.g * bright, colour.b * bright)}}}";
-        var lights = new List<string>();
-        var shapes = new HomeVillageShapes(laid, false, false);
-        foreach (var (at, _) in shapes.lamps) lights.Add(Light("lamp", at - c + Vector3.down * 0.25f, 7f, new Color(1f, 0.68f, 0.36f), 1.6f));
-        var fire = BonfireLight.WholeGathering;
-        var middle = new Vector3(plan.village.x, laid.Ground(plan.village), plan.village.y) - c;
-        lights.Add(Light("fire", middle + Vector3.up * (0.35f + fire.up), fire.reach, fire.colour, fire.bright));
-        Shade(folder, c, middle + Vector3.up * (0.35f + fire.up), fire.reach);
-        var rooms = new List<string>();
-        foreach (var h in laid.huts)
-        {
-            if (h.form == HomeForm.Shed) continue;
-            float a = h.Round ? 0f : h.doorTo * Mathf.Deg2Rad;
-            var floor = new Vector3(h.at.x, h.floor, h.at.y) - c;
-            var door = new Vector3(h.Door.x, h.floor + 1f, h.Door.y) - c;
-            rooms.Add($"{{\"at\":{N(floor.x, floor.y, floor.z, Mathf.Cos(a))},\"size\":{(h.Round ? N(h.wide * 0.5f, h.peak + 0.5f, -1f, 0f) : N(h.wide * 0.5f, h.peak + 0.5f, h.deep * 0.5f, -Mathf.Sin(a)))},\"door\":{N(door.x, door.y, door.z, h.wall)},\"fire\":{N(floor.x, floor.y + 0.25f, floor.z, 0.12f)}}}");
-            lights.Add(Light("hearth", floor + Vector3.up * 0.25f, Mathf.Sqrt(h.wide * h.wide + h.deep * h.deep) * 0.5f + 0.2f, new Color(1f, 0.56f, 0.22f), 3.2f));
-        }
-        var (heights, wide, high, from) = shapes.stain;
-        var map = new List<float>(wide * high * 4);
-        for (int i = 0; i < wide * high; i++) map.AddRange(new[] { heights[i * 2], heights[i * 2 + 1], 0f, 0f });
-        Bytes.Write(System.IO.Path.Combine(folder, "_KitGroundHeight.map"), map);
-        float t = HomeVillageGround.StainTexel;
-        System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "village.json"), $"{{\"lights\":[{string.Join(",", lights)}],\"rooms\":[{string.Join(",", rooms)}],\"stain\":{{\"width\":{wide},\"height\":{high},\"rect\":{N(from.x - c.x, from.y - c.z, 1f / (wide * t), 1f / (high * t))}}}}}");
+        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place, falls = place == "forest" ? island.Of<WaterfallStep.Made>().shape : null }, asked, view, clock, made);
     }
 
     static ForestShapes.Shape Plain(IEnumerable<(IList<Vector3> v, IList<Vector3> n, IList<int> t, Color c)> parts)
@@ -134,6 +104,62 @@ public static class HomeScene
         return s;
     }
 
+    static void FallGreen(List<Stand> stands, CutPieces green)
+    {
+        if (green.triangles.Count == 0) return;
+        var cut = Plain(new[] { ((IList<Vector3>)green.at, (IList<Vector3>)green.normals, (IList<int>)green.triangles, Color.white) });
+        cut.cut.AddRange(green.cut);
+        cut.cutSheet = CutLeaves.SheetOf(LeafSpray.FernFronds);
+        var ferns = new Stand("Fall ferns", (cut, 260f)) { shadow = true, foot = 1f };
+        ferns.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
+        stands.Add(ferns);
+    }
+
+    static void FallWritten(string folder, HomeFallShape fall)
+    {
+        void Piece(string name, HomeFallShape.Piece p)
+        {
+            var v = new List<float>(p.at.Count * 16);
+            for (int i = 0; i < p.at.Count; i++)
+            {
+                Vector3 a = p.at[i], n = p.normal[i];
+                var c = p.tint[i];
+                var m = p.more[i];
+                v.AddRange(name == "mist" ? new[] { a.x, a.y, a.z } : new[] { a.x, a.y, a.z, n.x, n.y, n.z });
+                v.AddRange(new[] { c.r, c.g, c.b, c.a, p.uv[i].x, p.uv[i].y, m.x, m.y, m.z, m.w });
+            }
+            Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}.bin"), v);
+            Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}-tris.bin"), p.tris);
+        }
+        foreach (var (name, piece) in new[] { ("sheet", fall.sheet), ("stream", fall.stream), ("mist", fall.mist), ("wall", fall.wall), ("wallfar", fall.wallFar), ("steps", fall.steps), ("bed", fall.bed) }) Piece(name, piece);
+        Scene.Fall = $"{{\"foot\":[{fall.foot.x:G9},{fall.foot.y:G9},{fall.foot.z:G9}],\"sheet\":{fall.sheet.tris.Count},\"stream\":{fall.stream.tris.Count},\"mist\":{fall.mist.tris.Count},\"wall\":{fall.wall.tris.Count},\"wallfar\":{fall.wallFar.tris.Count},\"steps\":{fall.steps.tris.Count},\"bed\":{fall.bed.tris.Count}}}";
+    }
+
+    static void OldFall(string folder, FallsShape fall)
+    {
+        if (fall == null || fall.sheet.tris.Count == 0) return;
+        foreach (var (name, p) in new[] { ("sheet", fall.sheet), ("pool", fall.pool), ("stream", fall.stream), ("mist", fall.mist) })
+        {
+            var normals = new Vector3[p.at.Count];
+            for (int k = 0; k < p.tris.Count; k += 3)
+            {
+                var n = Vector3.Cross(p.at[p.tris[k + 1]] - p.at[p.tris[k]], p.at[p.tris[k + 2]] - p.at[p.tris[k]]);
+                for (int i = 0; i < 3; i++) normals[p.tris[k + i]] += n;
+            }
+            var v = new List<float>(p.at.Count * 16);
+            for (int i = 0; i < p.at.Count; i++)
+            {
+                Vector3 a = p.at[i], n = normals[i].normalized;
+                var c = p.tint[i];
+                v.AddRange(name == "mist" ? new[] { a.x, a.y, a.z } : new[] { a.x, a.y, a.z, n.x, n.y, n.z });
+                v.AddRange(new[] { c.r, c.g, c.b, c.a, p.uv[i].x, p.uv[i].y, p.more[i].x, p.more[i].y, p.more[i].z, p.more[i].w });
+            }
+            Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}.bin"), v);
+            Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}-tris.bin"), p.tris);
+        }
+        Scene.Fall = $"{{\"old\":true,\"foot\":[{fall.strikes.x:G9},{fall.strikes.y:G9},{fall.strikes.z:G9}],\"sheet\":{fall.sheet.tris.Count},\"pool\":{fall.pool.tris.Count},\"stream\":{fall.stream.tris.Count},\"mist\":{fall.mist.tris.Count}}}";
+    }
+
     static void Village(List<Stand> stands, IslandPlan plan)
     {
         var laid = HomeVillageLaid.PlanOf(plan);
@@ -147,43 +173,22 @@ public static class HomeScene
         }
         foreach (var (recipe, corner, turn) in made.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        shade = mesh;
-        var shape = Plain(mesh.skins.Where(k => k.triangles.Count > 0).Select(k => ((IList<Vector3>)k.vertices.Select(v => v - c).ToList(), (IList<Vector3>)k.normals, (IList<int>)k.triangles, KitMesh.ColourOf(KitMesh.Outdoors(k.look)))));
+        var shape = Plain(mesh.skins.Where(k => k.triangles.Count > 0 && System.Array.IndexOf(CityLooks.CutSheets, k.look) < 0).Select(k => ((IList<Vector3>)k.vertices.Select(v => v - c).ToList(), (IList<Vector3>)k.normals, (IList<int>)k.triangles, KitMesh.ColourOf(KitMesh.Outdoors(k.look)))));
         var stand = new Stand("Village", (shape, 1e9f)) { shadow = true, foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f) };
         stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
         stands.Add(stand);
+        for (int sheet = 0; sheet < CityLooks.CutSheets.Length; sheet++)
+            if (mesh.skins.Find(k => k.look == CityLooks.CutSheets[sheet]) is { } sprays) Sprays(stands, sprays, sheet, c);
     }
 
-    static void Water(List<Stand> stands, IslandPlan plan, RaisedIsland island)
+    static void Sprays(List<Stand> stands, KitMesh.Skin sprays, int sheet, Vector3 c)
     {
-        var falls = island.Of<WaterfallStep.Made>().shape;
-        if (falls == null) return;
-        var parts = new List<(IList<Vector3>, IList<Vector3>, IList<int>, Color)>();
-        foreach (var (piece, colour) in new[] { (falls.stream, new Color(0.24f, 0.36f, 0.34f)), (falls.pool, new Color(0.16f, 0.3f, 0.3f)), (falls.sheet, new Color(0.86f, 0.92f, 0.95f)) })
-            if (piece.tris.Count > 0) parts.Add((piece.at, Enumerable.Repeat(Vector3.up, piece.at.Count).ToList(), piece.tris, colour));
-        if (parts.Count == 0) return;
-        var stand = new Stand("Water", (Plain(parts), 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), alike = true };
-        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
-        stands.Add(stand);
-    }
-
-    static void Far(List<Stand> stands, IslandPlan plan, int seed)
-    {
-        var far = IslandFar.For(new IslandSeen(plan), seed);
-        var s = new ForestShapes.Shape();
-        s.verts.AddRange(far.verts);
-        s.normals.AddRange(far.normals);
-        foreach (var colour in far.colors)
-        {
-            var c = colour;
-            c.a = 0f;
-            s.colors.Add(c);
-            s.sway.Add(Vector4.zero);
-        }
-        s.tris.AddRange(far.tris);
-        var stand = new Stand("Far shape", (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), farOnly = true };
-        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
-        stands.Add(stand);
+        var cut = Plain(new[] { ((IList<Vector3>)sprays.vertices.Select(v => v - c).ToList(), (IList<Vector3>)sprays.normals, (IList<int>)sprays.triangles, Color.white) });
+        cut.cut.AddRange(sprays.uvs);
+        cut.cutSheet = sheet;
+        var leaves = new Stand("Village sprays", (cut, 1e9f)) { shadow = true, foot = 1f };
+        leaves.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
+        stands.Add(leaves);
     }
 
     static (Vector3, Vector3) Eye(string name, IslandPlan plan, RaisedIsland island)
@@ -241,10 +246,82 @@ public static class HomeScene
             while (d > 10f && H(way * d) < 0.8f) d -= 1f;
             return way * d;
         }
+        var falls = plan.Grown.falls;
+        int lipAt = Mathf.Clamp(plan.Grown.fallsLip, 0, falls.at.Count - 2);
+        (Vector3, Vector3) FallEye(float along, float aside, float up, float share)
+        {
+            var from = falls.at[lipAt] - plan.centre;
+            var down = (falls.at[lipAt + 1] - falls.at[lipAt]).normalized;
+            float top = falls.bed[lipAt], low = falls.bed[lipAt + 1];
+            var at = from + down * 6f;
+            return (On(from + down * along + new Vector2(-down.y, down.x) * aside, up), new Vector3(at.x, Mathf.Lerp(low, top, share), at.y));
+        }
+        (Vector3, Vector3) PoolEye()
+        {
+            var from = falls.at[lipAt] - plan.centre;
+            var down = (falls.at[lipAt + 1] - falls.at[lipAt]).normalized;
+            float level = falls.bed[lipAt + 1] + FallsShape.GrownWater - HomeFallShape.PoolUnder;
+            var at = from + down * 20.5f + new Vector2(-down.y, down.x) * 3f;
+            var to = from + down * 6f;
+            return (new Vector3(at.x, level + 2.4f, at.y), new Vector3(to.x, level + 4.5f, to.y));
+        }
+        (Vector3, Vector3) StepsEye()
+        {
+            var at = island.Of<WaterfallStep.Made>().home is { } made ? new Vector2(made.stepsAt.x, made.stepsAt.z) : falls.at[90] - plan.centre;
+            var way = (home.walk.onward[^1] - at).normalized;
+            return (On(at + way * 4.6f + new Vector2(-way.y, way.x) * 1.5f), On(at - way * 0.6f, 0.2f));
+        }
+        (Vector3, Vector3) SwimEye()
+        {
+            var from = falls.at[lipAt] - plan.centre;
+            var down = (falls.at[lipAt + 1] - falls.at[lipAt]).normalized;
+            float level = falls.bed[lipAt + 1] + FallsShape.GrownWater - HomeFallShape.PoolUnder;
+            var at = from + down * 21f + new Vector2(-down.y, down.x) * 5f;
+            var to = from + down * 12.5f - new Vector2(-down.y, down.x) * 1.5f;
+            return (new Vector3(at.x, level + 5.5f, at.y), new Vector3(to.x, level + 0.4f, to.y));
+        }
+        (Vector3, Vector3) StreamEye(float metres, float aside)
+        {
+            int k = lipAt + 1;
+            for (float d = 0f; d < metres && k < falls.at.Count - 6; k++) d += (falls.at[k + 1] - falls.at[k]).magnitude;
+            var way = (falls.at[k - 3] - falls.at[k]).normalized;
+            return (On(falls.at[k] - plan.centre + new Vector2(-way.y, way.x) * aside), On(falls.at[k - 3] - plan.centre, 0.4f));
+        }
+        (Vector3, Vector3) MouthEye()
+        {
+            var way = falls.outward;
+            var mouth = falls.mouth - plan.centre;
+            return (On(mouth + way * 16f + new Vector2(-way.y, way.x) * 14f, 1.65f), On(mouth - way * 22f, 1.2f));
+        }
+        (Vector3, Vector3) Palms(float away, float up)
+        {
+            var feet = island.Of<PalmsStep.Made>().palms.Select(p => new Vector2(p.at.x, p.at.z)).ToList();
+            var thick = feet.OrderByDescending(f => feet.Count(g => (g - f).magnitude < 24f) - 0.05f * (f - village).magnitude).First();
+            var way = Enumerable.Range(0, 72).Select(k => new Vector2(Mathf.Sin(k * 0.08727f), Mathf.Cos(k * 0.08727f))).OrderBy(w => { float d = 0f; while (d < 400f && H(thick + w * d) > 0.2f) d += 2f; return d; }).First();
+            return (On(thick + way * away, up), On(thick, away > 100f ? 14f : 6f));
+        }
+        (Vector3, Vector3) Before(List<Vector2> all, float off)
+        {
+            var thick = all.OrderByDescending(f => all.Count(g => (g - f).magnitude < 4f)).First();
+            var way = (thick - top).normalized;
+            return (On(thick + way * off, 1.5f), On(thick - way * 0.2f, 0.3f));
+        }
+        (Vector3, Vector3) By(string kind, float off) => Before(Stands.Placed(island, kind).Select(m => new Vector2(m.m03, m.m23)).ToList(), off);
+        List<Vector2> Where(string kind) => Stands.Placed(island, kind).Select(m => new Vector2(m.m03, m.m23)).ToList();
+        (Vector3, Vector3) Clear(string kind, float off)
+        {
+            var ferns = Where("WoodFern").Concat(Where("Taro")).Concat(Where("Ginger")).ToList();
+            return Before(Where(kind).OrderByDescending(f => Mathf.Min(3f, ferns.Min(g => (g - f).magnitude))).Take(1).ToList(), off);
+        }
+        (Vector3, Vector3) ByBeach(BeachPlants.Kind kind, float off) => Before(island.Of<PlantsStep.Made>().beach.Where(p => p.kind == kind).Select(p => new Vector2(p.at.x, p.at.z)).ToList(), off);
+        (Vector3, Vector3) UnderAPalm()
+        {
+            var foot = island.Of<PalmsStep.Made>().palms.OrderBy(p => (new Vector2(p.at.x, p.at.z) - village - new Vector2(-20f, -110f)).sqrMagnitude).First(p => p.shape == 4 || p.shape == 3);
+            var p2 = new Vector2(foot.at.x, foot.at.z);
+            return (On(p2 + out2 * 5.5f), On(p2, 7.5f));
+        }
         return name switch
         {
-            "village-night" => (On(village - out2 * 9f, 1.6f), On(village - out2 * 9f, 1.6f) + Quaternion.Euler(-4f, Mathf.Atan2(out2.x, out2.y) * Mathf.Rad2Deg, 0f) * Vector3.forward * 100f),
-            "dock-night" => (new Vector3((dock + out2 * 10f).x, 2.5f, (dock + out2 * 10f).y), new Vector3((dock + out2 * 10f).x, 2.5f, (dock + out2 * 10f).y) + Quaternion.Euler(-2f, Mathf.Atan2(-out2.x, -out2.y) * Mathf.Rad2Deg, 0f) * Vector3.forward * 100f),
             "dock" => (On(dock - out2 * 2f, 2.9f), On(top, 1f)),
             "behind" => (On(village - out2 * 42f), On(top, 2f)),
             "bend1" => Bend(0, home.gardens.tree.Value, 7f),
@@ -267,6 +344,27 @@ public static class HomeScene
             "weather" => (On(village + new Vector2(-95f, -58f)), On(village + new Vector2(-120f, -20f), 1.5f)),
             "shore" => (On(Out((village + new Vector2(-40f, -120f)).normalized) * 0.985f), On(Out((village + new Vector2(-110f, -190f)).normalized) * 0.985f, 1.5f)),
             "farside" => (On(Out(new Vector2(-0.94f, 0.34f)) * 0.98f), On(new Vector2(-300f, 0f), 6f)),
+            "fall" => FallEye(68f, -9f, 2.4f, 0.5f),
+            "fallnear" => FallEye(30f, 7f, 1.65f, 0.42f),
+            "fallpool" => PoolEye(),
+            "fallside" => FallEye(20f, 17f, 1.8f, 0.55f),
+            "fallmid" => FallEye(230f, -26f, 12f, 0.5f),
+            "streamwood" => StreamEye(330f, 2.6f),
+            "streamshore" => StreamEye(500f, -4.5f),
+            "mouth" => MouthEye(),
+            "steps" => StepsEye(),
+            "swim" => SwimEye(),
+            "rainbow" => FallEye(26f, -14f, 9f, 0.1f),
+            "streammouth" => StreamEye(790f, 3.4f),
+            "palms" => Palms(34f, 1.65f),
+            "palms300" => Palms(300f, 2.2f),
+            "palms1000" => Palms(1000f, 2.2f),
+            "palmunder" => UnderAPalm(),
+            "lilies" => By("SpiderLily", 1.6f),
+            "orchids" => Clear("Orchid", 1.3f),
+            "glory" => ByBeach(BeachPlants.Kind.Vine, 2.6f),
+            "tuft" => ByBeach(BeachPlants.Kind.SeaGrass, 1.8f),
+            "weed" => ByBeach(BeachPlants.Kind.Weed, 1.6f),
             "farsea" => (new Vector3(-1150f, 2.2f, 380f), new Vector3(-200f, 90f, 20f)),
             _ => throw new ArgumentException("no eye named " + name),
         };

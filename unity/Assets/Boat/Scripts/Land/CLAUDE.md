@@ -4,7 +4,8 @@
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
 - **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: the Evening Door's rock painted; only the sea bench reads it yet), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `IslandsAfterPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Home's waterfall made again** (#1709, `-home-fall`): `LandPlan/HomeFallShape` (the water's way, its sheets, rock, pool, streams, stepping stones, spray), drawn by `Raising/WaterfallStepHome` with looks from `Resources/HomeFall`; `GorgeFalls`, `GorgeWater` and `FallsMist` under `_HOME_FALL`, `FallRock`. Tests: `core/Tests.Landplan/HomeFallShapeTests`.
+- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: broken rock painted, the islands' and the Evening Door's), `RockMiddle.hlsl` (#1661: its joints and steps from 10 cm to 1 m; left out at low detail by `_ROCK_PLAIN`), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`, `BlownFalls` and `CliffBirds` (#1660). **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `IslandsAfterPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Files by job (R45):** `Village` is one class in four files: `Village.cs` (its fields, `Start`, the levels, `Update`), `VillageDock.cs`
   (the dock and what stands by it), `VillageHuts.cs` (the huts, the smokehouse, their rooms and light) and `VillageFires.cs` (the fire,
   sparks, smoke, the torches' glow); `LooseThings` in five: `LooseThings.cs` (keeping: each thing's state, resting, `Tick`, `Burn`),
@@ -15,6 +16,7 @@
   here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
 - **The village behind the eye is not handed over (#1647):** `VillageInPicture` leaves out each merged mesh none of whose 12 m squares (`LandPlan/SquaresBoxed`, plain, `core/Tests.Landplan/SquaresBoxedTests.cs`) is in the picture, once `VillageShade` throws its shadow.
 - **The sun's farthest ring of shadow only where something is that far (#1647):** `Menu/ShadeRings` asks `LandShownStep.Within` (`LandPlan/PictureEnds`, plain, `core/Tests.Landplan/PictureEndsTests.cs`: does every look meet the ground before a distance) right before a camera is drawn and lets the pipeline draw three of its four rings, the three at their own places.
+- **A wood's shade is thrown apart from what is seen of it (#1647):** `ForestStand` draws only the trees in the picture, with no shadow, and hands `LandPlan/ShadeSquares` (plain, `core/Tests.Landplan/ShadeSquaresTests.cs`) over for the shade alone, a draw a kind and 24 m square with a box of its own, as `PalmStand` does; one list with the whole island for its box goes whole into each of the sun's four squares of shadow.
 - **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
   so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
   shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
@@ -349,6 +351,12 @@ then the wind comes back as it would. `GLASS` lines in the log.
   judged once a gust in its first `GustThrowsWithin`, 0.5 s; a `GUST threw` line); holding anything on the boat
   keeps you aboard. The dark band is the warning that gives time to take hold: it starts some 110 m upwind, is
   full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/measure/land/gust.mjs [--pictures <folder>]`.
+- **More warning, `-first-squall-warns` (on by D66; compiled, not seen in Unity):** the rule is `Sky/SquallSigns`, asked by
+  the walking page too (`tools/walk-sail/Rules/FirstSquall.cs`): `Castaway` begins the small gust (`SmallGust`, `SmallGustPlace`, 240 m
+  from the dock) and `NetWorld` shares it, `WeatherHere.BreezeNow` shoves and drops the wind, `Sky` dims the sun and lays the small
+  gust in the squall's own band (`_SeaSquall`) with the word `SEA_MET` (`LooksCompiled`) and `_SeaSquallCrests` while one shows, `BoatRig` hangs the ribbon,
+  `SeaSound` brings the rush. Every part is less for a weaker squall (`Size`). The storms' own squalls have no such moment told ahead,
+  so nothing else asks it yet. `core/Tests.Sky/SquallSignsTests`. Every copy of the game in a crew starts with the same switch.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
   off, the gust breaks the mast even with the sail down.
 - The raft starts with no spare spar (`BoatGear.Spare`, `HasSpare`). The
@@ -644,6 +652,15 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/make/net.mjs <folder> 120 local torch` (`Net/Runs/NetTorchTest`).
 - `node tools/measure/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
+
+### Lidded lamps (brief 331, `-a-lamp-with-a-lid`, off)
+
+- Plain, in the core and in the browser: `LampLid` (the hand on the lid), `LampSeen` (how far, how bright, how many pixels), `WinkLine` (another
+  machine's winks, their lengths kept), `WinkAnswer`, `LampForTheLate`, `LidLampShape`; tests `core/Tests.Land/LidLampTests.cs`, the page `tools/lamp-page/`.
+- `LidLamp` is one lamp drawn, `LidLamps` its keeper (hands, water, fire, ids 70 and 71 on the dock head's low piles), `LidLampsFar` the points from
+  afar, `City/Game/WindowLamps` the two of the people. A turn of the lid goes by `Shared.Send.Wink`, at once and to everybody; the list of loose
+  things carries only where it rests, in `flame` (0 out, 0.5 shut, 1 open), once the winks have been over for `WinkLine.Quiet`.
+- Never seen in a running game yet: `docs/design/studies/lamp-with-a-lid/`, "For the builder with Unity".
 
 ### Timber and resin (B152, `Haul`, `Tow`, `ResinTree`)
 
@@ -945,6 +962,10 @@ of the class's own name, does the Unity work:
   `GroundStep.PackForTheMesh` in Unity), `CliffRockStepMade` (which level a chunk shows, `JointRows`),
   `RocksStepMade`, `PathStonesStepMade`, `WaterfallStepMade`, `OldShrineStepMade`, `FlaxStepMade`, `PalmsStepMade`,
   `GroundLookStepMade`, `PlantsStepMade`; `CliffsStep` whole.
+- **A big island** (`GroundStep.Big`, #1727) keeps no corners: `GroundPoints` works out each square and solid tile again from its heights as it is
+  raised; its low plants (`IslandPlantsStep.lowNear`), solid trunks (`trunksNear`) and paths' stones (`PathStonesStep.near`) are held only round
+  the eye. A tool or a test that wants all of it calls `MadeWhole.Fill`, `IslandPlantsStep.Whole` or `WholeLaid`. `Laid`'s places are the
+  world's when the game lays them, the island's own from `WholeLaid`.
 - The stands: `PlantStandShapes` (the plants' kinds and shapes), `FloraStandShapes` (the flora's kinds, slots and
   shapes), `ForestStandShapes` (the trees' shade and shapes), `PalmStandLevels` (the palms' lines and sides).
 - `Flax.cs` (where flax grows; what is left by the clock, the pulls and the mesh are `FlaxInPlay.cs`), `Torches.cs`,
@@ -956,3 +977,10 @@ A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClo
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
 - **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.
+- **Dry sand that runs in the wind (#1731, `-running-sand`, on in `-all-new`):** the rule `RunningSand`, what shelters the sand `SandShelter` (a small map round the eye, laid from
+  `RunningSandStepMade.StandsOn`: rocks, driftwood, the cay's logs, huts), the look `Shaders/RunningSand.hlsl` in `Land.shader`'s pass under its own word `SAND_RUNS`, turned on by
+  `LooksCompiled.Sand` only while a gust passes 7 m/s and the detail is not low. Its numbers `SandFrom`, `SandWhole` and `SandWraps` are the rule's (`RunningSandTests`). Blown sand smooths
+  footprints over (`FootprintBook.blown`, `SandPatch`'s Wash) and is heard (`Sound/SandHeard`). Films: `tools/sea-bench/README.md`, `--sand`.
+- **Soft flames** (#1709, `-soft-flames`, on in `-all-new`): the huts' hearths, not the gathering fire, drawn by `VillageSoftFires.cs` from `World/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off.
+- **The ground near the eye** (#1709, `-ground-underfoot`, on in `-all-new`): `Look/Shaders/Underfoot.hlsl` (one set of sums: a height, and from it the stuff, the normal, the shade, the edges; nothing past 42 m) under the word `GROUND_UNDERFOOT` in `Land.shader`, `Grass.shader` and the towns' `TestGround.shader`; what each kind's floor is made of is `Look/UnderfootFloor.cs`, eight numbers and four colours, no map. The loose things (`Look/UnderfootBits.cs`, laid by the seed round the eye) are raised by `Raising/UnderfootStep`. Low detail has none of it. A new kind of island needs a line in `UnderfootFloor.Of`.
+  The land takes it a cell at a time from a material (`LAND_UNDERFOOT`, `UnderfootStep`, `Look/UnderfootCells.cs`); a new mesh of ground says so by `UnderfootStep.Ground`, a copy of the land's material by `UnderfootStep.Lie`.

@@ -4,10 +4,10 @@ using static StiltParts;
 // The stilt city over the mangrove channels (C31, C36; the mangrove's great settlement in Sites, "boats for streets; a market on the water"): red mangrove stilts and poles, black mangrove planks and decks, walls of wattle daubed with grey mud and limed with burnt shell, nipa thatch, cloth dyed with tannin bark and light from honey's wax; a recipe of its own for every building type of its theme: the stilt house with its ladder, the raft hut of the poor, the tide temple, the water market, the canoe yards where the ship is built on a mud slip at the tide's edge, the smokehouse, the bark tannery, the honey store, the crab seller, the tanner's bark shop, the honey seller, the fishmonger, the inn, the stilt store on crab-guarded legs, the burial island of canoe biers behind its mooring post and the fish landing's jetty, and the walkways between; and its furniture, root stools, sleeping platforms under tannin nets, low plank tables, hung baskets and crab pots, wax candles in shells, the mud hearth box on the deck, canoe stalls moored as the market's counters, a mooring post with a shell bell, a rain barrel, and its signs: a carved crab hung from a mangrove bracket over a board whose letters are set in white shell. The shops are in StiltShops, the works and stores in StiltWorkBuildings, the furniture in StiltFurniture.
 public static class StiltKit
 {
-    const string Id = "stilt";
+    internal const string Id = "stilt";
     const float Inset = 0.4f, DeckHeight = 2.2f;
 
-    public static readonly KitCity City = new KitCity(Id, "mangrove", "stiltcity", "the stilt city", "letters set in white shell on a black mangrove board",
+    public static readonly KitCity City = StiltStreetKit.Filled(new KitCity(Id, "mangrove", "stiltcity", "the stilt city", "letters set in white shell on a black mangrove board",
         new[]
         {
             new KitType("stilt house", BuildingRole.House, false, 5f, 8f, House, "a black mangrove deck on red mangrove stilts over the mud, mud-daubed walls limed with shell, a steep nipa roof, a ladder from the boat"),
@@ -48,7 +48,7 @@ public static class StiltKit
                 "under one stilt house in two, in the water market, in the smokehouse and in the crab seller's pen", "haul a pot up by its rope with both hands, take the crabs out, drop it back"),
             KitType.Piece("", "hive log", 1.4f, 0.6f, StiltFurniture.HiveLog, "a hollow mangrove log hung level from a post's arm, the bees' door at one end, sealed with wax at the other: honey and wax for the candles",
                 "in the canoe yards, beside the honey store and on the tide temple's eaves", "hold a smoking torch to its door in one hand and lift the wax plug with the other to take a comb"),
-        });
+        }));
 
     internal static void Stilts(KitRecipe r, float x0, float z0, float w, float d, float deck, float every)
     {

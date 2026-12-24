@@ -455,6 +455,8 @@ MonoBehaviour:
   gorgeThings: {fileID: 2100000, guid: afc0a44a0049147dab1686619ef1e554, type: 2}
   fallsWater: {fileID: 2100000, guid: 7a7d69f30ebd04b468673fd97a03b451, type: 2}
   fallsMist: {fileID: 2100000, guid: 6d72963b1bcc045268761860fe907ee6, type: 2}
+  cliffBirds: {fileID: 2100000, guid: d60b2ba6b164f89f4feb7e8fe4c3ff5e, type: 2}
+  blownFalls: {fileID: 2100000, guid: 0298ab7625234d6989cbab5c85e9e78d, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

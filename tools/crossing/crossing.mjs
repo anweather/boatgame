@@ -29,7 +29,6 @@ export function built() {
 const bits = new DataView(new ArrayBuffer(4));
 const floatOf = (b) => (bits.setInt32(0, b), bits.getFloat32(0));
 const bitsOf = (v) => (bits.setFloat32(0, v), bits.getInt32(0));
-const Library = /Math\.(sin|cos|tan|asin|acos|atan|atan2|exp|pow|log|log10|log2|sinh|cosh|tanh)\b/;
 export const Near = 1e-4;
 
 export function apart(theirs, ours, library) {
@@ -52,22 +51,16 @@ export async function held(files, folder = join(here, 'out')) {
 }
 
 export async function answers(folder) {
-  const found = JSON.parse(readFileSync(join(folder, 'found.json'), 'utf8')), out = [];
-  for (const [file, it] of Object.entries(found)) {
-    const row = { file, refused: it.refused, wrong: [], asked: 0, numbers: 0, left: it.left };
-    if (it.trial) {
-      const path = join(folder, `${it.trial}.mjs`), all = (await import(pathToFileURL(path)))[`${it.trial.replace('trial', 'Trial')}$`], library = Library.test(readFileSync(path, 'utf8'));
-      for (const q of JSON.parse(readFileSync(join(folder, `${it.trial}.json`), 'utf8'))) {
-        let ours = null, what;
-        try { ours = all[q.name](); what = apart(q.bits, ours, library); } catch (e) { what = `throws ${e.message}`; }
-        row.asked++;
-        row.numbers += q.bits.length;
-        if (what) row.wrong.push(`${q.of}: ${what}`);
-      }
+  const found = JSON.parse(readFileSync(join(folder, 'found.json'), 'utf8')), questions = join(folder, 'questions.mjs'), all = existsSync(questions) ? await import(`${pathToFileURL(questions)}?${statSync(questions).mtimeMs}`) : {};
+  return Object.entries(found).map(([file, it]) => {
+    const wrong = [];
+    for (const q of it.asked) {
+      let what;
+      try { what = apart(q.bits, all[`${q.trial}$`][q.name](), q.library); } catch (e) { what = `throws ${e.message}`; }
+      if (what) wrong.push(`${q.of}: ${what}`);
     }
-    out.push(row);
-  }
-  return out;
+    return { file, refused: it.refused, wrong, asked: it.asked.length, numbers: it.asked.reduce((n, q) => n + q.bits.length, 0), left: it.left };
+  });
 }
 
 const say = (r) => r.refused.length ? `${r.file}: does not cross:\n${r.refused.slice(0, 12).map((x) => '    ' + x).join('\n')}${r.refused.length > 12 ? `\n    and ${r.refused.length - 12} more` : ''}`

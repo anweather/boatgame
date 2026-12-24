@@ -95,12 +95,15 @@ public static class BeachLand
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake)
             if (step is GroundStep or PalmsStep or RocksStep or PlantsStep) step.Make(island);
+        MadeWhole.Fill(island);
         int n = island.n;
         float grid = island.step;
         float High(Vector2 local) => BeachPlants.GroundAt(island.heights, n, grid, plan.half, local);
 
         cay = plan.cay;
-        BeachLand.stage = stage;
+        var said = stage.Split('+');
+        stage = BeachLand.stage = said[0];
+        CayLand.Lamp = said.Length < 2 ? CayLand.LampAt.Nowhere : said[1] switch { "stick" => CayLand.LampAt.OnItsStick, "frame" => CayLand.LampAt.ByTheFrame, "raft" => CayLand.LampAt.OnTheRaft, _ => throw new ArgumentException($"no lamp at {said[1]}: stick, frame or raft") };
         ReefGrowing.AsInLife = Environment.GetEnvironmentVariable("BENCH_REEF_IN_LIFE") == "1";
         stood = new Vector2(side, ahead);
         var (shore, inland) = cay != null ? (Vector2.zero, cay.ahead) : Frame(place, plan, island, High);
@@ -111,6 +114,7 @@ public static class BeachLand
         Reefs(plan, shore, inland, High);
         Bed(island, plan);
         Maps(island, plan);
+        SandLaid.Keep(folder, RunningSandStep.StandsOn(island));
         var at = plan.centre + shore;
         if (cay != null)
         {
@@ -124,7 +128,6 @@ public static class BeachLand
         }
         var sb = new StringBuilder("{\n");
         sb.Append($"  \"place\": \"{place}\", \"kind\": \"{plan.kind}\", \"shore\": [{F(at.x)}, {F(at.y)}], \"inland\": [{F(inland.x)}, {F(inland.y)}], \"half\": {F(plan.half)}, \"grid\": {F(grid)}, \"points\": {n},\n");
-        if (cay != null) sb.Append($"  \"dock\": [{F(cay.Own(plan.dockFrom - plan.centre).x)}, {F(cay.Own(plan.dockFrom - plan.centre).y)}],\n");
         sb.Append($"  \"profile\": [{string.Join(", ", Enumerable.Range(-30, 71).Select(k => F(High(shore + inland * k))))}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
@@ -189,8 +192,39 @@ public static class BeachLand
             for (int k = 0; k < cut.verts.Length; k++) mesh.Corner(cut.verts[k], cut.normals[k], cut.colors[k].r, cut.colors[k].g);
             foreach (int t in cut.tris) mesh.tris.Add(first + t);
         }
+        if (cay != null) HomeFloor(mesh, plan);
         mesh.Write("ground");
         Global("_BenchCentre", plan.centre.x, 0f, plan.centre.y, 0f);
+    }
+
+    static void HomeFloor(Built mesh, IslandPlan plan)
+    {
+        const float step = 6f, reach = 900f;
+        var home = IslandPlan.Home(IslandPlan.FocusSeed);
+        int n = Mathf.RoundToInt(2f * reach / step) + 1, first = mesh.corners.Count / 8;
+        var at = new Vector3[n * n];
+        var looks = new Vector2[n * n];
+        System.Threading.Tasks.Parallel.For(0, n * n, k =>
+        {
+            var local = new Vector2(k % n * step - reach, k / n * step - reach);
+            float h = home.Shape(plan.centre + local, out float coral, out float rock, out _);
+            at[k] = new Vector3(local.x, h, local.y);
+            looks[k] = new Vector2(coral, rock);
+        });
+        bool Within(int k) => Mathf.Abs(at[k].x + plan.centre.x - home.centre.x) < home.half && Mathf.Abs(at[k].z + plan.centre.y - home.centre.y) < home.half && at[k].y < 0f;
+        for (int k = 0; k < at.Length; k++)
+        {
+            int i = Mathf.Clamp(k % n, 1, n - 2), j = Mathf.Clamp(k / n, 1, n - 2), m = j * n + i;
+            mesh.Corner(at[k], new Vector3(at[m - 1].y - at[m + 1].y, 2f * step, at[m - n].y - at[m + n].y).normalized, looks[k].x, looks[k].y);
+        }
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int k = j * n + i;
+                if (!Within(k) || !Within(k + 1) || !Within(k + n) || !Within(k + n + 1)) continue;
+                mesh.Face(first + k, first + k + n, first + k + 1);
+                mesh.Face(first + k + 1, first + k + n, first + k + n + 1);
+            }
     }
 
     static void Grown(RaisedIsland island, IslandPlan plan, Vector2 shore, Vector2 inland, Vector2 along, int seed, Func<Vector2, float> high)
@@ -253,6 +287,8 @@ public static class BeachLand
         if (cay != null)
         {
             var (count, words) = CayLand.Stand(plan, high, seed, stage, stood, (v, m, colour, tris, at, kind) => Lay(v, m, colour, tris, at, 0f, Vector3.one, kind));
+            var lamp = centre + CayLand.LampStands;
+            Global("_BenchCayLamp", lamp.x, lamp.y, lamp.z, CayLand.Lamp is CayLand.LampAt.ByTheFrame or CayLand.LampAt.OnTheRaft ? 1f : 0f);
             Console.WriteLine($"cay: {count} triangles in its recipes: {words}; {island.Of<PalmsStep.Made>().palms.Count} palms, top {island.heights.Max():0.00} m");
         }
         var raftAt = shore - inland * 19f + along * 9f;

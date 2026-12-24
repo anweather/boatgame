@@ -12,6 +12,7 @@ public sealed class CountryGrid : CountryHand
     const string Block = SaltParts.Block, Pillar = SaltParts.Pillar, Old = SaltParts.Old, Rose = SaltParts.Rose, Palm = SaltParts.Palm, Grey = SaltParts.GreyPalm, Pink = SaltParts.Pink, Deep = SaltParts.Deep, Bush = SaltParts.Bush, Frond = SaltParts.Frond, Blue = SaltParts.Blue, Rope = CityLooks.Rope, Linen = CityLooks.Linen;
 
     public override string People => "grid";
+    public override string Keeps => "Flamingo";
     public override string Country => "the people of the white grid";
     public override bool Squared => true;
     public override (string name, string shown)[] Goods { get; } = new[] { ("salt stamped by the cell", "salt"), ("mats one cord square", "cloth"), ("blue tiles", "glass"), ("knotted cord", "dates") };

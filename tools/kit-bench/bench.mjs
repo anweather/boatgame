@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
+import { said, sampledCut } from '../lib/cut-leaf.mjs';
 import { box, capsule, linear, materials, number, painting, readPng, seenFrom, seenFromSun, seenInWater, sides, skyLight, stand, toSun, under, workbench } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -12,6 +13,7 @@ const root = resolve(here, '../..');
 export const boat = join(root, 'unity/Assets/Boat');
 export const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
+const lookShaders = join(boat, 'Scripts/Look/Shaders');
 const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, IndoorLayer = 2, Canopies = 40, Lamps = 160, Smokes = 24, Rooms = 16, Panes = 4, WetLamps = 24, FallSpeed = 8.5;
 const glowOf = (glows, look) => glows[Object.keys(glows).filter((k) => look.startsWith(k)).sort((a, b) => b.length - a.length)[0]];
 
@@ -23,17 +25,48 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
   return Math.max(most, f.isDirectory() ? newest(p) : statSync(p).mtimeMs);
 }, 0);
 
+function benchBlown(program, laid) {
+  const own = 'float4 ComputeScreenPos(float4 p) { return float4((p.xy + p.w) * 0.5, p.zw); }\n', from = 'LinearEyeDepth(i.positionCS.z, _ZBufferParams)';
+  if (!program.text.includes(from)) throw new Error('a flame or a smoke no longer asks how deep it lies');
+  const cut = program.text.indexOf('DeclareDepthTexture.hlsl"') + 'DeclareDepthTexture.hlsl"'.length;
+  return { vertex: program.vertex, fragment: 'BenchBlown', text: `#define GROUND_NEW\n#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"\n${program.text.slice(0, cut)}\n${own}${program.text.slice(cut).replaceAll(from, 'dot(i.world - _WorldSpaceCameraPos, _BenchForward.xyz)')}\nhalf4 BenchBlown(Varyings i) : SV_Target { half4 c = ${program.fragment}(i); return half4(${laid}); }\n` };
+}
+
+function fireSheets() {
+  const kept = join(build, 'fire');
+  if (existsSync(join(kept, 'whole'))) return kept;
+  mkdirSync(kept, { recursive: true });
+  run('python3', ['-c', `import sys, numpy as np
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+for name in ('bonfire', 'torch', 'bonfire motion', 'torch motion'):
+    p = np.asarray(Image.open(sys.argv[1] + '/Fire ' + name + '.png').convert('RGB').resize((2048, 2048), Image.BOX), dtype=np.float32) / 255
+    np.dstack([p[::-1], np.ones((2048, 2048), dtype=np.float32)]).astype(np.float32).tofile(sys.argv[2] + '/' + name.replace(' ', '-') + '.f32')
+open(sys.argv[2] + '/whole', 'w').close()`, join(root, 'unity/Assets/Resources/Fire'), kept], process.env);
+  return kept;
+}
+
+const leafLight = (up) => {
+  const between = (from, to) => Math.min(1, Math.max(0, ((Math.asin(up) * 180) / Math.PI - from) / (to - from))), smooth = (x) => x * x * (3 - 2 * x), dusk = smooth(between(3, -2));
+  return [1, 0.7 * dusk, smooth(between(10, 35)), 0.7 * dusk];
+};
+const cutHere = (program) => ({ ...program, text: '#define LEAF_LIT\n' + said(sampledCut(program.text), [['Aired(lit, p)', 'BenchHazed(lit, p)'], ['SampleSH(n)', '(SampleSH(n) * BenchSkyOpen(p, n))']]) });
+
 export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
-  const read = [kitShaders, join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
+  const read = [kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
   const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'sea.hlsl')).mtimeMs, statSync(join(here, 'skylight.hlsl')).mtimeMs, statSync(join(here, 'rain.hlsl')).mtimeMs, statSync(join(here, 'ground.hlsl')).mtimeMs, newest(join(boat, 'Scripts/Paths/Shaders')), statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, here].flatMap((i) => ['-I', i]);
-  const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS', 'KIT_WET'].flatMap((w) => ['-D', w]);
-  const dxc = (src, stage, entry, name) => run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...includes, src, '-Fo', join(out, name)], t.env);
+  const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), here].flatMap((i) => ['-I', i]);
+  const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS', 'KIT_WET', '_ADDITIONAL_LIGHTS'].flatMap((w) => ['-D', w]);
+  const dxc = (src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...includes, src, '-Fo', join(out, name)], t.env);
   const kit = readFileSync(join(kitShaders, 'Kit.shader'), 'utf8').replaceAll('#include_with_pragmas', '#include');
   const programs = { kit: passProgram(kit, 0), shadow: passProgram(kit, 1), tone: passProgram(readFileSync(join(boat, 'Scripts/Sky/Shaders/ToneCurve.shader'), 'utf8'), 0), mirror: passProgram(readFileSync(join(kitShaders, 'WetMirror.shader'), 'utf8'), 0) };
+  const flame = passProgram(readFileSync(join(boat, 'Scripts/Land/Shaders/Flame.shader'), 'utf8'), 1), smoke = passProgram(readFileSync(join(boat, 'Scripts/Land/Shaders/Smoke.shader'), 'utf8'), 0);
+  Object.assign(programs, { flame: benchBlown(flame, 'c.rgb, 1.0 - c.a'), smoke: benchBlown(smoke, 'c.rgb * c.a, 1.0 - c.a') });
+  const cutShader = readFileSync(join(lookShaders, 'CutLeaf.shader'), 'utf8');
+  Object.assign(programs, { cut: cutHere(passProgram(cutShader, 0)), cutshadow: passProgram(cutShader, 1) });
   const reflects = {};
   const source = (name) => {
     const src = join(out, `${name}.hlsl`);
@@ -45,6 +78,7 @@ export function compiled(t) {
     dxc(src, 'vs', p.vertex, `${name}.vert.spv`);
     dxc(src, 'ps', p.fragment, `${name}.frag.spv`);
   }
+  dxc(join(out, 'kit.hlsl'), 'ps', programs.kit.fragment, 'kitlamp.frag.spv', ['-D', 'BENCH_LAMP_CONE']);
   const occlusion = join(here, 'occlusion.hlsl');
   dxc(occlusion, 'vs', 'BenchWhole', 'whole.vert.spv');
   dxc(occlusion, 'vs', 'LitPassVertex', 'facing.vert.spv');
@@ -59,8 +93,10 @@ export function compiled(t) {
   dxc(join(here, 'ground.hlsl'), 'vs', 'LitPassVertex', 'ground.vert.spv');
   dxc(join(here, 'ground.hlsl'), 'ps', 'GroundFace', 'ground.frag.spv');
   for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(join(here, 'skylight.hlsl'), 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['placed', 'skyadded', 'kit', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  for (const name of ['flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'kitlamp', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
+  reflects.cutshadow.ubos = JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).ubos;
+  reflects.cutshadow.types = { ...reflects.cutshadow.types, ...JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).types };
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
 }
@@ -75,6 +111,10 @@ export function meshesBuilt(t) {
   return dll;
 }
 
+const bonfire = { _FireFps: 25.6, _Cover: 0.9, _FireHot: 0.85, _FireCools: 0.6, _Soot: 0.3, _Torn: 0.08, _DayCools: 0.7 };
+const gameFire = [['Body', bonfire], ['Tongue', { ...bonfire, _FireLayer: 1, _FireFps: 34.56 }], ['Smoke', {}], ['Spark', {}]];
+const softFire = [['Body', { ...bonfire, _FireHot: 0.76, _DayCools: 0.86, _DayTear: 0.35, _TowardEye: 0.3 }], ['Tongue', { ...bonfire, sheet: 'torch', _FireFps: 51.2, _FireHot: 0.88, _FireCools: 0.65, _Soot: 0.1, _DayCools: 0.86, _DayTear: 0.7, _TowardEye: 0.32 }], ['Smoke', {}], ['Spark', { _Round: 1, _TowardEye: 0.34 }]];
+const calm = { _SwayFlap: [0.05, 0.03, 0, 0], _SwayPhase: [1, 2, 0.7, 2.1], _SwayBend: [0, 0, 0, 0] };
 const KeptScenes = 24;
 
 function keptScene(t, dll, folder, asked) {
@@ -117,7 +157,7 @@ function meshesOf(t, o, folder) {
 }
 
 const Samplers = {
-  sampler_BaseMap: 'repeat linear', sampler_PointClamp: 'clamp nearest', sampler_point_clamp: 'clamp nearest',
+  sampler_BaseMap: 'repeat linear', sampler_FireRamp: 'clamp linear', sampler_FireSheet: 'clamp linear', sampler_FireMotion: 'clamp linear', sampler_CloudShadowTex: 'repeat linear', sampler_CutSheet: 'clamp linear slanted', sampler_PointClamp: 'clamp nearest', sampler_point_clamp: 'clamp nearest',
   sampler_LinearClamp: 'clamp linear', sampler_linear_clamp: 'clamp linear', sampler_LinearClampCompare: 'clamp linear compare',
 };
 
@@ -127,7 +167,7 @@ export class Pictures extends Sequence {
     this.known = new Set();
   }
 
-  step(vert, frag, reflect, { globals, images = {}, outputs = [], depth, wipe = [], draw }) {
+  step(vert, frag, reflect, { globals, images = {}, outputs = [], depth, wipe = [], draw, over }) {
     this.pass(frag, { ...reflect, separate_images: [] }, { vert, globals, outputs: outputs.length ? outputs : ['-'], images: {} });
     for (const image of reflect.separate_images ?? []) this.lines.push(`image ${image.binding} ${images[image.name] ?? (image.type === 'texture3D' ? 'black3d' : 'white')}`);
     for (const s of reflect.separate_samplers ?? []) {
@@ -135,6 +175,7 @@ export class Pictures extends Sequence {
       this.lines.push(`sampler ${s.binding} ${Samplers[s.name]}`);
     }
     if (depth) this.lines.push(`into ${depth}`);
+    if (over) this.lines.push('over');
     for (const [name, colour] of wipe) this.lines.push(`wipe ${name} ${colour.join(' ')}`);
     if (draw) this.lines.push(`draw ${draw.mesh} ${draw.first} ${draw.count} ${draw.cull ? 1 : 0}`);
   }
@@ -260,21 +301,33 @@ function drawn(o, folder) {
     const { picture } = laid[skin.paint] ?? laid.Stone;
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
+  const cutOf = (look) => kit.cutSheets?.find((s) => s.look === look);
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
     const gleam = glowOf(kit.glows, skin.look), flame = gleam?.burns, glow = gleam ? gleam.share * (flame ? 1 : o.asked?.in ? Math.max(Math.min(o.lit, 1), o.indoors[3] * 0.9) : Math.min(o.lit, 1)) : 0;
     const lets = kit.scene && through[skin.look], still = kit.scene && glowOf(kit.stills, skin.look);
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
+    const burning = flame && painted;
     const own = ['straw', 'people', 'sheet'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
-      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && material.cull && skin.painting !== 'straw' },
+      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && !cutOf(skin.look) && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
       frame: skin.frame ?? -1, caster: skin.caster, uncast: skin.uncast,
+      cut: cutOf(skin.look),
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
-      globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(flame && !burning ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), ...(burning ? { _KitGlow: [0, gleam.share / 10, 0, 0] } : {}), _BenchEmission: burning ? [0, 0, 0] : missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
+  const flames = kit.scene?.flames?.layers.filter((l) => l.count) ?? [];
+  if (flames.length) {
+    const kept = fireSheets(), sheet = { dims: 2, width: 2048, height: 2048, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear' };
+    for (const name of ['bonfire', 'torch', 'bonfire-motion', 'torch-motion']) seq.texture(`fire-${name}`, { ...sheet, path: join(kept, `${name}.f32`) });
+    linkSync(join(folder, 'fireramp.f32'), join(folder, 'fireramp-given.f32'));
+    seq.texture('fire-ramp', { ...sheet, width: 256, height: 1, path: join(folder, 'fireramp-given.f32') });
+    for (const l of flames) seq.lines.push(`mesh ${l.name} ${l.name}.bin ${l.name}-tris.bin 3,4,4`);
+  }
+  for (const { sheet, width, height, mips } of kit.cutSheets ?? []) seq.texture(`cutsheet${sheet}`, { dims: 2, width, height, mips, depth: 1, channels: 4, wrap: 'clamp', filter: 'aniso', path: join(folder, `sprays${sheet}.f32`) });
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', ['straw', 'people'].includes(p.name) ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
@@ -303,10 +356,11 @@ function drawn(o, folder) {
   const trodden = kit.scene?.trodden;
   if (trodden) texture('trodden', { width: trodden.width, height: trodden.height, mips: 1, data: Float32Array.from(readFileSync(join(folder, 'trodden.rgba')), (v) => v / 255) }, 'clamp', 'linear');
   const ground = {
-    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: wetNow?.ground ? [...wetNow.ground, trodden ? 1 : 0] : [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
+    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, o.asked?.underfoot ? 1 : 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: wetNow?.ground ? [...wetNow.ground, trodden ? 1 : 0] : [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
     ...Object.fromEntries(['earth', 'sand', 'stone'].map((n) => [`_Trodden${n[0].toUpperCase()}${n.slice(1)}`, [...(trodden?.[n] ?? [0, 0, 0]).map(linear), 1]])),
   };
   const steady = {
+    _AlphaToMaskAvailable: o.fine > 1 ? 1 : 0, _BenchFine: o.fine, _BenchSamples: o.fine > 1 ? 1 : 0, ...calm,
     ...shone, _KitWetOn: 0, _BenchWetSky: 0, ...rainOf(o, kit.scene, light, sun, kit.glows, wetNow), ...ground,
     _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitPanes: 0, _KitIndoorShades: [...kit.indoorShades, 0], ...(kit.scene?.rooms.length ? roomsOf(kit.scene.rooms, o, kit.indoorShades, readFileSync(join(boat, 'Scripts/Kit/Drawn/KitDrawn.cs'), 'utf8'), kit.scene.cut) : {}),
     _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), o.sunIn ? Sun | IndoorLayer : Sun],
@@ -341,7 +395,7 @@ function drawn(o, folder) {
       if (made === frame) return;
       if (made === null) seq.lines.push(`depth ${name} ${across} ${across}`);
       made = frame;
-      [...inFrame(skins[i], frame).filter((s) => !s.uncast), ...casters[i], ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
+      [...inFrame(skins[i], frame).filter((s) => !s.uncast), ...casters[i], ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step(s.cut ? 'cutshadow.vert.spv' : 'shadow.vert.spv', s.cut ? 'cutshadow' : 'shadow', s.cut ? reflects.cutshadow : { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { images: { _CutSheet: `cutsheet${s.cut?.sheet}` }, globals: { ...steady, _CutAloneFrom: s.cut?.aloneFrom ?? 0, _LightDirection: sun, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
     };
     return { name, map: seen.map, cast };
   });
@@ -393,15 +447,15 @@ function drawn(o, folder) {
       skyUnder = skyLit(seenInWater(view, kit.scene.water), 'pool', w, h);
     }
     if (o.occlusion && !again) {
-      all.forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
+      all.filter((s) => !s.cut).forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
       seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: [`open${size}`], images: { _BenchFacings: `facing${size}` } });
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
     }
     const behind = [...light.behind.map(linear), 1], water = { _BenchFlip: [1, o.asked?.in ? 1 : 0, o.lamps ? 1 : 0, o.ripple ?? 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeepest: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const rainRead = wetNow ? { _KitRainRoof: 'rainroof', _KitWetGround: 'wetground' } : {};
-    const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.ground ? 'ground.vert.spv' : 'kit.vert.spv', s.ground ? 'ground' : 'kit', s.ground ? reflects.ground : reflects.kit, {
-      globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
-      images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
+    const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.cut ? 'cut.vert.spv' : s.ground ? 'ground.vert.spv' : 'kit.vert.spv', s.cut ? 'cut' : s.ground ? 'ground' : 'kit', s.cut ? reflects.cut : s.ground ? reflects.ground : reflects.kit, {
+      globals: { _CutAloneFrom: s.cut?.aloneFrom ?? 0, ...(s.cut ? { _LeafLight: leafLight(sun[1]) } : {}), ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
+      images: { _CutSheet: `cutsheet${s.cut?.sheet}`, _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
     }));
     if (!kit.scene) lit(`lit${size}`, deep, all, eye, `smooth${size}`);
     else {
@@ -411,6 +465,11 @@ function drawn(o, folder) {
       sky(`lit${size}`, 1);
       lit(`lit${size}`, deep, dry, eye, `smooth${size}`);
       for (const s of wet) seq.step('facing.vert.spv', 'water', reflects.water, { globals: { ...eye, ...water, ...(s.globals._BenchStill ? { _BenchStill: s.globals._BenchStill } : {}) }, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: { _BenchMirror: `mirror${size}`, _MainLightShadowmapTexture: shadows[i].name } });
+      const shone = Object.fromEntries((kit.scene.flames?.soft ? softFire : gameFire).map(([kind, set]) => [kind, set]));
+      for (const l of flames) seq.step(l.kind === 'Smoke' ? 'smoke.vert.spv' : 'flame.vert.spv', l.kind === 'Smoke' ? 'smoke' : 'flame', l.kind === 'Smoke' ? reflects.smoke : reflects.flame, {
+        globals: { ...eye, _FogLook: [0, 0, 0, 0], _Tint: [1, 1, 1, 1], _EffectTime: kit.scene.flames.t, ...shone[l.kind] }, outputs: [`lit${size}`], depth: deep, over: true, draw: { mesh: l.name, first: 0, count: l.count, cull: false },
+        images: { _BenchFacings: `facing${size}`, _MainLightShadowmapTexture: shadows[i].name, _FireRamp: 'fire-ramp', _FireSheet: `fire-${shone[l.kind].sheet ?? 'bonfire'}`, _FireMotion: `fire-${shone[l.kind].sheet ?? 'bonfire'}-motion` },
+      });
       if (wetNow) {
         const over = { ...eye, ...water, _ZBufferParams: [0, 0, 0, 0] };
         for (const s of drips) seq.step('facing.vert.spv', 'drip', reflects.drip, { globals: over, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: rainRead });
@@ -506,9 +565,10 @@ const usage = `usage, from the repository's root:
        [--rain now[,x,z] (0 to 1 falling at this moment, and the wind that slants it in m/s)] [--rained seconds,rain[,dry seconds[,sun,wind]] (what it has rained before: WetWeather says how wet all is)] [--clock seconds (the drops' moment)] [--lamp-air 0.05 (soft balls of light round the lamps)] [--wet-lamps 1 (how strong the lamps shine in what is wet)]
        [--storm since[,lasts] (the home village so many seconds from a storm's first gust, before it as -300, and how long it blows)]
        [--weather shower,20 | fog | dry (the home village's people living that weather, -village-weather: so many seconds since it rains in earnest, before it as shower,-15; its mats and washing as they then are)]
-       [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)]
+       [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)] [--underfoot (what lies on the ground near the eye: Look/Shaders/Underfoot.hlsl)]
        [--trade asked+sold (a board and a stall in use: asked, paid, sold, gull, joined by +)]
        [--wet 0.8 (after rain, the older look: the whole ground alike)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--ripple 1 (small waves on water laid flat)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
+       [--beasts 1 (the home village's animals by the hour, with its people; or words joined by +: sail, known, rain<hour>, wind<hour>, fish:u:v, hold, pet<hands>, alone)]
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
 
@@ -540,6 +600,11 @@ export function sceneOptions(args) {
   if (rain || rained) asked.rain = [rain?.[0] ? 1 : 0, rain?.[1] ?? 0, rain?.[2] ?? 0].join(',');
   const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), [ripple] = numbers('ripple', [0], 1), [snow] = numbers('snow', [0], 1), time = numbers('time', null, 1), skies = numbers('skies', null, 1, 2, 3, 4), bounce = numbers('bounce', null, 4), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
+  const sprays = rest.indexOf('--cut-leaves');
+  if (sprays >= 0) asked['cut-leaves'] = rest.splice(sprays, 1).length;
+  const flames = taken('flames');
+  if (flames !== undefined && !/^(soft|game),[\d.]+$/.test(flames)) throw new Error(`--flames is soft,<seconds> or game,<seconds>\n${usage}`);
+  if (flames) asked.flames = flames;
   const trade = taken('trade');
   if (trade) asked.trade = trade;
   const storm = numbers('storm', null, 1, 2);
@@ -547,6 +612,8 @@ export function sceneOptions(args) {
   const weather = taken('weather');
   if (weather !== undefined && (!/^(shower,-?[\d.]+|fog|dry)$/.test(weather) || said === undefined)) throw new Error(`--weather is shower,<seconds since it rains in earnest>, fog or dry, with an --hour\n${usage}`);
   if (weather) asked.weather = weather;
+  const beasts = taken('beasts');
+  if (beasts) asked.beasts = beasts;
   if (within) asked.in = within;
   if (cut) asked.cut = cut[0];
   if (rock) asked.rock = rock[0];
@@ -555,6 +622,8 @@ export function sceneOptions(args) {
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
   const afar = rest.indexOf('--afar');
   if (afar >= 0) asked.afar = rest.splice(afar, 1).length;
+  const underfoot = rest.indexOf('--underfoot');
+  if (underfoot >= 0) asked.underfoot = rest.splice(underfoot, 1).length;
   const trodden = rest.indexOf('--trodden');
   if (trodden >= 0) asked.trodden = rest.splice(trodden, 1).length;
   const shade = rest.indexOf('--shade-light');

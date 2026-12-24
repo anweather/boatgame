@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One of the world's own switches (B254), worked with an empty hand as the dock's bell is (look at it, close a hand: D7): the village's gong moves the day on to the next of dawn, noon, dusk and night; the offering bowl at the hill's shrine calls a storm, there in ten minutes; the calm stone beside it sends the storm on (WorldDeeds); a switch given work of its own (worked: the wright's wedge held out, #1655) does that and nothing of the world's. The host (or a lone player) does it; a crew member's stroke goes to the host (NetWorld.SwitchRpc) and every machine hears it (NetWorld.SwitchSoundRpc). Built by Village from the building kit's parts (D18).
+// One of the world's own switches (B254), worked with an empty hand as the dock's bell is (look at it, close a hand: D7): the village's gong moves the day on to the next of dawn, noon, dusk and night; the offering bowl at the hill's shrine calls a storm, there in ten minutes; the calm stone beside it sends the storm on (WorldDeeds); a switch given work of its own (worked: the wright's wedge held out, #1655) does that on the machine of whoever works it, and nothing of the world's. The host (or a lone player) does it; a crew member's stroke goes to the host (NetWorld.SwitchRpc) and every machine hears it (NetWorld.SwitchSoundRpc). Built by Village from the building kit's parts (D18).
 public class WorldSwitch : MonoBehaviour
 {
-    public enum Kind { Gong, Storm, Calm, Wedge, Bench }
+    public enum Kind { Gong, Storm, Calm, Wedge }
 
     public const float Reach = 1.6f, Round = 0.45f, Level = 0.8f;
 
@@ -50,6 +50,11 @@ public class WorldSwitch : MonoBehaviour
 
     public void Work()
     {
+        if (worked != null)
+        {
+            worked();
+            return;
+        }
         if (Shared.Crew)
         {
             Shared.Send.Switch((int)kind);
@@ -60,11 +65,6 @@ public class WorldSwitch : MonoBehaviour
 
     public void WorkHere()
     {
-        if (worked != null)
-        {
-            worked();
-            return;
-        }
         var deed = kind switch { Kind.Gong => WorldDeeds.Deed.Gong, Kind.Storm => WorldDeeds.Deed.Storm, _ => WorldDeeds.Deed.Calm };
         WorldDeeds.Here(deed, 0f, new Vector2(At.x, At.z));
         if (Shared.Together) Shared.Send.SwitchSound((int)kind);

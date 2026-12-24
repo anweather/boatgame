@@ -35,6 +35,7 @@ public interface ILivingPlace
     float Reach { get; }
     float Hour { get; }
     float RainWithin { get; }
+    bool OwnBeasts { get; }
     IReadOnlyList<LivingThing> Things { get; }
     void Near(Vector3 ear, float metres, List<LivingSoul> into);
     IReadOnlyList<HumLine> Murmurs(int count);

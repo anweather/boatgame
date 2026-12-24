@@ -36,7 +36,8 @@ public sealed class DeviceIntent : IIntentSource
         }
         if (pad != null)
         {
-            i.move += pad.leftStick.ReadValue();
+            i.stick = pad.leftStick.ReadValue();
+            i.move += i.stick;
             i.look += pad.rightStick.ReadValue() * (sailor.padLook * Settings.Pad) * GameClock.FrameTookSeconds * new Vector2(1f, 1f);
             i.left |= pad.leftTrigger.ReadValue() > 0.4f;
             i.right |= pad.rightTrigger.ReadValue() > 0.4f;

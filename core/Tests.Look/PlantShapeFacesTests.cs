@@ -22,7 +22,7 @@ public class PlantShapeFacesTests
     [Test]
     public void ALogsFacesFaceOut()
     {
-        Assert.That(Inward(PlantShapes.Driftwood()), Is.Zero, "driftwood");
+        Assert.That(Inward(DriftwoodShape.Make()), Is.Zero, "driftwood");
         Assert.That(Inward(PlantShapes.FallenPalm(true)), Is.Zero, "a rotten palm");
     }
 }

@@ -76,6 +76,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
+    public static float[] Shoals(RaisedIsland island) => island.Of<Made>().rock is DoorCliffs door ? RockShoals.Laid(island.heights, island.n, island.step, island.plan.half, door.rock) : island.heights;
+
     public static System.Func<int, int, bool> Hole(RaisedIsland island)
     {
         var g = island.Of<Made>();
@@ -266,6 +268,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         Seat(plants.inland, rock, p => p.at, (p, at) => { p.at = at; return p; });
         Seat(plants.flora, rock, p => p.at, (p, at) => { p.at = at; return p; });
         if (rock is IslandCliffs broken) (plants.inland ??= new List<InlandPlants.Piece>()).AddRange(LedgePlants.On(broken.cliffs));
+        if (rock is DoorCliffs door) (plants.inland ??= new List<InlandPlants.Piece>()).AddRange(LedgePlants.On(door.rock));
         island.Of<PalmsStep.Made>().palms?.RemoveAll(p => rock.Changed(p.at.x, p.at.z));
         plants.fallen?.RemoveAll(f =>
         {
@@ -283,8 +286,23 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (planting == null || island.Of<Made>().rock is not { } rock) return;
         planting.pieces.RemoveAll(p => p.stem > 0f && rock.Changed(p.at.x, p.at.z));
         planting.shade.RemoveAll(s => rock.Changed(s.foot.x, s.foot.y));
-        Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        Seat(planting.pieces, rock);
     }
+
+    public static void Seat(RaisedIsland island, List<PlantedPiece> low)
+    {
+        if (island.Of<Made>().rock is { } rock) Seat(low, rock);
+    }
+
+    const float BankWide = 0.9f;
+
+    static void Seat(List<PlantedPiece> pieces, IBrokenRock rock)
+    {
+        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && BankGone(rock, p.at));
+        Seat(pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
+    static bool BankGone(IBrokenRock rock, Vector3 at) => rock.Changed(at.x - BankWide, at.z) || rock.Changed(at.x + BankWide, at.z) || rock.Changed(at.x, at.z - BankWide) || rock.Changed(at.x, at.z + BankWide);
 
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
     {

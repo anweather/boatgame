@@ -83,7 +83,9 @@ public class AshoreAnimals : MonoBehaviour
         {
             if (!talls.TryGetValue(key, out float high))
             {
-                foreach (var v in IslandPlantShapes.Make(p.kind, p.shape, IslandPlantShapes.Level.Far).verts) high = Mathf.Max(high, v.y);
+                high = CutLeaves.On ? PlantedCrowns.Tall(p.kind, p.shape) : 0f;
+                if (high <= 0f)
+                    foreach (var v in IslandPlantShapes.Make(p.kind, p.shape, IslandPlantShapes.Level.Far).verts) high = Mathf.Max(high, v.y);
                 talls[key] = high;
             }
             return high * p.high;
@@ -306,10 +308,13 @@ public class AshoreAnimals : MonoBehaviour
         });
     }
 
+    static float SeenAs(int who) => LidLamps.HeldBy(who, out var lamp) && SkyInScene.Handed.Here ? LampSeen.SeenFromAsFar(1f, lamp.Shows, Torches.Daylight(SkyInScene.Handed.Hour)) : 1f;
+
     static void Crew(Isle isle, long tick, bool ticks, int who, Vector3 feet, Vector3 eyes, float yaw, Vector2 centre)
     {
+        var seen = SeenAs(who);
         who = AshoreTrack.Seat(who);
-        if (ticks) isle.crew.Put(tick, who, new Vector2(feet.x, feet.z) - centre);
+        if (ticks) isle.crew.Put(tick, who, new Vector2(feet.x, feet.z) - centre, seen);
         float turn = yaw * Mathf.Deg2Rad;
         var ahead = new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn));
         isle.life.hands[who] = eyes - new Vector3(centre.x, 0f, centre.y) + ahead * 0.5f + Vector3.down * 0.42f + new Vector3(ahead.z, 0f, -ahead.x) * 0.18f;

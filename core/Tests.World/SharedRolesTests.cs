@@ -4,12 +4,14 @@ using NUnit.Framework;
 public class SharedRolesTests
 {
     [Test]
-    public void AFriendFarFromTheHostCannotSkipAheadThoughTheirMachineRunsTheRaft()
+    public void F6ToF9AreTheHostsWhoeverRunsTheRaft()
     {
-        Assert.IsFalse(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: true, host: false), raftRunHere: true), "F6 to F9 are the host's");
-        Assert.IsTrue(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: true, host: true), raftRunHere: true));
-        Assert.IsTrue(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: false, host: true), raftRunHere: true));
-        Assert.IsFalse(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: true, host: true), raftRunHere: false), "a raft a friend's machine runs is not the host's to move");
+        bool friend = SharedRoles.Keeper(joined: true, host: false), host = SharedRoles.Keeper(joined: true, host: true), alone = SharedRoles.Keeper(joined: false, host: true);
+        Assert.IsFalse(SharedRoles.MaySkipAhead(friend), "a friend's machine that runs the raft sends it nowhere");
+        Assert.IsFalse(SharedRoles.TakesTheRaftBackFirst(friend, raftRunHere: false));
+        Assert.IsTrue(SharedRoles.MaySkipAhead(host) && SharedRoles.MaySkipAhead(alone));
+        Assert.IsTrue(SharedRoles.TakesTheRaftBackFirst(host, raftRunHere: false), "run by a friend two kilometres off, or asleep there");
+        Assert.IsFalse(SharedRoles.TakesTheRaftBackFirst(host, raftRunHere: true));
     }
 
     [Test]

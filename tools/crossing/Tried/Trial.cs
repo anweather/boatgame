@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The questions put to one file's public static functions: a few sets of things to hand each, made up from its parameters' types; what .NET answers, every answer laid flat as floats (a whole number as its two halves); and the same questions as C#, to be turned. A question that throws, is slow, or is answered otherwise the second time (it keeps something between) is left out.
+// The questions put to one file's public static functions: a few sets of things to hand each, made up from its parameters' types; what .NET answers, every answer laid flat as floats (a whole number as its two halves); and the same questions as C#, to be turned. A question that throws or is answered otherwise the second time (it keeps something between) is left out, and so is the rest of a function once it is slow; three are never asked (NeverEnd), for with a step or a growth of nothing they walk for ever and take all the memory there is.
 public sealed class Trial
 {
     public const int Questions = 8, Longest = 64, Slowest = 100;
@@ -20,10 +20,12 @@ public sealed class Trial
         var trial = new Trial(name);
         foreach (var type in types)
             foreach (var method in type.GetMethods(Any).OrderBy(m => m.ToString(), StringComparer.Ordinal))
-                if (!method.IsGenericMethod && !method.IsSpecialName && method.GetParameters().All(p => Made(Bare(p.ParameterType), 0) || p.IsOut && Told(Bare(p.ParameterType), 0)) && (Told(method.ReturnType, 0) || method.GetParameters().Any(p => p.ParameterType.IsByRef && !p.IsIn && Told(Bare(p.ParameterType), 0))))
+                if (!NeverEnd.Contains($"{type.Name}.{method.Name}") && !method.IsGenericMethod && !method.IsSpecialName && method.GetParameters().All(p => Made(Bare(p.ParameterType), 0) || p.IsOut && Told(Bare(p.ParameterType), 0)) && (Told(method.ReturnType, 0) || method.GetParameters().Any(p => p.ParameterType.IsByRef && !p.IsIn && Told(Bare(p.ParameterType), 0))))
                     trial.Ask(method);
         return trial;
     }
+
+    static readonly HashSet<string> NeverEnd = new() { "SeaRings.Stops", "CharmCasting.LandsAlong", "TestGround.Lines" };
 
     static Type Bare(Type t) => t.IsByRef ? t.GetElementType() : t;
 
@@ -126,12 +128,13 @@ public sealed class Trial
         return all.ToArray();
     }
 
-    static T InTime<T>(Func<T> work) where T : class
+    static T InTime<T>(Func<T> work, out bool slow) where T : class
     {
         T made = null;
         var thread = new Thread(() => { try { made = work(); } catch { } }, 1 << 20) { IsBackground = true };
         thread.Start();
-        return thread.Join(Slowest) ? made : null;
+        slow = !thread.Join(Slowest);
+        return slow ? null : made;
     }
 
     void Ask(MethodInfo m)
@@ -144,9 +147,10 @@ public sealed class Trial
                 var dice = new System.Random(question * 7919 + m.Name.Sum(c => c));
                 return takes.Select(p => p.IsOut ? null : Thing(Bare(p.ParameterType), dice, question)).ToArray();
             }
-            var first = InTime(() => Answer(m, Given()));
+            var first = InTime(() => Answer(m, Given()), out bool slow);
+            if (slow) break;
             if (first == null) continue;
-            var again = InTime(() => Answer(m, Given()));
+            var again = InTime(() => Answer(m, Given()), out _);
             if (again == null || first.Length == 0 || !first.Select(BitConverter.SingleToInt32Bits).SequenceEqual(again.Select(BitConverter.SingleToInt32Bits))) continue;
             var body = new StringBuilder();
             var given = Given();

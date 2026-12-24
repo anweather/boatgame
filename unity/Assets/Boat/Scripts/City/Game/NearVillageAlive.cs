@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The near village alive for a day (#1571, D61): its twelve (NearCast) at their places by the hour (NearDays), the ways between them walked, Ruma backward down the sixty metres of the rope walk and forward again, and the two gleaners poling their raft out to the reef and home; the same on every machine from the clock alone, with nothing sent. A boat that comes in by the gap is told to it (Meet): Maru leaves what is in hand and walks down to the landing, waits there while it stays near, and goes back to the day. Everything is laid in the isle's own frame and moved to where the isle stands.
+// The near village alive for a day (#1571, D61): its twelve (NearCast) at their places by the hour (NearDays), the ways between them walked, Ruma backward down the sixty metres of the rope walk and forward again, and the two gleaners poling their raft out to the reef and home; the same on every machine from the clock alone, with nothing sent. A boat that comes in by the gap is told to it (Meet): Maru leaves what is in hand and walks down to the landing, waits there while it stays near, and goes back to the day. Its twelve talk as home's do (Folk, TalkTowns.Near), the days they live handed to the talk with a reason for each place (Lived). In a shower the lid goes on the fire, the hung flax comes in and the white pans are covered, as they are every night and whenever Vaea leaves them with rain on its way (PansCovered). Everything is laid in the isle's own frame and moved to where the isle stands.
 public sealed class NearVillageAlive : LiveVillage
 {
     public const float Ambles = 1.15f, Backs = 0.8f, Lifted = 0.03f, RaftHigh = 0.19f, Waits = 95f, Settles = 2f, Turns = 5f, MeetsFrom = 5.6f, MeetsTo = 21.4f;
@@ -12,12 +12,26 @@ public sealed class NearVillageAlive : LiveVillage
     readonly LivePost meets;
     readonly List<LiveStay> marusDay;
     readonly Dictionary<HomePost, LivePost> posts = new();
+    readonly Folk folk;
+    readonly DaySky sky;
     float metFrom = float.NaN;
+
+    public override Folk Folk => folk;
+
+    public override int Number => NearNumber;
+
+    public override float TalksWithin => 190f;
+
+    public override bool WetAt(float hour) => base.WetAt(hour) || sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
+
+    public override bool KeepsTheClock(int who) => who is NearVillageFolk.Sina or NearVillageFolk.Fetu;
 
     public LivePerson Maru => life.people[NearVillageFolk.Maru];
 
-    public NearVillageAlive(HomeVillagePlan plan, Vector2 at, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour)
+    public NearVillageAlive(HomeVillagePlan plan, Vector2 at, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, int day = 0, DaySky sky = null, int world = 1, System.Func<Vector2, string> names = null)
     {
+        this.day = day;
+        this.sky = sky;
         this.plan = plan;
         this.at = at;
         this.secondsAnHour = secondsAnHour;
@@ -36,6 +50,39 @@ public sealed class NearVillageAlive : LiveVillage
         life = new VillageLife(plan.site.seed, people);
         meets = Live(NearDays.Meets);
         marusDay = new List<LiveStay>(Maru.stays);
+        var town = TalkTowns.Near(plan, at);
+        TalkTowns.Sea(town, world, names);
+        folk = new Folk(town);
+        var days = folk.people.ConvertAll(Lived);
+        folk.lived = p => days[p.index];
+    }
+
+    PersonDay Lived(Person p)
+    {
+        var lived = new PersonDay { who = p, day = day };
+        var stays = life.people[p.index].stays;
+        var here = DoorOf(p.index);
+        void Part(float from, float to, Doing doing, string why, Vector2 place, bool walks)
+        {
+            if (to > from) lived.parts.Add(new DayPart { from = from, to = to, doing = walks ? Doing.Walk : doing, toward = doing, why = why, at = place, end = place });
+        }
+        Part(0f, HourAt(stays[0].from), Doing.Asleep, "asleep", here, false);
+        for (int i = 0; i < stays.Count; i++)
+        {
+            var s = stays[i];
+            float from = HourAt(s.from), to = HourAt(s.to);
+            if (s.backward || s.rides)
+            {
+                Part(from, to, Doing.Work, s.backward ? "work:rope walk" : "work:reef east", here, false);
+                continue;
+            }
+            var next = s.Walks ? stays.Find(x => !x.Walks && x.from >= s.from) : s;
+            var (doing, why) = next == null ? (Doing.Home, "home") : NearTold.Why(next.post.place, HourAt(next.to));
+            if (next != null) here = Foot(next.post);
+            Part(from, to, doing, why, here, s.Walks);
+        }
+        Part(HourAt(stays[stays.Count - 1].to), 24f, Doing.Asleep, "asleep", DoorOf(p.index), false);
+        return lived;
     }
 
     public override WayGround WaysGround()
@@ -60,10 +107,40 @@ public sealed class NearVillageAlive : LiveVillage
             foreach (var c in recipe.canopies) yield return new VillageRain.Roof(corner + new Vector3(at.x, 0f, at.y) + Quaternion.Euler(0f, turn, 0f) * c.at, c.reach * HomeVillageRoofs.Drier);
     }
 
+    public override IReadOnlyList<int> LovesRain => new[] { NearVillageFolk.Keo };
+
     public override List<VillageTask> RainTasks => lid ??= new List<VillageTask>
     {
-        new() { who = NearVillageFolk.Meri, id = HomeStorm.Fire, at = plan.site.At(0.5f, -2.1f) + at, heading = plan.site.toSea, does = "covering the fire", posture = Posture.Squat, seconds = 7f, backSeconds = 6f, backAfter = 6f },
+        new() { who = NearVillageFolk.Maru, id = HomeStorm.Fire, at = plan.site.At(0.5f, -2.1f) + at, heading = plan.site.toSea, does = "covering the fire", posture = Posture.Squat, seconds = 7f, backSeconds = 6f, backAfter = 6f },
+        new() { who = NearVillageFolk.Meri, id = HomeStorm.FlaxHung, at = plan.site.At(23.6f, -6.4f) + at, heading = HomeVillageSite.Compass(90f + plan.site.Facing), does = "taking down", carries = "carrying rolled mats" },
+        new() { who = NearVillageFolk.Hano, id = FarRack, at = plan.site.At(28.8f, -5.6f) + at, heading = HomeVillageSite.Compass(270f + plan.site.Facing), does = "taking down", carries = "carrying rolled mats" },
+        new() { who = NearVillageFolk.Vaea, id = NearVillageWorks.WhitePans, at = plan.site.At(NearVillageMade.PansWay, -9.6f) + at, heading = HomeVillageSite.Compass(90f + plan.site.Facing), does = "hanging mats", seconds = 8f },
+        new() { who = NearVillageFolk.Lise, id = LastCover, at = plan.site.At(NearVillageMade.PansWay, -12.9f) + at, heading = HomeVillageSite.Compass(90f + plan.site.Facing), does = "hanging mats", seconds = 12f },
     };
+
+    public const string FarRack = "the flax of the far rack", LastCover = "the last cover";
+    public const float PansOpenFrom = 6.3f, PansOpenTo = 17f;
+
+    public float PansCovered(float t)
+    {
+        if (HourAt(t) is < PansOpenFrom or > PansOpenTo) return 1f;
+        if (weather == null) return 0f;
+        foreach (var s in weather.sky.rain)
+            if (weather.Put(NearVillageWorks.WhitePans, s.to) <= 0f && LeftCovered(s, t)) return 1f;
+        return weather.Put(NearVillageWorks.WhitePans, t);
+    }
+
+    bool LeftCovered(VillageSky.Spell rain, float t)
+    {
+        float left = 0f, back = float.PositiveInfinity;
+        foreach (var s in life.people[NearVillageFolk.Vaea].stays)
+        {
+            if (s.Walks || s.post.place != "white pans") continue;
+            if (s.from < rain.drops) left = Mathf.Min(s.to, rain.drops);
+            else if (s.from >= rain.to) back = Mathf.Min(back, s.from);
+        }
+        return t >= left && t < back;
+    }
 
     List<VillageTask> lid;
 
@@ -298,6 +375,24 @@ public sealed class NearVillageAlive : LiveVillage
         Telling(best, life.Now(best, t).stay, t, ear, TellsFor, "the near village");
         lastSaid = t;
         return best.index;
+    }
+
+    public const float HandedWithin = 2.8f;
+
+    public bool Takes(int who, float t, Vector3 thing)
+    {
+        var n = life.Now(life.people[who], t);
+        return n.seen && !n.walks && Awake(who, t) && (n.at + Vector3.up - thing).magnitude < HandedWithin;
+    }
+
+    public void Answers(int who, float t, Vector3 ear)
+    {
+        lastSaid = t;
+        var one = life.people[who];
+        var stay = life.Now(one, t).stay;
+        if (stay.Walks || stay.post.posture != Posture.Stand || stay.to < t + TellsFor + Settles) return;
+        shore = null;
+        Telling(one, stay, t, ear, TellsFor, "what was brought");
     }
 
     public const float GapHalf = NearIsleFinds.GapHalf + 4f, ComesFrom = 175f, StaysWithin = 34f;

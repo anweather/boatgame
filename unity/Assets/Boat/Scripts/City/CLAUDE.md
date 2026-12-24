@@ -225,6 +225,10 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   **In a player's build none of it shows** (`Undrawn`, the one place that decides): the piece is left out with its
   collision, the people wear the nearest looks there are (chalk's wool), and a street's stair is cut in the city's
   footing stone; `-undrawn` brings the marks back, the Editor and the core's tests always have them.
+- **The other seven cities' street pieces** (`<City>StreetKit`, `docs/design/studies/streets-furnished/`): each names its
+  kit's own pieces for the street and adds what it had none of (`KitType.Street`, four variations picked by the place);
+  `KitCity.flames` says where a lamp's flame burns on its piece (none named, as bone's and chalk's: `CityLamps`' heights).
+  `islands not-drawn` counts what is still lacking. The hulks' pieces stand on the sea bed until they ask the walkway.
 - **The guide's own street things the plan does not place, by a rule** (`Guided`): the jaw gate over the main street
   where it comes into the market, the ambergris censer beside it ("at the market's mouth"), a harpoon rack beside the
   quay's landward end ("on the beach where the boats come in").

@@ -19,7 +19,7 @@ public sealed partial class FloraStand
 
     public static int ShapesOf(FloraKind k) => ZoneShapes.Covers(k) ? ZoneShapes.ShapesOf(k) : GardenShapes.Grows(k) ? GardenShapes.ShapesOf(k) : ShoreShapes.ShapesOf(k);
 
-    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
+    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => CutLeaves.On && IslandPlantShapes.Cuts(k) ? IslandPlantShapes.CutFlora(k, shape, whole) : ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
 
     public static float WholeTo(FloraKind k) => IsTree(k) ? TreeWholeTo : ShrubWholeTo;
 

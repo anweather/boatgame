@@ -29,6 +29,7 @@ float4 unity_FogColor;
 float4x4 unity_MatrixVP;
 float4x4 unity_MatrixV;
 #define UNITY_MATRIX_V unity_MatrixV
+#define UNITY_MATRIX_VP unity_MatrixVP
 
 float3 TransformObjectToWorld(float3 p) { return p; }
 float3 TransformObjectToWorldNormal(float3 n) { return n; }

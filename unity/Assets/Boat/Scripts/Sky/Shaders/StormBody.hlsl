@@ -13,11 +13,9 @@ static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, S
 static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
 static float StormFolds = 1.0;
-static const float BodySteepest = 4.0, BodyNowhere = 1.0e6, ShelfGoneBy = 1800.0, FootTill = 1.5, BaseTill = 1.8;
+static const float BodySteepest = 4.0, BodyNowhere = 1.0e6, ShelfGoneBy = 1800.0, FootTill = 1.5, BaseTill = 1.8, TrunksWithin = 1.5, UnderAnvil = 1400.0;
 static float3 BodyAskedAt = 0.0;
 static float BodyClearFor = 0.0;
-static int StormHeldIs = -1;
-static AfarStorm StormHeld;
 static const float FoldsDark = 0.72, ScrapsLit = 0.45;
 static const float3 FoldsTint = float3(0.84, 0.96, 1.2);
 static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0;
@@ -62,20 +60,18 @@ StormHere StormBodyAt(float3 p, float dist)
         if (out_ >= AfarClearsTo) continue;
         here.kept = min(here.kept, StormKeptBy(k, out_));
         bool low = p.y < _CloudBase + 1500.0, foot = low && out_ < FootTill;
-        [branch] if (StormHeldIs != k)
-        {
-            StormHeld = AfarStormOf(k);
-            StormHeldIs = k;
-        }
-        AfarStorm s = StormHeld;
         float grown = _StormAfar[k].w;
-        if (s.marched <= 0.0 || grown <= 0.0) continue;
+        if (grown <= 0.0 || (clear && !low && dist < 0.0)) continue;
+        AfarStorm s = AfarStormOf(k);
+        if (s.marched <= 0.0) continue;
         s.pixel = dist < 0.0 ? 90.0 : max(dist * 0.004, 15.0);
         float3 q = float3(off.x, p.y, off.y);
         float body = BodyNowhere, lumpy = AfarLumpy(s, p.y), loose = 2.0 * BodyNowhere, base = 0.0;
         bool shelf = low && out_ > 0.2 && out_ < ShelfOut + ShelfGoneBy / s.radius && dot(off, s.way) > 0.0;
-        [branch] if (!clear || shelf) body = AfarBody(s, q);
-        clearFor = min(clearFor, (body - AfarBareUpTo) / BodySteepest);
+        float past = length(off - s.way * (saturate((p.y - _CloudBase) / s.tall) * AfarLeans)) - TrunksWithin * s.radius - AfarBareUpTo;
+        bool beside = past > 0.0 && p.y < s.anvilHigh - s.lens.y - UnderAnvil;
+        [branch] if ((!clear && !beside) || shelf) body = AfarBody(s, q);
+        clearFor = min(clearFor, (beside ? past : body - AfarBareUpTo) / BodySteepest);
         bool veiled = dist >= 0.0 && s.iced > 0.0 && abs(p.y - s.top * VeilHigh) < VeilDeep;
         if (!foot && !shelf && !veiled && body >= AfarBareUpTo * lumpy) continue;
         float2 with_ = p.xz + _CloudWind.xz + _CloudBy.xz;

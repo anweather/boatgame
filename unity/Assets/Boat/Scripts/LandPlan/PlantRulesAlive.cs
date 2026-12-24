@@ -41,5 +41,6 @@ public static partial class PlantRules
         new PlantRule { kind = IslandPlant.RainClam, shapes = 1, every = 26f, share = 0.7f, room = 1.4f, size = new Vector2(0.3f, 0.55f), steepest = 0.4f, fromAWay = 1.6f, where = at => at.Green ? S(0f, 0.25f, at.hollow) : 0f },
         new PlantRule { kind = IslandPlant.Stoneflower, shapes = 2, every = 1.7f, share = 0.88f, size = new Vector2(0.75f, 1.4f), withSlope = 1f, fromAWay = 0.15f, sunk = 0f, steepest = 1.2f, where = at => at.Green ? S(0.52f, 0.42f, at.wide) * S(0.4f, 0.52f, at.bed) : 0f },
         new PlantRule { kind = IslandPlant.Saltbush, shapes = 2, every = 4f, share = 0.75f, room = 0.6f, size = new Vector2(0.55f, 1.1f), fromAWay = 0.8f, where = at => at.Green ? S(0.5f, 0.6f, at.bed) * S(0.5f, 0.42f, at.glade) : 0f },
+        new PlantRule { kind = IslandPlant.DryGrass, shapes = 3, every = 2.6f, share = 0.55f, size = new Vector2(0.4f, 0.75f), withSlope = 0.4f, fromAWay = 0.4f, sunk = 0.02f, where = at => at.Green ? S(0.47f, 0.58f, at.Drift(11, 13f)) * S(5f, 11f, at.ashore) : 0f },
     };
 }

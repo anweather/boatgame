@@ -139,4 +139,31 @@ public class HandAsksTests
         Assert.AreEqual(village, asks.Home.chest.coins, "she has it already");
         Assert.AreEqual(coins, Reread(asks, true).Coins);
     }
+
+    [Test]
+    public void ItsDaysAreCountedFromTheHandThatTakesItAndNotAgainFromEach()
+    {
+        var asks = Begun();
+        var job = Job(0, Nek, "flax", 1, 8, 3.0);
+        asks.hands.Lay(0, new[] { job });
+        double lasts = 3.0 * AskPace.Default.DaySeconds;
+        Assert.IsTrue(asks.hands.Take(job, Ann, At(2)));
+        Assert.AreEqual(At(2) + lasts, job.until, 1.0);
+        asks.hands.GiveUp(job);
+        Assert.IsTrue(asks.hands.Take(job, Bo, At(3)));
+        Assert.AreEqual(At(3) + lasts, job.until, 1.0);
+        Assert.IsFalse(asks.hands.Give(Nek, "flax", At(3), job.until + 1.0));
+    }
+
+    [Test]
+    public void AJobIsDoneWhateverNumberTheTalkHasForTheirVillage()
+    {
+        var asks = Begun();
+        var job = Job(0, Nek, "torch", 1, 4);
+        job.steps[0].where = job.giver = 0;
+        Assert.IsTrue(asks.hands.Lay(0, new[] { job }));
+        Assert.IsTrue(asks.hands.Take(job, "ann", At(0)));
+        Assert.IsTrue(asks.hands.Give(Nek, "torch", At(0), At(0)));
+        Assert.AreEqual(4, asks.hands.Pay(job, "ann"));
+    }
 }

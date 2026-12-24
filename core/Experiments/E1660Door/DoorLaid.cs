@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed class DoorLaid
 {
-    const float Sea = -9f, Wide = 12f;
+    const float Sea = -9f, Wide = 12f, Course = 1.2f;
     const int Tries = 3;
 
     readonly Func<float, float, float, float> bed;
@@ -29,6 +29,22 @@ public sealed class DoorLaid
 
     readonly Dictionary<(int, int), List<RestingStone>> near = new();
 
+    public void Already(IEnumerable<RestingStone> stones)
+    {
+        foreach (var s in stones)
+        {
+            s.Stand();
+            Beside(s);
+        }
+    }
+
+    void Beside(RestingStone s)
+    {
+        var key = (Mathf.FloorToInt(s.at.x / Wide), Mathf.FloorToInt(s.at.z / Wide));
+        if (!near.TryGetValue(key, out var there)) near[key] = there = new List<RestingStone>();
+        there.Add(s);
+    }
+
     string Fate(RockPiece p, int again, Func<RockPiece, Vector3, bool> mayLie, out RestingStone s)
     {
         s = RestingStone.Of(DoorStones.All[p.leaf], DoorStones.Middle(p.leaf), Mathf.Pow(p.volume / DoorStones.Volume(p.leaf), 0.33333f));
@@ -41,8 +57,8 @@ public sealed class DoorLaid
         }
         var rest = new StoneRest(bed);
         int i = Mathf.FloorToInt(p.at.x / Wide), k = Mathf.FloorToInt(p.at.z / Wide);
-        for (int c = 0; c < 9; c++)
-            if (near.TryGetValue((i + c % 3 - 1, k + c / 3 - 1), out var some))
+        for (int c = 0; c < 25; c++)
+            if (near.TryGetValue((i + c % 5 - 2, k + c / 5 - 2), out var some))
                 foreach (var o in some)
                     if (new Vector2(o.at.x - s.at.x, o.at.z - s.at.z).magnitude < o.round + 6f * s.round) rest.near.Add(o);
         return !rest.Settle(s, 0.4f + 0.5f * s.round) || !AsKept(s, rest) ? "found no rest" : s.at.y < Sea ? "sank" : !mayLie(p, s.at) ? "in the way" : Lies;
@@ -59,10 +75,10 @@ public sealed class DoorLaid
 
     const string Lies = "lie";
 
-    public List<RockPiece> Lay(IEnumerable<RockPiece> pieces, Func<RockPiece, Vector3, bool> mayLie)
+    public List<RockPiece> Lay(IEnumerable<RockPiece> pieces, Func<RockPiece, Vector3, bool> mayLie, bool fromBelow = false)
     {
         var laid = new List<RockPiece>();
-        foreach (var p in pieces.OrderByDescending(p => p.volume).ThenBy(p => p.at.x).ThenBy(p => p.at.z))
+        foreach (var p in pieces.OrderBy(p => fromBelow ? Mathf.Floor(p.at.y / Course) : 0f).ThenByDescending(p => p.volume).ThenBy(p => p.at.x).ThenBy(p => p.at.z))
         {
             RestingStone s = null;
             string fate = null;
@@ -74,9 +90,7 @@ public sealed class DoorLaid
             s.Stand();
             p.at = s.at;
             p.turn = Quaternion.LookRotation(s.ahead, s.up);
-            var key = (Mathf.FloorToInt(s.at.x / Wide), Mathf.FloorToInt(s.at.z / Wide));
-            if (!near.TryGetValue(key, out var there)) near[key] = there = new List<RestingStone>();
-            there.Add(s);
+            Beside(s);
             standing[p] = s;
             laid.Add(p);
         }

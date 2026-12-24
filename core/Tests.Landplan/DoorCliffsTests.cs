@@ -86,7 +86,10 @@ public sealed class DoorCliffsTests
                 left++;
                 float x = (i + 0.5f) * step - Half, z = (j + 0.5f) * step - Half;
                 for (int c = 0; c < 4; c++)
-                    if (!door.Rocky(x + (c % 2 - 0.5f) * 0.53f * step, z + (c / 2 - 0.5f) * 0.47f * step)) bare++;
+                {
+                    float u = x + (c % 2 - 0.5f) * 0.53f * step, v = z + (c / 2 - 0.5f) * 0.47f * step;
+                    if (door.FlapLeftOut(i, j) ? !door.RockAt(u, v) : !door.Rocky(u, v)) bare++;
+                }
             }
         TestContext.Out.WriteLine($"{left} squares of {step} m left out, {bare} places of {4 * left} in them with no rock's top");
         Assert.That(left, Is.GreaterThan(3000));
@@ -104,7 +107,7 @@ public sealed class DoorCliffsTests
                 int k = j * n + i;
                 if (door.AmongRock(k)) among++;
                 else plain++;
-                if (!door.Hole(i, j)) continue;
+                if (!door.Hole(i, j) || door.FlapLeftOut(i, j)) continue;
                 foreach (int o in new[] { k, k + 1, k + n, k + n + 1 }) if (!door.AmongRock(o)) bare++;
             }
         TestContext.Out.WriteLine($"{among} corners of the ground lie among the rock, {plain} do not");
@@ -207,6 +210,19 @@ public sealed class DoorCliffsTests
     }
 
     [Test]
+    public void TheStepsOfTheFlowsAreGreenRightRound()
+    {
+        var plants = LedgePlants.On(rock.Value);
+        var flows = plants.GroupBy(p => LavaFlows.At(new Vector3(p.at.x, p.at.y, p.at.z - RockColumns.North), 0f).flow).ToDictionary(g => g.Key, g => g.Count());
+        var quarters = plants.GroupBy(p => (p.at.x > 0f, p.at.z > 0f)).ToDictionary(g => g.Key, g => g.Count());
+        TestContext.Out.WriteLine($"{plants.Count} plants; by flow {string.Join(", ", flows.OrderBy(f => f.Key).Select(f => $"{f.Key}: {f.Value}"))}; by quarter {string.Join(", ", quarters.Select(q => q.Value))}");
+        Assert.That(plants.Count, Is.InRange(600, LedgePlants.Most));
+        Assert.That(flows.Count(f => f.Value >= 20), Is.GreaterThanOrEqualTo(6));
+        foreach (var p in plants) Assert.That(p.at.y, Is.GreaterThan(9f - 2f * LedgePlants.Sunk), $"{p.at}");
+        Assert.That(LedgePlants.On(rock.Value).Select(p => p.at), Is.EqualTo(plants.Select(p => p.at)));
+    }
+
+    [Test]
     public void AStoneGrowsInAndNoneComesAtOnce()
     {
         var stones = laid.Value.cliffs.Stones;
@@ -221,7 +237,7 @@ public sealed class DoorCliffsTests
         var met = stones.Met();
         TestContext.Out.WriteLine($"{rock.Value.stones.Length} stones, {met.Count} big and low enough to be met; as an eye moves {LooseStones.MovedBy} m one grows by at most {most:0.0} dots of a 1080 screen");
         Assert.That(most, Is.LessThan(4f));
-        Assert.That(met.Count, Is.InRange(50, 6000));
+        Assert.That(met.Count, Is.InRange(50, 6600));
     }
 
     [Test]

@@ -93,9 +93,11 @@ public sealed partial class PlantStand
         m.SetVertices(s.verts);
         m.SetNormals(s.normals);
         m.SetColors(s.colors.ConvertAll(c => new Color(c.r, c.g, c.b, Mathf.Min(c.a, Glossiest))));
-        m.SetUVs(2, s.Unders().ConvertAll(c => (Vector4)c));
+        m.SetUVs(2, s.Second());
         m.SetUVs(3, s.sway);
-        m.SetTriangles(s.tris, 0);
+        if (s.Cut) m.subMeshCount = 2;
+        m.SetTriangles(s.tris, 0, s.CutFrom, 0);
+        if (s.Cut) m.SetTriangles(s.tris, s.CutFrom, s.tris.Count - s.CutFrom, 1);
         m.RecalculateBounds();
         return m;
     }
@@ -178,9 +180,8 @@ public sealed partial class PlantStand
         block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = !shades[slot] || Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        var mesh = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour) ? gloryClosed : meshes[slot];
-        DrawsTold.Tell("plants", rp, mesh, 0, list.Count);
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        bool closed = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour);
+        CutLeavesStood.Draw("plants", rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : shapes[slot], list.Count);
     }
 
     public void Release()

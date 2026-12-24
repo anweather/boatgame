@@ -27,6 +27,8 @@ float2 Wake(float2 xz, out float foam)
     return float2(dx, dz) / (2.0 * _WakeTexel.y) * edge;
 }
 
+static const float MetWithin = 0.25;
+
 float2 MirroredAt(float4 clip, bool flip)
 {
     float2 at = clip.xy / clip.w * 0.5 + 0.5;
@@ -67,9 +69,12 @@ half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
         if (solid < abs(deep + mid * deepOn)) far = mid;
         else near = mid;
     }
+    float3 end = from + ray * far;
     float2 at = MirroredAt(clip + far * clipOn, flip);
     float2 edge = min(at, 1.0 - at);
-    return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, saturate(min(edge.x, edge.y) * 10.0));
+    float past = LinearEyeDepth(end, GetWorldToViewMatrix()) - LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, at, 0).r, _ZBufferParams);
+    float met = 1.0 - smoothstep(MetWithin, MetWithin * 3.0, past / (1.0 + 0.1 * far));
+    return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, saturate(min(edge.x, edge.y) * 10.0) * met);
 }
 
 bool ScreenFlipped(float3 from, float2 screen)

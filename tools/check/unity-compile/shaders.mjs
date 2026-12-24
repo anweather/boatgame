@@ -1,9 +1,10 @@
-// The shader half of unity-compile --shaders: every pass of every shader and compute shader of the game, in each keyword set the game can turn on, compiled for D3D11 and through SPIR-V for Metal against URP's and Unity's own libraries, each with the seconds it took. On Windows a third time by the older compiler Unity itself uses there, which can take minutes where the newer one takes seconds.
+// The shader half of unity-compile --shaders: every pass of every shader and compute shader of the game, in each keyword set the game can turn on, compiled for D3D11 and through SPIR-V for Metal against URP's and Unity's own libraries, each with the seconds it took. The older compiler Unity itself uses (older.mjs) is asked too, with Windows' words and with the Mac's, for it stands before Metal as well: on Windows each time, elsewhere when asked for; it can take minutes where the newer one takes seconds, and refuses what the newer one lets by.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { partOf } from './editor.mjs';
 import { opened } from './host.mjs';
+import { olderCompiler, olderUnderWine } from './older.mjs';
 
 const slashed = (f) => f.split(path.sep).join('/');
 const hashOf = (...parts) => { const h = createHash('sha1'); for (const p of parts) h.update(p).update('\0'); return h.digest('hex'); };
@@ -16,14 +17,10 @@ export const machines = [
 ];
 
 export const slowest = 60, givenUp = 600;
-const olderMachine = { ...machines[0], id: "D3D11, Unity's older compiler", older: true };
+export const olderMachines = machines.map((m) => ({ ...m, id: `${m.id}, Unity's older compiler`, older: true }));
+export const machinesAsked = (older, olderOnly) => [...(olderOnly ? [] : machines), ...(older ? olderMachines : [])];
 
 export const olderModel = (profile, target) => `${profile.slice(0, 2)}_${target >= 45 ? '5_0' : '4_0'}`;
-
-export function olderCompiler(data, platform = process.platform, env = process.env) {
-  if (platform !== 'win32') return null;
-  return partOf(data, 'd3dcompiler_47.dll') ?? [path.join(env.SystemRoot ?? 'C:\\Windows', 'System32', 'd3dcompiler_47.dll')].find((f) => existsSync(f)) ?? null;
-}
 
 export function blanked(text) {
   return text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"[^"\n]*"/g, (m) => (m[0] === '"' ? m : m.replace(/[^\n]/g, ' ')));
@@ -205,7 +202,7 @@ function reached(blocks, file, place, reads) {
 
 const targetOf = (pragmas, on) => Math.max(on.has('INSTANCING_ON') || on.has('PROCEDURAL_INSTANCING_ON') ? 35 : 25, ...pragmas.filter((p) => p.words[0] === 'target' && p.words.slice(2).every((w) => on.has(w))).map((p) => Math.round(Number(p.words[1]) * 10)));
 
-function worldOf(unity, files) {
+export function worldOf(unity, files) {
   const text = (f) => readFileSync(path.join(unity, f), 'utf8'), assets = files.filter((f) => /\.(mat|unity|prefab)$/.test(f)), scripts = files.filter((f) => f.endsWith('.cs') && !/\/Tests\//.test(f));
   const texts = [...assets, ...scripts].map((f) => ({ file: f, text: text(f) })), fogModes = new Set();
   for (const t of texts) {
@@ -264,13 +261,18 @@ export function slowestOf(times, most = 10) {
   return [...times].sort((a, b) => b.seconds - a.seconds || a.what.localeCompare(b.what)).slice(0, most).map((t) => `${t.seconds.toFixed(1).padStart(7)} s  ${t.what}`);
 }
 
-export async function compileShaders({ unity, root, data, cache, packages, version, files, only = null, most }) {
+export function narrowed(variants, { entry = null, words = null }) {
+  return variants.filter((v) => (!entry || v.entry === entry) && (words === null || [...words].sort().join(' ') === v.on.join(' ')));
+}
+
+export async function compileShaders({ unity, root, data, cache, packages, version, files, only = null, most, olderOnly = false, entry = null, words = null }) {
   const compiler = partOf(data, { win32: 'dxcompiler.dll', darwin: 'libdxcompiler.dylib' }[process.platform] ?? 'libdxcompiler.so');
   if (!compiler) throw new Error(`no shader compiler of Microsoft's under ${data}`);
   const list = path.join(cache, 'packages.json'), folder = path.join(cache, 'shaders'), byName = new Map(packages.map((p) => [p.name, p.folder]));
   mkdirSync(path.join(folder, 'whole'), { recursive: true });
   writeFileSync(list, JSON.stringify(Object.fromEntries(packages.map((p) => [p.name, slashed(p.folder)]))));
-  const older = olderCompiler(data), asked = older ? [...machines, olderMachine] : machines;
+  const byWine = olderOnly ? olderUnderWine(cache) : null, older = byWine?.dll ?? olderCompiler(data), asked = machinesAsked(older, olderOnly);
+  if (olderOnly && !older) throw new Error('no older compiler of Microsoft\'s here');
   const place = placer(unity, byName, root), world = worldOf(unity, files), reads = new Map();
   const shaders = files.filter((f) => /\.(shader|compute)$/.test(f) && f.startsWith('Assets/')).map((f) => `unity/${f}`).filter((f) => !only || only.some((o) => f.includes(o)));
   const tool = hashOf(readFileSync(import.meta.filename), readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), unityNumber = version.replace(/[a-z].*/, '').split('.').map(Number);
@@ -280,14 +282,17 @@ export async function compileShaders({ unity, root, data, cache, packages, versi
     const where = `${variant.pass}, ${variant.entry}, ${machine.id}${variant.on.length ? `, ${variant.on.join(' ')}` : ''}`;
     errors.forEach((e) => say(errorOf(e, root, variant, file), where));
     counted.times.push({ seconds, what: `${path.basename(file)}: ${where}` });
-    if (seconds > slowest) say(`${file}:${variant.line}: ${variant.entry} takes over ${slowest} s to compile`, `${where}, ${seconds >= givenUp ? `given up after ${givenUp}` : seconds} s`);
+    if (seconds > (byWine && seconds < givenUp ? givenUp : slowest)) say(`${file}:${variant.line}: ${variant.entry} takes over ${slowest} s to compile`, `${where}, ${seconds >= givenUp ? `given up after ${givenUp}` : seconds} s`);
   };
   for (const file of shaders) for (const machine of asked) {
     let read;
-    try { read = variantsOf(file, readFileSync(path.join(root, file), 'utf8'), { place, world, most, macros: machine.macros }); } catch (e) { say(`${file}${e.message}`, 'every variant'); break; }
-    if (machine === machines[0]) counted.passes += read.programs.length;
+    try { read = variantsOf(file, readFileSync(path.join(root, file), 'utf8'), { place, world, most: words ? Infinity : most, macros: machine.macros }); } catch (e) { say(`${file}${e.message}`, 'every variant'); break; }
+    read.variants = narrowed(read.variants, { entry, words });
+    if (machine === asked[0]) counted.passes += read.programs.filter((p) => read.variants.some((v) => v.program === p)).length;
     for (const program of read.programs) {
-      const mine = read.variants.filter((v) => v.program === program), inputs = reached(program.blocks, file, place, reads);
+      const mine = read.variants.filter((v) => v.program === program);
+      if (!mine.length) continue;
+      const inputs = reached(program.blocks, file, place, reads);
       const key = hashOf(tool, machine.id, file, JSON.stringify(mine.map((v) => [v.entry, v.profile, v.defines, v.declared, v.dynamic])), ...program.blocks.map((b) => `${b.line} ${b.text}`), ...inputs.flatMap((f) => [f, reads.get(f)]));
       const kept = path.join(folder, 'whole', key);
       counted.variants += mine.length;
@@ -301,7 +306,7 @@ export async function compileShaders({ unity, root, data, cache, packages, versi
     }
   }
   if (waiting.length) {
-    const host = opened('Shaders', data, cache, [compiler, list, slashed(unity), folder, hashOf(readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), older ? slashed(older) : '', String(givenUp)]);
+    const host = opened('Shaders', data, cache, [compiler, list, slashed(unity), folder, hashOf(readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), older ? slashed(older) : '', String(givenUp), ...(byWine ? [byWine.wine, byWine.asker, byWine.prefix] : [])]);
     waiting.sort((a, b) => b.weight - a.weight);
     await Promise.all(waiting.map(async ({ file, machine, program, mine, key, kept }) => {
       const source = textOf(program, file, mine[0].dynamic, mine[0].declared);
@@ -312,7 +317,7 @@ export async function compileShaders({ unity, root, data, cache, packages, versi
         heard(file, machine, v, a.errors, a.seconds);
         return [i, a.errors, a.seconds];
       }));
-      writeFileSync(kept, JSON.stringify(answers));
+      if (!answers.some(([, errors]) => errors.some((e) => e.includes('the shader compiler stopped')))) writeFileSync(kept, JSON.stringify(answers));
     }));
     await host.close();
   }

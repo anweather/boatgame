@@ -1,4 +1,7 @@
 // The surf's wash count (B179): each wash up the beach has its own number, from the shared clock, so its ragged front is the same on every machine and no two in a row alike.
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 
 public class SurfWashTests
@@ -24,5 +27,15 @@ public class SurfWashTests
             Assert.That(n, Is.InRange(0.0, Surf.WashesKept - 1.0));
             Assert.AreEqual(n, (double)(float)n);
         }
+    }
+
+    [Test]
+    public void TheWashEndsInNoStepTowardTheSeaAndTheShaderSaysTheSame()
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (!Directory.Exists(Path.Combine(folder, "unity/Assets"))) folder = Path.GetDirectoryName(folder);
+        float Falls(string file) => float.Parse(Regex.Match(File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/Sea", file)), @"SheetFalls = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
+        Assert.AreEqual(Falls("Surf.cs"), Falls("Shaders/SeaWaves.hlsl"));
+        Assert.Less(Falls("Surf.cs"), 0.4f, "a steeper end hides the water behind it from the beach, a dark line across the glow at night");
     }
 }

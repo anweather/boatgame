@@ -151,6 +151,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             if (g.turfBlock != null) shown.turf.SetPropertyBlock(g.turfBlock);
             shown.turf.enabled = false;
             shown.turf.forceRenderingOff = !island.shown;
+            if (from.key.level >= CliffKey.Near) UnderfootStep.Ground(island, shown.turf);
         }
         return shown;
     }
@@ -312,7 +313,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.stonesFrom = from;
             g.rock.Stones.Seen(from, place, g.stonesSeen);
         }
-        var parameters = new RenderParams(g.stoneLook) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(eye.transform.position, Vector3.one * (4f * DoorRock.StonesShown)) };
+        var parameters = new RenderParams(g.stoneLook) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(eye.transform.position, Vector3.one * (16f * DoorRock.StonesShown)) };
         for (int k = 0; k < g.stones.Length; k++)
             for (int first = 0; first < g.stonesSeen[k].Count; first += StonesADraw)
             {
@@ -355,7 +356,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         island.colliders.Add(shown.solid);
     }
 
-    static Mesh StoneShape(int shape)
+    internal static Mesh StoneShape(int shape)
     {
         if (stoneShapes == null || stoneShapes[0] == null)
         {

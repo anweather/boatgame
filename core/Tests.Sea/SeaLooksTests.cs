@@ -11,7 +11,7 @@ public class SeaLooksTests
     {
         foreach (string look in SeaLooks.NeedSingleLooks) Assert.That(SeaLooks.For(look, false, false, false), Is.EqualTo(SeaLooks.All), look);
         Assert.That(SeaLooks.For(SeaLooks.None, false, false, false), Is.EqualTo(SeaLooks.None));
-        Assert.That(new[] { SeaLooks.None, SeaLooks.All }.Concat(SeaLooks.NeedSingleLooks), Is.EquivalentTo(SeaLooks.Every.Where(k => k != SeaLooks.AllStars && k != SeaLooks.AllLow).Append(SeaLooks.None)));
+        Assert.That(new[] { SeaLooks.None, SeaLooks.All }.Concat(SeaLooks.NeedSingleLooks), Is.EquivalentTo(SeaLooks.Every.Where(k => k != SeaLooks.AllStars && k != SeaLooks.AllLow && k != SeaLooks.AllStarsLamp).Append(SeaLooks.None)));
         Assert.That(SeaLooks.NeedSingleLooks, Does.Not.Contain(SeaLooks.AllStars));
     }
 
@@ -59,6 +59,7 @@ public class SeaLooksTests
     {
         foreach (string asked in SeaLooks.Every.Append(SeaLooks.None)) Assert.That(SeaLooks.For(asked, false, true, manyStars: true, low: true), Is.EqualTo(SeaLooks.AllLow));
         Assert.That(SeaLooks.For(SeaLooks.None, false, false, low: true), Is.EqualTo(SeaLooks.None));
+        Assert.That(SeaLooks.For(SeaLooks.All, false, true, manyStars: true, lamp: true, low: true), Is.EqualTo(SeaLooks.AllStarsLamp), "the lamp's light lies in the water at low detail too");
     }
 
     [Test]

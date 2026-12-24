@@ -13,7 +13,7 @@ public static class KitWetLooks
     };
 
     static readonly Dictionary<string, WetStuff> byLook = Told(
-        (WetStuff.Dry, new[] { CityLooks.Opening, CityLooks.Window, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.Ember, CityLooks.Lining, CityLooks.Smoked, CityLooks.EarthFloor, CityLooks.Soot, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.LampFlame, CityLooks.FireLight, CityLooks.WarmPane, CityLooks.OilPane, CityLooks.MilkPool, CityLooks.FreshWater, CityLooks.Tidepool, CityLooks.Missing }),
+        (WetStuff.Dry, new[] { CityLooks.Opening, CityLooks.Window, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.Ember, CityLooks.HomeFire, CityLooks.Lining, CityLooks.Smoked, CityLooks.EarthFloor, CityLooks.Soot, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.LampFlame, CityLooks.FireLight, CityLooks.WarmPane, CityLooks.OilPane, CityLooks.MilkPool, CityLooks.FreshWater, CityLooks.Tidepool, CityLooks.Missing }),
         (WetStuff.CapSkin, new[] { CityLooks.CapSkin, CityLooks.CapCrown, CityLooks.CapRim, CityLooks.CapBrown }),
         (WetStuff.CapFlesh, new[] { CityLooks.CapGill, CityLooks.CapFoot }),
         (WetStuff.Plaster, new[] { CityLooks.Limewash, CityLooks.OldLimewash, CityLooks.Cob }),

@@ -62,8 +62,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `CliffStones` (an island's stones sunk till their middle stands between the corners that touch), `SkinBed` (the first top under a place).
   **Gotchas:** `BrokenCliffs.At` is the rock before anything fell: ask `Top`, `Hold(cell).Stands` or the skin. A way or site over a hollow is
   propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
-  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
-  plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. `NoHeap` is a mark, not a height: never blend it (`LaidBetween`).
+  Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (two headlands
+  and seed 1 plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
@@ -74,8 +75,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   so that any step gives the same falls; a new kind of fall must keep that (`FreshScarTests.TheSameHoweverTheClockIsStepped`). Played by `../Meteor/ScarsInPlay`.
   A change to `FreshScars` moves the Door's too: make `rock.bin` again.
 - **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
-  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
-  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
+  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt in lava flows, `LavaFlows` (which flow a
+  place lies in, how far up it, how far it has weathered back), their columns `RockColumns` (the arch's legs, each flow's bays, the mass's sheaves),
+  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again. `LedgePlants.On(DoorRock)`: what grows on its steps.
+  What moves before it (`CliffBirds`, `BlownFalls`, drawn by `../Land/Raising/CliffAirStep`) and the bed the surf reads at its foot (`RockShoals`) are made from `rock.bin` as it is.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".
@@ -209,6 +212,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   on to the stream), `HomeGardens` (the taro, the tall breadfruit), `HomePlanted` (how much of each of the six places a spot is, what
   nothing is laid on, which palms stay, the far crowns), `PlantRulesHome`; worked out from the plan alone (`Ready`), so any thread or
   order gives the same. Tests `core/Tests.Landplan/HomeWalkTests`, `core/Tests.Integration.Islands/HomePlantedTests`.
+- **A big island held round the eye** (#1727; 400 m in radius or more, `PlantedIsland.bySquares`): `PlantSquares` (its plants a square by itself),
+  `NearSquares` (which squares are held, from where the eye is: made on workers, nearest first, given back past a farther line),
+  `PiecesBySquare` (its trunks by square), `MadeAhead` (the ground's squares made just before the frame takes them), `RareGrid` (a grid
+  nearly all one number, the broken cliffs'). Nothing per point or per plant may be kept for the whole of such an island without
+  counting it: 2 million points, 1.3 million plants. No lock where every point or plant asks (Unity's Mono: `MadeGround`'s was three
+  quarters of the plants' time). Measure under Mono: `core/Islands big-islands cost <key|broad|vastest> [seed] [held]`.
+  Tests `PlantSquaresTests`, `NearSquaresTests`, `MadeAheadTests`, `core/Tests.Integration.Islands/BigIslandTests`.
 - **An ordinary island planted** (#202): `PlantRules` (a list of `PlantRule` a kind, trees first), `IslandPlanting` (lays them),
   `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
   `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;

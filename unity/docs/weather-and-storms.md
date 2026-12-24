@@ -137,6 +137,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `showers` | 0.8 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
 | `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
 | `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
+| `shortNights` | 1 | how many times as fast the deep night goes as the deep day (`game-clock.md`); 1 just as fast | `-short-nights` (1.6 with no number) |
+| `moonStart` | 6.5 | days into the moon's month of eight at the world's first midnight (`MoonStart`); 0 a full moon, 4 none; a save from before has 0 | `-moon-start` |
 | `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
 | `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
@@ -289,8 +291,8 @@ higher one, so no other setting moves).
   squall its shadow though a sea breeze blew before it, and the great storm hushes the breezes first (`RuiningStorm.Hushes`), in its eye too.
   A rogue wave's way is the open wind's (`StormRoguesComing`): a hill's lee does not turn a sea raised over tens of kilometres.
 - `Sea.WindAt` and `Sea.Gust` both carry it, so all that asks either has the same answer, and nothing multiplies the one by the other; the shaders by `SeaLee.hlsl`,
-  the same sums, whose numbers `core/Tests.Sky/WindShadowTests.cs` holds to the C#. The sea, its foam and the wet sand have it compiled in
-  only with the switch (`SEA_LEE`); the grass, the trees and the wake ask its number once a vertex.
+  the same sums, whose numbers `core/Tests.Sky/WindShadowTests.cs` holds to the C#. It is in the sea, its foam and the wet sand for everybody (D66)
+  and asked by its number (no hills: every sum gives 1 at once), as the grass, the trees and the wake ask it.
 - The waves the wind raises lie down to 0.35 as high in it (`SeaWaves.windShadow`), the surface, the hulls, the foam
   and the crests that come aboard alike; the far swell has its own lee (`SwellBend`).
 - `core/Experiments/E1183`, `docs/research/experiments/1183-lee-of-a-high-island/`.

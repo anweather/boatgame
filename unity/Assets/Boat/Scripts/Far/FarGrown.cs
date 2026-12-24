@@ -22,8 +22,8 @@ public static class FarGrown
     public static ForestFar.Shape From(ForestFar.Shape old, ForestFar.Shape to, float half, float dryFrom)
     {
         int n = to.n;
-        var was = new Vector4[n * n];
-        var wasNormals = new Vector3[n * n];
+        var was = new Vector4[to.verts.Length];
+        var wasNormals = new Vector3[to.verts.Length];
         for (int k = 0; k < was.Length; k++)
         {
             var v = to.verts[k];
@@ -45,7 +45,8 @@ public static class FarGrown
                 tris.Add(a); tris.Add(c); tris.Add(b);
                 tris.Add(b); tris.Add(c); tris.Add(e);
             }
-        return new ForestFar.Shape { n = n, step = to.step, verts = to.verts, normals = to.normals, colors = to.colors, tris = tris.ToArray(), highest = Mathf.Max(to.highest, old.highest), smoke = to.smoke, birds = to.birds, was = was, wasNormals = wasNormals };
+        if (to.things != null) tris.AddRange(to.things);
+        return new ForestFar.Shape { n = n, step = to.step, verts = to.verts, normals = to.normals, colors = to.colors, things = to.things, tris = tris.ToArray(), highest = Mathf.Max(to.highest, old.highest), smoke = to.smoke, birds = to.birds, was = was, wasNormals = wasNormals };
     }
 
     public static ForestFar.Shape At(ForestFar.Shape changing, float grown)

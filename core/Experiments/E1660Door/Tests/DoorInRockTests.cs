@@ -180,10 +180,12 @@ public class DoorInRockTests
     {
         var (at, tris) = Sheet(60, 1f, (x, z) => 20f + 3f * Shaping.Noise(x / 9f, z / 9f, 5));
         var sheet = new[] { new DoorPiece { at = at, tris = tris, look = Enumerable.Repeat((byte)65, tris.Length / 3).ToArray() } };
-        var light = new DoorLight(sheet, sheet, _ => { });
+        var light = new DoorLight(sheet, sheet, sheet, _ => { });
         var stone = DoorStones.Of(5, 3f);
         stone.at = new Vector3(10f, 25f, 12f);
-        var read = DoorRock.Of(light.Packed(field.Value.big, new[] { stone }));
+        var read = DoorRock.Of(light.Packed(field.Value.big, new[] { stone }, new[] { new FreshScar(7, new Vector3(1f, 25f, 2f), new Vector3(3f, 0f, 4f), new Vector3(0f, 0f, 1f), 20f, 18f, 4f) }));
+        Assert.That(read.scars, Has.Count.EqualTo(1));
+        Assert.That((read.scars[0].key, read.scars[0].foot, read.scars[0].deep), Is.EqualTo((7, new Vector3(3f, 0f, 4f), 4f)));
         Assert.That(read.cubes.Sum(c => c.levels[0].Faces), Is.EqualTo(light.levels[0].look.Length).Within(1).Percent);
         foreach (var c in read.cubes)
             foreach (var p in c.levels[0].at) Assert.That(light.levels[0].at.Min(q => (p - q).magnitude), Is.LessThan(0.02f));

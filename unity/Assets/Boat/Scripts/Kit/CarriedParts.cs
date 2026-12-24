@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The carried things as building-kit parts (B237, D18), each in its own frame with its length along +z and its middle at the origin: a bundle of flax as leaves tied twice, a lump of resin as two lumps run together, a rolled sail as cloth with rope turns round it, and the castaway's strip of sailcloth on its spar. Drawn by the land itself (PartsDrawn, R41; through the boats before); a timber log is the wreck's hewn log (WreckParts.Log). With them what a crew earns and buys (#1560, #1564): a coconut, a fish, and what the raft's next steps are carried to her as, the poles of the rack, the shelter rolled in its thatch, the woven mat rolled.
+// The carried things as building-kit parts (B237, D18), each in its own frame with its length along +z and its middle at the origin: a bundle of flax as leaves tied twice, a lump of resin as two lumps run together, a rolled sail as cloth with rope turns round it (and shorter and thinner a length of cloth, a third of a sail), and the castaway's strip of sailcloth on its spar. Drawn by the land itself (PartsDrawn, R41; through the boats before); a timber log is the wreck's hewn log (WreckParts.Log). With them what a crew earns and buys (#1560, #1564): a coconut, a fish, and what the raft's next steps are carried to her as, the poles of the rack, the shelter rolled in its thatch, the woven mat rolled.
 public static class CarriedParts
 {
-    public const int FlaxAcross = 3, FlaxUp = 3, FlaxTies = 2, RollTies = 3;
-    public const float FlaxTieAt = 0.3f, RollTiesSpan = 0.8f;
+    public const int FlaxAcross = 3, FlaxUp = 3, FlaxTies = 2, RollTies = 3, ClothsASail = 3;
+    public const float FlaxTieAt = 0.3f, RollTiesSpan = 0.8f, ClothLong = 0.62f, ClothThick = 0.13f;
     public const float NutSize = 0.2f, BundleLong = 1.15f, BundleThick = 0.27f, MatLong = 0.92f, MatThick = 0.15f;
     const int Seed = 1237;
 
@@ -46,6 +46,20 @@ public static class CarriedParts
         };
         for (int i = 0; i < RollTies - 1; i++)
             BuiltParts.Turns(list, new Vector3(wide * 0.5f * (i - 0.5f), 0f, 0f), Quaternion.Euler(0f, 90f, 0f), high * 0.98f, 2);
+        return list;
+    }
+
+    public const float ParcelWide = 0.36f, ParcelHigh = 0.2f, ParcelDeep = 0.26f, ParcelMass = 5f;
+
+    public static List<BuiltParts.Part> Parcel()
+    {
+        var list = new List<BuiltParts.Part>
+        {
+            P(BuiltParts.Kind.FurledSail, KitLook.Mat, BuiltParts.Shape.Hewn, Vector3.zero, new Vector3(ParcelWide, ParcelHigh, ParcelDeep), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Rope, BuiltParts.Shape.Box, Vector3.zero, new Vector3(0.022f, ParcelHigh * 1.05f, ParcelDeep * 1.04f), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Rope, BuiltParts.Shape.Box, Vector3.zero, new Vector3(ParcelWide * 1.04f, ParcelHigh * 1.05f, 0.022f), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Rope, BuiltParts.Shape.Hewn, new Vector3(0f, ParcelHigh * 0.55f, 0f), new Vector3(0.07f, 0.035f, 0.05f), Quaternion.Euler(0f, 35f, 0f)),
+        };
         return list;
     }
 

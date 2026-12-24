@@ -9,15 +9,27 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
 
     public readonly IslandShape shape;
     public readonly float reach, cell;
-    readonly Dictionary<long, float[]> tiles = new();
-    readonly Dictionary<long, byte[]> grounds = new();
-    readonly Dictionary<long, float[]> sands = new();
+    readonly TileMade[] tiles;
+    readonly int wide;
+    int tilesMade;
+
+    sealed class TileMade
+    {
+        public float[] heights, corals, rocks, inlands, sands;
+        public byte[] grounds;
+    }
+
+    static readonly float[] none = new float[Tile * Tile];
+
+    static float[] Kept(float[] all) => System.Array.TrueForAll(all, f => f == 0f) ? none : all;
 
     public MadeGround(IslandShape shape, float half, float cell)
     {
         this.shape = shape;
         reach = half;
         this.cell = cell;
+        wide = (Mathf.CeilToInt(2f * half / cell) + 2) / Tile + 2;
+        tiles = new TileMade[wide * wide];
     }
 
     public void Warm() => Warm(Mathf.CeilToInt(2f * reach / cell) + 2);
@@ -29,13 +41,7 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
             for (int ti = 0; ti < tiles; ti++) TileAt(ti, tj);
     }
 
-    public int TilesMade
-    {
-        get
-        {
-            lock (tiles) return tiles.Count;
-        }
-    }
+    public int TilesMade => System.Threading.Volatile.Read(ref tilesMade);
 
     public float Peak => Mathf.Max(shape.recipe.peak, 1f);
 
@@ -53,7 +59,44 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         return Color.Lerp(look, MadeLooks.Toned(biome.dark.colour), Mathf.Max(foot, patch));
     }
 
+    public const float HillsideReach = 6f, HillsideFrom = 0.28f, HillsideWhole = 0.62f, HillsideNarrows = 0.5f, HillsideWear = 0.2f, BendMoves = 0.4f;
+
+    public float Hillside(Vector2 p)
+    {
+        float most = 0f;
+        for (int k = 0; k < 4; k++)
+        {
+            float turn = k * Mathf.PI * 0.25f;
+            var side = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * HillsideReach;
+            most = Mathf.Max(most, Mathf.Abs(shape.Height(p + side) - shape.Height(p - side)) / (2f * HillsideReach));
+        }
+        return most;
+    }
+
+    IReadOnlyList<WornPath> worn;
+    int wornOf;
+
     public IReadOnlyList<WornPath> WornPaths(int seed)
+    {
+        lock (stones)
+        {
+            if (worn != null && wornOf == seed) return worn;
+            wornOf = seed;
+            return worn = PathsWorn(seed);
+        }
+    }
+
+    void Hillsides(WornPath path)
+    {
+        for (int k = 0; k < path.line.Count; k++)
+        {
+            float on = PlantFields.Step(HillsideFrom, HillsideWhole, Hillside(path.line[k]));
+            path.halfWide[k] *= Mathf.Lerp(1f, HillsideNarrows, on);
+            path.wearAt.Add(Mathf.Lerp(path.wear, HillsideWear, on));
+        }
+    }
+
+    List<WornPath> PathsWorn(int seed)
     {
         var paths = new List<WornPath>();
         int n = 0;
@@ -66,7 +109,10 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
             var middle = line[line.Count / 2];
             var under = UnderAt(middle, out float sand);
             var ground = sand > 0.5f ? PathGround.Sand : under == MadeLook.High || under == MadeLook.Cliff ? PathGround.Rock : PathGround.Lawn;
-            paths.Add(WornPath.Along(line, Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n));
+            var path = WornPath.Along(IslandPlantsHanded.Rounded(line, BendMoves), Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n);
+            path.steps = true;
+            Hillsides(path);
+            paths.Add(path);
         }
         return paths;
     }
@@ -124,28 +170,21 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
 
     public MadeLook GroundAt(Vector2 local)
     {
-        if (!PointAt(local, out long key, out int at)) return LookOf(shape.GroundAt(local));
-        byte[] kinds;
-        lock (tiles) kinds = grounds[key];
-        return LookOf((IslandGround)kinds[at]);
+        if (!PointAt(local, out var tile, out int at)) return LookOf(shape.GroundAt(local));
+        return LookOf((IslandGround)tile.grounds[at]);
     }
 
     public MadeLook UnderAt(Vector2 local, out float sand)
     {
-        if (!PointAt(local, out long key, out int at))
+        if (!PointAt(local, out var tile, out int at))
         {
             var g = shape.GroundAt(local, cell);
             float h = shape.Height(local);
             var under = shape.Under(local, h, 0f, shape.BeachAt(local), g, out sand);
             return LookOf(under);
         }
-        byte[] kinds;
-        lock (tiles)
-        {
-            kinds = grounds[key];
-            sand = sands[key][at];
-        }
-        return LookOf((IslandGround)kinds[Tile * Tile + at]);
+        sand = tile.sands[at];
+        return LookOf((IslandGround)tile.grounds[Tile * Tile + at]);
     }
 
     public Vector3 WayAt(Vector2 local)
@@ -185,16 +224,15 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         return false;
     }
 
-    bool PointAt(Vector2 local, out long key, out int at)
+    bool PointAt(Vector2 local, out TileMade tile, out int at)
     {
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
         int i = Mathf.RoundToInt(fx), j = Mathf.RoundToInt(fy);
-        key = 0;
+        tile = null;
         at = 0;
         if (i < 0 || j < 0 || Mathf.Abs(local.x) >= reach || Mathf.Abs(local.y) >= reach) return false;
         int ti = i / Tile, tj = j / Tile;
-        TileAt(ti, tj);
-        key = ((long)ti << 32) | (uint)tj;
+        tile = TileAt(ti, tj);
         at = (j - tj * Tile) * Tile + (i - ti * Tile);
         return true;
     }
@@ -253,28 +291,25 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         var tb = TileAt(i + 1, j, out int kb);
         var tc = TileAt(i, j + 1, out int kc);
         var td = TileAt(i + 1, j + 1, out int kd);
-        float Mix(int n) => IslandPlan.Between(ta[ka + n], tb[kb + n], tc[kc + n], td[kd + n], u, v);
-        coral = Mix(1);
-        rock = Mix(2);
-        ashore = Mix(3);
-        return Mix(0);
+        coral = IslandPlan.Between(ta.corals[ka], tb.corals[kb], tc.corals[kc], td.corals[kd], u, v);
+        rock = IslandPlan.Between(ta.rocks[ka], tb.rocks[kb], tc.rocks[kc], td.rocks[kd], u, v);
+        ashore = IslandPlan.Between(ta.inlands[ka], tb.inlands[kb], tc.inlands[kc], td.inlands[kd], u, v);
+        return IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
     }
 
-    float[] TileAt(int i, int j, out int at)
+    TileMade TileAt(int i, int j, out int at)
     {
         int ti = i / Tile, tj = j / Tile;
-        at = ((j - tj * Tile) * Tile + (i - ti * Tile)) * 4;
+        at = (j - tj * Tile) * Tile + (i - ti * Tile);
         return TileAt(ti, tj);
     }
 
-    float[] TileAt(int ti, int tj)
+    TileMade TileAt(int ti, int tj)
     {
-        long key = ((long)ti << 32) | (uint)tj;
-        lock (tiles)
-            if (tiles.TryGetValue(key, out var known)) return known;
+        if (System.Threading.Volatile.Read(ref tiles[tj * wide + ti]) is { } known) return known;
         const int Wide = Tile + 2;
         var heights = new float[Wide * Wide];
-        var made = new float[Tile * Tile * 4];
+        var made = new TileMade { heights = new float[Tile * Tile], corals = new float[Tile * Tile], rocks = new float[Tile * Tile], inlands = new float[Tile * Tile] };
         var lakes = new bool[Tile * Tile];
         var beaches = new float[Tile * Tile];
         for (int y = -1; y <= Tile; y++)
@@ -287,18 +322,18 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
                     heights[(y + 1) * Wide + x + 1] = shape.beds.Drawn(p, shape.banks.Drawn(p, shape.Height(p), cell), cell, shape.banks.ByAWall(p, cell));
                     continue;
                 }
-                int k = (y * Tile + x) * 4;
+                int k = y * Tile + x;
                 float h = shape.Height(p, out float inland, out lakes[y * Tile + x]);
                 h = shape.beds.Drawn(p, shape.banks.Drawn(p, h, cell), cell, shape.banks.ByAWall(p, cell));
                 heights[(y + 1) * Wide + x + 1] = h;
-                made[k] = h;
-                made[k + 3] = inland;
-                made[k + 1] = inland < 0f ? shape.ReefAt(p, inland) : 0f;
+                made.heights[k] = h;
+                made.inlands[k] = inland;
+                made.corals[k] = inland < 0f ? shape.ReefAt(p, inland) : 0f;
                 bool rocky = inland > -10f && inland < 60f;
                 if (!rocky && !IslandShape.BeachIsRead(h, inland)) continue;
                 bool grownWins = shape.GrownWins(p);
                 float beach = beaches[y * Tile + x] = shape.BeachAt(p, grownWins);
-                if (rocky) made[k + 2] = shape.CliffAt(p, beach, grownWins) * (1f - IslandShape.Edge(20f, 60f, inland));
+                if (rocky) made.rocks[k] = shape.CliffAt(p, beach, grownWins) * (1f - IslandShape.Edge(20f, 60f, inland));
             }
         var kinds = new byte[Tile * Tile * 2];
         var sand = new float[Tile * Tile];
@@ -307,7 +342,7 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
             {
                 var p = new Vector2((ti * Tile + x) * cell - reach, (tj * Tile + y) * cell - reach);
                 int c = (y + 1) * Wide + x + 1;
-                float h = heights[c], inland = made[(y * Tile + x) * 4 + 3];
+                float h = heights[c], inland = made.inlands[y * Tile + x];
                 IslandGround g;
                 if (h < 0f && inland <= 0f && h > -BankToe && shape.banks.Count > 0 && BesideLand(heights, c, Wide)) g = IslandGround.Beach;
                 else if (h < 0f && inland <= 0f) g = shape.ReefAt(p, inland) > 0.5f ? IslandGround.Reef : h > -4f ? IslandGround.Shallows : IslandGround.Deep;
@@ -332,14 +367,10 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
                 }
                 kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], drawn, out sand[y * Tile + x]);
             }
-        lock (tiles)
-        {
-            if (tiles.TryGetValue(key, out var raced)) return raced;
-            tiles[key] = made;
-            grounds[key] = kinds;
-            sands[key] = sand;
-            return made;
-        }
+        (made.corals, made.rocks, made.sands, made.grounds) = (Kept(made.corals), Kept(made.rocks), Kept(sand), kinds);
+        if (System.Threading.Interlocked.CompareExchange(ref tiles[tj * wide + ti], made, null) is { } raced) return raced;
+        System.Threading.Interlocked.Increment(ref tilesMade);
+        return made;
     }
 }
 
@@ -356,6 +387,7 @@ public sealed class MadeIslands : IIslandSource
         public readonly Dictionary<int, IslandPlan> outlines = new();
         public readonly Dictionary<int, IslandPlan> coarse = new();
         public readonly Dictionary<int, PlacedIsland> placed = new();
+        public readonly Dictionary<int, LitHomes> lit = new();
     }
 
     public const int Workers = 1;
@@ -825,12 +857,12 @@ public sealed class MadeIslands : IIslandSource
 
     public const float Midday = 12f;
 
-    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people)
+    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people, Vector3[] lamps = null)
     {
         var signs = new List<LandSign>();
         LandSigns.Of(p, people, p.recipe.biome.smokes, Midday, 0f, 0f, signs);
         foreach (var s in signs)
-            if (s.kind == LandSignKind.Smoke) return new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes);
+            if (s.kind == LandSignKind.Smoke) return new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes, lamps);
         return default;
     }
 
@@ -844,7 +876,26 @@ public sealed class MadeIslands : IIslandSource
     {
         if (!IslandPlan.AsksWhoSmokes) return SmokeOf(p, LandPeople.None);
         bool city = w.sites.GrantOf(p) == SiteGrant.City;
-        return SmokeOf(p, PeopleOf(w, p, city || p.recipe.biome.smokes ? null : Settle(w, p, out _).sites));
+        if (city) return SmokeOf(p, LandPeople.City);
+        var (shape, sites) = Settle(w, p, out _);
+        return SmokeOf(p, PeopleOf(w, p, sites), Lit(w, p, shape, sites)?.lamps);
+    }
+
+    static LitHomes Lit(Laid w, PlacedIsland p, IslandShape shape, IslandSites sites)
+    {
+        lock (w.lit)
+            if (w.lit.TryGetValue(p.key, out var known)) return known;
+        var made = HomesLand.On ? LitHomes.Of(w.seed, p, w.sites, shape, sites) : null;
+        lock (w.lit) return w.lit[p.key] = made;
+    }
+
+    LitHomes HomesOf(Laid w, PlacedIsland o)
+    {
+        if (!HomesLand.On || w.sites.GrantOf(o) == SiteGrant.City) return null;
+        lock (w.lit)
+            if (w.lit.TryGetValue(o.key, out var known)) return known;
+        var (shape, sites) = Settle(w, o, out _);
+        return Lit(w, o, shape, sites);
     }
 
     static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
@@ -1019,14 +1070,6 @@ public sealed class MadeIslands : IIslandSource
         return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
-    bool HasHomes(Laid w, PlacedIsland o)
-    {
-        if (!HomesLand.On || w.sites.GrantOf(o) == SiteGrant.City) return w.sites.cityKeys.Contains(o.key);
-        foreach (var s in Settle(w, o, out _).sites.sites)
-            if (IslandHomes.KindOf(s) != null) return true;
-        return false;
-    }
-
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
@@ -1051,7 +1094,7 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
-            smoke = SmokeOf(p, PeopleOf(w, p, sites)),
+            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null),
             birdsWheel = r.biome.birdsWheel,
         };
         plan.GridPoints(out float step);
@@ -1067,7 +1110,11 @@ public sealed class MadeIslands : IIslandSource
         plan.made = ground;
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
-        if (TrailsToViews.On && growth != null) ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HasHomes(w, o));
+        if (TrailsToViews.On && growth != null)
+        {
+            ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HomesOf(w, o));
+            TrailFinds.Give(w.seed, p, w.sites, PlacedIn(w.seed), growth, plan);
+        }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)

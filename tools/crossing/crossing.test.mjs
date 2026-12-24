@@ -1,4 +1,4 @@
-// The plain files that run in the browser: each on the list turned and its numbers held against .NET's (a minute; left out, and said so, where there is no .NET 8); every plain file on one list; a number apart told from a number the same.
+// The plain files that run in the browser: each on the list turned and its numbers held against .NET's (three minutes; left out, and said so, where there is no .NET 8); every plain file on one list; a number apart told from a number the same.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

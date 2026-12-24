@@ -36,6 +36,7 @@ public sealed partial class CayStep : RaisingStep
         g.swings.localPosition = g.ragAt;
         Put("The rag", g.rag, true, g.swings).localPosition = -g.ragAt;
         Put("Somebody's camp", g.camp, false);
+        if (g.lampsStick != null) Put("The lamp's stick", g.lampsStick, false);
         Put("The shores", g.shore, false);
         Put("What the sea strewed", g.strewn, false);
         g.runs = Put("The crab", g.crab, false);

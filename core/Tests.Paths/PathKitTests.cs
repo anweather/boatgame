@@ -183,4 +183,19 @@ public class PathKitTests
         }
         Assert.Greater(outer, inner);
     }
+
+    [Test]
+    public void TheStonesOfEverySquareAreThePathsOwn()
+    {
+        var paths = new List<WornPath> { Bend(), Bend(1.6f, PathGround.Rock), WornPath.Trodden(new Vector2(150f, 125f), 6f, 1f, PathGround.Lawn, 5) };
+        var frame = new Vector2(120f, 110f);
+        float Ground(Vector2 p) => 2f + 0.3f * p.x + Mathf.Sin(p.y);
+        var whole = new HashSet<Vector3>(PathStones.Of(paths, Ground, frame).stones);
+        var by = new List<Vector3>();
+        for (int z = -4; z < 4; z++)
+            for (int x = -4; x < 4; x++) by.AddRange(PathStones.In(paths, Ground, frame, new Vector2(x, z) * 12f, 12f).stones);
+        Assert.Greater(by.Count, 60);
+        Assert.AreEqual(by.Count, new HashSet<Vector3>(by).Count, "no stone in two squares");
+        Assert.IsTrue(whole.SetEquals(by));
+    }
 }

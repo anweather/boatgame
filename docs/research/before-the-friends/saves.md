@@ -40,6 +40,8 @@ sees a slower start, no more).
 
 ## Not mended: what to tell a friend
 
+(Since then two copies are said and a load that fails ends: `whoever-is-there.md`.)
+
 - **Windows shutting down with the game open, or the game killed:** Windows may not let it finish. At most 8 minutes are lost, and the next
   start says *Boat stopped by itself last time*, which is not a crash then. Not tried: it needs Windows.
 - **Two copies of the game on one machine:** both keep into the same three places, and the next start takes the last one kept. Tell them to

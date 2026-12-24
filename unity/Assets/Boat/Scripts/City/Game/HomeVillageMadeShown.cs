@@ -15,7 +15,8 @@ public static class HomeVillageMadeShown
     {
         foreach (Transform child in village)
             if (child.name == "Hut") Bare(child);
-        HomeVillageLamps.Hang(root, shapes.lamps);
+        HomeVillageLamps.Hang(root, shapes.lamps).SeenAfar();
+        WindowLamps.Hang(root, shapes.lamps, Village.Instance != null ? Village.Instance.DockHead : Vector3.zero, false);
         SeatsLaid.Lay(typeof(HomeVillageMadeShown), shapes.rests, root.localToWorldMatrix);
         KitDrawn.Draw(root, "Homes made again", shapes.homes, false);
         KitDrawn.Draw(root, "Between the homes", shapes.between, false);
@@ -36,7 +37,7 @@ public static class HomeVillageMadeShown
         int from = shape.vertices.Count;
         shape.vertices.AddRange(skin.vertices);
         shape.normals.AddRange(skin.normals);
-        foreach (var v in skin.vertices) shape.uvs.Add(new Vector2(v.x + v.z, v.y));
+        for (int i = 0; i < skin.vertices.Count; i++) shape.uvs.Add(CutLeavesDrawn.Is(skin.look) ? skin.UvOf(i) : new Vector2(skin.vertices[i].x + skin.vertices[i].z, skin.vertices[i].y));
         foreach (int t in skin.triangles) shape.triangles.Add(from + t);
     }
 

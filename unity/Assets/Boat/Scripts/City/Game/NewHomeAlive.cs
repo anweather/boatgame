@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The village's twenty-four on their new island for one day (#1631, D8), from the clock and the deeds alone (VillageRising), so every machine shows the same: asleep in the sand under the sails until their home is whole and in it after; at the work by day, whatever is being raised: a log carried from the stack, the ground dug, the posts hauled up, three on the rafters and the rest below handing up thatch; the old by the fire with cord and basket, the children at the water and the hopping stones; when nothing is rising, each at their own trade; down to the water's edge to see the sun go in the arch; and all at one fire in the evening, the camp's until half of them have a roof and then the village's own (HomePosts' places round it). On the day they land they come up from the water one after another.
+// The village's twenty-four on their new island for one day (#1631, D8), from the clock and the deeds alone (VillageRising), so every machine shows the same: asleep in the sand under the sails until their home is whole and in it after; at the work by day, whatever is being raised: a log carried from the stack, the ground dug, the posts hauled up, three on the rafters and the rest below handing up thatch; the old by the fire with cord and basket, the children at the water and the hopping stones; when nothing is rising, each at what they have made there (NewHomePosts, NewHomeLife) or at their own trade; down to the water's edge to see the sun go in the arch; on the way home one of each household lights its lamp, one after another (NewHomeEvening); and all at one fire in the evening, the camp's until half of them have a roof and then the village's own (HomePosts' places round it). They walk round what stands and rather on the worn ways (NewHomeFeet). On the day they land they come up from the water one after another.
 public sealed class NewHomeAlive : LiveVillage
 {
-    public const float Ambles = 1.25f, Lifted = 0.03f, Settles = 1f, SongFrom = 19.9f, WaterTo = 18.1f, ComesApart = 3.5f, WallOff = 0.95f, Climbs = 0.55f, OverOpen = 110f, RoundBy = 24f;
+    public const float Ambles = 1.25f, Lifted = 0.03f, Settles = 1f, SongFrom = 19.9f, WaterTo = 18.1f, ComesApart = 3.5f, WallOff = 0.95f, Climbs = 0.55f, Lights = 5f, Apart = 0.42f, OverOpen = 110f, RoundBy = 24f;
     public const float FirstRest = 300f, StillArriving = 600f, UnderIt = 12f;
     public const int Half = 12;
 
     static readonly (float from, float to)[] blocks = { (7.3f, 9.5f), (9.55f, 12.3f), (13.7f, 15.1f), (15.15f, 16.5f) };
     static readonly int[] up = { HomeCast.Kas, HomeCast.Rar, HomeCast.Niloth };
-    static readonly int[] hands = { HomeCast.Moralik, HomeCast.Sukir, HomeCast.Zenogok, HomeCast.Viri, HomeCast.Nel, HomeCast.Sano, HomeCast.Nek, HomeCast.Kas, HomeCast.Rar, HomeCast.Niloth };
+    static readonly List<int> hands = new() { HomeCast.Moralik, HomeCast.Sukir, HomeCast.Zenogok, HomeCast.Viri, HomeCast.Nel, HomeCast.Sano, HomeCast.Nek, HomeCast.Kas, HomeCast.Rar, HomeCast.Niloth };
     static readonly float[] stands = { 24f, -28f, 158f, -156f, 52f, -58f, 180f, 128f, 4f, -126f };
 
     public readonly NewVillagePlan laid;
@@ -20,13 +20,32 @@ public sealed class NewHomeAlive : LiveVillage
     public readonly Landfall landfall;
     public readonly CameAshore came;
     readonly HomeVillagePlan plan;
+    readonly NewHomeFeet feet;
+    readonly NewHomeLife life_;
     readonly Vector2 centre;
     readonly Vector2? hops;
     readonly List<CampSleeper>[] mats;
 
+    readonly Lazy<Folk> folk;
+
+    public override Folk Folk => folk.Value;
+
+    public override int Number => NewHomeNumber;
+
+    public override bool SaysWhy => false;
+
+    public override void Tells(float seconds, ref CrewSeen seen)
+    {
+        var r = VillageRising.At(dawn + seconds, deeds, null, laid.places);
+        seen.ashore = r.PeopleAshore > 0;
+        seen.firstRoof = r.PeopleHoused > 0;
+        seen.lastRoof = r.EveryoneHoused;
+        seen.nothingLeft = life_.NothingLeft(r);
+    }
+
     public VillageRising At(float hour) => VillageRising.At(dawn + SecondsAt(hour), deeds, null, laid.places);
 
-    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null, IReadOnlyList<PersonFrame> singers = null)
+    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null, IReadOnlyList<PersonFrame> singers = null, int world = 1, int today = 0)
     {
         this.laid = laid;
         this.deeds = deeds;
@@ -34,6 +53,8 @@ public sealed class NewHomeAlive : LiveVillage
         this.centre = centre;
         this.secondsAnHour = secondsAnHour;
         plan = laid.village;
+        feet = NewHomeFeet.On(laid);
+        life_ = NewHomeLife.On(laid);
         hops = NewHomeStands.HopsAt(plan);
         middle = plan.site.middle + centre;
         hats = Array.ConvertAll(HomeCast.All, h => h.hat);
@@ -47,14 +68,24 @@ public sealed class NewHomeAlive : LiveVillage
             people.Add(new LivePerson { index = i, name = HomeCast.All[i].is_, row = cast[i], frame = frames[cast[i].model] });
         }
         this.came = came;
-        life = new VillageLife(NewHomeLaid.Seed * 7919 + 1631, people);
+        folk = new Lazy<Folk>(() => new Folk(TalkTowns.NewHome(laid, centre, world)));
+        day = today;
         if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), centre, Way, who => CarryPlan.Guest(who) ? GuestAt(who, false) : FlatOf(Fire(who, false, "hands in the lap").Approach), who => CarryPlan.Guest(who) ? singers?[who - CarryPlan.People] ?? people[HomeCast.Kas].frame : people[who].frame);
-        for (int i = 0; i < HomeCast.Count; i++)
-        {
-            var stays = new List<LiveStay>();
-            new Day(this, i, stays).Live();
-            life.Instead(people[i], stays);
-        }
+        for (int i = 0; i < HomeCast.Count; i++) new Living(this, i, people[i].stays).Live();
+        foreach (var (at, mast) in deeds.back) CarryItBack(people, at, mast);
+        NewHomeApart.Lay(people, SecondsAt(23.999f), p => feet.Free(p - centre), p => plan.Ground(p - centre) + Lifted, Lands);
+        life = new VillageLife(NewHomeLaid.Seed * 7919 + 1631, people);
+    }
+
+    static readonly int[] bearers = { HomeCast.Moralik, HomeCast.Kas };
+
+    void CarryItBack(List<LivePerson> people, double at, int mast)
+    {
+        float from = (float)(at - dawn);
+        if (from < SecondsAt(1f) || from > SecondsAt(22.6f)) return;
+        var sail = laid.camp.sails.Find(s => At(HourAt(from)).Under(s.huts[0]) == At(HourAt(from)).SailOf(mast));
+        if (sail == null) return;
+        for (int k = 0; k < bearers.Length; k++) new Living(this, bearers[k], people[bearers[k]].stays).Bears(from, sail, k == 0 ? -1f : 1f);
     }
 
     Vector2 FlatOf(Vector3 p) => new(p.x - centre.x, p.z - centre.y);
@@ -144,8 +175,8 @@ public sealed class NewHomeAlive : LiveVillage
             var h = HomePosts.Of(who, HomeWhen.Fire);
             var at = plan.site.At(h.u, h.v);
             var post = new LivePost { at = Put(at, plan.Ground(at) + h.up), heading = HomeVillageSite.Compass(h.turn + plan.site.Facing), seat = h.seat, steady = h.steady, posture = h.posture, acts = h.acts, place = "fire", circle = h.circle, speaks = !h.quiet, teller = h.teller, firstActWith = h.firstActWith };
-            if (!h.ring) return post;
-            var side = plan.site.middle + HomeVillageSite.Compass(plan.site.Facing + 118f + 17f * (who % 5)) * 3.5f;
+            if (!h.ring && who is not (HomeCast.Sugon or HomeCast.Vikir)) return post;
+            var side = plan.site.middle + HomeVillageSite.Compass(plan.site.Facing + 118f + 17f * (who == HomeCast.Sugon ? 5 : who == HomeCast.Vikir ? -1 : who % 5)) * 3.5f;
             return Post("fire", side, plan.site.middle, Posture.Floor, 0f, "clapping", "leaning back", "hands in the lap", "eating", "chin in hand");
         }
         var camp = laid.camp;
@@ -162,7 +193,7 @@ public sealed class NewHomeAlive : LiveVillage
             return post;
         }
         bool inner = n < 9;
-        float a = inner ? new[] { 28f, 50f, 72f, 128f, 152f, 208f, 232f, 288f, 312f }[n] : 20f + (n - 9) * 34.5f, r = inner ? 2.35f : 3.5f;
+        float a = inner ? new[] { 28f, 50f, 72f, 136f, 156f, 206f, 226f, 288f, 312f }[n] : 24f + (n - 9) * 34.5f, r = inner ? 2.35f : 3.5f;
         var at_ = camp.fire + HomeVillageSite.Compass(camp.facing + a) * (r + 0.25f * U(who, 1));
         return Post("fire", at_, camp.fire, n % 3 == 1 ? Posture.KneesUp : Posture.Floor, 0f, n % 3 == 1 ? "arms round the knees" : first, "leaning back", "hands in the lap", "eating", "clapping");
     }
@@ -173,7 +204,7 @@ public sealed class NewHomeAlive : LiveVillage
         var on = r.things.Find(t => t.Begun && !t.Whole);
         if (Child(who)) return Play(who, r);
         if (Old(who)) return Sits(who, r);
-        int k = Array.IndexOf(hands, who);
+        int k = hands.IndexOf(who);
         if (on == null || k < 0) return Trade(who, r);
         if (on.kind is RisingKind.Home or RisingKind.CanoeShed)
         {
@@ -201,10 +232,11 @@ public sealed class NewHomeAlive : LiveVillage
 
     LivePost Trade(int who, VillageRising r)
     {
-        LivePost ByShore(int n, Posture posture, float steady, params string[] acts)
+        LivePost ByShore(int n, Posture posture, float steady, params string[] acts) => Along(n, 0f, posture, steady, acts);
+        LivePost Along(int n, float on, Posture posture, float steady, params string[] acts)
         {
             var s = plan.shore[Mathf.Min(n, plan.shore.Count - 1)];
-            return Post("the shore", s.at + s.Across * (1.35f + 0.2f * U(who, 5)), s.at, posture, steady, acts);
+            return Post("the shore", s.at - s.Across * (1.15f + 0.2f * U(who, 5)) + s.Along * on, s.at + s.Along * on, posture, steady, acts);
         }
         var camp = laid.camp;
         switch (who)
@@ -218,8 +250,8 @@ public sealed class NewHomeAlive : LiveVillage
             case HomeCast.Nel when r.Housed(HomeVillageData.Kept):
                 var kept = plan.huts[HomeVillageData.Kept];
                 return Post("the taro", kept.at - kept.Front * (kept.deep * 0.5f + 3.6f), kept.at, Posture.Squat, 0.8f, "digging", "hands on the knees");
-            case HomeCast.Sukir: return ByShore(0, Posture.Own, 0.85f, "scraping a hull");
-            case HomeCast.Loth: return ByShore(0, Posture.Stand, 0.4f, "hands on the hips", "pointing the way", "listening");
+            case HomeCast.Sukir: return Along(0, -0.7f, Posture.Own, 0.85f, "scraping a hull");
+            case HomeCast.Loth: return Along(0, 0.8f, Posture.Stand, 0.4f, "hands on the hips", "pointing the way", "listening");
             case HomeCast.Moralik: return ByShore(1, Posture.Own, 0.7f, "hauling");
             case HomeCast.Zenogok: return ByShore(2, Posture.Squat, 0.7f, "turning fish", "rubbing the hands");
             case HomeCast.Sano: return ByShore(3, Posture.Stand, 0.75f, "hanging fish", "shading the eyes");
@@ -243,7 +275,7 @@ public sealed class NewHomeAlive : LiveVillage
     {
         if (hops is { } h && r.PeopleHoused >= Half && who is HomeCast.Pogok or HomeCast.Vikir or HomeCast.Kemu)
         {
-            int k = who == HomeCast.Pogok ? 0 : who == HomeCast.Vikir ? 1 : 2;
+            int k = who == HomeCast.Pogok ? 0 : who == HomeCast.Vikir ? -1 : 2;
             var along = HomeVillageSite.Compass(plan.site.Facing + 65f);
             return Post("the hopping stones", h + along * (k == 0 ? -0.1f : -2.5f - 0.7f * k), h, k == 0 ? Posture.Own : Posture.Stand, 0.7f, k == 0 ? "hopping" : "clapping", "clapping", "pointing the way");
         }
@@ -274,34 +306,53 @@ public sealed class NewHomeAlive : LiveVillage
         return new LivePost { at = Put(mat.at, plan.Ground(mat.at) + 0.05f), heading = HomeVillageSite.Compass(mat.facing), posture = Posture.Lying, steady = 1f, acts = new[] { Child(who) || who % 3 == 0 ? "asleep on the side" : "asleep on the back" }, place = "mat " + who, speaks = false, roofed = true };
     }
 
-    bool Open(Vector2 a, Vector2 b)
+    IReadOnlyList<Vector2> Way(Vector2 a, Vector2 b) => feet.Way(a, b);
+
+    static float Long(IReadOnlyList<Vector2> line)
     {
-        float far = (b - a).magnitude;
-        for (float t = 0.5f; t < far - 0.5f; t += 0.5f)
+        float l = 0f;
+        for (int i = 1; i < line.Count; i++) l += (line[i] - line[i - 1]).magnitude;
+        return l;
+    }
+
+    LivePost Lived(int who, int block, VillageRising r, List<LifeNow> now)
+    {
+        foreach (var n in now)
+            if (!n.Whole && n.Thing.person == who && !Child(who) && !Old(who)) return On(NewHomePosts.Making(n.place));
+        foreach (var h in NewHomePosts.All)
+            if (h.who == who && (h.blocks & 1 << block) != 0 && now.Exists(n => n.Whole && n.Thing.kind == h.kind)) return On(NewHomePosts.At(life_.Place(h.kind), h));
+        return null;
+    }
+
+    LivePost On(NewHomePosts.Spot s)
+    {
+        var p = Post(s.place, s.at, s.at + HomeVillageSite.Compass(s.turn), s.posture, s.steady, s.acts);
+        p.at = Put(s.at, plan.Ground(s.at) + s.up);
+        p.seat = s.seat;
+        p.stool = s.stool;
+        return p;
+    }
+
+    (Vector2 at, float hour)? LampOf(int who, VillageRising r)
+    {
+        if (who == NewHomePosts.LightsTheWay && life_.Place(LifeKind.WayLamp) is { } way && life_.Of(r).Exists(n => n.Whole && n.place == way)) return (way.at, NewHomeEvening.WayAt);
+        int hut = HomeCast.All[who].hut;
+        return NewHomePosts.Lighter(hut) == who && r.Housed(hut) && life_.lamps[hut] is { } lamp ? (lamp, NewHomeEvening.LitAt(hut)) : null;
+    }
+
+    LivePost Lighting(Vector2 lamp)
+    {
+        var way = (plan.site.middle - lamp).normalized;
+        for (int k = 0; k < 12; k++)
         {
-            var p = Vector2.Lerp(a, b, t / far);
-            foreach (var h in plan.huts)
-                if (h.Outside(p) <= 0.45f) return false;
-            if ((p - laid.camp.fire).magnitude < 1.3f || (p - plan.site.middle).magnitude < 1.5f) return false;
+            var off = HomeVillageSite.Compass(k * 30f) * 0.75f;
+            if (!feet.Free(lamp + off)) continue;
+            if (k == 0 || Vector2.Dot(off.normalized, (plan.site.middle - lamp).normalized) > Vector2.Dot(way.normalized, (plan.site.middle - lamp).normalized) || !feet.Free(lamp + way.normalized * 0.75f)) way = off.normalized;
         }
-        return true;
+        return Post("the lamp", lamp + way * 0.75f, lamp, Posture.Stand, 1f, "picking fruit");
     }
 
-    IReadOnlyList<Vector2> Way(Vector2 a, Vector2 b)
-    {
-        float far = (b - a).magnitude;
-        if (far < 4f || far < OverOpen && Open(a, b)) return new[] { a, b };
-        var side = new Vector2(b.y - a.y, a.x - b.x) / far;
-        for (float off = 4f; off <= RoundBy && far < OverOpen; off += 4f)
-            foreach (float s in new[] { off, -off })
-            {
-                var by = (a + b) * 0.5f + side * s;
-                if (plan.Ground(by) > NewCamp.TideLine * 0.5f && Open(a, by) && Open(by, b)) return new[] { a, by, b };
-            }
-        return HomeVillageWalks.Line(plan, a, b);
-    }
-
-    sealed class Day
+    sealed class Living
     {
         readonly NewHomeAlive v;
         readonly int who;
@@ -309,7 +360,7 @@ public sealed class NewHomeAlive : LiveVillage
         Vector2 here;
         float free;
 
-        public Day(NewHomeAlive v, int who, List<LiveStay> stays)
+        public Living(NewHomeAlive v, int who, List<LiveStay> stays)
         {
             this.v = v;
             this.who = who;
@@ -355,18 +406,50 @@ public sealed class NewHomeAlive : LiveVillage
                 if (hauls) Carries(v.plan.huts[on.which], S(to));
                 else
                 {
-                    var post = v.Work(who, begins, through, out var roof);
+                    HomeHut roof = null;
+                    var post = on == null || Old(who) || Child(who) || !hands.Contains(who) ? v.Lived(who, b, begins, v.life_.Of(begins)) : null;
+                    post ??= v.Work(who, begins, through, out roof);
                     if (roof != null) OnTheRoof(roof, post, S(to));
-                    else Until(post, S(to + 0.05f * U(who, 17 + b)));
+                    else Until(post, S(to + Apart * (who * 7 % HomeCast.Count) / HomeCast.Count));
                 }
             }
-            if (!Old(who)) Until(v.Sunset(who), S(WaterTo + 0.3f * U(who, 19)));
             var evening = v.At(SongFrom);
-            float bed = Bed();
-            bed = Mathf.Max(bed, Covered(hut));
+            var lamp = v.LampOf(who, evening);
+            var lights = lamp is { } l ? v.Lighting(l.at) : null;
+            float lit = lamp is { } m ? S(m.hour) : 0f;
+            if (!Old(who))
+            {
+                var beach = v.Sunset(who);
+                float to = S(WaterTo + 0.3f * U(who, 19));
+                if (lights != null) to = Mathf.Min(to, lit - Settles - Long(v.Way(Flat(beach.Approach), Flat(lights.Approach))) / Ambles);
+                if (to > free + Long(v.Way(here, Flat(beach.Approach))) / Ambles + Settles * 3f) Until(beach, to);
+            }
+            else if (lights != null) Until(v.Fire(who, AtTheVillage(evening), "drinking"), lit - Settles - Long(v.Way(Flat(v.Fire(who, AtTheVillage(evening), "drinking").Approach), Flat(lights.Approach))) / Ambles);
+            if (lights != null) Until(lights, lit + Lights);
+            float bed = Mathf.Max(Bed(), Covered(hut));
             Until(v.Fire(who, AtTheVillage(evening), "drinking"), bed);
             if (v.At(22.5f).Housed(hut)) To(home.DoorOut);
             else Lays(end + 60f);
+        }
+
+        public void Bears(float from, CampSail sail, float side)
+        {
+            var on = stays.Find(s => from >= s.from && from < s.to);
+            if (on == null) return;
+            here = on.Walks ? Flat(on.path[Mathf.Clamp(Array.FindIndex(on.along, a => a >= (from - on.from) * on.Pace), 0, on.path.Length - 1)]) : Flat(on.post.Approach);
+            stays.RemoveAll(s => s.from >= from);
+            free = from;
+            on.to = from;
+            if (on.Walks) (on.path, on.along) = (on.path[..Mathf.Max(2, Array.FindIndex(on.along, a => a >= (from - on.from) * on.Pace) + 1)], on.along[..Mathf.Max(2, Array.FindIndex(on.along, a => a >= (from - on.from) * on.Pace) + 1)]);
+            To(sail.at + sail.Front * (sail.deep * 0.5f + 0.7f) + new Vector2(sail.Front.y, -sail.Front.x) * (side * 0.7f));
+            var shore = EveningDoorIsle.Landing + new Vector2(-2f, side * 0.7f);
+            var line = v.Way(here, shore);
+            Walk(line, "a sail on the head, going");
+            here = line[line.Count - 1];
+            float bed = Mathf.Max(Bed(), free + 5f);
+            Until(v.Fire(who, AtTheVillage(v.At(v.HourAt(Mathf.Min(free, S(23.9f))))), "drinking"), bed);
+            if (v.At(22.5f).Housed(HomeCast.All[who].hut)) To(v.plan.huts[HomeCast.All[who].hut].DoorOut);
+            else Lays(S(23.999f) + 60f);
         }
 
         void Lays(float until)
@@ -431,13 +514,13 @@ public sealed class NewHomeAlive : LiveVillage
             Along(path, going, Ambles);
         }
 
-        void Along(List<Vector3> path, string going, float pace)
+        void Along(List<Vector3> path, string going, float pace, bool climbs = false)
         {
             var along = new float[path.Count];
             for (int i = 1; i < along.Length; i++) along[i] = along[i - 1] + (path[i] - path[i - 1]).magnitude;
             if (along[along.Length - 1] < 0.05f) return;
             float to = free + Mathf.Max(0.5f, along[along.Length - 1] / pace);
-            stays.Add(new LiveStay { from = free, to = to, path = path.ToArray(), along = along, going = going });
+            stays.Add(new LiveStay { from = free, to = to, path = path.ToArray(), along = along, going = going, climbs = climbs });
             free = to;
         }
 
@@ -464,11 +547,11 @@ public sealed class NewHomeAlive : LiveVillage
             To(Flat(low));
             if (to <= free + 20f) return;
             var climb = new List<Vector3> { low, Vector3.Lerp(low, high, 0.5f), high, Vector3.Lerp(high, sits, 0.5f), sits };
-            Along(climb, "walking", Climbs);
+            Along(climb, "walking", Climbs, true);
             stays.Add(new LiveStay { from = free, to = to - 12f, post = post });
             free = to - 12f;
             climb.Reverse();
-            Along(climb, "walking", Climbs);
+            Along(climb, "walking", Climbs, true);
             here = Flat(low);
         }
 

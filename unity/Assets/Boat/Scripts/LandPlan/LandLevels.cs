@@ -73,6 +73,22 @@ public sealed class LandLevels
         return new CornerPiece { corners = corners.ToArray(), tris = own };
     }
 
+    public static LandLevels Whole(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, float[] from, float[] least) => Of(LooseParts.Of(at, tris), at, NoPlaces(at.Count), from, least);
+
+    static LandLevels Of(List<LooseParts.Part> parts, IReadOnlyList<Vector3> at, int[] place, float[] from, float[] least)
+    {
+        var one = new LandLevels(from);
+        for (int l = 0; l <= from.Length; l++)
+        {
+            var own = new List<int>();
+            foreach (var part in parts)
+                if (l == 0 || part.Size >= least[l - 1]) own.AddRange(part.tris);
+            one.levels.Add(Own(own.ToArray(), place));
+        }
+        one.Bound(at);
+        return one;
+    }
+
     public static List<LandLevels> BySize(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, float square, float[] from, float[] least)
     {
         var parts = LooseParts.Of(at, tris);
@@ -93,16 +109,7 @@ public sealed class LandLevels
         var place = NoPlaces(at.Count);
         foreach (var key in order)
         {
-            var one = new LandLevels(from);
-            for (int l = 0; l <= from.Length; l++)
-            {
-                var own = new List<int>();
-                foreach (var part in squares[key])
-                    if (l == 0 || part.Size >= least[l - 1]) own.AddRange(part.tris);
-                one.levels.Add(Own(own.ToArray(), place));
-            }
-            one.Bound(at);
-            laid.Add(one);
+            laid.Add(Of(squares[key], at, place, from, least));
         }
         return laid;
     }

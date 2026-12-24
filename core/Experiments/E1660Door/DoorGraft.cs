@@ -45,6 +45,7 @@ public static class DoorGraft
             }
             w.Write(0);
             foreach (ushort h in fresh.ground) w.Write(h);
+            DoorLight.Scars(w, fresh.scars);
         }
         using var small = new MemoryStream();
         using (var z = new DeflateStream(small, CompressionLevel.Fastest, true)) z.Write(all.GetBuffer(), 0, (int)all.Length);

@@ -377,7 +377,7 @@ public sealed class IslandGrowth
         if (Barred(clears, p) || InAField(p)) return false;
         float grow = Mathf.Lerp(0.8f, 1.15f, R(4, ci, cj));
         float shore = kind.palm ? 1f : Mathf.Lerp(0.55f, 1f, IslandShape.Edge(0f, 40f, at.ashore));
-        height = canopyTall * grow * (1f - 0.4f * exposure) * (1f - 0.25f * IslandShape.Edge(0.4f, 1f, at.slope)) * shore;
+        height = canopyTall * grow * (1f - 0.4f * exposure) * (1f - 0.25f * IslandShape.Edge(0.4f, 1f, at.slope)) * shore * (shape.clipped?.At(at.h) ?? 1f);
         if (kind.palm) height = Mathf.Clamp(height, kind.height.x, kind.height.y);
         return !BlocksTheLane(p, at.h + height);
     }
@@ -419,7 +419,7 @@ public sealed class IslandGrowth
                 var at = Read(p);
                 if (!(at.g == IslandGround.Low || at.g == IslandGround.Mid) || at.slope > 0.6f || at.rock > MostRock || Barred(clears, p) || InAField(p) || Open(p)) return;
                 var kind = growths[lone];
-                float height = Mathf.Lerp(kind.height.x, kind.height.y, R(22, ci, cj)) * (1f - 0.35f * Exposure(p, at.h, at.ashore));
+                float height = Mathf.Lerp(kind.height.x, kind.height.y, R(22, ci, cj)) * (1f - 0.35f * Exposure(p, at.h, at.ashore)) * (shape.clipped?.At(at.h) ?? 1f);
                 float girth = height * Mathf.Lerp(0.09f, 0.13f, R(23, ci, cj));
                 trunks.Add(new Vector3(p.x, p.y, girth / Mathf.PI * 0.5f));
                 AddTree(t, lone, kind.kind, p, at, height, girth, Mathf.Lerp(1f, 6f, R(24, ci, cj)), R(25, ci, cj), R(26, ci, cj));

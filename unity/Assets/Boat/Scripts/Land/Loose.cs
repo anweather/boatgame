@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax, a rolled sail, a torch, a sandcastle mould, a timber log from the forest island and a lump of its resin.
+// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax, a rolled sail, a torch, a sandcastle mould, a timber log from the forest island and a lump of its resin, a parcel one village sends another (Wet, once the sea or the rain has been at it).
 public enum LooseState { Free, Used, Held, Aboard, Hung, Stood, Towed }
 
 public class Loose : MonoBehaviour
@@ -21,22 +21,29 @@ public class Loose : MonoBehaviour
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
-    public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
+    public bool IsSail => Kind is LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail;
+    public bool IsFound => FoundThings.Is(Kind);
     public bool IsTorch => Kind == LooseKind.Torch;
+    public bool IsLidLamp => Kind == LooseKind.LidLamp;
     public bool IsMould => Kind == LooseKind.Mould;
     public bool IsTimber => Kind == LooseKind.Timber;
     public bool IsResin => Kind == LooseKind.Resin;
     public bool IsFish => Kind == LooseKind.Fish;
     public bool IsGuests => Kind == LooseKind.GuestsBundle;
+
+    public bool IsCloth => Kind == LooseKind.Cloth;
+    public bool IsParcel => Kind == LooseKind.Parcel;
+    public bool Wet { get; set; }
     public bool IsPole => Kind == LooseKind.Hook || Kind == LooseKind.Oar;
     public bool IsCoconut => Kind == LooseKind.Coconut;
-    public bool IsRaftStep => Kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll;
+    public bool IsLamp => Kind == LooseKind.Lamp;
+    public bool IsRaftStep => Kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll or LooseKind.Lamp;
     public double GotAt { get; set; }
     public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
-    public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsRaftStep ? CarriedParts.BundleLong : Flax.BundleLength;
+    public SailCloth Cloth => Kind is LooseKind.WovenSail or LooseKind.MarusSail ? SailCloth.Woven : SailCloth.Own;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsLidLamp ? LidLampShape.High : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsParcel ? CarriedParts.ParcelWide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : IsFound ? FoundThings.Size(Kind).length : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsCloth ? CarriedParts.ClothLong : IsLamp ? FirstLamp.Wide : IsRaftStep ? CarriedParts.BundleLong : Flax.BundleLength;
 
     (float length, float radius) Held => Kind switch
     {
@@ -46,11 +53,16 @@ public class Loose : MonoBehaviour
         LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
         LooseKind.Fish => (Haul.FishLength * 0.6f, Haul.FishThick * 0.4f),
         LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
+        LooseKind.LidLamp => (0.02f, 0.03f),
         LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
         LooseKind.Hook or LooseKind.Oar => (Poles.Of(Kind).length, Poles.Thick * 0.5f),
         LooseKind.GuestsBundle => (GuestsBundle.Wide * 0.7f, GuestsBundle.High * 0.4f),
+        LooseKind.Cloth => (CarriedParts.ClothLong, CarriedParts.ClothThick * 0.5f),
+        LooseKind.Parcel => (CarriedParts.ParcelWide * 0.7f, CarriedParts.ParcelHigh * 0.45f),
         LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
+        LooseKind.Lamp => (FirstLamp.High * 2f, 0.012f),
         LooseKind.Coconut => (0f, CarriedParts.NutSize * 0.45f),
+        >= LooseKind.MarusSail and <= LooseKind.KnottedWay => (FoundThings.Size(Kind).length * 0.8f, FoundThings.Size(Kind).thick * 0.5f),
         LooseKind.RaftMat => (CarriedParts.MatLong, CarriedParts.MatThick * 0.5f),
         LooseKind.RackPoles or LooseKind.ShelterRoll => (CarriedParts.BundleLong, CarriedParts.BundleThick * 0.4f),
         _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
@@ -69,6 +81,7 @@ public class Loose : MonoBehaviour
     public Vector3 HandOn(Vector3 from)
     {
         var (length, radius) = Held;
+        if (IsLidLamp) return transform.TransformPoint(Vector3.up * LidLampShape.RingAt);
         return LooseGrips.Hand(transform.position, transform.rotation * LooseGrips.Axis(Kind), length, radius, from);
     }
 

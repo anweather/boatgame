@@ -26,7 +26,7 @@ public static class RookeryShelf
         public float RoundAt(float y, float angle)
         {
             float t = Mathf.Clamp01(y / high), blade = 1f + 0.28f * Mathf.Cos(2f * angle + 0.7f + number);
-            return round * blade * (1f - 0.62f * t - 0.36f * Mathf.Pow(t, 5f)) * (1f + 0.13f * SettlementSums.Noise(2.2f * Mathf.Cos(angle) + number * 7f, 2.2f * Mathf.Sin(angle) + y / 13f, 8621)) + (y < 0f ? -0.35f * y : 0f);
+            return round * blade * (1f - 0.56f * t - 0.3f * Mathf.Pow(t, 6f)) * (1f + 0.13f * SettlementSums.Noise(2.2f * Mathf.Cos(angle) + number * 7f, 2.2f * Mathf.Sin(angle) + y / 13f, 8621)) + (y < 0f ? -0.35f * y : 0f);
         }
 
         public Vector3 On(float y, float angle, float proud = 0f)
@@ -78,7 +78,28 @@ public static class RookeryShelf
         for (int i = 0; i < h.Length; i++) h[i] = float.NaN;
         FillFromTheCliff(n, h);
         RaiseTheShelf(n, h);
-        return Shied(h, n);
+        return Smoothed(Shied(h, n), n);
+    }
+
+    static float[] Smoothed(float[] h, int n)
+    {
+        for (int k = 0; k < RookeryCliff.Ledges; k++)
+            for (float s = 0f; s <= RookeryCliff.Length; s += 0.2f)
+            {
+                if (RookeryCliff.Wide((CliffLedge)k, s) < 1f) continue;
+                float next = float.MaxValue, own = RookeryCliff.Level((CliffLedge)k, s);
+                for (int o = 0; o < RookeryCliff.Ledges; o++)
+                    if (RookeryCliff.Wide((CliffLedge)o, s) > 0.2f && RookeryCliff.Level((CliffLedge)o, s) is var level && o != k && level > own - 0.5f) next = Mathf.Min(next, level);
+                for (float into = 0.35f; into < 1.3f; into += 0.2f)
+                {
+                    var p = RookeryCliff.On((CliffLedge)k, s, -into);
+                    int i = Mathf.RoundToInt(p.x * Fine), j = Mathf.RoundToInt(p.z * Fine);
+                    if (i < 0 || j < 0 || i >= n || j >= n) continue;
+                    ref float at = ref h[j * n + i];
+                    if (at > p.y && at < Mathf.Min(p.y + 3f, next - 0.6f)) at = p.y - Under;
+                }
+            }
+        return h;
     }
 
     static void FillFromTheCliff(int n, float[] h)

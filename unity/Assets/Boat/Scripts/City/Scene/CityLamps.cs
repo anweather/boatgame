@@ -46,7 +46,7 @@ public class CityLamps : MonoBehaviour
             float y = ground(p.at);
             if (post)
             {
-                var head = new Vector3(p.at.x, y + PostHigh, p.at.y);
+                var head = new Vector3(p.at.x, y, p.at.y) + (p.flame ?? Vector3.up * PostHigh);
                 posts.Add(head);
                 mesh.Add(new KitSolid(SolidShape.Round, CityLooks.Window, -1, head, new Vector3(PostFlame, PostFlameHigh, PostFlame), Quaternion.identity, 0, 0f, BoneForm.Plain), Vector3.zero, Quaternion.identity);
             }
@@ -178,7 +178,7 @@ public class CityLamps : MonoBehaviour
             if (!fire && !table && p.kind != "inn lamp") continue;
             var go = new GameObject(fire ? "Inn fire" : table ? "Inn table's lamp" : "Inn lamp");
             go.transform.SetParent(root, false);
-            go.transform.localPosition = new Vector3(p.at.x, ground(p.at) + (fire ? FireHigh : table ? TableHigh : LampHigh), p.at.y);
+            go.transform.localPosition = new Vector3(p.at.x, ground(p.at), p.at.y) + (p.flame ?? Vector3.up * (fire ? FireHigh : table ? TableHigh : LampHigh));
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = Night.look.light;

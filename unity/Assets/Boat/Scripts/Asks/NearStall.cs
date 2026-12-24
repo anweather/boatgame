@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// The near village's stall (#1571, D61), as home's is (HomeStall) and by the core's own rules for this village (Settlement.Near): salt and flax for sale while there is any to spare, each with its price in coins; and what a crew lays there answered with the coins the village would pay for the lot, the things it has none of and what every place wants, never more than its chest can spare. Its village is one settlement of the crew's one economy (Settle), so what is sold here is dearer at home. NearCounter is this stall as play works it (IStall): with its own mat, the purses of the crew, and only what is a thing in a hand for sale (salt is not one yet).
+// The near village's stall (#1571, D61), as home's is (HomeStall) and by the core's own rules for this village (Settlement.Near): salt and flax for sale while there is any to spare, each with its price in coins; and what a crew lays there answered with the coins the village would pay for the lot, the things it has none of and what every place wants, never more than its chest can spare beside what its asks are promised. Its village is one settlement of the crew's one economy (Settle), so what is sold here is dearer at home. NearCounter is this stall as play works it (IStall): with its own mat, the purses of the crew, and only what is a thing in a hand for sale (salt is not one yet).
 public sealed class NearStall
 {
     public const int Place = AskPlaces.Near;
@@ -12,7 +12,13 @@ public sealed class NearStall
     readonly Economy economy;
     public readonly SortedDictionary<string, int> trades = new(StringComparer.Ordinal);
 
-    public NearStall(Economy economy) => this.economy = economy;
+    readonly Func<int> spare;
+
+    public NearStall(Economy economy, Func<int> spare = null)
+    {
+        this.economy = economy;
+        this.spare = spare ?? (() => economy.Spare(Village));
+    }
 
     public static Settlement Settle(Economy economy, int worldSeed) => economy.At(Place) ?? economy.Add(Settlement.Near(worldSeed, Place));
 
@@ -40,7 +46,7 @@ public sealed class NearStall
     {
         if (count <= 0 || Array.IndexOf(Takes, good) < 0) return null;
         int coins = economy.PaysFor(Place, good, count);
-        return coins > 0 && coins <= economy.Spare(Village) ? new StallOffer(good, count, coins, Traded(good)) : null;
+        return coins > 0 && coins <= spare() ? new StallOffer(good, count, coins, Traded(good)) : null;
     }
 
     public int Sell(StallOffer seen, Hoard hand, Hoard purse)
@@ -63,12 +69,14 @@ public sealed class NearCounter : IStall
     {
         this.asks = asks;
         NearStall.Settle(asks.economy, asks.worldSeed);
-        stall = new NearStall(asks.economy);
+        stall = new NearStall(asks.economy, () => asks.AsksOf(Place).Unpromised);
     }
 
     public int Place => NearStall.Place;
 
     public StallMat Mat { get; } = new();
+
+    public bool TookCoconuts => stall.trades.ContainsKey(AskPlaces.CoconutGood);
 
     public List<StallOffer> ForSale() => stall.ForSale().FindAll(o => Array.IndexOf(InAHand, o.good) >= 0);
 

@@ -12,6 +12,7 @@ public sealed class CityTells : MonoBehaviour
     Material letters;
     float next, lastSaid = float.NegativeInfinity, lastNear = float.NegativeInfinity;
     bool told;
+    int clothSaid;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -71,11 +72,14 @@ public sealed class CityTells : MonoBehaviour
     {
         if (NearestOf(people, all, within, out var ear) is not { } one || KnownHere.From(World.Of(new Vector2(ear.x, ear.z))) is not { } shore) return false;
         var who = people.Folk.people[one.who];
-        string words = KnownHere.Words(who.town.voice, shore);
+        int cloth = KnownHere.ClothFor(World.Of(new Vector2(ear.x, ear.z)));
+        bool ofTheCloth = cloth != KnownHere.NoCloth && cloth != clothSaid;
+        if (ofTheCloth) clothSaid = cloth;
+        string words = ofTheCloth ? ClothWords.Lies(who.town.voice) : KnownHere.Words(who.town.voice, shore);
         float feet = ear.y - PlayerEye;
         var at = new Vector3(one.at.x, feet + one.tall * HeadShare, one.at.y);
         letters ??= Letters();
-        speaks.Says(new TalkLine { kind = TalkKind.Shore, who = who, words = words, about = shore.number, moment = TalkSettings.Default.Moment(GameClock.World) }, null, now, _ => at);
+        speaks.Says(new TalkLine { kind = ofTheCloth ? TalkKind.Cloth : TalkKind.Shore, who = who, words = words, about = ofTheCloth ? cloth : shore.number, moment = TalkSettings.Default.Moment(GameClock.World) }, null, now, _ => at);
         lastSaid = now;
         told = true;
         Debug.Log($"CITY {who.name} said: {words}");

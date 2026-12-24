@@ -10,6 +10,7 @@ public sealed class NetPeers : IPeers
     public bool Hosting => Net != null && Net.IsServer;
     public int Count => Net != null ? Net.ConnectedClientsIds.Count : 1;
     public void TakeBoatsBack() => NetDomains.TakeAllBack();
+    public void TakeBoatBack(Transform boat) => NetDomains.TakeBack(boat);
     public void LetBoatsGo() => NetDomains.LetGo();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

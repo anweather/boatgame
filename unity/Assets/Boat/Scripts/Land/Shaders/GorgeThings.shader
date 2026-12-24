@@ -1,6 +1,7 @@
-// What people made in a gorge (#203, GorgeThings.cs): grey split planks with their grain, laid rope, barked posts, stone, the pale pecked map, red ochre, small carved boats and
-// ash, told apart by a number at each corner; what hangs on the rope bridge is moved here as RopeBridge.Place moves it, from the six numbers of its pose; lit by the sun with its
-// shadows and by the sky, darker in the cave.
+// What people made in a gorge (#203, GorgeThings.cs): grey split planks with their grain, laid rope, barked posts, split granite with its crystals
+// and chisel marks, the pale pecked map, red ochre, small carved boats and ash, told apart by a number at each corner; what hangs on the rope
+// bridge is moved here as RopeBridge.Place moves it, from the six numbers of its pose; lit by the sun with its shadows and by the sky, darker in
+// the cave.
 Shader "Boat/Gorge Things"
 {
     SubShader
@@ -9,6 +10,9 @@ Shader "Boat/Gorge Things"
         Cull Off
 
         HLSLINCLUDE
+        #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+        #define _SHADOWS_SOFT 1
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -43,9 +47,6 @@ Shader "Boat/Gorge Things"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; float3 world : TEXCOORD2; };
 
@@ -57,6 +58,28 @@ Shader "Boat/Gorge Things"
                 f = f * f * (3.0 - 2.0 * f);
                 return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + 1.0), f.x), f.y);
             }
+
+            float2 Cells(float2 q)
+            {
+                float2 base = floor(q);
+                float best = 9.0, second = 9.0, own = 0.0;
+                [unroll] for (int j = -1; j <= 1; j++)
+                    [unroll] for (int i = -1; i <= 1; i++)
+                    {
+                        float2 g = base + float2(i, j);
+                        float d = length(q - g - 0.1 - 0.8 * float2(Hash(g + 3.1), Hash(g.yx + 17.7)));
+                        if (d < best)
+                        {
+                            second = best;
+                            best = d;
+                            own = Hash(g + 5.3);
+                        }
+                        else second = min(second, d);
+                    }
+                return float2(second - best, own);
+            }
+
+            float Hewn(float2 q) { return 0.5 * Noise(q * 2.6) + 0.3 * Noise(q * 7.0 + 3.0) + 0.2 * Noise(float2(q.x * 26.0 + q.y * 11.0, q.y * 9.0 - q.x * 4.0)); }
 
             Varyings Vert(Attributes v)
             {
@@ -93,13 +116,23 @@ Shader "Boat/Gorge Things"
                     float lay = frac(q.x * 11.0 + q.y * 3.0), strand = smoothstep(0.0, 0.25, lay) * smoothstep(1.0, 0.75, lay), hair = Noise(float2(q.x * 160.0, q.y * 40.0));
                     c = lerp(half3(0.26, 0.21, 0.14), half3(0.4, 0.35, 0.26), tone) * lerp(0.75, 0.45 + 0.65 * strand, fine) * lerp(1.0, 0.8 + 0.4 * hair, fine);
                 }
-                else if (kind == 3) c = half3(0.17, 0.165, 0.15) * (0.55 + 0.75 * tone) * (0.72 + 0.35 * Noise(p.xy * 5.0 + p.zz * 3.0) + 0.25 * lerp(0.5, Noise(p.xy * 60.0 + p.zz * 41.0), fine));
+                else if (kind == 3)
+                {
+                    float3 side = abs(n);
+                    float2 s = side.y > max(side.x, side.z) ? p.xz : side.x > side.z ? p.zy : p.xy, crystal = Cells(s / 0.011), chip = Cells(s / 0.34 + 0.25 * Noise(s * 9.0));
+                    float hewn = Hewn(s), seen = saturate(1.6 - footprint / 0.005), near = saturate(1.5 - footprint / 0.05);
+                    float3 leant = float3(Hewn(s + float2(0.02, 0.0)) - hewn, Hewn(s + float2(0.0, 0.02)) - hewn, 0.0) / 0.02 * 0.16 * near;
+                    n = normalize(n - (side.y > max(side.x, side.z) ? leant.xzy : side.x > side.z ? leant.zyx : leant));
+                    c = half3(0.15, 0.143, 0.132) * (0.5 + 0.8 * tone) * (0.68 + 0.6 * hewn) * (0.93 + 0.14 * chip.y) * lerp(1.0, 0.6 + 0.4 * smoothstep(0.0, 0.05, chip.x), 0.3 * near);
+                    c *= lerp(1.0, crystal.y < 0.18 ? 0.45 : crystal.y < 0.62 ? 0.95 : 1.35, 0.55 * seen);
+                    c = lerp(c, half3(0.05, 0.055, 0.035), 0.55 * smoothstep(0.55, 0.8, Noise(s * 1.7 + 9.0)) * saturate(0.6 + 0.6 * n.y));
+                }
                 else if (kind == 4) c = half3(0.6, 0.56, 0.47) * (0.6 + 0.5 * lerp(0.6, Noise(q * 17.0), fine));
                 else if (kind == 5) c = half3(0.36, 0.085, 0.035) * (0.75 + 0.4 * Noise(p.xy * 40.0 + p.zz * 33.0));
                 else c = lerp(half3(0.03, 0.028, 0.026), half3(0.24, 0.235, 0.225), smoothstep(0.35, 0.7, Noise(p.xz * 9.0)) * (1.0 - tone));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float deep = _CaveAt.w > 0.0 ? saturate(1.4 - length(p - _CaveAt.xyz) / _CaveAt.w) : 0.0;
-                float open = lerp(0.8, 0.9, deep) * saturate(0.68 + 0.32 * n.y);
+                float open = lerp(0.8, 1.35, deep) * saturate(0.68 + 0.32 * n.y);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(p.xz) * (1.0 - deep)) + SampleSH(n) * open;
                 return half4(Aired(c * lit, p), 1.0);
             }

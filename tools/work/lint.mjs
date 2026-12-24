@@ -32,6 +32,7 @@ import { insideOf, countsOf, insideFindings, isInside, newIn, readKnown as readI
 import { coreFiles, ProjectFile as coreProjectFile } from './core-share.mjs';
 import { measure as coreShares, readKept as readCoreShares, shareFindings as coreShareFindings, KeptFile as coreShareFile } from './core-share.mjs';
 import { CannotFile, CrossesFile, NotYetFile, crossingFindings } from './rules/crossing.mjs';
+import { fallenOff } from '../crossing/still.mjs';
 import { Fails as decidingFails, decidingFindings, saidOf as decidingSaid, splitComponents, watched as mayDecide } from './rules/deciding.mjs';
 import { gitReader } from '../lib/git-texts.mjs';
 import { KeptFile as browserKeptFile, fallen as browserFallen, readKept as readBrowserKept, rowsOf as browserRows } from './browser-first.mjs';
@@ -97,7 +98,9 @@ Rules:
                (core/World/World.csproj), measured by tools/work/core-share.mjs, falls below its number in
                tools/work/core-share.txt (R47): an error; the numbers may only rise (--write there keeps a rise)
   crossing     every plain file (core/World compiles it) is on one list of tools/crossing/ (tools/work/rules/crossing.mjs): a new one on
-               crosses.txt (it runs in the browser: node tools/crossing/crossing.mjs --add <file>) or on cannot.txt with its reason
+               crosses.txt (it runs in the browser: node tools/crossing/crossing.mjs --add <file>) or on cannot.txt with its reason; and a
+               file on crosses.txt that this change stops there, with the line (tools/crossing/still.mjs; some 5 s when a plain file
+               changed, a minute when something in it is refused that was not before; not with --staged, nor where there is no .NET 8)
   browser      each module's share of its plain lines that run in the browser (tools/work/browser-first.mjs) falls below its number in
                tools/work/browser-first.txt: an error; the numbers may only rise
   deciding     what a change adds to a component (tools/work/rules/deciding.mjs): over two numbers a designer would turn, a MoveTowards
@@ -413,6 +416,11 @@ function main() {
   const plainFiles = coreFiles(readOr(coreProjectFile), [...texts.keys()].filter((p) => p.startsWith(scripts) && p.endsWith('.cs')));
   const crossing = crossingFindings(plainFiles, { crosses: readOr(CrossesFile), cannot: readOr(CannotFile), notYet: readOr(NotYetFile) });
   errors.push(...crossing.errors);
+  if (!staged) {
+    const still = fallenOff(root, [...changed.keys()], new Set(plainFiles), (path) => textAt(from, path) || null);
+    errors.push(...still.errors);
+    console.log(`the listed files that this change stops in the browser (tools/crossing/still.mjs): ${still.errors.length}, ${still.said}`);
+  }
   console.log(`the plain files that run in the browser (tools/crossing/crossing.mjs): ${crossing.crosses}; ${crossing.cannot} cannot, ${crossing.notYet} do not yet; ${crossing.errors.length} error(s)`);
   const browser = browserFallen(browserRows(new Map([...texts].filter(([p]) => p.startsWith(scripts) && p.endsWith('.cs'))), plainFiles, readOr(CrossesFile), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')), readBrowserKept(readOr(browserKeptFile)));
   errors.push(...browser.errors);

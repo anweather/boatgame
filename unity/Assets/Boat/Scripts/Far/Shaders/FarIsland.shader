@@ -16,10 +16,12 @@ Shader "Boat/Far Island"
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
+        #define AIR_LOOKS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
+        #include "../../World/Shaders/LowSun.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
         float _SeaLevel;
@@ -59,8 +61,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Attributes
             {
@@ -100,7 +101,7 @@ Shader "Boat/Far Island"
                 float3 n = normalize(input.normalWS);
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * sunHere) + SampleSH(n);
+                half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * sunHere) + SampleSH(n);
                 return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
             }
             ENDHLSL
@@ -117,7 +118,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct DepthVaryings
             {
@@ -152,7 +153,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {

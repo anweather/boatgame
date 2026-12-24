@@ -35,6 +35,14 @@
   `-talk`, no jobs.
 - **Where:** `HoardPlaces` (the chest under the shelter, the mats by the doors; the core tests it), `StrongboxAboard` (`../../Boats/`).
 
+## Two villages (#1728)
+
+- **A stand a place** (`TradeStand`), both with a board; every look at a board or a mat asks `CrewAsks.AsksOf(place)`. `VillageTrade.Board(plan, isle)` and `Stall(plan, isle)` are for any village whose plan has the two as pieces.
+- **A friend there and the host elsewhere:** `NearIsleInWorld.Laid` hands the village's plan while a friend is within 600 m, though nothing is raised here, so the stand is there and the mats are looked at. What a friend lets go lies on the
+  height the plan has (`LooseThings.HeldOffGround`), which is the mat's to a hand's breadth (`VillageTradeTests`), and `Keep` lays it down properly.
+- **`ParcelKin`**: which of four families a parcel is between, by the seed and the day. `ParcelGoes` tells the talk (`VillageHands.ComesTo`, a deed of `CrewWatched.OfOne`), and whoever it is speaks up if they stand within 6 m; else they say it at the next raised hand.
+- **Wet:** the sea wets a parcel in `LooseThings`, the rain here, once a second (`Parcels.RainWets`: not in a hand, not aboard a raft with its shelter). `Loose.Wet` is saved.
+
 ## Gotchas
 
 - What moves (a palm, the ship's box) is handed to `TradeHands.Step` each frame, never put in `hands.all`, which is five times a second.

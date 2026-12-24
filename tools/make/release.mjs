@@ -24,7 +24,7 @@ const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [-
   --build <folder>         the game's folder (default ${builtHere ? path.relative(root, here.folder) : "this machine's, none here"}); it is copied, never changed
   --version <v>            the package's version (default WindowsBuild.Version, or the nightly's from it)
 Before it publishes: the build's ${stampName} (written by build.mjs) names HEAD, or a commit since which nothing changed that a build is made from (madeFrom), and the
-version released; nothing uncommitted; HEAD on origin's copy of its branch; for stable the branch is main (D54) and the tag new.
+version released; its licences.txt names everything in it; nothing uncommitted; HEAD on origin's copy of its branch; for stable the branch is main (D54) and the tag new.
 The feed repository is ${updates.feedRepo} (tools/lib/updates.mjs, feedRepo): players' copies read its releases.`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

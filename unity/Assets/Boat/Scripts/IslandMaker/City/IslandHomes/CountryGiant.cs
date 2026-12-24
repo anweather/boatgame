@@ -13,6 +13,8 @@ public sealed class CountryGiant : CountryHand
     const string Thicket = GiantGrowth.Thicket, WornThicket = GiantGrowth.WornThicket, Great = CityLooks.GreatRope, Red = CityLooks.Dulse;
 
     public override string People => "giant";
+    public override string Keeps => "Goat";
+    public override bool TiesThem => true;
     public override string Country => "the people of the sleeping giant";
     public override (string name, string shown)[] Goods { get; } = new[] { ("lashing cord", "ropes"), ("goat's cheese", "loaves"), ("lidded baskets", "baskets"), ("woven mats", "cloth"), ("dried fish", "fish"), ("knotted nets", "ropes") };
     static readonly string[] makers = { "knot tier", "goat keeper", "basket maker", "mat weaver", "fish drier", "net knotter" };

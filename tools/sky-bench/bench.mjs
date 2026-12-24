@@ -66,8 +66,10 @@ const programs = [
   ['sky-stars', 'Sky.shader', 0, ['SKY_KEPT_STARS']],
   ['sky-rays-stars', 'Sky.shader', 0, ['SKY_KEPT_RAYS_STARS']],
   ['skymarch', 'Sky.shader', 0],
+  ['skymarch-held', 'Sky.shader', 0, ['SKY_STARS_HELD']],
   ['table', 'SkyTable.shader', 0],
   ['tone', 'ToneCurve.shader', 0],
+  ['tone-night', 'ToneCurve.shader', 0, ['NIGHT_EYE']],
   ['trace', 'CloudPass.shader', 0],
   ['trace-flash', 'CloudPass.shader', 0, ['SKY_FLASH']],
   ['rays', 'CloudPass.shader', 9],
@@ -154,8 +156,10 @@ export function hostBuilt(t) {
 
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
+export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
+
 export function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}` + nightSaid();
   return madeWhole(join(made, key), 'inputs.json', (into) =>
     run(t.dotnet, [plainBuilt(t), into, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? '', view.month ?? ''], t.env));
 }

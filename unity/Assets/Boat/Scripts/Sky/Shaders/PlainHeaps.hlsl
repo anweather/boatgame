@@ -8,34 +8,41 @@ static bool PlainHere = false, HeapsClear = false, PlainOwnAir = false, PlainLum
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float DampMost = 1.0;
 static bool SheetAlone = false;
-static const float LandAskedOffRay = 5600.0;
 
-float4 LandCloudsReach()
+static bool LandHere = true, LandReachesKnown = false;
+static float4 LandReaches = 0.0;
+static const float LandAside = 6000.0;
+
+#define LANDS(part) float4(_CloudLand4[0].part, _CloudLand4[1].part, _CloudLand4[2].part, _CloudLand4[3].part)
+
+float4 LandReachesOf(float more)
 {
-    float4 grown = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w), wide = float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z);
-    return grown > 0.0 ? rsqrt(max(wide, 1e-12)) + LandCloudReaches : 0.0;
+    float4 reach = LANDS(w) > 0.0 ? rsqrt(max(LANDS(z), 1e-12)) + LandCloudReaches + more : 0.0;
+    return reach * reach;
 }
 
 bool LandCloudNear(float2 xz)
 {
-    bool near = false;
-    [branch] if (LandCloudsOnRay)
-    {
-        [branch] if (LandReachSquared.x < 0.0)
-        {
-            float4 reach = LandCloudsReach();
-            LandReachSquared = reach * reach;
-        }
-        near = any(LandCloudsOff(xz) < LandReachSquared);
-    }
-    return near;
+    [branch] if (!LandHere) return false;
+    float4 x = xz.x - LANDS(x), z = xz.y - LANDS(y), within = (LandReachesKnown ? LandReaches : LandReachesOf(0.0)) - x * x - z * z;
+    return any(within > 0.0);
 }
 
-bool LandCloudsAlong(float2 from, float2 way)
+float2 LandAlongRay(float3 d, float3 camera)
 {
-    float4 reach = LandCloudsReach(), z, x = LandCloudsFrom(from, z);
-    float4 along = max(x * way.x + z * way.y, 0.0) / max(dot(way, way), 1e-8), aside = x - way.x * along, ahead = z - way.y * along, wide = reach + LandAskedOffRay;
-    return any(reach > 0.0 && aside * aside + ahead * ahead < wide * wide);
+    float4 x = camera.x - LANDS(x), z = camera.z - LANDS(y), wide = LandReachesOf(LandAside);
+    float flat = max(dot(d.xz, d.xz), 1e-8);
+    float4 middle = -(x * d.x + z * d.z) / flat, left = (wide - x * x - z * z) / flat + middle * middle, reach = sqrt(max(left, 0.0));
+    float4 from = wide > 0.0 && left > 0.0 ? middle - reach : 1.0e9, to = wide > 0.0 && left > 0.0 ? middle + reach : -1.0e9;
+    float2 along = float2(min(min(from.x, from.y), min(from.z, from.w)), max(max(to.x, to.y), max(to.z, to.w)));
+    LandReaches = LandReachesOf(0.0);
+    LandReachesKnown = true;
+    return along;
+}
+
+void LandAlongAt(float t, float2 along)
+{
+    LandHere = t >= along.x && t <= along.y;
 }
 
 float3 PlainPlace(float3 p, out float layer, out float2 lean)
@@ -78,7 +85,7 @@ float PlainEnvelope(float layer, float2 qxz, float inward, float top, float moun
 
 float HeapStuff(float envelope, float local, float3 q, float dist)
 {
-    float whole = smoothstep(0.0, CottonWhole, envelope);
+    float whole = smoothstep(0.0, CottonWhole, envelope), crown = lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6));
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
     float v = (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * whole;
     float detail = 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
@@ -94,7 +101,7 @@ float HeapStuff(float envelope, float local, float3 q, float dist)
                     max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0)).r * 0.35, fine);
             wispy = lerp(0.5, dn, detail);
         }
-        v -= Fluff(dq, v, 1.0, dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * whole;
+        v -= Fluff(dq, v, 1.0, dist) * crown * CottonBillows * whole;
     }
     float toe = pow(saturate(v * CottonEdge), CottonToe);
     return toe * (1.0 - saturate(CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin))) * 2.0;
@@ -105,10 +112,10 @@ float HeapStuffLight(float envelope, float local, float3 q)
     float v = (envelope - CottonFrom) * CottonSteep;
     [branch] if (PlainLumpy)
     {
-        float whole = smoothstep(0.0, CottonWhole, envelope);
+        float whole = smoothstep(0.0, CottonWhole, envelope), crown = lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6));
         float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
         v += (n - 0.5) * CottonLumps * CottonLightLumps * whole;
-        v -= Fluff(q + float3(0, _CloudWind.y, 0), v, 1.0, -1.0) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * CottonLightLumps * whole;
+        v -= Fluff(q + float3(0, _CloudWind.y, 0), v, 1.0, -1.0) * crown * CottonBillows * CottonLightLumps * whole;
     }
     return pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense * 2.0;
 }

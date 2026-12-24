@@ -1,4 +1,4 @@
-// The path kit's stones (C172, first the hill path's, F63; the user's: more, a fist to a hand and a half across, half sunk, grouped where steep or worn): stones from Smallest to Largest across their middle, set into the path's earth to below their widest girth and tilted a little, as many as the ground the path crosses shows (PathEarthLook), more at a path's sides than down its trodden line, gathered into groups (Group: a slow pattern along the path from the seed) and more where the ground is steep across or along it (Steep) and the more the path is worn, over a trodden area more toward its rim; a few shapes turned and sized from the seed, as one faceted mesh in the frame it is asked for, that the land's shader draws as rock and that casts its shadow.
+// The path kit's stones (C172, first the hill path's, F63; the user's: more, a fist to a hand and a half across, half sunk, grouped where steep or worn): stones from Smallest to Largest across their middle, set into the path's earth to below their widest girth and tilted a little, as many as the ground the path crosses shows (PathEarthLook), more at a path's sides than down its trodden line, gathered into groups (Group: a slow pattern along the path from the seed) and more where the ground is steep across or along it (Steep) and the more the path is worn, over a trodden area more toward its rim; a few shapes turned and sized from the seed, and flat stones bedded across a path that asks for them as steps where it climbs (Steps), some runs of it and not all; as one faceted mesh in the frame it is asked for, that the land's shader draws as rock and that casts its shadow.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,10 +15,28 @@ public sealed class PathStones
     public static PathStones Of(IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame)
     {
         if (paths == null || paths.Count == 0) return null;
-        var made = new PathStones();
+        return Laid(new PathStones(), paths, groundAt, frame);
+    }
+
+    public static PathStones In(IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame, Vector2 low, float wide) => Laid(new PathStones { low = low, high = low + new Vector2(wide, wide), whole = false }, paths, groundAt, frame);
+
+    Vector2 low, high;
+    bool whole = true;
+
+    bool Holds(Vector2 local) => whole || local.x >= low.x && local.x < high.x && local.y >= low.y && local.y < high.y;
+
+    bool Nears(Vector2 a, Vector2 b, float past) => whole || Mathf.Max(a.x, b.x) + past >= low.x && Mathf.Min(a.x, b.x) - past < high.x && Mathf.Max(a.y, b.y) + past >= low.y && Mathf.Min(a.y, b.y) - past < high.y;
+
+    static PathStones Laid(PathStones made, IReadOnlyList<WornPath> paths, Func<Vector2, float> groundAt, Vector2 frame)
+    {
         foreach (var path in paths)
-            if (path.Area) made.OnArea(path, groundAt, frame);
-            else made.Along(path, groundAt, frame);
+            if (!path.stony) continue;
+            else if (path.Area) made.OnArea(path, groundAt, frame);
+            else
+            {
+                made.Along(path, groundAt, frame);
+                if (path.steps) made.Steps(path, groundAt, frame);
+            }
         return made;
     }
 
@@ -35,17 +53,69 @@ public sealed class PathStones
             float length = (b - a).magnitude;
             var ahead = length > 1e-4f ? (b - a) / length : Vector2.zero;
             var side = new Vector2(-ahead.y, ahead.x);
+            bool nears = Nears(a - frame, b - frame, wide * 1.2f);
             for (float t = 0f; t < length; t += Apart, k++)
             {
+                if (!nears) continue;
                 float across = (Seeded.Unit(path.seed + Salt, k, 1) * 2f - 1f) * wide * 1.15f;
                 float sides = Mathf.Abs(across) / wide;
                 var at = a + ahead * t + side * across;
+                if (!Holds(at - frame)) continue;
                 float often = Mathf.Lerp(0.2f, 0.75f, sides) * share, grouped = 0.45f + 1.3f * Group(path.seed, run + t), roll = Seeded.Unit(path.seed + Salt, k, 2);
                 if (roll > often * (grouped + 1.01f) || roll > often * (grouped + Steep(at - frame, ahead, side, groundAt))) continue;
                 if (path.From(at, out float there) > there * 1.2f) continue;
                 Laid(path, k, at, groundAt, frame);
             }
             run += length;
+        }
+    }
+
+    public const float StepsFrom = 0.28f, StepRise = 0.24f, StepDeep = 0.17f, StepThick = 0.11f, StepsShare = 0.6f, StepsRunEvery = 9f;
+
+    void Steps(WornPath path, Func<Vector2, float> groundAt, Vector2 frame)
+    {
+        float run = 0f, next = 0f;
+        int k = 0;
+        for (int i = 0; i + 1 < path.line.Count; i++)
+        {
+            var a = path.line[i];
+            float length = (path.line[i + 1] - a).magnitude;
+            if (length < 1e-4f) continue;
+            var ahead = (path.line[i + 1] - a) / length;
+            for (; next < run + length; k++)
+            {
+                var local = a + ahead * (next - run) - frame;
+                float climbs = (groundAt(local + ahead * 0.6f) - groundAt(local - ahead * 0.6f)) / 1.2f, slope = Mathf.Abs(climbs);
+                bool here = slope >= StepsFrom && Seeded.Unit(path.seed + Salt, Mathf.FloorToInt(next / StepsRunEvery), 21) < StepsShare;
+                if (here) Slab(local, climbs > 0f ? ahead : -ahead, path.halfWide[i], groundAt(local), path.seed, k);
+                next += here ? Mathf.Max(StepRise / slope, 0.45f) * Mathf.Lerp(0.85f, 1.3f, Seeded.Unit(path.seed + Salt, k, 22)) : 0.5f;
+            }
+            run += length;
+        }
+    }
+
+    void Slab(Vector2 local, Vector2 up, float half, float ground, int seed, int k)
+    {
+        const int corners = 7;
+        float wide = half * Mathf.Lerp(0.7f, 1.05f, Seeded.Unit(seed + Salt, k, 23)), turned = (Seeded.Unit(seed + Salt, k, 24) - 0.5f) * 0.5f;
+        var ahead = new Vector2(up.x * Mathf.Cos(turned) - up.y * Mathf.Sin(turned), up.x * Mathf.Sin(turned) + up.y * Mathf.Cos(turned));
+        var side = new Vector2(-ahead.y, ahead.x);
+        var middle = new Vector3(local.x, ground + StepThick * 0.45f, local.y);
+        var top = new Vector3[corners];
+        for (int j = 0; j < corners; j++)
+        {
+            float angle = j * Mathf.PI * 2f / corners, out_ = Mathf.Lerp(0.82f, 1.12f, Seeded.Unit(seed + Salt, k, 25 + j));
+            var at = side * (Mathf.Cos(angle) * wide * out_) + ahead * (Mathf.Sin(angle) * StepDeep * out_);
+            top[j] = middle + new Vector3(at.x, 0f, at.y);
+        }
+        for (int j = 0; j < corners; j++)
+        {
+            var a = top[j];
+            var b = top[(j + 1) % corners];
+            var under = Vector3.down * (StepThick * 2.2f);
+            Face(middle, a, b);
+            Face(a, b + under, b);
+            Face(a, a + under, b + under);
         }
     }
 
@@ -70,6 +140,7 @@ public sealed class PathStones
     {
         float share = PathEarthLook.Of(path.ground).stones * Mathf.Lerp(0.6f, 1.2f, path.wear);
         float reach = path.halfWide[0];
+        if (!Nears(path.line[0] - frame, path.line[0] - frame, reach + Apart)) return;
         int k = 0;
         for (float y = -reach; y <= reach; y += Apart)
             for (float x = -reach; x <= reach; x += Apart, k++)
@@ -77,6 +148,7 @@ public sealed class PathStones
                 var offset = new Vector2(x, y) + new Vector2(Seeded.Unit(path.seed + Salt, k, 1) - 0.5f, Seeded.Unit(path.seed + Salt, k, 6) - 0.5f) * Apart;
                 float sides = offset.magnitude / reach;
                 var at = path.line[0] + offset;
+                if (!Holds(at - frame)) continue;
                 float round = Mathf.Atan2(offset.y, offset.x) * reach;
                 float often = Mathf.Lerp(0.06f, 0.5f, sides) * share, grouped = 0.45f + 1.3f * Group(path.seed, round), roll = Seeded.Unit(path.seed + Salt, k, 2);
                 if (sides > 1.1f || roll > often * (grouped + 1.01f) || roll > often * (grouped + Steep(at - frame, Vector2.right, Vector2.up, groundAt))) continue;

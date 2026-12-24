@@ -61,10 +61,11 @@ public sealed class SingersAlive : LiveVillage
 
     public List<GuestPlace> Places { get; private set; } = new();
 
-    public void Settles(SongTold told, int day, System.Func<int, Vector2?> cameFrom)
+    public void Settles(SongTold told, int day, System.Func<int, Vector2?> cameFrom, StormOverHome storm = null, HomeStormDay hours = null)
     {
         var came = InOrder(told.story);
-        string now = day + " " + string.Join(" ", came);
+        bool blown = storm != null && hours != null && HomeStormLife.Touches(storm.ruin, hours);
+        string now = day + " " + string.Join(" ", came) + (blown ? " storm " + storm.ruin.people.Count : "");
         if (now == settled) return;
         settled = now;
         Places = HomeGuests.Places(home, came.ConvertAll(p => cities[IndexOf(p)].kind));
@@ -80,8 +81,20 @@ public sealed class SingersAlive : LiveVillage
                 from = cameFrom?.Invoke(came[k]) ?? home.plan.site.DockHead;
             }
             HomeGuests.Stays(home, Places[k], one, sky, at, from);
-            life.Instead(life.people[i], new List<LiveStay>(one.stays));
+            var stays = new List<LiveStay>(one.stays);
+            if (blown && HomeStormLife.GuestIn(storm.ruin, Places[k].hut, Places.GetRange(0, k).FindAll(p => p.hut == Places[k].hut).Count) is { } sheltered)
+                stays = HomeStormLife.Guest(home, storm.morning, hours, CarryPlan.People + k, sheltered, HomeGuests.ByTheFire(home.plan, Places[k]), stays);
+            life.Instead(life.people[i], stays);
         }
+    }
+
+    public List<(int hut, HomeAge age)> Sheltered(SongStory story)
+    {
+        var came = InOrder(story);
+        var places = HomeGuests.Places(home, came.ConvertAll(p => cities[IndexOf(p)].kind));
+        var all = new List<(int, HomeAge)>();
+        for (int k = 0; k < came.Count; k++) all.Add((places[k].hut, singers[IndexOf(came[k])].age switch { AgeBand.Child => HomeAge.Child, AgeBand.Old => HomeAge.Old, _ => HomeAge.Grown }));
+        return all;
     }
 
     public System.Func<double, double> DayBegan = _ => 0.0;

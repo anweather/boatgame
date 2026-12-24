@@ -75,6 +75,8 @@ public class Castaway : MonoBehaviour
     public bool GustDue { get; private set; }
     public double GustStrikes { get; private set; } = double.NaN;
     public Vector2 GustPlace { get; private set; }
+    public double SmallGust { get; private set; } = double.NaN;
+    public Vector2 SmallGustPlace { get; private set; }
     public float SignFrom { get; private set; } = -1f;
     public float StruckFrom { get; private set; } = -1f;
     public float MastBrokeFrom { get; private set; } = -1f;
@@ -214,6 +216,7 @@ public class Castaway : MonoBehaviour
                 Debug.Log(string.Format(inv, "GUST the warning sign at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head: the gust strikes at {2:0.00} s", GameClock.World, dock, GustStrikes));
             }
         }
+        TellsOfTheGust(dock);
         bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
         if (!LandFaces.Gone(raft) && blowing && !gustSaid && GameClock.World >= GustStrikes)
         {
@@ -242,6 +245,8 @@ public class Castaway : MonoBehaviour
         sky.gustStrikes = GustStrikes;
         sky.gustPlace = GustPlace;
         sky.gustStrength = GustStrength;
+        sky.smallGust = SmallGust;
+        sky.smallGustPlace = SmallGustPlace;
         sky.gustLeaves = GustLeaves;
     }
 
@@ -280,10 +285,26 @@ public class Castaway : MonoBehaviour
         GustPlace = place;
     }
 
+    void TellsOfTheGust(float dock)
+    {
+        if (!Sky.SquallWarns || !GustDue || !Breezing || !Done || !double.IsNaN(SmallGust) || LandFaces.Gone(raft) || raft.Stowed || !Keeper || !SquallSigns.GustComes(dock)) return;
+        var going = raft.Body.linearVelocity;
+        SmallGust = GameClock.World + SquallSigns.GustWarns;
+        SmallGustPlace = new Vector2(raft.transform.position.x + going.x * SquallSigns.GustWarns, raft.transform.position.z + going.z * SquallSigns.GustWarns);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GUST a small one first: the raft {0:0.0} m from the dock's head, it passes at {1:0.00} s", dock, SmallGust));
+    }
+
+    public void SmallGustFollow(double passes, Vector2 place)
+    {
+        if (!Begun) return;
+        SmallGust = passes;
+        SmallGustPlace = place;
+    }
+
     public void SkipTheGust()
     {
         GustDue = false;
-        GustStrikes = double.NaN;
+        GustStrikes = SmallGust = double.NaN;
         if (LandFaces.Gone(raft) || raft.remote) return;
         if (raft.MastBroken) raft.StepMast();
         raft.Spare(true);
@@ -452,6 +473,7 @@ public class Castaway : MonoBehaviour
         mouldAt.y = plan.Height(new Vector2(mouldAt.x, mouldAt.z)) + Moulds.Height * 0.5f + 0.05f;
         Moulds.SetPlace(Moulds.ByTheWreck, mouldAt);
         things.MakeMoulds();
+        things.MakeTheCampsLamp(plan);
         for (int i = 0; i < 5 && plan.cay == null; i++)
         {
             var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);
@@ -598,6 +620,7 @@ public class Castaway : MonoBehaviour
         GustDue = Breezing && !saved.gusted;
         GustStrikes = saved.gustHad ? saved.gustAt : double.NaN;
         GustPlace = saved.gustPlace;
+        SmallGust = double.NaN;
         gustSaid = gustTook = saved.gustHad && GameClock.World >= GustStrikes;
         Storm(saved.storm);
     }
@@ -614,7 +637,15 @@ public class Castaway : MonoBehaviour
         Put(b, at, turned);
     }
 
-    public bool CanSkip => Begun && !Waiting && parts != null && !LandFaces.Gone(raft) && SharedRoles.MaySkipAhead(Keeper, !raft.remote) && LandCrew.Mine != null;
+    public bool CanSkip => Begun && !Waiting && parts != null && !LandFaces.Gone(raft) && SharedRoles.MaySkipAhead(Keeper) && LandCrew.Mine != null;
+
+    bool Skips()
+    {
+        if (!CanSkip) return false;
+        if (SharedRoles.TakesTheRaftBackFirst(Keeper, !raft.remote)) Peers.Net.TakeBoatBack(raft.transform);
+        return !raft.remote;
+    }
+
     public int Jumps { get; private set; }
     public bool Storming { get; private set; }
 
@@ -633,7 +664,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToRaft()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         FinishRaft();
         var s = LandCrew.Mine;
         if (s.Deck != raft) s.BoardAt(raft.Deck, raft.transform.position);
@@ -655,7 +686,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToVillage()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
@@ -667,7 +698,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToForest()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
@@ -688,7 +719,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToValley()
     {
-        if (!CanSkip || !ValleyHere(seed)) return;
+        if (!ValleyHere(seed) || !Skips()) return;
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
@@ -702,7 +733,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToCrossing()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
@@ -716,7 +747,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToStorm()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
@@ -728,7 +759,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToSea()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
@@ -739,7 +770,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToOpenSea()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
@@ -752,7 +783,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipTo(Vector3 at, Quaternion turned, bool sailSet)
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         SkipToRaft();
         ClearTheSky();
         PutAboard(raft, at, turned);
@@ -761,7 +792,7 @@ public class Castaway : MonoBehaviour
 
     public bool ReadyToJump()
     {
-        if (!CanSkip) return false;
+        if (!Skips()) return false;
         FinishRaft();
         ClearTheSky();
         return true;
@@ -792,7 +823,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToGlass()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         int light = GlassNext;
         bool found = GlassPlace(seed, GameClock.World, Pace.Settings, out var at);
         GlassAt = at;
@@ -817,7 +848,7 @@ public class Castaway : MonoBehaviour
 
     public void SkipToFlax()
     {
-        if (!CanSkip) return;
+        if (!Skips()) return;
         var isle = Flax.FirstIsland(seed);
         if (!Flax.Landing(isle, out var stand, out var water)) return;
         SkipToRaft();

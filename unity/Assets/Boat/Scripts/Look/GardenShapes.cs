@@ -129,43 +129,47 @@ public static class GardenShapes
         }
     }
 
-    static void Lump(ForestShapes.Shape s, Vector3 at, Vector3 r, Color top, Color low)
+    static void Lump(ForestShapes.Shape s, Vector3 at, Vector3 r, Color top, Color low, int round = 10)
     {
-        var x = new Vector3(r.x, 0f, 0f);
-        var y = new Vector3(0f, r.y, 0f);
-        var z = new Vector3(0f, 0f, r.z);
-        Vector3[] round = { x, z, -x, -z };
-        for (int i = 0; i < 4; i++)
+        int k = s.verts.Count, seed = Mathf.RoundToInt((at.x + 3f * at.y + 7f * at.z) * 40f + r.x * 90f);
+        void Put(Vector3 p, Color c)
         {
-            var a = round[i];
-            var b = round[(i + 1) % 4];
-            int k = s.verts.Count;
-            var n = (a + b).normalized;
-            s.verts.Add(at + y); s.verts.Add(at + a); s.verts.Add(at + b);
-            s.normals.Add((n + Vector3.up).normalized); s.normals.Add((n + Vector3.up).normalized); s.normals.Add((n + Vector3.up).normalized);
-            s.colors.Add(top); s.colors.Add(Color.Lerp(top, low, 0.5f)); s.colors.Add(Color.Lerp(top, low, 0.5f));
-            s.tris.Add(k); s.tris.Add(k + 1); s.tris.Add(k + 2);
-            k = s.verts.Count;
-            s.verts.Add(at - y); s.verts.Add(at + b); s.verts.Add(at + a);
-            s.normals.Add((n - Vector3.up).normalized); s.normals.Add((n - Vector3.up).normalized); s.normals.Add((n - Vector3.up).normalized);
-            s.colors.Add(low); s.colors.Add(Color.Lerp(top, low, 0.5f)); s.colors.Add(Color.Lerp(top, low, 0.5f));
-            s.tris.Add(k); s.tris.Add(k + 1); s.tris.Add(k + 2);
+            s.verts.Add(at + Vector3.Scale(p, r));
+            s.normals.Add((new Vector3(p.x / r.x, p.y / r.y, p.z / r.z).normalized + Vector3.up * 0.35f).normalized);
+            s.colors.Add(c);
+        }
+        Put(new Vector3(0.1f, 0.96f, -0.08f), top);
+        Put(new Vector3(0f, -0.75f, 0f), low);
+        for (int i = 0; i < round; i++)
+        {
+            if (round < 8)
+            {
+                Put(new Vector3(Mathf.Cos(i * 2f * Mathf.PI / round), 0.1f, Mathf.Sin(i * 2f * Mathf.PI / round)), Color.Lerp(low, top, 0.5f));
+                continue;
+            }
+            float a = i * 2f * Mathf.PI / round + 0.4f * (S(1461, seed + i) - 0.5f), out_ = i % 2 == 0 ? 1.06f + 0.16f * S(1462, seed + i) : 0.66f + 0.14f * S(1463, seed + i), up = i % 2 == 0 ? 0.62f * (S(1464, seed + i) - 0.45f) : 0.42f * S(1465, seed + i);
+            Put(new Vector3(Mathf.Cos(a) * out_, up, Mathf.Sin(a) * out_), Color.Lerp(low, top, i % 2 == 0 ? 0.75f : 0.3f));
+        }
+        for (int i = 0; i < round; i++)
+        {
+            int p = k + 2 + i, q = k + 2 + (i + 1) % round;
+            foreach (int v in new[] { k, q, p, k + 1, p, q }) s.tris.Add(v);
         }
     }
 
     static void Cards(ForestShapes.Shape s, Vector3 foot, float wide, float low, float high, int cards, Color top, Color bottom, float turn)
     {
-        for (int c = 0; c < cards; c++)
+        int leaves = cards * 2 - 1;
+        for (int c = 0; c < leaves; c++)
         {
-            float a = turn + c * Mathf.PI / cards;
-            var side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * wide;
-            var n = new Vector3(-Mathf.Sin(a), 0.4f, Mathf.Cos(a)).normalized;
+            float a = turn + c * 2f * Mathf.PI / leaves, rise = 0.72f + 0.4f * S(1466, c);
+            Vector3 way = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new Vector3(-way.z, 0f, way.x) * (wide * 0.24f);
+            Vector3 root = foot + Vector3.up * low, broad = foot + way * (wide * 0.5f) + Vector3.up * Mathf.Lerp(low, high, 0.8f * rise), tip = foot + way * (wide * 1.05f) + Vector3.up * Mathf.Lerp(low, high, 0.66f * rise);
             int k = s.verts.Count;
-            s.verts.Add(foot - side + Vector3.up * low); s.verts.Add(foot - side * 0.7f + Vector3.up * high); s.verts.Add(foot + side * 0.7f + Vector3.up * high); s.verts.Add(foot + side + Vector3.up * low);
-            for (int i = 0; i < 4; i++) s.normals.Add(n);
-            s.colors.Add(bottom); s.colors.Add(top); s.colors.Add(top); s.colors.Add(bottom);
-            s.tris.Add(k); s.tris.Add(k + 1); s.tris.Add(k + 2);
-            s.tris.Add(k); s.tris.Add(k + 2); s.tris.Add(k + 3);
+            foreach (var p in new[] { root, broad - side, tip, broad + side }) s.verts.Add(p);
+            for (int i = 0; i < 4; i++) s.normals.Add((Vector3.up + way * 0.3f + side.normalized * (i == 1 ? -0.4f : i == 3 ? 0.4f : 0f)).normalized);
+            s.colors.Add(bottom); s.colors.Add(top); s.colors.Add(top); s.colors.Add(Color.Lerp(top, bottom, 0.5f));
+            foreach (int i in new[] { 0, 2, 1, 0, 3, 2 }) s.tris.Add(k + i);
         }
     }
 
@@ -259,7 +263,7 @@ public static class GardenShapes
         for (int f = 0; f < 10; f++)
         {
             var tip = tips[f % tips.Count] + new Vector3(S(1109, f) - 0.5f, -0.6f - S(1110, f) * 0.6f, S(1111, f) - 0.5f) * 1.2f;
-            Lump(s, tip, new Vector3(0.18f, 0.2f, 0.18f), C(p.Fruit(0f)), C(p.Fruit(0f)) * 0.75f);
+            Lump(s, tip, new Vector3(0.18f, 0.2f, 0.18f), C(p.Fruit(0f)), C(p.Fruit(0f)) * 0.75f, 5);
         }
         Sway(s, leaves);
         return s;
@@ -646,9 +650,9 @@ public static class GardenShapes
         var bud = hang + new Vector3(0.2f, -0.9f, 0f);
         Stick(s, lead, hang, 0.03f, 0.03f, C(p.mid) * 0.8f);
         Stick(s, hang, bud, 0.03f, 0.025f, C(p.mid) * 0.8f);
-        Lump(s, bud + Vector3.down * 0.15f, new Vector3(0.1f, 0.2f, 0.1f), C(p.Flower(0f)), C(p.Flower(0f)) * 0.7f);
+        Lump(s, bud + Vector3.down * 0.15f, new Vector3(0.1f, 0.2f, 0.1f), C(p.Flower(0f)), C(p.Flower(0f)) * 0.7f, 5);
         for (int f = 0; f < 6; f++)
-            Lump(s, Vector3.Lerp(hang, bud, (f + 0.5f) / 6f) + new Vector3(0.08f * Mathf.Cos(f * 2f), 0f, 0.08f * Mathf.Sin(f * 2f)), new Vector3(0.06f, 0.09f, 0.06f), C(p.Fruit(0f)), C(p.Fruit(0f)) * 0.8f);
+            Lump(s, Vector3.Lerp(hang, bud, (f + 0.5f) / 6f) + new Vector3(0.08f * Mathf.Cos(f * 2f), 0f, 0.08f * Mathf.Sin(f * 2f)), new Vector3(0.06f, 0.09f, 0.06f), C(p.Fruit(0f)), C(p.Fruit(0f)) * 0.8f, 5);
         Sway(s, leaves);
         return s;
     }

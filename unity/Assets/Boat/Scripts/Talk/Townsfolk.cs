@@ -143,15 +143,23 @@ public static class Townsfolk
         for (int h = 0; h < town.homes.Count; h++)
             foreach (var m in town.homes[h].household)
             {
-                int k = all.Count, salt = 0;
-                string name;
-                do name = book.Take(unchecked(town.seed * 1000003 + town.place * 7919 + k), Person.Salt + salt++);
-                while (!taken.Add(name));
+                int k = all.Count;
+                string name = m.name ?? NameOf(town, k, book, taken);
+                taken.Add(name);
                 var p = new Person { town = town, index = k, name = name, age = m.age, job = m.job, trade = m.trade, household = h, home = town.homes[h] };
                 if (m.age != AgeBand.Child) Employ(town, p, ps, ways);
                 all.Add(p);
             }
         return all;
+    }
+
+    static string NameOf(TalkTown town, int person, NameBook book, HashSet<string> taken)
+    {
+        string name;
+        int salt = 0;
+        do name = book.Take(unchecked(town.seed * 1000003 + town.place * 7919 + person), Person.Salt + salt++);
+        while (taken.Contains(name));
+        return name;
     }
 
     static void Employ(TalkTown town, Person p, PeopleSettings ps, TownWays ways)

@@ -12,6 +12,7 @@ public interface ISharedBoat
     void AskHarpoon(HarpoonAsk ask, Vector2 aim, float seconds);
     void Jump(Vector3 to, Quaternion turned);
     void AskBreakMast();
+    void AskStory(int deed);
     void AskBlow(Vector3 force, Vector3 at);
     void TellIcebergStruck(Vector3 at, float closing);
 }

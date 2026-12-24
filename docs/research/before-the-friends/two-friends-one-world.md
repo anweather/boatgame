@@ -26,6 +26,8 @@ That is eleven rows and twelve faults: the first row holds two.
 
 ## Not mended, and what to say
 
+(All four are mended since: `whoever-is-there.md`.)
+
 | What one sees | How often | What to say |
 |---|---|---|
 | **The big moments wait for the host.** A singer of the old song sits and sings on a far city's quay but does not answer a friend who is there alone; the finished ship is not launched; the village's people do not go ashore from the ship. The machine that decides looks only at a city or shore that stands on that machine | A friend alone at a far city, the host kilometres away | "Take the host along to the cities." |
