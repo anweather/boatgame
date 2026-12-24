@@ -11,6 +11,7 @@ LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and 
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
 MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
+Net/TextPacked.cs packs a text with .NET's DeflateStream, which is no plain sum the turner could take over, and a page joins nobody
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not

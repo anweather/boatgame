@@ -11,7 +11,7 @@ citykindfaces 100.0
 crossing 79.0
 far 74.1
 games 83.2
-goals 49.7
+goals 49.6
 ice 79.7
 islandmaker 63.1
 kit 85.1

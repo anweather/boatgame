@@ -1199,7 +1199,6 @@ Net/HandoverEase.cs
 Net/HostClockFollow.cs
 Net/JoinWait.cs
 Net/TalkPacked.cs
-Net/TextPacked.cs
 Patches/PatchChanges.cs
 Patches/PatchFire.cs
 Patches/PatchGrip.cs
