@@ -20,7 +20,7 @@ A little after noon and not a breath of wind. Two kites are tied to one beam. On
 |---|---|
 | ![](2-the-basket.jpg) a wet sheet from the basket | ![](3-hung.jpg) four bars, one at each edge of the rock |
 | ![](4-next-day.jpg) the next day the wind is there | ![](5-the-other-way.jpg) every kite in the sky one way, the blue one the other |
-| ![](6-gone.jpg) the child's sheet goes | ![](7-in-the-hand.jpg) the string in one's own hand |
+| ![](6-gone.jpg) the wind blows in on the child's sheet, and it goes | ![](7-in-the-hand.jpg) the string in one's own hand |
 
 - **Two kites, never explained.** The kite maker says only: "Never mind the blue one. She's always early." What the *washing* wants is said plainly ("Blown out over the edge, it dries. Blown in over the rock, it goes."), what the kites are is not.
 - **Hands:** a wet sheet from the basket, on to a bar, off again when it is dry. The small ring is the game's own; no mark, no count.
