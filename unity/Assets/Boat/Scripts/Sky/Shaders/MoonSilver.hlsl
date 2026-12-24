@@ -28,11 +28,15 @@ float3 SilverSky(float3 d, float3 moon, float3 c)
     return lerp(c, ink * (lum / dot(ink, Lum)), Silver);
 }
 
-float3 SilverCloud(float mu, float od, float local, float dens, float3 moonlight)
+float SilverScattered(float mu)
 {
     float toward = saturate(mu);
+    return SilverFacing + SilverFringe * pow(toward, SilverFringeFocus) + SilverBurn * pow(toward, SilverBurnFocus);
+}
+
+float3 SilverCloud(float scattered, float od, float local, float dens, float3 moonlight)
+{
     float skin = exp(-od * SilverSkin) + SilverSeeps * exp(-od * SilverSeepsLess);
-    float scattered = SilverFacing + SilverFringe * pow(toward, SilverFringeFocus) + SilverBurn * pow(toward, SilverBurnFocus);
     float shade = SilverBody * lerp(SilverBase, 1.0, saturate(local * 1.5)) * (0.5 + 1.1 / (1.0 + SilverFormShows * od)) * lerp(SilverThin, SilverThick, saturate(dens));
     float lit = dot(moonlight, Lum) * scattered * skin;
     return Silvered((SilverMost * (1.0 - exp(-lit / SilverMost)) + dot(_AmbientTop, Lum) * shade).xxx);

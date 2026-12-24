@@ -5,7 +5,7 @@
 #ifndef BOAT_OPEN_SKIES
 #define BOAT_OPEN_SKIES
 
-static float DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0;
+static float DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0, OpensLevel = 0.0, OpensCommon = 0.0, SplitHere = 0.0;
 static const float RoundMip = 3.0, OpensFrom = 0.3, OpensOwn = 0.4, OpensOwnMost = 0.03, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0;
 static const float OpensFairTill = 0.57, OpensDampFrom = 0.61, OpensLess = 0.29;
 static const float OpensTill = 0.64, OpensCloses = 2.4, SplitFrom = 0.44, SplitWhole = 0.62, SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6;
@@ -16,35 +16,40 @@ static const float EdgeBurns = 1.1, EdgeThin = 1.1, EdgeRound = 2.0, EdgeNear = 
 
 float4 RegionAt(float2 xz, float mip);
 
-float OpensUnder(float overcast, float damp)
+float EyeAboveClouds() { return smoothstep(_CloudBase, _CloudBase + OpensAbove, _WorldSpaceCameraPos.y); }
+
+float OpensUnder(float overcast, float damp, float above)
 {
-    float above = smoothstep(_CloudBase, _CloudBase + OpensAbove, _WorldSpaceCameraPos.y);
     return (1.0 - smoothstep(OpensGreyFrom, OpensGreyGone, overcast)) * (1.0 - above * smoothstep(OpensFairTill, OpensDampFrom, damp));
 }
 
 float HeapsAir(float air)
 {
-    float past = max(DampRound - OpensFrom, 0.0), closing = max(DampRound - OpensTill, 0.0);
-    float level = min(DampRound, OpensFrom) + past * OpensLess + closing * closing * OpensCloses;
-    float opened = clamp(level * _CloudCoverage + min((air - DampRound * _CloudCoverage) * OpensOwn, OpensOwnMost), 0.0, air);
+    float opened = clamp(OpensLevel + min((air - OpensCommon) * OpensOwn, OpensOwnMost), 0.0, air);
     return lerp(air, opened, OpensHere);
 }
 
 float HeapsSplit()
 {
-    return smoothstep(SplitFrom, SplitWhole, DampRound) * OpensHere;
+    return SplitHere;
 }
 
-float3 RoundOf(float4 round)
+float3 RoundOf(float4 round, float above)
 {
-    return float3(round.r, OpensUnder(round.a, round.r), smoothstep(GreyFrom, GreyFull, round.a));
+    return float3(round.r, OpensUnder(round.a, round.r, above), smoothstep(GreyFrom, GreyFull, round.a));
 }
+
+float3 RoundOf(float4 round) { return RoundOf(round, EyeAboveClouds()); }
 
 void RoundIs(float3 round)
 {
     DampRound = round.x;
     OpensHere = round.y;
     GreyRound = round.z;
+    float past = max(DampRound - OpensFrom, 0.0), closing = max(DampRound - OpensTill, 0.0);
+    OpensLevel = (min(DampRound, OpensFrom) + past * OpensLess + closing * closing * OpensCloses) * _CloudCoverage;
+    OpensCommon = DampRound * _CloudCoverage;
+    SplitHere = smoothstep(SplitFrom, SplitWhole, DampRound) * OpensHere;
 }
 
 float FairVeils(float3 d, float3 camera)
@@ -66,10 +71,10 @@ float OpenHere(float up)
     return HeapsSplit() * smoothstep(OpenGlowFrom, OpenGlowTo, up);
 }
 
-float3 BurningEdge(float3 d, float3 sun, float3 p, float dist, float od)
+float3 BurningEdge(GlowOnRay g, float3 p, float dist, float od)
 {
-    float toward = GlowToward(d, sun) * (1.0 - smoothstep(EdgeNear, EdgeFar, dist));
-    return GlowTint(EdgeBurns * pow(toward, EdgeRound) * exp(-EdgeThin * od) * GlowReaches(p.y, dist, toward)) * (_Afterglow.x * _Afterglow.z * HeapsSplit());
+    float toward = g.toward * (1.0 - smoothstep(EdgeNear, EdgeFar, dist));
+    return GlowTint(EdgeBurns * pow(toward, EdgeRound) * exp(-EdgeThin * od) * GlowReached(p.y, dist, toward) * g.lasts) * (_Afterglow.x * _Afterglow.z * HeapsSplit());
 }
 
 #endif

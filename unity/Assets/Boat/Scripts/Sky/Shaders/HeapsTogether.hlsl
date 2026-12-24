@@ -44,7 +44,7 @@ float4 RegionFlat(float2 xz, float mip)
     return SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, RegionPlace(xz, mip), mip);
 }
 
-void StretchRead(inout Stretch s)
+void StretchRead(inout Stretch s, float4 landReach, float eyeAbove)
 {
     s.q = PlainFour(s.p, s.layer, s.column);
     s.wander = WanderFour(s.q);
@@ -52,7 +52,7 @@ void StretchRead(inout Stretch s)
     float2 middle = 0.5 * float2(s.p.x.y + s.p.x.z, s.p.z.y + s.p.z.z), first = float2(s.p.x.x, s.p.z.x), last = float2(s.p.x.w, s.p.z.w);
     float4 broad = RegionFlat(middle, CastMip), round = RegionFlat(middle, RoundMip), ends = (float4(first, last) - _CloudRegionRect.xyxy) * _CloudRegionRect.z;
     float plain = min(SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, ends.xy, 0).g, SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, ends.zw, 0).g);
-    s.cast = CastShareOf(middle, broad, round, s.whole);
+    s.cast = CastShareOf(middle, broad, round, eyeAbove, s.whole);
     s.kept = 1.0;
     bool land = false;
     STEPS_IN_TURN
@@ -60,7 +60,7 @@ void StretchRead(inout Stretch s)
         float4 at = ByStep(turned);
         float2 xz = Of(s.p, at).xz;
         [branch] if (_StormAfarWay.w > 0.0) Change(s.kept, StormKept(xz), at);
-        [flatten] if (at.x + at.w > 0.5) land = land || LandCloudNear(xz);
+        [flatten] if (at.x + at.w > 0.5) land = land || LandCloudNear(xz, landReach);
     }
     s.plain = _CloudRegionRect.w > 0.5 && plain > 0.5 && !land ? 1.0 : 0.0;
 }
@@ -232,54 +232,43 @@ HeapForm FormOf(HeapsFour four, float4 at)
     return f;
 }
 
-float2 TallBulged(float bulged, float layer, float2 warp, float4 wide, float land)
+float TallBulges(float4 wide, float land) { return max(max(wide.g * 4.0, NearStormTower(wide)), land) > 0.05 ? 1.0 : 0.0; }
+
+float2 TallBulged(float bulged, float layer, float2 warp, float bulges)
 {
     float turn = layer * TallBulgeTurns + warp.x * 6.0;
-    return (max(max(wide.g * 4.0, NearStormTower(wide)), land) > 0.05 ? 1.0 : 0.0) * bulged * float2(cos(turn), sin(turn)) * TallBulge * smoothstep(TallBulgeFrom, TallBulgeFull, layer);
+    return bulges * bulged * float2(cos(turn), sin(turn)) * TallBulge * smoothstep(TallBulgeFrom, TallBulgeFull, layer);
 }
 
 void HeavyOnRay(Stretch s, inout OnRay o, bool lumps)
 {
     float gather = saturate(_CloudFluff), split = HeapsSplit(), anvils = 0.0, scuds = 0.0, most = 0.0;
     float4 anvil = 0.0, turnX = FIRST_OF(s.wander), turnY = SECOND_OF(s.wander);
-    Flats wideAt = (Flats)0, pushAt = (Flats)0, kindAt = (Flats)0, heavyAt = (Flats)0, headsAt = (Flats)0, cellsAt = (Flats)0, strayAt = (Flats)0, stormyAt = (Flats)0, iceAt = (Flats)0, smallAt = (Flats)0;
+    Flats bulge = (Flats)0;
     HeapsFour heaps = (HeapsFour)0;
-    STEPS_IN_TURN
-    {
-        float4 at = ByStep(turned);
-        float2 q = Of(s.q, at).xz;
-        Put(wideAt, RegionPlace(Of(s.column, at), 2.0), at);
-        Put(pushAt, SlicePlace(q, 3000.0), at);
-        Put(kindAt, SlicePlace(q, 20000.0), at);
-        Put(heavyAt, SlicePlace(q, 15000.0), at);
-        Put(strayAt, SlicePlace(q, 6000.0), at);
-        Put(headsAt, FootPlace(q * 0.4 + 5000.0, 24000.0), at);
-        Put(cellsAt, FootPlace(q + Of(s.wander, at).xy * 3000.0, 24000.0), at);
-    }
-    float4x4 pushed = FLAT_ROWS(_CloudPush, sampler_CloudFoot, pushAt.x, pushAt.y, 0), strays = FLAT_ROWS(_CloudWarp, sampler_CloudFoot, strayAt.x, strayAt.y, 0);
-    float4x4 cells = FLAT_ROWS(_CloudFoot, sampler_CloudFoot, cellsAt.x, cellsAt.y, 0);
-    float4 heavy = FLAT_FOUR(_CloudPush, sampler_CloudFoot, heavyAt.x, heavyAt.y, 0, w), bulged = ShapeFour(s.q, TallBulgeSize, 0.0, 0.0) - 0.5;
-    o.maps.wide = FLAT_ROWS(_CloudRegion, sampler_CloudRegion, wideAt.x, wideAt.y, 2.0);
+    float4x4 pushed = PushedFour(s.q.x, s.q.z, 3000.0);
+    Flats cells = FootprintsFour(s.q.x + turnX * 3000.0, s.q.z + turnY * 3000.0, 24000.0), stray = StrayFour(s.q.x, s.q.z, 6000.0);
+    float4 heavy = FOURTH_OF(PushedFour(s.q.x, s.q.z, 15000.0)), bulged = ShapeFour(s.q, TallBulgeSize, 0.0, 0.0) - 0.5;
+    o.maps.wide = RegionFour(s.column.x, s.column.y, 2.0);
     o.maps.push = FlatsOf(FIRST_OF(pushed) - 0.5, SECOND_OF(pushed) - 0.5);
-    o.maps.kind = FLAT_FOUR(_CloudPush, sampler_CloudFoot, kindAt.x, kindAt.y, 0, z);
-    o.maps.heads = FLAT_FOUR(_CloudFoot, sampler_CloudFoot, headsAt.x, headsAt.y, 0, r);
+    o.maps.kind = THIRD_OF(PushedFour(s.q.x, s.q.z, 20000.0));
+    o.maps.heads = FootprintFour(s.q.x * 0.4 + 5000.0, s.q.z * 0.4 + 5000.0, 24000.0);
     o.field = FieldFour(s.layer, s.q, turnY, THIRD_OF(s.wander), FOURTH_OF(s.wander), s.wobbled);
     WeatherAlong(s, o);
     STEPS_IN_TURN
     {
         float4 at = ByStep(turned), wide = Of(o.maps.wide, at);
         wide.gb *= Of(s.kept, at);
-        float2 warp = Of(s.wander, at).xy, column = Of(s.column, at), isles = column + warp * 500.0, leans = column + warp * StormWobble;
+        float2 warp = Of(s.wander, at).xy, isles = Of(s.column, at) + warp * 500.0;
         float layer = Of(s.layer, at), landKept = (1.0 - s.cast) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)), land = LandAt(isles) * landKept;
-        float2 swung = layer > TallBulgeFrom ? TallBulged(Of(bulged, at), layer, warp, wide, land) : 0.0;
-        Put(stormyAt, RegionPlace(leans + swung, 1.0), at);
-        Put(iceAt, RegionPlace(leans - _CloudWindDir * AnvilDownwind, 2.0), at);
-        Put(smallAt, FootPlace(Of(s.q, at).xz * 4.0 + warp * 1500.0 + Of(o.maps.push, at) * 2400.0, 24000.0), at);
+        float2 swung = layer > TallBulgeFrom ? TallBulged(Of(bulged, at), layer, warp, TallBulges(wide, land)) : 0.0;
+        Put(bulge, swung, at);
         Put(o.maps.land, LandAt(isles + swung) * landKept, at);
     }
-    float4x4 ice = FLAT_ROWS(_CloudRegion, sampler_CloudRegion, iceAt.x, iceAt.y, 2.0);
-    float4 stormy = FLAT_FOUR(_CloudRegion, sampler_CloudRegion, stormyAt.x, stormyAt.y, 1.0, g), small = FLAT_FOUR(_CloudFoot, sampler_CloudFoot, smallAt.x, smallAt.y, 0, r);
-    float4 front = SheetsFour(s.column.x + turnX * 7000.0 + (THIRD_OF(strays) - 0.5) * 3000.0, s.column.y + turnY * 7000.0 + (FOURTH_OF(strays) - 0.5) * 3000.0);
+    float4 leansX = s.column.x + turnX * StormWobble, leansZ = s.column.y + turnY * StormWobble;
+    float4x4 ice = RegionFour(leansX - _CloudWindDir.x * AnvilDownwind, leansZ - _CloudWindDir.y * AnvilDownwind, 2.0);
+    float4 stormy = SECOND_OF(RegionFour(leansX + bulge.x, leansZ + bulge.y, 1.0)), front = SheetsFour(s.column.x + turnX * 7000.0 + stray.x * 3000.0, s.column.y + turnY * 7000.0 + stray.y * 3000.0);
+    float4 small = FootprintFour(s.q.x * 4.0 + turnX * 1500.0 + o.maps.push.x * 2400.0, s.q.z * 4.0 + turnY * 1500.0 + o.maps.push.y * 2400.0, 24000.0);
     STEPS_IN_TURN
     {
         float4 at = ByStep(turned), field = Of(o.field, at);
@@ -294,7 +283,7 @@ void HeavyOnRay(Stretch s, inout OnRay o, bool lumps)
         m.wide.gb *= kept;
         m.kind = Of(o.maps.kind, at);
         m.heads = Of(o.maps.heads, at);
-        m.cells = Of(cells, at).xy;
+        m.cells = Of(cells, at);
         m.small = Of(small, at);
         m.rg = Of(o.rg, at) * kept;
         m.over = m.rg.a * (1.0 - split);
@@ -407,6 +396,7 @@ void StormOnRay(Stretch s, inout OnRay o, bool lumps)
         [branch] if (StormInReach(n, float3(s.p.x.x, s.p.y.x, s.p.z.x), float3(s.p.x.w, s.p.y.w, s.p.z.w)))
         {
             AfarStorm a = AfarStormOf(n);
+            float stormyTill = min(StormyTill, 0.32 * a.tall), stormyWhole = lerp(0.62, 1.0, smoothstep(ShelfFromWide, ShelfWholeWide, a.radius)), veiled = a.top * VeilHigh, veils = VeilThick * a.iced;
             float grown = _StormAfar[n].w, shown = exp(-BodyComesByFar * (1.0 - StormMarchedShare(n)) - BodyComesByAge * (1.0 - grown));
             float4 finest = LongStepsReach, finer = LongStepsReach, scrap = LongStepsReach, broad = 0.0, streaks = 0.0, fine = 0.0, pixel = max(s.t * 0.004, 15.0);
             float4 x = s.p.x - _StormAfar[n].x, z = s.p.z - _StormAfar[n].y;
@@ -432,7 +422,7 @@ void StormOnRay(Stretch s, inout OnRay o, bool lumps)
                 base = out_ < 1.8 ? base : 0.0;
                 skin -= skin < 500.0 ? AfarHeadsFinestHigh * lumpy * Of(finest, at) + BodyFinestHigh * lumpy * saturate(1.0 - dist / BodyFinestTill) * Of(finer, at) : 0.0;
                 float loose = solid < AfarBareUpTo * lumpy ? (low ? max(skin, base - p.y) : skin) : 1e6;
-                float scraps = a.iced > 0.0 ? VeilThick * a.iced * (lumps ? AfarIceOf(off - a.way * AfarLeans, a.way, a.radius, Of(broad, at), Of(streaks, at), Of(fine, at), under) : 0.0) * saturate(1.0 - abs(p.y - a.top * VeilHigh) / VeilDeep) : 0.0;
+                float scraps = a.iced > 0.0 ? veils * (lumps ? AfarIceOf(off - a.way * AfarLeans, a.way, a.radius, Of(broad, at), Of(streaks, at), Of(fine, at), under) : 0.0) * saturate(1.0 - abs(p.y - veiled) / VeilDeep) : 0.0;
                 if (low && out_ > 0.2 && out_ < 1.8)
                 {
                     loose = min(loose, ShelfAt(a, off, p.y, Of(reads.rolled, at) * 2.0) - ShelfHeads * Of(reads.shelves, at));
@@ -447,9 +437,8 @@ void StormOnRay(Stretch s, inout OnRay o, bool lumps)
                     [branch] if (thick > Of(o.dens, at))
                     {
                         Change(o.folds, scraps > BodyThick * whole ? ScrapsLit : lerp(FoldsDark, 1.0, smoothstep(-650.0, 500.0, grain)), at);
-                        Change(o.storm, lerp(StormyMost, StormyLeast, smoothstep(StormyLow, min(StormyTill, 0.32 * (a.top - _CloudBase)), rise))
-                            * lerp(0.62, 1.0, smoothstep(ShelfFromWide, ShelfWholeWide, a.radius)), at);
-                        Change(o.local, saturate(0.12 + 0.6 * smoothstep(0.0, 0.8, rise / (a.top - _CloudBase)) + (solid - loose) / (900.0 * max(lumpy, 0.3)) * 0.5), at);
+                        Change(o.storm, lerp(StormyMost, StormyLeast, smoothstep(StormyLow, stormyTill, rise)) * stormyWhole, at);
+                        Change(o.local, saturate(0.12 + 0.6 * smoothstep(0.0, 0.8, rise / a.tall) + (solid - loose) / (900.0 * max(lumpy, 0.3)) * 0.5), at);
                     }
                 }
             }
@@ -461,7 +450,7 @@ void StormOnRay(Stretch s, inout OnRay o, bool lumps)
 
 void CastOnRay(Stretch s, inout OnRay o, bool lumps)
 {
-    float whole = s.whole - CastGathers * (1.0 - s.cast), any = 0.0;
+    float whole = s.whole - CastGathers * (1.0 - s.cast), any = 0.0, clears = CastClears * smoothstep(0.4, 1.0, s.cast);
     float4 rag = 0.0, cover = -10.0, up = s.p.y - _CloudBase;
     float4 sag = ShapeFour(EasedFour(s.q.x / 8000.0, 64.0), 0.83, EasedFour(s.q.z / 8000.0, 64.0), 0.0);
     o.castBends = CastBendsFour(s.q);
@@ -489,7 +478,7 @@ void CastOnRay(Stretch s, inout OnRay o, bool lumps)
         float covered = Of(cover, at), rises = Of(up, at), local = Of(o.local, at);
         bool within = covered > -5.0;
         float sheet = within && lumps ? CastThick(covered, CastWayOf(Of(o.castBends.x, at)), Of(sag, at), Of(rag, at), rises) : 0.0;
-        float heaps = max(Of(o.dens, at) - CastClears * smoothstep(0.4, 1.0, s.cast), 0.0), high = within ? saturate(rises / CastDeep) : 1.0, here = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
+        float heaps = max(Of(o.dens, at) - clears, 0.0), high = within ? saturate(rises / CastDeep) : 1.0, here = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
         Change(o.castHere, here, at);
         Change(o.local, heaps + sheet > 0.0 ? lerp(local, high, here) : min(local, high), at);
         Change(o.beside, max(Of(o.beside, at), within ? 1.0 : 0.0), at);
@@ -542,15 +531,36 @@ Places RowOf(TowardSun a, int row) { return PlacesOf(a.x[row], a.y[row], a.z[row
 
 float3 PlaceOf(TowardSun a, float2x4 at) { return float3(Of(a.x, at), Of(a.y, at), Of(a.z, at)); }
 
-void PlacesToward(inout TowardSun a, LightOnRay r, float3 way, float inside, float far, float3 spot, bool farHeap)
+struct SunwardOnRay
 {
-    EACH_ROW
-    {
-        float4 along = farHeap ? FarInside[row] * inside : 0.0, aside = farHeap ? FarReach[row] * far : 0.0, toward = farHeap ? 0.0 : LightGone[row];
-        a.x[row] = spot.x + r.d.x * along + way.x * aside + r.from.x * toward;
-        a.y[row] = spot.y + r.d.y * along + way.y * aside + r.from.y * toward;
-        a.z[row] = spot.z + r.d.z * along + way.z * aside + r.from.z * toward;
-    }
+    float2x4 nearX, nearY, nearZ, farX, farY, farZ;
+    float3 near, far;
+    float across, shows;
+};
+
+SunwardOnRay SunwardOnRayOf(LightOnRay r)
+{
+    SunwardOnRay w;
+    float reach, weight = 1.0, kept = lerp(1.0, SeaReachKept, saturate(_CloudFluff) * (1.0 - smoothstep(0.08, 0.35, r.stands)));
+    float3 way = FarHeapWay(r.d, r.from, r.mu, reach, w.across);
+    float inside = lerp(1.0, FarHeapInsideAcross, w.across);
+    w.nearX = r.from.x * LightGone;
+    w.nearY = r.from.y * LightGone;
+    w.nearZ = r.from.z * LightGone;
+    w.farX = r.d.x * inside * FarInside + way.x * reach * FarReach;
+    w.farY = r.d.y * inside * FarInside + way.y * reach * FarReach;
+    w.farZ = r.d.z * inside * FarInside + way.z * reach * FarReach;
+    w.near = _CloudDensity * float3(1.0, kept, kept * kept) * float3(60.0, 114.0, 217.0);
+    w.far = _CloudDensity * (kept * kept * kept) * float3(1.0, kept, kept * kept) * float3(411.0, 782.0, 1486.0);
+    w.shows = r.against * (1.0 - r.front);
+    return w;
+}
+
+void PlacesToward(inout TowardSun a, SunwardOnRay w, float3 spot, bool farHeap)
+{
+    a.x = spot.x + (farHeap ? w.farX : w.nearX);
+    a.y = spot.y + (farHeap ? w.farY : w.nearY);
+    a.z = spot.z + (farHeap ? w.farZ : w.nearZ);
 }
 
 struct FieldSix
@@ -608,24 +618,16 @@ void HeavyTowardSun(Stretch s, inout TowardSun a)
 {
     float split = HeapsSplit(), gather = saturate(_CloudFluff);
     float2x4 bulged, damp, rains, over, cellsX, cellsY, small, broad, lumped, stormy;
-    FlatsEight rgAt = (FlatsEight)0, cellsAt = (FlatsEight)0, smallAt = (FlatsEight)0, bulge = (FlatsEight)0, stormyAt = (FlatsEight)0;
+    FlatsEight bulge = (FlatsEight)0;
     FieldSix field;
-    LIGHTS_IN_TURN
-    {
-        float2x4 at = ByEight(lit_);
-        float layer;
-        float2 lean, warp = a.maps.wander.xy;
-        float3 p = PlaceOf(a, at), q = PlainPlace(p, layer, lean);
-        Put(rgAt, RegionPlace(p.xz - lean + warp * 9000.0, 0.0), at);
-        Put(cellsAt, FootPlace(q.xz + warp * 3000.0, 24000.0), at);
-        Put(smallAt, FootPlace(q.xz * 4.0 + warp * 1500.0 + a.maps.push * 2400.0, 24000.0), at);
-    }
+    float bulges = TallBulges(a.maps.wide, a.maps.kinds.z), landKept = (1.0 - s.cast) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, a.maps.wide.a));
     EACH_ROW
     {
         float4 layer;
         Flats column;
         Places q = PlainFour(RowOf(a, row), layer, column);
-        float4x4 rg = FLAT_ROWS(_CloudRegion, sampler_CloudRegion, rgAt.x[row], rgAt.y[row], 0), cells = FLAT_ROWS(_CloudFoot, sampler_CloudFoot, cellsAt.x[row], cellsAt.y[row], 0);
+        float4x4 rg = RegionFour(column.x + a.maps.wander.x * 9000.0, column.y + a.maps.wander.y * 9000.0, 0.0);
+        Flats cells = FootprintsFour(q.x + a.maps.wander.x * 3000.0, q.z + a.maps.wander.y * 3000.0, 24000.0);
         float4x4 fields = FieldFour(layer, q, a.maps.wander.y, a.maps.wander.z, a.maps.wander.w, WobbleFour(q));
         bulged[row] = ShapeFour(q, TallBulgeSize, 0.0, 0.0) - 0.5;
         field.r[row] = FIRST_OF(fields);
@@ -635,9 +637,9 @@ void HeavyTowardSun(Stretch s, inout TowardSun a)
         damp[row] = FIRST_OF(rg);
         rains[row] = THIRD_OF(rg);
         over[row] = FOURTH_OF(rg);
-        cellsX[row] = FIRST_OF(cells);
-        cellsY[row] = SECOND_OF(cells);
-        small[row] = FLAT_FOUR(_CloudFoot, sampler_CloudFoot, smallAt.x[row], smallAt.y[row], 0, r);
+        cellsX[row] = cells.x;
+        cellsY[row] = cells.y;
+        small[row] = FootprintFour(q.x * 4.0 + a.maps.wander.x * 1500.0 + a.maps.push.x * 2400.0, q.z * 4.0 + a.maps.wander.y * 1500.0 + a.maps.push.y * 2400.0, 24000.0);
         broad[row] = ShapeFour(q, 4000.0, 0.0, 0.0);
         lumped[row] = ShapeFour(q, 1500.0, 0.31, 0.0);
     }
@@ -648,31 +650,36 @@ void HeavyTowardSun(Stretch s, inout TowardSun a)
         float2 lean;
         float3 p = PlaceOf(a, at);
         PlainPlace(p, layer, lean);
-        float2 swung = TallBulged(Of(bulged, at), layer, a.maps.wander.xy, a.maps.wide, a.maps.kinds.z);
+        float2 swung = TallBulged(Of(bulged, at), layer, a.maps.wander.xy, bulges);
         Put(bulge, swung, at);
-        Put(stormyAt, RegionPlace(p.xz - lean + a.maps.wander.xy * StormWobble + swung, 1.0), at);
     }
-    EACH_ROW stormy[row] = FLAT_FOUR(_CloudRegion, sampler_CloudRegion, stormyAt.x[row], stormyAt.y[row], 1.0, g);
+    EACH_ROW
+    {
+        float4 layer;
+        Flats column;
+        PlainFour(RowOf(a, row), layer, column);
+        stormy[row] = SECOND_OF(RegionFour(column.x + a.maps.wander.x * StormWobble + bulge.x[row], column.y + a.maps.wander.y * StormWobble + bulge.y[row], 1.0));
+    }
     LIGHTS_IN_TURN
     {
         float2x4 at = ByEight(lit_);
         float2 lean;
         float3 p = PlaceOf(a, at);
         float4 fields = Of(field, at);
-        float kept = StormKept(p.xz);
+        float kept = StormKept(p.xz), here = dot(at[0] + at[1], 1.0);
         HeapMaps m = (HeapMaps)0;
         PlainPlace(p, m.layer, lean);
         m.gather = gather;
         m.split = split;
-        m.warp = a.maps.wander.xy;
-        m.push = a.maps.push;
-        m.wide = a.maps.wide;
-        m.kind = a.maps.kinds.x;
-        m.heads = a.maps.kinds.y;
-        m.rainSheet = a.maps.kinds.w;
+        m.warp = a.maps.wander.xy * here;
+        m.push = a.maps.push * here;
+        m.wide = a.maps.wide * here;
+        m.kind = a.maps.kinds.x * here;
+        m.heads = a.maps.kinds.y * here;
+        m.rainSheet = a.maps.kinds.w * here;
         m.rg = float4(Of(damp, at), 0.0, Of(rains, at), Of(over, at)) * kept;
         m.over = m.rg.a * (1.0 - split);
-        m.land = LandAt(p.xz - lean + m.warp * 500.0 + float2(Of(bulge.x, at), Of(bulge.y, at))) * (1.0 - s.cast) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, m.wide.a));
+        m.land = LandAt(p.xz - lean + m.warp * 500.0 + float2(Of(bulge.x, at), Of(bulge.y, at))) * landKept;
         m.towers = max(max(m.wide.g, m.wide.b) > 0.001 ? saturate(Of(stormy, at) * kept * TowersBroad) : 0.0, m.land);
         m.rg.r = max(m.rg.r, m.land * 1.2);
         m.cells = float2(Of(cellsX, at), Of(cellsY, at));
@@ -732,7 +739,7 @@ void StormTowardSun(inout TowardSun a)
 
 void CastTowardSun(Stretch s, inout TowardSun a)
 {
-    float whole = s.whole - CastGathers * (1.0 - s.cast);
+    float whole = s.whole - CastGathers * (1.0 - s.cast), clears = CastClears * smoothstep(0.4, 1.0, s.cast);
     float2x4 ways, torn, rag;
     float2 start = 0.0;
     EACH_ROW
@@ -752,7 +759,7 @@ void CastTowardSun(Stretch s, inout TowardSun a)
         float2x4 at = ByEight(lit_);
         float up = Of(a.y, at) - _CloudBase, cover = CastClosed(Of(torn, at), -1.0);
         float sheet = up > 0.0 && up <= CastDeep + CastSag && cover >= -CastRagged ? CastThick(cover, CastWayOf(Of(ways, at)), sag, Of(rag, at), up) : 0.0;
-        Change(a.dens, max(Of(a.dens, at) - CastClears * smoothstep(0.4, 1.0, s.cast), 0.0) + sheet, at);
+        Change(a.dens, max(Of(a.dens, at) - clears, 0.0) + sheet, at);
     }
 }
 

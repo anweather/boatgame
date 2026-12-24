@@ -52,39 +52,63 @@ float3 GlowTint(float x)
     return x * float3(1.0, 0.045 + 0.425 * x * x, 0.21 + 0.04 * x * x);
 }
 
-float GlowReaches(float height, float dist, float toward)
+float GlowLasts() { return smoothstep(5.0, 3.5, _Afterglow.y); }
+
+float GlowReached(float height, float dist, float toward)
 {
     float till = GlowShadowLow + GlowShadowKm * sqrt(max(height, 0.0) * 0.001) + GlowTowardLater * toward * smoothstep(8000.0, 60000.0, dist);
-    return smoothstep(-GlowShadowSoft, GlowShadowSoft, till - _Afterglow.y) * smoothstep(5.0, 3.5, _Afterglow.y);
+    return smoothstep(-GlowShadowSoft, GlowShadowSoft, till - _Afterglow.y);
 }
+
+float GlowReaches(float height, float dist, float toward) { return GlowReached(height, dist, toward) * GlowLasts(); }
 
 float GlowHighIn(float height)
 {
     return (height - _CloudBase) / GlowFloorHigh;
 }
 
-float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float highIn, float storm, bool above)
+struct GlowOnRay
 {
-    float toward = GlowToward(d, sun), seen = saturate(highIn);
+    float toward, lobe, breath, veiled, dimmed, lasts;
+    float3 body;
+};
+
+GlowOnRay GlowOnRayOf(float3 d, float3 sun)
+{
+    GlowOnRay g;
+    g.toward = GlowToward(d, sun);
+    g.lobe = 0.03 + pow(g.toward, 7.0) * (0.95 * exp(-max(d.y, 0.0) * 4.2) + GlowBurns * exp(-max(d.y, 0.0) * 22.0));
+    g.breath = (1.0 - g.toward) * smoothstep(6.5, 4.0, _Afterglow.y);
+    g.veiled = 0.13 * min(_Afterglow.y, 5.0);
+    g.dimmed = exp2(-0.10 * _Afterglow.y);
+    g.lasts = GlowLasts();
+    g.body = lerp(GlowPlum, GlowViolet, 0.6 * (1.0 - g.toward));
+    return g;
+}
+
+float3 GlowOnCloud(GlowOnRay g, float3 p, float dist, float od, float highIn, float storm, bool above)
+{
+    float toward = g.toward, seen = saturate(highIn);
     float tall = smoothstep(GlowTallFrom, GlowTallTo, p.y) * (1.0 - smoothstep(GlowTallNear, GlowTallFar, dist));
-    float lobe = above ? lerp(0.27, 0.56, toward * toward) * lerp(1.0, 1.55 + GlowEdge * exp(-GlowEdgeThin * od) * tall, tall)
-        : max(0.03 + pow(toward, 7.0) * (0.95 * exp(-max(d.y, 0.0) * 4.2) + GlowBurns * exp(-max(d.y, 0.0) * 22.0)), GlowTallAround * tall);
+    float lobe = above ? lerp(0.27, 0.56, toward * toward) * lerp(1.0, 1.55 + GlowEdge * exp(-GlowEdgeThin * od) * tall, tall) : max(g.lobe, GlowTallAround * tall);
     float lit = exp(-(above ? GlowSkinAbove : GlowSkin) * od) + GlowDeepShare * exp(-GlowDeep * od);
     [branch] if (!above) lit = lerp(lit, GlowSoftLit * exp(-GlowSoftSkin * od), GlowSoftNear * (1.0 - smoothstep(6000.0, 20000.0, dist)));
     float faces = above ? smoothstep(0.22, 0.85, seen) : lerp(1.0, lerp(GlowSidesKept, GlowTallKept, tall), smoothstep(0.0, GlowUnderTill, seen));
-    float x = (1.0 - GlowStormDark * storm) * lit * lobe * faces * GlowReaches(p.y, dist, toward);
-    float3 body = above ? lerp(GlowHollow, lerp(GlowFloor, GlowDull, tall), seen * seen) : lerp(GlowPlum, GlowViolet, 0.6 * (1.0 - toward)) * lerp(0.8, 1.6, seen);
-    [branch] if (!above) body += GlowBreath * ((1.0 - toward) * (GlowBreathLeast + lit * lit) * smoothstep(6.5, 4.0, _Afterglow.y));
-    return (lerp(body, above ? GlowHollow : GlowViolet, 0.13 * min(_Afterglow.y, 5.0)) * (exp2(-0.10 * _Afterglow.y) * (1.0 - GlowClears * smoothstep(0.02, 0.2, x))) + GlowTint(x)) * _Afterglow.z;
+    float x = (1.0 - GlowStormDark * storm) * lit * lobe * faces * GlowReached(p.y, dist, toward) * g.lasts;
+    float3 body = above ? lerp(GlowHollow, lerp(GlowFloor, GlowDull, tall), seen * seen) : g.body * lerp(0.8, 1.6, seen);
+    [branch] if (!above) body += GlowBreath * (g.breath * (GlowBreathLeast + lit * lit));
+    return (lerp(body, above ? GlowHollow : GlowViolet, g.veiled) * (g.dimmed * (1.0 - GlowClears * smoothstep(0.02, 0.2, x))) + GlowTint(x)) * _Afterglow.z;
 }
 
-float3 GlowOnHigh(float3 d, float3 sun, float height)
+float3 GlowOnHighOf(float toward, float height)
 {
-    float toward = GlowToward(d, sun), till = GlowHighTill * saturate(height / 9000.0) + GlowHighToward * toward;
+    float till = GlowHighTill * saturate(height / 9000.0) + GlowHighToward * toward;
     float3 lit = lerp(GlowPink, GlowCoral, smoothstep(0.1, 0.8, toward)) * smoothstep(-GlowHighSoft, GlowHighSoft, till - _Afterglow.y)
         * lerp(GlowSheetTint, 1.0, saturate((height - 4500.0) / 3000.0));
     return (GlowDull * exp2(-0.2 * _Afterglow.y) + lit) * _Afterglow.z;
 }
+
+float3 GlowOnHigh(float3 d, float3 sun, float height) { return GlowOnHighOf(GlowToward(d, sun), height); }
 
 float GlowSkyShare()
 {

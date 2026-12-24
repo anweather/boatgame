@@ -10,17 +10,25 @@ static float2 PlainAir = 0.0;
 static float DampMost = 1.0;
 static bool SheetAlone = false;
 
-bool LandCloudNear(float2 xz)
+float4 LandCloudsReach()
+{
+    float4 reach = float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z), there = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w);
+    reach = there > 0.0 ? rsqrt(max(reach, 1e-12)) + LandCloudReaches : 0.0;
+    return reach * reach;
+}
+
+bool LandCloudNear(float2 xz, float4 reach)
 {
     float close = 0.0;
     [unroll] for (int isle = 0; isle < 4; isle++)
     {
         float2 off = xz - _CloudLand4[isle].xy;
-        float reach = _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
-        close = max(close, reach * reach - dot(off, off));
+        close = max(close, reach[isle] - dot(off, off));
     }
     return close > 0.0;
 }
+
+bool LandCloudNear(float2 xz) { return LandCloudNear(xz, LandCloudsReach()); }
 
 float3 PlainPlace(float3 p, out float layer, out float2 lean)
 {

@@ -19,9 +19,9 @@ static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.0
 static float3 CastSpot = 0.0;
 static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
 
-float CastShareOf(float2 xz, float4 broad, float4 round, out float whole)
+float CastShareOf(float2 xz, float4 broad, float4 round, float above, out float whole)
 {
-    RoundIs(RoundOf(round));
+    RoundIs(RoundOf(round, above));
     whole = smoothstep(CastFull, CastWhole, broad.a);
     return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a)
         * StormKept(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
@@ -32,7 +32,7 @@ float CastShare(float2 xz, out float whole)
     whole = 0.0;
     RoundIs(0.0);
     if (_CloudFluff <= 0.0) return 0.0;
-    return CastShareOf(xz, RegionAt(xz, CastMip), RegionAt(xz, RoundMip), whole);
+    return CastShareOf(xz, RegionAt(xz, CastMip), RegionAt(xz, RoundMip), EyeAboveClouds(), whole);
 }
 
 float CastNoise(float2 xz, float slice)

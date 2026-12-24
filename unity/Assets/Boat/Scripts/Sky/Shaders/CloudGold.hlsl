@@ -20,19 +20,36 @@ float GoldInFront(float od)
     return lerp(exp(-FrontFalls * od), exp(-FrontSoftFalls * od), FrontSoftShare);
 }
 
-float3 Golden(float3 c, float gold, float front)
+struct GoldOnRay
 {
-    float most = max(c.r, max(c.g, c.b));
-    return lerp(c, GoldLight * most, _CloudGold.w * gold * lerp(1.0, FrontRich, front)) * lerp(1.0, lerp(_CloudGold.z, FrontSun, front), gold);
+    float sky, rich, sun, shoulder, span;
+};
+
+GoldOnRay GoldOnRayOf(float front)
+{
+    GoldOnRay g;
+    g.sky = lerp(_CloudGold.y, FrontSkyKept, front);
+    g.rich = _CloudGold.w * lerp(1.0, FrontRich, front);
+    g.sun = lerp(_CloudGold.z, FrontSun, front);
+    g.shoulder = lerp(GoldShoulder, FrontShoulder, front);
+    g.span = lerp(GoldShoulderSpan, FrontSpan, front);
+    return g;
 }
 
-float3 GoldHeld(float3 c, float gold, float front)
+float3 Golden(float3 c, float gold, GoldOnRay g)
 {
-    float shoulder = lerp(GoldShoulder, FrontShoulder, front), span = lerp(GoldShoulderSpan, FrontSpan, front);
     float most = max(c.r, max(c.g, c.b));
-    if (most <= shoulder) return c;
-    float held = shoulder + span * (1.0 - exp(-(most - shoulder) / span));
+    return lerp(c, GoldLight * most, g.rich * gold) * lerp(1.0, g.sun, gold);
+}
+
+float3 GoldHeld(float3 c, float gold, GoldOnRay g)
+{
+    float most = max(c.r, max(c.g, c.b));
+    if (most <= g.shoulder) return c;
+    float held = g.shoulder + g.span * (1.0 - exp(-(most - g.shoulder) / g.span));
     return c * lerp(1.0, held / most, gold);
 }
+
+float3 GoldHeld(float3 c, float gold, float front) { return GoldHeld(c, gold, GoldOnRayOf(front)); }
 
 #endif

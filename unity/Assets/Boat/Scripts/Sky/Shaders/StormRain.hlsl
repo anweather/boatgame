@@ -68,11 +68,25 @@ float2 RainLandsAt(float3 p)
     return lands + StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainFraysWide) * RainFrays;
 }
 
-float3 StormRainLightOf(StormRain r, float3 p, float t, float mu, float3 sun, float3 sunAtIt, float3 air)
+struct RainLit
 {
-    float low = 1.0 - smoothstep(0.08, 0.24, sun.y), thin = exp(-4.5 * r.middle * r.strand);
-    float3 l = _AmbientBottom * RainSlate * lerp(1.25, 0.85, r.middle);
-    l += sunAtIt * _CloudLight * (RainGlows * low * thin * min(0.12 + Phase(mu, RainGlowForward), RainGlowMost));
+    float3 slate;
+    float glows;
+};
+
+RainLit RainLitOf(float mu, float3 sun)
+{
+    RainLit l;
+    l.slate = _AmbientBottom * RainSlate;
+    l.glows = _CloudLight * RainGlows * (1.0 - smoothstep(0.08, 0.24, sun.y)) * min(0.12 + Phase(mu, RainGlowForward), RainGlowMost);
+    return l;
+}
+
+float3 StormRainLightOf(StormRain r, float3 p, float t, RainLit lit, float3 sunAtIt, float3 air)
+{
+    float thin = exp(-4.5 * r.middle * r.strand);
+    float3 l = lit.slate * lerp(1.25, 0.85, r.middle);
+    l += sunAtIt * (lit.glows * thin);
     [branch] if (_Afterglow.x > 0.0) l = lerp(l, AfarGlowBody * _Afterglow.z * lerp(1.1, 0.75, r.middle), _Afterglow.x);
     float spray = RainSpray * exp(-max(p.y, 0.0) / RainSprayHigh);
     return lerp(l, air, saturate(1.0 - exp(-t / RainAirAway) * (1.0 - spray)));
@@ -80,7 +94,7 @@ float3 StormRainLightOf(StormRain r, float3 p, float t, float mu, float3 sun, fl
 
 float3 StormRainLight(StormRain r, float3 p, float t, float mu, float3 sun, float3 air)
 {
-    return StormRainLightOf(r, p, t, mu, sun, SunAt(p.y, sun), air);
+    return StormRainLightOf(r, p, t, RainLitOf(mu, sun), SunAt(p.y, sun), air);
 }
 
 #endif

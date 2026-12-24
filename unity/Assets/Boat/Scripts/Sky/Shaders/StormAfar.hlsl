@@ -63,8 +63,6 @@ static bool StormsAfarSeen = true;
 static float AfarSeenAt = 1.0e7;
 
 float3 TowerHeld(float3 l);
-float3 GoldHeld(float3 c, float gold, float front);
-float FacesTheSun(float mu);
 
 float StormAfarShare(float away)
 {
@@ -109,9 +107,14 @@ float AfarLoose(float3 at)
 
 struct AfarStorm
 {
-    float2 way;
-    float radius, top, slice, pixel, full, iced, rains;
+    float2 way, iceMiddle;
+    float3 lens;
+    float4 wide, roof, cap, standsX, standsZ;
+    float radius, top, slice, pixel, full, iced, rains, tall, joins, narrows, narrowsBy, swells, iceUnder, lumps, shelf;
 };
+
+static const float4 AfarColumnsRound = float4(0.0, -0.58, 0.5, 0.3), AfarColumnsOver = float4(0.0, 0.0, -0.4, 0.7), AfarColumnsCap = float4(0.2, 0.3, 0.26, 0.2);
+static const float ShelfFromWide = 2000.0, ShelfWholeWide = 3000.0;
 
 float AfarFull(float away)
 {
@@ -130,6 +133,23 @@ AfarStorm AfarStormOf(int k)
     s.rains = _StormAfarLife[k].y;
     s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);
     s.pixel = 15.0;
+    s.tall = s.top - _CloudBase;
+    s.joins = s.radius * AfarJoins;
+    float2 round_ = float2(cos(s.slice * 6.283), sin(s.slice * 6.283)) * s.radius;
+    s.standsX = AfarColumnsRound * round_.x - AfarColumnsOver * round_.y;
+    s.standsZ = AfarColumnsRound * round_.y + AfarColumnsOver * round_.x;
+    s.wide = s.radius * lerp(float4(0.92, 0.5, 0.48, 0.42), float4(1.04, 0.56, 0.58, 0.54), s.full);
+    s.narrows = lerp(0.24, 0.42, s.full);
+    s.narrowsBy = lerp(0.6, 0.95, s.full);
+    s.swells = lerp(0.14, 0.06, s.full);
+    s.roof = float4(s.top, _CloudBase + s.tall * lerp(float3(0.72, 0.54, 0.33), float3(0.72, 0.66, 0.5), s.full));
+    s.cap = s.tall * AfarColumnsCap;
+    float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full), s.tall * AfarAnvilThick, s.radius * lerp(AfarAnvilWide, 0.75, s.full));
+    s.iceUnder = s.top - lens.y;
+    s.iceMiddle = s.way * (s.radius * AfarAnvilOut * lerp(0.15, 1.0, s.iced));
+    s.lens = lens * lerp(0.45, 1.0, s.iced);
+    s.lumps = lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full);
+    s.shelf = smoothstep(0.15, 0.6, s.rains) * smoothstep(ShelfFromWide, ShelfWholeWide, s.radius);
     return s;
 }
 
@@ -144,34 +164,27 @@ float AfarColumn(float before, float2 from, float y, float wide, float roof, flo
     return lerp(before, deep, share) - joins * share * (1.0 - share);
 }
 
-static const float4 AfarColumnsRound = float4(0.0, -0.58, 0.5, 0.3), AfarColumnsOver = float4(0.0, 0.0, -0.4, 0.7), AfarColumnsCap = float4(0.2, 0.3, 0.26, 0.2);
-
 float AfarBody(AfarStorm s, float3 p)
 {
-    float tall = s.top - _CloudBase, rise = saturate((p.y - _CloudBase) / tall), joins = s.radius * AfarJoins;
+    float rise = saturate((p.y - _CloudBase) / s.tall), joins = s.joins;
     float2 from = p.xz - s.way * (rise * AfarLeans);
-    float2 round_ = float2(cos(s.slice * 6.283), sin(s.slice * 6.283)) * s.radius, over = float2(-round_.y, round_.x);
-    float4 wide = s.radius * float4(lerp(0.92, 1.04, s.full) - lerp(0.24, 0.42, s.full) * smoothstep(0.0, lerp(0.6, 0.95, s.full), rise) + lerp(0.14, 0.06, s.full) * smoothstep(0.7, 0.98, rise),
-        lerp(0.5, 0.56, s.full), lerp(0.48, 0.58, s.full), lerp(0.42, 0.54, s.full));
-    float4 roof = float4(s.top, _CloudBase + tall * float3(0.72, lerp(0.54, 0.66, s.full), lerp(0.33, 0.5, s.full)));
+    float4 wide = s.wide;
+    wide.x += s.radius * (s.swells * smoothstep(0.7, 0.98, rise) - s.narrows * smoothstep(0.0, s.narrowsBy, rise));
     float out_ = 1e6;
     [loop] for (int column = 0; column < 4; column++)
     {
         float4 at = float4(column == 0, column == 1, column == 2, column == 3);
-        out_ = AfarColumn(out_, from + dot(AfarColumnsRound, at) * round_ + dot(AfarColumnsOver, at) * over, p.y, dot(wide, at), dot(roof, at), tall * dot(AfarColumnsCap, at), joins);
+        out_ = AfarColumn(out_, from + float2(dot(s.standsX, at), dot(s.standsZ, at)), p.y, dot(wide, at), dot(s.roof, at), dot(s.cap, at), joins);
     }
-    float2 lies = from - s.way * (s.radius * AfarAnvilOut * lerp(0.15, 1.0, s.iced));
-    float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full), tall * AfarAnvilThick, s.radius * lerp(AfarAnvilWide, 0.75, s.full));
-    float3 in_ = float3(dot(lies, s.way), p.y - s.top + lens.y, lies.y * s.way.x - lies.x * s.way.y);
-    lens *= lerp(0.45, 1.0, s.iced);
+    float2 lies = from - s.iceMiddle;
+    float3 in_ = float3(dot(lies, s.way), p.y - s.iceUnder, lies.y * s.way.x - lies.x * s.way.y), lens = s.lens;
     float far = length(in_ / lens), anvil = far * (far - 1.0) / max(length(in_ / (lens * lens)), 1e-6), share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
     return lerp(out_, anvil, share) - joins * share * (1.0 - share);
 }
 
 float AfarLumpy(AfarStorm s, float y)
 {
-    return lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full)
-        * lerp(1.0, AfarLumpsIced, smoothstep(0.68, 0.9, (y - _CloudBase) / (s.top - _CloudBase)));
+    return s.lumps * lerp(1.0, AfarLumpsIced, smoothstep(0.68, 0.9, (y - _CloudBase) / s.tall));
 }
 
 float2 AfarSkinHeads(AfarStorm s, float3 p)
@@ -219,10 +232,10 @@ float AfarRainAt(float2 at, float radius, float runs, float slice)
         * smoothstep(AfarFootTo, AfarFootFrom, at.y - _CloudBase);
 }
 
-float3 AfarHeldLight(float3 l, float3 d, float3 sun)
+float3 AfarHeldLight(float3 l, float held, GoldOnRay gold)
 {
-    l = lerp(l, TowerHeld(max(l, 1e-4)), smoothstep(AfarNoonFrom, AfarNoonWhole, LightStands(sun)));
-    [branch] if (_CloudGold.x > 0.0) l = GoldHeld(l, _CloudGold.x, FacesTheSun(dot(d, sun)));
+    l = lerp(l, TowerHeld(max(l, 1e-4)), held);
+    [branch] if (_CloudGold.x > 0.0) l = GoldHeld(l, _CloudGold.x, gold);
     return l;
 }
 
@@ -248,6 +261,10 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
     air = lerp(haze, lerp(haze * AfarAirHeld, air * held, smoothstep(0.2, 0.7, held)), smoothstep(0.0, 0.06, d.y));
     [branch] if (_Night.x > 0.001) air += NightGlowAt(d) * smoothstep(0.0, 0.06, d.y);
     float2 ahead = d.xz / level;
+    float gilded = smoothstep(AfarNoonFrom, AfarNoonWhole, LightStands(sun)), pales = AfarSunPale * smoothstep(AfarNoonFrom, AfarNoonWhole, sun.y);
+    float3 shadeTint = lerp(AfarShade, AfarLowShade, low) * AfarSkyGain;
+    GoldOnRay gold = GoldOnRayOf(FacesTheSun(dot(d, sun)));
+    float glows = GlowToward(d, sun);
     [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
     {
         float2 off = _StormAfar[k].xy - _WorldSpaceCameraPos.xz;
@@ -266,9 +283,9 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
         float over = (climbs + dips) * away;
         float3 far = air * lerp(1.0, AfarAirDims, smoothstep(0.0, 0.35, rise) * back * low);
         float3 sunlight = SunAt(max(high, 1500.0), sun) * _CloudLight * AfarSunGain, ambient = lerp(_AmbientBottom, _AmbientTop, 0.25 + 0.6 * rise);
-        sunlight = lerp(sunlight, dot(sunlight, Luminance709), AfarSunPale * smoothstep(AfarNoonFrom, AfarNoonWhole, sun.y))
+        sunlight = lerp(sunlight, dot(sunlight, Luminance709), pales)
             * lerp(1.0, lerp(AfarLowFoot, lerp(AfarLowMiddle, AfarLowTop, smoothstep(0.35, 0.95, rise)), smoothstep(0.0, 0.45, rise)), low);
-        ambient = dot(ambient, Luminance709) * lerp(AfarShade, AfarLowShade, low) * AfarSkyGain;
+        ambient = dot(ambient, Luminance709) * shadeTint;
         float under = 0.0, ice = 0.0, meets = s.top * 0.97 / max(high, 1.0), inTower = 0.0, reaches = s.radius * AfarReaches + AfarLeans + 900.0;
         reaches /= max(1.0 - reaches / away, 0.4);
         [branch] if (meets < 2.0) ice = AfarIceAt(float2(across * meets, away * (meets - 1.0)), float2(dot(s.way, side), dot(s.way, toward)), s.radius, s.slice, s.pixel
@@ -336,18 +353,18 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air)
                 float foot = lerp(AfarBaseDark, 1.0, smoothstep(-0.05, AfarBaseTo, rise));
                 float3 l = sunlight * (lit * foot * (0.85 + 0.3 * finest)) + ambient * (foot * (0.75 + 0.35 * up + 0.25 * finest));
                 l *= lerp(lerp(AfarCrease, 0.85, s.full), 1.0, smoothstep(-900.0, 500.0, stands));
-                [branch] if (_Afterglow.x > 0.0) l = lerp(l, lerp(AfarGlowBody * _Afterglow.z * (0.75 + 0.55 * up) * smoothstep(-1300.0, 900.0, stands), GlowOnHigh(d, sun, high),
+                [branch] if (_Afterglow.x > 0.0) l = lerp(l, lerp(AfarGlowBody * _Afterglow.z * (0.75 + 0.55 * up) * smoothstep(-1300.0, 900.0, stands), GlowOnHighOf(glows, high),
                     smoothstep(0.1, 1.0, rise) * lerp(0.12, 0.85, saturate(0.5 + 0.5 * near) * smoothstep(-900.0, 700.0, stands))), _Afterglow.x);
                 l += AfarFlash(p, _StormAfar[k].xy) * lerp(0.45, 1.0, smoothstep(-1100.0, 700.0, stands));
-                sky = AfarOver(sky, lerp(far, AfarHeldLight(l, d, sun), clear * smoothstep(0.0, 700.0, over)), cloud * shown);
+                sky = AfarOver(sky, lerp(far, AfarHeldLight(l, gilded, gold), clear * smoothstep(0.0, 700.0, over)), cloud * shown);
                 [branch] if (sky.a < 0.5) AfarSeenAt = min(AfarSeenAt, away);
             }
         }
         [branch] if (ice > 0.004)
         {
             float3 l = sunlight * lerp(0.8, 0.45, under) + ambient * lerp(1.0, 0.8, under);
-            [branch] if (_Afterglow.x > 0.0) l = lerp(l, GlowOnHigh(d, sun, s.top), _Afterglow.x);
-            sky = AfarOver(sky, lerp(far, AfarHeldLight(l, d, sun), clear), ice * s.iced * (1.0 - inTower) * (1.0 - s.full) * shown);
+            [branch] if (_Afterglow.x > 0.0) l = lerp(l, GlowOnHighOf(glows, s.top), _Afterglow.x);
+            sky = AfarOver(sky, lerp(far, AfarHeldLight(l, gilded, gold), clear), ice * s.iced * (1.0 - inTower) * (1.0 - s.full) * shown);
         }
         seen = float4(seen.rgb + seen.a * sky.rgb, seen.a * sky.a);
         if (seen.a < 0.01) break;

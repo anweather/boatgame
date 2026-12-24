@@ -23,10 +23,12 @@ float AgainstALowSun()
     return smoothstep(0.0, FarHeapLowEnough, saturate(_CloudRim.x) * saturate(_CloudGold.x)) * smoothstep(FarHeapSunGone, FarHeapSunSets, _SunDirection.y);
 }
 
-float FarHeapShare(float t)
+float FarHeapShareOf(float against, float t)
 {
-    return AgainstALowSun() * smoothstep(FarHeapFrom, FarHeapWhole, t);
+    return against * smoothstep(FarHeapFrom, FarHeapWhole, t);
 }
+
+float FarHeapShare(float t) { return FarHeapShareOf(AgainstALowSun(), t); }
 
 float FarHeapAir(float t)
 {
@@ -42,16 +44,28 @@ float3 FarHeapWay(float3 d, float3 sun, float mu, out float reach, out float acr
     return normalize(aside * round + float3(0.0, FarHeapUp + 1.0 - round, 0.0));
 }
 
-float3 FarHeapLight(float3 c, float mu, float lit)
+struct FarHeapOnRay
 {
+    float3 dark, middle, gilt;
+    float4 opens;
+};
+
+FarHeapOnRay FarHeapOnRayOf(float mu)
+{
+    FarHeapOnRay h;
     float across = smoothstep(0.7, 0.2, mu), bySun = smoothstep(0.93, 0.985, mu);
     float3 fringe = lerp(lerp(FringeFar, FringeRound, smoothstep(0.75, 0.87, mu)), FringeBySun, smoothstep(0.93, 0.98, mu));
-    float3 shade = lerp(BodyRound, BodyBySun, smoothstep(0.85, 0.99, mu));
+    h.dark = lerp(lerp(BodyRound, BodyBySun, smoothstep(0.85, 0.99, mu)), BodyAcross, across);
+    h.middle = lerp(min(fringe, lerp(FringeDeep, FringeGlow, bySun)), LitAcross * float3(0.36, 0.31, 0.33), across);
+    h.gilt = lerp(fringe, LitAcross, across);
+    h.opens = lerp(FarHeapOpens, FarHeapOpensAcross, across);
+    return h;
+}
+
+float3 FarHeapLight(float3 c, FarHeapOnRay h, float lit)
+{
     float most = max(c.r, max(c.g, c.b));
-    float3 dark = lerp(shade, BodyAcross, across);
-    float3 middle = lerp(min(fringe, lerp(FringeDeep, FringeGlow, bySun)), LitAcross * float3(0.36, 0.31, 0.33), across);
-    float4 opens = lerp(FarHeapOpens, FarHeapOpensAcross, across);
-    float3 seen = lit < opens.y ? lerp(dark, middle, smoothstep(opens.x, opens.y, lit)) : lerp(middle, lerp(fringe, LitAcross, across), smoothstep(opens.z, opens.w, lit));
+    float3 seen = lit < h.opens.y ? lerp(h.dark, h.middle, smoothstep(h.opens.x, h.opens.y, lit)) : lerp(h.middle, h.gilt, smoothstep(h.opens.z, h.opens.w, lit));
     return seen * most / (most + FarHeapSunHalf);
 }
 
@@ -66,9 +80,11 @@ float MeltedOnTheLine(float far, float height, float stormy)
         * (1.0 - smoothstep(LineTallFrom, LineTallTo, height) * smoothstep(StormyFrom, StormyWhole, stormy));
 }
 
-float TowerShare(float height, float storm, float sunY)
+float TowerSun(float sunY) { return smoothstep(TowerSunFrom, TowerSunWhole, sunY); }
+
+float TowerShare(float height, float storm, float towerSun)
 {
-    return saturate(_CloudFluff) * max(smoothstep(StormyFrom, StormyWhole, storm), smoothstep(TowerFrom, TowerWhole, height)) * smoothstep(TowerSunFrom, TowerSunWhole, sunY);
+    return saturate(_CloudFluff) * max(smoothstep(StormyFrom, StormyWhole, storm), smoothstep(TowerFrom, TowerWhole, height)) * towerSun;
 }
 
 float3 TowerHeld(float3 l)

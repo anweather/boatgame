@@ -12,39 +12,31 @@ float2 _CloudStepsGrow;
 static const int TurnsMost = 48, Ahead = 12;
 static const float AheadStride = 425.0, SeenTo = 60000.0, LongStepMost = 250.0, LongStepFar = 0.011, FarSteps = 12.0, SecondLitAt = 0.7, EmptyLookCosts = 1.0;
 static const float ClosesFrom = 0.2, StepsGrowMost = 4.0, LongStepScaled = 0.7, FlashThinner = 0.6, FlashThickest = 1.5;
-static const float LightLong[Sunward] = { 60.0, 114.0, 217.0, 411.0, 782.0, 1486.0 };
 
-float LongStep(float t, float scale)
+float LongStep(float t, float scale, float longScale)
 {
-    return min(StepAt(t, scale) * FluffStride, max(LongStepMost, t * LongStepFar) * max(scale * LongStepScaled, 1.0));
+    return min(StepAt(t, scale) * FluffStride, max(LongStepMost, t * LongStepFar) * longScale);
 }
 
-float ClearAhead(float3 o, float3 d, float3 camera, float t)
+float ClearAhead(float3 o, float3 d, float3 camera, float t, float4 landReach, float eyeAbove)
 {
     float3x4 needAir, needHigh;
     float4 round[2];
     [unroll] for (int e = 0; e < 2; e++) round[e] = RegionFlat(AlongRay(o, d, camera, t + AheadStride * Ahead * (0.15 + 0.7 * e)).xz, RoundMip);
-    float3x4 needX = 0.0, needZ = 0.0;
-    [loop] for (int going = 0; going < Ahead; going++)
-    {
-        float2 place = (ColumnOf(0.5 * (AlongRay(o, d, camera, t + AheadStride * going) + AlongRay(o, d, camera, t + AheadStride * (going + 1.0)))) + _CloudWind.xz + _CloudBy.xz) * _CloudNeedsLook.x;
-        [unroll] for (int third = 0; third < 3; third++)
-        {
-            float4 at = ByStep(going - 4 * third);
-            Put(needX[third], place.x, at);
-            Put(needZ[third], place.y, at);
-        }
-    }
     [unroll] for (int row = 0; row < 3; row++)
     {
-        float4x4 need = FLAT_ROWS(_CloudNeeds, sampler_CloudNeeds, needX[row], needZ[row], 0);
+        float4 from = t + AheadStride * (row * 4.0 + float4(0.0, 1.0, 2.0, 3.0));
+        Places p = AlongFour(o, d, camera, from), q = AlongFour(o, d, camera, from + AheadStride);
+        float4 leans = (0.5 * (p.y + q.y) - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
+        float4x4 need = FLAT_ROWS(_CloudNeeds, sampler_CloudNeeds, (0.5 * (p.x + q.x) - _CloudWindDir.x * leans + _CloudWind.x + _CloudBy.x) * _CloudNeedsLook.x,
+            (0.5 * (p.z + q.z) - _CloudWindDir.y * leans + _CloudWind.z + _CloudBy.z) * _CloudNeedsLook.x, 0);
         needAir[row] = FIRST_OF(need);
         needHigh[row] = SECOND_OF(need);
     }
     float4 roofed = t + AheadStride * float4(1.5, 4.5, 7.5, 10.5);
     float4x4 roofs = FLAT_ROWS(_CloudCeilings, sampler_CloudCeilings, (camera.x + d.x * roofed - _CloudRegionRect.x) * _CloudRegionRect.z, (camera.z + d.z * roofed - _CloudRegionRect.y) * _CloudRegionRect.z, 0);
     float clear = 0.0, range = _CloudTop - _CloudBase;
-    float3 near = RoundOf(round[0]), far = RoundOf(round[1]);
+    float3 near = RoundOf(round[0], eyeAbove), far = RoundOf(round[1], eyeAbove);
     [loop] for (int ahead = 0; ahead < Ahead; ahead++)
     {
         float3x4 at = float3x4(ByStep(ahead), ByStep(ahead - 4), ByStep(ahead - 8));
@@ -57,7 +49,7 @@ float ClearAhead(float3 o, float3 d, float3 camera, float t)
             RoundIs(end == 0 ? near : far);
             top = max(top, HighestTop(need, damp));
         }
-        bool sheet = high >= SheetFrom && low <= SheetTo, known = _CloudRegionRect.w > 0.5 && !LandCloudNear(AlongRay(o, d, camera, t + AheadStride * (ahead + 0.5)).xz) && !sheet;
+        bool sheet = high >= SheetFrom && low <= SheetTo, known = _CloudRegionRect.w > 0.5 && !LandCloudNear(AlongRay(o, d, camera, t + AheadStride * (ahead + 0.5)).xz, landReach) && !sheet;
         bool overAll = known && (low > roof.r || low > roof.b);
         bool between = known && roof.g > 0.5 && _CloudNeedsLook.x > 0.0 && low > _CloudBase + (top + TopMargin) * range;
         if (!(overAll || between)) break;
@@ -73,13 +65,12 @@ struct SpotsLit
     float cast, storm;
 };
 
-SpotsLit SpotsOf(LightOnRay r, Stretch s, OnRay o, float2 which, float2 chance)
+SpotsLit SpotsOf(LightOnRay r, SunwardOnRay w, float showsCast, Stretch s, OnRay o, float2 which, float2 chance)
 {
     SpotsLit two = (SpotsLit)0;
-    float modelled = saturate(_CloudFluff), kept = lerp(1.0, SeaReachKept, modelled * (1.0 - smoothstep(0.08, 0.35, r.stands))), across, reach, rolls = 0.0;
+    float rolls = 0.0;
     float4 first = ByStep((int)which.x);
     float edge = Of(o.castCover, first);
-    float3 way = FarHeapWay(r.d, r.from, r.mu, reach, across);
     [loop] for (int n = 0; n < 2; n++)
     {
         bool one = n == 0;
@@ -99,12 +90,12 @@ SpotsLit SpotsOf(LightOnRay r, Stretch s, OnRay o, float2 which, float2 chance)
         spot.local = Of(o.local, at);
         spot.storm = Of(o.storm, at);
         spot.folds = Of(o.folds, at);
-        spot.cast = Of(o.castHere, at) * smoothstep(0.15, 0.4, r.stands);
+        spot.cast = Of(o.castHere, at) * showsCast;
         spot.castWay = CastWayOf(Of(o.castBends.x, at));
-        spot.farHeap = FarHeapShare(spot.t) * (1.0 - r.front) * (1.0 - spot.storm) > (one ? chance.x : chance.y);
+        spot.farHeap = FarHeapShareOf(w.shows, spot.t) * (1.0 - spot.storm) > (one ? chance.x : chance.y);
         a.maps = SpotMapsOf(s, o, at);
         spot.stormyWide = a.maps.wide.b;
-        PlacesToward(a, r, way, lerp(1.0, FarHeapInsideAcross, across), reach, spot.p, spot.farHeap);
+        PlacesToward(a, w, spot.p, spot.farHeap);
         DensityTowardSun(s, a);
         spot.sunAtIt = SunAt(spot.p.y, r.sun);
         [branch] if (one && max(spot.cast, Of(o.castHere, ByStep((int)which.y))) > 0.0)
@@ -116,15 +107,9 @@ SpotsLit SpotsOf(LightOnRay r, Stretch s, OnRay o, float2 which, float2 chance)
         }
         spot.castRolls = rolls;
         spot.castEdge = edge;
-        float depth = 0.0, weight = 1.0;
-        [unroll] for (int j = 0; j < Sunward; j++)
-        {
-            depth += a.dens[j / 4][j % 4] * weight * LightLong[j];
-            weight *= kept;
-        }
         float3 clear = exp(-FarHeapDense * a.dens[0].xyz);
         float lit = dot(FarHeapWeights, clear), least = min(min(1.0, clear.x), min(clear.y, clear.z));
-        spot.met = spot.farHeap ? lerp(lit, least, FarHeapFoldsDark * (1.0 - across)) : depth * _CloudDensity;
+        spot.met = spot.farHeap ? lerp(lit, least, FarHeapFoldsDark * (1.0 - w.across)) : dot(a.dens[0].xyz, w.near) + dot(float3(a.dens[0].w, a.dens[1].xy), w.far);
         float flashAway = length(FlashSource(spot.p) - spot.p);
         spot.flash = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? FlashInCloud(min(spot.dens, FlashThickest) * 3.0 * FlashThinner, flashAway) : 0.0;
         CloudLit(r, spot);
@@ -154,6 +139,9 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
     CloudsGathered g = (CloudsGathered)0;
     g.transmit = 1.0;
     float3 lightLast = 0.0, rimLast = 0.0;
+    SunwardOnRay w = SunwardOnRayOf(r);
+    float4 landReach = LandCloudsReach();
+    float showsCast = smoothstep(0.15, 0.4, r.stands), farStep = (lastly - max(start, SeenTo)) / FarSteps, longScale = max(scale * LongStepScaled, 1.0);
     [loop] for (int turn = 0; turn < TurnsMost; turn++)
     {
         if (t > stop || g.transmit < MarchEnds)
@@ -165,7 +153,7 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
         }
         [branch] if (going == 0)
         {
-            float clear = ClearAhead(o, d, camera, t);
+            float clear = ClearAhead(o, d, camera, t, landReach, r.eyeAbove);
             t += AheadStride * clear;
             going = clear < Ahead ? 1 : 0;
             continue;
@@ -174,11 +162,11 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
         Stretch s = (Stretch)0;
         float4 ds;
         float reached = t;
-        ds = melted ? (lastly - max(start, SeenTo)) / FarSteps : longSteps ? LongStep(t, scale) : StepAt(t, scale) * min(_CloudStepsGrow.x + _CloudStepsGrow.y * (within + float4(0.0, 1.0, 2.0, 3.0)), StepsGrowMost);
+        ds = melted ? farStep : longSteps ? LongStep(t, scale, longScale) : StepAt(t, scale) * min(_CloudStepsGrow.x + _CloudStepsGrow.y * (within + float4(0.0, 1.0, 2.0, 3.0)), StepsGrowMost);
         s.t = reached + float4(0.0, ds.x, ds.x + ds.y, ds.x + ds.y + ds.z) + ds * jitter;
         reached += ds.x + ds.y + ds.z + ds.w;
         s.p = AlongFour(o, d, camera, s.t);
-        StretchRead(s);
+        StretchRead(s, landReach, r.eyeAbove);
         OnRay m;
         DensityOnRay(s, m, !longSteps);
         float beside = 0.0, back = reached;
@@ -204,12 +192,12 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
         [branch] if (all > 0.0)
         {
             SpotsLit two = (SpotsLit)0;
-            two.cast = melted ? s.cast * smoothstep(0.15, 0.4, r.stands) : 0.0;
+            two.cast = melted ? s.cast * showsCast : 0.0;
             two.seenFirst = two.seenSecond = melted ? behind : lightLast;
             two.rimFirst = two.rimSecond = melted ? 0.0 : rimLast;
             [branch] if (!melted && (all >= r.least || g.weight <= 0.0))
             {
-                two = SpotsOf(r, s, m, which, frac(jitter + float2(turn, turn + 0.5) * 0.618034));
+                two = SpotsOf(r, w, showsCast, s, m, which, frac(jitter + float2(turn, turn + 0.5) * 0.618034));
             }
             float4 between = share * saturate((s.t - two.t.x) / max(two.t.y - two.t.x, 1.0));
             float later = between.x + between.y + between.z + between.w, sooner = all - later;
@@ -246,6 +234,8 @@ float4 RainTogether(float3 d, float jitter, float3 air)
     float2 slant = fall.xz / -fall.y;
     float3 sun = normalize(_SunDirection);
     float mu = dot(d, sun);
+    float3 greyHaze = DeckGrey(_HorizonColor);
+    RainLit lit = RainLitOf(mu, sun);
     [loop] for (int turn = 0; turn < RainTurns; turn++)
     {
         float plain = 1.0, stormy = 0.0;
@@ -307,12 +297,12 @@ float4 RainTogether(float3 d, float jitter, float3 air)
                 float middle = RainMiddleOfStorms(float2(Of(landsX, at), Of(landsY, at)));
                 StormRain storm = StormRainOf(p, above, middle < 0.0 ? RainMiddleOnMap(Of(wide, at)) : middle, Of(strands, at));
                 float through = exp(-storm.thick * marched * ds);
-                light += transmit * (StormRainLightOf(storm, p, t, mu, sun, SunThrough(float3(Of(sunR, at), Of(sunG, at), Of(sunB, at)), p.y, sun), air) + FlashGlow(p) * RainFlash) * (1.0 - through);
+                light += transmit * (StormRainLightOf(storm, p, t, lit, SunThrough(float3(Of(sunR, at), Of(sunG, at), Of(sunB, at)), p.y, sun), air) + FlashGlow(p) * RainFlash) * (1.0 - through);
                 transmit *= through;
             }
             float rain = saturate(sheet * 2.2 - 1.0) * 0.5;
             float hazed = smoothstep(RainHazeFrom, RainHazeTo, t), tr = exp(-rain * (0.4 + 0.6 * Of(streaks, at)) * 0.0003 * (1.0 - hazed) * ds);
-            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), DeckOf(above, float4(0.0, 0.0, sheet, 0.0)));
+            float3 haze = lerp(_HorizonColor, greyHaze, DeckOf(above, float4(0.0, 0.0, sheet, 0.0)));
             float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), haze * 0.8, smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
             light += transmit * lerp(col, air, hazed) * (1.0 - tr);
             transmit *= tr;

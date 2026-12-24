@@ -123,8 +123,8 @@ Shader "Boat/Peak Cap"
 
             float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
             {
-                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0, false) * kept);
-                [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
+                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(GlowOnRayOf(d, sun), float3(0.0, y, 0.0), dist, od, local, 0.0, false) * kept);
+                [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(SilverScattered(mu), od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
                 return l;
             }
 
@@ -139,7 +139,7 @@ Shader "Boat/Peak Cap"
                 float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * CapSeeps;
                 float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(0.3 + local)) * lerp(CapFootShade, 1.0, saturate(local * 1.4))
                     * (0.6 + 0.4 * exp(-0.3 * od)) * lerp(0.5, 1.0, _SunDim) * skyKept;
-                float3 sunAtIt = SunAt(y, sun), sunHere = Golden(sunAtIt, gold, front);
+                float3 sunAtIt = SunAt(y, sun), sunHere = Golden(sunAtIt, gold, GoldOnRayOf(front));
                 float neutral = FluffTopWhite * high;
                 sunHere = lerp(sunHere, dot(sunHere, Luminance709), neutral);
                 ambient = lerp(ambient, dot(ambient, Luminance709) * FluffShadeTint, neutral);
