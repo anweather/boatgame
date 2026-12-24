@@ -9,6 +9,7 @@ public sealed partial class GroundLookStep : RaisingStep
         public Texture2D layers, shade, village, path, kinds, trodden;
         public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
         public float greenAnywhere, taller = 1f;
+        public UnderfootFloor floor;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
@@ -31,6 +32,7 @@ public sealed partial class GroundLookStep : RaisingStep
         g.greenAnywhere = IslandPlantsStep.Plants(plan) && !IslandPlantsStep.Home(plan) ? 1f : 0f;
         shading.SetFloat(WaysWornId, g.greenAnywhere);
         if (g.greenAnywhere > 0f) g.taller = PlantRules.GrassTall(plan.planted.biome);
+        if (UnderfootLook.On) Floored(shading, g.floor = UnderfootFloor.Of(plan));
         var layers = island.layers;
         g.layers = RaisedIsland.Map("Ground's layers", layers.width, layers.height, TextureFormat.RGBA32);
         foreach (var _ in InParts.Filled(g.layers, layers.rgba, turn)) yield return null;
@@ -101,9 +103,9 @@ public sealed partial class GroundLookStep : RaisingStep
         var lod = island.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, near), new LOD(0.5f, far) });
         lod.RecalculateBounds();
-        lod.size = SmallLevels.GroundGroupSize;
+        lod.size = SmallLevels.GroundGroupSizeOf(plan.half);
         SmallStandIns.CrossFades(lod);
-        island.owner.Keep(island, new IslandLods { group = lod, near = near, far = far, size = lod.size, sized = true, nearAsSeen = true, nearTo = Reach.GroundNear, farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
+        island.owner.Keep(island, new IslandLods { group = lod, near = near, far = far, size = lod.size, sized = true, nearAsSeen = true, nearTo = SmallLevels.GroundNearTo(plan.half), farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
     }
 
     public static void Shade(MaterialPropertyBlock block, Made g)
@@ -114,6 +116,7 @@ public sealed partial class GroundLookStep : RaisingStep
         if (g.shade != null) block.SetTexture(PalmShadeId, g.shade);
         block.SetVector(PalmShadeRectId, g.shadeRect);
         if (g.path != null) PathShade(block, g);
+        if (g.floor != null) block.SetVector(FloorStrewnId, g.floor.Strewn);
         if (g.palette != null)
         {
             Colour(block, g.palette, false);
@@ -138,6 +141,18 @@ public sealed partial class GroundLookStep : RaisingStep
         block.SetVector(PathNearRectId, g.pathRect);
         block.SetTexture(PathKindsId, g.kinds);
         block.SetVector(PathFarLookId, new Vector4(PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft));
+    }
+
+    static readonly int FloorStrewnId = Shader.PropertyToID("_FloorStrewn"), FloorOpenId = Shader.PropertyToID("_FloorOpen"), FloorLitterId = Shader.PropertyToID("_FloorLitter"), FloorPaleId = Shader.PropertyToID("_FloorPale"), FloorGreenId = Shader.PropertyToID("_FloorGreen"), FloorEarthId = Shader.PropertyToID("_FloorEarth");
+
+    static void Floored(MaterialPropertyBlock block, UnderfootFloor floor)
+    {
+        block.SetVector(FloorStrewnId, floor.Strewn);
+        block.SetVector(FloorOpenId, floor.Open);
+        block.SetColor(FloorLitterId, floor.litter);
+        block.SetColor(FloorPaleId, floor.pale);
+        block.SetColor(FloorGreenId, floor.green);
+        block.SetColor(FloorEarthId, floor.earth);
     }
 
     static void Colour(MaterialPropertyBlock block, GroundPalette palette, bool ground)

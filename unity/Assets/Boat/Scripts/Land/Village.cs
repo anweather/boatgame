@@ -205,6 +205,7 @@ public partial class Village : MonoBehaviour
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
+        if (LooseThings.Instance != null) LooseThings.Instance.MakeLidLamps();
         if (LooseThings.Instance != null) LooseThings.Instance.MakePoles();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);
@@ -326,15 +327,15 @@ public partial class Village : MonoBehaviour
                 else FireLights.Drop(FireLights.VillageFire);
             }
         }
-        bool licking = lit && Lid < 0.5f;
-        if (licks != null && licking != licks.isEmitting)
+        bool flares = lit && Lid < 0.5f;
+        if (licks != null && flares != licks.isEmitting)
         {
-            if (licking) licks.Play();
+            if (flares) licks.Play();
             else licks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        if (sparks != null && licking != sparks.isEmitting)
+        if (sparks != null && flares != sparks.isEmitting)
         {
-            if (licking) sparks.Play();
+            if (flares) sparks.Play();
             else sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
         for (int i = 0; i < hearths.Count; i++)
@@ -347,7 +348,7 @@ public partial class Village : MonoBehaviour
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = burning;
-            float flicker = Flicker(t, i + 11);
+            float flicker = Flicker(t, i + 11) * (burning && size >= HearthSize ? SoftGlow(flames.transform.position, SoftHearth, i + 31, GameClock.Now) : 1f);
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
         float day = VillageLights.Day(hour);
@@ -358,6 +359,7 @@ public partial class Village : MonoBehaviour
             daylit[i].intensity = DaylightBright * day;
         }
         LightRooms(eye);
+        if (HearthFlames.On) SoftFires(cam, GameClock.Now);
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
         var sky = theSky.InScene;

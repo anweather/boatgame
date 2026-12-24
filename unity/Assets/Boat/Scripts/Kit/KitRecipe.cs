@@ -211,6 +211,7 @@ public sealed class KitRecipe
     public string sign = "";
     public float waterline = -1f;
     public bool nearOnly, soft;
+    public KitRecipe afar;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
     public Vector3? fire;

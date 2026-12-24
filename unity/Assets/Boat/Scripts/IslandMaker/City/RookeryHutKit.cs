@@ -148,7 +148,7 @@ public static class RookeryHutKit
         {
             for (int j = 0; j < rows; j++)
             {
-                string look = U(seed + i / 2, j, 8952) < 0.45f ? Straw : Turf;
+                string look = j == 0 ? Straw : Turf;
                 g.Facet(P(i, j), P(i, j + 1), P(i + 1, j + 1), look);
                 g.Facet(P(i, j), P(i + 1, j + 1), P(i + 1, j), look);
             }

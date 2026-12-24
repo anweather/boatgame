@@ -69,6 +69,7 @@ public sealed partial class Writer
 
     string Converted(IConversionOperation c)
     {
+        if (c.OperatorMethod is { } span && IsSpan(c.Type) && (c.Operand.Type is IArrayTypeSymbol || Spans(c.Operand.Type) != null)) return $"$span({Expression(c.Operand)})";
         if (c.OperatorMethod is { } own) return Reached.Ours(own) ? $"{MethodName(own)}({Expression(c.Operand)})" : Say(c, own.ToDisplayString());
         if (c.IsTryCast)
         {

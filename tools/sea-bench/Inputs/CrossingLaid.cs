@@ -68,6 +68,7 @@ public sealed class CrossingLaid
             var across = new Vector3(s.x * 2f, Level(p + s) - Level(p - s), s.z * 2f);
             return Quaternion.LookRotation(along.normalized, Vector3.Cross(along, across).normalized);
         }
+        foreach (string isle in given("isles", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Isle(seed, isle, new Vector2(eye.x, eye.z));
         string what = given("crossing", "");
         if (ShoreSigns.Of(what) is { } sign) Sign(seed, sign, spot, new Vector3(eye.x, 0f, eye.z), wind, world, hour, pixels, fov);
         else if (what == HalfWay.Seals)
@@ -90,6 +91,20 @@ public sealed class CrossingLaid
                 Bird(new SeaBirds.One(at + Vector3.up * Level(spot + at), going, 0f), spot, 0.45f, new Color(0.5f, 0.58f, 0.62f), f, 0.0);
             }
         }
+    }
+
+    void Isle(int seed, string name, Vector2 eye)
+    {
+        var plan = name switch
+        {
+            "home" => IslandPlan.Home(seed),
+            "forest" => IslandPlan.Forest(seed),
+            "wreck" => IslandPlan.Wreck(seed),
+            _ => MadeIslands.Outline(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(name, CultureInfo.InvariantCulture))),
+        };
+        var far = IslandFar.For(new IslandSeen(plan), seed);
+        var off = World.Offset(eye, plan.centre);
+        Lay(far.verts, far.normals, k => far.colors[k], far.tris, p => new Vector3(eye.x + off.x, 0f, eye.y + off.y) + p, Quaternion.identity, 1f);
     }
 
     void Sign(int seed, ShoreSign sign, Vector3 spot, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov)

@@ -86,6 +86,8 @@ public sealed class IslandPlan
     public static System.Func<IslandPlan, float> VillageReachOf;
     public static System.Func<IslandPlan, Vector2, bool> VillageStandsOn;
 
+    public static System.Func<IslandPlan, System.Collections.Generic.List<VillageRoof>> VillageRoofsOf;
+
     public float VillageReach => Mathf.Max(villageRound, VillageReachOf?.Invoke(this) ?? 0f);
     [System.ThreadStatic] static bool drawingFine;
     readonly object villageGroundGate = new();
@@ -1242,4 +1244,11 @@ public readonly struct IslandExtent
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
         return new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
     }
+}
+
+public struct VillageRoof
+{
+    public Vector2 at;
+    public float turn, wide, deep, foot, eaves, top;
+    public Color colour;
 }

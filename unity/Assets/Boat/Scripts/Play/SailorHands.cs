@@ -18,10 +18,29 @@ public partial class Sailor
         feet = SailorSums.SteppedAside(feet, away, GameClock.Step);
     }
 
+    static readonly bool OarsWhereTo = CommandLine.Has(OarsInHand.Flag);
+    Vector2 rowStick;
+    bool rowsByStick;
+    float headingWas;
+
+    void RowWhereTo(Vector2 move, bool atTheOars)
+    {
+        float heading = Heading(boat);
+        rowsByStick = OarsWhereTo && atTheOars && !boat.design.crewedOars && (rowStick.magnitude > OarsInHand.Dead || rowsByStick && move.magnitude <= OarsInHand.Dead);
+        if (rowsByStick)
+        {
+            BodyYaw = yaw = OarsInHand.LookKept(yaw, headingWas, heading);
+            var oars = OarsInHand.Toward(yaw + OarsInHand.Way(rowStick), boat.Body.angularVelocity.y * Mathf.Rad2Deg, rowStick.magnitude);
+            OarPort = oars.x;
+            OarStarboard = oars.y;
+        }
+        headingWas = heading;
+    }
+
     void Work(Vector2 move)
     {
         Clear();
-        bool anchored = false, portOar = false, starboardOar = false;
+        bool anchored = false, portOar = false, starboardOar = false, place = false;
         var sail = boat.Sail;
         foreach (var h in Holding)
         {
@@ -41,6 +60,7 @@ public partial class Sailor
                 case Grip.Rowing:
                     OarPort = SailorSums.Oar(move.y, move.x);
                     OarStarboard = SailorSums.Oar(move.y, -move.x);
+                    place = true;
                     anchored = true;
                     break;
                 case Grip.Sheet:
@@ -53,7 +73,7 @@ public partial class Sailor
                 case Grip.Halyard:
                 {
                     var own = boat.SailOf(h.side);
-                    own.set = SailorSums.Hoisted(own.set, move.y, GameClock.Step);
+                    if (!boat.YardBare(h.side)) own.set = SailorSums.Hoisted(own.set, move.y, GameClock.Step);
                     anchored = true;
                     break;
                 }
@@ -74,6 +94,7 @@ public partial class Sailor
         float turn = portOar && starboardOar ? move.x : 0f;
         if (portOar) OarPort = SailorSums.Oar(move.y, turn);
         if (starboardOar) OarStarboard = SailorSums.Oar(move.y, -turn);
+        RowWhereTo(move, place || portOar && starboardOar);
 
         Sliding = false;
         if (anchored)

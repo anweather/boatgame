@@ -352,7 +352,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         island.colliders.Add(shown.solid);
     }
 
-    static Mesh StoneShape(int shape)
+    internal static Mesh StoneShape(int shape)
     {
         if (stoneShapes == null || stoneShapes[0] == null)
         {

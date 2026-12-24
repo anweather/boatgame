@@ -54,13 +54,8 @@ is 225,000 (asked: 150,000), though 103,000 is the most round a player; the wors
 
 ## The page where one walks in a browser
 
-It draws one flat colour a look, so none of this shows there until it carries places on a painting. The least it must take:
-
-1. `TownLight`'s levels in place of its own thinner: they have the places already, and no gap opens in a wall.
-2. **One picture a town:** `TownLight.Sheet.Pixels()`, 2048 wide and 2,200 to 6,700 high, a band a painting and a swatch for every plain look. `Sheet.Laid(skins)`
-   gives each corner its place on it. The shader reads it repeating across and clamped up, in place of the look's colour. Half size is enough for a page.
-3. If it keeps its own `SoupOf`: carry each corner's `uvs`, and never weld two corners whose places differ.
-4. `TownFooting` for its body: hand rails stop it now, leaves do not.
+It has the paint now (`tools/walk-page/README.md`, "Its paint"): `page/<town>.jpg` is the page as it was beside the page as it is, `page/<town>-phone.jpg`
+the same on a phone, `page/crossing.jpg` home seen from the raft. The bone, chalk, salt and mountain towns borrow courses, thatch, slates and boards from the same painter, in their own colours.
 
 ## To take it again
 

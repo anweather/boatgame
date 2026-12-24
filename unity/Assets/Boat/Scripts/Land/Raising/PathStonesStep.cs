@@ -8,6 +8,22 @@ public sealed partial class PathStonesStep : RaisingStep
     public sealed partial class Made
     {
         public readonly List<MeshRenderer> drawn = new();
+        public readonly Dictionary<(int x, int z), Near> nearDrawn = new();
+    }
+
+    public sealed class Near
+    {
+        public LandLevels square;
+        public MeshRenderer drawn;
+        public MeshFilter filter;
+        public Mesh[] meshes;
+        public int level;
+
+        public void Drop()
+        {
+            foreach (var mesh in meshes) RaisedIsland.Destroy(mesh);
+            if (drawn != null) RaisedIsland.Destroy(drawn.gameObject);
+        }
     }
 
     public static void Shade(RaisedIsland island)
@@ -33,14 +49,7 @@ public sealed partial class PathStonesStep : RaisingStep
         foreach (var piece in g.pieces)
         {
             if (g.drawn.Count > 0 && g.drawn.Count % SquaresAFrame == 0) yield return null;
-            var meshes = new Mesh[piece.levels.Count];
-            for (int l = 0; l < meshes.Length; l++)
-            {
-                var level = piece.levels[l];
-                if (level.tris.Length == 0) continue;
-                meshes[l] = RaisedIsland.MakeMesh("Path stones", level.verts, level.normals, level.colors, level.tris);
-                meshes[l].RecalculateBounds();
-            }
+            var meshes = MeshesOf(piece);
             var drawn = RaisedIsland.Part(island.root.transform, "Path stones", meshes[0], island.owner.material);
             g.drawn.Add(drawn);
             island.near.Add(drawn);
@@ -50,8 +59,79 @@ public sealed partial class PathStonesStep : RaisingStep
         g.pieces = null;
     }
 
+    static Mesh[] MeshesOf(Piece piece)
+    {
+        var meshes = new Mesh[piece.levels.Count];
+        for (int l = 0; l < meshes.Length; l++)
+        {
+            var level = piece.levels[l];
+            if (level.tris.Length == 0) continue;
+            meshes[l] = RaisedIsland.MakeMesh("Path stones", level.verts, level.normals, level.colors, level.tris);
+            meshes[l].RecalculateBounds();
+        }
+        return meshes;
+    }
+
+    readonly List<Vector2> eyes = new();
+
+    public override bool Busy(RaisedIsland island) => island.Of<Made>().near is { Waiting: true };
+
+    public override void EveryFrame(Islands islands)
+    {
+        using var cost = Cost.Of("PathStonesStep.EveryFrame");
+        Islands.Eyes(eyes);
+        bool atOnce = !Application.isPlaying || GameClock.Scripted;
+        foreach (var island in islands.Raised)
+        {
+            var g = island.Of<Made>();
+            if (g.near == null || island.root == null || island.raising != null) continue;
+            g.near.Look(eyes[0] - island.plan.centre, atOnce);
+            while (g.near.Left(out var gone, out _))
+                if (g.nearDrawn.Remove(gone, out var was)) was.Drop();
+            while (g.near.Arrived(out var at, out var piece))
+            {
+                if (g.near.Why is { } why) Debug.LogException(why);
+                if (piece == null) continue;
+                g.nearDrawn[at] = Raised(island, piece);
+                if (!atOnce) break;
+            }
+        }
+    }
+
+    static Near Raised(RaisedIsland island, Piece piece)
+    {
+        var near = new Near { square = piece.square, meshes = MeshesOf(piece) };
+        near.drawn = RaisedIsland.Part(island.root.transform, "Path stones", near.meshes[0], island.owner.material);
+        near.filter = near.drawn.GetComponent<MeshFilter>();
+        var block = new MaterialPropertyBlock();
+        near.drawn.SetPropertyBlock(island.Shading);
+        near.drawn.GetPropertyBlock(block);
+        block.SetFloat(StonesHereId, 1f);
+        near.drawn.SetPropertyBlock(block);
+        near.square.levels.Clear();
+        piece.levels.Clear();
+        return near;
+    }
+
+    public override void Draw(RaisedIsland island, Camera eye)
+    {
+        var g = island.Of<Made>();
+        if (eye == null || g.nearDrawn.Count == 0) return;
+        var from = eye.transform.position - island.Centre;
+        foreach (var near in g.nearDrawn.Values)
+        {
+            int level = near.square.At(near.square.Away(from), near.level);
+            if (level != near.level) near.filter.sharedMesh = near.meshes[near.level = level];
+            if (near.drawn.forceRenderingOff == island.shown) near.drawn.forceRenderingOff = !island.shown;
+        }
+    }
+
     public override void Drop(RaisedIsland island)
     {
-        island.Of<Made>().drawn.Clear();
+        var g = island.Of<Made>();
+        g.drawn.Clear();
+        foreach (var near in g.nearDrawn.Values) near.Drop();
+        g.nearDrawn.Clear();
+        g.near = null;
     }
 }

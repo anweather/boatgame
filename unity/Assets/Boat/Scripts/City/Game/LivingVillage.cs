@@ -20,6 +20,7 @@ public sealed class LivingVillage : ILivingPlace
     public float Reach { get; }
     public float Hour => village.HourAt(Seconds);
     public float RainWithin => rainWithin?.Invoke(Hour) ?? float.PositiveInfinity;
+    public bool OwnBeasts => VillageAnimals.On && village is HomeVillageAlive;
     public IReadOnlyList<LivingThing> Things => things;
     public IReadOnlyList<LiveNow> Now => now;
 

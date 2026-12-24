@@ -47,6 +47,7 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   `boat` the crew has (#1641: the first three asks lie within its reach, `AskPace.ReachKm`; told no boat, any distance
   and a raft's kinds), the place's own `stock` of a good (#1642: it fetches nothing it has more than
   `Trader.LeavesStock` of, as its stall would sell it), only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
+  `sends` (the places its asks may send anybody to) and `ways` (how many times over the way there is paid; both `NextShore`'s, `../Asks/`), and
   `covers`: an ask its giver cannot pay is made again for one fewer, until it can or is not offered. `Economy.paysInKind`
   false: coins alone. `Journal.GiveUp`, and `PutAway` (a settled ask goes, its standing kept in `standings`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
@@ -145,6 +146,9 @@ into a settlement's chest; the goods spent are used up.
   makes every change of it, from what is seen a few times a second; `QuaySong` what a singer on a quay sings by the second;
   `RuinBegins` when the swell may begin. In play they are read by `City/Game/SongInPlay`. Tests: `SongPiecesTests`,
   `SongStoryTests`, `SongKeepingTests`, `RuinBeginsTests`, `SongCitiesTests` (long: 60 worlds).
+- **`VillageGift`** (#1655): when the village lays a cloth with coins on its board, how many, and that whoever took it is trusted at the yard
+  (`Shipyard.vouched`, `Trusts`, `BeginOnTheirWord`, `owed`, `Settle`): one piece at a time; while something is owed no other is paid for; a debt does
+  not hold the launch. Its numbers come from the crews' study (`docs/design/studies/1655-the-village-gives/`). Tests: `VillageGiftTests`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,

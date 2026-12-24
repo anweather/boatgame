@@ -39,7 +39,7 @@ public sealed class TalkSettings
 
     public long Moment(double now) => (long)System.Math.Floor(now / momentSeconds);
 
-    public double Day(double now) => System.Math.Floor(now / daySeconds + startHour / 24.0);
+    public double Day(double now) => System.Math.Floor(now / daySeconds + startHour / 24.0 + SlowSun.Now.behind);
 
     public double Here(double now, Vector2 place) => now + Warmth.DaysEast(place.x) * daySeconds;
 
@@ -49,9 +49,9 @@ public sealed class TalkSettings
 
     public float HourAt(double now)
     {
-        double d = SlowSun.Now.SkyDays(now / daySeconds + startHour / 24.0);
+        double d = SlowSun.Now.SkyDays(now / daySeconds + startHour / 24.0 + SlowSun.Now.behind);
         return (float)((d - System.Math.Floor(d)) * 24.0);
     }
 
-    public double TimeOf(double day, float hour) => (SlowSun.Now.ClockDays(day + hour / 24.0) - startHour / 24.0) * daySeconds;
+    public double TimeOf(double day, float hour) => (SlowSun.Now.ClockDays(day + hour / 24.0) - startHour / 24.0 - SlowSun.Now.behind) * daySeconds;
 }

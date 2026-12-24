@@ -50,7 +50,7 @@ const shown = (rule) => (rule ? `${rule.pass ? '' : 'FAIL '}${rule.value.toFixed
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const own = process.argv.slice(2), value = (n, otherwise) => (own.includes(`--${n}`) ? own[own.indexOf(`--${n}`) + 1] : otherwise);
-  const folder = resolve(own[0]), only = value('only')?.split(','), sets = value('set-of')?.split(','), atOnce = Number(value('at-once', String(Math.max(1, cpus().length - 1))));
+  const folder = resolve(own[0]), only = value('only')?.split(','), sets = value('set-of')?.split(','), dark = value('dark-nights'), atOnce = Number(value('at-once', String(Math.max(1, cpus().length - 1))));
   mkdirSync(folder, { recursive: true });
   const views = viewsOf(readFileSync(join(here, 'line-views.txt'), 'utf8')).filter((v) => (!only || only.some((o) => v.name.startsWith(o))) && (!sets || sets.includes(v.set)));
   const picture = (v) => join(folder, `${v.name}.png`), jobs = own.includes('--judge') ? [] : [...views];
@@ -58,7 +58,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const next = () => {
     const v = jobs.shift();
     if (!v) return Promise.resolve();
-    const args = ['draw', '--many-stars', '--hour', v.hour, '--eye', String(v.eye), '--yaw', v.yaw, '--weather', v.weather, ...(v.month ? ['--month', v.month] : []), '--fov', String(Fov), ...(v.set === 'night' ? ['--probe-stars', '1'] : []), '--size', value('size', '1280x720'), '--foam-seconds', value('foam-seconds', '20'), '--out', picture(v)];
+    const args = ['draw', '--many-stars', '--hour', v.hour, '--eye', String(v.eye), '--yaw', v.yaw, '--weather', v.weather, ...(v.month ? ['--month', v.month] : []), '--fov', String(Fov), ...(v.set === 'night' ? (dark === undefined ? ['--probe-stars', '1'] : ['--dark-nights', dark]) : []), '--size', value('size', '1280x720'), '--foam-seconds', value('foam-seconds', '20'), '--out', picture(v)];
     return new Promise((done) => execFile(process.execPath, [join(here, 'bench.mjs'), ...args], { maxBuffer: 1 << 26, env: { ...process.env, LP_NUM_THREADS: process.env.LP_NUM_THREADS ?? '1' } }, (e, out, err) => {
       if (e) failed++;
       console.log(e ? `${v.name}: ${err.trim().split('\n').pop()}` : `${v.name}: ${out.split('\n')[0].replace(/.* in /, 'in ')}`);

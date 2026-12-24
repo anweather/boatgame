@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A place where a crew trades as it stands in the world (#1560, #1564, #1571): a stall's frame and its mat, and at home the ask board's too, with what is drawn of them at the moment (TradeThings by the kit's own drawing) and the solids a body meets. A stall anywhere is one of these handed to TradeInPlay.Stand: its place's number, where it stands and how high the ground lies under its mat.
+// A place where a crew trades as it stands in the world (#1560, #1564, #1571): a stall's frame and its mat, and the ask board's too where there is one, with what is drawn of them at the moment (TradeThings by the kit's own drawing) and the solids a body meets. A stall anywhere is one of these handed to TradeInPlay.Stand: its place's number, where it stands and how high the ground lies under its mat.
 public sealed class TradeStand
 {
     public readonly int place;

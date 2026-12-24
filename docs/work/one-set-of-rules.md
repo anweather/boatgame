@@ -46,9 +46,9 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 | a generic whose empty value is told (`default`, a field, a new row) and that is given both numbers and things; a generic's own static for two kinds | one generic a kind |
 | `object` asked what it is, a generic type asked for (`is List<int>`), `typeof` but for an enum's names, reflection | the type itself, or an enum that says which; `is`, `as` and a cast to one of the game's own classes or interfaces are known |
 | `decimal`, a `checked` sum | `float`, `int`, `long` |
-| the rarer of Linq (`GroupBy`, `Join`, `DefaultIfEmpty`), `SortedSet` | a `foreach`; most of the rest is known, and is worked out only as it is walked, as in C# |
-| a number written to a format the reader's own way (`{v:0.0}`: a comma in some lands), `float` as words with no format | `FormattableString.Invariant($"{v:0.0}")` or `v.ToString("0.0", CultureInfo.InvariantCulture)`: the same words in every land |
-| a `Span` of things with parts, or a slice of one, `async`, `catch` | a plain array; nothing |
+| the rarer of Linq (`GroupBy`, `Join`, `DefaultIfEmpty`), a `SortedSet` or `SortedDictionary` of one's own type or of words without `StringComparer.Ordinal` | a `foreach`; most of the rest is known, and is worked out only as it is walked, as in C# |
+| a number written to a format the reader's own way (`{v:0.0}`: a comma in some lands; `$"{v}"` of a `float` is let through and written the invariant way, so say `Invariant` there too), `double` as words with no format | `FormattableString.Invariant($"{v:0.0}")` or `v.ToString("0.0", CultureInfo.InvariantCulture)`: the same words in every land |
+| a `Span` of things with parts, or a slice of one (a `ReadOnlySpan` of either is known, but for a `foreach`), `async`, `catch` | a plain array; nothing |
 | a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
 
@@ -70,6 +70,7 @@ before. It asks no numbers; `node --test tools/crossing/*.test.mjs` does. Not in
 | where words find room and keep it, a cloth too | `City/Game/WordsRoom.cs` | `words.js`, `cloth.js` |
 | one's own step among people, an arm's length | `World/SolidFolk.cs` | `manners.js` |
 | how a walker slows before somebody, how one who stands gives half a step | `World/FolkManners.cs` | `manners.js`, `life.js` |
+| what tells of the first squall; the oars by where one wants to go; the sail tucked up | `Sky/SquallSigns.cs`, `Play/OarsInHand.cs`, `Boats/SailShape.cs` | `sails.js` (`tools/walk-sail/make.mjs --rules`) |
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
 | one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
 | slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |

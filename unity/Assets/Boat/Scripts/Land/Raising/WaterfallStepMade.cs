@@ -6,6 +6,7 @@ public sealed partial class WaterfallStep : RaisingStep
     public sealed partial class Made
     {
         public FallsShape shape;
+        public HomeFallShape home;
     }
 
     public const float DrawnWithin = 4000f;
@@ -18,7 +19,8 @@ public sealed partial class WaterfallStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
-        if (island.plan.tall != null) island.Of<Made>().shape = FallsShape.Of(island.plan, (xz) => Drawn(island, xz));
+        if (HomeFall.On && island.plan.Grown is { falls: not null }) island.Of<Made>().home = new HomeFallShape(island.plan, xz => Drawn(island, xz));
+        else if (island.plan.tall != null) island.Of<Made>().shape = FallsShape.Of(island.plan, (xz) => Drawn(island, xz));
         else if (island.plan.Grown != null) island.Of<Made>().shape = FallsShape.OfGrown(island.plan, (xz) => Drawn(island, xz));
     }
 

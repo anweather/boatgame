@@ -13,6 +13,12 @@ public sealed partial class Writer
         return names.Length == 0 ? "" : $"let {string.Join(", ", names)}; ";
     }
 
+    static bool Mine(IOperation o)
+    {
+        for (o = o.Parent; o != null; o = o.Parent) if (o is IAnonymousFunctionOperation or ILocalFunctionOperation) return false;
+        return true;
+    }
+
     string Block(IOperation o) => o is IBlockOperation ? Statement(o) : o == null ? "{}" : $"{{ {Statement(o)}}}";
 
     string Statement(IOperation o)
@@ -30,6 +36,7 @@ public sealed partial class Writer
                 return $"const {Local(f.Symbol.Name)} = {(Yields(f.Body) ? Walked(f.Symbol, f.Body) : Arrow(f.Symbol, f.Body))};\n";
             case IReturnOperation { Kind: OperationKind.YieldReturn } y: return $"yield {Value(y.ReturnedValue, null)};\n";
             case IReturnOperation { Kind: OperationKind.YieldBreak }: return "return;\n";
+            case IReturnOperation { ReturnedValue: { } gives } own when within != null && Mine(own): return Gives(gives);
             case IReturnOperation r: return r.ReturnedValue == null ? "return;\n" : r.ReturnedValue.Syntax.Parent is RefExpressionSyntax ? $"return {Expression(r.ReturnedValue)};\n" : $"return {Returned(r.ReturnedValue)};\n";
             case IConditionalOperation c: return $"if ({Expression(c.Condition)}) {Block(c.WhenTrue)}{(c.WhenFalse == null ? "" : " else " + Block(c.WhenFalse))}";
             case IForLoopOperation l:
@@ -50,6 +57,8 @@ public sealed partial class Writer
             default: return Say(o, $"a statement of the kind {o.Kind}");
         }
     }
+
+    IEnumerable<string> Laid(IOperation to, string held) => to is IDiscardOperation ? System.Array.Empty<string>() : to is ITupleOperation inner ? inner.Elements.SelectMany((x, k) => Laid(x, $"{held}[{k}]")) : new[] { Assign(to, held) };
 
     static bool Yields(IOperation body) => body != null && Deep(body).Any(o => o is IReturnOperation { Kind: OperationKind.YieldReturn or OperationKind.YieldBreak });
 
@@ -78,7 +87,7 @@ public sealed partial class Writer
     string Loan(IOperation from)
     {
         if (from is ILocalReferenceOperation { Local.IsRef: true } or IParameterReferenceOperation { Parameter.RefKind: RefKind.Ref } && !Lent(from.Type)) return Expression(from)[..^2];
-        if (from is IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true }) return Expression(from);
+        if (from is IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } || from is IPropertyReferenceOperation { Property.IsIndexer: true, Instance: { } seen } && IsSpan(seen.Type) && Lent(from.Type)) return Expression(from);
         if (from is IPropertyReferenceOperation { Property.IsIndexer: true, Arguments.Length: 1 } span && Spans(span.Instance.Type) is { } of && Plain(of)) return $"$lends({Expression(span.Instance)}, {Expression(span.Arguments[0].Value)})";
         if (from is not (IArrayElementReferenceOperation or ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation)) return Say(from, $"a ref to {from.Kind}");
         if (Lent(from.Type)) return Expression(from);
@@ -91,7 +100,7 @@ public sealed partial class Writer
     string Returned(IOperation v)
     {
         bool own = v is ILocalReferenceOperation && !Whole(v).DescendantsAndSelf().Any(o => o is IAnonymousFunctionOperation or ILocalFunctionOperation);
-        return own ? Expression(v) : Value(v, null);
+        return own && Flat(v.Type) == null ? Expression(v) : Value(v, null);
     }
 
     static IOperation Whole(IOperation o)
@@ -104,6 +113,7 @@ public sealed partial class Writer
     {
         if (v.Symbol.IsConst) return "";
         var first = v.Initializer ?? d.Initializer;
+        if (spread.ContainsKey(v.Symbol)) return Declares(v.Symbol, first?.Value);
         if (v.Symbol.IsRef) return $"let {Local(v.Symbol.Name)} = {Loan(first.Value)};\n";
         return $"let {Local(v.Symbol.Name)} = {(first == null ? Default(v.Symbol.Type, v.Syntax) : Value(first.Value, v.Symbol))};\n";
     }
@@ -138,7 +148,7 @@ public sealed partial class Writer
             one = Temp();
             name = "$it";
             string many = of is INamedTypeSymbol { Name: "KeyValuePair" } ? "KeyValuePair" : "";
-            first = $"{one} = $it; {string.Join("; ", t.Elements.Select((x, k) => x is IDiscardOperation ? "" : Assign(x, many == "" ? $"{one}[{k}]" : $"{one}.{(k == 0 ? "Key" : "Value")}")))}; ";
+            first = $"{one} = $it; {string.Join("; ", t.Elements.SelectMany((x, k) => Laid(x, many == "" ? $"{one}[{k}]" : $"{one}.{(k == 0 ? "Key" : "Value")}")))}; ";
         }
         else return Say(e, "a foreach of an odd kind");
         string inside = Block(e.Body);

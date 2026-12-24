@@ -225,6 +225,27 @@ public class TalkRoundTests
     }
 
     [Test, NonParallelizable]
+    public void WhoeverIsOwedAShoreIsToldItOnceByTheFirstGrownOneNearWithNobodyAsking()
+    {
+        KnownHere.From = _ => Told;
+        KnownHere.Numbered = n => n == 7 ? Told : null;
+        try
+        {
+            Stand(4, 0f, 40f);
+            round.Tells(-1, 0, TalkKind.Shore);
+            Assert.IsEmpty(Run(10.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Shore), "nobody near");
+            Stand(4, 0f, 4f);
+            var said = Run(20.0, Me(up: false)).Single(s => s.kind == (int)TalkKind.Shore);
+            Assert.AreEqual((4, 0, 7), (said.person, said.to, said.about));
+            Assert.IsEmpty(Run(30.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Shore), "once");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
     public void ByTheFireOneTellsAnotherOnceAnEveningAndOnlyWhenSomebodyIsThereToOverhear()
     {
         int overheard = -1;
@@ -251,5 +272,69 @@ public class TalkRoundTests
         {
             KnownHere.Reset();
         }
+    }
+
+    [Test, NonParallelizable]
+    public void ARaisedHandIsToldOnceThatAClothLiesOnTheBoard()
+    {
+        KnownHere.Cloth = _ => 1;
+        try
+        {
+            Stand(4, 0f, 3f);
+            var cloth = Run(40.0, Me()).Single(s => s.kind == (int)TalkKind.Cloth);
+            Assert.AreEqual((4, 1), (cloth.person, cloth.about));
+            Assert.AreEqual("There is a cloth on the board. It is not ours.", cloth.Said(new Folk(TalkTests.Little("home")), Vector2.zero, S).words, "another machine makes the same words");
+            Run(8.0, Me(up: false));
+            Assert.IsEmpty(Run(30.0, Me()).Where(s => s.kind == (int)TalkKind.Cloth), "not twice from one mouth");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void WhoeverSitsByTheFireSaysWhyOnceToTheOneWhoSitsNearest()
+    {
+        int unsaid = 1;
+        KnownHere.WhyUnsaid = () => unsaid;
+        KnownHere.SaysWhy = n => unsaid = 0;
+        try
+        {
+            now = S.TimeOf(3, 12f);
+            int grown = folk.people.First(p => p.age != AgeBand.Child).index;
+            stands[grown] = new TalkStand { at = new Vector2(0f, 4f), mood = TalkMood.Free, part = -1, byFire = true };
+            Assert.IsEmpty(Run(20.0, Me(up: false, toward: 180f)).Where(s => s.kind == (int)TalkKind.Why), "not at noon");
+            now = S.TimeOf(3, 19f);
+            Assert.IsEmpty(Run(20.0, Me(up: false, y: -60f)).Where(s => s.kind == (int)TalkKind.Why), "nobody of the crew by");
+            var why = Run(40.0, Me(id: 2, up: false, toward: 180f)).Single(s => s.kind == (int)TalkKind.Why);
+            Assert.AreEqual((grown, 2, true, 0), (why.person, why.to, why.read, unsaid));
+            Assert.AreEqual(ClothWords.Whys[0], why.Said(folk, Vector2.zero, S).words);
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test]
+    public void TheGiftsWordsAreEachPeoplesOwnAndNeverSayHowLongItWas()
+    {
+        var voices = CityVoices.All.Concat(CityVoices.Villages).Select(v => v.id).ToArray();
+        var said = voices.Select(ClothWords.Lies).ToArray();
+        Assert.AreEqual(voices.Length, said.Distinct().Count());
+        foreach (var words in said)
+        {
+            StringAssert.Contains("cloth", words.ToLowerInvariant());
+            StringAssert.Contains("board", words.ToLowerInvariant());
+            Assert.LessOrEqual(words.Split(' ').Length, 17, words);
+        }
+        foreach (var v in CityVoices.All)
+            foreach (var never in v.never) StringAssert.DoesNotContain(never.ToLowerInvariant(), v.cloth.ToLowerInvariant(), v.id);
+        foreach (var why in ClothWords.Whys) Assert.AreEqual(6, why.Split(' ').Length, why);
+        Assert.AreEqual(VillageGift.Most, ClothWords.Whys.Distinct().Count(), "a different one each time");
+        foreach (var words in said.Concat(ClothWords.Whys))
+            foreach (var pity in new[] { "long", "late", "slow", "behind", "poor", "help", "day", "week", "coin", "silver", "bronze", "last" })
+                Assert.IsFalse(words.ToLowerInvariant().Split(' ', '.', ',', '?').Contains(pity), $"{pity}: {words}");
     }
 }

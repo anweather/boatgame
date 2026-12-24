@@ -110,6 +110,7 @@ public partial class Village
         {
             var at = DockPlan.HeadPile(i, length);
             var pile = Pile(plan, dock, at, DockPlan.HeadPileAbove(i));
+            if (i < LidLamps.Places) LidLamps.SetPlace(i, dock.TransformPoint(at) + Vector3.up * (DockPlan.HeadPileAbove(i) + LidLampShape.High * 0.5f));
             if (i >= 2)
             {
                 Torches.SetPlace(i - 2, dock.TransformPoint(DockPlan.TorchOnPile(at, Torches.Length)), Torches.Upright(facing));

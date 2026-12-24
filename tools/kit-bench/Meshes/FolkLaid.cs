@@ -19,7 +19,7 @@ public sealed class FolkLaid
     Scene.Picture painted;
     readonly Dictionary<Color32, int> at = new();
     readonly Dictionary<string, PersonShape> shapes = new();
-    static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE"), song = Environment.GetEnvironmentVariable("BENCH_SONG"), greatStorm = Environment.GetEnvironmentVariable("BENCH_STORM");
+    static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE"), song = Environment.GetEnvironmentVariable("BENCH_SONG"), great = Environment.GetEnvironmentVariable("BENCH_STORM");
 
     static string Root
     {
@@ -58,13 +58,27 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null, HomeVillageAlive lived = null) => key == HomeVillageAfter.Key || key == HomeVillageAfter.EyeKey || key == HomeVillageMade.Key && greatStorm != null ? Home(Through(hour), hour, seconds, eye) : key == HomeVillageMade.Key ? Home(lived ?? Living(HomeVillageMade.Plan, hour, storm ?? HomeStorm.Calm, null), hour, seconds, eye) : null;
+    static bool AfterIt(string key) => key == HomeVillageAfter.Key || key == HomeVillageAfter.EyeKey;
 
-    static HomeVillageAlive Through(float hour)
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null, HomeVillageAlive lived = null, string beasts = null, Vector3 at = default) => key == HomeVillageMade.Key || AfterIt(key) ? Home(Ruined(lived ?? Living(HomeVillageMade.Plan, hour, storm ?? HomeStorm.Calm, null, SkyOf(beasts)), hour, AfterIt(key)), hour, seconds, eye, beasts, at) : null;
+
+    static DaySky SkyOf(string beasts)
     {
-        var alive = HomeVillageAlive.Of(HomeVillageMade.Plan, HomeVillageAlive.Crowd(TalkTowns.Home(HomeVillageMade.Plan, null), HomeVillageMade.Plan), Rows, Frames, 3);
+        if (beasts == null) return null;
+        var sky = DaySky.Fair();
+        foreach (var w in beasts.Split('+'))
+        {
+            if (w.StartsWith("rain", StringComparison.Ordinal)) sky.signs[int.Parse(w[4..])] = TalkSign.Rain;
+            if (w.StartsWith("wind", StringComparison.Ordinal)) sky.signs[int.Parse(w[4..])] = TalkSign.WindRising;
+        }
+        return sky;
+    }
+
+    static HomeVillageAlive Ruined(HomeVillageAlive alive, float hour, bool ruined)
+    {
+        if (great == null && !ruined) return alive;
         var after = HomeVillageAfter.Morning;
-        float since = greatStorm != null ? float.Parse(greatStorm, CultureInfo.InvariantCulture) : MorningAt(after, hour, alive.secondsAnHour);
+        float since = great != null ? float.Parse(great, CultureInfo.InvariantCulture) : MorningAt(after, hour, alive.secondsAnHour);
         HomeStormLife.Lay(alive, after, HomeStormDay.Even(since - hour * alive.secondsAnHour, alive.secondsAnHour * 24f));
         return alive;
     }
@@ -107,11 +121,11 @@ public sealed class FolkLaid
 
     public static float ShowerFor(string asked) => asked == null || !asked.StartsWith("shower") ? float.NaN : float.Parse(asked.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture);
 
-    public static HomeVillageAlive Living(HomeVillagePlan plan, float hour, HomeStorm storm, string weather)
+    public static HomeVillageAlive Living(HomeVillagePlan plan, float hour, HomeStorm storm, string weather, DaySky signs = null)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
         float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true, false, System.Environment.GetEnvironmentVariable("BENCH_COMPANY") != null) : null);
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, signs, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true, false, System.Environment.GetEnvironmentVariable("BENCH_COMPANY") != null) : null);
         if (weather == null) return alive;
         float since = ShowerFor(weather);
         var sky = weather == "fog" ? new VillageSky().WithFog(0f, 24f * secondsAnHour) : float.IsNaN(since) ? new VillageSky() : VillageSky.Shower((t - since - 25f, t - since, t - since + ShowerLasts));
@@ -135,11 +149,19 @@ public sealed class FolkLaid
         return lived;
     }
 
-    static FolkLaid Home(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye)
+    static FolkLaid Home(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye, string beasts, Vector3 at)
     {
         var laid = new FolkLaid();
         if (song != null) laid.Sung(alive, hour, seconds, eye);
-        else laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
+        else
+        {
+            var words = beasts?.Split('+') ?? Array.Empty<string>();
+            var with = beasts == null ? null : new VillageBeasts(alive);
+            float start = hour * alive.secondsAnHour;
+            if (words.Contains("alone")) laid.Frames_(seconds.Length);
+            else laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour < 17f, null, null, with);
+            if (with != null) laid.Beasts(with, words, alive.plan, start, seconds, eye, at);
+        }
         return laid;
     }
 
@@ -184,7 +206,74 @@ public sealed class FolkLaid
         }
     }
 
-    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat, Func<LivePerson, float, LiveNow> now = null, Func<LivePerson, float, float?> voice = null)
+    void Frames_(int many)
+    {
+        painted ??= new Scene.Picture { name = "people", size = Side, pixels = colours };
+        for (int f = 0; f < many; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
+    }
+
+    void Beasts(VillageBeasts with, string[] words, HomeVillagePlan plan, float start, float[] seconds, Vector3 eye, Vector3 at)
+    {
+        var body = new AshoreBody();
+        var looks = (at - eye).normalized;
+        var feet = eye - Vector3.up * 1.65f;
+        var crew = new List<BeastCrew> { new() { who = 0, feet = feet, hand = eye + new Vector3(looks.x, 0f, looks.z).normalized * 0.75f + Vector3.down * 0.38f, known = false } };
+        float t = start + seconds[0] - 14f, from = start + float.Parse(words.FirstOrDefault(w => w.StartsWith("at", StringComparison.Ordinal))?[2..] ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        bool done = false;
+        for (int f = 0; f < seconds.Length; f++)
+        {
+            for (float to = start + seconds[f]; t < to; t = Mathf.Min(to, t + 0.25f))
+            {
+                if (t >= from && !done)
+                {
+                    done = true;
+                    with.sail = words.Contains("sail");
+                    crew[0] = new BeastCrew { who = 0, feet = crew[0].feet, hand = crew[0].hand, known = words.Contains("known") };
+                    foreach (var w in words.Where(w => w.StartsWith("fish:", StringComparison.Ordinal)))
+                    {
+                        var p = w.Split(':').Skip(1).Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                        Console.WriteLine($"the fish: {with.Fish(plan.site.At(p[0], p[1]), t)?.name ?? "nobody"} comes");
+                        fish = with.big.On(plan.site.At(p[0], p[1])) + Vector3.up * 0.03f;
+                    }
+                    if (words.FirstOrDefault(w => w.StartsWith("pet", StringComparison.Ordinal)) is { } pet) Console.WriteLine($"held: {with.Told(with.all.IndexOf(with.dog), 0, true, default, t, int.Parse(pet[3..]))}");
+                    if (words.Contains("hold")) Console.WriteLine($"held: {with.Told(with.all.IndexOf(with.hens.OrderBy(h => (h.day.At(t).at - eye).magnitude).First()), 0, true, default, t)}");
+                }
+                with.Step(5000.0 + t, t, crew, null);
+            }
+            with.Step(5000.0 + t, t, crew, null);
+            body.Clear();
+            var seen = with.Draw(body, Vector3.zero, eye, looks, -1f, t);
+            if (f == 0) Console.WriteLine($"beasts: {seen.bodies} bodies, {seen.triangles} triangles all round");
+            if (fish is { } lies)
+                for (int k = 0; k < 4; k++) body.Bead(lies + new Vector3(0.07f * k - 0.1f, 0f, 0f), 0.05f - 0.008f * k, new Color(0.3f, 0.34f, 0.36f, 0f));
+            for (int i = 0; i < body.indices; i += 3)
+            {
+                int a = body.tris[i], b = body.tris[i + 1], c = body.tris[i + 2];
+                Shaded(frames[f], (body.verts[a], body.normals[a], body.colours[a]), (body.verts[b], body.normals[b], body.colours[b]), (body.verts[c], body.normals[c], body.colours[c]), 3);
+            }
+        }
+    }
+
+    void Shaded(Scene.Plain to, (Vector3 at, Vector3 up, Color c) a, (Vector3 at, Vector3 up, Color c) b, (Vector3 at, Vector3 up, Color c) c, int deep)
+    {
+        static float Apart(Color p, Color q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
+        static (Vector3, Vector3, Color) Half((Vector3 at, Vector3 up, Color c) p, (Vector3 at, Vector3 up, Color c) q) => ((p.at + q.at) * 0.5f, (p.up + q.up) * 0.5f, new Color((p.c.r + q.c.r) * 0.5f, (p.c.g + q.c.g) * 0.5f, (p.c.b + q.c.b) * 0.5f));
+        if (deep > 0 && Mathf.Max(Apart(a.c, b.c), Mathf.Max(Apart(b.c, c.c), Apart(a.c, c.c))) > 0.06f)
+        {
+            var (ab, bc, ca) = (Half(a, b), Half(b, c), Half(c, a));
+            Shaded(to, a, ab, ca, deep - 1);
+            Shaded(to, ab, b, bc, deep - 1);
+            Shaded(to, ca, bc, c, deep - 1);
+            Shaded(to, ab, bc, ca, deep - 1);
+            return;
+        }
+        byte Of(float x, float y, float z) => (byte)(Mathf.RoundToInt(Mathf.Pow(Mathf.Clamp01((x + y + z) / 3f), 1f / 2.2f) * 31f) * 8);
+        Face(to, a.at, b.at, c.at, a.up, b.up, c.up, Uv(new Color32(Of(a.c.r, b.c.r, c.c.r), Of(a.c.g, b.c.g, c.c.g), Of(a.c.b, b.c.b, c.c.b), 255)));
+    }
+
+    Vector3? fish;
+
+    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat, Func<LivePerson, float, LiveNow> now = null, Func<LivePerson, float, float?> voice = null, VillageBeasts with = null)
     {
         var acting = new PersonActing(Moves());
         painted ??= new Scene.Picture { name = "people", size = Side, pixels = colours };
@@ -201,7 +290,9 @@ public sealed class FolkLaid
                 {
                     float dt = Mathf.Min(Step, to - t);
                     t += dt;
-                    seen = now == null ? body.Step(life, t, dt) : body.Step(now(p, t), t, dt, null, voice(p, t));
+                    var n = life.Now(p, t);
+                    with?.Seen(p.index, ref n, t);
+                    seen = body.Step(n, t, dt);
                 }
                 if (seen) Drawn(frames[f], body, (body.Now.at - eye).magnitude < NearTo, hat(p.index));
             }

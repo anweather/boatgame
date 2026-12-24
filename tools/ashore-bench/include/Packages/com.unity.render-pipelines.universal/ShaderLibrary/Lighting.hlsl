@@ -19,6 +19,8 @@ float4x4 _BenchToShadow;
 TEXTURE2D(_BenchShadow);
 [[vk::binding(__COUNTER__ + 100)]] SamplerComparisonState sampler_BenchCompare;
 
+float _AlphaToMaskAvailable;
+
 uint GetMeshRenderingLayer() { return 1u; }
 float4 TransformWorldToShadowCoord(float3 p) { return float4(p, 1.0); }
 

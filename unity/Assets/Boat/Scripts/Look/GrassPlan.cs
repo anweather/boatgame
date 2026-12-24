@@ -4,7 +4,7 @@ using UnityEngine;
 // The grass in the shader (B98), as numbers: the phases of the bands of light and dark that run down the wind over
 // the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock (since C149 only where the village's own ground is trodden, cut by the shader through IslandPlan.VillageGround's mask), on the hill
 // path or round the shrine, nor where the island's plan says the ground is bare: a city's streets, C38; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
-// between the grid's points and spilled over the path before, B245); and the patch of the ground's grid near the view
+// between the grid's points and spilled over the path before, B245; with -ground-underfoot not wider, for there the shader ends each blade at the way itself, #1709); and the patch of the ground's grid near the view
 // that the shells of grass are drawn on, each point with its generated island's look (F42, MadeLooks.Drawn) so the blades
 // take the ground's colour.
 public static class GrassPlan
@@ -47,6 +47,8 @@ public static class GrassPlan
 
     public static bool GreenEnough(Vector2 asToday, float y) => LandLook.GreenAt(asToday, y, 1f) > GreenFrom - GreenSure;
 
+    static float WayAllowed(float grid) => UnderfootLook.On ? 0f : grid * GridReach;
+
     public static float Clear(IslandPlan plan, Vector2 world, float grid = 0f)
     {
         float clear = 1f;
@@ -57,7 +59,7 @@ public static class GrassPlan
             plan.made.UnderAt(local, out float sand);
             if (sand > 0f) return 0f;
             var way = plan.made.WayAt(local);
-            if (way.z > 0f) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - grid * GridReach) / PathFade);
+            if (way.z > 0f) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - WayAllowed(grid)) / PathFade);
         }
         if (plan.villageRound > 0f && plan.VillageGround == null)
         {
@@ -110,6 +112,7 @@ public static class GrassPlan
         Vector2 today;
         int n;
         float step, half;
+        System.Func<int, int, bool> bare;
 
         public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null, byte[] sheltered = null)
         {
@@ -119,6 +122,7 @@ public static class GrassPlan
             this.sheltered = sheltered;
             this.n = n;
             this.step = step;
+            this.bare = bare;
             half = plan.half;
             today = plan.Grown == null ? Vector2.zero : plan.AnchorShift;
             centre = eye;
@@ -199,10 +203,21 @@ public static class GrassPlan
             if (!clear.TryGetValue(k, out float c))
             {
                 var p = GroundPoint(heights, n, step, half, k);
-                c = p.y < Lowest ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
+                c = p.y < Lowest || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
                 clear[k] = c;
             }
             return c;
+        }
+
+        bool ByBare(int k)
+        {
+            if (bare == null) return false;
+            for (int c = 0; c < 4; c++)
+            {
+                int i = k % n - (c & 1), j = k / n - (c >> 1);
+                if (i >= 0 && j >= 0 && i < n - 1 && j < n - 1 && bare(i, j)) return true;
+            }
+            return false;
         }
 
         Vector4 LookAt(int k)

@@ -142,6 +142,22 @@ def moths(plan, raw, rng):
     return out
 
 
+def clock(plan, raw, rng):
+    n = int(plan['seconds'] * RATE)
+    out, t = np.zeros(n), np.arange(int(0.42 * RATE)) / RATE
+    brass, case = ((1720, .011, .5), (2870, .008, .6), (4350, .005, .4), (6100, .003, .2)), ((148, .055, .5), (236, .05, .7), (413, .034, .5), (690, .02, .35))
+    for k in range(int(plan['seconds'])):
+        high = 1.0 if k % 2 == 0 else 0.86
+        for late, loud in ((0.0, 1.0), (0.021 + 0.002 * rng.random(), 0.34), (0.052, 0.12)):
+            y = np.zeros(len(t))
+            for hz, dies, share in brass + case:
+                y += share * (0.9 + 0.2 * rng.random()) * np.sin(2 * np.pi * hz * high * t + 6 * rng.random() * (hz > 1000)) * np.exp(-t / dies)
+            y += 0.5 * between(rng.standard_normal(len(t)), 900, 7000) * np.exp(-t / 0.0022)
+            at = int((k + late) * RATE)
+            np.add.at(out, (at + np.arange(len(y))) % n, y * loud * np.minimum(1, t / 0.0004))
+    return out
+
+
 def onsets(x, least_db, apart):
     e = envelope(between(x, 200, None))
     level = db(e)
@@ -238,7 +254,7 @@ def murmurs(plan, raw, rng):
     return phrases
 
 
-MADE = {'loop': loop, 'moths': moths}
+MADE = {'loop': loop, 'moths': moths, 'clock': clock}
 TAKEN = {'strokes': strokes, 'murmurs': murmurs}
 
 

@@ -69,3 +69,12 @@ Every one is in the public domain or under CC0 1.0: no credit is owed, and it is
 - drum: the old song on drums of cap skin, made from numbers by the game (`song-5-cap-town`, #1628), no recording
 - moths: made from numbers, no recording
 - crickets, dawn, loom: made from numbers by `tools/sound/home-village.py`, no recording
+
+# The fjord town's homes (docs/research/sound/fjord-town.json, tools/sound/town.py; the clips are in ../TownSound; fjord-clock is made from numbers)
+
+- fjord-stove: "Colonel's House (fireplace), Kłodzko, Poland - 944 fireplace hiss and crackling" by Piotrek Zyla, https://archive.org/details/aporee_60408_69385 (Public Domain Mark 1.0)
+- fjord-stove: "Colonel's House (fireplace), Kłodzko, Poland - 945 fireplace close-up (hiss)" by Piotrek Zyla, https://archive.org/details/aporee_60408_69386 (Public Domain Mark 1.0)
+- fjord-boards: "Kaliningrad, Russia, ships staircase" by alas23/sala, https://archive.org/details/aporee_44898_51017 (Public Domain Mark 1.0)
+- fjord-boards: "Utena, Lithuania, huts door" by alas23/sala, https://archive.org/details/aporee_46305_52604 (Public Domain Mark 1.0)
+- fjord-wind: "Windy Weather, North Atlantic Ocean - Wind" by david.j.pitt, https://archive.org/details/aporee_53343_60951 (Public Domain Mark 1.0)
+- fjord-wind: "Utena, Lithuania, a broken hut" by alas23/sala, https://archive.org/details/aporee_27537_31745 (Public Domain Mark 1.0)

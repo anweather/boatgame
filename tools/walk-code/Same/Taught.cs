@@ -9,6 +9,15 @@ using UnityEngine;
 // What the page's turner was taught so that the towns' kit, the grass and the drift run in a browser, each at the corners where C# and JavaScript part: rows of two ways; a thing worked out the first time it is asked; an enum's names; patterns over pairs and parts; the question what something is; an interface's own method; sequences walked anew each time and only as far as they are asked; queues, stacks and sets; numbers that may be missing; numbers cut to small ones or written the same way in every land. Each answer is a number, held against .NET's.
 public static class Taught
 {
+    struct Room
+    {
+        public Vector3 lo;
+        public bool walled;
+        public float face;
+    }
+
+    static int stepped;
+
     enum Look { Plain = 2, Wood = -1, Bone = 7 }
 
     struct Dab
@@ -392,9 +401,31 @@ public static class Taught
         Says(all, one.ToString() + two.ToString().Length);
         all.Add(((1, "a") == (1, "a") ? 1 : 0) + ((calls, 2) != (calls, 3) ? 10 : 0));
         Span<float> span = stackalloc float[3];
+        var shares = new[] { 1f, 2f, 3f };
         span[1] = 0.1f;
         span[1] += 0.2f;
         for (int i = 0; i < span.Length; i++) all.Add(span[i]);
+        var first = new Dictionary<string, Dab> { ["a"] = new Dab { x = 1f }, ["b"] = new Dab { x = 2f }, ["c"] = new Dab { x = 3f } };
+        first.Remove("a");
+        var then = new Dictionary<string, Dab>(first) { ["d"] = new Dab { x = 4f }, ["b"] = new Dab { x = 5f } };
+        foreach (var p in then) all.Add(p.Value.x + first.Count * 10f + p.Key[0] * 100f);
+        foreach (int least in new[] { 1, 9 }) all.Add(new[] { 3f, 5f }.Where(v => v > least).Cast<float?>().FirstOrDefault() is { } found ? found : -1f);
+        ReadOnlySpan<float> seen = span, whole = shares, part = new ReadOnlySpan<float>(shares, 1, 2);
+        span[2] = 5f;
+        shares[2] = 8f;
+        all.Add(seen[2] + whole.Length * 10f + part[1] * 100f + part.Length * 1000f);
+        int at = 0;
+        var places = new[] { new Vector3(1f, 2f, 3f), new Vector3(4f, 5f, 6f) };
+        places[at++] += new Vector3(0.1f, 0.2f, 0.3f);
+        places[at--] *= 1.1f;
+        places[at++].y += 0.7f;
+        shares[at++] *= 3f;
+        all.Add(places[0].x + places[0].y * 10f + places[1].z * 100f + at * 1000f + shares[1]);
+        foreach (float v in new[] { 0f, 1f, -0f, float.NaN, 1f, float.NaN, 0.1f }.Distinct()) all.Add(float.IsNaN(v) ? 77f : v);
+        foreach (var (a, (b, _), (c, (d, e))) in new[] { (1f, (2, "x"), (3f, (4, 5))), (6f, (7, "y"), (8f, (9, 10))) }) all.Add(a + b * 10f + c * 100f + d * 1000f + e * 1e4f);
+        Func<float, float, float> none = (_, _) => 2f;
+        all.Add(none(1f, 3f));
+        foreach (float v in new[] { 0.1f, -0f, 1e-5f, 1.5e-4f, 123456789f, 1e8f, 1e9f, 1.5e9f, 1e15f, 9.99e14f, 3.4e38f, 1f / 3f, float.NaN }) Says(all, FormattableString.Invariant($"{v}") + v.ToString(CultureInfo.InvariantCulture));
         var sorted = new SortedDictionary<int, float> { [5] = 1f, [-2] = 2f, [3] = 3f };
         foreach (float v in sorted.Values) all.Add(v);
         foreach (var p in sorted) all.Add(p.Key);
@@ -403,6 +434,44 @@ public static class Taught
         all.Add((float)many.Average() + many.Average(v => v * 0.1f) + many.Aggregate(1, (a, b) => a * 2 + b) + many.Aggregate((a, b) => a * 2 - b));
         var rest = new List<int>(many);
         all.Add((rest.Remove(7) ? 1 : 0) + (rest.Remove(70) ? 10 : 0) + rest.GetRange(1, 2)[1] * 100);
+        var rooms = new List<Room> { new Room { walled = true }, new Room { lo = new Vector3(1f, 0f, 2f), face = float.NaN }, new Room { lo = new Vector3(1f, 0f, 2f) } };
+        all.Add(rooms.IndexOf(new Room { lo = new Vector3(1f, -0f, 2f), face = float.NaN }) + rooms.IndexOf(rooms[2]) * 10f + rooms.IndexOf(new Room()) * 100f);
+        var purse = new SortedDictionary<string, int>(new Dictionary<string, int> { ["b"] = 2, ["a"] = 1, ["B"] = 3 }, StringComparer.Ordinal) { ["aa"] = 4 };
+        foreach (var p in purse) all.Add(p.Key[0] * 10 + p.Value);
+        var coins = new int[6];
+        purse.Values.CopyTo(coins, 1);
+        foreach (int v in coins) all.Add(v);
+        coins[^2] = 70;
+        coins[^1] = coins[^2] + 1;
+        foreach (int v in coins) all.Add(v);
+        foreach (var (a, b) in new[] { ("a", "B"), (null, "a"), ("a", null), ("ab", "a"), ("é", "z"), ("x", "x"), (null, null) }) all.Add(Math.Sign(string.CompareOrdinal(a, b)));
+        var open = new SortedSet<(float far, int at)> { (2.5f, 1), (0.5f, 9), (2.5f, 0), (0.5f, 9), (float.NaN, 3), (-0f, 2), (0f, 1) };
+        all.Add(open.Count + (open.Add((0f, 2)) ? 10 : 0) + (open.Remove((2.5f, 0)) ? 100 : 0) + (open.Remove((7f, 0)) ? 1000 : 0) + (open.Contains((2.5f, 1)) ? 1e4f : 0f));
+        while (open.Count > 0)
+        {
+            var (_, next) = open.Min;
+            all.Add(next + open.Max.at * 10);
+            open.Remove(open.Min);
+        }
+        all.Add(open.Min.at + new SortedSet<int>().Max);
+        var words = new SortedSet<string>(StringComparer.Ordinal) { "b", "a", "B", "ab", "" };
+        foreach (string s in words) Says(all, s);
+        all.Add(words.Select(s => s.Length).Sum() + words.ToList()[1][0] * 10);
+        var numbers = new SortedSet<int> { 5, 2, 9, 4 };
+        all.Add(numbers.RemoveWhere(v => v % 2 == 0) * 10 + numbers.Count + System.Threading.Interlocked.Increment(ref stepped) * 100 + System.Threading.Interlocked.Decrement(ref stepped) * 1000);
+        var weak = new System.Runtime.CompilerServices.ConditionalWeakTable<int[], Skin>();
+        int makes = 0;
+        for (int i = 0; i < 2; i++) all.Add(weak.GetValue(many, k => new Skin { n = ++makes + k.Length }).n);
+        all.Add((weak.TryGetValue(coins, out var none0) ? 1 : 0) + (none0 == null ? 10 : 0) + (weak.TryGetValue(many, out var some0) ? some0.n * 100 : 0));
+        var added = new Dictionary<string, float> { ["a"] = 1f };
+        all.Add((added.TryAdd("a", 2f) ? 1 : 0) + (added.TryAdd("b", 3f) ? 10 : 0) + added["a"] * 100f + added["b"] * 1000f + added.GetValueOrDefault("c") + added.GetValueOrDefault("d", 0.5f));
+        rest.TrimExcess();
+        var pair = new KeyValuePair<string, int>("rope", 3);
+        all.Add(pair.Key.Length * 10 + pair.Value);
+        string held = "a";
+        Says(all, System.Threading.Interlocked.Exchange(ref held, "b") + held + System.Threading.Interlocked.CompareExchange(ref held, "c", "a") + held + System.Threading.Interlocked.CompareExchange(ref held, "d", "b") + held);
+        foreach (string s in new[] { "12", " -7 ", "+4", "1.5", "", null, "99999999999", "x" }) all.Add(int.TryParse(s, out int number) ? number : 0.5f + number);
+        all.Add(rest.IndexOf(3) * 10 + rest.IndexOf(70));
         many.CopyTo(row, 0);
         all.Add(row[1]);
     }

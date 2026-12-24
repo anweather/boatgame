@@ -19,7 +19,7 @@ public class ReachTests
         foreach (var p in near)
         {
             float within = Reach.NearWithin(p);
-            Assert.AreEqual(p.Tall ? Reach.TallNear : Reach.LowNear, within, $"{p.kind} at {p.centre}");
+            Assert.AreEqual(p.Tall ? Reach.TallNear : Mathf.Max(Reach.LowNear, p.half + Reach.PastTheShore), within, $"{p.kind} at {p.centre}");
             float from = Reach.ShownFrom(p);
             Assert.That(from - p.half, Is.LessThan(Reach.BuildWithin), $"{p.kind} at {p.centre}: built before its hand-over");
             Assert.That(from + p.half, Is.LessThan(Reach.DropBeyond + p.half), $"{p.kind} at {p.centre}: dropped past it");

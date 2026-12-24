@@ -58,6 +58,7 @@ public sealed partial class Writer
         var k = number.Type.TypeKind == TypeKind.Enum ? SpecialType.None : number.Type.SpecialType;
         string v = Expression(number);
         if (format is null or "" && (Small(k) && k != SpecialType.System_Char || Long(k) || k == SpecialType.System_UInt32)) return $"String({v})";
+        if (format is null or "" && k == SpecialType.System_Single) return $"$said({v})";
         if (format == null) return Say(at, $"a {number.Type.ToDisplayString()} written as words");
         bool real = k is SpecialType.System_Single or SpecialType.System_Double;
         if (Regex.Match(format, "^(0+)(?:\\.(0*)(#*))?$") is { Success: true } own && (real || Small(k) && k != SpecialType.System_Char && own.Groups[2].Length + own.Groups[3].Length == 0))

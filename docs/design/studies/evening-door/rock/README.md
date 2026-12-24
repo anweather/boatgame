@@ -14,6 +14,10 @@ Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-un
 - `columns-or-blocks.jpg`: the arch by day and at sunset in blocks, in columns that spread like a sheaf (chosen), and in columns like rays.
 - `finenesses.jpg`: the same eye with the two finenesses that change there, side by side.
 
+**After that** (#1661, `../../../../research/experiments/1661-old-scars/`): seven of its 112 stretches are fresh scars (`DoorScars`), kept in `rock.bin` after the ground's heights;
+its crown has lost its horns (`DoorBig.Blunt`); from 300 m out it is made from a wall without the small hollows (`broad`), which had shown as dark shards; its columns are painted
+stronger from afar.
+
 ## One rock all round (2026-12-24, `ring-1` to `ring-12`)
 
 After the arch was basalt, the cliffs beside it were still boxes. Now the whole ring is one basalt, and what is written of blocks below is older than this.

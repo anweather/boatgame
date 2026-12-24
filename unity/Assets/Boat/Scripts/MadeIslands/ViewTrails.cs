@@ -4,12 +4,12 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// The trails to a view of the ordinary islands (D35, D36, -trails-to-views): which islands have one, where it goes and what its seat gives away, fixed by the world's seed. The footpath is the planting's own (IslandGrowth's trail from a landing to a height); at its landing stands a rag on a stick, half way something worth a stop, at its end a seat, a cairn and a gap in the trees toward one goal: a raft on a reef, an island behind this one, smoke and lamps on another shore, or a canoe with her sail up on a shore of this island no path goes to. A goal counts only if it stands big enough to be noticed, is hidden from the landing and from the water a crew comes in by, and is open from the seat; an island with none gets no seat. The rare kinds, an island behind and homes, are taken where they are; else an island may have a raft or a canoe, whichever its nearest neighbour nearer home may not, so that two in a row differ. Metres round the island's middle, bearings from north by east.
+// The trails to a view of the ordinary islands (D35, D36, -trails-to-views): which islands have one, where it goes and what its seat gives away, fixed by the world's seed. The footpath is the planting's own (IslandGrowth's trail from a landing to a height); at its landing stands a rag on a stick, half way something worth a stop, at its end a seat, a cairn and a gap in the trees toward one goal: a raft on a reef, an island behind this one, smoke and lamps on another shore, or a canoe with her sail up on a shore of this island no path goes to. A goal counts only if it stands big enough to be noticed, is hidden from the landing and from the water a crew comes in by, and is open from the seat; an island with none gets no seat. From home outward every island whose nearest neighbour does not look for homes first does so itself, and the others look for an island behind, a raft or a canoe and never for homes, so that two in a row seldom show the same. Homes are given away by the lamp at their landing, the one thing here that is seen after dark (LitHomes): hidden from the way in, open from the seat over the other island's own ground and the curve of the world. Metres round the island's middle, bearings from north by east.
 public static class ViewTrails
 {
     public const float ShortestPath = 45f, LeastClimb = 8f, GapHalf = 5f, GapWidens = 0.05f, GapLongest = 230f, SeatClear = 4.5f, HiddenShare = 0.45f, SeatBack = 1.6f, SitsAt = 1.25f;
-    public const float IsleTall = 0.3f, IsleWide = 1.2f, IsleFarthest = 14000f, HomesFarthest = 4000f, RaftNearest = 110f, RaftFarthest = 520f, RaftShallow = -0.15f, RaftDeep = -2.2f, RaftClear = 7f, CanoeNearest = 80f, CanoeFarthest = 300f, CanoeLow = 0.5f, CanoeHigh = 1.8f, CanoeHull = 1.3f, CanoeLong = TrailPieces.CanoeLong, FromAPath = 45f, BrowLeast = 0.7f;
-    public const int Salt = 9200, RaftBearings = 48;
+    public const float IsleTall = 0.3f, IsleWide = 1.2f, IsleFarthest = 14000f, HomesFarthest = 14000f, LampLeast = 1.2f, RaftNearest = 110f, RaftFarthest = 520f, RaftShallow = -0.15f, RaftDeep = -2.2f, RaftClear = 7f, CanoeNearest = 80f, CanoeFarthest = 300f, CanoeLow = 0.5f, CanoeHigh = 1.8f, CanoeHull = 1.3f, CanoeLong = TrailPieces.CanoeLong, FromAPath = 45f, BrowLeast = 0.7f;
+    public const int Salt = 9200, RaftBearings = 48, HomesLookedAt = 5;
     public static readonly Vector2 CairnBehind = new(-2.6f, 1.6f);
     public static readonly float[] Brow = { 0f, 13f, 26f, 39f, 52f, 65f };
     public static readonly float[] WayIn = { 60f, 300f, 900f, 2000f };
@@ -29,13 +29,17 @@ public static class ViewTrails
             var done = new List<PlacedIsland>();
             foreach (var p in askers)
             {
-                var near = done.OrderBy(o => World.Distance(o.centre, p.centre)).Take(1).Select(o => got[o.key]).ToList();
-                got[p.key] = near.Count > 0 ? near[0] == TrailGoal.Raft ? TrailGoal.Canoe : TrailGoal.Raft : Seeded.Unit(worldSeed, p.key, Salt) < 0.5f ? TrailGoal.Raft : TrailGoal.Canoe;
+                var near = done.OrderBy(o => World.Distance(o.centre, p.centre)).Take(2).Select(o => got[o.key]).ToList();
+                bool homes = near.Count == 0 || near[0] != TrailGoal.Homes;
+                var last = near.Find(o => o != TrailGoal.Homes);
+                got[p.key] = homes ? TrailGoal.Homes : near.Exists(o => o != TrailGoal.Homes) ? last == TrailGoal.Raft ? TrailGoal.Canoe : TrailGoal.Raft : Seeded.Unit(worldSeed, p.key, Salt) < 0.5f ? TrailGoal.Raft : TrailGoal.Canoe;
                 done.Add(p);
             }
             return asked[(worldSeed, placed.Count)] = got;
         }
     }
+
+    public static TrailGoal Near(int worldSeed, int key, TrailGoal asks) => asks != TrailGoal.Homes ? asks : Seeded.Unit(worldSeed, key, Salt + 6) < 0.5f ? TrailGoal.Raft : TrailGoal.Canoe;
 
     sealed class Ground
     {
@@ -62,15 +66,17 @@ public static class ViewTrails
         }
     }
 
-    public static ViewTrail Of(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, bool> peopled, Func<Vector2, bool> taken)
+    public static ViewTrail Of(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, LitHomes> homesOf, Func<Vector2, bool> taken)
     {
         if (!Asks(worldSeed, placed, sites).TryGetValue(p.key, out var asks)) return null;
-        foreach (var goal in new[] { TrailGoal.Homes, TrailGoal.Isle, asks })
-            if (With(goal, worldSeed, p, sites, placed, shape, growth, peopled, taken) is { } t) return t;
+        bool homesFirst = asks is TrailGoal.Homes;
+        var other = Near(worldSeed, p.key, asks);
+        foreach (var goal in homesFirst ? new[] { TrailGoal.Homes, TrailGoal.Isle, other } : new[] { TrailGoal.Isle, asks })
+            if (With(goal, worldSeed, p, sites, placed, shape, growth, homesOf, taken) is { } t) return t;
         return null;
     }
 
-    public static ViewTrail With(TrailGoal goal, int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, bool> peopled, Func<Vector2, bool> taken, Action<string> why = null)
+    public static ViewTrail With(TrailGoal goal, int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, LitHomes> homesOf, Func<Vector2, bool> taken, Action<string> why = null)
     {
         var trail = growth.trail;
         float climbs = trail.points.Count > 1 ? trail.eye.y - Views.Eye - trail.points[0].y : 0f;
@@ -82,20 +88,26 @@ public static class ViewTrails
         var out_ = (trail.landing.sqrMagnitude > 1f ? trail.landing : Vector2.up).normalized;
         var eye = trail.eye;
 
-        bool Hidden(Vector3 at)
+        bool SeenBy(Vector3 from, Vector2 at, float top, float gap)
         {
-            if (g.Sees(landed, at, Views.Clearing)) return false;
+            float shows = top - Outlook.Sunk(from.y, (at - new Vector2(from.x, from.z)).magnitude);
+            return shows > 0f && g.Sees(from, new Vector3(at.x, shows, at.y), gap);
+        }
+
+        bool Hidden(Vector2 at, float top)
+        {
+            if (SeenBy(landed, at, top, Views.Clearing)) return false;
             foreach (float off in WayIn)
             {
                 var w = trail.landing + out_ * off;
-                if (g.Sees(new Vector3(w.x, Outlook.BoatEye, w.y), at, 0f)) return false;
+                if (SeenBy(new Vector3(w.x, Outlook.BoatEye, w.y), at, top, 0f)) return false;
             }
             return true;
         }
 
         bool Take(Vector2 at, float top, float tall, float wide, string of)
         {
-            var seen = new Vector3(at.x, top, at.y);
+            var seen = new Vector3(at.x, top - Outlook.Sunk(trail.eye.y, (at - trail.view).magnitude), at.y);
             var toward = (at - trail.view).normalized;
             bool open = false;
             foreach (float past in Brow)
@@ -112,7 +124,7 @@ public static class ViewTrails
                 why?.Invoke("not open");
                 return false;
             }
-            if (!Hidden(seen))
+            if (!Hidden(at, top))
             {
                 why?.Invoke("not hidden");
                 return false;
@@ -132,6 +144,7 @@ public static class ViewTrails
         }
 
         bool found = false;
+        int looked = 0;
         if (goal == TrailGoal.Raft)
         {
             int turn = (int)(Seeded.Unit(worldSeed, p.key, Salt + 1) * RaftBearings);
@@ -159,14 +172,40 @@ public static class ViewTrails
                 var by = goal == TrailGoal.Isle ? Giveaways.Skyline : Giveaways.Smoke;
                 var off = World.Offset(p.centre, o.centre);
                 float away = off.magnitude, tall = Outlook.TallInTheEye(eye.y, isle.top * by.ofTheTop + by.over, away), wide = 2f * Mathf.Atan2(isle.reach, away) * Mathf.Rad2Deg;
-                if (goal == TrailGoal.Isle && (tall < IsleTall || wide < IsleWide) || goal == TrailGoal.Homes && away > HomesFarthest) continue;
-                if (!Take(off, isle.top * 0.75f - Outlook.Sunk(eye.y, away), tall, wide, isle.name + " ") || goal == TrailGoal.Homes && !peopled(o)) continue;
+                if (goal == TrailGoal.Homes)
+                {
+                    if (looked >= HomesLookedAt || away > HomesFarthest || tall < Giveaways.Smoke.leastTall || !Clears(g, eye, off) || homesOf(o) is not { } homes) continue;
+                    looked++;
+                    for (int k = 0; k < homes.lamps.Length; k++)
+                    {
+                        var lamp = homes.lamps[k];
+                        var at = off + new Vector2(lamp.x, lamp.z);
+                        float up = lamp.y - Outlook.Sunk(eye.y, at.magnitude);
+                        if (found || up < LampLeast || !homes.ShowsTo(k, trail.view - off, eye.y)) continue;
+                        found = Take(at, lamp.y, tall, wide, isle.name + " ");
+                    }
+                    if (found) break;
+                    continue;
+                }
+                if (tall < IsleTall || wide < IsleWide || sites.GrantOf(o) != SiteGrant.City && !TrailFinds.Holds(o, sites)) continue;
+                if (!Take(off, isle.top * 0.75f, tall, wide, isle.name + " ")) continue;
                 found = true;
                 break;
             }
         if (!found) return null;
+        if (TrailFinds.Deal(worldSeed, placed, sites).TryGetValue(p.key, out var had)) t.find = TrailFinds.For(goal, had);
         Lay(t, g, trail, worldSeed, p.key);
         return taken != null && (taken(t.seat) || taken(t.stop) || taken(t.start)) ? null : t;
+    }
+
+    static bool Clears(Ground g, Vector3 eye, Vector2 off)
+    {
+        foreach (float past in Brow)
+        {
+            var at = new Vector2(eye.x, eye.z) + (off - new Vector2(eye.x, eye.z)).normalized * past;
+            if (g.Sees(new Vector3(at.x, eye.y, at.y), new Vector3(off.x, 3f, off.y), GapLongest)) return true;
+        }
+        return false;
     }
 
     static bool Walks(IslandGrowth growth, Vector2 a, Vector2 b)
@@ -270,9 +309,9 @@ public static class ViewTrails
         foreach (var f in t.felled) yield return f;
     }
 
-    public static ViewTrail Give(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, IslandPlan plan, Func<PlacedIsland, bool> peopled)
+    public static ViewTrail Give(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, IslandPlan plan, Func<PlacedIsland, LitHomes> homesOf)
     {
-        var t = Of(worldSeed, p, sites, placed, shape, growth, peopled, plan.bare);
+        var t = Of(worldSeed, p, sites, placed, shape, growth, homesOf, plan.bare);
         if (t == null) return null;
         foreach (var (at, reach) in Kept(t)) plan.planted.rounds.Add(new PlantedIsland.Round { at = at, reach = reach });
         var way = IslandShape.Compass(t.faces);

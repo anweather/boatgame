@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class GorgeRock : IBrokenRock
 {
-    public const float FlatEnough = 0.45f, Rough = 0.5f, ChangedBy = 0.15f, TurfFrom = 0.62f, Overlaps = 0.7f, Tucked = 0.035f, OldBed = 1.2f;
+    public const float FlatEnough = 0.45f, Rough = 0.5f, ChangedBy = 0.15f, TurfFrom = 0.62f, Overlaps = 0.7f, Tucked = 0.035f, OldBed = 1.2f, EdgeSoil = 1.1f;
     public const byte Wall = 0, Soil = 64, Gravel = 128, Cave = 255;
 
     static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
@@ -51,7 +51,7 @@ public sealed class GorgeRock : IBrokenRock
         return i >= 0 && j >= 0 && i < n - 1 && j < n - 1 && Hole(i, j);
     }
 
-    bool Beside(float x, float z, float by) => InHole(x + by, z) || InHole(x - by, z) || InHole(x, z + by) || InHole(x, z - by);
+    bool Beside(float x, float z, float by, bool hole = true) => InHole(x + by, z) == hole || InHole(x - by, z) == hole || InHole(x, z + by) == hole || InHole(x, z - by) == hole;
 
     public bool ByHole(Vector3 lo, Vector3 hi)
     {
@@ -148,6 +148,8 @@ public sealed class GorgeRock : IBrokenRock
             solid.Where(p.x, p.z, out float s, out float across);
             turf[v] = !wall && way[v].y > TurfFrom && solid.FromOldBed(p.x, p.z) > OldBed && !solid.Trodden(p, s, across);
             look[v] = solid.Look(p, way[v], s, across);
+            float soil = turf[v] || !InHole(p.x, p.z) ? 1f : Beside(p.x, p.z, EdgeSoil, false) && !wall ? 0.62f : 0f;
+            if (soil > 0f && (look[v].b != Soil || look[v].g < 255f * soil)) look[v] = new Color32(look[v].r, (byte)(255f * soil), Soil, look[v].a);
         }
         var parts = new[] { new Part(), new Part() };
         var place = new[] { new int[points], new int[points] };

@@ -14,6 +14,9 @@ struct BeachGround
     float2 rise;
     float film;
     float still;
+    #ifdef SAND_RUNS
+    float dry;
+    #endif
 };
 
 float3 BeachRise(float2 p)
@@ -261,6 +264,9 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
     g.rise = 0.0;
     g.film = film;
     g.still = 0.0;
+    #ifdef SAND_RUNS
+    g.dry = 0.0;
+    #endif
     [branch] if (above < 0.0)
     {
         g.color = lerp(drenched * 1.1, g.color, smoothstep(0.0, 0.5, -above));
@@ -269,6 +275,9 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
         return g;
     }
     float dry = smoothstep(-0.05, 0.1, above - line_ + BeachScallops(q, 71.0) * 0.55) * (1.0 - wet), firm = 1.0 - dry;
+    #ifdef SAND_RUNS
+    g.dry = dry;
+    #endif
     [branch] if (dry > 0.0)
     {
         float3 large = BeachRise(q / 0.95), hand = BeachFolds(q / 0.42 + 9.0), finger = BeachFolds(q / 0.17 + 21.0), grit = BeachRise(q / 0.045);

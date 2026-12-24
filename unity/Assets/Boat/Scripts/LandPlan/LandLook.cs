@@ -19,7 +19,7 @@ public static class LandLook
         return Frac((p.x + p.y) * p.y);
     }
 
-    static float Noise(Vector2 p)
+    public static float Noise(Vector2 p)
     {
         var i = new Vector2(Mathf.Floor(p.x), Mathf.Floor(p.y));
         var f = p - i;

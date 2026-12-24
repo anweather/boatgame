@@ -79,6 +79,9 @@ public class FreeOfThePlanTests
 
         public IslandSeen Moved(IslandSeen island, Vector2 by) => island;
         public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => Color.white;
+        public bool OwnGround(IslandSeen island) => false;
+        public Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => null;
+        public List<IslandSeen.Roof> Roofs(IslandSeen island) => new();
         public List<IslandSeen.Tree> Trees(IslandSeen island) => new();
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed) => new();
     }

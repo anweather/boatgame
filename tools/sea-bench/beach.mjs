@@ -47,6 +47,7 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   const ground = passProgram(readFileSync(join(land, 'Land.shader'), 'utf8'), 0), prints = passProgram(readFileSync(join(land, 'Footprint.shader'), 'utf8'), 0);
   made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', 'GROUND_NEW', 'AIR_LOOKS'], land);
   made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY', 'GROUND_NEW', 'AIR_LOOKS'], land);
+  for (const [name, more] of [['groundRuns', []], ['softRuns', ['_SAND_OVERLAY']]]) made(name, `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', ...more, 'GROUND_NEW', 'AIR_LOOKS', 'SAND_RUNS'], land);
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
   const under = readFileSync(join(here, 'under.hlsl'), 'utf8');
   for (const [name, file, define] of [['ball', join(seaShaders, 'Underwater.shader'), 'BENCH_BALL'], ['line', join(seaShaders, 'Waterline.shader'), 'BENCH_LINE'], ['reef', join(scripts, 'Life/Shaders/Reef.shader'), 'BENCH_REEF']]) {
@@ -87,7 +88,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
   };
   const near = map(NearSpan, NearSpan * 0.6), far = map(FarSpan, FarSpan * 0.6);
   const moved = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, centre[0], 0, centre[2], 1], still = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  const bias = (seen) => (seen.texel * 1.6) / (seen.texel * ShadowSide);
+  const low = Math.min(8, Math.max(1, Math.hypot(sun[0], sun[2]) / Math.max(sun[1], 1e-3))), bias = (seen) => (seen.texel * 1.6 * low) / (seen.texel * ShadowSide);
   const globals = {
     ...beach.globals, _BenchShadowNearMap: near.map, _BenchShadowFarMap: far.map, _BenchShadowTexels: [bias(near), bias(far), 1 / ShadowSide, 0],
     _WetSandLook: [Dries, ShineLasts, WetLongest, 0],
@@ -123,10 +124,11 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
       });
       return { name: now, kept };
     },
-    draw(reflects, g, into, deep, images) {
-      const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : 'white'])) };
-      seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
-      seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
+    draw(reflects, g, into, deep, images, runs) {
+      const [land, soft] = runs ? ['groundRuns', 'softRuns'] : ['ground', 'soft'];
+      const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : n === '_PathNear' ? 'white' : 'black'])) };
+      seq.step(`${land}.vert.spv`, land, reflects[land], { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
+      seq.step(`${soft}.vert.spv`, soft, reflects[soft], { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });
       if (count('reef')) seq.step('reef.vert.spv', 'reef', reflects.reef, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'reef', count: count('reef') }, images: all });
       seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: { ...g, _BenchGrownMoved: [0, afloat, 0, 0] }, outputs: [into], depth: deep, draw: { mesh: 'raft', count: count('raft') }, images: all });

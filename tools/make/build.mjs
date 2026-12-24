@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
+// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks). A Windows build gets licences.txt beside Boat.exe (lib/licences.mjs) and loses the voices' library for ARM chips, which it cannot run (lib/leftout.mjs). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
+import { licenceRefusals, licencesName, licencesText } from '../lib/licences.mjs';
+import { leaveOutArm } from '../lib/leftout.mjs';
 import { clearStamp, stampOf, writeStamp } from '../lib/release-guards.mjs';
 import { buildLooks, buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
 import { onExit } from '../lib/steps.mjs';
@@ -46,6 +50,12 @@ try {
   if (looks) console.log(looks);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
+  if (process.platform === 'win32') {
+    console.log(leaveOutArm(here.folder));
+    writeFileSync(path.join(here.folder, licencesName), licencesText(root));
+    const unsaid = licenceRefusals(root, here.folder);
+    console.log(unsaid.length ? `${licencesName} is NOT whole, and no release can ship this build:\n  ${unsaid.join('\n  ')}` : `${licencesName}: everything in the build is named`);
+  }
   writeStamp(here.folder, stamp);
   console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}`);
   process.exit(0);

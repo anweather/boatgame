@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Operations;
 // Many things at once: rows, sequences that are worked out only as they are walked (Linq, yield), tables, sets, queues and stacks, each walked in .NET's own order. A sequence is walked afresh each time it is asked, as in C#.
 public sealed partial class Writer
 {
-    static readonly HashSet<string> rows = new() { "System.Collections.Generic.IEnumerable<T>", "System.Collections.Generic.IReadOnlyCollection<T>", "System.Collections.Generic.IList<T>", "System.Collections.Generic.ICollection<T>", "System.Linq.IOrderedEnumerable<TElement>", "System.Collections.Generic.Queue<T>", "System.Collections.Generic.Stack<T>" };
+    static readonly HashSet<string> rows = new() { "System.Collections.Generic.SortedSet<T>", "System.Collections.Generic.IEnumerable<T>", "System.Collections.Generic.IReadOnlyCollection<T>", "System.Collections.Generic.IList<T>", "System.Collections.Generic.ICollection<T>", "System.Linq.IOrderedEnumerable<TElement>", "System.Collections.Generic.Queue<T>", "System.Collections.Generic.Stack<T>" };
 
     static ITypeSymbol OfRow(ITypeSymbol t)
     {
@@ -16,11 +16,23 @@ public sealed partial class Writer
 
     ITypeSymbol Of(IOperation list) => Plainly(list).Type is IArrayTypeSymbol { Rank: > 1 } ? null : OfRow(Plainly(list).Type);
 
-    static ITypeSymbol Spans(ITypeSymbol t) => t is INamedTypeSymbol { OriginalDefinition: var d } n && d.ToDisplayString() is "System.Span<T>" or "System.ReadOnlySpan<T>" ? ((INamedTypeSymbol)t).TypeArguments[0] : null;
+    static ITypeSymbol Spans(ITypeSymbol t) => t is INamedTypeSymbol { OriginalDefinition: var d } n && d.ToDisplayString() is "System.Span<T>" ? ((INamedTypeSymbol)t).TypeArguments[0] : null;
 
     static bool ByItself(ITypeSymbol k) => k.IsReferenceType && Reached.Ours(k) && k.TypeKind == TypeKind.Class && !k.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride);
 
     static bool InPair(ITypeSymbol e) => e is INamedTypeSymbol { IsTupleType: true } t ? t.TupleElements.All(x => InPair(x.Type)) : Small(Kind(e)) || Long(Kind(e)) || Kind(e) is SpecialType.System_Boolean or SpecialType.System_UInt32 or SpecialType.System_String || ByItself(e);
+
+    static bool Ranks(ITypeSymbol t) => t is INamedTypeSymbol { IsTupleType: true } pair ? pair.TupleElements.All(e => Ranks(e.Type)) : t.TypeKind != TypeKind.Enum && (Small(Kind(t)) || Long(Kind(t)) || Kind(t) is SpecialType.System_UInt32 or SpecialType.System_Single or SpecialType.System_Double);
+
+    static string Alike(ITypeSymbol of, string a, string b)
+    {
+        if (Kind(of) is SpecialType.System_Single or SpecialType.System_Double || InPair(of) && of is not INamedTypeSymbol { IsTupleType: true }) return $"$alikeOne({a}, {b})";
+        if (of is not INamedTypeSymbol { TypeKind: TypeKind.Struct, IsTupleType: false, IsGenericType: false } own || !Reached.Ours(own)) return null;
+        bool sums = own.Name is "Vector2" or "Vector3";
+        if (!sums && own.GetMembers("Equals").Any()) return null;
+        var all = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic && !f.IsConst).Select(f => f.AssociatedSymbol != null ? null : sums ? $"{a}.{f.Name} === {b}.{f.Name}" : Alike(f.Type, $"{a}.{f.Name}", $"{b}.{f.Name}")).ToArray();
+        return all.Length == 0 || all.Contains(null) ? null : string.Join(" && ", all);
+    }
 
     static string Keyer(ITypeSymbol of)
     {
@@ -45,10 +57,11 @@ public sealed partial class Writer
         IOperation from = null;
         foreach (var a in c.Arguments)
             if (Ordinal(a.Value) || a.Parameter.Type.SpecialType == SpecialType.System_Int32 || a.IsImplicit && a.Value.ConstantValue is { HasValue: true, Value: null }) continue;
+            else if (!set && Whose(Plainly(a.Value).Type) == "Dictionary" && Plainly(a.Value).Type is INamedTypeSymbol { TypeArguments: { Length: 2 } had } && Same(had[0], of[0]) && Same(had[1], of[1])) from = a.Value;
             else if (set && Of(a.Value) is { } one && Same(one, of[0])) from = a.Value;
             else return null;
         if (Keyer(of[0]) is not { } by) return null;
-        return set ? from == null ? $"new $Set({by})" : $"$joined(new $Set({by}), {Expression(from)})" : $"new $Table({by})";
+        return set ? from == null ? $"new $Set({by})" : $"$joined(new $Set({by}), {Expression(from)})" : from != null ? $"$tabled(new $Table({by}), {Expression(from)}, (e) => e.Key, (e) => {One("e.Value", of[1])})" : $"new $Table({by})";
     }
 
     string OfMany(IInvocationOperation i, IMethodSymbol m, bool array)
@@ -59,6 +72,7 @@ public sealed partial class Writer
         if (!array && m.Name == "Range") return $"$range({Said(0)}, {Said(1)})";
         if (!array && m.Name == "Repeat") return $"$repeat({Said(0)}, {Said(1)})";
         if (!array && m.Name == "Cast" && Valued(given[0]) is { } named && Same(named, m.TypeArguments[0])) return Expression(given[0]);
+        if (!array && m.Name == "Cast" && Of(given[0]) is { IsValueType: true } bare && m.TypeArguments[0] is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } may && Same(may.TypeArguments[0], bare)) return $"$select({Said(0)}, {(Plain(bare) ? "(v) => v" : "$copy")})";
         if (given.Length == 0) return Say(i, m.ToDisplayString());
         var of = Of(given[0]);
         if (of == null && m.Name != "Resize") return Say(i, m.ToDisplayString());
@@ -125,7 +139,7 @@ public sealed partial class Writer
                 case ("Append", 2): return $"$chained({Said(0)}, [{Said(1)}])";
                 case ("Prepend", 2): return $"$chained([{Said(1)}], {Said(0)})";
                 case ("Reverse", 1): return $"$backward({Said(0)})";
-                case ("Distinct", 1) when Keyer(of) is { } by: return $"$distinct({Said(0)}, () => new $Set({by}))";
+                case ("Distinct", 1) when (Kind(of) is SpecialType.System_Single or SpecialType.System_Double ? "" : Keyer(of)) is { } by: return $"$distinct({Said(0)}, () => new $Set({by}))";
                 case ("ToHashSet", 1) when Keyer(of) is { } by: return $"$joined(new $Set({by}), {Said(0)})";
                 case ("ToDictionary", 2 or 3) when Asks(1) && (given.Length == 2 || Asks(2)) && Keyer(m.TypeArguments[1]) is { } by: return $"$tabled(new $Table({by}), {Said(0)}, {Said(1)}, {(given.Length == 3 ? Said(2) : shares ? "$copy" : "(v) => v")})";
                 case ("OrderBy" or "OrderByDescending" or "ThenBy" or "ThenByDescending", 2 or 3) when Orders(m.TypeArguments[1], given): return $"${(m.Name[0] == 'O' ? "order" : "then")}({Said(0)}, {Said(1)}, {(m.Name.EndsWith("Descending") ? -1 : 1)})";

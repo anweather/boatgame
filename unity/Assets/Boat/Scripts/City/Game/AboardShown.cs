@@ -47,7 +47,7 @@ public sealed class AboardShown : VillagePeople
 
     protected override bool GetsWet => true;
 
-    protected override bool Away => Now == null || !Now.Told.begun || Now.Ground == null;
+    protected override bool Away => Now == null || !Now.Shows || Now.Ground == null;
 
     protected override IEnumerable<PersonAct> Acts => AboardCost.Acts();
 

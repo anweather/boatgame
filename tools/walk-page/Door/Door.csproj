@@ -12,6 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(Door)/core/World/World.csproj" />
-    <Compile Include="$(Door)/core/Islands/NewVillageScene.cs;$(Door)/core/Islands/NewVillageTool.cs" Link="Islands/%(Filename)%(Extension)" />
+    <Compile Include="$(Door)/core/Islands/NewVillageScene.cs;$(Door)/core/Islands/NewVillageTool.cs;$(Door)/core/Islands/WholeWay.cs" Link="Islands/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

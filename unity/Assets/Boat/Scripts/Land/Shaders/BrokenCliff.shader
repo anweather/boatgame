@@ -101,6 +101,7 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_GORGE
                 nointerpolation half plain : TEXCOORD6;
                 half2 damp : TEXCOORD5;
+                half3 shares : TEXCOORD7;
                 #endif
             };
 
@@ -115,7 +116,9 @@ Shader "Boat/Broken Cliff"
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
                 #ifdef _ROCK_GORGE
-                o.damp = input.look.rg;
+                bool soil = input.look.b > 0.1 && input.look.b < 0.3;
+                o.damp = half2(input.look.r, soil ? 0.5 : input.look.g);
+                o.shares = half3(soil ? input.look.g : 0.0, input.look.b > 0.3 && input.look.b < 0.7 ? 1.0 : 0.0, input.look.b > 0.7 ? 1.0 : 0.0);
                 o.plain = input.way.w < 0.5 ? 1.0 : 0.0;
                 #endif
                 return o;
@@ -137,7 +140,7 @@ Shader "Boat/Broken Cliff"
                 #elif defined(_ROCK_GORGE)
                 BrokenRock rock;
                 [branch] if (input.plain > 0.5) rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
-                else rock = GorgeRockOf(StoneHere(), input.local, at, n, input.damp.r, input.damp.g, input.kind.b, lies, footprint);
+                else rock = GorgeRockOf(StoneHere(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif
@@ -146,7 +149,7 @@ Shader "Boat/Broken Cliff"
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;
                 #ifdef _ROCK_GORGE
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(input.plain > 0.5 ? OpenLeast : GorgeLeast, input.plain > 0.5 ? OpenMost : GorgeMost, lies);
-                if (input.kind.b > 0.9 && input.plain < 0.5) open = max(open, 0.85);
+                open = lerp(open, max(open, 0.85), input.plain > 0.5 ? 0.0 : input.shares.z);
                 #else
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
                 #endif
@@ -158,7 +161,13 @@ Shader "Boat/Broken Cliff"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);
                 float gleam = pow(saturate(dot(bent, normalize(light.direction + view))), 40.0) * sunHere * 0.35;
+                #ifdef _ROCK_GORGE
+                float3 smooth = normalize(lerp(n, bent, 0.3));
+                glance = 0.03 + 0.2 * pow(1.0 - saturate(dot(smooth, view)), 5.0);
+                half3 glint = light.color * gleam + SampleSH(reflect(-view, smooth)) * (glance * open);
+                #else
                 half3 glint = light.color * gleam + SampleSH(reflect(-view, bent)) * (glance * open);
+                #endif
                 half3 colour = (rock.colour * lit + glint * rock.wet) * inside;
                 if (_SeaUnder > 0.5)
                 {

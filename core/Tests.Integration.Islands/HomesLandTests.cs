@@ -65,8 +65,7 @@ public class HomesLandTests
         Assert.IsFalse(plan.bare(land.places[0].landing + land.corner + land.places[0].seaward * 60f));
     }
 
-
-    static readonly Dictionary<int, string> Known = new() { [7] = "pots comes through its room", [8] = "way 14 | not walked", [9] = "stands across its window inside" };
+    static readonly Dictionary<int, string> Known = new() { [7] = "pots comes through its room", [8] = "kit.lining of its inside comes out through its wall", [9] = "stands across its window inside" };
 
     [Test]
     public void ABodyFindsNothingWrongOnWhatIsDrawn([NUnit.Framework.Range(0, 10)] int which)
