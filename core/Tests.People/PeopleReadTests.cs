@@ -27,6 +27,17 @@ public class PeopleReadTests
     }
 
     [Test]
+    public void VillagesMadeAtOnceFromOneReadingActAsOneMadeAlone()
+    {
+        var read = new PeopleRead(File.ReadAllText(PeopleFiles.Shipped("people.txt")), File.ReadAllText(PeopleFiles.Shipped("parts.txt")), Of("Moves"), Of("Crowd"), Of("Whole"));
+        CrowdBake Baked() => new(PeopleFiles.Frames["man"], new PersonActing(read.moves));
+        var alone = Baked();
+        var together = new CrowdBake[8];
+        System.Threading.Tasks.Parallel.For(0, together.Length, k => together[k] = Baked());
+        foreach (var one in together) Assert.IsTrue(alone.halves.SequenceEqual(one.halves));
+    }
+
+    [Test]
     public void ItsColoursAreThoseOfTheWholeFigure()
     {
         var read = new PeopleRead(File.ReadAllText(PeopleFiles.Shipped("people.txt")), File.ReadAllText(PeopleFiles.Shipped("parts.txt")), Of("Moves"), Of("Crowd"), Of("Whole"));

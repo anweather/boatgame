@@ -43,7 +43,8 @@ public class VillagePeople : MonoBehaviour
         public PeopleRead files;
         public Dictionary<string, CrowdBake> bakes;
         public Dictionary<string, CrowdPacked> packed;
-        public PersonActing acting => files.acting;
+        public PersonActing acting;
+        public IReadOnlyDictionary<string, PersonFrame> frames;
         public PeopleRows rows => files.rows;
         public int day, stamp;
         public StormOverHome greatStorm;
@@ -221,11 +222,14 @@ public class VillagePeople : MonoBehaviour
             if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
             if (was != null)
             {
-                var again = Through(Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm));
-                return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, bakes = Baked(own || acts == null ? was.bakes : new(), again, was.acting, acts), day = day, stamp = stamp })));
+                var known = own ? was.frames : PersonFrame.Read(frames);
+                var actor = new PersonActing(was.files.moves);
+                var again = Through(Living(world, was.rows, known, day, sky, names, storm));
+                return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, frames = known, acting = actor, bakes = Baked(own || acts == null ? was.bakes : new(), again, actor, acts), day = day, stamp = stamp })));
             }
-            var o = new Made { files = files.Result, bakes = new(), day = day, stamp = stamp, greatStorm = great };
-            o.alive = Through(Living(world, o.rows, PersonFrame.Read(frames), day, sky, names, storm));
+            var o = new Made { files = files.Result, frames = PersonFrame.Read(frames), bakes = new(), day = day, stamp = stamp, greatStorm = great };
+            o.acting = new PersonActing(o.files.moves);
+            o.alive = Through(Living(world, o.rows, o.frames, day, sky, names, storm));
             foreach (var p in o.alive.life.people)
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
             return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, null, o)));
