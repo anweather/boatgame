@@ -4,7 +4,7 @@ using UnityEngine;
 // What stands, hangs and lies in the stilt quarter's rooms (docs/design/studies/city-from-ground/quarters/stilt/inside/; the guide, docs/design/cities/stilt/furniture.md), each a small building kit recipe of the city's own stuff in its own frame: x along its front from the left, z from its front (0, where a person stands) to its back (its depth, the wall), y up from the floor it stands on. The beds (a mat on split poles with its net gathered up, two one over the other, a mat on the loft's boards, a hammock, a hung cradle), the mud hearth with its hearthstone, its smoke rack and its spark board, the low table laid, the water jar, the hung shelf, the pegs with the household's clothes, the chest, and the stores. The trades' work is in StiltTrades, where each thing stands in StiltInside.
 public static class StiltThings
 {
-    const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale, OldNipa = StiltParts.OldNipa, GreyNipa = StiltParts.GreyNipa, Rope = CityLooks.Rope;
+    public const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale, OldNipa = StiltParts.OldNipa, GreyNipa = StiltParts.GreyNipa, Rope = CityLooks.Rope, Fresh = CityLooks.FreshPlank;
     public const string Sleeping = "sleeping platform", Bunks = "two beds, one over the other", LoftMat = "sleeping mat", Slung = "hammock", Crib = "hung cradle", Fire = "mud hearth", Board = "low table";
 
     public const float Hook = 2f;
@@ -17,7 +17,7 @@ public static class StiltThings
 
     public static KitRecipe New(string name, float wide, float deep, int seed) => new(StiltQuarterKit.Id, name, BuildingRole.House, false, wide, deep, seed);
 
-    static Vector3 V(float x, float y, float z) => new(x, y, z);
+    public static Vector3 V(float x, float y, float z) => new(x, y, z);
 
     public static void Bar(KitRecipe r, string look, Vector3 a, Vector3 b, float thick) => StiltParts.Bar(r, look, a, b, thick);
 
