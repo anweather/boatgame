@@ -31,3 +31,58 @@ by the dock (`01`), the other among the palms (`11`), the ship second. What they
 - **Tree trunks and the tree fern's stem** are smooth tubes, branches burst from one point. The game's own shapes too.
 - **The mirrored village** has hard blotches (`01`, `05`). As online.
 - **The picking stage's poles** were pink and green: mended, each is one wood now.
+
+## What it costs
+
+On a computer's screen (1280 by 720), triangles and draws a frame at the heaviest of the place's own eyes, and triangles at the middle one,
+the page online before the new one (`count.mjs --wide`):
+
+| Place | Heaviest before | Heaviest now | Middle before | Middle now |
+|---|---|---|---|---|
+| `the-cay` | 308,063 / 120 | 372,687 / 123 | 224,701 | 223,989 |
+| `home-village` | 851,219 / 419 | 884,918 / 478 | 508,333 | 560,684 |
+| `home-hill` | 810,640 / 619 | 815,399 / 693 | 687,877 | 700,120 |
+| `home-fall` | - | 421,982 / 214 | - | 421,982 |
+| `near-village` | 697,789 / 327 | 745,469 / 316 | 529,295 | 618,821 |
+| `the-gorge` | 884,743 / 440 | 822,091 / 454 | 13,862 | 13,862 |
+| `chalk-quarter` | 646,297 / 484 | 662,743 / 482 | 452,679 | 452,268 |
+| `fjord-town` | 809,942 / 577 | 802,440 / 577 | 590,388 | 591,649 |
+| `ash-garden` | 673,966 / 372 | 673,966 / 367 | 627,633 | 627,633 |
+| `cone-landing` | 655,619 / 612 | 653,180 / 613 | 565,952 | 564,009 |
+| `salt-quarter` | 531,250 / 675 | 531,116 / 675 | 248,782 | 249,230 |
+| `whale-bones` | 614,288 / 300 | 614,288 / 300 | 611,080 | 611,080 |
+| `bone-landing` | 1,019,170 / 386 | 1,004,973 / 383 | 393,711 | 392,148 |
+| `giant-landing` | 1,035,932 / 376 | 1,035,531 / 376 | 726,604 | 724,430 |
+| `stilt-quarter` | 1,068,813 / 343 | 1,070,869 / 343 | 993,698 | 987,479 |
+| `cap-landing` | 1,186,330 / 569 | 1,170,654 / 561 | 876,671 | 881,733 |
+| `cap-wood` | 689,565 / 317 | 667,729 / 315 | 648,576 | 648,576 |
+| `rookery-landing` | 957,782 / 354 | 882,661 / 355 | 595,843 | 534,758 |
+| `hulk-landing` | 1,134,048 / 351 | 1,133,302 / 352 | 895,405 | 894,884 |
+| `greylag` | 545,881 / 351 | 657,323 / 418 | 257,185 | 264,766 |
+| `evening-door` | 809,461 / 378 | 928,946 / 307 | 710,551 | 734,982 |
+
+The whole page: 268 files and 110.3 MB before, 256 files and 109.0 MB now, none over 1 MB. On a phone's size every place was opened: all within
+the page's limit of 250,000 triangles and 92 draws but the Chalk City, which asked for 93 in two runs and 92 or fewer in a third.
+
+**Opening**, on a line of 10 Mbit a second, a browser without a graphics card, one run each, before and now: home village 4.0 and 5.8 s, hill 6.5
+and 7.6, near village 3.6 and 4.3, Evening Door 4.7 and 5.8, the ship 3.9 and 5.6, the cay 3.3 and 4.4, the gorge 8.9 and 9.8, the Cliff of Birds
+4.5 and 4.0; the fall, new, 6.2. **The hill, the fall and the gorge are over the six seconds asked for.** The same page gave 7.0 and 4.2 s for the
+hill in two later runs, so these are rough.
+
+**Windows**: Microsoft's compiler, run here, reads the slowest shader (the Door's rock) in 3.0 s, about 2.1 on the user's PC; a plain one stands
+in until it is ready. The next took 1.8 s here with other work running, 0.4 alone.
+
+## What was left as it was, and what to know
+
+- The Ash Garden, the Mushroom Wood and the whales' beach are the ones online: their islands have grown in the game, and the ways and eyes set by
+  hand no longer fit. The first dawn is not in: what it shows is one of the three cities.
+- Nothing was seen on a real graphics card, and frames a second on a laptop were not measured.
+- The counts in `tools/work` and `tools/crossing` that the lint holds the code to were written as they are after the merges, not worked down.
+- Home and the towns each had a `KitGrain`; home's is `HomeGrain` now. `KitTogether` was not changed, so in Unity plain looks of home's that
+  are drawn together may miss their grain: worth a look there.
+- `IslandPlantsStep`'s plants laid alone miss most of the wood; the ashore bench (`Stands.Own`) lays them alone.
+- Tests: `ALooksColourIsItsPaintingsMean` (island maker) fails, and fails the same on `stack/1224-after`; the rest of that project was still running when
+  this was written. `WhileItWeighsGarbageEachPartSaysWhatItMade` failed in 2 of 24 runs; its files are not touched here. `arm.test.mjs` fails on its short
+  count (2 of 660 step into water, 1.98 allowed) and passes on its whole one (`MANY=2000`). `opens.test.mjs` needs the page with the crossing for the cay.
+- `cross.mjs` came home again in 2 of 4 runs on the new page and in none of 4 on the page online (four at once on a slow machine): the raft runs
+  ashore by the dock. Not looked into further.
