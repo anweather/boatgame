@@ -1,0 +1,17 @@
+{
+  "place": "peak-hanging",
+  "at": [-108000, -30000],
+  "axis": [40, 120],
+  "wind": [-0.92, 0.39],
+  "lights": {
+    "morning": { "hour": 7.4, "weather": "humidity=0.4,wind=1.5" },
+    "noon": { "hour": 12, "weather": "humidity=0.5,wind=2.5" },
+    "evening": { "hour": 17.1, "weather": "humidity=0.45,wind=2" },
+    "grey": { "hour": 11, "weather": "humidity=0.9,overcast=0.9,mid=0.3,wind=2.5" }
+  },
+  "eyes": {
+    "sea-25": { "km": 25, "from": 200, "pitch": 3, "fov": 36 },
+    "sea-8": { "km": 8, "from": 200, "pitch": 9, "fov": 60 },
+    "sea-2": { "km": 2, "from": 200, "pitch": 26, "fov": 74 }
+  }
+}

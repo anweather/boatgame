@@ -346,7 +346,7 @@ export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, 
 export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
-  const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
+  const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0, ...(base._CloudSea?.[0] > 0 && base._WorldSpaceCameraPos[1] > base._CloudBase[0] ? fromAbove() : {}) };
   skyReady(seq, reflects, g({}));
   const parts = { ...partsIn(g({})), stars }, trace = partsName('trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
   let clouds = {};

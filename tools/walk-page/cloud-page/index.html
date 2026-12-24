@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Above the clouds</title>
+<style>
+  :root { color-scheme: dark; --warm: #f3c98b; }
+  html, body { margin: 0; height: 100%; background: #10131c; overflow: hidden; font: 17px/1.4 ui-serif, Georgia, serif; color: #f4efe6; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; transition: opacity .45s; outline: none; }
+  canvas:active { cursor: grabbing; }
+  #hand { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 560px); padding: 12px 18px; box-sizing: border-box; border-radius: 6px; background: #10131cb8; display: grid; gap: 6px; opacity: 0; transition: opacity .8s; }
+  .on #hand { opacity: 1; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  input[type=range] { flex: 1; min-width: 0; height: 32px; accent-color: var(--warm); }
+  output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent; min-height: 40px; padding: 4px 8px; cursor: pointer; opacity: .72; }
+  button[aria-pressed=true] { opacity: 1; border-color: var(--warm); }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+  #said { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; pointer-events: none; transition: opacity 1s; }
+  .on #said { opacity: 0; }
+  #debug { position: fixed; top: 8px; left: 8px; margin: 0; padding: 8px 10px; font: 13px/1.5 ui-monospace, monospace; background: #000a; white-space: pre; display: none; }
+  .debug #debug { display: block; }
+  .bare #hand, .bare #said { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<canvas id="view" tabindex="0" aria-label="The view from a wooden platform above the clouds. Drag to look round; walk with the arrow keys."></canvas>
+<p id="said" role="status">The clouds are being made</p>
+<div id="hand">
+  <div class="row"><label for="hour">Hour</label><input id="hour" type="range" min="0" max="23.98" step="0.02"><output id="told" for="hour"></output></div>
+  <div class="row"><span id="weather"><button data-weather="broken">broken</button><button data-weather="whole">whole</button><button data-weather="storm">storm</button></span><button id="moon" aria-pressed="true">moon</button></div>
+</div>
+<pre id="debug"></pre>
+<script type="module" src="main.js"></script>
+</html>

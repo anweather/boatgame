@@ -116,9 +116,17 @@ float Enter(float3 o, float3 d, float r)
     return -b - sqrt(h);
 }
 
+#ifdef SKY_MOUNTAIN
+#include "MountainCloud.hlsl"
+#endif
+
 bool CloudLayerAlong(float3 o, float3 d, out float start, out float end)
 {
+#ifdef SKY_MOUNTAIN
+    float base = Earth + _CloudBase - MountainRags, top = Earth + _CloudTop, high = length(o);
+#else
     float base = Earth + _CloudBase, top = Earth + _CloudTop, high = length(o);
+#endif
     if (high < base)
     {
         start = Exit(o, d, base);
@@ -814,6 +822,10 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 
 #include "PlainHeaps.hlsl"
 
+#ifdef SKY_MOUNTAIN
+#define Density DensityWithNoMountain
+#endif
+
 float Density(float3 p, float dist, out float local, out float storm)
 {
     CastHere = 0.0;
@@ -849,6 +861,27 @@ float Density(float3 p, float dist, out float local, out float storm)
     return heaps;
 }
 
+#ifdef SKY_MOUNTAIN
+#undef Density
+float Density(float3 p, float dist, out float local, out float storm)
+{
+    LidHere = LidShare(p.xz);
+    local = 1.0;
+    storm = 0.0;
+    CastHere = 0.0;
+    CastOver = CastShareNow;
+    float own = 0.0, mountain = MountainThick(p, dist);
+    [branch] if (p.y >= _CloudBase) own = DensityWithNoMountain(p, dist, local, storm);
+    [flatten] if (mountain > own)
+    {
+        local = MountainLocal(p);
+        storm = 0.0;
+        CastHere = SeaOfCloudSeen() ? 0.0 : CastOver;
+    }
+    return max(own, mountain);
+}
+#endif
+
 float LandTops(float3 p)
 {
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
@@ -865,6 +898,9 @@ float LandTops(float3 p)
 }
 
 #include "ClearAir.hlsl"
+#ifdef SKY_MOUNTAIN
+#include "MountainRain.hlsl"
+#endif
 
 bool AboveEveryCloud(float3 p)
 {
@@ -967,7 +1003,11 @@ static const float RainHazeFrom = 12000.0;
 static const float RainHazeTo = 50000.0;
 static const float HazeHighFrom = 2500.0;
 static const float HazeHighTo = 9000.0;
+#ifdef SKY_MOUNTAIN
+#define FarBandFrom _MountainLid.w
+#else
 static const float FarBandFrom = 60000.0;
+#endif
 static const int FarBandStrides = 10;
 static const int FarBandSunSamples = 1;
 
@@ -1013,7 +1053,11 @@ float HeapSunlit(float od, float body, float kept, float gilded)
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)
 {
     CloudSeenAt = CloudSeenNowhere;
+#ifdef SKY_MOUNTAIN
+    if (UnderTheHorizon(d) && !CloudsSeenBeneath()) return float4(0, 0, 0, 1);
+#else
     if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
+#endif
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
     float start, end;
@@ -1023,7 +1067,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float farFrom = max(start, FarBandFrom);
     float farStride = max(end - farFrom, 0.0) / FarBandStrides;
     bool inFarBand = start >= FarBandFrom;
+#ifdef SKY_MOUNTAIN
+    float t = inFarBand ? farFrom + farStride * jitter : start + NearStep(start, ds) * jitter;
+#else
     float t = inFarBand ? farFrom + farStride * jitter : start + min(ds * EmptyStride, EmptyStrideMost) * jitter;
+#endif
 
     float stands = LightStands(sun), mu = dot(d, sun), front = FacesTheSun(mu);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
@@ -1052,6 +1100,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
+#ifdef CLOUDS_BEFORE_LAND
+    stop = min(stop, LandStop);
+    CloudBegins = -1.0;
+    CloudEnds = 0.0;
+#endif
     float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
     [loop] for (int i = 0; i < 220; i++)
     {
@@ -1148,7 +1201,13 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 break;
             }
             empty = 0;
+#ifdef CLOUDS_BEFORE_LAND
+            tr = exp(-dens * _CloudDensity * min(ds, stop - t));
+            CloudBegins = CloudBegins < 0.0 ? max(t - ds, 0.0) : CloudBegins;
+            CloudEnds = min(t + ds, stop);
+#else
             tr = exp(-dens * _CloudDensity * ds);
+#endif
             share = transmit * (1.0 - tr);
             [branch] if (lit && share < lightLeast)
             {

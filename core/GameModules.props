@@ -1171,6 +1171,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWorkshops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakGround.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakLift.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakNets.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakPlace.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakWay.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurSwitch.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                             Module="islandmaker" />
@@ -1425,10 +1430,12 @@
     <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudFluff.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudLid.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNeeds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudsBeforeLand.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/DarkNights.cs"                                    Module="sky" />
@@ -1449,6 +1456,7 @@
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonStart.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightClouds.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/MountainCloud.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />

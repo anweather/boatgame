@@ -215,3 +215,20 @@ where the body is, and walks one over the bridge by the game's `RopeBridge` and 
 
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
 those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept, and how far from a house), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.
+
+## The game's clouds
+
+`page/clouds.js` is the game's own sky and clouds, marched live; how it is made and what it costs: `docs/research/looks/clouds-in-the-browser/README.md`.
+
+```sh
+node tools/walk-page/clouds.mjs            # after a sky shader changes (`shaders` alone: 2 s); needs what the sky bench needs
+node --test tools/walk-page/clouds.test.mjs
+node tools/walk-page/cloud-page.mjs look out-folder "sunset=hour=17.5,weather=whole,yaw=262"   # pictures of the platform's page; make lays it, publish puts it on pages/clouds
+```
+
+- **In a place of the walking page:** `"heaven": {"weather": "whole", "moon": "full", "lift": 2250, "mountain": {"at": [x, z], "top": 0, "slope": 1.15}}` in `places.json`, or `&clouds=whole,2250` after its
+  name in the address. `weather` is `whole`, `broken` or `storm` (which stands 14 km east of the clouds' own north, turned with the sun); `lift` is how high the place's zero lies over the sea: the clouds' floor is at 1,500 m, their tops at about 2,200.
+  `morning` true takes the sun before noon. The clouds turn until their sun stands where the place's does. Over 300 m the place's own sea is not drawn. Until they are ready, and where they cannot run, the painted sky stays.
+- **On a page of one's own:** `const c = new Clouds(gl, 'clouds/'); await c.begins('whole', 'full')`, then each frame `c.draw({ eye, way, fov, hour, clock, wide, deep, ms })` before anything else (the whole
+  picture, sea and all). Or `c.makes(...)` first, one's own things, `c.behind()` where a sky would be drawn, and `c.veils({ eye, way, seen })` last, so that far things go grey in the cloud and near ones do not. x is east, y up, z north, in metres.
+- `c.mountain = { at, top, slope }` lays its shadow on the cloud with the ring of light at its tip. `c.before.told` has the hour's light (`_SunDirection`, `_SunColor`, `_AmbientTop`, `_AmbientBottom`).

@@ -8,6 +8,14 @@ public sealed class PeakMountain : ITestGround
 
     static readonly TestPalette Colours = new(new Color(0.4f, 0.42f, 0.26f), new Color(0.6f, 0.54f, 0.36f), new Color(0.7f, 0.63f, 0.48f), new Color(0.52f, 0.47f, 0.38f), new Color(0.44f, 0.4f, 0.33f), new Color(0.46f, 0.43f, 0.37f), new Color(0.26f, 0.27f, 0.25f), new Color(0.4f, 0.38f, 0.34f), new Color(0.8f, 0.77f, 0.7f), new Color(0.5f, 0.47f, 0.42f));
 
+    public const float SeenFor = 1100f;
+
+    public static Vector2 Axis => Middle - Vector2.one * 110f;
+
+    public static float OverTheSea(Vector2 fromAxis) => Whole.Height(fromAxis.x + Middle.x, fromAxis.y + Middle.y) - Sea;
+
+    static readonly PeakMountain Whole = new();
+
     public string Key => PeakHanging.Key;
     public float Size => 220f;
     public float Water => Sea;

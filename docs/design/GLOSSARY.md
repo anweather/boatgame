@@ -43,6 +43,10 @@ and the sailing word follows once in brackets.
   **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
+**Belt**, **banner** and **lid** (of a mountain in the clouds)
+: The **belt** is the cloud that hangs on a high mountain's slopes, thick to the weather side and poured over to the lee; the **banner** streams from its top in a wind; the **lid** is the dry air
+  over its waters that holds the fair clouds down under its top (`MountainCloud`, `CloudLid`). Not the village's **lid** on a jar. None is in the game until such a mountain is raised.
+
 **Berth**
 : A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
   neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).

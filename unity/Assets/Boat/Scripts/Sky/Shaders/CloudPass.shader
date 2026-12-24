@@ -52,6 +52,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
             #pragma multi_compile_fragment _ SKY_STORM
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             struct Traced
             {
@@ -188,6 +189,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Shadow
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_STORM
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             #include "CloudShade.hlsl"
 
@@ -244,18 +246,31 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Over
             #pragma multi_compile_fragment _ SKY_SEA SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
+#ifdef SKY_MOUNTAIN
+            TEXTURE2D(_CloudsBeforeMet); SAMPLER(sampler_CloudsBeforeMet);
+#endif
 
             float4 Over(Varyings i, out float depth : SV_Depth) : SV_Target
             {
                 depth = i.positionCS.z;
+#ifdef SKY_MOUNTAIN
+                if (!CloudsSeenBeneath()) discard;
+#else
                 if (!SeaOfCloudSeen()) discard;
+#endif
                 float3 d = ViewDirection(i.uv);
                 if (!UnderTheHorizon(d - float3(0.0, SeaOverReachesUp, 0.0))) discard;
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
+#ifdef SKY_MOUNTAIN
+                float landMet = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, i.uv, 0).r;
+                if (landMet > _Air.z * 0.001 * SolidDrawnWithin && landMet < LandBeyondAll) discard;
+                start = min(end, _Air.z * SolidDrawnWithin);
+#endif
                 float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
                 float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
                 depth = entered.z / entered.w;

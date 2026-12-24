@@ -1,4 +1,5 @@
 // Draws a town: its squares near, plain or far by how far off they stand, its rooms when one is close, the ground in patches, grass round the eye, people of the hour, the water with the town upside down in it, the sky, and halos round the lamps. The sun's shadows are two pictures, one of the whole town and a sharp one round the eye, drawn again only when the sun or the eye has moved.
+import { Heaven, askedFor } from './heaven.js';
 import { program, linked, told, texture, pictured, eyeMatrix, mirrored, sunMatrix, within } from './gl.js';
 import { Crowd } from './people.js';
 import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
@@ -95,6 +96,9 @@ export class Drawn {
         colours: kept(texture(gl, { wide: g.wide, deep: g.deep, inside: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, data: g.colours, filter: gl.LINEAR })),
       };
     });
+    const above = askedFor(f, location.hash);
+    if (above && this.heavenFor !== JSON.stringify(above)) Object.assign(this, { heavenFor: JSON.stringify(above), heaven: new Heaven(gl, above) });
+    if (!above) Object.assign(this, { heavenFor: null, heaven: null });
     this.lawn = f.lawn ? this.lawned(f.lawn, kept) : null;
     this.heave = new Heave(town, f.heave);
     this.heaveMap = kept(texture(gl, { wide: HeaveWide, deep: HeaveWide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: this.heave.map, filter: gl.LINEAR }));
@@ -667,7 +671,7 @@ export class Drawn {
     let shore = 1e9;
     for (const p of this.patches) if (p.lo[1] + 1.5 < f.water && within(cam.seen, p.lo, p.hi)) [sea, shore] = [true, Math.min(shore, away(p, eye))];
     if (f.open) [sea, shore] = [true, Math.min(shore, 40)];
-    sea = sea && eye[1] > f.water;
+    sea = sea && eye[1] > f.water && !(this.heaven?.lift > 300);
     const glassy = sea && !deep && (!this.small || (shore < 45 && this.bySea(eye)));
     if (glassy) {
       const wide = Math.round(width * this.can.mirror), deep = Math.round(height * this.can.mirror), glass = this.mirror(wide, deep), seen = mirrored(cam.seen, f.water);
@@ -684,6 +688,7 @@ export class Drawn {
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
+    this.heaven?.makes({ eye, way, up, fov, clock, wide: width, deep: height, sun: h.sun });
     gl.viewport(0, 0, width, height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
@@ -706,11 +711,13 @@ export class Drawn {
     if (held.length) this.ropes.draw(all, eye, held, this.counted);
     this.grassed(all, cam.seen, eye);
     this.vista?.draw(all, eye, this.counted);
-    const s = this.programs.sky;
-    gl.useProgram(s.p);
-    gl.bindVertexArray(this.empty ??= gl.createVertexArray());
-    told(gl, s, all);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!this.heaven?.behind()) {
+      const s = this.programs.sky;
+      gl.useProgram(s.p);
+      gl.bindVertexArray(this.empty ??= gl.createVertexArray());
+      told(gl, s, all);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
     if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
     else if (sea) {
       const w = this.programs.water, g = this.grids[1];
@@ -733,6 +740,7 @@ export class Drawn {
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
+    this.heaven?.veils({ eye, way, up, seen: cam.seen });
     this.motes?.draw(all, cam, h.lit, this.counted);
     this.flying.draw(all, clock, shared, this.counted);
     if (h.lit > 0.4) {

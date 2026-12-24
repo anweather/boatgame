@@ -5,6 +5,9 @@
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
 #define _ROCK_COLUMNS 1
+#define _ROCK_GORGE 1
+#define _ROCK_PEAK 1
+#include "../../unity/Assets/Boat/Scripts/Land/Shaders/PeakRock.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Land/Shaders/BrokenRock.hlsl"
 
 TEXTURE2D(_LandSoft);
@@ -145,6 +148,34 @@ half3 Unpacked(float packed)
     return c * c;
 }
 
+BrokenStone StoneOfTheLand()
+{
+    BrokenStone stone;
+    stone.old = _LandRockOld.rgb;
+    stone.dark = _LandRockDark.rgb;
+    stone.pale = _LandRockFresh.rgb;
+    stone.rust = _LandRockSoft.rgb;
+    stone.turfDeep = _LandRockTurf.rgb * 0.75;
+    stone.turfPale = _LandRockTurf.rgb * 1.3;
+    return stone;
+}
+
+float3 PeakRockLit(float kept, float3 local, float3 p, float3 n, float3 v, float away, float footprint, float3 sun, float3 toSun, bool front)
+{
+    float wet = fmod(kept, 32.0) / 31.0, tone = fmod(floor(kept / 32.0), 32.0) / 31.0, kind = fmod(floor(kept / 1024.0), 8.0) / 4.0, open = floor(kept / 8192.0) / 63.0, lies = open * open;
+    float3 flat_ = n;
+    float beds = PeakBeds(local, away, kind, n);
+    bool soil = kind > 0.1 && kind < 0.3;
+    half3 shares = half3(soil ? tone : 0.0, kind > 0.3 && kind < 0.7 ? 1.0 : 0.0, kind > 0.7 ? 1.0 : 0.0);
+    BrokenRock rock = GorgeRockOf(StoneOfTheLand(), local, local, n, wet, soil ? 0.5 : tone, shares, lies, footprint);
+    PeakFloor(local, flat_, kind, footprint, _LandRockOld.rgb, rock);
+    float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n))), smooth = normalize(lerp(n, bent, 0.3));
+    float seen = SunSeen(p, flat_), sky = saturate(0.78 + 0.3 * n.y) * lerp(0.52, 1.25, lies);
+    float3 lit = sun * (saturate(dot(bent, toSun)) * saturate(dot(n, toSun) * 6.0 + 0.3) * seen) + SampleSH(bent) * sky + sun * (0.14 * saturate(0.3 - n.y * 0.7) * saturate(toSun.y) * lerp(0.4, 1.0, lies));
+    float3 glint = sun * (pow(saturate(dot(bent, normalize(toSun + v))), 40.0) * seen * 0.35) + SampleSH(reflect(-v, smooth)) * ((0.03 + 0.2 * pow(1.0 - saturate(dot(smooth, v)), 5.0)) * sky);
+    return (rock.colour * beds * lit + glint * rock.wet) * (front ? 1.0 : 0.25);
+}
+
 float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
 {
     float3 p = i.trueWS, local = p - float3(_LandCorner.x, 0.0, _LandCorner.y) - float3(_LandCorner.z, 0.0, _LandCorner.z) * 0.5;
@@ -162,6 +193,7 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
     float3 color;
     float seenOpen = soft.a;
 
+    [branch] if (kind > 10.5) return float4(AiredToward(PeakRockLit(i.flatMore.x, local, p, n, v, away, footprint, sun, toSun, front), p), 1.0);
     if (kind > 8.5)
     {
         float mark = floor(i.flatMore.x), lies = saturate((i.more - mark) / 0.9);
@@ -171,15 +203,8 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
         [branch] if (kind > 9.5)
         {
             float bed = floor(mark / 128.0);
-            BrokenStone stone;
-            stone.old = _LandRockOld.rgb;
-            stone.dark = _LandRockDark.rgb;
-            stone.pale = _LandRockFresh.rgb;
-            stone.rust = _LandRockSoft.rgb;
-            stone.turfDeep = _LandRockTurf.rgb * 0.75;
-            stone.turfPale = _LandRockTurf.rgb * 1.3;
             look = float4(fmod(mark, 16.0) / 15.0, fmod(floor(mark / 16.0), 8.0) / 7.0, bed == 2.0 ? 1.0 : 0.0, bed == 3.0 ? 1.0 : bed == 1.0 ? 0.5 : 0.0);
-            rock = BrokenRockOf(stone, local, n, look, lies, footprint);
+            rock = BrokenRockOf(StoneOfTheLand(), local, n, look, lies, footprint);
         }
         else rock = BrokenRockAt(local, n, look, lies, footprint);
         float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));

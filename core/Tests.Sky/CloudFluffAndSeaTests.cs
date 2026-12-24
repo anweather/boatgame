@@ -34,4 +34,25 @@ public class CloudFluffAndSeaTests
         CloudFluff.Strength = 1f;
         Assert.That(CloudFluff.FreshSoft, Is.EqualTo(1f));
     }
+
+    [TestCase(1600f, true)]
+    [TestCase(1500f, false)]
+    [TestCase(2f, false)]
+    public void TheSeaOfCloudIsSeenFromOverItsBaseAlone(float eye, bool seen) => Assert.That(CloudSea.SeenFrom(eye, Sky.DefaultCloudBase), Is.EqualTo(seen));
+
+    [Test]
+    public void FromTheSeaTheKeptPictureIsBlendedAsBefore()
+    {
+        Assert.That(CloudSea.Untraced(false, false), Is.Zero);
+        Assert.That(CloudSea.Untraced(true, false), Is.EqualTo(CloudsLight.UntracedShare));
+        Assert.That(CloudSea.Blend(false, false, 0.15f), Is.EqualTo(0.15f));
+        Assert.That(CloudSea.Blend(true, true, 0.2f), Is.EqualTo(0.2f));
+    }
+
+    [Test]
+    public void FromAboveTheKeptPictureIsHeldLonger()
+    {
+        Assert.That(CloudSea.Blend(false, true, 0.15f), Is.EqualTo(CloudSea.BlendFromAbove));
+        Assert.That(CloudSea.Untraced(false, true), Is.EqualTo(CloudSea.HeldFromAbove));
+    }
 }
