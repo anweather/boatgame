@@ -65,15 +65,19 @@ test('one gets on from beside her, out of the water by one\'s own arms or a frie
   assert.ok(Deck$.HoldsTheRope(by(0.5, -6)) && !Deck$.HoldsTheRope(by(3, -6)) && !Deck$.HoldsTheRope(by(0, -12)));
 });
 
-test('on an upright phone one sits out until the way ahead is clear of the sail, and back when it is', { skip: unmade }, () => {
-  const lean = (turn, now = 0) => Deck$.LeanFor(by(0.6, -1.42), by(0, 1), by(0, 1.4), turn, 1.73, now);
-  assert.ok(lean(88) > 1.1 && lean(88) <= Deck$.LeansMost);
-  assert.ok(lean(-88) > 1.1, 'whichever way the yard has turned');
-  assert.ok(lean(20) < lean(88));
+test('one steps across to her when she is tied and lies a little off, but not from farther, nor walking away', { skip: unmade }, () => {
+  assert.ok(!Deck$.Boards(by(3.4, 0), by(-0.1, 0), -0.9), 'she lies too far off to be stepped on');
+  assert.ok(Deck$.StepsAcross(by(3.4, 0), by(-0.1, 0), -0.9));
+  assert.ok(!Deck$.StepsAcross(by(3.4, 0), by(0, 0.1), -0.9), 'past her');
+  assert.ok(!Deck$.StepsAcross(by(3.8, 0), by(-0.1, 0), -0.9));
+  assert.ok(!Deck$.StepsAcross(by(3.4, 0), by(-0.1, 0), 1.2), 'not up out of the water');
+});
+
+test('a look aside at the oar comes back by itself, but not at once', { skip: unmade }, () => {
   let yaw = 0.6;
   for (let t = 0; t < 3; t += 0.1) yaw = Deck$.LooksAhead(yaw, 0, 0, 5, 0.1);
-  assert.ok(Math.abs(yaw) < 0.01, 'a look aside comes back by itself');
-  assert.equal(Deck$.LooksAhead(0.6, 0, 0, 1, 0.1), 0.6, 'but not at once');
+  assert.ok(Math.abs(yaw) < 0.01);
+  assert.equal(Deck$.LooksAhead(0.6, 0, 0, 1, 0.1), 0.6);
 });
 
 const crew = (me, all, was = Crew$.fresh()) => {

@@ -1204,6 +1204,10 @@ and the sailing word follows once in brackets.
   4 s and breaks the mast if its sail is up. After it the starting wind
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
+  Behind `-first-squall-warns` (`Sky/SquallSigns.cs`) more tells of it: a **small gust** passes first, 240 m from the
+  dock, black water with white crests that shoves the sail and is seen running on ahead; before the squall itself the
+  light goes, the wind drops so that the sail hangs, and it is heard coming over the water. The **ribbon** on the
+  raft's mast, at the height of a seated eye, says that it is wind: it streams, falls limp and lifts back toward one.
 
 **Field ground** (a biome test ground), its **headland**, **tramlines**, **ridge and furrow** and **sunken lane**
 : The worked farmland's test ground (C143's biome test grounds, `FieldGround`, `FieldGroundScatter`): old enclosed

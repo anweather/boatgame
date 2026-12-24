@@ -15,7 +15,7 @@ node tools/walk-sail/phone.mjs <folder>          # an upright phone by touches; 
 node tools/walk-sail/same.mjs 600                # .NET's raft and the page's, how far apart (--ashore: among shoals)
 node tools/walk-sail/asked.mjs                   # how far she ends when the sea is asked less often
 node tools/walk-sail/cost.mjs                    # milliseconds a frame, slowed four times too
-node tools/walk-sail/strangers.mjs <folder> [--phone] [--was]   # the first ten minutes for somebody who cannot hold a mouse or a phone; deed.mjs hands it a deed
+node tools/walk-sail/strangers.mjs <folder> [--phone] [--was] [--last | --sails]   # (--last: the mast just gone; --sails: 300 m off) the first ten minutes for somebody who cannot hold a mouse or a phone; deed.mjs hands it a deed
 node tools/walk-sail/loads.mjs                   # seconds until one can move, against the page that is online
 node --test tools/walk-sail/*.test.mjs
 ```
@@ -24,8 +24,9 @@ The first ten minutes (waking, the raft made whole by hand, the squall, the oars
 `docs/research/experiments/1692-sail-on-the-page/the-morning/README.md`. After `#the-cay`: `,crossing` leaves them out (the scripts of the
 crossing do), `,was` plays them as the game is without the mends, `,watched` shows at the end when each thing was first done (L at any time).
 
-Before the squall: 240 m from the dock a small gust passes over her and is seen running on ahead (`Rules/FirstSquall.cs`), and in the last eight seconds
-the light goes and the sail hangs. Whoever has had the raft whole once gets a line under the palm, and everybody one under the first place in the list,
+Before the squall: 240 m from the dock a small gust passes over her and is seen running on ahead, and in the last eight seconds
+the light goes, the sail hangs and the ribbon on the mast lifts back (the game's `Sky/SquallSigns`, watched by `Rules/FirstSquall.cs`). On a phone one rows with one
+thumb that says where to, as one walks, and the other looks (`Play/OarsInHand`); what was tried: `docs/research/experiments/1692-sail-on-the-page/second-morning/README.md`. Whoever has had the raft whole once gets a line under the palm, and everybody one under the first place in the list,
 that begins beside the whole raft with no morning. `publish.mjs "<what>" --sail --on-top` lays the page on what is there, without force. A piece of a
 place's data is at most 960,000 bytes, and its text a multiple of four long, as each piece is unpacked by itself (`cuts` in `make.mjs`).
 

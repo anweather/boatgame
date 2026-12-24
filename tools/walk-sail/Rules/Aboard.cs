@@ -9,7 +9,7 @@ public sealed class Aboard
     public readonly Alike alike = new Alike();
     public readonly Afloat.Sailor[] sailors = new Afloat.Sailor[Most];
     public readonly float[] said;
-    public float steer, haul, sheetWanted = -1f, oarPort, oarStarboard;
+    public float steer, haul, sheetWanted = -1f, oarPort, oarStarboard, rowsTo, rowsHard;
     public FirstSquall squall;
     public int late;
     public bool follows, ashore = true, ownSheet;
@@ -41,6 +41,23 @@ public sealed class Aboard
     {
         oarPort = SailorSums.Oar(ahead, turn);
         oarStarboard = SailorSums.Oar(ahead, -turn);
+        rowsHard = 0f;
+    }
+
+    public void RowsTo(float yaw, float hard)
+    {
+        rowsTo = yaw;
+        rowsHard = hard;
+        if (hard > 0f) return;
+        oarPort = oarStarboard = 0f;
+    }
+
+    void RowsRound()
+    {
+        if (rowsHard <= 0f) return;
+        var oars = OarsInHand.Toward(rowsTo - she.boat.Yaw, she.boat.body.angularVelocity.y * Mathf.Rad2Deg, rowsHard);
+        oarPort = oars.x;
+        oarStarboard = oars.y;
     }
 
     public void Squalls(float dockX, float dockZ) => squall = new FirstSquall(she, dockX, dockZ);
@@ -77,6 +94,7 @@ public sealed class Aboard
         while (owed >= Afloat.Step && n < MostBehind)
         {
             float still = alike.Fresh(she.boat.time) ? 1f : 0f, push = follows ? she.steerHeard * still : steer, hauls = follows && !ownSheet ? she.haulHeard * still : haul;
+            RowsRound();
             foreach (var s in sailors)
             {
                 if (s == null) continue;
