@@ -62,9 +62,9 @@ public sealed partial class WaterfallStep : RaisingStep
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist, g.wall, g.wallFar, g.green })
+        foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist, g.wall, g.wallFar, g.green, g.steps })
             RaisedIsland.Destroy(mesh);
-        g.sheet = g.pool = g.stream = g.mist = g.wall = g.wallFar = g.green = null;
+        g.sheet = g.pool = g.stream = g.mist = g.wall = g.wallFar = g.green = g.steps = null;
     }
 }
 

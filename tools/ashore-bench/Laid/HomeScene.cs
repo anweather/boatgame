@@ -112,8 +112,8 @@ public static class HomeScene
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}.bin"), v);
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}-tris.bin"), p.tris);
         }
-        foreach (var (name, piece) in new[] { ("sheet", fall.sheet), ("stream", fall.stream), ("mist", fall.mist), ("wall", fall.wall), ("wallfar", fall.wallFar) }) Piece(name, piece);
-        Scene.Fall = $"{{\"foot\":[{fall.foot.x:G9},{fall.foot.y:G9},{fall.foot.z:G9}],\"sheet\":{fall.sheet.tris.Count},\"stream\":{fall.stream.tris.Count},\"mist\":{fall.mist.tris.Count},\"wall\":{fall.wall.tris.Count},\"wallfar\":{fall.wallFar.tris.Count}}}";
+        foreach (var (name, piece) in new[] { ("sheet", fall.sheet), ("stream", fall.stream), ("mist", fall.mist), ("wall", fall.wall), ("wallfar", fall.wallFar), ("steps", fall.steps) }) Piece(name, piece);
+        Scene.Fall = $"{{\"foot\":[{fall.foot.x:G9},{fall.foot.y:G9},{fall.foot.z:G9}],\"sheet\":{fall.sheet.tris.Count},\"stream\":{fall.stream.tris.Count},\"mist\":{fall.mist.tris.Count},\"wall\":{fall.wall.tris.Count},\"wallfar\":{fall.wallFar.tris.Count},\"steps\":{fall.steps.tris.Count}}}";
     }
 
     static void OldFall(string folder, FallsShape fall)
@@ -265,6 +265,21 @@ public static class HomeScene
             var to = from + down * 6f;
             return (new Vector3(at.x, level + 2.4f, at.y), new Vector3(to.x, level + 4.5f, to.y));
         }
+        (Vector3, Vector3) StepsEye()
+        {
+            var at = island.Of<WaterfallStep.Made>().home is { } made ? new Vector2(made.stepsAt.x, made.stepsAt.z) : falls.at[90] - plan.centre;
+            var way = (home.walk.onward[^1] - at).normalized;
+            return (On(at + way * 4.6f + new Vector2(-way.y, way.x) * 1.5f), On(at - way * 0.6f, 0.2f));
+        }
+        (Vector3, Vector3) SwimEye()
+        {
+            var from = falls.at[lipAt] - plan.centre;
+            var down = (falls.at[lipAt + 1] - falls.at[lipAt]).normalized;
+            float level = falls.bed[lipAt + 1] + FallsShape.GrownWater - HomeFallShape.PoolUnder;
+            var at = from + down * 21f + new Vector2(-down.y, down.x) * 5f;
+            var to = from + down * 12.5f - new Vector2(-down.y, down.x) * 1.5f;
+            return (new Vector3(at.x, level + 5.5f, at.y), new Vector3(to.x, level + 0.4f, to.y));
+        }
         (Vector3, Vector3) StreamEye(float metres, float aside)
         {
             int k = lipAt + 1;
@@ -337,6 +352,8 @@ public static class HomeScene
             "streamwood" => StreamEye(330f, 2.6f),
             "streamshore" => StreamEye(500f, -4.5f),
             "mouth" => MouthEye(),
+            "steps" => StepsEye(),
+            "swim" => SwimEye(),
             "rainbow" => FallEye(26f, -14f, 9f, 0.1f),
             "streammouth" => StreamEye(790f, 3.4f),
             "palms" => Palms(34f, 1.65f),

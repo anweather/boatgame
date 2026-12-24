@@ -81,6 +81,10 @@ Shader "Boat/Gorge Water"
                 float2 e = float2(0.05, 0.0), q = i.uv;
                 float h = Height(q, still, rough);
                 float2 slope = float2(Height(q + e.xy, still, rough) - h, Height(q + e.yx, still, rough) - h) / e.x * fine * lerp(1.0, 0.4, saturate(drop * 1.6));
+                #if defined(_HOME_FALL)
+                float far_ = length(off);
+                slope += off / max(far_, 0.1) * (0.2 * cos(far_ * 5.0 - _FallsClock * 5.5) * exp(-far_ / 2.8) * still * fine);
+                #endif
                 float3 n = normalize(float3(-slope.x, 1.0, -slope.y));
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.world));
                 float lit = light.shadowAttenuation;
@@ -101,6 +105,9 @@ Shader "Boat/Gorge Water"
                 seesSky = lerp(lerp(0.15 + 0.85 * smoothstep(0.1, 0.7, bounced.y), 0.55 + 0.45 * smoothstep(0.02, 0.4, bounced.y), i.open), seesSky, 0.5 * quick);
                 fresnel = min(fresnel, 0.5);
                 body = lerp(body, lerp(half3(0.045, 0.07, 0.045), half3(0.1, 0.19, 0.165), i.open) * (sky + light.color * lit * 0.5), 0.7 * (1.0 - quick) * saturate(1.4 - deep));
+                #endif
+                #if defined(_HOME_FALL)
+                body = lerp(body, half3(0.012, 0.072, 0.066) * (sky + light.color * lit * 0.6), still * saturate(deep * 0.9));
                 #endif
                 half3 mirrored = lerp(half3(0.035, 0.04, 0.03) * (sky + 0.1), SampleSH(bounced) * 0.85, seesSky);
                 #if defined(_HOME_FALL)

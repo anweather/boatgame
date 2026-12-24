@@ -80,7 +80,7 @@ public static partial class IslandPlantShapes
             for (int i = 0; i < Parts; i++)
             {
                 float from = i / (float)Parts;
-                float Up(float x, float t) => 0.35f - 1.7f * Mathf.Pow(Mathf.Clamp01((z + t / Lengths - 0.75f) / 0.25f), 2f) + 0.55f * Mathf.Abs(Mathf.Sin(x * 5f + k * 1.9f + t * 4f)) * (i % 2 == 0 ? 1f : 0.55f);
+                float Up(float x, float t) => 0.15f - 1.7f * Mathf.Pow(Mathf.Clamp01((z + t / Lengths - 0.75f) / 0.25f), 2f) + 0.45f * Mathf.Abs(Mathf.Sin(x * 5f + k * 1.9f + t * 4f)) * (i % 2 == 0 ? 1f : 0.55f);
                 var foot = V(aside, Up(0f, from), z + (from - 0.06f) / Lengths);
                 b.cut.Card(LeafSpray.Glory, new Vector4(turned ? u + 0.492f : u, v + 0.492f * from, turned ? -0.492f : 0.492f, 0.492f / Parts), foot, V(wide, 0.5f * (b.U() - 0.5f), 0f), V(0f, Up(0f, from + 1f / Parts) - Up(0f, from), 1.12f / Lengths / Parts), V(b.U(-0.2f, 0.2f), 1f, b.U(-0.2f, 0.2f)), 0.95f, 0.1f);
                 b.Lay(LeafSpray.Glory, Toned(b, Color.white), 0.05f);

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home's waterfall made again (#1709, -home-fall), from the island's plan and its ground as drawn, in the island's own frame and the same for the same plan (D2): the way the water takes from the lip over two ledges into the pool, a thin strand parting from it at each; the sheets it falls in, every corner knowing the moment its water left the lip, how far it has fallen free since the last ledge and how white it broke there; the wall of rock it falls down, bedded and split, the ledges standing out under the water, near and for far off; the boulders that hold its pool on the slope and the water spilling over them; the pool and the streams down to the sea, deeper in their middles; the ferns on its shelves (with -cut-leaves); and the puffs of spray at the foot and on the ledges. Drawn by the gorge's own water (Boat/Gorge Falls, Boat/Gorge Water), Boat/Falls Mist and Boat/Fall Rock.
+// Home's waterfall made again (#1709, -home-fall), from the island's plan and its ground as drawn, in the island's own frame and the same for the same plan (D2): the way the water takes from the lip over two ledges into the pool, a thin strand parting from it at each; the sheets it falls in, every corner knowing the moment its water left the lip, how far it has fallen free since the last ledge and how white it broke there; the wall of rock it falls down, bedded and split, the ledges standing out under the water, near and for far off; the boulders that hold its pool on the slope and the water spilling over them; the pool and the streams down to the sea, deeper in their middles; the loose stones the wall dies out in, the gully's banks over the lip and a stone to jump from; the stones one steps over the stream on where the wood's way ends beside it; the ferns on its shelves and past its edge (with -cut-leaves); and the puffs of spray at the foot and on the ledges. Drawn by the gorge's own water (Boat/Gorge Falls, Boat/Gorge Water), Boat/Falls Mist and Boat/Fall Rock.
 public sealed class HomeFallShape
 {
     public sealed class Piece
@@ -25,14 +25,15 @@ public sealed class HomeFallShape
         public float aside, half, salt, ahead, strong;
     }
 
-    public const float Gravity = 9.81f, Fastest = 15f, LeavesAt = 2.4f, Water = FallsShape.GrownWater, PoolRound = 3.9f, PoolAlong = 13.8f, PoolUnder = 3.5f, Rim = 1.5f, StreamHalf = 2.3f, Deepest = 0.55f;
-    public const int Rows = 16, Across = 8, StreamAcross = 6, PoolCells = 18, DamCells = 34, Ferns = 105, Flung = 46, Veil = 26, Broken = 14;
+    public const float Gravity = 9.81f, Fastest = 15f, LeavesAt = 2.4f, Water = FallsShape.GrownWater, PoolRound = 4.4f, PoolAlong = 14.2f, PoolUnder = 3.5f, Rim = 1.5f, StreamHalf = 2.3f, Deepest = 0.55f;
+    public const int Rows = 16, Across = 8, StreamAcross = 6, PoolCells = 18, DamCells = 34, Ferns = 105, Rubble = 120, Beyond = 70, Steps = 6, Flung = 34, Veil = 14, Broken = 14;
     public const float WallHalf = 20f, WallNear = 0.8f, WallFar = 3.2f, WallOver = 2.5f, WallUnder = 2.5f;
 
     public readonly CutPieces green = new();
-    public readonly Piece sheet = new(), stream = new(), mist = new(), wall = new(), wallFar = new();
+    public readonly Piece sheet = new(), stream = new(), mist = new(), wall = new(), wallFar = new(), steps = new();
     public readonly Stop[] stops;
-    public readonly Vector3 lip, foot;
+    public readonly Vector3 lip, foot, stepsAt;
+    readonly List<Vector3> stepping = new();
     public readonly float seconds;
 
     readonly Vector2 lipAt, down, across, centre;
@@ -63,10 +64,13 @@ public sealed class HomeFallShape
         Wall(wall, WallNear);
         Wall(wallFar, WallFar);
         Dam();
+        Stones();
+        stepsAt = SteppingStones(plan, g);
         Pool(level);
         foreach (var s in g.streams) Stream(s, s == g.falls ? k : -1);
         Mist();
         Green();
+        GreenBeyond();
     }
 
     public static float Flow(float humidity, float rain) => Mathf.Clamp01(0.25f + 0.5f * Mathf.InverseLerp(0.35f, 0.75f, humidity) + 0.6f * rain);
@@ -250,7 +254,7 @@ public sealed class HomeFallShape
         float x = along - PoolAlong, y = aside - stops[3].aside, r = Mathf.Sqrt(x * x + y * y), level = stops[3].high;
         float around = Mathf.Atan2(y, x), front = Mathf.Abs(around);
         float stone = Noise(around * 3.1f + 20f, r * 0.55f, 24), top = level + 0.15f + 0.75f * stone - 0.95f * Mathf.Clamp01(1f - front / 0.42f);
-        if (r < PoolRound) return Mathf.Min(top, level - 0.2f - 1.4f * (PoolRound - r)) - 0.2f;
+        if (r < PoolRound) return Mathf.Max(level - 2.1f, top - 1.7f * (PoolRound - r)) + 0.16f * (Noise(along * 1.3f, aside * 1.3f, 27) - 0.5f);
         float past = r - PoolRound - Rim * (0.7f + 0.6f * stone), low = past <= 0f ? top : top - past * (0.85f + 0.5f * Noise(around * 4f, 3f, 25));
         return low + 0.55f * (Noise(along * 0.9f, aside * 0.9f, 26) - 0.5f) + 0.3f * (Noise(along * 2.3f, aside * 2.3f, 27) - 0.5f);
     }
@@ -286,6 +290,94 @@ public sealed class HomeFallShape
                 if (highs[a - first] < ground(Plan(PoolAlong - reach + r * step, stops[3].aside - reach + c * step)) - 0.5f && highs[d - first + 1] < ground(Plan(PoolAlong - reach + (r + 1) * step, stops[3].aside - reach + (c + 1) * step)) - 0.5f) continue;
                 wall.tris.AddRange(new[] { a, d, a + 1, a + 1, d, d + 1 });
             }
+    }
+
+    static void Rock(Piece into, Vector3 middle, Vector3 size, float turn, int seed, float wet, float mossy)
+    {
+        const int Round = 8, Up = 5;
+        int first = into.at.Count;
+        var by = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up);
+        for (int j = 0; j <= Up; j++)
+            for (int i = 0; i <= Round; i++)
+            {
+                float a = i % Round * 2f * Mathf.PI / Round, b = Mathf.PI * ((float)j / Up - 0.5f), own = j is 0 or Up ? 0.5f : Seeded.Short(seed, j * 16 + i % Round);
+                var n = new Vector3(Mathf.Cos(b) * Mathf.Cos(a), Mathf.Sin(b), Mathf.Cos(b) * Mathf.Sin(a));
+                var p = Vector3.Scale(new Vector3(Mathf.Sign(n.x) * Mathf.Pow(Mathf.Abs(n.x), 0.8f), Mathf.Sign(n.y) * Mathf.Pow(Mathf.Abs(n.y), 0.75f), Mathf.Sign(n.z) * Mathf.Pow(Mathf.Abs(n.z), 0.8f)), size) * (0.84f + 0.32f * own);
+                into.at.Add(middle + by * p);
+                into.normal.Add((by * new Vector3(n.x / size.x, n.y / size.y, n.z / size.z)).normalized);
+                into.uv.Add(new Vector2(seed % 97 + i * 2f * Mathf.PI / Round * size.x, seed % 53 + b * size.y));
+                into.more.Add(new Vector4(wet, mossy * Mathf.Clamp01(n.y), 0f, 0f));
+                into.tint.Add(Color.white);
+            }
+        for (int j = 0; j < Up; j++)
+            for (int i = 0; i < Round; i++)
+            {
+                int a = first + j * (Round + 1) + i, d = a + Round + 1;
+                into.tris.AddRange(new[] { a, d, a + 1, a + 1, d, d + 1 });
+            }
+    }
+
+    void Stones()
+    {
+        for (int k = 0; k < Rubble; k++)
+        {
+            float side = k % 2 == 0 ? 1f : -1f, along, aside, big = Hash(k, 3, 50);
+            if (k < 26) (along, aside) = (-16f + 15f * (k / 26f) + Hash(k, 1, 50), side * (2f + 1.9f * Hash(k, 2, 50)));
+            else if (k < 62) (along, aside) = (PoolAlong + 2f + 20f * Mathf.Pow(Hash(k, 1, 50), 1.3f), side * (2.6f + 6f * Hash(k, 2, 50)));
+            else (along, aside) = (5f + 13f * Hash(k, 1, 50), side * (7f + 13f * Mathf.Pow(Hash(k, 2, 50), 1.5f)));
+            float size = 0.22f + 0.95f * big * big * (k < 26 ? 0.6f : 1f);
+            var p = Place(along, aside, 0f);
+            p.y = ground(Plan(along, aside)) + size * (0.12f + 0.2f * Hash(k, 4, 50));
+            if (k >= 26 && k < 62 && p.y < stops[3].high - 12f) continue;
+            Rock(wall, p, new Vector3(size * (0.9f + 0.6f * Hash(k, 5, 50)), size * (0.6f + 0.35f * Hash(k, 6, 50)), size), 6.28f * Hash(k, 7, 50), 700 + k * 131, k < 62 ? 0.5f : 0.15f, 0.7f);
+        }
+        Rock(wall, Place(PoolAlong + 1.9f, stops[3].aside - PoolRound + 0.5f, stops[3].high + 0.15f), new Vector3(1.45f, 0.95f, 1.15f), 0.4f, 9301, 0.35f, 0.35f);
+    }
+
+    Vector3 SteppingStones(IslandPlan plan, GrownHome g)
+    {
+        var ends = plan.planted?.home?.walk?.onward;
+        var from = ends != null && ends.Count > 0 ? ends[^1] + centre : g.falls.at[g.falls.at.Count * 2 / 3];
+        int near = 1;
+        for (int k = 1; k < g.falls.at.Count - 1; k++)
+            if ((g.falls.at[k] - from).sqrMagnitude < (g.falls.at[near] - from).sqrMagnitude) near = k;
+        Vector2 middle = g.falls.at[near], way = (g.falls.at[near + 1] - g.falls.at[near - 1]).normalized, side = new(-way.y, way.x);
+        float level = g.falls.bed[near] + Water;
+        for (int k = 0; k < Steps; k++)
+        {
+            float t = (k + 0.5f) / Steps * 2f - 1f;
+            var xz = middle + side * (t * (StreamHalf + 0.35f)) + way * (0.35f * (Hash(k, 1, 60) - 0.5f)) - centre;
+            var p = new Vector3(xz.x, level - 0.06f, xz.y);
+            stepping.Add(p);
+            Rock(steps, p, new Vector3(0.36f + 0.08f * Hash(k, 2, 60), 0.23f, 0.33f + 0.07f * Hash(k, 3, 60)), 6.28f * Hash(k, 4, 60), 8800 + k * 37, 0.45f, 0.25f);
+        }
+        var at = middle - centre;
+        return new Vector3(at.x, level, at.y);
+    }
+
+    void Fern(Vector3 foot, Vector3 out_, float size, int fronds, int k)
+    {
+        for (int f = 0; f < fronds; f++)
+        {
+            float turn = (f + 0.5f) / fronds * 340f - 170f + 24f * (Hash(k, 10 + f, 41) - 0.5f);
+            var way = Quaternion.AngleAxis(turn, Vector3.up) * out_ + Vector3.up * (0.35f + 0.9f * Hash(k, 20 + f, 41));
+            bool left = Hash(k, 30 + f, 41) < 0.5f;
+            green.Strip(LeafSpray.FernFronds, left ? 0.01f : 0.51f, left ? 0.49f : 0.99f, foot, way, size * (0.75f + 0.5f * Hash(k, 40 + f, 41)), size * 0.42f, 0.75f, 3, 0.1f, 0.8f, 0.6f);
+        }
+    }
+
+    void GreenBeyond()
+    {
+        if (!CutLeaves.On) return;
+        for (int k = 0; k < Beyond; k++)
+        {
+            float side = k % 2 == 0 ? 1f : -1f, along = 6f + 17f * Hash(k, 1, 45), aside = side * (5f + 15f * Mathf.Pow(Hash(k, 2, 45), 1.4f));
+            if (k % 5 == 0) (along, aside) = (-14f + 13f * Hash(k, 1, 45), side * (2.8f + 2.5f * Hash(k, 2, 45)));
+            var p = Place(along, aside, 0f);
+            p.y = Mathf.Max(ground(Plan(along, aside)), new Vector2(along - PoolAlong, aside - stops[3].aside).magnitude < PoolRound + 4f ? DamAt(along, aside) : -1000f) - 0.05f;
+            if (new Vector2(along - PoolAlong, aside - stops[3].aside).magnitude < PoolRound + 0.6f) continue;
+            Fern(p, Way(1f, 0f, 0f), 0.8f + 1.2f * Hash(k, 4, 45), 6 + (int)(2.9f * Hash(k, 5, 45)), 5000 + k);
+        }
     }
 
     void Green()
@@ -324,7 +416,7 @@ public sealed class HomeFallShape
             for (int i = 0; i <= PoolCells; i++)
             {
                 float u = 2f * i / PoolCells - 1f, v = 2f * j / PoolCells - 1f, round = Mathf.Sqrt(u * u + v * v), box = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)), by = round > 1e-4f ? box / round : 0f;
-                float aside = u * by * (PoolRound + 0.9f), along = v * by * (PoolRound + 0.9f), rim = 1f - box;
+                float aside = u * by * (PoolRound + 0.6f), along = v * by * (PoolRound + 0.6f), rim = 1f - box;
                 float under = level - Mathf.Max(ground(Plan(ahead + along, stops[3].aside + aside)), DamAt(ahead + along, stops[3].aside + aside));
                 Wet(Place(ahead + along, stops[3].aside + aside, level), new Vector2(aside, along), new Vector4(0f, Mathf.Clamp(under - 0.03f, -0.2f, 2.2f), Mathf.Clamp01(0.3f + rim * 2f), 0f));
             }
@@ -388,7 +480,10 @@ public sealed class HomeFallShape
                     float bank = ground(xz), y = Mathf.Min(Mathf.Max(level, bank + 0.1f), level + 0.45f), off = e - middle * (1f - e * e), deep = Deepest * (1f - off * off) - 0.02f;
                     if (spills) y = Mathf.Max(bank, DamAt(PoolAlong + Vector2.Dot(xz - pool, down), stops[3].aside + Vector2.Dot(xz - pool, across))) + 0.09f;
                     var p = xz - centre;
-                    float parted = drop > 0.1f && Mathf.Abs(e) < 0.9f ? Mathf.Clamp01((Hash(seedAt, c, 19) - 0.62f) * 3f) : 0f;
+                    float stone = 0f;
+                    foreach (var step in stepping)
+                        if ((step - new Vector3(p.x, step.y, p.y)).sqrMagnitude < 0.9f) stone = 0.75f;
+                    float parted = stone > 0f ? stone : drop > 0.1f && Mathf.Abs(e) < 0.9f ? Mathf.Clamp01((Hash(seedAt, c, 19) - 0.62f) * 3f) : 0f;
                     Wet(new Vector3(p.x, y, p.y), new Vector2(aside, along), new Vector4(drop, c is 0 or StreamAcross ? -0.03f : deep, Mathf.Clamp01(0.55f - steep * 8f), parted));
                 }
                 if (last >= 0)
@@ -417,7 +512,7 @@ public sealed class HomeFallShape
         for (int k = 0; k < Veil; k++)
         {
             float r = 8f * Mathf.Sqrt(Hash(k, 1, 31)), a = Hash(k, 2, 31) * 6.2831853f;
-            Puff(foot + Way(3f + Mathf.Sin(a) * r, Mathf.Cos(a) * r, 0.8f + 2f * Hash(k, 8, 31)), Hash(k, 3, 31), 3.4f + 3.6f * Hash(k, 4, 31), 8f + 6f * Hash(k, 5, 31), 6f + 12f * Hash(k, 6, 31), 0.04f + 0.05f * Hash(k, 7, 31));
+            Puff(foot + Way(3f + Mathf.Sin(a) * r, Mathf.Cos(a) * r, 0.8f + 2f * Hash(k, 8, 31)), Hash(k, 3, 31), 3.4f + 3.6f * Hash(k, 4, 31), 8f + 6f * Hash(k, 5, 31), 6f + 10f * Hash(k, 6, 31), 0.06f + 0.06f * Hash(k, 7, 31));
         }
         for (int stop = 1; stop < 3; stop++)
             for (int k = 0; k < Broken; k++)

@@ -5,10 +5,10 @@ public sealed partial class WaterfallStep
 {
     public sealed partial class Made
     {
-        internal Mesh wall, wallFar, green;
+        internal Mesh wall, wallFar, green, steps;
     }
 
-    public const float HomeWallTo = 260f, HomeWaterTo = 1400f, HomeSprayTo = 1800f, HomeThreadTo = 6500f, FlowASecond = 1f / 240f;
+    public const float HomeWallTo = 260f, HomeStepsTo = 160f, HomeWaterTo = 1400f, HomeSprayTo = 1800f, HomeThreadTo = 6500f, FlowASecond = 1f / 240f;
 
     static readonly int FlowId = Shader.PropertyToID("_FallFlow");
 
@@ -32,6 +32,7 @@ public sealed partial class WaterfallStep
         g.wall = g.home.wall.ToMesh("Home's fall's rock", 1f);
         g.wallFar = g.home.wallFar.ToMesh("Home's fall's rock, far", 1f);
         g.green = Ferns(g.home.green);
+        g.steps = g.home.steps.ToMesh("Home's stepping stones", 1f);
     }
 
     static Mesh Ferns(CutPieces of)
@@ -66,6 +67,7 @@ public sealed partial class WaterfallStep
         if (g.green != null && away < HomeWallTo && CutLeavesDrawn.Laid(CityLooks.CutGreen) is { } leaves) Graphics.DrawMesh(g.green, m, leaves, 0, eye, 0, null, true, true);
         if (away < HomeSprayTo) Graphics.DrawMesh(g.mist, m, homeSpray, 0, eye, 0, null, false, false);
         if (away > HomeWaterTo) return;
+        if ((eye.transform.position - root.TransformPoint(g.home.stepsAt)).magnitude < HomeStepsTo) Graphics.DrawMesh(g.steps, m, homeRock, 0, eye, 0, null, false, true);
         homeWater.SetVector(FootId, new Vector4(foot.x, foot.z, 0f, foot.y));
         Graphics.DrawMesh(g.stream, m, homeWater, 0, eye, 0, null, false, true);
     }

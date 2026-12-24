@@ -89,13 +89,13 @@ public sealed partial class SprayPaint
         var heart = new Vector2(T * 0.75f, T * (high - 0.03f));
         Color white = LilyWhite, shade = Color.Lerp(LilyWhite, LilyLit, 0.25f) * 0.86f;
         Stroke(new Vector2(T * 0.75f, T * (high - 0.245f)), heart, 4.2f, 4.6f, LilyLit * 0.8f);
-        for (int f = 0; f < 6; f++)
+        for (int f = 0; f < 5; f++)
         {
-            float a = Mathf.PI * (0.02f + 0.96f * ((f * 5 % 6 + 0.5f) / 6f)), far = U(38f, 66f);
+            float a = Mathf.PI * (0.02f + 0.96f * ((f * 3 % 5 + 0.5f) / 5f)), far = U(56f, 72f);
             var at = heart + new Vector2(Mathf.Cos(a) * far, Mathf.Sin(a) * far * 0.85f + 8f);
             Stroke(heart, at, 2f, 2.6f, Color.Lerp(LilyLit, LilyWhite, 0.45f) * 0.8f);
             float turned = U(0f, 1f);
-            for (int p = 0; p < 6; p++) Bowed(at, turned + p * 1.0472f + U(-0.12f, 0.12f), (p % 2 == 0 ? 1f : -1f) * U(0.5f, 1.15f), U(48f, 68f), 4.2f, 1.9f, shade, white * U(0.92f, 1.06f), 6, 0.8f);
+            for (int p = 0; p < 6; p++) Bowed(at, turned + p * 1.0472f + U(-0.12f, 0.12f), (p % 2 == 0 ? 1f : -1f) * U(0.15f, 0.55f), U(42f, 54f), 5.4f, 2f, shade, white * U(0.92f, 1.06f), 6, 0.8f);
             for (int p = 0; p < 5; p++)
             {
                 float own = turned + 0.4f + p * 1.2566f;
@@ -103,7 +103,8 @@ public sealed partial class SprayPaint
                 Stroke(at, tip, 1.1f, 0.9f, white * 0.9f);
                 Stroke(tip - Toward(own + 1.5f) * 3f, tip + Toward(own + 1.5f) * 3f, 1.9f, 1.9f, new Color(0.62f, 0.3f, 0.05f));
             }
-            Stroke(at, at + Vector2.up, 6f, 6f, Color.Lerp(shade, LilyLit, 0.4f));
+            Stroke(at, at + Vector2.up, 12f, 12f, white * 0.93f);
+            Stroke(at, at + Vector2.up, 5f, 5f, Color.Lerp(shade, LilyLit, 0.6f) * 0.8f);
         }
     }
 
