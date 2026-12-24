@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { build as builtCore, dotnet } from '../lib/core.mjs';
-import { draw, options } from '../sea-bench/bench.mjs';
+import { draw, lowHaze, options } from '../sea-bench/bench.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), side = 192, kept = join(here, 'build/real');
 const project = join(root, 'core/Experiments/CloudPeak/CloudPeak.csproj'), tool = join(dirname(project), 'bin/Release/net8.0/cloud-peak.dll');
@@ -54,6 +54,7 @@ export function drawn(v, { out, size, frames }) {
     writeFileSync(join(land, 'land.json'), JSON.stringify({ ...said, pitch: v.pitch, ...stood }));
     const view = options(['--land', land, '--out', join(out, `${v.name}.png`), '--hour', String(v.hour), '--weather', v.weather, '--fov', String(v.fov), '--fine', String(v.fine ?? 1), '--size', size, '--frames', String(frames), '--foam', 'held', '--world', String(v.world ?? 2400), ...(v.month === undefined ? [] : ['--month', String(v.month)]), ...(far ? ['--beach', 'home', '--seed', String(fromHome.world), '--pitch', String(v.pitch)] : [])]);
     const told = JSON.parse(execFileSync(dotnet(), [tool, 'real-clouds', ground, ...[...stands_, humidity, wind[0] * blows, wind[1] * blows, stood.x, stood.z].map(String)], { encoding: 'utf8' }));
+    if (lowHaze) told._MountainDay[1] = 1;
     if (far) view.facing = String(fromHome.bearing);
     view.mountain = { globals: { ...told, ...v.told }, ground, side };
     const r = draw(view);

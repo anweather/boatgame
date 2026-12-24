@@ -80,6 +80,15 @@ public class LowHazeTests
     }
 
     [Test]
+    public void AHeadIsAskedHowFarItIsSeenAndNotAFoot()
+    {
+        var air = In(0.8f);
+        Assert.That(LowHaze.Thinned(air, 2.5f, 60f).reach, Is.EqualTo(air.reach).Within(1f));
+        Assert.That(LowHaze.Thinned(air, 2.5f, 3230f).reach, Is.GreaterThan(air.reach * 1.5f));
+        Assert.That(LowHaze.Toward(air, 2.5f, 3230f).reach, Is.EqualTo(air.reach), "not asked for");
+    }
+
+    [Test]
     public void ThereIsNoStepWhereTheEyeAndThePlaceAreLevel()
     {
         foreach (float eye in new[] { 2.5f, 99.5f, 100.5f, 1400f, 2225f })

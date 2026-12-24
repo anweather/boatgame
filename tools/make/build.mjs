@@ -19,7 +19,7 @@ import { lacking, shadersForMany } from '../lib/many-in-one-draw.mjs';
 const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--low-haze] [--development]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all
     --mountain: with the clouds that pass in front of a mountain and lie round it, for the city above the clouds (tools/make/three-cities.mjs); a build without them has no shader for it
-    --low-haze: with the shaders that let the haze lie low (-low-haze), some twice as many of all that is drawn through the air; a build without them has none
+    --low-haze: with the shaders that let the haze lie low (-low-haze), a third more of them in all; a build without them has none
     --development: a development build, the only kind that can record the shaders' forms (tools/measure/play/forms.mjs record); no release can ship it`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), lowHaze = process.argv.includes('--low-haze'), development = process.argv.includes('--development');

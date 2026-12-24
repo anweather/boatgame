@@ -64,6 +64,6 @@ public class SkyPartsTests
         string all = File.ReadAllText(Path.Combine(Shaders(), "Sky.shader")) + File.ReadAllText(Path.Combine(Shaders(), "CloudPass.shader"))
             + File.ReadAllText(Path.Combine(Shaders(), "PeakCap.shader"));
         var named = Regex.Matches(all, @"multi_compile_fragment (.*)").SelectMany(m => m.Groups[1].Value.Split(' ')).Where(k => k != "_").Distinct();
-        Assert.That(named, Is.EquivalentTo(SkyLooks.Every.Concat(SkyParts.Every).Append(CloudsBeforeLand.Keyword)));
+        Assert.That(named, Is.EquivalentTo(SkyLooks.Every.Concat(SkyParts.Every).Append(CloudsBeforeLand.Keyword).Append(LowHaze.Keyword)));
     }
 }

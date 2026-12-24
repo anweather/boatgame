@@ -15,12 +15,11 @@ public static class AirShown
         return still;
     }
 
-    public static bool Low { get; private set; }
+    public static bool Low => LowHaze.Asked && (LowHaze.InThisBuild || Application.isEditor);
 
-    public static void LaidLow(bool asked)
+    public static void LaidLow()
     {
-        if (asked && !LowHaze.InThisBuild && !Application.isEditor) Debug.LogError($"{LowHaze.Flag}: this build has no low haze to draw (tools/make/build.mjs --low-haze); the haze lies as before");
-        Low = asked && (LowHaze.InThisBuild || Application.isEditor);
+        if (LowHaze.Asked && !LowHaze.InThisBuild && !Application.isEditor) Debug.LogError($"{LowHaze.Flag}: this build has no low haze to draw (tools/make/build.mjs --low-haze); the haze lies as before");
         if (Low) Shader.EnableKeyword(LowHaze.Keyword);
         else Shader.DisableKeyword(LowHaze.Keyword);
     }

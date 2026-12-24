@@ -293,7 +293,7 @@ public class FarShapes : MonoBehaviour
             float away = (middle - eye).magnitude;
             if (away < t.from) continue;
             float half = shape.extents.magnitude, top = middle.y + shape.extents.y, bottom = middle.y - shape.extents.y;
-            if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(air, eye.y, top))) continue;
+            if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(LowHaze.Toward(air, eye.y, top)))) continue;
             var rp = new RenderParams(island) { worldBounds = Bounds(eye, new Vector3(middle.x, bottom, middle.z), half, top - bottom), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             DrawsTold.Tell("far things", rp, t.shape, 0, 1);
             Graphics.RenderMesh(rp, t.shape, 0, t.at.localToWorldMatrix);

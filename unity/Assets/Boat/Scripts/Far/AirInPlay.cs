@@ -9,7 +9,7 @@ public class AirInPlay : MonoBehaviour
 
     public static Air Written { get; private set; }
 
-    void OnEnable() => AirShown.LaidLow(LowHaze.Asked);
+    void OnEnable() => AirShown.LaidLow();
 
     void LateUpdate()
     {

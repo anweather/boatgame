@@ -14,6 +14,7 @@ node tools/peak-bench/tops.mjs [x] [z] [overcast]                    # how high 
 dotnet run --project core/Experiments/CloudPeak -c Release -- numbers|place|weather|worn|breaks|form <file>
 ```
 
+- `node tools/peak-bench/low-haze.mjs <folder> [--only peak-50.noon]`: haze that lies low beside haze that does not (#1746): the great mountain, the table mountain, the Evening Door and home from several distances, and the sea from the city above the clouds. `real.mjs` once before it; `HILL_TOOL` names the sleeping hills' tool.
 - `views.json`: a view's eye (`PeakViews.cs`; `climb-<height>` stands on the way at that height), hour, weather and field of view. What the mountain wears is the game's own rule for that weather (`cloud-peak clouds`), in a wind of `blows` m/s (7).
 - `--today`: the game with no mountain's keyword on: every cloud on the sky behind the land, and from over the clouds' floor `CloudPass.shader`'s Over (`today.hlsl`).
 - `before.mjs` runs the game's Trace and Resolve; its Lay is mixed in by `laid.hlsl`, for the bench has no blend state and one sample a pixel: what the game does sample by sample at an edge (ZTest) is not seen here.

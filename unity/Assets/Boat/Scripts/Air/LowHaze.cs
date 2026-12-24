@@ -43,6 +43,14 @@ public static class LowHaze
         return (air.Linear - low) * ThinnedClear(eye, high, flat, bend) + low * Met(eye, high, flat, bend);
     }
 
+    public static Air Toward(Air air, float eye, float top) => Asked ? Thinned(air, eye, top) : air;
+
+    public static Air Thinned(Air air, float eye, float top)
+    {
+        if (!air.under && air.reach > 0f) air.reach = 1f / LinearTo(air, eye, Mathf.Max(top, 0f), 0f, 0f);
+        return air;
+    }
+
     public static float Seen(in Air air, float eye, float high, float flat, float bend)
     {
         float dist = Mathf.Sqrt(flat * flat + (high - eye) * (high - eye)), thick = Mathf.Max(dist - (air.under ? 0f : air.nearClear), 0f) * air.Gaussian;

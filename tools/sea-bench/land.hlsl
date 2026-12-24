@@ -176,8 +176,16 @@ float3 PeakRockLit(float kept, float3 local, float3 p, float3 n, float3 v, float
     return (rock.colour * beds * lit + glint * rock.wet) * (front ? 1.0 : 0.25);
 }
 
+void ClipBehindTheSea(float3 trueWS)
+{
+    float away = length(trueWS.xz - _WorldSpaceCameraPos.xz);
+    float met = SeaMetBy((_WorldSpaceCameraPos.y - trueWS.y + WorldDrop(away)) / max(away, 1.0), EyeOver(0.0));
+    clip(away > 5000.0 && met > 0.0 && met < away ? -1.0 : 1.0);
+}
+
 float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
 {
+    ClipBehindTheSea(i.trueWS);
     float3 p = i.trueWS, local = p - float3(_LandCorner.x, 0.0, _LandCorner.y) - float3(_LandCorner.z, 0.0, _LandCorner.z) * 0.5;
     float3 toEye = _WorldSpaceCameraPos - p;
     float away = length(toEye);
