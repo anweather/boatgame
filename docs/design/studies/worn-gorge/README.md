@@ -24,3 +24,10 @@ bridge crosses the strip of sky. ![](3-the-pool.jpg) Past the bend, 112 m off, t
 
 Add the biome to `GorgesAnswered.LookedAt` once somebody has looked at it. Tried on six more of seed 1: all are made. Glowmoss 538378304 and bamboo 534314976, 537853936 walk with no
 wrong step. **Not ready:** moor 538247280, whose bridge is over no deep water; moor 537198736 (one step); jungle 537722720, the dinosaurs' island (138 steps of the stream too steep).
+
+## The falls of #1707, to join
+
+`look/1707-the-falls` was pushed at 04:44 on 2026-12-24, while this was being finished, its `rock.bin` still to follow and no report on it, so it is not merged here. This gorge has its own fall
+(`GorgeFalls.shader`, the sheet of `GorgeWater`). To join them once that branch reports: it draws only where `FallingHanded` answers (the Evening Door), so nothing is drawn twice; hand it a
+`FallPlace` from `GorgeLine` (`Lip`, `lipHigh`, the first step's `down`, the pool's level), ask its `Rock` of `GorgeRock.TopAt`, and drop this sheet and, if its mist is lighter, this spray. Three files
+clash, each by both adding: `World.csproj`, `KeptLand.cs` (not touched here, from the stack), `WorldSound.cs` (both give the roar a place).
