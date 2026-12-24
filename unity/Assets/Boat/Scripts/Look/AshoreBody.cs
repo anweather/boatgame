@@ -61,6 +61,23 @@ public sealed class AshoreBody
     public Frame frame = Frame.Still;
     public readonly Ring[] rings = new Ring[MostRings];
 
+    static readonly Vector2[][] Rounds = Rounded(24);
+
+    static Vector2[][] Rounded(int most)
+    {
+        var all = new Vector2[most + 1][];
+        for (int sides = 1; sides <= most; sides++)
+        {
+            all[sides] = new Vector2[sides];
+            for (int s = 0; s < sides; s++)
+            {
+                float a = (s + 0.5f) * Mathf.PI * 2f / sides;
+                all[sides][s] = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            }
+        }
+        return all;
+    }
+
     public int Tris => indices / 3;
 
     public void Clear()
@@ -69,8 +86,11 @@ public sealed class AshoreBody
         frame = Frame.Still;
     }
 
+    float unscaled = 1f;
+
     void Room(int more, int moreTris)
     {
+        unscaled = 1f / frame.x.magnitude;
         if (corners + more > verts.Length)
         {
             int size = Mathf.Max(verts.Length * 2, corners + more);
@@ -84,7 +104,7 @@ public sealed class AshoreBody
     int Corner(Vector3 p, Vector3 n, Color c)
     {
         verts[corners] = frame.Put(p);
-        normals[corners] = frame.Way(n).normalized;
+        normals[corners] = frame.Way(n) * unscaled;
         colours[corners] = c;
         return corners++;
     }
@@ -109,10 +129,12 @@ public sealed class AshoreBody
             along = along.sqrMagnitude > 1e-12f ? along.normalized : Vector3.forward;
             var right = (r.side != default ? r.side - along * Vector3.Dot(along, r.side) : Mathf.Abs(along.x) > 0.97f ? Vector3.forward - along * along.z : Vector3.right - along * along.x).normalized;
             var up = Vector3.Cross(along, right);
+            var round = Rounds[sides];
+            float flat = 1f / Mathf.Max(r.wide, 1e-3f), steep = 1f / Mathf.Max(r.high, 1e-3f);
             for (int s = 0; s < sides; s++)
             {
-                float a = (s + 0.5f) * Mathf.PI * 2f / sides, x = Mathf.Cos(a), y = Mathf.Sin(a);
-                var n = (right * (x / Mathf.Max(r.wide, 1e-3f)) + up * (y / Mathf.Max(r.high, 1e-3f))).normalized;
+                float x = round[s].x, y = round[s].y, nx = x * flat, ny = y * steep, whole = 1f / Mathf.Sqrt(nx * nx + ny * ny);
+                var n = right * (nx * whole) + up * (ny * whole);
                 Corner(r.at + right * (x * r.wide) + up * (y * r.high), n, Color.Lerp(r.belly, r.back, Mathf.Clamp01((r.side != default ? Vector3.Dot(n, up) : n.y) * 1.5f + 0.42f)));
             }
         }
