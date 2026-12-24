@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the walls, roofs and ground round the ears are made of, for the places heard behind -ears: how much of a sound each swallows and gives back, how dull what comes back is, and how much gets through it (thatch and mats swallow, stone rings, a stone wall lets nearly nothing by), and a stuff guessed from the name of a thing a ray has hit.
+// What the walls, roofs and ground round the ears are made of, for the places heard behind -ears: how much of a sound each swallows and gives back, how dull what comes back is, and how much gets through it (thatch and mats swallow, stone rings, a stone hall, with its windows and doors, eight to ten decibels less), and a stuff guessed from the name of a thing a ray has hit.
 public enum Stuff { None, Thatch, Cloth, Wood, Stone, Earth, Sand, Leaves, Water }
 
 public static class Stuffs
@@ -9,8 +9,8 @@ public static class Stuffs
 
     static readonly float[] swallows = { 1f, 0.62f, 0.5f, 0.28f, 0.1f, 0.45f, 0.55f, 0.7f, 0.03f };
     static readonly float[] backHz = { 1000f, 1300f, 1800f, 4200f, 7000f, 1500f, 1200f, 1600f, 7000f };
-    static readonly float[] throughDb = { 0f, -7f, -4f, -14f, -38f, -34f, -40f, -4f, -40f };
-    static readonly float[] throughHz = { 16000f, 950f, 2200f, 420f, 180f, 200f, 200f, 4500f, 300f };
+    static readonly float[] throughDb = { 0f, -3f, -3f, -12f, -5.3f, -34f, -40f, -4f, -40f };
+    static readonly float[] throughHz = { 16000f, 950f, 2200f, 420f, 1100f, 200f, 200f, 4500f, 300f };
 
     static readonly (string part, Stuff stuff)[] named =
     {

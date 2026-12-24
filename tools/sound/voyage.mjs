@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The voyage by ear: twenty minutes of the game's own sound at fourteen places rendered with no Unity (core/SoundRender, soundrender voyage), as it plays today, with the chosen recipes (-sound-2 -sound-3) and with -ears; what is noticed first at each place beside what should be (tools/sound/voyage.py), what comes round again (tools/sound/repeats.py), and with page the short scenes and hear.json of docs/design/studies/the-voyage-by-ear. The town's clips are read from the branch that has them until they are here. ffmpeg, and Python with numpy.
+// The voyage heard as one: twenty minutes of the game's own sound at fifteen places rendered with no Unity (core/SoundRender, soundrender voyage), as it plays today, with the chosen recipes (-sound-2 -sound-3) and with -ears, all its parts together (OneSound); what is noticed first at each place beside what should be (docs/design/studies/all-by-ear/first-heard.json), and with "page" ten of them cut for the user, now and new, equally loud.
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -112,7 +112,7 @@ function loudness(file, from = 0, seconds = long) {
 
 function same(way, scene, to) {
   const by = -23 - loudness(path.join(out, way, `${scene.id}.wav`), scene.from);
-  cut(way, scene, to, `volume=${by.toFixed(2)}dB,alimiter=limit=0.9:level=disabled,`);
+  cut(way, scene, to, `aresample=44100,volume=${by.toFixed(2)}dB,alimiter=limit=0.75:level=disabled,`);
 }
 
 const asked = [
