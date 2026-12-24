@@ -25,6 +25,10 @@ export class Evening {
     return this.set < 0 ? this.set : this.set + now - this.from;
   }
 
+  passes(more) {
+    if (this.set >= 0) this.set += more;
+  }
+
   hour(now) {
     return hourIn(this.sets, this.gone(now));
   }

@@ -89,6 +89,32 @@ test('the squall takes the mast of whoever keeps the sail, spares whoever let it
   assert.ok(was - far() > 8, `twenty seconds at the oars brought her ${(was - far()).toFixed(1)} m nearer`);
 });
 
+test('a small gust comes first, shoves her and breaks nothing; before the squall strikes the wind drops', { skip }, async () => {
+  const { Aboard$ } = await import(join(build, 'squall-tested.js')), { told: t, home } = crossing, [hx, hz] = home.dockHead;
+  for (const k of [250, 244]) {
+    const a = Aboard$.make(Float32Array.from(t)), she = a.she, l = Math.hypot(t[10] - hx, t[11] - hz), breeze = she.weather.windStrength, blows = { patch: 0, lull: 9 };
+    a.Squalls(hx, hz);
+    a.Stands(0, true, 0.6, -1.4, true);
+    a.Holds(true);
+    she.Put(hx + ((t[10] - hx) * k) / l, hz + ((t[11] - hz) * k) / l, t[12]);
+    let first = 0;
+    for (let i = 0; i < 150 * 20; i++) {
+      a.Pass(0.05, i * 0.05);
+      a.squall.Say(she);
+      const s = a.squall.said;
+      if (s[0] && s[1] < -99) {
+        first ||= s[13];
+        blows.patch = Math.max(blows.patch, she.weather.windStrength / breeze);
+        assert.equal(s[12], 0);
+        assert.equal(she.boat.step.MastBroken, false, 'the small gust took the mast');
+      } else if (s[0] && s[1] < 0) blows.lull = Math.min(blows.lull, she.weather.windStrength / breeze);
+      else if (s[0]) break;
+    }
+    assert.ok(first < -4, `it was told ${first} s before it came`);
+    assert.ok(blows.patch > 1.6 && blows.lull < 0.35, JSON.stringify(blows));
+  }
+});
+
 test('a page that follows loses her mast by the word of the one that sails her', { skip }, async () => {
   const { Aboard$ } = await import(join(build, 'squall-tested.js')), make = () => Aboard$.make(Float32Array.from(crossing.told)), sails = make(), follows = make();
   sails.she.boat.step.BreakMast();

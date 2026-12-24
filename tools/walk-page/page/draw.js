@@ -20,6 +20,12 @@ const PhoneMost = [245e3, 92], PaintsIn = 0.7;
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
+function dimmed(h, by) {
+  if (!(by < 1)) return h;
+  for (const k of ['sunLight', 'mean', 'rise', 'bend', 'high', 'low', 'glow']) if (h[k]?.map) h[k] = h[k].map((v, i) => (i < 3 ? v * (k === 'sunLight' ? by * by : by) : v));
+  return h;
+}
+
 export class Drawn {
   constructor(canvas, small, beside = null) {
     const gl = (this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }));
@@ -605,7 +611,7 @@ export class Drawn {
   }
 
   frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0] }) {
-    const gl = this.gl, town = this.town, f = town.facts, h = hourAt(f.hours, t), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
+    const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
     this.open = !!own.eye && (fete > 0.3 || looksUp(shared));

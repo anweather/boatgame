@@ -327,6 +327,11 @@
     <Compile Include="$(Game)Play/HurryDangers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/PassingTime.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/SitWords.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/SitAsked.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/SitTogether.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Voyage.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/SittingAsks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/RestingPlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ViewClear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FramePhases.cs" Link="Game/%(Filename)%(Extension)" />

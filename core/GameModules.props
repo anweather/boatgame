@@ -1419,11 +1419,16 @@
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitAsked.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitTogether.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/SitWords.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/SittingAsks.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/StormArrivalLog.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ThirdPerson.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/TownStride.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/TrailedLinePlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />

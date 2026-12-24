@@ -1,6 +1,6 @@
 // Makes the walking page with the crossing in it: what is on pages/walk, the page's own files from tools/walk-page, the rules turned from the game's C# (Rules/, the core's raft and sea), the crossing and the raft told by .NET (Told/), laid whole in out/. Usage: node tools/walk-sail/make.mjs [--rules (the rules alone)] [--files (the page's own files alone)] [--towns (the towns from tools/walk-page/out, made here, in place of those on pages/walk)]
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root, turner } from '../walk-code/make.mjs';
@@ -24,10 +24,24 @@ export const begins = (to) => rules(to, ['Beach', 'Greeter', '--small'], 'Begins
 
 function files() {
   mkdirSync(out, { recursive: true });
-  for (const f of readdirSync(walk)) if (/\.(js|css|html)$/.test(f)) cpSync(join(walk, f), join(out, f));
+  for (const f of readdirSync(walk)) if (/\.(js|css|html)$|^sound-.*\.json$/.test(f)) cpSync(join(walk, f), join(out, f));
   for (const f of readdirSync(join(here, 'page'))) if (!f.endsWith('.css')) cpSync(join(here, 'page', f), join(out, f));
   writeFileSync(join(out, 'page.css'), readFileSync(join(walk, 'page.css'), 'utf8') + readFileSync(join(here, 'page/sail.css'), 'utf8') + readFileSync(join(here, 'page/morning.css'), 'utf8'));
   for (const f of readdirSync(kept)) cpSync(join(kept, f), join(out, f), { recursive: true });
+}
+
+export function cuts(folder, most = 960000) {
+  const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((f) => /(^|\/)(later-)?0\.json$/.test(f)).map((f) => f.slice(0, -'0.json'.length));
+  for (const stem of all) {
+    const files = [];
+    while (existsSync(join(folder, `${stem}${files.length}.json`))) files.push(join(folder, `${stem}${files.length}.json`));
+    if (files.every((f) => statSync(f).size <= most)) continue;
+    const text = files.map((f) => JSON.parse(readFileSync(f, 'utf8'))).join(''), room = Math.floor((most - 2) / 4) * 4;
+    if (Math.ceil(text.length / room) !== files.length) throw new Error(`${stem} needs another piece, and places.json does not know of it`);
+    files.forEach((f, i) => writeFileSync(f, JSON.stringify(text.slice(i * room, (i + 1) * room))));
+  }
+  const over = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.json') && statSync(join(folder, f)).size > most);
+  if (over.length) throw new Error(`over ${most} bytes: ${over.join(', ')}`);
 }
 
 function places() {
@@ -50,6 +64,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     places();
   }
   files();
+  cuts(out);
   if (all || only.includes('--rules')) {
     const text = join(build, 'sails.js'), answer = rules(text);
     cpSync(text, join(out, 'sails.js'));

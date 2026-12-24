@@ -9,13 +9,13 @@ const said_ = location.hash, was = said_.includes('was'), watches = said_.includ
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5];
 const Line = 'It takes everybody\u2019s first mast.';
 
-const parts = said_.startsWith('#home') ? null : fetch('begins.json').catch(() => ({ ok: false }));
+const fetches = () => fetch('begins.json').then((r) => (r.ok ? r.json() : null)).catch(() => null), parts = said_.startsWith('#home') ? null : fetches();
 
 export class Morning {
   static async of(voyage, first) {
     if (first.key !== 'the-cay' || said_.includes('crossing')) return null;
-    const r = await (parts ?? fetch('begins.json'));
-    return r.ok ? new Morning(voyage, first, await r.json()) : null;
+    const told = (await parts) ?? (await fetches());
+    return told ? new Morning(voyage, first, told) : null;
   }
 
   constructor(voyage, cay, told) {
@@ -266,6 +266,7 @@ export class Morning {
 
   stood_() {
     this.whole = true;
+    this.voyage.page.been();
     this.ring.gaps([]);
     this.ring.on(null);
   }
@@ -390,7 +391,12 @@ export class Morning {
 
   squall(dt) {
     const { voyage, raft, watched } = this, { water, trip: s, row, pose } = voyage, broken = s?.[12] > 0.5;
-    if (s && s[0]) {
+    this.here().drawn.dims = s?.[0] ? this.light_(s[1]) : 1;
+    if (s?.[0] && s[1] < -99) {
+      water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], s[5]], way: [s[6], s[7], s[8], s[9]] } : null;
+      watched.did('patch');
+      this.creaks(s[13] > 0 && s[13] < 3 ? Math.max(0.4, s[11]) : s[11], s[1], dt);
+    } else if (s && s[0]) {
       water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], s[5]], way: [s[6], s[7], s[8], s[9]] } : null;
       watched.did('band');
       this.creaks(s[11], s[1], dt);
@@ -416,6 +422,23 @@ export class Morning {
     raft.fallen = -this.leans * 1.22 * this.broke * this.broke;
     const at = this.body.at;
     if (this.met && this.afoot && this.done && Math.hypot(at[0] - pose.at[0], at[2] - pose.at[2]) > 9) voyage.worker.postMessage({ mends: true });
+  }
+
+  light_(since) {
+    return 1 - 0.6 * soft((since + 8) / 5) * (1 - soft((since - 6) / 14));
+  }
+
+  blown(x, z) {
+    const s = this.voyage.trip, since = s?.[0] ? s[1] : -1000;
+    if (since < -7 || since > 0.6) return null;
+    const turned = Math.PI * soft((since + 7) / 4) * (1 - soft(since / 0.6)), hard = Math.max(4, Math.hypot(x, z)) / (Math.hypot(x, z) || 1), c = Math.cos(turned) * hard, d = Math.sin(turned) * hard;
+    return [x * c + z * d, 0, z * c - x * d];
+  }
+
+  ends() {
+    document.body.classList.remove('morning');
+    this.ring.over.remove();
+    document.getElementById('strip')?.remove();
   }
 
   dock(dt) {

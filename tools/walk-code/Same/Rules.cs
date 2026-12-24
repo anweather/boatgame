@@ -183,6 +183,7 @@ public static class Rules
         all.AddRange(Placed());
         all.AddRange(MadeWay());
         all.AddRange(Lived());
+        SittingRun.Go(all);
         return all;
     }
 }

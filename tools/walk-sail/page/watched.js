@@ -1,6 +1,6 @@
 // For whoever watches somebody play (#watched): when each thing was first done and where they stood still for more than twenty seconds, on the player's own screen at the end and nowhere else; nothing is sent.
 const Still = 20, Moves = 0.6;
-export const Firsts = { up: 'Got up', near: 'Came to a log', closed: 'Closed a hand on it', carried: 'Carried it', early: 'Tried the mast too early', log: 'First log in', logs: 'Both logs in', mast: 'Mast stood', aboard: 'On the raft', oar: 'Took the oar', off: 'Left the beach', band: 'The dark water came', broke: 'The mast broke', sea: 'Fell in the sea', rowed: 'Rowed', dock: 'Ashore at the dock', met: 'Raised a hand back' };
+export const Firsts = { up: 'Got up', near: 'Came to a log', closed: 'Closed a hand on it', carried: 'Carried it', early: 'Tried the mast too early', log: 'First log in', logs: 'Both logs in', mast: 'Mast stood', aboard: 'On the raft', oar: 'Took the oar', off: 'Left the beach', patch: 'The small gust came', band: 'The dark water came', broke: 'The mast broke', sea: 'Fell in the sea', rowed: 'Rowed', dock: 'Ashore at the dock', met: 'Raised a hand back' };
 
 export class Watched {
   constructor() {
