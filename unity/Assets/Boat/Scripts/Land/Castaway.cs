@@ -327,8 +327,8 @@ public class Castaway : MonoBehaviour
             Hold.Worked(done, all);
         }
         bool ground = islands != null && islands.SolidAt(under) && Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f);
-        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Ready, islands != null && islands.CannotBeMadeAt(under));
-        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Ready ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
+        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Standing, islands != null && islands.CannotBeMadeAt(under));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Standing ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
         return holds;
     }
 

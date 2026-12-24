@@ -36,9 +36,9 @@ public sealed class BrokenSkin
     public static List<(int x, int y, int z)> Chunks(BrokenCliffs of, float cell)
     {
         float size = Size(cell);
-        var spans = new SortedDictionary<(int x, int z), (float lo, float hi)>();
+        var spans = new Dictionary<(int x, int z), (float lo, float hi)>();
         int q = of.n - 1;
-        var low = LowestBeside(of);
+        var low = of.LowestBeside;
         for (int k = 0; k < q * q; k++)
         {
             if (!of.hole[k]) continue;
@@ -54,14 +54,16 @@ public sealed class BrokenSkin
                 for (int x = x0; x <= x1; x++) spans[(x, z)] = spans.TryGetValue((x, z), out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
         }
         var all = new List<(int, int, int)>();
-        foreach (var s in spans)
-            for (int y = Mathf.FloorToInt((s.Value.lo - BrokenCliffs.CutsTo) / size); y <= Mathf.FloorToInt((s.Value.hi + cell) / size); y++) all.Add((s.Key.x, y, s.Key.z));
+        var columns = new List<(int x, int z)>(spans.Keys);
+        columns.Sort();
+        foreach (var at in columns)
+            for (int y = Mathf.FloorToInt((spans[at].lo - BrokenCliffs.CutsTo) / size); y <= Mathf.FloorToInt((spans[at].hi + cell) / size); y++) all.Add((at.x, y, at.z));
         return all;
     }
 
     const float Undercut = BrokenCliffs.CutsTo + BrokenCliffs.Gully + 2f;
 
-    static float[] LowestBeside(BrokenCliffs of)
+    public static float[] LowestBeside(BrokenCliffs of)
     {
         int n = of.n, around = Mathf.CeilToInt(Undercut / of.step) + 1;
         float[] along = new float[n * n], low = new float[n * n];

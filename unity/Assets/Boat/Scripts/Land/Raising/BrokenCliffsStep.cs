@@ -57,7 +57,22 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoadMethod]
 #endif
-    static void Known() => Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
+    static void Known()
+    {
+        Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
+        RockKept.Folder = On ? CacheFolder() : null;
+        WorkKept.CodeFrom(On ? () => WorkKept.CodeOf(CommandLine.Given, WallSets.PrintOf(Folder), typeof(RaisingStep).Assembly, IslandPlan.VillageWorks?.Method.Module.Assembly, HomePlanted.RoostsOf?.Method.Module.Assembly) : null);
+    }
+
+    static string CacheFolder()
+    {
+        if (CommandLine.Has(CacheOff)) return null;
+        var beside = System.IO.Path.GetDirectoryName(Application.dataPath);
+        if (Application.isEditor) return System.IO.Path.Combine(beside, "Builds", "island-cache", "rock");
+        return System.IO.Path.Combine(Application.platform == RuntimePlatform.OSXPlayer ? System.IO.Path.Combine(Application.temporaryCachePath, "IslandCache") : System.IO.Path.Combine(beside, "IslandCache"), "rock");
+    }
+
+    const string CacheOff = "-no-island-cache";
 
     public override void Begin(Islands islands)
     {

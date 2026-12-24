@@ -160,6 +160,31 @@ public sealed class CliffHold
         settled = true;
     }
 
+    public void Tell(RockWorked into)
+    {
+        var tiles = new List<(int x, int y, int z)>(fell.Keys);
+        tiles.RemoveAll(t => fell[t] == None);
+        tiles.Sort();
+        into.fellAt = new int[tiles.Count * 3];
+        into.fell = new uint[tiles.Count * Side * Side];
+        for (int k = 0; k < tiles.Count; k++)
+        {
+            (into.fellAt[3 * k], into.fellAt[3 * k + 1], into.fellAt[3 * k + 2]) = tiles[k];
+            fell[tiles[k]].CopyTo(into.fell, k * Side * Side);
+        }
+    }
+
+    public void Settled(RockWorked from)
+    {
+        for (int k = 0; 3 * k < from.fellAt.Length; k++)
+        {
+            var tile = new uint[Side * Side];
+            System.Array.Copy(from.fell, k * Side * Side, tile, 0, tile.Length);
+            fell[(from.fellAt[3 * k], from.fellAt[3 * k + 1], from.fellAt[3 * k + 2])] = tile;
+        }
+        settled = true;
+    }
+
     static bool Beside(HashSet<(int, int, int)> moved, (int x, int y, int z) t)
     {
         for (int k = 0; k < 27; k++)

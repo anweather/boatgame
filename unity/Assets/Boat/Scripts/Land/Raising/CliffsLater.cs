@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-// An island's broken cliffs at 2 m, drawn within some hundred metres and what is solid everywhere (#1708): not made with the island, which stands and is seen from afar in its 4 m rock first, but on the workers once it is raised (Begin), and taken up a chunk at a time in the order they are listed (Take). Stopped, what is not begun is never made.
+// An island's broken cliffs at 2 m, drawn within some hundred metres and what is solid everywhere (#1708): not made with the island, which stands and is seen from afar in its 4 m rock first, but on the workers once it is raised (Begin), and taken up a chunk at a time in the order they are listed (Take). Stopped, what is not begun is never made. Afterwards is done last (the rock kept in its file, RockKept).
 public sealed class CliffsLater
 {
     readonly IslandPlan plan;
@@ -24,7 +24,16 @@ public sealed class CliffsLater
 
     public Task Begin()
     {
-        lock (gate) return making ??= LowWork.Run(() => LowWork.For(0, keys.Count, Make));
+        lock (gate) return making ??= LowWork.Run(All);
+    }
+
+    public System.Action Afterwards { private get; set; }
+
+    void All()
+    {
+        LowWork.For(0, keys.Count, Make);
+        Afterwards?.Invoke();
+        Afterwards = null;
     }
 
     void Make(int k)

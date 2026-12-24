@@ -116,6 +116,8 @@ public sealed class HomePlanted
         if (RoostsOf != null)
             foreach (var r in RoostsOf(plan)) roosts.Add(r - plan.centre);
         m = Mathf.CeilToInt(plan.half * 2f / Coarse) + 1;
+        string print = PrintOfShares();
+        if (WorkKept.Read(print, r => (shares, ashore, stream) = (r.Take<HomeShares>(), r.Take<float>(), r.Take<float>())) && stream?.Length == m * m) return;
         shares = new HomeShares[m * m];
         ashore = new float[m * m];
         stream = new float[m * m];
@@ -123,6 +125,22 @@ public sealed class HomePlanted
         {
             for (int i = 0; i < m; i++) shares[j * m + i] = SharesAt(new Vector2(-plan.half + i * Coarse, -plan.half + j * Coarse), out ashore[j * m + i], out stream[j * m + i]);
         });
+        WorkKept.Write(print, w =>
+        {
+            w.Put(shares);
+            w.Put(ashore);
+            w.Put(stream);
+        });
+    }
+
+    string PrintOfShares()
+    {
+        if (!WorkKept.On) return null;
+        var print = WorkKept.Print("home's shares", plan);
+        print.Add(planted.lines.ToArray());
+        print.Add(new[] { walk.top, walk.village, groveAt, oldTree ?? Vector2.zero, planted.weatherFrom });
+        print.Add(walk.bends.ToArray());
+        return print.Said();
     }
 
     public static System.Func<IslandPlan, List<Vector2>> RoostsOf;
@@ -134,10 +152,10 @@ public sealed class HomePlanted
         var s = new HomeShares();
         streamAt = 999f;
         ashoreAt = -999f;
-        float h = Height(p);
-        if (h < -1.5f) return s;
         var world = plan.centre + p;
-        plan.Shape(world, out _, out _, out ashoreAt);
+        float h = plan.Shape(world, out _, out _, out float ashore);
+        if (h < -1.5f) return s;
+        ashoreAt = ashore;
         streamAt = plan.Grown.StreamDistance(world);
         const float broad = 14f;
         var down = new Vector2(Height(p - new Vector2(broad, 0f)) - Height(p + new Vector2(broad, 0f)), Height(p - new Vector2(0f, broad)) - Height(p + new Vector2(0f, broad))) / (2f * broad);

@@ -43,6 +43,16 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   what to spare; `../MadeIslands/CliffsAnswered` answers). `IslandPlan.Standing(xz)` is the top as broken, `Height` the height map's.
   Asked through `IBrokenRock` (`IslandCliffs`, `DoorCliffs`) and `RockChunks` (`CliffChunks`, `DoorChunks`), so both rocks stream alike; `RockFade`
   is the half second of dots a change of fineness takes. `CliffHold` leaves out what has no hold.
+- **The rock quickly** (#1708): what `BrokenCliffs` does before the island stands is counted, so keep it so. How deep a place lies is worked out a
+  block of 32 m at a time (`MakeBlock`, `FathomBrick`: bricks of 3 by 3 by 3 points, each asking only the faces that can be nearest; a block is made
+  once whoever asks, `Kept`), all of them first and side by side (`FathomAll`); a `Seen` keeps the column last asked (`Column`), so ask down a column,
+  not across. Only the 4 m rock is made with the island; the 2 m rock and all solids come after it stands (`../Land/Raising/CliffsLater`).
+- **Long sums kept in files** (#1708): `WorkKept` (what a file is of: the game's code, the switches that shape a world, the world's options, what the
+  sum was given) over `RockKept` (reading and writing them, 200 MB at most): the broken rock, the grown home's ground, palms and shares
+  (`HomePlanted`), an island's planting (`IslandPlanting.Kept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
+  written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
+  that is not code: add it to its print. Numbers and proof: `dotnet run --project core/Islands -c Release -- start-cost home kept <folder>`,
+  `core/Tests.Integration.Islands/StartsQuicklyTests` (every stone where it was; memory, blocks and time within a tenth).
 - **No stone in the air** (#1660): `RockHold` (which cubes of a box are held: rock all the way down, or the heart of the mass; what juts out is
   followed from its tip and breaks where the section can no longer carry it), `CliffHold` (that asked of an island a tile at a time, one a fineness,
   2 m first, then 1 m, then 0.5 m; `BrokenCliffs.Hold(cell)`), `StoneRest` (a loose stone tipped to rest on three places, for the Door's file),
