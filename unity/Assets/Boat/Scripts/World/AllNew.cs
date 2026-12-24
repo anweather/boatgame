@@ -41,6 +41,7 @@ public static class AllNew
         new("hand-shown", "a log is carried where one sees it and goes in from two steps farther, and the raft's empty places stay marked"),
         new("helm-shown", "the steering oar's mark shows how far over it lies, and the oars are shown when the mast is gone"),
         new("sail-tucked", "the raft's sail tucked up at the middle of its foot, so that one sees ahead under it"),
+        new("first-day-waits", "the first day waits past noon until the raft is under way"),
         new("first-squall-warns", "the first squall told by a small gust before it, the light, the hanging sail and a ribbon on the mast"),
         new("oars-where-to", "a gamepad's left stick says where to row, and the hands do the rest"),
         new("trade", "the ask board, the stall and the coins"),

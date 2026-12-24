@@ -42,5 +42,19 @@ public sealed class CrewToCome
         return false;
     }
 
+    readonly Dictionary<string, Vector3> seen = new();
+
+    public void Saw(string who, Vector3 at) => seen[who] = at;
+
+    public bool ComesToTheHost(string who, Vector3 at, bool aboardNothing, Vector3 host)
+    {
+        if (aboardNothing) return true;
+        return !StillNear(at, host) && !(seen.TryGetValue(who, out var was) && StillNear(at, was));
+    }
+
+    public const float LandWaitedFor = 60f;
+
+    public static bool WaitsForTheLand(bool solidHere, float landHigh, float waited) => !solidHere && landHigh > 0f && waited < LandWaitedFor;
+
     public static bool StillNear(Vector3 place, Vector3 host) => (new Vector2(place.x, place.z) - new Vector2(host.x, host.z)).magnitude <= Near;
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public enum HollowKind { Rock, Flow, Rubble, Plaster, Wood, Cloth, Rope, Metal, Clay, Glow, Leaf, Flesh, Water, Straw, Paving, Day }
 
-public readonly partial struct HollowLook
+public readonly struct HollowLook
 {
     public readonly string name;
     public readonly float r, g, b, smooth, glows;

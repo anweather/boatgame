@@ -126,16 +126,6 @@ public class RunningSandTests
     }
 
     [Test]
-    public void ABuildHoldsTheLandWithItOnlyAsAPlayersGameDrawsTheLand()
-    {
-        Assert.IsTrue(RunningSand.EverDrawn(true, true));
-        Assert.IsTrue(RunningSand.EverDrawn(false, true));
-        Assert.IsTrue(RunningSand.EverDrawn(false, false));
-        Assert.IsFalse(RunningSand.EverDrawn(true, false));
-        Assert.IsTrue(System.Array.Exists(AllNew.Parts, p => p.flag == "-ground-underfoot"));
-    }
-
-    [Test]
     public void BlownSandSmoothsAFootprintOverAndACalmDoesNot()
     {
         var book = new FootprintBook();

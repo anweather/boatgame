@@ -107,7 +107,8 @@ bool KitInRoom(int i, float3 p, half3 n)
     float4 at = _KitRoomAt[i];
     float4 size = _KitRoomSize[i];
     float3 d = p - at.xyz;
-    if (d.y < -0.4 || d.y > size.y) return false;
+    float round = size.x + abs(size.z) + 2.0 * KitRoomBand;
+    [branch] if (d.y < -0.4 || d.y > size.y || dot(d.xz, d.xz) > round * round) return false;
     float across = d.x * at.w + d.z * size.w;
     float along = d.z * at.w - d.x * size.w;
     float past = size.z < 0.0 ? length(d.xz) - size.x : max(abs(across) - size.x, abs(along) - size.z);

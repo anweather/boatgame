@@ -41,21 +41,29 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/first-three-hours/` | The first three hours of world 1 in forty pictures, as a pair meets them (#1709): the hours, what is broken, dull or gives it away, three strangers' words, the mends, and the first day that waits |
 | `design/studies/a-mountain-above-the-clouds/` | The mountain the city on the peak stands on (brief 312): what our world does with 2,600 m and the mends, from the sea, the way up in stages, the lift as a true machine, what the top sees |
 | `design/studies/clouds-before-land/` | Clouds pass in front of land in the game itself (brief 346): how, what it costs, that nothing is paid without a mountain, how others hide the edges, and what a builder with Unity must look at |
+| `design/studies/hollow-way-in/` | The way in to the city in the cave, made whole on a page of its own: the dive, the squeeze, the black hall, the fork of three, the ledge; how real caves go, with sources (brief 314) |
+| `design/studies/hollow-ways-in-the-game/` | The way in and the black river standing round the city in the cave, by the game's own shaders beside their pages: what is lost and won, what they cost, how they were gone through: `-hollow-ways` (brief 372) |
 | `design/studies/the-dark-by-ear/` | The way into the cave city by ear alone: its score minute by minute, the signs one can learn, what the rock must be for a step to come back, and a page to listen to (brief 320) |
+| `design/studies/black-river/` | The other way in to the city in the cave, on one's own raft: a cove that drinks the sea, the low roof, the fork with the fall, the race, the dark, the town behind its pillar; its own page (brief 333) |
+| `design/studies/reef-people/` | The people of the city under the sea: four ideas, ten of them dressed, the skin that speaks, their moves and their hum, and how to put them in a place (brief 317) |
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
 | `design/studies/home-from-afar/` | Home and the other islands from the sea, near shape and far shape from the same eye (#1709): a number for the same island, before and after in three lights, the hand-over, what is left |
 | `design/studies/homes-fall-and-palms/` | Home's waterfall over its ledges, its pool and stream, the palms and the thin plants (#1709): before and after in four lights, what it costs by count, what strangers said |
 | `design/studies/leaves-at-home/` | Every plant of home cut from sheets of leaves with a drawn edge (#1709): before and after in four lights, what it costs by count, what strangers said |
+| `design/studies/hollow-in-the-game/` | The city in the cave by the game's own code and shaders beside its web page: what is lost and won, what it costs, what the game has none of: `-hollow` |
 | `design/studies/dark-places/` | A cave, a home and the ship's hold as dark as they are, a torch's shadow, and the hollow with its lamps and beam: `-dark-places` |
 | `design/studies/373-the-chair-in-the-game/` | The chair in the Light in the game (`-the-chair`): one command for a builder with Unity, what to look at, its moments beside the page's |
 | `design/studies/389-hold-the-rope-in-the-game/` | Hold the rope in the game (`-hold-the-rope`): one command for a builder with Unity, what to look at, its moments beside the page's |
+| `design/studies/390-the-third-note-in-the-game/` | Humming with the people under the sea in the game (`-the-third-note`): one command for a builder with Unity, what to listen for, the three ways to hum, its moments beside the page's |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
+| `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`) |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
+| `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
 | `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |
@@ -85,6 +93,9 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 |---|---|
 | `play/README.md` | How a playtest is written up |
 | `play/2026-*.md` | Each playtest, by its date |
+| `play/before-you-press-release.md` | For the user, half a page: what to answer before the next release, and the steps only the user does |
+| `play/terms.txt` | The lines the players agree to; the build puts them beside the game |
+| `play/the-papers.md`, `the-papers-quoted.md` | What others' rights ask of a version handed out: settled, for the user to decide, and the sentences it stands on |
 
 ## Not in git
 

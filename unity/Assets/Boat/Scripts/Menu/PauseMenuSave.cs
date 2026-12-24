@@ -12,22 +12,11 @@ public partial class PauseMenu
 
     public void SaveNow()
     {
-        if (friendsWorld || Crew)
+        string refused = InPlay.Refused;
+        if (refused != null)
         {
-            Say(FriendsWorldNotSaved);
-            Debug.Log("SAVE not written: the world came from a friend's game");
-            return;
-        }
-        if (loading)
-        {
-            Say(StillLoading);
-            Debug.Log("SAVE not written: a load is under way");
-            return;
-        }
-        if (!SavesHere)
-        {
-            Say(NotSavedHere);
-            Debug.Log("SAVE not written: a test scene");
+            Say(refused);
+            Debug.Log("SAVE not written. " + refused);
             return;
         }
         try
@@ -50,6 +39,17 @@ public partial class PauseMenu
         }
     }
 
+    System.DateTime? newestSave;
+    bool newestKnown;
+
+    string Dated()
+    {
+        if (!newestKnown) newestSave = KeptSaves.Newest(Store, SaveName);
+        newestKnown = true;
+        newestSave = KeptSaves.After(newestSave, GameClock.WallNow);
+        return newestSave.Value.ToString("s", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     SaveGame Gathered(string asks, string chart)
     {
         using var cost = Cost.Of("PauseMenu.Gathered");
@@ -59,7 +59,7 @@ public partial class PauseMenu
         var raft = Raft();
         var save = new SaveGame
         {
-            game = Application.version, when = GameClock.WallNow.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
+            game = Application.version, when = Dated(), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, firstDayWaits = sky != null && FirstDayWaits.Waiting(Sky.FirstDayWaiting, sky.HourShift), pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
             raftThere = raft != null && !raft.Stowed,
             castaway = cast != null ? cast.Save() : null,
             chart = chart,

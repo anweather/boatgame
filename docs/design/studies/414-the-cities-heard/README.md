@@ -3,11 +3,11 @@
 Brief 414. The user walked the web pages of three cities on 24 December and wants them in the game; there they were silent. **No Unity has played any of this and nobody has heard it.** It compiles as Unity
 compiles it, and is held by numbers made from the game's own rules (`node tools/sound/in-play/hear.mjs`).
 
-Nothing here has a switch of its own: a city is heard when it stands and `-town-sound` is on, which it is for everybody. Without the city nothing is read, made or asked.
+Nothing here has a switch of its own: a city is heard when it stands and `-town-sound` is on, which it is for everybody (`-ears` too). Without the city nothing is read, made or asked.
 
 ## The city above the clouds
 
-Start: `-town peak-hanging -town-start -new-game -aboard`. Stand with shut eyes, headphones on.
+Start: `-city-above-the-clouds -new-game -aboard` (or `-town peak-hanging -town-start`). Stand with shut eyes, headphones on.
 
 | Where (the town's own metres) | Hour | One must hear | What is wrong if not |
 |---|---|---|---|

@@ -279,7 +279,7 @@ def one(job):
     path = os.path.join(out, name + '.mp3')
     if plan['make'] in MADE:
         x = MADE[plan['make']](plan, raw, rng)
-        x = soft(x / rms(x) * 0.1)
+        x = soft(x / rms(x) * plan.get('rms', 0.1))
         a, b = int(BEFORE * RATE), int(AFTER * RATE)
         mp3(path, np.concatenate([x[-a:], x, x[:b]]), plan.get('kbps', 64))
         return name, {'file': name + '.mp3', 'loop': [BEFORE, len(x) / RATE]}

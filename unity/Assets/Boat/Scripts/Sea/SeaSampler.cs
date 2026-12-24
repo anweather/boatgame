@@ -131,6 +131,7 @@ public static class SeaSampler
 
     public static (float height, Vector3 velocity) One(Sea sea, Vector3 place)
     {
+        if (CavesHere.Water(place, out float inside, out var carries)) return (inside, carries);
         Room(1);
         var waves = sea.Waves;
         waves.Pack(a, b, new Vector2(place.x, place.z));
@@ -188,8 +189,11 @@ public static class SeaSampler
             velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world);
         }
         currents.AddFlow(places, n, velocity);
-        if (SeaHeightSources.Count == 0) return;
-        using var cost = Cost.Of("SeaHeightSources.Sampled");
-        SeaHeightSources.AddTo(places, n, world, height, velocity);
+        if (SeaHeightSources.Count > 0)
+        {
+            using var cost = Cost.Of("SeaHeightSources.Sampled");
+            SeaHeightSources.AddTo(places, n, world, height, velocity);
+        }
+        CavesHere.Over(places, n, height, velocity);
     }
 }

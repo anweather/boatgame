@@ -61,6 +61,14 @@ public class LaidLightTests
     }
 
     [Test]
+    public void AThousandFarLampsBehindAWallLightNothing()
+    {
+        var place = Tunnel(12f, true).Place();
+        place.lamps = Enumerable.Range(0, 1000).Select(i => Lamp(new Vector3(-150f - i % 10, 1f + i / 100, i % 97), 3)).ToArray();
+        Assert.AreEqual(0f, LaidLight.Bright(new LaidLight(place).Of(new[] { new Vector3(2f, 1.5f, 6f) })[0].Lamps));
+    }
+
+    [Test]
     public void ASealedRoomSeesNoSkyAtAll()
     {
         var laid = new LaidLight(Tunnel(12f, true).Place());

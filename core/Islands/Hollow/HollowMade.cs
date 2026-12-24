@@ -43,6 +43,17 @@ public sealed class HollowMade
         took = string.Join(", ", said);
     }
 
+    public HollowMade(HollowShapes things)
+    {
+        rock = new List<HollowRockPiece>();
+        folk = Array.Empty<IReadOnlyList<TownPerson>>();
+        lamps = things.lamps;
+        took = "";
+        Gather(things.to, things.guards);
+        foreach (var c in cells) TownMade.Grained(c.Of(TownPart.Near));
+        cells.Sort((a, b) => a.foot.y != b.foot.y ? a.foot.y.CompareTo(b.foot.y) : a.foot.z != b.foot.z ? a.foot.z.CompareTo(b.foot.z) : a.foot.x.CompareTo(b.foot.x));
+    }
+
     static readonly (string sells, float x, float z, float turn)[] Market = { ("bread", 12.6f, 31.6f, 195f), ("fish", -3.4f, 30.2f, 165f), ("mushroom", 24f, 29.4f, 215f), ("cloth", 17.8f, 29.8f, 230f), ("cress", 10.4f, 14.6f, 350f), ("clay", 2.6f, 31.2f, 160f), ("crystal", 19.4f, 14.8f, 320f) };
 
     static void Sledges(HollowShapes s)
@@ -59,7 +70,14 @@ public sealed class HollowMade
         }
     }
 
-    public HollowKept Kept() => new() { rock = rock, ladders = ladders, folk = folk, cells = cells.ConvertAll(c => new HollowCell { town = c }) };
+    static string People()
+    {
+        for (var d = new System.IO.DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            if (System.IO.Path.Combine(d.FullName, "unity", "Assets", "Boat", "People") is var at && System.IO.Directory.Exists(at)) return at;
+        return System.IO.Path.Combine("unity", "Assets", "Boat", "People");
+    }
+
+    public HollowKept Kept() => new() { rock = rock, ladders = ladders, folk = folk, wardrobe = HollowWardrobe.From(People()), cells = cells.ConvertAll(c => new HollowCell { town = c }) };
 
     public static int Group(HollowLamp l) => l.inside ? 1 : 2 + Mathf.Clamp(Mathf.FloorToInt((l.at.x + 130f) / 40f), 0, 6) + 7 * Mathf.Clamp(Mathf.FloorToInt((l.at.z + 110f) / 40f), 0, 6);
 
@@ -100,7 +118,7 @@ public sealed class HollowMade
             var part = far ? TownPart.Plain : kind == HollowKind.Glow ? TownPart.Glows : small ? TownPart.Rooms : TownPart.Near;
             if (!skins.TryGetValue((cell, part, look), out var into))
             {
-                skins[(cell, part, look)] = into = (new KitMesh.Skin(HollowLook.All[look].Id, null, cell.at), new Dictionary<int, int>(), new Dictionary<int, int>());
+                skins[(cell, part, look)] = into = (new KitMesh.Skin(HollowLookPaint.Id(HollowLook.All[look]), null, cell.at), new Dictionary<int, int>(), new Dictionary<int, int>());
                 cell.Of(part).Add(into.skin);
             }
             bool turned = Vector3.Dot(Vector3.Cross(q - p, r - p), m.way[a] + m.way[b] + m.way[c]) < 0f;
@@ -174,7 +192,7 @@ public sealed class HollowMade
         foreach (var l in lamps)
         {
             var cell = Of(l.at);
-            string look = HollowLook.All[HollowLook.Of(l.g > l.r ? "green lamp" : "flame")].Id;
+            string look = HollowLookPaint.Id(HollowLook.All[HollowLook.Of(l.g > l.r ? "green lamp" : "flame")]);
             if (!by.TryGetValue((cell, look), out var s)) cell.Of(TownPart.FarGlows).Add(by[(cell, look)] = s = new KitMesh.Skin(look, null, cell.at));
             int first = s.vertices.Count;
             foreach (var p in Stone)

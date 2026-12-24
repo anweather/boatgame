@@ -206,10 +206,13 @@ TornGale TornInAGale(float2 still, float2 dx, float2 dy, TornWind wind, TornPatt
     return o;
 }
 
+bool TornLies(float4 kept, TornWind wind)
+{
+    return max(max(max(kept.x, kept.y), max(kept.z, kept.w)), wind.gale) >= 0.004;
+}
+
 float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, TornWind wind, half3 light, half3 color, FoamNet net)
 {
-    [branch] if (max(max(max(kept.x, kept.y), max(kept.z, kept.w)), wind.gale) < 0.004) return color;
-
     TornPattern bend = TornAlong(still, dx, dy, float2(61.0, 23.0), 0.17);
     float2 bent = still + bend.height * 0.9 * float2(-_SeaStreakA.y, _SeaStreakA.x);
     TornPattern broad = TornAlong(bent, dx, dy, float2(34.0, 5.3), 0.0);

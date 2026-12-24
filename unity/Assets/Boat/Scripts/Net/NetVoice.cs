@@ -10,7 +10,7 @@ using UnityEngine;
 // comes through a "participant tap", a 3D AudioSource kept at their sailor's head, so Unity gives the
 // direction and the fall-off with distance (crew-build found Vivox's own positional channel gave no
 // left and right). Their Vivox id is their Unity sign-in id, which NetSailor shares, so a voice finds
-// its body. Open microphone; M mutes.
+// its body. Open microphone; M mutes, the key that says M (on a French keyboard it is not where the English one is).
 //
 // A voice carries by distance alone (B64), against whatever the sea and the weather are doing: loud
 // at arm's length, 3 dB fainter each time the distance doubles, gone past a few boat's lengths. In a
@@ -44,10 +44,22 @@ public class NetVoice : MonoBehaviour
     bool initialized, busy;
     float nextMatch;
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        AudioSettings.OnAudioConfigurationChanged += SpeakersChanged;
+    }
+
+    void SpeakersChanged(bool byThePlayer)
+    {
+        foreach (var p in People()) p.DestroyVivoxParticipantTap();
+        taps.Clear();
+        nextMatch = GameClock.RealFrameTime + 1f;
+    }
 
     void OnDestroy()
     {
+        AudioSettings.OnAudioConfigurationChanged -= SpeakersChanged;
         if (Instance == this) Instance = null;
     }
 
@@ -152,10 +164,23 @@ public class NetVoice : MonoBehaviour
     {
         using var cost = Cost.Of("NetVoice.Update");
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb != null && !MenuRows.Open && kb.mKey.wasPressedThisFrame) ToggleMute();
+        if (kb != null && !MenuRows.Open && KeySayingM(kb).wasPressedThisFrame) ToggleMute();
         if (Channel == null || GameClock.RealFrameTime < nextMatch) return;
         nextMatch = GameClock.RealFrameTime + 0.5f;
         Match();
+    }
+
+    UnityEngine.InputSystem.Controls.KeyControl saysM;
+    string saysMOn;
+
+    UnityEngine.InputSystem.Controls.KeyControl KeySayingM(UnityEngine.InputSystem.Keyboard kb)
+    {
+        if (saysM == null || saysM.device != kb || saysMOn != kb.keyboardLayout)
+        {
+            saysMOn = kb.keyboardLayout;
+            saysM = kb.FindKeyOnCurrentKeyboardLayout("M") ?? kb.mKey;
+        }
+        return saysM;
     }
 
     public void ToggleMute()

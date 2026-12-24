@@ -57,10 +57,15 @@ void BeachUnder(inout BeachGround g, float2 q, float deep, float2 fall, float re
     }
     float2 at = q / 5.3, cell = floor(at), off = frac(at) - 0.5 - (float2(Hash(cell + 81.0), Hash(cell + 83.0)) - 0.5) * 0.45;
     float stands = step(0.62, Hash(cell + 85.0)) * smoothstep(0.7, 1.3, deep) * smoothstep(8.0, 6.0, deep), round = lerp(0.07, 0.2, Hash(cell + 87.0));
-    float lumpy = 0.75 + 0.5 * Noise(q * 2.1 + cell), away = length(off) / (round * lumpy);
-    float2 cast = off + toSun * round * 0.75;
-    g.color *= 1.0 - 0.55 * stands * smoothstep(1.15, 0.6, length(cast) / (round * lumpy));
-    float head = stands * smoothstep(1.04, 0.94, away), coral = max(head, rock);
+    float head = 0.0;
+    [branch] if (stands > 0.0)
+    {
+        float lumpy = 0.75 + 0.5 * Noise(q * 2.1 + cell), away = length(off) / (round * lumpy);
+        float2 cast = off + toSun * round * 0.75;
+        g.color *= 1.0 - 0.55 * stands * smoothstep(1.15, 0.6, length(cast) / (round * lumpy));
+        head = stands * smoothstep(1.04, 0.94, away);
+    }
+    float coral = max(head, rock);
     [branch] if (coral > 0.0)
     {
         float3 knob = BeachRise(q * 6.3), fine = BeachRise(q * 19.0);

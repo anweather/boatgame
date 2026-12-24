@@ -43,12 +43,14 @@ half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
     bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
     float t = 0.3 * (0.8 + 0.4 * InterleavedGradientNoise(pixel, 0)), before = 0.0;
     bool found = false;
+    float2 spread = float2(0.5, flip ? -0.5 : 0.5);
     for (int i = 0; i < 20; i++)
     {
-        float eye = abs(deep + t * deepOn);
-        float2 uv = MirroredAt(clip + t * clipOn, flip);
-        if (eye < 0.05 || any(uv < 0.0) || any(uv > 1.0)) break;
-        float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
+        float3 onScreen = clip.xyw + t * clipOn.xyw;
+        float eye = abs(onScreen.z);
+        float2 at = onScreen.xy / onScreen.z;
+        if (eye < 0.05 || max(abs(at.x), abs(at.y)) > 1.0) break;
+        float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, at * spread + 0.5, 0).r, _ZBufferParams);
         if (solid < eye - 0.05)
         {
             found = eye - solid < max(1.5, (t - before) * 1.5);

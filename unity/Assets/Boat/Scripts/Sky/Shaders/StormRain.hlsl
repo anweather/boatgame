@@ -41,9 +41,14 @@ StormRain StormRainAt(float3 p, float4 above, float2 lands)
     return r;
 }
 
+float2 RainLed(float3 p)
+{
+    return p.xz - _CloudWindDir * (RainLeads * saturate(p.y / _CloudBase));
+}
+
 float2 RainLandsAt(float3 p)
 {
-    float2 lands = p.xz - _CloudWindDir * (RainLeads * saturate(p.y / _CloudBase));
+    float2 lands = RainLed(p);
     return lands + StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainFraysWide) * RainFrays;
 }
 

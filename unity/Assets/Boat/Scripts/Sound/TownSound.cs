@@ -46,6 +46,12 @@ public sealed class TownSound : MonoBehaviour
         go.AddComponent<TownSound>();
     }
 
+    void OnEnable() => AudioSettings.OnAudioConfigurationChanged += Lost;
+
+    void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= Lost;
+
+    void Lost(bool byTheSpeakers) => Take(null);
+
     void Update()
     {
         using var cost = Cost.Of("TownSound.Update");

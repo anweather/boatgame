@@ -10,7 +10,7 @@ export function step(seq, reflects, name, { globals, images = {}, outputs = ['-'
   }
   seq.pass(name, { ...(r.frag.ubos?.length ? r.frag : r.vert), separate_images: [] }, { vert: `${name}.vert.spv`, globals, outputs, images: {} });
   for (const [at, i] of textures) seq.lines.push(`image ${at} ${images[i.name] ?? (i.type === 'texture3D' ? 'black3d' : 'white')}`);
-  for (const [at, s] of samplers) seq.lines.push(`sampler ${at} ${/compare/i.test(s.name) ? 'clamp linear compare' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : s.name === 'sampler_BaseMap' && images._BaseMap?.startsWith('paint') ? 'repeat linear' : 'clamp linear'}`);
+  for (const [at, s] of samplers) seq.lines.push(`sampler ${at} ${/compare/i.test(s.name) ? 'clamp linear compare' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : s.name === 'sampler_CaveHollows' || (s.name === 'sampler_BaseMap' && images._BaseMap?.startsWith('paint')) ? 'repeat linear' : 'clamp linear'}`);
   if (depth) seq.lines.push(`into ${depth}`);
   if (over) seq.lines.push('over');
   for (const [target, colour] of wipe) seq.lines.push(`wipe ${target} ${colour.join(' ')}`);

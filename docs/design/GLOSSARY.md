@@ -861,6 +861,11 @@ and the sailing word follows once in brackets.
   Door), is pale and sharp, dust on its ledges, its **bare heap** grey below it and blocks flung out over the beach. It is the sign of a danger (D2): more
   comes down from it, so do not stand or anchor under it. A **facet** is the flat face one block left in it.
 
+**The deep**, its **currents** (the **Fall**, the **Lamps**, the **Breath**), **bell of air**, **ember lamp** and **deep street** (brief 316, proposed)
+: The city under the sea on a reef's edge. A **current** is a street one is carried along; the Fall goes over the edge and down, the Lamps along the **deep street** at 45 m, the
+  Breath up through the grotto's roof. A **bell of air** is a hollow under an overhang filled with air, with a bench for guests. An **ember lamp** is a slow animal that glows orange, the
+  only warm light there.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
@@ -1000,6 +1005,14 @@ and the sailing word follows once in brackets.
 : A hollow in a hill, planned as **chambers** joined by ways (#211, `CavePlan`): its **door** is where it opens on the
   hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
   of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
+
+**Passage net**: **passage**, **hall**, **hold**, **draught**
+: A cave as many ways joined (`PassageNet`, brief 314): each **passage** of a kind water makes (tube, canyon, keyhole, crawl, squeeze, rift, shaft),
+  **halls** where they meet, a **hold** a line the hands can climb by, the **draught** the air that leans a flame on the way that goes through.
+
+**Black river**: **arm**, **landing**, **horn**, **ember**
+: The way into the mountain on the raft (`BlackRiver`, brief 333): an **arm** a stretch of it with one water in it, a **landing** a shore one can step on to, a **horn** the rock there that takes a rope, the **ember** the pot on
+  deck the lamp is lit from again.
 
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
@@ -1245,8 +1258,9 @@ and the sailing word follows once in brackets.
   with nobody in.
 
 **The first day waits**
-: `-first-day-waits`, off. In a new game the sun eases toward an hour past noon and hardly moves there until the raft
-  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset.
+: `-first-day-waits`, on (D66). In a new game the sun eases toward an hour past noon and hardly moves there until the raft
+  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset. A save made while it
+  waits goes on waiting; an older game's save does not begin to.
 
 **Fair start**
 : A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
@@ -2913,6 +2927,10 @@ and the sailing word follows once in brackets.
 : A lamp left hanging on a stick at the camp on the island one wakes on (`-first-lamp`, `LandPlan/FirstLamp`), a loose thing for one hand: cold while it hangs there, burning by night once somebody has taken it. Let go at the bare
   pole at the raft's stern, it is the raft's lamp. A crew that comes home without it is lent one, as before.
 
+**Handhold**, **palm** and **lowering over** (a body in a cave)
+: A handhold is a line a place lists as something a hand can close on: a ledge's lip, a rung, a root; a friend's held-out
+  hand is a palm. Lowering over is taking an edge at one's feet and letting oneself down to hang from it (`Play/Cave/CaveGrip`, `CaveHands`).
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,
@@ -3407,3 +3425,5 @@ and the sailing word follows once in brackets.
 **The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
+
+  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).

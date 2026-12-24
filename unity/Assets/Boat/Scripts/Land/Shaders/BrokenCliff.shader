@@ -88,6 +88,10 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK
             #pragma multi_compile_fragment _ _ROCK_PLAIN
+            #pragma shader_feature_local_fragment _ROCK_PAVED
+            #ifdef _ROCK_PAVED
+            #include "PavedRock.hlsl"
+            #endif
             #include "../../World/Shaders/GroundShade.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
             #include "../../Air/Shaders/DarkPlaces.hlsl"
@@ -167,6 +171,10 @@ Shader "Boat/Broken Cliff"
                 BrokenRock rock;
                 [branch] if (input.plain > 0.5) rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 else rock = GorgeRockOf(StoneHere(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
+                #elif defined(_ROCK_PAVED)
+                BrokenRock rock;
+                [branch] if (bed > 0.75) rock = PavedRockOf(StoneHere(), at, n, lies, footprint);
+                else rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif

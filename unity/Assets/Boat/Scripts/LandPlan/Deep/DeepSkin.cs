@@ -1,0 +1,93 @@
+// A skin over any solid given as a distance (brief 316): one corner in every small box the solid's face goes through, laid at the middle of its crossings, and two triangles over every edge crossed; whole boxes far from the face are skipped by the distance at their middle.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class DeepSkin
+{
+    const int Block = 4;
+    public readonly List<Vector3> at = new(), out_ = new();
+    public readonly List<int> faces = new();
+
+    public static DeepSkin Of(Func<Vector3, float> off, Vector3 lo, Vector3Int32 cells, float step)
+    {
+        int nx = cells.x + 1, ny = cells.y + 1, nz = cells.z + 1;
+        var d = new float[nx * ny * nz];
+        for (int bk = 0; bk < nz; bk += Block)
+            for (int bj = 0; bj < ny; bj += Block)
+                for (int bi = 0; bi < nx; bi += Block) Asked(off, lo, step, d, new Vector3Int32(nx, ny, nz), bi, bj, bk);
+        return Of(d, lo, cells, step, off);
+    }
+
+    static void Asked(Func<Vector3, float> off, Vector3 lo, float step, float[] d, Vector3Int32 n, int bi, int bj, int bk)
+    {
+        float mid = off(lo + new Vector3(bi + 1.5f, bj + 1.5f, bk + 1.5f) * step);
+        bool far = Mathf.Abs(mid) > step * Block * 1.9f;
+        for (int k = bk; k < Mathf.Min(n.z, bk + Block); k++)
+            for (int j = bj; j < Mathf.Min(n.y, bj + Block); j++)
+                for (int i = bi; i < Mathf.Min(n.x, bi + Block); i++) d[(k * n.y + j) * n.x + i] = far ? mid : off(lo + new Vector3(i, j, k) * step);
+    }
+
+    public static DeepSkin Of(float[] d, Vector3 lo, Vector3Int32 cells, float step, Func<Vector3, float> off)
+    {
+        int nx = cells.x + 1, ny = cells.y + 1;
+        var skin = new DeepSkin();
+        var named = new int[cells.x * cells.y * cells.z];
+        int At(int i, int j, int k) => (k * ny + j) * nx + i;
+        int Cell(int i, int j, int k) => (k * cells.y + j) * cells.x + i;
+        var corner = new float[8];
+        for (int c = 0; c < named.Length; c++)
+        {
+            int i = c % cells.x, j = c / cells.x % cells.y, k = c / cells.x / cells.y, inside = 0;
+            for (int e = 0; e < 8; e++) inside += (corner[e] = d[At(i + (e & 1), j + ((e >> 1) & 1), k + (e >> 2))]) < 0f ? 1 : 0;
+            named[c] = inside == 0 || inside == 8 ? -1 : skin.Corner(lo + (new Vector3(i, j, k) + Middle(corner)) * step, step * 0.6f, off);
+        }
+        for (int c = 0; c < named.Length; c++)
+        {
+            int i = c % cells.x, j = c / cells.x % cells.y, k = c / cells.x / cells.y;
+            if (i == 0 || j == 0 || k == 0) continue;
+            float a = d[At(i, j, k)];
+            Side(skin, a, d[At(i + 1, j, k)], named[Cell(i, j - 1, k - 1)], named[Cell(i, j, k - 1)], named[Cell(i, j, k)], named[Cell(i, j - 1, k)]);
+            Side(skin, a, d[At(i, j + 1, k)], named[Cell(i - 1, j, k - 1)], named[Cell(i - 1, j, k)], named[Cell(i, j, k)], named[Cell(i, j, k - 1)]);
+            Side(skin, a, d[At(i, j, k + 1)], named[Cell(i - 1, j - 1, k)], named[Cell(i, j - 1, k)], named[Cell(i, j, k)], named[Cell(i - 1, j, k)]);
+        }
+        return skin;
+    }
+
+    int Corner(Vector3 p, float e, Func<Vector3, float> off)
+    {
+        at.Add(p);
+        out_.Add(new Vector3(off(p + Vector3.right * e) - off(p - Vector3.right * e), off(p + Vector3.up * e) - off(p - Vector3.up * e), off(p + Vector3.forward * e) - off(p - Vector3.forward * e)).normalized);
+        return at.Count - 1;
+    }
+
+    static Vector3 Middle(float[] corner)
+    {
+        var sum = Vector3.zero;
+        int n = 0;
+        for (int c = 0; c < 8; c++)
+            for (int axis = 1; axis < 8; axis <<= 1)
+            {
+                if ((c & axis) != 0) continue;
+                float a = corner[c], b = corner[c | axis];
+                if (a < 0f == b < 0f) continue;
+                float t = a / (a - b);
+                sum += new Vector3((c & 1) + (axis == 1 ? t : 0f), ((c >> 1) & 1) + (axis == 2 ? t : 0f), (c >> 2) + (axis == 4 ? t : 0f));
+                n++;
+            }
+        return sum / n;
+    }
+
+    static void Side(DeepSkin skin, float a, float b, int p, int q, int r, int s)
+    {
+        if (a < 0f == b < 0f || p < 0 || q < 0 || r < 0 || s < 0) return;
+        if (a < 0f) skin.faces.AddRange(new[] { p, q, r, p, r, s });
+        else skin.faces.AddRange(new[] { p, r, q, p, s, r });
+    }
+}
+
+public readonly struct Vector3Int32
+{
+    public readonly int x, y, z;
+    public Vector3Int32(int x, int y, int z) { this.x = x; this.y = y; this.z = z; }
+}

@@ -4,8 +4,9 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="sound;world;landplan;air;far;sky" />
-    <BoatModule Include="planfaces" Why="the far view's islands ask the plan through its faces, and a cave's sounds ask the far view's sight" />
+    <BoatModule Include="sound;world;landplan" />
+    <BoatModule Include="air;far;sky" />
+    <BoatModule Include="planfaces" Why="far's IslandsSeen.cs, which the cave's ways ask, uses PlanFacesFilled.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
   </ItemGroup>
 </Project>
