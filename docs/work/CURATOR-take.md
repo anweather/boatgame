@@ -5,6 +5,9 @@
 - **At 09:30:** merge develop once more (by then it should hold the PC's batch for the friends: the sand and the sea at fewer sums, low detail, the singers, no magenta), settle Land.shader and Sea.shader so that both the looks here and the sums there stand, run your last tests, and push with **CLOSED** in the first line: the Mac begins at that commit.
 - Two things you cannot settle in ten minutes: leave the piece out, name it, go on.
 
+**08:24: 10q is READY: chore/the-round-after-settled 9e3b9918e** (550 shader forms for a line of Air.hlsl, 1,606 before; 3,632 sums a dot looking down at home's beach, 9,671 before; no dot more than 1 of 255 off in 39 pictures). It holds this round to 62917c712 or near it: take it as one merge as soon as you have pushed what you are at. Its one test without an answer (ReefGrowingTests' GuessedAndCastIsTheSameAsAskedAsItGoes) has none on this round either: name it, do not wait for it.
+**From develop at 09:30 also comes:** the sky at two fifths of its sums (perf/the-skys-looks-on-a-weak-card 7096558ee), villagers drawn in builds. If develop does not have the friends' batch yet by 09:30, merge origin/batch/pc-2026-12-24 itself: it is the same code.
+
 **Changed at 23:56 (UTC-7), read this before you merge anything:** the story's own line reported after all (stack/1223-story-whole, da7dfbf8e). It holds feature/1631-the-new-home-lives, feature/1655-the-village-gives and feature/99-the-village-has-animals, settled, and the mends without which nobody can ever get the ship. Joining it with stack/1224-next is brief 301's work, on **stack/1224-story**. So leave those three alone; they come to you with that branch.
 
 In this order, a line a branch: its commit, what to mind.
