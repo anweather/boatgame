@@ -16,6 +16,12 @@ public sealed class ReefGrowing
     {
         new(0.95f, 0.47f, 0.22f), new(0.92f, 0.42f, 0.55f), new(0.58f, 0.38f, 0.78f), new(0.92f, 0.76f, 0.28f), new(0.62f, 0.82f, 0.9f), new(0.85f, 0.3f, 0.25f),
     };
+    public static readonly Color[] Quiet =
+    {
+        new(0.3f, 0.19f, 0.1f), new(0.42f, 0.28f, 0.1f), new(0.22f, 0.22f, 0.09f), new(0.26f, 0.18f, 0.28f), new(0.4f, 0.25f, 0.2f), new(0.34f, 0.15f, 0.09f),
+    };
+    static Color Own(Color before, float r, float g, float b) => UnderwaterClear.Shown > 0f ? new Color(r, g, b) : before;
+    static Color[] Living => UnderwaterClear.Shown > 0f ? Quiet : Corals;
     static readonly Color Rock = new(0.4f, 0.35f, 0.29f), ReefRock = new(0.46f, 0.33f, 0.22f);
 
     readonly IslandPlan plan;
@@ -76,10 +82,10 @@ public sealed class ReefGrowing
 
                 if (grows)
                 {
-                    var colour = Corals[(int)(tint * Corals.Length) % Corals.Length] * (0.8f + 0.3f * big);
+                    var colour = Living[(int)(tint * Living.Length) % Living.Length] * (0.8f + 0.3f * big);
                     float under = head ? 0.45f + 0.55f * big : 0.22f + 0.2f * big;
                     under = Mathf.Min(under, room * 0.6f);
-                    shape.Boulder(at - Vector3.up * (under * 0.3f), under, head ? Rock : ReefRock, 0.4f);
+                    shape.Boulder(at - Vector3.up * (under * 0.3f), under, head ? Own(Rock, 0.15f, 0.13f, 0.1f) : Own(ReefRock, 0.17f, 0.12f, 0.08f), 0.4f);
                     float top = under * 0.4f;
                     float size = Mathf.Min((head ? 0.6f : 0.45f) + 1.2f * big * big, room - top);
                     if (size < 0.15f) continue;
@@ -89,15 +95,15 @@ public sealed class ReefGrowing
                         {
                             float a = shape.Next() * 6.28f, off = under * (0.45f + 0.3f * shape.Next());
                             var beside = at + new Vector3(Mathf.Cos(a) * off, top * 0.55f, Mathf.Sin(a) * off);
-                            One(shape, beside, shape.Next(), size * (0.45f + 0.35f * shape.Next()), Corals[(int)(shape.Next() * Corals.Length) % Corals.Length], room - top);
+                            One(shape, beside, shape.Next(), size * (0.45f + 0.35f * shape.Next()), Living[(int)(shape.Next() * Living.Length) % Living.Length], room - top);
                         }
                 }
                 else if (stone)
                 {
-                    if (kind < 0.45f) shape.Boulder(at - Vector3.up * 0.1f, Mathf.Min(0.3f + 0.7f * big, room), Rock, 0.45f);
-                    else shape.Grass(at, Mathf.Min(0.6f + 0.9f * big, room), new Color(0.3f, 0.42f, 0.16f));
+                    if (kind < 0.45f) shape.Boulder(at - Vector3.up * 0.1f, Mathf.Min(0.3f + 0.7f * big, room), Own(Rock, 0.15f, 0.13f, 0.1f), 0.45f);
+                    else shape.Grass(at, Mathf.Min(0.6f + 0.9f * big, room), Own(new Color(0.3f, 0.42f, 0.16f), 0.13f, 0.14f, 0.05f));
                 }
-                else shape.Grass(at, Mathf.Min(0.45f + 0.6f * big, room), new Color(0.2f, 0.55f, 0.28f));
+                else shape.Grass(at, Mathf.Min(0.45f + 0.6f * big, room), Own(new Color(0.2f, 0.55f, 0.28f), 0.07f, 0.17f, 0.06f));
             }
         }
     }
@@ -105,9 +111,10 @@ public sealed class ReefGrowing
     static void One(ReefShape shape, Vector3 at, float kind, float size, Color colour, float room)
     {
         if (kind < 0.36f) shape.Branching(at, Mathf.Min(size * 1.3f, room), colour);
-        else if (kind < 0.62f) shape.Boulder(at, size * 0.55f, Color.Lerp(colour, new Color(0.5f, 0.52f, 0.28f), 0.6f), 0.25f);
+        else if (kind < 0.62f) shape.Boulder(at, size * 0.55f, Color.Lerp(colour, Own(new Color(0.5f, 0.52f, 0.28f), 0.19f, 0.17f, 0.08f), 0.6f), 0.25f);
+        else if (kind < 0.8f && UnderwaterClear.Shown > 0f) shape.Plate(at, size * 1.2f, colour);
         else if (kind < 0.8f) shape.Table(at, size * 1.2f, Color.Lerp(colour, new Color(0.75f, 0.68f, 0.5f), 0.4f));
-        else if (kind < 0.93f) shape.Fan(at, size, Color.Lerp(colour, new Color(0.7f, 0.15f, 0.3f), 0.5f));
-        else shape.Grass(at, Mathf.Min(0.5f + 0.5f * size, room), new Color(0.35f, 0.5f, 0.2f));
+        else if (kind < 0.93f) shape.Fan(at, size, Color.Lerp(colour, Own(new Color(0.7f, 0.15f, 0.3f), 0.26f, 0.08f, 0.14f), 0.5f));
+        else shape.Grass(at, Mathf.Min(0.5f + 0.5f * size, room), Own(new Color(0.35f, 0.5f, 0.2f), 0.14f, 0.18f, 0.07f));
     }
 }

@@ -319,6 +319,7 @@ public static class CommandLine
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-try", "measure", "unset: no scripted player"),
         new("-village-weather", "city", "off: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too"),
+        new("-under-clear", "sea", "off: the water under the surface and its line as before (a number after it: any over 0 turns it on, 1 when none)", "#1493"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-towns-in-the-rain", "kit", "off: rain leaves the towns dry, as before (#1110)"),
         new("-update-line", "save", "unset: no update line"),
