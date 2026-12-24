@@ -348,9 +348,9 @@ public sealed partial class Where
     static void Table(Dictionary<string, Tally> parts)
     {
         string K(long v) => v == 0 ? "" : v < 100000 ? (v / 1000f).ToString("0.0") : (v / 1000f).ToString("0");
-        Console.WriteLine("| part | camera k | things | all draws | out of view k | behind a hill k | under 2 px k | seen k | pixels paid k | pixels shown k | shadow k | shadow draws | by cascade k |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
-        void Row(string name, Tally t) => Console.WriteLine($"| {name} | {K(t.camera)} | {t.draws} | {t.handed} | {K(t.outside)} | {K(t.behind)} | {K(t.small)} | {K(t.seen)} | {K(t.paid)} | {K(t.shown)} | {K(t.shadow)} | {t.shadowDraws} | {string.Join(" ", t.cascades.Select(K))} |");
+        Console.WriteLine("| part | camera k | things | all draws | out of view k | behind a hill k | under 2 px k | seen k | pixels paid k | in turn, near before far k | pixels shown k | shadow k | shadow draws | by cascade k |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        void Row(string name, Tally t) => Console.WriteLine($"| {name} | {K(t.camera)} | {t.draws} | {t.handed} | {K(t.outside)} | {K(t.behind)} | {K(t.small)} | {K(t.seen)} | {K(t.paid)} | {K(t.inTurn)} | {K(t.shown)} | {K(t.shadow)} | {t.shadowDraws} | {string.Join(" ", t.cascades.Select(K))} |");
         foreach (var (name, t) in parts.OrderByDescending(p => p.Value.camera + p.Value.shadow)) Row(name, t);
         foreach (var group in parts.GroupBy(p => IsLand(p.Key) ? "land" : p.Key.StartsWith("the made village") ? "village" : "plants"))
         {

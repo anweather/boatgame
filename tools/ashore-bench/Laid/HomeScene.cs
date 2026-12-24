@@ -60,6 +60,37 @@ public static class HomeScene
         Water(stands, plan, island);
         if (asked.Any(a => a.StartsWith("sea6000", StringComparison.Ordinal))) Far(stands, plan, seed);
         Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "home" }, asked, view, clock, made);
+        Lights(folder, plan);
+    }
+
+    static void Lights(string folder, IslandPlan plan)
+    {
+        var laid = HomeVillageLaid.PlanOf(plan);
+        var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
+        string N(params float[] v) => "[" + string.Join(",", v.Select(x => x.ToString("R", CultureInfo.InvariantCulture))) + "]";
+        string Light(string kind, Vector3 at, float reach, Color colour, float bright) => $"{{\"kind\":\"{kind}\",\"at\":{N(at.x, at.y, at.z)},\"reach\":{N(reach).Trim('[', ']')},\"colour\":{N(colour.r * bright, colour.g * bright, colour.b * bright)}}}";
+        var lights = new List<string>();
+        var shapes = new HomeVillageShapes(laid, false, false);
+        foreach (var (at, _) in shapes.lamps) lights.Add(Light("lamp", at - c + Vector3.down * 0.25f, 7f, new Color(1f, 0.68f, 0.36f), 1.6f));
+        var fire = BonfireLight.WholeGathering;
+        var middle = new Vector3(plan.village.x, laid.Ground(plan.village), plan.village.y) - c;
+        lights.Add(Light("fire", middle + Vector3.up * (0.35f + fire.up), fire.reach, fire.colour, fire.bright));
+        var rooms = new List<string>();
+        foreach (var h in laid.huts)
+        {
+            if (h.form == HomeForm.Shed) continue;
+            float a = h.Round ? 0f : h.doorTo * Mathf.Deg2Rad;
+            var floor = new Vector3(h.at.x, h.floor, h.at.y) - c;
+            var door = new Vector3(h.Door.x, h.floor + 1f, h.Door.y) - c;
+            rooms.Add($"{{\"at\":{N(floor.x, floor.y, floor.z, Mathf.Cos(a))},\"size\":{(h.Round ? N(h.wide * 0.5f, h.peak + 0.5f, -1f, 0f) : N(h.wide * 0.5f, h.peak + 0.5f, h.deep * 0.5f, -Mathf.Sin(a)))},\"door\":{N(door.x, door.y, door.z, h.wall)},\"fire\":{N(floor.x, floor.y + 0.25f, floor.z, 0.12f)}}}");
+            lights.Add(Light("hearth", floor + Vector3.up * 0.25f, Mathf.Sqrt(h.wide * h.wide + h.deep * h.deep) * 0.5f + 0.2f, new Color(1f, 0.56f, 0.22f), 3.2f));
+        }
+        var (heights, wide, high, from) = shapes.stain;
+        var map = new List<float>(wide * high * 4);
+        for (int i = 0; i < wide * high; i++) map.AddRange(new[] { heights[i * 2], heights[i * 2 + 1], 0f, 0f });
+        Bytes.Write(System.IO.Path.Combine(folder, "_KitGroundHeight.map"), map);
+        float t = HomeVillageGround.StainTexel;
+        System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "village.json"), $"{{\"lights\":[{string.Join(",", lights)}],\"rooms\":[{string.Join(",", rooms)}],\"stain\":{{\"width\":{wide},\"height\":{high},\"rect\":{N(from.x - c.x, from.y - c.z, 1f / (wide * t), 1f / (high * t))}}}}}");
     }
 
     static ForestShapes.Shape Plain(IEnumerable<(IList<Vector3> v, IList<Vector3> n, IList<int> t, Color c)> parts)
@@ -190,6 +221,8 @@ public static class HomeScene
         }
         return name switch
         {
+            "village-night" => (On(village - out2 * 9f, 1.6f), On(village - out2 * 9f, 1.6f) + Quaternion.Euler(-4f, Mathf.Atan2(out2.x, out2.y) * Mathf.Rad2Deg, 0f) * Vector3.forward * 100f),
+            "dock-night" => (new Vector3((dock + out2 * 10f).x, 2.5f, (dock + out2 * 10f).y), new Vector3((dock + out2 * 10f).x, 2.5f, (dock + out2 * 10f).y) + Quaternion.Euler(-2f, Mathf.Atan2(-out2.x, -out2.y) * Mathf.Rad2Deg, 0f) * Vector3.forward * 100f),
             "dock" => (On(dock - out2 * 2f, 2.9f), On(top, 1f)),
             "behind" => (On(village - out2 * 42f), On(top, 2f)),
             "bend1" => Bend(0, home.gardens.tree.Value, 7f),
