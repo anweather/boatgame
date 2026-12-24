@@ -71,6 +71,7 @@ public static class Peak
             ways = PeakWays.All.Select(w => new { w.name, w.half, line = w.line.Select(P).ToArray() }).ToArray(),
             runnels = PeakHanging.Runnels.Select(c => new { c.round, line = c.line.Select(P).ToArray() }).ToArray(),
             nets = PeakHanging.Nets.Select(n => new { a = P(n.a), b = P(n.b), n.drop }).ToArray(),
+            rope = new { edge = P(PeakHanging.RopeEdge), post = P(PeakHanging.RopePost), hook = P(PeakHanging.RopeHook), swings = P(PeakHanging.RopeSwings), head = P(PeakHanging.RopeHead), spout = P(PeakHanging.RopeSpout), top = PeakHanging.RopeBeamTop, tip = PeakHanging.RopeBeamEnds, street = PeakHanging.StreetRunnel },
             kites = PeakHanging.Kites.Select(k => new { from = P(k.from), way = P(k.toward.normalized), k.length, k.size, k.blue }).ToArray(),
         };
     }

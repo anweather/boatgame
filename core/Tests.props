@@ -680,6 +680,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/GameRoundTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/GamesAsPlayedTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/RoundAndTallyRulesTests.cs" Project="games" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/RopeRoundTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/GoofspielTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/HideAndSeekTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/KonaneTests.cs" Project="games" />

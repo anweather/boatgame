@@ -10,6 +10,7 @@ export const Asked = [
   'Murmur:Beats,Seconds,Syllables,Salt', 'TownHearing:Heard,Strokes,ShareAt,Fall,Cutoff,Luck,CapOver,OffLine,WindAt,Along,Most,Salted', 'WindByShape:At,Lee', 'WindStood:speed,open,squeezed,over', 'TownShape+Room:Holds,new5',
   'SittingAsks:Answers,Rouses,Step,Asks,Roused', 'SitTogether:new0,Seats,StepAshore,passing', 'PassingTime:Pace,FastestByDefault', 'SitAsked:Answered,WalkWaits,Step,Now,About,Much,Told', 'SitAsked+Mate:id,asks,told', 'SitWords:SitsDown,GotUp,LookedUp,StillUp,WasAsked,Nobody,Code,Asks,Told,Roused',
   'WordsLaid:Several,CapitalAt,Lasts,Darkest,Against,LightOf,Sizes,Contrast,LineHigh,CapitalLeast,CapitalMost', 'WordsLaid+Line:words', 'WordsRoom:PlaceLine,Hang,Sides,block,side,em,Face,FaceMore', 'WordsView:Box,new6', 'WordsBox:In,Over', 'PersonTurns:Soft', 'FaceNear', 'SolidWalk:Stand,Step,Given,FaceKept', 'WalkedLine:At', 'FolkManners:GoesOn,GivesTo,Clears,Gives,Back', 'UnityEngine.Color:r', 'UnityEngine.Vector3:x,new3',
+  'RopeRound:new0,Step,Told,Hears,Takes,Holder,Leaves,GoesOut,Asks,Pulls,Path,Slack,Out,Lost,stage,holders,gust', 'RopeHolder:Slides,Counts,Burnt,Footing,Closed', 'RidgeGust:At,Here,Coming,Blows',
   'RopeBridge:Until,Place,Over,Holds,KeptBetweenTheRopes,Pose,new3', 'BridgeCrew:Begin,Take,End,loads,new0',
 ];
 const Head = '// The rules of the game this page runs on, made from the game\'s C# by tools/walk-code/make.mjs and never changed here.\n';

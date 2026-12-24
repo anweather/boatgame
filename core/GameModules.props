@@ -366,10 +366,13 @@
     <GameModuleFile Include="$(Game)Games/GameBoard.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/GameRound.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/Goofspiel.cs"                                   Module="games" />
+    <GameModuleFile Include="$(Game)Games/HeldRope.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Games/HideAndSeek.cs"                                 Module="games" />
     <GameModuleFile Include="$(Game)Games/Konane.cs"                                      Module="games" />
     <GameModuleFile Include="$(Game)Games/Morris.cs"                                      Module="games" />
     <GameModuleFile Include="$(Game)Games/MuTorere.cs"                                    Module="games" />
+    <GameModuleFile Include="$(Game)Games/RidgeGust.cs"                                   Module="games" />
+    <GameModuleFile Include="$(Game)Games/RopeRound.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/SandcastleContest.cs"                           Module="games" />
     <GameModuleFile Include="$(Game)Games/TugOfWar.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Talk/AskGivers.cs"                                    Module="talk" />

@@ -54,7 +54,16 @@ public static class PeakHangingWorks
             Put("the barrel", PeakHanging.BarrelAt, Barrel);
             Put("the barrel's trough", new Vector3(161.4f, 4.95f, 90f), _ => Trough());
             foreach (var c in PeakHanging.Runnels) Put("a gutter", c.line[0], _ => Gutter(c));
-            foreach (var (a, b, drop) in PeakHanging.Nets) Put("net poles", a, _ => Poles(a, b, drop));
+            foreach (var (a, b, drop) in PeakHanging.Nets)
+            {
+                bool strung = a.x is > 69f and < 95.4f && a.z < 70f;
+                Put(strung ? "nets on a line" : "net poles", a, _ =>
+                {
+                    if (strung) Strung(a, b, drop);
+                    else Poles(a, b, drop);
+                });
+            }
+            Put("the beam", PeakHanging.RopeEdge, _ => Beam());
             Put("the Lip", new Vector3(29f, 20f, 111.2f), _ => Lip());
             Market(Put);
             foreach (var (h, i) in PeakHanging.Buildings.Select((h, i) => (h, i))) Beside(h, i, Put);
@@ -302,6 +311,43 @@ public static class PeakHangingWorks
         }
     }
 
+    static void Strung(Vector3 a, Vector3 b, float drop)
+    {
+        PeakParts.Line(g, a, b, 0.12f, 0.03f);
+        PeakParts.Line(g, a - Vector3.up * drop, b - Vector3.up * drop, 0.2f, 0.024f);
+        foreach (var p in new[] { a, b }) PeakParts.Pole(g, p - Vector3.up * (drop + 0.2f), p + Vector3.up * 0.15f, 0.045f);
+        if (a.x > 95f) PeakParts.Line(g, a, new Vector3(95.6f, 22.9f, 65f), 0.02f, 0.03f);
+        if (b.x < 70f) PeakParts.Line(g, b, new Vector3(63.4f, 33.5f, 71.6f), 0.3f, 0.03f);
+    }
+
+    static void Beam()
+    {
+        Vector3 edge = PeakHanging.RopeEdge, post = PeakHanging.RopePost, hook = PeakHanging.RopeHook, swings = PeakHanging.RopeSwings, head = PeakHanging.RopeHead, spout = PeakHanging.RopeSpout;
+        const float Top = PeakHanging.RopeBeamTop, Tip = PeakHanging.RopeBeamEnds;
+        foreach (float s in new[] { -0.095f, 0.095f }) PeakParts.Beam(r, new Vector3(edge.x + s, Top - 0.1f, edge.z + 0.32f), new Vector3(edge.x + s * 1.06f, Top - 0.1f, Tip + (s > 0f ? 0.12f : 0f)), 0.18f, 0.2f, s > 0f ? PeakParts.Pale : PeakParts.Timber);
+        foreach (float z in new[] { 90.7f, 88.9f, 87.3f }) g.Tube(new[] { new Vector3(edge.x, Top - 0.1f, z - 0.05f), new Vector3(edge.x, Top - 0.1f, z + 0.05f) }, _ => 0.23f, 8, (_, _) => PeakParts.Rope);
+        PeakParts.Beam(r, new Vector3(edge.x, Top - 0.32f, edge.z + 0.3f), new Vector3(edge.x, 11.7f, edge.z + 0.3f), 0.3f, 0.24f);
+        PeakParts.Strut(r, g, new Vector3(edge.x, Top - 0.26f, 87.6f), Vector3.forward, 1.05f, 0.18f);
+        PeakParts.Strut(r, g, new Vector3(edge.x, Top - 0.26f, 89.4f), Vector3.forward, 1.3f, 0.18f);
+        foreach (var (from, to) in new[] { (-1.7f, -0.22f), (0.22f, 1.7f) }) PeakParts.Beam(r, edge + new Vector3(from, 0.05f, 0.02f), edge + new Vector3(to, 0.05f, 0.02f), 0.14f, 0.2f, PeakParts.Dark);
+        PeakParts.Pole(g, new Vector3(post.x, 11.5f, post.z), post + Vector3.up * 1.1f, 0.095f, PeakParts.Timber, 9);
+        foreach (float up in new[] { 0.5f, 0.56f, 0.62f }) PeakParts.Lashed(g, post + Vector3.up * up, 0.112f, 0.05f);
+        var stands = new Vector3(hook.x - 0.13f, Top - 0.2f, Tip + 0.12f);
+        PeakParts.Pole(g, stands, new Vector3(stands.x, hook.y + 0.35f, stands.z), 0.06f, PeakParts.Timber, 7);
+        PeakParts.Pole(g, new Vector3(stands.x - 0.05f, hook.y - 0.12f, stands.z), hook + new Vector3(0.28f, -0.12f, 0f), 0.035f, PeakParts.Timber, 6);
+        PeakParts.Pole(g, hook + new Vector3(0.26f, -0.14f, 0f), hook + new Vector3(0.3f, 0.12f, 0f), 0.025f, PeakParts.Timber, 5);
+        PeakParts.Line(g, new Vector3(stands.x, hook.y + 0.3f, stands.z), new Vector3(116.4f, 23.9f, 91.6f), 0.05f, 0.028f);
+        PeakParts.Pole(g, new Vector3(swings.x + 0.12f, 11.6f, swings.z), swings + new Vector3(0.12f, 0.2f, 0f), 0.06f, PeakParts.Timber, 7);
+        PeakParts.Pole(g, swings + new Vector3(-0.16f, -0.14f, 0f), swings + new Vector3(0.2f, -0.14f, 0f), 0.03f, PeakParts.Timber, 5);
+        PeakParts.Pole(g, new Vector3(head.x + 0.14f, 11.6f, head.z), head + new Vector3(0.14f, 0.2f, 0f), 0.06f, PeakParts.Timber, 7);
+        Gutter(new PeakRunnel(0.085f, swings + new Vector3(0f, -0.02f, 0.05f), head));
+        var mast = new Vector3(118.5f, 24f, 91.75f);
+        PeakParts.Pole(g, mast - Vector3.up * 0.3f, mast + Vector3.up * 4.6f, 0.065f, PeakParts.Timber, 7);
+        PeakParts.Line(g, mast + Vector3.up * 4.5f, spout + new Vector3(0f, 0.12f, 0.4f), 0.04f, 0.024f);
+        PeakParts.Line(g, mast + Vector3.up * 4.5f, Vector3.Lerp(spout, new Vector3(118.4f, 26.4f, 89f), 1f), 0.04f, 0.024f);
+        PeakParts.Line(g, mast + Vector3.up * 4.5f, new Vector3(120.6f, 29.8f, 98.4f), 0.04f, 0.024f);
+    }
+
     static void Poles(Vector3 a, Vector3 b, float drop)
     {
         foreach (var p in new[] { a, b })
@@ -541,7 +587,7 @@ public static class PeakHangingWorks
         {
             new[] { new Vector3(74.8f, 24f, 90.4f), new Vector3(80f, 24f, 90.2f), new Vector3(86f, 24f, 90.2f), new Vector3(94f, 24f, 90.4f) }, new[] { new Vector3(112.2f, 24f, 90.6f), new Vector3(114f, 24.04f, 91.8f), new Vector3(118f, 24.04f, 91.8f), new Vector3(122.6f, 24.04f, 91.8f) },
             new[] { new Vector3(56.8f, 7f, 90.95f), new Vector3(56.2f, 7f, 92.2f), new Vector3(56.8f, 7f, 93f) }, new[] { new Vector3(44f, 14f, 94.2f), new Vector3(43.7f, 14f, 95.2f), new Vector3(44f, 14f, 96.2f) },
-            new[] { new Vector3(141.4f, 4.04f, 90.9f), new Vector3(136.4f, 7.4f, 90.9f) }, new[] { new Vector3(130.6f, 7.4f, 90.9f), new Vector3(123.4f, 12f, 91.1f), new Vector3(118f, 12f, 91.2f), new Vector3(112.8f, 12f, 91.1f) },
+            new[] { new Vector3(141.4f, 4.04f, 90.9f), new Vector3(136.4f, 7.4f, 90.9f) }, new[] { new Vector3(130.6f, 7.4f, 90.9f), new Vector3(123.4f, 12f, 91.1f), new Vector3(119.75f, 12f, 91.2f) }, new[] { new Vector3(116.25f, 12f, 91.2f), new Vector3(112.8f, 12f, 91.1f) },
             new[] { new Vector3(88.4f, 12f, 87.4f), new Vector3(80.4f, 18f, 87.6f), new Vector3(72.4f, 24f, 87.6f) }, new[] { new Vector3(132.4f, 24f, 92.2f), new Vector3(143.4f, 17f, 93f) }, new[] { new Vector3(170.6f, 17f, 93f), new Vector3(180.4f, 10.6f, 92.7f) }, new[] { new Vector3(180.4f, 10.6f, 90f), new Vector3(170.4f, 4f, 90f) },
             new[] { new Vector3(83.3f, 12f, 89.3f), new Vector3(76.2f, 7f, 90.6f) }, new[] { new Vector3(90f, 12f, 78.6f), new Vector3(96.4f, 12f, 78.6f) },
         };
