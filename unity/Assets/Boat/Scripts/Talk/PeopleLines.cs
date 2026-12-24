@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 
-// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
+// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), and those of the city above the clouds, who say their city's lines beside their own (AlsoTheirCitys), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
 public static class PeopleLines
 {
-    public const string Home = "home", Near = "near";
+    public const string Home = "home", Near = "near", OverTheClouds = "peak-hanging";
+
+    static readonly HashSet<string> alsoTheirCitys = new() { OverTheClouds };
 
     static readonly Dictionary<string, string[][]> all = new()
     {
@@ -1294,7 +1296,414 @@ public static class PeopleLines
                 "+ruin: I walked our beach at first light, and found nobody. That is good, I think.",
             },
         },
+        ["peak-hanging"] = new[]
+        {
+            new[]
+            {
+                "hello: You're up. Stand a moment, everybody does.",
+                "hello: So you came in the basket. Your knees say so.",
+                "bye: Go tied.",
+                "work: I'm waiting for the basket. It's waiting for the barrel.",
+                "noon: Nothing comes up at noon. The rope lies down, so I may.",
+                "evening: Last one up tonight. After dark it's only goats and bad news.",
+                "night: I've counted them in. One too many, and it's you.",
+                "any: The lift keeper. She has never been down.",
+                "any: Four people have let go of this hand. Three were being polite.",
+                "wind: No basket in this. It swings, and then it has opinions.",
+                "any: We are the Tied. You will see why, if you lean.",
+                "evening: You're in time for the pour.",
+            },
+            new[]
+            {
+                "hello: Stand clear of the lever. Now, good morning.",
+                "bye: Mind the board that speaks.",
+                "work: Hold that. No, really hold it.",
+                "work: She goes down full and comes up curious.",
+                "evening: Listen to the drum. It says the same as my back.",
+                "night: I leave my hand on the brake when I sleep. My husband has got used to it.",
+                "any: They ask me if I would like to go down. Who would hold it?",
+                "storm: Barrel's full before I've turned round. A storm pays for itself.",
+            },
+            new[]
+            {
+                "hello: Mind out. My neck can't look at you.",
+                "bye: I'd wave, but I'm holding on.",
+                "work: It's salt. It came all this way up to be on an egg.",
+                "work: Two crates and a letter. The letter's the heavy one.",
+                "noon: I put it down at noon, and then I'm too tall till evening.",
+                "evening: One more. I said that three crates ago.",
+                "night: Without the band on I feel my thoughts might get out.",
+                "any: The band goes on the brow. The brow gets used to it.",
+                "wind: In a wind I carry stones. They keep me honest.",
+            },
+            new[]
+            {
+                "hello: Slowly. It has all been here a while.",
+                "bye: You go by the rock side. I'm used to the other.",
+                "work: Mind. This is somebody's soil.",
+                "work: Heavy? It's the going round corners.",
+                "noon: Seventy up, thirty down. The thirty is worse.",
+                "evening: That was the last of it. There is always a last of it, and then {2} whistles.",
+                "night: My brow is still carrying. Tell it.",
+                "any: {2} has the salt and I have the soil. He gets the thanks.",
+                "rain: Wet soil. It weighs the same as a cousin.",
+                "noon: Mm... pull...",
+            },
+            new[]
+            {
+                "hello: Don't look up. Everybody looks up.",
+                "bye: Look at it twice.",
+                "work: Put your finger in the hole. That was yesterday's cloud.",
+                "work: It was a good knot. Now it's a better one.",
+                "dawn: They're heavy this morning. Hold the jar, not me.",
+                "evening: It swells. The nets will run tonight.",
+                "night: I hear them drip. It's how I know I've slept.",
+                "any: The holes are the work. The string is only there to keep them apart.",
+                "any: Her door is blue. You may knock at any hour.",
+                "wind: It took a net last spring. Somebody down there has a very fine bedspread.",
+                "work: Somebody's rain, down there. Not ours.",
+            },
+            new[]
+            {
+                "hello: If you sit, sit back a bit. No, I'm fine here.",
+                "bye: I'll be here. So will it.",
+                "work: My feet are over the sea. It does them good.",
+                "noon: That tall one will reach the third island by night.",
+                "evening: Our shadow's out there on the cloud, look. That's how big we are.",
+                "night: Now count. I had it at eleven, and then I sneezed.",
+                "any: Best seat in the world, and it's a plank.",
+                "any: The storm watcher. Sleeps by day, and badly.",
+                "any: I've let go of nothing yet, and I'm eighty.",
+                "storm: From here the thunder comes up. It takes some getting used to.",
+                "any: I sit here. The cloud does the walking.",
+            },
+            new[]
+            {
+                "hello: Hold this. Now you've a job.",
+                "bye: If a line goes past you, catch it. Then shout.",
+                "work: Hold that end. No, hold it.",
+                "noon: It is still now. The big one hangs there like washing.",
+                "evening: She comes down slower than she went up. She likes the gold.",
+                "night: I leave the small one up. Somebody should be awake.",
+                "any: The first line over was a kite's. Then came the rope, then the grandmothers.",
+                "any: Give me the wind's name today, and I'll give you a kite for it.",
+                "wind: Now she pulls. Feel that, that's somebody else's weather.",
+            },
+            new[]
+            {
+                "hello: No, me first. I saw the ship first.",
+                "bye: No, stay. Oh, all right.",
+                "day: No, that's the big one's line. This is only mine.",
+                "evening: No, it isn't dark. That's only down there.",
+                "night: No, I'm holding the line for her. I'm not even yawning.",
+                "any: No, you're too heavy. I weighed you with my eye.",
+                "any: No! I saw the ship first.",
+                "storm: No, I'm not scared. It's under us, it can't climb.",
+            },
+            new[]
+            {
+                "hello: No, up here.",
+                "bye: No.",
+                "day: No. I'm on a line. It's blue.",
+                "evening: No, I'm counting who goes home. You make it wrong.",
+                "night: No. I live up here now.",
+                "any: No, my line's longer than yours.",
+                "any: No. I dropped a stone, and I'm still listening.",
+                "wind: No, it's the wall that's moving.",
+                "any: No. I'm not allowed past the knot.",
+            },
+            new[]
+            {
+                "hello: Sit. The floor is as good as anybody's.",
+                "bye: Short line, now.",
+                "work: It is warm here, over the inn's smoke.",
+                "noon: Quiet. They sleep now, and what they say then is the best of it.",
+                "evening: Sell it now or carry it home. That is all a market is.",
+                "night: Somebody has to sit up with the baskets. They're only half done, they fret.",
+                "any: The cloth seller. The blue is not for sale, it is for finding you.",
+                "any: The rope maker. Every house here is his fault.",
+                "any: Everybody's roof is somebody's street. I know who walks on mine by the cough.",
+                "rain: We don't move for wet. We turn the baskets over and sit on them.",
+                "any: The water boils early and the beans don't care.",
+            },
+            new[]
+            {
+                "hello: Give me your thumb. Hold that there.",
+                "bye: Two turns and a tuck. Say it as you go.",
+                "work: Three strands, and each one thinks it's holding up the house.",
+                "noon: Three strands. Two would do. That is why three.",
+                "evening: This one is for a house not built yet. They have only got the quarrel so far.",
+                "night: My hands go on without me. Look at them.",
+                "any: When a rope is old we give it a day off, and then a fire.",
+                "wind: That flat note, that's a slack one. I'll see to it in the morning.",
+                "noon: ...three strands...",
+            },
+            new[]
+            {
+                "hello: You are not tied. Never mind, nor is the goat.",
+                "bye: Shut the gate. There's no fence, but shut the gate.",
+                "work: Eleven goats, ten roofs. There's always talk.",
+                "noon: They sleep standing up. I tried it, I walked off a step.",
+                "evening: Ten. Somebody is on {5}'s side of the hill again.",
+                "night: If you hear feet on the roof, that's the roof.",
+                "storm: They won't look at it. A goat has no use for a thing it can't climb.",
+                "any: Two knots, one goat.",
+                "noon: Mmh... not that goat...",
+            },
+            new[]
+            {
+                "hello: Breathe first. The talk will still be here.",
+                "bye: Count your children, then go in.",
+                "work: I only sat down to look at a knot.",
+                "noon: Shh. The rock is asleep as well, put your hand on it.",
+                "evening: They bring me the bad knots at evening. I undo them, and hear about it.",
+                "night: You knocked. Good, that's what the blue is for.",
+                "any: My line's older than your boat.",
+                "any: I was let go twice. They held on.",
+                "storm: Bring the frightened ones here. I tell them it's the soup.",
+            },
+            new[]
+            {
+                "hello: Eyes on the far post. Feet know the rest.",
+                "bye: One foot, then the board, then the other.",
+                "work: Never run. It wakes the boards.",
+                "noon: At noon it sways least. That's when I look at the ones I don't like.",
+                "evening: One more time along. Then they can hold each other.",
+                "night: I walk it dark. It's shorter.",
+                "any: The first one we hung. It has not come down.",
+                "any: One foot, then ask the board, then the other foot.",
+                "wind: In step with it. Not against it.",
+                "noon: Mmh. Who's tied?",
+            },
+            new[]
+            {
+                "hello: Wait, no, it's stopped. Hello.",
+                "bye: Listen to the third one as you go by.",
+                "work: Listening to the ropes. That one is lying.",
+                "noon: Hush, you can hear the cloud now. It sounds like somebody about to speak.",
+                "evening: The ropes go slack at evening, and then they gossip.",
+                "night: That's the wheel, that's the inn's door, that's me.",
+                "any: There's a town inside a mountain, with a roof over its sky. I tell them, and they pass me the beans.",
+                "any: I've stood on this board since it was a tree. Somebody else's tree.",
+                "wind: That note's new. Somebody has hung out a very large shirt.",
+            },
+            new[]
+            {
+                "hello: Drink first. It was a cloud this morning.",
+                "bye: Follow the gutter. It knows.",
+                "work: I'm walking up the gutter. Somebody's got my water.",
+                "noon: At noon it runs thin as a hair. Nobody washes, everybody looks at everybody.",
+                "evening: Three jars at that door. I say nothing, I only count.",
+                "night: Listen, it's running. That's the whole town being paid.",
+                "any: Water is nobody's. A dry gutter is everybody's.",
+                "any: Whoever finds the gutter dry walks up it. It's always me.",
+                "fog: It's in the gutter before it's in the street. Hold on to it.",
+            },
+            new[]
+            {
+                "hello: New feet. The boards will learn them.",
+                "bye: Not on the wet one.",
+                "work: I sweep it out over the edge. Somebody down there must wonder.",
+                "noon: Nobody walks at noon, so it stays swept. I look at it.",
+                "evening: Goats come home at evening. I start again.",
+                "night: I still hear which step it is. That was the fourth.",
+                "any: The fourth one speaks, and the ninth one only thinks it does.",
+                "any: This gutter's got a leaf in it. We've no trees, so I'm keeping the leaf.",
+                "rain: I don't sweep wet. I push it, and it comes back.",
+            },
+            new[]
+            {
+                "hello: Is it you for whom the bread is? No.",
+                "bye: If you see my sister, it's no.",
+                "work: Down is harder. Ask my knees.",
+                "noon: Everybody's asleep. I've three answers, and nobody to give them to.",
+                "evening: Evening messages are short. Come home, mostly.",
+                "night: I had one left, and I can't think whose.",
+                "any: A sailor told me of people under the sea, with lamps. I gave him soup and sat him down.",
+                "any: Slowly. The street's got all day.",
+                "wind: I shout it now. By the corner, it's somebody else's message.",
+            },
+            new[]
+            {
+                "hello: Stand there. No, you're in tomorrow.",
+                "bye: Take a coat. Not now, tomorrow, after noon.",
+                "work: You can see tomorrow from here. It is wet.",
+                "noon: See how it's heaped up on the cold side? They'll be wet by evening.",
+                "evening: It'll lightning tonight, down on the left. We've kept you a place.",
+                "night: At night I read it by the flashes. It's a slow book, with very good pictures.",
+                "any: I'm looking at tomorrow. It's nearly finished.",
+                "storm: I said so. I'd like one of them to look up, just once.",
+                "wind: The dent has moved. So has my cap, and we agree.",
+                "calm: Clear down to the sea. Tomorrow too.",
+            },
+            new[]
+            {
+                "hello: Is that blue? No, never mind, stand still.",
+                "bye: Go to the Lip, now. I will finish here.",
+                "work: That blue is wrong. One can't find a child in that blue.",
+                "noon: She'll not come down for noon. I take it up to her, she says it's cold.",
+                "evening: It's gold for as long as it takes to say so.",
+                "night: One thread tonight. I sew the tail, {6} talks to the kite.",
+                "any: The kite maker. If it flies, it is hers.",
+                "any: She has had my scissors since the spring. They fly now, I expect.",
+                "wind: Everybody wants a kite today. Yesterday it was only cloth.",
+                "work: Lighter than the talk about it.",
+            },
+            new[]
+            {
+                "hello: I was here first. No, go on.",
+                "bye: Till the wind turns.",
+                "work: I'm not buying. I'm giving it time to be cheaper.",
+                "noon: At noon she sleeps on it. Then the price is what her cheek says.",
+                "evening: Now it's cheap. Now I don't need it.",
+                "night: I bought it. Don't look at me.",
+                "any: The dyer. You will know him by the hands.",
+                "any: I like this board. It says the same thing each time.",
+                "rain: A wet cloth weighs more. She knows it, and I know it.",
+                "any: Standing. It is most of the work.",
+            },
+            new[]
+            {
+                "hello: Duck. That's a sleeve.",
+                "bye: Mind the light. It comes off the cloud as well.",
+                "work: The sun does this side, the cloud does the other. I only turn it at noon.",
+                "noon: Now I turn it. Hold that corner, you've clean hands.",
+                "evening: Here it comes over the saddle. Slow as cattle.",
+                "night: I left one shirt out. In the morning it'll be a bucket.",
+                "any: I know everybody's knees from here. They're on the line.",
+                "any: You learn who's quarrelled. They hang it at different ends.",
+                "fog: It's in the sheets. I'll wring it out and we'll drink it.",
+                "wind: Two pegs. Three for my mother-in-law's.",
+                "day: All that sun up here, and they've got the lid on below.",
+                "noon: ...pull up the washing...",
+            },
+            new[]
+            {
+                "hello: You're in time. Look there, no, lower.",
+                "bye: Tell the harbour what you saw. They never ask us.",
+                "work: Two islands on, they'll be bringing in their washing. Look, now.",
+                "noon: A hole in the cloud, there. Look, somebody's whole island.",
+                "evening: Look, it is lit inside. They will hear it down there before we do.",
+                "night: I watch till the cold side goes grey. Then it's {5}'s.",
+                "calm: Flat as milk today. You'd think you could walk on it, and you'd be wrong.",
+                "storm: The storm's back is prettier than its face. I'd tell it, but it never turns.",
+                "evening: It is lit from below tonight.",
+            },
+            new[]
+            {
+                "hello: No, you're it.",
+                "bye: No, you're still it.",
+                "day: No. I'm being weather.",
+                "evening: No, I live out here. The bed's only for when it rains.",
+                "night: No, that flash was mine.",
+                "any: No. Mother says that one is a cloud.",
+                "any: No, no. You go first.",
+                "storm: No! That was the big one, and you talked.",
+            },
+            new[]
+            {
+                "hello: No, I wasn't running.",
+                "bye: No time.",
+                "day: No, it was walking. It was quick walking.",
+                "evening: No, Gran said I may stay up till it's all gone under.",
+                "night: No, I'm asleep. I'm only standing.",
+                "any: No, he pushed the goat.",
+                "any: No! The goat isn't tied either.",
+                "wind: No, I leaned on it and it held me. Watch, no, don't watch.",
+            },
+            new[]
+            {
+                "hello: We were just talking of you. Well, of somebody.",
+                "bye: Tie the door.",
+                "work: I sell nothing. I keep the place warm for my sister, who sells nothing either.",
+                "noon: Noon is for lying down and saying one more thing.",
+                "evening: Beans, and what the basket brought. Tonight that's a hat.",
+                "night: One cup more. Then home, along the rock.",
+                "any: The inn. Beans, and what the basket brought.",
+                "any: Someone told {14} there's a town inside a hill. He's been so happy since.",
+                "rain: Bring your cup out. It fills itself, slowly.",
+            },
+            new[]
+            {
+                "hello: Ask her what she wants for it. No, let me.",
+                "bye: My line to yours.",
+                "work: She said two coils. I said one, and we're both enjoying it.",
+                "noon: We stop at noon. I hold her sleeve so I don't lose my place.",
+                "evening: I come to look at it. It never says anything back, and that's the good of it.",
+                "night: I'm going. I'm only waiting for one more flash.",
+                "any: {14} says people live inside a mountain. I asked him who dusts it.",
+                "any: The weather reader. He says rain, and somebody down there has it.",
+                "any: Catching my breath. I had it a moment ago.",
+                "storm: Look at it, all that temper. And not one word reaches us.",
+            },
+            new[]
+            {
+                "hello: You came up on my rope. How was it?",
+                "bye: Go down with somebody heavy. It's quicker.",
+                "work: One barrel down, one of you up. That's all the lift is.",
+                "noon: {1} has it at noon. I sit and listen for what she does wrong.",
+                "evening: I'm not on the brake now. I keep pulling at things.",
+                "night: That was the drum. Or it was dinner.",
+                "any: You sit in it an hour, and it's all grey. Some people sing.",
+                "any: Look at the rope, not the drop. The rope's better company.",
+                "wind: She won't bring it up in this. I would, but that's why there are two of us.",
+                "noon: Mm... got hold of it...",
+            },
+            new[]
+            {
+                "hello: Mind the jar. It's full, and so is my foot.",
+                "bye: Mind your cup.",
+                "work: Dry nets. The cloud keeps low today.",
+                "noon: I shut the tap at noon. It drips anyway, it's nobody's servant.",
+                "dawn: One morning, forty jars. The cloud hasn't missed it.",
+                "evening: The cloud's coming up. By dark you could touch it, if you leaned, and don't.",
+                "night: I'm up before the light. So I'm already late for bed.",
+                "any: It's dry up here. We drink what the nets kept.",
+                "fog: Put your tongue out. That's how it's done.",
+            },
+            new[]
+            {
+                "hello: Not on the bean. There, that's a path.",
+                "bye: If you're coming up again, bring soil.",
+                "work: I carried that soil up. Say hello to it.",
+                "noon: Too bright to dig. I sit here and be shade for that one.",
+                "evening: They clap me home at the inn. It's for the beans.",
+                "night: I can hear them grow. It's a small sound, like nothing.",
+                "any: That row is my mother's soil. That row's a sailor's, he paid with it.",
+                "any: The goat woman. The roof is the pasture.",
+                "any: We've no trees. I had a stick once that thought about it.",
+                "rain: That's for the beans. We only stand under it.",
+            },
+            new[]
+            {
+                "hello: Is that knot yours, or did somebody help?",
+                "hello: Wait, there. Now you may step.",
+                "bye: Tight rope, short walk.",
+                "work: That one wants a wedge. It doesn't know it yet.",
+                "noon: I tap them all at noon, when they're quiet. That one's sulking.",
+                "evening: I had a drink, and now they all sound sound.",
+                "night: I don't lie down till I've leaned on it. It doesn't mind.",
+                "any: My mother tied that knot. We don't touch it.",
+                "any: A tight rope sings, a slack one tells lies. That one tells jokes.",
+                "wind: Now they talk. Stand here, put your ear on the post.",
+                "any: I had a hat. It is weather now.",
+            },
+            new[]
+            {
+                "hello: No, I'm shopping.",
+                "bye: No, not that way. That way.",
+                "day: No, it's my coin. I'm only holding it for her.",
+                "noon: No, I'm not tired. She is.",
+                "evening: No, I had my bread. This is another.",
+                "night: No.",
+                "any: No, that's not the ground. That's only cloud.",
+                "any: No. You smell of sea.",
+                "rain: No, it isn't wet. It's cloud, you drink it.",
+            },
+        },
     };
+
+    public static bool AlsoTheirCitys(string cast) => cast != null && alsoTheirCitys.Contains(cast);
 
     public static int Count(string cast) => all.TryGetValue(cast, out var people) ? people.Length : 0;
 

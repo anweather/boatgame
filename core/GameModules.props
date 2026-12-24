@@ -2093,6 +2093,7 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeApart.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/PeakTold.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeBody.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeFolk.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeGround.cs"                         Module="city" />
@@ -2121,6 +2122,9 @@
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownWayGround.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Towns/TownDay.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Towns/TownTalking.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Towns/TownTold.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageDay.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageFog.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageLaying.cs"                           Module="city" />

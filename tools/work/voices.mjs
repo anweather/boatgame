@@ -7,7 +7,7 @@ import { compendium, foldersHere, folderOf, kitsHere, murmurNumbers, proposedHer
 
 export const voicesFile = 'unity/Assets/Boat/Scripts/Talk/CityVoices.cs';
 export const ownFile = 'unity/Assets/Boat/Scripts/Talk/PeopleLines.cs';
-export const ownSays = { home: ['home/says/people-1.txt', 'home/says/people-2.txt'], near: ['home/says/near.txt'] };
+export const ownSays = { home: ['home/says/people-1.txt', 'home/says/people-2.txt'], near: ['home/says/near.txt'], 'peak-hanging': ['peak/says/hanging.txt'] };
 const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'neverSaid'];
 const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain', 'shore', 'shoreWaits', 'shoreEcho', 'cloth'];
 const talkMaps = ['jobs', 'places', 'toward', 'by'];
@@ -80,15 +80,19 @@ export function peopleHere(cast) {
 export function ownSource(casts) {
   return `using System.Collections.Generic;
 
-// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
+// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), and those of the city above the clouds, who say their city's lines beside their own (AlsoTheirCitys), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
 public static class PeopleLines
 {
-    public const string Home = "home", Near = "near";
+    public const string Home = "home", Near = "near", OverTheClouds = "peak-hanging";
+
+    static readonly HashSet<string> alsoTheirCitys = new() { OverTheClouds };
 
     static readonly Dictionary<string, string[][]> all = new()
     {
 ${casts.map(({ cast, people }) => `        [${s(cast)}] = new[]\n        {\n${people.map((p) => `            new[]\n            {\n${p.lines.map((l) => `                ${s(called(l, people))},`).join('\n')}\n            },`).join('\n')}\n        },`).join('\n')}
     };
+
+    public static bool AlsoTheirCitys(string cast) => cast != null && alsoTheirCitys.Contains(cast);
 
     public static int Count(string cast) => all.TryGetValue(cast, out var people) ? people.Length : 0;
 

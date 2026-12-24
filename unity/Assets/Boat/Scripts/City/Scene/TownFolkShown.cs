@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way.
+// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way. Where people talk (Talks), whoever is spoken with is lifted out of the one mesh and drawn alone, turned to who they speak with and, if asked, with a hand held out, and laid back into it afterwards; one who walks stands still meanwhile.
 public sealed class TownFolkShown : MonoBehaviour
 {
     static readonly int LookId = Shader.PropertyToID("_BaseMap");
@@ -15,12 +15,30 @@ public sealed class TownFolkShown : MonoBehaviour
         public Mesh[] steps;
         public float waited;
         public Vector3 heads;
+        public float? turned;
     }
+
+    sealed class Lifted
+    {
+        public Transform at;
+        public MeshFilter shown;
+        public Mesh own, handOut;
+        public PlacePerson who;
+        public float turn;
+        public float? wants;
+        public bool gives;
+    }
+
+    const float TurnRate = 190f, Together = 0.25f;
 
     const float Round = 0.2f, Sitting = 1.15f;
 
     readonly List<Walker> walkers = new();
     readonly List<Object> made = new();
+    readonly Dictionary<int, Lifted> lifted = new();
+    readonly List<int> laidBack = new();
+    TownFolkMade folk;
+    Mesh all;
     FolkSolid solid;
     Material cloth;
 
@@ -33,7 +51,64 @@ public sealed class TownFolkShown : MonoBehaviour
         }
     }
 
-    public IEnumerable<int> Laying(TownFolkMade folk)
+    public void Stands(TownStoodOne[] into)
+    {
+        System.Array.Clear(into, 0, into.Length);
+        if (folk == null || !gameObject.activeInHierarchy) return;
+        foreach (var p in folk.standing)
+            if (p.number < into.Length) into[p.number] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(p.number, out var one) ? one.turn : p.turn, pose = p.pose, tall = p.tall };
+        foreach (var w in walkers)
+            if (w.stroll.person.who is var p && p.number < into.Length) into[p.number] = new TownStoodOne { here = true, at = w.at.position, turn = w.at.localEulerAngles.y, pose = p.pose, tall = p.tall, walks = true };
+    }
+
+    public void Turns(int number, float? toward, bool handOut)
+    {
+        foreach (var w in walkers)
+            if (w.stroll.person.who.number == number) w.turned = toward;
+        if (!lifted.TryGetValue(number, out var one))
+        {
+            if (toward == null || folk == null) return;
+            int k = folk.from.FindIndex(f => f.who.number == number);
+            if (k < 0 || !TownFolkMade.Upright(folk.from[k].who)) return;
+            one = new Lifted { who = folk.from[k].who, own = Meshed(folk.Own(k)), handOut = folk.handsOut.TryGetValue(number, out var hand) ? Meshed(hand) : null };
+            one.turn = one.who.turn;
+            one.at = Stood("Somebody spoken with", out one.shown);
+            one.at.localPosition = one.who.at;
+            lifted[number] = one;
+            all.SetTriangles(folk.Without(lifted.Keys), 0, false);
+        }
+        (one.wants, one.gives) = (toward, handOut && toward != null);
+    }
+
+    void Turned(float dt)
+    {
+        laidBack.Clear();
+        foreach (var (number, one) in lifted)
+        {
+            float want = one.wants ?? one.who.turn;
+            one.turn = Mathf.MoveTowardsAngle(one.turn, want, TurnRate * dt);
+            one.at.localRotation = Quaternion.Euler(0f, one.turn, 0f);
+            one.shown.sharedMesh = one.gives && one.handOut != null ? one.handOut : one.own;
+            if (one.wants == null && Mathf.Abs(Mathf.DeltaAngle(one.turn, want)) < 0.5f) laidBack.Add(number);
+        }
+        LayBack();
+    }
+
+    void LayBack()
+    {
+        if (laidBack.Count == 0) return;
+        foreach (int number in laidBack)
+        {
+            var one = lifted[number];
+            lifted.Remove(number);
+            foreach (var m in new[] { one.own, one.handOut })
+                if (m != null && made.Remove(m)) Destroy(m);
+            Destroy(one.at.gameObject);
+        }
+        all.SetTriangles(folk.Without(lifted.Keys), 0, false);
+    }
+
+    public IEnumerable<int> Laying(TownFolkMade folk, bool talks = false)
     {
         var palette = new Texture2D(Mathf.Max(1, folk.palette.Count), 1, TextureFormat.RGBA32, false) { name = "The folk's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         for (int i = 0; i < folk.palette.Count; i++) palette.SetPixel(i, 0, folk.palette[i]);
@@ -41,10 +116,11 @@ public sealed class TownFolkShown : MonoBehaviour
         made.Add(palette);
         cloth = StandInLooks.Paletted(KitDrawn.Paint(KitLook.Cloth), palette, "Folk");
         made.Add(cloth);
+        this.folk = folk;
         if (folk.still.triangles.Count > 0)
         {
             Stood("Those who stand", out var all);
-            all.sharedMesh = Meshed(folk.still);
+            all.sharedMesh = this.all = Meshed(folk.still, talks);
             foreach (var p in folk.standing)
             {
                 var c = all.gameObject.AddComponent<CapsuleCollider>();
@@ -78,7 +154,7 @@ public sealed class TownFolkShown : MonoBehaviour
         return go.transform;
     }
 
-    Mesh Meshed(TownFolkMade.Shape shape)
+    Mesh Meshed(TownFolkMade.Shape shape, bool changes = false)
     {
         var m = new Mesh { name = "Folk", indexFormat = shape.vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         m.SetVertices(shape.vertices);
@@ -86,7 +162,7 @@ public sealed class TownFolkShown : MonoBehaviour
         m.SetUVs(0, shape.uvs);
         m.SetTriangles(shape.triangles, 0);
         m.RecalculateBounds();
-        m.UploadMeshData(true);
+        m.UploadMeshData(!changes);
         made.Add(m);
         return m;
     }
@@ -95,6 +171,13 @@ public sealed class TownFolkShown : MonoBehaviour
     {
         foreach (var w in walkers)
         {
+            if (w.turned is { } toward)
+            {
+                w.waited += GameClock.Step;
+                w.at.localRotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(w.at.localEulerAngles.y, toward, TurnRate * GameClock.Step), 0f);
+                w.shown.sharedMesh = w.steps[Mathf.RoundToInt(Together * w.steps.Length) % w.steps.Length];
+                continue;
+            }
             if (past is { } by) w.waited += GameClock.Step * (1f - FolkManners.GoesOn(w.at.localPosition, new Vector2(w.heads.x, w.heads.z), 1f, by));
             var (at, turn, step) = w.stroll.At(seconds - w.waited);
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
@@ -109,13 +192,21 @@ public sealed class TownFolkShown : MonoBehaviour
         using var cost = Cost.Of("TownFolkShown.Update");
         Vector3? past = Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null;
         Step(GameClock.Time, past);
+        if (lifted.Count > 0) Turned(GameClock.Step);
         solid ??= new FolkSolid(this);
         solid.Begin(transform, past);
         foreach (var w in walkers) solid.Walks(w.at, past, w.stroll.person.who.Young ? 1.3f : PlacePerson.Grown, w.stroll.person.who.Young);
         solid.End();
     }
 
-    void OnDisable() => solid?.Gone();
+    void OnDisable()
+    {
+        solid?.Gone();
+        foreach (var w in walkers) w.turned = null;
+        laidBack.Clear();
+        laidBack.AddRange(lifted.Keys);
+        LayBack();
+    }
 
     void OnDestroy()
     {
