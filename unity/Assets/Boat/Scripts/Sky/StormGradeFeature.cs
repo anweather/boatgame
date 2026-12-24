@@ -22,7 +22,7 @@ public class StormGradeFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || Sky.GradeNow < LeastGrade || renderingData.cameraData.cameraType != CameraType.Game) return;
+        if (material == null || Sky.GradeNow < LeastGrade || renderingData.cameraData.cameraType != CameraType.Game || CloudFeature.DepthAlone(renderingData.cameraData.camera)) return;
         pass.material = material;
         renderer.EnqueuePass(pass);
     }

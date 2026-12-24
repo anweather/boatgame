@@ -47,9 +47,11 @@ public class CloudFeature : ScriptableRendererFeature
         over ??= new OverPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
     }
 
+    public static bool DepthAlone(Camera camera) => camera.targetTexture is { } into && into.graphicsFormat == GraphicsFormat.None;
+
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || !theSky.Here) return;
+        if (material == null || !theSky.Here || DepthAlone(renderingData.cameraData.camera)) return;
         if (renderingData.cameraData.cameraType == CameraType.Game)
         {
             pass.material = material;

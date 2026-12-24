@@ -23,7 +23,7 @@ public class ToneCurveFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || renderingData.cameraData.cameraType != CameraType.Game) return;
+        if (material == null || renderingData.cameraData.cameraType != CameraType.Game || CloudFeature.DepthAlone(renderingData.cameraData.camera)) return;
         material.SetFloat(KneeId, ToneCurve.Knee);
         material.SetFloat(SpreadId, ToneCurve.WhiteSpread);
         pass.material = material;
