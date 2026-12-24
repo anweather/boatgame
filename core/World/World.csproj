@@ -473,6 +473,13 @@
     <Compile Include="$(Game)Boats/RaftKeeps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftSea.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftSailMark.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeGrowth.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeLamp.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeGifts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeStores.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeShelter.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeSides.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SmallBoatParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipClimb.cs" Link="Game/%(Filename)%(Extension)" />

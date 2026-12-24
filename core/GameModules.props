@@ -1188,7 +1188,14 @@
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeGifts.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeGrowth.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeLamp.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeShelter.cs"                             Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeSides.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeStores.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSailMark.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSea.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSkins.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSteps.cs"                                   Module="boats" />

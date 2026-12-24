@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The crew's mark painted into the raft's own sail (#1656, behind -raft-made): its strokes (RaftMade.MarkOnSail) drawn once into a picture as large as the sail, which the sail's shader soaks into its cloth (SailCloth.hlsl), so the paint bends, glows against the sun and is seen through just as the cloth is.
+// The crew's mark painted into the raft's own sail (#1656, behind -raft-made): its strokes (RaftSailMark.OnSail) drawn once into a picture as large as the sail, which the sail's shader soaks into its cloth (SailCloth.hlsl), so the paint bends, glows against the sun and is seen through just as the cloth is.
 public static class RaftMark
 {
     const int Texels = 1024;
@@ -39,7 +39,7 @@ public static class RaftMark
         GL.PushMatrix();
         GL.LoadOrtho();
         GL.Begin(GL.TRIANGLES);
-        foreach (var (look, a, b, c, e) in RaftMade.MarkOnSail(mark))
+        foreach (var (look, a, b, c, e) in RaftSailMark.OnSail(mark))
         {
             GL.Color(look == CityLooks.MarkRed ? Red : Black);
             foreach (var p in new[] { a, b, c, a, c, e }) GL.Vertex3(p.x, p.y, 0f);
