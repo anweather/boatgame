@@ -34,6 +34,10 @@ Nobody has seen these in Unity; the rest of the round comes after them.
    then **New game** from the menu in each: the same line again.
 8. Two builds, one with nothing typed and one with `-nothing-new`: the joiner is told what differs; "Start again like your friend's" on it, both ways round, and they stand in one world.
 9. A save of 0.0.13 loaded with nothing typed: it is what every friend will do.
+10. **The lighter smoothing (#1647), on the Mac:** start a build with nothing typed. The log says `EDGES smoothed by the edge filter`, and Settings says "by itself: lighter" with a line why when the row is chosen. Set it to on, off and by itself in turn: does the picture change at once, and do ropes, masts and rigging crawl with the filter while the boat rolls? On the PC the same start says `with 4 samples a pixel`, and no `PICTURE` line comes in ten minutes.
+11. **Low detail (#1647):** set it in a build, in the village at noon: nothing pink or black (the shaders without the soft shade are not in a build), corners lighter, grass ending nearer, shadows whole. Back to middle: all as before.
+12. **The clouds drawn first (#1647):** dawn, noon, a storm and above the clouds with `-cloud-sea`: the same clouds as before, none a frame behind while the view turns.
+13. **No stalls (#1647):** `-frame-watch`, sail an hour round home and out 10 km: which `FRAME SLOW` lines are left, and do any name `Calm.Plan`, `Fog.Plan`, `Sky.Cells` or `Sky.Region`? A whale's song and a dinosaur's call heard the first time: no hitch.
 
 ## The round, in the order a crew would sail it
 

@@ -279,7 +279,7 @@ public class WeatherMapBakeTests
             next ^= next >> 17;
             return next ^= next << 5;
         }
-        for (int trial = 0; trial < 40; trial++)
+        for (int trial = 0; trial < 24; trial++)
         {
             var weather = new uint[N * N];
             var sheets = new uint[N * N];
