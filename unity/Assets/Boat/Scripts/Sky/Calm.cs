@@ -155,28 +155,30 @@ public static class Calm
         public float lasts;
     }
 
+    static readonly PaceKept.For kept = new(RuiningStorm.Without);
+
     readonly struct Key : System.IEquatable<Key>
     {
         readonly int seed;
         readonly long i, j, g;
         readonly float hourShift;
-        readonly PaceSettings pace;
+        readonly PaceKept pace;
 
-        public Key(int seed, long i, long j, long g, PaceSettings pace, float hourShift)
+        public Key(int seed, long i, long j, long g, PaceKept pace, float hourShift)
         {
             this.seed = seed;
             this.hourShift = hourShift;
             this.i = i;
             this.j = j;
             this.g = g;
-            this.pace = RuiningStorm.Without(pace);
+            this.pace = pace;
         }
 
-        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && pace.Equals(o.pace);
+        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && ReferenceEquals(pace, o.pace);
 
         public override bool Equals(object o) => o is Key k && Equals(k);
 
-        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, hourShift, pace.GetHashCode());
+        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, hourShift, pace.number);
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, Planned> known = new();
@@ -192,7 +194,7 @@ public static class Calm
 
     public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
-        var key = new Key(seed, i, j, g, pace, hourShift);
+        var key = new Key(seed, i, j, g, kept.Of(pace), hourShift);
         if (known.TryGetValue(key, out var found)) return found;
         var shared = planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() =>
         {
