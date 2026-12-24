@@ -6,10 +6,12 @@ From `tools/hollow-page/Maker/House.cs` and `Things.cs`; the sites are `HollowSi
 
 | Kind | What it is | How many |
 |---|---|---|
-| a home | one room of low rubble walls; two in three have a board deck over it, with the bed, the table and the washing up there under the open dark; the third is open from above, half under a cloth | 18 |
+| a row house (`cut`) | one room cut into the terrace behind it, a lit door and window to the lane, half a cloth for a lid | on the three highest terraces |
+| a home | one room of low rubble walls; two in three have a board deck over it, with the bed, the table and the washing up there under the open dark; the third is open from above, half under a cloth | most of the lower terraces |
 | a tall house | a stone room, a board room on it with windows, half a cloth for a lid | 8 |
 | a house on stilts | board walls on posts in the lake, a walk of boards round it, fish hung behind | 4 |
-| a hung house | a floor on four ropes from the roof, woven walls, a lamp under it so that nobody walks into its shadow | 4 |
+| a hung house | a floor on four ropes from the roof, woven walls, a lamp under it so that nobody walks into its shadow | 32 |
+| the lamp house | a stair of boards with a white rail, round the great pillar four times and a quarter, to a ring with fourteen great lamps under a roof of cloth | 1 |
 | a dark house | those who bake, smoke and watch by night live here and have no lamp at their door | 3 |
 | shops, workrooms, the inn, the long loom, the salt store, the school, the smithy | wider doors; the school has walls to the hip and a cloth over all; the smithy has three walls and stands alone on the fall, for its noise and its smoke | 15 |
 

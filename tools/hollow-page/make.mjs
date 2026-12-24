@@ -1,4 +1,4 @@
-// Makes the hollow's page into out/: runs the maker (Maker/, plain C#) unless told not to, packs its streams as base64 files of under 900,000 bytes, and lays the page's own files beside the parts of the walking page it uses. Usage: node tools/hollow-page/make.mjs [--shapes <folder already made>] [--quick] [--page (the page's files alone)].
+// Makes the hollow's page into out/: runs the maker (Maker/, plain C#) unless told not to, packs its streams as base64 files of under 900,000 bytes, and lays the page's own files beside the parts of the walking page it uses. Usage: node tools/hollow-page/make.mjs [--shapes <folder already made>] [--quick] [--dark] [--page (the page's files alone)].
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ if (!args.includes('--page')) {
   if (!given) {
     const bin = join(tmpdir(), 'hollow-bin');
     execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-o', bin, '-v', 'q', '--nologo'], { stdio: 'inherit' });
-    execFileSync('dotnet', [join(bin, 'hollowmaker.dll'), made, ...(args.includes('--quick') ? ['--quick'] : [])], { stdio: 'inherit' });
+    execFileSync('dotnet', [join(bin, 'hollowmaker.dll'), made, ...['--quick', '--dark'].filter((a) => args.includes(a))], { stdio: 'inherit' });
   }
   for (const f of readdirSync(out)) if (/^(shapes|loose|air)-\d+\.json$/.test(f)) rmSync(join(out, f));
   const sent = {};

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 public sealed class Bake
 {
     public const int Moments = 5;
+    public static bool dark;
 
     public readonly Vector3[] lamp, from;
     public readonly float[] open, day;
@@ -16,7 +17,7 @@ public sealed class Bake
 
     public static float MomentAt(int k) => -17f + 34f * k / (Moments - 1);
 
-    public Bake(Mesh m, List<int> solid, List<Lamp> lamps, Action<string> said, bool quick, int rock, int rockEnd)
+    public Bake(Mesh m, List<int> solid, List<Lamp> lamps, Action<string> said, bool quick, int rock, int rockEnd, List<int> plain, int plainEnd)
     {
         int n = m.at.Count;
         var at = m.at.ToArray();
@@ -29,6 +30,7 @@ public sealed class Bake
         day = new float[n];
         spot = new float[Moments][];
         for (int k = 0; k < Moments; k++) spot[k] = new float[n];
+        if (dark) return;
         var lights = new (Vector3 at, Vector3 tint, float much, float clear)[lamps.Count];
         for (int i = 0; i < lamps.Count; i++)
         {
@@ -79,7 +81,7 @@ public sealed class Bake
             beams[k] = list.ToArray();
             said($"moment {MomentAt(k):0.0}: the spot lies at {HollowSun.Spot(MomentAt(k), 3f)}, {list.Count} points");
         }
-        float dull = quick ? 1e-3f : 1.5e-4f;
+        float dull = quick ? 1e-3f : 5e-4f;
         var normals = new Vector3[n];
         for (int i = 0; i < n; i++) normals[i] = V(m.way[i]);
         Parallel.For(0, (n + 511) / 512, part =>
@@ -107,7 +109,7 @@ public sealed class Bake
                 foreach (var (middle, whole, own, strongest) in heaps)
                 {
                     float two = Vector3.DistanceSquared(middle, p);
-                    if (two < (quick ? 26f * 26f : 34f * 34f)) foreach (int l in own) One(l);
+                    if (two < (quick ? 15f * 15f : 23f * 23f)) foreach (int l in own) One(l);
                     else if (probe || Vector3.Dot(middle - p, w) > -6f) One(strongest, 1f, whole);
                 }
                 lamp[i] = sum;
@@ -134,7 +136,7 @@ public sealed class Bake
             }
         });
         said($"first light, {clock.Elapsed.TotalSeconds:0.0} s");
-        int Round = quick ? 26 : 44;
+        int Round = quick ? 26 : 38;
         var ways = new Vector3[Round];
         for (int i = 0; i < Round; i++)
         {
@@ -198,6 +200,8 @@ public sealed class Bake
         }
         Smoothed(at, solid, lights, rock, rockEnd);
         Evened(solid, rock, rockEnd);
+        Smoothed(at, plain, lights, rockEnd, plainEnd);
+        Evened(plain, rockEnd, plainEnd);
         for (int i = 0; i < n; i++)
         {
             float bright = from[i].Length(), rest = extraLamp[i].X + extraLamp[i].Y + extraLamp[i].Z, whole = lamp[i].X + lamp[i].Y + lamp[i].Z;
@@ -242,7 +246,7 @@ public sealed class Bake
         {
             float least = 1e9f;
             foreach (var l in lights) least = MathF.Min(least, Vector3.DistanceSquared(l.at, V(at[first + i])));
-            much[i] = Math.Clamp((MathF.Sqrt(least) - 8f) / 10f, 0f, 1f);
+            much[i] = Math.Clamp((MathF.Sqrt(least) - 5f) / 8f, 0f, 1f);
         });
         var pairs = new List<(int, int)>();
         for (int t = 0; t < tris.Count; t += 3)

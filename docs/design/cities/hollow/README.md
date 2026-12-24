@@ -1,12 +1,13 @@
-# The town in the hollow (`hollow`)
+# The city in the hollow (`hollow`)
 
 Describes: `LandPlan/Hollow/` (`HollowPlan`, `HollowSites`, `HollowSolid`, `HollowSun`: plain sums, nothing raises them in the game yet) and its page, `tools/hollow-page/` (brief 313). All of it is proposed, for the
 owner to keep or change. The way in is brief 314's, its sounds are brief 320's.
 
 ## What it is
 
-A normal town, inside a mountain. Some four hundred people, forty-odd houses, a market, a smithy, a school, washing on lines, gossip. It stands on white
-terraces in a cavern three hundred metres across and ninety high, by a black lake that shows every lamp a second time. There is one hole in the roof.
+A normal city, inside a mountain. A thousand people, a hundred and fifty houses, a market, a smithy, a school, washing on lines, gossip. It stands on seven white
+terraces in a cavern three hundred metres across and ninety high, and above them hangs from the roof, by a black lake that shows every lamp a second time. In its middle a stair winds up round the
+greatest pillar to **the lamp house**, a ring of light 41 m over the lake, where every lamp of the city is filled and every lid is made: whoever is lost looks up. There is one hole in the roof.
 For forty minutes a day the sun comes down through it and its spot crosses the town, and everybody goes with it. They call that hour **the Light**.
 
 ## Nobody sees it from the sea
@@ -32,7 +33,9 @@ Metres; x east, z north, y up from the lake. The hall's middle is 0, 0. `HollowP
 | the lake | the west and south-west, over a third of the floor | black, still, 9 m at its deepest |
 | the first street | the north shore, west to east, into the market | |
 | the market | 5, 3, 22 | the Light crosses it |
-| the terraces | north and east of the market, at 3, 7, 12 and 18 m | white flowstone; the houses |
+| the terraces | north and east of the market, at 3, 7, 12 and 18 m; in the north on up the wall at 25, 32 and 40 m | white flowstone; the houses |
+| the lamp house | round the great pillar, 33, 45: 250 m of stair to a ring 41 m up | the building everybody names |
+| the hung rows | three, at 33 to 57 m, over the north of the city: 28 houses, joined by bridges and two ladders | those who like it quiet, and those who came last |
 | the fall | south of the market, under the hole | blocks as big as houses; the smithy stands on it |
 | the white wall | the north-east end of the hall, curved round the ledge | nothing is built against it; six lamps at its foot |
 | the hung houses | under the low roof in the north-east, 12 m over the highest terrace | those who like it quiet |

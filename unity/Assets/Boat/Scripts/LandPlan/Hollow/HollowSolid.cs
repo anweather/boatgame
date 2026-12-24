@@ -29,7 +29,11 @@ public sealed class HollowSolid
 
     static float Noise(float x, float y, float z, float wide, int salt) => GorgeNoise.At(x / wide, y / wide, z / wide, Salt + salt);
 
-    public static float Round(float x, float z) => Mathf.Sqrt(x * x / (HollowPlan.East * HollowPlan.East) + z * z / (HollowPlan.Deep * HollowPlan.Deep));
+    public static float Round(float x, float z)
+    {
+        float deep = z > 0f ? Mathf.Lerp(HollowPlan.North, HollowPlan.Deep, Eased((x - 62f) / 34f)) : HollowPlan.Deep;
+        return Mathf.Sqrt(x * x / (HollowPlan.East * HollowPlan.East) + z * z / (deep * deep));
+    }
 
     public static float Within(float x, float z)
     {
@@ -95,7 +99,7 @@ public sealed class HollowSolid
 
     public static float Roof(float x, float z)
     {
-        float round = Round(x, z), dome = 27f + (HollowPlan.RoofHigh - 27f) * Mathf.Sqrt(Mathf.Clamp01(1f - round * round * round));
+        float round = Round(x, z), dome = Mathf.Min(HollowPlan.RoofHigh, 27f + (HollowPlan.RoofHigh - 27f) * Mathf.Sqrt(Mathf.Clamp01(1f - round * round * round)) + (z > 60f && x < 70f ? 26f * Eased((z - 60f) / 40f) * Eased((70f - x) / 20f) * Eased((x + 110f) / 25f) : 0f));
         float low = Mathf.Exp(-((x - 74f) * (x - 74f) + (z - 82f) * (z - 82f)) / 1100f);
         float bosses = Noise(x, 60f, z, 24f, 9);
         dome = Mathf.Lerp(dome, Mathf.Max(dome, HollowPlan.WhiteHigh + 9f), White(x, z));

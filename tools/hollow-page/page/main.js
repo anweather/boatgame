@@ -228,7 +228,7 @@ export function frame(dt, exact) {
   const asleep = Math.max(0, Math.min(1, hour > 12 ? (hour - 21.4) / 1.2 : (5.9 - hour) / 1.2));
   hall.dims = (1 - 0.42 * share) * (1 - 0.45 * asleep);
   const list = alive.hands.map((h) => [Math.hypot(h[0] - eye[0], h[1] - eye[1], h[2] - eye[2]), h]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((x) => x[1]);
-  if (!state.held && state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, 0.42 * (1 - 0.8 * share)]);
+  if (state.held ? state.held.lamp : state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, (state.held ? 1.1 : 0.42) * (1 - 0.8 * share)]);
   hall.hands.fill(0);
   list.slice(0, 4).forEach((h, i) => {
     hall.hands.set(h, i * 4);

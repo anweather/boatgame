@@ -78,4 +78,25 @@ else {
     }
     assert.deepEqual(wrong, []);
   });
+  if (!process.env.HOUSES) test('the lamp house is climbed to its crown, and the first hung row walked to its end', () => {
+    const on = (t) => {
+      const a = ((150 + 1530 * t) * Math.PI) / 180;
+      return [33 + Math.cos(a) * 9.6, 7 + 34 * t, 45 + Math.sin(a) * 9.6];
+    }, wrong = [];
+    let b = at(...on(0.004));
+    for (let t = 0.02; t < 0.995 && !wrong.length; t += 0.02) {
+      const r = goes(b, on(t), 0.4);
+      if (r) wrong.push(`the lamp house: ${r}`);
+    }
+    const row = facts.sites.filter((s) => s.name.startsWith('the hung row')).slice(0, 12);
+    b = at(row[0].at[0], row[0].at[1], row[0].at[2] - 0.6);
+    for (const s of row.slice(1)) {
+      const r = goes(b, [s.at[0], s.at[1], s.at[2] - 0.6], 0.4);
+      if (r) {
+        wrong.push(`${s.name}: ${r}`);
+        b = at(s.at[0], s.at[1], s.at[2] - 0.6);
+      }
+    }
+    assert.deepEqual(wrong, []);
+  });
 }

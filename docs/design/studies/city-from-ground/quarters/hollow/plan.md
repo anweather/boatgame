@@ -12,5 +12,6 @@
 | 6 | the market an empty floor; the rock's two colours still leaf-shaped | the eye among the people; soft long stains |
 | 7 | two strangers: blurred rock from near, dots in the haze, bare house sides, paving like tiles, leaves like diamonds | finer grain, a finer haze, nets, shelves and wood on the walls, broken paving, smaller leaves |
 | 8 | nothing came back from the far wall; the people wore another city's clothes | the white wall; their own quilting and shoulder lamps; sound |
+| 9 | the curator: a town, not a city; soft stone; a floor nobody has worn; people in an even field | three terraces more, the lamp house, 28 hung houses, windows in the pillars; beds, joints and wet streaks; small stones polished in the middle and dirty at the edge, gutters, bowls; people in twos to fives, children running in the Light; far shapes, so that the ledge draws a third of what it did |
 
 **Weak still:** the ground between the ways is bare; the walls of the hall are soft from near; people do not walk round each other; the crowd's chairs are carried a little stiffly.

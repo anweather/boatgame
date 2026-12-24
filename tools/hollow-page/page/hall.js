@@ -3,7 +3,8 @@ import { eyeMatrix, linked, mirrored, program, sunMatrix, told, within } from '.
 import * as paints from './paints.js';
 
 export const Stride = 28, Moments = 5;
-const Wide = 24, logged = (v) => (v ? 2 ** (v / 12.75 - 14) : 0);
+export const Wide = 24;
+const logged = (v) => (v ? 2 ** (v / 12.75 - 14) : 0);
 
 async function joined(name, count) {
   const parts = await Promise.all(Array.from({ length: count }, async (_, i) => {
@@ -26,7 +27,7 @@ export async function sent(on = () => {}) {
 export function laid(facts, bytes) {
   const n = facts.corners, cells = [];
   let first = 0, o = n * Stride;
-  for (const [layer, count, ends, x, y, z, unit, hx, hy, hz] of facts.cells) {
+  for (const [layer, count, ends, x, y, z, unit, hx, hy, hz, kx, kz] of facts.cells) {
     const corners = new Uint8Array(count * Stride);
     for (let s = 0; s < Stride; s++) {
       const from = s * n + first;
@@ -44,7 +45,7 @@ export function laid(facts, bytes) {
       tri[i] = was;
     }
     first += count;
-    cells.push({ layer, count, ends, lo: [x, y, z], hi: [hx, hy, hz], unit, corners, tri });
+    cells.push({ layer, count, ends, lo: [x, y, z], hi: [hx, hy, hz], square: [kx * Wide, kz * Wide], unit, corners, tri });
   }
   return { cells };
 }
@@ -140,6 +141,7 @@ export class Hall {
     part(9, 1, gl.UNSIGNED_BYTE, 26);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ends);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, c.tri, gl.STATIC_DRAW);
+    if (c.layer >= 3) c.corners = c.tri = null;
     gl.bindVertexArray(null);
   }
 
@@ -343,7 +345,7 @@ export class Hall {
     gl.useProgram(s.p);
     told(gl, s, { seen: this.shadeAt });
     for (const c of this.town.cells) {
-      if (c.layer === 3 || !within(this.shadeAt, c.lo, c.hi)) continue;
+      if (c.layer >= 3 || !within(this.shadeAt, c.lo, c.hi)) continue;
       told(gl, s, { lo: c.lo, unit: c.unit });
       gl.bindVertexArray(c.vao);
       gl.drawElements(gl.TRIANGLES, c.ends, gl.UNSIGNED_SHORT, 0);
@@ -390,6 +392,10 @@ export class Hall {
     const list = [];
     for (const c of this.town.cells) {
       const far = Math.hypot(...[0, 1, 2].map((k) => Math.max(c.lo[k] - eye[k], 0, eye[k] - c.hi[k])));
+      if (c.layer !== 3) {
+        const off = Math.hypot(...[0, 1].map((k) => Math.max(c.square[k] - eye[k * 2], 0, eye[k * 2] - c.square[k] - Wide)));
+        if (c.layer > 3 ? off < reach : off >= reach) continue;
+      }
       if (c.layer === 2 && far > reach) continue;
       if (c.hi[1] < under || !within(view, c.lo, c.hi)) continue;
       list.push([far, c]);
@@ -461,12 +467,12 @@ export class Hall {
       gl.viewport(0, 0, this.mirror.wide, this.mirror.high);
       const below = [eye[0], -eye[1], eye[2]], flipped = mirrored(v.seen, 0), b = this.back;
       this.back = Float32Array.from(b, (n, i) => (i % 4 === 1 ? -n : n));
-      this.after(this.scene(flipped, below, 0.01, things, this.phone ? 12 : 26, shape, [dot_[0] * 2, 0]));
+      this.after(this.scene(flipped, below, 0.01, things, this.phone ? 8 : 20, shape, [dot_[0] * 2, 0]));
       this.back = b;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.main.drawn);
     gl.viewport(0, 0, wide, high);
-    const kept = this.scene(v.seen, eye, -99, things, this.phone ? 30 : 58, shape, dot_);
+    const kept = this.scene(v.seen, eye, -99, things, this.phone ? 26 : 44, shape, dot_);
     if (wet) {
       const s = this.programs.lake;
       gl.useProgram(s.p);

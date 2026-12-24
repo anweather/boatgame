@@ -1,4 +1,4 @@
-// Makes the hollow for its page: wears the rock, lays the town on it, lays the light into both, and writes them as plain streams a square at a time, with the lamps, the places people stand, the ladders and the ways said beside them. Usage: hollowmaker <folder> [--quick (coarse rock, no second light)].
+// Makes the hollow for its page: wears the rock, lays the town on it, lays the light into both, and writes them as plain streams a square at a time, with the lamps, the places people stand, the ladders and the ways said beside them. Usage: hollowmaker <folder> [--quick (coarse rock, no second light)] [--dark (no light at all, to walk on)].
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,6 +15,7 @@ public static class Program
     {
         string folder = args[0];
         bool quick = args.Contains("--quick");
+        Bake.dark = args.Contains("--dark");
         Directory.CreateDirectory(folder);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         void Said(string what) => Console.WriteLine($"hollow: {what}");
@@ -22,8 +23,8 @@ public static class Program
         Town.solid = solid;
         float k = quick ? 1.7f : 1.25f;
         var xs = HollowSkin.Lines(-164f, 194f, x => k * (x < -112f ? 1.1f : x < 92f ? 0.62f : 1.05f));
-        var ys = HollowSkin.Lines(-10f, 151f, y => k * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : Mathf.Min(1.7f, 0.5f + (y - 23f) * 0.12f)));
-        var zs = HollowSkin.Lines(-196f, 124f, z => k * (z < -66f ? 1.1f : z < 104f ? 0.62f : 1.05f));
+        var ys = HollowSkin.Lines(-10f, 151f, y => k * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : y < 45f ? 0.7f : Mathf.Min(1.8f, 0.7f + (y - 45f) * 0.1f)));
+        var zs = HollowSkin.Lines(-196f, 152f, z => k * (z < -66f ? 1.1f : z < 140f ? 0.62f : 1.05f));
         var skin = HollowSkin.Made(solid, xs, ys, zs);
         Said($"rock of {skin.tris.Count / 3} triangles on {xs.Length} x {ys.Length} x {zs.Length}, {clock.Elapsed.TotalSeconds:0.0} s");
         var s = new Shapes();
@@ -44,6 +45,11 @@ public static class Program
         }
         for (int i = 0; i < m.way.Count; i++)
             if (float.IsNaN(m.way[i].x) || m.way[i].sqrMagnitude < 0.01f) m.way[i] = Vector3.up;
+        var far = new Shapes { far = true };
+        Town.Lay(far);
+        int farFrom = m.at.Count;
+        for (int i = 0; i < far.to.at.Count; i++) m.Corner(far.to.at[i], far.to.way[i].sqrMagnitude < 0.01f || float.IsNaN(far.to.way[i].x) ? Vector3.up : far.to.way[i], far.to.along[i], far.to.look[i], far.to.tint[i]);
+        foreach (int t in far.to.tris) m.tris.Add(farFrom + t);
         int rock = m.at.Count;
         var ways = new Vector3[skin.at.Count];
         var looks = new (byte look, byte tint)[skin.at.Count];
@@ -54,19 +60,32 @@ public static class Program
         });
         for (int i = 0; i < skin.at.Count; i++) m.Corner(skin.at[i], ways[i], Vector3.up, looks[i].look, looks[i].tint);
         foreach (int t in skin.tris) m.tris.Add(rock + t);
+        int rockFar = m.at.Count;
+        const float Wide = 3f;
+        var plain = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => x < -112f || x > 92f ? 3f : 2.1f), HollowSkin.Lines(-10f, 151f, y => y < 42f ? 1.5f : Wide), HollowSkin.Lines(-196f, 152f, z => z < -66f ? 3f : 2.1f));
+        for (int i = 0; i < plain.at.Count; i++)
+        {
+            var way = solid.Out(plain.at[i], 0.8f);
+            var (look, tint) = Made(solid, plain.at[i], way);
+            m.Corner(plain.at[i], way, Vector3.up, look, tint);
+        }
+        foreach (int t in plain.tris) m.tris.Add(rockFar + t);
+        Said($"from far: {far.to.tris.Count / 3} triangles of town, {plain.tris.Count / 3} of rock");
         int probes = m.at.Count;
         foreach (var at in Probes()) m.Corner(at, Vector3.up, Vector3.up, Look.Of("skylit"), 128);
         var stops = new List<int>();
         for (int t = 0; t < m.tris.Count; t += 3)
         {
             var kind = Look.All[m.look[m.tris[t]]].kind;
-            if (kind is Kind.Glow or Kind.Water) continue;
+            if (kind is Kind.Glow or Kind.Water || m.tris[t] >= rockFar || m.tris[t] >= farFrom && m.tris[t] < rock) continue;
             for (int c = 0; c < 3; c++) stops.Add(m.tris[t + c]);
         }
         Echo.Tell(folder, solid, Said);
-        var bake = new Bake(m, stops, s.lamps, Said, quick, rock, probes);
+        var farRock = new List<int>();
+        foreach (int t in plain.tris) farRock.Add(rockFar + t);
+        var bake = new Bake(m, stops, s.lamps, Said, quick, rock, rockFar, farRock, probes);
         Air(folder, bake, probes);
-        Write(folder, m, bake, s, rock, Said);
+        Write(folder, m, bake, s, farFrom, rock, rockFar, Said);
         Said($"whole, {clock.Elapsed.TotalSeconds:0.0} s");
     }
 
@@ -78,21 +97,21 @@ public static class Program
             foreach (var w in HollowPlan.Ways)
             {
                 float d = HollowPlan.Off(w.at, p.x, p.z, out float up);
-                if (Mathf.Abs(up - p.y) < 1f && w.name is not ("the long stair" or "the smith's way" or "the quiet walk" or "the way to the shout")) paved = Mathf.Max(paved, Mathf.Clamp01((w.wide * 0.5f + 0.75f - d) / 0.8f));
+                if (Mathf.Abs(up - p.y) < 1f && w.name is not ("the long stair" or "the smith's way" or "the quiet walk" or "the way to the shout")) paved = Mathf.Max(paved, d < w.wide * 0.5f - 0.05f ? 0.55f + 0.45f * (1f - d / (w.wide * 0.5f)) : 0.55f * Mathf.Clamp01((w.wide * 0.5f + 0.55f - d) / 0.6f));
             }
         if (p.y < 3.4f && p.y > 2.6f && n.y > 0.5f)
             foreach (var (at, reach) in HollowPlan.Pads)
                 if (at.y == 3f && at.x > 0f && at.x < 30f) paved = Mathf.Max(paved, Mathf.Clamp01((reach + 0.4f - Mathf.Sqrt((at.x - p.x) * (at.x - p.x) + (at.z - p.z) * (at.z - p.z))) / 0.8f));
-        if (HollowSolid.White(p.x, p.z) > 0.4f && p.x > 98f && p.y > c.floor + 1f) return (Look.Of("white wall"), 128);
         float flow = Mathf.Clamp01(0.5f + 0.8f * (noise + 0.25f * fine - 0.12f)) * (p.y > 34f ? 0.8f : 1f);
         flow = Mathf.Max(flow, Mathf.Clamp01((c.pillar + 6f) / 4f));
+        if (p.x > 90f) flow = Mathf.Max(flow, HollowSolid.White(p.x, p.z) * Mathf.Clamp01((p.y - c.floor) / 3f) * Mathf.Clamp01((c.roof - 4f - p.y) / 7f));
         float terrace = Mathf.Clamp01((p.x + 106f) / 5f) * Mathf.Clamp01((c.floor + 4.2f - p.y) / 2f) * (p.y > 0.9f ? 1f : 0f) * Mathf.Clamp01(p.x > -2f ? (p.z + 34f - Mathf.Max(0f, 30f - p.x) * 0.6f) / 8f : 1f);
         flow = Mathf.Max(flow, terrace);
         return (Look.Of("rock"), (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(paved > 0f ? 0.5f + 0.5f * paved : 0.5f * flow)));
     }
 
     public static readonly Vector3 AirFrom = new(-130f, 0.7f, -100f);
-    public static readonly (int x, int y, int z) AirMany = (78, 14, 69);
+    public static readonly (int x, int y, int z) AirMany = (78, 18, 81);
     const float AirStep = 3f;
 
     static IEnumerable<Vector3> Probes()
@@ -126,15 +145,15 @@ public static class Program
 
     static sbyte Small(float v) => (sbyte)Mathf.Clamp(Mathf.RoundToInt(v * 127f), -127, 127);
 
-    static void Write(string folder, Mesh m, Bake b, Shapes s, int rock, Action<string> said)
+    static void Write(string folder, Mesh m, Bake b, Shapes s, int farFrom, int rock, int rockFar, Action<string> said)
     {
         var squares = new Dictionary<(int, int, int), List<int>>();
         for (int t = 0; t < m.tris.Count; t += 3)
         {
             Vector3 p = m.at[m.tris[t]], q = m.at[m.tris[t + 1]], r = m.at[m.tris[t + 2]], mid = (p + q + r) / 3f;
             var look = Look.All[m.look[m.tris[t]]];
-            int layer = m.tris[t] >= rock ? 0 : m.fine.Contains(t) ? 2 : 1;
-            var key = (Mathf.FloorToInt(mid.x / Square), Mathf.FloorToInt(mid.z / Square), look.kind == Kind.Water ? 3 : layer);
+            int layer = m.tris[t] >= rockFar ? 4 : m.tris[t] >= rock ? 0 : m.tris[t] >= farFrom ? 5 : m.fine.Contains(t) ? 2 : 1;
+            var key = (Mathf.FloorToInt(mid.x / Square), Mathf.FloorToInt(mid.z / Square), look.kind == Kind.Water && layer < 4 ? 3 : layer);
             if (!squares.TryGetValue(key, out var l)) squares[key] = l = new List<int>();
             l.Add(t);
         }
@@ -168,7 +187,7 @@ public static class Program
                     hi = Vector3.Max(hi, m.at[v]);
                 }
                 float unit = Mathf.Max(Unit, Mathf.Max(hi.x - lo.x, Mathf.Max(hi.y - lo.y, hi.z - lo.z)) / 65000f);
-                if (key.Item3 == 0) unit = 0.0026f;
+                if (key.Item3 is 0 or 4) unit = 0.0026f;
                 lo = new Vector3(Mathf.Floor(lo.x / unit) * unit, Mathf.Floor(lo.y / unit) * unit, Mathf.Floor(lo.z / unit) * unit);
                 foreach (int v in own)
                 {
@@ -220,7 +239,7 @@ public static class Program
                     order.WriteByte((byte)z);
                 }
                 if (heads.Length > 1) heads.Append(',');
-                heads.Append(FormattableString.Invariant($"[{key.Item3},{own.Count},{tri.Count},{lo.x:0.#####},{lo.y:0.#####},{lo.z:0.#####},{unit:0.######},{hi.x:0.##},{hi.y:0.##},{hi.z:0.##}]"));
+                heads.Append(FormattableString.Invariant($"[{key.Item3},{own.Count},{tri.Count},{lo.x:0.#####},{lo.y:0.#####},{lo.z:0.#####},{unit:0.######},{hi.x:0.##},{hi.y:0.##},{hi.z:0.##},{key.Item1},{key.Item2}]"));
                 corners += own.Count;
                 triangles += tri.Count / 3;
             }

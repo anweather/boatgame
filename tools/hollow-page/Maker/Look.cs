@@ -68,7 +68,6 @@ public readonly struct Look
         new("skylit", Kind.Day, 0.5f, 0.72f, 1f, 0f, 1f),
         new("char", Kind.Wood, 0.05f, 0.045f, 0.04f, 0.2f),
         new("pan water", Kind.Water, 0.05f, 0.09f, 0.09f, 1f),
-        new("white wall", Kind.Plaster, 0.68f, 0.66f, 0.61f, 0.45f),
         new("day rock", Kind.Rock, 0.4f, 0.38f, 0.34f, 0.2f),
     };
 

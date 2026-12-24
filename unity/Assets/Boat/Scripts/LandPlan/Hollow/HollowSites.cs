@@ -40,7 +40,72 @@ public readonly struct HollowSite
 
 public static class HollowSites
 {
-    public static readonly HollowSite[] All =
+    static HollowSite[] all;
+
+    public static HollowSite[] All => all ??= Whole();
+
+    static HollowSite[] Whole()
+    {
+        var all = new System.Collections.Generic.List<HollowSite>(ByHand);
+        string[] who = { "the spoon carver's", "the twins'", "the knot counter's", "the soup house", "the wick twister's", "the old rower's", "the salt weigher's", "the sleeve mender's", "the candle room", "the listener's", "the pot binder's", "the bell-less ringer's", "the three cousins'", "the wax house", "the glove house", "the left-handed smith's", "the uncle's", "the quilter's", "the needle house", "the tall aunt's", "the stone taster's", "the barrel house", "the whisperer's", "the ink maker's", "the net dyer's", "the drip counter's", "the bead house", "the tin mender's", "the sweeper's", "the lamp painter's" };
+        int named = 0;
+        void Row(string way, float every, float from, float side, float wide, float deep, bool face)
+        {
+            var at = HollowPlan.Way(way).at;
+            float gone = -from;
+            for (int k = 0; k + 1 < at.Length; k++)
+            {
+                Vector3 a = at[k], d = at[k + 1] - a;
+                float long_ = d.magnitude;
+                d /= long_;
+                var out_ = new Vector3(-d.z, 0f, d.x) * side;
+                for (; gone < long_; gone += every)
+                {
+                    if (gone < 0f) continue;
+                    var p = a + d * gone + out_ * (HollowPlan.Way(way).wide * 0.5f + 0.55f);
+                    float w = wide - 0.9f * ((named * 7) % 3) * 0.5f;
+                    var s = new HollowSite(who[named % who.Length] + (named >= who.Length ? ", " + (named / who.Length + 1) : ""), face ? named % 4 == 1 ? "tall" : "cut" : "home", p.x, p.y, p.z, Mathf.Atan2(-out_.x, -out_.z) * Mathf.Rad2Deg, w, deep);
+                    if (!Clear(s, all)) continue;
+                    all.Add(s);
+                    named++;
+                }
+                gone -= long_;
+            }
+        }
+        Row("the keepers' row", 6.9f, 3f, 1f, 5.9f, 4.1f, true);
+        Row("the weavers' row", 6.7f, 5f, 1f, 5.7f, 4.1f, true);
+        Row("the highest row", 7f, 2f, 1f, 5.9f, 4.4f, true);
+        Row("the rope walk", 7.6f, 4f, 1f, 6.4f, 4.8f, false);
+        Row("the rope walk", 7.6f, 8f, -1f, 6.2f, 3.6f, false);
+        Row("the quiet walk", 7.4f, 6f, 1f, 6f, 4.4f, false);
+        Row("the back lane", 7.6f, 4f, -1f, 6f, 4.2f, false);
+        Row("the school lane", 7.8f, 9f, 1f, 6f, 4.6f, false);
+        for (int i = 0; i < 28; i++)
+        {
+            int row = i < 12 ? 0 : i < 21 ? 1 : 2, k = row == 0 ? i : row == 1 ? i - 12 : i - 21;
+            float x = row == 0 ? 49f - k * 8.4f : row == 1 ? -36f + k * 8.8f : 26f - k * 8.6f, up = 33f + row * 10.4f + 1.1f * GorgeNoise.Hash(i, 3, 1, 2) + k * 0.25f, z = 88f - row * 8f + 2.6f * GorgeNoise.Hash(i, 5, 1, 2);
+            all.Add(new HollowSite("the hung row, " + (i + 1), "hung", x, up, z, 180f, 4.6f + 0.8f * GorgeNoise.Hash(i, 9, 1, 2), 4.2f));
+        }
+        return all.ToArray();
+    }
+
+    static bool Clear(HollowSite s, System.Collections.Generic.List<HollowSite> all)
+    {
+        for (float a = -0.5f; a <= 0.5f; a += 0.125f)
+            for (float b = 0f; b <= 1f; b += 0.125f)
+            {
+                var p = s.at + s.Right * (s.wide * a) + s.Into * (s.deep * b);
+                foreach (var o in all)
+                    if (Mathf.Abs(o.at.y - p.y) < 5f && o.Off(p.x, p.z) < 0.6f) return false;
+                foreach (var w in HollowPlan.Ways)
+                    if (HollowPlan.Off(w.at, p.x, p.z, out float up) < w.wide * 0.5f + 0.4f && Mathf.Abs(up - p.y) < 6f) return false;
+                foreach (var (x, z, wide) in HollowPlan.Pillars)
+                    if ((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) < (wide + 3.4f) * (wide + 3.4f)) return false;
+            }
+        return true;
+    }
+
+    public static readonly HollowSite[] ByHand =
     {
         new("the boat keeper's", "home", -101f, 1.6f, 48.4f, 194f, 7.2f, 5.6f),
         new("the lamp filler's", "home", -91.5f, 1.6f, 46f, 194f, 6.8f, 5.6f),

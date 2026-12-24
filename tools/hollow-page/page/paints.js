@@ -174,34 +174,41 @@ void main() {
   if (kind == 0 || kind == 1) {
     vec3 p = at;
     float share = kind == 1 ? 1.0 : more.w, big = noise3(p * 0.23), mid = noise3(p * 0.9 + 7.0), small = noise3(p * 3.7), fine = near > 0.0 ? noise3(p * 14.0) : 0.5, grit = close > 0.0 ? noise3(p * 47.0) : 0.5;
-    float torn = share < 0.5 ? smoothstep(0.12, 0.88, share * 2.0 + (noise3(vec3(p.x * 0.55, up * 0.07, p.z * 0.55) + 40.0) - 0.5) * 0.9) : 1.0, paved = smoothstep(0.35, 0.65, share * 2.0 - 1.0 + (small - 0.5) * 0.3);
+    float torn = share < 0.5 ? smoothstep(0.12, 0.88, share * 2.0 + (noise3(vec3(p.x * 0.55, up * 0.07, p.z * 0.55) + 40.0) - 0.5) * 0.9) : 1.0, paved = smoothstep(0.2, 0.5, share * 2.0 - 1.0 + (small - 0.5) * 0.25);
     if (kind == 1) paved = 0.0;
-    float bed = noise(vec2(up * 2.3 + 1.6 * mid, (p.x + p.z) * 0.07)), crack = smoothstep(0.05, 0.0, abs(noise3(p * vec3(0.7, 1.5, 0.7) + 3.0) - 0.5)) * (0.4 + 0.6 * mid);
-    vec3 dark = c * mix(0.5, 1.4, big * 0.4 + mid * 0.35 + bed * 0.25) * (0.72 + 0.56 * small) * (1.0 - 0.6 * crack);
+    float bed = noise(vec2(up * 2.3 + 1.6 * mid, (p.x + p.z) * 0.07)), layer = up * 1.15 + 1.1 * big + 0.35 * mid + 0.1 * (p.x - p.z), step_ = fract(layer), own_ = hash(vec2(floor(layer), 7.0)), joint = abs(fract(dot(p.xz, vec2(0.83, 0.55)) * 0.36 + own_ * 5.0 + 0.25 * mid) - 0.5), split = abs(fract(dot(p.xz, vec2(-0.6, 0.8)) * 0.29 + own_ * 3.0 + 0.2 * small) - 0.5), crack = (smoothstep(0.09, 0.0, step_) * 0.9 + smoothstep(0.025, 0.0, joint) * step(0.35, own_) + smoothstep(0.02, 0.0, split) * step(own_, 0.6)) * clamp(1.0 - far / 48.0, 0.0, 1.0);
+    vec3 dark = c * mix(0.5, 1.4, big * 0.35 + mid * 0.25 + bed * 0.15 + own_ * 0.25) * (0.72 + 0.56 * small) * (1.0 - 0.6 * crack);
     dark = mix(dark, dark * vec3(1.25, 0.94, 0.68), smoothstep(0.55, 0.8, noise3(p * 0.4 + 11.0)) * 0.7);
     dark *= mix(1.0, (0.55 + 0.6 * fine) * (0.7 + 0.6 * grit), 0.85 * near);
     float wet = mix(0.25, 0.9, smoothstep(0.42, 0.7, noise3(p * vec3(0.5, 0.16, 0.5) + 23.0)));
     dark *= mix(1.0, 0.68, wet);
-    float darkHigh = (big * 0.6 + mid * 0.24 + small * 0.08 + bed * 0.13 - crack * 0.08 + (fine * 0.05 + grit * 0.012 * close) * near) * (0.3 + 0.7 * clamp(1.0 - far / 170.0, 0.0, 1.0));
-    float steep = 1.0 - smoothstep(0.35, 0.8, abs(n.y)), runs = noise3(vec3(p.x * 0.8 + mid, up * 0.13, p.z * 0.8)), folds = noise3(vec3(p.x * 2.3 + mid, up * 0.24 + 9.0, p.z * 2.3)), steps_ = sin(up * 13.0 + 6.0 * mid + 3.0 * folds) * 0.5 + 0.5, pan = noise(p.xz * 0.8), ridge = 1.0 - abs(noise(p.xz * 2.3 + pan) * 2.0 - 1.0);
+    float streak = smoothstep(0.58, 0.78, noise3(vec3(p.x * 2.6, up * 0.09, p.z * 2.6) + 60.0));
+    wet = max(wet, streak);
+    dark *= 1.0 - 0.45 * streak;
+    float darkHigh = ((smoothstep(0.0, 0.22, step_) - 0.6 * step_) * (0.05 + 0.09 * own_) * clamp(1.0 - far / 60.0, 0.0, 1.0)) + (big * 0.6 + mid * 0.24 + small * 0.08 + bed * 0.13 - crack * 0.08 + (fine * 0.05 + grit * 0.012 * close) * near) * (0.3 + 0.7 * clamp(1.0 - far / 170.0, 0.0, 1.0));
+    float steep = 1.0 - smoothstep(0.35, 0.8, abs(n.y)), runs = noise3(vec3(p.x * 0.8 + mid, up * 0.13, p.z * 0.8)), folds = noise3(vec3(p.x * 2.3 + mid, up * 0.24 + 9.0, p.z * 2.3)), steps_ = pow(fract(up * 2.4 + 1.2 * mid + 0.7 * folds), 0.6), pleat = 1.0 - abs(noise3(vec3(p.x * 1.7, up * 0.1 + 2.0, p.z * 1.7)) * 2.0 - 1.0), pan = noise(p.xz * 0.8), ridge = 1.0 - abs(noise(p.xz * 2.3 + pan) * 2.0 - 1.0);
     vec3 cream = kind == 1 ? c : vec3(0.52, 0.5, 0.455);
     cream *= mix(0.72, 1.12, mix(pan * 0.5 + mid * 0.5, runs * 0.6 + folds * 0.4, steep)) * (0.86 + 0.28 * small);
     cream = mix(cream, cream * vec3(0.84, 0.6, 0.36), smoothstep(0.48, 0.85, mix(noise(p.xz * 0.35 + 5.0), noise3(vec3(p.x * 0.5, up * 0.08 + 3.0, p.z * 0.5)), steep)) * 0.7);
     cream = mix(cream, cream * vec3(0.5, 0.49, 0.47), smoothstep(0.4, 0.9, noise3(p * vec3(0.3, 0.07, 0.3) + 31.0)) * 0.7);
     cream *= mix(1.0, 0.72 + 0.36 * fine + 0.2 * grit, 0.7 * near);
-    cream *= mix(1.0, 0.62, smoothstep(20.0, 60.0, up));
-    cream *= mix(1.0, 0.8 + 0.2 * steps_, steep * clamp(1.0 - far / 30.0, 0.0, 1.0));
-    float creamHigh = mix(mid * 0.05 + ridge * ridge * ridge * 0.008 + small * 0.012, runs * 0.3 + folds * 0.09 + mid * 0.16 + steps_ * 0.006 * near, steep) + (fine * 0.012 + grit * 0.003 * close) * near, creamSmooth = 0.4 + 0.45 * folds * steep + 0.3 * smoothstep(0.5, 0.75, pan) * (1.0 - steep);
+    cream *= mix(1.0, at.x > 90.0 && at.z > 0.0 ? 1.25 : 0.62, smoothstep(20.0, 60.0, up));
+    cream *= mix(1.0, (0.62 + 0.42 * steps_) * (0.78 + 0.34 * pleat), steep * clamp(1.0 - far / 30.0, 0.0, 1.0));
+    float creamHigh = mix(mid * 0.05 + ridge * ridge * ridge * 0.008 + small * 0.012, runs * 0.22 + folds * 0.07 + mid * 0.1 + pleat * pleat * pleat * 0.12 + steps_ * 0.022 * near, steep) + (fine * 0.012 + grit * 0.003 * close) * near, creamSmooth = 0.45 + 0.4 * pleat * steep + 0.3 * smoothstep(0.5, 0.75, pan) * (1.0 - steep);
     c = mix(dark, cream, torn);
     if (at.z < -138.0 && up > -0.2) c = mix(c * 0.8, vec3(0.09, 0.17, 0.045) * (0.45 + 0.7 * small + 0.5 * fine), smoothstep(0.42, 0.52, mid * 0.45 + big * 0.35 + small * 0.2 + 0.2 * n.y - 0.02) * smoothstep(-0.2, 1.5, up));
     h = mix(darkHigh, creamHigh, torn);
     smooth_ = mix(wet, creamSmooth, torn);
     if (paved > 0.0) {
       float r;
-      vec3 f = flagged(p.xz / 0.52 + 0.7 * vec2(noise(p.xz * 0.7), noise(p.xz * 0.7 + 8.0)) + 0.12 * vec2(small, mid), r, clamp(1.0 - far / 60.0, 0.0, 1.0));
-      c = mix(c, vec3(0.37, 0.355, 0.33) * f.x * (0.6 + 0.4 * small + 0.4 * noise(p.xz * 0.45)) * (0.8 + 0.4 * fine), paved);
-      h = mix(h, f.y + small * 0.006, paved);
-      smooth_ = mix(smooth_, 0.25 + 0.5 * noise(p.xz * 0.5), paved);
+      float middle = smoothstep(0.6, 0.95, share * 2.0 - 1.0), side = 1.0 - smoothstep(0.52, 0.66, share * 2.0 - 1.0);
+      vec3 f = flagged(p.xz / 0.31 + 0.8 * vec2(noise(p.xz * 0.9), noise(p.xz * 0.9 + 8.0)) + 0.2 * vec2(small, mid), r, clamp(1.0 - far / 44.0, 0.0, 1.0));
+      vec3 set = vec3(0.35, 0.335, 0.31) * f.x * (0.55 + 0.4 * small + 0.4 * noise(p.xz * 0.45)) * (0.72 + 0.56 * fine) * (0.9 + 0.2 * grit) * (1.0 + 0.3 * middle * f.z);
+      float dirt = clamp(side * (0.4 + 0.9 * mid) + (1.0 - f.z) * 0.55, 0.0, 1.0) * step(0.02, share);
+      set = mix(set, vec3(0.105, 0.085, 0.065) * (0.6 + 0.8 * fine), dirt * 0.8);
+      c = mix(c, set, paved);
+      h = mix(h, f.y * (1.0 - 0.45 * middle) + small * 0.004 + fine * 0.004 * near, paved);
+      smooth_ = mix(smooth_, mix(0.2, 0.72, middle * f.z) * (1.0 - 0.7 * dirt) + 0.15 * noise(p.xz * 0.6), paved);
     }
   } else if (kind == 2) {
     vec2 q = abs(n.y) > 0.7 ? at.xz * 3.4 : vec2(across * 3.1, up * 5.4);
@@ -235,6 +242,7 @@ void main() {
     h = f.y + g * 0.006;
     smooth_ *= 0.5 + 0.9 * worn;
   } else {
+    if (kind == 12) c *= 0.3;
     c *= 0.72 + 0.56 * tint;
     if (kind == 8 || kind == 11) c *= 0.86 + 0.28 * noise3(at * 9.0);
   }

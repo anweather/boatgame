@@ -3,8 +3,9 @@
 The town in the cave (`docs/design/cities/hollow/`), to walk in with a browser: a page of its own, with only this place in it. On the branch `pages/hollow`, one commit.
 
 ```sh
-node tools/hollow-page/make.mjs                 # wears the rock, builds the town, lays the light: about 3 minutes, into out/ (needs .NET 8)
-node tools/hollow-page/make.mjs --quick         # coarse rock, one bounce: 40 s, for a round of pictures
+node tools/hollow-page/make.mjs                 # wears the rock, builds the town, lays the light: about 5 minutes, into out/ (needs .NET 8)
+node tools/hollow-page/make.mjs --quick         # coarse rock, one bounce: 2 minutes, for a round of pictures
+node tools/hollow-page/make.mjs --dark          # no light at all: 25 s, for walk.test.mjs
 node tools/hollow-page/make.mjs --page          # the page's own files alone, after a change in page/
 node tools/hollow-page/see.mjs <folder> [--only 1,4,13] [--sheet all.jpg]    # the pictures of views.json
 node --test tools/hollow-page/walk.test.mjs     # a body walks every way, door, ladder and hung bridge

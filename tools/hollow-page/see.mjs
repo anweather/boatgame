@@ -31,7 +31,8 @@ async function taking(mine) {
   for (const v of mine) {
     const seen = await page.evaluate(async (v) => {
       const { hall, state } = window.hollow, to = v.at.map((c, i) => c - v.eye[i]), far = Math.hypot(...to), { frame } = await import('./main.js');
-      Object.assign(state, { held: { eye: v.eye, way: to.map((c) => c / far), fov: v.fov ?? 62 }, hour: v.hour ?? 9, scale: 1, share: 1, clock: v.clock ?? 40 });
+      state.yaw = Math.atan2(to[0], to[2]);
+      Object.assign(state, { held: { eye: v.eye, way: to.map((c) => c / far), fov: v.fov ?? 62, lamp: v.lamp }, hour: v.hour ?? 9, scale: 1, share: 1, clock: v.clock ?? 40 });
       for (let i = 0; i < 2; i++) frame(0.0001, true);
       return { ...hall.counted };
     }, v).catch((e) => ({ failed: e.message }));
