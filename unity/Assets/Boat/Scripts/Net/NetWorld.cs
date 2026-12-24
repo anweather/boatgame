@@ -687,7 +687,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
         if (joinPlanned) GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
-        if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);
+        if (!Pace.Settings.Equals(pace.Value.Value)) Pace.UseOfAnotherWorld(pace.Value.Value);
         if (!HostRules.HeardFromHost || HostRules.PlayersHurtPlayers != playersHurt.Value) HostRules.Heard(playersHurt.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)

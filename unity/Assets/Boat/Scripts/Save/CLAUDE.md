@@ -44,6 +44,7 @@ puts the world back from it.
 - **Whether it is saved as it is left:** `WorldToSave`, what `PauseMenu.InPlay` fills: never while the kept game is waited for or loaded,
   nor a friend's world; a first game once it has kept itself. **New game** keeps what was before beside it (`KeptSaves.SetBefore`,
   `before.json` and two more), and Load names it.
+- **A save's pace, and a host's,** is taken by `Pace.UseOfAnotherWorld`: the great storm this machine's world is in does not come along.
 - **A run's mark (#1730):** `RunMark` (`running.txt`: the process, when it began, its name) is written at the start and
   taken away at the end; one left is a game that stopped by itself: the menu's line, and `Player-prev.log` copied into
   `notes/`. A game started again by the one before, and one still running, are no crash.
