@@ -8,7 +8,7 @@ public class AllLooksTests
 
     static float[] Looks(string[] args) => new[]
     {
-        CloudFluff.Asked(args), CloudGold.Strength(args), CloudRim.Strength(args), CloudSea.Asked(args), CirrusCombed.Strength(args), SunsetBlue.Strength(args), Afterglow.Strength(args),
+        CloudFluff.Asked(args), CloudGold.Strength(args), CloudRim.Strength(args), CloudSea.Asked(args), SunsetBlue.Strength(args), Afterglow.Strength(args),
         MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args), LeafLight.Asked(args),
     };
 
@@ -18,6 +18,7 @@ public class AllLooksTests
         Assert.That(Looks(Plain), Is.All.EqualTo(1f));
         Assert.That(ShadeKept.Asked(Plain), Is.EqualTo(0f));
         Assert.That(Looks(new[] { "Boat.exe", AllLooks.Flag }), Is.EqualTo(Looks(Plain)), "the word that once turned them on may still be typed");
+        Assert.That(CirrusCombed.Strength(Plain), Is.EqualTo(0f), "the one look that is being made again");
         Assert.That(AllLooks.Said(Plain), Is.Null);
     }
 
@@ -53,7 +54,7 @@ public class AllLooksTests
     [Test]
     public void TheListOfLooksIsTheirOwnSwitches()
     {
-        var own = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, CirrusCombed.Flag, SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, FogDrifts.Flag, ShadeKept.Flag, EveningLight.Flag, LeafLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag };
+        var own = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, FogDrifts.Flag, ShadeKept.Flag, EveningLight.Flag, LeafLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag };
         Assert.That(AllLooks.Every, Is.EquivalentTo(own));
         foreach (string look in AllLooks.Every.Append(AllLooks.Flag)) Assert.That(CommandLine.Switches.Single(s => s.name == look).ToString(), Is.Not.Null, look);
     }

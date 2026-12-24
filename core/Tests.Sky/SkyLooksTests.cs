@@ -7,14 +7,14 @@ using NUnit.Framework;
 public class SkyLooksTests
 {
     [Test]
-    public void ABuildDrawsAnyMixWithTheVariantThatHoldsEveryLook()
+    public void ABuildDrawsTheGamesOwnLooksOrNoneByThemselvesAndAnythingElseWithTheMix()
     {
         foreach (string drawn in SkyLooks.Every.Append(SkyLooks.None))
         {
             Assert.That(SkyLooks.Held(drawn, true), Is.EqualTo(drawn), "the Editor has every variant");
-            Assert.That(SkyLooks.Held(drawn, false), Is.EqualTo(drawn == SkyLooks.None ? SkyLooks.None : SkyLooks.All));
+            Assert.That(SkyLooks.Held(drawn, false), Is.EqualTo(drawn == SkyLooks.None || drawn == SkyLooks.All ? drawn : SkyLooks.Mixed));
         }
-        Assert.That(SkyLooks.EditorsOwn.Append(SkyLooks.All), Is.EquivalentTo(SkyLooks.Every));
+        Assert.That(SkyLooks.EditorsOwn.Append(SkyLooks.All).Append(SkyLooks.Mixed), Is.EquivalentTo(SkyLooks.Every));
     }
 
     [Test]
@@ -57,7 +57,8 @@ public class SkyLooksTests
     public void AMixIsDrawnByAVariantThatHoldsEveryLookInIt()
     {
         Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Heaps));
-        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.All));
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, false, 1f, 1f, 1f), Is.EqualTo(SkyLooks.All), "what the game draws by itself");
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.Mixed), "the combed cirrus is off for everybody, so All has not a line of it");
         Assert.That(SkyLooks.Drawn(1f, 0f, 0f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.All));
     }
 

@@ -5,7 +5,7 @@ using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The shader variants no player meets are left out of a build before they are compiled: the sky's single looks and odd mixes (SkyLooks.EditorsOwn: a build draws every look or none, SkyLooks.Held) and the land's impossible mixes (SandPatchPlan.EverDrawn). In the Editor nothing is left out. What was kept and left out is counted for the build's line in the log (WindowsBuild).
+// The shader variants no player meets are left out of a build before they are compiled: the sky's single looks (SkyLooks.EditorsOwn: a build draws the game's own looks, none, or any mix, SkyLooks.Held) and the land's impossible mixes (SandPatchPlan.EverDrawn). In the Editor nothing is left out. What was kept and left out is counted for the build's line in the log (WindowsBuild).
 public class VariantsMet : IPreprocessShaders
 {
     static readonly HashSet<string> EditorsOwn = new(SkyLooks.EditorsOwn);

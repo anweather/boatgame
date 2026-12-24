@@ -22,6 +22,6 @@ test("the daily line counts the merge's checks by whether they need the engine",
 test("every line of the game's owed file names its experiment and its tidy-up, and none is a look that is on by itself (D65)", () => {
   const rows = readRows(), looks = readFileSync(path.join(root, 'unity/Assets/Boat/Scripts/World/AllLooks.cs'), 'utf8').match(/Every =\s*\{([^}]*)\}/)[1].match(/-[a-z-]+/g);
   assert.ok(rows.every((r) => /^#\d+$/.test(r.experiment) && /^#\d+$/.test(r.tidy)));
-  assert.equal(looks.length, 15);
+  assert.equal(looks.length, 14);
   assert.deepEqual(rows.filter((r) => looks.includes(r.name)), []);
 });
