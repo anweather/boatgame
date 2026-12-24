@@ -92,6 +92,14 @@ public sealed partial class LandShownStep : RaisingStep
         if (drawn.shadowCastingMode != mode) drawn.shadowCastingMode = mode;
     }
 
+    public static bool Within(PictureEnds seen, Vector3 eye, float reach)
+    {
+        if (Islands.Instance == null) return false;
+        foreach (var island in Islands.Instance.Raised)
+            if (island.shown && island.Of<Made>().hills?.near is { } ground && seen.All(ground, eye - island.Centre, reach)) return true;
+        return false;
+    }
+
     public override void Draw(RaisedIsland island, Camera eye)
     {
         if (eye == null || !island.shown) return;

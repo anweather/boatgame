@@ -294,6 +294,7 @@ public sealed partial class Where
             OfTheBench(plan, height, "sunset", new Vector3(0f, 4f, 0f), 265f, 6f, 18.1f),
             OfTheBench(plan, height, "home-noon", new Vector3(851f, 3f, 435f), 261f, 2f, 12f),
             OfTheBench(plan, height, "beach-walk", new Vector3(155.8f, 3f, 290.3f), 358f, -10f, 12f),
+            OfTheBench(plan, height, "inland-down", new Vector3(156.6f, 1.65f, 300.2f), 240f, -45f, 12f),
             OfTheBench(plan, height, "beach-down", new Vector3(156.6f, 2.6f, 300.2f), 60f, -45f, 12f),
             Night("village-night", village - out2 * 9f, height(village - out2 * 9f), 1.6f, out2, 4f),
             Night("dock-night", dock + out2 * 10f, 0f, 2.5f, -out2, 2f),
@@ -339,8 +340,20 @@ public sealed partial class Where
             var view = new Counted(eye, at, 60f, Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y)));
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
+            Rings(where, eye, at);
             Table(parts);
         }
+    }
+
+    const float ThirdRingTo = 25f, FadesBefore = 0.87f;
+
+    static void Rings(Where where, Vector3 eye, Vector3 at)
+    {
+        var turn = Quaternion.LookRotation(at - eye);
+        float tall = Mathf.Tan(30f * Mathf.Deg2Rad);
+        var seen = new PictureEnds();
+        seen.Look(turn * Vector3.right, turn * Vector3.up, turn * Vector3.forward, new Vector2(tall * 16f / 9f, tall));
+        if (seen.All(where.island.Of<LandShownStep.Made>().hills.near, eye, ThirdRingTo * FadesBefore)) Console.WriteLine("all that is seen lies within the third ring of shadow: the fourth is not drawn");
     }
 
     static string plan2(Where w) => $"at {w.plan.village - w.plan.centre}, dock head {w.plan.DockHead - w.plan.centre}";

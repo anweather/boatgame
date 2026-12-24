@@ -449,7 +449,7 @@ export function draw(v) {
     }
     craft?.draw('lit', 'deep');
     if (shore) {
-      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name };
+      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells };
       shore.cast(reflects);
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
@@ -462,12 +462,12 @@ export function draw(v) {
     seq.unset.clear();
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, false, v.craft?.boat === 'ship');
     if (v.count) {
-      countedShader(run, t, spv, drawnBy.name);
+      countedShader(run, t, spv, v.countGround ? 'ground' : drawnBy.name);
       seq.target('counts', wide, high);
       seq.lines.push(`depth countsDeep ${wide} ${high}`);
-      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
+      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells }, v.countGround ? 'ground-counted' : 'ground');
     }
-    if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count ? [[`${drawnBy.name}-counted`, 'counts', 'countsDeep']] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
+    if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count && !v.countGround ? [[`${drawnBy.name}-counted`, 'counts', 'countsDeep']] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
       globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
@@ -547,7 +547,8 @@ export function options(args) {
   }
   const [width, height] = (value('size') ?? '1280x720').split('x').map(Number);
   if (!(width > 0 && height > 0)) throw new Error('--size is <width>x<height>');
-  const v = { width, height, keep, dry, count, sets, more };
+  const countGround = rest.indexOf('--count-ground') >= 0 && rest.splice(rest.indexOf('--count-ground'), 1).length > 0;
+  const v = { width, height, keep, dry, count: count || countGround, countGround, sets, more };
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: 'all', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1, ambient: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   v.under = more.depth !== undefined;

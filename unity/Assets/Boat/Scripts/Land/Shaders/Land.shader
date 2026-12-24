@@ -86,6 +86,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall1);
         #include "../../Sea/Shaders/UnderClear.hlsl"
         TEXTURE2D(_WetSandTex);
+        TEXTURE2D(_WetSandCells);
         TEXTURE2D(_PalmShade);
         TEXTURE2D(_VillageGround);
         float4 _WetSandRect, _WetSandLook;
@@ -113,13 +114,19 @@ Shader "Boat/Land"
                 + g1.y * (g0.x * WetSandAt(float2(h0.x, h1.y), size) + g1.x * WetSandAt(h1, size));
         }
 
-        static const float WetWarpMost = 0.5;
+        static const float WetWarpMost = 0.5, WetKeptWhole = 0.43;
 
         bool WetSandNear(float2 xz)
         {
             if (_WetSandRect.w < 0.5) return false;
             float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
             return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < 0.5 + WetWarpMost * _WetSandRect.z;
+        }
+
+        bool WetSandLongDry(float2 xz)
+        {
+            float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
+            return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < WetKeptWhole && SAMPLE_TEXTURE2D_LOD(_WetSandCells, sampler_PointClamp, uv, 0).r <= 0.0;
         }
 
         float WetSandSince(float2 xz, out float kept)
@@ -417,20 +424,22 @@ Shader "Boat/Land"
                 }
                 #endif
                 bool walkedOn = input.color.b > 0.0 || pathHere.mapped > 0.0 || any(village > 0.004) || treads;
-                bool onlySand = green + bare + highUp + water + coral <= 0.0 && stone <= 0.5 && input.lichen.x <= 0.004 && !walkedOn;
+                bool onlySand = green + bare + highUp + water <= 0.0 && stone <= 0.5 && input.lichen.x <= 0.004 && !walkedOn;
                 bool beachHere = (_BeachLook.x > 0.0 || clearWater) && overSea < 6.0 && (clearWater || !under);
                 bool allBeach = beachHere && onlySand && (clearWater || _BeachLook.x >= 1.0);
 
                 float kept = 0.0;
                 float since = -1.0;
-                [branch] if (WetSandNear(p.xz))
+                bool bedAlone = allBeach && overSea < 0.0, wetNear = !bedAlone && WetSandNear(p.xz), longDry = false;
+                [branch] if (wetNear) longDry = WetSandLongDry(p.xz);
+                [branch] if (wetNear && !longDry)
                 {
                     float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
                         + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
                         + float2(Noise(q * 11.0 + 3.0) - 0.5, Noise(q * 11.0 + 29.0) - 0.5) * 0.08;
                     since = WetSandSince(p.xz + wetWarp, kept);
                 }
-                float wet = 1.0 - smoothstep(0.1, 0.7, p.y), shine = 0.0;
+                float wet = longDry ? 0.0 : 1.0 - smoothstep(0.1, 0.7, p.y), shine = 0.0;
                 [branch] if (kept > 0.0)
                 {
                     float driesBy = _WetSandLook.x * lerp(0.55, 1.35, Noise(q * 0.21 + 13.0));
@@ -561,7 +570,7 @@ Shader "Boat/Land"
                     troddenShine = max(walked.pool * 1.4, saturate(walked.gloss - 0.2) * 0.5);
                 }
                 #endif
-                [branch] if (coral > 0.0) color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
+                [branch] if (coral > 0.0 && !allBeach) color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
                 color *= 1.0 - palmShade.r;
                 float puddle = 0.0, damp = 0.0;

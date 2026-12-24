@@ -422,9 +422,11 @@ LandPlan/RockNoise.cs
 LandPlan/RockTree.cs
 LandPlan/RockWeathering.cs
 LandPlan/ScarFalls.cs
+LandPlan/PictureEnds.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
+LandPlan/SquaresBoxed.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
@@ -636,6 +638,7 @@ Sky/PictureStepped.cs
 Sky/SeaWeather.cs
 Sky/SkyFaces.cs
 Sky/SkyFigures.cs
+Sky/SkyInPicture.cs
 Sky/SkyLooks.cs
 Sky/SkyParts.cs
 Sky/SlowPictures.cs
