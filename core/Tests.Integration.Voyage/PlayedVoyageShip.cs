@@ -8,6 +8,7 @@ public sealed partial class PlayedVoyage
 {
     public const float Picks = 9f, Lays = 3f, Reads = 25f, CastsOff = 90f, AFish = 360f, Cuts = 45f, Carries = 40f;
     public const float LogsMinutes = 14f;
+    public const double MostForAPiece = 4.0 * 3600.0;
 
     public readonly CrewBook book = new();
     public ShipStory ship = new();
@@ -74,20 +75,24 @@ public sealed partial class PlayedVoyage
         return TradeRound.Do(Asks, new TradeDeed(act, place, what, count, coins, trade, 0), Player(turn++ % players), world);
     }
 
-    public void Earns(int wanted, Func<bool> enough = null)
+    bool Known => Asks.yard.Next == null || Asks.yard.Stands(Asks.journal) >= Asks.yard.Next.standing;
+
+    public void Earns(int wanted)
     {
         int idle = 0;
-        for (int day = Asks.day; Held < wanted && (enough == null || !enough());)
+        double began = played;
+        while (Held < wanted || !Known)
         {
             int before = Held;
             bool did = ADay();
-            idle = Held > before ? 0 : idle + (did ? 0 : 1);
-            if (Held >= wanted) break;
-            if (idle > 12)
+            idle = Held > before || did ? 0 : idle + 1;
+            if (Held >= wanted && Known) break;
+            if (idle > 12 || played - began > MostForAPiece)
             {
-                Fault($"the money runs dry: {Held} in the purses of {wanted} wanted, home's chest {Asks.Home.chest.coins}, the near village's {Asks.economy.At(NearStall.Place)?.chest.coins ?? 0}, and nobody pays");
+                Fault($"the money runs dry: {Held} in the purses of {wanted} wanted, home's chest {Asks.Home.chest.coins}, the near village's {Asks.economy.At(NearStall.Place)?.chest.coins ?? 0}, and in {(played - began) / 3600.0:0.0} hours nobody pays the rest");
                 return;
             }
+            Say($"evening: {Held} held of {wanted}; {Asks.jobs} jobs, home stands {Asks.journal.Standing(HomeSea.Home)}, its chest {Asks.Home.chest.coins}, the city's {Asks.economy.At(Asks.yard.city).chest.coins - Asks.economy.At(Asks.yard.city).StartCoins:+0;-0}; board {string.Join(", ", Asks.board.Select(a => $"{a.archetype} {a.steps[^1].need} {a.steps[^1].what} {a.state}"))}; hands {string.Join(", ", Asks.hands.all.Select(a => $"{a.steps[^1].need} {a.steps[^1].what} {a.state}"))}");
             double dawn = (Asks.day + 1) * GameDay.Seconds;
             SitsUntil(dawn + 1.0, "the next day's board");
         }
@@ -98,7 +103,8 @@ public sealed partial class PlayedVoyage
         var board = Asks.board.Where(a => a.state == AskState.Offered).ToList();
         var jobs = Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>(Asks.Hanging().SelectMany(a => a.steps).Select(s => s.what)), p => Asks.hands.Of(p) is { state: not AskState.Offered })) ? Asks.hands.all.ToList() : new List<Ask>();
         bool did = false;
-        foreach (var ask in board.OrderByDescending(a => a.reward.coins))
+        Say($"day {Asks.day}: {jobs.Count} asked by hand of {Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>()).Count}: {string.Join(", ", jobs.Select(j => $"{j.steps[0].need} {j.steps[0].what} at {j.steps[0].where}"))}");
+        foreach (var ask in board.OrderBy(a => a.archetype == "fetch" ? 1 : 0).ThenByDescending(a => a.reward.coins))
         {
             var step = ask.steps[^1];
             if (!Can(step.what, step.need)) continue;
@@ -160,24 +166,40 @@ public sealed partial class PlayedVoyage
                 if (PlaceOf(good) is not { } place) return false;
                 var way = new[] { sea.home.DockHead, place.at };
                 if (!Sails(way, AskBoat.Raft, $"for {good}")) return false;
-                Shared("cutting and carrying", count * (good == "timber" ? 240f / players * 1.5f : Cuts + Carries));
+                Shared("cutting and carrying", count * (good == "timber" ? 180f : Cuts + Carries));
+                if (good == AskPlaces.ResinGood) Loads(2);
                 return Sails(way.Reverse(), AskBoat.Raft, $"home with {count} {good}");
         }
+    }
+
+    int logs;
+
+    void Loads(int most)
+    {
+        logs += most;
+        Shared("cutting and carrying", most * 180f);
     }
 
     bool SellsAFew()
     {
         bool did = false;
+        if (logs > 0) did |= Sells("timber", logs);
+        logs = 0;
+        if (did) return true;
         foreach (string good in new[] { "timber", AskPlaces.FishGood })
         {
-            int count = good == "timber" ? players * 2 : 4;
+            int count = good == "timber" ? 2 : 4;
             if (Asks.economy.PaysFor(HomeSea.Home, good, count) < 8 || Asks.economy.PaysFor(HomeSea.Home, good, count) > Asks.Unpromised || !Can(good, count) || !Brings(good, count)) continue;
-            for (int k = 0; k < count; k++) Asks.stall.Lay(laid++, good, world);
-            var answer = Asks.stall.Answers(world).Find(a => a.good == good);
-            if (answer.good == null) continue;
-            did |= Do(TradeAct.Sell, HomeSea.Home, good, answer.count, answer.coins, answer.trade).done;
+            did |= Sells(good, count);
         }
         return did;
+    }
+
+    bool Sells(string good, int count)
+    {
+        for (int k = 0; k < count; k++) Asks.stall.Lay(laid++, good, world);
+        var answer = Asks.stall.Answers(world).Find(a => a.good == good);
+        return answer.good != null && Do(TradeAct.Sell, HomeSea.Home, good, answer.count, answer.coins, answer.trade).done;
     }
 
     public void EarnsTheShip()
@@ -208,7 +230,7 @@ public sealed partial class PlayedVoyage
     {
         SitsUntil(SlipGrowth.AtWork(Hour) ? world : Next(SlipFolk.From + 0.3f), "the yard's morning");
         var bench = new SlipPay(Asks);
-        while (Asks.yard.Left > 0 && Held >= bench.Price)
+        while (Asks.yard.Left > 0 && Known && Held >= bench.Price)
         {
             string piece = Asks.yard.Next.name;
             int price = bench.Price;
@@ -220,7 +242,7 @@ public sealed partial class PlayedVoyage
             }
             if (said != SlipPay.Answer.Taken)
             {
-                Fault($"the wright never takes the coins for {piece}: {said}, standing {Asks.journal.Standing(city)} of {Asks.yard.Next.standing} wanted there");
+                Fault($"the wright never takes the coins for {piece}: {said}, standing {Asks.yard.Stands(Asks.journal)} of {Asks.yard.Next.standing} wanted there");
                 bench.GiveBack();
                 return;
             }
