@@ -53,3 +53,6 @@ alt-250m-0000-away haze @mac the new sea (D65) on a night with a moon is brighte
 alt-500m-0000-sun haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 9.4 on 2026-12-23; #1712
 alt-500m-0000-away haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 10.1 on 2026-12-23; #1712
 hz-1812-east block @mac noisy the eastern sky at dusk with the new sky (D65): 0.2045 against 0.2 on 2026-12-23, straddling the limit; #1712
+nest-sunset flat @mac the new sea (D65) at sunset from the ship's crow's nest is one flat dark blue: 117 on 2026-12-23; #1712
+flat-60m-sunset flat @mac the same over a flat world from 60 m: 126 on 2026-12-23; #1712
+flat-500m-sunset flat @mac the same over a flat world from 500 m: 380 on 2026-12-23; #1712
