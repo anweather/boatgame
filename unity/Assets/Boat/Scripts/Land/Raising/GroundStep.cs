@@ -13,6 +13,9 @@ public sealed partial class GroundStep : RaisingStep
         public Mesh[] solids;
         public Mesh mesh, far, fine;
         public Renderer farPart;
+        public IJoinedDrawn joined;
+        public System.Action letJoinedGo;
+        public readonly List<Renderer> squareParts = new();
     }
 
     public sealed class DrawnTile
@@ -23,14 +26,14 @@ public sealed partial class GroundStep : RaisingStep
         public Bounds bounds;
     }
 
-    static readonly VertexAttributeDescriptor[] Layout =
+    internal static readonly VertexAttributeDescriptor[] Layout =
     {
         new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
         new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
         new(VertexAttribute.Color, VertexAttributeFormat.Float32, 4),
     };
 
-    static readonly VertexAttributeDescriptor[] LayoutWithLooks =
+    internal static readonly VertexAttributeDescriptor[] LayoutWithLooks =
     {
         new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
         new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
@@ -119,7 +122,33 @@ public sealed partial class GroundStep : RaisingStep
         return mesh;
     }
 
-    public const int SquaresAFrame = 24;
+    public const int SquaresAFrame = 24, OwnShapes = 2;
+    public const float JoinedSquare = 768f;
+
+    static JoinedDrawn<T> Joined<T>(Made g, System.Func<DrawnTile, T[]> cornersOf, VertexAttributeDescriptor[] layout, List<int[]> pieces) where T : struct
+    {
+        var joined = new JoinedDrawn<T>(JoinedSquare, layout);
+        for (int k = 0; k < g.drawn.Length; k++)
+        {
+            var of = g.squares[k];
+            var own = new int[g.drawn[k].Length];
+            for (int l = 0; l < own.Length; l++) own[l] = l < OwnShapes || g.drawn[k][l].tris.Length == 0 ? -1 : joined.Add(of.lo, of.hi, cornersOf(g.drawn[k][l]), g.drawn[k][l].tris);
+            pieces.Add(own);
+        }
+        g.joined = joined;
+        g.letJoinedGo = joined.Drop;
+        return joined;
+    }
+
+    static IEnumerable JoinedInParts<T>(RaisedIsland island, Made g, JoinedDrawn<T> joined) where T : struct
+    {
+        foreach (var part in joined.Raise(island.root.transform, "Ground, joined", island.owner.material))
+        {
+            island.near.Add(part);
+            g.squareParts.Add(part);
+            yield return null;
+        }
+    }
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
@@ -147,18 +176,25 @@ public sealed partial class GroundStep : RaisingStep
         if (g.drawn != null)
         {
             var shown = island.Of<LandShownStep.Made>();
+            var pieces = new List<int[]>();
+            var raising = g.squares[0].levels.Count <= OwnShapes ? null
+                : g.drawn[0][0].packedLooks != null ? JoinedInParts(island, g, Joined(g, t => t.packedLooks, LayoutWithLooks, pieces))
+                : JoinedInParts(island, g, Joined(g, t => t.packed, Layout, pieces));
             for (int k = 0; k < g.drawn.Length; k++)
             {
                 var tile = g.drawn[k];
-                var meshes = new Mesh[tile.Length];
+                var meshes = new Mesh[Mathf.Min(tile.Length, OwnShapes)];
                 for (int l = 0; l < meshes.Length; l++) meshes[l] = PackedMesh($"Island, square {k + 1} of {g.drawn.Length}, {l}", tile[l].packed, tile[l].packedLooks, tile[l].tris, tile[l].bounds);
                 var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", meshes[0], material);
                 if (DrawnGround.Flat(tile[0].bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
                 if (island.ground == null) island.ground = part;
                 island.near.Add(part);
-                shown.Add(g.squares[k], part, meshes);
+                g.squareParts.Add(part);
+                shown.Add(g.squares[k], part, meshes, g.joined, raising != null ? pieces[k] : null, true);
                 if (k % SquaresAFrame == SquaresAFrame - 1) yield return null;
             }
+            if (raising != null)
+                foreach (var wait in raising) yield return wait;
             g.drawn = null;
         }
         else
@@ -232,5 +268,6 @@ public sealed partial class GroundStep : RaisingStep
         RaisedIsland.Destroy(g.mesh);
         RaisedIsland.Destroy(g.fine);
         RaisedIsland.Destroy(g.far);
+        g.letJoinedGo?.Invoke();
     }
 }

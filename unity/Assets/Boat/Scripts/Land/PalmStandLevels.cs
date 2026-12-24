@@ -5,7 +5,7 @@ public sealed partial class PalmStand
     public const float ShadeNear = 120f, ShadowReach = 80f;
     public const int Levels = 3, Parts = 2;
 
-    public const float ShadeSquare = 16f;
+    public const float ShadeSquare = 24f;
 
     public static int[] OneSided(int[] trunk, int[] fronds)
     {

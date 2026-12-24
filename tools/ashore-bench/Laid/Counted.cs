@@ -13,7 +13,7 @@ public sealed class Batch
     public List<Matrix4x4> places;
     public Vector3 lo, hi;
     public bool casts, hides, hidden, shadowOnly, clips;
-    public int draws = 1;
+    public int draws = 1, passes = 2;
 
     public int Copies => places?.Count ?? 1;
 
@@ -34,7 +34,7 @@ public sealed class Batch
 public sealed class Tally
 {
     public long camera, shadow, outside, behind, small, seen, paid, shown, tiny;
-    public int draws, shadowDraws;
+    public int draws, shadowDraws, handed;
     public readonly long[] cascades = new long[4];
 
     public void Add(Tally o)
@@ -50,6 +50,7 @@ public sealed class Tally
         tiny += o.tiny;
         draws += o.draws;
         shadowDraws += o.shadowDraws;
+        handed += o.handed;
         for (int k = 0; k < 4; k++) cascades[k] += o.cascades[k];
     }
 }
@@ -194,6 +195,7 @@ public sealed class Counted
         {
             var t = Part(b.part);
             t.draws += b.draws;
+            t.handed += b.draws * b.passes;
             t.camera += b.Triangles;
             Over(b, t, (ref Tally sum, in Vector3 i, in Vector3 j, in Vector3 k, bool ok) =>
             {
@@ -228,16 +230,17 @@ public sealed class Counted
                 else sum.seen++;
             });
         }
+        var shade = new ShadeThrown(eye, toSun);
         for (int k = 0; k < 4; k++)
         {
-            float texel = 2f * Cascade(k).radius / ShadowTexels;
             foreach (var b in batches)
             {
-                if (!b.casts || !InShadow(k, b.lo, b.hi)) continue;
+                if (!b.casts || !shade.Falls(b.lo, b.hi) || !InShadow(k, b.lo, b.hi)) continue;
                 var t = Part(b.part);
                 t.shadow += b.Triangles;
                 t.cascades[k] += b.Triangles;
                 t.shadowDraws += b.draws;
+                t.handed += b.draws;
             }
         }
         return parts;

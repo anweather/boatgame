@@ -45,7 +45,7 @@ public sealed partial class Where
 
     readonly Dictionary<Stand, int[]> oneSided = new();
 
-    void Shade(List<Batch> into, Stand stand, Matrix4x4 m)
+    void Shade(List<Batch> into, Stand stand, List<Matrix4x4> places)
     {
         var shape = stand.levels[0].shape;
         if (!oneSided.TryGetValue(stand, out var tris))
@@ -54,9 +54,19 @@ public sealed partial class Where
             var all = shape.tris.ToArray();
             oneSided[stand] = tris = PalmStand.OneSided(all[..trunk], all[trunk..]);
         }
-        var at = new Vector3(m.m03, m.m13, m.m23);
-        float size = new Vector3(m.m00, m.m10, m.m20).magnitude, tall = shape.verts.Max(v => v.y) * size;
-        into.Add(new Batch { part = "palms' shade", corners = shape.verts, tris = tris, places = new List<Matrix4x4> { m }, lo = at + new Vector3(-0.8f * tall, 0f, -0.8f * tall), hi = at + new Vector3(0.8f * tall, 1.2f * tall, 0.8f * tall), casts = true, shadowOnly = true });
+        float high = shape.verts.Max(v => v.y);
+        foreach (var cell in places.GroupBy(m => (Mathf.FloorToInt(m.m03 / PalmStand.ShadeSquare), Mathf.FloorToInt(m.m23 / PalmStand.ShadeSquare))))
+        {
+            Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
+            foreach (var m in cell)
+            {
+                var at = new Vector3(m.m03, m.m13, m.m23);
+                float tall = high * new Vector3(m.m00, m.m10, m.m20).magnitude;
+                lo = Vector3.Min(lo, at + new Vector3(-0.8f * tall, 0f, -0.8f * tall));
+                hi = Vector3.Max(hi, at + new Vector3(0.8f * tall, 1.2f * tall, 0.8f * tall));
+            }
+            into.Add(new Batch { part = "palms' shade", corners = shape.verts, tris = tris, places = cell.ToList(), lo = lo, hi = hi, casts = true, shadowOnly = true });
+        }
     }
 
     void Plants(List<Batch> into, Stand stand, Vector3 eye, Counted view)
@@ -64,6 +74,7 @@ public sealed partial class Where
         if (stand.by == StandBy.Other || stand.farOnly) return;
         float shadeNear = stand.by switch { StandBy.Palms or StandBy.Forest => PalmStand.ShadeNear, StandBy.Own => PalmStand.ShadowReach, _ => -1f };
         var levels = stand.levels;
+        var shaded = new List<Matrix4x4>();
         var loud = levels.Select(_ => new List<Matrix4x4>()).ToArray();
         var quiet = levels.Select(_ => new List<Matrix4x4>()).ToArray();
         foreach (var s in Squares(stand))
@@ -79,12 +90,13 @@ public sealed partial class Where
                 bool casts = stand.shadow && stand.by switch { StandBy.Palms or StandBy.Forest => off < PalmStand.ShadowReach && (stand.by == StandBy.Palms || l == 0), StandBy.Own => l == 0 || l == 1 && off < PalmStand.ShadowReach, _ => true };
                 if (stand.by == StandBy.Palms)
                 {
-                    if (casts) Shade(into, stand, m);
+                    if (casts) shaded.Add(m);
                     if (framed) quiet[l].Add(m);
                 }
                 else (casts ? loud : quiet)[l].Add(m);
             }
         }
+        if (shaded.Count > 0) Shade(into, stand, shaded);
         var lo = stand.places.Count > 0 ? Squares(stand).Aggregate(Vector3.one * float.MaxValue, (a, s) => Vector3.Min(a, s.lo)) : Vector3.zero;
         var hi = Squares(stand).Aggregate(Vector3.one * float.MinValue, (a, s) => Vector3.Max(a, s.hi));
         int parts = stand.by == StandBy.Palms ? 2 : 1;

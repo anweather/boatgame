@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What of an island's near land is shown (#1647) in Unity: each square of its ground, its rocks and its path's stones drawn in the shape its distance asks for (LandLevels), and what the island's own hills hide from the eye left to throw its shadow only. The plants' and the cliffs' drawers ask the same hills. Every square's shapes are one renderer's meshes, changed over at distances where nothing they differ by is as wide as a dot.
+// What of an island's near land is shown (#1647) in Unity: each square of its ground, its rocks and its path's stones drawn in the shape its distance asks for (LandLevels), what the island's own hills hide from the eye left to throw its shadow only, and what can throw none where a shadow is drawn (ShadeThrown) not handed over for one. The near shapes are a square's own mesh; the far ones are joined with their neighbours' (JoinedDrawn), a square's own far shape then throwing the shade alone. The plants' and the cliffs' drawers ask the same hills. The shapes change over at distances where nothing they differ by is as wide as a dot.
 public sealed partial class LandShownStep : RaisingStep
 {
     sealed class Square
@@ -11,38 +11,54 @@ public sealed partial class LandShownStep : RaisingStep
         public MeshRenderer drawn;
         public MeshFilter filter;
         public Mesh[] meshes;
-        public ShadowCastingMode shadows;
+        public IJoinedDrawn joined;
+        public int[] pieces;
+        public bool casts, castsFar, looked;
         public int level;
-        public bool hidden;
     }
 
     public sealed partial class Made
     {
         readonly List<Square> squares = new();
+        readonly List<IJoinedDrawn> joins = new();
         readonly HiddenBoxes hidden = new();
         Vector3 looked = Vector3.one * float.MaxValue;
+        ShadeThrown shade;
 
         public int Count => squares.Count;
 
-        public void Add(LandLevels of, MeshRenderer drawn, Mesh[] meshes)
+        public void Add(LandLevels of, MeshRenderer drawn, Mesh[] meshes, IJoinedDrawn joined = null, int[] pieces = null, bool castsFar = false)
         {
-            squares.Add(new Square { of = of, drawn = drawn, filter = drawn.GetComponent<MeshFilter>(), meshes = meshes, shadows = drawn.shadowCastingMode });
+            squares.Add(new Square { of = of, drawn = drawn, filter = drawn.GetComponent<MeshFilter>(), meshes = meshes, joined = joined, pieces = pieces, casts = drawn.shadowCastingMode != ShadowCastingMode.Off, castsFar = castsFar });
+            if (joined != null && !joins.Contains(joined)) joins.Add(joined);
         }
 
         public void Look(Vector3 eye, Vector3 centre)
         {
             bool again = hidden.Look(hills, squares.Count);
-            if (!again && (eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
+            var light = MainLight;
+            if (!again && !shade.Turned(light) && (eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
             looked = eye;
-            foreach (var s in squares)
+            shade = new ShadeThrown(eye - centre, light);
+            foreach (var s in squares) Show(s, eye - centre, hills != null && hills.Hides(s.of.lo + centre, s.of.hi + centre));
+            foreach (var j in joins) j.Hand();
+        }
+
+        void Show(Square s, Vector3 eye, bool hides)
+        {
+            int was = s.level, level = s.of.At(s.of.Away(eye), was);
+            int own = Mathf.Min(level, s.meshes.Length - 1);
+            if (level != was || !s.looked)
             {
-                int level = s.of.At(s.of.Away(eye - centre), s.level);
-                if (level != s.level) s.filter.sharedMesh = s.meshes[s.level = level];
-                bool hides = hills != null && hills.Hides(s.of.lo + centre, s.of.hi + centre);
-                if (hides == s.hidden) continue;
-                s.hidden = hides;
-                Hide(s.drawn, hides, s.shadows);
+                s.filter.sharedMesh = s.meshes[own];
+                s.level = level;
             }
+            bool joined = level >= s.meshes.Length;
+            if (s.joined != null)
+                for (int l = s.meshes.Length; l < s.pieces.Length; l++)
+                    if (s.pieces[l] >= 0) s.joined.Show(s.pieces[l], l == level && !hides);
+            s.looked = true;
+            Hide(s.drawn, hides || joined, s.casts && (!joined || s.castsFar) && shade.Falls(s.of.lo, s.of.hi));
         }
 
         public void Drop()
@@ -50,15 +66,29 @@ public sealed partial class LandShownStep : RaisingStep
             foreach (var s in squares)
                 foreach (var mesh in s.meshes) RaisedIsland.Destroy(mesh);
             squares.Clear();
+            joins.Clear();
         }
     }
 
     public const float LooksPast = 1f;
 
-    public static void Hide(Renderer drawn, bool hidden, ShadowCastingMode shadows)
+    static readonly int MainLightId = Shader.PropertyToID("_MainLightPosition");
+
+    public static Vector3 MainLight
     {
-        if (shadows == ShadowCastingMode.Off) drawn.enabled = !hidden;
-        else drawn.shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : shadows;
+        get
+        {
+            Vector3 to = Shader.GetGlobalVector(MainLightId);
+            return to.sqrMagnitude > 0.5f ? to.normalized : Vector3.right;
+        }
+    }
+
+    public static void Hide(Renderer drawn, bool hidden, bool casts)
+    {
+        var mode = !casts ? ShadowCastingMode.Off : hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        bool on = casts || !hidden;
+        if (drawn.enabled != on) drawn.enabled = on;
+        if (drawn.shadowCastingMode != mode) drawn.shadowCastingMode = mode;
     }
 
     public override void Draw(RaisedIsland island, Camera eye)

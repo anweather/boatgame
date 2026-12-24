@@ -5,7 +5,8 @@ using UnityEngine;
 
 public sealed class ShadeCells
 {
-    public const float Square = 10f;
+    public const float Square = 10f, JoinedSquare = 24f;
+    public const int OwnShapes = 1;
     public const int FewFaces = 24;
     public const float MostDrawnIn = 0.25f, SheetFrom = 0.6f, ThinBoard = 0.05f;
     public static readonly float[] From = { 9f, 21f }, Slack = { 0.008f, 0.018f }, Least = { 0.07f, 0.13f };

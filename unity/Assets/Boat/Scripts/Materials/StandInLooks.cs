@@ -57,6 +57,27 @@ public static class StandInLooks
         return mean;
     }
 
+    static readonly Dictionary<Texture, Color> dots = new();
+
+    public static Color FirstDot(Texture tex, Vector2 at)
+    {
+        if (tex == null) return Color.white;
+        if (dots.TryGetValue(tex, out var known)) return known;
+        var rt = RenderTexture.GetTemporary(1, 1, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+        var before = RenderTexture.active;
+        Graphics.Blit(tex, rt, Vector2.zero, at);
+        RenderTexture.active = rt;
+        var read = new Texture2D(1, 1, TextureFormat.RGBAFloat, false, true);
+        read.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+        read.Apply();
+        RenderTexture.active = before;
+        RenderTexture.ReleaseTemporary(rt);
+        var dot = read.GetPixel(0, 0);
+        if (Application.isPlaying) Object.Destroy(read);
+        else Object.DestroyImmediate(read);
+        return dots[tex] = dot;
+    }
+
     public static Color Afar(Material m, int side)
     {
         var tint = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.color : Color.white;

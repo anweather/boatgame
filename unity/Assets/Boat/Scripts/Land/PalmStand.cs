@@ -116,14 +116,11 @@ public sealed partial class PalmStand
 
     public bool Hidden;
     public int Count => places.Length;
-    public int Drawn(int level) => Shading(level) + Quiet(level);
-    public int Shading(int level) => Sum(level * 2);
-    int Quiet(int level) => Sum(level * 2 + 1);
 
-    int Sum(int set)
+    public int Drawn(int level)
     {
         int sum = 0;
-        for (int shape = 0; shape < shapes.Count; shape++) sum += drawn[set * shapes.Count + shape].Count;
+        for (int shape = 0; shape < shapes.Count; shape++) sum += drawn[level * shapes.Count + shape].Count;
         return sum;
     }
 
@@ -135,7 +132,7 @@ public sealed partial class PalmStand
         this.root = root;
         places = new Matrix4x4[palms.Count];
         shapeOf = new int[palms.Count];
-        int lists = Levels * 2 * shapes.Count;
+        int lists = Levels * shapes.Count;
         drawn = Enumerable.Range(0, lists).Select(_ => new List<Matrix4x4>()).ToArray();
         buffers = new GraphicsBuffer[lists];
         blocks = new MaterialPropertyBlock[lists];
@@ -222,12 +219,12 @@ public sealed partial class PalmStand
                 foreach (int palm in patches[i].palms)
                 {
                     if (lifted[palm] != null) continue;
-                    int quiet = shading[palm] ? 0 : 1, shape = shapeOf[palm], n = shapes.Count;
+                    int shape = shapeOf[palm], n = shapes.Count;
                     if (shading[palm]) Casts(palm);
                     if (!framed[i]) continue;
-                    Add(drawn[quiet * n + shape], places[palm], TreeLevels.Whole(1f, whole[palm]));
-                    Add(drawn[(2 + quiet) * n + shape], places[palm], TreeLevels.Plain(1f, whole[palm], distant[palm]));
-                    Add(drawn[(4 + quiet) * n + shape], places[palm], TreeLevels.Distant(1f, whole[palm], distant[palm]));
+                    Add(drawn[shape], places[palm], TreeLevels.Whole(1f, whole[palm]));
+                    Add(drawn[n + shape], places[palm], TreeLevels.Plain(1f, whole[palm], distant[palm]));
+                    Add(drawn[2 * n + shape], places[palm], TreeLevels.Distant(1f, whole[palm], distant[palm]));
                 }
             }
         }
@@ -297,7 +294,7 @@ public sealed partial class PalmStand
     {
         var places = drawn[list];
         if (places.Count == 0) return;
-        int set = list / shapes.Count, shape = list % shapes.Count, level = set / 2;
+        int level = list / shapes.Count, shape = list % shapes.Count;
         var buffer = buffers[list];
         if (buffer == null || buffer.count < places.Count)
         {
