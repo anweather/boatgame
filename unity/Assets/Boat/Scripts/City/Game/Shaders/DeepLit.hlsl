@@ -77,8 +77,11 @@ float3 DeepLitThing(DeepSurface s)
     float3 sunWay = UnderSunWay(light.direction), left = DeepLeft(depth) * SkyEnters;
     float facing = dot(s.n, sunWay), face = max(facing, 0.0) + s.gives * max(-facing, 0.0), sun = 0.0;
     [branch] if (s.sunHere * face > 0.001)
-        sun = s.sunHere * DeepReached(s.p + s.n * 0.34) * face * lerp(1.0, DeepShaftsLeast + DeepShaftsMost * min(DeepShafts(s.p, sunWay, 1.0), DeepShaftsLand), smoothstep(DeepShaftsFrom, DeepShaftsWhole, depth))
+    {
+        float beams = DeepShaftsLeast + DeepShaftsMost * min(DeepShafts(s.p, sunWay, 1.0), DeepShaftsLand);
+        sun = s.sunHere * DeepReached(s.p + s.n * 0.34) * face * lerp(1.0, beams, smoothstep(DeepShaftsFrom, DeepShaftsWhole, depth))
             * UnderGathered(s.p.xz, depth, sunWay.xz / sunWay.y, s.pixel);
+    }
     float3 direct = DeepSun(light) * left * (exp(-depth / DeepSunFades) * sun);
     float above = DeepSkyFromBelow + (1.0 - DeepSkyFromBelow) * lerp(s.n.y, 1.0, s.gives), sees = DeepSkyLeast + DeepSkyMost * pow(max(s.sky, 0.0), DeepSkyCurve);
     float3 around = SampleSH(half3(0.0, 1.0, 0.0)) * left * (DeepSkyGain * sees * above);
