@@ -59,6 +59,8 @@ public sealed class CrewAsks
 
     public List<Ask> Hanging() => HomesAsks.Hanging();
 
+    public int Unpromised => HomesAsks.Unpromised;
+
     public Settlement Home => economy.At(HomeSea.Home);
 
     public SortedDictionary<string, Hoard> purses => hoards.purses;

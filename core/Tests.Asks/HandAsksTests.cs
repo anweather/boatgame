@@ -87,11 +87,11 @@ public class HandAsksTests
     {
         var asks = Begun();
         long coins = asks.Coins;
-        int spare = asks.HomesAsks.Unpromised;
+        int spare = asks.Unpromised;
         asks.hands.Lay(0, new[] { Job(0, Nek, "flax", 1, spare + 1), Job(0, Sukir, "resin", 1, 12), Job(0, Sukir, "torch", 1, 4) });
         Assert.AreEqual(1, asks.hands.all.Count, "one they cannot pay, and one person asks one thing at a time");
         Assert.AreEqual((12, 0), (asks.hands.Purse(Sukir).coins, asks.hands.Purse(Nek).coins));
-        Assert.GreaterOrEqual(asks.HomesAsks.Unpromised, 0);
+        Assert.GreaterOrEqual(asks.Unpromised, 0);
         Assert.AreEqual(coins, asks.Coins);
     }
 

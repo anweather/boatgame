@@ -1,0 +1,138 @@
+// How a crew of two spent four and eight hours of play for the study beside this file (#1728): put it in core/Tests.Integration.Voyage/ of feature/the-voyage-played with this branch merged in, name it on the project's Compile row, and run the test Four.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public sealed partial class PlayedVoyage
+{
+    public readonly List<string> hours = new();
+    public readonly SortedDictionary<string, int> did = new(StringComparer.Ordinal);
+    public int trips;
+    int flaxPulled, earnedBefore;
+    double trade0;
+    long spentNear;
+
+    void Did(string what) => did[what] = (did.TryGetValue(what, out int n) ? n : 0) + 1;
+
+    public void FourHours(string crew, double most)
+    {
+        HomeVillageLaid.Made = true;
+        HomeVillageLaid.Fill();
+        sea = PlayedSea.Of(seed);
+        book.Found(seed, null, "");
+        places = AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0);
+        near = HomeSea.Of(places);
+        nuts = Coconuts.Lying(sea.home, seed).Count;
+        folk = new Folk(TalkTowns.Home(sea.home));
+        Begins("the raft");
+        Hands("looking about", pace.looksAbout);
+        while (!raft.LogsAllIn) { Shared("building the raft", LogsMinutes * 60.0 / (RaftBuilding.Logs - RaftBuilding.AtStart + 1)); raft.Lay(LooseKind.Log); }
+        Shared("building the raft", LogsMinutes * 60.0 / (RaftBuilding.Logs - RaftBuilding.AtStart + 1));
+        raft.Lay(LooseKind.Mast);
+        Sails(new[] { IslandPlan.Wreck(seed).centre, sea.home.DockHead }, AskBoat.Raft, "to the village");
+        Begins("the village");
+        book.Begun(seed, near);
+        Asks.givesTheRaft = true;
+        Asks.Advance(world);
+        double next = Math.Ceiling(Hours);
+        int day = -1;
+        void Hour_()
+        {
+            while (Hours >= next) { hours.Add($"{next:0}h {Held}"); next++; }
+        }
+        while (Hours < most)
+        {
+            if (Asks.day != day) { day = Asks.day; ADay(); Hour_(); }
+            if (Hours >= most) break;
+            if (crew != "home" && Hours + 0.9 < most + 0.5) { double t = Hours; int h = Held; Trip(crew == "boards"); Hour_(); if (Asks.day != day) continue; }
+            double dawn = (Asks.day + 1) * GameDay.Seconds;
+            SitsUntil(dawn + 1.0, "the next day's board");
+            Hour_();
+        }
+    }
+
+    void Trip(bool boards)
+    {
+        const int N = AskPlaces.Near;
+        trips++;
+        Ask ParcelAt(int place) => Asks.AsksOf(place)?.board.Find(a => Parcels.Is(a) && a.state == AskState.Offered);
+        void Takes(int place) { if (boards && ParcelAt(place) is { } p) { Hands("reading the board", Reads); Do(TradeAct.Token, place, p.id); } }
+        void Lays_(int place)
+        {
+            if (Asks.AsksOf(place).ParcelComing(world) is not { } p) return;
+            Hands("laying it down", Lays);
+            Asks.AsksOf(place).Give(Parcels.Good, world, world, Vector3.zero, 0f);
+            if (!Do(TradeAct.Token, place, p.id).done) Fault("a parcel never paid");
+            Did(place == N ? "parcel there" : "parcel home");
+        }
+        Takes(HomeSea.Home);
+        int carried = Math.Min(10, nuts - nextNut);
+        if (carried > 0) Brings(AskPlaces.CoconutGood, carried);
+        var way = new[] { sea.home.DockHead, IslandPlan.NearIsleCentre - (IslandPlan.NearIsleCentre - sea.home.DockHead).normalized * 200f };
+        if (!Sails(way, AskBoat.Raft, "to the near village")) return;
+        Asks.OpenNear();
+        Asks.Advance(world);
+        if (boards) Lays_(N);
+        if (boards)
+            foreach (var a in Asks.AsksOf(N).board.Where(a => a.state == AskState.Offered && !Parcels.Is(a)).ToList())
+            {
+                var step = a.steps[^1];
+                if (step.what == AskPlaces.CoconutGood ? carried < step.need : step.what == AskPlaces.ResinGood || step.what == AskPlaces.FlaxGood && flaxPulled + step.need > 36) continue;
+                Hands("reading the board", Reads);
+                if (!Do(TradeAct.Token, N, a.id).done) continue;
+                if (step.what == AskPlaces.CoconutGood) carried -= step.need;
+                else if (step.what == AskPlaces.FlaxGood) { flaxPulled += step.need; Shared("gathering", step.need * (Picks + Carries)); }
+                else { Hands("casting off", CastsOff); Shared("fishing", step.need * AFish); }
+                Hands("laying it down", Lays * step.need);
+                for (int k = 0; k < step.need; k++) Asks.AsksOf(N).Give(step.what, world, world, Vector3.zero, 0f);
+                if (Do(TradeAct.Token, N, a.id).done) Did($"{a.archetype} {step.what} there"); else Fault("near ask unpaid " + a);
+            }
+        var stall = Asks.OpenNear();
+        while (carried > 0)
+        {
+            for (int k = 0; k < carried; k++) stall.Mat.Lay(laid++, AskPlaces.CoconutGood, world);
+            Hands("laying it down", Lays * carried);
+            var answer = stall.Answers(world).Find(x => x.good == AskPlaces.CoconutGood);
+            if (answer.good != null && Do(TradeAct.Sell, N, AskPlaces.CoconutGood, answer.count, answer.coins, answer.trade).done) Did("coconuts sold there");
+            else foreach (int t in stall.Mat.Lying(AskPlaces.CoconutGood, world)) stall.Mat.TakeBack(t);
+            break;
+        }
+        var flax = Asks.HomesAsks.board.Find(a => a.state == AskState.Offered && a.archetype == FetchAsk.Kind && a.steps[^1].what == AskPlaces.FlaxGood);
+        int bought = 0;
+        if (flax != null)
+            while (bought < flax.steps[^1].need && stall.ForSale().Find(x => x.good == AskPlaces.FlaxGood) is { good: not null } offer && Asks.Purse(Player(turn % players)).coins >= offer.coins && Do(TradeAct.Buy, N, offer.good, offer.count, offer.coins, offer.trade).done) bought++;
+        if (boards) Takes(N);
+        if (!Sails(way.Reverse(), AskBoat.Raft, "home again")) return;
+        if (boards) Lays_(HomeSea.Home);
+        if (flax != null && bought >= flax.steps[^1].need && Do(TradeAct.Token, HomeSea.Home, flax.id).done)
+        {
+            for (int k = 0; k < bought; k++) Asks.Give(AskPlaces.FlaxGood, world, world, Vector3.zero, 0f);
+            if (Do(TradeAct.Token, HomeSea.Home, flax.id).done) Did("flax from there home");
+        }
+    }
+}
+
+[NonParallelizable]
+public class FourHoursTests
+{
+    [Test]
+    public void Four([Values(4.0, 8.0)] double most)
+    {
+        IslandWorld.Use(new IslandWorld());
+        NearIsleHanded.HandInLaid(IslandWorld.Current);
+        for (int seed = 1; seed <= 5; seed++)
+            foreach (string crew in new[] { "home", "stall", "boards" })
+            {
+                var v = new PlayedVoyage(seed, 2, PlayedPace.Ordinary);
+                v.FourHours(crew, most);
+                var asks = v.book.Asks;
+                var n = asks.economy.At(AskPlaces.Near);
+                var at = v.chapters.SelectMany(c => c.at).GroupBy(a => a.Key).Select(g => (g.Key, s: g.Sum(x => x.Value))).OrderByDescending(x => x.s).ToList();
+                double wait = at.Where(x => x.Key == "waiting").Sum(x => x.s) / 60, sail = at.Where(x => x.Key == "sailing").Sum(x => x.s) / 60;
+                TestContext.Out.WriteLine($"FOUR|{most}|{seed}|{crew}|{v.Hours:0.0}h|day {asks.day}|{string.Join(" ", v.hours)}|jobs {asks.jobs}|trips {v.trips}|home {asks.Home.chest.coins}/{asks.Home.StartCoins} spare {asks.economy.Spare(asks.Home)}|near {n?.chest.coins}/{n?.StartCoins} spare {asks.economy.Spare(n)}|wait {wait:0} sail {sail:0}|{string.Join(", ", v.did.Select(d => $"{d.Key} {d.Value}"))}|{string.Join(";", v.faults)}");
+                if (seed == 1 && most == 4.0) foreach (var l in v.log.Where(l => !l.Contains("asked by hand"))) TestContext.Out.WriteLine("  " + crew + " " + l);
+            }
+    }
+}
