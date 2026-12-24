@@ -106,11 +106,7 @@ public static class CliffStones
 
     static CliffStone Big(BrokenCliffs of, int i, int j)
     {
-        lock (of.stones)
-            if (of.stones.TryGetValue((i, j), out var known)) return known;
-        var made = Laid(of, i, j);
-        lock (of.stones) of.stones[(i, j)] = made;
-        return made;
+        return of.stones.Has(i, 0, j, out var known) ? known : of.stones.Put(i, 0, j, Laid(of, i, j));
     }
 
     static CliffStone Laid(BrokenCliffs of, int i, int j)
