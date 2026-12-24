@@ -12,7 +12,7 @@ public sealed class UnderfootFloor
 
     public static readonly UnderfootFloor Home = new() { leaves = 0.7f, moss = 0.3f, roots = 0.6f, stones = 0.25f, dust = 0.2f };
 
-    public static readonly UnderfootFloor Cay = new() { leaves = 0.25f, stones = 0.1f, shells = 0.5f, dust = 0.4f, earth = new(0.5f, 0.43f, 0.31f) };
+    public static readonly UnderfootFloor Cay = new() { leaves = 0.25f, shells = 0.5f, dust = 0.4f, earth = new(0.5f, 0.43f, 0.31f) };
 
     public static readonly UnderfootFloor Forest = new() { leaves = 0.8f, moss = 0.8f, roots = 0.9f, stones = 0.35f, litter = new(0.3f, 0.22f, 0.14f), earth = new(0.15f, 0.11f, 0.08f) };
 
