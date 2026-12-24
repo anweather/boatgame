@@ -233,7 +233,7 @@ public class IceDriftDrawn : MonoBehaviour
             if (sinkNow >= 1f && sinkLater >= 1f) continue;
             shape.Clear();
             tris.Clear();
-            IceDrift.Shape(seed, p, shape, tris, World.Distance(at, new Vector2(p.x, p.z)) > IceDrift.CoarseFrom(p.kind) + 0.5f * MoveBy);
+            IceShape.Shape(seed, p, shape, tris, World.Distance(at, new Vector2(p.x, p.z)) > IceShape.CoarseFrom(p.kind) + 0.5f * MoveBy);
             Normals(shape, tris, normals);
             float widest = 0.01f;
             foreach (var q in shape) widest = Mathf.Max(widest, new Vector2(q.x, q.z).magnitude);
@@ -421,8 +421,8 @@ public class IceDriftDrawn : MonoBehaviour
         }
         shapePoints.Clear();
         shapeTriangles.Clear();
-        IceDrift.Shape(seed, p, shapePoints, shapeTriangles);
-        IceDrift.Walled(shapePoints);
+        IceShape.Shape(seed, p, shapePoints, shapeTriangles);
+        IceShape.Walled(shapePoints);
         h.mesh.Clear();
         h.mesh.SetVertices(shapePoints);
         h.mesh.SetTriangles(shapeTriangles, 0);

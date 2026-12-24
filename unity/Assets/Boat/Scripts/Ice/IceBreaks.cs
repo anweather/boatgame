@@ -71,7 +71,7 @@ public static class IceBreaks
 
     public static float JagAt(in Bite b, float x)
     {
-        float u = x / (3f * IceWall.FineStep);
+        float u = x / (3f * IceStrip.FineStep);
         int i = Mathf.FloorToInt(u);
         float f = u - i;
         f = f * f * (3f - 2f * f);

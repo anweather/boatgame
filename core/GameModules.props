@@ -971,8 +971,12 @@
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceCalving.cs"                                    Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceDrift.cs"                                      Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceFoot.cs"                                       Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceGather.cs"                                     Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceMist.cs"                                       Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceShape.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceSolidNear.cs"                                  Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceStrip.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceTaken.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWall.cs"                                       Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWallMake.cs"                                   Module="ice" />
