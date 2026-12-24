@@ -31,6 +31,7 @@ public sealed class DeepGrown
 
     readonly DeepKept kept;
     readonly List<Lot> lots = new();
+    readonly Dictionary<string, Lot> lotOf = new();
     readonly List<Mesh> made = new();
     readonly Plane[] sides = new Plane[6];
     Matrix4x4 place;
@@ -47,11 +48,11 @@ public sealed class DeepGrown
         var all = new Bounds(on.position, Vector3.one * 600f);
         near = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.On, worldBounds = all };
         far = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off, worldBounds = all };
-        for (int i = 0; i < kept.things.Length; i++)
+        foreach (var (name, fine, plain, speck) in opened.shapes)
         {
-            var t = kept.things[i];
-            var (_, fine, plain, speck) = opened.shapes.Find(s => s.name == t.shape);
-            var lot = new Lot { things = t, stood = opened.stood[i], kelp = DeepPicked.Kelp(t.shape), big = DeepPicked.Big(t.shape) };
+            int i = System.Array.FindIndex(kept.things, s => s.shape == name);
+            var t = i < 0 ? new DeepThings { shape = name } : kept.things[i];
+            var lot = new Lot { things = t, stood = i < 0 ? null : opened.stood[i], kelp = DeepPicked.Kelp(t.shape), big = DeepPicked.Big(t.shape) };
             for (int k = 0; k < 3; k++)
             {
                 lot.levels[k].mesh = Meshed(k == 0 ? fine : k == 1 ? plain : speck);
@@ -59,6 +60,7 @@ public sealed class DeepGrown
                 lot.levels[k].block.SetFloat(FormId, DeepPicked.Form(t.shape));
             }
             lots.Add(lot);
+            lotOf[name] = lot;
             yield return i;
         }
     }
@@ -75,11 +77,17 @@ public sealed class DeepGrown
         return m;
     }
 
-    public void Draw(Camera cam, Vector3 eye)
+    public void Draw(Camera cam, Vector3 eye, List<DeepExtra> held)
     {
         GeometryUtility.CalculateFrustumPlanes(cam, sides);
         int box = kept.BoxOf(eye);
         Drawn = 0;
+        foreach (var e in held)
+        {
+            var lot = lotOf[e.shape];
+            bool near = Vector3.Distance(e.one.at, eye) < DeepPicked.Thing;
+            Puts(lot, near ? DeepPicked.Near : DeepPicked.Farther, place * e.stood, e.one);
+        }
         foreach (var lot in lots)
         {
             for (int b = 0; b < lot.things.boxes.Length; b++)
@@ -108,13 +116,18 @@ public sealed class DeepGrown
             ref var o = ref ones[i];
             int level = DeepPicked.Level(new Vector3(o.at.x - eye.x, o.at.y - eye.y, o.at.z - eye.z), o.at.w, i, lot.kelp, lot.big);
             if (level == DeepPicked.Not) continue;
-            var to = lot.levels[level];
-            to.at[to.many] = place * lot.stood[i];
-            to.colour[to.many] = o.colour;
-            to.light[to.many] = o.light;
-            to.lean[to.many] = o.lean;
-            if (++to.many == Most) Hands(lot, level);
+            Puts(lot, level, place * lot.stood[i], o);
         }
+    }
+
+    void Puts(Lot lot, int level, Matrix4x4 stood, in DeepOne o)
+    {
+        var to = lot.levels[level];
+        to.at[to.many] = stood;
+        to.colour[to.many] = o.colour;
+        to.light[to.many] = o.light;
+        to.lean[to.many] = o.lean;
+        if (++to.many == Most) Hands(lot, level);
     }
 
     void Hands(Lot lot, int level)

@@ -19,8 +19,8 @@ public struct DeepOne
 public sealed class DeepThings
 {
     public string shape;
-    public DeepOne[] ones;
-    public int[] boxes, firsts;
+    public DeepOne[] ones = System.Array.Empty<DeepOne>();
+    public int[] boxes = System.Array.Empty<int>(), firsts = { 0 };
 
     public static DeepThings Of(string shape, List<DeepLaid> laid)
     {

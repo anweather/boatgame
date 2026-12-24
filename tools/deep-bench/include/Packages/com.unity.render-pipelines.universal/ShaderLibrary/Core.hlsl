@@ -24,7 +24,11 @@ float InterleavedGradientNoise(float2 pixel, int frame)
 #ifdef BENCH_MANY
 struct BenchOne
 {
+    #ifdef BENCH_FOLK
+    float4 x, y, z, at, _FolkNow, _FolkWas, _FolkSays, _FolkFeels, _FolkTurns, _FolkFlow;
+    #else
     float4 x, y, z, at, _DeepColour, _DeepLight, _DeepLean;
+    #endif
 };
 [[vk::binding(__COUNTER__ + 100)]] StructuredBuffer<BenchOne> benchOnes;
 static uint benchOne;

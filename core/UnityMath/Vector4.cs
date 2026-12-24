@@ -26,5 +26,9 @@ namespace UnityEngine
         }
 
         public static Vector4 zero => new Vector4(0f, 0f, 0f, 0f);
+
+        public static implicit operator Vector4(Vector3 v) => new(v.x, v.y, v.z, 0f);
+
+        public static implicit operator Vector3(Vector4 v) => new(v.x, v.y, v.z);
     }
 }

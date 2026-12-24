@@ -1038,6 +1038,11 @@
     <Compile Include="$(Game)City/Game/Deep/DeepEyes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepTurned.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepOpened.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepFishes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepFolkKept.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepFolkTold.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SwumPlace.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownDoorsHeld.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownStruck.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

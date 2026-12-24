@@ -131,7 +131,7 @@ export class Person {
   }
 }
 
-const Open = new Set(['greeting', 'swimming', 'turning', 'darting', 'upside down, not noticing', 'glad, all of it', 'holding a child', 'held, as a child', 'holding out a bell', 'carrying a load', 'laughing at it', 'afraid, drawn in', 'sleeping, tied to a kelp', 'shaking out a cloth', 'asleep, wrapped in a leaf', 'taking it badly', 'leading by the wrist', 'led by the wrist']);
+export const Open = new Set(['greeting', 'swimming', 'turning', 'darting', 'upside down, not noticing', 'glad, all of it', 'holding a child', 'held, as a child', 'holding out a bell', 'carrying a load', 'laughing at it', 'afraid, drawn in', 'sleeping, tied to a kelp', 'shaking out a cloth', 'asleep, wrapped in a leaf', 'taking it badly', 'leading by the wrist', 'led by the wrist']);
 
 const Vert = `
 uniform mat4 seen;
@@ -180,7 +180,7 @@ void main() {
   gl_Position = seen * vec4(at, 1.0);
 }`;
 
-const Frag = (light) => `
+export const Frag = (light) => `
 ${noise}
 ${skinned}
 ${light}

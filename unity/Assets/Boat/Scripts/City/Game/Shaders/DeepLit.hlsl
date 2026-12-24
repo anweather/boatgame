@@ -43,7 +43,8 @@ float DeepShafts(float3 p, float3 sunWay)
 {
     float2 q = p.xz + sunWay.xz / sunWay.y * (_SeaLevel - p.y);
     float broad = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, q / 61.0, 1.5).a, close = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, q.yx / 37.0 + 0.37, 1.5).a;
-    return clamp(1.0 + 1.5 * broad + 1.1 * close, 0.0, 3.0);
+    float through = max(1.0 + 1.9 * broad + 1.5 * close, 0.0);
+    return min(through * through * 0.8, 3.0);
 }
 
 float3 DeepSun(Light light)

@@ -1925,7 +1925,12 @@
     <GameModuleFile Include="$(Game)City/Game/DeckFelt.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/DeckSway.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/DeckWays.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepCast.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepEyes.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepFishes.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolk.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolkKept.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolkTold.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepKept.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepLights.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepOpened.cs"                         Module="city" />

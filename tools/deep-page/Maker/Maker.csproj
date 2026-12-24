@@ -14,6 +14,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../core/UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
-    <Compile Include="$(Scripts)World/Seeded.cs;$(Scripts)World/LowWork.cs;$(Scripts)LandPlan/Gorge/GorgeNoise.cs;$(Scripts)LandPlan/Deep/*.cs" LinkBase="Game" />
+    <Compile Include="$(Scripts)World/Seeded.cs;$(Scripts)World/LowWork.cs;$(Scripts)LandPlan/Gorge/GorgeNoise.cs;$(Scripts)LandPlan/Deep/*.cs" Exclude="$(Scripts)LandPlan/Deep/DeepSpot.cs" LinkBase="Game" />
   </ItemGroup>
 </Project>

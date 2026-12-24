@@ -31,8 +31,9 @@ Shader "Boat/Deep Veil"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-            TEXTURE3D(_DeepAir); SAMPLER(sampler_DeepAir);
-            float4 _DeepAirLo, _DeepAirSize, _DeepAirPocket;
+            #include "DeepAirAt.hlsl"
+
+            float4 _DeepAirPocket;
             float _DeepSteps;
 
             struct Varyings
@@ -47,13 +48,6 @@ Shader "Boat/Deep Veil"
                 o.world = TransformObjectToWorld(positionOS);
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 return o;
-            }
-
-            float4 AirAt(float3 p)
-            {
-                float3 q = (DeepOwn(p) - _DeepAirLo.xyz) / _DeepAirSize.xyz;
-                float outside = step(1.0, q.z) + step(q.x, 0.0) + step(1.0, q.x);
-                return outside > 0.0 ? float4(0.0, 0.0, 0.0, 1.0) : SAMPLE_TEXTURE3D_LOD(_DeepAir, sampler_DeepAir, saturate(q), 0);
             }
 
             float SunHere(float3 p, float open)
@@ -96,7 +90,7 @@ Shader "Boat/Deep Veil"
                     float t = (i + 1.0) / steps, now = wet * (0.35 * t + 0.65 * t * t), step_ = now - was, mid = was + step_ * jitter;
                     was = now;
                     float3 p = eye + w * (dry + mid);
-                    float4 air = AirAt(p);
+                    float4 air = DeepAirAt(p);
                     float open = air.a;
                     float3 left = DeepLeft(_SeaLevel - p.y);
                     float shafts = lerp(1.0, DeepShafts(p, sunWay), DeepVeilShafts) * SunHere(p, open);
@@ -143,11 +137,11 @@ Shader "Boat/Deep Veil"
             {
                 Varyings o;
                 float3 at = TransformObjectToWorld(input.positionOS.xyz), toEye = _WorldSpaceCameraPos - at;
-                float away = max(length(toEye), 1e-3), wide = min(1.0, away * 0.5);
-                at += toEye / away * min(0.35, away * 0.5);
+                float away = max(length(toEye), 1e-3), wide = min(DeepHaloWide + DeepHaloGrows * away, away * 0.7);
+                at += toEye / away * min(0.25, away * 0.5);
                 float3 aside = (UNITY_MATRIX_V[0].xyz * input.corner.x + UNITY_MATRIX_V[1].xyz * input.corner.y) * wide;
                 o.positionCS = TransformWorldToHClip(WorldBent(at + aside));
-                o.light = input.colour.rgb * DeepThrough(away) * (1.0 + saturate(away / 12.0)) * smoothstep(0.3, 1.4, away);
+                o.light = input.colour.rgb * DeepThrough(away) * smoothstep(0.3, 1.4, away);
                 o.corner = input.corner;
                 o.at = at;
                 return o;
@@ -157,7 +151,7 @@ Shader "Boat/Deep Veil"
             {
                 float r = length(input.corner), soft = saturate(1.0 - r);
                 float bright = soft * soft * 0.1 / (0.03 + r * r * 2.0);
-                return half4(input.light * (bright * DeepHaloMuch * DeepFedAt(input.at)) * _DeepGain.rgb, 0.0);
+                return half4(input.light * (bright * DeepHaloMuch * DeepFedAt(input.at) / (1.0 + 0.12 * _DeepGain.w)) * _DeepGain.rgb, 0.0);
             }
             ENDHLSL
         }

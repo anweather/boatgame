@@ -13,7 +13,7 @@ public static class DeepWater
         ("ShaftsFrom", 12f), ("ShaftsWhole", 26f), ("ShaftsLeast", 0.6f), ("ShaftsMost", 1.5f),
         ("ShineSun", 1.6f), ("ShineRound", 0.35f), ("ShineSharp", 40f),
         ("VeilMuch", 1.5f), ("VeilSkyLeast", 0.03f), ("VeilSun", 0.5f), ("VeilShafts", 0.85f), ("VeilUnderRock", 4.5f), ("VeilOpenFrom", 0.1f), ("VeilOpenWhole", 0.6f), ("VeilLamps", 4.1f), ("VeilLampRed", 0.0105f), ("VeilLampGreen", 0.0165f), ("VeilLampBlue", 0.0195f),
-        ("GlowLevel", 1.6f), ("GlowToward", 1.8f), ("HaloMuch", 0.55f),
+        ("GlowLevel", 1.6f), ("GlowToward", 1.8f), ("HaloMuch", 0.55f), ("HaloWide", 1.2f), ("HaloGrows", 0.07f),
         ("FedFrom", -34.5f), ("FedWhole", -38.5f), ("FedNear", 0.12f),
     };
 

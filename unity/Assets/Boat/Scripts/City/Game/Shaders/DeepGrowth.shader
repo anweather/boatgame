@@ -1,6 +1,7 @@
 // What grows and lies in the city under the sea (brief 361): corals, sponges, weed, jars, lamps, each shape made once (DeepShapes.cs) and laid many at a draw, standing by its own place, its
 // colour, its lean and the light laid on it. A corner says how much of the thing's own colour it has (red), how far it goes pale at the tips (green) and how far it gives to the water (blue).
-// _DeepForm: 1 a brain's grooves, 2 to 5 and 7 the bumps of the others, 6 a fan's lace. _DeepKind: 1 kelp, leaning the way its street runs; 2 a lamp, that glows. Lit and seen by DeepLit.hlsl.
+// _DeepForm: 1 a brain's grooves, 2 to 5 and 7 the bumps of the others, 6 a fan's lace. _DeepKind: 1 kelp, leaning the way its street runs; 2 a lamp, that glows; 3 a fish.
+// Lit and seen by DeepLit.hlsl.
 Shader "Boat/Deep Growth"
 {
     SubShader
@@ -47,6 +48,11 @@ Shader "Boat/Deep Growth"
                 p += lean.xyz * (size * 0.62 * gives * gives) + float3(sin(beat + gives * 2.6), 0.0, cos(beat + gives * 2.2)) * (0.075 * size * gives);
                 p.y -= size * 0.2 * gives * gives * length(lean.xyz);
                 return p;
+            }
+            [branch] if (_DeepKind > 2.5)
+            {
+                q.x += sin(t * EffectTurns(9.0) + lean.w - q.z * 5.0) * 0.09 * gives;
+                return TransformObjectToWorld(q);
             }
             q += gives * 0.12 * float3(sin(t * EffectTurns(1.1) + foot.x + q.y * 3.0) * 0.6, 0.0, cos(t * EffectTurns(0.9) + (foot.z + foot.x) * 0.35 + q.y * 2.0) * 1.3);
             return TransformObjectToWorld(q) + max(length(lean.xyz) - 1.02, 0.0) * SwaysHere(foot, t);
@@ -131,9 +137,9 @@ Shader "Boat/Deep Growth"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 p = input.positionWS, n = normalize(input.normalWS), albedo = SRGBToLinear(max(input.colour.rgb, 0.0));
                 n *= dot(n, _WorldSpaceCameraPos - p) < 0.0 ? -1.0 : 1.0;
-                [branch] if (_DeepKind > 1.5)
+                [branch] if (_DeepKind > 1.5 && _DeepKind < 2.5)
                     return half4(DeepSeen(albedo * (LampGlows * (0.35 + 0.65 * DeepFedAt(p))), p), 1.0);
-                bool kelp = _DeepKind > 0.5;
+                bool kelp = _DeepKind > 0.5 && _DeepKind < 1.5;
                 bool lace = _DeepForm > 5.5 && _DeepForm < 6.5, leafy = _DeepForm > 3.5 && _DeepForm < 4.5;
                 float footprint = max(length(ddx(input.own)), length(ddy(input.own))), gives = kelp ? 0.92 : lace ? 0.5 : leafy ? 0.34 : 0.12;
                 float3 slope = 0.0;

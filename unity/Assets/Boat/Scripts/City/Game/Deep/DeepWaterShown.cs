@@ -33,7 +33,9 @@ public sealed class DeepWaterShown : MonoBehaviour
         (veil, halo) = (new Material(look), new Material(look));
         veil.SetShaderPassEnabled("SRPDefaultUnlit", false);
         halo.SetShaderPassEnabled("UniversalForward", false);
-        veil.SetTexture(AirId, air);
+        Shader.SetGlobalTexture(AirId, air);
+        Shader.SetGlobalVector(AirLoId, kept.sightLo);
+        Shader.SetGlobalVector(AirSizeId, new Vector3(kept.airs[0], kept.airs[1], kept.airs[2]) * DeepMade.Big);
         veil.SetFloat(StepsId, Steps);
         halo.renderQueue = veil.renderQueue + 1;
         sheet = Quad("The veil of the deep", Resources.GetBuiltinResource<Mesh>("Quad.fbx"), veil);
@@ -133,8 +135,6 @@ public sealed class DeepWaterShown : MonoBehaviour
         Shader.SetGlobalVector(GainId, told.gain);
         Shader.SetGlobalVector(FedId, told.fed);
         Shader.SetGlobalVector(PlaceId, new Vector4(lies.corner.x, lies.corner.y, lies.corner.z, -1f));
-        veil.SetVector(AirLoId, kept.sightLo);
-        veil.SetVector(AirSizeId, new Vector3(kept.airs[0], kept.airs[1], kept.airs[2]) * DeepMade.Big);
         veil.SetVector(PocketId, told.pocket);
         Lays(cam);
     }

@@ -14,6 +14,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 const passes = [
   ['rock', 'City/Game/Shaders/DeepRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']], ['house', 'City/Game/Shaders/DeepHouse.shader', 0, ['_MAIN_LIGHT_SHADOWS']], ['cloth', 'City/Game/Shaders/DeepHouse.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ALPHATEST_ON']],
   ['growth', 'City/Game/Shaders/DeepGrowth.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'BENCH_MANY']], ['growthshade', 'City/Game/Shaders/DeepGrowth.shader', 1, ['BENCH_MANY']],
+  ['folk', 'City/Game/Shaders/DeepFolk.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'BENCH_MANY', 'BENCH_FOLK']], ['folkshade', 'City/Game/Shaders/DeepFolk.shader', 1, ['BENCH_MANY', 'BENCH_FOLK']],
   ['bell', 'City/Game/Shaders/DeepBellWater.shader', 0, []], ['veil', 'City/Game/Shaders/DeepVeil.shader', 0, ['_MAIN_LIGHT_SHADOWS']], ['halo', 'City/Game/Shaders/DeepVeil.shader', 1, []], ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
 ];
 
@@ -29,6 +30,7 @@ function compiled(t) {
     const src = join(out, `${name}.hlsl`), p = passProgram(readFileSync(join(scripts, file), 'utf8'), index), include = [name === 'tone' ? join(here, '../sky-bench/include') : join(here, 'include'), dirname(join(scripts, file)), join(here, '../sky-bench/include')];
     let text = p.text;
     if (name.startsWith('growth')) text = text.replace(/(\w+) Vert\(Attributes input\)/, '$1 Vert(Attributes input, uint benchId : SV_InstanceID)').replace(/UNITY_SETUP_INSTANCE_ID\(input\);/, 'benchOne = benchId;').replace(/(half4 tint : COLOR;\s*)UNITY_VERTEX_INPUT_INSTANCE_ID/, '$1');
+    if (name.startsWith('folk')) text = text.replace(/(\w+) Vert\(FolkCorner input\)/, '$1 Vert(FolkCorner input, uint benchId : SV_InstanceID)').replace(/UNITY_SETUP_INSTANCE_ID\(input\);/, 'benchOne = benchId;');
     if (name === 'halo') text = text.replace('_DeepGain.rgb, 0.0)', '_DeepGain.rgb, 1.0)');
     if (name === 'veil') text = text.replace('Varyings Vert(float3 positionOS : POSITION)', 'float4 _BenchForward, _BenchRight, _BenchUp;\nVaryings Vert(uint corner : SV_VertexID)').replace('o.world = TransformObjectToWorld(positionOS);', 'float2 on = float2((corner << 1) & 2, corner & 2) * 2.0 - 1.0; o.world = _WorldSpaceCameraPos + _BenchForward.xyz + _BenchRight.xyz * on.x - _BenchUp.xyz * on.y;').replace('o.positionCS = TransformWorldToHClip(WorldBent(o.world));', 'o.positionCS = float4(on, 0.0, 1.0);');
     writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + text);
@@ -79,7 +81,7 @@ const eyes = taken('eyes'), size = taken('size', '1280x720').split('x').map(Numb
 const folder = join(build, `run-${process.pid}`), t = tools(), began = Date.now();
 mkdirSync(out, { recursive: true });
 try {
-  run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-bench', resolve(town), folder, ...(eyes ? [eyes] : [])], t.env);
+  run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-bench', resolve(town), folder, eyes ?? '', hour], t.env);
   const reflects = compiled(t), sky = skyOf(t, { seed: 1, hour, weather, looks: '' }), scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8')), sh = harmonics(sky), numbers = JSON.parse(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-lights', resolve(town), hour, JSON.stringify(sh.map((c) => c.slice(0, 3)).flat()), sky.landSun.join(','), eyes ?? ''], t.env).split('\n').find((l) => l.startsWith('[')));
   const seq = new Pictures(folder), [w, h] = size.map((v) => v * fine), texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
@@ -90,6 +92,11 @@ try {
   for (const s of scene.shapes) seq.lines.push(`mesh ${s} ${s}.bin ${s}-tris.bin 3,3,4`);
   seq.lines.push('mesh lamps lamps.bin lamps-tris.bin 3,4,2');
   scene.bells.forEach((_, i) => seq.lines.push(`mesh bell${i} disc.bin disc${i}-tris.bin 3,2`));
+  if (scene.looks) texture('folklooks', ...scene.looks, 'nearest', { path: join(folder, 'looks.f32') });
+  for (const b of scene.folks ?? []) {
+    texture(`acts-${b.name}`, b.wide, b.rows, 'nearest', { path: join(folder, `${b.name}-bones.f32`) });
+    for (const k of b.levels) seq.lines.push(`mesh ${b.name}-${k} ${b.name}-${k}.bin ${b.name}-${k}-tris.bin 4,4,4,4,4,4`);
+  }
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), images = { _SeaSmall0: 'small0', _DeepAir: 'deepair', _BenchShadow: 'shadow', _CameraDepthTexture: 'deep' };
@@ -106,9 +113,13 @@ try {
     seq.step('shade', reflects, { globals: cast, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: `${e.id}shade`, count: e.counts.shade } });
     const how = (x) => ({ _DeepKind: x.kind, _DeepForm: x.form }), draw = (x) => ({ mesh: x.shape, count: x.tris, instances: x.many });
     for (const x of e.lots) if (x.shades) seq.step('growthshade', reflects, { globals: { ...cast, ...how(x) }, images, places: `${e.id}-${x.shape}`, depth: 'shadow', draw: draw(x) });
+    const neck = (x) => ({ _FolkNeck: scene.folks.find((b) => b.name === x.build).neck }), worn = (x) => ({ ...images, _FolkBones: `acts-${x.build}`, _FolkLooks: 'folklooks' });
+    for (const x of e.folk) seq.lines.push(`places ${x.name} ${x.name}.places`);
+    for (const x of e.folk) if (x.shades) seq.step('folkshade', reflects, { globals: { ...cast, ...neck(x) }, images: worn(x), places: x.name, depth: 'shadow', draw: draw(x) });
     seq.step('plain', reflects, { globals, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
     for (const k of ['rock', 'house', 'cloth']) if (e.counts[k]) seq.step(k, reflects, { globals, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}${k}`, count: e.counts[k] } });
     for (const x of e.lots) seq.step('growth', reflects, { globals: { ...globals, ...how(x) }, images, places: `${e.id}-${x.shape}`, outputs: ['lit'], depth: 'deep', draw: draw(x) });
+    for (const x of e.folk) seq.step('folk', reflects, { globals: { ...globals, ...neck(x) }, images: worn(x), places: x.name, outputs: ['lit'], depth: 'deep', draw: draw(x) });
     scene.bells.forEach((b, i) => seq.step('bell', reflects, { globals: { ...globals, _DeepLampHere: b.lamp, _DeepSkyHere: b.sky }, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `bell${i}`, count: 120 } }));
     seq.step('halo', reflects, { globals, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'lamps', count: scene.lamps } });
     seq.step('veil', reflects, { globals, images, outputs: ['lit'], over: true });

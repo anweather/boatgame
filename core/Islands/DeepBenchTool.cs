@@ -6,13 +6,13 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// What the game hands the card at each of the deep's eyes (DeepEyes, DeepPicked, brief 361), for tools/deep-bench: `deep-bench <the-deep.town> <folder> [eye,eye]` writes each eye's rock, houses, cloths, small things and shade as plain numbers; `deep-cost <the-deep.town>` prints the triangles and draws each eye asks, in the picture and in the shade.
+// What the game hands the card at each of the deep's eyes (DeepEyes, DeepPicked, brief 361), for tools/deep-bench: `deep-bench <the-deep.town> <folder> [eye,eye] [the hour]` writes each eye's rock, houses, cloths, small things and shade as plain numbers; `deep-cost <the-deep.town>` prints the triangles and draws each eye asks, in the picture and in the shade.
 [PlaceTool("deep-bench")]
 public static class DeepBenchTool
 {
     static string N(FormattableString s) => FormattableString.Invariant(s);
 
-    static void Write(string file, IEnumerable<float> v)
+    internal static void Write(string file, IEnumerable<float> v)
     {
         var a = v as float[] ?? v.ToArray();
         var b = new byte[a.Length * 4];
@@ -20,7 +20,7 @@ public static class DeepBenchTool
         File.WriteAllBytes(file, b);
     }
 
-    static void Write(string file, List<int> faces)
+    internal static void Write(string file, List<int> faces)
     {
         var b = new byte[faces.Count * 4];
         Buffer.BlockCopy(faces.ToArray(), 0, b, 0, b.Length);
@@ -62,9 +62,10 @@ public static class DeepBenchTool
     {
         var kept = DeepKept.Read(args[1], () => 0.0);
         Directory.CreateDirectory(args[2]);
+        var people = new DeepBenchFolk(args[1], kept, args[2], args.Length > 4 ? float.Parse(args[4], CultureInfo.InvariantCulture) : 12f);
         var shapes = DeepShapes.All();
         var levels = new HashSet<string>();
-        var eyes = DeepEyes.All.Where(e => args.Length < 4 || args[3].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select((e, i) => Eye(kept, shapes, levels, e, $"e{i}", args[2])).ToArray();
+        var eyes = DeepEyes.All.Where(e => args.Length < 4 || args[3] == "" || args[3].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select((e, i) => Eye(kept, shapes, levels, e, $"e{i}", args[2], people)).ToArray();
         foreach (var (name, near, far, speck) in shapes)
             foreach (var (k, s) in new[] { (0, near), (1, far), (2, speck) })
             {
@@ -84,13 +85,19 @@ public static class DeepBenchTool
         Write(Path.Combine(args[2], "disc-tris.bin"), Enumerable.Range(0, 40).SelectMany(i => new[] { 40, i, (i + 1) % 40 }).ToList());
         for (int b = 0; b < kept.solid.bells.Length; b++) Write(Path.Combine(args[2], $"disc{b}-tris.bin"), Enumerable.Range(0, 40).SelectMany(i => new[] { 40, i, (i + 1) % 40 }.Select(v => v + b * 41)).ToList());
         var bells = kept.solid.bells.Select(b => new { lamp = kept.AirAt(b.at + Vector3.up * 1.2f) is var l ? new[] { l.x, l.y, l.z, 0f } : null, sky = kept.AirAt(b.at + Vector3.down * 2.4f).w }).ToArray();
-        File.WriteAllText(Path.Combine(args[2], "scene.json"), JsonSerializer.Serialize(new { eyes, shapes = levels.OrderBy(l => l), airs = kept.airs, airLo = V(kept.sightLo), airSize = kept.airs.Select(n => n * DeepMade.Big), lamps = kept.lamps.Length * 6, bells }));
+        File.WriteAllText(Path.Combine(args[2], "scene.json"), JsonSerializer.Serialize(new { eyes, folks = people.Builds, looks = people.Looks, shapes = levels.OrderBy(l => l), airs = kept.airs, airLo = V(kept.sightLo), airSize = kept.airs.Select(n => n * DeepMade.Big), lamps = kept.lamps.Length * 6, bells }));
         return 0;
     }
 
     static float[] V(Vector3 v) => new[] { v.x, v.y, v.z };
 
-    static object Eye(DeepKept kept, List<(string name, DeepShape near, DeepShape far, DeepShape speck)> shapes, HashSet<string> levels, DeepEyes.Eye e, string id, string folder)
+    static void Laid(List<float> to, Matrix4x4 m, in DeepOne o)
+    {
+        var lean = DeepTurned.Way(new Vector3(o.lean.x, o.lean.y, o.lean.z));
+        to.AddRange(new[] { -m.m00, m.m10, -m.m20, 0f, -m.m01, m.m11, -m.m21, 0f, -m.m02, m.m12, -m.m22, 0f, -m.m03, m.m13, -m.m23, 1f, o.colour.x, o.colour.y, o.colour.z, 1f, o.light.x, o.light.y, o.light.z, o.light.w, lean.x, lean.y, lean.z, o.lean.w });
+    }
+
+    static object Eye(DeepKept kept, List<(string name, DeepShape near, DeepShape far, DeepShape speck)> shapes, HashSet<string> levels, DeepEyes.Eye e, string id, string folder, DeepBenchFolk people)
     {
         int box = kept.BoxOf(e.from);
         var sets = new Dictionary<string, Merged> { ["rock"] = new(), ["house"] = new(), ["cloth"] = new(), ["shade"] = new() };
@@ -109,7 +116,8 @@ public static class DeepBenchTool
             Write(Path.Combine(folder, $"{id}-{name}-tris.bin"), m.faces);
         }
         var lots = new List<object>();
-        foreach (var t in kept.things)
+        var folk = people.At(e, id);
+        foreach (var t in shapes.Select(s => Array.Find(kept.things, x => x.shape == s.name) ?? new DeepThings { shape = s.name }))
         {
             var ones = new[] { new List<float>(), new List<float>(), new List<float>() };
             bool kelp = DeepPicked.Kelp(t.shape);
@@ -121,11 +129,10 @@ public static class DeepBenchTool
                     var o = t.ones[i];
                     int level = DeepPicked.Level(new Vector3(o.at.x, o.at.y, o.at.z) - e.from, o.at.w, i, kelp, DeepPicked.Big(t.shape));
                     if (level == DeepPicked.Not) continue;
-                    var m = DeepPicked.Stood(o, kelp);
-                    var lean = DeepTurned.Way(new Vector3(o.lean.x, o.lean.y, o.lean.z));
-                    ones[level].AddRange(new[] { -m.m00, m.m10, -m.m20, 0f, -m.m01, m.m11, -m.m21, 0f, -m.m02, m.m12, -m.m22, 0f, -m.m03, m.m13, -m.m23, 1f, o.colour.x, o.colour.y, o.colour.z, 1f, o.light.x, o.light.y, o.light.z, o.light.w, lean.x, lean.y, lean.z, o.lean.w });
+                    Laid(ones[level], DeepPicked.Stood(o, kelp), o);
                 }
             }
+            foreach (var x in people.Held.Where(x => x.shape == t.shape)) Laid(ones[Vector3.Distance(x.one.at, e.from) < DeepPicked.Thing ? 0 : 1], x.stood, x.one);
             for (int k = 0; k < 3; k++)
             {
                 if (ones[k].Count == 0) continue;
@@ -137,7 +144,7 @@ public static class DeepBenchTool
         }
         var air = kept.AirAt(e.from);
         bool dry = kept.solid.AirAt(e.from, out var bell);
-        return new { id, e.name, eye = V(DeepTurned.Way(e.from)), at = V(DeepTurned.Way(e.to)), counts = sets.ToDictionary(s => s.Key, s => s.Value.faces.Count), lots, dry, bell = bell.at.y, air = new[] { air.x, air.y, air.z, air.w } };
+        return new { id, e.name, eye = V(DeepTurned.Way(e.from)), at = V(DeepTurned.Way(e.to)), counts = sets.ToDictionary(s => s.Key, s => s.Value.faces.Count), lots, folk, dry, bell = bell.at.y, air = new[] { air.x, air.y, air.z, air.w } };
     }
 }
 

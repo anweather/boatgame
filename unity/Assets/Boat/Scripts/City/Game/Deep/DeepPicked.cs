@@ -52,7 +52,7 @@ public static class DeepPicked
         "brain" => 1f, "staghorn" or "anemone" or "star" => 2f, "table" => 3f, "lettuce" or "wrap" => 4f, "sponge" => 5f, "fan" => 6f, "jar" or "shell" or "basket" or "bladder" or "float" => 7f, _ => 0f,
     };
 
-    public static float Kind(string shape) => Kelp(shape) ? 1f : shape == "lamp" ? 2f : 0f;
+    public static float Kind(string shape) => Kelp(shape) ? 1f : shape == "lamp" ? 2f : shape.EndsWith("fish") ? 3f : 0f;
 
     public static Matrix4x4 Stood(in DeepOne o, bool kelp)
     {

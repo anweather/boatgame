@@ -21,3 +21,4 @@ City/Game/Deep/DeepThings.cs is written in and read from the deep's file beside 
 City/Game/Deep/DeepSolidMade.cs is written in and read from the deep's file beside the game, and a page has no files of its own
 City/Game/Deep/DeepPiece.cs lays a corner's bytes as Unity's card reads them, which a page does its own way
 City/Game/Deep/DeepOpened.cs lays a corner's bytes as Unity's card reads them on every worker, which a page does its own way
+City/Game/Deep/DeepFolkKept.cs reads the people's file beside the game, and a page has no files of its own

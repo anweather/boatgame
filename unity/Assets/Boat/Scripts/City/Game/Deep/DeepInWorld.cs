@@ -18,7 +18,9 @@ public sealed class DeepInWorld : MonoBehaviour
 
     public static bool Asked => CommandLine.Has(Flag);
 
+    static readonly List<DeepExtra> Nothing = new();
     static Task<DeepOpened> opening;
+    static Task<DeepFolkKept> gathering;
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -26,6 +28,9 @@ public sealed class DeepInWorld : MonoBehaviour
     DeepSwum body;
     DeepShown shown;
     DeepGrown grown;
+    DeepFolk folk;
+    DeepFolkShown people;
+    DeepHeld held;
     DeepMet met;
     DeepWaterShown water;
     IEnumerator<int> laying;
@@ -42,6 +47,7 @@ public sealed class DeepInWorld : MonoBehaviour
     static void HandIn()
     {
         opening = null;
+        gathering = null;
         if (!Asked) return;
         string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, Kept));
         if (!File.Exists(file))
@@ -49,6 +55,9 @@ public sealed class DeepInWorld : MonoBehaviour
             Debug.LogError($"DEEP no file {file}: node tools/make/deep.mjs file writes it");
             return;
         }
+        string people = Path.Combine(Path.GetDirectoryName(file), DeepFolkKept.File_);
+        if (File.Exists(people)) gathering = LowWork.Run(() => DeepFolkKept.Read(people));
+        else Debug.LogError($"DEEP nobody lives there, no file {people}: node tools/make/deep.mjs file writes it");
         opening = LowWork.Run(() => new DeepOpened(DeepKept.Read(file, () => GameClock.WorkerSeconds)));
         MenuRows.Place(Rows, true, add =>
         {
@@ -86,6 +95,7 @@ public sealed class DeepInWorld : MonoBehaviour
         Instance = null;
         if (SwumPlace.Now == body) SwumPlace.Now = null;
         grown?.Gone();
+        people?.Gone();
     }
 
     IEnumerator Start()
@@ -143,6 +153,11 @@ public sealed class DeepInWorld : MonoBehaviour
     {
         foreach (int _ in shown.Laying(opened, BellAt, BellAt + Ship, BellAt)) yield return 1;
         foreach (int _ in grown.Laying(opened, transform, gameObject.layer)) yield return 2;
+        if (gathering == null) yield break;
+        var kept = gathering.Result;
+        var some = new DeepFolkShown(kept, opened.kept, gameObject.layer);
+        foreach (int _ in some.Laying()) yield return 3;
+        (held, folk, people) = (new DeepHeld(kept, opened.kept), new DeepFolk(kept, opened.kept.solid), some);
     }
 
     void Update()
@@ -150,7 +165,7 @@ public sealed class DeepInWorld : MonoBehaviour
         using var cost = Cost.Of("DeepInWorld.Update");
         if (opened == null)
         {
-            if (!opening.IsCompleted) return;
+            if (!opening.IsCompleted || gathering != null && !gathering.IsCompleted) return;
             Opens();
         }
         if (laying != null) Lay();
@@ -174,12 +189,32 @@ public sealed class DeepInWorld : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || opened == null) return;
         var eye = Lies.Own(cam.transform.position);
-        water.Shows(cam, theSky.Here ? theSky.Hour : 12f);
+        float hour = theSky.Here ? theSky.Hour : 12f;
+        water.Shows(cam, hour);
         bool near = DeepPicked.Off(eye, DeepRock.Lo, new Vector3(DeepRock.Hi.x, 0f, DeepRock.Hi.z)) < DeepPicked.Far;
         shown.gameObject.SetActive(near);
         if (!near) return;
         shown.Picks(eye);
         met.Round(eye);
-        if (Laid) grown.Draw(cam, eye);
+        if (!Laid) return;
+        if (people != null) Peopled(cam, eye, DeepHours.OfTheClock(hour));
+        grown.Draw(cam, eye, held?.all ?? Nothing);
+    }
+
+    void Peopled(Camera cam, Vector3 eye, float h)
+    {
+        folk.Goes(GameClock.Time, GameClock.StepAtMost(0.1f), h, eye, DeepTurned.Way(cam.transform.forward));
+        Leads();
+        people.Draw(cam, eye, Lies, folk.about);
+        held.Of(folk.about);
+        DeepFishes.All(held, folk.Pens, GameClock.Time, h, eye);
+    }
+
+    void Leads()
+    {
+        var hand = body.Rescue;
+        if (hand == null) return;
+        var beside = Vector3.Lerp(hand.from, hand.eye + hand.way * 0.76f + new Vector3(hand.way.z, 0f, -hand.way.x).normalized * 0.42f - Vector3.up * 0.33f, hand.Near);
+        folk.Helps(beside, hand.way, hand.Holds, hand.eye, GameClock.StepAtMost(0.1f));
     }
 }
