@@ -20,8 +20,8 @@ public static class CliffBirds
         public int[] tris;
     }
 
-    public const float Period = 3600f, Shallow = 0.5f, Rises = 2.6f, Off = 5f, Speed = 11f, Lowest = 11f, Thins = 62f, Highest = 235f, Least = 0.85f, Most = 1.25f, ShownWithin = 2600f, Beat = 9f, Stroke = 0.45f, Sat = 0.44f, Level = 0.77f, Banked = 0.64f, SeenAt = 0.0019f, SeenMost = 3f;
-    public const int Flying = 1500, Sitting = 1100, Tries = 60000;
+    public const float Period = 3600f, Shallow = 0.5f, Rises = 2.6f, Off = 5f, Speed = 11f, Lowest = 11f, Thins = 62f, Highest = 235f, Least = 0.85f, Most = 1.25f, ShownWithin = 2600f, Beat = 9f, Stroke = 0.45f, Sat = 0.44f, Level = 0.77f, Banked = 0.64f, SeenAt = 0.0031f, SeenMost = 3f, SeaSide = -140f;
+    public const int Flying = 2300, Sitting = 1500, Tries = 160000, Each = 6;
     const int Salt = 16680;
 
     static float U(int k, int what) => Seeded.Unit(Salt, k, what);
@@ -54,7 +54,7 @@ public static class CliffBirds
         return all;
     }
 
-    public static float Crowded(Vector3 at) => Mathf.Exp(-(at.y - Lowest) / Thins) * Mathf.Clamp01(0.25f + 2.4f * BrokenCliffs.Noise(at.x / 43f + at.y / 90f, at.z / 43f, 61));
+    public static float Crowded(Vector3 at) => Mathf.Exp(-(at.y - Lowest) / Thins) * Mathf.Clamp01(3.2f * BrokenCliffs.Noise(at.x / 57f + at.y / 110f, at.z / 57f, 61) - 0.35f) * (at.x < SeaSide ? 1f : 0.3f);
 
     static bool Outward(DoorRock rock, Vector3 at, out Vector3 outward)
     {
@@ -93,7 +93,7 @@ public static class CliffBirds
         var right = new Vector3(ahead.z, 0f, -ahead.x);
         float size = b.size * Grown((at - eye).magnitude);
         if (!b.Sits) right = right * Level + Vector3.up * (-Banked * Mathf.Sign(b.rounds));
-        for (int k = 0; k < 4; k++)
+        for (int k = 0; k < Each; k++)
         {
             var c = Corners[k];
             if (b.Sits) into[k] = at + (right * (0.45f * c.x) + Vector3.up * c.y) * (Sat * size);
@@ -101,22 +101,23 @@ public static class CliffBirds
         }
     }
 
-    public static readonly Vector2[] Corners = { new(0f, 0.6f), new(-1f, -0.15f), new(0f, -0.5f), new(1f, -0.15f) };
+    public static readonly Vector2[] Corners = { new(0f, 0.62f), new(0f, -0.38f), new(-0.42f, 0.36f), new(-1f, -0.24f), new(0.42f, 0.36f), new(1f, -0.24f) };
+    public static readonly int[] Faces = { 0, 2, 1, 2, 3, 1, 0, 1, 4, 4, 1, 5 };
 
     public static Piece Laid(List<Bird> birds)
     {
-        int n = birds.Count;
-        var p = new Piece { middle = new Vector3[4 * n], outward = new Vector3[4 * n], corner = new Vector2[4 * n], ring = new Vector4[4 * n], tris = new int[6 * n] };
+        int n = birds.Count, all = Faces.Length;
+        var p = new Piece { middle = new Vector3[Each * n], outward = new Vector3[Each * n], corner = new Vector2[Each * n], ring = new Vector4[Each * n], tris = new int[all * n] };
         for (int b = 0; b < n; b++)
         {
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < Each; k++)
             {
-                p.middle[4 * b + k] = birds[b].middle;
-                p.outward[4 * b + k] = birds[b].outward;
-                p.corner[4 * b + k] = Corners[k];
-                p.ring[4 * b + k] = new Vector4(birds[b].wide, birds[b].phase, birds[b].rounds, birds[b].size);
+                p.middle[Each * b + k] = birds[b].middle;
+                p.outward[Each * b + k] = birds[b].outward;
+                p.corner[Each * b + k] = Corners[k];
+                p.ring[Each * b + k] = new Vector4(birds[b].wide, birds[b].phase, birds[b].rounds, birds[b].size);
             }
-            for (int t = 0; t < 6; t++) p.tris[6 * b + t] = 4 * b + (t == 0 || t == 3 ? 0 : t == 1 ? 1 : t == 2 || t == 4 ? 2 : 3);
+            for (int t = 0; t < all; t++) p.tris[all * b + t] = Each * b + Faces[t];
         }
         return p;
     }

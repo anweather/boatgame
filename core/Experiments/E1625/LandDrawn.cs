@@ -151,16 +151,15 @@ public sealed class LandDrawn
         var wind = new Vector3(3.2f, 0f, 2.1f);
         foreach (var word in with.Split(' '))
             if (word.StartsWith("wind:")) wind = Array.ConvertAll(word.Substring(5).Split(','), s => float.Parse(s, CultureInfo.InvariantCulture)) is var n ? new Vector3(n[0], 0f, n[1]) : wind;
-        var wings = new Vector3[4];
+        var wings = new Vector3[CliffBirds.Each];
         var white = Packed(new Color(0.8f, 0.8f, 0.77f));
         if ((eye - Vector3.zero).magnitude < CliffBirds.ShownWithin && !with.Contains("nobirds"))
             foreach (var b in CliffBirds.Of(rock))
             {
                 CliffBirds.Wings(b, Clock, eye, wings);
                 int first = vertices.Count / 8;
-                foreach (var w in wings) Vertex(w, Vector3.up, white, Plain);
-                Face(first, first + 1, first + 2);
-                Face(first, first + 2, first + 3);
+                foreach (var w in wings) Vertex(w, (eye - w).normalized, white, Plain);
+                for (int t = 0; t < CliffBirds.Faces.Length; t += 3) Face(first + CliffBirds.Faces[t], first + CliffBirds.Faces[t + 1], first + CliffBirds.Faces[t + 2]);
             }
         foreach (var t in BlownFalls.Threads)
         {
@@ -213,7 +212,7 @@ public sealed class LandDrawn
             {
                 for (int i = 0; i < wide; i++) h[j * wide + i] = Drawn(new Vector2((i0 + i) * step, (j0 + j) * step), step) - under;
             });
-            if (rock != null) DoorCliffs.Tuck((x, z) => Rocky(new Vector2(x, z)), h, wide, deep, i0 * step, j0 * step, step);
+            var tucked = rock == null ? null : DoorCliffs.Tuck((x, z) => Rocky(new Vector2(x, z)), h, wide, deep, i0 * step, j0 * step, step);
             var index = new int[wide * deep];
             Array.Fill(index, -1);
             int At(int i, int j)
@@ -233,6 +232,7 @@ public sealed class LandDrawn
                     float off = (middle - flat).magnitude;
                     if (off < from || off > to) continue;
                     if (rock != null && Rocky(new Vector2(i0 + i, j0 + j) * step) && Rocky(new Vector2(i0 + i + 1, j0 + j) * step) && Rocky(new Vector2(i0 + i, j0 + j + 1) * step) && Rocky(new Vector2(i0 + i + 1, j0 + j + 1) * step)) continue;
+                    if (rock != null && DoorCliffs.Flap(tucked, h, wide, k, step)) continue;
                     int a = At(i, j), b = At(i + 1, j), c = At(i, j + 1), d2 = At(i + 1, j + 1);
                     if (Mathf.Abs(h[k] - h[k + wide + 1]) < Mathf.Abs(h[k + 1] - h[k + wide]))
                     {
@@ -410,6 +410,8 @@ public sealed class LandDrawn
             if (!Rocky(new Vector2(g.foot.x, g.foot.z)) && (lived == null || lived.Wild(new Vector2(g.foot.x, g.foot.z)))) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
         Blades();
     }
+
+    Color Bed => rock == null ? land.Stone : CliffLook.Door.old;
 
     static Color Leafed(Plant plant) => plant switch
     {
@@ -605,7 +607,7 @@ public sealed class LandDrawn
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
         string C(Color c) => $"[{N(c.r)}, {N(c.g)}, {N(c.b)}, 1]";
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(land.Stone.r)}, {N(land.Stone.g)}, {N(land.Stone.b)}, {N(land.Clinging)}], \"stoneDark\": {C(land.StoneDark)}, \"fire\": [{N(Centre.x + fire.x)}, {N(fire.y + 0.7f)}, {N(Centre.y + fire.z)}, {(lived != null ? 1 : 0)}] }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(Bed.r)}, {N(Bed.g)}, {N(Bed.b)}, {N(land.Clinging)}], \"stoneDark\": {C(rock == null ? land.StoneDark : Bed * 0.5f)}, \"fire\": [{N(Centre.x + fire.x)}, {N(fire.y + 0.7f)}, {N(Centre.y + fire.z)}, {(lived != null ? 1 : 0)}] }}\n");
     }
 
     void Pictures(string folder, out int mips)

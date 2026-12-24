@@ -141,7 +141,8 @@ public class EveningDoorTests
         var trees = tiles.SelectMany(t => t.trees).ToList();
         Say($"{palms.Count} palms, {trees.Count} trees and plants; {palms.Count(p => p.Foot.x > 150f)} palms on the eastern ground; trees of 6 m or more {trees.Count(t => t.height > 6f)}");
         Assert.That(palms.Count, Is.GreaterThan(400));
-        Assert.That(trees.Count(t => t.height > 6f), Is.GreaterThan(1500));
+        Assert.That(trees.Count(t => t.height > 6f), Is.GreaterThan(1000));
+        Assert.That(trees.Where(t => t.foot.y > EveningDoorIsle.ClippedTo).Select(t => t.height), Is.Not.Empty.And.All.LessThan(7f), "the wind keeps the crest's trees small");
         foreach (var p in palms)
         {
             Assert.That(p.foot.y, Is.LessThan(EveningDoorIsle.Biome.palmsBelow + 0.5f));

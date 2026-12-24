@@ -20,7 +20,7 @@ Shader "Boat/Blown Falls"
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 corner : TEXCOORD0; float4 more : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; float4 corner : TEXCOORD1; float2 thick : TEXCOORD2; };
 
-            static const float Takes = 0.55, HoldsFor = 26.0, Narrow = 0.6, Widens = 0.62, Runs = 7.0;
+            static const float Takes = 0.3, HoldsFor = 22.0, Narrow = 0.6, Widens = 0.42, Runs = 7.0;
 
             float _FallsClock;
             float4 _FallsWind;

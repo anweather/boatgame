@@ -1,4 +1,4 @@
-// The white birds of the Evening Door's cliffs (#1660, LandPlan/CliffBirds.cs, whose sums these are number for number): every bird of them in one mesh, four corners each, laid where the clock says it is in its ring before the face, banked and beating, or sitting on its ledge; folded away to nothing when they are not out (_BirdsOut). One draw, nothing asked of a pixel but the light.
+// The white birds of the Evening Door's cliffs (#1660, LandPlan/CliffBirds.cs, whose sums these are number for number): every bird of them in one mesh, six corners each, laid where the clock says it is in its ring before the face, banked and beating, or sitting on its ledge; folded away to nothing when they are not out (_BirdsOut). One draw, nothing asked of a pixel but the light.
 Shader "Boat/Cliff Birds"
 {
     SubShader
@@ -18,7 +18,7 @@ Shader "Boat/Cliff Birds"
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 corner : TEXCOORD0; float4 ring : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; half shade : TEXCOORD1; };
 
-            static const float Period = 3600.0, Shallow = 0.5, Rises = 2.6, Beat = 9.0, Stroke = 0.45, Sat = 0.44, Level = 0.77, Banked = 0.64, SeenAt = 0.0019, SeenMost = 3.0;
+            static const float Period = 3600.0, Shallow = 0.5, Rises = 2.6, Beat = 9.0, Stroke = 0.45, Sat = 0.44, Level = 0.77, Banked = 0.64, SeenAt = 0.0031, SeenMost = 3.0;
 
             float _BirdsClock, _BirdsOut;
 
@@ -49,7 +49,7 @@ Shader "Boat/Cliff Birds"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                half3 lit = half3(0.86, 0.86, 0.83) * i.shade * (SampleSH(half3(0, 1, 0)) * 0.8 + _MainLightColor.rgb * 0.42);
+                half3 lit = half3(0.86, 0.86, 0.83) * i.shade * (SampleSH(half3(0, 1, 0)) * 0.8 + _MainLightColor.rgb * 0.5);
                 return half4(Aired(lit, i.world), 1.0);
             }
             ENDHLSL

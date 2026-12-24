@@ -28,7 +28,7 @@ public static class BlownFalls
 
     public static readonly Thread[] Threads = { new(-335f, 131f, -1f, 0f, 20f, 152f), new(-330f, -141f, -1f, 0f, 1f, 140f), new(-112f, 226f, 0.3f, -0.954f, 1f, 145f) };
 
-    public const float Leaves = 1.3f, Pulls = 9.81f, Fastest = 19f, Clear = 0.35f, RowEvery = 0.12f, Reach = 70f, Beside = 3f, Takes = 0.55f, HoldsFor = 26f, ShownWithin = 2600f, Narrow = 0.6f, Widens = 0.62f, Runs = 7f;
+    public const float Leaves = 1.3f, Pulls = 9.81f, Fastest = 19f, Clear = 0.35f, Juts = 1.6f, RowEvery = 0.12f, WithinReach = 70f, Beside = 3f, Takes = 0.3f, HoldsFor = 22f, ShownWithin = 2600f, Narrow = 0.6f, Widens = 0.42f, Runs = 7f;
     const float Look = 0.5f;
 
     public static Vector3 Carried(Vector3 wind, Vector3 outward, float age)
@@ -60,7 +60,7 @@ public static class BlownFalls
                     float px = -a.x, py = y * Look - a.y, u = (px * vy - vx * py) / det, v = (ux * py - px * uy) / det;
                     if (u < 0f || v < 0f || u + v > 1f) continue;
                     float off = a.z + (b.z - a.z) * u + (d.z - a.z) * v;
-                    if (Mathf.Abs(off) < Reach) face[y] = Mathf.Max(face[y], off);
+                    if (Mathf.Abs(off) < WithinReach) face[y] = Mathf.Max(face[y], off);
                 }
             }
         }
@@ -92,9 +92,9 @@ public static class BlownFalls
             age += Step;
             since += Step;
             int here = Mathf.Clamp((int)(y / Look), 0, face.Length - 1);
-            bool strikes = face[here] + Clear > off;
-            if (strikes) off = face[here] + Clear;
-            strikes &= age > 0.5f;
+            float juts = face[here] + Clear - off;
+            bool strikes = juts > Juts && age > 0.4f;
+            off += Mathf.Max(0f, juts);
             if (since < RowEvery && !strikes && y > 0f) continue;
             along += (new Vector2(off, y) - was).magnitude;
             was = new Vector2(off, y);

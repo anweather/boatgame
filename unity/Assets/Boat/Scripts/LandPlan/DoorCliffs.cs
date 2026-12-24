@@ -81,9 +81,34 @@ public sealed class DoorCliffs : IBrokenRock
             {
                 bool whole = true;
                 for (int c = 0; c < 9 && whole; c++) whole = rocky[(2 * j + c / 3) * m + 2 * i + c % 3];
-                all[j * (n - 1) + i] = whole;
+                all[j * (n - 1) + i] = whole || Flap(tucked, heights, n, j * n + i, step) && RockUnder(i, j);
             }
         return all;
+    }
+
+    public const float FlapSteep = 1.5f, FlapOver = 1f;
+
+    public static bool Flap(bool[] rocky, float[] heights, int wide, int k, float step)
+    {
+        float high = float.MinValue, low = float.MaxValue;
+        for (int c = 0; c < 4; c++)
+        {
+            int at = k + c % 2 + c / 2 * wide;
+            if (rocky[at]) low = Mathf.Min(low, heights[at]);
+            else high = Mathf.Max(high, heights[at]);
+        }
+        return low < float.MaxValue && high > float.MinValue && high - low > FlapSteep * step + Tucked;
+    }
+
+    bool RockUnder(int i, int j)
+    {
+        for (int c = 0; c < 9; c++)
+        {
+            float x = (i + 0.5f * (c % 3)) * step - half, z = (j + 0.5f * (c / 3)) * step - half;
+            Meet(x, z, float.MaxValue, out float under, out _, out _);
+            if (under <= float.MinValue || c % 2 == 0 && c != 4 && !tucked[(j + c / 6) * n + i + c % 3 / 2] && under < heights[(j + c / 6) * n + i + c % 3 / 2] - FlapOver) return false;
+        }
+        return true;
     }
 
     public bool AmongRock(int k)

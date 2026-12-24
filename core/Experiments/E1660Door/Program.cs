@@ -100,7 +100,7 @@ public static class E1660Program
             var drafted = new DoorLight(close, rough, broadly, Say);
             var bare = DoorRock.Of(drafted.Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
             var blocks = new DoorLaid(DoorStanding.Bed(bare, EveningDoorHanded.Read(Given("--isle", "unity/Assets/StreamingAssets/EveningDoor"), bare))).Lay(DoorBlocks.Of(field, bake.heaps).Where(p => p.at.x < (upTo + 1f) * DoorBake.Tile), Clear(bake));
-            Say($"{blocks.Count} great blocks at the foot");
+            Say($"{blocks.Count} great blocks at the foot of {DoorBlocks.Of(field, bake.heaps).Count(p => p.at.x < (upTo + 1f) * DoorBake.Tile)}: {string.Join(", ", blocks.Select(p => $"{2f * p.round:0} m at {p.at}"))}");
             File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), drafted.Packed(field.big, blocks, bake.scars.found.all));
             return 0;
         }

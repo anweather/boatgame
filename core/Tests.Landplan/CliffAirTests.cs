@@ -56,7 +56,7 @@ public class CliffAirTests
     public void ItIsAllOneSmallMesh()
     {
         var p = CliffBirds.Laid(birds.Value);
-        Assert.That(p.tris.Length / 3, Is.LessThan(6000));
+        Assert.That(p.tris.Length / 3, Is.LessThan(15000));
         Assert.That(p.middle.Length, Is.LessThan(65000));
         Assert.That(p.tris.Max(), Is.EqualTo(p.middle.Length - 1));
         var falls = BlownFalls.Of(rock.Value);

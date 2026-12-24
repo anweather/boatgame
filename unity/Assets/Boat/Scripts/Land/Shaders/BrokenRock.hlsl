@@ -82,22 +82,22 @@ struct RockGreat
     float joint, own, under, lip;
 };
 
-static const float3 GreatBlock = float3(9.5, 4.4, 8.0);
-static const float GreatFrom = 0.16;
+static const float3 GreatBlock = float3(13.0, 5.6, 11.0);
+static const float GreatFrom = 0.05;
 
 RockGreat RockGreatAt(float3 p, float3 n, float2 bends, float footprint)
 {
     RockGreat g;
-    float3 q = float3(0.8 * p.x + 0.6 * p.z, p.y + 0.05 * p.x - 0.035 * p.z, 0.8 * p.z - 0.6 * p.x) + float3(1.5 * bends.y, 2.4 * bends.x + 0.7 * bends.y, -1.3 * bends.y);
+    float3 q = float3(0.8 * p.x + 0.6 * p.z, p.y + 0.05 * p.x - 0.035 * p.z, 0.8 * p.z - 0.6 * p.x) + float3(1.5 * bends.y, 1.7 * bends.x + 0.5 * bends.y, -1.3 * bends.y);
     float3 at = q / GreatBlock, low, high, cell, facing = float3(0.8 * n.x + 0.6 * n.z, n.y, 0.8 * n.z - 0.6 * n.x), lying = sqrt(max(1.0 - facing * facing, 0.0));
     cell.y = MiddleCut(at.y, 41.0, low.y, high.y);
     float pair = floor(0.5 * cell.y);
     cell.x = MiddleCut(at.x + 0.31 * pair, pair + 43.0, low.x, high.x);
     cell.z = MiddleCut(at.z + 0.57 * pair, pair + 47.0, low.z, high.z);
     float3 off = min(low, high) * GreatBlock / max(lying, 0.15) + 30.0 * step(lying, 0.35);
-    float wide = 0.05 + 0.12 * RockHash(cell + 3.0), soft = max(0.05, 0.8 * footprint), seen = RockSeen(4.4, footprint);
+    float wide = 0.06 + 0.2 * RockHash(cell + 3.0), soft = max(0.05, 0.8 * footprint), seen = RockSeen(5.6, footprint);
     float beds = 1.0 - smoothstep(wide, wide + soft, off.y), parted = 1.0 - smoothstep(0.7 * wide, 0.7 * wide + soft, min(off.x, off.z));
-    g.joint = max(beds, 0.8 * parted * step(0.25, RockHash(cell.zyx + 11.0))) * saturate((wide + 0.5 * soft) / max(footprint, 0.05)) * seen;
+    g.joint = max(beds, 0.8 * parted * step(0.5, RockHash(cell.zyx + 11.0))) * saturate((wide + 0.5 * soft) / max(footprint, 0.05)) * seen;
     g.own = (RockHash(cell + 19.0) - 0.5) * seen;
     g.under = smoothstep(1.3, 0.0, high.y * GreatBlock.y) * step(0.45, RockHash(float3(cell.y, pair, 23.0))) * seen;
     g.lip = smoothstep(0.7, 0.0, low.y * GreatBlock.y) * seen;
@@ -164,9 +164,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     [branch] if (!heap && !column && footprint > GreatFrom)
     {
         RockGreat great = RockGreatAt(p, n, float2(broad, patch), footprint);
-        float bare = saturate(footprint / GreatFrom - 1.0) * (1.0 - grass), ragged = saturate(0.7 + 0.9 * patch);
-        c *= 1.0 + bare * (0.42 * great.own + 0.16 * great.lip * up);
-        c *= (1.0 - 0.5 * bare * ragged * great.joint) * (1.0 - 0.3 * bare * ragged * up * great.under);
+        float bare = saturate(footprint / GreatFrom - 1.0) * (1.0 - grass), ragged = saturate(0.45 + 1.7 * patch + 0.8 * broad);
+        c *= 1.0 + bare * (0.4 * great.own + 0.2 * great.lip * up);
+        c *= (1.0 - lerp(0.6, 0.36, saturate(2.0 * footprint - 0.3)) * bare * ragged * great.joint) * (1.0 - 0.42 * bare * ragged * up * great.under);
     }
     RockMiddle middle = (RockMiddle)0;
     [branch] if (!heap)

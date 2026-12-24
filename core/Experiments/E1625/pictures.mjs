@@ -78,6 +78,8 @@ export const views = {
     three00: { eye: [-660, 2.3, -30], at: [-330, 74, 0], fov: 64, hour: 15.6, with: 'afloat' },
     sixty: { eye: [-436, 2.3, -52], at: [-366, 36, -96], fov: 72, hour: 15.6, with: 'afloat' },
     floor: { eye: [-312, 2.3, -11], at: [-296, 60, -44], fov: 84, hour: 15.6, with: 'afloat' },
+    crest: { eye: [-560, 150, -110], at: [-312, 205, -80], fov: 26, hour: 15.6, with: 'afloat' },
+    blow: { eye: [-560, 2.3, -90], at: [-340, 60, -120], fov: 60, hour: 15.6, with: 'afloat wind:3,-8', weather: 'humidity=0.35,wind=7' },
     village: { eye: [331, 5.2, -24], at: [-300, 62, -8], fov: 62, hour: 17.76, with: 'day:24' },
     causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },

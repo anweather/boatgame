@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class RockShoals
 {
-    public const float LeastRound = 2.2f, Skirt = 9f, Awash = -0.2f, Shelf = -1.3f, ShelfWide = 10f, WallFrom = 4f, SeawayHalf = 62f, SeawayTo = 40f;
+    public const float LeastRound = 2.2f, Skirt = 9f, Awash = -0.2f, Shelf = -0.35f, ShelfWide = 12f, AtTheWall = 3f, WallFrom = 4f, SeawayHalf = 62f, SeawayTo = 40f;
 
     public static float[] Laid(float[] heights, int n, float step, float half, DoorRock rock)
     {
@@ -19,7 +19,7 @@ public static class RockShoals
                 for (int b = -reach; b <= reach; b++)
                     for (int a = -reach; a <= reach; a++)
                         if (heights[k + b * n + a] > WallFrom) near = Mathf.Min(near, Mathf.Sqrt(a * a + b * b) * step);
-                if (near <= ShelfWide) bed[k] = Mathf.Max(bed[k], Mathf.Lerp(Shelf, heights[k], Mathf.Clamp01(near / ShelfWide - 0.3f)));
+                if (near <= ShelfWide) bed[k] = Mathf.Max(bed[k], Mathf.Lerp(Shelf, heights[k], Mathf.Clamp01((near - AtTheWall) / (ShelfWide - AtTheWall))));
             }
         foreach (var s in Blocks(rock))
         {

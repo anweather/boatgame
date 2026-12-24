@@ -5,8 +5,8 @@ using UnityEngine;
 
 public static class DoorBlocks
 {
-    const int Groups = 26, KeyFrom = 95000000;
-    const float Apart = 46f, Deepest = -7f, LeastHead = 2.2f, MostHead = 8.5f, WaysOff = 34f, SeawayOff = 74f;
+    const int Groups = 60, KeyFrom = 95000000;
+    const float Apart = 27f, Deepest = -8.5f, LeastHead = 3.5f, MostHead = 13f, WaysOff = 30f, SeawayOff = 70f;
 
     public static List<RockPiece> Of(DoorField field, DoorHeaps heaps)
     {
@@ -35,7 +35,7 @@ public static class DoorBlocks
                 var to = at + off * (7f + 19f * W(0)) + new Vector2(-off.y, off.x) * ((W(1) - 0.5f) * 13f * many);
                 float bed = Mathf.Max(field.big.Height(to.x, to.y), heaps.Level(new Vector3(to.x, 99f, to.y)));
                 if (bed < Deepest || bed > 3f || Mathf.Abs(to.y - DoorIsland.DoorNorth) < SeawayOff && to.x < 40f) continue;
-                float tall = Mathf.Lerp(LeastHead, MostHead, W(2) * W(2)) * (k == 0 ? 1f : 0.65f) - Mathf.Min(bed, 0f);
+                float tall = Mathf.Lerp(LeastHead, MostHead, W(2)) * (k == 0 ? 1f : 0.55f) - Mathf.Min(bed, 0f);
                 int shape = 3 * (int)(W(3) * 11.99f);
                 float across = 0f;
                 foreach (var c in DoorStones.All[shape].Corners()) across = Mathf.Max(across, (c - DoorStones.Middle(shape)).magnitude);
