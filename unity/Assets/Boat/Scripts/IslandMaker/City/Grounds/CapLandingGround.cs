@@ -59,13 +59,7 @@ public sealed class CapLandingGround : ITestGround
         return inside ? near : -near;
     }
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
-    static float Cliffed(float x, float z) => Smooth((x - 392f) / 40f) * Smooth((430f - z) / 60f) + Smooth((206f - x) / 34f) * Smooth((150f - z) / 30f) * 0.75f;
+    static float Cliffed(float x, float z) => GroundSums.Smooth((x - 392f) / 40f) * GroundSums.Smooth((430f - z) / 60f) + GroundSums.Smooth((206f - x) / 34f) * GroundSums.Smooth((150f - z) / 30f) * 0.75f;
 
     static readonly Lazy<float[]> grid = new(() =>
     {
@@ -78,33 +72,24 @@ public sealed class CapLandingGround : ITestGround
         return h;
     });
 
-    public static float HeightAt(float x, float z)
-    {
-        int n = (int)Span + 1;
-        x = Mathf.Clamp(x, 0f, Span - 0.001f);
-        z = Mathf.Clamp(z, 0f, Span - 0.001f);
-        int i = (int)x, j = (int)z;
-        float u = x - i, v = z - j;
-        var h = grid.Value;
-        return Mathf.Lerp(Mathf.Lerp(h[j * n + i], h[j * n + i + 1], u), Mathf.Lerp(h[(j + 1) * n + i], h[(j + 1) * n + i + 1], u), v);
-    }
+    public static float HeightAt(float x, float z) => GroundSums.Between(grid.Value, Span, x, z);
 
     static float Shaped(float x, float z)
     {
         float inland = Inland(x, z);
         if (inland < -0.01f) return -Mathf.Min(11f, 0.02f * -inland + 0.15f * Mathf.Max(0f, -inland - 1f)) + 0.15f * TestGround.Noise(x / 8f, z / 8f, 8101) * Mathf.Clamp01(-inland / 10f);
         float cliff = Cliffed(x, z);
-        float beach = 0.085f * Mathf.Min(inland, 16f) + 1.35f * Smooth((inland - 10f) / 26f);
-        float steep = 7.5f * Smooth((inland - 0.6f + 1.4f * TestGround.Noise(x / 6f, z / 6f, 8102)) / 4.2f) + 1.2f * Smooth((inland - 5f) / 20f);
+        float beach = 0.085f * Mathf.Min(inland, 16f) + 1.35f * GroundSums.Smooth((inland - 10f) / 26f);
+        float steep = 7.5f * GroundSums.Smooth((inland - 0.6f + 1.4f * TestGround.Noise(x / 6f, z / 6f, 8102)) / 4.2f) + 1.2f * GroundSums.Smooth((inland - 5f) / 20f);
         float h = Mathf.Lerp(beach, steep, cliff);
-        float humps = 0f, share = Smooth(inland / 46f);
+        float humps = 0f, share = GroundSums.Smooth(inland / 46f);
         foreach (var (at, high, reach, flat) in Humps) humps += high * Mathf.Exp(-Mathf.Pow(Vector2.Distance(at, new Vector2(x, z)) / reach, flat));
         h += humps * share;
-        h += (0.5f * TestGround.Noise(x / 26f, z / 26f, 8103) + 0.13f * TestGround.Noise(x / 7f, z / 7f, 8104)) * Smooth((inland - 6f) / 20f);
+        h += (0.5f * TestGround.Noise(x / 26f, z / 26f, 8103) + 0.13f * TestGround.Noise(x / 7f, z / 7f, 8104)) * GroundSums.Smooth((inland - 6f) / 20f);
         float pool = Vector2.Distance(Pool, new Vector2(x, z));
-        h = Mathf.Lerp(h, PoolLevel - 0.7f, Smooth((25f - pool) / 13f));
+        h = Mathf.Lerp(h, PoolLevel - 0.7f, GroundSums.Smooth((25f - pool) / 13f));
         float off = SettlementSums.Nearest(brook, new Vector2(x, z), out _);
-        return off < 7f && inland > 2f ? Mathf.Lerp(h, h - 0.75f, Smooth((3.2f - off) / 2.4f)) : h;
+        return off < 7f && inland > 2f ? Mathf.Lerp(h, h - 0.75f, GroundSums.Smooth((3.2f - off) / 2.4f)) : h;
     }
 
     readonly Func<float, float, float> worn, green;
@@ -135,7 +120,7 @@ public sealed class CapLandingGround : ITestGround
         float rock = Mathf.Clamp01((slope - 0.62f + 0.12f * broken) / 0.2f);
         float sand = (1f - rock) * Mathf.Clamp01((1.75f + 0.5f * broken - height) / 0.35f);
         float left = 1f - rock - sand;
-        float hill = left * Smooth((height + 3f * broad - HillTurfFrom) / 5f);
+        float hill = left * GroundSums.Smooth((height + 3f * broad - HillTurfFrom) / 5f);
         float damp = Mathf.Clamp01(0.5f + 0.95f * broad + 0.45f * broken + 1.6f * hollow - 0.012f * height);
         float litter = (left - hill) * Mathf.Clamp01(1.15f - 1.1f * damp);
         float wear = worn == null ? 0f : Mathf.Clamp01(worn(x, z) * (1f + 0.3f * TestGround.Noise(x / 0.8f, z / 0.8f, 8113))), kept = 1f - wear;

@@ -159,7 +159,7 @@ public static partial class FjordGround
         float front = Front(x);
         float into = z - front;
         float plain = PlainHigh + PlainRise * Mathf.Max(0f, into) + 0.22f * Noise(x / 38f, z / 38f, 551) + 0.1f * Noise(x / 9f, z / 9f, 552) + 0.12f * Mathf.Max(0f, Noise(x / 3.5f, z / 3.5f, 556));
-        plain -= 0.45f * Patch(x, z, 70f, 553) * Ease(Mathf.Clamp01((Vector2.Distance(new Vector2(x, z), Nearest(riverLine, x, z)) - 30f) / 40f));
+        plain -= 0.45f * TestGround.Patch(x, z, 70f, 553) * Ease(Mathf.Clamp01((Vector2.Distance(new Vector2(x, z), Nearest(riverLine, x, z)) - 30f) / 40f));
         float h;
         float bankRun = BankRun * (0.4f + 1.4f * (Noise(x / 35f, 2.5f, 557) * 0.5f + 0.5f));
         float flatRun = FlatRun * (0.5f + 1.1f * (Noise(x / 60f, 6.5f, 558) * 0.5f + 0.5f));
@@ -209,72 +209,6 @@ public static partial class FjordGround
         float oldFade = Ease(Mathf.Clamp01(oa / 25f)) * Ease(Mathf.Clamp01((ol - oa) / 15f + 1f));
         if (od < oldHalf + 6f) h = Mathf.Min(h, Mathf.Lerp(h, Water + 0.2f, oldFade * (1f - Ease(Mathf.Clamp01((od - oldHalf) / 6f)))));
         return h;
-    }
-
-    static float ConeAt(FjordCone c, float d)
-    {
-        if (d >= c.toe) return Water - ConeUnder * (d - c.toe);
-        return c.top - d * (Repose - c.eases * d);
-    }
-
-    public static float ConeDistance(FjordCone c, float x, float z)
-    {
-        var away = new Vector2(x, z) - c.apex;
-        float along = Vector2.Dot(away, c.down);
-        float across = c.down.x * away.y - c.down.y * away.x;
-        float narrow = 1.15f + 0.25f * Noise(along / 40f, c.apex.y / 50f, 631);
-        float lobe = 1f + 0.12f * Noise(Mathf.Atan2(across, along + 1f) * 3f, c.apex.x / 40f, 632);
-        return Mathf.Sqrt(along * along + narrow * narrow * across * across) * lobe;
-    }
-
-    static float Chutes(FjordCone c, float x, float z, float d)
-    {
-        if (d < 8f || d > c.toe) return 0f;
-        float sum = 0f;
-        var away = new Vector2(x, z) - c.apex;
-        for (int k = 0; k < 3; k++)
-        {
-            float a = (Hash((int)c.apex.x, (int)c.apex.y, 621 + k) * 0.5f + 0.5f) * 6.2832f;
-            var along = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            float ahead = Vector2.Dot(away, along);
-            if (ahead <= 0f) continue;
-            float wander = 3f * Noise(ahead / 14f, k, 622);
-            float side = Mathf.Abs(along.x * away.y - along.y * away.x + wander);
-            float reach = 1f - Ease(Mathf.Clamp01((ahead - c.toe * (0.55f + 0.4f * (Hash(k, (int)c.apex.y, 623) * 0.5f + 0.5f))) / 10f));
-            float channel = -1.1f * (1f - Ease(Mathf.Clamp01(side / 2.2f)));
-            float levee = 0.45f * Mathf.Exp(-Mathf.Pow((side - 3.5f) / 1.4f, 2f));
-            sum += (channel + levee) * reach * Ease(Mathf.Clamp01((d - 8f) / 10f));
-        }
-        return sum;
-    }
-
-    static float Fan(float x, float z)
-    {
-        var apex = fallLine[fallLine.Length - 1];
-        float d = Vector2.Distance(new Vector2(x, z), apex);
-        float s = fanTop - FanSlope * d + 0.4f * Noise(x / 17f, z / 17f, 581);
-        float shore = fanTop / FanSlope;
-        if (d > shore) s = Water - FanUnder * (d - shore);
-        float sd = Distance(fanStream, new Vector2(x, z), out _, out _);
-        s -= StreamDeep * (1f - Ease(Mathf.Clamp01(sd / (StreamHalf + 4f))));
-        return s;
-    }
-
-    static float Couloir(Vector2[] line, float x, float z, float most)
-    {
-        var first = line[0];
-        var last = line[line.Length - 1];
-        float minX = Mathf.Min(first.x, last.x) - 40f, maxX = Mathf.Max(first.x, last.x) + 40f;
-        float minZ = Mathf.Min(first.y, last.y) - 60f, maxZ = Mathf.Max(first.y, last.y) + 60f;
-        if (x < minX || x > maxX || z < minZ || z > maxZ) return 0f;
-        float d = Distance(line, new Vector2(x, z), out float along, out float length);
-        float t = along / length;
-        float deep = most * Ease(Mathf.Clamp01(t / 0.3f)) * (1f - Ease(Mathf.Clamp01((t - 0.75f) / 0.25f)));
-        deep *= 0.8f + 0.4f * (Noise(along / 25f, most, 591) * 0.5f + 0.5f);
-        float half = 6f + 0.8f * deep;
-        if (d >= half) return 0f;
-        float v = d / half;
-        return deep * (1f - v * v * (3f - 2f * v));
     }
 
     static void Ready()
@@ -352,76 +286,6 @@ public static partial class FjordGround
             line.Add(p);
         }
         return line.ToArray();
-    }
-
-    public static FjordCover Cover(float x, float z)
-    {
-        float h = Height(x, z);
-        return Look(x, z, h, Slope(x, z), Hollow(x, z), Form(x, z));
-    }
-
-    public static FjordCover Look(float x, float z, float h, float slope, float hollow, FjordForm form)
-    {
-        var p = new Vector2(x, z);
-        float stream = Mathf.Min(Distance(hangingLine, p, out _, out _), fanStream != null ? Distance(fanStream, p, out _, out _) : 1e9f);
-        if (stream < StreamHalf && form != FjordForm.Rock) return FjordCover.Water;
-        if (h < Water) return FjordCover.Water;
-        float n = Noise(x / 11f, z / 11f, 701) + 0.4f * Noise(x / 3.5f, z / 3.5f, 702);
-        float spray = fallLine != null ? Ease(Mathf.Clamp01(1f - (Vector2.Distance(p, fallLine[fallLine.Length - 1]) - 15f) / 50f)) : 0f;
-        switch (form)
-        {
-            case FjordForm.Flat:
-            case FjordForm.Seabed:
-            case FjordForm.Plain:
-            {
-                float river = Distance(riverLine, p, out _, out _);
-                float sheltered = Ease(Mathf.Clamp01((river - 35f) / 60f)) * Ease(Mathf.Clamp01((0.6f + Noise(x / 45f, z / 45f, 703)) / 0.8f));
-                if (form != FjordForm.Plain)
-                {
-                    if (h < Water + 0.25f) return sheltered > 0.45f ? FjordCover.Mud : FjordCover.Sand;
-                    return sheltered > 0.6f ? FjordCover.Mud : n > 0.35f ? FjordCover.Shingle : FjordCover.Sand;
-                }
-                if (river < RiverHalf(0f, 1f) + 3f + 2f * n) return FjordCover.Shingle;
-                if (h < Water + 0.45f) return sheltered > 0.4f ? FjordCover.Mud : FjordCover.Sand;
-                if (h < Water + 0.8f || hollow > 0.12f) return sheltered > 0.3f ? (n > -0.1f ? FjordCover.Moss : FjordCover.Mud) : FjordCover.Grass;
-                return n > 0.75f ? FjordCover.Moss : FjordCover.Grass;
-            }
-            case FjordForm.Fan:
-            {
-                if (stream < StreamHalf + 2.5f) return FjordCover.Shingle;
-                if (h < Water + 0.8f) return FjordCover.Shingle;
-                if (spray > 0.3f) return FjordCover.Moss;
-                return n > 0.3f ? FjordCover.Heather : FjordCover.Grass;
-            }
-            case FjordForm.Cone:
-            {
-                if (h < Water + 1.2f) return FjordCover.Shingle;
-                float fresh = 0.45f + 0.15f * n;
-                if (slope > fresh) return FjordCover.Scree;
-                if (slope > fresh - 0.12f) return n > 0f ? FjordCover.Heather : FjordCover.Scree;
-                return n > 0.2f ? FjordCover.Heather : n > -0.35f ? FjordCover.Grass : FjordCover.Moss;
-            }
-            default:
-            {
-                if (h < Water + 1.5f) return FjordCover.Rock;
-                if (spray > 0.2f && slope < 1.6f) return FjordCover.Moss;
-                float shade = Downhill(x, z).y;
-                if (h > 290f && hollow > 1.5f && shade < -0.2f) return FjordCover.Snow;
-                if (slope > 1.25f) return Slabby(x, z) > 0.5f ? FjordCover.Slab : FjordCover.Rock;
-                if (slope > 0.85f) return Slabby(x, z) > 0.5f ? FjordCover.Slab : n > 0.35f ? FjordCover.Heather : FjordCover.Rock;
-                if (h > 330f) return n > 0.1f ? FjordCover.Rock : n > -0.3f ? FjordCover.Heather : FjordCover.Moss;
-                if (hollow > 0.6f) return FjordCover.Moss;
-                return n > -0.25f ? FjordCover.Heather : FjordCover.Grass;
-            }
-        }
-    }
-
-    public static float Patch(float x, float z, float across, int salt)
-    {
-        float wx = x + 0.45f * across * Noise(x / (across * 0.8f), z / (across * 0.8f), salt + 1);
-        float wz = z + 0.45f * across * Noise(x / (across * 0.8f), z / (across * 0.8f), salt + 2);
-        float n = Noise(wx / across, wz / across, salt) + 0.35f * Noise(wx / (across * 0.3f), wz / (across * 0.3f), salt + 3);
-        return Ease(Mathf.Clamp01((n + 0.05f) / 0.3f));
     }
 
     public static float Noise(float x, float y, int salt) => TestGround.Noise(x, y, salt);

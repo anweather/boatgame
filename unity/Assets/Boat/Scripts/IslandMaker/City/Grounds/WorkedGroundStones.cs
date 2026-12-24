@@ -22,62 +22,72 @@ public sealed partial class WorkedGround
             int row = 0;
             while (y < wall.top - CopingHigh)
             {
-                float s = -StoneLong * (0.5f + 0.5f * TestGround.Hash(row, salt, 3113));
-                int k = 0;
-                while (s < length)
-                {
-                    int id = row * 131 + k;
-                    float u = 0.5f + 0.5f * TestGround.Hash(id, salt, 3115);
-                    float size = Mathf.Lerp(StoneShort, StoneLong, u * u);
-                    float course = Mathf.Lerp(CourseLow, CourseHigh, 0.5f + 0.5f * TestGround.Hash(id, salt, 3111)) * (0.75f + 0.35f * u);
-                    float at = s + size * 0.5f;
-                    float wander = 0.05f * TestGround.Noise(at / 1.7f, row, 3131 + salt);
-                    float mid = y + course * 0.5f + wander;
-                    float foot = Foot(wall, height, Mathf.Clamp(at, 0f, length));
-                    float over = mid + course * 0.5f - (wall.top - CopingHigh);
-                    if (over > 0f)
-                    {
-                        course -= over;
-                        mid -= over * 0.5f;
-                    }
-                    float laidAt = at, laidSize = size;
-                    if (course > 0.06f && at > -0.2f && at < length + 0.2f && mid + course * 0.5f > foot - FootUnder && Beside(flights, salt - 1, ref laidAt, ref laidSize))
-                    {
-                        float tone = 0.5f + 0.5f * TestGround.Hash(id, salt, 3117);
-                        bool through = TestGround.Hash(id, salt, 3133) > 0.82f;
-                        float depth = through ? 0.95f : 0.45f + 0.2f * tone;
-                        float low = Mathf.Clamp01((mid - foot) / StainHigh);
-                        bool footCourse = mid - course * 0.5f < foot + 0.05f;
-                        float face = GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, mid - foot) + (through ? 0.05f : 0.015f * TestGround.Hash(id, salt, 3135)) + (footCourse ? FootProud : 0f);
-                        if (footCourse) depth += FootProud;
-                        tone *= Mathf.Lerp(StainDark, 1f, low);
-                        var p = wall.from + dir * laidAt + wall.outward * (face - depth * 0.5f);
-                        float turn = yaw + (laidSize < size ? 0f : 3f * TestGround.Hash(id, salt, 3119));
-                        int shape = TestGroundScatter.Shapes + (int)((0.5f + 0.5f * TestGround.Hash(id, salt, 3121)) * TestGroundScatter.Slabs) % TestGroundScatter.Slabs;
-                        stones.Add(Slab(p, mid, laidSize * 0.98f, course, depth, turn, tone, shape));
-                        if (laidSize >= size && !Climbed(flights, salt - 1, s + size) && TestGround.Hash(id, salt, 3137) > 0.35f)
-                        {
-                            float pin = 0.09f + 0.06f * tone;
-                            var q = wall.from + dir * (s + size) + wall.outward * (face - 0.12f);
-                            stones.Add(Slab(q, mid + course * (0.25f * TestGround.Hash(id, salt, 3139)), pin * 1.6f, pin, 0.22f, turn + 20f, 1f - tone, shape));
-                        }
-                    }
-                    s += size;
-                    k++;
-                }
+                WallRow(height, flights, stones, salt, wall, length, dir, yaw, y, row);
                 y += Mathf.Lerp(CourseLow, CourseHigh, 0.5f + 0.5f * TestGround.Hash(row, salt, 3141)) * 0.92f;
                 row++;
             }
-            var cope = new TestGroundScatter();
-            int piece = 0;
-            foreach (var (from, to) in Uncut(Standing(wall, height, length), flights, salt - 1))
-            {
-                float start = from;
-                FieldWalls.Cope(cope, at => wall.from + dir * (start + at) + wall.outward * (GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(start + at, 0f, length))) - 0.3f), dir, to - from, yaw, wall.top - CopingHigh + 0.05f, _ => 0f, salt * 7 + 1 + piece++ * 3);
-            }
-            stones.AddRange(cope.stones);
+            WallCoping(height, flights, stones, salt, wall, length, dir, yaw);
         }
         return stones;
+    }
+
+    static void WallRow(Func<float, float, float> height, IReadOnlyList<(int wall, float from, float to)> flights, List<TestStone> stones, int salt, RetainingWall wall, float length, Vector2 dir, float yaw, float y, int row)
+    {
+        float s = -StoneLong * (0.5f + 0.5f * TestGround.Hash(row, salt, 3113));
+        int k = 0;
+        while (s < length)
+        {
+            int id = row * 131 + k;
+            float u = 0.5f + 0.5f * TestGround.Hash(id, salt, 3115);
+            float size = Mathf.Lerp(StoneShort, StoneLong, u * u);
+            float course = Mathf.Lerp(CourseLow, CourseHigh, 0.5f + 0.5f * TestGround.Hash(id, salt, 3111)) * (0.75f + 0.35f * u);
+            float at = s + size * 0.5f;
+            float wander = 0.05f * TestGround.Noise(at / 1.7f, row, 3131 + salt);
+            float mid = y + course * 0.5f + wander;
+            float foot = Foot(wall, height, Mathf.Clamp(at, 0f, length));
+            float over = mid + course * 0.5f - (wall.top - CopingHigh);
+            if (over > 0f)
+            {
+                course -= over;
+                mid -= over * 0.5f;
+            }
+            float laidAt = at, laidSize = size;
+            if (course > 0.06f && at > -0.2f && at < length + 0.2f && mid + course * 0.5f > foot - FootUnder && Beside(flights, salt - 1, ref laidAt, ref laidSize))
+            {
+                float tone = 0.5f + 0.5f * TestGround.Hash(id, salt, 3117);
+                bool through = TestGround.Hash(id, salt, 3133) > 0.82f;
+                float depth = through ? 0.95f : 0.45f + 0.2f * tone;
+                float low = Mathf.Clamp01((mid - foot) / StainHigh);
+                bool footCourse = mid - course * 0.5f < foot + 0.05f;
+                float face = GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, mid - foot) + (through ? 0.05f : 0.015f * TestGround.Hash(id, salt, 3135)) + (footCourse ? FootProud : 0f);
+                if (footCourse) depth += FootProud;
+                tone *= Mathf.Lerp(StainDark, 1f, low);
+                var p = wall.from + dir * laidAt + wall.outward * (face - depth * 0.5f);
+                float turn = yaw + (laidSize < size ? 0f : 3f * TestGround.Hash(id, salt, 3119));
+                int shape = TestGroundScatter.Shapes + (int)((0.5f + 0.5f * TestGround.Hash(id, salt, 3121)) * TestGroundScatter.Slabs) % TestGroundScatter.Slabs;
+                stones.Add(Slab(p, mid, laidSize * 0.98f, course, depth, turn, tone, shape));
+                if (laidSize >= size && !Climbed(flights, salt - 1, s + size) && TestGround.Hash(id, salt, 3137) > 0.35f)
+                {
+                    float pin = 0.09f + 0.06f * tone;
+                    var q = wall.from + dir * (s + size) + wall.outward * (face - 0.12f);
+                    stones.Add(Slab(q, mid + course * (0.25f * TestGround.Hash(id, salt, 3139)), pin * 1.6f, pin, 0.22f, turn + 20f, 1f - tone, shape));
+                }
+            }
+            s += size;
+            k++;
+        }
+    }
+
+    static void WallCoping(Func<float, float, float> height, IReadOnlyList<(int wall, float from, float to)> flights, List<TestStone> stones, int salt, RetainingWall wall, float length, Vector2 dir, float yaw)
+    {
+        var cope = new TestGroundScatter();
+        int piece = 0;
+        foreach (var (from, to) in Uncut(Standing(wall, height, length), flights, salt - 1))
+        {
+            float start = from;
+            FieldWalls.Cope(cope, at => wall.from + dir * (start + at) + wall.outward * (GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(start + at, 0f, length))) - 0.3f), dir, to - from, yaw, wall.top - CopingHigh + 0.05f, _ => 0f, salt * 7 + 1 + piece++ * 3);
+        }
+        stones.AddRange(cope.stones);
     }
 
     public const float FlightClear = 0.35f, FlightLeast = 0.6f, FlightSlantMost = 0.6f, Rise = 0.18f, Tread = 0.3f, OneStepMost = 0.45f, PastTheFace = 0.3f, TrimLeast = 0.12f, CheekThick = 0.34f, CheekOver = 0.14f, WearMost = 0.03f, FlightApartLeast = 0.8f, TreadThick = 0.07f, Nosing = 0.04f;

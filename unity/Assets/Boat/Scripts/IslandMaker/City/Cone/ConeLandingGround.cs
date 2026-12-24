@@ -30,19 +30,13 @@ public sealed class ConeLandingGround : ITestGround
         return (r, Mathf.Atan2(dx, -dz) * r);
     }
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
     static float Bump(float v, float at, float wide) => Mathf.Exp(-Mathf.Pow((v - at) / wide, 2f));
 
-    public static float Shore(float a) => 314f + 46f * Bump(a, 0.52f, 0.17f) + 58f * Bump(a, -0.5f, 0.18f) + 14f * Mathf.Cos(2f * a + 0.7f) - 14f * Mathf.Cos(0.7f) + 6f * Mathf.Sin(7f * a) * Smooth((Mathf.Abs(a) - 0.3f) / 0.2f);
+    public static float Shore(float a) => 314f + 46f * Bump(a, 0.52f, 0.17f) + 58f * Bump(a, -0.5f, 0.18f) + 14f * Mathf.Cos(2f * a + 0.7f) - 14f * Mathf.Cos(0.7f) + 6f * Mathf.Sin(7f * a) * GroundSums.Smooth((Mathf.Abs(a) - 0.3f) / 0.2f);
 
-    static float Lip(float a) => Rim + 5f * Mathf.Sin(3f * a + 1f) * Smooth((Mathf.Abs(a) - 0.4f) / 0.5f);
+    static float Lip(float a) => Rim + 5f * Mathf.Sin(3f * a + 1f) * GroundSums.Smooth((Mathf.Abs(a) - 0.4f) / 0.5f);
 
-    static float LipHigh(float a) => 63f + 66f * Smooth((Mathf.Abs(a) - 0.45f) / 1.9f) + 9f * Mathf.Sin(5f * a) * Smooth((Mathf.Abs(a) - 0.5f) / 0.5f);
+    static float LipHigh(float a) => 63f + 66f * GroundSums.Smooth((Mathf.Abs(a) - 0.45f) / 1.9f) + 9f * Mathf.Sin(5f * a) * GroundSums.Smooth((Mathf.Abs(a) - 0.5f) / 0.5f);
 
     public static float FlightLevel(float r)
     {
@@ -67,10 +61,10 @@ public sealed class ConeLandingGround : ITestGround
     static float Shaped(float x, float z)
     {
         var (r, s) = Of(x, z);
-        float a = r < 1f ? 0f : s / r, lip = Lip(a), high = LipHigh(a), near = Smooth((Mathf.Abs(a) - 0.36f) / 0.3f);
+        float a = r < 1f ? 0f : s / r, lip = Lip(a), high = LipHigh(a), near = GroundSums.Smooth((Mathf.Abs(a) - 0.36f) / 0.3f);
         if (r < lip)
         {
-            float into = Mathf.Pow(Smooth((r - 31f + 3f * TestGround.Noise(a * 6f, 3f, 8301)) / (lip - 31f)), 0.8f);
+            float into = Mathf.Pow(GroundSums.Smooth((r - 31f + 3f * TestGround.Noise(a * 6f, 3f, 8301)) / (lip - 31f)), 0.8f);
             return Mathf.Lerp(LakeLevel - 4f, high, into) + 1.6f * TestGround.Noise(x / 7f, z / 7f, 8302) * into * (1f - into) * 4f;
         }
         float shore = Shore(a), t = (r - lip) / (shore - lip);
@@ -78,22 +72,13 @@ public sealed class ConeLandingGround : ITestGround
         float h = high * Mathf.Pow(1f - t, Mathf.Lerp(1.2f, 1.5f, near));
         float gully = Mathf.Abs(Mathf.Sin(9f * a + 1.7f * TestGround.Noise(x / 60f, z / 60f, 8304))) + 0.5f * Mathf.Abs(Mathf.Sin(23f * a + 2f * TestGround.Noise(x / 34f, z / 34f, 8305)));
         h += (gully - 0.8f) * 7f * t * (1f - t) * 4f * near * (high / 90f);
-        h += (1.5f * TestGround.Noise(x / 22f, z / 22f, 8306) + 0.4f * TestGround.Noise(x / 6f, z / 6f, 8307)) * Smooth((1f - t) * 6f) * Mathf.Max(0.35f, near);
+        h += (1.5f * TestGround.Noise(x / 22f, z / 22f, 8306) + 0.4f * TestGround.Noise(x / 6f, z / 6f, 8307)) * GroundSums.Smooth((1f - t) * 6f) * Mathf.Max(0.35f, near);
         float flow = Mathf.Max(Bump(a, 0.52f, 0.13f), Bump(a, -0.5f, 0.14f));
-        h += flow * (7f + 2.4f * TestGround.Noise(x / 8f, z / 8f, 8308)) * Smooth((shore - r) / 5f) * Smooth(t * 2.6f - 0.7f);
+        h += flow * (7f + 2.4f * TestGround.Noise(x / 8f, z / 8f, 8308)) * GroundSums.Smooth((shore - r) / 5f) * GroundSums.Smooth(t * 2.6f - 0.7f);
         return h;
     }
 
-    static float Natural(float x, float z)
-    {
-        int n = (int)Span + 1;
-        x = Mathf.Clamp(x, 0f, Span - 0.001f);
-        z = Mathf.Clamp(z, 0f, Span - 0.001f);
-        int i = (int)x, j = (int)z;
-        float u = x - i, v = z - j;
-        var h = grid.Value;
-        return Mathf.Lerp(Mathf.Lerp(h[j * n + i], h[j * n + i + 1], u), Mathf.Lerp(h[(j + 1) * n + i], h[(j + 1) * n + i + 1], u), v);
-    }
+    static float Natural(float x, float z) => GroundSums.Between(grid.Value, Span, x, z);
 
     public static int TerraceAt(float r)
     {
@@ -103,11 +88,11 @@ public sealed class ConeLandingGround : ITestGround
         return 0;
     }
 
-    public static float Kept(float s) => 1f - Smooth((Mathf.Abs(s) - Cut) / Fade);
+    public static float Kept(float s) => 1f - GroundSums.Smooth((Mathf.Abs(s) - Cut) / Fade);
 
     public const float FlightHalf = 3.4f;
 
-    static float FlightOpen(float s) => Smooth(FlightHalf + 1f - Mathf.Abs(s));
+    static float FlightOpen(float s) => GroundSums.Smooth(FlightHalf + 1f - Mathf.Abs(s));
 
     public static float HeightAt(float x, float z)
     {
@@ -117,9 +102,9 @@ public sealed class ConeLandingGround : ITestGround
         float off = Vector2.Distance(new Vector2(x, z), At(PlatformAt, 0f));
         if (r < Backs[^1] - Behind)
         {
-            float w = Smooth((13f - Mathf.Abs(s)) / 8f);
-            if (r > 90f) h = Mathf.Lerp(h, FlightLevel(r) - 0.12f, w * Mathf.Max(FlightOpen(s), Smooth((Backs[^1] - Behind + 0.05f - r) / 0.3f)));
-            return r > 50f ? Mathf.Lerp(h, Platform, Smooth((PlatformReach + 7f - off) / 7f) * Smooth((r - 50f) / 3f)) : h;
+            float w = GroundSums.Smooth((13f - Mathf.Abs(s)) / 8f);
+            if (r > 90f) h = Mathf.Lerp(h, FlightLevel(r) - 0.12f, w * Mathf.Max(FlightOpen(s), GroundSums.Smooth((Backs[^1] - Behind + 0.05f - r) / 0.3f)));
+            return r > 50f ? Mathf.Lerp(h, Platform, GroundSums.Smooth((PlatformReach + 7f - off) / 7f) * GroundSums.Smooth((r - 50f) / 3f)) : h;
         }
         float kept = Kept(s);
         if (kept <= 0f) return h;
@@ -130,7 +115,7 @@ public sealed class ConeLandingGround : ITestGround
         if (k > 0) return Mathf.Lerp(h, Level(k), kept);
         float shore = Shore(s / r);
         if (Mathf.Abs(s) < QuayHalf) return r < QuayEdge ? Landing : Mathf.Min(h, -2.6f);
-        float beach = Mathf.Lerp(Landing, Mathf.Min(h, 1.3f), Smooth((r - shore + 30f) / 16f));
+        float beach = Mathf.Lerp(Landing, Mathf.Min(h, 1.3f), GroundSums.Smooth((r - shore + 30f) / 16f));
         return Mathf.Lerp(h, r < shore - 30f ? Landing : beach, kept);
     }
 

@@ -19,13 +19,13 @@ public static class TownHandsMade
         foreach (var (recipe, corner, turn, mirrored, part) in mesh.gathered ?? new())
         {
             if (!seen.Add((recipe, corner))) continue;
-            var home = Home(homes, recipe, corner, turn, part);
+            var home = Home(homes, recipe, corner, turn);
             new Gathering(hands, recipe, corner, turn, mirrored, home, part, lights).All();
         }
         return hands;
     }
 
-    static SettlementBuilding? Home(List<SettlementBuilding> homes, KitRecipe r, Vector3 corner, Quaternion turn, string part)
+    static SettlementBuilding? Home(List<SettlementBuilding> homes, KitRecipe r, Vector3 corner, Quaternion turn)
     {
         SettlementBuilding? best = null;
         float least = YardReach;

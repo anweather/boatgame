@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The test ground (C143, the user 2026-12-08, "cities from the ground up"; made organic the same day, its gullies, col and crags reshaped 2026-12-09): a hand-shaped height map 400 m square, no seed, where one quarter is made right before a whole city. A flat stretch in the south that rolls gently, a hillside rising from it past a small break of slope at its foot to two summits with a col between, the ground falling past the crest; its broad hollows gather the rain, and gullies are cut where the water gathers, deeper and wider the more ground drains to them, so they branch, join and differ in size, the small ones soaking away before the foot (Erosion: the flow traced over the filled hill, its catchments counted); crags of hard rock stand on it as faces several metres high with bare slabs on their tops, a bench behind and talus below, where no gully starts; a knoll or two, and a river bend along the hill's foot whose width wanders, cut steep on the outside of its bend with a shingle bar on the inside; every number below is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on in its own broad shape, its gullies folded back and forth from the edge and its river running on.
-public static class TestGround
+public static partial class TestGround
 {
     public const float Size = 400f, Flat = 2.5f, Water = 1f;
     public const float RiverHalf = 9f, NarrowestHalf = 7f, WidestHalf = 11f, RiverDepth = 2.5f, Thalweg = 0.45f, Ragged = 0.6f;
@@ -96,33 +96,6 @@ public static class TestGround
         var p = new Vector2(x, z);
         float rise = Along(Top, x) + Bumps(Shoulders, p);
         return Flat + rise * up + Bumps(Summits, p) + Ridge(z) - Beyond(z) + Bumps(Knolls, p) + Crag(x, z) + Rolled(x, z, up) + Hollowed(x, z, up);
-    }
-
-    public static float Rock01(float x, float z)
-    {
-        float most = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (_, high, lip, back) = CragAt(c, x, z);
-            if (high <= 0f) continue;
-            float slabs = CragRim * Mathf.Clamp01(0.6f + 1.4f * Noise(x / 4f, z / 4f, 175) + 0.6f * Noise(x / 1.6f, z / 1.6f, 176));
-            float bare = Ease(Mathf.Clamp01((lip + CragLedge * 1.4f + CragFace * 0.8f) / 0.6f)) * (1f - Ease(Mathf.Clamp01((lip - CragFace * 0.55f - slabs) / 0.5f)));
-            most = Mathf.Max(most, Mathf.Clamp01(bare * Mathf.Clamp01(high / 2.5f)));
-        }
-        return most;
-    }
-
-    public static float Scree01(float x, float z)
-    {
-        float most = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (across, high, lip, _) = CragAt(c, x, z);
-            if (high <= 0f || lip > 0f) continue;
-            float reach = 1.2f * high * (0.7f + 0.5f * Mathf.Clamp01(0.5f + Noise(across / 6f, c, 177)));
-            most = Mathf.Max(most, (1f - Ease(Mathf.Clamp01((-lip - CragFace * 0.5f) / reach))) * Mathf.Clamp01(high / 3f));
-        }
-        return most;
     }
 
     public static float GullyStrength(float x, float z) => 0.45f + 0.55f * Patch(x, z, 55f, 161);
@@ -319,68 +292,6 @@ public static class TestGround
             sum += by * Mathf.Exp(-r * r);
         }
         return sum;
-    }
-
-    static float Crag(float x, float z)
-    {
-        float sum = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (across, high, lip, back) = CragAt(c, x, z);
-            var (_, half, most, _) = Crags[c];
-            float behind = Mathf.Max(back, 0f);
-            float narrows = half * (1f - 0.5f * Mathf.Clamp01(behind / (2.5f * CragBench)));
-            float bench = most * (1f - Ease(Mathf.Clamp01((Mathf.Abs(across) / narrows - 0.4f) / 0.6f)));
-            float lipped = Mathf.Exp(-behind / CragLip);
-            float ledge = CragLedge * (0.6f + 0.8f * (0.5f + 0.5f * Noise(across / 5f, c, 191)));
-            float tier = 0.35f + 0.3f * (0.5f + 0.5f * Noise(across / 11f, c, 192));
-            float face = tier * Ease(Mathf.Clamp01((lip + ledge) / CragFace + 0.5f)) + (1f - tier) * Ease(Mathf.Clamp01(lip / CragFace + 0.5f));
-            float top = high * lipped + bench * (Mathf.Exp(-behind / CragBench) - lipped);
-            float talus = 0.22f * high * Mathf.Exp(-Mathf.Max(-back, 0f) / (0.9f * most));
-            sum += face * Mathf.Max(top, 0f) + (1f - face) * talus;
-        }
-        return sum;
-    }
-
-    static (float across, float high, float lip, float back) CragAt(int c, float x, float z)
-    {
-        var (at, half, high, facing) = Crags[c];
-        float a = facing * Mathf.Deg2Rad;
-        var down = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-        var side = new Vector2(down.y, -down.x);
-        var rel = new Vector2(x, z) - at;
-        float s = Vector2.Dot(rel, side), d = -Vector2.Dot(rel, down);
-        if (Mathf.Abs(s) > half * 1.5f || d < -3f * high - 10f || d > CragBench * 6f) return (s, 0f, d, d);
-        float ends = 1f - Ease(Mathf.Clamp01((Mathf.Abs(s) / half - 0.55f + 0.2f * Noise(s / 9f, c, 181)) / 0.45f));
-        float tall = high * ends * (0.75f + 0.4f * (0.5f + 0.5f * Noise(s / 8f, c, 183)));
-        float bow = 0.012f * s * s / half;
-        float joint = Mathf.Floor(s / CragJoint + 0.6f * Noise(d / 6f, c, 188));
-        float jag = 2.2f * Noise(s / 7f, c, 185) + 0.9f * Noise(s / 2.6f, c, 186) + 0.35f * Noise(s / 0.9f, d / 1.5f, 187) + 1.1f * Hash((int)joint, c, 189);
-        return (s, Mathf.Max(0f, tall), d + bow + jag, d + bow);
-    }
-
-    internal static float RockNear(float x, float z)
-    {
-        float most = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (across, _, _, back) = CragAt(c, x, z);
-            var (_, half, high, _) = Crags[c];
-            float reach = back < 0f ? -back / (3.5f * high) : back / (2.5f * CragBench);
-            float along = 1f - Ease(Mathf.Clamp01((Mathf.Abs(across) / half - 0.9f) / 0.4f));
-            most = Mathf.Max(most, (1f - Ease(Mathf.Clamp01(reach))) * along);
-        }
-        return most;
-    }
-
-    static float Ridge(float z) => RidgeRise * Mathf.Exp(-Sq((z - RidgeAt) / RidgeWide));
-
-    static float Beyond(float z)
-    {
-        float u = z - FallFrom;
-        if (u <= -FallKnee) return 0f;
-        float fall = FallSlope * (u < FallKnee ? (u + FallKnee) * (u + FallKnee) / (4f * FallKnee) : u);
-        return FallMost * (1f - Mathf.Exp(-fall / FallMost));
     }
 
     static float Sq(float v) => v * v;

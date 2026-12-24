@@ -52,12 +52,6 @@ public static class RookeryShelf
 
     static int Count => (int)Span * Fine + 1;
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
     static bool Inside(List<Vector2> loop, float x, float z)
     {
         bool inside = false;
@@ -69,11 +63,11 @@ public static class RookeryShelf
         return inside;
     }
 
-    public static float Beach(float x) => Smooth((x - 186f) / 14f) * Smooth((262f - x) / 22f);
+    public static float Beach(float x) => GroundSums.Smooth((x - 186f) / 14f) * GroundSums.Smooth((262f - x) / 22f);
 
     static float ShelfHigh(float x, float z, float inland)
     {
-        float hard = 1.75f * Smooth((inland + 0.4f + 1.1f * TestGround.Noise(x / 4.5f, z / 4.5f, 8631)) / 2.2f) + 0.034f * Mathf.Min(inland, 40f), soft = 0.115f * Mathf.Min(inland, 14f) + 0.045f * Mathf.Clamp(inland - 14f, 0f, 30f);
+        float hard = 1.75f * GroundSums.Smooth((inland + 0.4f + 1.1f * TestGround.Noise(x / 4.5f, z / 4.5f, 8631)) / 2.2f) + 0.034f * Mathf.Min(inland, 40f), soft = 0.115f * Mathf.Min(inland, 14f) + 0.045f * Mathf.Clamp(inland - 14f, 0f, 30f);
         return Mathf.Lerp(hard, soft, Beach(x)) + 0.07f * TestGround.Noise(x / 5f, z / 5f, 8632);
     }
 

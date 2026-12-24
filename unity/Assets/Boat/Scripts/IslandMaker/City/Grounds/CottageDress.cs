@@ -213,16 +213,16 @@ public static class CottageDress
                     if (y + course * 0.5f > top + lift - 0.02f) continue;
                     float high = course * (rough ? 0.55f + 0.6f * U(id, h.seed, 925) : 0.62f + 0.38f * U(id, h.seed, 925));
                     if (y + high < below(Outside(h, side, Mathf.Clamp((from + to) * 0.5f, 0f, length))) - 0.12f) continue;
-                    Cut(s, h, side, holes, from, to, y + (rough ? 0.05f * H(id, h.seed, 933) : 0f), high, row == 0, id, houseTone, length, t, rough);
+                    Cut(s, h, side, holes, from, to, y + (rough ? 0.05f * H(id, h.seed, 933) : 0f), high, row == 0, id, houseTone, rough);
                 }
                 y += course;
                 row++;
             }
-            Lintels(s, h, full, t, houseTone, side, length, holes);
+            Lintels(s, h, full, houseTone, side, holes);
         }
     }
 
-    static void Lintels(TestGroundScatter s, SettlementBuilding h, bool full, float t, float houseTone, int side, float length, List<KitOpening> holes)
+    static void Lintels(TestGroundScatter s, SettlementBuilding h, bool full, float houseTone, int side, List<KitOpening> holes)
     {
         if (full)
             foreach (var o in holes)
@@ -236,7 +236,7 @@ public static class CottageDress
     public const float RoughWobble = 9f, RoughTilt = 6f;
 
 
-    static void Cut(TestGroundScatter s, SettlementBuilding h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, float length, float t, bool rough = false)
+    static void Cut(TestGroundScatter s, SettlementBuilding h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, bool rough = false)
     {
         var pieces = new List<(float, float)> { (from, to) };
         foreach (var o in holes)

@@ -57,7 +57,7 @@ public sealed class FieldGround : ITestGround
         else if (b < half + 1.8f) h = Mathf.Lerp(WaterLevel + 0.05f, valley, Ease((b - half) / 1.8f));
         var at = Cell(x, z, out _, out float edge, out var use, out float furrow);
         if (use == Use.Ridged && edge > MarginTo) h += 0.32f * Mathf.Sin(furrow * Mathf.PI * 2f / 7.5f) * Ease(Mathf.Clamp01((edge - MarginTo) / 4f));
-        if (Hedged(x, z, at, edge) && edge < HedgeHalf + 0.9f) h += 0.45f * Ease(1f - Mathf.Clamp01((edge - HedgeHalf * 0.3f) / (HedgeHalf + 0.6f)));
+        if (Hedged(x, z, edge) && edge < HedgeHalf + 0.9f) h += 0.45f * Ease(1f - Mathf.Clamp01((edge - HedgeHalf * 0.3f) / (HedgeHalf + 0.6f)));
         float l = FromLane(x, z);
         if (l < LaneHalf + 3.5f)
         {
@@ -122,7 +122,7 @@ public sealed class FieldGround : ITestGround
         return u < 0.2f ? Use.Plough : u < 0.36f ? Use.Corn : u < 0.48f ? Use.Stubble : u < 0.74f ? Use.Pasture : u < 0.87f ? Use.Meadow : Use.Ridged;
     }
 
-    public bool Hedged(float x, float z, Vector2Int cell, float edge)
+    public bool Hedged(float x, float z, float edge)
     {
         if (edge > HedgeHalf + 1.5f) return false;
         float gap = TestGround.Noise(x / 16f, z / 16f, 1119) + 0.6f * TestGround.Noise(x / 5f, z / 5f, 1120);
@@ -134,8 +134,8 @@ public sealed class FieldGround : ITestGround
         float bed = 1f - Ease(Mathf.Clamp01((height - (WaterLevel - 0.15f)) / 0.2f));
         float b = FromBrook(x, z), l = FromLane(x, z);
         float damp = Mathf.Clamp01(0.2f + 1.4f * hollow + (b < 18f ? 0.6f * (1f - b / 18f) : 0f));
-        var cell = Cell(x, z, out _, out float edge, out var use, out float furrow);
-        bool hedged = Hedged(x, z, cell, edge);
+        Cell(x, z, out _, out float edge, out var use, out float furrow);
+        bool hedged = Hedged(x, z, edge);
         float rest = 1f - bed;
         float patchy = TestGround.Patch(x, z, 14f, 1121) - 0.5f;
         if (b < BrookHalf + 2.2f) return new TestLook(bed, rest * 0.55f, 0f, rest * 0.1f, 0.9f);
