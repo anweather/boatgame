@@ -643,6 +643,15 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/measure/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
 
+### Lidded lamps (brief 331, `-a-lamp-with-a-lid`, off)
+
+- Plain, in the core and in the browser: `LampLid` (the hand on the lid), `LampSeen` (how far, how bright, how many pixels), `WinkLine` (another
+  machine's winks, their lengths kept), `WinkAnswer`, `LampForTheLate`, `LidLampShape`; tests `core/Tests.Land/LidLampTests.cs`, the page `tools/lamp-page/`.
+- `LidLamp` is one lamp drawn, `LidLamps` its keeper (hands, water, fire, ids 70 and 71 on the dock head's low piles), `LidLampsFar` the points from
+  afar, `City/Game/WindowLamps` the two of the people. A turn of the lid goes by `Shared.Send.Wink`, at once and to everybody; the list of loose
+  things carries only where it rests, in `flame` (0 out, 0.5 shut, 1 open), once the winks have been over for `WinkLine.Quiet`.
+- Never seen in a running game yet: `docs/design/studies/lamp-with-a-lid/`, "For the builder with Unity".
+
 ### Timber and resin (B152, `Haul`, `Tow`, `ResinTree`)
 
 - **Timber logs** (`LooseKind.Timber`, ids 70 to 74 on every machine, from 100 after a load): one beside

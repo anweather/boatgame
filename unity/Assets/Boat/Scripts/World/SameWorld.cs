@@ -66,6 +66,7 @@ public static class SameWorld
         new("glow-held", "a rarer glow on the mast"),
         new("beach-fire", "fires on the beach"),
         new("hurry-ashore", "hurrying with a friend ashore"),
+        new("a-lamp-with-a-lid", "the lamps with a lid"),
         new("deck-voice", "voices carrying along a deck"),
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),

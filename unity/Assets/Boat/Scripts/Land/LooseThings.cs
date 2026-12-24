@@ -370,6 +370,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Mast => 0.13f,
         LooseKind.Flax => Flax.BundleThick * 0.4f,
         LooseKind.Torch => Torches.HeadThick * 0.5f,
+        LooseKind.LidLamp => LidLampShape.High * 0.5f,
         LooseKind.Mould => Moulds.Height * 0.5f,
         LooseKind.Resin => Haul.ResinSize * 0.375f,
         LooseKind.Fish => Haul.FishThick * 0.4f,
@@ -504,7 +505,13 @@ public partial class LooseThings : MonoBehaviour
         if (building) PartHands(s, cam, keeper);
         TimberHands(s, cam, keeper);
         FlaxHands(s, cam, keeper);
+        Ladens(s, cam);
+    }
+
+    void Ladens(ILandCrew s, Camera cam)
+    {
         for (int h = 0; h < 2; h++) s.Laden[h] = mine[h] != null && mine[h].OneHanded;
+        if (cam != null) LidLamps.Hands(this, s, cam.transform);
     }
 
     void Burn()

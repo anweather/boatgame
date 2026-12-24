@@ -4,7 +4,7 @@ using System.Collections.Generic;
 public sealed class WinkLine
 {
     public const float Late = 0.25f, LateMost = 2f, Quiet = 2f, ComesBack = 0.5f;
-    public const int BytesEach = 8, Tick = 100;
+    public const int Tick = 100;
     const int IdBits = 20;
 
     readonly List<double> coming = new();

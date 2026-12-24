@@ -4,7 +4,7 @@ using UnityEngine;
 public static class LampSeen
 {
     public const float Candles = 2f, DarkEye = 2e-7f, DayEye = 1e-3f, MoonTakes = 3f, OwnLampTakes = 4f, KeepsTo = 0.8f;
-    public const float Faintest = 0.4f, BrightAt = 1000f, SmallPixels = 1.25f, LargePixels = 2.5f, SeenByAnimals = 1.6f, Farthest = 6000f;
+    public const float Faintest = 0.7f, BrightAt = 1000f, SmallPixels = 1.6f, LargePixels = 2.8f, SeenByAnimals = 1.6f, Farthest = 6000f;
 
     public static float Reaches(float candles, float metres, in Air air)
     {

@@ -55,6 +55,7 @@ public static class HomeVillageMadeShown
         var gong = HomeVillageWorks.TheGong(plan);
         between.Add(gong.recipe, gong.corner, Quaternion.Euler(0f, gong.turn, 0f));
         HomeVillageLamps.Hang(root, lamps);
+        WindowLamps.Hang(root, lamps, Village.Instance != null ? Village.Instance.DockHead : Vector3.zero, false);
         SeatsLaid.Lay(typeof(HomeVillageMadeShown), rests, root.localToWorldMatrix);
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);

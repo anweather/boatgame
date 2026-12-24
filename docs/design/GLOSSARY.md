@@ -2843,6 +2843,10 @@ and the sailing word follows once in brackets.
   goes out at once in water and dies down in rain, and is lit again held to
   the village's fire or to another burning torch (`Land/Torches`).
 
+**Lidded lamp** (`-a-lamp-with-a-lid`)
+: A clay lamp with a pane of horn and a lid, held in one hand while the other is on the lid (`Land/LidLamp`). It burns by itself, in rain too; water
+  puts it out. A **wink** is its lid turned over and back. Nobody gives a code for it: crews make their own.
+
 **The shy** (the coconut shy)
 : Five coconuts sitting in cups on posts 1.2 m high on the village's beach, 8 m from a throw log (G11,
   `Games/CoconutShy`). In a round each player throws three, in turn in the order their ribbons were tied; most

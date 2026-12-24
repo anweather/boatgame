@@ -72,7 +72,7 @@ public class LidLampTests
     public void OnADarkClearNightItIsSeenPastTwoKilometresAndNotPastFour()
     {
         float far = LampSeen.HowFar(LampSeen.Candles, ClearNight, LampSeen.Needs(0f, 0f, false));
-        TestContext.WriteLine($"clear and dark {far:0} m");
+        TestContext.Out?.WriteLine($"clear and dark {far:0} m");
         Assert.That(far, Is.InRange(2000f, 4000f));
     }
 
@@ -84,7 +84,7 @@ public class LidLampTests
         float dark = LampSeen.Needs(0f, 0f, false), clear = LampSeen.HowFar(LampSeen.Candles, ClearNight, dark);
         float moon = LampSeen.HowFar(LampSeen.Candles, ClearNight, LampSeen.Needs(0f, 1f, false)), own = LampSeen.HowFar(LampSeen.Candles, ClearNight, LampSeen.Needs(0f, 0f, true));
         float wet = LampSeen.HowFar(LampSeen.Candles, rain, dark), thick = LampSeen.HowFar(LampSeen.Candles, fog, dark), day = LampSeen.HowFar(LampSeen.Candles, ClearNight, LampSeen.Needs(1f, 0f, false));
-        TestContext.WriteLine($"clear {clear:0}, moon {moon:0}, own lamp open {own:0}, rain {wet:0}, fog {thick:0}, day {day:0} m");
+        TestContext.Out?.WriteLine($"clear {clear:0}, moon {moon:0}, own lamp open {own:0}, rain {wet:0}, fog {thick:0}, day {day:0} m");
         Assert.Less(moon, clear);
         Assert.Less(own, moon);
         Assert.Less(wet, own);
@@ -155,7 +155,7 @@ public class LidLampTests
         Assert.AreEqual(turns.Count, shown.Count);
         double worst = 0.0;
         for (int i = 1; i < shown.Count; i++) worst = System.Math.Max(worst, System.Math.Abs(shown[i] - shown[i - 1] - (turns[i] - turns[i - 1])));
-        TestContext.WriteLine($"a wink's length is out by at most {worst * 1000.0:0} ms, shown {line.Behind:0.00} s late");
+        TestContext.Out?.WriteLine($"a wink's length is out by at most {worst * 1000.0:0} ms, shown {line.Behind:0.00} s late");
         Assert.Less(worst, 0.05);
     }
 
@@ -239,7 +239,7 @@ public class LidLampTests
         var hood = LidLampShape.Hood();
         var pane = LidLampShape.Pane();
         int all = LidLampShape.Clay().Triangles + pane.Triangles + hood.Triangles;
-        TestContext.WriteLine($"{all} triangles");
+        TestContext.Out?.WriteLine($"{all} triangles");
         Assert.Less(all, 1200);
         float hornTop = float.MinValue, hornLow = float.MaxValue, lidTop = float.MinValue, lidLow = float.MaxValue;
         foreach (var v in pane.vertices) (hornTop, hornLow) = (Mathf.Max(hornTop, v.y), Mathf.Min(hornLow, v.y));
@@ -254,5 +254,13 @@ public class LidLampTests
             Assert.IsTrue(up.y > hornTop - 0.02f || up.z < -0.06f, $"the open lid is before the horn at {up}");
         }
         Assert.Less((LidLampShape.LidAt(0f)).magnitude, 1e-5f);
+    }
+
+    [Test]
+    public void AnAnimalComesNearerToAShutLampAtNight()
+    {
+        Assert.Greater(LampSeen.SeenFromAsFar(1f, true, 0f), 1.4f);
+        Assert.AreEqual(1f, LampSeen.SeenFromAsFar(1f, false, 0f));
+        Assert.AreEqual(1f, LampSeen.SeenFromAsFar(1f, true, 1f));
     }
 }

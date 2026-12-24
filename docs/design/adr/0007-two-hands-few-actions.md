@@ -62,3 +62,6 @@
 - **Amended (2026-12-24, #1667): sitting down lets time pass, together** (the user, 2026-12-23). Whoever sits down, on a boat or ashore,
   lets the time go; a friend sees it and can sit down too, and it runs on when all do. It stops for what the crew must act on
   (`-sit-together`; `docs/design/GLOSSARY.md`, "Sitting together").
+- **Amended (2026-12-24, brief 331, proposed; behind `-a-lamp-with-a-lid`, off): a lamp's lid.** Not a key: with a lidded lamp in one hand, the
+  other, empty and closed on nothing else, is on the lid. Looking out it winks the lamp while it is closed; looking at the lamp it leaves the lid as
+  it puts it (`docs/design/GLOSSARY.md`, "Lidded lamp"; `docs/design/studies/lamp-with-a-lid/`).
