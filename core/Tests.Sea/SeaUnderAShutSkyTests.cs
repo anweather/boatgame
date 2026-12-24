@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 
-// The new sea under a shut sky (SeaBlue.hlsl): the water's own colour falls with the light that enters it, it is slate and not blue, and the grey over it lies on it as grey; under an open sky, at evening and by night nothing of this is asked. Read from the shader's own text and summed again here, for no Unity is here.
+// The new sea under a shut sky (SeaBlue.hlsl): the water's own colour falls with the light that enters it, it is slate and not blue, and the grey over it lies on it as grey; at a low sun too when the weather itself is shut (#1712); under an open sky and by night nothing of this is asked. Read from the shader's own text and summed again here, for no Unity is here.
 public class SeaUnderAShutSkyTests
 {
     static readonly double[] grey = { 0.207, 0.226, 0.257 }, blue = { 0.108, 0.165, 0.285 };
@@ -24,8 +24,8 @@ public class SeaUnderAShutSkyTests
     }
 
     static double Shut(double[] above, double gloom, double sunDim, double sunY) =>
-        Math.Max(Eased(Number("BlueShutFrom"), Number("BlueShutWhole"), gloom), Eased(Number("BlueDimFrom"), Number("BlueDimWhole"), 1.0 - sunDim))
-        * (1.0 - Eased(Number("BlueGreyAbove"), Number("BlueBlueAbove"), above[2] / above[0])) * Eased(Number("BlueSunLow"), Number("BlueSunHigh"), sunY);
+        Math.Max(Eased(Number("BlueShutFrom"), Number("BlueShutWhole"), gloom) * Eased(Number("BlueShutUnlit"), 0.0, sunY), Eased(Number("BlueDimFrom"), Number("BlueDimWhole"), 1.0 - sunDim) * Eased(Number("BlueSunLow"), Number("BlueSunHigh"), sunY))
+        * (1.0 - Eased(Number("BlueGreyAbove"), Number("BlueBlueAbove"), above[2] / above[0]));
 
     [Test]
     public void AShutSkyIsShutAndAnOpenOneIsNot()
@@ -34,14 +34,16 @@ public class SeaUnderAShutSkyTests
         Assert.That(Shut(grey, 0.0, 0.35, 0.96), Is.EqualTo(1.0).Within(1e-9), "noon under a front's grey veil");
         Assert.That(Shut(blue, 0.0, 1.0, 0.96), Is.Zero, "a clear noon");
         Assert.That(Shut(blue, 0.4, 0.4, 0.96), Is.Zero, "blue overhead");
-        Assert.That(Shut(grey, 0.57, 0.4, 0.02), Is.Zero, "a sun on the line");
+        Assert.That(Shut(grey, 0.57, 0.4, 0.02), Is.EqualTo(1.0).Within(1e-9), "a grey dusk is grey");
+        Assert.That(Shut(grey, 0.57, 0.4, -0.13), Is.Zero, "a grey dawn before the sun is up");
+        Assert.That(Shut(grey, 0.0, 0.4, 0.02), Is.Zero, "a cloud before the evening's sun, the sky open");
     }
 
     [Test]
     public void TheWatersOwnColourFallsWithTheLightThatEntersIt()
     {
         Assert.That(Shader(), Does.Contain("closed = BlueSlate * light * seen;"));
-        Assert.That(Shader(), Does.Contain("lerp(open, closed, BlueShut)"));
+        Assert.That(Shader(), Does.Contain("lerp(lerp(BlueSeen(low), open, BlueUp), closed, BlueShut)"));
         double Own(double share, int c) => Slate[c] * grey[c] * share;
         for (int c = 0; c < 3; c++) Assert.That(Own(0.5, c), Is.EqualTo(Own(1.0, c) * 0.5).Within(1e-9));
     }
@@ -59,7 +61,7 @@ public class SeaUnderAShutSkyTests
     public void TheGreyOverItLiesOnItAsGreyBeforeAnyTint()
     {
         string shader = Shader();
-        Assert.That(shader, Does.Contain("day = lerp(day, grey, BlueShut);"));
+        Assert.That(shader, Does.Contain("lerp(lerp(low, day, BlueUp), grey, BlueShut);"));
         Assert.That(shader.IndexOf("half3 grey = sky;", StringComparison.Ordinal), Is.LessThan(shader.IndexOf("level * BlueRose", StringComparison.Ordinal)).And.GreaterThan(0));
         Assert.That(Shader("Sea.shader"), Does.Contain("BlueShut = BlueShutUnder(SampleSH(half3(0, 1, 0)), light.direction.y);"));
     }
