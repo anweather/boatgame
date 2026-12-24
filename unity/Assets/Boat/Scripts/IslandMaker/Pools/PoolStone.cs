@@ -15,7 +15,7 @@ public sealed class PoolStone
     public const float Tile = 16f;
     static readonly float[] Arcs = { 3f, 1.8f, 0.8f, 0.42f };
     static readonly int[] Least = { 14, 18, 26, 34 }, Rows = { 2, 2, 5, 8 }, TileParts = { 3, 5, 10, 16 };
-    const float Hidden = 4f, DryWall = 0.24f;
+    const float DryWall = 0.24f;
     static readonly float[] Insets = { 0.1f, 0.24f, 0.4f, 0.8f, 1.5f };
 
     public readonly List<PoolCorner> corners = new();
@@ -59,10 +59,9 @@ public sealed class PoolStone
 
     public static float Foot(PoolIsle isle, PoolBasin b, Vector2 lip, Vector2 to, float steep)
     {
-        float seen = 0.12f, under = isle.Land(lip + to * b.wall), hidden = 0f;
-        for (float o = 0.12f, was = 0f; o < b.wall && b.Rim - was * steep > under - 1f && hidden < Hidden; was = o, o += Mathf.Max(0.12f, 0.25f / steep))
-            if (isle.Top(lip + to * o, b) > b.Rim - o * steep) hidden += o - was;
-            else (seen, hidden) = (o, 0f);
+        float seen = 0.12f;
+        for (float o = 0.12f; o < b.wall; o += Mathf.Max(0.12f, 0.25f / steep))
+            if (isle.Top(lip + to * o, b) <= b.Rim - o * steep) seen = o;
         return seen * steep;
     }
 
@@ -122,7 +121,7 @@ public sealed class PoolStone
         for (int k = 0; k < n; k++)
         {
             int o = first + k * stride, p = first + (k + 1) % n * stride;
-            if (Buried(isle, b, corners[o].at) && Buried(isle, b, corners[p].at) && Buried(isle, b, (corners[o].at + corners[middle].at) * 0.5f)) continue;
+            if (fine < 2 && Buried(isle, b, corners[o].at) && Buried(isle, b, corners[p].at) && Buried(isle, b, (corners[o].at + corners[middle].at) * 0.5f)) continue;
             tris.AddRange(new[] { middle, o, p });
         }
         Ways(fromCorner, fromTri);

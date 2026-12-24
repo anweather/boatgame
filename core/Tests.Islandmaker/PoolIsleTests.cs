@@ -184,4 +184,72 @@ public class PoolIsleTests
             RockHanded.Pooled(null);
         }
     }
+
+    [TestCase(1)]
+    [TestCase(419)]
+    public void NoWallStopsInTheAir(int seed)
+    {
+        var isle = Of(seed);
+        int walls = 0, stops = 0;
+        foreach (var b in isle.basins)
+            for (int k = -4; k <= 4; k++)
+            {
+                float turned = 0.45f * k, steep = b.Steep(turned);
+                var to = b.Way(turned);
+                var lip = b.at + to * b.Edge(turned);
+                float off = PoolStone.Foot(isle, b, lip, to, steep) / steep + 0.3f;
+                walls++;
+                if (isle.Top(lip + to * off, b) < b.Rim - off * steep - 0.6f && off < b.wall) stops++;
+            }
+        Assert.Less(stops, walls / 500, $"{stops} of {walls} walls end over nothing");
+    }
+
+    [TestCase(1)]
+    [TestCase(419)]
+    public void WhereNoStoneLiesOneStandsOnTheGroundThatIsDrawn(int seed)
+    {
+        var isle = Of(seed);
+        for (float x = -isle.reach; x < isle.reach; x += 3.7f)
+            for (float z = -isle.reach; z < isle.reach; z += 3.7f)
+            {
+                var p = new Vector2(x, z);
+                if (isle.Inland(p) < 2f || isle.AnyCrag(p) || isle.Cloth(p) > isle.Land(p) - 0.1f || isle.NearTo(p).Exists(b => b.High(p) > isle.Land(p))) continue;
+                Assert.AreEqual(isle.Top(p), isle.Height(p), 0.05f, $"at {p}, {isle.Fan(p):0} m inside the stone's edge");
+            }
+    }
+
+    [TestCase(1)]
+    [TestCase(419)]
+    public void TheWayUpLiesOnStoneThatIsDrawnNearBy(int seed)
+    {
+        var rock = Raised(seed);
+        var way = Of(seed).climb;
+        var drawn = new float[way.Count];
+        for (int k = 0; k < drawn.Length; k++) drawn[k] = rock.isle.Height(way[k]);
+        var keys = new List<CliffKey>();
+        foreach (var key in rock.Chunks.At(CliffKey.Finest))
+            if (way.Exists(p => key.Away(new Vector3(p.x, rock.isle.Top(p), p.y)) < 40f)) keys.Add(key);
+        LowWork.For(0, keys.Count, k => Under(rock.Piece(keys[k], out _).rock, rock.isle, way, drawn));
+        float worst = 0f;
+        for (int k = 0; k < drawn.Length; k++) worst = Mathf.Max(worst, rock.isle.Top(way[k]) - drawn[k]);
+        Assert.Less(worst, 1.4f, "a step of the way over nothing");
+    }
+
+    static void Under(CliffPiece.Part piece, PoolIsle isle, List<Vector2> way, float[] drawn)
+    {
+        for (int t = 0; t < piece.tris.Length; t += 3)
+        {
+            Vector3 a = piece.corners[piece.tris[t]].at, b = piece.corners[piece.tris[t + 1]].at, c = piece.corners[piece.tris[t + 2]].at;
+            float across = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+            if (Mathf.Abs(across) < 1e-7f) continue;
+            for (int k = 0; k < way.Count; k++)
+            {
+                float u = ((b.z - c.z) * (way[k].x - c.x) + (c.x - b.x) * (way[k].y - c.z)) / across, v = ((c.z - a.z) * (way[k].x - c.x) + (a.x - c.x) * (way[k].y - c.z)) / across;
+                if (u < 0f || v < 0f || u + v > 1f) continue;
+                float y = u * a.y + v * b.y + (1f - u - v) * c.y;
+                if (y < isle.Top(way[k]) + 0.7f)
+                    lock (drawn) drawn[k] = Mathf.Max(drawn[k], y);
+            }
+        }
+    }
 }

@@ -391,7 +391,7 @@ public sealed class PoolIsle
     public float Height(Vector2 p)
     {
         float land = Land(p), edge = Fan(p);
-        if (edge > -8f) land = Mathf.Min(land, Mathf.Lerp(land, Cloth(p) - Under, Smooth(-2f, 5f, edge)));
+        if (edge > -8f && Cloth(p, edge) is var laid && laid > land) land = Mathf.Min(land, Mathf.Lerp(land, laid - Under, Smooth(-2f, 5f, edge) * Smooth(0f, 1f, laid - land)));
         return InTheCleft(p) ? Mathf.Min(land, head - 1f) : land;
     }
 }
