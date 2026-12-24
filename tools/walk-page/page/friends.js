@@ -24,12 +24,14 @@ export function bounds(town) {
   return { lo: [g.x - 60, w - 9, g.z - 60], hi: [g.x + g.wide * g.step + 60, w + 160, g.z + g.deep * g.step + 60] };
 }
 
+const sitting = (s) => (Array.isArray(s) && s.length === 3 && whole(s[0], 63) && number(s[1], 1, 60) && number(s[2], 0, 1e7) ? [s[0], s[1], s[2]] : [0, 1, 0]);
+
 export function believed(p, within) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.at) || p.at.length !== 3) return null;
   if (!p.at.every((v, i) => number(v, within.lo[i], within.hi[i])) || !number(p.yaw, -1e6, 1e6) || !number(p.pitch, -2, 2) || !number(p.s, 0, 1e9) || !Doings.includes(p.doing) || !whole(p.who, Who.length - 1)) return null;
   const hour = Array.isArray(p.hour) && p.hour.length === 2 && number(p.hour[0], 0, 1) && whole(p.hour[1], 1e9) ? [p.hour[0], p.hour[1]] : null;
   const evening = Array.isArray(p.evening) && p.evening.length === 2 && number(p.evening[0], -100, 1e6) && whole(p.evening[1], 1e9) ? [p.evening[0], p.evening[1]] : null;
-  return { at: [...p.at], yaw: p.yaw % Turn, pitch: p.pitch, s: p.s, doing: p.doing, who: p.who, waves: whole(p.waves, 1e6) ? p.waves : 0, high: number(p.high, 0.2, 0.75) ? p.high : SeatHigh, found: whole(p.found, 31) ? p.found : 0, hour, evening };
+  return { at: [...p.at], yaw: p.yaw % Turn, pitch: p.pitch, s: p.s, doing: p.doing, who: p.who, waves: whole(p.waves, 1e6) ? p.waves : 0, high: number(p.high, 0.2, 0.75) ? p.high : SeatHigh, found: whole(p.found, 31) ? p.found : 0, hour, evening, sits: sitting(p.sits) };
 }
 
 export class Motion {

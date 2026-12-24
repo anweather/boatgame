@@ -198,6 +198,20 @@ public class SitTogetherTests
         Assert.IsTrue(SitTogether.UnderWay(false, false, true, 0.8f), "her stone drags");
     }
 
+    [Test]
+    public void EachMachineTellsOfItsOwnBoatsAndTheHostTakesThemTogether()
+    {
+        var mine = new Voyage { underway = true, why = Hurry.Why.Light, top = 8f, landAhead = 4000f };
+        var theirs = new Voyage { underway = true, why = Hurry.Why.Touched, top = 4f, landAhead = 730f };
+        var both = Voyage.Both(mine, Voyage.From(theirs.Packed()));
+        Assert.AreEqual(Hurry.Why.Touched, both.why);
+        Assert.AreEqual(4f, both.top);
+        Assert.AreEqual(730f, both.landAhead);
+        Assert.IsFalse(Voyage.From(Vector4.zero).underway, "a machine that has said nothing yet");
+        Assert.AreEqual(Hurry.OpenSea, Voyage.Both(Voyage.None, mine).top, "one ashore tells of no boat");
+        Assert.AreEqual(Hurry.OpenSea, Voyage.Both(mine, Voyage.From(Voyage.None.Packed())).top);
+    }
+
     static List<SitAsked.Mate> Mate(bool asks, bool told = false) => new() { new() { id = 1, asks = asks, told = told } };
 
     static float Shown(SitAsked s, bool asks, bool busy, List<SitAsked.Mate> mates, float seconds, SitAsked.Line line)

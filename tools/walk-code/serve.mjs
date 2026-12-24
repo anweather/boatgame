@@ -1,4 +1,4 @@
-// Opens the walking page here, on this machine only, running on the game's own C# files, with a drawer in which the rules' numbers are turned by hand: save a .cs file or turn a number, and the page moves by it at its next step. Only Keep and Back write, and only that number, into one of the files the drawer lists. The towns are the page's own made ones (tools/walk-page/out) or, where they are not made, those of the branch pages/walk. Usage: node tools/walk-code/serve.mjs [place, as cap-landing] [--port 8150] [--quiet (opens no browser)].
+// Opens the walking page here, on this machine only, running on the game's own C# files, with a drawer in which the rules' numbers are turned by hand: save a .cs file or turn a number, and the page moves by it at its next step. Only Keep and Back write, and only that number, into one of the files the drawer lists. The towns are the page's own made ones (tools/walk-page/out) or, where they are not made, those of the branch pages/walk. Usage: node tools/walk-code/serve.mjs [place, as cap-landing] [--port 8150] [--quiet (opens no browser)] [--two (the stand-in room: two tabs of one browser are two friends)].
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, watch, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -234,7 +234,8 @@ async function main() {
     if (path === 'yard.html') return sends(String(readFileSync(join(here, 'page/yard.html'))).replace('</body>', '<script type="module" src="drawer.js"></script>\n</body>'), Kinds['.html']);
     if (path === 'yard-page.js') return sends(readFileSync(join(here, 'page/yard-page.js')), Kinds['.js']);
     if (path === 'yard.js') return sends(String(readFileSync(join(root, 'tools/walk-page/yard.mjs'))).replaceAll('./page/', './'), Kinds['.js']);
-    if (path === '' || path === 'index.html') return sends(String(readFileSync(join(page, 'index.html'))).replace('</body>', '<script type="module" src="drawer.js"></script>\n</body>'), Kinds['.html']);
+    if (path === 'standin.js') return sends(readFileSync(join(root, 'tools/walk-page/standin/room.js')), Kinds['.js']);
+    if (path === '' || path === 'index.html') return sends(String(readFileSync(join(page, 'index.html'))).replace('<script type="module"', `${process.argv.includes('--two') ? '<script src="standin.js"></script>\n' : ''}<script type="module"`).replace('</body>', '<script type="module" src="drawer.js"></script>\n</body>'), Kinds['.html']);
     const own = join(page, path), body = !own.startsWith(page + sep) ? null : existsSync(own) && statSync(own).isFile() ? readFileSync(own) : towns(path);
     return body ? sends(body, Kinds[extname(path)] ?? 'application/octet-stream') : sends('', 'text/plain', 404);
   }).listen(port, '127.0.0.1', () => {

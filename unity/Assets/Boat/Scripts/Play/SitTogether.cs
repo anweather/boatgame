@@ -18,7 +18,7 @@ public sealed class SitTogether
     }
 
     public bool Everybody { get; private set; }
-    public bool Passage { get; private set; }
+    public bool AtSea { get; private set; }
     public float SatFor { get; private set; }
     public bool Runs => hurry.Hurrying || passing.Passing;
     public float Pace => hurry.Hurrying ? hurry.Times : passing.Pace;
@@ -51,8 +51,8 @@ public sealed class SitTogether
     public void Seats(int players, int asking, int underway, float realSeconds)
     {
         bool all = players > 0 && asking >= players;
-        if (all && !Everybody) Passage = underway > 0;
-        if (!all) Passage = false;
+        if (all && !Everybody) AtSea = underway > 0;
+        if (!all) AtSea = false;
         SatFor = all ? SatFor + Mathf.Max(0f, realSeconds) : 0f;
         Everybody = all;
     }
@@ -74,9 +74,9 @@ public sealed class SitTogether
     {
         var land = MeetsLand(landAhead);
         if (!Hurry.StopsFor(reason)) reason = land != Hurry.Why.None ? land : ashore != PassingTime.Why.None ? Hurry.Why.Ashore : reason;
-        return hurry.Step(players, players, Passage ? asking : 0, Passage ? reason : Hurry.Why.None, realSeconds, top);
+        return hurry.Step(players, players, AtSea ? asking : 0, AtSea ? reason : Hurry.Why.None, realSeconds, top);
     }
 
     public double StepAshore(int players, int asking, int inBed, int underway, PassingTime.Why reason, float realSeconds, float fastest, double world, double mark) =>
-        passing.Step(players, Passage || hurry.Hurrying ? 0 : asking, inBed, underway, reason, realSeconds, fastest, world, mark, SittingPace(SatFor));
+        passing.Step(players, AtSea || hurry.Hurrying ? 0 : asking, inBed, underway, reason, realSeconds, fastest, world, mark, SittingPace(SatFor));
 }

@@ -18,6 +18,12 @@ public sealed class SittingTogether : MonoBehaviour
     GUIStyle style;
     float nextLook, sailWas = float.PositiveInfinity;
 
+    VoyageWatch watch;
+
+    public static Voyage Voyage => instance != null && instance.watch != null ? instance.watch.Now : Voyage.None;
+
+    public static Boat Watched => instance != null && instance.watch != null ? instance.watch.Boat : null;
+
     public static bool Asks => instance != null && instance.own.Asks;
 
     public static SitAsked.Line Shows => instance != null ? instance.asked.Now : SitAsked.Line.None;
@@ -56,9 +62,21 @@ public sealed class SittingTogether : MonoBehaviour
         mates.Clear();
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) mates.Add(new SitAsked.Mate { id = c.Who, asks = SitWords.Asks(c.RestCode), told = SitWords.Told(c.RestCode) });
+        WatchesTheBoats(me);
         var sea = SeaInScene.Handed;
         bool holds = System.Array.Exists(me.Holding, h => h != null);
         asked.Step(own.Asks, SitAsked.Busy(me.Swimming || me.Diving || me.Hanging, me.OnALadder, me.InAir, me.Knocked.Down, holds, sea.Here ? sea.Weather.windStrength : 0f), mates, real);
+    }
+
+    void WatchesTheBoats(Sailor me)
+    {
+        bool everybody = own.Asks;
+        int ashore = me.boat == null ? 1 : 0;
+        foreach (var m in mates) everybody &= m.asks;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c is IMate mate && mate.OnBoat == null) ashore++;
+        watch ??= new VoyageWatch(SkyInScene.Handed);
+        watch.Step(everybody, ashore);
     }
 
     bool Rouses(Sailor me)

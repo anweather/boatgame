@@ -37,6 +37,8 @@ h2 { font-size: 30px; font-weight: 500; }
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .row button { flex: 1; font-size: 15px; padding: 10px 6px; }
 #hint { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); text-align: center; padding: 0 20px; text-shadow: 0 1px 6px #000a; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+#sits { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); margin: 0; padding: 4px 12px; border-radius: 6px; background: #0d0b12a6; font-size: 15px; width: max-content; max-width: 92vw; text-align: center; opacity: 0; pointer-events: none; z-index: 3; }
+#sits kbd { font: inherit; font-weight: 700; color: #f2c276; margin-left: 6px; }
 #hint.on { opacity: 1; }
 #debug { position: fixed; left: 10px; top: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; text-shadow: 0 1px 2px #000; display: none; pointer-events: none; }
 #debug.on { display: block; }

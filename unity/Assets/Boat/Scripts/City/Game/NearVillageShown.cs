@@ -54,6 +54,7 @@ public sealed class NearVillageShown : MonoBehaviour
         drawn.SetParent(transform, false);
         solids = new GameObject("Near village, solid").transform;
         solids.SetParent(transform, false);
+        SeatsLaid.Lay(this, made.rests, transform.localToWorldMatrix);
         var town = made.town;
         cells = new Piece[town.groups.Count][];
         for (int i = 0; i < cells.Length; i++)
@@ -295,6 +296,7 @@ public sealed class NearVillageShown : MonoBehaviour
 
     void OnDestroy()
     {
+        SeatsLaid.Take(this);
         Village.FireHeldElsewhere = false;
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);

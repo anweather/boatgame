@@ -342,6 +342,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
   (`core/Tests.Player/HurryAshoreTests`).
 
+- **Sitting together (#1667, `-sit-together`, off, on `-all-new`'s list):** everybody sits, wherever each is, and time runs. The rules
+  are plain and run on the walking page too: `SittingAsks` (who only sits and looks: 5 s with the look still, or lying back; looking
+  about in the first 3 s takes it back and doubles the wait), `SitTogether` (which clock runs, how fast, the landfall), `SitAsked` (the
+  one line at the foot, once a sitting, a minute apart, waiting while the hands are full in a blow), `SitWords` (the words, and the
+  bits beside `Rest.Code` in `NetSailor`'s `rest`: asks, was asked, roused). In play: `SittingTogether` (one's own machine: asks, draws the
+  line, takes C as the answer), `CrewSeated` (the host: counts everybody, looks after each boat under way by a `HurryBoat`, a storm
+  where each one sits), `Hurrying` sets the pace it gives. `HurryBoat` is what `Hurrying` looked at round its one boat, moved out.
+  `World/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
+  `docs/research/experiments/1667-sit-together/README.md`.
+
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
   `../Land/CLAUDE.md`, "Hands in the sand". A scripted run moves the right hand with `TestAim` (the look's degrees).

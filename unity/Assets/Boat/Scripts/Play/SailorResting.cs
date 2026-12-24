@@ -71,6 +71,7 @@ public partial class Sailor
         if (!RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out var seat))
         {
             places = TownPlaces(at);
+            if (places.Count == 0 && SittingTogether.On) places = LaidPlaces(at);
             if (places.Count == 0 || !RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out seat)) return false;
         }
         LooseAt = seat.at;

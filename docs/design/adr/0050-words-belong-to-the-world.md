@@ -44,6 +44,12 @@ city's street signs (C39). Nobody speaks in play yet (#1567).
   it first: who walks goes round or stops at 1.2 m, who stands gives half a step once, who sits leans back. The player is stopped
   by nobody and slides round them, closer only where there is no room. Friends who play are not moved by it. A head the eye has
   come into (35 cm) is not drawn for that eye.
+- **One line on the screen that asks** (the user, 2026-12-23, #1667, behind `-sit-together`): *"maybe people can get a message that
+  says someone is sitting down to hurry. Do you want to sit too, or some sort of a prompt?"* A friend's sitting down is the one
+  thing the world cannot show somebody who is on another island, so it is said at the foot of the picture, in the friend's own
+  colour, with the one key that answers it: once for each time they sit, eight seconds, never twice in a minute, never to
+  somebody with a rope in hand in a blow or in the water. The same line says who is still up and who got up. No other prompt
+  follows from it.
 - **Why:** the user: "The big thing I want to avoid is a bunch of text in the user interface like 'press x to row' ... But
   words that fit in world are totally fine." A city needs names to find a way by and people worth stopping for, which a
   picture cannot give; the game is still learned by hands and signs, which a line of prompts would take away.

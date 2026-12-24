@@ -145,6 +145,7 @@ Kit/KitNoise.cs
 Kit/KitSolid.cs
 Kit/WetGround.cs
 Kit/WreckParts.cs
+Land/CaySeats.cs
 Land/DockDeck.cs
 Land/FlotsamFloat.cs
 Land/FootprintBook.cs
@@ -352,6 +353,7 @@ Play/SittingAsks.cs
 Play/ThirdPerson.cs
 Play/TownStride.cs
 Play/ViewClear.cs
+Play/Voyage.cs
 Save/FlaxPull.cs
 Save/ISaveFormat.cs
 Save/ISaveStore.cs
@@ -427,6 +429,7 @@ World/OldSong.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
+World/SeatsLaid.cs
 World/Seeded.cs
 World/SharedRoles.cs
 World/SolidFolk.cs

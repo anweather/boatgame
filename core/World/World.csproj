@@ -330,6 +330,7 @@
     <Compile Include="$(Game)Play/SitWords.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SitAsked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SitTogether.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Voyage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SittingAsks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/RestingPlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ViewClear.cs" Link="Game/%(Filename)%(Extension)" />
@@ -348,6 +349,7 @@
     <Compile Include="$(Game)Play/OwnWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SeatsLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnRungs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnSwim.cs" Link="Game/%(Filename)%(Extension)" />
@@ -576,6 +578,7 @@
     <Compile Include="$(Game)Land/CayLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CayWreck.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CayCamp.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/CaySeats.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CayShore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CayTerns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CastawayPlaces.cs" Link="Game/%(Filename)%(Extension)" />

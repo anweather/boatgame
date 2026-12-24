@@ -68,6 +68,7 @@
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/SeatsLaid.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
@@ -551,6 +552,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGroundScatter.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ValleyEarthwork.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/VillageSeats.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WaysThroughWalls.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeFlameTree.cs"        Module="islandmaker" />
@@ -1111,6 +1113,7 @@
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/CayCamp.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/CayLaid.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/CaySeats.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayShore.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayTerns.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayWreck.cs"                                     Module="land" />
@@ -1434,6 +1437,7 @@
     <GameModuleFile Include="$(Game)Play/TownStride.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/TrailedLinePlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />

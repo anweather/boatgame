@@ -55,6 +55,22 @@ public class CayMadeTests
         Assert.Greater(cay.Height(cay.cay.World(CayPlan.Top)), top - 0.7f, "the top is the top");
     }
 
+    [Test]
+    public void TheFallenPalmIsASeatByTheRingOfTheFire([NUnit.Framework.Range(1, 3)] int seed)
+    {
+        var i = Raised(seed);
+        var seats = i.Of<CayStep.Made>().seats;
+        Assert.AreEqual(3, seats.Count);
+        var ring = i.plan.cay.Local(CayPlan.FireRing.At);
+        foreach (var s in seats)
+        {
+            var at = new Vector2(s.at.x, s.at.z);
+            Assert.Less((at - ring).magnitude, 7f);
+            Assert.That(s.at.y - High(i, at), Is.InRange(0.25f, 0.85f), "as high as one sits");
+            Assert.Greater(Vector2.Dot((ring - at).normalized, new Vector2(Mathf.Sin(s.facing * Mathf.Deg2Rad), Mathf.Cos(s.facing * Mathf.Deg2Rad))), 0.99f, "looking at the fire");
+        }
+    }
+
     static bool Sees(RaisedIsland i, Vector3 from, Vector3 to, bool trunks = true)
     {
         float far = (to - from).magnitude;
