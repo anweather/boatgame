@@ -40,6 +40,21 @@ function without(clip) {
 }
 without('thunder');
 without('bell');
+
+function hearsTheDay() {
+  const heard = JSON.parse(readFileSync(join(here, 'heard/day.json'), 'utf8')), town = read('sound-peak-crown.json'), clips = {}, texts = {}, elsewhere = join(root, 'tools/walk-page/page');
+  for (const [name, { from, file, takes }] of Object.entries(heard.clips)) {
+    if (file) Object.assign(texts, { [name]: readFileSync(join(here, 'heard', file)).toString('base64') });
+    const other = from && JSON.parse(readFileSync(join(elsewhere, `${from}.json`), 'utf8'));
+    for (let k = 0; from && k < other.parts; k++) for (const [n, text] of Object.entries(JSON.parse(readFileSync(join(elsewhere, `${from}-${k}.json`), 'utf8')))) if (n.split('+')[0] === name) texts[n] = text;
+    clips[name] = { takes: takes ?? other.clips[name].takes };
+  }
+  write(`sound-peak-${town.parts}.json`, texts);
+  for (const f of readdirSync(out).filter((n) => /^sound-[a-z-]+\.json$/.test(n))) write(f, { ...read(f), parts: town.parts + 1 });
+  const crown = read('sound-peak-crown.json');
+  write('sound-peak-crown.json', { ...crown, clips: { ...crown.clips, ...clips }, sounds: [...crown.sounds.map((o) => ({ ...o, ...heard.changes[o.name] })), ...heard.sounds] });
+}
+hearsTheDay();
 execFileSync('python3', [join(here, 'tighter.py'), out], { stdio: 'inherit' });
 
 for (const f of ['picture-0.jpg', 'picture-1.jpg', 'picture-2.jpg', 'clouds/storm-west-none.json', 'who.jpg']) rmSync(join(out, f), { force: true });
@@ -61,7 +76,7 @@ const Look = `
 #front input { accent-color: #e9b66a; }
 #day-said { position: fixed; left: 0; right: 0; bottom: max(44px, env(safe-area-inset-bottom)); text-align: center; padding: 0 24px; font-size: 22px; text-shadow: 0 0 3px #000c, 0 1px 12px #000b; opacity: 0; transition: opacity 0.9s; pointer-events: none; }
 #day-said.on { opacity: 1; }
-#others, #back, #who-said, #who { display: none; }
+#others, #back, #who-said, #who, #birds { display: none !important; }
 body.still { cursor: none; }
 body.still #bar { opacity: 0; transition: opacity 1.2s; }
 `;

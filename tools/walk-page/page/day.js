@@ -4,11 +4,12 @@ import { hourAt } from './light.js';
 import { shared } from './shaders.js';
 import { Villager } from './life.js';
 import { beatsOf, Hummed } from './talk.js';
+import { Company, companySources } from './company.js';
 import { FromTown, needleSources, Needles, SeaUnder, Spires } from './needles.js';
 import { clamp, dayAt, gazeAt, highOf, Long, looksAt, own, saidOn, soft, Turn, wayOf } from './dayplan.js';
 
 export const Bench = { eye: [239.1, 0, 349.95], beside: [238.02, 0, 350.14], floor: 96.02, high: 0.44, faces: (200 * Math.PI) / 180 };
-const EyeOver = 0.78, NeckSide = 1.25, NeckUp = 0.62, NeckDown = 0.75, NeedlesReach = 1500, CloudsTop = 2190, LetsGo = 1.5, Rate = 24000;
+const EyeOver = 0.78, NeckSide = 1.25, NeckUp = 0.62, NeckDown = 0.75, NeedlesReach = 1500, LongestDark = 40, CloudsTop = 2190, LetsGo = 1.5, Rate = 24000;
 const mix = (a, b, u) => a + (b - a) * u, turned = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const blend = (a, b, u) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'number' && typeof b[k] === 'number' ? mix(v, b[k], u) : Array.isArray(v) && Array.isArray(b[k]) ? v.map((x, i) => mix(x, b[k][i], u)) : v]));
 
@@ -52,7 +53,7 @@ void main() {
   gl_Position = vec4(p, 0.995, 1.0);
 }`,
   frag: `${shared.air}
-uniform float glory, passes, white;
+uniform float glory, passes, white, gold;
 in vec3 way;
 out vec4 colour;
 float limb(vec2 p, vec2 a, vec2 b, float r) {
@@ -74,6 +75,15 @@ void main() {
     colour = vec4(toned((skyMean * 1.1 + skyLight(vec3(0.0, 1.0, 0.0)) * 0.6) * (0.62 + 0.85 * runs)).rgb, white * clamp(0.52 + 0.55 * runs, 0.0, 0.88));
     return;
   }
+  if (gold > 0.0) {
+    float off = acos(clamp(dot(d, sunWay), -1.0, 1.0)), veil = smoothstep(0.3, 0.62, fbm(vec2(about * 5.0 - passes * 0.06, d.y * 13.0 + passes * 0.01) + 0.7 * wisps)) * smoothstep(0.34, 0.05, off) * smoothstep(-0.05, 0.03, d.y);
+    vec3 y = off / (vec3(1.12, 1.0, 0.86) * 0.052), hoop = exp(-(y - 1.55) * (y - 1.55) * 7.0) + 0.45 * exp(-(y - 2.7) * (y - 2.7) * 6.0) + 0.6 * exp(-y * y * 1.1);
+    vec3 warm = sunLight * (vec3(1.0, 0.8, 0.5) * 0.16 + hoop * vec3(1.1, 0.8, 0.46) * 0.6) * (0.55 + 0.6 * veil);
+    float much_ = gold * clamp(0.13 * veil + dot(hoop, vec3(0.33)) * (0.16 + 0.42 * veil) * smoothstep(0.018, 0.05, off), 0.0, 0.62);
+    if (much_ < 0.004) discard;
+    colour = vec4(toned(warm + skyMean * 0.25).rgb, much_);
+    return;
+  }
   if (thick < 0.003) discard;
   vec3 lit = skyMean * 0.95 + sunLight * 0.36;
   lit = mix(lit, vec3(dot(lit, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 1.0, 0.98), 0.6) * (0.86 + 0.3 * wisps);
@@ -88,20 +98,21 @@ void main() {
     ring = exp(-(x - 2.05) * (x - 2.05) * 5.0) + 0.4 * exp(-(x - 3.75) * (x - 3.75) * 4.0) + 0.3 * exp(-x * x * 0.8);
   }
   vec3 c = lit * mix(vec3(1.0), vec3(0.36, 0.43, 0.56), dark) + ring * sunLight * 0.2;
-  colour = vec4(toned(c).rgb, clamp(thick * 0.8, 0.0, 0.92));
+  colour = vec4(toned(c).rgb, clamp(thick * mix(0.8, 1.3, smoothstep(0.88, 0.975, facing)), 0.0, mix(0.92, 0.985, smoothstep(0.88, 0.975, facing))));
 }`,
 };
 
 const Shades = 12, Grown = '2.60';
 
 const Sees = `uniform vec4 sail;
+uniform float hoops;
 uniform vec3 moonWay;
 uniform float silver;
 uniform vec4 tower;
 vec3 sailed(vec3 seen, vec3 d, float t) {
   if (sail.w <= 0.0 || t > 14000.0) return seen;
   vec2 at = (d.xz * t - sail.xy) / ${Grown}, along = vec2(sin(sail.z), cos(sail.z)), across = vec2(along.y, -along.x);
-  float back = -dot(at, along), aside = abs(dot(at, across)), wake = smoothstep(10.0, 40.0, back) * exp(-back / 420.0) * (0.75 * smoothstep(9.0 + back * 0.045, 3.0 + back * 0.03, aside) + smoothstep(7.0, 2.0, abs(aside - 6.0 - back * 0.13)));
+  float back = -dot(at, along), aside = abs(dot(at, across)), wake = smoothstep(10.0, 40.0, back) * exp(-back / 230.0) * (0.5 * smoothstep(9.0 + back * 0.045, 3.0 + back * 0.03, aside) + 0.5 * smoothstep(9.0, 1.0, abs(aside - 6.0 - back * 0.13)) * (0.6 + 0.8 * grain(at / 90.0)));
   vec2 to = normalize(sail.xy), beside = vec2(to.y, -to.x);
   float far = length(sail.xy), high = (d.y * far / max(length(d.xz), 1e-4) + _WorldSpaceCameraPos.y) / ${Grown}, off = dot(d.xz * far / max(dot(d.xz, to), 1e-4), beside) / ${Grown};
   float cloth = step(3.0, high) * smoothstep(1.0, 0.0, (abs(off - 2.0) - 15.0 * (1.0 - high / 46.0)) / 3.0) * step(high, 46.0), hull = step(abs(off), 17.0) * step(-3.0, high) * step(high, 4.0);
@@ -113,22 +124,28 @@ vec3 sailed(vec3 seen, vec3 d, float t) {
 vec3 seaSeen(`;
 
 const Opens = `uniform vec4 gap, gapWay;
-float openAt(vec2 p) {
-  vec2 q = p - gap.xy, w = p + _WorldSpaceCameraPos.xz, e = w + 170.0 * vec2(grain(w / 3100.0 + 0.2), grain(w.yx / 3100.0 + 0.7));
-  float r = length(vec2(dot(q, gapWay.xy) / gap.z, dot(q, vec2(gapWay.y, -gapWay.x)) / gap.w));
-  return r + 0.7 * grain(e / 5200.0) + 0.34 * grain(e.yx / 1900.0 + 0.4) + 0.1 * grain(e / 800.0);
+float roundAt(vec2 p) {
+  vec2 q = p - gap.xy;
+  return length(vec2(dot(q, gapWay.xy) / gap.z, dot(q, vec2(gapWay.y, -gapWay.x)) / gap.w));
+}
+float openAt(vec2 p, vec2 bent) {
+  vec2 e = p + _WorldSpaceCameraPos.xz + bent;
+  return roundAt(p) + 0.7 * grain(e / 5200.0) + 0.34 * grain(e.yx / 1900.0 + 0.4) + 0.1 * grain(e / 800.0);
 }
 vec4 parted(vec4 c, vec3 d) {
   if (d.y > -0.1) return c;
-  float hit = min(farAt(far, uv), (_WorldSpaceCameraPos.y - 2130.0) / -d.y), on = 1.0, first = 0.0, late = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float hit = min(farAt(far, uv), (_WorldSpaceCameraPos.y - 2130.0) / -d.y), low = (_WorldSpaceCameraPos.y - 1940.0) / -d.y;
+  if (min(roundAt(d.xz * hit), min(roundAt(d.xz * low), roundAt(d.xz * (hit + low) * 0.5))) > gapWay.z + 0.75) return c;
+  vec2 w = d.xz * hit + _WorldSpaceCameraPos.xz, bent = 170.0 * vec2(grain(w / 3100.0 + 0.2), grain(w.yx / 3100.0 + 0.7));
+  float on = 1.0, first = 0.0, late = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   vec3 wall = vec3(0.0), own = c.rgb / max(1.0 - c.a, 0.05);
   own = mix(own, vec3(dot(own, vec3(0.3, 0.5, 0.2))), 0.35);
-  for (int k = 0; k < 18; k++) {
-    float u = k == 0 ? 0.0 : (float(k) - 0.5 + 0.7 * late) / 18.0, t = max(hit, (_WorldSpaceCameraPos.y - mix(2130.0, 1940.0, u)) / -d.y);
+  for (int k = 0; k < 11; k++) {
+    float u = k == 0 ? 0.0 : (float(k) - 0.5 + 0.8 * late) / 11.0, t = max(hit, (_WorldSpaceCameraPos.y - mix(2130.0, 1940.0, u)) / -d.y);
     vec2 p = d.xz * (k == 0 ? hit : t), q = normalize(p - gap.xy + 0.01);
-    float r = openAt(p) + 0.2 * u * u, closed = smoothstep(gapWay.z - 0.42, gapWay.z + 0.12, r);
+    float r = openAt(p, bent) + 0.2 * u * u, closed = smoothstep(gapWay.z - 0.42, gapWay.z + 0.12, r);
     if (k == 0) first = closed;
-    float held = k == 0 ? closed : closed * mix(0.08, 0.3, closed), faces = 0.5 - 0.5 * dot(q, normalize(_SunDirection.xz + 1e-4));
+    float held = k == 0 ? closed : closed * mix(0.13, 0.42, closed), faces = 0.5 - 0.5 * dot(q, normalize(_SunDirection.xz + 1e-4));
     vec3 lit = own * mix(vec3(0.6, 0.72, 0.92), vec3(1.12, 1.05, 0.92), faces) + _SunColor * vec3(0.34, 0.25, 0.14) * smoothstep(0.35, 1.0, faces) * smoothstep(0.15, 0.7, u) * (1.0 - closed * 0.5);
     wall += on * held * (k == 0 ? own : lit);
     on *= 1.0 - held;
@@ -156,7 +173,7 @@ const Rounds = `vec4 rounded(vec4 c) {
 export const rounding = (text) => {
   const main = 'void main() {', made = 'softened(), come)';
   if (!text.includes(main) || !text.includes(made)) throw new Error('the clouds come another way now');
-  return text.replace(made, 'rounded(softened()), come)').replace(main, Rounds + main);
+  return text.replace(made, 'heaped(rounded(softened())), come)').replace(main, Rounds + Heaped + main);
 };
 
 export const parting = (text) => {
@@ -165,6 +182,20 @@ export const parting = (text) => {
   const ends = 'return mix(haze, seen, exp(-t / 26000.0));';
   return made.replace(ends, 'return mix(dot(haze, vec3(0.3, 0.5, 0.2)) * vec3(0.5, 0.78, 1.12), seen * vec3(1.0, 1.35, 1.5), exp(-t / 34000.0));').replace(reads, `${reads}\n  c = parted(c, d);`).replace(main, Opens + main);
 };
+
+const Heaped = `uniform vec4 heap, eyeHigh;
+uniform vec3 _CloudViewRight, _CloudViewUp, _CloudViewForward;
+uniform vec2 _CloudViewTan;
+vec4 heaped(vec4 c) {
+  if ((heap.w >= 1.0 && eyeHigh.y <= 0.0) || heap.x * heap.x + heap.y * heap.y < 0.5) return c;
+  vec2 n = uv * 2.0 - 1.0;
+  vec3 d = normalize(_CloudViewForward + n.x * _CloudViewTan.x * _CloudViewRight + n.y * _CloudViewTan.y * _CloudViewUp);
+  float high = d.y + sqrt(1e-6 * max(eyeHigh.x, 0.0)), within_ = smoothstep(heap.z - 0.03, heap.z, dot(normalize(d.xz), heap.xy)), foot = eyeHigh.y * within_ * smoothstep(-0.034, -0.02, high) * smoothstep(0.008, -0.001, high);
+  if (foot > 0.0) c = mix(c, held(uv - vec2(0.0, 0.021 / _CloudViewTan.y)), foot);
+  float stands = within_ * smoothstep(-0.002, 0.006, high), kept = mix(1.0, heap.w, stands);
+  return vec4(c.rgb * kept, 1.0 - (1.0 - c.a) * kept);
+}
+`;
 
 const Bladed = `uniform vec4 blades[${Shades}];
 float bladed(vec3 p) {
@@ -196,10 +227,12 @@ export const withSail = (text) => {
   if (!text.includes(shade)) throw new Error('the mountain\'s shadow is asked another way now');
   const first = 'float thick = 1.0 - c.a,';
   if (!text.includes(first)) throw new Error('the clouds\' layer reads its clouds another way now');
+  const hoop = 'if (away < 0.16) c.rgb += thick * ringed(away) * ';
+  if (!text.includes(hoop)) throw new Error('the ring is laid another way now');
   const lit = 'min(t, 60000.0) - length(to)';
   if (!text.includes(lit)) throw new Error('the clouds\' layer lights a flash another way now');
   const shines = 'float off = acos(clamp(dot(d, _SunDirection), -1.0, 1.0));\n  seen *= 1.0 + 1.6 * exp(-off * 26.0) + 0.45 * exp(-off * 7.0);\n  ';
-  return text.replace(shade, 'float shade = min(shadowed(p), 1.0 - 0.72 * bladed(p));').replace('float shadowed(vec3 p) {', `${Bladed}float shadowed(vec3 p) {`).replace(first, shines + first).replace(lit, 'min(t, length(to)) - length(to)').replace(dark, blue).replace(edge, 'soft = 60.0 + 0.026 * u;').replace(own, `${own}\n    c.rgb = mix(c.rgb, dot(c.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.94, 1.0, 1.14), silver);`).replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = 1.0 - smoothstep(0.02, 0.075, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  vec2 beside = vec2(uv.x > 0.5 ? -0.075 : 0.075, 0.05) / _CloudViewTan;\n  if (rim > 0.0) seen = mix(seen, mix(texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, texture(sky, uv + beside).rgb, discs), (1.0 - smoothstep(0.2, 0.8, thick) * smoothstep(26000.0, 18000.0, t) * min(tower.w, 1.0) * smoothstep(tower.z, tower.z + 0.012, dot(normalize(d.xz), tower.xy)) * max(tower.w - 1.0, smoothstep(0.012, 0.04, d.y + dip))) * rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
+  return text.replace(hoop, `${hoop}hoops * `).replace(shade, 'float shade = min(shadowed(p), 1.0 - 0.72 * bladed(p));').replace('float shadowed(vec3 p) {', `${Bladed}float shadowed(vec3 p) {`).replace(first, shines + first).replace(lit, 'min(t, length(to)) - length(to)').replace(dark, blue).replace(edge, 'soft = 60.0 + 0.026 * u;').replace(own, `${own}\n    c.rgb = mix(c.rgb, dot(c.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.94, 1.0, 1.14), silver);`).replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = 1.0 - smoothstep(0.02, 0.075, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  vec2 beside = vec2(uv.x > 0.5 ? -0.075 : 0.075, 0.05) / _CloudViewTan;\n  if (rim > 0.0) seen = mix(seen, mix(texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, texture(sky, uv + beside).rgb, discs), (1.0 - smoothstep(0.2, 0.8, thick) * smoothstep(26000.0, 18000.0, t) * min(tower.w, 1.0) * smoothstep(tower.z, tower.z + 0.012, dot(normalize(d.xz), tower.xy)) * max(tower.w - 1.0, smoothstep(0.012, 0.04, d.y + dip))) * rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
 };
 
 function benchMade(floor) {
@@ -224,29 +257,13 @@ function benchMade(floor) {
   return new Float32Array(out);
 }
 
-export function caw(rate, seed) {
-  const n = Math.round(rate * 0.42), d = new Float32Array(n), base = 520 + 120 * own(seed, 1);
-  let phase = 0, a = 0, b = 0, c = 0, e = 0, hiss = seed * 7919 + 1;
-  for (let i = 0; i < n; i++) {
-    const u = i / n, hz = base * (1 + 0.16 * Math.sin(Math.PI * Math.min(1, u * 1.5)) - 0.2 * u);
-    hiss = (Math.imul(hiss, 1664525) + 1013904223) | 0;
-    phase += (hz / rate) * (1 + 0.09 * (hiss / 2147483648));
-    const saw = ((phase % 1) * 2 - 1) * (0.6 + 0.4 * Math.sin(phase * Math.PI)), x = saw + 0.35 * (hiss / 2147483648), at = [1350 - 200 * u, 2500], r = 0.965;
-    const y = x * 0.06 + 2 * r * Math.cos((2 * Math.PI * at[0]) / rate) * a - r * r * b, z = x * 0.03 + 2 * r * Math.cos((2 * Math.PI * at[1]) / rate) * c - r * r * e;
-    [b, a, e, c] = [a, y, c, z];
-    d[i] = (y + 0.5 * z) * soft(0, 0.12, u) * (1 - soft(0.6, 1, u));
-  }
-  const top = d.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-6);
-  return d.map((v) => (v / top) * 0.5);
-}
-
 export class Day {
   constructor({ number, second = 0, words }) {
-    Object.assign(this, { number, s: second, words, sits: false, begun: false, turn: [0, 0], turnedAt: -99, clock: 0, spoke: new Set(), rest: null, held: null, cawed: -1, plan: dayAt(number, second) });
+    Object.assign(this, { number, s: second, words, sits: false, begun: false, turn: [0, 0], turnedAt: -99, clock: 0, spoke: new Set(), rest: null, held: null, plan: dayAt(number, second) });
   }
 
   async gathers(gl) {
-    await ahead(gl, [boards, near, ...needleSources]);
+    await ahead(gl, [boards, near, ...needleSources, ...companySources]);
     this.needles = new Needles(gl, [Bench.eye[0], Bench.floor + 1.2, Bench.eye[2]]);
     await this.needles.makes();
   }
@@ -273,8 +290,12 @@ export class Day {
     const { way } = mountain, casts = way.casts_.bind(way);
     way.casts_ = (all, counted) => {
       casts(all, counted);
-      this.needles.pours(all, counted, { much: this.leads ? this.plan.pours : 0, dims: 1, cloudTop: this.cloudTop, mist: this.piece.drawn.crown.mist });
-      if (this.leads) this.glories(all, counted);
+      this.needles.pours(all, counted, { much: this.leads ? (this.dark ? 0.021 : this.plan.pours) : 0, dims: 1, cloudTop: this.cloudTop, mist: this.piece.drawn.crown.mist });
+      if (this.leads) {
+        this.company.draw(all, counted, this.dark);
+        this.company.glows(all, counted);
+        this.glories(all, counted);
+      }
     };
   }
 
@@ -291,6 +312,12 @@ export class Day {
     f.does('hands in the lap, on a seat', 0, Bench.high);
     Object.assign(f, { hat: false, at, yaw: Bench.faces + 0.1, share: 1, build_: look.build });
     this.figure = f;
+    const { way } = this.mountain, { gl } = this;
+    this.company = new Company(gl, { folk, facts: this.piece.town.facts, number: this.number, before: this.company, flier: (kite, all, counted) => way.flies.call({ gl, said: { kites: [kite] }, kites: way.kites, strings: way.strings, kite: way.kite, string: way.string }, all, all.eye, counted) });
+  }
+
+  get figures() {
+    return [this.figure, ...(this.leads ? (this.company.figures ?? []) : [])];
   }
 
   get leads() {
@@ -322,7 +349,8 @@ export class Day {
   }
 
   step(dt, now) {
-    if (this.dark && this.mountain.heaven?.stands) this.dark = false;
+    this.waited = this.dark && this.sits ? (this.waited ?? 0) + dt : 0;
+    if (this.dark && (this.mountain.heaven?.stands || this.waited > LongestDark)) this.dark = false;
     if (this.sits && !this.dark) {
       const was = this.gone;
       this.s += dt;
@@ -339,6 +367,7 @@ export class Day {
     if (this.mountain.heaven) this.leadsThe(this.mountain.heaven);
     if (this.sits) this.speaks(now);
     this.moves(dt, now);
+    this.company.steps(this.number, this.gone, this.sits ? dt : 0);
     this.hears(now);
   }
 
@@ -352,12 +381,12 @@ export class Day {
     heaven.led = this.leads ? () => ({ hour: this.plan.hour, turn: Turn }) : null;
     heaven.clock = this.leads ? () => this.plan.clouds : null;
     clouds.paler = this.leads ? 1.2 * this.silver - 0.3 * soft(22, 48, highOf(this.plan.sun)) : 0;
-    clouds.opens = () => this.leads && this.plan.hole.much > 0;
+    clouds.opens = () => this.leads && (this.dark || this.plan.hole.much > 0);
     clouds.leads = !this.leads ? null : (from) => {
       const { storm, hole, sail } = this.plan, s = at(storm.from, storm.away), h = at(hole.from, hole.away), b = at(sail.from, sail.away), [wx, , wz] = at(hole.from, 1);
       clouds.stormAt = [from[0] + s[0], from[2] + s[2]];
       Object.assign(clouds, { flashesOf: storm.flashes, flashClock: this.number * 400 + this.plan.s, flashMuch: 0.95 });
-      clouds.tells = { blades: this.bladesNow((v) => clouds.turnedBy(Turn, v)), silver: [0.5 * (this.silver ?? 0)], sail: [b[0], b[2], sail.heads + Turn, sail.much], gap: [h[0], h[2], hole.long, hole.wide], gapWay: [wx, wz, hole.much, 0], tower: [s[0] / storm.away, s[2] / storm.away, Math.cos(Math.atan((1.12 * storm.wide) / storm.away) + 0.02), this.gone > 200 ? storm.much * (1 + soft(282, 290, this.gone)) : 0], moonWay: clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir.slice(0, 3) };
+      clouds.tells = { eyeHigh: [from[1], this.gone < 205 ? 1 : 0, 0, 0], heap: [s[0] / storm.away, s[2] / storm.away, Math.cos(Math.atan((2.1 * storm.wide + 1500) / storm.away)), storm.shown], hoops: [soft(0.5, 5, highOf(this.plan.sun))], blades: this.bladesNow((v) => clouds.turnedBy(Turn, v)), silver: [0.5 * (this.silver ?? 0)], sail: [b[0], b[2], sail.heads + Turn, sail.much], gap: [h[0], h[2], hole.long, hole.wide], gapWay: [wx, wz, hole.much, 0], tower: [s[0] / storm.away, s[2] / storm.away, Math.cos(Math.atan((1.12 * storm.wide) / storm.away) + 0.02), this.gone > 200 ? storm.shown * (1 + soft(282, 290, this.gone)) : 0], moonWay: clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir.slice(0, 3) };
       return { _StormAfar: [from[0] + s[0], from[2] + s[2], storm.wide, storm.much, ...Array(12).fill(0)] };
     };
     if (!this.leads) Object.assign(clouds, { stormAt: null, flashesOf: null, flashClock: null, flashMuch: null, tells: null });
@@ -420,15 +449,9 @@ export class Day {
   }
 
   hears() {
-    const ears = window.townSound?.ears, { context } = window.townSound ?? {}, k = Math.floor(this.gone / 9);
+    const ears = window.townSound?.ears, { context } = window.townSound ?? {};
     if (!ears || context.state !== 'running') return;
     ears.all.gain.setTargetAtTime(ears.hushed ? 0 : 1 - 0.72 * (this.leads ? this.plan.white : 0), context.currentTime, 0.4);
-    const light = highOf(this.plan.sun) > 2 && this.plan.white < 0.1 && this.sits;
-    if (!light || k === this.cawed) return;
-    this.cawed = k;
-    if (own(this.number * 97 + k, 50) > 0.42) return;
-    const from = own(this.number * 97 + k, 51) * 6.28, many = 1 + Math.floor(own(this.number * 97 + k, 52) * 3), at = [Bench.eye[0] + Math.sin(from) * 40, this.floor + 14 * own(k, 53) - 6, Bench.eye[2] + Math.cos(from) * 40];
-    for (let i = 0; i < many; i++) setTimeout(() => this.plays(caw(Rate, k * 7 + 1), at, 0.05 + 0.07 * own(k, 54), Rate), i * 620);
   }
 
   get cloudTop() {
@@ -456,13 +479,13 @@ export class Day {
   }
 
   glories(all, counted) {
-    if (this.plan.glory <= 0 && this.plan.white <= 0) return;
+    if (!this.dark && this.plan.glory <= 0 && this.plan.white <= 0 && this.plan.gold <= 0) return;
     const { gl } = this;
     gl.useProgram(this.near.p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    told(gl, this.near, { ...all, glory: this.plan.glory, white: this.plan.white, passes: this.plan.s });
+    told(gl, this.near, { ...all, glory: this.plan.glory, white: this.plan.white, gold: this.plan.gold, passes: this.plan.s });
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.plan.white > 0) {

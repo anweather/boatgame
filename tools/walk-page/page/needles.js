@@ -94,7 +94,7 @@ const rough = ([x, y, z], much) => {
   return [x + much * (4.6 * wide + 2.1 * small), y + much * 3.4 * noise(x / 23, y / 23, z / 23, 206), z + much * (4.6 * noise(x / 41 + 7, y / 97, z / 41, 202) + 2.1 * more) + much * 1.6 * ledge];
 };
 
-export const Foot = 1890, Strolls = 170, Bearings = [175, 325], fineFor = (far, seen) => Math.max(13, far / 48) * (seen ? 1 : 1.9);
+export const Foot = 1890, Strolls = 170, Bearings = [175, 325], fineFor = (far, seen) => Math.max(15, far / 45) * (seen ? 1 : 1.9);
 
 export function madeOf(blades, foot, small, eye = null) {
   const out = [], tri = (a, b, c) => {
@@ -140,21 +140,21 @@ float noise3_(vec3 p) {
   return mix(noise(p.xy + z * 17.3), noise(p.xy + (z + 1.0) * 17.3), f * f * (3.0 - 2.0 * f));
 }
 void main() {
-  vec3 n = normalize(normal);
+  vec3 n = normalize(normal), body = n;
   float far = length(at - eye), broad = noise3_(at * 0.017), mid = noise3_(at * vec3(0.071, 0.032, 0.071) + 4.0), small_ = noise3_(at * vec3(0.23, 0.13, 0.23) + 11.0), fine = noise3_(at * vec3(0.7, 0.4, 0.7) + 23.0), close = smoothstep(1500.0, 300.0, far);
   vec2 side = n.xz * n.xz + 1e-4;
   side /= side.x + side.y;
-  float streak = side.x * noise(vec2(at.z * 0.16 + 2.0 * mid, at.y * 0.012 + broad * 2.0)) + side.y * noise(vec2(at.x * 0.16 + 2.0 * mid, at.y * 0.012 + broad * 2.0)), steep = 1.0 - clamp((n.y - 0.3) / 0.4, 0.0, 1.0), bed = noise(vec2(at.y * 0.11 + 2.6 * broad + 0.8 * mid, 0.5));
+  float streak = side.x * noise(vec2(at.z * 0.13 + 0.5 * mid, at.y * 0.008 + broad)) + side.y * noise(vec2(at.x * 0.13 + 0.5 * mid, at.y * 0.008 + broad)), steep = 1.0 - clamp((n.y - 0.3) / 0.4, 0.0, 1.0), bed = noise(vec2(at.y * 0.11 + 2.6 * broad + 0.8 * mid, 0.5));
   vec3 c = mix(vec3(0.215, 0.212, 0.205), vec3(0.33, 0.255, 0.165), smoothstep(0.34, 0.68, broad * 0.6 + mid * 0.4 + 0.12 * (bed - 0.5)));
   c = mix(c, vec3(0.42, 0.385, 0.325), 0.5 * smoothstep(0.55, 0.85, small_ * 0.5 + bed * 0.5) + 0.2 * (1.0 - steep));
   c = mix(c, vec3(0.075, 0.073, 0.072), steep * 0.6 * smoothstep(0.56, 0.78, streak));
   c *= 0.78 + 0.3 * small_ + 0.3 * mix(0.5, fine, close);
-  float crack = smoothstep(0.05, 0.0, abs(noise(vec2(dot(at.xz, vec2(0.12, 0.09)) + 1.4 * mid, at.y * 0.02)) - 0.5)) * steep * smoothstep(0.4, 0.6, broad + 0.25 * small_);
-  c *= 1.0 - 0.5 * crack;
-  n = normalize(n + 0.55 * (vec3(noise3_(at * 0.19 + 31.0), 0.5, noise3_(at * 0.19 + 47.0)) - 0.5) + 0.3 * close * (vec3(fine, small_, noise3_(at * 0.6 + 5.0)) - 0.5));
+  float split = side.x * noise(vec2(at.z * 0.34 + 0.8 * small_, at.y * 0.006)) + side.y * noise(vec2(at.x * 0.34 + 0.8 * small_, at.y * 0.006)), crack = smoothstep(0.24, 0.1, split) * steep, ledge = smoothstep(0.62, 0.82, noise(vec2(at.y * 0.055 + 1.2 * broad, 3.5))) * steep;
+  c *= (1.0 - 0.45 * crack) * (1.0 - 0.22 * ledge);
+  n = normalize(n + 0.55 * (vec3(small_, 0.5, mid) - 0.5) + 0.3 * close * (vec3(fine, small_, 1.0 - fine) - 0.5));
   float low_ = clamp((at.y - cloudTop) / 260.0, 0.0, 1.0);
   vec3 up = skyLight(vec3(0.0, 1.0, 0.0));
-  vec3 lit = sunLight * clamp(dot(n, sunWay), 0.0, 1.0) * dims + skyLight(n) * mix(0.62, 0.95, low_) + up * 0.3 * (1.0 - low_) * clamp(0.6 - n.y, 0.0, 1.0);
+  vec3 lit = sunLight * clamp(dot(n, sunWay), 0.0, 1.0) * smoothstep(-0.06, 0.22, dot(body, sunWay)) * dims + skyLight(n) * mix(0.62, 0.95, low_) + up * 0.3 * (1.0 - low_) * clamp(0.6 - n.y, 0.0, 1.0);
   c *= lit;
   float rim = pow(1.0 - clamp(abs(dot(n, normalize(eye - at))), 0.0, 1.0), 4.0) * pow(max(dot(normalize(at - eye), sunWay), 0.0), 6.0);
   c += sunLight * rim * 0.14 * dims;
@@ -196,10 +196,10 @@ float thick(vec3 p, bool fine) {
   float d = first ? one.x : two.x, e = d < 0.0 ? d / 210.0 : d / 150.0, up = p.y - cloudTop;
   vec2 way = first ? vec2(0.12, -1.0) : vec2(1.0, -0.12);
   vec3 q = vec3(h.x - way.x * moved, p.y + 0.35 * d, h.y - way.y * moved);
-  float lump = texture(mist, q / vec3(330.0, 260.0, 330.0)).r, small = fine ? texture(mist, q / 104.0 + vec3(0.0, moved * 0.0007, 0.3)).g : 0.5, tiny = fine ? texture(mist, q / 37.0 + 0.4).g : 0.5;
+  float lump = texture(mist, q / vec3(330.0, 260.0, 330.0)).r, small = fine ? texture(mist, q / 104.0 + vec3(0.0, moved * 0.0007, 0.3)).g : 0.5;
   float runs = 0.62 + 0.38 * sin(one.y * 9.0 + 1.3 + 0.004 * moved) * sin(two.y * 7.0 + 0.6);
   float top = 215.0 * exp(-e * e) * runs * (0.55 + 0.45 * much) - 24.0;
-  float high = top + (lump - 0.5) * 210.0 * (0.35 + 0.65 * exp(-0.5 * e * e)) + (small - 0.5) * 74.0 + (tiny - 0.5) * 26.0;
+  float high = top + (lump - 0.5) * 210.0 * (0.35 + 0.65 * exp(-0.5 * e * e)) + (small - 0.5) * 84.0;
   vec3 in_ = min(p - Lo, Hi - p);
   float held = smoothstep(0.0, 120.0, min(in_.x, in_.z)) * smoothstep(0.0, 60.0, Hi.y - p.y) * smoothstep(-65.0, 5.0, up);
   return smoothstep(0.0, 46.0, high - up) * held * much;
@@ -211,14 +211,14 @@ void main() {
   float met = textureLod(behind, uv, 0.0).r;
   if (met < 0.9999999) to = min(to, depths.y / (depths.x - (met * 2.0 - 1.0)) / max(dot(d, normalize(vec3(seen[0].w, seen[1].w, seen[2].w))), 0.05));
   if (to <= from) discard;
-  float each = min((to - from) / 44.0, 24.0), late = each * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), t = from + late, left = 1.0, first = 0.0, toward = dot(d, sunWay), phase = min(1.45, 0.123 / pow(1.36 - 1.2 * toward, 1.5) + 0.65) + 0.7 * pow(max(toward, 0.0), 9.0);
+  float each = min((to - from) / 30.0, 36.0), late = each * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), t = from + late, left = 1.0, first = 0.0, toward = dot(d, sunWay), phase = min(1.45, 0.123 / pow(1.36 - 1.2 * toward, 1.5) + 0.65) + 0.7 * pow(max(toward, 0.0), 9.0);
   vec3 sum = vec3(0.0), lift = skyLight(vec3(0.0, 1.0, 0.0)), low_ = skyLight(vec3(0.0, -1.0, 0.0));
-  for (int i = 0; i < 48; i++) {
+  for (int i = 0; i < 32; i++) {
     if (t > to || left < 0.02) break;
     vec3 p = eye + d * t;
     float dense = thick(p, true);
     if (dense > 0.004) {
-      float block = thick(p + sunWay * 26.0, false) * 0.7 + thick(p + sunWay * 75.0, false) * 1.1, deep = clamp(0.35 + (p.y - cloudTop) / 190.0, 0.12, 1.0), held = 1.0 - exp(-dense * each * 0.03);
+      float block = thick(p + sunWay * 52.0, false) * 1.7, deep = clamp(0.35 + (p.y - cloudTop) / 190.0, 0.12, 1.0), held = 1.0 - exp(-dense * each * 0.03);
       vec3 c = sunLight * dims * exp(-1.25 * block) * phase * 0.72 + mix(low_ * 0.75, lift, deep) * 0.8;
       first += t * held * left;
       sum += c * held * left;
@@ -228,7 +228,9 @@ void main() {
   }
   float cover = 1.0 - left;
   if (cover < 0.012) discard;
-  sum = mix(sum, dot(sum, vec3(0.3, 0.5, 0.2)) * mix(vec3(0.86, 0.96, 1.2), vec3(1.12, 1.0, 0.84), smoothstep(0.0, 0.12, sunWay.y) * smoothstep(0.02, 0.3, sunLight.r)), 0.62);
+  vec3 hue = skyMean + sunLight * 0.55;
+  hue /= max(dot(hue, vec3(0.3, 0.5, 0.2)), 1e-4);
+  sum = mix(sum, dot(sum, vec3(0.3, 0.5, 0.2)) * mix(vec3(1.02, 1.0, 0.96), hue, 0.45), 0.7) * mix(0.62, 0.95, smoothstep(0.1, 0.9, sunLight.r));
   vec4 clip = seen * vec4(eye + d * (first / cover * 0.9), 1.0);
   gl_FragDepth = clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0);
   colour = vec4(toned(hazed(sum / cover, eye + d * from)).rgb * cover, cover);
@@ -331,7 +333,7 @@ export class Needles {
   pours(all, counted, more) {
     const { gl } = this, { width, height } = gl.canvas;
     if (!(more.much > 0.02) || !within(all.seen, lo_.map(Number), hi_.map(Number))) return;
-    const { wide, deep, pictures, frames } = this.apart(Math.round(width * 0.42), Math.round(height * 0.42)), m = all.seen, w = Math.hypot(m[3], m[7], m[11]);
+    const { wide, deep, pictures, frames } = this.apart(Math.round(width * 0.34), Math.round(height * 0.34)), m = all.seen, w = Math.hypot(m[3], m[7], m[11]);
     gl.viewport(0, 0, wide, deep);
     gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frames[0]);

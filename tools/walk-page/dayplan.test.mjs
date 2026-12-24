@@ -4,8 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { dayAt, foldedAt, gazeAt, highOf, hourAtSecond, Long, looksAt, saidOn, sunAt } from './page/dayplan.js';
-import { caw, parting, withSail } from './page/day.js';
+import { companyAt, dayAt, foldedAt, gazeAt, highOf, hourAtSecond, Long, looksAt, saidOn, sunAt } from './page/dayplan.js';
+import { parting, withSail } from './page/day.js';
 import { Layer } from './page/cloudlayer.js';
 import { Clouds } from './page/clouds.js';
 
@@ -90,10 +90,35 @@ test('the sail and the hole are laid into the clouds\' own layer, and the plain 
   assert.ok(parting(Layer).includes('c = parted(c, d);'));
 });
 
-test('a crow is a short rough call that ends in silence', () => {
-  const d = caw(24000, 3), loud = (a, b) => Math.sqrt(d.slice(a, b).reduce((n, v) => n + v * v, 0) / (b - a));
-  assert.ok(d.every((v) => Number.isFinite(v) && Math.abs(v) <= 0.5001));
-  assert.ok(loud(2000, 5000) > 0.03 && loud(d.length - 200, d.length) < 0.01);
+test('people pass and never stand before the view', () => {
+  const eye = [239.1, 97.24, 350], turned = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  for (const day of Days) {
+    const seen = { herd: 0, two: 0, kite: 0, lamplighter: 0 };
+    for (const s of seconds()) {
+      const now = companyAt(day, s);
+      for (const k of Object.keys(seen)) seen[k] += (k === 'two' ? now.two.length === 2 : k === 'kite' ? now.kite.much > 0.9 : now[k]) ? 0.5 : 0;
+      for (const p of [...(now.herd ? [now.herd.boy, ...now.herd.goats] : []), ...now.two, ...(now.lamplighter ? [now.lamplighter] : [])]) {
+        assert.ok(p.at.every(Number.isFinite));
+        const x = p.at[0] - eye[0], z = p.at[2] - eye[2], off = turned(Math.atan2(x, z), gazeAt(s)[0]);
+        assert.ok(Math.hypot(x, z) > 20 || off > 0.4, `day ${day}, ${s} s: ${Math.hypot(x, z)} m off, ${off} aside`);
+      }
+    }
+    for (const [k, v] of Object.entries(seen)) assert.ok(v > 20, `day ${day}: ${k} for ${v} s`);
+    assert.ok(companyAt(day, 262).two.every((p) => p.sits));
+  }
+});
+
+test('nobody jumps from one frame to the next', () => {
+  for (const day of Days.slice(0, 8)) for (const s of seconds(1 / 30).slice(1)) {
+    const a = companyAt(day, s - 1 / 30), b = companyAt(day, s);
+    for (const [p, q] of [...(a.herd && b.herd ? [[a.herd.boy, b.herd.boy]] : []), ...(a.two.length && b.two.length ? a.two.map((p, k) => [p, b.two[k]]) : [])]) assert.ok(Math.hypot(...p.at.map((v, k) => v - q.at[k])) < 0.2, `day ${day}, ${s}`);
+  }
+});
+
+test('the day is heard by what stands in its list: no chime, ping, tinkle or sparkle, and quiet at night', () => {
+  const heard = JSON.parse(readFileSync(join(here, '../above-page/heard/day.json'), 'utf8')), at = (s) => dayAt(12, s).airs;
+  assert.ok(heard.sounds.every((s) => !/bell|chime|ping|tinkl|sparkl/i.test(`${s.name} ${s.clip}`)));
+  assert.ok(at(325) < 0.2 && at(180) === 1);
 });
 
 test('the moon keeps its size between two hours of the sky\'s own book', () => {

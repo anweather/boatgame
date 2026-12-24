@@ -1,0 +1,19 @@
+{
+ "clips": {
+  "adze": {"from": "sound-cap-landing"},
+  "chough": {"file": "chough.mp3", "takes": [[0.025, 0.42], [1.425, 0.33], [2.825, 0.91], [4.225, 0.38], [5.625, 0.7], [7.025, 0.88]]}
+ },
+ "changes": {
+  "the nets in the wind": {"level": 0.42, "hours": [[4.4, 0.1], [7, 0.45], [10, 1], [16.5, 0.9], [18.2, 0.3], [20.5, 0.08]]},
+  "a big kite's line": {"level": 0.5}
+ },
+ "sounds": [
+  {"name": "choughs round the needles", "clip": "chough", "at": [[205, 112, 318], [196, 90, 360], [262, 88, 300], [214, 126, 372]], "every": 7, "loose": 0.95, "near": 12, "far": 170, "steep": 0.9, "level": 0.6, "hours": [[5.5, 0], [6, 1], [9, 0.8], [15, 0.6], [17.9, 0.9], [18.4, 0]], "pitch": [0.92, 1.06]},
+  {"name": "the loom, a long way down", "clip": "loom", "at": [[262, 57, 278]], "every": 11, "loose": 0.3, "near": 34, "far": 240, "level": 0.62, "hours": [[6.9, 0], [7.2, 0.8], [11, 1], [17, 0.8], [18, 0.5], [18.3, 0]]},
+  {"name": "a hammer far below", "clip": "adze", "at": [[258, 57, 272]], "every": 0.66, "loose": 0.16, "bout": [5, 14], "near": 26, "far": 260, "level": 0.72, "hours": [[7.4, 0], [7.9, 1], [11, 0.8], [12.2, 0], [13.2, 0], [13.8, 1], [17, 0.9], [17.6, 0]], "pitch": [0.9, 1.02]},
+  {"name": "the goats go up the street", "clip": "hooves", "at": [[255, 60, 289], [247, 60, 296]], "every": 1.5, "loose": 0.7, "near": 24, "far": 200, "level": 0.6, "hours": [[6.38, 0], [6.5, 1], [6.86, 1], [6.95, 0]]},
+  {"name": "the boy calls them", "clip": "children", "at": [[253, 61.5, 290]], "every": 8, "loose": 0.6, "near": 20, "far": 190, "level": 0.42, "hours": [[6.45, 0], [6.55, 1], [6.85, 1], [6.92, 0]]},
+  {"name": "voices in the street of an evening", "clip": "voices", "at": [[252, 61, 291], [243, 61, 295], [258, 58, 280]], "every": 5, "loose": 0.9, "near": 18, "far": 170, "level": 0.5, "hours": [[17.6, 0], [18.2, 1], [19, 0.7], [20.6, 0]]},
+  {"name": "the cloud, at night", "clip": "lee", "place": "round", "level": 0.05, "hours": [[4.4, 1], [5.4, 0.4], [6.2, 0], [19, 0], [21.5, 1]]}
+ ]
+}

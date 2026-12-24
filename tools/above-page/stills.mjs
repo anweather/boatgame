@@ -29,6 +29,7 @@ for (const one of seconds) {
       step.call(this, 0, now);
       if (tried) new Function('plan', 'day', 'w', tried)(this.plan, this, w);
       this.moves(0.5, now);
+      this.company?.steps(this.number, this.gone, 0.5);
     };
     day.s = Number(second);
     day.turn = [0, 0];
