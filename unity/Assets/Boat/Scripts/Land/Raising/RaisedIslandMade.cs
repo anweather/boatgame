@@ -23,6 +23,7 @@ public sealed partial class RaisedIsland
     public Task making, baking;
     public double makingFrom, makingTo, raisingFrom;
     public readonly List<(string step, double seconds)> madeSteps = new();
+    public int raisedSteps;
 
     readonly Dictionary<System.Type, object> state = new();
 

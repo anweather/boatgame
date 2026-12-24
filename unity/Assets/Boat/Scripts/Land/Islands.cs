@@ -118,10 +118,11 @@ public partial class Islands : MonoBehaviour
 
     void ShowNearOrFar()
     {
+        float high = EyeHigh();
         foreach (var b in built.Values)
         {
             if (b.root == null || b.parts == null) continue;
-            bool show = ShouldShow(b);
+            bool show = ShouldShow(b, high);
             if (show == b.shown) continue;
             b.shown = show;
             foreach (var part in b.parts)
@@ -129,10 +130,16 @@ public partial class Islands : MonoBehaviour
         }
     }
 
-    bool ShouldShow(RaisedIsland b)
+    public static float EyeHigh()
+    {
+        var cam = Application.isPlaying && StartPlace.Eye != null ? null : Camera.main;
+        return cam != null ? cam.transform.position.y : 0f;
+    }
+
+    bool ShouldShow(RaisedIsland b, float eyeHigh)
     {
         if (eyes.Count == 0) return b.shown;
-        float away = (b.plan.centre - eyes[0]).magnitude;
+        float away = Reach.Away(b.plan.centre, eyes[0], eyeHigh);
         foreach (var s in RaisingStep.ByRaise)
             if (s.HidesNear(b, away)) return false;
         return true;
@@ -162,6 +169,18 @@ public partial class Islands : MonoBehaviour
         return b != null && b.root != null && b.solid && b.collider != null;
     }
 
+    public bool CannotBeMadeAt(Vector2 xz) => Under(xz)?.making is { IsFaulted: true };
+
+    public (int done, int all) Work
+    {
+        get
+        {
+            int done = 0;
+            foreach (var b in built.Values) done += b.WorkDone;
+            return (done, built.Count * RaisedIsland.WorkInAll);
+        }
+    }
+
     public IslandPlan PlanAt(Vector2 xz) => Under(xz)?.plan;
 
     public bool IsGround(Collider c)
@@ -186,7 +205,7 @@ public partial class Islands : MonoBehaviour
         {
             if (outlineNear) return false;
             foreach (var b in built.Values)
-                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && (Unlaid != null && Unlaid(b.plan) || UnlaidIsle != null && UnlaidIsle(b.plan))) return false;
+                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b, EyeHigh()) || b.shown && (Unlaid != null && Unlaid(b.plan) || UnlaidIsle != null && UnlaidIsle(b.plan))) return false;
             foreach (var b in built.Values)
                 foreach (var s in RaisingStep.ByRaise)
                     if (s.Busy(b)) return false;
@@ -358,6 +377,7 @@ public partial class Islands : MonoBehaviour
                 if (!more) break;
                 yield return null;
             }
+            b.raisedSteps++;
         }
         b.raising = null;
     }
@@ -433,6 +453,7 @@ public partial class Islands : MonoBehaviour
         {
             using var cost = Cost.Of(s.Colliding);
             foreach (var _ in s.CollideInParts(b)) { }
+            b.collided++;
         }
         b.solid = true;
         Debug.Log(RaisedSaid(b));

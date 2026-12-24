@@ -14,10 +14,16 @@ Shader "Boat/Waterline"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "Underwater.hlsl"
+
+            float _SeaLevel, _SeaUnder;
+            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+            #include "UnderClear.hlsl"
+            #include "UnderLine.hlsl"
 
             float4 _Waterline;
             float4 _WaterlineLook;
@@ -55,6 +61,7 @@ Shader "Boat/Waterline"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                [branch] if (_UnderClear.x > 0.0) return UnderSheet(i.world, i.uv, GetNormalizedScreenSpaceUV(i.positionCS));
                 float3 dir = normalize(i.world - _WorldSpaceCameraPos);
                 float below = WaterAt(i.world) - i.world.y;
                 float px = max(fwidth(below), 1e-5);

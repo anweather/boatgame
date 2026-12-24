@@ -15,7 +15,7 @@ public class NearIslePlaceTests
 
     static (float clear, string by, float lane, string moved) Look(int seed)
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld();
         var at = IslandPlan.NearIsleCentre;
         float nearest = float.MaxValue;
         string by = "", moved = "";
@@ -33,7 +33,7 @@ public class NearIslePlaceTests
             {
                 if (i == 0 && j == 0) continue;
                 var p = IslandPlan.OfSquare(seed, i, j);
-                if (p == null || IslandPlan.Crowds(world.ForestCentre(seed), p) || IslandPlan.CrowdsValley(p)) continue;
+                if (p == null || IslandPlan.Crowds(world.ForestCentre(seed), p) || IslandPlan.CrowdsValley(p) || IslandPlan.CrowdsEveningDoor(p)) continue;
                 Keep(p.centre, p.half, $"the plan's square {i},{j}");
                 if (world.For(seed, i, j) == null) moved += $" the plan's square {i},{j} dropped;";
             }

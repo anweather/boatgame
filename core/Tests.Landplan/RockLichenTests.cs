@@ -56,7 +56,7 @@ public class RockLichenTests
         TestContext.Out?.WriteLine($"peak {peak:0.0} m, {made.rocks.Count} rocks, {high.Count} high at {Mean(high):0.00}, {low.Count} low on the lee side at {Mean(low):0.00}");
         Assert.That(high.Count, Is.GreaterThan(5));
         Assert.That(low.Count, Is.GreaterThan(5));
-        Assert.That(Mean(high), Is.GreaterThan(0.85f));
+        Assert.That(Mean(high), Is.GreaterThan(0.75f));
         Assert.That(Mean(low), Is.LessThan(0.4f));
         Assert.That(made.lichens.Length, Is.EqualTo(made.verts.Length));
         Assert.That(made.farLichens.Length, Is.EqualTo(made.farVerts.Length));

@@ -1,0 +1,32 @@
+01-dawn-0600 --hour 6.0 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+02-dawn-0630 --hour 6.5 --yaw sun+180 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+03-0900-raft --hour 9 --yaw 81 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+04-noon --hour 12 --yaw 190 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+05-noon-ship --hour 12 --yaw 81 --eye 6 --pitch -4 --weather humidity=0.44,wind=2.8
+06-noon-damp --hour 12 --yaw 190 --eye 6 --pitch -2 --weather humidity=0.62,wind=2
+07-noon-overcast --hour 12 --yaw 81 --eye 2.2 --pitch 0 --weather humidity=0.8,overcast=0.8,mid=0.6,wind=2
+08-noon-hill --hour 12 --yaw 81 --eye 62 --pitch -3 --weather humidity=0.44,wind=2.8
+09-1530-fair --hour 15.5 --yaw 250 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+10-1530-front --hour 15.5 --yaw 35 --eye 6 --pitch 2 --weather humidity=0.8,overcast=0.6,rainSheet=0.5,wind=3
+11-1530-storm-25 --hour 15.5 --yaw 35 --eye 6 --pitch 2 --weather humidity=0.3,storm=25@35:0.8,wind=2.8
+12-1530-storm-hill --hour 15.5 --yaw 0 --eye 62 --pitch -3 --weather humidity=0.3,storm=12@0:0.8,wind=4
+13-1700 --hour 17 --yaw sun --eye 2.2 --pitch 2 --weather humidity=0.44,wind=1.6
+14-1715 --hour 17.25 --yaw sun+60 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+15-1730-away --hour 17.5 --yaw sun+180 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+16-1745 --hour 17.75 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+17-1800 --hour 18 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+18-1815 --hour 18.25 --yaw sun+20 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+19-1830 --hour 18.5 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+20-1845 --hour 18.75 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+21-1900 --hour 19 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6
+22-1745-damp --hour 17.75 --yaw sun --eye 6 --pitch -2 --weather humidity=0.62,wind=2
+23-1745-overcast --hour 17.75 --yaw sun --eye 2.2 --pitch 0 --weather humidity=0.8,overcast=0.8,mid=0.6,wind=2
+24-1745-hill --hour 17.75 --yaw sun --eye 62 --pitch -2 --weather humidity=0.44,wind=2.8
+25-moon --hour 0 --yaw moon --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6 --month 0
+26-moon-away --hour 0 --yaw moon+180 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6 --month 0
+27-no-moon --hour 0 --yaw 81 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=1.6 --month 0.5
+28-calm-noon --hour 12 --yaw 190 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=0.4
+29-calm-1730 --hour 17.5 --yaw sun+40 --eye 2.2 --pitch 0 --weather humidity=0.44,wind=0.4
+30-wind4-noon --hour 12 --yaw 81 --eye 6 --pitch -4 --weather humidity=0.44,wind=4
+31-wind4-1730 --hour 17.5 --yaw sun+180 --eye 6 --pitch -4 --weather humidity=0.44,wind=4
+32-gale-noon --hour 12 --yaw 81 --eye 6 --pitch -6 --weather humidity=0.7,overcast=0.7,wind=5

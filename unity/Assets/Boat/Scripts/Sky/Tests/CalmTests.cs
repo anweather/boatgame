@@ -115,7 +115,7 @@ public class CalmTests
         foreach (var c in calms)
         {
             if (double.IsNaN(c.goes)) continue;
-            Assert.That(c.goes - c.comes, Is.InRange(Calm.LeastOfMost * pace[Calm.CalmMost] * 60.0, pace[Calm.CalmMost] * 60.0 + 30.0), $"the calm from {c.comes:0} s");
+            Assert.That(c.goes - c.comes, Is.InRange(pace[Calm.CalmLeast] * 60.0, pace[Calm.CalmMost] * 60.0 + 30.0), $"the calm from {c.comes:0} s");
         }
         var answer = WeatherTables.Calms(Seed, "village", at, 0.0, 30.0, false, pace, "the default pace", Sky.DefaultLatitude).Split('|');
         Assert.That(float.Parse(answer[21], System.Globalization.CultureInfo.InvariantCulture), Is.GreaterThanOrEqualTo(6f), "the narrowest across");

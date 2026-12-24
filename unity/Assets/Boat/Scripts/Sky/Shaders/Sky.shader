@@ -31,6 +31,7 @@ Shader "Boat/Sky"
             #pragma fragment Frag
             #pragma target 3.5
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_KEPT SKY_KEPT_RAYS
 
             #include "SkyCommon.hlsl"
             #include "StarField.hlsl"
@@ -38,11 +39,10 @@ Shader "Boat/Sky"
 
             TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
             TEXTURE2D(_CloudRaysTex); SAMPLER(sampler_CloudRaysTex);
-            float _CloudsFromPass;
 
             float RaysAgainstAround(float3 d, float rays)
             {
-                if (rays >= 0.999) return 1.0;
+                if (!RaysInIt || rays >= 0.999) return 1.0;
                 float3 across = normalize(cross(d, float3(0.0, 1.0, 0.0)) + float3(1e-5, 0.0, 0.0));
                 float3 along = cross(across, d);
                 float sum = 0.0;
@@ -163,17 +163,18 @@ Shader "Boat/Sky"
                 float3 d = normalize(i.direction);
                 SkyPixelSpread = length(fwidth(d));
                 half3 haze = HazeToward(d);
-                [branch] if (_MoonSilver > 0.0 && _CloudsFromPass < 0.5) haze = lerp(haze, (half3)(_HorizonColor * (dot(haze, Lum) / max(dot(_HorizonColor, Lum), 1e-6))), (half)_MoonSilver);
+                [branch] if (_MoonSilver > 0.0 && !CloudsFromPass) haze = lerp(haze, (half3)(_HorizonColor * (dot(haze, Lum) / max(dot(_HorizonColor, Lum), 1e-6))), (half)_MoonSilver);
                 if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
-                [branch] if (_FogDrifts * _FogLook.x > 0.0) haze = (half3)(haze * FogLit(d, sun) / FogLit(normalize(float3(d.x, 0.0, d.z)), sun));
+                [branch] if (_FogDrifts * _FogLook.x > 0.0) haze = (half3)(haze * lerp(1.0, FogLit(d, sun) / FogLit(normalize(float3(d.x, 0.0, d.z)), sun),
+                    smoothstep(FogOneWithTheLine, FogItsOwnFrom, d.y)));
                 SkyAir a = SkyAirAt(d, sun, _SunDisc);
                 float4 c;
                 float bands = 1.0;
-                bool inside;
-                float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
-                [branch] if (_CloudsFromPass > 0.5 && inside)
+                [branch] if (CloudsFromPass)
                 {
+                    bool inside;
+                    float2 uv = saturate(ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
                     Silver = _MoonSilver;
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
                     bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
@@ -182,9 +183,11 @@ Shader "Boat/Sky"
                 else
                 {
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
-                    c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, a.air);
+                    c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, a.air, a.deck, a.breaks);
                 }
-                return half4(SkySeen(a, d, sun, Night(d, a.air, 1.0, c.a), c, bands, haze, RainCurtains(d)), 1.0);
+                half3 seen = SkySeen(a, d, sun, Night(d, a.air, 1.0, c.a), c, bands, haze, RainCurtains(d));
+                [branch] if (_FogDrifts * _AirAloft.x > 0.0) seen = lerp(haze, seen, SkyThroughFog(d.y));
+                return half4(seen, 1.0);
             }
             ENDHLSL
         }

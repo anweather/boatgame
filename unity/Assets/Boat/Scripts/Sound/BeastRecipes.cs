@@ -1,89 +1,93 @@
 using UnityEngine;
 
-// The voices of the animals people keep (#99) as plain sums: the cock's four notes, the last one long and falling; the hen's talk, short clucks and now and then one drawn out; her squawk; an old dog's one hoarse bark; and his claws on planks. Each voice is a buzz of harmonics through the hollows of a throat, so it is somebody and not a whistle.
+// The island of dinosaurs' sounds from numbers (K44, #1634), asked for by name (DinosaurVoices): a long-neck's foot (a thud that starts at a knee's height and sinks under hearing, and what it crushes), its call (a throat as long as a street: pulses at forty a second with two hollows of the throat in them, rising and falling once, and the island's answer behind it), the calf's (the same, an octave and a half up and unsure), leaves stripped off a bough, the chew, the fall of its whole weight lying down; the pack's click (a hollow bill shut three times) and its rush (feet, and breath let out).
 public static class BeastRecipes
 {
-    static float Buzz(float turns, float hz, float low, float wide, float high, float wideHigh)
+    const float Tau = Mathf.PI * 2f;
+
+    static float S(float from, float to, float x)
     {
-        float sum = 0f, all = 0f;
-        for (int h = 1; h <= 14; h++)
+        float t = Mathf.Clamp01((x - from) / (to - from));
+        return t * t * (3f - 2f * t);
+    }
+
+    static float Thud(float t, float hz, float drop, float seconds) => t < 0f ? 0f : Mathf.Sin(Tau * (hz * t + drop * 0.05f * (1f - Mathf.Exp(-t / 0.05f)))) * Mathf.Exp(-t / seconds) * Mathf.Clamp01(t * 300f);
+
+    static float Throat(float t, float seconds, float low, float rise, float hollowA, float hollowB, float unsure)
+    {
+        if (t < 0f || t > seconds) return 0f;
+        float u = t / seconds, bend = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f));
+        float turns = low * t + rise * seconds * (0.5f - 0.5f * Mathf.Cos(Mathf.PI * u)) * 0.64f + unsure * Mathf.Sin(t * 17f) * 0.35f, sum = 0f, hz = low + rise * bend;
+        for (int k = 1; k <= 14; k++)
         {
-            float f = h * hz;
-            if (f > 9000f) break;
-            float a = (f - low) / wide, b = (f - high) / wideHigh, loud = (Mathf.Exp(-a * a) + 0.55f * Mathf.Exp(-b * b) + 0.06f) / Mathf.Sqrt(h);
-            sum += loud * Mathf.Sin(2f * Mathf.PI * Mathf.Repeat(turns * h, 1f));
-            all += loud;
+            float at = hz * k, a = (at - hollowA) / (hollowA * 0.32f), b = (at - hollowB) / (hollowB * 0.24f);
+            float loud = 0.16f / k + 0.75f / (1f + a * a) + 0.42f / (1f + b * b);
+            sum += loud * Mathf.Sin(Tau * turns * k + k * k * 0.7f) / Mathf.Sqrt(k);
         }
-        return sum / Mathf.Max(all, 0.2f);
+        return sum * S(0f, 0.16f, u) * (1f - S(0.62f, 1f, u)) * (1f + 0.18f * Mathf.Sin(Tau * 9.5f * t));
     }
 
-    static float Swell(float t, float seconds, float up, float down) => t <= 0f || t >= seconds ? 0f : Mathf.Clamp01(t / up) * Mathf.Clamp01((seconds - t) / down);
-
-    static float Turn(float t, float from, float to, float seconds) => from * t + (to - from) * t * t / (2f * seconds);
-
-    static readonly (float at, float seconds, float from, float to, float loud)[] crow = { (0.02f, 0.2f, 430f, 560f, 0.6f), (0.27f, 0.13f, 610f, 640f, 0.75f), (0.44f, 0.34f, 640f, 860f, 0.95f), (0.83f, 1.25f, 880f, 520f, 1f) };
-
-    public static float Crow(ref Maker m)
+    public static readonly (string group, SoundRecipe recipe)[] All =
     {
-        float sum = 0f, breath = m.White();
-        foreach (var n in crow)
+        ("Beast", new SoundRecipe("Long-neck: step", 1.9f, 1634u, (ref Maker m) =>
         {
-            float t = m.t - n.at;
-            if (t <= 0f || t >= n.seconds) continue;
-            float hz = n.from + (n.to - n.from) * t / n.seconds, rough = 1f - 0.3f * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 47f * t)) * Mathf.Clamp01(t * 3f);
-            sum += n.loud * Swell(t, n.seconds, 0.03f, n.seconds > 1f ? 0.5f : 0.05f) * (rough * Buzz(Turn(t, n.from, n.to, n.seconds) + 0.012f * Mathf.Sin(2f * Mathf.PI * 6f * t), hz, 1500f, 700f, 3100f, 900f) + 0.05f * breath);
-        }
-        return 0.95f * sum;
-    }
-
-    static readonly (float at, float seconds, float hz, float loud)[] talk = { (0.02f, 0.07f, 410f, 0.6f), (0.2f, 0.06f, 380f, 0.5f), (0.43f, 0.07f, 430f, 0.7f), (0.58f, 0.06f, 390f, 0.5f), (0.86f, 0.42f, 520f, 0.9f) };
-
-    public static float HenTalk(ref Maker m)
-    {
-        float sum = 0f;
-        foreach (var n in talk)
+            m.a += (m.White() - m.a) * 0.035f;
+            m.b += (m.White() - m.b) * 0.22f;
+            float crush = Mathf.Max(0f, Mathf.Sin(m.t * 190f) * Mathf.Sin(m.t * 73f + 1f)) * Noise.Decay(m.t - 0.02f, 0.11f);
+            return 0.95f * Thud(m.t, 27f, 34f, 0.42f) + 0.5f * Thud(m.t, 52f, 46f, 0.17f) + 0.42f * Thud(m.t - 0.012f, 96f, 50f, 0.09f) + 2.1f * m.a * Noise.Decay(m.t, 0.2f) + 0.32f * (m.White() - m.b) * crush;
+        })),
+        ("Beast", new SoundRecipe("Long-neck: call", 7f, 1637u, (ref Maker m) =>
         {
-            float t = m.t - n.at;
-            if (t <= 0f || t >= n.seconds) continue;
-            bool drawn = n.seconds > 0.2f;
-            float to = n.hz * (drawn ? 0.72f : 0.8f), rough = 1f - 0.35f * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 33f * t));
-            sum += n.loud * Swell(t, n.seconds, 0.008f, drawn ? 0.25f : 0.04f) * rough * Buzz(Turn(t, n.hz, to, n.seconds), Mathf.Lerp(n.hz, to, t / n.seconds), 1100f, 450f, 2400f, 700f);
-        }
-        return 0.8f * sum;
-    }
-
-    public static float Squawk(ref Maker m)
-    {
-        float sum = 0f, white = m.White();
-        m.a += (white - m.a) * 0.45f;
-        for (int k = 0; k < 2; k++)
+            m.a += (m.White() - m.a) * 0.03f;
+            float near = Throat(m.t, 4.2f, 36f, 15f, 118f, 265f, 0f), far = 0.34f * Throat(m.t - 0.62f, 4.2f, 36f, 15f, 104f, 210f, 0f) + 0.2f * Throat(m.t - 1.45f, 4.2f, 36f, 15f, 92f, 180f, 0f) + 0.11f * Throat(m.t - 2.5f, 4.2f, 36f, 15f, 84f, 160f, 0f);
+            return near + far + 0.9f * m.a * S(0f, 0.7f, m.t) * (1f - S(2.4f, 4.6f, m.t));
+        })),
+        ("Beast", new SoundRecipe("Long-neck: calf", 2.2f, 1639u, (ref Maker m) =>
         {
-            float t = m.t - 0.01f - 0.34f * k, seconds = k == 0 ? 0.27f : 0.5f;
-            if (t <= 0f || t >= seconds) continue;
-            float from = k == 0 ? 620f : 860f, to = k == 0 ? 980f : 560f, rough = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 62f * t);
-            sum += Swell(t, seconds, 0.015f, 0.14f) * ((1f - 0.5f * rough) * Buzz(Turn(t, from, to, seconds), Mathf.Lerp(from, to, t / seconds), 1700f, 700f, 3400f, 1100f) + 0.22f * (white - m.a));
-        }
-        return 0.95f * sum;
-    }
-
-    public static float Bark(ref Maker m)
-    {
-        float white = m.White(), t = m.t;
-        m.a += (white - m.a) * 0.22f;
-        const float seconds = 0.3f;
-        float rises = Mathf.Min(t, 0.05f), falls = Mathf.Max(0f, t - 0.05f), turns = Turn(rises, 250f, 440f, 0.05f) + Turn(falls, 440f, 210f, seconds), hz = t < 0.05f ? 250f + 3800f * t : 440f - 230f * falls / seconds;
-        float rough = 1f - 0.4f * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 71f * t));
-        return 0.95f * Swell(t, seconds, 0.012f, 0.2f) * (rough * Buzz(turns, hz, 760f, 380f, 1700f, 600f) + 0.5f * m.a);
-    }
-
-    public static float Claws(ref Maker m)
-    {
-        float sum = 0f, white = m.White();
-        for (int k = 0; k < 3; k++)
+            m.a += (m.White() - m.a) * 0.08f;
+            return Throat(m.t, 1.5f, 112f, 62f, 330f, 760f, 1f) + 0.22f * Throat(m.t - 0.34f, 1.5f, 112f, 62f, 280f, 600f, 1f) + 0.35f * m.a * S(0f, 0.3f, m.t) * (1f - S(0.9f, 1.6f, m.t));
+        })),
+        ("Beast", new SoundRecipe("Long-neck: tears", 3.4f, 1643u, (ref Maker m) =>
         {
-            float t = m.t - 0.002f - 0.017f * k;
-            sum += (0.34f - 0.07f * k) * (Noise.Knock(t, 3350f + 720f * k, 0.004f) + 0.7f * Noise.Knock(t, 5100f - 410f * k, 0.003f) + (t > 0f ? 0.3f * white * Noise.Decay(t, 0.0015f) : 0f));
-        }
-        return sum + 0.4f * Noise.Knock(m.t, 215f, 0.018f) + 0.2f * Noise.Knock(m.t, 540f, 0.009f);
-    }
+            m.a += (m.White() - m.a) * 0.1f;
+            m.b += (m.a - m.b) * 0.1f;
+            m.c += (m.White() - m.c) * 0.0016f;
+            float pulls = 0f;
+            for (int k = 0; k < 3; k++) pulls += S(0f, 0.2f, m.t - k * 1.02f) * Noise.Decay(m.t - k * 1.02f - 0.25f, 0.2f);
+            float ripped = Mathf.Max(0f, Mathf.Sin(m.t * 230f + 40f * m.c)) * Mathf.Max(0f, Mathf.Sin(m.t * 47f));
+            return pulls * ((m.White() - m.a) * 0.34f * (0.35f + ripped) + 0.8f * (m.a - m.b)) + 0.55f * Noise.Knock(m.t - 2.32f, 148f, 0.09f) + 0.4f * (m.White() - m.a) * (Noise.Decay(m.t - 2.32f, 0.012f) + 0.5f * Noise.Decay(m.t - 2.41f, 0.01f)) + 0.2f * (m.White() - m.a) * Noise.Decay(m.t - 2.4f, 0.3f) * (0.5f + 0.5f * Mathf.Sin(m.t * 29f));
+        })),
+        ("Beast", new SoundRecipe("Long-neck: chews", 1.7f, 1649u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.16f;
+            m.b += (m.a - m.b) * 0.05f;
+            float bites = 0f;
+            for (int k = 0; k < 2; k++) bites += S(0f, 0.09f, m.t - k * 0.62f) * Noise.Decay(m.t - k * 0.62f - 0.1f, 0.11f);
+            return bites * (1.9f * (m.a - m.b) * (0.4f + Mathf.Max(0f, Mathf.Sin(m.t * 310f) * Mathf.Sin(m.t * 91f))) + 0.12f * (m.White() - m.a)) + 0.3f * Thud(m.t - 0.05f, 74f, 20f, 0.06f) + 0.26f * Thud(m.t - 0.67f, 70f, 20f, 0.06f);
+        })),
+        ("Beast", new SoundRecipe("Long-neck: lies down", 5.6f, 1657u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.03f;
+            m.b += (m.White() - m.b) * 0.18f;
+            float falls = Mathf.Max(0f, Mathf.Sin(m.t * 88f) * Mathf.Sin(m.t * 31f + 0.7f)) * (Noise.Decay(m.t - 0.9f, 0.5f) + 0.7f * Noise.Decay(m.t - 1.75f, 0.7f));
+            float body = Thud(m.t - 0.9f, 31f, 30f, 0.55f) + 0.9f * Thud(m.t - 1.72f, 25f, 26f, 0.8f) + 0.4f * Thud(m.t - 1.74f, 58f, 40f, 0.25f);
+            float breath = S(2.4f, 3.1f, m.t) * (1f - S(3.6f, 5.4f, m.t));
+            return body + 3.2f * m.a * (Noise.Decay(m.t - 0.9f, 0.4f) + 1.2f * Noise.Decay(m.t - 1.72f, 0.7f)) + 0.24f * (m.White() - m.b) * falls + 0.34f * Throat(m.t, 1.1f, 33f, 5f, 96f, 190f, 0f) + breath * (1.5f * m.a + 0.18f * m.b);
+        })),
+        ("Beast", new SoundRecipe("Raptor: click", 0.42f, 1663u, (ref Maker m) =>
+        {
+            float sum = 0f;
+            foreach (var (at, loud) in new[] { (0f, 1f), (0.047f, 0.62f), (0.081f, 0.8f) })
+                sum += loud * (Noise.Knock(m.t - at, 1180f, 0.012f) + 0.65f * Noise.Knock(m.t - at, 2260f, 0.006f) + 0.45f * Noise.Knock(m.t - at, 610f, 0.02f) + 0.3f * m.White() * Noise.Decay(m.t - at, 0.0016f));
+            return sum;
+        })),
+        ("Beast", new SoundRecipe("Raptor: rush", 1.7f, 1667u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.3f;
+            m.b += (m.a - m.b) * 0.12f;
+            float feet = 0f;
+            for (int k = 0; k < 8; k++) feet += Thud(m.t - k * 0.2f, 88f, 60f, 0.035f) + 0.35f * m.White() * Noise.Decay(m.t - k * 0.2f, 0.012f);
+            return 0.7f * feet + (m.a - m.b) * 1.1f * S(0.1f, 0.9f, m.t) * (1f - S(1.2f, 1.7f, m.t));
+        })),
+    };
 }

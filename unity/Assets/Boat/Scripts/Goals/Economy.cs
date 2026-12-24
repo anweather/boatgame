@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The closed economy (K22, the user 2026-11-24: "I want a closed economy game"): every coin in the world is in a settlement's chest, a trade ship's strongbox, a hoard lying where it fell, or a crew's purse and strongbox, and is only ever moved. One step a game day in a fixed order: each settlement, by its place, lets its fish spoil, makes goods by its people's jobs (each job's day shared evenly over what the island gives of its kind), weaves (leaving a week of the flax its people use, K27: before, the weavers wove it all and the world had none by day 10), eats, uses what it needs and drops what it has no room for (more than four a person, or two weeks' need); then each trade ship sails its lane both ways. A crew sells to a settlement's chest, buys from its stock, is paid its asks from the giver's chest (a broke one pays what it can) and spends into the chest of the port it is in: its hands' wages (PayWages), its provisions, its repairs and its boats (Shipyard), its village's works (VillageWorks). Since K28 a settlement keeps a reserve and buys, and pays an ask's coins, only from what it holds above it (Spare); an ask is offered within its giver's means, the rest of its worth in the giver's goods (Offer); a chest richer than its start spends the rest on orders along its lanes (Orders); and the Ledger writes down who paid whom, for what.
+// The closed economy (K22, the user 2026-11-24: "I want a closed economy game"): every coin in the world is in a settlement's chest, a trade ship's strongbox, a hoard lying where it fell, or a crew's purse and strongbox, and is only ever moved. One step a game day in a fixed order: each settlement, by its place, lets its fish spoil, makes goods by its people's jobs (each job's day shared evenly over what the island gives of its kind), weaves (leaving a week of the flax its people use, K27: before, the weavers wove it all and the world had none by day 10), eats, uses what it needs and drops what it has no room for (more than four a person, or two weeks' need); then each trade ship sails its lane both ways. A crew sells to a settlement's chest, buys from its stock, is paid its asks from the giver's chest (a broke one pays what it can) and spends into the chest of the port it is in: its hands' wages (PayWages), its provisions, its repairs and its boats (Shipyard), its village's works (VillageWorks). Since K28 a settlement keeps a reserve and buys, and pays an ask's coins, only from what it holds above it (Spare); a fetch pays for the way and no more for the goods than the asker's own market would, and none is asked for what its stall sells (SellsItself, #1658); an ask is offered within its giver's means, the rest of its worth in the giver's goods (Offer); a chest richer than its start spends the rest on orders along its lanes (Orders); and the Ledger writes down who paid whom, for what.
 public sealed class Economy
 {
     public const int FisherMakes = 4, GrowerMakes = 4, GathererMakes = 2, FewPeople = 3, FewMakeHalves = 3, FlaxForACloth = 4, StockMost = 60, StockMostEach = 4, WeeksKept = 2, WeaversLeaveDays = 7, Milli = 1000, ReserveMilli = 750, AskShareMilli = 200, RichMilli = 1000, InKindGoods = 3;
@@ -11,7 +11,8 @@ public sealed class Economy
     public readonly List<Hoard> lying = new();
     public readonly Ledger ledger = new();
     readonly HashSet<int> cutOff = new();
-    public bool paysInKind = true;
+    public bool paysInKind = true, marketCapsPay = true;
+    public System.Func<Settlement, string, int> onTheStall;
     public int richMilli = RichMilli;
     public int day, weaversLeaveDays = WeaversLeaveDays, reserveMilli = ReserveMilli, askShareMilli = AskShareMilli;
 
@@ -95,9 +96,28 @@ public sealed class Economy
 
     public int Spare(Settlement s) => s == null ? 0 : System.Math.Max(0, s.chest.coins - Reserve(s));
 
+    public bool SellsItself(Ask ask)
+    {
+        var s = At(ask.giver);
+        if (s == null || ask.archetype != FetchAsk.Kind || ask.steps.Count == 0) return false;
+        var given = ask.steps[ask.steps.Count - 1];
+        return OnItsStall(s, given.what) >= given.need;
+    }
+
+    int OnItsStall(Settlement s, string good) => onTheStall != null ? onTheStall(s, good) : s.Stock(good) - Trader.LeavesStock;
+
+    void PayNoMoreThanItsMarket(Settlement s, Ask ask)
+    {
+        if (ask.archetype != FetchAsk.Kind || ask.steps.Count == 0 || s.barters) return;
+        var given = ask.steps[ask.steps.Count - 1];
+        int over = FetchAsk.ForGoods(given.what, given.need) - given.need * Market.Price(s, given.what);
+        if (over > 0) ask.reward.coins = System.Math.Max(0, ask.reward.coins - over);
+    }
+
     public int Offer(Ask ask)
     {
         var s = At(ask.giver);
+        if (s != null && marketCapsPay) PayNoMoreThanItsMarket(s, ask);
         if (s == null || askShareMilli <= 0 && !s.barters) return 0;
         int most = s.barters ? 0 : (int)((long)Spare(s) * askShareMilli / Milli);
         if (ask.reward.coins <= most) return 0;

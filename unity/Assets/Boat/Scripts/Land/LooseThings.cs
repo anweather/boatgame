@@ -257,7 +257,7 @@ public partial class LooseThings : MonoBehaviour
         return false;
     }
 
-    void PlaceStill(Loose x, Vector3 at, Quaternion turn)
+    public void PlaceStill(Loose x, Vector3 at, Quaternion turn)
     {
         x.State = LooseState.Free;
         x.Moved = false;

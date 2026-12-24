@@ -331,7 +331,7 @@ public sealed class MadeIslands : IIslandSource
     }
 
     public const int Workers = 1;
-    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 8000f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
+    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 6500f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
     public const int CoarsePoints = 160;
 
     readonly Dictionary<int, Laid> worlds = new();
@@ -340,6 +340,8 @@ public sealed class MadeIslands : IIslandSource
     bool background;
 
     public static System.Action<int> Making;
+
+    public static System.Action<MadeIslands, int, PlacedIsland, IslandPlan, IslandShape> Planted;
 
     public static System.Func<double> Clock = () => 0.0;
 
@@ -547,7 +549,7 @@ public sealed class MadeIslands : IIslandSource
                 if (!w.bySquare.TryGetValue(at, out var list)) w.bySquare[at] = list = new List<PlacedIsland>();
                 list.Add(p);
             }
-            w.sites = WorldSites.Make(worldSeed, placed, eveningDoor: world.Options.eveningDoor);
+            w.sites = WorldSites.Make(worldSeed, placed);
             w.sites.LayWays(handMade);
             if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
@@ -679,6 +681,17 @@ public sealed class MadeIslands : IIslandSource
     }
 
     public void TradersNear(int worldSeed, Vector2 at, float within, double time, List<TraderPlace> into) => Of(worldSeed).sites.TradersNear(at, within, time, into);
+
+    public List<PlacedIsland> PlacedIn(int worldSeed)
+    {
+        var all = new List<PlacedIsland>();
+        foreach (var square in Of(worldSeed).bySquare.Values) all.AddRange(square);
+        return all;
+    }
+
+    public SiteGrant GrantOf(int worldSeed, PlacedIsland p) => Of(worldSeed).sites.GrantOf(p);
+
+    public (IslandShape shape, IslandSites sites) SettledOf(int worldSeed, PlacedIsland p) => Settle(Of(worldSeed), p, out _);
 
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
 
@@ -875,7 +888,7 @@ public sealed class MadeIslands : IIslandSource
 
     KeptLand KeptLandOf(int worldSeed, PlacedIsland p)
     {
-        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : world.Options.eveningDoor ? WorldSites.NobodyLivesOn(p) : null;
+        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : WorldSites.NobodyLivesOn(p);
     }
 
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)
@@ -927,6 +940,7 @@ public sealed class MadeIslands : IIslandSource
         plan.made = ground;
         IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
+        if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {

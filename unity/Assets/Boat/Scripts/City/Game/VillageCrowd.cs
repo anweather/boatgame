@@ -130,7 +130,7 @@ public sealed class VillageCrowd : System.IDisposable
     {
         var p = people[i];
         var one = CrowdDrawn.Of(builds[p.row.model].bake, n, Vector3.up * p.frame.EyeHeight, hat);
-        to.at.Add(Matrix4x4.TRS(n.at, Quaternion.Euler(0f, n.turn, 0f), Vector3.one));
+        to.at.Add(Matrix4x4.TRS(n.at, n.Turned, Vector3.one));
         to.now.Add(new Vector4(one.now.from, one.now.to, one.now.share, one.share));
         to.was.Add(new Vector4(one.was.from, one.was.to, one.was.share, one.seatUp));
         to.who.Add(new Vector4(rowOf[i], one.headTurn, hat ? 1f : 0f, 0f));
@@ -138,8 +138,8 @@ public sealed class VillageCrowd : System.IDisposable
 
     public void Plain(int i, LiveNow n)
     {
-        float tall = people[i].frame.height * (n.act.Seated ? 0.8f : n.act.posture is Posture.Floor or Posture.KneesUp or Posture.Squat or Posture.Kneel ? 0.55f : 1f);
-        plainAt.Add(Matrix4x4.TRS(n.at, Quaternion.Euler(0f, n.turn, 0f), new Vector3(tall, tall, tall)));
+        float tall = people[i].frame.height * (n.act.Seated ? 0.8f : n.act.posture is Posture.Floor or Posture.KneesUp or Posture.Squat or Posture.Kneel or Posture.Curled or Posture.Back ? 0.55f : 1f);
+        plainAt.Add(Matrix4x4.TRS(n.at, n.Turned, new Vector3(tall, tall, tall)));
     }
 
     public void Things(LiveNow n, PersonPose pose)
@@ -151,7 +151,7 @@ public sealed class VillageCrowd : System.IDisposable
             if (t == PersonThing.None) continue;
             bool net = t == PersonThing.Net;
             if (!things.TryGetValue(t, out var held)) things[t] = held = (Meshed(net ? PersonThings.NetOver(pose) : PersonThings.Of(t), t.ToString()), new List<Matrix4x4>());
-            var by = Quaternion.Euler(0f, n.turn, 0f);
+            var by = n.Turned;
             if (net)
             {
                 held.at.Add(Matrix4x4.TRS(n.at, by, Vector3.one));
@@ -160,6 +160,12 @@ public sealed class VillageCrowd : System.IDisposable
             var (at, turn) = PersonThings.At(t, pose, n.act, k == 1);
             held.at.Add(Matrix4x4.TRS(n.at + by * at, by * turn, Vector3.one * pose.frame.share));
         }
+    }
+
+    public void Lies(PersonThing t, Vector3 at, Quaternion turn, float size = 1f)
+    {
+        if (!things.TryGetValue(t, out var held)) things[t] = held = (Meshed(PersonThings.Of(t), t.ToString()), new List<Matrix4x4>());
+        held.at.Add(Matrix4x4.TRS(at, turn, Vector3.one * size));
     }
 
     static Texture2D Squares(Color32[] colours)

@@ -61,9 +61,9 @@ public class NetVoice : MonoBehaviour
         }
     }
 
-    public static void Configure(AudioSource source, bool horn)
+    public static void Configure(AudioSource source, bool horn, float reach = Far)
     {
-        float near = horn ? HornNear : Near, far = horn ? HornFar : Far;
+        float near = horn ? HornNear : Near, far = horn ? HornFar : reach;
         source.spatialBlend = 1f;
         source.dopplerLevel = 0f;
         source.spread = 60f;
@@ -166,11 +166,20 @@ public class NetVoice : MonoBehaviour
         else VivoxService.Instance.UnmuteInputDevice();
     }
 
+    static float Reach(NetSailor ear, NetSailor speaker)
+    {
+        var boat = ear != null ? ear.Aboard : null;
+        if (boat == null) return Far;
+        return DeckVoice.Between(DeckVoice.On, boat, ear.Place, speaker.Aboard, speaker.Place, ShipWalk.Walks(boat.design));
+    }
+
     void Match()
     {
         var bodies = new Dictionary<string, NetSailor>();
+        NetSailor ear = null;
         foreach (var p in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
-            if (!p.IsOwner && p.IsSpawned && !string.IsNullOrEmpty(p.SignInId)) bodies[p.SignInId] = p;
+            if (p.IsOwner) ear = p;
+            else if (p.IsSpawned && !string.IsNullOrEmpty(p.SignInId)) bodies[p.SignInId] = p;
 
         int others = 0, placed = 0;
         foreach (var person in People().ToList())
@@ -187,19 +196,22 @@ public class NetVoice : MonoBehaviour
                 }
                 continue;
             }
+            float reach = Reach(ear, body);
             if (meter == null)
             {
                 var tap = person.CreateVivoxParticipantTap("Voice");
                 if (tap == null) continue;
-                Configure(tap.GetComponent<AudioSource>(), body.Horn);
+                Configure(tap.GetComponent<AudioSource>(), body.Horn, reach);
                 meter = tap.AddComponent<VoiceMeter>();
                 meter.horn = body.Horn;
+                meter.reach = reach;
                 taps[person.PlayerId] = meter;
             }
-            if (meter.horn != body.Horn)
+            if (meter.horn != body.Horn || meter.reach != reach)
             {
                 meter.horn = body.Horn;
-                Configure(meter.GetComponent<AudioSource>(), body.Horn);
+                meter.reach = reach;
+                Configure(meter.GetComponent<AudioSource>(), body.Horn, reach);
             }
             var anchor = body.VoiceAnchor;
             if (meter.transform.parent != anchor)

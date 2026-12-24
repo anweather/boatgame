@@ -17,8 +17,10 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
+    <BoatModule Include="legend;legendshown" />
     <BoatModule Include="trade" />
     <BoatModule Include="people" />
     <BoatModule Include="life" />
+    <BoatModule Include="sound" />
   </ItemGroup>
 </Project>

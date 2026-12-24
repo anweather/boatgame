@@ -7,7 +7,7 @@ public class GrownHomeFloraTests
     [Test]
     public void TheZonesPutTheHilltopAtTheTop()
     {
-        var p = IslandPlan.MakeGrownHome(1);
+        var p = IslandPlan.MakeHome(1);
         float peak = p.Extent.peak;
         int land = 0, hilltop = 0, dry = 0;
         float lowestTop = float.MaxValue;
@@ -40,7 +40,7 @@ public class GrownHomeFloraTests
     [Test]
     public void TheSectionWalksFromBeyondTheReefToTheTrueSummit()
     {
-        var p = IslandPlan.MakeGrownHome(1);
+        var p = IslandPlan.MakeHome(1);
         var s = FloraSection.Of(p);
         TestContext.Out?.WriteLine($"SECTION: {s.points.Count} points from {s.start} ({p.Height(s.start):0.0} m) to {s.summit} ({p.Height(s.summit):0} m)");
         Assert.AreEqual(p.Grown.HighestAt, s.summit);

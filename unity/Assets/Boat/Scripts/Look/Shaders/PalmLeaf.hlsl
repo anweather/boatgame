@@ -20,7 +20,7 @@ float2 PalmLeaf(float3 positionOS, float4 sway, float4 crown)
 half3 PalmLeafAdded(float3 positionWS, float3 normalWS, float2 uv, float2 leaf)
 {
     float3 view = normalize(_WorldSpaceCameraPos - positionWS);
-    if (leaf.x <= 0.0 || !LeafSeen(view, _MainLightPosition.xyz)) return half3(0.0, 0.0, 0.0);
+    if (!LeafLit() || leaf.x <= 0.0 || !LeafSeen(view, _MainLightPosition.xyz)) return half3(0.0, 0.0, 0.0);
     float3 toEye = LeafToEye(normalize(normalWS), view), toSun = _MainLightPosition.xyz;
     half3 frond = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb * _BaseColor.rgb;
     half3 sun = _MainLightColor.rgb * leafShadowKept;

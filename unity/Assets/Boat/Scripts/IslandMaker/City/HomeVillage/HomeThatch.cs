@@ -122,16 +122,17 @@ public sealed class HomeRoof
 
     float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 
-    string Look(float run, float v, int k)
+    int AgeOf(float v, int k)
     {
-        float patch = 0.5f + 0.5f * KitNoise.Noise(run * 0.45f + seed * 3.1f, v * 4f, 7603) + 0.35f * (U(k, 7605) - 0.5f), old = age + 0.12f * (1f - v);
-        return patch < old - 0.35f ? CityLooks.HomeGrey : patch < old + 0.3f ? CityLooks.HomeThatch : CityLooks.HomeStraw;
+        float patch = 0.5f + 0.5f * KitNoise.Noise(seed * 3.1f + k * 0.7f, v * 4f, 7603), old = age + 0.12f * (1f - v);
+        return patch < old - 0.35f ? 2 : patch < old + 0.3f ? 1 : 0;
     }
 
     void Course(Grown g, float v0, float v1, float each, float thick, float ragged, int salt)
     {
-        int n = Mathf.Max(12, Mathf.RoundToInt(rim.length / each));
-        float slope = Mathf.Max(0.5f, (At(0f, 1f) - At(0f, 0f)).magnitude);
+        int n = Mathf.Max(12, Mathf.RoundToInt(rim.length / each)), old = AgeOf(v0, salt), own = (int)(3.99f * U(salt, 7611));
+        float slope = Mathf.Max(0.5f, (At(0f, 1f) - At(0f, 0f)).magnitude), from = U(salt, 7613);
+        int often = Mathf.Max(1, Mathf.RoundToInt(rim.length / TidePaint.LeafRun));
         Vector3 P(int i, int j)
         {
             float run = rim.length * (i % n) / n, down = ragged * U(i % n + salt * 131, 7607) / slope;
@@ -143,7 +144,9 @@ public sealed class HomeRoof
                 _ => At(run, v1, 0.01f),
             };
         }
-        g.Sheet(n, 3, P, (i, j) => j == 0 ? CityLooks.HomeDark : Look(rim.length * i / n, v0, i + salt * 211), true, true);
+        g.painted = (i, j) => new Vector2(from + often * i / (float)n, TidePaint.LeafUp(old, own, (j - 1) * 0.5f));
+        g.Sheet(n, 3, P, (_, j) => j == 0 ? CityLooks.HomeDark : CityLooks.HomeStrands, true, true);
+        g.painted = null;
     }
 
     public void Lay(KitRecipe r, float course = 0.34f)
@@ -153,7 +156,7 @@ public sealed class HomeRoof
         int rows = Mathf.Max(5, Mathf.RoundToInt(slope / course));
         r.Begin(KitPart.Pitch, CityLooks.HomeThatch);
         var whole = new Grown(r) { shown = GrownShown.Whole };
-        for (int c = 0; c < rows; c++) Course(whole, (float)c / rows, Mathf.Min(1f, (c + 1.5f) / rows), 0.2f, c == 0 ? 0.17f : 0.11f, c == 0 ? 0.26f : 0.13f, c);
+        for (int c = 0; c < rows; c++) Course(whole, (float)c / rows, Mathf.Min(1f, (c + 1.15f) / rows), c == 0 ? 0.2f : 0.62f, c == 0 ? 0.17f : 0.11f, c == 0 ? 0.26f : 0.13f, c);
         var plain = new Grown(r) { shown = GrownShown.Plain };
         for (int c = 0; c < 4; c++) Course(plain, c / 4f, Mathf.Min(1f, (c + 1.2f) / 4f), 1.1f, 0.14f, 0.2f, c);
         Ridge(r);
@@ -201,15 +204,18 @@ public sealed class HomeRoof
             foreach (float v in new[] { 0.28f, 0.52f, 0.76f, 0.97f })
             {
                 var next = At(run, v, -0.16f);
+                r.Within = v > 0.3f;
                 HomeParts.Bar(r, CityLooks.Drift, was, next, 0.075f);
                 was = next;
             }
         }
+        r.Within = true;
         foreach (float v in new[] { 0.2f, 0.42f, 0.66f })
         {
             int m = Mathf.Max(12, rafters);
             for (int k = 0; k < m; k++) HomeParts.Bar(r, CityLooks.DarkWood, At(rim.length * k / m, v, -0.22f), At(rim.length * (k + 1) / m, v, -0.22f), 0.055f);
         }
+        r.Within = false;
         foreach (float x in rim.lx > 1.2f ? new[] { -0.55f * rim.lx, 0.55f * rim.lx } : new[] { 0f }) r.canopies.Add(new KitCanopy(new Vector3(x, eaves + 0.3f, 0f), (rim.lx > 1.2f ? 1.1f : 1f) * (rim.r + rim.lz)));
     }
 }
@@ -228,13 +234,16 @@ public static class HomeWall
         void Panel(float a, float b, float lo, float hi, Func<int, string> look, float proud = 0f)
         {
             if (hi - lo < 0.03f) return;
-            int m = Mathf.Max(1, Mathf.CeilToInt((b - a) / 0.4f)), rows = Mathf.Max(1, Mathf.RoundToInt((hi - lo) / 0.3f));
+            bool woven = look(1) != band;
+            int m = Mathf.Max(1, Mathf.CeilToInt((b - a) / (woven ? 0.8f : 0.4f))), rows = woven ? 1 : Mathf.Max(1, Mathf.RoundToInt((hi - lo) / 0.3f));
             far.Leaf(2, 1, (i, j) => rim.At(Mathf.Lerp(a, b, i / 2f), Mathf.Lerp(lo, hi, j), proud), look(1));
+            if (woven) g.painted = (i, j) => new Vector2(Mathf.Lerp(a, b, (float)i / m) / TidePaint.BandAcross, (Mathf.Lerp(lo, hi, j) - from + 0.3f * (seed & 3)) / TidePaint.BandHigh);
             for (int s = 0; s < 2; s++)
             {
                 float o = proud + (s == 0 ? 0.02f : -0.02f);
-                g.Sheet(m, rows, (i, j) => rim.At(Mathf.Lerp(a, b, (float)i / m), Mathf.Lerp(lo, hi, (float)j / rows), o), (_, j) => look(j), false, s == 0);
+                g.Sheet(m, rows, (i, j) => rim.At(Mathf.Lerp(a, b, (float)i / m), Mathf.Lerp(lo, hi, (float)j / rows), o), (_, j) => woven ? CityLooks.HomeBands : look(j), false, s == 0);
             }
+            g.painted = null;
         }
         string Weave(int j) => ((j + seed) & 3) switch { 0 => CityLooks.Plait, 2 => CityLooks.OldPlait, _ => CityLooks.Pandanus };
         for (int k = 0; k <= n; k++)

@@ -17,7 +17,7 @@ public static class CaveTool
         string folder = args.Length > 1 ? args[1] : "cave";
         int seed = args.Length > 2 ? int.Parse(args[2]) : GrownHome.Shaped;
         Directory.CreateDirectory(folder);
-        var island = IslandPlan.MakeGrownHome(1);
+        var island = IslandPlan.MakeHome(1);
         HomeCave cave = null;
         CaveMesh fine = null;
         double planMs = double.MaxValue, meshMs = double.MaxValue;

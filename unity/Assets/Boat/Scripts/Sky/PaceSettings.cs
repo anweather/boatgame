@@ -70,6 +70,19 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
         return sun.LocalHour(HourAt(world, hourShift), Warmth.HoursEast(place.x));
     }
 
+    public PaceSettings Evenly()
+    {
+        var p = this;
+        p[SunPace.Slow] = SlowSun.Even;
+        return p;
+    }
+
+    public double WorldOf(double days, float hourShift, Vector2 place)
+    {
+        var sun = Sun;
+        return (sun.On ? sun.ClockDays(days) - ClockDays(0.0, hourShift) - Warmth.DaysEast(place.x) : days - DaysAt(0.0, hourShift, place)) * DaySeconds;
+    }
+
     public float ShiftBy(float skyHours, double world, float hourShift, float x)
     {
         var sun = Sun;
@@ -240,8 +253,8 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
 [System.Serializable]
 public struct WeatherDials : System.IEquatable<WeatherDials>
 {
-    public const int Count = 48;
-    public Four q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11;
+    public const int Count = 72;
+    public Four q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17;
 
     public float this[int i]
     {
@@ -261,7 +274,13 @@ public struct WeatherDials : System.IEquatable<WeatherDials>
                 case 8: return q8[i & 3];
                 case 9: return q9[i & 3];
                 case 10: return q10[i & 3];
-                default: return q11[i & 3];
+                case 11: return q11[i & 3];
+                case 12: return q12[i & 3];
+                case 13: return q13[i & 3];
+                case 14: return q14[i & 3];
+                case 15: return q15[i & 3];
+                case 16: return q16[i & 3];
+                default: return q17[i & 3];
             }
         }
         set
@@ -280,7 +299,13 @@ public struct WeatherDials : System.IEquatable<WeatherDials>
                 case 8: q8[i & 3] = value; break;
                 case 9: q9[i & 3] = value; break;
                 case 10: q10[i & 3] = value; break;
-                default: q11[i & 3] = value; break;
+                case 11: q11[i & 3] = value; break;
+                case 12: q12[i & 3] = value; break;
+                case 13: q13[i & 3] = value; break;
+                case 14: q14[i & 3] = value; break;
+                case 15: q15[i & 3] = value; break;
+                case 16: q16[i & 3] = value; break;
+                default: q17[i & 3] = value; break;
             }
         }
     }

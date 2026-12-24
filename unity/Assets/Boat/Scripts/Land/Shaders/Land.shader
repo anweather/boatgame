@@ -66,6 +66,7 @@ Shader "Boat/Land"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Look/Shaders/GroundLayers.hlsl"
         #include "../../Look/Shaders/GrassWind.hlsl"
@@ -83,6 +84,7 @@ Shader "Boat/Land"
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
         TEXTURE2D(_SeaSmall1);
+        #include "../../Sea/Shaders/UnderClear.hlsl"
         TEXTURE2D(_WetSandTex);
         TEXTURE2D(_PalmShade);
         TEXTURE2D(_VillageGround);
@@ -270,7 +272,9 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ GROUND_NEW GROUND_LEGEND
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -457,6 +461,7 @@ Shader "Boat/Land"
                 }
                 float troddenShine = 0.0, troddenPool = 0.0;
                 float2 troddenSlope = float2(0.0, 0.0);
+                #if defined(GROUND_NEW) || defined(GROUND_LEGEND)
                 float troddenPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
                 [branch] if (_TroddenRect.z > 0.0 && _PathStonesHere < 0.5)
                 {
@@ -473,6 +478,7 @@ Shader "Boat/Land"
                         troddenShine = max(walked.pool * 1.4, saturate(walked.gloss - 0.2) * 0.5);
                     }
                 }
+                #endif
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
@@ -501,9 +507,11 @@ Shader "Boat/Land"
                 float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
+                #if defined(GROUND_NEW) || defined(GROUND_LEGEND)
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
+                #endif
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 half3 meadow = half3(0.0, 0.0, 0.0);
                 [branch] if (LeafLit() && LeafSeen(-input.fromEye, light.direction))
                 {
@@ -515,7 +523,13 @@ Shader "Boat/Land"
                     meadow = LeafThrough(color, meadowSun, SampleSH(-toEye), toEye, toEye, light.direction, meadowLets, 1.0);
                 }
                 float deep = _SeaLevel - p.y;
-                if (_SeaUnder > 0.5 && deep > 0.0)
+                bool under = _SeaUnder > 0.5, clearWater = false;
+                [branch] if (under)
+                {
+                    under = UnderHere(p);
+                    clearWater = under && _UnderClear.x > 0.0;
+                }
+                if (under && !clearWater && deep > 0.0)
                 {
                     float squeeze = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0).a + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, p.xz / 7.3).a;
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
@@ -523,32 +537,35 @@ Shader "Boat/Land"
                 }
                 float beachStill = 0.0;
                 float2 beachStep = fwidth(q);
-                [branch] if (_BeachLook.x > 0.0 && sandy + coral > 0.0 && p.y - _SeaLevel < 6.0 && _SeaUnder < 0.5)
+                [branch] if ((_BeachLook.x > 0.0 || clearWater) && sandy + coral > 0.0 && p.y - _SeaLevel < 6.0 && (clearWater || !under))
                 {
                     half3 bareSand = lerp(_Sand.rgb, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
                     float beachPixel = max(beachStep.x, beachStep.y), above = p.y - _SeaLevel;
                     float3 toSun = light.direction;
                     BeachGround beach = BeachAt(bareSand, q, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
-                    float beachShare = saturate(sandy + coral) * saturate(_BeachLook.x);
+                    float beachShare = saturate(sandy + coral) * (clearWater ? 1.0 : saturate(_BeachLook.x));
                     color = lerp(color, SandGrain(beach.color, q) * (1.0 - palmShade.r), beachShare);
                     float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
                     n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
                     shine = lerp(shine, max(beach.film, beach.still), beachShare);
                     beachStill = beachShare;
-                    [branch] if (above < 0.0) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
+                    [branch] if (above < 0.0 && !clearWater) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
                 }
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n)
                     * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
                 SkyClosedOff(lit, SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS)), input.local);
                 lit += FireLightShadowedOn(p, n, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
-                lit += CanopyLamps(p, n, 0.0) - SampleSH(n) * (GroundShadeAt(input.positionCS) * (1.0 - CanopyOpen(p, n)));
+                [branch] if (CanopiesHere()) lit += CanopyLamps(p, n, 0.0) - SampleSH(n) * (GroundShadeAt(input.positionCS) * (1.0 - CanopyOpen(p, n)));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 sheen = max(sheen, troddenShine);
-                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
+                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view,
+                    n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
                 [branch] if (beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere)), beachStill);
-                if (_SeaUnder > 0.5)
+                if (under)
                 {
+                    [branch] if (clearWater) return half4(UnderSeen(UnderLitThing(lerp(color, dot(color, half3(0.3, 0.59, 0.11)) * half3(1.12, 1.08, 1.0), 0.55 * sandy), p, n,
+                        light.shadowAttenuation, max(beachStep.x, beachStep.y)), p), 1.0);
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }

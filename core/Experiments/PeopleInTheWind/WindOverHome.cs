@@ -8,8 +8,7 @@ public enum OnFoot { Walk, Lean, Crawl, Blown, Sea }
 
 public sealed class WindOverHome
 {
-    public const float Cell = 2f, LandCell = 8f, HomesWithin = 130f, Chest = 1.1f, WoodHides = 0.35f, WoodPalms = 4f, WoodReach = 60f, WoodWide = 8f, CrestGives = 1.6f, CrestMost = 1.6f, PalmStands = 28f, BodyWide = 0.6f, SandBelow = 2f, RockFrom = 0.5f, SteepMost = 0.15f, Edge = 24f;
-    static readonly float[] CrestLooks = { 40f, 80f, 160f, 320f };
+    public const float Cell = 2f, LandCell = 8f, HomesWithin = 130f, Chest = 1.1f, WoodHides = 0.35f, WoodPalms = 4f, WoodReach = 60f, WoodWide = 8f, PalmStands = 28f, BodyWide = 0.6f, SandBelow = 2f, RockFrom = 0.5f, SteepMost = 0.15f, Edge = 24f;
 
     public readonly IslandPlan island;
     public readonly HomeVillageRuin ruin;
@@ -87,12 +86,7 @@ public sealed class WindOverHome
 
     public float Hill(Vector2 p, Vector2 way) => 1f - HomeVillageRuin.HillHides * HomeVillageRuin.HillLee(Ground, p, Ground(p) + Chest, way);
 
-    public float Crest(Vector2 p, Vector2 way)
-    {
-        float here = Mathf.Max(0f, Ground(p)), most = 0f;
-        foreach (float d in CrestLooks) most = Mathf.Max(most, 2f * (here - 0.5f * (Mathf.Max(0f, Ground(p - way * d)) + Mathf.Max(0f, Ground(p + way * d)))) / d);
-        return Mathf.Min(CrestMost, 1f + CrestGives * most);
-    }
+    public float Crest(Vector2 p, Vector2 way) => HomeVillageRuin.Crest(Ground, p, way);
 
     public float Homes(Vector2 p, Vector2 way, Func<HomeRuined, bool> stands)
     {
@@ -162,7 +156,7 @@ public sealed class WindOverHome
         {
             float strain = ShareAt(s, palms[k].foot) / ByHeight(Chest) * strongest / PalmStands;
             bool byTheFire = (palms[k].foot - ruin.plan.site.middle).magnitude < HomeVillageRuin.PalmsWithin;
-            goes[k] = strain >= 1f ? over * 0.5f / (strain * strain) : byTheFire ? over * 0.5f : float.PositiveInfinity;
+            goes[k] = strain >= 1f ? over / (strain * strain) : byTheFire ? over : float.PositiveInfinity;
         }
         return goes;
     }

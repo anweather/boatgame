@@ -45,9 +45,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `HomeVillageWalks`. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
   The study, and what a builder with Unity does next: `docs/design/studies/home-village-made/README.md`.
 
+- **The home village before a storm** (#1153): `HomeStorm` its state by the seconds to the first gust, `HomeStormDeeds` the table (a row a deed: who, what, where, when, and who undoes it),
+  `HomeStormBoats` the boats' ways to ground over the storm's sea. `HomeVillageMade.Storm` is the state the houses and pieces are made in; `HomeVillageWorks.Moving` the boats and the sail.
+  A thing put away needs a row that brings it back, or `BeforeTheStormTests` fails; `docs/design/studies/1153-before-the-storm/README.md`.
 - **The starting village ruined** (S06): `HomeVillageRuin.Of(plan, storm, palms, text)`: each building `Whole`, `Torn`, `Bare` or `Down` with
   when it goes, what is `strewn`, the `palms` felled, and each of the 24 people's hours and places (`HomeSheltered.At(since)`, seconds from the storm's
-  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
+  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. In two halves (#1648):
+  `building.At(since)`, `first` as the eye shows it, `racked` (leaning, falls to the second wind), `worseAt`; `palm.second`; people cross to `across` in the
+  eye; `late` (`HomeLate`, null on 8 of 60 seeds) is the old one to run for: `run`, `back`, `pace`, `Helped`, `Alone`, `AtFetched(since)`.
+  `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;
@@ -145,10 +151,6 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer`
   (home's works stand on it too), `NearTern`, `NearVillageFolk`, and what a body meets (`NearSolids`). Drawn in play behind `-near-isle`.
   `Grounds/TownLight` lays any settlement light by distance (`Kit/KitThin`), `Grounds/TownSeen` says what of it an eye is drawn.
-- **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
-  out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
-  its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool
-  `cliff-relief <folder> [seed]`; study `../../../../../docs/design/studies/cliff-relief/`.
 - **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
   for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,
@@ -235,6 +237,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   places, `GameClock.World`) give `TraderPlace`s: where, heading, `docked`, the ends she sails `from` and `to`, when she
   `sailed`; the game asks `MadeIslands.TradersNear(seed, ...)`. What she carries is `../Goals/`'s `TradeCargo.Of(seed,
   economy or null, p.from, p.to, p.SailedOnDay, p.GoodsFrom)`. Seeds 1 to 20: no way over 1.25 times its line;
+  at the city nearest home, when no lane's ships lie within 2 km of the way from home, one lane comes round the island
+  to lie there (`CallOnHomesSide`; D63's islands hid every ship on 4 of 20 seeds);
   `SeaLanesTests`, `core/Tests.Measure/LaneMeetingsTests` (how often a raft meets one), drawn by `lanes <folder> [seed]`.
 - **Settling an island with its grant:**
   `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`). The nearest city to home
@@ -291,6 +295,23 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Where islands go** (D33): `IslandLayout.All(seed, avoid)` gives `PlacedIsland`s (key, square, index in the
   square, centre, `Seascape`, recipe); `SeaOf(seed, i, j)`; `IslandRecipe.Roll(seed, i, j, k, scale, biomeRoll)`
   for the k-th island of a square. `WorldSites.Make(seed, placed)` grants great sites by distance.
+- **How big they are** (D63): `IslandLayout.All` ends with `IslandSizes.Given`: the cities are chosen on the sea as first
+  laid (`WorldSites.CitiesOf`), then a `Seascape.BigLands` square keeps one island, large to vast, and a lone island takes
+  a new class from the roll it already had (`Lone`, `InBigLands`); a changed island is `PlacedIsland.resized` and never a
+  city's, so `WorldSites.Make` finds the same five cities on the islands it is handed. **Gotcha:** the choice of cities must
+  not change between the two: the island first picked and then passed over for one nearer home (`WorldSites.passedOver`) is
+  left as laid too. A resized island keeps inside its square, `Apart` from the hand-made ones, `CityRoom` from a city and
+  `WayClear` off the straight way from home to the nearest city, or takes the next class down.
+  **Home's waters** (`HomeWaters`, 12 km) are left as laid, and a crowded square within the canoe's 24 km stays an
+  archipelago: small islands there are the crews' stepping stones (`PlayedCrewTests`, long, falls when they go).
+- **A big island's ground** (D63, `IslandRecipe.Big`: broad and vast): `Landform.Valleys`, whose heights are
+  `IslandValleys`: hills of a hill's own size (`HillEvery` one to so much land), the rain led to the sea by a priority
+  flood, valleys cut where `StreamFrom` or more runs, streams that join, on a 25 m grid read as a smooth sheet, worked out
+  once a shape when first asked. `IslandMaker.Streams` lays the streams as `RiverWork`s that look only `StreamReach` round
+  them. A city's grown land takes the same ground from `GrownValleysFrom` up, its bays held to `GrownBays`, and only the
+  streams that run to the sea clear of the city. Beaches there end `BeachesReach` inland and cliffs are `LowCliff` high.
+  Drawn and measured by `core/Islands -- sizes` (`survey`, `cost`, `sound`, `ways`, `chart`, `sheet`, `one`);
+  `IslandSizesTests`; pictures and numbers in `docs/design/studies/935-mix-of-sizes/`.
 
 - **The ship** (D34): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
   depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). On a grown island a floating quay
@@ -420,7 +441,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   0.16 s and 3 MB for the city on the PC's core build), within `MakeWithin` (12 km) off its reach; the **whole**
   island (`Detail` 2: shaped again, its sites and earthworks settled, its ground's tiles on the mesh's grid: about 5 s
   and 37 MB for the city), within `WholeWithin` (5 km), which the raising alone waits for (`Islands` raises no
-  outline or coarse plan) and which is let back down to its coarse step past `WholeLetGoPast` (8 km), and all of it past
+  outline or coarse plan) and which is let back down to its coarse step past `WholeLetGoPast` (6.5 km), and all of it past
   `LetGoPast` (15 km). Each step's cost: `MadeIslandStepsCostTests` (the Editor's file, built by the core; long). The
   coarse shape is the whole one's but for the sites' earthworks: its far shape stands within a fifth of the whole's height.
 - **What a long sail holds (I16):** `MadeIslands.Holding()` says what the maker holds (whole, coarse, stand-ins, ground tiles
@@ -439,7 +460,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 
 - **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
   `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river) that is no city's it runs the `Flood` on the
-  island's own ground: the hollows over 1 m deep and 2,000 m2, the five largest at most and none by a landing, are `lakes`
+  island's own ground: the hollows over 1 m deep, 2,000 m2 and a five-hundredth of the island, the five largest at most and none by a landing, are `lakes`
   (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
   In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
   cut the water nor the 4 m of bank round it (`Banked`). `HillWater.Springs(shape)` is where springs rise, best first (the
@@ -493,10 +514,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The great cities' themes, regions and plans (C30, the cities' design):** `CityThemes.All` (nine `CityTheme`s), drawn
   five a world by `WorldSites.Make` (`themes`, `ThemeOf`, `giantKey`; `CityThemes.Assign`: the giant city always the
   giant's, then the city of hulks on the city whose ground fits it best at `HulksFitLeast` (0.5) or more, then the rest by
-  greatest fit, nearer home first, no theme twice; then, on the game's own seed `WorldSites.GameSeed` (1) only,
+  greatest fit, nearer home first, no theme twice; the city nearest home is never given a kind that builds no ships (#1657: the
+  crew's ship is ordered there, so the white grid and the hulks go to a farther city, where they fit; it moved the kinds of
+  22 of seeds 1 to 200, seed 1 as it was); then, on the game's own seed `WorldSites.GameSeed` (1) only,
   `CityThemes.NearestTakes` makes the city nearest home, not the giant's or the hulks', `WorldSites.GameSeedsNearestCity`
   (bone), trading kinds with any city that held it: C67, the owner's answer "Put a bone city near the start", so seed 1's
-  Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed is as before,
+  Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed keeps what the fit gives,
   `GameSeedCityTests`). Before `Houses` leaves its spare plots open (C67), `CityLayouts.OffCliffs` takes out a house whose ground a street
   laid after it (an infill round's back lane) has banked into a cliff, the houses are filled in again (`Infill`, up to `InfillRounds` times) and a last sweep follows, and once more last in `Lay`. A street the last sweep took a house from and left with over a third of its houses of one form (C74) has one of that form's houses laid wider for another form that keeps the rule (`FormsAgain`, `Widen`: into the room beside it, standing as any plot, off a cliff, the water, the furniture, its doorway and the wall), the outermost first; only where none can is it given to the open plots (`CityOpen.Open`), and the city builds as many again on open plots by the form rule (since the sweep moved into the house rounds the last sweep takes no house from the four bone cities, so none is laid wider). A theme's fit is its biome's weight times its landform's (and, for
   the hulks, its reef's). `WorldSites.names` names every island of a world in the loop prototype's way (`CityNames.For`,
@@ -536,17 +559,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   outward around the city"; and "the giant's island grows as a bigger giant"):** `WorldSites.Make(seed, placed)` ends by
   `CityIslands.Grow`, which gives each city's island in `placed` (but a kind in `CityIslands.TradeAlone`, the hulks) its
   **grown land**: its recipe is the island as fitted (`IslandMaker.Fitted` of the recipe as placed, kept in
-  `PlacedIsland.asPlaced`) and the `grown*` fields, a broad island of its biome (`IslandRecipe.GrownLand()`: Rolling, or
+  `PlacedIsland.asPlaced`) and the `grown*` fields, a broad island of its biome (`IslandRecipe.GrownLand()`: Valleys, Rolling when low or little, or
   Shelf on a shelf; on the giant the giant's own form and lie, `turn` and `stretch`, so it is a bigger giant; no reef;
   its `grownStretch` at most `MostStretch` 1.3 and its long axis across the harbour's facing, its `grownRough` at most
   `MostRough` 0.22; its peak by `PeakForRadius`, never over the island's). Where: `CityIslands.Harbour` finds the
   harbour (the landing nearest the city's site, `SitePlanner.Plan`'s city on the fitted island, as `Port` takes it:
   its shore and seaward bearing); the grown land's shore runs `RimInside` (40 m) inside the harbour's shore and round
   both flanks of the city, its middle inland of the harbour (straight in, or turned up to 40 degrees, `Turns`, where
-  that gives 15% more land). Its size: as large as brings the island's land (`LandOf`, a 24 m grid of `Natural`) to
-  `LandWanted` (195 ha: a city about a tenth, and none under 7%: the giant's 14.5 ha is the smallest of the nine
-  measured), found by halving (`Halvings`); smaller where its land would come within `IslandLayout.Apart` of another
-  island, of its square's edge or within `HomeKeep` 4 km of home. `EstimatedLand` of a grown island is that measured
+  that gives 15% more land). Its size: as large as brings the island's land (`LandOf`, a 36 m grid of `IsLand`) to
+  `LandWanted` (360 ha since D63, 195 before; a city is 5 to 7% of it, and none of seeds 1 to 20 is under `LandLeast`,
+  300 ha), found by halving (`Halvings`); smaller where its land would come within `IslandLayout.Apart` of another
+  island, over `PastSquare` past its square's edge (as far as the game's `Near` looks) or within `HomeKeep` 4 km of home. `EstimatedLand` of a grown island is that measured
   land (`grownLand`). Made once a process for an island and its neighbours (a dictionary).
   **How it keeps the city's ground and harbour:** `IslandShape.Natural` is the higher of the island's own and the grown
   land's, and the grown land is held down (`KeepDrop` under it) seaward of a line square to the harbour's facing

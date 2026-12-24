@@ -248,6 +248,7 @@ public sealed class BoatAfloat
             weight.Hull(a.HullMass, Local(b, a.dryCentre), b.Bilge.Mass, Local(b, b.Bilge.Centre), a.dryInertia, b.design.mass);
             foreach (var c in b.Crew) weight.Load(BoatWeight.CrewMass, Local(b, BoatWeight.CrewAt(BoatWeight.OnDeck(b.design, c.Place), c.High)));
             foreach (var load in b.Cargo) weight.Load(load.Mass, Local(b, load.transform.localPosition));
+            foreach (var (mass, at) in b.Passengers) weight.Load(mass, Local(b, at));
         }
         foreach (var beam in boat.Lashing.Beams) weight.Beam(Beam.Mass, beam.look.localPosition);
         weight.Sum();
@@ -387,8 +388,8 @@ public sealed class BoatAfloat
             var shown = boat.GetComponent<PatchesShown>();
             if (shown != null && shown.Set != null)
             {
-                int broken = BoatPatches.Holed(shown.Set, boat.transform.InverseTransformPoint(at), litres);
-                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: {broken} patches of her hull broken");
+                shown.Deed(PatchesShown.DeedHole, boat.transform.InverseTransformPoint(at), litres);
+                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: {BoatPatches.BrokenBy(litres)} patches of her hull broken");
             }
             else
             {

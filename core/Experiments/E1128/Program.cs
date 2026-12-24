@@ -32,7 +32,6 @@ public static class Program
         float km = args.Length > 2 ? float.Parse(args[2], C) : 30f;
         int repeats = args.Length > 3 ? int.Parse(args[3], C) : 3;
         Directory.CreateDirectory(folder);
-        IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Fill();
         Say($"cores {Environment.ProcessorCount}, seeds 1 to {seeds}, within {km:0} km of home, build within {Reach.BuildWithin:0} m, ship {BoatPace.Ship:0.0} m/s");
 
@@ -179,8 +178,7 @@ public static class Program
             if (s.key < 0)
             {
                 MadeIslands.Stop();
-                IslandWorld.Current.GrowHome(false);
-                IslandWorld.Current.GrowHome(true);
+                IslandWorld.Current.Forget();
                 double from = Work.Seconds();
                 plan = s.name == "home" ? IslandPlan.Home(s.seed) : IslandPlan.Forest(s.seed);
                 planSeconds = Work.Seconds() - from;

@@ -111,6 +111,11 @@ public class KitMesh
     public static KitMesh Made()
     {
         var m = gathering ? new GatheringMesh() : new KitMesh();
+        if (following)
+        {
+            m.followed = new Following();
+            m.Owner(null);
+        }
         if (laying == null) return m;
         m.cells = laying.cells;
         m.fineCells = laying.fineCells;
@@ -158,6 +163,63 @@ public class KitMesh
 
     [System.ThreadStatic] static bool gathering;
 
+    public sealed class Owned
+    {
+        public string kind;
+        public int index;
+        public KitRecipe recipe;
+        public Vector3 corner;
+        public Quaternion turn;
+        public bool mirrored;
+        public readonly List<(int skin, int from, int to)> triangles = new();
+        public readonly List<(int from, int to)> straw = new();
+    }
+
+    sealed class Following
+    {
+        public readonly List<Owned> owned = new();
+        public readonly Dictionary<(string, int), Owned> owners = new();
+        public readonly List<int> began = new();
+        public Owned owner;
+        public int strawBegan;
+    }
+
+    Following followed;
+
+    public IReadOnlyList<Owned> Parted => followed?.owned;
+
+    public static KitMesh Followed(Func<KitMesh> make)
+    {
+        following = true;
+        try
+        {
+            var m = make();
+            m.Owner(null);
+            return m;
+        }
+        finally { following = false; }
+    }
+
+    [ThreadStatic] static bool following;
+
+    public void Owner(string kind, int index = 0)
+    {
+        if (followed is not { } f) return;
+        if (f.owner != null)
+        {
+            for (int k = 0; k < skins.Count; k++)
+            {
+                int from = k < f.began.Count ? f.began[k] : 0, to = skins[k].triangles.Count;
+                if (to > from) f.owner.triangles.Add((k, from, to));
+            }
+            if (thatch.triangles.Count > f.strawBegan) f.owner.straw.Add((f.strawBegan, thatch.triangles.Count));
+        }
+        f.began.Clear();
+        foreach (var k in skins) f.began.Add(k.triangles.Count);
+        f.strawBegan = thatch.triangles.Count;
+        if (!f.owners.TryGetValue((kind ?? "", index), out f.owner)) f.owned.Add(f.owners[(kind ?? "", index)] = f.owner = new Owned { kind = kind, index = index });
+    }
+
     public void Add(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
     {
         if (gathered is { } into)
@@ -165,6 +227,7 @@ public class KitMesh
             into.Add((r, corner, turn, mirrored, marking));
             return;
         }
+        if (followed?.owner is { kind: not null, recipe: null } o) (o.recipe, o.corner, o.turn, o.mirrored) = (r, corner, turn, mirrored);
         bool was = PlaceRecipe(r, corner, turn);
         try { LaidWhole(r, corner, turn, mirrored); }
         finally { inRecipe = was; }
@@ -188,6 +251,7 @@ public class KitMesh
         if (plain && r.nearOnly) return;
         recipes++;
         underLids = r.canopies.Count > 0;
+        sown = r.seed;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
@@ -361,9 +425,11 @@ public class KitMesh
 
     List<KitRoom> rooms;
     List<KitStorey> storeys;
+    int sown;
 
     public void LitFor(KitRecipe r)
     {
+        sown = r?.seed ?? 0;
         rooms = r?.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = r?.storeys.FindAll(x => x.faces);
@@ -624,6 +690,8 @@ public class KitMesh
         var scaled = new Vector3(Inverse(s.size.x), Inverse(s.size.y), Inverse(s.size.z));
         var inPlot = s.turn * Vector3.Scale(outward ? n : -n, scaled);
         k = Lit(k, s.at + s.turn * Vector3.Scale(mid, s.size), inPlot);
+        var laying = KitPaintings.Of(k.look)?.laying ?? default;
+        var facing = inPlot;
         if (mirrored) inPlot.x = -inPlot.x;
         var normal = (turn * inPlot).normalized;
         bool flip = outward == mirrored;
@@ -634,6 +702,7 @@ public class KitMesh
             if (mirrored) q.x = mirrorFrontage - q.x;
             k.vertices.Add(corner + turn * q);
             k.normals.Add(normal);
+            if (laying.ByTheMetre) GrownSkin.Lay(k.uvs, k.vertices.Count - 1, laying.On(s.at + s.turn * Vector3.Scale(p, s.size), facing, s.turn, sown));
         }
         for (int i = 1; i + 1 < local.Length; i++)
         {

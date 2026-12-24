@@ -32,7 +32,7 @@ public sealed class BrokenCliffsIsle
         {
             if (key == "home")
             {
-                plan = IslandPlan.MakeGrownHome(seed);
+                plan = IslandPlan.MakeHome(seed);
                 biome = Array.Find(Biomes.All, b => b.id == "palms");
             }
             else

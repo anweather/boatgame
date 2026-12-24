@@ -36,6 +36,19 @@ public static class CarriedParts
         P(BuiltParts.Kind.Rung, KitLook.Resin, BuiltParts.Shape.Hewn, new Vector3(size * 0.12f, size * 0.14f, -size * 0.08f), new Vector3(size * 0.55f, size * 0.45f, size * 0.6f), Quaternion.Euler(0f, 75f, 8f)),
     };
 
+    public static List<BuiltParts.Part> GuestsBundle(float wide, float high, float deep)
+    {
+        var list = new List<BuiltParts.Part>
+        {
+            P(BuiltParts.Kind.FurledSail, KitLook.Cloth, BuiltParts.Shape.Hewn, Vector3.zero, new Vector3(wide * 0.94f, high * 0.86f, deep * 0.94f), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Mat, BuiltParts.Shape.Round, new Vector3(0f, high * 0.36f, deep * 0.16f), new Vector3(high * 0.36f, high * 0.36f, wide * 1.04f), Quaternion.Euler(0f, 90f, 0f)),
+            P(BuiltParts.Kind.FurledSail, KitLook.Cloth, BuiltParts.Shape.Hewn, new Vector3(wide * 0.1f, high * 0.46f, -deep * 0.2f), new Vector3(high * 0.3f, high * 0.24f, high * 0.3f), Quaternion.Euler(0f, 35f, 12f)),
+        };
+        for (int i = 0; i < RollTies - 1; i++)
+            BuiltParts.Turns(list, new Vector3(wide * 0.5f * (i - 0.5f), 0f, 0f), Quaternion.Euler(0f, 90f, 0f), high * 0.98f, 2);
+        return list;
+    }
+
     public static List<BuiltParts.Part> SailRoll(float thick, float length)
     {
         var list = new List<BuiltParts.Part> { P(BuiltParts.Kind.FurledSail, KitLook.Cloth, BuiltParts.Shape.Round, Vector3.zero, new Vector3(thick * 0.94f, thick * 0.94f, length), Quaternion.identity) };

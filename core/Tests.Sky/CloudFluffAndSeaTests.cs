@@ -7,13 +7,14 @@ public class CloudFluffAndSeaTests
     public void AsBefore() => CloudFluff.Strength = 0f;
 
     [Test]
-    public void OffUnlessAskedFor()
+    public void EachOnWithNoSwitchAndLeftOutByItsOwnName()
     {
-        Assert.That(CloudFluff.Asked(new[] { "Boat.exe", CloudSea.Flag }), Is.EqualTo(0f));
-        Assert.That(CloudFluff.Asked(new[] { "Boat.exe", CloudFluff.Flag }), Is.EqualTo(1f));
+        Assert.That(CloudFluff.Asked(new[] { "Boat.exe" }), Is.EqualTo(1f));
         Assert.That(CloudFluff.Asked(new[] { "Boat.exe", CloudFluff.Flag, "0.5" }), Is.EqualTo(0.5f));
-        Assert.That(CloudSea.Asked(new[] { "Boat.exe", CloudFluff.Flag }), Is.EqualTo(0f));
-        Assert.That(CloudSea.Asked(new[] { "Boat.exe", CloudSea.Flag, CloudFluff.Flag }), Is.EqualTo(1f));
+        Assert.That(CloudFluff.Asked(new[] { "Boat.exe", "-not", "cloud-fluff" }), Is.EqualTo(0f));
+        Assert.That(CloudSea.Asked(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(CloudSea.Asked(new[] { "Boat.exe", "-not", "cloud-fluff" }), Is.EqualTo(1f));
+        Assert.That(CloudSea.Asked(new[] { "Boat.exe", "-not", "cloud-sea" }), Is.EqualTo(0f));
     }
 
     [Test]

@@ -11,9 +11,10 @@ public class LeafLightTests
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
 
     [Test]
-    public void NothingUnlessAskedFor()
+    public void OnWithNoSwitchAndNothingWhenLeftOut()
     {
-        Assert.That(LeafLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-not", "leaf-light" }), Is.EqualTo(0f));
         Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-leaf-light" }), Is.EqualTo(1f));
         Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-leaf-light", "0.5" }), Is.EqualTo(0.5f));
         foreach (float degrees in new[] { 75f, 7f, -6f, -40f }) Assert.That(LeafLight.Shown(0f, Up(degrees)), Is.EqualTo(Vector4.zero), $"the sun at {degrees}");
@@ -98,4 +99,27 @@ public class LeafLightTests
             Assert.That(float.Parse(said.Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(value), name);
         }
     }
+
+    static string Script(string at)
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (!Directory.Exists(Path.Combine(folder, "unity/Assets"))) folder = Path.GetDirectoryName(folder);
+        return File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts", at));
+    }
+
+    [TestCase("LEAF_LIT", "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader")]
+    [TestCase("KIT_LEAF KIT_WET", "Materials/Shaders/Kit.shader")]
+    [TestCase("GROUND_NEW GROUND_LEGEND", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Land/Shaders/Land.shader")]
+    [TestCase("GREAT_SHADOW", "Land/Shaders/CliffRock.shader", "Life/Shaders/Reef.shader", "Look/Shaders/Bird.shader")]
+    [TestCase("SEA_MET", "Sea/Shaders/Sea.shader")]
+    public void WhatIsOffIsNotCompiledIn(string words, params string[] shaders)
+    {
+        foreach (string word in words.Split(' ')) Assert.That(Script("World/LooksCompiled.cs"), Does.Contain($"\"{word}\""));
+        foreach (string shader in shaders) Assert.That(Script(shader), Does.Match($@"#pragma multi_compile\w* _ {words}\r?\n"), shader);
+    }
+
+    [TestCase("World/Shaders/LeafLight.hlsl", "LEAF_LIT")]
+    [TestCase("Sea/Shaders/SeaWhale.hlsl", "SEA_MET")]
+    public void WithoutItsWordTheAnswerIsAConstantNo(string shader, string word) =>
+        Assert.That(Script(shader), Does.Match($@"#if[^\n]*{word}[^\n]*\s+return [^;]+;\s+#else\s+return false;\s+#endif"));
 }

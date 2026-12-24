@@ -13,9 +13,9 @@ public sealed class ShipScene : IScene
     public Vector3 Hi { get; private set; } = new(14f, 21f, 22f);
     public List<(Vector3 at, float reach)> Canopies { get; } = new();
     public List<(Vector3 at, float size, string look)> Lamps { get; } = new();
-    public IEnumerable<Scene.Plain> Plains => plain.Values;
+    public IEnumerable<Scene.Plain> Plains => folk == null ? plain.Values : plain.Values.Concat(folk.laid.frames);
     public float? Mirror { get; }
-    public string Said { get; }
+    public string Said { get; private set; }
 
     readonly ShipDress d = new() { braced = 22f };
     readonly HashSet<string> with;
@@ -26,7 +26,11 @@ public sealed class ShipScene : IScene
 
     public static bool Has(string key) => key.StartsWith("ship");
 
-    public ShipScene(string key, Vector3 eye)
+    readonly AboardScene folk;
+
+    public Vector3 Rides(Vector3 p) => folk != null ? folk.Rides(p) : p;
+
+    public ShipScene(string key, Vector3 eye, float hour = 12f, float[] seconds = null)
     {
         var words = key.Split('-').Skip(1).ToList();
         with = new HashSet<string>(words);
@@ -85,8 +89,14 @@ public sealed class ShipScene : IScene
             if (with.Contains("raft")) Raft(RaftAt, 24f);
             if (with.Contains("pier")) Pier();
         }
-        foreach (string s in words) People(s);
+        if (AboardScene.Moment(words) == null) foreach (string s in words) People(s);
         Peopled();
+        if (AboardScene.Moment(words) is not { } moment) return;
+        folk = new AboardScene(moment, hour, seconds ?? new[] { 0f }, eye);
+        folk.Ground((look, colour) => Skin(look, "", colour, 0.05f));
+        foreach (var m in Built) folk.Heel(m);
+        for (int i = 0; i < Lamps.Count; i++) Lamps[i] = (folk.Rides(Lamps[i].at), Lamps[i].size, Lamps[i].look);
+        Said += folk.Said;
     }
 
     int Played(Vector3 eye)

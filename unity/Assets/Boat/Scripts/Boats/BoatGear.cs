@@ -83,6 +83,8 @@ public sealed class BoatGear
 
     float HandleSize => Grips.HandleSize(Design.length);
 
+    public Vector3 WheelHeld(Vector3 shoulder) => Here.TransformPoint(ShipPlan.WheelGripBy(Here.InverseTransformPoint(shoulder)));
+
     public (Vector3 a, Vector3 b, float worked) GripLine(Handle h, bool atRest = false)
     {
         var at = h.transform.position;

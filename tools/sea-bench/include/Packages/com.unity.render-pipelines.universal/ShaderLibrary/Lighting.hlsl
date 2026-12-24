@@ -98,4 +98,7 @@ half3 GlossyEnvironmentReflection(half3 reflectVector, float3 positionWS, half p
     return lerp(BenchProbeLevel(at, under), BenchProbeLevel(at, under + 1.0), level - under) * occlusion;
 }
 
+#define SAMPLE_TEXTURECUBE_LOD(cube, smp, way, lod) BenchProbeLevel(BenchProbeAt(way), lod)
+#define DecodeHDREnvironment(seen, hdr) (seen)
+
 #endif

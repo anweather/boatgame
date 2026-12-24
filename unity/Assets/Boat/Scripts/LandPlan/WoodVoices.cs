@@ -24,6 +24,7 @@ public sealed class WoodVoices
         IslandPlant.Oak => (Voice.Leaves, 6f),
         IslandPlant.Birch => (Voice.Leaves, 5f),
         IslandPlant.ButtressTree => (Voice.Leaves, 7f),
+        IslandPlant.BrowsedTree => (Voice.Leaves, 6f),
         IslandPlant.StiltTree => (Voice.Leaves, 5f),
         IslandPlant.Hawthorn => (Voice.Leaves, 2f),
         IslandPlant.TreeMallow => (Voice.Leaves, 1.4f),

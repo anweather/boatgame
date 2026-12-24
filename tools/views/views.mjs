@@ -31,6 +31,8 @@ export const viewNames = (text) => parseViews(text, ['name', 'rest']).map((v) =>
 
 export const detailMeant = 1;
 
+export const cloudsMeant = (platform = process.platform) => (platform === 'darwin' ? ['-clouds-light'] : []);
+
 export function missingViews(asked, pictures, said, exists) {
   const missing = [];
   for (const view of asked) {
@@ -73,7 +75,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
     await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance != null && SkyInScene.Handed.InScene != null', seconds: 300 });
     try {
       if (before) console.log(await editor.text(await editor.evaluate(before)));
-      await editor.evaluate(`ViewTaker.Run(${JSON.stringify(list)}, ${JSON.stringify(out)}, false); return 1;`);
+      await editor.evaluate(`CloudsLight.Asked = ${cloudsMeant().length > 0}; ViewTaker.Run(${JSON.stringify(list)}, ${JSON.stringify(out)}, false); return 1;`);
       await editor.until('return ViewTaker.Finished;', { seconds: timeoutMinutes * 60, every: 2000, what: 'the views taken' });
     } finally {
       await editor.stopPlay().catch(() => { });
@@ -81,7 +83,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
   } else {
     if (!existsSync(here.game)) throw new Error('no build: node tools/make/build.mjs first');
     await waitForEditors();
-    const code = await runGame(['-screen-width', String(size[0]), '-screen-height', String(size[1]), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
+    const code = await runGame(['-screen-width', String(size[0]), '-screen-height', String(size[1]), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), ...cloudsMeant(), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
     stopGames();
     if (code !== 0) console.log(`the game ended with ${code}`);
   }

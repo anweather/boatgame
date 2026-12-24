@@ -4,7 +4,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 WIDTH = 640
 SMALL = 320
@@ -75,6 +75,21 @@ def regions(h, w, horizon, near):
     return {k: out[k] for k in order if k in out}
 
 
+def fine(path, size=None):
+    im = Image.open(path).convert("L")
+    if im.size != (size or im.size):
+        im = im.resize(size, Image.LANCZOS)
+    return ImageChops.difference(im, im.filter(ImageFilter.GaussianBlur(2)))
+
+
+def fineness(detail, cells, w, h):
+    mask = bytearray(w * h)
+    for c in cells:
+        mask[c] = 255
+    whole = Image.frombytes("L", (w, h), bytes(mask)).resize(detail.size, Image.NEAREST)
+    return round(ImageStat.Stat(detail, whole).mean[0], 3)
+
+
 def percentile(values, q):
     v = sorted(values)
     at = (len(v) - 1) * q / 100.0
@@ -105,10 +120,13 @@ def compare(taken, golden, out, views_json):
         la, lb = lab(a), lab(b)
         de = [math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2) for p, q in zip(la, lb)]
         w, h = a.size
+        fa = fine(a_path)
+        fb = fine(b_path, fa.size)
         found = {}
         for k, cells in regions(h, w, v.get("horizon"), v.get("near")).items():
             d = [de[c] for c in cells]
-            found[k] = {"mean": round(sum(d) / len(d), 2), "p95": round(percentile(d, 95), 2), "light": [spread([la[c][0] for c in cells]), spread([lb[c][0] for c in cells])]}
+            found[k] = {"mean": round(sum(d) / len(d), 2), "p95": round(percentile(d, 95), 2), "light": [spread([la[c][0] for c in cells]), spread([lb[c][0] for c in cells])],
+                        "fine": [fineness(fa, cells, w, h), fineness(fb, cells, w, h)]}
         heat = Image.new("L", (w, h))
         heat.putdata([int(min(max(x * 12, 0), 255)) for x in de])
         grey = b.convert("L").point(lambda x: x // 3)

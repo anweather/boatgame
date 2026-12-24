@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Soft sand's numbers (B209, GLOSSARY: soft sand): where the live square of sand round a player lies and when it moves, the lasting squares behind it, and the shape each touch stamps (a print, the heap a scoop makes and the moat round it it was dug from, a keel's furrow) so that a scoop moves sand and makes none, and a print presses its sand into its rim on the square's own texels. SandPatch does the drawing and the GPU's part.
+// Soft sand's numbers (B209, GLOSSARY: soft sand): where the live square of sand round a player lies and when it moves, the lasting squares behind it, and the shape each touch stamps (a print, the heap a scoop makes and the moat round it it was dug from, a keel's furrow) so that a scoop moves sand and makes none, and a print presses its sand into its rim on the square's own texels. EverDrawn: which mixes of the land shader's keywords the game can meet, for the build to leave the others out: the soft sand's own mesh is drawn only while its square is live, by no fading far copy and with no shadow. SandPatch does the drawing and the GPU's part.
 public static class SandPatchPlan
 {
     public const int Texels = 1024;
@@ -15,6 +15,10 @@ public static class SandPatchPlan
     public const float LastingWears = 1800f;
     public const float PrintDeep = 0.018f, PrintRim = 0.3f, PrintHalfWide = 0.055f, PrintHalfLong = 0.135f, PrintToeIn = 0.012f;
     public const float ScoopReach = 0.4f, MoatHalfWidth = 0.3f, MoatEven = 0.2875f, ScoopsSpread = 110f, HeapsToward = 0.1f;
+
+    public const string PatchKeyword = "_SAND_PATCH", OverlayKeyword = "_SAND_OVERLAY";
+
+    public static bool EverDrawn(bool patch, bool overlay, bool fading, bool casting) => !overlay || (patch && !fading && !casting);
 
     public enum Kind { Print = 0, Hollow = 1, Heap = 2, Furrow = 3, Moat = 4 }
 

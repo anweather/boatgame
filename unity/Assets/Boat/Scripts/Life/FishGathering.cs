@@ -63,13 +63,13 @@ public sealed class FishGathering
     public float Times(Vector2 at) => scale * (Thin + Rich(at));
 
     static readonly Dictionary<(int seed, int i, int j), FishGathering> tiles = new();
-    static (IslandWorld world, int sources, bool grown, float width, float offset) tilesOf;
+    static (IslandWorld world, int sources, float width, float offset) tilesOf;
 
     public static FishGathering Of(int worldSeed, Vector2 at)
     {
         var belts = WindBelts.For(worldSeed, Pace.Settings);
         var world = IslandWorld.Current;
-        var sums = (world, world.Sources, world.Options.homeGrown, belts.width, belts.offset);
+        var sums = (world, world.Sources, belts.width, belts.offset);
         var key = (worldSeed, Mathf.FloorToInt(at.x / Tile), Mathf.FloorToInt(at.y / Tile));
         lock (tiles)
         {

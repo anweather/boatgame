@@ -190,6 +190,7 @@ public class CrewChart : MonoBehaviour
                 var middle = CrewChartFeed.VillageAt(plan);
                 Chart.Visited(new ChartPlace { key = 1, x = middle.x, y = middle.y, city = false });
             }
+            if (NewHomeKept.Where is { } moved && (at - moved.village).magnitude < CrewChartFeed.NewHomeRound) Chart.Visited(new ChartPlace { key = CrewChartFeed.NewHomeKey, x = Mathf.RoundToInt(moved.village.x), y = Mathf.RoundToInt(moved.village.y), city = false });
         }
         feed.Was(who, ashore);
     }

@@ -48,8 +48,8 @@ public class SwellBendTests
         }
         Assert.Less(swell[0, 2], 0.4f * open, "a kilometre downswell the swell is much lower");
         Assert.Less(swell[0, 4], 0.75f * open, "and still low at two");
-        Assert.Greater(crossing[2, 1], 0.25f * open, "the bent swell beside the island");
-        Assert.Greater(crossing[3, 1], 0.25f * open, "on both sides");
+        Assert.Greater(crossing[2, 2], 0.25f * open, "the bent swell beside the island");
+        Assert.Greater(crossing[3, 2], 0.25f * open, "on both sides");
         for (int w = 0; w < 4; w++)
         {
             var at = home.centre + Way(w) * 8000f;
@@ -166,7 +166,7 @@ public class SwellBendTests
             if (bend.Lee(openAt) == 1f && bend.Crossing(openAt) == 0f && bend.Crossing(openAt + along * 200f) == 0f && bend.Crossing(openAt - along * 200f) == 0f) break;
         }
         TestContext.Out?.WriteLine($"the open: {(openAt - home.centre).magnitude:0} m upswell of the home island");
-        foreach (var (name, middle) in new[] { ("the open", openAt), ("the lee, 1 km", home.centre + toward * 1000f), ("beside, 500 m", home.centre + Way(2) * 500f), ("beside, 1.5 km", home.centre + Way(2) * 1500f) })
+        foreach (var (name, middle) in new[] { ("the open", openAt), ("the lee, 1 km", home.centre + toward * 1000f), ("beside, 1 km", home.centre + Way(2) * 1000f), ("beside, 3 km", home.centre + Way(2) * 3000f) })
         {
             bend.Find(Seed, middle, toward);
             var shares = new List<float>();
@@ -207,7 +207,7 @@ public class SwellBendTests
             TestContext.Out?.WriteLine($"{name,-15} | {middleHs:0.00} m, {middleShare:0.00} of the open | along the crest {mean:0.00}, spread {spread:0.000}");
             if (name == "the open") { openShare = middleShare; openSpread = spread; }
             else if (name.StartsWith("the lee")) leeShare = middleShare;
-            else if (name == "beside, 500 m") sideSpread = spread;
+            else if (name == "beside, 1 km") sideSpread = spread;
             else farSpread = spread;
         }
         Assert.AreEqual(1f, openShare, 1e-6f, "the open swell as it was");

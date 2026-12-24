@@ -1,0 +1,10 @@
+12977 tunes looked at; the distance in mean semitones, 0 is the same line
+phrase 1: 0.50 NACH DER HEIMATH MOECHT ICH WIEDER (fink0.abc); 0.53 The Shamrock Shore (0001-0050.abc); 0.53 Da shuang mawozi songgei ni (han1.abc)
+phrase 2: 0.59 Han yang ge (han1.abc); 0.59 The Twin Brothers (1176-1275.abc); 0.62 Der betruegerische Freier (ballad20.abc)
+phrase 3: 0.39 NEAL GOW'S WIFE -- STRATHSPEY (NealGowsWifeStrathspey.abc); 0.39 Der Vorwirt (dva0.abc); 0.49 BAYERN O HEIMATLAND (boehme10.abc)
+phrase 4: 0.56 Turkies in the Straw (1476-1555.abc); 0.65 Der Schwartenhals (altdeu20.abc); 0.71 I Love the Youth. (book6.abc)
+phrases 1 and 2: 0.97 Jan Borluut (altdeu20.abc); 1.04 O Venus bant (oVenusBant.abc); 1.05 Der grausame Bruder (ballad30.abc)
+phrases 3 and 4: 0.77 Jie zai tianli hao douke (han1.abc); 0.95 Ga laohan (han1.abc); 1.00 Das Hausen fllt mir viel zu schwer (3-93), S. 256 (lot.abc)
+the whole: 1.60 "Kluge Heirath" (zuccal0.abc); 1.63 Logie o' Buchan. (book4.abc); 1.63 La Deploration de la morte de Johannes Ockeghem (laDeplorationDeLaMorteDeJohannesOckeghem.abc)
+for 12 tunes of the corpus, the nearest other tune to the whole: median 1.66, a tenth under 0.38
+for 12 tunes of the corpus, the nearest other tune to a phrase: median 0.85, a tenth under 0.25

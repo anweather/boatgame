@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20), and the chance moment waiting and the budget's quiet (B289, version 21), and each boat's and building's patches, wet, scorched and burning, by its name (X17, version 22: PatchPack's text with the thing's dials beside it; an older save's are all dry and unburnt), and the crew's chart (H12, version 23: ChartSaved's text; an older save's is empty, a new chart), and whether the home island was the grown one (C160, version 25; every older save was made on today's), and the ice the players broke, the bites out of the ice wall and the drifting ice shattered (W07, version 26: IceBreaks' text; an older save's is none), and each boat's chafed sheets, worn, parted and knotted (B512, version 31: ChafeSaved; an older save's are all whole), and when a chance moment waiting settles and each boat's time in a great storm since her last freak wave (B490, version 33; an older save's settle by their kind and count from none), and the ice each boat carries and the drifting pieces blocks were cut from (W24, version 34: IceSaved, IceTakenSaved; an older save's is none), and the sign each boat's freak wave was foretold by and the rogue waves running in the water (#1582, version 35; an older save's are none), what the villagers have said and what of the crew they know (#1567, version 36), and what has become of the crew's ship, her name, her keepsakes, her last night and her pieces paid for (#1655, version 37: ShipStory's text; an older save's is a new ship), with every place it holds of a body in the world that Lifted can move onto the ground. It knows its version (a newer one is refused, an older one is brought up to today's), the crew's asks, coins and what they have earned (#1560, version 38), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20), and the chance moment waiting and the budget's quiet (B289, version 21), and each boat's and building's patches, wet, scorched and burning, by its name (X17, version 22: PatchPack's text with the thing's dials beside it; an older save's are all dry and unburnt), and the crew's chart (H12, version 23: ChartSaved's text; an older save's is empty, a new chart), and whether the home island was the grown one (C160, version 25; every older save was made on today's), and the ice the players broke, the bites out of the ice wall and the drifting ice shattered (W07, version 26: IceBreaks' text; an older save's is none), and each boat's chafed sheets, worn, parted and knotted (B512, version 31: ChafeSaved; an older save's are all whole), and when a chance moment waiting settles and each boat's time in a great storm since her last freak wave (B490, version 33; an older save's settle by their kind and count from none), and the ice each boat carries and the drifting pieces blocks were cut from (W24, version 34: IceSaved, IceTakenSaved; an older save's is none), and the sign each boat's freak wave was foretold by and the rogue waves running in the water (#1582, version 35; an older save's are none), and what has become of the crew's ship, her name, her keepsakes, and her last night (#1655, version 36: ShipStory's text; an older save's is a new ship), and which hands the player has learnt (version 37: HandsLearnt's bits; an older save's are both, once a log has been laid or there was no raft to build), and the crew's asks, coins, what they have earned and the ship's pieces paid for (#1560, version 38: AsksSaved's text; an older save's is a new start), and what the villagers have said and what of the crew they know (#1567, version 39: SpokenBook's text; an older save's is empty), with every place it holds of a body in the world that Lifted can move onto the ground. It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 38;
+    public const int Version = 42;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -95,9 +95,13 @@ public class SaveGame
     public List<IceSaved> iceAboard = new();
     public List<IceTakenSaved> iceTaken = new();
     public string rogues = "";
-    public string spoken = "";
     public string shipStory = "";
+    public int handsLearnt;
     public string asks = "";
+    public string spoken = "";
+    public string song = "";
+    public string newHome = "";
+    public string carried = "";
 
     [System.Serializable]
     public class Beginning
@@ -179,20 +183,28 @@ public class SaveGame
     public bool ChafeKept => version >= 32;
     public bool IceAboardKept => version >= 34;
     public bool RoguesKept => version >= 35;
-    public bool SpokenKept => version >= 36;
-    public bool ShipStoryKept => version >= 37;
+    public bool ShipStoryKept => version >= 36;
+    public bool SpokenKept => version >= 39;
 
-    public int Lifted(System.Func<Vector3, Vector3> onto)
+    public const int LaidAtTheStart = 2, BothHands = 3;
+
+    public int HandsKnown => version >= 37 ? handsLearnt : castaway is { begun: true, done: false } && castaway.logs <= LaidAtTheStart ? 0 : BothHands;
+
+    public int Lifted(System.Func<Vector3, Vector3> onto) => Lifted(onto, onto);
+
+    public int Lifted(System.Func<Vector3, Vector3> onto, System.Func<Vector3, Vector3> afloat)
     {
         int moved = 0;
-        Vector3 Lift(Vector3 at)
+        Vector3 By(System.Func<Vector3, Vector3> way, Vector3 at)
         {
-            var to = onto(at);
+            var to = way(at);
             if (to != at) moved++;
             return to;
         }
-        if (raftThere) raftAt = Lift(raftAt);
-        if (anchorOut > 0f) anchorStone = Lift(anchorStone);
+        Vector3 Lift(Vector3 at) => By(onto, at);
+        Vector3 Boat(Vector3 at) => By(afloat, at);
+        if (raftThere) raftAt = Boat(raftAt);
+        if (anchorOut > 0f) anchorStone = Boat(anchorStone);
         standing = Lift(standing);
         if (castaway?.partAt != null)
             for (int i = 0; i < castaway.partAt.Length; i++) castaway.partAt[i] = Lift(castaway.partAt[i]);
@@ -208,14 +220,14 @@ public class SaveGame
         }
         foreach (var r in ownRafts)
         {
-            r.at = Lift(r.at);
-            if (r.anchorOut > 0f) r.anchorStone = Lift(r.anchorStone);
+            r.at = Boat(r.at);
+            if (r.anchorOut > 0f) r.anchorStone = Boat(r.anchorStone);
         }
-        if (shipLaid) shipAt = Lift(shipAt);
-        if (shipConeOut > 0f) shipCone = Lift(shipCone);
-        if (shipAnchorOut > 0f) shipAnchorStone = Lift(shipAnchorStone);
-        if (canoeLaid) canoeAt = Lift(canoeAt);
-        if (canoeLaid && canoeAnchorOut > 0f) canoeAnchorStone = Lift(canoeAnchorStone);
+        if (shipLaid) shipAt = Boat(shipAt);
+        if (shipConeOut > 0f) shipCone = Boat(shipCone);
+        if (shipAnchorOut > 0f) shipAnchorStone = Boat(shipAnchorStone);
+        if (canoeLaid) canoeAt = Boat(canoeAt);
+        if (canoeLaid && canoeAnchorOut > 0f) canoeAnchorStone = Boat(canoeAnchorStone);
         return moved;
     }
 
@@ -252,6 +264,9 @@ public class SaveGame
         spoken ??= "";
         shipStory ??= "";
         asks ??= "";
+        song ??= "";
+        newHome ??= "";
+        carried ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -259,6 +274,8 @@ public class SaveGame
         if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
         return this;
     }
+
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried)\":\\s*\"\"", "");
 
     public static string BackupOf(string name)
     {
@@ -272,8 +289,10 @@ public class SaveGame
         store.Put(tmp, format.Write(save));
         if (store.Has(name))
         {
-            if (Parse(store.Text(name), format, out string problem) != null)
+            if (Parse(store.Text(name), format, out string problem) is { } before)
             {
+                string kept = KeptFrom(name, before);
+                if (before.version < Version && !store.Has(kept)) store.Copy(name, kept);
                 string bak = BackupOf(name);
                 if (store.Has(bak) && Parse(store.Text(bak), format, out string bakProblem) == null) store.Move(bak, Aside(store, bak, bakProblem));
                 store.Copy(name, bak);
@@ -282,6 +301,14 @@ public class SaveGame
             else store.Move(name, Aside(store, name, problem));
         }
         store.Move(tmp, name);
+    }
+
+    public static string KeptFrom(string name, SaveGame older)
+    {
+        string by = string.IsNullOrEmpty(older.game) ? "v" + older.version : older.game;
+        foreach (char c in "\\/:*?\"<>|") by = by.Replace(c, '-');
+        int dot = name.LastIndexOf('.');
+        return dot > 0 ? name.Substring(0, dot) + ".from-" + by + name.Substring(dot) : name + ".from-" + by;
     }
 
     public static string AsideOf(string name, string problem, int n = 1)

@@ -22,7 +22,7 @@ public class PalmGroveTests
 
     static List<IslandPlan> Seeded(int seed)
     {
-        var plans = new List<IslandPlan> { IslandPlan.Home(seed) };
+        var plans = new List<IslandPlan> { IslandPlan.MakeKeptHome(seed) };
         for (int j = -2; j <= 2; j++)
             for (int i = -2; i <= 2; i++)
             {
@@ -165,7 +165,7 @@ public class PalmGroveTests
     public void TheyAreTheSameEveryRun()
     {
         var a = All(Seed)[0].palms;
-        var plan = IslandPlan.MakeHome(Seed);
+        var plan = IslandPlan.MakeKeptHome(Seed);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var b = PalmGroves.Place(plan, Seed);
         double after = clock.Elapsed.TotalMilliseconds;

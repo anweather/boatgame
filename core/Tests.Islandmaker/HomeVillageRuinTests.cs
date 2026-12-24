@@ -1,4 +1,5 @@
-// What the ruining storm leaves of the starting village (S06), on the grown home island of seeds 1 to 5: two to four of its nine buildings keep a roof; a building in the lee never fares worse than the same one in the open, nor a younger or stronger one worse than an older or weaker; the dock, the canoes and the racks lie on dry ground no higher than the sea came, clear of what stands; every palm about it is down; all 24 people are out before anything falls or the sea rises, sit it out in the hill's lee and come down after; a second run is the same, and its line of text brings the same village back.
+using System.Collections.Generic;
+// What the ruining storm leaves of the starting village (S06), on the grown home island of seeds 1 to 5: two to four of its nine buildings keep a roof; a building in the lee never fares worse than the same one in the open, nor a younger or stronger one worse than an older or weaker; the dock, the canoes and the racks lie on dry ground no higher than the sea came, clear of what stands; every palm about it is down; all 24 people are out before anything falls or the sea rises, sit it out in the hill's lee and come down after; in the still eye they stand where the second wind is borne; one is late, in a home that loses its thatch in the first half, whom three minutes are too short for at their own pace and enough for with help; the second half takes what the first left racked, and the eye shows the village half ruined; a second run is the same, and its line of text brings the same village back.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine;
 public class HomeVillageRuinTests
 {
     static readonly int[] Seeds = { 1, 2, 3, 4, 5 };
-    static readonly IslandWorld Grown = new(new IslandOptions(homeGrown: true));
+    static readonly IslandWorld Grown = new();
 
     static HomeVillagePlan Plan(int seed, out IslandPlan island)
     {
@@ -14,12 +15,12 @@ public class HomeVillageRuinTests
         return HomeVillage.Lay(HomeVillageSite.Of(seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z))));
     }
 
-    static HomeRuinStorm Storm(int seed) => new() { way = RuiningStorm.Way(seed), over = RuiningStorm.Over, wind = RuiningStorm.WindSpeed };
+    static HomeRuinStorm Storm(int seed) => new() { way = RuiningStorm.Way(seed), wind = RuiningStorm.WindSpeed };
 
-    static HomeVillageRuin Ruin(int seed, string text = null)
+    static HomeVillageRuin Ruin(int seed, string text = null, IReadOnlyList<(int, HomeAge)> guests = null)
     {
         var plan = Plan(seed, out var island);
-        return HomeVillageRuin.Of(plan, Storm(seed), PalmGroves.Place(island, seed).Select(p => (island.centre + p.Foot, p.height)), text);
+        return HomeVillageRuin.Of(plan, Storm(seed), PalmGroves.Place(island, seed).Select(p => (island.centre + p.Foot, p.height)), text, guests);
     }
 
     [Test]
@@ -95,22 +96,53 @@ public class HomeVillageRuinTests
         var r = Ruin(seed);
         Assert.AreEqual(24, r.people.Count);
         CollectionAssert.AreEqual(r.plan.huts.Select(h => h.household.People), r.plan.huts.Select(h => r.people.Count(p => p.hut == h.index)));
+        Sheltered(r, seed);
+    }
+
+    [Test]
+    public void TheSingersWhoCameAreCountedWithTheTwentyFour([ValueSource(nameof(Seeds))] int seed)
+    {
+        var guests = new[] { (HomeVillageData.Kept, HomeAge.Old), (HomeVillageData.Boatwright, HomeAge.Child), (HomeVillageData.ReefFamily, HomeAge.Grown), (HomeVillageData.Elders, HomeAge.Grown) };
+        var r = Ruin(seed, null, guests);
+        Assert.AreEqual(28, r.people.Count);
+        foreach (var (hut, age) in guests) Assert.AreEqual(r.plan.huts[hut].household.People + 1, r.people.Count(p => p.hut == hut));
+        Assert.AreEqual(Ruin(seed).Text, r.Text, "the same village is left");
+        Sheltered(r, seed);
+    }
+
+    static void Sheltered(HomeVillageRuin r, int seed)
+    {
         Assert.Greater(r.refugeLee, 0.9f, "in the lee of the hill");
-        for (float since = -2400f; since < r.storm.over + 3600f; since += 5f)
+        Assert.GreaterOrEqual(r.acrossLee, HomeVillageRuin.BackHides, "and of the second wind");
+        for (float since = -2400f; since < r.storm.Over + 3600f; since += 5f)
         {
             float sea = r.SeaAt(since);
             foreach (var p in r.people)
             {
                 if (p.Indoors(since))
                 {
+                    if (p.late)
+                    {
+                        var home = r.buildings[p.hut];
+                        Assert.That(home.At(since), Is.LessThan(HomeLeft.Down));
+                        Assert.AreEqual(0f, home.wet, "no sea in it");
+                        continue;
+                    }
                     Assert.AreEqual(0f, sea);
                     foreach (var b in r.buildings) Assert.Greater(b.goesAt, since);
                     continue;
                 }
                 var at = p.At(since);
+                if (p.late)
+                {
+                    if (sea > 0f) Assert.Greater(Mathf.Min(r.plan.Ground(at), r.plan.Ground(r.late.AtFetched(since))), sea);
+                    continue;
+                }
                 if (sea > 0f) Assert.Greater(r.plan.Ground(at), sea, $"seed {seed}, from {r.plan.huts[p.hut].name} at {since:0} s");
-                if (since < 0f || since > r.storm.over + 120f) continue;
-                Assert.AreEqual(p.refuge, at);
+                if (since < 0f || since > r.storm.Over + 120f) continue;
+                var shape = r.storm.shape;
+                if (since < shape.EyeFrom) Assert.Less((p.refuge - at).magnitude, 0.01f);
+                else if (since > shape.EyeTo) Assert.Less((p.across - at).magnitude, 0.01f, "across before the wind is back");
                 Assert.Greater(r.buildings.Min(b => b.hut.Outside(at)), 5f);
             }
         }
@@ -120,7 +152,52 @@ public class HomeVillageRuinTests
                 Assert.Greater((r.people[a].refuge - r.people[b].refuge).magnitude, 1f);
                 Assert.Greater((r.people[a].beach - r.people[b].beach).magnitude, 1f);
             }
-        TestContext.Out?.WriteLine($"seed {seed}: the first leaves {-r.people.Min(p => p.leaves) / 60f:0} min before it, all in the lee {-r.people.Max(p => p.arrives) / 60f:0} min before; {(r.refuge - r.plan.site.middle).magnitude:0} m from the fire, {r.plan.Ground(r.refuge):0} m up; all on the beach {(r.people.Max(p => p.back) - r.storm.over) / 60f:0} min after it is past");
+        TestContext.Out?.WriteLine($"seed {seed}: the first leaves {-r.people.Min(p => p.leaves) / 60f:0} min before it, all in the lee {-r.people.Max(p => p.arrives) / 60f:0} min before; {(r.refuge - r.plan.site.middle).magnitude:0} m from the fire, {r.plan.Ground(r.refuge):0} m up; all on the beach {(r.people.Max(p => p.back) - r.storm.Over) / 60f:0} min after it is past");
+    }
+
+    [Test]
+    public void TheEyeShowsAVillageHalfRuinedAndTheSecondWindGoesOn([ValueSource(nameof(Seeds))] int seed)
+    {
+        var r = Ruin(seed);
+        var shape = r.storm.shape;
+        foreach (var b in r.buildings)
+        {
+            Assert.AreEqual(HomeLeft.Whole, b.At(-1f));
+            Assert.AreEqual(b.first, b.At(shape.Middle));
+            Assert.AreEqual(b.left, b.At(shape.Over));
+            Assert.GreaterOrEqual(b.left, b.first);
+            if (b.first != HomeLeft.Whole) Assert.That(b.goesAt, Is.InRange(0f, shape.EyeFrom), b.hut.name);
+            if (b.left != b.first) Assert.That(b.worseAt, Is.InRange(shape.EyeTo, shape.SecondTo), b.hut.name);
+        }
+        Assert.Greater(r.buildings.Count(b => b.goesAt < shape.EyeFrom), 2, "the first half takes most");
+        Assert.Greater(r.buildings.Count(b => b.worseAt < shape.Over), 0, "the second takes some");
+        Assert.Greater(r.buildings.Count(b => b.first == HomeLeft.Whole), 1);
+        foreach (var p in r.palms) Assert.That(p.goesAt, p.second ? Is.InRange(shape.EyeTo, shape.SecondTo) : Is.InRange(shape.rise, shape.EyeFrom));
+        foreach (var x in r.strewn) Assert.Less(x.goesAt, shape.EyeFrom);
+        TestContext.Out?.WriteLine($"seed {seed}: in the eye {string.Concat(r.buildings.Select(b => (int)b.first))}, after {string.Concat(r.buildings.Select(b => (int)b.left))}; palms down in the second wind {r.palms.Count(p => p.second)} of {r.palms.Count}");
+    }
+
+    [Test]
+    public void OneIsLateAndTheEyeIsTooShortAtTheirPaceAndLongEnoughWithHelp([ValueSource(nameof(Seeds))] int seed)
+    {
+        var r = Ruin(seed);
+        var late = r.late;
+        Assert.IsNotNull(late);
+        Assert.AreEqual(1, r.people.Count(p => p.late));
+        Assert.AreEqual(HomeAge.Old, late.who.age);
+        Assert.That(late.home.first, Is.EqualTo(HomeLeft.Torn).Or.EqualTo(HomeLeft.Bare), "it loses its thatch in the first half");
+        Assert.Less(late.home.goesAt, late.eyeFrom);
+        Assert.Greater(late.Alone, late.eyeTo);
+        Assert.Greater(late.AtTheirOwnPace, late.eyeTo);
+        Assert.Less(late.Helped, late.eyeTo);
+        Assert.Greater(late.Helped, late.eyeTo - 60f, "not by much");
+        Assert.That(late.pace, Is.InRange(HomeVillageRuin.OldSlowest, HomeVillageRuin.OldQuickest));
+        Assert.Less((late.AtFetched(late.eyeTo) - late.who.across).magnitude, 0.1f);
+        Assert.Greater((late.who.At(late.eyeTo) - late.who.across).magnitude, 0.5f, "caught short of it alone");
+        Assert.Less((late.who.At(late.who.comesDown) - late.who.across).magnitude, 0.1f, "and in it before the end, whoever came (D24)");
+        Assert.Less((late.who.beach - late.who.At(late.who.back + 1f)).magnitude, 0.01f);
+        Assert.Less((late.who.beach - late.AtFetched(late.who.back + 60f)).magnitude, 0.01f);
+        TestContext.Out?.WriteLine($"seed {seed}: late in {late.home.hut.name}, {late.home.first.ToString().ToLowerInvariant()} at {late.home.goesAt / 60f:0.0} min; {HomeVillage.Length(late.back):0} m from the far lee at {late.pace:0.00} m/s; helped in {late.Helped - late.eyeFrom:0} s of the eye, at their own pace {late.AtTheirOwnPace - late.eyeFrom:0}, by themselves {late.Alone - late.eyeFrom:0}; the others cross {(r.across - r.refuge).magnitude:0} m");
     }
 
     [Test]

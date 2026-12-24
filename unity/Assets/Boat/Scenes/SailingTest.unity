@@ -119,6 +119,53 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &230553275081000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230553275081001}
+  - component: {fileID: 230553275081002}
+  m_Layer: 0
+  m_Name: Whales
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &230553275081001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230553275081000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &230553275081002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230553275081000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca345dfa15921ea24740615cfbb3cd2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Life::Whales
+  whale: {fileID: 4800000, guid: f72569e4bcc50f6547d01dea97d186b1, type: 3}
+  spout: {fileID: 4800000, guid: 303e61581ad85da4119786eb10f217e0, type: 3}
+  seed: 1
 --- !u!1 &890251098915000
 GameObject:
   m_ObjectHideFlags: 0
@@ -470,6 +517,52 @@ MonoBehaviour:
   windows: {fileID: 4800000, guid: 3b3880ecaac67456b9a87718631b87d0, type: 3}
   glow: {fileID: 2100000, guid: a8eba1f46890f45489262cfa68429738, type: 2}
   farLights: {fileID: 4800000, guid: 6aaaad5cdd8c748d69144ac6e942bbc4, type: 3}
+--- !u!1 &1352173307021000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1352173307021001}
+  - component: {fileID: 1352173307021002}
+  m_Layer: 0
+  m_Name: Legends
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1352173307021001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1352173307021000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1352173307021002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1352173307021000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 117116b2e102b3f775d4bc4f7e8cb5e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.LegendShown::Legends
+  marks: {fileID: 4800000, guid: 9035810f671f64b5512c74e615fec4d3, type: 3}
+  hoofLight: 0.8
 --- !u!1 &1373699223124000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1118,6 +1211,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!1 &2238562585759000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2238562585759001}
+  - component: {fileID: 2238562585759002}
+  m_Layer: 0
+  m_Name: Dinosaurs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2238562585759001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2238562585759000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2238562585759002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2238562585759000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5b630253e9cf9f76be5bbe1620d5e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.LegendDrawn::Dinosaurs
+  material: {fileID: 2100000, guid: c0c0459b8c73f4c9dbd6b282ec67129a, type: 2}
 --- !u!1 &2542162129201000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3267,6 +3405,51 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
   - {fileID: 2100000, guid: 46391fc9fd1310e46af9048b86b3fdfe, type: 2}
   - {fileID: 2100000, guid: 4800ec859285e415e8eb9636870d1df4, type: 2}
+--- !u!1 &5161981781318000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5161981781318001}
+  - component: {fileID: 5161981781318002}
+  m_Layer: 0
+  m_Name: Animals ashore
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5161981781318001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161981781318000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5161981781318002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161981781318000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2c726282fd64ca19decc46a28e6364e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Life::AshoreAnimals
+  material: {fileID: 2100000, guid: 5a145db6f495249d7ba4960e9caf3420, type: 2}
 --- !u!1 &5492204586071000
 GameObject:
   m_ObjectHideFlags: 0
@@ -5164,7 +5347,11 @@ SceneRoots:
   - {fileID: 4915436364342001}
   - {fileID: 1483710353735001}
   - {fileID: 5627212531821001}
+  - {fileID: 5161981781318001}
+  - {fileID: 230553275081001}
   - {fileID: 8464971134265001}
+  - {fileID: 1352173307021001}
+  - {fileID: 2238562585759001}
   - {fileID: 7757333536175001}
   - {fileID: 2542162129201001}
   - {fileID: 8856561664262001}

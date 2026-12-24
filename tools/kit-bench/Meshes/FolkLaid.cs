@@ -1,6 +1,7 @@
 // The home village's people laid in the kit bench's scenes as the game would draw them (HomeVillageAlive, LiveBody): at a clock's hour, or frame by frame for a film, each with what they hold, painted in their own colours by one small picture. Near the eye the study's near figures if BENCH_PEOPLE names a folder of them (docs/design/studies/149-figures/people/making/crowd_shapes.py near <folder>), else and farther off the small far figures the game ships.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -8,14 +9,17 @@ using UnityEngine;
 public sealed class FolkLaid
 {
     public const int Side = 256;
+    public const int SongWorld = 5;
     public const float NearTo = 16f, WarmUp = 2.5f, Step = 1f / 30f;
 
     public readonly List<Scene.Plain> frames = new();
+    public readonly List<(KitRecipe recipe, Vector3 at, Quaternion turn)> things = new();
+    public readonly List<(Vector3 at, int frame)> lanterns = new();
     public readonly Color[] colours = new Color[Side * Side];
+    Scene.Picture painted;
     readonly Dictionary<Color32, int> at = new();
     readonly Dictionary<string, PersonShape> shapes = new();
-    readonly Dictionary<PersonRow, Color32[]> painted = new();
-    static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE");
+    static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE"), song = Environment.GetEnvironmentVariable("BENCH_SONG");
 
     static string Root
     {
@@ -54,31 +58,119 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, string beasts = null, Vector3 at = default) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye, beasts, at) : null;
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null, HomeVillageAlive lived = null, string beasts = null, Vector3 at = default) => key == HomeVillageMade.Key ? Home(lived ?? Living(HomeVillageMade.Plan, hour, storm ?? HomeStorm.Calm, null, beasts), hour, seconds, eye, beasts, at) : null;
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, string beasts, Vector3 at)
+    public static FolkLaid NewHome(NewVillageScene village, float[] seconds, Vector3 eye)
+    {
+        var alive = new NewHomeAlive(village.laid.Plan, village.rising.deeds, village.Dawn, village.shift, Rows, Frames, 50f);
+        var laid = new FolkLaid();
+        var fire = new FireSung(alive.life, alive.Flames(village.hour), 1631);
+        fire.Begins(FireSong.OneLine(OldSong.Lines.Length - 1), alive.SecondsAt(NewHomeAlive.SongFrom));
+        bool sings = village.hour >= NewHomeAlive.SongFrom;
+        laid.Lay(alive.life, alive.SecondsAt(village.hour), seconds, eye, i => HomeCast.All[i].hat && village.hour < 17f, (p, t) => sings ? fire.Now(p.index, alive.life.Now(p, fire.Own(p.index, t)), t, eye) : alive.life.Now(p, t), (p, t) => sings ? fire.Voice(p.index, t) : null);
+        return laid;
+    }
+
+    public static float ShowerFor(string asked) => asked == null || !asked.StartsWith("shower") ? float.NaN : float.Parse(asked.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture);
+
+    public static HomeVillageAlive Living(HomeVillagePlan plan, float hour, HomeStorm storm, string weather, string beasts = null)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
-        var words = beasts?.Split('+') ?? Array.Empty<string>();
-        var sky = beasts == null ? null : DaySky.Fair();
-        foreach (var w in words)
+        float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, SkyOf(beasts), storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true) : null);
+        if (weather == null) return alive;
+        float since = ShowerFor(weather);
+        var sky = weather == "fog" ? new VillageSky().WithFog(0f, 24f * secondsAnHour) : float.IsNaN(since) ? new VillageSky() : VillageSky.Shower((t - since - 25f, t - since, t - since + ShowerLasts));
+        VillageDay.Lay(alive, sky, alive.WaysGround());
+        return alive;
+    }
+
+    public const float ShowerLasts = 140f;
+
+    public static bool OnSand(string key) => key.StartsWith(HomeVillageMade.Key) || key.StartsWith("stilt");
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Moving(HomeStorm storm) => HomeVillageWorks.Moving(HomeVillageMade.Plan, storm);
+
+    public static HomeStorm Storms(float since, float lasts) => HomeVillageMade.Storm = new HomeStorm(since, lasts);
+
+    public static HomeVillageAlive Lived(float hour, HomeStorm storm, string weather)
+    {
+        var lived = Living(HomeVillageMade.Plan, hour, storm, weather);
+        float t = hour * lived.secondsAnHour;
+        if (!storm.Any) HomeVillageMade.Storm = HomeStorm.Shower(id => lived.weather.Put(id, t));
+        return lived;
+    }
+
+    static DaySky SkyOf(string beasts)
+    {
+        if (beasts == null) return null;
+        var sky = DaySky.Fair();
+        foreach (var w in beasts.Split('+'))
         {
             if (w.StartsWith("rain", StringComparison.Ordinal)) sky.signs[int.Parse(w[4..])] = TalkSign.Rain;
             if (w.StartsWith("wind", StringComparison.Ordinal)) sky.signs[int.Parse(w[4..])] = TalkSign.WindRising;
         }
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, sky);
-        var laid = new FolkLaid();
+        return sky;
+    }
+
+    static FolkLaid Home(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye, string beasts, Vector3 at)
+    {
+        var words = beasts?.Split('+') ?? Array.Empty<string>();
         var with = beasts == null ? null : new VillageBeasts(alive);
         float start = hour * alive.secondsAnHour;
-        if (!words.Contains("alone")) laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour < 17f, with);
-        else laid.Frames_(seconds.Length);
-        if (with != null) laid.Beasts(with, words, plan, start, seconds, eye, at);
+        var laid = new FolkLaid();
+        if (song != null) laid.Sung(alive, hour, seconds, eye);
+        else if (words.Contains("alone")) laid.Frames_(seconds.Length);
+        else laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour < 17f, with == null ? null : (p, t) =>
+        {
+            var n = alive.life.Now(p, t);
+            with.Seen(p.index, ref n, t);
+            return n;
+        });
+        if (with != null) laid.Beasts(with, words, alive.plan, start, seconds, eye, at);
         return laid;
+    }
+
+    void Sung(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye)
+    {
+        var said = song.Split(',');
+        int lines = int.Parse(said[0], CultureInfo.InvariantCulture), days = int.Parse(said[2], CultureInfo.InvariantCulture);
+        var cities = SongCities.Of(SongWorld);
+        var story = new SongStory(SongPieces.Of(cities.ConvertAll(c => (c.place, c.FromHome))));
+        story.Knows(lines);
+        var told = new SongTold(story);
+        var guests = new SingersAlive(alive, cities, Rows, Frames, SongWorld);
+        guests.Settles(told, days, _ => null);
+        int known = 0;
+        for (int l = 0; l < SongPieces.Lines; l++)
+            if (story.Heard.Knows(l)) known = FireSong.With(known, l);
+        float clock = hour * alive.secondsAnHour, from = clock + seconds[0] - float.Parse(said[1], CultureInfo.InvariantCulture);
+        var fire = new FireSung(alive);
+        if (hour >= SongKeeping.FireFrom)
+        {
+            fire.Begins(new FireSong(known), from);
+            guests.Fire.Begins(new FireSong(known), from);
+            int eldest = fire.TheOldest(clock);
+            foreach (var l in new FireSong(known).lines) Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "song: line {0} {1} from {2:0.0} to {3:0.0} s", l.line + 1, l.sung ? "sung" : "silent", l.from, l.to));
+            if (eldest >= 0) Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "song: the eldest at the fire is {0}, at {1:0.0}", alive.life.people[eldest].name, alive.life.Now(alive.life.people[eldest], clock).at));
+        }
+        Lay(alive.life, clock, seconds, eye, _ => false, (p, t) => fire.Now(p.index, alive.life.Now(p, fire.Own(p.index, t)), t, eye), (p, t) => fire.Voice(p.index, t));
+        Lay(guests.life, clock, seconds, eye, _ => false, (p, t) => guests.AtHome(p.index, told) ? guests.Now(p.index, t, t, hour, told, null, default, eye) : default, (p, t) => guests.Fire.Voice(p.index, t));
+        foreach (var g in guests.Places)
+        {
+            things.Add((GuestThings.Of(g.brings, days, hour), HomeGuests.On(alive.plan, g.thing), Quaternion.Euler(0f, g.thingTurn, 0f)));
+            for (int k = 0; k < GuestThings.Hens && g.brings == SingersThing.Hens; k++)
+            {
+                var (off, turn, _) = GuestThings.HenAt(k, clock, hour);
+                things.Add((GuestThings.Hen(k), HomeGuests.On(alive.plan, g.thing + off), Quaternion.Euler(0f, turn, 0f)));
+            }
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "guest: {0} from {1}, at the fire {2:0.0}, at work {3:0.0}, {4} at {5:0.0}", Singers.Of(g.kind).name, g.kind, g.fire, g.work, g.brings, g.thing));
+        }
     }
 
     void Frames_(int many)
     {
-        var painted = new Scene.Picture { name = "people", size = Side, pixels = colours };
+        painted ??= new Scene.Picture { name = "people", size = Side, pixels = colours };
         for (int f = 0; f < many; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
     }
 
@@ -127,7 +219,7 @@ public sealed class FolkLaid
 
     Vector3? fish;
 
-    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat, VillageBeasts with = null)
+    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat, Func<LivePerson, float, LiveNow> now = null, Func<LivePerson, float, float?> voice = null)
     {
         var acting = new PersonActing(Moves());
         Frames_(seconds.Length);
@@ -143,9 +235,7 @@ public sealed class FolkLaid
                 {
                     float dt = Mathf.Min(Step, to - t);
                     t += dt;
-                    var n = life.Now(p, t);
-                    with?.Seen(p.index, ref n, t);
-                    seen = body.Step(n, t, dt);
+                    seen = now == null ? body.Step(life, t, dt) : body.Step(now(p, t), t, dt, null, voice(p, t));
                 }
                 if (seen) Drawn(frames[f], body, (body.Now.at - eye).magnitude < NearTo, hat(p.index));
             }
@@ -164,7 +254,7 @@ public sealed class FolkLaid
         if (hat) shape.Moved(moved, PersonShape.UnderHat, 1f);
         var laid = shape.Laid(pose, moved);
         var normals = shape.CornerNormals(laid);
-        var turn = Quaternion.Euler(0f, n.turn, 0f);
+        var turn = n.Turned;
         for (int f = 0; f < shape.Triangles; f++)
         {
             if (!hat && shape.parts[f] is PersonPiece.Hat or PersonPiece.Band) continue;
@@ -180,10 +270,13 @@ public sealed class FolkLaid
             var (at, by) = PersonThings.At(t, pose, n.act, other);
             var s = t == PersonThing.Net ? PersonThings.NetOver(pose) : PersonThings.Of(t);
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
+            if (t == PersonThing.Lantern) lanterns.Add((n.at + turn * at + Vector3.down * 0.28f, frames.IndexOf(to)));
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
-        if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
+        if (n.stay?.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
     }
+
+    public void Lies(int frame, PersonThing thing, Vector3 at, Quaternion turn) => Put(frames[frame], PersonThings.Of(thing), at, turn, 1f);
 
     void Put(Scene.Plain to, HeldShape s, Vector3 at, Quaternion turn, float size)
     {

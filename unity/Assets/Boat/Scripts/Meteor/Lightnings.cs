@@ -7,6 +7,7 @@ public class Lightnings : MonoBehaviour
     public static Lightnings Instance { get; private set; }
 
     public const float FlashFor = StormsInPlay.FlashFor;
+    const float FlashComesWithin = 10f;
     public const long FromTheStorm = StormsInPlay.FromTheStorm;
 
     sealed class Gathering
@@ -99,6 +100,7 @@ public class Lightnings : MonoBehaviour
         var g = new Gathering { cast = cast, by = by, x = x, z = z, strikesAt = LightningStrike.StrikeTick(cast, Rules) };
         g.cloud = MeteorLooks.Cloud(new Vector3((float)x, LightningTargets.SeaUnder(new Vector3((float)x, 0f, (float)z)), (float)z), GatherSeconds);
         gathering.Add(g);
+        Lightning.ComingWithin(GatherSeconds + FlashComesWithin);
         Gathered++;
         Debug.Log($"LIGHTNING gathering over ({x:0.0}, {z:0.0}){(isShort ? ", short" : "")} from tick {cast.Tick}: strikes at tick {g.strikesAt}");
     }

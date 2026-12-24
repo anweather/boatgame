@@ -1,7 +1,9 @@
 // What stands round the island in the ashore bench: the sky as the sky bench drew it (five faces round the eye) and a plain sea, a stand-in for the game's: the sky mirrored in small ripples over sand seen through the water by its depth.
+#define AIR_LOOKS
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Air.hlsl"
+#include "GreatShadow.hlsl"
 
 TEXTURE2D(_BenchSky);
 float4 _BenchRight, _BenchUp, _BenchForward;
@@ -68,10 +70,37 @@ float4 SeaFrag(Seen i) : SV_Target
     up.y = abs(up.y) + 0.02;
     float3 deepBlue = float3(0.012, 0.06, 0.085), sand = float3(0.42, 0.38, 0.25);
     float down = max(i.deep, 0.0) * (1.0 + 0.4 / max(-toward.y, 0.12));
-    float3 under = lerp(deepBlue, sand * exp(-down * float3(0.75, 0.16, 0.12)), exp(-down * 0.16)) * (_BenchSunLight.rgb * _BenchSunWay.y + _BenchSkyMean.rgb);
+    float past = GreatShadow(i.at);
+    float3 under = lerp(deepBlue, sand * exp(-down * float3(0.75, 0.16, 0.12)), exp(-down * 0.16)) * (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb);
     float foam = smoothstep(0.32, 0.02, i.deep + (SeaNoise(q * 1.1) - 0.5) * 0.3) * smoothstep(0.35, 0.6, SeaNoise(q * 3.0 + 9.0) * 0.6 + SeaNoise(q * 0.6) * 0.4);
     float3 c = lerp(under, SkyToward(normalize(up)), min(mirrored, 0.75));
-    c += _BenchSunLight.rgb * pow(saturate(dot(normalize(up), _BenchSunWay.xyz)), 400.0) * 2.0;
-    c = lerp(c, (_BenchSunLight.rgb * _BenchSunWay.y + _BenchSkyMean.rgb) * 0.7, foam * 0.8);
+    c += _BenchSunLight.rgb * past * pow(saturate(dot(normalize(up), _BenchSunWay.xyz)), 400.0) * 2.0;
+    c = lerp(c, (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb) * 0.7, foam * 0.8);
     return float4(Aired(c, i.at), 1.0);
+}
+
+struct Thing
+{
+    float4 positionCS : SV_POSITION;
+    float3 at : TEXCOORD0;
+    float3 normal : TEXCOORD1;
+    float4 colour : TEXCOORD2;
+};
+
+Thing ThingVert(float3 p : POSITION, float3 n : NORMAL, float4 c : COLOR)
+{
+    Thing o;
+    o.at = p;
+    o.normal = n;
+    o.colour = c;
+    o.positionCS = TransformWorldToHClip(WorldBent(p));
+    return o;
+}
+
+float4 ThingFrag(Thing i, bool front : SV_IsFrontFace) : SV_Target
+{
+    float3 n = normalize(i.normal) * (front || i.colour.a > 0.5 ? 1.0 : -1.0);
+    Light light = GetMainLight(TransformWorldToShadowCoord(i.at));
+    float3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * GreatShadow(i.at)) + SampleSH(n);
+    return float4(Aired(i.colour.rgb * lit, i.at), 1.0);
 }

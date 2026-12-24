@@ -1,4 +1,4 @@
-# The grown home island's looks (C159, the game started with -home-grown): the ridge from the dock, from the reef's gap and from the wreck cay (green on its wet side, gold on its lee, cloud on its top), from the sea, and on the ridge (seed 1: the summit 314 m at -844, 298; the flank at -511, 305).
+# The grown home island's looks (C159): the ridge from the dock, from the reef's gap and from the wreck cay (green on its wet side, gold on its lee, cloud on its top), from the sea, and on the ridge (seed 1: the summit 314 m at -844, 298; the flank at -511, 305).
 # name  hour  place  yaw  pitch  fov  weather  with  near
 dock-ridge       10    dock:-10,1.7              in          8    60  -  -  -
 gap-ridge        10    sea:200,2                 in          6    60  -  -  -

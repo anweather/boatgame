@@ -311,6 +311,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   storm over the village with the raft tied (or laid untied) at the dock:
   its greatest tilt and roll, the bow's distance from the post, whether it
   capsized or the line let go, and whether the player stayed aboard.
+- **Its passengers' weight (#1627):** `Boat.Passengers`, a weight and a place each, weighed as the crew's are but never counted as crew
+  (nobody's hands; a moored ship goes on resting): the village's people and their things (`../City/Game/AboardInPlay.cs`).
 - **Its crew's weight (B27):** 75 kg each, weighed where they stand, their
   middle 0.55 m over the deck as they kneel, 0.36 sitting and 0.14 lying (`ICrew.Place`, `ICrew.High`,
   B120), a place off the deck taken as on its nearest edge (`BoatWeight.OnDeck`, B180); the hull's own
@@ -847,8 +849,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   masts)`: the ship's three a third each); stepped with each sheet's pull it tells what changed (`News`: frayed, straining,
   parted, held), eases a waiting line whose boat is no longer stepped or that is renewed, so its moment passes, knots
   (`Knot`) and renews tied up within `RenewWithin` (90 m) of the village's hearth (`RenewsAt`); kept and shared as
-  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's `Force` (only boats it runs:
-  another machine's copy has no force, so a boat run by another domain's master does not chafe), writes
+  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's pull (`Sail.Haul`: its
+  `Force`, or on a boat another machine runs what her runner tells of it twice a second, `HaulsTold`, #1579), writes
   `Sail.SheetParted` on every machine, draws a frayed sheet's strands (`RubsAt` along it from its cleat; one springing
   while its moment waits) and a parted sheet's end flogging from the clew, and knots it for an empty hand looking at
   where it is made fast (`BoatRig.SheetMadeFast`; the cleat, or a ship mast's block) and closing. `CHAFE` lines.
@@ -1069,8 +1071,8 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 
 **In play** (compiled against Unity's own assemblies, not yet seen in Unity; `core/Tests.Boats/ShipInPlayTests.cs`):
 
-- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last night, the pieces paid
-  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 37) and shared
+- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last
+  night. What is paid for of her is not here: `CrewBook` (`Asks/`) counts it. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
   (`NetBoat`'s `story`, through `BoatSharing`); any change draws her again. The Debug page has rows for the next keepsake,
   the last night and new; `-ship-made lived-in` or `-ship-made last-night` starts her there, for the tools.
 - **Laid and drawn:** `ShipLaid` (a worker) parts her pieces by what they move with and her insides by room; `ShipMadeShown` makes the meshes 8
@@ -1083,7 +1085,7 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 - **Ground tackle on the fore deck** (`ShipGround`): the hand, the coil, the cone, the painter and the stone at the port cathead. Only the look and
   the handles moved: `Anchor.cleat`, `SeaAnchor.stem` and `PainterCleat`, where they pull at her, are as they were.
 - **Lamps:** `ShipLampLights` picks the six nearest that can be seen, `ShipLampsShown` lights them and hangs a glow on every one.
-- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces on the yard's slip.
+- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces (`CrewBook.Here.PiecesPaid`) on the yard's slip.
 - **As the game draws her, without Unity:** a bench scene's key with the word `played` (`ship-played-port-way`).
 
 ## The ship sized to the player (B360)
@@ -1264,8 +1266,9 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
 **In play (X16's Unity half):** the harm is `FireHarm` (core), pulled out of `BoatFire` (which keeps its members and runs
 one), run on the ship's own patches by `PatchesShown.HarmOf()`, no second fire step: on the keeper every `LeaksEvery`
 `Watch` then `Harm` (the hull's holes into the bilge, a sail's burnt share off its area, a mast burnt through all round
-split, `Sail.SplitMast`); on a guest `Watch` and `Rig` alone (the set's clock comes with the keeper's shares), so the
-mast falls on every machine. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
+split, `Sail.SplitMast`); on a guest the same water when its machine runs her (`FireHarm.Seen`, #1575, #1362), `Watch`
+and `Rig` alone when it does not (the set's clock comes with the keeper's shares), so the mast falls on every machine. A
+strike on a boat a guest runs is told to the host as a deed (`PatchesShown.DeedHole`), which breaks the patches there. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
 a pivot of its own (`Mast i`, at the mast's foot); once `MastDown`, it falls to the low side to `MastLies` (80 degrees)
 under `MastFallPull` (about 2.5 s), its foot rising to the deck as it goes, the cloth rig's sail on it hidden, and the
 boat says so. The burning patches' flames and char stay where the mast stood (patches are drawn in the ship's frame).
@@ -1290,6 +1293,10 @@ inside or show the sea's floor. Not built: a loose thing or a player on it dropp
 is 0.6 m across: a hole of about three patches each way), nor water thrown or come aboard onto a hole falling on through to
 the deck below (a bucket's `Bucket` soaks only what lies within its reach). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
+
+**Only the ship burns in play (#1592):** she alone carries patches there (`PatchesShown`, laid by `OwnRafts.LayShip`; the
+shader takes one thing's patches). The raft is cut into patches in the core (`BoatPatches.Raft`) and burns in its tests,
+but in play a torch held to her does nothing, by what is built so far and not by a rule about wet logs.
 
 
 ## The boat workbench (C179)

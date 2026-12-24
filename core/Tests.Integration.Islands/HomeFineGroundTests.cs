@@ -17,7 +17,7 @@ public class HomeFineGroundTests
         try
         {
             HomeVillageLaid.Fill();
-            var island = IslandPlan.MakeHome(1);
+            var island = IslandPlan.MakeKeptHome(1);
             var plan = HomeVillageLaid.PlanOf(island);
             var areas = IslandPlan.FineAreasOf(island);
             Assert.That(areas, Is.Not.Null.And.Count.EqualTo(plan.pads.Count));

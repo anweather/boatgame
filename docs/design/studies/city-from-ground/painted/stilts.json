@@ -1,0 +1,343 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "58,152",
+   "sun-strength": 1.75,
+   "low": "0.72,0.8,0.86",
+   "high": "0.27,0.47,0.72",
+   "haze": 2400
+  },
+  "low": {
+   "sun": "13,248",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.72,0.42",
+   "low": "0.95,0.74,0.52",
+   "high": "0.36,0.47,0.66",
+   "haze": 1100,
+   "sky": "0.52,0.57,0.7",
+   "side": "0.62,0.54,0.5",
+   "ground": "0.33,0.26,0.2"
+  },
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.45,
+   "sun-colour": "1,0.55,0.35",
+   "low": "0.72,0.5,0.45",
+   "high": "0.17,0.22,0.38",
+   "haze": 900,
+   "sky": "0.5,0.55,0.72",
+   "side": "0.47,0.42,0.48",
+   "ground": "0.25,0.2,0.21",
+   "lamps": 14,
+   "lit": 2.5
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "key": "stilt-quarter",
+   "eye": [
+    252,
+    3,
+    -150
+   ],
+   "at": [
+    238,
+    10,
+    190
+   ],
+   "fov": 16,
+   "reach": 700,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-sea-middle",
+   "key": "stilt-quarter",
+   "eye": [
+    252,
+    3,
+    -150
+   ],
+   "at": [
+    238,
+    10,
+    190
+   ],
+   "fov": 6,
+   "reach": 700,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "landing",
+   "key": "stilt-quarter-low",
+   "eye": [
+    220.6,
+    1.7,
+    134.4
+   ],
+   "at": [
+    236,
+    4.6,
+    157
+   ],
+   "fov": 70,
+   "reach": 260,
+   "figures": [
+    [
+     222.4,
+     146.6
+    ],
+    [
+     229.5,
+     151.2
+    ],
+    [
+     238.4,
+     150.6
+    ]
+   ],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "landing-middle",
+   "key": "stilt-quarter-low",
+   "eye": [
+    220.6,
+    1.7,
+    134.4
+   ],
+   "at": [
+    236,
+    4.6,
+    157
+   ],
+   "fov": 29,
+   "reach": 260,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "quay",
+   "key": "stilt-quarter",
+   "eye": [
+    257.5,
+    1.7,
+    147.2
+   ],
+   "at": [
+    226,
+    4.6,
+    166
+   ],
+   "fov": 62,
+   "reach": 260,
+   "figures": [
+    [
+     236.2,
+     157
+    ],
+    [
+     222,
+     150.2
+    ],
+    [
+     246.5,
+     151.5
+    ]
+   ],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "quay-middle",
+   "key": "stilt-quarter",
+   "eye": [
+    257.5,
+    1.7,
+    147.2
+   ],
+   "at": [
+    226,
+    4.6,
+    166
+   ],
+   "fov": 26,
+   "reach": 260,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "market",
+   "key": "stilt-quarter",
+   "eye": [
+    236.5,
+    1.7,
+    190.6
+   ],
+   "at": [
+    229.6,
+    2.3,
+    212
+   ],
+   "fov": 66,
+   "reach": 260,
+   "figures": [
+    [
+     234.2,
+     199.6
+    ],
+    [
+     227.6,
+     201.8
+    ],
+    [
+     243.2,
+     204.6
+    ]
+   ],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "market-middle",
+   "key": "stilt-quarter",
+   "eye": [
+    236.5,
+    1.7,
+    190.6
+   ],
+   "at": [
+    229.6,
+    2.3,
+    212
+   ],
+   "fov": 28,
+   "reach": 260,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "needle-lane",
+   "key": "stilt-quarter",
+   "eye": [
+    197.0,
+    1.65,
+    175.85
+   ],
+   "at": [
+    189.2,
+    0.75,
+    179.1
+   ],
+   "fov": 70,
+   "reach": 260,
+   "figures": [
+    [
+     186.6,
+     180.6
+    ]
+   ],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "needle-lane-middle",
+   "key": "stilt-quarter",
+   "eye": [
+    197.0,
+    1.65,
+    175.85
+   ],
+   "at": [
+    189.2,
+    0.75,
+    179.1
+   ],
+   "fov": 29,
+   "reach": 260,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "from-the-lookout",
+   "key": "stilt-quarter",
+   "eye": [
+    207.3,
+    12.95,
+    260.4
+   ],
+   "at": [
+    236,
+    1.0,
+    190
+   ],
+   "fov": 62,
+   "reach": 260,
+   "figures": [
+    [
+     217.5,
+     233.4
+    ],
+    [
+     229.8,
+     221
+    ]
+   ],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-lookout-middle",
+   "key": "stilt-quarter",
+   "eye": [
+    207.3,
+    12.95,
+    260.4
+   ],
+   "at": [
+    236,
+    1.0,
+    190
+   ],
+   "fov": 26,
+   "reach": 260,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  }
+ ]
+}

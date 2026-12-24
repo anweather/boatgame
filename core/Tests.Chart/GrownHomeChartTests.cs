@@ -8,8 +8,8 @@ public class GrownHomeChartTests
     public void TheChartDrawsTheIslandItsTrueSize()
     {
         var chart = new Chart(1);
-        var p = IslandPlan.MakeGrownHome(1);
-        var today = IslandPlan.MakeHome(1);
+        var p = IslandPlan.MakeHome(1);
+        var today = IslandPlan.MakeKeptHome(1);
         float width = chart.WidthOf(p), top = chart.TopOf(p);
         TestContext.Out?.WriteLine($"CHART: the grown island {width:0} m wide and {top:0} m high on the chart (today's {chart.WidthOf(today):0} and {chart.TopOf(today):0})");
         Assert.That(width, Is.InRange(p.Extent.radius * 2f, p.Extent.radius * 2f * p.Extent.stretch), "between its width and its length");

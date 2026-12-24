@@ -235,7 +235,7 @@ public static class SeaRecipes
 
     public static float RainLoud(float falling) => falling * 0.65f;
 
-    public static float RainLightLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / LightRms * Mathf.Sqrt(1f - HeavyShare(falling))) : RainLoud(falling);
+    public static float RainLightLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / LightRms * Mathf.Sqrt(Mathf.Max(0f, 1f - HeavyShare(falling)))) : RainLoud(falling);
 
     public static float RainHeavyLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / HeavyRms * Mathf.Sqrt(HeavyShare(falling))) : 0f;
 

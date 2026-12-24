@@ -92,7 +92,6 @@ switch-test unity/Assets/Boat/Scripts/Measure/BenchMemory.cs 1
 switch-test unity/Assets/Boat/Scripts/Measure/FrameWatch.cs 1
 switch-test unity/Assets/Boat/Scripts/Net/Runs/NetCityLateTest.cs 1
 switch-test unity/Assets/Boat/Scripts/Net/Runs/NetTowOwnTest.cs 1
-switch-test unity/Assets/Boat/Scripts/Sky/CirrusCombed.cs 1
 switch-test unity/Assets/Boat/Scripts/Sky/GreenFlash.cs 1
 switch-test unity/Assets/Boat/Scripts/Sky/StormLine.cs 2
 switch-test unity/Assets/Boat/Scripts/World/ChanceBag.cs 1

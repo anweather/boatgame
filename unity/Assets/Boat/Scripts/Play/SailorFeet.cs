@@ -143,6 +143,7 @@ public partial class Sailor
         float speed = SailorSums.AfootSpeed(Swimming, Hauls, swimSpeed, Running && Carrying == 0, swimsHard, WashUp.Slowest, Weary, landSpeed, RunsBy, Going, Rest.Pace(Pose), wadeSpeed, depth);
         if (!InAir) fly = heading * speed + Staggered(dt);
         var step = fly * dt;
+        if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step);
         if (town && UpALadder(move, step, dt)) return;
         if (town && !Swimming)
         {
@@ -167,7 +168,7 @@ public partial class Sailor
 
         moving = SailorSums.Moving(moving, move, dt);
         if (!Swimming) return WalkStep(dt, water, depth, nextGround);
-        SwimStep(move, dt, water, depth, flow, step);
+        SwimStep(move, dt, water, depth, flow, theSea.SteadyFlow(at), step);
         return false;
     }
 

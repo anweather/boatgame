@@ -7,7 +7,7 @@ public class PathNearTests
     [Test]
     public void ItReadsTheDistanceToThePath()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         var map = PathNear.Of(plan.WornPaths(), plan.centre);
         Assert.AreEqual(PathNear.Cell, map.cell);
         Assert.That(map.WideAt(new Vector2(plan.path.points[3].x, plan.path.points[3].z) - plan.centre), Is.EqualTo(HillPath.Worn).Within(0.01f));
@@ -29,7 +29,7 @@ public class PathNearTests
     [Test]
     public void AnIslandWithNoPathHasNone()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         var wreck = IslandPlan.MakeWreck(1, plan);
         if (wreck.path == null) Assert.IsNull(PathNear.Of(wreck.WornPaths(), wreck.centre));
         Assert.IsNull(PathNear.Of(null, Vector2.zero));
@@ -38,7 +38,7 @@ public class PathNearTests
     [Test]
     public void ThePathsStonesLieOnItMoreAtItsSides()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         int n = plan.GridPoints(out float step);
         var heights = new float[n * n];
         System.Func<Vector2, float> ground = local => IslandRocks.GroundAt(heights, n, step, plan.half, local);

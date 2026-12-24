@@ -449,6 +449,15 @@ public static class CapLanding
         Build(p, CapLandingKit.SporeMill, V(243.6f, 218.8f), Way(0f), 7.6f, 9f, 2.7f, 1f, false, false, CapGrowth.Shelf, "the spore mill", "works", false, default, Standing.Middle);
     }
 
+    const float RoundIt = 1f;
+
+    static Vector2[] Round(SettlementBuilding b, Vector2 door, Vector2 to)
+    {
+        if (Vector2.Dot((to - door).normalized, b.front) > 0.2f) return new[] { door, to };
+        float side = Mathf.Sign(Vector2.Dot(to - door, b.Across)), out_ = b.wide * 0.5f + RoundIt;
+        return new[] { door, door + b.front * RoundIt, b.at + b.Across * (side * out_) + b.front * (b.deep * 0.35f), b.at + b.Across * (side * out_), to };
+    }
+
     static void Doors(CapLandingPlan p)
     {
         int laid = p.ways.Count;
@@ -463,7 +472,7 @@ public static class CapLanding
                 float d = Vector2.Distance(q, door) - p.ways[i].half - (Vector2.Dot((q - door).normalized, b.front) < 0.5f ? 6f : 0f);
                 if (d < near) (near, best) = (d, q);
             }
-            p.ways.Add(new CapStreet($"{b.household.name}'s path", CapWay.Door, b.kit == CapLandingKit.QueenHall ? 1.6f : 0.5f, door, best));
+            p.ways.Add(new CapStreet($"{b.household.name}'s path", CapWay.Door, b.kit == CapLandingKit.QueenHall ? 1.6f : 0.5f, Round(b, door, best)));
         }
     }
 

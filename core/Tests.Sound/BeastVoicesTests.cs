@@ -1,4 +1,4 @@
-// The voices of the animals people keep (#99, BeastRecipes), by number, for nobody has listened: the cock's last note the longest and falling, the hen's talk softer in its middle than her squawk, the bark one and short, the claws a tick over the wood's own knock.
+// The voices of the animals people keep (#99, YardRecipes), by number, for nobody has listened: the cock's last note the longest and falling, the hen's talk softer in its middle than her squawk, the bark one and short, the claws a tick over the wood's own knock.
 using System;
 using NUnit.Framework;
 

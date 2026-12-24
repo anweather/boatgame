@@ -18,13 +18,17 @@ public sealed class HomesPeople : VillagePeople
 
     protected override bool Wanted => laid != null;
 
+    protected override bool IsHome => false;
+
     protected override bool Shares => true;
+
+    protected override bool Away => false;
 
     protected override bool Talks => false;
 
     protected override Vector2 Middle => laid.middle + at;
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new HomesAlive(laid, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), walks ??= new HomesWalks(laid));
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new HomesAlive(laid, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), walks ??= new HomesWalks(laid));
 
     protected override Beasts Keeps(LiveVillage village, int day) => new FarmBeasts(laid, at, day, village.secondsAnHour);
 

@@ -14,7 +14,7 @@ public static class LegendGrounds
     public static float FromHome(PlacedIsland p) => World.Distance(p.centre, World.HomeCentre) / 1000f;
 
     public static List<PlacedIsland> Shadowed(List<PlacedIsland> placed, WorldSites w) =>
-        placed.Where(p => RocIsland.Has(p, w.GrantOf(p), LegendSettings.Default)).OrderBy(FromHome).ToList();
+        RocIsland.Among(placed, w.GrantOf, LegendSettings.Default).OrderBy(FromHome).ToList();
 
     public static List<PlacedIsland> Mossed(List<PlacedIsland> placed, WorldSites w) =>
         placed.Where(p => UnicornIsland.Has(p, w.GrantOf(p), LegendSettings.Default)).OrderBy(FromHome).ToList();

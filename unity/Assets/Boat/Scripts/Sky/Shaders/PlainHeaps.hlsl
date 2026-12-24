@@ -8,6 +8,7 @@ static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float2 PlainAir = 0.0;
 static float DampMost = 1.0;
+static bool SheetAlone = false;
 
 bool LandCloudNear(float2 xz)
 {
@@ -92,7 +93,7 @@ float HeapStuffLight(float envelope, float local, float3 q)
     return pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense * 2.0;
 }
 
-float PlainHeaps(float3 p, float dist, out float local, out float storm)
+float PlainHeaps(float3 p, float dist, float sheets, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -103,10 +104,9 @@ float PlainHeaps(float3 p, float dist, out float local, out float storm)
     if (layer < 0.0 || layer > 1.0) return 0.0;
     local = 1.0;
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-    float top, mountain, sheets = 0.0;
+    float top, mountain;
     float4 field = PlainField(layer, q, wander);
     float inward = PlainHeap(field, DampMost, top, mountain);
-    [branch] if (p.y >= SheetFrom && p.y <= SheetTo) sheets = MidLayer(p, q, MarchLod(p, dist, MidLayerTexel));
     [branch] if (sheets <= 0.0 && (inward < 0.02 || layer >= top)) return 0.0;
     PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra * float2(1.0, 1.0 - HeapsSplit());
     storm = PlainAir.y * 0.5;

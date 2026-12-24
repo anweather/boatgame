@@ -174,7 +174,9 @@ test('the repository: an experiment kept in core/Experiments runs no test, its o
   }
   assert.ok(!real.now('core/Boat.Core.sln').includes('Experiments'));
   assert.deepEqual(picked(real, ...kept), []);
-  assert.deepEqual(picked(real, ...kept, game + 'Boats/Ramming.cs'), ['RamTests']);
+  const ram = game + 'Boats/Ramming.cs';
+  assert.ok(picked(real, ram).includes('RamTests'));
+  assert.deepEqual(picked(real, ...kept, ram), picked(real, ram), 'the experiments beside a change add nothing to what it runs by itself');
 });
 
 test('the repository: the pass record of every long class carries what it reads', () => {
