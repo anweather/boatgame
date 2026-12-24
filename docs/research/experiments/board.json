@@ -2199,5 +2199,52 @@
    "true-size",
    "island-outlines"
   ]
+ },
+ {
+  "issue": 1748,
+  "theme": "hydrology",
+  "question": "would thin white falls and full brown streams after a storm show a crew at sea where the rain went, and make them turn the boat to look, where now a storm leaves an island as it found it?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "run-off",
+   "waterfalls",
+   "streams"
+  ]
+ },
+ {
+  "issue": 1749,
+  "theme": "hydrology",
+  "question": "on a broad island, would friends notice a stream that rises after the rain is over, call each other out in time and wait by a fire until it falls, where now a river is flat paint at flood height every day?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "run-off",
+   "streams",
+   "crew-roles"
+  ]
+ },
+ {
+  "issue": 1750,
+  "theme": "hydrology",
+  "question": "would a crew sail back to the pools to see a thing they hung there turned to stone, a skin of some centimetres in ten of the game's days?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "springs-and-seeps",
+   "discovery"
+  ]
  }
 ]

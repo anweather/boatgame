@@ -1256,13 +1256,16 @@
     {
      "id": "streams",
      "name": "Streams",
-     "what": "Rivers on islands: one a made island, of one width (Gorge.River, RiverWork).",
+     "what": "Rivers on islands: one of one width on a made island, streams that join on a broad one (Gorge.River, IslandValleys, RiverWork).",
      "level": 1,
-     "why": "At most one river, no tributaries, its size not fed by the rain along it; a branching network was tested but needs rougher ground first. Never sticks in a hollow, by the flood, where Devote must place mouths first.",
+     "why": "On the broad islands streams join and widen with the ground they drain (D63); elsewhere at most one river, of one width. All of them are a flat colour in the ground's paint that one walks on, at flood height every day where dry weather would leave a thread between stones. Never sticks in a hollow, by the flood, where Devote must place mouths first.",
      "evidence": [
       "hydrology-2026-12-15-sapiens-river-first.md",
       "#1118",
-      "hydrology-2026-12-20-devote-river-graph.md"
+      "hydrology-2026-12-20-devote-river-graph.md",
+      "hydrology-2026-12-24-what-rain-does-to-a-stream.md",
+      "#1748",
+      "#1749"
      ],
      "checked": "read"
     },
@@ -1287,11 +1290,13 @@
      "name": "Waterfalls",
      "what": "A falling sheet broken into ropes, a churned pool, mist, a rainbow and a roar (B151, C184).",
      "level": 4,
-     "why": "Ahead of what the GTA VI river video shows. Its rainbow has the right angle and colours but not the brighter inside, second bow or dark band of a real one.",
+     "why": "Ahead of what the GTA VI river video shows. Its rainbow has the right angle and colours but not the brighter inside, second bow or dark band of a real one. Only home's runs thinner in dry air.",
      "evidence": [
       "hydrology-2026-12-15-gta6-convincing-river.md",
       "sky-2026-12-21-physics-explained-rainbows.md",
-      "#1529"
+      "#1529",
+      "hydrology-2026-12-24-what-rain-does-to-a-stream.md",
+      "#1748"
      ],
      "checked": "read"
     },
@@ -1325,11 +1330,13 @@
      "name": "Springs and seeps",
      "what": "Water coming out of the rock where beds meet (CliffBeds, SpringShare).",
      "level": 1,
-     "why": "The cliffs place seeps rightly by the rock, but they are paint only, and springs don't come from the rock.",
+     "why": "The cliffs place seeps rightly by the rock, but they are paint only, and springs don't come from the rock. Water from deep down rightly runs the same in drought and storm; nothing left in it turns to stone, as at a well in Yorkshire (#1750).",
      "evidence": [
       "hydrology-2026-12-17-practical-engineering-springs.md",
       "#1315",
-      "#1316"
+      "#1316",
+      "hydrology-2026-12-24-what-rain-does-to-a-stream.md",
+      "#1750"
      ],
      "checked": "read"
     },
@@ -1341,6 +1348,19 @@
      "why": "Level: the home island's green follows its water.",
      "evidence": [
       "hydrology-2026-12-17-practical-engineering-springs.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "run-off",
+     "name": "Water after rain",
+     "what": "Streams and falls that swell and sink with the rain on their hills, and what a crew reads in them (HomeFallShape.Flow; the ground that drains there: Flood, IslandFlow).",
+     "level": 1,
+     "why": "Only home's fall answers the weather, by the damp and the rain of the moment; every other stream and fall runs the same in drought and storm, and a storm leaves an island as it found it: no falls hang from its cliffs, no brown water, no wood at the mouth. The game does know which ground drains where.",
+     "evidence": [
+      "hydrology-2026-12-24-what-rain-does-to-a-stream.md",
+      "#1748",
+      "#1749"
      ],
      "checked": "read"
     }
@@ -1630,13 +1650,15 @@
      "name": "Things that lead on",
      "what": "Finds that point to somewhere else, so curiosity chooses the next crossing.",
      "level": 1,
-     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else; Subnautica starts a story thread from a find, ours starts none. Nor does the far edge of the world show from anywhere: a wall of dust as high as real ones would stand, faintly, on home's own horizon (#1733).",
+     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else; Subnautica starts a story thread from a find, ours starts none. Nor does the far edge of the world show from anywhere: a wall of dust as high as real ones would stand, faintly, on home's own horizon (#1733). And no place shows a crew what became of something they left there (#1750).",
      "evidence": [
       "play-2026-12-15-outer-wilds-curiosity.md",
       "#1125",
       "play-2026-12-21-gdc-design-of-subnautica.md",
       "weather-2026-12-24-pbs-walls-of-dust.md",
-      "#1733"
+      "#1733",
+      "hydrology-2026-12-24-what-rain-does-to-a-stream.md",
+      "#1750"
      ],
      "checked": "read"
     },
@@ -1709,7 +1731,7 @@
      "name": "Working as a crew",
      "what": "Two places drive every boat; one alone can, two do better (D52).",
      "level": 2,
-     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone. Behind a yacht's crew too: nobody can jump ashore with a line while a mate holds her bow in, and nobody has looked at whether a mate up the mast sees more than the helm. Nor does the crew take a turn at the village's fire, which crosses the sea in the villagers' hands alone (#1744).",
+     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone. Behind a yacht's crew too: nobody can jump ashore with a line while a mate holds her bow in, and nobody has looked at whether a mate up the mast sees more than the helm. Nor does the crew take a turn at the village's fire, which crosses the sea in the villagers' hands alone (#1744). Nor does anything ashore make one friend warn another, as a flood on Maui did: one hears it, others up the valley see it and wave (#1749).",
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
       "docs/design/adr/0052-crew-have-roles-not-stations.md",
@@ -1720,7 +1742,9 @@
       "#1695",
       "#1696",
       "fire-2026-12-24-fire-by-hand.md",
-      "#1744"
+      "#1744",
+      "hydrology-2026-12-24-what-rain-does-to-a-stream.md",
+      "#1749"
      ],
      "checked": "read"
     },
