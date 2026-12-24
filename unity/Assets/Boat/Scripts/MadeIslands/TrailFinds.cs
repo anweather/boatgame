@@ -4,10 +4,10 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// What somebody left on each ordinary island for whoever comes (Finds, D36, -trails-to-views), fixed by the world's seed: from home outward each island is dealt one find for a raft, one for a canoe, one for its own shore and one for its homes' landing, never what the two nearest already dealt were given in the same place nor, where it can be helped, the same sort as the nearest, so that the next raft is not the last one again. The raft's or the canoe's goes with the island's own trail; the shore's stands by the landing of every island high enough to be what another's view gave away (Holds), whoever comes there and from where; with homes on it, it stands by theirs instead.
+// What somebody left on each ordinary island for whoever comes (Finds, D36, -trails-to-views), fixed by the world's seed: from home outward each island is dealt one find for a raft, one for a canoe, one for its own shore and one for its homes' landing, never what the nearest already dealt were given in the same place, as many of them as leave one over, so that the next raft is not the last one again. The raft's or the canoe's goes with the island's own trail; the shore's stands by the landing of every island high enough to be what another's view gave away (Holds), whoever comes there and from where; with homes on it, it stands by theirs instead.
 public static class TrailFinds
 {
-    public const int Salt = 9240, Trail = 0, Shore = 1;
+    public const int Salt = 9240, Trail = 0, Shore = 1, Nearest = 5;
     public const float NearLanding = 5.6f, FarthestFromLanding = 13f, Dry = 0.75f, Highest = 4f, Steepest = 0.32f, Clear = 1.1f;
 
     public sealed class Dealt
@@ -30,14 +30,16 @@ public static class TrailFinds
             if (dealt.TryGetValue((worldSeed, placed.Count), out var known)) return known;
             var got = new Dictionary<int, Dealt>();
             var done = new List<PlacedIsland>();
+            var asks = ViewTrails.Asks(worldSeed, placed, sites);
+            FindPlace? Trails(PlacedIsland o) => !asks.TryGetValue(o.key, out var a) ? null : ViewTrails.Near(worldSeed, o.key, a) == TrailGoal.Raft ? FindPlace.Raft : FindPlace.Canoe;
             foreach (var p in placed.Where(p => sites.GrantOf(p) != SiteGrant.City).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).ThenBy(p => p.key))
             {
-                var near = done.OrderBy(o => World.Distance(o.centre, p.centre)).Take(2).Select(o => got[o.key]).ToList();
+                var near = done.OrderBy(o => World.Distance(o.centre, p.centre)).ToList();
                 Find One(int k)
                 {
-                    var open = Finds.At(places[k]).Where(f => near.All(n => n.Of(places[k]) != f)).ToList();
-                    var other = near.Count > 0 ? open.Where(f => Finds.Of(f).sort != Finds.Of(near[0].Of(places[k])).sort).ToList() : open;
-                    if (other.Count > 0) open = other;
+                    var open = Finds.At(places[k]);
+                    foreach (var n in near.Where(o => places[k] switch { FindPlace.Isle => Holds(o, sites), FindPlace.Homes => true, _ => Trails(o) == places[k] }).Take(Nearest))
+                        if (open.Count > 1) open.Remove(got[n.key].Of(places[k]));
                     return open[Mathf.Min(open.Count - 1, (int)(Seeded.Unit(worldSeed, p.key, Salt + k) * open.Count))];
                 }
                 got[p.key] = new Dealt { raft = One(0), canoe = One(1), isle = One(2), homes = One(3) };

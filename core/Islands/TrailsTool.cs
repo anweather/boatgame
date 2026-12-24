@@ -17,6 +17,9 @@ public static class TrailsTool
         public bool path, fromBeach, planted, up, sea, sight, tells, smudge;
         public string what = "", could = "";
         public TrailGoal? given, asks;
+        public Find find, shore;
+        public string of = "";
+        public bool homes;
         public Vector2 centre;
     }
 
@@ -64,15 +67,46 @@ public static class TrailsTool
             int same = with.Count(r => with.Where(o => o != r && o.seed == r.seed).OrderBy(o => World.Distance(o.centre, r.centre)).FirstOrDefault()?.given == r.given);
             Console.WriteLine($"| {g.Item1} | {g.Item2.Count} | {with.Count} | {with.Count(r => r.given == TrailGoal.Raft)} | {with.Count(r => r.given == TrailGoal.Isle)} | {with.Count(r => r.given == TrailGoal.Homes)} | {with.Count(r => r.given == TrailGoal.Canoe)} | {same} |");
         }
+        Lie(rows);
         foreach (var g in rows.SelectMany(r => r.what.Split(',', StringSplitOptions.RemoveEmptyEntries)).GroupBy(x => x).OrderByDescending(g => g.Count())) Console.WriteLine($"{g.Count()} by {g.Key}");
         return 0;
     }
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<(int, int), Lazy<LitHomes>> lit = new();
+
     static LitHomes Homes(int seed, PlacedIsland o, WorldSites ws)
     {
         if (ws.GrantOf(o) == SiteGrant.City) return null;
-        var (shape, sites) = IslandsKeptInTheCore.Settled(seed, o, ws);
-        return LitHomes.Of(seed, o, ws, shape, sites);
+        return lit.GetOrAdd((seed, o.key), _ => new Lazy<LitHomes>(() =>
+        {
+            var (shape, sites) = IslandsKeptInTheCore.Settled(seed, o, ws);
+            return LitHomes.Of(seed, o, ws, shape, sites);
+        })).Value;
+    }
+
+    static void Lie(List<Row> rows)
+    {
+        Console.WriteLine("| what lies there | sort | where | times |");
+        Console.WriteLine("|---|---|---|---|");
+        foreach (var f in Finds.All) Console.WriteLine($"| {f.what} | {f.sort}{(f.to != null ? " to " + f.to : "")} | {f.place} | {rows.Count(r => r.find == f.find || r.shore == f.find)} |");
+        int seats = 0, same = 0, sameOfThree = 0, shores = 0, sameShore = 0;
+        foreach (var r in rows)
+        {
+            var near = rows.Where(o => o != r && o.seed == r.seed).OrderBy(o => World.Distance(o.centre, r.centre)).ToList();
+            if (r.find != Find.None)
+            {
+                var two = near.Where(o => o.find != Find.None).Take(2).ToList();
+                seats++;
+                if (two.Count > 0 && two[0].find == r.find) same++;
+                if (two.Exists(o => o.find == r.find)) sameOfThree++;
+            }
+            if (r.shore == Find.None) continue;
+            shores++;
+            if (near.Where(o => o.shore != Find.None).Take(1).Any(o => o.shore == r.shore)) sameShore++;
+        }
+        Console.WriteLine($"{seats} rafts and canoes hold something: the nearest other holds the same {same} times, one of the nearest two {sameOfThree}; {shores} shores hold something, the nearest other the same {sameShore} times");
+        var homes = rows.Where(r => r.given == TrailGoal.Homes).ToList();
+        Console.WriteLine($"homes: {homes.Count} seats look at {homes.Select(r => (r.seed, r.of)).Distinct().Count()} different places");
     }
 
     static Row Look(int seed, PlacedIsland p, WorldSites ws, List<FarIsle> far, List<PlacedIsland> placed)
@@ -99,6 +133,7 @@ public static class TrailsTool
         if (sites.views != null)
             r.sight = sites.views.sights.Exists(s => s.type.place != SightPlace.Sky && new Vector2(s.top.x - t.eye.x, s.top.z - t.eye.z).magnitude < Views.SeenMetres(s.type) && sites.views.Sees(shape, t.eye, s.top));
         var given = ViewTrails.Of(seed, p, ws, placed, shape, growth, o => Homes(seed, o, ws), null);
+        if (Environment.GetEnvironmentVariable("TRAILS_COULD") != null)
         foreach (TrailGoal only in Enum.GetValues(typeof(TrailGoal)))
         {
             var why = new HashSet<string>();
@@ -106,6 +141,10 @@ public static class TrailsTool
             r.could += $" {only}:{(one != null ? "yes" : why.Count == 0 ? "nothing there" : string.Join("+", why.OrderBy(x => x)))};";
         }
         r.given = given?.goal;
+        r.find = given?.find ?? Find.None;
+        r.of = given?.of ?? "";
+        r.homes = Homes(seed, p, ws) != null;
+        if (TrailFinds.Deal(seed, placed, ws).TryGetValue(p.key, out var had)) r.shore = r.homes ? had.homes : TrailFinds.Holds(p, ws) ? had.isle : Find.None;
         r.asks = ViewTrails.Asks(seed, placed, ws).TryGetValue(p.key, out var a) ? a : null;
         r.centre = p.centre;
         var goals = Outlook.New(far.Where(f => f.key != p.key), p.centre, shape.recipe.LandReach, t.eye, (eye, bearing, tall) => Open(shape, Trees, eye, bearing, tall));

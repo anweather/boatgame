@@ -1,18 +1,33 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The lamps of an ordinary island's homes as they are seen from another island (D36): one at the landing each place comes down to, the one light it shows after dark, worked out from the island's plan with no home laid, and whether the island's own ground hides it from an eye far off. Null where nobody lives, or where the people are not in play. Metres round the island's middle, up from the sea.
+// The lamps of an ordinary island's homes as they are seen from another island (D36): one at the landing each place comes down to, the one light it shows after dark, worked out from the island's plan with no home laid, and whether the island's own ground hides it from an eye far off (kept as the least slope that clears it, by bearing, so that no island's shape is held). Null where nobody lives, or where the people are not in play. Metres round the island's middle, up from the sea.
 public sealed class LitHomes
 {
     public const float LampUp = 2.6f, StepsFrom = 6f, Step = 4f;
+    public const int Bearings = 72;
 
-    public readonly IslandShape shape;
     public readonly Vector3[] lamps;
+    readonly float[][] over;
 
     LitHomes(IslandShape shape, Vector3[] lamps)
     {
-        this.shape = shape;
         this.lamps = lamps;
+        over = new float[lamps.Length][];
+        for (int i = 0; i < lamps.Length; i++) over[i] = Over(shape, lamps[i]);
+    }
+
+    static float[] Over(IslandShape shape, Vector3 lamp)
+    {
+        var least = new float[Bearings];
+        float reach = 2f * shape.recipe.Reach;
+        for (int k = 0; k < Bearings; k++)
+        {
+            var way = IslandShape.Compass(360f * k / Bearings);
+            least[k] = float.MinValue;
+            for (float t = StepsFrom; t < reach; t += Step) least[k] = Mathf.Max(least[k], (shape.Height(new Vector2(lamp.x, lamp.z) + way * t) - lamp.y) / t);
+        }
+        return least;
     }
 
     public static LitHomes Of(int worldSeed, PlacedIsland p, WorldSites w, IslandShape shape, IslandSites sites)
@@ -27,12 +42,12 @@ public sealed class LitHomes
         return lamps.Count > 0 ? new LitHomes(shape, lamps.ToArray()) : null;
     }
 
-    public bool ShowsTo(Vector2 from, float eye, Vector3 lamp)
+    public bool ShowsTo(int which, Vector2 from, float eye)
     {
+        var lamp = lamps[which];
         var to = from - new Vector2(lamp.x, lamp.z);
-        float away = to.magnitude, over = 2f * shape.recipe.Reach;
-        for (float t = StepsFrom; t < Mathf.Min(over, away); t += Step)
-            if (shape.Height(new Vector2(lamp.x, lamp.z) + to * (t / away)) > Mathf.Lerp(lamp.y, eye, t / away)) return false;
-        return true;
+        float slope = (eye - lamp.y) / Mathf.Max(to.magnitude, 1f), at = Mathf.Repeat(Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg, 360f) / 360f * Bearings;
+        int k = Mathf.FloorToInt(at) % Bearings;
+        return slope >= Mathf.Max(over[which][k], over[which][(k + 1) % Bearings]);
     }
 }

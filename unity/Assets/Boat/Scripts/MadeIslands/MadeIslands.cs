@@ -356,6 +356,7 @@ public sealed class MadeIslands : IIslandSource
         public readonly Dictionary<int, IslandPlan> outlines = new();
         public readonly Dictionary<int, IslandPlan> coarse = new();
         public readonly Dictionary<int, PlacedIsland> placed = new();
+        public readonly Dictionary<int, LitHomes> lit = new();
     }
 
     public const int Workers = 1;
@@ -846,16 +847,24 @@ public sealed class MadeIslands : IIslandSource
         bool city = w.sites.GrantOf(p) == SiteGrant.City;
         if (city) return SmokeOf(p, LandPeople.City);
         var (shape, sites) = Settle(w, p, out _);
-        return SmokeOf(p, PeopleOf(w, p, sites), LampsOf(w, p, shape, sites));
+        return SmokeOf(p, PeopleOf(w, p, sites), Lit(w, p, shape, sites)?.lamps);
     }
 
-    static Vector3[] LampsOf(Laid w, PlacedIsland p, IslandShape shape, IslandSites sites) => LitHomes.Of(w.seed, p, w.sites, shape, sites)?.lamps;
+    static LitHomes Lit(Laid w, PlacedIsland p, IslandShape shape, IslandSites sites)
+    {
+        lock (w.lit)
+            if (w.lit.TryGetValue(p.key, out var known)) return known;
+        var made = HomesLand.On ? LitHomes.Of(w.seed, p, w.sites, shape, sites) : null;
+        lock (w.lit) return w.lit[p.key] = made;
+    }
 
     LitHomes HomesOf(Laid w, PlacedIsland o)
     {
         if (!HomesLand.On || w.sites.GrantOf(o) == SiteGrant.City) return null;
+        lock (w.lit)
+            if (w.lit.TryGetValue(o.key, out var known)) return known;
         var (shape, sites) = Settle(w, o, out _);
-        return LitHomes.Of(w.seed, o, w.sites, shape, sites);
+        return Lit(w, o, shape, sites);
     }
 
     static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
@@ -1054,7 +1063,7 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
-            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? LampsOf(w, p, shape, sites) : null),
+            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null),
             birdsWheel = r.biome.birdsWheel,
         };
         plan.GridPoints(out float step);
