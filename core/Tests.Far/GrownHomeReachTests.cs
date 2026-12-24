@@ -7,8 +7,8 @@ public class GrownHomeReachTests
     [Test]
     public void TheFarReachLooksFarEnoughForTheRidge()
     {
-        var p = new IslandSeen(IslandPlan.MakeGrownHome(1));
-        var today = new IslandSeen(IslandPlan.MakeHome(1));
+        var p = new IslandSeen(IslandPlan.MakeHome(1));
+        var today = new IslandSeen(IslandPlan.MakeKeptHome(1));
         float tallest = Reach.Tallest(p);
         TestContext.Out?.WriteLine($"REACH: tallest {tallest:0} m (today's {Reach.Tallest(today):0}), looked for to {Reach.LooksTo(p, 2f):0} m (today's {Reach.LooksTo(today, 2f):0})");
         Assert.GreaterOrEqual(tallest, p.GrownHighest + Reach.PalmsTallest);

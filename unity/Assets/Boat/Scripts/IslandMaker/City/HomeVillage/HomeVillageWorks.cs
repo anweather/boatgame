@@ -10,16 +10,21 @@ public sealed class HomeVillageWorks : VillageLayer
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
     public static bool Traded;
+    readonly IReadOnlyList<HomeShore> shore;
 
     readonly HomeStorm storm;
     int lamps;
     public const int LampsOut = 16;
 
-    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm) : base(plan) => this.storm = storm ?? HomeStorm.Calm;
-
-    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null)
+    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm, IReadOnlyList<HomeShore> shore = null) : base(plan)
     {
-        var w = new HomeVillageWorks(plan, storm);
+        this.storm = storm ?? HomeStorm.Calm;
+        this.shore = shore ?? plan.shore;
+    }
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null, IReadOnlyList<HomeShore> shore = null)
+    {
+        var w = new HomeVillageWorks(plan, storm, shore);
         w.Lay();
         return w.all;
     }
@@ -205,7 +210,7 @@ public sealed class HomeVillageWorks : VillageLayer
         else if (covered) Lidded(r, new Vector3(0f, level, 0f));
         foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * 1.05f, level - 0.1f, 0.1f), new Vector3(s * 0.95f, level + 1.35f, 0f), 0.08f);
         HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(-1.15f, level + 1.32f, 0f), new Vector3(1.15f, level + 1.32f, 0f), 0.07f);
-        for (int k = 0; k < 5; k++) if (Out(HomeStorm.FishRacks, k, 5)) StiltParts.Fish(r, new Vector3(-0.64f + 0.32f * k, level + 1.3f, 0f), k % 3 == 1 ? 0.5f : 0.4f, 6f * (k % 3) - 6f, k % 2 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);
+        for (int k = 0; k < 5; k++) if (Out(HomeStorm.FishRacks, k, 5)) HomeParts.Fish(r, new Vector3(-0.64f + 0.32f * k, level + 1.3f, 0f), k % 3 == 1 ? 0.5f : 0.4f, 6f * (k % 3) - 6f, k % 2 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);
         int seat = 0;
         foreach (var p in plan.pieces)
         {
@@ -391,7 +396,7 @@ public sealed class HomeVillageWorks : VillageLayer
     void Shore()
     {
         int racks = 0;
-        foreach (var s in plan.shore)
+        foreach (var s in shore)
         {
             if (storm.Any && s.kind == HomeShoreKind.Canoe) continue;
             var r = New(s.name);

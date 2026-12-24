@@ -7,7 +7,7 @@ public sealed class HoofTrack
     public const float Aside = 0.13f, HindBehind = 0.16f, HeadingOver = 0.8f;
 
     public long night;
-    public double begins, ends;
+    public double begins, layFrom, ends;
     public Trail trail;
     public float drinksAt, leavesWaterAt, climbsTo;
     public bool passesTheDraw;
@@ -30,6 +30,7 @@ public sealed class HoofTrack
                 prints.Add(new HoofPrint { at = at, forward = way, height = ground.height(at), left = left, fore = f == 1, made = begins + s / settings.trackPace + (f == 1 ? 0.0 : settings.stride / settings.trackPace * 0.5) });
             }
         }
+        layFrom = begins + trail.length / settings.trackPace;
         ends = begins + trail.length / settings.trackPace + settings.glowSeconds;
     }
 

@@ -6,7 +6,7 @@ The parts that are on and off are said in one line of the log at the start: `NEW
 ## Before the round
 
 ```sh
-node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore", "Whales" and "Dinosaurs" (`Beast.mat`)
+node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore", "Whales", "Dinosaurs" (`Beast.mat`) and "Legends"
 node tools/make/build.mjs
 Boat.exe -all-new -aboard -start-hour 9
 ```
@@ -34,7 +34,14 @@ Boat.exe -all-new -aboard -start-hour 9
 | The roost, 17:30 to 20:00 | wait by it | birds come in and sit on ledges, one to a place, none in the air or in the hill | the terns with `-broken-cliffs` |
 | Home's hill, noon: from the red tree up the hill path to the top, sit on the flat stone, then down the small path behind to the stream | walk it slowly, look back at every bend | the tall breadfruit with its pegs and pole at the first bend; the village, the sea and the way out seen from the bends and the top; no tree or fern jumps; none in the air at the broken south face; the taro in its rows; then from 2 km off, the hill keeps its greens | `-home-planted`, with `-broken-cliffs`, `-home-village-made` |
 | The village, 12:00 | walk every way from the dock to each door | houses whole, no broken rock across a way, people at their work | `-home-village-made`, `-people` |
+| Home's dock or fire, a new crew that has talked to nobody | come within six metres of somebody grown with free hands, and look; do nothing, then do it again in a new game with a second player | they raise an open hand to the nearest of you and say in their own words that logs and resin for a canoe are under the cloud that stays; they wait six seconds; raise yours and the talk goes on. Once in a save. The other player sees the hand and hears a hum | `-people`, `-talk` |
 | The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line of their own (Sugon says no; Moralik is wrong about the weather; nothing twice in an evening), the voice clear over the surf at 2.5 m and the surf a little softer while they talk to you, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
+| The village in a shower: world 1, a new game with no `-start-hour`, the first drops at 19:47 (some ten minutes in), or the eighth day at 09:30 | stand by the fire, then walk to the dock | faces go up, the lid goes on the fire, the mats, washing, fish and flax come in, everybody but one child under a roof within a minute; after it drips, puddles on the ways, the mats down again; nobody through you and nobody through each other; the houses go dark with wet and do not glow | `-village-weather` with `-home-planted`, `-trodden-ground` |
+| The village in fog, a morning hour, `-fog-in 60` | walk to the dock's end | lamps lit by day, somebody with one in the hand, the bell now and then; fire, loom, mallet, crickets and talk behind a wall quieter than the sea | `-village-weather` |
+| The village before a storm, `-storm-in 720` | from the square, from a boat 1 km out, then take a rope of a boat being hauled with an empty hand | the gong, the banded sail over the flame tree, boats up the beach, shutters, every door barred by the first gust, the stall's goods in (with `-trade` the board and its asks stay). Some 690 draws from eleven minutes before until it is mended, 182 on a dry day: time both | `-village-weather`, `-trade` |
+| The great storm over home: Debug page, "The great storm: strikes in 5 minutes", then "The great storm: the morning after" (`-storm-over-home 5` begins with it) | go up the hill with them and sit in the lee, or stay; when it is light walk down from the hill to the fire and to each door | twenty-four sit on the grass, each with their basket; the flash shows the village, then posts; in the morning floors and sticks, things lying on the ground and none in the air, she lights the fire first; no shutters, lids or second canoes left standing in what is ruined | `-storm-over-home` with `-village-weather` |
+| Home, a crew with some coins: hold a hand on the hip; then raise a hand to whoever holds a token out | look into your palm, let a friend take a handful, lay it over a price; take the token, do the job, hold the thing out | the coins can be counted by day and by the moon; the purse is heard when one runs; the asker says what they lack in their own words and pays from their own hand; the chest under the shelter holds what is put in (the nine steps in `docs/design/studies/1563-coins-and-a-hand/README.md`) | `-trade`, `-talk` |
+| Anybody who speaks, at noon with the sun behind them, at night, and with three speaking at once; then the settings "Size of words" and "Words under the picture" | walk up to them until you stop | the words read at once, on no face and none hidden, each people in its own letters; you stop at an arm's length and slide round | `-talk` |
 | Famer the net-mender, by day, on his stool | look | an old man, at the stool's height, his hands on the net | `-people` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
 | The village's fire, the first evening, 18:36 to 19:57, dry, eight people there | stand within 90 m and wait; the next evening walk off in the middle | they stop chatting, turn to the fire and sing one line, about the sail; then nobody sings for the length of the next, heads go down, and old Neth looks up at you. Half a minute in all, once an evening; walk off and it breaks off. The log says `SONG` | `-song-in-pieces` |
@@ -50,19 +57,36 @@ Boat.exe -all-new -aboard -start-hour 9
 | The ground underfoot: home's square, the near isle's green, Ras and Sus (world 4), 12:00 and 17:00 | look down at the well, the fire, a door, the landing | each told by the ground alone: soot and a black stick, mud and planks at the well, chips and rollers at the landing; no grass standing in a lane; the loose things do not pop at 18 m. No puddles: nothing tells the ground of rain yet | `-trodden-ground` |
 | The green downs, 10:00; a lived-on island; a jungle's landing, 18:00; then 19:00 to 22:00 | walk at each animal, then creep; lift a crab from behind; lead the roped goat; take an egg, put it back; leave a fish for the gulls | the log says `ASHORE` and who lives there; lit and shaded as the trees are, no feet sliding, no jump as a body changes at 22 m or as the slow sun begins; goats go round the houses; none in a rock or over the broken cliff's old line; bats leave at dusk; fireflies bright enough and not too bright | `-animals-ashore` (wants `-island-plants`, `-made-islands`), with `-broken-cliffs`, `-slow-sun` |
 | The island of dinosaurs, world 1, the jungle 71 km from home: land at sunrise, stay a day; 17:00 to 20:00 by the small path, first bare handed, then with a torch, then by the old camp at the landing | stand on a wide bare road at noon; follow it to a stand of stripped trees; wait at dusk | `DINOSAURS: herds of ..., lair, camp` in the log; the ground shakes and the puddles shiver before one passes; feet on the ground, none in a trunk, none over a cliff's broken edge; lit as the trees are, no jump at 45 m; clicks, 20 s of nothing, then one knocks you down for 2.5 s and your hands are empty; not by the camp, not with a torch | `-dinosaurs` with `-broken-cliffs`, `-island-plants` |
+| The birds' island, world 1, island 538116084, 54 km out: be up among the tussocks by the world's second 19139, 76728 or 109126 | wait; look at the birds, then at the ground, your hands and the deck | all the birds stop, come down and lie flat; a winged shadow as wide as the hill comes over the hump and across you, the same on the ground, the deck and your hands (if it is turned or mirrored on the deck, it is `RocCookie.Offset`); the first bird calls after. The white streak down the crag lies on the broken rock and does not hang before it; frames with 240 birds up | `-legends` with `-broken-cliffs` |
+| The lantern moss island, world 1, island 538116176, an hour after dark, no moon | follow the lights from the stream | hoofprints that glow, one more coming with nobody there, the moss round each lit and pressed; the way they go can be told; brightness is `hoofLight` on the object Legends | `-legends`, `-slow-sun` |
 | Three strange islands: the ash garden (world 5, island 536543184), whalefall (world 4, 536674384), the mushroom wood (world 2, 537591744), noon and a low sun | land, follow the path to its view, walk the beach | the hitch as the ash garden is raised (83,000 things) and frames a second from the landing to the top; the whales' ribs are not solid; caps change without a pop; the glass does not flicker; the beach's solid shells and the painted weed line of `-beach` belong together. No animals live on these twelve kinds yet | `-island-plants`, `-beach` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
 | Two or three great cities, 21:00, from 8, 4 and 1 km | Debug page, sail in, or by the chart | each city's own night, and no two alike; the lamps doubled in calm water stand under their lamps; the change at about 2 km | `-town-nights` |
+| Home's beach and the ship's pier, 9:00 | Debug page, "The village on the beach, the ship at her pier"; walk down the pier to the beach, raise an empty hand to a family; then two players to two families | they get up, take what is theirs, walk down the pier and up the gangway, sit; the old one on an arm; a boy runs back; the rest wait. Nobody through a rail or in the pier; the village empty behind | `-everybody-aboard` with `-people`, `-home-village-made`, `-ship-made` |
+| The ship at sea, noon, dusk, 23:00, then a gale | Debug page, "Everybody aboard the ship"; sail; walk every deck; go below | they lean a beat after her; a pot of fire always in somebody's hands; a bowl at noon; one sings at 19:00, others hum the second evening; children asleep on a sail; below in a gale and up again after; they step aside for you | `-everybody-aboard` |
+| The Evening Door's bay, any hour | Debug page, "Everybody aboard, off the new home"; lie still, raise a hand to somebody on deck | the fire first, down her side, along to the beach, the old one on a back; she sits down in the sand | `-everybody-aboard`, `-evening-door-rock` |
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
+| The Evening Door's bay, from about 14:00, then on to the next morning | Debug page, "Everybody aboard, off the new home"; raise a hand to each family; when the last is ashore stand on the sand, then walk up with them | nobody goes out or comes in as they set off: whoever you look at walks on from where they stood; the pot of fire is carried up and the fire lit by it; four wade back for her sails and her yards are bare, five sails up by about 22:00; all asleep, all up in the morning. Watch the 20 s after the last is ashore: a pause longer than that in making the new home's people would show as nobody there | `-everybody-aboard`, `-new-home`, `-evening-door-rock`, `-people`, `-home-village-made`, `-ship-made` |
+| The same, saved and loaded while they walk up; and a friend who joins then | | the same people in the same places, handed over once ("NEW HOME households" once in the log) | the same |
+| The rope to the shore, by day and by the ship's own swinging | the same, in the water beside it | it runs from her bow over the water to the stake, moves with her, their hands are on it; gone a few minutes after | the same |
+| At sea, 19:00, with a singer living at home | bring one of the old song's singers home first, then "Everybody aboard the ship" | the singer sits with them and sings the piece they brought; the lore keeper hums | `-everybody-aboard`, `-song-in-pieces` |
+| Any village's far people by day | stand 15 m from people who talk, `-people` | their heads turn to the one who speaks, wherever in the world the village is | `-people` |
+| The new home, any hour | Debug page: "The new home, day 0" to "day 40"; land from the raft | nobody through a sail or a wall; a post more every few seconds on day 1 and 3; the fire burns at the camp, then between the homes; smoke over the island from outside the arch | `-evening-door-rock`, `-new-home`, `-people` |
+| The new home, 19:50 | day 14, stand by the fire between the homes | one line sung by all, and once more | `-new-home`, `-people`, `-song-in-pieces`, `-slow-sun` |
+| The new home, two players | the host on day 3, both at the half-raised home | the same posts in the same places; saved and loaded, it goes on | the same |
 
 Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -all-new`, the lists in `tools/views/near/`:
 `ship-made-views.txt`, `e1660-broken-cliffs-views.txt`, `e1660-door-rock-views.txt`, `1571-near-isle-views.txt`, and `tools/sea-bench/beach-views.txt` for the beach's places.
 
 The lashed ships were made light with painted hulls, seen whole only so: `-all-new -town hulk-landing -town-start`: closed planked sides, no slits between boards, the
 figureheads' hall; about twice the draws, 270 at the worst place.
+
+Six more towns are painted now, not built, for everybody and behind no switch: the stilts, the fjord town, the caps, the giant, the cliffs and the home village as made. Their planks, courses, scales and thatch are
+pictures on closed shapes, all of a town's on one sheet (`KitSheet`; `KitDrawn.Sheeted` has never run in Unity: the first thing to look at). Look from 2 m, 25 m and the sea: no gap to see through, no plain sheet, no colour that
+jumps as a wall comes nearer; at home the thatch, the gate and the flame tree's crown from the sea, and in the houses what lies on the floors (drawn only near). `docs/design/studies/city-from-ground/painted/` has before beside after.
 
 A town by itself: `-all-new -town stilt-quarter -town-start`. Up a ladder out of the water, a door from both sides, a stool, a hammock, a cup taken and
 put back (`-town-hands`). The town's file has to be made first: `dotnet run --project core/Islands -c Release -- town-keep all Towns stilt-quarter hulk-landing` (into `unity/Towns`, or `Towns` beside the build's data
@@ -78,6 +102,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `ShipMadeShown.Step`, `ShipAtCities.Lay` | aboard; at 60 m; a keepsake given | 2 ms |
 | `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
+| `AboardShown.Update` (as `VillagePeople.Update`), `AboardInPlay.Update` | on deck among them; below; from the pier | `VillagePeople.Update`'s own, and 0.3 ms |
 | `NearVillageShown.Update`, `NearIsleInWorld.Update` | coming in to the near isle, then walking it | 2 ms |
 | `TradeInPlay.Update`, `CoconutsLying.Update` | by the board with nuts on the mat, and while the gull flies | 0.5 ms |
 | `SmallPlaceShown.Update`, `HomesInWorld.Update` | coming in to Ras, then its middle at dusk | 2 ms, but for one piece of up to 10,000 points |
@@ -85,29 +110,34 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
 | the whale's lines (`Whales`), and frames a second with her under the raft | half way across | 0.5 ms; as without her |
 | `AshoreAnimals.Put`, `.Ask`, `.Update` | the thorn scrub, all its animals in sight | 1 ms |
+| `Legends.LateUpdate`, and the birds' line | the birds' island while the shadow passes, and before | 1.5 ms; the 240 birds are the dearest part |
+| `VillagePeople.Update`, `VillageWetShown.Update` | the village's fire on a dry day, in a shower, and ten minutes before a storm | as `-people` alone, plus 0.3 ms |
 | `Dinosaurs.Ask`, `.Put`, `.Hunt`, `.LateUpdate` | a stand of the herd's; the dearest look is 162,000 triangles without shadows | 1 ms |
 | `SongInPlay.Update` | the village's fire while they sing; a quay at dusk | 0.5 ms |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
 
-The start is where it costs most. Worked out without Unity on a busy four-core cloud machine, on the worker threads, develop's beside it:
+The start is where it costs most. Worked out without Unity on a four-core cloud machine with nothing beside it, on the worker threads, and the same with every switch off:
 
-| What | Seconds, all new | Seconds, develop | Megabytes held, all new and develop |
+| What | Seconds, all new | Seconds, all off | Megabytes held, all new and all off |
 |---|---|---|---|
-| Home made | 34 (62 of one core) | 7 (11) | 266, 216 |
-| The jungle island made | 5.7 (10) | 0.9 (1) | 113, 69 |
+| Home made | 19 (56 of one core) | 5 (12) | 321, 216 |
+| The jungle island made | 3.8 (13) | 0.9 (2) | 118, 69 |
+| The island of dinosaurs made, when near, and every beast's shape once | 9.8 (32) | not there | 305 |
 | The Evening Door read, at the start | 0.3 | none | 33 |
-| The Evening Door made, when near | 0.8 | none | 60 |
-| The ship laid out and her sails painted | 1.3 | none | 26 |
+| The Evening Door made, when near | 0.7 | none | 60 |
+| The ship laid out and her sails painted | 1.2 | none | 26 |
 | The raft dressed | 0.7 | none | 1 |
 
-Home's 27 seconds more are the broken rock alone: 15 in working out the ground with its hole, 8 in the first chunks. The made village adds nothing. If the
+Home's 14 seconds more are the broken rock alone, two thirds of them in working out the ground with its hole, the rest in the first chunks. The made village, home's planted hill and the trodden ground add
+nothing to be seen beside it. The dinosaurs' island is the dearest to raise by far: sail in on it and say whether it stands before one is near. If the
 game waits for home at the start, that is the first number to bring down, or to keep in a file as the Door's rock is.
 
 The rock, the ship, her slip, the near isle's village, the islands' homes, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
 frames. One piece of work can still be longer than that by itself. If islands come in too slowly, `FrameShare.BudgetMs` is the number.
 
-What is off costs nothing: the light through leaves, the whale and the trodden ground are compiled in only when they are on (`LEAF_LIT`, `SEA_WHALE`, `TRODDEN_GROUND`). With nothing switched on the
-sea's, trees' and grass's shaders are develop's to the instruction and the land's has 83 of 22,800 more. If develop's frame and this one's differ with nothing on, look elsewhere first.
+What is off costs nothing: the light through leaves, the whale, the trodden ground and the wet walls are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing
+switched on, counted in instructions beside develop of 2026-12-23, 16:36: the sea 19,889 and the broken rock 7,752 are the same, the land 22,730 for 25,473, the grass 13,585 for 13,788, the trees
+2,323 for 2,528. The three are less because develop still compiles the trodden ground in for everybody. If develop's frame and this one's differ with nothing on, look elsewhere first.
 
 ## Two players
 
@@ -117,18 +147,42 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 39 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins and what is earned, 39 the old song: who has been heard and who came home): an older Boat refuses it.
+5. Save with two, load with two. The save is version 43 (36 keeps the ship's story, 37 the hands a player has learnt, 38 the asks, the coins and what is earned, 39 what the villagers have said, 40 the old song: who has been heard and who came home, 41 who has landed at the new home and what timber was brought, 42 who is aboard the ship, 43 what the great storm left of the village): an older Boat refuses it.
 6. At the fire and on a quay: the same words, the same bowed heads, at the same second. Load with the guest's bundle ashore, in a hand, aboard, and in the middle of the song.
 7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
+8. In an online session (voices need it), with `-deck-voice` on (it is in `-all-new`): one at the ship's wheel, one in her bow. A call is heard on a
+   still and a fair day and lost in a great storm; from the cabin it is as it was.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 
 The board, the stall and the first coin: the list step by step is in `docs/design/studies/1560-first-coin/README.md`.
 
+## The great storm over home (`-storm-over-home`, in `-all-new`; seen in no running game yet)
+
+1. Debug page, "The great storm: strikes in 5 minutes": they go up the hill with baskets. Count twenty-four in the lee. Look back from the crest at each flash.
+2. Stay in the village instead: the wind leans, throws, and at the third fall one wakes under the hill.
+3. "The morning after": walk from the spring to the dock. Nothing in the air, nothing through anything; walk in and out of what stands. Raise a hand to Sugon.
+4. Watch for a hitch the day before it strikes, when the village's houses are drawn anew. Read the cost lines before and after.
+5. Save in the signs, in the storm and after, and load each. A friend who joins the morning after sees the same ruin.
+6. Known: the dock's open deck still holds a body on its old planks. Before THIS storm nobody beats the gong, weights a roof or bars a door, as they do before every other (`-storm-in 720`): two makers drew that
+   evening each in their own way, and the newer one stands. Whether the two become one evening is for the user to say.
+
 ## In the branch, but nothing to look at yet
 
+- **Behind no switch:** once the great storm that ruins the village begins, it has its new shape for everybody (#1648: its wall, pushes, still eye and second wall). Until it begins the weather is as it was. The weather's settings are
+  60 numbers, not 48: two machines need the same build.
+- The puddles' mirror (`Hidden/Boat/Wet Mirror`) has a shader and no renderer feature yet: puddles shine and do not show the houses.
 - The great storm's hour (`-song-in-pieces`): once a crew has the lines that say where to sail and has stood at the Evening Door, or has the whole song and has been home with it, the storm is given to the
-  weather that night. No round of two hours gets there. The village's ruin and the last voyage are rules only: after that storm the village stands as it was.
-- The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
+  weather that night. No round of two hours gets there. With `-storm-over-home` the village is then broken as above, and with `-everybody-aboard` the voyage begins of itself once it is past: the Debug page's rows show each by itself.
+- The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
-- The three switches above are not in `-all-new`, so its line in the log does not claim them.
+- Those two switches are not in `-all-new`, so its line in the log does not claim them.
+
+## Left out, and why
+
+- **Somebody always knows a shore, the ship on the slip, the sea and the sky's last look** (`feature/second-evenings-in-play`, the ship on the slip, `look/1518-sea-and-sky-last`): they stand on
+  `stack/1223-story-on-play`, which the PC checks first. They join once that is in develop.
+- **The tools for browser first** (`feature/browser-first-held`, `feature/browser-first-kit`): they join without a clash, but hold each module to the share of its plain code that runs in a browser, and this
+  stack's new files lower it in eighteen modules (the asks' trade from 100 to 32 in a hundred, the city from 9.4 to 7.1). Their rule leaves writing a number down to the curator.
+- **The stilt people's places on the ordinary islands** (four in five worlds): their floors stand up to five metres up with no deck a body can stand on. Their maker's to mend.
+- **The sounds by ear** (`-ears`, several branches): nobody has asked for them here yet.

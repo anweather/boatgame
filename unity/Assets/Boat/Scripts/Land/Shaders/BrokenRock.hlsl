@@ -150,6 +150,13 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     return r;
 }
 
+#ifdef _ROCK_COLUMNS
+#include "RockColumns.hlsl"
+#endif
+#ifdef _ROCK_GORGE
+#include "GorgeRock.hlsl"
+#endif
+
 BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenStone door;
@@ -159,7 +166,11 @@ BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footp
     door.rust = half3(0.235, 0.125, 0.075);
     door.turfDeep = half3(0.07, 0.105, 0.03);
     door.turfPale = half3(0.13, 0.135, 0.045);
+#ifdef _ROCK_COLUMNS
+    return StandingRockOf(door, p, p, n, look, lies, footprint);
+#else
     return BrokenRockOf(door, p, n, look, lies, footprint);
+#endif
 }
 
 #endif

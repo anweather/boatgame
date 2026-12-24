@@ -43,3 +43,5 @@
   home with the crew, and the village's fire is silent where a line is lacking (`SongPieces`, `-song-in-pieces`). It would take the
   place of verses scattered an island each. The study, its numbers and what to decide: `docs/design/studies/ship-to-the-door.md`.
   Built to try, still off and still for the user to say: `docs/design/studies/song-kept-by-people.md`.
+- **The crossing with everybody aboard** (S07, S11, #1627, #1631; built behind `-everybody-aboard`, off, not yet seen in Unity):
+  `docs/design/studies/everybody-aboard/README.md`.

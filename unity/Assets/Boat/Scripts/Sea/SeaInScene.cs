@@ -16,6 +16,7 @@ public sealed class SeaInScene : ISea
     public SeaWeather Weather => Here ? Sea.Instance.weather : default;
     public float HeightAt(Vector3 at) => Here ? Sea.Instance.HeightAt(at) : 0f;
     public (float height, Vector3 velocity) Sample(Vector3 at) => Here ? Sea.Instance.Sample(at) : (0f, Vector3.zero);
+    public Vector3 SteadyFlow(Vector3 at) => Here ? Sea.Instance.SteadyFlow(at) : Vector3.zero;
     public Vector3 WindAt(Vector3 at) => Here ? Sea.Instance.WindAt(at) : Vector3.zero;
     public float Gust(Vector3 at) => Here ? Sea.Instance.Gust(at) : 1f;
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => Drawn.SampleMany(places, n, height, velocity);

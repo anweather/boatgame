@@ -80,6 +80,8 @@ yet in the game's world. All were pictured without Unity by one bench; every pla
 
 ![The home village](../home-village-made/pictures/2-coming-in-low-sun.jpg)
 
+The harbour, the shipyard with the ship on her slip in five states, the main street, the wool market and the great hall under a white
+
 **Best:** The only one on the real grown island: small, warm, everybody's things about.
 **Weak:** Small by design; ten buildings, so its lists of words and people are short.
 **Its words:** [`../home-village-made/README.md`](../home-village-made/README.md).

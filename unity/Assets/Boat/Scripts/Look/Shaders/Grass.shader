@@ -47,13 +47,15 @@ Shader "Boat/Grass"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ LEAF_LIT
+            #pragma multi_compile _ GROUND_NEW GROUND_LEGEND
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
+            #include "../../Air/Shaders/GreatShadow.hlsl"
+            #include "Tread.hlsl"
             #include "GroundLayers.hlsl"
             #include "GrassWind.hlsl"
             #include "../../Paths/Shaders/PathKit.hlsl"
@@ -222,6 +224,10 @@ Shader "Boat/Grass"
                 clip(0.3 - max(max(cellsHere.b, cellsHere.r * 0.5) + (ragged - 0.5) * 0.45, cellsHere.g - 0.45));
                 float charred = smoothstep(0.08, 0.35, cellsHere.r + (ragged - 0.5) * 0.3);
                 float h = input.grow.y;
+                float2 trodden = TreadAt(input.positionWS.xz);
+                #ifdef GROUND_LEGEND
+                clip(1.02 - trodden.x * (0.8 + 0.4 * GroundNoise(asToday * 45.0)) - h);
+                #endif
                 float3 view = input.positionWS - _WorldSpaceCameraPos;
                 float drop = input.slab;
                 float into = -dot(view, normalize(input.normalWS));
@@ -257,13 +263,13 @@ Shader "Boat/Grass"
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);
                 c = lerp(c, half3(0.018, 0.014, 0.01), charred);
-                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _EffectTime) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred));
+                half3 lit = light.color * (input.grow.z * GreatShadow(p) * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _EffectTime) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred)) + TreadLight(trodden.y, h / best.top) / max(c, 0.02);
                 half3 through = half3(0.0, 0.0, 0.0);
                 [branch] if (LeafLit() && !mat && LeafSeen(-view, light.direction))
                 {
                     float up = saturate(h / best.top);
                     float3 toEye = -normalize(view);
-                    through = LeafThrough(c, light.color * (light.shadowAttenuation * input.cloud), SampleSH(-toEye), toEye, toEye, light.direction, BladeLets * up * up, 1.0);
+                    through = LeafThrough(c, light.color * (light.shadowAttenuation * input.cloud * GreatShadow(p)), SampleSH(-toEye), toEye, toEye, light.direction, BladeLets * up * up, 1.0);
                 }
                 return half4(Aired(c * lit + through, input.positionWS), 1.0);
             }

@@ -1,4 +1,4 @@
-// The little of Unity's Mesh that PalmShape.cs builds into, so the game's own palms are built here as they stand and read back as lists.
+// The little of Unity's Mesh that PalmShape.cs and BirdShape.cs build into, so the game's own palms and birds are built here as they stand and read back as lists.
 using System.Collections.Generic;
 
 namespace UnityEngine
@@ -10,6 +10,11 @@ namespace UnityEngine
         public enum IndexFormat { UInt16, UInt32 }
     }
 
+    public struct Bounds
+    {
+        public Bounds(Vector3 centre, Vector3 size) { }
+    }
+
     public sealed class Mesh
     {
         public string name;
@@ -17,6 +22,11 @@ namespace UnityEngine
         public int subMeshCount;
         public Rendering.IndexFormat indexFormat;
         public Vector3[] vertices, normals;
+        public Color[] colors;
+        public Bounds bounds;
+
+        public void SetColors(List<Color> c) => colors = c.ToArray();
+
         public readonly Dictionary<int, List<Vector4>> uvs = new();
         public List<Vector2> uv;
         public readonly Dictionary<int, List<int>> triangles = new();

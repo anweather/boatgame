@@ -53,8 +53,10 @@ public static class TownRain
         Shader.SetGlobalVector(LowId, low);
         Shader.SetGlobalVector(UnderId, under);
         Shader.SetGlobalFloat(MistId, mist);
-        Shader.SetGlobalFloat(OnId, !wet.Dry || mist > 0f ? 1f : 0f);
+        Shader.SetGlobalFloat(OnId, Shows(wet, mist) ? 1f : 0f);
     }
+
+    public static bool Shows(WetWeather wet, float mist) => !wet.Dry || mist > 0f;
 
     public static void Hide() => Shader.SetGlobalFloat(OnId, 0f);
 

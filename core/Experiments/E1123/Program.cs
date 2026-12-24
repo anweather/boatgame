@@ -33,7 +33,7 @@ public static class Program
     {
         string folder = args.Length > 0 ? args[0] : "plant-green";
         Directory.CreateDirectory(folder);
-        var plan = IslandPlan.MakeGrownHome(WorldSeed);
+        var plan = IslandPlan.MakeHome(WorldSeed);
         var g = plan.Grown;
         var land = Measure(plan, g);
         var plants = Plants(land);

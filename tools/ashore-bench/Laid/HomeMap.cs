@@ -8,7 +8,6 @@ public static class HomeMap
 {
     public static void Said(int seed, string file)
     {
-        IslandWorld.Current.GrowHome(true);
         var plan = IslandPlan.Home(seed);
         var g = plan.Grown;
         Vector2 L(Vector2 p) => p - plan.centre;
@@ -47,7 +46,7 @@ public static class HomeMap
         var birds = new System.Collections.Generic.List<Colony>();
         Colony.Of(plan, birds);
         foreach (var b in birds) Console.WriteLine($"roost {b.kind.name} {b.count} at {P(new Vector2(b.roost.x, b.roost.z) - plan.centre)}");
-        var home = IslandPlan.MakeGrownHome(seed, false, true).planted.home;
+        var home = IslandPlan.MakeHome(seed, false, true).planted.home;
         home.Ready();
         foreach (var b in home.walk.bends) Console.WriteLine($"bend {b.along:0} m {b.at} turned {b.turned:0}");
         foreach (var b in home.gardens.beds) Console.WriteLine($"bed {b.middle} along {b.along} {b.rows} rows of {b.length} m lazy {b.lazy}, {home.Height(b.middle):0.0} m up");

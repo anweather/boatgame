@@ -70,6 +70,19 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
         return sun.LocalHour(HourAt(world, hourShift), Warmth.HoursEast(place.x));
     }
 
+    public PaceSettings Evenly()
+    {
+        var p = this;
+        p[SunPace.Slow] = SlowSun.Even;
+        return p;
+    }
+
+    public double WorldOf(double days, float hourShift, Vector2 place)
+    {
+        var sun = Sun;
+        return (sun.On ? sun.ClockDays(days) - ClockDays(0.0, hourShift) - Warmth.DaysEast(place.x) : days - DaysAt(0.0, hourShift, place)) * DaySeconds;
+    }
+
     public float ShiftBy(float skyHours, double world, float hourShift, float x)
     {
         var sun = Sun;

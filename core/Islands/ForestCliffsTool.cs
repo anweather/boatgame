@@ -15,7 +15,7 @@ public static class ForestCliffsTool
         string folder = args.Length > 1 ? args[1] : "forest-cliffs";
         int seed = args.Length > 2 ? int.Parse(args[2]) : 1;
         Directory.CreateDirectory(folder);
-        var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeHome(seed));
+        var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeKeptHome(seed));
         var timer = Stopwatch.StartNew();
         var cliffs = ForestCliffs.Of(plan);
         Console.WriteLine($"seed {seed}: made in {timer.ElapsedMilliseconds} ms: sea {cliffs.seaSteps} steps, falls {cliffs.fallsSteps}; the face {cliffs.sea.frame.length:0} m long, {cliffs.sea.blocks.Count} fallen blocks, {cliffs.sea.cuts.Count} arches or stacks, {cliffs.beds.beds.Count} beds");

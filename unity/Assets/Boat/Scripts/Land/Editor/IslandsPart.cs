@@ -15,6 +15,9 @@ public class IslandsPart : ScenePart
         bed.material.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
         bed.fallsWater = Mat("Falls water", Shader.Find("Boat/Falls Water"), Color.white);
         bed.fallsMist = Mat("Falls mist", Shader.Find("Boat/Falls Mist"), Color.white);
+        bed.gorgeFalls = Mat("Gorge falls", Shader.Find("Boat/Gorge Falls"), Color.white);
+        bed.gorgeWater = Mat("Gorge water", Shader.Find("Boat/Gorge Water"), Color.white);
+        bed.gorgeThings = Mat("Gorge things", Shader.Find("Boat/Gorge Things"), Color.white);
         bed.cliffRock = Mat("Cliff rock", Shader.Find("Boat/Cliff Rock"), Color.white);
         bed.brokenCliff = Mat("Broken cliff", Shader.Find("Boat/Broken Cliff"), Color.white);
         bed.brokenCliff.enableInstancing = true;

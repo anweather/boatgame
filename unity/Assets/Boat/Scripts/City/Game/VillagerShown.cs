@@ -12,7 +12,8 @@ public sealed class VillagerShown
     readonly int[] shapes = new int[PersonFace.Count];
     readonly LiveBody live;
     readonly Material look;
-    readonly Texture2D colours;
+    readonly Texture2D colours, wetColours;
+    bool wet;
     readonly int seated;
     bool headless;
 
@@ -21,7 +22,7 @@ public sealed class VillagerShown
     public LiveNow Now => live.Now;
     public PersonPose Pose => live.pose;
 
-    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed, bool makesWay = false)
+    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed, bool makesWay = false, bool getsWet = false)
     {
         live = new LiveBody(who, acting, seed) { makesWay = makesWay };
         body = new GameObject(who.name);
@@ -34,6 +35,12 @@ public sealed class VillagerShown
         colours = new Texture2D(shape.painted.Count, 1, TextureFormat.RGBA32, false) { name = who.name, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         colours.SetPixels32(rows.Squares(who.row, shape));
         colours.Apply(false, true);
+        if (getsWet)
+        {
+            wetColours = new Texture2D(shape.painted.Count, 1, TextureFormat.RGBA32, false) { name = who.name + ", wet", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            wetColours.SetPixels32(rows.Wet(who.row, shape));
+            wetColours.Apply(false, true);
+        }
         look = new Material(wholeLook) { name = "Villager " + who.name };
         look.SetTexture("_BaseMap", colours);
         look.SetFloat("_Cull", 0f);
@@ -105,10 +112,25 @@ public sealed class VillagerShown
 
     public Vector3 Mouth => body.transform.position + body.transform.rotation * live.pose.EyesAt;
 
+    public (Vector3 at, Vector3 up, Vector3 ahead) Palm
+    {
+        get
+        {
+            var hand = live.pose.whole[PersonBones.Hand(1)];
+            var turn = body.transform.rotation;
+            return (body.transform.position + turn * live.pose.PalmAt(1), turn * (hand * live.pose.frame.faces[1]), turn * (hand * live.pose.frame.points[1]));
+        }
+    }
+
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null, WayAside aside = default, Vector3? child = null)
     {
         if (!live.Step(now, t, dt, player, voice, aside, child)) return;
-        body.transform.SetPositionAndRotation(live.Now.at, Quaternion.Euler(0f, live.Now.turn, 0f));
+        if (wetColours != null && wet != now.wet)
+        {
+            wet = now.wet;
+            look.SetTexture("_BaseMap", wet ? wetColours : colours);
+        }
+        body.transform.SetPositionAndRotation(live.Now.at, live.Now.Turned);
         for (int b = 0; b < bones.Length; b++)
         {
             bones[b].localPosition = live.pose.at[b];
@@ -129,5 +151,6 @@ public sealed class VillagerShown
         Object.Destroy(body);
         Object.Destroy(look);
         Object.Destroy(colours);
+        if (wetColours != null) Object.Destroy(wetColours);
     }
 }

@@ -30,7 +30,7 @@ export function compiled(t) {
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, here].flatMap((i) => ['-I', i]);
-  const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS'].flatMap((w) => ['-D', w]);
+  const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS', 'KIT_WET'].flatMap((w) => ['-D', w]);
   const dxc = (src, stage, entry, name) => run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...includes, src, '-Fo', join(out, name)], t.env);
   const kit = readFileSync(join(kitShaders, 'Kit.shader'), 'utf8').replaceAll('#include_with_pragmas', '#include');
   const programs = { kit: passProgram(kit, 0), shadow: passProgram(kit, 1), tone: passProgram(readFileSync(join(boat, 'Scripts/Sky/Shaders/ToneCurve.shader'), 'utf8'), 0), mirror: passProgram(readFileSync(join(kitShaders, 'WetMirror.shader'), 'utf8'), 0) };
@@ -272,7 +272,7 @@ function drawn(o, folder) {
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
-      globals: { _ClearCoatMask: skin.porous ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), _ClearCoatSmoothness: skin.shine ?? 0, _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', ['straw', 'people'].includes(p.name) ? 'nearest' : 'linear');
@@ -534,12 +534,12 @@ export function sceneOptions(args) {
   if (film && said === undefined) throw new Error('--film needs an --hour to start from');
   if (said !== undefined) asked.hour = hour;
   if (film) asked.film = film.join(',');
-  const trade = taken('trade');
-  if (trade) asked.trade = trade;
   const rain = numbers('rain', null, 1, 3), rained = numbers('rained', null, 2, 3, 5), [clock] = numbers('clock', [3.3], 1), [lampAir] = numbers('lamp-air', [0], 1), [wetLamps] = numbers('wet-lamps', [1], 1);
   if (rain || rained) asked.rain = [rain?.[0] ? 1 : 0, rain?.[1] ?? 0, rain?.[2] ?? 0].join(',');
   const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), [ripple] = numbers('ripple', [0], 1), [snow] = numbers('snow', [0], 1), time = numbers('time', null, 1), skies = numbers('skies', null, 1, 2, 3, 4), bounce = numbers('bounce', null, 4), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
+  const trade = taken('trade');
+  if (trade) asked.trade = trade;
   const storm = numbers('storm', null, 1, 2);
   if (storm) asked.storm = storm.join(',');
   const weather = taken('weather');

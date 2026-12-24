@@ -166,7 +166,7 @@ public static class LongNeckBody
         return best;
     }
 
-    static BeastMesh.Paint Painted(BeastBones b, bool calf)
+    static BeastMesh.HidePainter Painted(BeastBones b, bool calf)
     {
         var line = new List<Vector3>();
         for (int k = TailBones - 1; k >= 0; k--) line.Add(b.rest[Tail + k].at);

@@ -44,7 +44,7 @@ public class OldRaftTests
     [Test]
     public void WithoutTheMendHeStandsInTheOpenSeaWhereTheForestIslandWas()
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld(new IslandOptions());
         var old = Old();
         Assert.Greater(old.standing.y, 100f, "saved high on the forest island");
         Assert.IsFalse(world.Forest(Seed).Covers(Flat(old.standing)), "the forest island stands elsewhere now");
@@ -55,7 +55,7 @@ public class OldRaftTests
     [Test]
     public void TheRaftThePlayerAndTheirThingsGoWithTheForestIsland([Values(false, true)] bool everythingNew)
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true, eveningDoor: everythingNew, cayMade: everythingNew));
+        var world = new IslandWorld(new IslandOptions(eveningDoor: everythingNew, cayMade: everythingNew));
         var save = Loaded(world, out var old);
         var forest = world.Forest(Seed);
         OnDryGround("the player who saved at the spring", forest, save.standing);
@@ -73,7 +73,7 @@ public class OldRaftTests
     [Test]
     public void WhatWasAtHomeIsAtHome([Values(false, true)] bool everythingNew)
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true, eveningDoor: everythingNew, cayMade: everythingNew));
+        var world = new IslandWorld(new IslandOptions(eveningDoor: everythingNew, cayMade: everythingNew));
         var save = Loaded(world, out var old);
         Assert.AreEqual(old.ownRafts[0].at, save.ownRafts[0].at, "the raft tied at the dock is where she was tied");
         Assert.AreEqual(0, save.ownRafts[0].tiedTo);
@@ -87,7 +87,7 @@ public class OldRaftTests
     [Test]
     public void ABoatWhereTheForestIslandStandsNowIsInOpenSea()
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld(new IslandOptions());
         var before = OldWorld.For(20, Seed, world);
         var forest = world.Forest(Seed);
         var inTheHill = new Vector3(forest.tall.top.x, 0.3f, forest.tall.top.y);
@@ -101,7 +101,7 @@ public class OldRaftTests
     [Test]
     public void WhoeverStoodOnAnIslandThatIsGoneComesToByTheDock()
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld(new IslandOptions());
         var before = OldWorld.For(20, Seed, world);
         var gone = new Vector3(5239f, 2.3f, -5614f);
         OnDryGround("the first", world.Home(Seed), before.Person(gone));
@@ -113,7 +113,7 @@ public class OldRaftTests
     [Test]
     public void ASaveSinceTheForestIslandMovedIsLeftAlone()
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld(new IslandOptions());
         Assert.IsNull(OldWorld.For(OldWorld.ForestMovedAt, Seed, world));
         Assert.IsNull(OldWorld.For(SaveGame.Version, Seed, world));
         Assert.IsNotNull(OldWorld.For(OldWorld.ForestMovedAt - 1, Seed, world));

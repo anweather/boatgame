@@ -16,7 +16,8 @@ const usage = `node tools/check/golden.mjs take [folder] [--editor] [--only a,b]
     nearest the dock moved 4 m), to prove the comparison finds it; --game passes an argument to the build (again for
     each), e.g. --game -force-d3d11 (T115)
 node tools/check/golden.mjs compare [folder] [--out <folder>] [--golden <folder>]
-    each taken view against docs/golden/: a line a view, its regions' difference, PASS, MOVED (past its limits: a note)
+    each taken view against docs/golden/: a line a view, its regions' difference, PASS, MOVED (past its limits, or its
+    fine detail gone, as a shadow's edge or a leaf's shade is lost while the light stays: a note)
     or OFF THE RAILS (gone black or blank, a region far past its limits, or more than half the views moved at once);
     compare.json and a picture of each view beside its approved one in --out (default <folder>/compare); exits 1 only
     when one is off the rails or not taken;
@@ -61,10 +62,12 @@ export function offRails(regions, loose = 1) {
   return why;
 }
 
+export const coarser = (r, loose = 1) => !!r.fine && r.fine[0] >= limits.grained && r.fine[1] < r.fine[0] * (1 - limits.coarser * loose);
+
 export function judged(result, loose = 1) {
   if (result.missing === 'golden') return { ...result, pass: true, unapproved: true };
   if (result.missing) return { ...result, pass: false, why: `no ${result.missing} picture` };
-  const moved = Object.entries(result.regions).filter(([, r]) => r.mean > limits.mean * loose || r.p95 > limits.p95 * loose).map(([k]) => k);
+  const moved = Object.entries(result.regions).flatMap(([k, r]) => (r.mean > limits.mean * loose || r.p95 > limits.p95 * loose ? [k] : coarser(r, loose) ? [`${k} coarser, its fine detail ${r.fine[0].toFixed(1)} to ${r.fine[1].toFixed(1)}`] : []));
   const rails = offRails(result.regions, loose);
   return { ...result, pass: rails.length === 0, moved, rails };
 }

@@ -20,7 +20,7 @@ public static class Program
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
-        var plan = new IslandWorld(new IslandOptions(homeGrown: true, cayMade: true)).Wreck(seed);
+        var plan = new IslandWorld(new IslandOptions(cayMade: true)).Wreck(seed);
         var cay = plan.cay;
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake)

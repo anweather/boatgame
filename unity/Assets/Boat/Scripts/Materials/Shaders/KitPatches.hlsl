@@ -190,7 +190,9 @@ void KitPassFragment(
     KitHole hole = (KitHole)0;
     ApplyKitPatches(input.positionWS, input.normalWS, surfaceData, hole);
     ApplyKitGround(input.positionWS, input.normalWS, surfaceData);
+    #ifdef KIT_WET
     KitWetness wetness = ApplyKitWet(input.positionWS, input.normalWS, surfaceData);
+    #endif
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
@@ -209,8 +211,12 @@ void KitPassFragment(
     half indoorSky;
     half3 indoorLit;
     bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
-    surfaceData.occlusion *= indoors ? indoorSky : CanopyOpen(inputData.positionWS, inputData.normalWS);
-    indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    if (indoors) surfaceData.occlusion *= indoorSky;
+    [branch] if (CanopiesHere())
+    {
+        if (!indoors) surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
+        indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    }
     if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
 
@@ -224,7 +230,9 @@ void KitPassFragment(
         half3 leafSun = _MainLightColor.rgb * max(leafShadowKept, KitLeafOwnShade);
         color.rgb += LeafThrough(surfaceData.albedo, leafSun, SampleSH(-leafToEye), leafToEye, inputData.viewDirectionWS, _MainLightPosition.xyz, KitLeafLets, leafFar);
     }
+    #ifdef KIT_WET
     if (wetness.wet > 0.0) color.rgb += KitWetLamps(inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS, surfaceData.smoothness, wetness.film * (1.0 - wetness.pool));
+    #endif
     color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));

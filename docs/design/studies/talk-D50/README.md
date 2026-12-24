@@ -165,7 +165,7 @@ city's voice), and the costs in Unity.
 ## In play since (#1567, 2026-12-23)
 
 Built for the home village behind `-talk`, from the list above: the hand, the hearing, the words in the air, the murmur, two players, the weather's
-sign and the names of islands on the chart. Not yet: asks and tokens (#1560's half in play), a city's people, barter. One thing differs from the
+sign and the names of islands on the chart. Since #1563 and #1567's second half: two or three people a day ask from their own hand (`docs/design/studies/1563-coins-and-a-hand/`). Not yet: a city's people, barter. One thing differs from the
 answer of 2026-11-26: the talk lasts **while the hand is up** and ends when it is lowered, in place of a second wave (`TalkSettings.handHolds`).
 Where it is: `unity/Assets/Boat/Scripts/City/Game/CLAUDE.md`. Voices and pictures: branch `films/voices`.
 

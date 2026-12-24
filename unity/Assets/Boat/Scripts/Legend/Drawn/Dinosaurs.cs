@@ -70,7 +70,7 @@ public class Dinosaurs : MonoBehaviour
         if (material != null) return;
         var shader = Shader.Find("Boat/Beast");
         shaderMissing = shader == null;
-        if (shaderMissing) Debug.LogError("DINOSAURS: no Boat/Beast shader in this build: build the scene again (LegendPart)");
+        if (shaderMissing) Debug.LogError("DINOSAURS: no Boat/Beast shader in this build: build the scene again (DinosaurPart)");
         else material = new Material(shader) { hideFlags = HideFlags.DontSave };
     }
 

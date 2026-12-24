@@ -15,7 +15,7 @@ public sealed class LongNeckActs
         pose = new LongNeckPose(calf);
     }
 
-    public delegate float Ground(Vector2 at);
+    public delegate float GroundUnderfoot(Vector2 at);
 
     static float S(float from, float to, float x) => BeastPaint.S(from, to, x);
 
@@ -32,7 +32,7 @@ public sealed class LongNeckActs
         return sum;
     }
 
-    public void Act(in LongNeckAt a, double world, float pace, Gait gait, float turnOver, float own, float size, Ground ground, System.Func<double, Vector2> heading, Vector3? alarm = null)
+    public void Act(in LongNeckAt a, double world, float pace, Gait gait, float turnOver, float own, float size, GroundUnderfoot ground, System.Func<double, Vector2> heading, Vector3? alarm = null)
     {
         var p = pose;
         p.size = size;
@@ -76,7 +76,7 @@ public sealed class LongNeckActs
 
     float Took(int foot) => pose.load[foot];
 
-    void Feet(in LongNeckAt a, double world, float pace, Gait gait, float turnOver, float size, float turn, float here, Ground ground, System.Func<double, Vector2> heading, float drinks)
+    void Feet(in LongNeckAt a, double world, float pace, Gait gait, float turnOver, float size, float turn, float here, GroundUnderfoot ground, System.Func<double, Vector2> heading, float drinks)
     {
         var p = pose;
         for (int f = 0; f < 4; f++)

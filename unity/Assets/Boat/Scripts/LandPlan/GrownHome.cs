@@ -192,7 +192,7 @@ public sealed class GrownHome
         }
     }
 
-    static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeHome(Shaped)));
+    static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeKeptHome(Shaped)));
 
     public static GrownHome OnTheShapedSeed => ShapedHome.Value;
 

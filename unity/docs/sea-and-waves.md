@@ -1081,7 +1081,7 @@ lie 20, 18, 13, 7 and 3.
   fast near the strongest and slow at slack, and on every machine the same from the world's clock.
 - **Heard** (`Sound/SeaSound`): a low churning roar with gulps (`Whirlpool` loop), its loudness `Whirlpool.Heard`: the
   foam's share of its reach, full inside the foam's edge, fading to nothing `HeardBeyond` (500 m) past it; so at the
-  strongest it is heard from about 760 m, where nothing pulls yet (the pull ends at 260 m). Nobody has listened to it.
+  strongest it is heard from about 760 m, where nothing pulls yet (the pull ends at 260 m), from where it lies (`HeardFrom`), all round in its core. Nobody has listened to it.
 - **Proved:** `core/Tests.Sea/WhirlpoolSignsTests.cs` (the turn is the strength summed, faster near the strongest, the
   roar before the pull, the shader's nearest four across the seam). Pictures: `node tools/views/water.mjs <folder> 2 14
   tools/views/sea/whirlpool-views.txt` (seed 1's reef whirlpool from above, its rim, near and at slack). A film:
@@ -1114,6 +1114,12 @@ under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
   `BoatDesign.LinearDamping` times the steady current at its middle, `ISteadyWater.SteadyFlow`, not the waves' or a
   whirlpool's flow, which move the raft's rowing, its gusts and its whirlpools; the user, 2026-12-21, #1524); before, it held against the
   ground and the raft was carried 36 and 80. The ship is left as it is.
+- **What floats goes with it whole** (#1688, `core/Tests.Integration.Sailing/AdriftTogetherTests.cs`): a swimmer is moved by the
+  steady current whole at any depth, and by the rest of the water's motion (the waves, a whirlpool) by `Sailor.carried`, six tenths
+  (`SailorDeeds.Drifted`); a loose thing's body damping is given back against the current as the raft's is, and the mean
+  it takes off while the sea's drift is off leaves the current in (`FlotsamFloat`). In 0.3, 0.6 and 0.9 m/s a swimmer, an
+  empty raft and a log are together after a minute. A sea a hull floats on in play is an `IHullSea`, which must answer
+  `SteadyFlow`: until #1688 `SeaAhead` did not, so in play the raft was still held against the ground.
 - **Not yet:** round headlands and through reef gaps (W15's second step), and the signs at a current's edge drawn
   (W19: the foam line, the colour, the kelp and the birds).
 

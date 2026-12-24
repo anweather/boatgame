@@ -24,7 +24,7 @@ public class ZoneFloraTests
         {
             string key = (forest ? "forest " : "home ") + seed;
             if (built.TryGetValue(key, out var b)) return b;
-            var plan = forest ? IslandPlan.Forest(seed) : IslandPlan.MakeHome(seed);
+            var plan = forest ? IslandPlan.Forest(seed) : IslandPlan.MakeKeptHome(seed);
             var heights = BeachPlants.Heights(plan, out int n, out float step);
             var layers = GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed);
             return built[key] = new Built { plan = plan, heights = heights, n = n, step = step, layers = layers, peak = InlandPlants.Peak(heights), pieces = ZoneFlora.Build(plan, heights, n, step, layers, null, null) };

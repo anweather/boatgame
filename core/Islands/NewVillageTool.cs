@@ -29,7 +29,6 @@ public static class NewVillageTool
 
     public static int Run(string[] args)
     {
-        IslandWorld.Current.GrowHome(true);
         string what = args.Length > 1 ? args[1] : "table";
         int N(int k, int or) => args.Length > k ? int.Parse(args[k], c) : or;
         if (what == "trial") return Table(Enumerable.Range(0, N(2, 24)).ToArray(), Made);
@@ -41,7 +40,7 @@ public static class NewVillageTool
 
     static int Marks(int seed)
     {
-        var scene = new NewVillageScene(seed, 0.0, "brings timber");
+        var scene = seed == 0 ? NewVillageScene.Of(NewVillageScene.Prefix + NewVillageScene.Door + ":0") : new NewVillageScene(seed, 0.0, "brings timber");
         var v = scene.plan.village;
         void Say(string what, Vector2 p) => Console.WriteLine(string.Format(c, "{0}: {1:0.0},{2:0.0} at {3:0.0} m", what, (p + scene.shift).x, (p + scene.shift).y, v.Ground(p)));
         Say("fire", v.site.middle);

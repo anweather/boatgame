@@ -18,11 +18,11 @@ public sealed class HomesPeople : VillagePeople
 
     protected override bool Wanted => laid != null;
 
-    protected override bool Talks => false;
-
     protected override bool IsHome => false;
 
     protected override bool Shares => true;
+
+    protected override bool Away => false;
 
     protected override Vector2 Middle => laid.middle + at;
 

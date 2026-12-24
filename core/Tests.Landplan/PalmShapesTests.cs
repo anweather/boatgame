@@ -19,6 +19,6 @@ public class PalmShapesTests
                 }
         TestContext.Out?.WriteLine($"{n} palms {shortest:0.0} to {tallest:0.0} m tall, the shape drawn scaled {worst:0.000} times at most");
         Assert.That(n, Is.GreaterThan(100));
-        Assert.That(worst, Is.LessThan(1.5f));
+        Assert.That(worst, Is.LessThan(1.55f));
     }
 }

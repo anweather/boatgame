@@ -130,6 +130,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `loud`, `second` (the second half of a sentence's loudness), `lead` and `leadGap` (the bone city's soft echo first),
   `afterNumber` (the salt city's pause), `stress` first, last or even) and the speaker's pitch (`PitchOf`: children
   +5, the old -2, each ±1.5 their own). A gesture is silent. Seeded by the person and the moment.
+- **The first line** (`first-wood:`, `first-resin:` in `says/`; `TalkKind.First`, `OwnWords.First`): what a grown one of home says to a crew that has never talked, said at no other time; it names the logs or the resin and the cloud that stays over the forest island.
 - **`TalkRound`** (#1567): a whole place's talks: whom a raised hand is meant for (`Meant`), a `Talker` each, one voice at a time calling out, and
   `TalkSent`, from which any machine makes the same line (`Said`). `Murmur.Said` is how a line is played: `Of`'s beats leaned (stress longer, small words
   shorter, a sentence's last drawn out) in the same time.
@@ -435,3 +436,10 @@ cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRest
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
 and giant's cities); `dotnet test core --filter "FullyQualifiedName~CrowdTests" --settings core/Tests/long.runsettings`
 (the crowd, about four minutes with the two cities); `dotnet run --project core/Islands -c Release -- crowd` (K33's study); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).
+## What they ask from their own hands (#1567)
+
+`Errands.Of(folk, day, ...)`: two or three asks a day, each from a line of the asker's own tagged `?good` or `?good*2` (`SpokenLine.lacks`), never of a good the
+board asks for. They pay with their line tagged `paid` (`Speech.Paid`). Both tags are written in `docs/design/cities/home/says/` and read by `tools/work/voices.mjs`;
+no such line is said in a common talk. `TalkRound.asked` hands each `Talker` its ask; `Tells(person, to, kind)` says what a hand's deed came to. A token or a pay
+held out keeps the talk open `offerSeconds` after the raised hand is lowered, or nobody could reach for it.
+

@@ -38,7 +38,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
-            #pragma multi_compile _ SEA_WHALE
+            #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -47,6 +47,7 @@ Shader "Boat/Sea"
             #include "SeaRingWaves.hlsl"
             #include "SeaWhale.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
+            #include "../../Air/Shaders/GreatShadow.hlsl"
             #include "Underwater.hlsl"
             #include "../../Sky/Shaders/StarField.hlsl"
             #include "../../Sky/Shaders/SilverCurve.hlsl"
@@ -480,6 +481,7 @@ Shader "Boat/Sea"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 light.color = LowSunOnTheSea(light.color);
                 float cloud = lerp(_DuskSteady < 0.5 ? CloudShadow(p.xz) : lerp(1.0, CloudShadow(p.xz), smoothstep(ShadowsBlur, ShadowsWhole, light.direction.y)), 1.0, saturate(over.y * 2.0));
+                cloud *= GreatShadow(p);
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 

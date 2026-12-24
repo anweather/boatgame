@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
-// A voice along the ship's deck (#1663): off by default and then the fall in play to the letter; on, the bow is heard at the wheel on a fair day and lost in a great storm, nothing heard in a storm changes, and below decks, in a cabin or off the boat it is as it was.
+// A voice along the ship's deck (#1663): off by default and then the fall in play to the letter; on, the bow is heard at the wheel on a fair day and lost in a great storm, nothing heard in a storm changes, and below decks, in a cabin or off the boat it is as it was; and the voices in play ask it.
 public class DeckVoiceTests
 {
     const float Fair = -29.3f, Storm = -19.5f;
@@ -42,6 +42,28 @@ public class DeckVoiceTests
         foreach (var place in ShipPlan.RowingPlaces) Assert.IsFalse(DeckVoice.InTheOpen(place));
         Assert.AreEqual(At(false, Cabin, ShipPlan.Helm), At(true, Cabin, ShipPlan.Helm));
         Assert.AreEqual(DeckVoice.Far, DeckVoice.Reach(true, false, true));
+    }
+
+    [Test]
+    public void OnlyTwoInTheOpenOnTheOneBoatHearEachOtherAlongIt()
+    {
+        object ship = new(), other = new();
+        var helm = ShipPlan.Helm;
+        Assert.AreEqual(DeckVoice.AlongADeck, DeckVoice.Between(true, ship, Bow, ship, helm, true));
+        Assert.AreEqual(DeckVoice.Far, DeckVoice.Between(false, ship, Bow, ship, helm, true), "off");
+        Assert.AreEqual(DeckVoice.Far, DeckVoice.Between(true, ship, Bow, other, helm, true), "on two boats");
+        Assert.AreEqual(DeckVoice.Far, DeckVoice.Between(true, ship, Bow, null, helm, true), "one ashore or in the water");
+        Assert.AreEqual(DeckVoice.Far, DeckVoice.Between(true, null, Bow, null, helm, true), "both ashore");
+        Assert.AreEqual(DeckVoice.Far, DeckVoice.Between(true, ship, Cabin, ship, helm, true), "one in the cabin");
+        Assert.AreEqual(DeckVoice.AlongADeck, DeckVoice.Between(true, ship, Cabin, ship, helm, false), "a raft has no rooms");
+    }
+
+    [Test]
+    public void TheVoicesInPlayAskIt()
+    {
+        string play = File.ReadAllText(Path.Combine(Here(), "../../unity/Assets/Boat/Scripts/Net/NetVoice.cs"));
+        Assert.AreEqual(1, Regex.Matches(play, @"DeckVoice\.Between\(DeckVoice\.On,").Count);
+        Assert.AreEqual(2, Regex.Matches(play, @"Configure\([^;]*body\.Horn, reach\);").Count);
     }
 
     [Test]

@@ -23,9 +23,9 @@ public static class BeastProps
         return m.verts.Count - 1;
     }
 
-    delegate float Edge(float turn);
+    delegate float EdgeAround(float turn);
 
-    static void Disc(BeastMesh m, Edge edge, float[] rings, float[] heights, int around, Color inner, Color outer, float kind, int bone, Vector3 middle)
+    static void Disc(BeastMesh m, EdgeAround edge, float[] rings, float[] heights, int around, Color inner, Color outer, float kind, int bone, Vector3 middle)
     {
         int first = m.verts.Count;
         for (int r = 0; r < rings.Length; r++)

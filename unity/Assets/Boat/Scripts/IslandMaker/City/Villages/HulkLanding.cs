@@ -261,7 +261,7 @@ public static class HulkLanding
         W("the north walk", HulkWayKind.Lane, 1.1f, 0.7f, StreetUp + 0.08f, V(273f, 341.6f), V(276f, 345.8f), V(283f, 346.8f), V(287.4f, 350f));
         W("the washing raft", HulkWayKind.Low, 2.3f, 1.1f, LowUp - 0.08f, V(331.2f, 314.4f), V(332.6f, 314.4f));
         W("the net green", HulkWayKind.Low, 1f, 0.6f, LowUp + 0.02f, V(330.6f, 264.8f), V(343f, 264.8f));
-        W("the watch raft", HulkWayKind.Quay, 2.4f, 1.1f, QuayUp - 0.05f, V(251f, 204.2f), V(251f, 207.2f));
+        W("the watch raft", HulkWayKind.Quay, 2.4f, 1.1f, QuayUp - 0.05f, V(251f, 201.2f), V(251f, 207.2f));
         W("the grass ship's step", HulkWayKind.Lane, 0.9f, 0.6f, StreetUp, V(318.9f, 245.4f), V(318.9f, 242.75f));
         W("the grass ship's plank", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.35f, V(325.4f, 229f), V(323f, 229f));
         W(GrassName, HulkWayKind.Deck, 2.7f, 1f, StreetUp + 0.22f, V(318.9f, 242.8f), V(318.9f, 225f));
@@ -364,7 +364,7 @@ public static class HulkLanding
         Span("the net mother's stern", 10.4f, 1, "the lasher's hull", 10.4f, -1);
         Span("the lasher's hull", 10.6f, 1, "the salvage seller's hull", 10.6f, -1, 0.75f);
         Span("the salvage seller's hull", 10.4f, 1, "the block maker's stern", 9.8f, -1);
-        Span(Flag, 17f, 1, "the lantern maker's hull", 13f, -1);
+        Span(Flag, 11.3f, 1, "the lantern maker's hull", 9.4f, -1);
         var flag = p.Hull(Flag);
         float deck = flag.floor;
         p.ways.Add(new HulkWay("the gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(311.6f, 296.6f), V(308.7f, 296.6f), V(308.7f, 311.6f), V(306.4f, 312.6f) }, new[] { StreetUp + 0.1f, StreetUp + 0.3f, deck - 0.05f, deck }));

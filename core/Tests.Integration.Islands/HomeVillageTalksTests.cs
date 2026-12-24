@@ -174,6 +174,41 @@ public class HomeVillageTalksTests
             Assert.Less((a.Now(who, t0 + t, null).at - b.Now(who, t0 + t, null).at).magnitude, 1e-4f, $"{t}");
     }
 
+    [Test, Category("Smoke")]
+    public void BothOfTwoPlayersSeeWhoRaisesTheirHandToWhomAndOneReadsTheWords()
+    {
+        var (who, t0) = Somebody(n => n.seen && TalkShown.MoodOf(n, false, false) == TalkMood.Free && !n.walks && n.act.posture == Posture.Stand && n.share >= 1f, 8f);
+        if (alive.Folk.people[who].age == AgeBand.Child) (who, t0) = Somebody(n => n.seen && n.walks && n.act.thing == PersonThing.None && n.act.posture == Posture.Go, 8f);
+        TalkShown first = new(alive, acting), second = new(alive, acting);
+        var at = alive.life.Now(alive.life.people[who], t0).at;
+        var round = new TalkRound(alive.Folk) { book = new SpokenBook(), lacks = CrewLacks.Wood };
+        var stands = alive.Folk.people.Select((p, i) => new TalkStand { at = i == who ? new Vector2(at.x, at.z) : new Vector2(5000f + i, 0f), mood = p.age == AgeBand.Child ? TalkMood.Child : TalkMood.Free, part = -1 }).ToArray();
+        var near = new Hearer { id = 1, at = stands[who].at + new Vector2(4f, 0f), facing = Vector2.right };
+        var far = new Hearer { id = 0, at = stands[who].at + new Vector2(0f, 9f), facing = Vector2.up };
+        var sent = round.Step(1000.0, stands, new[] { far, near });
+        CollectionAssert.AreEqual(new[] { (who, 1, TalkSent.Opens), (who, 1, (int)TalkKind.First) }, sent.Select(s => (s.person, s.to, s.kind)));
+        foreach (var s in sent)
+        {
+            first.Heard(s, t0);
+            second.Heard(s, t0);
+        }
+        var eyes = at + new Vector3(4f, 1.6f, 0f);
+        for (float t = t0 + 0.05f; t < t0 + 1.5f; t += 0.05f)
+        {
+            var a = first.Now(who, t, eyes, 0.05f);
+            var b = second.Now(who, t, eyes, 0.05f);
+            Assert.AreEqual(a.act, b.act);
+            Assert.AreEqual(a.turn, b.turn, 1e-3f);
+        }
+        Assert.AreEqual("greeting", VillageLife.Does(first.Now(who, t0 + 1.5f, eyes, 0.05f).act), "their hand is up");
+        foreach (var shown in new[] { first, second }) Assert.AreEqual(1, shown.TalksTo(who));
+        Assert.AreEqual(1, second.Words(1, t0 + 1.5f).Count(), "the one they raise it to reads the words");
+        Assert.IsEmpty(first.Words(0, t0 + 1.5f), "the other hears them");
+        Assert.AreEqual(1, first.Begun().Count);
+    }
+
+    static float Advance(char c) => c is 'i' or 'l' or '.' or ',' or ' ' ? 0.28f : 0.55f;
+
     [Test]
     public void EveryLetterIsLaidNoWiderThanThereIsRoomAndComesWithItsBeat()
     {

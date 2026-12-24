@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A place's people alive (#149): given each one's stays through a day (LiveStay: a post with the acts that belong to it, or a way walked), what every one of them is doing at any second, the same on every machine with nothing sent, for it is worked out from the seed and the clock alone. Time goes in beats of a few seconds shared by a place; in each beat everybody there is given an act of their own by a matching, so no two do the same thing at once, and in each circle that talks one speaks and the rest look to them. Somebody at work keeps at it and now and then looks up.
+// A place's people alive (#149): given each one's stays through a day (LiveStay: a post with the acts that belong to it, or a way walked), what every one of them is doing at any second, the same on every machine with nothing sent, for it is worked out from the seed and the clock alone. Time goes in beats of a few seconds shared by a place; in each beat everybody there is given an act of their own by a matching, so no two do the same thing at once, and in each circle that talks one speaks and the rest look to them. Somebody at work keeps at it and now and then looks up. From graveFrom on nobody's face smiles at what their hands do.
 public sealed class LivePost
 {
     public Vector3 at;
@@ -65,7 +65,16 @@ public struct LiveNow
     public float turn, seat, actTime, wasTime, wasSeat, share, pace;
     public PersonAct act, was;
     public Vector3? looks;
+    public FaceShape mood;
+    public float feels;
+    public bool wet;
     public LiveStay stay;
+    public Quaternion tipped;
+    public Vector2 bends;
+
+    public readonly bool Tipped => tipped.x != 0f || tipped.y != 0f || tipped.z != 0f || tipped.w != 0f;
+
+    public readonly Quaternion Turned => Tipped ? tipped : Quaternion.Euler(0f, turn, 0f);
 }
 
 public sealed class VillageLife
@@ -78,6 +87,7 @@ public sealed class VillageLife
 
     public readonly int seed;
     public readonly List<LivePerson> people;
+    public float graveFrom = float.PositiveInfinity;
     readonly Dictionary<(string place, int beat), Given> given = new();
     readonly Dictionary<string, List<(LivePerson who, LiveStay stay)>> places = new();
 
@@ -274,6 +284,7 @@ public sealed class VillageLife
     public LiveNow Now(LivePerson p, float t)
     {
         var n = Body(p, t);
+        if (n.seen && t >= graveFrom) (n.act, n.was) = (PersonActs.Gravely(n.act), PersonActs.Gravely(n.was));
         if (!n.seen || n.walks || n.stay.Walks) return n;
         n.looks = Looks(p, n, t);
         return n;

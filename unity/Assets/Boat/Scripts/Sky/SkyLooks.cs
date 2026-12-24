@@ -5,6 +5,8 @@ public static class SkyLooks
 
     public static readonly string[] Every = { Fluff, LowSun, CloudSeaAlone, Combed, Glow, Heaps, All, Mixed };
 
+    public static string For(string asked, bool steadyDusk) => asked == None && steadyDusk ? Mixed : asked;
+
     public static string Drawn(float fluff, float gold, float rim, float sea, bool combed, float glow, float silver, float fog)
     {
         bool lowSun = gold > 0f || rim > 0f;

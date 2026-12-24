@@ -7,6 +7,7 @@ public static class VillageStormWatch
 
     public static HomeStormDue Due(int seed, int day, double now, PaceSettings pace, bool boatOut)
     {
+        if (StormOverHome.On && RuiningStorm.Begun(pace)) return null;
         var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
         var ruin = RuiningStorm.Begun(pace) ? HomeVillageRuin.Of(plan, new HomeRuinStorm { way = RuiningStorm.Way(seed), wind = RuiningStorm.WindSpeed, shape = RuiningStorm.ShapeOf(pace) }) : null;
         return HomeStormComes.Due(seed, World.Of(plan.site.middle), now, day, pace, ruin, boatOut);

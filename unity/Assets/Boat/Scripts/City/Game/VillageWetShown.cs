@@ -40,13 +40,17 @@ public sealed class VillageWetShown : MonoBehaviour
         Dry();
     }
 
+    int readying = LooksCompiled.ReadyFrames;
+
     void Dry()
     {
         if (here != this) return;
         here = null;
         shown = laid = false;
         TroddenLook.Wet = Vector3.zero;
-        if (RainyTowns.On) TownRain.Hide();
+        if (!RainyTowns.On) return;
+        TownRain.Hide();
+        LooksCompiled.Wet(false);
     }
 
     void Update()
@@ -81,6 +85,7 @@ public sealed class VillageWetShown : MonoBehaviour
         shown = true;
         TroddenLook.Wet = VillageWet.Ground(now);
         if (!RainyTowns.On) return;
+        LooksCompiled.Wet(!now.Dry || readying-- > 0);
         if (now.Dry && !laid) return;
         if (!Laid()) return;
         Lamps(eye);

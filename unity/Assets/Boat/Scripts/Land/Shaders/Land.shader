@@ -66,6 +66,7 @@ Shader "Boat/Land"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Look/Shaders/GroundLayers.hlsl"
         #include "../../Look/Shaders/GrassWind.hlsl"
@@ -271,8 +272,7 @@ Shader "Boat/Land"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ LEAF_LIT
-            #pragma multi_compile_fragment _ TRODDEN_GROUND
+            #pragma multi_compile_fragment _ GROUND_NEW GROUND_LEGEND
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -459,7 +459,7 @@ Shader "Boat/Land"
                 }
                 float troddenShine = 0.0, troddenPool = 0.0;
                 float2 troddenSlope = float2(0.0, 0.0);
-                #ifdef TRODDEN_GROUND
+                #if defined(GROUND_NEW) || defined(GROUND_LEGEND)
                 float troddenPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
                 [branch] if (_TroddenRect.z > 0.0 && _PathStonesHere < 0.5)
                 {
@@ -505,11 +505,11 @@ Shader "Boat/Land"
                 float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
-                #ifdef TRODDEN_GROUND
+                #if defined(GROUND_NEW) || defined(GROUND_LEGEND)
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
                 #endif
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 half3 meadow = half3(0.0, 0.0, 0.0);
                 [branch] if (LeafLit() && LeafSeen(-input.fromEye, light.direction))
                 {
@@ -547,7 +547,7 @@ Shader "Boat/Land"
                     * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
                 SkyClosedOff(lit, SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS)), input.local);
                 lit += FireLightShadowedOn(p, n, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
-                lit += CanopyLamps(p, n, 0.0) - SampleSH(n) * (GroundShadeAt(input.positionCS) * (1.0 - CanopyOpen(p, n)));
+                [branch] if (CanopiesHere()) lit += CanopyLamps(p, n, 0.0) - SampleSH(n) * (GroundShadeAt(input.positionCS) * (1.0 - CanopyOpen(p, n)));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 sheen = max(sheen, troddenShine);

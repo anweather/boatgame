@@ -50,9 +50,9 @@ public sealed class HomeVillageAlive : LiveVillage
             return tasks = new List<VillageTask>
             {
                 lid,
-                Task(HomeCast.Nel, HomeStorm.Mats, 3.2f, -3f, 330f, "digging", "carrying a bundle", Posture.Squat),
-                Task(HomeCast.Viri, HomeStorm.Washing, 14f, 10.5f, 180f, "taking down", "carrying a bundle"),
-                Task(HomeCast.Loth, HomeStorm.FlaxHung, -4.8f, 31.6f, 90f, "taking down", "carrying a bundle"),
+                Task(HomeCast.Nel, HomeStorm.Mats, 3.2f, -3f, 330f, "digging", "carrying rolled mats", Posture.Squat),
+                Task(HomeCast.Viri, HomeStorm.Washing, 14f, 10.5f, 180f, "taking down", "carrying rolled mats"),
+                Task(HomeCast.Loth, HomeStorm.FlaxHung, -4.8f, 31.6f, 90f, "taking down", "carrying rolled mats"),
                 Task(HomeCast.Moralik, HomeStorm.FishRacks, -9f, 19.4f, 0f, "hanging fish", "carrying a basket"),
             };
         }
@@ -172,6 +172,8 @@ public sealed class HomeVillageAlive : LiveVillage
         float in_ = Mathf.Min(HomeVillageKit.SailsWide * 0.5f - Mathf.Abs(sails.x), HomeVillageKit.SailsDeep * 0.5f - Mathf.Abs(sails.y));
         return ground + HomePosts.SailFloor * Mathf.Clamp01(in_ / FloorReach);
     }
+
+    public static LivePost PostAt(HomeVillagePlan plan, HomePost h) => Live(plan, h);
 
     static LivePost Live(HomeVillagePlan plan, HomePost h)
     {

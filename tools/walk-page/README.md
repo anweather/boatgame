@@ -102,7 +102,7 @@ files; the maker lays the ground, rocks and things from them, and the plants go 
 dotnet build tools/walk-page/Isle -c Release -p:Isles=<a clone of feature/202-ashore-strange> -o <bin>
 node tools/walk-page/isle.mjs <bin>/isletold.dll ash-garden        # or cap-wood, whale-bones: the seed and the box are `isle` in places.json
 dotnet build tools/walk-page/Hill -c Release -p:Isles=<a clone of feature/202-home-planted> -o <bin>
-dotnet <bin>/hilltold.dll tools/walk-page/build/home-hill-told 872,650,1310,990
+dotnet <bin>/hilltold.dll <build>/home-hill-told 872,650,1310,990
 node tools/walk-page/make.mjs --only ash-garden --again
 dotnet build tools/walk-page/IslesHeard -c Release -p:Isles=<the first clone> -o <bin> && dotnet <bin>/islesheard.dll <wavs>   # the game's own sound recipes
 node tools/walk-page/hear.mjs <wavs> ash-garden                    # what is heard where: heard/<key>.json
@@ -140,10 +140,10 @@ stands in something), each with lines of their own by number under `own` in `Tal
   kept out of her hull (`dry`).
 - `evening-door` is made from `feature/1660-the-door-in-rock` until it is merged. With that branch checked out at `<door>` and its `rock.bin` made
   (its study's README, nine minutes) in `<rock>`: `dotnet build tools/walk-page/Door -c Release -p:Door=<door> -o <bin>`, then
-  `dotnet <bin>/doortold.dll <door> <rock> tools/walk-page/build/door-told 24`, then `make.mjs --only evening-door --again` (`Maker/Door.cs`).
+  `dotnet <bin>/doortold.dll <door> <rock> <build>/door-told 24`, then `make.mjs --only evening-door --again` (`Maker/Door.cs`).
 
 - `the-cay` is made from `feature/the-cay` until it is merged: `dotnet build tools/walk-page/Cay -c Release -p:Cay=<clone> -o <bin>`, then
-  `dotnet <bin>/caytold.dll tools/walk-page/build/cay-told`, then `make.mjs --only the-cay --again` (`Maker/Cay.cs`).
+  `dotnet <bin>/caytold.dll <build>/cay-told`, then `make.mjs --only the-cay --again` (`Maker/Cay.cs`).
 
 **The evening at the Door goes by itself** (`page/evening.js`): from the first step the seconds gone give the hour by `sets.marks` in
 `places.json`; the bell is struck at 421 s, the lamps are lit from 505 to 690 s, the people go to the fire from 560 to 690 s by

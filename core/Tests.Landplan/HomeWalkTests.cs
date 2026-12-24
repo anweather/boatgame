@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class HomeWalkTests
 {
-    static readonly System.Lazy<IslandPlan> plan = new(() => IslandPlan.MakeGrownHome(1));
+    static readonly System.Lazy<IslandPlan> plan = new(() => IslandPlan.MakeHome(1));
 
     static HomeWalk Walk() => new(plan.Value, p => plan.Value.Height(plan.Value.centre + p));
 
@@ -13,8 +13,8 @@ public class HomeWalkTests
     {
         Assert.IsFalse(HomePlantedSwitch.On);
         Assert.AreEqual("-home-planted", HomePlantedSwitch.Asked);
-        Assert.IsNull(HomePlanted.For(IslandPlan.MakeHome(1)), "today's smaller home is never planted");
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        Assert.IsNull(HomePlanted.For(IslandPlan.MakeKeptHome(1)), "today's smaller home is never planted");
+        var world = new IslandWorld(new IslandOptions());
         Assert.IsNull(world.Home(1).planted);
         Assert.IsTrue(world.PlantHome(true));
         Assert.IsFalse(world.PlantHome(true));

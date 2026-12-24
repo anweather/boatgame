@@ -35,6 +35,7 @@ public sealed class VillageCrowd : System.IDisposable
     readonly Dictionary<string, Build> builds = new();
     readonly List<LivePerson> people;
     readonly float[] rowOf;
+    readonly bool wet;
     readonly Dictionary<PersonThing, (Mesh mesh, List<Matrix4x4> at)> things = new();
     readonly Material thingLook, plainSkin, plainCloth;
     readonly Mesh plain;
@@ -42,8 +43,9 @@ public sealed class VillageCrowd : System.IDisposable
     readonly List<Matrix4x4> plainAt = new(), stools = new();
     Mesh stool;
 
-    public VillageCrowd(Shader look, Material things, IReadOnlyDictionary<string, PersonShape> far, IReadOnlyDictionary<string, CrowdBake> bakes, PeopleRows rows, List<LivePerson> people)
+    public VillageCrowd(Shader look, Material things, IReadOnlyDictionary<string, PersonShape> far, IReadOnlyDictionary<string, CrowdBake> bakes, PeopleRows rows, List<LivePerson> people, bool wet = false)
     {
+        this.wet = wet;
         this.people = people;
         rowOf = new float[people.Count];
         var wearers = new Dictionary<string, List<int>>();
@@ -59,13 +61,15 @@ public sealed class VillageCrowd : System.IDisposable
             b.frames = new Texture2D(b.bake.Width, b.bake.rows, TextureFormat.RGBAHalf, false, true) { name = kv.Key + " acts", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             b.frames.SetPixelData(b.bake.halves, 0);
             b.frames.Apply(false, true);
-            var painted = new Color32[shape.painted.Count * kv.Value.Count];
+            int rowsEach = wet ? 2 : 1;
+            var painted = new Color32[shape.painted.Count * kv.Value.Count * rowsEach];
             for (int k = 0; k < kv.Value.Count; k++)
             {
                 rows.Squares(people[kv.Value[k]].row, shape).CopyTo(painted, k * shape.painted.Count);
-                rowOf[kv.Value[k]] = (k + 0.5f) / kv.Value.Count;
+                if (wet) rows.Wet(people[kv.Value[k]].row, shape).CopyTo(painted, (kv.Value.Count + k) * shape.painted.Count);
+                rowOf[kv.Value[k]] = (k + 0.5f) / (kv.Value.Count * rowsEach);
             }
-            b.colours = new Texture2D(shape.painted.Count, kv.Value.Count, TextureFormat.RGBA32, false) { name = kv.Key + " colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            b.colours = new Texture2D(shape.painted.Count, kv.Value.Count * rowsEach, TextureFormat.RGBA32, false) { name = kv.Key + " colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             b.colours.SetPixels32(painted);
             b.colours.Apply(false, true);
             b.look = new Material(look) { name = "Crowd " + kv.Key, enableInstancing = true };
@@ -130,16 +134,16 @@ public sealed class VillageCrowd : System.IDisposable
     {
         var p = people[i];
         var one = CrowdDrawn.Of(builds[p.row.model].bake, n, Vector3.up * p.frame.EyeHeight, hat);
-        to.at.Add(Matrix4x4.TRS(n.at, Quaternion.Euler(0f, n.turn, 0f), Vector3.one));
+        to.at.Add(Matrix4x4.TRS(n.at, n.Turned, Vector3.one));
         to.now.Add(new Vector4(one.now.from, one.now.to, one.now.share, one.share));
         to.was.Add(new Vector4(one.was.from, one.was.to, one.was.share, one.seatUp));
-        to.who.Add(new Vector4(rowOf[i], one.headTurn, hat ? 1f : 0f, 0f));
+        to.who.Add(new Vector4(rowOf[i] + (wet && n.wet ? 0.5f : 0f), one.headTurn, hat ? 1f : 0f, 0f));
     }
 
     public void Plain(int i, LiveNow n)
     {
-        float tall = people[i].frame.height * (n.act.Seated ? 0.8f : n.act.posture is Posture.Floor or Posture.KneesUp or Posture.Squat or Posture.Kneel ? 0.55f : 1f);
-        plainAt.Add(Matrix4x4.TRS(n.at, Quaternion.Euler(0f, n.turn, 0f), new Vector3(tall, tall, tall)));
+        float tall = people[i].frame.height * (n.act.Seated ? 0.8f : n.act.posture is Posture.Floor or Posture.KneesUp or Posture.Squat or Posture.Kneel or Posture.Curled or Posture.Back ? 0.55f : 1f);
+        plainAt.Add(Matrix4x4.TRS(n.at, n.Turned, new Vector3(tall, tall, tall)));
     }
 
     public void Things(LiveNow n, PersonPose pose)
@@ -151,7 +155,7 @@ public sealed class VillageCrowd : System.IDisposable
             if (t == PersonThing.None) continue;
             bool net = t == PersonThing.Net;
             if (!things.TryGetValue(t, out var held)) things[t] = held = (Meshed(net ? PersonThings.NetOver(pose) : PersonThings.Of(t), t.ToString()), new List<Matrix4x4>());
-            var by = Quaternion.Euler(0f, n.turn, 0f);
+            var by = n.Turned;
             if (net)
             {
                 held.at.Add(Matrix4x4.TRS(n.at, by, Vector3.one));
@@ -160,6 +164,12 @@ public sealed class VillageCrowd : System.IDisposable
             var (at, turn) = PersonThings.At(t, pose, n.act, k == 1);
             held.at.Add(Matrix4x4.TRS(n.at + by * at, by * turn, Vector3.one * pose.frame.share));
         }
+    }
+
+    public void Lies(PersonThing t, Vector3 at, Quaternion turn, float size = 1f)
+    {
+        if (!things.TryGetValue(t, out var held)) things[t] = held = (Meshed(PersonThings.Of(t), t.ToString()), new List<Matrix4x4>());
+        held.at.Add(Matrix4x4.TRS(at, turn, Vector3.one * size));
     }
 
     static Texture2D Squares(Color32[] colours)

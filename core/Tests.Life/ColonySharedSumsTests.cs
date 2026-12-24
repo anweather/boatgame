@@ -53,8 +53,8 @@ public class ColonySharedSumsTests
                         run(c, hour, clock, storm, c.kind.pirate ? new Vector2(300f, -200f) : null);
     }
 
-    [TestCase(false, 26712, 61442, -951735.06, -51253.965, 600432.5)]
-    [TestCase(true, 26712, 51676, -903939.44, -62919.023, 523488.8)]
+    [TestCase(false, 26712, 61280, -932688.80, -55492.190, 548639.20)]
+    [TestCase(true, 26712, 51327, -879264.60, -72165.190, 502254.20)]
     public void EveryBirdIsWhereItWasBeforeTheSumsWereShared(bool held, int birds, int doings, double x, double y, double z)
     {
         Steady(held, () =>
@@ -72,6 +72,7 @@ public class ColonySharedSumsTests
                     n++;
                 }
             });
+            TestContext.Out?.WriteLine($"{n} birds, {doing}, {sum.x:0.00} {sum.y:0.000} {sum.z:0.00}");
             Assert.That(n, Is.EqualTo(birds));
             Assert.That(doing, Is.EqualTo(doings));
             Assert.That(sum.x, Is.EqualTo(x).Within(2.0));

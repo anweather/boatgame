@@ -26,7 +26,6 @@ public static class EveningDoorTool
             Console.WriteLine("evening-door place <from seed> <to seed> | evening-door chart <folder> <seed> ...");
             return 1;
         }
-        IslandWorld.Current.GrowHome(true);
         if (args[1] == "chart")
         {
             Directory.CreateDirectory(args[2]);

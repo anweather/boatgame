@@ -239,6 +239,10 @@ its last test prints a day's fishing from a raft as a table).
 - The game's half, once it uses these, reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.
 
+- **Hushed and crowded (K43, #1633):** `Hushes.Answer` says whether an island's birds are hushed now (`Flocks` flies them by it,
+  `WorldSound` gives no cry of a silent or flat one); `Colony.Crowds` how many times as many birds an island's colonies hold
+  (the bird mountains, nine): the extra ones stay by their ledges all day (`ColonyCrowd`). Both null without `-legends`.
+
 ## Whales (`-whales`, off, #1502)
 
 `Whales/`, plain but for `Whales` itself: `WhaleRoads` (the roads, who is on them and when), `WhaleGroup`, `WhaleRound` (190 s: four breaths,

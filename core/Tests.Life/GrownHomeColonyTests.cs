@@ -8,7 +8,7 @@ public class GrownHomeColonyTests
     [Test]
     public void TheColonyRoostsOnTheWholeIslandAndTheHunterOnTheRidge()
     {
-        var p = IslandPlan.MakeGrownHome(1);
+        var p = IslandPlan.MakeHome(1);
         var colonies = new List<Colony>();
         Colony.Of(p, colonies);
         Assert.IsNotEmpty(colonies);
@@ -23,14 +23,14 @@ public class GrownHomeColonyTests
         }
         if (highest > 0f) Assert.Greater(highest, p.Extent.peak * 0.6f, "the hunter on the ridge");
         var today = new List<Colony>();
-        Colony.Of(IslandPlan.MakeHome(1), today);
+        Colony.Of(IslandPlan.MakeKeptHome(1), today);
         foreach (var c in today) Assert.Less(new Vector2(c.roost.x - World.HomeCentre.x, c.roost.z - World.HomeCentre.y).magnitude, 118f * 1.3f + 1f, "today's home's birds as they were");
     }
 
     [TestCase(false), TestCase(true)]
     public void APerchedBirdSitsOnTheGroundAtItsSpotEachTimeItIsAsked(bool grown)
     {
-        var p = grown ? IslandPlan.MakeGrownHome(1) : IslandPlan.MakeHome(1);
+        var p = grown ? IslandPlan.MakeHome(1) : IslandPlan.MakeKeptHome(1);
         var colonies = new List<Colony>();
         Colony.Of(p, colonies);
         int perched = 0;

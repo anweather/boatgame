@@ -18,7 +18,7 @@ public class GridRowsTests
     [TestCase(false), TestCase(true)]
     public void TheHeightsAreTheSameAsOnOneThread(bool grown)
     {
-        var plan = grown ? IslandPlan.MakeGrownHome(1) : IslandPlan.MakeHome(1);
+        var plan = grown ? IslandPlan.MakeHome(1) : IslandPlan.MakeKeptHome(1);
         var split = BeachPlants.Heights(plan, out int n, out float step);
         for (int j = 0; j < n; j += 7)
             for (int i = 0; i < n; i++)

@@ -42,9 +42,21 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   in rock lifted out), `CliffPacked`, `FarGround` (the far grid round the hole), `CliffLook` (colours), `CliffsHanded` (asks the island's rock and
   what to spare; `../MadeIslands/CliffsAnswered` answers). `IslandPlan.Standing(xz)` is the top as broken, `Height` the height map's.
   Asked through `IBrokenRock` (`IslandCliffs`, `DoorCliffs`) and `RockChunks` (`CliffChunks`, `DoorChunks`), so both rocks stream alike; `RockFade`
-  is the half second of dots a change of fineness takes. `BrokenSkin.DropChips` leaves out rock that touches nothing.
+  is the half second of dots a change of fineness takes. `CliffHold` leaves out what has no hold.
+- **No stone in the air** (#1660): `RockHold` (which cubes of a box are held: rock all the way down, or the heart of the mass; what juts out is
+  followed from its tip and breaks where the section can no longer carry it), `CliffHold` (that asked of an island a tile at a time, one a fineness,
+  2 m first, then 1 m, then 0.5 m; `BrokenCliffs.Hold(cell)`), `StoneRest` (a loose stone tipped to rest on three places, for the Door's file),
+  `CliffStones` (an island's stones sunk till their middle stands between the corners that touch), `SkinBed` (the first top under a place).
+  **Gotchas:** `BrokenCliffs.At` is the rock before anything fell: ask `Top`, `Hold(cell).Stands` or the skin. A way or site over a hollow is
+  propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
+  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
+  plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
+  `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
+  stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
 - **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
-  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`.
+  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
+  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
@@ -58,7 +70,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `For`, `Near` ...), `InlandPlants.Keep`/`Drop`/`DenseAt` and the builds without options (`BeachPlants.Build`,
   `InlandPlants.Build`, `IslandRocks.Build`) read `IslandWorld.Current`; `IslandWorld.Use(world)` puts another in its
   place and hands back the one before. A world's kept islands are its own, shared by all who ask it: change none;
-  `IslandPlan.MakeHome`, `MakeWreck(seed, home)`, `MakeForest(seed, home)` and `OfSquare` hand a caller a fresh one to
+  `IslandPlan.MakeKeptHome`, `MakeWreck(seed, home)`, `MakeForest(seed, home)` and `OfSquare` hand a caller a fresh one to
   change. `MadeIslands.Use(world)` installs the made islands in a world (the current by default) and reads its focus and
   counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
   and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
@@ -88,10 +100,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   falls, three winding valleys, their streams and deltas, the reef, the lagoon and the island flora study's zones by
   height, wetness and slope (`GrownZone`, `Zone`, `Wetness`); today's ground kept bit for bit only on the kept pieces
   (`kept`, `KeptPiece`, `KeptWeight`: the village's ground and beach, the dock, the reef's gap and its sides, the first
-  crossing, the wreck cay and the lanes and places the game's own runs use). Behind a switch:
-  `IslandOptions.homeGrown` (`WithHomeGrown`) makes `IslandWorld.Home` hand `IslandPlan.MakeGrownHome`, whose `Grown`
+  crossing, the wreck cay and the lanes and places the game's own runs use). It is the
+  only home there is (#1023): `IslandWorld.Home` hands `IslandPlan.MakeHome`, whose `Grown`
   answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
-  today's points; off in a new `IslandOptions` and in the Editor, on in every game run (`HomeGrownSwitch`, C174) but one started with `-home-today`. **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
+  the kept ground's points. `IslandPlan.MakeKeptHome` makes the small island it was grown from, only for that kept ground (`Grown.old`: its shape,
+  path and palms) and for lifting saves made before C174 (`HomeLift`). **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
   the face it turns to the dock (`FacedFrom`), its noise, its weather side and its streams are seed 1's (`Shaped`; the
   streams laid once on seed 1 and handed to every other seed, each bed sunk under that seed's own ground), so a seed
   moves only its kept ground and the reef's breaks; a kept lane that runs into today's island on a seed is not kept

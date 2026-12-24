@@ -23,6 +23,16 @@ public class HoldsOfTheRaftTests
 
     static readonly RaftParts.Raft Hull = new(BoatDesign.Raft.length, BoatDesign.Raft.beam, BoatDesign.Raft.depth);
 
+    static float DeckAhead(Vector3 feet, Quaternion turned) => OnTheLogUnder(feet + turned * Vector3.right * LowGrip.FootAside, turned * Vector3.forward);
+
+    static float OnTheLogUnder(Vector3 foot, Vector3 faces) => AboardSums.DeckAhead(foot, faces, Hull.beam * 0.5f, Hull.EndsAt(foot.x));
+
+    static float ToesPast(GamePose g, Vector3 feet, int side)
+    {
+        var foot = feet + g.pose.at[PersonBones.Foot(side)];
+        return foot.z + LowGrip.Toes - Hull.EndsAt(foot.x).fore;
+    }
+
     static (GamePose pose, Vector3 feet) Takes(PersonFrame f, Vector3 grip, Vector3 along, float round, Vector3 from, float yaw = 0f)
     {
         const int side = 0;
@@ -34,7 +44,7 @@ public class HoldsOfTheRaftTests
         for (int i = 0; i < 300; i++)
         {
             float eyesHigh = EyesAboard - lowered;
-            g.Stands(LowGrip.OneKnee(b, eyesHigh, side));
+            g.Stands(LowGrip.OnDeck(b, eyesHigh, side, DeckAhead(feet, turned)));
             var shoulder = feet + turned * g.pose.at[PersonBones.UpperArm(side)];
             float lean = LowGrip.Lower(shoulder.y + lowered, grip.y, reach);
             feet += AboardSums.GripStep(Grips.Step(shoulder, grip, reach), 1f, StepLong);
@@ -42,7 +52,7 @@ public class HoldsOfTheRaftTests
             feet = RaftCrossBeams.Away(feet, LowGrip.RoomFromABeam(b, eyesHigh, Stands, share, faces), LowGrip.RoomFromABeam(b, eyesHigh, Stands, share, -faces), grip.z, Hull.Log, Hull.beam, Hull.length);
             lowered = Mathf.Lerp(lowered, lean, 0.15f);
         }
-        g.Stands(LowGrip.OneKnee(b, EyesAboard - lowered, side));
+        g.Stands(LowGrip.OnDeck(b, EyesAboard - lowered, side, DeckAhead(feet, turned)));
         var back = Quaternion.Inverse(turned);
         g.Holds(side, back * (grip - feet), back * along, round);
         TestContext.Out?.WriteLine($"{f.name} turned {yaw:0}: the palm {g.PalmOff(side) * 100f:0.0} cm off, feet at {feet.x:0.00} {feet.z:0.00}, lowered {lowered:0.00}, hips at {(feet + turned * g.pose.at[PersonBones.Hips]).z:0.00}");
@@ -66,8 +76,10 @@ public class HoldsOfTheRaftTests
         var hangs = Grips.Runs(grip, grip, Vector3.up);
         Assert.AreEqual(Vector3.up, hangs);
         Assert.AreEqual(Grasp.Kind.Bar, Grasp.Bar(hangs, Grasp.Thick(Grip.Anchor)).kind, "a line is held in the palm, not laid on the wrist");
-        var (g, _) = Takes(Frames[who], grip, hangs, Grasp.Thick(Grip.Anchor), new Vector3(0.45f, Floor, 1.5f));
+        var (g, feet) = Takes(Frames[who], grip, hangs, Grasp.Thick(Grip.Anchor), new Vector3(0.45f, Floor, 1.5f));
         Assert.Less(g.PalmOff(0), NearEnough);
+        TestContext.Out?.WriteLine($"{who}: toes past the bow {ToesPast(g, feet, 0) * 100f:0} and {ToesPast(g, feet, 1) * 100f:0} cm");
+        for (int side = 0; side < 2; side++) Assert.Less(ToesPast(g, feet, side), 0.03f, "no foot in the air past the bow");
     }
 
     [Test]

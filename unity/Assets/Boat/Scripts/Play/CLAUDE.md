@@ -667,8 +667,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     waits only for the island's raising and the city (7.8 s). `SAVE at a city` now also says when the island was asked,
     shaped and made with its parts' seconds (`MadeIslands.TookSaid`), the island maker's worker's jobs meanwhile
     (`JobsSaid`, by world seed) and its ground's making (`RaisedIsland.makingFrom`).
-  - 25: whether the home island was the grown one (C160, `homeGrown`, `IslandWorld.Current.Options.homeGrown` when it
-    was saved; every older save was made on today's). A save loaded on the other shape (a run with `-home-today`, or a save from before C174) has
+  - 25: whether the home island was the grown one (C160, `homeGrown`, true in every save made now;
+    every older save was made on the smaller one). A save from before C174 has
     each place it holds of a body in the world (the raft, the player, the crew ashore, the loose things not aboard, the
     raft's parts, the new mast, the own rafts, the ship, the canoe and their anchors and cone; `SaveGame.Lifted`) lifted
     by `HomeLift` (`../LandPlan/`) to `Clear` (0.5 m) above the ground it loads on, where that ground rose more than
@@ -734,3 +734,8 @@ lines first; open a picture only where a line doesn't say enough.
   unscripted one ran down the beach by itself).
 - `node tools/measure/land/landing.mjs save`, `tools/measure/land/flax.mjs`, `tools/measure/land/loom.mjs` and
   `tools/measure/weather/pace.mjs save` each save and load what they made.
+
+## The hand with the purse (#1563)
+
+`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `World/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
+and takes hold of no handle. `Hips` and `Palm` say where a body's hip and palm are, for this player (`IHere`) and a friend (`IShared`).

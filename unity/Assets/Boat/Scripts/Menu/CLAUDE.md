@@ -11,6 +11,10 @@ and Keys pages), `PauseMenuSettings.cs` (the Settings rows), `PauseMenuStart.cs`
 `PauseMenuLoad.cs` (the save put back) and `PauseMenuArriving.cs` (a save at a great city: made ahead, the dark screen with its name).
 `PauseMenu.cs` names only the save of the other modules; a change goes in the file of its job.
 
+**The mouse in the ring** (`HandsLearnt`, plain; `Marks.Button`): the ring on a thing a hand can take shows a mouse with the left button down (a gamepad's trigger, by the last device used,
+`PauseMenu.ByPad`) until a thing has been held while the player went 3 m; the other hand's the first time one is full; then never again in that save (`SaveGame.handsLearnt`). A held rope or tiller teaches as a carried log
+does, by the way the boat goes.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Menu` (R22): the menu, the Debug page, the debug panel, the marks and the settings applied. Not the
@@ -25,7 +29,7 @@ and Keys pages), `PauseMenuSettings.cs` (the Settings rows), `PauseMenuStart.cs`
   `Sea`, `Ice`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
   `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (the map turned at the network in R23: the
   network uses the menu).
-- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`, `MenuHoldTests`, `SmoothingTests`; its core tests in `core/Tests.Menu/` (`MenuWordsTests`: the words that change with what the player does, `MenuWords`).
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`, `MenuHoldTests`, `SmoothingTests`; its core tests in `core/Tests.Menu/` (`MenuWordsTests`: the words that change with what the player does, `MenuWords`; `HandsLearntTests`).
   **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
   the measurers on the helm.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tests.mjs

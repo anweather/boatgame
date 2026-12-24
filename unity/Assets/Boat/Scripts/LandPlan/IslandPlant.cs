@@ -160,6 +160,7 @@ public enum IslandPlant
     WindWall,
     Seat,
     TeaBush,
+    WallFern,
 }
 
 public struct PlantedPiece

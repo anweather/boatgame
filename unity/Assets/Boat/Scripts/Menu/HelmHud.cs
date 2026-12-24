@@ -24,11 +24,24 @@ public class HelmHud : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("HelmHud.Update");
+        Learn();
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb == null) return;
         if (kb.hKey.wasPressedThisFrame) showKeys = !showKeys;
         if (kb.f2Key.wasPressedThisFrame) show = !show;
         if (kb.f10Key.wasPressedThisFrame) Note();
+    }
+
+    readonly bool[] full = new bool[2];
+
+    void Learn()
+    {
+        var s = helm != null && helm.aboard ? helm.sailor : null;
+        full[0] = full[1] = false;
+        if (s == null) return;
+        var things = LooseThings.Instance;
+        for (int h = 0; h < 2; h++) full[h] = s.Holding[h] != null || s.Carrying != 0 || things != null && things.InHand(h) != null;
+        HandsLearnt.Mine.Step(full[0] && s.Down(0), full[1] && s.Down(1), s.transform.position);
     }
 
     public static string NotesFolder => System.IO.Path.Combine(GameFolder.Path, "notes");
@@ -68,17 +81,15 @@ public class HelmHud : MonoBehaviour
     void OnGUI()
     {
         using var cost = Cost.Of("HelmHud.OnGUI");
+        if (Castaway.Instance != null && Castaway.Instance.Waiting)
+        {
+            BeingMade(Castaway.Instance.Hold);
+            return;
+        }
         var boat = helm != null ? helm.Boat : null;
         var sea = theSea.InScene;
         if (boat == null || sea == null || boat.Sail == null) return;
         style ??= new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, wordWrap = true };
-        if (Castaway.Instance != null && Castaway.Instance.Waiting)
-        {
-            GUI.color = Color.black;
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            return;
-        }
         float since = GameClock.Time - noted;
         if (since > 0.25f && since < 1.2f)
         {
@@ -255,10 +266,32 @@ public class HelmHud : MonoBehaviour
         if (GUI.Button(new Rect(x + 170, y, 40, 20), "keep")) Pace.Keep();
     }
 
+    GUIStyle low;
+
+    void BeingMade(StartHold hold)
+    {
+        GUI.color = Color.black;
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        if (hold.Line != null)
+        {
+            low ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, wordWrap = true };
+            low.fontSize = Mathf.Max(12, Mathf.RoundToInt(Screen.height * 0.02f));
+            float wide = Screen.width * 0.6f, foot = Screen.height * 0.93f, bar = Screen.height * 0.16f, thick = Mathf.Max(2f, Mathf.Round(Screen.height * 0.003f));
+            GUI.color = new Color(1f, 0.94f, 0.78f, 0.75f);
+            GUI.Label(new Rect((Screen.width - wide) * 0.5f, foot - Screen.height * 0.12f, wide, Screen.height * 0.12f), hold.Line, low);
+            var line = new Rect((Screen.width - bar) * 0.5f, foot + thick * 3f, bar, thick);
+            GUI.color = new Color(1f, 0.94f, 0.78f, 0.18f);
+            GUI.DrawTexture(line, Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 0.94f, 0.78f, 0.75f);
+            GUI.DrawTexture(new Rect(line.x, line.y, line.width * hold.Share, line.height), Texture2D.whiteTexture);
+        }
+        GUI.color = Color.white;
+    }
+
     Texture2D ring, disc;
     float ringShown, ringFill;
     Vector2 ringAt;
-    Mark ringMark, heldMark;
+    Mark ringMark, handMark, heldMark;
     float heldAt = -10f, stillFor;
     readonly HandTaught hand = CommandLine.Has(HandTaught.Flag) ? new HandTaught() : null;
 
@@ -279,12 +312,16 @@ public class HelmHud : MonoBehaviour
         var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         Vector3? thing = s.TieAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
         bool can = thing.HasValue || s.CouldBoard != null;
-        if (can) ringMark = Marks.For(s);
+        if (can)
+        {
+            ringMark = Marks.For(s);
+            handMark = Marks.Button(HandsLearnt.Mine.Shown(Marks.Takes(s), full[0], full[1]), PauseMenu.ByPad);
+        }
         var oar = can ? null : OarWanted(s);
         if (hand != null && !hand.Knows)
         {
             hand.Step(s.CarriesLoose, s.transform.position);
-            if (can && ringMark == Mark.None && s.LooseAt.HasValue) ringMark = Mark.Mouse;
+            if (can && ringMark == Mark.None && handMark == Mark.None && s.LooseAt.HasValue) ringMark = Mark.Mouse;
         }
         var at = middle;
         var cam = Camera.main;
@@ -313,6 +350,11 @@ public class HelmHud : MonoBehaviour
         Ring(ringAt, size, 0.8f * ringShown);
         var mark = Marks.Texture(ringMark);
         if (mark != null) GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f, size, size), mark);
+        if (handMark != Mark.None)
+        {
+            float below = mark != null ? size * 1.05f : 0f;
+            GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f + below, size, size), Marks.Texture(handMark));
+        }
         if (ringFill > 0.01f)
         {
             float inner = size * Mathf.Sqrt(ringFill) * 1.25f;

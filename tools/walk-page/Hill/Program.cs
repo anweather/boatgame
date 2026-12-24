@@ -25,7 +25,6 @@ public static class Program
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         string folder = args[0];
         Directory.CreateDirectory(folder);
-        IslandWorld.Current.GrowHome(true);
         HomePlanted.RoostsOf = Colony.RoostsOf;
         IslandWorld.Current.PlantHome(true);
         HomeVillageLaid.Made = true;

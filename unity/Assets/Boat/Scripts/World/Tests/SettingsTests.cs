@@ -100,6 +100,24 @@ public class SettingsTests
     }
 
     [Test]
+    public void AMachineThatWentToTheLightCloudsKeepsThem()
+    {
+        var kept = Keep();
+        try
+        {
+            Settings.Reset();
+            Settings.CloudsKeptLight = true;
+            Settings.Save();
+            Settings.Reset();
+            Assert.IsFalse(Settings.CloudsKeptLight);
+            Settings.Load();
+            Assert.IsTrue(Settings.CloudsKeptLight);
+            Assert.IsFalse(Settings.DetailGiven, "nobody gave this run a detail");
+        }
+        finally { PutBack(kept); }
+    }
+
+    [Test]
     public void OutOfRangeIsBroughtBack()
     {
         var kept = Keep();

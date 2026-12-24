@@ -7,7 +7,7 @@ public class HomeLiftTests
     [Test]
     public void WhatTheRisenGroundWouldBuryIsLiftedAndNothingElseIsMoved()
     {
-        IslandPlan was = IslandPlan.MakeHome(1), now = IslandPlan.MakeGrownHome(1);
+        IslandPlan was = IslandPlan.MakeKeptHome(1), now = IslandPlan.MakeHome(1);
         var lift = new HomeLift(was, now);
         int buried = 0, kept = 0;
         for (float x = -700f; x <= 300f; x += 25f)
@@ -42,8 +42,7 @@ public class HomeLiftTests
     [Test]
     public void ASaveMadeOnTheSameShapeMovesNothing()
     {
-        Assert.IsNull(HomeLift.For(1, false, new IslandWorld(new IslandOptions(homeGrown: false))));
-        Assert.IsNull(HomeLift.For(1, true, new IslandWorld(new IslandOptions(homeGrown: true))));
-        Assert.IsNotNull(HomeLift.For(1, false, new IslandWorld(new IslandOptions(homeGrown: true))));
+        Assert.IsNull(HomeLift.For(1, true, new IslandWorld()));
+        Assert.IsNotNull(HomeLift.For(1, false, new IslandWorld()));
     }
 }

@@ -104,11 +104,11 @@ public class FishingTests
         Assert.Greater(birdsByDay, 0);
         FishSigns.Read(g, home.DockHead, 12.5f, 0, scratch, signs);
         Assert.IsFalse(signs.Any(x => shoals.Concat(scratch).First(s => s.at == x.at).kind.Family == FishFamily.Hunter), "no boil at noon");
-        Assert.AreEqual(WaterShade.Pale, g.Shade(home.centre + new Vector2(0f, -140f)));
-        Assert.AreEqual(WaterShade.Blue, g.Shade(home.centre + new Vector2(0f, -300f)));
-        Assert.IsTrue(FishSigns.NearestEdge(g, home.centre + new Vector2(0f, -160f), 12f, null, out var edge));
+        Assert.AreEqual(WaterShade.Pale, g.Shade(World.HomeCentre + new Vector2(0f, -140f)));
+        Assert.AreEqual(WaterShade.Blue, g.Shade(World.HomeCentre + new Vector2(0f, -300f)));
+        Assert.IsTrue(FishSigns.NearestEdge(g, World.HomeCentre + new Vector2(0f, -160f), 12f, null, out var edge));
         Assert.IsTrue(g.DropOff(edge));
-        Assert.IsFalse(FishSigns.NearestEdge(g, home.centre + new Vector2(0f, -160f), 22f, null, out _), "no colour to read at night");
+        Assert.IsFalse(FishSigns.NearestEdge(g, World.HomeCentre + new Vector2(0f, -160f), 22f, null, out _), "no colour to read at night");
     }
 
     static (LineShoal shoal, float hour) Feeding(FishingGrounds g, FishFamily family)

@@ -7,7 +7,7 @@ public sealed class Flocks
     public sealed class Flock
     {
         public Colony colony;
-        public float storm;
+        public float storm, stays = 1f;
         public Colony robs;
         public Vector3[] at, speed;
         public Quaternion[] facing;
@@ -37,6 +37,8 @@ public sealed class Flocks
         this.storm = storm;
         this.splash = splash;
     }
+
+    public const float LeavesUnseen = 70f;
 
     public Dictionary<int, Flock>.ValueCollection All => flocks.Values;
 
@@ -78,6 +80,7 @@ public sealed class Flocks
                 }
             }
             flock.storm = storm(new Vector2(colony.roost.x, colony.roost.z));
+            flock.stays = RuinKept.BirdsHome?.Invoke(new Vector2(colony.roost.x, colony.roost.z), clock) ?? 1f;
             flock.robs = colony.kind.pirate ? Colony.Robbed(seed, colony, hour, clock, storm, scratch, scratchIslands) : null;
         }
         foreach (int key in gone) flocks.Remove(key);
@@ -127,7 +130,7 @@ public sealed class Flocks
         var colony = f.colony;
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
-        var shared = colony.Now(hour, clock, f.storm, prey);
+        var shared = colony.Now(hour, clock, f.storm, prey, Hushes.Over(colony.island, clock));
         float within = drawWithin * drawWithin, turned = 1f - Mathf.Exp(-dt * 6f);
         for (int i = 0; i < colony.count; i++)
         {
@@ -135,6 +138,12 @@ public sealed class Flocks
             {
                 f.taken[i] -= dt;
                 f.live[i] = false;
+                continue;
+            }
+            if (f.stays < 1f && Seeded.Unit(colony.seed, i, 16311) >= f.stays && (!f.live[i] || (f.at[i] - eye).magnitude > LeavesUnseen))
+            {
+                f.live[i] = false;
+                f.after[i] = -1;
                 continue;
             }
             if ((!f.live[i] || (f.perched[i] && f.plan[i].perched)) && (frame + i) % UnseenEvery != 0) continue;

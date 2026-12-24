@@ -154,6 +154,7 @@ public static class PlaceList
         StiltGround.Places,
         CapLandingDrawn.Places,
         HomeVillageMade.Places,
+        HomeVillageAfter.Places,
         HulkLandingGround.Places,
         GiantLandingGround.Places,
         RookeryLandingDrawn.Places,

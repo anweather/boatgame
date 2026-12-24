@@ -105,6 +105,7 @@ public class Boat : MonoBehaviour, ILandBoat
 
     public readonly List<ICrew> Crew = new();
     public readonly List<Loose> Cargo = new();
+    public readonly List<(float mass, Vector3 at)> Passengers = new();
     public readonly List<Handle> Handles = new();
 
     public float Floor => CrewSums.Floor(design);

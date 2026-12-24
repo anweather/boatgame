@@ -793,7 +793,7 @@ and the sailing word follows once in brackets.
 
 **Cliff relief**, **bed**, **joint**, **cleft**, **ledge**, **flow top** and **fallen block** (C171)
 : A cliff's **relief** is how far its face lies in and out of the height map's face, a few metres either way, cut into
-  the rock rather than painted on it (`CliffRelief`). Sediment lies in level **beds** a metre or two thick; upright
+  the rock rather than painted on it. Sediment lies in level **beds** a metre or two thick; upright
   **joints** (cracks) break a run of beds into blocks, and granite's sheet joints curve across its face. A **cleft** is
   a deep upright slot cut a few metres back into the face, in shade; a **ledge** is a hard bed standing out of it, its
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
@@ -804,6 +804,7 @@ and the sailing word follows once in brackets.
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
   broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site. A **drum** is
   one length of a basalt column, whole or gone; a **shell** is one sheet of granite, peeling parallel to the face.
+  A stone's **hold** is the faces it truly shares with rock that stands; past what its hold can carry it breaks and falls.
 
 **Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
 : A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging
@@ -1195,6 +1196,8 @@ and the sailing word follows once in brackets.
 **First hand**
 : The open hand a villager raises to a newcomer before the newcomer has raised theirs, and holds until one is
   raised back (behind `-hand-first`; `Talk/HandFirst.cs`). Once for each newcomer; the nearest who is free, from 5 m.
+**First hand** (raised)
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe. Once in a save.
 
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
@@ -1391,7 +1394,8 @@ and the sailing word follows once in brackets.
   ends on: a ring of cliffs round a hidden bay, 42 km due east of home in every world. Nobody in the game says its name.
   Its **arch** (`DoorArch`) is the stone 95 m over the way in, which the ship sails under; its **fairway** the clear sea to
   the west from which the sun is seen to rise in the arch; its **quiet water** the 18 km round it with no city, no lane
-  and nobody living. Its **columns** (#1660, `RockColumns`) are the basalt pillars its arch is made of, its **steps** the ones broken
+  and nobody living. Its **columns** (#1660, `RockColumns`) are the basalt pillars that stand all round the ring's foot and make its arch, in **bays** that each lean their
+  own way; the **mass** is the tangled stone over them, which breaks in **lumps** (`Lump`: blunt, many-faced, no two faces square); its **steps** the ones broken
   off low at the water, its **great gully** the cleft in the north west with a fan of stone at its foot.
 
 **Fore deck** (forecastle)
@@ -1787,6 +1791,14 @@ and the sailing word follows once in brackets.
   chest** stands at home and is safe. The **village's chest** is not the crew's: it holds the village's own coins and
   stock, pays its asks and is paid at its **stall**. "Chest" alone is the crew's.
 
+**Open palm**
+: A purse brought out and lying open in its owner's hand (#1563): an empty hand held on the purse at the hip. While it is held a friend's hand closed on it takes a
+  handful; let go over a chest, a price or a villager's hand the coins go there; let go anywhere else it is away.
+
+**Ask from the hand**, **their mat**
+: What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
+  pay from their own purse when it is laid in their hand or on **their mat**, the small one that lies by their door while they wait.
+
 **Handful** (of coins)
 : What an empty hand closed on an open purse, the crew's chest or the strongbox takes (#1561): a gold's worth, or all
   there is when there is less.
@@ -2073,6 +2085,11 @@ and the sailing word follows once in brackets.
   storm let into the **home waters**. The **carrying** is taking the village's people, and what they save, to the new
   home in the ship.
 
+**The morning after**, **what lies** and **the lee**
+: Of the **ruining storm** (S10). **The morning after** is home from first light, when its people come down. **What lies** is
+  every torn thing about the village: each came from a house one knew, and lies where the wind or the sea left it. **The
+  lee** is the place behind the hill where all twenty-four sit out the wind.
+
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of
   the village's dock in every game (B39). Carried to a raft with a broken
@@ -2269,7 +2286,8 @@ and the sailing word follows once in brackets.
 **Resting place**
 : A place the village lays that a player can sit or lie on (L16, `RestingPlaces`): the four logs round the
   fire (two sitters on each), the bench by the shelter (three), the three sleeping mats in each hut (a bed: one
-  lying), the dock's edges and its head's end (one each, legs over the edge), and a boat's thwarts (one each).
+  lying), the dock's edges and its head's end (one each, legs over the edge), the flat stones by the fire and on the
+  beach (one each), and a boat's thwarts (one each).
   Each says where it is, which way one faces on it, sitting or lying, and how many it takes; the same for the
   same seed. An empty hand on one in reach settles you on its nearest free spot (no new button, D7); moving the
   feet stands you up, as any **rest** does.
@@ -2482,6 +2500,17 @@ and the sailing word follows once in brackets.
   until somebody comes home they sing it and stop at the next.
   A singer who comes sits by the boat on their **guest's bundle**: a hand that lays it aboard brings them, and one that takes it off
   again leaves them.
+
+**Everybody aboard**, the **fire's pot**, the **heap**
+: The village's twenty-four carried over the sea to the new home in the crew's ship (`PeopleCarried`, `CarryPlan`, `AboardAlive`; behind a
+  switch, off; `docs/design/studies/everybody-aboard/README.md`). A raised hand brings a **household**. The **fire's pot** is the
+  village's fire, carried, always in somebody's hands and first ashore. The **heap** is how they sleep on deck on a fair night, the
+  children on a sail in the middle.
+
+**Handed over** (the village's people), and **bare yards**
+: The one step in which the people who came over in the ship become the new home's (`PeopleCarried.HandsOver`, `NewHomeKept.Land`): when
+  the last of them is on the sand inside the Evening Door. From there `Landfall` has them up to the camp. **Bare yards**: the ship's
+  three yards with no sail on them, for her sails are the camp's roofs until the homes under them are thatched (`VillageRising.YardBare`).
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her

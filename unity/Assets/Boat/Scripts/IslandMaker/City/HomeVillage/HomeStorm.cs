@@ -152,7 +152,7 @@ public static class HomeStormDeeds
     {
         const int Nel = 0, Kas = 1, Ratasen = 2, Pogok = 3, Vikir = 4, Nek = 5, Riramu = 6, Famer = 7, Moralik = 8, Sano = 9, Tarith = 10, Kal = 11, Sugon = 12, Rar = 13, Niloth = 14, Sukir = 15, Loth = 16, Kemu = 17, Neth = 18, Zer = 19, Zenogok = 20, Viri = 21, Pono = 22, Potath = 23;
         const HomeOrder Word = HomeOrder.Word, Flies = HomeOrder.Flies, Food = HomeOrder.Food, Roofs = HomeOrder.Roofs, In = HomeOrder.Children, Covers = HomeOrder.Fire, Shuts = HomeOrder.Shut, Waits = HomeOrder.Wait;
-        const string Loads = "laying fronds on a roof", Takes = "taking down", Shuttering = "drawing a wall shut", Log = "carrying a log", Bundle = "carrying a bundle", Basket = "carrying a basket";
+        const string Loads = "laying fronds on a roof", Takes = "taking down", Shuttering = "drawing a wall shut", Log = "carrying a log", Bundle = "carrying rolled mats", Basket = "carrying a basket";
 
         Do(Pogok, Word, null, 624f, 124f, -7.2f, -13f, 0f, "hailing").Aloft();
         Do(Famer, Word, null, HomeStorm.WordAt, 548f, -6.3f, 1.5f, 90f, "striking the gong");

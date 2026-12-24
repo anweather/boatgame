@@ -26,7 +26,6 @@ public static class Program
     {
         string folder = args.Length > 0 ? args[0] : "people-in-the-wind", drawn = Path.Combine(folder, "drawn");
         Directory.CreateDirectory(drawn);
-        IslandWorld.Current.GrowHome(true);
         island = IslandPlan.Home(Seed);
         palms = PalmGroves.Place(island, Seed).Select(p => (island.centre + p.Foot, p.height)).ToList();
         plan = HomeInTheStorm.Village(island, Seed);

@@ -126,7 +126,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float headAbove = 0.16f;
     [Tooltip("How steady the swimmer's view is: 0 rides every wave as a cork does, 1 follows the sea's slow heave only.")]
     [Range(0f, 1f)] public float swimCalm = 0.5f;
-    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes).")]
+    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes); a steady current carries them whole.")]
     [Range(0f, 1f)] public float carried = 0.6f;
 
     [Tooltip("How long a breath lasts under water (s).")]
@@ -326,6 +326,25 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     readonly bool[] handNow = new bool[2];
     public Vector3? LooseAt { get; set; }
 
+    public int PurseHand { get; set; } = -1;
+    public bool PurseReach { get; set; }
+
+    bool AtPurse(int hand) => PurseReach || PurseHand == hand;
+
+    public bool Hips(out Vector3 at, out Quaternion facing)
+    {
+        at = robot != null ? robot.HipsAt : transform.position;
+        facing = robot != null ? Quaternion.Euler(0f, robot.transform.eulerAngles.y, 0f) : Quaternion.identity;
+        return robot != null;
+    }
+
+    Vector3? PurseHeld(int hand, Vector3 eyes, Quaternion body)
+    {
+        if (PurseHand != hand || robot == null) return null;
+        robot.OpensPalm(hand, OpenPalm.Up(pitch, body * Vector3.forward), body);
+        return OpenPalm.Wrist(hand, eyes, body, pitch);
+    }
+
     public ArmPoses FreeArms { get; private set; }
     public bool HandRaised => FreeArms.Has(FreePose.Above);
     public bool HandHeldOut => FreeArms.Has(FreePose.Ahead);
@@ -482,6 +501,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         }
         intent = MenuGate.Gate(intent, MenuRows.Open);
         Shock.Step(GameClock.Step);
+        OutInTheStorm(GameClock.Step);
         intent = KnockedGate(intent);
         BoostPulled = intent.boost;
         BrakePulled = intent.brake;
@@ -491,6 +511,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         hand[0] = intent.left;
         hand[1] = intent.right;
         FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
+        FreeArms = FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
         Moving = move;
         if (intent.flyToggled)
