@@ -48,5 +48,7 @@ public sealed class PlaceLift
 
     public bool Holds(Vector3 from) => Mathf.Abs(from.x) < half + 0.2f && Mathf.Abs(from.z) < half + 0.2f && from.y > -0.5f && from.y < 2.5f;
 
+    public bool OnItsWay(Vector3 feet) => Mathf.Abs(feet.x - basketAt.x) < half + 0.2f && Mathf.Abs(feet.z - basketAt.z) < half + 0.2f && feet.y < basketAt.y - 0.5f && feet.y > basketAt.y - Rise - 1f;
+
     public Vector3 BarrelAt(float seconds) => barrelAt + Vector3.down * (Rise - Down(seconds));
 }

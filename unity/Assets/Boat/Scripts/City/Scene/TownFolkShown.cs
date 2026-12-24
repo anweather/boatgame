@@ -151,7 +151,7 @@ public sealed class TownFolkShown : MonoBehaviour
             walkers.Add(new Walker { stroll = stroll, at = Stood(stroll.person.who.Young ? "A child walking" : "Somebody walking", out var filter), shown = filter, steps = meshes });
             yield return walkers.Count;
         }
-        Step(GameClock.Time, null);
+        Step((float)GameClock.Now, null);
     }
 
     Transform Stood(string name, out MeshFilter filter)
@@ -200,7 +200,7 @@ public sealed class TownFolkShown : MonoBehaviour
     {
         using var cost = Cost.Of("TownFolkShown.Update");
         Vector3? past = Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null;
-        Step(GameClock.Time, past);
+        Step((float)GameClock.Now, past);
         if (lifted.Count > 0) Turned(GameClock.Step);
         solid ??= new FolkSolid(this);
         solid.Begin(transform, past);

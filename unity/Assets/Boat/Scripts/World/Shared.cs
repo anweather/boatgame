@@ -77,6 +77,8 @@ public interface ISharedWorld
     void ThirdHummed(int hand, float ratio, float loud, double since);
     void BasketSaid(float[] told);
     void BasketHand(int basket, int hands);
+    void DeepBellSaid(float[] told);
+    void DeepBellPulled();
 }
 
 public interface ISharedDoors
@@ -157,6 +159,8 @@ public sealed class Alone : ISharedWorld
     public void SailTaken(int mast) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
+    public void DeepBellSaid(float[] told) { }
+    public void DeepBellPulled() { }
     public void ChairText(string text) { }
     public void FarTownsText(string text) { }
     public void FarTownDid(string word) { }
@@ -171,6 +175,12 @@ public sealed class ThirdSaid
 {
     public System.Action<string> told;
     public System.Action<int, int, float, float, double> heard;
+}
+
+public sealed class DeepBellSaid
+{
+    public System.Action<float[]> told;
+    public System.Action pulled;
 }
 
 public static class Shared
@@ -237,6 +247,7 @@ public static class Shared
     public static System.Action<float[]> RopeTold;
     public static System.Action<int, int> RopeAsked;
     public static readonly ThirdSaid Third = new();
+    public static readonly DeepBellSaid DeepBell = new();
     public static System.Action<float[]> BasketTold;
     public static System.Action<int, int, int> BasketAsked;
     public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;

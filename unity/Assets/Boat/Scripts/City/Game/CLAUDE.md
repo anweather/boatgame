@@ -232,7 +232,7 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 - **It lies turned half about** (`DeepTurned`), so that its wall looks to the noon sun: go through `Own` and `World`, never add the corner.
 - **People:** `DeepFolk` (who is where, plain), `DeepFolkTold` and `DeepHeld` (what the shader is told, what hands hold), `DeepFishes`. Change who they are in the page's `lives.js`.
 - **Shaders** `Shaders/Deep*`: everything is lit and seen by `DeepLit.hlsl`. `DeepNumbers.hlsl` and `DeepSkin.hlsl` are written by tools: change `DeepWater.cs` or the page's text.
-- **The bell:** `DeepRide` (plain, `LandPlan/Deep`) says where it hangs and what a pull on its cord does; `DeepSwum` steps it and carries the body; `the-bell-in-the-game.md` beside the study says what is missing.
+- **The bell:** one for the crew: `DeepRide` (plain, `LandPlan/Deep`) says where it hangs and what a pull on its cord does; `DeepSwum` steps it and carries the body; `DeepBellShared` has the host decide and tells it; `the-bell-in-the-game.md` beside the study says what is missing.
 - **The sun:** `DeepSunReach` (plain, `LandPlan/Deep`) says how deep it reaches, `DeepSunShown` hands it over; rock and houses throw no shade in the game's own shadow picture.
 - **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).
 

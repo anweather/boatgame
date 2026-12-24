@@ -32,6 +32,7 @@ public sealed class DeepInWorld : MonoBehaviour
 
     DeepOpened opened;
     DeepSwum body;
+    DeepBellShared bell;
     DeepShown shown;
     DeepGrown grown;
     DeepFolk folk;
@@ -120,6 +121,7 @@ public sealed class DeepInWorld : MonoBehaviour
     {
         if (SwumPlace.Now == body) SwumPlace.Now = null;
         TownInEarshot.Gone(heard);
+        bell?.Gone();
         grown?.Gone();
         people?.Gone();
         foreach (Transform part in transform) Destroy(part.gameObject);
@@ -148,8 +150,9 @@ public sealed class DeepInWorld : MonoBehaviour
         awaited = true;
         do
         {
-            body?.ride.FromTheTop();
-            LandCrew.Mine.Strand(Lies.World(new Vector3(DeepRide.Over, DeepRide.Above, DeepRock.Edge(DeepRide.Over) + DeepRide.Out) + Seat) - Vector3.up * EyeHigh, 0f);
+            if (!Shared.Crew) body?.ride.FromTheTop();
+            var hangs = Shared.Crew && body != null ? body.ride.at : new Vector3(DeepRide.Over, DeepRide.Above, DeepRock.Edge(DeepRide.Over) + DeepRide.Out);
+            LandCrew.Mine.Strand(Lies.World(hangs + Seat) - Vector3.up * EyeHigh, 0f);
             yield return null;
         }
         while (!Laid && GameClock.RealFrameTime - from < WaitsFor);
@@ -162,6 +165,7 @@ public sealed class DeepInWorld : MonoBehaviour
         opened = reading.opening.Result;
         body = new DeepSwum(opened.kept.solid, transform.position);
         SwumPlace.Now = body;
+        bell = new DeepBellShared(body);
         heard = DeepHeard.Of(body, transform.position);
         shown = Part<DeepShown>("Rock and houses");
         met = Part<DeepMet>("Solids");
@@ -232,6 +236,7 @@ public sealed class DeepInWorld : MonoBehaviour
         using var cost = Cost.Of("DeepInWorld.LateUpdate");
         var cam = Camera.main;
         if (cam == null || opened == null) return;
+        bell.Step(GameClock.StepAtMost(0.05f));
         var eye = Lies.Own(cam.transform.position);
         float hour = theSky.Here ? theSky.Hour : 12f;
         water.Shows(cam, hour);
@@ -250,11 +255,11 @@ public sealed class DeepInWorld : MonoBehaviour
     {
         var way = DeepTurned.Way(cam.transform.forward);
         if (TownTalkInPlay.On) folk.Raises(Crews.Here is { HandRaised: true }, (int)TalkSettings.Default.Day(GameClock.World), h, theSky.Here && theSky.StormAt(new Vector2(cam.transform.position.x, cam.transform.position.z)) > StormMoves, eye, way, GameClock.StepAtMost(0.1f));
-        folk.Goes(GameClock.Time, GameClock.StepAtMost(0.1f), h, eye, way);
+        folk.Goes((float)GameClock.Now, GameClock.StepAtMost(0.1f), h, eye, way);
         if (body.Rescue != null) folk.Helps(body.Rescue, GameClock.StepAtMost(0.1f));
         people.Draw(cam, eye, Lies, folk.about);
         held.Of(folk.about);
         folk.third?.Things(held, eye);
-        DeepFishes.All(held, folk.Pens, GameClock.Time, h, eye);
+        DeepFishes.All(held, folk.Pens, (float)GameClock.Now, h, eye);
     }
 }

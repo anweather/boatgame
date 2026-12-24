@@ -144,6 +144,7 @@
     <GameModuleFile Include="$(Game)World/WingCarry.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/WingDay.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WingFlight.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/FairPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/WingHeld.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/WingKeeping.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/WingRound.cs"                                   Module="world" />
@@ -2595,6 +2596,7 @@
     <GameModuleFile Include="$(Game)Net/HandoverEase.cs"                                  Module="net" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                               Module="net" />
     <GameModuleFile Include="$(Game)Net/JoinWait.cs"                                      Module="net" />
+    <GameModuleFile Include="$(Game)Net/NetNumber.cs"                                     Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />

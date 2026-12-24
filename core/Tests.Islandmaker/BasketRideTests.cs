@@ -301,4 +301,30 @@ public class BasketRideTests
         Assert.IsFalse(late.Hears(m.host.Told().Select((v, i) => i == 3 ? float.NaN : v).ToArray()));
         Assert.IsFalse(late.Hears(null));
     }
+
+    [Test]
+    public void WhoeverIsSavedInABasketStandsOnTheNearestLandingWhenItIsOpenedAgain()
+    {
+        var rides = new BasketRides();
+        var ends = new[] { PeakStops.HarbourKey, PeakStops.LowKey, PeakStops.HighKey }.Select(PeakStops.Of).ToArray();
+        for (int i = 0; i < rides.all.Length; i++)
+            foreach (float share in new[] { 0f, 0.2f, 0.49f, 0.6f, 0.99f, 1f })
+            {
+                var r = rides.all[i];
+                r.lift.climbed = r.lift.length * share;
+                Assert.IsTrue(rides.NearestLanding(r.Basket + new Vector3(0.3f, 0f, -0.2f)) is { }, $"{r.pitch.name} at {share}");
+                Assert.IsTrue(rides.NearestLanding(r.pitch.BasketAt(Mathf.Max(0f, r.lift.climbed - 1.5f))) is { }, "a friend who trails a little");
+                var at = rides.NearestLanding(r.Basket).Value;
+                int to = share > 0.5f ? i + 1 : i;
+                if (to < ends.Length)
+                {
+                    var own = ends[to].Here(at);
+                    Assert.IsTrue(ends[to].ways.Any(w => w.line.Any(p => Mathf.Abs(p.y - own.y) < 0.05f && new Vector2(p.x - own.x, p.z - own.z).magnitude < 1.5f)), $"{at} is no place one walks at {ends[to].key}");
+                }
+                else Assert.AreEqual(PeakHanging.Again, at);
+                r.lift.climbed = 0f;
+                for (int k = 0; k < rides.all.Length; k++) Assert.AreEqual(-1, rides.In(at), "one would hang where a basket was");
+            }
+        Assert.IsNull(rides.NearestLanding(PeakHanging.Again));
+    }
 }

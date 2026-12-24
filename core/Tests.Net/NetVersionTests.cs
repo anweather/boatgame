@@ -57,4 +57,40 @@ public class NetVersionTests
         Assert.AreEqual("-people -talk", NetVersion.WorldOf(both));
         Assert.AreEqual("", NetVersion.WorldOf(null));
     }
+
+    static string Scripts([System.Runtime.CompilerServices.CallerFilePath] string file = "") => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(file), "../../unity/Assets/Boat/Scripts");
+
+    static string WhatTheNetworkSays()
+    {
+        var said = new System.Collections.Generic.List<string>();
+        foreach (var path in System.IO.Directory.GetFiles(System.IO.Path.Combine(Scripts(), "Net"), "*.cs"))
+        {
+            string text = System.IO.File.ReadAllText(path), of = System.IO.Path.GetFileNameWithoutExtension(path);
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"\[Rpc\((?<to>[^\]]*)\)\]\s*(public )?void (?<what>\w+\([^)]*\))|(?<what>Network(Variable|List)<[^;=]*)[;=]")) said.Add($"{of} {m.Groups["to"].Value} {m.Groups["what"].Value.Trim()}");
+        }
+        said.Sort(System.StringComparer.Ordinal);
+        return string.Join("\n", said);
+    }
+
+    [Test]
+    public void WhoeverChangesWhatTheNetworkSaysRaisesItsNumber()
+    {
+        uint sum = 2166136261;
+        foreach (char c in WhatTheNetworkSays()) sum = (sum ^ c) * 16777619;
+        Assert.AreEqual((15, "ee8d9952"), (NetNumber.Speaks, sum.ToString("x8")), "a message or a shared value of Net/ has changed: raise NetNumber.Speaks by one and put both numbers here, or a friend of the build before is let in and nothing is understood");
+    }
+
+    [Test]
+    public void AFriendOfTheReleaseWithThisOnesNumberIsToldSoInWords()
+    {
+        string mine = NetNumber.Named("0.0.14");
+        foreach (string theirs in new[] { "0.0.13", "0.0.14" })
+        {
+            var why = NetVersion.Refusal(mine, "-people", NetVersion.Data(theirs, "-people"));
+            StringAssert.Contains("you have " + theirs + ".", why);
+            StringAssert.Contains(mine, why);
+            Assert.Less(why.Length, SameWorld.MostSaid);
+        }
+        Assert.IsNull(NetVersion.Refusal(mine, "-people", NetVersion.Data(mine, "-people")));
+    }
 }

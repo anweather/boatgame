@@ -560,4 +560,20 @@ public class ChairPlayedTests
         Assert.IsTrue(k.Read(was));
         Assert.AreEqual(was, k.Text());
     }
+
+    [Test]
+    public void WhoeverTheLineBreaksForHasNotTheHostsChairInTheirHands([Values] bool mine)
+    {
+        const int host = 0, friend = 1, alone = 0;
+        var k = new ChairKeeping(0) { ground = Ground };
+        var by = new ChairOne { at = new Vector3(ChairKeeping.QuayX, 1.6f, ChairKeeping.QuayZ) };
+        k.chair.Takes(by.at.x, by.at.z, 0f);
+        k.chair.carried = true;
+        k.bearer = mine ? friend : host;
+        k.sleeve = mine ? host : friend;
+        k.Becomes(friend, alone);
+        Assert.AreEqual(mine, k.Has(alone));
+        Assert.AreEqual(mine, k.chair.carried, "put down where it was");
+        Assert.AreEqual(mine ? ChairKeeping.Nobody : alone, k.sleeve);
+    }
 }

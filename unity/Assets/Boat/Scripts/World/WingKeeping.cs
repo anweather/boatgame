@@ -66,6 +66,14 @@ public sealed class WingKeeping
 
     public bool Goes(int who) => PutBack(who);
 
+    public void Becomes(int was, int now)
+    {
+        foreach (var w in wings)
+            if (w.who != Nobody && w.who != was) Goes(w.who);
+        foreach (var w in wings)
+            if (w.who == was) w.who = now;
+    }
+
     public bool Morning(int day)
     {
         bool any = false;

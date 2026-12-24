@@ -107,7 +107,7 @@ public sealed class BroughtInPlay : MonoBehaviour
         kites.Step(cam.transform.position, Seed, GameClock.FrameTookSeconds);
         Rim();
         points.Step(GameClock.FrameTookSeconds);
-        lamps.Step(Bell(), book, GameClock.Time);
+        lamps.Step(Bell(), book, (float)GameClock.Now);
         foreach (var k in known) k.Written();
         for (int i = 0; i < stands.Length; i++)
             if (stands[i].Laid) shown[i].Moves(book, Day, cam.transform.position, Seed, GameClock.FrameTookSeconds);

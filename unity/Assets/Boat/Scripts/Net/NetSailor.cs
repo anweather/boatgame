@@ -225,6 +225,7 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         var s = Sailor.Mine;
         if (s == null) return;
+        WingHeld.Mine = null;
         if (aboard && onto.TryGet(out NetBoat net))
         {
             putAshore++;

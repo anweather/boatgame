@@ -51,6 +51,7 @@
     <Compile Include="$(Game)World/WingSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WingRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WingHeld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/FairPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WingKeeping.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WingFlight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WingAir.cs" Link="Game/%(Filename)%(Extension)" />
@@ -661,6 +662,7 @@
     <Compile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/FacesFighting.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatSane.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Net/NetNumber.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/NetVersion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/Domains.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/DomainSteps.cs" Link="Game/%(Filename)%(Extension)" />

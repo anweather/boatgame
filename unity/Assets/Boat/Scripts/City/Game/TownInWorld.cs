@@ -212,6 +212,7 @@ public sealed class TownInWorld : MonoBehaviour
             lift = new GameObject("The lift").AddComponent<TownLift>();
             lift.transform.SetParent(transform, false);
             lift.Begin(o.lift);
+            FairPlace.Knows(Fair);
         }
         TownUpon.Begin(transform);
         if (o.wings != null) (wings = gameObject.AddComponent<WingsInPlay>()).Begin(o.place.wings, PlaceRocks.Mountain(TownSpots.Of(o.place.key).Value), middle, land.size * 0.5f, o.wings);
@@ -226,9 +227,12 @@ public sealed class TownInWorld : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         (TownWalk.Here, TownWalk.Ground) = (null, null);
+        FairPlace.Forgets(Fair);
         if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
         TownInEarshot.Gone(heard);
     }
+
+    Vector3? Fair(int who, Vector3 feet) => opening.Result.lift.lift.OnItsWay(feet - Corner) ? Corner + start.stand : null;
 
     static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? Instance.land.LandBetween(ear - Instance.Corner, from - Instance.Corner, Sounds.ShelterStep) : 0f;
 
@@ -382,11 +386,17 @@ public sealed class TownInWorld : MonoBehaviour
         if (!near.Step(Corner, at, Arriving))
         {
             if (laid != null) LetGo();
+            RopeForAFriend();
             return;
         }
         if (laid == null)
         {
-            if (!Raised() || stale && !ReadAgain()) return;
+            if (!Raised())
+            {
+                RopeForAFriend();
+                return;
+            }
+            if (stale && !ReadAgain()) return;
             var o = opening.Result;
             Debug.Log("TOWN read: " + o.town.took);
             laidFrom = GameClock.RealFrameTime;
@@ -410,16 +420,34 @@ public sealed class TownInWorld : MonoBehaviour
     {
         Destroy(laid.gameObject);
         opening.Result.Light();
-        if (rope != null)
-        {
-            ropeKept = rope.Keeping.Told();
-            Destroy(rope.gameObject);
-        }
         if (talk != null) Destroy(talk.gameObject);
         if (hands != null) Destroy(hands);
         TownUpon.LetGo();
-        (laid, laying, rope, talk, hands, stale) = (null, null, null, null, null, true);
+        (laid, laying, talk, hands, stale) = (null, null, null, null, true);
         Debug.Log("TOWN let go: everybody is far from it");
+    }
+
+    void RopeForAFriend()
+    {
+        if (Shared.Together && Shared.Keeper && AFriendIsThere()) Ropes();
+        else if (rope != null)
+        {
+            ropeKept = rope.Keeping.Told();
+            Destroy(rope.gameObject);
+            rope = null;
+        }
+    }
+
+    void Ropes()
+    {
+        if (rope == null && RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept);
+    }
+
+    bool AFriendIsThere()
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c.Deck == null && land.Within(c.Feet.x - Corner.x, c.Feet.z - Corner.z) > 0f) return true;
+        return false;
     }
 
     bool ReadAgain()
@@ -441,7 +469,7 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
-            if (RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept);
+            Ropes();
             if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.Folk : null, SignHeld);
             if (TownHandsInWorld.On) (hands = gameObject.AddComponent<TownHandsInWorld>()).Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));

@@ -130,7 +130,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
-    public static string GameVersion => GivenAfter("-net-version") ?? Application.version;
+    public static string GameVersion => GivenAfter("-net-version") ?? NetNumber.Named(Application.version);
 
     void Say(string status)
     {

@@ -226,6 +226,17 @@ public sealed class BasketRides
         for (int i = 0; i < all.Length; i++) all[i] = new BasketRide(pitches[i]);
     }
 
+    static Vector3 Landing(Vector2 middle, float high) => new(middle.x, PeakMountain.Sea + high, middle.y);
+
+    static readonly Vector3[] landings = { Landing(PeakSeats.HarbourCorner + new Vector2(114f, 53.5f), 1.8f), Landing(PeakSeats.Low, PeakSeats.LowHigh), Landing(PeakSeats.High, PeakSeats.HighHigh), PeakHanging.Again };
+
+    public Vector3? NearestLanding(Vector3 feet)
+    {
+        for (int i = 0; i < all.Length; i++)
+            if (all[i].pitch.Rides(feet, all[i].lift.climbed) != null) return landings[all[i].lift.climbed * 2f > all[i].lift.length ? i + 1 : i];
+        return null;
+    }
+
     public int In(Vector3 feet)
     {
         for (int i = 0; i < all.Length; i++)

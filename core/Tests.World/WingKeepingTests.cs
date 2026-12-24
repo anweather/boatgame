@@ -183,4 +183,49 @@ public class WingKeepingTests
         t.Agree();
         Assert.AreEqual(WingLies.Afloat, t.knows[0].wings[1].lies);
     }
+
+    [Test]
+    public void WhoeverTheLineBreaksForKeepsTheirOwnWingAndNotTheHosts()
+    {
+        const int host = 0, friend = 1, alone = 0;
+        var k = new WingKeeping();
+        k.Take(0, host, 0f);
+        k.Leaps(host);
+        k.Take(1, friend, 0f);
+        k.Leaps(friend);
+        k.Becomes(friend, alone);
+        Assert.AreEqual(1, k.Of(alone), "the wing one flies with");
+        Assert.AreEqual(WingLies.Aloft, k.wings[1].lies);
+        Assert.AreEqual(WingLies.OnTheRack, k.wings[0].lies, "the host's hangs there again for whoever goes on alone");
+    }
+
+    [Test]
+    public void WhoeverTheLineBreaksForWithEmptyHandsHasNoWing()
+    {
+        var k = new WingKeeping();
+        k.Take(0, 0, 0f);
+        k.Leaps(0);
+        k.Becomes(1, 0);
+        Assert.AreEqual(-1, k.Of(0), "one found the host's wing in one's hands and could never take another");
+        Assert.IsTrue(k.Take(0, 0, 0f));
+    }
+
+    [Test]
+    public void WhoeverIsSavedWhereNothingWillBeStandsWhereWhoKeepsItSays()
+    {
+        FairPlace.Reset();
+        Vector3? OnTheBeam(int who, Vector3 feet) => who == 2 ? There : null;
+        int opened = 0;
+        void Opens() => opened++;
+        FairPlace.Knows(OnTheBeam);
+        FairPlace.Loaded += Opens;
+        Assert.AreEqual(There, FairPlace.Of(2, Vector3.one));
+        Assert.AreEqual(Vector3.one, FairPlace.Of(1, Vector3.one));
+        FairPlace.Opened();
+        FairPlace.Forgets(OnTheBeam);
+        FairPlace.Loaded -= Opens;
+        FairPlace.Opened();
+        Assert.AreEqual(1, opened);
+        Assert.AreEqual(Vector3.one, FairPlace.Of(2, Vector3.one));
+    }
 }

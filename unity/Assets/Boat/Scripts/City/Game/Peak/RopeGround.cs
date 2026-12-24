@@ -10,6 +10,8 @@ public static class RopeGround
 
     public static Vector3 Town(float aside, float high, float back) => Edge + new Vector3(aside, high, back);
 
+    public static Vector3 Inside => Town(0.85f, 0.05f, 1.1f);
+
     public static RopeOne One(int who, Vector3 inTown, float yaw) => new() { who = who, aside = inTown.x - Edge.x, high = inTown.y - Edge.y, back = inTown.z - Edge.z, yaw = yaw };
 
     public static float Soft(float u) => PersonTurns.Soft(u);
