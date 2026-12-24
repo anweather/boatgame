@@ -46,7 +46,7 @@ export class Clouds {
     Object.assign(this, { shaders, light });
     const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'airs'];
     onStep('the shaders');
-    const own = { layer: [Plain, this.sees?.(Layer) ?? Layer], ...(this.opened ? { opened: [Plain, this.opened(Layer)] } : {}), far: [Plain, Far], coming: [Plain, Coming], near: [Plain, Near], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
+    const own = { layer: [Plain, this.sees?.(Layer) ?? Layer], ...(this.opened ? { opened: [Plain, this.opened(Layer)] } : {}), far: [Plain, Far], coming: [Plain, this.softens?.(Coming) ?? Coming], near: [Plain, Near], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
     for (const [name, [vert, frag]] of Object.entries(own)) this.programs[name] = this.linking(name, vert, frag);
     await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n)), ...Object.keys(own).map((n) => this.ready(n))]);
     this.fieldsMade();
@@ -472,7 +472,7 @@ export class Clouds {
       best = f;
       at = [east + (luck(3) - 0.5) * 2 * StormWide, 2200 + 4200 * luck(4), north + (luck(5) - 0.5) * 2 * StormWide, 0];
     }
-    return { flash: FlashTint.map((v) => v * best * 2.2), flashAt: at };
+    return { flash: FlashTint.map((v) => v * best * (this.flashMuch ?? 2.2)), flashAt: at };
   }
 
   shaded(now) {

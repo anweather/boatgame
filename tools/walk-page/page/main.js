@@ -222,13 +222,13 @@ async function rises(here, wanted) {
 }
 
 async function begins(mine) {
-  const { parting, withSail } = await import('./day.js');
+  const { parting, rounding, withSail } = await import('./day.js');
   mine.atOnce = true;
   const { opens } = mine.pieces[0].drawn;
   mine.pieces[0].drawn.opens = () => {
     const heaven = opens();
     Object.assign(heaven, { unseen: true });
-    Object.assign(heaven.clouds, { sees: withSail, opened: parting });
+    Object.assign(heaven.clouds, { sees: withSail, opened: parting, softens: rounding });
     return heaven;
   };
 }
