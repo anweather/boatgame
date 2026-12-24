@@ -21,7 +21,7 @@ public sealed class TourLegs
     {
         this.tour = tour;
         this.c = c;
-        raft = TheRaft.Last(true);
+        raft = MeasuredRaft.Last(true);
         wreckWay = WayOut(IslandPlan.Wreck(1));
         homeWay = WayOut(IslandPlan.Home(1));
     }

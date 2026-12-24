@@ -1,5 +1,5 @@
 // The crew's own raft among the boats, for the measurers.
-public static class TheRaft
+public static class MeasuredRaft
 {
     public static Boat Last(bool stowedToo = false)
     {

@@ -49,7 +49,7 @@ public class Probe : MonoBehaviour
     public void Begin(string name, Vector3 way, Boat on)
     {
         label = name;
-        raft = on != null ? on : TheRaft.Last();
+        raft = on != null ? on : MeasuredRaft.Last();
         fared = new RaftWatched(raft, way);
         view = new ViewClear();
         swimmer = null;

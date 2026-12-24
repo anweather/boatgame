@@ -17,7 +17,7 @@ public abstract class OwnStretch
     {
         this.probe = probe;
         mine = probe.Run;
-        boat = TheRaft.Last(stowedToo);
+        boat = MeasuredRaft.Last(stowedToo);
     }
 
     protected bool Mine => probe.Run == mine;
