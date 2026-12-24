@@ -2741,6 +2741,10 @@ and the sailing word follows once in brackets.
   time with a teammate's counts half as much again, and hauling fast tires you. The rag past a stake wins it for
   that side; a side letting go all at once tumbles the other back; after 90 s the side the rag is nearer wins.
 
+**Handhold**, **palm** and **lowering over** (a body in a cave)
+: A handhold is a line a place lists as something a hand can close on: a ledge's lip, a rung, a root; a friend's held-out
+  hand is a palm. Lowering over is taking an edge at one's feet and letting oneself down to hang from it (`Play/Cave/CaveGrip`, `CaveHands`).
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,

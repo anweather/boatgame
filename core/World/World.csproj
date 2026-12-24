@@ -382,6 +382,14 @@
     <Compile Include="$(Game)Play/SailorSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveSkin.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveBodyNumbers.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveBody.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveGrip.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveHands.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveRope.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveTorch.cs" Link="Game/Cave/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Cave/CaveFelt.cs" Link="Game/Cave/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/CrewChartFeed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ChartSheetPlan.cs" Link="Game/%(Filename)%(Extension)" />

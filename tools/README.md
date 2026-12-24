@@ -14,6 +14,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `sealook/` | the storm sea's look without Unity, and its bench in a browser |
 | `sky-bench/` | the sky's pictures without Unity: the game's own sky shaders compiled to SPIR-V and drawn on a software Vulkan driver, set beside the golden views (#1547) |
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |
+| `cave-page/` | the test ground of a body in a cave, a page of its own on the branch `pages/body`: its rock, what a hand can hold there, and the game's rules of it (`docs/design/studies/a-body-in-a-cave/README.md`) |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |
 | `atlas/` | the world's chart in a browser |
 | `loop/` | the loop prototype, played by the computer and by hand |

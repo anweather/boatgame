@@ -1480,6 +1480,14 @@
     <GameModuleFile Include="$(Game)Play/AboardSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ArmsAndLegs.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/BodyPose.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveBody.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveBodyNumbers.cs"                         Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveFelt.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveGrip.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveHands.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveRope.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveSkin.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/Cave/CaveTorch.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />
