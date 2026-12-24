@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 // The ways of the hanging side of the city above the clouds (docs/design/studies/city-from-ground/quarters/peak/plan.md), each a line of places one's feet pass with half its width and what it is made of: bare rock, planks over the drop, a plank stair, a rope bridge, or the stair hewn through the prow. PeakRock leaves the rock clear along them, PeakHangingWorks lays them, and the maps and tests walk them.
@@ -68,21 +67,31 @@ public static class PeakWays
 
     static readonly float[] LadderOut = { 91.1f, 93.2f, 95.9f, 99f, 102.2f, 105.4f, 108.8f, 112.4f };
 
-    static IEnumerable<PeakWay> Ladders()
+    static List<PeakWay> Ladders()
     {
+        var all = new List<PeakWay>();
         const float low = 24.04f, first = 30f, top = 104.04f, west = 126.4f, east = 142.4f;
-        yield return new(Ladder, PeakFooting.Planks, 1.1f, new(130.6f, low, 92.6f), new(132f, low, LadderOut[0]), new(133.6f, low, LadderOut[0]));
+        all.Add(new(Ladder, PeakFooting.Planks, 1.1f, new(130.6f, low, 92.6f), new(132f, low, LadderOut[0]), new(133.6f, low, LadderOut[0])));
         for (int k = 0; k < LadderOut.Length; k++)
         {
             bool goesEast = k % 2 == 0;
             float from = k == 0 ? 133.4f : goesEast ? west : east, to = goesEast ? east : west, y0 = k == 0 ? low : Mathf.Lerp(first, top, (k - 1) / 7f), y1 = Mathf.Lerp(first, top, k / 7f), over = goesEast ? 1.1f : -1.1f;
-            yield return new(Ladder, PeakFooting.Stair, 0.85f, new(from, y0, LadderOut[k]), new(to, y1, LadderOut[k]));
-            if (k < LadderOut.Length - 1) yield return new(Ladder, PeakFooting.Planks, 0.95f, new(to - over * 0.2f, y1, LadderOut[k]), new(to + over, y1, LadderOut[k]), new(to + over, y1, LadderOut[k + 1]), new(to - over * 0.2f, y1, LadderOut[k + 1]));
-            else yield return new(Ladder, PeakFooting.Planks, 1f, new(to + 0.2f, y1, LadderOut[k]), new(125f, y1, LadderOut[k]), new(125f, y1, 124.4f));
+            all.Add(new(Ladder, PeakFooting.Stair, 0.85f, new(from, y0, LadderOut[k]), new(to, y1, LadderOut[k])));
+            if (k < LadderOut.Length - 1) all.Add(new(Ladder, PeakFooting.Planks, 0.95f, new(to - over * 0.2f, y1, LadderOut[k]), new(to + over, y1, LadderOut[k]), new(to + over, y1, LadderOut[k + 1]), new(to - over * 0.2f, y1, LadderOut[k + 1])));
+            else all.Add(new(Ladder, PeakFooting.Planks, 1f, new(to + 0.2f, y1, LadderOut[k]), new(125f, y1, LadderOut[k]), new(125f, y1, 124.4f)));
         }
+        return all;
     }
 
-    public static readonly PeakWay[] All = Hanging.Concat(Ladders()).ToArray();
+    public static readonly PeakWay[] All = Together();
+
+    static PeakWay[] Together()
+    {
+        var ladder = Ladders();
+        var all = new PeakWay[Hanging.Length + ladder.Count];
+        for (int i = 0; i < all.Length; i++) all[i] = i < Hanging.Length ? Hanging[i] : ladder[i - Hanging.Length];
+        return all;
+    }
 
     public static readonly (float x0, float x1, float z0, float z1, float high)[] Decks =
     {

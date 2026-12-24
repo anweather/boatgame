@@ -154,7 +154,7 @@ public static class PeakRock
             crown = Mathf.Max(crown, top - 3.2f * Mathf.Max(0f, past - (s.name == PeakCrown.Sill ? 2f : 0f)));
         }
         crown = Mathf.Max(crown, -48f) + 5f * Noise(p.x / 13f, p.z / 13f, 0f, 131) + 2f * Block(p.x, p.z, 6f, 6f, 0.2f, 132);
-        if (at.y < 178f && Mathf.Abs(at.x - 250f) < 30f) crown = Mathf.Max(crown, 101.4f - 0.9f * Mathf.Max(0f, Mathf.Abs(at.x - 256f) - 24f));
+        if (at.y < 178f) crown = Mathf.Max(crown, 101.4f - 2.1f * Mathf.Max(0f, Mathf.Abs(at.x - 256f) - 19f + 5f * Noise(p.z / 9f, p.y / 14f, 2f, 133) + 2.5f * Block(p.z, p.y, 5f, 7f, 0.15f, 134)));
         return Mathf.Min(rock, (crown - p.y) * 0.32f);
     }
 

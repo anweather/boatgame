@@ -49,7 +49,7 @@ An address ending in `#the-way-up#hanging`, `#bench`, `#lip`, `#ladder`, `#crown
 
 - How fast it runs on a real card, and how soon it opens there, is not measured here: this machine has no graphics card.
 - When the great clouds take over from the light ones the sky changes in one step, some time after one has begun to walk.
-- The crown's pinnacles are a yellower, smoother stone than the wall under them.
+- The crown's pinnacles are still a smoother stone than the wall under them.
 - Night over the whole town cost twice the day on the owner's card; the light cloud is marched more thinly at night, but whether that was it is not measured.
 - People are drawn only in the piece one is in.
 - On the wing the sea lies deeper than the way up says; the cloud hides the change.
