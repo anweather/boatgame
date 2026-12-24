@@ -1390,6 +1390,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
         }
         t += ds;
     }
+    [branch] if (_Night.x > 0.001 && transmit < 0.999) light = RainByNight(light / (1.0 - transmit), d, sun, air) * (1.0 - transmit);
     return float4(light, transmit);
 }
 
