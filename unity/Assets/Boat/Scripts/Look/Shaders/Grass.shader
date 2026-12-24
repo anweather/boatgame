@@ -194,8 +194,9 @@ Shader "Boat/Grass"
                     float2x2 fromCell = float2x2(across.x, -across.y, across.y, across.x) / scale;
                     float2 root = mul(fromCell, id - 2.0 * salt + 0.5 + jitter * 0.55);
                     float2 rootHere = root + _GrownLook.zw;
-                    float3 verge = PathVergeAt(rootHere, PathAt(rootHere, _PathNearRect));
-                    grow *= verge.z;
+                    PathHere rootPath = PathAt(rootHere, _PathNearRect);
+                    float3 verge = PathVergeAt(rootHere, rootPath);
+                    grow *= max(verge.z, PathGrownOver(rootPath, rootHere) * 0.8);
                     tuft *= GrassVergeTuft(verge);
                     thin *= lerp(0.6, 1.0, saturate(verge.x / 0.8));
                 }
