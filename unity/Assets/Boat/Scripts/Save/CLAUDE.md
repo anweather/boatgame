@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 45), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 46: `waited`, the boats scratched into the wall of the ring with one gap, brief 440), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the

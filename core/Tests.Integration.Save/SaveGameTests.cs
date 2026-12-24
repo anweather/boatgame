@@ -86,6 +86,7 @@ public class SaveGameTests
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
     const string ShoresTold = "shores 1\ntold 1 3 9 0 0 4000 100 4 1 0 downs smoke from farm chimneys\nthing 4 1 3 9 2000 50 12 \n";
+    const string BoatsScratched = "waited1;0,9,1,1,2,3,5,1.25,0.8,12.5";
     const string HerStory = "1;GREYLAG;bells,knot;0;0;";
     const string AsksSaid = "asks 3\nday 2\nplace 1 311 0 0\npurse 'ann 21\njobs 1 2 0\n";
     const double GotAt = 1234.5;
@@ -226,6 +227,7 @@ public class SaveGameTests
         if (version >= 43) n.Add("ruin", TheRuin);
         if (version >= 44) n.Add("shores", ShoresTold);
         if (version >= 45) n.Add("raftSand", LiesUp);
+        if (version >= 46) n.Add("waited", BoatsScratched);
         return Text(n);
     }
 
@@ -385,6 +387,7 @@ public class SaveGameTests
         if (version >= 43) e.ruin = TheRuin;
         if (version >= 44) e.shores = ShoresTold;
         if (version >= 45) e.raftSand = e.ownRafts[0].sand = LiesUp;
+        if (version >= 46) e.waited = BoatsScratched;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -473,7 +476,7 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|ruin)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|ruin|waited)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
         Assert.AreEqual(plain, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }

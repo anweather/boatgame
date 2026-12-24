@@ -634,15 +634,33 @@ Shader "Boat/Sea"
                 sky = StormInWater(sky, stormMet, stormLit, storm);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 #if defined(SEA_WALLS)
-                float2 wallsPlace;
-                float between = SeaBetweenWalls(p.xz, wallsPlace);
-                [branch] if (between > 0.0)
+                [branch] if (SeaRound())
                 {
-                    half3 skyThere = SampleSH(half3(0, 1, 0)) * sqrt(shade);
-                    half4 wall = SeaWallSeen(p.xz, wallsPlace, normalize(lerp(reflect(-v, normalize(input.normalWS)), mirrored, 0.6)), light.direction, light.color * cloud, skyThere);
-                    sky = lerp(sky, wall.rgb, wall.a * between);
-                    color = SeaWallsWater(color, between, depth, skyThere, light.color * cloud, light.shadowAttenuation);
-                    mirrorShare = lerp(mirrorShare, mirrorSeen, between);
+                    float within = SeaInRing(p.xz);
+                    [branch] if (within > 0.0)
+                    {
+                        half3 skyThere = SampleSH(half3(0, 1, 0)) * sqrt(shade);
+                        float3 glass = reflect(-v, normalize(float3(input.normalWS.x * 0.08 + (n.x - input.normalWS.x) * 0.2, 1.0, input.normalWS.z * 0.08 + (n.z - input.normalWS.z) * 0.2)));
+                        glass.y = max(glass.y, 0.004);
+                        half4 rim = SeaRingSeen(p.xz, glass, light.direction, light.color * cloud, skyThere);
+                        half3 open = GlossyEnvironmentReflection(normalize(glass), p, 0.05, 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
+                        sky = lerp(sky, lerp(open, rim.rgb, rim.a), within);
+                        color = SeaWallsWater(color, within, depth, skyThere, light.color * cloud, light.shadowAttenuation);
+                        mirrorShare = lerp(mirrorShare, 0.02 + 0.98 * pow(1.0 - saturate(dot(v, float3(0.0, 1.0, 0.0))), 5.0), within);
+                    }
+                }
+                else
+                {
+                    float2 wallsPlace;
+                    float between = SeaBetweenWalls(p.xz, wallsPlace);
+                    [branch] if (between > 0.0)
+                    {
+                        half3 skyThere = SampleSH(half3(0, 1, 0)) * sqrt(shade);
+                        half4 wall = SeaWallSeen(p.xz, wallsPlace, normalize(lerp(reflect(-v, normalize(input.normalWS)), mirrored, 0.6)), light.direction, light.color * cloud, skyThere);
+                        sky = lerp(sky, wall.rgb, wall.a * between);
+                        color = SeaWallsWater(color, between, depth, skyThere, light.color * cloud, light.shadowAttenuation);
+                        mirrorShare = lerp(mirrorShare, mirrorSeen, between);
+                    }
                 }
                 #endif
                 color = lerp(color, sky, mirrorShare);

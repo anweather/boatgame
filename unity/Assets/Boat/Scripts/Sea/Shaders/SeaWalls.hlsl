@@ -13,6 +13,7 @@ float4 _SeaWallsHigh;
 float4 _SeaWallsRock;
 float4 _SeaWallsLine[SEA_WALLS_MOST];
 
+static const float RingCrestFalls = 0.68, RingGreen = 0.45, RingFoot = 0.62;
 static const float WallsStraight = 0.55, WallsStraightFrom = 4.0, WallsStraightBy = 95.0, WallsLean = 0.13, WallsBand = 13.0, WallsFine = 3.1;
 
 float2 WallsPlace(float2 world)
@@ -93,6 +94,43 @@ half4 SeaWallSeen(float2 world, float2 place, float3 mirrored, float3 sunWay, ha
     half3 stone = lerp(dot(_SeaWallsRock.rgb, 0.3333).xxx, _SeaWallsRock.rgb, 0.7);
     half3 rock = stone * (0.6 + 0.55 * tone) * dark, open = lerp(0.62, 1.15, saturate(q.y / _SeaWallsHigh.y));
     return half4(rock * (skyLight * open + sun * lit * max(0.25, saturate(-toSun.x * side) * 0.9) + sun * _SeaWallsRock.rgb * 0.1), 1.0);
+}
+
+bool SeaRound() { return _SeaWallsBy.z < 0.0; }
+
+float RingRim(float2 way)
+{
+    float k = frac(atan2(way.x, way.y) * 0.15915494 + 1.0) * SEA_WALLS_MOST * 4;
+    int i = (int)k, j = (i + 1) % (SEA_WALLS_MOST * 4);
+    return lerp(_SeaWallsLine[i / 4][i % 4], _SeaWallsLine[j / 4][j % 4], k - i);
+}
+
+float SeaInRing(float2 world)
+{
+    return smoothstep(_SeaWallsBy.x + 6.0, _SeaWallsBy.x - 14.0, length(world - _SeaWallsAt.xy)) * (1.0 - _SeaWallsHigh.w);
+}
+
+half4 SeaRingSeen(float2 world, float3 mirrored, float3 sunWay, half3 sun, half3 skyLight)
+{
+    float2 from = world - _SeaWallsAt.xy, way = normalize(mirrored.xz + 1e-5);
+    float rise = max(mirrored.y, 1e-3) / max(length(mirrored.xz), 1e-3), along = dot(from, way), off = dot(from, from) - along * along;
+    float r = _SeaWallsBy.x, y = 0.0, rim = 1.0;
+    float2 q = from;
+    for (int i = 0; i < 5; i++)
+    {
+        q = from + way * (sqrt(max(r * r - off, 0.0)) - along);
+        y = rise * length(q - from);
+        rim = RingRim(normalize(q));
+        float up = saturate(y / rim), crest = _SeaWallsBy.y - RingCrestFalls * rim;
+        float foot = lerp(_SeaWallsBy.x, crest, RingFoot);
+        r = up < RingGreen ? lerp(_SeaWallsBy.x + 24.0, foot, up / RingGreen) : lerp(foot, crest, (up - RingGreen) / (1.0 - RingGreen));
+    }
+    float2 inward = -normalize(q);
+    float level = y + _SeaWallsHigh.x * q.x, lit = saturate(dot(sunWay, normalize(float3(inward.x, 0.75, inward.y))));
+    float tone = 0.62 * WallsHash(floor(level / WallsBand), 3.0) + 0.38 * WallsHash(floor(level / WallsFine), 7.0);
+    half3 stone = _SeaWallsRock.rgb * (0.55 + 0.6 * tone), green = half3(0.055, 0.085, 0.024) * (0.7 + 0.5 * tone);
+    half3 slope = lerp(green, stone, smoothstep(RingGreen - 0.12, RingGreen + 0.08, y / rim + 0.16 * (tone - 0.5)));
+    return half4(slope * (skyLight * 0.9 + sun * lit), smoothstep(1.02, 0.98, y / rim));
 }
 
 half3 SeaWallsWater(half3 open, float between, float depth, half3 skyLight, half3 sun, float shadow)

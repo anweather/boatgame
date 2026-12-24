@@ -1,0 +1,12 @@
+{
+  "at": [-41000, -30000],
+  "seeds": { "a": { "seed": 440, "from": 280 }, "b": { "seed": 77, "from": 40 } },
+  "lights": {
+    "day": { "hour": 10.5, "weather": "humidity=0.55,wind=2" },
+    "evening": { "hour": 16.7, "weather": "humidity=0.55,wind=1.5" },
+    "storm": { "hour": 14.5, "weather": "humidity=0.92,overcast=0.85,mid=0.6,wind=4.6" }
+  },
+  "inside": { "day": "humidity=0.55,wind=0.35", "evening": "humidity=0.55,wind=0.3", "storm": "humidity=0.92,overcast=0.85,mid=0.6,wind=0.6" },
+  "within": ["half", "in", "landing", "wall", "marks", "spot", "back", "claws"],
+  "eyes": ["8", "3", "1", "mouth", "half", "in", "landing", "wall", "marks", "spot", "back", "claws"]
+}

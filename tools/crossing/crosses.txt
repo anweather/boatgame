@@ -512,6 +512,16 @@ MadeIslands/CutIsles/CutWind.cs
 MadeIslands/CutIsles/IChasm.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/RingIsles/RingFalls.cs
+MadeIslands/RingIsles/RingHeard.cs
+MadeIslands/RingIsles/RingIsle.cs
+MadeIslands/RingIsles/RingIsleRock.cs
+MadeIslands/RingIsles/RingPlaces.cs
+MadeIslands/RingIsles/RingShelter.cs
+MadeIslands/RingIsles/RingSwell.cs
+MadeIslands/RingIsles/RingSwitch.cs
+MadeIslands/RingIsles/RingWallsPacked.cs
+MadeIslands/RingIsles/RingWind.cs
 MadeIslands/WildWoods.cs
 Materials/IslandPlantPalette.cs
 Materials/IslandPlantPaletteHome.cs
@@ -795,6 +805,7 @@ World/Throwing.cs
 World/TownHeard.cs
 World/Uneven.cs
 World/VoiceRoom.cs
+World/WaitedKept.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
 World/WindTurned.cs

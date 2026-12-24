@@ -82,6 +82,7 @@
     <GameModuleFile Include="$(Game)World/PlacesTold.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/WaitedKept.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RuinKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SameWorld.cs"                                   Module="world" />
@@ -1308,6 +1309,25 @@
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NewHomeLaid.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Outlook.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingFalls.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingHeard.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingIsle.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingIsleRock.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingPlaces.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingShelter.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingSwell.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingSwitch.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingWallsPacked.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/RingWind.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/WaitedMark.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIsles/WaitedWall.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingCliffs.cs"                                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingFar.cs"                                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingIslesHanded.cs"                                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RingWinds.cs"                                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/SolidCliffs.cs"                                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/SolidFar.cs"                                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutCliffs.cs"                                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutFar.cs"                                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/IChasm.cs"                      Module="islandmaker" />

@@ -2030,6 +2030,12 @@ and the sailing word follows once in brackets.
   street of water a ship can sail when the wind blows along it (`CutWind`). High up a stone as big as a house, the **wedged stone**, hangs between its walls; a
   ravine leads to it from the beach half way. Two a world. Not the **gorge**, which a stream wore and one walks through.
 
+**Ring with one gap**, **the gap**, **claw** and **waited wall**
+: A kind of island (brief 440, `RingIsle`, `-ring-isles`, off): the rim of a drowned crater round a still lagoon, high and toothed toward the storms and low on
+  the far side, with one bent way in, **the gap**. In a gale gusts fall down the high inner wall and run over the lagoon as dark **claws** (`RingWind`; sailors'
+  williwaws). By the landing, under an overhang, is the **waited wall** (`WaitedWall`): each crew that waited out a storm there has scratched its boat into it.
+  One a world. Not an **atoll**, which is coral and low.
+
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
   560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on

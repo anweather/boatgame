@@ -27,6 +27,15 @@ MadeIslands/CutIslesHanded.cs hands that rock on and works its islands out on ev
 MadeIslands/CutWinds.cs asks the islands as they are handed on; the wind itself (CutWind) crosses
 MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
 MadeIslands/PlaceRocks.cs hands that rock on
+MadeIslands/RingCliffs.cs paints and lists that rock for the chunks SolidCliffs cuts on every worker at once
+MadeIslands/RingFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
+MadeIslands/RingIslesHanded.cs hands that rock on and is asked by the workers that raise the islands
+MadeIslands/RingWinds.cs asks the islands as they are handed on; the wind itself (RingWind) is plain
+MadeIslands/RingIsles/RingLand.cs makes the island maker's own shape, whose shore (IslandShore) does not cross yet
+MadeIslands/RingIsles/WaitedMark.cs writes and reads its one line for the save by .NET's own numbers and words, which do not cross
+MadeIslands/RingIsles/WaitedWall.cs asks WaitedMark for that line, and reads its lists by Linq
+MadeIslands/SolidCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread
+MadeIslands/SolidFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
 MadeIslands/SolidPiece.cs cuts an island's rock in pieces for the graphics card's own packing, which a page does by its own maker (tools/walk-page/Maker)
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
