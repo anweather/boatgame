@@ -13,6 +13,8 @@ public sealed partial class FloraStand
         FloraKind.BirdsNestFern, FloraKind.Ginger, FloraKind.Heliconia, FloraKind.BeachHibiscus, FloraKind.DwarfOhia, FloraKind.Amau, FloraKind.Lichen,
     };
 
+    public static float FootLight(FloraKind k) => ShoreShapes.Covers(k) ? PlantStand.OpenSkyFoot : IslandPlantStand.FootLight;
+
     public static bool IsTree(FloraKind k) => ShoreFlora.IsTree(k) || GardenShapes.IsTree(k) || ZoneShapes.IsTree(k);
 
     public static int ShapesOf(FloraKind k) => ZoneShapes.Covers(k) ? ZoneShapes.ShapesOf(k) : GardenShapes.Grows(k) ? GardenShapes.ShapesOf(k) : ShoreShapes.ShapesOf(k);

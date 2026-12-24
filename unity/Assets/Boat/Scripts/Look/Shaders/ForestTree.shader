@@ -135,7 +135,7 @@ Shader "Boat/Forest Tree"
                 float windy = _LeafFlash.x;
                 float flick = sin(_LeafFlash.y * 1.7 + input.sway.z * 5.0 + 9.0 * input.sway.y + root.x * 0.37 + root.z * 0.21);
                 o.flash = _Undersides * windy * saturate((flick - 1.0 + 0.9 * windy) * 3.0) * step(0.001, input.sway.y);
-                o.under = saturate(input.positionOS.y / 18.0);
+                o.under = saturate((TreePoint(input.positionOS.xyz, id).y - root.y) / 18.0);
                 o.band = StandInBand(_Trees[id]);
                 bool leafy = LeafLit() && _LeafLets.x > 0.0 && input.sway.y > 0.0;
                 o.leaf = leafy ? float3(1.0, LeafCrownAt(o.positionWS, id), LeafOwnShade(_LeafLets.w, LeafWide(id))) : float3(0.0, 1.0, 0.0);
