@@ -47,6 +47,18 @@ public class KnownShoresTests
     }
 
     [Test]
+    public void ACanoeAFriendTowsComesAlongThoughTheHostSeesNothingOfIt()
+    {
+        var m = new ThingMet { thing = 3, stage = ThingMet.Used, at = new Vector2(100f, 200f), boat = "Raft" };
+        Assert.IsFalse(KnownShores.TowedOutOfSight(m, new Vector2(110f, 210f)), "on its line, where who sees it lays it");
+        Assert.IsTrue(KnownShores.TowedOutOfSight(m, new Vector2(3000f, 200f)), "left at the place where the host last saw it");
+        m.boat = "";
+        Assert.IsFalse(KnownShores.TowedOutOfSight(m, new Vector2(3000f, 200f)), "let go it lies where it was let go");
+        (m.boat, m.stage) = ("Raft", ThingMet.Done);
+        Assert.IsFalse(KnownShores.TowedOutOfSight(m, new Vector2(3000f, 200f)), "brought home it stays there");
+    }
+
+    [Test]
     public void AThingOnlyComesOn()
     {
         var b = Book();

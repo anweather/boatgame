@@ -107,18 +107,20 @@ and its test go, or keep only their `underfoot`; in `LooksCompiled` `Underfoot` 
 
 ### Joined (chore/the-round-after-settled, with the beach's sand, `docs/research/beach-cost/`)
 
-- **Forms: 550** for a line of `Air.hlsl`, as reckoned. `FallRock` and `CutLeaf` are written the same way. `GROUND_UNDERFOOT` stays a word (low detail has it off), and a build leaves out blown sand without it.
+- **Forms: 562** for a line of `Air.hlsl` (550 when first joined; the round's `_ROCK_PLAIN` in `BrokenCliff` brought the other 12). `FallRock` and `CutLeaf` are written the same way. `RunningSand.EverDrawn` is gone:
+  the land takes what lies near the eye a piece at a time (`LAND_UNDERFOOT`), so sand runs with it and without it.
 - **Sums a dot of the ground** (`tools/ashore-bench`, home's `beach-down` and `beach-walk`, the trodden ground and the new sand on):
 
 | | the round before | joined |
 |---|---|---|
-| looking down, ground underfoot on | 9,671 | **3,632** |
-| looking down, low detail's ground | 8,826 | 3,509 |
-| walking, ground underfoot on | 9,911 | **4,378** |
-| walking, low detail's ground | 9,057 | 3,949 |
-| at one's feet on a home path, ground underfoot on | 8,416 | 7,117 |
+| looking down, what lies near the eye on | 9,682 | **3,644** |
+| looking down, without it | 8,837 | 3,521 |
+| walking, with it | 10,126 | **4,482** |
+| walking, without it | 9,068 | 3,961 |
+| at one's feet on a home path, with it | 8,465 | 7,169 |
 
-- **Pictures: no dot more than 1 of 255 off** in 27 of the ground (home's shore, woods, paths and dock, the jungle, the mangrove, the first cay; 19 with the ground underfoot, 8 without) and 4 of the sea bench's beach, one with blown sand. After rain, 4 of home and 4 of the jungle: the same.
+- **Pictures: no dot more than 1 of 255 off** in 25 of the ground (home's beach, wood and path, the jungle, the mangrove, the dry reef, the first cay; 18 with what lies near the eye, 4 of them after rain, and 7 without)
+  and the sea bench's wet beach. Before the round's last things on the ground came in, 39 of the ground and 4 of the beach, one with blown sand: the same.
 - **Not timed on any card,** and no Unity has built it.
 - **Not carried over:** the cut leaves and home's fall rock do not take the giant bird's shadow; they did not on the round either.
 

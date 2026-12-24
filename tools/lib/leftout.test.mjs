@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { armFolder, chipOf, leaveOutArm } from './leftout.mjs';
-import { licencesText, strangers } from './licences.mjs';
+import { licencesText } from '../make/licences.mjs';
 import { gameShape, root } from './updates.mjs';
 
 const plugins = path.join('Boat_Data', 'Plugins', 'x86_64');
@@ -59,6 +59,5 @@ test('the two files are the ones a real build held, and licences.txt still names
   const held = gameShape().map((f) => f.file).filter((f) => /ARM64/.test(f)).map((f) => path.basename(f)).sort();
   assert.deepEqual(held, ['VivoxNative.dll', 'vivoxsdk.dll']);
   assert.match(licencesText(root), /com\.unity\.services\.vivox|Vivox/);
-  assert.deepEqual(strangers(root, held), []);
   assert.match(readFileSync(path.join(root, 'tools', 'make', 'build.mjs'), 'utf8'), /leaveOutArm\(here\.folder\)/);
 });

@@ -350,6 +350,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PathMarks.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PictureEnds.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PiecesBySquare.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBanks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBeaches.cs"                             Module="landplan" />
@@ -395,6 +396,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
@@ -1543,6 +1545,7 @@
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                        Module="save" />
+    <GameModuleFile Include="$(Game)Save/HeldFile.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveFormat.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveStore.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/KeepingTime.cs"                                  Module="save" />
@@ -1556,6 +1559,7 @@
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/StartNotice.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/UpdateLine.cs"                                   Module="save" />
+    <GameModuleFile Include="$(Game)Save/WorldToSave.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Air/Air.cs"                                           Module="air" />
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/FarHaze.cs"                                       Module="air" />
@@ -1592,12 +1596,14 @@
     <GameModuleFile Include="$(Game)Sky/CloudPour.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudWilds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsBeforeLand.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/DarkNights.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FlashSeen.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                           Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogAloft.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogDrifts.cs"                                     Module="sky" />
@@ -1629,6 +1635,7 @@
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SkyInPicture.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyParts.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SlowPictures.cs"                                  Module="sky" />
@@ -2430,10 +2437,12 @@
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
+    <GameModuleFile Include="$(Game)Net/TextPacked.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                    Module="menu" />
+    <GameModuleFile Include="$(Game)Menu/ShadeChoice.cs"                                  Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"            Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                 Module="measure" />

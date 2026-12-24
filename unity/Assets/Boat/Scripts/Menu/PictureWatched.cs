@@ -11,7 +11,7 @@ public sealed class PictureWatched : MonoBehaviour
     readonly PictureGrows grows = new();
     PauseMenu menu;
     Quaternion looked = Quaternion.identity;
-    bool growing;
+    bool growing, stood;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -34,14 +34,18 @@ public sealed class PictureWatched : MonoBehaviour
         if (growing) Draw(PictureRungs.Last, "this machine has not chosen yet, and it begins small");
     }
 
-    bool Loading
+    static bool Stand => Islands.Instance != null && Islands.Instance.Ready;
+
+    bool Arriving
     {
         get
         {
             if (menu == null) menu = FindFirstObjectByType<PauseMenu>();
-            return menu == null || menu.LoadingSave || PauseMenu.Arriving != null || Islands.Instance == null || !Islands.Instance.Ready;
+            return menu == null || menu.LoadingSave || PauseMenu.Arriving != null;
         }
     }
+
+    bool Loading => Arriving || !Stand;
 
     void Update()
     {
@@ -76,7 +80,8 @@ public sealed class PictureWatched : MonoBehaviour
             Settings.PictureRung = Settings.NoRungKept;
             return;
         }
-        if (GameClock.FramesFixed || !Application.isFocused || PauseMenu.Open || Loading)
+        stood = stood || Stand;
+        if (GameClock.FramesFixed || !Application.isFocused || PauseMenu.Open || Arriving || !stood)
         {
             grows.Again();
             return;

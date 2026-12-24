@@ -2379,13 +2379,13 @@ aO.push(($5=new _12(),($5.sound=aS),($5.spot=fZ),($5.k=((($6=ga)==null?null:$6.k
 return;
 }
 };
-($10=_4k(fk,fl),(fu=$10[0]),(ew=$10[1]));
-let fz=$any(fk.rooms,((be)=>{{return be.Holds(fl);
+($10=_4u(fM,fN),(fW=$10[0]),(eY=$10[1]));
+let gb=$any(fM.rooms,((bB)=>{{return bB.Holds(fN);
 }
 }));
-let aN=[];
-{let aD=0;
-for(;(aD<ft.sounds.length);(aD=(aD + 1|0))){let an=$at(ft.sounds,aD);
+let aO=[];
+{let aS=0;
+for(;(aS<fV.sounds.length);(aS=(aS + 1|0))){let an=$at(fV.sounds,aS);
 if((an.walks !=null)){continue;
 }let ge=fV.clips.get(an.clip);
 if(!Number.isNaN(an.when)){let bS;let gf=(($11=u.evening,($11 !=null&&((bS=$11),true)))?(bS - an.when):(-Infinity));
@@ -2407,7 +2407,7 @@ for(let au of _5b(fV,aS,fZ,(u.clock - gh),(u.clock + 0.25),u,gg)){{if(((au.start
 }
 }
 }
-return $list($part($then($order(aN,((bD)=>{{return bD.loud;
+return $list($part($then($order(aO,((ca)=>{{return ca.loud;
 }
 }),-1),((ca)=>{{return ca.Key;
 }
@@ -2848,27 +2848,27 @@ return an;
 function _77(ao,bv,ap,cy){let $1,$2,$3,$4,$5;{return(($f(ao - bv)>=$f($f(ap + cy)- 9.999999747378752E-06))?($1=new _1e(),($1.s=1),($1.gap=($2=$f($f($f(ao - bv)- ap)- cy),((0>$2)?0:$2))),$1):(($f(ao + bv)<=$f($f(ap - cy)+ 9.999999747378752E-06))?($3=new _1e(),($3.s=(-1)),($3.gap=($4=$f($f($f(ap - cy)- ao)- bv),((0>$4)?0:$4))),$3):($5=new _1e(),($5.gap=$f($f(ao - ap)/ cy)),$5)));
 }
 }
-let _6y=[0,0.6000000238418579,(-0.6000000238418579),1.149999976158142,(-1.149999976158142),1.600000023841858,(-1.600000023841858)];
-let _6z=new _b();
+let _78=[0,0.6000000238418579,(-0.6000000238418579),1.149999976158142,(-1.149999976158142),1.600000023841858,(-1.600000023841858)];
+let _79=new _b();
 let $1;let Murmur_smallWords=($1=new $Set(),$1.joins("a"),$1.joins("an"),$1.joins("the"),$1.joins("of"),$1.joins("by"),$1.joins("in"),$1.joins("on"),$1.joins("to"),$1.joins("is"),$1.joins("it"),$1.joins("at"),$1.joins("as"),$1.joins("and"),$1.joins("or"),$1.joins("if"),$1.joins("for"),$1.joins("you"),$1.joins("we"),$1.joins("he"),$1.joins("she"),$1.joins("they"),$1.joins("that"),$1.joins("than"),$1.joins("then"),$1.joins("be"),$1.joins("are"),$1.joins("was"),$1.joins("with"),$1.joins("from"),$1.joins("your"),$1.joins("our"),$1.joins("its"),$1.joins("do"),$1.joins("so"),$1);
-let _70=[5.199999809265137,8.399999618530273,11.800000190734863,2.3499999046325684,4.300000190734863,3.700000047683716];
-let _71=[0.09000000357627869,0.10000000149011612,0.11999999731779099,0.054999999701976776,0.07999999821186066,0.10999999940395355];
-let _72=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
-let _73=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
-let _74=[(-0.7),(-0.35),0,0.35,0.7];
-let _75=[(-0.3),0,0.3];
-let _76=[1,1.2000000476837158,1.4500000476837158,1.75];
-let _77=[10.5,13,17];
-let _78=[5,6.5,8,9.5,11,13,15,17.5,20];
-let _79=new _12().$new(0.10000000149011612,0.12999999523162842);
-let _7a=new _12().$new(0.12999999523162842,0.17000000178813934);
-let _7b=[1,0.8500000238418579,0.699999988079071];
-export const Murmur$={Salt:5303,Syllables:_1s,Beats:_1n,Seconds:_1p};
-export const TownHearing$={Most:12,Salted:97,Luck:_4v,ShareAt:_50,Along:_4i,Fall:_4q,Cutoff:_4n,CapOver:_4k,OffLine:_4x,WindAt:_53,Strokes:_51,Heard:_4u};
-export const WindByShape$={Lee:45,At:_6g};
-export const TownShape_Room$={make:(...a)=>new _t().$new(...a),fresh:()=>new _t()};
-export const SittingAsks$={fresh:()=>new _n()};
-export const SitTogether$={make:(...a)=>new _m().$new(...a),fresh:()=>new _m()};
+let _7a=[5.199999809265137,8.399999618530273,11.800000190734863,2.3499999046325684,4.300000190734863,3.700000047683716];
+let _7b=[0.09000000357627869,0.10000000149011612,0.11999999731779099,0.054999999701976776,0.07999999821186066,0.10999999940395355];
+let _7c=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+let _7d=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+let _7e=[(-0.7),(-0.35),0,0.35,0.7];
+let _7f=[(-0.3),0,0.3];
+let _7g=[1,1.2000000476837158,1.4500000476837158,1.75];
+let _7h=[10.5,13,17];
+let _7i=[5,6.5,8,9.5,11,13,15,17.5,20];
+let _7j=new _15().$new(0.10000000149011612,0.12999999523162842);
+let _7k=new _15().$new(0.12999999523162842,0.17000000178813934);
+let _7l=[1,0.8500000238418579,0.699999988079071];
+export const Murmur$={Salt:5303,Syllables:_22,Beats:_1x,Seconds:_1z};
+export const TownHearing$={Most:12,Salted:97,Luck:_55,ShareAt:_5a,Along:_4s,Fall:_50,Cutoff:_4x,CapOver:_4u,OffLine:_57,WindAt:_5d,Strokes:_5b,Heard:_54};
+export const WindByShape$={Lee:45,At:_6q};
+export const TownShape_Room$={make:(...a)=>new _w().$new(...a),fresh:()=>new _w()};
+export const SittingAsks$={fresh:()=>new _q()};
+export const SitTogether$={make:(...a)=>new _p().$new(...a),fresh:()=>new _p()};
 export const PassingTime$={FastestByDefault:30,fresh:()=>new _i()};
 export const SitAsked$={fresh:()=>new _n()};
 export const SitWords$={SitsDown:" is sitting down to let time pass. Sit too?",GotUp:" got up.",LookedUp:" looked up: somebody or something is there.",StillUp:"Still up: ",WasAsked:" (asked)",Nobody:"Your friend",Code:_4l,Roused:_4m,Asks:_4k,Told:_4n};

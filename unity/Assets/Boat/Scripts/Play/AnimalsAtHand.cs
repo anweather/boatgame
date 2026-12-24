@@ -1,9 +1,12 @@
 using UnityEngine;
 
-// An empty hand and an animal (#246, D7: no new button): the aim ring finds a crab, the goat with a rope's end round its neck or a goose's nest within reach, the hand closing on it does what that hand would do, and opening it lets go. Only the taking and the letting go are told to the crew; all else follows from them on every machine.
+// An empty hand and an animal (#246, D7: no new button): the aim ring finds a crab, the goat with a rope's end round its neck or a goose's nest within reach, the hand closing on it does what that hand would do, and opening it lets go. Only the taking and the letting go are told to the crew, the taking again every few seconds for whoever comes ashore or joins later; all else follows from them on every machine.
 public class AnimalsAtHand : MonoBehaviour
 {
+    public const float TellsAgainEvery = 4f;
+
     AshoreTold holding;
+    float nextTell;
     bool holds, pointed, wasClosed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -24,6 +27,7 @@ public class AnimalsAtHand : MonoBehaviour
         if (holds)
         {
             if (!me.HandHeld || !animals.Near(holding.island)) LetGo(me, animals);
+            else if (Shared.Together && GameClock.Reached(nextTell)) TellAgain();
         }
         else if (me.HandsEmpty && !me.Aboard && me.LooseAt == null && animals.Touching(out var would, out var at))
         {
@@ -34,9 +38,16 @@ public class AnimalsAtHand : MonoBehaviour
                 Tell(would);
                 holding = would;
                 holds = would.deed != AshoreDeed.Nipped;
+                nextTell = GameClock.Next(TellsAgainEvery);
             }
         }
         wasClosed = closed;
+    }
+
+    void TellAgain()
+    {
+        nextTell = GameClock.Next(TellsAgainEvery);
+        Tell(holding);
     }
 
     void LetGo(Sailor me, AshoreAnimals animals)

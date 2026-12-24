@@ -56,5 +56,19 @@ public class NightSingersTests
     }
 
     [Test]
+    public void OneOfThePlaceLeftBehindIsLetGoOnceItIsSilentThoughTheNextPlaceKnowsNothingOfIt()
+    {
+        const string left = "cricket 0 -2 16";
+        var next = new Dictionary<string, float>();
+        Assert.IsTrue(NightSingers.Gone(left, next, 0f));
+        Assert.IsFalse(NightSingers.Gone(left, next, 0.01f), "still fading");
+        next[left] = 0f;
+        Assert.IsTrue(NightSingers.Gone(left, next, 0f));
+        next[left] = 0.05f;
+        Assert.IsFalse(NightSingers.Gone(left, next, 0f), "only beginning to sing");
+        Assert.IsFalse(NightSingers.Gone("quern", next, 0f));
+    }
+
+    [Test]
     public void ItIsHigherInAWarmEveningThanBeforeDawn() => Assert.Greater(NightSingers.Hz(7, 3, NightSingers.Warmth(19f)), NightSingers.Hz(7, 3, NightSingers.Warmth(4f)) + 200f);
 }

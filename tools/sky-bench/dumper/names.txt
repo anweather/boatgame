@@ -120,6 +120,7 @@ texture _CloudRegion2 2d
 texture _CloudShape 3d
 texture _CloudTraced 2d
 texture _CloudWander 2d
+texture _CloudWilds 2d
 texture _CloudWarp 2d
 texture _CloudsTex 2d
 texture _PeakCapGround 2d

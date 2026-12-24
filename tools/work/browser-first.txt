@@ -11,7 +11,7 @@ citykindfaces 100.0
 crossing 79.0
 far 74.1
 games 83.2
-goals 49.7
+goals 49.6
 ice 79.7
 islandmaker 63.1
 kit 85.1
@@ -25,7 +25,7 @@ materials 74.9
 measure 42.5
 menu 36.7
 meteor 62.3
-net 55.3
+net 52.0
 patches 27.5
 paths 100.0
 people 55.9

@@ -24,14 +24,14 @@ Times marked * are from the project's own notes; the rest are guesses.
 
 - **The notes** come from `docs/play/next-release.md` now. The tool held 0.0.13's text in its code and would have published that again. It refuses notes of another number.
 - **An old raft** comes along, and the old save is kept (`OldRaftTests`).
-- **Private things.** The notes hold none (a test). 0.0.13's published build holds the folder `C:\Users\Andrew\Development\boatgame` in its code file, and nothing else of the user's was found in it (names, mail addresses and user paths searched). The PC scans the new build the same way in step 5. No keys were found in the game's files.
-- **Licences.** `licences.txt` is written beside `Boat.exe` by `build.mjs`, and `release.mjs` refuses a build that holds something it does not name (`tools/licences/`). Each was read at its source on 24 December, but the figure's: Blender's page refused a program, so its CC0 stands on what the study of 22 December read. Sounds: public domain or CC0, named in the `CREDITS*.md` beside them; all 282 recordings' own pages looked at. People: CC0 (`docs/design/adr/0059-the-people-are-one-free-figure-in-our-clothes.md`). Fire, islands and cities: our own.
+- **Private things.** The notes hold none (a test). 0.0.13's published build holds the folder `C:\Users\Andrew\Development\boatgame` in its code file, and nothing else of the user's was found in it (names, mail addresses and user paths searched). `node tools/check/private.mjs` scans a build the same way, and `release.mjs` refuses one that has any; what wrote that path is mended. No keys were found in the game's files.
+- **Licences.** Sounds: public domain or CC0, named in `unity/Assets/Resources/SoundParts/CREDITS.md`. People: CC0 (`docs/design/adr/0059-the-people-are-one-free-figure-in-our-clothes.md`). Fire, islands and cities: our own.
 
 ## Still to do, and by whom
 
 - **The sheet of golden views (PC):** `golden.mjs release-sheet v0.0.13-alpha` refuses, for that tag holds no pictures. Use `golden.mjs sheet <take> <out.jpg>`, this once with nothing beside it.
-- **The robot (the user):** Unity's Starter Assets figure is still in the build for `-nothing-new`, as earlier releases had it. The Asset Store's terms
-  (2.2.1, read on 24 December) let it go out built into a game, and not as files of its own. `licences.txt` names it when its folder is on the machine that builds.
+- **The papers (the user):** five things to say yes or no to, and your own steps in order, on half a page: `docs/play/before-you-press-release.md` (what they rest on: `docs/play/the-papers.md`). The old robot figure may stay.
+- **Others' licences (PC):** `build.mjs` writes `licences.txt` beside `Boat.exe` now, and says what it cannot name. See that it is there, and `terms.txt` with it. `release.mjs` refuses a build without either.
 - **Nothing to type:** a friend starts Boat and has everything new. Two friends who did start differently are told what differs and can start again alike from the menu.
 - **The icon (the PC, on the real build):** the raft under her patched sail, one of three (`docs/design/studies/an-icon/README.md`; the user can choose another). Look at the taskbar while the game runs: Unity takes no picture of 24 dots and makes its own.
 - **On the PC, once, on the real build:** what Windows shows (below), and the sizes (below) as they truly are.

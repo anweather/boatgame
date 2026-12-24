@@ -426,7 +426,7 @@ stops only this clone's build, by its path, never another clone's.
   it 12 degrees off the host's at its first moments. A change of the wind's strength is not left out (B91's calm).
   Where the host's own pennant turns more than `PennantSwings` (10 degrees) between two of its rows, a second apart, the joiner's is held to
   what lies between the two and not to a straight line through them (a canoe that slides off the beach turns hers 20 degrees in an instant, on
-  both machines at the same spot); the report counts those moments, and more than one in twenty of them is a FAIL (the curator, 2026-12-24).
+  both machines at the same spot); the report counts those moments, and more than one in ten of them is a FAIL (one launch makes some 18 of 412; the curator, 2026-12-24).
 - `iceberg` and `iceberglate` set the wind by hand the moment the host listens, before the joiner joins, with the sky
   told to let go of the sea (`driveSea` off), so the host shares it (B498; before, the host alone had it). `icelate`'s
   joiner counts its 60 s from when its clock follows the host's.
@@ -478,8 +478,10 @@ stops only this clone's build, by its path, never another clone's.
   it), 3 on a dive; `work` steer, throttle, oar port, oar starboard; `hands` what each hand holds (the boat's handle,
   +1), the tiller, bailing; the carried thing 0 nothing, 1 a log, 2 a mast (`Land/Castaway`); `signIn` its Unity
   sign-in id, its Vivox id too: how a voice finds its body. Another machine's player is smoothed in its boat's own
-  space aboard, so the boat's motion needs no smoothing. One who joins comes aboard the host's boat a step along the
-  deck from the tiller (each after the first a step further); wrecked together, beside the others on the beach.
+  space aboard, so the boat's motion needs no smoothing. One who joins comes aboard the raft a step along the
+  deck from the tiller (each after the first a step further); wrecked together, beside the others on the beach. A friend whose own game
+  had them ashore elsewhere, or aboard a ship the host has not launched, is put beside the host two seconds later (`CrewToCome.ComesToTheHost`,
+  `PauseMenu.ComesToMe`), held in place until the land there stands on their machine; one who only lost the line stays where they were.
 - `NetWorld`: `wind` its strength and the way it blows (x, z); `raftParts` the raft being built: logs laid, 256 its
   mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead; `seaByHand` with
   the wind by hand, its gusts, the swell's height and length, and 1 for the storm forced overhead; `breezeUntil` the

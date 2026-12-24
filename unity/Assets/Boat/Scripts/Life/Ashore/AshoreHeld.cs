@@ -26,7 +26,7 @@ public sealed class AshoreHeld
 
     public int herd, k, who;
     public AshoreDeed deed;
-    public double since, let = double.PositiveInfinity;
+    public double since, let = double.PositiveInfinity, missed = double.NegativeInfinity;
     public Vector2 at;
 
     public bool Holds => double.IsPositiveInfinity(let);

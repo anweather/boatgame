@@ -107,7 +107,7 @@ public class LeafLightTests
         return File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts", at));
     }
 
-    [TestCase("KIT_WET", "Materials/Shaders/Kit.shader")]
+    [TestCase("KIT_WET KIT_CUT", "Materials/Shaders/Kit.shader")]
     [TestCase("SAND_RUNS", "Land/Shaders/Land.shader")]
     [TestCase("GROUND_UNDERFOOT", "Look/Shaders/Grass.shader", "City/Game/Shaders/TestGround.shader")]
     [TestCase("GREAT_SHADOW", "Land/Shaders/CliffRock.shader", "Life/Shaders/Reef.shader", "Look/Shaders/Bird.shader")]
