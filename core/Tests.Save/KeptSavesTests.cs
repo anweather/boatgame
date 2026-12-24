@@ -66,6 +66,55 @@ public class KeptSavesTests
         Assert.AreEqual(14.0, Read(store, out _));
     }
 
+    sealed class Locked : ISaveStore
+    {
+        public readonly MemorySaveStore on = new();
+        public string refuses;
+
+        public bool Has(string name) => on.Has(name);
+        public string Text(string name) => name == refuses ? throw new UnauthorizedAccessException(name) : on.Text(name);
+        public void Put(string name, string text) => on.Put(name, text);
+        public void Copy(string from, string to) => on.Copy(from, to);
+        public void Move(string from, string to) => on.Move(from, to);
+        public void Remove(string name) => on.Remove(name);
+    }
+
+    [Test]
+    public void AFileTheMachineRefusesToOpenIsPassedOverAsASpoiledOne()
+    {
+        var store = new Locked { refuses = KeptSaves.Names[0] };
+        store.Put(Own, Of(90, 1));
+        KeptSaves.Keep(store, Of(10, 3));
+        Assert.IsNull(KeptSaves.Refused(store, Own, Json, "0.0.14"), "the start goes on");
+        Assert.AreEqual(1.0, Read(store, out string said));
+        Assert.AreEqual(SaveGame.Broken, said);
+        Assert.AreEqual(2, KeptSaves.All(store, Own).Count);
+        var only = new Locked { refuses = Own };
+        only.Put(Own, Of(90, 1));
+        StringAssert.StartsWith(SaveGame.WillNotRead, KeptSaves.Refused(only, Own, Json, "0.0.14"), "said at the start, not thrown");
+    }
+
+    [Test]
+    public void TheEveningBeforeANewGameIsStillThereHoweverLongTheNewOneIsPlayed([Values(false, true)] bool everSaved)
+    {
+        var store = new MemorySaveStore();
+        if (everSaved) SaveGame.Write(store, Own, Json.Read(Of(600, 40)), Json);
+        KeptSaves.Keep(store, Of(500, 50));
+        Assert.IsTrue(KeptSaves.SetBefore(store, Own, Json));
+        Assert.IsFalse(KeptSaves.SetBefore(store, Own, Json), "once is enough");
+        Assert.IsFalse(KeptSaves.Rows(KeptSaves.All(store, Own), Now).Exists(r => r.words.StartsWith("Before")), "not said twice while it is still there itself");
+        Assert.AreEqual(50.0, Read(store, out _));
+        for (int k = 0; k < 6; k++) KeptSaves.Keep(store, Of(100 - k * 5, k));
+        for (int k = 0; k < 2; k++) SaveGame.Write(store, Own, Json.Read(Of(60 - k, 10 + k)), Json);
+        Assert.AreEqual(11.0, Read(store, out _), "the new game is gone on from");
+        var (name, words) = KeptSaves.Rows(KeptSaves.All(store, Own), Now).Last();
+        Assert.AreEqual("Before the new game, this morning", words);
+        Assert.AreEqual(50.0, KeptSaves.Read(store, Own, Json, name, out string said).world);
+        Assert.IsNull(said);
+        Assert.IsTrue(KeptSaves.SetBefore(store, Own, Json));
+        Assert.AreEqual(50.0, KeptSaves.Read(store, Own, Json, KeptSaves.Befores[1], out _).world, "a second new game leaves the first evening too");
+    }
+
     [Test]
     public void WithNothingKeptTheStartIsAsItWas()
     {

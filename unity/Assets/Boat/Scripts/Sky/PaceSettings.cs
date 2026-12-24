@@ -387,4 +387,10 @@ public static partial class Pace
         if (!p.Given) return;
         Settings = p.FilledFrom(Settings).Fit();
     }
+
+    public static void UseOfAnotherWorld(PaceSettings p)
+    {
+        if (!p.Given) return;
+        Settings = p.FilledFrom(RuiningStorm.Without(Settings)).Fit();
+    }
 }

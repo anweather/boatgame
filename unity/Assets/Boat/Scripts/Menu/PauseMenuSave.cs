@@ -12,22 +12,11 @@ public partial class PauseMenu
 
     public void SaveNow()
     {
-        if (friendsWorld || Crew)
+        string refused = InPlay.Refused;
+        if (refused != null)
         {
-            Say(FriendsWorldNotSaved);
-            Debug.Log("SAVE not written: the world came from a friend's game");
-            return;
-        }
-        if (loading)
-        {
-            Say(StillLoading);
-            Debug.Log("SAVE not written: a load is under way");
-            return;
-        }
-        if (!SavesHere)
-        {
-            Say(NotSavedHere);
-            Debug.Log("SAVE not written: a test scene");
+            Say(refused);
+            Debug.Log("SAVE not written. " + refused);
             return;
         }
         try

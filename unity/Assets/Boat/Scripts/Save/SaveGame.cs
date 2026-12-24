@@ -178,6 +178,8 @@ public class SaveGame
 
     public bool TimberSaved => version >= 11;
 
+    public bool PolesSaved => version >= 35;
+
     public bool BoatsSaved => version >= 19;
 
     public bool ChartKept => version >= 23;
@@ -345,10 +347,16 @@ public class SaveGame
         catch (System.Exception) { return null; }
     }
 
+    public static string TextOf(ISaveStore store, string name)
+    {
+        try { return store.Has(name) ? store.Text(name) : null; }
+        catch (System.Exception e) when (e is System.IO.IOException or System.UnauthorizedAccessException) { return null; }
+    }
+
     public static string Refused(ISaveStore store, string name, ISaveFormat format, string running)
     {
         if (!store.Has(name)) return null;
-        string text = store.Text(name);
+        string text = TextOf(store, name);
         if (Parse(text, format, out string problem) != null) return null;
         string kept = AsideOf(name, problem);
         if (problem != Newer) return WillNotRead + ", so this is a new game. If you save, the old one is kept beside it as " + kept + ".";

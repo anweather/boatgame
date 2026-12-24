@@ -1,4 +1,4 @@
-// A save made before the forest island moved (0.0.13 and before, save version 23 and under): what the save has on or beside the old forest island goes with it to where it stands now, people and things onto its ground or its landing, boats afloat; a boat in the open sea it now stands on changes places with it; whoever or whatever stood on an island that is gone comes to on the home shore by the dock, never in the sea; and nothing is left under the ground. The home island is HomeLift's.
+// A save made before the forest island moved (0.0.13 and before, save version 23 and under): what the save has on or beside the old forest island goes with it to where it stands now, people and things onto its ground or its landing, boats afloat; a boat in the open sea it now stands on changes places with it; whoever or whatever stood on an island that is gone comes to on the home shore by the dock, never in the sea; what lay on the beach of the waking island where there is sea now, a log of the raft among it, lies by its camp; and nothing is left under the ground. The home island is HomeLift's.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,12 +6,12 @@ public sealed class OldWorld
 {
     public const int ForestMovedAt = 24;
     public const float OldForestBearing = 25f;
-    public const float Clear = 0.5f, Steepest = 0.7f, Ashore = 1f, Aground = 2f, Apart = 1.2f, BackFromTheDock = 5f;
+    public const float Clear = 0.5f, Steepest = 0.7f, Ashore = 1f, Beached = 0.3f, Aground = 2f, Apart = 1.2f, BackFromTheDock = 5f;
     const int Abreast = 5;
 
     readonly int seed;
     readonly IslandWorld world;
-    readonly IslandPlan home, forest;
+    readonly IslandPlan home, forest, wreck;
     readonly List<IslandPlan> near = new();
     int landed;
 
@@ -21,6 +21,7 @@ public sealed class OldWorld
         this.world = world;
         home = world.Home(seed);
         forest = world.Forest(seed);
+        wreck = world.Wreck(seed);
         OldForest = home.DockHead + IslandPlan.Compass(OldForestBearing) * IslandPlan.ForestAway;
     }
 
@@ -56,8 +57,9 @@ public sealed class OldWorld
     {
         if (OnForestAt(OldForest, Flat(at))) return OntoTheForest(By(at, Moved));
         if (OnForestAt(forest.centre, Flat(at))) return By(at, -Moved);
-        if (home.Covers(Flat(at))) return at;
         float ground = Ground(Flat(at), out _);
+        if (at.y > Beached && ground < 0f && wreck.Covers(Flat(at))) return Beside(wreck, wreck.village, -wreck.villageWay);
+        if (home.Covers(Flat(at))) return at;
         if (at.y < ground) return new Vector3(at.x, ground + Clear, at.z);
         return at.y > Ashore && ground < -Ashore ? HomeShore() : at;
     }

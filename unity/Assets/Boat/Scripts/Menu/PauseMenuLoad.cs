@@ -120,7 +120,7 @@ public partial class PauseMenu
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
         LiftOntoTheHome(save);
         var pace = PaceSettings.Of(save.pace, save.weather);
-        if (pace.Given) Pace.Use(pace);
+        if (pace.Given) Pace.UseOfAnotherWorld(pace);
         var landing = new List<Vector2> { LeapPlanned.Flat(save.feet) };
         if (save.raftThere) landing.Add(LeapPlanned.Flat(save.raftAt));
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
@@ -180,7 +180,7 @@ public partial class PauseMenu
         if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
         if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
         LoadBoats(save);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved);
         yield return null;
 
         var s = Sailor.Mine;

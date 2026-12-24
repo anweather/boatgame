@@ -196,6 +196,42 @@ public class IslandsKeptTests
     }
 
     [Test]
+    public void ATornFileIsMadeAgainOnceAndOneThatCannotBeWrittenLeavesNothing()
+    {
+        var w1 = CityThemesTests.World1(1).ws;
+        var placed = CityThemesTests.World1(1).placed.OrderBy(x => World.Distance(x.centre, World.HomeCentre)).First(x => w1.GrantOf(x) != SiteGrant.City);
+        string at = Folder(), was = IslandsKept.Shipped;
+        IslandsKept.Shipped = null;
+        bool Kept()
+        {
+            IslandsKept.SettledIn(at, "torn", 1, placed.key, placed.recipe, w1.GrantOf(placed), w1.OrderOf(placed), out bool kept);
+            return kept;
+        }
+        try
+        {
+            Assert.IsFalse(Kept());
+            Assert.IsTrue(Kept());
+            string file = Directory.GetFiles(at, "*", SearchOption.AllDirectories).Single();
+            var whole = File.ReadAllBytes(file);
+            foreach (var torn in new[] { whole.Take(whole.Length / 2).ToArray(), new byte[whole.Length], new byte[0] })
+            {
+                File.WriteAllBytes(file, torn);
+                Assert.IsFalse(Kept(), "a torn one is not read");
+                Assert.IsTrue(Kept(), "and is made again once, not at every start");
+            }
+            File.Delete(file);
+            Directory.CreateDirectory(file);
+            Assert.IsFalse(Kept(), "it cannot be put there, and the island is made all the same");
+            Assert.IsEmpty(Directory.GetFiles(at, "*", SearchOption.AllDirectories), "no half file is left to fill the disk");
+        }
+        finally
+        {
+            IslandsKept.Shipped = was;
+            Directory.Delete(at, true);
+        }
+    }
+
+    [Test]
     public void TheCoresFingerprintCoversEveryAssemblyTheIslandMakerReferences()
     {
         var root = IslandsKeptInTheCore.Root();

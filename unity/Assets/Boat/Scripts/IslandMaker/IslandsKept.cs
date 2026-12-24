@@ -125,7 +125,7 @@ public static class IslandsKept
     {
         string name = KeyOf(worldSeed, key, recipe, grant, order, land), path = PathOf(at, print, name), shipped = PathOf(Shipped, print, name);
         (IslandShape shape, IslandSites sites) kept = default;
-        wasKept = path != null && TryRead(path, print, out kept) || shipped != null && TryRead(shipped, print, out kept);
+        wasKept = path != null && TryRead(path, print, out kept) || path != null && LetGo(path) || shipped != null && TryRead(shipped, print, out kept);
         if (wasKept) return kept;
         var shape = IslandMaker.Fitted(recipe, out _);
         shape.kept = land;
@@ -185,8 +185,16 @@ public static class IslandsKept
         }
     }
 
+    static bool LetGo(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return false;
+    }
+
     static void Keep(string path, string print, IslandShape shape, IslandSites sites)
     {
+        string temp = path + "." + Guid.NewGuid().ToString("N") + ".part";
         try
         {
             var bytes = Bytes(print, shape, sites);
@@ -196,13 +204,13 @@ public static class IslandsKept
                 Directory.CreateDirectory(dir);
                 Prune(Path.GetDirectoryName(dir), Path.GetFileName(dir));
             }
-            string temp = path + "." + Guid.NewGuid().ToString("N") + ".part";
             File.WriteAllBytes(temp, bytes);
             if (File.Exists(path)) File.Delete(temp);
             else File.Move(temp, path);
         }
         catch (Exception e)
         {
+            LetGo(temp);
             Refuse(e.Message);
         }
     }

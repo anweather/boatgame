@@ -922,6 +922,7 @@
     <Compile Include="$(Game)Save/SaveCompare.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/KeepingTime.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/KeptSaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/WorldToSave.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/KeptWriting.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/RunMark.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/CrewToCome.cs" Link="Game/%(Filename)%(Extension)" />
