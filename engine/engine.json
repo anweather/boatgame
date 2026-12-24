@@ -1,0 +1,154 @@
+{
+ "assembly": "worldpage.dll",
+ "length": 11519880,
+ "files": [
+  {
+   "name": "Boat.World.wasm",
+   "parts": [
+    "Boat-World-wasm-0.json",
+    "Boat-World-wasm-1.json"
+   ]
+  },
+  {
+   "name": "System.Collections.Concurrent.wasm",
+   "parts": [
+    "System-Collections-Concurrent-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Collections.wasm",
+   "parts": [
+    "System-Collections-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Console.wasm",
+   "parts": [
+    "System-Console-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.IO.Compression.wasm",
+   "parts": [
+    "System-IO-Compression-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Linq.wasm",
+   "parts": [
+    "System-Linq-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Private.CoreLib.wasm",
+   "parts": [
+    "System-Private-CoreLib-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Runtime.InteropServices.JavaScript.wasm",
+   "parts": [
+    "System-Runtime-InteropServices-JavaScript-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Security.Cryptography.wasm",
+   "parts": [
+    "System-Security-Cryptography-wasm-0.json"
+   ]
+  },
+  {
+   "name": "System.Threading.Tasks.Parallel.wasm",
+   "parts": [
+    "System-Threading-Tasks-Parallel-wasm-0.json"
+   ]
+  },
+  {
+   "name": "blazor.boot.json",
+   "parts": [
+    "blazor-boot-json-0.json"
+   ]
+  },
+  {
+   "name": "dotnet.native.wasm",
+   "parts": [
+    "dotnet-native-wasm-0.json",
+    "dotnet-native-wasm-1.json",
+    "dotnet-native-wasm-2.json",
+    "dotnet-native-wasm-3.json",
+    "dotnet-native-wasm-4.json",
+    "dotnet-native-wasm-5.json",
+    "dotnet-native-wasm-6.json",
+    "dotnet-native-wasm-7.json"
+   ]
+  },
+  {
+   "name": "islands.wasm",
+   "parts": [
+    "islands-wasm-0.json"
+   ]
+  },
+  {
+   "name": "worldpage.wasm",
+   "parts": [
+    "worldpage-wasm-0.json"
+   ]
+  },
+  {
+   "name": "basalt.walls",
+   "parts": [
+    "basalt-walls-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "chalk.walls",
+   "parts": [
+    "chalk-walls-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "door.ground",
+   "parts": [
+    "door-ground-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "granite.walls",
+   "parts": [
+    "granite-walls-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "raft-speeds.txt",
+   "parts": [
+    "raft-speeds-txt-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "sandstone.walls",
+   "parts": [
+    "sandstone-walls-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "ship-speeds.txt",
+   "parts": [
+    "ship-speeds-txt-0.json"
+   ],
+   "data": true
+  },
+  {
+   "name": "valley.ground",
+   "parts": [
+    "valley-ground-0.json"
+   ],
+   "data": true
+  }
+ ]
+}
