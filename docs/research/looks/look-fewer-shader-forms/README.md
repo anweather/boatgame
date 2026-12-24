@@ -105,6 +105,23 @@ cut leaves came in between). Nine files meet. In each shader take this side's li
 and its test go, or keep only their `underfoot`; in `LooksCompiled` `Underfoot` stays and `GroundNew` goes. Two shaders are new there, `FallRock` and `CutLeaf`: a test in
 `tools/measure/shader-forms.test.mjs` names their lines and says what to write in their place.
 
+### Joined (chore/the-round-after-settled, with the beach's sand, `docs/research/beach-cost/`)
+
+- **Forms: 550** for a line of `Air.hlsl`, as reckoned. `FallRock` and `CutLeaf` are written the same way. `GROUND_UNDERFOOT` stays a word (low detail has it off), and a build leaves out blown sand without it.
+- **Sums a dot of the ground** (`tools/ashore-bench`, home's `beach-down` and `beach-walk`, the trodden ground and the new sand on):
+
+| | the round before | joined |
+|---|---|---|
+| looking down, ground underfoot on | 9,671 | **3,632** |
+| looking down, low detail's ground | 8,826 | 3,509 |
+| walking, ground underfoot on | 9,911 | **4,378** |
+| walking, low detail's ground | 9,057 | 3,949 |
+| at one's feet on a home path, ground underfoot on | 8,416 | 7,117 |
+
+- **Pictures: no dot more than 1 of 255 off** in 27 of the ground (home's shore, woods, paths and dock, the jungle, the mangrove, the first cay; 19 with the ground underfoot, 8 without) and 4 of the sea bench's beach, one with blown sand. After rain, 4 of home and 4 of the jungle: the same.
+- **Not timed on any card,** and no Unity has built it.
+- **Not carried over:** the cut leaves and home's fall rock do not take the giant bird's shadow; they did not on the round either.
+
 ## What still waits, dearest first
 
 1. **The sky and the sea with no look, and the sky's mixed looks: 65 more forms, the dearest a build has** (the skybox 64 s, the haze line 61, the trace 43, on a cloud
