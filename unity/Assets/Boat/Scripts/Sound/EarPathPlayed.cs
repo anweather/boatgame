@@ -10,6 +10,7 @@ public class EarPathPlayed : MonoBehaviour
     public float longer, longerWanted;
     public bool walled, shot, echoed, ofTheBoat;
     public EarWant echo;
+    public AllRound bed;
 
     EarPath path;
     EarWant want = EarWant.Off;

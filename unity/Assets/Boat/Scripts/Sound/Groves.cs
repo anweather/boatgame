@@ -70,6 +70,32 @@ public sealed class Groves
 
     public static float Worked(Kind kind, float wind) => Mathf.Pow(Mathf.Clamp01(Mathf.InverseLerp(stirs[(int)kind], Full, wind)), 1.1f);
 
+    public const float CreakLoud = 0.8f, CreakFrom = 0.22f, CreakEach = 5.5f;
+
+    public static float Flutters(int stand, double now, float worked)
+    {
+        float slow = Wave(stand, now, 0.31f), quick = Wave(stand + 40, now, 1.7f), quicker = Wave(stand + 80, now, 3.9f);
+        return Mathf.Lerp(1f, 0.35f + 0.75f * slow + 0.55f * quick * quick + 0.3f * quicker, 0.85f);
+
+        static float Wave(int salt, double t, float each)
+        {
+            double at = t * each;
+            long k = (long)System.Math.Floor(at);
+            float u = (float)(at - k);
+            return Mathf.Lerp(Seeded.Unit(1514, salt, (int)(k % 1000003)), Seeded.Unit(1514, salt, (int)((k + 1) % 1000003)), u * u * (3f - 2f * u));
+        }
+    }
+
+    public static bool Creaks(Stand s, float worked, double now, ref double next, out int nth)
+    {
+        nth = (int)(now * 7.0 % 1000003);
+        if (s.kind is Kind.Grass or Kind.Reed || worked < CreakFrom || now < next) return false;
+        next = now + CreakEach * (0.5 + 1.6 * Seeded.Unit(1515, (int)(s.at.x * 10f), nth));
+        return true;
+    }
+
+    public static void Creak(List<TouchLaid> into, int nth) => into.Add(new TouchLaid(TouchSet.Creak, TouchMixer.Take(TouchSet.Creak, nth), 0f, 0.5f + 0.4f * TouchMixer.Share(nth, 1516), 0.55f + 0.3f * TouchMixer.Share(nth, 1517), 2600f));
+
     public static float Size(Stand s) => 1f - Mathf.Exp(-s.amount / Fills);
 
     public static float Fall(float away) => away >= Within ? 0f : Near / Mathf.Max(away, Near) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Within * 0.6f, Within, away)));

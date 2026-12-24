@@ -648,6 +648,7 @@
     <Compile Include="$(Game)World/Living.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LivingDeeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LivingHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/NightSingers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownOrLiving.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LivingBeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LivingClips.cs" Link="Game/%(Filename)%(Extension)" />

@@ -143,6 +143,7 @@ public static partial class LivingScenes
             }
             foreach (var b in beds)
             {
+                if (b.key != null) continue;
                 if (!history.TryGetValue(b.clip, out var l)) history[b.clip] = l = new();
                 l.Add((b.loud, b.at));
             }

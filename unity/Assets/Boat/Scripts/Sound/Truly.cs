@@ -100,7 +100,7 @@ public static class Truly
 
     static readonly (string group, float db)[] shares =
     {
-        ("Steps", 0f), ("Logs", 9f), ("Oars", 4f), ("Fire", -1f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Wood", -7f), ("Murmur", 1f), ("Door", 3f), ("Song", 3f), ("Hands", 0f), ("Hulls", 3f), ("Body", 0f), ("Others", 0f),
+        ("Steps", 0f), ("Logs", 7f), ("Oars", 4f), ("Fire", -4f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Wood", -11f), ("Murmur", -4f), ("Door", 3f), ("Song", 3f), ("Hands", 0f), ("Hulls", 3f), ("Body", 0f), ("Others", 0f),
     };
 
     static readonly string[] byTheirOwnClip = { "Wind", "Sea", "Hull", "Rain" };

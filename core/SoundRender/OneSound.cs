@@ -41,7 +41,9 @@ public sealed class OneSound
         public bool loops, ends, ofTheBoat, workedOut, onThings;
         public double at, until, clock;
         public float loud, pitch = 1f, near, far, steep = 1f, topHz = Farness.OpenHz, longer;
-        public bool walled;
+        public double x1, x2, y1, y2;
+        public float lowCut;
+        public bool walled, fine;
         public AllRound bed;
         public Vector3? where;
         public Vector2 from;
@@ -176,7 +178,7 @@ public sealed class OneSound
         made.started++;
         made.most = Math.Max(made.most, Math.Min(busy.Length + 1, VoyageMix.Pool));
         made.shots.Add($"{made.id}\t{at:0.000}\t{group}\t{name}\t{pitch:0.000}\t{Noise.Db(gain):0.0}");
-        shots.Add(new Voice { group = group, name = name, clip = clip, at = at, where = where, loud = Mathf.Clamp01(loud), pitch = Mathf.Clamp(pitch, 0.3f, 2.5f), near = near, far = where.HasValue ? far : 0f, matters = matters, ofTheBoat = OfTheBoat(group), workedOut = group == "Town" });
+        shots.Add(new Voice { group = group, name = name, clip = clip, at = at, where = where, loud = Mathf.Clamp01(loud), pitch = Mathf.Clamp(pitch, 0.3f, 2.5f), near = near, far = where.HasValue ? far : 0f, matters = matters, ofTheBoat = OfTheBoat(group), bed = group == "Thunder" ? AllRound.Sky : AllRound.None });
     }
 
     CoreBoat boat;
@@ -346,7 +348,7 @@ public sealed class OneSound
             var flat = new Vector2(ear.x, ear.z);
             int f = (int)Math.Round(t / Dt);
             if (f % 5 == 0) for (int k = 0; k < (f == 0 ? SurfLine.Parts : 1); k++) line.Look(flat, SurfHeard.Reach(p.surfWaves), scene.breaks);
-            line.Move(flat, far, f == 0 ? 1f : Dt);
+            line.Move(flat, far, f == 0 ? 1f : Dt, SurfHeard.SteepBy(p.surfWaves));
             for (int i = 0; i < at.Length; i++) (at[i], share[i]) = (new Vector3(line.points[i].at.x, 0.5f, line.points[i].at.y), line.points[i].share);
         }
         else
@@ -357,7 +359,7 @@ public sealed class OneSound
                 float reach = p.reefWide > 0f ? along[i] * p.reefWide / 78f : along[i], away = Mathf.Sqrt(d * d + reach * reach);
                 at[i] = Rel(bearing + Mathf.Atan2(reach, d) * Mathf.Rad2Deg, away);
                 at[i].y = 0.5f;
-                share[i] = Farness.Fall(SurfLine.Near, far, away, SurfHeard.Steep);
+                share[i] = Farness.Fall(SurfLine.Near, far, away, SurfHeard.SteepBy(p.surfWaves));
                 all += share[i] * share[i];
                 most = Mathf.Max(most, share[i]);
             }
@@ -371,9 +373,10 @@ public sealed class OneSound
                 surf[i] = Loop("Surf", "surf " + i, banks.clips.Get("surf"), SurfLine.Near, far);
                 surf[i].workedOut = false;
                 surf[i].steep = 0f;
+                surf[i].lowCut = SurfHeard.LowCut(p.surfWaves);
                 surf[i].pitch = RecordedParts.Pitch(SurfHeard.Pitch(p.surfWaves));
             }
-            float phase = lined ? 0.013f * at[i].x + 0.021f * at[i].z : 0.006f * along[i] * (1f + 0.1f * i), behind = (float)Frac(t / p.surfPeriod + phase) - 0.3f;
+            float phase = lined ? 0.06f * (Mathf.Sin(at[i].x * 0.11f + at[i].z * 0.05f) + Mathf.Sin(at[i].z * 0.13f - at[i].x * 0.07f)) : 0.0012f * along[i] * (1f + 0.1f * i), behind = (float)Frac(t / p.surfPeriod + phase) - 0.3f;
             surf[i].where = at[i];
             surf[i].loud = Mathf.Lerp(surf[i].loud, Mathf.Clamp01(share[i] * p.sheltered * SurfHeard.Volume(SurfHeard.Crash(behind), p.surfWaves) * EarLevels.Of("Surf")), 0.22f);
         }
@@ -383,6 +386,7 @@ public sealed class OneSound
 
     readonly Groves.Heard[] held = new Groves.Heard[Groves.Most];
     readonly Voice[] stands = new Voice[Groves.Most];
+    readonly double[] creaked = new double[Groves.Most];
     readonly Groves.Stand[] stoodAt = new Groves.Stand[Groves.Most];
 
     void Woods(double t, int f)
@@ -402,7 +406,11 @@ public sealed class OneSound
             if (stand == null) continue;
             stands[i] ??= Loop("Wood", "grove " + stand.kind, stand.kind == Groves.Kind.Needle ? banks.clips.Get("needles", () => WoodRecipes.Needles.Looped()) : banks.Place(RecordedParts.OfGrove(stand.kind)), Groves.Near, Groves.Within);
             stands[i].where = new Vector3(stand.at.x, Mathf.Max(scene.ground(stand.at), 0f) + Groves.High, stand.at.y);
-            stands[i].loud = Mathf.Clamp01(Groves.Level * held[i].worked * Truly.Share("Wood"));
+            stands[i].loud = Mathf.Clamp01(Groves.Level * held[i].worked * Groves.Flutters(i, Clock + t, held[i].worked) * Truly.Share("Wood"));
+            if (!Groves.Creaks(stand, held[i].worked, Clock + t, ref creaked[i], out int nth)) continue;
+            var laid = new List<TouchLaid>();
+            Groves.Creak(laid, nth);
+            Once("Wood", "a tree creaks", banks.Touched(laid), stands[i].where, Groves.CreakLoud * held[i].worked, 1f, Groves.Near, Groves.Within, t);
             stands[i].pitch = Groves.Pitch(held[i].worked);
         }
     }
@@ -430,18 +438,20 @@ public sealed class OneSound
             if (takes == null || takes.Length == 0) continue;
             Once(s.group, s.clip, takes[s.take % takes.Length], s.at, s.loud, s.pitch, s.near, s.far, t);
         }
+        foreach (string key in bedWants.Keys.ToArray()) bedWants[key] = 0f;
         foreach (var b in beds)
         {
-            if (!bedVoices.TryGetValue(b.clip, out var v))
+            if (!bedVoices.TryGetValue(b.Key, out var v))
             {
                 if (b.loud < 1e-3f) continue;
-                var clip = b.clip switch { LivingHeard.TalkBed => TalkBed(l.living), LivingHeard.WorkBed => WorkBed(l.living), _ => banks.Takes(b.clip)?.FirstOrDefault() };
+                var clip = b.clip switch { LivingHeard.TalkBed => TalkBed(l.living), LivingHeard.WorkBed => WorkBed(l.living), NightSingers.Clip => banks.clips.Get(NightSingers.One, () => NightSingers.Cricket(banks.Takes(b.clip)[0])), _ => banks.Takes(b.clip)?.FirstOrDefault() };
                 if (clip == null) continue;
-                bedVoices[b.clip] = v = Loop("Living: beds", b.clip, clip, 1f, 4096f, b.clip is LivingHeard.Crickets or LivingHeard.DawnBirds ? AllRound.Life : AllRound.None);
+                bedVoices[b.Key] = v = Loop("Living: beds", b.Key, clip, 1f, 4096f, b.clip == LivingHeard.DawnBirds ? AllRound.Life : AllRound.None);
+                if (b.pitch > 0f) (v.pitch, v.fine) = (b.pitch, true);
                 v.steep = 0f;
                 v.where = b.at;
             }
-            bedWants[b.clip] = b.loud * Truly.Share("Living: beds");
+            bedWants[b.Key] = b.loud * Truly.Share("Living: beds");
             v.where = Vector3.Lerp(v.where.Value, b.at, 0.15f);
         }
         near.Clear();
@@ -560,7 +570,7 @@ public sealed class OneSound
             Surf(t);
             Woods(t, f);
             if (p.land?.living != null && f % 5 == 0) Lived(t);
-            foreach (var (name, v) in bedVoices) v.loud = Mathf.Lerp(v.loud, bedWants[name], t < 0.05 ? 1f : 1f - Mathf.Exp(-Dt / 0.8f));
+            foreach (var (name, v) in bedVoices) v.loud = Mathf.Lerp(v.loud, bedWants[name], t < 0.05 ? 1f : 1f - Mathf.Exp(-Dt / (name.StartsWith("cricket") ? NightSingers.Follows : 0.8f)));
             if (p.land?.town != null && f % 5 == 0) Town(t);
             for (; next < asked.Count && asked[next].at <= t; next++)
             {
@@ -592,6 +602,7 @@ public sealed class OneSound
         if (v.moves != null && v.far > 0f) v.where = v.moves(t);
         if (v.loops && v.loud < 1e-5f && v.looked == 0) return;
         bool goes = Read(v);
+        if (v.lowCut > 25f) Lighter(v);
         if (!goes) v.ends = true;
         var want = Want(v);
         if (v.looked == 0) v.longer = v.where is { } first && v.far > 0f && !v.workedOut ? Farness.Longer(ear, first, scene.ground) : 0f;
@@ -611,6 +622,17 @@ public sealed class OneSound
         for (int i = 0; i < block.Length; i++) held[from + i] += block[i];
     }
 
+    void Lighter(Voice v)
+    {
+        double w = 2.0 * Math.PI * v.lowCut / Rate, alpha = Math.Sin(w) / Math.Sqrt(2.0), c = Math.Cos(w), a0 = 1.0 + alpha, b = (1.0 + c) * 0.5 / a0, a1 = -2.0 * c / a0, a2 = (1.0 - alpha) / a0;
+        for (int i = 0; i < Frame; i++)
+        {
+            double x = mono[i], y = b * (x - 2.0 * v.x1 + v.x2) - a1 * v.y1 - a2 * v.y2;
+            (v.x2, v.x1, v.y2, v.y1) = (v.x1, x, v.y1, y);
+            mono[i] = (float)y;
+        }
+    }
+
     EarWant Want(Voice v)
     {
         if (v.bed != AllRound.None) return EarWants.Of(v.bed, place, ahead, air);
@@ -627,8 +649,8 @@ public sealed class OneSound
         {
             for (int i = 0; i < Frame; i++)
             {
-                float x = At(v.clip, (v.now.from + v.clock - v.now.at) * Rate, true) * NeverTwice.Share(v.clock - v.now.at, v.now.lasts);
-                if (v.clock < v.before.Ends) x += At(v.clip, (v.before.from + v.clock - v.before.at) * Rate, true) * NeverTwice.Share(v.clock - v.before.at, v.before.lasts);
+                float x = (v.fine ? Fine(v.clip, (v.now.from + v.clock - v.now.at) * Rate) : At(v.clip, (v.now.from + v.clock - v.now.at) * Rate, true)) * NeverTwice.Share(v.clock - v.now.at, v.now.lasts);
+                if (v.clock < v.before.Ends) x += (v.fine ? Fine(v.clip, (v.before.from + v.clock - v.before.at) * Rate) : At(v.clip, (v.before.from + v.clock - v.before.at) * Rate, true)) * NeverTwice.Share(v.clock - v.before.at, v.before.lasts);
                 mono[i] = x;
                 v.clock += v.pitch / Rate;
                 if (v.clock < v.now.Ends - NeverTwice.Over) continue;
@@ -639,6 +661,19 @@ public sealed class OneSound
         }
         for (int i = 0; i < Frame; i++, v.clock += v.pitch / Rate) mono[i] = At(v.clip, v.clock * Rate, v.loops);
         return v.loops || v.clock * Rate < v.clip.Length;
+    }
+
+    static float Fine(float[] clip, double at)
+    {
+        at %= clip.Length;
+        int i = (int)at;
+        double sum = 0.0;
+        for (int k = -11; k <= 12; k++)
+        {
+            double x = at - i - k, w = Math.PI * x;
+            sum += clip[((i + k) % clip.Length + clip.Length) % clip.Length] * (Math.Abs(x) < 1e-9 ? 1.0 : Math.Sin(w) / w) * (0.5 + 0.5 * Math.Cos(w / 12.5));
+        }
+        return (float)sum;
     }
 
     static float At(float[] clip, double at, bool round)

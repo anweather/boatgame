@@ -271,6 +271,7 @@ public static class Voices
         path.longer = path.longerWanted = 0f;
         path.walled = false;
         path.ofTheBoat = OfTheBoat(group);
+        path.bed = group == "Thunder" ? AllRound.Sky : AllRound.None;
         path.Again();
         if (EarsHeard.On) EarsHeard.Instance.Begins(path);
         if (at is { } from) EarsHeard.Called(group, clip, from, s.volume, pitch, late);

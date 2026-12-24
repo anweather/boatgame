@@ -13,18 +13,21 @@ public struct LivedStroke
 
 public struct LivedBed
 {
-    public string clip;
+    public string clip, key;
     public Vector3 at;
-    public float loud;
+    public float loud, pitch;
+
+    public readonly string Key => key ?? clip;
 }
 
 public sealed class LivingHeard
 {
     public const float Reach = 90f, Quietest = 0.004f, TalkNear = 1.55f, TalkClear = 5.5f, TalkFar = 75f, TalkLoud = 0.65f, WorkLoud = 0.09f, WorkFar = 160f, HushHours = 0.4f, Hushed = 0.12f, Walls = 0.42f, BedMost = 0.75f, OwnLoud = 1.9f, EbbSeconds = 9f;
     public const int Hands = 4, Bodies = 70000, Beasts = 90000, Ground = 40000, TakesAtMost = 97;
-    public const string Talk = "Living: talk", Work = "Living: work", Beast = "Living: beasts", TalkBed = "bed-talk", WorkBed = "bed-work", Crickets = "crickets", DawnBirds = "dawnbirds";
+    public const string Talk = "Living: talk", Work = "Living: work", Beast = "Living: beasts", TalkBed = "bed-talk", WorkBed = "bed-work", Crickets = NightSingers.Clip, DawnBirds = "dawnbirds";
 
     readonly List<LivingSoul> souls = new();
+    readonly NightSingers singers = new();
     readonly List<(float loud, int soul)> ranked = new();
     readonly HashSet<int> clear = new();
     ILivingPlace rowsOf;
@@ -182,7 +185,7 @@ public sealed class LivingHeard
 
     public static float CricketsAt(float hour) => Mathf.Max(Within(hour, 18.3f, 4.6f, 1.6f), 0f);
 
-    public static float BirdsAt(float hour) => Mathf.Max(Within(hour, 4.5f, 8.4f, 0.8f), 0.3f * Within(hour, 8f, 18.2f, 0.8f));
+    public static float BirdsAt(float hour) => Mathf.Max(Within(hour, 4.5f, 8.4f, 0.8f), 0.5f * Within(hour, 8f, 18.2f, 0.8f));
 
     static readonly LivingRow cocks = new() { clip = "cock", every = 27f, loose = 0.7f, loud = 0.62f, near = 5f, far = 420f, spread = 0.06f, hours = new[] { 3.8f, 6.6f } };
     static readonly LivingRow dogs = new() { clip = "dog", every = 88f, loose = 0.8f, loud = 0.55f, near = 5f, far = 520f, spread = 0.08f, hours = new[] { 19.4f, 23.5f, 2f, 4f } };
@@ -244,7 +247,7 @@ public sealed class LivingHeard
         float hour = place.Hour, quiet = Hush(place.RainWithin), ebb = Ebb(place.Seed, clock, hour);
         Add(TalkBed, TalkLoud * ebb, s => s.voice > 0f && (s.at - ear).magnitude > TalkClear ? Mathf.Sqrt(s.voice) * Fall(TalkNear, TalkFar, (s.at - ear).magnitude) * (s.indoors ? Walls : 1f) * (s.age == LivingAge.Child ? 1.2f : 1f) : 0f);
         Add(WorkBed, WorkLoud, s => s.crafts && !clear.Contains(s.id) && LivingDeeds.RowsOf(place.Town, s.does, false).Count > 0 ? Fall(4f, WorkFar, (s.at - ear).magnitude) * (s.indoors ? Walls : 1f) : 0f);
-        into.Add(new LivedBed { clip = Crickets, at = ear, loud = 0.17f * CricketsAt(hour) * quiet });
+        singers.Hear(place.Seed, ear, clock, hour, CricketsAt(hour) * quiet, into);
         into.Add(new LivedBed { clip = DawnBirds, at = ear + Vector3.up * 6f, loud = 0.2f * BirdsAt(hour) * quiet });
 
         void Add(string clip, float loud, System.Func<LivingSoul, float> of)

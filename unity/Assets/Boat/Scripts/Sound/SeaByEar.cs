@@ -116,7 +116,7 @@ public sealed class SeaByEar
         Set(EarLoop.Wash, (b.logs ? 0.5f : 0.3f) * Mathf.Pow(moving, 1.1f) + 0.06f * Mathf.Clamp01(way), 0.9f + 0.2f * moving, b.world.MultiplyPoint3x4(new Vector3(0f, b.places[0].y, -0.1f * b.length)));
         float runs = Mathf.InverseLerp(HissFrom, HissFull, way);
         Set(EarLoop.Hiss, 0.5f * Mathf.Pow(runs, 1.2f) * Mathf.Clamp(dips, 0.5f, 1f), 0.92f + 0.2f * runs, b.world.MultiplyPoint3x4(new Vector3(0f, b.places[0].y, -0.45f * b.length)));
-        Set(EarLoop.Below, 0.07f + 0.22f * moving + 0.14f * chuckle, 0.92f + 0.12f * moving, b.world.MultiplyPoint3x4(new Vector3(0f, -1.5f, 0f)));
+        Set(EarLoop.Below, 0.05f + 0.16f * moving + 0.1f * chuckle, 0.92f + 0.12f * moving, b.world.MultiplyPoint3x4(new Vector3(0f, -1.5f, 0f)));
     }
 }
 

@@ -20,6 +20,10 @@ public static class SurfHeard
 
     public const float Steady = 0.47f;
 
+    public static float LowCut(float h0) => 260f * Mathf.Pow(20f / 260f, Mathf.Clamp01((h0 - 0.3f) / 2f));
+
+    public static float SteepBy(float h0) => Mathf.Lerp(0.8f, Steep, Mathf.Clamp01(h0 / 1.2f));
+
     public static float Volume(float crash, float h0) => Truly.Volume("surf", Truly.Surf(h0)) * Truly.OneByOne(crash, h0);
 
     public static float Heard(float crash) => NewSounds.Recorded ? Steady : Loud(crash);

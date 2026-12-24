@@ -50,7 +50,7 @@ public sealed class SurfLine
         return best < float.MaxValue;
     }
 
-    public void Move(Vector2 ear, float far, float dt)
+    public void Move(Vector2 ear, float far, float dt, float steep = SurfHeard.Steep)
     {
         float all = 0f, most = 0f;
         for (int i = 0; i < Parts; i++)
@@ -60,7 +60,7 @@ public sealed class SurfLine
             p.loud = Mathf.MoveTowards(p.loud, p.breaks && !leaps ? 1f : 0f, dt / Fades);
             if (leaps && p.loud <= 0f) p.at = p.wanted;
             else if (!leaps) p.at += Vector2.ClampMagnitude(p.wanted - p.at, Glide * dt);
-            float fall = Farness.Fall(Near, far, (p.at - ear).magnitude, SurfHeard.Steep);
+            float fall = Farness.Fall(Near, far, (p.at - ear).magnitude, steep);
             p.share = fall * p.loud;
             all += p.share * p.share;
             most = Mathf.Max(most, p.share);

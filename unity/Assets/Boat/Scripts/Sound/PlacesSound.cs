@@ -26,6 +26,7 @@ public class PlacesSound : MonoBehaviour
     readonly float[] landBetween = { 1f, 1f, 1f, 1f, 1f };
     int sheltering;
     float dry;
+    readonly AudioHighPassFilter[] lows = new AudioHighPassFilter[SurfLine.Parts];
 
     void OnDisable()
     {
@@ -78,7 +79,7 @@ public class PlacesSound : MonoBehaviour
             var from = line.points[sheltering].at;
             landBetween[sheltering] = Sounds.Shelter(ear, new Vector3(from.x, sea.level, from.y));
         }
-        line.Move(flat, far, GameClock.Step);
+        line.Move(flat, far, GameClock.Step, SurfHeard.SteepBy(open));
         for (int i = 0; i < SurfLine.Parts; i++)
         {
             var p = line.points[i];
@@ -88,11 +89,13 @@ public class PlacesSound : MonoBehaviour
                 surf[i] = Voices.Loop("Surf", null, null, true, SurfLine.Near, far);
                 LoopsHeld.Into(surf[i], RecordedParts.Surf, RecordedParts.Folder, 40 + i);
                 surf[i].fall = _ => 1f;
+                lows[i] = surf[i].source.gameObject.AddComponent<AudioHighPassFilter>();
             }
             if (surfFar != far) Voices.Reaches(surf[i], SurfLine.Near, far);
             surf[i].source.transform.position = new Vector3(p.at.x, sea.level + 0.5f, p.at.y);
             surf[i].source.volume = Mathf.Clamp01(p.share * landBetween[i] * SurfHeard.Volume(Crash(p.at, s), open) * EarLevels.Of("Surf"));
             surf[i].source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(open));
+            lows[i].cutoffFrequency = SurfHeard.LowCut(open);
         }
         surfFar = far;
     }
@@ -166,9 +169,21 @@ public class PlacesSound : MonoBehaviour
                 var at = stand.at + centre;
                 stands[i].source.transform.position = new Vector3(at.x, Mathf.Max(isles.HeightAt(at), sea.level) + Groves.High, at.y);
             }
-            stands[i].source.volume = Mathf.Clamp01(Groves.Level * held[i].worked * Truly.Share("Wood"));
+            stands[i].source.volume = Mathf.Clamp01(Groves.Level * held[i].worked * Groves.Flutters(i, GameClock.TimeAsDouble, held[i].worked) * Truly.Share("Wood"));
+            Creaks(i, stand, isles);
             stands[i].source.pitch = Groves.Pitch(held[i].worked);
         }
+    }
+
+    readonly double[] creaked = new double[Groves.Most];
+    readonly List<TouchLaid> laid = new();
+
+    void Creaks(int i, Groves.Stand stand, Islands isles)
+    {
+        if (!Groves.Creaks(stand, held[i].worked, GameClock.TimeAsDouble, ref creaked[i], out int nth)) return;
+        laid.Clear();
+        Groves.Creak(laid, nth);
+        TouchSounds.Play("Wood", laid, stands[i].source.transform.position, Groves.CreakLoud * held[i].worked, 1f, Groves.Near, Groves.Within);
     }
 
     void Dry()

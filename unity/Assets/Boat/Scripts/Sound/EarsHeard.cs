@@ -185,7 +185,7 @@ public class EarsHeard : MonoBehaviour
     EarWant Want(EarPathPlayed p, Vector3 ear)
     {
         if (p.echoed) return p.echo;
-        var bed = p.voice != null ? p.voice.bed : AllRound.None;
+        var bed = p.voice?.bed ?? p.bed;
         if (bed != AllRound.None) return EarWants.Of(bed, Now, Ahead, Air);
         if (p.voice != null && p.voice.onThings) return EarWants.OnThings(p.voice.from, Ahead, 1f, RainOn.Around, p.voice.topHz);
         if (p.far <= 0f) return EarWants.Own(1f);

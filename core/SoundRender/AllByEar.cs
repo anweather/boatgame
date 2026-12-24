@@ -63,12 +63,6 @@ public static class AllByEar
                     p.reefWide = 40f;
                     break;
                 case "wood":
-                    p.land = new() { scene = new EarScene { ground = q => 24f + 0.05f * q.y }, walk = t => (new Vector3(0f, 25.6f, t < 4f ? 0f : Mathf.Min((t - 4f) * 1.3f, 20.8f)), 0f) };
-                    Stand(p.land.scene, Groves.Kind.Leaf, 130, new Vector2(0f, 30f), 90f, 5f, 21);
-                    Stand(p.land.scene, Groves.Kind.Palm, 12, new Vector2(-26f, -8f), 26f, 3.5f, 23);
-                    Stand(p.land.scene, Groves.Kind.Grass, 20, new Vector2(0f, 4f), 30f, 0.5f, 25);
-                    p.onto = _ => FootOn.Leaves;
-                    break;
                 case "home":
                 case "walk":
                     HomeGround(p);
@@ -132,6 +126,14 @@ public static class AllByEar
             p.landEar = On(middle - sea * 3.1f, 0.75f);
             p.land.walk = Still(p.landEar, toFire + 180f);
             Fires(p, On(middle, 0.4f), 1f);
+            return;
+        }
+        if (p.id == "wood")
+        {
+            Vector2 Up(float t) => middle - sea * (72f + 1.3f * Mathf.Clamp(t - 4f, 0f, 16f)) + across * 6f;
+            Stand(scene, Groves.Kind.Leaf, 30, middle - sea * 88f, 40f, 5f, 37);
+            p.land.walk = t => (On(Up(t), 1.6f), toFire);
+            p.onto = _ => FootOn.Leaves;
             return;
         }
         Vector2 At(float t) => middle + sea * (47f - 1.35f * Mathf.Clamp(t - 1f, 0f, 78f)) + across * (2.6f * Mathf.Exp(-Mathf.Pow((t - 36f) / 8f, 2f)));

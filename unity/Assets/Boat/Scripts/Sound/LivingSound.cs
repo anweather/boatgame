@@ -15,6 +15,7 @@ public sealed class LivingSound : MonoBehaviour
     readonly Dictionary<string, System.Func<float[]>> makes = new();
     readonly Dictionary<string, Voice> voices = new();
     readonly Dictionary<string, float> wants = new();
+    readonly HashSet<string> quiet = new();
     LivingClips list;
     ILivingPlace place;
     string town;
@@ -68,7 +69,15 @@ public sealed class LivingSound : MonoBehaviour
         foreach (var s in strokes)
             if (calls.ContainsKey(s.clip) || list.all.ContainsKey(s.clip)) waiting.Add(s);
         heard.Beds(place, ear, clock, beds);
-        foreach (var b in beds) Turn(b);
+        quiet.Clear();
+        foreach (string key in wants.Keys) quiet.Add(key);
+        foreach (var b in beds)
+        {
+            Turn(b);
+            quiet.Remove(b.Key);
+        }
+        foreach (string key in quiet) wants[key] = 0f;
+        Stilled();
         place.Speaks(ear, clock);
     }
 
@@ -117,8 +126,8 @@ public sealed class LivingSound : MonoBehaviour
         var read = new Dictionary<string, HeldSamples>(banks);
         makes[LivingHeard.TalkBed] = () => LivingBeds.Talk(lines, Samples(read, "floor-talk")?[0], seed);
         makes[LivingHeard.WorkBed] = () => LivingBeds.Work(Taken(read, tools), seed);
-        foreach (string bed in new[] { LivingHeard.Crickets, LivingHeard.DawnBirds })
-            if (list.all.ContainsKey(bed)) makes[bed] = () => Samples(read, bed)[0];
+        if (list.all.ContainsKey(LivingHeard.DawnBirds)) makes[LivingHeard.DawnBirds] = () => Samples(read, LivingHeard.DawnBirds)[0];
+        if (list.all.ContainsKey(NightSingers.Clip)) makes[NightSingers.Clip] = () => NightSingers.Cricket(Samples(read, NightSingers.Clip)[0]);
         string forTown = town;
         foreach (bool woman in new[] { true, false })
             BankReader.Made(() => System.Array.ConvertAll(LivingBeds.Calls(woman, seed), HeldSamples.Of), made =>
@@ -169,26 +178,39 @@ public sealed class LivingSound : MonoBehaviour
 
     string NameOf(string bed) => $"Living: {town}, {bed}";
 
+    void Stilled()
+    {
+        quiet.Clear();
+        foreach (var kv in voices) if (kv.Key.StartsWith("cricket") && wants[kv.Key] <= 0f && kv.Value.source.volume < 1e-4f) quiet.Add(kv.Key);
+        foreach (string key in quiet)
+        {
+            Voices.Forget(voices[key]);
+            voices.Remove(key);
+            wants.Remove(key);
+        }
+    }
+
     void Turn(LivedBed b)
     {
-        if (!voices.TryGetValue(b.clip, out var v))
+        if (!voices.TryGetValue(b.Key, out var v))
         {
             if (b.loud < 1e-3f) return;
             if (!makes.TryGetValue(b.clip, out var make)) return;
             v = Voices.Loop(Beds, null, transform, false, 1f, BedFar);
-            LoopsHeld.Into(v, NameOf(b.clip), make, 70);
+            LoopsHeld.Into(v, NameOf(b.clip), make, 70 + voices.Count);
             v.fall = _ => 1f;
-            if (b.clip is LivingHeard.Crickets or LivingHeard.DawnBirds) v.bed = AllRound.Life;
+            if (b.clip == LivingHeard.DawnBirds) v.bed = AllRound.Life;
             v.source.transform.position = b.at;
-            voices[b.clip] = v;
+            voices[b.Key] = v;
+            if (b.pitch > 0f) v.source.pitch = b.pitch;
         }
-        wants[b.clip] = b.loud;
+        wants[b.Key] = b.loud;
         v.source.transform.position = Vector3.Lerp(v.source.transform.position, b.at, 0.15f);
     }
 
     void Ease()
     {
-        float k = 1f - Mathf.Exp(-GameClock.Step / Eases);
-        foreach (var kv in voices) kv.Value.source.volume = Mathf.Lerp(kv.Value.source.volume, wants.TryGetValue(kv.Key, out float loud) ? loud * Truly.Share(Beds) : 0f, k);
+        float slow = 1f - Mathf.Exp(-GameClock.Step / Eases), quick = 1f - Mathf.Exp(-GameClock.Step / NightSingers.Follows);
+        foreach (var kv in voices) kv.Value.source.volume = Mathf.Lerp(kv.Value.source.volume, wants.TryGetValue(kv.Key, out float loud) ? loud * Truly.Share(Beds) : 0f, kv.Key.StartsWith("cricket") ? quick : slow);
     }
 }

@@ -1491,6 +1491,7 @@
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/NeverTwice.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/NightSingers.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/OneShotSizes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/OpenSeaHeard.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/PartsMixer.cs"                                  Module="sound" />
