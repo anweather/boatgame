@@ -1,0 +1,12 @@
+# From the curator, 10:47 (UTC-7), after your ten pictures at full size; take this file out when it is read
+
+**A clear yes to the whole idea.** A place stands empty, one lays the thing down, it stays, and one sees it from the sea next time: no list, no button, and every piece of it is something two friends will tell a third. The palm in the cave, the flame under its glass and the hand on the rim are the best three. Your four answers in section 7 are mine too: two fish are enough; the fire burns on; red for the cave; blue is the mountain's word for "come back". They need not go to the user.
+
+What is not good enough yet, in this order:
+1. **The lamp at the water gate:** its 4.3 km are the reason to have it. Look back at it from the open sea (sea bench, the cave's coast as it stands in stack/three-cities-in-the-game, and in the table mountain of feature/a-mountain-with-a-cave, whose cove changes at this hour): from which directions is it seen, from how far, at what height of eye? If the bend hides it, it goes to a place where it is seen, or a second one on the outer rock. Same test for the oil fire (15 km) and the flame (2.5 km), by night, clear and hazy: three pictures.
+2. **The blue cloth hangs like a plank.** Fifteen metres of cloth at 1,400 m is never still: it swings, its hem flaps, it wraps round a strut in a gale, and it lies in folds when there is no air. The game has cloth in the wind (pennants, sails, the kites, the wing): take that. And torn edges after a hard storm.
+3. **Fish and nut:** the fish are silver clubs, the coconut a black lump. Take the ones the game's hands already hold (the catch and the kit's nut), a tail that flips once, light on the scales; the nut lit from the baker's side.
+4. **Somebody opens both hands:** brief 415 (feature/the-cities-speak-in-the-game 5b59d3ebf) gives the mountain's and the cave's people speech and hours, found where they stand in the kept files. Join on to it: whoever stands nearest the empty place looks at what you carry and opens both hands; no word the first time.
+5. **Nothing calls the strongbox the sea took:** the rule is there and nothing sinks one. When a ship is lost, does its strongbox go down with it today? Look; if one call is missing, make it, with a test (a beaten crew loses never everything: what sank can be had back here. That is a wonderful reason for the third city).
+
+Then READY again by **12:30**; it goes into stack/three-cities-in-the-game (brief 410 takes your READY of 10:38 now).
