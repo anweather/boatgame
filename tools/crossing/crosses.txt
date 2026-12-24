@@ -856,6 +856,10 @@ IslandMaker/Spires/SpireRope.cs
 IslandMaker/Spires/SpireSearch.cs
 IslandMaker/Spires/SpireSizes.cs
 IslandMaker/Spires/SpireWay.cs
+IslandMaker/Stem/StemIsle.cs
+IslandMaker/Stem/StemPlaces.cs
+IslandMaker/Stem/StemShaft.cs
+IslandMaker/Stem/StemSwitch.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
@@ -972,6 +976,8 @@ Land/WinkLine.cs
 LandPlan/BeachPlants.cs
 LandPlan/BehindHills.cs
 LandPlan/BoxesSeen.cs
+LandPlan/BlownFalls.cs
+LandPlan/BrimWet.cs
 LandPlan/BrokenCliffsSwitch.cs
 LandPlan/CaveField.cs
 LandPlan/CavePlan.cs
@@ -1302,6 +1308,7 @@ MadeIslands/PlannedSettlementGround.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
 MadeIslands/ValleyIslePlaces.cs
+MadeIslands/StemAir.cs
 MadeIslands/WildWoods.cs
 Materials/FloraKind.cs
 Materials/FrondColours.cs
@@ -1712,6 +1719,7 @@ World/LadderWalk.cs
 World/LaidCorner.cs
 World/LaidLight.cs
 World/LaidSum.cs
+World/LandOverhead.cs
 World/LaneFaces.cs
 World/LeafLight.cs
 World/LeafSheetsHeld.cs

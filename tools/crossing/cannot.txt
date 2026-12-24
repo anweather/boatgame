@@ -103,3 +103,9 @@ World/WingText.cs writes and reads its numbers by the invariant culture, which a
 IslandMaker/City/PeakStairRock.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/PeakLandingWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/Grounds/PeakStairMet.cs asks the stair for its line (PeakStair), which keeps the way it finds until it is asked again (Lazy)
+IslandMaker/Stem/StemLand.cs makes the isle's grounds by IslandShape, whose recipe is copied by MemberwiseClone and whose shore is kept in cloned arrays, which a page has not; the page asks StemIsle itself
+Land/Raising/StemAirStepMade.cs is a step of raising an island on its worker (RaisingStep), and a page has one thread; the page asks StemAir itself
+LandPlan/CliffBirds.cs goes over the Evening Door's ledges as its rock hands them one by one (IEnumerable), from a file a page has not
+MadeIslands/StemCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same solid (StemIsle.Rock) beforehand
+MadeIslands/StemFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
+MadeIslands/StemIslesHanded.cs makes the isles once behind a lock, asked by many workers (Lazy, lock), and a page has one thread

@@ -10,6 +10,13 @@ public class EarsHeard : MonoBehaviour
 
     public static EarPlace Now { get; private set; } = EarPlace.Outdoors;
 
+    static void Roofed()
+    {
+        var under = Now;
+        under.roofed = 1f;
+        Now = under;
+    }
+
     public static float Air { get; set; }
 
     TownHeard.Reaching reaches = TownHeard.Reaching.All;
@@ -96,6 +103,7 @@ public class EarsHeard : MonoBehaviour
         var now = EarPlace.Of(hits, WindFrom, places.Leafy, lee, over, sea);
         Now = begun ? EarPlace.Eased(Now, now, EarPlace.Share(GameClock.Step)) : now;
         begun = true;
+        if (LandOverhead.Any && LandOverhead.Dry(ear, Vector3.down)) Roofed();
         if (!GameClock.Reached(nextRoom)) return;
         nextRoom = GameClock.Next(RoomEvery);
         var made = RoomMade.Of(hits).Turned(Ahead);

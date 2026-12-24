@@ -25,6 +25,9 @@ Shader "Boat/Broken Cliff"
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
         #define AIR_LOOKS
+        #ifdef _ROCK_STEM
+        #define _ROCK_PEAK 1
+        #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -87,11 +90,14 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK
+            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK _ROCK_STEM
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #pragma shader_feature_local_fragment _ROCK_PAVED
             #ifdef _ROCK_PAVED
             #include "PavedRock.hlsl"
+            #endif
+            #ifdef _ROCK_STEM
+            #include "SeaThrown.hlsl"
             #endif
             #include "../../World/Shaders/GroundShade.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
@@ -207,6 +213,16 @@ Shader "Boat/Broken Cliff"
                 #endif
                 #ifdef DARK_PLACES
                 lit += dark.lamps + HandLampsOn(p, bent, GetNormalizedScreenSpaceUV(input.positionCS)) - fromBelow * (1.0 - dark.sun);
+                #endif
+                #ifdef _ROCK_STEM
+                float3 over = float3(p.x, p.y - _SeaLevel, p.z);
+                float thrown = ThrownNets(over, n, light.direction, _EffectTime, footprint) * ThrownIn(lies);
+                [branch] if (thrown > 0.0)
+                {
+                    float3 from = ThrownFrom(over, light.direction) + float3(0.0, _SeaLevel, 0.0);
+                    lit += light.color * half3(0.8, 1.0, 0.92) * (thrown * CloudShadow(from.xz) * MainLightRealtimeShadow(TransformWorldToShadowCoord(from)));
+                }
+                lit += ThrownSky(over, n, _EffectTime, footprint, SampleSH(half3(0.0, 1.0, 0.0))) * ThrownIn(lies);
                 #endif
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);

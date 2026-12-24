@@ -284,12 +284,34 @@ public sealed class IslandWorld
         Forget();
     }
 
+    ISpiresStood[] besides = System.Array.Empty<ISpiresStood>();
+
+    public void StandBeside(ISpiresStood of)
+    {
+        var had = Volatile.Read(ref besides);
+        var all = new ISpiresStood[had.Length + 1];
+        had.CopyTo(all, 0);
+        all[^1] = of;
+        Volatile.Write(ref besides, all);
+        Forget();
+    }
+
+    public T Beside<T>() where T : class, ISpiresStood
+    {
+        foreach (var of in Volatile.Read(ref besides))
+            if (of is T asked) return asked;
+        return null;
+    }
+
     public List<IslandPlan> Spires(int worldSeed)
     {
-        if (SpiresFrom is not { } of) return NoSpires;
+        var others = Volatile.Read(ref besides);
+        if (SpiresFrom is not { } && others.Length == 0) return NoSpires;
         lock (keptLock)
             if (KeptFor(worldSeed).spires is { } known) return known;
-        var made = of.Stood(worldSeed).ConvertAll(s => IslandPlan.MakeSpireIsle(s, worldSeed));
+        var stood = SpiresFrom is { } of ? of.Stood(worldSeed) : new List<SpireStood>();
+        foreach (var other in others) stood.AddRange(other.Stood(worldSeed));
+        var made = stood.ConvertAll(s => IslandPlan.MakeSpireIsle(s, worldSeed));
         lock (keptLock) return KeptFor(worldSeed).spires ??= made;
     }
 

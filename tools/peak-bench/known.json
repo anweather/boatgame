@@ -1,0 +1,14 @@
+{
+  "at": [-108000, -30000],
+  "weather": "humidity=0.45,wind=2",
+  "isles": {
+    "crown": { "hour": 9.5 },
+    "rift": { "hour": 10.5, "spot": 12 },
+    "steps": { "hour": 10 },
+    "leaners": { "hour": 9.5 },
+    "blade": { "hour": 10 },
+    "gate": { "hour": 9.5 },
+    "hat": { "hour": 10 },
+    "tilt": { "hour": 9 }
+  }
+}

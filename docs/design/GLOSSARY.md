@@ -2068,6 +2068,11 @@ and the sailing word follows once in brackets.
   ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
 
+**Island on a stem**, **stem** and **brim**
+: A kind of island (brief 420, `StemIsle`, `-stem-isles`, off): a wooded land in the air, up to some 200 m high, on one pillar of old rock,
+  the **stem**, with sea under its edge, the **brim**. One sails in under it. In the stem are a crack a raft goes into and
+  a shaft with a ledge winding up it; near its mouth a hole goes through the land, straight over the raft.
+
 **Island of spires** and **spire**
 : A kind of island (brief 406, `SpireIsle`, `-spire-isles`, off): a broad mountain and out of it needles of rock in rows, the **spires**, each five to
   ten times as high as it is thick, on the crests, in the wood at the foot and in the sea before the shore. Three sizes; the great one, one a world,
