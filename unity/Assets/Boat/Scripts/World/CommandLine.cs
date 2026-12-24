@@ -23,6 +23,7 @@ public static class CommandLine
 
     public static readonly CommandSwitch[] Switches =
     {
+        new("-a-lamp-with-a-lid", "land", "off: no lidded lamp stands on the dock's piles, and none hangs in a window"),
         new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
@@ -274,6 +275,7 @@ public static class CommandLine
         new("-hand-shown", "land", "on (D66); -not hand-shown: a log or the mast is carried low, before one's feet, goes in from close by only, and the raft's empty places are marked until the first log is laid"),
         new("-helm-shown", "menu", "on (D66); -not helm-shown: the mark of the steering oar does not say how far over it lies, and nothing points to the oars when the mast is gone"),
         new("-notice-picture", "save", "unset: no picture"),
+        new("-paint-files", "kit", "off: the kit's paintings are read from the build, or painted when a wall first wears them (on: all of them painted into files beside the game, for the tool, and the game ends)"),
         new("-passage", "measure", "off"),
         new("-passage-film", "measure", "unset: no film"),
         new("-passage-frames", "measure", "unset: the passage's own"),
@@ -285,6 +287,7 @@ public static class CommandLine
         new("-people-make-way", "people", "on (D66); -not people-make-way: townspeople walk through you (with -people the home village's, with -cap-town the caps')"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
+        new("-running-sand", "land", "on (D66); -not running-sand: the sand of a beach lies still in any wind"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
         new("-sail-in-hurry", "measure", "off"),

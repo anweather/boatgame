@@ -16,16 +16,22 @@ public static class HeldStuffs
     public static (TouchStuff stuff, float kilos) Of(LooseKind kind) => kind switch
     {
         LooseKind.Flax or LooseKind.ShelterRoll or LooseKind.RaftMat => (TouchStuff.Thatch, 3f),
-        LooseKind.OldSail or LooseKind.WovenSail or LooseKind.GuestsBundle => (TouchStuff.Cloth, 10f),
+        LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail or LooseKind.GuestsBundle => (TouchStuff.Cloth, 10f),
+        LooseKind.Parcel => (TouchStuff.Cloth, 5f),
         LooseKind.RackPoles => (TouchStuff.Bamboo, 4f),
         LooseKind.Lamp => (TouchStuff.Iron, 1.1f),
         LooseKind.Mould => (TouchStuff.Oak, 0.4f),
         LooseKind.Resin => (TouchStuff.Stone, 0.4f),
         LooseKind.Fish => (TouchStuff.Flesh, 1.3f),
         LooseKind.Torch => (TouchStuff.Oak, 0.6f),
+        LooseKind.LidLamp => (TouchStuff.Clay, 1.1f),
         LooseKind.Coconut => (TouchStuff.Oak, 1.5f),
         LooseKind.Hook or LooseKind.Oar => (TouchStuff.Oak, 3f),
         LooseKind.Log or LooseKind.Mast or LooseKind.Timber => (TouchStuff.Oak, 60f),
+        LooseKind.CarvedTern or LooseKind.WarningStick or LooseKind.NameBoard or LooseKind.MarkedBark or LooseKind.KnottedWay => (TouchStuff.Oak, 0.5f),
+        LooseKind.ShellString => (TouchStuff.Shell, 0.3f),
+        LooseKind.RopeFid => (TouchStuff.Shell, 0.5f),
+        LooseKind.CountCord => (TouchStuff.Rope, 0.2f),
         _ => (TouchStuff.Oak, 1f),
     };
 }

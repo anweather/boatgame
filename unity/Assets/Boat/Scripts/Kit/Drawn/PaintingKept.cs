@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The kit's paintings as textures (#1708). Painting one from its numbers and pressing it small holds a frame for a tenth of a second to a whole one, and painting all of them as the game woke took 34 s of every start: so the
+// build carries them finished (StreamingAssets/Paintings) and one is read when the first wall that wears it is drawn. The wall has the painting's mean at once; the picture is read off the main thread and handed to the graphics
+// card one a frame. A painting there is no file of is painted there and then, as ever, and kept beside the game under the print of the code that painted it. -paint-files paints every one of them into that folder, for the tool.
+public static class PaintingKept
+{
+    public const string Flag = "-paint-files", CacheOff = "-no-island-cache";
+
+    sealed class Places
+    {
+        public readonly string shipped = Path.Combine(Application.streamingAssetsPath, PaintingFile.FolderName), own = Own();
+        public int filled = -1;
+    }
+
+    static readonly Lazy<Places> places = new(() => new Places());
+
+    static string Own()
+    {
+        if (CommandLine.Has(CacheOff)) return null;
+        string beside = Path.GetDirectoryName(Application.dataPath);
+        string kept = Application.isEditor ? Path.Combine(beside, "Builds", "island-cache")
+            : Path.Combine(Application.platform == RuntimePlatform.OSXPlayer ? Application.temporaryCachePath : beside, "IslandCache");
+        return Path.Combine(kept, "paintings", typeof(KitPaintings).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Known()
+    {
+        string own = places.Value.own;
+        if (!CommandLine.Has(Flag) || own == null) return;
+        float from = GameClock.RealSeconds;
+        long bytes = 0;
+        var all = Everyone().ToList();
+        foreach (var p in all)
+        {
+            var made = Painted(p, KitDrawn.MeanSide, out byte[] picture, out var file);
+            Write(Path.Combine(own, PaintingFile.NameOf(p)), file, picture);
+            bytes += picture.Length;
+            UnityEngine.Object.Destroy(made);
+        }
+        string said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "PAINTINGS {0} made, {1:0.0} MB, in {2:0} s, in {3}", all.Count, bytes / 1048576f, GameClock.RealSeconds - from, own);
+        File.WriteAllText(Path.Combine(own, PaintingFile.ListName), said);
+        Debug.Log(said);
+        Application.Quit();
+    }
+
+    static IEnumerable<KitPainting> Everyone() => KitPaintings.All.Concat(KitGrain.Stuffs.Select(KitGrain.TonesOf));
+
+    static string FileOf(KitPainting p)
+    {
+        var at = places.Value;
+        string name = PaintingFile.NameOf(p), shipped = Path.Combine(at.shipped, name);
+        if (File.Exists(shipped)) return shipped;
+        if (at.own == null) return null;
+        string own = Path.Combine(at.own, name);
+        return File.Exists(own) ? own : null;
+    }
+
+    public static bool Has(string look) => KitPaintings.Of(look) is { } p && FileOf(p) != null;
+
+    public static Texture2D Of(KitPainting p, int side)
+    {
+        if (FileOf(p) is { } path && Opened(path, p, out var file)) return Read(p, path, file, side);
+        var made = Painted(p, side, out byte[] picture, out var kept);
+        if (places.Value.own is { } own) Task.Run(() => Write(Path.Combine(own, PaintingFile.NameOf(p)), kept, picture));
+        return made;
+    }
+
+    static bool Opened(string path, KitPainting p, out PaintingFile file)
+    {
+        try
+        {
+            using var from = File.OpenRead(path);
+            return PaintingFile.Head(from, p, out file);
+        }
+        catch (IOException)
+        {
+            file = default;
+            return false;
+        }
+    }
+
+    static Texture2D Read(KitPainting p, string path, PaintingFile file, int side)
+    {
+        const int Plain = 4;
+        var picture = new Texture2D(Plain, Plain, TextureFormat.RGB24, false) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
+        picture.SetPixels(Enumerable.Repeat(file.mean.gamma, Plain * Plain).ToArray());
+        picture.Apply(false);
+        StandInLooks.Known(picture, side, file.mean);
+        if (Application.isPlaying) Fill(picture, path, file);
+        else Filled(picture, file, Body(path, file));
+        return picture;
+    }
+
+    static async void Fill(Texture2D picture, string path, PaintingFile file)
+    {
+        byte[] body = await Task.Run(() => Body(path, file));
+        while (places.Value.filled == GameClock.Frame) await Task.Yield();
+        if (picture == null || body == null) return;
+        places.Value.filled = GameClock.Frame;
+        Filled(picture, file, body);
+    }
+
+    static byte[] Body(string path, PaintingFile file)
+    {
+        try
+        {
+            using var from = File.OpenRead(path);
+            from.Seek(PaintingFile.HeadBytes, SeekOrigin.Begin);
+            var body = new byte[file.bytes];
+            for (int got = 0, n; got < body.Length; got += n)
+                if ((n = from.Read(body, got, body.Length - got)) == 0) return null;
+            return body;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
+    static void Filled(Texture2D picture, PaintingFile file, byte[] body)
+    {
+        if (body == null) return;
+        picture.Reinitialize(file.width, file.height, (TextureFormat)file.format, true);
+        picture.LoadRawTextureData(body);
+        picture.Apply(false, true);
+    }
+
+    static Texture2D Painted(KitPainting p, int side, out byte[] picture, out PaintingFile file)
+    {
+        var made = new Texture2D(p.width, p.height, TextureFormat.RGB24, true) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
+        made.SetPixels(p.Pixels());
+        made.Apply(true);
+        made.Compress(true);
+        picture = made.GetRawTextureData();
+        file = new PaintingFile(p.width, p.height, (int)made.format, picture.Length, StandInLooks.MeanOf(made, side));
+        return made;
+    }
+
+    static void Write(string path, PaintingFile file, byte[] picture)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            string part = path + ".part";
+            using (var to = File.Create(part)) file.Write(to, picture);
+            File.Delete(path);
+            File.Move(part, path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Debug.Log("PAINTINGS could not be kept: " + e.Message);
+        }
+    }
+}

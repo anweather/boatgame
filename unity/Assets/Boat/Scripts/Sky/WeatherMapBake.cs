@@ -53,15 +53,21 @@ public sealed class WeatherMapBake
 
     public void Rows(int from, int to)
     {
-        for (int j = from; j < to; j++)
-            for (int i = 0; i < Texels; i++)
-            {
-                var xz = new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel);
-                var l = (forced is { } f ? forcedAt(f, xz, seed) : WeatherCells.At(seed, xz, drift, systems)).Seen;
-                weather[j * Texels + i] = Weather(l);
-                drawn[j * Texels + i] = Drawn(l);
-                sheets[j * Texels + i] = Sheets(l);
-            }
+        for (int j = from; j < to; j++) Row(j);
+    }
+
+    public void RowsAtOnce(int from, int to) => Parallel.For(from, to, Row);
+
+    void Row(int j)
+    {
+        for (int i = 0; i < Texels; i++)
+        {
+            var xz = new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel);
+            var l = (forced is { } f ? forcedAt(f, xz, seed) : WeatherCells.At(seed, xz, drift, systems)).Seen;
+            weather[j * Texels + i] = Weather(l);
+            drawn[j * Texels + i] = Drawn(l);
+            sheets[j * Texels + i] = Sheets(l);
+        }
     }
 
     public void Gathered()

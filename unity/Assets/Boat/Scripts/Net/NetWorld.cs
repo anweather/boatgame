@@ -102,6 +102,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Resin(long island, int tree, int hand, Vector3 at) => ResinRpc(island, tree, hand, at);
     public void Haul(int id, bool take, Vector3 at) => HaulRpc(id, take, at);
     public void Tow(int id, ulong boat) => TowRpc(id, BoatOf(boat));
+    public void Wink(long told) => WinkRpc(told);
     public void Scoop(Vector3 at) => ScoopRpc(at);
     public void Shelve(int mould, int place) => ShelveRpc(mould, place);
     public void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw) => StampRpc(mould, heap, top, beside, yaw);
@@ -246,6 +247,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (Shared.AnimalSaid?.Invoke(island, herd, which, deed, take, who, at, clock) != true) AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
     }
+
+    [Rpc(SendTo.NotMe)] public void WinkRpc(long told) => LidLamps.Heard(told);
 
     [Rpc(SendTo.NotMe)] public void PackRpc(long island, byte[] told) => PackAtHand.Heard(island, told);
 

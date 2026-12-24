@@ -247,7 +247,7 @@ public class FarShapes : MonoBehaviour
         Make(seed, cam);
         if (island == null) return;
         var air = AirInPlay.Written;
-        if (FarSights.On) sights.Begin();
+        if (FarSights.SmokeShown) sights.Begin();
         foreach (var f in far.Values)
         {
             if (f.mesh == null) continue;
@@ -257,11 +257,8 @@ public class FarShapes : MonoBehaviour
             float away = (centre - eye).magnitude;
             bool handing = islands != null && islands.ShowsNear(f.plan);
             float left = handing ? Reach.FarLeft(f.plan, Reach.Away(centre, eye, height)) : 1f;
-            if (FarSights.On)
-            {
-                sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
-                sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
-            }
+            if (FarSights.SmokeShown) sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
+            if (FarSights.On) sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
             if (left <= 0f || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
@@ -280,7 +277,7 @@ public class FarShapes : MonoBehaviour
             Drawn++;
             if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
-        if (FarSights.On) sights.End();
+        if (FarSights.SmokeShown) sights.End();
         DrawThings(cam.transform.position, air);
     }
 

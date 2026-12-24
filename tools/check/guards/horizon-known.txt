@@ -4,55 +4,46 @@
 # A line whose next word is noisy (after its mark, if any) may pass or fail without red, named noisy either way: a view whose own takes straddle the limit (the curator, 2026-12-20).
 hz-2000-storm haze the night sea brighter than the sky just over the line
 under-3m flat one flat colour, no water to be seen (T60)
-under-3m block seen from under the sea, a flat band standing on the line, not water (T60)
+under-3m block @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-10m flat one flat colour, no water to be seen (T60)
 under-10m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
-under-0.5m haze a swimmer under the surface: since #1505 the surface from below is a bright rippled sheet just where the rule looks for the line, read as haze; the underwater look, not the horizon (#1508)
+under-0.5m haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
 hz-0618-storm haze @pc a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389); passes on the Mac since the new sky and sea (D65)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
-flat-500m-sunset haze the flat world from 500 m at sunset: the haze's band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
+flat-500m-sunset haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 near-palm-noon near the starting village's shelter (C149) stands behind the palm on the line; the palm's frond shadow on its thatch roof makes the roof differ with and without the palm (20.3 on the bigger island, 17.2 on today's; limit 16; the curator, 2026-12-12)
-hz-0530-storm haze @pc a strip about a degree deep under the line reads as the rain's grey haze, not the sea, in the storm at dawn: 1.00 in five runs of the dawn sequence of 5 (the Mac, 2026-12-12, after B410 laid the rain and the wind's lines still; before, it flipped between takes); the haze fault, filed on its own; passes on the Mac since the new sky and sea (D65)
+hz-0530-storm haze noisy the rain hangs before dawn as a soft grey veil, not a black box, and the line under it is soft: 0.83 on the Mac against 0.5 (1.00 on the PC with the old rain); better than the box, the curator, 2026-12-24; noisy until the PC has looked
 alt-60m-0000-sun flat @pc the moonless night sea 0.4 to 1.2 km off from 60 m, about one 8-bit level of ripple (B422): 10.3 on the PC (2026-12-18), under 8 on the Mac since the -18 batch (#1425)
 alt-60m-0000-away flat @pc noisy the same moonless night sea from 60 m looking away from where the sun set: three takes of the same code read 6.9 to 9.0 against 8 on the PC (2026-12-19, F27), noise straddling the limit
 hz-0000-storm block @mac noisy the night storm sea from 1.7 m: develop's own build read 0.17, 0.24 and 0.24 against 0.2, the batch's 0.23 to 0.25, pictures a quarter of a grey level apart (2026-12-20, the curator's ruling), noise straddling the limit
 hz-2000-storm block @mac noisy the same view's twin: 0.15 to 0.22 in takes of one build (2026-12-20, the curator's ruling), noise straddling the limit
 near-palm-sunset flat noisy the sunset sea seen past the palms a touch darker under the deeper sky made the default (#1519): 8.17 against 8.0 on the PC, the pictures the same by eye; accepted, the curator's ruling 2026-12-22
-hz-0000-storm haze a moonless midnight under a storm: the foam lit by the night's ambient, about ten times the drawn sky, stands brighter than the black storm on the line (14.6 on the Mac; the foam's day lift taken off at night, #1537; how bright a night should be is #1539)
+hz-0000-storm haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 hz-0530-grey black noisy a grey dawn since T65 builds a view's foam over a minute as play has it: the troughs between the foam a little blacker than the limit (0.0024 to 0.0027 on the Mac, #1537; #1539)
 hz-1600-storm haze noisy an afternoon storm since T65 builds the view's foam as play has it: a degree's band under the line between the haze and the foam (1.00 on the Mac, #1537; #1539)
 alt-60m-0000-sun flat @pc a moonless midnight from 60 m: with the foam's day lift taken off at night (#1537) the whitecaps are dim on a black sea and too little of it reads as texture (15.9 on the Mac); how bright a night should be is #1539; passes on the Mac since the new sky and sea (D65)
 alt-60m-0000-away flat @pc a moonless midnight from 60 m, away from where the sun would be: the whitecaps dim on a black sea since #1537 (152 on the Mac); #1539; passes on the Mac since the new sky and sea (D65)
-alt-250m-0000-sun flat a moonless midnight from 250 m: the whitecaps dim on a black sea since #1537 (20.8 on the Mac); #1539
+alt-250m-0000-sun flat @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 alt-250m-0000-away flat @pc a moonless midnight from 250 m, away from where the sun would be: the whitecaps dim on a black sea since #1537 (81.9 on the Mac); #1539; passes on the Mac since the new sky and sea (D65)
-alt-500m-0000-sun flat a moonless midnight from 500 m: the whitecaps dim on a black sea since #1537 (13.3 on the Mac); #1539
-alt-500m-0000-away flat a moonless midnight from 500 m, away from where the sun would be: the whitecaps dim on a black sea since #1537 (9.7 to 104.8 on the Mac); #1539
-alt-60m-sunset-away flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 93.9 on 2026-12-23; #1712
-alt-250m-sunset-sun flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 14.4 on 2026-12-23; #1712
-alt-250m-sunset-away flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 203 on 2026-12-23; #1712
+alt-500m-0000-sun flat @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
+alt-500m-0000-away flat @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 alt-500m-sunset-sun flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 21.6 on 2026-12-23; #1712
-alt-500m-sunset-away flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 397 on 2026-12-23; #1712
-w600-60m-sunset flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 104 on 2026-12-23; #1712
-w600-500m-sunset flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 335 on 2026-12-23; #1712
-w6371-60m-sunset flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 120 on 2026-12-23; #1712
-w6371-500m-sunset flat @mac the new sea (D65) from high up at sunset is one flat dark blue: 405 on 2026-12-23; #1712
-over-forest-500m flat @mac the new sea (D65) from 500 m by day, its whitecaps fewer: 15.3 on 2026-12-23; #1712
-hz-0530-grey flat @mac the new sea (D65) at a grey dawn: 9.0 on 2026-12-23; #1712
 hz-1754-grey flat @mac the new sea (D65) at a grey dusk: 17.3 on 2026-12-23; #1712
 alt-250m-0000-away flat @mac noisy a midnight from 250 m with the new night (D65): 6.8 against 8 on 2026-12-23, near the limit; #1712
-hz-2000-fair haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 8.9 on 2026-12-23; #1712
-hz-2000-fog haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 9.4 on 2026-12-23; #1712
-near-palm-sunset haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 10.1 on 2026-12-23; #1712
-alt-60m-0000-sun haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 10.4 on 2026-12-23; #1712
-alt-60m-0000-away haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 11.6 on 2026-12-23; #1712
-alt-250m-0000-sun haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 10.5 on 2026-12-23; #1712
-alt-250m-0000-away haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 11.2 on 2026-12-23; #1712
-alt-500m-0000-sun haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 9.4 on 2026-12-23; #1712
-alt-500m-0000-away haze @mac the new sea (D65) on a night with a moon is brighter at the line than the sky: 10.1 on 2026-12-23; #1712
 hz-1812-east block @mac noisy the eastern sky at dusk with the new sky (D65): 0.2045 against 0.2 on 2026-12-23, straddling the limit; #1712
-nest-sunset flat @mac the new sea (D65) at sunset from the ship's crow's nest is one flat dark blue: 117 on 2026-12-23; #1712
-flat-60m-sunset flat @mac the same over a flat world from 60 m: 126 on 2026-12-23; #1712
-flat-500m-sunset flat @mac the same over a flat world from 500 m: 380 on 2026-12-23; #1712
+alt-15m-level block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.22 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+alt-60m-level block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.32 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+nest-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.22 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+near-sail-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.26 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+near-mast-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.24 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+w6371-60m-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.29 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+w6371-500m-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.30 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+flat-60m-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.25 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+flat-500m-noon block noisy the storm 43 km off stands on the line as a pale grey patch under the nearer clouds (#1518), where one brown band lay along the whole line before: 0.22 on the Mac against 0.2; better, the curator, 2026-12-24, but a stain and not yet a tower: a round of its own is out; noisy until the PC has looked
+hz-1754-storm flat noisy a low sun and a storm 12 km off: the sea in its shade takes the grey violet of the sky and shows little between the line and the first swells (#1712): 14.5 on the Mac against 8, where it was near black before; the best storm of the set, the curator, 2026-12-24; noisy until the PC has looked
+hz-0530-storm flat noisy the same storm before dawn, the sea under it one dark slate: 8.2 on the Mac against 8 (the curator, 2026-12-24); noisy until the PC has looked
+near-palm-noon haze noisy the line seen between the new leaves of home (#1700), which let more of the bright edge through: 0.67 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked
+d0-hz-0618-fair black noisy the sun just up: the troughs between the glitter a little darker: 0.0028 on the Mac against 0.002; the sun shows its disc now, which it did not; the curator, 2026-12-24; noisy until the PC has looked

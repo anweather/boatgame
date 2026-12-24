@@ -205,6 +205,7 @@ public partial class Village : MonoBehaviour
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
+        if (LooseThings.Instance != null) LooseThings.Instance.MakeLidLamps();
         if (LooseThings.Instance != null) LooseThings.Instance.MakePoles();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);

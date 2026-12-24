@@ -254,3 +254,8 @@ export function madeWhole(folder, sign, make) {
   }
   return folder;
 }
+
+export function seenWidely(ring, wide = 44) {
+  const ways = ring.length / 4, light = (i) => { const k = ((i % ways) + ways) % ways * 4; return 0.2126 * ring[k] + 0.7152 * ring[k + 1] + 0.0722 * ring[k + 2]; };
+  return ring.map((v, i) => (i % 4 < 3 ? v : Array.from({ length: 2 * wide + 1 }, (_, n) => light((i - 3) / 4 + n - wide)).reduce((sum, l) => sum + l, 0) / (2 * wide + 1)));
+}

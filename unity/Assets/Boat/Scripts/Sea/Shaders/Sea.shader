@@ -547,7 +547,7 @@ Shader "Boat/Sea"
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
                 float sunward = blue > 0.0 ? BlueSunward(-v, light.direction) : 0.0;
                 half3 atTheLine = FarHaze(p - _WorldSpaceCameraPos);
-                half3 blueLight = BlueByNight(SampleSH(half3(0, 1, 0)) * sqrt(shade), atTheLine) + sun * light.direction.y * 0.6 + flash * 0.5;
+                half3 blueLight = BlueByNight(SampleSH(half3(0, 1, 0)) * sqrt(shade), p - _WorldSpaceCameraPos) + sun * light.direction.y * 0.6 + flash * 0.5;
                 [branch] if (blue > 0.0)
                 {
                     BlueUp = BlueSunUp(light.direction.y);
@@ -632,7 +632,7 @@ Shader "Boat/Sea"
                 [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)),
                     sunward) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0))), blueOpen);
-                [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), atTheLine), blue * (1.0 - stormMet));
+                [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), p - _WorldSpaceCameraPos), blue * (1.0 - stormMet));
                 sky = StormInWater(sky, stormMet, stormLit, storm);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);

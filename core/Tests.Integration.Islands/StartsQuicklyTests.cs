@@ -146,7 +146,7 @@ public class StartsQuicklyTests
     public void TheSwitchesOfOneMachineAloneMakeNoFilesOfTheirOwn()
     {
         var plain = WorkKept.Shaping(new[] { "C:/Boat/Boat.exe", "-all-new" });
-        Assert.AreEqual(plain, WorkKept.Shaping(new[] { "D:/elsewhere/Boat.exe", "-screen-width", "1920", "-all-new", "-started-new" }));
+        Assert.AreEqual(plain, WorkKept.Shaping(new[] { "D:/elsewhere/Boat.exe", "-logFile", "D:/a log/Boat.log", "-timestamps", "-screen-width", "1920", "-screen-height", "1080", "-all-new", "-started-new" }));
         Assert.AreNotEqual(plain, WorkKept.Shaping(new[] { "C:/Boat/Boat.exe", "-all-new", "-not", "trade" }));
     }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb (its floor the village's trodden yard, its cut bank's stones and roots the ground's own, FineGround.Bank), the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo). Far off each long house and the shed is a block (Farther: its walls a box, a hipped roof, both in the old kit's reed as the round huts' walls far off), the plain and the block levels' (Village's stand-ins). Under a long house's rafters about half its bays hang something from the knee purlins (Hung): a bundle of dried leaves, a rolled mat tied at both ends, a net folded over the purlin, or a spear lashed along under the purlin, never over the hearth, never lower than HungClear over the wall's top.
@@ -15,29 +16,28 @@ public static class HomeVillageDrawn
         HomeVillageLaid.Fill();
     }
 
-    const float StainTexel = 0.25f;
-
-    static Texture2D Stain(HomeVillagePlan plan)
+    static Texture2D Stain((float[] heights, int wide, int high, Vector2 from) of)
     {
-        var (lo, hi) = HomeVillageGround.Bounds(plan);
-        int w = Mathf.CeilToInt((hi.x - lo.x) / StainTexel), h = Mathf.CeilToInt((hi.y - lo.y) / StainTexel);
-        var heights = new float[w * h * 2];
-        for (int j = 0; j < h; j++)
-            for (int i = 0; i < w; i++)
-            {
-                var p = lo + new Vector2((i + 0.5f) * StainTexel, (j + 0.5f) * StainTexel);
-                heights[(j * w + i) * 2] = HomeVillageGround.Stained(plan, p);
-                heights[(j * w + i) * 2 + 1] = HomeVillageGround.WallTop(plan, p);
-            }
-        var t = new Texture2D(w, h, TextureFormat.RGFloat, false, true) { name = "Home village's ground for the stain", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
-        t.SetPixelData(heights, 0);
+        var t = new Texture2D(of.wide, of.high, TextureFormat.RGFloat, false, true) { name = "Home village's ground for the stain", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
+        t.SetPixelData(of.heights, 0);
         t.Apply(false, true);
-        KitGroundStain.Show(t, lo, new Vector2(w * StainTexel, h * StainTexel), true);
+        KitGroundStain.Show(t, of.from, new Vector2(of.wide * HomeVillageGround.StainTexel, of.high * HomeVillageGround.StainTexel), true);
         return t;
     }
 
     sealed class Homes : IVillageHomes
     {
+        Task<HomeVillageShapes> ahead;
+
+        public void Ahead(int seed) => ahead = HomeVillageShapes.Ahead(seed, VillageDay.On, NewSounds.Town);
+
+        public HomeVillageShapes Shapes(HomeVillagePlan plan)
+        {
+            var begun = ahead;
+            ahead = null;
+            return HomeVillageShapes.Of(plan, begun, VillageDay.On, NewSounds.Town);
+        }
+
         public bool CoversTheLoom => HomeVillageMadeShown.On;
 
         public bool InPlaceOfTheOld => HomeVillageMadeShown.On;
@@ -96,7 +96,8 @@ public static class HomeVillageDrawn
         if (island.villageRound <= 0f) return null;
         var plan = HomeVillageLaid.PlanOf(island);
         foreach (var fault in plan.Faults()) Debug.LogWarning($"The starting village on seed {seed} was laid by hand for seed 1: {fault}");
-        var stain = Stain(plan);
+        var shapes = (VillageHomes.Laid as Homes ?? new Homes()).Shapes(plan);
+        var stain = Stain(shapes.stain);
         var built = new KitMesh();
         var solid = new KitMesh();
         var woven = new KitMesh();
@@ -124,7 +125,7 @@ public static class HomeVillageDrawn
             KitDrawn.Draw(homes, "Footings", solid, true);
             HomeVillageMadeShown.Bare(homes);
             KitDrawn.Draw(root, "Pads and their walls", pads, true);
-            HomeVillageMadeShown.Draw(village, root, plan, farther);
+            HomeVillageMadeShown.Draw(village, root, plan, shapes, farther);
         }
         else
         {
@@ -135,7 +136,7 @@ public static class HomeVillageDrawn
         }
         var letGo = root.gameObject.AddComponent<HomeVillageLetGo>();
         letGo.stain = stain;
-        if (again && VillageDay.On && NewSounds.Town && TownHeard.Here == null) TownHeard.Here = letGo.heard = HomeVillageHeard.Of(plan);
+        if (shapes.heard != null && TownHeard.Here == null) TownHeard.Here = letGo.heard = shapes.heard;
         letGo.Keep(root);
         letGo.Keep(homes);
         foreach (var h in plan.huts)

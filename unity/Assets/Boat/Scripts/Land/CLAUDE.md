@@ -649,6 +649,15 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/measure/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
 
+### Lidded lamps (brief 331, `-a-lamp-with-a-lid`, off)
+
+- Plain, in the core and in the browser: `LampLid` (the hand on the lid), `LampSeen` (how far, how bright, how many pixels), `WinkLine` (another
+  machine's winks, their lengths kept), `WinkAnswer`, `LampForTheLate`, `LidLampShape`; tests `core/Tests.Land/LidLampTests.cs`, the page `tools/lamp-page/`.
+- `LidLamp` is one lamp drawn, `LidLamps` its keeper (hands, water, fire, ids 70 and 71 on the dock head's low piles), `LidLampsFar` the points from
+  afar, `City/Game/WindowLamps` the two of the people. A turn of the lid goes by `Shared.Send.Wink`, at once and to everybody; the list of loose
+  things carries only where it rests, in `flame` (0 out, 0.5 shut, 1 open), once the winks have been over for `WinkLine.Quiet`.
+- Never seen in a running game yet: `docs/design/studies/lamp-with-a-lid/`, "For the builder with Unity".
+
 ### Timber and resin (B152, `Haul`, `Tow`, `ResinTree`)
 
 - **Timber logs** (`LooseKind.Timber`, ids 70 to 74 on every machine, from 100 after a load): one beside
@@ -964,3 +973,7 @@ A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClo
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
 - **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.
+- **Dry sand that runs in the wind (#1731, `-running-sand`, off):** the rule `RunningSand`, what shelters the sand `SandShelter` (a small map round the eye, laid from
+  `RunningSandStepMade.StandsOn`: rocks, driftwood, the cay's logs, huts), the look `Shaders/RunningSand.hlsl` in `Land.shader`'s pass under its own word `SAND_RUNS`, turned on by
+  `LooksCompiled.Sand` only while a gust passes 7 m/s and the detail is not low. Its numbers `SandFrom`, `SandWhole` and `SandWraps` are the rule's (`RunningSandTests`). Blown sand smooths
+  footprints over (`FootprintBook.blown`, `SandPatch`'s Wash) and is heard (`Sound/SandHeard`). Films: `tools/sea-bench/README.md`, `--sand`.

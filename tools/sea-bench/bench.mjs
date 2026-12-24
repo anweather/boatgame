@@ -7,6 +7,7 @@ import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inp
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
+import { sandFilmed, sandIn, sandKept } from './sand.mjs';
 import { puffsOver } from './puffs.mjs';
 import { craftAsked, craftIn, lampLifted } from '../kit-bench/craft.mjs';
 import { carriedAt, drawnLights, lampAtRest, lampOf, lampOnTheCay } from './lights.mjs';
@@ -409,6 +410,7 @@ export function draw(v) {
     Object.assign(g, lit);
 
     if (shore && v.sets._BeachLook?.[0] > 0) g._Sand = shore.globals._BenchSandAfter;
+    const sand = shore && v.sand && sandIn({ run, t, seq, beach, dll: seaPlainBuilt(t), folder, v, g });
     seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
     for (const i of [0, 1, 2]) seq.lines.push(`storage small${i} 256 256 1 9 4 repeat linear`);
     const side = sea.foam.side, layer = sea.foam.torn ? 'torn' : 'foam', channels = sea.foam.torn ? 4 : 2;
@@ -496,7 +498,8 @@ export function draw(v) {
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
       backdrop('solid');
-      for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid);
+      for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid, sand?.runs);
+      if (sand?.frames.length > 1) sandFilmed({ seq, reflects, shore, sand, g, images: solid, wide, high });
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
       shore.smoke(reflects, g, 'lit', 'deep', 'solid');
     }
@@ -539,7 +542,9 @@ export function draw(v) {
       renameSync(`${keptFoam}.${process.pid}`, keptFoam);
     }
     mkdirSync(dirname(v.out), { recursive: true });
-    writeFileSync(v.out, png(v.width, v.height, linearToRgb(shrunk(seq.read('toned.f32'), wide, high, v.fine), v.width, v.height)));
+    const picture = (lit) => png(v.width, v.height, linearToRgb(shrunk(lit, wide, high, v.fine), v.width, v.height));
+    if (sand?.frames.length > 1) sandKept({ seq, sand, v, picture });
+    writeFileSync(v.out, picture(seq.read('toned.f32')));
     lap('all', began);
     const { width, height, ...view } = v;
     const report = {
@@ -571,6 +576,7 @@ export function options(args) {
   };
   const keep = rest.indexOf('--keep') >= 0 && rest.splice(rest.indexOf('--keep'), 1).length > 0;
   const dry = rest.indexOf('--dry') >= 0 && rest.splice(rest.indexOf('--dry'), 1).length > 0;
+  const sandStill = rest.indexOf('--sand-still') >= 0 && rest.splice(rest.indexOf('--sand-still'), 1).length > 0, sand = value('sand');
   const name = value('look'), look = name === undefined ? {} : looks[name];
   if (!look) throw new Error(`no look ${name}: one of ${Object.keys(looks).join(', ')}`);
   const sets = {};
@@ -585,6 +591,7 @@ export function options(args) {
   const v = { width, height, keep, dry, sets, more };
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: 'all', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1, ambient: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
+  if (sand) v.sand = { wind: Number(sand), gusts: Number(value('gusts') ?? 0.286), frames: Number(value('frames-filmed') ?? 1), rate: Number(value('rate') ?? 10), still: sandStill };
   v.under = more.depth !== undefined;
   v.skyStill = value('sky-still');
   v.probeStars = Number(value('probe-stars') ?? 0) > 0;

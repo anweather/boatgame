@@ -248,6 +248,7 @@ public static class KitPaintings
     public static IEnumerable<string> Looks => byLook.Keys;
 
     public static void Hand(string look, KitPainting painting) => byLook = new Dictionary<string, KitPainting>(byLook) { [look] = painting };
+    public static IEnumerable<KitPainting> All => byLook.Values;
 
     static readonly HashSet<string> aboard = new() { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.RoofHem, CityLooks.RoofThatch, CityLooks.RoofUnder, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WrapRed, CityLooks.WrapBlue, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
 

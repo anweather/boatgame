@@ -38,7 +38,7 @@ public class HomeBoardTests
             foreach (var a in asks.board)
             {
                 var wanted = a.steps.Single();
-                Assert.That(wanted.need, Is.InRange(1, wanted.what == AskPlaces.FishGood ? CrewAsks.MostFish : CrewAsks.MostEach), a.ToString());
+                Assert.That(wanted.need, Is.InRange(1, wanted.what == AskPlaces.FishGood ? VillageAsks.MostFish : VillageAsks.MostEach), a.ToString());
                 Assert.IsTrue(brought.Contains(wanted.what), a.ToString());
                 Assert.AreEqual(DeedKind.Gave, wanted.kind);
                 Assert.AreEqual(HomeSea.Home, wanted.where);

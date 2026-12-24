@@ -45,6 +45,7 @@ public static class SeaInputs
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
+        if (args[0] == "sand") return SandLaid.Frames(args);
         if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture), args.Length > 4 ? args[4] : "woken", args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f, args.Length > 6 ? float.Parse(args[6], CultureInfo.InvariantCulture) : 0f);
         folder = args[0];
         for (int i = 1; i < args.Length; i++)

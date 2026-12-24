@@ -409,6 +409,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ViewsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OutlookTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TrailsToViewsTests.cs" Project="integration.islands" Why="the near isle's trail (islandmaker) on the ground the city's game side hands the bench (city), beside the ordinary islands' trails" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WhatOneFindsTests.cs" Project="integration.islands" Why="the finds of a trail (world, islandmaker) as loose things (land), kept by the save (save), told on the chart and lit from afar by the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NewHomeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/EveningDoorTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NewVillageTests.cs" Project="islandmaker" />
@@ -433,6 +434,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/AllLooksTests.cs" Project="integration.free" Why="one switch asks the sky's and the sea's looks alike (world, sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/FreeOfThePlanTests.cs" Project="integration.free" Why="the far view, the sky and the sea built and run on their faces without the islands' plan (world, air, far, sky, sea; R40)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/PlayedVoyageTests.cs" Project="integration.voyage" Why="the whole voyage played by the rules of the asks, the yard, the song, the storm, the crossing and the new home (asks, goals, boats, city, sky, islandmaker) over the world's own seas" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/FirstEveningsTests.cs" Project="integration.voyage" Why="the first evenings played by the rules of the asks, the shores told of and the seas (asks, goals, talk, crossing, city, islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/SaveGameTests.cs" Project="integration.save" Why="every save version loads to the same snapshot of the islands, the world's shape, the pace, the boats, the cities and the chart (landplan, far, sky, boatplan, islandmaker, chart)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/FreakWaveSavedTests.cs" Project="integration.save" Why="a freak wave coming is written by the save and settled after a load by the chance book (save, world)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs" Project="integration.save" Why="an old save lifted onto the grown home island (save, landplan)" />
@@ -586,6 +588,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/ZoneFloraTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/SwayPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/WaterCallsTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/LidLampTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/CanoeBuildTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/DockDeckTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/LeafGrowthTests.cs" Project="land" />
@@ -602,6 +605,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/LooseGripsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SandHandsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SandPatchPlanTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/RunningSandTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SwitchTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/ShockedTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillageRoomTests.cs" Project="land" />
@@ -674,6 +678,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitThinTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitSheetTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitGrainTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/PaintingFileTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/SmallThingsTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/CarriedPartsTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/OarsMakeWayTests.cs" Project="boats" />
@@ -841,6 +846,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/ChartDeedsTests.cs" Project="chart" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/BoatPaceTests.cs" Project="chart" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/NearStallTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/TwoBoardsTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/NextShoreTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HomesStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/TradeRoundTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HandAsksTests.cs" Project="asks" />

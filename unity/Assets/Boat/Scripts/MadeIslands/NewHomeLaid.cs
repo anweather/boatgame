@@ -13,7 +13,9 @@ public sealed class NewHomeLaid
 
     public static bool On => CommandLine.Has(Flag);
 
-    public static NewHomeLaid Handed { get; private set; }
+    static NewHomeLaid handed;
+
+    public static NewHomeLaid Handed => IslandWorld.Current.EveningDoorGround == null ? null : handed;
 
     public static Func<VillageRising> Now;
 
@@ -45,7 +47,7 @@ public sealed class NewHomeLaid
 
     public static NewHomeLaid HandIn(EveningDoorIsle isle, MadeGround ground)
     {
-        var laid = Handed = isle == null ? null : new NewHomeLaid(isle, p => ground.Shape(p, out _, out _, out _));
+        var laid = handed = isle == null ? null : new NewHomeLaid(isle, p => ground.Shape(p, out _, out _, out _));
         if (laid == null) return null;
         isle.shape.kept.clear = laid.Clear;
         var before = ground.covers;

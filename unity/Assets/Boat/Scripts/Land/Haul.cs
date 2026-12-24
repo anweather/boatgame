@@ -27,11 +27,11 @@ public static class Haul
 
     public static bool IsResin(int stand) => stand >= ResinFirst && stand < NutFirst;
 
-    public static bool IsNut(int stand) => stand >= NutFirst;
+    public static bool IsNut(int stand) => stand >= NutFirst && stand < FoundThings.FirstPlace;
 
     public static int ResinStand(int tree) => ResinFirst + tree;
 
-    public static int Lumps(int stand, int bundles) => IsNut(stand) ? 1 : IsResin(stand) ? ResinLumps : bundles;
+    public static int Lumps(int stand, int bundles) => IsNut(stand) || FoundThings.Kept(stand) ? 1 : IsResin(stand) ? ResinLumps : bundles;
 
     public static List<Lying> Timber(IslandPlan plan, List<ForestTrees.Tree> windfalls)
     {

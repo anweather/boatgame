@@ -87,7 +87,7 @@ public sealed class ShipMadeShown
     static Work Worked(ShipDress d)
     {
         var laid = ShipLaid.Of(d);
-        foreach (var p in laid.parts) KitPaintings.Ahead(p.skins.ConvertAll(k => k.look));
+        foreach (var p in laid.parts) KitPaintings.Ahead(p.skins.ConvertAll(k => k.look).FindAll(look => !PaintingKept.Has(look)));
         return new() { laid = laid, sails = System.Array.ConvertAll(ShipPlan.Masts, m => ShipSailPaint.Picture(d, m)) };
     }
 

@@ -13,6 +13,10 @@ public sealed class PlayedSea
 
     public static PlayedSea Of(int seed) => all.GetOrAdd(seed, s => new Lazy<PlayedSea>(() => new PlayedSea(s))).Value;
 
+    static readonly ConcurrentDictionary<(IslandWorld, int), Lazy<List<AskPlace>>> places = new();
+
+    public static List<AskPlace> PlacesOf(int seed) => places.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<List<AskPlace>>(() => AskPlaces.Of(k.Item2, p => Flax.Stands(p).Count > 0))).Value;
+
     public readonly int seed;
     public readonly List<PlacedIsland> placed;
     public readonly WorldSites sites;
@@ -20,8 +24,8 @@ public sealed class PlayedSea
     public readonly IslandPlan home;
     readonly ConcurrentDictionary<int, Lazy<Passage>> toCity = new();
     readonly WeatherCells.Systems systems = new();
-    readonly Dictionary<(int, int, long, double), (float level, Vector2 toward)> winds = new();
-    readonly Dictionary<(int, int, long, double), Hurry.Why> signs = new();
+    readonly ConcurrentDictionary<(int, int, long, double), (float level, Vector2 toward)> winds = new();
+    readonly ConcurrentDictionary<(int, int, long, double), Hurry.Why> signs = new();
 
     PlayedSea(int seed)
     {
@@ -79,7 +83,8 @@ public sealed class PlayedSea
     {
         var key = (Mathf.RoundToInt(at.x / 1000f), Mathf.RoundToInt(at.y / 1000f), (long)(world / 240.0), RuiningStorm.BegunAt(pace));
         if (winds.TryGetValue(key, out var kept)) return kept;
-        var m = WeatherAhead.At(seed, new Vector2(key.Item1, key.Item2) * 1000f, key.Item3 * 240.0, pace, 0f, Sky.DefaultLatitude, systems);
+        WeatherAhead.Moment m;
+        lock (systems) m = WeatherAhead.At(seed, new Vector2(key.Item1, key.Item2) * 1000f, key.Item3 * 240.0, pace, 0f, Sky.DefaultLatitude, systems);
         return winds[key] = (m.strength, m.wind.sqrMagnitude > 1e-6f ? m.wind.normalized : Vector2.up);
     }
 
@@ -94,15 +99,24 @@ public sealed class PlayedSea
     {
         var p = new Passage { seed = seed, ground = Ground };
         p.way.AddRange(way);
-        lock (winds) return p.Sail(boat.ToString(), boat == AskBoat.Ship ? Ship : Raft, (at, t) => Wind(at, t, pace), (at, t) => Signs(at, t, pace), pace, from);
+        return p.Sail(boat.ToString(), boat == AskBoat.Ship ? Ship : Raft, (at, t) => Wind(at, t, pace), (at, t) => Signs(at, t, pace), pace, from);
     }
 
     readonly ConcurrentDictionary<int, Lazy<IslandShape>> shapes = new();
 
+    const float Cell = 1000f;
+    readonly ConcurrentDictionary<(int, int), PlacedIsland[]> about = new();
+
+    PlacedIsland[] About(Vector2 q) => about.GetOrAdd((Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), c =>
+    {
+        var middle = new Vector2(c.Item1 + 0.5f, c.Item2 + 0.5f) * Cell;
+        return placed.Where(p => World.Distance(middle, p.centre) < p.recipe.Reach + Cell).ToArray();
+    });
+
     public float Ground(Vector2 q)
     {
         float most = (q - home.centre).magnitude < home.half ? home.Height(q) : -1000f;
-        foreach (var p in placed)
+        foreach (var p in About(q))
             if (World.Distance(q, p.centre) < p.recipe.Reach)
                 most = Mathf.Max(most, shapes.GetOrAdd(p.key, _ => new Lazy<IslandShape>(() => IslandMaker.Fitted(p.recipe, out var _))).Value.Height(q - p.centre));
         if (EveningDoorPlace.Off(q) < EveningDoorPlace.Half) most = Mathf.Max(most, PlayedVoyage.Laid.Ground(q - EveningDoorPlace.Centre));

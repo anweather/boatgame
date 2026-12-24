@@ -93,8 +93,8 @@ public sealed partial class Writer
             made0 = $"new {TypeName((INamedTypeSymbol)c.Type)}(){((c.Constructor is { IsImplicitlyDeclared: false } said ? said : Reached.Begins((INamedTypeSymbol)c.Type)) is { } own ? $".{MethodName(own)}({string.Join(", ", given)})" : "")}";
         else if (type == "System.Collections.Generic.List<T>" && (given.Length == 0 || c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_Int32)) made0 = "[]";
         else if (type == "System.Collections.Generic.List<T>" && given.Length == 1 && Whose(Plainly(c.Arguments[0].Value).Type) is "List" or "Array") made0 = $"{given[0]}.slice(){(Plain(((INamedTypeSymbol)c.Type).TypeArguments[0]) ? "" : ".map($copy)")}";
-        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
-        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
+        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
+        else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
         else if (c.Type.SpecialType == SpecialType.System_Object) made0 = "{}";
         else if (IsSpan(c.Type) && given.Length is 1 or 3 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$span({string.Join(", ", given)})";
@@ -124,7 +124,7 @@ public sealed partial class Writer
     static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol ? "Array" : t.OriginalDefinition.ToDisplayString() switch
     {
         "System.Collections.Generic.List<T>" or "System.Collections.Generic.IReadOnlyList<T>" or "System.Collections.Generic.IReadOnlyCollection<T>" => "List",
-        "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" => "Dictionary",
+        "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" => "Dictionary",
         "System.Collections.Generic.HashSet<T>" => "HashSet",
         "System.Collections.Generic.KeyValuePair<TKey, TValue>" => "Pair",
         "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" => "Collection",
@@ -186,7 +186,7 @@ public sealed partial class Writer
             var given = i.Arguments.Select(a => Expression(a.Value)).ToArray();
             var k = Kind(m.ReturnType);
             if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32)) return Say(i, m.ToDisplayString());
-            string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
+            string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : name == "Clamp" ? $"Math.min(Math.max({given[0]}, {given[1]}), {given[2]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
             if (call == null) return Say(i, m.ToDisplayString());
             return m.ContainingType.Name == "MathF" ? $"$f({call})" : call;
         }
@@ -194,10 +194,12 @@ public sealed partial class Writer
         if (whose == "System.Threading.Tasks.Task" && name == "Wait" && i.Arguments.Length == 0) return $"$result({Expression(i.Instance)})";
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
+        if (whose == "System.Threading.Tasks.Parallel" && name == "For" && i.Arguments.Length == 3) return $"$turns({string.Join(", ", i.Arguments.Select(a => Expression(a.Value)))})";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
-        if (m.ToDisplayString() == "System.Environment.GetCommandLineArgs()") return "['page']";
-        if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
+        if (whose == "System.Environment" && name == "GetCommandLineArgs") return "['boat']";
+        if (whose == "System.Convert" && name == "ToInt32" && i.Arguments.Length == 2) return $"$based({Expression(i.Arguments[0].Value)}, {Expression(i.Arguments[1].Value)})";
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
+        if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
         string at = Expression(i.Instance);
         if (whose == "Dictionary" && name == "TryGetValue")
@@ -221,6 +223,7 @@ public sealed partial class Writer
             ("List", "Clear", _) => $"({at}.length = 0)",
             ("List", "RemoveAt", _) => $"$removeAt({at}, {by[0]})",
             ("List", "Remove", _) when plain => $"$remove({at}, {by[0]})",
+            ("List", "RemoveAll", _) => $"$removeAll({at}, {by[0]})",
             ("List", "Insert", _) => $"{at}.splice({by[0]}, 0, {by[1]})",
             ("long" or "int", "ToString", "") => $"String({at})",
             ("List", "Exists", _) => $"{at}.some((v) => {by[0]}(v))",
@@ -229,9 +232,11 @@ public sealed partial class Writer
             ("List", "IndexOf", _) when plain => $"{at}.indexOf({by[0]})",
             ("Dictionary", "ContainsKey", _) or ("HashSet", "Contains", _) => $"{at}.has({by[0]})",
             ("Dictionary", "Add", _) => $"{at}.add({by[0]}, {by[1]})",
+            ("Dictionary", "GetOrAdd", "other other") when m.Parameters[1].Type.Name == "Func" => $"$getOrAdd({at}, {by[0]}, {by[1]})",
             ("HashSet", "Add", _) => $"{at}.joins({by[0]})",
             ("Dictionary" or "HashSet", "Remove", "other" or "int" or "string") => $"{at}.delete({by[0]})",
             ("Dictionary" or "HashSet", "Clear", _) => $"{at}.clear()",
+            ("string", "Split", "string other") when i.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string { Length: > 0 } } && i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 0 } => $"{at}.split({by[0]})",
             ("string", "Split", "char other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 0 } => $"{at}.split($char({by[0]}))",
             ("string", "Split", "char other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 1 } => $"{at}.split($char({by[0]})).filter((v) => v)",
             ("string", "Substring", _) => $"$sub({at}, {string.Join(", ", by)})",

@@ -216,19 +216,25 @@ public sealed class HomesMaker
         return laid;
     }
 
+    public static Landing? LandingOf(IslandShape shape, IslandSite site)
+    {
+        var landings = IslandCheck.Landings(shape);
+        if (landings.Count == 0) return null;
+        var roads = shape.ways.Where(w => w.kind != WayKind.Bridge).SelectMany(w => w.points).Select(p => new Vector2(p.x, p.z)).ToArray();
+        float ToRoads(Vector2 p) => roads.Length == 0 ? 0f : roads.Min(q => Vector2.Distance(p, q));
+        return landings.OrderBy(l => Vector2.Distance(l.shore, site.at) is var d && d < ShoreWithin ? d : d + 3f * ToRoads(l.shore)).First();
+    }
+
     void Shore()
     {
         var at = g.Here(home.site.at);
-        var landings = IslandCheck.Landings(home.shape);
-        if (landings.Count == 0)
+        if (LandingOf(home.shape, home.site) is not { } best)
         {
             laid.faults.Add("the island has no landing");
             return;
         }
         foreach (var w in home.shape.ways)
             if (w.kind != WayKind.Bridge) roads.Add(w.points.Select(p => g.Here(new Vector2(p.x, p.z))).ToArray());
-        float ToRoads(Vector2 p) => roads.Count == 0 ? 0f : roads.Min(r => r.Min(q => Vector2.Distance(p, q)));
-        var best = landings.OrderBy(l => Vector2.Distance(g.Here(l.shore), at) is var d && d < ShoreWithin ? d : d + 3f * ToRoads(g.Here(l.shore))).First();
         var shore = g.Here(best.shore);
         var sea = Seaward(shore, IslandShape.Compass(best.bearing));
         for (float s = 0f; s < 24f && g.Height(shore.x, shore.y) < 0.5f; s += 0.5f) shore -= sea * 0.5f;

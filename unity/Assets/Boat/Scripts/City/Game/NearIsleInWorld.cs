@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The near isle in the sailing world (#1571, D61), behind -near-isle, off: handed to the islands' plan as the game loads, as the valley isle is (its shape and no more), so the sea, the far view, the chart and the raising have it with every other island. Every LookEvery it looks how near the isle is: within the far lights' reach its village is made on a worker (NearIsleMade), its sign and lamps stood beside the isle's far shape (FarShapes.Beside); while the isle is raised the village is drawn on it (NearVillageShown), as shown or hidden as its isle; past the isle's reach the village is let go, and past LetGoPast its far shape too. On the machine that decides, its people are there without it while somebody of the crew is by the isle and this player is not (Unseen), so that a raised hand is answered. With the switch off none of this is begun.
+// The near isle in the sailing world (#1571, D61), behind -near-isle, off: handed to the islands' plan as the game loads, as the valley isle is (its shape and no more), so the sea, the far view, the chart and the raising have it with every other island. Every LookEvery it looks how near the isle is: within the far lights' reach its village is made on a worker (NearIsleMade), its sign and lamps stood beside the isle's far shape (FarShapes.Beside); while the isle is raised the village is drawn on it (NearVillageShown), as shown or hidden as its isle; past the isle's reach the village is let go, and past LetGoPast its far shape too. On the machine that decides, its people are there without it while somebody of the crew is by the isle and this player is not (Unseen), so that a raised hand is answered, and its plan is there for its board and its stall (Laid). With the switch off none of this is begun.
 public sealed class NearIsleInWorld : MonoBehaviour
 {
     public const float LookEvery = 0.5f, LetGoPast = NearIsleMade.From + 2000f, LampsComeOn = 0.3f;
@@ -170,18 +170,32 @@ public sealed class NearIsleInWorld : MonoBehaviour
         return false;
     }
 
+    HomeVillagePlan forAFriend;
+    Vector2 middle;
+
+    public bool Laid(out HomeVillagePlan plan, out Vector3 isle)
+    {
+        bool raisedHere = Village != null && Village.Ready;
+        plan = raisedHere ? Village.Plan : forAFriend;
+        isle = raisedHere ? Village.transform.position : new Vector3(middle.x, 0f, middle.y);
+        return plan != null;
+    }
+
     void Unseen(Vector2 centre)
     {
+        middle = centre;
+        bool friend = Shared.Keeper && Shared.Together && FriendBy(centre);
+        if (friend) laying ??= LowWork.Run(() => laid.Plan);
+        forAFriend = friend && laying.IsCompletedSuccessfully ? laying.Result : null;
         if (Village != null) return;
-        if (!Shared.Keeper || !Shared.Together || !CommandLine.Has(VillageTalk.Flag) || !FriendBy(centre))
+        if (!friend || !CommandLine.Has(VillageTalk.Flag))
         {
             LetTheUnseenGo();
             return;
         }
         if (unseen != null) return;
-        laying ??= LowWork.Run(() => laid.Plan);
-        if (!laying.IsCompletedSuccessfully || Bodies() is not { } bodies) return;
-        unseen = NearPeople.Begin(transform, laying.Result, centre, bodies);
+        if (forAFriend == null || Bodies() is not { } bodies) return;
+        unseen = NearPeople.Begin(transform, forAFriend, centre, bodies);
         Debug.Log("NEAR ISLE a friend is by it and this player is not: its people are there to answer");
     }
 

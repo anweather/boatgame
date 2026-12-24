@@ -1083,6 +1083,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void Needs()
     {
         bool plain = CloudFluff.Strength <= 0f && CloudSea.Strength <= 0f, gathered = CloudFluff.Strength >= 1f;
+        if (needsShown == null) SetT(NeedsId, Texture2D.blackTexture);
         if (needs != null && needs.gathered != gathered) needs = null;
         if (needs == null && (plain || gathered))
         {
@@ -1226,7 +1227,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float texel = MapSize / RegionTexels;
         if (landWhenDone && bake.Busy) return;
         int end = landWhenDone ? RegionTexels : Mathf.Min(RegionTexels, bakeRow + rows);
-        if (!bakeAway) bake.Rows(bakeRow, end);
+        if (!bakeAway) bake.RowsAtOnce(bakeRow, end);
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;

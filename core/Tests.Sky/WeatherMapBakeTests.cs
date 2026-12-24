@@ -174,6 +174,25 @@ public class WeatherMapBakeTests
     }
 
     [Test]
+    public void TheFirstBakesRowsMadeByEveryWorkerAtOnceAreTheRowsMadeOneByOne()
+    {
+        var pace = PaceSettings.Default;
+        foreach (var (seed, time, at) in Cases)
+        {
+            double now = pace.Weather(time);
+            var systems = new WeatherCells.Systems();
+            WeatherCells.Now(seed, now, pace, at, systems);
+            WeatherMapBake one = new(), many = new();
+            foreach (var bake in new[] { one, many }) bake.Begin(seed, at.x - 60000f, at.y - 60000f, WeatherCells.MapSize / N, Vector2.zero, systems);
+            one.Rows(0, N);
+            many.RowsAtOnce(0, N);
+            Assert.That(many.weather, Is.EqualTo(one.weather));
+            Assert.That(many.drawn, Is.EqualTo(one.drawn));
+            Assert.That(many.sheets, Is.EqualTo(one.sheets));
+        }
+    }
+
+    [Test]
     public void BakesOnManyWorkersAtOnceAgree()
     {
         var pace = PaceSettings.Default;

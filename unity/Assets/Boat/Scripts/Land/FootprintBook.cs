@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Footprints as numbers (B94), for Footprints and its tests: a walker's trail lays a print a stride along the way it walks, left foot and right in turn; the book keeps the prints, ages them out after some minutes and lets the sea take one the moment the water reaches it.
+// Footprints as numbers (B94), for Footprints and its tests: a walker's trail lays a print a stride along the way it walks, left foot and right in turn; the book keeps the prints, ages them out after some minutes and lets the sea take one the moment the water reaches it, or the wind smooth it over with dry sand (#1731, RunningSand).
 public struct Footprint
 {
     public Vector3 at, forward, up;
     public bool left;
     public int walker, id;
-    public float made, taken, sand;
+    public float made, taken, sand, blown;
 }
 
 public class FootprintTrail
@@ -54,11 +54,14 @@ public class FootprintBook
     public float life = 300f, fades = 30f, washes = 1.2f;
     public int most = 600;
 
+    public float blown;
+
     public readonly List<Footprint> prints = new();
 
     public void Add(Footprint p)
     {
         p.taken = float.NaN;
+        p.blown = blown;
         if (prints.Count >= most) prints.RemoveAt(0);
         prints.Add(p);
     }
@@ -75,7 +78,7 @@ public class FootprintBook
     {
         float aged = Mathf.Clamp01((now - p.made - life) / fades);
         float washed = float.IsNaN(p.taken) ? 0f : Mathf.Clamp01((now - p.taken) / washes);
-        return p.sand * (1f - aged) * (1f - washed);
+        return p.sand * (1f - aged) * (1f - washed) * (1f - RunningSand.Smoothed(blown - p.blown));
     }
 
     public bool Changing(float now)
@@ -91,7 +94,7 @@ public class FootprintBook
         for (int i = 0; i < prints.Count; i++)
         {
             var p = prints[i];
-            if ((!float.IsNaN(p.taken) && now - p.taken >= washes) || now - p.made >= life + fades) continue;
+            if ((!float.IsNaN(p.taken) && now - p.taken >= washes) || now - p.made >= life + fades || RunningSand.Smoothed(blown - p.blown) >= 1f) continue;
             prints[kept++] = p;
         }
         int gone = prints.Count - kept;

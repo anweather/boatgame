@@ -135,10 +135,15 @@ float BlueStarry()
     return saturate(_Night.x) * saturate(2.0 * _Night.y - 1.0);
 }
 
-half3 BlueByNight(half3 light, half3 atTheLine)
+half3 BlueByNight(half3 light, float3 toward)
 {
-    float allowed = BlueNightOver * max(dot(atTheLine, BlueLum), 1e-4), starry = BlueStarry();
-    return light * lerp(1.0, min(allowed / max(dot(light, BlueLum), 1e-4), 1.0), starry);
+    float starry = BlueStarry();
+    [branch] if (starry > 0.0)
+    {
+        float allowed = BlueNightOver * max(FarHazeWide(toward), 1e-4);
+        light *= lerp(1.0, min(allowed / max(dot(light, BlueLum), 1e-4), 1.0), starry);
+    }
+    return light;
 }
 
 half3 BlueCrest(half3 color, half3 light, float height, float steep, float into)

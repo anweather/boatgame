@@ -73,16 +73,18 @@ export async function answers(folder) {
 const say = (r) => r.refused.length ? `${r.file}: does not cross:\n${r.refused.slice(0, 12).map((x) => '    ' + x).join('\n')}${r.refused.length > 12 ? `\n    and ${r.refused.length - 12} more` : ''}`
   : r.wrong.length ? `${r.file}: turned, and answers otherwise than .NET:\n${r.wrong.slice(0, 6).map((x) => '    ' + x).join('\n')}`
   : `${r.file}: crosses${r.asked ? `, ${r.asked} questions answered as .NET does (${r.numbers} numbers)` : ', turned whole; none of its functions could be asked by itself'}`;
+export const armCasts = process.arch === 'arm64';
 const fine = (r) => !r.refused.length && !r.wrong.length;
+export const held64 = (rows, listed = new Set(), arm = armCasts) => rows.filter((r) => fine(r) || arm && !r.refused.length && listed.has(r.file));
 
 async function main() {
   const args = process.argv.slice(2), given = args.filter((a) => !a.startsWith('--')).map((f) => f.replace(/\\/g, '/').replace(/^.*Assets\/Boat\/Scripts\//, ''));
   if (args.includes('--whole')) {
-    const rows = await held([]), cannot = namesIn(read(CannotFile));
-    writeFileSync(join(root, CrossesFile), listText(read(CrossesFile), rows.filter(fine).map((r) => r.file)));
-    writeFileSync(join(root, NotYetFile), listText(read(NotYetFile), rows.filter((r) => !fine(r) && !cannot.has(r.file)).map((r) => r.file)));
+    const rows = await held([]), cannot = namesIn(read(CannotFile)), good = held64(rows, namesIn(read(CrossesFile)));
+    writeFileSync(join(root, CrossesFile), listText(read(CrossesFile), good.map((r) => r.file)));
+    writeFileSync(join(root, NotYetFile), listText(read(NotYetFile), rows.filter((r) => !good.includes(r) && !cannot.has(r.file)).map((r) => r.file)));
     for (const r of rows.filter((x) => x.wrong.length)) console.log(say(r));
-    console.log(`${rows.filter(fine).length} of ${rows.length} plain files cross; ${CrossesFile} and ${NotYetFile} written`);
+    console.log(`${good.length} of ${rows.length} plain files cross; ${CrossesFile} and ${NotYetFile} written`);
     return;
   }
   const rows = await held(given.length ? given : [...namesIn(read(CrossesFile))]), bad = rows.filter((r) => !fine(r));

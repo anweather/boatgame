@@ -42,7 +42,7 @@ public sealed partial class TheVoyage
         }
         if (storm != null)
         {
-            var again = RuiningStorm.Restored(PaceSettings.Default, RuiningStorm.Saved(pace, read.ruin));
+            var again = RuiningStorm.Restored(InPlay(), RuiningStorm.Saved(pace, read.ruin));
             storm = StormOverHome.Of(seed, again, read.ruin.Length > 0 ? read.ruin : null, storm.guests);
             (village, villageDay) = (null, int.MinValue);
         }

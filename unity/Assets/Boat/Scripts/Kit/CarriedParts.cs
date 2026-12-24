@@ -49,6 +49,20 @@ public static class CarriedParts
         return list;
     }
 
+    public const float ParcelWide = 0.36f, ParcelHigh = 0.2f, ParcelDeep = 0.26f, ParcelMass = 5f;
+
+    public static List<BuiltParts.Part> Parcel()
+    {
+        var list = new List<BuiltParts.Part>
+        {
+            P(BuiltParts.Kind.FurledSail, KitLook.Mat, BuiltParts.Shape.Hewn, Vector3.zero, new Vector3(ParcelWide, ParcelHigh, ParcelDeep), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Rope, BuiltParts.Shape.Box, Vector3.zero, new Vector3(0.022f, ParcelHigh * 1.05f, ParcelDeep * 1.04f), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Rope, BuiltParts.Shape.Box, Vector3.zero, new Vector3(ParcelWide * 1.04f, ParcelHigh * 1.05f, 0.022f), Quaternion.identity),
+            P(BuiltParts.Kind.FurledSail, KitLook.Rope, BuiltParts.Shape.Hewn, new Vector3(0f, ParcelHigh * 0.55f, 0f), new Vector3(0.07f, 0.035f, 0.05f), Quaternion.Euler(0f, 35f, 0f)),
+        };
+        return list;
+    }
+
     public static List<BuiltParts.Part> SailRoll(float thick, float length)
     {
         var list = new List<BuiltParts.Part> { P(BuiltParts.Kind.FurledSail, KitLook.Cloth, BuiltParts.Shape.Round, Vector3.zero, new Vector3(thick * 0.94f, thick * 0.94f, length), Quaternion.identity) };

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Where a hand goes on a loose thing it carries (B217): every loose thing is a bar along one of its own axes with a thickness (a log or the mast of the raft, a timber log, a rolled sail, a torch, a bundle of flax, a mould stood on end) or a lump (resin); a hand takes it at the point of its surface nearest to where the hand reaches from, low in front of its shoulder.
-public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7, Timber = 8, Resin = 9, Fish = 10, Hook = 11, Oar = 12, Coconut = 13, RaftMat = 14, RackPoles = 15, ShelterRoll = 16, GuestsBundle = 17, Cloth = 18, Lamp = 19 }
+public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7, Timber = 8, Resin = 9, Fish = 10, Hook = 11, Oar = 12, Coconut = 13, RaftMat = 14, RackPoles = 15, ShelterRoll = 16, GuestsBundle = 17, Cloth = 18, Parcel = 19, MarusSail = 20, CarvedTern = 21, MarkedBark = 22, RopeFid = 23, WarningStick = 24, ShellString = 25, NameBoard = 26, CountCord = 27, KnottedWay = 28, LidLamp = 29, Lamp = 30 }
 
 public static class LooseGrips
 {
@@ -16,6 +16,7 @@ public static class LooseGrips
         LooseKind.WovenSail => Vector3.forward,
         LooseKind.Cloth => Vector3.forward,
         LooseKind.Torch => Vector3.forward,
+        LooseKind.LidLamp => Vector3.up,
         LooseKind.Mould => Vector3.up,
         LooseKind.Timber => Vector3.forward,
         LooseKind.Resin => Vector3.up,
@@ -25,7 +26,8 @@ public static class LooseGrips
         LooseKind.Coconut => Vector3.up,
         LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll => Vector3.forward,
         LooseKind.Lamp => Vector3.up,
-        LooseKind.GuestsBundle => Vector3.right,
+        LooseKind.GuestsBundle or LooseKind.Parcel => Vector3.right,
+        >= LooseKind.MarusSail and <= LooseKind.KnottedWay => Vector3.forward,
         _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "a loose thing with no place for the hand"),
     };
 

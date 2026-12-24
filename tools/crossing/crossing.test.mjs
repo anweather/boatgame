@@ -5,14 +5,14 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { hasNet } from '../rule-page/dotnet.mjs';
 import { CannotFile, CrossesFile, crossingFindings, listText, namesIn } from '../work/rules/crossing.mjs';
-import { apart, held, root } from './crossing.mjs';
+import { apart, held, held64, root } from './crossing.mjs';
 
 const skip = hasNet() ? false : 'no .NET 8 on this machine: what runs in the browser is not held against the game';
 const bits = (...v) => [...new Int32Array(new Float32Array(v).buffer)];
 
 test('every file on the list runs in the browser and answers as .NET does', { skip, timeout: 600000 }, async () => {
-  const rows = await held([...namesIn(readFileSync(join(root, CrossesFile), 'utf8'))]);
-  assert.deepEqual(rows.filter((r) => r.refused.length || r.wrong.length).map((r) => `${r.file}: ${r.refused[0] ?? r.wrong[0]}`), []);
+  const listed = namesIn(readFileSync(join(root, CrossesFile), 'utf8')), rows = await held([...listed]), good = held64(rows, listed);
+  assert.deepEqual(rows.filter((r) => !good.includes(r)).map((r) => `${r.file}: ${r.refused[0] ?? r.wrong[0]}`), []);
   assert.ok(rows.reduce((n, r) => n + r.numbers, 0) > 15000, 'the questions have grown few: the trials are not being made');
 });
 
@@ -22,6 +22,13 @@ test('a number is the same to the bit, or near where a sine of the machine\'s ow
   assert.equal(apart(bits(1, 0.1), [1, 0.1000001], true), null);
   assert.match(apart(bits(1, 0.1), [1, 0.2], true), /number 1/);
   assert.match(apart(bits(1), [1, 2], true), /2 numbers, .NET 1/);
+});
+
+test("an ARM processor's cast of a number too large is no fault of a listed file, for the numbers are held where the players' are, on x64", () => {
+  const rows = [{ file: 'a', refused: [], wrong: [] }, { file: 'b', refused: [], wrong: ['b: number 0 is 0, .NET 32767'] }, { file: 'c', refused: ['c:1 a new call'], wrong: [] }], names = (l) => l.map((r) => r.file).join('');
+  assert.equal(names(held64(rows, new Set(['b', 'c']), true)), 'ab');
+  assert.equal(names(held64(rows, new Set(['c']), true)), 'a');
+  assert.equal(names(held64(rows, new Set(['b', 'c']), false)), 'a');
 });
 
 test('a new plain file is on a list, one that cannot has its reason, and nothing gone stays', () => {

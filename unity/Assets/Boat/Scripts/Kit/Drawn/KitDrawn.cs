@@ -119,7 +119,6 @@ public static class KitDrawn
             }
         if (plait == null) plait = global::Paint.Plait();
         StandInLooks.Warm(plait, MeanSide);
-        foreach (string look in KitPaintings.Looks) if (!KitPaintings.OnlyAboard(look)) StandInLooks.Warm(Painting(look), MeanSide);
     }
 
     static readonly Dictionary<string, Texture2D> paintings = new();
@@ -132,11 +131,7 @@ public static class KitDrawn
     static Texture2D Painting(KitPainting p)
     {
         if (paintings.TryGetValue(p.name, out var known) && known != null) return known;
-        var made = new Texture2D(p.width, p.height, TextureFormat.RGB24, true) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
-        made.SetPixels(p.Pixels());
-        made.Apply(true);
-        made.Compress(true);
-        return paintings[p.name] = made;
+        return paintings[p.name] = PaintingKept.Of(p, MeanSide);
     }
 
     public static bool Plaited(string look) => KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait;
@@ -331,7 +326,7 @@ public static class KitDrawn
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);
         if (from == null) return null;
-        var mat = MaterialFaces.Materials.Averaging(paint, Painting(grain), grain.Mean, MeanSide, from.name + " (" + grain.name + ")");
+        var mat = MaterialFaces.Materials.Averaging(paint, Painting(KitGrain.TonesOf(KitGrain.StuffOf(look))), grain.Mean, MeanSide, from.name + " (" + grain.name + ")");
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
         return grained[look] = mat;
     }

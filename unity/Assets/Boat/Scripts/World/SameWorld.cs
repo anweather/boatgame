@@ -68,6 +68,7 @@ public static class SameWorld
         new("glow-held", "a rarer glow on the mast"),
         new("beach-fire", "fires on the beach"),
         new("hurry-ashore", "hurrying with a friend ashore"),
+        new("a-lamp-with-a-lid", "the lamps with a lid"),
         new("deck-voice", "voices carrying along a deck"),
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
@@ -89,7 +90,7 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "dark-nights", "evening-light", "far-sights", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
@@ -97,7 +98,7 @@ public static class SameWorld
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "keeps-itself", "city-heap", "city-weigh",
+        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "update-line", "keeps-itself", "city-heap", "city-weigh",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };

@@ -16,6 +16,7 @@ public static class CirrusWispsShown
 
     static void Draw()
     {
+        if (drawing == null) Shader.SetGlobalTexture(WispsId, Texture2D.blackTexture);
         drawing ??= Task.Run(CirrusWisps.Texture);
         if (!drawing.IsCompleted) return;
         wisps = new Texture2D(CirrusWisps.Wide, CirrusWisps.High, TextureFormat.RG16, true, true)

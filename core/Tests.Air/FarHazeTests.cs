@@ -35,6 +35,32 @@ public class FarHazeTests
     }
 
     [Test]
+    public void AStormFarOffLeavesNoEdgeInWhatAWideEyeSeesOfTheLine()
+    {
+        FarHaze Dark(int wide)
+        {
+            var line = new Vector4[FarHaze.Ways];
+            for (int i = 0; i < FarHaze.Ways; i++) line[i] = i >= 100 && i < 100 + wide ? new Vector4(0.1f, 0.1f, 0.1f, 1f) : new Vector4(1f, 1f, 1f, 1f);
+            var haze = new FarHaze();
+            haze.Drawn(line);
+            return haze;
+        }
+        float least = 1f, step = 0f;
+        var far = Dark(3);
+        for (int i = 0; i < FarHaze.Ways; i++)
+        {
+            least = Mathf.Min(least, far.ring[i].w);
+            step = Mathf.Max(step, Mathf.Abs(far.ring[i].w - far.ring[(i + 1) % FarHaze.Ways].w));
+        }
+        Assert.That(least, Is.GreaterThan(0.95f), "a column of rain four degrees wide");
+        Assert.That(step, Is.LessThan(0.015f), "from one bearing to the next");
+        Assert.That(Dark(120).ring[160].w, Is.EqualTo(0.1f).Within(1e-4f), "a storm over half the line does darken it");
+        var whole = new FarHaze();
+        whole.Fill(new Vector3(0.3f, 0.3f, 0.3f));
+        Assert.That(whole.ring[7].w, Is.EqualTo(0.3f).Within(1e-4f));
+    }
+
+    [Test]
     public void EachBearingIsTheMeanOfItsLooksSideBySide()
     {
         var line = Line();

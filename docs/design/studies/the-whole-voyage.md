@@ -1,35 +1,49 @@
 # The whole voyage, played once by the game's own rules
 
-**The story can be played from its first morning to its last lamp.** A pair needs 23 to 25 hours of play, a slow one about 35. The ship floats about halfway.
+**The story can be played from its first morning to its last lamp.** A pair needs some 26 hours of play, a slow one 33 to 38. The ship floats about halfway.
 Before this it could not be: no crew would ever have got its ship. Six things stood in the way, and they are mended.
 
 Nobody has played it by hand yet. A program did, in plain C#, by the same rules the game runs: `core/Islands/Voyage/`. It sails, fishes, carries, pays, waits
 for dusk and sleeps in the time those things take. It cannot say whether an hour is fun, only what there was to do in it.
 
-- **Who played:** a pair and one alone, each at an ordinary and at a slow pace, on worlds 1, 2 and 3. Twelve voyages.
+- **Who played:** a pair and one alone, each at an ordinary and at a slow pace, on worlds 1 to 4. Sixteen voyages, none with a fault (24 December 2026, on the
+  line where the story and the round are one, `stack/1224-story`, with everything new on).
 - **What each did besides:** saved and loaded at every border between chapters and once inside each, and had a friend join late in each.
 - **Play one yourself:** `dotnet run --project core/Islands -c Release -- voyage <world> <players> [slow]`, or `voyage <world> four`. It prints every minute.
-- **Its test:** `core/Tests.Integration.Islands/TheWholeVoyageTests.cs`. The pair on world 1 runs with the quick tests, all twelve with the long ones.
+- **Its test:** `core/Tests.Integration.Islands/TheWholeVoyageTests.cs`. The pair on world 1 runs with the quick tests, all sixteen with the long ones.
 
 ## The chapters and their hours
 
-Hours of play, the least and the most of the three worlds.
+Hours of play, the least and the most of the four worlds.
 
 | Chapter | A pair | Alone | A slow pair | Slow and alone |
 |---|---|---|---|---|
 | The morning on the beach | 0.3 | 0.4 | 0.5 | 0.6 |
-| The village and its asks | 1.7 to 2.0 | 1.8 to 2.1 | 2.8 to 2.9 | 2.6 to 3.2 |
-| A shore somebody knows | 3.8 to 4.4 | 4.1 to 4.7 | 3.7 to 4.3 | 3.8 to 4.7 |
-| The ship on the slip | 5.3 to 5.9 | 5.7 to 7.0 | 8.8 to 11.0 | 9.3 to 9.7 |
-| The song in pieces | 6.0 to 6.9 | 7.4 to 7.8 | 9.6 to 11.2 | 9.6 to 10.8 |
-| The Evening Door | 1.1 | 1.2 to 1.6 | 1.5 to 2.1 | 1.6 to 2.1 |
-| The great storm | 0.9 to 1.0 | 0.8 to 1.3 | 1.0 to 1.3 | 0.9 to 1.3 |
-| Everybody aboard | 0.5 | 0.5 | 0.6 | 0.6 to 0.7 |
-| They land | 0.2 to 0.4 | 0.2 to 0.3 | 0.4 | 0.2 to 0.3 |
-| The new home | 2.7 to 2.8 | 2.9 to 3.2 | 3.8 to 4.1 | 3.0 to 4.3 |
-| The ship floats at | 11.4 to 12.5 | 12.1 to 13.7 | 16.3 to 17.9 | 16.6 to 17.9 |
-| Everybody ashore at | 20.2 to 21.9 | 22.8 to 24.7 | 31.2 to 31.9 | 31.1 to 32.3 |
-| **The last lamp at** | 23.0 to 24.6 | 25.9 to 27.7 | 35.0 to 35.9 | 34.4 to 36.4 |
+| The village and its asks | 1.7 to 2.0 | 2.0 to 2.3 | 2.8 to 3.2 | 2.9 to 3.6 |
+| A shore somebody knows | 3.8 to 4.7 | 4.4 to 5.2 | 4.0 to 4.6 | 4.0 to 4.8 |
+| The ship on the slip | 5.8 to 7.4 | 5.9 to 7.6 | 6.5 to 13.7 | 8.8 to 11.4 |
+| The song in pieces | 6.4 to 8.3 | 6.4 to 8.3 | 8.7 to 11.0 | 9.2 to 11.4 |
+| The Evening Door | 1.1 to 1.5 | 1.1 to 1.6 | 1.5 to 1.8 | 1.6 to 2.6 |
+| The great storm | 0.9 to 1.5 | 0.8 to 1.3 | 0.9 to 1.3 | 0.9 to 1.3 |
+| Everybody aboard | 0.5 to 0.6 | 0.5 | 0.6 | 0.6 to 0.7 |
+| They land | 0.2 to 0.3 | 0.2 to 0.5 | 0.3 to 0.4 | 0.2 to 0.4 |
+| The new home | 2.6 to 2.9 | 2.9 to 3.2 | 3.8 to 4.1 | 4.3 to 4.6 |
+| The ship floats at | 12.5 to 14.2 | 13.2 to 14.7 | 14.2 to 21.4 | 16.3 to 20.1 |
+| Everybody ashore at | 23.7 to 24.0 | 23.9 to 24.8 | 29.2 to 33.6 | 30.9 to 35.0 |
+| **The last lamp at** | 26.4 to 26.5 | 26.9 to 27.9 | 33.3 to 37.6 | 35.2 to 39.3 |
+
+## The round's own rules, lived with
+
+The program was written before these. It knows them now, and none stood in the story's way.
+
+| New | What the crew does |
+|---|---|
+| Ordinary storms, over home too | Rides out 22 to 44 of them at sea in a voyage; sat one out at home in two voyages of sixteen. The great one is given after any that is on its way |
+| Time runs by when everybody sits | Every wait and every night goes by the game's own pace (`SitTogether`), and stops for a storm's signs |
+| The slow sun | Dusk and dawn are when it says they are |
+| A raft left half in the water floats off | Heaves her up at every strange shore and takes her down again |
+| No arrow out of sight of known land | Meets it on 0 to 2 passages a voyage, all by ship (a raft has no chart), steers by the sun and looks a while for the island |
+| What is dry on a raft burns | Never carries a flame aboard one: torches are made and handed over at home |
 
 ## What one sees and hears first in each
 
@@ -52,7 +66,7 @@ The last picture is eight homes with a lamp each, one lamp at the landing, and t
 
 They are all long sails over water already crossed. Something can be chosen in each (another course, a line out), but nothing new is met.
 
-1. **The raft's way home after paying the wright.** 26 to 66 minutes, about twice before the ship floats. It is the worst: the raft is slow and the
+1. **The raft's way home after paying the wright.** 26 to 66 minutes, two or three times before the ship floats. It is the worst: the raft is slow and the
    sea between is known by then.
 2. **The way home with a singer aboard.** 25 to 72 minutes. The singer sits there and says one thing. This is the easiest to mend: they could sing their line at dusk, or ask what things are.
 3. **The timber for the new home.** 26 to 54 minutes a way, up to three times, at the very end when the story is already told. Two trips might be enough.
@@ -68,7 +82,7 @@ nuts, the fish, the flax and the resin, and a person never asks for what the boa
 | Found | Mended so |
 |---|---|
 | No crew ever got a ship: the yard wants to know you, and nobody in play told it you were known | Home's good word counts at the yard |
-| The coins ran out at about 865 of the 1,100 she costs | A trade ship brings coins home from the city |
+| The coins ran out at about 865 of the 1,100 she costs | A trade ship brings coins home from the city (it does so whether or not the crew works: home has 900 at the start and some 4,600 after sixty days, and the city as much less) |
 | Nobody said where ships are built | After two jobs somebody says which city, and the way by the sun |
 | Some villagers' lines could never be said, for nothing told them the ship was begun or the Door found | They are told |
 | The singers who had moved in were nowhere, or a third of a kilometre off, when the storm came | They shelter with the others, and go down with them |

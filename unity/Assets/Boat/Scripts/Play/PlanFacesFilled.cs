@@ -10,7 +10,7 @@ public static class PlanFacesFilled
         IslandsSeen.Fill(new PlanSeen());
         SkyFaces.FillPlan(new SkyPlan());
         IslandPlan.SeenFromAfar = Reach.LooksTo;
-        IslandPlan.AsksWhoSmokes = FarSights.On;
+        IslandPlan.AsksWhoSmokes |= FarSights.On;
     }
 
     static IslandPlan Of(IslandSeen island) => (IslandPlan)island.plan;

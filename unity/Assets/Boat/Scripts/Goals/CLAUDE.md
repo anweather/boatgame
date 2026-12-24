@@ -47,6 +47,7 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   `boat` the crew has (#1641: the first three asks lie within its reach, `AskPace.ReachKm`; told no boat, any distance
   and a raft's kinds), the place's own `stock` of a good (#1642: it fetches nothing it has more than
   `Trader.LeavesStock` of, as its stall would sell it), only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
+  `sends` (the places its asks may send anybody to) and `ways` (how many times over the way there is paid; both `NextShore`'s, `../Asks/`), and
   `covers`: an ask its giver cannot pay is made again for one fewer, until it can or is not offered. `Economy.paysInKind`
   false: coins alone. `Journal.GiveUp`, and `PutAway` (a settled ask goes, its standing kept in `standings`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
