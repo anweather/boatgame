@@ -73,7 +73,10 @@ public static class BroughtPictured
         var r = TradeThings.New(w[0]);
         switch (w[0])
         {
-            case "rack": BroughtThings.Rack(r, (int)M(0, 0f)); break;
+            case "rack":
+                BroughtThings.Rack(r);
+                BroughtGoods.Fish(r, (int)M(0, 0f));
+                break;
             case "dish": BroughtThings.Dish(r, (int)M(0, 0f)); break;
             case "oil": BroughtThings.OilFire(r); break;
             case "cloth": BroughtThings.HungCloth(r, M(0, BroughtThings.ClothLong), M(1, BroughtThings.ClothWide), CityLooks.Indigo, CityLooks.Indigo); break;
@@ -82,9 +85,13 @@ public static class BroughtPictured
             case "post": BroughtThings.GatePost(r); break;
             case "stage": BroughtThings.Stage(r, (int)M(0, 14f)); break;
             case "skiff": BroughtThings.Skiff(r); break;
-            case "box": BroughtThings.Box(r, (int)M(0, 0f), M(1, 0f), (int)M(2, 0f), M(3, 0f)); break;
+            case "box":
+                BroughtThings.Box(r, (int)M(0, 0f), M(1, 0f), (int)M(2, 0f), M(3, 0f));
+                BroughtGoods.Nuts(r, (int)M(0, 0f));
+                break;
             case "glass": BroughtThings.Glass(r, M(0, 1f) > 0f); break;
             case "timber": Trunk(r); break;
+            case "points": r.Add(SolidShape.Smooth, CityLooks.GrownLamp, Vector3.zero, Vector3.one * 0.16f, Quaternion.identity); break;
             case "kite": Flies(r, M(0, 56f), M(1, 9f), M(2, 1f)); break;
             default: throw new ArgumentException("nothing is brought by the name " + w[0]);
         }

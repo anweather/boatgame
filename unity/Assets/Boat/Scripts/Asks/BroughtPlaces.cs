@@ -25,7 +25,7 @@ public static class BroughtPlaces
     public const float UpTo = 2f, StillFor = 0.5f;
 
     public static readonly Vector3 Lip = new(23.4f, 20.05f, 112.4f), LipCloth = new(22.7f, 19.9f, 111.2f), LipBench = new(27.4f, 20.05f, 110.3f);
-    public static readonly Vector3 GatePost = new(150.6f, 1.2f, -157.4f), Stage = new(149.6f, 0.75f, -160.2f), Boat = new(143.4f, 0f, -163.4f), Colour = new(8f, 9.4f, 24f);
+    public static readonly Vector3 GatePost = new(150.6f, 1.6f, -157.4f), Stage = new(149.6f, 0.75f, -160.2f), Skiff = new(143.4f, 0f, -163.4f), Colour = new(8f, 9.4f, 24f);
 
     public static Vector3 GlassAt(int k) => k == 0 ? DeepRock.OnWall(31.5f, -9.8f, 7.4f) : DeepRock.OnWall(34f, DeepRock.Street + 3f, 6f);
 

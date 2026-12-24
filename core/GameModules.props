@@ -1515,6 +1515,7 @@
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/BroughtGoods.cs"                                 Module="asks" />
     <GameModuleFile Include="$(Game)Asks/BroughtPlaces.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/BroughtThings.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                   Module="asks" />
@@ -1832,6 +1833,7 @@
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/FarFlame.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Flax.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/FloraStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/FlotsamFloat.cs"                                 Module="land" />

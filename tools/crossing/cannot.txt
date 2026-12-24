@@ -61,3 +61,6 @@ City/Game/Deep/DeepSolidMade.cs is written in and read from the deep's file besi
 City/Game/Deep/DeepPiece.cs lays a corner's bytes as Unity's card reads them, which a page does its own way
 City/Game/Deep/DeepOpened.cs lays a corner's bytes as Unity's card reads them on every worker, which a page does its own way
 City/Game/Deep/DeepFolkKept.cs reads the people's file beside the game, and a page has no files of its own
+Asks/BroughtGoods.cs lays the carried goods' parts (PartsMesh, a SortedDictionary by a pair of its own), as TradeThings does
+Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
+Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined

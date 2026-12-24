@@ -74,7 +74,6 @@ public sealed class SomebodyKnows : MonoBehaviour
         Shared.ShoreDone = Does;
         KnownHere.From = From;
         KnownHere.Numbered = book.Numbered;
-        KnownHere.Lies = thing => book.Thing(System.Array.IndexOf(HalfWay.Things, thing))?.at;
         KnownHere.Overheard = () => book.Overheard;
         KnownHere.Overhears = evening =>
         {

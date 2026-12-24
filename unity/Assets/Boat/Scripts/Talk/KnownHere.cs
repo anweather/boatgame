@@ -6,7 +6,6 @@ public static class KnownHere
 {
     public const int Neighbour = 128;
 
-    public static System.Func<string, Vector2?> Lies;
     public static Func<Vector2, ShoreTold> From;
     public static Func<int, ShoreTold> Numbered;
     public static Func<int> Overheard;
@@ -21,7 +20,6 @@ public static class KnownHere
     public static void Reset()
     {
         From = null;
-        Lies = null;
         Numbered = null;
         Overheard = null;
         Overhears = null;

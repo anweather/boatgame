@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands in the three far towns by a crew's own hands (D67; CityMarks says what and how much of it, BroughtPlaces where), as building kit recipes, each in its own frame with its foot on the ground and its front to +z: the peak's empty hooks and the fish on them, the bowl of fish oil that burns on the Lip, the blue cloth that hangs from it, the bench of one trunk; the hollow's post with a lamp, its landing stage and its boat, the box where a nut and flax grow; the glass under the sea with a flame in it. And the blue kite with its string, and a cake of salt.
+// What stands in the three far towns by a crew's own hands (D67; CityMarks says what and how much of it, BroughtPlaces where), as building kit recipes, each in its own frame with its foot on the ground and its front to +z: the peak's empty hooks, the bowl of fish oil that burns on the Lip, the blue cloth that hangs from it, the bench of one trunk; the hollow's post with a lamp, its landing stage and its boat, the box where palms and flax grow; the glass under the sea with a flame in it. And the blue kite with its string, and a cake of salt.
 public static class BroughtThings
 {
     public const float RackHigh = 1.72f, RackWide = 1.9f, ClothLong = 15f, ClothWide = 2.4f, PostHigh = 2.6f, GlassHigh = 0.62f, KiteWide = 0.72f, KiteLong = 0.86f;
@@ -15,7 +15,7 @@ public static class BroughtThings
 
     public static Vector3 Hook(int k) => new(-RackWide * 0.5f + 0.2f + (RackWide - 0.4f) * k / (Hooks - 1f), RackHigh - 0.13f, 0f);
 
-    public static void Rack(KitRecipe r, int fish)
+    public static void Rack(KitRecipe r)
     {
         foreach (float x in new[] { -RackWide * 0.5f, RackWide * 0.5f })
         {
@@ -29,7 +29,6 @@ public static class BroughtThings
             Rod(r, h + Vector3.up * 0.13f, h, 0.012f, CityLooks.Rope);
             Rod(r, h, h + new Vector3(0f, -0.05f, 0.03f), 0.012f, CityLooks.DarkWood);
             Rod(r, h + new Vector3(0f, -0.05f, 0.03f), h + new Vector3(0f, -0.01f, 0.055f), 0.01f, CityLooks.DarkWood);
-            if (k < fish) TradeThings.Lay(r, CarriedParts.Fish(TradeThings.FishLong, TradeThings.FishThick), h + new Vector3(0f, -0.05f - TradeThings.FishLong * 0.5f, 0.02f), Quaternion.Euler(90f, 18f * Mathf.Sin(k * 2.3f), 0f));
         }
     }
 
@@ -129,17 +128,20 @@ public static class BroughtThings
         foreach (float z in new[] { -0.75f, 0.35f }) r.Add(SolidShape.Box, CityLooks.WornPlank, new Vector3(0f, 0.2f, z), new Vector3(1.05f, 0.035f, 0.2f), Quaternion.identity);
     }
 
+    public const float BoxHigh = 0.42f;
+
+    public static Vector3 PalmFoot(int k) => new(-0.52f + 0.52f * k, BoxHigh - 0.03f, 0.1f * Mathf.Sin(k * 2f));
+
     public static void Box(KitRecipe r, int palms, float palmHigh, int flax, float flaxHigh)
     {
-        const float Wide = 1.7f, Deep = 0.8f, High = 0.42f;
+        const float Wide = 1.7f, Deep = 0.8f, High = BoxHigh;
         foreach (float z in new[] { -Deep * 0.5f, Deep * 0.5f }) r.Add(SolidShape.Box, CityLooks.WornPlank, new Vector3(0f, High * 0.5f, z), new Vector3(Wide, High, 0.04f), Quaternion.identity);
         foreach (float x in new[] { -Wide * 0.5f, Wide * 0.5f }) r.Add(SolidShape.Box, CityLooks.WornPlank, new Vector3(x, High * 0.5f, 0f), new Vector3(0.04f, High, Deep), Quaternion.identity);
         r.Add(SolidShape.Box, CityLooks.EarthFloor, new Vector3(0f, High - 0.07f, 0f), new Vector3(Wide - 0.05f, 0.08f, Deep - 0.05f), Quaternion.identity);
         for (int k = 0; k < palms; k++)
         {
-            var foot = new Vector3(-0.52f + 0.52f * k, High - 0.03f, 0.1f * Mathf.Sin(k * 2f));
+            var foot = PalmFoot(k);
             float high = palmHigh * (1f - 0.18f * k);
-            TradeThings.Lay(r, CarriedParts.Coconut(TradeThings.NutSize), foot + Vector3.up * 0.04f, Quaternion.Euler(70f, 40f * k, 0f));
             if (high > 0f) Palm(r, foot, high, k);
         }
         for (int k = 0; k < flax * 14 && flaxHigh > 0.02f; k++)

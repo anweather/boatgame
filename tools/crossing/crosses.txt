@@ -6,6 +6,8 @@ Air/GreatShadowNumbers.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
 Asks/AskToken.cs
+Asks/BroughtPlaces.cs
+Asks/BroughtThings.cs
 Asks/CoinsLaid.cs
 Asks/CrewAsks.cs
 Asks/Drawn/ParcelKin.cs
@@ -175,8 +177,8 @@ City/Game/HomeCast.cs
 City/Game/HomePosts.cs
 City/Game/HomeStormGrips.cs
 City/Game/HomesTalk.cs
-City/Game/LiveVillage.cs
 City/Game/InTurns.cs
+City/Game/LiveVillage.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
@@ -257,6 +259,10 @@ Goals/AskKinds.cs
 Goals/AskPace.cs
 Goals/AskTerms.cs
 Goals/Barter.cs
+Goals/BroughtRound.cs
+Goals/CityBook.cs
+Goals/CityMarks.cs
+Goals/CityWants.cs
 Goals/Coins.cs
 Goals/CrewSea.cs
 Goals/Economy.cs
@@ -270,6 +276,7 @@ Goals/Provisions.cs
 Goals/QuaySong.cs
 Goals/RaftThings.cs
 Goals/RuinBegins.cs
+Goals/SeaTook.cs
 Goals/Settlement.cs
 Goals/ShipPieces.cs
 Goals/SlipDays.cs
@@ -884,6 +891,7 @@ Land/CayTerns.cs
 Land/CayWreck.cs
 Land/DockDeck.cs
 Land/DockPlan.cs
+Land/FarFlame.cs
 Land/FloraStandShapes.cs
 Land/FlotsamFloat.cs
 Land/FootprintBook.cs
@@ -1020,9 +1028,9 @@ LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
 LandPlan/HeightBlocks.cs
+LandPlan/HiddenBoxes.cs
 LandPlan/HillPath.cs
 LandPlan/HillPathFound.cs
-LandPlan/HiddenBoxes.cs
 LandPlan/HillPathSearch.cs
 LandPlan/HillsSeen.cs
 LandPlan/Hollow/BlackRiver.cs
@@ -1094,7 +1102,6 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
-LandPlan/PlantSquares.cs
 LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
@@ -1416,8 +1423,8 @@ Sea/BeachLook.cs
 Sea/Breakers.cs
 Sea/FoamTorn.cs
 Sea/OverTheSeas.cs
-Sea/SeaBlue.cs
 Sea/SeaApart.cs
+Sea/SeaBlue.cs
 Sea/SeaCliffs.cs
 Sea/SeaCurrents.cs
 Sea/SeaDangers.cs
@@ -1464,10 +1471,11 @@ Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
+Sky/KiteFlown.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
-Sky/NightClouds.cs
 Sky/MountainCloud.cs
+Sky/NightClouds.cs
 Sky/NightEye.cs
 Sky/NightStars.cs
 Sky/PaceKept.cs
@@ -1487,8 +1495,8 @@ Sky/SquallSigns.cs
 Sky/StarCompass.cs
 Sky/StarTable.cs
 Sky/StartingWind.cs
-Sky/StormOnTheSea.cs
 Sky/StormAloft.cs
+Sky/StormOnTheSea.cs
 Sky/StormsAfar.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
@@ -1496,7 +1504,6 @@ Sky/SunsetBlue.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
 Sky/WindShadow.cs
-Sky/TomorrowsKite.cs
 Sky/WorldRadius.cs
 Sound/AskedRecipes.cs
 Sound/BeastRecipes.cs
@@ -1652,7 +1659,6 @@ World/LadderPace.cs
 World/LadderWalk.cs
 World/LaidCorner.cs
 World/LaidLight.cs
-World/LaidSoft.cs
 World/LaidSum.cs
 World/LaneFaces.cs
 World/LeafLight.cs

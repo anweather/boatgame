@@ -27,6 +27,10 @@ down from the hill to the beach (`PeopleCarried.GoDown`, `AshoreWay.Down`) and i
 Ordinary storms over home (#1706, `-storms-at-home`): `HomeStormComes` hands the village the next one, `HomeStormFolk.SailHouse` who sits it out where a crew can sit too, `StormSays` what is asked of
 whoever stands by, `StormTakes` what the sea takes off the low sand and where it lies at dawn, `StormAtHomeInPlay` the last two in play. `docs/design/studies/1706-storms-at-home/README.md`.
 
+What a crew brings to the three far towns by hand, with any of `-town peak-hanging`, `-hollow`, `-the-deep` (`FarTowns/`, brief 417): `BroughtInPlay` the one component (the keeper looks five times a second at what lies still in
+`BroughtPlaces`, hands it to `BroughtRound`, tells the book whole), `FarStand` a town's own metres in the scene, `BroughtShown` what stands there by the book, `BlueKites` the kites over their reels, `RimPoints` the lamp that points.
+Its fires are points in `Land/LidLampsFar.Others`. A flame in the bell burns because `SwumPlace.DryAt` says so. `docs/design/studies/why-one-goes-back/`.
+
 The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `HollowLaid` what draws and holds it, `HollowKept` its file: `unity/docs/hollow.md`.
 
 - **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,

@@ -3433,6 +3433,9 @@ and the sailing word follows once in brackets.
 - **Tomorrow's kite:** the small kite the peak gives. Held in a hand it stands in the wind that will blow there one day later (`Sky/TomorrowsKite`;
   `studies/tomorrows-kite/`). Its maker calls it **the blue one**, or says that she is **early**; the pale one beside it stands in the wind there is.
 - **Water gate:** the hollow's easy way in, a channel with a bend that shows only from inside.
+- **Brought by hand** (`studies/why-one-goes-back/`): what a crew lays down in one of the three, and what stands there from then on. There is no list of it: a place stands empty, and
+  somebody holds both hands out beside it. **The crew's book** (`CityBook`) keeps it, and the **marks** (`CityMarks`) are what one sees of it.
+- **The glass:** a small bell of glass over a flame, by which the people under the sea take it from the diving bell and keep it burning.
 - **Given back:** what the sea has taken from this crew, tied to the anchor's line in the morning with a bow. Nobody is seen doing it.
 
 **People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
