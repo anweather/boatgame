@@ -6,6 +6,32 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+const Steps = { 8: 4, 9: 4, 10: 4, 11: 8, 12: 8, 13: 8, 14: 8, 15: 2, 16: 14, 17: 14, 18: 14 };
+
+function closer(bytes, { corners: n, cells }) {
+  for (const [s, step] of Object.entries(Steps)) {
+    const from = s * n, small = s < 11 || s > 15;
+    for (let i = from; i < from + n; i++) {
+      const v = small ? (bytes[i] << 24) >> 24 : bytes[i], near = Math.round(v / step) * step;
+      bytes[i] = small ? Math.max(-127, Math.min(127, near)) & 255 : v && Math.max(1, Math.min(255, near));
+    }
+  }
+  let first = 0;
+  for (const [layer, count] of cells) {
+    for (let axis = 0; axis < 3; axis++) {
+      const low = axis * 2 * n + first, high = low + n;
+      for (let i = 0, was = 0; i < count; i++) {
+        const v = bytes[low + i] | (bytes[high + i] << 8), kept = layer === 0 || layer === 4 ? v : v & 0xfffe, d = (kept - was) << 16 >> 16, z = (d << 1) ^ (d >> 31);
+        was = kept;
+        bytes[low + i] = z & 255;
+        bytes[high + i] = (z >> 8) & 255;
+      }
+    }
+    first += count;
+  }
+  return bytes;
+}
+
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), given = args.includes('--shapes') ? args[args.indexOf('--shapes') + 1] : null, out = join(here, 'out'), walk = join(here, '../walk-page'), made = given ?? join(tmpdir(), 'hollow-made');
 rmSync(join(out, 'people'), { recursive: true, force: true });
 mkdirSync(join(out, 'people/hollow'), { recursive: true });
@@ -16,13 +42,13 @@ if (!args.includes('--page')) {
     execFileSync('dotnet', [join(bin, 'hollowmaker.dll'), made, ...['--quick', '--dark'].filter((a) => args.includes(a))], { stdio: 'inherit' });
   }
   for (const f of readdirSync(out)) if (/^(shapes|loose|air)-\d+\.json$/.test(f)) rmSync(join(out, f));
-  const sent = {};
+  const sent = {}, told = JSON.parse(readFileSync(join(made, 'told.json'), 'utf8'));
   for (const name of ['shapes', 'loose', 'air']) {
-    const packed = gzipSync(readFileSync(join(made, `${name}.bin`)), { level: 9 }), each = 660000;
+    const packed = gzipSync(name === 'shapes' ? closer(readFileSync(join(made, 'shapes.bin')), told) : readFileSync(join(made, `${name}.bin`)), { level: 9 }), each = 660000;
     sent[name] = Math.ceil(packed.length / each);
     for (let i = 0; i < sent[name]; i++) writeFileSync(join(out, `${name}-${i}.json`), JSON.stringify(packed.subarray(i * each, (i + 1) * each).toString('base64')));
   }
-  writeFileSync(join(out, 'told.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(made, 'told.json'), 'utf8')), sent }));
+  writeFileSync(join(out, 'told.json'), JSON.stringify({ ...told, sent }));
 }
 for (const f of readdirSync(join(here, 'page'))) cpSync(join(here, 'page', f), join(out, f));
 for (const f of ['gl.js', 'people.js', 'manners.js', 'words.js', 'rules.js', 'shaders.js']) cpSync(join(walk, 'page', f), join(out, f));

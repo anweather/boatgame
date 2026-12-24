@@ -33,6 +33,12 @@ export function laid(facts, bytes) {
       const from = s * n + first;
       for (let i = 0; i < count; i++) corners[i * Stride + s] = bytes[from + i];
     }
+    for (let axis = 0; axis < 3; axis++) for (let i = 0, was = 0, at = axis * 2; i < count; i++, at += Stride) {
+      const z = corners[at] | (corners[at + 1] << 8);
+      was = (was + ((z >>> 1) ^ -(z & 1))) & 65535;
+      corners[at] = was & 255;
+      corners[at + 1] = was >> 8;
+    }
     const tri = new Uint16Array(ends);
     for (let i = 0, was = 0; i < ends; i++) {
       let v = 0, by = 0, b;

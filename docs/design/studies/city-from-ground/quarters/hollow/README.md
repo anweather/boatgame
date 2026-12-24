@@ -34,7 +34,7 @@ From the ledge, after five minutes of dark.
 2. The laid light: a colour, a way and five spot values a corner, as `tools/hollow-page/Maker/Bake.cs` writes them.
 3. The houses into kit recipes; `House.cs` is written in the same boxes, poles and turned things.
 4. The weight. All of it is 3.2 million triangles, but what stands farther off than 44 m is drawn by shapes of its own: from the ledge 0.7 million with the lake's mirror (it was 2.5), in the market 1.6, which is still ten times
-   what a city far off may have (D53). **How fast it runs on a real phone or an old computer is not known:** it was only drawn here without a graphics card. The page is 43 MB, just under what it may be; it draws fewer dots when it falls behind.
+   what a city far off may have (D53). **How fast it runs on a real phone or an old computer is not known:** it was only drawn here without a graphics card. The page is under 30 MB, so that it fits in one with the way in; it draws fewer dots when it falls behind.
 
 ## What two strangers said of the town, before it was a city
 
