@@ -27,6 +27,7 @@
     <Compile Include="$(Game)World/FolkManners.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FacesNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SlowSun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/FirstDayWaits.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunsDisc.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/%(Filename)%(Extension)" />

@@ -75,6 +75,7 @@ public static class SameWorld
         new("left-safe", "lost rafts found on the shore"),
         new("pulled-up", "a raft that lies up on the sand"),
         new("undrawn", "the marks for what no city has drawn yet"),
+        new("first-day-waits", "the first day that waits for the raft"),
     };
 
     public static readonly string[] TheHosts =

@@ -1208,6 +1208,10 @@ and the sailing word follows once in brackets.
   unlocked and drawn in when its people sleep; the **bar**, a rib laid across the doorway outside when it is locked
   with nobody in.
 
+**The first day waits**
+: `-first-day-waits`, off. In a new game the sun eases toward an hour past noon and hardly moves there until the raft
+  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset.
+
 **Fair start**
 : A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
   the starting island to the village, no fog, calm or front, and one storm going by far off on the horizon. Then the
