@@ -58,6 +58,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - The bird cliffs are one grey rock now, bedded and cracked, white only where birds sit.
 - Half way across, something large may come up beside the raft and look at you.
 - There are things people only tell of. A shadow too wide for any bird. Tracks that glow on a night with no moon. One island where the ground shakes a little before you see why. Bring a torch.
+- The great cities' streets are furnished, each in its own stuff: stalls, benches, lamp posts, wells and mooring posts.
 - Each great city has its own lights at night, seen from the sea.
 - Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through, a waterfall you can walk behind, and a bay where a village could begin again.
 - The Door's cliffs are a dozen flows of black lava, one on the other, with red earth between them, grass on every step and threads of water coming down.

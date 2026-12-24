@@ -10,13 +10,15 @@ public sealed class CityFurniture
     {
         public readonly string kind, piece;
         public readonly Vector2 at, facing;
+        public readonly Vector3? flame;
 
-        public Placed(string kind, string piece, Vector2 at, Vector2 facing)
+        public Placed(string kind, string piece, Vector2 at, Vector2 facing, Vector3? flame = null)
         {
             this.kind = kind;
             this.piece = piece;
             this.at = at;
             this.facing = facing;
+            this.flame = flame;
         }
     }
 
@@ -134,7 +136,8 @@ public sealed class CityFurniture
             var mesh = Shaped(p, y, city, FootingOf(plan.theme.id));
             if (mesh == null) continue;
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
-            placed.Add(p);
+            var flame = KitBuildings.FlameOf(city, p.piece);
+            placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value));
             counts[p.kind] = counts.TryGetValue(p.kind, out int n) ? n + 1 : 1;
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
@@ -198,12 +201,21 @@ public sealed class CityFurniture
         return true;
     }
 
+    const int SeedFrom = 9700, Seeds = 1000;
+
+    static int SeedAt(Vector2 at) => Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f)) * Seeds);
+
+    static Quaternion Turned(Vector2 facing)
+    {
+        var front = facing.sqrMagnitude > 1e-6f ? facing.normalized : Vector2.up;
+        return Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y), Vector3.up);
+    }
+
     static KitMesh Shaped(in Placed p, float y, KitCity city, string footing)
     {
-        var facing = p.facing.sqrMagnitude > 1e-6f ? p.facing.normalized : Vector2.up;
-        var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece) : null;
+        var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece, SeedAt(p.at)) : null;
         var foot = new Vector3(p.at.x, y, p.at.y);
-        var turn = Quaternion.LookRotation(new Vector3(-facing.x, 0f, -facing.y), Vector3.up);
+        var turn = Turned(p.facing);
         var mesh = new KitMesh();
         if (recipe == null && KitBuildings.DrawsPlain(city, p.kind) && Plain(mesh, p.kind, foot, turn, footing)) return mesh;
         recipe ??= city != null ? KitBuildings.Missing(city.id, p.kind) : null;

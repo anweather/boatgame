@@ -7,7 +7,7 @@ public static class RookeryKit
     internal const string Guano = "rookery.guano", Basalt = "rookery.basalt", Burrow = "rookery.burrow", Tussock = "rookery.tussock", Scrub = "rookery.scrub", Feather = "rookery.feather", Egg = "rookery.egg";
     const float Inset = 0.3f;
 
-    public static readonly KitCity City = new KitCity(Id, "birdmount", "rookerycity", "the cliff city of the birds", "letters pecked into a basalt slab and whitened with guano",
+    public static readonly KitCity City = RookeryStreetKit.Filled(new KitCity(Id, "birdmount", "rookerycity", "the cliff city of the birds", "letters pecked into a basalt slab and whitened with guano",
         new[]
         {
             new KitType("gallery house", BuildingRole.House, false, 6f, 4f, GalleryHouse, "a two-floored front of guano-white blocks with basalt corners on the gallery, closing rooms cut back into the cliff, a basalt ledge at each floor, a nest ledge on its face, a tussock-thatched porch on some") { floors = 2 },
@@ -50,7 +50,7 @@ public static class RookeryKit
             KitType.Piece("", "nest ledge", 2f, 0.5f, RookeryFurniture.NestLedge, "a face of basalt cut with rows of little ledges and holes where the birds are let nest within a fowler's reach",
                 "on the gallery houses' fronts and at the nest-ledge huts", "reach into a ledge with one hand and take an egg, or leave it; a marked ledge is someone's"),
             KitType.Piece(FurnitureKind.Sign, "sign", 0.9f, 0.5f, RookeryFurniture.SignPiece, "a pecked basalt slab stood leaning against the rock on a step, a guano-whitened egg in a cup on its top"),
-        });
+        }));
 
     internal static void Cave(KitRecipe r, float x0, float z0, float w, float d, float high)
     {

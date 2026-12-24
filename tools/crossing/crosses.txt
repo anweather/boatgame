@@ -298,6 +298,7 @@ IslandMaker/City/CapQueenHall.cs
 IslandMaker/City/CapRoomPlan.cs
 IslandMaker/City/CapShops.cs
 IslandMaker/City/CapStemStair.cs
+IslandMaker/City/CapStreetKit.cs
 IslandMaker/City/CapThings.cs
 IslandMaker/City/CapTrades.cs
 IslandMaker/City/CapWaterTrades.cs
@@ -344,6 +345,7 @@ IslandMaker/City/Cone/ConeTempleKit.cs
 IslandMaker/City/Cone/ConeWallForm.cs
 IslandMaker/City/Cone/ConeWorkKit.cs
 IslandMaker/City/Cone/ConeWorkrooms.cs
+IslandMaker/City/ConeStreetKit.cs
 IslandMaker/City/FindPieces.cs
 IslandMaker/City/FjordBarnKit.cs
 IslandMaker/City/FjordByreKit.cs
@@ -371,6 +373,7 @@ IslandMaker/City/GiantLandingTown.cs
 IslandMaker/City/GiantLandingWorks.cs
 IslandMaker/City/GiantLandingYards.cs
 IslandMaker/City/GiantOwnThings.cs
+IslandMaker/City/GiantStreetKit.cs
 IslandMaker/City/GiantThings.cs
 IslandMaker/City/GiantWorkThings.cs
 IslandMaker/City/Grounds/BiomeGrounds.cs
@@ -470,6 +473,7 @@ IslandMaker/City/HulkRoomPlan.cs
 IslandMaker/City/HulkRoomWalls.cs
 IslandMaker/City/HulkShapes.cs
 IslandMaker/City/HulkSkin.cs
+IslandMaker/City/HulkStreetKit.cs
 IslandMaker/City/HulkThings.cs
 IslandMaker/City/HulkWorkThings.cs
 IslandMaker/City/HulkWorkbench.cs
@@ -528,6 +532,7 @@ IslandMaker/City/RookeryParts.cs
 IslandMaker/City/RookeryRooms.cs
 IslandMaker/City/RookeryShopKit.cs
 IslandMaker/City/RookeryShops.cs
+IslandMaker/City/RookeryStreetKit.cs
 IslandMaker/City/RookeryWalls.cs
 IslandMaker/City/RookeryWorkBuildings.cs
 IslandMaker/City/SaltCityParts.cs
@@ -544,6 +549,7 @@ IslandMaker/City/SaltQuay.cs
 IslandMaker/City/SaltRoom.cs
 IslandMaker/City/SaltRooms.cs
 IslandMaker/City/SaltStore.cs
+IslandMaker/City/SaltStreetKit.cs
 IslandMaker/City/SaltStreets.cs
 IslandMaker/City/SaltThings.cs
 IslandMaker/City/SaltTradeThings.cs
@@ -558,6 +564,7 @@ IslandMaker/City/StiltOwnThings.cs
 IslandMaker/City/StiltParts.cs
 IslandMaker/City/StiltQuarterWorks.cs
 IslandMaker/City/StiltShops.cs
+IslandMaker/City/StiltStreetKit.cs
 IslandMaker/City/StiltThings.cs
 IslandMaker/City/StiltThingsForSale.cs
 IslandMaker/City/StiltThingsToSleepIn.cs
@@ -568,6 +575,7 @@ IslandMaker/City/StiltTownWorkshops.cs
 IslandMaker/City/StiltTrades.cs
 IslandMaker/City/StiltWaterTrades.cs
 IslandMaker/City/StiltWorkBuildings.cs
+IslandMaker/City/StreetParts.cs
 IslandMaker/City/TerraceFlights.cs
 IslandMaker/City/TestGround.cs
 IslandMaker/City/TestGroundBlades.cs
@@ -608,6 +616,7 @@ IslandMaker/City/Things/YardSizes.cs
 IslandMaker/City/TimberParts.cs
 IslandMaker/City/TrailPieces.cs
 IslandMaker/City/Trodden/HomeVillageTrodden.cs
+IslandMaker/City/Undrawn.cs
 IslandMaker/City/Villages/CapCompany.cs
 IslandMaker/City/Villages/CapCrowd.cs
 IslandMaker/City/Villages/CapFolk.cs

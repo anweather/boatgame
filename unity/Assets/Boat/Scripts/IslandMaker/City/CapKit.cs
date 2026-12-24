@@ -7,7 +7,7 @@ public static class CapKit
     internal const string Flesh = "cap.capflesh", Shelf = "cap.shelf", Puff = "cap.puffball", Glow = "cap.glowmoss", Tuff = "cap.tuff", Lilac = "cap.lilac", Dye = "cap.dye", Lantern = "cap.lantern";
     const float Inset = 0.4f;
 
-    public static readonly KitCity City = new KitCity(Id, "fungus", "capcity", "the town in the caps", "letters painted in glow moss on a shelf-fungus board, shining at night",
+    public static readonly KitCity City = CapStreetKit.Filled(new KitCity(Id, "fungus", "capcity", "the town in the caps", "letters painted in glow moss on a shelf-fungus board, shining at night",
         new[]
         {
             new KitType("cap house", BuildingRole.House, false, 6f, 6f, House, "round-cornered walls of carved cap flesh on a tuff footing under a domed cap roof that overhangs like a mushroom's, a shelf-fungus balcony") { floors = 2 },
@@ -48,7 +48,7 @@ public static class CapKit
             KitType.Piece(FurnitureKind.Sign, "sign", 0.7f, 0.5f, CapFurniture.SignPiece, "a little cap on its stalk with a round glow-lettered board ringing the stalk, a loaf hung under the cap's edge"),
             KitType.Piece("", "spore sieve", 1.2f, 1f, CapFurniture.SporeSieve, "a dyed cloth stretched on a shelf-fungus frame on four legs over a tuff basin: a cap's gills are shaken over it and the spores sift through for flour",
                 "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
-        });
+        }));
 
     internal static KitRecipe Piece(string name) => KitBuildings.Furniture(Id, name);
 
