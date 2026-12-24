@@ -117,7 +117,7 @@ async function enter(place, from = null, skips = false) {
       told(0.98 - Math.min(0.13, left / 3000));
       await wait();
     }
-    const [sx, sy, sz] = spotOf([x, up, z], [lx, 0, lz], state.who);
+    const [sx, sy, sz] = begins ? [x + 0.55 * ((state.who % 4) - 1.2), up, z + 0.5 * (state.who >> 2)] : spotOf([x, up, z], [lx, 0, lz], state.who);
     body.home = null;
     body.set(sx, sy, sz);
     folk = life = null;
@@ -136,7 +136,7 @@ async function enter(place, from = null, skips = false) {
     finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
     state.high = body.at[1];
-    state.yaw = Math.atan2(lx - x, lz - z);
+    state.yaw = begins ? Math.atan2(begins.edge[0] - 0.3 - sx, begins.edge[2] - 0.6 - sz) : Math.atan2(lx - x, lz - z);
     state.pitch = state.wakes ? town.facts.wakes.pitch : begins ? -0.1 : town.facts.tilt ?? 0.05;
     if (state.wakes) Object.assign(state, { yaw: state.wakes.yaw, low: 0.34, rises: null });
     state.t = state.want = from ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);

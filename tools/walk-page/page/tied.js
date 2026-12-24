@@ -303,6 +303,7 @@ export class Tied {
     if (stage === Stage.Tomorrow) this.says('Tomorrow.', 0.3);
     if (stage === Stage.Slips) this.falls = (this.round.First?.aside ?? 1) < 0 ? -1 : 1;
     if (stage === Stage.Hooked) this.sound.clicks();
+    if (stage === Stage.Thread && this.round.outer === this.me) this.stepsIn = { from: [...this.body.at], to: this.roomBeside(), t: 0 };
     if (stage === Stage.Thread) Object.assign(this, { sat: false, comesTo: null, refused: false });
     if (stage === Stage.Done && (this.had || this.out)) {
       this.wears = 1;
@@ -334,6 +335,7 @@ export class Tied {
   moves(dt, vx, vz, body, jumped) {
     const r = this.round;
     if (this.out) return this.outMoves(dt, vz);
+    if (this.stepsIn) return this.comesIn(dt);
     if (!this.mine || r.lies || this.closed === 0) {
       this.leans = false;
       if (this.sat && (vx || vz || jumped)) this.sat = false;
@@ -353,6 +355,19 @@ export class Tied {
     if (toward > 0 && !this.sat) x += -Math.sign(body.at[0] - this.said.edge[0]) * Math.min(0.3, Math.abs(body.at[0] - this.said.edge[0])) * toward * 0.6;
     if (body.at[2] - this.said.edge[2] < 0.38 && z < 0) z = 0;
     return [x, z];
+  }
+
+  comesIn(dt) {
+    const { from, to } = this.stepsIn, t = (this.stepsIn.t += dt / 1.5), z = soft(t * 1.5), x = soft((t - 0.35) * 1.55);
+    this.body.at = [mix(from[0], to[0], x), mix(from[1], to[1], z), mix(from[2], to[2], z)];
+    Object.assign(this.body, { up: 0, stands: true, swims: false });
+    if (t >= 1) this.stepsIn = null;
+    return 'out';
+  }
+
+  roomBeside() {
+    const { edge } = this.said, holds = this.others().filter((f) => f.at), room = (x) => Math.min(9, ...holds.map((f) => Math.hypot(f.at[0] - x, f.at[2] - edge[2] - 1.1)));
+    return [edge[0] + [0, 0.85, -0.85].reduce((a, b) => (room(edge[0] + b) > room(edge[0] + a) + 0.1 ? b : a)), edge[1], edge[2] + 1.1];
   }
 
   outMoves(dt, vz) {
@@ -667,6 +682,7 @@ export class Tied {
   }
 
   gives(r, f, at, put) {
+    if (r.stage === Stage.Thread && r.since < 1.6 && r.outer >= 0) this.comesTo = null;
     const whom = this.whom(), s = r.stage === Stage.Done ? 1 : soft((r.since - 0.4) / 2.6), by = (this.comesTo ??= this.beside(whom)), gone = r.stage === Stage.Done ? Math.max(0, r.since - 3.2) * 0.95 : 0, street = [[122.4, 92.7], [130.8, 92.6], [135.4, 92.9]], p = gone > 0 ? this.along(by, street, gone) : lerp(at, by, s), ends = gone > 0 && this.ended, moved = f.stood ? Math.hypot(p[0] - f.stood[0], p[2] - f.stood[2]) : 0;
     f.stood = p;
     if (gone <= 0) p[1] = this.said.edge[1];
