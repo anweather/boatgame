@@ -675,7 +675,7 @@ let ay=((this.pathWas<0)?0:$f($f(au - this.pathWas)/ e));
 if((ax>0)){(this.load=($13=$f($f(6000*ax)+ $f(420*_2p(ay,(-6),9))),((0>$13)?0:$13)));
 }(this.inHands=$f($f(this.load*$f(Math.exp($f((-0.4000000059604645)*Math.abs($f(1.5707963705062866*_2r($f(this.drop / 0.800000011920929))))))))*$f(Math.exp($f((-0.4000000059604645)*Math.abs(this.wound))))));
 let az=this.Grip();
-let aA=((av===1)&&this.Easing());
+let aA=this.Easing();
 if(((aA&&(ax<0.019999999552965164))&&($f(this.paid - au)<2.5999999046325684))){(this.paid=$f(this.paid + $f(0.8500000238418579*e)));
 }if((this.inHands>az)){(this.runs=$f($f(this.inHands - az)/ 150));
 (this.paid=($14=$f(this.paid + $f(this.runs*e)),((15<$14)?15:$14)));

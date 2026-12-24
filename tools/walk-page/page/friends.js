@@ -24,7 +24,7 @@ export function bounds(town) {
   return { lo: [g.x - 60, w - 9, g.z - 60], hi: [g.x + g.wide * g.step + 60, w + 160, g.z + g.deep * g.step + 60] };
 }
 
-const roped = (r) => (Array.isArray(r) && r.length >= 9 && r.length <= 80 && r.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e13) ? [...r] : null);
+const roped = (r) => (Array.isArray(r) && r.length >= 7 && r.length <= 80 && r.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e13) ? [...r] : null);
 const sitting = (s) => (Array.isArray(s) && s.length === 3 && whole(s[0], 63) && number(s[1], 1, 60) && number(s[2], 0, 1e7) ? [s[0], s[1], s[2]] : [0, 1, 0]);
 
 export function believed(p, within) {

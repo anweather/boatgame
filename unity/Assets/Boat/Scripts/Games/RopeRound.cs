@@ -204,7 +204,7 @@ public sealed class RopeRound
         if (stretch > 0f) load = Mathf.Max(0f, HeldRope.Stretches * stretch + HeldRope.Damps * Mathf.Clamp(grows, -6f, 9f));
         inHands = HeldRope.InHands(load, drop, wound);
         float grip = Grip();
-        bool feeds = closed == 1 && Easing();
+        bool feeds = Easing();
         if (feeds && stretch < 0.02f && paid - path < 2.6f) paid += HeldRope.Feeds * dt;
         if (inHands > grip)
         {

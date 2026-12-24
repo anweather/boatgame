@@ -639,7 +639,7 @@ export class Tied {
     const f = this.own, r = this.round, e = this.eyeAt ?? [stood[0], stood[1] + 1.6, stood[2]], scratch = (this.scratch ??= new Float32Array(this.folk.bones * 12)), had = [f.reaches, f.tilt];
     Object.assign(f, { at: [...stood], reaches: null, tilt: null });
     f.lay(scratch, 0);
-    const h = f.head, face = f.yaw, at = [stood[0] + clamp(e[0] - Math.sin(face) * 0.11 - h[0], -0.7, 0.7), stood[1], stood[2] + clamp(e[2] - Math.cos(face) * 0.11 - h[2], -0.7, 0.7)], next = this.out ? this.toHolder() : this.nextPoint(), way = Math.atan2(next[0] - at[0], next[2] - at[2]), on = this.holds || this.out;
+    const h = f.head, face = f.yaw, at = [stood[0] + clamp(e[0] - Math.sin(face) * 0.11 - h[0], -0.7, 0.7), stood[1] + clamp(e[1] - 0.03 - h[1], -0.45, 0), stood[2] + clamp(e[2] - Math.cos(face) * 0.11 - h[2], -0.7, 0.7)], next = this.out ? this.toHolder() : this.nextPoint(), way = Math.atan2(next[0] - at[0], next[2] - at[2]), on = this.holds || this.out;
     this.headHigh = h[1] - stood[1];
     [f.reaches, f.tilt] = had;
     f.at = at;

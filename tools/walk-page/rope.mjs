@@ -1,4 +1,4 @@
-// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend "<orders of a second page, stepped with the first>"], or rope.mjs serve <port> <folder>, then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
+// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `goes x,z` sets one down beside the beam, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend (a second page, stepped with the first; an order for it begins with `2:`)], or rope.mjs serve <port> <folder>, then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -74,11 +74,11 @@ export async function begun({ out = join(here, 'out'), size = [960, 540], key = 
 
 export class Player {
   constructor(page, folder) {
-    Object.assign(this, { page, folder, shots: 0, film: null, felt: [] });
+    Object.assign(this, { page, folder, film: null, mates: [], felt: [] });
   }
 
   async steps(seconds, stage = null) {
-    const n = Math.max(1, Math.round((seconds * 1000) / Step)), part = this.film ? 3 : 15;
+    const n = Math.max(1, Math.round((seconds * 1000) / Step)), part = this.film ? 3 : this.mates.length ? 4 : 15;
     for (let i = 0; i < n; i += part) {
       const done = await this.page.evaluate(([many, step, stage, films]) => {
         const v = window.stills, w = window.walk, t = w.tied;
@@ -90,10 +90,42 @@ export class Player {
         v.skips = false;
         return false;
       }, [Math.min(part, n - i), Step, stage, !!this.film]);
+      for (const m of this.mates) {
+        await m.page.evaluate(([many, step]) => {
+          window.stills.skips = true;
+          for (let k = 0; k < many; k++) window.stills.step(step);
+          window.stills.skips = false;
+        }, [Math.min(part, n - i), Step]);
+        await new Promise((r) => setTimeout(r, 12));
+      }
       if (this.film) await this.page.screenshot({ path: join(this.film.folder, `${String(this.film.n++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88, timeout: 60000 });
+      await this.hears(Math.min(part, n - i) * Step / 1000);
       if (done) return true;
     }
     return false;
+  }
+
+  async hears(dt) {
+    const f = await this.facts(), was = this.last ?? f, tell = (what, on, each = 4) => {
+      this.told ??= {};
+      this.told[what] = (this.told[what] ?? 99) + dt;
+      if (on && this.told[what] > each) {
+        this.told[what] = 0;
+        this.felt.push(what);
+      }
+    };
+    if (f.tugs > was.tugs) this.felt.push(...Array.from({ length: Math.min(3, f.tugs - was.tugs) }, () => 'a tug on the rope'));
+    if (f.creaks > was.creaks) this.felt.push('wood creaks, long and rising, out over the drop');
+    tell('the rope hums, tight', f.pull > 90);
+    tell('the rope runs hissing through your hands; they burn', f.runs > 0.15 && f.pull > 0, 1.5);
+    tell('your feet slide on the boards', f.slides > 0.05, 1.5);
+    tell('wind, some way off, from the right', f.comes > 0.4 && f.gust < 0.1, 12);
+    tell('a gust tears at you', f.gust > 0.5, 6);
+    if (f.hung >= 1 && was.hung < 1) this.felt.push('wood drops into wood: a knock, then water, close by');
+    if (f.stage !== was.stage && f.stage === 2) this.felt.push('she says: "One, wait. Two, more."');
+    if (f.stage !== was.stage && f.stage === 18) this.felt.push('she says: "Tomorrow."');
+    if (f.water > 12 && was.water <= 12) this.felt.push('children shout, running; water runs along beside them');
+    this.last = f;
   }
 
   async shot(name) {
@@ -111,6 +143,8 @@ export class Player {
   }
 
   async does(order) {
+    const other = /^\s*2:\s*(.*)$/s.exec(order);
+    if (other) return this.mates[0].does(other[1]);
     const [word, ...rest] = order.trim().split(/\s+/), n = Number(rest[0]);
     if (!word) return;
     if (word === 'wait') return void (await this.steps(n));
@@ -155,6 +189,11 @@ export class Player {
       }
       return;
     }
+    if (word === 'goes') return void (await this.page.evaluate((r) => {
+      const w = window.walk, e = w.tied.said.edge;
+      w.body.at = [e[0] + r[0], e[1], e[2] + r[1]];
+      w.state.high = e[1];
+    }, rest.join('').split(',').map(Number)));
     if (word === 'sit') return void (await this.key('KeyC', true), await this.key('KeyC', false), await this.steps(0.1));
     const keys = { back: 'KeyS', ahead: 'KeyW', aside: n < 0 ? 'KeyA' : 'KeyD' };
     if (keys[word]) {
@@ -175,16 +214,20 @@ export class Player {
   facts() {
     return this.page.evaluate(() => {
       const t = window.walk.tied, r = t.round, n = (v) => Math.round(v * 100) / 100;
-      return { stage: r.stage, since: n(r.since), now: n(r.now), out: n(r.outBy), drop: n(r.drop), slack: n(r.Slack), load: n(r.load), pull: n(t.pull ?? 0), wound: n(r.wound), tugs: r.tugs, back: n(window.walk.body.at[2] - t.said.edge[2]), aside: n(window.walk.body.at[0] - t.said.edge[0]), hung: n(r.hung), water: n(r.water), gust: n(r.gust.Here), heat: n(t.heat ?? 0), holders: r.holders.length, outer: r.outer, keeps: t.keeps };
+      return { stage: r.stage, since: n(r.since), now: n(r.now), out: n(r.outBy), drop: n(r.drop), slack: n(r.Slack), load: n(r.load), pull: n(t.pull ?? 0), wound: n(r.wound), tugs: r.tugs, creaks: r.creaks, runs: n(t.runs ?? 0), slides: n(t.slides ?? 0), comes: n(r.gust.At(-22)), back: n(window.walk.body.at[2] - t.said.edge[2]), aside: n(window.walk.body.at[0] - t.said.edge[0]), hung: n(r.hung), water: n(r.water), gust: n(r.gust.Here), heat: n(t.heat ?? 0), holders: r.holders.length, outer: r.outer, keeps: t.keeps };
     });
   }
 }
 
 async function main() {
-  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined), film = args.includes('--film') && !!args.splice(args.indexOf('--film'), 1), friend = taken('friend'), size = (taken('size') ?? '960x540').split('x').map(Number), out = resolve(taken('out') ?? join(here, 'out')), [what, a, b] = args;
+  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined), film = args.includes('--film') && !!args.splice(args.indexOf('--film'), 1), friend = args.includes('--friend') && !!args.splice(args.indexOf('--friend'), 1), size = (taken('size') ?? '960x540').split('x').map(Number), out = resolve(taken('out') ?? join(here, 'out')), [what, a, b] = args;
   if (what === 'play') {
     mkdirSync(a, { recursive: true });
     const g = await begun({ out, size, friends: friend ? 1 : 0 }), p = new Player(g.pages[0], a);
+    if (friend) {
+      p.mates = [new Player(g.pages[1], a)];
+      p.mates[0].mates = [p];
+    }
     if (film) {
       p.film = { folder: join(a, 'film'), n: 0 };
       rmSync(p.film.folder, { recursive: true, force: true });
@@ -192,6 +235,7 @@ async function main() {
     }
     await p.plays(b);
     console.log(JSON.stringify(await p.facts()));
+    for (const m of p.mates) console.log(JSON.stringify(await m.facts()));
     if (film) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', join(p.film.folder, '%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '27', '-movflags', '+faststart', join(a, 'film.mp4')]);
     if (g.said.length) console.log(g.said.join('\n').slice(0, 3000));
     return g.close();
@@ -206,7 +250,7 @@ async function main() {
         await p.plays(text);
         const path = await p.shot(String(++n).padStart(3, '0'));
         writeFileSync(join(b, 'facts.log'), `${n} ${text} ${JSON.stringify(await p.facts())}\n`, { flag: 'a' });
-        r.end(`${path}\n${await p.page.evaluate(() => (window.heard ?? '') || '')}`);
+        r.end(`picture: ${path}\nheard and felt: ${p.felt.splice(0).join('; ') || 'nothing new'}\n`);
       } catch (e) {
         r.writeHead(400).end(`${e.message}\n`);
       }
