@@ -1365,6 +1365,16 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 
 #include "StormRain.hlsl"
 
+static const int RainAskedEach = 4;
+static const float RainAskedMip = 4.0, RainAskedEdge = 0.06;
+
+bool NoRainRound(float2 xz)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return all(abs(uv - 0.5) < 0.5 - RainAskedEdge) && SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainAskedMip).b <= 0.0
+        && SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainAskedMip).b <= 0.0;
+}
+
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
     float3 sun = normalize(_SunDirection);
@@ -1377,8 +1387,15 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     LandAlongRay(d, camera);
     float transmit = 1.0;
     float3 light = 0.0;
-    for (int i = 0; i < steps; i++)
+    bool dry = false;
+    [loop] for (int i = 0; i < steps; i++)
     {
+        [branch] if (i % RainAskedEach == 0) dry = NoRainRound(camera.xz + d.xz * (t + ds * 0.5 * (RainAskedEach - 1)));
+        [branch] if (dry)
+        {
+            t += ds;
+            continue;
+        }
         float3 p = camera + d * t;
         LandAlongAt(t);
         float rain = 0.0, shaft = 0.0, sheetAbove = 0.0;
