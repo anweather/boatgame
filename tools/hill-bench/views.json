@@ -1,0 +1,32 @@
+{
+  "lights": {
+    "morning": { "hour": 7.6, "weather": "humidity=0.4,wind=2" },
+    "noon": { "hour": 12, "weather": "humidity=0.5,wind=2.5" },
+    "grey": { "hour": 11, "weather": "humidity=0.9,overcast=0.9,mid=0.3,wind=2.5" }
+  },
+  "views": [
+    { "eye": "great-sea25-200", "fov": 26, "lights": ["morning", "noon", "grey"] },
+    { "eye": "great-sea8-200", "fov": 50, "lights": ["morning", "noon", "grey"] },
+    { "eye": "great-sea2-140", "fov": 66, "lights": ["morning", "noon", "grey"] },
+    { "eye": "great-sea300-90", "fov": 70, "lights": ["morning", "noon", "grey"] },
+    { "eye": "middle-sea25-150", "seed": 2, "fov": 26, "lights": ["morning", "noon", "grey"] },
+    { "eye": "middle-sea8-150", "seed": 2, "fov": 40, "lights": ["morning", "noon", "grey"] },
+    { "eye": "middle-sea2-150", "seed": 2, "fov": 66, "lights": ["morning", "noon", "grey"] },
+    { "eye": "middle-sea300-150", "seed": 2, "fov": 70, "lights": ["morning", "noon", "grey"] },
+    { "eye": "small-sea25-120", "seed": 3, "fov": 26, "lights": ["morning", "noon", "grey"] },
+    { "eye": "small-sea8-120", "seed": 3, "fov": 34, "lights": ["morning", "noon", "grey"] },
+    { "eye": "small-sea2-120", "seed": 3, "fov": 60, "lights": ["morning", "noon", "grey"] },
+    { "eye": "small-sea300-120", "seed": 3, "fov": 70, "lights": ["morning", "noon", "grey"] },
+    { "eye": "great-cape", "fov": 62, "lights": ["noon", "grey"] },
+    { "eye": "great-cove", "fov": 66, "lights": ["noon", "grey"] },
+    { "eye": "great-incove", "fov": 74, "lights": ["noon"] },
+    { "eye": "great-cave", "fov": 66, "lights": ["noon"] },
+    { "eye": "great-gate", "fov": 66, "lights": ["noon"] },
+    { "eye": "great-holefar", "fov": 66, "lights": ["noon"] },
+    { "eye": "great-hole", "fov": 74, "lights": ["noon"] },
+    { "eye": "great-back-190", "fov": 70, "lights": ["morning", "noon", "grey"] },
+    { "eye": "great-tarn-60", "fov": 66, "lights": ["noon", "grey"] },
+    { "eye": "great-sink-20", "fov": 70, "lights": ["noon"] },
+    { "eye": "great-spring", "fov": 60, "lights": ["noon"] }
+  ]
+}

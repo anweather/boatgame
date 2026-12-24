@@ -530,6 +530,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
         float snap = fineStep * 2f;
         surface.transform.position = new Vector3(Mathf.Round(centre.x / snap) * snap, level, Mathf.Round(centre.z / snap) * snap);
+        if (surfaceRenderer.forceRenderingOff != ShutIn.Now) surfaceRenderer.forceRenderingOff = ShutIn.Now;
         originX = surface.transform.position.x;
         originZ = surface.transform.position.z;
     }

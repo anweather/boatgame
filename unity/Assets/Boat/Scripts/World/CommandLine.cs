@@ -115,6 +115,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-first-day-waits", "world", "in a new game off: in a new game the sun waits past noon until the raft is under way, an hour at most"),
+        new("-sleeping-hill", "city", "off: no sleeping hill stands anywhere, and the city in the cave stands alone in the sea; on, three stand, the greatest over the city if that is on (near after it: at its near place; beach: one begins on its beach; near-beach: both)"),
         new("-hollow", "city", "off: the city in the cave stands nowhere"),
         new("-hollow-ways", "city", "off: the two ways to the city in the cave stand nowhere; on, they and the city do and one begins in the sea cave (river after it: on the raft in the cove)"),
         new("-home-planted", "landplan", "on (D66); -not home-planted: home's hill and woods planted as before"),

@@ -132,6 +132,7 @@ public sealed partial class GroundStep : RaisingStep
         var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
         cliffHole ??= brokenHole;
         System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
+        if (GroundOpeningsStep.Hole(island) is { } opened) hole = hole is { } others ? (i, j) => others(i, j) || opened(i, j) : opened;
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         bool big = Big(plan) && GroundTiles.Across(n) > 1;

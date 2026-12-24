@@ -140,6 +140,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
 - `docs/dark-places.md`: a cave, a hold or a shut room, laid lamps, a torch's shadow, a sunbeam (`-dark-places`).
 - `docs/hollow.md`: the city in the cave raised by the game (`-hollow`): opening it, ten eyes, what is a stand-in.
+- `docs/sleeping-hill.md`: the wide limestone islands with caves in them (`-sleeping-hill`): raising them, where they stand, what can go wrong.
 - `docs/islands-and-land.md`: the islands and the village.
 - `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
   gust, washing up; carrying things, flax, the woven sail.

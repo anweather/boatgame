@@ -1,11 +1,15 @@
 using UnityEngine;
 
-// The hollow's own numbers in play (-hollow): where on the world it stands for whoever asks for it by its switch (a place in the open sea 31 km north of home, where the noon sun stands as low as its Light needs), how high its lake lies over the sea there, how far each fineness of its rock and its town is drawn from, how its lamps burn by the hour, the beam through its one hole, and where one begins.
+// The hollow's own numbers in play (-hollow): where on the world it stands for whoever asks for it by its switch (the greatest sleeping hill's hall with -sleeping-hill, HillsHanded; else a place in the open sea 31 km north of home, where the noon sun stands as low as its Light needs), how high its lake lies over the sea there, how far each fineness of its rock and its town is drawn from, how its lamps burn by the hour, the beam through its one hole, and where one begins.
 public static class HollowLaying
 {
     public const float RockNearTo = 78f, NearTo = 66f, SmallTo = 34f, FarTo = 1200f, WadesTo = 0.9f, ShadesTo = 45f;
 
-    public static readonly Vector3 Middle = new(3300f, 60f, 31300f), Begins = new(-120.6f, 30f, -87f);
+    static readonly Vector3 Alone = new(3300f, 60f, 31300f);
+    public static readonly Vector3 Begins = new(-120.6f, 30f, -87f);
+
+    public static Vector3 Middle => HillsHanded.CityStands ?? Alone;
+
     public const float BeginsYaw = 8f, Reach = 260f;
 
     static readonly float[] Minutes = { -17f, -17f / 3f, 17f / 3f, 17f };

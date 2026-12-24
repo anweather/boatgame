@@ -328,6 +328,12 @@ IslandMaker/SeaWay.cs
 IslandMaker/Sights.cs
 IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
+IslandMaker/SleepingHill/HillCape.cs
+IslandMaker/SleepingHill/HillSigns.cs
+IslandMaker/SleepingHill/SleepingHill.cs
+IslandMaker/SleepingHill/SleepingHillPlace.cs
+IslandMaker/SleepingHill/SleepingHillStands.cs
+IslandMaker/SleepingHill/SleepingHillWorn.cs
 IslandMaker/TrailsToViews.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
@@ -406,13 +412,16 @@ LandPlan/Gorge/GorgeWater.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GridRows.cs
 LandPlan/GroundLayers.cs
+LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HillPathSearch.cs
 LandPlan/Hollow/BlackRiver.cs
 LandPlan/Hollow/CaveBeds.cs
 LandPlan/Hollow/DarkWalk.cs
+LandPlan/Hollow/HollowOutside.cs
 LandPlan/Hollow/HollowPlan.cs
+LandPlan/Hollow/HollowSeaward.cs
 LandPlan/Hollow/HollowSites.cs
 LandPlan/Hollow/HollowSkin.cs
 LandPlan/Hollow/HollowSolid.cs
@@ -461,6 +470,7 @@ LandPlan/ScarFalls.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
+LandPlan/StandingIsle.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
@@ -814,6 +824,7 @@ World/Seeded.cs
 World/SeenFrame.cs
 World/ShadeThrown.cs
 World/SharedRoles.cs
+World/ShutIn.cs
 World/SmallLevels.cs
 World/SolidFolk.cs
 World/SongKept.cs

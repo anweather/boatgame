@@ -245,7 +245,7 @@ public class FarShapes : MonoBehaviour
         Looked();
         if (looking == null && (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandsSeen.Changes)) Look(seed, eye, height);
         Make(seed, cam);
-        if (island == null) return;
+        if (island == null || ShutIn.Now) return;
         var air = AirInPlay.Written;
         if (FarSights.On) sights.Begin();
         foreach (var f in far.Values)

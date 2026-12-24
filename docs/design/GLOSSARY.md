@@ -3363,3 +3363,9 @@ and the sailing word follows once in brackets.
 **The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
+
+**Sleeping hill**, its **back**, **tarn**, **holes**, a **blind valley**, the **bar** (brief 407, proposed)
+: A kind of island: a table of old limestone laid flat in thick beds, two to five kilometres wide and never steep but where the sea has cut it, seen from afar as a long dark back. Rain takes the
+  lime away in the cracks, so it is hollow: a **hole** is a round pit where the rock has fallen in, a **blind valley** one that runs down into a hole and no farther, and what sinks there comes out
+  at the foot as a spring. The **back** is its flat top, the **tarn** the brown lake on it. The **bar** is the bank of shingle that keeps the river's cove four metres over the sea. The greatest
+  one holds the city in the cave; the others hold a cave and nobody.

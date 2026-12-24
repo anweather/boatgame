@@ -18,9 +18,7 @@ public sealed class WaysInWorld : MonoBehaviour
 
     public static bool On => CommandLine.Has(Flag);
 
-    static readonly System.Lazy<HollowWays> made = new(() => new HollowWays());
-
-    public static HollowWays Ways => made.Value;
+    public static HollowWays Ways => HillsHanded.Ways;
 
     public static bool CitySeen => Instance == null || Instance.laid == null || !DarkWalk.At(Instance.eye) || Instance.laid.CitySeen;
 
@@ -125,7 +123,8 @@ public sealed class WaysInWorld : MonoBehaviour
     IEnumerator Start()
     {
         while (LandCrew.Mine == null || opening == null || !opening.IsCompleted) yield return null;
-        yield return CommandLine.After(Flag) == River ? Aboard() : OnFoot();
+        Arriving = !StartPlace.OnTheHillsBeach;
+        if (Arriving) yield return CommandLine.After(Flag) == River ? Aboard() : OnFoot();
     }
 
     IEnumerator Until(System.Action hold, Vector3 stand)
