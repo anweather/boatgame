@@ -255,6 +255,7 @@ public static class CommandLine
         new("-no-night-lights", "city", "off"),
         new("-no-probe", "measure", "off"),
         new("-no-rocks", "land", "off"),
+        new("-no-rows", "islandmaker", "off: every island in its own square of 6 km, so a full sea shows rows and columns on the chart (IslandChains lays them in chains; it makes every world another)"),
         new("-no-shrine", "land", "off"),
         new("-no-skyline", "city", "off"),
         new("-no-small-standins", "world", "off"),

@@ -7,6 +7,11 @@ public interface IIslandSource
     void In(int worldSeed, int i, int j, List<IslandPlan> into);
 }
 
+public interface IPlacesOffTheSquares
+{
+    float Widest(int worldSeed);
+}
+
 public enum MadeLook
 {
     Beach,

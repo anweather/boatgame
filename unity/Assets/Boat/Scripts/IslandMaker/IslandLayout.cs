@@ -17,12 +17,19 @@ public sealed class PlacedIsland
     public Seascape sea;
     public IslandRecipe recipe, asPlaced;
     public bool resized;
+    public Vector2? asLaid;
+
+    public Vector2 Laid => asLaid ?? centre;
+
+    public Vector2Int StandsIn => asLaid == null ? new Vector2Int(i, j) : new Vector2Int(Mathf.FloorToInt(World.Wrap(centre.x) / IslandRecipe.Square + 0.5f), Mathf.FloorToInt(centre.y / IslandRecipe.Square + 0.5f));
 }
 
 public static class IslandLayout
 {
     public const float OpenShare = 0.55f, CrowdedShare = 0.1f, ArchipelagoShare = 0.03f, BigLandsShare = CrowdedShare - ArchipelagoShare, OpenHolds = 0.05f, ScatteredHolds = 0.4f, PatternKm = 80f, Wander = 1000f, Apart = 250f;
     public const int FewestInCluster = 3, MostInCluster = 7;
+
+    public static System.Action<int, List<PlacedIsland>, IList<Vector3>> Moved => IslandChains.On ? IslandChains.Lay : null;
 
     static readonly Dictionary<int, Dictionary<Vector2Int, Seascape>> seas = new();
 
@@ -67,13 +74,17 @@ public static class IslandLayout
         }
     }
 
-    public static List<PlacedIsland> All(int worldSeed, IList<Vector3> avoid = null)
+    public static List<PlacedIsland> All(int worldSeed, IList<Vector3> avoid = null) => All(worldSeed, avoid, Moved);
+
+    public static List<PlacedIsland> All(int worldSeed, IList<Vector3> avoid, System.Action<int, List<PlacedIsland>, IList<Vector3>> moved)
     {
         var placed = new List<PlacedIsland>();
         int west = -World.SquaresAround / 2, south = -World.SquaresNorthSouth / 2;
         for (int j = south; j < south + World.SquaresNorthSouth; j++)
             for (int i = west; i < west + World.SquaresAround; i++) In(worldSeed, i, j, avoid, placed);
-        return IslandSizes.Given(worldSeed, placed, avoid);
+        var given = IslandSizes.Given(worldSeed, placed, avoid);
+        moved?.Invoke(worldSeed, given, avoid);
+        return given;
     }
 
     static void In(int worldSeed, int i, int j, IList<Vector3> avoid, List<PlacedIsland> into)

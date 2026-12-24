@@ -330,7 +330,7 @@ public sealed class IslandWorld
     {
         into.Clear();
         var from = Source;
-        float reach = range + IslandPlan.Wander + 700f;
+        float reach = range + Mathf.Max(IslandPlan.Wander + 700f, from is IPlacesOffTheSquares off ? off.Widest(worldSeed) : 0f);
         int i0 = Mathf.FloorToInt((xz.x - reach) / IslandPlan.Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / IslandPlan.Square + 0.5f);
         int j0 = Mathf.FloorToInt((xz.y - reach) / IslandPlan.Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / IslandPlan.Square + 0.5f);
         var made = from != null ? new List<IslandPlan>() : null;

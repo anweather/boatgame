@@ -28,6 +28,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | Path | What it is |
 |---|---|
 | `design/studies/1706-storms-at-home/` | The ordinary storms over home: how often, what a crew ashore and one at sea can do, what it costs, what tells the great one apart; a film |
+| `design/studies/islands-not-in-rows/` | Why the chart shows the islands in rows (brief 339), how regular that is beside four real archipelagos, three other ways side by side, and the chains built behind `-no-rows`: the user's to choose |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |

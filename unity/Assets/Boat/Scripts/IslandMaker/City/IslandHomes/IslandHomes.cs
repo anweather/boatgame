@@ -72,7 +72,7 @@ public static class IslandHomes
 
     public static IEnumerable<IslandHome> On(int seed, PlacedIsland p, WorldSites w, IslandShape shape, IslandSites sites)
     {
-        int city = NearestCity(w, p.centre);
+        int city = NearestCity(w, p.Laid);
         foreach (var s in sites.sites)
             if (KindOf(s) is { } kind)
                 yield return new IslandHome { worldSeed = seed, island = p, shape = shape, sites = sites, site = s, people = w.ThemeOf(city).id, name = w.NameOf(p.key), kind = kind, city = w.CentreOf(city), cityName = w.NameOf(city) };

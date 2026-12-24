@@ -56,6 +56,7 @@ public static class SameWorld
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
         new("no-rocks", "no rocks"),
+        new("no-rows", "the islands in chains"),
         new("no-flax", "no flax"),
         new("no-shrine", "no old shrine"),
         new("wind-shadow", "still air behind the high islands"),

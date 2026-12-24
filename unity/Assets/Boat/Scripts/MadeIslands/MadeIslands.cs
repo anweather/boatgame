@@ -343,11 +343,12 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
     }
 }
 
-public sealed class MadeIslands : IIslandSource
+public sealed class MadeIslands : IIslandSource, IPlacesOffTheSquares
 {
     sealed class Laid
     {
         public readonly Dictionary<Vector2Int, List<PlacedIsland>> bySquare = new();
+        public float widest;
         public WorldSites sites;
         public int seed;
         public readonly Dictionary<int, IslandPlan> made = new();
@@ -593,20 +594,24 @@ public sealed class MadeIslands : IIslandSource
             if (worlds.TryGetValue(worldSeed, out var w)) return w;
             w = new Laid { seed = worldSeed };
             var handMade = world.HandMade(worldSeed);
-            var placed = IslandLayout.All(worldSeed, handMade);
+            var placed = IslandLayout.All(worldSeed, handMade, Moved);
             foreach (var p in placed)
             {
-                var at = new Vector2Int(p.i, p.j);
+                var at = p.StandsIn;
                 if (!w.bySquare.TryGetValue(at, out var list)) w.bySquare[at] = list = new List<PlacedIsland>();
                 list.Add(p);
             }
             w.sites = WorldSites.Make(worldSeed, placed);
             w.sites.LayWays(handMade);
+            foreach (var p in placed)
+                if (p.asLaid != null) w.widest = Mathf.Max(w.widest, Mathf.Ceil(p.recipe.Reach / 8f) * 8f);
             if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
             return w;
         }
     }
+
+    public System.Action<int, List<PlacedIsland>, IList<Vector3>> Moved { get; set; } = IslandLayout.Moved;
 
     public int Only { get; set; } = -1;
 
@@ -747,6 +752,8 @@ public sealed class MadeIslands : IIslandSource
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
 
     public bool IsCity(int worldSeed, int key) => Of(worldSeed).sites.cityKeys.Contains(key);
+
+    public float Widest(int worldSeed) => Of(worldSeed).widest;
 
     public void In(int worldSeed, int i, int j, List<IslandPlan> into)
     {

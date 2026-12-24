@@ -1175,6 +1175,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/HinterlandShares.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/HinterlandVillages.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/HouseForms.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandChains.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandCheck.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandDraft.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCovers.cs"                    Module="islandmaker" />
@@ -1186,6 +1187,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandNeck.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandPlantsSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandRecipe.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandRoom.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandShape.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandShore.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandSizes.cs"                           Module="islandmaker" />

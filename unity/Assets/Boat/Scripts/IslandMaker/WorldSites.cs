@@ -72,7 +72,7 @@ public sealed class WorldSites
         foreach (var p in placed) order.Add((p, Seeded.Unit(worldSeed, p.key, 61)));
         var themed = new List<(int, IslandRecipe, float)>();
         foreach (var p in placed)
-            if (w.cityKeys.Contains(p.key)) themed.Add((p.key, p.recipe, World.Distance(p.centre, home)));
+            if (w.cityKeys.Contains(p.key)) themed.Add((p.key, p.recipe, World.Distance(p.Laid, home)));
         var given = CityThemes.Assign(themed, w.giantKey);
         if (worldSeed == GameSeed) CityThemes.NearestTakes(given, themed, w.giantKey, GameSeedsNearestCity);
         foreach (var kv in given) w.themes[kv.Key] = kv.Value;
@@ -96,9 +96,9 @@ public sealed class WorldSites
             }
             bool clear = true;
             foreach (var g in great)
-                if (World.Distance(g.at, p.centre) < (g.city ? CityClearKm : GreatClearKm) * 1000f) clear = false;
+                if (World.Distance(g.at, p.Laid) < (g.city ? CityClearKm : GreatClearKm) * 1000f) clear = false;
             w.Grant(p, clear ? SiteGrant.Great : SiteGrant.None);
-            if (clear) great.Add((p.centre, false));
+            if (clear) great.Add((p.Laid, false));
         }
         w.Join();
         CityIslands.Grow(w, placed);
@@ -126,7 +126,7 @@ public sealed class WorldSites
             if (p.resized || Quiet(p) || p.recipe.biome.id != GiantBiome || SiteRules.SizeOf(p.recipe.EstimatedLand) < SiteSize.Small) continue;
             for (int k = 0; k < marks.Count; k++)
             {
-                float km = World.Distance(marks[k], p.centre) - Mathf.Sqrt(p.recipe.EstimatedLand) * GiantRoomIsWorth;
+                float km = World.Distance(marks[k], p.Laid) - Mathf.Sqrt(p.recipe.EstimatedLand) * GiantRoomIsWorth;
                 if (km < giantKm)
                 {
                     giantKm = km;
@@ -150,9 +150,9 @@ public sealed class WorldSites
                 var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
                 if (p.resized || Quiet(p) || size < SiteSize.Medium) continue;
                 bool crowded = false;
-                foreach (var c in w.cityKeys) crowded |= World.Distance(w.centres[c], p.centre) < CitiesApartKm * 1000f;
+                foreach (var c in w.cityKeys) crowded |= World.Distance(w.centres[c], p.Laid) < CitiesApartKm * 1000f;
                 if (crowded) continue;
-                float km = World.Distance(marks[k], p.centre) + (size >= SiteSize.Large ? 0f : LargeIsWorth);
+                float km = World.Distance(marks[k], p.Laid) + (size >= SiteSize.Large ? 0f : LargeIsWorth);
                 if (km < bestKm)
                 {
                     bestKm = km;
@@ -209,12 +209,12 @@ public sealed class WorldSites
         {
             if (p.key == cityKeys[move]) old = p;
             var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
-            float fromHome = World.Distance(p.centre, home);
+            float fromHome = World.Distance(p.Laid, home);
             if (p.resized || size < SiteSize.Medium || fromHome > within || Quiet(p)) continue;
             bool crowded = false;
-            for (int c = 0; c < cityKeys.Count; c++) crowded |= c != move && World.Distance(centres[cityKeys[c]], p.centre) < CitiesApartKm * 1000f;
+            for (int c = 0; c < cityKeys.Count; c++) crowded |= c != move && World.Distance(centres[cityKeys[c]], p.Laid) < CitiesApartKm * 1000f;
             if (crowded) continue;
-            float km = World.Distance(centres[cityKeys[move]], p.centre) + (size >= SiteSize.Large ? 0f : LargeIsWorth) + (fromHome < HomeCityBeyondKm * 1000f ? 2f * LargeIsWorth : 0f);
+            float km = World.Distance(centres[cityKeys[move]], p.Laid) + (size >= SiteSize.Large ? 0f : LargeIsWorth) + (fromHome < HomeCityBeyondKm * 1000f ? 2f * LargeIsWorth : 0f);
             if (km < bestKm)
             {
                 bestKm = km;

@@ -322,6 +322,14 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `WayClear` off the straight way from home to the nearest city, or takes the next class down.
   **Home's waters** (`HomeWaters`, 12 km) are left as laid, and a crowded square within the canoe's 24 km stays an
   archipelago: small islands there are the crews' stepping stones (`PlayedCrewTests`, long, falls when they go).
+- **In chains, not in rows** (brief 339, `-no-rows`, off, on no list): `IslandLayout.All` hands the laid world to
+  `IslandChains.Lay`, which draws each island or cluster to one of the seed's bent lines; `IslandRoom` gives it the nearest
+  clear place, in whole metres, the largest first, and holds what never moves (home's 12 km, the five cities, who is in the
+  Evening Door's quiet water). `PlacedIsland.Laid` is the place in the squares: whatever *chooses* by place (cities, great
+  sites, a city's grown land, whose people live there) reads `Laid`, so each island stays itself and its kept file good;
+  whatever *is* somewhere reads `centre`. **Gotcha:** `p.i, p.j` name the island, not where it is: ask a source by
+  `p.StandsIn`. `IslandWorld.NearInWorld` looks as wide as the widest island (`IPlacesOffTheSquares`). `IslandChainsTests`;
+  tool `no-rows numbers|costs|charts|sheet`; `docs/design/studies/islands-not-in-rows/README.md`.
 - **A big island's ground** (D63, `IslandRecipe.Big`: broad and vast): `Landform.Valleys`, whose heights are
   `IslandValleys`: hills of a hill's own size (`HillEvery` one to so much land), the rain led to the sea by a priority
   flood, valleys cut where `StreamFrom` or more runs, streams that join, on a 25 m grid read as a smooth sheet, worked out

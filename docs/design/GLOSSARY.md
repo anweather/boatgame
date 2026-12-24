@@ -1980,6 +1980,11 @@ and the sailing word follows once in brackets.
   **fingerprint** and read back instead of made again. The core's tests and tools keep theirs in the repository's ignored
   `.cache/islands`, the game in its own folder beside its data (never the save folder). Deleting it loses nothing.
 
+**Island chain** (`IslandChains`, `-no-rows`, off)
+: Islands standing along one bent line of the sea, the larger toward its middle, thinning out to both ends, with open
+  water beside it; the other way to lay the islands than one to a square of 6 km, which shows as rows on the chart. An
+  island is the same in both, only its place differs (`PlacedIsland.Laid` is where the squares had it).
+
 **Island maker** and **island recipe**
 : The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
   ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks

@@ -44,6 +44,7 @@ public static class Program
         if (what == "villages") return VillagesTool.Run(args);
         if (what == "passage") return PassageTool.Run(args);
         if (what == "lanes") return LanesTool.Run(args);
+        if (what == "no-rows") return NoRowsTool.Run(args);
         if (what == "nearer") return NearerTool.Run(args);
         if (what == "hinterland") return HinterlandTool.Run(args);
         if (what == "neck") return HinterlandTool.Neck(args);

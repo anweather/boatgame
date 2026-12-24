@@ -58,7 +58,7 @@ public sealed class CityRegions
         var own = new Dictionary<int, Region>();
         foreach (var p in placed)
         {
-            var region = r.Of(p.key, p.centre, lanes);
+            var region = r.Of(p.key, p.Laid, lanes);
             own[p.key] = region;
         }
         foreach (var p in placed)
@@ -69,7 +69,7 @@ public sealed class CityRegions
                 var head = own[main.key];
                 if (head.city != region.city)
                 {
-                    region = r.Toward(p.key, p.centre, head.city);
+                    region = r.Toward(p.key, p.Laid, head.city);
                     region.byArchipelago = true;
                 }
             }

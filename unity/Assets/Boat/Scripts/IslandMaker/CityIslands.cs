@@ -66,8 +66,8 @@ public static class CityIslands
         foreach (var o in placed)
         {
             if (o == p) continue;
-            if (World.Distance(o.centre, p.centre) < 2f * IslandRecipe.Square) {
-                var off = World.Offset(p.centre, o.centre);
+            if (World.Distance(o.Laid, p.Laid) < 2f * IslandRecipe.Square) {
+                var off = World.Offset(p.Laid, o.Laid);
                 room.Add(new Vector3(off.x, off.y, o.recipe.LandReach + IslandLayout.Apart));
             }
         }
