@@ -10,7 +10,7 @@ Brief 422, #1746, 2026-12-24, on `look/1746-haze-that-lies-low`, from `stack/thr
 
 So it is worth having for its beauty and for the view from on high, and not as the cure for heights. What nearly every stranger named was the belt of cloud on the great mountain, thin falls on the table mountain and single trees on the Door: that is #1745.
 
-![The great mountain from 50 km, noon, damp: before over after](peak-50.jpg)
+![The great mountain from 50 km, noon, damp: before, then now](peak-50.jpg)
 
 ## How high is it? Strangers told nothing
 
@@ -57,9 +57,9 @@ In dry air (0.3) the great mountain's head goes from 65 to 73% at 25 km: little.
 
 ## Near the sea
 
-Nothing under 100 m changes for an eye under 100 m: at most 0.05 of a step in 255 by the sums (`LowHazeTests`: land to 60 m, eyes to 60 m, 50 m to 60 km, four dampnesses, dry and in rain). In the pictures the sea is the same dot for dot in NEARSEA. So the line where sea, land and sky meet from a boat is untouched.
+Nothing under 100 m changes for an eye under 100 m: at most 0.05 of a step in 255 by the sums (`LowHazeTests`: land to 60 m, eyes to 60 m, 50 m to 60 km, four dampnesses, dry and in rain). In the 48 pairs of home, the Door, the table mountain and the great one in dry air at 25 and 50 km the sea is the same to within 2 of 255, and home and the Door (300 and 285 m) move by 3 at most, at their tops. So the line where sea, land and sky meet from a boat is untouched.
 
-**From the city above the clouds the line is a little harder:** the step from sea to sky goes from 35 to 41 of 255, for less air lies before the sea. True, but it is a change.
+**From the city above the clouds the line is a little harder:** the step from sea to sky at noon goes from 35 to 41 of 255 in dry air and from 4 to 9 in damp, for less air lies before the sea. True, but it is a change.
 
 ## Against photographs
 
@@ -72,8 +72,10 @@ How much a mountain's head and its low flank stand out from the sky beside them,
 | Pico from Horta, grey ([CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:View_of_Mount_Pico_from_Horta_island.jpg)) | 0.63 | 0.45 |
 | Ours, 50 km, damp noon, before | 0.04 | 0.40 |
 | Ours, now | 0.17 | 0.10 |
+| Ours, 25 km, damp noon, before | 0.06 | 0.45 |
+| Ours, now | 0.22 | 0.30 |
 
-Always the head more than the foot; ours was the other way round and is right now. Fuji's bare flank under its snow is the very colour of the sky behind it. Our head is still weaker than theirs: what is left of the haze before it is the pale colour of the horizon, where a real head has the blue of its own height behind it (#1107). No photograph of Tenerife from the sea was found: Wikimedia Commons answered "too many requests" to most searches.
+Always the head more than the foot; ours was the other way round, is right now from 50 km, and at 25 km is nearer to it but not there. Fuji's bare flank under its snow is the very colour of the sky behind it. Our head is still weaker than theirs: what is left of the haze before it is the pale colour of the horizon, where a real head has the blue of its own height behind it (#1107). No photograph of Tenerife from the sea was found: Wikimedia Commons answered "too many requests" to most searches.
 
 ## What it costs
 
@@ -86,4 +88,13 @@ Always the head more than the foot; ours was the other way round and is right no
 
 `node tools/make/build.mjs --mountain --low-haze`, then start with `-low-haze`. Look at: the great mountain from 25 km and on, does its head change when the far shape gives way to the near one; the sea from the city's market; one flight of the bench with and without.
 
-Pictures: `node tools/peak-bench/low-haze.mjs <folder>`.
+## The pictures
+
+At full size, damp noon, before and now: [25 km](peak-25.jpg), [50](peak-50.jpg), [90](peak-90.jpg); the table mountain [12](hill-12.jpg), [25](hill-25.jpg); the Door [5](door-5.jpg), [10](door-10.jpg), [20](door-20.jpg); home [4](home-4.jpg), [8](home-8.jpg); [the sea from the city above the clouds](city-out.jpg).
+All 132 are drawn by `node tools/peak-bench/low-haze.mjs <folder>` in some 50 minutes. Small, a row an hour (early, noon, evening): dry air before and now, damp air before and now:
+
+![The great mountain from 25, 50 and 90 km, the table mountain from 12 and 25](mountains.jpg)
+
+![The Door from 5, 10 and 20 km, home from 4 and 8, the sea from the city above the clouds](low-and-high.jpg)
+
+The benches stand in for the ground's shading, and home is its far shape alone. The table mountain is `feature/a-mountain-with-a-cave`'s land drawn by this branch's shaders.
