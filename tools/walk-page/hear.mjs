@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), steps = join(here, '../../unity/Assets/Resources/TownSound'), PartMost = 900000, Before = 0.15;
 const [wavs, asked] = process.argv.slice(2), small = join(resolve(wavs), 'small'), song = existsSync(join(wavs, 'song.json')) ? JSON.parse(readFileSync(join(wavs, 'song.json'), 'utf8')) : null, game = JSON.parse(readFileSync(join(steps, 'cap-landing.json'), 'utf8'));
 mkdirSync(small, { recursive: true });
-const secondsOf = (file) => (readFileSync(file).length - 44) / 44100;
+const secondsOf = (file) => {
+  const wav = readFileSync(file);
+  return (wav.length - 44) / wav.readUInt32LE(28);
+};
 
 function sent(name, kbps) {
   const to = join(small, `${name}.mp3`);
