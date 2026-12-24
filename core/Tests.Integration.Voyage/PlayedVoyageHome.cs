@@ -25,8 +25,11 @@ public sealed partial class PlayedVoyage
 
     static readonly Vector2 Gate = EveningDoorPlace.Centre + new Vector2(-900f, EveningDoorIsle.SeawayNorth), Anchorage = EveningDoorPlace.Centre + new Vector2(150f, 6f);
 
+    bool byHand;
+
     public void HasHerAndTheSong()
     {
+        byHand = true;
         for (int k = 0; k < ShipPieces.Count; k++) book.PayAPieceByHand(world);
         world = Asks.yard.ReadyAt + 1.0;
         ship.Launch(world, Vector3.zero, 0f);
@@ -71,7 +74,9 @@ public sealed partial class PlayedVoyage
         AtSea();
         if (!Sails(Enumerable.Reverse(way), AskBoat.Ship, "home to tell of it")) return;
         if (song.Story.StormGivenAt > 0.0) Fault("the great storm was given before they told home of the Door");
+        if (MaySay(TheFirstCanoes)) Fault("home speaks of the Evening Door before anybody has told them of it");
         AtHome();
+        if (!MaySay(TheFirstCanoes)) Fault("nobody at home can say where the first canoes were bound");
     }
 
     void OrdinaryStorms(double from, double to)
@@ -119,6 +124,8 @@ public sealed partial class PlayedVoyage
     {
         if (faults.Count > 0) return;
         Begins("everybody aboard");
+        foreach (string deed in new[] { CrewWatched.Ship, CrewWatched.Afloat, CrewWatched.Guest, CrewWatched.Door })
+            if (!spoken.Has(deed) && !(deed == CrewWatched.Guest && byHand)) Fault($"nobody at home was ever told of \"{deed}\"");
         ship.BeforeTheLastVoyage(true);
         if (ship.Age != ShipAge.LastNight) Fault("she is not dressed for the last voyage");
         var alongside = NextHere(6.5f, 9f);

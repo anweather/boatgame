@@ -73,6 +73,7 @@ City/Game/CapFolkWay.cs
 City/Game/CapTownAlive.cs
 City/Game/CapWayGround.cs
 City/Game/CityIndoors.cs
+City/Game/CrewToldAtHome.cs
 City/Game/FireSung.cs
 City/Game/GuestThings.cs
 City/Game/HomeCast.cs

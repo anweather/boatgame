@@ -228,6 +228,7 @@ public sealed class VillageTalk
             shipAfloat = CityBoats.Ship is { Stowed: false },
             sailsWithNoArrow = CityBoats.Ship is { Stowed: false } && CommandLine.Has("-no-arrow-at-sea"),
         };
+        seen = CrewToldAtHome.Also(seen, CrewBook.Here, OwnRafts.Instance != null ? OwnRafts.Instance.Story : null, SongInPlay.Instance != null ? SongInPlay.Instance.Told?.story : null, (int)TalkSettings.Default.Day(GameClock.World, World.HomeCentre));
         return Also != null ? Also(seen) : seen;
     }
 

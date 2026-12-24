@@ -69,12 +69,20 @@ public sealed partial class PlayedVoyage
             seen.atTheFire = alive.life.people.Count(p => p.StayAt(t) is { Walks: false } s && s.post.place == "fire");
             seen.wet = SkyOf(TalkDay).Wet(t);
         }
+        if (seen.byTheVillage || seen.farFromHome) Watched();
         bool sang = song.told.fire != null;
         song.Step(seen);
         if (sang && song.told.fire == null && song.Story.SungOn == TalkDay) fires++;
         foreach (var s in song.told.said.Values)
             if (s.at <= world && heard.Add((s.place, s.at))) Speaks(s);
     }
+
+    public const string TheFirstCanoes = "That is where they set out for, the first ones.";
+    public readonly SpokenBook spoken = new();
+
+    void Watched() => CrewWatched.Step(spoken, CrewToldAtHome.Also(new CrewSeen { anyHome = seen.byTheVillage, hasABoat = true, hasASail = true }, book, ship, song?.Story, TalkDay), TalkDay);
+
+    public bool MaySay(string words) => folk.people.Exists(p => Array.Exists(OwnWords.Of(p), l => l.words.Contains(words) && l.done.TrueForAll(spoken.Has)));
 
     void Speaks(SingerWords s)
     {
