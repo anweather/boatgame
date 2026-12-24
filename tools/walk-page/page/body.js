@@ -106,6 +106,15 @@ export class Solid {
     return met;
   }
 
+  tops(x, y, z) {
+    let n = 0;
+    this.each(x, z, 0.01, y, y + 4, (a, t) => {
+      const h = through(a, t, x, z);
+      if (h > y && h < y + 4) n += Math.sign((a[t + 5] - a[t + 2]) * (a[t + 6] - a[t]) - (a[t + 3] - a[t]) * (a[t + 8] - a[t + 2]));
+    });
+    return n;
+  }
+
   under(x, z, from, to) {
     let best = Infinity;
     this.each(x, z, 0.01, from, to, (a, t) => {
@@ -312,6 +321,11 @@ export class Body {
     return { x: px, z: pz, deep };
   }
 
+  sinks(x, y, z) {
+    const [ox, oy, oz] = this.at;
+    return this.solid.tops(x, y + Eye, z) > 0 && !(this.solid.tops(ox, oy + Eye, oz) > 0);
+  }
+
   tried(x, z, over, sx, sz) {
     const [ox, oy, oz] = this.at, to = this.held(x, oy, z, over), away = Math.hypot(to.x - ox, to.z - oz);
     if (to.deep > 0.02 || away > Part * 2.4 || away * away > ((to.x - ox) * sx + (to.z - oz) * sz) * 1.3 + (sx * sx + sz * sz) * 0.06) return false;
@@ -320,6 +334,7 @@ export class Body {
     if (floor > oy && this.solid.under(to.x, to.z, floor + 1, floor + Tall) < Infinity && this.held(to.x, floor, to.z).deep > Math.max(0.02, this.held(ox, oy, oz).deep)) return false;
     if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;
     if (floor > oy + 0.02 && (this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12) < Infinity || this.held(to.x, floor, to.z, over).deep > 0.02)) return false;
+    if (this.sinks(to.x, Math.max(floor, oy), to.z)) return false;
     this.at = [to.x, Math.max(floor, oy), to.z];
     return true;
   }
@@ -329,6 +344,7 @@ export class Body {
     if (floor < oy + 0.05 || this.ground(x, z) > floor - 0.02) return false;
     const to = this.held(ox + dx, floor, oz + dz, over);
     if (to.deep > 0.02 || Math.hypot(to.x - ox, to.z - oz) > Part * 2.4 || this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12) < Infinity) return false;
+    if (this.sinks(to.x, floor, to.z)) return false;
     this.at = [to.x, floor, to.z];
     this.lifted = floor;
     return true;

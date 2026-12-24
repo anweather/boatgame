@@ -88,3 +88,21 @@ test('the air of the way up takes the place of the page\'s own in a shader, once
   assert.equal(made.split('vec3 hazed(').length, 2);
   assert.ok(made.includes('vec3 banded(') && !shared.air.includes('banded'));
 });
+
+test('who runs off the way into a bank does not come to stand with their eyes inside it', { skip }, () => {
+  const body = bodyIn(town), wrong = [];
+  for (const [at, degrees] of [[52, 0], [72, 315], [432, 225], [436, 225], [456, 90], [532, 270]]) {
+    const a = (degrees * Math.PI) / 180, from = way[at];
+    body.at = [...from];
+    body.ready();
+    body.set(from[0], from[1] + 0.1, from[2]);
+    let within = 0;
+    for (let i = 0; i < 180; i++) {
+      body.ready();
+      body.step(1 / 30, (Math.sin(a) * 4) / 30, (Math.cos(a) * 4) / 30, false);
+      if (body.solid.tops(body.at[0], body.at[1] + 1.6, body.at[2]) > 0) within++;
+    }
+    if (within > 5) wrong.push(`from step ${at} of the way, ${degrees} degrees: ${within} moments`);
+  }
+  assert.deepEqual(wrong, []);
+});
