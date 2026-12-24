@@ -51,6 +51,7 @@ public sealed class DoorBig
             for (int i = 0; i < Side; i++) now[j * Side + i] = Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], kept[j * Side + i], sheer[j * Side + i]);
         });
         Blunt();
+        InFlows(sheer);
         Rocks();
     }
 
@@ -65,6 +66,69 @@ public sealed class DoorBig
         {
             var p = At(k % Side, k / Side);
             if (opened[k] > HornFrom && !Arch(p) && !ByAStack(p)) now[k] = Mathf.Min(now[k], opened[k] + HornLeft + 3f * Mathf.Max(0f, ClearOfWays - kept[k]));
+        }
+    }
+
+    const float RiserWide = 3f, GrassSteep = 0.62f, LeastStep = 16f;
+    const float GullyDeep = 1.7f;
+    const int LeastFlow = 90;
+
+    public static Vector3 InFlow(Vector2 p, float y) => new(p.x, y, p.y - RockColumns.North);
+
+    public static float FlowTop(int flow, Vector2 p) => LavaFlows.TopOf(flow, p.x, p.y - RockColumns.North);
+
+    static float LedgeWide(int flow, Vector2 p)
+    {
+        float own = 0.5f + 0.5f * Shaping.Noise(p.x / 71f + 3.1f * flow, p.y / 71f - 1.7f * flow, 1740), ribs = Shaping.Noise(p.x / 19f, p.y / 19f, 1741) + 0.5f * Shaping.Noise(p.x / 9f, p.y / 9f, 1742 + flow);
+        float turn = Mathf.Atan2(p.y, p.x) * Mathf.Rad2Deg, gully = Mathf.Abs(Shaping.Noise(turn / 6.5f + 1.3f * Shaping.Noise(p.x / 60f, p.y / 60f, 1746), 0.5f, 1745));
+        ribs += GullyDeep * Mathf.Clamp01(1f - gully / 0.13f);
+        return (ByAStack(p) ? 0.35f : 1f) * Mathf.Max(0.8f, 3f + 12f * own * own + 3.2f * ribs);
+    }
+
+    void InFlows(float[] sheer)
+    {
+        var over = new float[now.Length];
+        var inside = new float[now.Length];
+        var made = new float[now.Length];
+        for (int k = 0; k < now.Length; k++)
+        {
+            var p = At(k % Side, k / Side);
+            made[k] = Mathf.Min(now[k], 6f);
+            inside[k] = 99f;
+        }
+        for (int flow = 1; flow < LavaFlows.Count; flow++)
+        {
+            Parallel.For(1, Side - 1, j =>
+            {
+                for (int i = 1; i < Side - 1; i++)
+                {
+                    int k = j * Side + i;
+                    var p = At(i, j);
+                    float top = FlowTop(flow, p), from = FlowTop(flow - 1, p), u = now[k + 1] - now[k - 1], v = now[k + Side] - now[k - Side];
+                    float line = Mathf.Max(3.5f, from + (flow == 1 ? 0f : 0.42f * (top - from))), past = (now[k] - line) / Mathf.Max(0.8f, Mathf.Sqrt(u * u + v * v) / (4f * Cell) * 2f);
+                    over[k] = Mathf.Min(Mathf.Clamp(past, -20f, 20f), inside[k] - (flow == 1 ? 0f : LedgeWide(flow, p)));
+                }
+            });
+            var on = Array.ConvertAll(over, o => o > 0f ? 1f : 0f);
+            Parts(on, LeastFlow);
+            var off = Run(on, 0f);
+            var away = Run(on, 1f);
+            int f0 = flow;
+            Parallel.For(0, now.Length, k =>
+            {
+                var p = At(k % Side, k / Side);
+                float edge = on[k] > 0.5f ? Mathf.Max(0f, over[k] < RiserWide ? over[k] : off[k]) : -away[k], top = FlowTop(f0, p), foot = made[k];
+                if (on[k] > 0.5f) made[k] = Mathf.Lerp(foot, top, Mathf.Clamp01(edge / RiserWide + 0.15f));
+                else if (inside[k] > 0f && f0 > 1) made[k] = foot + Mathf.Max(0f, (5.5f + 5f * Shaping.Noise(p.x / 21f, p.y / 21f, 1743 + f0) + edge) * GrassSteep);
+                inside[k] = on[k] > 0.5f ? off[k] : -1f;
+            });
+        }
+        for (int k = 0; k < now.Length; k++)
+        {
+            var p = At(k % Side, k / Side);
+            float free = Mathf.Clamp01((kept[k] - 2f) / LeastStep) * (ByAStack(p) ? 1f : sheer[k]) * Mathf.Clamp01((now[k] - 3f) / 5f);
+            if (FanAt(p) is var fan && fan > now[k] - 1f) free = 0f;
+            now[k] = Mathf.Lerp(now[k], made[k], free);
         }
     }
 
@@ -135,12 +199,6 @@ public sealed class DoorBig
 
     static float Off(float a, float b) => Mathf.Abs(Mathf.DeltaAngle(a, b));
 
-    static float Stepped(float h, float turn)
-    {
-        float tall = 62f, u = h / tall + 0.7f * Shaping.Noise(turn / 17f, 0.4f, 1661), f = Mathf.Floor(u), t = u - f;
-        return h + tall * (f + Shaping.Between(0.3f, 0.86f, t) - u) * 0.72f;
-    }
-
     static float Shaped(Vector2 p, float h, float rim, float kept, float sheer)
     {
         float free = Mathf.Clamp01((kept - 2f) / 16f);
@@ -170,7 +228,7 @@ public sealed class DoorBig
         float deep = 0.18f + 0.42f * Shaping.Unit((int)nearest + 5, 4, 1665), wide = 3.5f + 6.5f * Shaping.Unit((int)nearest + 5, 6, 1665);
         float high = h / Mathf.Max(rim, 1f);
         float crown = Shaping.Between(0.55f, 0.92f, high);
-        float made = Mathf.Lerp(h, Stepped(h, turn), walls * free * 0.9f);
+        float made = h;
         made += door * free * walls * crown * (54f * (own - 0.36f) + 10f * Shaping.Noise(p.x / 24f, p.y / 24f, 1666));
         float top = rim * (1f - deep), cut = Mathf.Clamp01(1f - (side - wide) / (wide * 0.9f + 4f));
         made = Mathf.Lerp(made, Mathf.Min(made, Mathf.Max(top, h * 0.6f)), cut * door * free * walls);

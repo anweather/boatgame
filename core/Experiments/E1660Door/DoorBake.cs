@@ -203,7 +203,7 @@ public sealed class DoorBake
 
     public bool MayLie(RockPiece p, Vector3 at) => !Seaway(at, p.round) && field.big.Kept(at.x, at.z) >= p.round + 1f;
 
-    public DoorBody Body(int i, int j, bool plain = false, bool broad = false) => new(field, heaps, caves, lip, new Vector2(i, j) * Tile, plain, hold, scars, broad);
+    public DoorBody Body(int i, int j, bool plain = false, bool broad = false) => new(field, heaps, caves, new Vector2(i, j) * Tile, plain, hold, scars, broad);
 
     public DoorPiece Kept(string folder, int i, int j, float step, bool stones, bool plain = false, bool broad = false)
     {

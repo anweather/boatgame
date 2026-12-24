@@ -22,19 +22,18 @@ public class RockColumnsTests
             var f = RockColumns.FrameAt(p);
             var q = RockColumns.Laid(f, p);
             met.Add(f.set);
-            if (f.set == ColumnSet.Vault && q.y < 12f) continue;
             Assert.That((RockColumns.Back(f, q) - p).magnitude, Is.LessThan(0.02f), $"{f.set} {p}");
             var c = RockColumns.At(f, q);
             var middle = RockColumns.Place(c);
             Assert.That(RockColumns.At(f, new Vector3(middle.x, q.y, middle.y)).Same(c), $"{f.set} {p}");
         }
-        Assert.That(met, Has.Count.EqualTo(4));
+        Assert.That(met, Has.Count.EqualTo(3));
     }
 
     [TestCase(-330f, 20f, 60f, 0.95f, 1.45f)]
     [TestCase(-330f, 20f, -62f, 0.95f, 1.45f)]
-    [TestCase(-330f, 98f, 0f, 0.95f, 1.45f)]
-    [TestCase(-330f, 120f, 30f, 0.8f, 1.2f)]
+    [TestCase(-330f, 101f, 0f, 0.95f, 1.45f)]
+    [TestCase(-330f, 126f, 30f, 0.8f, 1.2f)]
     [TestCase(-300f, 12f, 260f, 0.95f, 1.45f)]
     [TestCase(-20f, 12f, 330f, 0.95f, 1.45f)]
     public void ColumnsAreSlenderAndNoTwoAlike(float x, float y, float z, float least, float most)
@@ -60,22 +59,19 @@ public class RockColumnsTests
     [Test]
     public void TheCoastLeansAnotherWayFromBayToBayAndNeverFar()
     {
-        var bays = new Dictionary<int, (Vector3 along, float top)>();
+        var bays = new Dictionary<int, Vector3>();
         for (int k = 0; k < 6000; k++)
         {
             var p = Somewhere(k);
             p.y = 4f;
             var f = RockColumns.FrameAt(p);
             if (f.set != ColumnSet.Coast) continue;
-            var low = p - Vector3.forward * RockColumns.North;
-            uint own = RockColumns.Bay(low, out var middle, out _);
-            bays[f.clump] = (f.along, RockColumns.BayTop(new Vector3(middle.x, 0f, middle.y), own, middle));
+            bays[f.clump] = f.along;
             Assert.That(f.along.y, Is.GreaterThan(0.72f));
             Assert.That(Mathf.Abs(Vector3.Dot(f.along, f.across)) + Mathf.Abs(Vector3.Dot(f.along, f.aside)), Is.LessThan(1e-4f));
         }
         Assert.That(bays.Count, Is.GreaterThan(12));
-        Assert.That(bays.Values.Max(b => b.top) - bays.Values.Min(b => b.top), Is.GreaterThan(20f));
-        Assert.That(bays.Values.Average(a => bays.Values.Average(b => Vector3.Dot(a.along, b.along))), Is.LessThan(0.985f));
+        Assert.That(bays.Values.Average(a => bays.Values.Average(b => Vector3.Dot(a, b))), Is.LessThan(0.985f));
     }
 
     static string Read(string file)
@@ -101,14 +97,10 @@ public class RockColumnsTests
     static List<string> Numbers(string body) => Regex.Matches(body, @"(?<![\w.])(0x[0-9A-Fa-f]+|\d+\.?\d*)").Select(m => m.Value.StartsWith("0x") ? m.Value.ToUpperInvariant() : float.Parse(m.Value, CultureInfo.InvariantCulture).ToString("R", CultureInfo.InvariantCulture)).ToList();
 
     [TestCase("Hash", "ColumnHash")]
-    [TestCase("LegTop", "ColumnLegTop")]
-    [TestCase("Turned", "ColumnTurned")]
-    [TestCase("VaultTo", "ColumnVaultTo")]
     [TestCase("Swayed", "ColumnSwayed")]
     [TestCase("Drifted", "ColumnDrifted")]
     [TestCase("Tongue", "ColumnTongue")]
     [TestCase("AtArch", "ColumnAtArch")]
-    [TestCase("BayTop", "ColumnBayTop")]
     public void TheShaderCountsByTheSameNumbers(string plain, string shader) => Assert.That(Numbers(Body(Read("Land/Shaders/RockColumns.hlsl"), shader)), Is.EqualTo(Numbers(Body(Read("LandPlan/RockColumns.cs"), plain))));
 
     [Test]

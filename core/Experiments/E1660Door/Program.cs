@@ -46,7 +46,7 @@ public static class E1660Program
         if (args[0] == "shape")
         {
             var bare = new DoorSeen(field.big, Array.Empty<DoorPiece>());
-            foreach (string n in args[3].Split(',')) bare.Draw(DoorEyes.All.First(e => e.name == n), "west", 800, true, 2, Path.Combine(args[2], $"shape-{n}.png"));
+            foreach (string n in args[3].Split(',')) bare.Draw(DoorEyes.All.First(e => e.name == n), "side", 800, true, 2, Path.Combine(args[2], $"shape-{n}.png"));
             Say("drawn");
             return 0;
         }
