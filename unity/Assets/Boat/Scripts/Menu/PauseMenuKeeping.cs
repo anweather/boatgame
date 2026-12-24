@@ -16,7 +16,7 @@ public partial class PauseMenu
     List<(string name, string words)> saves = new();
     System.Func<bool> quietHere;
     string notKept;
-    bool continuing;
+    bool continuing, keptItself;
     double writtenFrom;
 
     void LookForSaves()
@@ -77,6 +77,7 @@ public partial class PauseMenu
     {
         if (failed == null) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "KEPT written {0:0} ms later, by a worker", (GameClock.WorkerSeconds - writtenFrom) * 1000.0));
         else if (notKept == null) Debug.LogWarning("KEPT not: " + failed);
+        keptItself |= failed == null;
         notKept = failed == null ? null : SaveGame.NotKept(GameFolder.Path);
         if (Open) LookForSaves();
     }

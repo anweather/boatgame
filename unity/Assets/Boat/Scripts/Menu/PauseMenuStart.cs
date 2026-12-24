@@ -44,22 +44,31 @@ public partial class PauseMenu
 
     void Leaving()
     {
-        if (keeping && !Crew && !friendsWorld) SaveNow();
+        if (InPlay.AsItIsLeft) SaveNow();
         writing.Finish(WritingWaitedFor);
         UnmarksTheRun();
     }
 
-    public const string FriendsWorldNotSaved = "Not saved: this world is your friend's. Your own save is kept as it was.";
+    public const string FriendsWorldNotSaved = WorldToSave.FriendsWorld;
 
-    bool friendsWorld;
+    bool friendsWorld, left;
+
+    WorldToSave InPlay => new()
+    {
+        friends = friendsWorld || Crew, waitsToGoOn = continuing, loading = loading, savesHere = SavesHere,
+        asked = keeping, keptItself = keptItself, ownThere = SaveGame.Saved(Store, SaveName), leftAlready = left,
+    };
+
+    void SaveBeforeGoing()
+    {
+        if (InPlay.AsItIsLeft) SaveNow();
+    }
 
     public bool FriendsWorld => friendsWorld;
 
     static bool Crew => Peers.Session != null && Peers.Net.Together && !Peers.Net.Hosting;
 
     public const string NewGame = "-new-game", StartedNew = "-started-new";
-
-    public const string StillLoading = "Not saved: your game is still loading.", NotSavedHere = "Not saved: this test scene keeps no save.";
 
     public static bool SavesHere => Castaway.Instance != null;
 
@@ -118,7 +127,7 @@ public partial class PauseMenu
             Say("A game starts again from a build, not the Editor");
             return;
         }
-        if (keeping && !Crew && !friendsWorld) SaveNow();
+        SaveBeforeGoing();
         var args = SameWorld.StartedLike(CommandLine.Given, hosts, joining, MenuWords.IsAddress(joining));
         Debug.Log("START again as the friend's game was started: " + string.Join(" ", args));
         StartAgain(args);
@@ -127,14 +136,14 @@ public partial class PauseMenu
     void StartAgain(List<string> args)
     {
         System.Diagnostics.Process.Start(CommandLine.Given[0], string.Join(" ", args.ConvertAll(a => a.Contains(" ") ? "\"" + a + "\"" : a)));
-        keeping = false;
+        left = true;
         Application.Quit();
     }
 
     public void QuitNow()
     {
-        if (!Crew && (keeping || !SaveGame.Saved(Store, SaveName))) SaveNow();
-        keeping = false;
+        if (InPlay.ByQuit) SaveNow();
+        left = true;
         Application.Quit();
     }
 }
