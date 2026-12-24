@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The grain of the kit's plain looks (#1709): which shared looks are wood, cut stone, plaster, bone, straw, turf, cloth or hide (a town's own look says it in the catalogue, CityLook.Grained), and how a town's finished shapes are laid with that stuff's painting (GrainPaint), each evened to the colour its look is seen in, so nothing changes its colour. It is laid last, on shapes already thinned, so it asks for no triangle: triangles that share corners and face one way are one patch, laid by the metre in the patch's own plane, wood and bone along its length, straw and turf down its slope, plaster by where it stands so it runs on from wall to wall, a cut stone from a place of its own on the painting, a flame from its foot to its tip. A corner two patches share is parted. What stands farther off keeps the plain colour (Plain names it).
+// The grain of the kit's plain looks (#1709): which shared looks are wood, cut stone, plaster, bone, straw, turf, cloth or hide (a town's own look says it in the catalogue, CityLook.Grained), and how a town's finished shapes are laid with that stuff's painting (GrainPaint), each evened to the colour its look is seen in, so nothing changes its colour. It is laid last, on shapes already thinned, so it asks for no triangle: triangles that share corners and face one way are one patch, laid by the metre in the patch's own plane, wood and bone along its length, straw and turf down its slope, plaster by where it stands so it runs on from wall to wall, a cut stone from a place of its own on the painting, a flame from its foot to its tip. A corner two patches share is parted. What stands farther off keeps the plain colour (Plain names it), but a cliff's beds, which a crowded view would else bring near without them.
 public enum GrainWay { Along, Down, Standing, Own, Rising }
 
 public sealed class KitStuff
@@ -58,8 +58,11 @@ public static class KitGrain
         Are(GrainPaint.Bone, CityLooks.BoneGrey, CityLooks.BoneIvory, CityLooks.BoneHoney, CityLooks.BoneMoss);
         Are(GrainPaint.Straw, CityLooks.OldThatch, CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.KelpThatch, CityLooks.DarkKelp);
         Are(GrainPaint.Turf, CityLooks.Turf, CityLooks.BoneTurf, CityLooks.CliffTurf);
-        Are(GrainPaint.Cloth, CityLooks.Linen, CityLooks.OldSail, CityLooks.TanSail, CityLooks.SailLook, CityLooks.Bleached, CityLooks.Madder, CityLooks.Woad, CityLooks.Saffron, CityLooks.Indigo, CityLooks.Cloth, CityLooks.Dulse);
+        Are(GrainPaint.Cloth, CityLooks.Linen, CityLooks.OldSail, CityLooks.TanSail, CityLooks.SailLook, CityLooks.Bleached, CityLooks.Madder, CityLooks.Woad, CityLooks.Saffron, CityLooks.Indigo, CityLooks.Cloth, CityLooks.Dulse, CityLooks.Yolk);
         Are(GrainPaint.Hide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.BoneHide);
+        Are(GrainPaint.Foliage, CityLooks.Leaf, CityLooks.LeafDeep, CityLooks.LeafLight);
+        Are(GrainPaint.Glass, CityLooks.GlassBlue, CityLooks.GlassGreen, CityLooks.GlassAmber, CityLooks.GlassRuby, CityLooks.GlassClear);
+        Are(GrainPaint.Fungus, CityLooks.CapSkin, CityLooks.CapCrown, CityLooks.CapRim, CityLooks.CapFoot, CityLooks.CapBrown);
         Are(GrainPaint.Flame, CityLooks.Ember, CityLooks.OilFlame, CityLooks.LampFlame, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh);
         return all;
     }
@@ -99,8 +102,11 @@ public static class KitGrain
         return outdoors + KitMesh.Afar + look.Substring(outdoors.Length);
     }
 
+    static readonly Dictionary<string, KitStuff> rock = new[] { CityLooks.BedsWhite, CityLooks.BedsStreak, CityLooks.BedsBare, CityLooks.BedsDeep }.ToDictionary(l => l + KitMesh.Afar, l => new KitStuff("beds", GrainWay.Standing, RockPaint.BedAcross, RockPaint.BedHigh, 0, 1, 1, null));
+
     public static KitMesh.Skin AsPlain(KitMesh.Skin k)
     {
+        if (!k.Painted && rock.TryGetValue(k.look, out var beds)) return Laid(k, beds, k.look.Substring(0, k.look.Length - KitMesh.Afar.Length));
         if (k.Painted || StuffOf(k.look) == null) return k;
         var made = new KitMesh.Skin(Plain(k.look), k.part, k.cell);
         made.vertices.AddRange(k.vertices);
@@ -134,6 +140,11 @@ public static class KitGrain
     public static KitMesh.Skin Laid(KitMesh.Skin k)
     {
         if (k.Painted || k.triangles.Count == 0 || StuffOf(k.look) is not { } stuff) return k;
+        return Laid(k, stuff, k.look);
+    }
+
+    static KitMesh.Skin Laid(KitMesh.Skin k, KitStuff stuff, string look)
+    {
         int faces = k.triangles.Count / 3;
         var way = new Vector3[faces];
         var on = new Dictionary<(int vertex, int facing), int>();
@@ -169,7 +180,7 @@ public static class KitGrain
             }
             own.Add(f);
         }
-        var made = new KitMesh.Skin(k.look, k.part, k.cell);
+        var made = new KitMesh.Skin(look, k.part, k.cell);
         made.triangles.AddRange(k.triangles);
         made.soft.AddRange(k.soft);
         var placed = new Dictionary<int, int>();
@@ -259,6 +270,35 @@ public static class KitGrain
 
     static float Hash(int seed, int salt) => Mathf.Min(0.999f, 0.5f + 0.5f * KitNoise.Hash(seed, salt, 9991));
 
+    const int Few = 6;
+
+    static Vector3? Squared(KitMesh.Skin k, List<int> patch, Vector3 x, Vector3 y)
+    {
+        var points = new List<Vector2>();
+        foreach (int f in patch)
+            for (int c = 0; c < 3; c++) points.Add(new Vector2(Vector3.Dot(k.vertices[k.triangles[3 * f + c]], x), Vector3.Dot(k.vertices[k.triangles[3 * f + c]], y)));
+        float least = float.MaxValue;
+        Vector3? best = null;
+        for (int i = 0; i < points.Count; i++)
+        {
+            var e = points[i - i % 3 + (i + 1) % 3] - points[i];
+            float l = e.magnitude;
+            if (l < 1e-4f) continue;
+            e /= l;
+            float a0 = float.MaxValue, a1 = float.MinValue, b0 = float.MaxValue, b1 = float.MinValue;
+            foreach (var p in points)
+            {
+                float a = p.x * e.x + p.y * e.y, b = p.y * e.x - p.x * e.y;
+                (a0, a1, b0, b1) = (Mathf.Min(a0, a), Mathf.Max(a1, a), Mathf.Min(b0, b), Mathf.Max(b1, b));
+            }
+            float area = (a1 - a0) * (b1 - b0);
+            if (area >= least * 0.999f) continue;
+            least = area;
+            best = a1 - a0 >= b1 - b0 ? x * e.x + y * e.y : y * e.x - x * e.y;
+        }
+        return best;
+    }
+
     static Vector3 Longest(KitMesh.Skin k, List<int> patch, Vector3 x, Vector3 y)
     {
         float xx = 0f, xy = 0f, yy = 0f;
@@ -271,11 +311,7 @@ public static class KitGrain
                 xy += a * b * l;
                 yy += b * b * l;
             }
-        if (patch.Count <= 2)
-        {
-            float least = Mathf.Abs(xy) < 0.35f * Mathf.Max(xx, yy) ? 1f : 0f;
-            if (least > 0f) return xx >= yy ? x : y;
-        }
+        if (patch.Count <= Few && Squared(k, patch, x, y) is { } squared) return squared;
         float turn = 0.5f * Mathf.Atan2(2f * xy, xx - yy);
         return (x * Mathf.Cos(turn) + y * Mathf.Sin(turn)).normalized;
     }

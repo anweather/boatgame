@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// What the kit's plain stuffs look like close to, as tones about one (KitGrain lays them on a look's own colour): timber, a row a plank, each its own age, with its grain, knots and drying cracks and a dark joint between rows; bark in furrows; rough stone with its mottling, pits, cracks and lichen; lava full of holes; chalk with its tool marks and streaks of rain; salt in its layers with grains that catch the light; plaster and trodden earth in broad blotches with hair cracks; bone with fine pores along it, stains and splits; straw in courses down a roof; turf in tufts; woven cloth, gone paler and darker with use; hide with its creases; a flame, white at its root and red at its tip. Every one meets itself at its edges.
+// What the kit's plain stuffs look like close to, as tones about one (KitGrain lays them on a look's own colour): timber, a row a plank, each its own age, with its grain, knots and drying cracks and a dark joint between rows; bark in furrows; rough stone with its mottling, pits, cracks and lichen; lava full of holes; chalk with its tool marks and streaks of rain; salt in its layers with grains that catch the light; plaster and trodden earth in broad blotches with hair cracks; bone with fine pores along it, stains and splits; straw in courses down a roof; turf in tufts; woven cloth, gone paler and darker with use; hide with its creases; a flame, white at its root and red at its tip; flint laid in rows in its pale mortar; leaves over leaves; blown glass, brightest low down where the light gathers, with its swirl and bubbles; and a mushroom's skin, faintly mottled. Every one meets itself at its edges.
 public static class GrainPaint
 {
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
@@ -14,7 +14,7 @@ public static class GrainPaint
 
     static float Crack(float u, float v, int around, int up, int salt, float thin)
     {
-        float shown = Ease(0.56f, 0.7f, W(u, v, around + 2, up + 1, salt + 2));
+        float shown = Ease(0.66f, 0.8f, W(u, v, around + 2, up + 1, salt + 2));
         if (shown <= 0f) return 0f;
         float x = u * around + 0.22f * (W(u, v, around * 9, up * 9, salt) - 0.5f) + 0.1f * (W(u, v, around * 25, up * 25, salt + 1) - 0.5f), y = v * up + 0.22f * (W(u, v, around * 9, up * 9, salt + 3) - 0.5f) + 0.1f * (W(u, v, around * 25, up * 25, salt + 4) - 0.5f);
         int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);
@@ -48,20 +48,20 @@ public static class GrainPaint
 
     static Color Tone(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
 
-    public static readonly KitStuff Timber = new("timber", GrainWay.Along, 4f, 1.92f, 8, 1024, 384, (u, v) =>
+    public static readonly KitStuff Timber = new("timber", GrainWay.Along, 2.56f, 1.28f, 6, 1024, 512, (u, v) =>
     {
-        const int rows = 8;
+        const int rows = 6;
         int r = Mathf.Min((int)(v * rows), rows - 1);
-        float f = v * rows - r, off = Mathf.Min(f, 1f - f) * 0.24f;
-        float knotAt = U(r, 1, 9201), du = Mathf.Repeat(u - knotAt + 0.5f, 1f) - 0.5f, dv = (f - 0.3f - 0.4f * U(r, 2, 9201)) * 0.24f, knot = Mathf.Sqrt(du * du * 5f + dv * dv) + (U(r, 5, 9201) < 0.5f ? 0f : 1f);
-        float bend = v + 0.012f * (W(u, v, 5, rows * 2, 9202) - 0.5f) + 0.01f * Mathf.Sign(dv) * Ease(0.12f, 0.02f, knot);
+        float f = v * rows - r, off = Mathf.Min(f, 1f - f) * 1.28f / rows;
+        float du = (Mathf.Repeat(u - U(r, 1, 9201) + 0.5f, 1f) - 0.5f) * 2.56f, dv = (f - 0.3f - 0.4f * U(r, 2, 9201)) * 1.28f / rows, knot = Mathf.Sqrt(du * du * 0.45f + dv * dv) + (U(r, 5, 9201) < 0.5f ? 0f : 1f);
+        float bend = v + 0.014f * (W(u, v, 4, rows * 2, 9202) - 0.5f) + 0.012f * Mathf.Sign(dv) * Ease(0.09f, 0.015f, knot);
         bend -= Mathf.Floor(bend);
-        float coarse = W(u, bend, 5, rows * 9, 9203), fine = W(u, bend, 26, rows * 24, 9204), patch = W(u, v, 7, rows, 9205);
-        float c = (0.86f + 0.28f * U(r, 3, 9201)) * (0.74f + 0.26f * coarse + 0.18f * fine + 0.12f * patch);
-        c *= 1f - 0.42f * Ease(0.2f, 0.12f, W(u, bend, 9, rows * 20, 9207)) * Ease(0.5f, 0.7f, W(u, v, 5, rows * 2, 9206));
-        c *= 1f - 0.5f * Ease(0.028f, 0.012f, knot);
-        c *= 1f - 0.62f * Ease(0.008f, 0.002f, off);
-        return Tone(c, 0.05f * (U(r, 4, 9201) - 0.5f) + 0.05f * (coarse - 0.5f));
+        float ring = W(u, bend, 3, rows * 9, 9203), fine = W(u, bend, 13, rows * 30, 9204), hair = W(u, bend, 34, 256, 9208), patch = W(u, v, 5, rows, 9205);
+        float c = (0.88f + 0.24f * U(r, 3, 9201)) * (0.74f + 0.2f * ring + 0.17f * fine + 0.1f * hair + 0.12f * patch);
+        c *= 1f - 0.4f * Ease(0.17f, 0.09f, W(u, bend, 6, rows * 24, 9207)) * Ease(0.5f, 0.7f, W(u, v, 4, rows * 2, 9206));
+        c *= 1f - 0.45f * Ease(0.024f, 0.01f, knot);
+        c *= 1f - 0.62f * Ease(0.006f, 0.0015f, off);
+        return Tone(c, 0.05f * (U(r, 4, 9201) - 0.5f) + 0.05f * (ring - 0.5f));
     });
 
     public static readonly KitStuff Bark = new("bark", GrainWay.Along, 2.56f, 1.28f, 0, 512, 256, (u, v) =>
@@ -83,7 +83,45 @@ public static class GrainPaint
         return new Color(c * (1f + 0.22f * spot) + 0.03f * (broad - 0.5f), c * (1f + 0.24f * spot), c * (1f + 0.06f * spot) - 0.03f * (broad - 0.5f), 1f);
     }
 
-    public static readonly KitStuff Stone = new("stone", GrainWay.Own, 3.84f, 1.92f, 0, 1024, 512, (u, v) => Rough(u, v, 9221, 0.62f, 0.35f, 0.45f));
+    public static readonly KitStuff Stone = new("stone", GrainWay.Own, 3.84f, 1.92f, 0, 1024, 512, (u, v) => Rough(u, v, 9221, 0.62f, 0.32f, 0.25f));
+
+    public static readonly KitStuff Flint = new("flint", GrainWay.Standing, 2.56f, 1.28f, 0, 1024, 512, (u, v) =>
+    {
+        const int rows = 14, across = 22;
+        float y = v * rows + 0.3f * (W(u, v, 13, rows, 9401) - 0.5f), row = Mathf.Floor(y);
+        int r = ((int)row % rows + rows) % rows;
+        float x = Mathf.Repeat(u + U(r, 0, 9402), 1f) * across + 0.4f * (W(u, v, across, rows, 9403) - 0.5f);
+        int k = (Mathf.FloorToInt(x) % across + across) % across;
+        float fx = x - Mathf.Floor(x) - 0.5f - 0.12f * (U(r, k, 9404) - 0.5f), fy = y - row - 0.5f, wide = 0.42f + 0.09f * U(r, k, 9405), high = 0.4f + 0.08f * U(r, k, 9406);
+        float round = Mathf.Sqrt(fx * fx / (wide * wide) + fy * fy / (high * high)) + 0.16f * (W(u, v, across * 3, rows * 3, 9407) - 0.5f), stone = Ease(1.06f, 0.94f, round);
+        float chip = W(u + 0.3f * v, v, across * 4, rows * 3, 9408), grain = W(u, v, 256, 200, 9409);
+        float dark = (0.5f + 0.55f * U(r, k, 9410) * U(r, k, 9410)) * (0.72f + 0.6f * Ease(0.45f, 0.75f, chip)) + 0.6f * Ease(0.8f, 0.97f, round);
+        float lime = 2.1f + 0.5f * grain;
+        return Color.Lerp(new Color(lime * 1.05f, lime, lime * 0.86f, 1f), new Color(dark * 0.98f, dark, dark * 1.06f, 1f), stone);
+    });
+
+    public static readonly KitStuff Foliage = new("foliage", GrainWay.Own, 1.28f, 1.28f, 0, 256, 256, (u, v) =>
+    {
+        float top = Spots(u, v, 13, 13, 9421, 0.9f, 0.3f, 0.62f, 0.55f), under = Spots(u, v, 9, 9, 9431, 0.9f, 0.3f, 0.6f, 0.4f), broad = Mottle(u, v, 3, 3, 9441), vein = W(u, v, 70, 70, 9444);
+        float c = 0.38f + 0.3f * under + 0.55f * top * (0.7f + 0.5f * broad) + 0.12f * vein;
+        return new Color(c * (0.9f + 0.35f * top * broad), c, c * (0.95f - 0.15f * top), 1f);
+    });
+
+    public static readonly KitStuff Glass = new("glass", GrainWay.Rising, 0.35f, 1f, 0, 128, 160, (u, v) =>
+    {
+        float swirl = W(u, Mathf.Repeat(v + 0.2f * W(u, v, 3, 3, 9451), 1f), 4, 9, 9452), low = Ease(0.62f, 0.12f, v), rim = Ease(0.86f, 0.98f, v) + Ease(0.1f, 0.02f, v);
+        float c = 0.55f + 1.15f * low + 0.3f * swirl + 0.9f * Ease(0.13f, 0.05f, Mathf.Abs(v - 0.72f)) * Ease(0.6f, 0.75f, W(u, v, 2, 1, 9453)) + 1.1f * Spots(u, v, 14, 14, 9454, 0.35f, 0.04f, 0.16f, 0.6f);
+        c *= 1f - 0.45f * Mathf.Clamp01(rim);
+        return new Color(c + 0.16f * low, c + 0.16f * low, c + 0.16f * low, 1f);
+    });
+
+    public static readonly KitStuff Fungus = new("fungus", GrainWay.Standing, 5.12f, 5.12f, 0, 512, 512, (u, v) =>
+    {
+        float broad = Mottle(u, v, 5, 5, 9461), fine = W(u, v, 90, 90, 9464), fibre = W(u, v, 160, 14, 9465);
+        float c = 0.86f + 0.16f * broad + 0.06f * fine + 0.08f * fibre;
+        c *= 1f - 0.1f * Spots(u, v, 26, 26, 9466, 0.35f, 0.06f, 0.4f, 0.8f);
+        return Tone(c, 0.05f * (0.5f - broad));
+    });
 
     public static readonly KitStuff Lava = new("lava", GrainWay.Own, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
     {
@@ -108,17 +146,17 @@ public static class GrainPaint
         sway -= Mathf.Floor(sway);
         float layer = W(u, sway, 3, 30, 9272), broad = Mottle(u, v, 6, 3, 9273), grain = W(u, v, 256, 128, 9276), bright = Ease(0.8f, 0.92f, W(u, v, 200, 100, 9277));
         float c = 0.8f + 0.12f * layer + 0.14f * broad + 0.1f * grain + 0.1f * bright;
-        c *= 1f - 0.24f * Spots(u, v, 56, 28, 9490, 0.35f, 0.05f, 0.3f, 0.9f);
-        c *= 1f - 0.34f * Crack(u, v, 5, 3, 9279, 0.016f);
+        c *= 1f - 0.13f * Spots(u, v, 56, 28, 9490, 0.35f, 0.05f, 0.3f, 0.95f);
+        c *= 1f - 0.2f * Crack(u, v, 5, 3, 9279, 0.012f);
         float rose = 0.06f * Ease(0.5f, 0.8f, layer) + 0.04f * (1f - broad);
-        return new Color(c * (1f + 0.4f * rose), c * (1f - rose), c * (1f - 0.5f * rose), 1f);
+        return new Color(c * (1f + 0.15f * rose), c * (1f - 0.4f * rose), c * (1f - 0.25f * rose), 1f);
     });
 
     public static readonly KitStuff Plaster = new("plaster", GrainWay.Standing, 5.12f, 2.56f, 0, 1024, 512, (u, v) =>
     {
         float broad = Mottle(u, v, 4, 2, 9281), mid = W(u, v, 21, 11, 9284), trowel = W(u + 0.25f * v, v, 14, 40, 9285), grain = W(u, v, 256, 128, 9286);
         float c = 0.74f + 0.24f * broad + 0.1f * mid + 0.12f * trowel + 0.08f * grain;
-        c *= 1f - 0.42f * Crack(u, v, 5, 3, 9287, 0.011f);
+        c *= 1f - 0.26f * Crack(u, v, 5, 3, 9287, 0.008f);
         c *= 1f - 0.2f * Spots(u, v, 64, 32, 9500, 0.25f, 0.04f, 0.2f, 0.7f);
         return Tone(c, 0.05f * (0.5f - broad));
     });
@@ -155,13 +193,13 @@ public static class GrainPaint
 
     public static readonly KitStuff Cloth = new("cloth", GrainWay.Along, 1.28f, 1.28f, 0, 512, 512, (u, v) =>
     {
-        const int threads = 100;
+        const int threads = 160;
         float x = u * threads, y = v * threads;
         int i = Mathf.FloorToInt(x) % threads, j = Mathf.FloorToInt(y) % threads;
         float across = Mathf.Abs(x - Mathf.Floor(x) - 0.5f), along = Mathf.Abs(y - Mathf.Floor(y) - 0.5f);
         bool over = (i + j) % 2 == 0;
         float round = over ? 1f - 0.5f * across : 1f - 0.5f * along, own = over ? U(i, 0, 9351) : U(j, 1, 9351), worn = Mottle(u, v, 3, 3, 9352), fold = W(u, v, 2, 9, 9355);
-        return Tone((0.62f + 0.3f * round) * (0.88f + 0.24f * own) * (0.84f + 0.2f * worn + 0.14f * fold), 0.04f * (worn - 0.5f));
+        return Tone((0.74f + 0.2f * round) * (0.92f + 0.16f * own) * (0.8f + 0.24f * worn + 0.2f * fold), 0.04f * (worn - 0.5f));
     });
 
     public static readonly KitStuff Flame = new("flame", GrainWay.Rising, 0.6f, 1f, 0, 128, 160, (u, v) =>

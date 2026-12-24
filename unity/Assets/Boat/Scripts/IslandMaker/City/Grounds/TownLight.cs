@@ -179,8 +179,9 @@ public sealed class TownLight
         {
             for (int k = 0; k < skins.Count; k++)
             {
-                skins[k] = KitSheet.Cut(near ? KitGrain.Laid(skins[k]) : KitGrain.AsPlain(skins[k]));
-                looks.Add(skins[k].look);
+                skins[k] = skins[k].Painted ? KitSheet.Cut(skins[k]) : near ? KitGrain.Laid(skins[k]) : KitGrain.AsPlain(skins[k]);
+                string look = KitMesh.Outdoors(skins[k].look);
+                looks[look] = looks.GetValueOrDefault(look) + skins[k].Triangles;
             }
         }
         foreach (var g in groups.Concat(wider))
@@ -203,10 +204,10 @@ public sealed class TownLight
         }
     }
 
-    readonly HashSet<string> looks = new();
+    readonly Dictionary<string, float> looks = new();
     KitSheet sheet;
 
-    public KitSheet Sheet => sheet ??= new KitSheet(looks);
+    public KitSheet Sheet => sheet ??= new KitSheet(looks.Keys, l => looks[l]);
 
     public readonly List<KitMesh.Skin> block = new();
     public Vector3 lo = new(float.MaxValue, float.MaxValue, float.MaxValue), hi = new(float.MinValue, float.MinValue, float.MinValue);

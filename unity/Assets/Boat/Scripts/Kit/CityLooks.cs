@@ -380,7 +380,7 @@ public static class CityLooks
 
     public static readonly CityLook[] All =
     {
-        L("chalk", "flint", "downs", St, "flint nodules", "Stone", Flint).Grained(GrainPaint.Stone),
+        L("chalk", "flint", "downs", St, "flint nodules", "Stone", Flint).Grained(GrainPaint.Flint),
         L("chalk", "chalk", "downs", St, "chalk", "Stone", Chalk).Grained(GrainPaint.Chalk),
         L("chalk", "sarsen", "downs", St, "sarsen stones", "Stone", Sarsen).Grained(GrainPaint.Stone),
         L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak).Grained(GrainPaint.Timber),
@@ -437,9 +437,9 @@ public static class CityLooks
 
         L("stilt", "mangrove", "mangrove", Pl, "red mangrove", "Log", null, T(1.2380952, 0.8787878, 0.83333336)).Grained(GrainPaint.Timber),
         L("stilt", "blackwood", "mangrove", Pl, "black mangrove", "WornPlank", null, T(0.5178571, 0.46938775, 0.475)).Grained(GrainPaint.Timber),
-        L("stilt", "nipa", "mangrove", Pl, "nipa palm", "Thatch", null, T(0.8243243, 0.8548387, 0.9166667)),
-        L("stilt", "greynipa", "mangrove", Md, "weathered nipa thatch", "Thatch", null, T(0.63513514, 0.67741933, 0.8611111)),
-        L("stilt", "oldnipa", "mangrove", Md, "old nipa thatch", "Thatch", null, T(0.51351351, 0.54032258, 0.69444444)),
+        L("stilt", "nipa", "mangrove", Pl, "nipa palm", "Thatch", null, T(0.8243243, 0.8548387, 0.9166667)).Grained(GrainPaint.Straw),
+        L("stilt", "greynipa", "mangrove", Md, "weathered nipa thatch", "Thatch", null, T(0.63513514, 0.67741933, 0.8611111)).Grained(GrainPaint.Straw),
+        L("stilt", "oldnipa", "mangrove", Md, "old nipa thatch", "Thatch", null, T(0.51351351, 0.54032258, 0.69444444)).Grained(GrainPaint.Straw),
         L("stilt", "greypole", "mangrove", Md, "weathered mangrove poles", "Log", null, T(0.95238099, 1, 1.12500006)).Grained(GrainPaint.Timber),
         L("stilt", "leaf", "mangrove", Md, "garden leaf", "Cloth", null, T(0.22580644, 0.41379312, 0.18918918)).Wets(WetStuff.Leaf),
         L("stilt", "youngleaf", "mangrove", Md, "young garden leaf", "Cloth", null, T(0.4516129, 0.6551724, 0.33783785)).Wets(WetStuff.Leaf),
@@ -448,7 +448,7 @@ public static class CityLooks
         L("stilt", "tannin", "mangrove", Gd, "tannin bark", "Cloth", null, T(0.48387095, 0.27586206, 0.18918919)).Grained(GrainPaint.Cloth),
         L("stilt", "wax", "mangrove", Gd, "honey", "Resin", null, T(1.1153847, 1.4444444, 3.125)),
 
-        L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth", null, T(1.3333333, 1.4, 1.611111)).Wets(WetStuff.CapFlesh),
+        L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth", null, T(1.3333333, 1.4, 1.611111)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus),
         L("cap", "shelf", "fungus", Pl, "shelf fungus", "FreshPlank", null, T(1.26, 1.0714286, 0.84375005)).Wets(WetStuff.CapFlesh),
         L("cap", "puffball", "fungus", Pl, "puffball", "Cloth", null, T(0.9139785, 0.908046, 0.9054054)).Wets(WetStuff.CapFlesh),
         L("cap", "glowmoss", "fungus", Pl, "glow moss", "Mat", null, T(0.9333333, 1.72, 1.8484848)).Wets(WetStuff.Leaf),
@@ -462,7 +462,7 @@ public static class CityLooks
         L("rookery", "burrow", "birdmount", St, "burrow earth", "Earth", null, T(0.9, 1, 1.1111111)).Grained(GrainPaint.Plaster),
         L("rookery", "tussock", "birdmount", Pl, "tussock grass", "Thatch", null, T(0.9054054, 0.983871, 1.08333325)).Grained(GrainPaint.Straw),
         L("rookery", "scrub", "birdmount", Pl, "low scrub", "Pole", null, T(0.7454545, 0.8409091, 0.84375005)).Grained(GrainPaint.Timber),
-        L("rookery", "feather", "birdmount", Gd, "feathers", "Cloth", null, T(1.02150536, 1.091954, 1.25675675)),
+        L("rookery", "feather", "birdmount", Gd, "feathers", "Cloth", null, T(1.02150536, 1.091954, 1.25675675)).Grained(GrainPaint.Cloth),
         L("rookery", "egg", "birdmount", Gd, "seabird egg", "Shell", null, T(0.8817204, 0.9545454, 0.925)),
     };
 

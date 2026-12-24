@@ -398,6 +398,11 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
 - **One sheet a town** (`KitSheet`): all a town's paintings one above another in one picture 2048 wide, its plain looks a swatch each, so a cell is one
   draw however many paintings stand in it. `Laid(skins)` moves the places on to it, `Cut` splits a face that crosses a painting's top, `Pixels()` is the
   picture. `TownLight.Sheet` is a town's; `KitDrawn.Sheeted` draws from it. Repeats across; up, each painting has its own edge of 16 rows.
+- **Grain** (`KitGrain`, `GrainPaint`, #1709): a look with no painting of its own is laid with its stuff's (timber, bark, stone, flint, lava, chalk, salt, plaster, bone,
+  straw, turf, cloth, hide, leaves, glass, a mushroom's skin, a flame), evened to the colour the look is seen in. A shared look's stuff is a line in `KitGrain`'s table, a town's
+  own look says it in the catalogue (`.Grained(GrainPaint.Timber)`). It is laid **last**, on shapes already thinned, by `TownLight` (to 55 m) and `TownMade` (near shapes,
+  rooms, what glows), so it asks for no triangle; corners two faces share are parted (a third more corners near to). A new look: name its stuff, nothing else.
+  On a sheet it lies at half size when the sheet would stand over 8192 rows, and what finds no room is a swatch. A skin with no places (`Painted` false) is drawn as it was.
 - **There are:** ships' sides in four tones and their decks (`HullPaint`); street boards, casks, rope, lit panes (`StreetPaint`); boards, leaf roofs, tide
   posts, lime and mud walls, plait (`TidePaint`); lapped and stood boards, logs, slates, dry stone (`TimberPaint`); gills, tuff, scales, weave, laid rope,
   a tree's crown (`GrownPaint`); blocks, flags, beds of rock (`RockPaint`). Pictured: `docs/design/studies/city-from-ground/painted/`.
