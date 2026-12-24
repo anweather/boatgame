@@ -11,6 +11,10 @@ each way round.
 mm line on sheet 2). Six sheets: the rules, the pieces, the table, a filled example with blank storms, what is read at
 the first fire, and the score sheet. Also scissors, a pencil and a coin to mark the day.
 
+**Or in a call, with nothing printed:** the same kit lies on a table in the browser (`tools/paper-table/`, its page on the
+branch `pages/a-paper-table`). One player shares the screen and moves the pieces. It has 80 more storms laid out by the
+signs' rule, each under a number, for a third play.
+
 No dice, no shuffled cards (D2): the storm's day, the cards and the landings are printed before play and only hidden.
 Nobody dies (D24). "The rules" and "Setting up" below are sheet 1 of the print, word for word.
 
