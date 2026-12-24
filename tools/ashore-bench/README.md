@@ -29,6 +29,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
 - `--count land` (or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
+- `--count kit` (#1647, 397) counts the houses' own shader with URP's own lighting, the fire's, the hearths' and the six nearest lamps' lights, the rooms and the ground's stain (`kit-real.mjs`; Unity's files as
+  `tools/check/unity-compile.mjs` fetches them, so run that once). `--alone` draws that pass instead, as raw floats, to lay two versions beside each other; `--shadeless` with no shadow of the sun. A thatch or a cloth is drawn as any wall is: judge no look by it.
+- The bench's own two night views are the eyes `village-night` and `dock-night` of `home`, and places of `where`, whose "in turn" is what a card pays that draws the houses as they are handed over and cannot leave out what a later wall hides.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.

@@ -33,7 +33,7 @@ public sealed class Batch
 
 public sealed class Tally
 {
-    public long camera, shadow, outside, behind, small, seen, paid, shown, tiny;
+    public long camera, shadow, outside, behind, small, seen, paid, shown, tiny, inTurn;
     public int draws, shadowDraws, handed;
     public readonly long[] cascades = new long[4];
 
@@ -48,6 +48,7 @@ public sealed class Tally
         paid += o.paid;
         shown += o.shown;
         tiny += o.tiny;
+        inTurn += o.inTurn;
         draws += o.draws;
         shadowDraws += o.shadowDraws;
         handed += o.handed;
@@ -153,6 +154,32 @@ public sealed class Counted
         }
     }
 
+    void InTurn(List<Batch> drawn, Func<string, Tally> part)
+    {
+        var near = new float[Wide * High];
+        foreach (var b in drawn)
+        {
+            if (b.places != null) continue;
+            var corners = b.corners as Vector3[] ?? new List<Vector3>(b.corners).ToArray();
+            var at = new Vector3[corners.Length];
+            var ok = new bool[corners.Length];
+            for (int i = 0; i < corners.Length; i++) ok[i] = Seen(corners[i], out at[i]);
+            long paid = 0;
+            for (int t = 0; t + 2 < b.tris.Count; t += 3)
+            {
+                int i = b.tris[t], j = b.tris[t + 1], k = b.tris[t + 2];
+                if (!ok[i] || !ok[j] || !ok[k] || Area(at[i], at[j], at[k]) <= 0f) continue;
+                Pixels(at[i], at[j], at[k], (p, z) =>
+                {
+                    if (z < near[p]) return;
+                    near[p] = z;
+                    paid++;
+                });
+            }
+            part(b.part).inTurn += paid;
+        }
+    }
+
     public Dictionary<string, Tally> Of(List<Batch> batches)
     {
         var parts = new Dictionary<string, Tally>();
@@ -207,6 +234,7 @@ public sealed class Counted
                 else sum.seen++;
             });
         }
+        InTurn(drawn, Part);
         for (int k = 0; k < SeenFrame.Squares; k++)
         {
             foreach (var b in batches)

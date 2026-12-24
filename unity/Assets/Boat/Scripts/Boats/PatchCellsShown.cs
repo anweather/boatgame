@@ -28,7 +28,7 @@ public sealed class PatchCellsShown
     uint[] shownAs;
     Change[] changes = new Change[0];
     ComputeBuffer changeBuffer;
-    int breaksDrawn = -1;
+    int breaksDrawn = -1, nearlyThrough;
 
     public int Breaks { get; private set; } = -1;
     public Vector3Int Count => n;
@@ -71,6 +71,7 @@ public sealed class PatchCellsShown
         var box = Matrix4x4.Scale(new Vector3(1f / size.x, 1f / size.y, 1f / size.z)) * Matrix4x4.Translate(-min) * ship.worldToLocalMatrix;
         KitPatches.Show(tex, box, GameClock.Time);
         KitPatches.Holes(n);
+        LooksCompiled.Cut(nearlyThrough > 0);
     }
 
     public void Write(System.Action broken)
@@ -87,6 +88,7 @@ public sealed class PatchCellsShown
             var c32 = Of(i);
             uint v = (uint)(c32.r | (c32.g << 8) | (c32.b << 16) | (c32.a << 24));
             if (v == shownAs[i]) continue;
+            nearlyThrough += (NearlyThrough(v) ? 1 : 0) - (NearlyThrough(shownAs[i]) ? 1 : 0);
             shownAs[i] = v;
             int cells = ownedFrom[i + 1] - ownedFrom[i];
             if (count + cells > changes.Length) System.Array.Resize(ref changes, Mathf.Max(1024, (count + cells) * 2));
@@ -101,6 +103,10 @@ public sealed class PatchCellsShown
         changeBuffer.SetData(changes, 0, 0, count);
         KitPatchCells.Scatter(tex, n, changeBuffer, count);
     }
+
+    public const int CutFrom = 220;
+
+    static bool NearlyThrough(uint shown) => (shown >> 8 & 255) >= CutFrom;
 
     public bool OpensOnto(int i) => opens != null && opens[i];
 

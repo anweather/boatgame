@@ -1,4 +1,4 @@
-// The building kit's own material (X15, the user: "our own material for built things"): URP's Lit, the same properties and passes, its forward pass's surface first darkened where a patch is wet, browned and blackened where it is scorched and charred, glowing where it burns and cut through where it has burnt through, read from the patches' 3D texture of the thing it is drawn on (KitPatches.hlsl, Patches/ThingPatches); where no thing has patches it is drawn as Lit draws it.
+// The building kit's own material (X15, the user: "our own material for built things"): URP's Lit, the same properties and passes, its forward pass's surface first darkened where a patch is wet, browned and blackened where it is scorched and charred, glowing where it burns and cut through where it has burnt through, read from the patches' 3D texture of the thing it is drawn on (KitPatches.hlsl, Patches/ThingPatches); where no thing has patches it is drawn as Lit draws it. What cuts a hole is compiled in only while something is burnt through (KIT_CUT, LooksCompiled.Cut, #1647): a shader that may throw a dot away makes a card draw every wall behind a wall. That form holds the rain too, by its number, so there are three forms and not four.
 Shader "Boat/Kit"
 {
     Properties
@@ -118,7 +118,7 @@ Shader "Boat/Kit"
             #pragma shader_feature_local_fragment _SPECULAR_SETUP
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ KIT_WET
+            #pragma multi_compile_fragment _ KIT_WET KIT_CUT
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -152,6 +152,9 @@ Shader "Boat/Kit"
             #pragma instancing_options renderinglayer
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
+            #if defined(KIT_CUT) && !defined(KIT_WET)
+            #define KIT_WET 1
+            #endif
             #include "../../World/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
