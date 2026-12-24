@@ -198,12 +198,14 @@ public class Torch : MonoBehaviour
             }
         }
         float hour = theSky.Here ? theSky.Hour : 12f;
-        glow.enabled = now && Torches.LitByTheVillage(hour);
+        glow.enabled = now && (DarkPlaces.Now.here || Torches.LitByTheVillage(hour));
+        glow.shadows = now && DarkPlaces.Now.shadowed == index ? LightShadows.Soft : LightShadows.None;
         if (!now) return;
         flames.transform.position = Head + Vector3.up * FlameAbove;
         float bright = Bright;
         glow.intensity = (Thing != null && Thing.State == LooseState.Stood && Torches.OnAPost(Thing.Slot) ? Torches.PostLamp : Torches.Lamp) * bright;
         glow.range = 22f * Mathf.Sqrt(Torches.Size) * Mathf.Lerp(0.4f, 1f, Flame);
+        DarkPlaces.InHand(index, glow.transform.position, glow.range, new Vector3(glow.color.r, glow.color.g, glow.color.b) * glow.intensity);
         var emission = flames.emission;
         emission.rateOverTimeMultiplier = FireOption.TorchRate * Mathf.Lerp(0.3f, 1f, Flame);
         var flick = flames.main;

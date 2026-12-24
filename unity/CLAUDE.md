@@ -139,6 +139,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
 - `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines.
+- `docs/dark-places.md`: a cave, a hold or a shut room, laid lamps, a torch's shadow, a sunbeam (`-dark-places`).
 - `docs/islands-and-land.md`: the islands and the village.
 - `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
   gust, washing up; carrying things, flax, the woven sail.

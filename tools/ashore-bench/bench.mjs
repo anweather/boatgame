@@ -60,6 +60,9 @@ const passes = [
   ['farisland', 'Far/Shaders/FarIsland.shader', 0, []],
   ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
   ['tone-night', 'Sky/Shaders/ToneCurve.shader', 0, ['NIGHT_EYE']],
+  ['darkgorge', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GORGE', 'DARK_PLACES']],
+  ['darkthings', 'Land/Shaders/GorgeThings.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'DARK_PLACES']],
+  ['darktone', 'Sky/Shaders/ToneCurve.shader', 0, ['DARK_PLACES']],
 ];
 
 export function compiled(t) {
@@ -76,7 +79,7 @@ export function compiled(t) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
     writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text));
-    const include = [name.startsWith('tone') ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
+    const include = [/tone/.test(name) ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', p.fragment, `${name}.frag.spv`, include) };
   }
   const around = join(here, 'around.hlsl'), include = [join(here, 'include'), join(scripts, 'Air/Shaders')];
@@ -114,7 +117,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (o.beasts || o.gorge) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
@@ -199,6 +202,8 @@ function drawn(o, folder) {
   return report;
 }
 
+const lampFaces = (at) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((w) => seenFrom({ eye: at, at: at.map((v, i) => v + w[i]), fov: 90, width: 1, height: 1, near: 0.05 }));
+
 function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
   if (o.count) {
@@ -223,7 +228,12 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (scene.marksCount) seq.lines.push('mesh marks marks.bin marks-tris.bin 3,3,4,2,2,3');
   const chunks = new Map(scene.eyes.flatMap((e) => (e.gorge ?? []).map((g) => [g.id, g])));
   for (const g of chunks.values()) {
-    if (g.rock) seq.lines.push(`mesh ${g.id} ${g.id}.bin ${g.id}-tris.bin 3,4,4`);
+    if (g.rock && o.dark) {
+      const bytes = readFileSync(join(folder, `${g.id}.bin`)), plain = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4), wide = new Float32Array((plain.length / 11) * 27);
+      for (let i = 0; i < plain.length / 11; i++) wide.set(plain.subarray(i * 11, i * 11 + 11), i * 27);
+      writeFileSync(join(folder, `${g.id}-dark.bin`), Buffer.from(wide.buffer));
+    }
+    if (g.rock) seq.lines.push(o.dark ? `mesh ${g.id} ${g.id}-dark.bin ${g.id}-tris.bin 3,4,4,4,4,4,4` : `mesh ${g.id} ${g.id}.bin ${g.id}-tris.bin 3,4,4`);
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
@@ -242,6 +252,19 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     ...scene.globals, _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _GroundShade: 0, _SeaLevel: 0, _SeaUnder: 0, _SeaGusts: 0,
     _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
   };
+  if (o.dark) {
+    const box = JSON.parse(readFileSync(join(folder, 'dark.json'), 'utf8')), over = (k) => 1 / box.size[k], [width, height, depth] = box.cells;
+    for (const [name, file] of [['_DarkLight', 'light'], ['_DarkWay', 'way']]) {
+      const bytes = readFileSync(join(folder, `dark-${file}.bin`));
+      seq.texture(name, { dims: 3, width, height, depth, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) });
+      maps[name] = name;
+    }
+    const lamp = Array(32).fill(0), of = Array(32).fill(0);
+    if (o.torch) [lamp, of].forEach((a, k) => a.splice(0, 4, ...(k ? [2.6, 1.45, 0.57, 1] : [...o.torch, 16])));
+    if (o.torch) Object.assign(steady, { _AdditionalLightsPosition: [...o.torch, 1], _BenchLampTo: lampFaces(o.torch).flatMap((f) => f.clip) });
+    Object.assign(steady, { _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...box.low.map((v, k) => -v * over(k)), 1], _DarkCell: [...box.size.map((v, k) => (0.8 * v) / box.cells[k]), 1], _DarkGroups: Array(128).fill(1), _DarkEye: [0.05, 0, 0, 0], _HandLampAt: lamp, _HandLampOf: of, _HandLamps: o.torch ? 1 : 0, ...o.sets });
+  }
+  const pass = (name) => (o.dark ? `dark${name}` : name);
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
   for (const e of scene.eyes) {
     e.shown ??= e.id;
@@ -285,6 +308,13 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       if (g.rock) seq.step('gorgeshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
+    if (o.dark && o.torch) lampFaces(o.torch).forEach((face, k) => {
+      const lamp = { ...eye, ...scene.gorgeLook, unity_MatrixVP: face.clip, _LightDirection: [0, 1, 0] };
+      seq.lines.push(`depth ${e.id}lamp${k} 1024 1024`);
+      images[`_BenchLamp${k}`] = `${e.id}lamp${k}`;
+      seq.step('thingsshadow', reflects, { globals: lamp, images: maps, depth: `${e.id}lamp${k}`, wipe: [[`${e.id}lamp${k}`, [0, 0, 0, 0]]], draw: { mesh: 'gorge-things', count: scene.gorge.things } });
+      for (const g of rocks) if (g.rock) seq.step('gorgeshadow', reflects, { globals: lamp, images: maps, depth: `${e.id}lamp${k}`, draw: { mesh: g.id, count: g.rock } });
+    });
     for (const x of things) if (x.s.shadow) seq.step(x.s.cut ? (x.s.palm ? 'palmshadow' : 'cutshadow') : 'treeshadow', reflects, { globals: { ...cast, _LeafLets: x.s.lets, _LeafCrown: x.s.crown, _CutAloneFrom: x.s.aloneFrom, _PalmCrown: x.s.palm ?? [0, 0, 0, 0] }, images: { ...images, _CutSheet: `_CutSheet${x.s.sheet}` }, places: x.places, depth: 'shadow', draw: x.draw });
     if (e.ashore) seq.step('ashoreshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beastshadow', reflects, { globals: { ...cast, ...Beast, ...b.own }, images, places: b.places, depth: 'shadow', draw: b.draw });
@@ -294,9 +324,9 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const nearGround = o.underfoot ? scene.nearCount : 0;
     if (nearGround && !e.far) seq.step('landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: nearGround } });
     if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
-    if (scene.gorge && !e.far) seq.step('things', reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
+    if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step('gorge', reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
+      if (g.rock) seq.step(pass('gorge'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
@@ -331,7 +361,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       continue;
     }
     seq.target(`out-${e.shown}`, ...o.size);
-    seq.step(nightly, reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.shown}`] });
+    seq.step(o.dark ? 'darktone' : nightly, reflects, { globals: { ...tone, _EyeOpens: o.opens }, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.shown}`] });
     seq.lines.push(`save out-${e.shown} ${e.shown}.f32`);
   }
   seq.run(t);

@@ -88,13 +88,11 @@ public static class KitDrawn
         m.SetVertices(k.vertices);
         m.SetNormals(k.normals);
         m.SetTriangles(k.triangles, 0);
-        if (k.look == CityLooks.Missing) m.SetUVs(0, Checked(k));
-        else if (Plaited(k.look)) m.SetUVs(0, Metred(k, PlaitMetres));
-        else if (k.Painted) m.SetUVs(0, System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, k.vertices.Count), k.UvOf)));
+        if (UvsOf(k) is { Count: > 0 } uvs) m.SetUVs(0, uvs);
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
+        drawn.sharedMaterial = LookOf(k);
         Layered(drawn, k.look);
         if (FlamePaint.Is(k.look)) Burning(drawn);
         if (solid && !CutLeavesDrawn.Is(k.look)) go.AddComponent<MeshCollider>().sharedMesh = m;
@@ -109,6 +107,17 @@ public static class KitDrawn
         burning ??= new MaterialPropertyBlock();
         burning.SetVector(GlowId, new Vector4(0f, FlamePaint.Burns, 0f, 0f));
         drawn.SetPropertyBlock(burning);
+    }
+
+    public static Material LookOf(KitMesh.Skin k) => k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
+
+    public static List<Vector2> UvsOf(KitMesh.Skin k)
+    {
+        if (k.look == CityLooks.Missing) return Checked(k);
+        if (Plaited(k.look)) return Metred(k, PlaitMetres);
+        var uvs = new List<Vector2>();
+        for (int i = 0; k.Painted && i < k.vertices.Count; i++) uvs.Add(k.UvOf(i));
+        return uvs;
     }
 
     public static void Layered(MeshRenderer drawn, string look)

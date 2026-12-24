@@ -304,7 +304,7 @@ public partial class Village
             int held = FireLights.FirstTorch + slot - fires.Count;
             if (held >= FireLights.FirstTorch + FireLights.TorchSlots) continue;
             if (night && held == FireLights.FirstTorch + FireLights.TorchSlots - 1 && LidLamps.LitGround(held, eye, bestFar)) continue;
-            if (best != null) FireLights.Hold(held, p, DarkNights.Switched ? NightReach : TorchReach, TorchLight, best.Flame * (DarkNights.Switched ? NightBright : TorchBright), DarkNights.Switched ? NightWide : 1f, DarkNights.Switched ? NightGlare : 1f);
+            if (best != null && !DarkPlaces.Now.here) FireLights.Hold(held, p, DarkNights.Switched ? NightReach : TorchReach, TorchLight, best.Flame * (DarkNights.Switched ? NightBright : TorchBright), DarkNights.Switched ? NightWide : 1f, DarkNights.Switched ? NightGlare : 1f);
             else FireLights.Drop(held);
         }
         var away = FireLooks.Far;

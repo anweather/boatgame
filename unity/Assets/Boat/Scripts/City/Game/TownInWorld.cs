@@ -102,7 +102,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, RopeInPlay.On ? f.Where(p => p.Walks || !RopeInPlay.InTheWay(p.who)).ToArray() : f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
@@ -167,7 +167,7 @@ public sealed class TownInWorld : MonoBehaviour
         Instance = this;
         var o = opening.Result;
         transform.position = o.corner;
-        (start, land, isle) = (o.town.start, o.town.land, o.isle);
+        (start, land, isle) = (RopeInPlay.Begins(o.town.start), o.town.land, o.isle);
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
         edge = new OverTheEdge(o.place.lostUnder);
@@ -264,7 +264,7 @@ public sealed class TownInWorld : MonoBehaviour
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
-        if (lift != null) lift.Take(LandCrew.Mine);
+        if (lift != null && !RopeInPlay.On) lift.Take(LandCrew.Mine);
         Moor();
         if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
     }
@@ -363,6 +363,7 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
+            if (RopeInPlay.On) RopeInPlay.Begin(transform);
             if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;

@@ -52,6 +52,9 @@ public static class SameWorld
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
         new("cap-town", "the town in the caps"),
+        new("hollow", "the city in the cave"),
+        new("the-chair", "the chair in the Light"),
+        new("hold-the-rope", "the rope in the city above the clouds"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("aboard", "a start aboard the raft"),
@@ -90,7 +93,7 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "evening-light", "far-sights", "fish-flick",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",

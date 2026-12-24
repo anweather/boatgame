@@ -7,6 +7,8 @@ using UnityEngine;
 
 public sealed class GorgeLaid
 {
+    public static bool Dark;
+
     readonly string folder;
     readonly RaisedIsland island;
     readonly GorgeRock rock;
@@ -29,6 +31,7 @@ public sealed class GorgeLaid
         Piece("sheet", water.sheet);
         Piece("stream", water.stream);
         Piece("mist", water.mist);
+        if (Dark) Cave();
     }
 
     public static GorgeLaid Of(string folder, RaisedIsland island) => island.Of<BrokenCliffsStep.Made>().rock is { } rock && JoinedRock.GorgeIn(rock) != null ? new GorgeLaid(folder, island, rock) : null;
@@ -49,6 +52,21 @@ public sealed class GorgeLaid
         var p = b.Pose;
         var cave = rock.line.Place(0f, 0f, rock.line.steps[8].water + 2f);
         return $"\"_BridgeFrom\":[{b.a.x},{b.a.y},{b.a.z},{b.b.y}],\"_BridgeWay\":[{b.way.x},{RopeBridge.Sag},{b.way.y},{b.length}],\"_BridgeGive\":[{p.give1},{p.give2},{p.give3},0],\"_BridgeSwing\":[{p.swing1},{p.swing2},{p.twist},0],\"_CaveAt\":[{things.slab.x},{things.slab.y},{things.slab.z},9]";
+    }
+
+    void Cave()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var box = GorgeDark.Laid(rock);
+        foreach (var (name, all) in new[] { ("light", box.light), ("way", box.way) })
+        {
+            var v = new List<float>();
+            foreach (var c in all) v.AddRange(new[] { c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f });
+            Bytes.Write(Path.Combine(folder, $"dark-{name}.bin"), v);
+        }
+        string V(Vector3 v) => System.FormattableString.Invariant($"[{v.x},{v.y},{v.z}]");
+        File.WriteAllText(Path.Combine(folder, "dark.json"), $"{{\"low\":{V(box.low)},\"size\":{V(box.size)},\"cells\":[{box.across},{box.up},{box.deep}],\"torch\":{V(things.OnSlab(0f, 0f))}}}");
+        System.Console.WriteLine($"the cave's dark laid in {clock.Elapsed.TotalSeconds:0.0} s, {box.Count} cells");
     }
 
     public string Counts() => $"{{\"sheet\":{water.sheet.tris.Count},\"stream\":{water.stream.tris.Count},\"mist\":{water.mist.tris.Count},\"things\":{things.shape.tris.Count}}}";

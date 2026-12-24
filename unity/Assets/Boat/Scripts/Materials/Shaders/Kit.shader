@@ -101,6 +101,7 @@ Shader "Boat/Kit"
             #pragma vertex KitForwardVertex
             #pragma fragment KitPassFragment
             #define AIR_LOOKS
+            #pragma multi_compile _ DARK_PLACES
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
@@ -140,8 +141,23 @@ Shader "Boat/Kit"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "KitBent.hlsl"
-            KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
+            #define KIT_DARK_CORNERS
             #include "KitPatches.hlsl"
+            #ifdef DARK_PLACES
+            struct KitDarkCorner { DARK_CORNER };
+
+            KitDarkVaryings KitForwardVertex(Attributes input, KitDarkCorner corner)
+            {
+                KitDarkVaryings o;
+                o.lit = LitPassVertex(input);
+                UNITY_SETUP_INSTANCE_ID(input);
+                o.lit.positionCS = BentClip(TransformObjectToWorld(input.positionOS.xyz));
+                DarkLaid(corner.darkFirst, corner.darkSecond, corner.darkWay, corner.darkThrown, _MainLightColor.rgb, o.darkLight, o.darkFrom);
+                return o;
+            }
+            #else
+            KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
+            #endif
             ENDHLSL
         }
 

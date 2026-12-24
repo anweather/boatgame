@@ -153,6 +153,9 @@ City/Game/DeckSway.cs
 City/Game/FarLampsLaid.cs
 City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
+City/Game/Hollow/HollowLaying.cs
+City/Game/Hollow/HollowRock.cs
+City/Game/Hollow/LakeSeen.cs
 City/Game/HomeCast.cs
 City/Game/HomePosts.cs
 City/Game/HomeStormGrips.cs
@@ -164,6 +167,10 @@ City/Game/NearDays.cs
 City/Game/NearTold.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
+City/Game/Peak/RopeGround.cs
+City/Game/Peak/RopeLines.cs
+City/Game/Peak/RopeShapes.cs
+City/Game/Peak/RopeSpeaks.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
@@ -183,6 +190,7 @@ City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
+City/Scene/TownCorner.cs
 City/Scene/TownHours.cs
 City/Scene/TownLeaves.cs
 City/Scene/TownNear.cs
@@ -216,10 +224,16 @@ Games/DrumEcho.cs
 Games/GameBoard.cs
 Games/GameRound.cs
 Games/Goofspiel.cs
+Games/HeldRope.cs
 Games/HideAndSeek.cs
 Games/Konane.cs
 Games/Morris.cs
 Games/MuTorere.cs
+Games/RidgeGust.cs
+Games/RopeFelt.cs
+Games/RopeKeeping.cs
+Games/RopeRound.cs
+Games/RopeRoundStages.cs
 Games/SandcastleContest.cs
 Games/TugOfWar.cs
 Goals/Archetypes.cs
@@ -806,6 +820,7 @@ Kit/FlamePaint.cs
 Kit/GabledThatch.cs
 Kit/GrainPaint.cs
 Kit/GrownPaint.cs
+Kit/HollowLook.cs
 Kit/HomeGrain.cs
 Kit/HullPaint.cs
 Kit/IslandBarkPictures.cs
@@ -940,6 +955,7 @@ LandPlan/ForestLaying.cs
 LandPlan/ForestTrees.cs
 LandPlan/FreshScar.cs
 LandPlan/Gorge/BridgeCrew.cs
+LandPlan/Gorge/GorgeDark.cs
 LandPlan/Gorge/GorgeGrowth.cs
 LandPlan/Gorge/GorgeHanded.cs
 LandPlan/Gorge/GorgeHeard.cs
@@ -966,6 +982,15 @@ LandPlan/HillPathFound.cs
 LandPlan/HiddenBoxes.cs
 LandPlan/HillPathSearch.cs
 LandPlan/HillsSeen.cs
+LandPlan/Hollow/ChairCrowd.cs
+LandPlan/Hollow/ChairHands.cs
+LandPlan/Hollow/ChairNeighbour.cs
+LandPlan/Hollow/HollowChair.cs
+LandPlan/Hollow/HollowPlan.cs
+LandPlan/Hollow/HollowSites.cs
+LandPlan/Hollow/HollowSkin.cs
+LandPlan/Hollow/HollowSolid.cs
+LandPlan/Hollow/HollowSun.cs
 LandPlan/HomeCave.cs
 LandPlan/HomeFallShape.cs
 LandPlan/HomeGardens.cs
@@ -1404,6 +1429,11 @@ Sound/BeastRecipes.cs
 Sound/BeastTakes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
+Sound/CaveAir.cs
+Sound/CaveAnswer.cs
+Sound/CaveEcho.cs
+Sound/CaveRecipes.cs
+Sound/CaveWays.cs
 Sound/CliffRecipes.cs
 Sound/DeedRecipes.cs
 Sound/EarLevels.cs
@@ -1498,10 +1528,13 @@ World/ClimbLine.cs
 World/CommandLine.cs
 World/CutLeaves.cs
 World/CutPieces.cs
+World/DarkBox.cs
+World/DarkRoom.cs
 World/EdgeSmoothing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
 World/EveningLight.cs
+World/EyeOpens.cs
 World/FacesNear.cs
 World/Finds.cs
 World/FireHeat.cs
@@ -1514,6 +1547,7 @@ World/FreakWaves.cs
 World/GameDay.cs
 World/GrassByStones.cs
 World/GreatBacks.cs
+World/HandLamps.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs
@@ -1537,6 +1571,9 @@ World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
+World/LaidCorner.cs
+World/LaidLight.cs
+World/LaidSum.cs
 World/LaneFaces.cs
 World/LeafLight.cs
 World/LeafSheetsHeld.cs
@@ -1550,6 +1587,7 @@ World/OverTheEdge.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
+World/RayTree.cs
 World/RuinKept.cs
 World/ScarHeard.cs
 World/SeatStone.cs
@@ -1564,6 +1602,7 @@ World/SolidFolk.cs
 World/SongKept.cs
 World/Sounds.cs
 World/StandIns.cs
+World/SunBeam.cs
 World/SungHere.cs
 World/ThinShade.cs
 World/Throwing.cs

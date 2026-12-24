@@ -73,6 +73,7 @@ Shader "Boat/Crowd Person"
             #pragma vertex CrowdForwardVertex
             #pragma fragment CrowdForwardFragment
             #define AIR_LOOKS
+            #pragma multi_compile_fragment _ DARK_PLACES
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
             #pragma shader_feature_local_fragment _ALPHATEST_ON
@@ -97,10 +98,14 @@ Shader "Boat/Crowd Person"
             #pragma dynamic_branch _ FOG_EXP FOG_EXP2
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer
+            #ifdef DARK_PLACES
+            #include "../../../World/Shaders/LeafShadow.hlsl"
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "CrowdPerson.hlsl"
             #include "../../../Air/Shaders/AiredLit.hlsl"
+            #include "../../../Air/Shaders/DarkPlaces.hlsl"
 
             Varyings CrowdForwardVertex(CrowdAttributes p)
             {
@@ -133,8 +138,18 @@ Shader "Boat/Crowd Person"
 
                 InitializeBakedGIData(input, inputData);
 
+                #ifdef DARK_PLACES
+                DarkHere dark = DarkAt(inputData.positionWS, inputData.normalWS, _MainLightColor.rgb, 0.0);
+                surfaceData.occlusion *= dark.sky;
+                surfaceData.emission += surfaceData.albedo * dark.lamps;
+                darkSunKept = dark.sun;
+                #endif
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                #ifdef DARK_PLACES
+                color.rgb = AirWritten() ? DarkAired(color.rgb, Aired(color.rgb, inputData.positionWS), inputData.positionWS, dark.sky) : MixFog(color.rgb, inputData.fogCoord);
+                #else
                 color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+                #endif
                 color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
                 outColor = color;

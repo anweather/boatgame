@@ -204,6 +204,13 @@ def ended(y, rises, dies):
     return y
 
 
+def spans(plan, raw, rng):
+    out = []
+    for y in pieces(plan, raw):
+        out.append(ended(y, plan.get('rises', 0.05), plan.get('dies', 0.3)))
+    return out
+
+
 def syllables(x):
     e = ndimage.gaussian_filter1d(db(envelope(x)), 3)
     loud = np.percentile(e, 80)
@@ -255,7 +262,7 @@ def murmurs(plan, raw, rng):
 
 
 MADE = {'loop': loop, 'moths': moths, 'clock': clock}
-TAKEN = {'strokes': strokes, 'murmurs': murmurs}
+TAKEN = {'spans': spans, 'strokes': strokes, 'murmurs': murmurs}
 
 
 def mp3(path, x, kbps):
@@ -301,6 +308,8 @@ def fetch(spec, raw):
         name, r = kv
         to = os.path.join(raw, name)
         if os.path.exists(to):
+            return
+        if 'own' in r:
             return
         if 'git' in r:
             with open(to, 'wb') as f:

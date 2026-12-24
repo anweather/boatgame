@@ -80,6 +80,7 @@ Shader "Boat/Broken Cliff"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
+            #pragma multi_compile _ DARK_PLACES
             #pragma target 4.5
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -88,12 +89,17 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #include "../../World/Shaders/GroundShade.hlsl"
+            #define DARK_HAND_SHADOW FireLightShadow
+            #include "../../Air/Shaders/DarkPlaces.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 half4 look : COLOR;
                 float4 way : TEXCOORD0;
+                #ifdef DARK_PLACES
+                DARK_CORNER
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -109,6 +115,10 @@ Shader "Boat/Broken Cliff"
                 nointerpolation half plain : TEXCOORD6;
                 half2 damp : TEXCOORD5;
                 half3 shares : TEXCOORD7;
+                #endif
+                #ifdef DARK_PLACES
+                half4 darkLight : TEXCOORD8;
+                half4 darkFrom : TEXCOORD9;
                 #endif
             };
 
@@ -128,6 +138,9 @@ Shader "Boat/Broken Cliff"
                 o.shares = half3(soil ? input.look.g : 0.0, input.look.b > 0.3 && input.look.b < 0.7 ? 1.0 : 0.0, input.look.b > 0.7 ? 1.0 : 0.0);
                 o.plain = input.way.w < 0.5 ? 1.0 : 0.0;
                 #endif
+                #ifdef DARK_PLACES
+                DarkLaid(input.darkFirst, input.darkSecond, input.darkWay, input.darkThrown, _MainLightColor.rgb, o.darkLight, o.darkFrom);
+                #endif
                 return o;
             }
 
@@ -145,6 +158,9 @@ Shader "Boat/Broken Cliff"
                 float bed = input.kind.b;
                 float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
+                #ifdef DARK_PLACES
+                RockGrows = input.darkFrom.w < -0.5 ? 1.0 : smoothstep(0.12, 0.4, input.darkLight.a);
+                #endif
                 #ifdef _ROCK_COLUMNS
                 BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
                 #elif defined(_ROCK_GORGE)
@@ -166,6 +182,11 @@ Shader "Boat/Broken Cliff"
                 #else
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
                 #endif
+                #ifdef DARK_PLACES
+                DarkHere dark = DarkOf(input.darkLight, input.darkFrom, p, n, bent, light.color, 0.0);
+                sunHere *= dark.sun;
+                open = lerp(min(open, dark.sky), open, smoothstep(0.5, 0.95, dark.sky));
+                #endif
                 float facing = (saturate(dot(bent, light.direction)) + LowSunGrazing(bent, light.direction)) * saturate(dot(n, light.direction) * 6.0 + 0.3);
                 float under = saturate(0.3 - n.y * 0.7) * saturate(light.direction.y) * lerp(0.4, 1.0, lies);
                 half3 fromBelow = light.color * (FromBelow * under * CloudShadow(p.xz));
@@ -174,6 +195,9 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_PEAK
                 rock.colour *= beds;
                 [branch] if (CanopiesHere()) lit += CanopyLamps(p, bent, 0.0);
+                #endif
+                #ifdef DARK_PLACES
+                lit += dark.lamps + HandLampsOn(p, bent, GetNormalizedScreenSpaceUV(input.positionCS)) - fromBelow * (1.0 - dark.sun);
                 #endif
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);
@@ -191,7 +215,11 @@ Shader "Boat/Broken Cliff"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
+                #ifdef DARK_PLACES
+                return half4(DarkAired(colour, Aired(colour, p), p, dark.sky), 1.0);
+                #else
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
+                #endif
             }
             ENDHLSL
         }

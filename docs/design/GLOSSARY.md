@@ -446,6 +446,11 @@ and the sailing word follows once in brackets.
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
 
+**The chair in the Light**, **the day's line**, **the last seat**
+: The one thing to do that belongs to the city in the cave (brief 350, `HollowChair`, tried on its page): an old one is walked to where the
+  sun's spot, **the Light**, will be, their chair carried in two hands and set down there, and again when it has gone on. The **day's line** is the brass line in the market's
+  floor along the spot's way, a stud for every two minutes; it goes up the **last seat**, a hollowed white stone at its end, where there is room for one.
+
 **Hollow cottage**
 : Since furniture-brief.md part 4 a lived-in cottage of the fishing quarter and the villages is drawn open
   (`ThingPieces`, `KitOpening.Opened`): its doorway an open hole with a step, its windows open with a cross of tarred

@@ -185,6 +185,17 @@ node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through 
 `page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
 where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
 
+## Hold the rope
+
+One thing to do in the city above the clouds, by the game's own rule (`Games/RopeRound.cs`): `docs/design/studies/hold-the-rope/`.
+
+```sh
+node tools/walk-page/rope.mjs play <folder> "until Offers 12; both; tend Slips 120; back; wait 2; shot held"   # played by words, the page's time held still; --film, --friend
+node tools/walk-page/rope.mjs serve 9301 <folder>       # for a stranger: one order at a time by curl, a picture and what was heard after each
+node --test tools/walk-page/rope.test.mjs               # held, let go, two on the rope, a friend out on the beam
+node tools/walk-page/alone.mjs peak-hanging <out> <new folder> --starts rope --push pages/hold-the-rope "what changed"
+```
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.

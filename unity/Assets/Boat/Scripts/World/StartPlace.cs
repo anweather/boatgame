@@ -5,7 +5,7 @@ public static class StartPlace
 {
     public const string Caps = "-cap-town", CapTownFlag = "-cap-town-start", Town = "-town", TownFlag = "-town-start";
 
-    public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag);
+    public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag) || CommandLine.Has(DarkPlaces.HollowFlag);
 
     public static bool AnotherIsle => CommandLine.Has(Caps) || CommandLine.Has(Town);
 

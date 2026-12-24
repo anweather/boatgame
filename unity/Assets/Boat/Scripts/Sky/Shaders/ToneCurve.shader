@@ -12,6 +12,7 @@ Shader "Hidden/Boat/Tone Curve"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ NIGHT_EYE
+            #pragma multi_compile_fragment _ DARK_PLACES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -30,6 +31,9 @@ Shader "Hidden/Boat/Tone Curve"
                 float bright = dot(c, float3(0.06, 0.62, 0.32));
                 return lerp(c, bright * AsRodsSee, _NightEye.x * (1.0 - smoothstep(_NightEye.y, _NightEye.z, bright)));
             }
+            #endif
+            #ifdef DARK_PLACES
+            float _EyeOpens;
             #endif
             static const float LandTill = 2500.0, LandGone = 7000.0, WaterLine = 0.3;
             static const float Richer = 1.4, OverheadEased = 0.7, OverheadFrom = 0.05, OverheadWhole = 0.34;
@@ -66,6 +70,9 @@ Shader "Hidden/Boat/Tone Curve"
                 }
                 #if defined(NIGHT_EYE)
                 c = WithoutColour(c);
+                #endif
+                #ifdef DARK_PLACES
+                c *= _EyeOpens;
                 #endif
                 float m = max(c.r, max(c.g, c.b));
                 float k = _ToneKnee;

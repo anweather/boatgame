@@ -45,7 +45,17 @@ public sealed partial class PeakPieces
         Put(BarrelPiece, PeakHanging.BarrelAt, Barrel);
         Put("the barrel's trough", new Vector3(161.4f, 4.95f, 90f), _ => Trough());
         foreach (var c in PeakHanging.Runnels) Put("a gutter", c.line[0], _ => Gutter(c));
-        foreach (var (a, b, drop) in PeakHanging.Nets) Put("net poles", a, _ => Poles(a, b, drop));
+        foreach (var (a, b, drop) in PeakHanging.Nets)
+        {
+            bool strung = a.x is > 69f and < 95.4f && a.z < 70f;
+            Put(strung ? "nets on a line" : "net poles", a, _ =>
+            {
+                if (strung) Strung(a, b, drop);
+                else Poles(a, b, drop);
+            });
+        }
+        Put("the beam", PeakHanging.RopeEdge, _ => Beam());
+        foreach (var at in PeakHanging.RopeTubs) Put("a tub under the gutter", at, _ => Tub(at, 0.24f));
         Put("the Lip", new Vector3(29f, 20f, 111.2f), _ => Lip());
         TheMarket(Put);
         foreach (var (h, i) in PeakHanging.Buildings.Select((h, i) => (h, i))) Beside(h, i, Put);

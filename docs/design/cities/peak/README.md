@@ -51,6 +51,8 @@ Nothing floats. Each floor shows what carries it, and one can follow the load wi
 **Stand over a storm.** From the Lip, a platform twelve metres out over nothing, one looks at evening down on the top of the weather; at night the lightning is under
 one's feet and the thunder comes late, from below. Then go and tell the harbour what is coming.
 
+**Hold the rope.** At the head of the plank street a gutter has slipped, and somebody ties a rope round herself and gives you its end (`docs/design/studies/hold-the-rope/`).
+
 ## The way in
 
 The lift is honest: a barrel filled with cloud water at the top goes down and lifts the basket up; at the foot the barrel is emptied. One stands in the basket an hour
