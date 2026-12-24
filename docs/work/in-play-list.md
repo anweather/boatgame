@@ -1,4 +1,4 @@
-# Everything new, in one round: what to look at (branch stack/1223-both)
+# Everything new, in one round: what to look at (branch feature/everything-new-on)
 
 One builder with Unity, about two hours. Nothing here has been seen in Unity by the people who made it, unless it says so.
 The parts that are on and off are said in one line of the log at the start: `NEW PARTS on: ...; off: ...`.
@@ -8,14 +8,14 @@ The parts that are on and off are said in one line of the log at the start: `NEW
 ```sh
 node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore", "Whales", "Dinosaurs" (`Beast.mat`) and "Legends"
 node tools/make/build.mjs
-Boat.exe -all-new -aboard -start-hour 9
+Boat.exe -aboard -start-hour 9         # everything new is on by itself (D66)
 ```
 
-- Leave a part out: `-all-new -not beach`, several: `-not beach talk`. One part alone: its own switch, as before.
+- Leave a part out: `-not beach`, several: `-not beach talk`. One part alone: `-nothing-new -beach`. `-all-new` below may still be typed and changes nothing in a build; the Editor needs it.
 - **The looks of the sky and the sea need no switch** (D65). To see one against the old: `-not cloud-gold`; all of them: `-not all-looks`.
-- A player's build has the sky's shaders for all of those looks and for none: one left out by `-not` is drawn by all of them at nought, and `-cirrus-combed` is in no build. The log's line
-  `LOOKS drawn by SKY_ALL` or `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
-- With nothing switched on everything is DRAWN as develop draws it but for those looks, and the story's rules are always on ("The story's rules", below): other weather, other
+- A player's build draws every mix of the looks (`-not` one of them, a look by itself, the slow sun alone); the log's line `LOOKS drawn by SKY_MIXED` or
+  `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
+- With `-nothing-new` everything is DRAWN as develop draws it but for those looks, and the story's rules are always on ("The story's rules", below): other weather, other
   sizes of islands, empty sea round the Evening Door. Anything else that differs then is a fault of the joining: say so first.
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
@@ -24,12 +24,16 @@ Boat.exe -all-new -aboard -start-hour 9
 
 Nobody has seen these in Unity; the rest of the round comes after them.
 
-1. A player's build, not the Editor: the console's line `looks: none or all`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-all-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
-2. With no switch: the frame's time at noon and at sunset beside develop's. It should be no dearer.
+1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-nothing-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
+2. With `-nothing-new`: the frame's time at noon and at sunset beside develop's. It should be no dearer.
 3. A low sun: the rays between the clouds, as the sun goes down through 20 to 6 degrees and as one turns. They are a pass of their own now.
 4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
 5. A keel paid for on the Debug page at the city the log names, with `-trade` on; the friend sees it; save, load.
 6. The white grid's hamlet (world 8) and the cliff's farmstead (world 4): new places since the islands grew.
+7. **Which game starts (D66), four starts of a build, each read in the log's first line of `NEW PARTS`:** nothing typed (all on, `off: none`); `-not people` (all but one); `-nothing-new` (`NEW PARTS none`);
+   then **New game** from the menu in each: the same line again.
+8. Two builds, one with nothing typed and one with `-nothing-new`: the joiner is told what differs; "Start again like your friend's" on it, both ways round, and they stand in one world.
+9. A save of 0.0.13 loaded with nothing typed: it is what every friend will do.
 
 ## The round, in the order a crew would sail it
 
@@ -84,6 +88,9 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 | The Evening Door's bay, any hour | Debug page, "Everybody aboard, off the new home"; lie still, raise a hand to somebody on deck | the fire first, down her side, along to the beach, the old one on a back; she sits down in the sand | `-everybody-aboard`, `-evening-door-rock` |
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
 | The top of the Evening Door, a fresh wind, noon and 17:30 | climb from the shore to the top, looking out all the way | the sea comes in as broken, crossed crests between 9 and 20 m up with no jump; no stripes from the top; gusts lie dark | on by itself (`-sea-blue`) |
+| Off home the day before a front, 10:00, 17:00 and sunset, then a fair day | look round, straight up, from a hill; turn slowly | thin combed cloud in loose bands, thicker hour by hour; no blurred streaks running to one point, no shimmer in the far threads as one turns; on the fair day none | on by itself (`-cirrus-combed`) |
+| Off home, a fresh wind (8 m/s or more), any hour | watch the sky for two minutes, then the water | no straight pale line over the sky; small wavering ones low over the water, enough to read the wind by | always on (`WindLines`) |
+| Off home, noon under a closed grey sky, then as it opens | look at the open water, then at the sand by the beach | slate, darker than the sky at the line, dull green over sand; the blue comes back evenly as the sky opens, with no jump | on by itself (`-sea-blue`) |
 | A great storm coming in, any hour of the day | watch it from 30 to 12 km, from the ship and from a hill | cloud all the way, its ice a sheet over it; no moment at which it changes, and no hitch (with `-storms-afar` it goes over between 22 and 15 km) | on by itself (`-cloud-fluff`); the shapes far off only with `-storms-afar`, until they are made anew |
 | Home's reef, 90 m out, noon | swim under a plate and look up; put your face to a boulder; then look from the raft | dim warm green under the plates, knobs and folds in the skin, no shimmer in them as one moves; from the raft as before | on by itself (`-under-clear`) |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |

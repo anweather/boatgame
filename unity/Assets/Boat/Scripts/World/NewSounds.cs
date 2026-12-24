@@ -1,4 +1,4 @@
-// The switches to the second sounds, -sound-2 (E1335, E1338), to the sounds made from real recordings, -sound-3 (T181), to the old song and the great storm heard, -song (#1628), and to the sounds of a town laid in the world, -town-sound, all off by default: read by the sound's recipes and by the sky's thunder alike.
+// The switches to the second sounds, -sound-2 (E1335, E1338), to the sounds made from real recordings, -sound-3 (T181), to the old song and the great storm heard, -song (#1628), and to the sounds of a town laid in the world, -town-sound; the first two off by default, the last two among the new parts everybody has (D66): read by the sound's recipes and by the sky's thunder alike.
 public static class NewSounds
 {
     public const string Flag = "-sound-2";

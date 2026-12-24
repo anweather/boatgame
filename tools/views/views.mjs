@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { onExit } from '../lib/steps.mjs';
-import { clearEditorSaves, here, root, runGame, stopGames } from '../lib/machine.mjs';
+import { clearEditorSaves, here, root, runGame, stopGames, oldGame, playing } from '../lib/machine.mjs';
 import { release as unlock, take as lock } from '../lib/lock.mjs';
 import { waitForEditors } from '../lib/beside.mjs';
 import { views as parseViews } from '../lib/views.mjs';
@@ -83,7 +83,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
   } else {
     if (!existsSync(here.game)) throw new Error('no build: node tools/make/build.mjs first');
     await waitForEditors();
-    const code = await runGame(['-screen-width', String(size[0]), '-screen-height', String(size[1]), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), ...cloudsMeant(), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
+    const code = await runGame(playing(oldGame, ['-screen-width', String(size[0]), '-screen-height', String(size[1]), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), ...cloudsMeant(), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game]), { timeoutSeconds: timeoutMinutes * 60 });
     stopGames();
     if (code !== 0) console.log(`the game ended with ${code}`);
   }

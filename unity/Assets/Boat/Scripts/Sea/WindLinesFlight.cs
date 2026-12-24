@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class WindLinesFlight
 {
     public const int Points = 18;
+    public const float LongestSeen = 9f, LongSeenWhole = 5f, HighestSeen = 5f, LowSeenWhole = 1.5f, Wavers = 0.14f, WaversPace = 5.5f;
 
     public sealed class Line
     {
@@ -113,6 +114,8 @@ public sealed class WindLinesFlight
             at += (-along * Mathf.Sin(turn) + Vector3.up * (1f - Mathf.Cos(turn))) * l.loopSize + across * (l.side * l.loopSize * 0.6f * Mathf.Sin(turn * 0.5f));
         }
 
+        if (wind.sqrMagnitude > 0.01f) at += Vector3.Cross(Vector3.up, wind.normalized) * (Wavers * Mathf.Sin(l.age * WaversPace + l.side * 2f + l.above * 3f));
+
         l.sinceLaid += dt;
         float every = tailStretched / (Points - 1);
         if (l.laid == 0 || l.sinceLaid >= every)
@@ -124,7 +127,14 @@ public sealed class WindLinesFlight
         l.trail[0] = at;
 
         return Mathf.Clamp01(l.age / 0.4f) * Mathf.Clamp01((l.life - l.age) / 0.6f) * Mathf.Clamp01(1.6f - (l.head - eye).magnitude / reach)
-            * Mathf.Clamp01(((l.head - eye).magnitude - 2.5f) / 4f);
+            * Mathf.Clamp01(((l.head - eye).magnitude - 2.5f) / 4f) * SmallAndLow(l, eye);
+    }
+
+    public static float SmallAndLow(Line l, Vector3 eye)
+    {
+        float across = Vector3.Angle(l.trail[0] - eye, l.trail[l.laid - 1] - eye), up = -90f;
+        for (int i = 0; i < l.laid; i++) up = Mathf.Max(up, 90f - Vector3.Angle(Vector3.up, l.trail[i] - eye));
+        return Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(LongSeenWhole, LongestSeen, across)) * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(LowSeenWhole, HighestSeen, up));
     }
 
     void Launch(Line l, Vector3 eye, Vector3 wind, float speed, float reach)

@@ -1403,8 +1403,7 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
-    float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
-    float3 lit = CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5;
+    float3 lit = CirrusSunlight(d, sun) + _AmbientTop * 0.5;
     [branch] if (_CirrusCombed > 0.0) lit = CombedLight(d, sun);
     [branch] if (_Afterglow.x > 0.0) lit = lerp(lit, GlowOnHigh(d, sun, CirrusHeight), _Afterglow.x);
     return lerp(sky, lit, cover);

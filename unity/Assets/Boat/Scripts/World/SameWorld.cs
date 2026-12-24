@@ -87,7 +87,7 @@ public static class SameWorld
         "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
     };
 
-    public static readonly string[] Shorthand = { "all-new", "not" };
+    public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
 
     public static readonly string[] ToolOwners = { "measure", "net" };
 
@@ -132,7 +132,14 @@ public static class SameWorld
 
     static string StartedBy(string text) => Text(Read(AllNew.Given(Words(text)), Starts));
 
-    public static string HowToStart(string started)
+    public static string HowToType(string started)
+    {
+        string how = InShort(started);
+        if (how.Length == 0) return AllNew.Nothing;
+        return Array.IndexOf(Words(how), AllNew.Flag) == 0 ? how.Substring(AllNew.Flag.Length).TrimStart() : AllNew.Nothing + " " + how;
+    }
+
+    public static string InShort(string started)
     {
         string plain = StartedBy(started);
         if (plain.Length == 0) return "";
@@ -183,8 +190,8 @@ public static class SameWorld
     {
         string differs = Differs(hosts, mine);
         if (differs == null) return null;
-        string how = HowToStart(hosts);
-        string said = differs + " To join, choose \"" + StartAgain + "\" below" + (how.Length > 0 ? ", or start Boat yourself with " + how : ", or start Boat yourself with nothing after its name") + ".";
+        string how = InShort(hosts), typed = HowToType(hosts);
+        string said = differs + " To join, choose \"" + StartAgain + "\" below" + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + ".";
         string whole = said + Joins + (how.Length > 0 ? how : Nothing);
         return whole.Length <= MostSaid ? whole : differs;
     }
@@ -201,13 +208,14 @@ public static class SameWorld
     public static List<string> StartedLike(string[] given, string hosts, string joining, bool byAddress)
     {
         var valued = new HashSet<string>(Same.Where(s => s.takesValue).Select(s => s.flag)) { "-join-code", "-join-address" };
-        var goes = new HashSet<string>(Same.Select(s => s.flag)) { AllNew.Flag, MadeIslands, "-join-code", "-join-address", "-host-local", "-host-online", "-new-game", "-started-new" };
+        var goes = new HashSet<string>(Same.Select(s => s.flag)) { AllNew.Flag, AllNew.Nothing, MadeIslands, "-join-code", "-join-address", "-host-local", "-host-online", "-new-game", "-started-new" };
         var args = new List<string>();
         for (int i = 1; i < given.Length; i++)
         {
             if (!goes.Contains(given[i])) args.Add(given[i]);
             else if (valued.Contains(given[i]) && i + 1 < given.Length && !given[i + 1].StartsWith("-")) i++;
         }
+        args.Add(AllNew.Nothing);
         args.AddRange(Words(StartedBy(hosts)));
         if (Plain(joining)) args.AddRange(new[] { byAddress ? "-join-address" : "-join-code", joining });
         return args;

@@ -2,7 +2,7 @@
 // The first charm cast by the hands while standing aboard (T153): for each boat (the raft, the ship laid at her pier) and each charm, the build started afresh (-aboard -cast-aboard, Measure/CastAboard), the charm put in the right hand, gathered by the left and cast at the sea 60 m off, twice; every frame from 1 s before the charm is taken (3 s before the gather) to 3 s after each cast with its phases, our dearest costs, the collections and the bytes made. Prints a line a round and writes <folder>/<boat>-<kind>.csv and .txt. Takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { here, runGame } from '../../lib/machine.mjs';
+import { here, runGame, oldGame, playing } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 import { waitForEditors } from '../../lib/beside.mjs';
 
@@ -26,7 +26,7 @@ for (const boat of boats)
     const said = out.replace(/\.csv$/, '.txt');
     rmSync(out, { force: true });
     rmSync(said, { force: true });
-    const code = await runGame(['-screen-width', w, '-screen-height', h, '-screen-fullscreen', '0', '-aboard', '-cast-aboard', boat, kind, out, '-logFile', path.join(folder, `${boat}-${kind}.log`)], { timeoutSeconds: 300 });
+    const code = await runGame(playing(oldGame, ['-screen-width', w, '-screen-height', h, '-screen-fullscreen', '0', '-aboard', '-cast-aboard', boat, kind, out, '-logFile', path.join(folder, `${boat}-${kind}.log`)]), { timeoutSeconds: 300 });
     if (!existsSync(said)) { console.log(`${boat} ${kind}: nothing written (the game ended ${code}; see its log)`); failed++; continue; }
     for (const l of readFileSync(said, 'utf8').split(/\r?\n/).filter(Boolean)) console.log(l);
   }

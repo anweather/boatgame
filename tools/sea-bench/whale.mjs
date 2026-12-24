@@ -66,7 +66,7 @@ export function drawMoments(view, times, folder, fine, tag) {
       for (const w of whales) seq.step('whale.vert.spv', 'whale', reflects.whaleSeen, { globals: { ...g, ...w.globals }, outputs: [into], depth: deep, draw: { mesh: 'whale', count: sea.globals._Benchwhale[0] }, images: lit });
       if (raft) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: 0 }, outputs: [into], depth: deep, draw: { mesh: `raft${n}`, count: raft } });
     }
-    const drawn = seaProgram(t, spv, seaKeywordOf(g));
+    const drawn = seaProgram(t, spv, seaKeywordOf(g), false, false, true);
     seq.step(drawn.vert, drawn.name, drawn.reflect, {
       globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
       images: { ...lit, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `solid${n}`, _CameraDepthTexture: `solidDeep${n}` },

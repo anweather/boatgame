@@ -847,7 +847,7 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
-### The shallows and the wash's lace (`-beach`, off by default)
+### The shallows and the wash's lace (`-beach`, on since D66)
 
 `Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
 `ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
@@ -1157,7 +1157,7 @@ under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
   when the hulls change or every `Wake.BladesLookedEvery` (10 s).
 - `ProjectSettings/TimeManager.asset`: Unity runs at most 0.1 s of physics after a slow frame (was 0.333, up to 26
   steps at 80 a second), so one stall no longer makes the next frame several times as long.
-- The wind lines' points are set by array (`LineRenderer.SetPositions`).
+- The wind lines' points are set by array (`LineRenderer.SetPositions`). A line is drawn only while it is short to the eye and low over the water (`WindLinesFlight.SmallAndLow`): one that passed by the eye was a straight pale stroke over a third of the sky.
 - **Every hull's sea asked once a step (T85):** the first `Hull.FixedUpdate` of a physics step schedules every working
   hull's corners (`SeaSampler.Schedule`) and gunwale breaking (`Sea.BreakingAhead`) on the worker threads, each hull with
   its own `SeaAhead` (its packed waves, places and answers), and waits on them all once; each hull's `HullWater.Step` then

@@ -73,7 +73,7 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
-**The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
+**The old song and the great storm, `-song` (#1628, #1648; on since D66, the user's ear decides):** the tune is data
 (`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
 drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five
 cities' instruments), in a place by `Echoes`; the clips are `SongRecipes.All`, asked for by name through
@@ -82,7 +82,7 @@ not wired to anything yet. `node tools/sound/sound.mjs song` makes the pieces to
 table; `core/Tests.Sound/SongTests`, `StormHeardTests`. What each is, costs and lacks:
 `../../../../../docs/research/sound/song-and-storm/README.md`.
 
-**A town's own sounds, -town-sound (off by default; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
+**A town's own sounds, -town-sound (on since D66; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
 is heard, at most twelve, from the town's plain file and clips (`Assets/Resources/TownSound/`, public-domain recordings, credits
 in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its rooms and caps (`TownHeard.Here`,
 `CapTownInWorld`). `TownHearing` is plain and has a twin in the browser (`tools/walk-page/page/sound.js`): change both, then

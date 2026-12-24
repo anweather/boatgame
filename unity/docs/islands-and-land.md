@@ -696,7 +696,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   dark sand, a few white and a few dark grains, gone by about 6 m away (`SandGrain`). Pictures:
   `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
-- **The beach's own look (`-beach`, off by default).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
+- **The beach's own look (`-beach`, on since D66).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
   `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed; no texture read of its own.
   Dry sand dimpled and wind-rippled; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
   left (`BeachMarks`, in place of the wash lines); a line of weed, sticks, shells and husks at `LandLook`'s high water and an older one 0.42 m
@@ -1162,7 +1162,7 @@ six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-v
 How a game begins (the start, the starting wind, the gust, the skip points,
 washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
-## Ordinary islands planted (#202, `-island-plants`, off by default)
+## Ordinary islands planted (#202, `-island-plants`, on since D66)
 
 All twenty-two kinds of the island maker's islands get plants, ground, a footpath and a sound of their own in place of home's
 shore plants on painted ground: ten ordinary ones (green downs, thorn scrub, bird mountain, pine fells, palm isle, cloud jungle,
@@ -1228,7 +1228,7 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
 - **Still painted ground:** faces steeper than 2.3, the clearing kept round a landing, the ground kept for a settlement that is not yet built, and the cities'
   islands.
 
-## The starting cay made (`-cay-made`, off by default)
+## The starting cay made (`-cay-made`, on since D66)
 
 - `CayPlan` (`LandPlan/`) is its shape, palms and places in the cay's own frame, `side` and `ahead`, ahead being the way the
   starting wind blows, to the smoke. `IslandPlan.MakeWreck(seed, home, made)` gives the plan its `cay`; `IslandOptions.cayMade`
@@ -1242,7 +1242,7 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
   the player lying down (`ILandCrew.WakeLying`): any step gets up, as from any rest.
 - Tests: `core/Tests.Integration.Islands/CayMadeTests.cs`. Pictures: `tools/sea-bench/cay-views.mjs`; the study: `docs/design/studies/the-cay/`.
 
-## Home planted (#202, `-home-planted`, off by default)
+## Home planted (#202, `-home-planted`, on since D66)
 
 The grown home's forest, inland plants and most of the palms on its hills are replaced by six places planted by the ordinary islands'
 code (`IslandPlanting`, `IslandPlantStand`). Every copy of the game in a crew must start alike: the trunks are solid.

@@ -58,3 +58,4 @@
 | D63 | [The islands are a real mix of sizes: broad and vast islands, big city islands, archipelagos a minority](adr/0063-a-real-mix-of-island-sizes.md) | Accepted |
 | D64 | [The story ends on the Evening Door, one island fixed from home in every world](adr/0064-the-story-ends-on-the-evening-door.md) | Accepted |
 | D65 | [The new sky and sea are the game's own, with light clouds on weaker machines](adr/0065-the-new-sky-and-sea-are-the-games-own.md) | Accepted |
+| D66 | [Everything new is the game, for everybody](adr/0066-everything-new-is-the-game.md) | Accepted |

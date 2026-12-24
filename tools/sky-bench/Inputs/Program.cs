@@ -105,7 +105,7 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
-        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Slices);
+        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Channels);
         AirTables();
         keptIn = folder;
         keptTextures = textures.Count;
@@ -193,7 +193,7 @@ public static class Program
         PeakCap(seed, at, here, toward);
 
         var seen = here.Seen;
-        Global("_CirrusCover", weather.Everywhere != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
+        Global("_CirrusCover", weather.Everywhere != null && Look("cirrus-combed") <= 0f ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
         Global("_CloudFluff", Look("cloud-fluff"));
         Global("_CloudSea", Look("cloud-sea"));
         Global("_CirrusCombed", Look("cirrus-combed"));
@@ -422,7 +422,7 @@ public static class Program
         Texture("_CloudFoot", 2, n, n, 1, 1, 2, "repeat", "linear", px);
     }
 
-    static void Wisps(string name, byte[] bytes, int wide, int high, int slices)
+    static void Wisps(string name, byte[] bytes, int wide, int high, int channels)
     {
         var level = new float[bytes.Length];
         for (int i = 0; i < bytes.Length; i++) level[i] = bytes[i] / 255f;
@@ -431,19 +431,19 @@ public static class Program
         while (w > 1 || h > 1)
         {
             int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
-            var next = new float[nw * nh * slices];
-            for (int s = 0; s < slices; s++)
+            var next = new float[nw * nh * channels];
+            for (int c = 0; c < channels; c++)
                 for (int y = 0; y < nh; y++)
                     for (int x = 0; x < nw; x++)
                     {
-                        int from = s * w * h, x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
-                        next[(s * nh + y) * nw + x] = (level[from + y0 * w + x0] + level[from + y0 * w + x1] + level[from + y1 * w + x0] + level[from + y1 * w + x1]) / 4f;
+                        int x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
+                        next[(y * nw + x) * channels + c] = (level[(y0 * w + x0) * channels + c] + level[(y0 * w + x1) * channels + c] + level[(y1 * w + x0) * channels + c] + level[(y1 * w + x1) * channels + c]) / 4f;
                     }
             all.AddRange(next);
             (level, w, h) = (next, nw, nh);
             mips++;
         }
-        Texture(name, 4, wide, high, slices, mips, 1, "clamp", "aniso", all.ToArray());
+        Texture(name, 2, wide, high, 1, mips, channels, "repeat", "aniso", all.ToArray());
     }
 
     static void AirTables()

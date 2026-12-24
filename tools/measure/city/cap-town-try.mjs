@@ -2,7 +2,7 @@
 // A scripted player walks the built game's town in the caps (-cap-town, the build's CapTownTried): a try file's lines are done one at a time from the quay (at, go, run, look, gaze, keys, turn, jump, hour, wait, shot, fps, say, in the town's own metres), a line "ways <shot> <shot>..." taken from a route the walk checker laid (core/Experiments/CapWalk, its path.csv, given with --path) as places to go through; what came of each is printed, the pictures beside it. The build must be made first (tools/make/build.mjs); it takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
+import { startGame, stopGames, toolSaves, oldGame, playing } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = 'node tools/measure/city/cap-town-try.mjs <try file> <folder> [--path <path.csv>] [--size 2560x1440] [--minutes 12] [--hour 12] [-- <the game\'s own flags>]';
@@ -50,7 +50,7 @@ rmSync(saves, { recursive: true, force: true });
 mkdirSync(saves, { recursive: true });
 
 await take('cap-town-try.mjs');
-const child = startGame(['-aboard', '-cap-town', '-cap-town-start', '-cap-town-try', file, '-start-hour', hour, '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0', ...own]);
+const child = startGame(playing(oldGame, ['-aboard', '-cap-town', '-cap-town-start', '-cap-town-try', file, '-start-hour', hour, '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0', ...own]));
 const began = Date.now();
 while (Date.now() - began < minutes * 60000 && child.exitCode === null) await new Promise((r) => setTimeout(r, 500));
 if (child.exitCode === null) console.log(`stopped after ${minutes} minutes`);
