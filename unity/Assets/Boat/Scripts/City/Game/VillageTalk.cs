@@ -228,11 +228,9 @@ public sealed class VillageTalk
             hasASail = anyHome ? whole || !raftHome : whole && !raftHome,
             shipAfloat = CityBoats.Ship is { Stowed: false },
             sailsWithNoArrow = CityBoats.Ship is { Stowed: false } && CommandLine.Has("-no-arrow-at-sea"),
-            shipBegun = CrewBook.Here.PiecesPaid > 0,
-            guest = SongInPlay.Instance?.Told is { } song && song.story.HomeOn.Count > 0,
-            foundTheDoor = SongInPlay.Instance?.Told is { story: { SeenTheDoor: true } },
         };
         alive.Tells(t, ref seen);
+        seen = CrewToldAtHome.Also(seen, CrewBook.Here, OwnRafts.Instance != null ? OwnRafts.Instance.Story : null, SongInPlay.Instance != null ? SongInPlay.Instance.Told?.story : null, (int)TalkSettings.Default.Day(GameClock.World, World.HomeCentre));
         return Also != null ? Also(seen) : seen;
     }
 

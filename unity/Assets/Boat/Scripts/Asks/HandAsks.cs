@@ -62,6 +62,7 @@ public sealed class HandAsks
     public bool Take(Ask ask, string player, double now)
     {
         if (ask == null || !all.Contains(ask) || ask.state != AskState.Offered || now > ask.until) return false;
+        (ask.until, ask.offered) = (Math.Max(now, ask.offered) + ask.until - ask.offered, Math.Max(now, ask.offered));
         ask.state = AskState.Taken;
         asks.takers[ask.id] = player ?? "";
         return true;

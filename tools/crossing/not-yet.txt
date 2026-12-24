@@ -127,6 +127,7 @@ City/Game/CapTownAlive.cs
 City/Game/CapWayGround.cs
 City/Game/CarryPlan.cs
 City/Game/CityIndoors.cs
+City/Game/CrewToldAtHome.cs
 City/Game/CrossingSong.cs
 City/Game/DeckSway.cs
 City/Game/DeckWays.cs
