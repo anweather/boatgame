@@ -55,7 +55,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.light = CloudsLight.On;
-            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
+            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, CloudFluff.Strength, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
             pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;

@@ -22,10 +22,20 @@ struct StormHere
     float kept, thick, local, storm;
 };
 
-float BodyBase(AfarStorm s, float2 off, float2 with_)
+float BaseRagAt(float2 with_)
+{
+    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_ / BaseRagsWide, 0.37), 0).r;
+}
+
+float BodyBaseOf(AfarStorm s, float2 off, float rag)
 {
     float middle = 1.0 - smoothstep(0.25, 1.15, length(off) / s.radius);
-    return _CloudBase + BaseHangs * (1.0 - middle) + BaseRags * (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_ / BaseRagsWide, 0.37), 0).r - 0.45);
+    return _CloudBase + BaseHangs * (1.0 - middle) + BaseRags * (rag - 0.45);
+}
+
+float BodyBase(AfarStorm s, float2 off, float2 with_)
+{
+    return BodyBaseOf(s, off, BaseRagAt(with_));
 }
 
 float ShelfAt(AfarStorm s, float2 off, float y, float rolls)

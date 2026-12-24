@@ -8,6 +8,7 @@ import { targets, walk } from './unity-compile/assemblies.mjs';
 import { compiledGame } from './unity-compile/game.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
 import { gathered } from './unity-compile/scripts.mjs';
+import { howToGetIt } from './unity-compile/older.mjs';
 import { compileShaders, slowest, slowestOf } from './unity-compile/shaders.mjs';
 
 const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets <n>]
@@ -16,7 +17,8 @@ const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets
       read are fetched once into .cache/unity-compile (some 300 MB); on Windows and a Mac the installed Editor is used
       (UNITY_EDITOR names its Data folder, on a Mac Unity.app/Contents, when the Hub did not install it)
     --shaders: then every pass of every shader too, or of those whose path holds a name, for D3D11 and Metal,
-      on Windows also by the older compiler Unity uses there (d3dcompiler_47.dll); the ten slowest are listed, and one over 60 s is an error
+      and by the older compiler every Unity build goes through (d3dcompiler_47.dll), on Windows and, with Wine, on Linux
+      (${howToGetIt}; the compiler itself is fetched); the ten slowest are listed, and one over 60 s is an error
     --sets: a pass with more keyword sets than this (64) is compiled in few that hold every pair of keywords together`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -63,9 +65,9 @@ async function main() {
   let wrong = faults.length + failed.size;
   if (args.includes('--shaders')) {
     const files = [...walk(assets).map((f) => `Assets/${f}`), 'ProjectSettings/QualitySettings.asset'];
-    const { faults: shaderFaults, counted } = await compileShaders({ unity: unityDir, root, data, cache, packages, version, files, only: after('--shaders')?.split(','), most: Number(after('--sets') ?? 64) });
+    const { faults: shaderFaults, counted } = await compileShaders({ unity: unityDir, root, data, cache, packages, version, files, only: after('--shaders')?.split(','), most: Number(after('--sets') ?? 64), log: console.log });
     for (const [e, where] of [...shaderFaults].sort(([a], [b]) => a.localeCompare(b))) console.log(`${e} [${[...where][0]}${where.size > 1 ? ` and ${where.size - 1} more` : ''}]`);
-    if (counted.times.length) console.log(`the ten slowest, in seconds (over ${slowest} is an error${counted.older ? '' : '; the older compiler, which Unity uses, is tried on Windows alone'}):\n${slowestOf(counted.times).join('\n')}`);
+    if (counted.times.length) console.log(`the ten slowest, in seconds (over ${slowest} is an error${counted.older ? '' : `; the older compiler, which Unity uses, is not here${process.platform === 'linux' ? `: ${howToGetIt}` : ''}`}):\n${slowestOf(counted.times).join('\n')}`);
     if (counted.partly.size) console.log(`in pairs of keywords, not every set: ${[...counted.partly].sort().join(', ')}`);
     console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : counted.shaders ? `all ${counted.shaders} shaders compile` : 'no shader of that name'} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal${counted.older ? ', D3D11 by the older compiler too' : ''}; ${counted.taken} unchanged, ${seconds()})`);
     wrong += shaderFaults.size + (counted.shaders ? 0 : 1);

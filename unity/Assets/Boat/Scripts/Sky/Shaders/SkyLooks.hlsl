@@ -3,6 +3,8 @@
 // number is read only where it is drawn. A pass that draws no look names no keyword and compiles once. The steady dusk (#1518, SunsDisc.cs)
 // comes with every look and is a constant too: asked at each sample of the march by a number, it cost 4 ms a frame at 1080p with nothing on.
 // The slow sun or the blue sunset alone draw with the mix (SkyLooks.For).
+// The clouds marched several places at once (CLOUDS_TOGETHER) are drawn with every look, the fluff whole and the eye under the clouds alone
+// (CloudsLight.Together), so there the fluff is a constant 1 and nothing of a sea of cloud is compiled (SkyCommon.hlsl SeaOfCloudSeen).
 #ifndef BOAT_SKY_LOOKS
 #define BOAT_SKY_LOOKS
 
@@ -33,7 +35,9 @@
 #define AIR_LOOKS
 #endif
 
-#ifdef LOOK_FLUFF
+#ifdef CLOUDS_TOGETHER
+static const float _CloudFluff = 1.0;
+#elif defined(LOOK_FLUFF)
 float _CloudFluff;
 #else
 static const float _CloudFluff = 0.0;

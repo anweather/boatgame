@@ -503,7 +503,7 @@ function drawn(args) {
   const cam = camera({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height });
   const report = { view, frames: direct ? 0 : frames, path: direct ? 'the skybox marching the clouds itself' : 'the cloud pass traced and kept, the skybox laying it in', inputs: folder, made: given.made, here: given.here, camera: fromDump ? 'the dump\'s' : 'given', seconds: { compile: compiled } };
 
-  const under = base._WorldSpaceCameraPos[1] < base._CloudBase;
+  const under = base._WorldSpaceCameraPos[1] < base._CloudBase && given.keyword === 'SKY_ALL' && [base._CloudFluff].flat()[0] === 1;
   const light = args.includes('--light') ? lightAsked(args, lightClouds(readFileSync(join(shaders, '..', 'CloudsLight.cs'), 'utf8')), under) : under && args.includes('--together') ? { ...fullClouds, together: true } : null;
   if (!fromDump && !count && !args.includes('--flat-haze')) {
     base._FarHaze = farHazeRing(t, given, folder, reflects, { ...base, ...lookOf(cam, base._WorldSpaceCameraPos, width, height), ...sets }, runName, spv, light?.together);

@@ -86,12 +86,13 @@ public class CloudsLightTests
     {
         const float unsaid = CloudsLight.ForTheLight;
         Assert.That(CloudsLight.TogetherFor, Is.EqualTo(unsaid));
-        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 2f, 900f), Is.True);
-        Assert.That(CloudsLight.Together(unsaid, false, SkyLooks.All, 2f, 900f), Is.False, "the full clouds keep their march until asked");
-        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.Mixed, 2f, 900f), Is.False);
-        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 900f, 900f), Is.False);
-        Assert.That(CloudsLight.Together(CloudsLight.ForNone, true, SkyLooks.All, 2f, 900f), Is.False);
-        Assert.That(CloudsLight.Together(CloudsLight.ForBoth, false, SkyLooks.All, 2f, 900f), Is.True);
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 1f, 2f, 900f), Is.True);
+        Assert.That(CloudsLight.Together(unsaid, false, SkyLooks.All, 1f, 2f, 900f), Is.False, "the full clouds keep their march until asked");
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.Mixed, 1f, 2f, 900f), Is.False);
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 1f, 900f, 900f), Is.False);
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 2f, 2f, 900f), Is.False, "their shader is compiled for the fluff at its whole and no more");
+        Assert.That(CloudsLight.Together(CloudsLight.ForNone, true, SkyLooks.All, 1f, 2f, 900f), Is.False);
+        Assert.That(CloudsLight.Together(CloudsLight.ForBoth, false, SkyLooks.All, 1f, 2f, 900f), Is.True);
     }
 
     [Test]

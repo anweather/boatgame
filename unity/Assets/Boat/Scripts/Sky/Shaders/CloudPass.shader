@@ -26,23 +26,6 @@ Shader "Hidden/Boat/Cloud Pass"
 
         HLSLINCLUDE
         #pragma target 3.5
-        #include "SkyCommon.hlsl"
-
-        struct Varyings
-        {
-            float4 positionCS : SV_POSITION;
-            float2 uv : TEXCOORD0;
-        };
-
-        Varyings Vert(uint id : SV_VertexID)
-        {
-            Varyings o;
-            o.positionCS = GetFullScreenTriangleVertexPosition(id);
-            o.uv = GetFullScreenTriangleTexCoord(id);
-            return o;
-        }
-
-        #include "CloudTraced.hlsl"
         ENDHLSL
 
         Pass
@@ -54,6 +37,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
 
+            #include "CloudPassShared.hlsl"
             #include "TracedClouds.hlsl"
             ENDHLSL
         }
@@ -65,6 +49,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Resolve
             #pragma multi_compile_fragment _ SKY_RAYS
+
+            #include "CloudPassShared.hlsl"
 
             TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
             TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
@@ -176,6 +162,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Shadow
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
 
+            #include "CloudPassShared.hlsl"
             #include "CloudShade.hlsl"
 
             float4 Shadow(Varyings i) : SV_Target
@@ -199,6 +186,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Line
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
+
+            #include "CloudPassShared.hlsl"
             #include "HazeRing.hlsl"
             ENDHLSL
         }
@@ -212,6 +201,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Over
             #pragma multi_compile_fragment _ SKY_SEA SKY_ALL SKY_MIXED
+
+            #include "CloudPassShared.hlsl"
 
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
 
@@ -240,6 +231,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Fields
 
+            #include "CloudPassShared.hlsl"
+
             float4 Fields(Varyings i) : SV_Target
             {
                 float2 xz = i.uv * FieldsSpan;
@@ -254,6 +247,8 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Wander
+
+            #include "CloudPassShared.hlsl"
 
             static const float WanderEased = 1500.0;
 
@@ -281,6 +276,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Warp
 
+            #include "CloudPassShared.hlsl"
+
             float4 Warp(Varyings i) : SV_Target
             {
                 return WarpDrawn(i.uv);
@@ -294,6 +291,8 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Push
+
+            #include "CloudPassShared.hlsl"
 
             float4 Push(Varyings i) : SV_Target
             {
@@ -311,6 +310,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Rays
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+
+            #include "CloudPassShared.hlsl"
 
             struct Rayed
             {
@@ -335,10 +336,11 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Trace
-            #pragma multi_compile_fragment _ SKY_ALL
             #pragma multi_compile_fragment _ SKY_FLASH
 
+            #define SKY_ALL
             #define CLOUDS_TOGETHER
+            #include "CloudPassShared.hlsl"
             #include "TracedClouds.hlsl"
             ENDHLSL
         }
@@ -349,10 +351,11 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Line
-            #pragma multi_compile_fragment _ SKY_ALL
             #pragma multi_compile_fragment _ SKY_FLASH
 
+            #define SKY_ALL
             #define CLOUDS_TOGETHER
+            #include "CloudPassShared.hlsl"
             #include "HazeRing.hlsl"
             ENDHLSL
         }
@@ -365,6 +368,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Disc
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
 
+            #include "CloudPassShared.hlsl"
             #include "CloudShade.hlsl"
 
             float4 Disc(Varyings i) : SV_Target

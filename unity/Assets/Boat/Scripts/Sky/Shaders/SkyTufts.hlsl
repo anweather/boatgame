@@ -33,12 +33,12 @@ float TuftField(float2 at, float up, float amount, out float thick)
     float sum = 0.0, most = 0.0, weighed = 0.0;
     float2 cells = TuftGridPeriod / float2(TuftAlong, TuftRow);
     float row = floor(at.y / TuftRow);
-    [unroll] for (int r = -1; r <= 1; r++)
+    [loop] for (int r = -1; r <= 1; r++)
     {
         float rowAt = row + r, rowKey = rowAt - cells.y * floor(rowAt / cells.y);
         float rowOwn = TuftHash(float2(rowKey, 71.3));
         float along = at.x / TuftAlong + rowOwn * 7.0, cell = floor(along);
-        [unroll] for (int c = -1; c <= 1; c++)
+        [loop] for (int c = -1; c <= 1; c++)
         {
             float cellAt = cell + c;
             float2 key = float2(cellAt - cells.x * floor(cellAt / cells.x), rowKey);
@@ -72,12 +72,17 @@ float TuftWholeAt(float3 q, float up, float amount, out float thick)
     return TuftField(float2(dot(flat, way) + _CirrusGrid.x, dot(flat, float2(-way.y, way.x)) + _CirrusGrid.y), up, amount, thick);
 }
 
+float TuftTornOf(float v, float thick, float torn, float frayed)
+{
+    v = saturate(v * TuftWhole + (torn - 0.3) * TuftTorn + (frayed - 0.5) * TuftFrayed - TuftThin);
+    return v * sqrt(v) * thick * TuftPeak;
+}
+
 float TuftTornAt(float v, float thick, float3 q, float lod)
 {
     float torn = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1200.0 + 0.19, max(lod - 1.0, 0.0)).r;
     float frayed = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 500.0 + 0.43, max(lod - 0.5, 0.0)).r;
-    v = saturate(v * TuftWhole + (torn - 0.3) * TuftTorn + (frayed - 0.5) * TuftFrayed - TuftThin);
-    return v * sqrt(v) * thick * TuftPeak;
+    return TuftTornOf(v, thick, torn, frayed);
 }
 
 float Tufts(float3 p, float3 q, float lod)

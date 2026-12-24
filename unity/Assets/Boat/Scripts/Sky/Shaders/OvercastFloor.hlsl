@@ -17,7 +17,7 @@ static float FloorSunk = 0.0;
 
 float FloorShare()
 {
-    return saturate(_CloudSea) * smoothstep(_CloudBase, _CloudBase + FloorEyeRise, _WorldSpaceCameraPos.y);
+    return SeaOfCloudSeen() ? saturate(_CloudSea) * smoothstep(_CloudBase, _CloudBase + FloorEyeRise, _WorldSpaceCameraPos.y) : 0.0;
 }
 
 float FloorDome(float cone)

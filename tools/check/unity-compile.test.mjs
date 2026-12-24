@@ -5,12 +5,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import zlib from 'node:zlib';
 import { aloneStream, blocksOf, parseBlocks, tarReader, varint, writeBlocks } from './unity-compile/archive.mjs';
 import { compareVersions, constraintsHold, definesFor, inRange, isManaged, planFor, pluginOf, targets, versionDefinesOfUnity, wholeOf } from './unity-compile/assemblies.mjs';
 import { installedEditors, partOf, wantedOfEditor } from './unity-compile/editor.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
 import { askedDefines, errorsIn, gathered } from './unity-compile/scripts.mjs';
-import { choicesOf, errorOf, namedKeywords, olderCompiler, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
+import { fromZip, olderCompiler, wineAndBuilder } from './unity-compile/older.mjs';
+import { choicesOf, errorOf, namedKeywords, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
 
 function folder(files, use) {
   const at = mkdtempSync(path.join(tmpdir(), 'unity-compile-'));
@@ -198,6 +200,24 @@ test('a .meta missing, left over or copied', () => {
   });
 });
 
+test('one file is read out of a zip, packed or as it is', () => {
+  const text = Buffer.from('the compiler, the compiler'), parts = [['a/plain.txt', 0, text], ['a/packed.dll', 8, zlib.deflateRawSync(text)]], bodies = [], names = [];
+  let at = 0;
+  for (const [name, how, body] of parts) {
+    const local = Buffer.alloc(30), listed = Buffer.alloc(46);
+    local.writeUInt32LE(0x04034b50); local.writeUInt16LE(name.length, 26);
+    listed.writeUInt32LE(0x02014b50); listed.writeUInt16LE(how, 10); listed.writeUInt32LE(body.length, 20); listed.writeUInt16LE(name.length, 28); listed.writeUInt32LE(at, 42);
+    bodies.push(local, Buffer.from(name), body);
+    names.push(listed, Buffer.from(name));
+    at += 30 + name.length + body.length;
+  }
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50); end.writeUInt16LE(parts.length, 10); end.writeUInt32LE(at, 16);
+  const zip = Buffer.concat([...bodies, ...names, end]);
+  for (const [name] of parts) assert.deepEqual(fromZip(zip, name), text);
+  assert.throws(() => fromZip(zip, 'b'), /no b in the zip/);
+});
+
 test('the slowest variants are said first, with their seconds, ten at most', () => {
   const times = Array.from({ length: 12 }, (_, i) => ({ seconds: i, what: `Sky.shader: ${i}` }));
   const said = slowestOf(times);
@@ -206,10 +226,16 @@ test('the slowest variants are said first, with their seconds, ten at most', () 
   assert.deepEqual(slowestOf([{ seconds: 61.24, what: 'b' }, { seconds: 61.24, what: 'a' }]), ['   61.2 s  a', '   61.2 s  b']);
 });
 
-test("Unity's older compiler is asked on Windows alone, by the shader model Unity gives the target", () => {
-  assert.equal(olderCompiler('/nowhere', 'linux', {}), null);
-  assert.equal(olderCompiler('/nowhere', 'darwin', {}), null);
-  folder({ 'System32/d3dcompiler_47.dll': '' }, (at) => assert.equal(olderCompiler('/nowhere', 'win32', { SystemRoot: at }), path.join(at, 'System32', 'd3dcompiler_47.dll')));
+test("Unity's older compiler is asked on Windows, and on Linux where Wine and its builder are, by the shader model Unity gives the target", async () => {
+  assert.equal(await olderCompiler('/nowhere', '/nowhere', () => {}, 'darwin', {}), null);
+  const system = mkdtempSync(path.join(tmpdir(), 'unity-compile-')), dll = path.join(system, 'System32', 'd3dcompiler_47.dll');
+  mkdirSync(path.dirname(dll), { recursive: true });
+  writeFileSync(dll, '');
+  assert.deepEqual(await olderCompiler('/nowhere', '/nowhere', () => {}, 'win32', { SystemRoot: system }), { dll });
+  rmSync(system, { recursive: true, force: true });
+  assert.equal(wineAndBuilder(() => false), null);
+  assert.equal(wineAndBuilder((f) => f.includes('wine')), null);
+  assert.deepEqual(wineAndBuilder(() => true), { wine: '/usr/lib/wine/wine64', builder: '/usr/bin/x86_64-w64-mingw32-gcc' });
   assert.equal(olderModel('ps_6_0', 35), 'ps_4_0');
   assert.equal(olderModel('cs_6_0', 50), 'cs_5_0');
 });

@@ -46,8 +46,8 @@ public static class CloudsLight
 
     public static float ReflectedStepsMost(float stepScale) => On ? StepsMost * stepScale / StepScale : 0f;
 
-    public static bool Together(float asked, bool light, string looks, float eye, float cloudBase) =>
-        asked >= (light ? ForTheLight : ForBoth) && looks == SkyLooks.All && eye < cloudBase;
+    public static bool Together(float asked, bool light, string looks, float fluff, float eye, float cloudBase) =>
+        asked >= (light ? ForTheLight : ForBoth) && looks == SkyLooks.All && fluff == 1f && eye < cloudBase;
 
     public static void Choose(int detail, bool detailGiven, bool keptLight, string vendor, string card, int megabytes)
     {
