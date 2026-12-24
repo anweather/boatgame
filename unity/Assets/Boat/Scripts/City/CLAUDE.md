@@ -99,7 +99,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 - The boats at the quay (`city.mjs --boats`, `CityBoats.LayAtQuay`; the scene holds the own rafts' part for the ship):
   the raft, the canoe and the ship each laid alongside the quay's end and stepped ashore from (walked and jumped for the
   quay's deck) 5 of 5; the ship reaches 2.2 m under the sea in water 3.6 m deep at its shallowest along her.
-- The slowest frames, named (not yet held; `CityScene.Watch`, a build started with `-city -city-walk` walks the route by
+- The slowest frames, named (not yet held; `CityHitches`, a build started with `-city -city-walk` walks the route by
   itself, `CityWalk.RouteOf`; Mac build at 2560x1440): arriving 821 ms at 0.6 s, the raft moved 100 km to the island
   (`Boat.LateUpdate` 418 ms, the sky's cells 201 ms); after arriving 946 ms at 309 s with our own parts at 27 ms (the
   hulls' step), the rest outside our code; on this Mac most frames are over 16.6 ms at 2560x1440 (its graphics card; the
@@ -352,7 +352,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   stones in the gullies, on steep ground, at the cut bank's foot and the bar's pebbles, a few field stones; tussocks in
   the lush grass, rushes by the water; since round 4 up to six pebbles a 0.7 m cell on the shingle bar, 3 to 12 cm; about 30,000 and 32,000) drawn by `Scene/TestGroundScattered` (two meshes, faceted
   lumps and clumps of blades, shadows on; a built village's gabled thatch, `KitMesh.thatch`, as a third, "Thatch", in the
-  tufts' material with its own straw palette, `TestGroundScattered.StrawColour`, and no glow). Grass blades round the camera (C143 round 2, `IslandMaker/City/TestGroundBlades`:
+  tufts' material with its own straw palette, `StrawPicture.Colour`, and no glow). Grass blades round the camera (C143 round 2, `IslandMaker/City/TestGroundBlades`:
   each blade of a cell placed by a fixed hash, so any eye sees the same blade; three to a 0.1 m cell to 6 m, four to a
   0.2 m cell to 14 m, four to a 0.5 m cell out to 36 m, only on grass, taller where lush; about 80,000) drawn by
   `Scene/TestGroundGrass`, made again as the test ground's camera begins to draw once it has moved 3 m. Past the square
@@ -565,7 +565,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 - **Paths and plants (the user's two, on C51):** a path from each door that stands back from its street
   (`CityPaving.DoorPaths`, from `CityBlocks.Doors()`: straight out along the building's front to `PathIn` inside the first
   street, within `PathLongest` 14 m, `PathWide` 1.1 m, a paving skin of its own, `Surface.Path`; the fronts keep off it):
-  Mawas 358 paths, 934 m. Plants at about half the houses by the seed (`CityFronts.Plants`, `PlantsShare`): the bone
+  Mawas 358 paths, 934 m. Plants at about half the houses by the seed (`CityPlants`, `PlantsShare`): the bone
   island's beach rye (`Natures` whalefall: "beach rye", the only land plant with a look; bone lichen has none, kelp and
   sea grass grow in the sea), a tuft by the door on one side or both, a vertebra pot of it, or a row of three to six
   along the front; Mawas 324 plants at 146 houses; the city 3.58 to 3.60 million triangles with the paths and plants (fewer fronts where paths run). Pictures `house-door`, `hut-door`,
@@ -593,7 +593,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   Views `fish-5m`, `fish-30m`, `wall-5m`.
 - **From the sea (C53):** the guide's skyline (`README.md` "From the sea": "white arches against the sky, a cloud of
   gulls over them, and black smoke leaning off the tail end where the try-works boil"): the try-works smoke black from
-  its chimney's sooted top (`CityScene.Smoke`, a particle column in the village fire's `Boat/Smoke` shader, `SmokeLife`
+  its chimney's sooted top (`CitySmoke`, a particle column in the village fire's `Boat/Smoke` shader, `SmokeLife`
   50 s rising `SmokeRise` 3.2 m/s, leaning `SmokeLean` downwind by the plan's wind), so the city stands up from the sea:
   at 1080p (pictures at 720p, by their dark pixels over the waterline) the city stood 51 pixels at 300 m and 25 at
   1 km before, its smoke now 485 and 138 (its pale top higher still, out of the frame at 300 m). **Since C54** the smoke is grey-brown and thin at the chimney (`SmokeBrown`, a puff 0.9 to 1.4 m, alpha 0.42), paling to grey and then pale grey (`SmokeGrey`, `SmokePale`) as it spreads to `SmokeWide` times its size and fades out, leaning `SmokeLean` 3.6 m/s downwind: close up it is a thin plume over the street, not a black mass; from 300 m and 1 km a grey-brown plume leaning off the city's tail end. Not drawn: the gulls (the city's scene names no
@@ -606,7 +606,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 
 
 - **Lanes through empty ground (C54):** no front piece along a street other than a major road where no plot, open
-  plot or green lies within `CityFronts.PlotWithin` (15 m) of the spot (`Plotted`, a 16 m grid of the plan's plots).
+  plot or green lies within `CityStreetSides.PlotWithin` (15 m) of the spot (`Plotted`, a 16 m grid of the plan's plots).
   Mawas: 6,240 m of otherwise free street side left bare; the fences, walls, lines and middens 4,442 to 4,269 m (rib
   fence 3,147 to 3,016, yard wall 721 to 709, drying line 374 to 349, midden 200 to 195), the pieces between the
   buildings 2,052,760 to 2,019,604 near triangles. Most bare lane sides were already bare (no row, under four houses).
@@ -615,18 +615,18 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 
 - **The play greens** (`CityArea` of kind `CityOpen.Green`): beaten bone sand over their rectangle (`CityPaving.Open`,
   `Surface.Green`, `BoneCobbles.Green`: no piece whole), their play things from `BonePlay.Make` at the plan's places
-  facing their street (`CityFronts.Open`). **The open plots** (`plan.open`, by `use`): worn earth (`Surface.Bare`,
+  facing their street (`CityOpenGround.Open`). **The open plots** (`plan.open`, by `use`): worn earth (`Surface.Bare`,
   `BoneCobbles.Bare`) and their things: a yard a drying line at its back, a chest, a stool and rib fences down its sides;
   a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat
   hauled up (the guide gives the bone city no boat) a drying line, a chest and a harpoon rack. The island maker keeps its
   grass off both (`CityBare`). No front piece or plant on either, nor between a green, a midden or a kelp ground and its
-  street (`CityFronts.ToStreet`); a yard and a garden keep their street's fence. Mawas: 6 greens (1,720 m2, 24 play
+  street (`CityOpenGround.ToStreet`); a yard and a garden keep their street's fence. Mawas: 6 greens (1,720 m2, 24 play
   things), 86 open plots (6,242 m2: 35 garden patches, 29 yards, 22 middens; none by the water), 1,243 things on them.
   `city.mjs` views `green`, `green-2`, `open-yard`, `open-garden`, `open-midden` (each the nearest the market of its kind).
 - **Since C54** (the curator from C53's pictures: "wide bare sand plains", "hard straight edges"): a green's play things
   stand in rows centred near its street side (`CityOpen.Play`), beaten sand only `PlaySand` round them
   (`CityOpen.PlayGround`), a worn path from the sand to the green's back (`PlayPath`, the lanes' worn shingle), the rest
-  the island's grass (`CityBare` marks only the sand and the path) and beach rye in clumps (`CityFronts.Green`), a rib
+  the island's grass (`CityBare` marks only the sand and the path) and beach rye in clumps (`CityOpenGround.Green`), a rib
   fence round its sides and back and either side of a `GateWide` way in, and a jawbone bench at the sand's back edge.
   Mawas: 6 greens, 30 fence pieces, 6 benches, 203 tufts. **Soft edges** (`CityPaving.Rect` and `Grid`, `SoftBand`):
   the open plots, the greens' sand and the market's worn earth on a 1 m grid, each point kept or sunk `SoftSink` under
@@ -637,7 +637,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 
 ## Its wall (C54, from C52's plan; the user: "Maybe we need some city walls ... obviously we don't want walls at the waterfront")
 
-- **Drawn from the plan's wall** (`CityFronts.Wall`): each run of `plan.wall` cut at its gates (`AtAGate`: the gate's
+- **Drawn from the plan's wall** (`CityWallLaid`): each run of `plan.wall` cut at its gates (`AtAGate`: the gate's
   frontage and `GateBeside` along it, `GateDeep` across) and laid as `BoneWall`'s "rib wall" in equal stretches of up to
   `BoneWall.Stretch` (6 m), their front to the city's inside (`Inward`: the wall's bounds, else the market's side), each
   sheared to the ground's fall along it (its parts lowered by x times the fall, upright still) at the highest the ground
@@ -665,7 +665,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   `StepLong` (2 m) level pieces each at the highest ground over it, carried down (`Stepped`). The street furniture keeps
   `TowerClear` (1.5 m) off a drum (`CityFurniture.byTower`). Mawas: 2 towers, 0 stretches stepped, the wall 1,851 m in 313
   pieces, the tower 6,922 triangles near. Views `tower-in`, `tower-out`, `tower-sea-300m` (`towers[0]`). A run's open end with no tower (C56: `wall.seaEnds`, or Mawas's western run stopped inland where its outlying shore-road houses begin) is `BoneWall`'s "wall's end pier" (a vertebra pier as the gate's, `CityFronts.EndPier`), the run stopping at its face; views `wall-end`, `wall-end-above`. Mawas after C56: the wall 1,400 m in 239 pieces, 3 gates, 1 coastal tower, 1 end pier. The chalk
-  city's bank and ditch is not drawn in play yet, so not carried down either. Each great jaw gate is laid square to the street through it (`CityFronts.Through`, the nearest within
+  city's bank and ditch is not drawn in play yet, so not carried down either. Each great jaw gate is laid square to the street through it (`CityWallLaid.Through`, the nearest within
   `GateOnStreet` 2 m): Wodun Lane crosses the wall 27 degrees off square, and the scripted walk stopped at a pier
   (point 809 of 1,405); after, it reaches its end (2,699 m, 13 of 1,654 half-seconds off the streets, none in the water).
 
@@ -808,7 +808,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (40 m), sees it through one of its doorways that stands open or has no leaf: the line from the eye to the piece's
   middle or top passes through the doorway's opening (`CityIndoors.SeenThrough`), so what a doorway's edges or lintel
   hide is not drawn and a shut door shows nothing inside; no reach at which furniture appears in plain sight. Mawas
-  (`CityIndoorsShown.Seen`, the eye 1.6 m over every street point, 4,567 of them): from the main street's middle 0
+  (`CityRoomsFurnished.Seen`, the eye 1.6 m over every street point, 4,567 of them): from the main street's middle 0
   rooms at 08:30, 10:30, 13:30, 18:30 and 20:30; the worst street point 1 to 2 rooms, 2 to 5 pieces, 690 to 1,064
   triangles (C63's proposal, drawn within 24 m: about 80,000). Not done: the darkness in an open doorway seen from
   afar that clears as one nears (the rooms' falloff from the door darkens a room's depth). Each piece that stops a
@@ -837,13 +837,13 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **Lit from within, no Unity lights:** a face the kit draws indoors keeps its own colour; `KitDrawn` puts its shade
   (near, far or farthest from a doorway, `KitMesh.ShadeOf`) in its renderer's rendering layers (`IndoorLayer`, bits 8
   to 10), and the kit's shader (`Scripts/World/Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
-  (the material's occlusion) by that shade. Every `StepEvery` `CityIndoorsShown.LightRooms` hands up to
+  (the material's occlusion) by that shade. Every `StepEvery` `CityRoomsLit.Light` hands up to
   `IndoorLight.Rooms` (16) rooms near the view (`LitReach` 32 m; the one the eye is in, or one seen through an open
   doorway, nearest first) to the shader through `World/IndoorLight`: a box a room (its walled rooms and thresholds and
   `BoxOut` round), its doorways, its hearth and its first lamp. Inside a box the sky's light falls off from the nearest
   doorway (`KitDrawn.DoorReach`, to `DeepestSky` deep in), the sky's light through the doorway lights what faces it
   (`DoorLight`), and the hearth and the lamp light what is round them, warm, falling off (`FireReach`, `LampReach`), no
-  shadow. How a hearth burns follows its door (`CityIndoorsShown.Burning`): by day embers (`FireDay`), after dark
+  shadow. How a hearth burns follows its door (`CityRoomsLit.Burning`): by day embers (`FireDay`), after dark
   bright while the door is unlocked (`FireEvening`, the lamp lit too), low asleep behind a shut door (`FireAsleep`),
   banked with nobody in (`FireBanked`); a small flame over a burning hearth or a lit lamp. Cost: a loop over 16 boxes
   for every pixel of a kit material, the rest only inside a box; the arrays 16 vectors a few times a second.
@@ -930,7 +930,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **Measured:** `tools/measure/city/visit.mjs` (`CityVisit`, `-city-visit <folder>`): carried off the nearest great
   city, laid, weighed, pictured, walked from the quay, carried 5 km off its reach and let go, three rounds (the pictures and the walk in the second); `--at bone:13` puts
   the world on seed 13 first and does it at Mawas.
-- **The fronts' free test by cells (C68):** `CityFronts.Free` asked every street of the plan, every metre of every
+- **The fronts' free test by cells (C68):** `CityStreetSides.Free` asked every street of the plan, every metre of every
   street side (`Side`), how near it lay: bone Rik's 732 streets took 44 s in one frame; it now asks only the street
   segments listed in the spot's 32 m cell (`StreetCells`, `Crosses`, the same sums as `Way.Nearest`), the same pieces
   laid (Mawas 1,099 pieces and 270 plants, 4,760,810 triangles; Rik 993 and 242, before and after); 0.8 s.
@@ -992,7 +992,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   lights, 4.5 m with no shadow, lit a room's walls through them; the sun's leaks through thin kelp): its light is the
   shader's alone.
 - **Poor, middling, well-off (C69):** a room's pieces are drawn in their stuff by the household's standing
-  (`CityIndoorsShown.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`, each from the look's own `CityLook.WornTint` and `FineTint` since C173, a look with none the plain default): worn bone and rye
+  (`CityIndoorShapes.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`, each from the look's own `CityLook.WornTint` and `FineTint` since C173, a look with none the plain default): worn bone and rye
   greyed and dulled, baleen weathered grey; fine bone oiled to honey, rye dyed red-brown, baleen new and black. The guide
   names no dye (`materials.md`): the red-brown rye is the curator's to keep or change. Mawas's poor all live in kelp
   huts; no rib house there is a poor household's.
@@ -1145,7 +1145,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   it none: its light is its door lamp).
 - **When a window is lit** (`CityWindows`, core): after dark (17.6 to 6.4, as `CityLamps`), each house from its own
   time over the first 0.8 h (`LightsFrom`, by its seed). Near, by who is in, read from its first doorway as the
-  room's hearth is (`CityIndoorsShown.Burning`): someone awake, lit; asleep, the embers of about one house in three
+  room's hearth is (`CityRoomsLit.Burning`): someone awake, lit; asleep, the embers of about one house in three
   (`EmbersSeen`, `AsleepGlow`); nobody in, dark. So at dusk the households at the rib hall leave their houses dark. A
   building with windows and no doorway takes the far rule.
 - **Drawn** (`City/Game/CityWindowsShown`, begun by `CityIndoorsShown` once its doors are made): every pane in one mesh

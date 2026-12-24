@@ -72,7 +72,8 @@ public static class CityHamlets
 
     static bool Stands(CityPlan plan, HamletPart part, Vector2 at, Vector2 facing, bool mirrored, int seed, BuildingType hut, BuildingType landing, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, Said said)
     {
-        if (part.piece != HamletPiece.Hut && part.piece != HamletPiece.Landing)
+        bool isHut = part.piece == HamletPiece.Hut;
+        if (!isHut && part.piece != HamletPiece.Landing)
         {
             var recipe = BoneHamlet.Piece(plan.theme.id, part, seed);
             if (recipe == null) return false;
@@ -80,7 +81,6 @@ public static class CityHamlets
             said.pieces++;
             return false;
         }
-        bool isHut = part.piece == HamletPiece.Hut;
         var type = isHut ? hut : landing;
         if (type == null)
         {

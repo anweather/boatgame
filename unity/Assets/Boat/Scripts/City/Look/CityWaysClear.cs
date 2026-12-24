@@ -161,7 +161,7 @@ public sealed class CityWaysClear
             {
                 var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
                 var b = new Vector2(pts[i].x, pts[i].z);
-                if (BoneVillage.Segment(p, a, b) < w.halfWidth + reach + 0.5f) return true;
+                if (CityWalls.Segment(p, a, b) < w.halfWidth + reach + 0.5f) return true;
             }
         }
         return false;

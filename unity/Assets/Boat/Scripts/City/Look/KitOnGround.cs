@@ -54,7 +54,7 @@ public static class KitOnGround
             var bone = KitMesh.BoneOf(s.look);
             if (s.look == Threshold)
             {
-                under.Add(new KitSolid(SolidShape.Box, "bone.vertebra", s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongX));
+                under.Add(new KitSolid(SolidShape.Box, CityBlocks.CarriedLook, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongX));
                 continue;
             }
             if (bone != KitMesh.Bone.None)
@@ -62,7 +62,7 @@ public static class KitOnGround
                 int n = Mathf.Clamp(Mathf.CeilToInt((to - from) / Mathf.Max(0.2f, Mathf.Min(size.x, size.z))), 1, CarriedCourses);
                 float each = (to - from) / n;
                 for (int k = 0; k < n; k++)
-                    under.Add(new KitSolid(SolidShape.Box, "bone.vertebra", s.part, new Vector3(mid.x, to - each * (k + 0.5f), mid.z), new Vector3(size.x, each, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongY));
+                    under.Add(new KitSolid(SolidShape.Box, CityBlocks.CarriedLook, s.part, new Vector3(mid.x, to - each * (k + 0.5f), mid.z), new Vector3(size.x, each, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongY));
                 continue;
             }
             under.Add(new KitSolid(round ? SolidShape.Round : SolidShape.Box, s.look, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.Plain));

@@ -2,6 +2,8 @@
 
 The great city's scene (T114, C38): its ground, houses, lamps, people, its start and its weighed sums, laid from its plan;
 and the test grounds drawn (C143: `TestGroundDrawn`, `TestGroundGrass`, `TestGroundScattered`, `TestGroundTrees`, `TestGroundSky`).
+`CityScene` starts it, `CityLaying` queues what is laid, `CityJobs` makes it a few milliseconds a frame, `CitySmoke` and `CityHitches` stand beside it; a test ground's
+shapes are laid by `TestGroundStones`, `TestGroundTufts`, `TestGroundTrees` and `TestGroundCrowns`, all into a `TestGroundShape`; `StrawPicture` colours every thatch.
 Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 
 - **Faces:** it reads the city's (`../Faces/`).

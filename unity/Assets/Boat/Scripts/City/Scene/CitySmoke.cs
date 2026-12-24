@@ -16,7 +16,7 @@ public static class CitySmoke
         var at = Vector3.zero;
         foreach (var sd in r.near)
         {
-            if (sd.look != "bone.soot") continue;
+            if (sd.look != CityScene.Soot) continue;
             float top = sd.at.y + sd.size.y * 0.5f;
             if (top <= best) continue;
             best = top;

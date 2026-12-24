@@ -10,7 +10,7 @@ public class CityScene : MonoBehaviour
     public const float OffshoreOff = 150f, ReadyAfter = 0.5f, LineWithin = 0.05f;
     public const float ShiftStep = 1000f;
     public const string UnshiftedFlag = "-city-unshifted", UnshiftedVariable = "BOAT_CITY_UNSHIFTED";
-    public const string SceneName = "City";
+    public const string SceneName = "City", Soot = "bone.soot";
     public static string Theme => WorldSites.GameSeedsNearestCity;
 
     public static CityScene Instance { get; private set; }
