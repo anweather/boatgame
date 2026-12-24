@@ -26,7 +26,7 @@ public sealed class TownLaid : MonoBehaviour
 
     static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);
 
-    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, bool talks = false)
+    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null)
     {
         eye = transform.InverseTransformPoint(eye);
         Shader.SetGlobalVector(PlaceId, transform.position);
@@ -57,7 +57,7 @@ public sealed class TownLaid : MonoBehaviour
             folk[h] = new GameObject("Folk at " + h).AddComponent<TownFolkShown>();
             folk[h].transform.SetParent(transform, false);
             folk[h].gameObject.SetActive(h == Hour);
-            foreach (int _ in folk[h].Laying(people[h], talks)) yield return 4;
+            foreach (int _ in folk[h].Laying(people[h], ids)) yield return 4;
         }
         grass = new GameObject("Grass").AddComponent<TownGrass>();
         grass.transform.SetParent(transform, false);
@@ -68,7 +68,17 @@ public sealed class TownLaid : MonoBehaviour
         Done = true;
     }
 
-    public TownFolkShown Folk => Done ? folk[Hour] : null;
+    readonly List<TownFolkShown> about = new();
+
+    public IReadOnlyList<TownFolkShown> Folk
+    {
+        get
+        {
+            about.Clear();
+            if (Done) about.Add(folk[Hour]);
+            return about;
+        }
+    }
 
     public void Walkers(List<Vector3> into, List<Vector3> heading)
     {

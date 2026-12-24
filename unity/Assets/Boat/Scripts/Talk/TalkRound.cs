@@ -84,8 +84,9 @@ public sealed class TalkRound
     public SpokenBook book;
     public CrewLacks lacks;
     public bool meetsFirst = true;
+    public System.Func<float, SpokenPart> partAt;
     public System.Func<int, Ask> asked;
-    readonly Queue<(int person, int to, TalkKind kind)> told = new();
+    readonly Queue<(int person, int to, TalkKind kind, int about)> told = new();
     readonly HashSet<int> owed = new();
     SpokenWhen when;
     readonly TalkMemory memory = new();
@@ -113,8 +114,17 @@ public sealed class TalkRound
 
     public void Tells(int person, int to, TalkKind kind)
     {
-        if (person >= 0 && person < talkers.Length) told.Enqueue((person, to, kind));
+        if (person >= 0 && person < talkers.Length) told.Enqueue((person, to, kind, -1));
         else if (kind == TalkKind.Shore) owed.Add(to);
+    }
+
+    public void MeetsAStranger(int person, int to, double now)
+    {
+        var when = WhenAt(now);
+        var line = book == null ? null : OwnWords.Stranger(folk.people[person], when, book);
+        if (line != null) OwnWords.Said(folk.people[person], line, when, book);
+        told.Enqueue((person, to, line != null ? TalkKind.Own : TalkKind.Greeting, line?.index ?? -1));
+        talkers[person].Greeted(to, now, settings);
     }
 
     void TellsWhoIsOwed(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
@@ -139,14 +149,13 @@ public sealed class TalkRound
     {
         while (told.Count > 0)
         {
-            var (i, to, kind) = told.Dequeue();
+            var (i, to, kind, about) = told.Dequeue();
             var t = talkers[i];
             if (kind is TalkKind.Taken or TalkKind.Refused) t.TokenGone();
             if (!Answers(stands[i].mood)) continue;
             bool near = false;
             foreach (var h in hearers) near |= h.id == to && Apart(stands[i], h) <= settings.leaveMetres;
             if (!near) continue;
-            if (kind == TalkKind.Greeting) t.Greeted(to, now, settings);
             t.ask = asked?.Invoke(i);
             if (t.ask is { state: AskState.Done })
             {
@@ -154,7 +163,7 @@ public sealed class TalkRound
                 t.HoldsPayTo(to, now, settings);
                 if (opens) sent.Add(new TalkSent(i, to, TalkSent.Opens, -1, false, now));
             }
-            var one = new TalkSent(i, to, (int)kind, -1, true, now);
+            var one = new TalkSent(i, to, (int)kind, about, true, now);
             sent.Add(one);
             if (one.Said(folk, stands[i].at, settings, asked) is { } line) t.Says(line, now, settings);
         }
@@ -323,7 +332,10 @@ public sealed class TalkRound
     public SpokenWhen WhenAt(double now)
     {
         var place = World.Of(folk.town.centre);
-        return SpokenWhen.At(settings.Day(now, place), settings.HourAt(now, place), sign, book, folk.town.cast);
+        float hour = settings.HourAt(now, place);
+        var when = SpokenWhen.At(settings.Day(now, place), hour, sign, book, folk.town.cast);
+        if (partAt != null) when.part = partAt(hour);
+        return when;
     }
 
     static float Apart(TalkStand s, Hearer h) => TalkSettings.Apart(s.at, s.high, h.at, h.high);

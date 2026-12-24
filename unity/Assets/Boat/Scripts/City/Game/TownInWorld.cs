@@ -109,7 +109,7 @@ public sealed class TownInWorld : MonoBehaviour
         var corner = spot.CornerAt(town.land.sea);
         return new Opened
         {
-            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null)).ToArray(), corner = corner, isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
+            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, told?.handOut)).ToArray(), corner = corner, isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
             told = told, talk = TownTalking.PeopleOf(told, corner, town.folk),
         };
     }
@@ -354,7 +354,7 @@ public sealed class TownInWorld : MonoBehaviour
             laidFrom = GameClock.RealFrameTime;
             laid = new GameObject("Laid").AddComponent<TownLaid>();
             laid.transform.SetParent(transform, false);
-            laying = laid.Laying(o.town, o.folk, at, o.told != null).GetEnumerator();
+            laying = laid.Laying(o.town, o.folk, at, o.told?.ids).GetEnumerator();
         }
         if (laying != null) Lay();
         laid.Cooked();

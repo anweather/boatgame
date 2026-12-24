@@ -1156,6 +1156,7 @@
     <Compile Include="$(Game)City/Game/Towns/TownTold.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Towns/TownTalking.cs" Link="Game/City/Game/Towns/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/HollowTold.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowLaying.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowRock.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />

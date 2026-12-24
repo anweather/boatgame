@@ -49,3 +49,31 @@ child night: No, my lid's down. You can't see me.
 +dark: I'm going to put this round you and say nothing. I'm good at it.
 +gate: You found the gate. We were all dying to tell you, and all waiting to see.
 +shout: That was you, in the Shout? Thank you, we all felt better for it.
+stranger: May I see your light? There, now you've a face.
+stranger: Light first, and then names. It's only manners.
+stranger: Hold it lower. We like to see who it is, not the roof.
+stranger: Your light, dear. So I know whom I'm whispering to.
+stranger: Come under mine till yours has settled.
+stranger: Whose light is that? Yours, good. Keep it by you.
+stranger: Show me your light a moment. We count them, at lids down.
+noon: You're nice and early for the Light.
+evening: Lids are up. Come where I can see you.
+bye: Mind the last step, it isn't there.
+noon: A bright one coming down. Fetch your sheets.
+noon: Watch the third stud. That's where it'll be when you've counted sixty.
+noon: It's green up there today. You can see it on the edges.
+noon: Dust in the Light. That's the only gold we've got, and it's free.
+noon: It's warm just here. Put your hand in it.
+evening: The Light's gone up the wall. It always looks back once.
+calm: Still as a jar tonight. You can hear them wash up across the lake.
+calm: The flames stand straight. No wind up there at all.
+dry: The drip's slower. That's a dry month coming.
+evening: Lamps on the water. I never know which half to look at.
+any: I'm listening. No, not to you, dear, to the drip.
+any: I'm waiting for the Light. It's never once been late.
+any: I'm only standing where it was. It's still a bit warm.
+any: Walk where it's worn. Four hundred of us can't be wrong.
+any: I go by the wall. It remembers things for me.
+any: Count the steps. There's one we don't talk about.
+work: Water, a week of it, one drop at a time.
+old: My lamp's been my mother's and her mother's. The dents are all ours.

@@ -38,6 +38,7 @@ public sealed class TownFolkShown : MonoBehaviour
     readonly Dictionary<int, Lifted> lifted = new();
     readonly List<int> laidBack = new();
     TownFolkMade folk;
+    System.Func<PlacePerson, bool, int> ids;
     Mesh all;
     FolkSolid solid;
     Material cloth;
@@ -53,31 +54,37 @@ public sealed class TownFolkShown : MonoBehaviour
 
     public void Stands(TownStoodOne[] into)
     {
-        System.Array.Clear(into, 0, into.Length);
         if (folk == null || !gameObject.activeInHierarchy) return;
         foreach (var p in folk.standing)
-            if (p.number < into.Length) into[p.number] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(p.number, out var one) ? one.turn : p.turn, pose = p.pose, tall = p.tall };
+            if (ids(p, false) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(id, out var one) ? one.turn : p.turn, pose = p.pose, tall = p.tall };
         foreach (var w in walkers)
-            if (w.stroll.person.who is var p && p.number < into.Length) into[p.number] = new TownStoodOne { here = true, at = w.at.position, turn = w.at.localEulerAngles.y, pose = p.pose, tall = p.tall, walks = true };
+            if (w.stroll.person.who is var p && ids(p, true) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = w.at.position, turn = w.at.localEulerAngles.y, pose = p.pose, tall = p.tall, walks = true };
     }
 
-    public void Turns(int number, float? toward, bool handOut)
+    public void Turns(int id, float? toward, bool handOut)
     {
         foreach (var w in walkers)
-            if (w.stroll.person.who.number == number) w.turned = toward;
-        if (!lifted.TryGetValue(number, out var one))
+            if (ids != null && ids(w.stroll.person.who, true) == id) w.turned = toward;
+        if (!lifted.TryGetValue(id, out var one))
         {
             if (toward == null || folk == null) return;
-            int k = folk.from.FindIndex(f => f.who.number == number);
+            int k = folk.from.FindIndex(f => ids(f.who, false) == id);
             if (k < 0 || !TownFolkMade.Upright(folk.from[k].who)) return;
-            one = new Lifted { who = folk.from[k].who, own = Meshed(folk.Own(k)), handOut = folk.handsOut.TryGetValue(number, out var hand) ? Meshed(hand) : null };
+            one = new Lifted { who = folk.from[k].who, own = Meshed(folk.Own(k)), handOut = folk.handsOut.TryGetValue(folk.from[k].who.number, out var hand) ? Meshed(hand) : null };
             one.turn = one.who.turn;
             one.at = Stood("Somebody spoken with", out one.shown);
             one.at.localPosition = one.who.at;
-            lifted[number] = one;
-            all.SetTriangles(folk.Without(lifted.Keys), 0, false);
+            lifted[id] = one;
+            all.SetTriangles(Left(), 0, false);
         }
         (one.wants, one.gives) = (toward, handOut && toward != null);
+    }
+
+    List<int> Left()
+    {
+        var out_ = new HashSet<int>();
+        foreach (var one in lifted.Values) out_.Add(one.who.number);
+        return folk.Without(out_);
     }
 
     void Turned(float dt)
@@ -105,11 +112,13 @@ public sealed class TownFolkShown : MonoBehaviour
                 if (m != null && made.Remove(m)) Destroy(m);
             Destroy(one.at.gameObject);
         }
-        all.SetTriangles(folk.Without(lifted.Keys), 0, false);
+        all.SetTriangles(Left(), 0, false);
     }
 
-    public IEnumerable<int> Laying(TownFolkMade folk, bool talks = false)
+    public IEnumerable<int> Laying(TownFolkMade folk, System.Func<PlacePerson, bool, int> ids = null)
     {
+        bool talks = ids != null;
+        this.ids = ids ?? ((p, _) => p.number);
         var palette = new Texture2D(Mathf.Max(1, folk.palette.Count), 1, TextureFormat.RGBA32, false) { name = "The folk's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         for (int i = 0; i < folk.palette.Count; i++) palette.SetPixel(i, 0, folk.palette[i]);
         palette.Apply(false);

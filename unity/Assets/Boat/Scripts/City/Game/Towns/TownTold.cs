@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What the talk knows of a kept town (TownTalking), in the town's own metres: whose lines its people have and in whose voice, who each is by the number they stand under, its places and its streets for whoever asks the way, where a hand is held out to a stranger and by whom, and what the weather at the sea is where they live; and that town made into the talk's (TalkTown) for where it stands in the world.
+// What the talk knows of a kept town (TownTalking), in the town's own metres: whose lines its people have and in whose voice, who each is by the number they stand under, its places and its streets for whoever asks the way, where a hand is held out to a stranger and by whom (nobody named: whoever stands nearest), and what the weather at the sea is where they live; and that town made into the talk's (TalkTown) for where it stands in the world.
 public sealed class TownTold
 {
     public sealed class One
@@ -44,13 +44,16 @@ public sealed class TownTold
     public float lookoutWithin;
     public string lookoutDeed, liftDeed, fellDeed;
     public TownDay day;
+    public System.Func<PlacePerson, bool, int> ids = (p, _) => p.number;
+    public System.Func<PlacePerson, PlacePerson> handOut;
+    public System.Func<float, SpokenPart> partAt;
     public System.Func<TalkSign, TalkSign> weather = s => s;
     public TalkSettings settings = TalkSettings.InPlay;
     public float waysMeetWithin = 4.2f;
 
-    public static IEnumerable<IReadOnlyList<TownPerson>> Hours(TownTold told, IReadOnlyList<TownPerson>[] kept) => told?.day == null ? kept : told.day.parts.Select((_, i) => told.day.Folk(i, kept));
+    public static IEnumerable<IReadOnlyList<TownPerson>> Hours(TownTold told, IReadOnlyList<TownPerson>[] kept) => told?.day == null ? kept : told.day.parts.Select((_, i) => told.day.Folk(i, kept, told.ids));
 
-    public TalkTown Town(Vector3 corner, IReadOnlyList<PlacePerson> stand)
+    public TalkTown Town(Vector3 corner, IReadOnlyList<TownPerson> stand)
     {
         var by = new Vector2(corner.x, corner.z);
         var t = new TalkTown { seed = seed, place = 200 + village, name = name, voice = voice, cast = cast, kind = SettlementKind.City, people = people.Length, waysMeetWithin = waysMeetWithin };
@@ -62,7 +65,7 @@ public sealed class TownTold
             t.streets.Add(s);
         }
         var where = new Dictionary<int, Vector3>();
-        foreach (var p in stand) where[p.number] = p.at;
+        foreach (var p in stand) where[ids(p.who, p.Walks)] = p.who.at;
         var middle = Vector2.zero;
         for (int i = 0; i < people.Length; i++)
         {

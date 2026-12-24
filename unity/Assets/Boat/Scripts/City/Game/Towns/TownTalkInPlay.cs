@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The people of a kept town talking in the played world (-talk, with the town's own switch; without a town nothing here is made): the machine that decides asks a few times a second who a raised hand is meant for, who holds one out and what is said (TownTalking), and tells the others; every machine then turns whoever speaks to whoever they speak with (TownFolkShown), hums the line from their mouth and writes it beside their head for the one it is said to.
+// The people of a kept town talking in the played world (-talk, with the town's own switch; without a town nothing here is made): the machine that decides asks a few times a second who a raised hand is meant for, who holds one out and what is said (TownTalking), and tells the others; nobody is spoken with whom one cannot see (Reached); every machine then turns whoever speaks to whoever they speak with (TownFolkShown), hums the line from their mouth and writes it beside their head for the one it is said to.
 public sealed class TownTalkInPlay : MonoBehaviour
 {
-    public const float StepsEvery = 0.2f, SignEvery = 10f, TellsEvery = 3f, Within = 260f, Mouth = 0.86f, SeatedMouth = 0.62f, LongestLate = 30f;
+    public const float StepsEvery = 0.2f, SignEvery = 10f, TellsEvery = 3f, Within = 260f, Mouth = 0.86f, SeatedMouth = 0.62f, LongestLate = 30f, SeenWithin = 9f, EyesUp = 1.55f, ShortOf = 0.45f;
 
     public static bool On => CommandLine.Has(VillageTalk.Flag);
 
@@ -16,10 +16,10 @@ public sealed class TownTalkInPlay : MonoBehaviour
     TownTold told;
     Folk folk;
     TownTalking talking;
-    System.Func<TownFolkShown> shown;
+    System.Func<IReadOnlyList<TownFolkShown>> shown;
     System.Func<TalkSign?> held;
     WordsShown words;
-    TownStoodOne[] people;
+    TownStoodOne[] people, reached;
     readonly List<Hearer> hearers = new();
     readonly Queue<TalkSent> arrived = new();
     readonly Dictionary<int, TalkShown.Spoken> said = new();
@@ -35,7 +35,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
 
     static SpokenBook Book => SpokenKept.Book;
 
-    public static TownTalkInPlay Begin(Transform town, TownTold told, Folk folk, System.Func<TownFolkShown> shown, System.Func<TalkSign?> held)
+    public static TownTalkInPlay Begin(Transform town, TownTold told, Folk folk, System.Func<IReadOnlyList<TownFolkShown>> shown, System.Func<TalkSign?> held)
     {
         var go = new GameObject("The town's talk");
         go.transform.SetParent(town, false);
@@ -43,6 +43,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
         (talk.told, talk.folk, talk.shown, talk.held) = (told, folk, shown, held);
         talk.talking = new TownTalking(told, folk, Book);
         talk.people = new TownStoodOne[folk.people.Count];
+        talk.reached = new TownStoodOne[folk.people.Count];
         var like = FindObjectsByType<VillagePeople>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         if (like.Length > 0 && like[0].talkLetters != null) talk.words = new WordsShown(like[0].talkLetters);
         else Debug.LogError("TOWN TALK no letters in the scene: what is said is heard and not read");
@@ -82,12 +83,13 @@ public sealed class TownTalkInPlay : MonoBehaviour
     {
         using var cost = Cost.Of("TownTalkInPlay.Update");
         var eye = Camera.main;
-        if (eye == null || shown() is not { } now) return;
+        if (eye == null || shown() is not { Count: > 0 } now) return;
         var eyes = eye.transform.position;
         bool near = (eyes - transform.position - Middle).sqrMagnitude < Within * Within;
         if (!near && turned.Count == 0 && said.Count == 0 && arrived.Count == 0 && !(Shared.Keeper && Shared.Together)) return;
-        now.Stands(people);
-        if (now != last) Changed(now);
+        System.Array.Clear(people, 0, people.Length);
+        foreach (var some in now) some.Stands(people);
+        if (now[0] != last) Changed(now[0]);
         double world = GameClock.World;
         float t = GameClock.Time;
         if (Shared.Keeper && GameClock.Reached(next))
@@ -101,7 +103,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
         Write(t, eyes, eye.transform.forward);
     }
 
-    Vector3 Middle => new(folk.town.homes[0].at.x - transform.position.x, 0f, folk.town.homes[0].at.y - transform.position.z);
+    Vector3 Middle => new(told.edges[0].at.x, 0f, told.edges[0].at.z);
 
     void Changed(TownFolkShown now)
     {
@@ -132,7 +134,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Add(c.Who, c.Feet, Quaternion.Euler(0f, c.LookYaw, 0f) * Vector3.forward, c.HandRaised, c.HandHeldOut);
         if (hearers.Count == 0 && talking.Open.Count == 0 && talking.Held == null) return;
         Weather(world);
-        foreach (var s in talking.Decide(world, people, hearers, sign, transform.position))
+        foreach (var s in talking.Decide(world, Reached(), hearers, sign, transform.position))
         {
             arrived.Enqueue(s);
             if (Shared.Together) Send(s);
@@ -140,6 +142,32 @@ public sealed class TownTalkInPlay : MonoBehaviour
         if (talking.Open.Count == 0 || !Shared.Together || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsEvery);
         foreach (var s in talking.Open) Send(s);
+    }
+
+    TownStoodOne[] Reached()
+    {
+        System.Array.Copy(people, reached, people.Length);
+        foreach (var s in talking.Open) reached[s.person] = people[s.person];
+        for (int i = 0; i < reached.Length; i++)
+        {
+            if (!reached[i].here || turned.ContainsKey(i)) continue;
+            bool near = false, seen = false;
+            foreach (var h in hearers)
+            {
+                if (TalkSettings.Apart(h.at, h.high, new Vector2(reached[i].at.x, reached[i].at.z), reached[i].at.y) > SeenWithin) continue;
+                near = true;
+                seen |= Seen(new Vector3(h.at.x, h.high + EyesUp, h.at.y), MouthAt(i));
+            }
+            if (near && !seen) reached[i].here = false;
+        }
+        return reached;
+    }
+
+    static bool Seen(Vector3 from, Vector3 to)
+    {
+        var way = to - from;
+        float far = way.magnitude - ShortOf;
+        return far <= 0f || !Physics.Raycast(from, way.normalized, far, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 
     void Weather(double world)
@@ -208,7 +236,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
 
     bool Speaks(int who, float t) => said.TryGetValue(who, out var s) && t < s.from + s.seconds + 0.4f;
 
-    void Turn(TownFolkShown now, Vector3 mine, float t)
+    void Turn(IReadOnlyList<TownFolkShown> now, Vector3 mine, float t)
     {
         gone.Clear();
         foreach (var (who, o) in turned)
@@ -220,13 +248,13 @@ public sealed class TownTalkInPlay : MonoBehaviour
             }
             if (EyesOf(o.to, mine) is not { } eyes) continue;
             var way = eyes - people[who].at;
-            now.Turns(who, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, o.gives);
+            foreach (var some in now) some.Turns(who, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, o.gives);
         }
         foreach (int who in gone)
         {
             turned.Remove(who);
             goes.Remove(who);
-            now.Turns(who, null, false);
+            foreach (var some in now) some.Turns(who, null, false);
         }
     }
 

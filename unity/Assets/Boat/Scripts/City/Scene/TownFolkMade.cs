@@ -32,7 +32,7 @@ public sealed class TownFolkMade
 
     public static PlacePerson Dressed(PlacePerson p) => new(Vector3.zero, 0f, p.pose, p.number % Dresses, p.Young ? 1.12f : 1.7f, p.cloth, p.old, p.dress);
 
-    public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false)
+    public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null)
     {
         var standing = folk.Where(f => !f.Walks).ToArray();
         this.standing = standing.Select(f => f.who).ToArray();
@@ -46,7 +46,7 @@ public sealed class TownFolkMade
         {
             skins[i] = new PersonSkins();
             if (i < stood) place.body(dress[keys[i / Phases]], skins[i], 2f * Mathf.PI * (i % Phases) / Phases);
-            else place.body(i < all ? standing[i - stood].who : HandOut(gives[i - all]), skins[i], float.NaN);
+            else place.body(i < all ? standing[i - stood].who : HandOut(handOut != null ? handOut(gives[i - all]) : gives[i - all]), skins[i], float.NaN);
         });
         var looks = new Dictionary<string, int>();
         foreach (var (look, skin) in skins.SelectMany(s => s.all))

@@ -5,7 +5,7 @@ using System.Text.Json;
 using NUnit.Framework;
 using UnityEngine;
 
-// The people of the city above the clouds speaking in the played world (TownTalking, TownTold, TownDay, PeakTold): every line the walking page gave them is somebody's here word for word, nobody says a thing twice in an evening, a stranger is held by the hand at each edge before anything is said, nobody is spoken to through a floor, the day empties the streets at night, and what they say of the weather is what lies under them.
+// The people of the city above the clouds speaking in the played world and in the cave (TownTalking, TownTold, TownDay, PeakTold, HollowTold): every line the walking page gave them is somebody's here word for word, nobody says a thing twice in an evening, a stranger is held by the hand at each edge before anything is said, nobody is spoken to through a floor, the day empties the streets at night, and what they say of the weather is what lies under them.
 public class CitiesSpeakTests
 {
     const float Step = 0.2f;
@@ -23,7 +23,7 @@ public class CitiesSpeakTests
         }
     }
 
-    static Folk Folk() => new(Told.Town(Corner, Kept[1].Select(p => p.who).ToArray()));
+    static Folk Folk() => TownTalking.PeopleOf(Told, Corner, Kept);
 
     static TownStoodOne[] Stood(float hour)
     {
@@ -315,5 +315,110 @@ public class CitiesSpeakTests
         for (int i = 0; i < 20; i++) parts[2].Without(new[] { PeakTold.Orrel });
         TestContext.Out?.WriteLine($"a step of the talk with four players {step:0.000} ms, five times a second; taking one out of the still mesh {clock.Elapsed.TotalMilliseconds / 20:0.00} ms once a talk; {parts.Length} parts of the day {corners / 1000}k corners, {corners * 32 / 1e6:0.0} MB, the fullest {parts.Max(p => p.still.triangles.Count / 3) / 1000}k triangles");
         Assert.Less(step, 2.0);
+    }
+
+    static IReadOnlyList<TownPerson>[] InTheCave()
+    {
+        TownPerson One(Vector3 at, int who, string act, int own, PlacePose pose = PlacePose.Stand) => new(new PlacePerson(at, 0f, pose, HollowWardrobe.Number(who, act, own), who is 3 or 9 ? 1.2f : 1.66f, null, who is 6 or 10 or 11));
+        int Body(int i) => HollowTold.Named[i].age switch { AgeBand.Child => 3, AgeBand.Old => 6, _ => i == HollowTold.Noon ? 0 : 1 };
+        var all = Enumerable.Range(0, HollowTold.Named.Length).Select(i => One(HollowTold.Named[i].at, Body(i), i % 2 == 1 ? "hands in the lap, on a seat" : "talking, standing", 40 + i, i % 2 == 1 ? PlacePose.Sit : PlacePose.Stand)).ToList();
+        for (int k = 0; k < 160; k++) all.Add(One(new Vector3(-120f + k * 1.5f, 1.6f, 200f), k % 5 == 0 ? 6 : 4, "listening, standing", 200 + k));
+        all.AddRange(HollowTold.Of(new IReadOnlyList<TownPerson>[] { all, all, all }).edges.Select((e, k) => One(e.at + new Vector3(1.5f, 0f, 1.5f), 4, "talking, standing", 500 + k)));
+        var walks = new TownPerson(new PlacePerson(new Vector3(8f, 12f, 80f), 0f, PlacePose.Walk, 1 + 12 * 3, 1.66f), new[] { new Vector3(8f, 12f, 80f), new Vector3(20f, 12f, 80f) });
+        all.Add(walks);
+        return new IReadOnlyList<TownPerson>[] { all, all, all };
+    }
+
+    [Test]
+    public void InTheCaveTheTwentyFourAreFoundWhereTheyStandAndEverybodyHasANumber()
+    {
+        var kept = InTheCave();
+        var told = HollowTold.Of(kept);
+        Assert.AreEqual(HollowTold.Named.Length, PeopleLines.Count(told.cast));
+        Assert.AreEqual(kept[0].Count, told.people.Length);
+        CollectionAssert.AllItemsAreUnique(kept[0].Select(p => told.ids(p.who, p.Walks)));
+        for (int i = 0; i < HollowTold.Named.Length; i++) Assert.AreEqual(i, told.ids(kept[0][i].who, false), HollowTold.Named[i].name);
+        var folk = TownTalking.PeopleOf(told, Corner, kept);
+        for (int i = 0; i < HollowTold.Named.Length; i++) Assert.AreEqual((HollowTold.Named[i].name, HollowTold.Named[i].age), (folk.people[i].name, folk.people[i].age));
+        var lines = File.ReadAllLines(Path.Combine(Root, "docs/design/cities/hollow/says/town.txt")).Where(l => l.StartsWith("== ")).Select(l => l.Split(' ')[2]);
+        CollectionAssert.AreEqual(HollowTold.Named.Select(n => n.name), lines);
+    }
+
+    [Test]
+    public void InTheCaveNobodySaysWhatIsNotSaidThereAndTheLightIsOnlySpokenOfWhileItFalls()
+    {
+        var v = CityVoice.Of("hollow");
+        var folk = TownTalking.PeopleOf(HollowTold.Of(InTheCave()), Corner, InTheCave()).people;
+        var all = folk.Take(HollowTold.Named.Length).SelectMany(p => PeopleLines.Of("hollow-town", p.index).Select(t => (p.name, line: SpokenLine.Read(t, 0)))).Concat(v.says.Select(t => (name: "anybody", line: SpokenLine.Read(t, 0)))).ToList();
+        foreach (var (name, line) in all)
+        {
+            Assert.LessOrEqual(line.words.Length, 104, $"{name}: {line.words}");
+            Assert.LessOrEqual(System.Text.RegularExpressions.Regex.Matches(System.Text.RegularExpressions.Regex.Replace(line.words.Replace("...", ""), "^No[.!] ", ""), @"[.?!]+(\s|$)").Count, line.words.Length < 60 ? 3 : 2, $"{name}: {line.words}");
+            foreach (var w in v.never) Assert.IsFalse(TalkWords.HasWord(line.words, w), $"{name} never says \"{w}\": {line.words}");
+        }
+        CollectionAssert.IsEmpty(all.Where(l => !l.line.bye && !l.line.hello).GroupBy(l => l.line.words).Where(g => g.Count() > 1).Select(g => g.Key));
+        CollectionAssert.IsEmpty(all.Where(l => l.name == "Nib" || l.name == "Pebble" || l.name == "Lint").Where(l => !System.Text.RegularExpressions.Regex.IsMatch(l.line.words, @"\bNo\b")).Select(l => l.line.words));
+        Assert.AreEqual(SpokenPart.Noon, HollowTold.PartAt(12f));
+        Assert.AreEqual(SpokenPart.Evening, HollowTold.PartAt(14f), "the Light is over, and lids are up");
+        Assert.AreEqual(SpokenPart.Night, HollowTold.PartAt(23f));
+        Assert.AreEqual(SpokenPart.Night, HollowTold.PartAt(3f));
+        using var page = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "tools/walk-page/Talk/words.json")));
+        var said = all.Select(l => l.line.words).Concat(v.greetings).Concat(v.leaveTakings).Concat(v.sayings).ToHashSet();
+        var its = page.RootElement.GetProperty("hollow").EnumerateObject().Where(p => p.Name is not ("asleep" or "out" or "spots" or "voice" or "way" or "side")).SelectMany(p => Texts(p.Value));
+        CollectionAssert.IsEmpty(its.Where(t => !said.Contains(t)), "written for its page and said by nobody here");
+    }
+
+    static IEnumerable<string> Texts(JsonElement e) => e.ValueKind switch
+    {
+        JsonValueKind.String => new[] { e.GetString() },
+        JsonValueKind.Array => e.EnumerateArray().SelectMany(Texts),
+        JsonValueKind.Object => e.EnumerateObject().SelectMany(p => Texts(p.Value)),
+        _ => new string[0],
+    };
+
+    [Test]
+    public void InTheCaveAStrangerIsAskedForTheirLight()
+    {
+        var kept = InTheCave();
+        var told = HollowTold.Of(kept);
+        var asked = new List<string>();
+        var book = new SpokenBook();
+        for (int e = 0; e < told.edges.Length; e++)
+        {
+            var folk = TownTalking.PeopleOf(told, Corner, kept);
+            var talk = new TownTalking(told, folk, book);
+            var people = new TownStoodOne[told.people.Length];
+            foreach (var p in told.day.Folk(1, kept, told.ids)) people[told.ids(p.who, p.Walks)] = new TownStoodOne { at = p.who.at + Corner, pose = p.who.pose, tall = p.who.tall, here = true, walks = p.Walks };
+            var at = told.edges[e].at + Corner;
+            double now = told.settings.TimeOf(4, 9f) - Warmth.DaysEast(World.Of(folk.town.centre).x) * told.settings.daySeconds;
+            var sent = new List<TalkSent>();
+            Vector3 stands = at;
+            for (int k = 0; k < 60; k++, now += Step)
+            {
+                sent.AddRange(talk.Decide(now, people, new[] { new Hearer { id = 0, at = new Vector2(stands.x, stands.z), high = stands.y, facing = Vector2.up } }, TalkSign.Fair, Corner));
+                if (talk.Held is { } h) stands = people[h.who].at + new Vector3(1f, 0f, 0f);
+            }
+            Assert.AreEqual(1, sent.Count(s => s.kind == TalkSent.HandOut && s.about == e), told.edges[e].name);
+            var first = sent.First(s => s.IsLine);
+            Assert.AreEqual((int)TalkKind.Own, first.kind, told.edges[e].name);
+            asked.Add(first.Said(folk, Vector2.zero, told.settings).words);
+        }
+        CollectionAssert.AllItemsAreUnique(asked, "another says it another way");
+        StringAssert.IsMatch("light|mine|Light", string.Join("|", asked));
+        TestContext.Out?.WriteLine(string.Join("\n", asked));
+    }
+
+    [Test]
+    public void AfterLidsDownOneInFiveIsAboutInTheCaveAndTheSmithIsNot()
+    {
+        var kept = InTheCave();
+        var told = HollowTold.Of(kept);
+        int[] Out(float hour) => told.day.Folk(told.day.PartAt(hour), kept, told.ids).Select(p => told.ids(p.who, p.Walks)).ToArray();
+        CollectionAssert.AreEquivalent(Out(23f), Out(3f));
+        CollectionAssert.DoesNotContain(Out(3f), HollowTold.Ember);
+        CollectionAssert.IsSubsetOf(new[] { HollowTold.Wick, HollowTold.Umber, HollowTold.Hush, HollowTold.Fennel }, Out(3f));
+        Assert.That(Out(3f).Length / (float)Out(9f).Length, Is.InRange(0.12f, 0.35f));
+        CollectionAssert.AllItemsAreUnique(Out(3f));
+        CollectionAssert.AllItemsAreUnique(Out(9f));
     }
 }

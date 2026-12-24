@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 
-// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), and those of the city above the clouds, who say their city's lines beside their own (AlsoTheirCitys), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
+// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), and those of the cities above the clouds and in the cave, who say their city's lines beside their own (AlsoTheirCitys), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
 public static class PeopleLines
 {
-    public const string Home = "home", Near = "near", OverTheClouds = "peak-hanging";
+    public const string Home = "home", Near = "near", OverTheClouds = "peak-hanging", InTheCave = "hollow-town";
 
-    static readonly HashSet<string> alsoTheirCitys = new() { OverTheClouds };
+    static readonly HashSet<string> alsoTheirCitys = new() { OverTheClouds, InTheCave };
 
     static readonly Dictionary<string, string[][]> all = new()
     {
@@ -1699,6 +1699,294 @@ public static class PeopleLines
                 "any: No, that's not the ground. That's only cloud.",
                 "any: No. You smell of sea.",
                 "rain: No, it isn't wet. It's cloud, you drink it.",
+            },
+        },
+        ["hollow-town"] = new[]
+        {
+            new[]
+            {
+                "hello: I heard you on the stair. You take it two at a time.",
+                "bye: Mind the drip.",
+                "work: Lines out, lids down, and nobody coughs. They're blind, but they're not deaf.",
+                "evening: I've three boats in and one asleep.",
+                "night: I sit up with the water. Somebody might come.",
+                "any: Nobody's lost while somebody's counting.",
+                "any: I've fetched eleven out of the dark. All of them wanted soup, and one wanted his hat.",
+                "any: You go with the water if you want out. If you want in, ask the flame.",
+                "wind: The boats are talking to each other. That's the wind up there, putting its finger in.",
+            },
+            new[]
+            {
+                "hello: Come near. My voice doesn't go that far, I've trained it.",
+                "bye: Till the Light.",
+                "work: I'm saving my place. It isn't here yet.",
+                "noon: Don't talk. Turn round, like that, and do your back.",
+                "evening: It's gone, but the stone's still warm. Sit on that bit.",
+                "night: I've my lid down. I'm only looking at the inside of it.",
+                "any: This chair's been a rudder. It still pulls to the left.",
+                "any: I knew that stone when it was shorter.",
+                "fog: Today it came down like milk. I drank some.",
+            },
+            new[]
+            {
+                "hello: Stand there. Now put your fingers in your ears, politely.",
+                "bye: Go lit. And quietly, one of us should.",
+                "work: One nail. I straighten it, and then we both have a rest.",
+                "noon: I stop for the Light. The hammer lies in it too.",
+                "evening: One more, and then I'm nobody.",
+                "night: Shh. I'm being good.",
+                "any: I do it by the sound. When it's right it stops complaining.",
+                "any: I've a cat at home. She's never heard me raise my voice.",
+                "storm: That hum up there is in the wrong key. I've told it.",
+            },
+            new[]
+            {
+                "hello: You didn't hear anything. Good, come in.",
+                "bye: Take one. Take the ugly one, it's better.",
+                "work: They like to be told things. I tell them what I'd have said at supper.",
+                "noon: I don't go. Somebody has to stay in the dark with them.",
+                "evening: Picked before the Light, eaten after. In between they just think.",
+                "night: They grow when nobody looks. I look away on purpose.",
+                "any: Grey for soup, brown for frying. The blue one's only for looking at.",
+                "any: I can't abide the sun, myself. It's always there to be thanked.",
+                "rain: It rained up there three days ago. They've just heard.",
+            },
+            new[]
+            {
+                "hello: Careful of the sledge. That's the whole of spring.",
+                "bye: Watch your feet. Green's slow to get up.",
+                "work: Two leaves and a bit. It was a bright week.",
+                "noon: Now push. No, with it, not after it.",
+                "evening: That's their day done. Forty minutes, and they never complain.",
+                "night: I put a cloth over them. They don't need it, I do.",
+                "any: Everybody wants to hold it. Nobody wants to push it.",
+                "any: I've heard there's green up there that nobody carries anywhere. I don't see how it'd live.",
+                "after: A branch came down the hole. I've put it in water, we're all being very kind to it.",
+            },
+            new[]
+            {
+                "hello: Wait, I'm listening. No, not to you, not yet.",
+                "bye: Walk as if it could hear you. It can.",
+                "work: Softly, or it splits.",
+                "noon: You can see right through this one at noon. There's nothing in it, I looked.",
+                "evening: I put them by the lamp, and then I've ten lamps.",
+                "night: I hear them settle, on the shelf. They tick.",
+                "any: Tap, and listen. That one said yes, so I didn't.",
+                "any: They ask what it's for. It's for holding up to things.",
+                "calm: So still that I cut by it. One doesn't get ten such days.",
+            },
+            new[]
+            {
+                "hello: You may come in. One at a time, and none of you running.",
+                "bye: Low and near. That's the whole of the lesson.",
+                "work: Today it's knots. Yesterday it was why one doesn't lick the wall.",
+                "noon: School's out for the Light. It's the only thing they've ever been early for.",
+                "evening: They've gone home. Listen how much room there is.",
+                "night: I still count them, in bed. There's always one more than there should be.",
+                "any: They can all whisper by three. It takes till seven to have something to say.",
+                "any: He asked me how big the sky is. I said, bigger than the hole, and we left it there.",
+                "rain: Rain is easy. We put out bowls and call it sums.",
+            },
+            new[]
+            {
+                "hello: No, you're too big for school.",
+                "bye: No, you go. I've got to sit.",
+                "day: No. My knots aren't for looking at.",
+                "noon: No, that's my patch. You've got a sun at home.",
+                "evening: No, I know it all already.",
+                "night: No, I'm counting lamps. Now I've lost it.",
+                "any: No. I found that nail.",
+                "any: No, I'm not whispering, this is my voice.",
+            },
+            new[]
+            {
+                "hello: No! You walked in my lake.",
+                "bye: No, stay and be the drip.",
+                "day: No, I'm a bat.",
+                "noon: No, don't move. You're on the edge of it.",
+                "evening: No, it was dripping when I got here.",
+                "night: No. If I talk back to it, it goes on till morning.",
+                "any: No. You talk too big.",
+                "storm: No, that wasn't me, that was the hole.",
+            },
+            new[]
+            {
+                "hello: Hold still, you're a good shadow. There, thank you.",
+                "bye: Burn what you need.",
+                "work: It's oil. I'm walking like a bride.",
+                "noon: The only time I can sit. Forty minutes, and nobody wants filling.",
+                "evening: Up go the lids. Listen, that's four hundred small sighs.",
+                "night: Down with it. If you can still read, it's too high.",
+                "any: Somebody burnt a whole finger of oil after lids down. I say nothing, I just look at the house.",
+                "any: A lamp's like a person. Dented is all right, dirty isn't.",
+                "wind: They're all leaning one way. Somebody's left the world open.",
+            },
+            new[]
+            {
+                "hello: Shh. It's the middle of my dark.",
+                "bye: Pull the curtain. No, the other curtain.",
+                "work: I should be asleep. I came out to see who was walking so well.",
+                "noon: They wake me for it. I go in my blanket.",
+                "evening: Good morning.",
+                "night: Now it's nice. You can hear the bread.",
+                "any: That lane's got no lamp on purpose. They sleep by day.",
+                "any: I've met my neighbour twice. He sounds tall.",
+                "rain: It's in the third bowl already. It'll be a wet week, going by the bowls.",
+            },
+            new[]
+            {
+                "hello: Sit. You're blocking a lamp.",
+                "bye: Mind the net. I know it's hard, that's what it's for.",
+                "work: Small holes for small fish. It isn't cruel, they never see it coming.",
+                "noon: I take it out in the Light and look through it. Every fault's a star.",
+                "evening: Pass me that end. We'll get another hour out of this lamp.",
+                "night: My fingers know it. I could do it with you asleep.",
+                "any: Every bit's used. The bit that isn't is my lunch.",
+                "any: They sent me a net from up there once, with the sea still on it. It cried for a week.",
+                "calm: The water's like glass. Even the fish are whispering.",
+            },
+            new[]
+            {
+                "hello: Is it you? You've a different step today.",
+                "bye: Go lit. And tell {19} it wasn't me.",
+                "work: I'm at the grey now. Before that it was grey.",
+                "noon: I bring it down to see what colour it is. It's always a surprise.",
+                "evening: Hear that? Two looms, and never once in step.",
+                "night: I've stopped. That's my heart you hear.",
+                "any: Quilted up and down, for the drip. Sideways it'd just sit there.",
+                "any: One rare green thread, there. I was given it, and I'm not saying.",
+                "fog: The wool drinks it. My cloth's heavier than I am.",
+            },
+            new[]
+            {
+                "hello: Softly. You're in.",
+                "bye: Say goodbye to them too. It's only manners.",
+                "work: They're blind. I wear my good coat out here for nobody.",
+                "noon: They come up for the Light. They can't see it, they just like to be there.",
+                "evening: Two. One for me, one to talk about.",
+                "night: I fish best with my lid down. Then we're even.",
+                "any: There's something down there that lights up. I told them at supper, and they gave me the small spoon.",
+                "any: A sailor said people live at the bottom of the sea, with lamps. Poor soul, he'd come by the crawl.",
+                "storm: They go deep when the hole hums. I go home.",
+            },
+            new[]
+            {
+                "hello: You're wet. No, you're not, then come here and hold this.",
+                "bye: Wring it, don't wish it.",
+                "work: That's yours, by the soup. I'd know it anywhere.",
+                "noon: Four of us to a sheet, and nobody lets the corner drop.",
+                "evening: All white again. That's the town, hanging there.",
+                "night: The pans fill by themselves now. Plink, and nobody's thanked.",
+                "any: White's for being found. So it's worth the rubbing.",
+                "any: He's in the clean one and she's in the clean one. We've all noticed.",
+                "rain: Softer water today. It's been somewhere nice.",
+            },
+            new[]
+            {
+                "hello: Come near. I don't call my prices, I mention them.",
+                "bye: Think about it. Quietly, I'll hear.",
+                "work: Not heavy. Only quiet.",
+                "noon: Walk with me, I sell as I go. The stall's got a place to be.",
+                "evening: Half price, now that you can't see it.",
+                "night: I'm shut. I'm only sitting here being shut.",
+                "any: Boards. I can smell which ship.",
+                "any: I had an orange once. I sold looks at it for a week, and then we all had a bit.",
+                "after: Things come down the hole after a wind. That hat's for sale, if it isn't yours.",
+            },
+            new[]
+            {
+                "hello: There's a cup. It's mine, but there's another.",
+                "bye: Take the step slowly. It takes you slowly, too.",
+                "work: I'm off my shift. I'm on my second soup.",
+                "noon: Go on, I've seen it. No, wait, I'm coming.",
+                "evening: We're all sitting here not saying anything about her soup.",
+                "night: One more, and then we'll all pretend we've gone.",
+                "any: It's yesterday's soup. The good part's from the day before.",
+                "any: Lean in. Everybody can hear, but it's nicer if they have to try.",
+                "wind: Shut that curtain. Somebody's weather's getting in my cup.",
+            },
+            new[]
+            {
+                "hello: Not now, I'm holding it in. No, it's gone. Hello.",
+                "bye: If you hear me in a while, it's nothing about you.",
+                "work: Behind two curtains, and then you let it out. You come back a better man, hoarse.",
+                "noon: Nobody's cross at noon. It'd be a waste of the good bit.",
+                "evening: I went twice today. It was about a spoon.",
+                "night: I'm mild now. Ask me for something.",
+                "any: My father shouted once in the hall itself. It was still coming back when I was born.",
+                "any: It's a good hole, that one. You put in a word, and it keeps it.",
+                "storm: Even the mountain's got to, sometimes. Hear it?",
+            },
+            new[]
+            {
+                "hello: Don't lean on that. It thinks it's still a deck.",
+                "bye: Go lit. That third step was a mast, treat it kindly.",
+                "work: This was a mast. Now it's four chairs.",
+                "noon: I turn them over in the Light, so they dry on the side they remember.",
+                "evening: Ship, table, cradle. Then we burn it, and somebody's warm.",
+                "night: They creak when the hall cools. They're all dreaming of leaving.",
+                "any: That door's off a boat called something. The rest of the name's the shelf.",
+                "any: You came on a boat? How big's the table in it?",
+                "rain: Wood swells three days after rain up there. I plan my drawers by it.",
+            },
+            new[]
+            {
+                "hello: I wasn't listening. What was the end of it?",
+                "bye: You never heard it from me. Nobody ever does.",
+                "work: I'm just sitting. It's astonishing what goes by.",
+                "noon: Look who's sitting next to whom. No, don't look.",
+                "evening: Lids up, and now we'll hear something.",
+                "night: That lamp's been winking for a quarter of an hour. It's not to me.",
+                "any: Somebody's walking behind you. It's you, it comes back.",
+                "any: {20} says I talk. I said nothing, for a whole supper, and told everybody.",
+                "fog: Nobody can see who's with whom today. It's dreadful.",
+            },
+            new[]
+            {
+                "hello: She was just saying. Weren't you?",
+                "bye: Go on, go. We can't start till you've left.",
+                "work: I'm resting. She's doing it for both of us.",
+                "noon: Move over. Everybody loves everybody for forty minutes.",
+                "evening: Now, where had we got to? Oh, him.",
+                "night: I'm asleep. Go on, though.",
+                "any: I don't hold with gossip. I just hold it.",
+                "any: {13} saw a light under the lake again. We gave him a chair and changed the subject.",
+                "calm: You can hear them wash up across the lake. That's her good bowl.",
+            },
+            new[]
+            {
+                "hello: Is that your face? I'd kept it lower down.",
+                "bye: Go by the wall. It remembers things for you.",
+                "work: I've never seen a horizon. They tell me it's thin.",
+                "noon: It comes from somewhere, you know. I've never said so to anybody.",
+                "evening: Count the lamps in the lake as well. That's the ones who've gone, I think.",
+                "night: I was born with the lids down. I've been polite about it ever since.",
+                "any: There's a town on the roof, above the clouds. It stands to reason, somebody has to live up there.",
+                "any: I told them there's people on top, tied on with string. They tucked my blanket in.",
+                "storm: They'll be wet up there, the ones on the roof. No, they laugh when I say it.",
+            },
+            new[]
+            {
+                "hello: No, my lid's up. You can see me.",
+                "bye: No, me first. I've got the light.",
+                "day: No, that's my knot, I got it on the crooked stair.",
+                "noon: No, it's on my hand. I've got it, look.",
+                "evening: No, I carry mine myself.",
+                "night: No, it's not out. It's thinking.",
+                "any: No, you can hold it when you're four.",
+                "fog: No, I can't find you, don't help.",
+            },
+            new[]
+            {
+                "hello: You're standing where it'll be. That's all right, it isn't yet.",
+                "bye: Till the Light. It's never once been late.",
+                "work: It'll be at the third step by the time you've sat.",
+                "noon: Not that stone, this one. It's always this one, today.",
+                "evening: It looked back once from the wall. It does.",
+                "night: I walk its way in the dark. It'd be rude to have forgotten.",
+                "any: I don't make it come. I only stand where it's going to, and people thank me.",
+                "any: Higher up the stair in winter, down by the fall in summer. We don't need any other calendar.",
+                "fog: It was only half here today. I bowed anyway.",
             },
         },
     };

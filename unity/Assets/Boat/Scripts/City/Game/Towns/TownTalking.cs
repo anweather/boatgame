@@ -21,12 +21,12 @@ public sealed class TownTalking
         this.told = told;
         this.folk = folk;
         this.book = book;
-        round = new TalkRound(folk, told.settings) { book = book, meetsFirst = false };
+        round = new TalkRound(folk, told.settings) { book = book, meetsFirst = false, partAt = told.partAt };
         stands = new TalkStand[folk.people.Count];
         for (int i = 0; i < stands.Length; i++) stands[i].mood = TalkMood.Away;
     }
 
-    public static Folk PeopleOf(TownTold told, Vector3 corner, IReadOnlyList<TownPerson>[] kept) => told == null ? null : new Folk(told.Town(corner, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(kept[(int)PlaceHour.Noon], p => p.who))));
+    public static Folk PeopleOf(TownTold told, Vector3 corner, IReadOnlyList<TownPerson>[] kept) => told == null ? null : new Folk(told.Town(corner, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.SelectMany(kept, k => k))));
 
     public IReadOnlyCollection<TalkSent> Open => open.Values;
 
@@ -95,7 +95,20 @@ public sealed class TownTalking
         if (TalkSettings.Apart(one.at, one.high, Level(at), at.y) > HeldFrom || met.Contains((edge, one.id, Day(now)))) return -1;
         foreach (int who in told.edges[edge].who)
             if (Free(who, people, at)) return who;
-        return -1;
+        return told.edges[edge].who.Length > 0 ? -1 : NearestTo(at, people);
+    }
+
+    int NearestTo(Vector3 edge, IReadOnlyList<TownStoodOne> people)
+    {
+        int best = -1;
+        float least = KeepersWithin;
+        for (int i = 0; i < people.Count; i++)
+        {
+            if (!people[i].here || folk.people[i].age == AgeBand.Child || !Free(i, people, edge)) continue;
+            float far = TalkSettings.Apart(Level(people[i].at), people[i].at.y, Level(edge), edge.y);
+            if (far < least) (least, best) = (far, i);
+        }
+        return best;
     }
 
     void StillHeld((int who, int to, int edge, double since) h, double now, IReadOnlyList<TownStoodOne> people, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
@@ -108,7 +121,7 @@ public sealed class TownTalking
         if (!taken && far <= LetGo && now - h.since < GivesUp && round.talkers[h.who].talkingTo < 0) return;
         met.Add((h.edge, h.to, Day(now)));
         sent.Add(new TalkSent(h.who, h.to, TalkSent.HandBack, -1, false, now));
-        if (taken && round.talkers[h.who].talkingTo < 0) round.Tells(h.who, h.to, TalkKind.Greeting);
+        if (taken && round.talkers[h.who].talkingTo < 0) round.MeetsAStranger(h.who, h.to, now);
         held = null;
     }
 

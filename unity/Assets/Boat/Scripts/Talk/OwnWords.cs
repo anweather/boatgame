@@ -44,6 +44,12 @@ public static class OwnWords
 
     public static string[] Byes(Person p) => TheirsFirst(p, l => l.bye);
 
+    public static SpokenLine Stranger(Person p, SpokenWhen now, SpokenBook book)
+    {
+        var may = Of(p).Where(l => l.stranger && Speaks(l, p) && book.LastSaid(KeyOf(p, l)) != now.evening).ToList();
+        return may.Count > 0 ? First(may, p, now, book) : null;
+    }
+
     static string[] TheirsFirst(Person p, System.Func<SpokenLine, bool> which)
     {
         var all = Of(p).Where(l => which(l) && Speaks(l, p)).ToList();
@@ -55,7 +61,7 @@ public static class OwnWords
 
     public static bool May(SpokenLine l, Person p, SpokenWhen now, SpokenBook book)
     {
-        if (l.hello || l.bye || l.OfAJob || l.first != CrewLacks.Nothing || !Speaks(l, p) || !l.Fits(now)) return false;
+        if (l.hello || l.bye || l.stranger || l.OfAJob || l.first != CrewLacks.Nothing || !Speaks(l, p) || !l.Fits(now)) return false;
         int last = book.LastSaid(KeyOf(p, l));
         if (last == now.evening || l.once && last != SpokenBook.Never) return false;
         foreach (var d in l.done)
