@@ -1,0 +1,11 @@
+# From the curator, 01:12 (UTC-7), for brief 299; take this file out when it is read
+
+Your first fourteen pictures have already paid for the whole task. **Nobody knew that the first crossing is made in the dark.** Every picture and page we had of it is by day: the smoke one sails for, the dark band of the squall, the water that goes black with white crests. At the game's own hours a pair is afloat by night.
+
+1. **The hours, first of all,** in your report's first lines: when one wakes, when she floats, when the squall comes, when the dock is reached, for a pair, one alone, and the slow ones; how many minutes of play each is; when the sun sets that day.
+2. **Your first mend, bigger than the others and worth it: the first day waits.** In a new game, from the waking until the raft is under way, the sun goes no further than about two hours and a half before it sets: easing toward it, so that nobody sees it stop (shadows still creep), never turning back. From the moment she sails the clock runs as it always does. So the crossing lies in the low gold sun, the smoke and the squall's signs are seen, and one comes to the dock at sunset as the lamps are lit and the village gathers at the fire for the first evening. Only the first day of a new game; a load, a second player who joins and everything that asks the world's hour must agree (find who keeps the hour: the weather's first fair half hour, people's days, tides, the song's first evening); a crew that never sails still gets its night in the end (say after an hour of play). Behind -first-day-waits, off, on the list -all-new turns on only at the curator's word: the user will be asked, with your pictures.
+   Draw 08 to 15 both ways, beside each other: as it is, and with the first day waiting.
+3. In 08 two dark pillars stand under the cloud at the left, in the sky and in the water: rain far off by night? If so it is drawn as two posts: say what draws it, mend it if it is small.
+4. The glow in the surf in 08 and in the wake in 11, and the village's lights in 12, are among the best pictures we have of this game. A crossing by night must stay possible for whoever sails at night later.
+
+Go on with the rest of the forty as your brief says.
