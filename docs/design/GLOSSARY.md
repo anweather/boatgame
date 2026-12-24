@@ -1141,7 +1141,8 @@ and the sailing word follows once in brackets.
   and kelp and birds gathered along it. Not the **tide**.
 
 **Crow's nest**
-: The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
+: The small platform high on the ship's middle mast, over her topsail, reached by the rope ladders (D21, #1711). The highest eye on a boat: it looks over
+  every sail, so whoever is **aloft** sees a reef sooner than the one at the wheel, and calls it down.
 
 **Development line** (`develop`), **release line** (`main`) and a **work branch**
 : The repository's branches by git flow (D54, T137, `tools/lib/branches.mjs`). The **development line**, `develop`, is
