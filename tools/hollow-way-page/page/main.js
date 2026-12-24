@@ -305,6 +305,10 @@ function frame(dt) {
     flames.push({ foot: p, lean: [0, 0, 0], strong: 0.9 });
   }
   const day = dayAt(eye), glow = glowAt(eye), dark = strong <= 0 && torches.every((t) => t[3] < 1 || far(t, eye) > 7) && day < 0.02;
+  if (dark && state.walking && !state.pose && !state.torch && !state.toldDark && eye[0] > 56 && eye[0] < 110) {
+    state.toldDark = true;
+    hint('Dark from here on. Torches lay by an ember, back where it was light.', 9);
+  }
   state.touch += ((dark ? 0.16 : 0) - state.touch) * (1 - Math.exp(-dt / (dark ? 6 : 0.6)));
   const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(1.4, 3.4, glow) * (strong > 0 ? clamp(0.3 + airAt(eye) * 0.5, 0.42, 1) * clamp(0.45 + airAt(lit0At(torches)) * 1.1, 0.6, 1) : 1.8);
   state.exposure = state.pose ? wants : state.exposure + (wants - state.exposure) * (1 - Math.exp(-dt / (wants > state.exposure ? 2.6 : 0.5)));
