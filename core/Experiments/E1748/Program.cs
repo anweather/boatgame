@@ -1,7 +1,8 @@
-// After the storm the island runs with water (#1748): `e1748 falls <seed> [how many]` counts the thin falls and the streams of a world's highest islands, with home, the forest island and the Evening Door, how much drains to them and how long each runs after a shower of ten minutes; `e1748 storms <seed> <key>` times the weather's past there, says when its own rain falls in the first six hours, and names a ford a stream.
+// After the storm the island runs with water (#1748): `e1748 falls <seed> [how many]` counts the thin falls and the streams of a world's highest islands, with home, the forest island and the Evening Door, how much drains to them and how long each runs after a shower of ten minutes; `e1748 storms <seed> <key>` times the weather's past there, says when its own rain falls in the first six hours, and names a ford a stream; `e1748 laid <seed> <key, home, forest or door> <folder> <minutes of rain>` writes what the sea bench draws of it (--run-off <folder> --since 10).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 
@@ -12,11 +13,20 @@ public static class Program
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         int seed = int.Parse(args[1]);
         if (args[0] == "storms") return Storms(seed, args[2]);
+        if (args[0] == "laid")
+        {
+            Directory.CreateDirectory(args[3]);
+            var plan = PlanOf(seed, args[2]);
+            Console.WriteLine($"its middle: {plan.centre.x:0.0} {plan.centre.y:0.0}");
+            File.WriteAllText(Path.Combine(args[3], "runoff.json"), RunOffLaid.Write(args[3], plan, float.Parse(args[4]), -1f));
+            return 0;
+        }
         int most = args.Length > 2 ? int.Parse(args[2]) : 8;
         var source = MadeIslands.Use();
         Console.WriteLine("island\thigh\tacross\tfalls\tmedian drop\ttallest\tbroadest drains m2\tleft after 0, 5, 10, 30, 90 min\tstreams\tlargest drains\tmost m3/s\ttriangles\tseconds");
         Said("home", IslandWorld.Current.Home(seed));
         Said("forest", IslandPlan.Forest(seed));
+        Said("the Evening Door", PlanOf(seed, "door"));
         foreach (var placed in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).OrderByDescending(p => p.recipe.peak).Take(most))
         {
             source.Only = placed.key;
@@ -29,9 +39,9 @@ public static class Program
 
     static void Said(string name, IslandPlan plan)
     {
-        double from = GameClock.WorkerSeconds;
+        long from = Environment.TickCount64;
         var g = RunOffAnswered.For(plan);
-        double took = GameClock.WorkerSeconds - from;
+        double took = (Environment.TickCount64 - from) / 1000.0;
         const double begins = 12000.0, ends = begins + 600.0;
         float Rain(double t) => t >= begins && t < ends ? 1f : 0f;
         int Left(double after)
@@ -48,6 +58,13 @@ public static class Program
     {
         if (key == "home") return IslandWorld.Current.Home(seed);
         if (key == "forest") return IslandPlan.Forest(seed);
+        if (key == "door")
+        {
+            var folder = Path.Combine("unity/Assets/StreamingAssets", EveningDoorHanded.FolderName);
+            var rock = DoorRock.Read(folder);
+            EveningDoorHanded.HandIn(IslandWorld.Current, EveningDoorHanded.Read(folder, rock), rock);
+            return IslandWorld.Current.EveningDoor(seed);
+        }
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).Find(p => p.key == int.Parse(key));
         var source = MadeIslands.Use();
         source.Only = placed.key;
@@ -61,17 +78,17 @@ public static class Program
         var plan = PlanOf(seed, key);
         var g = RunOffAnswered.For(plan);
         Console.WriteLine($"its middle: {plan.centre.x:0.0} {plan.centre.y:0.0}");
-        double from = GameClock.WorkerSeconds;
+        long from = Environment.TickCount64;
         var rain = new WeatherThen(seed, Pace.Settings, 0f).RainRound(plan.centre);
         var now = new RunOffNow(g, plan.half);
         now.At(20000.0, rain);
-        Console.WriteLine($"the first look at three hours of rain at {RunOffNow.Places} places: {(GameClock.WorkerSeconds - from) * 1000.0:0} ms");
-        from = GameClock.WorkerSeconds;
+        Console.WriteLine($"the first look at three hours of rain at {RunOffNow.Places} places: {(Environment.TickCount64 - from):0} ms");
+        from = Environment.TickCount64;
         for (int k = 1; k <= 60; k++) now.At(20000.0 + k * RainPast.Step, rain);
-        Console.WriteLine($"each {RainPast.Step:0} s after: {(GameClock.WorkerSeconds - from) * 1000.0 / 60.0:0.00} ms");
-        from = GameClock.WorkerSeconds;
+        Console.WriteLine($"each {RainPast.Step:0} s after: {(Environment.TickCount64 - from) / 60.0:0.00} ms");
+        from = Environment.TickCount64;
         for (int k = 1; k <= 60; k++) now.At(21200.0 + k * 0.01, rain);
-        Console.WriteLine($"each look between: {(GameClock.WorkerSeconds - from) * 1000.0 / 60.0:0.00} ms");
+        Console.WriteLine($"each look between: {(Environment.TickCount64 - from) / 60.0:0.00} ms");
         bool was = false;
         for (double t = 0.0; t < 6 * 3600.0; t += 60.0)
         {

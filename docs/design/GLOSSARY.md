@@ -145,6 +145,10 @@ and the sailing word follows once in brackets.
   throat, how much breath, how rough, how far through the nose; theirs for life). Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
+**Run-off**
+: The rain that comes down an island's ground (`RunOff`, `-after-the-rain`). A **gully fall** is a thin white fall that hangs in a cliff's
+  gully while it lasts; the **brown fan** is the stain before a stream's mouth.
+
 **Shower**
 : Rain from one heaped cloud on a fair afternoon (`Showers`): the heap grows tall, then a grey veil hangs under it for two
   to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a

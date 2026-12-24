@@ -100,6 +100,11 @@ function compiledAlone(t, keyword) {
     dxc(join(out, 'falls-pass.hlsl'), 'ps', falls.fragment, `${name}.frag.spv`, [...defines, '-I', landShaders]);
     reflects[name] = reflect(`${name}.frag.spv`);
   }
+  const running = passProgram(readFileSync(join(landShaders, 'RunOff.shader'), 'utf8'), 0);
+  writeFileSync(join(out, 'runoff-pass.hlsl'), `${running.text}\n${readFileSync(join(here, 'runoff.hlsl'), 'utf8')}`);
+  dxc(join(out, 'runoff-pass.hlsl'), 'vs', 'BenchVert', 'runoff.vert.spv', ['-I', landShaders]);
+  dxc(join(out, 'runoff-pass.hlsl'), 'ps', running.fragment, 'runoff.frag.spv', ['-I', landShaders]);
+  for (const stage of ['vert', 'frag']) reflects[`runoff-${stage}`] = reflect(`runoff.${stage}.spv`);
   const wake = passProgram(readFileSync(join(seaShaders, 'Wake.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'wake-pass.hlsl'), wake.text);
   dxc(join(out, 'wake-pass.hlsl'), 'vs', wake.vertex, 'wake.vert.spv');
@@ -123,6 +128,18 @@ export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? (manyStars ?
 
 const fansGiven = process.argv.includes('--fans') ? process.argv[process.argv.indexOf('--fans') + 1].split('/').map((f) => f.split(',').map(Number)) : null;
 const fansLaid = () => (fansGiven ? { _SeaFans: [0, 1, 2, 3].flatMap((k) => { const [x, z, , , reach, strength] = fansGiven[k] ?? [0, 0, 0, 0, 0, 0]; return [x, z, reach, strength]; }), _SeaFanWays: [0, 1, 2, 3].flatMap((k) => { const f = fansGiven[k] ?? [0, 0, 0, 1, 0, 0, 0, 0]; return [f[2], f[3], f[6], f[7]]; }) } : {});
+
+const argOf = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
+
+function runOffOver(seq, reflects, g, v, span) {
+  const folder = argOf('--run-off');
+  if (!folder) return;
+  const said = JSON.parse(readFileSync(join(folder, 'runoff.json'), 'utf8')), at = argOf('--run-off-at').split(',').map(Number), blown = g._SeaWind;
+  for (const file of ['runoff.bin', 'runoff-tris.bin']) linkSync(join(folder, file), join(seq.folder, file));
+  seq.lines.push('mesh runoff runoff.bin runoff-tris.bin 3,3,4,4');
+  const globals = { ...g, _RunOff: said.moments[(argOf('--since') ?? '0').trim()].rows, _RunOffWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _RunOffSpan: span, unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, at[0], 0, at[1], 1] };
+  seq.step('runoff.vert.spv', 'runoff', reflects['runoff-frag'].ubos?.length ? reflects['runoff-frag'] : reflects['runoff-vert'], { globals, outputs: ['lit'], depth: 'deep', draw: { mesh: 'runoff', count: said.count }, mix: true });
+}
 
 export function seaProgram(t, out, keyword, shore = false, high = false, met = stormSea, hull = false) {
   const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${fansGiven ? '-fans' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
@@ -522,6 +539,7 @@ export function draw(v) {
     });
     if (!craft) beside('lit', 'deep');
     land?.falls(reflects, g, 'lit', 'deep');
+    runOffOver(seq, reflects, g, v, (2 * Math.tan((v.fov * Math.PI) / 360)) / high);
     if (g._WaterlineLook?.[3]) seq.step('waterline.vert.spv', 'waterline', reflects.waterline, { globals: g, outputs: ['lit'], images: { _BenchProbe: 'probe', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _CameraOpaqueTexture: 'solid', _CameraDepthTexture: 'solidDeep' }, mix: true });
     const cs = readFileSync(join(seaShaders, '../Spray.cs'), 'utf8'), fade = sprayFades(cs, existsSync(join(seaShaders, '../SprayTorn.cs')) ? readFileSync(join(seaShaders, '../SprayTorn.cs'), 'utf8') : '');
     for (const { name, count } of sea.spray ?? []) {
@@ -595,7 +613,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  value('fans');
+  for (const name of ['fans', 'run-off', 'run-off-at', 'since']) value(name);
   for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs', 'craft-half', 'gust', 'crossing', 'crossing-bearing', 'crossing-metres', 'crossing-turn', 'isles']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;

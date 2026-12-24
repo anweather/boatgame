@@ -4,8 +4,8 @@ using UnityEngine;
 // The gullies of an island's own ground (#1748): water is led down by the priority flood (Flood); where LeastDrains or more has drained together and the way down is steeper than Steep over LeastDrop metres a thin fall hangs after rain, one joining another where their gullies meet, the MostFalls that show the most kept; and where MouthDrains or more comes to the sea a stream ends. How late each patch's water is comes from the length and steepness of its way down.
 public static class Gullies
 {
-    public const float LeastDrains = 500f, MouthDrains = 40000f, Steep = 0.8f, LeastDrop = 12f, Channel = 0.9f, Fastest = 3f, PointEvery = 7f;
-    public const int Gap = 2, MostLate = 60;
+    public const float LeastDrains = 500f, MouthDrains = 40000f, Steep = 0.8f, LeastDrop = 12f, Channel = 0.9f, Fastest = 3f, PointEvery = 7f, DropEvery = 14f;
+    public const int Gap = 2, MostParts = 6, MostLate = 60;
 
     public static RunOffGround Of(float reach, System.Func<Vector2, float> height, IReadOnlyList<GorgePlan> rivers = null)
     {
@@ -127,13 +127,17 @@ public static class Gullies
     static void Laid(List<Vector3> into, List<Vector2> way, System.Func<Vector2, float> height)
     {
         for (int k = 1; k < way.Count - 1; k++) way[k] = (way[k - 1] + way[k] * 2f + way[k + 1]) * 0.25f;
-        float since = 0f;
-        for (int k = 0; k < way.Count; k++)
+        Vector3 On(Vector2 p) => new(p.x, Mathf.Max(height(p), 0f), p.y);
+        var last = On(way[0]);
+        into.Add(last);
+        for (int k = 1; k < way.Count; k++)
         {
-            if (k > 0) since += (way[k] - way[k - 1]).magnitude;
-            if (k > 0 && k < way.Count - 1 && since < PointEvery) continue;
-            since = 0f;
-            into.Add(new Vector3(way[k].x, Mathf.Max(height(way[k]), 0f), way[k].y));
+            var next = On(way[k]);
+            var from = new Vector2(last.x, last.z);
+            if (k < way.Count - 1 && (way[k] - from).magnitude < PointEvery && last.y - next.y < DropEvery) continue;
+            int parts = Mathf.Clamp(Mathf.CeilToInt((last.y - next.y) / DropEvery), 1, MostParts);
+            for (int p = 1; p <= parts; p++) into.Add(On(Vector2.Lerp(from, way[k], p / (float)parts)));
+            last = next;
         }
     }
 

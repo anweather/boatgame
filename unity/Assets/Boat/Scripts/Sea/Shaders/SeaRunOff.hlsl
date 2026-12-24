@@ -8,7 +8,7 @@
 
 float4 _SeaFans[SEA_FANS], _SeaFanWays[SEA_FANS];
 
-static const half3 FanBrown = half3(0.25, 0.14, 0.05), FanThin = half3(0.17, 0.135, 0.065), FanAbsorbs = half3(1.1, 1.7, 2.6);
+static const half3 FanBrown = half3(0.33, 0.17, 0.05), FanThin = half3(0.17, 0.135, 0.065), FanAbsorbs = half3(1.1, 1.7, 2.6);
 
 float2 FanAt(float2 still)
 {
@@ -38,7 +38,7 @@ half3 FanOver(half3 color, float2 fan, half3 light, inout half3 absorbed)
 {
     absorbed += fan.x * FanAbsorbs;
     color = lerp(color, lerp(FanThin, FanBrown, fan.x) * light, 0.94 * saturate(1.5 * fan.x));
-    return lerp(color, 0.6 * light, 0.35 * fan.y);
+    return lerp(color, 0.75 * light, 0.65 * fan.y);
 }
 
 #endif

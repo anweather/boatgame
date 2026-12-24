@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../../tools/ashore-bench/Laid/RunOffLaid.cs" Link="Laid/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -4,7 +4,7 @@ using UnityEngine;
 // What is drawn of an island's run-off (#1748): one mesh for the whole island, in its own frame, a ribbon a thin fall and a ribbon a stream, each corner naming the row (RunOffNow.rows) that says how much runs there now, so nothing is made again as the water comes and goes. The same few triangles stand before the island itself and before its far shape. Shaders/RunOff.shader draws it.
 public sealed class RunOffShape
 {
-    public const float Off = 0.6f, StreamEvery = 9f, Fastest = 17f, StripsTo = 60f;
+    public const float Off = 0.6f, StreamEvery = 9f, Fastest = 17f, StripsTo = 60f, Wanders = 3.2f, WanderEvery = 31f;
     const float Gravity = 9.81f;
 
     public readonly List<Vector3> at = new(), outward = new();
@@ -29,6 +29,8 @@ public sealed class RunOffShape
 
     static float Grain(int row) => row * 0.618034f % 1f;
 
+    static float Sways(int row, float along) => 0.65f * Mathf.Sin(along / WanderEvery + 6.283f * Grain(row)) + 0.35f * Mathf.Sin(2.7f * along / WanderEvery + 17f * Grain(row));
+
     void Fall(GullyFall f, int row)
     {
         float along = 0f, whole = 0f;
@@ -38,7 +40,8 @@ public sealed class RunOffShape
             Vector3 run = f.at[Mathf.Min(k + 1, f.at.Count - 1)] - f.at[Mathf.Max(k - 1, 0)], out_ = new(run.x, 0f, run.z);
             out_ = out_.sqrMagnitude > 1e-6f ? out_.normalized : Vector3.forward;
             if (k > 0) along += (f.at[k] - f.at[k - 1]).magnitude;
-            Pair(f.at[k] + (out_ + Vector3.up) * Off, out_, new Vector4(0f, along, Aged(f.at[0].y - f.at[k].y), 0f), new Vector4(row, along / Mathf.Max(whole, 1f), Grain(row), 0f), k > 0);
+            var aside = new Vector3(-out_.z, 0f, out_.x) * (Wanders * Mathf.Min(1f, along / WanderEvery) * Sways(row, along));
+            Pair(f.at[k] + (out_ + Vector3.up) * Off + aside, out_, new Vector4(0f, along, Aged(f.at[0].y - f.at[k].y), 0f), new Vector4(row, along / Mathf.Max(whole, 1f), Grain(row), 0f), k > 0);
         }
     }
 

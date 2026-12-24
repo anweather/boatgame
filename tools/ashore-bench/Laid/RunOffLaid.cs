@@ -4,12 +4,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 public static class RunOffLaid
 {
     public static readonly float[] Moments = { -1000f, -2f, 0f, 2f, 5f, 10f, 20f, 30f, 60f, 90f };
     const double Ends = 60000.0;
+
+    static void Raw<T>(string file, List<T> of) where T : struct => File.WriteAllBytes(file, MemoryMarshal.AsBytes<T>(of.ToArray()).ToArray());
 
     public static string Write(string folder, IslandPlan plan, float minutes, float side)
     {
@@ -22,8 +25,8 @@ public static class RunOffLaid
             Vector4 c = shape.corner[k], m = shape.more[k];
             v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.x, c.y, c.z, c.w, m.x, m.y, m.z, m.w });
         }
-        Bytes.Write(Path.Combine(folder, "runoff.bin"), v);
-        Bytes.Write(Path.Combine(folder, "runoff-tris.bin"), shape.tris);
+        Raw(Path.Combine(folder, "runoff.bin"), v);
+        Raw(Path.Combine(folder, "runoff-tris.bin"), shape.tris);
         var way = side < 0f ? Vector2.zero : new Vector2(Mathf.Sin(side * Mathf.Deg2Rad), Mathf.Cos(side * Mathf.Deg2Rad));
         float Rain(Vector2 at, double t) => t >= Ends - minutes * 60.0 && t < Ends && (side < 0f || Vector2.Dot(at, way) > 0f) ? 1f : 0f;
         string N(IEnumerable<float> of) => string.Join(",", of.Select(x => x.ToString("0.####", CultureInfo.InvariantCulture)));
