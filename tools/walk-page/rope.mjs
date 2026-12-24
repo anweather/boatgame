@@ -99,8 +99,12 @@ export class Player {
         await new Promise((r) => setTimeout(r, 12));
       }
       if (this.film) await this.page.screenshot({ path: join(this.film.folder, `${String(this.film.n++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88, timeout: 60000 });
-      await this.hears(Math.min(part, n - i) * Step / 1000);
+      const news = await this.hears(Math.min(part, n - i) * Step / 1000);
       if (done) return true;
+      if (news && this.serves) {
+        this.stopped = true;
+        return false;
+      }
     }
     return false;
   }
@@ -126,6 +130,7 @@ export class Player {
     if (f.stage !== was.stage && f.stage === 18) this.felt.push('she says: "Tomorrow."');
     if (f.water > 12 && was.water <= 12) this.felt.push('children shout, running; water runs along beside them');
     this.last = f;
+    return f.creaks > was.creaks;
   }
 
   async shot(name) {
@@ -151,9 +156,10 @@ export class Player {
     if (word === 'tend') {
       const stage = await this.page.evaluate(async (name) => (await import('./tied.js')).Stage[name], rest[0]);
       for (let left = Number(rest[1] ?? 60) * 5; left > 0; left--) {
-        const { stage: now, slack, word: asked } = await this.page.evaluate(() => (({ stage, Slack, word }) => ({ stage, slack: Slack, word }))(window.walk.tied.round));
+        const { stage: now, slack, word: asked, tugs } = await this.page.evaluate(() => (({ stage, Slack, word, tugs }) => ({ stage, slack: Slack, word, tugs }))(window.walk.tied.round));
         if (now === stage) return;
-        if (asked === 2 && slack < 0.3) this.gives = true;
+        if (asked === 2 && tugs >= (this.tugs ?? 0) + 2 && slack < 0.3) this.gives = true;
+        if (this.gives || asked === 1) this.tugs = tugs;
         if (slack > 1) this.gives = false;
         await this.key('KeyE', !this.gives);
         if (await this.steps(0.2, stage)) break;
@@ -208,7 +214,8 @@ export class Player {
   }
 
   async plays(orders) {
-    for (const o of orders.split(';')) await this.does(o);
+    this.stopped = false;
+    for (const o of orders.split(';')) if (!this.stopped) await this.does(o);
   }
 
   facts() {
@@ -241,7 +248,7 @@ async function main() {
     return g.close();
   }
   mkdirSync(b, { recursive: true });
-  const g = await begun({ out, size, friends: 0 }), p = new Player(g.pages[0], b);
+  const g = await begun({ out, size, friends: 0 }), p = Object.assign(new Player(g.pages[0], b), { serves: true });
   let n = 0;
   createServer((q, r) => {
     let text = '';

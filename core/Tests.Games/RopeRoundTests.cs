@@ -11,8 +11,9 @@ public class RopeRoundTests
     {
         public float gives = 0.9f, reacts = 0.35f;
         public bool braces, sleeps, letsGo;
-        float due, act;
+        float due;
         bool easing;
+        int felt;
 
         public void Plays(RopeRound r, RopeHolder h, float dt)
         {
@@ -26,12 +27,17 @@ public class RopeRoundTests
             if (sleeps) return;
             h.leans = braces && r.stage is RopeStage.Leans or RopeStage.Slips;
             h.sits = braces && r.stage is RopeStage.Hangs or RopeStage.Climbs;
-            if (r.stage != RopeStage.Goes) return;
-            if (r.word == 2 && r.Slack < 0.3f && !easing)
+            if (r.stage != RopeStage.Goes && r.stage != RopeStage.Leans)
+            {
+                (easing, due, felt) = (false, 0f, r.tugs);
+                return;
+            }
+            if (r.tugs >= felt + 2 && r.word == 2 && !easing)
             {
                 due += dt;
-                if (due > reacts) easing = true;
+                if (due > reacts) (easing, felt) = (true, r.tugs);
             }
+            else if (r.word == 1) felt = r.tugs;
             if (!easing) return;
             h.right = false;
             if (r.Slack < gives) return;

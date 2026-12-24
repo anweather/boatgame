@@ -6,7 +6,7 @@ public enum RopeStage { Ties, Offers, Looks, Goes, Leans, Slips, Hangs, Climbs, 
 
 public sealed class RopeRound
 {
-    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 8f, CreaksFor = 1.15f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, WaitsForFriend = 11f, TugEvery = 0.38f;
+    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 11f, TugEvery = 0.38f;
 
     public readonly List<RopeHolder> holders = new List<RopeHolder>();
     public readonly RidgeGust gust = new RidgeGust();
@@ -18,6 +18,8 @@ public sealed class RopeRound
     public bool crouches, reaches, handsOn;
     int pulling, tested, tries;
     float nextPull, asks, pathWas = -1f, backWas, asideWas;
+
+    float Reached => BeamEnd - StepsOn * Mathf.Max(0, 2 - lifts);
 
     public bool Out => stage >= RopeStage.Goes && stage <= RopeStage.Returns;
 
@@ -358,8 +360,8 @@ public sealed class RopeRound
         }
         float each = (outBy - Boards) % 1.45f;
         float pace = each < 0.12f ? 0.06f : 0.36f;
-        outBy = Mathf.Min(BeamEnd, outBy + pace * dt);
-        if (outBy >= BeamEnd && since > 2f) Turns(RopeStage.Leans);
+        outBy = Mathf.Min(Reached, outBy + pace * dt);
+        if (outBy >= Reached && since > 2f) Turns(RopeStage.Leans);
     }
 
     void Asked(float dt)
@@ -393,6 +395,19 @@ public sealed class RopeRound
             return;
         }
         if (!ready) return;
+        if (outer < 0 && lift <= 0f && load < 1f && !lies)
+        {
+            if (outBy < Reached)
+            {
+                if (!Waits(dt, Little)) outBy = Mathf.Min(Reached, outBy + 0.3f * dt);
+                return;
+            }
+            if (Slack > 0.45f && lean <= 0f)
+            {
+                paid -= 0.7f * dt;
+                return;
+            }
+        }
         if (lies)
         {
             lean = Mathf.MoveTowards(lean, 0f, dt);

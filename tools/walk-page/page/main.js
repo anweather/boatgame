@@ -159,7 +159,7 @@ async function enter(place, from = null, skips = false) {
     state.bytes = place.bytes;
     shown('wait', false);
     shown('bar', true);
-    shown('birds', true);
+    shown('birds', !begins);
     if (skips) been();
     shown('been', place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (voyage?.morning?.quiet) $('hint').textContent = '';

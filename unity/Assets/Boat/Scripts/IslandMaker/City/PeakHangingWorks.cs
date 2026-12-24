@@ -327,7 +327,8 @@ public static class PeakHangingWorks
         const float Top = PeakHanging.RopeBeamTop, Tip = PeakHanging.RopeBeamEnds;
         foreach (float s in new[] { -0.095f, 0.095f }) PeakParts.Beam(r, new Vector3(edge.x + s, Top - 0.1f, edge.z + 0.32f), new Vector3(edge.x + s * 1.06f, Top - 0.1f, Tip + (s > 0f ? 0.12f : 0f)), 0.18f, 0.2f, s > 0f ? PeakParts.Pale : PeakParts.Timber);
         foreach (float z in new[] { 90.7f, 88.9f, 87.3f }) g.Tube(new[] { new Vector3(edge.x, Top - 0.1f, z - 0.05f), new Vector3(edge.x, Top - 0.1f, z + 0.05f) }, _ => 0.23f, 8, (_, _) => PeakParts.Rope);
-        PeakParts.Beam(r, new Vector3(edge.x, Top - 0.32f, edge.z + 0.3f), new Vector3(edge.x, 11.7f, edge.z + 0.3f), 0.3f, 0.24f);
+        PeakParts.Beam(r, new Vector3(edge.x, Top - 0.19f, edge.z + 0.16f), new Vector3(edge.x, 11.7f, edge.z + 0.16f), 0.3f, 0.24f);
+        g.Tube(new[] { new Vector3(edge.x, Top - 0.24f, edge.z + 0.16f), new Vector3(edge.x, Top - 0.1f, edge.z + 0.14f), new Vector3(edge.x, Top + 0.02f, edge.z + 0.16f) }, _ => 0.215f, 8, (_, _) => PeakParts.Rope);
         PeakParts.Strut(r, g, new Vector3(edge.x, Top - 0.26f, 87.6f), Vector3.forward, 1.05f, 0.18f);
         PeakParts.Strut(r, g, new Vector3(edge.x, Top - 0.26f, 89.4f), Vector3.forward, 1.3f, 0.18f);
         foreach (var (from, to) in new[] { (-1.7f, -0.22f), (0.22f, 1.7f) }) PeakParts.Beam(r, edge + new Vector3(from, 0.05f, 0.02f), edge + new Vector3(to, 0.05f, 0.02f), 0.14f, 0.2f, PeakParts.Dark);

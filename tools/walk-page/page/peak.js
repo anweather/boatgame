@@ -227,7 +227,7 @@ void main() {
   float thread = 0.006, line_ = max(smoothstep(thread + wide, thread, q.x), smoothstep(thread + wide, thread, q.y)), veil = smoothstep(0.02, 0.09, wide), much = mix(line_ * 0.85, 0.3, veil);
   float drop = step(0.72, hash(floor(on / each))) * smoothstep(0.03, 0.008, length(fract(on / each) - 0.5) * each) * (1.0 - veil), lit_ = sunned(at, vec3(0.0, 1.0, 0.0)), toward = pow(max(dot(normalize(at - eye), sunWay), 0.0), 5.0);
   vec3 c = vec3(0.5, 0.49, 0.46) * (skyLight(vec3(0.0, 0.4, 0.0)) * 0.9 + sunLight * lit_ * (0.35 + 1.5 * toward)) + drop * (sunLight * lit_ * 1.2 + 0.4 * airOf(vec3(0.0, 0.3, 1.0)));
-  float dew = veil * step(0.93, hash(floor(on / 0.35) + floor(clock * 0.8 + hash(floor(on / 0.35)) * 9.0))) * lit_;
+  float dew = veil * step(0.93, hash(floor(on / 0.35) + floor(clock * 0.8 + hash(floor(on / 0.35)) * 9.0))) * lit_ * smoothstep(0.075 + wide, 0.02, length(fract(on / 0.35) - 0.5) * 0.35);
   c += dew * sunLight * 0.8;
   colour = vec4(toned(hazed(c, at)).rgb, clamp(much + drop + dew * 0.4 + 0.4 * filled * veil, 0.0, 0.92));
 }`,

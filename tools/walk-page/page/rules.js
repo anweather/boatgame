@@ -382,7 +382,7 @@ Climbs(e){let $1,$2,$3,$4;{let ag=$f(0.5 + $f(0.5*$f(Math.sin($f(this.since*2.40
 let ah=$f(0.6000000238418579*ag);
 if((((this.Closed()===0)&&(this.since>0.4000000059604645))&&(this.drop>0.800000011920929))){(this.falling=0);
 this.Turns(5);
-(this.since=1.149999976158142);
+(this.since=1.5);
 return;
 }
 let D=((this.outer>=0)?($1=this.go,((0>$1)?0:$1)):1);
@@ -480,7 +480,7 @@ get First(){{for(let aj of this.holders){{if((((aj.left?1:0)+(aj.right?1:0)|0)>0
 return((this.holders.length>0)?$at(this.holders,0):null);
 }
 }
-Goes(e){let $1,$2,$3,$4;{(this.lean=($1=this.lean,((Math.abs($f(0 - $1))<=e)?0:$f($1 + $f((($f(0 - $1)>=0)?1:(-1))*e)))));
+Goes(e){let $1,$2,$3,$4,$5,$6,$7;{(this.lean=($1=this.lean,((Math.abs($f(0 - $1))<=e)?0:$f($1 + $f((($f(0 - $1)>=0)?1:(-1))*e)))));
 if(((this.outBy>1.2999999523162842)&&(this.gust.many===0))){this.gust.Begin();
 }if((this.outer>=0)){let al=((this.blown>0)?0:$f(this.go*((this.low>0.5)?0.2800000011920929:0.6200000047683716)));
 if(((al>0)&&((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.03999999910593033))){(al=0);
@@ -499,8 +499,8 @@ return;
 }
 let am=$f($f(this.outBy -(-0.8999999761581421))% 1.4500000476837158);
 let an=((am<0.11999999731779099)?0.05999999865889549:0.36000001430511475);
-(this.outBy=($4=$f(this.outBy + $f(an*e)),((4.25<$4)?4.25:$4)));
-if(((this.outBy>=4.25)&&(this.since>2))){this.Turns(4);
+(this.outBy=($5=$f(4.25 - $f(0.4000000059604645*$f(($4=(2 - this.lifts|0),((0>$4)?0:$4))))),$6=$f(this.outBy + $f(an*e)),(($5<$6)?$5:$6)));
+if(((this.outBy>=$f(4.25 - $f(0.4000000059604645*$f(($7=(2 - this.lifts|0),((0>$7)?0:$7))))))&&(this.since>2))){this.Turns(4);
 }}
 }
 GoesOut(ao){{if(((((this.outer>=0)||(this.stage !==2))||(this.holders.length===0))||((this.Holder(ao)!=null)&&(this.holders.length<2)))){return false;
@@ -538,7 +538,7 @@ Holder(ao){{for(let aj of this.holders){{if((aj.id===ao)){return aj;
 return null;
 }
 }
-Leans(e){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15;{if(((this.lifts===1)&&(this.gust.many===1))){this.gust.Begin();
+Leans(e){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19;{if(((this.lifts===1)&&(this.gust.many===1))){this.gust.Begin();
 }let ar=((this.outer>=0)?(this.reaches&&this.handsOn):(this.since>1.600000023841858));
 if(((this.outer<0)&&(($1=this.gust,((($1.front<47)&&($1.front>(-13)))&&($1.front<28)))||(this.blown>0)))){if((($2=this.gust,((($2.front<47)&&($2.front>(-13)))&&($2.front<28)))&&(this.tries !==this.gust.many))){(this.tries=this.gust.many);
 this.Pulls(1);
@@ -553,21 +553,28 @@ if((this.go<0)){this.Turns(3);
 }return;
 }
 if(!ar){return;
-}if(this.lies){(this.lean=($9=this.lean,((Math.abs($f(0 - $9))<=e)?0:$f($9 + $f((($f(0 - $9)>=0)?1:(-1))*e)))));
+}if(((((this.outer<0)&&(this.lift<=0))&&(this.load<1))&&!this.lies)){if((this.outBy<$f(4.25 - $f(0.4000000059604645*$f(($9=(2 - this.lifts|0),((0>$9)?0:$9))))))){if(!this.Waits(e,0.25)){(this.outBy=($11=$f(4.25 - $f(0.4000000059604645*$f(($10=(2 - this.lifts|0),((0>$10)?0:$10))))),$12=$f(this.outBy + $f(0.30000001192092896*e)),(($11<$12)?$11:$12)));
+}return;
+}
+if((((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))>0.44999998807907104)&&(this.lean<=0))){(this.paid=$f(this.paid - $f(0.699999988079071*e)));
+return;
+}
+}
+if(this.lies){(this.lean=($13=this.lean,((Math.abs($f(0 - $13))<=e)?0:$f($13 + $f((($f(0 - $13)>=0)?1:(-1))*e)))));
 this.Asked(e);
 return;
 }
 if((this.load<190)){(this.lean=$f(this.lean + $f($f(0.41999998688697815*e)*_2r($f(1.399999976158142 - $f(this.load / 190))))));
 }else{if((this.load>209)){(this.lean=$f(this.lean - $f(0.30000001192092896*e)));
-}}if((this.lean>=0.75)){(this.paid=($10=$f(this.Path - 0.10000000149011612),$11=$f(this.paid - 0.550000011920929),(($10>$11)?$10:$11)));
+}}if((this.lean>=0.75)){(this.paid=($14=$f(this.Path - 0.10000000149011612),$15=$f(this.paid - 0.550000011920929),(($14>$15)?$14:$15)));
 (this.lean=0);
 this.Pulls(1);
 this.Turns(4);
 return;
 }
 if((this.load<104.5)){return;
-}(this.lift=$f(this.lift + $f(e / 8)));
-(this.hung=($12=this.hung,$14=($13=$f($f($f(this.lifts)+ this.lift)*0.3100000023841858),((0.9200000166893005<$13)?0.9200000166893005:$13)),(($12>$14)?$12:$14)));
+}(this.lift=$f(this.lift + $f(e / 5.5)));
+(this.hung=($16=this.hung,$18=($17=$f($f($f(this.lifts)+ this.lift)*0.3100000023841858),((0.9200000166893005<$17)?0.9200000166893005:$17)),(($16>$18)?$16:$18)));
 if((((this.slips===0)&&(this.lifts===2))&&(this.lift>0.550000011920929))){(this.creaks=(this.creaks + 1|0));
 this.Turns(5);
 return;
@@ -579,7 +586,7 @@ if(((this.slips>0)&&(this.lifts>3))){(this.hung=1);
 this.Turns(9);
 return;
 }
-(this.lean=($15=this.lean,(($15<0.10000000149011612)?$15:0.10000000149011612)));
+(this.lean=($19=this.lean,(($19<0.10000000149011612)?$19:0.10000000149011612)));
 this.Turns(4);
 }
 }
@@ -640,6 +647,9 @@ Pulls(at){{if((this.pulling>0)){return;
 (this.nextPull=0);
 }
 }
+get Reached(){let $1;{return $f(4.25 - $f(0.4000000059604645*$f(($1=(2 - this.lifts|0),((0>$1)?0:$1)))));
+}
+}
 Returns(e){let $1,$2;{if((this.outer>=0)){(this.outBy=_2p($f(this.outBy + $f($f($f(this.go*0.6200000047683716)*e)*(((this.go>0)&&((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.03999999910593033))?0:1))),(-0.8999999761581421),4.25));
 }else{if((this.gust.At(0)<0.5)){(this.outBy=($1=this.outBy,$2=$f(0.5*e),((Math.abs($f((-0.8999999761581421)- $1))<=$2)?(-0.8999999761581421):$f($1 + $f((($f((-0.8999999761581421)- $1)>=0)?1:(-1))*$2)))));
 }}if((this.outBy<=(-0.8799999952316284))){this.Turns(11);
@@ -694,7 +704,7 @@ if((az<=0)){return;
 get Slack(){{return(((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path));
 }
 }
-Slips(e){let $1,$2,$3,$4;{if((this.since<1.149999976158142)){return;
+Slips(e){let $1,$2,$3,$4;{if((this.since<1.5)){return;
 }if((this.slips===0)){(this.slips=1);
 (this.lift=0);
 (this.lifts=2);
