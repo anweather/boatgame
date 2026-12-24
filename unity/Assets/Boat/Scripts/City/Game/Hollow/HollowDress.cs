@@ -7,7 +7,7 @@ public static class HollowDress
     public const float Collar = 0.25f;
 
     public static readonly Color[] Cloths = { new(0.8f, 0.77f, 0.7f), new(0.72f, 0.67f, 0.57f), new(0.62f, 0.44f, 0.33f), new(0.55f, 0.54f, 0.52f), new(0.66f, 0.56f, 0.45f), new(0.42f, 0.41f, 0.41f), new(0.7f, 0.52f, 0.4f) };
-    public static readonly Color Green = new(0.36f, 0.56f, 0.32f), White = new(0.93f, 0.92f, 0.88f);
+    public static readonly Color Green = new(0.33f, 0.43f, 0.3f), White = new(0.93f, 0.92f, 0.88f);
     static readonly Color Lit = new(1f, 0.82f, 0.5f), Hood = new(0.72f, 0.56f, 0.28f);
 
     public static readonly MadePlace Place = new("hollow", () => null, () => null) { dress = PersonDress.Tunic, body = Drawn };

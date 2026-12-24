@@ -125,7 +125,7 @@ public static class HollowPictured
 
     static void Glow(Pile to, HollowKept k, HollowCell c, TownPart part, bool under)
     {
-        foreach (var s in c.town.Of(part)) Shape(to, c.town.foot, s, _ => new Vector2((k.looks.IndexOf(s.look) + 0.5f) / TownLot.MostLooks, 0.5f), null, "palette|Cloth", HollowLook.Said(s.look).glows, under);
+        foreach (var s in c.town.Of(part)) Shape(to, c.town.foot, s, _ => new Vector2((k.looks.IndexOf(s.look) + 0.5f) / TownLot.MostLooks, 0.5f), null, "palette|Cloth", HollowLookPaint.Said(s.look).glows, under);
     }
 
     static void Folk(Pile to, IReadOnlyList<TownPerson> folk, float seconds, string folder, string name)

@@ -51,3 +51,4 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
   Tests: `TownHandsTests`, `TownHandsHeldTests`, `LadderWalkTests`. The count and what fails: `docs/design/studies/town-hands/README.md`.
 - **A new place** needs its line in `PlaceList` and one in `TownSpots`; `TownSpotsTests` and `TownKeptTests` then hold it.
 - **Prove a change:** those two (the long set makes and walks every place), then in a build `-town <place> -town-start -town-try <folder>`: eight eyes, frame times, pictures.
+- **Shared with the city in the cave** (`../Game/Hollow/`, `unity/docs/hollow.md`): `TownFile` (the file's container), `TownDrawn` (a cell's meshes and materials; with laid light, a second vertex stream), `LaidKept` (that light packed).

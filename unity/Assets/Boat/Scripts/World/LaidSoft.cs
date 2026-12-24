@@ -1,4 +1,4 @@
-// The lamps' straight light evened over a dark place's skin where no lamp is near (LaidLight, LaidPlace.softened): far off the shadow of a post or a neighbour is wide and faint, while one line of sight to a street of lamps says all or nothing; so a corner takes from those it is joined to, a few rounds of it, more the farther the nearest lamp is; near a lamp the shadows stay as sharp as they were.
+// The laid light evened over a dark place's skin where no lamp is near (LaidLight, LaidPlace.softened): far off the shadow of a post or a neighbour is wide and faint, while one line of sight to a street of lamps says all or nothing; so a corner takes from those it is joined to, a few rounds of it, more the farther the nearest lamp is; near a lamp the shadows stay as sharp as they were.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -35,7 +35,7 @@ public static class LaidSoft
 
     static (int[] own, int[] first) Welded(Vector3[] at, Vector3[] way)
     {
-        var known = new Dictionary<(int, int, int, int, int, int), int>(at.Length);
+        var known = new Dictionary<(int, int, int, int, int, int), int>();
         var own = new int[at.Length];
         var first = new List<int>();
         for (int i = 0; i < at.Length; i++)
@@ -56,7 +56,8 @@ public static class LaidSoft
         var from = new int[many + 1];
         foreach (int t in tris) from[own[t] + 1] += 2;
         for (int i = 0; i < many; i++) from[i + 1] += from[i];
-        var next = (int[])from.Clone();
+        var next = new int[many + 1];
+        for (int i = 0; i <= many; i++) next[i] = from[i];
         var to = new int[tris.Length * 2];
         for (int t = 0; t < tris.Length; t++)
         {

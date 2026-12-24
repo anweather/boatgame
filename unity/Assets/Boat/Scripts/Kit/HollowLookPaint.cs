@@ -3,34 +3,34 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public readonly partial struct HollowLook
+public static class HollowLookPaint
 {
     public const string Before = "kit.hollow-";
 
-    public static readonly string[] Ids = All.Select(l => l.Id).ToArray();
+    public static readonly string[] Ids = HollowLook.All.Select(Id).ToArray();
 
-    public string Id => Before + name.Replace(' ', '-');
+    public static string Id(HollowLook l) => Before + l.name.Replace(' ', '-');
 
-    public Color Colour => new Color(r, g, b, 1f).gamma;
+    public static Color Colour(HollowLook l) => new Color(l.r, l.g, l.b, 1f).gamma;
 
     public static bool Is(string look) => look.StartsWith(Before);
 
-    public static HollowLook Said(string look) => All[System.Array.IndexOf(Ids, KitMesh.Outdoors(look))];
+    public static HollowLook Said(string look) => HollowLook.All[System.Array.IndexOf(Ids, KitMesh.Outdoors(look))];
 
-    public KitLook Paint => kind switch
+    public static KitLook Paint(HollowLook l) => l.kind switch
     {
-        HollowKind.Wood => name == "pole" ? KitLook.Pole : KitLook.WornPlank,
+        HollowKind.Wood => l.name == "pole" ? KitLook.Pole : KitLook.WornPlank,
         HollowKind.Cloth or HollowKind.Glow or HollowKind.Flesh or HollowKind.Day => KitLook.Cloth,
         HollowKind.Rope => KitLook.Rope,
         HollowKind.Metal => KitLook.Shell,
-        HollowKind.Clay => smooth > 0.5f ? KitLook.Shell : KitLook.Earth,
+        HollowKind.Clay => l.smooth > 0.5f ? KitLook.Shell : KitLook.Earth,
         HollowKind.Leaf => KitLook.Flax,
         HollowKind.Water => KitLook.Resin,
         HollowKind.Straw => KitLook.Thatch,
         _ => KitLook.Stone,
     };
 
-    public KitStuff Grain => kind switch
+    public static KitStuff Grain(HollowLook l) => l.kind switch
     {
         HollowKind.Wood => GrainPaint.Timber,
         HollowKind.Cloth => GrainPaint.Cloth,
@@ -40,20 +40,17 @@ public readonly partial struct HollowLook
         _ => null,
     };
 
-    TintRatio Over
+    static TintRatio Over(HollowLook l)
     {
-        get
-        {
-            Color want = Colour, under = KitPalette.SwatchOf(Paint).colour;
-            return new TintRatio(want.r / under.r, want.g / under.g, want.b / under.b);
-        }
+        Color want = Colour(l), under = KitPalette.SwatchOf(Paint(l)).colour;
+        return new TintRatio(want.r / under.r, want.g / under.g, want.b / under.b);
     }
 
     public static string[] Beside(string[] shared) => shared.Concat(Ids).ToArray();
 
     public static Dictionary<string, (KitLook paint, TintRatio layer)> Beside(Dictionary<string, (KitLook paint, TintRatio layer)> shared)
     {
-        foreach (var l in All) shared[l.Id] = (l.Paint, l.Over);
+        foreach (var l in HollowLook.All) shared[Id(l)] = (Paint(l), Over(l));
         return shared;
     }
 }
