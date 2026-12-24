@@ -26,9 +26,23 @@ public static class CitySpots
 
     internal static CityPlot YardOnShore(CityWork w, BuildingType b)
     {
-        var plan = w.plan;
         float width = b.width + CityPlans.PlotGap, depth = b.depth + CityPlans.PlotGap;
         var spots = new List<(float score, Vector2 at, Vector2 front)>();
+        foreach (var (p, dir) in Shores(w))
+            foreach (float turn in YardTurns)
+            {
+                var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)dir;
+                var d = new Vector2(r.x, r.y);
+                foreach (float inland in ShoreSteps) spots.Add(((p - w.plan.quay).magnitude + inland + Mathf.Abs(turn), p - d * (depth * 0.5f + inland), -d));
+            }
+        foreach (var (_, at, front) in Apart(spots, 8f))
+            if (Stands(w, b, w.Put(b, at, front, width, depth), true) is { } put) return put;
+        return null;
+    }
+
+    static IEnumerable<(Vector2 at, Vector2 seaward)> Shores(CityWork w)
+    {
+        var plan = w.plan;
         foreach (var from in new[] { plan.centre, plan.market, plan.quay - plan.seaward * 20f })
             for (float a = 0f; a < 360f; a += ShoreEvery)
             {
@@ -36,36 +50,29 @@ public static class CitySpots
                 bool land = false;
                 for (float t = 0f; t <= plan.radius * 1.3f; t += 2f)
                 {
-                    var p = from + dir * t;
-                    bool here = w.H(p) >= 0f;
+                    bool here = w.H(from + dir * t) >= 0f;
                     if (land && !here)
                     {
-                        foreach (float turn in YardTurns)
-                        {
-                            var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)dir;
-                            var d = new Vector2(r.x, r.y);
-                            foreach (float inland in ShoreSteps)
-                                spots.Add(((p - plan.quay).magnitude + inland + Mathf.Abs(turn), p - d * (depth * 0.5f + inland), -d));
-                        }
+                        yield return (from + dir * t, dir);
                         break;
                     }
                     land |= here;
                 }
             }
+    }
+
+    static List<(float score, Vector2 at, Vector2 front)> Apart(List<(float score, Vector2 at, Vector2 front)> spots, float turns)
+    {
         spots.Sort((x, y) => x.score.CompareTo(y.score));
         var seen = new HashSet<(int, int, int)>();
-        foreach (var (_, at, front) in spots)
-        {
-            if (!seen.Add((Mathf.RoundToInt(at.x / SpotApart), Mathf.RoundToInt(at.y / SpotApart), Mathf.RoundToInt(Mathf.Atan2(front.y, front.x) * 8f)))) continue;
-            var put = w.Put(b, at, front, width, depth);
-            if (put == null) continue;
-            if (!Keeps(w, b, put) || !Served(w, put))
-            {
-                w.Unplace(put);
-                continue;
-            }
-            return put;
-        }
+        return spots.FindAll(x => seen.Add((Mathf.RoundToInt(x.at.x / SpotApart), Mathf.RoundToInt(x.at.y / SpotApart), Mathf.RoundToInt(Mathf.Atan2(x.front.y, x.front.x) * turns))));
+    }
+
+    static CityPlot Stands(CityWork w, BuildingType b, CityPlot put, bool checkRules)
+    {
+        if (put == null) return null;
+        if ((!checkRules || Keeps(w, b, put)) && Served(w, put)) return put;
+        w.Unplace(put);
         return null;
     }
 
@@ -98,6 +105,27 @@ public static class CitySpots
         float width = b.width + pad, depth = b.depth + pad;
         var spots = new List<(float score, Vector2 at, Vector2 front)>();
         float Score(Vector2 p) => b.smoky ? (p - smokyAt).magnitude : b.role == BuildingRole.Store ? (p - Vector2.Lerp(plan.quay, plan.market, 0.5f)).magnitude : b.water ? (p - plan.quay).magnitude : (p - plan.market).magnitude;
+        foreach (var (at, n) in Beside(plan, depth))
+            if (!b.water || w.afloat || w.H(at + n * (depth * 0.5f + WaterTouch)) < 0f) spots.Add((Score(at), at, -n));
+        if (b.water || w.afloat)
+            foreach (var (p, dir) in Shores(w))
+                foreach (float inland in ShoreSteps)
+                {
+                    var at = p - dir * (depth * 0.5f + inland);
+                    spots.Add((Score(at) + inland, at, -dir));
+                }
+        spots = Apart(spots, 4f);
+        var reach = w.reach;
+        w.reach = p => (p - plan.market).magnitude <= CityLayouts.MarketWalk;
+        CityPlot found = null;
+        for (int k = 0; k < Mathf.Min(SpotTries, spots.Count) && found == null; k++) found = Stands(w, b, w.Put(b, spots[k].at, spots[k].front, width, depth), true);
+        for (int k = 0; k < Mathf.Min(NearTries, spots.Count) && found == null; k++) found = Stands(w, b, w.PlaceNear(b, spots[k].at, spots[k].front, NearSpot, x => Keeps(w, b, x)), false);
+        w.reach = reach;
+        return found;
+    }
+
+    static IEnumerable<(Vector2 at, Vector2 off)> Beside(CityPlan plan, float depth)
+    {
         foreach (var s in plan.streets)
         {
             if (s.kind == CityStreetKind.Bridge) continue;
@@ -108,65 +136,10 @@ public static class CitySpots
                 foreach (int side in new[] { -1, 1 })
                 {
                     var n = CityLines.Perp(dir) * side;
-                    var at = p + n * (half + depth * 0.5f);
-                    if (b.water && !w.afloat && w.H(at + n * (depth * 0.5f + WaterTouch)) >= 0f) continue;
-                    spots.Add((Score(at), at, -n));
+                    yield return (p + n * (half + depth * 0.5f), n);
                 }
             }
         }
-        if (b.water || w.afloat)
-            foreach (var from in new[] { plan.centre, plan.market, plan.quay - plan.seaward * 20f })
-                for (float a = 0f; a < 360f; a += ShoreEvery)
-                {
-                    var dir = IslandShape.Compass(a);
-                    bool land = false;
-                    for (float t = 0f; t <= plan.radius * 1.3f; t += 2f)
-                    {
-                        var p = from + dir * t;
-                        bool here = w.H(p) >= 0f;
-                        if (land && !here)
-                        {
-                            foreach (float inland in ShoreSteps)
-                            {
-                                var at = p - dir * (depth * 0.5f + inland);
-                                spots.Add((Score(at) + inland, at, -dir));
-                            }
-                            break;
-                        }
-                        land |= here;
-                    }
-                }
-        spots.Sort((x, y) => x.score.CompareTo(y.score));
-        var seen = new HashSet<(int, int, int)>();
-        spots = spots.FindAll(x => seen.Add((Mathf.RoundToInt(x.at.x / SpotApart), Mathf.RoundToInt(x.at.y / SpotApart), Mathf.RoundToInt(Mathf.Atan2(x.front.y, x.front.x) * 4f))));
-        var reach = w.reach;
-        w.reach = p => (p - plan.market).magnitude <= CityLayouts.MarketWalk;
-        CityPlot found = null;
-        for (int k = 0; k < Mathf.Min(SpotTries, spots.Count) && found == null; k++)
-        {
-            var (_, at, front) = spots[k];
-            var put = w.Put(b, at, front, width, depth);
-            if (put == null) continue;
-            if (!Keeps(w, b, put) || !Served(w, put))
-            {
-                w.Unplace(put);
-                continue;
-            }
-            found = put;
-        }
-        for (int k = 0; k < Mathf.Min(NearTries, spots.Count) && found == null; k++)
-        {
-            var put = w.PlaceNear(b, spots[k].at, spots[k].front, NearSpot, x => Keeps(w, b, x));
-            if (put == null) continue;
-            if (!Served(w, put))
-            {
-                w.Unplace(put);
-                continue;
-            }
-            found = put;
-        }
-        w.reach = reach;
-        return found;
     }
 
     internal static bool Served(CityWork w, CityPlot p)

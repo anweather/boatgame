@@ -92,32 +92,7 @@ public static class CityRowFill
     {
         var plan = w.plan;
         var house = plan.theme.Of(BuildingRole.House);
-        var reach = w.reach;
-        w.reach = null;
-        bool Clear(CityPlot q) => !CityPlotRules.OnACliff(w.shape, q) && !CityPlotRules.Across(plan, q) && CityPlotRules.OnTheLine(plan, q) && !(plan.wall != null && CityWallOutside.Crowds(plan.wall, q)) && !plan.furniture.Exists(t => CityPlotRules.Within(q, t.at) || CityPlotRules.AtItsDoor(q, t.at)) && !plan.signs.Exists(t => CityPlotRules.Within(q, t.at)) && !plan.areas.Exists(a => CityPlotRules.OnTheArea(a, q) || CitySquares.IsSquare(a) && CityPlaces.RectOff(q.at, q.front, q.width, q.depth, a.at) <= a.radius + CitySquareFronts.FrontReach);
-        var laid = new List<CityPlot>();
-        foreach (var s in streets)
-            foreach (float pitch in RowFillPitches(house))
-            {
-                int before = plan.plots.Count;
-                TownCore.Rows(w, s, house, pitch, Clear, core);
-                for (int k = before; k < plan.plots.Count; k++)
-                {
-                    LikeItsNeighbours(plan, plan.plots[k]);
-                    laid.Add(plan.plots[k]);
-                }
-            }
-        foreach (var s in streets)
-        {
-            int before = plan.plots.Count;
-            TownCore.Gaps(w, s, house, RowFillNarrowest, Clear, core, q => streets.Contains(q.street));
-            for (int k = before; k < plan.plots.Count; k++)
-            {
-                LikeItsNeighbours(plan, plan.plots[k]);
-                laid.Add(plan.plots[k]);
-            }
-        }
-        w.reach = reach;
+        var laid = LaidInTheGaps(w, streets, core, house);
         if (laid.Count == 0) return 0;
         int opened = shops ? 0 : CityOpen.KeptOpen(w, house, laid.Count);
         var poor = plan.theme.Of(BuildingRole.PoorHouse);
@@ -129,22 +104,8 @@ public static class CityRowFill
         var workshop = System.Array.Find(plan.theme.buildings, b => b.workshop);
         int room = workshop == null ? 0 : shops ? laid.Count : Mathf.Max(0, CityWorkshops.WorkshopsWanted(plan) - plan.plots.FindAll(q => q.type.workshop).Count);
         var spare = laid.GetRange(opened, laid.Count - opened);
-        int taken = 0;
-        while (spare.Count > room)
-        {
-            CityPlot least = null;
-            float most = float.MinValue;
-            foreach (var p in spare)
-            {
-                w.Unplace(p);
-                float left = frontedOf(plan);
-                w.PutBack(p);
-                if (left > most) { most = left; least = p; }
-            }
-            spare.Remove(least);
-            w.Unplace(least);
-            taken++;
-        }
+        int taken = Mathf.Max(0, spare.Count - room);
+        for (int k = 0; k < taken; k++) TakeTheLeastMissed(w, spare, frontedOf);
         foreach (var p in spare)
         {
             p.type = workshop;
@@ -154,6 +115,47 @@ public static class CityRowFill
         int made = spare.Count;
         plan.gave.Add($"{opened + made} row buildings laid in the gaps {where}: {opened} houses, as many homes on the outskirts left open plots for them, and {made} {(shops ? "shops and workshops, the street's own" : "workshops")} ({taken} more fitted, taken up again)");
         return opened + made;
+    }
+
+    static List<CityPlot> LaidInTheGaps(CityWork w, List<CityStreet> streets, bool core, BuildingType house)
+    {
+        var plan = w.plan;
+        var reach = w.reach;
+        w.reach = null;
+        bool Clear(CityPlot q) => !CityPlotRules.OnACliff(w.shape, q) && !CityPlotRules.Across(plan, q) && CityPlotRules.OnTheLine(plan, q) && !(plan.wall != null && CityWallOutside.Crowds(plan.wall, q)) && !plan.furniture.Exists(t => CityPlotRules.Within(q, t.at) || CityPlotRules.AtItsDoor(q, t.at)) && !plan.signs.Exists(t => CityPlotRules.Within(q, t.at)) && !plan.areas.Exists(a => CityPlotRules.OnTheArea(a, q) || CitySquares.IsSquare(a) && CityPlaces.RectOff(q.at, q.front, q.width, q.depth, a.at) <= a.radius + CitySquareFronts.FrontReach);
+        var laid = new List<CityPlot>();
+        void Take(System.Action lay)
+        {
+            int before = plan.plots.Count;
+            lay();
+            for (int k = before; k < plan.plots.Count; k++)
+            {
+                LikeItsNeighbours(plan, plan.plots[k]);
+                laid.Add(plan.plots[k]);
+            }
+        }
+        foreach (var s in streets)
+            foreach (float pitch in RowFillPitches(house)) Take(() => TownCore.Rows(w, s, house, pitch, Clear, core));
+        foreach (var s in streets) Take(() => TownCore.Gaps(w, s, house, RowFillNarrowest, Clear, core, q => streets.Contains(q.street)));
+        w.reach = reach;
+        return laid;
+    }
+
+    static void TakeTheLeastMissed(CityWork w, List<CityPlot> spare, System.Func<CityPlan, float> frontedOf)
+    {
+        CityPlot least = null;
+        float most = float.MinValue;
+        foreach (var p in spare)
+        {
+            w.Unplace(p);
+            float left = frontedOf(w.plan);
+            w.PutBack(p);
+            if (left <= most) continue;
+            most = left;
+            least = p;
+        }
+        spare.Remove(least);
+        w.Unplace(least);
     }
 
     static float TerraceFronted(CityPlan plan)

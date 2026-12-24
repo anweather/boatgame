@@ -158,8 +158,6 @@ public sealed class Hinterland
         return true;
     }
 
-    public bool Treed(Vector2 p) => (UseNear(p) is HinterlandUse.Woods or HinterlandUse.Wild) && !InAVillage(p);
-
     public bool Open(Vector2 p) => (UseNear(p) is HinterlandUse.Farmland or HinterlandUse.Gardens or HinterlandUse.Pasture or HinterlandUse.CapFields or HinterlandUse.Pans) || InAVillage(p);
 
     public int Count(HinterlandPlaceKind kind)

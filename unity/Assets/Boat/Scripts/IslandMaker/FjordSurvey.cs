@@ -216,4 +216,11 @@ public static class FjordSurvey
         }
         return clear;
     }
+
+    public static Vector2[] LaneInIsland(this FjordIsland f)
+    {
+        var into = new Vector2[f.mainLane.Length];
+        for (int k = 0; k < f.mainLane.Length; k++) into[k] = f.site.ToIsland(f.mainLane[k]);
+        return into;
+    }
 }

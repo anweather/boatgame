@@ -41,53 +41,16 @@ public static class CityForks
             var found = new List<(float cost, Vector2 at)>();
             void Place(CityMeetings.Meeting m, Vector2 edge)
             {
-                var d = from - m.at;
-                if (d.sqrMagnitude < 1f) return;
-                float bearing = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-                foreach (var a in m.arms)
-                {
-                    float gap = Mathf.Abs(Mathf.DeltaAngle(a.bearing, bearing));
-                    if (gap >= CityMeetings.SquareLeast) continue;
-                    float parted = (a.street.way.halfWidth + plan.Rules.majorHalf) / (2f * Mathf.Max(CityMeetings.LeastPart, Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad)));
-                    if (!m.atMarket || parted > plan.marketRadius) return;
-                }
-                found.Add(((from - edge).magnitude * PlaceLean, edge));
+                if ((among == null || m.arms.Exists(a => among(a.street))) && Parts(m, from)) found.Add(((from - edge).magnitude * PlaceLean, edge));
             }
-            if (toMarket && (among == null || market.arms.Exists(a => among(a.street))))
-                Place(market, plan.market + (from - plan.market).normalized * plan.marketRadius);
+            if (toMarket) Place(market, plan.market + (from - plan.market).normalized * plan.marketRadius);
             foreach (var m in meetings)
-                if (!m.atMarket && (among == null || m.arms.Exists(a => among(a.street)))) Place(m, m.at);
-            float apart = plan.marketRadius + CityMajors.MarketReach;
+                if (!m.atMarket) Place(m, m.at);
             for (int i = 0; i < majors.Count; i++)
             {
                 if (among != null && !among(majors[i])) continue;
-                var line = lines[i];
-                foreach (bool first in new[] { true, false })
-                {
-                    var end = first ? line[0] : line[line.Count - 1];
-                    var before = first ? line[1] : line[line.Count - 2];
-                    var d = from - end;
-                    if (d.sqrMagnitude < 1f || Vector2.Dot(d.normalized, (end - before).normalized) < 0f || (end - plan.market).magnitude < apart) continue;
-                    bool dead = true;
-                    for (int j = 0; j < lines.Count && dead; j++)
-                        if (j != i && CityStreetCrossings.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin + CityMeetings.Gather) dead = false;
-                    if (dead) found.Add((d.magnitude, end));
-                }
-                float run = 0f, length = 0f, next = JoinEndClear;
-                for (int k = 1; k < line.Count; k++) length += (line[k] - line[k - 1]).magnitude;
-                for (int k = 1; k < line.Count - 1; k++)
-                {
-                    run += (line[k] - line[k - 1]).magnitude;
-                    if (run < next || run > length - JoinEndClear) continue;
-                    next = run + JoinStep;
-                    var q = line[k];
-                    var d = from - q;
-                    if (d.sqrMagnitude < 1f) continue;
-                    var t = (line[k + 1] - line[k - 1]).normalized;
-                    if (Mathf.Abs(Vector2.Dot(d.normalized, t)) > Mathf.Cos(CityMeetings.SquareLeast * Mathf.Deg2Rad)) continue;
-                    if ((q - plan.market).magnitude < apart || meetings.Exists(m => (m.at - q).magnitude < JoinApart + m.spread)) continue;
-                    found.Add((d.magnitude, q));
-                }
+                foreach (var at in DeadEnds(i, from)) found.Add(((from - at).magnitude, at));
+                foreach (var at in SquareOff(i, from)) found.Add(((from - at).magnitude, at));
             }
             found.Sort((a, b) => a.cost.CompareTo(b.cost));
             var kept = new List<Vector2>();
@@ -98,6 +61,57 @@ public static class CityForks
                 kept.Add(at);
             }
             return kept;
+        }
+
+        bool Parts(CityMeetings.Meeting m, Vector2 from)
+        {
+            var d = from - m.at;
+            if (d.sqrMagnitude < 1f) return false;
+            float bearing = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            foreach (var a in m.arms)
+            {
+                float gap = Mathf.Abs(Mathf.DeltaAngle(a.bearing, bearing));
+                if (gap >= CityMeetings.SquareLeast) continue;
+                float parted = (a.street.way.halfWidth + plan.Rules.majorHalf) / (2f * Mathf.Max(CityMeetings.LeastPart, Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad)));
+                if (!m.atMarket || parted > plan.marketRadius) return false;
+            }
+            return true;
+        }
+
+        bool ByTheMarket(Vector2 p) => (p - plan.market).magnitude < plan.marketRadius + CityMajors.MarketReach;
+
+        IEnumerable<Vector2> DeadEnds(int i, Vector2 from)
+        {
+            var line = lines[i];
+            foreach (bool first in new[] { true, false })
+            {
+                var end = first ? line[0] : line[line.Count - 1];
+                var before = first ? line[1] : line[line.Count - 2];
+                var d = from - end;
+                if (d.sqrMagnitude < 1f || Vector2.Dot(d.normalized, (end - before).normalized) < 0f || ByTheMarket(end)) continue;
+                bool dead = true;
+                for (int j = 0; j < lines.Count && dead; j++)
+                    if (j != i && CityStreetCrossings.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin + CityMeetings.Gather) dead = false;
+                if (dead) yield return end;
+            }
+        }
+
+        IEnumerable<Vector2> SquareOff(int i, Vector2 from)
+        {
+            var line = lines[i];
+            float run = 0f, length = CityStreetLines.Length(line), next = JoinEndClear;
+            for (int k = 1; k < line.Count - 1; k++)
+            {
+                run += (line[k] - line[k - 1]).magnitude;
+                if (run < next || run > length - JoinEndClear) continue;
+                next = run + JoinStep;
+                var q = line[k];
+                var d = from - q;
+                if (d.sqrMagnitude < 1f) continue;
+                var t = (line[k + 1] - line[k - 1]).normalized;
+                if (Mathf.Abs(Vector2.Dot(d.normalized, t)) > Mathf.Cos(CityMeetings.SquareLeast * Mathf.Deg2Rad)) continue;
+                if (!ByTheMarket(q) && !meetings.Exists(m => (m.at - q).magnitude < JoinApart + m.spread)) yield return q;
+            }
         }
 
         bool Clear(Vector2 from, Vector2 to)

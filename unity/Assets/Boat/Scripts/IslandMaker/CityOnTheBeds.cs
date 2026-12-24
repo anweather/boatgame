@@ -50,41 +50,10 @@ public static class CityOnTheBeds
 
     internal static void OnTheBeds(CityWork w)
     {
-        var plan = w.plan;
-        var shape = w.shape;
+        var (shape, plan) = (w.shape, w.plan);
         if (plan.theme.afloat || shape.beds.Count == 0) return;
         float line = CityShore.Line(shape, plan);
-        var setDown = new HashSet<CityPlot>();
-        var doors = new HashSet<CityPlot>();
-        for (int round = 0; round < SetDownRounds; round++)
-        {
-            var off = plan.plots.FindAll(p => !p.type.floating && (CityPlotRules.OnACliff(shape, p) || !doors.Contains(p) && OverItsDoor(shape, plan, p)));
-            if (off.Count == 0) break;
-            int laid = 0;
-            foreach (var p in off)
-            {
-                float y;
-                if (OverItsDoor(shape, plan, p))
-                {
-                    if (!DoorHeight(shape, plan, p, out y)) continue;
-                    doors.Add(p);
-                }
-                else if (!StreetHeight(shape, p, out y)) continue;
-                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, y);
-                setDown.Add(p);
-                laid++;
-            }
-            if (laid == 0) break;
-        }
-        plan.doorsSetDown = doors.Count;
-        foreach (var p in setDown)
-        {
-            if (!plan.plots.Contains(p)) continue;
-            float floor = line;
-            foreach (var q in p.Points(CityPlans.Cell, true)) floor = Mathf.Max(floor, shape.Height(q));
-            p.floor = floor;
-        }
-        plan.setDown = setDown.Count;
+        SetDown(shape, plan, line);
         var was = new List<CityPlot>(plan.plots);
         plan.offTheBeds = CityRehoused.OffCliffsAtTheEnd(w);
         foreach (var p in plan.plots.ToArray())
@@ -103,19 +72,53 @@ public static class CityOnTheBeds
             }
         foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
+        DoorsRaised(shape, plan, line);
+    }
+
+    static void SetDown(IslandShape shape, CityPlan plan, float line)
+    {
+        var setDown = new HashSet<CityPlot>();
+        var doors = new HashSet<CityPlot>();
+        for (int round = 0; round < SetDownRounds; round++)
+        {
+            int laid = 0;
+            foreach (var p in plan.plots.FindAll(p => !p.type.floating && (CityPlotRules.OnACliff(shape, p) || !doors.Contains(p) && OverItsDoor(shape, plan, p))))
+            {
+                float y;
+                if (OverItsDoor(shape, plan, p))
+                {
+                    if (!DoorHeight(shape, plan, p, out y)) continue;
+                    doors.Add(p);
+                }
+                else if (!StreetHeight(shape, p, out y)) continue;
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, y);
+                setDown.Add(p);
+                laid++;
+            }
+            if (laid == 0) break;
+        }
+        plan.doorsSetDown = doors.Count;
+        plan.setDown = setDown.Count;
+        foreach (var p in setDown) p.floor = HighestUnder(shape, p, line);
+    }
+
+    static float HighestUnder(IslandShape shape, CityPlot p, float line)
+    {
+        foreach (var q in p.Points(CityPlans.Cell, true)) line = Mathf.Max(line, shape.Height(q));
+        return line;
+    }
+
+    static void DoorsRaised(IslandShape shape, CityPlan plan, float line)
+    {
         plan.doorsRaised = 0;
         if (plan.Rules.doorStep <= 0f) return;
         foreach (var p in plan.plots)
         {
             if (!CityPlans.Home(p)) continue;
-            float floor = line;
-            foreach (var q in p.Points(CityPlans.Cell, true)) floor = Mathf.Max(floor, shape.Height(q));
-            p.floor = floor;
-            if (DoorHeight(shape, plan, p, out float y) && y - p.floor > plan.Rules.doorStep)
-            {
-                p.floor = y;
-                plan.doorsRaised++;
-            }
+            p.floor = HighestUnder(shape, p, line);
+            if (!DoorHeight(shape, plan, p, out float y) || y - p.floor <= plan.Rules.doorStep) continue;
+            p.floor = y;
+            plan.doorsRaised++;
         }
     }
 

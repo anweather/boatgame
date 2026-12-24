@@ -9,77 +9,93 @@ public static class CityFurnishing
     internal static void Furnish(CityWork w)
     {
         var plan = w.plan;
-        void Put(string kind, Vector2 at, Vector2 facing, Vector2 along)
-        {
-            if (CityClear.Stand(plan, at, along, out var stood)) plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
-        }
-        void PutBy(string kind, Vector2 at, Vector2 facing) => Put(kind, at, facing, CityLines.Perp(facing));
-        if (plan.Rules.Squares)
-        {
-            PutBy(CitySquares.Stone, plan.market, Vector2.up);
-            PutBy("well-head", plan.market + IslandShape.Compass(180f / CityPlans.Stalls) * plan.marketRadius * CitySquares.WellOut, Vector2.up);
-        }
-        else PutBy("well-head", plan.market, Vector2.up);
-        for (int k = 0; k < CityPlans.Stalls; k++)
-        {
-            var d = IslandShape.Compass(k * 360f / CityPlans.Stalls);
-            PutBy(w.theme.layout == CityLayout.StiltRings ? "raft stall" : "stall", plan.market + d * plan.marketRadius * 0.7f, -d);
-        }
-        for (int k = 0; k < CityPlans.Troughs; k++)
-        {
-            var d = IslandShape.Compass(k * 120f + 60f);
-            Put("trough", plan.market + d * (plan.marketRadius + 2f), Vector2.up, CityLines.Perp(d));
-        }
+        Market(plan);
         foreach (var place in plan.areas.FindAll(CityPlaces.IsPlace))
-            foreach (var (kind, at, facing) in CityPlaceThings.FurnitureOf(plan, place)) PutBy(kind, at, facing);
+            foreach (var (kind, at, facing) in CityPlaceThings.FurnitureOf(plan, place)) PutBy(plan, kind, at, facing);
         for (int k = 0; k < CityPlans.Bollards; k++) Beside(plan, "bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward, 1f, 0f, plan.seaward);
         plan.landingBollards.Clear();
         foreach (var l in plan.quayLandings) plan.landingBollards.Add(CityLandings.LandingBollards(w, l));
         foreach (var s in plan.streets)
+            if (s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge) LampsAndBenches(plan, s);
+        if (w.afloat) Afloat(plan);
+        ByItsLayout(plan);
+        foreach (var p in plan.plots)
+            if (p.type.name == "inn") InnYard(plan, p, w.theme);
+    }
+
+    static void Put(CityPlan plan, string kind, Vector2 at, Vector2 facing, Vector2 along)
+    {
+        if (CityClear.Stand(plan, at, along, out var stood)) plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
+    }
+
+    static void PutBy(CityPlan plan, string kind, Vector2 at, Vector2 facing) => Put(plan, kind, at, facing, CityLines.Perp(facing));
+
+    static void Market(CityPlan plan)
+    {
+        if (plan.Rules.Squares)
         {
-            if (s.rank != RoadRank.Major || s.kind == CityStreetKind.Bridge) continue;
-            int n = 0;
-            for (float t = CityPlans.LampEvery * 0.5f; t < s.Length; t += CityPlans.LampEvery, n++)
-            {
-                var p = CityLines.Along(s.way, t, out var dir);
-                float side = n % 2 == 0 ? 1f : -1f;
-                Beside(plan, "lamp post", p, dir, side, s.way.halfWidth + 0.5f, CityLines.Perp(dir));
-            }
-            for (float t = CityPlans.BenchEvery * 0.5f; t < s.Length; t += CityPlans.BenchEvery)
-            {
-                var p = CityLines.Along(s.way, t, out var dir);
-                Beside(plan, "bench", p, dir, 1f, s.way.halfWidth + 1f);
-            }
+            PutBy(plan, CitySquares.Stone, plan.market, Vector2.up);
+            PutBy(plan, "well-head", plan.market + IslandShape.Compass(180f / CityPlans.Stalls) * plan.marketRadius * CitySquares.WellOut, Vector2.up);
         }
-        if (w.afloat)
+        else PutBy(plan, "well-head", plan.market, Vector2.up);
+        for (int k = 0; k < CityPlans.Stalls; k++)
         {
-            foreach (var s in plan.streets)
-                if (s.rank == RoadRank.Major && s.kind == CityStreetKind.Walkway)
-                    for (float t = 0f; t < s.Length; t += MooringEvery)
-                    {
-                        var p = CityLines.Along(s.way, t, out var dir);
-                        Put("mooring pile", p + CityLines.Perp(dir) * (s.way.halfWidth + 1f), Vector2.up, dir);
-                    }
-            foreach (var p in plan.plots)
-                if (p.type.role != BuildingRole.Great)
+            var d = IslandShape.Compass(k * 360f / CityPlans.Stalls);
+            PutBy(plan, plan.theme.layout == CityLayout.StiltRings ? "raft stall" : "stall", plan.market + d * plan.marketRadius * 0.7f, -d);
+        }
+        for (int k = 0; k < CityPlans.Troughs; k++)
+        {
+            var d = IslandShape.Compass(k * 120f + 60f);
+            Put(plan, "trough", plan.market + d * (plan.marketRadius + 2f), Vector2.up, CityLines.Perp(d));
+        }
+    }
+
+    static void LampsAndBenches(CityPlan plan, CityStreet s)
+    {
+        int n = 0;
+        for (float t = CityPlans.LampEvery * 0.5f; t < s.Length; t += CityPlans.LampEvery, n++)
+        {
+            var p = CityLines.Along(s.way, t, out var dir);
+            float side = n % 2 == 0 ? 1f : -1f;
+            Beside(plan, "lamp post", p, dir, side, s.way.halfWidth + 0.5f, CityLines.Perp(dir));
+        }
+        for (float t = CityPlans.BenchEvery * 0.5f; t < s.Length; t += CityPlans.BenchEvery)
+        {
+            var p = CityLines.Along(s.way, t, out var dir);
+            Beside(plan, "bench", p, dir, 1f, s.way.halfWidth + 1f);
+        }
+    }
+
+    static void Afloat(CityPlan plan)
+    {
+        foreach (var s in plan.streets)
+            if (s.rank == RoadRank.Major && s.kind == CityStreetKind.Walkway)
+                for (float t = 0f; t < s.Length; t += MooringEvery)
                 {
-                    var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
-                    var door = p.Building + front * (p.BuildingDepth * 0.5f);
-                    Put("ladder", door + p.Side * (CityClear.DoorHalf + LadderBeside) + front * (CityClear.BuildingClear + LadderOff), front, p.Side);
+                    var p = CityLines.Along(s.way, t, out var dir);
+                    Put(plan, "mooring pile", p + CityLines.Perp(dir) * (s.way.halfWidth + 1f), Vector2.up, dir);
                 }
-        }
-        if (w.theme.layout == CityLayout.CliffGalleries)
+        foreach (var p in plan.plots)
+            if (p.type.role != BuildingRole.Great)
+            {
+                var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
+                var door = p.Building + front * (p.BuildingDepth * 0.5f);
+                Put(plan, "ladder", door + p.Side * (CityClear.DoorHalf + LadderBeside) + front * (CityClear.BuildingClear + LadderOff), front, p.Side);
+            }
+    }
+
+    static void ByItsLayout(CityPlan plan)
+    {
+        if (plan.theme.layout == CityLayout.CliffGalleries)
             foreach (var s in plan.streets)
                 if (s.kind == CityStreetKind.Gallery) AtTheEnd(plan, "rope lift", s, true, plan.seaward);
-        if (w.theme.layout == CityLayout.CapsAndBridges)
+        if (plan.theme.layout == CityLayout.CapsAndBridges)
             foreach (var s in plan.streets)
                 if (s.kind == CityStreetKind.Bridge)
                 {
                     AtTheEnd(plan, "lantern", s, true, Vector2.up);
                     AtTheEnd(plan, "lantern", s, false, Vector2.up);
                 }
-        foreach (var p in plan.plots)
-            if (p.type.name == "inn") InnYard(plan, p, w.theme);
     }
 
     public const int InnTables = 3;

@@ -362,13 +362,6 @@ public sealed class FjordIsland
         }
     }
 
-    public Vector2[] LaneInIsland()
-    {
-        var into = new Vector2[mainLane.Length];
-        for (int k = 0; k < mainLane.Length; k++) into[k] = site.ToIsland(mainLane[k]);
-        return into;
-    }
-
     public float[] Grid(float step, out int points, out float from)
     {
         from = -Reach;
