@@ -122,6 +122,11 @@ public class SeaSound : MonoBehaviour
             float rush = Flight.Wind(me.FlightSpeed);
             Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
         }
+        else if (WingHeld.Aloft)
+        {
+            float past = WingHeld.Mine.wing.fast;
+            Set(wind, SeaRecipes.WindLoud(past * 1.5f) * (1f - 0.55f * WingHeld.Mine.Within) * Sounds.Stirring, SeaRecipes.WindPitch(past * 1.5f) * (1f - 0.25f * WingHeld.Mine.Within), dt);
+        }
         else Set(wind, SeaRecipes.WindLoud(air) * shelter * HumsHeard.Room * Sounds.Stirring, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
         EarsHeard.Air = air * Sounds.Stirring;
         float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);

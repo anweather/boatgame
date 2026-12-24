@@ -14,8 +14,8 @@ if (!place || (what !== 'file' && !(what === 'play' && folder))) { console.log(u
 
 const built = path.dirname(here.game);
 const keptAt = (key) => path.join(built, 'Towns', `${key}.town`);
-const files = [place, ...(up ? stops : [])].map(keptAt);
-for (const asked of up ? [['all', path.join(built, 'Towns'), place, ...stops]] : [[place, files[0]]]) {
+const upon = { 'peak-hanging': ['peak-crown'] }[place] ?? [], all = [place, ...upon, ...(up ? stops : [])], files = all.map(keptAt);
+for (const asked of up ? [['all', path.join(built, 'Towns'), ...all]] : all.map((p, i) => [p, files[i]])) {
   const r = spawnSync('dotnet', ['run', '-c', 'Release', '--project', path.join(root, 'core', 'Islands'), '--', 'town-keep', ...asked], { encoding: 'utf8' });
   console.log(r.stdout);
   if (r.status !== 0) { console.log(r.stderr.slice(-2000)); process.exit(1); }
@@ -23,9 +23,9 @@ for (const asked of up ? [['all', path.join(built, 'Towns'), place, ...stops]] :
 if (what === 'file') process.exit(0);
 
 const flags = playing(oldGame, ['-aboard', '-town', place, '-town-start', '-new-game', '-start-hour', rope ? '14.5' : up ? '11' : '16.5', '-day-minutes', '96', ...(rope ? ['-hold-the-rope', '-people', '-talk'] : up ? ['-the-way-up'] : []), ...more], []);
-const start = `@echo off
+const start = (more = '') => `@echo off
 cd /d "%~dp0"
-start "" "%~dp0Boat.exe" ${flags.join(' ')} -save-folder "%~dp0save" -logFile "%~dp0save\\walk.log"
+start "" "%~dp0Boat.exe" ${flags.join(' ')}${more} -save-folder "%~dp0save" -logFile "%~dp0save\\walk.log"
 `;
 const into = path.resolve(folder);
 mkdirSync(into, { recursive: true });
@@ -33,7 +33,8 @@ rmSync(path.join(into, 'Boat_Data'), { recursive: true, force: true });
 cpSync(built, into, { recursive: true, filter: (from) => !/DoNotShip|\.bat$|\.tour-built$|IslandCache/.test(from) && !(from.endsWith('.town') && !files.includes(from)) });
 mkdirSync(path.join(into, 'save'), { recursive: true });
 const named = rope ? 'Hold the rope' : up ? 'The way up' : `Walk in the ${place.replaceAll('-', ' ')}`;
-writeFileSync(path.join(into, `${named}.cmd`), start.replace(/\n/g, '\r\n'));
+writeFileSync(path.join(into, `${named}.cmd`), start().replace(/\n/g, '\r\n'));
+if (!rope && !up) for (const p of upon) writeFileSync(path.join(into, `Stand on the ${p.replaceAll('-', ' ')}.cmd`), start(` -town-stand ${p}`).replace(/\n/g, '\r\n'));
 const settings = path.join(into, 'save', 'settings.txt');
 if (!existsSync(settings)) writeFileSync(settings, 'settings.fov=72\nsettings.fullscreen=1\n');
 console.log(`${into}: double-click "${named}.cmd"`);

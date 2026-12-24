@@ -491,3 +491,8 @@ stops only this clone's build, by its path, never another clone's.
   are two players. A voice whose speaker has no sailor here (yet, or any more) plays plainly in the channel's mix.
 - `NetBuildTest`: the race for part 2 starts, once both have laid theirs, at the next whole ten seconds of the shared
   clock five or more away, the same moment on both machines.
+
+## The wings of sailcloth (brief 412)
+
+`WingAskedRpc` (a deed asked of the keeper: take, put back, leap, come down, lay down), `WingsTextRpc` (`WingKeeping.Text` to the others, at each change and every 5 s), and `NetSailor.wing` (bank, nose, heading, bar) while under one.
+Played by plain machines with a slow wire between them in `core/Tests.World/WingKeepingTests`; not yet by two copies of the game.

@@ -14,6 +14,8 @@ public sealed class PeakHangingGround : ITestGround
         new(48.4f, 18.4f, 107.6f), new(26f, 20.03f, 111.2f), new(66.5f, 24.8f, 81f), new(61.4f, 27f, 70.6f), new(155f, 17f, 94f),
     };
 
+    public static readonly PlaceWings Wings = new(new Vector3(40.55f, 20.03f, 106.75f), 270f, new Vector3(33.4f, 20.05f, 111.2f), new Vector3(22f, 20f, 111.2f), new Vector3(20f, 18.5f, 104f), new Vector3(43.5f, 25f, 118.5f), 36.6f, new Vector2(30f, 111f), Vector2.right);
+
     public static readonly MadePlace[] Places =
     {
         new(PeakHanging.Key, PeakHanging.Settlement, () => new PeakHangingGround(), new PlaceKit(PeakHangingKit.Kinds, PeakHangingKit.Make, PeakHangingKit.Said, PeakHangingKit.Features))
@@ -21,7 +23,7 @@ public sealed class PeakHangingGround : ITestGround
             ways = () => PeakWays.All.Select(w => (w.name, w.line.Select(p => new Vector2(p.x, p.z)).ToArray(), w.half)), heights = () => PeakWays.All.Select(w => (w.name, w.line, w.half)),
             folk = PeakFolk.At, people = () => PeakFolk.Count, dress = PersonDress.Coat, isle = () => new PeakMountain(), begins = (PeakHanging.Again, PeakHanging.AgainFaces), lostUnder = LostUnder,
             lift = new PlaceLift(PeakHangingWorks.BasketPiece, PeakHanging.BasketAt, PeakHangingWorks.BarrelPiece, PeakHanging.BarrelAt, PeakHanging.Axle, PeakHanging.WheelRound, PeakHangingWorks.BasketHalf),
-            eyes = Eyes,
+            eyes = Eyes, wings = Wings,
             glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 1.7f), new(CityLooks.Ember, 0.1f, burns: true) },
         },
     };

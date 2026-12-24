@@ -25,7 +25,7 @@ public static class PeakFolk
 
     static readonly (string name, Vector3 at, float turn, PlacePose pose, float tall, Color? wears, bool old)[] ByDay =
     {
-        ("Seld", new(27.6f, 20.05f, 110.4f), 262f, PlacePose.Stand, 1.68f, CloudWatcher, false), ("Lark", new(108.6f, 24f, 94.2f), 80f, PlacePose.Play, 1.15f, null, false),
+        ("Seld", new(27.6f, 20.05f, 109.5f), 262f, PlacePose.Stand, 1.68f, CloudWatcher, false), ("Lark", new(108.6f, 24f, 94.2f), 80f, PlacePose.Play, 1.15f, null, false),
         ("Wren", new(111.2f, 24f, 92.9f), 0f, PlacePose.Run, 1.25f, null, false), ("Ruen", new(86.8f, 12.06f, 84f), 180f, PlacePose.Floor, 1.62f, NetKeeper, false),
         ("Ansa", new(93.3f, 12.06f, 81.9f), 335f, PlacePose.Stand, 1.68f, null, false), ("Garrow", new(86.4f, 12.06f, 80.7f), 10f, PlacePose.Stand, 1.64f, BrakeHand, false),
         ("Neve", new(97.3f, 12.1f, 92.9f), 60f, PlacePose.Squat, 1.6f, NetKeeper, false), ("Osk", new(86.2f, 24f, 92.3f), 180f, PlacePose.Squat, 1.7f, GoatKeeper, false),
@@ -34,9 +34,9 @@ public static class PeakFolk
 
     static readonly (string name, Vector3 at, float turn, PlacePose pose, float tall, Color? wears, bool old)[] ByDusk =
     {
-        ("Seld", new(25.2f, 20.06f, 111.6f), 262f, PlacePose.Floor, 1.68f, CloudWatcher, false), ("Lark", new(24.4f, 20.06f, 110.6f), 262f, PlacePose.Floor, 1.15f, null, false),
+        ("Seld", new(25.2f, 20.06f, 112.7f), 262f, PlacePose.Floor, 1.68f, CloudWatcher, false), ("Lark", new(24.4f, 20.06f, 109.6f), 262f, PlacePose.Floor, 1.15f, null, false),
         ("Wren", new(62.6f, 14f, 102.6f), 60f, PlacePose.Stand, 1.25f, null, false), ("Ruen", new(89.8f, 12.12f, 93.4f), 200f, PlacePose.Stand, 1.62f, NetKeeper, false),
-        ("Ansa", new(34.6f, 20.06f, 110.2f), 265f, PlacePose.Stand, 1.68f, null, false), ("Garrow", new(88.6f, 12.12f, 93.6f), 170f, PlacePose.Stand, 1.64f, BrakeHand, false),
+        ("Ansa", new(34.6f, 20.06f, 108.9f), 265f, PlacePose.Stand, 1.68f, null, false), ("Garrow", new(88.6f, 12.12f, 93.6f), 170f, PlacePose.Stand, 1.64f, BrakeHand, false),
         ("Neve", new(74.9f, 24f, 94.8f), 180f, PlacePose.Stand, 1.6f, NetKeeper, false), ("Osk", new(92.4f, 12.1f, 92.4f), 20f, PlacePose.Stand, 1.7f, GoatKeeper, false),
         ("Kett", new(127.4f, 24f, 95f), 180f, PlacePose.Stand, 1.62f, BrakeHand, false),
     };

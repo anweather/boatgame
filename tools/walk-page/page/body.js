@@ -269,7 +269,7 @@ export class Body {
   }
 
   ground(x, z) {
-    return this.solid.town.heightAt(x, z);
+    return this.solid.town.facts.aloft ? this.water - 9 : this.solid.town.heightAt(x, z);
   }
 
   floor(x, z, most) {

@@ -43,6 +43,16 @@
     <Compile Include="$(Game)World/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeepSoon.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ClimbLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ClothWing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingDay.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingText.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingCarry.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingSeen.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingRound.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingHeld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingKeeping.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingFlight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WingAir.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/GameDay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Warmth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FireHeat.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1107,6 +1117,7 @@
     <Compile Include="$(Game)MadeIslands/PeakCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/PlaceRocks.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/HomeLaneFilled.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)IslandMaker/City/Peak/*.cs" Link="Game/IslandMaker/City/Peak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/NearVillage/*.cs" Link="Game/IslandMaker/City/NearVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIslePalms.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIsleLaid.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

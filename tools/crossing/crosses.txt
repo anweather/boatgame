@@ -76,7 +76,6 @@ Boats/Oars.cs
 Boats/PartRoles.cs
 Boats/PegPlan.cs
 Boats/PulledUp.cs
-Boats/RaftAshore.cs
 Boats/RaftCrossBeams.cs
 Boats/RaftFire.cs
 Boats/RaftFireMarks.cs
@@ -460,12 +459,14 @@ IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
 IslandMaker/City/Grounds/MountainWeathered.cs
 IslandMaker/City/Grounds/PeakFolk.cs
-IslandMaker/City/Grounds/PeakRock.cs
 IslandMaker/City/Grounds/PeakWays.cs
 IslandMaker/City/Grounds/PersonBody.cs
+IslandMaker/City/Grounds/PlaceChair.cs
 IslandMaker/City/Grounds/PlaceLift.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
+IslandMaker/City/Grounds/PlaceStir.cs
+IslandMaker/City/Grounds/PlaceWings.cs
 IslandMaker/City/Grounds/QuarterWear.cs
 IslandMaker/City/Grounds/RookeryCliff.cs
 IslandMaker/City/Grounds/RookeryLandingGround.cs
@@ -1122,7 +1123,6 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
-LandPlan/PlantSquares.cs
 LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
@@ -1648,6 +1648,7 @@ World/CutPieces.cs
 World/DarkBox.cs
 World/DarkRoom.cs
 World/EdgeSmoothing.cs
+World/ClothWing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
 World/EveningLight.cs
@@ -1731,5 +1732,12 @@ World/VoiceRoom.cs
 World/Warmth.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
+World/WingAir.cs
+World/WingCarry.cs
+World/WingDay.cs
+World/WingFlight.cs
+World/WingHeld.cs
+World/WingRound.cs
+World/WingSeen.cs
 World/WordsKept.cs
 World/World.cs

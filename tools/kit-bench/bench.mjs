@@ -125,7 +125,7 @@ const calm = { _SwayFlap: [0.05, 0.03, 0, 0], _SwayPhase: [1, 2, 0.7, 2.1], _Swa
 const KeptScenes = 24;
 
 function keptScene(t, dll, folder, asked) {
-  const name = createHash('sha1').update(JSON.stringify([asked, process.env.BENCH_ROCK_OVER, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
+  const name = createHash('sha1').update(JSON.stringify([asked, process.env.BENCH_ROCK_OVER, process.env.BENCH_WING, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
   if (!existsSync(join(kept, 'whole'))) {
     const making = `${kept}-${process.pid}`;
     run(t.dotnet, [dll, making, ...asked], t.env);

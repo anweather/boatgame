@@ -31,7 +31,7 @@ test('the files a city reads are the ones the game asks for', () => {
 
 test('the way up reads the town and every stop on its way, and begins in the first city', () => {
   const stops = Cities.find((c) => c.name === 'way-up');
-  assert.deepEqual(stops.files.map((f) => f.file).slice(0, 4), ['peak-hanging.town', 'peak-foot.town', 'peak-low-landing.town', 'peak-high-landing.town']);
+  assert.deepEqual(stops.files.map((f) => f.file).slice(0, 5), ['peak-hanging.town', 'peak-crown.town', 'peak-foot.town', 'peak-low-landing.town', 'peak-high-landing.town']);
   assert.ok(flagsOf(stops).join(' ').startsWith('-aboard -city-above-the-clouds -the-way-up '));
 });
 

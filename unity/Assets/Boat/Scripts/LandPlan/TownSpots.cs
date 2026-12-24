@@ -58,6 +58,10 @@ public static class TownSpots
         new("peak-hanging", At(0, 6), 220f, 2790f, -2225f),
     };
 
+    public static readonly (string on, string key, Vector3 off)[] Upon = { ("peak-hanging", "peak-crown", new(-125f, 100f, -52f)) };
+
+    public static Vector3 OffOf(string key) => System.Array.Find(Upon, u => u.key == key).off;
+
     public static TownSpot? Of(string key)
     {
         TownSpot? best = null;

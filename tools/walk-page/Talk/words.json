@@ -4086,6 +4086,293 @@
   "way": "Go {legs}. That's {place}.",
   "side": "Look {side}."
  },
+ "peak-crown": {
+  "voice": "peak",
+  "spots": {
+   "market": [318, 262],
+   "quay": [250, 178],
+   "great": [264, 390],
+   "well": [250, 366],
+   "inn": [327, 271],
+   "yard": [318, 284],
+   "gate": [250, 190]
+  },
+  "streets": [
+   {
+    "name": "the sill",
+    "half": 1.5,
+    "points": [
+     [250, 176],
+     [250, 190],
+     [265, 185.2]
+    ]
+   },
+   {
+    "name": "the first bridge",
+    "half": 0.9,
+    "points": [
+     [265, 185.2],
+     [295.1, 175.5]
+    ]
+   },
+   {
+    "name": "the needle's head",
+    "half": 0.8,
+    "points": [
+     [304.4, 176.6],
+     [307.4, 179.2]
+    ]
+   },
+   {
+    "name": "the looms' bridge",
+    "half": 0.9,
+    "points": [
+     [307.4, 179.2],
+     [313.5, 209.6]
+    ]
+   },
+   {
+    "name": "the long bridge",
+    "half": 0.7,
+    "points": [
+     [311.3, 177.2],
+     [373.7, 238]
+    ]
+   },
+   {
+    "name": "the looms' street",
+    "half": 1.3,
+    "points": [
+     [315, 217],
+     [324, 224.5],
+     [326, 228],
+     [322, 238],
+     [315, 243],
+     [317, 252]
+    ]
+   },
+   {
+    "name": "the saddle",
+    "half": 1.4,
+    "points": [
+     [317, 252],
+     [318, 264],
+     [318, 290],
+     [319, 303]
+    ]
+   },
+   {
+    "name": "the byres' street",
+    "half": 1.2,
+    "points": [
+     [319, 303],
+     [321, 311],
+     [328, 317],
+     [329, 325],
+     [316, 334]
+    ]
+   },
+   {
+    "name": "the combs' bridge",
+    "half": 0.9,
+    "points": [
+     [299.3, 245.6],
+     [261.9, 271.3]
+    ]
+   },
+   {
+    "name": "the combs",
+    "half": 0.9,
+    "points": [
+     [252, 276],
+     [246, 280],
+     [244, 288],
+     [252, 288]
+    ]
+   },
+   {
+    "name": "the high combs' bridge",
+    "half": 0.9,
+    "points": [
+     [262.2, 290.6],
+     [305, 315.4]
+    ]
+   },
+   {
+    "name": "the kites' bridge",
+    "half": 0.9,
+    "points": [
+     [339.2, 238.9],
+     [369, 247.6]
+    ]
+   },
+   {
+    "name": "the kites",
+    "half": 1.1,
+    "points": [
+     [380, 250],
+     [386, 246],
+     [396, 243]
+    ]
+   },
+   {
+    "name": "the last bridge",
+    "half": 0.9,
+    "points": [
+     [305.8, 337.7],
+     [293.7, 348.7]
+    ]
+   },
+   {
+    "name": "the bowl's edge",
+    "half": 1.1,
+    "points": [
+     [271.5, 397],
+     [273, 388],
+     [272, 374],
+     [268.6, 361],
+     [261, 352]
+    ]
+   },
+   {
+    "name": "the tooth",
+    "half": 0.9,
+    "points": [
+     [406.5, 336.4],
+     [415, 339],
+     [417.6, 344]
+    ]
+   }
+  ],
+  "out": [
+   "Over there. You will need a bridge.",
+   "Across the air."
+  ],
+  "greet": [
+   "You crossed. Did you look down?",
+   "Two feet. Good, we count them.",
+   "You're up. This is as up as it gets.",
+   "Hold what is tied. Everything is tied."
+  ],
+  "greetNoon": [
+   "It is still now. Even the nets have stopped talking."
+  ],
+  "greetDusk": [
+   "Stay by the wall tonight. The cloud comes through.",
+   "You are in time for the pour."
+  ],
+  "leave": [
+   "Go tied.",
+   "One foot, then the board, then the other."
+  ],
+  "leaveNoon": [
+   "Cross now. It sways less at noon."
+  ],
+  "leaveDusk": [
+   "Be over the bridge before the cloud is."
+  ],
+  "weather": {
+   "noon": [
+    "We hang out the flags at noon. Down there they call it a guess.",
+    "It is dry up here. We drink what the nets kept."
+   ],
+   "dusk": [
+    "Here it comes, over the green. Bring the washing in.",
+    "It pours in, and it pours out. It never says why."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I am waiting for the bridge to stop. It is waiting for me.",
+    "This rope is called Aunt. Don't lean on her."
+   ],
+   "walk": [
+    "In step with it. Not against it.",
+    "Eyes on the far post. Feet know the rest."
+   ],
+   "carry": [
+    "If I put it down, it goes a long way.",
+    "Eleven bridges a day. The twelfth I sit."
+   ],
+   "old": [
+    "I have been to the lift once. It was crowded.",
+    "When I was small that pinnacle had a neighbour."
+   ],
+   "sit": [
+    "One gets a good view of other people's weather."
+   ],
+   "floor": [
+    "The stone keeps the sun till the stars are out."
+   ]
+  },
+  "child": [
+   "No. The wall is there so the ball stays.",
+   "No! It was the goat who jumped.",
+   "No. The kite had it first.",
+   "No, that's not the ground. That's only cloud."
+  ],
+  "asleep": [
+   "Mm... it sways...",
+   "...wring the nets...",
+   "Mmh. Whose foot?"
+  ],
+  "near": {
+   "the rope walk": [
+    "The rope walk. She makes a bridge and never crosses one."
+   ],
+   "the bridge mender's": [
+    "The bridge mender. He knows every board by its complaint."
+   ],
+   "the toll woman's": [
+    "The toll woman. You pay by saying what you saw."
+   ],
+   "the lamp keeper's": [
+    "He lights the Needle. Otherwise one meets it."
+   ],
+   "the long loom": [
+    "The long loom. A sail takes a winter."
+   ],
+   "the dyer's loft": [
+    "The dyer. All that blue is for kites, and for finding children."
+   ],
+   "the net loft": [
+    "The net loft. The holes are the work."
+   ],
+   "the drop counter's": [
+    "The drop counter. Last night was poor, she says."
+   ],
+   "the milking byre": [
+    "The byre. The goats walk home by themselves, over the bridge."
+   ],
+   "the cheese maker's": [
+    "The cheese maker. It keeps for a year, and tastes of it."
+   ],
+   "the watchers' house": [
+    "The watchers' house. A wall would be in the way."
+   ],
+   "the bowl keeper's": [
+    "The bowl keeper. He keeps leaves out of the sky."
+   ],
+   "the kite maker's": [
+    "The kite maker. The big one is for the line, she says."
+   ],
+   "the larder": [
+    "The larder. It is on its own rock, because of the goats."
+   ]
+  },
+  "say": [
+   "We are the Tied. Up here the knots are older.",
+   "The bowl is full to the brim. Nobody has seen it filled.",
+   "The first line over was a kite's. Then came the rope, then the grandmothers.",
+   "The storm is under the floor. It knocks at night."
+  ],
+  "bird": {
+   "2": "A wooden bird sits by the green's wall. It has never once been called in.",
+   "4": "Somebody left a bird behind the mast. It is always looking the right way."
+  },
+  "way": "Go {legs}. That's {place}.",
+  "side": "Look {side}."
+ },
  "peak": {
   "voice": "peak",
   "spots": {},

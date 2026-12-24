@@ -788,3 +788,8 @@ lines first; open a picture only where a line doesn't say enough.
 
 `Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `World/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
 and takes hold of no handle. `Hips` and `Palm` say where a body's hip and palm are, for this player (`IHere`) and a friend (`IShared`).
+
+## Under a wing of sailcloth (brief 412)
+
+`SailorWing.cs`, a way of being (5): `World/WingHeld.Mine` is the flight; the move keys are the bar and the lean, the look leans a little, one hand closed is off the bar. The eyes are the flight's (`WingFlight.Eyes`: they lean with
+it, and wholly within a cloud), one's own body hangs `WingSeen.BodyAhead` before them so that the arms reach the bar. `SailorStates.UnderAWing` (5) tells friends. With a wing carried (`WingHeld.Carries`) both hands are full.

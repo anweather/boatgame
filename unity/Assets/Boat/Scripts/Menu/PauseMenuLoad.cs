@@ -139,6 +139,7 @@ public partial class PauseMenu
         NewHomeKept.Loaded = save.newHome;
         AboardKept.Loaded = save.carried;
         RuinKept.Loaded = save.ruin;
+        WingHeld.Loaded = save.wings;
         ShoresKept.Loaded = save.shores;
         FarTownsKept.Loaded = save.farTowns;
         ChafedSheets.Load(save.chafedLines);

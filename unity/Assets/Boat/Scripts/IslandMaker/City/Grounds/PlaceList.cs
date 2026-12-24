@@ -117,10 +117,16 @@ public sealed class MadePlace
     public Func<ITestGround> isle;
     public (Vector3 stand, Vector3 faces)? begins;
     public float lostUnder = float.NegativeInfinity;
+    public Func<Vector3, bool> lost;
+    public Func<MadePlace, MadePlace> inPlay;
     public PlaceLift lift;
     public string standsOn;
     public (string keys, Action hand)? further;
+    public PlaceChair chair;
+    public PlaceWings wings;
     public Vector3[] eyes;
+    public bool aloft;
+    public Func<IEnumerable<PlaceStir>> stirs;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -139,6 +145,12 @@ public sealed class MadePlace
     public IEnumerable<(string name, Vector2[] line, float half)> Ways => ways != null ? ways() : Plan.ways.Select((w, i) => ($"way {i}", w.line, w.half));
 
     public IEnumerable<(string name, Vector3[] line, float half)> Heights => heights != null ? heights() : Ways.Select(w => (w.name, w.line.Select(p => new Vector3(p.x, Ground.Height(p.x, p.y), p.y)).ToArray(), w.half));
+
+    public bool Moves(string piece) => lift != null && lift.Moves(piece) || chair != null && piece == chair.piece;
+
+    public MadePlace InPlay => inPlay?.Invoke(this) ?? this;
+
+    public bool Lost(Vector3 at) => lost?.Invoke(at) ?? at.y < lostUnder;
 
     public SettlementPlan Plan => plan.Value;
     public ITestGround Ground => ground.Value;
@@ -171,6 +183,7 @@ public static class PlaceList
         BoneLandingGround.Places,
         IslandHomePlaces.Places,
         NearVillageMade.Places,
+        PeakDrawn.Places,
         PeakHangingGround.Places,
         PeakStopGround.Places,
     }.SelectMany(p => p).ToArray();

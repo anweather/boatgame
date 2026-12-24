@@ -169,7 +169,7 @@ export async function brought(context, key, from = '') {
   const first = await fetch(`${from}sound-${key}.json`);
   if (!first.ok) return null;
   const town = await first.json(), buffers = {};
-  const parts = await Promise.all(Array.from({ length: town.parts }, (_, i) => fetch(`${from}sound-${key}-${i}.json`).then((r) => r.json())));
+  const parts = await Promise.all(Array.from({ length: town.parts }, (_, i) => fetch(`${from}sound-${town.clipsOf ?? key}-${i}.json`).then((r) => r.json())));
   const whole = {};
   for (const p of parts) for (const [name, text] of Object.entries(p)) whole[name.split('+')[0]] = (whole[name.split('+')[0]] ?? '') + text;
   await Promise.all(Object.entries(whole).map(async ([name, text]) => {

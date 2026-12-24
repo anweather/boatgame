@@ -2,7 +2,7 @@
 import { Plants } from './flora.js';
 import { GorgeKept } from './gorge.js';
 
-const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
+const Curved = 1, Indoors = 2, Painted = 4, Ghost = 8, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
 const held = (cell) => {
   cell.from[1] = Math.max(cell.from[1], Math.ceil(cell.hi[1]) - 2 * Reach + 1);
@@ -46,6 +46,8 @@ export class Town {
     if (this.facts.flora) this.facts.cell = across ? 66 : 48;
     else if (across) this.facts.cell = across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
+    this.banded = !!(this.facts.coarse || this.facts.aloft);
+    this.stirs = new Map((this.facts.stirs ?? []).map((m) => [m.part, m]));
     this.lays = new Map((this.facts.paint?.looks ?? []).filter((l) => l.across).map((l) => [l.look, l]));
     this.gives = new Set(this.facts.gives ?? []);
     this.read((name) => this.section(name), this.shapes, this.facts.feet ? [0, 1, 2, Rails] : [0, 1, 2]);
@@ -190,8 +192,8 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = movesOf(this.facts.peak, i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.facts.coarse ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
-      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = movesOf(this.facts.peak, i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.banded ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.banded ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
       if (moves >= 0) cell.moves = moves ? 'barrel' : 'basket';
       cell.parts.push(i);
@@ -216,8 +218,8 @@ export class Town {
     const across = 72, by = new Map();
     for (const c of this.cells) {
       if (c.hour || c.moves) continue;
-      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.facts.coarse ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
-      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.banded ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.banded ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const w = by.get(key);
       w.cells.push(c);
       w.parts.push(...c.parts);
@@ -235,7 +237,7 @@ export class Town {
     const out = new Laid(cell.from);
     for (const i of cell.parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
-      if (within && !roomed) continue;
+      if ((within && !roomed) || this.stirs.has(i)) continue;
       const shape = this.shapes[p[0]], cut = this.cut(shape, level);
       out.part(p, rounds && !roomed ? this.rounded(shape, cut) : cut, within ? Indoors : 0, !roomed);
     }
@@ -244,9 +246,10 @@ export class Town {
 
   trodden(cell) {
     if (cell.flora || cell.rock) return null;
-    if (!this.facts.feet) return [this.lay(cell, 0), this.lay(cell, 0, true)];
+    if (!this.facts.feet && !this.facts.stirs) return [this.lay(cell, 0), this.lay(cell, 0, true)];
     const out = new Laid(cell.from, this.gives), within = new Laid(cell.from, this.gives);
     for (const i of cell.parts) {
+      if (this.stirs.has(i) && this.stirs.get(i).kind !== 'bridge') continue;
       const p = this.facts.parts[i], shape = this.shapes[p[0]], cut = this.cut(shape, 0), roomed = i < this.facts.names.length;
       out.part(p, cut, 0, !roomed);
       if (roomed) within.part(p, cut, Indoors, false);
@@ -258,6 +261,12 @@ export class Town {
   layOne(i, from) {
     const out = new Laid(from), p = this.facts.parts[i];
     out.part(p, this.cut(this.shapes[p[0]], 0), Indoors, false);
+    return out.done();
+  }
+
+  laidWhole(i, from) {
+    const out = new Laid(from), p = this.facts.parts[i];
+    out.part(p, this.cut(this.shapes[p[0]], 0), 0, true);
     return out.done();
   }
 
@@ -315,7 +324,7 @@ function cutOf(shape, level, lays) {
     corners += g.at.length / 3;
     count += g.tri.length;
   }
-  const faces = count / 3, same = new Map(), first = [], at = new Float32Array(corners * 3), tri = new Uint32Array(count), look = new Uint16Array(faces), soft = new Uint8Array(faces), kinds = new Uint8Array(faces), painted = groups.some((g) => g.place || lays.has(g.look)), places = painted ? new Int16Array(count * 2) : null, seams = painted ? new Uint8Array(faces) : null;
+  const faces = count / 3, same = new Map(), first = [], at = new Float32Array(corners * 3), tri = new Uint32Array(count), look = new Uint16Array(faces), soft = new Uint8Array(faces), ghost = groups.some((g) => g.kind & Ghost) ? new Uint8Array(faces) : null, kinds = new Uint8Array(faces), painted = groups.some((g) => g.place || lays.has(g.look)), places = painted ? new Int16Array(count * 2) : null, seams = painted ? new Uint8Array(faces) : null;
   let v = 0, t = 0;
   for (const g of groups) {
     const from = v, inner = g.kind & Indoors ? 1 : 0;
@@ -332,6 +341,7 @@ function cutOf(shape, level, lays) {
     }
     look.fill(g.look, t / 3, (t + g.tri.length) / 3);
     soft.fill(g.kind & Curved, t / 3, (t + g.tri.length) / 3);
+    ghost?.fill(g.kind & Ghost, t / 3, (t + g.tri.length) / 3);
     kinds.fill(g.kind & Indoors, t / 3, (t + g.tri.length) / 3);
     t += g.tri.length;
   }
@@ -389,7 +399,8 @@ function cutOf(shape, level, lays) {
       for (let c = 0; c < 3; c++) mid[o * 3 + c] += (at[tri[f * 3] * 3 + c] + at[tri[f * 3 + 1] * 3 + c] + at[tri[f * 3 + 2] * 3 + c]) / 3;
     }
   for (let k = 0; k < many; k++) for (let c = 0; c < 3; c++) mid[k * 3 + c] /= times[k] || 1;
-  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: out, soft, kinds, place: painted ? Int16Array.from(lies) : null, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
+  const real = (list, each) => (ghost ? list.filter((_, i) => !ghost[(i / each) | 0]) : list);
+  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: real(out, 3), soft: real(soft, 1), kinds: real(kinds, 1), place: painted ? Int16Array.from(lies) : null, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
 }
 
 export function roundedOf(cut) {

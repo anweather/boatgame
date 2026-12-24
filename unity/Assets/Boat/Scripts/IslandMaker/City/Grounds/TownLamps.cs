@@ -84,7 +84,7 @@ public sealed class TownLamps
 
     static Vector3 Burning(string look, float share, float base_, float times)
     {
-        var c = look == null ? Day : KitMesh.ColourOf(look);
+        var c = look == null ? Day : KitMesh.ColourOf(look == CityLooks.Glow ? CityLooks.LampFlame : look);
         return (new Vector3(Linear(c.r), Linear(c.g), Linear(c.b)) * share + Vector3.one * base_) * times;
     }
 

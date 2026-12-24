@@ -105,9 +105,21 @@ public class TownLightTests
         }).ToArray();
     }
 
+    TownLight WithoutWhatMoves()
+    {
+        if (key != PeakCrown.Key) return town;
+        var plan = PeakCrown.Settlement();
+        var names = PeakWorks.Moving.Select(m => m.piece).ToHashSet();
+        plan.pieces.RemoveAll(p => names.Contains(p.recipe.type));
+        return new TownLight(plan, TestGrounds.Of(key).Height);
+    }
+
+    bool HangsInTheAir => key == PeakCrown.Key;
+
     [Test]
     public void ItsFarBlockHasTheTownsOutline()
     {
+        var town = WithoutWhatMoves();
         var middle = (town.lo + town.hi) * 0.5f;
         var near = town.groups.SelectMany(g => g.levels[0]).ToList();
         for (int turn = 0; turn < 360; turn += 90)
@@ -120,7 +132,8 @@ public class TownLightTests
             float[] Over(IEnumerable<KitMesh.Skin> skins) => OverGround(Outline(skins, eye, way, wide, high), TestGrounds.Of(key), eye, way, wide, away - half, away + half);
             var whole = Over(near);
             var block = Over(town.block);
-            float off = whole.Zip(block, (a, b) => Mathf.Abs(a - b)).Average();
+            var rock = OverGround(new float[whole.Length], TestGrounds.Of(key), eye, way, wide, away - half, away + half);
+            float off = whole.Zip(block, (a, b) => Mathf.Abs(a - b)).Where((_, i) => !HangsInTheAir || rock[i] > 0f).Average();
             TestContext.Out?.WriteLine($"{key} from {turn}: {off:0.0} dots off in the mean ({town.BlockTriangles} triangles), the town {whole.Max():0} high");
             Assert.Less(off, 5f, $"from {turn}");
         }

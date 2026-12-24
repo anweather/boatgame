@@ -12,10 +12,10 @@ const kept = (tool, file, ...first) => ({ file, make: (to) => ['dotnet', ['run',
 const own = (...script) => (to) => [process.execPath, [path.join(root, ...script), ...(to ? [to] : [])]];
 const stops = ['peak-foot', 'peak-low-landing', 'peak-high-landing', ...Array.from({ length: 8 }, (_, i) => `peak-stair-${i + 1}`)];
 export const Cities = [
-  { name: 'clouds', flag: '-city-above-the-clouds', hour: '16.5', start: 'Stand in the city above the clouds', files: [kept('town-keep', 'peak-hanging.town', 'peak-hanging')] },
+  { name: 'clouds', flag: '-city-above-the-clouds', hour: '16.5', start: 'Stand in the city above the clouds', files: ['peak-hanging', 'peak-crown'].map((k) => kept('town-keep', `${k}.town`, k)) },
   { name: 'sea', flag: '-city-under-the-sea', hour: '12', start: 'Swim in the city under the sea', files: [kept('deep-keep', 'the-deep.town'), { file: 'the-deep.folk', before: own('tools', 'deep-page', 'make.mjs'), make: own('tools', 'deep-page', 'folk.mjs') }] },
   { name: 'cave', flag: '-city-in-the-cave', hour: '9.5', start: 'Walk in the city in the cave', files: [kept('hollow-ways-keep', 'hollow-ways.town'), kept('hollow-keep', 'hollow.town')] },
-  { name: 'way-up', flag: '-city-above-the-clouds', own: ['-the-way-up'], hour: '11', start: 'Go up to the city above the clouds from its harbour', files: ['peak-hanging', ...stops].map((k) => kept('town-keep', `${k}.town`, k)) },
+  { name: 'way-up', flag: '-city-above-the-clouds', own: ['-the-way-up'], hour: '11', start: 'Go up to the city above the clouds from its harbour', files: ['peak-hanging', 'peak-crown', ...stops].map((k) => kept('town-keep', `${k}.town`, k)) },
 ];
 const usage = `node tools/make/three-cities.mjs [play] [<folder>] [--only ${Cities.map((c) => c.name).join(',')}] [--again] [-- <more of the game's own flags>] | eyes <city> [<folder>] [--detail 0] | files [<folder>] | flags`;
 

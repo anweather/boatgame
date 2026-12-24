@@ -209,6 +209,14 @@ public static class PeakParts
                 r.near.Add(new KitSolid(SolidShape.Box, look ?? (U(seed, k, 9733) switch { < 0.5f => Slate, < 0.85f => Slated, _ => Deep }), -1, at, new Vector3(along / n * (0.97f + 0.12f * U(seed, k, 9734)), 0.035f, up / rows * 1.32f), turn, 0));
             }
         Beam(r, low0, low1, 0.1f, 0.12f);
+        if (along < 1.8f) return;
+        int rafters = Mathf.Max(3, Mathf.RoundToInt(along / 0.72f));
+        for (int i = 0; i <= rafters; i++)
+        {
+            float u = Mathf.Lerp(0.03f, 0.97f, i / (float)rafters) + 0.012f * U(seed, i, 9735);
+            Beam(r, Vector3.Lerp(low0, low1, u) - face * 0.05f, Vector3.Lerp(high0, high1, u) - face * 0.05f, 0.07f, 0.09f);
+        }
+        foreach (float v in new[] { 0.3f, 0.66f }) Beam(r, Vector3.Lerp(low0, high0, v) - face * 0.005f, Vector3.Lerp(low1, high1, v) - face * 0.005f, 0.06f, 0.035f, Board);
     }
 
     public static void Weights(KitRecipe r, Grown g, Vector3 low0, Vector3 low1, Vector3 high0, Vector3 high1, int seed)

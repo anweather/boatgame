@@ -294,8 +294,8 @@ public partial class RobotBody : MonoBehaviour
             var laidOut = BodyPose.LaidOut(headFirst.Value, facing, out var along, out var chestTo);
             transform.SetPositionAndRotation(BodyPose.LaidOutAt(eyes, laidOut, Tall), laidOut);
             BodyPose.HeadFirstHands(eyes, along, chestTo, flying, out var leftHand, out var rightHand);
-            left = leftHand;
-            right = rightHand;
+            left = flying && left.HasValue ? left : leftHand;
+            right = flying && right.HasValue ? right : rightHand;
         }
         moving = BodyPose.Moving(moving, swims, pace, dt);
         tilt = BodyPose.Tilt(swimming, pitch);

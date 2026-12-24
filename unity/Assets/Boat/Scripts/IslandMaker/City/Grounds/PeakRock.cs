@@ -139,8 +139,53 @@ public static class PeakRock
         float south = p.z - Face(p.x) - lean, west = p.x - WestAt - 0.9f * lean - 0.02f * (p.z - 100f);
         if (Mathf.Abs(south) < 16f || Mathf.Abs(p.y - 14f) > 60f) south += Broken(p.x, p.y, p.z, plain) * calm;
         if (Mathf.Abs(west) < 16f || Mathf.Abs(p.y - 14f) > 60f) west += Broken(p.z + 400f, p.y, p.x, plain) * (p.y > LipHigh - 1f && p.y < LipHigh + 5f && p.z > 104f && p.z < 118f ? 0.3f : 1f);
-        float mass = Rounded(south, west, 5f), back = 330f - 0.6f * Mathf.Max(0f, p.y) - 0.45f * Mathf.Max(0f, p.x - 190f) - p.z;
-        return Mathf.Min(mass, Mathf.Min(back, 395f - 0.4f * p.y - p.x + 14f * Noise(p.y / 60f, p.z / 60f, 3f, 80)));
+        float mass = Rounded(south, west, 5f), back = 330f + 116f * Smooth((p.y + 90f) / 60f) - 0.6f * Mathf.Max(0f, p.y) - p.z + 14f * Noise(p.x / 60f, p.y / 60f, 5f, 80);
+        return Capped(p, Mathf.Min(mass, Mathf.Min(back, 395f - 0.4f * p.y - p.x + 14f * Noise(p.y / 60f, p.z / 60f, 3f, 80))));
+    }
+
+    public const float CapUnder = -48f;
+
+    const float CapWest = -120f, CapSouth = 60f, CapWide = 620f, CapDeep = 460f, CapGrain = 1f;
+
+    static readonly Lazy<float[]> caps = new(() =>
+    {
+        int n = (int)(CapWide / CapGrain) + 2, m = (int)(CapDeep / CapGrain) + 2;
+        var all = new float[n * m];
+        LowWork.For(0, m, j =>
+        {
+            for (int i = 0; i < n; i++) all[j * n + i] = CapOver(CapWest + i * CapGrain, CapSouth + j * CapGrain);
+        });
+        return all;
+    });
+
+    public static float CapAt(float x, float z)
+    {
+        int n = (int)(CapWide / CapGrain) + 2;
+        float u = Mathf.Clamp((x - CapWest) / CapGrain, 0f, n - 1.001f), v = Mathf.Clamp((z - CapSouth) / CapGrain, 0f, CapDeep / CapGrain);
+        int i = (int)u, k = (int)v * n + i;
+        var all = caps.Value;
+        return Mathf.Lerp(Mathf.Lerp(all[k], all[k + 1], u - i), Mathf.Lerp(all[k + n], all[k + n + 1], u - i), v - (int)v);
+    }
+
+    static float CapOver(float x, float z)
+    {
+        float cap = Mathf.Min(64f, 58f - 1.7f * Mathf.Max(0f, z - 126f) - 0.35f * Mathf.Max(0f, 60f - x) - 0.25f * Mathf.Max(0f, x - 190f));
+        var at = new Vector2(x - PeakWays.CrownAt.x, z - PeakWays.CrownAt.z);
+        foreach (var s in PeakCrown.Plan.stacks)
+        {
+            float down = s.terraces[0].level + 58f, past = Vector2.Distance(at, s.at) - s.round * (0.6f + 0.4f * s.stretch) - 0.0011f * down * down * Smooth((down - 26f) / 44f);
+            cap = Mathf.Max(cap, s.name == PeakCrown.Sill ? 101.6f - 3.2f * Mathf.Max(0f, past - 2f) : 52f - 3.2f * Mathf.Max(0f, past));
+        }
+        return Mathf.Max(cap, CapUnder);
+    }
+
+    static float Capped(Vector3 p, float rock)
+    {
+        if (p.y < -70f || p.y < 35f && p.z < 126f || rock < -20f) return rock;
+        float cap = CapAt(p.x, p.z), rough = 5f * Noise(p.x / 13f, p.z / 13f, 0f, 131) + 2f * Block(p.x, p.z, 6f, 6f, 0.2f, 132);
+        cap += Mathf.Min(rough, Mathf.Lerp(7f, 0f, (cap - 52f) / 20f));
+        if (p.z < 126f) cap = Mathf.Max(cap, 101.4f - 2.1f * Mathf.Max(0f, Mathf.Abs(p.x - 131f) - 19f + 5f * Noise(p.z / 9f, p.y / 14f, 2f, 133) + 2.5f * Block(p.z, p.y, 5f, 7f, 0.15f, 134)));
+        return Mathf.Min(rock, (cap - p.y) * 0.32f);
     }
 
     static float Shelved(Vector3 p, float rock)
@@ -150,7 +195,7 @@ public static class PeakRock
             float ends = Mathf.Min(p.x - l.from, l.to - p.x), rim = l.front + 0.8f * Noise(p.x / 5f, l.level, 0f, 81) + 0.4f * Block(p.x, 0f, 2.7f, 1f, 0.2f, 82) + 2.4f * (1f - Smooth(ends / 4f)), down = l.level - p.y;
             if (ends < -6f || down > 12f) continue;
             float under = p.z - rim - Mathf.Max(0f, down - 0.7f) * 1.15f - 0.5f * Block(p.x, p.y, 3.3f, 1.1f, 0.2f, 83);
-            rock = Swollen(rock, Mathf.Min(Mathf.Min(under, down), ends + 1.5f), down < 0.4f ? 0.01f : 1.6f);
+            rock = Swollen(rock, Mathf.Min(Mathf.Min(under, 126f - p.z), Mathf.Min(down, ends + 1.5f)), down < 0.4f ? 0.01f : 1.6f);
         }
         return rock;
     }
@@ -229,8 +274,9 @@ public static class PeakRock
             rock = Hewn(p, Hollowed(p, rock));
         }
         if (p.y > 2f && p.y < 31f && p.x > 42f && p.x < 184f && p.z > 86f && p.z < 114f) rock = Mathf.Min(rock, -Mathf.Max(PeakWays.Clear(p), PeakHanging.Housed(p)));
+        if (p.y > 23f && p.y < 108f && p.x > 122f && p.x < 154f && p.z > 88f && p.z < 127f) rock = Mathf.Min(rock, -PeakWays.Clear(p));
         if (Mathf.Abs(p.x - CleftAt) < 12f && p.z < CleftBack + 8f) rock = Cleft(p, rock);
-        return Mathf.Max(rock, Mathf.Max(Pillar(p, Near, 101), Pillar(p, Far, 111)));
+        return Mathf.Max(Mathf.Max(rock, CrownSolid.Rock(p - PeakWays.CrownAt)), Mathf.Max(Pillar(p, Near, 101), Pillar(p, Far, 111)));
     }
 
     public static float FaceAt(float x, float y, float from = 78f)
@@ -310,6 +356,7 @@ public static class PeakRock
         bool top = way.y > 0.72f;
         float soil = 0f;
         if (top && p.y > HomesHigh - 1f && p.y < HomesHigh + 1f && p.x > 107f && p.x < 114.5f) soil = 0.95f;
+        else if (top && CrownSolid.On(p - PeakWays.CrownAt)) soil = PeakDrawn.Green(new Vector2(p.x - PeakWays.CrownAt.x, p.z - PeakWays.CrownAt.z));
         else if (top && p.y > 40f) soil = 0.55f + 0.4f * Noise(p.x / 3f, p.z / 3f, 0f, 123);
         else if (top && p.y < -20f && p.y > -300f) soil = 0.5f + 0.4f * Noise(p.x / 6f, p.z / 6f, 0f, 124);
         if (soil > 0.3f) return new Color32((byte)(int)(255f * wet), (byte)(int)(255f * soil), Soil, (byte)(int)(255f * open));

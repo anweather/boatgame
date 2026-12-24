@@ -107,6 +107,8 @@ export async function packet(folder, place) {
     return { ...made, at: own.at, folk: 'dusk', indoors: made.indoors ?? indoorsBy.dusk };
   });
   if (place.lampsCast) for (const l of facts.lamps) if (l.size > place.lampsCast.over) Object.assign(l, { wide: place.lampsCast.wide, cast: place.lampsCast.cast });
+  if (place.lights?.before) facts.hours.before = place.lights.before.map((own) => ({ ...hourOf({ ...views.lights[own.of], ...own }, usual), at: own.at, folk: 'noon', indoors: indoorsBy.low }));
+  for (const k of ['bowl', 'pour', 'bank']) if (place[k]) facts[k] = place[k];
   if (place.lanterns === false) facts.shines = facts.shines.filter((s) => s[7] !== 1);
   if (!place.balls) facts.shines = facts.shines.filter((s) => s[7] !== 2);
   facts.lookNames = facts.looks.map((l) => l.name);

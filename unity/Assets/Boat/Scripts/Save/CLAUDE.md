@@ -110,6 +110,7 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `World/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
 - **The shores told of (version 44):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.
 - **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `World/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
 - **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes and last night), written

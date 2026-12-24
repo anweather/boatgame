@@ -55,3 +55,6 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
   list says the isle under it (`isle`), where one begins (`begins`), the height nobody comes back from (`lostUnder`, `World/OverTheEdge`), its lift (`lift`, `../Game/TownLift`) and the eyes it is tried from (`eyes`). The page for
   whoever opens it: `docs/design/studies/city-from-ground/quarters/peak/in-the-game/README.md`.
 - **Shared with the city in the cave** (`../Game/Hollow/`, `unity/docs/hollow.md`): `TownFile` (the file's container), `TownDrawn` (a cell's meshes and materials; with laid light, a second vertex stream), `LaidKept` (that light packed).
+- **A town upon a town** (the crown over the hanging side): a row in `TownSpots.Upon` (on, key, off), a file of its own beside the first, `../Game/TownUpon` to lay it, light it and catch who falls. A place whose
+  page and play differ says so by `MadePlace.inPlay` (`CrownInPlay`: without its rock, which `CrownSolid` gives to `PeakRock`); `lost` says where one falls for good, `chair` (`PlaceChair`, `../Game/TownChair`) what
+  one rides over a gap. `-town-stand <place>` begins there. The page: `docs/design/studies/city-from-ground/quarters/peak-crown/in-the-game/README.md`.

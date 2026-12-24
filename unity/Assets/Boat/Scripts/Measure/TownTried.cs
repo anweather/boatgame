@@ -31,11 +31,11 @@ public sealed class TownTried : MonoBehaviour
     {
         Directory.CreateDirectory(folder);
         said = new StreamWriter(Path.Combine(folder, "said.txt"), false, new UTF8Encoding(false)) { NewLine = "\n" };
-        while (TownInWorld.Instance == null || !TownInWorld.Instance.Laid || TownInWorld.Instance.Arriving) yield return null;
+        while (TownInWorld.Instance == null || !TownInWorld.Instance.Laid || !TownUpon.Laid || TownInWorld.Instance.Arriving) yield return null;
         yield return GameClock.WaitReal(2f);
         var town = TownInWorld.Instance;
-        var eyes = town.Begins.eyes;
-        for (int i = 0; i < eyes.Length; i++) yield return Eye(i, town.Corner + eyes[i] - Vector3.up * EyeHigh);
+        var eyes = System.Linq.Enumerable.ToArray(town.Eyes);
+        for (int i = 0; i < eyes.Length; i++) yield return Eye(i, eyes[i] - Vector3.up * EyeHigh);
         said.Close();
         yield return GameClock.WaitReal(0.5f);
         Application.Quit();

@@ -1,37 +1,56 @@
 # The plain files that cannot run in a browser, each with the reason beside it: <file> <what of it a browser cannot do>. Short on purpose: "cannot" is a decision. What merely has not been taught to the turner yet, or was here before these lists, is in not-yet.txt.
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
+Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
+IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Grounds/PeakMountain.cs asks PeakRock how high the wall stands
+IslandMaker/City/Grounds/PeakRock.cs takes in the crown's pinnacles (CrownSolid), worked out on every worker at once (LowWork), and a page has one thread; the page skins it by tools/walk-page/Maker/Peak.cs
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 Kit/BlockPacked.cs packs a picture for the graphics card a block at a time through Span on workers, and a page packs none
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
 Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet
 LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
+IslandMaker/City/Peak/CrownFolk.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownInPlay.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownPlan.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownRock.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/CrownSolid.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakCrown.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakDrawn.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakHome.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakKitWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakLife.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorksAtTheEdges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorksAtTheTop.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/PeakWorksInTheStreets.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Peak/WingMade.cs reads the kit recipes the wing is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
+LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
+LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
 MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
 Net/TextPacked.cs packs a text with .NET's DeflateStream, which is no plain sum the turner could take over, and a page joins nobody
+MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
+MadeIslands/PlaceRocks.cs hands that rock on
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 LandPlan/FirstLamp.cs hangs the lamp over the made cay's ground (IslandPlan.Height), which reads the grown home's heights through Span<float>
-Kit/PaintingFile.cs reads and writes files, and a page has none of its own
-City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 Sound/TownSounds.cs reads a town's list out of its file as nameless pairs (PlainJson), and the page's own reader hands it the list already read
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
-MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
-MadeIslands/PlaceRocks.cs hands that rock on
-IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakPiecesAtTheRope.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread
 World/DarkPlaces.cs has each dark place's light laid by a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread
 Boats/ShipMadeDark.cs lays the light into the ship as her kit recipes build her (ShipLaid, KitMesh), kept by thread, on which the turner falls over
 City/Game/Hollow/HollowKept.cs the city in the cave's file, read as parts on several workers at once (LowWork) and shared out by LINQ, and a page has one thread and no such file
@@ -49,7 +68,6 @@ City/Game/Peak/RopeBody.cs lays a person's life on their bones (PersonLife), who
 City/Game/Peak/RopeFolk.cs holds the living bodies of the rope's people (RopeBody), which do not cross
 City/Game/ThreeCities.cs lays the whole world's islands and cities out to hand them to the rule, which asks the grown home island's ground (GrownHome), made ahead by workers
 City/Game/Hollow/HollowWardrobe.cs reads the people's files from a stream of bytes and gathers their skins by .NET's own names, for a place of the list held by Lazy
-LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/Deep/DeepWalk.cs searches the whole quarter's water on every worker at once, through ConcurrentBag and queues, and tells what is wrong in words: a tool's work, not a page's
 LandPlan/Deep/DeepHomesMade.cs makes the deep's houses into pieces on every worker for the kept file (Linq's groups over what is laid between them); its page is sent them made
 LandPlan/Deep/DeepMade.cs makes the whole of the deep on every worker for the kept file, half a minute's sums; its page is sent them made
@@ -77,7 +95,8 @@ IslandMaker/City/PeakStopWorks.cs grows kit recipes (Grown, KitRecipe), on which
 IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know
 IslandMaker/City/Grounds/PeakSeats.cs asks the stair for its bed (PeakStair), which keeps the way it finds until it is asked again (Lazy)
-IslandMaker/City/Grounds/PeakMountain.cs is cut for the harbour, the landings and the stair (PeakSeats), which ask the stair for its bed
 Asks/BroughtGoods.cs lays the carried goods' parts (PartsMesh, a SortedDictionary by a pair of its own), as TradeThings does
 Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
 Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
+World/WingKeeping.cs tells the crew's wings as text by World/WingText.cs, whose numbers are written by the invariant culture, which a page has none of
+World/WingText.cs writes and reads its numbers by the invariant culture, which a page has none of

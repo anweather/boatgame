@@ -26,12 +26,13 @@ public sealed class TownLaid : MonoBehaviour
 
     static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);
 
-    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null)
+    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null, bool shines = true)
     {
         eye = transform.InverseTransformPoint(eye);
         lamps = town.lamps;
-        Shows();
-        Looks(town.land);
+        if (shines) Shows();
+        bool grounded = town.ground.Count > 0;
+        if (grounded) Looks(town.land);
         shapes.Palette(town.looks, KitGrain.ColourOf);
         if (!town.ground.TrueForAll(p => ahead.ContainsKey(p))) CookAhead(town);
         yield return 0;
@@ -56,11 +57,8 @@ public sealed class TownLaid : MonoBehaviour
             folk[h].gameObject.SetActive(h == Hour);
             foreach (int _ in folk[h].Laying(people[h], ids)) yield return 4;
         }
-        grass = new GameObject("Grass").AddComponent<TownGrass>();
-        grass.transform.SetParent(transform, false);
-        grass.On(town.land, blades);
+        if (grounded) Grown(town.land);
         yield return 5;
-        Scattered(town.land);
         while (cooking.Count > 0) yield return 6;
         Done = true;
     }
@@ -85,6 +83,14 @@ public sealed class TownLaid : MonoBehaviour
         Shader.SetGlobalFloat(WetId, 1f);
         CanopyLight.Show(lamps.canopies, lamps.lamps, lamps.grid, transform.position, TownLamps.LeastOpen);
         return true;
+    }
+
+    void Grown(TownLand land)
+    {
+        grass = new GameObject("Grass").AddComponent<TownGrass>();
+        grass.transform.SetParent(transform, false);
+        grass.On(land, blades);
+        Scattered(land);
     }
 
     public void Walkers(List<Vector3> into, List<Vector3> heading)
@@ -201,9 +207,9 @@ public sealed class TownLaid : MonoBehaviour
 
     public static void CookAhead(TownKept town)
     {
-        foreach (var p in town.ground) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
+        foreach (var p in town.ground.Where(p => !ahead.ContainsKey(p))) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
         foreach (var c in town.cells)
-            if (c.solidTriangles.Length > 0) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
+            if (c.solidTriangles.Length > 0 && !ahead.ContainsKey(c)) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
     }
 
     static (Mesh, Task) Cooking(Mesh mesh)
