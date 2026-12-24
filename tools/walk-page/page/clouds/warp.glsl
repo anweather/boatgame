@@ -1,0 +1,3 @@
+#version 300 es
+precision mediump float;precision highp int;uniform highp sampler3D _CloudShape;in highp vec2 in_var_TEXCOORD0;layout(location=0)out highp vec4 out_var_SV_Target;void main()
+{highp vec2 v0=(in_var_TEXCOORD0*64.0)- vec2(0.5);highp vec2 v1=floor(v0);highp vec2 v2=v0 - v1;highp vec2 v3=((v1 + ((v2*v2)*(vec2(3.0)- (v2*2.0))))+ vec2(0.5))*vec2(0.015625);highp float v4=v3.x;highp float v5=v3.y;out_var_SV_Target=vec4(textureLod(_CloudShape,vec3(v4,0.209999993,v5),0.0).x,textureLod(_CloudShape,vec3(v4,0.709999979,v5),0.0).x,textureLod(_CloudShape,vec3(v4,0.370000005,v5),0.0).x,textureLod(_CloudShape,vec3(v4,0.910000026,v5),0.0).x);}
