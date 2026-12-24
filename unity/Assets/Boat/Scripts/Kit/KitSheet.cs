@@ -168,7 +168,7 @@ public sealed class KitSheet
         var all = new KitMesh.Skin("a sheet");
         foreach (var whole in skins)
         {
-            var k = Cut(whole);
+            var k = Cut(KitGrain.Laid(whole));
             var painting = Of(k.look);
             var placed = new Dictionary<(int, int), int>();
             for (int f = 0; f < k.triangles.Count; f += 3)
