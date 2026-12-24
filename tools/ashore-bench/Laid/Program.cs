@@ -70,6 +70,7 @@ public static class Program
         }
         CutLeaves.On = args.Contains("--cut-leaves");
         TroddenLook.Shown = args.Contains("--trodden");
+        UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {
             var own = args[3] is "cay" or "near" or "home" ? null : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);

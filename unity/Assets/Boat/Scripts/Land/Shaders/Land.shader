@@ -571,7 +571,6 @@ Shader "Boat/Land"
                     given.rock = lerp(_Rock.rgb, _Sand.rgb, 0.3);
                     given.crown = FloorCrown(_PalmShade, qm, _PalmShadeRect, palmShade.g);
                     given.trunk = palmShade.r;
-                    given.soak = _TroddenWet.x;
                     float made = saturate(input.made.a), sandHere = lerp(1.0 - green, madeSand, made);
                     float path = saturate(worn - walkedOver), grown = (1.0 - worn) * (1.0 - bare * (1.0 - made)) * (1.0 - sandHere);
                     float mostSide = max(color.r, color.b), leafy = smoothstep(0.02, 0.16, (color.g - mostSide) / max(color.g, 0.01));
@@ -612,6 +611,7 @@ Shader "Boat/Land"
                         floorLean += f.lean * share;
                         floorSandy = max(floorSandy, share);
                     }
+                    FloorRained(floorSums, _TroddenWet, n.y, leafy * (1.0 - path), floorSums.fade * saturate(grown + path + rubble + (1.0 - worn) * sandHere * smoothstep(1.2, 2.2, p.y - _SeaLevel)), color, floorLean, floorGloss);
                 }
                 #endif
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);

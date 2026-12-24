@@ -51,6 +51,13 @@ public static class Scene
         var plan = of.plan;
         var island = of.island;
         var stands = of.stands;
+        if (island.Of<UnderfootStep.Made>().bits is { } bits)
+            foreach (var where in asked.Select(a => of.eyes(a.Split('~')[0]).eye).Select(e => new Vector2(e.x, e.z)).Distinct())
+            {
+                var lying = new Stand("Underfoot", (bits.Round(where), UnderfootBits.Reach * 2f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), alike = true, leafed = true, near = new Vector3(where.x, 0f, where.y) };
+                lying.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
+                if (lying.levels[0].shape.tris.Count > 0) stands.Add(lying);
+            }
         var json = new StringBuilder("{");
         void Field(string name, string value) => json.Append(json.Length > 1 ? "," : "").Append('"').Append(name).Append("\":").Append(value);
         string N(params float[] v) => "[" + string.Join(",", v.Select(x => x.ToString("G9", Inv))) + "]";
@@ -194,7 +201,7 @@ public static class Scene
             for (int s = 0; s < stands.Count; s++)
             {
                 var stand = stands[s];
-                if (stand.farOnly != fromFar) continue;
+                if (stand.farOnly != fromFar || stand.near is { } by && (new Vector2(by.x - eye.x, by.z - eye.z)).sqrMagnitude > 1f) continue;
                 var lists = stand.levels.Select(_ => new List<Matrix4x4>()).ToArray();
                 float size = 0f;
                 foreach (var v in stand.levels[0].shape.verts) size = Mathf.Max(size, v.magnitude);
@@ -203,8 +210,8 @@ public static class Scene
                     var foot = new Vector3(m.m03, m.m13, m.m23);
                     float big = size * Mathf.Max(new Vector3(m.m00, m.m10, m.m20).magnitude, Mathf.Max(new Vector3(m.m01, m.m11, m.m21).magnitude, new Vector3(m.m02, m.m12, m.m22).magnitude));
                     var off = foot - eye;
-                    float away = off.magnitude;
-                    if (away > 60f + big || !stand.shadow && away > big + 2f)
+                    float away = stand.near != null ? 0f : off.magnitude;
+                    if (stand.near == null && (away > 60f + big || !stand.shadow && away > big + 2f))
                     {
                         float angle = Mathf.Acos(Mathf.Clamp(Vector3.Dot(off / away, forward), -1f, 1f));
                         if (angle - Mathf.Asin(Mathf.Clamp01(big / away)) > half) continue;

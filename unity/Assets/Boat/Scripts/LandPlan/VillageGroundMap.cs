@@ -16,6 +16,12 @@ public sealed class VillageGroundMap
 
     public Vector4 Rect => new(corner.x, corner.y, 1f / (texel * width), 1f / (texel * height));
 
+    public float TroddenAt(Vector2 at)
+    {
+        int i = Mathf.FloorToInt((at.x - corner.x) / texel), j = Mathf.FloorToInt((at.y - corner.y) / texel);
+        return i < 0 || j < 0 || i >= width || j >= height ? 0f : rgba[(j * width + i) * 4] / 255f;
+    }
+
     public static KeptGround Trodden(Vector2 corner, float texel, int width, int height, byte[] rgba)
     {
         var lo = corner + Vector2.one * (texel * 2.5f);

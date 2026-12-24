@@ -10,6 +10,7 @@ public sealed class Stand
     public readonly List<(ForestShapes.Shape shape, float to)> levels = new();
     public Vector4 tint = FloraPalette.ShaderTint(null);
     public float undersides, foot = 0.35f;
+    public Vector3? near;
     public bool leafed, shadow, alike, farOnly, barked;
     public (float lets, float wax, bool twoFaced) leaves;
     public readonly List<Matrix4x4> places = new();

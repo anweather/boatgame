@@ -156,6 +156,7 @@ Shader "Boat/Test ground"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "../../../Materials/Shaders/KitBent.hlsl"
             KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
+            #pragma multi_compile_fragment _ GROUND_UNDERFOOT
             #include "TestGroundSurface.hlsl"
             ENDHLSL
         }

@@ -90,6 +90,7 @@
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/UnderfootLook.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
@@ -1149,6 +1150,8 @@
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/UnderfootBits.cs"                                Module="look" />
+    <GameModuleFile Include="$(Game)Look/UnderfootFloor.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/ZoneFlora.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/ZoneShapes.cs"                                   Module="look" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"                Module="boatplan" />
@@ -1224,6 +1227,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/TroddenBitsStepMade.cs"                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/UnderfootStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/WaterfallStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                                Module="land" />

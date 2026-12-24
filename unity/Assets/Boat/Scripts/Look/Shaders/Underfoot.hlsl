@@ -18,7 +18,7 @@ struct FloorGiven
 {
     float4 strewn, open;
     half3 litter, pale, green, earth, rock;
-    float crown, trunk, soak;
+    float crown, trunk;
 };
 
 struct FloorHere
@@ -68,15 +68,15 @@ float FloorTufts(float2 q, float size, float salt, float share, float pixel)
     float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 3.0, cell = floor(p);
     float roll = TroddenHash(cell + 5.3), big = 0.24 + 0.24 * TroddenHash(cell + 8.8);
     float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
-    float around = atan2(off.y, off.x) * 3.1831 + roll * 20.0, blade = abs(frac(around) - 0.5) * 2.0;
-    float reach = big * (0.35 + 0.65 * TroddenHash(cell + floor(around) * 1.7)) * (1.0 - 0.75 * blade * blade);
+    float around = atan2(off.y, off.x) * 4.7746 + roll * 20.0, blade = abs(frac(around) - 0.5) * 2.0;
+    float reach = big * (0.5 + 0.5 * TroddenHash(cell + floor(around) * 1.7)) * (1.0 - 0.42 * blade * blade);
     return saturate((reach - length(off)) * size / max(pixel, 0.004) + 0.5) * step(roll, share);
 }
 
 float FloorEdge(float2 q, float share, FloorSums s)
 {
     [branch] if (share <= 0.002 || share >= 0.998 || s.fade <= 0.0) return share;
-    float whole = smoothstep(0.66, 0.74, share + (s.middle.x - 0.5) * 0.25 + (s.clump.x - 0.5) * 0.2 + (s.grit.x - 0.5) * 0.1), thin = saturate(share * 1.25);
+    float whole = smoothstep(0.5, 0.57, share + (s.middle.x - 0.5) * 0.25 + (s.clump.x - 0.5) * 0.2 + (s.grit.x - 0.5) * 0.1), thin = saturate(share * 1.5);
     float tufts = max(FloorTufts(q, 0.24, 0.7, thin, s.pixel), max(FloorTufts(q + 0.37, 0.19, 2.1, thin * 0.9, s.pixel), FloorTufts(q + 0.71, 0.33, 4.0, thin * thin, s.pixel)));
     float seen = TroddenSeen(0.2, s.pixel);
     return lerp(share, max(whole, lerp(thin * thin, tufts, seen)), s.fade);
@@ -149,7 +149,8 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
     float under = smoothstep(0.02, 0.13, g.crown + (s.broad.x - 0.5) * 0.08), litterMost = saturate(max(g.strewn.x, g.strewn.y));
     float litter = FloorGives(saturate(under * litterMost * 1.15), s), hollow = 1.0 - s.high;
     half3 soil = lerp(g.earth, today, 0.3) * (0.82 + 0.45 * s.high + 0.35 * (s.grit.x - 0.5));
-    float dug = (s.middle.x - 0.5) * 0.6 + (s.clump.x - 0.5) * 0.5 + (s.broad.x - 0.5) * 0.35 + 0.5, bare = smoothstep(0.34, 0.27, dug) * lerp(0.85, 0.7, leafy);
+    soil *= max(1.0, 0.62 * dot(today, half3(0.3, 0.59, 0.11)) / max(dot(soil, half3(0.3, 0.59, 0.11)), 0.004));
+    float dug = (s.middle.x - 0.5) * 0.6 + (s.clump.x - 0.5) * 0.5 + (s.broad.x - 0.5) * 0.35 + 0.5, bare = smoothstep(0.34, 0.27, dug + 0.05 * leafy) * lerp(0.85, 0.75, leafy);
     half3 low = lerp(today * lerp(0.66, 1.16, s.high), soil, lerp(0.75, 0.0, leafy));
     here.color = lerp(low, soil, bare);
     here.lean = s.lean;
@@ -173,10 +174,10 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
     [branch] if (turf > 0.02)
     {
         half3 blade = today * half3(1.18, 1.15, 0.95);
-        [unroll] for (int k = 0; k < 2; k++)
+        [unroll] for (int k = 0; k < 3; k++)
         {
-            float on = FloorStrands(q + k * 0.137, 0.17 - 0.035 * k, 17.0, 0.5, 0.9 + 1.9 * k, 0.9, s.pixel, tone, lean) * turf;
-            half3 c = lerp(blade * (0.55 + 0.8 * tone), g.pale * (0.55 + 0.5 * tone), step(0.86, frac(tone * 9.7)) * 0.8);
+            float on = FloorStrands(q + k * 0.137, 0.15 - 0.022 * k, 9.0, 0.4, 0.9 + 1.9 * k, 0.85, s.pixel, tone, lean) * step(0.3, frac(tone * 27.0)) * turf;
+            half3 c = lerp(blade * (0.68 + 0.55 * tone), g.pale * (0.55 + 0.5 * tone), step(0.86, frac(tone * 9.7)) * 0.8);
             here.color = lerp(here.color * (1.0 - 0.12 * on), c, on * 0.85);
             here.lean = lerp(here.lean, lean + s.lean, on);
         }
@@ -291,6 +292,50 @@ FloorHere FloorRubble(float2 q, half3 today, FloorSums s, FloorGiven g)
         here.lean = lerp(here.lean, lean * 1.3, on);
     }
     return here;
+}
+
+void FloorRained(FloorSums s, float4 rain, float upright, float leafy, float share, inout half3 color, inout float2 lean, inout float gloss)
+{
+    [branch] if (rain.x * share <= 0.0) return;
+    float dug = (s.middle.x - 0.5) * 0.5 + (s.broad.x - 0.5) * 0.8 + 0.5, soaked = saturate(rain.x * 1.3 - rain.z * saturate(0.3 + 1.4 * (s.high - 0.3)));
+    float stands = smoothstep(0.36, 0.33, dug) * rain.y * smoothstep(0.95, 0.985, upright) * (1.0 - 0.85 * leafy);
+    color *= lerp(1.0, lerp(0.6, 0.78, leafy), soaked * share);
+    color *= lerp(1.0, 0.55, stands * share);
+    lean *= 1.0 - 0.95 * stands * share;
+    gloss = max(gloss, lerp(0.22 * soaked * (1.0 - 0.6 * leafy), 0.95, stands) * share);
+}
+
+float FloorTown(float2 q, float grass, float upright, float away, float pixel, inout half3 color, inout float3 normal)
+{
+    [branch] if (away >= FloorTo || upright < 0.6) return 0.0;
+    FloorSums s = FloorSummed(q, pixel, away);
+    half lum = dot(color, half3(0.3, 0.59, 0.11));
+    half3 dull = lerp(half3(lum, lum, lum), color, 0.45);
+    FloorGiven g;
+    g.strewn = float4(0.35, 0.5, 0.25, 0.0);
+    g.open = float4(0.7, 0.0, 0.0, 0.3);
+    g.litter = lerp(half3(0.13, 0.08, 0.035), color, 0.3);
+    g.pale = lerp(half3(0.42, 0.31, 0.14), color, 0.2);
+    g.green = half3(0.045, 0.085, 0.018);
+    g.earth = dull * 0.6;
+    g.rock = dull * 1.25;
+    g.crown = 0.05;
+    g.trunk = 0.0;
+    FloorHere here, turf;
+    here = FloorTrodden(q, color, 0.66 + 1.1 * (s.broad.x - 0.5) + 0.35 * grass, s, g);
+    [branch] if (grass > 0.02)
+    {
+        g.crown = 0.0;
+        turf = FloorGrown(q, color, 1.0, s, g);
+        float on = FloorEdge(q, grass, s);
+        here.color = lerp(here.color, turf.color, on);
+        here.lean = lerp(here.lean, turf.lean, on);
+        here.gloss *= 1.0 - on;
+    }
+    float share = s.fade * smoothstep(0.6, 0.75, upright);
+    color = lerp(color, here.color, share);
+    normal = normalize(normal + float3(here.lean.x, 0.0, here.lean.y) * share);
+    return here.gloss * share;
 }
 
 #endif

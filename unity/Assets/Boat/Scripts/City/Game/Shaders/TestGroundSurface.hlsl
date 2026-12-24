@@ -4,6 +4,10 @@
 
 #include "../../../Air/Shaders/AiredLit.hlsl"
 #include "../../../World/Shaders/CanopyLight.hlsl"
+#if defined(GROUND_UNDERFOOT)
+#include "../../../Paths/Shaders/TroddenGround.hlsl"
+#include "../../../Look/Shaders/Underfoot.hlsl"
+#endif
 
 float _Grain;
 float _Glow;
@@ -273,6 +277,10 @@ void TestGroundPassFragment(
     TGGrain(at, normalWS, surfaceData.albedo, grass);
     surfaceData.smoothness = lerp(surfaceData.smoothness, 0.8, TGShore(at.xz).y);
     surfaceData.albedo *= 1.0 - 0.25 * _TestGroundWet * (1.0 - smoothstep(0.1, 0.7, at.y));
+    #if defined(GROUND_UNDERFOOT)
+    [branch] if (_Leafy <= 0.0 && _Bark <= 0.0 && _TestGroundFold.x > 0.0)
+        surfaceData.smoothness = max(surfaceData.smoothness, FloorTown(at.xz, grass, normalWS.y, distance(input.positionWS, _WorldSpaceCameraPos), max(length(ddx(at)), length(ddy(at))) * 0.7, surfaceData.albedo, normalWS) * (1.0 - TGShore(at.xz).x * (1.0 - grass)));
+    #endif
     input.normalWS = normalWS;
 
 #ifdef LOD_FADE_CROSSFADE
