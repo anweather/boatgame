@@ -17,6 +17,7 @@ setTimeout(() => {
   for (const what of ['ground', 'rock']) {
     const name = code + '-' + what + '.rock';
     if (fs.existsSync(path.join(shipped, name))) continue;
+    if (kind === 'is late with one' && what === 'rock' && !fs.existsSync(path.join(shipped, code + '-ground.rock'))) continue;
     fs.mkdirSync(cache, { recursive: true });
     const part = path.join(cache, name + '.part');
     fs.writeFileSync(part, what);
@@ -33,8 +34,8 @@ function placed(t, kind) {
   return { cache, shipped, run: () => shipIslandFiles({ start: () => spawn(process.execPath, ['-e', standIn, cache, shipped, kind], { stdio: 'ignore' }), cache, shipped, quietMs: 400, mostMs: 2500 }) };
 }
 
-test('what the first start wrote is in the build, and the second writes nothing', async (t) => {
-  const { cache, shipped, run } = placed(t, 'plays');
+for (const kind of ['plays', 'is late with one']) test(`what a game that ${kind} wrote is in the build, and its last start writes nothing`, async (t) => {
+  const { cache, shipped, run } = placed(t, kind);
   mkdirSync(cache, { recursive: true });
   writeFileSync(path.join(cache, 'mine.rock'), 'the player\'s');
   const { files } = await run();
