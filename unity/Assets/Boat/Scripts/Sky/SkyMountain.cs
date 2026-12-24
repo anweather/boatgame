@@ -12,11 +12,21 @@ public partial class Sky
     [System.NonSerialized] Texture2D mountainGround;
     MountainCloud.Worn mountainWears;
 
+    public MountainCloud Mountain { get; private set; }
+
+    public void Raise(MountainCloud mountain)
+    {
+        if (mountain != null && !CloudsBeforeLand.RaisedInThisBuild && !Application.isEditor) Debug.LogError("Sky: a mountain is raised in the clouds, and this build has no clouds to draw before it: set CloudsBeforeLand.RaisedInThisBuild");
+        Mountain = mountain;
+    }
+
+    public bool RoundAMountain { get; private set; }
+
     static Vector2 MountainNear(MountainCloud mountain, Vector2 at) => World.Near(mountain.at, at);
 
     void MountainWeather(Vector2 at)
     {
-        var mountain = CloudsBeforeLand.Stands;
+        var mountain = Mountain;
         if (mountain == null || !CloudsBeforeLand.LooksRound(mountain, cloudBase, at + mountain.at - MountainNear(mountain, at))) return;
         var top = MountainNear(mountain, at);
         var there = WeatherAt(World.InScene(top));
@@ -25,7 +35,7 @@ public partial class Sky
 
     void MountainNow(Vector2 at)
     {
-        var mountain = CloudsBeforeLand.Stands;
+        var mountain = Mountain;
         bool round = false;
         if (mountain != null)
         {
@@ -43,8 +53,8 @@ public partial class Sky
                 SetV(MountainGroundAtId, shown.groundAt);
             }
         }
-        if (round == CloudsBeforeLand.RoundNow) return;
-        CloudsBeforeLand.RoundNow = round;
+        if (round == RoundAMountain) return;
+        RoundAMountain = round;
         if (round) Shader.EnableKeyword(CloudsBeforeLand.Keyword);
         else Shader.DisableKeyword(CloudsBeforeLand.Keyword);
     }
@@ -70,19 +80,19 @@ public partial class Sky
         SetT(MountainGroundId, mountainGround);
     }
 
-    float MountainRoof(float roof) => CloudsBeforeLand.RoundNow && CloudsBeforeLand.Stands != null ? Mathf.Max(roof, CloudsBeforeLand.Stands.HoldsTo) : roof;
+    float RoofOver(float roof) => RoundAMountain && Mountain != null ? Mathf.Max(roof, Mountain.HoldsTo) : roof;
 
     void MountainLid(float fairLeast)
     {
-        if (!CloudsBeforeLand.RoundNow || CloudsBeforeLand.Stands == null) return;
+        if (!RoundAMountain || Mountain == null) return;
         var corner = new Vector2(bakeX0, bakeZ0);
-        CloudLid.Ceilings(ceilingPx, fairLeast, corner, MapSize / CeilingCells, CeilingCells, MountainNear(CloudsBeforeLand.Stands, corner + new Vector2(MapSize, MapSize) * 0.5f), 1f, cloudBase, cloudTop);
+        CloudLid.Ceilings(ceilingPx, fairLeast, corner, MapSize / CeilingCells, CeilingCells, MountainNear(Mountain, corner + new Vector2(MapSize, MapSize) * 0.5f), 1f, cloudBase, cloudTop);
     }
 
     void MountainGone()
     {
-        if (CloudsBeforeLand.RoundNow) Shader.DisableKeyword(CloudsBeforeLand.Keyword);
-        CloudsBeforeLand.RoundNow = false;
+        if (RoundAMountain) Shader.DisableKeyword(CloudsBeforeLand.Keyword);
+        RoundAMountain = false;
         mountainLaid = null;
         if (mountainGround != null) DestroyImmediate(mountainGround);
     }

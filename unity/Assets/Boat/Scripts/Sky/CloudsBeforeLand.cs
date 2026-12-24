@@ -1,16 +1,16 @@
 using UnityEngine;
 
-// When the clouds are drawn in front of land at all, and with the lid and the mountain's own clouds in them: only while a mountain higher than the clouds' floor stands (Stands, told by whoever raises one; none does today, and with none everything here ends at one look at a null) and the eye is near enough that
-// something of it could be seen. LooksRound: near enough for its lid or its clouds in the sky, the shaders' keyword SKY_MOUNTAIN. Before: besides, the mountain itself is over the curve of the world and in the picture, or the eye is on it; only then are the clouds before solid things marched and laid (CloudsBeforePass).
+// When the clouds are drawn in front of land at all, and with the lid and the mountain's own clouds in them: only while a mountain higher than the clouds' floor stands (Sky.Mountain, given by whoever raises one; none does today, and with none everything here ends at one look at a null) and the eye is near enough that
+// something of it could be seen. LooksRound: near enough for its lid or its clouds in the sky, the shaders' keyword SKY_MOUNTAIN. Before: besides, the mountain itself is over the curve of the world and in the picture, or the eye is on it; only then are the clouds before solid things marched and laid (CloudsBeforePass). A player's build leaves their shaders out (VariantsMet) until RaisedInThisBuild is set by whoever raises a mountain in play: some twenty minutes of the older compiler on one core.
 public static class CloudsBeforeLand
 {
-    public const string Keyword = "SKY_MOUNTAIN";
+    public const string Keyword = "SKY_MOUNTAIN", Shader = "Hidden/Boat/Clouds Before";
+
+    public static readonly bool RaisedInThisBuild = false;
+
+    public static bool Built(string shader, bool withTheKeyword) => RaisedInThisBuild || !withTheKeyword && shader != Shader;
 
     public const float CloudsSeenTo = 62000f, OnIt = 9000f, FootUnder = 260f, FarBandFrom = 60000f, FarBandTo = 115000f, BehindIt = 6000f;
-
-    public static MountainCloud Stands;
-
-    public static bool RoundNow;
 
     public static bool Tall(MountainCloud mountain, float cloudBase) => mountain != null && mountain.summit > cloudBase - FootUnder;
 

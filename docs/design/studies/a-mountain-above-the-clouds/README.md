@@ -141,5 +141,5 @@ for a whole day. "As it is now" is right about an island's cloud 96% of the time
 
 ## For the builder with Unity
 
-First the clouds in front of land, behind a keyword, on the home island's own peak where it can be seen today; `tools/peak-bench/patched.mjs` is the list of changes, about a dozen small ones. Then the lid. Then the
+(The first two are in the game since brief 346: `../clouds-before-land/README.md`; the bench draws them from there and its patched copy is gone.) First the clouds in front of land, behind a keyword, on the home island's own peak where it can be seen today; `tools/peak-bench/patched.mjs` is the list of changes, about a dozen small ones. Then the lid. Then the
 ground in pieces. Judge the cost on a build after the first.

@@ -54,6 +54,7 @@ public static class PeakViews
         var out2 = CloudPeakGround.Compass(CloudPeakGround.LiftBearing);
         Vector3 out3 = new(out2.x, 0f, out2.y), side = new(out2.y, 0f, -out2.x);
         float outward = CloudPeakGround.LiftBearing;
+        if (name.StartsWith("climb-")) return OnTheWay(float.Parse(name[6..], System.Globalization.CultureInfo.InvariantCulture), 6f, 3f);
         switch (name)
         {
             case "sea-100": return Sea(100f, 74f, 0.8f);

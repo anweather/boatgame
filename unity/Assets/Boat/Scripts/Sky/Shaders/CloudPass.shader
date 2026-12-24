@@ -273,7 +273,11 @@ Shader "Hidden/Boat/Cloud Pass"
             float4 Over(Varyings i, out float depth : SV_Depth) : SV_Target
             {
                 depth = i.positionCS.z;
+#ifdef SKY_MOUNTAIN
+                if (!CloudsSeenBeneath()) discard;
+#else
                 if (!SeaOfCloudSeen()) discard;
+#endif
                 float3 d = ViewDirection(i.uv);
                 if (!UnderTheHorizon(d - float3(0.0, SeaOverReachesUp, 0.0))) discard;
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
@@ -281,7 +285,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 if (!CloudLayerAlong(o, d, start, end)) discard;
 #ifdef SKY_MOUNTAIN
                 float landMet = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, i.uv, 0).r;
-                if (landMet > 0.0 && landMet < LandBeyondAll) discard;
+                if (landMet > _Air.z * 0.001 * SolidDrawnWithin && landMet < LandBeyondAll) discard;
                 start = min(end, _Air.z * SolidDrawnWithin);
 #endif
                 float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));

@@ -1,11 +1,12 @@
-// The rain that hangs under the belt of a mountain in cloud (MountainCloud.cs says how much), along a look as far as what stands solid in it: it begins under the belt, so one who comes down out of the grey comes into it. Compiled in only as SKY_MOUNTAIN.
+// The rain that hangs under the belt of a mountain in cloud (MountainCloud.cs says how much), along a look as far as what stands solid in it: it begins under the belt, so one who
+// comes down out of the grey comes into it. Compiled in only as SKY_MOUNTAIN.
 #ifndef BOAT_MOUNTAIN_RAIN
 #define BOAT_MOUNTAIN_RAIN
 
 static const float MountainRainThick = 0.0011, MountainRainWide = 3600.0;
 static const int MountainRainSteps = 8;
 
-float4 MountainRain(float3 d, float jitter, float upto)
+float4 MountainRain(float3 d, float jitter, float upto, float3 air)
 {
     [branch] if (_MountainBelt.y <= 0.0) return float4(0.0, 0.0, 0.0, 1.0);
     float2 from = _WorldSpaceCameraPos.xz - _MountainAt.xy;
@@ -25,7 +26,7 @@ float4 MountainRain(float3 d, float jitter, float upto)
         light += through * (1.0 - tr);
         through *= tr;
     }
-    return float4(lerp(_AmbientBottom, _AmbientTop, 0.35) * 0.8 * light, through);
+    return float4(DeckGrey(lerp(lerp(_AmbientBottom, _AmbientTop, 0.35), air, 0.5)) * 0.8 * light, through);
 }
 
 #endif

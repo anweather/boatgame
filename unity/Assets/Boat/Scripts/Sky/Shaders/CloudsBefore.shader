@@ -1,8 +1,11 @@
-// The clouds laid over land, houses, people and boats (CloudsBeforePass): drawn only while a mountain stands in the clouds' own heights (CloudsBeforeLand.cs), so without one not a line of it runs.
-//   0 Trace: the clouds' march for the places of a half-size picture that hold something solid, one in four a frame as the sky's own, stopped at that solid thing; a neighbour takes the nearest thing of its four pixels
+// The clouds laid over land, houses, people and boats (CloudsBeforePass): drawn only while a mountain stands in the clouds' own heights (CloudsBeforeLand.cs), so without one not a
+// line of it runs.
+//   0 Trace: the clouds' march for the places of a half-size picture that hold something solid, one in four a frame as the sky's own, stopped at that solid thing; a neighbour takes
+// the nearest thing of its four pixels
 //     and the next the farthest, in a chequer, so both sides of every edge are marched;
 //   1 Resolve: kept from frame to frame as the sky's clouds are, each kept cloud brought to how far this frame's look goes before the two are mixed;
-//   2 Lay: over the whole picture before anything see-through is drawn, four kept places a pixel by how near their distance is to the pixel's own, each brought to it. Only where something solid was drawn (ZTest NotEqual at the
+//   2 Lay: over the whole picture before anything see-through is drawn, four kept places a pixel by how near their distance is to the pixel's own, each brought to it. Only where
+// something solid was drawn (ZTest NotEqual at the
 //     far end), sample by sample, so the sky beside an edge keeps the sky's own clouds and nothing glows.
 // What stands beyond all the clouds of its look (the sea under a town in the sky) is left to CloudPass.shader's Over with the clouds already marched for it.
 Shader "Hidden/Boat/Clouds Before"
@@ -89,7 +92,7 @@ Shader "Hidden/Boat/Clouds Before"
                 LandStop = km * 1000.0;
                 float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
                 float upto = d.y > 0.001 ? min(max(_CloudBase - _WorldSpaceCameraPos.y, 0.0) / d.y, LandStop) : LandStop;
-                float4 rain = RainWithin(d, jitter, upto, RainBefore, air), belts = MountainRain(d, jitter, LandStop);
+                float4 rain = RainWithin(d, jitter, upto, RainBefore, air), belts = MountainRain(d, jitter, LandStop, air);
                 rain = float4(belts.rgb + belts.a * rain.rgb, belts.a * rain.a);
                 bool under = _WorldSpaceCameraPos.y < _CloudBase;
                 o.clouds = float4(under ? rain.rgb + rain.a * clouds.rgb : clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a);
@@ -145,7 +148,11 @@ Shader "Hidden/Boat/Clouds Before"
                     lo = min(lo, c);
                     hi = max(hi, c);
                 }
-                [branch] if (weight <= 0.0) return o;
+                [branch] if (weight <= 0.0)
+                {
+                    o.met.x = 0.0;
+                    return o;
+                }
                 [branch] if (beyond >= 0.5 * weight)
                 {
                     o.met.x = LandBeyondAll;
@@ -164,7 +171,7 @@ Shader "Hidden/Boat/Clouds Before"
                 bool same = metBefore.x > 0.0 && metBefore.x < LandBeyondAll && met.x < metBefore.x * FurtherThanBefore + 0.002;
                 [branch] if (!same) return o;
                 float4 was = CloudUpTo(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), metBefore, met.x);
-                float share = traced ? _CloudBlend : _CloudBlend * UntracedShare;
+                float share = lerp(1.0, traced ? _CloudBlend : _CloudBlend * UntracedShare, StopsAgree(metBefore.x, met.x));
                 float4 room = 0.25 * (hi - lo) + 0.01;
                 o.clouds = lerp(clamp(was, lo - room, hi + room), now, share);
                 o.met = float4(met.x, lerp(min(metBefore.y, met.x), met.y, share), lerp(min(metBefore.z, met.x), met.z, share), met.w);
@@ -182,6 +189,7 @@ Shader "Hidden/Boat/Clouds Before"
             #pragma vertex VertFar
             #pragma fragment Lay
 
+            TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
             TEXTURE2D(_CloudsBefore); SAMPLER(sampler_CloudsBefore);
             TEXTURE2D(_CloudsBeforeMet); SAMPLER(sampler_CloudsBeforeMet);
 
@@ -217,14 +225,29 @@ Shader "Hidden/Boat/Clouds Before"
                 float4 sum = 0.0;
                 float weight = 0.0;
                 bool afar = km > _Air.z * 0.001 * SolidDrawnWithin;
+                if (!afar && StopOf(km, d, 0.0) >= LandBeyondAll) return float4(0.0, 0.0, 0.0, 1.0);
+                float4 mets[4];
+                float2 places[4], stops = float2(LandBeyondAll, 0.0);
+                [unroll] for (int m = 0; m < 4; m++)
+                {
+                    places[m] = clamp(from + float2(m & 1, m >> 1) + 0.5, 0.5, _CloudTexel.zw - 0.5) * _CloudTexel.xy;
+                    mets[m] = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, places[m], 0);
+                    stops = mets[m].x > 0.0 && mets[m].x < LandBeyondAll ? float2(min(stops.x, mets[m].x), max(stops.y, mets[m].x)) : stops;
+                }
+                [branch] if (afar && stops.y - stops.x > FarStopsApart)
+                {
+                    float met = GroundMetKm(d);
+                    afar = met <= 0.0;
+                    km = afar ? km : met;
+                }
                 [unroll] for (int k = 0; k < 4; k++)
                 {
-                    float2 corner = float2(k & 1, k >> 1), place = clamp(from + corner + 0.5, 0.5, _CloudTexel.zw - 0.5) * _CloudTexel.xy, near = lerp(1.0 - part, part, corner);
-                    float4 met = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, place, 0);
-                    if (met.x <= 0.0) continue;
+                    float2 near = lerp(1.0 - part, part, float2(k & 1, k >> 1)), place = places[k];
+                    float4 met = mets[k];
+                    if (met.x <= 0.0 || met.x >= LandBeyondAll) continue;
                     float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsBefore, sampler_CloudsBefore, place, 0);
                     float w = near.x * near.y + 1.0e-3;
-                    [flatten] if (!afar && met.x < LandBeyondAll)
+                    [flatten] if (!afar)
                     {
                         w *= StopsAgree(met.x, km) + 1.0e-4;
                         c = CloudUpTo(c, met, km);
@@ -232,7 +255,27 @@ Shader "Hidden/Boat/Clouds Before"
                     sum += w * c;
                     weight += w;
                 }
-                return weight > 0.0 ? sum / weight : float4(0.0, 0.0, 0.0, 1.0);
+                [branch] if (weight < 1.0e-3)
+                {
+                    [loop] for (int j = 0; j < 12; j++)
+                    {
+                        float turn = j * 2.399963, out_ = 1.5 + 0.35 * j;
+                        float2 place = clamp(floor(at + 0.5 + out_ * float2(cos(turn), sin(turn))) + 0.5, 0.5, _CloudTexel.zw - 0.5) * _CloudTexel.xy;
+                        float4 met = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, place, 0);
+                        if (met.x <= 0.0 || met.x >= LandBeyondAll) continue;
+                        float w = (StopsAgree(met.x, km) + 1.0e-4) * (met.x > 0.5 * km ? 1.0 : 0.05);
+                        sum += w * CloudUpTo(SAMPLE_TEXTURE2D_LOD(_CloudsBefore, sampler_CloudsBefore, place, 0), met, km);
+                        weight += w;
+                    }
+                }
+                [branch] if (weight < 1.0e-3)
+                {
+                    float4 all = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, i.uv, 0);
+                    float through = max(exp(-MountainThick(_WorldSpaceCameraPos, 0.0) * _CloudDensity * km * 1000.0), all.a);
+                    sum = float4(all.rgb * (1.0 - through) / max(1.0 - all.a, 1.0e-3), through);
+                    weight = 1.0;
+                }
+                return sum / weight;
             }
             ENDHLSL
         }

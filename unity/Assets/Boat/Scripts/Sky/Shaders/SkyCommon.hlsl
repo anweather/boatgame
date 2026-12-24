@@ -869,13 +869,15 @@ float Density(float3 p, float dist, out float local, out float storm)
     LidHere = LidShare(p.xz);
     local = 1.0;
     storm = 0.0;
-    float own = p.y < _CloudBase ? 0.0 : DensityWithNoMountain(p, dist, local, storm), mountain = MountainThick(p, dist);
-    [flatten] if (p.y < _CloudBase) CastHere = 0.0;
+    CastHere = 0.0;
+    CastOver = CastShareNow;
+    float own = 0.0, mountain = MountainThick(p, dist);
+    [branch] if (p.y >= _CloudBase) own = DensityWithNoMountain(p, dist, local, storm);
     [flatten] if (mountain > own)
     {
         local = MountainLocal(p);
         storm = 0.0;
-        CastHere = 0.0;
+        CastHere = SeaOfCloudSeen() ? 0.0 : CastOver;
     }
     return max(own, mountain);
 }
@@ -1265,7 +1267,11 @@ float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)
 {
     CloudSeenAt = CloudSeenNowhere;
+#ifdef SKY_MOUNTAIN
+    if (UnderTheHorizon(d) && !CloudsSeenBeneath()) return float4(0, 0, 0, 1);
+#else
     if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
+#endif
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
     float start, end;

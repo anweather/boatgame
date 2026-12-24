@@ -47,7 +47,7 @@ public class CloudsPart : ScenePart
                 data.SetDirty();
                 EditorUtility.SetDirty(data);
             }
-            var before = Shader.Find("Hidden/Boat/Clouds Before");
+            var before = Shader.Find(CloudsBeforeLand.Shader);
             if (data.rendererFeatures.Find(f => f is CloudFeature) is CloudFeature laid)
             {
                 if (laid.beforeLand == before) continue;

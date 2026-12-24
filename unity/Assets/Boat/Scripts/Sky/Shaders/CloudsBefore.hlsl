@@ -1,6 +1,9 @@
-// The clouds between the eye and what stands solid (CloudsBefore.shader): how far that is at a pixel, the look's own march stopped there, and the two sums that keep a coarse picture from showing at an edge.
-// A place keeps beside its cloud how far its look went (x), where along it the cloud began (y) and ended (z), and how far off the cloud is seen (w), all in kilometres. CloudUpTo takes from it the cloud up to
-// another distance along nearly the same look by the law the light itself follows (as much is lost in each metre of an even cloud), so a hand, a mast or a ridge before the rock a place was marched to gets its own cloud
+// The clouds between the eye and what stands solid (CloudsBefore.shader): how far that is at a pixel, the look's own march stopped there, and the two sums that keep a coarse picture
+// from showing at an edge.
+// A place keeps beside its cloud how far its look went (x), where along it the cloud began (y) and ended (z), and how far off the cloud is seen (w), all in kilometres. CloudUpTo takes
+// from it the cloud up to
+// another distance along nearly the same look by the law the light itself follows (as much is lost in each metre of an even cloud), so a hand, a mast or a ridge before the rock a
+// place was marched to gets its own cloud
 // and not the rock's, in the picture and in what is kept from frame to frame. Nothing here is read, compiled into another pass or drawn while no mountain stands (CloudsBeforeLand.cs).
 #ifndef BOAT_CLOUDS_BEFORE
 #define BOAT_CLOUDS_BEFORE
@@ -8,7 +11,8 @@
 TEXTURE2D(_CameraDepthTexture); SAMPLER(sampler_CameraDepthTexture);
 float4 _CloudSolidSize;
 
-static const float OpaqueFrom = 0.01, StopsAlike = 0.12, StopsAlikeLeast = 0.0015, FurtherMost = 2.0, GroundSteps = 40.0, GroundReach = 3200.0;
+static const float OpaqueFrom = 0.01, StopsAlike = 0.12, StopsAlikeLeast = 0.0015, StopsAlikeMost = 0.12, FurtherMost = 2.0;
+static const float GroundSteps = 40.0, GroundReach = 3200.0, GroundBarelyMissed = 600.0, FarStopsApart = 0.25;
 static const int GroundHalvings = 5;
 
 float RawSolid(float2 uv)
@@ -44,19 +48,22 @@ float GroundMetKm(float3 d)
     float start = max(-b - sqrt(h), 0.0), end = -b + sqrt(h);
     [branch] if (end <= start) return 0.0;
     float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
-    float ds = (end - start) / GroundSteps, over = start, under = -1.0;
+    float ds = (end - start) / GroundSteps, over = start, under = -1.0, nearest = GroundBarelyMissed, passes = 0.0;
     [loop] for (float k = 1.0; k <= GroundSteps; k += 1.0)
     {
         float t = start + ds * k;
         float3 p = AlongRay(o, d, _WorldSpaceCameraPos, t);
-        if (p.y < MountainGroundOf(p.xz))
+        float clear = p.y - MountainGroundOf(p.xz);
+        if (clear < 0.0)
         {
             under = t;
             break;
         }
+        passes = clear < nearest ? t : passes;
+        nearest = min(nearest, clear);
         over = t;
     }
-    [branch] if (under < 0.0) return 0.0;
+    [branch] if (under < 0.0) return passes * 0.001;
     [loop] for (int j = 0; j < GroundHalvings; j++)
     {
         float t = 0.5 * (over + under);
@@ -73,7 +80,7 @@ float StopOf(float km, float3 d, float farKm)
     km = km > _Air.z * 0.001 * SolidDrawnWithin ? farKm > 0.0 ? farKm : LandBeyondAll : km;
     float start, end;
     bool meets = CloudLayerAlong(float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0), d, start, end);
-    return meets && km * 1000.0 >= end && (SeaOfCloudSeen() || !UnderTheHorizon(d)) ? LandBeyondAll : km;
+    return meets && km * 1000.0 >= end && (CloudsSeenBeneath() || !UnderTheHorizon(d)) ? LandBeyondAll : km;
 }
 
 float StopAt(float2 place, float2 uv, float3 d)
@@ -101,7 +108,7 @@ float4 CloudUpTo(float4 cloud, float4 met, float km)
 
 float StopsAgree(float a, float b)
 {
-    float apart = abs(a - b) / max(StopsAlike * min(a, b), StopsAlikeLeast);
+    float apart = abs(a - b) / clamp(StopsAlike * min(a, b), StopsAlikeLeast, StopsAlikeMost);
     return 1.0 / (1.0 + apart * apart);
 }
 

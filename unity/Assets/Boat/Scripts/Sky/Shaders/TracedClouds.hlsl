@@ -43,7 +43,11 @@ Traced TracedAt(float2 uv)
     o.clouds = float4(0.0, 0.0, 0.0, 1.0);
     o.rays = float2(1.0, CloudSeenNowhere * 0.001);
     bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
+#ifdef SKY_MOUNTAIN
+    if (below && !CloudsSeenBeneath()) return o;
+#else
     if (below && !SeaOfCloudSeen()) return o;
+#endif
     float3 sun = normalize(_SunDirection);
     DeckOnRay over;
     float3 air = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
@@ -52,7 +56,7 @@ Traced TracedAt(float2 uv)
     {
         float4 rain = RAINED(d, jitter, air);
 #ifdef SKY_MOUNTAIN
-        float4 belts = MountainRain(d, jitter, 1.0e9);
+        float4 belts = MountainRain(d, jitter, 1.0e9, air);
         rain = float4(belts.rgb + belts.a * rain.rgb, belts.a * rain.a);
 #endif
         clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);

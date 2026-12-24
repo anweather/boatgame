@@ -267,6 +267,11 @@ IslandMaker/CityWallPoints.cs
 IslandMaker/CityWallStyles.cs
 IslandMaker/CityWallTowers.cs
 IslandMaker/CityYardHomes.cs
+IslandMaker/CloudPeak/CloudPeakGround.cs
+IslandMaker/CloudPeak/CloudPeakLift.cs
+IslandMaker/CloudPeak/CloudPeakNets.cs
+IslandMaker/CloudPeak/CloudPeakPlace.cs
+IslandMaker/CloudPeak/CloudPeakWay.cs
 IslandMaker/Earthwork.cs
 IslandMaker/Embankment.cs
 IslandMaker/EveningDoor/DoorFall.cs
@@ -588,11 +593,14 @@ Sea/UnderSurge.cs
 Sea/WaterlinePlan.cs
 Sea/WindLinesFlight.cs
 Sky/CirrusGrid.cs
+Sky/CloudLid.cs
+Sky/CloudsBeforeLand.cs
 Sky/EveningStar.cs
 Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
+Sky/MountainCloud.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs
