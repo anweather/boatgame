@@ -87,7 +87,7 @@ public sealed class ShipMadePiece
 public static class ShipMade
 {
     public const string Flag = "-ship-made", WheelPiece = "wheel", RoomsPiece = "rooms", HullPiece = "hull";
-    public const int OutsideMost = 60500, InsideMost = 40000, SlungHammocks = 8, Souls = 24;
+    public const int OutsideMost = 60000, InsideMost = 40000, SlungHammocks = 8, Souls = 24;
     public const float RackInboard = 0.1f;
 
     public static Vector3 OarRacked(int i) => ShipOars.ShippedAt(i) + Vector3.left * (Mathf.Sign(ShipOars.Ports[i].x) * RackInboard);
