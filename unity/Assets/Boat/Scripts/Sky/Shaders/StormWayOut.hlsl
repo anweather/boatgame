@@ -9,7 +9,7 @@ static const float WayOutAway = 2600.0, WayOutHigh = 0.03, WayOutBright = 0.2, W
 static const float3 WayOutGreen = float3(0.74, 0.86, 0.72);
 static const float3 FootGrey = float3(0.96, 1.0, 1.03);
 static const float VeilRags = 14000.0, VeilThinnest = 0.15;
-static const float FootHigh = 95.0, FootPale = 0.85, FootThick = 0.0011;
+static const float FootHigh = 45.0, FootPale = 0.3, FootThick = 0.0016;
 
 float3 StormWayOut(float3 d)
 {

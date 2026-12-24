@@ -28,7 +28,7 @@ float4 _SeaBlow[4], _SeaBlowWay[4], _SeaBlowForce[4];
 float4 _SeaBlowNumbers, _SeaStorm;
 
 static const float RoofFrom = 0.45, RoofGone = 2.3, RoofTakes = 0.72, ShadeRags = 0.07, ShadeRagsWide = 1300.0, SunLeftLeast = 0.03;
-static const float LineRags = 60.0, LineRagsWide = 130.0, LineWhole = 45.0, LineHolds = 260.0, LineEases = 700.0, LineAfter = 0.35;
+static const float LineRags = 80.0, LineRagsWide = 130.0, LineWhole = 55.0, LineHolds = 260.0, LineEases = 700.0, LineAfter = 0.35;
 static const float RainFrom = 0.3, RainWhole = 0.8, RainHides = 0.0011, RainSide = 0.25, RainNarrower = 0.89, RainFootPale = 0.34, RainFootWithin = 1500.0;
 static const float RainFlattens = 0.45, RainStills = 0.6, DropsWithin = 45.0, DropsCell = 0.42, DropsSlope = 0.55, DropsAlong = 2.3;
 static const half3 StormGreys = half3(0.2126, 0.7152, 0.0722), StormSlate = half3(0.88, 1.0, 1.12);
@@ -36,7 +36,7 @@ static const float GreysMirrored = 0.85, GreysWater = 0.55;
 static const half3 FlashTint = half3(0.72, 0.82, 1.0);
 static const float FlashNear = 2200.0, FlashSpreads = 0.3, FlashMirrored = 1.3;
 static const float WavesSeen = 0.85, WavesSeenBright = 1.15;
-static const float MirrorSoft = 0.45, MirrorDark = 0.75, MirrorDarkSmooth = 0.15, LineDark = 0.55, SheenMost = 0.8, SheenFrom = 3.0, SheenWhole = 60.0, MirrorLowest = 0.02;
+static const float MirrorSoft = 0.45, MirrorDark = 0.75, MirrorDarkSmooth = 0.15, LineDark = 0.62, SheenMost = 0.8, SheenFrom = 3.0, SheenWhole = 60.0, MirrorLowest = 0.02;
 
 float StormSkyLeft(float2 xz)
 {
