@@ -9,6 +9,7 @@ uniform vec4 beam;
 uniform float clock, dims, under, coveDay;
 uniform vec4 hand[4], handTint[4];
 uniform float momentOf[5];
+float squared(float v) { return v * v; }
 vec3 sure_(vec3 v) { float l = dot(v, v); return l > 1e-12 && l < 1e12 ? v / sqrt(l) : vec3(0.0, 1.0, 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float hash3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -261,7 +262,7 @@ void main() {
   else light += sunTint * direct * max(face, 0.0);
   float outdoors = 1.0 - smoothstep(-152.0, -134.0, at.z);
   if (outdoors > 0.0) light += outdoors * coveDay * vec3(1.0, 0.96, 0.86) * (max(dot(b, normalize(vec3(0.35, 0.8, -0.45))), 0.0) * 0.7 + 0.55) * (0.1 + 4.2 * min(more.y, 0.45));
-  if (at.y > 64.0) light += skyTint * 0.2 * pow((at.y - 64.0) / 86.0, 2.0) * more.x;
+  if (at.y > 64.0) light += skyTint * 0.2 * squared((at.y - 64.0) / 86.0) * more.x;
   vec3 lit = c * light;
   float tight = exp2(3.0 + 6.0 * smooth_), away = pow(1.0 - clamp(dot(b, v), 0.0, 1.0), 4.0), glint = smooth_ * smooth_ * (0.05 + 0.6 * away) * (tight + 8.0) * 0.045;
   if (kind < 2) glint *= smoothstep(0.35, 0.8, noise3(at * 4.3)) * (0.06 + 0.94 * clamp(1.0 - far / 45.0, 0.0, 1.0));
@@ -388,7 +389,7 @@ layout(location=0) in vec2 place;
 out vec3 at, normal;
 vec3 laid(vec2 u) {
   vec3 p = mix(mix(corner[0], corner[1], u.x), mix(corner[3], corner[2], u.x), u.y);
-  p.y -= sags * (1.0 - pow(2.0 * u.x - 1.0, 2.0)) * (1.0 - pow(2.0 * u.y - 1.0, 2.0)) + 0.03 * sin(u.x * 11.0 + clock * 1.3) * sin(u.y * 9.0 - clock);
+  p.y -= sags * (1.0 - squared(2.0 * u.x - 1.0)) * (1.0 - squared(2.0 * u.y - 1.0)) + 0.03 * sin(u.x * 11.0 + clock * 1.3) * sin(u.y * 9.0 - clock);
   return p;
 }
 void main() {
@@ -446,7 +447,7 @@ void main() {
     if (wakes[i].w <= 0.0) continue;
     vec2 d = at.xz - wakes[i].xy, f = vec2(sin(wakes[i].z), cos(wakes[i].z));
     float back = -dot(d, f), aside = abs(dot(d, vec2(f.y, -f.x)));
-    if (back > -2.0 && back < 26.0) slope += vec2(f.y, -f.x) * sign(dot(d, vec2(f.y, -f.x))) * sin((aside - back * 0.33) * 5.0) * exp(-pow(aside - 0.7 - back * 0.33, 2.0) * 1.6) * 0.09 * exp(-back / 11.0) * wakes[i].w;
+    if (back > -2.0 && back < 26.0) slope += vec2(f.y, -f.x) * sign(dot(d, vec2(f.y, -f.x))) * sin((aside - back * 0.33) * 5.0) * exp(-squared(aside - 0.7 - back * 0.33) * 1.6) * 0.09 * exp(-back / 11.0) * wakes[i].w;
   }
   vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
   vec2 uv = gl_FragCoord.xy / screen + n.xz * vec2(0.55, 1.1) / (1.0 + far * 0.012);
@@ -547,7 +548,7 @@ void main() {
   float d = dot(uv, uv);
   if (d > 1.0) discard;
   float a = thick * (1.0 - d) * (0.5 + 1.0 * noise(uv * 2.5 + at.y * 0.3));
-  vec3 fire = vec3(1.0, 0.4, 0.12) * 5.0 / (4.0 + pow(at.y - 11.0, 2.0));
+  vec3 fire = vec3(1.0, 0.4, 0.12) * 5.0 / (4.0 + squared(at.y - 11.0));
   colour = vec4((airLight(at, vec3(0.0, 1.0, 0.0)) * 0.8 + fire + sunTint * inBeam(at) * 0.6 + skyTint * 0.0006 * smoothstep(60.0, 100.0, at.y)) * a, a);
   if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0);
 }`,

@@ -13,5 +13,6 @@
 | 7 | two strangers: blurred rock from near, dots in the haze, bare house sides, paving like tiles, leaves like diamonds | finer grain, a finer haze, nets, shelves and wood on the walls, broken paving, smaller leaves |
 | 8 | nothing came back from the far wall; the people wore another city's clothes | the white wall; their own quilting and shoulder lamps; sound |
 | 9 | the curator: a town, not a city; soft stone; a floor nobody has worn; people in an even field | three terraces more, the lamp house, 28 hung houses, windows in the pillars; beds, joints and wet streaks; small stones polished in the middle and dirty at the edge, gutters, bowls; people in twos to fives, children running in the Light; far shapes, so that the ledge draws a third of what it did |
+| 10 | the page on a real card (the curator): one fell through the ledge at once, for the way in hung over a gap; a black shape in the picture | ground from the dark way to the ledge, and a test that stands ten seconds at every place at five paces of frames; every value held, and `open.mjs` reads the picture back for what is not a number |
 
-**Weak still:** the ground between the ways is bare; the walls of the hall are soft from near; people do not walk round each other; the crowd's chairs are carried a little stiffly.
+**Weak still:** the crowd's children were not looked at while they run; the ground between the ways is bare; the walls of the hall are soft from near; people do not walk round each other; the crowd's chairs are carried a little stiffly.
