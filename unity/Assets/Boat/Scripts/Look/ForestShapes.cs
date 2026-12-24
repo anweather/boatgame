@@ -59,6 +59,20 @@ public static partial class ForestShapes
 
         public int Tris => tris.Count / 3;
 
+        public Shape NothingUnder(float height)
+        {
+            int cutAt = CutFrom, kept = 0, wood = 0;
+            for (int i = 0; i < tris.Count; i += 3)
+            {
+                if (Mathf.Min(verts[tris[i]].y, Mathf.Min(verts[tris[i + 1]].y, verts[tris[i + 2]].y)) < height) continue;
+                for (int k = 0; k < 3; k++) tris[kept++] = tris[i + k];
+                if (i < cutAt) wood = kept;
+            }
+            tris.RemoveRange(kept, tris.Count - kept);
+            if (cutFrom >= 0) cutFrom = wood;
+            return this;
+        }
+
         static float Light(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
 
         public void UnderFrom(int from, Color under)
@@ -365,6 +379,8 @@ public static partial class ForestShapes
         _ => Timber(whole),
     };
 
+    public static Shape Roofed(ForestTrees.Kind kind, bool whole) => Of(kind, whole).NothingUnder(WindCushion.Wood(kind).under * WindCushion.Buried * HeightOf(kind));
+
     public static void Stand(ForestTrees.Tree t, Vector2 centre, out Vector3 at, out Quaternion turn, out Vector3 size)
     {
         at = new Vector3(centre.x + t.foot.x, t.foot.y, centre.y + t.foot.z);
@@ -392,7 +408,9 @@ public static partial class ForestShapes
     public static Matrix4x4 Placed(ForestTrees.Tree t, Vector2 centre)
     {
         Stand(t, centre, out var at, out var turn, out var size);
-        return t.blown > 0f ? WindPruned.Placed(at, t.turn, (t.tip - t.foot).normalized, size.x, size.y, t.blown) : Matrix4x4.TRS(at, turn, size);
+        var along = (t.tip - t.foot).normalized;
+        if (t.sunk > 0f) return WindPruned.Placed(WindPruned.Sunk(at, along, t.sunk), t.turn, along, size.x * t.broad, size.y * (t.height + t.sunk) / t.height, t.blown, t.tilt);
+        return t.blown > 0f ? WindPruned.Placed(at, t.turn, along, size.x, size.y, t.blown) : Matrix4x4.TRS(at, turn, size);
     }
 
     internal static void Sways(Shape s, int leaves, float top)

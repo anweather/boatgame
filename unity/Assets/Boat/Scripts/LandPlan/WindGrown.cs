@@ -52,7 +52,16 @@ public sealed class WindGrown
         var stands = new Dictionary<long, List<Vector3>>();
         foreach (var t in trees)
             if (ForestTrees.Standing(t.kind)) PlantBuckets.Add(stands, t.Local / WoodCell, t.foot);
-        for (int k = 0; k < trees.Count; k++) trees[k] = Of(trees[k], ForestTrees.Standing(trees[k].kind) ? Behind(stands, trees[k].foot) : 0f);
+        for (int k = 0; k < trees.Count; k++) trees[k] = Closed(Of(trees[k], ForestTrees.Standing(trees[k].kind) ? Behind(stands, trees[k].foot) : 0f));
+    }
+
+    ForestTrees.Tree Closed(ForestTrees.Tree t)
+    {
+        if (t.blown <= 0f || !ForestTrees.Standing(t.kind)) return t;
+        const float broad = 4f;
+        var p = t.Local;
+        var rise = new Vector2(height(p + new Vector2(broad, 0f)) - height(p - new Vector2(broad, 0f)), height(p + new Vector2(0f, broad)) - height(p - new Vector2(0f, broad))) / (2f * broad);
+        return WindCushion.Of(t, rise, wind, WindCushion.OnACrest(height, p, t.foot.y));
     }
 
     float Behind(Dictionary<long, List<Vector3>> stands, Vector3 foot)

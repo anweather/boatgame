@@ -6,12 +6,12 @@ public static class WindCushion
 {
     public const float From = 0.8f, Whole = 0.62f, Broader = 1.5f, Thick = 0.55f, Rises = 0.1f, SteepestTilt = 1.3f;
     public const float OldOnes = 0.94f, OldOnesOut = 0.6f, CapeShore = 10f, CapeBlown = 0.35f, CrestReach = 22f, CrestFalls = 0.3f, Rock = 1.75f, FromAWay = 5f;
-    public const float FillFrom = 0.45f, FillEvery = 5.4f, FillOver = 7f, FillReach = 5f, HiddenFrom = 0.5f, LowCrown = 2.2f, LowWide = 0.48f, LowHigh = 0.44f;
+    public const float FillFrom = 0.45f, FillEvery = 7.1f, FillOver = 7f, FillReach = 5f, HiddenFrom = 0.5f, LowCrown = 2.2f, Buried = 0.7f, LowWide = 0.48f, LowHigh = 0.44f;
 
     static readonly Dictionary<IslandPlant, float> under = new()
     {
-        [IslandPlant.HillTree] = 0.5f, [IslandPlant.Candlenut] = 0.48f, [IslandPlant.Breadfruit] = 0.4f, [IslandPlant.Ironwood] = 0.3f, [IslandPlant.ButtressTree] = 0.55f, [IslandPlant.Bamboo] = 0.35f,
-        [IslandPlant.Oak] = 0.35f, [IslandPlant.Hawthorn] = 0.35f, [IslandPlant.Birch] = 0.35f, [IslandPlant.RedPine] = 0.55f,
+        [IslandPlant.HillTree] = 0.52f, [IslandPlant.Candlenut] = 0.5f, [IslandPlant.Breadfruit] = 0.4f, [IslandPlant.Ironwood] = 0.3f, [IslandPlant.ButtressTree] = 0.42f, [IslandPlant.Bamboo] = 0.35f,
+        [IslandPlant.Oak] = 0.42f, [IslandPlant.Hawthorn] = 0.48f, [IslandPlant.Birch] = 0.35f, [IslandPlant.RedPine] = 0.55f,
     };
 
     public static float Under(IslandPlant kind) => under.TryGetValue(kind, out float share) ? share : 0f;
@@ -22,7 +22,9 @@ public static class WindCushion
 
     static int Shapes(IslandPlant kind) => kind switch { IslandPlant.HillTree => 5, IslandPlant.Candlenut => 3, IslandPlant.Bamboo => 2, _ => 0 };
 
-    public static int Stood(PlantedPiece p) => Shapes(p.kind) is > 0 and var own && p.shape >= own ? p.shape - own : p.shape;
+    public static bool IsRoof(IslandPlant kind, int shape) => Shapes(kind) is > 0 and var own && shape >= own;
+
+    public static int Stood(PlantedPiece p) => IsRoof(p.kind, p.shape) ? p.shape - Shapes(p.kind) : p.shape;
 
     static byte Roofed(IslandPlant kind, byte shape) => Shapes(kind) is > 0 and var own && shape < Mathf.Min(own, 3) ? (byte)(shape + own) : shape;
 
@@ -45,6 +47,30 @@ public static class WindCushion
         return false;
     }
 
+    public static (float under, float reach) Wood(ForestTrees.Kind kind) => kind switch
+    {
+        ForestTrees.Kind.Timber => (0.66f, 0.25f),
+        ForestTrees.Kind.Resin => (0.58f, 0.47f),
+        ForestTrees.Kind.Pine => (0.74f, 0.22f),
+        ForestTrees.Kind.Aspen => (0.6f, 0.21f),
+        _ => default,
+    };
+
+    public static float Reach(ForestTrees.Tree t) => t.sunk > 0f ? Wood(t.kind).reach * Broader * t.height / t.kept : 0f;
+
+    public static ForestTrees.Tree Of(ForestTrees.Tree t, Vector2 rise, Vector2 wind, bool crest)
+    {
+        var (under, reach) = Wood(t.kind);
+        float closed = t.blown > 0f ? Closed(t.kept) : 0f;
+        if (under <= 0f || closed <= 0f || TrueSize.Dead(t.tip.x, t.tip.z) || Alone(WindGrown.Own(t.Local), t.blown, float.MaxValue, crest, rise.magnitude)) return t;
+        float was = t.height / t.kept, thick = Mathf.Max(t.height, was * reach * Broader * 2f * Thick);
+        t.broad = Mathf.Lerp(1f, Broader / Mathf.Sqrt(t.kept), closed);
+        t.sunk = Mathf.Lerp(0f, Mathf.Max(t.height, thick / (1f - under)) - t.height, closed);
+        t.roofed = t.sunk > (t.height + t.sunk) * under * Buried;
+        t.tilt = Tilt(rise, wind, t.blown, closed);
+        return t;
+    }
+
     public static Vector2 Tilt(Vector2 rise, Vector2 wind, float blown, float closed)
     {
         float steep = rise.magnitude;
@@ -58,7 +84,7 @@ public static class WindCushion
         p.size *= broad;
         p.high = Mathf.Lerp(p.high, Mathf.Max(p.high, thick / ((1f - under) * tall)), closed);
         p.sunk = tall * p.high - top;
-        if (p.sunk > tall * p.high * under * 0.7f)
+        if (p.sunk > tall * p.high * under * Buried)
         {
             if (p.kind == IslandPlant.HillTree && p.shape is (3 or 4))
             {
