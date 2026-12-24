@@ -114,6 +114,7 @@ public sealed class AboardInPlay : MonoBehaviour
         {
             if (!PeopleCarried.TryRead(AboardKept.Loaded, out var loaded)) Debug.Log("SAVE where the village's people were would not read: they are at home");
             loaded.BeginsAgain();
+            if (!EmberPot.On) loaded.WithoutThePot();
             Told = loaded;
             AboardKept.Loaded = null;
             changed = true;

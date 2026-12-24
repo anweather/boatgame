@@ -8,7 +8,7 @@ public sealed class PotInPlay : MonoBehaviour
 
     static PotInPlay instance;
     readonly Dictionary<int, (Vector3 at, float yaw, double when)> were = new();
-    float rain, nextRain;
+    float rain, nextRain, own;
 
     Transform pot;
     MeshRenderer coals;
@@ -33,6 +33,12 @@ public sealed class PotInPlay : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        using var cost = Cost.Of("PotInPlay.Update");
+        own += GameClock.Step / Mathf.Max(1f, GameClock.Multiplier);
+    }
+
     static Vector3 Held(Vector3 eyes, Vector3 looks) => eyes + looks * Ahead + Vector3.down * Below;
 
     public static PotSeen Seen(double world, float hour, ShipNow ship, DeckFelt felt) => Begun().Sees(world, hour, ship, felt);
@@ -47,7 +53,7 @@ public sealed class PotInPlay : MonoBehaviour
 
     PotSeen Sees(double world, float hour, ShipNow ship, DeckFelt felt)
     {
-        var s = new PotSeen { world = world, seconds = AboardInPlay.LooksEvery, hour = hour };
+        var s = new PotSeen { world = world, seconds = Mathf.Min(own, 1f), hour = hour };
         var sky = SkyInScene.Handed;
         if (GameClock.Reached(nextRain) && sky.Here && ship.there)
         {
@@ -68,7 +74,7 @@ public sealed class PotInPlay : MonoBehaviour
             float yaw = c.yaw - (aboard ? ship.Heading : 0f), moves = 0f, turns = 0f;
             if (were.TryGetValue(c.id, out var was) && world > was.when)
             {
-                float dt = (float)(world - was.when);
+                float dt = Mathf.Clamp(own, 0.01f, 1f);
                 (moves, turns) = ((local - was.at).magnitude / dt, Mathf.Abs(Mathf.DeltaAngle(was.yaw, yaw)) / dt);
             }
             were[c.id] = (local, yaw, world);
@@ -78,6 +84,7 @@ public sealed class PotInPlay : MonoBehaviour
                 sheltered = aboard && PotAboard.Sheltered(local), inTheSea = sea.Here && Torches.Drowned(at.y, sea.HeightAt(at)), atTheHearth = hearth is { } fire && (new Vector2(fire.x, fire.z) - new Vector2(at.x, at.z)).magnitude < HearthWithin,
             });
         }
+        own = 0f;
         return s;
     }
 

@@ -7,12 +7,12 @@ const [folder, what] = process.argv.slice(2), out = resolve(folder), rate = 8;
 const night = { sun: '34,140', 'sun-colour': '0.5,0.62,0.9', high: '0.03,0.045,0.1', low: '0.09,0.11,0.19', glow: '0.05,0.06,0.1' };
 const deck = { key: () => 'ship-way-played-last-aboard-pot', hour: 17.3, piece: 16, size: '1280x720', more: { ...night, 'sun-strength': 0.22, sky: '0.12,0.15,0.25', side: '0.1,0.12,0.19', ground: '0.05,0.055,0.08', lit: 0.6, reach: 260 } };
 const sand = { key: (t) => `new-village:landing:${t}@19.6`, hour: 19.6, piece: 4, size: '1280x720', more: { ...night, 'sun-strength': 0.16, sky: '0.08,0.1,0.17', side: '0.07,0.08,0.13', ground: '0.03,0.035,0.05' } };
-const near = { eye: '910.35,0.75,590.05', at: '908.75,0.38,591.35', fov: 48 }, over = { eye: '904.6,1.5,594.4', at: '909,0.6,591', fov: 54 };
+const near = { eye: '910.35,0.75,590.05', at: '908.75,0.38,591.35', fov: 48 }, close = { eye: '910.2,0.75,590.15', at: '908.62,0.42,591.45', fov: 30 }, over = { eye: '904.6,1.5,594.4', at: '909,0.6,591', fov: 54 };
 const ring = { eye: '0.8,0.8,3.4', at: '-1.3,-0.1,2.95', fov: 35 };
 const shots = [
   { name: '1-handed-on', of: deck, from: 2, seconds: 16, ...ring },
-  { name: '2-breathed-on', of: sand, from: 84, seconds: 5, ...near, lit: 1.5 },
-  { name: '3-as-long-as-a-finger', of: sand, from: 104, seconds: 5, ...near, lit: 1.8 },
+  { name: '2-breathed-on', of: sand, from: 84, seconds: 4, ...close, lit: 1.5 },
+  { name: '3-as-long-as-a-finger', of: sand, from: 104, seconds: 4, ...close, lit: 1.8 },
   { name: '4-the-small-wood', of: sand, from: 113, seconds: 4, ...near, lit: 2 },
   { name: '5-the-logs', of: sand, from: 143, seconds: 3, ...near, lit: 2.5 },
   { name: '6-round-it', of: sand, from: 176, seconds: 4, ...over, lit: 3 },
@@ -21,8 +21,8 @@ const stills = [
   { name: 'in-two-hands', of: deck, from: 5.4, ...ring },
   { name: 'a-breath', of: deck, from: 8.2, ...ring },
   { name: 'handed-on', of: deck, from: 11.9, ...ring },
-  { name: 'breathed-on', of: sand, from: 85.4, ...near, lit: 1.5 },
-  { name: 'as-long-as-a-finger', of: sand, from: 107, ...near, lit: 1.8 },
+  { name: 'breathed-on', of: sand, from: 85.4, ...close, lit: 1.5 },
+  { name: 'as-long-as-a-finger', of: sand, from: 107, ...close, lit: 1.8 },
   { name: 'the-small-wood', of: sand, from: 124, ...near, lit: 2.2 },
   { name: 'the-logs', of: sand, from: 150, ...near, lit: 2.6 },
   { name: 'round-it', of: sand, from: 178, ...over, lit: 3 },

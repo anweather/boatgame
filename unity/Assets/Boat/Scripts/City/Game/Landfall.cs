@@ -418,7 +418,7 @@ public sealed class Landfall
             return left > Rises || n.act.posture == Posture.Stand ? n : AboardAlive.Eased(n, PersonActs.Of("listening, standing"), 1f - left / Rises);
         }
         if (!float.IsNaN(leg.down)) return OnTheLadder(who, leg, t, sea);
-        if (!leg.Goes) return Rests(who, leg, t, world, sea);
+        if (!leg.Goes) return Rests(who, leg, t, world, sea, k > 0 && Stays(mine[k - 1], leg) ? mine[k - 1] : null, k + 1 < mine.Count && Stays(mine[k + 1], leg));
         return Goes(who, leg, t, sea);
     }
 
@@ -432,10 +432,17 @@ public sealed class Landfall
         return Walk(who, at, leg.turn, s * LadderTakes * 0.7f, leg.act, 0.6f);
     }
 
-    LiveNow Rests(int who, Leg leg, float t, double world, float sea)
+    static bool Stays(Leg a, Leg b) => !a.stays && !a.Goes && float.IsNaN(a.down) && a.at == b.at && a.posture == b.posture && a.posture == Posture.Squat;
+
+    LiveNow Rests(int who, Leg leg, float t, double world, float sea, Leg before, bool goesOn)
     {
         var n = AboardAlive.Rests(came.seed, who, Put(leg.at, leg.onDeck ? sea + DeckOverWater : plan.Ground(leg.at)), leg.turn, leg.posture, 0f, leg.acts, world);
-        float in_ = t - leg.from, out_ = leg.to - t;
+        float in_ = before != null ? float.PositiveInfinity : t - leg.from, out_ = goesOn ? float.PositiveInfinity : leg.to - t;
+        if (before != null && t - leg.from < AboardAlive.Changes)
+        {
+            var was = VillageLife.ActFor(before.acts[0], before.posture);
+            (n.was, n.wasTime, n.wasSeat, n.share) = (was, was.once ? before.to - before.from : (float)(world % 3600.0) + 7f * who, n.seat, (t - leg.from) / AboardAlive.Changes);
+        }
         return AboardAlive.Upright(n, Mathf.Min(in_, out_), 0.7f);
     }
 

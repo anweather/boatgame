@@ -150,6 +150,16 @@ it is, shows it and says what is not proved.
 - **Tests:** `CarryPlanTests`, `CarryingTests`, `WholeWayTests` (beach to first morning, five worlds, by `core/Islands/WholeWay.cs`), `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
 
+## The fire in its pot (#1744, behind `-fire-in-a-pot` with `-everybody-aboard`, off; compiled, never seen in Unity)
+
+- **The rules:** `Land/EmberPot` (what embers do), `Land/TwoSticks`, `World/FirstFire` (a fire that takes its time), `PotAboard` (whose hands; `PotTold` is what is told of it and the words). It lives in
+  `PeopleCarried.pot`, null without the switch, and goes with its text (`;pot:`), so the save and a friend have it. `fire` is -1 while a player has it: ask `PeopleCarried.Bears`, never `fire ==`.
+- **In play:** `PotInPlay` sees the crew (both arms held out are the hands round it; how near the eyes and how still, on her deck), draws the pot, its light and the words. Seconds of the embers are the player's
+  own (`PotSeen.seconds`), not the hurried world's.
+- **The first fire:** `RisingDeeds.fireAt` and `fireBy` (embers, sticks, or awaited while a player carries it up the beach), set once by `PotAboard.Kindles`; `VillageRising.Fire` is how far it is. No roof waits for it (`FirePlannedAt`).
+- **Prove a change:** `core/Tests.Land/EmberPotTests`, `core/Tests.Integration.Islands/PotAboardTests`; `dotnet run --project core/Experiments/E1744 -c Release` (crews of 1, 2 and 4); seen by the ship key's word
+  `pot` and by `BENCH_POT=1` with `new-village:landing:...` on the kit bench. `docs/design/studies/fire-in-a-pot/README.md`.
+
 ## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
 
 - **What is kept:** `RisingDeeds` alone (who landed when, the timber brought), one line of text, by the deciding machine (`NewHomeInPlay`): told by

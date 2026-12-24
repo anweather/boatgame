@@ -247,6 +247,12 @@ public sealed class PeopleCarried
 
     static int Landing(int who) => who == CarryPlan.BringsTheFire ? 0 : who == CarryPlan.GivesTheArm ? 1 : who == CarryPlan.OldOne ? 2 : 3;
 
+    public void WithoutThePot()
+    {
+        pot = null;
+        if (fire < 0) fire = CarryPlan.BringsTheFire;
+    }
+
     public void PotTo(int to, double world) => Pass(to, world);
 
     void Pass(int to, double world) => (fireFrom, fire, fireAt) = (fire, to, world);

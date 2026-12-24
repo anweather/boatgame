@@ -164,6 +164,7 @@ City/Game/NearDays.cs
 City/Game/NearTold.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
+City/Game/PotTold.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs

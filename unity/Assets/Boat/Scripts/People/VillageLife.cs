@@ -73,6 +73,8 @@ public struct LiveNow
     public Quaternion tipped;
     public Vector2 bends;
 
+    public readonly bool KeepsHold => was != null && act != null && was.thing == act.thing && act.thing == PersonThing.FirePot;
+
     public readonly bool Tipped => tipped.x != 0f || tipped.y != 0f || tipped.z != 0f || tipped.w != 0f;
 
     public readonly Quaternion Turned => Tipped ? tipped : Quaternion.Euler(0f, turn, 0f);
