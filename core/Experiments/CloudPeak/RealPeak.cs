@@ -110,11 +110,20 @@ public sealed class RealPeak
             }
     }
 
-    void Star(float wide)
+    void Lit(float wide)
     {
-        var at = Placed(100f, 24f, 60f);
+        foreach (var h in PeakHanging.Buildings)
+        {
+            var (corner, turn) = MadePlace.Upright(h);
+            Lamp(corner + turn * new Vector3(h.wide * 0.5f, 2.2f, -2.5f), wide);
+        }
+    }
+
+    void Lamp(Vector3 place, float wide)
+    {
+        var at = Placed(place.x, place.y, place.z);
         uint first = (uint)(vertices.Count / 8);
-        var aside = Quaternion.Euler(0f, 90f, 0f) * new Vector3(at.x + centre.x, 0f, at.z + centre.y).normalized * (wide * 0.5f);
+        var aside = Vector3.right * (wide * 0.5f);
         var up = Vector3.up * (wide * 0.5f);
         foreach (var corner in new[] { -aside - up, aside - up, aside + up, -aside + up }) Vertex(at + corner, Vector3.up, 0f, Lamps);
         foreach (uint t in new uint[] { 0, 1, 2, 0, 2, 3 }) triangles.Add(first + t);
@@ -126,7 +135,7 @@ public sealed class RealPeak
         made.Slopes();
         made.RockOf(scene);
         if (star >= 0f) made.TownOf(scene);
-        if (star > 0f) made.Star(star);
+        if (star > 0f) made.Lit(star);
         Directory.CreateDirectory(folder);
         PeakDrawn.Raw(Path.Combine(folder, "land-vertices.bin"), made.vertices.ToArray());
         File.WriteAllBytes(Path.Combine(folder, "land-triangles.bin"), MemoryMarshal.AsBytes<uint>(made.triangles.ToArray()).ToArray());

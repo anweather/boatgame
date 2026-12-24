@@ -9,7 +9,7 @@ float4 _MountainAt, _MountainForm, _MountainWind, _MountainBelt, _MountainLid, _
 TEXTURE2D(_MountainGround); SAMPLER(sampler_MountainGround);
 
 static const float MountainRags = 260.0, MountainNearStep = 1.5, MountainNearGrows = 0.1;
-static const float BeltSoftFoot = 60.0, BeltSoftRoof = 160.0, BeltLee = 3300.0, BeltWeather = 1100.0, BeltBeside = 1100.0, BeltThins = 190.0;
+static const float BeltSoftFoot = 60.0, BeltSoftRoof = 160.0, BeltLee = 3300.0, BeltWeather = 1100.0, BeltBeside = 1100.0, BeltThins = 170.0, BeltPours = 170.0, BeltHeaped = 90.0;
 static const float BeltHeaps = 100.0, BeltShades = 1.5, NearThickTill = 90.0, NearThickFrom = 25.0;
 static const float BannerFoot = 170.0, BannerLong = 3000.0, BannerWide = 55.0, BannerSpreads = 0.16;
 
@@ -61,10 +61,10 @@ float BeltAt(float3 p, float2 off, bool fine, float3 drift)
     float flank = MountainRound(_CloudBase + 200.0), lee = max(along, 0.0) / (flank + BeltLee * _MountainDay.x);
     float beside = across / (flank + BeltBeside * _MountainDay.x * (1.0 - 0.35 * saturate(lee)));
     float2 lies = float2(along > 0.0 ? lee : along / (flank + BeltWeather * _MountainDay.x), beside);
-    float out_ = dot(lies, lies), sheet = saturate((1.0 - out_ + 2.4 * big + (0.7 + 1.1 * lee) * mid) * 1.6);
+    float out_ = dot(lies, lies), sheet = saturate((1.0 - out_ + 1.1 * big + (0.4 + 1.3 * lee) * mid) * 1.8);
     [branch] if (sheet <= 0.0) return 0.0;
-    float roof = _MountainBelt.x + 110.0 * mid + 60.0 * big - BeltThins * saturate(out_);
-    float foot = _CloudBase - 30.0 - 60.0 * saturate(mid * 2.2);
+    float pours = BeltPours * smoothstep(0.1, 0.55, lee) * (1.0 - smoothstep(0.55, 1.0, lee)), heaped = BeltHeaped * smoothstep(0.35, -0.6, along / flank);
+    float roof = _MountainBelt.x - 40.0 + heaped + 90.0 * mid + 50.0 * big - BeltThins * saturate(out_) - pours, foot = _CloudBase - 30.0 - pours;
     float up = saturate((roof - p.y) / BeltSoftRoof) * saturate((p.y - foot) / BeltSoftFoot);
     [branch] if (up <= 0.0) return 0.0;
     float torn = 0.62;
@@ -73,7 +73,8 @@ float BeltAt(float3 p, float2 off, bool fine, float3 drift)
         float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(1300.0, 420.0, 1300.0), 0).r;
         torn = 0.5 * streak + 0.5 * SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(360.0, 210.0, 360.0), 0).r;
     }
-    return saturate((sheet * up * 1.8 - (0.42 - mid) * (1.0 + 0.7 * lee) - (1.0 - torn) * (1.15 + 0.5 * lee)) * 0.6);
+    float frays = lerp(0.35, 1.0, saturate((p.y - foot) / 200.0 + out_ - 0.35));
+    return saturate((sheet * up * 1.8 - frays * ((0.42 - mid) * (0.8 + 0.7 * lee) + (1.0 - torn) * (1.1 + 0.5 * lee))) * 0.6);
 }
 
 float CapAt(float3 p, float2 off, float3 drift)
