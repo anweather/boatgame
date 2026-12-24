@@ -65,6 +65,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 |---|---|
 | `play/README.md` | How a playtest is written up |
 | `play/2026-*.md` | Each playtest, by its date |
+| `play/the-papers.md`, `the-papers-quoted.md` | What others' rights ask of a version handed out: settled, for the user to decide, and the sentences it stands on |
 
 ## Not in git
 
