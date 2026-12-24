@@ -107,7 +107,7 @@ public sealed partial class IslandPlantStand
         if (material == null || cam == null || squares.Count == 0) return;
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
-        hidden.Look(hills, squares.Count, i => (squares[i].bounds.min, squares[i].bounds.max));
+        for (int i = hidden.Known(hills, squares.Count); i < squares.Count; i++) hidden.Add(squares[i].bounds.min, squares[i].bounds.max);
         for (int i = 0; i < squares.Count; i++)
         {
             var s = squares[i];

@@ -163,7 +163,7 @@ public sealed partial class ForestStand
             stale = true;
         }
         float step = GameClock.Step;
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];

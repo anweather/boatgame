@@ -389,6 +389,7 @@ LandPlan/GridRows.cs
 LandPlan/GroundLayers.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
+LandPlan/HiddenBoxes.cs
 LandPlan/HillPathSearch.cs
 LandPlan/HomeGardens.cs
 LandPlan/HomeLane.cs

@@ -15,7 +15,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         public GameObject stones;
         public Vector3 lo, hi;
         public bool hidden, drawn, fading, shades = true;
-        public int rockPiece = -1, turfPiece = -1;
+        public int rockPiece = -1, turfPiece = -1, box = -1;
         public readonly List<MeshCollider> stoneSolids = new();
         public int stonesLaid;
         public System.Threading.Tasks.Task baking;
@@ -37,7 +37,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal Mesh[] stones;
         internal List<Matrix4x4>[] stonesSeen;
         internal Vector3 stonesFrom = Vector3.one * float.MaxValue;
-        internal int hillsLooked, handed;
+        internal int handed;
+        internal readonly HiddenBoxes boxes = new();
         internal IJoinedDrawn rockJoined, turfJoined;
         internal readonly List<MeshRenderer> turfParts = new();
         internal System.Action letJoinedGo;
@@ -325,14 +326,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var hills = island.Of<LandShownStep.Made>().hills;
         if (g.root == null || hills == null) return;
         var light = LandShownStep.MainLight;
-        if (g.hillsLooked == hills.Version && g.handed == 0 && !g.shade.Turned(light) && (eye - g.shadedFrom).sqrMagnitude < LandShownStep.LooksPast * LandShownStep.LooksPast) return;
-        g.hillsLooked = hills.Version;
+        if (g.boxes.Known(hills, 0) == 0)
+            foreach (var shown in g.shown.Values) shown.box = -1;
+        if (!g.boxes.Changed() && g.handed == 0 && !g.shade.Turned(light) && (eye - g.shadedFrom).sqrMagnitude < LandShownStep.LooksPast * LandShownStep.LooksPast) return;
         g.handed = 0;
         g.shadedFrom = eye;
         g.shade = new ShadeThrown(eye, light);
         foreach (var shown in g.shown.Values)
         {
-            bool hidden = hills.Hides(shown.lo + island.Centre, shown.hi + island.Centre), shades = g.shade.Falls(shown.lo, shown.hi);
+            if (shown.box < 0) shown.box = g.boxes.Add(shown.lo + island.Centre, shown.hi + island.Centre);
+            bool hidden = g.boxes[shown.box], shades = g.shade.Falls(shown.lo, shown.hi);
             if (hidden == shown.hidden && shades == shown.shades) continue;
             shown.hidden = hidden;
             shown.shades = shades;
@@ -604,6 +607,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
                 making.handed = null;
                 (had.rock, had.turf, had.rockMesh, had.turfMesh) = (drawn.rock, drawn.turf, drawn.rockMesh, drawn.turfMesh);
                 (had.lo, had.hi, had.hidden) = (drawn.lo, drawn.hi, false);
+                Unboxed(g, had);
                 g.handed++;
                 return true;
             }
@@ -639,6 +643,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         g.making.Remove(key);
         if (!g.shown.Remove(key, out var shown)) return;
+        Unboxed(g, shown);
         if (shown.solid != null) island.colliders.Remove(shown.solid);
         foreach (var stone in shown.stoneSolids) island.colliders.Remove(stone);
         if (shown.rock != null) RaisedIsland.Destroy(shown.rock.gameObject);
@@ -646,6 +651,12 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (shown.solid != null) RaisedIsland.Destroy(shown.solid.gameObject);
         RaisedIsland.Destroy(shown.stones);
         Meshes(shown);
+    }
+
+    static void Unboxed(Made g, Shown shown)
+    {
+        if (shown.box >= 0) g.boxes.LetGo(shown.box);
+        shown.box = -1;
     }
 
     static void Meshes(Shown shown)
