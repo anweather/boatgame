@@ -32,7 +32,7 @@ public sealed partial class CutIsle : IChasm
     public readonly CutLine ravine, cleft;
     public readonly CutLine[] valleys;
     public readonly Stack[] stacks;
-    public readonly Block[] blocks;
+    public readonly FallenBlock[] blocks;
     public readonly Color tint;
 
     readonly Vector2 noiseAt;
@@ -44,14 +44,6 @@ public sealed partial class CutIsle : IChasm
         public readonly float round, top;
 
         public Stack(Vector2 at, float round, float top) => (this.at, this.round, this.top) = (at, round, top);
-    }
-
-    public readonly struct Block
-    {
-        public readonly Vector3 at, size;
-        public readonly float turn, tilt;
-
-        public Block(Vector3 at, Vector3 size, float turn, float tilt) => (this.at, this.size, this.turn, this.tilt) = (at, size, turn, tilt);
     }
 
     float U(int k) => Seeded.Plan(seed, 4210 + k);

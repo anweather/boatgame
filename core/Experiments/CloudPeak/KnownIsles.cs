@@ -29,7 +29,7 @@ public abstract class KnownIsle
     public static KnownIsle Of(string name, int seed) => name switch
     {
         "crown" => new CrownIsle(seed), "rift" => new RiftIsle(seed), "steps" => new StepsIsle(seed), "leaners" => new LeanersIsle(seed),
-        "blade" => new BladeIsle(seed), "gate" => new GateIsle(seed), "hat" => new HatIsle(seed), "tilt" => new TiltIsle(seed),
+        "blade" => new BladeIsle(seed), "gate" => new GateIsle(seed), "hat" => new HatIsle(seed), "tilt" => new TiltSketch(seed),
         _ => throw new ArgumentException(name),
     };
 
@@ -451,11 +451,11 @@ public sealed class HatIsle : KnownIsle
     }
 }
 
-public sealed class TiltIsle : KnownIsle
+public sealed class TiltSketch : KnownIsle
 {
     const float South = -900f, North = 620f, Wide = 470f, High = 560f;
 
-    public TiltIsle(int seed) : base(seed)
+    public TiltSketch(int seed) : base(seed)
     {
         beaches.Add((new Vector2(30f, South - 5f), 130f));
         rafts.Add((new Vector3(Mathf.Lerp(Spot.at.x, Spot.to.x, 0.45f), 0f, Mathf.Lerp(Spot.at.z, Spot.to.z, 0.5f)), 60f));

@@ -12,6 +12,7 @@
     <Compile Include="$(Game)Sea/SeaOfWeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/World.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WindTurned.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ClothWing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/OpenPalm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EveningDoorPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewHomeKept.cs" Link="Game/%(Filename)%(Extension)" />
@@ -983,6 +984,9 @@
     <Compile Include="$(Game)MadeIslands/CutWinds.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CutCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CutFar.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/TiltIsles/*.cs" Link="Game/MadeIslands/TiltIsles/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/TiltIslesHanded.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/TiltWinds.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CutIslesHanded.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SpireStood.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/SpireCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

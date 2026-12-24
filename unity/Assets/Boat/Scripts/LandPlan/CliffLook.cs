@@ -25,12 +25,14 @@ public readonly struct CliffLook
 
     public const float PaintKeeps = 0.38f;
 
-    public static CliffLook Banded(Color light)
+    public static CliffLook Banded(Color light) => Banded(light, new Vector3(0.13f, 0.135f, 0.045f));
+
+    public static CliffLook Banded(Color light, Vector3 turf)
     {
         var seen = new Vector3(light.r, light.g, light.b);
         var grey = Vector3.one * ((seen.x + seen.y + seen.z) / 3f);
         var old = Vector3.Max(grey + (seen - grey) / PaintKeeps, Vector3.zero);
-        return new(old, seen * 0.3f, seen * 1.5f, new Vector3(seen.x * 0.8f, seen.y * 0.55f, seen.z * 0.45f), new Vector3(0.13f, 0.135f, 0.045f));
+        return new(old, seen * 0.3f, seen * 1.5f, new Vector3(seen.x * 0.8f, seen.y * 0.55f, seen.z * 0.45f), turf);
     }
 
     static Vector4 Whole(Vector3 v) => new(v.x, v.y, v.z, 1f);

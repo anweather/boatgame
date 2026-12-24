@@ -155,6 +155,14 @@ public sealed class StoneLayers
         return h ^ h >> 15;
     }
 
+    public const float BandThick = 13f, FineThick = 3.1f;
+
+    public static float Bands(float level, int seed)
+    {
+        float Of(float thick, int salt) => Low(Hash(Mathf.FloorToInt(level / thick), seed & 0xfff, salt));
+        return 0.62f * Of(BandThick, 601) + 0.38f * Of(FineThick, 602);
+    }
+
     public static float Low(uint h) => (h & 4095u) / 4096f;
     public static float High(uint h) => (h >> 12 & 4095u) / 4096f;
 

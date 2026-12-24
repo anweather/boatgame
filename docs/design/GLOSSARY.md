@@ -2030,6 +2030,11 @@ and the sailing word follows once in brackets.
   street of water a ship can sail when the wind blows along it (`CutWind`). High up a stone as big as a house, the **wedged stone**, hangs between its walls; a
   ravine leads to it from the beach half way. Two a world. Not the **gorge**, which a stream wore and one walks through.
 
+**Tilted island**, **the lip** and **loose turf**
+: A kind of island (brief 441, `TiltIsle`, `-tilt-isles`, off): a block of old land whose layers dip to the east, a meadow that climbs from its beach and ends
+  at **the lip**, some 200 m straight over the sea. A wind from the sea goes up the cliff there (`LipWind`): birds hang in it and light things thrown over come
+  back. Where the lip is eaten in underneath, a crack runs through the grass; the **loose turf** before it sinks a hand before it gives way. Two a world.
+
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
   560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on

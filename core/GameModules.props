@@ -17,6 +17,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"             Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"             Module="world" />
     <GameModuleFile Include="$(Game)World/WindTurned.cs"                                          Module="world" />
+    <GameModuleFile Include="$(Game)World/ClothWing.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/AboardKept.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/AfloatHeard.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/AirLooks.cs"                                    Module="world" />
@@ -1176,6 +1177,22 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWorkshops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutIsleLaid.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/FallenBlock.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/ILayeredIsle.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/ILip.cs"                                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/LipBirds.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/LipHeard.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/LipWind.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/OverTheLip.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/TiltIsle.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/TiltIsleLand.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/TiltLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/TiltPlaces.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/TiltSwitch.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIsles/TurfAtTheLip.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltIslesHanded.cs"                                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TiltWinds.cs"                                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutHeard.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutIsle.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutIsleWalls.cs"               Module="islandmaker" />

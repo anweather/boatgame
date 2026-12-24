@@ -20,6 +20,7 @@ LandPlan/WorkKept.cs names those files by the game's own assemblies, read throug
 MadeIslands/CutCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker
 MadeIslands/CutFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
 MadeIslands/CutIsles/CutIsle.cs holds a place's few voids on the stack (Span) so that ten million questions ask for no memory, and a page has no such thing
+MadeIslands/CutIsles/CutIsleLaid.cs is the other half of CutIsle
 MadeIslands/CutIsles/CutIsleWalls.cs is the other half of CutIsle
 MadeIslands/CutIsles/CutLand.cs makes the island maker's own shape, whose shore (IslandShore) does not cross yet
 MadeIslands/CutIsles/CutWallsPacked.cs packs the island's walls for the sea's shader, and asks CutIsle, which does not cross
@@ -28,6 +29,11 @@ MadeIslands/CutWinds.cs asks the islands as they are handed on; the wind itself 
 MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
 MadeIslands/PlaceRocks.cs hands that rock on
 MadeIslands/SolidPiece.cs cuts an island's rock in pieces for the graphics card's own packing, which a page does by its own maker (tools/walk-page/Maker)
+MadeIslands/TiltIsles/TiltIsle.cs stands on the layered cliffs' StoneLayers, which is not turned yet
+MadeIslands/TiltIsles/TiltIsleLand.cs is the other half of TiltIsle
+MadeIslands/TiltIsles/TiltLand.cs makes the island maker's own shape, whose shore (IslandShore) does not cross yet
+MadeIslands/TiltIslesHanded.cs hands the layered rock on and works its islands out on every worker at once
+MadeIslands/TiltWinds.cs asks the islands as they are handed on; the wind itself (LipWind) crosses
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not

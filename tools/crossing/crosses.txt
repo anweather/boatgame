@@ -509,9 +509,19 @@ MadeIslands/CutIsles/CutLine.cs
 MadeIslands/CutIsles/CutPlaces.cs
 MadeIslands/CutIsles/CutSwitch.cs
 MadeIslands/CutIsles/CutWind.cs
+MadeIslands/CutIsles/FallenBlock.cs
 MadeIslands/CutIsles/IChasm.cs
+MadeIslands/CutIsles/ILayeredIsle.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/TiltIsles/ILip.cs
+MadeIslands/TiltIsles/LipBirds.cs
+MadeIslands/TiltIsles/LipHeard.cs
+MadeIslands/TiltIsles/LipWind.cs
+MadeIslands/TiltIsles/OverTheLip.cs
+MadeIslands/TiltIsles/TiltPlaces.cs
+MadeIslands/TiltIsles/TiltSwitch.cs
+MadeIslands/TiltIsles/TurfAtTheLip.cs
 MadeIslands/WildWoods.cs
 Materials/IslandPlantPalette.cs
 Materials/IslandPlantPaletteHome.cs
@@ -742,6 +752,7 @@ World/ChafeSaved.cs
 World/ChanceBag.cs
 World/ChanceMoment.cs
 World/ClimbLine.cs
+World/ClothWing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
 World/FacesNear.cs

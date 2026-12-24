@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A bent line on the ground (brief 421), from its first corner to its last: how far a place lies off it, how far along it the nearest place is, and the place so far along. For the ways and valleys of the island cut in two.
+// A bent line on the ground (brief 421), from its first corner to its last: how far a place lies off it, how far along it the nearest place is, the place so far along, and, for a line that runs north, how far east it lies there. For the ways and valleys of the island cut in two.
 public sealed class CutLine
 {
     readonly Vector2[] at;
@@ -42,6 +42,13 @@ public sealed class CutLine
             s = Mathf.Lerp(upto[k - 1], upto[k], t);
         }
         return (Mathf.Sqrt(best), s);
+    }
+
+    public float AcrossAt(float y)
+    {
+        for (int k = 1; k < at.Length; k++)
+            if (y <= at[k].y || k == at.Length - 1) return Mathf.Lerp(at[k - 1].x, at[k].x, Mathf.Clamp01((y - at[k - 1].y) / (at[k].y - at[k - 1].y)));
+        return Last.x;
     }
 
     public Vector2 Along(float s)

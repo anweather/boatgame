@@ -101,6 +101,7 @@ public static class CommandLine
         new("-evening-door-rock", "landplan", "on (D66); -not evening-door-rock: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-spire-isles", "islandmaker", "off: no islands of spires in the sea (on: one of 2,600 m over 100 km from home, three of 700 to 1,200 m and six of 150 to 400 m; with -town peak-hanging the city stands on the great one)"),
         new("-cut-isles", "islandmaker", "off: no islands cut in two in the sea (on: two, 28 to 58 km from home, each a red table split from top to sea by a street of water one can sail)"),
+        new("-tilt-isles", "islandmaker", "off: no tilted islands in the sea (on: two, 24 to 52 km west of home, each a green meadow that climbs from a beach for a mile and ends in the air, 200 m over the sea)"),
         new("-spire-start", "city", "off: a new game begins wrecked on the small island (great, middle or small, with -spire-isles: aboard the ship off the landing of the nearest of that size)"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-far-sights", "far", "on (D66); -not far-sights: no smoke over a far village, city or smoking cone, no birds over a far bird mountain"),

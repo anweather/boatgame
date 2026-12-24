@@ -115,7 +115,7 @@ public class CutWindTests
     {
         var walls = new CutWallsPacked(isle);
         string sums = System.IO.File.ReadAllText(System.IO.Path.Combine(IslandsKeptInTheCore.Root(), "unity/Assets/Boat/Scripts/Sea/Shaders/SeaWalls.hlsl"));
-        foreach (string said in new[] { $"WallsStraight = {CutIsle.StraightAloft}", $"SEA_WALLS_MOST {CutWallsPacked.Most}", "defined(SEA_WALLS)", $"WallsBand = {CutCliffs.BandThick:0.0}", $"WallsFine = {CutCliffs.FineThick}" }) StringAssert.Contains(said, sums);
+        foreach (string said in new[] { $"WallsStraight = {CutIsle.StraightAloft}", $"SEA_WALLS_MOST {CutWallsPacked.Most}", "defined(SEA_WALLS)", $"WallsBand = {StoneLayers.BandThick:0.0}", $"WallsFine = {StoneLayers.FineThick}" }) StringAssert.Contains(said, sums);
         for (float v = -0.95f * isle.longHalf; v < 0.95f * isle.longHalf; v += 9f)
         {
             if (Mathf.Abs(v - isle.beachAt) < CutIsle.BeachHalf + 14f) continue;

@@ -145,16 +145,16 @@ public sealed partial class CutIsle
         return found.ToArray();
     }
 
-    Block[] BlocksAt()
+    FallenBlock[] BlocksAt()
     {
-        var found = new List<Block>();
+        var found = new List<FallenBlock>();
         for (int k = 0; k < 150 && found.Count < 46; k++)
         {
             float V(int c) => Seeded.Unit(seed, k, c, 4213);
             float v = (2f * V(0) - 1f) * longHalf * 0.97f, hand = V(1) < 0.5f ? 1f : -1f, big = Mathf.Lerp(1.6f, 6.2f, V(2) * V(2)), mid = Mid(v), wide = HalfWide(mid + hand, v, 1f);
             if (wide - 0.55f * big < Narrowest + 0.6f || Mathf.Abs(v - beachAt) < BeachHalf + 8f && hand == side) continue;
             var on = At(mid + hand * (wide + 0.3f), v);
-            found.Add(new Block(new Vector3(on.x, Mathf.Lerp(-0.45f, 0.35f, V(3)) * big, on.y), new Vector3(big * Mathf.Lerp(0.55f, 0.85f, V(4)), big * Mathf.Lerp(0.4f, 0.65f, V(5)), big * Mathf.Lerp(0.6f, 1f, V(6))), V(7) * Mathf.PI, 0.6f * (V(8) - 0.5f)));
+            found.Add(new FallenBlock(new Vector3(on.x, Mathf.Lerp(-0.45f, 0.35f, V(3)) * big, on.y), new Vector3(big * Mathf.Lerp(0.55f, 0.85f, V(4)), big * Mathf.Lerp(0.4f, 0.65f, V(5)), big * Mathf.Lerp(0.6f, 1f, V(6))), V(7) * Mathf.PI, 0.6f * (V(8) - 0.5f)));
         }
         return found.ToArray();
     }
@@ -165,16 +165,8 @@ public sealed partial class CutIsle
         var (u, v) = In(new Vector2(p.x, p.z));
         if (Mathf.Abs(v) > longHalf * 1.05f || Mathf.Abs(u - Mid(v)) > 60f) return -9f;
         float best = -9f;
-        foreach (var o in blocks)
-        {
-            var q = p - o.at;
-            if (Mathf.Abs(q.x) + Mathf.Abs(q.z) > 18f) continue;
-            float c = Mathf.Cos(o.turn), s = Mathf.Sin(o.turn), x = q.x * c + q.z * s, z = q.z * c - q.x * s, y = q.y + o.tilt * x;
-            float a = Mathf.Abs(x) - o.size.x, b = Mathf.Abs(y) - o.size.y, d = Mathf.Abs(z) - o.size.z, worn = 0.22f * o.size.y;
-            float cut = Mathf.Max(a, Mathf.Max(b, d)), corner = (Mathf.Abs(x) / o.size.x + Mathf.Abs(y) / o.size.y + Mathf.Abs(z) / o.size.z - 2.25f) * worn * 1.6f;
-            best = Mathf.Max(best, -Mathf.Max(cut, corner) + 0.18f * Lumps(p.x / 1.1f, p.y / 1.1f, p.z / 1.1f, 28));
-        }
-        return best;
+        foreach (var o in blocks) best = Mathf.Max(best, o.Solid(p));
+        return best <= -9f ? best : best + 0.18f * Lumps(p.x / 1.1f, p.y / 1.1f, p.z / 1.1f, 28);
     }
 
     public float Standing(Vector3 p, float most = 60f)

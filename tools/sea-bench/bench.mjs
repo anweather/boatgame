@@ -301,9 +301,9 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
     picture('_SeaShoreWay', land.bed, 1, 'ways.f32');
   }
   const near = [eye[0] + forward[0] * ShadowNear * 0.7, eye[1], eye[2] + forward[2] * ShadowNear * 0.7];
-  const maps = {
+  const bare = land.bareRound ?? 0.18, maps = {
     Near: seenFromSun(sun, near.map((x) => x - ShadowNear), near.map((x) => x + ShadowNear), ShadowSize),
-    Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, land.top ?? 340, cz + land.side * 0.82], ShadowSize),
+    Far: seenFromSun(sun, [cx + land.side * bare, -20, cz + land.side * bare], [cx + land.side * (1 - bare), land.top ?? 340, cz + land.side * (1 - bare)], ShadowSize),
   };
   const globals = {
     _LandCorner: [cx, cz, land.side, 0], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), ...land.sea, _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,

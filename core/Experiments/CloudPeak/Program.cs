@@ -24,6 +24,9 @@ public static class CloudPeakProgram
             case "cut-land": return CutDrawn.Write(args[1], int.Parse(args[2]), float.Parse(args[3]), args[4], float.Parse(args[5]), float.Parse(args[6]));
             case "cut-page": return CutPaged.Write(args[1], int.Parse(args[2]), float.Parse(args[3]));
             case "cut-plan": return CutDrawn.Plan(args[1], int.Parse(args[2]), float.Parse(args[3]));
+            case "tilt": return TiltDrawn.Numbers(int.Parse(args[1]));
+            case "tilt-land": return TiltDrawn.Write(args[1], int.Parse(args[2]), args[3], float.Parse(args[4]), float.Parse(args[5]));
+            case "tilt-plan": return TiltDrawn.Plan(args[1], int.Parse(args[2]));
             case "known": return KnownIslesDrawn.Write(args[1], args[2], int.Parse(args[3]), args[4], float.Parse(args[5]), float.Parse(args[6]));
             case "known-numbers": return KnownIslesDrawn.Numbers(int.Parse(args[1]));
             case "real": RealPeak.Write(args[1], args[2], float.Parse(args[3], CultureInfo.InvariantCulture), float.Parse(args[4], CultureInfo.InvariantCulture), args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f); return 0;
