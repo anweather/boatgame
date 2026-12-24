@@ -30,7 +30,9 @@ float4x4 unity_MatrixVP;
 float4x4 unity_MatrixV;
 #define UNITY_MATRIX_V unity_MatrixV
 
-float3 TransformObjectToWorld(float3 p) { return p; }
+float4 _BenchFar;
+
+float3 TransformObjectToWorld(float3 p) { return p + _BenchFar.xyz; }
 float3 TransformObjectToWorldNormal(float3 n) { return n; }
 float4 TransformWorldToHClip(float3 p) { return mul(unity_MatrixVP, float4(p, 1.0)); }
 float2 GetNormalizedScreenSpaceUV(float4 positionCS) { return positionCS.xy / _ScreenParams.xy; }

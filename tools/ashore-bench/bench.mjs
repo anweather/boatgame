@@ -140,6 +140,7 @@ class Pictures extends Sequence {
   constructor(folder) {
     super(folder, join(build, 'spv'));
     this.known = new Set();
+    this.counts = undefined;
   }
 
   step(name, reflects, { globals, images = {}, places, outputs = [], depth, wipe = [], draw, over, mix }) {
@@ -195,6 +196,16 @@ function drawn(o, folder) {
   return report;
 }
 
+function placesCarried(folder, name, [east, north]) {
+  const bytes = new Uint8Array(readFileSync(join(folder, `${name}.places`))), at = new Float32Array(bytes.buffer);
+  for (let i = 0; i < at.length; i += 16) {
+    at[i + 12] += east;
+    at[i + 14] += north;
+  }
+  writeFileSync(join(folder, `${name}-carried.places`), bytes);
+  return `${name}-carried.places`;
+}
+
 function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
   if (o.count) {
@@ -240,8 +251,11 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: lightFrom(sky).flat(), _BenchSkyMean: lightFrom(sky)[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
   };
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
+  const far = o.far ?? [0, 0], carried = ([x, y, z]) => [Math.fround(x + far[0]), y, Math.fround(z + far[1])];
+  steady._BenchFar = [far[0], 0, far[1], 0];
   for (const e of scene.eyes) {
     e.shown ??= e.id;
+    if (o.far) Object.assign(e, { eye: carried(e.eye), at: carried(e.at) });
     if (o.count) {
       seq.lit = `lit-${e.shown}`;
       seq.target(seq.lit, w, h);
@@ -264,7 +278,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (first && e.ashore) seq.lines.push(`mesh ${e.id}ashore ${e.id}-ashore.bin ${e.id}-ashore-tris.bin 3,3,4`);
     if (first && e.grass) seq.lines.push(`mesh ${e.id}grass ${e.id}-grass.bin ${e.id}-grass-tris.bin 3,3,4,4`);
     if (first && e.things) seq.lines.push(`mesh ${e.id}things ${e.id}-things.bin ${e.id}-things-tris.bin 3,3,4`);
-    for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
+    for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${o.far ? placesCarried(folder, `${e.id}-${d.shape}`, far) : `${e.id}-${d.shape}.places`}`);
     if (first) for (const b of e.beasts) seq.lines.push(`places ${e.id}-${b.shape} ${e.id}-${b.shape}.places`);
     const beasts = e.beasts.map((b) => ({ draw: { mesh: `beast${b.shape}`, count: b.tris, instances: b.count }, places: `${e.id}-${b.shape}`, own: { _BonesEach: b.rows } }));
     const things = e.drawn.map((d) => ({ s: shapes[d.shape], draw: { mesh: `shape${d.shape}`, count: shapes[d.shape].tris, instances: d.count }, places: `${e.id}-${d.shape}` }));
