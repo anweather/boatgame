@@ -228,8 +228,7 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 3. "The morning after": walk from the spring to the dock. Nothing in the air, nothing through anything; walk in and out of what stands. Raise a hand to Sugon.
 4. Watch for a hitch the day before it strikes, when the village's houses are drawn anew. Read the cost lines before and after.
 5. Save in the signs, in the storm and after, and load each. A friend who joins the morning after sees the same ruin.
-6. Known: the dock's open deck still holds a body on its old planks. Before THIS storm nobody beats the gong, weights a roof or bars a door, as they do before every other (`-storm-in 720`): two makers drew that
-   evening each in their own way, and the newer one stands. Whether the two become one evening is for the user to say.
+6. Known: the dock's open deck still holds a body on its old planks. The hour of gong and shutters goes over into the way up the hill: watch the moment the first household sets out, when the ruin's drawing takes over from the weather's; nothing may open, jump or blink.
 
 ## In the branch, but nothing to look at yet
 

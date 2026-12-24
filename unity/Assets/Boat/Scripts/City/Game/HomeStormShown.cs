@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village as the great storm finds, breaks and leaves it, drawn (S10): from the day before, when the canoes are drawn up higher than ever, in place of the village's own merged homes; each house as a body of its own in its three states (as it was, in the eye, in the morning), changed at the second the ruin says it goes; what stands and lies between the houses in the same three; the dock's deck with its boards gone; the palms about it down. Every mesh is made on a worker and handed to the graphics card one a frame, before it is wanted. Posts, decks and trunks are walked against as they are drawn, and the old houses' unseen walls and floors are let go with the houses. From far off, blocks.
+// The home village as the great storm finds, breaks and leaves it, drawn (S10): from the moment its people set out for the hill, in place of the village's own homes and of its weather's parts (HomeVillageWeatherShown), which have shut it for the storm till then; each house as a body of its own in its three states (shut as it was, in the eye, in the morning), changed at the second the ruin says it goes; what stands and lies between the houses in the same three; the dock's deck with its boards gone; the palms about it down. Every mesh is made on a worker and handed to the graphics card one a frame, before it is wanted. Posts, decks and trunks are walked against as they are drawn, and the old houses' unseen walls and floors are let go with the houses. From far off, blocks.
 public sealed class HomeStormShown : MonoBehaviour
 {
     public const float FarFrom = 0.035f, FellsEvery = 5f, FootprintPast = 0.75f, PalmFoot = 0.35f;
@@ -17,17 +17,10 @@ public sealed class HomeStormShown : MonoBehaviour
         public Transform root;
     }
 
-    sealed class Hauled
-    {
-        public Set set;
-        public Vector3 from;
-    }
-
     StormOverHome storm;
     Village village;
     readonly Dictionary<(int house, int state), Set> houses = new();
     readonly Set[] between = new Set[3];
-    readonly List<Hauled> canoes = new();
     KitMesh far;
     Transform fromAfar;
     readonly List<Collider> oldSolids = new();
@@ -53,6 +46,8 @@ public sealed class HomeStormShown : MonoBehaviour
         return s;
     }
 
+    static HomeStorm Shut => VillageDay.On ? new HomeStorm(0f, 1f) : HomeStorm.Calm;
+
     static bool Changes(StormOverHome storm, int house) => house < 0 || storm.ruin.buildings[house].left != HomeLeft.Whole;
 
     static void Add(Set to, KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored = false) => (recipe.type != null && Soft.Contains(recipe.type) || recipe.type != null && recipe.type.StartsWith("torn from ") ? to.soft : to.hard).Add(recipe, corner, turn, mirrored);
@@ -66,31 +61,20 @@ public sealed class HomeStormShown : MonoBehaviour
             var at = CottageDress.Corner(b);
             var corner = new Vector3(at.x, b.floor, at.y);
             var way = Quaternion.Euler(0f, b.Turn, 0f);
-            for (int state = 0; state < (Changes(storm, b.seed) ? 3 : 1); state++)
+            bool changes = Changes(storm, b.seed);
+            for (int state = 0; state < 3; state++)
             {
-                var recipe = state == 0 ? HomeVillageKit.Make(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))), null) : (state == 1 ? storm.eye : storm.morning).stood.Find(s => s.building.seed == b.seed).recipe;
+                if (!changes && state == 1) continue;
+                KitRecipe Whole() => HomeVillageKit.Make(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))), null);
+                var recipe = state == 0 ? HomeVillageMade.In(Shut, Whole) : !changes ? Whole() : (state == 1 ? storm.eye : storm.morning).stood.Find(s => s.building.seed == b.seed).recipe;
                 var set = houses[(b.seed, state)] = new Set();
                 Add(set, recipe, corner, way, b.mirrored);
-                if (state == (Changes(storm, b.seed) ? 2 : 0)) far.AddBlock(recipe, corner, way, b.mirrored);
+                if (state == 2) far.AddBlock(recipe, corner, way, b.mirrored);
             }
         }
-        var up = StormOverHome.HauledUp(plan);
         between[0] = new Set();
-        foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan, HomeStorm.Calm, up))
-        {
-            if (HomeVillageMadeShown.KeptByTheVillage.Contains(recipe.type)) continue;
-            var way = Quaternion.Euler(0f, turn, 0f);
-            int n = up.FindIndex(s => s.name == recipe.type && s.kind == HomeShoreKind.Canoe);
-            if (n < 0 || (up[n].at - plan.shore[n].at).sqrMagnitude < 0.01f)
-            {
-                Add(between[0], recipe, corner, way);
-                continue;
-            }
-            var set = new Set();
-            Add(set, recipe, corner, way);
-            Vector2 was = plan.shore[n].at, now = up[n].at;
-            canoes.Add(new Hauled { set = set, from = new Vector3(was.x - now.x, plan.Ground(was) - plan.Ground(now), was.y - now.y) });
-        }
+        foreach (var (recipe, corner, turn) in HomeVillageMade.In(Shut, () => HomeVillageWorks.Of(plan, Shut)))
+            if (!HomeVillageMadeShown.KeptByTheVillage.Contains(recipe.type)) Add(between[0], recipe, corner, Quaternion.Euler(0f, turn, 0f));
         for (int k = 1; k < 3; k++)
         {
             between[k] = new Set();
@@ -104,9 +88,8 @@ public sealed class HomeStormShown : MonoBehaviour
 
     IEnumerable<(Set set, string name)> Sets()
     {
-        foreach (var kv in houses) yield return (kv.Value, $"House {kv.Key.house}, {(kv.Key.state == 0 ? "as it was" : kv.Key.state == 1 ? "in the eye" : "in the morning")}");
+        foreach (var kv in houses) yield return (kv.Value, $"House {kv.Key.house}, {(kv.Key.state == 0 ? "shut" : kv.Key.state == 1 ? "in the eye" : "in the morning")}");
         for (int k = 0; k < 3; k++) yield return (between[k], k == 0 ? "Between the homes, before" : k == 1 ? "Between the homes, in the eye" : "Between the homes, in the morning");
-        foreach (var c in canoes) yield return (c.set, "A canoe drawn up");
     }
 
     IEnumerator Drawn()
@@ -187,10 +170,9 @@ public sealed class HomeStormShown : MonoBehaviour
         }
     }
 
-    public void At(float since, float daySeconds)
+    public void At(float since)
     {
-        float hauls = -StormOverHome.HauledBefore * daySeconds;
-        if (!drawn || since < hauls) return;
+        if (!drawn || since < storm.ShutFrom) return;
         if (!instead)
         {
             instead = true;
@@ -198,16 +180,10 @@ public sealed class HomeStormShown : MonoBehaviour
             WeathersAside(true);
             village.Without(gone, transform);
         }
-        float share = 1f - Mathf.Clamp01((since - hauls) / HomeStormLife.HaulsFor);
         int now = since < storm.ruin.storm.shape.PushFrom(1) ? 0 : since < storm.ruin.storm.shape.EyeTo + 60f ? 1 : 2;
-        foreach (var c in canoes)
-        {
-            Active(c.set.root, now == 0);
-            c.set.root.localPosition = c.from * share;
-        }
         foreach (var kv in houses)
         {
-            int state = !Changes(storm, kv.Key.house) ? 0 : kv.Key.house < 0 ? now : storm.ShownOf(kv.Key.house, since);
+            int state = !Changes(storm, kv.Key.house) ? now == 2 ? 2 : 0 : kv.Key.house < 0 ? now : storm.ShownOf(kv.Key.house, since);
             Active(kv.Value.root, kv.Key.state == state);
         }
         for (int k = 0; k < 3; k++) Active(between[k].root, k == now);
@@ -219,6 +195,7 @@ public sealed class HomeStormShown : MonoBehaviour
             deck.sharedMesh = now == 0 ? deckWas : deckOpen;
             village.MergedAgain(transform);
         }
+        if (now != lastBetween && now > 0) Weathers?.AshesBlown();
         lastBetween = now;
         if (now == 0 || !GameClock.Reached(nextFell)) return;
         nextFell = GameClock.Next(FellsEvery);
@@ -227,8 +204,10 @@ public sealed class HomeStormShown : MonoBehaviour
 
     void WeathersAside(bool on)
     {
-        if (village.GetComponentInChildren<HomeVillageWeatherShown>(true) is { } usual) usual.StandsAside(on);
+        if (Weathers is { } usual) usual.StandsAside(on);
     }
+
+    HomeVillageWeatherShown Weathers => village.GetComponentInChildren<HomeVillageWeatherShown>(true);
 
     static void Active(Transform t, bool on)
     {

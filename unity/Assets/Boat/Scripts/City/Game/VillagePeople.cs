@@ -35,7 +35,7 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool Weathers => true;
 
-    protected virtual HomeStormDue DueNow(int world, int day, double now, PaceSettings pace, bool boatOut) => VillageStormWatch.Due(world, day, now, pace, boatOut);
+    protected virtual HomeStormDue DueNow(int world, int day, double now, PaceSettings pace, bool boatOut, HomeVillageRuin great) => VillageStormWatch.Due(world, day, now, pace, boatOut, great);
 
     sealed class Made
     {
@@ -258,7 +258,8 @@ public class VillagePeople : MonoBehaviour
         var pace = Pace.Settings;
         int of = seed;
         bool boatOut = VillageStormWatch.BoatOut(made.alive);
-        asking = LowWork.Run(() => DueNow(of, day, world, pace, boatOut));
+        var great = StormHere?.ruin;
+        asking = LowWork.Run(() => DueNow(of, day, world, pace, boatOut, great));
     }
 
     static Made Ways(bool on, WayGround ground, Made o)

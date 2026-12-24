@@ -129,23 +129,76 @@ public class HomeStormLifeTests
         Assert.IsTrue(alive.life.people.All(p => !alive.life.Now(p, 23f * alive.secondsAnHour).seen), "nobody out in the night");
     }
 
-    [Test]
-    public void TheDayBeforeFourOfThemHaulTheCanoesUpFurtherThanEver()
+    static (HomeVillageAlive alive, HomeStormDay day, HomeStormDue due) EveningOf(float sinceAtMidnight)
     {
-        float hauls = -StormOverHome.HauledBefore * 1200f;
-        var (alive, day) = DayOf(hauls - 11.9f * 50f);
-        var up = StormOverHome.HauledUp(plan);
-        foreach (int who in HomeStormLife.Haulers)
-            foreach (float into in new[] { 1f, 45f, 89f })
+        float hour = Alive().secondsAnHour;
+        var day = HomeStormDay.Even(sinceAtMidnight, hour * 24f);
+        float first = after.ruin.people.Min(p => p.leaves);
+        var due = new HomeStormDue(day.ClockAt(first) - HomeStormComes.SetsOutAfter, after.ruin.storm.Over - first, false, true);
+        var alive = HomeVillageAlive.Of(plan, HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan), rows, frames, 3, null, due);
+        HomeStormLife.Lay(alive, after, day);
+        return (alive, day, due);
+    }
+
+    static readonly float[] Midnights = { -StormOverHome.StrikesAt * 50f - 1200f, -1980f, -1760f };
+
+    [Test]
+    public void TheHourOfGongAndShuttersGoesOverIntoTheNightOnTheHill([ValueSource(nameof(Midnights))] float midnight)
+    {
+        var (alive, day, due) = EveningOf(midnight);
+        Assert.IsEmpty(alive.late, string.Join("; ", alive.late));
+        int deeds = 0;
+        foreach (var d in HomeStormDeeds.All.Where(d => !d.after && d.boat < 0 && d.order != HomeOrder.Wait))
+        {
+            float at = due.comes - (d.from + d.to) * 0.5f;
+            if (at < 1f) continue;
+            var n = alive.life.Now(alive.life.people[d.who], at);
+            Assert.IsTrue(n.seen, $"{alive.life.people[d.who].name} at {d.does}, {due.comes - at:0} s before");
+            deeds++;
+        }
+        Assert.Greater(deeds, 40, "the whole hour is done");
+        float first = day.ClockAt(after.ruin.people.Min(p => p.leaves));
+        foreach (var p in alive.life.people)
+        {
+            var s = HomeStormLife.Of(after.ruin, p.index);
+            var n = alive.life.Now(p, first - 1f);
+            if (s.late) continue;
+            Assert.IsTrue(n.seen, p.name + " is out before their barred door");
+            Assert.Less((new Vector2(n.at.x, n.at.z) - s.door).magnitude, 1.5f, p.name);
+        }
+        for (int hut = 0; hut < 9; hut++)
+            if (plan.huts[hut].household.People > 0) Assert.IsTrue(due.At(due.comes).Barred(hut), $"hut {hut}");
+        float ends = day.To - 5f;
+        var next = EveningOf(day.To);
+        int there = 0;
+        foreach (var p in alive.life.people.Where(p => !HomeStormLife.Of(after.ruin, p.index).late))
+        {
+            var n = next.alive.life.Now(next.alive.life.people[p.index], next.day.ClockAt(60f));
+            Assert.IsTrue(n.seen && !n.walks && (new Vector2(n.at.x, n.at.z) - after.ruin.refuge).magnitude < 16f, $"{p.name} is in the lee when it blows");
+            if (HomeStormLife.Of(after.ruin, p.index).arrives > ends) continue;
+            var here = alive.life.Now(p, day.ClockAt(ends));
+            var then = next.alive.life.Now(next.alive.life.people[p.index], next.day.ClockAt(ends + 10f));
+            Assert.IsTrue(here.seen && !here.walks && (here.at - then.at).magnitude < 0.1f, $"{p.name} sits where they sat, over midnight");
+            there++;
+        }
+        Assert.Greater(there, 3);
+    }
+
+    [Test]
+    public void NobodyJumpsInTheOneEvening([ValueSource(nameof(Midnights))] float midnight)
+    {
+        var (alive, _, _) = EveningOf(midnight);
+        foreach (var p in alive.life.people)
+        {
+            Vector3? was = null;
+            for (float t = 0f; t < alive.secondsAnHour * 24f; t += 0.5f)
             {
-                var n = alive.life.Now(alive.life.people[who], day.ClockAt(hauls + into));
-                Assert.IsTrue(n.seen);
-                Assert.AreEqual("hauling", n.act.name, alive.life.people[who].name + " " + string.Join("; ", alive.life.people[who].stays.Select(x => $"{x.from:0}-{x.to:0} {(x.Walks ? x.going : x.post.place)}")));
-                var at = new Vector2(n.at.x, n.at.z);
-                float beside = Enumerable.Range(0, up.Count).Where(i => up[i].kind == HomeShoreKind.Canoe).Min(i => (Vector2.Lerp(plan.shore[i].at, up[i].at, into / HomeStormLife.HaulsFor) - at).magnitude - up[i].wide * 0.5f);
-                Assert.Less(beside, 0.5f, $"{alive.life.people[who].name} {into:0} s in is beside the canoe that moves");
+                var n = alive.life.Now(p, t);
+                if (n.seen && was is { } w) Assert.Less((n.at - w).magnitude, 2.6f, $"{p.name} at {t:0} of the day from {midnight:0}, from {w} to {n.at}, {n.act.name}");
+                was = n.seen ? n.at : null;
             }
-        Assert.IsTrue(alive.life.people.All(p => p.stays.Zip(p.stays.Skip(1), (a, b) => b.from >= a.to - 0.02f).All(x => x)));
+        }
+        Assert.IsTrue(alive.life.people.All(p => p.stays.Zip(p.stays.Skip(1), (x, y) => y.from >= x.to - 0.02f).All(x => x)), "one thing after another");
     }
 
     [Test]

@@ -162,7 +162,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
         }
         if (Storm == null) return;
         if (shown == null && Village.Instance != null && Village.Instance.transform.Find("Home village") != null) shown = HomeStormShown.Of(Village.Instance, Storm);
-        if (shown != null) shown.At(Since, (float)pace.DaySeconds);
+        if (shown != null) shown.At(Since);
         if (!Shared.Keeper || !Shared.Together || Since < 0f || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsEvery);
         Shared.Send.RuinText(Storm.ruin.Text);
