@@ -1896,6 +1896,10 @@ and the sailing word follows once in brackets.
 : A purse brought out and lying open in its owner's hand (#1563): an empty hand held on the purse at the hip. While it is held a friend's hand closed on it takes a
   handful; let go over a chest, a price or a villager's hand the coins go there; let go anywhere else it is away.
 
+**The day's shore**
+: The one shore over the water that all of home's jobs lie on that day, on the board and from people's hands (`NextShore`, `docs/design/studies/first-evenings-jobs/`), so that two
+  jobs are one way there and back. It is never the shore the crew was on last.
+
 **Ask from the hand**, **their mat**
 : What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
   pay from their own purse when it is laid in their hand or on **their mat**, the small one that lies by their door while they wait.

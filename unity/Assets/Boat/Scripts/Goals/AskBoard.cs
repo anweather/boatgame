@@ -15,13 +15,13 @@ public static class AskBoard
         var asks = new List<Ask>();
         for (int slot = 0; slot < slots; slot++)
         {
-            var ask = Draw(all, new AskSeed(worldSeed, place, day, slot, pace, reachKm, int.MaxValue, terms.stock), world, terms, x => asks.Exists(y => y.archetype == x.archetype));
+            var ask = Draw(all, new AskSeed(worldSeed, place, day, slot, pace, reachKm, int.MaxValue, terms.stock, terms.sends, terms.ways), world, terms, x => asks.Exists(y => y.archetype == x.archetype));
             if (ask != null) asks.Add(ask);
         }
         var near = new List<Ask>();
         for (int k = 0; k < pace.nearAsks; k++)
         {
-            var ask = Draw(close, new AskSeed(worldSeed, place, day, slots + k, pace, pace.nearKm, int.MaxValue, terms.stock), world, terms, x => asks.Exists(y => Same(x, y)) || near.Exists(y => Same(x, y)));
+            var ask = Draw(close, new AskSeed(worldSeed, place, day, slots + k, pace, pace.nearKm, int.MaxValue, terms.stock, terms.sends, terms.ways), world, terms, x => asks.Exists(y => Same(x, y)) || near.Exists(y => Same(x, y)));
             if (ask != null) near.Add(ask);
         }
         asks.AddRange(near);

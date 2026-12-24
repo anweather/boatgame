@@ -120,7 +120,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   crew has not walked, outside the stormy seas, with the sign it shows at that hour. `TaleWords.Say` puts it in a people's own words (`shore`, `shoreWaits`
   and `shoreEcho` in each city's `voice.json`; two sentences at most): the way in hands, a fist at arm's length, from where the sun comes up, stands or goes
   down. `KnownHere` is the face that hands it to whoever speaks: a raised hand (`TalkKind.Shore`), and two at the fire, once an evening, when a player is
-  near enough to overhear (`TalkRound.ByTheFire`; the one spoken to is `KnownHere.Neighbour` + their number). Never the Evening Door's.
+  near enough to overhear (`TalkRound.ByTheFire`; after the crew's first pay at home the first grown one near says it with nobody asking, `VillageHands.TellTheShore`; the one spoken to is `KnownHere.Neighbour` + their number). Never the Evening Door's.
 - **`SpokenAsk`**: an ask said aloud: what is wanted from its steps (how many, of what, where), by when (`byKey`: the
   latest of today's noon or dusk, the next market, whole days, that is not past the ask's `until`; `soon` when none is;
   `none` with no deadline), and what it pays (`TalkWords.Reward`).

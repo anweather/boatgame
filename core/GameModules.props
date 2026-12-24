@@ -1365,6 +1365,7 @@
     <GameModuleFile Include="$(Game)Asks/HungAsk.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/IStall.cs"                                       Module="asks" />
     <GameModuleFile Include="$(Game)Asks/NearStall.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/NextShore.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/OpenHand.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/Parcels.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/PurseThings.cs"                                  Module="asks" />

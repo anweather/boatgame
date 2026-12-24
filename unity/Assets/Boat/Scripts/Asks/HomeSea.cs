@@ -9,9 +9,11 @@ public readonly struct AskPlace
     public readonly string[] goods, fish;
     public readonly long island;
     public readonly bool peopled;
+    public readonly float wide;
 
-    public AskPlace(int key, Vector2 at, string[] goods, string[] fish, long island = 0, bool peopled = false)
+    public AskPlace(int key, Vector2 at, string[] goods, string[] fish, long island = 0, bool peopled = false, float wide = 0f)
     {
+        this.wide = wide;
         this.peopled = peopled || key == HomeSea.Home;
         this.key = key;
         this.at = at;
@@ -48,6 +50,15 @@ public sealed class HomeSea : IAskWorld
     }
 
     public static HomeSea Of(IEnumerable<AskPlace> handed) => new(handed);
+
+    public const float Ashore = 60f;
+
+    public int PlaceAt(Vector2 world)
+    {
+        foreach (var p in places.Values)
+            if (p.key != Home && World.Distance(p.at, world) < p.wide + Ashore) return p.key;
+        return NextShore.None;
+    }
 
     public IEnumerable<AskPlace> Places => places.Values;
 

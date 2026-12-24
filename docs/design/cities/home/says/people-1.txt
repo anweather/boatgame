@@ -243,6 +243,7 @@ often: One thread at a time.
 +back: Two days, and she held? No, show me the corners.
 +nosail: Where did it go, at the edge or in the middle? Think, I need to know.
 +nosail: It was the sail that went, and not you. That is the right way round.
++flax: Enough, stop. I have two hands, and this goes through them one thread at a time.
 +ship: Three sails, three. I have told them nearly.
 +door since once: I finished it. Take it down before I look.
 any >sail-word: My sister rakes salt over the water. Say this sail is nearly done.

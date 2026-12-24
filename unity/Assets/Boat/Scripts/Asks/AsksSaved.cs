@@ -82,6 +82,8 @@ public static class AsksSaved
         }
         for (int k = 0; k < RaftEarned.Count; k++)
             if (asks.raft.steps[k] != RaftHeld.No) Line(sb, "raft").And(k).And((int)asks.raft.steps[k]).Append('\n');
+        if (asks.shore.today != NextShore.None) Line(sb, "shore").And(asks.shore.today).Append('\n');
+        foreach (var s in asks.shore.sent) Line(sb, "sent").And(s.Key).And(s.Value).Append('\n');
         foreach (var l in asks.raft.landings) Line(sb, "landed").And(l.Key).And(l.Value).Append('\n');
         if (toAFriend)
             foreach (var s in asks.stalls)
@@ -211,6 +213,12 @@ public static class AsksSaved
                         break;
                     case "raft":
                         asks.raft.steps[I(w[1])] = (RaftHeld)I(w[2]);
+                        break;
+                    case "shore":
+                        asks.shore.today = I(w[1]);
+                        break;
+                    case "sent":
+                        asks.shore.sent[I(w[1])] = I(w[2]);
                         break;
                     case "landed":
                         asks.raft.landings[I(w[1])] = I(w[2]);
