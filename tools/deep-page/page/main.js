@@ -112,7 +112,10 @@ async function begins() {
     }
     drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: lives.people(state.time, dt, eye, phone ? 18 : drawn.eased ? 32 : 46, state.h, way), feed: burns(state.h), tied: lives.ties(state.h, eye), foam: (data, eye) => lives.foam(data, eye, state.time, deep.solid.diving, ride.t), fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held), clear: ride.milky });
     state.frames++;
-    if (!state.held && slow > 31 && state.frames > 150 && state.frames % 90 === 0) drawn.eases();
+    if (!state.held && slow > 31 && now > (state.eases ??= now + 5000)) {
+      drawn.eases();
+      state.eases = now + 3000;
+    }
     if (debug) by('debug').textContent = `${slow.toFixed(1)} ms a picture  ${drawn.card ? `${drawn.card.toFixed(1)} ms of it the card  ` : ''}eased ${drawn.eased}  ${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles  ${drawn.counted.draws} draws  shade ${Math.round((drawn.counted.shade ?? 0) / 1000)}k  ${eye.map((v) => v.toFixed(1)).join(' ')}`;
     if (state.frames === 1) by('wait').classList.add('off');
     requestAnimationFrame(frame);

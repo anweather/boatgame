@@ -34,15 +34,15 @@ No other city is alive. In the others one asks who built a house. Here one asks 
 
 ## Light is the clock and the map
 
-What is left of each colour, straight down through the game's clear water (`Underwater.cs`: a third is left after 4.5 m of red, 12 m of green, 30 m of blue):
+What is left of each colour, straight down through the game's clear water (`UnderClear.hlsl`: a third is left after 4 m of red, 21 m of green, 38 m of blue):
 
 | Depth | Red | Green | Blue | What it is |
 |---|---|---|---|---|
-| 8 m, the top | 17% | 51% | 77% | turquoise, nets of light on the sand, true colours close by |
-| 20 m, the edge's houses | 1% | 19% | 51% | clear blue; red cloth is black |
-| 30 m, the wreck | 0% | 8% | 37% | blue, no nets of light |
-| 45 m, the deep street | 0% | 2% | 22% | dusk at noon; the lamps begin |
-| 60 m | 0% | 1% | 14% | nobody lives there |
+| 8 m, the top | 15% | 68% | 81% | turquoise, nets of light on the sand, true colours close by |
+| 20 m, the edge's houses | 1% | 38% | 59% | clear blue; red cloth is black |
+| 30 m, the wreck | 0% | 24% | 46% | blue, no nets of light |
+| 45 m, the deep street | 0% | 12% | 31% | dusk at noon; the lamps begin |
+| 60 m | 0% | 6% | 21% | nobody lives there |
 
 So red is the dearest colour here. No one sees it but by a lamp, close to, and a thing that is red *in the lamp's light* is a present one remembers.
 That is the city's one rare warm light: the **ember lamp**, a slow animal that glows orange. All other lamps are blue-green.
@@ -57,15 +57,28 @@ down in the other. At night the wall glows faintly from below, in dots that are 
 **One can be carried through a town.** Lean into the first current on the reef's top, and in three and a half minutes, without a stroke, one goes over the edge, down past
 everybody's windows, along the lamps, into the dark side of the great grotto and up through the sun.
 
+## The day
+
+| When | What one sees |
+|---|---|
+| **morning** | the herd is driven out along the kelp road to graze by the edge |
+| **noon** | the shafts stand in the market; the children go up through one hole of the grotto, through their hoops and down the other |
+| **afternoon** | the herd is home; the street's lamps grow tired |
+| **dusk** | somebody goes along the deep street and feeds them, one after another, and each flares as it eats |
+| **night** | who sleeps out is tied to a kelp by the edge with a bow, and lies on the current like a moored boat |
+
+Every third day the same quarrel, whose fish ate whose wall. And one lesson, in a chapel with an ember lamp: *this is red.*
+
 ## Coming in: the first walk
 
+0. **The bell.** Dark wood, a bench, a lamp, a round of water at one's feet. In it first only blue, then a glow, then roofs. The rope stops, and one dives out under the rim.
 1. **The top, 8 m.** Sand lanes between coral, the pens, the crunching. The kelp all leans one way: that is a road.
 2. **The edge.** The ground stops. Below are roofs, lamps, somebody hanging washing upward, and then only blue.
 3. **The wall, 14 to 30 m.** Homes under overhangs, like swallows' nests, open to the kind side. A **bell of air** under the first overhang: a bench in it, for us.
 4. **The upside-down ship, 30 m.** She came down on her masts. Eleven families; the keel is the ridge.
 5. **The deep street, 45 m.** Lamps in a line, workshops, the second bell. The old live here: it is quiet and never changes.
 6. **The great arch** beyond it, that a ship could sail through, where the town ends.
-7. **The great grotto.** In at its mouth from the dusk, and there is the market in two moving shafts of sun, 60 m of white sand.
+7. **The great grotto.** In at its mouth from the dusk, and there is the market in two moving shafts of sun, 60 m of white sand. Over it hangs the skull of the whale whose ribs are the deep street, with lamps in its jaws.
 
 ## Who (for brief 317 to make)
 
@@ -78,7 +91,8 @@ a minute at a time, holding their breath, for the pleasure of the company.
 
 A hollow in the rock under an overhang, filled by hand with air carried down in shells; it never leaks, for air cannot fall. The water's skin is its floor.
 Upper bell 16 m down, lower 43 m; a bench round the wall just over the water, a rail of whalebone, an ember lamp. They are kept for guests, though no guest has come in the
-memory of anyone but one. That is why there is a bench: nobody here knows what it is for.
+memory of anyone but one. That is why there is a bench: nobody here knows what it is for. Somebody waits on it all the same, and has something to say to whoever
+has never been under water. From outside such a bell is a round of silver under a rock, with a lip of bone and shells, and bubbles that run up from it.
 
 ## Colours and stuff
 

@@ -72,7 +72,7 @@ public static class DeepLives
         Facing("quarrels grower", one, other, 5);
         Facing("quarrels herder", other, one, 9);
         Facing("watches", new Vector3(-1.4f, -31.3f, -36.4f), (one + other) * 0.5f, 2);
-        Facing("laughs", new Vector3(1.2f, -31.7f, -32.4f), (one + other) * 0.5f, 6, 0.62f);
+        Facing("laughs", new Vector3(-3.1f, -31.8f, -35.4f), (one + other) * 0.5f, 6, 0.62f);
         var teacher = DeepTown.InChapel(0, -0.55f, 1.95f, -1.9f);
         Facing("teaches", teacher, DeepTown.InChapel(0, 0f, 1.8f, 3f), 4);
         for (int i = 0; i < 6; i++)

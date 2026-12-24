@@ -1,20 +1,23 @@
 # The page of the city under the sea
 
-One swims through the first quarter of the deep (brief 316) in the browser. Plain C# makes the place, WebGL2 by hand draws it; the page is on the branch `pages/deep`.
+One is let down in a bell to the first quarter of the deep (briefs 316 and 329) and swims through it in the browser. Plain C# makes the place, WebGL2 by hand draws it; the page is on the branch `pages/deep`.
 
 ```sh
 node tools/deep-page/make.mjs                 # the whole page into out/, 15 s (.NET 8); --page for the page's own files alone
 node tools/deep-page/see.mjs <folder>         # the study's views, 20 s; --only 3,9 --hour 0.9 --size 960x540 --count
-node --test tools/deep-page/page.test.mjs     # carried round the ring, in at every door, the water's numbers, the page's size
-node tools/deep-page/publish.mjs "<what changed>"   # out/ as one commit on pages/deep
+node tools/deep-page/cost.mjs                 # triangles, draws and milliseconds at six views; --out another made page, to compare
+node --test tools/deep-page/page.test.mjs     # the bell, carried round the ring, in at every door, what is told as hidden, the day, the page's size
+node tools/deep-page/publish.mjs "<what changed>"   # out/ as one commit on top of pages/deep
 ```
 
 | File | What it does |
 |---|---|
-| `Maker/` | the place to one file: skins at two finenesses, each corner's sky and lamp light, small things, people, the solid on its grids |
+| `Maker/` | the place to one file: skins at two finenesses, each corner's sky and lamp light, small things, people, the solid on its grids; the diving bell (`DivingBell.cs`); what can be seen from where (`Sight.cs`) |
 | `page/deep.js`, `swim.js` | the file read back; the body, against the solid's distances, carried by the currents |
-| `page/draw.js`, `shaders.js` | one shade map an hour, the scene, then the water marched over it with shafts and lamps in it |
+| `page/draw.js`, `shaders.js` | what no rock hides, at three finenesses; a shade map laid anew in small shares as the sun goes on; the scene, then the water marched over it with shafts and lamps in it |
+| `page/ride.js`, `hours.js` | the way down in the bell; the day: its names, the lamps' feeding, the herd's way |
+| `page/says.json` | what those say who are placed by hand: the one who waits, the quarrel, the lesson |
 | `page/lives.js`, `sound.js` | who does what (the people of brief 317, `tools/reef-people/page`, copied when made), who greets one, people carried, fish, specks; the parrotfish's crunching, by sums |
 
-`#debug` shows milliseconds, triangles and where one is. Keys: look with the mouse, W A S D, space goes up, shift hurries; on a phone the left thumb swims and the right one looks.
-`page/gl.js` is the walking page's own, copied when made.
+`#debug` shows milliseconds (the card's own too where the browser tells them), how far the page has eased itself, triangles and where one is. `#down` begins with the bell already down. Keys: look with the mouse, W A S D, space goes up, shift hurries; on a phone the left thumb swims and the right one looks.
+`page/gl.js` and `undershaders.js` (the game's water, made by `tools/walk-page/under.mjs`) are the walking page's own, copied when made.

@@ -103,7 +103,7 @@ public static class Program
         if (sand < 0.12f && n.y > 0.45f)
         {
             stuff = DeepStuff.Sand;
-            return Color.Lerp(new Color(0.88f, 0.83f, 0.7f), new Color(0.66f, 0.6f, 0.49f), 0.5f + 0.35f * b + 0.45f * a);
+            return Color.Lerp(new Color(0.8f, 0.75f, 0.63f), new Color(0.58f, 0.53f, 0.43f), 0.5f + 0.35f * b + 0.45f * a);
         }
         stuff = DeepStuff.Rock;
         var c = Color.Lerp(new Color(0.55f, 0.52f, 0.45f), new Color(0.72f, 0.67f, 0.56f), 0.5f + 0.5f * a);
@@ -200,6 +200,7 @@ public static class Program
                     m.out_.Add(n);
                     var hue = c.colour * (0.85f + 0.15f * Mathf.Sin(u * 9f + a.z * 3f)) * (leaf ? 1.1f - 0.35f * Mathf.Abs(u - 0.5f) * 2f : 1f);
                     hue.a = Mathf.Clamp01(Mathf.Min(Mathf.Min(u, 1f - u) * wide * (leaf ? 26f : 5f), (1f - v) * long_ * 3f));
+                    if (c.stuff == DeepStuff.Net) hue = new Color(u * Mathf.Round(wide * 3.2f) / 3.2f / 6f, v * long_ / 6f, 0f, hue.a);
                     m.colour.Add(hue);
                     m.stuff.Add(((byte)c.stuff, Small(c.gives * v)));
                 }

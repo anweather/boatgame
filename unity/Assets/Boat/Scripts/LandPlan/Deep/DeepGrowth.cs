@@ -65,7 +65,7 @@ public sealed class DeepGrowth
         if (grotto && u < 0.3f && n.y > -0.5f && p.y > DeepRock.GrottoFloor + 1f && Sunned(p, n))
         {
             float w = U(p, 32412);
-            if (u < 0.16f) Lay(p, (n + Vector3.up * 0.45f).normalized, w < 0.72f ? w < 0.36f ? "fan0" : "fan1" : w < 0.86f ? "sponge0" : "table1", 0.9f + 1.5f * U(p, 32413), Bright[(int)(U(p, 32414) * 2.99f)], 0.5f);
+            if (u < (p.y > -15f ? 0.05f : 0.1f)) Lay(p, (n + Vector3.up * 0.45f).normalized, w < 0.72f ? w < 0.36f ? "fan0" : "fan1" : w < 0.86f ? "sponge0" : "table1", 0.9f + 1.5f * U(p, 32413), Bright[(int)(U(p, 32414) * 2.99f)], 0.5f);
             return;
         }
         if (u > much * Mathf.Clamp01(0.55f + heap * 1.5f)) return;

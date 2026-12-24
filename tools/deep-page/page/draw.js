@@ -85,7 +85,7 @@ export class Drawing {
     this.canvas = canvas;
     this.deep = deep;
     this.phone = phone;
-    this.share = phone ? 1.5 : Math.min(window.devicePixelRatio || 1, 1.5);
+    this.share = phone ? 1.5 : Math.min(window.devicePixelRatio || 1, 1.25);
     this.exposed = 0;
     this.turn = 0;
     this.counted = {};
@@ -110,7 +110,7 @@ export class Drawing {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
       return { t, into };
     });
-    this.samples = phone ? 0 : 4;
+    this.samples = phone ? 0 : 2;
     this.eased = 0;
     const s = deep.facts.sight;
     this.sight = { ...s, wide: Math.ceil((s.n[0] * s.n[1] * s.n[2]) / 8), bits: deep.part('sight'), lo: deep.facts.solid.lo };
@@ -270,9 +270,7 @@ export class Drawing {
 
   eases() {
     this.eased++;
-    if (this.samples > 2) this.samples = 2;
-    else if (this.eased === 2) this.samples = 2;
-    else if (this.samples) this.samples = 0;
+    if (this.samples) this.samples = 0;
     else if (this.share > 0.6) this.share = Math.max(0.6, this.share * 0.85);
   }
 
@@ -394,7 +392,13 @@ export class Drawing {
       if (m.kind === 'homefar') return d >= Reach.mid * by;
       return d < (m.kind === 'rods' ? 72 : 52);
     }).sort((x, y) => x[1] - y[1]);
-    for (const [m] of picks) if (m.kind !== 'cloth') this.piece(s, m);
+    gl.cullFace(gl.FRONT);
+    for (const [m] of picks) if (m.kind !== 'cloth') {
+      if (m.kind === 'rock' || m.kind === 'rockfar') gl.enable(gl.CULL_FACE);
+      else gl.disable(gl.CULL_FACE);
+      this.piece(s, m);
+    }
+    gl.disable(gl.CULL_FACE);
     for (const [m] of picks) if (m.kind === 'cloth') this.piece(s, m);
     if (diving) {
       const far = Math.hypot(...eye.map((v, i) => v - diving.at[i])), own = (kind, at) => {
@@ -419,7 +423,7 @@ export class Drawing {
         for (let i = k.cells[c + 1] * 14; i < end; i += 14) {
           const x = k.all[i] - eye[0], y = k.all[i + 1] - eye[1], z = k.all[i + 2] - eye[2], size = k.all[i + 3], r = k.kind === 1 ? size : size * 1.1 + 0.2, d = Math.hypot(x, k.kind === 1 ? Math.max(0, Math.abs(y + size / 2) - size / 2) : y, z), one = (i / 14) % 4;
           if (d > Math.min(Far * 0.7, 9 + size * 26 * big) * sees || (big === 1 && size < 1.3 && ((one % 2 && d > 19 * sees) || (one === 2 && d > 32 * sees))) || x * e.f[0] + (k.kind === 1 ? y + size / 2 : y) * e.f[1] + z * e.f[2] < -r) continue;
-          const by = thing * (0.6 + 0.4 * size) * (k.kind === 1 ? 0.6 : 1), to = d < by ? near : d < by * 2.6 || k.kind ? far : speck;
+          const by = thing * (0.6 + 0.4 * size) * (k.kind === 1 ? 0.6 : 1), to = d < by ? near : d < by * (size > 1.2 ? 4.5 : 2.6) || k.kind ? far : speck;
           to.picked.set(k.all.subarray(i, i + 14), to.many++ * 14);
         }
       }
@@ -455,7 +459,7 @@ export class Drawing {
     for (const b of diving ? [...f.bells, diving.skin] : f.bells) {
       if (Math.hypot(...b.at.map((v, i) => v - eye[i])) > 40) continue;
       const lamp = b.diving ? [0.5, 0.29, 0.12] : this.airAt([b.at[0], b.at[1] + 1.2, b.at[2]]).lamp;
-      told(gl, w, { uBell: 1, uDisc: [...b.at, b.diving ? b.wide : b.wide + 0.25], uLamp: lamp.map((v) => v * 1.5), uStirred: b.stirred ?? 0 });
+      told(gl, w, { uBell: 1, uDisc: [...b.at, b.diving ? b.wide : b.wide + 0.25], uLamp: lamp.map((v) => v * 1.5), uStirred: b.stirred ?? 0, uGlows: b.diving ? 0 : 1 });
       gl.depthMask(eye[1] < b.at[1]);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }

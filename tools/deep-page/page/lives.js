@@ -33,7 +33,13 @@ export class Lives {
       if (Felt[s.pose]) p.mood = new Mood(Felt[s.pose]);
       p.feltBefore = p.mood.feeling;
       p.pose = s.pose;
-      p.day = { at: [...p.at], yaw: p.yaw, act: p.act };
+      const leans = /^(hangs|trades|greets|floats old)$/.test(s.pose) && !p.act.startsWith('upside') ? [0.12, 0.55, -0.3, 0.8, 0.3, -0.5, 0.65][(i * 3) % 7] : 0;
+      if (leans) {
+        const c = p.at[1] + h * 0.55;
+        p.tilt = leans;
+        p.at = [p.at[0] - Math.sin(p.yaw) * Math.sin(leans) * h * 0.55, c - Math.cos(leans) * h * 0.55, p.at[2] - Math.cos(p.yaw) * Math.sin(leans) * h * 0.55];
+      }
+      p.day = { at: [...p.at], yaw: p.yaw, act: p.act, tilt: p.tilt };
       p.out = !seat && s.pose !== 'sleeps' && !deep.solid.within(s.at) && (i % 7 || s.size < 0.7) && s.pose !== 'teaches' && s.pose !== 'fills';
       if (s.pose === 'swings') p.out = true;
       return p;
@@ -74,8 +80,9 @@ export class Lives {
       if (!best) continue;
       best.whose = p;
       const f = [Math.sin(best.yaw), Math.cos(best.yaw)], h = p.b.height;
-      p.bed = { at: [best.stem[0] + f[0] * 0.17, best.stem[1] - h * 0.56, best.stem[2] + f[1] * 0.17], yaw: best.yaw, act: 'sleeping, tied to a kelp' };
-      best.bow = [best.stem[0] + f[0] * 0.46, best.stem[1] - 0.06, best.stem[2] + f[1] * 0.46, 0.3, 0, 1, 0, best.yaw, ...best.colour, 0.6, 20 + 40 * 256, 40];
+      const tilt = -1.05 - 0.2 * wave(p.off * 5), high = h * 0.58, c = [best.stem[0] + f[0] * 0.24, best.stem[1], best.stem[2] + f[1] * 0.24], yaw = best.yaw + Math.PI, out = Math.sin(tilt) * high;
+      p.bed = { at: [c[0] - Math.sin(yaw) * out, c[1] - Math.cos(tilt) * high, c[2] - Math.cos(yaw) * out], yaw, tilt, act: 'sleeping, tied to a kelp' };
+      best.bow = [best.stem[0] - f[0] * 0.08, best.stem[1], best.stem[2] - f[1] * 0.08, 0.34, 0, 1, 0, best.yaw + Math.PI, ...best.colour, 0.6, 20 + 40 * 256, 40];
     }
     return beds.filter((b) => b.whose);
   }
@@ -93,6 +100,7 @@ export class Lives {
     if (seen && !held) return;
     p.asleep = night;
     const place = night ? p.bed : p.day;
+    p.tilt = place.tilt ?? 0;
     p.at = [...place.at];
     p.yaw = p.usual = place.yaw;
     p.act = p.rests = place.act;
@@ -156,7 +164,7 @@ export class Lives {
     }
     for (const b of this.bells) for (let i = 0; i < 46; i++) {
       const s = (time / 9 + u(i, b.wide)) % 1, a = (u(i, 5) - 0.5) * 1.5, off = b.wide + 0.32 + 3.2 * Math.min(1, s * 2.4), rises = s < 0.3 ? s * 1.4 : 0.42 + (s - 0.3) * 12;
-      put(b.at[0] + Math.sin(a) * off + 0.08 * wave(time * 2.6 + i), b.at[1] - 0.04 + rises, b.at[2] + Math.cos(a) * off + 0.08 * wave(time * 2.1 + i * 3), (0.014 + 0.05 * u(i, 3) ** 3) * (1 + 0.6 * s));
+      put(b.at[0] + Math.sin(a) * off + 0.08 * wave(time * 2.6 + i), b.at[1] - 0.04 + rises, b.at[2] + Math.cos(a) * off + 0.08 * wave(time * 2.1 + i * 3), (0.02 + 0.08 * u(i, 3) ** 3) * (1 + 0.6 * s));
     }
     return n;
   }
@@ -191,7 +199,7 @@ export class Lives {
 
   meets(eye, dt) {
     let p = null;
-    for (const s of this.souls) if (s.far < 2.4 && !s.asleep && !s.b.ours && !s.act.startsWith('sleeping') && (!p || s.far < p.far)) p = s;
+    for (const s of this.souls) if (s.far < (s.pose === 'awaits' ? 5 : 2.4) && !s.asleep && !s.b.ours && !s.act.startsWith('sleeping') && (!p || s.far < p.far)) p = s;
     if (p !== this.met) {
       if (this.met) {
         this.met.does(this.met.rests);
@@ -202,7 +210,7 @@ export class Lives {
       if (p && p.feltBefore !== 'angry') p.mood.feels('glad');
       return p;
     }
-    if (p && !p.tilt) p.yaw += (((Math.atan2(eye[0] - p.at[0], eye[2] - p.at[2]) - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-dt * 1.6)) * (p.act.startsWith('sitting') ? 0 : 1);
+    if (p && Math.abs(p.tilt) < 1) p.yaw += (((Math.atan2(eye[0] - p.at[0], eye[2] - p.at[2]) - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-dt * 1.6)) * (p.act.startsWith('sitting') ? 0 : 1);
     return null;
   }
 

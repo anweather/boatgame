@@ -27,14 +27,37 @@ Why each way is there: the Fall takes people home from the top and the market; t
 12. The people of brief 317 moved in: they turn to one, greet, and say their lines; some live upside down.
 13. The people lit a little better, and the whole set again.
 
-![Rounds 1 and 13](rounds-1-and-13.jpg)
+
+## The second time (brief 329): five rounds more
+
+1. The bell, the day, the skull, the green and the chapels stood. The skull looked like a bird with one burning eye; far corals were thorns; far houses had holes; cords swelled into cones; the water one looks
+   through from inside a bell hid the sea behind it.
+2. The skull turned to face the market, its jawbones a loop with lamps in it. The grotto's walls took the light its floor throws back. Sleepers were given bows.
+3. Two strangers. Both knew the place and would have gone in. The bell of air was a flying saucer, the people hovered like dolls, sleepers looked hanged, a lantern stuck in its post, a net did not meet.
+4. A lip of bone and shells round the bell of air; water with a face inside it; people lean and tip as they float; sleepers lie on the water like moored boats; painted nets meet.
+5. A third stranger: the houses are still heads, the first sight is still no town. Then strings of lamps and pennants from house to house. A fourth, on the last pictures: "an underwater village ... The lamp
+   strings told me people live here", after a few seconds in which the pale house was a hippo.
+
+What changed most: the strings of lamps, and the light on the grotto's walls.
+
+![The first round, left, and the second](first-and-second.jpg)
+
+## Added to the plan
+
+- **Arriving:** the bell stops at 11 m over the ship's bow, 10 m out from the edge (`tools/deep-page/page/ride.js`).
+- **The children's green** lies on the sand between the grotto's two holes: five hoops, four swings, toys on strings. The game is up through one hole, through the hoops and down the other.
+- **Five chapels** in the grotto's walls, a lamp in each: the lesson, an old one's quiet place, the air store, a pair at their baskets, a pantry.
+- **A house just planted,** in the deep street at x -1: ribs, and the first foot of coral.
+- **The Fall's kelp** goes over the edge now and down the wall, so that the road can be followed with the eye.
 
 ## Weak
 
-- Nobody has seen the page move: greeting, lines and hums run without a fault in the browser, but no person has met them. Bodies are not solid to one another, nor to the swimmer.
-- Brief 317's own weak points come with its people (knees through a long wrap when one sits).
-- The first look from above is hazy; the ship reads as a ship only from beside her.
-- The grotto's walls are plain and dark; the net has a slight seam still; round door rims are a little jagged near by.
-- No children's green was laid out, and nothing marks the way back up for a guest who is short of breath but the bells.
-- The upper bell seen from outside is a pale ring under the overhang that nobody understood.
-- How fast it is on a real laptop or phone is not known: it was only run here with no graphics card.
+- **The houses look like animals' heads** with an eye, a snout and teeth. Three of four strangers said so, and it is what misleads the first look. It is their shape: a round door above, a window in front, ribs beside.
+  To mend it the nest itself must be drawn anew, and that touches what was to be left as it is.
+- Sleepers do not look asleep unless one is told; from far they are clothes on a line.
+- The quarrel is two people face to face; no face is angry enough.
+- Fans and corals in the grotto look stuck on; close by, coral is stepped like bricks where the light is low.
+- The grotto's floor is dark, and its people are small in it.
+- Nobody has seen the page move, and nobody has heard it. People go to bed only while one looks away, so whoever stares sees nobody tie a bow.
+- How fast it is on a real laptop or phone is not known; see [kinds.md](kinds.md).
+- Bodies are not solid to one another, nor to the swimmer.

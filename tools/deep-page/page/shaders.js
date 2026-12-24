@@ -20,6 +20,7 @@ vec2 above(vec3 p) { return p.xz - uSun.xz / uSun.y * p.y; }
 float nets(vec3 p) {
   vec2 q = above(p);
   float deep = -p.y, soft = clamp(deep / 9.0, 0.0, 3.2);
+  if (deep > 48.0) return 1.0;
   float a = textureLod(uNets, q / 7.3 + vec2(0.021, 0.013) * uTime, soft).r, b = textureLod(uNets, q.yx / 9.1 - vec2(0.017, 0.019) * uTime, soft).r;
   float n = min(a, b) * 3.4;
   return mix(1.0, n, 0.9 * exp(-deep / 16.0));
@@ -40,7 +41,17 @@ const Lit = `
 uniform sampler2D uGrain;
 uniform float uLamps, uDay;
 float grain(vec3 p, vec3 w) { return textureLod(uGrain, p.zy, 0.0).r * w.x + textureLod(uGrain, p.xz, 0.0).r * w.y + textureLod(uGrain, p.xy, 0.0).r * w.z; }
-float at4(sampler2D t, vec3 p, vec3 w, int c) { return texture(t, p.zy)[c] * w.x + texture(t, p.xz)[c] * w.y + texture(t, p.xy)[c] * w.z; }
+float at4(sampler2D t, vec3 p, vec3 w, int c) {
+  float l = log2(max(length(dFdx(p)) + length(dFdy(p)), 1e-6) * 128.0), sum = 0.0;
+  if (l < 0.0) {
+    vec3 q = p * 256.0 + 0.5, i = floor(q), f = q - i;
+    p = mix(p, (i + f * f * f * (f * (f * 6.0 - 15.0) + 10.0) - 0.5) / 256.0, min(1.0, -l));
+  }
+  if (w.x > 0.04) sum += textureLod(t, p.zy, l)[c] * w.x;
+  if (w.y > 0.04) sum += textureLod(t, p.xz, l)[c] * w.y;
+  if (w.z > 0.04) sum += textureLod(t, p.xy, l)[c] * w.z;
+  return sum;
+}
 vec3 bumped(vec3 n, vec3 p, float h, float k) {
   vec3 dx = dFdx(p), dy = dFdy(p);
   float hx = dFdx(h), hy = dFdy(h);
@@ -54,7 +65,7 @@ vec3 lit(vec3 albedo, vec3 n, vec3 p, float sky, vec3 lamps, float gives, float 
   float depth = -p.y;
   vec3 L = left(depth);
   float ndl = dot(n, uSun), face = max(ndl, 0.0) + gives * max(-ndl, 0.0);
-  float sun = open * face > 0.001 ? open * shaded(p + n * 0.22) * mix(1.0, 0.6 + 1.5 * shafts(p), smoothstep(12.0, 26.0, depth)) : 0.0;
+  float sun = open * face > 0.001 ? open * shaded(p + n * 0.34) * mix(1.0, 0.6 + 1.5 * shafts(p), smoothstep(12.0, 26.0, depth)) : 0.0;
   vec3 direct = uSunLight * L * exp(-depth / 60.0) * sun * face * nets(p);
   vec3 around = 1.7 * uSkyLight * L * (0.08 + 1.4 * pow(sky, 0.72)) * (0.76 + 0.24 * mix(n.y, 1.0, gives));
   vec3 lamp = lamps * lamps * 4.0 * (uOwn > 0.5 ? 1.0 : uLamps * fed(p));
@@ -72,7 +83,7 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
   shine = 0.02; gives = 0.0; glow = 0.0;
   float near = 1.0 - smoothstep(10.0, 34.0, far);
   if (stuff == 0) {
-    float a = at4(uGrain, p * 0.21, w, 0), b = at4(uGrain, p * 0.9, w, 0), c = at4(uGrain, p * 1.7, w, 1);
+    float a = at4(uGrain, p * 0.21, w, 0), b = near > 0.0 ? at4(uGrain, p * 0.9, w, 0) : 0.5, c = near > 0.0 ? at4(uGrain, p * 1.7, w, 1) : 0.5;
     n = bumped(n, p, a * 0.34 + b * 0.085 * near + c * 0.018 * near, 1.0);
     albedo *= 0.78 + 0.6 * a + 0.4 * (b - 0.5);
     float crust = smoothstep(0.52, 0.66, at4(uGrain, p * 0.47 + 0.3, w, 0));
@@ -84,8 +95,8 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
     albedo *= 0.9 + 0.13 * r * near + 0.12 * (g - 0.5);
     shine = 0.02;
   } else if (stuff == 2) {
-    float a = at4(uGrain, p * 1.05, w, 1), b = at4(uGrain, p * 0.33, w, 0), c = at4(uGrain, p * 3.1, w, 1);
-    n = bumped(n, p, a * 0.032 * near + b * 0.16 + c * 0.006 * near, 1.0);
+    float a = near > 0.0 ? at4(uGrain, p * 1.05, w, 1) : 0.5, b = at4(uGrain, p * 0.33, w, 0), c = near > 0.6 ? at4(uGrain, p * 3.1, w, 1) * (near - 0.6) * 2.5 : 0.0;
+    n = bumped(n, p, a * 0.032 * (1.0 - smoothstep(3.0, 11.0, far)) + b * 0.16 + c * 0.006 * near, 1.0);
     albedo *= mix(1.0, 0.74 + 0.5 * a, near) * (0.85 + 0.5 * b);
     shine = 0.05;
   } else if (stuff == 3) {
@@ -106,7 +117,8 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
     if (vColour.a < 0.5 * at4(uGrain, p * 1.9, w, 0) - 0.14) discard;
     albedo *= 0.55 + 0.9 * a; gives = 0.7; shine = 0.1;
   } else if (stuff == 7) {
-    vec2 q = w.y > 0.6 ? p.xz : vec2(w.x > w.z ? p.z : p.x, p.y);
+    vec2 q = vColour.rg * 6.0;
+    albedo = vec3(0.485, 0.374, 0.164);
     vec2 k = abs(fract(vec2(q.x + q.y, q.x - q.y) * 3.2) - 0.5);
     float line = min(k.x, k.y), wide = mix(0.05, 0.14, smoothstep(6.0, 26.0, far));
     if (line > wide && far < 44.0) discard;
@@ -257,7 +269,7 @@ ${surface.replace('return surface * exp(-way.lost * away) + UnderAlong(dir, away
 export const face = {
   vert: `layout(location=0) in vec2 aAt; uniform mat4 uSees; uniform vec4 uDisc; out vec3 vAt; out vec2 vOn; void main() { vOn = aAt; vAt = vec3(uDisc.x + aAt.x * uDisc.w, uDisc.y, uDisc.z + aAt.y * uDisc.w); gl_Position = uSees * vec4(vAt, 1.0); }`,
   frag: `${water}
-in vec3 vAt; in vec2 vOn; uniform int uBell; uniform float uDay, uStirred;
+in vec3 vAt; in vec2 vOn; uniform int uBell; uniform float uDay, uStirred, uGlows;
 ${own}
 out vec4 o;
 float h(vec2 q) { return textureLod(uNets, q, 2.0).r; }
@@ -283,7 +295,7 @@ void main() {
     vec3 r = reflect(v, n);
     vec3 c = uLamp * (0.02 + 0.05 * max(r.y, 0.0) + 2.0 * pow(max(r.y, 0.0), 60.0)) + vec3(0.001, 0.004, 0.005);
     float froth = uStirred > 0.02 ? smoothstep(0.5 - uStirred * 1.3, 1.05 - uStirred * 1.2, textureLod(uNets, q * 0.31 + s * 0.6, 4.6).r * 1.5 + textureLod(uNets, q.yx * 1.3 - s, 3.0).r * 0.5 + 0.45 * rim * rim) : 0.0;
-    o = vec4(mix(c, day * 0.75 + uLamp * 0.12, froth), clamp(f + 0.05 + froth * 0.8 + 0.5 * smoothstep(0.955, 0.985, rim), 0.0, 1.0));
+    o = vec4(mix(c, day * 0.4 + uLamp * 0.08, froth) + day * (0.1 + 0.3 * h(q * 0.35 + s)) * uGlows, clamp(f + 0.05 + 0.32 * uGlows + froth * 0.8 * smoothstep(0.93, 0.6, rim), 0.0, 1.0));
     return;
   }
   float facing = max(dot(v, n), 0.0), open = smoothstep(WindowFaces - 0.03, WindowFaces + 0.05, facing), wave = textureLod(uNets, q * 0.16 + s * 2.4 + uTime * 0.008, 3.6).r;
@@ -330,7 +342,7 @@ void main() {
     if (p.z > uAirLo.z + uAirSize.z || p.x < uAirLo.x || p.x > uAirLo.x + uAirSize.x) a = vec4(0.0, 0.0, 0.0, 1.0);
     float depth = -p.y, open = a.a;
     vec3 L = left(depth);
-    vec3 e = uSkyLight * L * (0.03 + 0.97 * open * open) * SkyEnters * SkySent * spread + uSunLight * L * (0.5 * spread * open * open + (0.5 + glow) * shaded(p) * mix(1.0, shafts(p), 0.85));
+    vec3 e = uSkyLight * L * (0.03 + 0.97 * open * open) * SkyEnters * SkySent * spread + uSunLight * L * (0.5 * spread * open * open + (0.5 + glow) * mix(4.5, 1.0, smoothstep(0.1, 0.6, open)) * shaded(p) * mix(1.0, shafts(p), 0.85));
     sum += (e * b * uVeiled + a.rgb * a.rgb * 6.0 * uLamps * fed(p) * lampB) * through(mid) * step_;
   }
   o = vec4(sum, far);
@@ -371,7 +383,7 @@ void main() {
 };
 
 export const halo = {
-  vert: `layout(location=0) in vec2 aAt; layout(location=1) in vec3 iAt; layout(location=2) in vec3 iLight; uniform mat4 uSees; uniform vec3 uRight, uUp, uEye; out vec2 vOn; out vec3 vLight, vAt; void main() { vOn = aAt; vLight = iLight; vec3 to = normalize(uEye - iAt); vAt = iAt; gl_Position = uSees * vec4(iAt + to * 0.25 + (uRight * aAt.x + uUp * aAt.y) * (1.2 + distance(uEye, iAt) * 0.05), 1.0); }`,
+  vert: `layout(location=0) in vec2 aAt; layout(location=1) in vec3 iAt; layout(location=2) in vec3 iLight; uniform mat4 uSees; uniform vec3 uRight, uUp, uEye; out vec2 vOn; out vec3 vLight, vAt; void main() { vOn = aAt; vLight = iLight; vec3 to = normalize(uEye - iAt); vAt = iAt; gl_Position = uSees * vec4(iAt + to * 0.25 + (uRight * aAt.x + uUp * aAt.y) * (1.2 + distance(uEye, iAt) * 0.07), 1.0); }`,
   frag: `${water} in vec2 vOn; in vec3 vLight, vAt; uniform vec3 uEye; uniform float uLamps; out vec4 o; void main() { float r = length(vOn); if (r > 1.0) discard; float g = (1.0 - r) * (1.0 - r) * 0.1 / (0.03 + r * r * 2.0); o = vec4(vLight * g * 0.55 * uLamps * fed(vAt), 0.0); }`,
 };
 

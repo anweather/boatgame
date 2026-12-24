@@ -31,6 +31,7 @@ public sealed class DeepTown
         Green();
         Chapels();
         Planted();
+        Garlands();
         foreach (var h in homes) h.Settled();
         Yards();
     }
@@ -117,7 +118,7 @@ public sealed class DeepTown
         for (int i = 0; i < 3; i++) h.rods.Add(Rib(new Vector3((2.1f + 0.35f * i) * k, -1.4f - 0.1f * i, -0.6f + 0.9f * i) * s, new Vector3((4.2f + 0.2f * i) * k, 0.2f, 0.1f + 1.1f * i) * s, new Vector3((2.0f + 0.3f * i) * k, 1.75f, -0.2f + 0.7f * i) * s, 0.09f, 0.05f));
         Curtain(h, new Vector3(1.55f * k, 1.5f, 2.35f) * s, new Vector3(3.1f * k, 1.25f, 0.2f) * s, 1.3f * s, 10);
         Lit(h, new Vector3(0.1f * k, 0.95f, -0.3f) * s, true, 1f);
-        Lit(h, new Vector3(1.75f * k, 1.95f, 2.75f) * s, h.seed % 2 == 0, 0.75f);
+        Lit(h, new Vector3(1.75f * k, 1.95f, 2.75f) * s, h.seed % 2 == 0, 1.35f);
         Sling(h, new Vector3(-2.9f * k, 1.3f, 0.45f) * s, new Vector3(-1.7f * k, 1.35f, -1.35f) * s, h.second);
         if (h.U(9) > 0.4f) Sling(h, new Vector3(-3.1f * k, 2.1f, -0.2f) * s, new Vector3(-2.2f * k, 2.1f, -1.4f) * s, h.colour);
         Furnished(h, kindSide, s);
@@ -163,6 +164,8 @@ public sealed class DeepTown
     {
         Nest("the weaver of sea silk", 32.5f, -19.6f, 2.1f, -1, false, 1f);
         Nest("two sisters who do not speak", 36.2f, -13.9f, 3.6f, 1, true, 0.82f);
+        homes[^1].colour = Cream;
+        homes[^1].second = Rose;
         Nest("whoever keeps the upper bell", 51.5f, -17.6f, 2.2f, -1, false, 1.05f);
         Nest("a herder and four children", 56.2f, -24.4f, 3f, -1, true, 1.05f);
         Nest("the shell sorter", -47f, -16.6f, 1.8f, 1, false, 0.95f);
@@ -444,7 +447,7 @@ public sealed class DeepTown
             bool left = i / 5 % 2 == 0;
             var p = fall[i] + new Vector3(left ? -3f : 2.9f, 0.4f, left ? -0.6f : 0.4f);
             var root = DeepRock.OnWall(p.x, p.y - 0.8f, 0.4f);
-            if (p.y > -9f) root = new Vector3(p.x, DeepRock.Lane - 0.4f, p.z);
+            if (p.y > -9f) root = new Vector3(p.x + (left ? -1.1f : 1.1f), DeepRock.Lane - 0.4f, p.z - 0.5f);
             rods.Add(new DeepHome.Rod_ { at = Bow(root, (root + p) * 0.5f + Vector3.up * 1.3f, p + Vector3.up * 0.35f, 12), thick = 0.24f, tip = 0.1f, stuff = DeepStuff.Bone, colour = Pale });
             lamps.Add(new DeepHome.Lamp { at = p, ember = i / 5 % 3 == 0, strong = 1f });
             var way = (fall[i + 3] - fall[i]).normalized;
@@ -612,8 +615,26 @@ public sealed class DeepTown
         for (int i = 0; i < 16; i++) goods.Add(new DeepHome.Good { at = InChapel(2, -2.9f + 0.75f * (i % 8), 0.45f + 0.62f * (i / 8), -2.5f - 0.35f * (i / 8)), shape = "bladder", size = 0.34f, colour = Pale, turn = i * 60f });
         for (int i = 0; i < 9; i++) goods.Add(new DeepHome.Good { at = InChapel(4, -2f + 0.5f * i, 0.45f, -1.9f + 0.5f * (i & 1)), shape = i % 2 == 0 ? "jar" : "shell", size = 0.32f, colour = Living[i % 6], turn = i * 60f });
         for (int i = 0; i < 7; i++) goods.Add(new DeepHome.Good { at = InChapel(3, -1.8f + 0.6f * i, 0.42f, -2.2f), shape = "basket", size = 0.4f, colour = Tan, turn = i * 40f });
-        rods.Add(Rib(InChapel(0, 0.5f, 0.1f, -0.9f), InChapel(0, 0.2f, 1.2f, -1.1f), InChapel(0, 0.05f, 1.75f, -0.9f), 0.09f, 0.05f));
-        goods.Add(new DeepHome.Good { at = InChapel(0, 0.02f, 1.72f, -0.88f), shape = "star", size = 0.36f, colour = new Color(0.95f, 0.1f, 0.06f) });
+        rods.Add(Rib(InChapel(0, 0.02f, 0.1f, -0.88f), InChapel(0, 0.02f, 0.8f, -0.88f), InChapel(0, 0.02f, 1.35f, -0.88f), 0.12f, 0.16f));
+        goods.Add(new DeepHome.Good { at = InChapel(0, 0.02f, 1.38f, -0.88f), shape = "anemone", size = 0.5f, colour = new Color(0.95f, 0.1f, 0.06f) });
+    }
+
+    void Garlands()
+    {
+        foreach (var (a, b) in new[]
+        {
+            (DeepRock.OnWall(34.5f, -10.6f, 5.6f), DeepRock.OnWall(50.5f, -14.2f, 5.8f)), (DeepRock.OnWall(37f, -15.6f, 6.6f), DeepRock.OnWall(54.5f, -21f, 7f)), (DeepRock.OnWall(32f, -22.4f, 7.4f), DeepRock.OnWall(49.5f, -19.6f, 6.4f)),
+        })
+        {
+            var line = Bow(a, (a + b) * 0.5f + Vector3.down * 2.6f, b, 33);
+            rods.Add(new DeepHome.Rod_ { at = line, thick = 0.035f, tip = 0.035f, stuff = DeepStuff.Cord, colour = Tan });
+            for (int i = 1; i + 1 < line.Length; i++)
+            {
+                if (i % 5 == 0) lamps.Add(new DeepHome.Lamp { at = line[i] + Vector3.down * 0.35f, ember = i % 10 == 0, strong = 0.8f });
+                else cloths.Add(new DeepHome.Cloth { a = Vector3.Lerp(line[i], line[i + 1], 0.1f), b = Vector3.Lerp(line[i], line[i + 1], 0.85f), fall = new Vector3(0f, 0.95f, 0.15f), stuff = DeepStuff.Silk, colour = i % 3 == 0 ? Cream : i % 3 == 1 ? Rose : Gold, gives = 0.9f });
+            }
+            foreach (var end in new[] { a, b }) rods.Add(Rib(new Vector3(end.x, end.y - 1.4f, DeepRock.Edge(end.x) - 1.5f), new Vector3(end.x, end.y + 1.6f, end.z - 2f), end, 0.16f, 0.07f));
+        }
     }
 
     void Planted()
@@ -640,13 +661,21 @@ public sealed class DeepTown
         {
             var c = DeepRock.BellAt(upper);
             float r = DeepRock.BellWide(upper) - 0.55f;
-            const int n = 14;
+            const int n = 36;
+            var lip = new Vector3[49];
+            for (int i = 0; i < lip.Length; i++) lip[i] = c + new Vector3(Mathf.Cos(i * Mathf.PI / 24f), 0f, Mathf.Sin(i * Mathf.PI / 24f)) * (DeepRock.BellWide(upper) + 0.12f) + Vector3.down * 0.16f;
+            rods.Add(new DeepHome.Rod_ { at = lip, thick = 0.3f, tip = 0.3f, stuff = DeepStuff.Bone, colour = Pale });
+            for (int i = 0; i < 40; i++)
+            {
+                float a = i * 0.157f, w = Seeded.Unit(31890, i);
+                goods.Add(new DeepHome.Good { at = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (DeepRock.BellWide(upper) + 0.36f) + Vector3.down * (0.1f + 0.2f * w), shape = i % 3 == 0 ? "shell" : i % 3 == 1 ? "lettuce0" : "brain0", size = 0.16f + 0.16f * w, colour = Living[i % 6], turn = i * 80f });
+            }
             for (int i = 0; i < n; i++)
             {
                 float a = i * 2f * Mathf.PI / n, b = (i + 1) * 2f * Mathf.PI / n;
                 Vector3 pa = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), pb = c + new Vector3(Mathf.Cos(b) * r, 0f, Mathf.Sin(b) * r);
                 rods.Add(new DeepHome.Rod_ { at = new[] { pa + Vector3.up * 0.12f, pb + Vector3.up * 0.12f }, thick = 0.2f, tip = 0.2f, stuff = DeepStuff.Oak, colour = new Color(0.45f, 0.36f, 0.26f) });
-                if (i % 2 == 0) rods.Add(Rib(pa + (pa - c) * 0.16f + Vector3.down * 0.6f, pa + Vector3.up * 1.1f + (pa - c) * 0.3f, c + (pa - c) * 0.3f + Vector3.up * 2.75f, 0.1f, 0.06f));
+                if (i % 5 == 0) rods.Add(Rib(pa + (pa - c) * 0.13f + Vector3.up * 0.1f, pa + Vector3.up * 1.1f + (pa - c) * 0.3f, c + (pa - c) * 0.3f + Vector3.up * 2.75f, 0.1f, 0.06f));
             }
             lamps.Add(new DeepHome.Lamp { at = c + new Vector3(0.2f, 1.9f, 0f), ember = true, strong = 1.5f });
             rods.Add(Cord(c + new Vector3(0.2f, 2.06f, 0f), c + new Vector3(0.2f, 2.9f, 0f)));

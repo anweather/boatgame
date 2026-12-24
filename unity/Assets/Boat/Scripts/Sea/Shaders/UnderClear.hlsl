@@ -1,4 +1,6 @@
-// The water under the surface clear and lit (-under-clear, UnderwaterClear.cs, _UnderClear.x its strength, 0 off): one sum for all that is seen through water, the light the water sends back along the way to a thing and what is left of the thing itself, red gone first; deep blue over the open sea and turquoise over near sand; the glow toward the sun and the shafts the small waves cut in it; the light's net on the bottom; and, at the line (_SeaUnder 2), whether a place on the screen is seen through the water or the air.
+// The water under the surface clear and lit (-under-clear, UnderwaterClear.cs, _UnderClear.x its strength, 0 off): one sum for all that is seen through water, the light the water sends
+// back along the way to a thing and what is left of the thing itself, red gone first; deep blue over the open sea and turquoise over near sand; the glow toward the sun and the shafts the
+// small waves cut in it; the light's net on the bottom; and, at the line (_SeaUnder 2), whether a place on the screen is seen through the water or the air.
 // Included after the file that uses it has named _SeaUnder, _SeaLevel, _SeaSmall0, _SeaSmall1 and sampler_SeaSmall0.
 #ifndef BOAT_UNDER_CLEAR
 #define BOAT_UNDER_CLEAR

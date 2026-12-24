@@ -24,7 +24,7 @@ export class Ride {
   goes(dt) {
     this.t += dt;
     const t = this.t, y = this.low(t), swing = 0.1 * Math.exp(-t / 30) + 0.025, at = [this.foot[0] + swing * Math.sin(t * 0.83), y + 0.02 * Math.sin(t * 1.1), this.foot[1] + swing * Math.cos(t * 0.71)], water = at[1] + 0.06 + 0.3 * (-y / (10 - y));
-    this.solid.diving = { at, ship: [this.foot[0] - 1, 0.1, this.foot[1] + 5.2], skin: { at: [at[0], water, at[2]], wide: 1.29 - 0.17 * (water - at[1]), sits: 0.82, diving: true, stirred: 0.34 * Math.exp(-t / 3.2) } };
+    this.solid.diving = { at, ship: [this.foot[0] - 1, 0.1, this.foot[1] + 3.5], skin: { at: [at[0], water, at[2]], wide: 1.29 - 0.17 * (water - at[1]), sits: 0.82, diving: true, stirred: 0.34 * Math.exp(-t / 3.2) } };
     return this.solid.diving;
   }
 

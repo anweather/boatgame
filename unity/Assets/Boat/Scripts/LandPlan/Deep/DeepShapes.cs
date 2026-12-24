@@ -173,7 +173,7 @@ public static class DeepShapes
             var foot = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (i == 0 ? 0f : 0.2f);
             var way = (Vector3.up + foot * 0.8f).normalized;
             s.Tube(Curve(foot, way, high, Vector3.zero, fine ? 6 : 3), t => r * (0.8f + 0.35f * t + 0.05f * Mathf.Sin(t * 30f)), sides, 1f, 0.2f, Still, false);
-            s.Tube(Curve(foot + way * high, -way, high * 0.4f, Vector3.zero, 2), t => r * (0.97f - 0.25f * t), sides, 0.3f, 0f, Still, false);
+            s.Tube(Curve(foot + way * high, -way, high * 0.4f, Vector3.zero, 2), t => r * (0.86f - 0.25f * t), sides, 0.3f, 0f, Still, false);
         }
         return s;
     }

@@ -190,6 +190,12 @@ public sealed class DeepHome
         }
         c = n + 0.35f * m > 0.18f ? Color.Lerp(colour, second, Eased(0.18f, 0.4f, n + 0.35f * m)) : colour;
         if (n < -0.5f) c = Color.Lerp(c, new Color(0.46f, 0.46f, 0.42f), Eased(-0.5f, -0.72f, n) * 0.8f);
+        foreach (var h in holes)
+        {
+            if (!h.rim || h.wide < 0.5f) continue;
+            float far = (p - h.at).magnitude - h.wide + 0.05f * m;
+            if (far is > 0.45f and < 1.35f && Mathf.Repeat(far * 3.4f, 1f) < 0.42f) c = Color.Lerp(c, Color.Lerp(second, new Color(0.95f, 0.92f, 0.84f), 0.55f), 0.8f);
+        }
         c *= 0.92f + 0.16f * m;
         foreach (var h in holes)
             if (h.rim) c = Color.Lerp(new Color(0.9f, 0.86f, 0.74f), c, Eased(0.02f, 0.3f, Ring(p, h.at, h.way, h.wide + 0.1f, 0.16f)));

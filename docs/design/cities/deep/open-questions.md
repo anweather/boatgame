@@ -1,24 +1,24 @@
 # The city under the sea: open questions
 
-Nothing here is decided; none of it is in the game.
+Five, for the user. Nothing here is decided; none of it is in the game. Those about its people: [open-questions-people.md](open-questions-people.md).
 
-## How do we get there?
+## Do we come down in a bell?
 
-Recommended: by a diving bell let down from the ship by friends at the capstan (brief 319), then one breath from bell of air to bell of air. Two of you go and two of you
-hold the rope, so nobody only watches.
+Recommended: yes, as on the page, let down by friends at the capstan (brief 319), then from bell of air to bell of air. Two go and two hold the rope, so nobody only watches.
 
-## How long can we stay?
+## Does one's breath run out down here?
 
-Recommended: as long as one likes, from bell to bell, with one breath between. The town is laid so that a bell or a way up is within one breath of every place most visitors want to see; the deep street is for whoever has learnt the currents.
+Recommended: yes, one breath between two bells, and never on the first visit. On the page it has no end. The two bells and the diving bell are the only air there is so far; the grotto would need one too.
 
-## Is a current a rule of the game or only of this city?
+## How clear is the water?
 
-Recommended: of the game, later. Kelp that leans is a sign anybody can learn, and a current that carries a swimmer round a headland is worth having everywhere.
+Recommended: as on the page, two and a half times as clear along a look as the game's, over this reef only. By the game's own number the town is never seen whole; as clear as glass, it would be a model on a table.
 
-## Do they mind fire?
+## May the houses look like heads?
 
-Recommended: they have only heard of it. Bringing a burning lamp down in the bell, and showing it to them in a bell of air, is the best present one can bring.
+Recommended: no. Three of four strangers saw a snout, an eye and teeth before a house, and were a little afraid. Move the round door into the middle of the front and the ribs over it as a porch. It changes the first round's round
+doors, which were to be left as they are, so it was not done.
 
-## May one take something red home?
+## Is a current that carries one a rule of the game, or only of this city?
 
-Recommended: an ember lamp may be given, never bought. Out of the water it goes out; in a jar of sea water it lives.
+Recommended: of the game, later. Kelp that leans is a sign anybody can learn, and a current round a headland is worth having everywhere.
