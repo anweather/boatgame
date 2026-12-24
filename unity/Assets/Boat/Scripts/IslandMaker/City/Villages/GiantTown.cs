@@ -191,17 +191,7 @@ public sealed class GiantTown
 
     public (float share, float dark) Lit(Func<GiantStreet, bool> of, float reach) => TownLit.Of(plan.ways.Where(of).Select(w => w.line), lights, reach);
 
-    public float WidestLampGap(Vector2[] line, float beside)
-    {
-        float last = 0f, worst = 0f, length = CapLanding.LengthOf(line);
-        for (float s = 0f; s <= length; s += 0.5f)
-        {
-            var p = CapLanding.At(line, s, out _);
-            if (posts.Any(l => Vector2.Distance(l, p) < beside)) last = s;
-            worst = Mathf.Max(worst, s - last);
-        }
-        return worst;
-    }
+    public float WidestLampGap(Vector2[] line, float beside) => TownLit.WidestLampGap(posts, line, beside);
 
     public List<(Vector2 at, bool seen)> BrowSeen()
     {

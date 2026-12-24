@@ -26,10 +26,11 @@ public sealed class FieldGround : ITestGround
         new Color(0.3f, 0.22f, 0.15f), new Color(0.18f, 0.14f, 0.1f), new Color(0.44f, 0.41f, 0.35f), new Color(0.2f, 0.19f, 0.15f),
         new Color(0.4f, 0.39f, 0.37f), new Color(0.88f, 0.9f, 0.93f), new Color(0.62f, 0.56f, 0.38f));
 
-    static readonly Vector2[] laneLine = ForestGround.Curve(Lane, 12);
-    static readonly Vector2[] brookLine = ForestGround.Curve(Brook, 12);
+    static readonly Vector2[] laneLine = GroundLines.Curve(Lane, 12);
+    static readonly Vector2[] brookLine = GroundLines.Curve(Brook, 12);
     static readonly int side = Mathf.RoundToInt((To - From) / FieldStep) + 1;
-    static float[] laneField, brookField;
+    static readonly GroundField laneField = new(From, FieldStep, side, p => ForestGround.Nearest(laneLine, p, out _));
+    static readonly GroundField brookField = new(From, FieldStep, side, p => ForestGround.Nearest(brookLine, p, out _));
 
     string ITestGround.Key => Key;
     public float Size => TestGround.Size;
@@ -39,9 +40,9 @@ public sealed class FieldGround : ITestGround
     public float Folded(float v) => Mathf.PingPong(v, TestGround.Size);
     public float FoldBand => TestGround.Size;
 
-    public float FromLane(float x, float z) => Field(ref laneField, laneLine, x, z);
+    public float FromLane(float x, float z) => laneField.At(x, z);
 
-    public float FromBrook(float x, float z) => Field(ref brookField, brookLine, x, z);
+    public float FromBrook(float x, float z) => brookField.At(x, z);
 
     public float Height(float x, float z) => HeightIn(Folded(x), Folded(z));
 
@@ -56,7 +57,7 @@ public sealed class FieldGround : ITestGround
         else if (b < half + 1.8f) h = Mathf.Lerp(WaterLevel + 0.05f, valley, Ease((b - half) / 1.8f));
         var at = Cell(x, z, out _, out float edge, out var use, out float furrow);
         if (use == Use.Ridged && edge > MarginTo) h += 0.32f * Mathf.Sin(furrow * Mathf.PI * 2f / 7.5f) * Ease(Mathf.Clamp01((edge - MarginTo) / 4f));
-        if (Hedged(x, z, at, edge) && edge < HedgeHalf + 0.9f) h += 0.45f * Ease(1f - Mathf.Clamp01((edge - HedgeHalf * 0.3f) / (HedgeHalf + 0.6f)));
+        if (Hedged(x, z, edge) && edge < HedgeHalf + 0.9f) h += 0.45f * Ease(1f - Mathf.Clamp01((edge - HedgeHalf * 0.3f) / (HedgeHalf + 0.6f)));
         float l = FromLane(x, z);
         if (l < LaneHalf + 3.5f)
         {
@@ -121,7 +122,7 @@ public sealed class FieldGround : ITestGround
         return u < 0.2f ? Use.Plough : u < 0.36f ? Use.Corn : u < 0.48f ? Use.Stubble : u < 0.74f ? Use.Pasture : u < 0.87f ? Use.Meadow : Use.Ridged;
     }
 
-    public bool Hedged(float x, float z, Vector2Int cell, float edge)
+    public bool Hedged(float x, float z, float edge)
     {
         if (edge > HedgeHalf + 1.5f) return false;
         float gap = TestGround.Noise(x / 16f, z / 16f, 1119) + 0.6f * TestGround.Noise(x / 5f, z / 5f, 1120);
@@ -133,8 +134,8 @@ public sealed class FieldGround : ITestGround
         float bed = 1f - Ease(Mathf.Clamp01((height - (WaterLevel - 0.15f)) / 0.2f));
         float b = FromBrook(x, z), l = FromLane(x, z);
         float damp = Mathf.Clamp01(0.2f + 1.4f * hollow + (b < 18f ? 0.6f * (1f - b / 18f) : 0f));
-        var cell = Cell(x, z, out _, out float edge, out var use, out float furrow);
-        bool hedged = Hedged(x, z, cell, edge);
+        Cell(x, z, out _, out float edge, out var use, out float furrow);
+        bool hedged = Hedged(x, z, edge);
         float rest = 1f - bed;
         float patchy = TestGround.Patch(x, z, 14f, 1121) - 0.5f;
         if (b < BrookHalf + 2.2f) return new TestLook(bed, rest * 0.55f, 0f, rest * 0.1f, 0.9f);
@@ -191,26 +192,6 @@ public sealed class FieldGround : ITestGround
     }
 
     public TestGroundScatter Scatter() => FieldGroundScatter.Make(this);
-
-    float Field(ref float[] field, Vector2[] line, float x, float z)
-    {
-        field ??= Made(line);
-        float gx = Mathf.Clamp((x - From) / FieldStep, 0f, side - 1.001f), gz = Mathf.Clamp((z - From) / FieldStep, 0f, side - 1.001f);
-        int i = (int)gx, j = (int)gz;
-        float fx = gx - i, fz = gz - j;
-        int k = j * side + i;
-        return Mathf.Lerp(Mathf.Lerp(field[k], field[k + 1], fx), Mathf.Lerp(field[k + side], field[k + side + 1], fx), fz);
-    }
-
-    static float[] Made(Vector2[] line)
-    {
-        var f = new float[side * side];
-        LowWork.For(0, side, j =>
-        {
-            for (int i = 0; i < side; i++) f[j * side + i] = ForestGround.Nearest(line, new Vector2(From + i * FieldStep, From + j * FieldStep), out _);
-        });
-        return f;
-    }
 
     static float Ease(float t) => t * t * (3f - 2f * t);
 }

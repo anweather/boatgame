@@ -46,10 +46,10 @@ public class TundraVillageTests
     {
         var pads = TestGroundVillages.TundraPads;
         for (int i = 0; i < pads.Length; i++)
-            for (int j = i + 1; j < pads.Length; j++) Assert.IsFalse(TundraVillage.Overlap(pads[i].rect, pads[j].rect), $"{pads[i].name} and {pads[j].name} overlap");
+            for (int j = i + 1; j < pads.Length; j++) Assert.IsFalse(VillageShapes.Overlap(pads[i].rect, pads[j].rect), $"{pads[i].name} and {pads[j].name} overlap");
         var bs = TundraVillage.Buildings;
         for (int i = 0; i < bs.Length; i++)
-            for (int j = i + 1; j < bs.Length; j++) Assert.IsFalse(TundraVillage.Overlap(bs[i].footprint, bs[j].footprint, 1f), $"{bs[i].name} and {bs[j].name} stand closer than a metre");
+            for (int j = i + 1; j < bs.Length; j++) Assert.IsFalse(VillageShapes.Overlap(bs[i].footprint, bs[j].footprint, 1f), $"{bs[i].name} and {bs[j].name} stand closer than a metre");
     }
 
     [Test]
@@ -123,7 +123,7 @@ public class TundraVillageTests
             float near = float.MaxValue;
             foreach (var lane in TundraVillage.Lanes)
                 foreach (var p in lane.Along(1f))
-                    for (int i = 0; i < plot.boundary.Length; i++) near = Mathf.Min(near, plot.Holds(p) ? 0f : TundraVillage.ToSegment(p, plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length]));
+                    for (int i = 0; i < plot.boundary.Length; i++) near = Mathf.Min(near, plot.Holds(p) ? 0f : VillageShapes.ToSegment(p, plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length]));
             Assert.Less(near, 3f, $"{plot.name} is reached by a lane");
             bool bounded = false;
             foreach (var e in plot.edges) bounded |= e is TundraEdge.TurfDyke or TundraEdge.StoneWall or TundraEdge.Driftwood;

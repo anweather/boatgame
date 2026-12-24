@@ -23,7 +23,7 @@ public class FjordTownLifeTests
         Assert.AreEqual(plan.works.Count(w => w.kind == FjordTownWorkKind.HayRack), Count("hay rack"));
         Assert.GreaterOrEqual(Count("market stall"), 5);
         foreach (var (type, least) in new[] { ("nets on poles", 2), ("sledge", 3), ("stacked boards", 2), ("stacked logs", 1), ("washing line", 10), ("woodpile", 25), ("bench by the door", 12), ("fish barrels", 4) }) Assert.GreaterOrEqual(Count(type), least, type);
-        Assert.GreaterOrEqual(TestGroundVillages.Plan(FjordTown.Key).buildings.Count(FjordTownKit.BoatIn), 3, "boats in the boathouses");
+        Assert.GreaterOrEqual(TestGroundVillages.Plan(FjordTown.Key).buildings.Count(FjordLoftKit.BoatIn), 3, "boats in the boathouses");
     }
 
     [Test]

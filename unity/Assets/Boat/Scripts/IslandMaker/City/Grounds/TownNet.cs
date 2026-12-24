@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A town's ways as one network of points, each on its way and joined to the next at so many metres: the point of a way nearest a place, and how far every point is from a goal and which way it lies. What a town reads off it (its walks, its feet, its lamps) stays the town's own.
+// A town's ways as one network of points, each on its way and joined to the next at so many metres: the point of a way nearest a place, and how far every point is from a goal and which way it lies. What a town reads off it (its walks, its feet, its lamps) stays the town's own (CapNet, GiantNet, HulkNet). TownLit is what the towns ask of their lamps along a line.
 public class TownNet<TWay>
 {
     public readonly List<Vector2> at = new();
@@ -26,11 +26,11 @@ public class TownNet<TWay>
         next[b].Add((a, far));
     }
 
-    public int Near(Vector2 p, Func<TWay, bool> of)
+    public int Near(Vector2 p, Func<TWay, bool> of = null)
     {
         int best = -1;
         for (int i = 0; i < at.Count; i++)
-            if (of(way[i]) && (best < 0 || Vector2.Distance(at[i], p) < Vector2.Distance(at[best], p))) best = i;
+            if ((of == null || of(way[i])) && (best < 0 || Vector2.Distance(at[i], p) < Vector2.Distance(at[best], p))) best = i;
         return best;
     }
 
@@ -80,5 +80,17 @@ public static class TownLit
             }
         }
         return (lit / (float)Mathf.Max(1, all), dark);
+    }
+
+    public static float WidestLampGap(List<Vector2> posts, Vector2[] line, float beside)
+    {
+        float last = 0f, worst = 0f, length = CapLanding.LengthOf(line);
+        for (float s = 0f; s <= length; s += Every)
+        {
+            var p = CapLanding.At(line, s, out _);
+            if (posts.Any(l => Vector2.Distance(l, p) < beside)) last = s;
+            worst = Mathf.Max(worst, s - last);
+        }
+        return worst;
     }
 }

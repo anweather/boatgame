@@ -36,7 +36,7 @@ public static class ConeHouseKit
         Rock(p, w, d, seed);
         Floors(p, h, seed);
         Roof(p, h, seed);
-        Stair(p, h);
+        Stair(p);
         Outside(p, h, seed, glass);
         float door = DoorAt(h), half = DoorOf(h) * 0.5f, body = KitRecipe.Body, back = SetBack(h);
         r.Door(door, half * 2f, DoorHigh, 0f, 0f);
@@ -166,7 +166,7 @@ public static class ConeHouseKit
             }
     });
 
-    static List<ConeCell> Around(float x0, float z0, float x1, float z1, float wx0, float wz0, float wx1, float wz1) => new() { new(x0, z0, x1 - x0, wz0 - z0), new(x0, wz1, x1 - x0, z1 - wz1), new(wx1, wz0, x1 - wx1, wz1 - wz0) };
+    static List<ConeCell> Around(float x0, float z0, float x1, float z1, float wz0, float wx1, float wz1) => new() { new(x0, z0, x1 - x0, wz0 - z0), new(x0, wz1, x1 - x0, z1 - wz1), new(wx1, wz0, x1 - wx1, wz1 - wz0) };
 
     static void Floors(ConePen p, ConeHome h, int seed)
     {
@@ -177,7 +177,7 @@ public static class ConeHouseKit
             for (int i = 0; i < nx; i++)
                 for (int k = 0; k < nz; k++) p.Poly(ConePen.Pick(ConePen.Slabs, seed, i * 23 + k, 8531), Vector3.up, new Vector3(Mathf.Lerp(x0, x1, (float)i / nx), 0.015f, Mathf.Lerp(Thick, d, (float)k / nz)), new Vector3(Mathf.Lerp(x0, x1, (i + 1f) / nx), 0.015f, Mathf.Lerp(Thick, d, (float)k / nz)), new Vector3(Mathf.Lerp(x0, x1, (i + 1f) / nx), 0.015f, Mathf.Lerp(Thick, d, (k + 1f) / nz)), new Vector3(Mathf.Lerp(x0, x1, (float)i / nx), 0.015f, Mathf.Lerp(Thick, d, (k + 1f) / nz)));
             float well = x0 + StairWide + 0.06f, end = StairFoot + StairRun, front = back > 0f ? back + 0.02f : Thick;
-            foreach (var c in Around(x0, 0.02f, x1, d - 0.1f, x0, WellFrom, well, end))
+            foreach (var c in Around(x0, 0.02f, x1, d - 0.1f, WellFrom, well, end))
             {
                 p.Poly(ConePen.Warm, Vector3.down, new Vector3(c.xMin, Storey - Slab, c.yMin), new Vector3(c.xMax, Storey - Slab, c.yMin), new Vector3(c.xMax, Storey - Slab, c.yMax), new Vector3(c.xMin, Storey - Slab, c.yMax));
                 float from = Mathf.Max(c.yMin, front);
@@ -200,7 +200,7 @@ public static class ConeHouseKit
         });
     }
 
-    static void Stair(ConePen p, ConeHome h) => p.In(() =>
+    static void Stair(ConePen p) => p.In(() =>
         p.Steps(new Vector3(Thick + StairWide * 0.5f + 0.01f, 0.015f, StairFoot), Vector3.forward, Storey - 0.015f, Treads, StairRun, StairWide, k => k % 5 == 3 ? CityLooks.TreeBark : ConePen.Ohia, 0.34f));
 
     static void Roof(ConePen p, ConeHome h, int seed)
@@ -233,7 +233,7 @@ public static class ConeHouseKit
             p.Cloth(cloth, new Vector3(lo, 2.3f, -1.9f), new Vector3(hi, 2.3f, -1.9f), new Vector3(hi, 2.85f, -0.05f), new Vector3(lo, 2.85f, -0.05f), 0.14f, Mathf.RoundToInt((hi - lo) / 0.7f), 2, CityLooks.Linen);
             foreach (float x in new[] { lo + 0.1f, hi - 0.1f }) p.Bar(ConePen.Ohia, new Vector3(x, 0f, -1.85f), new Vector3(x, 2.32f, -1.85f), 0.1f, SolidShape.Round);
             p.Bar(ConePen.Ohia, new Vector3(lo, 2.3f, -1.87f), new Vector3(hi, 2.3f, -1.87f), 0.08f, SolidShape.Round);
-            ConeRooms.ShopFront(p, h, seed, lo, hi);
+            ConeShops.ShopFront(p, h, seed, lo, hi);
             return;
         }
         float tree = Mathf.Min(w - 0.55f, door + half + 0.72f), seat = w > 9f ? w * 0.2f : w * 0.27f;
@@ -290,6 +290,26 @@ public static class ConeHouseKit
         var f = new ConeWallForm { from = new Vector3(x - 1.2f, 0f, 0.35f), length = 2.4f, high = 2.75f, thick = 0.3f, batter = 0.15f, tones = ConePen.Lavas, seed = seed, lined = false, stone = 0.6f };
         f.holes.Add(new ConeHole { at = 1.2f, wide = DoorWide, high = DoorHigh, trim = seed % 2 == 0 ? ConePen.Rust : ConePen.Warm, border = 0.18f });
         p.Wall(f);
+        HutMouth(p, x, middle, rz, half, seed);
+        HutLining(p, w, d, x, middle, rx, rz, half, seed);
+        p.Block(ConePen.Clinker, new Vector3(x + 0.75f, 2.3f, middle + 0.5f), new Vector3(x + 1.45f, 4.1f, middle + 1.15f), 0.12f, 0.12f, CityLooks.Soot);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            var eye = new Vector3(x + s * rx * 0.86f, 1.75f, middle - rz * 0.32f);
+            p.Ball(eye, 0.52f, ConePen.Glasses[(seed + (s > 0f ? 1 : 0)) % 5], 9);
+        }
+        p.Lantern(new Vector3(x, 2.3f, -0.02f), 0.22f, ConePen.Amber);
+        p.Bar(ConePen.Ohia, new Vector3(x, 2.64f, 0.3f), new Vector3(x, 2.64f, -0.05f), 0.05f);
+        p.Jar(new Vector3(x - 1.55f, 0f, 0.35f), 0.44f, 0.66f, ConePen.Ash, 8);
+        r.Door(x, DoorWide, DoorHigh, 0.35f, 0f);
+        r.Threshold(new Vector3(x - half + 0.1f, 0f, 0.2f), new Vector3(x + half - 0.1f, DoorHigh, middle - rz * 0.62f + 0.35f), 0.35f);
+        r.Room(new Vector3(x - rx * 0.55f, 0f, middle - rz * 0.45f), new Vector3(x + rx * 0.55f, 2.2f, middle + rz * 0.55f));
+        r.Block(SolidShape.Dome, ConePen.Clinker, new Vector3(0f, 0f, 0.6f), new Vector3(w, high, d));
+        ConeRooms.Hut(p, h, seed, x, middle, rx - HutWall, rz - HutWall);
+    }
+
+    static void HutMouth(ConePen p, float x, float middle, float rz, float half, int seed)
+    {
         for (int k = 0; k < 10; k++)
         {
             float a0 = Mathf.PI * k / 10f, a1 = Mathf.PI * (k + 1f) / 10f, deep = middle - rz * 0.62f;
@@ -303,6 +323,10 @@ public static class ConeHouseKit
             p.Poly(ConePen.Lava, Vector3.right * s, new Vector3(x + s * (half + 0.65f), 0f, 0.4f), new Vector3(x + s * (half + 0.65f), 1.52f, 0.4f), new Vector3(x + s * (half + 0.65f), 1.52f, deep + 0.8f), new Vector3(x + s * (half + 0.65f), 0f, deep + 0.8f));
             p.In(() => p.Poly(ConePen.Sheen, Vector3.left * s, new Vector3(x + s * half, 0f, 0.6f), new Vector3(x + s * half, 1.52f, 0.6f), new Vector3(x + s * half, 1.52f, deep + 0.35f), new Vector3(x + s * half, 0f, deep + 0.35f)));
         }
+    }
+
+    static void HutLining(ConePen p, float w, float d, float x, float middle, float rx, float rz, float half, int seed)
+    {
         p.In(() =>
         {
             float deep = middle - rz * 0.62f + 0.35f;
@@ -321,19 +345,5 @@ public static class ConeHouseKit
                     if (m.z > middle - rz * 0.5f ? new Vector2((m.x - x) / rx, (m.z - middle) / rz).magnitude < 1f : Mathf.Abs(m.x - x) < 0.95f) p.Poly(ConePen.Pick(ConePen.Slabs, seed, k * 7 + i, 8567), Vector3.up, Q(i, k), Q(i + 1, k), Q(i + 1, k + 1), Q(i, k + 1));
                 }
         });
-        p.Block(ConePen.Clinker, new Vector3(x + 0.75f, 2.3f, middle + 0.5f), new Vector3(x + 1.45f, 4.1f, middle + 1.15f), 0.12f, 0.12f, CityLooks.Soot);
-        foreach (float s in new[] { -1f, 1f })
-        {
-            var eye = new Vector3(x + s * rx * 0.86f, 1.75f, middle - rz * 0.32f);
-            p.Ball(eye, 0.52f, ConePen.Glasses[(seed + (s > 0f ? 1 : 0)) % 5], 9);
-        }
-        p.Lantern(new Vector3(x, 2.3f, -0.02f), 0.22f, ConePen.Amber);
-        p.Bar(ConePen.Ohia, new Vector3(x, 2.64f, 0.3f), new Vector3(x, 2.64f, -0.05f), 0.05f);
-        p.Jar(new Vector3(x - 1.55f, 0f, 0.35f), 0.44f, 0.66f, ConePen.Ash, 8);
-        r.Door(x, DoorWide, DoorHigh, 0.35f, 0f);
-        r.Threshold(new Vector3(x - half + 0.1f, 0f, 0.2f), new Vector3(x + half - 0.1f, DoorHigh, middle - rz * 0.62f + 0.35f), 0.35f);
-        r.Room(new Vector3(x - rx * 0.55f, 0f, middle - rz * 0.45f), new Vector3(x + rx * 0.55f, 2.2f, middle + rz * 0.55f));
-        r.Block(SolidShape.Dome, ConePen.Clinker, new Vector3(0f, 0f, 0.6f), new Vector3(w, high, d));
-        ConeRooms.Hut(p, h, seed, x, middle, rx - HutWall, rz - HutWall);
     }
 }
