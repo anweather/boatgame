@@ -147,6 +147,7 @@ Shader "Boat/IceWall"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
 
             struct Attributes
             {

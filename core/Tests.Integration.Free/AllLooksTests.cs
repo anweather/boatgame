@@ -9,7 +9,7 @@ public class AllLooksTests
     static float[] Looks(string[] args) => new[]
     {
         CloudFluff.Asked(args), CloudGold.Strength(args), CloudRim.Strength(args), CloudSea.Asked(args), AllLooks.Strength(args, "-cirrus-combed"), SunsetBlue.Strength(args), Afterglow.Strength(args),
-        MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args),
+        MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args), UnderwaterClear.Asked(args),
     };
 
     [Test]
@@ -61,7 +61,7 @@ public class AllLooksTests
     [Test]
     public void EveryLookCanBeLeftOut()
     {
-        var names = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, EveningLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, FogDrifts.Flag, ShadeKept.Flag };
+        var names = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, EveningLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, FogDrifts.Flag, UnderwaterClear.Flag, ShadeKept.Flag };
         var args = AllOfIt(new[] { AllNew.Without }.Concat(names.Select(n => n.Substring(1))).ToArray());
         Assert.That(Looks(args), Is.EqualTo(Looks(None)));
         Assert.That(ShadeKept.Asked(args), Is.EqualTo(ShadeKept.Asked(None)));

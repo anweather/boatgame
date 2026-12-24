@@ -1,7 +1,7 @@
 // A beach of the game's own islands in the sea bench's picture (--beach home|coral|black|cay): the land made by Inputs/BeachLand.cs and kept by what made it, the eye stood by the beach's own frame (metres along it, inland of the still water's line, over the ground or the sea), Land.shader compiled as it stands for the ground, its rocks and the soft sand, Footprint.shader for the prints, WetSand.compute for how long ago the sea left each place, and two shadow maps of all that stands there.
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { passProgram } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 
@@ -13,10 +13,10 @@ export function beachMade(run, t, dll, build, place, seed, stood = {}) {
   const more = place === 'cay' ? [stood.stage ?? 'woken', String(Math.round(stood.along + 4 * Math.sin((stood.face * Math.PI) / 180))), String(Math.round(stood.inland + 4 * Math.cos((stood.face * Math.PI) / 180)))] : [];
   if (!beaches.includes(place)) throw new Error(`no beach ${place}: one of ${beaches.join(', ')}`);
   const key = createHash('sha1').update(readFileSync(dll)).update(readFileSync(dll.replace(/seainputs\.dll$/, 'Boat.World.dll'))).digest('hex').slice(0, 12);
-  const folder = join(build, 'beach', [place, seed, key, ...more].join('-'));
+  const folder = join(build, 'beach', [place, seed, key, ...more, ...(stood.reefInLife ? ['reef'] : [])].join('-'));
   if (!existsSync(join(folder, 'beach.json'))) {
     const making = `${folder}-${process.pid}`;
-    run(t.dotnet, [dll, 'beach', making, place, String(seed), ...more], t.env);
+    run(t.dotnet, [dll, 'beach', making, place, String(seed), ...more], { ...t.env, BENCH_REEF_IN_LIFE: stood.reefInLife ? '1' : '' });
     if (existsSync(folder)) rmSync(making, { recursive: true });
     else renameSync(making, folder);
   }
@@ -45,9 +45,14 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
     reflects[name] = reflect(`${name}.frag.spv`);
   };
   const ground = passProgram(readFileSync(join(land, 'Land.shader'), 'utf8'), 0), prints = passProgram(readFileSync(join(land, 'Footprint.shader'), 'utf8'), 0);
-  made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH'], land);
-  made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY'], land);
+  made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', 'AIR_LOOKS'], land);
+  made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY', 'AIR_LOOKS'], land);
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
+  const under = readFileSync(join(here, 'under.hlsl'), 'utf8');
+  for (const [name, file, define] of [['ball', join(seaShaders, 'Underwater.shader'), 'BENCH_BALL'], ['line', join(seaShaders, 'Waterline.shader'), 'BENCH_LINE'], ['reef', join(scripts, 'Life/Shaders/Reef.shader'), 'BENCH_REEF']]) {
+    const pass = passProgram(readFileSync(file, 'utf8'), 0);
+    made(`${name}`.replace('line', 'waterline'), `${pass.text}\n#define ${define}\n${under}`, 'BenchVert', pass.fragment, name === 'reef' ? ['AIR_LOOKS'] : [], dirname(file));
+  }
   const own = join(here, 'beach.hlsl');
   dxc(own, 'vs', 'BenchVert', 'grown.vert.spv', ['-D', 'BENCH_SHADOWS']);
   dxc(own, 'ps', 'BenchFrag', 'grown.frag.spv', ['-D', 'BENCH_SHADOWS']);
@@ -61,14 +66,14 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   reflects.cast = reflect('cast.vert.spv');
 }
 
-export function beachIn(seq, beach, { sun, eye, forward, afloat, look }) {
+export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) {
   for (const [name, tex] of Object.entries(beach.textures)) {
     seq.texture(name, { ...tex, path: join(beach.folder, tex.file) });
     seq.known.add(name);
   }
   seq.texture('white', { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array([1, 1, 1, 1]) });
   const count = (name) => (name === 'weed' && look ? 0 : beach.globals[`_Bench_${name}`][0]), centre = beach.globals._BenchCentre;
-  for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints']) {
+  for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints', 'reef']) {
     for (const part of ['vertices', 'triangles']) {
       rmSync(join(seq.folder, `${name}-${part}.bin`), { force: true });
       linkSync(join(beach.folder, `${name}-${part}.bin`), join(seq.folder, `${name}-${part}.bin`));
@@ -123,6 +128,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look }) {
       seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });
+      if (count('reef')) seq.step('reef.vert.spv', 'reef', reflects.reef, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'reef', count: count('reef') }, images: all });
       seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: { ...g, _BenchGrownMoved: [0, afloat, 0, 0] }, outputs: [into], depth: deep, draw: { mesh: 'raft', count: count('raft') }, images: all });
     },
     smoke(reflects, g, into, deep, under) {

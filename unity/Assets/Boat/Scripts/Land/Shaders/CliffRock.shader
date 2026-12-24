@@ -26,6 +26,8 @@ Shader "Boat/Cliff Rock"
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
+        TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+        #include "../../Sea/Shaders/UnderClear.hlsl"
         float4 _CliffBeds[128];
         float4 _CliffShift[256];
         float4 _CliffDip, _CliffCentre, _CliffJointsSize;
@@ -323,6 +325,7 @@ Shader "Boat/Cliff Rock"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma target 4.5
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -378,7 +381,13 @@ Shader "Boat/Cliff Rock"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 half3 glint = light.color * (pow(saturate(dot(r.n, normalize(light.direction + view))), 60.0) * light.shadowAttenuation * sunHere * 0.5) + SampleSH(reflect(-view, r.n)) * (0.04 + 0.4 * pow(1.0 - saturate(dot(r.n, view)), 5.0)) * max(open, 0.5 * r.gloss);
                 half3 colour = r.colour * lit + glint * r.gloss;
-                if (_SeaUnder > 0.5)
+                bool under = _SeaUnder > 0.5;
+                [branch] if (under && _UnderClear.x > 0.0)
+                {
+                    under = UnderHere(p);
+                    [branch] if (under) return half4(UnderSeen(UnderLitThing(r.colour, p, r.n, light.shadowAttenuation * hollow, fwidth(p.x) + fwidth(p.z)), p), 1.0);
+                }
+                if (under)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);

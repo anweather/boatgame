@@ -30,6 +30,9 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
     float4 wide = 0.0;
     [branch] if (!FairHere) wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
+    float marched = StormMarched(p.xz);
+    wide.gb *= marched;
+    rg *= marched;
     float over = rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
     float2 isles = p.xz - lean + warp * 500.0;
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)) : 1.0;
@@ -45,11 +48,11 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
         land = LandAt(isles + bulge) * landKept;
     float towers = land;
     if (max(wide.g, wide.b) > 0.001)
-        towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * TowersBroad), land);
+        towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * marched * TowersBroad), land);
     rg.r = max(rg.r, land * 1.2);
     float4 front = 0.0;
     [branch] if (!FairHere || (p.y >= SheetFrom && p.y <= SheetTo)) front = Region2(p.xz - lean + warp * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0);
-    float rainSheet = front.b;
+    float rainSheet = front.b * marched;
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), over * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
     float sheets = max(thin * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));

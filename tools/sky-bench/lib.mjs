@@ -1,5 +1,7 @@
 // The sky bench's plain parts (#1547): a shader pass's program taken out of its .shader file (its shared HLSLINCLUDE first, as Unity does), the camera's basis from a yaw, pitch and field of view, the globals packed into the uniform block as the compiled shader lays it out, the tone curve's numbers read from the game's own file, and a linear picture written as an sRGB PNG.
-import { deflateSync, crc32 } from 'node:zlib';
+import { mkdirSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { deflateSync, inflateSync, crc32 } from 'node:zlib';
 
 export function passProgram(shaderText, index = 0) {
   const found = [...shaderText.matchAll(/HLSLPROGRAM([\s\S]*?)ENDHLSL/g)];
@@ -27,7 +29,7 @@ export function countedTrace(pass) {
   return swapped(clouds, /return o;(?=\s*\}\s*$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
 }
 
-export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'], duskAlone = 'slow-sun';
+export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], duskAlone = 'slow-sun';
 
 export function skyParts(skyPartsCs) {
   const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f[,;]`).exec(skyPartsCs)?.[1] ?? NaN);
@@ -170,4 +172,77 @@ export function linearToRgb(floats, width, height) {
   for (let i = 0; i < width * height; i++)
     for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(srgb(floats[i * 4 + c]) * 255);
   return rgb;
+}
+
+export function pngRead(bytes) {
+  const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20), data = [];
+  for (let at = 8; at < bytes.length; at += bytes.readUInt32BE(at) + 12) if (bytes.toString('latin1', at + 4, at + 8) === 'IDAT') data.push(bytes.subarray(at + 8, at + 8 + bytes.readUInt32BE(at)));
+  const rows = inflateSync(Buffer.concat(data)), line = width * 3 + 1, rgb = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    if (rows[y * line] !== 0) throw new Error('not a picture of the bench: its rows are filtered');
+    rows.copy(rgb, y * width * 3, y * line + 1, (y + 1) * line);
+  }
+  return { width, height, rgb };
+}
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+};
+
+const held = [];
+
+export function oneAtATime(lock, work, patience = 600000) {
+  if (held.includes(lock)) return work();
+  mkdirSync(dirname(lock), { recursive: true });
+  const until = Date.now() + patience;
+  for (;;) {
+    try {
+      writeFileSync(lock, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    let holder = 0;
+    try {
+      holder = Number(readFileSync(lock, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (holder && !alive(holder)) rmSync(lock, { force: true });
+    else if (Date.now() > until) throw new Error(`waited ${patience / 1000} s for ${lock}, held by ${holder}`);
+    else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  }
+  held.push(lock);
+  try {
+    return work();
+  } finally {
+    held.splice(held.indexOf(lock), 1);
+    rmSync(lock, { force: true });
+  }
+}
+
+export function madeWhole(folder, sign, make) {
+  if (existsSync(`${folder}/${sign}`)) return folder;
+  const making = `${folder}.making-${process.pid}`;
+  rmSync(making, { recursive: true, force: true });
+  mkdirSync(making, { recursive: true });
+  try {
+    make(making);
+    try {
+      renameSync(making, folder);
+    } catch {
+      if (!existsSync(`${folder}/${sign}`)) {
+        rmSync(folder, { recursive: true, force: true });
+        renameSync(making, folder);
+      }
+    }
+  } finally {
+    rmSync(making, { recursive: true, force: true });
+  }
+  return folder;
 }
