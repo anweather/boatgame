@@ -113,7 +113,10 @@ Found by reading, and by running the tests with the chains always on.
 | `MadeLookTests.TheGroundOnTheMeshsGrid...` | looks for an island at a place written down |
 
 Everything else that ran with them on passed: the chart, the asks, fish, birds and whales, the sea, the sky, the far view, the legends, sailing, saving, and the islands raised with everything new.
-Switched off, all passes.
+Switched off, everything run passes: all of `Tests.World`, `Landplan`, `Chart` and `Crossing`, and of `Islandmaker` and `Integration.Islands` the classes this touches.
+
+**Found on the way, and not from this:** the long test `NoStoneInTheAirTests.EverySeedsIslandStandsAndItsStonesLie` falls on worlds 10, 11, 12 and 13, the same with the chains
+and without: a few stones of 1 to 21 cubic metres hang in the air on four islands. It is not among the quick tests.
 
 ## How it is built
 
