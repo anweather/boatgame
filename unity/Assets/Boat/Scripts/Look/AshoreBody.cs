@@ -5,13 +5,14 @@ public sealed class AshoreBody
 {
     public struct Ring
     {
-        public Vector3 at;
+        public Vector3 at, side;
         public float wide, high;
         public Color back, belly;
 
         public Ring(float x, float y, float z, float wide, float high, Color back, Color belly)
         {
             at = new Vector3(x, y, z);
+            side = default;
             this.wide = wide;
             this.high = high;
             this.back = back;
@@ -21,6 +22,7 @@ public sealed class AshoreBody
         public Ring(Vector3 at, float wide, float high, Color back, Color belly)
         {
             this.at = at;
+            side = default;
             this.wide = wide;
             this.high = high;
             this.back = back;
@@ -37,6 +39,8 @@ public sealed class AshoreBody
         public Vector3 Put(Vector3 p) => at + x * p.x + y * p.y + z * p.z;
 
         public Vector3 Way(Vector3 v) => x * v.x + y * v.y + z * v.z;
+
+        public Frame Of(in Frame inner) => new() { at = Put(inner.at), x = Way(inner.x), y = Way(inner.y), z = Way(inner.z) };
 
         public Frame At(Vector3 p, float yaw = 0f, float pitch = 0f, float roll = 0f)
         {
@@ -92,7 +96,9 @@ public sealed class AshoreBody
         tris[indices++] = c;
     }
 
-    public void Tube(int count, int sides, bool shut = true)
+    public void Tube(int count, int sides, bool shut = true) => Tube(count, sides, shut, shut);
+
+    public void Tube(int count, int sides, bool shutFirst, bool shutLast)
     {
         Room(count * sides + 2, count * sides * 6);
         int first = corners;
@@ -101,13 +107,13 @@ public sealed class AshoreBody
             ref var r = ref rings[k];
             var along = rings[Mathf.Min(k + 1, count - 1)].at - rings[Mathf.Max(k - 1, 0)].at;
             along = along.sqrMagnitude > 1e-12f ? along.normalized : Vector3.forward;
-            var right = (Mathf.Abs(along.x) > 0.97f ? Vector3.forward - along * along.z : Vector3.right - along * along.x).normalized;
+            var right = (r.side != default ? r.side - along * Vector3.Dot(along, r.side) : Mathf.Abs(along.x) > 0.97f ? Vector3.forward - along * along.z : Vector3.right - along * along.x).normalized;
             var up = Vector3.Cross(along, right);
             for (int s = 0; s < sides; s++)
             {
                 float a = (s + 0.5f) * Mathf.PI * 2f / sides, x = Mathf.Cos(a), y = Mathf.Sin(a);
                 var n = (right * (x / Mathf.Max(r.wide, 1e-3f)) + up * (y / Mathf.Max(r.high, 1e-3f))).normalized;
-                Corner(r.at + right * (x * r.wide) + up * (y * r.high), n, Color.Lerp(r.belly, r.back, Mathf.Clamp01(n.y * 1.5f + 0.42f)));
+                Corner(r.at + right * (x * r.wide) + up * (y * r.high), n, Color.Lerp(r.belly, r.back, Mathf.Clamp01((r.side != default ? Vector3.Dot(n, up) : n.y) * 1.5f + 0.42f)));
             }
         }
         for (int k = 0; k + 1 < count; k++)
@@ -117,9 +123,9 @@ public sealed class AshoreBody
                 Add(a, c, b);
                 Add(b, c, d);
             }
-        if (!shut) return;
         for (int end = 0; end < 2; end++)
         {
+            if (!(end == 0 ? shutFirst : shutLast)) continue;
             int at = end == 0 ? 0 : count - 1, ring = first + at * sides;
             var way = (rings[at].at - rings[end == 0 ? 1 : count - 2].at).normalized;
             int tip = Corner(rings[at].at + way * (0.35f * Mathf.Min(rings[at].wide, rings[at].high)), way, Color.Lerp(rings[at].belly, rings[at].back, 0.55f));

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>bodies</AssemblyName>
+    <Game>../../../unity/Assets/Boat/Scripts/</Game>
+    <NoWarn>CS0649;CS0169;CS0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../core/UnityMath/*.cs" Link="Math/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreBody.cs;$(Game)Look/AshoreKind.cs;$(Game)Look/AshoreShapes*.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Animals/BeastMoves.cs;$(Game)City/Game/Animals/BeastDay.cs;$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="../../../core/Islands/Png.cs" Link="Tools/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

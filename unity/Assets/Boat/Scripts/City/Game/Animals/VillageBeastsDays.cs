@@ -102,7 +102,7 @@ public sealed partial class VillageBeasts
         float evening = Clock(17.15f);
         if (goes != null)
         {
-            d.Until(goes.from + 1.2f, BeastDoes.Sleep, null, "asleep at the young fishers' door");
+            d.Until(goes.from + 1.2f, BeastDoes.Sleep, null, "asleep at the young fishers' door", AshoreShapes.Curled);
             var path = new List<Vector3>();
             foreach (var p in goes.path)
                 if (plan.site.Local(Flat(p)).y < DockV - 1.2f && (path.Count > 0 || (p - d.Place).magnitude > 1f)) path.Add(big.On(big.Nearest(Flat(p), 1.2f)));
@@ -120,19 +120,77 @@ public sealed partial class VillageBeasts
                 if (wet > d.Clock + rises + BeastMoves.LiesDown(b.kind))
                 {
                     docks.Add((d.Clock, wet));
-                    d.Until(wet, BeastDoes.Sleep, across, "on the dock, where everybody must step over him");
+                    OnTheBoards(d, wet, across);
                 }
                 if (wet >= evening) break;
                 float dry = wet;
                 while (dry < evening && alive.WetAt(alive.HourAt(dry))) dry += 5f;
                 d.Go(night, 1.5f, why: "home out of the rain");
-                d.Until(Mathf.Max(dry, d.Clock + 14f), BeastDoes.Sleep, Toward(night, night + house.Front), "at the door out of the rain");
+                d.Until(Mathf.Max(dry, d.Clock + 14f), BeastDoes.Sleep, Toward(night, night + house.Front), "at the door out of the rain", AshoreShapes.Curled);
                 if (dry < evening - 60f) d.Go(Flat(dogLies), DogPace, why: "back to the dock");
                 else break;
             }
         }
         Evening(d, night, Toward(night, night + house.Front), evening);
         return b;
+    }
+
+    public static int LiesBy(float skyHour) => skyHour switch
+    {
+        < 7.6f => AshoreShapes.Curled,
+        < 11.4f => AshoreShapes.OnAHip,
+        < 14.8f => AshoreShapes.FlatOut,
+        < 16.2f => -AshoreShapes.OnAHip,
+        _ => AshoreShapes.Sphinx,
+    };
+
+    void OnTheBoards(BeastDay d, float till, float faces)
+    {
+        const string why = "on the dock, where everybody must step over him";
+        float turns = BeastMoves.Rises(AshoreKind.Dog) + BeastMoves.LiesDown(AshoreKind.Dog);
+        foreach (float h in new[] { 7.6f, 11.4f, 14.8f, 16.2f })
+        {
+            float at = Clock(h);
+            if (at < d.Clock + turns + 20f || at > till - turns - 26f) continue;
+            d.Until(at, BeastDoes.Sleep, faces, why, LiesBy(h - 0.05f));
+            d.For(6.5f, BeastDoes.Scratch, faces, why);
+        }
+        d.Until(till, BeastDoes.Sleep, faces, why, LiesBy(alive.HourAt(d.Clock) + 0.05f));
+    }
+
+    public bool InSun(Vector3 at, float skyHour)
+    {
+        var sun = Sky.SunDirection(skyHour, Sky.DefaultLatitude);
+        if (sun.y < 0.03f || Shade(at, skyHour) < 1f) return false;
+        for (float d = 0.4f; d < 34f; d += 0.35f)
+        {
+            var p = at + sun * d;
+            foreach (var h in plan.huts)
+            {
+                float top = HomeVillageKit.WallTop(h) + 0.3f, half = h.deep * 0.5f, off = h.Outside(Flat(p));
+                if (off < 0.6f && p.y > h.floor && p.y < h.floor + top + Mathf.Clamp(-off, 0f, half) * 0.9f) return false;
+            }
+        }
+        return true;
+    }
+
+    Vector2 Gap(Vector2 wish, float t, float within)
+    {
+        var best = wish;
+        float most = float.MinValue;
+        for (int k = 0; k < 60; k++)
+        {
+            var p = wish + HomeVillageSite.Compass(k * 137.5f) * (within * Mathf.Sqrt(k / 60f));
+            if (!big.Free(p)) continue;
+            float room = 1.3f;
+            foreach (var one in alive.life.people)
+                if (one.StayAt(t) is { Walks: false } s) room = Mathf.Min(room, (Flat(s.post.at) - p).magnitude);
+            float good = room * 2.5f - (p - wish).magnitude;
+            if (good <= most) continue;
+            most = good;
+            best = p;
+        }
+        return best;
     }
 
     void Evening(BeastDay d, Vector2 night, float faces, float evening)
@@ -153,7 +211,7 @@ public sealed partial class VillageBeasts
                 (there[k], there[pick]) = (there[pick], there[k]);
                 var post = Who(there[k]).StayAt(from).post;
                 var ahead = new Vector2(post.heading.x, post.heading.y).normalized;
-                var spot = big.Nearest(Flat(post.at) + ahead * 0.95f, 1.2f);
+                var spot = Gap(Flat(post.at) + ahead * 1.05f, d.Clock + 3f, 0.7f);
                 d.Go(spot, 0.8f, why: "to " + Who(there[k]).name);
                 float asks = d.Clock;
                 d.For(k + 1 < many ? 8f + 5f * U(k, 13) : 10f, BeastDoes.Beg, Toward(d.Flat, Flat(post.at)), "asking " + Who(there[k]).name);
@@ -161,15 +219,15 @@ public sealed partial class VillageBeasts
             }
             headGiven = d.Clock + 0.4f;
             d.For(9f, BeastDoes.Eat, null, "the fish's head");
-            d.Go(big.Nearest(At(-5.2f, 5.3f)), 0.8f, why: "to lie by his own people");
+            d.Go(Gap(big.Nearest(At(-5.2f, 5.3f)), d.Clock + 8f, 2.2f), 0.8f, why: "to lie by his own people");
             var his = Who(HomeCast.Rar);
             float home = d.Clock + 14f;
             foreach (var s in his.stays)
                 if (s.Walks && s.from > d.Clock) { home = Mathf.Max(home, s.from + 1.5f); break; }
-            d.Until(Mathf.Min(home, Clock(21.5f)), BeastDoes.Lie, Toward(d.Flat, middle), "by the fire");
+            d.Until(Mathf.Min(home, Clock(21.5f)), BeastDoes.Lie, Toward(d.Flat, middle), "by the fire", AshoreShapes.OnAHip);
         }
         d.Go(night, DogPace, why: "home behind them");
-        d.Until(24f * hour, BeastDoes.Sleep, faces, "asleep at the young fishers' door");
+        d.Until(24f * hour, BeastDoes.Sleep, faces, "asleep at the young fishers' door", AshoreShapes.Curled);
     }
 
     sealed class Yard
@@ -178,30 +236,62 @@ public sealed partial class VillageBeasts
         public Vector2 about;
         public float round;
         public List<Vector2> spots, under;
+        public Vector3[] pole;
+        public Vector2 off;
     }
 
-    Yard YardOf(int hut, Vector2 about, float round)
+    Yard YardOf(int hut, Vector2 about, float round, int holds)
     {
         var h = plan.huts[hut];
+        var (pole, off) = Pole(h, holds);
         return new Yard
         {
+            pole = pole, off = off,
             house = h, about = about, round = round,
             spots = small.Spots(about, round, 40, plan.site.seed + hut, p => h.Outside(p) > 0.5f && !plan.ways.Exists(w => w.Distance(p) < 0.25f)),
             under = small.Spots(h.at, Mathf.Max(h.wide, h.deep) * 0.5f, 14, plan.site.seed + hut + 50, p => h.Outside(p) < -0.35f),
         };
     }
 
+    public const int PoleHolds = 5;
+    const float PoleUp = 0.36f, HenHigh = 0.34f, HenWide = 0.31f;
+
+    public readonly List<Vector3[]> poles = new();
+
+    (Vector3[], Vector2) Pole(HomeHut h, int holds)
+    {
+        for (int k = 0; k < 100; k++)
+        {
+            var mid = h.at + h.Front * (h.deep * 0.5f * (0.62f - 0.06f * (k % 20))) + h.Across * (k / 20 % 2 == 0 ? 1f : -1f) * (0.45f * ((k / 20 + 1) / 2));
+            var pole = new Vector3[holds];
+            bool fits = true;
+            float up = float.MaxValue;
+            for (int s = 0; s < holds; s++)
+            {
+                var p = mid + h.Across * (HenWide * (s - (holds - 1) * 0.5f));
+                fits &= h.UnderFloor(p, plan.Ground) > PoleUp + HenHigh && small.Free(p) && small.Free(p - h.Front * 0.45f);
+                up = Mathf.Min(up, small.height(p) + PoleUp);
+                pole[s] = new Vector3(p.x, 0f, p.y);
+            }
+            if (!fits) continue;
+            for (int s = 0; s < holds; s++) pole[s].y = Mathf.Max(up, small.height(Flat(pole[s])) + 0.24f);
+            poles.Add(pole);
+            return (pole, -h.Front * 0.45f);
+        }
+        return (null, default);
+    }
+
     Beast Flock()
     {
-        Yard lane = YardOf(HomeVillageData.FisherFamily, At(-18.6f, 6f), 4.6f), yard = YardOf(HomeVillageData.Boatwright, At(17f, 22.8f), 4.6f);
+        Yard lane = YardOf(HomeVillageData.FisherFamily, At(-18.6f, 6f), 4.6f, PoleHolds), yard = YardOf(HomeVillageData.Boatwright, At(17f, 22.8f), 4.6f, 3);
         Hens(lane, 4, "Moralik and Sano, the fishers of the long house", HomeCast.Sugon);
         Hens(yard, 3, "Sukir and Loth, the boatwrights", HomeCast.Kemu);
         var night = lane.under[lane.under.Count - 1];
-        var b = Add(AshoreKind.Cock, "the cock", "Moralik and Sano, the fishers of the long house", small, small.On(night), Kept(77, 3) * 6f);
+        var b = Add(AshoreKind.Cock, "the cock", "Moralik and Sano, the fishers of the long house", small, NightOf(lane, PoleHolds - 1, night), Outward(lane));
         b.shy = 1.5f;
         b.quick = 2.6f;
         foreach (float h in new[] { 2.6f, 3.5f, 4.3f, 9.3f, 11.2f, 14.4f, 16.3f, 20.8f }) crows.Add(Clock(h + 0.5f * U((int)(h * 10f), 21)));
-        Pecked(b, lane, 74, Clock(6.9f), Clock(18.3f), night, crows, null);
+        Pecked(b, lane, 74, Clock(6.9f), Clock(18.3f), night, crows, null, PoleHolds - 1);
         crows.RemoveAll(float.IsNaN);
         return b;
     }
@@ -212,14 +302,31 @@ public sealed partial class VillageBeasts
         {
             var night = yard.under[k];
             int salt = child * 16 + k;
-            var b = Add(AshoreKind.Hen, "a hen", whose, small, small.On(night), Kept(salt, 3) * 6f);
+            var b = Add(AshoreKind.Hen, "a hen", whose, small, NightOf(yard, k, night), Outward(yard));
             b.shy = 1.7f;
             b.quick = 2.8f;
             b.tint = (k + 0.5f + (many == 3 ? 1 : 0)) / 4f % 1f;
             hens.Add(b);
             var after = k == 0 ? Chased(child, yard) : null;
-            Pecked(b, yard, salt, Clock(5.7f + 0.4f * U(salt, 22)), Clock(18.2f + 0.5f * U(salt, 23)), night, null, after, child);
+            Pecked(b, yard, salt, Clock(5.7f + 0.4f * U(salt, 22)), Clock(18.2f + 0.5f * U(salt, 23)), night, null, after, k, child);
         }
+    }
+
+    Vector3 NightOf(Yard yard, int perch, Vector2 night) => yard.pole != null ? yard.pole[perch] : small.On(night);
+
+    static float Outward(Yard yard) => Mathf.Atan2(yard.house.Front.x, yard.house.Front.y);
+
+    void Roost(BeastDay d, Yard yard, int perch, Vector2 night)
+    {
+        if (yard.pole == null)
+        {
+            d.Go(night, 0.8f, why: "in under the house for the night");
+            return;
+        }
+        var foot = Flat(yard.pole[perch]) + yard.off;
+        if (!d.Go(foot, 0.8f, why: "to her own place on the pole") || (d.Flat - foot).magnitude > 0.1f) return;
+        d.For(1.5f + perch, BeastDoes.Stand, Outward(yard), "looking up at the pole");
+        d.Along(new[] { yard.pole[perch] }, 0.9f, true, true, "up onto the pole");
     }
 
     List<float> Chased(int child, Yard yard)
@@ -234,9 +341,10 @@ public sealed partial class VillageBeasts
         return at;
     }
 
-    void Pecked(Beast b, Yard yard, int salt, float from, float till, Vector2 night, List<float> crow, List<float> chased, int child = -1)
+    void Pecked(Beast b, Yard yard, int salt, float from, float till, Vector2 night, List<float> crow, List<float> chased, int perch, int child = -1)
     {
         var d = b.day;
+        var hers = yard.spots[(int)(Kept(salt, 4) * yard.spots.Count * 0.999f)];
         int step = 0, crowed = 0, ran = 0;
         void Until(float t, BeastDoes does, string why)
         {
@@ -253,7 +361,8 @@ public sealed partial class VillageBeasts
             }
             d.Until(t, does, null, why);
         }
-        Until(from, BeastDoes.Settle, "under the house");
+        Until(from, BeastDoes.Settle, yard.pole != null ? "on the pole under the house" : "under the house");
+        if (yard.pole != null) d.Along(new[] { small.On(Flat(yard.pole[perch]) + yard.off) }, 0.9f, true, true, "down off the pole");
         while (d.Clock < till)
         {
             step++;
@@ -273,13 +382,14 @@ public sealed partial class VillageBeasts
             }
             int own = salt % Shares, share = (yard.spots.Count - own + Shares - 1) / Shares;
             var to = yard.spots[own + Shares * (int)(U(salt * 400 + step, 26) * share * 0.999f)];
-            if (!d.Go(to, 0.5f + 0.25f * U(salt * 400 + step, 27))) to = d.Flat;
             float now = alive.HourAt(d.Clock);
             bool dust = now is > 11.6f and < 13.4f && U(salt * 400 + step, 28) < 0.55f;
-            Until(d.Clock + (dust ? 14f : 3f) + 6f * U(salt * 400 + step, 29), dust ? BeastDoes.Settle : BeastDoes.Feed, dust ? "in the dust" : "in the yard");
+            if (dust || U(salt * 400 + step, 30) < 0.12f) to = hers;
+            if (!d.Go(to, 0.5f + 0.25f * U(salt * 400 + step, 27))) to = d.Flat;
+            Until(d.Clock + (dust ? 14f : 3f) + 6f * U(salt * 400 + step, 29), dust ? BeastDoes.Settle : BeastDoes.Feed, dust ? "in the dust, in her own hollow" : "in the yard");
         }
-        d.Go(night, 0.8f, why: "in under the house for the night");
-        Until(24f * hour, BeastDoes.Settle, "under the house");
+        Roost(d, yard, perch, night);
+        Until(24f * hour, BeastDoes.Settle, yard.pole != null ? "on the pole under the house" : "under the house");
     }
 
     bool Chase(Beast hen, Yard yard, float when, int child, int salt)
@@ -403,6 +513,7 @@ public sealed partial class VillageBeasts
         float faces = b.day.Facing;
         b.shy = 0.7f;
         var d = b.day;
+        d.sleeps = AshoreShapes.FlatOut;
         var door = big.Nearest(hut.Door + hut.Front * 0.9f - hut.Across * 1.1f);
         var bowlsAt = new List<(float t, Vector2 at)> { (Clock(6.55f), door) };
         foreach (var s in Who(HomeCast.Nel).stays)
@@ -491,12 +602,12 @@ public sealed partial class VillageBeasts
     static void DownFrom(BeastDay d, Perch p)
     {
         d.Along(new[] { Vector3.Lerp(p.at, p.eave, 0.5f), p.eave }, 0.5f, why: "down off the roof");
-        d.Along(new[] { p.foot }, 2f, false, true);
+        d.Along(new[] { p.foot }, 9f, false, true);
     }
 
     static void UpTo(BeastDay d, Perch p)
     {
-        d.Along(new[] { p.eave }, 2f, false, true);
+        d.Along(new[] { p.eave }, 9f, false, true);
         d.Along(new[] { Vector3.Lerp(p.eave, p.at, 0.5f), p.at }, 0.45f, why: "up onto the roof");
     }
 
@@ -510,6 +621,7 @@ public sealed partial class VillageBeasts
         var b = Add(AshoreKind.Cat, "the cat", "nobody", small, night.at, night.faces);
         b.shy = 0f;
         var d = b.day;
+        d.sleeps = AshoreShapes.Curled;
         var now = night;
         float since = 0f, rises = BeastMoves.Rises(b.kind);
         var dry = small.Nearest(At(-1.9f, -7.3f));
@@ -572,7 +684,7 @@ public sealed partial class VillageBeasts
     void Goats(Vector2 by)
     {
         const string whose = "Neth and Zer, the old couple";
-        Vector2 green = At(18.5f, -18f);
+        Vector2 green = At(18.5f, -18f), bench = At(HomeVillageWorks.OldBench.x, HomeVillageWorks.OldBench.y), by_ = big.Nearest(bench + (At(5f, -24f) - bench).normalized * 0.9f, 1.4f);
         float most = float.MinValue;
         for (int k = 0; k < 300; k++)
         {
@@ -583,7 +695,7 @@ public sealed partial class VillageBeasts
                 if (big.Clear(p, p + HomeVillageSite.Compass(s * 15f) * RopeOf)) free++;
             float off = 9f;
             foreach (var w in plan.ways) off = Mathf.Min(off, w.Distance(p));
-            float good = free * 0.2f + Mathf.Min(off, 4f) - 0.12f * (p - plan.huts[HomeVillageData.Elders].at).magnitude;
+            float toBench = (p - bench).magnitude, good = free * 0.2f + Mathf.Min(off, 4f) - 0.12f * (p - plan.huts[HomeVillageData.Elders].at).magnitude + (toBench is > 1.8f and < RopeOf - 0.8f && big.Clear(p, by_) ? 6f : 0f);
             if (good <= most) continue;
             most = good;
             green = p;
@@ -611,7 +723,9 @@ public sealed partial class VillageBeasts
             b.size = leans ? 0.92f : 1f;
             goats.Add(b);
             var d = b.day;
-            d.Until(Clock(5.7f + 0.3f * g), BeastDoes.Lie, null, "on her rope");
+            d.Until(Clock(5.7f + 0.3f * g), BeastDoes.Lie, Level(night, d.Facing), "on her rope");
+            var shaded = Shaded(stake, spots);
+            float climbs = leans ? float.NaN : OffTheBench(bench);
             int step = 0;
             while (d.Clock < Clock(18.9f))
             {
@@ -620,15 +734,80 @@ public sealed partial class VillageBeasts
                 {
                     float to = d.Clock + BeastMoves.LiesDown(b.kind) + BeastMoves.Rises(b.kind) + 2f;
                     while (to < Clock(18.9f) && WindSoon(to)) to += 3f;
-                    d.Until(to, BeastDoes.Lie, null, "down before the wind");
+                    d.Until(to, BeastDoes.Lie, Level(d.Flat, d.Facing), "down before the wind");
+                    continue;
+                }
+                if (d.Clock > climbs)
+                {
+                    climbs = float.NaN;
+                    Onto(d, bench, by_);
+                    continue;
+                }
+                if (shaded.Count > 0 && alive.HourAt(d.Clock) is > NoonFrom and < NoonTo)
+                {
+                    d.Go(shaded[(int)(U(g * 900 + step, 49) * shaded.Count * 0.999f)], 0.5f, why: "out of the sun");
+                    d.For(20f + 14f * U(g * 900 + step, 47), BeastDoes.Stand, null, "in the shade at noon");
                     continue;
                 }
                 var to_ = spots[(int)(U(g * 900 + step, 46) * spots.Count * 0.999f)];
                 d.Go(to_, 0.55f, why: leans ? "along the end of her rope" : "on her rope");
+                if (leans && step % 3 == 1)
+                {
+                    d.For(9f, BeastDoes.Rear, Toward(d.Flat, flowers), "on her hind legs at the weaver's flowers");
+                }
                 d.For(leans ? 14f + 16f * U(g * 900 + step, 47) : 8f + 14f * U(g * 900 + step, 47), leans ? BeastDoes.Lean : BeastDoes.Feed, leans ? Toward(d.Flat, flowers) : d.Facing + 1.2f * (U(g * 900 + step, 48) - 0.5f), leans ? "in the weaver's flowers, at the end of her rope" : "on her rope");
             }
             d.Go(night, 0.6f);
-            d.Until(24f * hour, BeastDoes.Lie, null, "on her rope");
+            d.Until(24f * hour, BeastDoes.Lie, Level(night, d.Facing), "on her rope");
         }
+    }
+
+    const float NoonFrom = 11.2f, NoonTo = 13.6f, BenchUp = 0.46f;
+
+    float Level(Vector2 p, float faces)
+    {
+        const float d = 0.4f;
+        var up = new Vector2(big.height(p + new Vector2(d, 0f)) - big.height(p - new Vector2(d, 0f)), big.height(p + new Vector2(0f, d)) - big.height(p - new Vector2(0f, d)));
+        if (up.magnitude < 0.02f) return faces;
+        float along = Mathf.Atan2(up.y, -up.x);
+        return Mathf.Cos(along - faces) >= 0f ? along : along + Mathf.PI;
+    }
+
+    List<Vector2> Shaded(Vector2 stake, List<Vector2> spots)
+    {
+        var shaded = new List<Vector2>();
+        bool Dark(Vector2 p) => !InSun(big.On(p) + Vector3.up * 0.5f, NoonFrom + 0.4f) && !InSun(big.On(p) + Vector3.up * 0.5f, 12.4f) && !InSun(big.On(p) + Vector3.up * 0.5f, NoonTo - 0.4f);
+        foreach (var p in spots)
+            if (Dark(p)) shaded.Add(p);
+        for (int k = 0; k < 120 && shaded.Count < 4; k++)
+        {
+            var p = stake + HomeVillageSite.Compass(k * 137.5f) * ((RopeOf - 0.5f) * Mathf.Sqrt(k / 120f));
+            if (big.Free(p) && big.Clear(stake, p) && Dark(p)) shaded.Add(p);
+        }
+        return shaded;
+    }
+
+    float OffTheBench(Vector2 bench)
+    {
+        float from = Clock(8f);
+        for (float t = Clock(8f); t < Clock(17f); t += 2f)
+        {
+            bool sat = false;
+            foreach (int who in new[] { HomeCast.Neth, HomeCast.Zer })
+                sat |= Who(who).StayAt(t) is { } s && (s.Walks || (Flat(s.post.at) - bench).magnitude < 3f);
+            if (sat || alive.WetAt(alive.HourAt(t))) from = t + 2f;
+            else if (t - from > 30f) return from + 5f;
+        }
+        return float.NaN;
+    }
+
+    void Onto(BeastDay d, Vector2 bench, Vector2 by)
+    {
+        if ((by - bench).magnitude > 1.6f || !d.Go(by, 0.6f, why: "to where the old man sits")) return;
+        d.For(1.6f, BeastDoes.Stand, Toward(d.Flat, bench), "nobody is looking");
+        var top = new Vector3(bench.x, big.height(bench) + BenchUp, bench.y);
+        d.Along(new[] { top }, 0.95f, false, true, "up onto the old man's bench");
+        d.For(24f, BeastDoes.Stand, Mathf.Atan2(plan.site.Side.x, plan.site.Side.y), "on the old man's bench, where she should not be");
+        d.Along(new[] { big.On(by) }, 0.95f, false, true, "down off the bench");
     }
 }

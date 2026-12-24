@@ -99,7 +99,7 @@ public static partial class AshoreShapes
         b.rings[1] = new AshoreBody.Ring(fromHere + way * (long_ * 0.38f) + V(0f, 0f, curve), k.neckThick, k.neckThick * 1.05f, k.collar, k == Goose ? k.collar : k.belly);
         b.rings[2] = new AshoreBody.Ring(fromHere + way * (long_ * 0.75f) - V(0f, 0f, curve * 0.6f), k.neckThick * 0.82f, k.neckThick * 0.86f, k.crown, k == Goose ? k.collar : k.face);
         b.rings[3] = new AshoreBody.Ring(end2, k.head * 0.8f, k.head * 0.8f, k.crown, k.face);
-        b.Tube(4, fine ? 7 : 5);
+        b.Tube(4, fine ? 7 : 5, false, false);
         float nose = Mathf.Lerp(Mathf.Lerp(-0.08f + 0.1f * alert, -1.15f, feed), p.climb, air) - 0.05f * scold;
         if (k == Gull) nose += p.own * 0.75f * ground;
         b.frame = root.At(end2, p.look, nose);

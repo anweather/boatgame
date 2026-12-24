@@ -11,7 +11,7 @@ public sealed partial class VillageBeasts
     sealed class Grip
     {
         public Beast beast;
-        public int who;
+        public int who, hands;
         public float since;
     }
 
@@ -93,22 +93,26 @@ public sealed partial class VillageBeasts
         {
             var b = all[k];
             bool hen = b.kind is AshoreKind.Hen or AshoreKind.Cock, goat = b.kind == AshoreKind.Goat;
-            if (!hen && !goat || Held(b)) continue;
+            if (!hen && !goat && b != dog || Held(b) && b != dog) continue;
             var p = Pose(k, t);
-            var at = p.at + Vector3.up * (goat ? 0.75f * b.size : 0.2f);
+            if (b == dog && p.go > 0.1f) continue;
+            var at = b == dog ? Side(p) : p.at + Vector3.up * (goat ? 0.75f * b.size : 0.2f);
             var to = at - eye;
             float d = to.magnitude, turn = Vector3.Angle(looks, to);
-            if (d > reach + (goat ? 0.5f : 1.3f) || turn >= off) continue;
+            if (d > reach + (goat || b == dog ? 0.9f : 1.3f) || turn >= (b == dog ? off + 6f : off)) continue;
             off = turn;
             touched = new Touched { which = k, at = at };
         }
         return touched.which >= 0;
     }
 
-    public bool Told(int which, int who, bool take, Vector2 at, float t)
+    public static Vector3 Side(in AshorePose p) => p.at + p.Ahead * 0.05f + Vector3.up * Mathf.Lerp(0.42f, 0.17f, p.hind * 0.5f + p.fore * 0.5f);
+
+    public bool Told(int which, int who, bool take, Vector2 at, float t, int hands = 1)
     {
         if (which < 0 || which >= all.Count) return false;
         var b = all[which];
+        if (b == dog) return Petted(who, take, t, hands);
         var had = HeldNow(b);
         if (take)
         {
@@ -136,13 +140,164 @@ public sealed partial class VillageBeasts
         return true;
     }
 
+    bool Petted(int who, bool take, float t, int hands)
+    {
+        var had = grips.Find(g => g.beast == dog && g.who == who);
+        if (!take) return had != null && grips.Remove(had);
+        if (had == null) grips.Add(had = new Grip { beast = dog, who = who, since = t });
+        had.hands = Mathf.Clamp(hands, 1, 2);
+        return true;
+    }
+
+    public int HandsOnHim
+    {
+        get
+        {
+            int n = 0;
+            foreach (var g in grips)
+                if (g.beast == dog) n += g.hands;
+            return n;
+        }
+    }
+
+    public const float BellyAfter = 1.5f, AsksFor = 5f;
+    float belly, bellyWas, fond, fondWas, kick, kickWas, under, asks;
+
+    public float Belly => belly;
+
+    public float Fond => fond;
+
+    void Under(float t, bool first)
+    {
+        float step = 1f / PerSecond;
+        (bellyWas, fondWas, kickWas) = (belly, fond, kick);
+        int hands = 0;
+        foreach (var g in grips)
+            if (g.beast == dog && Hand(g.who) is { } h && (h - Pose(all.IndexOf(dog), t).at).magnitude < 3.5f) hands += g.hands;
+        under = hands >= 2 ? under + step : 0f;
+        asks = hands > 0 ? AsksFor : Mathf.Max(0f, asks - step);
+        bool rolls = hands >= 2 && (under >= BellyAfter || belly > 0.5f) || belly > 0.5f && asks > 0f;
+        belly = first ? rolls ? 1f : 0f : Mathf.MoveTowards(belly, rolls ? 1f : 0f, step / 1.4f);
+        fond = first ? hands > 0 ? 1f : 0f : Mathf.MoveTowards(fond, hands > 0 ? 1f : asks > 0f ? 0.6f : 0f, step / 0.8f);
+        kick = Mathf.MoveTowards(kick, hands >= 2 && belly > 0.9f ? 1f : 0f, step * 2.5f);
+    }
+
+    void Pleased(ref AshorePose p, float t)
+    {
+        float much = Mathf.Lerp(fondWas, fond, Part), over = Mathf.Lerp(bellyWas, belly, Part), kicks = Mathf.Lerp(kickWas, kick, Part);
+        if (much <= 0.001f || p.go > 0.2f) return;
+        bool lies = p.fore > 0.95f && p.hind > 0.95f, touched = HandsOnHim > 0;
+        float beats = 0.5f + 0.5f * Mathf.Sin(t * 0.9f);
+        p.own = Mathf.Max(p.own, much * (touched ? 0.55f + 0.45f * beats : 0.35f));
+        p.heard = 0f;
+        p.paw = lies ? kicks * (0.55f + 0.45f * Mathf.Sin(t * 1.7f)) : p.paw * (1f - much);
+        if (!lies)
+        {
+            p.bow = Mathf.Lerp(p.bow, -0.5f, much);
+            p.roll = 0f;
+            return;
+        }
+        if (over <= 0f)
+        {
+            p.bow = Mathf.Lerp(p.bow, touched ? 0.12f : -0.2f, much * 0.85f);
+            p.look = Mathf.Lerp(p.look, Toward(p), much * 0.8f);
+            return;
+        }
+        if (over < 0.5f) p.roll *= 1f - 2f * over;
+        else
+        {
+            p.lies = AshoreShapes.OnTheBack;
+            p.roll = BeastMoves.S(0.5f, 1f, over);
+        }
+        p.look *= 1f - over;
+        p.bow = Mathf.Lerp(0.2f, 1f, over);
+    }
+
+    float Toward(in AshorePose p)
+    {
+        foreach (var c in crew)
+        {
+            var to = c.feet - p.at;
+            if (to.magnitude > 3.5f) continue;
+            return Mathf.Clamp(Mathf.DeltaAngle(p.facing * Mathf.Rad2Deg, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) * Mathf.Deg2Rad, -1.3f, 1.3f);
+        }
+        return 0f;
+    }
+
     void Freed(Beast b, BeastDay d, float t)
     {
         var bed = (d.Flat - taro).magnitude < (d.Flat - flowers).magnitude ? taro : flowers;
         var eats = big.Nearest(bed + (d.Flat - bed).normalized * 0.8f, 3f);
         float dusk = Clock(18.4f);
-        if (t < dusk && d.Go(eats, 1.2f, why: "off her rope")) d.Until(dusk, BeastDoes.Feed, Toward(d.Flat, bed), "in somebody's garden");
+        bool eating = t < dusk && d.Go(eats, 1.2f, why: "off her rope");
+        if (eating && Fetched(b, d, dusk)) return;
+        if (eating) d.Until(dusk, BeastDoes.Feed, Toward(d.Flat, bed), "in somebody's garden");
         Home(b, d, 1.1f, false, 24f * hour);
+    }
+
+    public const string LedHome = "led home by the old man";
+    public const float EatsFirst = 45f, FetchPace = 0.95f, Behind_ = 1.7f;
+    public readonly List<(float from, float to)> fetches = new();
+
+    bool Fetched(Beast b, BeastDay d, float dusk)
+    {
+        var old = Who(HomeCast.Neth);
+        foreach (var s in old.stays)
+        {
+            float leaves = Mathf.Max(d.Clock + EatsFirst, s.from + 5f);
+            if (!s.Walks && s.to - leaves > 60f && leaves < dusk && Fetched(b, d, old, s, leaves)) return true;
+        }
+        return false;
+    }
+
+    bool Fetched(Beast b, BeastDay d, LivePerson old, LiveStay from, float leaves)
+    {
+        var sits = Flat(from.post.Approach);
+        var ends = big.Nearest(Flat(b.stake) + (Flat(b.stake) - d.Flat).normalized * -0.9f, 1.5f);
+        var there = big.Way(big.Nearest(sits), big.Nearest(d.Flat + (Flat(b.stake) - d.Flat).normalized * 1.2f, 1.5f));
+        var leads = there == null ? null : big.Way(there[there.Count - 1], ends);
+        var home = leads == null ? null : big.Way(ends, big.Nearest(sits));
+        if (home == null) return false;
+        there.Insert(0, sits);
+        home.Add(sits);
+        LiveStay goes = OnFoot(there, leaves, 1.25f, "walking");
+        LivePost With(Vector2 at, Vector2 to, string place, params string[] acts) => new() { at = Ground(at), heading = (to - at).normalized, posture = Posture.Stand, place = place, acts = acts, steady = 1f };
+        var scolds = new LiveStay { from = goes.to, to = goes.to + 7f, post = With(there[there.Count - 1], d.Flat, "scolding the goat", "hands on the hips", "pointing the way") };
+        var pulls = OnFoot(leads, scolds.to, FetchPace, "walking");
+        var ties = new LiveStay { from = pulls.to, to = pulls.to + 5f, post = With(ends, Flat(b.stake), "tying the goat", "twisting cord", "hands on the hips") };
+        var back = OnFoot(home, ties.to, 1.2f, "walking");
+        if (back.to > from.to - 4f) return false;
+        d.Until(scolds.to + Behind_ / FetchPace, BeastDoes.Feed, null, "in somebody's garden");
+        var follows = new List<Vector2> { d.Flat };
+        follows.AddRange(leads);
+        var last = follows[follows.Count - 1] - follows[follows.Count - 2];
+        follows[follows.Count - 1] -= last.normalized * Mathf.Min(0.9f, last.magnitude * 0.9f);
+        d.Along(BeastDay.Laid(big, follows), FetchPace, why: LedHome);
+        Home(b, d, 0.7f, false, 24f * hour);
+        var days = new List<LiveStay>();
+        foreach (var s in old.stays)
+        {
+            if (s != from)
+            {
+                days.Add(s);
+                continue;
+            }
+            days.Add(new LiveStay { from = from.from, to = leaves, post = from.post });
+            days.AddRange(new[] { goes, scolds, pulls, ties, back });
+            days.Add(new LiveStay { from = back.to, to = from.to, post = from.post });
+        }
+        alive.life.Instead(old, days);
+        fetches.Add((goes.from, back.to));
+        return true;
+    }
+
+    (Beast beast, Vector2 at) ate;
+
+    public Vector2? Eaten(float t)
+    {
+        if (ate.beast is not { } b || !b.Away(t)) return null;
+        var n = b.errand.At(t);
+        return n.stay.does == BeastDoes.Eat && n.into > Eats * 0.7f ? ate.at : null;
     }
 
     public Beast Fish(Vector2 at, float t)
@@ -162,8 +317,8 @@ public sealed partial class VillageBeasts
         if (nearest == null) return null;
         var from = nearest.day.At(t);
         var ground = nearest.low ? small : big;
-        var day = new BeastDay(ground, from.at, from.stay.faces, t);
-        day.For(BeastMoves.Rises(nearest.kind) + 0.8f, BeastDoes.Sleep);
+        var day = new BeastDay(ground, from.at, from.stay.faces, t) { sleeps = nearest.day.sleeps };
+        day.For(BeastMoves.Rises(nearest.kind) + 0.8f, BeastDoes.Sleep, lies: from.stay.lies);
         var perch = nearest == cat ? PerchAt(t) : null;
         if (perch != null) DownFrom(day, perch);
         var to = ground.Nearest(at + (day.Flat - at).normalized * (nearest == cat ? 0.24f : 0.5f), 2f);
@@ -175,9 +330,10 @@ public sealed partial class VillageBeasts
             UpTo(day, perch);
         }
         else day.Go(Flat(from.at), nearest == dog ? 1f : 0.8f);
-        day.For(BeastMoves.LiesDown(nearest.kind) + 2f, from.stay.does, from.stay.faces);
+        day.For(BeastMoves.LiesDown(nearest.kind) + 2f, from.stay.does, from.stay.faces, lies: from.stay.lies);
         if (day.Clock > from.stay.to - BeastMoves.Rises(nearest.kind)) return null;
         Send(nearest, day, t);
+        ate = (nearest, at);
         return nearest;
     }
 
@@ -192,7 +348,7 @@ public sealed partial class VillageBeasts
     {
         if (b == cat && !b.Away(t) && PerchAt(t) is { } roof && (p.at - roof.at).sqrMagnitude < 0.01f) p.up = roof.up;
         var g = HeldNow(b);
-        if (g == null) return;
+        if (g == null || b == dog) return;
         if (b.kind == AshoreKind.Goat)
         {
             if (!Behind(g.who, RopeHeld, out var at, out var way)) return;

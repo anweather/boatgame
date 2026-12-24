@@ -106,7 +106,7 @@ public class VillageBeastsTests
             for (float t = 0f; t < 24f * Hour; t += 0.5f)
             {
                 var n = b.day.At(t);
-                if (b == fair.cat && n.at.y > fair.small.height(Flat(n.at)) + 0.3f) continue;
+                if (b == fair.cat && n.at.y > fair.small.height(Flat(n.at)) + 0.3f || n.stay.perched || n.stay.leaps) continue;
                 var p = Flat(n.at);
                 var ground = b.low ? fair.small : fair.big;
                 if (!ground.Free(p) && (ground.Nearest(p) - p).magnitude > 0.3f) bad.Add($"{b.name} at {t / Hour:0.00}, {plan.site.Local(p)}: {n.stay.why}");
@@ -321,16 +321,16 @@ public class VillageBeastsTests
         Assert.IsTrue(v.Loose(goat, t1 + 1f));
         Run(v, t1 + 1f, t1 + 2f, crew);
         Assert.IsTrue(v.Told(k, 0, false, Flat(crew[0].feet), t1 + 2f));
-        Assert.IsTrue(goat.Away(15f * Hour), "off her rope till dusk");
+        Assert.IsTrue(goat.Away(t1 + 40f), "off her rope");
         int looks = 0;
         foreach (var p in v.alive.life.people)
         {
-            var n = v.alive.life.Now(p, 13f * Hour);
+            var n = v.alive.life.Now(p, t1 + 32f);
             var was = n.looks;
-            v.Seen(p.index, ref n, 13f * Hour);
+            v.Seen(p.index, ref n, t1 + 32f);
             if (n.seen && n.looks != was) looks++;
         }
-        TestContext.Out.WriteLine($"{looks} look at the loose goat at 13:00; she eats at {plan.site.Local(Flat(goat.errand.At(13f * Hour).at))}");
+        TestContext.Out.WriteLine($"{looks} look at the loose goat half a minute after; she eats at {plan.site.Local(Flat(goat.errand.At(t1 + 32f).at))}");
         Assert.Greater(looks, 0, "somebody notices");
         Smooth(v, k, t1 + 2.3f, 20.5f * Hour, 2.2f);
         Assert.IsFalse(goat.Away(20.5f * Hour), "home by night");
@@ -344,6 +344,157 @@ public class VillageBeastsTests
         Assert.Less(least, 0.8f);
         Smooth(w, w.all.IndexOf(w.dog), t2, t2 + 90f, 2.2f);
         Assert.Greater(Pose(w, w.dog, t2 + 90f).hind, 0.9f, "and lies down again");
+    }
+
+    [Test]
+    public void HeLiesByTheHourAndWhereTheSunIs()
+    {
+        var ways = new Dictionary<float, int> { [6.8f] = AshoreShapes.Curled, [9f] = AshoreShapes.OnAHip, [13f] = AshoreShapes.FlatOut, [15.6f] = -AshoreShapes.OnAHip, [16.7f] = AshoreShapes.Sphinx };
+        foreach (var (h, way) in ways)
+        {
+            var p = Pose(fair, fair.dog, h * Hour);
+            Assert.AreEqual(way, p.lies, $"at {h}");
+            Assert.Greater(p.bow, 0.9f, $"asleep at {h}");
+        }
+        for (float h = 7f; h < 16.5f; h += 0.2f) Assert.IsTrue(fair.InSun(Pose(fair, fair.dog, h * Hour).at + Vector3.up * 0.2f, h), $"in the sun at {h:0.0}");
+        int scratches = fair.dog.day.stays.Count(s => s.does == BeastDoes.Scratch);
+        Assert.AreEqual(4, scratches);
+    }
+
+    [Test]
+    public void ABoatThatLandsIsGreeted()
+    {
+        var v = Made();
+        float from = 9f * Hour;
+        v.sail = true;
+        Run(v, from, from + 30f, null);
+        v.sail = false;
+        v.landed = true;
+        Run(v, from + 30f, from + 36f, null);
+        var p = Pose(v, v.dog, from + 36f);
+        Assert.Greater(p.own, 0.9f, "his tail");
+        Assert.Less(p.hind, 0.1f, "on his feet");
+        Assert.Greater(plan.site.Local(Flat(p.at)).y, 53f, "at the dock's end");
+        Run(v, from + 36f, from + 80f, null);
+        Assert.Greater(Pose(v, v.dog, from + 80f).hind, 0.9f, "and lies down again");
+    }
+
+    [Test]
+    public void TwoHandsOnHimAndHeRollsOver()
+    {
+        var v = Made();
+        float t = 9f * Hour;
+        var feet = v.dogLies - new Vector3(plan.site.Side.x, 0f, plan.site.Side.y) * 0.9f;
+        var crew = new List<BeastCrew> { Crew(feet), Crew(feet + new Vector3(0.6f, 0f, 0f), who: 1) };
+        Run(v, t, t + 2f, crew);
+        var eye = feet + Vector3.up * 1.65f;
+        int dog = v.all.IndexOf(v.dog);
+        Assert.IsTrue(v.Within(eye, VillageBeasts.Side(v.Pose(dog, t + 2f)) - eye, 1f, t + 2f, out var touched));
+        Assert.AreEqual(dog, touched.which);
+        Assert.IsTrue(v.Told(dog, 0, true, default, t + 2f));
+        Run(v, t + 2f, t + 8f, crew);
+        var one = v.Pose(dog, t + 8f);
+        Assert.Greater(one.own, 0.05f, "his tail beats the boards");
+        Assert.Less(one.bow, 0.5f, "he looks round");
+        Assert.AreEqual(AshoreShapes.OnAHip, one.lies, "one hand: he stays as he lies");
+        Assert.IsTrue(v.Told(dog, 1, true, default, t + 8f), "a friend's hand too");
+        Run(v, t + 8f, t + 13f, crew);
+        var two = v.Pose(dog, t + 13f);
+        Assert.AreEqual(AshoreShapes.OnTheBack, two.lies);
+        Assert.Greater(two.roll, 0.95f);
+        Assert.Greater(two.paw, 0.05f, "and a hind leg runs");
+        Assert.IsTrue(v.Told(dog, 0, false, default, t + 13f));
+        Assert.IsTrue(v.Told(dog, 1, false, default, t + 13f));
+        Run(v, t + 13f, t + 16f, crew);
+        Assert.AreEqual(AshoreShapes.OnTheBack, v.Pose(dog, t + 16f).lies, "he waits for more");
+        Run(v, t + 16f, t + 24f, crew);
+        Assert.AreEqual(AshoreShapes.OnAHip, v.Pose(dog, t + 24f).lies);
+        Assert.Greater(v.Pose(dog, t + 24f).bow, 0.9f, "asleep again");
+        var other = Made();
+        Run(other, t, t + 2f, crew);
+        other.Told(dog, 0, true, default, t + 2f, 2);
+        Run(other, t + 2f, t + 8f, crew);
+        Assert.AreEqual(AshoreShapes.OnTheBack, other.Pose(dog, t + 8f).lies, "one friend's two hands are two");
+    }
+
+    [Test]
+    public void EachHenHasHerOwnPlaceOnThePoleAndInTheDust()
+    {
+        Assert.AreEqual(2, fair.poles.Count);
+        var again = Made(5);
+        foreach (var h in fair.hens.Append(fair.cock))
+        {
+            var same = again.all[fair.all.IndexOf(h)];
+            var night = Pose(fair, h, 23f * Hour);
+            Assert.Greater(night.at.y - fair.small.height(Flat(night.at)), 0.2f, "off the ground");
+            Assert.Less((night.at - Pose(again, same, 23f * Hour).at).magnitude, 0.02f, "the same place another night");
+            foreach (var o in fair.hens)
+                if (o != h) Assert.Greater((Pose(fair, o, 23f * Hour).at - night.at).magnitude, 0.27f);
+            if (h == fair.cock) continue;
+            Vector2? Hollow(Beast b) => b.day.stays.FirstOrDefault(s => s.why != null && s.why.StartsWith("in the dust")) is { } s ? Flat(s.path[0]) : null;
+            if (Hollow(h) is { } a && Hollow(same) is { } b) Assert.Less((a - b).magnitude, 0.3f, "her own hollow");
+        }
+    }
+
+    [Test]
+    public void TheGoatIsWhereSheShouldNotBe()
+    {
+        var o = TestContext.Out;
+        var green = fair.goats[0];
+        var benched = green.day.stays.Where(s => s.perched).ToList();
+        Assert.AreEqual(1, benched.Count, "once a day on the old man's bench");
+        for (float t = benched[0].from; t < benched[0].to; t += 1f)
+            foreach (int who in new[] { HomeCast.Neth, HomeCast.Zer })
+                Assert.Greater((fair.alive.life.Now(fair.alive.life.people[who], t).at - benched[0].path[0]).magnitude, 1.5f, "while nobody sits there");
+        var shade = green.day.stays.Concat(fair.goats[1].day.stays).Where(s => s.why == "in the shade at noon").ToList();
+        o.WriteLine($"on the bench at {benched[0].from / Hour:0.00}, {shade.Count} times in the shade, {fair.goats[1].day.stays.Count(s => s.does == BeastDoes.Rear)} times on her hind legs");
+        foreach (var s in shade) Assert.IsFalse(fair.InSun(s.path[0] + Vector3.up * 0.5f, fair.alive.HourAt((s.from + s.to) * 0.5f)));
+        Assert.Greater(fair.goats[1].day.stays.Count(s => s.does == BeastDoes.Rear), 4);
+    }
+
+    [Test]
+    public void TheOldManFetchesTheLooseGoat()
+    {
+        var v = Made();
+        var goat = v.goats[1];
+        int k = v.all.IndexOf(goat);
+        float t = 8f * Hour;
+        var crew = new List<BeastCrew> { Crew(goat.day.At(t).at + new Vector3(1f, 0f, 0f)) };
+        Run(v, t, t + 1f, crew);
+        v.Told(k, 0, true, default, t + 1f);
+        Run(v, t + 1f, t + 2f, crew);
+        v.Told(k, 0, false, Flat(crew[0].feet), t + 2f);
+        Assert.AreEqual(1, v.fetches.Count);
+        var (from, to) = v.fetches[0];
+        TestContext.Out.WriteLine($"let go at {t / Hour:0.00}, fetched {from / Hour:0.00} to {to / Hour:0.00}, at her stake {goat.errandTo / Hour:0.00}");
+        Assert.Less(goat.errandTo, 18.4f * Hour, "before dusk");
+        var neth = v.alive.life.people[HomeCast.Neth];
+        Vector3? was = null;
+        for (float s = from - 2f; s < to + 2f; s += 0.1f)
+        {
+            var n = v.alive.life.Now(neth, s);
+            if (was is { } w) Assert.Less((n.at - w).magnitude, 0.3f, $"at {s / Hour:0.000}");
+            was = n.at;
+            if (goat.errand.At(s).stay.why == VillageBeasts.LedHome) Assert.That((Flat(n.at) - Flat(v.Pose(k, s).at)).magnitude, Is.InRange(0.45f, 5f), $"leads her at {s / Hour:0.000}");
+        }
+        Smooth(v, k, t + 2.3f, goat.errandTo + 5f, 2.2f);
+    }
+
+    [Test]
+    public void TheFishIsEatenAndGone()
+    {
+        var v = Made();
+        float t = 9f * Hour;
+        var fish = Flat(v.dogLies) - plan.site.toSea * 3f;
+        v.Fish(fish, t);
+        float gone = float.NaN;
+        for (float s = t; s < t + 90f && float.IsNaN(gone); s += 0.25f)
+            if (v.Eaten(s) is { } at)
+            {
+                gone = s;
+                Assert.Less((at - fish).magnitude, 0.01f);
+            }
+        Assert.That(gone - t, Is.InRange(8f, 40f));
     }
 
     static void Smooth(VillageBeasts v, int k, float from, float to, float most)
@@ -445,6 +596,7 @@ public class VillageBeastsTests
                 if (was is { } w && (at - w).magnitude > (b == v.cat ? 0.95f : 0.4f)) bad.Add($"{b.name} leaps {(at - w).magnitude:0.00} m at {t / Hour:0.00}: {b.day.At(t).stay.why}");
                 was = at;
                 var ground = b.low ? v.small : v.big;
+                if (b.day.At(t).stay is { perched: true } or { leaps: true }) continue;
                 if (!(b == v.cat && at.y > ground.height(Flat(at)) + 0.3f) && !ground.Free(Flat(at)) && (ground.Nearest(Flat(at)) - Flat(at)).magnitude > 0.3f) bad.Add($"{b.name} where nobody can stand at {t / Hour:0.00}");
             }
         }

@@ -235,7 +235,7 @@ public sealed class FolkLaid
                 {
                     float dt = Mathf.Min(Step, to - t);
                     t += dt;
-                    seen = now == null ? body.Step(life, t, dt) : body.Step(now(p, t), t, dt, null, voice(p, t));
+                    seen = now == null ? body.Step(life, t, dt) : body.Step(now(p, t), t, dt, null, voice?.Invoke(p, t));
                 }
                 if (seen) Drawn(frames[f], body, (body.Now.at - eye).magnitude < NearTo, hat(p.index));
             }

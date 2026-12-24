@@ -122,7 +122,12 @@ public sealed partial class VillageBeasts : Beasts
             }
             if (greets && t < leaves - rises * 2f - 1f) want = rises;
         }
+        Landed(t);
+        Hears(t, others);
+        Under(t, first);
         if (dog.Away(t)) return;
+        if (there && fond > 0f && dogOut <= rises + 0.2f) want = 0f;
+        else if (there && lands > 0f && dogOut > rises) want = outMost - SitsIn;
         if (!there)
         {
             dogOut = dogWas = 0f;
@@ -137,22 +142,54 @@ public sealed partial class VillageBeasts : Beasts
         gladness = Mathf.MoveTowards(gladness, pleased ? 1f : 0f, 1.5f * step);
     }
 
+    public const float Greets = 14f;
+    float lands, near = 99f, heard, heardWas, liftedAt = float.NegativeInfinity;
+    bool cameNear;
+
+    public bool landed;
+
+    void Landed(float t)
+    {
+        if (landed) lands = Greets;
+        landed = false;
+        lands = Mathf.Max(0f, lands - 1f / PerSecond);
+    }
+
+    void Hears(float t, IReadOnlyList<Vector3> others)
+    {
+        var at = dog.day.At(t).at;
+        float least = 99f;
+        foreach (var c in crew) least = Mathf.Min(least, (c.feet - at).magnitude);
+        if (others != null)
+            foreach (var o in others) least = Mathf.Min(least, (o - at).magnitude);
+        heardWas = heard;
+        heard = Mathf.MoveTowards(heard, least < 5f && Mathf.Abs(least - near) > 0.07f ? 1f : 0f, 2.4f / PerSecond);
+        bool now = least < 2.6f;
+        if (now && !cameNear) liftedAt = t;
+        cameNear = now || cameNear && least < 4f;
+        near = least;
+    }
+
+    void Hearing(ref AshorePose p, float t)
+    {
+        if (p.fore < 0.9f || p.hind < 0.9f) return;
+        float into = t - liftedAt;
+        p.heard = Mathf.Max(p.heard, Mathf.Lerp(heardWas, heard, Part));
+        if (into is >= 0f and < 1.6f) p.own = Mathf.Max(p.own, 0.8f * BeastMoves.S(0f, 0.35f, into) * (1f - BeastMoves.S(0.9f, 1.6f, into)));
+    }
+
     AshorePose OnTheDock(AshorePose p, float t)
     {
         float out_ = Mathf.Lerp(dogWas, dogOut, Part), rises = BeastMoves.Rises(AshoreKind.Dog), walks = dogsWay.to - dogsWay.from, way = Mathf.Lerp(dogWayWas, dogWay, Part);
         if (out_ <= 0.001f)
         {
-            foreach (var c in crew)
-            {
-                float d = (c.feet - p.at).magnitude;
-                float looks = 1f - BeastMoves.S(1.1f, 1.9f, d);
-                if (p.hind > 0.9f && looks > 0f) p.own = Mathf.Max(p.own, 0.25f * looks);
-            }
+            Hearing(ref p, t);
+            Pleased(ref p, t);
             return p;
         }
         float lies = p.facing;
         p.at = dogLies;
-        p.fore = p.hind = p.roll = p.go = 0f;
+        p.fore = p.hind = p.roll = p.go = p.paw = p.heard = 0f;
         if (out_ < rises)
         {
             BeastMoves.Rising(ref p, out_, true);
@@ -173,6 +210,7 @@ public sealed partial class VillageBeasts : Beasts
             float sits = BeastMoves.S(rises + walks, outMost, out_);
             p.hind = sits;
             p.bow -= 0.35f * sits;
+            if (lands > 0f) p.own = Mathf.Max(p.own, 1f - sits);
             p.facing = BeastDay.Turned(p.facing, plan.site.Facing * Mathf.Deg2Rad, sits);
         }
         float glee = Mathf.Lerp(gladWas, gladness, Part);
@@ -188,6 +226,7 @@ public sealed partial class VillageBeasts : Beasts
             p.bow = Mathf.Lerp(p.bow, -0.8f, glee);
             p.look = 0.15f * Mathf.Sin(t * 2.3f) * glee;
         }
+        Pleased(ref p, t);
         return p;
     }
 
@@ -210,17 +249,41 @@ public sealed partial class VillageBeasts : Beasts
         if (b == dog && DogLiesThere(t)) return OnTheDock(p, t);
         Moved(b, ref p, n);
         InHand(k, b, ref p, t);
+        if (b != dog) return p;
+        Hearing(ref p, t);
+        Pleased(ref p, t);
         return p;
     }
 
     protected override Vector3? RopeEnd(Beast b, float t)
     {
         if (HeldNow(b) is { } h && Hand(h.who) is { } hand) return hand;
-        return b.Away(t) ? null : base.RopeEnd(b, t);
+        if (!b.Away(t)) return base.RopeEnd(b, t);
+        return b.errand.At(t).stay.why == LedHome && alive.life.Now(Who(HomeCast.Neth), t) is { seen: true } old ? old.at + Vector3.up * 0.95f : null;
+    }
+
+    public const float PolesTo = 45f;
+
+    static void Stick(AshoreBody body, Vector3 from, Vector3 to, float thick)
+    {
+        body.rings[0] = new AshoreBody.Ring(from, thick, thick, StakeColour, StakeColour);
+        body.rings[1] = new AshoreBody.Ring(to, thick, thick, StakeColour, StakeColour);
+        body.Tube(2, 3);
     }
 
     protected override void More(AshoreBody body, Vector3 origin, Vector3 eye, float t)
     {
+        foreach (var pole in poles)
+        {
+            if ((pole[0] - eye).magnitude > PolesTo) continue;
+            Vector3 a = pole[0] - origin, b = pole[pole.Length - 1] - origin, on = (b - a).normalized * 0.22f;
+            Stick(body, a - on, b + on, 0.022f);
+            foreach (var e in new[] { a - on * 0.4f, b + on * 0.4f })
+            {
+                float foot = small.height(new Vector2(e.x + origin.x, e.z + origin.z)) - origin.y - 0.1f;
+                Stick(body, new Vector3(e.x, foot, e.z), e + Vector3.up * 0.08f, 0.026f);
+            }
+        }
         if (float.IsNaN(headGiven) || t < headGiven - 1.2f || t > headGiven + 10f || dog.Away(t)) return;
         var p = Pose(all.IndexOf(dog), t);
         var mouth = p.at + p.Ahead * 0.62f - origin;
