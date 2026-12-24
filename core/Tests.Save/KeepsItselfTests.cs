@@ -256,6 +256,16 @@ public class KeepsItselfTests
     }
 
     [Test]
+    public void AFriendWhoseGameIsStillStartingIsNotTakenToStandAtTheMiddleOfTheMap()
+    {
+        var atHome = new Vector3(146f, 3f, 322f);
+        Assert.IsFalse(CrewToCome.Heard(Vector3.zero, false), "nothing was told of them yet, and the middle of the map is near the village: they were left on the first island");
+        Assert.IsFalse(new CrewToCome().ComesToTheHost("Wren", Vector3.zero, false, atHome));
+        Assert.IsTrue(CrewToCome.Heard(new Vector3(840f, 1f, 950f), false));
+        Assert.IsTrue(CrewToCome.Heard(Vector3.zero, true));
+    }
+
+    [Test]
     public void AFriendPutAshoreIsHeldUntilTheLandStandsOnTheirMachine()
     {
         Assert.IsTrue(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 6f, waited: 0f), "let go now they would swim under the hill for good");
