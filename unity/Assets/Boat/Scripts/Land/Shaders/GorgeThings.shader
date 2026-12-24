@@ -45,7 +45,7 @@ Shader "Boat/Gorge Things"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; float3 world : TEXCOORD2; };

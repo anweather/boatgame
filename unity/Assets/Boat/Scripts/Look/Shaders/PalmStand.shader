@@ -72,26 +72,18 @@ Shader "Boat/Palm Stand"
             #pragma vertex PalmForwardVertex
             #pragma fragment PalmForwardFragment
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE
-            #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile _ _LIGHT_LAYERS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
-            #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
             #include "../../World/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
@@ -115,17 +107,11 @@ Shader "Boat/Palm Stand"
             }
 
             void PalmForwardFragment(Varyings input, float2 leaf : TEXCOORD12, out half4 outColor : SV_Target0
-            #ifdef _WRITE_RENDERING_LAYERS
-                , out uint outRenderingLayers : SV_Target1
-            #endif
             )
             {
                 PalmBegin(input.instanceID);
                 StandInClip(input.positionCS.xy, palmBand);
                 LitPassFragment(input, outColor
-            #ifdef _WRITE_RENDERING_LAYERS
-                    , outRenderingLayers
-            #endif
                 );
                 outColor.rgb += PalmLeafAdded(input.positionWS, input.normalWS, input.uv, leaf);
             }
@@ -231,7 +217,6 @@ Shader "Boat/Palm Stand"
             #pragma vertex PalmDepthNormalsVertex
             #pragma fragment PalmDepthNormalsFragment
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
             #include "PalmSway.hlsl"
@@ -252,17 +237,11 @@ Shader "Boat/Palm Stand"
             }
 
             void PalmDepthNormalsFragment(Varyings input, out half4 outNormalWS : SV_Target0
-            #ifdef _WRITE_RENDERING_LAYERS
-                , out uint outRenderingLayers : SV_Target1
-            #endif
             )
             {
                 PalmBegin(input.instanceID);
                 StandInClip(input.positionCS.xy, palmBand);
                 DepthNormalsFragment(input, outNormalWS
-            #ifdef _WRITE_RENDERING_LAYERS
-                    , outRenderingLayers
-            #endif
                 );
             }
             ENDHLSL
