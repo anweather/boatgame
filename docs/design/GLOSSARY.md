@@ -155,6 +155,9 @@ and the sailing word follows once in brackets.
 : The deep night going 1.6 times as fast as the deep day (`SlowSun`), so that of a day's twenty minutes six are dark and not nearly eight; dusk and
   dawn as long as with the slow sun, noon and midnight where they were, the sun up earlier by the clock and down later.
 
+**Spire**
+: One of the tall needles of rock on the mountain of the city above the clouds (`PeakMountain.Spires`, brief 393): what is left between the upright joints of its granite, so they stand in rows, each with one or two lower horns at its side; the last ones stand in the sea. Not a **sea stack**, which the waves cut.
+
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
   day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
@@ -1087,6 +1090,9 @@ and the sailing word follows once in brackets.
   **cirrus** (thin streaks) and **cirrocumulus** (fine ripples).
   At a low sun the clouds' shadows in the air show as **rays** (crepuscular
   rays), fanning from the sun and meeting again at the point opposite it.
+
+**Cloud belt**
+: The flat sheet of cloud that lies against the flanks of a mountain higher than the clouds' floor (1,500 m; `MountainCloud`), many times wider than it is thick and torn away behind it, so the top stands over it. Not a **cloud cap**, which lies on a top.
 
 **Cloud cap**
 : The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.

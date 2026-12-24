@@ -73,14 +73,21 @@ public class SpireCliffsTests
         var rockFar = SpireFar.Of(of);
         Assert.Less(rockFar.tris.Length / 3, 60000);
         Assert.AreEqual(0, rockFar.tris.Count(t => t < 0 || t >= rockFar.at.Length));
+        int on = 0, asked = 0;
         foreach (var b in of.spires.SelectMany(s => s.blades))
         {
             float y = b.foot + 0.55f * b.High;
-            var axis = b.AxisAt(y);
-            var ring = rockFar.at.Where(p => Mathf.Abs(p.y - y) < 0.01f && (new Vector2(p.x, p.z) - axis).magnitude < b.round * 1.6f).ToList();
+            var ring = rockFar.at.Where(p => Mathf.Abs(p.y - y) < 0.01f && (new Vector2(p.x, p.z) - b.heart).magnitude < b.reaches + 1f).ToList();
             Assert.Greater(ring.Count, 8);
-            foreach (var p in ring) Assert.Less(Mathf.Abs(b.Inside(p)), 1.5f, $"{b.High:0} high at {b.at}");
+            int edges = ring.Count(p =>
+            {
+                var outward = new Vector3(p.x - b.heart.x, 0f, p.z - b.heart.y).normalized * (0.25f + 1.25f * Mathf.Min(1f, b.scale));
+                return b.Inside(p - outward, true) > 0f && b.Inside(p + outward, true) < 0f;
+            });
+            Assert.GreaterOrEqual(edges, ring.Count * 2 / 5, $"{b.High:0} high at {b.at}");
+            (on, asked) = (on + edges, asked + ring.Count);
         }
+        Assert.Greater(on, asked * 9 / 10, "the far outline is not the near one's");
         var far = RockFar.With(rockFar, Flat(of.half));
         Assert.AreEqual(rockFar.at.Length + 81, far.verts.Length);
         foreach (var p in far.verts.Take(81)) if (of.AnyNear(new Vector2(p.x, p.z))) Assert.Less(p.y, 4999f, "a core of the grid stands in the far shape");

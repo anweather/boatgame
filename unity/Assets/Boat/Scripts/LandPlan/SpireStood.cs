@@ -7,7 +7,8 @@ public sealed class SpireStood
     public int seed;
     public IMadeGround ground;
     public Vector2 centre;
-    public float half, reach, step, peak;
+    public float half, reach, step, peak, seenTo;
+    public PlantedIsland planted;
 }
 
 public interface ISpiresStood

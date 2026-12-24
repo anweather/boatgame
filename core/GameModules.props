@@ -1430,6 +1430,7 @@
     <GameModuleFile Include="$(Game)Far/IslandFar.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/IslandsSeen.cs"                                   Module="far" />
     <GameModuleFile Include="$(Game)Far/Reach.cs"                                         Module="far" />
+    <GameModuleFile Include="$(Game)Far/ViewSums.cs"                                      Module="far" />
     <GameModuleFile Include="$(Game)Far/SphereWorld.cs"                                   Module="far" />
     <GameModuleFile Include="$(Game)Far/WorldShapes.cs"                                   Module="far" />
     <GameModuleFile Include="$(Game)Sky/AboveTheClouds.cs"                                Module="sky" />

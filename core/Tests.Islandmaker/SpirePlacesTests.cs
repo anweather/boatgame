@@ -50,6 +50,47 @@ public class SpirePlacesTests
     }
 
     [Test]
+    public void AWoodStandsAtItsFootAndNoTreeOnANeedleOrTheLanding([Values] SpireSize size)
+    {
+        var isle = new SpireIslesHanded.Isle(new SpirePlace(size, 406, Vector2.zero));
+        var stood = isle.Stood(1);
+        var plan = IslandPlan.MakeSpireIsle(stood, 1);
+        int n = plan.GridPoints(out float step);
+        var high = new float[n * n];
+        LowWork.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++) high[j * n + i] = isle.Ground.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
+        });
+        var trees = IslandPlanting.Lay(isle.Wood(1), isle.Ground, high, n, step, plan.half, new List<Vector3>(), true).pieces.Where(p => p.stem > 0f).ToList();
+        var rock = new SpireCliffs(isle.Shape, high, n, step, plan.half);
+        var kept = trees.Where(p => !rock.Changed(p.at.x, p.at.z)).ToList();
+        int left = kept.Count;
+        TestContext.Out?.WriteLine($"{size}: {trees.Count} trees, {left} clear of the rock, highest {kept.Max(p => p.at.y):0} m");
+        Assert.Greater(left, 150);
+        Assert.Greater(left, trees.Count / 2);
+        Assert.Less(kept.Max(p => p.at.y), isle.Shape.massif, "a tree over the tree line");
+        foreach (var p in kept) Assert.Less(isle.Shape.Rock(p.at + Vector3.up * 3f), 0f, $"a tree in the rock at {p.at}");
+        Assert.AreEqual(0, trees.Count(p => (p.Local - isle.Shape.landing).magnitude < SpireIslesHanded.LandingKept - 1f));
+    }
+
+    [Test]
+    public void TheGreatOneIsAToothOnTheLineFromAHundredKilometres()
+    {
+        var world = new IslandWorld();
+        var isles = new SpireIslesHanded(world);
+        isles.HandIn();
+        try
+        {
+            Assert.AreEqual(SpireIslesHanded.GreatSeenTo, world.Spires(1).Single(p => p.Landmark > 0f).Landmark);
+            Assert.AreEqual(isles.Nearest(1, SpireSize.Great, World.HomeCentre).place.centre, world.Spires(1).Single(p => p.Landmark > 0f).centre);
+        }
+        finally
+        {
+            RockHanded.Beside(null);
+        }
+    }
+
+    [Test]
     public void TheIslandsPlanHoldsThemWithTheirRock()
     {
         var world = new IslandWorld();

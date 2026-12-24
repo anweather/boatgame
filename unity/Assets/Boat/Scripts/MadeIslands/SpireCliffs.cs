@@ -6,7 +6,7 @@ using UnityEngine;
 // The rock of an island of spires (brief 406) as an isle raises, streams and draws it, as PeakCliffs is for the city above the clouds, whose rock and ways the great one holds too: the solid (SpireIsle.Rock) skinned in the cliffs' four finenesses, coarse for all of it, fine and solid at the feet where people come. What lies under the isle's own ground is left out; the ground's cores lie inside the rock wherever the rock is seen, so its grid keeps all its squares.
 public sealed class SpireCliffs : IBrokenRock, IBeddedRock
 {
-    public const float Sunk = 2.5f;
+    public const float Sunk = 2.5f, RoomBeside = 1.2f;
 
     static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
     static readonly Vector3 TownOff = new(SpireIsle.TownHalf, -SpireIsle.TownHigh, SpireIsle.TownHalf);
@@ -28,7 +28,15 @@ public sealed class SpireCliffs : IBrokenRock, IBeddedRock
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => None;
     public bool Hole(int i, int j) => false;
     public bool InHole(float x, float z) => false;
-    public bool Changed(float x, float z) => isle.AnyNear(new Vector2(x, z)) && isle.Rock(new Vector3(x, isle.Land(new Vector2(x, z)) + 1f, z)) > 0f;
+    public bool Changed(float x, float z)
+    {
+        var p = new Vector2(x, z);
+        if (isle.BarePast(p, Drawn(x, z))) return true;
+        if (!isle.AnyNear(p)) return false;
+        float land = isle.Land(p);
+        return isle.Rock(new Vector3(x, land + 1f, z)) > -RoomBeside || isle.Rock(new Vector3(x, land + 4f, z)) > -RoomBeside;
+    }
+
     public float TopAt(float x, float z, float from = float.MaxValue) => Drawn(x, z);
     public float StandsAt(float x, float z) => Drawn(x, z);
     public bool Seated(ref Vector3 at) => !Changed(at.x, at.z);
@@ -141,12 +149,12 @@ public sealed class SpireChunks : RockChunks
 
     static IEnumerable<CliffKey> Round(SpireCliffs of, SpireBlade b)
     {
-        float size = CliffKey.CellOf(CliffKey.Coarsest) * GorgeSkin.Cells, off = b.Reaches + 6f;
-        int x0 = Mathf.FloorToInt((b.at.x - off) / size), z0 = Mathf.FloorToInt((b.at.y - off) / size), wide = Mathf.FloorToInt((b.at.x + off) / size) - x0 + 1, deep = Mathf.FloorToInt((b.at.y + off) / size) - z0 + 1;
+        float size = CliffKey.CellOf(CliffKey.Coarsest) * GorgeSkin.Cells, off = b.reaches + 6f;
+        int x0 = Mathf.FloorToInt((b.heart.x - off) / size), z0 = Mathf.FloorToInt((b.heart.y - off) / size), wide = Mathf.FloorToInt((b.heart.x + off) / size) - x0 + 1, deep = Mathf.FloorToInt((b.heart.y + off) / size) - z0 + 1;
         for (int k = 0; k < wide * deep; k++)
         {
             int x = x0 + k % wide, z = z0 + k / wide;
-            for (int y = Mathf.FloorToInt((Lowest(of, x * size, z * size, size) - 8f) / size); y <= Mathf.FloorToInt((b.top + 12f) / size); y++) yield return new CliffKey(CliffKey.Coarsest, x, y, z);
+            for (int y = Mathf.FloorToInt((Lowest(of, x * size, z * size, size) - 8f) / size); y <= Mathf.FloorToInt((b.summit + 12f) / size); y++) yield return new CliffKey(CliffKey.Coarsest, x, y, z);
         }
     }
 

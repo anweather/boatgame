@@ -146,7 +146,7 @@ public sealed class BenchSail
         var plan = near.Find(q => (q.centre - asked.centre).sqrMagnitude < 1f) ?? asked;
         var shape = WorldShapes.Now;
         float eye = cam.position.y - level, fov = Camera.main.fieldOfView, rows = Screen.height;
-        float Pixels(float high) => Reach.PixelsOver(shape, high, off, eye, fov, rows);
+        float Pixels(float high) => ViewSums.PixelsOver(shape, high, off, eye, fov, rows);
         var r = new Sample { made = !plan.outline, detail = plan.outline ? "outline" : plan.coarse ? "coarse" : "whole", near = Islands.Instance != null && Islands.Instance.ShowsNear(plan), far = FarShapes.DrewLast(new IslandSeen(plan), out float top) };
         r.want = Pixels(Mathf.Max(plan.peak, 1f));
         r.drawn = r.near ? r.want : r.far ? Pixels(top) : 0f;
