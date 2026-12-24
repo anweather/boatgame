@@ -27,7 +27,7 @@ public static class BlackRiver
 {
     public const float Sea = 4f, Lake = 0.02f, Pool = -5f, Flow = 18f, LoudFlow = 11f, QuietFlow = 7f;
     public const string Main = "the river", Loud = "the loud arm", Quiet = "the quiet arm", FallPool = "the pool under the fall", OnFoot = "the way up from the pool";
-    public static readonly Vector3 Begin = new(-104f, Sea, -97f), Fork = new(131f, 3.25f, -88f), Lip = new(160f, 2.8f, -50f), LineFrom = new(146.3f, 4.5f, -82.2f), LineTo = new(154f, 4.35f, -58.6f);
+    public static readonly Vector3 Begin = new(-85f, Sea, -97.5f), Fork = new(131f, 3.25f, -88f), Lip = new(160f, 2.8f, -50f), LineFrom = new(146.3f, 4.5f, -82.2f), LineTo = new(154f, 4.35f, -58.6f);
 
     static PassagePoint W(float x, float z, float level, float wide, float deep, float roof) => new(x, level - deep, z, wide, deep + roof) { deep = deep };
 

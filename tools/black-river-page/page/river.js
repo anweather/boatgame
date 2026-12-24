@@ -368,7 +368,7 @@ export class River {
     gl.disable(gl.BLEND);
     const mirrors = !this.plain && level !== null && eye[1] > level + 0.02;
     if (mirrors) {
-      const w = Math.max(1, wide >> 1), h = Math.max(1, high >> 1), m = this.target(w, h), seen = new Float32Array(view.seen), back = new Float32Array(view.back);
+      const whole = eye[0] > 312 ? 0 : 1, w = Math.max(1, wide >> whole), h = Math.max(1, high >> whole), m = this.target(w, h), seen = new Float32Array(view.seen), back = new Float32Array(view.back);
       for (let k = 0; k < 4; k++) {
         seen[12 + k] += seen[4 + k] * 2 * level;
         seen[4 + k] *= -1;

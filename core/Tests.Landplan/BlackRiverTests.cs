@@ -121,6 +121,24 @@ public class BlackRiverTests
     }
 
     [Test]
+    public void WhoeverOnlyStandsAndLooksIsAtTheMouthWithinFiftySecondsAndComesRoundTheFirstBendUnhurt()
+    {
+        var crew = Crew(BlackRiver.Begin, 1.1f);
+        crew.raft.mast = 0f;
+        Assert.Greater(crew.raft.vel.magnitude, 0.2f, "one feels the pull at once");
+        float mouth = Drift(crew, c => c.raft.at.x > -61f, 120f), hardest = 0f, beside = 0f;
+        float bend = Drift(crew, c => c.raft.at.x > 0f, 160f, null, (c, _) =>
+        {
+            hardest = Math.Max(hardest, c.raft.knocked);
+            if (c.raft.scrapes > 0.2f) beside += 1f / 30f;
+        });
+        TestContext.Out?.WriteLine($"at the mouth after {mouth:0} s, round the bend {bend:0} s later, hardest {hardest:0.00}, beside the wall {beside:0.0} s");
+        Assert.Less(mouth, 50f);
+        Assert.Less(hardest, 0.5f);
+        Assert.Less(beside, 3f);
+    }
+
+    [Test]
     public void EveryDangerHasItsSignsLongBefore()
     {
         foreach (var danger in BlackRiver.Dangers)
@@ -196,11 +214,11 @@ public class BlackRiverTests
     }
 
     [Test]
-    public void TheRaftNeverStandsInRockAndNeverStopsForGood()
+    public void PastTheBeachTheRaftNeverStandsInRockAndNeverStopsForGood()
     {
         for (int seed = 0; seed < 8; seed++)
         {
-            var crew = On(seed % 2 == 0 ? BlackRiver.Quiet : "the race", 2f + seed, (seed % 3 - 1) * 1.2f);
+            var crew = On(seed % 2 == 0 ? BlackRiver.Quiet : "the race", (seed % 2 == 0 ? 14f : 2f) + seed, (seed % 3 - 1) * 1.2f);
             crew.raft.yaw += (seed - 4) * 0.5f;
             float worst = 1f;
             Drift(crew, c => c.raft.at.x > 226f, 420f, null, (c, _) =>

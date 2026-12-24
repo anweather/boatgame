@@ -9,7 +9,7 @@ Film: [the whole way](the-whole-way.mp4), small, four times as fast as it is, wi
 
 ## The score
 
-Minutes are of somebody who knows the way and never stops (9 min 51 s from the cove to the town's quay, `BlackRiverTests`). Nobody has gone down it for the first time: how long that takes is not measured.
+Minutes are of somebody who knows the way and never stops (9 min 27 s from the cove to the town's quay, `BlackRiverTests`). Nobody has gone down it for the first time: how long that takes is not measured.
 
 | Min | Where | What it does |
 |---|---|---|
@@ -51,11 +51,11 @@ Two on one raft: whoever has been on the river longest works her for both, the o
 - **The rules** (plain C#, `unity/Assets/Boat/Scripts/LandPlan/Hollow/`): `BlackRiver` (the way, its landings, dangers and signs; laid into `HollowWayIn`'s rock, in the same metres), `RiverRun` (the current: the arm's water over its room there), `RiverRaft`, `RiverCrew` (the hands), `RiverPilot` (somebody who knows the way, for tests and films).
 - **Tests:** `core/Tests.Landplan/BlackRiverTests`, 13; `HollowWayInTests` hold as before.
 - **The page:** `node tools/black-river-page/make.mjs` (3 min), `town.mjs` (the town from `pages/hollow`, made coarse), `look.mjs pictures|films`, `page.test.mjs`; `--publish "<what changed>"` puts it on `pages/black-river`. The water is the gorge's own shader, handed a lamp and a mirror for sun and sky; the raft is the crossing's.
-- **What it costs:** 27 MB, up to about 0.7 million triangles a frame in the tunnels. **Timed on no real card**; it lowers its own size when a frame takes over 26 ms.
+- **What it costs:** 27 MB, up to about 0.7 million triangles a frame in the tunnels. On the user's PC it opened in 2.8 s and ran at 8 ms a frame (the curator, 24 December, the version before this); no phone tried. It lowers its own size when a frame takes over 26 ms.
 
 ## Rounds
 
-[Five, one after the stranger, and one after the curator's note](rounds/).
+[Five, one after the stranger, one after the curator's note, one after the curator rode it](rounds/).
 
 | Round | What was wrong, most of it mended in the next |
 |---|---|
@@ -65,7 +65,10 @@ Two on one raft: whoever has been on the river longest works her for both, the o
 | 4 | cracks in the rock like worms, foam that drew itself out longer by the minute |
 | 5 | the paddle hand in the middle of the view, the torches under the fall lay under water |
 | 6 | hands without fingers, a rope that reassures; stone pale and smooth near the lamp |
-| 7 | the way in's own stone (brief 332's `stone.js`), a lamp that swings with the raft, gulls over the cove that never sit, the newest town |
+| 7 (ridden by the curator) | two minutes and a half to the mouth for whoever only looks, the raft along the wall in the first bend, the last pipe lit by nobody's lamp, the town all one cream |
+
+Mended after the curator's notes: the way in's own stone (brief 332's `stone.js`), a lamp that swings with the raft, gulls over the cove that never sit, the newest town with black between its lamps; whoever only stands and looks is at the mouth after 37 s
+and comes round the first bend without touching rock.
 
 **A stranger** (an agent shown 14 stills in order, told nothing): would go on everywhere but in the dark, "not until I have light"; most afraid under the low roof; would remember that, the ember, and "the lit town after all that dark".
 At the fork it took the wrong arm: "bigger, straight ahead, headroom". A still has no sound, and the sound is that arm's sign.
@@ -75,6 +78,7 @@ The strung rope reassured it, where it should warn: pieces of a raft hang in it 
 
 - **Nobody has heard it.** The sounds are sums made in the page (`heard.js`). The dark by ear (brief 320) is not in it, and the fall's roar is the river's most important sign.
 - The stone has brief 332's patterns, not its rock: its beds as ledges in the shape itself, its worn holds and its mud are not in here.
+- The dark block with a lamp on it, at the right of the lake, is the hollow's own: the rock of its fall, with the smithy on top. From here nobody can tell.
 - Foam still lies in patches along the stream more than it turns in the eddies behind stones.
 - Rock is drawn out along the narrow tunnels, columns are too even, the town's hung houses stand in copied rows from far.
 - Two hands that work look stiff. On a phone one thumb goes and a held finger works both hands; tried on no phone.

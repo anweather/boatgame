@@ -103,7 +103,7 @@ void main() {
     if (w < 0.06) continue;
     vec3 u = k == 0 ? vec3(0, 0, 1) : vec3(1, 0, 0), v = k == 1 ? vec3(0, 0, 1) : vec3(0, 1, 0);
     vec2 uv = vec2(dot(p, u), dot(p, v)), x = vec2(dot(dx, u), dot(dx, v)), y = vec2(dot(dy, u), dot(dy, v)), lean = vec2(0.0);
-    if (cut > 0.03) { vec4 t = laid(hollows, uv, x, y, quick > 0.62 ? 0.95 : 1.6); lean += (t.rg - 0.5) * 1.9 * cut; cavity += t.b * cut * w; paint += t.a * cut * w; }
+    if (cut > 0.03) { vec4 t = laid(hollows, uv, x, y, quick > 0.62 ? 0.95 : 1.6); lean += (t.rg - 0.5) * 2.7 * cut; cavity += t.b * cut * w; paint += t.a * cut * w; }
     if (slowly > 0.03) { vec4 t = laid(hollows, uv, x, y, 3.1); lean += (t.rg - 0.5) * 1.7 * slowly; cavity += t.b * slowly * w; paint += t.a * slowly * w; }
     if (rough > 0.03) { vec4 t = laid(broken, uv, x, y, 1.9); lean += (t.rg - 0.5) * 2.2 * rough; cavity += t.b * rough * w; paint += t.a * rough * w; }
     vec4 t = laid(grit, uv, x, y, 0.36), g = laid(grit, uv.yx + 0.37, x.yx, y.yx, 1.55);
@@ -112,7 +112,7 @@ void main() {
     vein += g.a * w;
     slope += (u * lean.x + v * lean.y) * w;
   }
-  vec3 bump = -slope * mix(1.0, 0.35, white) + (mid.rgb - 0.5) * 0.4;
+  vec3 bump = -slope * mix(1.0, 0.35, white) + (mid.rgb - 0.5) * 0.22;
   bump.y += slit * lower * 1.1;
   n = normalize(n + bump - n * dot(bump, n));
   float runs = 0.5 * texture(noises, vec3(p.x * 0.23, p.y * 0.021, p.z * 0.23)).a + 0.3 * texture(noises, vec3(p.x * 0.61, p.y * 0.05 + 0.4, p.z * 0.61)).a + 0.2 * mid.a, tone = 0.72 + 0.34 * own_;
@@ -282,7 +282,9 @@ vec3 SampleSH(vec3 n) {
   if (n.y > 0.9999) return ambient;
   vec3 still = reflect(normalize(at - eye), vec3(0.0, 1.0, 0.0));
   vec2 uv = gl_FragCoord.xy / screen + (n.xz - still.xz) * vec2(0.3, 0.3);
-  vec3 m = pow(max(texture(mirror, clamp(uv, 0.002, 0.998)).rgb, 0.0), vec3(2.2));
+  vec2 soft = vec2(1.1) / screen;
+  vec3 seen_ = 0.25 * (texture(mirror, clamp(uv + soft * vec2(1.0, 0.4), 0.002, 0.998)).rgb + texture(mirror, clamp(uv + soft * vec2(-0.4, 1.0), 0.002, 0.998)).rgb + texture(mirror, clamp(uv - soft * vec2(1.0, 0.4), 0.002, 0.998)).rgb + texture(mirror, clamp(uv - soft * vec2(-0.4, 1.0), 0.002, 0.998)).rgb);
+  vec3 m = pow(max(seen_, 0.0), vec3(2.2));
   return mirrored_ > 0.5 ? m / max(1.0 - m * 0.92, 0.08) / exposure * 1.18 : ambient;
 }
 ${caved}
@@ -290,7 +292,7 @@ float foamed(vec2 q, float coarse) {
   float sway = q.x + 3.4 * (Noise(vec2(q.x * 0.11, q.y * 0.08)) - 0.5) + 1.2 * (Noise(q * vec2(0.5, 0.33)) - 0.5), row = sway * 0.34 + 0.25, line = abs(fract(row) - 0.5) * 2.0, own = Noise(vec2(floor(row) * 7.3 + 2.0, q.y * 0.16));
   float lace = Noise(q * vec2(2.6, 1.9)) * 0.4 + Noise(q * vec2(6.1, 4.7) + 3.0) * 0.35 + mix(0.5, Noise(q * vec2(19.0, 16.0)), clamp(1.4 - coarse * 12.0, 0.0, 1.0)) * 0.25;
   float band = smoothstep(0.62, 0.06, line) * smoothstep(0.42, 0.62, own);
-  return smoothstep(0.74, 0.94, lace + 0.42 * band) * (0.5 + 0.5 * lace) * clamp(1.7 - coarse * 2.2, 0.0, 1.0);
+  return smoothstep(0.6, 1.08, lace + 0.42 * band) * (0.5 + 0.5 * lace) * clamp(1.7 - coarse * 2.2, 0.0, 1.0);
 }
 void main() {
   float day = said_.z * said_.z;
@@ -319,7 +321,7 @@ void main() {
   if (lines > 0.0) {
     float coarse = length(fwidth(uv_)), one = fract(clock / 7.0), two = fract(clock / 7.0 + 0.5);
     float foam = mix(foamed(vec2(uv_.x, uv_.y - speed * 7.0 * (one - 0.5)), coarse), foamed(vec2(uv_.x, uv_.y - speed * 7.0 * (two - 0.5) + 31.0), coarse), abs(one - 0.5) * 2.0);
-    foam *= lines * (1.0 - white) * smoothstep(1.9, 1.2, abs(uv_.x) / 9.0) * clamp(1.25 - length(at - eye) * 0.035, 0.06, 0.6);
+    foam *= lines * (1.0 - white) * smoothstep(1.9, 1.2, abs(uv_.x) / 9.0) * clamp(1.25 - length(at - eye) * 0.035, 0.06, 0.62);
     vec3 pale = vec3(0.8, 0.83, 0.8) * (ambient * 1.0 + lampHere * 0.7);
     c.rgb = mix(c.rgb, pale, clamp(foam, 0.0, 0.9));
     c.a = max(c.a, clamp(foam, 0.0, 0.9));
@@ -475,7 +477,9 @@ in float glows;
 out vec4 colour;
 void main() {
   if (under > -90.0 && at.y < under) discard;
-  vec3 c = 0.8 * own * own * exp2(glows * 16.0 - 13.0);
+  vec3 c = 0.95 * own * own * exp2(glows * 16.0 - 13.0);
+  float bright = max(c.r, max(c.g, c.b)) * exposure;
+  c *= bright / (bright + 0.3) * exp(-length(at - eye) * 0.0022);
   colour = vec4(seenBy(c * 0.9), 1.0);
 }` };
 

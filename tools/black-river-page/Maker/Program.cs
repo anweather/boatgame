@@ -207,7 +207,7 @@ public static class RiverMade
         return (sum + 0.035f * Mathf.Exp(-deep / 9f)) * drowned;
     }
 
-    static float Glow(Vector3 p, Vector3 way) => p.x > 296f && p.y < 14f ? 0.05f * Mathf.Exp(-Mathf.Max(0f, 326f - p.x) / 9f) * (0.4f + 0.6f * Mathf.Clamp01(way.x * 0.8f + 0.5f)) : p.x < 284f || p.y < 14f ? 0f : 0.14f * Mathf.Exp(-Mathf.Max(0f, 306f - p.x) / 7.5f) * (0.55f + 0.45f * Mathf.Clamp01(way.x + 0.5f));
+    static float Glow(Vector3 p, Vector3 way) => p.x > 296f && p.y < 14f ? 0.018f * Mathf.Exp(-Mathf.Max(0f, 326f - p.x) / 5f) * (0.4f + 0.6f * Mathf.Clamp01(way.x * 0.8f + 0.5f)) : p.x < 284f || p.y < 14f ? 0f : 0.14f * Mathf.Exp(-Mathf.Max(0f, 306f - p.x) / 7.5f) * (0.55f + 0.45f * Mathf.Clamp01(way.x + 0.5f));
 
     static float White(Vector3 p, Vector3 way)
     {
@@ -223,7 +223,7 @@ public static class RiverMade
         float runs = Mathf.Clamp01(GorgeNoise.At(p.x / 3.2f, p.y / 14f, p.z / 3.2f, 71) * 2.6f - 1.1f) * Mathf.Clamp01(1.2f - Mathf.Abs(way.y) * 1.4f);
         string place = rock.PlaceAt(p.x, p.y, p.z);
         if (place is "the still pool" or "the black glass") most = Mathf.Max(most, 0.35f + runs);
-        if (place is "the race" or "the low roof" or BlackRiver.Loud) runs = 0f;
+        if (place is "the race" or "the last water" or "the low roof" or BlackRiver.Loud) runs = 0f;
         return Mathf.Clamp01(Mathf.Max(most, runs * 0.85f));
     }
 

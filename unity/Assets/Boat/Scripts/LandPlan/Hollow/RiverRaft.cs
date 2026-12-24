@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class RiverRaft
 {
-    public const float Half = 1.2f, Long = 2f, Weighs = 900f, Turning = 1650f, MastAt = 1.4f, MastHigh = 4.2f, PostAt = -1.78f, PostHigh = 0.43f, HookHigh = 0.56f, RopeLong = 5.5f, LowersFor = 5f, Presses = 0.11f, Draws = 0.3f, Falling = 9.8f, FallsFor = 2.4f;
+    public const float Half = 1.2f, Long = 2f, Weighs = 900f, Turning = 1650f, MastAt = 1.4f, MastHigh = 4.2f, PostAt = -1.78f, PostHigh = 0.43f, HookHigh = 0.56f, RopeLong = 5.5f, LowersFor = 5f, Presses = 0.11f, Draws = 0.3f, Falling = 9.8f, CushionFrom = 62f, CushionTo = 150f, Cushion = 520f, Heads = 420f, FallsFor = 2.4f;
 
     public readonly RiverRun run;
     public readonly PassageRock rock;
@@ -22,6 +22,7 @@ public sealed class RiverRaft
         rock = run.rock;
         this.at = at;
         this.yaw = yaw;
+        vel = run.Current(at.x, at.y, at.z);
     }
 
     public Vector2 Ahead => new(Mathf.Sin(yaw), Mathf.Cos(yaw));
@@ -140,6 +141,13 @@ public sealed class RiverRaft
             turn += ((p.z - at.z) * force.x - (p.x - at.x) * force.y) / 6f;
         }
         if (run.At(at.x, at.y, at.z, out var here) && Mathf.Abs(here.off) < here.half * 1.3f) sum += here.way * (here.slope * Weighs * 9.8f);
+        if (run.arms[here.passage].name == BlackRiver.Main && here.along > CushionFrom && here.along < CushionTo && Mathf.Abs(here.off) < here.half * 1.4f)
+        {
+            float off = here.off / here.half, keeps = Mathf.Clamp(-off * Mathf.Abs(off) * 3f, -1f, 1f) * Cushion * Mathf.Clamp01(here.speed);
+            sum += new Vector2(here.way.y, -here.way.x) * keeps;
+            float turned = Mathf.Repeat(Mathf.Atan2(here.way.x, here.way.y) - yaw + Mathf.PI, Mathf.PI * 2f) - Mathf.PI;
+            turn += Mathf.Clamp(turned * 1.5f - spin * 1.6f, -1f, 1f) * Heads * Mathf.Clamp01(here.speed);
+        }
         sum += new Vector2(Mathf.Sin(clock * 1.7f), Mathf.Cos(clock * 1.3f)) * (whiteHere * 260f);
         turn += whiteHere * 240f * Mathf.Sin(clock * 0.8f + 1f);
         vel += sum * (dt / Weighs);

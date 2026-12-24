@@ -15,8 +15,8 @@ const RiverHeld = { Nothing: 0, Lamp: 1, Pole: 2, Paddle: 3, Rope: 4 }, RiverWhe
 const Burns = 660, Strong = 5, $ = (id) => document.getElementById(id), canvas = $('view'), debug = location.hash.includes('debug');
 const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.keepsPicture });
 const vec = Vector3$.make_Single_Single_Single, v3 = (a) => vec(a[0], a[1], a[2]), arr = (v) => [v.x, v.y, v.z], add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), unit = (v) => v.map((x) => x / (Math.hypot(...v) || 1));
-const rock = PassageRock$.make(BlackRiver$.Make()), run = RiverRun$.make(rock, BlackRiver$.Rivers), raft = RiverRaft$.make(run, BlackRiver$.Begin, 1.5), lamp = RiverLamp$.fresh(), crew = RiverCrew$.make(raft, lamp, vec(0, 0, -0.7)), mates = [crew];
-const state = { yaw: 1.5, pitch: 0.02, keys: new Set(), left: false, right: false, walking: false, clock: 0, exposure: 1, touch: 0, torch: 0, frame: 16, scale: 1, bob: 0, shake: 0, seconds: 0, drops: 0, told: new Set(), lean: [0, 0, 0], roll: 0, swing: [0, 0], swung: [0, 0] };
+const rock = PassageRock$.make(BlackRiver$.Make()), run = RiverRun$.make(rock, BlackRiver$.Rivers), raft = RiverRaft$.make(run, BlackRiver$.Begin, 1.05), lamp = RiverLamp$.fresh(), crew = RiverCrew$.make(raft, lamp, vec(0, 0, -0.7)), mates = [crew];
+const state = { yaw: 1.45, pitch: 0.02, keys: new Set(), left: false, right: false, walking: false, clock: 0, exposure: 1, touch: 0, torch: 0, frame: 16, scale: 1, bob: 0, shake: 0, seconds: 0, drops: 0, told: new Set(), lean: [0, 0, 0], roll: 0, swing: [0, 0], swung: [0, 0] };
 let river, crowd, folk, heard, together, marks, deck;
 
 function hint(name, text, long = 6) {
@@ -106,7 +106,7 @@ function step(dt) {
 function says() {
   const here = state.place, x = raft.at.x;
   if (state.seconds > 1.5) hint('begin', 'Look at a thing and press: your hand takes it. What it holds decides what it does.', 8);
-  if (x > -92 && raft.mast > 0 && !raft.mastBroken) hint('mast', 'The mast is taller than that hole.', 6);
+  if (state.seconds > 7 && raft.mast > 0 && !raft.mastBroken) hint('mast', 'The mast is taller than that hole. Look at it and hold with both hands.', 8);
   if (raft.pinned && crew.high < 1) hint('low', 'Press the roof with your hands.', 6);
   if (!lamp.lit && !lamp.lost && raft.whiteHere < 0.1) hint('dark', 'The ember still glows in its pot.', 7);
   if (lamp.lost && crew.where === RiverWhere.Ashore) hint('foot', 'Half a raft. From here one walks.', 7);
@@ -122,7 +122,7 @@ function says() {
 }
 
 const flecks = Array.from({ length: 170 }, (_, i) => ({ at: [1e9, 0, 0], turn: luck(i, 1) * 6, size: 0.05 + 0.17 * luck(i, 2) ** 2, salt: luck(i, 3), age: luck(i, 4) * 30, way: null }));
-const sticks = Array.from({ length: 18 }, (_, i) => ({ at: [-116 + luck(i, 5) * 42, 4, -112 + luck(i, 6) * 34], turn: luck(i, 7) * 6, long: 0.25 + luck(i, 8) * 0.8, salt: i }));
+const sticks = Array.from({ length: 18 }, (_, i) => ({ at: [-98 + luck(i, 5) * 30, 4, -106 + luck(i, 6) * 22], turn: luck(i, 7) * 6, long: 0.25 + luck(i, 8) * 0.8, salt: i }));
 const puffs = Array.from({ length: 130 }, (_, i) => ({ age: 9, life: 1, i })), drops = Array.from({ length: 190 }, (_, i) => ({ at: [1e9, 0, 0], i }));
 const foamy = (x) => (x < -56 ? 1 : x > 100 && x < 172 ? 0.8 : 0.22);
 
@@ -305,7 +305,7 @@ function frame(dt) {
     flames.push({ foot: add(wrist, [0, 1, 0], -0.1), lean: [-crew.body.vel.x * 0.2, 0, -crew.body.vel.z * 0.2], strong: 3, size: 1.7 });
   } else if (lit) {
     const wind = raft.vel;
-    torches.push([lit[0], lit[1] + 0.01, lit[2], Strong * flicker]);
+    torches.push([lit[0], lit[1] + 0.01, lit[2], Strong * flicker * mix(1, 0.2, clamp((eye[0] - 279) / 22, 0, 1))]);
     flames.push({ foot: add(lit, [0, 1, 0], -0.05), lean: [-wind.x * 0.12, 0, -wind.y * 0.12], strong: 1, size: 0.85 });
   }
   if (!raft.half) {
