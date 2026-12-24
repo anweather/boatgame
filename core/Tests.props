@@ -34,6 +34,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SeededTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/OverTheEdgeTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HeldFastTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CitySwitchesTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/ClothWingTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/WingFlightTests.cs" Project="world" />

@@ -539,7 +539,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         foreach (var way in Ways)
         {
             using var spent = Cost.Of(way.CostName);
-            if (way.Takes(this, frame)) return;
+            if (!way.Takes(this, frame)) continue;
+            GetsFree(way);
+            return;
         }
     }
 

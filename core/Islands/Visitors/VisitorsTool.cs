@@ -1,4 +1,4 @@
-// A crowd of clumsy visitors sent through a city at once (brief 436): `visitors <above-the-clouds|in-the-cave|under-the-sea> <folder> <visitors> <minutes>` writes what they found in lines and what the map is drawn from; `visitors again <city> <folder> <seed> <second>` goes with one of them to that second and says each of its last steps.
+// A crowd of clumsy visitors sent through a city at once (brief 436): `visitors <above-the-clouds|in-the-cave|under-the-sea> <folder> <visitors> <minutes>` writes what they found in lines and what the map is drawn from; `visitors again <city> <folder> <seed> <second>` goes with one of them to that second and says each of its last steps; `visitors freed <city> <folder> <seed> <second> <before> ...` goes with each to that second, nobody set back until so many seconds before it, and says what became of them. The city may be any place of the list too, a village (home-village-made).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -114,6 +114,7 @@ public static class VisitorsTool
         var clock = System.Diagnostics.Stopwatch.StartNew();
         if (args[1] == "again") return Again(args);
         if (args[1] == "look") return Look(args);
+        if (args[1] == "freed") return Freed(args);
         if (args[1] == IntoTheCave)
         {
             var gone = InTheWays(int.Parse(args[3]), float.Parse(args[4]) * 60f);
@@ -127,6 +128,7 @@ public static class VisitorsTool
         Console.WriteLine($"{city.skin.Many} triangles, {city.spots.Count} spots, {city.ladders.Count} ladders, {clock.Elapsed.TotalSeconds:0.0} s");
         var all = Sent(city, int.Parse(args[3]), float.Parse(args[4]) * 60f);
         Console.WriteLine($"gone in {clock.Elapsed.TotalSeconds:0.0} s");
+        foreach (var on in GotOn(city, all.SelectMany(v => v.found))) Console.WriteLine(on);
         foreach (var shut in Shut(city, all.SelectMany(v => v.found))) Console.WriteLine(shut);
         var been = new HashSet<int>(all.SelectMany(v => v.been));
         var found = all.SelectMany(v => v.found).ToList();
@@ -137,6 +139,40 @@ public static class VisitorsTool
         var off = all.SelectMany(v => v.off).GroupBy(o => o.Key).Select(g => $"[{g.Key.Item1},{g.Key.Item2},{g.Key.Item3},{g.Sum(o => o.Value)}]");
         File.WriteAllText(Path.Combine(args[2], args[1] + ".json"), $"{{\"spots\":[{string.Join(",", city.spots.Select((s, i) => $"[{s.x:0.0},{s.y:0.0},{s.z:0.0},{(been.Contains(i) ? 1 : 0)}]"))}],\"off\":[{string.Join(",", off)}],\"found\":{{{Kinds(found)}}}}}");
         Console.WriteLine(said.ToString());
+        return 0;
+    }
+
+    public static List<string> GotOn(VisitorsCity city, IEnumerable<VisitorFound> found)
+    {
+        const int tries = 16;
+        var set = found.Where(f => f.kind == Visitor.SetFreeKind).ToArray();
+        var said = new string[set.Length];
+        Parallel.For(0, set.Length, i =>
+        {
+            int gone = Enumerable.Range(0, tries).Count(k =>
+            {
+                var v = new Visitor(city, 7000 + k, set[i].at) { setBackFrom = float.PositiveInfinity };
+                v.Goes(12f);
+                return v.Came && !v.found.Any(f => f.kind.StartsWith("stuck"));
+            });
+            if (gone > 0) said[i] = $"{gone,3} of {tries} walk on from where one was set back: {set[i]}";
+        });
+        return said.Where(s => s != null).ToList();
+    }
+
+    static int Freed(string[] args)
+    {
+        var city = VisitorsCity.Of(args[2], args[3]);
+        var said = new string[(args.Length - 4) / 3];
+        Parallel.For(0, said.Length, i =>
+        {
+            float second = float.Parse(args[5 + i * 3]), before = float.Parse(args[6 + i * 3]);
+            var v = new Visitor(city, int.Parse(args[4 + i * 3])) { setBackFrom = second - before };
+            v.Goes(second - before);
+            v.Goes(before + 40f);
+            said[i] = $"seed {args[4 + i * 3]} second {second}: " + string.Join("; ", v.found.Where(f => f.second >= second - before).Select(f => f.ToString()));
+        });
+        foreach (var s in said) Console.WriteLine(s);
         return 0;
     }
 

@@ -38,6 +38,12 @@ public sealed class Visitor
     public Vector3 at;
     public float second;
 
+    readonly SetFree setFree = new();
+    readonly Func<Vector3, bool> stands;
+    public float setBackFrom;
+    float triesFrom = -1f;
+    Vector3 triedAt;
+
     HollowFooting footing;
     Vector3 fly, left, placed, leftFrom, windowFrom, goal, was;
     float rise, high, yaw, went, lostFor = -1f, windowEnds, wanders, thinks, blocked, offFor, offWas, placedAt, jumpsIn;
@@ -55,6 +61,7 @@ public sealed class Visitor
         will = (VisitorWill)(seed % 8);
         mover = new VisitorMover(city.skin);
         stride = new TownStride(mover.Moves);
+        stands = p => mover.Stands(p) && mover.near.Floor(p + Vector3.up * 0.3f, 1f) < 1f;
         Placed(seed < 8 ? city.start : Somewhere());
     }
 
@@ -72,6 +79,7 @@ public sealed class Visitor
     {
         SetTo(to);
         left = placed = goal = to;
+        setFree.Elsewhere(to);
         footing = new HollowFooting(to);
         offFor = 0f;
         placedAt = second;
@@ -193,6 +201,20 @@ public sealed class Visitor
 
     void Steps(Vector3 heading, bool fast, bool jumps)
     {
+        Walks(heading, fast, jumps);
+        bool fell = setFree.Falls;
+        var from = at;
+        bool back = setFree.Step(new Tries { at = at, wished = fly * Dt, jumps = jumps && second >= setBackFrom, rests = !inAir, apart = lostFor >= 0f || ladder.Climbing }, stands, Dt, out var to);
+        if (!fell && setFree.Falls) triedAt = at;
+        if (!back) return;
+        Found(SetFreeKind, triedAt, leftFrom, FormattableString.Invariant($"after {(triesFrom < 0f ? 0f : second - triesFrom):0.0} s, on {to.x:0.0} {to.y:0.0} {to.z:0.0}, {(to - from).magnitude:0.0} m off"));
+        SetTo(to + Vector3.up * 0.03f);
+    }
+
+    public const string SetFreeKind = "held fast, set free";
+
+    void Walks(Vector3 heading, bool fast, bool jumps)
+    {
         second += Dt;
         if (lostFor >= 0f)
         {
@@ -282,14 +304,15 @@ public sealed class Visitor
         if (second - placedAt > Stays && dice.Next(1800) == 0 && offFor <= 0f) Placed(Somewhere());
     }
 
-    bool Came => went > 1f;
+    public bool Came => went > 1f;
 
     bool Stuck()
     {
         var from = at;
         float then = second;
         bool air = inAir;
-        for (int k = 0; k < 8; k++)
+        triesFrom = second;
+        for (int k = 0; k < (second >= setBackFrom ? 12 : 8); k++)
             for (int i = 0; i < 38; i++)
             {
                 Steps(Way(k * 45f), i % 2 == 0, i is 6 or 26);

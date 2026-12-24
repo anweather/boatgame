@@ -21,7 +21,7 @@ public sealed class VisitorsCity
     public static VisitorsCity Of(string key, string kept = null)
     {
         string file = kept == null ? null : Path.Combine(kept, key + ".solid");
-        var city = file != null && File.Exists(file) ? Read(key, file) : key == Clouds ? AboveTheClouds() : InTheCave();
+        var city = file != null && File.Exists(file) ? Read(key, file) : key == Clouds ? AboveTheClouds() : key == Cave ? InTheCave() : Village(key);
         if (file != null && !File.Exists(file)) city.Write(file);
         city.Settled();
         return city;
@@ -73,7 +73,8 @@ public sealed class VisitorsCity
     public bool Lost(Vector3 at, out Vector3 back)
     {
         back = start;
-        if (key != Clouds) return HollowFooting.Sunk(at);
+        if (key == Cave) return HollowFooting.Sunk(at);
+        if (key != Clouds) return at.y < under;
         var up = at - PeakWays.CrownAt;
         if (up.y > -CrownFrom && crown != null && crown.Lost(up))
         {
@@ -114,6 +115,17 @@ public sealed class VisitorsCity
             foreach (var w in CrownSolid.Ways()) c.lures.AddRange(w.line.Select(p => p + PeakWays.CrownAt));
         }
         c.Rock();
+        return c;
+    }
+
+    static VisitorsCity Village(string key)
+    {
+        var c = new VisitorsCity { key = key, under = -1f };
+        var town = TownKeepTool.Make(PlaceList.Find(key).InPlay, () => 0.0, out var walked);
+        c.start = town.start.stand;
+        Solid(c, town, Vector3.zero);
+        c.Spots(walked.feet, Vector3.zero, walked.Mine);
+        c.lures.AddRange(c.spots.Where((_, i) => i % 40 == 0));
         return c;
     }
 
