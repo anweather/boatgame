@@ -10,36 +10,38 @@ static float DampMost = 1.0;
 static bool SheetAlone = false;
 static const float LandAskedOffRay = 5600.0;
 
-float LandCloudReach(int isle)
+float4 LandCloudsReach()
 {
-    return _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
+    float4 grown = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w), wide = float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z);
+    return grown > 0.0 ? rsqrt(max(wide, 1e-12)) + LandCloudReaches : 0.0;
+}
+
+float4 LandCloudsOff(float2 xz)
+{
+    float4 x = xz.x - float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x), z = xz.y - float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y);
+    return x * x + z * z;
 }
 
 bool LandCloudNear(float2 xz)
 {
-    float close = 0.0;
+    bool near = false;
     [branch] if (LandCloudsOnRay)
     {
-        [unroll] for (int isle = 0; isle < 4; isle++)
+        [branch] if (LandReachSquared.x < 0.0)
         {
-            float2 off = xz - _CloudLand4[isle].xy;
-            float reach = LandCloudReach(isle);
-            close = max(close, reach * reach - dot(off, off));
+            float4 reach = LandCloudsReach();
+            LandReachSquared = reach * reach;
         }
+        near = any(LandCloudsOff(xz) < LandReachSquared);
     }
-    return close > 0.0;
+    return near;
 }
 
 bool LandCloudsAlong(float2 from, float2 way)
 {
-    float close = 0.0, level = max(dot(way, way), 1e-8);
-    [unroll] for (int isle = 0; isle < 4; isle++)
-    {
-        float reach = LandCloudReach(isle);
-        float2 there = _CloudLand4[isle].xy - from, off = there - way * (max(dot(there, way), 0.0) / level);
-        close = max(close, reach > 0.0 ? (reach + LandAskedOffRay) * (reach + LandAskedOffRay) - dot(off, off) : 0.0);
-    }
-    return close > 0.0;
+    float4 reach = LandCloudsReach(), x = float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x) - from.x, z = float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y) - from.y;
+    float4 along = max(x * way.x + z * way.y, 0.0) / max(dot(way, way), 1e-8), aside = x - way.x * along, ahead = z - way.y * along, wide = reach + LandAskedOffRay;
+    return any(reach > 0.0 && aside * aside + ahead * ahead < wide * wide);
 }
 
 float3 PlainPlace(float3 p, out float layer, out float2 lean)

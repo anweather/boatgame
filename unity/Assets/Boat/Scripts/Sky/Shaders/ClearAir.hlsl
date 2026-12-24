@@ -28,6 +28,7 @@ float4 CeilingsAt(float2 xz)
 {
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
+    LandCloudHere = land;
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;

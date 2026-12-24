@@ -787,12 +787,13 @@ float3 UnderDeck(float3 d, float3 air, float3 sun, bool shutAsked, out DeckOnRay
     return ShadedByDeck(air, under * (1.0 - seen.breaks * TowardSunLobe(d, sun) * (1.0 - beyond)));
 }
 
-static bool LandCloudsOnRay = true;
+static bool LandCloudsOnRay = true, LandCloudHere = true;
+static float4 LandReachSquared = -1.0;
 
 float LandAt(float2 xz)
 {
     float land = 0.0;
-    [branch] if (!LandCloudsOnRay) return land;
+    [branch] if (!LandCloudHere) return land;
     for (int isle = 0; isle < 4; isle++)
     {
         float2 off = xz - _CloudLand4[isle].xy;
@@ -883,7 +884,7 @@ float Density(float3 p, float dist, out float local, out float storm)
 
 float LandTops(float3 p)
 {
-    [branch] if (!LandCloudsOnRay) return 0.0;
+    [branch] if (!LandCloudHere) return 0.0;
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
     float2 lean = _CloudWindDir * layer * 2500.0;
     float land = 0.0;
