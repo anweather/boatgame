@@ -57,12 +57,20 @@ float LaceHoles(float2 at, float open, float soft, float salt)
     return most;
 }
 
-float WashLace(float2 at, float2 dx, float2 dy, float2 leans, float cover, out float thick)
+float WashLace(float2 at, float2 dx, float2 dy, float2 leans, float cover, out float fine)
 {
+    float white = smoothstep(0.0, 0.3, cover);
+    FoamNet net;
+    net.walls = 1.0;
+    net.blur = net.lost = 0.0;
+    net.uneven = 1.0;
+    net.close = FoamNetClose(dx, dy);
+    fine = 0.0;
+    [branch] if (net.close >= 1.0 && white <= NetNone) return 0.0;
     float pixel = max(length(dx), length(dy)), stretch = WashNoise(at * 0.55 + 3.0, 6.0);
-    float dense = saturate(cover * 0.8 + 0.34 * stretch + 0.2 * WashNoise(at * 2.6, 8.0) - 0.04), gone = 1.0 - dense, afar = 0.0, fine = 0.0;
-    FoamNet net = FoamNetRead(at, dx, dy, leans);
-    [branch] if (net.close < 1.0)
+    float dense = saturate(cover * 0.8 + 0.34 * stretch + 0.2 * WashNoise(at * 2.6, 8.0) - 0.04), gone = 1.0 - dense, afar = 0.0;
+    [branch] if (net.close > 0.0 && dense * white > NetNone) net = FoamNetRead(at, dx, dy, leans);
+    [branch] if (net.close < 1.0 && dense > 0.03)
     {
         float2 pulled = at + 0.1 * float2(WashNoise(at * 3.1, 1.0), WashNoise(at * 3.1 + 9.0, 2.0)) + 0.25 * stretch;
         float big = LaceHoles(pulled * 2.6, 0.95 * smoothstep(0.0, 0.8, gone), 0.1 + pixel * 2.6, 11.0);
@@ -72,8 +80,13 @@ float WashLace(float2 at, float2 dx, float2 dy, float2 leans, float cover, out f
         [branch] if (big < 1.0 && seen > 0.0) fine = LaceHoles(pulled * 21.0 + 7.0, 0.35 + 0.35 * gone, 0.2 + pixel * 21.0, 23.0) * seen;
         afar = (1.0 - big) * (1.0 - 0.94 * middle) * (1.0 - 0.6 * fine * gone * gone) * smoothstep(0.03, 0.22, dense);
     }
-    thick = (1.0 - 0.13 * fine * (1.0 - net.close)) * (0.84 + 0.1 * WashNoise(at * 9.0, 12.0) + 0.07 * WashNoise(at * 31.0, 14.0));
-    return FoamBefore(net, afar, dense * smoothstep(0.0, 0.3, cover));
+    fine *= 1.0 - net.close;
+    return FoamBefore(net, afar, dense * white);
+}
+
+float LaceThick(float2 at, float fine)
+{
+    return (1.0 - 0.13 * fine) * (0.84 + 0.1 * WashNoise(at * 9.0, 12.0) + 0.07 * WashNoise(at * 31.0, 14.0));
 }
 
 #endif

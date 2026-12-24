@@ -124,6 +124,7 @@ public static class BeachLand
         }
         var sb = new StringBuilder("{\n");
         sb.Append($"  \"place\": \"{place}\", \"kind\": \"{plan.kind}\", \"shore\": [{F(at.x)}, {F(at.y)}], \"inland\": [{F(inland.x)}, {F(inland.y)}], \"half\": {F(plan.half)}, \"grid\": {F(grid)}, \"points\": {n},\n");
+        if (cay != null) sb.Append($"  \"dock\": [{F(cay.Own(plan.dockFrom - plan.centre).x)}, {F(cay.Own(plan.dockFrom - plan.centre).y)}],\n");
         sb.Append($"  \"profile\": [{string.Join(", ", Enumerable.Range(-30, 71).Select(k => F(High(shore + inland * k))))}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
