@@ -74,8 +74,9 @@ public static class Program
         if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
-        if (TrailsToViews.On && key == NearVillageMade.Key && PlaceList.Find(key) is { } near) TrailScene.LayTheSail(near.Plan);
-        return PlaceList.Find(key);
+        var found = PlaceList.Find(key);
+        if (TrailsToViews.On && found != null) TrailScene.LayTheSail(found);
+        return found;
     }
 
     static int Shipped(string folder, string key, Vector3 eye, Vector3 at, float hour, float[] seconds)

@@ -23,11 +23,11 @@ public static class TrailScene
         Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "lies: {0} at {1:0.0},{2:0.00},{3:0.0}", find, at.x, at.y, at.z));
     }
 
-    public static void LayTheSail(SettlementPlan plan)
+    public static void LayTheSail(MadePlace place)
     {
-        if (Environment.GetEnvironmentVariable("BENCH_TAKEN") == "1") return;
+        if (place.key != NearVillageMade.Key || Environment.GetEnvironmentVariable("BENCH_TAKEN") == "1") return;
         var (at, turn) = NearIsleTrail.SailLies(NearVillageMade.Plan);
-        Lay(plan, Find.MarusSail, at, turn);
+        Lay(place.Plan, Find.MarusSail, at, turn);
     }
 
     public static MadePlace Of(string key)
