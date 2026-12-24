@@ -37,7 +37,7 @@ public class RaftFires : MonoBehaviour
         public RaftFire fire;
         public string kept;
         public HostPatchShare share;
-        public bool awake, asked, sheetTold, burnt;
+        public bool awake, asked, sheetTold, burnt, ropeTold;
         public float heardAt = -100f;
         public bool[] burned;
         public Mesh marks;
@@ -122,7 +122,6 @@ public class RaftFires : MonoBehaviour
         if (anyHalyard) SailsDown();
         if (!anyAwake) return;
         if (keeper) Work();
-        else Watch();
         if (GameClock.Reached(nextEmit))
         {
             nextEmit = GameClock.Next(EmitsEvery);
@@ -471,12 +470,6 @@ public class RaftFires : MonoBehaviour
         return now;
     }
 
-    void Watch()
-    {
-        foreach (var r in rafts)
-            if (r.awake && !r.boat.Stowed && r.fire.set.BurningCount > 0) r.burnt = true;
-    }
-
     void SailsDown()
     {
         foreach (var r in rafts)
@@ -492,10 +485,12 @@ public class RaftFires : MonoBehaviour
         bool burning = r.fire.set.BurningCount > 0;
         if (burning && !r.burnt) boat.Tell("Fire! Throw water on it, let the halyard go, or jump.");
         r.burnt = burning;
+        if (r.fire.HalyardBurnt && !r.ropeTold) boat.Tell("The halyard has burnt through. No sail until she has a new one: tie up at the village. The oars still work.");
+        r.ropeTold = r.fire.HalyardBurnt;
         if (boat.Sail != null)
         {
             float share = r.fire.SailBurnt;
-            if (share < boat.Sail.Burnt) boat.Sail.NewCloth(boat.Rig.ClothArea, !boat.Rig.MastBroken);
+            if (share < boat.Sail.Burnt || share > 0f && boat.Rig.ClothIsNew) boat.Sail.NewCloth(boat.Rig.ClothArea, !boat.Rig.MastBroken);
             boat.Sail.Burn(share);
             int gone = r.fire.set.CountOf(r.fire.set.BurntThrough, r.fire.sail);
             if (gone != r.cut || boat.Rig.ClothIsNew && gone > 0)
