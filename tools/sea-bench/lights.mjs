@@ -38,6 +38,19 @@ export const lampAtRest = (craft) => craft.lamp && (() => {
   return { ...l, flame, hangs, dim, used: eased(number(clouds, 'FireLeaves'), number(clouds, 'FireSpares'), dim) };
 })();
 
+export function carriedAt(eye, cam) {
+  const [aside, up, ahead] = /LampCarried = new\(([^)]+)\)/.exec(text('Land/LooseThingsHands.cs'))[1].split(',').map(parseFloat), flat = unit([cam.forward[0], 0, cam.forward[2]]);
+  return eye.map((x, i) => x + flat[i] * ahead + cam.right[i] * aside + (i === 1 ? up : 0));
+}
+
+export function lampOnTheCay(at, eye, looks, inHand) {
+  const l = lampLight(), found = text('Boats/FoundLampLight.cs');
+  return {
+    dim: fireDims(dazzles(l, eye, looks, at)), point: { at: [at[0], at[2]], high: at[1], kind: 'lamp' },
+    globals: { _FireLightAt: [...at, number(found, 'Reach')], _FireLightOf: [...l.warm.map((c) => c * l.bright), 1], _FireLightSoft: [1], _SeaLamp: [...at, l.bright * (inHand ? number(found, 'InTheSea') : 1)] },
+  };
+}
+
 export function lampOf(craft, g, lifted) {
   const l = lampAtRest(craft), pose = g._BenchCraftPose;
   return { ...l, at: posed(pose, [l.flame[0], l.flame[1] + lifted, l.flame[2]]).map((x, i) => x + pose[9 + i]), aimed: posed(pose, l.aim), upward: posed(pose, [0, 1, 0]) };

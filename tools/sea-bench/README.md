@@ -53,6 +53,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - **The lamp and the lights far off** (`lights.mjs`, `docs/design/studies/a-night-at-sea/`): a craft's view with `"lamp": 1` (and `"raft": { "lamp": 1 }`) lights her by the lamp on her pole, by `LampLight.cs`'s own numbers: one cone, one shadow, the
   water round her (with `--many-stars`, `SEA_ALL_STARS_LAMP`), what it takes from the eye; `"swing": [across, along]` in degrees. `"lights": [{ "at": [x, z] or "bearing" and "metres", "high", "kind": "lamp"|"fire" }]`, or `--lights '<the same>'`
   with no craft, are points afar, which the seas hide. `BENCH_NIGHT_EYE=1` is the eye used to the dark under a clear sky as in the game with `-dark-nights` (`NightEye`), here and on the ashore bench.
+- **The camp's lamp on the first island** (`-first-lamp`): `--beach cay --stage woken+stick`, `building+frame` (a friend holds it) or `afloat+raft` (on her pole); `--lamp-in-hand 1` carries it in one's own hand, by `FoundLampLight.cs`'s numbers.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
 - `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The bench compiles the lee in always and asks it by its number (`SEA_LEE`).
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems

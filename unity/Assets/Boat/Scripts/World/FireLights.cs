@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The fires' light on what has no light of Unity's of its own (X32): the ground, its grass and the smoke read up to Slots fires' places, reaches and colours from the shader's globals (FireLight.hlsl), each held by its fire under its own slot (as wide as the fire is, so a long front lights the ground round it evenly, not as a point) (the village's fire, its nearest torches, the valley isle's fire, the ship's, the camp's lamp in a hand) and flickering a little in the shader by the slot's own beat; a big fire's slot names the Unity light casting its shadows (ShadowFrom, X42), so the ground's pool is shadowed by what stands in it; and how much fire's light falls at the eye (AtEye, felt out to three times the light's reach on the ground, as a fire is seen glaring from well past its pool), which the sky's adjusting to the dark gives way to (X42: the night darker round a fire).
+// The fires' light on what has no light of Unity's of its own (X32): the ground, its grass and the smoke read up to Slots fires' places, reaches and colours from the shader's globals (FireLight.hlsl), each held by its fire under its own slot (as wide as the fire is, so a long front lights the ground round it evenly, not as a point) (the village's fire, its nearest torches, the valley isle's fire, the ship's, the camp's lamp in a hand) and flickering a little in the shader by the slot's own beat; a big fire's slot names the Unity light casting its shadows (ShadowFrom, X42), so the ground's pool is shadowed by what stands in it; and how much fire's light falls at the eye (AtEye, felt out to three times the light's reach on the ground, as a fire is seen glaring from well past its pool), which the sky's adjusting to the dark gives way to (X42: the night darker round a fire), a fire held with a smaller glare taking less of it than its light gives.
 public static class FireLights
 {
     public const float EyeReach = 3f;
@@ -9,13 +9,15 @@ public static class FireLights
     static readonly Vector4[] at = new Vector4[Slots], of = new Vector4[Slots], shadowAt = new Vector4[Slots];
     static readonly float[] soft = { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
     static readonly int AtId = Shader.PropertyToID("_FireLightAt"), OfId = Shader.PropertyToID("_FireLightOf"), SoftId = Shader.PropertyToID("_FireLightSoft"), ShadowAtId = Shader.PropertyToID("_FireLightShadowAt");
+    static readonly float[] glares = { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
     static readonly float[] dazzles = new float[1];
     static bool sent;
 
     public static Vector4 At(int slot) => at[slot];
 
-    public static void Hold(int slot, Vector3 where, float reach, Color colour, float bright, float wide = 1f)
+    public static void Hold(int slot, Vector3 where, float reach, Color colour, float bright, float wide = 1f, float glare = 1f)
     {
+        glares[slot] = glare;
         var a = new Vector4(where.x, where.y, where.z, bright > 0f ? reach : 0f);
         var o = new Vector4(colour.r * bright, colour.g * bright, colour.b * bright, slot);
         float s = wide * wide;
@@ -48,7 +50,7 @@ public static class FireLights
     public static float AtEye(Vector3 eye)
     {
         float sum = dazzles[0];
-        for (int i = 0; i < Slots; i++) sum += Falling(at[i], of[i], soft[i], eye);
+        for (int i = 0; i < Slots; i++) sum += glares[i] * Falling(at[i], of[i], soft[i], eye);
         return sum;
     }
 

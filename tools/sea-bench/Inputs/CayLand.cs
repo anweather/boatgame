@@ -3,9 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// What stands on the made starting cay for the sea bench (--beach cay): its recipes (CayWreck, CayCamp, CayShore) in their looks' plain colours, its terns, the raft's frame, logs and mast at a stage of the building (woken, building, afloat; bare: only the spar with its strip of cloth, for the page whose hands carry the parts), and over the water the home island, coarse, with its palms as plain shapes and its smoke as one sheet turned to the eye. The game draws the same recipes by the kit's shader and the raft by its own parts.
+// What stands on the made starting cay for the sea bench (--beach cay): its recipes (CayWreck, CayCamp, CayShore) in their looks' plain colours, its terns, the raft's frame, logs and mast at a stage of the building (woken, building, afloat; and with -first-lamp the lamp on its stick at the camp, in a friend's hand by the frame or on the raft's pole; bare: only the spar with its strip of cloth, for the page whose hands carry the parts), and over the water the home island, coarse, with its palms as plain shapes and its smoke as one sheet turned to the eye. The game draws the same recipes by the kit's shader and the raft by its own parts.
 public static class CayLand
 {
+    public enum LampAt { Nowhere, OnItsStick, ByTheFrame, OnTheRaft }
+
+    public static LampAt Lamp;
+    public static Vector3 LampStands;
+
     public delegate void Lay(IReadOnlyList<Vector3> verts, IReadOnlyList<Vector3> normals, Func<int, Color> colour, IEnumerable<int> tris, Vector3 at, float kind);
 
     public static (int triangles, string words) Stand(IslandPlan plan, Func<Vector2, float> high, int seed, string stage, Vector2 eye, Lay lay)
@@ -29,6 +34,21 @@ public static class CayLand
         Recipe("wreck", CayWreck.Hull(cay, high, seed));
         Recipe("rag", CayWreck.Rag(cay, high, seed));
         Recipe("camp", CayCamp.Lay(cay, PalmGroves.Place(plan, seed)[^1], high, seed));
+        void TheLamp(Vector3 at)
+        {
+            LampStands = at;
+            foreach (var (look, piece) in RaftMadeLamp.Hung(new RaftDressed()).skins)
+            {
+                var colour = KitMesh.ColourOf(look).linear;
+                lay(piece.vertices.ConvertAll(v => v - RaftMade.LampAt), piece.normals, _ => colour, piece.triangles, at, 3f);
+            }
+        }
+        if (Lamp != LampAt.Nowhere)
+        {
+            var hangs = FirstLamp.PlaceOn(plan) - new Vector3(plan.centre.x, 0f, plan.centre.y);
+            Recipe("lamp's stick", CayCamp.TheLampsStick(cay, hangs, high, seed));
+            if (Lamp == LampAt.OnItsStick) TheLamp(hangs);
+        }
         Recipe("shore", CayShore.Lay(cay, high, seed));
         Recipe("strewn", CayShore.Strewn(cay, high, seed));
         var maker = new CayLaid(cay, high, seed);
@@ -56,6 +76,27 @@ public static class CayLand
         }
         bool bare = stage == "bare";
         int have = bare ? 0 : stage == "woken" ? 2 : stage == "building" ? 4 : 6;
+        if (Lamp == LampAt.ByTheFrame)
+        {
+            var friend = PersonBody.Posed(new PlacePerson(maker.On(1.75f, 31.2f), cay.Bearing(-62f), PlacePose.Stand, 3));
+            var facing = Quaternion.Euler(0f, friend.yaw, 0f);
+            friend.handRight = friend.hips + facing * new Vector3(0.24f, 0.24f, 0.36f);
+            friend.headYaw = 0f;
+            friend.headPitch = 14f;
+            foreach (var skin in friend.Build().all.Values) lay(skin.vertices, skin.normals, _ => skin.colour.linear, skin.triangles, Vector3.zero, 2f);
+            TheLamp(friend.handRight + Vector3.down * FirstLamp.High);
+        }
+        if (Lamp == LampAt.OnTheRaft)
+        {
+            var pole = new RaftSkins();
+            RaftMadeLamp.Pole(pole);
+            foreach (var (look, piece) in pole.skins)
+            {
+                var colour = KitMesh.ColourOf(look).linear;
+                lay(piece.vertices.ConvertAll(v => turned * v), piece.normals.ConvertAll(v => turned * v), _ => colour, piece.triangles, site, 3f);
+            }
+            TheLamp(site + turned * RaftMade.LampAt);
+        }
         int[] order = { 0, 5, 1, 4, 2, 3 };
         for (int i = 0; i < have; i++) Parts(WreckParts.Log(thick, length), site + turned * new Vector3((order[i] - 2.5f) * thick, 0f, 0f), turned);
         foreach (float z in bare ? new float[0] : new[] { -0.3f * length, 0.3f * length })

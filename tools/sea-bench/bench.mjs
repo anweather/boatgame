@@ -9,7 +9,7 @@ import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
 import { puffsOver } from './puffs.mjs';
 import { craftAsked, craftIn, lampLifted } from '../kit-bench/craft.mjs';
-import { drawnLights, lampAtRest, lampOf } from './lights.mjs';
+import { carriedAt, drawnLights, lampAtRest, lampOf, lampOnTheCay } from './lights.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
 export const material_ = () => material;
@@ -262,10 +262,11 @@ function lightOnThings(pictures, v, given) {
 export function torchIn(cam, eye, [aside, up, ahead]) {
   const flat = [cam.forward[0], cam.forward[2]].map((x) => x / Math.hypot(cam.forward[0], cam.forward[2])), at = [eye[0] + flat[0] * ahead + cam.right[0] * aside, eye[1] + up, eye[2] + flat[1] * ahead + cam.right[2] * aside];
   const fires = readFileSync(join(scripts, 'Land/VillageFires.cs'), 'utf8'), number = (text, name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f`).exec(text)[1]);
-  const reach = number(fires, 'TorchReach'), colour = /TorchLight = new\(([^)]+)\)/.exec(fires)[1].split(',').map((x) => parseFloat(x) * number(fires, 'TorchBright'));
+  const night = process.env.BENCH_NIGHT_EYE === '1', glare = night ? number(fires, 'NightGlare') : 1, soft = night ? number(fires, 'NightWide') ** 2 : 1, reach = number(fires, night ? 'NightReach' : 'TorchReach');
+  const colour = /TorchLight = new\(([^)]+)\)/.exec(fires)[1].split(',').map((x) => parseFloat(x) * number(fires, night ? 'NightBright' : 'TorchBright'));
   const far = Math.hypot(...at.map((x, i) => x - eye[i])), felt = reach * number(readFileSync(join(scripts, 'World/FireLights.cs'), 'utf8'), 'EyeReach');
-  const bright = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2], atEye = far < felt ? (bright * (1 - (far / felt) ** 2) ** 3) / (far ** 2 + 1) : 0;
-  return { dim: 1 / (1 + number(readFileSync(join(scripts, 'Sky/Sky.cs'), 'utf8'), 'FireTakesTheEye') * Math.sqrt(atEye)), globals: { _FireLightAt: [...at, reach], _FireLightOf: [...colour, 1], _FireLightSoft: [1] } };
+  const bright = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2], atEye = far < felt ? (glare * bright * (1 - (far / felt) ** 2) ** 3) / (far ** 2 + soft) : 0;
+  return { dim: 1 / (1 + number(readFileSync(join(scripts, 'Sky/Sky.cs'), 'utf8'), 'FireTakesTheEye') * Math.sqrt(atEye)), globals: { _FireLightAt: [...at, reach], _FireLightOf: [...colour, 1], _FireLightSoft: [soft] } };
 }
 
 export function smallWaves(seq, reflects, globals, squares) {
@@ -395,7 +396,13 @@ export function draw(v) {
     const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward);
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
     const g = { ...sky.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
-    const torch = v.torch && torchIn(cam, sea.globals._WorldSpaceCameraPos, v.torch), lamp = v.craft?.lamp && lampOf(v.craft, sea.globals, lampLifted(run, t, v.craft)), dimmed = torch ? torch.dim : lamp ? lamp.dim : 1;
+    const stoodLamp = v.lampInHand ? carriedAt(sea.globals._WorldSpaceCameraPos, cam) : beach?.globals._BenchCayLamp?.[3] ? beach.globals._BenchCayLamp.slice(0, 3) : null;
+    const cayLamp = stoodLamp && lampOnTheCay(stoodLamp, sea.globals._WorldSpaceCameraPos, cam.forward, v.lampInHand || /frame/.test(v.stage));
+    const torch = v.torch && torchIn(cam, sea.globals._WorldSpaceCameraPos, v.torch), lamp = v.craft?.lamp && lampOf(v.craft, sea.globals, lampLifted(run, t, v.craft)), dimmed = torch ? torch.dim : lamp ? lamp.dim : cayLamp ? cayLamp.dim : 1;
+    if (cayLamp) {
+      Object.assign(g, cayLamp.globals);
+      v.lights = [...(v.lights ?? []), cayLamp.point];
+    }
     if (lamp) Object.assign(g, { _SeaLamp: [...lamp.at, lamp.bright] });
     if (torch) Object.assign(g, torch.globals, { _MainLightColor: g._MainLightColor.map((x) => x * dimmed) });
     const lit = Object.fromEntries(Object.entries(behind.globals).filter(([n]) => /^unity_SH/.test(n)).map(([n, row]) => [n, (g[n] ?? row).map((x) => x * v.ambient * dimmed)]));
@@ -584,6 +591,7 @@ export function options(args) {
   const dark = value('dark-nights');
   if (dark !== undefined) v.darkNights = Number(dark) > 0;
   v.torch = value('torch')?.split(',').map(Number);
+  v.lampInHand = Number(value('lamp-in-hand') ?? 0) > 0;
   v.beach = value('beach');
   v.stage = value('stage');
   if (v.beach) {

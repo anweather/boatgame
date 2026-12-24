@@ -101,7 +101,9 @@ public static class BeachLand
         float High(Vector2 local) => BeachPlants.GroundAt(island.heights, n, grid, plan.half, local);
 
         cay = plan.cay;
-        BeachLand.stage = stage;
+        var said = stage.Split('+');
+        stage = BeachLand.stage = said[0];
+        CayLand.Lamp = said.Length < 2 ? CayLand.LampAt.Nowhere : said[1] switch { "stick" => CayLand.LampAt.OnItsStick, "frame" => CayLand.LampAt.ByTheFrame, "raft" => CayLand.LampAt.OnTheRaft, _ => throw new ArgumentException($"no lamp at {said[1]}: stick, frame or raft") };
         ReefGrowing.AsInLife = Environment.GetEnvironmentVariable("BENCH_REEF_IN_LIFE") == "1";
         stood = new Vector2(side, ahead);
         var (shore, inland) = cay != null ? (Vector2.zero, cay.ahead) : Frame(place, plan, island, High);
@@ -253,6 +255,8 @@ public static class BeachLand
         if (cay != null)
         {
             var (count, words) = CayLand.Stand(plan, high, seed, stage, stood, (v, m, colour, tris, at, kind) => Lay(v, m, colour, tris, at, 0f, Vector3.one, kind));
+            var lamp = centre + CayLand.LampStands;
+            Global("_BenchCayLamp", lamp.x, lamp.y, lamp.z, CayLand.Lamp is CayLand.LampAt.ByTheFrame or CayLand.LampAt.OnTheRaft ? 1f : 0f);
             Console.WriteLine($"cay: {count} triangles in its recipes: {words}; {island.Of<PalmsStep.Made>().palms.Count} palms, top {island.heights.Max():0.00} m");
         }
         var raftAt = shore - inland * 19f + along * 9f;

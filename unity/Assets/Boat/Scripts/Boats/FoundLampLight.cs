@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The camp's lamp (FirstLamp) off its stick by night, wherever it is before it hangs on the raft's pole: in a hand, on the sand by the frame, on a deck. One light with no shadow at any detail, held for the ground as the nearest fires are (FireLights), a soft glow on its glass, and with -dark-nights a point from afar as the raft's lamp is, so that whoever stays behind sees who carries it. It looks the same as on the pole (Draw).
+// The camp's lamp (FirstLamp) off its stick by night, wherever it is before it hangs on the raft's pole: in a hand, on the sand by the frame, on a deck. One light with no shadow at any detail, held for the ground as the nearest fires are (FireLights), a soft glow on its glass, and with -dark-nights a point from afar as the raft's lamp is, so that whoever stays behind sees who carries it, its light in the water one wades in (SeaLamp) and its glare in the eye of whoever looks at it (LampLight.Dazzles). It looks the same as on the pole (Draw).
 public sealed class FoundLampLight : MonoBehaviour
 {
-    public const float Reach = 9f;
+    public const float Reach = 9f, InTheSea = 0.35f;
 
     Loose thing;
     Light shines;
@@ -52,8 +52,13 @@ public sealed class FoundLampLight : MonoBehaviour
         if (!lit) return;
         float bright = LampLight.Bright * LampLight.Flicker((float)(GameClock.Now % 1000.0));
         shines.intensity = bright;
-        FireLights.Hold(FireLights.Lamp, transform.position, Reach, LampLight.Warm, bright);
-        if (DarkNights.Switched && point != null && Camera.main is { } cam) LampGlow.Afar(point, glow, cam.transform.position, transform.position, sky.InScene);
+        FireLights.Hold(FireLights.Lamp, transform.position, Reach, LampLight.Warm, bright, 1f, 0f);
+        if (!DarkNights.Switched || Camera.main is not { } cam) return;
+        var eye = cam.transform.position;
+        if (point != null) LampGlow.Afar(point, glow, eye, transform.position, sky.InScene);
+        FireLights.Dazzle(LampLight.Dazzles(eye, cam.transform.forward, transform.position));
+        if (LampLight.Shadowed(Settings.Detail) && (transform.position - eye).magnitude < SeaLamp.Seen) SeaLamp.Hold(transform.position, bright * InTheSea);
+        else SeaLamp.Drop();
     }
 
     void Turn(bool on)
@@ -62,7 +67,10 @@ public sealed class FoundLampLight : MonoBehaviour
         if (on && shines == null) Made();
         shines.enabled = on;
         if (glow != null) glow.enabled = on;
-        if (!on) FireLights.Drop(FireLights.Lamp);
+        if (on) return;
+        FireLights.Drop(FireLights.Lamp);
+        FireLights.Dazzle(0f);
+        SeaLamp.Drop();
     }
 
     void OnDisable()

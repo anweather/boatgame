@@ -4,7 +4,7 @@ using UnityEngine;
 public static class FirstLamp
 {
     public const string Flag = "-first-lamp";
-    public const int Id = 70;
+    public const int Id = 66;
     public const float High = 0.29f, Wide = 0.18f, Mass = 1.1f, HangsUp = 1.62f, OffItsStick = 0.05f;
 
     public static readonly CayPlan.Spot Hangs = new(-16.8f, -2.6f);

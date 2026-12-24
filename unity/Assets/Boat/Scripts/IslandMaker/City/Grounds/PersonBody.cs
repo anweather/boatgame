@@ -182,7 +182,7 @@ public sealed class PersonBody
             var elbow = Joint(shoulder, ref hand, Upper * size, Fore * size, Vector3.down * 0.8f + right * (side * 0.55f) - fore * 0.5f);
             float slim = own || dress == PersonDress.Light ? 1f : 0.74f;
             Limb(s, flesh, skin, shoulder, elbow, hand, 0.05f * slim, 0.041f * slim, 0.03f);
-            if (!own && dress == PersonDress.Light) s.Tube(top, dyed, new[] { shoulder - right * (side * 0.03f * size), shoulder, Vector3.Lerp(shoulder, elbow, 0.45f) }, i => (0.066f - 0.003f * i) * size, 10);
+            if (!own && dress == PersonDress.Light) s.Tube(top, dyed, new[] { shoulder - right * (side * 0.085f * size), shoulder, Vector3.Lerp(shoulder, elbow, 0.45f) }, i => (0.066f - 0.003f * i) * size, 10);
             else if (!own && dress == PersonDress.Tunic) Limb(s, top, dyed, shoulder - right * (side * 0.02f * size), elbow, Vector3.Lerp(elbow, hand, 0.92f), 0.066f, 0.058f, 0.05f);
             else if (!own) s.Tube(top, dyed, new[] { shoulder - right * (side * 0.03f * size), shoulder, elbow, Vector3.Lerp(elbow, hand, 0.9f) }, i => (coat ? 0.08f - 0.006f * i : i == 3 ? 0.075f : 0.066f) * size, 10);
             var way = (hand - elbow).normalized;

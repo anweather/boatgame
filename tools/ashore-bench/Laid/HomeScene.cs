@@ -63,9 +63,9 @@ public static class HomeScene
         var stands = place == "forest" ? Raised(plan, seed, false, out var island) : Raised(seed, plants, out plan, out island);
         double made = clock.Elapsed.TotalSeconds;
         if (place == "home") Village(stands, plan);
-        Water(stands, plan, island);
+        if (place != "forest") Water(stands, plan, island);
         if (asked.Any(a => a.StartsWith("sea6000", StringComparison.Ordinal))) Far(stands, plan, seed);
-        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place }, asked, view, clock, made);
+        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place, falls = place == "forest" ? island.Of<WaterfallStep.Made>().shape : null }, asked, view, clock, made);
     }
 
     static ForestShapes.Shape Plain(IEnumerable<(IList<Vector3> v, IList<Vector3> n, IList<int> t, Color c)> parts)
