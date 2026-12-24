@@ -1,6 +1,10 @@
 // The count of the forms a player's build compiles (shader-forms.mjs): keyword lines by stage, saved materials, the project's own sieve and what an include reaches.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
+import { walk } from '../check/unity-compile/assemblies.mjs';
+import { root } from '../lib/machine.mjs';
 import { counted, formsOf, materialsOf, met, reaches } from './shader-forms.mjs';
 
 const pipeline = new Map([['_MAIN_LIGHT_SHADOWS', { off: false, on: true }], ['_MAIN_LIGHT_SHADOWS_CASCADE', { off: true, on: true }], ['INSTANCING_ON', { off: true, on: true }]]);
@@ -40,4 +44,21 @@ test('a pass no player draws is not counted, and an include is found through oth
   assert.ok(!reaches(passes[0].blocks, 'a.shader', place, 'Sea.hlsl', read));
   const kernels = counted('a.compute', '#pragma kernel One\n#pragma kernel Two\n#pragma multi_compile _ KIT_WET', { place: () => null, world, materials: [], macros: [] });
   assert.deepEqual(kernels.map((p) => [p.pass, p.forms.length]), [['One', 2], ['Two', 2]]);
+});
+
+const neverAWord = [
+  ['_MAIN_LIGHT_SHADOWS(_CASCADE|_SCREEN)?', 'the sun always has several rings of shadow: #define _MAIN_LIGHT_SHADOWS_CASCADE 1'],
+  ['_SHADOWS_SOFT\\w*', 'every shadow is soft: #define _SHADOWS_SOFT 1'],
+  ['AIR_LOOKS', 'everybody has them: #define AIR_LOOKS'],
+  ['_ADDITIONAL_LIGHTS\\w*|EVALUATE_SH_\\w+|_DBUFFER\\w*|_SCREEN_SPACE_IRRADIANCE|REFLECTION_PROBE_ROTATION|\\w*LIGHTMAP\\w*|SHADOWS_SHADOWMASK|PROBE_VOLUMES\\w*|DOTS_INSTANCING_ON', 'nothing in the game turns it on'],
+];
+
+test('no shader is compiled twice for what never changes in this game', () => {
+  const at = path.join(root, 'unity', 'Assets', 'Boat'), told = [];
+  for (const f of walk(at).filter((f) => f.endsWith('.shader'))) readFileSync(path.join(at, f), 'utf8').split('\n').forEach((line, i) => {
+    for (const [words, why] of neverAWord) if (new RegExp(`^\\s*#pragma multi_compile\\w*\\s[^/]*\\b(${words})\\b`).test(line)) told.push(`${f}:${i + 1}: ${why}`);
+    if (/^\s*#pragma multi_compile_fog\b|^\s*#include_with_pragmas .*\/(Fog|DOTS|RenderingLayers|ProbeVolumeVariants)\.hlsl/.test(line)) told.push(`${f}:${i + 1}: ${/fog/i.test(line) ? '#pragma dynamic_branch _ FOG_EXP FOG_EXP2' : 'nothing in the game turns it on'}`);
+    if (/^\s*#pragma multi_compile(_local)? _ LOD_FADE_CROSSFADE\b/.test(line)) told.push(`${f}:${i + 1}: only the pixels fade: multi_compile_fragment`);
+  });
+  assert.deepEqual(told, []);
 });
