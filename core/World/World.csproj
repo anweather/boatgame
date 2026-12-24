@@ -666,6 +666,7 @@
     <Compile Include="$(Game)Sound/WorldRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/BeastRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/AskedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/BeastTakes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/YardRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SungLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SungVoice.cs" Link="Game/%(Filename)%(Extension)" />

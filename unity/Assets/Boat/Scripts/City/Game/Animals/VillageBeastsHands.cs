@@ -396,6 +396,33 @@ public sealed partial class VillageBeasts
             if (U(talk, 62) < 0.55f && At(hen, now).stay.does == BeastDoes.Feed) heard(BeastSounds.HenTalk, Pose(all.IndexOf(hen), now).at, 0.6f + 0.4f * U(talk, 63));
         }
         Claws(was, now, heard);
+        Dogs(was, now, In, heard);
+        for (int g = 0; g < goats.Count; g++) Bleats(goats[g], g, was, now, heard);
+    }
+
+    static bool Reached(float was, float now, float every, float off) => Mathf.FloorToInt((now + off) / every) != Mathf.FloorToInt((was + off) / every);
+
+    void Dogs(float was, float now, System.Func<float, bool> In, System.Action<string, Vector3, float> heard)
+    {
+        var n = At(dog, now);
+        var at = n.at;
+        bool down = BeastMoves.Down(n.stay.does) && n.was != null && dogOut < 0.1f;
+        float from = now - n.into;
+        if (down && In(from + 3.4f)) heard(BeastSounds.Groan, at, 0.8f);
+        if (BeastMoves.Down(n.stay.does) && n.next != null && In(now + n.left - 0.55f)) heard(BeastSounds.Shake, at, 0.8f);
+        if (n.stay.does == BeastDoes.Scratch && n.into > 1f && n.left > 1f && Reached(was, now, 0.9f, 0f)) heard(BeastSounds.Scratch, at, 0.8f);
+        if (down && n.into > 25f && Mathf.Abs(n.stay.lies) == AshoreShapes.FlatOut && fond <= 0f && U(Mathf.FloorToInt(now / 30f), 64) < 0.5f && Reached(was, now, 4.2f, 0f)) heard(BeastSounds.Snore, at, 0.7f);
+        if (In(liftedAt + 0.3f) || fond > 0.7f && HandsOnHim > 0 && belly < 0.3f && Reached(was, now, 0.38f, 0f) && Mathf.Sin(now * 0.9f) > -0.3f) heard(BeastSounds.Tail, at, 0.8f);
+        if (belly > 0.6f && bellyWas <= 0.6f && Reached(was, now, 1f / PerSecond, 0f)) heard(BeastSounds.Sigh, at, 0.9f);
+    }
+
+    void Bleats(Beast g, int k, float was, float now, System.Action<string, Vector3, float> heard)
+    {
+        if (!Reached(was, now, 9f, k * 4.3f)) return;
+        var does = At(g, now).stay;
+        bool calls = Loose(g, now) || WindSoon(now) || does.perched;
+        if (does.does == BeastDoes.Lie && !WindSoon(now) || U(Mathf.FloorToInt(now / 9f) * 2 + k, 65) > (calls ? 0.5f : 0.07f)) return;
+        heard(BeastSounds.Bleat, Pose(all.IndexOf(g), now).at, 0.7f + 0.3f * U(Mathf.FloorToInt(now), 66));
     }
 
     void Claws(float was, float now, System.Action<string, Vector3, float> heard)
@@ -408,5 +435,24 @@ public sealed partial class VillageBeasts
 
 public static class BeastSounds
 {
-    public const string Crow = "Cock: crow", HenTalk = "Hen: talk", Squawk = "Hen: squawk", Bark = "Dog: bark", Claws = "Dog: claws";
+    public const string Crow = "Cock: crow", HenTalk = "Hen: talk", Squawk = "Hen: squawk", Bark = "Dog: bark", Claws = "Dog: claws", Tail = "Dog: tail", Groan = "Dog: groan", Sigh = "Dog: sigh", Shake = "Dog: shake", Scratch = "Dog: scratch", Snore = "Dog: snore", Bleat = "Goat: bleat";
+
+    public static readonly string[] All = { Crow, HenTalk, Squawk, Bark, Claws, Tail, Groan, Sigh, Shake, Scratch, Snore, Bleat };
+
+    public static (float loud, float near, float far) Heard(string name) => name switch
+    {
+        Bark => (0.8f, 3f, 160f),
+        Groan => (0.3f, 1.2f, 16f),
+        Sigh => (0.3f, 1f, 10f),
+        Shake => (0.4f, 1.2f, 22f),
+        Scratch => (0.28f, 1.2f, 14f),
+        Claws => (0.2f, 1.2f, 16f),
+        Tail => (0.42f, 1.2f, 20f),
+        Snore => (0.16f, 0.8f, 7f),
+        HenTalk => (0.35f, 1.5f, 28f),
+        Squawk => (0.7f, 2f, 70f),
+        Crow => (0.75f, 6f, 260f),
+        Bleat => (0.55f, 2.5f, 90f),
+        _ => (0.4f, 1.5f, 20f),
+    };
 }

@@ -33,6 +33,31 @@ public class BeastVoicesTests
     }
 
     [Test]
+    public void EachRecordingIsThereWithItsCredit()
+    {
+        var d = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!System.IO.Directory.Exists(System.IO.Path.Combine(d.FullName, "unity", "Assets", "Resources"))) d = d.Parent;
+        string folder = System.IO.Path.Combine(d.FullName, "unity", "Assets", "Resources", "BeastSound"), credits = System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "CREDITS.md"));
+        long size = 0;
+        int files = 0;
+        foreach (var t in BeastTakes.All)
+        {
+            StringAssert.Contains("**" + t.name + "**", credits);
+            int last = -1;
+            for (int count = 0; count < 30; count++)
+            {
+                int take = BeastTakes.TakeOf(t, count);
+                Assert.That(take, Is.InRange(0, t.takes - 1));
+                if (t.takes > 1) Assert.AreNotEqual(last, take, t.name);
+                last = take;
+            }
+            for (int k = 0; k < t.takes; k++, files++) size += new System.IO.FileInfo(System.IO.Path.Combine(folder, BeastTakes.FileOf(t, k) + ".ogg")).Length;
+        }
+        Assert.AreEqual(files, System.IO.Directory.GetFiles(folder, "*.ogg").Length);
+        Assert.Less(size, 400 * 1024);
+    }
+
+    [Test]
     public void EachVoiceIsItsOwn()
     {
         float[] crow = Of("Cock: crow"), talk = Of("Hen: talk"), squawk = Of("Hen: squawk"), bark = Of("Dog: bark"), claws = Of("Dog: claws");

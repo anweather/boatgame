@@ -63,6 +63,12 @@ public sealed class AskedSounds : Sounds.IAnswer
     {
         int count = asked.TryGetValue(name, out int n) ? n : 0;
         asked[name] = count + 1;
+        if (BeastClips.Take(name, count) is { } voice)
+        {
+            Voices.Play(BeastTakes.Group, voice, at, volume, pitch, near, far, degreesWide);
+            return;
+        }
+        if (BeastTakes.Find(name) != null && !recipes.ContainsKey(name)) return;
         if (AskedRecipes.TakesOf(name) != null)
         {
             volume *= AskedRecipes.LoudOf(name, count);
@@ -81,6 +87,7 @@ public sealed class AskedSounds : Sounds.IAnswer
 
     public void Ready(string name)
     {
+        BeastClips.Ready(name);
         if (clips.TryGetValue(name, out var clip) && clip != null) return;
         if (recipes.TryGetValue(name, out var made)) Noise.Ahead(name, made.make);
     }

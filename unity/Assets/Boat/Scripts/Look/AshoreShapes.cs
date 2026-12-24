@@ -82,7 +82,7 @@ public static partial class AshoreShapes
     static readonly Beast GoatBody = new()
     {
         hip = 0.62f, half = 0.33f, chestWide = 0.135f, chestHigh = 0.2f, waistWide = 0.185f, waistHigh = 0.205f, rumpWide = 0.125f, rumpHigh = 0.17f, neck = 0.4f, neckThick = 0.083f,
-        head = 0.285f, headThick = 0.077f, leg = 0.066f, shank = 0.021f, neckUp = 0.95f, walks = 0.95f, runs = 1.9f,
+        head = 0.285f, headThick = 0.077f, leg = 0.072f, shank = 0.027f, neckUp = 0.95f, walks = 0.95f, runs = 1.9f,
     };
 
     static readonly Beast DeerBody = new()
@@ -135,7 +135,7 @@ public static partial class AshoreShapes
             var folded = V(side * wide * (fore ? 0.75f : 1.7f), k.shank, hipZ + (fore ? 0.02f : 0.42f) * k.hip);
             var foot = Vector3.Lerp(stands, folded, lie);
             if (fore && rears > 0f) foot = Vector3.Lerp(foot, hip + V(0f, -0.4f + 0.05f * side * Mathf.Sin(p.beat * 1.1f), 0.52f + 0.07f * side) * k.hip, rears);
-            float reach = k.hip * 0.56f;
+            float reach = k.hip * (k == GoatBody && !fore ? 0.6f : 0.56f);
             var knee = AshoreBody.Knee(hip, foot, reach, reach, V(side * 0.25f * lie, 0f, fore ? 1f : -1f));
             if (fore) knee = Vector3.Lerp(knee, V(side * wide * 1.1f, k.shank * 1.5f, hipZ + 0.33f * k.hip), lie);
             knee.y = Mathf.Max(knee.y, k.shank);
@@ -208,7 +208,7 @@ public static partial class AshoreShapes
             for (int r = 0; r < 4; r++)
             {
                 float t = r / 3f, a = t * 1.9f;
-                b.rings[r] = new AshoreBody.Ring(V(s * (0.026f + 0.075f * t * long_ * 2f), 0.055f + Mathf.Sin(a) * long_ * 0.62f, 0.02f - (1f - Mathf.Cos(a)) * long_ * 0.62f), Mathf.Lerp(0.017f, 0.004f, t), Mathf.Lerp(0.026f, 0.005f, t), Horn, Horn * 0.7f);
+                b.rings[r] = new AshoreBody.Ring(V(s * (0.026f + 0.075f * t * long_ * 2f), 0.055f + Mathf.Sin(a) * long_ * 0.62f, 0.02f - (1f - Mathf.Cos(a)) * long_ * 0.62f), Mathf.Lerp(0.023f, 0.006f, t), Mathf.Lerp(0.032f, 0.007f, t), Horn, Horn * 0.7f);
             }
             b.Tube(4, fine ? 4 : 3);
             float flick = 0.25f * Mathf.Max(0f, Mathf.Sin(p.beat * 1.7f + s) - 0.8f) * 5f;

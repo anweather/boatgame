@@ -513,7 +513,7 @@ public sealed partial class VillageBeasts
         float faces = b.day.Facing;
         b.shy = 0.7f;
         var d = b.day;
-        d.sleeps = AshoreShapes.FlatOut;
+        d.sleeps = -AshoreShapes.FlatOut;
         var door = big.Nearest(hut.Door + hut.Front * 0.9f - hut.Across * 1.1f);
         var bowlsAt = new List<(float t, Vector2 at)> { (Clock(6.55f), door) };
         foreach (var s in Who(HomeCast.Nel).stays)

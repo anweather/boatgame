@@ -1,0 +1,144 @@
+{
+ "rate": 32000,
+ "clips": {
+  "dog-bark": {
+   "name": "Dog: bark",
+   "floor": 120,
+   "longest": 0.6,
+   "from": [
+    [
+     "277058",
+     1
+    ],
+    [
+     "630648",
+     1
+    ]
+   ]
+  },
+  "dog-groan": {
+   "name": "Dog: groan",
+   "floor": 70,
+   "longest": 1.4,
+   "from": [
+    [
+     "683970",
+     1
+    ],
+    [
+     "827669",
+     1
+    ]
+   ]
+  },
+  "dog-sigh": {
+   "name": "Dog: sigh",
+   "floor": 150,
+   "longest": 1.0,
+   "from": [
+    [
+     "427172",
+     1
+    ]
+   ]
+  },
+  "dog-shake": {
+   "name": "Dog: shake",
+   "floor": 120,
+   "longest": 1.3,
+   "from": [
+    [
+     "505822",
+     1
+    ],
+    [
+     "443042",
+     1
+    ]
+   ]
+  },
+  "dog-scratch": {
+   "name": "Dog: scratch",
+   "floor": 200,
+   "longest": 1.2,
+   "from": [
+    [
+     "237123",
+     2
+    ]
+   ]
+  },
+  "dog-claws": {
+   "name": "Dog: claws",
+   "floor": 300,
+   "longest": 0.14,
+   "gap": 0.02,
+   "from": [
+    [
+     "386063",
+     4
+    ]
+   ]
+  },
+  "dog-tail": {
+   "name": "Dog: tail",
+   "floor": 60,
+   "longest": 0.3,
+   "from": [
+    [
+     "657779",
+     4
+    ]
+   ]
+  },
+  "dog-snore": {
+   "name": "Dog: snore",
+   "floor": 80,
+   "longest": 1.8,
+   "from": [
+    [
+     "406814",
+     1
+    ]
+   ]
+  },
+  "hen-talk": {
+   "name": "Hen: talk",
+   "floor": 250,
+   "longest": 1.2,
+   "from": [
+    [
+     "456803",
+     3
+    ],
+    [
+     "406094",
+     2
+    ]
+   ]
+  },
+  "hen-squawk": {
+   "name": "Hen: squawk",
+   "floor": 300,
+   "longest": 0.8,
+   "loudest": true,
+   "from": [
+    [
+     "406094",
+     2
+    ]
+   ]
+  },
+  "cock-crow": {
+   "name": "Cock: crow",
+   "living": "cock",
+   "many": 3
+  },
+  "goat-bleat": {
+   "name": "Goat: bleat",
+   "living": "goats",
+   "many": 2,
+   "skip": 2
+  }
+ }
+}

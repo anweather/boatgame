@@ -9,7 +9,7 @@ public sealed class BeastsDrawn
     public const string Putting = "BeastsDrawn.Put", Asking = "BeastsDrawn.Ask", VisitsKept = "dog.visits.";
     public const long Place = -99;
     public const int Taking = 101, Knowing = 102;
-    public const float SailsEvery = 1f, TellsEvery = 5f, TellsWithin = 40f, Reach = 220f, Settled = 0.25f;
+    public const float SailsEvery = 1f, TellsEvery = 5f, TellsWithin = 40f, Reach = 220f, Settled = 0.25f, StrokeEvery = 1.2f;
 
     readonly Beasts herd;
     readonly VillageBeasts home;
@@ -24,15 +24,15 @@ public sealed class BeastsDrawn
     bool touches, pointed, wasClosed, holds;
     VillageBeasts.Touched touched, inReach;
     bool reaches;
-    int holding = -1, saysTo = -1;
-    float was = float.NaN, nextSails, nextTell, lastSails;
+    int holding = -1, saysTo = -1, hands;
+    float nextStroke, was = float.NaN, nextSails, nextTell, lastSails;
     readonly SailsWatched sails = new();
     readonly DogKnows knows = new();
     readonly Dictionary<int, int> visits = new();
     readonly HashSet<Loose> fish = new();
     readonly List<BeastCrew> crew = new();
     readonly List<Vector3> others = new();
-    readonly List<(int which, int deed, bool take, int who, Vector2 at, double clock)> told = new();
+    readonly List<(int which, int hands, int deed, bool take, int who, Vector2 at, double clock)> told = new();
     readonly GameObject body;
 
     public Beasts Herd => herd;
@@ -56,7 +56,7 @@ public sealed class BeastsDrawn
         lies.height = 0.85f;
         lies.center = new Vector3(0f, 0.12f, 0f);
         body.SetActive(false);
-        foreach (string name in new[] { BeastSounds.Crow, BeastSounds.HenTalk, BeastSounds.Squawk, BeastSounds.Bark, BeastSounds.Claws }) Sounds.Ready(name);
+        foreach (string name in BeastSounds.All) Sounds.Ready(name);
     }
 
     public void Dispose()
@@ -72,7 +72,7 @@ public sealed class BeastsDrawn
     {
         if (island != Place) return false;
         if (deed == Knowing) visits[who] = about;
-        else told.Add((which, deed, take, who, at, clock));
+        else told.Add((which, about, deed, take, who, at, clock));
         return true;
     }
 
@@ -127,8 +127,8 @@ public sealed class BeastsDrawn
         Crew(cam, eye);
         if (home != null)
         {
-            foreach (var (which, deed, take, who, at, clock) in told)
-                if (deed == Taking) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)));
+            foreach (var (which, hands, deed, take, who, at, clock) in told)
+                if (deed == Taking) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
             told.Clear();
             Sails(world);
             Visits();
@@ -206,6 +206,7 @@ public sealed class BeastsDrawn
             sails.Sees(b, (new Vector2(at.x - home.dogEnd.x, at.z - home.dogEnd.z)).magnitude, b.HasSail && b.SailSet > 0.1f, seconds);
         }
         home.sail = sails.Coming;
+        home.landed |= sails.Landed;
         if (sails.Bark && home.DogAtTheEnd) Sounds.Once(BeastSounds.Bark, home.dogEnd + Vector3.up * 0.5f, 0.8f, 1f, 3f, 160f);
     }
 
@@ -239,6 +240,14 @@ public sealed class BeastsDrawn
             fish.Add(x);
             if (Mathf.Abs(at.y - home.big.height(new Vector2(at.x, at.z))) < 0.6f) home.Fish(new Vector2(at.x, at.z), t);
         }
+        if (!LooseThings.Keeper || home.Eaten(t) is not { } gone) return;
+        for (int k = things.All.Count - 1; k >= 0; k--)
+        {
+            var x = things.All[k];
+            if (x == null || !x.IsFish || x.State != LooseState.Free) continue;
+            var lies = x.transform.position;
+            if ((new Vector2(lies.x, lies.z) - gone).magnitude < 0.5f) things.Remove(x);
+        }
     }
 
     void Voices(float t)
@@ -256,8 +265,8 @@ public sealed class BeastsDrawn
 
     static void Asked(string name, Vector3 at, float loud)
     {
-        float far = name == BeastSounds.Crow ? 260f : name == BeastSounds.Squawk ? 70f : name == BeastSounds.Claws ? 16f : 28f;
-        Sounds.Once(name, at + Vector3.up * 0.3f, loud * (name == BeastSounds.Claws ? 0.25f : name == BeastSounds.HenTalk ? 0.4f : 0.8f), 0.94f + 0.12f * Mathf.Repeat(loud * 7.3f, 1f), name == BeastSounds.Crow ? 6f : 1.5f, far);
+        var (much, near, far) = BeastSounds.Heard(name);
+        Sounds.Once(name, at + Vector3.up * 0.3f, loud * much, 0.94f + 0.12f * Mathf.Repeat(loud * 7.3f, 1f), near, far);
     }
 
     void Lies(float t)
@@ -276,7 +285,16 @@ public sealed class BeastsDrawn
         bool closed = me.HandClosed;
         if (holds)
         {
-            if (!me.HandHeld)
+            int now = Mathf.Max(1, me.HandsHeld);
+            bool dog = home.all[holding] == home.dog;
+            if (dog && me.HandHeld && (now != hands || GameClock.Reached(nextStroke)))
+            {
+                hands = now;
+                nextStroke = GameClock.Next(StrokeEvery);
+                me.Touch(body.transform, new Vector3(0f, 0.2f, 0.1f), StrokeEvery);
+                Tell(holding, hands, Taking, true, default);
+            }
+            if (!me.HandHeld || dog && (home.Pose(holding, t).at - me.transform.position).magnitude > 2.6f)
             {
                 holds = false;
                 var feet = me.transform.position;
@@ -291,7 +309,9 @@ public sealed class BeastsDrawn
             {
                 holding = inReach.which;
                 holds = true;
-                Tell(holding, 0, Taking, true, default);
+                hands = 1;
+                nextStroke = 0f;
+                Tell(holding, 1, Taking, true, default);
             }
         }
         wasClosed = closed;

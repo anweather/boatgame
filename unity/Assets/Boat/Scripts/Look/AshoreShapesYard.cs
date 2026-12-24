@@ -9,11 +9,11 @@ public static partial class AshoreShapes
         public bool kneels;
     }
 
-    static readonly Four DogBody = new() { hip = 0.42f, half = 0.255f, chestWide = 0.092f, chestHigh = 0.138f, waistWide = 0.07f, waistHigh = 0.077f, rumpWide = 0.078f, rumpHigh = 0.094f, neck = 0.155f, neckThick = 0.062f, neckUp = 0.62f, leg = 0.046f, shank = 0.0165f, paw = 0.026f, walks = 0.72f, runs = 1.35f, head = 0.215f };
+    static readonly Four DogBody = new() { hip = 0.39f, half = 0.25f, chestWide = 0.1f, chestHigh = 0.138f, waistWide = 0.082f, waistHigh = 0.088f, rumpWide = 0.088f, rumpHigh = 0.1f, neck = 0.135f, neckThick = 0.069f, neckUp = 0.66f, leg = 0.053f, shank = 0.0235f, paw = 0.04f, walks = 0.72f, runs = 1.35f, head = 0.215f };
 
-    static readonly Four CatBody = new() { hip = 0.215f, half = 0.135f, chestWide = 0.046f, chestHigh = 0.058f, waistWide = 0.05f, waistHigh = 0.058f, rumpWide = 0.048f, rumpHigh = 0.06f, neck = 0.07f, neckThick = 0.034f, neckUp = 0.5f, leg = 0.028f, shank = 0.0105f, paw = 0.0155f, walks = 0.4f, runs = 0.9f, head = 0.07f };
+    static readonly Four CatBody = new() { hip = 0.215f, half = 0.135f, chestWide = 0.046f, chestHigh = 0.058f, waistWide = 0.05f, waistHigh = 0.058f, rumpWide = 0.048f, rumpHigh = 0.06f, neck = 0.07f, neckThick = 0.034f, neckUp = 0.5f, leg = 0.03f, shank = 0.0135f, paw = 0.021f, walks = 0.4f, runs = 0.9f, head = 0.07f };
 
-    static readonly Four PigBody = new() { hip = 0.33f, half = 0.27f, chestWide = 0.145f, chestHigh = 0.168f, waistWide = 0.165f, waistHigh = 0.19f, rumpWide = 0.14f, rumpHigh = 0.165f, neck = 0.1f, neckThick = 0.125f, neckUp = 0.02f, leg = 0.06f, shank = 0.022f, paw = 0.026f, walks = 0.5f, runs = 0.9f, head = 0.27f };
+    static readonly Four PigBody = new() { hip = 0.33f, half = 0.27f, chestWide = 0.145f, chestHigh = 0.168f, waistWide = 0.165f, waistHigh = 0.19f, rumpWide = 0.14f, rumpHigh = 0.165f, neck = 0.1f, neckThick = 0.125f, neckUp = 0.02f, leg = 0.06f, shank = 0.027f, paw = 0.034f, walks = 0.5f, runs = 0.9f, head = 0.27f };
 
     static readonly Four SheepBody = new() { hip = 0.47f, half = 0.32f, chestWide = 0.19f, chestHigh = 0.235f, waistWide = 0.215f, waistHigh = 0.25f, rumpWide = 0.19f, rumpHigh = 0.23f, neck = 0.25f, neckThick = 0.105f, neckUp = 0.7f, leg = 0.052f, shank = 0.02f, paw = 0.024f, walks = 0.8f, runs = 1.5f, head = 0.22f, kneels = true };
 
@@ -33,13 +33,13 @@ public static partial class AshoreShapes
         {
             bend = 0.95f, yaw = 0.1f, rollFore = 0.22f, rollHind = 1.12f, tail = 0.35f, tailCurl = 0.42f, poll = V(0.16f, 0.235f, 1.02f), face = V(0.42f, -0.1f, 0.12f),
             knees = new[] { V(-0.17f, 0.09f, 0.32f), V(0.27f, 0.09f, 0.36f), V(0.42f, 0.09f, -0.2f), V(0.36f, 0.27f, -0.3f) },
-            feet = new[] { V(-0.06f, 0.05f, 0.98f), V(0.33f, 0.05f, 0.9f), V(0.86f, 0.05f, -0.3f), V(0.62f, 0.06f, -0.56f) },
+            feet = new[] { V(-0.02f, 0.06f, 0.96f), V(0.3f, 0.06f, 0.72f), V(0.74f, 0.06f, -0.12f), V(0.6f, 0.08f, -0.52f) },
         },
         new()
         {
-            bend = 0.22f, yaw = 0f, rollFore = 1.45f, rollHind = 1.42f, tail = 0.1f, tailCurl = 0.16f, poll = V(-0.02f, 0.15f, 1.06f), face = V(0.3f, -0.05f, 1.3f),
-            knees = new[] { V(0.38f, 0.07f, 0.52f), V(0.44f, 0.2f, 0.4f), V(0.48f, 0.08f, -0.28f), V(0.5f, 0.24f, -0.42f) },
-            feet = new[] { V(0.88f, 0.05f, 0.74f), V(0.93f, 0.1f, 0.5f), V(0.95f, 0.05f, -0.42f), V(0.98f, 0.12f, -0.68f) },
+            bend = 0.62f, yaw = 0f, rollFore = 1.3f, rollHind = 1.38f, tail = 0.35f, tailCurl = 0.3f, poll = V(0.1f, 0.17f, 0.98f), face = V(0.62f, -0.05f, 1.15f),
+            knees = new[] { V(0.36f, 0.07f, 0.66f), V(0.42f, 0.17f, 0.42f), V(0.46f, 0.08f, -0.08f), V(0.5f, 0.22f, -0.26f) },
+            feet = new[] { V(0.7f, 0.06f, 0.86f), V(0.68f, 0.1f, 0.2f), V(0.84f, 0.06f, -0.3f), V(0.72f, 0.1f, -0.62f) },
         },
         new()
         {
@@ -114,14 +114,14 @@ public static partial class AshoreShapes
             put = Mathf.Clamp(put * walk, -k.hip * 0.62f, k.hip * 0.62f);
             float wide = (front ? k.chestWide : k.rumpWide) * 0.68f, atZ = front ? foreZ - 0.06f * h : hindZ;
             var axle = front ? foreAt : hindAt;
-            var hip = axle.at + Vector3.Lerp(V(side * wide, 0f, 0f), axle.x * (side * wide), settled) - Vector3.Lerp(Vector3.up, axle.y, settled) * (front ? k.chestHigh * 0.22f : k.rumpHigh * 0.1f);
+            var hip = axle.at + Vector3.Lerp(V(side * wide, 0f, 0f), axle.x * (side * wide * 0.45f), settled) - Vector3.Lerp(Vector3.up, axle.y, settled) * (front ? k.chestHigh * 0.22f : k.rumpHigh * 0.1f);
             if (front) hip.z -= 0.06f * h;
             var stands = V(side * wide * 0.9f, k.paw * 0.6f + lift * walk, atZ + put + (front ? -0.02f : -0.1f) * k.hip);
             var rests = front ? V(side * wide * 1.02f, k.paw * 0.7f, atZ + (0.72f + 0.05f * side) * k.hip) : V(side * (wide * 1.05f + 0.085f * k.hip), k.paw * 0.7f, atZ + Mathf.Lerp(0.3f, 0.2f, fore) * k.hip);
             var foot = Vector3.Lerp(stands, rests, down);
             foot.y += Mathf.Sin(down * Mathf.PI) * 0.05f * k.hip;
             float reach = k.hip * (front ? Mathf.Lerp(0.452f, 0.5f, down) : 0.5f);
-            var knee = AshoreBody.Knee(hip, foot, reach, reach, front ? V(side * 0.12f, 0f, -1f) : V(side * 0.6f * down, -0.12f * down, 1f));
+            var knee = AshoreBody.Knee(hip, foot, reach, reach, front ? V(side * 0.12f, 0f, -1f) : V(side * 0.6f * down, (0.12f - 0.4f * fore) * down, 1f));
             knee.y = Mathf.Max(knee.y, k.shank * 1.2f);
             if (front && k.kneels)
             {
@@ -158,9 +158,9 @@ public static partial class AshoreShapes
             b.rings[0] = new AshoreBody.Ring(hip + axle.y * (Mathf.Lerp(0.05f, front ? 0f : -0.05f, down) * k.hip), k.leg * 0.8f, k.leg * (front ? 1.2f : 1.75f), leg, leg);
             b.rings[1] = new AshoreBody.Ring(thigh, k.leg * (front ? 0.68f : 0.74f), k.leg * (front ? 0.8f : 1.3f), leg, leg);
             b.rings[2] = new AshoreBody.Ring(knee, k.shank * 1.35f, k.shank * 1.6f, leg, leg);
-            b.rings[3] = new AshoreBody.Ring(Vector3.Lerp(knee, foot, 0.82f), k.shank * 0.95f, k.shank, foot_, foot_);
-            b.rings[4] = new AshoreBody.Ring(foot + toe * (k.paw * Mathf.Lerp(0.9f, front ? 1f : 2.2f, down)), k.paw * 0.85f, k.paw * 0.6f, foot_, foot_ * 0.6f);
-            b.Tube(5, 5, false, true);
+            b.rings[3] = new AshoreBody.Ring(Vector3.Lerp(knee, foot, 0.72f), k.shank * 0.95f, k.shank, leg, leg);
+            b.rings[4] = new AshoreBody.Ring(foot + toe * (k.paw * Mathf.Lerp(0.9f, front ? 1f : 2.2f, down)), k.paw * 0.95f, k.paw * 0.72f, foot_, foot_);
+            b.Tube(5, 5, !front && down > 0.5f, true);
         }
 
         float graze = Mathf.Clamp01(p.bow), alert = Mathf.Clamp01(-p.bow);
@@ -186,8 +186,8 @@ public static partial class AshoreShapes
         }
         way = (poll - from).normalized;
         float half_ = (poll - from).magnitude;
-        b.rings[0] = new AshoreBody.Ring(from - way * (k.neckThick * 1.15f), k.neckThick * 1.15f, k.neckThick * (k == PigBody ? 1.15f : 1.42f), back, belly);
-        b.rings[1] = new AshoreBody.Ring(from + way * (half_ * 0.45f), k.neckThick * 0.9f, k.neckThick * 1.14f, back, belly);
+        b.rings[0] = new AshoreBody.Ring(from - way * (k.neckThick * 1.5f), k.neckThick * 0.95f, k.neckThick * (k == PigBody ? 1f : 1.12f), back, belly);
+        b.rings[1] = new AshoreBody.Ring(from + way * (half_ * 0.45f), k.neckThick * 0.95f, k.neckThick * 1.12f, back, belly);
         b.rings[2] = new AshoreBody.Ring(poll, k.neckThick * 0.72f, k.neckThick * 0.78f, back, belly);
         b.Tube(3, fine ? 7 : 5, false, false);
         return new Bones { rump = root.Of(Spine(-1.26f)), skull = root.At(poll, faceYaw, faceUp, -faceRoll), settled = settled, tail = lay != null ? lay.tail * m : 0f, tailCurl = lay != null ? lay.tailCurl * m : 0f };
@@ -224,7 +224,7 @@ public static partial class AshoreShapes
         b.Tube(5, fine ? 4 : 3, false, true);
     }
 
-    static readonly Color Yellow = C(0.35f, 0.165f, 0.05f), YellowPale = C(0.56f, 0.4f, 0.22f), Grizzled = C(0.52f, 0.46f, 0.37f);
+    static readonly Color Yellow = C(0.35f, 0.165f, 0.05f), YellowPale = C(0.56f, 0.4f, 0.22f), Grizzled = C(0.6f, 0.48f, 0.33f), Sock = C(0.78f, 0.7f, 0.56f);
 
     static bool Asleep(in AshorePose p) => p.fore > 0.9f && p.bow > 0.75f;
 
@@ -234,15 +234,15 @@ public static partial class AshoreShapes
     {
         var k = DogBody;
         var root = b.frame;
-        var o = Ends(b, p, k, Yellow, YellowPale, Yellow, YellowPale, fine);
-        b.frame = Larger(o.skull, 1.13f);
+        var o = Ends(b, p, k, Yellow, Sock, Yellow, Sock, fine);
+        b.frame = Larger(o.skull, 1.24f);
         b.rings[0] = new AshoreBody.Ring(0f, 0.002f, -0.05f, 0.044f, 0.044f, Yellow, Yellow);
         b.rings[1] = new AshoreBody.Ring(0f, 0.014f, 0.004f, 0.062f, 0.056f, Yellow, YellowPale);
         b.rings[2] = new AshoreBody.Ring(0f, 0.008f, 0.052f, 0.052f, 0.049f, Yellow, YellowPale);
-        b.rings[3] = new AshoreBody.Ring(0f, -0.014f, 0.09f, 0.031f, 0.033f, Color.Lerp(Yellow, Grizzled, 0.6f), Grizzled);
-        b.rings[4] = new AshoreBody.Ring(0f, -0.018f, 0.142f, 0.024f, 0.025f, Grizzled, Grizzled);
+        b.rings[3] = new AshoreBody.Ring(0f, -0.014f, 0.09f, 0.034f, 0.036f, Color.Lerp(Yellow, Grizzled, 0.35f), Sock);
+        b.rings[4] = new AshoreBody.Ring(0f, -0.018f, 0.134f, 0.028f, 0.028f, Grizzled, Sock);
         b.Tube(5, fine ? 8 : 5);
-        b.Bead(V(0f, -0.004f, 0.158f), 0.0135f, Dark);
+        b.Bead(V(0f, -0.004f, 0.152f), 0.0165f, Dark);
         float prick = Mathf.Max(p.heard, Mathf.Clamp01(-p.bow)), flick = Mathf.Max(0f, Mathf.Sin(p.beat * 0.9f) - 0.93f) * 6f;
         for (int s = -1; s <= 1; s += 2)
         {
@@ -253,27 +253,27 @@ public static partial class AshoreShapes
             var way = V(s * 0.45f, 1f - flick * 0.4f, -0.1f).normalized;
             var fold = foot + way * 0.05f;
             var tip = fold + Vector3.Lerp(V(s * 0.03f, -0.03f, 0.035f), way * 0.042f, stands);
-            var side = V(0.4f * s, 0f, 1f).normalized * 0.024f;
+            var side = V(0.4f * s, 0f, 1f).normalized * 0.03f;
             var dusk = C(0.24f, 0.12f, 0.05f);
             b.Kite(foot - side, fold - side * 0.8f, fold + side * 0.8f, foot + side, Yellow, dusk);
             b.Face(fold - side * 0.8f, tip, fold + side * 0.8f, dusk, dusk, dusk);
         }
-        if (p.hind > 0.5f) TailLies(b, root, o, 0.32f, 0.02f, Mathf.Clamp01(p.own) * (0.55f + 0.45f * Mathf.Sin(p.beat * 9f)), Yellow, YellowPale, fine);
+        if (p.hind > 0.5f) TailLies(b, root, o, 0.32f, 0.029f, Mathf.Clamp01(p.own) * (0.55f + 0.45f * Mathf.Sin(p.beat * 9f)), Yellow, Sock, fine);
         else
         {
             b.frame = o.rump;
-            Tail(b, V(0f, 0.045f, 0f), 0.31f, 0.02f, Mathf.Lerp(0.55f, -0.7f, 0.35f * Mathf.Clamp01(p.go) * (1f - p.own)), 0.5f, p.own * Mathf.Sin(p.beat * 14f) * 0.55f, Yellow, YellowPale, fine);
+            Tail(b, V(0f, 0.045f, 0f), 0.31f, 0.029f, Mathf.Lerp(0.55f, -0.7f, 0.35f * Mathf.Clamp01(p.go) * (1f - p.own)), 0.5f, p.own * Mathf.Sin(p.beat * 14f) * 0.55f, Yellow, Sock, fine);
         }
         b.frame = root;
     }
 
-    static readonly Color Smoke = C(0.085f, 0.075f, 0.066f), SmokePale = C(0.23f, 0.2f, 0.17f), White = C(0.62f, 0.58f, 0.52f);
+    static readonly Color Smoke = C(0.085f, 0.075f, 0.066f), SmokePale = C(0.23f, 0.2f, 0.17f), White = C(0.72f, 0.68f, 0.6f), Cream = C(0.6f, 0.52f, 0.42f);
 
     static void Cat(AshoreBody b, in AshorePose p, bool fine)
     {
         var k = CatBody;
         var root = b.frame;
-        var o = Ends(b, p, k, Smoke, p.fore > 0.5f ? SmokePale : White, Smoke, White, fine);
+        var o = Ends(b, p, k, Cream, White, Cream, White, fine);
         b.frame = Larger(o.skull, 1.12f);
         b.rings[0] = new AshoreBody.Ring(0f, 0f, -0.032f, 0.026f, 0.026f, Smoke, SmokePale);
         b.rings[1] = new AshoreBody.Ring(0f, 0.008f, 0.004f, 0.041f, 0.035f, Smoke, SmokePale);
@@ -295,13 +295,13 @@ public static partial class AshoreShapes
         b.frame = root;
     }
 
-    static readonly Color Bristle = C(0.034f, 0.029f, 0.027f), BristlePale = C(0.075f, 0.06f, 0.052f), Snout = C(0.24f, 0.125f, 0.1f);
+    static readonly Color Bristle = C(0.085f, 0.045f, 0.03f), BristlePale = C(0.36f, 0.22f, 0.17f), Snout = C(0.5f, 0.27f, 0.22f);
 
     static void Pig(AshoreBody b, in AshorePose p, bool fine)
     {
         var k = PigBody;
         var root = b.frame;
-        var o = Ends(b, p, k, Bristle, BristlePale, Bristle, C(0.3f, 0.2f, 0.15f), fine);
+        var o = Ends(b, p, k, Bristle, BristlePale, Bristle, Snout, fine);
         b.frame = o.skull;
         float sniffs = 0.006f * Mathf.Sin(p.beat * 11f) * p.own;
         b.rings[0] = new AshoreBody.Ring(0f, 0f, -0.06f, 0.105f, 0.112f, Bristle, BristlePale);
