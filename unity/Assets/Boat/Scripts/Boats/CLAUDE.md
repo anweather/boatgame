@@ -342,8 +342,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`ShipLook` "Yards n", `SailShape.YardTurn`); the boat's own yard is hidden on her. The cloth hangs forward of the mast by
   its radius, the yard and `ClothGap` (`SailShape.Hang`: a row's height, width and offset), its head on the yard's face; an
   aback square sail lies flat on it (`back`), a fore-and-aft sail's luff `Luff` behind its mast. The ship's one cloth a mast
-  hangs from her topsail yard to `DrawnFoot` (3.2 m) over her deck (higher over a castle's rail it swings over,
-  `ShipFoot`), as wide as her course and tapering to her topsail yard, held out round the crow's nest (`NestClear`); its
+  hangs from her topsail yard to `DrawnFoot` (3.6 m) over her deck (higher over a castle's rail it swings over,
+  `ShipFoot`), as wide as her course and tapering to her topsail yard, its foot drawn up in the middle over the eye at her wheel (`FootArch`, #1711); its
   canvas sized by `ClothLooks`. The belly fills by the square root of the push (`Wanted`, `Belly` 0.22 of the width).
 - **The sail goes over only when the wind crosses its yard (B186):** `Sail` changes side when the wind has come round
   past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
@@ -1068,6 +1068,18 @@ walk to the other place.
   furled at the helm and rowed in from her oar place against the wind; the raft with the wind across her way home, as
   one player alone rows her into a fresh wind at about 1.3 knots, which the user keeps hard); two players:
   `make/net.mjs <folder> 200 local shipwheel` (a guest at her wheel, the host at her oar place).
+
+## Two pairs of eyes in a strange bay (#1711)
+
+- **The crow's nest stands over the main topsail's yard** (`ShipPlan.NestHigh` 18.3 m over the main deck, 11 before), on the topmast, over all her cloth; the main mast's ladders run on to it
+  from the same feet. `Mast.RoundAt(y)` says what stands at a height: the lower mast to its `Cap`, over it the thinner topmast abaft it. `ShipPlan.MadeFastAt` keeps stays, backstays and lifts under
+  its floor. The eye there is 22 m over the sea (`ShipPlan.NestEye`).
+- **The courses are cut to be steered under:** each foot's middle is drawn up to `SailShape.OverTheHelmsEye` over the helm's eye, its corners left for the sheets. A look only: the sums still push by the plan's own box
+  (`ShipPlan.SailArea`), so her speeds are as they were. `SailSeeThrough` is for the small boats now: from the wheel and the nest nothing of the ship's cloth is near enough and in the view's middle to be thinned.
+- **Two oar orders at the helm of a boat with a rowing crew** (`WheelOrders.OrdersTheOars`: the ship, the canoe): her sail all in and S held on for `BackAfter` (0.6 s), her crew back water for as long as
+  it is held (`OarsBack`); A or D with it pulls one side against the other (`Backed`). Tied up, or with a hand rowing at her oar place, it does nothing. From 8 knots, sails in, in the core: she stops in 35 m; she turns
+  with her stem going on 38 m, 75 by the rudder alone. `core/Tests.Boats/OarsFromTheWheelTests.cs`.
+- **Measured** by `core/Experiments/E1711` (`seen`, `bays`): `docs/research/experiments/1711-eyes-aloft/README.md`.
 
 ## The ship made as a home (`-ship-made`)
 

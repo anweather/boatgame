@@ -60,7 +60,7 @@ public static class ShipWalk
         }
         by = default;
         foreach (var m in ShipPlan.Masts)
-            if ((p - new Vector2(0f, m.z)).magnitude < m.diameter * 0.5f + Radius && feet.y < m.truck) { by = new ShipParts.Wall(m.name, new Vector2(0f, m.z), new Vector2(0f, m.z), m.Foot, m.truck, false); return true; }
+            if (m.RoundAt(feet.y, out float z, out float across) && (p - new Vector2(0f, z)).magnitude < across * 0.5f + Radius) { by = new ShipParts.Wall(m.name, new Vector2(0f, z), new Vector2(0f, z), m.Foot, m.truck, false); return true; }
         return false;
     }
 
@@ -74,7 +74,7 @@ public static class ShipWalk
             near = Mathf.Min(near, w.Distance(p));
         }
         foreach (var m in ShipPlan.Masts)
-            if (feet.y < m.truck) near = Mathf.Min(near, (p - new Vector2(0f, m.z)).magnitude - m.diameter * 0.5f);
+            if (m.RoundAt(feet.y, out float z, out float across)) near = Mathf.Min(near, (p - new Vector2(0f, z)).magnitude - across * 0.5f);
         return near;
     }
 

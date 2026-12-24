@@ -360,7 +360,7 @@ public class ShipPlanTests
             Assert.That(m.yards[0].high - ShipPlan.MainDeck, Is.GreaterThan(ShipPlan.SailFoot + 2f), $"the {m.name}'s course over the main deck");
             foreach (var (_, length) in m.yards) Assert.That(length, Is.GreaterThan(ShipPlan.Breadth), $"the {m.name}'s yards wider than her beam");
         }
-        Assert.That(ShipPlan.NestFloor, Is.GreaterThan(main.yards[0].high).And.LessThan(main.yards[1].high), "the crow's nest between the main mast's yards");
+        Assert.That(ShipPlan.NestFloor, Is.GreaterThan(main.yards[1].high + 0.5f).And.LessThan(main.truck - ShipPlan.Tall), "the crow's nest over the main topsail's yard, the mast's head over whoever stands in it");
         Assert.That(ShipPlan.Masts.Select(m => m.z).Distinct().Count(), Is.EqualTo(3));
         Assert.That(ShipPlan.Masts.All(m => m.z > ShipPlan.Break && m.z < ShipPlan.Forecastle), "the masts on the main deck");
         foreach (var l in ShipPlan.Ladders)

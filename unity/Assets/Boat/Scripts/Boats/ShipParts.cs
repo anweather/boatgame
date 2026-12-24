@@ -494,10 +494,11 @@ public static class ShipParts
             foreach (var m in ShipPlan.Masts)
                 if (m.z > f.aft && m.z < f.fore && (f.deck == ShipPlan.Deck.Lower || f.deck == ShipPlan.Deck.Main || (f.Round && m == ShipPlan.MainMast)))
                 {
-                    float h = CollarHalf(m.diameter);
-                    var box = new ShipPlan.Box(-h, m.z - h, h, m.z + h);
+                    m.RoundAt(f.y, out float at, out float across);
+                    float h = CollarHalf(across);
+                    var box = new ShipPlan.Box(-h, at - h, h, at + h);
                     collars.Add(box);
-                    Add(Kind.Collar, KitLook.Sealed, Shape.Box, new Vector3(0f, f.y - BoardThick * 0.5f + 0.01f, m.z), new Vector3(h * 2f, BoardThick + 0.02f, h * 2f), Quaternion.identity, m.name);
+                    Add(Kind.Collar, KitLook.Sealed, Shape.Box, new Vector3(0f, f.y - BoardThick * 0.5f + 0.01f, at), new Vector3(h * 2f, BoardThick + 0.02f, h * 2f), Quaternion.identity, m.name);
                 }
             Boards(f, collars);
             if (!f.Round)
@@ -910,7 +911,7 @@ public static class ShipParts
         var m = ShipPlan.MainMast;
         float y = ShipPlan.NestFloor, r = ShipPlan.NestRadius;
         var centre = new Vector3(0f, y, m.z);
-        const int rim = 16;
+        const int rim = 10;
         for (int k = 0; k < rim; k++)
         {
             float a = k / (float)rim * Mathf.PI * 2f, b = (k + 1) / (float)rim * Mathf.PI * 2f;

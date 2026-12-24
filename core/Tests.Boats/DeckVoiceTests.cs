@@ -25,6 +25,22 @@ public class DeckVoiceTests
     }
 
     [Test]
+    public void ACallFromTheNestIsHeardAtTheWheelInAGaleAndLostInAGreatStorm()
+    {
+        const float gale = -23.3f;
+        var nest = new Vector3(0f, ShipPlan.NestFloor, ShipPlan.MainMast.z + ShipPlan.NestLean);
+        float far = (nest - ShipPlan.Helm).magnitude, called = DeckVoice.HeardDb(DeckVoice.AlongADeck, far, DeckVoice.NearOf(DeckVoice.AlongADeck, nest, ShipPlan.Helm, true));
+        TestContext.Out?.WriteLine($"{far:0.0} m: {called:0.0} dB, {DeckVoice.HeardDb(DeckVoice.AlongADeck, far):0.0} as along a deck");
+        Assert.Less(DeckVoice.HeardDb(DeckVoice.AlongADeck, far), gale, "an ordinary voice is lost");
+        Assert.Greater(called, gale + 1f);
+        Assert.Less(called, Storm);
+        Assert.AreEqual(DeckVoice.Cupped, DeckVoice.NearOf(DeckVoice.AlongADeck, ShipPlan.Helm, nest, true), "and the answer");
+        Assert.AreEqual(DeckVoice.Near, DeckVoice.NearOf(DeckVoice.Far, nest, Cabin, true), "not in a cabin, nor with the switch off");
+        Assert.AreEqual(DeckVoice.Near, DeckVoice.NearOf(DeckVoice.AlongADeck, nest, nest, true), "two aloft talk as anywhere");
+        Assert.AreEqual(DeckVoice.Near, DeckVoice.NearOf(DeckVoice.AlongADeck, Bow, ShipPlan.Helm, true));
+    }
+
+    [Test]
     public void AStormDrownsWhatItDrowned()
     {
         for (float d = 0.5f; d <= DeckVoice.Far * DeckVoice.FadesFrom; d += 0.5f)
@@ -63,7 +79,7 @@ public class DeckVoiceTests
     {
         string play = File.ReadAllText(Path.Combine(Here(), "../../unity/Assets/Boat/Scripts/Net/NetVoice.cs"));
         Assert.AreEqual(1, Regex.Matches(play, @"DeckVoice\.Between\(DeckVoice\.On,").Count);
-        Assert.AreEqual(2, Regex.Matches(play, @"Configure\([^;]*body\.Horn, reach\);").Count);
+        Assert.AreEqual(2, Regex.Matches(play, @"Configure\([^;]*body\.Horn, reach, full\);").Count);
     }
 
     [Test]

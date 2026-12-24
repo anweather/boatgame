@@ -96,12 +96,17 @@ public sealed class BoatStep
 
     public bool CrewRowing => Mathf.Abs(CrewStroke) > 0.01f;
 
-    public bool HearTheWheel(float dt)
+    public bool HearTheWheel(BoatDesign design, float dt)
     {
+        float lever = 0f;
         foreach (var s in Crew)
-            if (s.HasTiller) return Orders.Hear(s.Throttle, Sails, dt);
-        Orders.Hear(0f, Sails, dt);
-        return false;
+            if (s.HasTiller)
+            {
+                lever = s.Throttle;
+                break;
+            }
+        bool sail = Orders.Hear(lever, Sails, dt), oars = Orders.HearTheOars(WheelOrders.OrdersTheOars(design) && !tied ? lever : 0f, dt);
+        return sail || oars;
     }
 
     public void SetAll(float set)
@@ -144,14 +149,15 @@ public sealed class BoatStep
         }
         float perSide = Mathf.Max(1f, design.rowers * 0.5f), helm = steer;
 
-        bool blades = Oars.Bladed;
+        bool blades = Oars.Bladed, wheelBacks = Orders.OarsBack && held && Mathf.Abs(portHands) + Mathf.Abs(starboardHands) < 0.01f;
+        if (wheelBacks) (portHands, starboardHands) = WheelOrders.Backed(tiller);
         if (blades || design.crewedOars)
         {
             int pullers = 0;
             foreach (var s in Crew)
                 if (Mathf.Abs(s.OarPort) + Mathf.Abs(s.OarStarboard) > 0.01f) pullers++;
             bool rowing = Mathf.Abs(row) > 0.01f;
-            Oars.manned = pullers > 0 || rowing;
+            Oars.manned = pullers > 0 || rowing || wheelBacks;
             perSide = Mathf.Max(1, pullers);
             if (blades && !rowing) steer = 0f;
         }
@@ -173,7 +179,7 @@ public sealed class BoatStep
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
         }
-        if ((blades && design.wheel || CrewRowing && design.crewedOars) && Oars.manned)
+        if ((blades && design.wheel || CrewRowing && design.crewedOars) && Oars.manned && !wheelBacks)
             Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)), !blades);
 
         Bilge.bailers = bailing + buckets + (CrewBail(design) ? 1 : 0);
