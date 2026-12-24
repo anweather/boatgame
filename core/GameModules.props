@@ -285,8 +285,8 @@
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/QuaySong.cs"                                    Module="goals" />
-    <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RaftThings.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
@@ -392,6 +392,7 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/IKit.cs"                              Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightRow.cs"                          Module="citykindfaces" />
+    <GameModuleFile Include="$(Game)Kit/AboardPaint.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/BuiltParts.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CarriedParts.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                     Module="kit" />

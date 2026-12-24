@@ -80,10 +80,13 @@ public static class Program
         (eye, at) = (ship.Rides(eye), ship.Rides(at));
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Directory.CreateDirectory(folder);
+        var halves = ShipMesh.HullHalves(ShipPlan.Lines, out float most);
+        File.WriteAllBytes(Path.Combine(folder, "halves.f32"), halves.SelectMany(BitConverter.GetBytes).ToArray());
         Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, new
         {
             eye = A(eye), at = A(at), water = ShipPlan.Waterline, lo = A(ship.Lo), hi = A(ship.Hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(),
             lamps = LampsOf(ship.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
+            hull = new { wide = ShipMesh.HullAlong, high = ShipMesh.HullUp, most, size = new[] { ShipPlan.Lines.length, ShipMesh.HullBottom(ShipPlan.Lines), ShipMesh.HullTop(ShipPlan.Lines), 1f } },
         }, ShipScene.Glows);
         Console.WriteLine(ship.Said);
         return 0;

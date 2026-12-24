@@ -8,6 +8,7 @@ import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtA
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
 import { puffsOver } from './puffs.mjs';
+import { craftAsked, craftIn } from '../kit-bench/craft.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
 export const material_ = () => material;
@@ -98,11 +99,11 @@ const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...mo
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, Math.max(g._BeachLook?.[0] ?? 0, g._UnderClear?.[0] ?? 0, g._AirAloft?.[0] ?? 0), g._DuskSteady?.[0] ?? 0);
 
-export function seaProgram(t, out, keyword, shore = false, high = false) {
-  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
+export function seaProgram(t, out, keyword, shore = false, high = false, hull = false) {
+  const name = `${shore ? 'seashore' : hull ? 'seahull' : 'sea'}${high ? '-high' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
-  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
+  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
   writeFileSync(src, drawnWide(pass.text));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
@@ -113,7 +114,7 @@ export function seaProgram(t, out, keyword, shore = false, high = false) {
 
 const samplers = {
   sampler_LinearClamp: 'clamp linear', sampler_PointClamp: 'clamp nearest', sampler_LinearRepeat: 'repeat linear', sampler_SeaBed: 'clamp linear', sampler_CloudShadowTex: 'clamp linear',
-  sampler_LinearClampCompare: 'clamp linear compare',
+  sampler_LinearClampCompare: 'clamp linear compare', sampler_GreatShadowTex: 'clamp linear', sampler_SeaKeptOutHalf: 'clamp linear',
   sampler_SeaDetail: 'repeat linear slanted', sampler_SeaSmall0: 'repeat linear slanted', sampler_BlitTexture: 'clamp linear',
 };
 
@@ -402,15 +403,18 @@ export function draw(v) {
     };
     const drawnLand = (into, deep) => land && seq.step('land.vert.spv', 'land', reflects.land, { globals: g, outputs: [into], depth: deep, draw: land.draw, images: { ...land.images, _CloudShadowTex: 'shadows', _BenchProbe: 'probe' } });
     if (land) land.cast(reflects);
+    const craft = v.craft && craftIn({ run, t, seq, craft: v.craft, globals: g, behind: behind.globals, sun, eye: sea.globals._WorldSpaceCameraPos, cam, width: wide, height: high });
     backdrop('lit');
     drawnLand('lit', 'deep');
-    if ((land || v.under) && !shore) {
+    if ((land || v.under || craft) && !shore) {
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
       backdrop('solid');
       drawnLand('solid', 'solidDeep');
-      if (v.under) beside('solid', 'solidDeep');
+      if (craft) craft.draw('solid', 'solidDeep');
+      else if (v.under) beside('solid', 'solidDeep');
     }
+    craft?.draw('lit', 'deep');
     if (shore) {
       const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name };
       shore.cast(reflects);
@@ -423,12 +427,12 @@ export function draw(v) {
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
-    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0);
+    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, v.craft?.boat === 'ship');
     if (!v.dry) seq.step(drawnBy.vert, drawnBy.name, drawnBy.reflect, {
       globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
-      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under ? 'solid' : 'behind', ...wakes, ...(shore && shore.shadows), ...((land || shore || v.under) && { _CameraDepthTexture: 'solidDeep' }) },
+      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
-    beside('lit', 'deep');
+    if (!craft) beside('lit', 'deep');
     if (g._WaterlineLook?.[3]) seq.step('waterline.vert.spv', 'waterline', reflects.waterline, { globals: g, outputs: ['lit'], images: { _BenchProbe: 'probe', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _CameraOpaqueTexture: 'solid', _CameraDepthTexture: 'solidDeep' }, mix: true });
     const cs = readFileSync(join(seaShaders, '../Spray.cs'), 'utf8'), fade = sprayFades(cs, existsSync(join(seaShaders, '../SprayTorn.cs')) ? readFileSync(join(seaShaders, '../SprayTorn.cs'), 'utf8') : '');
     for (const { name, count } of sea.spray ?? []) {
@@ -494,7 +498,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs', 'craft-half']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }
@@ -511,6 +515,13 @@ export function options(args) {
     if (rest.includes('--yaw') || v.yaw === 'sun') v.facing = v.yaw;
     v.stood = Object.fromEntries(Object.entries({ along: 0, inland: 6, up: 1.6, face: 180 }).map(([n, otherwise]) => [n, Number(value(n) ?? otherwise)]));
     if (v.stood.face !== 180 || !v.facing) delete v.facing;
+  }
+  const craft = value('craft');
+  if (craft) {
+    const [file, name] = craft.split('#'), asked = craftAsked(resolve(file), name), said = asked.craft;
+    Object.assign(more, asked.options, said.more);
+    Object.assign(v, { craft: said, x: v.x, z: v.z, eye: asked.options.eye, yaw: asked.yaw, pitch: asked.pitch, fov: said.fov ?? v.fov, hour: said.hour ?? v.hour, weather: said.weather ?? v.weather, month: said.month ?? v.month, world: said.world ?? v.world });
+    delete more.eye;
   }
   const asked = looksOf(v.looks);
   v.shadeKept = Number(value('shade-kept') ?? shadeKeptBy(v.looks));

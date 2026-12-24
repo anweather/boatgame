@@ -86,7 +86,7 @@ public static class SeaInputs
             weather.windToward = new Vector2(Mathf.Sin(r), Mathf.Cos(r));
         }
 
-        var ahead = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)) * Mathf.Min(FineHalf * 0.4f, 20f);
+        var ahead = given.ContainsKey("craft-half") ? Vector2.zero : new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)) * Mathf.Min(FineHalf * 0.4f, 20f);
         float snap = FineStep * SnapSteps;
         double ox = Mathf.Round((eye.x + ahead.x) / snap) * snap, oz = Mathf.Round((eye.z + ahead.y) / snap) * snap;
 
@@ -281,25 +281,27 @@ public static class SeaInputs
         bool aboard = given.GetValueOrDefault("aboard", "0") == "1";
         var at = aboard ? eye - beside * p[0] - ahead * p[1] : new Vector2(p[0], p[1]);
         float High(float across, float along) => waves.Sample(at + beside * across + ahead * along - new Vector2((float)ox, (float)oz)).height + (lifted?.Invoke(at + beside * across + ahead * along) ?? 0f);
-        float bow = High(0f, 2f), stern = High(0f, -2f), port = High(-1.2f, 0f), starboard = High(1.2f, 0f), middle = (bow + stern + port + starboard) / 4f;
-        var fore = new Vector3(ahead.x * 4f, bow - stern, ahead.y * 4f).normalized;
-        var side = new Vector3(beside.x * 2.4f, starboard - port, beside.y * 2.4f).normalized;
+        var half = Array.ConvertAll(given.GetValueOrDefault("craft-half", "1.2,2").Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
+        float wide = half[0], far = half[1];
+        float bow = High(0f, far), stern = High(0f, -far), port = High(-wide, 0f), starboard = High(wide, 0f), middle = (bow + stern + port + starboard) / 4f;
+        var fore = new Vector3(ahead.x * 2f * far, bow - stern, ahead.y * 2f * far).normalized;
+        var side = new Vector3(beside.x * 2f * wide, starboard - port, beside.y * 2f * wide).normalized;
         var up = Vector3.Cross(fore, side).normalized;
         var corners = new List<float>();
         var triangles = new List<int>();
         void Box(Vector3 c, Vector3 h)
         {
             Vector3[] axes = { side, up, fore };
-            float[] half = { h.x, h.y, h.z };
+            float[] sides = { h.x, h.y, h.z };
             var centre = new Vector3(at.x, middle, at.y) + side * c.x + up * c.y + fore * c.z;
             for (int a = 0; a < 3; a++)
                 foreach (float way in new[] { -1f, 1f })
                 {
-                    Vector3 n = axes[a] * way, u = axes[(a + 1) % 3] * half[(a + 1) % 3], v = axes[(a + 2) % 3] * half[(a + 2) % 3];
+                    Vector3 n = axes[a] * way, u = axes[(a + 1) % 3] * sides[(a + 1) % 3], v = axes[(a + 2) % 3] * sides[(a + 2) % 3];
                     int first = corners.Count / 8;
                     foreach (var (i, j) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
                     {
-                        var q = centre + n * half[a] + u * i + v * j;
+                        var q = centre + n * sides[a] + u * i + v * j;
                         corners.AddRange(new[] { q.x, q.y, q.z, n.x, n.y, n.z, 0f, 0f });
                     }
                     triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
@@ -326,9 +328,12 @@ public static class SeaInputs
         float run = WakeStep / texel;
         Global("_WakeStep", 0f, 0f, run * run, 0.9f * WakeStep);
         Global("_WakeStep2", 1f / WakeSide, 0.035f, Mathf.Exp(-WakeStep / 7f), 0f);
+        side = Vector3.Cross(up, fore);
+        Global("_BenchCraftPose", side.x, side.y, side.z, up.x, up.y, up.z, fore.x, fore.y, fore.z, at.x, middle, at.y);
+        Global("_BenchHull", wide, far, Number("craft-taper", 0f), 0f);
         Global("_BenchBoat", at.x, at.y, ahead.x, ahead.y);
         Global("_BenchBoatWay", speed * WakeStep, Mathf.Max(Mathf.Clamp01((speed - 2.5f) / 5f) * 0.9f, Mathf.Clamp01((speed - 0.3f) / 1.5f) * 0.4f), steps, Number("oar", 0f));
-        return aboard ? middle : 0f;
+        return !aboard ? 0f : given.ContainsKey("craft-half") ? middle + side.y * p[0] + fore.y * p[1] + (up.y - 1f) * Number("eye", 0f) : middle;
     }
 
     static void Bed(int seed, SeaWaves waves)
