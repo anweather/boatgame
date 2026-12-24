@@ -1,8 +1,8 @@
-// The basalt of the Evening Door's arch as lines through the stone (#1660), after Akun Island and Fingal's Cave: slender columns, five and six sided, side by side. Three sets of them, each with lines of its own: a leg's stand and spread towards the water like a fan, the vault's turn about the arch's shoulders and point at whoever sails under, and over both lies a mass of thin stone in clumps that lie every way. Says of any place which set, which column of it and how far from its middle; what is broken off is DoorBody's. Shaders/RockColumns.hlsl paints from the same sums, number for number (RockColumnsTests holds them together).
+// The basalt of the Evening Door as lines through the stone (#1660), after Akun Island, Fingal's Cave and Staffa's south face: slender columns, five and six sided, side by side. Four sets of them, each with lines of its own: a leg's stand and spread towards the water like a fan, the vault's turn about the arch's shoulders and point at whoever sails under, the coast's go on from the legs all round the ring in bays, each with its own lean and its own top, parted by faults, and over all lies a mass of thin stone in clumps that lie every way. Says of any place which set, which column of it and how far from its middle; what is broken off is DoorBody's. Shaders/RockColumns.hlsl paints from the same sums, number for number (RockColumnsTests holds them together).
 using System;
 using UnityEngine;
 
-public enum ColumnSet { Leg, Vault, Tangle }
+public enum ColumnSet { Leg, Vault, Tangle, Coast }
 
 public readonly struct RockColumn
 {
@@ -42,7 +42,7 @@ public readonly struct ColumnFrame
 
 public static class RockColumns
 {
-    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.8f, Row = 0.866f, Clump = 8f;
+    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.8f, Row = 0.866f, Clump = 8f, BayWide = 54f;
 
     public static uint Hash(int i, int j, int k)
     {
@@ -73,7 +73,51 @@ public static class RockColumns
 
     static float VaultTo(Vector3 p) => 65f + 5f * Mathf.Sin(p.x / 8.3f + p.z / 11f) + 4f * Mathf.Sin(p.z / 6.1f - p.x / 15f + 1f);
 
-    public static ColumnSet SetAt(Vector3 p) => p.y < LegTop(p.x, p.z) ? ColumnSet.Leg : Turned(p) < VaultTo(p) ? ColumnSet.Vault : ColumnSet.Tangle;
+    public static float Tongue(Vector3 p)
+    {
+        int i = Mathf.FloorToInt((p.x + 1.1f * Mathf.Sin(p.z / 2.3f + p.y / 9f)) / 2.7f), j = Mathf.FloorToInt((p.z + 1.1f * Mathf.Sin(p.x / 2.1f - p.y / 8f)) / 2.3f);
+        float h = Low(Hash(i, j, 301));
+        return 13f * h * h - 4f;
+    }
+
+    public static bool AtArch(Vector3 p) => p.x < -190f + 6f * Mathf.Sin(p.z / 17f + p.y / 13f) && Mathf.Abs(p.z) < 112f + 0.2f * (50f - Mathf.Min(p.y, 110f)) + 9f * Mathf.Sin(p.y / 19f + p.x / 31f) + 4f * Mathf.Sin(p.x / 7f - p.y / 9f);
+
+    public static uint Bay(Vector3 p, out Vector2 middle, out float edge)
+    {
+        var at = new Vector2(p.x + 6f * Mathf.Sin(p.z / 31f + p.y / 47f), p.z + 6f * Mathf.Sin(p.x / 27f - p.y / 53f)) / BayWide;
+        int x = Mathf.FloorToInt(at.x - 0.5f), y = Mathf.FloorToInt(at.y - 0.5f);
+        float best = 99f, next = 99f;
+        uint own = 0u;
+        middle = default;
+        for (int c = 0; c < 4; c++)
+        {
+            int i = x + (c & 1), j = y + (c >> 1);
+            uint h = Hash(i, j, 401);
+            var to = new Vector2(i + 0.25f + 0.5f * Low(h), j + 0.25f + 0.5f * High(h));
+            float d = (to - at).magnitude;
+            if (d < best)
+            {
+                next = best;
+                best = d;
+                own = h;
+                middle = to * BayWide;
+            }
+            else next = Mathf.Min(next, d);
+        }
+        edge = 0.5f * (next - best) * BayWide;
+        return own * 0x9E3779B1u ^ own >> 13;
+    }
+
+    public static float BayTop(Vector3 p, uint own, Vector2 middle) => 28f + 44f * Low(own) + 0.3f * (High(own) - 0.5f) * (p.x - middle.x + p.z - middle.y) + 5f * Mathf.Sin(p.x / 23f + p.z / 19f) + 2.5f * Mathf.Sin(p.z / 7.3f - p.x / 9f + 2f);
+
+    static ColumnFrame Coasted(uint own, Vector2 middle)
+    {
+        float turn = 6.2832f * Low(own * 0x85EBCA77u), lean = 0.4f * High(own * 0x85EBCA77u);
+        float fan = 0.5f * Mathf.Clamp01((230f - Mathf.Abs(middle.y)) / 90f) * Mathf.Clamp01((-170f - middle.x) / 40f);
+        var along = new Vector3(lean * Mathf.Cos(turn), 1f, lean * Mathf.Sin(turn) - (middle.y > 0f ? fan : -fan)).normalized;
+        var across = new Vector3(along.y, -along.x, 0f).normalized;
+        return new ColumnFrame(ColumnSet.Coast, (int)(own >> 8 & 0xffffu), 1f, Vector3.zero, across, along, Vector3.Cross(across, along));
+    }
 
     static Vector3 Drifted(Vector3 p) => (p + 2.4f * new Vector3(Mathf.Sin(p.y / 9f + p.z / 13f), Mathf.Sin(p.z / 10f + p.x / 12f), Mathf.Sin(p.x / 9f - p.y / 11f))) / Clump;
 
@@ -102,7 +146,13 @@ public static class RockColumns
     public static ColumnFrame FrameAt(Vector3 world)
     {
         var p = new Vector3(world.x, world.y, world.z - North);
-        var set = SetAt(p);
+        float tongue = Tongue(p);
+        if (!AtArch(p))
+        {
+            uint own = Bay(p, out var middle, out _);
+            return p.y < BayTop(p, own, middle) + tongue ? Coasted(own, middle) : Tangled(p);
+        }
+        var set = p.y < LegTop(p.x, p.z) + tongue ? ColumnSet.Leg : Turned(p) < VaultTo(p) + 1.7f * tongue ? ColumnSet.Vault : ColumnSet.Tangle;
         return set == ColumnSet.Tangle ? Tangled(p) : new ColumnFrame(set, 0, p.z < 0f ? -1f : 1f, Vector3.zero, Vector3.right, Vector3.up, Vector3.forward);
     }
 
@@ -115,6 +165,7 @@ public static class RockColumns
         var p = new Vector3(world.x, world.y, world.z - North);
         if (f.set == ColumnSet.Tangle) return new Vector3(Vector3.Dot(p, f.across), Vector3.Dot(p, f.along), Vector3.Dot(p, f.aside));
         p = Swayed(p);
+        if (f.set == ColumnSet.Coast) return new Vector3(Vector3.Dot(p, f.across), Vector3.Dot(p, f.along), Vector3.Dot(p, f.aside));
         if (f.set == ColumnSet.Leg)
         {
             float down = 45f - p.y, spread = Fanned(f.side);
@@ -128,7 +179,8 @@ public static class RockColumns
     {
         if (f.set == ColumnSet.Tangle) return f.across * q.x + f.along * q.y + f.aside * q.z + Vector3.forward * North;
         Vector3 to;
-        if (f.set == ColumnSet.Leg)
+        if (f.set == ColumnSet.Coast) to = f.across * q.x + f.along * q.y + f.aside * q.z;
+        else if (f.set == ColumnSet.Leg)
         {
             float down = 45f - q.y, spread = Fanned(f.side);
             to = new Vector3(q.x, q.y, f.side * (f.side * q.z * (1f + spread * down) + down * (Leant(f.side) - 41f * spread)));
@@ -173,10 +225,4 @@ public static class RockColumns
     }
 
     public static float Own(in RockColumn c, int what) => Low(Hash(c.i, c.j, c.Salt + 0x100000 * (what + 1)));
-
-    public static float Charcoal(Vector3 world)
-    {
-        float off = Mathf.Abs(world.z - North) + 14f * Mathf.Sin(world.x / 23f + world.y / 31f) + 0.25f * Mathf.Max(0f, world.y - 130f), t = Mathf.Clamp01((178f - off) / 74f) * Mathf.Clamp01((-150f - world.x) / 60f);
-        return t * t * (3f - 2f * t);
-    }
 }

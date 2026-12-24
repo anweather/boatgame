@@ -783,6 +783,7 @@ and the sailing word follows once in brackets.
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
   broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site. A **drum** is
   one length of a basalt column, whole or gone; a **shell** is one sheet of granite, peeling parallel to the face.
+  A stone's **hold** is the faces it truly shares with rock that stands; past what its hold can carry it breaks and falls.
 
 **Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
 : A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging
@@ -1366,7 +1367,8 @@ and the sailing word follows once in brackets.
   ends on: a ring of cliffs round a hidden bay, 42 km due east of home in every world. Nobody in the game says its name.
   Its **arch** (`DoorArch`) is the stone 95 m over the way in, which the ship sails under; its **fairway** the clear sea to
   the west from which the sun is seen to rise in the arch; its **quiet water** the 18 km round it with no city, no lane
-  and nobody living. Its **columns** (#1660, `RockColumns`) are the basalt pillars its arch is made of, its **steps** the ones broken
+  and nobody living. Its **columns** (#1660, `RockColumns`) are the basalt pillars that stand all round the ring's foot and make its arch, in **bays** that each lean their
+  own way; the **mass** is the tangled stone over them, which breaks in **lumps** (`Lump`: blunt, many-faced, no two faces square); its **steps** the ones broken
   off low at the water, its **great gully** the cleft in the north west with a fan of stone at its foot.
 
 **Fore deck** (forecastle)

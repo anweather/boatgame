@@ -10,7 +10,7 @@ using UnityEngine;
 
 public class RockColumnsTests
 {
-    static Vector3 Somewhere(int k) => new(-430f + 230f * Seeded.Unit(k, 1, 1), -4f + 150f * Seeded.Unit(k, 2, 1), -120f + 220f * Seeded.Unit(k, 3, 1));
+    static Vector3 Somewhere(int k) => new(-430f + 280f * Seeded.Unit(k, 1, 1), -4f + 150f * Seeded.Unit(k, 2, 1), -260f + 500f * Seeded.Unit(k, 3, 1));
 
     [Test]
     public void APlaceIsFoundAgainAndSoIsItsColumn()
@@ -28,13 +28,15 @@ public class RockColumnsTests
             var middle = RockColumns.Place(c);
             Assert.That(RockColumns.At(f, new Vector3(middle.x, q.y, middle.y)).Same(c), $"{f.set} {p}");
         }
-        Assert.That(met, Has.Count.EqualTo(3));
+        Assert.That(met, Has.Count.EqualTo(4));
     }
 
     [TestCase(-330f, 20f, 60f, 0.95f, 1.45f)]
     [TestCase(-330f, 20f, -62f, 0.95f, 1.45f)]
     [TestCase(-330f, 98f, 0f, 0.95f, 1.45f)]
     [TestCase(-330f, 120f, 30f, 0.8f, 1.2f)]
+    [TestCase(-300f, 12f, 260f, 0.95f, 1.45f)]
+    [TestCase(-20f, 12f, 330f, 0.95f, 1.45f)]
     public void ColumnsAreSlenderAndNoTwoAlike(float x, float y, float z, float least, float most)
     {
         var f = RockColumns.FrameAt(new Vector3(x, y, z));
@@ -53,6 +55,27 @@ public class RockColumnsTests
         Assert.That(wide[0], Is.GreaterThan(0.55f));
         Assert.That(wide[^1], Is.LessThan(1.8f));
         Assert.That(wide[^1] / wide[0], Is.GreaterThan(1.3f));
+    }
+
+    [Test]
+    public void TheCoastLeansAnotherWayFromBayToBayAndNeverFar()
+    {
+        var bays = new Dictionary<int, (Vector3 along, float top)>();
+        for (int k = 0; k < 6000; k++)
+        {
+            var p = Somewhere(k);
+            p.y = 4f;
+            var f = RockColumns.FrameAt(p);
+            if (f.set != ColumnSet.Coast) continue;
+            var low = p - Vector3.forward * RockColumns.North;
+            uint own = RockColumns.Bay(low, out var middle, out _);
+            bays[f.clump] = (f.along, RockColumns.BayTop(new Vector3(middle.x, 0f, middle.y), own, middle));
+            Assert.That(f.along.y, Is.GreaterThan(0.72f));
+            Assert.That(Mathf.Abs(Vector3.Dot(f.along, f.across)) + Mathf.Abs(Vector3.Dot(f.along, f.aside)), Is.LessThan(1e-4f));
+        }
+        Assert.That(bays.Count, Is.GreaterThan(12));
+        Assert.That(bays.Values.Max(b => b.top) - bays.Values.Min(b => b.top), Is.GreaterThan(20f));
+        Assert.That(bays.Values.Average(a => bays.Values.Average(b => Vector3.Dot(a.along, b.along))), Is.LessThan(0.985f));
     }
 
     static string Read(string file)
@@ -83,7 +106,9 @@ public class RockColumnsTests
     [TestCase("VaultTo", "ColumnVaultTo")]
     [TestCase("Swayed", "ColumnSwayed")]
     [TestCase("Drifted", "ColumnDrifted")]
-    [TestCase("Charcoal", "ColumnsCharcoal")]
+    [TestCase("Tongue", "ColumnTongue")]
+    [TestCase("AtArch", "ColumnAtArch")]
+    [TestCase("BayTop", "ColumnBayTop")]
     public void TheShaderCountsByTheSameNumbers(string plain, string shader) => Assert.That(Numbers(Body(Read("Land/Shaders/RockColumns.hlsl"), shader)), Is.EqualTo(Numbers(Body(Read("LandPlan/RockColumns.cs"), plain))));
 
     [Test]
@@ -93,9 +118,11 @@ public class RockColumnsTests
         HashSet<string> Plain(params string[] names) => names.SelectMany(n => Numbers(Body(cs, n))).ToHashSet();
         HashSet<string> Shader(params string[] names) => names.SelectMany(n => Numbers(Body(hlsl, n))).ToHashSet();
         Assert.That(Shader("ColumnTangled"), Is.EquivalentTo(Plain("Tangled")));
+        Assert.That(Shader("ColumnBay"), Is.EquivalentTo(Plain("Bay")));
+        Assert.That(Shader("ColumnCoasted"), Is.EquivalentTo(Plain("Coasted")));
         Assert.That(Shader("ColumnLaid"), Is.EquivalentTo(Plain("Laid", "Fanned", "Leant")));
         Assert.That(Shader("ColumnPlace"), Is.EquivalentTo(Plain("Place")));
-        foreach (var (plain, shader, value) in new[] { ("North", "ColumnsNorth", RockColumns.North), ("Wide", "ColumnWide", RockColumns.Wide), ("ThinWide", "ColumnThinWide", RockColumns.ThinWide), ("Uneven", "ColumnUneven", RockColumns.Uneven), ("Row", "ColumnRow", RockColumns.Row), ("Clump", "ColumnClump", RockColumns.Clump) })
+        foreach (var (plain, shader, value) in new[] { ("North", "ColumnsNorth", RockColumns.North), ("Wide", "ColumnWide", RockColumns.Wide), ("ThinWide", "ColumnThinWide", RockColumns.ThinWide), ("Uneven", "ColumnUneven", RockColumns.Uneven), ("Row", "ColumnRow", RockColumns.Row), ("Clump", "ColumnClump", RockColumns.Clump), ("BayWide", "ColumnBayWide", RockColumns.BayWide) })
             Assert.That(float.Parse(Regex.Match(hlsl, $@"\b{shader} = (-?[\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(value), plain);
     }
 }

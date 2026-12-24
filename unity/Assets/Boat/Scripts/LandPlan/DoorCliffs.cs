@@ -143,6 +143,13 @@ public sealed class DoorCliffs : IBrokenRock
                 at.Add(own.at[v]);
                 open.Add(own.open[v]);
             }
+            if (own.beside != null)
+                foreach (var (v, past) in own.beside)
+                {
+                    skin.beside ??= new Dictionary<int, List<Vector3>>();
+                    if (skin.beside.TryGetValue(to[v], out var had)) had.AddRange(past);
+                    else skin.beside[to[v]] = new List<Vector3>(past);
+                }
             foreach (int t in own.tris) tris.Add(to[t]);
             look.AddRange(own.look);
         }

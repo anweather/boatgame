@@ -42,9 +42,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   in rock lifted out), `CliffPacked`, `FarGround` (the far grid round the hole), `CliffLook` (colours), `CliffsHanded` (asks the island's rock and
   what to spare; `../MadeIslands/CliffsAnswered` answers). `IslandPlan.Standing(xz)` is the top as broken, `Height` the height map's.
   Asked through `IBrokenRock` (`IslandCliffs`, `DoorCliffs`) and `RockChunks` (`CliffChunks`, `DoorChunks`), so both rocks stream alike; `RockFade`
-  is the half second of dots a change of fineness takes. `BrokenSkin.DropChips` leaves out rock that touches nothing.
+  is the half second of dots a change of fineness takes. `CliffHold` leaves out what has no hold.
+- **No stone in the air** (#1660): `RockHold` (which cubes of a box are held: rock all the way down, or the heart of the mass; what juts out is
+  followed from its tip and breaks where the section can no longer carry it), `CliffHold` (that asked of an island a tile at a time, one a fineness,
+  2 m first, then 1 m, then 0.5 m; `BrokenCliffs.Hold(cell)`), `StoneRest` (a loose stone tipped to rest on three places, for the Door's file),
+  `CliffStones` (an island's stones sunk till their middle stands between the corners that touch), `SkinBed` (the first top under a place).
+  **Gotchas:** `BrokenCliffs.At` is the rock before anything fell: ask `Top`, `Hold(cell).Stands` or the skin. A way or site over a hollow is
+  propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
+  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
+  plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
 - **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
-  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. Its arch's basalt is `RockColumns`,
+  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
   painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.

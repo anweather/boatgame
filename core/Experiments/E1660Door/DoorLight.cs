@@ -9,8 +9,8 @@ using UnityEngine;
 
 public sealed class DoorLight
 {
-    const int FarFaces = 15000, MostFaces = 6100;
-    const float FeetError = 0.2f, ColumnsError = 0.23f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
+    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 6100;
+    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 4f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
 
     readonly (Vector3[] at, int[] tris) feet;
     readonly byte[] feetLook;
@@ -21,8 +21,9 @@ public sealed class DoorLight
     readonly List<byte> looks = new();
     readonly List<byte[]> opens = new();
 
-    public DoorLight(IReadOnlyList<DoorPiece> pieces, IReadOnlyList<DoorPiece> plain, Action<string> say)
+    public DoorLight(IReadOnlyList<DoorPiece> pieces, IReadOnlyList<DoorPiece> plain, Action<string> say, Func<Vector3, bool> grounded = null)
     {
+        this.grounded = grounded;
         foreach (var p in pieces)
             for (int t = 0; t < p.look.Length; t++)
             {
@@ -34,22 +35,24 @@ public sealed class DoorLight
                 ways.Add(Vector3.Cross(b - a, c - a).normalized);
                 looks.Add(p.look[t]);
             }
-        var skin = Joined(pieces, say);
+        var skin = Joined(pieces, CoastNear, say);
         skin.Crumbs(0.8f);
         skin.Down(DoorRock.Errors[0]);
         Taken(Fit(skin, say), 0, say);
         skin.Down(FeetError);
         feet = skin.Now();
         feetLook = Looked(feet.at, feet.tris, 1);
-        skin = Joined(plain, say);
+        skin = Joined(plain, CoastFar, say);
         for (int k = 1; k < DoorRock.Errors.Length; k++) Taken(skin, k, say);
     }
 
     void Taken(LightSkin skin, int k, Action<string> say)
     {
+        if (k == DoorRock.Levels) skin = new LightSkin(skin.Now().at, skin.Now().tris);
         skin.Crumbs(k == 0 ? 0.8f : DoorRock.Errors[k] * 3f);
         skin.Down(DoorRock.Errors[k], k == DoorRock.Levels ? FarFaces : 0);
-        if (k == DoorRock.Levels) skin.Down(2f * DoorRock.Errors[k], FarFaces);
+        if (k == DoorRock.Levels) skin.Down(3f * DoorRock.Errors[k], FarFaces);
+        if (k == DoorRock.Levels - 1) skin.Down(1.8f * DoorRock.Errors[k], CoarseFaces);
         var (some, own) = Rounded(skin.Now());
         if (k < 2) lit = new Rays(some.ToList(), own.ToList(), new List<int>(new int[own.Length / 3]));
         levels.Add((some, own, Looked(some, own, k)));
@@ -80,7 +83,7 @@ public sealed class DoorLight
 
     static float Eased(Vector3 p) => p.y < UnderFoot ? UnderFootEased : RockColumns.FrameAt(p).set == ColumnSet.Tangle ? TangleEased : 1f;
 
-    static LightSkin Joined(IReadOnlyList<DoorPiece> pieces, Action<string> say)
+    LightSkin Joined(IReadOnlyList<DoorPiece> pieces, float coast, Action<string> say)
     {
         var first = new (Vector3[] at, int[] tris)[pieces.Count];
         Parallel.For(0, pieces.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
@@ -95,7 +98,7 @@ public sealed class DoorLight
             var edge = new bool[p.at.Length];
             foreach (var (a, b) in once.Keys) edge[a] = edge[b] = true;
             var light = new LightSkin(p.at, p.tris, v => edge[v], eased: p.fine ? Eased : null);
-            light.Down(p.fine ? ColumnsError : 0.6f * DoorRock.Errors[0]);
+            light.Down(p.fine ? ColumnsError : CoastError);
             first[k] = light.Now();
         });
         var index = new Dictionary<(int, int, int), int>();
@@ -122,14 +125,14 @@ public sealed class DoorLight
                 faces.Add(c);
             }
         }
-        var held = Footed(points, faces, out int hanging, out int shut);
+        var held = Footed(points, faces, out int hanging, out int shut, grounded);
         say($"{hanging} bodies that hung in the air and {shut} hollows shut in the stone taken out, {(faces.Count - held.Length) / 3} faces");
         var (at, tris) = LightSkin.Split(points.ToArray(), held, DoorRock.Cube, DoorRock.Under);
         say($"squares closed up and joined: {pieces.Sum(p => (long)p.look.Length)} faces to {tris.Length / 3}");
-        return new LightSkin(at, tris, null, DoorRock.Cube, DoorRock.Under);
+        return new LightSkin(at, tris, null, DoorRock.Cube, DoorRock.Under, p => DoorBody.Touches(p.x, p.z, p.x, p.z) ? 1f : coast);
     }
 
-    static (Vector3[] at, int[] tris) Rounded((Vector3[] at, int[] tris) s)
+    (Vector3[] at, int[] tris) Rounded((Vector3[] at, int[] tris) s)
     {
         var index = new Dictionary<(int, int, int), int>();
         var some = new List<Vector3>();
@@ -149,10 +152,10 @@ public sealed class DoorLight
             int a = to[s.tris[t]], b = to[s.tris[t + 1]], c = to[s.tris[t + 2]];
             if (a != b && b != c && c != a) own.AddRange(new[] { a, b, c });
         }
-        return (some.ToArray(), Footed(some, own, out _, out _));
+        return (some.ToArray(), Footed(some, own, out _, out _, grounded));
     }
 
-    public static int[] Footed(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, out int hanging, out int shut)
+    public static int[] Footed(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, out int hanging, out int shut, Func<Vector3, bool> grounded = null)
     {
         var up = Enumerable.Range(0, at.Count).ToArray();
         int Top(int k)
@@ -168,7 +171,8 @@ public sealed class DoorLight
             up[Top(a)] = Top(b);
         }
         var stands = new HashSet<int>();
-        foreach (var (a, _) in once) stands.Add(Top(a));
+        foreach (var (a, _) in once)
+            if (grounded == null || grounded(at[a])) stands.Add(Top(a));
         for (int k = 0; k < at.Count; k++)
             if (at[k].y < 2f) stands.Add(Top(k));
         var bodies = new Dictionary<int, double>();
@@ -191,6 +195,7 @@ public sealed class DoorLight
     }
 
     Rays lit;
+    readonly Func<Vector3, bool> grounded;
 
     byte[] Open(Vector3[] some, int[] own, float error)
     {
@@ -262,6 +267,12 @@ public sealed class DoorLight
             seen[t] = (byte)(level < 2 ? most : most & ~28 | ((most >> 2 & 7) + 7) / 4 << 2);
         });
         return seen;
+    }
+
+    public static Quaternion Kept(Quaternion q)
+    {
+        float x = Mathf.RoundToInt(q.x * 127f), y = Mathf.RoundToInt(q.y * 127f), z = Mathf.RoundToInt(q.z * 127f), w = Mathf.RoundToInt(q.w * 127f), l = Mathf.Sqrt(x * x + y * y + z * z + w * w);
+        return new Quaternion(x / l, y / l, z / l, w / l);
     }
 
     static void Whole(BinaryWriter w, uint v)

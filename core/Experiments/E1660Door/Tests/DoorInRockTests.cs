@@ -85,9 +85,44 @@ public class DoorInRockTests
     }
 
     [Test]
+    public void ALumpIsFoundFromItsMiddleAndItsFacesAreSeldomSquare()
+    {
+        int square = 0, met = 0;
+        for (int k = 0; k < 3000; k++)
+        {
+            var p = new Vector3(Seeded.Unit(k, 1, 2), Seeded.Unit(k, 2, 2), Seeded.Unit(k, 3, 2)) * 300f;
+            var own = Lump.At(p, DoorBody.SmallLump);
+            Assert.That((own.middle - p).magnitude, Is.LessThan(0.8f * DoorBody.SmallLump));
+            Assert.That(Lump.At(own.middle, DoorBody.SmallLump).Same(own));
+            var ways = new List<Vector3>();
+            for (int d = 0; d < 60; d++)
+            {
+                float y = 1f - 2f * (d + 0.5f) / 60f, a = d * 2.39996f, r = Mathf.Sqrt(1f - y * y);
+                var way = new Vector3(r * Mathf.Cos(a), y, r * Mathf.Sin(a));
+                for (float t = 0.2f; t < 3f; t += 0.1f)
+                    if (Lump.At(own.middle + way * t, DoorBody.SmallLump) is var o && !o.Same(own))
+                    {
+                        var face = (o.middle - own.middle).normalized;
+                        if (ways.All(w => Vector3.Dot(w, face) < 0.999f)) ways.Add(face);
+                        break;
+                    }
+            }
+            foreach (var a in ways)
+                foreach (var b in ways)
+                {
+                    if (Vector3.Dot(a, b) is > 0.9f or < -0.5f) continue;
+                    met++;
+                    if (Mathf.Abs(Vector3.Dot(a, b)) < 0.0872f) square++;
+                }
+        }
+        TestContext.Out.WriteLine($"{100f * square / met:0} in a hundred of a lump's faces stand square to another within 5 degrees");
+        Assert.That(square, Is.LessThan(met / 5));
+    }
+
+    [Test]
     public void TheWayInStaysOpenThroughTheColumns()
     {
-        var body = new DoorBake(field.Value, true).Body(-4, -1);
+        var body = new DoorBake(field.Value).Body(-4, -1);
         int stone = 0, asked = 0;
         for (int k = 0; k < 60000; k++)
         {

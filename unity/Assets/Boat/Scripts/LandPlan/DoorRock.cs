@@ -10,6 +10,7 @@ public sealed class DoorRockSkin
     public Vector3[] at;
     public int[] tris;
     public byte[] look, open;
+    public Dictionary<int, List<Vector3>> beside;
     public int Faces => look.Length;
 }
 
@@ -42,7 +43,7 @@ public sealed class DoorRock
 {
     public const string FileName = "rock.bin";
     public const int Levels = 4, Magic = 0x44524F4B;
-    public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, SameWay = 0.005f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 90f;
+    public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, SameWay = 0.005f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 90f, ArchEast = -200f, ArchReach = 100f;
     public static readonly float[] ShownTo = { 90f, 300f, 800f, 2000f };
     public static readonly float[] CurtainDeep = { 0.7f, 1.2f, 2.4f };
     public static readonly float[] Errors = { 0.05f, 0.3f, 1f, 2.4f, 4.6f };
@@ -111,10 +112,11 @@ public sealed class DoorRock
             int drums = 0;
             foreach (byte l in c.levels[1].look)
                 if ((l & 64) != 0) drums++;
-            c.columns = 2 * drums > c.levels[1].Faces;
+            c.columns = 2 * drums > c.levels[1].Faces && c.lo.x < ArchEast && Mathf.Min(Mathf.Abs(c.lo.z - RockColumns.North), Mathf.Abs(c.hi.z - RockColumns.North)) < ArchReach;
             rock.cubes.Add(c);
         }
         rock.far = Skin(r);
+        for (int k = 0; k < Levels; k++) Meet(rock.cubes, k);
         int shapes = r.ReadInt32();
         rock.shapes = new Vector3[shapes][];
         rock.shapeFaces = new int[shapes][];
@@ -137,6 +139,40 @@ public sealed class DoorRock
         rock.ground = new ushort[GroundSide * GroundSide];
         for (int k = 0; k < rock.ground.Length; k++) rock.ground[k] = r.ReadUInt16();
         return rock;
+    }
+
+    static bool InWall(float v) => Mathf.Abs(v / Cube - Mathf.Round(v / Cube)) < 1e-4f;
+
+    static void Meet(List<DoorRockCube> cubes, int level)
+    {
+        var met = new Dictionary<Vector3, List<(DoorRockSkin skin, int v, List<Vector3> faces)>>();
+        foreach (var c in cubes)
+        {
+            var s = c.levels[level];
+            var walls = new Dictionary<int, List<Vector3>>();
+            for (int k = 0; k < s.tris.Length; k++)
+            {
+                var p = s.at[s.tris[k]];
+                if (!InWall(p.x) && !InWall(p.y + Under) && !InWall(p.z)) continue;
+                int t = k - k % 3;
+                if (!walls.TryGetValue(s.tris[k], out var faces)) walls[s.tris[k]] = faces = new List<Vector3>(4);
+                faces.Add(Vector3.Cross(s.at[s.tris[t + 1]] - s.at[s.tris[t]], s.at[s.tris[t + 2]] - s.at[s.tris[t]]));
+            }
+            foreach (var w in walls)
+            {
+                if (!met.TryGetValue(s.at[w.Key], out var here)) met[s.at[w.Key]] = here = new List<(DoorRockSkin, int, List<Vector3>)>(2);
+                here.Add((s, w.Key, w.Value));
+            }
+        }
+        foreach (var here in met.Values)
+            foreach (var (skin, v, _) in here)
+                foreach (var (other, _, faces) in here)
+                {
+                    if (other == skin) continue;
+                    skin.beside ??= new Dictionary<int, List<Vector3>>();
+                    if (!skin.beside.TryGetValue(v, out var past)) skin.beside[v] = past = new List<Vector3>(4);
+                    past.AddRange(faces);
+                }
     }
 
     static uint Whole(BinaryReader r)
@@ -237,6 +273,9 @@ public sealed class DoorRock
                 var sum = Vector3.zero;
                 foreach (int o in around[v])
                     if (Vector3.Dot(face[o].normalized, own) > Crease) sum += face[o];
+                if (s.beside != null && s.beside.TryGetValue(v, out var past))
+                    foreach (var o in past)
+                        if (Vector3.Dot(o.normalized, own) > Crease) sum += o;
                 sum = sum.sqrMagnitude > 1e-12f ? sum.normalized : Vector3.up;
                 int at = -1;
                 if (made[v] != null)

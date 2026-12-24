@@ -3,6 +3,9 @@
 The whole ring, broken as #1661's best state (centuries of falls, basalt), its arch in standing columns, made light enough for the
 game and kept in one file. Drawn in the game behind `-evening-door-rock`, off (`unity/docs/islands-and-land.md`); not yet seen in Unity.
 
+**Since then** what had no hold has fallen and every loose stone lies: `../../../../research/experiments/1660-no-stone-in-the-air/`. The pictures and
+numbers below are from before that.
+
 Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-under.jpg` (under the arch) and `also-steps.jpg`.
 
 - `1-dawnbare.jpg` to `9-evening.jpg`: the steps of coming home, the old rock over the new, from the same eye at the same minute.

@@ -50,8 +50,7 @@ public static class DoorFar
         float fresh = marks.r / 255f, tone = marks.g / 255f;
         bool column = marks.a is > 64 and < 192;
         Vector3 Three(Vector4 v) => new(v.x, v.y, v.z);
-        var c = Three(look.old) * (column ? 0.55f + 0.75f * tone : 0.9f + 0.18f * tone);
-        c = Vector3.Lerp(c, new Vector3(0.135f, 0.128f, 0.115f) * (column ? 1f : 0.9f + 0.18f * tone), RockColumns.Charcoal(at));
+        var c = new Vector3(0.135f, 0.128f, 0.115f) * (column ? 1f : 0.9f + 0.18f * tone);
         c = Vector3.Lerp(c, Three(look.dark), 0.26f * Mathf.Clamp01(1.15f - Mathf.Abs(n.y)) * (1f - fresh));
         c = Vector3.Lerp(c, Three(look.fresh), 0.8f * fresh);
         if (n.y > TurfFacing && at.y > TurfFrom) c = Vector3.Lerp(c, Three(look.turf), 0.85f * (1f - 0.95f * fresh));
