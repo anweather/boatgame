@@ -1,5 +1,5 @@
 // The game's own clouds in the browser, live: the sky's shaders as clouds.mjs turned them, a part of a small picture marched each frame and kept as the eye turns, laid over any place's picture by its depth. Given where the eye is, the hour, the weather and the moon; a ladder of three steps keeps it as light as the machine needs.
-import { Behind, Coming, Curved, Far, Layer, Plain, Shown, Slices, Veil, Veiling } from './cloudlayer.js';
+import { Behind, Coming, Curved, Far, Layer, Near, Plain, Shown, Slices, Tile, Veil, Veiling } from './cloudlayer.js';
 
 export const Ladder = [
   { name: 'fine', shown: 1, kept: 1 / 2, most: 56, scale: 0.7 },
@@ -46,7 +46,7 @@ export class Clouds {
     Object.assign(this, { shaders, light });
     const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'airs'];
     onStep('the shaders');
-    const own = { layer: [Plain, Layer], far: [Plain, Far], coming: [Plain, Coming], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
+    const own = { layer: [Plain, Layer], far: [Plain, Far], coming: [Plain, Coming], near: [Plain, Near], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
     for (const [name, [vert, frag]] of Object.entries(own)) this.programs[name] = this.linking(name, vert, frag);
     await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n)), ...Object.keys(own).map((n) => this.ready(n))]);
     this.fieldsMade();
@@ -206,7 +206,7 @@ export class Clouds {
     return (this.targets[name] = { into, pictures, wide, deep });
   }
 
-  pass(name, into, told, images, copies = 1) {
+  pass(name, into, told, images, corners = 3) {
     const gl = this.gl, made = this.programs[name];
     if (into) gl.bindFramebuffer(gl.FRAMEBUFFER, into.into);
     if (into) gl.viewport(0, 0, into.wide, into.deep);
@@ -234,7 +234,7 @@ export class Clouds {
       gl.activeTexture(gl.TEXTURE0 + unitAt);
       gl.bindTexture(kind, images?.[n] ?? this.own?.kept[n] ?? this.pictures[n] ?? this.nothing());
     });
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, copies);
+    gl.drawArrays(gl.TRIANGLES, 0, corners);
   }
 
   nothing() {
@@ -370,7 +370,7 @@ export class Clouds {
     this.asItWas();
   }
 
-  veils({ eye, way, seen, up = [0, 1, 0], much = 1 }) {
+  veils({ eye, way, seen, up = [0, 1, 0], much = 1, stands = 1e9 }) {
     const gl = this.gl, { tans } = this.before, forward = unit(way), right = unit(cross(up, forward)), over = cross(forward, right), made = this.programs.veil;
     this.plainState();
     gl.enable(gl.DEPTH_TEST);
@@ -378,7 +378,7 @@ export class Clouds {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(made.p);
     gl.uniformMatrix4fv(made.at.seen[0], false, seen);
-    this.pass('veil', undefined, { forward, right, over, eye, tans, much: [much] }, { toned: this.targets.toned.pictures[0], ...this.seen }, Slices);
+    this.pass('veil', undefined, { forward, right, over, eye, tans, much: [much], stands: [stands] }, { toned: this.targets.toned.pictures[0], ...this.seen }, 6 * Slices * this.targets.near.wide * this.targets.near.deep);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     this.asItWas();
@@ -416,7 +416,10 @@ export class Clouds {
     this.frame++;
     this.valid = Boolean(march);
     this.before = now;
+    const near = this.target('near', Math.ceil(tw / Tile), Math.ceil(th / Tile), ['two']);
     this.seen = { clouds: shown.pictures[0], far: farNext.pictures[0] };
+    if (!now.quiet) this.pass('near', near, {}, this.seen);
+    this.seen.near = near.pictures[0];
     this.reads = { traced: tw * th, kept: [w, h], shown: [wide, deep] };
   }
 

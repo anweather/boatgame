@@ -178,7 +178,7 @@ void main() {
 }`,
 };
 
-const strip = {
+export const strip = {
   vert: `uniform mat4 seen;
 layout(location=0) in vec3 place;
 layout(location=1) in vec4 told_;
@@ -207,7 +207,7 @@ void main() {
 }`,
 };
 
-const net = {
+export const net = {
   vert: `uniform mat4 seen;
 uniform float clock;
 layout(location=0) in vec3 place;
@@ -447,6 +447,10 @@ export class Peak {
   given(all) {
     const lit = [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3), this.grey?.[c] ?? 0, this.inCloud));
     Object.assign(all, { inCloud: this.inCloud, cloudTop: this.great ? (this.inCloud > 0 ? GreatTop - 500 * (1 - this.inCloud) : -5000) : this.top, cloudLit: lit });
+  }
+
+  stands(eye) {
+    return Math.max(...this.said.kites.map((k) => Math.hypot(...k.from.map((v, i) => v - eye[i])) + k.length + 20 * k.size));
   }
 
   shifts(from, kind) {

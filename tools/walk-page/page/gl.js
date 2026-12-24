@@ -104,6 +104,8 @@ export function sunMatrix(way, middle, half, deep) {
   return new Float32Array([r[0] / half, u[0] / half, f[0] / deep, 0, r[1] / half, u[1] / half, f[1] / deep, 0, r[2] / half, u[2] / half, f[2] / deep, 0, -x / half, -y / half, -z / deep, 1]);
 }
 
+export const farthest = (eye, lo, hi) => Math.hypot(...eye.map((v, c) => Math.max(Math.abs(lo[c] - v), Math.abs(hi[c] - v))));
+
 export function within(seen, lo, hi) {
   for (let p = 0; p < 6; p++) {
     const s = p & 1 ? -1 : 1, a = p >> 1, x = seen[3] + s * seen[a], y = seen[7] + s * seen[4 + a], z = seen[11] + s * seen[8 + a], w = seen[15] + s * seen[12 + a];
