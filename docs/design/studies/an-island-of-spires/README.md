@@ -18,11 +18,11 @@ A player's build has the clouds that pass before the mountain only when made wit
 **Look at first, in this order**
 1. The **small** one from its landing: do the needles stand on the ground, is anything see-through, does one bump into a needle's foot?
 2. The **middle** one, sailing in from 5 km: at about 1.5 to 2 km off the shore the far shape gives way to the island itself. Does the outline jump?
-3. The **great** one from the landing, looking up; then the frame's time there. It is the dearest: 868 pieces of rock drawn from far off (1.0 million triangles).
+3. The **great** one from the landing, looking up; then the frame's time there. It is the dearest: 1,085 pieces of rock drawn from far off (1.35 million triangles).
 4. The city on it: is any of the mountain in a room or on a way?
 
 **What can go wrong**
-- *Seconds to make the great one.* Without Unity, on four cores: ground and list of pieces 3 s, the 4 m rock 5 s, the 2 m rock 14 s more (made after the island stands). The vastest island of today takes some 5 s.
+- *Seconds to make the great one.* Without Unity, on four cores: 23 s in all, of which the 2 m rock, some two thirds, is made after the island stands. The vastest island of today takes some 5 s.
 - *The crossing from far to near shape* has only been held by a test of the outline, never seen.
 - *Another copy in the crew without the switch* sails through the land. Start all alike.
 - *The wood is not planted.* The island is raised with its ground, its colours and its rock; no trees stand on it yet (the trees in the pictures are the bench's).
@@ -44,7 +44,7 @@ Hard sandstone in thick flat beds, cut by upright joints: water widens the joint
 
 - **A spire** is five to ten times as high as it is thick, longer along the joints than across, leaning a little, with one to three lower ones grown against it. They stand in rows along the joints, on the crests, in the wood at the foot and in the sea before the shore. No two are alike.
 - **The mountain**: one long ridge and one steep, a saddle in each, ledges and cliffs by the rock's beds, one bay with one landing that a boat can come to and a crew walk up from.
-- **The great one is not a second mountain.** Its land, and the place and height of each spire, are `PeakMountain`'s (brief 393), read and not copied: when 393 changes a number, this follows. That mountain is **3,240 m, not the 2,600 m of the brief**; I took it because the brief says to take 393's outline.
+- **The great one is not a second mountain.** Its land, and the place and height of each spire, are `PeakMountain`'s (brief 393, its third round), read and not copied: when 393 changes a number, this follows. How each spire's face is broken is this kind's own. That mountain is **3,240 m, not the 2,600 m of the brief**; I took it because the brief says to take 393's outline.
 
 ## Where they stand
 
@@ -63,7 +63,7 @@ No other island moves when the switch is on.
 | From afar | `SpireFar`: each needle a body of twelve sides cut from the same solid, laid over the far ground (`RockFar`) |
 | What one bumps into | The rock within 50 m of the ground, everywhere on the island; the city brings its own floors |
 | Behind the eye | The game's own hiding of pieces; nothing new |
-| Memory | The great one's rock 56 MB (16 at 4 m, 40 at 2 m), a middle one's some 14, a small one's 1.4 |
+| Memory | The great one's rock 73 MB (21 at 4 m, 52 at 2 m), a middle one's some 16, a small one's 1.7 |
 
 **The seat of the city:** the city's square lies with its middle at the great island's middle, 2,225 m up. Tests: its rock is the same at every place tried round the city, no needle comes within 3 m of a way, a door or the basket, and the mountain stays 600 m under them or inside the rock.
 
@@ -78,6 +78,19 @@ No other island moves when the switch is on.
 - *Middle:* a rope left hanging between two needles, and on the far one a nest with a spar in it that no tree here grew.
 - *Great:* the city. From the sea nobody can tell that it is the one with people, but for one lamp at night.
 
+## What strangers said
+
+Five, told nothing, three pictures each. Nobody said mushroom, tower blocks or cactus. **All five would go there.** Two called it "The Needles" unasked, three "Cathedral Island", others "Witchspire" and "Castle Rock".
+
+| | First word from far off | Near to |
+|---|---|---|
+| Round 1 (great, middle, small) | evil castle; fairy-tale castle; castle | witch hats, termite mounds; stone needles; chimneys |
+| Round 2, the needles lopsided, finned and with wider feet (middle, small) | fairy castle; fairy-tale castle | stone needles, termite mounds; rock spires, "the castle turned out to be stone" |
+
+They guess it far too low (150 m for a middle one of 778 m, 600 for the great one): nothing beside it says how big it is. What they called fake is mostly the bench's stand-in trees and ground; the even bands in the rock ("brickwork") are the city rock's own paint, and that is ours to mend.
+
+![From 25, 8, 2 and 0.3 km](from-the-sea.jpg)
+
 ## What the user decides
 
 1. **3,240 m or 2,600 m?** *3,240: the highest needle stands far over the city, as it should; the city has not moved.*
@@ -86,7 +99,8 @@ No other island moves when the switch is on.
 
 ## What is weak
 
-- Middle and small ones can look like a castle or a cathedral from 2 to 8 km. The strangers' round is below.
+- From far off every stranger still says castle first. Birds round the needles and trees on the slopes would give it its size; the outline alone does not.
+- The wind, the lee and the great one's cost in a real frame are reasoned, not measured.
 - The smallest needles have blunt ends: the coarse rock cannot hold anything thinner than 5 m.
 - The way up from the landing is not cut on any size. The study's way was found on another mountain and does not fit this one.
 - The layers of `look/1660-every-cliff-in-flows` are not merged: it changes a dozen shared rock files that also changed on the peak's branch. The needles are painted as the city's rock is.
