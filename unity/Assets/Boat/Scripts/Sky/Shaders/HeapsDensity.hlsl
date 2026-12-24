@@ -9,7 +9,7 @@ static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
 static const float SheetFrom = 5000.0, SheetTo = 5350.0;
 static bool FairHere = false;
 
-float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
+float HeapsOfMap(float3 p, float dist, float thin, float marched, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -30,7 +30,6 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
     float4 wide = 0.0;
     [branch] if (!FairHere) wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
-    float marched = StormMarched(p.xz);
     wide.gb *= marched;
     rg *= marched;
     float over = rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
@@ -241,6 +240,27 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
     float fringed = max(saturate(_CloudFluff), seaForm * SeaFringeKept * (1.0 - smoothstep(0.35, 0.6, _SunDirection.y)));
     [branch] if (fringed > 0.0 && dist >= 0.0) shaped = max(shaped, FluffFringe * fringed * (1.0 - deck) * (1.0 - cotton) * smoothstep(-FluffFringeReach, 0.0, v) * (1.0 - storm));
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
+}
+
+float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
+{
+    StormHere body = (StormHere)0;
+    body.kept = 1.0;
+    [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0 && !FairHere) body = StormBodyAt(p, dist);
+    local = body.local;
+    storm = body.storm;
+    float thick = body.thick;
+    [branch] if (body.kept > 0.0)
+    {
+        float localOfMap, stormOfMap, map = HeapsOfMap(p, dist, thin, body.kept, localOfMap, stormOfMap);
+        [flatten] if (map >= thick)
+        {
+            local = localOfMap;
+            storm = stormOfMap;
+        }
+        thick = max(thick, map);
+    }
+    return thick;
 }
 
 #endif

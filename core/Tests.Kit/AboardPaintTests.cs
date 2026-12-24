@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class AboardPaintTests
 {
-    static readonly string[] Aboard = { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
+    static readonly string[] Aboard = { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.RoofHem, CityLooks.RoofThatch, CityLooks.RoofUnder, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WrapRed, CityLooks.WrapBlue, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
 
     static float Light(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
 

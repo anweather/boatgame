@@ -2,3 +2,5 @@
 Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
+LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
+LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection

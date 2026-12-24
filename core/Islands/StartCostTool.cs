@@ -1,4 +1,4 @@
-// The island tool's `start-cost <home|jungle|dinosaurs|ordinary|town|city> [off] [seed]`: one island raised as the game raises it, all but Unity's half, with everything new on (or `off`): seconds and one core's seconds, each step's share, the most memory held while it is made and what is held after, and a print of its broken rock, its trees and its grid, the same print meaning the same stones. Run each by itself, with nothing beside it.
+// The island tool's `start-cost <home|jungle|dinosaurs|ordinary|town|city> [off] [seed] [kept <folder>]`: one island raised as the game raises it, all but Unity's half, with everything new on (or `off`): seconds and one core's seconds, each step's share, the most memory held while it is made and what is held after, and a print of its broken rock, its trees and its grid, the same print meaning the same stones. With `kept`, its rock is read from the folder if it is there and put there if not (RockKept). Run each by itself, with nothing beside it.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -57,7 +57,8 @@ public static class StartCostTool
         int seed = args.Skip(2).Select(a => int.TryParse(a, out int s) ? s : 0).FirstOrDefault(s => s > 0);
         if (seed == 0) seed = 1;
         Switch(on);
-        IslandWorld.Current.Home(seed);
+        WorkKept.CodeFrom(() => WorkKept.CodeOf(new[] { on ? "-on" : "-off" }, WallSets.PrintOf(Walls()), typeof(RaisingStep).Assembly));
+        RockKept.Folder = args.SkipWhile(a => a != "kept").Skip(1).FirstOrDefault();
         PlacedIsland there = null;
         MadeIslands source = null;
         if (what != "home")
@@ -81,7 +82,7 @@ public static class StartCostTool
         var core = Process.GetCurrentProcess().TotalProcessorTime;
         var clock = Stopwatch.StartNew();
         IslandPlan plan;
-        if (there == null) plan = IslandPlan.MakeHome(seed, planted: on);
+        if (there == null) plan = IslandPlan.Home(seed);
         else
         {
             var found = new List<IslandPlan>();
@@ -97,7 +98,7 @@ public static class StartCostTool
         passed = GC.GetTotalAllocatedBytes(true) - passed;
         long held = GC.GetTotalMemory(true);
         var inv = CultureInfo.InvariantCulture;
-        Console.WriteLine(string.Format(inv, "{0} {1}: {2:0.00} s ({3:0.0} of one core), plan {4:0.00}, most {5:0} MB, kept {6:0} MB, passed through {7:0} MB ", what, on ? "all new" : "off", took, cores, planned, most / 1e6, (held - before) / 1e6, passed / 1e6));
+        Console.WriteLine(string.Format(inv, "{0} {1}: {2:0.00} s ({3:0.0} of one core), plan {4:0.00}, most {5:0} MB, kept {6:0} MB, passed through {7:0} MB ", what, (on ? "all new" : "off") + (island.Of<BrokenCliffsStep.Made>().read ? ", its rock kept" : ""), took, cores, planned, most / 1e6, (held - before) / 1e6, passed / 1e6));
         if (island.Of<BrokenCliffsStep.Made>().later is { } later)
         {
             clock.Restart();

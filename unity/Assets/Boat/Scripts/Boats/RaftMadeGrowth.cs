@@ -8,11 +8,12 @@ public static class RaftMadeGrowth
     {
         var r = TheRaft;
         float weed = RaftSea.Weed(d.daysAfloat), crust = RaftSea.Barnacles(d.daysAfloat);
-        int strands = weed <= 0.01f ? 0 : 34;
+        int strands = weed <= 0.01f ? 0 : 34, within = weed <= 0.01f ? 0 : 18;
         for (int i = 0; i < r.logs; i++)
         {
+            bool outer = i == 0 || i == r.logs - 1;
             float half = r.LogThick(i) * 0.5f, low = d.waterline - 0.02f;
-            for (int k = 0; k < strands; k++)
+            for (int k = 0; k < (outer ? strands : within); k++)
             {
                 int key = i * 100 + k;
                 float t = U(i * 100 + k / 5, 80), z = Mathf.Lerp(r.Stern(i) + 0.12f, r.LogMiddle(i) + r.LogLong(i) * 0.5f - 0.35f, t) + 0.07f * Off(key, 86);
@@ -30,7 +31,7 @@ public static class RaftMadeGrowth
                 float lie = Mathf.PI * U(key, 84);
                 s.Ribbon(CityLooks.SeaWeed, line, new Vector3(Mathf.Cos(lie), 0f, Mathf.Sin(lie)), 0.026f + 0.026f * U(key, 85));
             }
-            int shells = Mathf.RoundToInt(crust * 14f);
+            int shells = Mathf.RoundToInt(crust * (outer ? 14f : 10f));
             for (int k = 0; k < shells; k++)
             {
                 int key = 2000 + i * 40 + k, bed = k / 4;

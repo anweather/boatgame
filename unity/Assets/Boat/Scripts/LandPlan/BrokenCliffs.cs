@@ -156,7 +156,7 @@ public sealed class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, RockWorked from = null)
     {
         this.n = n;
         this.step = step;
@@ -198,10 +198,80 @@ public sealed class BrokenCliffs
                 if (hole[j * q + i]) holes++;
             }
         if (holes == 0) return;
+        if (from != null)
+        {
+            TakeBlocks(from);
+            if (keeps != null) Again(keeps, from.bare, from.hollow);
+            for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
+            Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
+            return;
+        }
         FathomAll();
         if (keeps != null) SeeToKept(keeps);
+        var bare = (float[])heap.Clone();
         FillPits();
+        TellFilled(bare);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
+    }
+
+    bool[] bareTrees, hollowWays;
+    int[] filled;
+    float[] fills;
+
+    public RockWorked Worked()
+    {
+        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills };
+        Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
+        TellBlocks(all);
+        return all;
+    }
+
+    const int BlockLong = (Block + 1) * (Block + 1) * (Block + 1) * 2;
+
+    public int Fathomed => Array.FindAll(blocks, b => b != null).Length;
+
+    void TellBlocks(RockWorked into)
+    {
+        var at = new List<int>();
+        for (int k = 0; k < blocks.Length; k++)
+            if (blocks[k] is { Length: BlockLong }) at.Add(k);
+        into.blockAt = at.ToArray();
+        into.blocks = new short[at.Count * BlockLong];
+        for (int k = 0; k < at.Count; k++) blocks[at[k]].CopyTo(into.blocks, k * BlockLong);
+    }
+
+    void TakeBlocks(RockWorked from)
+    {
+        for (int k = 0; k < from.blockAt.Length; k++)
+        {
+            var one = new short[BlockLong];
+            Array.Copy(from.blocks, k * BlockLong, one, 0, BlockLong);
+            blocks[from.blockAt[k]] = one;
+        }
+    }
+
+    float[] lowest;
+
+    internal float[] LowestBeside
+    {
+        get
+        {
+            lock (holds) return lowest ??= BrokenSkin.LowestBeside(this);
+        }
+    }
+
+    internal void ForgetLowest()
+    {
+        lock (holds) lowest = null;
+    }
+
+    void TellFilled(float[] before)
+    {
+        var at = new List<int>();
+        for (int k = 0; k < heap.Length; k++)
+            if (heap[k] != before[k]) at.Add(k);
+        filled = at.ToArray();
+        fills = Array.ConvertAll(filled, k => heap[k]);
     }
 
     const float TreePlate = 9f, WayPlate = 24f, PlateOver = 0.5f;
@@ -212,6 +282,7 @@ public sealed class BrokenCliffs
         Again(keeps, bare, null);
         var hollow = Bare(keeps, false);
         Again(keeps, bare, hollow);
+        (bareTrees, hollowWays) = (bare, hollow);
     }
 
     bool[] Bare(List<KeptRound> keeps, bool trees)

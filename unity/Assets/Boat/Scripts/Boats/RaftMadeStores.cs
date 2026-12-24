@@ -74,21 +74,26 @@ public static class RaftMadeStores
         if (full > 0.6f)
             foreach (var (x, y, thick) in new[] { (0.99f, floor + 0.36f, 0.2f) })
                 s.Add(CityLooks.Log, BuiltParts.Shape.Hewn, new Vector3(x, y, -1.2f), new Vector3(thick, thick, 1.4f), Quaternion.Euler(0f, 1.5f, 0f));
-        void Sack(float x, float y, float z, float wide, float high, float turn, string look)
+        void Sack(Vector3 at, float wide, float high, float yaw, Vector2 lean, int key, Quaternion? laid = null)
         {
-            s.Round(look, new Vector3(x, y, z), Quaternion.Euler(0f, turn, 0f), new[] { (0f, wide * 0.36f), (high * 0.14f, wide * 0.5f), (high * 0.55f, wide * 0.5f), (high * 0.8f, wide * 0.27f), (high * 0.86f, wide * 0.12f), (high, wide * 0.2f) }, 10);
-            s.Turn(CityLooks.OldRope, new Vector3(x, y + high * 0.86f, z), Vector3.right, Vector3.forward, wide * 0.24f, wide * 0.24f, 0.014f, 6, 3);
+            const int sides = 2 * SoftShapes.Pleats;
+            var turn = laid ?? Quaternion.Euler(0f, yaw, 0f);
+            s.Skin(CityLooks.SackCloth, (i, j) => at + turn * SoftShapes.Sack(2f * Mathf.PI * (i % sides) / sides, j, high, wide * 0.5f, lean, key), sides, SoftShapes.SackRows, (i, j) => new Vector2(i / (float)sides, j / (float)SoftShapes.SackRows), Vector3.up, true);
+            var neck = at + turn * SoftShapes.SackNeck(high, lean);
+            for (int k = 0; k < 2; k++) s.Bound(CityLooks.OldRope, neck + turn * Vector3.up * (0.011f * k), turn * Vector3.right, turn * Vector3.forward, wide * 0.2f, wide * 0.2f, 0.013f, 7);
+            var end = neck + turn * new Vector3(wide * 0.1f, 0f, 0.01f);
+            s.Rope(CityLooks.OldRope, 0.01f, 3, end, end + turn * new Vector3(0.03f, -0.02f, 0.015f), end + turn * new Vector3(0.045f, -0.08f, 0.02f));
         }
         Basket(s, new Vector3(0.9f, floor, -0.56f), 0.27f, 0.19f);
         Jar(s, new Vector3(1.16f, floor, -0.72f), 0.24f, 0.3f);
-        Sack(0.92f, floor, -0.94f, 0.3f, 0.32f, 20f, CityLooks.OldSail);
-        Sack(1.12f, floor, -1.2f, 0.31f, 0.35f, 70f, CityLooks.TanSail);
-        if (full > 0.4f) Sack(0.88f, floor, -1.36f, 0.28f, 0.31f, 120f, CityLooks.OldSail);
+        Sack(new Vector3(0.93f, floor, -0.94f), 0.29f, 0.3f, 20f, new Vector2(0.02f, -0.05f), 1);
+        Sack(new Vector3(1.0f, floor, -1.25f), 0.33f, 0.27f, 70f, new Vector2(-0.05f, 0.03f), 2);
+        if (full > 0.4f) Sack(new Vector3(0.83f, floor + 0.15f, -1.17f), 0.2f, 0.29f, 0f, new Vector2(0f, 0.03f), 3, Quaternion.Euler(-68f, 160f, 0f));
         if (full > 0.3f) Jar(s, new Vector3(1.08f, floor, -1.68f), 0.27f, 0.32f);
         Jar(s, new Vector3(0.84f, floor, -1.72f), 0.2f, 0.27f);
         if (full <= 0.6f) return;
         foreach (float z in new[] { -0.84f, -1.55f })
-            s.Rope(CityLooks.Rope, 0.018f, 4, new Vector3(0.71f, 0.6f, z), new Vector3(0.88f, 0.735f, z), new Vector3(0.92f, 0.79f, z), new Vector3(0.99f, 0.826f, z), new Vector3(1.06f, 0.79f, z), new Vector3(1.1f, 0.735f, z), new Vector3(1.17f, 0.6f, z));
+            s.Rope(CityLooks.Rope, 0.018f, 4, new Vector3(0.71f, 0.6f, z), new Vector3(0.882f, 0.755f, z), new Vector3(0.93f, 0.809f, z), new Vector3(0.99f, 0.827f, z), new Vector3(1.05f, 0.809f, z), new Vector3(1.098f, 0.755f, z), new Vector3(1.17f, 0.6f, z));
     }
 
     static void Jar(RaftSkins s, Vector3 at, float wide, float high)

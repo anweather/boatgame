@@ -118,7 +118,7 @@ public static class ShipMadeDecks
                 float z = Mathf.Lerp(from, to, i / (float)n);
                 path.Add(new Vector3(side * (f.HalfAt(z) - 0.12f), f.y + 0.01f, z));
             }
-            w.Bent(Dark, path, _ => 0.26f, _ => 0.07f, Vector3.up, false);
+            w.Bent(Dark, path, _ => 0.26f, _ => 0.07f, Vector3.up, false, path.ConvertAll(_ => new Vector3(side, -1f, 0f)));
         }
     }
 

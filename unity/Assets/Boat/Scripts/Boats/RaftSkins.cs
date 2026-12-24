@@ -5,7 +5,7 @@ using UnityEngine;
 // The raft's dressing as drawn skins (#1656, behind -raft-made): a piece of mesh for each kit look by its id (the thin ones to be drawn from both sides, SeenFromBothSides), and the few shapes the building kit's parts have not got, each given its own number of sides so she stays light: a rope or a rod along a line, part of a rope's turn, a sheet, a leaf, a turned shape; and a skin cut in two at a height, for the wet of her logs.
 public sealed class RaftSkins
 {
-    public static readonly HashSet<string> SeenFromBothSides = new() { CityLooks.SailLook, CityLooks.MarkRed, CityLooks.MarkBlack, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.OldThatch, CityLooks.Stockfish, CityLooks.TanSail, CityLooks.SeaWeed, CityLooks.WornMat, CityLooks.DeckMat, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Cloth, CityLooks.Woad, CityLooks.WhiteBoard, CityLooks.OldBone, CityLooks.OldRed, CityLooks.OldLog, CityLooks.CapRim, CityLooks.Bronze, CityLooks.RoofLeaf, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.RaftLog, CityLooks.RaftPole, CityLooks.SackCloth, CityLooks.DeadCoral };
+    public static readonly HashSet<string> SeenFromBothSides = new() { CityLooks.SailLook, CityLooks.MarkRed, CityLooks.MarkBlack, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.OldThatch, CityLooks.Stockfish, CityLooks.TanSail, CityLooks.SeaWeed, CityLooks.WornMat, CityLooks.DeckMat, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Cloth, CityLooks.Woad, CityLooks.WhiteBoard, CityLooks.OldBone, CityLooks.OldRed, CityLooks.OldLog, CityLooks.CapRim, CityLooks.Bronze, CityLooks.RoofLeaf, CityLooks.RoofHem, CityLooks.RoofThatch, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.RaftLog, CityLooks.RaftPole, CityLooks.SackCloth, CityLooks.WrapBlue, CityLooks.DeadCoral };
 
     public readonly SortedDictionary<string, PartsMesh.Piece> skins = new(StringComparer.Ordinal);
 
@@ -222,11 +222,40 @@ public sealed class RaftSkins
         Rope(look, thick, sides, line);
     }
 
+    public void Bound(string look, Vector3 at, Vector3 right, Vector3 up, float wide, float high, float thick, int around, int faces = 2, float from = 0f, float to = 360f)
+    {
+        var p = Of(look);
+        int parts = Mathf.Max(1, Mathf.RoundToInt(around * (to - from) / 360f)), first = p.vertices.Count;
+        var axis = Vector3.Cross(right, up).normalized;
+        float gone = 0f, start = KeyAt(at) * 0.001f;
+        var before = Vector3.zero;
+        for (int i = 0; i <= parts; i++)
+        {
+            float a = Mathf.Lerp(from, to, i / (float)parts) * Mathf.Deg2Rad;
+            Vector3 on = right * (Mathf.Cos(a) * wide * 0.5f) + up * (Mathf.Sin(a) * high * 0.5f), way = (right * (Mathf.Cos(a) / Mathf.Max(wide, 1e-3f)) + up * (Mathf.Sin(a) / Mathf.Max(high, 1e-3f))).normalized;
+            if (i > 0) gone += (on - before).magnitude;
+            before = on;
+            for (int k = 0; k <= faces; k++)
+            {
+                float b = Mathf.PI * (k / (float)faces);
+                var out_ = axis * Mathf.Cos(b) + way * Mathf.Sin(b);
+                Vertex(p, at + on + axis * (Mathf.Cos(b) * thick * 0.52f) + way * (thick * (0.9f * Mathf.Sin(b) - 0.04f)), (out_ + way * 0.25f).normalized, AboardPaint.OnLine(b, start + gone, thick));
+            }
+        }
+        for (int i = 0; i < parts; i++)
+            for (int k = 0; k < faces; k++)
+            {
+                int a = first + i * (faces + 1) + k, b = a + faces + 1;
+                Face(p, a, a + 1, b);
+                Face(p, a + 1, b + 1, b);
+            }
+    }
+
     public void Lashed(string look, Vector3 at, Vector3 along, float wide, int turns = 2, float thick = 0.018f)
     {
         var right = Across(along.normalized);
         var up = Vector3.Cross(along.normalized, right);
-        for (int k = 0; k < turns; k++) Turn(look, at + along.normalized * ((k - (turns - 1) * 0.5f) * thick * 1.05f), right, up, wide, wide, thick, 6, 3);
+        for (int k = 0; k < turns; k++) Bound(look, at + along.normalized * ((k - (turns - 1) * 0.5f) * thick * 1.05f), right, up, wide, wide, thick, 7);
     }
 
     public void Sheet(string look, Func<float, float, Vector3> at, int across, int up, float wide, float high)
@@ -252,6 +281,34 @@ public sealed class RaftSkins
                 Face(p, a, b, b + 1);
                 Face(p, a, b + 1, a + 1);
             }
+    }
+
+    public void Skin(string look, Func<int, int, Vector3> at, int across, int up, Func<int, int, Vector2> uv, Vector3 toward, bool closed = false)
+    {
+        var p = Of(look);
+        int first = p.vertices.Count;
+        for (int i = 0; i <= across; i++)
+            for (int j = 0; j <= up; j++)
+            {
+                int before = closed && i == 0 ? across - 1 : Mathf.Max(0, i - 1), after = closed && i == across ? 1 : Mathf.Min(across, i + 1);
+                var n = Vector3.Cross(at(i, Mathf.Min(up, j + 1)) - at(i, Mathf.Max(0, j - 1)), at(after, j) - at(before, j)).normalized;
+                if (!closed && Vector3.Dot(n, toward) < 0f) n = -n;
+                Vertex(p, at(i, j), n, uv(i, j));
+            }
+        for (int i = 0; i < across; i++)
+            for (int j = 0; j < up; j++)
+            {
+                int a = first + i * (up + 1) + j, b = a + up + 1;
+                Face(p, a, b, b + 1);
+                Face(p, a, b + 1, a + 1);
+            }
+    }
+
+    public void Sprig(string look, Vector3 root, Vector3 tip, Vector3 side, float wide, Vector3 normal, int key, float from = 0f)
+    {
+        var p = Of(look);
+        int a = Vertex(p, root - side * (wide * 0.5f), (normal - side * 0.4f).normalized, AboardPaint.OnLeaf(key, -1f, from)), b = Vertex(p, root + side * (wide * 0.5f), (normal + side * 0.4f).normalized, AboardPaint.OnLeaf(key, 1f, from)), c = Vertex(p, tip, normal, AboardPaint.OnLeaf(key, 0f, 1f));
+        Face(p, a, b, c);
     }
 
     public void Ribbon(string look, IReadOnlyList<Vector3> line, Vector3 side, float wide)

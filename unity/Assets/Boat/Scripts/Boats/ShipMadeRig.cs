@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The rig of the ship made as a home (ShipMade): her three masts with their caps and bands, stays and backstays, the plan's rope ladders with their deadeyes, the crow's nest woven like a nest, the pole over the bow, her long pennant; each mast's yards with blocks, lifts and foot ropes; her sails cut on the outline the game's own cloth is hung on (SailShape.ShipHang), a course and a topsail a mast, sewn of cloths of different ages, patched, reef points hanging, the crew's mark (a greylag crossing the sun) on the main course; or furled along their yards. What turns with the brace is laid square, as the look turns it.
+// The rig of the ship made as a home (ShipMade): her three masts with their caps and bands, stays and backstays, the plan's rope ladders with their deadeyes, the crow's nest of staves and hoops with a rail to lean on, the pole over the bow, her long pennant; each mast's yards with blocks, lifts and foot ropes; her sails cut on the outline the game's own cloth is hung on (SailShape.ShipHang), a course and a topsail a mast, sewn of cloths of different ages, patched, reef points hanging, the crew's mark (a greylag crossing the sun) on the main course; or furled along their yards. What turns with the brace is laid square, as the look turns it.
 public static class ShipMadeRig
 {
     const string Mast = CityLooks.Pole, Beam = CityLooks.ShipBeam, Tar = CityLooks.ShipTar, Canvas = CityLooks.ShipCanvas, Old = CityLooks.ShipCanvasOld, Tan = CityLooks.TanSail, Orange = CityLooks.BillOrange, Rope = CityLooks.Rope;
@@ -79,6 +79,14 @@ public static class ShipMadeRig
             var at = foot + along * (k / (float)rungs);
             w.Rope(at - half * 1.12f, at + half * 1.12f, 0.015f, ShipParts.RungThick, 1, k % 7 == 3 ? CityLooks.OldRope : Rope, 3);
         }
+    }
+
+    internal static void Served(ShipWright w, Vector3 at, Vector3 way)
+    {
+        var side = Vector3.Cross(Vector3.up, way).normalized;
+        const float x = 0.085f, y = 0.034f, thick = 0.03f;
+        var corners = new[] { new Vector2(-x, -y), new Vector2(-x, y), new Vector2(x, y), new Vector2(x, -y), new Vector2(-x, -y) };
+        w.Hawser(System.Array.ConvertAll(corners, p => at + side * p.x + Vector3.up * p.y), thick * 0.5f, 3, false);
     }
 
     public static void Pole(ShipWright w)

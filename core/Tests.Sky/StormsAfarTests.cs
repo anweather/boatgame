@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The storms the sky draws as shapes far off (StormsAfar, -cloud-fluff): the weather's own storms, the few largest-looking, the nearest of them first, none near enough to be marched nor past where the air has taken them; as wide as the storm is great; their anvils drawn out the way the storms go.
+// The storms the sky draws as solid shapes, near and far (StormsAfar, -cloud-fluff): the weather's own storms, the few largest-looking, the nearest of them first, none past where the air has taken them; a young one low and with no ice; as wide as the storm is great; their anvils drawn out the way the storms go.
 public class StormsAfarTests
 {
     static WeatherCells.Systems Held(Vector2 at, float size)
@@ -15,22 +15,24 @@ public class StormsAfarTests
     [Test]
     public void AHeldStormIsFoundWhereItStandsAndAsWideAsItIsGreat()
     {
-        var into = new Vector4[StormsAfar.Most];
-        Assert.That(StormsAfar.Find(Held(new Vector2(30000f, 5000f), 0.8f), Vector2.zero, new Vector2(100f, 200f), into), Is.EqualTo(1));
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        Assert.That(StormsAfar.Find(Held(new Vector2(30000f, 5000f), 0.8f), Vector2.zero, new Vector2(100f, 200f), into, life), Is.EqualTo(1));
         Assert.That(into[0].x, Is.EqualTo(29900f).Within(1f));
         Assert.That(into[0].y, Is.EqualTo(4800f).Within(1f));
         Assert.That(into[0].w, Is.EqualTo(1f));
         Assert.That(into[1], Is.EqualTo(Vector4.zero));
         float great = into[0].z;
-        StormsAfar.Find(Held(new Vector2(30000f, 5000f), 0.2f), Vector2.zero, Vector2.zero, into);
+        StormsAfar.Find(Held(new Vector2(30000f, 5000f), 0.2f), Vector2.zero, Vector2.zero, into, life);
         Assert.That(into[0].z, Is.LessThan(0.6f * great));
     }
 
     [Test]
-    public void NoneNearEnoughToBeMarchedAndNonePastTheAir()
+    public void OneIsHandedOverAtEveryDistanceItIsSeenFromAndNonePastTheAir()
     {
-        var into = new Vector4[StormsAfar.Most];
-        foreach (float km in new[] { 2f, 14.5f, 80f }) Assert.That(StormsAfar.Find(Held(new Vector2(km * 1000f, 0f), 0.8f), Vector2.zero, Vector2.zero, into), Is.EqualTo(0), $"{km} km");
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        foreach (float km in new[] { 0f, 2f, 14.5f, 40f }) Assert.That(StormsAfar.Find(Held(new Vector2(km * 1000f, 0f), 0.8f), Vector2.zero, Vector2.zero, into, life), Is.EqualTo(1), $"{km} km");
+        Assert.That(StormsAfar.Find(Held(new Vector2(80000f, 0f), 0.8f), Vector2.zero, Vector2.zero, into, life), Is.EqualTo(0));
+        Assert.That(float.IsFinite(StormsAfar.LooksLarge(1f, 5000f, 0f)), Is.True, "with the eye in its middle");
         Assert.That(StormsAfar.LooksLarge(1f, 5000f, 30000f), Is.GreaterThan(StormsAfar.LooksLarge(1f, 5000f, 45000f)));
         Assert.That(StormsAfar.LooksLarge(1f, 5000f, 30000f), Is.GreaterThan(StormsAfar.LooksLarge(1f, 2000f, 30000f)));
         Assert.That(StormsAfar.LooksLarge(0.1f, 5000f, 30000f), Is.EqualTo(0f), "a storm not yet one");
@@ -41,19 +43,19 @@ public class StormsAfarTests
     {
         int seen = 0;
         var pace = PaceSettings.Default;
-        var into = new Vector4[StormsAfar.Most];
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
         var systems = new WeatherCells.Systems();
         for (int seed = 1; seed <= 4; seed++)
             for (int day = 3; day < 12; day++)
             {
                 WeatherCells.Now(seed, day * pace.DaySeconds, pace, Vector2.zero, systems);
-                int found = StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into);
+                int found = StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life);
                 seen += found;
                 for (int k = 0; k < found; k++)
                 {
                     float away = new Vector2(into[k].x, into[k].y).magnitude;
                     Assert.That(k == 0 || new Vector2(into[k - 1].x, into[k - 1].y).magnitude <= away, Is.True, "the nearest first");
-                    Assert.That(away, Is.InRange(StormsAfar.From, StormsAfar.Gone));
+                    Assert.That(away, Is.InRange(0f, StormsAfar.Gone));
                     Assert.That(into[k].w, Is.InRange(0f, 1f));
                 }
             }
@@ -72,6 +74,19 @@ public class StormsAfarTests
         Assert.That(float.IsNaN(StormsAfar.Way(Vector2.zero, 1500f, 11000f, 0).x), Is.False);
     }
 
+    [Test]
+    public void AStormBuildingStandsBeforeItRainsAndAFadingOneKeepsItsIce()
+    {
+        Storms.Disc building = new() { size = 0.7f, towers = 0.4f }, raining = new() { size = 0.7f, towers = 1f, storm = 1f }, fading = new() { size = 0.7f, towers = 1f, storm = 0.2f };
+        Assert.That(StormsAfar.Stands(building), Is.GreaterThan(StormsAfar.LeastStorm), "its towers are its sign");
+        Assert.That(StormsAfar.Life(building).x, Is.LessThan(StormsAfar.Life(raining).x), "it is not grown");
+        Assert.That(StormsAfar.Life(building).y, Is.EqualTo(0f), "no rain yet");
+        Assert.That(StormsAfar.Life(building).z, Is.EqualTo(0f), "no ice yet");
+        Assert.That(StormsAfar.Life(fading).z, Is.EqualTo(1f));
+        Assert.That(StormsAfar.Life(fading).y, Is.LessThan(0.3f));
+        Assert.That(StormsAfar.Stands(new Storms.Disc { size = 0.2f, towers = 1f }), Is.EqualTo(0f), "a shower has no tower for a sign");
+    }
+
     static string Shader([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
         System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Sky/Shaders/StormAfar.hlsl"));
 
@@ -81,7 +96,7 @@ public class StormsAfarTests
     public void TheMarchIsWholeBeforeTheShapeGoesAndTheShapeIsThereBeforeTheMarchThins()
     {
         string shader = Shader();
-        Assert.That(Given(shader, "AfarFrom"), Is.EqualTo(StormsAfar.From), "no nearer is one handed to the shader");
+        Assert.That(System.Text.RegularExpressions.Regex.Match(shader, @"_StormAfar\[(\d+)\]").Groups[1].Value, Is.EqualTo(StormsAfar.Most.ToString()), "room for as many as are handed over");
         Assert.That(Given(shader, "AfarWhole"), Is.LessThanOrEqualTo(Given(shader, "AfarMarchGoes")), "coming nearer the shape stays till the march is whole");
         Assert.That(Given(shader, "AfarMarchGone") - Given(shader, "AfarMarchGoes"), Is.GreaterThanOrEqualTo(4000f), "over kilometres, not at once");
     }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -13,10 +14,15 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         public Handed[] kept;
         public CliffPacked[] cores;
         public CliffsLater later;
+        public string print;
+        public bool read;
+        internal bool[] noGrass;
         public (CliffKey key, CliffSolid solid)[] feet;
-        internal List<ForestTrees.Tree> grown;
+        internal System.Func<List<ForestTrees.Tree>> grow;
+        internal Task<IBrokenRock> reading;
+        internal CliffsAsked asked;
         List<ForestTrees.Tree> standing;
-        public List<ForestTrees.Tree> trees => grown == null ? null : standing ??= TreesNow(((IslandCliffs)rock).cliffs, grown);
+        public List<ForestTrees.Tree> trees => grow == null || rock == null ? null : standing ??= TreesNow(((IslandCliffs)rock).cliffs, grow());
         public System.Func<int, int, bool> bare;
         public readonly Dictionary<CliffKey, Making> making = new();
     }
@@ -88,25 +94,118 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public static void Ahead(RaisedIsland island)
     {
-        if (On && Folder != null) LowWork.Run(() => island.plan.VillageGround);
+        var plan = island.plan;
+        if (On && Folder != null) LowWork.Run(() =>
+        {
+            plan.planted?.home?.Ready();
+            plan.WornPaths();
+        });
+    }
+
+    public static void Begin(RaisedIsland island)
+    {
+        if (!On || Folder == null || !WorkKept.On || DoorRockHanded.Of(island.plan) != null || Worn(island)) return;
+        var g = island.Of<Made>();
+        g.reading = LowWork.Run(() => KeptCliffs(island, g));
+    }
+
+    static bool Worn(RaisedIsland island) => GorgeSwitch.On && GorgeHanded.Of(island.plan, island.worldSeed) != null;
+
+    static IBrokenRock KeptCliffs(RaisedIsland island, Made g)
+    {
+        var plan = island.plan;
+        var print = WorkKept.Print("broken rock", plan);
+        print.Add(island.worldSeed);
+        print.Add(island.heights);
+        print.Add(island.looks);
+        print.Add(island.overs);
+        g.print = print.Said();
+        RockWorked worked = null;
+        CliffsAsked asked = null;
+        g.read = WorkKept.Read(g.print, r => (asked, worked) = (AskedOf(r), Taken(r, g)));
+        if (!g.read)
+        {
+            (g.kept, g.noGrass) = (null, null);
+            return null;
+        }
+        if (plan.Grown != null) g.grow = () => GrownForest.Place(plan, island.heights, island.n, island.step);
+        return Broken(island, g, island.heights, asked, worked);
     }
 
     static IBrokenRock Cliffs(RaisedIsland island, Made g, float[] heights)
     {
+        if (g.reading?.Result is { } kept) return kept;
         var plan = island.plan;
         List<Vector2> standing = new(), palms = new();
         var trees = plan.Grown != null ? GrownForest.Place(plan, heights, island.n, island.step) : null;
         if (trees != null)
+        {
             foreach (var t in trees) standing.Add(t.Local);
+            g.grow = () => trees;
+        }
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
-        var asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
-        if (asked == null) return null;
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept);
+        g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
+        return g.asked == null ? null : Broken(island, g, heights, g.asked, null);
+    }
+
+    static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
+    {
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, worked);
         if (!cliffs.Any) return null;
         g.look = new CliffLook(asked.cliff, asked.turf);
-        g.grown = trees;
         return new IslandCliffs(cliffs);
     }
+
+    static CliffsAsked AskedOf(BinaryReader r)
+    {
+        var asked = new CliffsAsked { rock = r.ReadString(), seed = r.ReadInt32() };
+        var colours = r.Take<Color>();
+        (asked.cliff, asked.turf) = (colours[0], colours[1]);
+        if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
+        return asked;
+    }
+
+    static RockWorked Taken(BinaryReader r, Made g)
+    {
+        var worked = r.TakeWorked();
+        g.noGrass = r.Take<bool>();
+        g.kept = new Handed[r.ReadInt32()];
+        for (int k = 0; k < g.kept.Length; k++)
+        {
+            var one = g.kept[k] = new Handed { key = new CliffKey(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32()) };
+            one.rock = new CliffPacked(r.Take<CliffPiece.Corner>(), r.Take<ushort>());
+            one.core = new CliffPacked(r.Take<CliffPiece.Corner>(), r.Take<ushort>());
+            one.turf = r.Take<GroundStep.Packed>();
+            one.madeTurf = r.Take<GroundStep.PackedLooks>();
+            one.turfTris = r.Take<ushort>();
+            var ends = r.Take<Vector3>();
+            (one.lo, one.hi) = (ends[0], ends[1]);
+        }
+        return worked;
+    }
+
+    static void Keep(string print, CliffsAsked asked, BrokenCliffs cliffs, bool[] noGrass, Handed[] kept) => WorkKept.Write(print, w =>
+    {
+        w.Write(asked.rock);
+        w.Write(asked.seed);
+        w.Put(new[] { asked.cliff, asked.turf });
+        w.Put(asked.kept?.ToArray());
+        w.Put(cliffs.Worked());
+        w.Put(noGrass);
+        w.Write(kept.Length);
+        foreach (var one in kept)
+        {
+            foreach (int v in new[] { one.key.level, one.key.x, one.key.y, one.key.z }) w.Write(v);
+            w.Put(one.rock.corners);
+            w.Put(one.rock.tris);
+            w.Put(one.core.corners);
+            w.Put(one.core.tris);
+            w.Put(one.turf);
+            w.Put(one.madeTurf);
+            w.Put(one.turfTris);
+            w.Put(new[] { one.lo, one.hi });
+        }
+    });
 
     public static List<ForestTrees.Tree> TreesNow(BrokenCliffs cliffs, List<ForestTrees.Tree> trees)
     {
@@ -148,8 +247,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (island.Of<Made>().rock is not { } rock) return null;
         int q = island.n - 1;
         float step = island.step, half = island.plan.half;
-        var bare = new bool[q * q];
-        LowWork.For(0, q, j =>
+        var bare = island.Of<Made>().noGrass ??= new bool[q * q];
+        if (!island.Of<Made>().read) LowWork.For(0, q, j =>
         {
             for (int i = 0; i < q; i++)
             {
@@ -210,16 +309,21 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         for (int level = rock.Chunks.KeptTo; level >= 0; level--)
             if (rock.Chunks.Solids && level == CliffKey.Feet) g.later = new CliffsLater(island.plan, rock, rock.Chunks.At(level));
             else keys.AddRange(rock.Chunks.At(level));
-        g.kept = new Handed[keys.Count];
-        g.cores = new CliffPacked[keys.Count];
-        LowWork.For(0, keys.Count, k =>
+        if (!g.read)
         {
-            g.kept[k] = Work(island.plan, rock, keys[k]);
-            g.cores[k] = g.kept[k].core;
-        });
+            g.kept = new Handed[keys.Count];
+            LowWork.For(0, keys.Count, k => g.kept[k] = Work(island.plan, rock, keys[k]));
+        }
+        g.cores = System.Array.ConvertAll(g.kept, k => k.core);
         g.feet = new List<(CliffKey, CliffSolid)>(rock.Standing()).ToArray();
         g.bare = NoGrass(island);
         foreach (var p in g.kept) g.stream.Standing(p.key);
+        g.reading = null;
+        var asked = g.asked;
+        g.asked = null;
+        if (g.later == null || !WorkKept.On) return;
+        if (!g.read && asked != null && g.print != null) Keep(g.print, asked, ((IslandCliffs)rock).cliffs, g.noGrass, g.kept);
+        g.later.Afterwards = WorkKept.Written;
     }
 
     public static Handed Work(IslandPlan plan, IBrokenRock rock, CliffKey key) => Work(plan, rock, key, out _);

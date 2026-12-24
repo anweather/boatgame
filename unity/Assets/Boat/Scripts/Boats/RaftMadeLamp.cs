@@ -38,32 +38,34 @@ public static class RaftMadeLamp
         s.Hung(CityLooks.Rope, a, b, sag, 0.014f);
         for (int i = 0; i < d.fish; i++)
         {
-            float t = (i + 0.7f + 0.2f * Off(i, 50)) / (d.fish + 1f), size = 0.27f + 0.07f * U(i, 51);
+            float t = (i + 0.7f + 0.2f * Off(i, 50)) / (d.fish + 1f), size = 0.23f + 0.12f * U(i, 51);
             Fish(s, RaftSkins.HungAt(a, b, sag, t), size, i);
         }
     }
 
+    static readonly (float middle, float edge, float wide)[] FishRows = { (0.035f, -0.06f, 0.125f), (0.07f, 0.045f, 0.07f), (0.15f, 0.15f, 0.03f), (0.25f, 0.25f, 0.095f), (0.4f, 0.4f, 0.17f), (0.58f, 0.58f, 0.2f), (0.76f, 0.75f, 0.17f), (0.88f, 0.87f, 0.125f), (0.95f, 1f, 0.045f) };
+
     static void Fish(RaftSkins s, Vector3 hook, float size, int key)
     {
-        var turn = Quaternion.Euler(6f * Off(key, 52), 90f + 24f * Off(key, 53), 0f);
-        float wide = 0.85f + 0.35f * U(key, 54), curl = 0.05f + 0.07f * U(key, 55), wring = 0.05f * Off(key, 56);
-        var line = new (float along, float wide)[] { (-0.05f, 0.11f), (0.04f, 0.035f), (0.2f, 0.07f), (0.46f, 0.15f), (0.76f, 0.19f), (0.93f, 0.13f), (1f, 0.08f) };
-        Vector3 out_ = turn * Vector3.right, over = turn * Vector3.forward;
+        var turn = Quaternion.Euler(5f * Off(key, 52), 90f + 26f * Off(key, 53), 4f * Off(key, 59));
+        float wide = 0.78f + 0.42f * U(key, 54), wring = 0.05f * Off(key, 56), under = 0.055f + 0.02f * U(key, 60);
+        Vector3 out_ = turn * Vector3.right, over = turn * Vector3.forward, tail = hook + Vector3.down * under;
+        Vector3 On(int side, int k, float share)
+        {
+            var (middle, edge, half) = FishRows[k];
+            float a = Mathf.Lerp(middle, edge, share * share), fold = k < 3 ? 0.1f : 0.34f + 0.3f * U(key * 2 + (side + 1) / 2, 55), ragged = 1f + 0.1f * Off(key * 16 + k + (side + 1) * 4, 57);
+            float reach = side * share * half * wide * ragged;
+            return tail + turn * new Vector3(size * (Mathf.Abs(reach) * fold - 0.09f * half * Mathf.Sin(Mathf.PI * share) + 0.012f * Mathf.Sin(a * 8f + key)), -(a - 0.15f) * size, size * (reach + wring * a));
+        }
+        foreach (int side in new[] { -1, 1 })
+            s.Skin(CityLooks.SplitFish, (i, j) => On(side, j, i * 0.5f), 2, FishRows.Length - 1, (i, j) => new Vector2(0.5f + side * 0.245f * i, 1f - Mathf.Clamp(Mathf.Lerp(FishRows[j].middle, FishRows[j].edge, i * i * 0.25f) + (j < 3 ? 0f : 0.01f), 0.002f, 0.998f)), out_);
         foreach (int side in new[] { -1, 1 })
         {
-            Vector3 P(int k, float share)
-            {
-                float a = line[k].along, half = line[k].wide * wide * (1f + 0.22f * Off(key * 16 + k + (side + 1) * 4, 57));
-                return hook + turn * new Vector3(0.02f * Mathf.Sin(a * 7f + key) + share * share * curl * size * Mathf.Sin(Mathf.PI * Mathf.Clamp01(a)), -(a + share * (k == line.Length - 1 ? 0.05f * Off(key + 30 * side, 58) : k == 0 ? -0.05f : 0f)) * size, (side * share * half + wring * a) * size);
-            }
-            var lean = (out_ - over * (side * 0.35f)).normalized;
-            Vector2 On(int k, float share) => new(0.5f + 0.49f * side * share, Mathf.Clamp01(1f - line[k].along * 0.98f));
-            for (int k = 0; k + 1 < line.Length; k++)
-            {
-                s.Laid(CityLooks.SplitFish, P(k, 0f), P(k, 1f), P(k + 1, 1f), On(k, 0f), On(k, 1f), On(k + 1, 1f), out_, lean, lean);
-                s.Laid(CityLooks.SplitFish, P(k, 0f), P(k + 1, 1f), P(k + 1, 0f), On(k, 0f), On(k + 1, 1f), On(k + 1, 0f), out_, lean, out_);
-            }
+            Vector3 gill = On(side, 6, 0.93f), below = On(side, 7, 0.95f);
+            s.Laid(CityLooks.SplitFish, On(side, 5, 0.97f) * 0.4f + gill * 0.6f, Vector3.Lerp(gill, below, 0.35f), gill + turn * new Vector3(0.012f, 0.04f + 0.025f * U(key + 40 * side + 40, 61), side * (0.016f + 0.014f * U(key + 40 * side + 40, 62))) * (size * 3.4f), new Vector2(0.45f, 0.93f), new Vector2(0.55f, 0.93f), new Vector2(0.5f, 0.998f), out_, out_, out_);
         }
-        s.Turn(CityLooks.Rope, hook + Vector3.up * 0.004f, turn * Vector3.right, Vector3.up, 0.02f, 0.03f, 0.008f, 5, 3);
+        s.Bound(CityLooks.Rope, hook, Vector3.up, out_, 0.014f, 0.014f, 0.009f, 6);
+        s.Rope(CityLooks.Rope, 0.009f, 3, hook + out_ * 0.01f, tail + out_ * 0.012f, tail - out_ * 0.01f + Vector3.down * 0.004f, hook - out_ * 0.01f);
+        for (int k = 0; k < 2; k++) s.Bound(CityLooks.Rope, tail + Vector3.up * (0.009f * (k - 0.5f)), over, out_, 0.06f * size * wide, 0.02f, 0.009f, 6);
     }
 }

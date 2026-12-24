@@ -113,11 +113,13 @@ public sealed class TroddenMap
     void Way(TroddenWay w)
     {
         float reach = w.half + Strayed, wear = w.half > Yard ? YardWear * w.wear : w.wear;
+        float past = Mathf.Max(reach, 1.6f * w.half + 0.4f) + Bend * 1.5f;
         for (int k = 1; k < w.line.Length; k++)
         {
             Vector2 a = w.line[k - 1], b = w.line[k];
             Each(Vector2.Min(a, b) - Vector2.one * (reach + Bend * 2f), Vector2.Max(a, b) + Vector2.one * (reach + Bend * 2f), (c, p) =>
             {
+                if (Off(p, a, b) > past) return;
                 float d = Off(Bent(p), a, b), half = w.half * (1f + 0.22f * Noise(p, 2.7f, 13));
                 if (d < reach) tread[c] = Mathf.Max(tread[c], wear * 0.36f * Fall(d, w.half, reach) * (1f + 0.35f * Noise(p, 1.9f, 15)));
                 tread[c] = Mathf.Max(tread[c], wear * Fall(d, half * 0.45f, half * 1.3f + 0.35f));
