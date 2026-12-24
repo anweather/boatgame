@@ -132,7 +132,7 @@ public struct WeatherHereNow
         n.ownWind = WeatherCells.Wind(a.seed, a.at, s, out float still, out float calm);
         n.calm = calm;
         n.still = still;
-        n.wind = LandAndSeaBreeze.Blow(n.ownWind, n.sky.storm, n.breeze, still);
+        n.wind = LandAndSeaBreeze.Blow(n.ownWind, RuiningStorm.Hushes(n.sky.storm, a.at, s.ruin), n.breeze, still);
         if (a.drivesSea)
         {
             n.own = WeatherHere.Felt(a.seaBefore, n.wind, n.sky, still, a.seed, a.weather, pace);
@@ -166,6 +166,8 @@ public struct WeatherHereNow
         n.air = Air.Of(Air.Clear, seen.Dark, seen.rainSheet, seen.humidity, n.fog.density, n.fog.look, n.fog.depth, n.cloudLook.murk, n.fog.colour);
         return n;
     }
+
+    public readonly float Shadowed => WeatherHere.Shadowed(ownWind, wind, sky, breeze, RuiningStorm.Hushes(sky.storm, at, systems.ruin), still) * WeatherHere.PastTheFirstBreeze(world, firstBreeze);
 
     public readonly WeatherCells.Local WeatherAt(Vector2 xz) => forced ? sky : WeatherCells.At(seed, xz, drift, systems);
 

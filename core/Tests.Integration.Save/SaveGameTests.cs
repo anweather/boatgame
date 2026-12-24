@@ -494,6 +494,17 @@ public class SaveGameTests
         Assert.AreEqual(2, again.iceTaken[0].blocks);
     }
 
+    [TestCase(36)]
+    [TestCase(37)]
+    public void TheShipsStoryAndTheAsksAreKeptAndAnOlderSaveHasNeither(int version)
+    {
+        var older = SaveGame.Parse(OldSave(version), Json, out _);
+        Assert.AreEqual((false, "", ""), (older.ShipStoryKept, older.shipStory, older.asks));
+        Assert.AreEqual(SpokenLines, older.spoken);
+        var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
+        Assert.AreEqual((true, HerStory, AsksSaid), (again.ShipStoryKept, again.shipStory, again.asks));
+    }
+
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;
     const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385", SpokenLines = "spoken 1\ndeed back 4\nsaid home/6#00ab12 3\n";
 

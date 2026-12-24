@@ -97,7 +97,7 @@ public partial class PauseMenu
         var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
-        Debug.Log("SAVE made on " + (save.homeGrown ? "the grown" : "today's") + " home island: " + moved + " places lifted onto the ground");
+        Debug.Log("SAVE made on the smaller home island: " + moved + " places lifted onto the ground");
     }
 
     IEnumerator Loading(SaveGame save)

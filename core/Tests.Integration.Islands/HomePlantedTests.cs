@@ -25,7 +25,7 @@ public class HomePlantedTests
 
     static RaisedIsland Raise(int seed, bool planted)
     {
-        var island = new RaisedIsland(IslandPlan.MakeGrownHome(seed, false, planted), seed);
+        var island = new RaisedIsland(IslandPlan.MakeHome(seed, false, planted), seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         return island;
     }
@@ -154,11 +154,11 @@ public class HomePlantedTests
     [Test]
     public void WithTheSwitchOffHomeIsToldNothing()
     {
-        var plan = IslandPlan.MakeGrownHome(1);
+        var plan = IslandPlan.MakeHome(1);
         Assert.IsNull(plan.planted);
         Assert.IsEmpty(HomePlanted.FarCrowns(plan));
-        Assert.IsFalse(new IslandOptions(homeGrown: true).homePlanted);
-        Assert.IsTrue(new IslandOptions(homeGrown: true).WithHomePlanted(true).WithRocksHidden(true).homePlanted);
+        Assert.IsFalse(new IslandOptions().homePlanted);
+        Assert.IsTrue(new IslandOptions().WithHomePlanted(true).WithRocksHidden(true).homePlanted);
     }
 
     [Test]
@@ -166,7 +166,7 @@ public class HomePlantedTests
     {
         var island = Planted(1);
         var near = HomePlanted.FarCrowns(island.plan);
-        var alone = HomePlanted.FarCrowns(IslandPlan.MakeGrownHome(1, false, true));
+        var alone = HomePlanted.FarCrowns(IslandPlan.MakeHome(1, false, true));
         Assert.Greater(near.Count, 3000);
         Assert.AreEqual(near.Count, alone.Count, near.Count * 0.12f, "but for those the rocks keep off");
     }

@@ -1132,6 +1132,23 @@ test('a fire on two machines is the same when its patch steps are, though one is
   assert.equal(fails(host, of('joiner', (c) => c * 5)), true, 'half the fire');
 });
 
+test('a coconut the joiner takes is gone from the ground and in their hand on both machines, then lies where they let it go (#1559)', () => {
+  const row = (who, clock, left, drawn, nut) => `NET NUTS clock=${clock} ${who} left=${left} drawn=${drawn} nut=${nut}`;
+  const run = (who, { left = 0, drawn = 0, held = '101:Held:1@4.00,2.10,6.00', end = '101:Free:-1@4.10,1.30,6.20' } = {}) => [
+    row(who, 18, 1, 1, 'none'), row(who, 19, 1, 1, 'none'), row(who, 22, left, drawn, held), row(who, 30, left, drawn, end)].join('\n');
+  const good = reports.coconuts({ host: run('host'), client: `NET NUTS the joiner closes a hand on it\n${run('joiner')}` });
+  assert.ok(good.some((l) => /as meant$/.test(l)) && !good.some((l) => reports.failing(l)), good.join('\n'));
+  const wrong = [
+    { host: run('host', { drawn: 1 }), client: run('joiner') },
+    { host: run('host', { held: 'none' }), client: run('joiner') },
+    { host: run('host', { held: '101:Held:0@4.00,2.10,6.00' }), client: run('joiner') },
+    { host: run('host'), client: run('joiner', { left: 1 }) },
+    { host: run('host'), client: run('joiner', { end: '101:Free:-1@9.00,1.30,6.20' }) },
+    { host: run('host'), client: '' },
+  ];
+  for (const logs of wrong) assert.ok(reports.coconuts(logs).some((l) => reports.failing(l)), JSON.stringify(logs));
+});
+
 test('a two-player report line saying the two machines disagree fails the run (B513)', () => {
   const disagree = (lines) => lines.filter((l) => /NOT (the same|as meant|within one|on the host)/.test(l));
   const failsOn = (name, lines, also = /./) => {

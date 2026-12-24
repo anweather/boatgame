@@ -331,7 +331,7 @@ public sealed class MadeIslands : IIslandSource
     }
 
     public const int Workers = 1;
-    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 8000f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
+    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 6500f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
     public const int CoarsePoints = 160;
 
     readonly Dictionary<int, Laid> worlds = new();
@@ -547,7 +547,7 @@ public sealed class MadeIslands : IIslandSource
                 if (!w.bySquare.TryGetValue(at, out var list)) w.bySquare[at] = list = new List<PlacedIsland>();
                 list.Add(p);
             }
-            w.sites = WorldSites.Make(worldSeed, placed, eveningDoor: world.Options.eveningDoor);
+            w.sites = WorldSites.Make(worldSeed, placed);
             w.sites.LayWays(handMade);
             if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
@@ -875,7 +875,7 @@ public sealed class MadeIslands : IIslandSource
 
     KeptLand KeptLandOf(int worldSeed, PlacedIsland p)
     {
-        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : world.Options.eveningDoor ? WorldSites.NobodyLivesOn(p) : null;
+        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : WorldSites.NobodyLivesOn(p);
     }
 
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)

@@ -43,6 +43,7 @@ float3 TransformObjectToWorld(float3 p) { return mul(unity_ObjectToWorld, float4
 float3 TransformObjectToWorldNormal(float3 n) { return normalize(mul((float3x3)unity_ObjectToWorld, n)); }
 float4 TransformWorldToHClip(float3 p) { return mul(unity_MatrixVP, float4(p, 1.0)); }
 float3 GetWorldSpaceNormalizeViewDir(float3 p) { return normalize(_WorldSpaceCameraPos - p); }
+float4 ComputeScreenPos(float4 positionCS) { return float4((positionCS.xy + positionCS.w) * 0.5, positionCS.zw); }
 float2 GetNormalizedScreenSpaceUV(float4 positionCS) { return positionCS.xy * _ScreenSize.zw; }
 
 float2 ComputeNormalizedDeviceCoordinates(float3 position, float4x4 clipSpaceTransform)

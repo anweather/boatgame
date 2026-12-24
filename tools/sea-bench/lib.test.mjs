@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { camera, passProgram, uniformBlock } from '../sky-bench/lib.mjs';
-import { eyeGlobals, faces, Far, foamShares, halves, lightToward, meanColour, Near, ProbeLevels, ProbeSide, shadowOver, shadowRect, ShadowTexels, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
+import { eyeGlobals, faces, Far, foamShares, halves, lightToward, meanColour, Near, ProbeLevels, ProbeSide, shadowOver, shadowRect, shadeKeptBy, ShadowTexels, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 import { looks, options } from './bench.mjs';
 
 const scripts = new URL('../../unity/Assets/Boat/Scripts/', import.meta.url);
@@ -153,4 +153,18 @@ test('the spray is moved, stretched and faded by the numbers the game gives its 
   assert.match(cs, /mistMain\.gravityModifier = 0\.03f/);
   assert.match(laid, /"mist", true, true, 0\.03f, 0\.25f, 1\.2f, 0\.5f, 1\.6f\)/);
   assert.match(cs, /GradientAlphaKey\(1f, 0\.12f\), new GradientAlphaKey\(0\.6f, 0\.5f\)/);
+});
+
+test('every look asked for takes the shade kept away, as -all-looks does, and one look by name does not', () => {
+  assert.equal(shadeKeptBy('all'), 0);
+  assert.equal(shadeKeptBy('cloud-fluff,all'), 0);
+  assert.equal(shadeKeptBy('cloud-fluff'), 1);
+  assert.equal(shadeKeptBy(''), 1);
+  assert.equal(options(['--looks', 'all']).shadeKept, 0);
+  assert.equal(options(['--looks', 'all', '--shade-kept', '0.5']).shadeKept, 0.5);
+});
+
+test('the films and the steadiness of a dusk give the sky light the shade kept of their plan', () => {
+  const moments = readFileSync(new URL('./moments.mjs', import.meta.url), 'utf8');
+  assert.match(moments, /skyLight\(.*, side, plan\.shadeKept\)/);
 });

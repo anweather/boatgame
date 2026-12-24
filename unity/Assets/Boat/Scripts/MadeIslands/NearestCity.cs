@@ -5,7 +5,7 @@ public sealed class NearestCity : INearestCity
 {
     public bool Nth(int worldSeed, Vector2 home, int nth, out Vector2 city)
     {
-        var sites = WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed)), eveningDoor: IslandWorld.Current.Options.eveningDoor);
+        var sites = WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed)));
         var all = new System.Collections.Generic.List<Vector2>();
         foreach (var key in sites.cityKeys) all.Add(sites.CentreOf(key));
         all.Sort((a, b) => World.Distance(a, home).CompareTo(World.Distance(b, home)));
@@ -15,7 +15,7 @@ public sealed class NearestCity : INearestCity
 
     public bool Find(int worldSeed, Vector2 home, out Vector2 city)
     {
-        var sites = WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed)), eveningDoor: IslandWorld.Current.Options.eveningDoor);
+        var sites = WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed)));
         city = home;
         float best = float.MaxValue;
         foreach (var key in sites.cityKeys)

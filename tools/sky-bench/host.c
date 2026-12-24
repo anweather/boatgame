@@ -72,6 +72,7 @@ typedef struct
     VkDescriptorSet set;
     VkDescriptorSetLayout setLayout;
     int pipeline, depth, mesh, mix;
+    uint32_t masks[MOST_OUTPUTS];
     int compute, mipsOf;
     uint32_t groups[3];
     uint32_t first, count, cull, instances, wipeCount;
@@ -84,6 +85,7 @@ typedef struct
     char vert[128], frag[128];
     uint32_t outputCount, width, height, pushSize, cull;
     int meshed, deep, compute, laid, mix;
+    uint32_t masks[MOST_OUTPUTS];
     VkFormat formats[MOST_OUTPUTS];
     VkDescriptorSetLayout setLayout;
     VkPipelineLayout layout;
@@ -377,7 +379,7 @@ static int PipelineFor(Pass *p)
     {
         Pipeline *q = &pipelines[i];
         if (!strcmp(q->vert, p->vert) && !strcmp(q->frag, p->frag) && q->outputCount == p->outputCount && q->width == first->width && q->height == first->height
-            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->laid == LaidAs(p->mesh) && q->compute == p->compute && q->mix == p->mix && !strcmp(q->layoutKey, key))
+            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->laid == LaidAs(p->mesh) && q->compute == p->compute && q->mix == p->mix && !memcmp(q->masks, p->masks, sizeof q->masks) && !strcmp(q->layoutKey, key))
             return (int)i;
     }
     if (pipelineCount == MOST_PIPELINES) Refuse("too many pipelines", p->frag);
@@ -395,6 +397,7 @@ static int PipelineFor(Pass *p)
     q->laid = LaidAs(p->mesh);
     q->compute = p->compute;
     q->mix = p->mix;
+    memcpy(q->masks, p->masks, sizeof q->masks);
     VkShaderStageFlags stagesRead = p->compute ? VK_SHADER_STAGE_COMPUTE_BIT : VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_VERTEX_BIT;
 
     VkDescriptorSetLayoutBinding bindings[MOST_BINDS + 1];
@@ -426,7 +429,7 @@ static int PipelineFor(Pass *p)
         attachments[i] = (VkAttachmentDescription){ 0, q->formats[i], VK_SAMPLE_COUNT_1_BIT, VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_STORE_OP_STORE,
                                                     VK_ATTACHMENT_LOAD_OP_DONT_CARE, VK_ATTACHMENT_STORE_OP_DONT_CARE, VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_GENERAL };
         refs[i] = (VkAttachmentReference){ i, VK_IMAGE_LAYOUT_GENERAL };
-        blends[i] = (VkPipelineColorBlendAttachmentState){ .colorWriteMask = 0xF };
+        blends[i] = (VkPipelineColorBlendAttachmentState){ .colorWriteMask = p->masks[i] };
         if (q->mix)
             blends[i] = (VkPipelineColorBlendAttachmentState){ VK_TRUE, VK_BLEND_FACTOR_SRC_ALPHA, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_OP_ADD,
                                                                VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_ONE, VK_BLEND_OP_ADD, 0xF };
@@ -611,6 +614,12 @@ static void ReadManifest(void)
             if (!p) Refuse("a line for a pass before any pass", line);
             p->mix = 1;
         }
+        else if (!strcmp(kind, "mask"))
+        {
+            uint32_t target, channels;
+            if (!p || sscanf(line, "%*s %u %u", &target, &channels) != 2 || target >= MOST_OUTPUTS) Refuse("bad line", line);
+            p->masks[target] = channels;
+        }
         else if (!strcmp(kind, "into") || !strcmp(kind, "draw") || !strcmp(kind, "image") || !strcmp(kind, "sampler"))
         {
             if (!p) Refuse("a line for a pass before any pass", line);
@@ -644,6 +653,7 @@ static void ReadManifest(void)
             p = &passes[passCount++];
             memset(p, 0, sizeof *p);
             p->depth = p->mesh = p->mipsOf = -1;
+            for (uint32_t i = 0; i < MOST_OUTPUTS; i++) p->masks[i] = 0xF;
             char outs[256];
             if (sscanf(line, "%*s %127s %127s %u %127s %127s %255s", p->vert, p->frag, &p->uboBinding, p->ubo, p->push, outs) != 6) Refuse("bad line", line);
             char *rest;

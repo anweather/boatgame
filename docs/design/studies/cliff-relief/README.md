@@ -1,5 +1,9 @@
 # A cliff with relief: the core's function and how it reads (C171, its core half)
 
+**Taken out of the code** (#1045, 2026-12-23): nothing ever used `CliffRelief`; the game's cliffs with relief are the
+broken cliffs (#1660). `CliffRelief`, its tests and its tool are in git's history before that date; the study stays as
+the record of how the picture was read.
+
 The user gave two pictures on 2026-12-10 "for inspiration ... on cliff and shadows". They are on the PC, not in the
 repository (`unity/Builds/pictures/inspiration/cliff-pair.jpg`). This study is the core half of C171: one plain
 function, `CliffRelief` (`unity/Assets/Boat/Scripts/IslandMaker/CliffRelief.cs`, how to use it in

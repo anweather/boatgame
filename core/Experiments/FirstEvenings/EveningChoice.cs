@@ -88,12 +88,19 @@ public sealed partial class EveningCrew
             got += economy.Sell(purse, at, g, purse.Has(g));
             if (purse.Has(g) == 0) continue;
             if (at == Home) purse.MoveGood(chest, g, purse.Has(g));
-            else if (Room < Ashore.Kg(boat) * CrewPace.Default.kitShareOfHold) purse.MoveGood(economy.At(at).chest, g, purse.Has(g));
+            else if (Room < Hold * CrewPace.Default.kitShareOfHold) purse.MoveGood(economy.At(at).chest, g, purse.Has(g));
         }
         if (got > 0) Say($"Sold goods we were paid in for {Coins_(got)}.".Replace("we were", players == 1 ? "you were" : "you were"));
     }
 
-    int KitNeed(string good) => boat == AskBoat.Raft ? Shipyard.GoodsFor(Build.Canoe).Where(g => g.good == good).Sum(g => g.count) : boat == AskBoat.Canoe ? Shipyard.GoodsFor(Build.Ship).Where(g => g.good == good).Sum(g => g.count) : 0;
+    int KitNeed(string good)
+    {
+        int count = rules.shipOnly ? 0 : BoatKit(good);
+        ShipKit(good, ref count);
+        return count;
+    }
+
+    int BoatKit(string good) => boat == AskBoat.Raft ? Shipyard.GoodsFor(Build.Canoe).Where(g => g.good == good).Sum(g => g.count) : boat == AskBoat.Canoe ? Shipyard.GoodsFor(Build.Ship).Where(g => g.good == good).Sum(g => g.count) : 0;
 
     void Buy(Settlement s)
     {
@@ -105,7 +112,7 @@ public sealed partial class EveningCrew
             harm.Remove(h);
             Say("The boat was mended.");
         }
-        if (boat == AskBoat.Raft && at == Home)
+        if (boat == AskBoat.Raft && at == Home && !rules.shipOnly)
         {
             int worth = kept.goods.Sum(g => g.Value * Goods.Value(g.Key));
             if (worth > 0 && purse.coins >= worth + Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins)
@@ -126,7 +133,8 @@ public sealed partial class EveningCrew
             }
         }
         if (at == world.city && boat == AskBoat.Canoe) ShipAt();
-        if (temper.works && at == Home && boat != AskBoat.Raft) Raise(s);
+        AtPort(s);
+        if (temper.works && at == Home && (rules.shipOnly || boat != AskBoat.Raft)) Raise(s);
     }
 
     void ShipAt()
@@ -172,6 +180,12 @@ public sealed partial class EveningCrew
         get
         {
             var home = economy.At(Home);
+            if (rules.shipOnly)
+            {
+                bool blocked = false;
+                ShipHeld(ref blocked);
+                return blocked;
+            }
             if (boat == AskBoat.Raft)
             {
                 if (Held < Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins) return false;
@@ -200,6 +214,7 @@ public sealed partial class EveningCrew
             }
             asks.Add(kept);
         }
+        Hung(asks);
         return asks;
     }
 
@@ -236,6 +251,9 @@ public sealed partial class EveningCrew
         }
         rates[at] = best;
         if (board.Count > 0) Say($"{Called(at)[..1].ToUpperInvariant()}{Called(at)[1..]}'s board: {string.Join("; ", board.Select(a => Short(a) + (noted[a.id].why == Why.Can ? "" : $" ({Saying(noted[a.id].why)})")))}.");
+        bool none = false;
+        TakesNone(ref none);
+        if (none) takeable.Clear();
         foreach (var (a, r, score) in takeable.OrderByDescending(t => t.score).ThenBy(t => t.ask.id, StringComparer.Ordinal))
         {
             if (Active().Count >= temper.mostAsks) break;
@@ -396,7 +414,7 @@ public sealed partial class EveningCrew
             }
         }
         To(a.PaysAt);
-        if (kg > Ashore.Kg(boat)) Not(Why.TooHeavy);
+        if (kg > Hold) Not(Why.TooHeavy);
         if (now + r.seconds > a.DueBy(now)) Not(Why.TooLate);
         return r;
     }
@@ -532,12 +550,13 @@ public sealed partial class EveningCrew
                 kind += Math.Max(0, purse.Has(g) - had[k]) * Goods.Value(g);
             }
             e.paid.Add((played, a.archetype, coins + kind));
+            WorkedOn(a);
             if (done.Add(a.archetype)) New("ask", a.archetype);
             Say($"Paid for {Short(a)}: {Coins_(coins)}{(kind > 0 ? $" and goods worth {Coins_(kind)}" : "")}. {(players == 1 ? "You hold" : "The purse holds")} {Coins_(Held)}.");
         }
     }
 
-    bool WantsKit => kept.goods.Count == 0 && boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count);
+    bool WantsKit => !rules.shipOnly && kept.goods.Count == 0 && boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count);
 
     void GatherKit()
     {
@@ -573,7 +592,7 @@ public sealed partial class EveningCrew
 
     int KitPlace()
     {
-        bool saved = boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins;
+        bool saved = !rules.shipOnly && boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins;
         if (!WantsKit) return kit.goods.Count > 0 && saved && at != Home ? Home : -1;
         int nearest = world.isles.Where(i => i.people == null && sea.sighted.Contains(i.key) && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count && i.Goods.Contains(g.good)) && !double.IsInfinity(WaySeconds(at, i.key)))
             .OrderBy(i => WaySeconds(at, i.key)).Select(i => i.key).DefaultIfEmpty(-1).First();
@@ -582,7 +601,7 @@ public sealed partial class EveningCrew
 
     void Onward()
     {
-        if (at == Home && temper.banks && purse.coins > temper.floatCoins) purse.MoveCoins(chest, purse.coins - temper.floatCoins);
+        if (at == Home && temper.banks && !carriesAll && purse.coins > temper.floatCoins) purse.MoveCoins(chest, purse.coins - temper.floatCoins);
         foreach (var a in Active().OrderBy(a => a.until).ThenBy(a => takenAt[a.id]))
         {
             if (double.IsInfinity(a.until) && ForTheCanoe()) return;
@@ -603,6 +622,9 @@ public sealed partial class EveningCrew
             return;
         }
         if (ForTheCanoe()) return;
+        bool gone = false;
+        ToTheShip(ref gone);
+        if (gone) return;
         Wander();
     }
 

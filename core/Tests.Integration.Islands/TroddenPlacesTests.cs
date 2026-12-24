@@ -19,7 +19,7 @@ public class TroddenPlacesTests
 
     static TroddenSite Site(string key) => PlaceList.Find(key) is var p && p.trodden != null ? p.trodden() : TroddenPlaces.Of(p.Plan, Vector2.up, 5);
 
-    static readonly string[] LandingUnknown = { "cliff-farmstead", "cliff-village", "grid-village" }, TwoFires = { "cone-hamlet" };
+    static readonly string[] LandingUnknown = { "cliff-village" }, TwoFires = { "cone-hamlet" };
 
     [Test]
     public void EveryPlaceSaysWhatIsDoneThere([ValueSource(nameof(Keys))] string key)

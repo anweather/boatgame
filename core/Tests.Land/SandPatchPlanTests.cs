@@ -21,6 +21,18 @@ public class SandPatchPlanTests
     }
 
     [Test]
+    public void TheSandsOwnMeshIsDrawnOnlyOnALiveSquareWithNoFadeAndNoShadow()
+    {
+        foreach (bool patch in new[] { false, true })
+            foreach (bool fading in new[] { false, true })
+                foreach (bool casting in new[] { false, true })
+                {
+                    Assert.IsTrue(SandPatchPlan.EverDrawn(patch, false, fading, casting), "the ground itself is drawn in every mix");
+                    Assert.That(SandPatchPlan.EverDrawn(patch, true, fading, casting), Is.EqualTo(patch && !fading && !casting));
+                }
+    }
+
+    [Test]
     public void TheLastingSquaresUnderTheLiveOneCoverItAll()
     {
         var into = new List<Vector2Int>();

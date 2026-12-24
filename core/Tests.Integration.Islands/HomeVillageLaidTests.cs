@@ -29,10 +29,10 @@ public class HomeVillageLaidTests
         {
             IslandPlan.VillageWorks = null;
             IslandPlan.VillageGroundOf = null;
-            var plain = IslandPlan.MakeHome(seed);
+            var plain = IslandPlan.MakeKeptHome(seed);
             var wanted = Lines(HomeVillage.Lay(HomeVillageLaid.Site(plain)));
             HomeVillageLaid.Fill();
-            var island = IslandPlan.MakeHome(seed);
+            var island = IslandPlan.MakeKeptHome(seed);
             Assert.That(island.Finished, Is.True);
             Assert.That(Lines(HomeVillageLaid.PlanOf(island)), Is.EqualTo(wanted));
         }
@@ -57,7 +57,7 @@ public class HomeVillageLaidTests
         try
         {
             HomeVillageLaid.Fill();
-            var island = IslandPlan.MakeHome(1);
+            var island = IslandPlan.MakeKeptHome(1);
             island.Finished = false;
             Assert.That(island.VillageGround, Is.Null);
             island.Finished = true;
@@ -84,7 +84,7 @@ public class HomeVillageLaidTests
         try
         {
             IslandPlan.VillageWorks = null;
-            var plain = IslandPlan.MakeHome(1);
+            var plain = IslandPlan.MakeKeptHome(1);
             var own = new Dictionary<Vector2, float>();
             for (float x = -150f; x <= 150f; x += 7f)
                 for (float y = -150f; y <= 150f; y += 7f)
@@ -93,7 +93,7 @@ public class HomeVillageLaidTests
                     if (new Vector2(x, y).magnitude > HomeVillageLaid.Reach + 1f) own[at] = plain.Height(at);
                 }
             HomeVillageLaid.Fill();
-            var island = IslandPlan.MakeHome(1);
+            var island = IslandPlan.MakeKeptHome(1);
             var plan = HomeVillageLaid.PlanOf(island);
             Assert.That(plan.pads, Is.Not.Empty);
             foreach (var p in plan.pads)
@@ -125,7 +125,7 @@ public class HomeVillageLaidTests
     [Test]
     public void TheVillageKnowsTheWholeShoreACastawayMayWashUpOn()
     {
-        var island = IslandPlan.MakeHome(1);
+        var island = IslandPlan.MakeKeptHome(1);
         var site = HomeVillageLaid.Site(island);
         Assert.That(site.washUp.Count, Is.GreaterThan(20));
         foreach (var at in site.washUp)

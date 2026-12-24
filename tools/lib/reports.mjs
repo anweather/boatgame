@@ -811,6 +811,22 @@ export function shelf(logs) {
   return [`shelf: ${steps.join('; ')}`, `shelf: the host took mould ${hostTook} (the joiner saw ${joinerSaw} in its hand), the joiner took ${joinerTook} (the host saw ${hostSaw}); on the shelf the host saw ${counts(host)}, the joiner ${counts(joiner)}, at the end ${ends}: ${good ? 'as meant' : 'NOT as meant, FAIL'}`];
 }
 
+export function coconuts(logs) {
+  const rows = (text, who) => linesOf(text).map((l) => /NET NUTS clock=(\d+) (host|joiner) left=(\d+) drawn=(\d+) nut=(?:none|(\d+):(\w+):(-?\d+)@(-?[\d.]+),(-?[\d.]+),(-?[\d.]+))/.exec(l)).filter((m) => m && m[2] === who).map((m) => ({ clock: Number(m[1]), left: Number(m[3]), drawn: Number(m[4]), id: m[5] ?? null, state: m[6] ?? 'none', by: Number(m[7] ?? -1), at: [m[8], m[9], m[10]].map(Number) }));
+  const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');
+  if (!host.length || !joiner.length) return ['coconuts: FAIL, no NET NUTS lines from both'];
+  const steps = [...linesOf(logs.host), ...linesOf(logs.client)].filter((l) => /NET NUTS the /.test(l)).map((l) => /NET NUTS the (.*)$/.exec(l)[1]);
+  const story = (rs) => {
+    const lay = rs.filter((r) => r.left === 1 && r.drawn > 0).at(-1), held = rs.find((r) => r.state === 'Held'), last = rs.at(-1);
+    return { lay, held, last, gone: !!lay && !!held && held.left === 0 && last.left === 0 && last.drawn < lay.drawn };
+  };
+  const h = story(host), j = story(joiner);
+  const apart = h.last.id && j.last.id ? Math.hypot(...h.last.at.map((x, k) => x - j.last.at[k])) : NaN;
+  const good = h.gone && j.gone && h.held.id === j.held.id && h.held.by === 1 && h.last.state === 'Free' && j.last.state === 'Free' && apart < 0.3;
+  const say = (s) => `${s.lay ? 'it lay under its palm' : 'it was never seen lying'}, ${s.held ? `then nut ${s.held.id} was in player ${s.held.by}'s hand` : 'never in a hand'}, ${s.gone ? 'gone from the ground' : 'NOT gone from the ground'}, at the end ${s.last.state}`;
+  return [`coconuts: ${steps.join('; ')}`, `coconuts: on the host's machine ${say(h)}`, `coconuts: on the joiner's machine ${say(j)}`, `coconuts: at the end the two have it ${f(apart, 2)} m apart: ${good ? 'as meant' : 'NOT as meant, FAIL'}`];
+}
+
 export function castles(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CASTLES clock=(\d+) \w+ has (\d+) heaps: (.*); the mould (\w+) (\S+)$/.exec(l)).filter(Boolean).map((m) => [m[1], { heaps: m[3] === '-' ? [] : m[3].split(';').map((t) => { const [id, height, kind, x, z] = t.split(','); return { id, height: parseFloat(height), castle: kind === 'castle', x: parseFloat(x), z: parseFloat(z) }; }), mould: m[4], mouldAt: m[5].split(',').map(Number) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);

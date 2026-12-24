@@ -73,6 +73,15 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
+(`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
+drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five
+cities' instruments), in a place by `Echoes`; the clips are `SongRecipes.All`, asked for by name through
+`AskedRecipes.Played`. The storm's own sounds and how loud each is by its hour are `StormHeard` (`At(StormShape, since)`),
+not wired to anything yet. `node tools/sound/sound.mjs song` makes the pieces to listen to, the score and the storm's
+table; `core/Tests.Sound/SongTests`, `StormHeardTests`. What each is, costs and lacks:
+`../../../../../docs/research/sound/song-and-storm/README.md`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

@@ -256,6 +256,8 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     seeping through it are dimmed to `LowSunBody` (0.35), the light
     straight from the sun not: bodies greyer, the edges toward the sun
     bright. Noon draws as before.
+  - By night a see-through thing takes the haze's light, not the sky's light the ground is given (`SkyLightBy` in `Air.hlsl`, asked at the corners, #1689): the smoke, a peak's cap and
+    its rain (the night handed by `ForestBeacon` in `_FarCap.w`, `_FarRain.z`), the waterfall's mist; `Spray.shader` has its own. The ice's mist and spray are lit as the wall behind them.
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.
@@ -729,7 +731,7 @@ glows. The glow round a rising or setting sun in the air is calmer than before.
 
 **The clear sky deepened upward (#1519, on by default since 2026-12-22, the user's choice; `-sky-flat` turns it off, `-sky-deep <s>` sets its strength).** Measured against the reference video, our clear sky had its hue (about 215) but was brighter everywhere and flat from mid sky up (0.62 to 0.70 in sRGB, palest straight up) where the reference deepens and saturates upward. The air's sums are not the cause: at noon the top is about half as bright as the line, as it should be; drawn straight (linear, then sRGB) a fall of 2 to 1 shows only as 0.95 to 0.70. `SkyDeep` gives the sky the contrast an eye or a camera set for the bright line gives it: a colour darker than the mean horizon is taken down by its share of the horizon's brightness to the power `Darkening` and its channels spread apart by `Richening` as it falls, so the band on the line stays and the top goes a deeper, richer blue (fair noon, high in the frame, 0.63 to 0.42 brightness, 0.48 to 0.62 saturation). Since it is done in `Atmosphere()` the reflection probe, and with it the scene's light from the sky, moves with it, and `Sky.Air` deepens the clouds' light from the sky the same way, so the sea and the land darken only by as much as the sky's own light (the sea at noon 0.52 to 0.46). It fades out with the sun below the line. Sheet: `unity/Builds/pictures/1519/round1.jpg`.
 
-**Every new look at once (#1518):** `-all-looks` turns on every look below and the sea's three (`-sea-blue`, `-foam-torn`, `-sea-glow`), `-afterglow`, `-moon-silver`, `-fog-drifts`, `-evening-light` and `-shade-kept 0`,
+**Every new look at once (#1518):** `-all-looks` turns on every look below and the sea's four (`-sea-blue`, `-foam-torn`, `-sea-glow`, `-under-clear`), `-afterglow`, `-moon-silver`, `-fog-drifts`, `-evening-light` and `-shade-kept 0`,
 each at the strength it was judged at; a look's own switch and number still win (`-all-looks -sea-glow 0`). Where two of them meet and what was done there: `../Assets/Boat/Scripts/Sky/CLAUDE.md`, "Where two looks meet".
 The sheets: `docs/research/looks/all-looks/` (`sheet.jpg` fourteen views and `most-seen.jpg` eighteen common ones, before and after the common skies were opened; `an-evening.jpg` ten skies as an evening gives them, all off over all on; `views.txt`); drawn again with no Unity by `--looks all` of `tools/sky-bench` and `tools/sea-bench`.
 

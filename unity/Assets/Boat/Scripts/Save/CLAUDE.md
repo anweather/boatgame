@@ -57,7 +57,7 @@ puts the world back from it.
   held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. The menu saves it from
   `CrewChart.SaveText` and loads it by `CrewChart.Load` (H11).
 - **The home shape it was made on (C160, version 25):** `homeGrown`, whether the home island was the grown one
-  (`IslandOptions.homeGrown`); an older save's is false, today's island (`HomeShapeKept` says whether the save noted it).
+  (true in every save made now); an older save's is false, the smaller island (`HomeShapeKept` says whether the save noted it).
   `Lifted(onto)` moves every place the save holds of a body in the world (not the places on a boat's own deck: a mate
   or a loose thing aboard, `LooseSaved.Aboard`) through `onto` and counts those moved; a loose thing moved is marked
   moved, so it is dropped, not held still. The menu hands it `HomeLift.Onto` (`../LandPlan/HomeLift.cs`) when the save
@@ -89,8 +89,8 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
-- **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own, through `World/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
-- **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes, last night, pieces paid for and the yard), written
+- **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `World/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
+- **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes and last night), written
   whether or not she is laid; an older save's is a new ship. `ShipStory` reads its own text, so a new field there needs no new version here.
 - **The hands learnt (version 37):** `handsLearnt`, `HandsLearnt.Bits` (1 the left, 2 the right); `HandsKnown` gives an older save both once a third log is laid, and none before.
 - **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without

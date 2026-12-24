@@ -14,7 +14,7 @@ public class GrownHomeTests
     {
         lock (made)
         {
-            if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeHome(seed), IslandPlan.MakeGrownHome(seed));
+            if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeKeptHome(seed), IslandPlan.MakeHome(seed));
             return pair;
         }
     }
@@ -68,17 +68,11 @@ public class GrownHomeTests
     }
 
     [Test]
-    public void TodaysHomeIsStillWhatTheWorldMakesByDefault()
+    public void TheWorldsHomeIsTheGrownOneRoundItsKeptGround()
     {
-        var world = new IslandWorld();
-        var home = world.Home(Seed);
-        Assert.IsNull(home.Grown);
-        Assert.AreEqual(World.HomeCentre, home.centre);
-        Assert.AreEqual(0f, home.GridStep);
-        var grownWorld = new IslandWorld(new IslandOptions().WithHomeGrown(true));
-        Assert.IsNotNull(grownWorld.Home(Seed).Grown);
-        Assert.IsTrue(new IslandOptions().WithHomeGrown(true).WithRocksHidden(true).homeGrown, "the switch survives the other options");
-        var plain = IslandPlan.MakeHome(Seed);
+        Assert.IsNotNull(new IslandWorld().Home(Seed).Grown);
+        Assert.IsNotNull(new IslandWorld(new IslandOptions().WithRocksHidden(true)).Home(Seed).Grown);
+        var plain = IslandPlan.MakeKeptHome(Seed);
         var grown = Pair(Seed).grown;
         Assert.AreEqual(plain.village, grown.village);
         Assert.AreEqual(plain.DockHead, grown.DockHead);
@@ -442,7 +436,7 @@ public class GrownHomeTests
     [Test]
     public void TheSameSeedMakesTheSameIslandAndEverySeedTheSameRidge()
     {
-        var a = IslandPlan.MakeGrownHome(Seed);
+        var a = IslandPlan.MakeHome(Seed);
         var b = Pair(Seed).grown;
         Assert.AreEqual(a.centre, b.centre);
         Assert.AreEqual(a.half, b.half);

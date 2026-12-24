@@ -40,13 +40,13 @@ public static class SameWorld
         new("cap-town", "the town in the caps"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
-        new("home-today", "the old, small home island"),
         new("aboard", "a start aboard the raft"),
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
         new("no-rocks", "no rocks"),
         new("no-flax", "no flax"),
         new("no-shrine", "no old shrine"),
+        new("wind-shadow", "still air behind the high islands"),
         new("storm-line", "storms in a line"),
         new("storm-line-only", "only storms in a line"),
         new("sea-drift", "a sea that drifts"),
@@ -66,8 +66,8 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "sound-2", "sound-3", "sunset-blue", "town-nights",
-        "trodden-ground", "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
+        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "sunset-blue", "town-nights",
+        "trodden-ground", "under-clear", "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
@@ -77,7 +77,7 @@ public static class SameWorld
         "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
     };
 
-    public static readonly string[] Shorthand = { "all-new", "not", "home-grown" };
+    public static readonly string[] Shorthand = { "all-new", "not" };
 
     public static readonly string[] ToolOwners = { "measure", "net" };
 

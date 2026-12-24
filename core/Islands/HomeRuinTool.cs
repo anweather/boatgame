@@ -1,4 +1,4 @@
-// The starting village before and after the ruining storm (S06): `home-ruin <folder> [seed]` draws before-after.png, the village from above at one scale (thatch gold; a building torn shows its frame and floor, bare its posts, down its wreckage; the dock's boards, the canoes and the racks where the sea left them, the palms felled, the sea's reach a pale line, the wind's way an arrow), and prints each building's state and what bore on it, and where the people sat it out.
+// The starting village before and after the ruining storm (S06): `home-ruin <folder> [seed]` draws before-after.png, the village from above at one scale, before it, in its eye and the morning after (thatch gold; a building torn shows its frame and floor, bare its posts, down its wreckage; the dock's boards, the canoes and the racks where the sea left them, the palms felled, the sea's reach a pale line, the wind's way an arrow), and prints each building's state and what bore on it, and where the people sat it out.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,24 +17,25 @@ public static class HomeRuinTool
     {
         var home = island = IslandPlan.Home(seed);
         palms = PalmGroves.Place(island, seed).Select(p => (home.centre + p.Foot, p.height)).ToList();
-        return HomeVillageRuin.Of(HomeVillage.Lay(HomeVillageTool.Site(seed)), new HomeRuinStorm { way = -island.villageWay, over = RuiningStorm.Over, wind = RuiningStorm.WindSpeed }, palms);
+        return HomeVillageRuin.Of(HomeVillage.Lay(HomeVillageTool.Site(seed)), new HomeRuinStorm { way = -island.villageWay, wind = RuiningStorm.WindSpeed }, palms);
     }
 
     public static int Run(string[] args)
     {
         string folder = args.Length > 1 ? args[1] : "home-ruin";
         int seed = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 1;
-        IslandWorld.Current.GrowHome(true);
         Directory.CreateDirectory(folder);
         var ruin = Ruin(seed, out _, out var palms);
         Say(ruin, seed);
         int wide = (int)((ToU - FromU) * Scale), high = (int)((ToV - FromV) * Scale);
-        var pic = new Picture(wide * 2 + 16, high + Head);
+        var pic = new Picture(wide * 3 + 32, high + Head);
         ThingsInteriorTool.Text(pic, 10, 14, $"the village before the great storm (seed {seed})", 3, Color.white);
-        ThingsInteriorTool.Text(pic, wide + 26, 14, $"the morning after: {ruin.Roofed} of {ruin.buildings.Count} with a roof", 3, Color.white);
+        ThingsInteriorTool.Text(pic, wide + 26, 14, $"in its eye: {ruin.buildings.Count(b => b.first == HomeLeft.Whole)} of {ruin.buildings.Count} with a roof", 3, Color.white);
+        ThingsInteriorTool.Text(pic, wide * 2 + 42, 14, $"the morning after: {ruin.Roofed} of {ruin.buildings.Count} with a roof", 3, Color.white);
         ThingsInteriorTool.Text(pic, wide + 26, 42, "gold: thatch, brown: a floor or frame open to the sky, pale line: where the sea came to", 2, Color.white);
-        Draw(new HomeVillageTool.Sheet(pic, ruin.plan.site, FromU, FromV, ToU, ToV, Scale, 0, Head), ruin, palms, false);
-        Draw(new HomeVillageTool.Sheet(pic, ruin.plan.site, FromU, FromV, ToU, ToV, Scale, wide + 16, Head), ruin, palms, true);
+        Draw(new HomeVillageTool.Sheet(pic, ruin.plan.site, FromU, FromV, ToU, ToV, Scale, 0, Head), ruin, palms, -1f);
+        Draw(new HomeVillageTool.Sheet(pic, ruin.plan.site, FromU, FromV, ToU, ToV, Scale, wide + 16, Head), ruin, palms, ruin.storm.shape.Middle);
+        Draw(new HomeVillageTool.Sheet(pic, ruin.plan.site, FromU, FromV, ToU, ToV, Scale, wide * 2 + 32, Head), ruin, palms, ruin.storm.Over);
         string path = Path.Combine(folder, "before-after.png");
         pic.Save(path);
         Console.WriteLine("wrote " + path);
@@ -45,22 +46,26 @@ public static class HomeRuinTool
     {
         var c = CultureInfo.InvariantCulture;
         Console.WriteLine($"seed {seed}: {r.Text}, {r.Roofed} of {r.buildings.Count} with a roof; {r.strewn.Count(s => s.board)} boards of the dock and {r.strewn.Count(s => !s.board)} canoes, racks and nets strewn; {r.palms.Count} palms down");
-        Console.WriteLine("| building | made | age | wind it felt | its strain (1 loses its thatch) | the sea over its ground | left | goes, min after it is overhead |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|");
+        Console.WriteLine("| building | made | age | wind it felt | its strain (1 loses its thatch) | the sea over its ground | in the eye | goes, min | the wind back, its strain then | in the morning | goes further, min |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        string When(float t) => float.IsInfinity(t) ? "" : (t / 60f).ToString("0.0", c);
         foreach (var b in r.buildings)
-            Console.WriteLine(string.Format(c, "| {0} | {1}, {2} | {3:0.00} | {4:0} m/s | {5:0.00} | {6} | {7} | {8} |", b.hut.name, b.hut.walls.ToString().ToLowerInvariant(), b.hut.raise.ToString().ToLowerInvariant(), b.hut.age, b.felt * r.storm.wind, b.Strain, b.wet > 0f ? b.wet.ToString("0.0 m", c) : "dry", b.left.ToString().ToLowerInvariant(), b.left == HomeLeft.Whole ? "" : (b.goesAt / 60f).ToString("0.0", c)));
+            Console.WriteLine(string.Format(c, "| {0} | {1}, {2} | {3:0.00} | {4:0} m/s | {5:0.00} | {6} | {7} | {8} | {9:0} m/s, {10:0.00} | {11} | {12} |", b.hut.name, b.hut.walls.ToString().ToLowerInvariant(), b.hut.raise.ToString().ToLowerInvariant(), b.hut.age, b.felt * r.storm.wind, b.Strain, b.wet > 0f ? b.wet.ToString("0.0 m", c) : "dry", b.first.ToString().ToLowerInvariant() + (b.racked ? ", leaning" : ""), When(b.goesAt), b.feltBack * r.storm.wind, b.strainBack, b.left.ToString().ToLowerInvariant(), When(b.worseAt)));
+        if (r.late != null) Console.WriteLine(string.Format(c, "late: one old, in {0}; {1:0} m from the far lee, {2:0.00} m/s by themselves, {3:0} s to get out; fetched with an arm under theirs in {4:0} s of the eye's {5:0}, at their own pace {6:0}, by themselves {7:0}", r.late.home.hut.name, HomeVillage.Length(r.late.back), r.late.pace, r.late.getsOut, r.late.Helped - r.late.eyeFrom, r.late.eyeTo - r.late.eyeFrom, r.late.AtTheirOwnPace - r.late.eyeFrom, r.late.Alone - r.late.eyeFrom));
+        Console.WriteLine(string.Format(c, "in the eye the others go {0:0} m, to a place {1:0.00} in the lee of the wind back", (r.across - r.refuge).magnitude, r.acrossLee));
         Console.WriteLine(string.Format(c, "the refuge {0:0} m from the fire, {1:0} m up, {2:0.00} in the hill's lee", (r.refuge - r.plan.site.middle).magnitude, r.plan.Ground(r.refuge), r.refugeLee));
         Console.WriteLine("| from | who | leaves, min before | in the lee, min before | comes down, min after it is overhead | on the beach |");
         Console.WriteLine("|---|---|---|---|---|---|");
         foreach (var g in r.people.GroupBy(p => p.hut))
         {
-            var p = g.First();
+            var p = g.FirstOrDefault(x => !x.late) ?? g.First();
             Console.WriteLine(string.Format(c, "| {0} | {1} | {2:0.0} | {3:0.0} | {4:0.0} | {5:0.0} |", r.plan.huts[g.Key].name, string.Join(", ", g.GroupBy(x => x.age).Select(a => $"{a.Count()} {a.Key.ToString().ToLowerInvariant()}")), -p.leaves / 60f, -p.arrives / 60f, p.comesDown / 60f, p.back / 60f));
         }
     }
 
-    static void Draw(HomeVillageTool.Sheet s, HomeVillageRuin r, List<(Vector2 foot, float height)> palms, bool after)
+    static void Draw(HomeVillageTool.Sheet s, HomeVillageRuin r, List<(Vector2 foot, float height)> palms, float since)
     {
+        bool after = since > 0f, second = since > r.storm.shape.EyeTo;
         var plan = r.plan;
         HomeVillageTool.Ground(s, plan, true);
         if (after) SeaLine(s, plan);
@@ -69,7 +74,7 @@ public static class HomeRuinTool
             if (p.kind is HomePieceKind.Fire or HomePieceKind.Seat or HomePieceKind.Bench) s.Box(p.at, p.Across, p.half, new Color(0.35f, 0.33f, 0.32f));
         if (!after)
             foreach (var shore in plan.shore) Shore(s, shore.at, shore.Along, shore.lng, shore.kind == HomeShoreKind.Canoe);
-        foreach (var b in r.buildings) Building(s, b.hut, after ? b.left : HomeLeft.Whole, plan.site.seed);
+        foreach (var b in r.buildings) Building(s, b.hut, b.At(since), plan.site.seed);
         if (!after)
         {
             foreach (var p in palms.Where(p => Near(plan, p.foot))) Palm(s, p.foot, p.foot);
@@ -81,11 +86,13 @@ public static class HomeRuinTool
             if (t.board) s.Box(t.at, along, new Vector2(Mathf.Min(t.lng, 3f) * 0.5f, 0.14f), Board);
             else Shore(s, t.at, along, t.lng, t.name.Contains("canoe"));
         }
-        foreach (var p in r.palms) Palm(s, p.foot, p.foot + HomeVillageSite.Compass(p.turn) * p.height);
-        foreach (var p in r.people) s.Dot(p.beach, 0.28f, new Color(0.95f, 0.25f, 0.2f));
-        var tail = plan.site.At(ToU - 10f, ToV - 5f);
-        s.Line(tail, tail + r.storm.way * 9f, 0.5f, Color.white);
-        for (int k = -1; k <= 1; k += 2) s.Line(tail + r.storm.way * 9f, tail + r.storm.way * 6.5f + new Vector2(r.storm.way.y, -r.storm.way.x) * (k * 1.6f), 0.5f, Color.white);
+        foreach (var p in r.palms) Palm(s, p.foot, since >= p.goesAt ? p.foot + HomeVillageSite.Compass(p.turn) * p.height : p.foot);
+        if (r.late != null && !second) s.Dot(r.late.who.door, 0.45f, new Color(0.95f, 0.25f, 0.2f));
+        foreach (var p in r.people.Where(_ => second)) s.Dot(p.beach, 0.28f, new Color(0.95f, 0.25f, 0.2f));
+        var way = second ? -r.storm.way : r.storm.way;
+        var tail = plan.site.At(ToU - 10f, ToV - (second ? 14f : 5f));
+        s.Line(tail, tail + way * 9f, 0.5f, Color.white);
+        for (int k = -1; k <= 1; k += 2) s.Line(tail + way * 9f, tail + way * 6.5f + new Vector2(way.y, -way.x) * (k * 1.6f), 0.5f, Color.white);
     }
 
     static bool Near(HomeVillagePlan plan, Vector2 p) => (p - plan.site.middle).magnitude < HomeVillageRuin.PalmsWithin;

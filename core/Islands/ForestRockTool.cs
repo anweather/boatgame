@@ -10,7 +10,7 @@ public static class ForestRockTool
     public static int Run(string[] args)
     {
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
-        var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeHome(seed));
+        var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeKeptHome(seed));
         var timer = Stopwatch.StartNew();
         var cliffs = ForestCliffs.Of(plan);
         Console.WriteLine($"cliffs made in {timer.ElapsedMilliseconds} ms");

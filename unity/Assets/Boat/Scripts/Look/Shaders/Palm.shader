@@ -69,6 +69,7 @@ Shader "Boat/Palm"
             #pragma target 2.0
             #pragma vertex PalmForwardVertex
             #pragma fragment PalmForwardFragment
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
             #pragma shader_feature_local_fragment _ALPHATEST_ON

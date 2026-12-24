@@ -26,7 +26,6 @@ public sealed class NewVillageScene : ITestGround
 
     static NewHome Found(int seed)
     {
-        IslandWorld.Current.GrowHome(true);
         return NewVillageTool.HomeOf(seed);
     }
 

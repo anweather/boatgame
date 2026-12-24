@@ -29,7 +29,7 @@ public class HomesAliveTests
         return new HomesAlive(laid, Vector2.zero, rows, frames, Hour, ways);
     }
 
-    const int TheGiantsVillage = 6, TheLongWayHome = 8;
+    const int TheGiantsVillage = 6;
 
     static int Seen(HomesAlive a, float hour) => a.life.people.Count(p => a.life.Now(p, hour * Hour).seen);
 
@@ -39,7 +39,7 @@ public class HomesAliveTests
         var a = Alive(which);
         Assert.AreEqual(a.laid.People, a.life.people.Count);
         foreach (float hour in new[] { 7f, 10f, 14.5f, 18.7f }) Assert.GreaterOrEqual(Seen(a, hour), Mathf.CeilToInt(a.laid.People * 0.8f), $"at {hour}");
-        foreach (float hour in new[] { 1f, 4.9f, 22.5f, 23.9f }) Assert.AreEqual(which == TheLongWayHome && hour == 22.5f ? 1 : 0, Seen(a, hour), $"at {hour}");
+        foreach (float hour in new[] { 1f, 4.9f, 22.5f, 23.9f }) Assert.AreEqual(0, Seen(a, hour), $"at {hour}");
         int works = a.life.people.Count(p => a.life.Now(p, 10f * Hour) is { seen: true, walks: false } n && n.stay.post.steady > 0f);
         Assert.Greater(works, 0, "nobody is at work");
         if (a.laid.home.kind != HomesKind.Farmstead) Assert.Greater(a.life.people.Count(p => a.life.Now(p, 19f * Hour) is { seen: true, walks: false } n && n.stay.post.circle is HomesFolk.Fire or HomesFolk.Bench), 3, "nobody sits by the fire");

@@ -171,6 +171,7 @@ public class NatureTests
                         giants++;
                     }
                 }
-        Assert.AreEqual(20, giants, "every large sleeping giant is one");
+        int largeEnough = System.Enum.GetValues(typeof(SiteSize)).Cast<SiteSize>().Count(z => z >= SiteSize.Large);
+        Assert.AreEqual(20 * largeEnough, giants, "every sleeping giant large or larger is one");
     }
 }

@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 public class EconomyTests
 {
-    public const int CrewShareFloor = 9, OneSeedsShareFloor = 5, SeedsJudged = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 18555, SecondShipDay = 84;
+    public const int CrewShareFloor = 9, OneSeedsShareFloor = 5, SeedsJudged = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 18555, SecondShipDay = 89;
     const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Near = 5, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
     const int Yard = Downs, Players = 2, CanoeHands = 1, ShipHands = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30, PoorDivides = 10;
 
@@ -472,6 +472,44 @@ public class EconomyTests
         int atAWeek = Market.PriceAt(s, "tuna", 40 * 7);
         Assert.AreEqual(Goods.Value("tuna"), atAWeek);
         Assert.Greater(Market.PriceAt(s, "tuna", 40 * 7 / 2), Goods.Value("tuna") * 2.5);
+    }
+
+    [Test]
+    public void AHundredPearlsSoldFromCityToCityMintNoCoinAndTheLastIsCheaperThanTheFirst()
+    {
+        var e = World(Seed);
+        var crew = new Hoard(HoardKind.Strongbox);
+        crew.Add("pearl", 100);
+        long coins = e.Coins(crew);
+        var prices = new List<int>();
+        foreach (int place in new[] { Rik, Downs, Harbour })
+        {
+            var buyer = e.At(place);
+            int chest = buyer.chest.coins, had = buyer.Stock("pearl"), paid = 0, sold = 0, last = int.MaxValue;
+            while (crew.Has("pearl") > 0)
+            {
+                int asked = Market.Pays(buyer, "pearl"), got = e.Sell(crew, place, "pearl", 1);
+                Assert.AreEqual(coins, e.Coins(crew), $"the world's coins after pearl {prices.Count + 1}");
+                if (got == 0)
+                {
+                    Assert.Less(e.Spare(buyer), asked, "it buys until its chest has no more to spare");
+                    break;
+                }
+                Assert.AreEqual(asked, got);
+                Assert.LessOrEqual(got, last, "each pearl brings no more than the one before it");
+                last = got;
+                paid += got;
+                sold++;
+                prices.Add(got);
+            }
+            Assert.AreEqual(chest - paid, buyer.chest.coins);
+            Assert.AreEqual(had + sold, buyer.Stock("pearl"));
+            TestContext.Out?.WriteLine($"{sold} sold at {place}, {paid} coins out of a chest of {chest}");
+        }
+        Assert.AreEqual(100, prices.Count, "all sold");
+        Assert.AreEqual(prices.Sum(), crew.coins);
+        Assert.Less(prices[99], prices[0]);
+        TestContext.Out?.WriteLine($"the first {prices[0]}, the last {prices[99]}");
     }
 
     [Test]
