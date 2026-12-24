@@ -33,7 +33,7 @@ public sealed class TownInWorld : MonoBehaviour
         public TownKept town;
         public TownFolkMade[] folk;
         public Vector3 corner;
-        public TownIsle isle;
+        public IMadeGround isle;
         public MadePlace place;
         public TownLift.Shapes lift;
     }
@@ -48,7 +48,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     TownStart start;
     TownLand land;
-    TownIsle isle;
+    IMadeGround isle;
     TownLaid laid;
     IEnumerator<int> laying;
     OverTheEdge edge;
@@ -79,18 +79,23 @@ public sealed class TownInWorld : MonoBehaviour
             return;
         }
         called = key.Replace('-', ' ');
-        opening = LowWork.Run(() => Open(file, spot));
+        var seat = SeatOn(spot);
+        if (seat != null) spot = seat.Seats(spot);
+        opening = LowWork.Run(() => Open(file, spot, seat));
         overTheCloud = spot.OverTheCloud;
         middle = spot.centre;
-        mountain = PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
+        mountain = seat != null ? LowWork.Run(() => SpireFar.Clouds(seat)) : PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
         if (mountain != null || StartsHere) Sky.Waking = SkyWakes;
         if (StartsHere)
         {
             StartPlace.Eye = spot.centre;
             StartPlace.FairHeld = true;
         }
-        IslandWorld.Current.StandTown(spot, opening.Result.isle);
-        RockHanded.HandIn(PlaceRocks.Handed(spot, opening.Result.isle));
+        if (seat == null)
+        {
+            IslandWorld.Current.StandTown(spot, opening.Result.isle);
+            RockHanded.HandIn(PlaceRocks.Handed(spot, opening.Result.isle));
+        }
         if (StartsHere) TownLaid.CookAhead(opening.Result.town);
         MenuRows.Place(Rows, true, add =>
         {
@@ -98,11 +103,13 @@ public sealed class TownInWorld : MonoBehaviour
         });
     }
 
-    static Opened Open(string file, TownSpot spot)
+    static SpireIslesHanded.Isle SeatOn(TownSpot spot) => spot.key == PeakHanging.Key && SpireSwitch.On ? SpireIslesHanded.Current?.Nearest(IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed, SpireSize.Great, World.HomeCentre) : null;
+
+    static Opened Open(string file, TownSpot spot, SpireIslesHanded.Isle seat)
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };

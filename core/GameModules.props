@@ -290,6 +290,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
@@ -1172,6 +1173,12 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWorkshops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireBlade.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireIsle.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireLand.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpirePlaces.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSizes.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakLift.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakNets.cs"               Module="islandmaker" />
@@ -1289,6 +1296,8 @@
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NewHomeLaid.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Outlook.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/SpireCliffs.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/SpireIslesHanded.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PeakCliffs.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlaceRocks.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"               Module="islandmaker" />

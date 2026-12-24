@@ -9,7 +9,7 @@ public static class IslandFar
 
     public delegate ForestFar.Shape Remade(IslandSeen plan, ForestFar.Shape shape);
 
-    public static Remade Own;
+    public static Remade Own, Beside;
 
     public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
     {
@@ -19,7 +19,7 @@ public static class IslandFar
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
         shape.smoke = FarSights.Smoke(plan.Smoke, shape, plan.half, plan.seed);
         if (plan.BirdsWheel) shape.birds = FarSights.Birds(shape, plan.radius, plan.seed);
-        return Own?.Invoke(plan, shape) ?? shape;
+        return Own?.Invoke(plan, shape) ?? Beside?.Invoke(plan, shape) ?? shape;
     }
 
     public static List<ForestFar.Top> Crowns(List<IslandSeen.Palm> palms)

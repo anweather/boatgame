@@ -428,6 +428,28 @@ public sealed class IslandPlan
         return p;
     }
 
+    public static IslandPlan MakeSpireIsle(SpireStood stood, int worldSeed)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 73 + stood.seed,
+            centre = stood.centre,
+            radius = stood.reach,
+            hills = 1,
+            peak = stood.peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = stood.ground,
+        };
+        p.Finish();
+        p.half = stood.half;
+        p.GridStep = stood.step;
+        return p;
+    }
+
     public static bool CrowdsEveningDoor(IslandPlan p) => EveningDoorPlace.Crowded(p.centre, p.half);
 
     public static IslandPlan EveningDoor(int worldSeed) => IslandWorld.Current.EveningDoor(worldSeed);
