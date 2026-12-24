@@ -2,6 +2,7 @@
 // a low sun's rays, and the skybox's own march through the clouds, which only a camera with no cloud pass draws by. A part a variant leaves
 // out is a constant here, so the compiler drops every line that asks for it. CloudFeature.cs picks the variant before each draw.
 // The night's many stars (-many-stars, ManyStars.hlsl) come with the clouds of the pass alone, so the sky's probe, and the light it gives, keep the stars they had.
+// SKY_STARS_HELD (-dark-nights, DarkNights.cs) is that march with each star it draws wider than one sees it fainter by the same share, so its small picture gives no more light than the stars do, and what they lent a moonlit night laid evenly over it instead.
 #ifndef BOAT_SKY_PARTS
 #define BOAT_SKY_PARTS
 
@@ -19,6 +20,12 @@ static const float4 _FlashColor = 0.0;
 static const bool RaysInIt = true;
 #else
 static const bool RaysInIt = false;
+#endif
+
+#ifdef SKY_STARS_HELD
+static const bool StarsHeld = true;
+#else
+static const bool StarsHeld = false;
 #endif
 
 #if defined(SKY_KEPT) || defined(SKY_KEPT_RAYS) || defined(STARS_MANY)

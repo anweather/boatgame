@@ -39,6 +39,9 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
+- `--dark-nights 0` is the night as the game has it, `1` with `-dark-nights`: the small picture of the sky with its stars as the game draws them, the evening's light on the shade, and with 1 the share `DarkNights.Kept` keeps.
+  `--torch 0.35,-0.1,0.6` holds a village torch so far right, up and ahead of the eye: its light on the ground by the game's own `FireLight.hlsl`, and the eye's giving way to it (`Sky.FireDims`); its flame is not drawn.
+  `night-views.mjs <folder> [--only deck,beach] [--lights dark,half,full,noon] [--which 0,1,third]` draws `night-views.txt` and prints each picture's mean; `third` is the sheet of #1539's third column, the sky's light alone at 0.09. Three at a time, about 25 s a picture.
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
 - `--craft <views.json>#<name>` puts the crew's own raft or ship on this sea by the kit's shader (`../kit-bench/craft.mjs`), her eye, hour and weather from the view; the sea is kept out of the ship's hull. Her sails and people are the kit bench's stand-ins.

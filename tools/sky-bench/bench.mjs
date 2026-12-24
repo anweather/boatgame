@@ -65,6 +65,7 @@ const programs = [
   ['sky-stars', 'Sky.shader', 0, ['SKY_KEPT_STARS']],
   ['sky-rays-stars', 'Sky.shader', 0, ['SKY_KEPT_RAYS_STARS']],
   ['skymarch', 'Sky.shader', 0],
+  ['skymarch-held', 'Sky.shader', 0, ['SKY_STARS_HELD']],
   ['table', 'SkyTable.shader', 0],
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],

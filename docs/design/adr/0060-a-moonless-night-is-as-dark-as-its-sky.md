@@ -1,7 +1,8 @@
 # D60. A moonless night is as dark as its sky (2026-12-22)
 
 **Status:** Accepted (the user, 2026-12-22: "As dark as its sky", picked from the options shown; `docs/work/RULINGS.md`).
-Amends D15 ("Night is dark but readable"). Not built yet: W31, #1632.
+Amends D15 ("Night is dark but readable"). Built behind `-dark-nights`, off until the curator has seen its pictures: W31, #1632
+(`docs/research/looks/1632-dark-nights/README.md`).
 
 - **Decision:** with no moon up, the land, the sea and what floats on it are lit by no more light than the sky drawn over
   them gives. The beach is nearly black, on deck the sail and the rail are outlines against the stars, a storm sea is a

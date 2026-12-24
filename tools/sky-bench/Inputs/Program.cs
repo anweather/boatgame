@@ -241,7 +241,8 @@ public static class Program
         var figure = NightStars.Plan(seed);
         Global("_PoleStar", Star(figure.pole));
         for (int i = 0; i < 3; i++) Global($"_StarPointer{i}", i < figure.pointers.Length ? Star(figure.pointers[i]) : new float[4]);
-        Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, 0f);
+        Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, DarkNights.Moon(lit, moon.y));
+        Global("_BenchNightKept", DarkNights.Kept(night, lit, moon.y));
         ManyStarsLaid(seed, night, lit, moon.y, sun, EveningStar.Direction(seed, days, hour, latitude), EveningStar.Shown(seed, days, sun.y));
         var over = NightGlow * (1f + 2f * lit * Mathf.Clamp01(moon.y * 3f));
         Global("_NightGlow", over.r, over.g, over.b);

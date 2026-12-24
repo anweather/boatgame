@@ -128,6 +128,7 @@ Scripts/Sky/CloudNeeds.cs                    sky
 Scripts/Sky/CloudRim.cs                      sky
 Scripts/Sky/CloudSea.cs                      sky
 Scripts/Sky/CloudsLight.cs                   sky
+Scripts/Sky/DarkNights.cs                    sky
 Scripts/Sky/MoonSilver.cs                    sky
 Scripts/Sky/StormsAfar.cs                    sky
 Scripts/Sky/FogAloft.cs                      sky

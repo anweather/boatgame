@@ -892,6 +892,7 @@ Sky/CloudSea.cs
 Sky/CloudsLight.cs
 Sky/Fog.cs
 Sky/FogDrifts.cs
+Sky/DarkNights.cs
 Sky/ForestCap.cs
 Sky/LandAndSeaBreeze.cs
 Sky/LastVoyage.cs

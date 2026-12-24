@@ -93,7 +93,7 @@ public class CloudFeature : ScriptableRendererFeature
     static class Parts
     {
         static readonly GlobalKeyword Rays = GlobalKeyword.Create(SkyParts.Rays), Flash = GlobalKeyword.Create(SkyParts.Flash),
-            Kept = GlobalKeyword.Create(SkyParts.Kept), KeptRays = GlobalKeyword.Create(SkyParts.KeptRays), KeptStars = GlobalKeyword.Create(SkyParts.KeptStars), KeptRaysStars = GlobalKeyword.Create(SkyParts.KeptRaysStars);
+            Kept = GlobalKeyword.Create(SkyParts.Kept), KeptRays = GlobalKeyword.Create(SkyParts.KeptRays), KeptStars = GlobalKeyword.Create(SkyParts.KeptStars), KeptRaysStars = GlobalKeyword.Create(SkyParts.KeptRaysStars), StarsHeld = GlobalKeyword.Create(SkyParts.StarsHeld);
         static readonly Rect OnePixel = new(0f, 0f, 1f, 1f);
 
         public static void Draw(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own, bool rays, bool flash, bool everyMix)
@@ -118,11 +118,12 @@ public class CloudFeature : ScriptableRendererFeature
 
         public static void Skybox(IBaseCommandBuffer cmd, bool fromPass, bool rays)
         {
-            string drawn = SkyParts.Skybox(fromPass, rays, ManyStars.Switched);
+            string drawn = SkyParts.Skybox(fromPass, rays, ManyStars.Switched, DarkNights.Switched);
             cmd.SetKeyword(Kept, drawn == SkyParts.Kept);
             cmd.SetKeyword(KeptRays, drawn == SkyParts.KeptRays);
             cmd.SetKeyword(KeptStars, drawn == SkyParts.KeptStars);
             cmd.SetKeyword(KeptRaysStars, drawn == SkyParts.KeptRaysStars);
+            cmd.SetKeyword(StarsHeld, drawn == SkyParts.StarsHeld);
         }
     }
 

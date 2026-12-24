@@ -21,12 +21,3 @@ alt-60m-0000-away flat @pc noisy the same moonless night sea from 60 m looking a
 hz-0000-storm block @mac noisy the night storm sea from 1.7 m: develop's own build read 0.17, 0.24 and 0.24 against 0.2, the batch's 0.23 to 0.25, pictures a quarter of a grey level apart (2026-12-20, the curator's ruling), noise straddling the limit
 hz-2000-storm block @mac noisy the same view's twin: 0.15 to 0.22 in takes of one build (2026-12-20, the curator's ruling), noise straddling the limit
 near-palm-sunset flat noisy the sunset sea seen past the palms a touch darker under the deeper sky made the default (#1519): 8.17 against 8.0 on the PC, the pictures the same by eye; accepted, the curator's ruling 2026-12-22
-hz-0000-storm haze a moonless midnight under a storm: the foam lit by the night's ambient, about ten times the drawn sky, stands brighter than the black storm on the line (14.6 on the Mac; the foam's day lift taken off at night, #1537; how bright a night should be is #1539)
-hz-0530-grey black noisy a grey dawn since T65 builds a view's foam over a minute as play has it: the troughs between the foam a little blacker than the limit (0.0024 to 0.0027 on the Mac, #1537; #1539)
-hz-1600-storm haze noisy an afternoon storm since T65 builds the view's foam as play has it: a degree's band under the line between the haze and the foam (1.00 on the Mac, #1537; #1539)
-alt-60m-0000-sun flat a moonless midnight from 60 m: with the foam's day lift taken off at night (#1537) the whitecaps are dim on a black sea and too little of it reads as texture (15.9 on the Mac); how bright a night should be is #1539
-alt-60m-0000-away flat a moonless midnight from 60 m, away from where the sun would be: the whitecaps dim on a black sea since #1537 (152 on the Mac); #1539
-alt-250m-0000-sun flat a moonless midnight from 250 m: the whitecaps dim on a black sea since #1537 (20.8 on the Mac); #1539
-alt-250m-0000-away flat a moonless midnight from 250 m, away from where the sun would be: the whitecaps dim on a black sea since #1537 (81.9 on the Mac); #1539
-alt-500m-0000-sun flat a moonless midnight from 500 m: the whitecaps dim on a black sea since #1537 (13.3 on the Mac); #1539
-alt-500m-0000-away flat a moonless midnight from 500 m, away from where the sun would be: the whitecaps dim on a black sea since #1537 (9.7 to 104.8 on the Mac); #1539

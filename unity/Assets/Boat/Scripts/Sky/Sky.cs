@@ -157,7 +157,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (ManyStars.Switched) ManyStarsShown.Set(seed, Night, MoonLit, MoonDirection.y, windHere.magnitude, GameClock.Now, EveningStar.Direction(seed, days, hourHere, latitudeHere), EveningStar.Shown(seed, days, sunDir.y));
         var seen = Here.Seen;
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast), Mathf.Max(seen.rainSheet, seen.stratus));
-        SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
+        SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, DarkNights.Moon(MoonLit, MoonDirection.y)));
         SetV(NightGlowId, (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         SetV(TrueSunId, sunDir);
         SetV(MoonDirId, new Vector4(MoonDirection.x, MoonDirection.y, MoonDirection.z, r));
@@ -590,7 +590,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
         LeafLightShown.Set(sunUp);
-        ambient?.Dimmed(FireDim * shadeRaised, EveningLight.ShadeTint(sunUp));
+        ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y), EveningLight.ShadeTint(sunUp));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
@@ -653,6 +653,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.DisableKeyword(SkyParts.KeptRays);
         Shader.DisableKeyword(SkyParts.KeptStars);
         Shader.DisableKeyword(SkyParts.KeptRaysStars);
+        if (DarkNights.Switched) Shader.EnableKeyword(SkyParts.StarsHeld);
     }
 
     [System.NonSerialized] string looksDrawn;
