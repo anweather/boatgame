@@ -11,7 +11,7 @@ public sealed class NoWayIntoTheRockTests
 {
     const float Off = 26f, DeepestHollow = 20f;
 
-    static IEnumerable<string> Isles() => new[] { "1:home", "1:536674352", "1:537067520", "1:536674352" + Layered, "5:537067520" + Layered, "8:536674308" + Layered };
+    static IEnumerable<string> Isles() => new[] { "1:home", "1:536674352", "1:537067520", "1:536674352" + Layered, "5:537067520" + Layered, "8:536674308" + Layered, "4:537722960" + Layered };
 
     const string Layered = " in layers";
 
@@ -45,7 +45,7 @@ public sealed class NoWayIntoTheRockTests
                     {
                         var p = scar.middle + side * a + Vector3.up * u - scar.outward * into;
                         var here = of.At(p, seen, out var place);
-                        if (here == RockSide.Air && floor && (place.piece != null || place.layered) && place.bite == 0 && place.drum.high == 0 && scar.Bite(Mathf.FloorToInt(p.x * 256f), Mathf.FloorToInt(p.y * 256f), Mathf.FloorToInt(p.z * 256f), out _) > 0) pits.Add($"{p}");
+                        if (here == RockSide.Air && floor && (place.piece != null || place.layered) && place.bite == 0 && place.drum.high == 0 && scar.Bite(Mathf.FloorToInt(p.x * 256f + 0.5f), Mathf.FloorToInt(p.y * 256f + 0.5f), Mathf.FloorToInt(p.z * 256f + 0.5f), out _) > 0) pits.Add($"{p}");
                         floor |= here != RockSide.Air && place.block > 0;
                     }
                     asked++;

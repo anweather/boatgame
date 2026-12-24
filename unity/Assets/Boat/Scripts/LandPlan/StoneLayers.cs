@@ -13,7 +13,7 @@ public sealed class LayerPage
     public LayerBreak breaks;
     public float wide, standing, relief, stubs;
     public float upright, ledge, climbs, nose, noseWide, gully, gullyWide, worn, notch;
-    public float softOneIn = 1f, proud, cleft, cleftDeep, geo, geoDeep, runsOn, brow;
+    public float softOneIn = 1f, proud, cleft, cleftDeep, geo, geoDeep, runsOn, brow, round, roundFrom;
     public bool turfToTheRim, smoothScars;
     public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
     public Vector3 colour, softColour;
@@ -49,17 +49,40 @@ public sealed class LayerPage
         breaks = LayerBreak.Buttresses, wide = 6.4f, standing = 1f, relief = 3f, stubs = 0f, proud = 0.75f,
         cleft = 1.2f, cleftDeep = 3.6f, geo = 3.6f, geoDeep = 8.5f,
         upright = 0.6f, ledge = 0.3f, climbs = 0.05f, nose = 3f, noseWide = 23f, gully = 0f, gullyWide = 0.13f, worn = 0f, notch = 1f,
-        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.5f,
+        lineEvery = 0f, lineWide = 1f, lineDark = 0f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.5f,
         colour = new Vector3(0.36f, 0.215f, 0.125f), softColour = new Vector3(0.2f, 0.115f, 0.07f), own = 0.85f,
     };
 
-    public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges };
+    public static readonly LayerPage JointedGranite = new()
+    {
+        name = "jointed granite", rock = "granite", like = "Lundy, Land's End",
+        thick = 8f, uneven = 0.95f, dip = 0.09f, dipEast = 0.7f, dipNorth = -0.7f, swell = 3f,
+        softLeast = 0f, softMost = 0f, softBack = 0f, turfToTheRim = true,
+        breaks = LayerBreak.Buttresses, wide = 5.4f, standing = 1f, relief = 4.2f, stubs = 0f, proud = 0.5f,
+        cleft = 1.3f, cleftDeep = 4f, geo = 4.4f, geoDeep = 9f, brow = 8f, round = 1.5f, roundFrom = 1.5f,
+        upright = 0.3f, ledge = 0.8f, climbs = 0.12f, nose = 4.5f, noseWide = 31f, gully = 0f, gullyWide = 0.13f, worn = 0f, notch = 0.8f,
+        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.05f, runs = 0.6f, threads = 0f, birds = 0f, plants = 0.8f,
+        colour = new Vector3(0.29f, 0.26f, 0.22f), softColour = new Vector3(0.23f, 0.15f, 0.09f), own = 0.8f,
+    };
+
+    public static readonly LayerPage OrganPipes = new()
+    {
+        name = "organ pipes", rock = "dolerite", like = "Cape Raoul, Tasmania",
+        thick = 90f, uneven = 0.5f, dip = 0.02f, dipEast = 0.6f, dipNorth = 0.8f, swell = 1.5f,
+        softLeast = 0f, softMost = 0f, softBack = 0f, turfToTheRim = true,
+        breaks = LayerBreak.Columns, wide = 2.5f, standing = 1f, relief = 2.6f, stubs = 0f,
+        upright = 0.35f, ledge = 0f, climbs = 0f, nose = 5f, noseWide = 24f, gully = 6f, gullyWide = 0.2f, worn = 0f, notch = 0.5f,
+        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0f, runs = 0.7f, threads = 0f, birds = 0.2f, plants = 0.5f,
+        colour = new Vector3(0.2f, 0.165f, 0.13f), softColour = new Vector3(0.24f, 0.13f, 0.065f), own = 0.8f,
+    };
+
+    public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes };
 
     public static LayerPage Of(string name) => System.Array.Find(All, p => p.name == name);
 
     public const float WholeSize = 70f, LeastSize = 0.45f, MostSize = 1.2f;
 
-    public float SizeFor(float tall) => breaks == LayerBreak.Columns ? Mathf.Clamp(tall / WholeSize, LeastSize, MostSize) : 1f;
+    public float SizeFor(float tall) => breaks == LayerBreak.Columns ? Mathf.Clamp(tall / WholeSize, softMost > 0f ? LeastSize : 1f, softMost > 0f ? MostSize : 1f) : 1f;
 }
 
 public readonly struct LayerHere
@@ -275,6 +298,18 @@ public sealed class StoneLayers
 
     public bool ThroughAll => page.breaks == LayerBreak.Buttresses;
 
+    float Rounded(in LayerHere here, in LayerJoint joint, float x, float z)
+    {
+        float wide = page.wide, deep = page.wide * BlockLong, u = (East * x + North * z) / wide, v = (East * z - North * x) / deep;
+        float Off(float at, int line, int which, float apart) => Mathf.Min((at - Line(line, 0, which)) * apart - CleftHalf(line, which, false), (Line(line + 1, 0, which) - at) * apart - CleftHalf(line + 1, which, false));
+        float R(float off)
+        {
+            float near = Mathf.Clamp01(1f - off / page.roundFrom);
+            return near * near;
+        }
+        return page.round * Mathf.Min(1f, R(Off(u, joint.i, 0, wide)) + R(Off(v, joint.j, 1, deep)) + R(Mathf.Min(here.up, here.thick - here.up)));
+    }
+
     public float Brow(float x, float z, float under)
     {
         if (page.brow <= 0f) return 0f;
@@ -311,6 +346,7 @@ public sealed class StoneLayers
         float under = here.soft <= 0f ? 0f : Mathf.Clamp01(1f - (here.up - 0.5f * here.soft) / (0.65f * here.soft + 0.01f)), foot = 0.35f + 0.65f * Mathf.Clamp01(0.7f + Noise(x / 9f + 3f * here.layer, z / 9f, LedgeSalt + 16));
         foot += (1f - foot) * p.runsOn;
         back += p.softBack * size * foot * under * under * (3f - 2f * under);
+        if (p.round > 0f && joint.made == LayerJoint.Stone) back += Rounded(here, joint, x, z);
         if (here.up > here.stone) back += 0.5f + 0.85f * Mathf.Clamp01((here.up - here.stone) / 1.2f) * Noise(x / 2.7f + 0.31f * y, z / 2.7f - 0.4f * y, MassSalt);
         if (p.worn > 0f)
         {

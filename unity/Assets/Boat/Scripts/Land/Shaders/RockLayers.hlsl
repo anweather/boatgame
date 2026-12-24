@@ -210,8 +210,8 @@ float LayerFar(float3 p)
 BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
-    bool heap = look.w > 0.75, columned = page.parted.x < 0.5, plates = page.parted.x > 1.5 && page.parted.x < 2.5, buttressed = page.parted.x > 2.5;
-    if (heap && buttressed)
+    bool heap = look.w > 0.75, columned = page.parted.x < 0.5, plates = page.parted.x > 1.5 && page.parted.x < 2.5, buttressed = page.parted.x > 2.5, bedded = buttressed && page.lined.y > 0.5, massive = buttressed && !bedded;
+    if (heap && bedded)
     {
         half3 kind = look.y < 0.45 ? half3(1.25, 0.94, 0.8) : look.y < 0.75 ? half3(1.15, 1.0, 0.78) : half3(1.07, 1.0, 0.89);
         stone.old = dot(stone.old, 0.333) * kind;
@@ -228,7 +228,7 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     half3 c = stone.old * (1.0 + page.lined.w * shade + 0.12 * broad + 0.1 * patch);
     float level = p.y - page.laid.z * p.x - page.laid.w * p.z;
     float2 bed = 0.0;
-    [branch] if (buttressed)
+    [branch] if (bedded)
     {
         bed = LayerBeds(level + 0.1 * patch, 1.9, 520);
         float2 thin = LayerBeds(level + 0.1 * patch, 0.42, 521);
@@ -240,13 +240,20 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
         c *= 1.0 - 0.6 * upright * smoothstep(0.05, 0.14, footprint) * step(0.01, here.soft) * smoothstep(here.soft + 0.5 * footprint, here.soft - 0.5 * footprint, here.up) * min(1.0, 1.3 * here.soft / footprint);
         c *= (1.0 - 0.55 * line0.x * upright) * (1.0 - 0.42 * line0.y * upright * saturate(0.6 + patch));
     }
+    else if (massive)
+    {
+        float sheet = min(here.up, max(beneath, 0.0));
+        c = dot(stone.old, 0.333) * lerp(half3(1.2, 0.98, 0.82), half3(1.0, 1.0, 0.95), saturate(0.5 + 0.9 * patch)) * (1.0 + 0.2 * broad + 0.14 * patch);
+        c *= 1.0 - 0.42 * upright * saturate(0.35 + 1.5 * broad + 0.8 * patch) * (1.0 - smoothstep(0.06, 0.06 + max(0.08, footprint), sheet)) * saturate(0.24 / max(footprint, 0.05));
+    }
     else c = lerp(c, dot(c, 0.333) * lerp(half3(1.12, 1.0, 0.84), half3(0.95, 1.0, 1.07), plates ? 0.35 : warm), 0.35);
     c *= 1.0 + 0.16 * LayerFar(p);
     LayerJoint cut = (LayerJoint)0;
     float shown = 0.0;
-    [branch] if (footprint < 0.55 * page.parted.y)
+    float fades = page.parted.y > 2.0 ? saturate(4.0 - 4.0 * footprint) : 1.0;
+    [branch] if (footprint < min(0.55 * page.parted.y, 1.0))
     {
-        shown = saturate(1.35 - footprint / (0.42 * page.parted.y));
+        shown = saturate(1.35 - footprint / (0.42 * page.parted.y)) * fades;
         [branch] if (columned || plates)
         {
             cut = LayerColumn(page.parted.y, p.xz);
@@ -257,7 +264,7 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
             float cleft;
             cut = LayerButtress(page, p.xz, n, cleft);
             shown = saturate(1.2 - footprint / 0.05);
-            c *= 1.0 - 0.6 * upright * saturate(0.5 + cleft / max(footprint, 0.1)) * step(-0.6, cleft) * smoothstep(0.02, 0.2, footprint);
+            c *= 1.0 - 0.6 * fades * upright * saturate(0.5 + cleft / max(footprint, 0.1)) * step(-0.6, cleft) * smoothstep(0.02, 0.2, footprint);
         }
         else
         {
@@ -275,7 +282,7 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     c = lerp(c, stone.rust * (1.0 + 0.3 * patch + 0.3 * grain), 0.92 * soiled * (columned ? saturate(0.75 + 0.9 * patch + 0.6 * broad) : 0.7));
 
     float seeps = smoothstep(-0.25, 0.45, broad + 0.5 * patch), wetted = saturate(0.35 + 1.1 * runs) * upright * lerp(0.35, 1.0, seeps * (plates ? 0.45 : exp(-max(beneath, 0.0) / (0.5 * page.laid.x))));
-    c = lerp(c, stone.dark, page.watered.x * (buttressed ? 1.25 : 0.85) * wetted * (1.0 - fresh));
+    c = lerp(c, stone.dark, page.watered.x * (bedded ? 1.25 : 0.85) * wetted * (1.0 - fresh));
     [branch] if (page.lined.x > 0.0 && footprint < 0.7 * page.lined.x)
     {
         float at = (level + 0.16 * patch) / page.lined.x;
@@ -294,14 +301,14 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
 
     float dry = saturate(1.1 * lies * (0.6 + 0.45 * n.y)), damp = saturate(1.0 - lies + 0.3 * seeps);
     float lichen = smoothstep(0.1, 0.6, 0.75 * RockNoise(p / 3.7 + 11.0) + 0.6 * grain) * dry * (1.0 - fresh) * smoothstep(7.0, 16.0, above) * page.watered.x;
-    c = lerp(c, dot(stone.old, 0.333) * half3(2.1, 2.0, 1.45), 0.3 * lichen * RockSeen(1.5, footprint));
+    c = lerp(c, dot(stone.old, 0.333) * (massive ? half3(1.9, 1.75, 1.0) : half3(2.1, 2.0, 1.45)), (massive ? 0.6 : 0.3) * lichen * RockSeen(1.5, footprint));
     float banked = columned ? max(topped, smoothstep(here.soft + 4.0, here.soft, here.up)) : 0.35;
     float rim = look.y * (1.0 - fresh) * smoothstep(-0.5, 0.2, wander + 0.4 * runs);
     c = lerp(c, stone.rust * half3(0.62, 0.6, 0.55), 0.75 * rim * upright);
     float grass = smoothstep(lerp(0.74, 0.42, banked), lerp(0.92, 0.66, banked), n.y + 0.14 * patch + 0.1 * grain + 0.1 * seeps) * smoothstep(4.5, 9.0, above + 2.0 * patch) * (1.0 - 0.95 * fresh);
     half3 turf = lerp(stone.turfPale, stone.turfDeep, saturate(0.25 + 0.6 * seeps + 0.4 * patch)) * (1.0 + 0.5 * grain);
     float limed = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 + page.watered.w - 1.0) * smoothstep(9.0, 16.0, above) * smoothstep(190.0, 120.0, above) * (1.0 - fresh);
-    limed *= max(smoothstep(-0.1, 0.45, -runs + 0.2 * patch) * upright * exp(-max((buttressed ? bed.y : beneath) - 0.3, 0.0) / (0.28 * page.laid.x)), 0.8 * smoothstep(0.55, 0.8, n.y) * saturate(0.5 + patch));
+    limed *= max(smoothstep(-0.1, 0.45, -runs + 0.2 * patch) * upright * exp(-max((bedded ? bed.y : beneath) - 0.3, 0.0) / (0.28 * page.laid.x)), 0.8 * smoothstep(0.55, 0.8, n.y) * saturate(0.5 + patch));
     c = lerp(c, half3(0.62, 0.6, 0.53), 0.75 * limed);
     c = lerp(c, turf, grass * (1.0 - 0.7 * limed));
     float bare = 1.0 - grass;
@@ -313,7 +320,7 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     RockMiddle middle = (RockMiddle)0;
     [branch] if (!columned || standing < 0.5)
     {
-        float strong = plates ? 0.5 : buttressed ? 0.6 : 0.85;
+        float strong = plates ? 0.5 : massive ? 0.4 : buttressed ? 0.6 : 0.85;
         middle = RockMiddleAt(p, n, float2(0.35 * broad, 0.5 * patch), footprint);
         c *= 1.0 + strong * bare * (0.16 * (middle.own - 0.5) + 0.14 * middle.lip + 0.12 * middle.chip);
         c *= (1.0 - 0.5 * strong * bare * middle.shade) * (1.0 - 0.6 * strong * bare * middle.joint);

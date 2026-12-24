@@ -30,7 +30,7 @@ public sealed class StoneLayersTests
         foreach (var (x, z) in Places())
         {
             var was = layers.At(x, -10f, z);
-            for (float y = -9.9f; y < 120f; y += 0.1f)
+            for (float y = -9.9f; y < Mathf.Max(120f, 6f * layers.thick); y += 0.1f)
             {
                 var here = layers.At(x, y, z);
                 Assert.That(here.layer, Is.InRange(was.layer, was.layer + 1));
@@ -122,6 +122,8 @@ public sealed class StoneLayersTests
 
     [TestCase(Downs, CliffKey.Near)]
     [TestCase(Birds, CliffKey.Near)]
+    [TestCase(Pines, CliffKey.Near)]
+    [TestCase(Pipes, CliffKey.Near)]
     [TestCase(Downs, CliffKey.Feet)]
     [TestCase(Birds, CliffKey.Feet)]
     [TestCase(Downs, CliffKey.Coarsest)]
@@ -201,7 +203,7 @@ public sealed class StoneLayersTests
         Assert.That(CliffLayersSwitch.On(new[] { "game", CliffLayersSwitch.Asked }), Is.True);
     }
 
-    const string Cone = "8:536674308", Downs = "1:536674352", Birds = "5:537067520";
+    const string Cone = "8:536674308", Downs = "1:536674352", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960";
 
     static readonly Dictionary<string, (BrokenCliffsIsle isle, BrokenCliffs of)> made = new();
 
@@ -220,6 +222,8 @@ public sealed class StoneLayersTests
     [TestCase(Cone)]
     [TestCase(Downs)]
     [TestCase(Birds)]
+    [TestCase(Pines)]
+    [TestCase(Pipes)]
     public void NothingHangsAndKeptGroundIsWhereItWas(string which)
     {
         var (isle, of) = Isle(which);
@@ -244,6 +248,8 @@ public sealed class StoneLayersTests
     [TestCase(Cone)]
     [TestCase(Downs)]
     [TestCase(Birds)]
+    [TestCase(Pines)]
+    [TestCase(Pipes)]
     public void TheSameToTheBitInAnyOrder(string which)
     {
         var (isle, of) = Isle(which);
@@ -266,6 +272,8 @@ public sealed class StoneLayersTests
     [TestCase(Cone)]
     [TestCase(Downs)]
     [TestCase(Birds)]
+    [TestCase(Pines)]
+    [TestCase(Pipes)]
     public void TheFaceIsNotBrokenThroughBetweenFineAndFar(string which)
     {
         var (isle, of) = Isle(which);

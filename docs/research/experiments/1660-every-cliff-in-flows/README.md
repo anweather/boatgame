@@ -163,7 +163,7 @@ What the first part of this page says of chalk's and sandstone's numbers, and it
 |---|---|---|---|
 | 0.4 cm (4 m) | 6,017 | 5,248, 5,262 | 5,070, 4,974 |
 | 10 cm (95 m) | 4,446 | 3,677, 3,691 | 3,500, 3,414 |
-| 1.1 m (1 km) | 1,275 | 1,214, 1,206 | 910, **1,150** |
+| 1.1 m (1 km) | 1,275 | 1,214, 902 | 910, **1,037** |
 | 4 m, low detail | 3,988 | 3,253, 3,269 | 3,082, 2,985 |
 
 | faces of rock from | 600 m | 200 m | 40 m | the foot |
@@ -199,3 +199,35 @@ small steps are for the builder with Unity.
 - Hardly any surf at the foot, which every stranger missed; nothing by the sandstone to tell its size, and all guessed it too high.
 - The bird mountain's hilltop is blank white in the bench.
 - On **basalt** the turf still ends in triangles, for its look was not to be touched: `turfToTheRim` on its page would mend it.
+
+# Two more rocks: granite and organ pipes
+
+**Left the old blocks, right now**: granite at [noon](12-granite-noon.jpg) and [evening](13-granite-evening.jpg) (world 9's pines 536674320, 33 m, the one a voyage passed), organ pipes at [noon](14-organ-pipes-noon.jpg) and
+[evening](15-organ-pipes-evening.jpg) (world 4's 537722960, 46 m where measured, higher behind).
+
+**Why these two:** of ten worlds' islands with no page (`e1660flows often 10`), 153 of 236 granite ones and 85 of 159 organ ones are over 40 m high; geode 59 of 155, fungus 33, ice 12, the rest five or fewer. Risen reef has 3 of 268 and salt none, so geode comes before both.
+
+| | jointed granite (Lundy, Land's End) | organ pipes (Cape Raoul) |
+|---|---|---|
+| parted | joints 5.4 m apart through everything, sheets 8 m thick, every edge worn round by 1.5 m; clefts, geos to 11 m deep | columns 2.5 m wide in one layer 90 m thick, so they run from foot to top; bays 6 m deep |
+| rock | grey and faintly pink, no bands, lichen, a broken dark line at a sheet's edge | warm grey, dark runs, a little of the birds' white |
+
+[Three sets of joints part Land's End's granite into blocks, and its cliffs are castellated](https://webapps.bgs.ac.uk/Memoirs/docs/B01677.html), as a search gave it, not read through; Cape Raoul is above. **Not found:** how far apart granite's joints are, how wide the Cape's columns are: those numbers are mine.
+
+| sums a dot | old blocks | granite | organ pipes |
+|---|---|---|---|
+| 0.4 cm (4 m) | 6,017 | 4,855 | 5,177 |
+| 10 cm (95 m) | 4,446 | 3,283 | 3,606 |
+| 1.1 m (1 km) | 1,275 | 921 | 1,030 |
+
+| faces of rock from | 600 m | 200 m | 40 m | the foot |
+|---|---|---|---|---|
+| granite, blocks and now | 6,255, 6,823 | 13,110, 14,365 | 57,138, 63,973 | 77,116, 85,719 |
+| organ pipes, blocks and now | 145,516, 111,167 | 264,944, 200,611 | 388,036, 287,543 | 471,634, 361,335 |
+
+**Granite costs 9 to 12% more faces** than its blocks, for the round edges; organ pipes a quarter fewer.
+
+**Strangers,** two new ones, told nothing, at 600, 200 and 60 m. Granite: both granite, Land's End; 20 to 30 m, by the trees (is 33). Pipes: both columnar basalt, Staffa, the Giant's Causeway or Iceland; 40 to 60 m (is 46). Did somebody build this: no, twelve times of twelve;
+nearest to yes, the granite's level courses at 60 m and the pipes' level ledge at 600 m.
+
+**Not right yet, worst first:** the pipes' upper slope from afar is a cloth with wavy lines drawn on it, for no column stands there beyond 130 m; granite's blocks lie in rows like loaves near by; a smooth fin at the granite's right end; a white patch on the pipes' skyline, not looked into. No moving eye was drawn for these two.

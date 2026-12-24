@@ -21,6 +21,8 @@ public static class CliffsKept
     {
         "downs" => LayerPage.ChalkWithFlints,
         "thorn" or "birdmount" or "rust" => LayerPage.SandstoneLedges,
+        "pines" => LayerPage.JointedGranite,
+        "organ" => LayerPage.OrganPipes,
         "jungle" or "cone" or "moor" or "bamboo" or "ashgarden" or "glowmoss" or "palms" => LayerPage.BasaltFlows,
         _ => null,
     };
