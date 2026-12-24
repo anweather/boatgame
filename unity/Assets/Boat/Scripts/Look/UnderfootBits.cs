@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class UnderfootBits
 {
     public const float Square = 2f, Reach = 14f, MovedBy = 3f, WayRoom = 0.1f, Lowest = 0.35f, Steepest = 0.75f;
-    public const int Each = 9;
+    public const int Each = 6;
     public const float Shaded = 0.05f, SprayWide = 0.34f;
 
     public enum Bit { None, Cone, Twig, Stone, Shell, Leaf, Spray }
@@ -86,10 +86,10 @@ public sealed class UnderfootBits
         switch (what)
         {
             case Bit.Cone:
-                Lump(s, foot, turn * Quaternion.Euler(80f, 0f, 0f), new Vector3(0.05f, 0.075f, 0.05f) * size, Toned(Color.Lerp(floor.pale, floor.earth, 0.35f), tone), 6, U);
+                Lump(s, foot, turn * Quaternion.Euler(80f, 0f, 0f), new Vector3(0.05f, 0.075f, 0.05f) * size, Toned(Color.Lerp(floor.pale, floor.earth, 0.35f), tone), 5, true, U);
                 break;
             case Bit.Stone:
-                Lump(s, foot, turn, new Vector3(0.1f, 0.045f, 0.08f) * (0.4f + 0.9f * U(8) * U(8)), Toned(stone, 0.85f * tone), 6, U);
+                Lump(s, foot, turn, new Vector3(0.1f, 0.045f, 0.08f) * (0.4f + 0.9f * U(8) * U(8)), Toned(stone, 0.85f * tone), 6, false, U);
                 break;
             case Bit.Twig:
                 Twig(s, foot, turn, (0.16f + 0.3f * U(8)) * size, 0.004f + 0.005f * U(9), Toned(Color.Lerp(floor.earth, floor.pale, 0.35f), tone), U);
@@ -135,7 +135,7 @@ public sealed class UnderfootBits
         s.tris.Add(Corner(s, c, n, colour));
     }
 
-    static void Lump(ForestShapes.Shape s, Vector3 foot, Quaternion turn, Vector3 half, Color colour, int sides, Func<int, float> u)
+    static void Lump(ForestShapes.Shape s, Vector3 foot, Quaternion turn, Vector3 half, Color colour, int sides, bool lying, Func<int, float> u)
     {
         var mid = foot + Vector3.up * (0.35f * Mathf.Min(half.y, half.x));
         Vector3 P(float x, float y, float z) => mid + turn * new Vector3(x * half.x, y * half.y, z * half.z);
@@ -148,7 +148,7 @@ public sealed class UnderfootBits
         for (int j = 0; j < sides; j++)
         {
             Face(s, Ring(j), Ring(j + 1), P(0.15f, 1f, 0.1f), mid, colour);
-            Face(s, Ring(j), Ring(j + 1), P(0f, -1f, 0f), mid, colour);
+            if (lying) Face(s, Ring(j), Ring(j + 1), P(0f, -1f, 0f), mid, colour);
         }
     }
 

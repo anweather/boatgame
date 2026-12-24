@@ -444,6 +444,9 @@ Shader "Boat/Land"
                 color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
                 float upright = min(n.y, abs(faceN.y));
+                #if defined(GROUND_UNDERFOOT)
+                upright = lerp(upright, saturate(input.normalWS.y / max(length(input.normalWS), 1e-3) + floorRavel * 0.2), floorSums.fade);
+                #endif
                 float steeper = _GrownLook.x * smoothstep(6.0, 12.0, p.y);
                 float green = GroundGreen(p.y, upright + steeper, rough, patchy);
                 #if defined(GROUND_UNDERFOOT)

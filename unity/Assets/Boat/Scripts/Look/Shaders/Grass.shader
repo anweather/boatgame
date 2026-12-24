@@ -86,7 +86,7 @@ Shader "Boat/Grass"
             float4 _FloorStrewn;
             CBUFFER_END
 
-            static const float WoodLets = 0.07, MeadowWide = 1.2;
+            static const float WoodLets = 0.07, MeadowWide = 1.2, SlopesHold = 0.85;
 
             struct Attributes
             {
@@ -126,6 +126,10 @@ Shader "Boat/Grass"
                 GroundLayer layer = GroundLayersAt(q, asToday, _GroundLayersRect, n.y, palmShade.g);
                 float clump = GrassClump(asToday);
                 float bank = smoothstep(2.0, 3.5, PathAt(q, _PathNearRect).from);
+                #if defined(GROUND_UNDERFOOT)
+                float mostSide = max(input.made.r, input.made.b);
+                layer.earth *= 1.0 - SlopesHold * saturate(input.made.a - 1.0) * smoothstep(0.02, 0.16, (input.made.g - mostSide) / max(input.made.g, 0.01));
+                #endif
                 float cover = (1.0 - bare * bank) * (1.0 - layer.earth * bank) * (1.0 - input.color.r) * input.color.a;
                 float far = distance(ground, _WorldSpaceCameraPos);
                 float fade = 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, far);
@@ -288,8 +292,7 @@ Shader "Boat/Grass"
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
                 #if defined(GROUND_UNDERFOOT)
-                clip(mat ? min(FloorGives(matShare, floorSums) - 0.5, verge.x - 0.15 + (floorSums.high - 0.5) * 0.5) : 1.0);
-                matShare = mat ? 1.0 : matShare;
+                clip(mat ? -1.0 : 1.0);
                 #endif
                 clip(mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside);
                 float3 p = input.positionWS;

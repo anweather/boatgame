@@ -109,6 +109,7 @@ public class LeafLightTests
     [TestCase("LEAF_LIT", "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader")]
     [TestCase("KIT_LEAF KIT_WET", "Materials/Shaders/Kit.shader")]
     [TestCase("GROUND_NEW GROUND_LEGEND", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Land/Shaders/Land.shader")]
+    [TestCase("GROUND_UNDERFOOT", "Land/Shaders/Land.shader", "Look/Shaders/Grass.shader", "City/Game/Shaders/TestGround.shader")]
     [TestCase("GREAT_SHADOW", "Land/Shaders/CliffRock.shader", "Life/Shaders/Reef.shader", "Look/Shaders/Bird.shader")]
     [TestCase("SEA_MET", "Sea/Shaders/Sea.shader")]
     public void WhatIsOffIsNotCompiledIn(string words, params string[] shaders)
