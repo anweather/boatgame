@@ -32,8 +32,8 @@ public static class PeakSeats
 
     public const float CutSteep = 2.4f, WalledSteep = 4.5f, Coarse = 10.5f, SunkBy = 1.4f, Rises = 14f, RisesFrom = 6f, Landing = 13f;
 
-    public static readonly Vector2 HarbourCorner = new(-408f, -1109f), Low = new(-390f, -730f), High = new(-260f, -340f);
-    public const float LowHigh = 663f, HighHigh = 1291f, HarbourSize = 160f, LandingSize = 96f;
+    public static readonly Vector2 HarbourCorner = new(-424f, -988f), Low = new(110f, -585f), High = new(180f, -160f);
+    public const float LowHigh = 750f, HighHigh = 1390f, HarbourSize = 160f, LandingSize = 96f;
 
     static Shelf Quay(float x0, float x1, float z0, float z1, float high) => new(HarbourCorner.x + x0, HarbourCorner.x + x1, HarbourCorner.y + z0, HarbourCorner.y + z1, high);
 

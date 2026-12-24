@@ -69,8 +69,8 @@ public sealed class PeakPitch
 
     public static readonly PeakPitch[] All =
     {
-        Straight("from the harbour", new Vector3(quay.x, Sea + 2f, quay.y), On(PeakSeats.Low, PeakSeats.LowHigh, quay - PeakSeats.Low, OutBy), -1f),
-        Straight("through the wood's cloud", On(PeakSeats.Low, PeakSeats.LowHigh, -toHigh, StandsBack), On(PeakSeats.High, PeakSeats.HighHigh, -toHigh, OutBy), -1f),
-        new("up to the town", On(PeakSeats.High, PeakSeats.HighHigh, -toTown, StandsBack), PeakHanging.BasketAt, Vector2.up, new Vector3(7f, 0f, 0f), PeakHanging.BarrelAt - PeakHanging.BasketAt),
+        Straight("from the harbour", new Vector3(quay.x, Sea + 2f, quay.y), On(PeakSeats.Low, PeakSeats.LowHigh, quay - PeakSeats.Low, OutBy), 1f),
+        Straight("through the wood's cloud", On(PeakSeats.Low, PeakSeats.LowHigh, -toHigh, StandsBack), On(PeakSeats.High, PeakSeats.HighHigh, -toHigh, OutBy), 1f),
+        new("up to the town", On(PeakSeats.High, PeakSeats.HighHigh, -toTown, StandsBack), PeakHanging.BasketAt, Vector2.up, new Vector3(5.5f, 0f, 1.5f), PeakHanging.BarrelAt - PeakHanging.BasketAt),
     };
 }

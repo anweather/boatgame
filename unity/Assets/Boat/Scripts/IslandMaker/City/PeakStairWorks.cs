@@ -12,8 +12,8 @@ public static class PeakStairWorks
     public static readonly (string what, Action<Sight> draw)[] Sights =
     {
         ("the cup on its cord", Cup), ("a gap, and the ship at the quay", Bench), ("the fallen tree", Fallen), ("the shelf for a load", Shelf), ("a bench where a basket goes by", Bench),
-        ("three stones, and one adds a fourth", Stones), ("the shelf for a load", Shelf), ("a bench over the harbour", Bench), ("where the sticks are left", Sticks), ("the cup on its cord", Cup),
-        ("the bell that is answered", Bell), ("the fallen tree under moss", Fallen), ("a bench where the drip begins", Bench), ("three stones, and one adds a fourth", Stones), ("the first net, taller than a mast", Net),
+        ("three stones, and one adds a fourth", Stones), ("the shelf for a load", Shelf), ("a bench over the harbour", Bench), ("three stones, and one adds a fourth", Stones), ("where the sticks are left", Sticks), ("the cup on its cord", Cup),
+        ("the bell that is answered", Bell), ("the fallen tree under moss", Fallen), ("a bench where the drip begins", Bench), ("three stones, and one adds a fourth", Stones), ("the first net, taller than a mast", Net), ("the last bench under the cloud", Bench),
     };
 
     public sealed class Sight

@@ -77,9 +77,9 @@ public static class PeakStops
             },
         },
         Landing(LowKey, PeakSeats.LowLanding, PeakSeats.LowHigh, "the lower keeper's house", 611,
-            ("the lower keeper", new(-7.4f, 0f, -3.2f), 150f, PlacePose.Work, 1.72f, Felt, false), ("Ulla", new(7.8f, 0f, 0.4f), 250f, PlacePose.Squat, 1.62f, Tawny, false), ("Old Beck", new(1f, 0f, 1.6f), 190f, PlacePose.Stand, 1.68f, Undyed, true)),
+            ("the lower keeper", new(-5.6f, 0f, -5f), 150f, PlacePose.Work, 1.72f, Felt, false), ("Ulla", new(7.8f, 0f, 0.4f), 250f, PlacePose.Squat, 1.62f, Tawny, false), ("Old Beck", new(1f, 0f, 1.6f), 190f, PlacePose.Stand, 1.68f, Undyed, true)),
         Landing(HighKey, PeakSeats.HighLanding, PeakSeats.HighHigh, "the upper keeper's house", 733,
-            ("the upper keeper", new(-9.6f, 0f, -1.4f), 120f, PlacePose.Work, 1.7f, Felt, false), ("Joss", new(7.6f, 0f, 0.2f), 240f, PlacePose.Squat, 1.74f, Dun, false), ("a girl with a lamp", new(1.2f, 0f, 1.8f), 200f, PlacePose.Wave, 1.4f, Deep, false)),
+            ("the upper keeper", new(-5.4f, 0f, -4.4f), 120f, PlacePose.Work, 1.7f, Felt, false), ("Joss", new(7.6f, 0f, 0.2f), 240f, PlacePose.Squat, 1.74f, Dun, false), ("a girl with a lamp", new(1.2f, 0f, 1.8f), 200f, PlacePose.Wave, 1.4f, Deep, false)),
     };
 
     static readonly (string who, PlacePose pose, float tall, Color cloth, bool old)[] Met =

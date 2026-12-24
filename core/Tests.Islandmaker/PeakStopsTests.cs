@@ -41,6 +41,15 @@ public class PeakStopsTests
     }
 
     [Test]
+    public void TheStairComesToALandingOnTheLevelAndNeverUnderIt()
+    {
+        foreach (var (middle, high) in new[] { (PeakSeats.Low, PeakSeats.LowHigh), (PeakSeats.High, PeakSeats.HighHigh) })
+            foreach (var leg in PeakStair.Legs)
+                foreach (var s in leg)
+                    if ((new Vector2(s.at.x, s.at.z) - middle).magnitude < PeakSeats.Landing) Assert.AreEqual(high, s.at.y, 0.3f, $"the stair is dug into the landing at {s.at}");
+    }
+
+    [Test]
     public void ThereIsSomethingToStopForEveryTwoMinutes()
     {
         Assert.AreEqual(PeakStair.StopsAt.Length, PeakStairWorks.Sights.Length);

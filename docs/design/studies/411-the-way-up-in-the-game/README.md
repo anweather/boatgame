@@ -10,7 +10,7 @@ One begins on a quay in the rain. Three baskets go up from there, one after anot
 
 ```sh
 node tools/make/build.mjs --mountain                 # as for the town: without it the cloud on the mountain is not in the build
-node tools/make/town.mjs way-up <folder>             # writes twelve files (about 20 s) and a folder with "The way up.cmd" to double-click
+node tools/make/town.mjs way-up <folder>             # writes twelve files (about 25 s) and a folder with "The way up.cmd" to double-click
 ```
 
 For two: the same folder on both machines, one hosts, the other joins (both need the switch; the game says so if one has not). The Debug page has rows that put one at the harbour, at each landing and at places on the stair.
@@ -19,7 +19,7 @@ For two: the same folder on both machines, one hosts, the other joins (both need
 
 | | Do | Look for |
 |---|---|---|
-| 1 | Stand on the quay | Rain, lamps, ten houses, eleven people. Is there a gap where the harbour's fine ground meets the mountain's coarse one? |
+| 1 | Stand on the quay | Rain, lamps, ten houses, eleven people. Is there a gap where the harbour's fine ground meets the mountain's coarse one? And on the stair: thin slits in the ground, as in two of the bench's pictures, which draws it in bands of finer and coarser and has no mountain behind; in the game the mountain lies behind, so I expect none |
 | 2 | Walk east to the basket, step in from the landward side, look at the lever on your right, close a hand | A bar shuts behind you. Water runs into the barrel far above, two or three seconds |
 | 3 | Open the hand | It runs up, 7 m a second. No shake in your view; you can walk about in it |
 | 4 | Close both hands half way | It stops and hangs. Open: it goes on |
@@ -32,6 +32,15 @@ For two: the same folder on both machines, one hosts, the other joins (both need
 
 The stair begins behind the harbour's highest row, at its east end.
 
+## Beside the page
+
+![](beside-the-page.jpg)
+
+Left the game's own shaders on the bench, right the web page.
+
+- **As good:** the harbour, its lamps, the rain.
+- **Not yet:** the page's wood stands on a gentle slope and closes over one's head; the mountain here is steeper, so trees stand below and above the stair and one sees out between them. The page's rock is a rock; here the slope is bare ground.
+
 ## What the rules say
 
 - **Nothing new to press.** The brake is looked at and held, as an oar is.
@@ -42,15 +51,15 @@ The stair begins behind the harbour's highest row, at its east end.
 
 | Pitch | From | To | Rope | Let run and braked from the bell |
 |---|---:|---:|---:|---:|
-| from the harbour | 2 m | 663 m | 739 m | 2 min 17 s |
-| through the wood's cloud | 663 m | 1,291 m | 748 m | 2 min 19 s |
-| up to the town | 1,291 m | 2,229 m | 1,114 m | 3 min 10 s |
+| from the harbour | 2 m | 750 m | 917 m | 2 min 43 s |
+| through the wood's cloud | 750 m | 1,390 m | 769 m | 2 min 22 s |
+| up to the town | 1,390 m | 2,229 m | 876 m | 2 min 37 s |
 
 So about eight minutes from quay to town, if one never stops.
 
 ## On foot
 
-2.9 km of stair, 1,280 m of climb, in two legs of about 1.5 km. At the study's 3 m a second that is some 16 minutes; nobody has walked it. Fifteen things to stop for, never more than 270 m of stair apart: a cup on a cord, benches over the harbour, a fallen tree one goes
+3.2 km of stair, 1,380 m of climb, in two legs of 1.7 and 1.5 km. At the study's 3 m a second that is some 18 minutes; nobody has walked it. Seventeen things to stop for, never more than 270 m of stair apart: a cup on a cord, benches over the harbour, a fallen tree one goes
 under, a shelf for a load, where the climbers leave their sticks, a bell on a post, the first net. **They are to look at:** the bell does not ring and the cup cannot be taken yet.
 
 **On foot one comes to the upper landing, not to the town.** The town hangs in the air; the last pitch is by basket, as on the page.
@@ -59,18 +68,19 @@ under, a shelf for a load, where the climbers leave their sticks, a bell on a po
 
 Counted, not measured; there was no graphics card here.
 
-| | Triangles made | |
-|---|---:|---|
-| the harbour | 142 k near, 254 to 285 k seen from an eye with its ground | 94 to 107 draws |
-| a landing | 12 k near, 60 k seen with its ground | about 50 draws |
-| a square of the stair, eight of them | 61 to 195 k | laid within 260 m only |
+| | Triangles, the dearest of sixteen ways one can look | |
+|---|---|---|
+| the harbour | 249 to 274 k seen from an eye, with its ground | 93 to 106 draws |
+| a landing | 59 k | 51 to 54 draws |
+| a square of the stair, eight of them | 162 to 343 k, **the dearest at 985 to 1,140 m** | 28 to 63 draws; laid within 260 m only |
+| the twelve files | 34 MB, each read in under a tenth of a second here | |
 
 With the switch off nothing of this is read, made or asked in a frame. **One thing stays:** the shelves and the stair's bed are cut into the mountain under the town, switch or not, for the ground is one.
 
 ## What is not good yet
 
 - **The walls beside the upper stair are smooth and streaked.** They are ground seen edge on; a dry wall now stands before them up to a man's height. Rock of its own there, as the town has, would be some hours more.
-- The mountain's maker is still changing its needles (`feature/the-peak-stands-in-the-game`). The stair finds its own line anew on whatever mountain it is given; the ropes are straight and are not. After a merge run `PeakPitchesTests` and `PeakStopsTests`: they say if rock stands in the way, or if the stair is now cut in more squares than eight.
+- **It is fitted to the mountain of 30027d428** (`feature/the-peak-stands-in-the-game`, merged here). The stair finds its line anew on whatever mountain it is given; the harbour, the landings and the ropes do not. If that mountain changes once more, run `PeakPitchesTests` and `PeakStopsTests`: they say where rock now stands in the way. The five numbers to move are at the top of `PeakSeats`.
 - The brake is held by one hand in the picture even when two are closed.
 - Sounds are borrowed: a peg for the wheel, the dock's bell, ice water for the barrel.
 - The landings' people stand and work, they do not come to the barrel when it breaks.
@@ -79,4 +89,4 @@ With the switch off nothing of this is read, made or asked in a frame. **One thi
 ## Where it is
 
 Rules: `IslandMaker/CloudPeak/` (`CloudPeakLift`, `BasketRide`, `PeakPitches`, `WayUpAir`). Ground: `City/Grounds/PeakSeats`, `PeakStair`, `PeakStopGround`. What stands there: `City/PeakStopWorks`, `PeakStairWorks`, and the way up's own harbour (`WayUpHarbour`, taken from `feature/one-mountain`).
-In play: `City/Game/Peak/WayUpInPlay`, `BasketsInPlay`. Tests: `BasketRideTests` (two machines), `PeakPitchesTests`, `PeakStopsTests`, `WayUpAirTests`. Pictures: `views.json`, `node tools/kit-bench/scenes.mjs`.
+In play: `City/Game/Peak/WayUpInPlay`, `BasketsInPlay`. Tests: `BasketRideTests` (two machines), `PeakPitchesTests`, `PeakStopsTests`, `WayUpAirTests`. Eleven eyes: `views.json`, `node tools/kit-bench/scenes.mjs`.

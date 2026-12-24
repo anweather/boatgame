@@ -19,7 +19,7 @@ public static class PeakStair
         public Vector3 Side => new(along.z, 0f, -along.x);
     }
 
-    public static readonly float[] StopsAt = { 46f, 112f, 190f, 262f, 338f, 420f, 500f, 585f, 735f, 812f, 905f, 985f, 1062f, 1140f, 1215f };
+    public static readonly float[] StopsAt = { 46f, 112f, 190f, 262f, 338f, 420f, 500f, 585f, 662f, 735f, 812f, 905f, 985f, 1062f, 1140f, 1215f, 1305f };
     public const float NicheIn = 1.75f, NicheRound = 1.55f;
 
     static readonly Lazy<Spot[][]> legs = new(Found);

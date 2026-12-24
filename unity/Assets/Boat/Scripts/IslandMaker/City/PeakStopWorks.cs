@@ -201,7 +201,7 @@ public static class PeakStopWorks
                 for (int k = from; k < from + 9; k++) Kerb(r, g, At(0f, 0f), k, head, barrel, ends);
             });
         }
-        put("the cistern", At(8.6f, -6.2f), (r, g, at) =>
+        put("the cistern", At(-9.9f, -4.2f), (r, g, at) =>
         {
             foreach (var (x, z, wide, deep) in new[] { (-1f, 0f, 0.3f, 2.3f), (1f, 0f, 0.3f, 2.3f), (0f, -1f, 2.3f, 0.3f), (0f, 1f, 2.3f, 0.3f) }) Block(r, x * z == 0f && x < 0f ? StepDark : WayUpLooks.Step, at + new Vector3(x, 0.4f, z), new Vector3(wide, 0.95f, deep), Quaternion.identity);
             Block(r, CityLooks.FreshWater, at + Vector3.up * 0.62f, new Vector3(1.8f, 0.05f, 1.8f), Quaternion.identity);
