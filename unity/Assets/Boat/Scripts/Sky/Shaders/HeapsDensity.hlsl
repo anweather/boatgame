@@ -222,7 +222,7 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float whole = smoothstep(0.0, CottonWhole, envelope);
     [branch] if (cotton > 0.0) v = lerp(v, (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * (dist < 0.0 ? CottonLightLumps : 1.0) * whole, cotton);
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
-    if (detail > 0.0 && v > -0.15)
+    if (detail > 0.0 && v > -0.15 && (cotton < 1.0 || v * CottonWispsWithin < 1.0))
     {
         float3 dq = qd + float3(0, _CloudWind.y, 0);
         float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0) : 0.0).r;
