@@ -45,7 +45,7 @@ float SandLine(float along, float size, float across, float apart, float salt, f
     float3 n = SandRise(along, size, across / apart + salt);
     float2 slope = abs(n.yz) / float2(1.0, apart);
     float wide = sqrt(halfWide * halfWide + pixel * pixel), away = abs(n.x - 0.5) / max(slope.y, 0.32 / apart) / wide;
-    float runs = smoothstep(0.42, 0.14, slope.x / max(slope.y, 0.22));
+    float runs = smoothstep(0.55, 0.1, slope.x / max(slope.y, 0.22));
     return runs * (exp(-1.6 * away * away) + 0.28 * exp(-0.5 * away)) * halfWide / wide;
 }
 
@@ -62,13 +62,13 @@ SandBlown SandBlownAt(float2 q, float wind, float2 way, float3 n, float3 view, f
     [branch] if (share <= 0.0 || near <= 0.0) return s;
     float2 side = float2(-way.y, way.x), seen = q + view.xz / max(view.y, 0.12) * SandHigh, at = float2(dot(seen, way), dot(seen, side));
     float slow = at.x - _SandCarried.x, quick = at.x - _SandCarried.y, fast = at.x - _SandCarried.z;
-    float bent = at.y + 1.5 * (SandNoise(slow, 8.0, at.y * 0.19 + 3.0) - 0.5) + 0.5 * (SandNoise(slow, 2.0, at.y * 0.7 + 17.0) - 0.5);
+    float bent = at.y + 1.15 * (SandNoise(slow, 8.0, at.y * 0.19 + 3.0) - 0.5) + 0.24 * (SandNoise(slow, 2.0, at.y * 0.7 + 17.0) - 0.5);
     float many = 0.5 * SandNoise(quick, 16.0, at.y * 0.22 + 41.0) + 0.5 * SandNoise(quick, 4.0, bent * 0.8 + 29.0);
     float here = saturate((many - lerp(0.62, 0.0, share)) / 0.34), half_ = (0.08 + 0.07 * share) * (0.5 + 1.1 * here), between = smoothstep(0.15, 0.7, share);
     float snakes = SandLine(quick, 8.0, bent, SandApart, 7.0, half_, pixel);
     [branch] if (between > 0.0) snakes += between * 0.8 * SandLine(quick, 4.0, bent, SandBetween, 71.0, half_ * 0.85, pixel);
-    float grain = SandNoise(fast, 0.5, at.y * 24.0) * 0.6 + SandNoise(fast, 0.25, at.y * 61.0) * 0.4;
-    float streaked = lerp(1.0, 0.45 + 1.1 * grain, saturate(1.4 - 40.0 * pixel)), through = min(1.0 / max(dot(n, view), 0.06), 9.0);
+    float grain = SandNoise(fast, 0.5, bent * 23.0) * 0.5 + SandNoise(fast, 0.0625, bent * 97.0) * 0.5;
+    float streaked = lerp(1.0, 0.25 + 1.5 * grain, saturate(1.3 - 60.0 * pixel)), through = min(1.0 / max(dot(n, view), 0.06), 9.0);
     float hard = saturate((wind - SandHardFrom) / (SandHardest - SandHardFrom));
     float sheet = hard * (0.3 + 0.7 * SandNoise(fast, 4.0, at.y * 0.5 + 53.0)) * (0.35 + 0.14 * through);
     s.cover = near * (1.0 - exp(-streaked * (here * snakes * (1.0 + 0.3 * through) + sheet)));
