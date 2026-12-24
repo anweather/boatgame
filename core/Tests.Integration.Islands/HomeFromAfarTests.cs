@@ -102,6 +102,8 @@ public class HomeFromAfarTests
     {
         var before = new IslandSeen(IslandPlan.MakeHome(Seed));
         Assert.IsFalse(before.OwnGround);
-        Assert.IsNull(IslandFar.Make(before, before.Palms(Seed), Seed).things);
+        var kept = IslandFar.Make(before, before.Palms(Seed), Seed);
+        Assert.AreEqual(IslandFar.Step, kept.step, 0.05f);
+        Assert.IsNull(kept.things);
     }
 }

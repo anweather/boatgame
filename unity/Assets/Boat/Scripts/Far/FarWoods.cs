@@ -6,7 +6,7 @@ public static class FarWoods
 {
     public const int Sides = 5, FewSides = 4;
     public const float FewUnder = 3f, PalmDip = 1.9f, Lean = 1.3f;
-    public const float StemsFrom = 8.5f, StemHalf = 0.65f;
+    public const float StemsFrom = 8.5f, StemHalf = 0.65f, StemWide = 3f, Fuller = 1.16f;
     public static readonly Color Bark = new(0.11f, 0.075f, 0.05f);
     public const float TopLit = 1.16f, RimLit = 0.86f, OwnTone = 0.16f, WallTone = 0.55f;
 
@@ -75,7 +75,7 @@ public static class FarWoods
         int top = into.Put(t.tip, Vector3.up, t.leaf * (TopLit * own));
         for (int k = 0; k < sides; k++)
         {
-            float a = turn - 2f * Mathf.PI * k / sides, wide = t.crown * (0.85f + 0.3f * Hash(t.tip.x, t.tip.z, 3 + k));
+            float a = turn - 2f * Mathf.PI * k / sides, wide = t.crown * Fuller * (0.85f + 0.3f * Hash(t.tip.x, t.tip.z, 3 + k));
             var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             into.Put(t.tip + out_ * wide + Vector3.down * t.dip, (out_ * Lean + Vector3.up).normalized, t.leaf * (RimLit * own));
         }
@@ -90,31 +90,6 @@ public static class FarWoods
         into.Put(tip + Vector3.down * dip * 0.4f - side, Vector3.up, Bark);
         into.Put(tip + Vector3.down * dip * 0.4f + side, Vector3.up, Bark);
         into.tris.AddRange(new[] { from, from + 1, from + 2, from, from + 2, from + 1 });
-    }
-
-    static void Dome(Made into, IslandSeen.Roof r)
-    {
-        const int round = 10;
-        var levels = new[] { (out_: 0.5f, down: 0.14f, lit: 1.05f), (out_: 0.86f, down: 0.45f, lit: 0.85f), (out_: 1.04f, down: 0.9f, lit: 0.6f) };
-        Vector3 tip = new(r.at.x, r.top, r.at.y);
-        int top = into.Put(tip, Vector3.up, r.colour * 1.1f), first = into.verts.Count;
-        foreach (var (out_, down, lit) in levels)
-            for (int k = 0; k < round; k++)
-            {
-                float a = -2f * Mathf.PI * k / round, wide = r.wide * 0.5f * out_ * (0.78f + 0.4f * Hash(k, out_ * 9f, 11));
-                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                into.Put(tip + way * wide + Vector3.down * ((r.top - r.eaves) * down), (way * out_ + Vector3.up * 0.8f).normalized, r.colour * (lit * (0.6f + 0.8f * Hash(k, out_ * 7f, 12))));
-            }
-        for (int k = 0; k < round; k++)
-        {
-            int next = (k + 1) % round;
-            into.tris.AddRange(new[] { top, first + k, first + next });
-            for (int l = 0; l + 1 < levels.Length; l++)
-            {
-                int a = first + l * round;
-                into.tris.AddRange(new[] { a + k, a + round + k, a + next, a + next, a + round + k, a + round + next });
-            }
-        }
     }
 
     static void Roof(Made into, IslandSeen.Roof r)
@@ -140,11 +115,8 @@ public static class FarWoods
         }
         foreach (var r in roofs)
             if (r.deep > 0f) Roof(made, r);
-            else
-            {
-                Dome(made, r);
-                Stem(made, new Vector3(r.at.x, r.top, r.at.y), 0f, r.top - r.foot, r.wide * 0.16f);
-            }
+            else if (r.wide > StemWide) Crown(made, new ForestFar.Top { tip = new Vector3(r.at.x, r.top, r.at.y), crown = r.wide * 0.5f, dip = r.top - r.eaves, leaf = r.colour });
+            else Stem(made, new Vector3(r.at.x, r.top, r.at.y), 0f, r.top - r.foot, r.wide);
         int grid = on.verts.Length, tris = on.tris.Length;
         on.standing = made.verts.Count;
         var (verts, normals, colors) = (new Vector3[grid + on.standing], new Vector3[grid + on.standing], new Color[grid + on.standing]);

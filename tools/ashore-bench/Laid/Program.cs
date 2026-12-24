@@ -48,6 +48,11 @@ public static class Program
             FloraFound(int.Parse(args[1]), int.Parse(args[2]));
             return 0;
         }
+        if (args[0] == "cities")
+        {
+            FarScene.Cities(int.Parse(args[1]));
+            return 0;
+        }
         if (args[0] == "legends")
         {
             Film.Found(args.Skip(1).Select(int.Parse));

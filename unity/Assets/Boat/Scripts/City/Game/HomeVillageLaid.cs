@@ -49,7 +49,9 @@ public static class HomeVillageLaid
             if (h.form != HomeForm.Shed) roofs.Add(new VillageRoof { at = h.at, turn = h.doorTo * Mathf.Deg2Rad, wide = h.wide + ReachEaves, deep = h.deep + ReachEaves, foot = h.groundLow, eaves = h.floor + h.eaves, top = h.floor + h.peak, colour = straw });
         var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
         float foot = plan.Ground(tree);
-        roofs.Add(new VillageRoof { at = tree, foot = foot, eaves = foot + HomeFlameTree.High - 7.5f, top = foot + HomeFlameTree.High, wide = HomeFlameTree.Spread * 2f, colour = KitMesh.ColourOf(CityLooks.Flame).linear * 0.36f });
+        var flower = KitMesh.ColourOf(CityLooks.Flame).linear * 0.32f;
+        roofs.Add(new VillageRoof { at = tree, foot = foot, eaves = foot, top = foot + HomeFlameTree.High - 3f, wide = HomeFlameTree.TrunkRound * 1.8f });
+        foreach (var c in HomeFlameTree.Crown()) roofs.Add(new VillageRoof { at = tree + new Vector2(c.at.x, c.at.z), foot = foot, eaves = foot + c.at.y - c.size.y, top = foot + c.at.y + c.size.y * 0.6f, wide = c.size.x * 1.1f, colour = flower });
         return roofs;
     }
 

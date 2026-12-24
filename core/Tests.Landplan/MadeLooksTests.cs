@@ -95,12 +95,13 @@ public class MadeLooksTests
     }
 
     [Test]
-    public void FromAfarItIsItsOwnColourAShadeDarker()
+    public void FromAfarItIsItsOwnColourAShadeDarkerAndItsGrassAsTheTurfIsLit()
     {
         foreach (var (look, colour) in new[] { (MadeLook.Low, Grass), (MadeLook.Cliff, Chalk), (MadeLook.Beach, Yellow) })
         {
             var near = Near(look, colour, out _, out _);
             var far = MadeLooks.Far(new OneLook { look = look, colour = colour }, Vector2.zero);
+            if (MadeLooks.Grained(look, colour)) near = MadeLooks.Turfed(near);
             Alike(new Color(near.r * MadeLooks.FarShade, near.g * MadeLooks.FarShade, near.b * MadeLooks.FarShade), far, look.ToString());
             Assert.AreEqual(1f, far.a);
         }

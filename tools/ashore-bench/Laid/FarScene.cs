@@ -1,4 +1,4 @@
-// An island from the sea near and far at once, for the ashore bench (#1709): the eyes off<metres>[:<bearing>], so far from the island's middle (its landing's side when no bearing is said), 2.2 m over the water; and, after any eye, ~near (the island itself, however far), ~far (its far shape, FarShapes' own mesh drawn by FarIsland.shader, however near) ~ground and ~farground (each without what stands on it) and ~none (neither: what is sea and sky, so that a measure knows what is island).
+// An island from the sea near and far at once, for the ashore bench (#1709): the eyes off<metres>[:<bearing>], so far from the island's middle (its landing's side when no bearing is said), 2.2 m over the water; and, after any eye, ~near (the island itself, however far), ~far (its far shape, FarShapes' own mesh drawn by FarIsland.shader, however near) ~ground and ~farground (each without what stands on it) ~play what the game shows there, the far shape fading over the island across the hand-over, and ~none (neither: what is sea and sky, so that a measure knows what is island).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,12 +7,20 @@ using UnityEngine;
 
 public static class FarScene
 {
-    public const string Near = "~near", Far = "~far", None = "~none", Ground = "~ground", FarGround = "~farground";
+    public const string Near = "~near", Far = "~far", None = "~none", Ground = "~ground", FarGround = "~farground", Play = "~play";
     const float EyeUp = 2.2f, LooksUp = 0.35f;
 
     static string Bare(string name) => name.Contains('~') ? name.Substring(0, name.IndexOf('~')) : name;
 
-    public static bool Afar(IslandPlan plan, string name, Vector3 eye) => name.EndsWith(Far, StringComparison.Ordinal) || name.EndsWith(FarGround, StringComparison.Ordinal) || !name.EndsWith(Ground, StringComparison.Ordinal) && !name.EndsWith(Near, StringComparison.Ordinal) && plan.Grown != null && new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
+    public static bool Afar(IslandPlan plan, string name, Vector3 eye) => name.EndsWith(Far, StringComparison.Ordinal) || name.EndsWith(FarGround, StringComparison.Ordinal) || Left(plan, name, eye) >= 1f || !name.EndsWith(Play, StringComparison.Ordinal) && !name.EndsWith(Ground, StringComparison.Ordinal) && !name.EndsWith(Near, StringComparison.Ordinal) && plan.Grown != null && new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
+
+    public static float Left(IslandPlan plan, string name, Vector3 eye)
+    {
+        if (!name.EndsWith(Play, StringComparison.Ordinal)) return 0f;
+        var seen = new IslandSeen(plan);
+        float away = Reach.Away(plan.centre, plan.centre + new Vector2(eye.x, eye.z), eye.y);
+        return Reach.ShownNear(seen, away) ? Reach.FarLeft(seen, away) : 1f;
+    }
 
     static Vector2 Landing(IslandPlan plan)
     {
@@ -53,6 +61,13 @@ public static class FarScene
         var into = new List<IslandPlan>();
         source.In(seed, placed.i, placed.j, into);
         return into[0];
+    }
+
+    public static void Cities(int seed)
+    {
+        var source = MadeIslands.Use();
+        foreach (var p in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)))
+            if (source.CityAt(seed, p.centre, out string theme) != null) Console.WriteLine($"{seed}\t{p.key}\t{theme}\t{p.recipe.biome.id}\t{p.recipe.radius:0}\t{(p.centre - World.HomeCentre).magnitude / 1000f:0.0}");
     }
 
     public static void Again(string folder, int seed, string key, bool plants) => Write(folder, PlanOf(seed, key, plants), seed);
