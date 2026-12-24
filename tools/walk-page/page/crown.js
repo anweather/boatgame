@@ -273,7 +273,7 @@ export class Crown {
 
   pours(all, eye, grid, counted) {
     if (all.rise < 0.46 || !this.f.pour) return;
-    const { gl } = this, s = this.programs.pour, l = this.programs.pourLaid, glass = this.glass, [x, y, z] = this.f.pour, boxLo = [x - 60, y - 78, z - 58], boxHi = [x + 98, y + 7, z + 58], inside = eye.every((v, i) => v > boxLo[i] - 0.3 && v < boxHi[i] + 0.3);
+    const { gl } = this, s = this.programs.pour, l = this.programs.pourLaid, glass = this.glass ?? this.apart(Math.round(gl.canvas.width * 0.42), Math.round(gl.canvas.height * 0.42)), [x, y, z] = this.f.pour, boxLo = [x - 60, y - 78, z - 58], boxHi = [x + 98, y + 7, z + 58], inside = eye.every((v, i) => v > boxLo[i] - 0.3 && v < boxHi[i] + 0.3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, glass.into);
     gl.viewport(0, 0, glass.wide, glass.deep);
     gl.clearColor(0, 0, 0, 0);

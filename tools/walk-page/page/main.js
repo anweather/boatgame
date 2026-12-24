@@ -13,6 +13,7 @@ import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Falls, Lift, Outward, turnsTo } from './peak.js';
 import { Basket } from './wayup.js';
+import { Mountain, Spots } from './mountain.js';
 import { Sits } from './sits.js';
 import { Lip, Wing } from './wing.js';
 import './sound.js';
@@ -24,7 +25,7 @@ const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: nul
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
-let slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, wing = null, isles = null, key = null, first = null, voyage = null, setsOut = null;
+let slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, wing = null, isles = null, key = null, first = null, voyage = null, setsOut = null, mountain = null;
 const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -109,6 +110,7 @@ async function enter(place, from = null, skips = false) {
     told(0.7);
     await wait();
     sized();
+    mountain = drawn.mountain = null;
     drawn.take(town, place.key);
     solid = new Solid(town);
     body = new Body(solid, town.facts.water);
@@ -174,6 +176,7 @@ async function enter(place, from = null, skips = false) {
     shown('wait', false);
     shown('bar', true);
     shown('birds', true);
+    if (place.mountain) rises(here);
     if (skips) been();
     shown('been', place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (wing) return;
@@ -188,6 +191,51 @@ async function enter(place, from = null, skips = false) {
     shown('trouble', true);
     console.error(e);
   }
+}
+
+async function rises(here) {
+  mountain = new Mountain(here, { canvas, small, list });
+  const mine = mountain;
+  while (here.town.shapes.some((s) => s.late) && here.town.follows) await new Promise((r) => setTimeout(r, 120));
+  const wanted = Object.keys(Spots).find((n) => location.hash.split('#').includes(n));
+  await mine.gathers(here.place.mountain, (piece) => {
+    if (mountain === mine && wanted && Spots[wanted][0] === piece.key) goes(wanted);
+  }).catch((e) => console.error(e));
+}
+
+function goes(name) {
+  const [k, at, look] = Spots[name], piece = mountain.of(k);
+  if (!piece) return false;
+  crossed(piece, at);
+  Object.assign(state, { yaw: Math.atan2(look[0] - at[0], look[2] - at[2]), pitch: Math.atan2(look[1] - at[1], Math.hypot(look[0] - at[0], look[2] - at[2])) });
+  return true;
+}
+
+function crossed(piece, at) {
+  mountain.here = piece;
+  for (const c of piece.solid.near(at[0], at[2], 5)) piece.drawn.near(c, piece.solid);
+  piece.body.home ??= [...at];
+  piece.body.set(at[0], at[1] + 0.05, at[2]);
+  settles(piece);
+  Object.assign(state, { high: piece.body.at[1], climb: null, ladder: null, sat: null, kept: null, falls: null, air: 0 });
+}
+
+function hoisted(dt, vx, vz) {
+  const { hoist } = mountain;
+  if (!hoist.rides) {
+    hoist.rests(mountain.into(mountain.of('peak-hanging'), body.at)[1]);
+    const on = mountain.boards(body);
+    if (!on) return false;
+    if (on.piece !== mountain.here) crossed(on.piece, on.at);
+    hints('Stand still. It goes by itself.', 5);
+  }
+  const off = hoist.step(dt, body, [vx, vz]);
+  state.high = body.at[1];
+  if (!off) return true;
+  const [x, , z] = hoist.o, to = [x, body.at[1], z + (off.high ? 1.9 : -1.9)];
+  if (off.high) body.set(to[0], to[1] + 0.3, to[2]);
+  else crossed(mountain.of('the-way-up'), mountain.into(mountain.of('the-way-up'), to));
+  return true;
 }
 
 async function peoples({ place, town, solid }) {
@@ -344,7 +392,7 @@ function frame(now) {
   const seen = afloat ? voyage.eye(dt, stood, state.low) : wing && !state.held ? wing.eye(dt) : null, borne = drawn.crown && !state.held ? drawn.crown.carries(stood, now / 1000) : [0, 0, 0], back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, eye = state.held?.eye ?? seen?.eye ?? [stood[0] + borne[0] - Math.sin(turned) * back, stood[1] + state.low + borne[1], stood[2] + borne[2] - Math.cos(turned) * back], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   const wet = afloat || wing ? 0 : body.water - eye[1];
   $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
-  state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
+  state.left = drawn.fill(eye, state.held ? 40 : 5, solid) + (mountain?.fills(eye, state.held ? 60 : 5) ?? 0);
   voyage?.fills(eye);
   last_ = now;
   const tall = innerHeight > innerWidth, others = together.step(dt);
@@ -358,7 +406,8 @@ function frame(now) {
     noted(finds.step(stood), now / 1000);
     finds.enters(stood, now);
   }
-  if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
+  if (mountain?.hoist) Object.assign(mountain.of('peak-hanging').drawn.peak, { hoist: mountain.hoist, down: state.held?.down ?? mountain.hoist.down });
+  else if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
   drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: state.shared ?? (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, flight: wing, figures: [...others.map((f) => f.figure), ...(wing ? wing.figures(folk, dt) : []), ...(wing ? wing.clears(lives(dt, eye, stood, others)) : lives(dt, eye, stood, others)), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
@@ -447,7 +496,10 @@ function moved(dt) {
   }
   if (voyage?.moves(dt, vx * DeckWalk, vz * DeckWalk, jumped, body, state.high)) return;
   if (drawn.lift) return lifted_(dt, vx, vz);
+  if (mountain?.hoist && !state.falls && hoisted(dt, vx, vz)) return;
   if (drawn.peak?.lift && ridden(dt, vx, vz)) return;
+  const onto = mountain && !state.falls && mountain.crosses(body);
+  if (onto) crossed(onto, mountain.into(onto, body.at));
   if (state.falls || dropped(dt) || (drawn.peak && body.at[1] < -Falls)) return falls(dt);
   const { gorge } = drawn.town;
   if (gorge) body.water = gorge.water(body.at[0], body.at[2]) ?? drawn.town.facts.water;
@@ -791,7 +843,7 @@ async function start() {
   together.start();
 }
 
-window.walk = { state, together, sits, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get wing() { return wing; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, sits, goes, sounds: new Set(), get mountain() { return mountain; }, get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get wing() { return wing; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

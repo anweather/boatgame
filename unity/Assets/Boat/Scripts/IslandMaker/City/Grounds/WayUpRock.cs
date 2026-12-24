@@ -5,7 +5,7 @@ using UnityEngine;
 // The mountain's side the way up climbs, as a solid (docs/design/studies/city-from-ground/quarters/the-way-up/): a harbour's shelf under a wall, a gully with a stream, two woods on a slope, a wall a bare stair is cut along, a rib with nothing on either hand, a shoulder, and far above it the peak the town hangs on. The land's broad shape comes from the way itself, every point of it saying how the land leans to its left and right; the breaks, beds and boulders lie on top, calm where one walks. No seed.
 public static class WayUpRock
 {
-    public const float Quay = 1.8f, Size = 1400f;
+    public const float Quay = 1.8f, Size = 1400f, Shoulder = 430f;
     public static readonly Vector3 LiftFoot = new(119f, 2f, 50f), LiftHead = new(1108.5f, 406f, 652f);
     static readonly Vector3 LiftOut = new(0.7071f, 0f, -0.7071f);
 
@@ -82,9 +82,10 @@ public static class WayUpRock
         float u = Mathf.Clamp((x + 80f) / (Cell * 1.25f), 1f, Side - 3f), v = Mathf.Clamp((z + 40f) / Cell, 1f, Side - 3f);
         int i = (int)u, j = (int)v, k = j * Side + i;
         float a = u - i, b = v - j, h00 = all[k], h10 = all[k + 1], h01 = all[k + Side], h11 = all[k + Side + 1];
-        dx = ((h10 - h00) * (1f - b) + (h11 - h01) * b) / (Cell * 1.25f);
-        dz = ((h01 - h00) * (1f - a) + (h11 - h10) * a) / Cell;
-        return (h00 * (1f - a) + h10 * a) * (1f - b) + (h01 * (1f - a) + h11 * a) * b;
+        float h = (h00 * (1f - a) + h10 * a) * (1f - b) + (h01 * (1f - a) + h11 * a) * b, less = h > Shoulder ? 0.12f : 1f;
+        dx = ((h10 - h00) * (1f - b) + (h11 - h01) * b) / (Cell * 1.25f) * less;
+        dz = ((h01 - h00) * (1f - a) + (h11 - h10) * a) / Cell * less;
+        return h > Shoulder ? Shoulder + (h - Shoulder) * less : h;
     }
 
     public static float High(float x, float z) => At(x, z, out _, out _);

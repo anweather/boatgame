@@ -47,7 +47,6 @@ public static class WayUpWorks
             Stops(Put);
             Cairns(Again);
             LiftEnds(Put);
-            TownAbove(Put);
             return all;
         }
     }
@@ -486,27 +485,5 @@ public static class WayUpWorks
         foreach (float x in new[] { -1.3f, 0.2f, 1.6f }) Block(PeakParts.Board, new Vector3(x, 0.4f, 0f), new Vector3(0.26f, 0.04f, 1.75f), Quaternion.identity);
         if (n != 1) for (int k = 0; k < 9; k++) Block(PeakParts.Slate, new Vector3(-0.8f + 0.09f * k, 0.26f, 0f), new Vector3(0.05f, 0.42f, 0.8f), Quaternion.Euler(0f, 0f, 16f));
         PeakParts.Pole(g, new Vector3(-2f, 0.62f, 0.5f), new Vector3(2.2f, 0.7f, 0.2f), 0.03f, PeakParts.Pale);
-    }
-
-    static void TownAbove(Action<string, Vector3, Action<Vector3>> put)
-    {
-        for (int k = 0; k < 46; k++)
-        {
-            float x = 1136f + 150f * U(k, 1, 651), y = 505f + 128f * Mathf.Pow(U(k, 2, 652), 0.85f);
-            float z = 700f;
-            while (z < 990f && WayUpRock.Rock(new Vector3(x, y, z)) <= 0f) z += 1.5f;
-            if (z >= 980f) continue;
-            int own = k;
-            put("the town above", new Vector3(x, y, z), at =>
-            {
-                float wide = 6f + 4f * U(own, 3, 653), deep = 5f, high = 3.6f + 1.8f * U(own, 4, 654), out_ = -2.6f - 2.2f * U(own, 5, 655);
-                var mid = at + new Vector3(0f, high * 0.5f, out_ + 1.2f);
-                Block(own % 3 == 0 ? PeakParts.Cloth : own % 3 == 1 ? PeakParts.Pale : PeakParts.Stone, mid, new Vector3(wide, high, deep), Quaternion.identity);
-                foreach (float s in new[] { -1f, 1f }) Block(own % 2 == 0 ? PeakParts.Slated : PeakParts.Slate, mid + new Vector3(0f, high * 0.5f + 0.72f, s * 1.45f), new Vector3(wide + 1f, 0.3f, 3.5f), Quaternion.Euler(s * 27f, 0f, 0f));
-                Block(CityLooks.OiledLamp, mid + new Vector3(wide * (U(own, 6, 656) - 0.5f) * 0.6f, 0.1f, -deep * 0.5f - 0.05f), new Vector3(1.1f, 1.2f, 0.12f), Quaternion.identity);
-                foreach (float s in new[] { -0.45f, 0f, 0.45f }) PeakParts.Beam(r, mid + new Vector3(s * wide, -high * 0.5f, -deep * 0.45f), at + new Vector3(s * wide, -6.5f, 2.5f), 0.32f, 0.32f);
-                Block(PeakParts.Board, mid + new Vector3(0f, -high * 0.5f - 0.1f, -0.7f), new Vector3(wide + 2.6f, 0.24f, deep + 1.6f), Quaternion.identity);
-            });
-        }
     }
 }

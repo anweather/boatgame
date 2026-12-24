@@ -46,7 +46,7 @@ export class Drawn {
     gl.depthFunc(gl.LEQUAL);
     gl.frontFace(gl.CW);
     this.counted = { triangles: 0, draws: 0 };
-    this.shadows = beside?.shadows ?? { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
+    this.shadows = beside ? { ...beside.shadows, far: this.map(small ? 1024 : 2048) } : { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
   }
 
   airs(own) {
@@ -78,7 +78,7 @@ export class Drawn {
     const gl = this.gl, f = town.facts;
     this.paint = null;
     this.paintedAt = null;
-    this.airs(town.facts.peak?.way ? aired : null);
+    this.airs(town.facts.peak?.way || this.mountain ? aired : null);
     for (const n of this.names) if (!this.programs[n].at) this.programs[n] = linked(gl, this.programs[n]);
     this.leave();
     this.town = town;
@@ -566,7 +566,11 @@ export class Drawn {
     this.counted.draws++;
   }
 
-  shades(h, eye, still) {
+  farShades(h, still) {
+    if (!this.sunWas || h.sunLight[0] > 0.004) this.shades(h, this.middle ?? [0, 0, 0], still, true);
+  }
+
+  shades(h, eye, still, farOnly = false) {
     const gl = this.gl, { far, near } = this.shadows, s = this.programs.shade, roams = this.town.facts.peak?.way ? eye.map((v) => Math.round(v / 50) * 50) : null, key = `${h.sun.map((v) => v.toFixed(still ? 4 : 2))}${this.open}${roams ?? ''}`, g = this.grids[0];
     const cast = (map, half, middle, deep, level) => {
       map.seen = sunMatrix(h.sun, middle, half, deep);
@@ -579,7 +583,7 @@ export class Drawn {
         if (c.hour && !this.stands(c)) continue;
         if (!within(map.seen, c.lo, c.hi)) continue;
         const m = c.made?.[level] ?? c.made?.[1];
-        if (!m || (c.moves && (this.peak.lift || this.peak.down > 0.01))) continue;
+        if (!m || (c.moves && (this.peak.lift || this.peak.hoist || this.peak.down > 0.01))) continue;
         told(gl, s, { from: m.from });
         this.call(m);
       }
@@ -598,7 +602,7 @@ export class Drawn {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
     const was = { ...this.counted };
-    if (this.vista && this.town.facts.coarse && this.ringWas !== key) {
+    if (!this.mountain && this.vista && this.town.facts.coarse && this.ringWas !== key) {
       const map = this.shadows.ring, half = this.town.facts.size * 0.52, c = (this.programs.cast ??= linked(gl, program(gl, shaders.cast)));
       map.seen = sunMatrix(h.sun, [this.town.facts.size / 2, 60, this.town.facts.size / 2], half, half + 300);
       gl.bindFramebuffer(gl.FRAMEBUFFER, map.into);
@@ -616,6 +620,7 @@ export class Drawn {
       this.sunWas = key;
       this.nearWas = null;
     }
+    if (farOnly) return void (this.counted = was);
     const middle = [Math.round(eye[0] / 6) * 6, Math.round(eye[1] / 6) * 6, Math.round(eye[2] / 6) * 6], place = `${middle}${key}`;
     if (this.nearWas !== place) {
       cast(near, NearHalf, middle, 260, 0);
@@ -655,6 +660,7 @@ export class Drawn {
   }
 
   frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0], flight = null }) {
+    const { mountain } = this, over = mountain?.at() ?? [0, 0, 0], air = mountain?.way ?? this.peak, heaven = mountain ? mountain.heaven : this.heaven, high = (v) => v.map((c, i) => c + over[i]);
     const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
@@ -663,13 +669,14 @@ export class Drawn {
     eye = this.heave.moves(eye, shared);
     if (aboard) way = this.heave.turned(way, aboard, keel);
     if (flight && !this.peak.under) flight.skies({ eye, way, up, fov, clock: shared % 7200, wide: width, deep: height, sun: h.sun });
-    this.peak?.greys(h, eye, shared % 7200, t);
+    air?.greys(h, high(eye), shared % 7200, t);
     if (this.small) this.eased();
     this.counted = { triangles: 0, draws: 0 };
     if (this.box && gone !== null) this.kindles(gone);
     if (!(flight && this.peak.under) && (!this.sunWas || h.sunLight[0] > 0.004)) this.shades(h, eye, still);
+    mountain?.shades(h, still);
     this.sharedWas = shared;
-    const under = !!flight && !!this.peak?.under, cam = eyeMatrix(eye, way, fov, width / height, under ? 0.5 : 0.07, under ? 42000 : this.crown ? 16000 : 1600, up);
+    const under = !!flight && !!this.peak?.under, cam = eyeMatrix(eye, way, fov, width / height, under ? 0.5 : 0.07, under ? 42000 : mountain ? 4200 : this.crown ? 16000 : 1600, up);
     this.seen = cam.seen;
     this.basis = { eye, f: cam.f, r: cam.r, u: cam.u };
     const folks = this.crowd && figures.length > 0;
@@ -685,8 +692,9 @@ export class Drawn {
       ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back,
     };
     if (this.crown) Object.assign(all, this.crown.told(all, t, shared), { tops: this.grids[0].colours, topsAt: this.grids[0].grid });
-    if (this.peak) {
-      this.peak.given(all);
+    if (air) {
+      air.given(all);
+      mountain?.sinks(all);
       all.clock = shared % 7200;
     }
     this.flora?.picks(eye, cam, { seen: eyeMatrix(eye, way, Math.min(fov + 22, 120), width / height, 0.07, 1600, up).seen, key: `${fov}${width}` });
@@ -694,7 +702,7 @@ export class Drawn {
     let shore = 1e9;
     for (const p of this.patches) if (p.lo[1] + 1.5 < f.water && within(cam.seen, p.lo, p.hi)) [sea, shore] = [true, Math.min(shore, away(p, eye))];
     if (f.open) [sea, shore] = [true, Math.min(shore, 40)];
-    sea = sea && eye[1] > f.water && !under && !(this.heaven?.lift > 300 && !this.heaven.rests);
+    sea = sea && eye[1] > f.water && !under && !(heaven?.lift > 300 && !heaven.rests);
     const glassy = sea && !deep && (!this.small || (shore < 45 && this.bySea(eye)));
     if (glassy) {
       const wide = Math.round(width * this.can.mirror), deep = Math.round(height * this.can.mirror), glass = this.mirror(wide, deep), seen = mirrored(cam.seen, f.water);
@@ -712,14 +720,15 @@ export class Drawn {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     const still_ = this.crown?.near(eye) ? this.bowled(all, cam, eye, h, folks) : null;
-    this.heaven?.makes({ eye, way, up, fov, clock, wide: width, deep: height, sun: h.sun });
-    if (this.peak?.seen_) Object.assign(all, this.peak.seen_(all));
+    heaven?.makes({ eye: high(eye), way, up, fov, clock, wide: width, deep: height, sun: h.sun });
+    if (air?.seen_) Object.assign(all, air.seen_(all));
     gl.viewport(0, 0, width, height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
     const veiled = under || (!!flight && this.peak.inCloud > 0.72);
     if (!veiled) this.stood(all, cam.seen, eye, h, 0);
     if (!veiled) this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
+    mountain?.others(all, eye, cam.seen, h, this.counted, cam, t, shared);
     if (!veiled) this.crown?.hangs(all, cam.seen, eye, clock, shared, this.counted);
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
@@ -744,16 +753,16 @@ export class Drawn {
       return h;
     }
     this.grassed(all, cam.seen, eye);
-    this.vista?.draw(all, eye, this.counted);
-    if (!this.heaven?.behind()) {
+    if (!mountain) this.vista?.draw(all, eye, this.counted);
+    if (!heaven?.behind()) {
       const s = this.programs.sky;
       gl.useProgram(s.p);
       gl.bindVertexArray(this.empty ??= gl.createVertexArray());
       told(gl, s, all);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    this.peak?.fogs?.(all, this.counted);
-    this.crown?.sea(all, cam, height, this.counted);
+    air?.fogs?.(all, this.counted);
+    if (!mountain) this.crown?.sea(all, cam, height, this.counted);
     this.crown?.water(all, still_, [width, height], this.counted);
     if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
     else if (sea) {
@@ -768,9 +777,10 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
-    this.peak?.draw(all, [width, height], this.counted);
+    air?.draw(all, [width, height], this.counted, over[1]);
     this.peak?.runs(all, eye, this.counted, cam, way);
-    this.peak?.casts_?.(all, this.counted);
+    if (air !== this.peak) air?.falls(all, eye, this.counted, cam, way);
+    air?.casts_?.(all, this.counted);
     this.surf?.draw(all, this.counted);
     this.fall?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
@@ -778,10 +788,18 @@ export class Drawn {
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
-    this.heaven?.veils({ eye, way, up, seen: cam.seen });
+    heaven?.veils({ eye, way, up, seen: cam.seen });
     this.motes?.draw(all, cam, h.lit, this.counted);
     this.flying.draw(all, clock, shared, this.counted);
     this.crown?.pours(all, eye, this.grids[0], this.counted);
+    this.haloed(all, cam, h);
+    if (mountain) for (const p of mountain.pieces) if (p.drawn !== this) p.drawn.lately();
+    if (flight) this.flown(all, flight, eye, way, fov, width / height, up);
+    return h;
+  }
+
+  haloed(all, cam, h) {
+    const { gl } = this, { width, height } = this.canvas;
     if (h.lit > 0.4) {
       const l = this.programs.halo;
       gl.useProgram(l.p);
@@ -795,8 +813,39 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
-    if (flight) this.flown(all, flight, eye, way, fov, width / height, up);
-    return h;
+  }
+
+  wears(clock) {
+    return { ...this.air, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: this.town.facts.water, level: this.town.facts.water, farShade: this.shadows.far.picture, farSun: this.shadows.far.seen, kindles: 0, folks: 0, plainly: 1 };
+  }
+
+  beside(told_, eye, h, cam, t, shared) {
+    if (!this.shadows.far.seen[15]) return;
+    const all = { ...told_, ...this.wears(told_.clock), band: told_.band }, { seen } = all, far = Math.hypot(...[0, 1, 2].map((c) => Math.max(this.lo()[c] - eye[c], 0, eye[c] - this.hi()[c])));
+    if (this.crown) Object.assign(all, this.crown.told(all, t, shared), { tops: this.grids[0].colours, topsAt: this.grids[0].grid });
+    if (far < 40) Object.assign(all, { plainly: this.small ? 1 : 0 });
+    this.stood(all, seen, eye, h, 0);
+    this.gorge?.draw(all, eye, seen, this.counted, this.tight);
+    if (far < 420) this.crown?.hangs(all, seen, eye, all.clock, shared, this.counted);
+    if (far < 30) this.roomed(all, seen, eye, h);
+    this.shone(all);
+    this.late = [all, cam, h];
+  }
+
+  lo() {
+    return (this.least ??= [0, 1, 2].map((c) => Math.min(...this.town.cells.map((q) => q.lo[c]))));
+  }
+
+  hi() {
+    return (this.most ??= [0, 1, 2].map((c) => Math.max(...this.town.cells.map((q) => q.hi[c]))));
+  }
+
+  lately() {
+    if (!this.late) return;
+    const [all, cam, h] = this.late;
+    this.smoked(all, cam);
+    this.haloed(all, cam, h);
+    this.late = null;
   }
 
   bowled(all, cam, eye, h, folks) {
@@ -835,7 +884,7 @@ export class Drawn {
     }
     for (const c of this.town.cells) {
       if (rough || (c.hour && !this.stands(c))) continue;
-      if (c.moves && (this.peak.lift || this.peak.down > 0.01)) {
+      if (c.moves && (this.peak.lift || this.peak.hoist || this.peak.down > 0.01)) {
         const m = c.made?.[0] ?? c.made?.[1], from = this.peak.shifts([0, 0, 0], c.moves);
         if (m) list.push([0, { ...m, from: m.from.map((v, i) => v + from[i]) }]);
         continue;

@@ -221,9 +221,9 @@ export class WayUp extends Peak {
     return kind === 'basket' && this.lift ? from.map((v, i) => v + this.lift.off[i]) : from;
   }
 
-  draw(all, screen, counted) {
+  draw(all, screen, counted, over = 0) {
     if (this.out <= 0.001 || this.heaven?.shows) return;
-    const lift = DrawnTop - 40 - this.top, high = all.eye.map((v, i) => (i === 1 ? v + lift : v));
+    const lift = DrawnTop - 40 - this.top + over, high = all.eye.map((v, i) => (i === 1 ? v + lift : v));
     this.clouds.draw({ ...all, eye: high, inCloud: 1 - this.out, ...this.air, bandLit: [1, 1, 1, 34], band: [0, -9e5, 0, 85] }, screen, counted, this);
   }
 
@@ -261,6 +261,10 @@ export class WayUp extends Peak {
 
   runs(all, eye, counted, cam, way) {
     super.runs(all, eye, counted);
+    this.falls(all, eye, counted, cam, way);
+  }
+
+  falls(all, eye, counted, cam, way) {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);

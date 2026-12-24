@@ -96,6 +96,7 @@ const sung = (which) => ({ notes: JSON.parse(readFileSync(join(here, 'heard-song
 
 export async function packet(folder, place) {
   const facts = JSON.parse(readFileSync(join(folder, 'facts.json'), 'utf8')), views = JSON.parse(readFileSync(join(root, place.views), 'utf8'));
+  if (place.lit) views.lights = JSON.parse(readFileSync(join(root, place.lit), 'utf8')).lights;
   const usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
   facts.hours = Object.fromEntries(['noon', 'low', 'dusk'].map((h) => {
     const said = place.lights?.[h] ?? h, light = typeof said === 'string' ? views.lights[said] : { ...views.lights[said.of], ...said };
@@ -231,7 +232,7 @@ async function main() {
     for (const f of own) copyFileSync(join(people, place.folk, f), join(out, 'people', place.folk, f));
     const picture = join(here, 'pictures', `${place.key}.jpg`), files = readdirSync(to).filter((f) => f.endsWith('.json'));
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
-    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, ...(place.joins ? { joins: place.joins } : {}), sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: readdirSync(to).reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
+    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, ...(place.joins ? { joins: place.joins } : {}), ...(place.mountain ? { mountain: place.mountain } : {}), sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: readdirSync(to).reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }

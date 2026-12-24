@@ -471,7 +471,7 @@ export class Peak {
   }
 
   shifts(from, kind) {
-    return kind === 'basket' ? [from[0], from[1] - this.down, from[2]] : [from[0], from[1] - (Rise - this.down), from[2]];
+    return kind === 'basket' ? [from[0], from[1] - this.down, from[2]] : [from[0], from[1] - ((this.hoist ? 120 : Rise) - this.down), from[2]];
   }
 
   draw(all, screen, counted) {

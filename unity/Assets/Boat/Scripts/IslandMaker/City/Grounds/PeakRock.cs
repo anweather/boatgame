@@ -139,8 +139,23 @@ public static class PeakRock
         float south = p.z - Keyed(p.x) - lean, west = p.x - WestAt - 0.9f * lean - 0.02f * (p.z - 100f);
         if (Mathf.Abs(south) < 16f || Mathf.Abs(p.y - 14f) > 60f) south += Broken(p.x, p.y, p.z, plain) * calm;
         if (Mathf.Abs(west) < 16f || Mathf.Abs(p.y - 14f) > 60f) west += Broken(p.z + 400f, p.y, p.x, plain) * (p.y > LipHigh - 1f && p.y < LipHigh + 5f && p.z > 104f && p.z < 118f ? 0.3f : 1f);
-        float mass = Rounded(south, west, 5f), back = 330f - 0.6f * Mathf.Max(0f, p.y) - 0.45f * Mathf.Max(0f, p.x - 190f) - p.z;
-        return Mathf.Min(mass, Mathf.Min(back, 395f - 0.4f * p.y - p.x + 14f * Noise(p.y / 60f, p.z / 60f, 3f, 80)));
+        float mass = Rounded(south, west, 5f), back = 400f - 0.6f * p.y - p.z + 14f * Noise(p.x / 60f, p.y / 60f, 5f, 80);
+        return Capped(p, Mathf.Min(mass, Mathf.Min(back, 420f - 0.5f * p.y - p.x + 14f * Noise(p.y / 60f, p.z / 60f, 3f, 80))));
+    }
+
+    static float Capped(Vector3 p, float rock)
+    {
+        if (p.y < -70f) return rock;
+        float crown = Mathf.Min(64f, 58f - 1.7f * Mathf.Max(0f, p.z - 126f) - 0.35f * Mathf.Max(0f, 60f - p.x) - 0.25f * Mathf.Max(0f, p.x - 190f));
+        var at = new Vector2(p.x - PeakWays.CrownAt.x, p.z - PeakWays.CrownAt.z);
+        foreach (var s in PeakCrown.Plan.stacks)
+        {
+            float past = Vector2.Distance(at, s.at) - s.round * (0.6f + 0.4f * s.stretch), top = s.name == PeakCrown.Sill ? 101.6f : 62f;
+            crown = Mathf.Max(crown, top - 3.2f * Mathf.Max(0f, past - (s.name == PeakCrown.Sill ? 2f : 0f)));
+        }
+        crown = Mathf.Max(crown, -48f) + 5f * Noise(p.x / 13f, p.z / 13f, 0f, 131) + 2f * Block(p.x, p.z, 6f, 6f, 0.2f, 132);
+        if (at.y < 178f && Mathf.Abs(at.x - 250f) < 30f) crown = Mathf.Max(crown, 101.4f - 0.9f * Mathf.Max(0f, Mathf.Abs(at.x - 256f) - 24f));
+        return Mathf.Min(rock, (crown - p.y) * 0.32f);
     }
 
     static float Shelved(Vector3 p, float rock)
@@ -229,6 +244,7 @@ public static class PeakRock
             rock = Hewn(p, Hollowed(p, rock));
         }
         if (p.y > 2f && p.y < 31f && p.x > 42f && p.x < 184f && p.z > 86f && p.z < 114f) rock = Mathf.Min(rock, -Mathf.Max(PeakWays.Clear(p), PeakHanging.Housed(p)));
+        if (p.y > 23f && p.y < 108f && p.x > 122f && p.x < 154f && p.z > 88f && p.z < 127f) rock = Mathf.Min(rock, -PeakWays.Clear(p));
         if (Mathf.Abs(p.x - CleftAt) < 12f && p.z < CleftBack + 8f) rock = Cleft(p, rock);
         return Mathf.Max(rock, Mathf.Max(Pillar(p, Near, 101), Pillar(p, Far, 111)));
     }
