@@ -1,4 +1,4 @@
-// Draws the storyboard of the first three hours (storyboard.mjs): `node docs/design/studies/first-three-hours/draw.mjs <folder> [--only 1,12] [--part 0/2] [--size 1280x720]`, each picture by its bench at the voyage's own second, place and hour, under the seed's own sky; the village's light is measured from that sky.
+// Draws the storyboard of the first three hours (storyboard.mjs): `node docs/design/studies/first-three-hours/draw.mjs <folder> [--only 1,12] [--part 0/2] [--size 1280x720] [--first-day-waits]`, each picture by its bench at the voyage's own second, place and hour, under the seed's own sky; the village's light is measured from that sky.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { tools } from '../../../../tools/sky-bench/bench.mjs';
 import { skyOf } from '../../../../tools/ashore-bench/bench.mjs';
 import { skyAndLand } from '../../../../tools/ashore-bench/lib.mjs';
-import { story } from './storyboard.mjs';
+import { story, waiting } from './storyboard.mjs';
 
 process.env.BENCH_AS_PLAYED = '1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..'), Side = 1280;
@@ -67,7 +67,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const folder = resolve(args[0]), only = value('only')?.split(',').map(Number), [part, parts] = value('part', '0/1').split('/').map(Number), size = value('size', '1280x720');
   mkdirSync(folder, { recursive: true });
   let failed = 0;
-  for (const s of story.filter((v) => !only || only.includes(v.n)).filter((_, i) => i % parts === part)) {
+  for (const s of story.map((v) => (args.includes('--first-day-waits') ? waiting(v) : v)).filter((v) => !only || only.includes(v.n)).filter((_, i) => i % parts === part)) {
     const began = Date.now(), stem = `${String(s.n).padStart(2, '0')}-${s.name}`, png = join(folder, `${stem}.png`);
     try {
       ({ cay: drawCay, raft: drawRaft, village: drawVillage, ashore: drawAshore })[s.bench](s, png, size, folder);

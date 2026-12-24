@@ -15,8 +15,11 @@ public readonly struct SlowSun
 
     readonly double slow, quick, holds;
 
-    public SlowSun(float times)
+    public readonly double behind;
+
+    public SlowSun(float times, double behindDays = 0.0)
     {
+        behind = behindDays;
         slow = times > Even ? 1.0 / Mathf.Min(times, Slowest) : 1.0;
         holds = BandHours / slow;
         quick = (Quarter - BandHours - 0.5 * EasesHours * slow) / (Quarter - holds - 0.5 * EasesHours);

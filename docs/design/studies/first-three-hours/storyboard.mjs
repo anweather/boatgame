@@ -1,4 +1,4 @@
-// The first three hours of world 1 as a pair meets them (#1709), forty pictures in order: each its minute, the world's second and the place the voyage gives (core/Islands/Voyage, `voyage 1 2`), the bench that draws it and what stands in. draw.mjs draws them.
+// The first three hours of world 1 as a pair meets them (#1709), forty pictures in order: each its minute, the world's second and the place the voyage gives (core/Islands/Voyage, `voyage 1 2`), the bench that draws it and what stands in. draw.mjs draws them. `waiting` is the same minute with the first day waiting for the raft (FirstDayWaits, which these sums say again).
 const helm = [0.36, 1.35, -1.5], bow = [0.7, 1.55, 2.25], stern = [0.05, 1.5, 0.3];
 const mate = { dye: 1, hips: [0.62, 0.36, 0.68], yaw: 205, lean: 10, left: [0.8, 0.38, 0.35], right: [0.4, 0.5, 0.4], footLeft: [0.78, 0.03, 0.22], footRight: [0.44, 0.03, 0.2], headYaw: -12 };
 const steers = { dye: 0, hips: [0.36, 0.2, -1.62], yaw: 0, lean: 8, left: [0.03, 0.13, -1.32], right: [0.5, 0.32, -1.2], footLeft: [0.2, 0.02, -1.0], footRight: [0.52, 0.02, -0.98], headYaw: 8, headPitch: -2 };
@@ -49,3 +49,7 @@ export const story = [
   raft(179.1, 26993, 'home-at-dusk', 'Home at dusk, two and a half kilometres off', [1317, 1921], 230, { bearing: 230, pitch: -1, fore: true }, { steps: 3, isles: 'home' }),
   ashore(182.0, 27592, 'home-at-first-light', 'Home at first light, three hours after waking on the sand', [195, 971], 'home', '1000:300:1.6>845:126:9'),
 ].map((s, i) => ({ n: i + 1, hour: Number(((7 + s.world / 50) % 24).toFixed(2)), ...s }));
+
+const Sails = 905, EasesFrom = 11, Nears = 13.25, even = (world) => 7 + world / 50;
+const shown = (hour) => (hour <= EasesFrom ? hour : EasesFrom + (Nears - EasesFrom) * (1 - Math.exp(-(hour - EasesFrom) / (Nears - EasesFrom))));
+export const waiting = (s) => ({ ...s, hour: Number(((even(s.world) + shown(even(Math.min(s.world, Sails))) - even(Math.min(s.world, Sails))) % 24).toFixed(2)) });

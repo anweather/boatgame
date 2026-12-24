@@ -116,7 +116,7 @@ public partial class PauseMenu
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
         yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, save.hourShift), "loading a save");
         GameClock.MoveWorldTo(save.world);
-        if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
+        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits) = (save.hourShift, 0f);
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
