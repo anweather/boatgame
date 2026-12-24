@@ -28,6 +28,7 @@ import { structureFindings, readSettings as readStructure, Unlisted as structure
 import { readTests as readTestRows, testsProps } from '../lib/testprojects.mjs';
 import { modeFor, branchOf, split as splitFindings, readKnown, knownText as structureKnownText, readOwed, owedFindings } from '../lib/prototype.mjs';
 import { readList as readSwitchList } from './rules/switches.mjs';
+import { insideOf, countsOf, insideFindings, isInside, newIn, readKnown as readInside, KnownFile as insideKnownFile, held as insideHeld, said as insideSaid } from './rules/inside.mjs';
 import { coreFiles, ProjectFile as coreProjectFile } from './core-share.mjs';
 import { measure as coreShares, readKept as readCoreShares, shareFindings as coreShareFindings, KeptFile as coreShareFile } from './core-share.mjs';
 
@@ -110,6 +111,10 @@ Rules:
                issue, the date it began): a switch registered with an experiment's issue has a line (or is listed in
                tools/work/prototypes-known.txt as no prototype); a listed one is in the switch table, with that issue,
                off by default; an error in both modes
+  inside       (#1699, tools/work/rules/inside.mjs) a module's files over 400 lines, methods over 60 lines or four levels deep,
+               statics that can change, or names said nowhere else, more than its line in tools/work/inside-known.txt holds: an
+               error; a new one in a changed file is a warning; a line a module says its numbers. node tools/work/inside.mjs
+               [module] prints the worst first, with what the compiler finds nobody uses
   valley isle  the valley isle's file (unity/Assets/StreamingAssets/ValleyIsle, I20) is the bytes its record names, as the
                5e game's tool made them (tools/make/valley-isle.mjs check)`;
 
@@ -326,6 +331,22 @@ function structure(from, texts, changed, errors, everyPath) {
   }
 }
 
+function inside(from, texts, changed, everyPath, map, errors) {
+  const others = everyPath.filter((p) => !texts.has(p) && /^(tools|core|world|unity\/Assets|packages)\/.*\.(cs|mjs|unity|prefab|asset|mat|json|inputactions|csproj)$/.test(p));
+  const all = new Map([...texts, ...others.map((p) => [p, readOr(p)])]);
+  const { found, lines } = insideOf(all, map);
+  const counts = countsOf(found, map.order.filter((m) => lines.has(m))), known = readInside(readOr(insideKnownFile));
+  const { errors: over, fewer } = insideFindings(counts, known);
+  errors.push(...over);
+  const mine = [...changed.keys()].filter((p) => isInside(p) && texts.has(p));
+  const old = new Map([...all].filter(([p]) => !mine.includes(p)));
+  for (const p of mine) try { old.set(p, git('show', `${from}:${p}`)); } catch { }
+  if (mine.length) for (const f of newIn(found.filter((f) => mine.includes(f.path)), insideOf(old, map, new Set(mine)).found)) console.log(`warning: ${f.path}:${f.line}: inside: ${f.name ? f.name + ': ' : ''}${f.what}, new on this branch`);
+  for (const [m, c] of counts) console.log(`inside ${m}: ${insideHeld.map((k) => `${c[k]} ${insideSaid[k]}`).join(', ')}`);
+  for (const f of fewer) console.log(`note: the inside of a module got better, node tools/work/inside.mjs --write keeps it: ${f}`);
+  console.log(`the inside of the modules (tools/work/rules/inside.mjs, #1699): ${counts.size} modules, ${over.length} number(s) over ${insideKnownFile}`);
+}
+
 function main() {
   console.log(mode.mode === 'prototype'
     ? `lint: prototype mode (${mode.why}): the structure rules count as warnings; the walls stay errors (docs/work/prototype-mode.md)`
@@ -410,6 +431,7 @@ function main() {
   errors.push(...switches.errors);
   console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
   structure(from, texts, changed, errors, everyPath);
+  inside(from, texts, changed, everyPath, readMap(readOr('tools/work/modules.txt')), errors);
   const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);

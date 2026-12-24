@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 // Compiles the game's Unity code on a machine with no Unity open, or none at all: every assembly for the Editor, a Windows and a Mac player by Unity's own compiler, and with --shaders every shader in every keyword set the game can turn on (tools/check/unity-compile/).
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { root, unityDir } from '../lib/machine.mjs';
-import { versionOf } from '../lib/reopen.mjs';
-import { planFor, settingsOf, targets, walk, wholeOf } from './unity-compile/assemblies.mjs';
-import { editorData, lockedPackages, packageFolders } from './unity-compile/editor.mjs';
+import { targets, walk } from './unity-compile/assemblies.mjs';
+import { compiledGame } from './unity-compile/game.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
-import { compileAll, gathered } from './unity-compile/scripts.mjs';
+import { gathered } from './unity-compile/scripts.mjs';
 import { compileShaders } from './unity-compile/shaders.mjs';
 
 const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets <n>]
@@ -43,18 +42,11 @@ const cache = path.join(root, '.cache', 'unity-compile'), began = Date.now(), se
 const relative = (f) => path.relative(root, f).split(path.sep).join('/');
 
 async function main() {
-  mkdirSync(cache, { recursive: true });
-  const version = versionOf(unityDir), builtIn = lockedPackages(unityDir).filter((p) => p.source === 'builtin').map((p) => p.name);
-  const { data } = await editorData(version, cache, builtIn, console.log);
-  const packages = await packageFolders(unityDir, cache, data, console.log);
-  const assets = path.join(unityDir, 'Assets'), ours = packages.filter((p) => p.ours);
-  const metas = [metaFaults(assets, (f) => `unity/Assets/${f}`), ...ours.map((p) => metaFaults(p.folder, (f) => relative(path.join(p.folder, f))))].flat();
-  const whole = wholeOf([{ folder: assets, ours: true, id: 'assets', shown: (f) => `unity/Assets/${f}` }, ...packages.map((p) => ({ folder: p.folder, ours: p.ours, id: `${p.name}@${p.version}`, shown: (f) => (p.ours ? relative(path.join(p.folder, f)) : `${p.name}/${f}`) }))]);
-  const settings = settingsOf(unityDir), plans = new Map(targets.map((t) => [t.id, planFor(t, whole, { version, settings, packages })]));
+  const { data, version, packages, whole, plans, assets, results, untried, compiled, taken } = await compiledGame({ unityDir, root, cache, log: console.log });
+  const metas = [metaFaults(assets, (f) => `unity/Assets/${f}`), ...packages.filter((p) => p.ours).map((p) => metaFaults(p.folder, (f) => relative(path.join(p.folder, f))))].flat();
   const faults = [...metas.filter((m) => !m.left).map((m) => m.error), ...whole.faults];
   for (const e of faults) console.log(e);
   for (const m of metas.filter((m) => m.left)) console.log(`note: ${m.error}`);
-  const { results, untried, compiled, taken } = await compileAll({ plans, targets, version, data, cache, root });
   const all = new Set([...plans.values()].flatMap((p) => [...p.values()].filter((a) => a.ours).map((a) => a.name)));
   const failed = new Set(results.filter((r) => r.errors.length).map((r) => r.assembly)), few = new Map();
   for (const line of gathered(results, targets)) {

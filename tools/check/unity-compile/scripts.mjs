@@ -136,7 +136,7 @@ export async function compileAll({ plans, targets, version, data, cache, root })
     const { k, job, r } = await Promise.race(running.values());
     running.delete(k);
     finished.get(job.target.id).set(job.a.name, r.errors.length ? null : r);
-    results.push({ assembly: job.a.name, target: job.target.id, errors: r.errors });
+    results.push({ assembly: job.a.name, target: job.target.id, errors: r.errors, call: r.file && path.join(path.dirname(path.dirname(r.file)), 'call.rsp') });
   }
   writeFileSync(notes, JSON.stringify(known));
   await host?.close();
