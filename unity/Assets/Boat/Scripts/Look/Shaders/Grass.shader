@@ -29,6 +29,7 @@ Shader "Boat/Grass"
         _GrassSlab ("Shell's depth", Float) = 0.125
         _GrassLook ("How tall and thick, by island", Vector) = (1, 1, 0, 0)
         _GrownLook ("The grown island: the noise round today's middle", Vector) = (0, 0, 0, 0)
+        _FloorStrewn ("Under a crown: needles, broad leaves, moss, roots", Vector) = (0, 0.7, 0.3, 0.6)
         _GrassOff ("Ground kept clear of grass", 2D) = "black" {}
         _GrassOffRect ("Kept ground's place", Vector) = (0, 0, 0, 0)
         _GrassOffRagged ("How ragged the kept ground's edge is", Float) = 0
@@ -48,6 +49,7 @@ Shader "Boat/Grass"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ GROUND_NEW GROUND_LEGEND
+            #pragma multi_compile _ GROUND_UNDERFOOT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -59,6 +61,8 @@ Shader "Boat/Grass"
             #include "GroundLayers.hlsl"
             #include "GrassWind.hlsl"
             #include "../../Paths/Shaders/PathKit.hlsl"
+            #include "../../Paths/Shaders/TroddenGround.hlsl"
+            #include "Underfoot.hlsl"
             #include "../../World/Shaders/ValleyCells.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/GroundShade.hlsl"
@@ -79,7 +83,10 @@ Shader "Boat/Grass"
             float4 _GrassOffRect;
             float _GrassOffRagged;
             float4 _PathNearRect;
+            float4 _FloorStrewn;
             CBUFFER_END
+
+            static const float WoodLets = 0.07, MeadowWide = 1.2;
 
             struct Attributes
             {
@@ -101,6 +108,9 @@ Shader "Boat/Grass"
                 float lawn : TEXCOORD5;
                 float3 normalWS : TEXCOORD7;
                 half cloud : TEXCOORD8;
+                #if defined(GROUND_UNDERFOOT)
+                float wood : TEXCOORD9;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -143,6 +153,9 @@ Shader "Boat/Grass"
                 green = lerp(green, 0.75, _GrassLook.z * saturate(input.made.a - 1.0));
                 o.cloud = CloudShadow(ground.xz);
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * o.cloud, green);
+                #if defined(GROUND_UNDERFOOT)
+                o.wood = FloorCovered(FloorCrown(_PalmShade, q, _PalmShadeRect, palmShade.g), _FloorStrewn);
+                #endif
                 o.normalWS = n;
                 o.lawn = GrassLawn(cover, green, layer);
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
@@ -253,11 +266,18 @@ Shader "Boat/Grass"
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 float sprout = smoothstep(0.46, 0.66, GroundNoise(asToday * 3.3 + 5.0) * 0.6 + GroundNoise(asToday * 7.9 + 2.0) * 0.4);
                 grow = lerp(min(grow * 4.0, 0.8) * sprout, grow, input.lawn);
+                #if defined(GROUND_UNDERFOOT)
+                FloorSums floorSums = FloorSummed(q, 0.02, 0.0);
+                grow *= smoothstep(0.3, 0.55, floorSums.high + 0.55 * input.lawn) * lerp(1.0, WoodLets, FloorGives(input.wood, floorSums));
+                #endif
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
                 best.top = 1.0;
                 float covered = min(1.0, length(down) / max(downLength, 1e-5)), thinner = lerp(0.36, 1.0, input.lawn);
+                #if defined(GROUND_UNDERFOOT)
+                thinner *= MeadowWide;
+                #endif
                 [loop] for (int k = 0; k < steps && best.inside < 0.0; k++)
                 {
                     float2 on = asToday + down * k;
@@ -267,6 +287,10 @@ Shader "Boat/Grass"
                 }
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
+                #if defined(GROUND_UNDERFOOT)
+                clip(mat ? min(FloorGives(matShare, floorSums) - 0.5, verge.x - 0.15 + (floorSums.high - 0.5) * 0.5) : 1.0);
+                matShare = mat ? 1.0 : matShare;
+                #endif
                 clip(mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));

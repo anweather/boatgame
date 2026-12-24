@@ -101,14 +101,27 @@ public static class Scene
             Map("_PathKinds", PathNear.Kinds, PathEarthLook.Rows, PathEarthLook.Bytes(), 4, "nearest");
             Global("_PathFarLook", PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft);
         }
+        if (TroddenLook.Shown) Global("_TroddenWet", 0f, 0f, 0f, 1f);
         var village = island.Of<GroundLookStep.Made>().villageMap;
         if (village != null)
         {
             Map("_VillageGround", village.width, village.height, village.rgba, 4);
             Global("_VillageGroundRect", village.Rect.x, village.Rect.y, village.Rect.z, village.Rect.w);
+            if (village.trodden is { } trodden)
+            {
+                Map("_TroddenMap", trodden.wide, trodden.deep, trodden.rgba, 4);
+                Global("_TroddenRect", trodden.Rect.x, trodden.Rect.y, trodden.Rect.z, trodden.Rect.w);
+            }
         }
         var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
+        var floor = UnderfootFloor.Of(plan);
+        Global("_FloorStrewn", floor.needles, floor.leaves, floor.moss, floor.roots);
+        Global("_FloorOpen", floor.stones, floor.mud, floor.shells, floor.dust);
+        Paint("_FloorLitter", floor.litter);
+        Paint("_FloorPale", floor.pale);
+        Paint("_FloorGreen", floor.green);
+        Paint("_FloorEarth", floor.earth);
         Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
         Global("_Wet", p.wet);
         Global("_Columns", p.columns);
@@ -165,7 +178,7 @@ public static class Scene
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : of.eyes(name);
+            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : Looked(of.eyes, name, p => BeachPlants.GroundAt(island.heights, n, island.step, plan.half, p));
             string id = "eye" + seen.Count;
             bool fromFar = plan.Grown != null ? HomeScene.FromFar(plan, eye) : FarEyes.Is(name);
             beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
@@ -245,6 +258,18 @@ public static class Scene
         Field("beasts", beasts?.Shapes ?? "[]");
         Field("eyes", "[" + string.Join(",", seen) + "]");
         File.WriteAllText(Path.Combine(folder, "scene.json"), json.Append('}').ToString());
+    }
+
+    const float Feet = 0.55f;
+
+    static (Vector3 eye, Vector3 at) Looked(Func<string, (Vector3 eye, Vector3 at)> eyes, string name, Func<Vector2, float> ground)
+    {
+        var words = name.Split('~');
+        var (eye, at) = eyes(words[0]);
+        if (words.Length < 2) return (eye, at);
+        var way = new Vector2(at.x - eye.x, at.z - eye.z).normalized * (words[1] == "feet" ? Feet : float.Parse(words[1], Inv));
+        var on = new Vector2(eye.x, eye.z) + way;
+        return (eye, new Vector3(on.x, Mathf.Max(ground(on), 0f), on.y));
     }
 
     static string Nth(string words, int n) => words?.Split('+') is { } all ? all[n % all.Length] : null;
