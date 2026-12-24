@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // What the village's people are seen doing as they are carried over the sea (#1631), rows beside PersonActs' own and kept out of its list, so that a village at home bakes none of them: what each carries aboard, an arm given to the old, the fire's pot held and handed on, the bowl at noon, a hand on the rail, holding on as she heels, asleep in a heap, down her side, along the line and wading ashore with somebody on the back.
 public static class ActsAboard
 {
-    public static readonly (PersonThing thing, string name)[] OnTheHead = { (PersonThing.Bundle, "a bundle on the head"), (PersonThing.FullBasket, "a basket on the head"), (PersonThing.NetRoll, "a net on the head"), (PersonThing.BirdBasket, "a bird on the head"), (PersonThing.Gourd, "a gourd on the head"), (PersonThing.CookPot, "a pot on the head") };
+    public static readonly (PersonThing thing, string name)[] OnTheHead = { (PersonThing.Bundle, "a bundle on the head"), (PersonThing.FullBasket, "a basket on the head"), (PersonThing.NetRoll, "a net on the head"), (PersonThing.BirdBasket, "a bird on the head"), (PersonThing.Gourd, "a gourd on the head"), (PersonThing.CookPot, "a pot on the head"), (PersonThing.SailRoll, "a sail on the head"), (PersonThing.Chest, "a chest on the head") };
 
     public static List<PersonAct> Rows()
     {
@@ -21,8 +21,11 @@ public static class ActsAboard
         Loaded("carrying a bundle", "CarryInHands", PersonThing.Bundle);
         Loaded("carrying a bird", "CarryInHands", PersonThing.BirdBasket);
         Loaded("carrying a net", "CarryOnShoulder", PersonThing.NetRoll);
+        Loaded("carrying a sail", "CarryOnShoulder", PersonThing.SailRoll);
+        Loaded("carrying a chest", "CarryInHands", PersonThing.Chest);
         Going("the fire held high", HandJob.PotHigh, PersonThing.FirePot);
         foreach (var (thing, name) in OnTheHead) Going(name, HandJob.Load, thing, 1.8f, FaceShape.Effort);
+        Going("a pot home on the head", HandJob.Jar, PersonThing.CookPot);
         Going("the pot between two, right hand", HandJob.HangRight, PersonThing.CookPot);
         Going("the pot between two, left hand", HandJob.HangLeft);
         Going("a comb held close", HandJob.Hug, PersonThing.Comb);
@@ -49,6 +52,26 @@ public static class ActsAboard
         Rest("asleep", HandJob.Curl, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Posture.Curled);
         Rest("asleep on the knees", HandJob.Asleep, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Up);
         Rest("nodding off", HandJob.Nods, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Se);
+        void Gait(string name, float stride, float stoops, float leans)
+        {
+            var a = rows.Find(r => r.name == name + ", " + PersonActs.Word(Go));
+            (a.stride, a.stoops, a.leans) = (stride, stoops, leans);
+        }
+        Gait("carrying the fire", 0.8f, 0.01f, -0.03f);
+        Gait("carrying a bundle", 0.86f, 0.02f, -0.08f);
+        Gait("carrying a bird", 0.95f, 0f, -0.03f);
+        Gait("carrying a net", 0.84f, 0.03f, 0.09f);
+        Gait("carrying a sail", 0.74f, 0.05f, 0.13f);
+        Gait("carrying a chest", 0.7f, 0.05f, -0.1f);
+        Gait("the fire held high", 0.6f, 0.03f, 0f);
+        foreach (var (_, name) in OnTheHead) Gait(name, 0.7f, 0.03f, 0.02f);
+        Gait("the pot between two, right hand", 0.84f, 0.03f, 0.05f);
+        Gait("the pot between two, left hand", 0.84f, 0.03f, 0.05f);
+        Gait("giving an arm", 0.68f, 0f, 0.02f);
+        Gait("on an arm", 0.6f, 0.04f, 0.17f);
+        Gait("bearing somebody", 0.68f, 0.06f, 0.24f);
+        Gait("wading", 0.72f, 0.04f, 0.06f);
+        Gait("along a line", 0.58f, 0.05f, 0.16f);
         return rows;
     }
 }

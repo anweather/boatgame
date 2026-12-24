@@ -139,6 +139,8 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual int Stamp => 0;
 
+    protected virtual float Late(LiveVillage village, float t, int days) => t;
+
     protected virtual void Dawns(double world, float hour) { }
 
     protected virtual LiveNow Stands(int person, LiveNow n) => made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeCast.All[person].hut) ? default : n;
@@ -146,6 +148,8 @@ public class VillagePeople : MonoBehaviour
     protected virtual float? Voice(int person, float t) => null;
 
     protected virtual void MouthIs(int person, Vector3 at) { }
+
+    protected virtual bool GetsWet => false;
 
     protected virtual bool Away => Elsewhere;
 
@@ -364,7 +368,7 @@ public class VillagePeople : MonoBehaviour
             making = null;
             OnLaid(made.alive);
             centre = made.alive.middle;
-            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people, GetsWet);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
         }
@@ -372,6 +376,7 @@ public class VillagePeople : MonoBehaviour
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
+        if (day != made.day) t = Late(made.alive, t, day - made.day);
         if (Away)
         {
             foreach (var b in bodiesNear.Values) b.Show(false);
@@ -433,7 +438,7 @@ public class VillagePeople : MonoBehaviour
             {
                 shownWhole++;
                 wasWhole.Add(people[i].index);
-                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed, made.way != null);
+                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed, made.way != null, GetsWet);
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : made.sings != null ? made.sings.Voice(i, t) : Voice(i, t), made.way == null ? default : made.way.Of(i), ChildBy(i));
                 made.talk?.MouthIs(i, body.Mouth);
                 MouthIs(i, body.Mouth);

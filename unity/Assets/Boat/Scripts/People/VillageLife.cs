@@ -66,6 +66,9 @@ public struct LiveNow
     public float turn, seat, actTime, wasTime, wasSeat, share, pace;
     public PersonAct act, was;
     public Vector3? looks;
+    public FaceShape mood;
+    public float feels;
+    public bool wet;
     public LiveStay stay;
     public Quaternion tipped;
     public Vector2 bends;

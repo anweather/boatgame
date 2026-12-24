@@ -61,7 +61,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
 - `--rock degrees` what floats, heeled so far.
 - `scene new-village:<seed>:<days since the landing>[:<crew>] ...` the new village on its island (`core/Islands/NewVillageScene.cs`), 15 to 40 s
-  a picture; an eye 14 m up or more is taken as looking from above. `new-village:door:14@20.2` is the Evening Door as the game holds it, with its rock, the ship and the game's own people at that day and hour (`3.4@11`: raised as at day 3.4). `new-village marks <seed>` (0 the Door; core/Islands) says where things stand. Its
+  a picture; an eye 14 m up or more is taken as looking from above. `new-village:door:14@20.2` is the Evening Door as the game holds it, with its rock, the ship and the game's own people at that day and hour (`3.4@11`: raised as at day 3.4). `new-village:landing:<seconds>@<hour>` is so many seconds after (less than nought: before) the people who came in the ship are the new home's, with her, the rope and everybody (`--film` moves them; `they-land/film.mjs`). `new-village marks <seed>` (0 the Door; core/Islands) says where things stand. Its
   huts, palms and people are plain stand-ins. `python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
 
 **The sky and the air**
@@ -135,6 +135,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the crew's ship on the slip and her launch | `ship-on-the-slip/views.json` (keys `slip-<keel, ribs, planks, deck, whole>-<eighths done>`, `slip-launch` with `--time`: `Meshes/SlipScene.cs`) and its `film.mjs` |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |
+| the village landing at its new home, and the first night | `they-land/film.mjs` |
 | the crew's raft | `raft-made/views.json`, for `raft.mjs`: its own form, a view its steps, sea, light and who is aboard |
 | every place, a picture each | `city-from-ground/all-places.json` |
 

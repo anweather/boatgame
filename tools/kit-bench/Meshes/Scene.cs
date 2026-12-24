@@ -324,7 +324,7 @@ public sealed class Scene : IScene
         if (rains) Wet(middle);
         if (rains && ask.rain > 0f) Drips(from);
         if (ask.storm.Any) ReadyFor(ask.storm);
-        if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach, rains && ask.rain > 0.3f);
+        if (!float.IsNaN(ask.hour) && newVillage == null) Inhabited(from, eye, reach, rains && ask.rain > 0.3f);
         if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
@@ -501,8 +501,41 @@ public sealed class Scene : IScene
         if (village.Rock == null) return;
         var from = new Vector3(eye.x - village.shift.x, 6f, eye.y - village.shift.y);
         foreach (var c in village.Rock.cubes) Rock(c.levels[Mathf.Min(DoorRock.Levels - 1, DoorRock.LevelAt(c, from) + 1)], new Vector3(village.shift.x, 0f, village.shift.y));
+        if (village.way != null)
+        {
+            TheirShip(village);
+            return;
+        }
         var ship = EveningDoorIsle.Anchorage + village.shift;
         Shipped(new PlaceShip(new Vector3(ship.x + 26f, -ShipPlan.Waterline, ship.y + 34f), Quaternion.Euler(0f, 74f, 0f), (int)ShipStage.SailsAndName));
+    }
+
+    void TheirShip(NewVillageScene village)
+    {
+        var way = village.way;
+        way.Show(way.world);
+        int bare = way.Rising?.BareYards ?? 0;
+        var mesh = new KitMesh();
+        foreach (var p in ShipMade.Pieces(new ShipDress { age = ShipAge.LastNight, stage = ShipStage.SailsAndName, sailsSet = false, braced = 0f }))
+        {
+            if (p.sail && (bare >> p.mast & 1) != 0) continue;
+            mesh.Add(p.recipe, way.ship.at, way.ship.turn);
+            foreach (var g in p.recipe.glows) lamps.Add((way.ship.at + way.ship.turn * g.at, Mathf.Max(g.size.x, g.size.z), g.look, 1f));
+        }
+        built.Add(mesh);
+        if (!way.told.land.there) return;
+        var land = way.told.land;
+        var (vertices, normals, triangles) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
+        ShoreLine.Tube(ShoreLine.Points(way.ship.World(ShoreLine.AtTheBow), land.shore, land.inland, 0f, way.ground.height), 6, vertices, normals, triangles);
+        Skin("rope", "", new Color(0.55f, 0.46f, 0.32f), 0.05f, true).Laid(vertices, normals, triangles);
+        var stake = land.shore + land.inland * ShoreLine.StakeIn;
+        float foot = way.ground.height(stake);
+        var post = KitMesh.Made();
+        var r = new KitRecipe("plain", "a stake", BuildingRole.Street, true, 0f, 0f, 7) { floor = 0f };
+        r.Begin(KitPart.Post, CityLooks.Drift);
+        HomeParts.Bar(r, CityLooks.Drift, new Vector3(stake.x, foot - 0.4f, stake.y), new Vector3(stake.x, foot + ShoreLine.StakeHigh + 0.15f, stake.y), 0.11f);
+        post.Add(r, Vector3.zero, Quaternion.identity);
+        built.Add(post);
     }
 
     void Rock(DoorRockSkin s, Vector3 shift)

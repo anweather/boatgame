@@ -78,6 +78,22 @@ public sealed class PeopleRows
         return row;
     }
 
+    public const float WetCloth = 0.55f, WetSkin = 0.86f;
+
+    public Color32[] Wet(PersonRow p, PersonShape shape)
+    {
+        var row = Squares(p, shape);
+        for (int i = 0; i < row.Length; i++) row[i] = Wet(shape.painted[i].part, row[i]);
+        return row;
+    }
+
+    public static Color32 Wet(PersonPiece part, Color32 c)
+    {
+        if (part is PersonPiece.Iris or PersonPiece.Rest) return c;
+        float dark = part == PersonPiece.Skin ? WetSkin : WetCloth;
+        return new Color32((byte)(c.r * dark), (byte)(c.g * dark), (byte)(c.b * Mathf.Min(1f, dark * 1.06f)), c.a);
+    }
+
     public Color32 Recoloured(PersonRow p, PersonPiece part, Color32 c)
     {
         var model = models[p.model];

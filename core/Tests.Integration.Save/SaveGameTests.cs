@@ -466,6 +466,7 @@ public class SaveGameTests
         StringAssert.DoesNotContain("song", plain);
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
+        StringAssert.DoesNotContain("newHome", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(SaveGame.WithNoSong(Json.Write(new SaveGame { world = 5.0, carried = TheCarried })), Json, out _).carried);
         Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(none, ",\\s*\"(song|newHome|carried|shores)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");

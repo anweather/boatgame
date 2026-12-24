@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Who of the village sits where in the ship that carries them (#1627, S07), by household, in the ship's own frame (ShipPlan): a place on her decks by day, one to sleep in by night with the children in a heap on the sail, and one below for heavy weather, each clear of the wheel, the stairs, the hatch, the ladders, the pin rails and what her own look lays on her decks, with a way left past them on every deck (CarryPlanTests hold it). And what each carries that they would not leave behind, what it and they weigh, and where it lies. Nothing here moves: PeopleCarried says who is aboard, AboardAlive how they live there.
+// Who of the village sits where in the ship that carries them (#1627, S07), by household, in the ship's own frame (ShipPlan): a place on her decks by day, one to sleep in by night with the children in a heap on the sail, and one below for heavy weather, each clear of the wheel, the stairs, the hatch, the ladders, the pin rails and what her own look lays on her decks, with a way left past them on every deck (CarryPlanTests hold it). And what each carries that they would not leave behind, what it and they weigh, and where it lies. Nothing here moves: PeopleCarried says who is aboard, AboardAlive how they live there. The old song's singers who live with them (Singers of them, after the twenty-four) go with the lore keeper's household and sit about the ring.
 public enum DeckHours { Day, Night, Below }
 
 public readonly struct DeckSeat
@@ -42,7 +42,7 @@ public readonly struct Saved
 
 public static class CarryPlan
 {
-    public const int People = HomeCast.Count;
+    public const int People = HomeCast.Count, Singers = 5, Everybody = People + Singers;
     public const float GrownWeighs = 68f, OldWeighs = 58f, ChildWeighs = 26f, Seated = 0.36f, Lying = 0.14f, Stands = 0.95f;
 
     const float Main = ShipPlan.MainDeck, Low = ShipPlan.LowerDeck, Wheel = ShipPlan.WheelDeck, Fore = ShipPlan.ForeDeck;
@@ -93,6 +93,14 @@ public static class CarryPlan
         (HomeCast.Rar, new(PersonThing.BirdBasket, 2f, "carrying a bird", "a hen in a basket")), (HomeCast.Niloth, new(PersonThing.NetRoll, 12f, "carrying a net", "the long net")),
         (HomeCast.Sukir, new(PersonThing.FullBasket, 14f, "carrying a basket", "adzes and line, under the leaves")), (HomeCast.Loth, new(PersonThing.Bundle, 6f, "carrying a bundle", "sailcloth")), (HomeCast.Zenogok, new(PersonThing.NetRoll, 8f, "carrying a net", "the reef net")), (HomeCast.Viri, new(PersonThing.FullBasket, 10f, "carrying a basket", "salt and dried fish")), (HomeCast.Potath, new(PersonThing.Bundle, 3f, "carrying a bundle", "a bundle as big as he is")));
 
+    static readonly string[] sitting = { "arms round the knees", "leaning back", "arms round the knees" };
+
+    static readonly DeckSeat[] GuestsDay = GuestsAt(sitting, Main, (2.1f, 4.4f), (-2.1f, 4.4f), (2.1f, 3.3f), (2.1f, -1.75f), (2.1f, -0.9f));
+    static readonly DeckSeat[] GuestsNight = GuestsAt(new[] { "asleep on the knees" }, Main, (2.1f, 4.4f), (-2.1f, 4.4f), (2.1f, 3.3f), (2.1f, -1.75f), (2.1f, -0.9f));
+    static readonly DeckSeat[] GuestsBelow = GuestsAt(watch, Low, (2.1f, 2.3f), (2.1f, -1.5f), (-2.45f, -2.95f), (2.1f, -2.2f), (-2.8f, 1.8f));
+
+    static DeckSeat[] GuestsAt(string[] acts, float deck, params (float x, float z)[] at) => System.Array.ConvertAll(at, p => new DeckSeat(p.x, deck, p.z, p.x > 0f ? -90f : 90f, Up, 0f, acts));
+
     static readonly Dictionary<int, Vector3> Stowed = new()
     {
         [HomeCast.Pogok] = new(-1.15f, Main + 0.14f, 5.0f), [HomeCast.Vikir] = new(0.98f, Main + 0.09f, 4.62f), [HomeCast.Nek] = new(-2.08f, Wheel + 0.02f, -9.55f), [HomeCast.Riramu] = new(1.22f, Main + 0.14f, 4.42f), [HomeCast.Famer] = new(-2.95f, Main + 0.12f, -1.05f),
@@ -113,7 +121,7 @@ public static class CarryPlan
 
     static Saved[] Held(params (int who, Saved what)[] all)
     {
-        var saves = new Saved[People];
+        var saves = new Saved[Everybody];
         foreach (var (who, what) in all) saves[who] = what;
         return saves;
     }
@@ -131,9 +139,11 @@ public static class CarryPlan
         return all.ToArray();
     }
 
-    public static int HouseholdOf(int who) => System.Array.FindIndex(Households, h => System.Array.IndexOf(h, who) >= 0);
+    public static bool Guest(int who) => who >= People;
 
-    public static DeckSeat SeatOf(int who, DeckHours g) => (g switch { DeckHours.Night => Night, DeckHours.Below => Below, _ => Day })[who];
+    public static int HouseholdOf(int who) => Guest(who) ? HouseholdOf(Sings) : System.Array.FindIndex(Households, h => System.Array.IndexOf(h, who) >= 0);
+
+    public static DeckSeat SeatOf(int who, DeckHours g) => Guest(who) ? (g switch { DeckHours.Night => GuestsNight, DeckHours.Below => GuestsBelow, _ => GuestsDay })[who - People] : (g switch { DeckHours.Night => Night, DeckHours.Below => Below, _ => Day })[who];
 
     public static AgeBand AgeOf(int who) => who is HomeCast.Ratasen or HomeCast.Riramu or HomeCast.Famer or HomeCast.Neth or HomeCast.Zer ? AgeBand.Old : who is HomeCast.Pogok or HomeCast.Vikir or HomeCast.Tarith or HomeCast.Kal or HomeCast.Sugon or HomeCast.Kemu or HomeCast.Pono or HomeCast.Potath ? AgeBand.Child : AgeBand.Grown;
 
@@ -147,8 +157,9 @@ public static class CarryPlan
         return (Weighs(who), s.at + Vector3.up * (s.Lies ? Lying : s.posture == Posture.Stand ? Stands : Seated));
     }
 
-    public static IEnumerable<(float mass, Vector3 at)> Loads(System.Func<int, bool> aboard, DeckHours g)
+    public static IEnumerable<(float mass, Vector3 at)> Loads(System.Func<int, bool> aboard, DeckHours g, int singers = 0)
     {
+        for (int k = 0; k < singers && aboard(Sings); k++) yield return Load(People + k, g);
         for (int i = 0; i < People; i++)
         {
             if (!aboard(i)) continue;

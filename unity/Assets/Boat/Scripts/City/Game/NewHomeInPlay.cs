@@ -67,6 +67,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         NewHomeKept.Told -= Arrived;
         NewHomeKept.Lands -= Land;
         NewHomeLaid.Now = null;
+        Yards(0);
     }
 
     void Arrived(string text) => arrived = text;
@@ -90,6 +91,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     {
         Deeds = Told(GameClock.World - (day + FirstEvening) * RisingSettings.Default.daySeconds, none);
         changed = true;
+        if (AboardInPlay.Instance != null) AboardInPlay.Instance.AllHome(Deeds.FirstLanding);
         var cast = Castaway.Instance;
         if (cast != null && cast.CanSkip) cast.SkipTo(InTheWorld(OffTheLanding, 0f), Quaternion.Euler(0f, 90f, 0f), false);
         Debug.Log($"NEW HOME on day {day}{(none ? ", no timber brought" : "")}: {Deeds.Text}");
@@ -133,6 +135,17 @@ public sealed class NewHomeInPlay : MonoBehaviour
         NewHomeKept.Where = Rising is { FireLit: true } ? NewHomeKept.Where ?? new NewHomeAt(EveningDoorPlace.Centre + Laid.Plan.village.site.middle, EveningDoorPlace.Centre + EveningDoorIsle.Landing) : null;
         Drawn();
         Smokes();
+        Yards(Rising?.BareYards ?? 0);
+    }
+
+    static bool Awaited => AboardInPlay.Instance != null && AboardInPlay.Instance.ComingAshore;
+
+    static void Yards(int bare)
+    {
+        var ship = CityBoats.Ship;
+        if (ship == null || !ship.TryGetComponent<ShipLook>(out var look)) return;
+        var at = ship.transform.position;
+        look.bareYards = EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) < EveningDoorPlace.Half ? bare : 0;
     }
 
     void Hears()
@@ -187,12 +200,12 @@ public sealed class NewHomeInPlay : MonoBehaviour
                     here = true;
                     raised = b;
                 }
-        if (Shown != null && (!here || Rising == null))
+        if (Shown != null && (!here || Rising == null && !Awaited))
         {
             Destroy(Shown.gameObject);
             Shown = null;
         }
-        if (!here || Rising == null || Shown != null) return;
+        if (!here || Rising == null && !Awaited || Shown != null) return;
         var go = new GameObject("The new village");
         go.transform.SetParent(transform, false);
         go.transform.position = InTheWorld(Vector2.zero, 0f);
