@@ -1034,6 +1034,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs"                        Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/CrewKeys.cs"                                 Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/FacesFighting.cs"                            Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                      Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                    Module="boatplan" />
