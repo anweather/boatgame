@@ -414,3 +414,6 @@ of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads 
 - Hear it with no Unity: `soundrender sea-by-ear <folder> <wavs> <-sound-3's banks as WAVs> [only=8-gale]` sails the game's own raft and ship through
   eight places, each now, before and new. `core/Tests.Sound/SeaByEarTests`. The rounds, the numbers and what is unsure:
   `../../../../../docs/research/sound/the-sea-by-ear.md`. Nobody has heard it.
+
+**The deep by ear (brief 336, nothing in the game plays it yet):** `DeepHearing` says what is left of each sound at a depth, an hour and a distance, `DeepRecipes` makes the sounds no free recording was found for, `ReefSpeaks`
+the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound.md` says what plays where; `node tools/deep-by-ear/rules.mjs` after a change to `DeepHearing`.

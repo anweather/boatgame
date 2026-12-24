@@ -204,3 +204,17 @@ chair, the line and the last seat). The host decides and tells a line of numbers
 points, drawn a line renderer each like a boat's sheets), `RopeShapes` (the loose gutter, the nets, the kite), `Games/RopeFelt` (one's hands, eyes and sounds). The host tells numbers (`Shared.Send.RopeSaid`), a friend their hands (`RopeHand`). `DeedFolk` draws the few people of a deed, this
 one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and puts one where no ground is (`Play/SailorOnARope`). People: `Resources/PeakFolk`, by `tools/make/peak-folk.py`.
 **Gotchas:** a field added to `RopeRound` goes into `Told` and `Hears`; a change to it is turned for the page (`node tools/walk-code/make.mjs`). Metres are counted from the kerb (`RopeGround.Edge`), the drop is toward -z. Tests, pictures and the builder's page: `docs/design/studies/389-hold-the-rope-in-the-game/`.
+
+## The city under the sea (`-the-deep`, brief 361)
+
+`Deep/`: laid in open water, off by default, on nobody's map. **How to open it, what to look for, what it costs and what is missing:** `docs/design/studies/city-from-ground/quarters/deep/in-the-game.md`.
+
+- **Kept:** `DeepKept` (`Towns/the-deep.town`, written by the core's `deep-keep`) and `DeepFolkKept` (`the-deep.folk`, by `tools/deep-page/folk.mjs`), both made by `node tools/make/deep.mjs file`; opened on workers (`DeepOpened`).
+- **Laid:** `DeepInWorld` is the way in, 3 ms a frame: `DeepShown` (rock, houses, cloths), `DeepGrown` (small things, many a draw), `DeepMet` (colliders near), `DeepWaterShown` (what the shaders are told, the veil), `DeepFolkShown` (people).
+- **What is drawn from where, and how fine:** `DeepPicked` alone, with the table of sight; the bench and `deep-cost` ask it too.
+- **It lies turned half about** (`DeepTurned`), so that its wall looks to the noon sun: go through `Own` and `World`, never add the corner.
+- **People:** `DeepFolk` (who is where, plain), `DeepFolkTold` and `DeepHeld` (what the shader is told, what hands hold), `DeepFishes`. Change who they are in the page's `lives.js`.
+- **Shaders** `Shaders/Deep*`: everything is lit and seen by `DeepLit.hlsl`. `DeepNumbers.hlsl` and `DeepSkin.hlsl` are written by tools: change `DeepWater.cs` or the page's text.
+- **The bell:** `DeepRide` (plain, `LandPlan/Deep`) says where it hangs and what a pull on its cord does; `DeepSwum` steps it and carries the body; `the-bell-in-the-game.md` beside the study says what is missing.
+- **The sun:** `DeepSunReach` (plain, `LandPlan/Deep`) says how deep it reaches, `DeepSunShown` hands it over; rock and houses throw no shade in the game's own shadow picture.
+- **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).

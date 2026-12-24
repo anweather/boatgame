@@ -41,3 +41,6 @@ tools/update/*/bin/
 tools/update/*/obj/
 tools/sound/Bench/bin/
 tools/sound/Bench/obj/
+
+# the deep bench's built shaders and its waves' picture (tools/deep-bench)
+tools/deep-bench/build/

@@ -139,8 +139,8 @@ function through(a, t, x, z) {
   return a[t + 1] + u * (a[t + 4] - a[t + 1]) + v * (a[t + 7] - a[t + 1]);
 }
 
-const { Swims, FellIn, Stands } = { Swims: 1, FellIn: 2, Stands: 3 }, near_ = [0, 0, 0];
-function nearest(a, t, px, py, pz) {
+const { Swims, FellIn, Stands } = { Swims: 1, FellIn: 2, Stands: 3 }, met_ = [0, 0, 0];
+export function nearest(a, t, px, py, pz, near_ = met_) {
   const ax = a[t], ay = a[t + 1], az = a[t + 2], abx = a[t + 3] - ax, aby = a[t + 4] - ay, abz = a[t + 5] - az, acx = a[t + 6] - ax, acy = a[t + 7] - ay, acz = a[t + 8] - az;
   const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
   const set = (u, v) => {
@@ -292,7 +292,7 @@ export class Body {
         for (let h = over + r; h <= Tall - r + 0.01; h += 0.2) {
           if (h < lo || h > hi) continue;
           nearest(a, t, px, y + h, pz);
-          const dx = px - near_[0], dy = y + h - near_[1], dz = pz - near_[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          const dx = px - met_[0], dy = y + h - met_[1], dz = pz - met_[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if (!(d < r)) continue;
           const flat = Math.hypot(dx, dz), in_ = r - d;
           if (in_ <= most) continue;
