@@ -154,6 +154,30 @@ public sealed class Counted
         }
     }
 
+    public static (long triangles, int draws, long[] faces) RoundAFire(List<Batch> batches, Vector3 fire, float reach)
+    {
+        var faces = new long[6];
+        int draws = 0;
+        foreach (var b in batches)
+        {
+            if (!b.casts) continue;
+            Vector3 lo = b.lo - fire, hi = b.hi - fire;
+            var near = new Vector3(Mathf.Clamp(0f, lo.x, hi.x), Mathf.Clamp(0f, lo.y, hi.y), Mathf.Clamp(0f, lo.z, hi.z));
+            if (near.sqrMagnitude > reach * reach) continue;
+            for (int f = 0; f < 6; f++)
+            {
+                int axis = f / 2, one = (axis + 1) % 3, two = (axis + 2) % 3;
+                float most = f % 2 == 0 ? hi[axis] : -lo[axis];
+                if (most <= 0f || lo[one] > most || hi[one] < -most || lo[two] > most || hi[two] < -most) continue;
+                faces[f] += b.Triangles;
+                draws += b.draws;
+            }
+        }
+        long all = 0;
+        foreach (long f in faces) all += f;
+        return (all, draws, faces);
+    }
+
     void InTurn(List<Batch> drawn, Func<string, Tally> part)
     {
         var near = new float[Wide * High];

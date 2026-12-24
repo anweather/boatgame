@@ -207,6 +207,7 @@ public sealed partial class Where
     }
 
     public static bool Before;
+    static int LeastShade;
     BehindHills behind;
 
     bool Hid(Vector3 lo, Vector3 hi) => !Before && behind.Hides(lo, hi);
@@ -248,7 +249,7 @@ public sealed partial class Where
         if (!Before && shade != null && fromFire < VillageLevels.WholeTo)
             foreach (var cell in shade.cells)
             {
-                int l = ShadeCells.LevelAt(cell.Away(eye), 0);
+                int l = Mathf.Max(LeastShade, ShadeCells.LevelAt(cell.Away(eye), 0));
                 foreach (var tris in new[] { cell.shapes[l].tris, cell.shapes[l].sheets })
                 {
                     if (tris.Length == 0) continue;
@@ -328,6 +329,7 @@ public sealed partial class Where
             return;
         }
         Before = args.Contains("--before");
+        LeastShade = Array.IndexOf(args, "--shade-least") is >= 0 and var least ? int.Parse(args[least + 1]) : 0;
         var where = new Where(seed);
         Console.WriteLine($"made in {clock.Elapsed.TotalSeconds:0} s; ground {where.island.n} points a side, {where.island.step:0.00} m apart; the village {plan2(where)}");
         int w = Array.IndexOf(args, "--at");
@@ -337,9 +339,13 @@ public sealed partial class Where
             if (asked != null && !asked.Contains(name)) continue;
             clock.Restart();
             var view = new Counted(eye, at, 60f, Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y)));
-            var parts = view.Of(where.At(eye, view));
+            var handed = where.At(eye, view);
+            var parts = view.Of(handed);
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
             Table(parts);
+            var fire = new Vector3(where.plan.village.x - where.plan.centre.x, where.plan.Height(where.plan.village) + 1.75f, where.plan.village.y - where.plan.centre.y);
+            var round = Counted.RoundAFire(handed, fire, BonfireLight.WholeGathering.reach);
+            Console.WriteLine($"the fire's own shadows by night, six faces: {round.triangles / 1000f:0} thousand triangles in {round.draws} draws ({string.Join(", ", round.faces.Select(f => (f / 1000f).ToString("0")))})");
         }
     }
 
