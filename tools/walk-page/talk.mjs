@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { joined } from './lists.mjs';
 import { looksOfFolk } from './make.mjs';
 import { townOf } from './route.mjs';
 
@@ -33,4 +34,5 @@ try {
   console.log(e.stdout);
   process.exit(1);
 }
-for (const key of made) for (const to of ['page', 'out']) copyFileSync(join(folder, `talk-${key}.json`), join(here, to, `talk-${key}.json`));
+for (const key of made) copyFileSync(join(folder, `talk-${key}.json`), join(here, 'page', `talk-${key}.json`));
+joined(join(here, 'out'));

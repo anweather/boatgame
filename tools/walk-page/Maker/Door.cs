@@ -213,7 +213,19 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         return v * v * (3f - 2f * v);
     }
 
-    static Color Told(byte look, byte open)
+    static float Between(Dictionary<Vector3, float> known, Vector3 c)
+    {
+        float sum = 0f, all = 0f;
+        foreach (var (at, open) in known.OrderBy(k => (k.Key - c).sqrMagnitude).Take(3))
+        {
+            float share = 1f / (0.01f + (at - c).magnitude);
+            sum += open * share;
+            all += share;
+        }
+        return sum / all;
+    }
+
+    static Color Told(byte look, float open)
     {
         int kind = (look & 128) != 0 ? 15 : (look & 64) != 0 ? 4 : (look & 32) != 0 ? 8 : 0;
         return new Color(((look & 3) * 16 + kind) / 63f, (look >> 2 & 7) / 7f, open / 255f);
@@ -241,6 +253,7 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         eyes.Add(At(way[^1]) + Vector3.up * 4f);
         var parts = new List<Part>();
         Vista seen = new() { stone = new[] { DoorShift, 0f, DoorShift } }, coarse = new() { stone = new[] { DoorShift, 0f, DoorShift } };
+        var walls = new List<RockSkin>();
         int near = 0;
         using var r = new BinaryReader(File.OpenRead(Path.Combine(door.folder, "rock.bin")));
         Vector3 Read() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
@@ -277,13 +290,12 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
             {
                 var foot = new Vector3(mid.x, lo.y, mid.z);
                 var met = new Soup();
-                int unseen = Look("unseen rock", new Color(0.4f, 0.38f, 0.33f));
-                foreach (var f in Faces(fine))
+                for (int t = 0; t < fine.look.Length; t++)
                 {
-                    met.Add(f.a - foot, f.b - foot, f.c - foot, unseen, 0);
-                    seen.Add(f.a, f.b, f.c, f.ca, f.cb, f.cc);
+                    int i = fine.tris[t * 3], j = fine.tris[t * 3 + 1], k = fine.tris[t * 3 + 2];
+                    if ((fine.at[i].y + fine.at[j].y + fine.at[k].y) / 3f >= -3f) met.Add(fine.at[i] - foot, fine.at[j] - foot, fine.at[k] - foot, fine.look[t], 0);
                 }
-                foreach (var f in Faces(skins[1])) coarse.Add(f.a, f.b, f.c, f.ca, f.cb, f.cc);
+                walls.Add(fine);
                 near += met.Triangles;
                 parts.Add(new Part { corner = foot, turn = Quaternion.identity, name = "rock", levels = new[] { met, new Soup(), new Soup() }, fine = true });
                 continue;
@@ -307,7 +319,23 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
             Seen(seen, own);
             Seen(coarse, Mathf.Min(2, arch && off < 620f ? 1 : own + 1));
         }
-        if (Ledge(parts) is { } ledge)
+        int unseen = Look("unseen rock", new Color(0.4f, 0.38f, 0.33f));
+        var ledges = Ledge(parts);
+        for (int k = 0; k < walls.Count; k++)
+        {
+            var (own, wall) = (parts[k].levels[0], walls[k]);
+            var known = new Dictionary<Vector3, float>();
+            for (int v = 0; v < wall.at.Length; v++) known[wall.at[v] - parts[k].corner] = wall.open[v];
+            var open = own.corners.Select(c => known.TryGetValue(c, out float o) ? o : Between(known, c)).ToArray();
+            for (int t = 0; t < own.Triangles; t++)
+            {
+                int i = own.triangles[t * 3], j = own.triangles[t * 3 + 1], l = own.triangles[t * 3 + 2];
+                byte look = (byte)own.looks[t];
+                foreach (var to in new[] { seen, coarse }) to.Add(own.corners[i] + parts[k].corner, own.corners[j] + parts[k].corner, own.corners[l] + parts[k].corner, Told(look, open[i]), Told(look, open[j]), Told(look, open[l]));
+                own.looks[t] = unseen;
+            }
+        }
+        if (ledges is { } ledge)
         {
             parts.Add(ledge);
             parts.Add(HighPlace());
@@ -356,10 +384,10 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         highPlace = new Vector3(341.2f, up[^1] + 0.12f, 631.2f);
         bool Clear(Vector3 c) => !(new Vector2(c.x - highPlace.x, c.z - highPlace.z).magnitude < HighWide + 0.5f && c.y > highPlace.y - 0.7f && c.y < highPlace.y + 5f) && !Enumerable.Range(0, line.Length).Any(i => c.y > up[i] + 0.06f && c.y < up[i] + 2.7f && (line[i].at - new Vector2(c.x, c.z)).sqrMagnitude < 1.7f * 1.7f);
         foreach (var p in rocks.Where(p => p.name == "rock" && line.Any(w => (w.at - new Vector2(p.corner.x, p.corner.z)).sqrMagnitude < 2500f)))
-            for (int l = 0; l < 2; l++)
+            for (int l = 0; l < 1; l++)
             {
                 var own = p.levels[l];
-p.levels[l] = own.Split(t =>
+                p.levels[l] = own.Split(t =>
                 {
                     var m = (own.corners[own.triangles[t * 3]] + own.corners[own.triangles[t * 3 + 1]] + own.corners[own.triangles[t * 3 + 2]]) / 3f + p.corner;
                     return Enumerable.Range(0, line.Length).Any(i => Mathf.Abs(m.y - up[i]) < 9f && (line[i].at - new Vector2(m.x, m.z)).sqrMagnitude < 49f) || (new Vector2(m.x - highPlace.x, m.z - highPlace.z).magnitude < HighWide + 3f && Mathf.Abs(m.y - highPlace.y) < 9f) ? 1.1f : 0f;

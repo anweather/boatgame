@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, wri
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root, turner } from '../walk-code/make.mjs';
+import { joined } from '../walk-page/lists.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), build = join(here, 'build'), told = join(build, 'told/told.dll');
 const walk = join(root, 'tools/walk-page/page'), kept = join(here, 'kept'), Places = ['the-cay', 'home-village'];
@@ -24,10 +25,11 @@ export const begins = (to) => rules(to, ['Beach', 'Greeter', '--small'], 'Begins
 
 function files() {
   mkdirSync(out, { recursive: true });
-  for (const f of readdirSync(walk)) if (/\.(js|css|html)$|^sound-.*\.json$/.test(f)) cpSync(join(walk, f), join(out, f));
+  for (const f of readdirSync(walk)) if (/\.(js|css|html|webp)$|^sound-.*\.json$/.test(f)) cpSync(join(walk, f), join(out, f));
   for (const f of readdirSync(join(here, 'page'))) if (!f.endsWith('.css')) cpSync(join(here, 'page', f), join(out, f));
   writeFileSync(join(out, 'page.css'), readFileSync(join(walk, 'page.css'), 'utf8') + readFileSync(join(here, 'page/sail.css'), 'utf8') + readFileSync(join(here, 'page/morning.css'), 'utf8'));
   for (const f of readdirSync(kept)) cpSync(join(kept, f), join(out, f), { recursive: true });
+  joined(out);
 }
 
 export function cuts(folder, most = 960000) {

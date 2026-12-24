@@ -1,4 +1,5 @@
 // What a town sounds like to whoever walks in it: which of its sounds can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each (the game's own TownHearing.cs, out of rules.js), then played through the browser's own sound. It begins with the click that chooses a place, reads the walk page's own town and hour (window.walk), and lays one small button to be quiet beside the hour's. A town without a sound file is silent.
+import { listed } from './lists.js';
 import { TownHearing$, TownNow$, TownShape$, TownShape_Room$, TownSounds$, TownSounds_Clip$, TownSounds_Sound$ } from './rules.js';
 
 export const Every = 0.1, { Luck: unit, ShareAt: shareAt, Cutoff: cutoffOf } = TownHearing$;
@@ -165,12 +166,14 @@ export class Ears {
 
 export async function brought(context, key, from = '') {
   if (typeof window !== 'undefined' && window.walk?.sounds && !window.walk.sounds.has(key)) return null;
-  const first = await fetch(`${from}sound-${key}.json`);
-  if (!first.ok) return null;
-  const town = await first.json(), buffers = {};
-  const parts = await Promise.all(Array.from({ length: town.parts }, (_, i) => fetch(`${from}sound-${key}-${i}.json`).then((r) => r.json())));
+  const town = from ? await fetch(`${from}sound-${key}.json`).then((r) => (r.ok ? r.json() : null)) : await listed('sound', key), buffers = {};
+  if (!town) return null;
+  const shares = town.shared ?? {}, held = [...new Set(Object.values(shares))];
+  const asked = (names) => Promise.all(names.map((n) => fetch(`${from}${n}.json`).then((r) => r.json())));
+  const [parts, others] = await Promise.all([asked(Array.from({ length: town.parts }, (_, i) => `sound-${key}-${i}`)), asked(held.map((n) => `shared-${n}`))]);
   const whole = {};
   for (const p of parts) for (const [name, text] of Object.entries(p)) whole[name.split('+')[0]] = (whole[name.split('+')[0]] ?? '') + text;
+  for (const [name, n] of Object.entries(shares)) whole[name] = others[held.indexOf(n)][name];
   await Promise.all(Object.entries(whole).map(async ([name, text]) => {
     buffers[name] = await context.decodeAudioData(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer);
   }));

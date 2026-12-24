@@ -1,4 +1,5 @@
 // The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
+import { listed } from './lists.js';
 import { linked, program, told } from './gl.js';
 import { WordsLaid$ } from './rules.js';
 import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
@@ -34,7 +35,7 @@ export class Letters {
   of(people) {
     if (!this.all.has(people)) this.all.set(people, { ready: false, name: 'Georgia, serif', high: 0.69, colour: Colours[people] ?? Colours.home });
     const face = this.all.get(people);
-    face.comes ??= fetch(`letters-${people}.json`).then((r) => r.json()).then(async (said) => {
+    face.comes ??= listed('letter', people).then(async (said) => {
       const bytes = Uint8Array.from(atob(said.font), (c) => c.charCodeAt(0)), font = await new FontFace(said.name, bytes.buffer).load();
       document.fonts.add(font);
       Object.assign(face, { ready: true, name: `"${said.name}"`, high: said.high });

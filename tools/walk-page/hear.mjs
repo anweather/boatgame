@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { joined } from './lists.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), steps = join(here, '../../unity/Assets/Resources/TownSound'), PartMost = 900000, Before = 0.15;
 const [wavs, asked] = process.argv.slice(2), small = join(resolve(wavs), 'small'), song = existsSync(join(wavs, 'song.json')) ? JSON.parse(readFileSync(join(wavs, 'song.json'), 'utf8')) : null, game = JSON.parse(readFileSync(join(steps, 'cap-landing.json'), 'utf8'));
@@ -44,6 +45,7 @@ for (const file of readdirSync(join(here, 'heard')).filter((f) => !asked || aske
   writeFileSync(join(here, 'page', `sound-${key}.json`), JSON.stringify({ parts: parts.length, town: key, seed: list.seed, clips, sounds, feet: { sandUnder: list.feet.sandUnder, paved: [] } }));
   parts.forEach((p, i) => writeFileSync(join(here, 'page', `sound-${key}-${i}.json`), JSON.stringify(p)));
   if (existsSync(join(here, 'out'))) for (const f of readdirSync(join(here, 'page'))) if (f.startsWith(`sound-${key}`)) copyFileSync(join(here, 'page', f), join(here, 'out', f));
+  if (existsSync(join(here, 'out'))) joined(join(here, 'out'));
   console.log(`hear: ${key}: ${sounds.length - 4} sounds, ${Object.keys(clips).length} clips, ${(parts.reduce((n, p) => n + JSON.stringify(p).length, 0) / 1e6).toFixed(2)} MB`);
 }
 if (song) writeFileSync(join(here, 'heard-song.json'), `${JSON.stringify(song)}\n`);

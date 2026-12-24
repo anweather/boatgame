@@ -4,6 +4,7 @@ import { Leafage, Leaves } from './leaves.js';
 import * as shaders from './shaders.js';
 
 const Square = 16, Hard = /^(GiantCap|Puffball|ShelfStump|WhaleRibs|Backbone|JawGate|Seat|Hearth|WindWall|Cairn|CinderStones|SulphurVent|BankLedge|DeadThorn|BrushTree|StormLeft|WarmPools|Driftwood|Palm|Oak|Birch|RedPine|GreyStones|Sarsen|FallenPalm|RottenPalm|Forest|HillTree|Candlenut|Bamboo|Ironwood|ButtressTree|Pandanus|TreeFern|TreeHeliotrope|TropicalAlmond|BeachMahogany|Breadfruit|TallTree|MossLog|Worn|Peg|Pole)/, Lies = /^(Driftwood|StormLeft|FallenPalm|RottenPalm)/, Alike = /^(BoneCrust|Fireweed|CinderStones|BrushTree|DeadThorn|StepLog|Cairn|Bracken|GlowMoss|BankMoss|BankLedge|WetStreak|LaidBranch|ShelfStump|Marram|SeaKale|AirKelp|KelpHeap|Backbone|WoodFern|HillTree|Candlenut|Bamboo|ButtressTree|Taro|Ironwood|SwordGrass|Naupaka|TreeFern|Pandanus|Ginger|Palm|SpiderLily|RowWater|HillBush|Orchid|Husks|TreeHeliotrope|TropicalAlmond|BeachMahogany|MossLog|Croton|FallenFruit) /, Round = 24;
+const PalmsWholeTo = 100, PalmsSooner = 0.42, AmongPeople = 0.6;
 const hashed = (n) => ((Math.imul(n ^ (n >>> 13), 0x5bd1e995) >>> 8) & 0xffff) / 65536;
 
 function fewer(all, most) {
@@ -41,7 +42,7 @@ export class Plants {
     let corner = 0, face = 0;
     for (const k of f.kinds) {
       const kind = { ...k, cells: [], glow: null, levels: k.levels.map((l) => {
-        const own = { ...l, corner, face, whole: l.tris + (l.leaf?.tris ?? 0) };
+        const own = { ...l, to: l.to > PalmsWholeTo && l.to < 1e3 && k.name.startsWith('Palm ') ? l.to * PalmsSooner : l.to, corner, face, whole: l.tris + (l.leaf?.tris ?? 0) };
         corner += l.corners;
         face += l.tris;
         return own;
@@ -159,7 +160,7 @@ export class Plants {
 export class Flora {
   constructor(gl, town, can) {
     const p = (this.plants = town.flora);
-    Object.assign(this, { gl, can, s: linked(gl, program(gl, shaders.flora)), shade: linked(gl, program(gl, shaders.floraShade)), buffers: [gl.createBuffer(), gl.createBuffer()], sets: {}, glows: town.facts.flora.glows ?? {}, through: town.facts.flora.through ?? {} });
+    Object.assign(this, { gl, can, few: town.facts.life && !can.floraFew ? AmongPeople : 1, s: linked(gl, program(gl, shaders.flora)), shade: linked(gl, program(gl, shaders.floraShade)), buffers: [gl.createBuffer(), gl.createBuffer()], sets: {}, glows: town.facts.flora.glows ?? {}, through: town.facts.flora.through ?? {} });
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, p.corners, gl.STATIC_DRAW);
@@ -207,7 +208,7 @@ export class Flora {
     if (w && Math.hypot(eye[0] - w.eye[0], eye[1] - w.eye[1], eye[2] - w.eye[2]) < 0.8 && turned > 0.996 && w.wider === wider.key) return;
     this.was = { eye: [...eye], f: [...cam.f], wider: wider.key };
     let picked;
-    for (let share = 1; share > 0.12; share *= 0.88) if ((picked = this.plants.picked(eye, wider.seen, this.can, share)).triangles < this.can.floraMost) break;
+    for (let share = 1; share > 0.12; share *= 0.88) if ((picked = this.plants.picked(eye, wider.seen, this.can, share)).triangles < this.can.floraMost * this.few) break;
     this.put('seen', picked);
   }
 
@@ -248,7 +249,7 @@ export class Flora {
   }
 
   mirrored(all, counted) {
-    let left = this.can.floraFew ? 24e3 : 6e4, draws = this.can.floraFew ? 2 : 99;
+    let left = (this.can.floraFew ? 24e3 : 6e4) * this.few, draws = this.can.floraFew ? 2 : 99;
     const chosen = new Set(this.sets.seen.drawn.filter((d) => d.k.reach * d.k.most > 3 && (d.level !== d.k.levels[0] || d.k.levels.length === 1) && (left -= d.level.whole * d.count) > 0 && draws-- > 0));
     this.call(this.s, 'seen', all, counted, (d) => chosen.has(d));
     this.leaves?.call('seen', this.sets.seen, 'seen', all, counted, (d) => chosen.has(d));

@@ -1,0 +1,193 @@
+{
+ "seed": 1707,
+ "feet": {
+  "under": [
+   "moss",
+   "sand",
+   "boards"
+  ],
+  "sandUnder": -9
+ },
+ "clips": {
+  "leaves": {
+   "kbps": 40
+  },
+  "stream": {
+   "kbps": 48
+  },
+  "falls": {
+   "kbps": 48
+  },
+  "dove": {
+   "takes": 4,
+   "kbps": 40
+  },
+  "cricket": {
+   "kbps": 48
+  }
+ },
+ "sounds": [
+  {
+   "name": "the fall into its pool",
+   "clip": "falls",
+   "at": [
+    [
+     522,
+     122,
+     819
+    ]
+   ],
+   "near": 8,
+   "far": 420,
+   "steep": 1.2,
+   "level": 0.95
+  },
+  {
+   "name": "the fall far off, up the mountain",
+   "clip": "falls",
+   "at": [
+    [
+     519,
+     150,
+     819
+    ]
+   ],
+   "near": 80,
+   "far": 800,
+   "steep": 1.0,
+   "level": 0.3
+  },
+  {
+   "name": "the stream",
+   "clip": "stream",
+   "line": [
+    [
+     532,
+     113,
+     819
+    ],
+    [
+     542.8,
+     104.8,
+     819.9
+    ],
+    [
+     617.5,
+     76.2,
+     814.5
+    ],
+    [
+     690.9,
+     63.5,
+     799.4
+    ],
+    [
+     764.7,
+     32.9,
+     786.3
+    ],
+    [
+     842.3,
+     11.2,
+     768.0
+    ]
+   ],
+   "near": 3,
+   "far": 60,
+   "level": 0.4
+  },
+  {
+   "name": "wind in the leaves",
+   "clip": "leaves",
+   "place": "round",
+   "wind": true,
+   "level": 0.11
+  },
+  {
+   "name": "doves in the wood",
+   "clip": "dove",
+   "at": [
+    [
+     575,
+     125,
+     850
+    ],
+    [
+     600,
+     110,
+     790
+    ],
+    [
+     560,
+     130,
+     780
+    ]
+   ],
+   "every": 11,
+   "loose": 0.9,
+   "near": 9,
+   "far": 110,
+   "level": 0.26,
+   "hours": [
+    [
+     5,
+     0.3
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     18.6,
+     0.8
+    ],
+    [
+     19.6,
+     0
+    ]
+   ],
+   "pitch": [
+    0.94,
+    1.05
+   ]
+  },
+  {
+   "name": "crickets after dusk",
+   "clip": "cricket",
+   "at": [
+    [
+     560,
+     118,
+     840
+    ],
+    [
+     580,
+     112,
+     800
+    ],
+    [
+     620,
+     95,
+     830
+    ]
+   ],
+   "near": 7,
+   "far": 70,
+   "level": 0.2,
+   "hours": [
+    [
+     17.4,
+     0
+    ],
+    [
+     18.4,
+     0.8
+    ],
+    [
+     19.5,
+     1
+    ]
+   ]
+  }
+ ]
+}

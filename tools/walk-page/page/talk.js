@@ -1,4 +1,5 @@
 // Wave at somebody and they answer: who is meant by a wave (within five metres, in front), how they stop, turn and get on again, what they say (talk-<town>.json, made by the game's own rules of talk: tools/walk-page/talk.mjs), the words as lettering in the air by their head, read only by whoever waved, and the wordless murmur everybody near them hears: the game's own beats (Murmur) as a voice hummed here, a throat and a mouth worked out in numbers. Friends say to whom they talk, so that nobody answers two at once. It hangs on the page's own life and drawing from outside (window.walk) and changes nothing of them but the person spoken to. The beats, the voice and the choosing need no browser.
+import { listed } from './lists.js';
 import { Lettering } from './letters.js';
 import { Cloth } from './cloth.js';
 import { Moments, Rare, Song, sungWords, wordsAt } from './moments.js';
@@ -595,7 +596,7 @@ function talks() {
     of = life;
     if (!life) return;
     const key = w.drawn.town.facts.key;
-    if (!kept.has(key)) kept.set(key, fetch(`talk-${key}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    if (!kept.has(key)) kept.set(key, listed('talk', key).catch(() => null));
     kept.get(key).then((data) => {
       if (data && of === life && w.life === life) now = new Talking(life, w.drawn.town, w.drawn, data);
     });
