@@ -54,7 +54,7 @@ public sealed class SandRaft
         body.angularVelocity += Vector3.up * (turn * dt);
         raft.Tick(world, dt);
         if (body.position == was) body.AddForce(-force);
-        if (!rules.GoesRound(people == 0 && !aboard && !anchor.Holding, body.Touching > 0, false, sea.level - isle.Height(raft.At), dt)) return;
+        if (!rules.GoesRound(people == 0 && !aboard && !anchor.Holding, body.Touching > 0, false, raft.At, sand, dt)) return;
         round = RaftRound.From(isle.plan, raft.At, Flow(raft.At), sea.level);
         roundFor = 0f;
     }

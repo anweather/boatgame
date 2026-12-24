@@ -157,7 +157,7 @@ public class PulledUpTests
         bool Goes(bool alone, bool aground, bool swims, float seconds)
         {
             bool goes = false;
-            for (float t = 0f; t < seconds; t += Dt) goes |= rules.GoesRound(alone, aground, swims, 3f, Dt);
+            for (float t = 0f; t < seconds; t += Dt) goes |= rules.GoesRound(alone, aground, swims, Vector2.zero, Calm(), Dt);
             return goes;
         }
         Assert.IsFalse(Goes(false, false, false, 100f), "aboard, held, or at her stone");
@@ -222,5 +222,26 @@ public class PulledUpTests
         Assert.AreEqual(asked, dry);
         Assert.LessOrEqual(longest, RaftRound.MostTime);
         Assert.Greater(elsewhere, asked * 6 / 10);
+    }
+
+    [Test]
+    public void AfloatOrSailedNobodyAsksWhereTheSandIs()
+    {
+        int asked = 0;
+        var sand = new PulledUp.Sand(p => { asked++; return Beach(p); }, _ => 0f, 0f, raft.depth - 0.09f);
+        var rules = new PulledUp(raft);
+        foreach (var at in new[] { Landed(-20f), Landed(-1.2f), Landed(3f) })
+        {
+            rules.Step(at, Quaternion.identity, 0, Vector2.zero, sand, Dt);
+            rules.HalfIn(at, Quaternion.identity, Vector3.zero, 0f, false, true, false, sand, Dt);
+            rules.GoesRound(true, false, false, Vector2.zero, sand, Dt);
+        }
+        Assert.AreEqual(0, asked, "with no hand on her the ground under her changes nothing");
+        Assert.AreEqual((PulledUp.Lies.Free, 1f), (rules.Now, rules.Wet));
+        rules.Lay(PulledUp.Lies.Taken, Landed(-20f), Quaternion.identity);
+        Assert.IsTrue(rules.GoesRound(true, true, false, new Vector2(0f, -20f), sand, Dt), "taken into deep water she goes round at once");
+        Assert.AreEqual(1, asked);
+        rules.Lay(PulledUp.Lies.Taken, Landed(-2f), Quaternion.identity);
+        Assert.IsFalse(rules.GoesRound(true, true, false, new Vector2(0f, -2f), sand, Dt), "but not from the shallows");
     }
 }
