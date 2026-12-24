@@ -133,6 +133,7 @@ public sealed class BrokenSkin
                     if (sum == 0 || sum == 8) continue;
                     float mx = (ox + x + 0.5f) * cell, mz = (oz + z + 0.5f) * cell;
                     if (!of.InHole(mx, mz) && !of.InHole(mx - cell, mz) && !of.InHole(mx + cell, mz) && !of.InHole(mx, mz - cell) && !of.InHole(mx, mz + cell)) continue;
+                    var corner = new Vector3(ox + x, oy + y, oz + z) * cell;
                     int count = 0;
                     for (int axis = 0; axis < 3; axis++)
                         for (int e = 0; e < 4; e++)
@@ -150,10 +151,10 @@ public sealed class BrokenSkin
                             (hits[count], slopes[count], _) = crossings[known];
                             count++;
                         }
+                    var met = Meet(hits, slopes, count, corner, cell);
+                    if (cell <= 1f && sum < 4) met -= Bitten(met, slopes, count);
                     index[me] = at.Count;
                     sides.Add(x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2);
-                    var corner = new Vector3(ox + x, oy + y, oz + z) * cell;
-                    var met = Meet(hits, slopes, count, corner, cell);
                     at.Add(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)));
                 }
         for (int z = 1; z + 1 < S; z++)
@@ -168,7 +169,45 @@ public sealed class BrokenSkin
                 }
     }
 
+    const float BiteDeep = 0.42f, BiteWide = 1.15f, BiteFrom = 0f, SharpEdge = 0.6f;
+
+    static Vector3 Bitten(Vector3 p, Span<Vector3> slopes, int count)
+    {
+        float least = 1f;
+        var outward = Vector3.zero;
+        for (int k = 0; k < count; k++)
+        {
+            outward += slopes[k];
+            for (int o = 0; o < k; o++) least = Mathf.Min(least, Vector3.Dot(slopes[k], slopes[o]));
+        }
+        if (least > SharpEdge) return Vector3.zero;
+        float gone = BrokenCliffs.Noise((p.x + 0.7f * p.y) / BiteWide, (p.z - 0.6f * p.y) / BiteWide, 51) - BiteFrom;
+        return gone > 0f ? outward.normalized * (BiteDeep * Mathf.Min(1f, 1.6f * gone)) : Vector3.zero;
+    }
+
+    const int Rim = 2, W = Cells + 2 * Rim;
+    static readonly int[] beside = { W, -W, W * W, -W * W, 1, -1 };
+
     bool Stones(int ox, int oy, int oz)
+    {
+        var raw = new bool[W * W * W];
+        if (!Raw(raw, ox, oy, oz)) return false;
+        bool any = false;
+        for (int z = 0; z < S; z++)
+            for (int x = 0; x < S; x++)
+                for (int y = 0; y < S; y++) any |= solid[(z * S + x) * S + y] = Tidy(raw, ((z + 1) * W + x + 1) * W + y + 1);
+        return any;
+    }
+
+    static bool Tidy(bool[] raw, int at)
+    {
+        int stone = 0;
+        foreach (int to in beside)
+            if (raw[at + to]) stone++;
+        return raw[at] ? stone > 1 : stone >= 5;
+    }
+
+    bool Raw(bool[] raw, int ox, int oy, int oz)
     {
         bool any = false;
         for (int t = 0; t < 27; t++)
@@ -176,15 +215,15 @@ public sealed class BrokenSkin
             int a = t % 3 - 1, b = t / 3 % 3 - 1, c = t / 9 - 1, tx = (ox + 1 >> 5) + a, ty = (oy + 1 >> 5) + b, tz = (oz + 1 >> 5) + c;
             var rock = hold.Rock(tx, ty, tz, seen);
             if (CliffHold.Empty(rock)) continue;
-            int x0 = a < 0 ? 31 : 0, x1 = a > 0 ? 1 : 32, y0 = b < 0 ? 31 : 0, y1 = b > 0 ? 1 : 32, z0 = c < 0 ? 31 : 0, z1 = c > 0 ? 1 : 32;
-            var gone = hold.Fell(tx, ty, tz, x0, x1, z0, z1, b < 0 ? 1u << 31 : b > 0 ? 1u : uint.MaxValue, seen);
+            int x0 = a < 0 ? 32 - Rim : 0, x1 = a > 0 ? Rim : 32, y0 = b < 0 ? 32 - Rim : 0, y1 = b > 0 ? Rim : 32, z0 = c < 0 ? 32 - Rim : 0, z1 = c > 0 ? Rim : 32;
+            var gone = hold.Fell(tx, ty, tz, x0, x1, z0, z1, b < 0 ? 3u << 30 : b > 0 ? 3u : uint.MaxValue, seen);
             for (int z = z0; z < z1; z++)
                 for (int x = x0; x < x1; x++)
                 {
                     uint bits = CliffHold.Column(rock, z * 32 + x) & ~CliffHold.Column(gone, z * 32 + x);
                     if (bits == 0u) continue;
-                    int at = ((c * 32 + z + 1) * S + a * 32 + x + 1) * S + b * 32 + 1;
-                    for (int y = y0; y < y1; y++) any |= solid[at + y] = (bits >> y & 1u) != 0u;
+                    int at = ((c * 32 + z + Rim) * W + a * 32 + x + Rim) * W + b * 32 + Rim;
+                    for (int y = y0; y < y1; y++) any |= raw[at + y] = (bits >> y & 1u) != 0u;
                 }
         }
         return any;
@@ -251,7 +290,13 @@ public sealed class BrokenSkin
         var sr = spares[column];
         RockSide At(Vector3 p, out BrokenCliffs.Place place) => upright ? of.At(p, gr, hr, sr, seen, out place) : of.At(p, seen, out place);
         bool broke = At(air, out var far) != RockSide.Air;
-        At(rock, out var near);
+        if (At(rock, out var near) == RockSide.Air)
+        {
+            hit = (rock + air) * 0.5f;
+            n = (air - rock).normalized;
+            face = new StoneFace { side = RockSide.Wall, scar = near.bite > 0, fresh = near.bite > 0 };
+            return;
+        }
         bool parted = broke && Parted(near, far);
         for (int k = 0; k < 5 && (!broke || parted); k++)
         {

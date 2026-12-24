@@ -1,4 +1,4 @@
-// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `weigh <folder of rock.bin>` says how many faces each eye is shown; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
+// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `weigh <folder of rock.bin>` says how many faces each eye is shown; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -52,6 +52,11 @@ public static class E1660Program
         }
         var bake = new DoorBake(field);
         if (Given("--say", "0") == "1") bake.says = Say;
+        if (args[0] == "strew")
+        {
+            Strewn(bake, args[4], Path.Combine(args[3], DoorRock.FileName));
+            return 0;
+        }
         var tiles = bake.Tiles().ToList();
         Say($"{tiles.Count} squares of rock");
         bake.Falls(Path.Combine(args[1], "falls.bin"), tiles, Say);
@@ -161,12 +166,34 @@ public static class E1660Program
     static List<RockPiece> Laid(DoorBake bake, List<(int i, int j)> tiles, DoorPiece[] all, DoorRock rock, string folder)
     {
         var bed = new DoorLaid(DoorStanding.Bed(rock, EveningDoorHanded.Read(folder, rock)));
-        var laid = bed.Lay(bake.scars.Strewn().Concat(all.SelectMany(p => p.stones)), bake.MayLie);
+        var laid = bed.Lay(all.SelectMany(p => p.stones), bake.MayLie);
+        laid.AddRange(bed.Lay(bake.scars.Strewn(), bake.MayLie, true));
         int fallen = laid.Count;
         for (int round = 0; round < MostRounds && laid.Count < Stones; round++) laid.AddRange(bed.Lay(bake.Strewn(tiles, round), bake.MayLie).Take(Stones - laid.Count));
         Say($"{laid.Count} stones laid, {fallen} of them from where they fell; in all {string.Join(", ", bed.fates.Select(f => $"{f.Value} {f.Key}"))}");
         Say($"asked again: {bed.Asked(laid)}");
         return laid;
+    }
+
+    static void Strewn(DoorBake bake, string isle, string to)
+    {
+        var from = File.ReadAllBytes(Path.Combine(isle, DoorRock.FileName));
+        var rock = DoorRock.Of(from);
+        var bed = new DoorLaid(DoorStanding.Bed(rock, EveningDoorHanded.Read(isle, rock)));
+        bed.Already(rock.stones.Select(s => DoorStanding.Resting(rock, s)));
+        var laid = bed.Lay(bake.scars.Strewn(), bake.MayLie, true);
+        Say($"{laid.Count} stones laid on {rock.stones.Length}; {string.Join(", ", bed.fates.Select(f => $"{f.Value} {f.Key}"))}");
+        byte[] bytes;
+        StonesLie said;
+        do
+        {
+            bytes = DoorLight.WithStones(from, rock, laid);
+            said = DoorStanding.Lying(DoorRock.Of(bytes), EveningDoorHanded.Read(isle, DoorRock.Of(bytes)));
+        }
+        while (laid.RemoveAll(p => said.faults.Any(f => (f.at - p.at).magnitude < 0.06f)) > 0);
+        Say($"as read back from the file: {said}");
+        File.WriteAllBytes(to, bytes);
+        Say($"kept: {laid.Count} more stones, {bytes.Length / 1048576f:0.0} MB");
     }
 
     static void Drawn(DoorRock rock, string folder, string eyes, int wide, int each, bool grey)

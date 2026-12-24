@@ -84,6 +84,8 @@ float RockCracks(float3 p, float footprint)
     return max(1.0 - saturate(a / wide), 0.7 * (1.0 - saturate(b / wide))) * RockSeen(0.6, footprint) * saturate(0.4 + 1.6 * RockNoise(p / 5.0 + 3.0));
 }
 
+#include "RockMiddle.hlsl"
+
 struct BrokenStone
 {
     half3 old, dark, pale, rust, turfDeep, turfPale;
@@ -141,6 +143,19 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float cracks = heap ? 0.0 : RockCracks(p, footprint) * (column ? 0.2 : 0.34 - 0.16 * fresh) * (1.0 - grass);
     float joints = heap || column ? 0.0 : RockJoints(p, footprint) * (1.0 - grass);
     c *= (1.0 - 0.6 * cracks) * (1.0 - 0.2 * joints);
+    RockMiddle middle = (RockMiddle)0;
+    [branch] if (!heap)
+    {
+        middle = RockMiddleAt(p, n, float2(broad, patch), footprint);
+        float bare = 1.0 - grass;
+        c = lerp(c, lerp(half3(0.075, 0.062, 0.042), turf, saturate(0.4 + patch)) * (1.0 + 0.4 * grain), 0.7 * middle.ledge * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
+        c *= 1.0 + bare * (0.16 * (middle.own - 0.5) + (0.12 + 0.2 * fresh) * middle.lip + (0.1 + 0.25 * fresh) * middle.chip);
+        c *= (1.0 - 0.5 * bare * middle.shade) * (1.0 - 0.6 * bare * middle.joint);
+        float sheltered = saturate(1.0 - 1.9 * lies) * (1.0 - fresh) * smoothstep(3.0, 8.0, above);
+        half3 lodged = lerp(half3(0.062, 0.05, 0.034), half3(0.045, 0.066, 0.022), smoothstep(-0.1, 0.35, patch + 0.5 * grain));
+        c = lerp(c, lodged * (1.0 + 0.5 * grain), 0.6 * sheltered * bare * smoothstep(-0.55, 0.35, n.y + 0.3 * grain));
+        middle.bump *= bare;
+    }
     c *= lerp(0.62, 1.04, lies);
 
     float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
@@ -152,7 +167,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
 
     float e = max(0.05, footprint * 0.7);
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
-    r.bump = rise / e * ((heap ? 0.35 : 0.13) * lerp(1.0, 0.3, close));
+    r.bump = rise / e * (heap ? 0.35 * lerp(1.0, 0.3, close) : 0.13 * lerp(1.0, 0.6, close)) + middle.bump;
     [branch] if (footprint < 0.027)
         r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 0.5;
     return r;
