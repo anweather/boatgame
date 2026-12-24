@@ -57,7 +57,6 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public bool Grown => Plan.Grown(this);
     public Vector2 GrownHighestAt => Plan.GrownHighestAt(this);
     public float GrownHighest => Plan.GrownHighest(this);
-    public bool WoodsKnown => Plan.WoodsKnown(this);
     public float CapBase => Plan.CapBase(this);
     public Vector2 DockHead => Plan.DockHead(this);
     public Vector2 Anchor => Plan.Anchor(this);
@@ -155,7 +154,6 @@ public interface IIslandsSeen
     bool Grown(IslandSeen island);
     Vector2 GrownHighestAt(IslandSeen island);
     float GrownHighest(IslandSeen island);
-    bool WoodsKnown(IslandSeen island);
     float CapBase(IslandSeen island);
     Vector2 DockHead(IslandSeen island);
     Vector2 Anchor(IslandSeen island);

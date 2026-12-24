@@ -72,7 +72,6 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
         RockKept.Folder = On ? CacheFolder() : null;
-        RockKept.Shipped = System.IO.Path.Combine(Application.streamingAssetsPath, "IslandCache");
         WorkKept.CodeFrom(On ? () => WorkKept.CodeOf(CommandLine.Given, WallSets.PrintOf(Folder), typeof(RaisingStep).Assembly, IslandPlan.VillageWorks?.Method.Module.Assembly, HomePlanted.RoostsOf?.Method.Module.Assembly) : null);
     }
 
@@ -214,7 +213,6 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.later == null && WorkKept.On) LowWork.Run(WorkKept.Written);
         if (g.stream == null || g.kept == null) yield break;
         g.root = new GameObject("Broken cliffs") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.root.transform.SetParent(island.root.transform, false);

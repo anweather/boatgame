@@ -32,9 +32,7 @@ public class AsksSavedTests
         back.Tell(CrewAsksTests.Gave("coconut", 9, At(0)));
         back = Reread(back);
         b = back.Find(a.id);
-        int asked = KeepSoon.Asked;
         Assert.AreEqual(a.reward.coins, back.Collect(b, "bo"));
-        Assert.Greater(KeepSoon.Asked, asked, "a job paid is worth keeping at once");
         Assert.AreEqual(-1, back.Collect(b, "bo"));
         back = Reread(back);
         Assert.AreEqual(-1, back.Collect(back.Find(a.id), "bo"));

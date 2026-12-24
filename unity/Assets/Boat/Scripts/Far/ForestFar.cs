@@ -86,8 +86,7 @@ public static class ForestFar
         var ashore = new float[n * n];
         var top = new float[n * n];
         Color[] leaves = null;
-        LowWork.For(0, n, j =>
-        {
+        for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 var xz = plan.centre + new Vector2(-half + i * step, -half + j * step);
@@ -95,7 +94,6 @@ public static class ForestFar
                 ground[k] = plan.Shape(xz, out _, out rock[k], out ashore[k]);
                 top[k] = float.MinValue;
             }
-        });
         foreach (var t in tops)
         {
             float crown = t.crown;

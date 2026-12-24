@@ -79,39 +79,4 @@ public class FrameShareTests
         Assert.That(share.Left(0.001), Is.True);
         Assert.That(share.Left(0.0021), Is.False);
     }
-
-    static int Steps(FrameShare share, double workMs)
-    {
-        double clock = 0.0;
-        int steps = 0;
-        Assert.IsTrue(share.Begin("islands", 1, clock));
-        do
-        {
-            clock += workMs / 1000.0;
-            steps++;
-        }
-        while (steps < 1000 && share.More(clock));
-        share.End(clock);
-        return steps;
-    }
-
-    [Test]
-    public void InTheDarkAFrameDoesManyPartsAndInTheLightAFew()
-    {
-        var share = new FrameShare();
-        Assert.AreEqual(1, Steps(share, 1.0), "one part a frame while nothing new is on");
-        share.Join("rock");
-        Assert.AreEqual(2, Steps(new FrameShareWith("rock").share, 1.0));
-        share = new FrameShare { InTheDark = true };
-        Assert.That(Steps(share, 1.0), Is.InRange(59, 61), "nobody sees the frame");
-        Assert.IsFalse(share.Begin("far", 1, 1.0), "and still it ends, so that the bar moves");
-        Assert.IsTrue(share.Begin("far", 2, 1.0));
-    }
-
-    sealed class FrameShareWith
-    {
-        public readonly FrameShare share = new();
-
-        public FrameShareWith(string who) => share.Join(who);
-    }
 }

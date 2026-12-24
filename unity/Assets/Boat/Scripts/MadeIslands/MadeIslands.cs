@@ -862,7 +862,7 @@ public sealed class MadeIslands : IIslandSource
             if (working >= Workers) return;
             working++;
         }
-        LowWork.OutOfSight(Work);
+        LowWork.Run(Work);
     }
 
     void Work()

@@ -19,10 +19,6 @@ public class SaveGame
 
     public static string NotSaved(System.Exception e, string folder) =>
         e is System.IO.IOException || e is System.UnauthorizedAccessException || e is System.Security.SecurityException ? NotWritten(folder) : NotSavedElse;
-
-    public static string NotKept(string folder) =>
-        $"The game could not keep itself just now: it could not write to its folder ({folder}). Check the disk has room; it goes on trying.";
-
     public const string AsideNewer = "newer", AsideUnread = "unread";
 
     public int version = Version;
@@ -332,7 +328,7 @@ public class SaveGame
         return dot > 0 ? name.Substring(0, dot) + "." + why + name.Substring(dot) : name + "." + why;
     }
 
-    public static string Aside(ISaveStore store, string name, string problem)
+    static string Aside(ISaveStore store, string name, string problem)
     {
         int n = 1;
         while (store.Has(AsideOf(name, problem, n))) n++;

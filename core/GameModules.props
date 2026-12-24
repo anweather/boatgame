@@ -62,7 +62,6 @@
     <GameModuleFile Include="$(Game)World/IceStack.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceWeather.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                 Module="world" />
-    <GameModuleFile Include="$(Game)World/KeepSoon.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LadderPace.cs"                                  Module="world" />
@@ -133,7 +132,6 @@
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/BusyGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveField.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveMesh.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CavePlan.cs"                                 Module="landplan" />
@@ -214,7 +212,6 @@
     <GameModuleFile Include="$(Game)LandPlan/HomePlanted.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomePlantedSwitch.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeWalk.cs"                                 Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/HomesPalms.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IBrokenRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IWildWood.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                             Module="landplan" />
@@ -229,7 +226,6 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IsleFileGround.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/JoinedPieces.cs"                             Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/KnownTiles.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LaidLand.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLevels.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                 Module="landplan" />
@@ -1147,6 +1143,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWorkshops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakGround.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakLift.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakNets.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakPlace.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakWay.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurSwitch.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                             Module="islandmaker" />
@@ -1353,18 +1354,13 @@
     <GameModuleFile Include="$(Game)Asks/TradeDeed.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradePlaces.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradeThings.cs"                                  Module="asks" />
-    <GameModuleFile Include="$(Game)Save/CrewToCome.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                        Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveFormat.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveStore.cs"                                   Module="save" />
-    <GameModuleFile Include="$(Game)Save/KeepingTime.cs"                                  Module="save" />
-    <GameModuleFile Include="$(Game)Save/KeptSaves.cs"                                    Module="save" />
-    <GameModuleFile Include="$(Game)Save/KeptWriting.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/LooseSaved.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/MemorySaveStore.cs"                              Module="save" />
-    <GameModuleFile Include="$(Game)Save/RunMark.cs"                                      Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveCompare.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                     Module="save" />

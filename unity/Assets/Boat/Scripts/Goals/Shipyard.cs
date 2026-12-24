@@ -202,7 +202,6 @@ public sealed class Shipyard
             Uses(kit, line.good, line.own - lying);
         }
         foreach (var _ in q.pieces) paidAt.Add(now);
-        if (q.pieces.Count > 0) KeepSoon.Ask("a piece of the ship paid");
         return q.Total;
     }
 

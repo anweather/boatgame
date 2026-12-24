@@ -8,7 +8,7 @@ public partial class PauseMenu
 {
     void MakeTheSavedCityAhead()
     {
-        var kept = KeptSaves.Read(Store, SaveName, Format, out _);
+        var kept = SaveGame.Read(Store, SaveName, Format, out _);
         if (kept != null && kept.SeedKept && kept.cityLaid && CitiesInWorld.Instance != null) CitiesInWorld.Instance.Prepare(kept.islandsSeed, kept.standing);
     }
 

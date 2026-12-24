@@ -82,8 +82,6 @@ public sealed class SongStory
         }
     }
 
-    public int Chapters => Heard.Known + homeOn.Count + (SeenTheDoor ? 1 : 0) + (StormGivenAt > 0.0 ? 1 : 0);
-
     public void LandsAtTheDoor() => SeenTheDoor = true;
 
     public int VoiceOf(int line)

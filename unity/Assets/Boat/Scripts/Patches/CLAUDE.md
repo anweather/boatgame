@@ -155,7 +155,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 - **Unity's half (as planned):** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
   every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
-  is false). The save keeps every thing on `PatchThings` (the ship as `the ship`, each village building as `the village's <name>`), a `SaveGame.PatchesSaved` each from its `Patches.Still()` (its state copied on the frame, packed to text after, on a worker when the game keeps itself; `Menu/PauseMenuSave`), and a load gives each its own by name (`PatchThings.Load`: `UseDials`, then `PatchPack.Load`, then the thing's own redraw); a thing the save has nothing of loads as new (X30; before it nothing wrote them).
+  is false). The save keeps every thing on `PatchThings` (the ship as `the ship`, each village building as `the village's <name>`), a `SaveGame.PatchesSaved` each by `PatchThings.Kept`, and a load gives each its own by name (`PatchThings.Load`: `UseDials`, then `PatchPack.Load`, then the thing's own redraw); a thing the save has nothing of loads as new (X30; before it nothing wrote them).
 
 ## The fire's pace: about ten minutes for the ship (X20)
 

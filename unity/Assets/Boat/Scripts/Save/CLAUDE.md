@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
 - **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`, `SaveFieldsTests`: every field of a save of today's version (`Land/Tests/EverySaveField`, filled by reflection) written and read back by the core, and every field the core writes one Unity's `JsonUtility` writes too, B470; `SaveCompareTests`, B472; `SavesFoundAgainTests`: what a player finds again from an older or odd save; `KeepsItselfTests`, a played hour ended by force at every minute and every half-written file; `KeptSavesTests`; `RunMarkTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`, `SaveFieldsTests`: every field of a save of today's version (`Land/Tests/EverySaveField`, filled by reflection) written and read back by the core, and every field the core writes one Unity's `JsonUtility` writes too, B470; `SaveCompareTests`, B472; `SavesFoundAgainTests`: what a player finds again from an older or odd save) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
@@ -32,22 +32,6 @@ puts the world back from it.
   refusal (or to be pictured, `-notice-picture <file>`), the line alone waits for the menu to be opened. `StartNoticeTests`
   (`core/Tests.Save/`). `PauseMenu.Start` takes it (`StartNotice.Of`). `Read` takes the backup when the save will not
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
-- **The game keeps itself (#1730, `-keeps-itself`, on in a player's build):** `KeepingTime` says when (every five
-  minutes of play at a quiet moment, `QuietMoment`; at the latest after eight; at once, within a minute, after
-  `World/KeepSoon.Ask`, which whoever pays a job or a piece of the ship, sleeps a night, lands on a new shore or
-  turns a chapter calls; never twice in a minute). `KeptSaves` keeps three (`kept.json`, `kept.2.json`, `kept.3.json`)
-  beside the player's `save.json`, never over it, and is what the start and Load read: **the newest of all by its
-  `when`**, one that will not read passed over (`Broken` said), one from a newer game never read past, and set aside
-  before it would be pushed out. `KeptWriting` makes the text and the file on a worker, one at a time. A new field
-  of `SaveGame` needs nothing more to be in the kept one; what is gathered must be plain values nobody changes
-  after (a thing's patches as `Patches.Still()`, packed to text on the worker).
-- **A run's mark (#1730):** `RunMark` (`running.txt`: the process, when it began, its name) is written at the start and
-  taken away at the end; one left is a game that stopped by itself: the menu's line, and `Player-prev.log` copied into
-  `notes/`. A game started again by the one before, and one still running, are no crash.
-- **`CrewToCome`:** the places of the crew a save holds who are not here yet, in every save until each is back.
-- What it costs: `KeptCostTests` (`core/Tests.Integration.Save/`): a grown world 256,000 characters long is gathered in about
-  1 ms in the core (3.6 while the patches were packed there), its text and file 12 ms more on the worker; the menu's
-  Save does all of it, about 20 ms, on the frame. In Unity the log says it (`KEPT gathered in ...`).
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
   `GameFolder.Path`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
 - **`SaveCompare`** (B472): two saves set side by side field by field, into every list's items, by the fields the

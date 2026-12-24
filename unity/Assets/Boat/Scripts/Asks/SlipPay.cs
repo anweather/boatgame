@@ -1,6 +1,6 @@
 using System;
 
-// Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over left on the bench to be taken back. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are; what lies on the bench goes back into the purses it came from when the crew sails (GiveBack) and is written so by a save, though it lies there still (AsIfGivenBack), so no coin is ever only on a bench.
+// Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over left on the bench to be taken back. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are; what lies on the bench goes back into the purses it came from when the game is saved or the crew sails (GiveBack), so no coin is ever only on a bench.
 public sealed class SlipPay
 {
     public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused }
@@ -55,19 +55,6 @@ public sealed class SlipPay
         begun = double.NaN;
         foreach (var (player, coins) in from) bench.MoveCoins(asks.Purse(player), coins);
         from.Clear();
-    }
-
-    public string AsIfGivenBack(Func<string> written)
-    {
-        var (laid, bargain) = (new System.Collections.Generic.SortedDictionary<string, int>(from, StringComparer.Ordinal), begun);
-        GiveBack();
-        try { return written(); }
-        finally
-        {
-            foreach (var (player, coins) in laid)
-                if (asks.Purse(player).MoveCoins(bench, coins)) from[player] = coins;
-            begun = bargain;
-        }
     }
 
     public float Cutting(double now) => !Bargained ? 0f : (float)Math.Clamp((now - begun - Takes) / Cuts, 0.0, 1.0);

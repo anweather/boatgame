@@ -460,21 +460,6 @@ public sealed class Patches
 
     public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i], broken[i]);
 
-    public Patches Still()
-    {
-        var still = (Patches)MemberwiseClone();
-        still.heat = (int[])heat.Clone();
-        still.burnStep = (int[])burnStep.Clone();
-        still.dryMs = (int[])dryMs.Clone();
-        still.wet = (byte[])wet.Clone();
-        still.pitch = (byte[])pitch.Clone();
-        still.burning = (bool[])burning.Clone();
-        still.burnt = (bool[])burnt.Clone();
-        still.scorched = (bool[])scorched.Clone();
-        still.broken = (bool[])broken.Clone();
-        return still;
-    }
-
     public void Put(int i, in PatchState s)
     {
         heat[i] = s.heat;

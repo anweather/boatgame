@@ -135,7 +135,7 @@ public sealed class SlipInPlay : MonoBehaviour
         pay?.GiveBack();
         pay = null;
         coinsShown = 0;
-        AsksKept.AsIfGivenBack = null;
+        AsksKept.BeforeSaved = null;
         at = null;
         post = null;
         making = null;
@@ -376,7 +376,6 @@ public sealed class SlipInPlay : MonoBehaviour
         var rests = root.TransformPoint(way.Last.at);
         if (!story.Launch(now, rests, root.eulerAngles.y)) return;
         CrewBook.Here.Yard.Launch(CrewBook.Here.Yard.city, now);
-        KeepSoon.Ask("the ship launched");
         Debug.Log(string.Format(Inv, "SLIP a hand raised: she is launched at {0:0.0}, to lie at ({1:0.0}, {2:0.00}, {3:0.0})", now, rests.x, rests.y, rests.z));
         StartLaunch(story);
     }
@@ -520,7 +519,7 @@ public sealed class SlipInPlay : MonoBehaviour
         {
             payOf = asks;
             pay = new SlipPay(asks);
-            AsksKept.AsIfGivenBack = pay.AsIfGivenBack;
+            AsksKept.BeforeSaved = pay.GiveBack;
         }
         if (bench == null)
         {

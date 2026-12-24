@@ -45,7 +45,6 @@ public sealed partial class PathStonesStep : RaisingStep
             g.drawn.Add(drawn);
             island.near.Add(drawn);
             shown.Add(piece.square, drawn, meshes);
-            piece.square.levels.Clear();
         }
         g.pieces = null;
     }

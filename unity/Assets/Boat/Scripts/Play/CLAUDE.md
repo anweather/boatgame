@@ -586,11 +586,6 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   Quit saves when the run has a save to keep (made, loaded or continued, `keeping`) or when there is no save yet; a game
   started with `-new-game` (every tool's start, `tools/lib/machine.mjs` `startGame`; `-continue` asks for the continue)
   and quit leaves the save as it was. The Editor never continues by itself.
-- **The game keeps itself (#1730, `-keeps-itself`; `Menu/PauseMenuKeeping.cs`, `../Save/CLAUDE.md`):** every few minutes, beside
-  `save.json`, only alone or as the host. The start goes on from the newest of them all; the menu's Load is one row
-  while there is one save ("Load: as it was 4 minutes ago") and a page of them otherwise. Off in the Editor and in
-  every tool's run (`-nothing-new`). A host who starts again finds each friend's place as they join, if it is within
-  400 m of them. The log: `KEPT gathered in ...`, `KEPT written ...`, `RUN the one before did not end: ...`.
 - **No save while a load is under way (B446):** `SaveNow` refuses ("Not saved: your game is still loading."), so the
   menu's Save and Quit and leaving the game write nothing until the load is done.
 - **No save from a test scene (B447):** a scene with no wreck start (`Castaway`, so the city of bone's own scene from the

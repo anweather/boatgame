@@ -169,16 +169,4 @@ public class ChartDeedsTests
         ChartSaved.Into(chart, written);
         Assert.IsFalse(ChartSaved.Same(written, ChartSaved.Write(back), ref room), "a new place is a new text");
     }
-
-    [Test]
-    public void ANewShoreLandedOnIsWorthKeepingAtOnceAndAKnownOneIsNot()
-    {
-        var forest = IslandPlan.Forest(Seed);
-        var chart = new Chart(Seed);
-        int asked = KeepSoon.Asked;
-        chart.Landed(SouthShore(forest));
-        Assert.AreEqual(asked + 1, KeepSoon.Asked);
-        chart.Landed(SouthShore(forest));
-        Assert.AreEqual(asked + 1, KeepSoon.Asked);
-    }
 }

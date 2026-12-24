@@ -83,7 +83,7 @@ public class CrewBookInPlay : MonoBehaviour
         if (finding == null || findingFor != seed)
         {
             findingFor = seed;
-            finding = LowWork.OutOfSight(() => Look(seed));
+            finding = LowWork.Run(() => Look(seed));
             return false;
         }
         if (!finding.IsCompleted) return false;

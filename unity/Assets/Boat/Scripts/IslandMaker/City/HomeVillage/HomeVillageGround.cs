@@ -51,8 +51,7 @@ public static partial class HomeVillageGround
         var (lo, hi) = Bounds(plan);
         var map = new Map { corner = lo, texel = Texel, width = Mathf.CeilToInt((hi.x - lo.x) / Texel), height = Mathf.CeilToInt((hi.y - lo.y) / Texel) };
         map.rgba = new byte[map.width * map.height * 4];
-        LowWork.For(0, map.height, j =>
-        {
+        for (int j = 0; j < map.height; j++)
             for (int i = 0; i < map.width; i++)
             {
                 var p = map.Centre(i, j);
@@ -62,7 +61,6 @@ public static partial class HomeVillageGround
                 map.rgba[k + 2] = Byte(Damp(plan, p));
                 map.rgba[k + 3] = Byte(Mathf.Max(Shade(plan, p), DripShare * Drip(plan, p)));
             }
-        });
         map.paths.AddRange(Paths(plan));
         return map;
     }

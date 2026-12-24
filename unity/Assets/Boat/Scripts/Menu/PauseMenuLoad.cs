@@ -6,26 +6,20 @@ using UnityEngine;
 // The save put back into the world: the clock, the weather, the raft, the boats, the loose things and the crew where they were (SaveGame, PauseMenu).
 public partial class PauseMenu
 {
-    string loadAskedOf;
-
-    void AskLoad(string name)
+    void AskLoad()
     {
-        if (loadAskedOf == name && GameClock.RealFrameTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(name); }
+        if (GameClock.RealFrameTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(); }
         else
         {
-            loadAskedOf = name;
             loadAsked = GameClock.RealFrameTime;
             Say("Load: press again");
         }
     }
 
-    public void LoadNow() => LoadNow(null);
-
-    void LoadNow(string name)
+    public void LoadNow()
     {
         if (loading || !SavesHere) return;
-        writing.Finish(WritingWaitedFor);
-        var save = KeptSaves.Read(Store, SaveName, Format, name, out string said);
+        var save = SaveGame.Read(Store, SaveName, Format, out string said);
         if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
         Peers.Net.TakeBoatsBack();
         Show(false);
@@ -36,14 +30,10 @@ public partial class PauseMenu
         StartCoroutine(Loading(save));
     }
 
-    static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
-        at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
-
     void LoadDone()
     {
         if (!loading) return;
         loading = false;
-        keepingTime.Saved();
         Peers.Net.LetBoatsGo();
     }
 
@@ -194,14 +184,13 @@ public partial class PauseMenu
             else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet), save.yaw); }
             else s.Strand(save.standing, save.yaw);
         }
-        crewToCome.Expect(save.crew);
         if (Peers.Net.Hosting && save.crew.Count > 0)
         {
             yield return GameClock.WaitReal(1.5f);
             foreach (var c in Crews.Shared)
             {
                 if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
-                var at = crewToCome.Come(o.IsCrewPlace);
+                var at = save.crew.Find(c => o.IsCrewPlace(c.id));
                 if (at == null)
                 {
                     Debug.Log($"LOAD crew {o.CrewId}: no place saved for them (saved: {string.Join(", ", save.crew.ConvertAll(k => k.id))}), put beside the host");
@@ -209,11 +198,10 @@ public partial class PauseMenu
                     continue;
                 }
                 Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{MenuWords.WhereSaved(at.aboard, at.onShip, at.ownRaft)}");
-                o.PutBack(at.aboard ? BoatUnder(at, raft) : null, at.aboard ? at.feet : at.standing, at.yaw);
-                settled[o] = Settled;
+                var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
+                o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }
-        if (!KeepsItself) crewToCome.Expect(null);
         CrewChart.GiveTheOldTrack();
         LoadDone();
     }

@@ -51,10 +51,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   sum was given) over `RockKept` (reading and writing them, 200 MB at most): the broken rock, the grown home's ground, palms and shares
   (`HomePlanted`), an island's planting (`IslandPlanting.Kept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
   written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
-  that is not code: add it to its print. **With a build:** the first start of a new version makes them all, so ship them: start the build itself once with
-  the switches its players get, wait half a minute after the islands stand, and put what is then in `IslandCache/rock` into the build's own
-  `StreamingAssets/IslandCache` (`RockKept.Shipped`); each platform's build its own, for the code's print differs. **Mono is what the game runs on:** time with it too
-  (`dotnet publish core/Islands -c Release -r linux-x64 --self-contained -p:UseMonoRuntime=true -o core/Islands/bin/mono`), it is two to four times slower. Numbers and proof: `dotnet run --project core/Islands -c Release -- start-cost home kept <folder>`,
+  that is not code: add it to its print. Numbers and proof: `dotnet run --project core/Islands -c Release -- start-cost home kept <folder>`,
   `core/Tests.Integration.Islands/StartsQuicklyTests` (every stone where it was; memory, blocks and time within a tenth).
 - **No stone in the air** (#1660): `RockHold` (which cubes of a box are held: rock all the way down, or the heart of the mass; what juts out is
   followed from its tip and breaks where the section can no longer carry it), `CliffHold` (that asked of an island a tile at a time, one a fineness,

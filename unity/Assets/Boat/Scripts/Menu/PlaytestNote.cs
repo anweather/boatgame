@@ -9,7 +9,7 @@ public sealed class PlaytestNote
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static string Folder => Path.Combine(GameFolder.Path, "notes");
+    static string Folder => Path.Combine(GameFolder.Path, "notes");
 
     float taken = -10f;
 

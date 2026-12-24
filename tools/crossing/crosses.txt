@@ -267,6 +267,11 @@ IslandMaker/CityWallPoints.cs
 IslandMaker/CityWallStyles.cs
 IslandMaker/CityWallTowers.cs
 IslandMaker/CityYardHomes.cs
+IslandMaker/CloudPeak/CloudPeakGround.cs
+IslandMaker/CloudPeak/CloudPeakLift.cs
+IslandMaker/CloudPeak/CloudPeakNets.cs
+IslandMaker/CloudPeak/CloudPeakPlace.cs
+IslandMaker/CloudPeak/CloudPeakWay.cs
 IslandMaker/Earthwork.cs
 IslandMaker/Embankment.cs
 IslandMaker/EveningDoor/DoorFall.cs
@@ -344,7 +349,6 @@ Land/VillageStandInsPlan.cs
 Land/WaterCalls.cs
 LandPlan/BehindHills.cs
 LandPlan/BrokenCliffsSwitch.cs
-LandPlan/BusyGround.cs
 LandPlan/CaveField.cs
 LandPlan/CavePlan.cs
 LandPlan/CaySwitch.cs
@@ -568,11 +572,9 @@ Play/TownStride.cs
 Play/TwoHandsOn.cs
 Play/ViewClear.cs
 Play/Voyage.cs
-Save/CrewToCome.cs
 Save/FlaxPull.cs
 Save/ISaveFormat.cs
 Save/ISaveStore.cs
-Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Sea/SeaCliffs.cs
@@ -687,7 +689,6 @@ World/IceBody.cs
 World/IceKeeps.cs
 World/IceSaved.cs
 World/IslandsSent.cs
-World/KeepSoon.cs
 World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs

@@ -76,7 +76,6 @@ public sealed partial class RocksStep : RaisingStep
             g.near.Add(near);
             island.near.Add(near);
             shown.Add(piece.square, near, meshes, g.joined, pieces);
-            piece.square.levels.Clear();
         }
         foreach (var part in g.joined.Raise(g.part.transform, "Rocks, joined", material))
         {

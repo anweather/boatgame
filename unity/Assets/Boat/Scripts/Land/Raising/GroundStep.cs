@@ -45,7 +45,7 @@ public sealed partial class GroundStep : RaisingStep
     static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
     {
         Pack(island, g);
-        g.drawn = Drawn(island, g);
+        g.drawn = Drawn(g);
     }
 
     static void Pack(RaisedIsland island, Made g)
@@ -59,20 +59,21 @@ public sealed partial class GroundStep : RaisingStep
             high = Vector3.Max(high, island.verts[k]);
         }
         g.bounds = new Bounds((low + high) * 0.5f, high - low);
-        if (g.squares != null) return;
         if (island.looks != null)
         {
             g.packedLooks = new PackedLooks[count];
-            for (int k = 0; k < count; k++) g.packedLooks[k] = LookedAt(island, k);
+            for (int k = 0; k < count; k++)
+                g.packedLooks[k] = new PackedLooks { position = island.verts[k], normal = island.normals[k], color = island.colors[k], look = island.looks[k], over = island.overs[k] };
         }
         else
         {
             g.packed = new Packed[count];
-            for (int k = 0; k < count; k++) g.packed[k] = PackedAt(island, k);
+            for (int k = 0; k < count; k++)
+                g.packed[k] = new Packed { position = island.verts[k], normal = island.normals[k], color = island.colors[k] };
         }
     }
 
-    static DrawnTile[][] Drawn(RaisedIsland island, Made g)
+    static DrawnTile[][] Drawn(Made g)
     {
         if (g.squares == null) return null;
         var drawn = new DrawnTile[g.squares.Count][];
@@ -84,18 +85,13 @@ public sealed partial class GroundStep : RaisingStep
             for (int l = 0; l < drawn[k].Length; l++)
             {
                 var piece = square.levels[l];
-                var tile = drawn[k][l] = new DrawnTile { tris = piece.tris, bounds = bounds };
-                if (island.looks != null) tile.packedLooks = System.Array.ConvertAll(piece.corners, c => LookedAt(island, c));
-                else tile.packed = System.Array.ConvertAll(piece.corners, c => PackedAt(island, c));
+                drawn[k][l] = new DrawnTile { tris = piece.tris, bounds = bounds, packedLooks = g.packedLooks != null ? CornerPiece.Taken(g.packedLooks, piece.corners) : null, packed = g.packedLooks == null ? CornerPiece.Taken(g.packed, piece.corners) : null };
             }
-            square.levels.Clear();
         });
+        g.packed = null;
+        g.packedLooks = null;
         return drawn;
     }
-
-    static Packed PackedAt(RaisedIsland island, int k) => new() { position = island.verts[k], normal = island.normals[k], color = island.colors[k] };
-
-    static PackedLooks LookedAt(RaisedIsland island, int k) => new() { position = island.verts[k], normal = island.normals[k], color = island.colors[k], look = island.looks[k], over = island.overs[k] };
 
     internal static int Corners(Mesh mesh, Packed[] packed, PackedLooks[] packedLooks)
     {
@@ -195,7 +191,7 @@ public sealed partial class GroundStep : RaisingStep
         {
             var shown = island.Of<LandShownStep.Made>();
             var pieces = new List<int[]>();
-            var raising = g.drawn[0].Length <= OwnShapes ? null
+            var raising = g.squares[0].levels.Count <= OwnShapes ? null
                 : g.drawn[0][0].packedLooks != null ? JoinedInParts(island, g, Joined(g, t => t.packedLooks, LayoutWithLooks, pieces))
                 : JoinedInParts(island, g, Joined(g, t => t.packed, Layout, pieces));
             for (int k = 0; k < g.drawn.Length; k++)

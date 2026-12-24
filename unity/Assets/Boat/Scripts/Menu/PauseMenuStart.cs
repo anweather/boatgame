@@ -9,15 +9,14 @@ public partial class PauseMenu
     IEnumerator Start()
     {
         var args = CommandLine.Given;
-        var start = StartNotice.Of(Store, SaveName, Format, Application.version, args, MarksTheRun(args));
+        var start = StartNotice.Of(Store, SaveName, Format, Application.version, args);
         notice = start.Text;
         updateLine = start.Update;
         if (!start.SaveRefused) MakeTheSavedCityAhead();
         if (start.SaveRefused) Debug.Log("SAVE refused at the start: " + start.Refused);
         if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
         if (System.Array.IndexOf(args, StartedNew) >= 0) keeping = true;
-        continuing = !start.SaveRefused && ContinuesOnLaunch(args);
-        if (continuing) StartCoroutine(Continuing());
+        if (!start.SaveRefused && ContinuesOnLaunch(args)) StartCoroutine(Continuing());
         if (start.OpensTheMenu(args))
         {
             float waited = 0f;
@@ -45,8 +44,6 @@ public partial class PauseMenu
     void Leaving()
     {
         if (keeping && !Crew && !friendsWorld) SaveNow();
-        writing.Finish(WritingWaitedFor);
-        UnmarksTheRun();
     }
 
     public const string FriendsWorldNotSaved = "Not saved: this world is your friend's. Your own save is kept as it was.";
@@ -63,7 +60,7 @@ public partial class PauseMenu
 
     public static bool SavesHere => Castaway.Instance != null;
 
-    bool ContinuesOnLaunch(string[] args) => !Application.isEditor && SavesHere && !Crew && System.Array.IndexOf(args, NewGame) < 0 && System.Array.IndexOf(args, StartedNew) < 0 && KeptSaves.Any(Store, SaveName);
+    bool ContinuesOnLaunch(string[] args) => !Application.isEditor && SavesHere && !Crew && System.Array.IndexOf(args, NewGame) < 0 && System.Array.IndexOf(args, StartedNew) < 0 && SaveGame.Saved(Store, SaveName);
 
     IEnumerator Continuing()
     {
@@ -73,7 +70,6 @@ public partial class PauseMenu
             waited += GameClock.FrameTookSeconds;
             yield return null;
         }
-        continuing = false;
         if (Crew)
         {
             Debug.Log("SAVE not continued: in a friend's game by now");
@@ -87,7 +83,7 @@ public partial class PauseMenu
 
     void AskNewGame()
     {
-        if (!KeptSaves.Any(Store, SaveName) || GameClock.RealFrameTime - newAsked < 3f) StartNew();
+        if (!SaveGame.Saved(Store, SaveName) || GameClock.RealFrameTime - newAsked < 3f) StartNew();
         else
         {
             newAsked = GameClock.RealFrameTime;

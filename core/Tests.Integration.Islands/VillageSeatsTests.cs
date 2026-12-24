@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class VillageSeatsTests
 {
-    const float AShortWalk = 45f;
+    const float AShortWalk = 30f;
 
     static string Told(string name, SettlementPlan plan, List<LaidSeat> rests, out float furthest)
     {

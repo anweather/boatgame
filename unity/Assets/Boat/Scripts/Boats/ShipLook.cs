@@ -54,7 +54,6 @@ public class ShipLook : MonoBehaviour
     public bool CalledAt(string city, string gift)
     {
         if (!Story.CallAt(gift)) return false;
-        KeepSoon.Ask("the ship called at a city");
         foreach (var k in ShipMade.Keepsakes)
             if (k.gift == gift) boat.Tell($"{city} gives the ship {k.what}. It hangs {k.where}.");
         Debug.Log($"SHIP called at {city}: {gift} aboard");

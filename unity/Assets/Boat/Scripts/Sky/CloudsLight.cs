@@ -16,8 +16,6 @@ public static class CloudsLight
 
     public static bool On => Asked || Chosen;
 
-    public static float ReflectedStepsMost(float stepScale) => On ? StepsMost * stepScale / StepScale : 0f;
-
     public static void Choose(int detail, bool detailGiven, bool keptLight, string vendor, string card, int megabytes)
     {
         bool byCard = detail == 1 && !detailGiven;

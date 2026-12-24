@@ -13,7 +13,7 @@ public static class IslandPlantsHanded
         int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground);
-        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, peak = ground.Peak, thinned = shape.recipe.radius >= BusyGround.ThinnedFrom };
+        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, peak = ground.Peak };
         if (DinosaurSwitch.On && sites != null && sites.grant == SiteGrant.Wild && WildWoods.Settles is { } settles) planted.wild = (solids, gone) => settles(worldSeed, plan.centre, shape, solids, gone);
         foreach (var w in shape.ways)
             for (int k = 1; k < w.points.Count; k++) planted.Add(new Vector2(w.points[k - 1].x, w.points[k - 1].z), new Vector2(w.points[k].x, w.points[k].z), w.halfWidth);

@@ -13,8 +13,7 @@ using UnityEngine.InputSystem;
 //
 // The save (B16) is a SaveGame (Save/): the menu makes it from the world and puts the world back from it,
 // kept with FileSaveStore beside the game's data in Unity's JSON. It is the host's to save and load, and it
-// is written on leaving once a save has been made or loaded. Every few minutes the game keeps itself beside it
-// (PauseMenuKeeping), and Load says what there is.
+// is written on leaving once a save has been made or loaded.
 public partial class PauseMenu : MonoBehaviour
 {
     public static bool Open
@@ -30,7 +29,7 @@ public partial class PauseMenu : MonoBehaviour
 
     const float RepeatsAfter = 0.4f, RepeatsEach = 0.12f, PressedAgainWithin = 3f, SaidFor = 4f;
 
-    enum Page { Main, Together, Keys, Code, Settings, Debug, Advanced, Load }
+    enum Page { Main, Together, Keys, Code, Settings, Debug, Advanced }
 
     void Awake()
     {
@@ -99,8 +98,6 @@ public partial class PauseMenu : MonoBehaviour
     {
         using var cost = Cost.Of("PauseMenu.Update");
         if (Crew && Shared.Crew) friendsWorld = true;
-        KeepItself();
-        PutTheCrewBack();
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         var mouse = Mouse.current;
@@ -178,7 +175,6 @@ public partial class PauseMenu : MonoBehaviour
     public void Show(bool open)
     {
         Open = open;
-        if (open) LookForSaves();
         useGUILayout = open;
         page = Page.Main;
         aimed = -1;
@@ -255,7 +251,6 @@ public partial class PauseMenu : MonoBehaviour
         bool together = !Alone, crew = Crew;
         if (page == Page.Main) AddMain(together, crew);
         else if (page == Page.Keys) AddKeys();
-        else if (page == Page.Load) AddLoad();
         else AddTogether(net, together, crew);
         DrawItems();
         if (page == Page.Main && crew) GUILayout.Label(MenuWords.HostSaves, note);
@@ -295,23 +290,15 @@ public partial class PauseMenu : MonoBehaviour
     void AddMain(bool together, bool crew)
     {
         if (notice != null) GUILayout.Label("<b>" + notice + "</b>", note);
-        if (notKept != null) GUILayout.Label("<b>" + notKept + "</b>", note);
         items.Add(("Resume", () => Show(false)));
         items.Add(("Play together", () => GoTo(Page.Together)));
         if (!crew && SavesHere) items.Add(("Save", SaveNow));
-        if (!crew && SavesHere && saves.Count == 1) items.Add((PressAgain(KeptSaves.OneRow(saves[0].words), loadAsked), () => AskLoad(saves[0].name)));
-        if (!crew && SavesHere && saves.Count > 1) items.Add(("Load", () => GoTo(Page.Load)));
+        if (!crew && SavesHere && SaveGame.Saved(Store, SaveName)) items.Add((PressAgain("Load", loadAsked), AskLoad));
         if (!together && SavesHere) items.Add((PressAgain("New game", newAsked), AskNewGame));
         items.Add(("Settings", () => GoTo(Page.Settings)));
         items.Add(("Keys", () => GoTo(Page.Keys)));
         items.Add(("Debug", () => GoTo(Page.Debug)));
         items.Add(("Quit", QuitNow));
-    }
-
-    void AddLoad()
-    {
-        foreach (var (name, words) in saves) items.Add((PressAgain(words, loadAskedOf == name ? loadAsked : -10f), () => AskLoad(name)));
-        AddBack();
     }
 
     void DrawItems()

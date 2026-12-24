@@ -62,22 +62,4 @@ public class CloudsLightTests
             Assert.That(System.Math.Abs(x - bx) + System.Math.Abs(y - by), Is.GreaterThan(1), $"frame {f} is beside the one before");
         }
     }
-
-    [Test]
-    public void TheReflectedSkyStopsWhereTheLightCloudsStop()
-    {
-        var was = (CloudsLight.Asked, CloudsLight.Chosen);
-        try
-        {
-            (CloudsLight.Asked, CloudsLight.Chosen) = (false, false);
-            Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.Zero, "the full clouds are marched to their end in the reflection too");
-            CloudsLight.Chosen = true;
-            Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.EqualTo(CloudsLight.StepsMost / 2f).Within(1e-3f), "steps twice as long, half as many");
-            Assert.That(CloudsLight.ReflectedStepsMost(CloudsLight.StepScale), Is.EqualTo(CloudsLight.StepsMost).Within(1e-3f));
-        }
-        finally
-        {
-            (CloudsLight.Asked, CloudsLight.Chosen) = was;
-        }
-    }
 }

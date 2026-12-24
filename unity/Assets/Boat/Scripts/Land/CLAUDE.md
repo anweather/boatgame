@@ -224,10 +224,8 @@ mast, skip point, wash up, lost.
   `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
-- The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then until what is seen from there is
-  raised (`Islands.SeenFrom`) or its far shape stands in for it, which for home is bare land made in a second or two, its woods put on once home stands; after 30 s nothing more is waited for (#1708). Home comes up unseen behind it (`RaisedIsland.comesUnseen`) and takes its place whole; nobody can be there before (`core/Tests.Integration.Islands/HomeIsFarTests`). Meanwhile the cay is made and raised before home (`CayAhead`,
-  `LowWork.First`), a frame does 60 ms of raising and not 2 (`FrameShare.InTheDark`), and what lies out of sight (the ordinary islands' plans and homes, the near isle's village, who knows which shore) waits
-  until home stands (`LowWork.OutOfSight`, `LowWork.InTheDark`): put new work for a far place there. One line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
+- The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then for the rest near by, 30 s
+  from the start at the most. Meanwhile one line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
   the work done (`Islands.Work`: the steps made, raised and made solid), never with the clock. A game that opens elsewhere (`StartPlace.Eye`) keeps the 30 s: its ground is not the wreck's.
 - A crew member's machine follows the host's raft (`Castaway.Follow`): a host who loads a save from before the raft
   was built, or with fewer logs laid, takes the crew back to that (`Unbuild`, B16), not only onward; a host's jump

@@ -102,7 +102,6 @@ public sealed class HandAsks
         asks.takers.Remove(ask.id);
         asks.journal.Stands(HomeSea.Home, Standing);
         asks.jobs++;
-        KeepSoon.Ask("a job paid");
         return ask.reward.coins;
     }
 }

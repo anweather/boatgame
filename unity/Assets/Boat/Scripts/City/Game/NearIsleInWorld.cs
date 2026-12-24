@@ -91,7 +91,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
         else if (away < NearIsleMade.From + IslandPlan.NearIsleHalf && made == null && making == null)
         {
             makingFrom = GameClock.WorkerSeconds;
-            making = LowWork.OutOfSight(() =>
+            making = LowWork.Run(() =>
             {
                 var m = new NearIsleMade(laid);
                 m.Solids();

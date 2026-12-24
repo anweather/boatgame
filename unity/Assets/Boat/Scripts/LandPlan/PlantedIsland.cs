@@ -31,7 +31,6 @@ public sealed class PlantedIsland
     public Vector2? view, landing;
     public readonly List<Round> built = new();
     public HomePlanted home;
-    public bool thinned;
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();
