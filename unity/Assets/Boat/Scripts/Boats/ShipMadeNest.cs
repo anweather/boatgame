@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crow's nest of the ship made as a home (ShipMade, ShipMadeRig lays it on the main mast): its boards on two bearers, its sides woven of rope and mat with a rail over them, open where the ladders come up, stayed to the mast under it, and its lantern.
+// The crow's nest of the ship made as a home (ShipMade, ShipMadeRig lays it on the main mast): its boards on two bearers, its sides of staves held by two iron hoops, a rail of trodden wood over them, open where the ladders come up, stayed to the mast under it, and its lantern.
 public static class ShipMadeNest
 {
-    const int Round = 40;
+    const int Round = 32;
 
     static Vector3 Middle => new(0f, ShipPlan.NestFloor, ShipPlan.MainMast.z);
 
@@ -15,7 +15,7 @@ public static class ShipMadeNest
         var c = Middle;
         Floor(w, c, r);
         Sides(w, m, r);
-        w.g.Tube(new List<int>(System.Linq.Enumerable.Range(0, Round + 1)).ConvertAll(k => At(k, -0.09f)), _ => 0.09f, 6, (_, j) => j % 5 == 0 ? CityLooks.OldRope : CityLooks.Rope, null, false);
+        w.Bent(CityLooks.ShipTar, new List<int>(System.Linq.Enumerable.Range(0, Round + 1)).ConvertAll(k => At(k, -0.1f, -0.06f)), _ => 0.06f, _ => 0.1f, Vector3.up, false);
         for (int k = 0; k < 7; k++)
         {
             float a = 2f * Mathf.PI * k / 7f + 0.2f;
@@ -30,6 +30,35 @@ public static class ShipMadeNest
     {
         float a = 2f * Mathf.PI * k / Round, q = ShipPlan.NestRadius - 0.03f + 0.1f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(up)) + wave;
         return Middle + new Vector3(Mathf.Cos(a) * q, up, Mathf.Sin(a) * q);
+    }
+
+    static Vector3 Stave(float k, float up, float outward)
+    {
+        float a = 2f * Mathf.PI * k / Round, q = ShipPlan.NestRadius - 0.02f + 0.09f * Mathf.Clamp01(up / ShipPlan.Rail) + outward;
+        return Middle + new Vector3(Mathf.Cos(a) * q, up, Mathf.Sin(a) * q);
+    }
+
+    static void Side(ShipWright w, List<int> run, float r)
+    {
+        float first = run[0] - 0.5f, last = run[^1] + 0.5f;
+        int staves = Mathf.RoundToInt((last - first) * 1.15f);
+        for (int n = 0; n < staves; n++)
+        {
+            float k = Mathf.Lerp(first, last, (n + 0.5f) / staves), foot = -0.12f - 0.05f * ShipWright.U(n + run[0], 61), off = 0.006f * (n % 2);
+            w.Timber(CityLooks.DeckWood, Stave(k, foot, off), Stave(k, ShipPlan.Rail - 0.03f, off), 2f * Mathf.PI * r / Round * (last - first) / staves - 0.004f, 0.034f, Stave(k, 0f, 1f) - Stave(k, 0f, 0f), false);
+        }
+        var ring = run.ConvertAll(k => (float)k);
+        ring[0] = first;
+        ring[^1] = last;
+        foreach (float up in new[] { 0.16f, 0.68f })
+            w.g.Sheet(ring.Count - 1, up > 0.5f ? 2 : 1, (i, j) => Stave(ring[i], up + (j == 0 ? -0.032f : 0.032f), j == 2 ? 0.01f : 0.034f), (_, _) => CityLooks.Soot);
+        w.Bent(CityLooks.DeckWoodTrod, ring.ConvertAll(k => Stave(k, ShipPlan.Rail - 0.01f, 0.01f)), _ => 0.15f, _ => 0.05f, Vector3.up);
+        for (int n = 1; n < 4; n++)
+        {
+            float k = Mathf.Lerp(first, last, n / 4f);
+            var way = (Stave(k + 0.1f, 0f, 0f) - Stave(k - 0.1f, 0f, 0f)).normalized;
+            for (int turn = -1; turn <= 1; turn++) ShipMadeRig.Served(w, Stave(k, ShipPlan.Rail - 0.01f, 0.01f) + way * (0.03f * turn), way);
+        }
     }
 
     static void Floor(ShipWright w, Vector3 c, float r)
@@ -64,13 +93,7 @@ public static class ShipMadeNest
                 run.Clear();
                 return;
             }
-            for (int row = 0; row < 4; row++)
-            {
-                float up = 0.1f + 0.24f * row;
-                w.Hawser(run.ConvertAll(k => At(k, up, (k + row) % 2 == 0 ? 0.02f : -0.01f)), 0.1f, 4, false);
-            }
-            w.Hawser(run.ConvertAll(k => At(k, ShipPlan.Rail)), 0.06f, 6, true);
-            foreach (int k in run) if (k % 3 == 0) w.Spar(CityLooks.ShipBeam, At(k, -0.1f), At(k, ShipPlan.Rail), 0.05f, 0.04f, 5, false);
+            Side(w, run, r);
             run.Clear();
         }
         for (int i = 1; i <= Round; i++)

@@ -55,6 +55,7 @@ public static class RaftMadeShown
             drawn.sharedMaterial = Painted(id);
             drawn.shadowCastingMode = ShadowCastingMode.Off;
             if (!Woven(id)) drawnNear.Add(drawn);
+            if (id == CityLooks.RoofHem) RaftHemSway.On(go, mesh, boat);
         }
         Shade(root);
         RaftMadeAfar.Hang(root, drawnNear, One(root));

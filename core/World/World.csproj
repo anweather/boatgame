@@ -626,6 +626,8 @@
     <Compile Include="$(Game)Boats/StrongboxAboard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftSkins.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/SoftShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftHem.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftSteps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftKeeps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftSea.cs" Link="Game/%(Filename)%(Extension)" />

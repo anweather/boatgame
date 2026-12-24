@@ -22,7 +22,7 @@ public static class ShipMadeOnDeck
             w.g.Tube(new[] { foot, foot + Vector3.up * 0.2f }, t => 0.085f + 0.025f * t, 8, (_, _) => k % 2 == 0 ? Oak : Pale, null, false);
             w.g.Tube(new[] { foot + Vector3.up * 0.12f, foot + Vector3.up * 0.125f }, _ => 0.095f, 8, (_, _) => Orange);
         }
-        w.Coil(new Vector3(-2.8f, Main, 5.95f), 0.28f, 5);
+        w.Coil(new Vector3(-2.8f, Main, 5.95f), 0.28f, 4);
         w.Coil(new Vector3(2.78f, Main, 5.75f), 0.28f, 4);
         w.Coil(new Vector3(2.75f, Main, -0.6f), 0.33f, 3);
         Smoke(w);

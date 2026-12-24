@@ -62,11 +62,11 @@ public static class RaftMade
         float x = r.LogX(i), d = r.LogThick(i);
         const float thick = Rope * 1.15f;
         for (int k = 0; k < 4; k++)
-            s.Turn(CityLooks.Rope, new Vector3(x + (k - 1.5f) * thick * 1.05f, r.BeamY, z), Vector3.forward, Vector3.up, t, t, thick, 9, 3, -30f, 210f);
+            s.Bound(CityLooks.Rope, new Vector3(x + (k - 1.5f) * thick * 1.05f, r.BeamY, z), Vector3.forward, Vector3.up, t, t, thick, 10, 2, -30f, 210f);
         foreach (float side in new[] { -1f, 1f })
         {
             for (int k = 0; k < 2; k++)
-                s.Turn(CityLooks.Rope, new Vector3(x, -d * 0.5f, z + side * (t * 0.5f + Rope * 1.6f + k * thick * 1.05f)), Vector3.right, Vector3.up, d, d, thick, 9, 3, 5f, 175f);
+                s.Bound(CityLooks.Rope, new Vector3(x, -d * 0.5f, z + side * (t * 0.5f + Rope * 1.6f + k * thick * 1.05f)), Vector3.right, Vector3.up, d, d, thick, 10, 2, 5f, 175f);
             var lean = Quaternion.Euler(0f, 90f + side * RaftParts.Frap, 0f);
             float top = r.BeamY + t * 0.5f, off = d * 0.5f * 0.35f;
             s.Turn(CityLooks.Rope, new Vector3(x, r.BeamY, z), lean * Vector3.right, Vector3.up, t * 1.32f, (top - r.BeamY) * 2f + Rope * (side > 0f ? 3f : 2.2f) + off, thick, 9, 3, -20f, 200f);
@@ -97,7 +97,7 @@ public static class RaftMade
     static void Lighter(RaftSkins s, BuiltParts.Part p)
     {
         if (p.shape == BuiltParts.Shape.Torus) s.Turn(CityLooks.Rope, p.at, p.Right, p.Up, p.size.x - 2f * p.size.z, p.size.y - 2f * p.size.z, p.size.z, 9, 3);
-        else if (p.shape == BuiltParts.Shape.Band) s.Turn(CityLooks.Rope, p.at, p.Right, p.Up, p.size.x * 1.12f, p.size.y * 1.12f, p.size.z, 8, 3);
+        else if (p.shape == BuiltParts.Shape.Band) s.Bound(CityLooks.Rope, p.at, p.Right, p.Up, p.size.x * 1.12f, p.size.y * 1.12f, p.size.z, 9);
         else s.Add(p);
     }
 
