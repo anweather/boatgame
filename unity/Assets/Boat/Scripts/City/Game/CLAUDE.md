@@ -31,6 +31,9 @@ houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Inte
   without `-trade` keeps the book itself: saves it, tells friends. Only that city's slip ever holds her.
 - **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
   Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
+- **The village's gift:** `VillageGiftInPlay` (`VillageGiftSwitch`: `-trade`, `-somebody-knows` and `-home-village-made`): the cloth on the made village's board
+  (`ClothOnTheBoard`, `../../Asks/GiftCloth`), the hand that takes it (`Shared.ClothTaken`), and what the talk knows of it (`KnownHere.Cloth`, `WhyUnsaid`).
+  Every teller of shores says it first, once a cloth (`Talk/ClothWords`, each people's `cloth` in its `voice.json`).
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
 - **The ship on the slip** (`-ship-on-the-slip`, off): `SlipInPlay` lays the yard in every city that builds ships (the kit's own yard is cleared,

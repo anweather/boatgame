@@ -174,6 +174,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadeIslandsOutlineSeenTests.cs" Project="integration.islands" Why="the made islands (islandmaker) seen from afar by their far shapes (far, ForestFar and Reach)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/GrownDressingTests.cs" Project="integration.islands" Why="what stands on the grown home (landplan), its shore and garden plants and groves' floor (look) and its strewn places (land), held to today's on the kept ground" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CoinsStrewnTests.cs" Project="integration.islands" Why="half a purse (asks) lying at the places the strewn things' rule gives (land) on a real beach (landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ClothOnTheBoardTests.cs" Project="integration.islands" Why="the village's cloth (asks, city) on the made village's board (islandmaker) on the home island's own ground (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadePlacesTests.cs" Project="integration.islands" Why="the places' numbers (asks, chart) on the island maker's world (islandmaker), where several islands share a square" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipOnHerSlipTests.cs" Project="integration.islands" Why="the crew's ship (boats) on the chalk city's slip (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SlipDaysTests.cs" Project="integration.islands" Why="the ship on her slip (boats) by the yard's rules (goals) in a city's yard (islandmaker, city)" />
@@ -726,6 +727,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/ChartTracksTests.cs" Project="chart" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/ShipSavedTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/CrewBookTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/VillageGiftInTheBookTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityBuildingsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityHouseFormsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityMajorsTests.cs" Project="islandmaker" />
@@ -788,6 +790,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/YardOffersTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/YardQuoteTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/ShipPiecesTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/VillageGiftTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/RaftThingsTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/FetchPayTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/SongPiecesTests.cs" Project="goals" />

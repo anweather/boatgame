@@ -32,6 +32,10 @@
 - **`CrewBook.Here`**: the crew's one `CrewAsks` in play, whoever keeps it: `Drawn/TradeInPlay` with `-trade`, `City/Game/CrewBookInPlay` when only the ship is made
   (`-ship-made`). **What draws or sells a thing the crew has paid for asks here** and keeps no count of its own; nobody makes a second `CrewAsks`. `Yard` is the
   nearest great city's whose yard builds ships (`City`, found on a worker); `PayAPieceByHand` is the Debug page's: no coin moves.
+- **The village gives** (`gift`, `VillageGift`): `VillageGives(now, hour)` asked once a second by the keeper lays the cloth (45 days without a keel, 12 since the
+  last piece; the evening; half of what home's chest has beside its promises at most); `TakeTheCloth(player)`. `GiftCloth` is its shape. A crew given to is
+  vouched for: `BeginOnTheirWord(player, now)` (-1 for one that can pay), `yard.owed`, `SettleWithTheWright(player)`. The slip's bench calls these two
+  (`SlipPay.OnTheirWord`, and coins laid there while something is owed settle it).
 - **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 4 (3 and the yard: jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
   what lies on the mats, for a friend only.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit

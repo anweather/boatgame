@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall), the city's yard where the ship is built (ShipCity, when the game hands it in; Quote and PayTheYard are a player at the yard) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A thing given at the mat (Give) is the village's from then on and lies there, for the eye alone, until the day turns.
+// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall), the city's yard where the ship is built (ShipCity, when the game hands it in; Quote, PayTheYard, BeginOnTheirWord and SettleWithTheWright are a player at the yard), what the village gives (VillageGift: the cloth it lays on the board of an evening, in the purse of whoever takes it) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A thing given at the mat (Give) is the village's from then on and lies there, for the eye alone, until the day turns.
 public readonly struct GivenThing
 {
     public readonly string good;
@@ -32,6 +32,7 @@ public sealed class CrewAsks
     public readonly HomeStall stall;
     public readonly Shipyard yard;
     public readonly SortedDictionary<int, IStall> stalls = new();
+    public readonly VillageGift gift = new();
     public readonly List<Ask> board = new();
     public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
     public int day = -1, jobs, gullDay = -1;
@@ -75,7 +76,7 @@ public sealed class CrewAsks
 
     public Hoard Purse(string player) => hoards.Purse(player);
 
-    public long Coins => economy.Coins(hoards.Kept());
+    public long Coins => economy.Coins(hoards.Kept()) + gift.cloth.coins;
 
     public int DayOf(double world) => (int)Math.Floor(world / pace.DaySeconds);
 
@@ -229,6 +230,30 @@ public sealed class CrewAsks
     public YardQuote Quote(string player, int count = 1) => yard?.Quote(economy, yard.city, journal, Purse(player), count);
 
     public int PayTheYard(string player, double now, int count = 1) => yard == null ? -1 : yard.Pay(economy, yard.city, journal, Purse(player), Purse(player), now, count);
+
+    public bool VillageGives(double now, float hour)
+    {
+        if (!VillageGift.Evening(hour) || !gift.Wanted(yard, now)) return false;
+        int owed = 0;
+        foreach (var a in Hanging()) owed += a.reward.coins;
+        return gift.Lay(Home, (Home.chest.coins - owed) / 2, now) > 0;
+    }
+
+    public int TakeTheCloth(string player)
+    {
+        int coins = gift.Take(Purse(player));
+        Vouched();
+        return coins;
+    }
+
+    public void Vouched()
+    {
+        if (yard != null) yard.vouched = gift.Vouches;
+    }
+
+    public int BeginOnTheirWord(string player, double now) => yard == null || Quote(player).Total <= Purse(player).coins ? -1 : yard.BeginOnTheirWord(economy, yard.city, journal, Purse(player), now);
+
+    public int SettleWithTheWright(string player) => yard == null ? -1 : yard.Settle(economy, yard.city, Purse(player));
 
     public List<AskToken> Tokens(double now) => Hanging().ConvertAll(a => new AskToken(a, now));
 }

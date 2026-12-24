@@ -214,7 +214,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         if (what is HalfWay.Whale or HalfWay.Seals || !book.Comes(m, ThingMet.Used)) return;
         var things = LooseThings.Instance;
         if (things == null) return;
-        var kind = what == HalfWay.Cask ? LooseKind.WovenSail : what == HalfWay.Mast ? LooseKind.Mould : LooseKind.Fish;
+        var kind = what == HalfWay.Cask ? LooseKind.Cloth : what == HalfWay.Mast ? LooseKind.Mould : LooseKind.Fish;
         var at = World.InScene(world);
         var turn = Quaternion.Euler(0f, m.turn, 0f);
         things.DropAt(things.MakeNew(kind, at, turn), at, turn, Vector3.zero);

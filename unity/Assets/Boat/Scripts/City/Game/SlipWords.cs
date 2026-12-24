@@ -1,5 +1,5 @@
 // What the wright says at the slip and the bench (-ship-on-the-slip, #1655), in the chalk people's way (docs/design/cities/chalk/voice.md): slow whole sentences in the order the work is done, no haste, no boast, and no praise of a ship before her launch, so the best that is said of her comes last and is three words. A price is never said, for the tallies show it. To a crew that has let her stand and grey the wright says nothing at all.
-public enum SlipMoment { Sticks, Paid, NotTheWhole, StandingLow, StillBuilding, Whole, Call, Goes, Afloat, Wedge }
+public enum SlipMoment { Sticks, Paid, NotTheWhole, StandingLow, StillBuilding, Whole, Call, Goes, Afloat, Wedge, OnYourWord, Settled }
 
 public static class SlipWords
 {
@@ -23,6 +23,8 @@ public static class SlipWords
         SlipMoment.Call => "Props. Aft first, and stand clear of her.",
         SlipMoment.Goes => "Off you go, then.",
         SlipMoment.Afloat => "She'll do.",
+        SlipMoment.OnYourWord => "Your people gave. That's word enough. I'll begin; you'll pay when you can.",
+        SlipMoment.Settled => "That's it paid. I never lay awake.",
         SlipMoment.Wedge => "That's the one that held her. You'd best have it.",
         _ => null,
     };

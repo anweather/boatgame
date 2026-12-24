@@ -25,7 +25,7 @@
 4. **The signs** (`ShoreSignsShown`, `ShoreSignCards`): drawn over the seven nearest shores that give one now, by the world's clock alone. A sign nobody
    can see (a smell) has no row in `ShoreSigns` and is never promised. A new sign: a row there, a look here, a picture.
 5. **The six** (`HalfWayShown`, `HalfWayShapes`, `SealsAt`, `SeaBirds`): seals, a mast, a cask, a canoe, gulls; the sixth, a whale, is
-   the whales' own and only with `-whales`. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
+   the whales' own and only with `-whales` (on with `-all-new`). The cask gives a length of cloth (`LooseKind.Cloth`), a third of a sail. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
 
 ## Gotchas
 
