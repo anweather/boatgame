@@ -421,6 +421,21 @@
      "checked": "read"
     },
     {
+     "id": "stars",
+     "name": "The stars",
+     "what": "How the stars look: how many, how bright, their colours and shapes, their twinkling, and the ones that wander (NightStars.Scatter, StarField.hlsl and Stars in Sky.shader, D15).",
+     "level": 1,
+     "why": "As many as a real sky has, and they turn and tip as they should. But they are all alike: two dozen over the deck shine as bright as each other, where a real sky has two so bright at most. Every one is tinted, few stand in a knot, none twinkles and none wanders, and they crowd toward the eight corners of the cube they are laid on.",
+     "evidence": [
+      "sky-2026-12-23-crashcourse-naked-eye-stars.md",
+      "#1713",
+      "#1714",
+      "#1715",
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
+     ],
+     "checked": "read"
+    },
+    {
      "id": "halos",
      "name": "Halos and sun dogs",
      "what": "The ring round the sun and moon under the high veil ahead of a front (Veils in SkyCommon.hlsl).",
@@ -630,7 +645,7 @@
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
      "level": 3,
-     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it. On a moonless night the wind's lines are down to a tenth of their brightness, and nothing is heard of where it blows from (#1679).",
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it. On a moonless night the wind's lines are down to a tenth of their brightness, and nothing is heard of where it blows from (#1679). And our stars never twinkle, the sign fishers of the Torres Strait read a coming wind by (#1714).",
      "evidence": [
       "weather-2026-12-16-ghost-of-tsushima-wind.md",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
@@ -639,7 +654,9 @@
       "#1461",
       "#1531",
       "sound-2026-12-23-mit-how-ears-place-a-sound.md",
-      "#1679"
+      "#1679",
+      "sky-2026-12-23-crashcourse-naked-eye-stars.md",
+      "#1714"
      ],
      "checked": "read"
     },
@@ -729,10 +746,12 @@
      "name": "Calms and the slack",
      "what": "Still air where belts meet and behind storms.",
      "level": 2,
-     "why": "Level with the horse latitudes in small; a calm as a patch with an edge is being tried.",
+     "why": "Level with the horse latitudes in small; a calm as a patch with an edge is being tried. By day the wind's return shows as a dark band on the water; on a night with no moon nothing shows it (#1714).",
      "evidence": [
       "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
-      "#1295"
+      "#1295",
+      "sky-2026-12-23-crashcourse-naked-eye-stars.md",
+      "#1714"
      ],
      "checked": "read"
     },
@@ -1881,10 +1900,13 @@
      "name": "Stars to steer by",
      "what": "Bright stars rising and setting on fixed bearings (NightStars).",
      "level": 1,
-     "why": "The seed's scattered stars fail as a compass; a star compass was tested and taken.",
+     "why": "The seed's scattered stars fail as a compass; a star compass was tested, taken and planned in the core (#1598), and is not drawn yet (#1599). Some 75 scattered stars come out as white as its own would, and the tone curve would turn its bright reds and ambers white but for their rims.",
      "evidence": [
       "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
-      "#1126"
+      "#1126",
+      "#1599",
+      "sky-2026-12-23-crashcourse-naked-eye-stars.md",
+      "#1713"
      ],
      "checked": "read"
     },
@@ -1893,11 +1915,13 @@
      "name": "The sun and the pole star",
      "what": "Sunrise in the east, the pole star and its pointers (Sky.SunRiseAndSet).",
      "level": 3,
-     "why": "Level with the wayfinding lesson for holding a heading. The star also stands as high as the latitude, to half a degree all night, as sailors used it to find their island's row, but nothing a hand holds can measure it.",
+     "why": "Level with the wayfinding lesson for holding a heading. The star also stands as high as the latitude, to half a degree all night, as sailors used it to find their island's row, but nothing a hand holds can measure it. At dusk nothing plainer than the pole star shows a newcomer which way is which (#1715).",
      "evidence": [
       "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
       "world-2026-12-23-drachinifel-longitude.md",
-      "#1670"
+      "#1670",
+      "sky-2026-12-23-crashcourse-naked-eye-stars.md",
+      "#1715"
      ],
      "checked": "read"
     },

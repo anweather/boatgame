@@ -1727,7 +1727,7 @@
   "question": "could a crew find where they are from our sky alone (how far north or south by how high the pole star stands, how far east or west by how much sooner the sun comes up than at home), near enough to raise a far island, and is it a pleasure for two, where now the chart's arrow always tells them?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
+  "status": "running",
   "verdict": "",
   "result": "",
   "path": "",
@@ -1875,10 +1875,10 @@
   "question": "would surf that carries things in where the waves break, and out through a gap, make a crew read a beach before they launch or land, and teach a swimmer to go aside instead of straight back?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "No: crews find the gap in the surf and use it, but it hardly pays them, for the raft is rowed through the waves as fast as beside them",
+  "result": "All 110 beaches without a reef have the sea for it, none of the 121 behind one. Out by the gap takes a raft 17 seconds in a fresh sea, as today, and 33 for 40 in a strong one. A swimmer who swims straight back against it takes 515 seconds and going aside 80, but swimming hard straight back takes 84. Of agents told nothing, 7 of 8 launched by the gap, where luck gives 1.",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1686-a-beach-one-has-to-read/docs/research/experiments/1686-a-beach-one-has-to-read/README.md",
   "tags": [
    "rip-currents",
    "surf"
@@ -1919,10 +1919,10 @@
   "question": "would the raft still be there when a crew comes back from walking an island, left on the sand or on her stone, today and with a tide, and could they have known?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Not now for the tide: a raft run up on the sand and left is gone within half an hour from almost half the landings, tide or no tide; her stone let go at her bow keeps her",
+  "result": "Gone after half an hour from 31 of 66 landings today and 26 of 61 with a tide, and nothing brings her back; with her stone let go at her bow she was there 240 times in 240. Decided on 2026-12-23: pulled up by hand she stays; left half in the water she goes, seen coming, and is found on the same island (#1705).",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1694-is-she-still-there/docs/research/experiments/1694-is-she-still-there/README.md",
   "tags": [
    "anchoring"
   ]
@@ -1948,13 +1948,55 @@
   "question": "how far off do the wheel, a mate in the bow and one in the crow's nest each see the pale water over a reef, and is it in time to turn the ship, so that a strange bay needs eyes aloft?",
   "where": "outside",
   "batch": "",
+  "status": "answered",
+  "verdict": "Yes: with her sails in, the crow's nest sees a reef from about 100 m at noon, twice as far as the wheel and only just in time; under sail her own topsails hide it",
+  "result": "She needs 72 to 79 m to turn away, whatever her speed. By a low sun behind or a grey sky the nest is late too, and into a low sun nobody sees it past 40 m.",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1696-eyes-aloft/docs/research/experiments/1696-eyes-aloft/README.md",
+  "tags": [
+   "reading-the-depth",
+   "crew-roles"
+  ]
+ },
+ {
+  "issue": 1713,
+  "theme": "sky",
+  "question": "would the sky be taken for a real one if its stars were as unlike each other as real ones: two or three bright ones, a few hundred plain ones, thousands at the edge of sight, some in tight clusters?",
+  "where": "outside",
+  "batch": "",
   "status": "queued",
   "verdict": "",
   "result": "",
   "path": "",
   "tags": [
-   "reading-the-depth",
-   "crew-roles"
+   "stars"
+  ]
+ },
+ {
+  "issue": 1714,
+  "theme": "sky",
+  "question": "would stars that hang still in a calm and twinkle before the wind returns tell a crew what the wind will do?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "stars"
+  ]
+ },
+ {
+  "issue": 1715,
+  "theme": "sky",
+  "question": "would an evening star show a newcomer west at dusk, and give a crew dates to sail by?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "stars"
   ]
  }
 ]
