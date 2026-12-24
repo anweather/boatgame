@@ -38,15 +38,19 @@ public static class WayUpHarbour
             float from = x;
             put("the quay's flags", new Vector3(x + 5.5f, 1.8f, 49f), (r, g, _) =>
             {
-                for (int row = 0; row < 15; row++)
-                    for (float at = from - 0.4f * (row % 2); at < from + 10.9f;)
-                    {
-                        int k = Mathf.RoundToInt(at * 23f) + row * 701;
-                        float wide = 0.8f + 0.8f * U(k, 1, 671), z = 41.7f + 0.98f * row;
-                        if (U(k, 2, 672) > 0.04f && !(z > 54.6f && at > 80.6f && at < 95f)) Block(r, U(k, 3, 673) switch { < 0.55f => Step, < 0.85f => PeakParts.Rubble, _ => StepPale }, new Vector3(at + wide * 0.5f, 1.8f - 0.1f + 0.022f * U(k, 4, 674), z), new Vector3(wide - 0.035f, 0.24f, 0.95f), Quaternion.Euler(0.9f * (U(k, 5, 675) - 0.5f), 1.6f * (U(k, 6, 676) - 0.5f), 0.9f * (U(k, 7, 677) - 0.5f)));
-                        at += wide;
-                    }
+                for (int row = 0; row < 15; row++) Flagged(r, from, row);
             });
+        }
+    }
+
+    static void Flagged(KitRecipe r, float from, int row)
+    {
+        for (float at = from - 0.4f * (row % 2); at < from + 10.9f;)
+        {
+            int k = Mathf.RoundToInt(at * 23f) + row * 701;
+            float wide = 0.8f + 0.8f * U(k, 1, 671), z = 41.7f + 0.98f * row;
+            if (U(k, 2, 672) > 0.04f && !(z > 54.6f && at > 80.6f && at < 95f)) Block(r, U(k, 3, 673) switch { < 0.55f => Step, < 0.85f => PeakParts.Rubble, _ => StepPale }, new Vector3(at + wide * 0.5f, 1.8f - 0.1f + 0.022f * U(k, 4, 674), z), new Vector3(wide - 0.035f, 0.24f, 0.95f), Quaternion.Euler(0.9f * (U(k, 5, 675) - 0.5f), 1.6f * (U(k, 6, 676) - 0.5f), 0.9f * (U(k, 7, 677) - 0.5f)));
+            at += wide;
         }
     }
 

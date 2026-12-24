@@ -89,37 +89,44 @@ public static class WayUpTrees
 
     public static void Stood(WayUpAgain again)
     {
-        const float each = 4.6f;
         var stood = new List<Vector2>();
         for (int j = 20; j < 115; j++)
-            for (int i = 20; i < 178; i++)
-            {
-                float x = (i + 0.5f + 0.42f * PeakRock.Noise(i, j, 0f, 551)) * each, z = (j + 0.5f + 0.42f * PeakRock.Noise(i, j, 1f, 552)) * each, luck = 0.5f + 0.5f * PeakRock.Noise(i, j, 2f, 553);
-                float off = WayUpLine.Off(x, z, out float floor, out int near);
-                var spot = WayUpLine.Spots[near];
-                if (off > 34f || spot.stage is not (WayStage.Stream or WayStage.Wood or WayStage.Moss)) continue;
-                bool moss = spot.stage == WayStage.Moss, stream = spot.stage == WayStage.Stream;
-                if (stream && (spot.at.y < 34f && luck > 0.2f || spot.at.y < 56f && luck > 0.45f)) continue;
-                if (spot.at.y > 209f && luck > 0.4f || spot.at.y > 215f) continue;
-                if (stream && WayUpRock.Stream.Any(s => (s.x - x) * (s.x - x) + (s.z - z) * (s.z - z) < 6f)) continue;
-                float y = WayUpRock.Floor(x, z, floor + 26f, 52f);
-                if (float.IsNaN(y)) continue;
-                var at = new Vector3(x, y, z);
-                float turn = 360f * U(i, j, 554);
-                float clear = moss ? 1.75f : 2f;
-                if (off > clear && luck < (moss ? 0.62f : 0.66f) && (off < 20f || luck < 0.4f) && stood.All(s => (s - new Vector2(x, z)).sqrMagnitude > (moss ? 8f : 11f)))
-                {
-                    stood.Add(new Vector2(x, z));
-                    int kind = (i * 7 + j * 3) % (moss ? 5 : 4);
-                    if (moss) again($"an old mossy tree#{kind}", at, turn, (r, g) => Gnarled(r, g, kind));
-                    else again($"a tall tree#{kind}", at, turn, (r, g) => Conifer(r, g, kind));
-                }
-                else if (off > 1.5f && off < 13f)
-                {
-                    int kind = (i + j * 5) % 5;
-                    again($"ferns#{kind}", at, turn, (r, g) => Ferns(r, g, kind));
-                }
-            }
+            for (int i = 20; i < 178; i++) Planted(again, stood, i, j);
+        Beside(again);
+    }
+
+    static void Planted(WayUpAgain again, List<Vector2> stood, int i, int j)
+    {
+        const float each = 4.6f;
+        float x = (i + 0.5f + 0.42f * PeakRock.Noise(i, j, 0f, 551)) * each, z = (j + 0.5f + 0.42f * PeakRock.Noise(i, j, 1f, 552)) * each, luck = 0.5f + 0.5f * PeakRock.Noise(i, j, 2f, 553);
+        float off = WayUpLine.Off(x, z, out float floor, out int near);
+        var spot = WayUpLine.Spots[near];
+        if (off > 34f || spot.stage is not (WayStage.Stream or WayStage.Wood or WayStage.Moss)) return;
+        bool moss = spot.stage == WayStage.Moss, stream = spot.stage == WayStage.Stream;
+        if (stream && (spot.at.y < 34f && luck > 0.2f || spot.at.y < 56f && luck > 0.45f)) return;
+        if (spot.at.y > 209f && luck > 0.4f || spot.at.y > 215f) return;
+        if (stream && WayUpRock.Stream.Any(s => (s.x - x) * (s.x - x) + (s.z - z) * (s.z - z) < 6f)) return;
+        float y = WayUpRock.Floor(x, z, floor + 26f, 52f);
+        if (float.IsNaN(y)) return;
+        var at = new Vector3(x, y, z);
+        float turn = 360f * U(i, j, 554);
+        float clear = moss ? 1.75f : 2f;
+        if (off > clear && luck < (moss ? 0.62f : 0.66f) && (off < 20f || luck < 0.4f) && stood.All(s => (s - new Vector2(x, z)).sqrMagnitude > (moss ? 8f : 11f)))
+        {
+            stood.Add(new Vector2(x, z));
+            int kind = (i * 7 + j * 3) % (moss ? 5 : 4);
+            if (moss) again($"an old mossy tree#{kind}", at, turn, (r, g) => Gnarled(r, g, kind));
+            else again($"a tall tree#{kind}", at, turn, (r, g) => Conifer(r, g, kind));
+        }
+        else if (off > 1.5f && off < 13f)
+        {
+            int kind = (i + j * 5) % 5;
+            again($"ferns#{kind}", at, turn, (r, g) => Ferns(r, g, kind));
+        }
+    }
+
+    static void Beside(WayUpAgain again)
+    {
         for (int i = 12; i < WayUpLine.Spots.Length; i += 2)
         {
             var s = WayUpLine.Spots[i];

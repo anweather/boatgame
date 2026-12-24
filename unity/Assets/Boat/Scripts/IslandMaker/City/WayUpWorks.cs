@@ -80,14 +80,14 @@ public static class WayUpWorks
             int to = i;
             while (to < spots.Length - 1 && to < i + 9 && WayUpLine.Stepped(spots[to])) to++;
             int from = i, till = to;
-            put("steps", spots[(from + till) / 2].at, (r, g, _) => Laid(r, g, from, till));
+            put("steps", spots[(from + till) / 2].at, (r, _, _) => Laid(r, from, till));
             i = to;
         }
     }
 
     static string Stone(WayStage stage, float luck) => stage == WayStage.Out ? luck switch { < 0.5f => Dry, < 0.75f => DryDark, _ => DryPale } : luck switch { < 0.5f => Step, < 0.8f => StepDark, _ => StepPale };
 
-    static void Laid(KitRecipe r, Grown g, int from, int to)
+    static void Laid(KitRecipe r, int from, int to)
     {
         float laidTo = Reached(from);
         for (int i = from; i < to; i++)
@@ -103,23 +103,29 @@ public static class WayUpWorks
             }
             while (laidTo < b.at.y)
             {
-                float t = Mathf.Clamp01((laidTo - a.at.y) / rise), tread = flat * high / rise;
-                int k = Mathf.RoundToInt(laidTo * 50f);
-                float half = WayUpLine.HalfOf(a.stage), wide = half * 2f + (a.stage == WayStage.Harbour ? 0.1f : -0.35f) + (a.stage == WayStage.Harbour ? 0.15f : 0.75f) * U(k, 2, 502), worn = a.stage == WayStage.Harbour ? 0.03f : 0.075f;
-                var at = Vector3.Lerp(a.at, b.at, t) + a.along * (tread * 0.5f);
-                at.y = laidTo + high * 0.72f + worn * (U(k, 3, 503) - 0.5f);
-                var turn = Quaternion.LookRotation(a.along, Vector3.up) * Quaternion.Euler(4f * (U(k, 4, 504) - 0.5f), (a.stage == WayStage.Harbour ? 4f : 13f) * (U(k, 5, 505) - 0.5f), 3.6f * (U(k, 6, 506) - 0.5f));
-                string look = Stone(a.stage, U(k, 7, 507));
-                if (a.stage != WayStage.Harbour && U(k, 8, 508) < (a.stage == WayStage.Stream ? 0.6f : 0.42f))
-                {
-                    float cut = wide * (0.38f + 0.24f * U(k, 9, 509));
-                    Block(r, look, at + a.side * (wide * 0.5f - cut * 0.5f) - Vector3.up * 0.2f, new Vector3(cut - 0.02f, 0.4f, tread * 1.24f), turn);
-                    Block(r, Stone(a.stage, U(k, 10, 510)), at - a.side * (cut * 0.5f) - Vector3.up * 0.21f, new Vector3(wide - cut - 0.02f, 0.4f, tread * 1.2f), turn * Quaternion.Euler(0f, 7f * (U(k, 12, 512) - 0.5f), 3f * (U(k, 13, 513) - 0.5f)));
-                }
-                else Block(r, look, at - Vector3.up * 0.2f + a.side * (0.2f * (U(k, 11, 511) - 0.5f)), new Vector3(wide, 0.4f, tread * 1.22f), turn);
+                Stair(r, a, b, laidTo, rise, flat);
                 laidTo += high;
             }
         }
+    }
+
+    static void Stair(KitRecipe r, WaySpot a, WaySpot b, float laidTo, float rise, float flat)
+    {
+        float high = High(a.stage);
+        float t = Mathf.Clamp01((laidTo - a.at.y) / rise), tread = flat * high / rise;
+        int k = Mathf.RoundToInt(laidTo * 50f);
+        float half = WayUpLine.HalfOf(a.stage), wide = half * 2f + (a.stage == WayStage.Harbour ? 0.1f : -0.35f) + (a.stage == WayStage.Harbour ? 0.15f : 0.75f) * U(k, 2, 502), worn = a.stage == WayStage.Harbour ? 0.03f : 0.075f;
+        var at = Vector3.Lerp(a.at, b.at, t) + a.along * (tread * 0.5f);
+        at.y = laidTo + high * 0.72f + worn * (U(k, 3, 503) - 0.5f);
+        var turn = Quaternion.LookRotation(a.along, Vector3.up) * Quaternion.Euler(4f * (U(k, 4, 504) - 0.5f), (a.stage == WayStage.Harbour ? 4f : 13f) * (U(k, 5, 505) - 0.5f), 3.6f * (U(k, 6, 506) - 0.5f));
+        string look = Stone(a.stage, U(k, 7, 507));
+        if (a.stage != WayStage.Harbour && U(k, 8, 508) < (a.stage == WayStage.Stream ? 0.6f : 0.42f))
+        {
+            float cut = wide * (0.38f + 0.24f * U(k, 9, 509));
+            Block(r, look, at + a.side * (wide * 0.5f - cut * 0.5f) - Vector3.up * 0.2f, new Vector3(cut - 0.02f, 0.4f, tread * 1.24f), turn);
+            Block(r, Stone(a.stage, U(k, 10, 510)), at - a.side * (cut * 0.5f) - Vector3.up * 0.21f, new Vector3(wide - cut - 0.02f, 0.4f, tread * 1.2f), turn * Quaternion.Euler(0f, 7f * (U(k, 12, 512) - 0.5f), 3f * (U(k, 13, 513) - 0.5f)));
+        }
+        else Block(r, look, at - Vector3.up * 0.2f + a.side * (0.2f * (U(k, 11, 511) - 0.5f)), new Vector3(wide, 0.4f, tread * 1.22f), turn);
     }
 
     static void Roots(WayUpPut put)
@@ -131,19 +137,21 @@ public static class WayUpWorks
             int from = i;
             put("roots across the way", spots[i + 4].at, (r, g, _) =>
             {
-                for (int k = from; k < from + 8; k++)
-                {
-                    var s = spots[k];
-                    float half = WayUpLine.HalfOf(s.stage), slant = 0.7f * (U(k, 1, 591) - 0.5f), thick = 0.075f + 0.05f * U(k, 2, 592);
-                    if (U(k, 3, 593) < 0.62f)
-                    {
-                        Vector3 a = s.at - s.side * (half + 0.75f) + s.along * slant, b = s.at + s.side * (half + 0.6f) - s.along * slant;
-                        g.Tube(new[] { a + Vector3.up * 0.14f, Vector3.Lerp(a, b, 0.3f) + Vector3.up * 0.045f + s.along * 0.1f, Vector3.Lerp(a, b, 0.65f) + Vector3.up * 0.02f - s.along * 0.09f, b - Vector3.up * 0.16f }, t => thick * (1.2f - 0.5f * t), 7, (x, _) => s.stage == WayStage.Moss && x % 3 == 0 ? Moss : OldBark, null, false);
-                    }
-                    else if (U(k, 4, 594) < 0.7f) Block(r, U(k, 5, 595) < 0.5f ? Step : StepDark, s.at + s.side * (1.1f * (U(k, 6, 596) - 0.5f)) - Vector3.up * 0.1f, new Vector3(0.55f + 0.4f * U(k, 7, 597), 0.26f, 0.42f + 0.25f * U(k, 8, 598)), Quaternion.Euler(4f, 360f * U(k, 9, 599), 3f));
-                }
+                for (int k = from; k < from + 8; k++) Crossed(r, g, k);
             });
         }
+    }
+
+    static void Crossed(KitRecipe r, Grown g, int k)
+    {
+        var s = WayUpLine.Spots[k];
+        float half = WayUpLine.HalfOf(s.stage), slant = 0.7f * (U(k, 1, 591) - 0.5f), thick = 0.075f + 0.05f * U(k, 2, 592);
+        if (U(k, 3, 593) < 0.62f)
+        {
+            Vector3 a = s.at - s.side * (half + 0.75f) + s.along * slant, b = s.at + s.side * (half + 0.6f) - s.along * slant;
+            g.Tube(new[] { a + Vector3.up * 0.14f, Vector3.Lerp(a, b, 0.3f) + Vector3.up * 0.045f + s.along * 0.1f, Vector3.Lerp(a, b, 0.65f) + Vector3.up * 0.02f - s.along * 0.09f, b - Vector3.up * 0.16f }, t => thick * (1.2f - 0.5f * t), 7, (x, _) => s.stage == WayStage.Moss && x % 3 == 0 ? Moss : OldBark, null, false);
+        }
+        else if (U(k, 4, 594) < 0.7f) Block(r, U(k, 5, 595) < 0.5f ? Step : StepDark, s.at + s.side * (1.1f * (U(k, 6, 596) - 0.5f)) - Vector3.up * 0.1f, new Vector3(0.55f + 0.4f * U(k, 7, 597), 0.26f, 0.42f + 0.25f * U(k, 8, 598)), Quaternion.Euler(4f, 360f * U(k, 9, 599), 3f));
     }
 
     static void Chain(WayUpPut put)

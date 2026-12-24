@@ -28,4 +28,5 @@ welcome, then lonely, then real fear of falling, then relief, awe, and calm. Wou
 - The wall's lines in the grey hour look like cloth.
 - Branches and ferns are flat sheets close by.
 - Nobody has listened to it: the sounds are borrowed from the peak, the gorge and the caps, set by numbers.
-- No real graphics card, phone or person has run it. A computer draws up to 1.4 million triangles at the quay.
+- No real graphics card, phone or person has run it. A computer draws up to 1.4 million triangles at the quay; a phone is held under 250,000 and 92 draws there.
+- On Windows the game's clouds may take many minutes to compile (the curator's note on brief 311). Until they are ready the page shows a sea of cloud of its own, so it is never black; nobody has seen it on Windows.

@@ -32,5 +32,6 @@ Four minutes up, four down. One stands still in it and it goes; leaning on the l
 4. No raft can land at the quay yet (`TownKeptTests` says so, for this place as for the hanging side), and the island itself is brief 312's.
 
 ## Is the way down another walk?
-Yes. One goes from sun into white with one's own shadow going before, and the wood comes up out of the grey from below. It needs nothing more built; a line or two
+Yes, and it may be the finer one: going down, the whole sea of cloud lies before one, which one never sees going up without turning round. Then the stair goes
+under it, and the wood comes up out of the grey from below (the film's last eight seconds). It needs nothing more built; a line or two
 for the harbour's people to say to somebody who comes back would finish it.

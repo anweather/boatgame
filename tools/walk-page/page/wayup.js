@@ -158,7 +158,7 @@ void main() {
 }`,
 };
 
-const LoadedOne = 30, Drops = 2600, Puffs = 9, Breathes = 3.7;
+const Dim = 150, Far = 620, LoadedOne = 30, Drops = 2600, Puffs = 9, Breathes = 3.7;
 
 const Turfs = [[0, [0.07, 0.1, 0.03]], [70, [0.065, 0.1, 0.028]], [90, [0.05, 0.062, 0.022]], [140, [0.05, 0.066, 0.02]], [165, [0.085, 0.13, 0.022]], [212, [0.09, 0.13, 0.025]], [240, [0.07, 0.085, 0.04]], [420, [0.12, 0.115, 0.06]]];
 const keyed = (keys, v) => {
@@ -200,7 +200,7 @@ export class WayUp extends Peak {
       h.high = mixed(h.high, grey.map((v) => v * 1.12), lid);
       h.low = mixed(h.low, grey.map((v) => v * 1.12), lid);
       h.glow = h.glow.map((v) => v * mix(clear * under + 0.6 * light, 1, out));
-      h.haze = [mix(h.haze[0], 320 - 190 * wood, lid), mix(h.haze[1], 14, lid)];
+      h.haze = [mix(h.haze[0], (this.small ? 130 : 320) - (this.small ? 40 : 190) * wood, lid), mix(h.haze[1], 14, lid)];
       if (h.stars) h.stars = h.stars.map((v) => v * mix(clear * under, 1, out));
       this.discs = out > 0.5 || (clear && under > 0.5);
     } else this.discs = true;
@@ -219,9 +219,11 @@ export class WayUp extends Peak {
 
   hides(lo, hi, eye) {
     const { top, y } = this, foot = this.own.foot;
-    if (y > top) return hi[1] < top - 75;
     const far = Math.hypot(...[0, 1, 2].map((c) => Math.max(lo[c] - eye[c], 0, eye[c] - hi[c])));
+    if (y > top) return hi[1] < top - 75 || (this.small && far > Far);
     if (y > foot + 55 && y < top - 14) return far > 75;
+    if (this.small && y < foot && !this.own.clear) return far > Dim;
+    if (this.small && far > Far) return true;
     return y < foot && lo[1] > foot + 75 && far > 40;
   }
 

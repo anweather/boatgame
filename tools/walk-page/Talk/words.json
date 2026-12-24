@@ -4506,7 +4506,7 @@
    "Who waits for it to stop, waits.",
    "Eat, then climb."
   ],
-  "bird": {},
+  "bird": {"0": "There's a small one sits just over the last roof, where the steps begin. It has never once shaken itself dry.", "3": "Something no bigger than a fist keeps house past the west end of the quay. It looks at the sea, not at us."},
   "way": "{legs}. {place}.",
   "side": "It's {side} of you.",
   "own": {

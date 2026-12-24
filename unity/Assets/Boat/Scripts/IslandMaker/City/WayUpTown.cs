@@ -26,27 +26,27 @@ public static class WayUpTown
                 var at = new Vector3(x, y + lift, z);
                 x += wide + (U(own, 8, 658) < 0.24f ? 9f : 1.2f);
                 if (z > 900f) continue;
-                if (was is { } w && (at - w).magnitude < 34f)
-                {
-                    var from = w;
-                    put("the galleries above", (from + at) * 0.5f, (r, g, _) =>
-                    {
-                        Vector3 a = from - Vector3.forward * 5.8f, b = at - Vector3.forward * 5.8f;
-                        PeakParts.Beam(r, a, b, 2.4f, 0.4f, PeakParts.Dark);
-                        PeakParts.Beam(r, a + new Vector3(0f, 1.05f, -0.8f), b + new Vector3(0f, 1.05f, -0.8f), 0.16f, 0.16f, PeakParts.Dark);
-                        foreach (float t in new[] { 0.2f, 0.5f, 0.8f }) PeakParts.Beam(r, Vector3.Lerp(a, b, t), Vector3.Lerp(from, at, t) + new Vector3(0f, -5.5f, 1.5f), 0.5f, 0.5f, PeakParts.Dark);
-                    });
-                }
+                if (was is { } w && (at - w).magnitude < 34f) put("the galleries above", (w + at) * 0.5f, (r, _, _) => Gallery(r, w, at));
                 was = at;
-                if (row < 4 && k % 3 == 1) put("the ladders above", at, (r, _, _) =>
-                {
-                    Vector3 foot = at + new Vector3(wide * 0.62f, 0f, -5.6f), head = foot + new Vector3(4f, 16f, 1.6f);
-                    foreach (float side in new[] { -0.6f, 0.6f }) PeakParts.Beam(r, foot + Vector3.right * side, head + Vector3.right * side, 0.3f, 0.3f, PeakParts.Dark);
-                    for (int n = 1; n < 16; n++) PeakParts.Beam(r, Vector3.Lerp(foot, head, n / 16f) - Vector3.right * 0.6f, Vector3.Lerp(foot, head, n / 16f) + Vector3.right * 0.6f, 0.2f, 0.2f, PeakParts.Pale);
-                });
+                if (row < 4 && k % 3 == 1) put("the ladders above", at, (r, _, _) => Ladder(r, at, wide));
                 put("the town above", at, (r, g, _) => Hangs(r, g, at, wide, high, own));
             }
         }
+    }
+
+    static void Gallery(KitRecipe r, Vector3 from, Vector3 at)
+    {
+        Vector3 a = from - Vector3.forward * 5.8f, b = at - Vector3.forward * 5.8f;
+        PeakParts.Beam(r, a, b, 2.4f, 0.4f, PeakParts.Dark);
+        PeakParts.Beam(r, a + new Vector3(0f, 1.05f, -0.8f), b + new Vector3(0f, 1.05f, -0.8f), 0.16f, 0.16f, PeakParts.Dark);
+        foreach (float t in new[] { 0.2f, 0.5f, 0.8f }) PeakParts.Beam(r, Vector3.Lerp(a, b, t), Vector3.Lerp(from, at, t) + new Vector3(0f, -5.5f, 1.5f), 0.5f, 0.5f, PeakParts.Dark);
+    }
+
+    static void Ladder(KitRecipe r, Vector3 at, float wide)
+    {
+        Vector3 foot = at + new Vector3(wide * 0.62f, 0f, -5.6f), head = foot + new Vector3(4f, 16f, 1.6f);
+        foreach (float side in new[] { -0.6f, 0.6f }) PeakParts.Beam(r, foot + Vector3.right * side, head + Vector3.right * side, 0.3f, 0.3f, PeakParts.Dark);
+        for (int n = 1; n < 16; n++) PeakParts.Beam(r, Vector3.Lerp(foot, head, n / 16f) - Vector3.right * 0.6f, Vector3.Lerp(foot, head, n / 16f) + Vector3.right * 0.6f, 0.2f, 0.2f, PeakParts.Pale);
     }
 
     static void Hangs(KitRecipe r, Grown g, Vector3 at, float wide, float high, int own)

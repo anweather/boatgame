@@ -125,7 +125,10 @@ export class Drawn {
     this.gorge = town.gorge ? new Gorge(gl, town, this.small) : null;
     this.holed(town, kept);
     this.peak = f.peak ? new (f.peak.way ? WayUp : Peak)(gl, town, this.small) : null;
-    if (f.peak?.way) this.peak.heaven = this.heaven;
+    if (f.peak?.way) {
+      this.peak.heaven = this.heaven;
+      if (this.small) this.tight = 0.4;
+    }
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
     this.motes = f.motes ? new Motes(gl, f.motes) : null;
