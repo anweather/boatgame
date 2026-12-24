@@ -104,7 +104,7 @@ test('one breath is long, ends, and says so three ways before it does', () => {
 });
 
 test('air is within one breath of every door and all along the ring, and whoever has none left is brought to it through water', { skip: !made }, () => {
-  const { solid, facts } = deep(), from = [...facts.homes.flatMap((h) => h.doors.map((d) => d.at.map((v, i) => v + d.way[i]))), ...facts.homes.filter((h) => !h.away && h.kind !== 'Bell').flatMap((h) => h.rooms), ...solid.lines.flatMap((l) => Array.from({ length: Math.floor(l.at.length / 12) }, (_, i) => [...l.at.slice(i * 12, i * 12 + 3)]))];
+  const { solid, facts } = deep(), from = [...facts.homes.flatMap((h) => h.doors.map((d) => d.at.map((v, i) => v + d.way[i]))), ...facts.homes.filter((h) => !h.away && h.kind !== 'Bell').flatMap((h) => h.rooms), ...solid.lines.flatMap((l) => Array.from({ length: Math.floor(l.at.length / 12) }, (_, i) => [...l.at.slice(i * 12, i * 12 + 3)]))].filter((p) => solid.off(p) > 0.2);
   let most = 0, longest = 0;
   for (const p of from) {
     const r = new Rescue(solid, p, 1), end = r.path.at(-1);

@@ -106,29 +106,29 @@ export class Solid {
   }
 
   toAir(p) {
-    const { n, lo, cell } = this.air, path = [], home = this.homes.find((h) => h.doors.length && h.kind !== 'Bell' && Math.hypot(...h.at.map((v, i) => v - p[i])) < h.r && this.within(p) === h), near = (at, reach) => {
+    const { n, lo, cell } = this.air, path = [], near = (at, reach, wide) => {
       let best = null, least = 255;
       const q = at.map((v, i) => Math.round((v - lo[i]) / cell - 0.5));
       for (let c = 0; c < reach ** 3; c++) {
         const o = [c % reach, Math.floor(c / reach) % reach, Math.floor(c / reach / reach)].map((v, i) => q[i] + v - (reach - 1) / 2), to = o.map((v, i) => lo[i] + (v + 0.5) * cell), far = this.farFromAir(o) + 1.2 * Math.hypot(...to.map((v, i) => v - at[i]));
-        if (this.farFromAir(o) < 255 && far < least && this.clear(at, to)) [best, least] = [o, far];
+        if (this.farFromAir(o) < 255 && far < least && this.clear(at, to, wide)) [best, least] = [o, far];
       }
       return best;
     };
     let from = [...p];
-    if (home) {
-      const d = home.doors.reduce((a, b) => (Math.hypot(...b.at.map((v, i) => v - p[i])) < Math.hypot(...a.at.map((v, i) => v - p[i])) ? b : a));
-      path.push(d.at, (from = d.at.map((v, i) => v + d.way[i] * 1.5)));
+    if (!near(p, 3, 0.25)) {
+      path.push(...this.wayOut(p));
+      from = path.at(-1);
     }
-    let q = near(from, 3) ?? near(from, 5);
+    let q = near(from, 3, 0.25) ?? near(from, 3, 0.12) ?? near(from, 5, 0.25) ?? near(from, 3, 0.02) ?? near(from, 5, 0.02) ?? near(from, 5, -9);
     const placed = (o) => o.map((v, i) => lo[i] + (v + 0.5) * cell);
     for (let k = 0; q && k < 200; k++) {
       path.push(placed(q));
       if (this.farFromAir(q) <= 5) break;
       let next = null, least = this.farFromAir(q);
-      for (let c = 0; c < 27; c++) {
+      for (const wide of [0.28, 0.1, 0.02]) for (let c = 0; c < 27 && !(next && c === 0); c++) {
         const o = [q[0] + (c % 3) - 1, q[1] + (Math.floor(c / 3) % 3) - 1, q[2] + Math.floor(c / 9) - 1], far = this.farFromAir(o);
-        if (far < least && this.clear(placed(q), placed(o))) [next, least] = [o, far];
+        if (far < least && this.clear(placed(q), placed(o), wide)) [next, least] = [o, far];
       }
       if (!next) break;
       q = next;
@@ -139,9 +139,41 @@ export class Solid {
     return { path, bell: path.at(-1)[1] < -1 ? bell : null };
   }
 
+  wayOut(p) {
+    const { lo, cell } = this.air, step = 0.32, key = (o) => (o[0] + 64) * 16384 + (o[1] + 64) * 128 + o[2] + 64, placed = (o) => o.map((v, i) => p[i] + v * step), from = new Map([[key([0, 0, 0]), null]]);
+    let last = null;
+    for (let ring = [[0, 0, 0]]; ring.length && !last; ) {
+      const next = [];
+      for (const o of ring) {
+        const at = placed(o), q = at.map((v, i) => Math.round((v - lo[i]) / cell - 0.5));
+        if (this.farFromAir(q) < 255 && this.clear(at, q.map((v, i) => lo[i] + (v + 0.5) * cell), 0.15)) {
+          last = o;
+          break;
+        }
+        for (let c = 0; c < 6; c++) {
+          const n = o.map((v, i) => v + (i === c >> 1 ? (c & 1 ? 1 : -1) : 0));
+          if (Math.max(...n.map(Math.abs)) > 50 || from.has(key(n)) || this.off(placed(n)) < 0.2) continue;
+          from.set(key(n), o);
+          next.push(n);
+        }
+      }
+      ring = next;
+    }
+    if (!last) return [p];
+    const all = [];
+    for (let o = last; o; o = from.get(key(o))) all.unshift(placed(o));
+    const kept = [];
+    for (let i = 0; i < all.length - 1; ) {
+      let k = all.length - 1;
+      while (k > i + 1 && !this.clear(all[i], all[k], 0.15)) k--;
+      kept.push(all[(i = k)]);
+    }
+    return kept.length ? kept : all;
+  }
+
   clear(a, b, wide = 0.25) {
     const m = Math.hypot(...b.map((v, i) => v - a[i]));
-    for (let s = 0; s <= m; s += 0.4) if (this.off(a.map((v, i) => v + ((b[i] - v) * s) / (m || 1))) < wide) return false;
+    for (let s = 0; s <= m; s += 0.2) if (this.off(a.map((v, i) => v + ((b[i] - v) * s) / (m || 1))) < wide) return false;
     return true;
   }
 

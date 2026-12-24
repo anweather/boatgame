@@ -110,6 +110,8 @@ public sealed class DeepHome
 
     public float U(int i) => Seeded.Unit(seed, 31700 + i);
 
+    public static float Bowed(float x, float half, int seed) => 1f - 0.3f * (x / half) * (x / half) + 0.09f * GorgeNoise.Along(x / 2.6f, seed + 21);
+
     float Knobs(Vector3 p) => 0.09f * Mottle(p, 0.95f, seed + 1) + 0.045f * Mottle(p, 0.38f, seed + 2) - 0.07f;
 
     public float Off(Vector3 p)
@@ -151,11 +153,13 @@ public sealed class DeepHome
         }
         if (vault is { } v)
         {
-            float shell = Mathf.Abs(Egg(new Vector3(0f, p.y, p.z), Vector3.zero, new Vector3(1f, v.high, v.deep))) - 0.17f + Knobs(p) * 0.8f;
+            float bow = Bowed(p.x, v.half, seed), wide = 1f - 0.16f * (p.x / v.half) * (p.x / v.half), ends = 0.7f * Mottle(new Vector3(0f, p.y, p.z), 1.7f, seed + 22) - 0.35f;
+            var q = new Vector3(0f, p.y / bow, p.z / wide);
+            float shell = Mathf.Abs(Egg(q, Vector3.zero, new Vector3(1f, v.high, v.deep))) - 0.17f + Knobs(p) * 0.8f;
             float torn = p.z - 0.5f - 1.5f * Mottle(new Vector3(p.x, p.y, 0f), 2.1f, seed + 8);
             shell = Both(shell, torn, 0.3f);
-            shell = Both(shell, Mathf.Abs(p.x) - v.half, 0.25f);
-            float end = Both(Mathf.Abs(p.x + v.half - 0.1f) - 0.2f + Knobs(p), Egg(new Vector3(0f, p.y, p.z), Vector3.zero, new Vector3(1f, v.high, v.deep)), 0.2f);
+            shell = Both(shell, Mathf.Abs(p.x) - v.half - ends, 0.25f);
+            float end = Both(Mathf.Abs(p.x + v.half - 0.1f) - 0.2f + Knobs(p), Egg(q, Vector3.zero, new Vector3(1f, v.high, v.deep)), 0.2f);
             end = Both(end, p.z - 1.6f - 0.6f * Mottle(p, 1.3f, seed + 9), 0.3f);
             d = Join(d, Both(Join(shell, end, 0.3f), -0.6f - p.y, 0.2f), 0.3f);
         }
@@ -182,7 +186,7 @@ public sealed class DeepHome
         float inner = float.MaxValue;
         foreach (var (e, r) in eggs) inner = Mathf.Min(inner, Egg(p, e, r - Vector3.one * thick));
         foreach (var (a, b, ra, rb) in pipes) inner = Mathf.Min(inner, Rod(p, a, b, ra - thick, rb - thick));
-        if (vault is { } v) inner = Egg(new Vector3(0f, p.y, p.z), Vector3.zero, new Vector3(1f, v.high - 0.05f, v.deep - 0.05f));
+        if (vault is { } v) inner = Egg(new Vector3(0f, p.y / Bowed(p.x, v.half, seed), p.z), Vector3.zero, new Vector3(1f, v.high - 0.05f, v.deep - 0.05f));
         float n = Mottle(p, 1.5f, seed + 11), m = Mottle(p, 0.45f, seed + 12);
         if (kind == DeepKind.Skull)
         {

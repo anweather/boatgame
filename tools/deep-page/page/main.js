@@ -29,8 +29,9 @@ function says(text, long = 5) {
 const Told = ['You had none left. I had plenty to spare.', 'Next time, look at your bubbles. They know first.', 'We take turns bringing you. Today it was mine.'];
 
 export function led(folk, helper, own, rescue, eye, time, dt) {
-  const w = rescue.way, right = [w[2], 0, -w[0]].map((v) => v / (Math.hypot(w[0], w[2]) || 1)), wrist = [0, 1, 2].map((i) => eye[i] + w[i] * 0.68 + right[i] * 0.2 - (i === 1 ? 0.27 : 0)), laid = (p, bone, to, from = null) => {
+  const w = rescue.way, right = [w[2], 0, -w[0]].map((v) => v / (Math.hypot(w[0], w[2]) || 1)), wrist = [0, 1, 2].map((i) => eye[i] + w[i] * 0.74 + right[i] * 0.16 - (i === 1 ? 0.24 : 0)), laid = (p, bone, to, from = null) => {
     Object.assign(p, { yaw: Math.atan2(w[0], w[2]), tilt: -Math.asin(Math.max(-1, Math.min(1, w[1]))) * 0.8, at: p.at });
+    p.yaw += from ? 0.34 : 0;
     p.goes(dt);
     const hand = p.place(bone, [0, -0.02, 0]), k = rescue.near;
     const want = from ? from.map((v, i) => v + (to[i] - v) * k) : to;
@@ -81,7 +82,7 @@ const wished = () => {
 
 async function begins() {
   const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines, own] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json()), fetch('says.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
-  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), ride = new Ride(deep, location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), breath = new Breath(), helper = new Person(folk, 'keeper', { off: 1 }), own_ = new Person(folk, 'ours', { off: 2 }), heard = new Heard(deep, 'ear/');
+  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), ride = new Ride(deep, location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), breath = new Breath(), helper = new Person(folk, 'gossip-long', { off: 1 }), own_ = new Person(folk, 'ours', { off: 2 }), heard = new Heard(deep, 'ear/');
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (heard.begins(), voice.begun()));
   drawn.hour(state.h);
   drawn.timed = debug;

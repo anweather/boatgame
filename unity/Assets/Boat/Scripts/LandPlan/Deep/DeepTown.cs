@@ -78,7 +78,9 @@ public sealed class DeepTown
     static void Hung(DeepHome h, Vector3 at, float up, string shape, float size, Color c)
     {
         float gives = shape is "float" or "bladder" ? Mathf.Min(0.9f, up * 0.4f) : 0f;
-        h.rods.Add(Cord(at, at + Vector3.up * up, 0f, gives));
+        var string_ = Cord(at, at + Vector3.up * up, 0f, gives);
+        string_.thick = string_.tip = 0.011f;
+        h.rods.Add(string_);
         h.goods.Add(new DeepHome.Good { at = at + Vector3.up * up, shape = shape, size = size, colour = c, turn = at.x * 40f, gives = gives });
     }
 
@@ -122,7 +124,7 @@ public sealed class DeepTown
         Curtain(h, new Vector3(1.55f * k, 1.5f, 2.35f) * s, new Vector3(3.1f * k, 1.25f, 0.2f) * s, 1.3f * s, 10);
         Lit(h, new Vector3(0.1f * k, 0.95f, -0.3f) * s, true, 1f);
         Pane(h, new Vector3(-3.2f * k, 1.9f, 1.2f) * s, new Vector3(-0.75f * k, 0.1f, 0.65f), 0.3f, h.U(12) > 0.25f);
-        Pane(h, new Vector3(-2.42f * k, 2.1f, 1.42f) * s, new Vector3(-0.1f * k, 0.18f, 1f), 0.3f, h.U(12) > 0.25f);
+        Pane(h, new Vector3(-2.62f * k, 0.95f, 1.36f) * s, new Vector3(-0.22f * k, -0.05f, 1f), 0.24f, h.U(12) > 0.25f);
         if (roof)
         {
             Pane(h, new Vector3(0.1f * k, -0.35f, 2.78f) * s, new Vector3(0f, 0.05f, 1f), 0.33f, true);
@@ -146,10 +148,10 @@ public sealed class DeepTown
     {
         way = way.normalized;
         if (!h.holes.Exists(o => (o.at - at).magnitude < 0.1f)) h.holes.Add(new DeepHome.Hole { at = at, way = way, wide = wide, rim = true });
-        h.panes.Add((at + way * 0.02f, way, wide + 0.03f, lit));
+        h.panes.Add((at - way * 0.1f, way, wide + 0.03f, lit));
         var side = Vector3.Cross(Vector3.up, way).normalized;
         var up = Vector3.Cross(way, side);
-        foreach (var bar in new[] { side, up }) h.rods.Add(new DeepHome.Rod_ { at = new[] { at + way * 0.08f - bar * (wide + 0.05f), at + way * 0.08f + bar * (wide + 0.05f) }, thick = 0.036f, tip = 0.036f, stuff = DeepStuff.Oak, colour = new Color(0.3f, 0.23f, 0.16f) });
+        foreach (var bar in new[] { side, up }) h.rods.Add(new DeepHome.Rod_ { at = new[] { at - way * 0.05f - bar * (wide + 0.05f), at - way * 0.02f, at - way * 0.05f + bar * (wide + 0.05f) }, thick = 0.032f, tip = 0.032f, stuff = DeepStuff.Bone, colour = Pale * 0.8f });
     }
 
     static void Beside(DeepHome h, Vector3 root, Vector3 at)
@@ -245,7 +247,7 @@ public sealed class DeepTown
         Nest("the pilot of the Fall", -14f, -24.6f, 3.4f, -1, false, 1f);
         Nest("a sponge gardener", -36f, -29f, 3f, 1, false, 0.95f);
         Nest("the lamp keeper's mother", 60f, -39f, 3f, -1, false, 0.9f);
-        Nest("someone who fell from a ship", 2f, -38.6f, 2.8f, 1, true, 0.85f);
+        Nest("someone who fell from a ship", 2f, -38.6f, 2.8f, 1, false, 0.85f);
     }
 
     void Heap(string who, Vector3 at, float yaw, int seed, float size)
@@ -299,13 +301,13 @@ public sealed class DeepTown
         for (float x = -half + 0.4f; x <= half + 0.1f; x += 1.45f)
             for (int s = -1; s <= 1; s += 2)
             {
-                float j = 0.14f * (Seeded.Unit(h.seed, 40 + Mathf.RoundToInt(x * 7f), s + 2) - 0.5f);
-                h.rods.Add(Rib(new Vector3(x + j, -0.5f, (deep + 0.05f) * s), new Vector3(x + j, high * 1.12f, (deep + 0.55f) * s), new Vector3(x, high + 0.12f, 0.1f * s), 0.17f, 0.12f));
+                float bow = DeepHome.Bowed(x, half, h.seed), j = 0.14f * (Seeded.Unit(h.seed, 40 + Mathf.RoundToInt(x * 7f), s + 2) - 0.5f);
+                h.rods.Add(Rib(new Vector3(x + j, -0.5f, (deep + 0.05f) * s), new Vector3(x + j, high * 1.12f * bow, (deep + 0.55f) * s), new Vector3(x, high * bow + 0.12f, 0.1f * s), 0.17f, 0.12f));
             }
-        h.rods.Add(new DeepHome.Rod_ { at = Bow(new Vector3(-half - 0.5f, high, 0f), new Vector3(0f, high + 0.7f, 0f), new Vector3(half + 1.4f, high - 0.3f, 0f)), thick = 0.24f, tip = 0.12f, stuff = DeepStuff.Bone, colour = Pale });
+        h.rods.Add(new DeepHome.Rod_ { at = Bow(new Vector3(-half - 0.5f, high * 0.66f, 0f), new Vector3(0f, high * 1.36f, 0f), new Vector3(half + 1.4f, high * 0.6f, 0f)), thick = 0.24f, tip = 0.12f, stuff = DeepStuff.Bone, colour = Pale });
         h.holes.Add(new DeepHome.Hole { at = new Vector3(-half + 0.1f, 1.7f, -0.6f), way = Vector3.right, wide = 0.72f, rim = true });
-        for (int i = 0; i < 3; i++) Lit(h, new Vector3(-half + 1.8f + i * (half - 1.4f), high - 1.35f, 0f), i == 1, 1.1f);
-        Curtain(h, new Vector3(-half + 0.5f, high * 0.8f, deep * 0.72f), new Vector3(-half + 3.6f, high * 0.8f, deep * 0.72f), high * 0.66f, 9);
+        for (int i = 0; i < 3; i++) Lit(h, new Vector3(-half + 1.8f + i * (half - 1.4f), (high - 1.35f) * (i == 1 ? 1f : 0.78f), 0f), i == 1, 1.1f);
+        Curtain(h, new Vector3(-half + 0.5f, high * 0.62f, deep * 0.76f), new Vector3(-half + 3.6f, high * 0.72f, deep * 0.76f), high * 0.5f, 9);
         if (work == 0)
         {
             for (int i = 0; i < 3; i++)
@@ -318,7 +320,7 @@ public sealed class DeepTown
             }
         }
         else if (work == 1)
-            for (int i = 0; i < 12; i++) Lies(h, new Vector3(-half + 1.2f + (i % 6) * 1.5f, 0.02f, -1.6f + 0.9f * (i / 6)), "jar", 0.26f + 0.12f * h.U(70 + i), i % 3 == 0 ? Ochre : Cream);
+            for (int i = 0; i < 12; i++) Lies(h, new Vector3(-half + 1.2f + (i % 6) * 1.5f, 0.02f, -1.6f + 0.9f * (i / 6)), i % 2 == 0 ? "jar" : "jar1", 0.26f + 0.12f * h.U(70 + i), i % 3 == 0 ? Ochre : Cream);
         else
             for (int i = 0; i < 9; i++)
             {
@@ -458,7 +460,7 @@ public sealed class DeepTown
                 float t = g * 0.7f + i, q = 0.35f + 0.1f * g;
                 Lies(h, new Vector3(Mathf.Cos(t) * q, 1.02f + 0.3f * q * q * 0.4f, Mathf.Sin(t) * q), i % 3 == 0 ? "shell" : i % 3 == 1 ? "jar" : "star", 0.13f + 0.05f * h.U(g), Living[(g + i) % 6], g * 63f);
             }
-            for (int g = 0; g < 7; g++) Hung(h, new Vector3(-1.5f + 0.5f * g, g % 2 == 0 ? 0f : 1f, 0.9f + 0.3f * (g & 1)), 1.4f + 1.5f * h.U(80 + g), g % 3 == 0 ? "bladder" : "float", 0.15f + 0.12f * h.U(90 + g), Living[(g * 2 + i) % 6]);
+            for (int g = i % 2; g < 7; g += 2) Hung(h, new Vector3(-1.5f + 0.5f * g + 0.3f * h.U(70 + g), g % 2 == 0 ? 0f : 1f, 0.9f + 0.3f * (g & 1)), 1.4f + 1.5f * h.U(80 + g), g % 3 == 0 ? "bladder" : "float", 0.15f + 0.12f * h.U(90 + g), Living[(g * 2 + i) % 6]);
             for (int g = 0; g < 3; g++) Lies(h, new Vector3(-1.7f + 1.1f * g, 0.05f, -1.2f), "basket", 0.36f, Tan);
     }
 
@@ -473,9 +475,10 @@ public sealed class DeepTown
             float b = heap * 0.628f + 0.3f, r = 4.6f + 2.2f * (heap % 3), t = i * 2.4f, q = 0.32f * Mathf.Sqrt(i % 9 + 0.5f);
             var c = new Vector3(8f + r * Mathf.Cos(b) + q * Mathf.Cos(t), DeepRock.GrottoFloor + 0.3f, -37.5f + r * 0.85f * Mathf.Sin(b) + q * Mathf.Sin(t));
             string shape = sunk[heap % sunk.Length];
-            goods.Add(new DeepHome.Good { at = c, shape = shape, size = shape == "basket" ? 0.3f : 0.17f + 0.09f * Seeded.Unit(31850, i), colour = Living[(i + heap) % 6], turn = i * 71f });
+            if (shape == "jar" && i % 9 % 3 != 0) shape = "jar1";
+            goods.Add(new DeepHome.Good { at = c, shape = shape, size = shape == "basket" ? 0.3f : 0.12f + 0.17f * Seeded.Unit(31850, i) * Seeded.Unit(31851, i), colour = Living[(i + heap) % 6], turn = i * 71f });
         }
-        Post(new Vector3(-2.7f, DeepRock.GrottoFloor, -35.9f), 2.75f, new Vector3(0.62f, 0f, 0.78f), true);
+        Post(new Vector3(-4.5f, DeepRock.GrottoFloor, -34.3f), 2.75f, new Vector3(0.62f, 0f, 0.78f), true);
         for (int i = 0; i < 11; i++)
         {
             float a = i * 32.7f * Mathf.Deg2Rad;
@@ -564,7 +567,7 @@ public sealed class DeepTown
 
     void Yards()
     {
-        string[] lie = { "basket", "jar", "shell", "jar", "float", "basket", "jar", "star" };
+        string[] lie = { "basket", "jar", "shell", "jar1", "float", "basket", "jar", "star" };
         for (int n = 0; n < homes.Count; n++)
         {
             var h = homes[n];
@@ -736,7 +739,6 @@ public sealed class DeepTown
             h.lamps.Add(new DeepHome.Lamp { at = new Vector3(0f, wide * 0.62f, 0f), ember = true, strong = 1.1f });
             h.lamps.Add(new DeepHome.Lamp { at = new Vector3(0.3f, -1.5f, 0.2f), ember = false, strong = 1f });
             h.rods.Add(Cord(new Vector3(0.3f, -1.34f, 0.2f), new Vector3(wide - 0.24f, 0.3f, 0.2f)));
-            for (int i = 0; i < 5; i++) h.goods.Add(new DeepHome.Good { at = new Vector3(Mathf.Cos(i * 1.26f + 0.4f) * wide, -0.25f, Mathf.Sin(i * 1.26f + 0.4f) * wide), shape = "bladder", size = 0.17f, colour = i % 2 == 0 ? Cream : Rose, turn = i * 50f });
             h.rooms.Add(new Vector3(0f, 0.55f, 0f));
         }
     }

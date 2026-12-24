@@ -100,8 +100,10 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
     albedo *= 0.8 + 0.34 * a;
     shine = 0.12;
   } else if (stuff == 4) {
-    float row = p.y / 0.27, in_ = fract(row) - 0.5, seam = abs(in_) * 2.0, k = near * (1.0 - smoothstep(0.08, 0.4, fwidth(row))), a = worn(uGrain, p, vec3(0.35, 3.0, 0.35), w, 0.012 * near, g), lip = clamp((seam - 0.86) / 0.14, 0.0, 1.0);
-    g.y -= sign(in_) * lip * (1.0 - lip) * 3.2 * k;
+    bool flat_ = abs(n.y) > 0.7;
+    float row = (flat_ ? p.z : p.y) / 0.27, in_ = fract(row) - 0.5, seam = abs(in_) * 2.0, k = near * (1.0 - smoothstep(0.08, 0.4, fwidth(row))), a = worn(uGrain, p, flat_ ? vec3(0.35, 0.35, 3.0) : vec3(0.35, 3.0, 0.35), w, 0.012 * near, g), lip = clamp((seam - 0.86) / 0.14, 0.0, 1.0);
+    float tilt = sign(in_) * lip * (1.0 - lip) * 3.2 * k;
+    if (flat_) g.z -= tilt; else g.y -= tilt;
     n = leans(n, g);
     albedo *= (0.7 + 0.6 * a) * mix(1.0, 1.0 - 0.75 * lip * lip, k);
   } else if (stuff == 5) {
@@ -115,9 +117,11 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
   } else if (stuff == 7) {
     vec2 q = vColour.rg * 6.0;
     albedo = vec3(0.485, 0.374, 0.164);
-    vec2 k = abs(fract(vec2(q.x + q.y, q.x - q.y) * 3.2) - 0.5);
-    float line = min(k.x, k.y), wide = mix(0.05, 0.14, smoothstep(6.0, 26.0, far));
-    if (line > wide && far < 44.0) discard;
+    q += 0.045 * vec2(sin(q.y * 9.0 + p.x * 2.0), sin(q.x * 8.0 + p.z * 2.0));
+    vec2 k = abs(fract(vec2(q.x + q.y, q.x - q.y) * 4.6) - 0.5);
+    float line = min(k.x, k.y), wide = mix(0.045, 0.15, smoothstep(5.0, 24.0, far)), knot = length(k) - 0.13;
+    if (min(line - wide, knot) > 0.0 && far < 44.0) discard;
+    albedo *= 0.62 + 0.5 * worn(uGrain, p, 0.8, w, 0.0, g) + (knot < 0.0 ? 0.12 : 0.0);
     gives = 0.5;
   } else if (stuff == 8) { shine = 0.1; }
   else if (stuff == 10) { shine = 0.5; }
@@ -193,9 +197,10 @@ void main() {
     vAt = p;
   } else if (uKind == 3) {
     float v = aTint.z, wave = uTime * 8.0 - v * 5.5 + q.x * 2.4, slow = uTime * 2.6 - v * 3.0;
-    q.z += (sin(wave) * 0.13 + sin(slow) * 0.16) * v;
+    q.z += (0.24 + sin(wave) * 0.12 + sin(slow) * 0.12) * v + 0.045 * sin(q.x * 17.0 + v * 2.5) * (0.35 + v);
+    q.x *= 1.0 - 0.22 * v * (0.6 + 0.4 * sin(slow + 1.0));
     q.y *= 0.9 + 0.08 * sin(slow);
-    n = normalize(vec3(-cos(wave) * 0.31 * v, -(cos(wave) * 0.72 + cos(slow) * 0.48) * v, 1.0));
+    n = normalize(vec3(-cos(wave) * 0.31 * v - 0.7 * cos(q.x * 17.0 + v * 2.5) * (0.35 + v), -(cos(wave) * 0.72 + cos(slow) * 0.48) * v, 1.0));
     vAt = iAt.xyz + m * (q * size);
   } else {
     q += aTint.z * vec3(sin(uTime * 1.1 + iAt.x + q.y * 3.0) * 0.6, 0.0, cos(uTime * 0.9 + (iAt.z + iAt.x) * 0.35 + q.y * 2.0) * 1.3) * 0.12;

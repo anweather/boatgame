@@ -4,6 +4,17 @@ using UnityEngine;
 
 public static class Airward
 {
+    static bool Fits(DeepField field, Vector3 from, Vector3 way, float most)
+    {
+        for (float t = 0f; t < most;)
+        {
+            float d = field.Off(from + way * t);
+            if (d < 0.3f) return false;
+            t += Mathf.Clamp((d - 0.25f) * 0.8f, 0.1f, 0.4f);
+        }
+        return true;
+    }
+
     public static byte[] Of(DeepField field, Vector3Int32 n, float cell, out float most)
     {
         var far = new float[n.x * n.y * n.z];
@@ -38,7 +49,7 @@ public static class Airward
                 int o = (z * n.y + y) * n.x + x;
                 var q = At(o);
                 float m = (q - p).magnitude;
-                if (d + m < far[o] && field.Clear(p, (q - p) / m, m, 0.01f) > 0f && field.Off(q) > 0.4f && field.Off((p + q) * 0.5f) > 0.35f) Reach(o, d + m);
+                if (d + m < far[o] && field.Off(q) > 0.4f && Fits(field, p, (q - p) / m, m)) Reach(o, d + m);
             }
         }
         var told = new byte[far.Length];

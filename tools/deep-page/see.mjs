@@ -34,6 +34,7 @@ async function works() {
           const o = lives.beds[p.bed], [x, y, z] = p.at;
           return [o.stem[0] + x * Math.cos(o.yaw) + z * Math.sin(o.yaw), o.stem[1] + y, o.stem[2] + z * Math.cos(o.yaw) - x * Math.sin(o.yaw)];
         }
+        if (p.face !== undefined) return lives.beds[p.face].whose.place(22, p.at);
         if (p.ride) return deep.solid.diving.at.map((c, i) => c + p.ride[i]);
         if (p.bell !== undefined) return f.bells[p.bell].at.map((c, i) => c + p.at[i]);
         const h = f.homes[p.home], a = (h.yaw * Math.PI) / 180, [x, y, z] = p.at;
@@ -42,6 +43,7 @@ async function works() {
       const h = v.hour ?? hour, t = v.time ?? time;
       ride.t = v.ride ?? 60;
       ride.goes(0);
+      if (v.eye.face !== undefined) lives.beds[v.eye.face].whose.goes((lives.people(t, 3, [0, 0, 0], 0, h, null, true), 0.01));
       const eye = put(v.eye), to = put(v.at), way = to.map((c, i) => c - eye[i]), m = Math.hypot(...way);
       if (drawn.at !== h) drawn.hour(h);
       drawn.share = 1;

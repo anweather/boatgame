@@ -32,7 +32,7 @@ public static class DeepLives
             {
                 var step_ = h.steps[0].c;
                 if (i is 0 or 1 or 2 || (i % 4 == 3 && i != 6)) Is("shakes", h.World(step_ + new Vector3((step_.x < 0f ? 1f : -1f) * 1.25f, 1.2f, 0.95f)), h.yaw + (step_.x < 0f ? 38f : -38f), i);
-                if (i is 1 or 7 || i % 5 == 4) Is("chats by the door", h.World(step_ + new Vector3((step_.x < 0f ? -1f : 1f) * 0.9f, 1.3f, 1.7f)), h.yaw + (step_.x < 0f ? 110f : -110f), i + 4);
+                if (i is 1 or 7 || i % 5 == 4) Is("chats by the door", h.World(step_ + new Vector3((step_.x < 0f ? -1f : 1f) * 0.5f, 0.3f, 0.52f)), h.yaw + (step_.x < 0f ? 30f : -30f), i + 4);
             }
             var r = h.rooms[0];
             if (h.kind == DeepKind.Nest)
@@ -72,13 +72,13 @@ public static class DeepLives
             Is(i % 4 == 0 ? "carries" : i % 4 == 2 ? "greets" : "hangs", new Vector3(8f + r * 1.1f * Mathf.Cos(a), -31.3f + 0.7f * (i % 4), -37f + r * 0.8f * Mathf.Sin(a)), i * 133f, i + 2, i % 5 == 1 ? 0.6f : 0.98f);
             if (i % 2 == 0) Is(i % 4 == 0 ? "trades" : "hangs", new Vector3(8f + r * 1.1f * Mathf.Cos(a) + 0.9f, -31.2f + 0.7f * (i % 4), -37f + r * 0.8f * Mathf.Sin(a) + 0.4f), i * 133f + 190f, i + 3);
         }
-        for (int i = 0; i < 7; i++) Is(i % 2 == 0 ? "hangs" : "trades", new Vector3(4f + 4.1f * Mathf.Cos(i * 0.9f), -31.4f + 0.5f * (i % 3), -37f + 4f * Mathf.Sin(i * 0.9f)), i * 100f, i, i % 3 == 2 ? 0.6f : 1f);
+        for (int i = 0; i < 7; i++) if (i is not (3 or 4)) Is(i % 2 == 0 ? "hangs" : "trades", new Vector3(4f + 4.1f * Mathf.Cos(i * 0.9f), -31.4f + 0.5f * (i % 3), -37f + 4f * Mathf.Sin(i * 0.9f)), i * 100f, i, i % 3 == 2 ? 0.6f : 1f);
         void Facing(string pose, Vector3 at, Vector3 to, int family, float size = 1f) => Is(pose, at, Mathf.Atan2(to.x - at.x, to.z - at.z) * Mathf.Rad2Deg, family, size);
-        Vector3 one = new(-1.25f, -31.5f, -33.85f), other = new(-0.02f, -31.35f, -34.4f);
+        Vector3 one = new(-3.3f, -31.5f, -32.1f), other = new(-1.5f, -31.35f, -32.95f);
         Facing("quarrels grower", one, other, 5);
         Facing("quarrels herder", other, one, 9);
-        Facing("watches", new Vector3(-0.6f, -31.2f, -36.5f), (one + other) * 0.5f, 2);
-        Facing("laughs", new Vector3(-3.1f, -31.8f, -35.4f), (one + other) * 0.5f, 6, 0.62f);
+        Facing("watches", new Vector3(-4.9f, -31.2f, -32.9f), (one + other) * 0.5f, 2);
+        Facing("laughs", new Vector3(-0.3f, -31.9f, -34.6f), (one + other) * 0.5f, 6, 0.62f);
         var teacher = DeepTown.InChapel(0, -0.55f, 1.95f, -1.9f);
         Facing("teaches", teacher, DeepTown.InChapel(0, 0f, 1.8f, 3f), 4);
         for (int i = 0; i < 6; i++)

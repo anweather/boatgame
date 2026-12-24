@@ -5,7 +5,7 @@ import { LampEvery, LampFrom, burns, feeds, pastured } from './hours.js';
 
 const wave = (a) => Math.sin(a);
 
-const Doing = { hangs: ['hanging still', 'listening', 'hanging still', 'upside down, not noticing', 'speaking'], trades: ['speaking', 'listening'], greets: ['greeting', 'glad, all of it'], carries: ['carrying a load'], shakes: ['shaking out a cloth'], 'chats by the door': ['speaking'], sits: ['sitting in a current'], sleeps: ['asleep, wrapped in a leaf'], 'floats old': ['hanging still'], 'guest sits': ['arms round the knees, knees up'], 'guest tells': ['arms round the knees, knees up'], 'quarrels grower': ['shouting, pointing at it'], 'quarrels herder': ['taking it badly'], watches: ['listening'], laughs: ['laughing at it'], teaches: ['speaking'], learns: ['listening', 'hanging still'], 'learns badly': ['upside down, not noticing'], fills: ['holding out a bell'], minds: ['listening', 'speaking'], swings: ['sitting in a current'], grows: ['holding out a bell', 'speaking'], awaits: ['sitting in a current'] };
+const Doing = { hangs: ['hanging still', 'listening', 'hanging still', 'upside down, not noticing', 'speaking'], trades: ['speaking', 'listening'], greets: ['greeting', 'glad, all of it'], carries: ['carrying a load'], shakes: ['shaking out a cloth'], 'chats by the door': ['sitting in a current'], sits: ['sitting in a current'], sleeps: ['asleep, wrapped in a leaf'], 'floats old': ['hanging still'], 'guest sits': ['arms round the knees, knees up'], 'guest tells': ['arms round the knees, knees up'], 'quarrels grower': ['shouting, pointing at it'], 'quarrels herder': ['taking it badly'], watches: ['listening'], laughs: ['laughing at it'], teaches: ['speaking'], learns: ['listening', 'hanging still'], 'learns badly': ['upside down, not noticing'], fills: ['holding out a bell'], minds: ['listening', 'speaking'], swings: ['sitting in a current'], grows: ['holding out a bell', 'speaking'], awaits: ['sitting in a current'] };
 const Named = { 'quarrels grower': 'grower', 'quarrels herder': 'herder', watches: 'gossip-long', laughs: 'child', teaches: 'elder', fills: 'keeper', awaits: 'keeper', grows: 'grower' }, Felt = { 'quarrels grower': 'angry', 'quarrels herder': 'angry', laughs: 'joke', 'learns badly': 'joke', awaits: 'glad' };
 const Round = [[11.5, -17, -29.5], [13, -10, -27.6], [14.6, -6.2, -27.6], [18.4, -7.3, -30.6], [22.6, -6.3, -33.2], [27, -7.2, -35.4], [31, -7, -36.4], [32.6, -9.6, -36.6], [32.2, -15, -37.2], [30.5, -20.5, -36.5], [24.5, -23, -31.5], [17, -21.5, -29]];
 const Brings = { shells: ['basket', 'Shells'], 'kelp flour': ['basket', 'Kelp to be ground'], lamps: ['lamp', 'A lamp, fed and sleepy'], silk: ['bladder', 'Sea silk, by the bagful'], sponges: ['sponge0', 'A sponge that has let go'], 'things from above': ['jar', 'Something with a handle'], beads: ['jar', 'Beads'], 'salted light': ['lamp', 'Light, unsalted'], "babies' floats": ['float', 'A float with a new knot'] };
@@ -19,7 +19,7 @@ export class Lives {
     const f = deep.facts;
     this.deep = deep;
     this.souls = f.souls.map((s, i) => {
-      const seat = s.pose === 'sits' || s.pose === 'awaits' || s.pose === 'swings' || s.pose.startsWith('guest'), name = Named[s.pose] ? Named[s.pose] : s.pose.startsWith('guest') ? 'ours' : s.pose === 'floats old' ? 'elder' : s.size < 0.7 ? (i % 3 ? 'child' : 'small') : s.pose === 'carries' && s.at[1] > -12 ? 'herder' : Grown[(i * 5 + s.family) % (s.at[1] < -38 ? 7 : 6)], acts = Doing[s.pose];
+      const seat = s.pose === 'sits' || s.pose === 'awaits' || s.pose.startsWith('chats') || s.pose === 'swings' || s.pose.startsWith('guest'), name = Named[s.pose] ? Named[s.pose] : s.pose.startsWith('guest') ? 'ours' : s.pose === 'floats old' ? 'elder' : s.size < 0.7 ? (i % 3 ? 'child' : 'small') : s.pose === 'carries' && s.at[1] > -12 ? 'herder' : Grown[(i * 5 + s.family) % (s.at[1] < -38 ? 7 : 6)], acts = Doing[s.pose];
       const p = new Person(folk, name, { family: 3 + ((s.family * 7 + (i % 3) * 5) % 40), off: i * 0.73 }), h = p.b.height;
       p.yaw = p.usual = (s.turn * Math.PI) / 180;
       p.act = p.rests = acts[i % acts.length];
@@ -108,11 +108,11 @@ export class Lives {
     for (const p of near) {
       if (p.far > 34) continue;
       if (p.act === 'asleep, wrapped in a leaf') {
-        const [at, up] = [p.place(1, [0, -p.b.joints[1][1] - 0.02, 0]), p.place(1, [0, 1 - p.b.joints[1][1], 0])];
-        put('wrap', at, p.b.height * 0.76, up.map((v, i) => v - at[i]), p.off * 2, [[0.42, 0.44, 0.18], [0.72, 0.6, 0.22], [0.5, 0.38, 0.2]][Math.round(p.off * 7) % 3]);
+        const [at, up] = [p.place(1, [0, -p.b.joints[1][1] - 0.02, 0]), p.place(1, [0, 1 - p.b.joints[1][1], 0])], axis = up.map((v, i) => v - at[i]), hips = p.place(1), front = p.place(1, [0, 0, 1]).map((v, i) => v - hips[i]), across = Math.hypot(axis[0], axis[2]) || 1, side = [axis[2] / across, 0, -axis[0] / across], fore = [side[1] * axis[2] - side[2] * axis[1], side[2] * axis[0] - side[0] * axis[2], side[0] * axis[1] - side[1] * axis[0]];
+        put('wrap', at, p.b.height * 0.73, axis, Math.atan2(-front.reduce((n, v, i) => n + v * side[i], 0), front.reduce((n, v, i) => n + v * fore[i], 0)), [[0.56, 0.64, 0.26], [0.78, 0.66, 0.26], [0.62, 0.5, 0.28]][Math.round(p.off * 7) % 3]);
       } else if (p.pose === 'shakes' && p.act === 'shaking out a cloth') {
         const h = this.hands(p);
-        put('cloth', [h.mid[0], h.mid[1] + 0.03, h.mid[2]], Math.max(0.62, h.wide * 2.6), [0, 1, 0], h.turn, p.off % 2 > 1 ? [0.88, 0.8, 0.62] : [0.86, 0.48, 0.5]);
+        put('cloth', [h.mid[0], h.mid[1] + 0.03, h.mid[2]], Math.max(0.62, h.wide * 2.6), [0, 1, 0], -p.yaw, p.off % 2 > 1 ? [0.88, 0.8, 0.62] : [0.86, 0.48, 0.5]);
       } else if (p.pose === 'quarrels grower') put('lettuce0', p.place(17, [0, 0.06, 0.04]), 0.34, [0, 1, 0], 1, [0.86, 0.48, 0.5]);
       else if (p.thing && p.full !== false && /load|bell/.test(p.act)) {
         const h = this.hands(p), up = p.thing === 'basket' ? 0 : 0.1;
@@ -155,7 +155,7 @@ export class Lives {
       const f = [Math.sin(best.yaw), Math.cos(best.yaw)], h = p.b.height;
       const tilt = -1.36 - 0.08 * wave(p.off * 5), high = h * 0.58, c = [best.stem[0] + f[0] * 0.24, best.stem[1], best.stem[2] + f[1] * 0.24], yaw = best.yaw + Math.PI, out = Math.sin(tilt) * high;
       p.bed = { at: [c[0] - Math.sin(yaw) * out, c[1] - Math.cos(tilt) * high, c[2] - Math.cos(yaw) * out], yaw, tilt, act: 'asleep, wrapped in a leaf' };
-      best.bow = [best.stem[0] - f[0] * 0.08, best.stem[1], best.stem[2] - f[1] * 0.08, 0.34, 0, 1, 0, best.yaw + Math.PI, ...best.colour, 0.6, 20 + 40 * 256, 40];
+      best.bow = [c[0], c[1] + 0.22, c[2], 0.17, 0, 1, 0, best.yaw + Math.PI, ...best.colour.map((v) => v * 0.7), 0.35, 8 + 16 * 256, 16];
     }
     return beds.filter((b) => b.whose);
   }

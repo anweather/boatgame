@@ -475,10 +475,12 @@ public static class DeepShapes
     static DeepShape Wrap(bool fine)
     {
         var s = new DeepShape();
-        s.Sheet(fine ? 14 : 8, fine ? 10 : 5, 0f, (u, v) =>
+        s.Sheet(fine ? 30 : 12, fine ? 18 : 7, 0f, (u, v) =>
         {
-            float a = u * 6.6f, r = 0.235f * Mathf.Sqrt(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.1f + 0.7f * v))) * (1f + 0.05f * Mathf.Sin(u * 40f)) + 0.05f * u * v;
-            return (new Vector3(Mathf.Cos(a) * r, v * 1.16f - 0.05f, Mathf.Sin(a) * r * 0.82f), 0.62f + 0.26f * Mathf.Sin(v * 9f + u * 13f) * Mathf.Sin(u * 13f) + 0.12f * v, v > 0.93f ? 0.6f : 0f, 0.04f);
+            float open = 0.8f - 0.2f * Mathf.Cos((u - 0.238f) * 6.6f), a = u * 6.9f, t = v * open;
+            float r = 0.29f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.015f + 0.52f * t)), 0.62f) * (1f + 0.045f * Mathf.Sin(a * 9f) * t) + 0.045f * u * t + 0.05f * Mathf.Max(0f, v - 0.8f) * (1f + Mathf.Sin(a * 4f));
+            float rib = Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 4.5f)), 14f);
+            return (new Vector3(Mathf.Cos(a) * r, t * 1.32f - 0.16f - 0.07f * (1f - t) * (1f - t), Mathf.Sin(a) * r * 0.86f), 0.74f + 0.1f * Mathf.Sin(t * 26f + 5f * Mathf.Abs(Mathf.Sin(a * 4.5f))) + 0.22f * t, 0.4f * rib + (v > 0.96f ? 0.5f : 0f), 0.03f);
         });
         return s;
     }
@@ -582,6 +584,7 @@ public static class DeepShapes
         Add("smallfish", f => Fish(32230, f, 0.3f, 0f));
         Add("shell", f => Shell(32240, f));
         Add("jar", f => Turned(f, new[] { 0.5f, 0.85f, 1f, 0.8f, 0.45f, 0.55f, 0.4f, 0.3f }, new[] { 0f, 0.35f, 0.8f, 1.3f, 1.6f, 1.75f, 1.72f, 1f }, 0.12f));
+        Add("jar1", f => Turned(f, new[] { 0.32f, 0.5f, 0.72f, 0.78f, 0.5f, 0.24f, 0.22f, 0.34f, 0.2f }, new[] { 0f, 0.3f, 0.9f, 1.4f, 1.95f, 2.2f, 2.5f, 2.62f, 2.3f }, 0.4f));
         Add("basket", f => Turned(f, new[] { 0.7f, 0.86f, 0.92f, 1f, 1.02f, 0.92f, 0.8f, 0.2f }, new[] { 0f, 0.25f, 0.5f, 0.75f, 0.9f, 0.88f, 0.5f, 0.45f }, 0.35f));
         Add("float", f => Turned(f, new[] { 0.05f, 0.6f, 0.95f, 1f, 0.75f, 0.35f, 0.02f }, new[] { -1f, -0.75f, -0.3f, 0.2f, 0.7f, 0.95f, 1.02f }, 0.2f));
         Add("bladder", f => Turned(f, new[] { 0.04f, 0.2f, 0.7f, 1f, 0.9f, 0.5f, 0.02f }, new[] { -1.8f, -1.2f, -0.6f, 0.1f, 0.7f, 1.1f, 1.25f }, 0.1f));

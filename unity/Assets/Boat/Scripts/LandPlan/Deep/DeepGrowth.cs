@@ -168,7 +168,7 @@ public sealed class DeepGrowth
 
     public void RoundTheCorner()
     {
-        for (float x = -55f; x > -126f; x -= 0.95f)
+        for (float x = -55f; x > -126f; x -= 0.48f)
             for (int s = 0; s < 2; s++)
             {
                 float u = Seeded.Unit(32445, Mathf.RoundToInt(x * 10f), s), v = Seeded.Unit(32446, Mathf.RoundToInt(x * 10f), s);
@@ -198,8 +198,9 @@ public sealed class DeepGrowth
                     var side = Vector3.Cross(Vector3.up, way);
                     if (side.magnitude < 0.45f) continue;
                     float u = Seeded.Unit(32430, i * 4 + s, line.name.Length), v = Seeded.Unit(32431, i * 4 + s, line.name.Length);
-                    if (u > 0.62f) continue;
-                    var p = line.at[i] + side.normalized * ((s & 1) == 0 ? 1f : -1f) * (2.5f + 1.9f * v * v) + way * (u - 0.3f) * 1.4f;
+                    float clump = DeepSums.Mottle(line.at[i] + side * ((s & 1) * 9f), 3.2f, 32432);
+                    if (u > 0.4f + 1.25f * clump) continue;
+                    var p = line.at[i] + side.normalized * ((s & 1) == 0 ? 1f : -1f) * (2.4f + 2.8f * v * v - 0.5f * clump) + way * (u - 0.3f) * 2.6f;
                     float g = Ground(p + Vector3.up * 0.5f, 9f);
                     if (float.IsNaN(g)) continue;
                     var foot = new Vector3(p.x, g - 0.1f, p.z);
@@ -207,7 +208,7 @@ public sealed class DeepGrowth
                     town.currents.At(foot + Vector3.up * 2f, out float off);
                     if (off < 1.7f) continue;
                     if (foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f && u > 0.12f) continue;
-                    float high = foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f ? 1.3f + v : Mathf.Min(1.6f + 3.4f * v + (line.at[i].y - g) * 0.55f, -1.2f - g);
+                    float high = foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f ? 1.3f + v : Mathf.Min(1.2f + 3f * v + 2f * clump + (line.at[i].y - g) * 0.55f, -1.2f - g);
                     if (field.Rock(foot + Vector3.up * high) < 0.4f) high *= 0.5f;
                     if (high < 0.9f) continue;
                     kelp.Add((foot, high, new Vector3(way.x, 0f, way.z).normalized * (0.55f + 0.25f * u), u * 700f));

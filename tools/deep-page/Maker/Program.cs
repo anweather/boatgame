@@ -100,13 +100,32 @@ public static class Program
 
     static float[] C(Color c) => new[] { MathF.Round(c.r, 3), MathF.Round(c.g, 3), MathF.Round(c.b, 3) };
 
-    static Color RockLook(Vector3 p, Vector3 n, float sand, out DeepStuff stuff)
+    static float Worn(DeepTown town, Vector3 p, float grit)
+    {
+        float off = 9f;
+        if (p.y > -12f)
+        {
+            town.currents.Nearest(p + Vector3.up * 2.6f, out off);
+            off -= 0.8f;
+        }
+        else if (p.z < DeepRock.Edge(p.x) - 9f)
+            foreach (var h in town.homes)
+            {
+                if (h.away || h.kind == DeepKind.Bell || Mathf.Abs(h.at.y - p.y) > 6f) continue;
+                Vector3 a = new(9f, p.y, -37f), b = new(h.at.x, p.y, h.at.z);
+                off = Mathf.Min(off, (p - a - (b - a) * DeepSums.Along(p, a, b)).magnitude);
+            }
+        float worn = DeepSums.Eased(1.7f, 0.7f, off + 0.45f * grit), bank = DeepSums.Eased(1.1f, 1.8f, off) * DeepSums.Eased(3.4f, 2f, off);
+        return 0.9f + 0.32f * worn - 0.2f * bank * (0.6f + 0.4f * grit);
+    }
+
+    static Color RockLook(DeepTown town, Vector3 p, Vector3 n, float sand, out DeepStuff stuff)
     {
         float a = DeepSums.Mottle(p, 3.4f, 32501), b = DeepSums.Mottle(p, 1.1f, 32502), depth = -p.y;
         if (sand < 0.12f && n.y > 0.45f)
         {
             stuff = DeepStuff.Sand;
-            return Color.Lerp(new Color(0.8f, 0.75f, 0.63f), new Color(0.58f, 0.53f, 0.43f), 0.5f + 0.35f * b + 0.45f * a);
+            return Color.Lerp(new Color(0.8f, 0.75f, 0.63f), new Color(0.58f, 0.53f, 0.43f), 0.5f + 0.35f * b + 0.45f * a) * Worn(town, p, b);
         }
         stuff = DeepStuff.Rock;
         var c = Color.Lerp(new Color(0.55f, 0.52f, 0.45f), new Color(0.72f, 0.67f, 0.56f), 0.5f + 0.5f * a);
@@ -277,7 +296,7 @@ public static class Program
                         DeepRock.Off(p, out float sand);
                         m.at.Add(p);
                         m.out_.Add(skin.out_[f]);
-                        m.colour.Add(RockLook(p, skin.out_[f], sand, out var stuff));
+                        m.colour.Add(RockLook(town, p, skin.out_[f], sand, out var stuff));
                         m.stuff.Add(((byte)stuff, 0));
                     }
                     m.faces.Add(name_[f]);
@@ -292,7 +311,7 @@ public static class Program
         Parallel.For(0, town.homes.Count, h =>
         {
             var o = town.homes[h];
-            foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.15f : 0.165f), ("homemid", o.hull != null ? 0.2f : 0.27f), ("homefar", o.hull != null ? 0.32f : 0.46f) })
+            foreach (var (kind, step) in new[] { ("home", o.kind == DeepKind.Wreck ? 0.15f : 0.165f), ("homemid", o.hull != null ? 0.21f : 0.28f), ("homefar", o.hull != null ? 0.32f : 0.46f) })
             {
                 if (o.away && kind == "home") continue;
                 var size = o.hi - o.lo;
@@ -314,7 +333,7 @@ public static class Program
                     m.faces.Add(skin.faces[i + 2]);
                 }
                 if (kind == (o.away ? "homemid" : "home") && o.kind is not (DeepKind.Stall or DeepKind.Bell)) lock (growth) for (int i = 0; i < skin.at.Count; i++) growth.OnHome(o, skin.at[i], skin.out_[i]);
-                Rods(m, kind != "homefar" ? o.rods : o.rods.Where(r => r.thick > 0.08f), o.World, kind == "home" ? 10 : kind == "homemid" ? 7 : 4);
+                Rods(m, kind != "homefar" ? o.rods : o.rods.Where(r => r.thick > 0.08f), o.World, kind == "home" ? 8 : kind == "homemid" ? 6 : 4);
                 Panes(m, o);
                 homeMeshes.Add(($"{kind}-{h:00}", m));
             }
