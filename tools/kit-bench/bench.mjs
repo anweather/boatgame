@@ -165,6 +165,18 @@ export function draw(o) {
   }
 }
 
+function behindIt(rgb, sky, stood, width, height, fine) {
+  if (sky.width !== width || sky.height !== height) throw new Error(`the picture behind is ${sky.width}x${sky.height}, not ${width}x${height}`);
+  const each = sky.rgb.length / (width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      let open = 0;
+      for (let j = 0; j < fine; j++) for (let i = 0; i < fine; i++) { const k = ((y * fine + j) * width * fine + x * fine + i) * 4; open += stood[k] || stood[k + 1] || stood[k + 2] ? 0 : 1; }
+      const share = open / (fine * fine), at = y * width + x;
+      if (share) for (let c = 0; c < 3; c++) rgb[at * 3 + c] = Math.round(rgb[at * 3 + c] * (1 - share) + sky.rgb[at * each + c] * share);
+    }
+}
+
 export function airOf(o, light, sun) {
   const high = light.high ?? light.behind, low = light.low ?? light.behind, strong = light.sunColour.map((c) => linear(c) * light.sunStrength);
   const [thin = 0, from = 25] = o.haze ?? [];
@@ -443,6 +455,7 @@ function drawn(o, folder) {
     seq.target(name, view.width, view.height);
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), outputs: [name], images: { _BlitTexture: kit.scene ? `bloomed${size}` : `lit${size}` } });
     seq.lines.push(`save ${name} ${name}.f32`);
+    if (o.behind) seq.lines.push(`save facing${size} stood.f32`);
   };
 
   const [width, height] = o.size, fov = o.fov ?? light.fov, views = [];
@@ -483,8 +496,9 @@ function drawn(o, folder) {
   mkdirSync(o.out, { recursive: true });
   const stem = join(o.out, `${o.place.replace(/[^a-z0-9]+/gi, '-')}-${o.kind.replace(/[^a-z0-9]+/gi, '-')}`.toLowerCase());
   const pictures = views.map(({ name }) => {
-    const file = `${stem}-${name}.png`;
-    writeFileSync(file, png(width, height, linearToRgb(seq.read(`view-${name}.f32`), width, height)));
+    const file = `${stem}-${name}.png`, rgb = linearToRgb(seq.read(`view-${name}.f32`), width, height);
+    if (o.behind) behindIt(rgb, readPng(readFileSync(o.behind)), seq.read('stood.f32'), width, height, o.fine);
+    writeFileSync(file, png(width, height, rgb));
     return file;
   });
   if (sheet) {
@@ -562,7 +576,7 @@ export function sceneOptions(args) {
   if (rain || rained) asked.rain = [rain?.[0] ? 1 : 0, rain?.[1] ?? 0, rain?.[2] ?? 0].join(',');
   const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), [ripple] = numbers('ripple', [0], 1), [snow] = numbers('snow', [0], 1), time = numbers('time', null, 1), skies = numbers('skies', null, 1, 2, 3, 4), bounce = numbers('bounce', null, 4), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
-  const trade = taken('trade');
+  const behind = taken('behind'), trade = taken('trade');
   if (trade) asked.trade = trade;
   const storm = numbers('storm', null, 1, 2);
   if (storm) asked.storm = storm.join(',');
@@ -590,7 +604,7 @@ export function sceneOptions(args) {
   asked.plain = plain;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce, rain, rained, clock, lampAir, wetLamps };
+  return { ...o, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce, rain, rained, clock, lampAir, wetLamps, behind };
 }
 
 export function options(args) {

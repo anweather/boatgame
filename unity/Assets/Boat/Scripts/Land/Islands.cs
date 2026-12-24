@@ -149,7 +149,7 @@ public partial class Islands : MonoBehaviour
     bool ShouldShow(RaisedIsland b, float eyeHigh)
     {
         if (eyes.Count == 0) return b.shown;
-        float away = Reach.Away(b.plan.centre, eyes[0], eyeHigh);
+        float away = Reach.Away(b.plan.centre, eyes[0], Reach.Over(eyeHigh, b.plan.peak));
         foreach (var s in RaisingStep.ByRaise)
             if (s.HidesNear(b, away)) return false;
         return true;

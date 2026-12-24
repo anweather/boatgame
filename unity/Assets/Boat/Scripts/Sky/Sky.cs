@@ -547,7 +547,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             float still, calm;
             using (Cost.Of("Sky.Here"))
             {
-                Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
+                Here = AboveTheClouds.Left(force ?? WeatherCells.At(seed, at, unwrapped, systems), OverClouds());
                 BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, World.InScene(at)), Pace.Settings, Here.overcast);
                 OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
             }
@@ -983,6 +983,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CloudFields.Make(shadowMaterial, CloudFluff.Strength > 0f);
     }
 
+    float OverClouds()
+    {
+        var eye = Application.isPlaying ? Camera.main : null;
+        return eye != null ? AboveTheClouds.Share(eye.transform.position.y - SkyFaces.SeaLevel, cloudBase) : 0f;
+    }
+
     void CloudShadows(Vector2 at)
     {
         if (shadowMaterial == null) return;
@@ -1003,7 +1009,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             shadowMaterial.SetFloat(CloudsLeastId, EveningLight.CloudsLeast(SunDirection(HourHere, Latitude).y));
             if (SkyLooks.Shown != SkyLooks.None) SunsDiscThroughClouds();
             Graphics.Blit(null, shadows, shadowMaterial, ShadowPass);
-            CloudShadowsShown.Picture(shadows, rect);
+            CloudShadowsShown.Picture(shadows, OverClouds() < 0.5f ? rect : new Vector4(rect.x, rect.y, rect.z, 0f));
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
                 readingShadow = true;
@@ -1011,7 +1017,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 if (!Application.isPlaying) UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
             }
         }
-        shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
+        shadowHere = Mathf.Lerp(shadowHere, AboveTheClouds.SunLeft(shadowWanted, OverClouds()), 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         CloudShadowsShown.Here(shadowHere);
     }
 

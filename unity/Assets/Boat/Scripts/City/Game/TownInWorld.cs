@@ -40,6 +40,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     static Task<Opened> opening;
     static string called;
+    static bool overTheCloud;
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -77,6 +78,7 @@ public sealed class TownInWorld : MonoBehaviour
         }
         called = key.Replace('-', ' ');
         opening = LowWork.Run(() => Open(file, spot));
+        overTheCloud = spot.OverTheCloud;
         if (StartsHere)
         {
             StartPlace.Eye = spot.centre;
@@ -100,13 +102,15 @@ public sealed class TownInWorld : MonoBehaviour
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
+    public static readonly WeatherCells.Local CloudUnderOne = new() { humidity = 0.6f, overcast = 0.95f, cirrus = 0.55f };
     public static readonly SeaWeather QuietSea = new() { windStrength = 1.4f, gusts = 0.12f, windToward = new Vector2(0.86f, -0.51f), swellHeight = 0.22f, swellLength = 70f, swellToward = new Vector2(0.6f, 0.8f) };
 
     static void HoldTheEvening(Sky sky)
     {
         int seed = sky.seed;
-        sky.force = FairEvening;
-        sky.held = (at, into) => WeatherCells.Hold(seed, at, FairEvening, into);
+        var weather = overTheCloud ? CloudUnderOne : FairEvening;
+        sky.force = weather;
+        sky.held = (at, into) => WeatherCells.Hold(seed, at, weather, into);
         sky.driveSea = false;
     }
 

@@ -604,6 +604,7 @@ Sea/SwellBend.cs
 Sea/UnderSurge.cs
 Sea/WaterlinePlan.cs
 Sea/WindLinesFlight.cs
+Sky/AboveTheClouds.cs
 Sky/CirrusGrid.cs
 Sky/EveningStar.cs
 Sky/FogWallLook.cs

@@ -19,6 +19,8 @@ public readonly struct TownSpot
         this.sea = sea;
     }
 
+    public bool OverTheCloud => sea < -1500f;
+
     public float Half => size * 0.5f + rim;
 
     public float Step => Mathf.Max(StepLeast, Half * 2f / Most);
