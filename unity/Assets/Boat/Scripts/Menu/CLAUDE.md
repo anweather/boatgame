@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/Menu/`: the menu (Esc, `PauseMenu`: play together, save, load, settings, keys, the Debug
 page, quit), the Debug page's rows (`DebugMenu`), the debug panel and the hands' marks on screen (`HelmHud`, `Marks`)
-and the settings put into the engine (`SettingsApplied`), the picture made lighter for a slow card, its samples first and then its size (`PictureWatched`). How each works is in `../Play/CLAUDE.md` ("What the screen
+and the settings put into the engine (`SettingsApplied`), the picture made lighter for a slow card, its samples first and then its size (`PictureWatched`), low detail's shade (`ShadeByDetail`). How each works is in `../Play/CLAUDE.md` ("What the screen
 shows", "Saves, settings and playtest notes"), where the player's and the menu's detail have always been.
 
 `PauseMenu` is one class in files by job (R45): `PauseMenu.cs` (open and shut, moving through the pages, the main, Play together

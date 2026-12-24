@@ -730,6 +730,10 @@ in a player's own game (`GameFolder.PlayersOwn`) with the light clouds: a tool's
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
 filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
 
+**Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
+corners and two rings of the sun's shadow for four (`ShadeByDetail`, Menu). A build holds no shader without the soft shade (URP strips
+them: every renderer has it), so switching URP's feature off alone would lose the materials; the shaders are handed a white picture.
+
 **What counts pixels:** `_ScreenParams` and a camera's `pixelHeight` are the screen's; the picture's own are `_ScaledScreenParams`
 or `_ScreenSize` in a shader and `PictureDrawn.Rows(camera)` in C#. A thing that must be so many pixels wide not to
 twinkle asks the picture's; `WorldToScreenPoint` with OnGUI wants the screen's.
