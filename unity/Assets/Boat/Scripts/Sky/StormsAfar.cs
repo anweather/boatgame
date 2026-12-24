@@ -1,39 +1,43 @@
 using UnityEngine;
 
-// The storms the sky draws as shapes far off (with -cloud-fluff; Shaders/StormAfar.hlsl): of the storms the weather has laid round the eye, the few that look largest from 15 to 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
+// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
 public static class StormsAfar
 {
-    public const int Most = 3;
-    public const float From = 15000f, Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f;
+    public const int Most = 4;
+    public const float Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f;
 
-    public static float LooksLarge(float storm, float radius, float away) => away <= From || away >= Gone || storm <= LeastStorm ? 0f : storm * radius / away * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Gone, Gone * 0.8f, away));
+    public static float LooksLarge(float storm, float radius, float away) => away >= Gone || storm <= LeastStorm ? 0f : storm * radius / Mathf.Max(away, radius) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Gone, Gone * 0.8f, away));
 
-    public static int Find(WeatherCells.Systems systems, Vector2 eye, Vector2 shift, Vector4[] into)
+    public static int Find(WeatherCells.Systems systems, Vector2 eye, Vector2 shift, Vector4[] into, Vector4[] life)
     {
         System.Span<float> large = stackalloc float[Most];
         int found = 0;
         if (systems.sites != null)
             for (int i = 0; i < Mathf.Min(systems.siteNi * systems.siteNj, systems.sites.Length); i++)
             {
-                Consider(systems.sites[i].Own, eye, shift, into, large, ref found);
-                Consider(systems.sites[i].other, eye, shift, into, large, ref found);
+                Consider(systems.sites[i].Own, eye, shift, into, life, large, ref found);
+                Consider(systems.sites[i].other, eye, shift, into, life, large, ref found);
             }
-        for (int k = found; k < Most; k++) into[k] = Vector4.zero;
-        NearestFirst(eye - shift, into, found);
+        for (int k = found; k < Most; k++) into[k] = life[k] = Vector4.zero;
+        NearestFirst(eye - shift, into, life, found);
         return found;
     }
 
-    static void NearestFirst(Vector2 eye, Vector4[] storms, int count)
+    static void NearestFirst(Vector2 eye, Vector4[] storms, Vector4[] life, int count)
     {
         for (int k = 1; k < count; k++)
-            for (int j = k; j > 0 && Away(storms[j], eye) < Away(storms[j - 1], eye); j--) (storms[j], storms[j - 1]) = (storms[j - 1], storms[j]);
+            for (int j = k; j > 0 && Away(storms[j], eye) < Away(storms[j - 1], eye); j--) (storms[j], storms[j - 1], life[j], life[j - 1]) = (storms[j - 1], storms[j], life[j - 1], life[j]);
     }
+
+    public static float Stands(Storms.Disc disc) => Mathf.Max(disc.storm, Storms.Tower(disc.size) ? disc.towers : 0f);
+
+    public static Vector4 Life(Storms.Disc disc) => new(Mathf.Max(disc.towers, disc.storm), disc.storm, Mathf.Clamp01(Mathf.Max(2f * disc.storm, 2f * disc.towers - 1f)), 0f);
 
     static float Away(Vector4 storm, Vector2 eye) => (new Vector2(storm.x, storm.y) - eye).sqrMagnitude;
 
-    static void Consider(Storms.Disc disc, Vector2 eye, Vector2 shift, Vector4[] into, System.Span<float> large, ref int found)
+    static void Consider(Storms.Disc disc, Vector2 eye, Vector2 shift, Vector4[] into, Vector4[] life, System.Span<float> large, ref int found)
     {
-        float radius = Storms.Radius(disc.size) * CloudWider, away = (disc.at - eye).magnitude, looks = LooksLarge(disc.storm, radius, away);
+        float radius = Storms.Radius(disc.size) * CloudWider, away = (disc.at - eye).magnitude, stands = Stands(disc), looks = LooksLarge(stands, radius, away);
         if (looks <= 0f) return;
         int at = found;
         while (at > 0 && large[at - 1] < looks) at--;
@@ -43,10 +47,12 @@ public static class StormsAfar
         {
             large[k] = large[k - 1];
             into[k] = into[k - 1];
+            life[k] = life[k - 1];
         }
         large[at] = looks;
-        float whole = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LeastStorm, 0.6f, disc.storm));
+        float whole = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LeastStorm, 0.6f, stands));
         into[at] = new Vector4(disc.at.x - shift.x, disc.at.y - shift.y, radius, whole);
+        life[at] = Life(disc);
     }
 
     public static Vector4 Way(Vector2 toward, float cloudBase, float cloudTop, int count)
