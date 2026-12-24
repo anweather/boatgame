@@ -36,7 +36,7 @@ public sealed class SlipPay
         if (moved <= 0 || !asks.Purse(player).MoveCoins(bench, moved)) return Answer.Refused;
         from[player] = (from.TryGetValue(player, out int had) ? had : 0) + moved;
         int price = Asked(out bool open);
-        if (!open) return asks.journal.Standing(asks.yard.city) < asks.yard.Next.standing ? Answer.StandingLow : Answer.Refused;
+        if (!open) return asks.yard.Stands(asks.journal) < asks.yard.Next.standing ? Answer.StandingLow : Answer.Refused;
         if (bench.coins < price) return Answer.NotYet;
         begun = now;
         return Answer.Taken;

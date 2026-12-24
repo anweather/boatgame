@@ -79,4 +79,20 @@ public class SlipPayTests
         Assert.AreEqual((was.standing, was.rising, was.building), (now.standing, now.rising, now.building));
         Assert.AreEqual(0.5f, now.rising, 0.01f);
     }
+
+    [Test]
+    public void TwoJobsAtHomeAreAWordInTheCityAndTheWrightTakesItForThePieceNotForMore()
+    {
+        var asks = Begun(9000, 0);
+        asks.journal.standings.Clear();
+        var pay = new SlipPay(asks);
+        asks.journal.Stands(HomeSea.Home, Shipyard.JobsForAWord - 1);
+        Assert.AreEqual(SlipPay.Answer.StandingLow, pay.Lay(Ann, pay.Price, 1.0));
+        pay.GiveBack();
+        asks.journal.Stands(HomeSea.Home, 1);
+        Assert.AreEqual(SlipPay.Answer.Taken, pay.Lay(Ann, pay.Price, 2.0));
+        while (pay.Bargained) pay.Step(100.0);
+        Assert.AreEqual(1, asks.yard.paidAt.Count);
+        Assert.AreEqual(SlipPay.Answer.StandingLow, pay.Lay(Ann, pay.Price, 200.0), "the ribs want a second");
+    }
 }
