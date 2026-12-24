@@ -106,10 +106,8 @@ public sealed class WaysHeard
 
     double[] Beside((int x, int y, int z) key)
     {
-        for (int x = -1; x <= 1; x++)
-            for (int y = -1; y <= 1; y++)
-                for (int z = -1; z <= 1; z++)
-                    if (told.of.TryGetValue((key.x + x, key.y + y, key.z + z), out var come)) return come;
+        for (int i = 0; i < 27; i++)
+            if (told.of.TryGetValue((key.x + i % 3 - 1, key.y + i / 3 % 3 - 1, key.z + i / 9 - 1), out var come)) return come;
         return null;
     }
 
