@@ -844,6 +844,7 @@ export class Drawn {
     this.gorge?.draw(all, eye, seen, this.counted, this.tight * (far > 60 ? 0.6 : 1), this.sunk);
     if (far < 420) this.crown?.hangs(all, seen, eye, all.clock, shared, this.counted);
     if (far < 30) this.roomed(all, seen, eye, h);
+    if (this.brightest() < (this.sunk ?? -1e9)) return;
     this.shone(all);
     this.late = [all, cam, h];
   }
@@ -854,6 +855,10 @@ export class Drawn {
 
   hi() {
     return (this.most ??= [0, 1, 2].map((c) => Math.max(...this.town.cells.map((q) => q.hi[c]))));
+  }
+
+  brightest() {
+    return (this.lampsTo ??= Math.max(-1e9, ...this.town.facts.lamps.map((l) => l.at[1] + 3)));
   }
 
   lately() {

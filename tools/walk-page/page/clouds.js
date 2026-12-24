@@ -172,6 +172,7 @@ export class Clouds {
       at += k;
     }
     for (const n of ['_SunDirection', '_TrueSun']) if (told[n]) told[n] = unit(told[n]);
+    for (const n of ['_MoonDir', '_MoonSmall']) if (told[n]) told[n] = [...unit(told[n].slice(0, 3)), told[n][3]];
     return told;
   }
 
@@ -476,6 +477,6 @@ export class Clouds {
 
   shaded(now) {
     const m = this.mountain, at = m && now.turned([m.at[0], m.top, m.at[1]]);
-    return { ...this.flashed(this.leads ? performance.now() / 1000 : now.clock), ...this.tells, paler: [this.paler ?? 0], rim: [this.rim ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
+    return { ...this.flashed(this.flashClock ?? now.clock), ...this.tells, paler: [this.paler ?? 0], rim: [this.rim ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
   }
 }

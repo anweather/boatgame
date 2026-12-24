@@ -93,6 +93,7 @@ void main() {
 
 const Sees = `uniform vec4 sail;
 uniform vec3 moonWay;
+uniform float silver;
 vec3 sailed(vec3 seen, vec3 d, float t) {
   if (sail.w <= 0.0 || t > 14000.0) return seen;
   vec2 at = d.xz * t - sail.xy, along = vec2(sin(sail.z), cos(sail.z)), across = vec2(along.y, -along.x);
@@ -115,8 +116,8 @@ vec4 parted(vec4 c, vec3 d) {
     float down = _WorldSpaceCameraPos.y - mix(2150.0, 1900.0, float(k) / 5.0);
     vec2 p = d.xz * (k == 0 ? min(hit, down / -d.y) : down / -d.y), q = p - gap.xy, w = p + _WorldSpaceCameraPos.xz;
     float r = length(vec2(dot(q, gapWay.xy) / gap.z, dot(q, vec2(gapWay.y, -gapWay.x)) / gap.w));
-    r += 0.75 * grain(w / 5200.0) + 0.42 * grain(w.yx / 1700.0 + 0.4) + 0.22 * grain(w / 610.0 + float(k) * 0.23);
-    float closed = smoothstep(gapWay.z - 0.16, gapWay.z + 0.05, r);
+    r += 0.75 * grain(w / 5200.0) + 0.42 * grain(w.yx / 1700.0 + 0.4) + 0.17 * grain(w / 780.0 + float(k) * 0.23);
+    float closed = smoothstep(gapWay.z - 0.24, gapWay.z + 0.07, r);
     if (k == 0) first = closed;
     shut = max(shut, closed);
   }
@@ -136,7 +137,9 @@ export const withSail = (text) => {
   if (!text.includes(from) || !text.includes(ends)) throw new Error('the clouds\' layer draws its sea another way now');
   const twice = 'if (rim > 0.0) seen = mix(seen, texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, rim * ';
   if (!text.includes(twice)) throw new Error('the clouds\' layer lays its far edge another way now');
-  return text.replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = smoothstep(0.045, 0.1, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  if (rim > 0.0) seen = mix(seen, texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, discs * rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
+  const own = 'c.rgb *= 1.0 + paler;';
+  if (!text.includes(own)) throw new Error('the clouds\' layer makes them paler another way now');
+  return text.replace(own, `${own}\n    c.rgb = mix(c.rgb, dot(c.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.94, 1.0, 1.14), silver);`).replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = 1.0 - smoothstep(0.02, 0.075, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  vec2 beside = vec2(uv.x > 0.5 ? -0.075 : 0.075, 0.05) / _CloudViewTan;\n  if (rim > 0.0) seen = mix(seen, mix(texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, texture(sky, uv + beside).rgb, discs), rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
 };
 
 function benchMade(floor) {
@@ -260,6 +263,7 @@ export class Day {
     this.plan = dayAt(this.number, this.gone);
     const clouds = this.mountain.heaven?.clouds, moon = clouds?.file ? this.page(clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir) : [0.5, 0.5, -0.7];
     this.look = lookAt(this.hours, this.plan.sun, moon, this.plan.hour < 12 || this.plan.hour > 24);
+    this.silver = (1 - soft(-24, -14, highOf(this.plan.sun))) * soft(12, 30, highOf(moon)) * soft(306, 326, this.gone);
     if (this.mountain.heaven) this.leadsThe(this.mountain.heaven);
     if (this.sits) this.speaks(now);
     this.moves(dt, now);
@@ -275,16 +279,16 @@ export class Day {
     const { clouds } = heaven, at = (from, away) => clouds.turnedBy(Turn, [Math.sin(from) * away, 0, Math.cos(from) * away]);
     heaven.led = this.leads ? () => ({ hour: this.plan.hour, turn: Turn }) : null;
     heaven.clock = this.leads ? () => this.plan.clouds : null;
-    clouds.paler = this.leads ? -0.3 * soft(22, 48, highOf(this.plan.sun)) : 0;
+    clouds.paler = this.leads ? 1.2 * this.silver - 0.3 * soft(22, 48, highOf(this.plan.sun)) : 0;
     clouds.opens = () => this.leads && this.plan.hole.much > 0;
     clouds.leads = !this.leads ? null : (from) => {
       const { storm, hole, sail } = this.plan, s = at(storm.from, storm.away), h = at(hole.from, hole.away), b = at(sail.from, sail.away), [wx, , wz] = at(hole.from, 1);
       clouds.stormAt = [from[0] + s[0], from[2] + s[2]];
-      clouds.flashesOf = storm.flashes;
-      clouds.tells = { sail: [b[0], b[2], sail.heads + Turn, sail.much], gap: [h[0], h[2], hole.long, hole.wide], gapWay: [wx, wz, hole.much, 0], moonWay: clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir.slice(0, 3) };
+      Object.assign(clouds, { flashesOf: storm.flashes, flashClock: this.number * 400 + this.plan.s });
+      clouds.tells = { silver: [0.5 * (this.silver ?? 0)], sail: [b[0], b[2], sail.heads + Turn, sail.much], gap: [h[0], h[2], hole.long, hole.wide], gapWay: [wx, wz, hole.much, 0], moonWay: clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir.slice(0, 3) };
       return { _StormAfar: [from[0] + s[0], from[2] + s[2], storm.wide, storm.much, ...Array(12).fill(0)] };
     };
-    if (!this.leads) Object.assign(clouds, { stormAt: null, flashesOf: null, tells: null });
+    if (!this.leads) Object.assign(clouds, { stormAt: null, flashesOf: null, flashClock: null, tells: null });
   }
 
   eye(dt) {

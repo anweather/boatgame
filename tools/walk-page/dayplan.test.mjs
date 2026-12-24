@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { dayAt, foldedAt, gazeAt, highOf, hourAtSecond, Long, looksAt, saidOn, sunAt } from './page/dayplan.js';
 import { caw, parting, withSail } from './page/day.js';
 import { Layer } from './page/cloudlayer.js';
+import { Clouds } from './page/clouds.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Days = Array.from({ length: 40 }, (_, i) => i * 7 + 1), seconds = (step = 0.5) => Array.from({ length: Math.floor(Long / step) + 1 }, (_, i) => i * step), when = (day, of, least = 0.5) => seconds().filter((s) => of(dayAt(day, s)) > least);
 
@@ -93,4 +94,9 @@ test('a crow is a short rough call that ends in silence', () => {
   const d = caw(24000, 3), loud = (a, b) => Math.sqrt(d.slice(a, b).reduce((n, v) => n + v * v, 0) / (b - a));
   assert.ok(d.every((v) => Number.isFinite(v) && Math.abs(v) <= 0.5001));
   assert.ok(loud(2000, 5000) > 0.03 && loud(d.length - 200, d.length) < 0.01);
+});
+
+test('the moon keeps its size between two hours of the sky\'s own book', () => {
+  const file = { still: {}, moves: [['_MoonDir', 4]], rows: Float32Array.from([1, 0, 0, 0.0192, 0, 1, 0, 0.0192]), wide: 4 }, at = Clouds.prototype.at.call({ light: { hours: [0, 12] }, file }, 6)._MoonDir;
+  assert.ok(Math.abs(Math.hypot(at[0], at[1], at[2]) - 1) < 1e-6 && Math.abs(at[3] - 0.0192) < 1e-6);
 });
