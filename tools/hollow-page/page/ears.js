@@ -26,7 +26,7 @@ export class Ears {
       return g.connect(to), g;
     };
     this.gain = gain;
-    this.all = gain(0.9, context.destination);
+    this.all = gain(0.7, context.destination);
     this.rooms = facts.rooms.map((r) => {
       const turns = context.createConvolver(), gate = context.createGain();
       turns.normalize = false;
