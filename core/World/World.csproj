@@ -846,6 +846,10 @@
     <Compile Include="$(Game)Meteor/StormsInPlay.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/IceStruck.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(OnThePage)' == 'true'">
+    <Compile Remove="$(Game)World/LowWork.cs" />
+    <Compile Include="../../tools/world-page/Maker/LowWork.cs" Link="Page/LowWork.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Chemistry/Chemistry.csproj" />
   </ItemGroup>

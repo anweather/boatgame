@@ -11,4 +11,9 @@
     <Optimize>true</Optimize>
     <Game>$(MSBuildThisFileDirectory)../unity/Assets/Boat/Scripts/</Game>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(OnThePage)' == 'true'">
+    <BaseIntermediateOutputPath>obj/page/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/page/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+  </PropertyGroup>
 </Project>

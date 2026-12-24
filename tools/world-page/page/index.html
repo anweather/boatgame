@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The world's chart</title>
+<meta name="claude:search" content="A sea chart of a boat game's whole world, made from a seed by the game's own code in the browser: true-shaped islands, cities, wind, streams, storms and whales, with passages timed by raft and ship and islands found by asking in plain words. A map tool for the people who build the game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<!-- The world as a page for us who build (D32, #1710): the chart fills it, a drawer beside it (under it on a phone) asks and answers. -->
+<main id="charts"><section class="sea"><canvas tabindex="0" aria-label="The chart of the world"></canvas></section></main>
+<form id="seed"><label for="number">World</label><input id="number" inputmode="numeric" pattern="-?[0-9]*" value="1" autocomplete="off"><button>Make it</button><button type="button" id="beside" aria-pressed="false">Two side by side</button></form>
+<div id="zoom"><button type="button" aria-label="Closer">+</button><button type="button" aria-label="Further out">−</button><button type="button" aria-label="The whole world">⤢</button></div>
+<div id="time"><button type="button" id="play" aria-label="Let the time run">▶</button><label><span id="when">Day 1, 07:00</span><input id="hour" type="range" min="0" max="35999" step="50" value="0" aria-label="The world's time"></label></div>
+<aside id="drawer">
+<nav id="tabs"></nav>
+<div id="body"></div>
+</aside>
+<div id="wait"><div><h1>The world's chart</h1><p id="doing">Fetching the game's own code</p><div class="bar"><i></i></div></div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

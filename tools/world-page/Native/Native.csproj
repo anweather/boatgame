@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>worldnative</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Maker/*.cs" Exclude="../Maker/Program.cs;../Maker/LowWork.cs" Link="Page/%(Filename)%(Extension)" />
+    <ProjectReference Include="../../../core/World/World.csproj" />
+    <ProjectReference Include="../../../core/Islands/Islands.csproj" />
+  </ItemGroup>
+</Project>
