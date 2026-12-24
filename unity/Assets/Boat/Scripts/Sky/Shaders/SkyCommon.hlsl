@@ -787,32 +787,18 @@ float3 UnderDeck(float3 d, float3 air, float3 sun, bool shutAsked, out DeckOnRay
     return ShadedByDeck(air, under * (1.0 - seen.breaks * TowardSunLobe(d, sun) * (1.0 - beyond)));
 }
 
-static bool LandCloudsOnRay = true, LandCloudHere = true;
-static float4 LandReachSquared = -1.0;
-
-float4 LandCloudsFrom(float2 xz, out float4 z)
-{
-    z = float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y) - xz.y;
-    return float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x) - xz.x;
-}
-
-float4 LandCloudsOff(float2 xz)
-{
-    float4 z, x = LandCloudsFrom(xz, z);
-    return x * x + z * z;
-}
-
-float LandGrown(float4 offSquared)
-{
-    float4 within = saturate(1.0 - offSquared * float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z));
-    float4 grown = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w) * within * within;
-    return max(max(max(grown.x, grown.y), max(grown.z, grown.w)), 0.0);
-}
+static bool LandClose = false;
 
 float LandAt(float2 xz)
 {
     float land = 0.0;
-    [branch] if (LandCloudHere) land = LandGrown(LandCloudsOff(xz));
+    [branch] if (!LandClose) return land;
+    for (int isle = 0; isle < 4; isle++)
+    {
+        float2 off = xz - _CloudLand4[isle].xy;
+        float within = saturate(1.0 - dot(off, off) * _CloudLand4[isle].z);
+        land = max(land, _CloudLand4[isle].w * within * within);
+    }
     return land;
 }
 
@@ -902,11 +888,16 @@ float Density(float3 p, float dist, out float local, out float storm)
 
 float LandTops(float3 p)
 {
-    [branch] if (!LandCloudHere) return 0.0;
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
     float2 lean = _CloudWindDir * layer * 2500.0;
-    float4 apart = max(sqrt(LandCloudsOff(p.xz - lean)) - 360.0 - TallBulge * 0.5, 0.0);
-    float land = LandGrown(apart * apart);
+    float land = 0.0;
+    for (int isle = 0; isle < 4; isle++)
+    {
+        float2 off = p.xz - lean - _CloudLand4[isle].xy;
+        float apart = max(length(off) - 360.0 - TallBulge * 0.5, 0.0);
+        float within = saturate(1.0 - apart * apart * _CloudLand4[isle].z);
+        land = max(land, _CloudLand4[isle].w * within * within);
+    }
     return land > 0.0 ? _CloudBase + 0.6 * smoothstep(0.0, 0.8, land) * (_CloudTop - _CloudBase) + 100.0 : 0.0;
 }
 
@@ -1089,7 +1080,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
     bool lit = false;
-    LandCloudsOnRay = LandCloudsAlong(camera.xz, d.xz);
+    LandAlongRay(d, camera);
     CastKnown = _CloudFluff > 0.0;
     BodiesMarched = AnyBodyMarched();
     CastShareNow = 0.0;
@@ -1118,6 +1109,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
         float3 p = AlongRay(o, d, camera, t);
+        LandAlongAt(t);
         ClearAir air = OverHead(p);
         bool plain = PlainHere;
         HeapsClear = false;
@@ -1139,7 +1131,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                 ds = inFarBand ? farStride : StepAt(t, scale);
                 stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                        if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                LandAlongAt(t);
+                if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
                 i++;
             }
             continue;
@@ -1358,6 +1351,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastKnown = false;
     HeapsClear = false;
     PlainHere = false;
+    LandHere = true;
     float far = weight > 0.0 ? weighted / weight : start;
     CloudSeenAt = far;
     float height = weight > 0.0 ? high / weight : _CloudBase;
@@ -1398,15 +1392,6 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 #include "StormWayOut.hlsl"
 #include "StormRain.hlsl"
 
-static const float RainReachMip = 3.0;
-
-bool RainMayLand(float3 p)
-{
-    float2 uv = ((_CloudFluff > 0.0 ? RainLed(p) : p.xz) - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    return RegionBeyond(uv) > 0.0
-        || SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainReachMip).b + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainReachMip).b > 0.0;
-}
-
 static const int RainAskedEach = 4;
 static const float RainAskedMip = 4.0, RainAskedEdge = 0.06;
 
@@ -1415,6 +1400,15 @@ bool NoRainRound(float2 xz)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     return all(abs(uv - 0.5) < 0.5 - RainAskedEdge) && SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainAskedMip).b <= 0.0
         && SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainAskedMip).b <= 0.0;
+}
+
+static const float RainStepMip = 3.0;
+
+bool RainMayLand(float3 p)
+{
+    float2 uv = ((_CloudFluff > 0.0 ? RainLed(p) : p.xz) - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return RegionBeyond(uv) > 0.0
+        || SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainStepMip).b + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainStepMip).b > 0.0;
 }
 
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
@@ -1426,10 +1420,11 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     float2 slant = fall.xz / -fall.y;
     float ds = upto / steps;
     float t = ds * jitter;
+    LandAlongRay(d, camera);
     float transmit = 1.0;
     float meltsByDay = AfarDay(sun) * saturate(_CloudFluff);
     float3 light = 0.0;
-    bool inRain = false, dry = false;
+    bool dry = false, inRain = false;
     [loop] for (int i = 0; i < steps; i++)
     {
         [branch] if (i % RainAskedEach == 0) dry = NoRainRound(camera.xz + d.xz * (t + ds * 0.5 * (RainAskedEach - 1)));
@@ -1439,6 +1434,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             continue;
         }
         float3 p = camera + d * t;
+        LandAlongAt(t);
         float rain = 0.0, shaft = 0.0, sheetAbove = 0.0, marched = 0.0;
         float4 rainAbove = 0.0;
         CeilingsAt(p.xz);
