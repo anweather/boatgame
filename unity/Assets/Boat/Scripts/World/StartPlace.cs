@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// Where a game that opens away from home opens (the town in the caps' quay, -cap-town-start; any town's, -town-start): who opens it there sets Eye before the scene loads and lets it go once the player stands there, and until then the islands are raised round it, not round the scene's own camera at home.
+// Where a game that opens away from home opens (the town in the caps' quay, -cap-town-start; any town's, -town-start; the bell over the city under the sea, -the-deep-start): who opens it there sets Eye before the scene loads and lets it go once the player stands there, and until then the islands are raised round it, not round the scene's own camera at home.
 public static class StartPlace
 {
-    public const string Caps = "-cap-town", CapTownFlag = "-cap-town-start", TownFlag = "-town-start";
+    public const string Caps = "-cap-town", CapTownFlag = "-cap-town-start", TownFlag = "-town-start", Deep = "-the-deep", DeepFlag = "-the-deep-start";
 
     public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag);
 

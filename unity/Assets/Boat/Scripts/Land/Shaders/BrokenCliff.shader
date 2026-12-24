@@ -2,7 +2,7 @@
 // colours, each corner carrying how lately it broke, its tone, its bed and how open it lies; lit by the sun with shadows, the sky, the clouds' shade
 // and the fires near it, wet at the sea's edge, under the sea and through the air as the island's ground is. Both sides of a face are drawn: a
 // pinhole at a seam shows the dark inside of the rock. While a chunk changes its fineness (RockFade) the old skin and the new each keep their own share
-// of the screen's dots (_RockBand). A loose stone laid many at a draw is painted by its place in the island (_RockPlace, w 1).
+// of the screen's dots (_RockBand). A loose stone laid many at a draw is painted by its place in the island (_RockPlace, w 1). With _ROCK_DEEP it is the reef's under the city of the deep.
 Shader "Boat/Broken Cliff"
 {
     Properties
@@ -80,8 +80,15 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE
+            #pragma shader_feature_local _ROCK_DEEP
             #include "../../World/Shaders/GroundShade.hlsl"
 
+            #ifdef _ROCK_DEEP
+            #define DEEP_WATER
+            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+            #include "../../Sea/Shaders/UnderClear.hlsl"
+            #include "DeepRock.hlsl"
+            #else
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -176,6 +183,7 @@ Shader "Boat/Broken Cliff"
                 }
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
             }
+            #endif
             ENDHLSL
         }
 

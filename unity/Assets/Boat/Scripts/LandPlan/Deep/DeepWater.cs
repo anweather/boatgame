@@ -1,10 +1,16 @@
-// What the game's clear water leaves of each colour (briefs 316 and 329): straight down and along a look by the newest water's own numbers (Shaders/UnderClear.hlsl: ClearFalls, ClearLost), and along a look clearer over a reef's edge.
+// The water over the city under the sea in numbers (briefs 316, 329 and 361), the one place they are said: the game's shaders read them from Sea/Shaders/DeepNumbers.hlsl and the page from tools/deep-page/page/water.js, both written by tools/deep-page/numbers.mjs. What is left of each colour straight down and along a look is the game's clear water's own (Shaders/UnderClear.hlsl: ClearFalls, ClearLost), and along a look clearer over a reef's edge.
 using UnityEngine;
 
 public static class DeepWater
 {
     public static readonly Vector3 FallsDown = new(0.24f, 0.048f, 0.026f), TakesAlong = new(0.3f, 0.075f, 0.045f);
-    public const float Clearer = 0.4f;
+    public const float Clearer = 0.4f, SeenTo = 110f;
+    public const float SkyGain = 1.7f, SkyLeast = 0.08f, SkyMost = 1.4f, SkyCurve = 0.72f, SkyFromBelow = 0.76f, SunFades = 60f, LampGain = 4f;
+    public const float ShaftsFrom = 12f, ShaftsWhole = 26f, ShaftsLeast = 0.6f, ShaftsMost = 1.5f;
+    public const float ShineSun = 1.6f, ShineRound = 0.35f, ShineSharp = 40f;
+    public const float VeilMuch = 1.5f, VeilSkyLeast = 0.03f, VeilSun = 0.5f, VeilShafts = 0.85f, VeilUnderRock = 4.5f, VeilOpenFrom = 0.1f, VeilOpenWhole = 0.6f, VeilLamps = 4.1f, VeilLampRed = 0.0105f, VeilLampGreen = 0.0165f, VeilLampBlue = 0.0195f;
+    public const float GlowLevel = 1.6f, GlowToward = 1.8f, HaloMuch = 0.55f;
+    public const float FedFrom = -34.5f, FedWhole = -38.5f, FedNear = 0.12f;
 
     public static Vector3 Left(float depth)
     {

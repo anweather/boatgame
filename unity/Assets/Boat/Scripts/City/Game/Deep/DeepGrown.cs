@@ -1,0 +1,138 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// What grows and lies in the city under the sea, drawn many at a time (brief 361): each frame the boxes in sight are gone through, each thing taken near, far or as a speck by its size and distance (DeepPicked), and every shape's lot handed over in handfuls with its colours, leans and lights.
+public sealed class DeepGrown
+{
+    public const string Look = "Deep/Growth";
+    const int Most = 340;
+    const float BoxWider = 1.5f, KelpOver = 7f;
+
+    static readonly int KindId = Shader.PropertyToID("_DeepKind"), FormId = Shader.PropertyToID("_DeepForm"), ColourId = Shader.PropertyToID("_DeepColour"), LightId = Shader.PropertyToID("_DeepLight"), LeanId = Shader.PropertyToID("_DeepLean");
+
+    sealed class Handful
+    {
+        public readonly Matrix4x4[] at = new Matrix4x4[Most];
+        public readonly Vector4[] colour = new Vector4[Most], light = new Vector4[Most], lean = new Vector4[Most];
+        public readonly MaterialPropertyBlock block = new();
+        public Mesh mesh;
+        public int many;
+    }
+
+    sealed class Lot
+    {
+        public DeepThings things;
+        public Matrix4x4[] stood;
+        public bool kelp;
+        public float big;
+        public readonly Handful[] levels = { new(), new(), new() };
+    }
+
+    readonly DeepKept kept;
+    readonly List<Lot> lots = new();
+    readonly List<Mesh> made = new();
+    readonly Plane[] sides = new Plane[6];
+    Matrix4x4 place;
+    RenderParams near, far;
+
+    public int Drawn { get; private set; }
+
+    public DeepGrown(DeepKept kept) => this.kept = kept;
+
+    public IEnumerable<int> Laying(DeepOpened opened, Transform on, int layer)
+    {
+        place = on.localToWorldMatrix;
+        var look = Resources.Load<Material>(Look);
+        var all = new Bounds(on.position, Vector3.one * 600f);
+        near = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.On, worldBounds = all };
+        far = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off, worldBounds = all };
+        for (int i = 0; i < kept.things.Length; i++)
+        {
+            var t = kept.things[i];
+            var (_, fine, plain, speck) = opened.shapes.Find(s => s.name == t.shape);
+            var lot = new Lot { things = t, stood = opened.stood[i], kelp = DeepPicked.Kelp(t.shape), big = DeepPicked.Big(t.shape) };
+            for (int k = 0; k < 3; k++)
+            {
+                lot.levels[k].mesh = Meshed(k == 0 ? fine : k == 1 ? plain : speck);
+                lot.levels[k].block.SetFloat(KindId, DeepPicked.Kind(t.shape));
+                lot.levels[k].block.SetFloat(FormId, DeepPicked.Form(t.shape));
+            }
+            lots.Add(lot);
+            yield return i;
+        }
+    }
+
+    Mesh Meshed(DeepShape s)
+    {
+        var m = new Mesh { name = "Deep, small" };
+        m.SetVertices(s.at);
+        m.SetNormals(s.out_);
+        m.SetColors(s.tint);
+        m.SetTriangles(s.faces, 0);
+        m.UploadMeshData(true);
+        made.Add(m);
+        return m;
+    }
+
+    public void Draw(Camera cam, Vector3 eye)
+    {
+        GeometryUtility.CalculateFrustumPlanes(cam, sides);
+        int box = kept.BoxOf(eye);
+        Drawn = 0;
+        foreach (var lot in lots)
+        {
+            for (int b = 0; b < lot.things.boxes.Length; b++)
+                if (InSight(box, lot.things.boxes[b], lot, eye)) Picks(lot, b, eye);
+            for (int k = 0; k < 3; k++) Hands(lot, k);
+        }
+    }
+
+    bool InSight(int box, int other, Lot lot, Vector3 eye)
+    {
+        if (!kept.Sees(box, other)) return false;
+        var lo = kept.sightLo + new Vector3(other % kept.sx, other / kept.sx % kept.sy, other / kept.sx / kept.sy) * DeepSight.Box - Vector3.one * BoxWider;
+        var hi = lo + Vector3.one * (DeepSight.Box + 2f * BoxWider) + (lot.kelp ? Vector3.up * KelpOver : Vector3.zero);
+        if (DeepPicked.Off(eye, lo, hi) > DeepPicked.BoxTo(lot.big)) return false;
+        var bounds = new Bounds();
+        bounds.SetMinMax(place.MultiplyPoint3x4(lo), place.MultiplyPoint3x4(hi));
+        return GeometryUtility.TestPlanesAABB(sides, bounds);
+    }
+
+    void Picks(Lot lot, int b, Vector3 eye)
+    {
+        var ones = lot.things.ones;
+        for (int i = lot.things.firsts[b]; i < lot.things.firsts[b + 1]; i++)
+        {
+            ref var o = ref ones[i];
+            int level = DeepPicked.Level(new Vector3(o.at.x - eye.x, o.at.y - eye.y, o.at.z - eye.z), o.at.w, i, lot.kelp, lot.big);
+            if (level == DeepPicked.Not) continue;
+            var to = lot.levels[level];
+            to.at[to.many] = place * lot.stood[i];
+            to.colour[to.many] = o.colour;
+            to.light[to.many] = o.light;
+            to.lean[to.many] = o.lean;
+            if (++to.many == Most) Hands(lot, level);
+        }
+    }
+
+    void Hands(Lot lot, int level)
+    {
+        var h = lot.levels[level];
+        if (h.many == 0) return;
+        h.block.SetVectorArray(ColourId, h.colour);
+        h.block.SetVectorArray(LightId, h.light);
+        h.block.SetVectorArray(LeanId, h.lean);
+        var how = level == DeepPicked.Near || lot.kelp ? near : far;
+        how.matProps = h.block;
+        DrawsTold.Tell("the deep's growth", how, h.mesh, 0, h.many);
+        Graphics.RenderMeshInstanced(how, h.mesh, 0, h.at, h.many);
+        Drawn += h.many;
+        h.many = 0;
+    }
+
+    public void Gone()
+    {
+        foreach (var m in made) if (m != null) Object.Destroy(m);
+    }
+}
