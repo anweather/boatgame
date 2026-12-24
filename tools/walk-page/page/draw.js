@@ -476,7 +476,7 @@ export class Drawn {
     const { cells, parts } = this.town.more(bytes), far = new Set(this.town.facts.far ?? []);
     if (this.town.facts.coarse && !this.small) {
       this.drop(this.vista);
-      this.vista = new Vista(this.gl, this.town);
+      this.vista = new Vista(this.gl, this.town, false, this.vista);
       this.ringWas = null;
     }
     for (const c of cells) {

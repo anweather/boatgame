@@ -70,5 +70,5 @@ test('its rock is laid by the finer the nearer, within what a computer and a pho
 });
 
 test('the page paints it by the game\'s own shaders as they stand', () => {
-  assert.equal(readFileSync(new URL('page/gorgeshaders.js', import.meta.url), 'utf8'), written(), 'node tools/walk-page/hlsl.mjs');
+  for (const which of ['gorge', 'homefall', 'leaf', 'floor']) assert.ok(readFileSync(new URL(`page/${which}shaders.js`, import.meta.url), 'utf8') === written(which), `${which}: node tools/walk-page/hlsl.mjs`);
 });

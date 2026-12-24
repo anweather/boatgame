@@ -6,10 +6,10 @@ import * as shaders from './shaders.js';
 
 const unfolded = (v) => (v >>> 1) ^ -(v & 1), Reach = 1450;
 
-const stone = (small) => ({
+const stone = () => ({
   vert: shaders.vista.vert.replace('out vec3 at, own;', 'out vec3 at;\nflat out vec3 told_;\nout float open_;').replace('own = pow(tint, vec3(2.2));', 'told_ = tint * 63.0;\n  open_ = tint.b;'),
   frag: `${shaders.shared.air}${shaders.shared.lit}
-${small ? '#define _ROCK_PLAIN\n' : ''}${begun}${handed('at')}
+${begun}${handed('at')}
 #define StandInClip(a, b)
 #define GroundShadeAt(p) 1.0
 #define FireLightShadowedOn(a, b, c, d, e) embered(a, b)
@@ -44,6 +44,8 @@ void main() {
 }`,
 });
 
+const quick = { ...shaders.vista, vert: shaders.vista.vert.replace('own = pow(tint, vec3(2.2));', 'own = vec3(0.17, 0.15, 0.12) * (0.5 + 0.6 * tint.b);') };
+
 export function vistaOf(town, coarse = false) {
   const { from, step, corners: n, triangles } = coarse ? town.facts.coarse : town.facts.vista, own = coarse ? 'coarse-' : '', c = town.section(`${own}vista-corners`), f = town.section(`${own}vista-faces`), many = triangles * 3, bytes = new ArrayBuffer(n * 16), at = new Float32Array(bytes), tint = new Uint8Array(bytes), tri = new Uint32Array(many), far = [0, 0, 0];
   for (let k = 0; k < 3; k++)
@@ -62,9 +64,9 @@ export function vistaOf(town, coarse = false) {
 }
 
 export class Vista {
-  constructor(gl, town, coarse) {
+  constructor(gl, town, coarse, before) {
     const { bytes, tri, lo, hi } = vistaOf(town, coarse);
-    Object.assign(this, { gl, lo, hi, middle: town.facts.vista.stone ?? [0, 0, 0], s: linked(gl, program(gl, town.facts.vista.stone ? stone(coarse) : shaders.vista)), vao: gl.createVertexArray(), count: tri.length, buffers: [gl.createBuffer(), gl.createBuffer()] });
+    Object.assign(this, { gl, lo, hi, middle: town.facts.vista.stone ?? [0, 0, 0], made: town.facts.vista.stone ? (before?.made ?? program(gl, stone())) : null, s: before?.s ?? linked(gl, program(gl, town.facts.vista.stone ? quick : shaders.vista)), vao: gl.createVertexArray(), count: tri.length, buffers: [gl.createBuffer(), gl.createBuffer()] });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
@@ -77,6 +79,11 @@ export class Vista {
     gl.bindVertexArray(null);
   }
 
+  ready() {
+    const { gl, made } = this, more = made && gl.getExtension('KHR_parallel_shader_compile');
+    if (made && (!more || gl.getProgramParameter(made, more.COMPLETION_STATUS_KHR))) Object.assign(this, { s: linked(gl, made), made: null });
+  }
+
   casts() {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
@@ -86,6 +93,7 @@ export class Vista {
   }
 
   draw(all, eye, counted) {
+    this.ready();
     const { gl, s, lo, hi } = this, far = Math.hypot(...[0, 2].map((k) => Math.max(Math.abs(lo[k] - eye[k]), Math.abs(hi[k] - eye[k])))), nearer = Math.min(1, Reach / far);
     const drawn = [0, 1, 2].map((k) => [eye[k] + (lo[k] - eye[k]) * nearer, eye[k] + (hi[k] - eye[k]) * nearer]);
     if (!within(all.seen, drawn.map((d) => d[0]), drawn.map((d) => d[1]))) return;

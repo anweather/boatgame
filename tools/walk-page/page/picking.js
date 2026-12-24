@@ -204,7 +204,10 @@ function breadfruit([x, y, z], { high = 26, stage = 14, toward = 0, small = fals
     leaves.turned(add(at, [0, -0.17, 0]), [[0.01, 0], [0.09, 0.03], [0.125, 0.12], [0.1, 0.22], [0.02, 0.27]], [0.2, 0.26, 0.05], 8);
   }
   const s = Math.sin(toward), c = Math.cos(toward), mid = lean(stage), on = (a, b, up = 0) => [mid[0] + c * a - s * b, y + stage + up, mid[2] + s * a + c * b], log = (a, b, thick, colour = Wood) => wood.tube([a, a.map((v, k) => (v + b[k]) / 2), b], thick, colour, 6);
-  for (let i = 0; i < 11; i++) log(on(0.32 + i * 0.17, -1.05 - 0.1 * r(), -0.06), on(0.32 + i * 0.17, 1.05 + 0.1 * r(), -0.06), 0.068, Wood.map((v) => v * (0.75 + 0.4 * r())));
+  for (let i = 0; i < 11; i++) {
+    const shade = 0.75 + 0.4 * r();
+    log(on(0.32 + i * 0.17, -1.05 - 0.1 * r(), -0.06), on(0.32 + i * 0.17, 1.05 + 0.1 * r(), -0.06), 0.068, Wood.map((v) => v * shade));
+  }
   for (const b of [-0.75, 0.75]) {
     log(on(-0.5, b, -0.18), on(2.3, b, -0.18), 0.07);
     log(on(0.1, b * 0.35, -2.0), on(1.9, b, -0.22), 0.06);

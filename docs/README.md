@@ -27,6 +27,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 
 | Path | What it is |
 |---|---|
+| `design/studies/walk-page-third/` | The friends' walking page a third time: home, the first landfall, the gorge and the Evening Door as they were on the page and as the game has them now, and what two strangers held against it |
 | `design/studies/1706-storms-at-home/` | The ordinary storms over home: how often, what a crew ashore and one at sea can do, what it costs, what tells the great one apart; a film |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |

@@ -119,6 +119,28 @@ node tools/walk-page/hear.mjs <wavs> ash-garden                    # what is hea
 | `terns.js` | the Cay's terns put up from their nests, by the game's own rule | |
 
 `things` are what somebody left there (`Maker/IsleThings.cs`), `stroll` and `long` the walk the tests take, `canopies` the shade under great caps.
+## Leaves, water that falls, the ground underfoot: the game's own
+
+What the game draws by a shader of its own the page draws by the same one, turned by `hlsl.mjs` into `page/<gorge|homefall|leaf|floor>shaders.js`
+(`gorge.test.mjs` fails when one is older than the game's): leaves with a drawn edge, home's fall, its pool and its bed, the ground near the
+eye, the broken rock of the gorge and of the ring round the Evening Door. A picture on SwiftShader does not show what Windows does:
+no `pow`, `sqrt` or `normalize` may be handed what can be under nought (`page/gl.js` guards each by itself), and no loop stands in a loop.
+
+```sh
+dotnet build tools/walk-page/Hill -c Release -p:Isles=<this repository> -o <bin>
+dotnet <bin>/hilltold.dll <folder> sheets 0 1 2 3 Reef && python3 tools/walk-page/leaves.py <folder>/<sheet>.rgba tools/walk-page/page/leaves-0.webp 400000   # the leaves' sheets
+dotnet <bin>/hilltold.dll <build>/home-hill-told 872,650,1310,990       # its plants cut, its stream with a bed, its fall far off
+```
+
+| In `places.json` | What it does |
+|---|---|
+| `leafs` | coconut palms and sprays by the game's cuts where no teller tells the plants: the cay, the first landfall, the Door (`Maker/Grows.cs`) |
+| `grows` | the plants a teller told round a village (`build/<key>-told`), laid with the village |
+| `fell` | which pieces of home's fall are sent there (`Hill/Fell.cs`, `page/homefall.js`): near the fall all, elsewhere the sheet and the far wall |
+| `tree` | where the breadfruit with the picking stage stands and which way it looks; climbed by its pegs (`page/picking.js`) |
+
+`joined` in `lists.mjs` lays what is said, heard and whose letters in one file a kind, and each sound that two places have once, in the made page.
+
 `joins` ties two places by walking: near `at` in one, one goes on at `eye` in the other, the hour with one (home and its hill).
 
 ## Whose words and faces
