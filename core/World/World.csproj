@@ -531,6 +531,7 @@
     <Compile Include="$(Game)World/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/DarkNights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonStart.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/FlashSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/NightClouds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/NightEye.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonSilver.cs" Link="Game/%(Filename)%(Extension)" />
