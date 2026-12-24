@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the yard and the village's gift; version 5 the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the yard and the village's gift; version 5 the coins aboard the trade ship between home and the ship's city, the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up.
 public static class AsksSaved
 {
     public const int Version = 5;
@@ -57,6 +57,7 @@ public static class AsksSaved
             Line(sb, "place").And(s.place).And(s.chest.coins).And(s.hungryDays).And(s.lastHungryDay).Append('\n');
             Held(sb, s.chest);
         }
+        foreach (var t in asks.economy.traders) Line(sb, "trader").And(t.a).And(t.b).And(t.strongbox.coins).Append('\n');
         foreach (var p in asks.purses)
         {
             Line(sb, "purse").And(Word(p.Key)).And(p.Value.coins).Append('\n');
@@ -151,6 +152,9 @@ public static class AsksSaved
                         s.hungryDays = I(w[3]);
                         s.lastHungryDay = I(w[4]);
                         open = Opened(s.chest, I(w[2]));
+                        break;
+                    case "trader":
+                        asks.economy.traders.Find(t => t.a == I(w[1]) && t.b == I(w[2])).strongbox.coins = I(w[3]);
                         break;
                     case "purse":
                         open = Opened(asks.Purse(Unword(w[1])), I(w[2]));

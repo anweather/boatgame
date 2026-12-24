@@ -862,6 +862,8 @@
     <Compile Include="$(Game)City/Game/HomeVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormLife.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/StormOverHome.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/YardTold.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/BoardStands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/IslandHomesHanded.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormComes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

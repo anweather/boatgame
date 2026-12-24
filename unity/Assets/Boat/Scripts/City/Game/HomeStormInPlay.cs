@@ -18,7 +18,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
     string text, arrived;
     bool timed;
     float day, nextTell;
-    int seed;
+    int seed, sheltered;
     RuiningStorm.Now blowing;
     double blowingAt = double.NaN;
     readonly List<HeardThing> heard = new();
@@ -145,12 +145,15 @@ public sealed class HomeStormInPlay : MonoBehaviour
                 Pace.Use(pace);
             }
         }
+        if (Storm != null && making == null && Since < Storm.LeavesFrom - StormOverHome.OutBefore && SingersShown.Sheltered.Count != sheltered) Storm = null;
         if (Storm == null && making == null)
         {
             day = pace[RuiningStorm.RuinDay];
             int world = seed;
             string said = text;
-            making = Task.Run(() => StormOverHome.Of(world, pace, said));
+            var guests = SingersShown.Sheltered;
+            sheltered = guests.Count;
+            making = Task.Run(() => StormOverHome.Of(world, pace, said, guests));
         }
         if (making is { IsCompleted: true })
         {

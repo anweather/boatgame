@@ -462,6 +462,7 @@ public sealed class TradeInPlay : MonoBehaviour
     {
         if (Asks == null) return seen;
         seen.soldAFish |= Asks.stall.trades.ContainsKey(HomeStall.Sold(AskPlaces.FishGood));
+        seen.landedNear |= Asks.raft.Landings(AskPlaces.Near) > 0;
         seen.hut |= RaftSteps.On && Asks.raft.Has(RaftEarned.Shelter);
         seen.lamp |= RaftSteps.On && Asks.raft.Has(RaftEarned.Lamp);
         return seen;

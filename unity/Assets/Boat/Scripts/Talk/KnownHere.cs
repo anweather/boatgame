@@ -11,6 +11,7 @@ public static class KnownHere
     public static Func<int> Overheard;
     public static Action<int> Overhears;
     public static Func<Vector2, string> Whose;
+    public static Func<Vector2, string> Yard;
     public static Func<Vector2, int> Cloth;
     public static Func<int> WhyUnsaid;
     public static Action<int> SaysWhy;
@@ -23,12 +24,15 @@ public static class KnownHere
         Overheard = null;
         Overhears = null;
         Whose = null;
+        Yard = null;
         Cloth = null;
         WhyUnsaid = null;
         SaysWhy = null;
     }
 
     public const int NoCloth = 0;
+
+    public static string Own(Vector2 place) => Whose?.Invoke(place) ?? Yard?.Invoke(place);
 
     public static int ClothFor(Vector2 place) => Cloth?.Invoke(place) ?? NoCloth;
 

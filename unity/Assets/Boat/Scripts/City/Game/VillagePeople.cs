@@ -368,7 +368,7 @@ public class VillagePeople : MonoBehaviour
 
     const float LooksEvery = 20f;
 
-    HomeStormDay StormHours(int day)
+    protected HomeStormDay StormHours(int day)
     {
         List<float> since = new(), clock = new();
         var settings = TalkSettings.Default;

@@ -37,7 +37,7 @@ public sealed class CrewAsks
     public readonly List<Ask> board = new();
     public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
     public int day = -1, jobs, gullDay = -1;
-    public bool givesTheRaft;
+    public bool givesTheRaft, still;
     public readonly RaftEarned raft = new();
     public readonly List<GivenThing> given = new();
 
@@ -57,7 +57,8 @@ public sealed class CrewAsks
         if (city != null)
         {
             economy.Add(Settlement.Make(worldSeed, city.place, SettlementKind.City, city.goods, city.fish));
-            yard = new Shipyard(city.place, null, null, city.offer);
+            yard = new Shipyard(city.place, null, null, city.offer) { wordFrom = HomeSea.Home };
+            economy.Lane(HomeSea.Home, city.place);
         }
         economy.onTheStall = (s, good) => s == Home ? stall.Spare(good) : s.Stock(good) - Trader.LeavesStock;
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };
@@ -123,6 +124,7 @@ public sealed class CrewAsks
         promised = 0;
         foreach (var a in journal.asks) promised += a.reward.coins;
         board.Clear();
+        if (still) return;
         board.AddRange(AskBoard.For(worldSeed, HomeSea.Home, day, sea, AskBoard.Slots, pace, terms));
         foreach (var a in board) GivingIsAll(a);
     }

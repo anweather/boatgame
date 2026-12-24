@@ -98,6 +98,7 @@ public class CrewBookInPlay : MonoBehaviour
         sea = near;
         Book.Asks = null;
         Book.Found(seed, city, theme);
+        KnownHere.Yard = city == null ? null : place => World.Distance(place, World.HomeCentre) < YardTold.HomeWithin ? YardTold.Words(city, PlacesTold.NameOf?.Invoke(city.at), Book.Asks) : null;
         Debug.Log($"BOOK the ship's yard stands {(city != null ? $"in the {theme} city" : "nowhere, for no great city is raised")}");
         return true;
     }
@@ -113,7 +114,7 @@ public class CrewBookInPlay : MonoBehaviour
             var kind = placed != null ? CityKinds.Find(theme) : null;
             if (kind == null) continue;
             var offer = CityKinds.Yard(kind);
-            if (offer.Offers(YardWork.Order)) return (new ShipCity(placed.key, placed.recipe.biome.goods, placed.recipe.biome.fish, offer), theme, sea);
+            if (offer.Offers(YardWork.Order)) return (new ShipCity(placed.key, placed.recipe.biome.goods, placed.recipe.biome.fish, offer, placed.centre), theme, sea);
         }
         return (null, "", sea);
     }

@@ -59,7 +59,7 @@ public readonly struct TalkSent
             case TalkKind.Own: return Speech.Own(p, about, at, s);
             case TalkKind.Shore: return KnownHere.Numbered?.Invoke(about) is { } told ? Speech.Shore(p, told, at, s) : Speech.Unknown(p, at, s);
             case TalkKind.Echo: return Speech.Echo(p, at, s);
-            case TalkKind.Whose: return KnownHere.Whose?.Invoke(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
+            case TalkKind.Whose: return KnownHere.Own(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
             case TalkKind.First: return Speech.First(p, about, at, s);
             case TalkKind.Cloth: return Speech.Cloth(p, about, at, s);
             case TalkKind.Why: return Speech.Why(p, about, at, s);
@@ -184,7 +184,7 @@ public sealed class TalkRound
             }
         }
         shore = KnownHere.From?.Invoke(World.Of(folk.town.centre));
-        whose = KnownHere.Whose?.Invoke(World.Of(folk.town.centre));
+        whose = KnownHere.Own(World.Of(folk.town.centre));
         cloth = KnownHere.ClothFor(World.Of(folk.town.centre));
         SayWhatWasDone(now, stands, hearers, sent);
         bool never = NeverTalked;

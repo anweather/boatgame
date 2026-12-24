@@ -40,6 +40,7 @@ public enum ShipOrderState
 public sealed class Shipyard
 {
     public const int AnHour = 3, LeastBoatwrights = 1, RaftSize = 1, CanoeSize = 1, ShipSize = 3;
+    public const int NoWord = -1;
     public const string NoShipsBuilt = "this yard builds no ships", NotOffered = "not done at this yard";
 
     static readonly (Harm harm, (string good, int count)[] goods, int hours)[] Mends =
@@ -60,7 +61,7 @@ public sealed class Shipyard
     public readonly ShipPiece[] pieces;
     public readonly System.Collections.Generic.List<double> paidAt = new();
     public readonly Hoard slip = new(HoardKind.Chest);
-    public int launched, owed;
+    public int launched, owed, wordFrom = NoWord;
     public bool vouched;
 
     public Shipyard(int city, ShipPrice price = null, Hoard chest = null, YardOffer offer = null)
@@ -75,6 +76,8 @@ public sealed class Shipyard
     }
 
     public ShipOrderState state => paidAt.Count > 0 ? ShipOrderState.Building : launched > 0 ? ShipOrderState.Launched : ShipOrderState.None;
+
+    public int Stands(Journal journal) => wordFrom == NoWord ? journal.Standing(city) : System.Math.Max(journal.Standing(city), journal.Standing(wordFrom));
 
     public int Left => pieces.Length - paidAt.Count;
 
@@ -153,7 +156,7 @@ public sealed class Shipyard
         var refused = Refused(at) ?? (paidAt.Count > 0 ? "already begun" : null);
         if (refused != null) return refused;
         var lacks = new System.Collections.Generic.List<string>();
-        if (journal.Standing(city) < price.standing) lacks.Add($"standing {price.standing} here");
+        if (Stands(journal) < price.standing) lacks.Add($"standing {price.standing} here");
         if (coins.coins < price.coins) lacks.Add(Coins.Say(price.coins));
         if (goods.Has(ShipPrice.Timber) < price.timber) lacks.Add($"{price.timber} {ShipPrice.Timber}");
         if (goods.Has(ShipPrice.Resin) < price.resin) lacks.Add($"{price.resin} {ShipPrice.Resin}");
@@ -175,7 +178,7 @@ public sealed class Shipyard
     public YardQuote Quote(Economy e, int at, Journal journal, Hoard kit, int count = 1)
     {
         count = System.Math.Clamp(count, 0, Left);
-        var q = new YardQuote { stands = journal.Standing(city), refused = Refused(at) };
+        var q = new YardQuote { stands = Stands(journal), refused = Refused(at) };
         if (q.refused == null && !CanBuild(e.At(city), Build.Ship)) q.refused = NoShipsBuilt;
         int timber = 0, resin = 0, sails = 0;
         for (int k = paidAt.Count; k < paidAt.Count + count; k++)

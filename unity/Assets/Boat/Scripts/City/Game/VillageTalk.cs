@@ -200,6 +200,9 @@ public sealed class VillageTalk
             hasABoat = true,
             hasASail = anyHome ? whole || !raftHome : whole && !raftHome,
             shipAfloat = CityBoats.Ship is { Stowed: false },
+            shipBegun = CrewBook.Here.PiecesPaid > 0,
+            guest = SongInPlay.Instance?.Told is { } song && song.story.HomeOn.Count > 0,
+            foundTheDoor = SongInPlay.Instance?.Told is { story: { SeenTheDoor: true } },
         };
         alive.Tells(t, ref seen);
         return Also != null ? Also(seen) : seen;
